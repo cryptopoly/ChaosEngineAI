@@ -1730,6 +1730,8 @@ def phase_2(cap: Capability) -> PhaseResult:
 
     def _terminal_chat():
         # `chaosengine-cli chat`: loads the model, keeps one backend chat across turns, /new starts another.
+        if not cap.mlx_usable:
+            return "skip", "MLX is not usable here (Apple Silicon only)", {}
         if not cap.local_mlx_models:
             return "skip", "need a local MLX model", {}
         ref, path = cap.local_mlx_models[0]

@@ -65,6 +65,9 @@ _PHASE_LABELS: dict[str, str] = {
     "verify": "Verify import",
 }
 
+# The release the app was tested on; a newer one has breaking changes (FU-645). Bump only after a real WSL run.
+VLLM_VERSION = "0.33.0"
+
 # Total wall-time budget per step. The pip-vllm step gets the lion's
 # share — fresh CUDA torch wheel can be 20+ min on a slow link.
 _STEP_TIMEOUTS_SEC: dict[str, float] = {
@@ -341,7 +344,7 @@ def _run_install_steps() -> None:
     # extraction). The InstallLogPanel will show pip's progress lines
     # in the attempt row as they accumulate.
     code, output = _run_wsl_step(
-        f"{_WSL_VLLM_VENV_PATH}/bin/pip install vllm",
+        f"{_WSL_VLLM_VENV_PATH}/bin/pip install vllm=={VLLM_VERSION}",
         _STEP_TIMEOUTS_SEC["pip-vllm"],
     )
     _push_attempt(job, "pip-vllm", ok=(code == 0), output=output)

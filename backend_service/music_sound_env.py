@@ -342,7 +342,10 @@ def _run_install() -> None:
                                f"{sys.version_info[0]}.{sys.version_info[1]}.")
         for folder in (music_env.checkpoints_dir(), music_env.library_dir(), music_env.tmp_dir()):
             folder.mkdir(parents=True, exist_ok=True)
-        if venv_python().exists():
+        marker = read_marker()
+        # An environment built for another pin still imports, so only skip pip when the marker names this one (FU-646).
+        current = marker is None or (marker.get("version"), marker.get("sa3")) == (SAT_VERSION, _sa3_marker())
+        if venv_python().exists() and current:
             _set_phase("verifying")
             try:
                 _write_marker(_verify())
@@ -374,7 +377,8 @@ def _run_install() -> None:
         _run([str(venv_python()), "-m", "pip", "install", "--no-deps", "--ignore-requires-python",
               f"stable-audio-tools=={SAT_VERSION}"])
         if _with_sa3():
-            _run([str(venv_python()), "-m", "pip", "install", "--no-deps", f"stable-audio-3 @ {SA3_ARCHIVE}"])
+            _run([str(venv_python()), "-m", "pip", "install", "--no-deps", "--force-reinstall",
+                  f"stable-audio-3 @ {SA3_ARCHIVE}"])
 
         _set_phase("verifying")
         _write_marker(_verify())

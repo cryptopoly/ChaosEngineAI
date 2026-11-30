@@ -1962,6 +1962,9 @@ class ChaosEngineBackendTests(unittest.TestCase):
         root = Path(self.tempdir.name) / "html-challenges"
         original_root = html_challenge_routes._helpers._challenge_root
         html_challenge_routes._helpers._challenge_root = lambda: root
+        # The delete route imported the name itself, so patch both or it writes into the real home (FU-647).
+        package_root = html_challenge_routes._challenge_root
+        html_challenge_routes._challenge_root = lambda: root
         try:
             response = self.client.post(
                 "/api/chat/html-challenges",
@@ -2112,6 +2115,7 @@ class ChaosEngineBackendTests(unittest.TestCase):
             self.assertEqual(missing_response.status_code, 404)
         finally:
             html_challenge_routes._helpers._challenge_root = original_root
+            html_challenge_routes._challenge_root = package_root
         self.assertIsNone(self.client.app.state.chaosengine.runtime.loaded_model)
 
     def test_html_challenge_validation_flags_common_failures(self):

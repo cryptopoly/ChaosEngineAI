@@ -43,7 +43,7 @@ class LaneTests(unittest.TestCase):
             self.assertEqual(voice_runtime._lane_backends(), (GPU, "faster-whisper"))
         rows = {r["key"]: r for r in _rows(ready=True)}
         for key in ("qwen3-asr-1.7b", "qwen3-asr-0.6b", "parakeet-tdt-v3", "nemotron-3.5-asr",
-                    "granite-speech-5.0-2b", "nemotron-3.5-transcribe-30b"):
+                    "granite-speech-5.0-2b", "nemotron-3.5-transcribe-30b", "fluid-speech-pro"):
             self.assertEqual(rows[key]["backend"], GPU, key)
         for key in ("whisper-large-v3-turbo", "whisper-small", "whisper-base"):
             self.assertEqual(rows[key]["backend"], "faster-whisper", key)
@@ -91,6 +91,7 @@ class CatalogueTests(unittest.TestCase):
         "nemotron-3.5-asr": ("nvidia/nemotron-3.5-asr-streaming-0.6b", "nemotron-asr", "OpenMDW-1.1"),
         "granite-speech-5.0-2b": ("ibm-granite/granite-speech-5.0-2b", "granite-speech", "Apache-2.0"),
         "nemotron-3.5-transcribe-30b": ("nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B", "nemotron-transcribe", "OpenMDW-1.1"),
+        "fluid-speech-pro": ("FluidVoice-Labs/fluid-speech-pro", "parakeet-tdt", "CC-BY-4.0"),
     }
 
     def _entries(self) -> dict[str, dict]:
@@ -130,6 +131,10 @@ class CatalogueTests(unittest.TestCase):
         self.assertIn("nemotron-asr-mlx", entries["nemotron-3.5-asr"]["sources"])
         self.assertEqual(len([e for e in voice_runtime._STT_MODELS if e["key"] == "parakeet-tdt-v3"]), 1)
 
+    def test_fluid_speech_pro_is_not_offered_on_the_mac(self) -> None:
+        # Its MLX weights need the repo's own loader for one extra block; parakeet-mlx refuses them (D0150).
+        self.assertEqual(set(self._entries()["fluid-speech-pro"]["sources"]), {GPU})
+
     def test_rows_carry_licence_note_and_need(self) -> None:
         rows = {r["key"]: r for r in _rows(ready=True)}
         self.assertEqual(rows["parakeet-tdt-v3"]["licence"], "CC-BY-4.0")
@@ -145,6 +150,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(rows["granite-speech-5.0-2b"]["needsAligner"])
         self.assertFalse(rows["nemotron-3.5-asr"]["needsAligner"])  # it has its own timings
         self.assertFalse(rows["parakeet-tdt-v3"]["needsAligner"])
+        self.assertFalse(rows["fluid-speech-pro"]["needsAligner"])  # Parakeet TDT: its own word timings
         self.assertNotIn("needsAligner", rows["whisper-base"])
 
     def test_every_row_has_a_licence_on_both_lanes(self) -> None:
@@ -194,11 +200,11 @@ class CatalogueTests(unittest.TestCase):
     def test_every_gpu_repo_is_pinned_to_a_full_commit(self) -> None:
         repos = {r["sources"][GPU][0]: r["gpu"] for r in voice_stt_cuda.GPU_STT_MODELS}
         repos.update({v["source"][0]: v["gpu"] for v in voice_stt_cuda.GPU_STT_SOURCES.values()})
-        self.assertEqual(len(repos), 6)
+        self.assertEqual(len(repos), 7)
         for repo, gpu in repos.items():
             self.assertRegex(gpu["revision"], r"^[0-9a-f]{40}$", repo)
             self.assertEqual(voice_runtime.stt_repo_revision(repo), gpu["revision"])
-        self.assertEqual(len({g["revision"] for g in repos.values()}), 6)
+        self.assertEqual(len({g["revision"] for g in repos.values()}), 7)
         self.assertIsNone(voice_runtime.stt_repo_revision("mobiuslabsgmbh/faster-whisper-large-v3-turbo"))
         self.assertIsNone(voice_runtime.stt_repo_revision("someone/else"))
 

@@ -791,7 +791,8 @@
         "whisper-small": null,
         "whisper-base": null,
         "granite-speech-5_0-2b": null,
-        "nemotron-3_5-transcribe-30b": null
+        "nemotron-3_5-transcribe-30b": null,
+        "fluid-speech-pro": null
       },
       "sttFit": null,
       "sttFitAbout": null,

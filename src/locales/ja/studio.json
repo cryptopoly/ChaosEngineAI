@@ -791,7 +791,8 @@
         "whisper-small": "99 言語に対応した小型で高速なモデル。音声を英語に翻訳できる 2 つのうちの 1 つです。",
         "whisper-base": "最小のモデル: どのマシンでも高速で英語への翻訳もできますが、精度は最も低くなります。",
         "granite-speech-5_0-2b": "6 言語に対応 (英語が最優先)。言語を自動判別できます。",
-        "nemotron-3_5-transcribe-30b": "最大のモデルで 40 言語に対応。約 80 GB のメモリを持つ GPU 向けです。"
+        "nemotron-3_5-transcribe-30b": "最大のモデルで 40 言語に対応。約 80 GB のメモリを持つ GPU 向けです。",
+        "fluid-speech-pro": null
       },
       "sttFit": "収まります · GPU メモリ {gb} GB",
       "sttFitAbout": "収まります · GPU メモリ 約 {gb} GB (推定)",

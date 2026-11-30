@@ -791,7 +791,8 @@
         "whisper-small": "Small and quick in 99 languages; one of the two that can translate speech into English.",
         "whisper-base": "The smallest: quick on any machine and can translate into English, but the least accurate.",
         "granite-speech-5_0-2b": "Six languages, English first; can find the language itself.",
-        "nemotron-3_5-transcribe-30b": "The largest, 40 languages; for a GPU with about 80 GB of memory."
+        "nemotron-3_5-transcribe-30b": "The largest, 40 languages; for a GPU with about 80 GB of memory.",
+        "fluid-speech-pro": "Parakeet TDT v3 further trained by FluidVoice: very fast, 25 European languages, finds the language itself."
       },
       "sttFit": "Fits · {gb} GB GPU memory",
       "sttFitAbout": "Fits · about {gb} GB GPU memory (estimate)",

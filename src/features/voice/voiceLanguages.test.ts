@@ -3,7 +3,7 @@ import { sttFindsLanguageItself, sttLanguageMode, sttLanguageModeText } from "./
 
 describe("speech to text language rule", () => {
   it("never takes a choice for Parakeet, Granite and Nemotron Transcribe", () => {
-    for (const key of ["parakeet-tdt-v3", "granite-speech-5.0-2b", "nemotron-3.5-transcribe-30b"]) {
+    for (const key of ["parakeet-tdt-v3", "fluid-speech-pro", "granite-speech-5.0-2b", "nemotron-3.5-transcribe-30b"]) {
       expect(sttFindsLanguageItself(key)).toBe(true);
       expect(sttLanguageMode(key, "de")).toBe("auto");
     }

@@ -87,6 +87,19 @@ GPU_STT_MODELS: list[dict[str, Any]] = [
         "gpu": _gpu("qwen3-asr", "Apache-2.0", 2.5, _LLM_FILES, "7f1569a48a89f3e3f4dc3a5c9d28bddd903bc76c"),
     },
     {
+        # FluidVoice's fine-tune of Parakeet TDT 0.6B v3 (CC-BY-4.0: credit "Fluid Speech Pro by FluidVoice"), repo
+        # created 2026-10-30. The same Transformers classes as Parakeet; per its card the Transformers weights leave
+        # out one small block of the NeMo model. No Mac source: the MLX repo (FluidVoice-Labs/fluid-speech-pro-mlx)
+        # needs its own loader for that block, and parakeet-mlx refuses the weights without it (D0150).
+        "key": "fluid-speech-pro",
+        "name": "Fluid Speech Pro",
+        "languages": "25 European languages, automatic detection",
+        "default": False,
+        "translate": False,
+        "sources": {BACKEND: ("FluidVoice-Labs/fluid-speech-pro", 2.51)},
+        "gpu": _gpu("parakeet-tdt", "CC-BY-4.0", 3.5, _TRANSDUCER_FILES, "46027a3bffc5817ce8f9b29add0a062610134a90"),
+    },
+    {
         "key": "granite-speech-5.0-2b",
         "name": "Granite Speech 5.0 2B",
         "languages": "English, French, German, Spanish, Portuguese, Japanese",

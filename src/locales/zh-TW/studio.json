@@ -791,7 +791,8 @@
         "whisper-small": "支援 99 種語言,小巧快速;可將語音翻譯成英文的兩個模型之一。",
         "whisper-base": "最小的模型:在任何機器上都很快,且可翻譯成英文,但準確度最低。",
         "granite-speech-5_0-2b": "支援六種語言,以英文為主;可自動辨識語言。",
-        "nemotron-3_5-transcribe-30b": "最大的模型,支援 40 種語言;適合約 80 GB 記憶體的 GPU。"
+        "nemotron-3_5-transcribe-30b": "最大的模型,支援 40 種語言;適合約 80 GB 記憶體的 GPU。",
+        "fluid-speech-pro": null
       },
       "sttFit": "可用 · {gb} GB GPU 記憶體",
       "sttFitAbout": "可用 · 約 {gb} GB GPU 記憶體(估計值)",

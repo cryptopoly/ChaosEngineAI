@@ -791,7 +791,8 @@
         "whisper-small": "Pequeno e rápido, em 99 idiomas; um dos dois que podem traduzir fala para o inglês.",
         "whisper-base": "O menor: rápido em qualquer máquina e capaz de traduzir para o inglês, mas o menos preciso.",
         "granite-speech-5_0-2b": "Seis idiomas, com o inglês em primeiro lugar; pode detectar o idioma sozinho.",
-        "nemotron-3_5-transcribe-30b": "O maior, com 40 idiomas; para uma GPU com cerca de 80 GB de memória."
+        "nemotron-3_5-transcribe-30b": "O maior, com 40 idiomas; para uma GPU com cerca de 80 GB de memória.",
+        "fluid-speech-pro": null
       },
       "sttFit": "Cabe · {gb} GB de memória da GPU",
       "sttFitAbout": "Cabe · cerca de {gb} GB de memória da GPU (estimativa)",

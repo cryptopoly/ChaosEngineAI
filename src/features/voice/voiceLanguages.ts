@@ -41,7 +41,7 @@ const tStudio: T = (key, options) => i18next.t(`studio:${key}`, options) as stri
  * sat under the old dictation models list, now said per model). Every other model uses the language when one is
  * chosen and finds it when Detect is chosen.
  */
-const FINDS_LANGUAGE_ITSELF = new Set(["parakeet-tdt-v3", "granite-speech-5.0-2b", "nemotron-3.5-transcribe-30b"]);
+const FINDS_LANGUAGE_ITSELF = new Set(["parakeet-tdt-v3", "fluid-speech-pro", "granite-speech-5.0-2b", "nemotron-3.5-transcribe-30b"]);
 
 /** True for a model that ignores the Language setting, by catalog key. */
 export function sttFindsLanguageItself(key: string | undefined): boolean {

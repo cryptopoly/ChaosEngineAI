@@ -2780,7 +2780,7 @@ def phase_8(cap: Capability) -> PhaseResult:
         rows = runtime_payload.get("sttModels") or []
         gpu_rows = [m for m in rows if m.get("backend") == "transformers-asr"]
         keys = {m.get("key") for m in gpu_rows}
-        missing = {"qwen3-asr-1.7b", "qwen3-asr-0.6b", "parakeet-tdt-v3", "nemotron-3.5-asr"} - keys
+        missing = {"qwen3-asr-1.7b", "qwen3-asr-0.6b", "parakeet-tdt-v3", "nemotron-3.5-asr", "fluid-speech-pro"} - keys
         if missing:
             return "fail", f"GPU dictation rows missing: {sorted(missing)}", {}
         if not any(m.get("backend") == "faster-whisper" for m in rows):

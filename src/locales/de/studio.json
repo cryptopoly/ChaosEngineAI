@@ -791,7 +791,8 @@
         "whisper-small": "Klein und schnell in 99 Sprachen; eines von zwei Modellen, die Sprache ins Englische übersetzen können.",
         "whisper-base": "Das kleinste: schnell auf jedem Rechner und kann ins Englische übersetzen, aber am wenigsten genau.",
         "granite-speech-5_0-2b": "Sechs Sprachen, Englisch zuerst; kann die Sprache selbst erkennen.",
-        "nemotron-3_5-transcribe-30b": "Das größte, 40 Sprachen; für eine GPU mit etwa 80 GB Speicher."
+        "nemotron-3_5-transcribe-30b": "Das größte, 40 Sprachen; für eine GPU mit etwa 80 GB Speicher.",
+        "fluid-speech-pro": null
       },
       "sttFit": "Passt · {gb} GB GPU-Speicher",
       "sttFitAbout": "Passt · etwa {gb} GB GPU-Speicher (Schätzung)",

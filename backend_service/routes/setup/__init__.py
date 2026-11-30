@@ -36,7 +36,7 @@ _INSTALLABLE_PIP_PACKAGES: dict[str, str] = {
     # or vllm on Linux/CUDA (see the cache_compression.triattention adapter).
     # Same commit as the pyproject ``[triattention]`` extras (FU-031) —
     # unpinned HEAD made in-app installs non-reproducible.
-    "triattention": "triattention @ git+https://github.com/WeianMao/triattention.git@a4bc3c8f709db60f016ef42c3feb290fd0c00c1b",
+    "triattention": "triattention @ git+https://github.com/WeianMao/triattention.git@ee5e2f853489fa8139ec3ad75e4f1ef2e11e6ce8",
     # Floor matches the pyproject ``[vllm]`` extra: 0.28 carries native
     # DFlash / DFlash 2 (FU-089, FU-091), so a DFlash "install" on a box
     # with an older vLLM upgrades in place instead of "already satisfied".

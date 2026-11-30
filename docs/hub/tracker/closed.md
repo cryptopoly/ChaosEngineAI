@@ -1,13 +1,31 @@
 ---
 title: Closed follow-ups
 order: 3
-summary: 137 shipped, obsoleted or dropped rows, newest first.
+summary: 139 shipped, obsoleted or dropped rows, newest first.
 ---
 
 # Closed follow-ups
 
 Generated from the Follow-Ups Tracker in `FOLLOW_UPS.md` by `tools/hub_tracker.py`; edit the row there, not here. Shipped, obsoleted or dropped rows (struck through, or marked shipped with no open points left). Kept as the history of why things are the way they are.
 
+
+<details>
+<summary>FU-641 · stable-audio-3 790793b -&gt; 4007b6f — Shipped 2026-11-30.</summary>
+
+**Status or trigger:** **Shipped 2026-11-30.**
+
+**Notes:** The two commit archives differ only in `README.md` and `docs/guides/prompting.md` (478 files compared). Sounds pack installed with the app's installer into a throwaway home (torch 2.7.1+cu128, transformers 5.22.2); Small SFX 5 s, Small Music 20 s and Medium 30 s through `POST /api/music/sound/generate` on the RTX 4090: 44.1 kHz stereo FLAC, not silent, same seed same samples, VRAM peak 1.85 GB (small) and 7.2 GB (medium). `sound_requirements.txt` unchanged. Not run: Mac (no SA3 there, FU-600), Linux.
+
+</details>
+
+<details>
+<summary>FU-640 · Transformers 5.24.1 for the stt-gpu asr-site (was 5.24.0) — Shipped 2026-11-30.</summary>
+
+**Status or trigger:** **Shipped 2026-11-30.**
+
+**Notes:** Throwaway home on the RTX 4090. 5.24.0 installed with the app's own voice installer (extras `kokoro`, `stt-gpu`), then 5.24.1 over it with the same installer. 55 cases per version through `voice_runtime.transcribe_file`: Qwen3-ASR 1.7B and 0.6B and Granite Speech 5.0 2B plain and with the forced aligner, Parakeet TDT v3 plain and native words, Nemotron 3.5 ASR plain, native and aligner words, each on five Kokoro clips (3.8 s, 6.1 s, 47 s, Spanish, French). Same transcript, segments, 1256 timed words, notes, peak GPU memory and warnings on both. Dependencies unchanged. An upgrade in place leaves `transformers-5.24.0.dist-info` beside the new one, so `importlib.metadata` in that folder still says 5.24.0 while the code is 5.24.1 (cosmetic; the install check reads `__version__`). As with every pin move, an add-on installed on the old version shows as not installed until it is ticked again. Not run: Nemotron 3.5 Transcribe 30B-A4B (needs an 80 GB card), recorded human speech, Linux.
+
+</details>
 
 <details>
 <summary>FU-608 · /api/chat/generate ignores thinkingMode — Shipped 2026-11-23 (branch fix/windows-loose-ends).</summary>

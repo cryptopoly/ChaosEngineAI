@@ -1,13 +1,67 @@
 ---
 title: Open and live follow-ups
 order: 2
-summary: 280 rows with work, decisions or watch items still open, newest first.
+summary: 286 rows with work, decisions or watch items still open, newest first.
 ---
 
 # Open and live follow-ups
 
 Generated from the Follow-Ups Tracker in `FOLLOW_UPS.md` by `tools/hub_tracker.py`; edit the row there, not here. Rows with open work, a pending decision, a watch-list entry, or a shipped item that still lists open points. Newest first; open a row for the full note.
 
+
+<details>
+<summary>FU-647 · test_html_challenge_persists_manifest_and_html_files writes into the real app folder — Next test change</summary>
+
+**Status or trigger:** Next test change
+
+**Notes:** The test patches `html_challenges._helpers._challenge_root`, but the delete route in `routes/html_challenges/__init__.py` imported the name itself, so every full run moves the test challenge into `~/.chaosengine/html-challenges/.trash`. On Windows with the home on another drive than the temp folder the move fails and the test reports 500. Patch the name in the route module too.
+
+</details>
+
+<details>
+<summary>FU-646 · Sounds pack: re-running the install after a pin change relabels the old library — Before the next stable-audio-3 or stable-audio-tools code bump</summary>
+
+**Status or trigger:** Before the next stable-audio-3 or stable-audio-tools code bump
+
+**Notes:** `music_sound_env._run_install` verifies an existing environment first and, when the imports work, writes the marker with the current `SA3_REF` without running pip (shown in a throwaway home with a made-up ref: "Sounds pack ready", no pip, marker updated). Harmless for this bump (same code). A code bump would leave users on the old library while the app reports the new one. Fix: take the shortcut only when there is no marker or the marker already names this ref, else run the install phases.
+
+</details>
+
+<details>
+<summary>FU-645 · Pre-release Python package check, 2026-11-30 (no pin changed) — Mac refreeze before the tag</summary>
+
+**Status or trigger:** Mac refreeze before the tag; WSL vLLM before the release
+
+**Notes:** **diffusers 0.42.1 -> 0.43.0 and gguf 0.18.0 -> 0.19.0: safe on the RTX 4090** (scratch copy of the venv): the full Python suite (GPU hidden) gave 5413 passed, 137 skipped and 1 failed on the old and on the new pair, the same test both times (FU-647); FLUX.1 Schnell Q4_K_S GGUF, FLUX.2 Klein 4B, FLUX.3 Klein (modular), MOSS-Image and two tiny video pipelines gave identical pixels with the same seed; every diffusers name the app imports exists. 0.43.0 adds modular MiniMax-H3-Image, Pika H3 Flex, P-H3-Image, Kandinsky S2V 1.0 and PAN 2 (none wired), removes the ONNX pipelines (unused) and stops a model repository naming Python modules to import (security hardening, no advisory yet). gguf 0.19.0 adds GEMMA4, HUNYUAN_VL, MISTRAL4 and DEEPSEEK2OCR and the NVFP4 and Q1_0 types; its reader is unchanged. Recommendation: take both in the Mac refreeze if its MPS image and video runs happen before the tag, else ship the old pins. The Windows and Linux "Install GPU support" button only pins torch, so a fresh one already gets the new versions. **Mac only, leave:** mlx 0.32.4 -> 0.32.5 (2026-11-25, kernel fixes), mlx-vlm 0.7.11 -> 0.8.1 (needs mlx >=0.32.4; new default thinking and max-token behaviour; brings Inkling 2 and 2 Mini, FU-545, and SenseNova-Loop-9B, FU-548), transformers 5.20.2 -> 5.24.1 in the main environment. No OSV entry for the pinned versions of these. **Current:** DDTree (upstream `c96427a` adds a citation after the code release the port came from), Nunchaku (GitHub 1.2.1; the PyPI "nunchaku" 0.16.1 is another project). **vLLM:** the app was tested on 0.33.0 but the WSL installer runs an unpinned `pip install vllm`, so a new install gets 0.34.0 (model runner V1 removed, block size 64, extensible KV cache on, huggingface_hub 2, torch 2.14), not run here: run the WSL checks on it or pin 0.33.0.
+
+</details>
+
+<details>
+<summary>FU-644 · turboquant-mlx-full pinned at 0.3.0 in release-constraints.txt, below the app's own floor &gt;=0.11.0 — Next Mac session, before the release tag (with FU-514)</summary>
+
+**Status or trigger:** Next Mac session, before the release tag (with FU-514)
+
+**Notes:** PyPI's newest is 0.30.0 (2026-10-21); 0.3.0 dates from 2026-05-03, so the pin is far behind (0.30.0 is not a typo for 0.3.0). `pyproject.toml` `[turboquant]` asks `>=0.11.0`, which cannot be satisfied under the constraint, and `stage-runtime.mjs` installs the bare name under it, so a Mac release bundle gets 0.3.0. 0.30.0 needs `mlx>=0.32.2` and `mlx-lm` 0.32.2 to 0.32.x (both met), keeps `layers/polar_kv_cache.TurboQuantKVCache` with the same constructor (source read only). Upgrade the Mac test environment, run the TurboQuant MLX load and the cache matrix, refreeze.
+
+</details>
+
+<details>
+<summary>FU-643 · ltx-2-mlx 895201d -&gt; 6a25c29 not moved: real code changes, Mac-only engine — Next Mac session</summary>
+
+**Status or trigger:** Next Mac session
+
+**Notes:** 11 commits, 32 files, 16 of them under `packages/`: not docs-only (`check-upstreams.py` names only the first three changed files, which happen to be docs). Touches `generate --distilled`'s neighbourhood: self-attention `[0, 1]` masks now become a log-space bias (`model.py`), image guides may sit outside the clip and negative `--image` indices no longer count from the end (the app passes 0 and frames-1, so unaffected), the upsampler loader moved to `_base.py`, STG gate and guidance-rescale fixes (not used by the distilled pipeline), sparse-attention probe fix for M5, IC-LoRA CFG++. Bump on the Mac with test M-13 (text, first and last picture, lip sync), warm worker included.
+
+</details>
+
+<details>
+<summary>FU-642 · TriAttention a4bc3c8 -&gt; ee5e2f8 — Pin shipped 2026-11-30</summary>
+
+**Status or trigger:** **Pin shipped 2026-11-30.** Open: remake Qwen3 stats files; vLLM 0.18 run
+
+**Notes:** Changed upstream: `methods/pruning_utils.py` (key score folded over the offset schedule, HF-model path only), `scripts/calibrate.py` (pre-RoPE Q read directly, optional QK-norm applied), its doc and one test. `vllm/`, `mlx/`, `sglang/`, `common/` and `setup.py` are byte-identical, so neither lane the app drives changes behaviour. RTX 4090: old and new score agree (worst relative difference 4e-5, same top 256), non-mean paths bit-identical, upstream `test_offset_fold.py` 3 passed, the exact pin installs with pip. Both calibration scripts run on Qwen3-0.6B (CPU, 4096 tokens): same file layout, clearly different values (mean magnitude about 3 times smaller) because Qwen3 has QK-norm, so a stats file made with the old script for a Qwen3-family model should be remade. Not run: vLLM (no 0.18 environment on the PC now, FU-171's numbers used old-script stats), MLX (the app's MLX path is inert, FU-094; upstream `mlx/calibrate_mlx.py` was not changed).
+
+</details>
 
 <details>
 <summary>FU-632 · TensorFold 1.3.7 on the Mac: capabilities, Nemotron drafts, LFM3-VL — Next Mac session</summary>

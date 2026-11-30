@@ -45,6 +45,33 @@ class InstallScriptStagingTests(unittest.TestCase):
             self.assertTrue((ROOT / "scripts" / name).is_file(), name)
 
 
+class BundledTurboBuilderTests(unittest.TestCase):
+    """The llama-server-turbo Install button builds from scripts that must be in the bundle."""
+
+    def test_both_builders_and_the_windows_helper_are_staged(self) -> None:
+        source = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
+        block = re.search(r"const BUNDLED_INSTALL_SCRIPTS = \[(.*?)\];", source, re.S).group(1)
+        for name in ("build-llama-turbo.sh", "build-llama-turbo.ps1", "lib/windows-msvc-cuda.ps1"):
+            self.assertIn(f'"{name}"', block)
+            self.assertTrue((ROOT / "scripts" / name).is_file(), name)
+
+    def test_the_powershell_scripts_are_ascii(self) -> None:
+        # Windows PowerShell 5.1 reads a file without a byte-order mark as ANSI: a UTF-8 dash then ends in a
+        # curly quote and the script does not parse.
+        for script in sorted((ROOT / "scripts").rglob("*.ps1")):
+            self.assertTrue(script.read_bytes().isascii(), script.name)
+
+
+class DesktopBundlePackageTests(unittest.TestCase):
+    def test_every_bundle_install_carries_pillow_and_numpy(self) -> None:
+        for relative in (".github/workflows/release.yml", ".github/workflows/build.yml", "build.sh"):
+            text = (ROOT / relative).read_text(encoding="utf-8")
+            installs = [line for line in text.splitlines() if "python-multipart" in line and "pip install" in line]
+            self.assertTrue(installs, relative)
+            for line in installs:
+                self.assertIn("pillow numpy", line, f"{relative}: {line.strip()}")
+
+
 class BundledCliTests(unittest.TestCase):
     def test_the_cli_is_staged_for_the_agent_bridge_relay(self) -> None:
         source = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")

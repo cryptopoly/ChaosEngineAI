@@ -450,6 +450,14 @@ output). No model weights are bundled. The clips are shipped as the model wrote 
 - **Usage:** Transitive dep of `i18next-icu` for the ICU parser. Listed
   explicitly so its licence is acknowledged.
 
+### Pillow and numpy (bundled with the desktop backend)
+
+- **Pillow** (<https://github.com/python-pillow/Pillow>) - MIT-CMU (HPND). Reads fonts, makes thumbnails and
+  decodes pictures.
+- **numpy** (<https://github.com/numpy/numpy>) - BSD-3-Clause. Array maths for picture colours and upscaling.
+
+Both are pinned in ``release-constraints.txt``.
+
 ### Babel (Python message catalogs)
 
 - **Upstream:** <https://github.com/python-babel/babel>

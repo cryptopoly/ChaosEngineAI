@@ -47,6 +47,9 @@ const BUNDLED_INSTALL_SCRIPTS = [
   "install-ltx2-mlx.sh",
   "install-mtplx.sh",
   "install-tensorfold.sh",
+  "build-llama-turbo.sh",
+  "build-llama-turbo.ps1",
+  "lib/windows-msvc-cuda.ps1",
 ];
 
 // The agent bridge's stdio relay (``chaosengine-cli mcp``), staged beside the installers so the
@@ -257,7 +260,7 @@ function validateBundledPythonPackages(pythonBinary) {
   const script = [
     "import importlib.util, json",
     "requirements = {",
-    "  'desktop': [('fastapi', 'fastapi'), ('huggingface_hub', 'huggingface_hub'), ('psutil', 'psutil'), ('pypdf', 'pypdf'), ('uvicorn', 'uvicorn'), ('babel', 'babel')],",
+    "  'desktop': [('fastapi', 'fastapi'), ('huggingface_hub', 'huggingface_hub'), ('psutil', 'psutil'), ('pypdf', 'pypdf'), ('uvicorn', 'uvicorn'), ('babel', 'babel'), ('PIL', 'pillow'), ('numpy', 'numpy')],",
     "  'images': [('accelerate', 'accelerate'), ('diffusers', 'diffusers'), ('huggingface_hub', 'huggingface_hub'), ('PIL', 'pillow'), ('safetensors', 'safetensors'), ('torch', 'torch')],",
     "  'inference': [('dflash_mlx', 'dflash-mlx'), ('turboquant', 'turboquant'), ('turboquant_mlx', 'turboquant-mlx-full')],",
     "}",

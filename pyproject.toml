@@ -54,6 +54,9 @@ desktop = [
     "psutil>=5.9.0",
     "python-multipart>=0.0.31",
     "uvicorn>=0.30.0",
+    # Storyboard reads fonts, thumbnails and style colours on a fresh install, before any GPU runtime exists.
+    "numpy>=1.26.0",
+    "pillow>=10.4.0",
     # FU-042 i18n: Babel powers gettext-style message catalogs
     # (``backend_service/locales/{lang}/LC_MESSAGES/messages.po``) for
     # localized user-facing error messages + runtimeNotes mirrored from

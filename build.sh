@@ -59,10 +59,10 @@ echo "==> Installing Python dependencies into .venv-release (release-constraints
 "$RELEASE_PY" -m pip install -c release-constraints.txt --upgrade "setuptools>=77,<82" wheel -q
 case "$PLATFORM" in
   darwin)
-    "$RELEASE_PY" -m pip install -c release-constraints.txt mlx mlx-lm gguf fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub babel -q
+    "$RELEASE_PY" -m pip install -c release-constraints.txt mlx mlx-lm gguf fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub babel pillow numpy -q
     ;;
   linux|windows)
-    "$RELEASE_PY" -m pip install -c release-constraints.txt fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub babel -q
+    "$RELEASE_PY" -m pip install -c release-constraints.txt fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub babel pillow numpy -q
     ;;
 esac
 export CHAOSENGINE_EMBED_PYTHON_BIN="$RELEASE_PY"

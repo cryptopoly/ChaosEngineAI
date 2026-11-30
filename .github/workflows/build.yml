@@ -251,7 +251,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install mlx mlx-lm gguf fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub
+          .venv/bin/pip install mlx mlx-lm gguf fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub pillow numpy
 
       - name: Create Python venv (Linux)
         if: matrix.platform == 'linux'
@@ -259,9 +259,9 @@ jobs:
           python -m venv .venv
           .venv/bin/pip install --upgrade pip
           if [ "${{ inputs.linux_release_mode }}" = "true" ]; then
-            .venv/bin/pip install -c release-constraints.txt fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub babel
+            .venv/bin/pip install -c release-constraints.txt fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub babel pillow numpy
           else
-            .venv/bin/pip install fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub
+            .venv/bin/pip install fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub pillow numpy
           fi
 
       - name: Create Python venv (Windows)
@@ -269,7 +269,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv\Scripts\pip install --upgrade pip
-          .venv\Scripts\pip install fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub
+          .venv\Scripts\pip install fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub pillow numpy
 
       # ── Configure runtime staging ──────────────────────────────
       - name: Set Python embed path (Unix)

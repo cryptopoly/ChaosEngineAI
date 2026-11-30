@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONSTRAINTS = ROOT / "release-constraints.txt"
 
 # Mirrors the Linux venv step in .github/workflows/release.yml.
-CORE = ["fastapi", "psutil", "uvicorn", "pypdf>=6.21.4", "python-multipart", "huggingface_hub", "babel"]
+CORE = ["fastapi", "psutil", "uvicorn", "pypdf>=6.21.4", "python-multipart", "huggingface_hub", "babel", "pillow", "numpy"]
 GPU = ["torch", "diffusers", "transformers", "accelerate"]
 VLLM = ["vllm>=0.28.0"]
 

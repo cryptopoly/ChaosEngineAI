@@ -1,13 +1,40 @@
 ---
 title: Open and live follow-ups
 order: 2
-summary: 277 rows with work, decisions or watch items still open, newest first.
+summary: 280 rows with work, decisions or watch items still open, newest first.
 ---
 
 # Open and live follow-ups
 
 Generated from the Follow-Ups Tracker in `FOLLOW_UPS.md` by `tools/hub_tracker.py`; edit the row there, not here. Rows with open work, a pending decision, a watch-list entry, or a shipped item that still lists open points. Newest first; open a row for the full note.
 
+
+<details>
+<summary>FU-632 · TensorFold 1.3.7 on the Mac: capabilities, Nemotron drafts, LFM3-VL — Next Mac session</summary>
+
+**Status or trigger:** Next Mac session
+
+**Notes:** The pin moved 1.3.4 -> 1.3.7 on 2026-11-30 from the Linux binary and the source. **To do on a Mac:** run `capabilities --json` and compare with the rows (the Metal list was read from `zig/src/native/metal.zig`); check upstream issue #5223 (open 2026-11-30, reproduced upstream-side on an M1 Max with 1.3.6): default MTP drafts corrupt Nemotron 3.5 Lightning output and tool calls, and `--no-drafts` is clean, so ship `--no-drafts` for `nemotron_h` on Metal if the pinned build still diverges; serve LFM3-VL-2B with `--vision` (served from 1.3.6) and offer it if it works.
+
+</details>
+
+<details>
+<summary>FU-631 · TensorFold on Linux: --vision fails the load without the CUDA 13 cuBLAS runtime — Before Linux TensorFold is advertised for image input</summary>
+
+**Status or trigger:** Before Linux TensorFold is advertised for image input
+
+**Notes:** Seen 2026-11-30 in WSL2 on the 4090 with the 1.3.4 and 1.3.7 release archives: `serve --vision` exits with "libcublasLt.so.13 is required" on a host with only the driver, and `capabilities --json` `optional_libraries` reports it `found: false`. The engine passes `--vision` for every `NATIVE_MODELS` row marked `vision` (Qwen3.8-27B, Qwen3.5-2B, Gemma 4 31B), so those loads fail there. **To do:** read `optional_libraries` and leave vision off with a note (or install the runtime), and test on a Linux card.
+
+</details>
+
+<details>
+<summary>FU-630 · Inkling 2 Mini: measure the upstream-format DSpark drafter on llama.cpp — Next llama.cpp catalogue pass</summary>
+
+**Status or trigger:** Next llama.cpp catalogue pass
+
+**Notes:** llama.cpp b12858 reads the Inkling 2 DSpark drafter (PR #32218) and Inkling 2 Mini DFlash2 drafts (#33073), which FU-540 waited for. `text_gguf.SIDECAR_KINDS_SKIPPED` still skips `dspark-` for `unsloth/Inkling-2-Mini-GGUF`, because the root file is the old format and the pattern also covers `Mainline_Support/`. **To do:** fetch `Mainline_Support/dspark-Inkling-2-Mini-Q8_0.gguf_file` (about 0.5 GB), alias it to `.gguf`, measure drafted against plain on the 4090, and download and run it only if it pays.
+
+</details>
 
 <details>
 <summary>FU-617 · Video upscale fast tier: what the backend-only first cut left out — Before the fast tier ships in a release</summary>
@@ -167,7 +194,7 @@ Generated from the Follow-Ups Tracker in `FOLLOW_UPS.md` by `tools/hub_tracker.p
 
 **Status or trigger:** Next Mac or Linux session (Windows has no archive, and running the Linux binary in WSL was not allowed here)
 
-**Notes:** The pin moved 1.2.9 -> 1.3.4 on 2026-11-23 from the release notes and the source only. Same archive names (`tensorfold-1.3.4-{linux-x86_64,linux-aarch64,macos-arm64}.tar.gz`, still no Windows archive), the `LICENSES/` set unchanged. Read in the source (GitHub API, read-only): `zig/src/native/cuda_families.zig` adds `muse_spark` (format `exl3`; upstream runs Muse Spark Open on two GB10s, so no 24 GB row) and dense `qwen3_5` lists `modelopt-nvfp4` / `modelopt-mixed`; `zig/src/living/families.zig` is unchanged; new family folders `gpt_oss`, `hy4_flash` (Metal, `hy_v4_flash`), `idol` (image), `inkling2`, `muse_spark`, `nemo_audio`, `qwen3_asr`, `ricursive`, `uocr`. Serve flags the app passes are gated on the binary's own flag list (`build_native_serve_command`), and a model type no row names is listed and never offered (`family_report`), so an unlisted family cannot be offered by mistake. **To do:** run the 1.3.4 binary's `capabilities --json` on the Mac (and Linux CUDA if available), add a row for each new type (no repos and a `note` where the app cannot offer it, FU-168), refresh `tests/fixtures/tensorfold_caps_macos_*.json`, re-check the Gemma 4 26B-A4B and LFM3-VL refusals, and serve one model. Tests here: TensorFold suites pass with the new pin.
+**Notes:** The pin moved 1.2.9 -> 1.3.4 on 2026-11-23 from the release notes and the source only. Same archive names (`tensorfold-1.3.4-{linux-x86_64,linux-aarch64,macos-arm64}.tar.gz`, still no Windows archive), the `LICENSES/` set unchanged. Read in the source (GitHub API, read-only): `zig/src/native/cuda_families.zig` adds `muse_spark` (format `exl3`; upstream runs Muse Spark Open on two GB10s, so no 24 GB row) and dense `qwen3_5` lists `modelopt-nvfp4` / `modelopt-mixed`; `zig/src/living/families.zig` is unchanged; new family folders `gpt_oss`, `hy4_flash` (Metal, `hy_v4_flash`), `idol` (image), `inkling2`, `muse_spark`, `nemo_audio`, `qwen3_asr`, `ricursive`, `uocr`. Serve flags the app passes are gated on the binary's own flag list (`build_native_serve_command`), and a model type no row names is listed and never offered (`family_report`), so an unlisted family cannot be offered by mistake. **To do:** run the 1.3.4 binary's `capabilities --json` on the Mac (and Linux CUDA if available), add a row for each new type (no repos and a `note` where the app cannot offer it, FU-168), refresh `tests/fixtures/tensorfold_caps_macos_*.json`, re-check the Gemma 4 26B-A4B and LFM3-VL refusals, and serve one model. Tests here: TensorFold suites pass with the new pin. **2026-11-30 (pin 1.3.7):** done for CUDA: the 1.3.7 Linux archive's `capabilities --json` (WSL2, RTX 4090) is `tests/fixtures/tensorfold_caps_cuda_1_3_7.json`, every listed type has a row, and Qwen3.5-2B 4-bit served. The Mac half moved to FU-632.
 
 </details>
 

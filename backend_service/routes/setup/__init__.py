@@ -217,9 +217,16 @@ def _installable_system_packages(python_executable: str) -> dict[str, list[str]]
     # rather than the 5-minute pip path. We invoke it as a Python module
     # rather than a shell script so Windows hosts don't need Git Bash.
     # The installer itself rejects macOS (CUDA-only).
+    scripts = _workspace_root() / "scripts"
+    # Windows cannot start a .sh file: it has its own PowerShell port of the builder.
+    turbo = (
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(scripts / "build-llama-turbo.ps1")]
+        if sys.platform == "win32"
+        else ["bash", str(scripts / "build-llama-turbo.sh")]
+    )
     return {
         "llama.cpp": ["brew", "install", "llama.cpp"],
-        "llama-server-turbo": [str(_workspace_root() / "scripts" / "build-llama-turbo.sh")],
+        "llama-server-turbo": turbo,
         "longlive": [python_executable, "-m", "backend_service.longlive_installer"],
     }
 

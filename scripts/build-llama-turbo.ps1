@@ -74,7 +74,7 @@ if ($gitDirOk) {
     Assert-LastExit "git reset"
 } else {
     if (Test-Path $TurboDir) {
-        Write-Host "==> stale checkout at $TurboDir — removing before clone"
+        Write-Host "==> stale checkout at $TurboDir -- removing before clone"
         Remove-Item -Recurse -Force $TurboDir
     }
     Write-Host "==> cloning $TurboRepo (branch: $TurboBranch)"

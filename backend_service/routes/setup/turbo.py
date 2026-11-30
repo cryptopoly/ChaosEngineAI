@@ -12,6 +12,7 @@ Extracted from ``routes/setup/__init__.py`` as part of the v0.8.0 refactor.
 from __future__ import annotations
 
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -79,7 +80,8 @@ def _fetch_turbo_remote_head() -> str | None:
 def turbo_update_check() -> dict[str, Any]:
     """Check if llama-server-turbo is installed and whether an update is available."""
     installed_commit, branch, build_date = _read_turbo_version()
-    installed = _TURBO_VERSION_FILE.exists() and (_CHAOSENGINE_BIN_DIR / "llama-server-turbo").exists()
+    binary = "llama-server-turbo.exe" if sys.platform == "win32" else "llama-server-turbo"
+    installed = _TURBO_VERSION_FILE.exists() and (_CHAOSENGINE_BIN_DIR / binary).exists()
 
     remote_commit = _fetch_turbo_remote_head() if installed else None
     update_available = (

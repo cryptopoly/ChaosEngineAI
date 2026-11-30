@@ -2,7 +2,7 @@
 # Windows PowerShell port of update-llama-turbo.sh.
 #
 # Update llama-server-turbo to the latest commit and rebuild.
-# Companion to build-llama-turbo.ps1 — fetches the latest changes
+# Companion to build-llama-turbo.ps1 -- fetches the latest changes
 # from the TurboQuant fork, compares against the version file from
 # the previous build, and rebuilds only if the commit has moved.
 #
@@ -31,7 +31,7 @@ $TurboDir    = if ($env:LLAMA_TURBO_DIR)    { $env:LLAMA_TURBO_DIR }    else { J
 $InstallDir  = if ($env:CHAOSENGINE_BIN_DIR) { $env:CHAOSENGINE_BIN_DIR } else { Join-Path $HOME ".chaosengine\bin" }
 $VersionFile = Join-Path $InstallDir "llama-server-turbo.version"
 
-# If no checkout exists yet — OR ``.git\`` is a hollow stub — delegate to
+# If no checkout exists yet -- OR ``.git\`` is a hollow stub -- delegate to
 # the full build script, which now detects and removes stale dirs before
 # re-cloning.
 $gitDirOk = $false
@@ -77,7 +77,7 @@ finally {
     Pop-Location
 }
 
-# Commit moved — delegate the actual rebuild to build-llama-turbo.ps1.
+# Commit moved -- delegate the actual rebuild to build-llama-turbo.ps1.
 # That script handles the existing-checkout fast path (fetch + reset
 # + cmake configure + cmake build + install + version-file write) and
 # is the canonical place for the MSVC/CUDA toolchain plumbing. Calling

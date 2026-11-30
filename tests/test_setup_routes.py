@@ -10,6 +10,7 @@ from unittest import mock
 
 from fastapi.testclient import TestClient
 
+from backend_service.routes.setup import _installable_system_packages
 from backend_service.app import create_app
 from backend_service.routes.setup import _cleanup_mlx_video_shadow_metadata
 from backend_service.state import ChaosEngineState
@@ -403,6 +404,18 @@ class SetupRouteTests(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         body = resp.json()
         self.assertTrue(body["ok"])
+
+    def test_install_system_llama_server_turbo_runs_the_script_this_platform_can_start(self):
+        for platform, shell, script in (
+            ("win32", "powershell", "build-llama-turbo.ps1"),
+            ("darwin", "bash", "build-llama-turbo.sh"),
+            ("linux", "bash", "build-llama-turbo.sh"),
+        ):
+            with mock.patch("backend_service.routes.setup.sys.platform", platform):
+                cmd = _installable_system_packages("python")["llama-server-turbo"]
+            self.assertEqual(cmd[0], shell, platform)
+            self.assertEqual(Path(cmd[-1]).name, script, platform)
+            self.assertTrue(Path(cmd[-1]).is_file(), cmd[-1])
 
     def test_install_system_reports_timeout(self):
         import subprocess as _sp
@@ -945,7 +958,7 @@ class SetupRouteTests(unittest.TestCase):
             version_path = Path(f.name)
 
         bin_dir = version_path.parent
-        turbo_bin = bin_dir / "llama-server-turbo"
+        turbo_bin = bin_dir / ("llama-server-turbo.exe" if sys.platform == "win32" else "llama-server-turbo")
         turbo_bin.touch()
 
         try:
@@ -969,7 +982,7 @@ class SetupRouteTests(unittest.TestCase):
             version_path = Path(f.name)
 
         bin_dir = version_path.parent
-        turbo_bin = bin_dir / "llama-server-turbo"
+        turbo_bin = bin_dir / ("llama-server-turbo.exe" if sys.platform == "win32" else "llama-server-turbo")
         turbo_bin.touch()
 
         try:

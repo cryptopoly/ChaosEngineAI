@@ -576,14 +576,14 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "name": "Bonsai",
         "provider": "PrismML",
         "headline": "End-to-end 1-bit and ternary LLMs — a 27B model in 4-9 GB.",
-        "summary": "PrismML's 1-bit (Q1_0) and ternary builds: Qwen3.6-27B-based Bonsai 27B, Qwen3.8-based Bonsai 2, plus Qwen3-based 1.7B / 4B / 8B. Apache 2.0.",
+        "summary": "PrismML's 1-bit (Q1_0) and ternary builds: Qwen3.6-27B-based Bonsai 27B, Qwen3.8-based Bonsai 2 and 2.5, plus Qwen3-based 1.7B / 4B / 8B. Apache 2.0.",
         "description": (
             "Bonsai models are low-bit end to end rather than post-hoc quants: every weight matrix is "
             "1-bit ({-1,+1}, GGUF Q1_0) or ternary ({-1,0,+1}, stored as MLX 2-bit). Bonsai 27B is "
             "derived from Qwen3.6-27B and keeps its hybrid architecture, 262K context and vision "
             "tower; the 1.7B / 4B / 8B builds are Qwen3-based and text-only. Apache 2.0."
         ),
-        "updatedLabel": "Released Jul 2026",
+        "updatedLabel": "Updated Nov 2026",
         "popularityLabel": "Trending",
         "likesLabel": "PrismML official",
         "badges": ["On-device", "Reasoning", "Long context", "Apache 2.0"],
@@ -666,6 +666,35 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                     "needed for Q2_0. On an RTX 4090: about 77 tok/s; 8.2 GB of VRAM at 8,192 context "
                     "for text, about 13.8 GB with the vision projector loaded. The repo's PQ2_0 and PTQ1_0 files need "
                     "PrismML's fork and are not offered."
+                ),
+                "contextWindow": "262K",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+                "releaseDate": "2026-11",
+            },
+            {
+                # D0150: Q2_0 is the one packing upstream llama.cpp reads. The card warns that builds before b11556
+                # load it silently and answer with garbage; the pin (b12858) is newer. The PTQ1_0 / PQ2_0 files need
+                # PrismML's fork and are not offered, and the ``-mtp`` files are separate full models, not sidecars.
+                "id": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+                "licence": licences.APACHE_2_0,
+                "name": "Ternary Bonsai 2.5 27B GGUF (Q2_0, 24 GB card)",
+                "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+                "link": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+                "paramsB": 27.4,
+                "sizeGb": 7.7,
+                "format": "GGUF",
+                "quantization": "Q2_0 (ternary)",
+                "ggufFile": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+                # RTX 4090, 2026-11-30, b12858, 8,192 context with the vision projector the app loads with it.
+                "measuredGpuGb": 8.9,
+                "measuredGpuTokS": 85.7,
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "Qwen3.8-based ternary 27B tuned for agents and tool calls, 7.7 GB (+0.6 GB mmproj for vision), "
+                    "on upstream llama.cpp b11556 or newer: an older build loads it without a warning and answers with "
+                    "garbage. On an RTX 4090: about 86 tok/s and 8.9 GB of VRAM at 8,192 context with vision loaded. "
+                    "Reasoning effort is low or medium; its template refuses high."
                 ),
                 "contextWindow": "262K",
                 "launchMode": "direct",

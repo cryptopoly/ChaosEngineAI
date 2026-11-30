@@ -82,11 +82,17 @@ class NewTextFamiliesTests(unittest.TestCase):
         # kernels) and Q2_0-g64 GGUF (llama.cpp >= b9994) can't run on the
         # shipped runtimes — keep them out until they can. The one exception
         # is Bonsai 2's MLX pack, which the TensorFold engine reads, and its
-        # plain Q2_0 GGUF, which stock llama.cpp b12441 loads (FU-269).
+        # plain Q2_0 GGUF, which stock llama.cpp b12441 loads (FU-269). Bonsai
+        # 2.5's Q2_0 GGUF likewise (upstream b11556 or newer, D0150); its PQ / PTQ
+        # files need PrismML's fork.
+        stock_q2 = {
+            "prism-ml/Ternary-Bonsai-2-27B-gguf": "Ternary-Bonsai-2-27B-Q2_0.gguf",
+            "prism-ml/Ternary-Bonsai-2.5-27B-GGUF": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+        }
         for v in self.by_id["bonsai"]["variants"]:
-            if v["repo"] == "prism-ml/Ternary-Bonsai-2-27B-gguf":
+            if v["repo"] in stock_q2:
                 self.assertEqual(v["backend"], "llama.cpp", v["id"])
-                self.assertEqual(v["ggufFile"], "Ternary-Bonsai-2-27B-Q2_0.gguf", v["id"])
+                self.assertEqual(v["ggufFile"], stock_q2[v["repo"]], v["id"])
                 continue
             if "Bonsai-2-" in v["repo"]:
                 self.assertEqual(v["backend"], "tensorfold", v["id"])

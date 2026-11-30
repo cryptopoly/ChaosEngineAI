@@ -20,13 +20,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SDCPP_REPO="https://github.com/leejet/stable-diffusion.cpp.git"
-# Pinned commit (no longer floating ``master``). 3b12781 = master-1122 (2026-11-24), moved from 532d2c1
-# (master-1106): the CLI now runs through upstream's Diffusion Graph Language (DGL); 36 unused flags are gone,
-# every flag the app passes is kept, and the image builder passes --disable-image-metadata so PNGs carry no
-# DGL script with local model paths. Moving the pin means rerunning the sd.cpp
+# Pinned commit (no longer floating ``master``). b3319c0 = master-1158 (2026-11-30), moved from 3b12781
+# (master-1122) with no flag removed. Since 3b12781 the CLI runs through upstream's Diffusion Graph Language
+# (DGL) and the image builder passes --disable-image-metadata so PNGs carry no DGL script with local model
+# paths. Moving the pin means rerunning the sd.cpp
 # tests plus one real Qwen-Image 2.1 sd.cpp image on the old and the new build; bump it with
 # scripts/update-sdcpp.sh and the sd.cpp row in scripts/check-upstreams.py.
-SDCPP_REF="${SDCPP_REF:-3b12781fac1a22eda27ad0f08d0884ef816f24d7}"
+SDCPP_REF="${SDCPP_REF:-b3319c02f7a7cd724fb17aa4463f03ce981aa886}"
 SDCPP_DIR="${SDCPP_DIR:-/tmp/stable-diffusion.cpp}"
 INSTALL_DIR="${CHAOSENGINE_BIN_DIR:-$HOME/.chaosengine/bin}"
 

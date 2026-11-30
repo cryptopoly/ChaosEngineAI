@@ -22,7 +22,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             "desktop and workstation use. Apache-2.0. Google publishes official QAT Q4_0 GGUFs; "
             "mlx-community and unsloth publish 4/5/8-bit quants."
         ),
-        "updatedLabel": "Released 2025",
+        "updatedLabel": "Released Apr 2026",
         "popularityLabel": "Google official",
         "likesLabel": "Google official",
         "badges": ["Staff pick", "Vision", "Multimodal", "Long context"],
@@ -44,7 +44,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "128K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-06",
             },
             {
                 "id": "google/gemma-4-E2B-it",
@@ -61,7 +61,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "128K",
                 "launchMode": "convert",
                 "backend": "mlx",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-04",
             },
             {
                 "id": "google/gemma-4-E4B-it",
@@ -78,7 +78,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "convert",
                 "backend": "mlx",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-04",
             },
             {
                 "id": "google/gemma-4-12B-it",
@@ -95,7 +95,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "convert",
                 "backend": "mlx",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-06",
             },
             {
                 "id": "mlx-community/gemma-4-26b-a4b-it-4bit",
@@ -116,7 +116,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "direct",
                 "backend": "mlx",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-04",
             },
             {
                 "id": "mlx-community/gemma-4-26b-a4b-it-5bit",
@@ -133,7 +133,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "direct",
                 "backend": "mlx",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-04",
             },
             {
                 "id": "google/gemma-4-26B-A4B-it",
@@ -150,7 +150,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "convert",
                 "backend": "mlx",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-04",
             },
             {
                 "id": "google/gemma-4-31B-it-qat-q4_0-gguf",
@@ -171,7 +171,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-06",
             },
             {
                 "id": "unsloth/gemma-4-31B-it-GGUF",
@@ -189,7 +189,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-04",
             },
             {
                 "id": "google/gemma-4-12B-it-qat-q4_0-gguf",
@@ -229,7 +229,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
-                "releaseDate": "2026-05",
+                "releaseDate": "2026-06",
             },
             {
                 "id": "unsloth/gemma-4-26B-A4B-it-GGUF",
@@ -264,7 +264,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "direct",
                 "backend": "mlx",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-04",
             },
             {
                 "id": "google/gemma-4-31B-it",
@@ -281,7 +281,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "convert",
                 "backend": "mlx",
-                "releaseDate": "2025-05",
+                "releaseDate": "2026-04",
             },
         ],
         "readme": [

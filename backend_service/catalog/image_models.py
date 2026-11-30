@@ -1078,8 +1078,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "releaseDate": "2026-10",
             },
             {
-                # FU-273: leejet's GGUF of the distilled checkpoint through stable-diffusion.cpp (flux3 support at the
-                # pinned 532d2c1). The text encoder is Qwen3-VL-4B (GGUF) and the VAE the FLUX.2 one that BFL ships
+                # FU-273: leejet's GGUF of the distilled checkpoint through stable-diffusion.cpp (flux3 support in the
+                # pinned build). The text encoder is Qwen3-VL-4B (GGUF) and the VAE the FLUX.2 one that BFL ships
                 # as ae.safetensors in the gated repo, so the licence step still applies. Takes up to 4 reference
                 # pictures through ``-r`` (``sdcpp_image_runtime._REFERENCE_IMAGE_LIMITS``, B1309).
                 "id": "leejet/flux-3-image-klein-GGUF-q8",

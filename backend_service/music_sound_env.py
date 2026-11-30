@@ -35,7 +35,7 @@ SAT_VERSION = "0.0.20"
 ENGINE_VERSION = f"stable-audio-tools {SAT_VERSION}"
 # Stable Audio 3 (MIT library, not on PyPI): installed from the pinned commit's archive, no git needed.
 SA3_REPO = "https://github.com/Stability-AI/stable-audio-3"
-SA3_REF = "790793b89ddceea612be9ce42ff6830d18f6fa57"
+SA3_REF = "4007b6f2987bcb760626c2b4ae3e3541753984e9"
 SA3_ARCHIVE = f"{SA3_REPO}/archive/{SA3_REF}.zip"
 SA3_ENGINE_VERSION = f"stable-audio-3 {SA3_REF[:7]}"
 REQUIREMENTS = Path(__file__).with_name("sound_requirements.txt")

@@ -706,7 +706,7 @@ below; `frozendict` 2.4.7 (LGPL-3.0-only, a library installed from PyPI, replace
 
 - **stable-audio-tools 0.0.20** - MIT (Stability AI), installed on demand into the isolated sounds environment.
 - **stable-audio-3** - MIT (Stability AI), <https://github.com/Stability-AI/stable-audio-3> at commit
-  `790793b89ddceea612be9ce42ff6830d18f6fa57`, installed on demand (`--no-deps`) into the same sounds environment. On an NVIDIA
+  `4007b6f2987bcb760626c2b4ae3e3541753984e9`, installed on demand (`--no-deps`) into the same sounds environment. On an NVIDIA
   GPU the environment takes PyTorch 2.7.1 from the PyTorch CUDA 12.8 index (BSD-3); no flash-attn is installed.
 - **T5-base** (`google-t5/t5-base`) - Apache 2.0, downloaded on demand as the text encoder.
 - Sounds-pack dependencies are installed on demand (versions in `backend_service/sound_requirements.txt`): PyTorch and

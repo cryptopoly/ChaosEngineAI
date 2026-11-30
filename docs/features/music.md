@@ -71,7 +71,7 @@ You are responsible for rights in lyrics you type. Describe a sound instead of n
 ## Sounds: Stable Audio Open and Stable Audio 3
 
 The Studio's Sounds mode runs in its own pack (`music_sound_env`, `~/.chaosengine/sound-venv`): `stable-audio-tools`
-0.0.20 for Stable Audio Open Small and 1.0, and the MIT `stable-audio-3` library (commit `790793b`, `--no-deps`) for
+0.0.20 for Stable Audio Open Small and 1.0, and the MIT `stable-audio-3` library (commit `4007b6f`, `--no-deps`) for
 Stable Audio 3. On an NVIDIA GPU the pack installs `torch 2.7.1+cu128` from the PyTorch CUDA index and checks that
 torch sees the GPU; it is about 6.4 GB on Windows (about 0.9 GB on a Mac). No flash-attn is installed: the
 library prints that it is missing and falls back to PyTorch attention (plain SDPA, and its own fallbacks for the

@@ -573,7 +573,8 @@ class VllmWslEngine(BaseInferenceEngine):
                 "role": role,
                 "content": _normalize_message_content(message.get("text", "")),
             })
-        messages.append({"role": "user", "content": prompt})
+        if prompt or not (history and history[-1].get("role") == "tool"):
+            messages.append({"role": "user", "content": prompt})
 
         started_at = time.perf_counter()
         payload: dict[str, Any] = {
@@ -651,7 +652,8 @@ class VllmWslEngine(BaseInferenceEngine):
                 "role": role,
                 "content": _normalize_message_content(message.get("text", "")),
             })
-        messages.append({"role": "user", "content": prompt})
+        if prompt or not (history and history[-1].get("role") == "tool"):
+            messages.append({"role": "user", "content": prompt})
 
         payload: dict[str, Any] = {
             "model": self.loaded_model.ref,

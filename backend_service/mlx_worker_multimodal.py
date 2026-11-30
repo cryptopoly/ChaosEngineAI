@@ -90,12 +90,17 @@ def format_multimodal_prompt(
         messages.append({"role": "system", "content": str(system_prompt)})
     for message in history:
         role = message.get("role")
+        if role == "tool":  # rendered as the MLX text lane does, so the model sees the result
+            result = f"<tool_response>\n{message.get('text', '')}\n</tool_response>"
+            messages.append({"role": "user", "content": result})
+            continue
         if role not in {"system", "user", "assistant"}:
             continue
         messages.append(
             {"role": role, "content": _normalize_message_content(message.get("text", ""))}
         )
-    messages.append({"role": "user", "content": prompt})
+    if prompt or not (history and history[-1].get("role") == "tool"):
+        messages.append({"role": "user", "content": prompt})
     messages = _sanitize_messages(messages)
 
     try:

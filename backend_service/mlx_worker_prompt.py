@@ -218,7 +218,8 @@ def _build_prompt_text(
         if role not in {"system", "user", "assistant"}:
             continue
         messages.append({"role": role, "content": _normalize_message_content(message.get("text", ""))})
-    messages.append({"role": "user", "content": prompt})
+    if prompt or not (history and history[-1].get("role") == "tool"):
+        messages.append({"role": "user", "content": prompt})
     messages = _sanitize_messages(messages)
 
     template_note: str | None = None

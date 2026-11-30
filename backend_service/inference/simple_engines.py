@@ -97,9 +97,14 @@ class RemoteOpenAIEngine(BaseInferenceEngine):
             messages.append({"role": "system", "content": system_prompt})
         for m in history:
             role = m.get("role")
+            if role == "tool":  # rendered as the MLX text lane does, so the model sees the result
+                result = f"<tool_response>\n{m.get('text', '')}\n</tool_response>"
+                messages.append({"role": "user", "content": result})
+                continue
             if role in {"user", "assistant", "system"}:
                 messages.append({"role": role, "content": m.get("text", "")})
-        messages.append({"role": "user", "content": prompt})
+        if prompt or not (history and history[-1].get("role") == "tool"):
+            messages.append({"role": "user", "content": prompt})
 
         body = {
             "model": self.remote_model,

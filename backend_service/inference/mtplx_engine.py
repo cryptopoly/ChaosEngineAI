@@ -315,7 +315,8 @@ class MtplxEngine(BaseInferenceEngine):
             if role not in {"system", "user", "assistant", "tool"}:
                 continue
             messages.append({"role": role, "content": _normalize_message_content(message.get("text", ""))})
-        messages.append({"role": "user", "content": prompt})
+        if prompt or not (history and history[-1].get("role") == "tool"):
+            messages.append({"role": "user", "content": prompt})
 
         started_at = time.perf_counter()
         payload: dict[str, Any] = {
@@ -388,7 +389,8 @@ class MtplxEngine(BaseInferenceEngine):
             if role not in {"system", "user", "assistant", "tool"}:
                 continue
             messages.append({"role": role, "content": _normalize_message_content(message.get("text", ""))})
-        messages.append({"role": "user", "content": prompt})
+        if prompt or not (history and history[-1].get("role") == "tool"):
+            messages.append({"role": "user", "content": prompt})
 
         payload: dict[str, Any] = {
             "model": self.loaded_model.ref,

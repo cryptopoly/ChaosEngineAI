@@ -122,6 +122,10 @@ def build_messages(
         })
     elif prompt:
         messages.append({"role": "user", "content": prompt})
+    elif images:  # the request ends with a tool result: the pictures stay on the user turn that sent them
+        earlier = next((m for m in reversed(messages) if m["role"] == "user"), None)
+        if earlier:
+            earlier["content"] = [{"type": "text", "text": earlier["content"]}, *(_image_part(i) for i in images)]
     return messages
 
 

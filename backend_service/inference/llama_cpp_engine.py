@@ -646,10 +646,14 @@ def _chat_messages(
             entry["tool_call_id"] = str(message["tool_call_id"])
         messages.append(entry)
     if images:
-        content_parts: list[dict[str, Any]] = [{"type": "text", "text": prompt}]
+        earlier = None if prompt else next((m for m in reversed(messages) if m["role"] == "user"), None)
+        content_parts: list[dict[str, Any]] = [{"type": "text", "text": earlier["content"] if earlier else prompt}]
         for img_b64 in images:
             content_parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{img_b64}"}})
-        messages.append({"role": "user", "content": content_parts})
+        if earlier:
+            earlier["content"] = content_parts
+        else:
+            messages.append({"role": "user", "content": content_parts})
     elif prompt:
         messages.append({"role": "user", "content": prompt})
     return messages

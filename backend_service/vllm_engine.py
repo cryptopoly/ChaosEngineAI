@@ -438,12 +438,17 @@ class VLLMEngine(BaseInferenceEngine):
             messages.append({"role": "system", "content": system_prompt})
         for msg in history:
             role = msg.get("role")
+            if role == "tool":  # rendered as the MLX text lane does, so the model sees the result
+                result = f"<tool_response>\n{msg.get('text', '')}\n</tool_response>"
+                messages.append({"role": "user", "content": result})
+                continue
             if role in {"system", "user", "assistant"}:
                 content = msg.get("text", "")
                 if isinstance(content, list):
                     content = " ".join(str(p.get("text", p) if isinstance(p, dict) else p) for p in content)
                 messages.append({"role": role, "content": str(content)})
-        messages.append({"role": "user", "content": prompt})
+        if prompt or not (history and history[-1].get("role") == "tool"):
+            messages.append({"role": "user", "content": prompt})
         # Sanitize: remove empty assistant messages, merge consecutive same-role messages
         from backend_service.mlx_worker import _sanitize_messages
         messages = _sanitize_messages(messages)

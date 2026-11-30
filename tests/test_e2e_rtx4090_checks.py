@@ -37,8 +37,12 @@ def _sse(*events: dict) -> bytes:
 
 
 class StreamToolCallTests(unittest.TestCase):
-    def _run(self, raw: bytes):
+    def _run(self, raw: bytes, answer: str = "It is -37 degrees with sleet."):
         h = _suite({("POST", "/v1/chat/completions"): (200, raw)})
+        streamed = h._voice_http
+        reply = json.dumps({"choices": [{"message": {"content": answer}}]}).encode("utf-8")
+        turns = iter([streamed, lambda *a, **k: (200, reply)])  # the call, then the turn with the tool result
+        h._voice_http = lambda *a, **k: next(turns)(*a, **k)
         h._cli_json = lambda *a, **k: (0, {"state": "loaded"}, "")
         h._cli = mock.Mock(return_value=(0, "", ""))
         cap = SimpleNamespace(gguf_available=True, local_gguf_files=[("org/tiny-GGUF", "/m/tiny.gguf")])
@@ -53,6 +57,14 @@ class StreamToolCallTests(unittest.TestCase):
             {"choices": [{"delta": {}, "finish_reason": "tool_calls"}]}))
         self.assertEqual(status, "pass")
         self.assertEqual(detail["calls"], ["get_weather"])
+
+    def test_a_reply_that_ignores_the_tool_result_fails(self):
+        call = {"index": 0, "id": "c1", "type": "function", "function": {"name": "get_weather", "arguments": "{}"}}
+        status, reason, _ = self._run(_sse(
+            {"choices": [{"delta": {"tool_calls": [call]}, "finish_reason": None}]},
+            {"choices": [{"delta": {}, "finish_reason": "tool_calls"}]}), answer="Let me check the weather.")
+        self.assertEqual(status, "fail")
+        self.assertIn("does not use the tool result", reason)
 
     def test_a_reply_in_words_is_a_skip_and_a_lost_call_fails(self):
         status, reason, _ = self._run(_sse({"choices": [{"delta": {"content": "Sunny."}, "finish_reason": "stop"}]}))

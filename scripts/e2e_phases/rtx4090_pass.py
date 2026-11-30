@@ -130,6 +130,19 @@ def stream_tool_calls(h: Any, cap: Any) -> tuple[str, str, dict[str, Any]]:
             return "fail", f"tool_calls sent but finish_reason is {finish!r}", detail
         if any((c.get("function") or {}).get("name") != "get_weather" for c in calls if (c.get("function") or {}).get("name")):
             return "fail", f"unexpected tool name in {detail['calls']}", detail
+        # The round trip (B1337): the tool result is the last turn and the model must answer from it.
+        call = {k: v for k, v in calls[0].items() if k != "index"}
+        body["stream"] = False
+        body["messages"] += [{"role": "assistant", "content": None, "tool_calls": [call]},
+                             {"role": "tool", "tool_call_id": call.get("id"), "content": "Paris: -37 degrees C, sleet."}]
+        code, raw = h._voice_http("POST", "/v1/chat/completions", body=json.dumps(body).encode("utf-8"),
+                                  content_type="application/json", timeout=300.0)
+        if code != 200:
+            return "fail", f"tool result turn HTTP {code}: {raw[:200]!r}", detail
+        answer = str(json.loads(raw)["choices"][0]["message"].get("content") or "")
+        detail["answer"] = answer[:160]
+        if "37" not in answer and "sleet" not in answer.lower():
+            return "fail", f"the reply does not use the tool result: {answer[:160]!r}", detail
         return "pass", "", detail
     finally:
         h._cli("unload", timeout=60.0)

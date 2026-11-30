@@ -195,6 +195,12 @@ def openai_chat_completion(
     if last_user is None:
         raise HTTPException(status_code=400, detail="A user message is required.")
 
+    # The turn to answer is the last one. A conversation that ends with a tool result keeps every turn as history
+    # and sends an empty prompt, which the engines turn into no extra user turn (B1337).
+    prompt = ""
+    if history[-1]["role"] == "user":
+        prompt, history = history[-1]["text"], history[:-1]
+
     msg_count = len(request.messages)
 
     with state._lock:
@@ -308,8 +314,8 @@ def openai_chat_completion(
             try:
                 first = True
                 for chunk in state.runtime.stream_generate(
-                    prompt=last_user,
-                    history=history[:-1],
+                    prompt=prompt,
+                    history=history,
                     system_prompt=system_prompt,
                     max_tokens=request.max_tokens,
                     temperature=request.temperature,
@@ -403,8 +409,8 @@ def openai_chat_completion(
     gen_start = time.perf_counter()
     try:
         result = state.runtime.generate(
-            prompt=last_user,
-            history=history[:-1],
+            prompt=prompt,
+            history=history,
             system_prompt=system_prompt,
             max_tokens=request.max_tokens,
             temperature=request.temperature,

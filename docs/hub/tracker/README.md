@@ -8,20 +8,20 @@ summary: Every FU row from FOLLOW_UPS.md, split into open and closed.
 
 Generated from the Follow-Ups Tracker in `FOLLOW_UPS.md` by `tools/hub_tracker.py`; edit the row there, not here.
 
-- [Open and live follow-ups](open.md): **277** rows.
-- [Closed follow-ups](closed.md): **137** rows.
+- [Open and live follow-ups](open.md): **283** rows.
+- [Closed follow-ups](closed.md): **139** rows.
 
 ## Newest ten
 
 | Row | Item | Status |
 |---|---|---|
+| [FU-647](open.md) | test_html_challenge_persists_manifest_and_html_files writes into the real app folder | Next test change |
+| [FU-646](open.md) | Sounds pack: re-running the install after a pin change relabels the old library | Before the next stable-audio-3 or stable-audio-tools code bump |
+| [FU-645](open.md) | Pre-release Python package check, 2026-11-30 (no pin changed) | Mac refreeze before the tag |
+| [FU-644](open.md) | turboquant-mlx-full pinned at 0.3.0 in release-constraints.txt, below the app's own floor  | Next Mac session, before the release tag (with FU-514) |
+| [FU-643](open.md) | ltx-2-mlx 895201d -> 6a25c29 not moved: real code changes, Mac-only engine | Next Mac session |
+| [FU-642](open.md) | TriAttention a4bc3c8 -> ee5e2f8 | Pin shipped 2026-11-30 |
+| [FU-641](closed.md) | stable-audio-3 790793b -> 4007b6f | Shipped 2026-11-30. |
+| [FU-640](closed.md) | Transformers 5.24.1 for the stt-gpu asr-site (was 5.24.0) | Shipped 2026-11-30. |
 | [FU-617](open.md) | Video upscale fast tier: what the backend-only first cut left out | Before the fast tier ships in a release |
 | [FU-616](open.md) | llama.cpp b12675: 4090 run before merge | Next free GPU slot, before bump-llamacpp merges |
-| [FU-615](open.md) | A Studio turn can fill the whole context inside its own tool loop | With FU-614 |
-| [FU-614](open.md) | Keep going: a local model answers "Queued: ..." in text and calls no tool, turn after turn | Next Keep going change, before the next one-go music video run |
-| [FU-613](open.md) | llama.cpp b12651 is out | Done 2026-11-23 on test/rtx4090: pinned b12651 (llama_cuda.py tag and the three Windows CUDA digests, stage-ru… |
-| [FU-612](open.md) | sd.cpp missing-binary error names a shell script and loses its folder | Message fixed 2026-11-23 on test/rtx4090 (sdcpp_image_runtime.missing_binary_message(): names build-sdcpp.ps1… |
-| [FU-611](open.md) | A repo downloaded only for its drafter is listed as a runnable GGUF model | Fixed 2026-11-23 on test/rtx4090 (discovery._aux_gguf_only_kind: an HF-cache repo with only drafter, projector… |
-| [FU-610](open.md) | Text model library does not follow a moved Hugging Face cache | Fixed 2026-11-23 on test/rtx4090 (hf_cache_paths.model_directory_root: the untouched built-in hf-cache entry r… |
-| [FU-609](open.md) | Keep a little silence after the phrase in a sung lip-sync shot | Next lip-sync quality pass (with FU-607) |
-| [FU-608](closed.md) | /api/chat/generate ignores thinkingMode | Shipped 2026-11-23 (branch fix/windows-loose-ends). |

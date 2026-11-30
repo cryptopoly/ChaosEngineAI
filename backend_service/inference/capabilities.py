@@ -364,6 +364,12 @@ def refresh_install_detection() -> None:
         capabilities.llamaServerPath = _resolve_llama_server() or capabilities.llamaServerPath
         # With no bundled server (a source checkout) GGUF was off until a restart, though the install said it was on.
         capabilities.ggufAvailable = bool(capabilities.llamaServerPath) or bool(capabilities.llamaServerTurboPath)
+        if capabilities.ggufAvailable:  # the new server may take --spec-type where there was none before
+            from backend_service.inference.llama_cpp_engine import _llama_server_supports
+            capabilities.ggufMtpAvailable = any(
+                path and _llama_server_supports(path, "--spec-type")
+                for path in (capabilities.llamaServerPath, capabilities.llamaServerTurboPath)
+            )
         capabilities.mtplxAvailable, capabilities.mtplxPythonPath = _detect_mtplx()
         (
             capabilities.tensorfoldAvailable,

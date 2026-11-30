@@ -129,8 +129,8 @@
 - The Apple Silicon checks (MLX, mflux, ltx-2-mlx, Music on MLX, the packaged app, the microphone) were not re-run on the combined build. Lip sync has never run on the Mac, Stable Audio 3 does not run on the Mac yet, and the upscaler and the new engine builds have not been run there.
 - Voices and music were checked by measurement and read-back, not by listening. Lip sync is a preview and sung shots often have no usable take.
 - Several downloads are gated by Hugging Face licences (Stable Audio 3, the FLUX.1 schnell base, FLUX 3 Image Klein, LTX); FLUX 3 Image Klein and the FLUX.1 [dev] Nunchaku pack carry non-commercial or revenue-limited licences.
-- The upscaler was measured on Windows with an RTX 4090; no Linux run is recorded. The quality tier's size limits for smaller cards come from memory measured on that card.
-- Reference pictures for NVIDIA stills have no recorded result on a real card, so how well a character holds across shots is not known.
+- The upscaler was measured on Windows with an RTX 4090; on Linux only the quality tier has been run, under WSL2 on the same card. The quality tier's size limits for smaller cards come from memory measured on that card.
+- Characters across shots on NVIDIA were checked by eye on one character and three shots: face, hair and clothes held, small details drift.
 - TensorFold on Windows needs a binary you build or host yourself. On Linux, vision models fail to load without the CUDA 13 cuBLAS library. TensorFold 1.3.7 has not been run on a Mac, where its makers have an open report of drafts corrupting Nemotron 3.5 Lightning output.
 - MiniMax H3 video stays off in this release: its licence does not apply in several regions and a check on its machine-generated tag is open.
 - The machine-made translations have not been read by native speakers; corrections are welcome.

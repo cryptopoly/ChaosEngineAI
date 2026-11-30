@@ -157,12 +157,12 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 ### Known limits
 
-- Run on one Windows 11 PC with one RTX 4090. The last full Windows E2E run was on `8cc3a9b8` (2026-11-23: 23 phases pass, 1 skip; WSL2 pytest 6628 passed, 0 failed); work since then has tests, and was run on real hardware only where this entry gives a result. Linux x86_64 natively, Linux ARM64 with a GPU (DGX Spark), RTX 50-series, cards below 24 GB and AMD or Intel GPUs have not been run; Linux ARM64 stays experimental.
+- Run on one Windows 11 PC with one RTX 4090. The last full Windows E2E run was on `e40468cc` (2026-11-30: 30 phases pass, 0 fail, 1 skip); the last full WSL2 pytest run was on `cc80e308` (7039 tests, 0 failures, 80 skipped); work since then has tests, and was run on real hardware only where this entry gives a result. Linux x86_64 natively, Linux ARM64 with a GPU (DGX Spark), RTX 50-series, cards below 24 GB and AMD or Intel GPUs have not been run; Linux ARM64 stays experimental.
 - The macOS rows of the cross-platform tracker were not re-run on the merged tree (MLX, mflux, ltx-2-mlx, Music on MLX, the packaged DMG, notarisation, the microphone). Lip sync on the Mac (`ltx-2-mlx a2v`) has never run; Stable Audio 3 does not run on the Mac yet (FU-600). The upscaler and the new llama.cpp, TensorFold and stable-diffusion.cpp pins have not been run on a Mac.
 - Lip sync is a preview: sync scores are better than chance but no person has judged them, and sung shots often have no usable take.
 - Voices and music were checked by measurement and read-back, not by listening. The new features were run from the development tree, not the installed app.
-- Upscaler: no Linux run of either tier is recorded, and the quality tier has not been run on a card below 24 GB (its size limits come from peak memory on the 4090). The fast tier's memory figures are estimates.
-- Reference pictures for NVIDIA stills: no real-GPU result and no check by eye that a character stays the same across shots is recorded.
+- Upscaler: on Linux only the quality tier has been run, under WSL2 on the same RTX 4090 (about 4.2 frames a second to 1280 x 1024 and 2.3 to 1080p); no native Linux run. The quality tier has not been run on a card below 24 GB (its size limits come from peak memory on the 4090). The fast tier's memory figures are estimates.
+- Characters across shots on NVIDIA: checked by eye on one character and three shots on an RTX 4090 (FLUX 3 Klein held the face, hair and clothes; small details drift and can be hidden by the camera angle). Not measured beyond that.
 - The new stable-diffusion.cpp pin was compared on still images only; no video was run on it.
 - TensorFold on Windows needs a binary you build or host yourself. On Linux, loading a vision model fails on a machine without the CUDA 13 cuBLAS library (FU-631). The 1.3.7 Metal family list was read from source; upstream has an open report of drafts corrupting Nemotron 3.5 Lightning output on Metal (FU-632).
 - MiniMax H3 video stays off (`H3_RELEASED` is False): its licence does not apply in several territories and a live check of its machine-generated tag is open.

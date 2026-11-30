@@ -12,9 +12,10 @@ only its own middle part is kept, so no seam shows where tiles meet.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Callable, Protocol
+from typing import TYPE_CHECKING, Any, Callable, Protocol
 
-import numpy as np
+if TYPE_CHECKING:  # numpy is not in the release bundle, and the backend imports this module at start-up
+    import numpy as np
 
 # The largest output side the app makes (H.264 level 5.1 and most players stop near 4096; 3840x2160 fits).
 MAX_SIDE = 4096
@@ -70,6 +71,8 @@ def _spans(length: int, tile: int, overlap: int) -> list[tuple[int, int, int, in
 def upscale_tiled(run: Callable[[np.ndarray], np.ndarray], frames: np.ndarray, scale: int, tile: int,
                   overlap: int = 16) -> np.ndarray:
     """``run`` over ``frames`` in tiles of ``tile`` pixels (0: the whole frame at once)."""
+    import numpy as np  # noqa: PLC0415
+
     n, height, width, channels = frames.shape
     rows, cols = _spans(height, tile, overlap), _spans(width, tile, overlap)
     if len(rows) == 1 and len(cols) == 1:

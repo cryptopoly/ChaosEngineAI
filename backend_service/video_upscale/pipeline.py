@@ -28,11 +28,12 @@ import subprocess
 import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Callable
-
-import numpy as np
+from typing import TYPE_CHECKING, Any, Callable
 
 from backend_service.video_upscale.engine import UpscaleError, check_target
+
+if TYPE_CHECKING:  # numpy is not in the release bundle, and the backend imports this module at start-up
+    import numpy as np
 
 SEGMENT_SECONDS = 10.0
 # A last segment shorter than the encoder's frame reordering has no reorder delay of its own, so the joined file gets
@@ -180,8 +181,7 @@ def on_frame_grid(times: list[float], fps: str) -> bool | None:
     if len(times) < 2:
         return None
     period = 1.0 / fps_value(fps)
-    arr = np.asarray(times, dtype=np.float64)
-    return bool(np.max(np.abs(arr - (arr[0] + np.arange(len(arr)) * period))) <= GRID_TOLERANCE * period)
+    return max(abs(t - (times[0] + i * period)) for i, t in enumerate(times)) <= GRID_TOLERANCE * period
 
 
 def _probe(exe: str, path: Path) -> tuple[SourceInfo, str]:
@@ -410,6 +410,8 @@ def process_segment(req: dict[str, Any], upscaler: Callable[[np.ndarray], np.nda
                     check_cancel: Callable[[], None] | None = None) -> dict[str, Any]:
     """Decode, upscale and encode one segment to ``req['output']``. Returns ``{"frames": n}`` (0: nothing left to
     read, no file written). ``check_cancel`` raises to stop; the half-written file is removed."""
+    import numpy as np  # noqa: PLC0415
+
     src_w, src_h = int(req["src_width"]), int(req["src_height"])
     frame_bytes = src_w * src_h * 3
     batch = max(1, int(req.get("batch") or 1))

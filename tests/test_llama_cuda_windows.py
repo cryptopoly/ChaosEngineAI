@@ -335,9 +335,11 @@ class CapabilityRefreshTests(_TempRoot):
             ggufAvailable=False, llamaServerPath=None,
         )
         with mock.patch.object(caps, "_capability_cache", (0.0, cached)), \
-                mock.patch.object(llama_cuda, "lists_cuda_device", return_value=True):
+                mock.patch.object(llama_cuda, "lists_cuda_device", return_value=True), \
+                mock.patch("backend_service.inference.llama_cpp_engine._llama_server_supports", return_value=True):
             caps.refresh_install_detection()
         self.assertTrue(cached.ggufAvailable)
+        self.assertTrue(cached.ggufMtpAvailable)
         self.assertEqual(cached.llamaServerPath, str(folder / "llama-server.exe"))
 
 

@@ -29,7 +29,7 @@ from typing import Any
 from cache_compression import CacheStrategy
 
 # vLLM 0.19 changed two model-runner internals the TriAttention plugin
-# (commit a4bc3c8) depends on: each attention layer's ``kv_cache`` became a
+# (commit ee5e2f8; the vLLM files are the same as in a4bc3c8) depends on: each attention layer's ``kv_cache`` became a
 # bare tensor (was a one-element list), so its KV group resolver found no
 # tensors and every compaction ended ``no_compactable_groups``; and
 # ``GPUModelRunner.positions`` became a GPU-only tensor, which its copied

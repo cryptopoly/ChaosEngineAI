@@ -27,8 +27,11 @@ Python release: ``src/tensorfold/families/*/__init__.py`` ``MODEL_TYPES`` /
 1.2.8 and 1.2.9). Families the native binary does not serve carry ``native=False``. The
 rows after Ternary Bonsai 2 were added from the 1.2.7 binary itself (FU-168),
 Flint from 1.2.8; a row with no ``tested_repos`` accounts for a family the
-binary reports that the app cannot offer, and its ``note`` says why. The last
-rows are CUDA-only families the Metal build never lists. Re-check it when the pin in
+binary reports that the app cannot offer, and its ``note`` says why. The family
+lists were last compared at 1.3.7: the Linux archive's own ``capabilities
+--json`` for CUDA and ``zig/src/native/metal.zig`` for Metal (not run on a Mac).
+The last rows are CUDA-only families and the ones newer releases added.
+Re-check it when the pin in
 ``scripts/install-tensorfold.sh`` or ``NATIVE_VERSION`` moves.
 
 Which families the *installed* binary serves is read at runtime
@@ -189,19 +192,17 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         ),
     ),
     TensorFoldFamily(
-        # `capabilities --json` lists lfm3_vl and `info` admits the official
-        # LFM3-VL-2B MLX checkpoints, but 1.2.7 refuses to serve them (checked
-        # 2026-11-11 on LiquidAI/LFM3-VL-2B-MLX-4bit, with and without --vision);
-        # 1.2.8 and 1.2.9 still carry the same refusal (zig/src/native/lfm3.zig).
-        # List the repos here once a release serves them, with vision=True.
+        # 1.2.7 to 1.2.9 listed lfm3_vl and refused to serve it (checked
+        # 2026-11-11 on LiquidAI/LFM3-VL-2B-MLX-4bit). 1.3.6 serves the official
+        # MLX 4/6/8-bit checkpoints on Metal, images with --vision (release notes;
+        # not run here). List the repos, with vision=True, after a Mac run.
         key="lfm3_vl",
         title="LFM3-VL",
         model_types=("lfm3_vl",),
         tested_repos=(),
         note=(
-            "TensorFold 1.2.7 admits LiquidAI/LFM3-VL-2B-MLX-4bit/6bit/8bit but refuses to serve them "
-            "(\"LFM3-VL inference requires the stacked vision contribution\"); no engine the app ships loads "
-            "lfm3_vl yet."
+            "TensorFold serves LiquidAI/LFM3-VL-2B-MLX-4bit/6bit/8bit on Metal from 1.3.6, images with --vision. "
+            "Not offered until it has been run on a Mac here."
         ),
     ),
     TensorFoldFamily(
@@ -317,14 +318,14 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
     ),
     TensorFoldFamily(
         key="glm5_3_exlr8",
-        title="GLM-5.3 (EXLR8)",
+        title="GLM-5.3",
         model_types=("glm_moe_dsa",),
         tested_repos=(),
         min_memory_gb=256,
         note=(
-            "Needs two 256 GB M5 Ultra Macs joined by Thunderbolt 5 with MCDMA, each holding half of "
-            "kindlingai/glm-5.3-exlr8-k2-k3-k4 (about 160 GB resident per Mac). No CUDA backend. "
-            "The app runs one machine, so it does not offer it."
+            "On Metal it needs two 256 GB M5 Ultra Macs joined by Thunderbolt 5 with MCDMA, each holding half of "
+            "kindlingai/glm-5.3-exlr8-k2-k3-k4 (about 160 GB resident per Mac). CUDA (1.3.6) serves an EXL3 pack "
+            "at three ranks, or three shares in one process. The app offers neither."
         ),
     ),
     TensorFoldFamily(
@@ -410,7 +411,8 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         ),
     ),
     # CUDA families new in 1.2.8 (`zig/src/native/cuda_families.zig` at v1.2.8).
-    # Neither is a chat model the app's engine can use. ``qwen3`` is also the
+    # Neither is a chat model the app's engine can use. The Metal build lists
+    # ``qwen3`` too (1.3.4 on). ``qwen3`` is also the
     # stock Qwen3 architecture, so this row is not exclusive and never routes
     # by config.
     TensorFoldFamily(
@@ -420,7 +422,8 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         tested_repos=(),
         note=(
             "Qwen/Qwen3-Embedding-* on /v1/embeddings and Qwen/Qwen3-Reranker-* on /v1/rerank, from the published "
-            "BF16 weights. CUDA only. Not chat models, so the app's chat engine does not offer them."
+            "BF16 weights, on CUDA and (newer releases) Metal. Not chat models, so the app's chat engine does not "
+            "offer them."
         ),
     ),
     TensorFoldFamily(
@@ -431,6 +434,108 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         note=(
             "dots-studio/dots.mocr (BF16), an OCR model. CUDA only for text prompts (images are refused there; OCR "
             "with images runs on TensorFold's HIP engine). Not offered in chat."
+        ),
+    ),
+    # --- Types that no row named, compared at 1.3.7. None is offered: nothing
+    # here has been run on this project's hardware, and none is exclusive, so a
+    # local config never routes here.
+    TensorFoldFamily(
+        key="nemotron_bolt_metal",
+        title="Nemotron 3.5 Bolt (Metal)",
+        model_types=("nemotron_h_puzzle",),
+        tested_repos=(),
+        note=(
+            "The Metal build's own type for Nemotron 3.5 Bolt (MLX affine weights); the CUDA build serves Bolt under "
+            "nemotron_h. Not offered until it has been run on a Mac here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="inkling2_mini",
+        title="Inkling 2 Mini",
+        model_types=("inkling2_loop",),
+        tested_repos=(),
+        note=(
+            "Native serving from 1.3.5: Metal (NVFP4, images with --vision) and one CUDA GPU (NVFP4 / MXFP8 experts, "
+            "checked upstream on a GB10). The app runs Inkling 2 Mini on llama.cpp; not offered on TensorFold until it "
+            "has been run here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="sensenova_loop",
+        title="SenseNova-Loop-9B",
+        model_types=("sensenova_loop",),
+        tested_repos=(),
+        note=(
+            "sensenova/SenseNova-Loop-9B on Metal from 1.3.5 (BF16, AWQ 4-bit; MLX affine from 1.3.6), with vision. "
+            "No CUDA backend. Not offered until it has been run on a Mac here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="ripple",
+        title="Ripple-65B-Preview",
+        model_types=("ricursive",),
+        tested_repos=(),
+        note=(
+            "ricursiveAI/Ripple-65B-Preview-NVFP4 (53 GiB) on Metal and CUDA (checked upstream on a GB10), the bf16 "
+            "release on Metal only. Larger than a 24 or 32 GB card. Not offered until it has been run here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="hy4_flash",
+        title="Tencent Hy4-flash",
+        model_types=("hy_v4_flash",),
+        tested_repos=(),
+        note=(
+            "Served on Metal only (CUDA has building blocks and no serving path at 1.3.7); the model is under the "
+            "Tencent Hy License. Not offered until it has been run on a Mac here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="unlimited_ocr",
+        title="Unlimited-OCR-2",
+        model_types=("unlimited-ocr",),
+        tested_repos=(),
+        note=(
+            "baidu/Unlimited-OCR-2, an OCR model for M5 Macs (Metal). Not offered in chat."
+        ),
+    ),
+    TensorFoldFamily(
+        key="kolibri1_1",
+        title="Kolibri 1.1",
+        model_types=("kolibri1_1",),
+        tested_repos=(),
+        note=(
+            "CUDA only (1.3.7, block FP8, up to 2,048 tokens). Not offered until it has been run on a card here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="muse_spark",
+        title="Muse Spark Open",
+        model_types=("muse_spark",),
+        tested_repos=(),
+        note=(
+            "An EXL3 pack of Muse Spark Open on two GB10s as tensor-parallel ranks. CUDA only; the app runs one "
+            "machine, so it does not offer it."
+        ),
+    ),
+    TensorFoldFamily(
+        key="nemotron_transcribe",
+        title="Nemotron 3.5 Transcribe",
+        model_types=("nemo_speechlm",),
+        tested_repos=(),
+        note=(
+            "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B, a speech model that takes audio in chat requests. CUDA "
+            "only (checked upstream on a GB10). The app's TensorFold engine sends no audio, so it is not offered."
+        ),
+    ),
+    TensorFoldFamily(
+        key="zonos3_mini",
+        title="ZONOS3 Mini",
+        model_types=("zonos3",),
+        tested_repos=(),
+        note=(
+            "Zyphra/ZONOS3-Mini text to speech on /v1/audio/speech. CUDA only. The app's TensorFold engine is a chat "
+            "engine, so it is not offered there."
         ),
     ),
 )

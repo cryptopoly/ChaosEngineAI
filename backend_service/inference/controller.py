@@ -1384,6 +1384,7 @@ class RuntimeController:
             images=images,
             samplers=samplers,
             json_schema=json_schema,
+            tools=tools,
         )
         result = target_engine.generate(
             prompt=prompt,
@@ -1465,6 +1466,7 @@ class RuntimeController:
             images=images,
             samplers=samplers,
             json_schema=json_schema,
+            tools=tools,
         )
         saw_text = False
         saw_reasoning = False

@@ -177,6 +177,10 @@ copied there. It is never bundled in the installer. The archive's licence file
 stays beside the unpacked binary.
 The engine is `backend_service/inference/tensorfold_native_engine.py`; the
 capability gate and registry are in `_tensorfold_native.py`.
+From 1.3.7 the archive's ``LICENSES/`` also holds the Tencent Hy License 1.0
+(derived from Apache-2.0, with extra commercial terms for large
+model-as-a-service businesses), which the archive's notices name for a
+Hy4-flash tensor table; the app offers no Hy4 model.
 
 ## Optional Apple Silicon Image Runtime
 

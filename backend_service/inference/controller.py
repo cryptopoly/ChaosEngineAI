@@ -1384,6 +1384,7 @@ class RuntimeController:
             images=images,
             samplers=samplers,
             json_schema=json_schema,
+            tools=tools,
         )
         result = target_engine.generate(
             prompt=prompt,
@@ -1392,7 +1393,7 @@ class RuntimeController:
             max_tokens=max_tokens,
             temperature=temperature,
             images=guard.images,
-            tools=tools,
+            tools=guard.tools,
             thinking_mode=thinking_mode,
             samplers=guard.samplers,
             reasoning_effort=reasoning_effort,
@@ -1416,7 +1417,7 @@ class RuntimeController:
                 max_tokens=max_tokens,
                 temperature=temperature,
                 images=guard.images,
-                tools=tools,
+                tools=guard.tools,
                 thinking_mode=thinking_mode,
                 samplers=guard.samplers,
                 reasoning_effort=reasoning_effort,
@@ -1465,6 +1466,7 @@ class RuntimeController:
             images=images,
             samplers=samplers,
             json_schema=json_schema,
+            tools=tools,
         )
         saw_text = False
         saw_reasoning = False
@@ -1475,7 +1477,7 @@ class RuntimeController:
             max_tokens=max_tokens,
             temperature=temperature,
             images=guard.images,
-            tools=tools,
+            tools=guard.tools,
             thinking_mode=thinking_mode,
             samplers=guard.samplers,
             reasoning_effort=reasoning_effort,
@@ -1497,7 +1499,7 @@ class RuntimeController:
                         max_tokens=max_tokens,
                         temperature=temperature,
                         images=guard.images,
-                        tools=tools,
+                        tools=guard.tools,
                         samplers=guard.samplers,
                         reasoning_effort=reasoning_effort,
                         json_schema=None,

@@ -73,6 +73,20 @@ class ChatGuardTests(unittest.TestCase):
         guard = _guard(engine="mlx", samplers={"mirostat": 0})
         self.assertEqual(guard.notes, [])
 
+    def test_tools_are_not_sent_to_llama_server_with_a_schema(self):
+        # llama-server (b12858 on) answers 400 to a response format sent together with tools.
+        tools = [{"type": "function", "function": {"name": "f", "parameters": {"type": "object"}}}]
+        guard = _guard(json_schema={"type": "object"}, tools=tools)
+        self.assertEqual(guard.jsonSchema, {"type": "object"})
+        self.assertIsNone(guard.tools)
+        self.assertTrue(any("no tool was offered" in note for note in guard.notes))
+
+    def test_tools_are_kept_without_a_schema_and_on_other_engines(self):
+        tools = [{"type": "function", "function": {"name": "f"}}]
+        self.assertEqual(_guard(tools=tools).tools, tools)
+        other = _guard(engine="tensorfold", json_schema={"type": "object"}, tools=tools)
+        self.assertEqual((other.tools, other.notes), (tools, []))
+
     def test_json_schema_is_flagged_on_mlx_only(self):
         self.assertTrue(_guard(engine="mlx", json_schema={"type": "object"}).notes)
         self.assertEqual(_guard(engine="llama.cpp", json_schema={"type": "object"}).notes, [])

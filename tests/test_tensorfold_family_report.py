@@ -4,12 +4,8 @@ Two canned reports drive these tests:
 
 * ``tensorfold_caps_macos_1_2_9.json`` is the macOS 1.2.9 Metal build's real
   output, verbatim (M4 Max, 2026-11-16; same families as 1.2.8).
-* ``tensorfold_caps_cuda_1_2_8.json`` is assembled from the v1.2.7 source (the
-  CUDA registry in ``zig/src/native/cuda_families.zig``) and the formats of the
-  GB10 receipts in ``docs/receipts``; it carries the four CUDA-only families the
-  Windows 1.2.6 build reported (dory, kolibri1, lfm2_vl, nemotron_h_omni),
-  plus the two CUDA families v1.2.8 added (qwen3, dots_ocr; bf16).
-  Replace it with a verbatim dump from the 4090 when one is taken.
+* ``tensorfold_caps_cuda_1_3_7.json`` is the Linux x86_64 1.3.7 release
+  archive's real output, verbatim (RTX 4090 under WSL2, 2026-11-30).
 
 Also covers D-77: the three ``native=False`` rows keep routing to the 0.6.6
 Python install while the binary does not list them, and move to the binary
@@ -36,7 +32,9 @@ from backend_service.inference.tensorfold_native_engine import TensorFoldNativeE
 
 FIXTURES = Path(__file__).parent / "fixtures"
 ROOT = Path(__file__).resolve().parents[1]
-CUDA_ONLY = ("dory", "kolibri1", "lfm2_vl", "nemotron_h_omni", "qwen3", "dots_ocr")
+CUDA_ONLY = (
+    "dory", "kolibri1", "lfm2_vl", "nemotron_h_omni", "dots_ocr", "kolibri1_1", "muse_spark", "nemo_speechlm", "zonos3",
+)
 LEGACY = ("deepseek_v4", "prism_hadamard_qwen35")
 
 _DEEPSEEK = "mlx-community/DeepSeek-V4-Flash-4bit"
@@ -55,7 +53,7 @@ def _with_families(caps: native.NativeCapabilities, **extra: tuple[str, ...]) ->
 
 
 MAC = _caps("tensorfold_caps_macos_1_2_9.json")
-CUDA = _caps("tensorfold_caps_cuda_1_2_8.json")
+CUDA = _caps("tensorfold_caps_cuda_1_3_7.json")
 
 
 def _by_type(report: list[dict]) -> dict[str, dict]:
@@ -127,7 +125,7 @@ class FamilyReportTests(unittest.TestCase):
         self.assertFalse(entries["flint"]["offered"])
         self.assertFalse(entries["flint"]["legacy"])
 
-    def test_cuda_report_lists_the_four_families_curated_and_not_offered(self) -> None:
+    def test_cuda_report_lists_the_cuda_only_families_curated_and_not_offered(self) -> None:
         report = native.family_report(CUDA)
         entries = _by_type(report)
         self.assertEqual({e["modelType"] for e in report if e["servedHere"]}, set(CUDA.families))
@@ -141,7 +139,7 @@ class FamilyReportTests(unittest.TestCase):
         self.assertIn("mlx-community/gemma-4-31B-it-4bit", entries["gemma4"]["repos"])
         self.assertIn("LiquidAI/LFM2.5-24B-A2B-MLX-4bit", entries["lfm2_moe"]["repos"])
         # Metal-only families are absent from the CUDA build.
-        for model_type in ("lfm3", "llama", "step5_vl", "glm_moe_dsa"):
+        for model_type in ("llama", "step5_vl", "lfm3_vl", "flint"):
             self.assertFalse(entries[model_type]["servedHere"], model_type)
 
     def test_a_family_with_no_row_is_listed_uncurated_and_never_offered(self) -> None:

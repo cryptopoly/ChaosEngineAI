@@ -225,8 +225,8 @@ def _best_sidecar(names: list[str], prefix: str, model_name: str) -> str | None:
 # two per round 204.3. The DFlash drafter pays on the dense 27B (FU-178), not on this 3B-active MoE.
 SIDECAR_KINDS_SKIPPED: dict[str, frozenset[str]] = {
     "ggml-org/Qwen3.6-35B-A3B-GGUF": frozenset({"dflash-"}),
-    # Inkling 2 Mini's root ``dspark-`` drafter is in an older format that upstream llama.cpp rejects, and the
-    # upstream-format drafter needs an unmerged llama.cpp pull request (FU-540).
+    # Inkling 2 Mini's root ``dspark-`` drafter is in an older format that upstream llama.cpp rejects (FU-540).
+    # llama.cpp reads the upstream-format drafter since b12858's range; it stays skipped until measured (FU-630).
     "unsloth/Inkling-2-Mini-GGUF": frozenset({"dspark-"}),
 }
 _SIDECAR_SUBDIR = "MTP"

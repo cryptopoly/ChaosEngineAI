@@ -38,10 +38,10 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from backend_service.inference._tensorfold import TensorFoldFamily
 
-NATIVE_VERSION = "1.3.4"
+NATIVE_VERSION = "1.3.7"
 RELEASE_BASE = "https://github.com/ashhart/TensorFold/releases/download"
 
-# Platform key -> archive name. Windows has no release archive (1.3.4 ships
+# Platform key -> archive name. Windows has no release archive (1.3.7 ships
 # Linux x86_64 / aarch64 and macOS arm64 only): its binary is a source build
 # the user adopts, or a self-hosted archive named by the two env vars below.
 _ASSETS: dict[str, str] = {
@@ -55,10 +55,11 @@ BINARY_ENV = "CHAOSENGINE_TENSORFOLD_NATIVE"
 
 # The driver floor the server enforces at startup (CUDA 13.0 libcuda).
 MIN_DRIVER_MAJOR = 580
-# Compute capabilities the release fatbins carry images for. Other Ampere or
+# Compute capabilities the release fatbins carry images for (``kernel_sms`` in
+# ``capabilities --json``; on 11.0 upstream admits Qwen3.8-27B text only). Other Ampere or
 # newer cards are "unqualified": offered with a warning, and confirmed by the
 # binary's own chip report once installed.
-RELEASE_IMAGE_CC = frozenset({"8.0", "8.6", "12.0", "12.1"})
+RELEASE_IMAGE_CC = frozenset({"8.0", "8.6", "11.0", "12.0", "12.1"})
 MIN_COMPUTE_CAPABILITY = (8, 0)
 
 _BINARY_NAMES = ("tensorfold-native.exe", "tensorfold-native")
@@ -685,7 +686,7 @@ def evaluate_gate(
         )
     if not qualified:
         reasons.append(
-            f"The release archive carries kernel images for sm_80, 86, 120 and 121 only; sm_{cc[0]}{cc[1]} is unconfirmed until the "
+            f"The release archive carries kernel images for sm_80, 86, 110, 120 and 121 only; sm_{cc[0]}{cc[1]} is unconfirmed until the "
             "installed binary reports a CUDA chip."
         )
         return GateResult("unqualified", f"{gpu.name} is not in TensorFold's release image set; install and check.", tuple(reasons))

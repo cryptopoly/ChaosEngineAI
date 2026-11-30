@@ -32,6 +32,7 @@ class ChatGuard:
     images: list[str] | None
     samplers: dict[str, Any] | None
     jsonSchema: dict[str, Any] | None
+    tools: list[dict[str, Any]] | None = None
     notes: list[str] = field(default_factory=list)
 
 
@@ -46,6 +47,7 @@ def guard_chat_request(
     images: list[str] | None,
     samplers: dict[str, Any] | None,
     json_schema: dict[str, Any] | None,
+    tools: list[dict[str, Any]] | None = None,
 ) -> ChatGuard:
     notes: list[str] = []
     kept_samplers = dict(samplers) if samplers else None
@@ -91,10 +93,19 @@ def guard_chat_request(
         if not kept_samplers:
             kept_samplers = None
 
+    if json_schema and tools and engine == "llama.cpp":
+        # llama-server b12858 answers 400 to a response format sent with tools; b12675 followed the schema
+        # and made no tool call, so that is what still happens.
+        tools = None
+        notes.append(
+            "llama.cpp cannot offer tools together with a JSON schema, so no tool was offered and the reply "
+            "follows the schema."
+        )
+
     if json_schema and engine in {"mlx", "mtplx"}:
         notes.append("This engine does not enforce a JSON schema, so the reply may not match it.")
 
-    return ChatGuard(images=images, samplers=kept_samplers, jsonSchema=json_schema, notes=notes)
+    return ChatGuard(images=images, samplers=kept_samplers, jsonSchema=json_schema, tools=tools, notes=notes)
 
 
 def empty_reply_note(

@@ -677,6 +677,7 @@ def phase_0(cap: Capability) -> PhaseResult:
         ("gemma-4 QAT GGUF rows (4090 chat pass)", _gemma_qat_rows),
         ("chat follow-up rows: Qwen3.6 Q4_K_M, Bonsai 2 Q2_0, Lightning minimum context (FU-263 to FU-269)",
          lambda: _rtx4090.chat_followup_rows(sys.modules[__name__])),
+        ("Ternary Bonsai 2.5 pins its Q2_0 file (D0150)", lambda: _d0150.catalog_rows(sys.modules[__name__])),
         ("library lists chat models only", _library_chat_only),
         ("voice I/O runtime", _voice_runtime),
     ]:
@@ -1669,6 +1670,8 @@ def phase_1(cap: Capability) -> PhaseResult:
         ("CUDA llama-server lane (Windows and Linux)", _llama_cuda),
         ("GGUF llama.cpp", _gguf),
         ("/v1 chat completions stream tool calls on GGUF (FU-258)", lambda: _rtx4090.stream_tool_calls(sys.modules[__name__], cap)),
+        ("Ternary Bonsai 2.5: answer, thinking split, picture, tool call (D0150; live when installed)",
+         lambda: _d0150.bonsai_chat(sys.modules[__name__])),
         ("GGUF MTP speculative", _gguf_mtp),
         ("GGUF speculative lane (sidecar / ngram-mod)", _gguf_spec_lane),
         ("Qwen3.8-27B DFlash 2 drafter (GGUF sidecar)", _qwen38_dflash2),
@@ -3383,6 +3386,8 @@ def phase_8(cap: Capability) -> PhaseResult:
         ("synthesize smoke", _synthesize),
         ("Nemotron 3.5 ASR listed", _nemotron_asr_listed), ("transcribe smoke", _transcribe),
         ("stt on the NVIDIA GPU", _stt_gpu), ("library with speaker labels", _library),
+        ("Fluid Speech Pro word times (D0150; live when installed)",
+         lambda: _d0150.fluid_dictation(sys.modules[__name__], synth_result["wav"])),
         ("Word timings row where the GPU dictation rows are (D-101)", lambda: _rtx4090.aligner_row(sys.modules[__name__])),
         ("speech rows carry their lanes so a PC folds the Mac-only ones (D-102 A)",
          lambda: _rtx4090.speech_rows_carry_lanes(sys.modules[__name__])),
@@ -4047,6 +4052,7 @@ from e2e_phases.phase_14 import phase_14  # noqa: E402
 from e2e_phases import time_estimate as _time_estimate  # noqa: E402
 from e2e_phases import model_licences as _model_licences  # noqa: E402
 from e2e_phases import territory_gate as _territory_gate  # noqa: E402
+from e2e_phases import d0150_rows as _d0150  # noqa: E402
 from e2e_phases import new_media_rows as _new_media_rows  # noqa: E402
 from e2e_phases import rtx4090_pass as _rtx4090  # noqa: E402
 from e2e_phases.phase_15 import phase_15  # noqa: E402

@@ -365,7 +365,7 @@ export function useSettings(
       });
       const settings = response.settings;
       setSettingsDraft(settingsDraftFromWorkspace(settings));
-      setLaunchSettings(settings.launchPreferences);
+      setLaunchSettings({ ...emptyLaunchPreferences, ...settings.launchPreferences });
       await refreshWorkspace(activeChatId || undefined);
       if (response.restartRequired) {
         setDataDirRestartPrompt({ migration: response.migrationSummary ?? null });

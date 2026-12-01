@@ -200,6 +200,68 @@ class ImportByReferenceTests(unittest.TestCase):
         second = mi.import_by_reference(source="ollama", path=str(blob), name="llama3.2:latest", data_dir=data_dir)
         self.assertTrue(second["alreadyImported"])
 
+    def _tree(self, *names: str) -> Path:
+        folder = self.root / "store" / "pub" / "Repo-GGUF"
+        folder.mkdir(parents=True)
+        for name in names:
+            (folder / name).write_bytes(b"GGUF" + name.encode())
+        return folder
+
+    def _library(self, data_dir: Path) -> list[dict]:
+        from backend_service.helpers.discovery import _discover_local_models
+
+        return _discover_local_models([{"id": "imported-models", "path": str(mi.imported_dir(data_dir))}])
+
+    def test_each_import_is_its_own_library_entry_with_its_projector(self):
+        folder = self._tree("a-Q4.gguf", "b-Q4.gguf", "mmproj-a.gguf")
+        data_dir = self.root / "data"
+        for name in ("a-Q4.gguf", "b-Q4.gguf"):
+            mi.import_by_reference(source="lmstudio", path=str(folder / name), name=f"pub/Repo-GGUF/{name}",
+                                   data_dir=data_dir)
+        items = self._library(data_dir)
+        self.assertEqual(sorted(i["name"] for i in items), ["a-Q4", "b-Q4"])
+        for item in items:
+            self.assertTrue((Path(item["path"]) / "mmproj-a.gguf").is_file())
+
+    def test_the_scan_lists_a_split_model_once_and_no_projector(self):
+        folder = self._tree("m-00001-of-00002.gguf", "m-00002-of-00002.gguf", "mmproj-m.gguf")
+        found = mi.scan_lmstudio([self.root / "store"])
+        self.assertEqual([Path(c.path).name for c in found], ["m-00001-of-00002.gguf"])
+        self.assertEqual(found[0].size_bytes, sum((folder / f"m-0000{i}-of-00002.gguf").stat().st_size for i in (1, 2)))
+        data_dir = self.root / "data"
+        result = mi.import_by_reference(source="lmstudio", path=found[0].path, name=found[0].name, data_dir=data_dir)
+        linked = sorted(p.name for p in Path(result["importedPath"]).parent.iterdir())
+        self.assertEqual(linked, ["m-00001-of-00002.gguf", "m-00002-of-00002.gguf", "mmproj-m.gguf"])
+
+    def test_files_imported_flat_by_earlier_builds_are_listed_one_by_one(self):
+        data_dir = self.root / "data"
+        source = mi.imported_dir(data_dir) / "lmstudio"
+        source.mkdir(parents=True)
+        for name in ("pub-a.gguf.gguf", "pub-b.gguf.gguf", "pub-mmproj-a.gguf.gguf"):
+            (source / name).write_bytes(b"GGUF")
+        self.assertEqual(sorted(i["name"] for i in self._library(data_dir)), ["pub-a", "pub-b"])
+
+    @unittest.skipIf(sys.platform == "win32", "making a symlink requires privilege on Windows")
+    def test_links_to_moved_weights_are_not_listed(self):
+        data_dir = self.root / "data"
+        source = mi.imported_dir(data_dir) / "lmstudio"
+        (source / "gone").mkdir(parents=True)
+        os.symlink(self.root / "ghost.gguf", source / "flat.gguf")
+        os.symlink(self.root / "ghost.gguf", source / "gone" / "ghost.gguf")
+        self.assertEqual(self._library(data_dir), [])
+
+    def test_speech_and_image_checkpoints_in_the_cache_are_not_chat_models(self):
+        from backend_service.helpers.discovery import _discover_local_models
+
+        cache = self.root / "cache"
+        for repo in ("Qwen--Qwen3-ASR-1.7B-hf", "Qwen--Qwen3-ForcedAligner-0.6B-hf", "ibm-granite--granite-speech-5.0-2b",
+                     "OpenMOSS-Team--MOSS-Image-SFT"):
+            snapshot = cache / f"models--{repo}" / "snapshots" / "abc"
+            snapshot.mkdir(parents=True)
+            (snapshot / "model.safetensors").write_bytes(b"x")
+        kinds = {i["modelType"] for i in _discover_local_models([{"id": "d", "path": str(cache)}])}
+        self.assertTrue(kinds <= {"other", "image"}, kinds)
+
     def test_missing_source_raises(self):
         with self.assertRaises(FileNotFoundError):
             mi.import_by_reference(source="ollama", path=str(self.root / "ghost"), name="x", data_dir=self.root / "d")

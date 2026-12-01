@@ -295,7 +295,9 @@ def _detect_directory_model(path: Path) -> tuple[str, str, str] | None:
     if source_kind == "HF cache":
         detected_format = _detect_storage_format(path, name_hint=name)
         return (name, detected_format, source_kind) if detected_format != "unknown" else (name, "Transformers", source_kind)
-    if (any(path.glob("*.gguf")) or any(path.glob("*.gguf.part"))) and weights_format(path) != "safetensors":
+    # A link whose weights were moved or deleted is not a model.
+    has_gguf = any(f.exists() for f in path.glob("*.gguf")) or any(path.glob("*.gguf.part"))
+    if has_gguf and weights_format(path) != "safetensors":
         return (name, "GGUF", source_kind)
     if (path / "config.json").exists() or (path / "tokenizer.json").exists():
         return (name, _detect_storage_format(path, name_hint=name), source_kind)
@@ -414,6 +416,10 @@ def _iter_discovered_models(root: Path, *, max_depth: int = 8) -> list[tuple[Pat
     # walk each real directory once so a link back up the tree cannot loop.
     visited: set[str] = set()
 
+    # ``imported-models/<source>/`` only groups imports: it is never a model itself, even with files directly in it
+    # (how earlier builds imported them).
+    imported_root = root.name == "imported-models"
+
     for current_root, dirnames, filenames in os.walk(root, followlinks=True):
         current = Path(current_root)
         real_current = os.path.realpath(current_root)
@@ -433,7 +439,7 @@ def _iter_discovered_models(root: Path, *, max_depth: int = 8) -> list[tuple[Pat
             if name not in skip_names and not name.startswith(".")
         ]
 
-        if current != root:
+        if current != root and not (imported_root and current.parent == root):
             detected = _detect_directory_model(current)
             if detected is not None:
                 discovered.append((current, detected[0], detected[1], detected[2]))
@@ -447,7 +453,10 @@ def _iter_discovered_models(root: Path, *, max_depth: int = 8) -> list[tuple[Pat
                 continue
             if suffix == ".safetensors" and (current / "config.json").exists():
                 continue
-            discovered.append((child, child.stem, suffix.replace(".", "").upper(), "File"))
+            if imported_root and is_aux_gguf(filename):
+                continue
+            stem = child.stem.removesuffix(".gguf") if imported_root else child.stem
+            discovered.append((child, stem, suffix.replace(".", "").upper(), "File"))
 
     return discovered
 

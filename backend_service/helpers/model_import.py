@@ -31,6 +31,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.text_gguf import is_aux_gguf
+
 # Env overrides (the blob-store one mirrors that app's own variable) so power
 # users with relocated stores can still import.
 _ENV_OLLAMA_DIR = "CHAOSENGINE_OLLAMA_DIR"
@@ -61,6 +63,10 @@ class ImportCandidate:
             "sizeGb": round(self.size_bytes / 1e9, 2),
             "format": self.fmt,
         }
+
+
+# ``name-00002-of-00003.gguf``: one part of a split model.
+_SPLIT_RE = re.compile(r"^(?P<stem>.+)-(?P<index>\d{5})-of-(?P<total>\d{5})\.gguf$", re.IGNORECASE)
 
 
 # --------------------------------------------------------------------------
@@ -183,7 +189,9 @@ def scan_lmstudio(dirs: list[Path]) -> list[ImportCandidate]:
         if not root.is_dir():
             continue
         for gguf in root.rglob("*.gguf"):
-            if not gguf.is_file():
+            # Projectors and draft files come with their model, and a split model is listed once.
+            part = _SPLIT_RE.match(gguf.name)
+            if not gguf.is_file() or is_aux_gguf(gguf.name) or (part and int(part["index"]) != 1):
                 continue
             real = str(gguf.resolve())
             if real in seen:
@@ -193,7 +201,7 @@ def scan_lmstudio(dirs: list[Path]) -> list[ImportCandidate]:
             # publisher/repo from the directory layout when present.
             repo = "/".join(rel.parts[:-1]) if len(rel.parts) > 1 else gguf.stem
             try:
-                size = gguf.stat().st_size
+                size = sum(f.stat().st_size for f in _model_parts(gguf))
             except OSError:
                 size = 0
             candidates.append(
@@ -237,8 +245,27 @@ def _slug(value: str) -> str:
     return cleaned or "model"
 
 
+def _model_parts(src: Path) -> list[Path]:
+    """``src``, or every part on disk when it is one part of a split model."""
+    part = _SPLIT_RE.match(src.name)
+    if not part:
+        return [src]
+    names = [f"{part['stem']}-{index:05d}-of-{part['total']}.gguf" for index in range(1, int(part["total"]) + 1)]
+    return [src.parent / name for name in names if (src.parent / name).is_file()]
+
+
+def _points_at(dest: Path, src: Path) -> bool:
+    try:
+        return dest.samefile(src)
+    except OSError:
+        return False
+
+
 def import_by_reference(*, source: str, path: str, name: str, data_dir: Path) -> dict[str, Any]:
-    """Symlink an existing model file into the managed imported dir.
+    """Symlink an existing model into its own folder under the managed imported dir.
+
+    The library lists one entry per folder, so each model gets ``<source>/<model>/``, holding the weights
+    (every part of a split model) and the vision projector that sits beside them.
 
     Returns ``{importedPath, alreadyImported, importedDir}``. Raises
     ``FileNotFoundError`` if the source weights are missing and
@@ -249,15 +276,31 @@ def import_by_reference(*, source: str, path: str, name: str, data_dir: Path) ->
     if not src.is_file():
         raise FileNotFoundError(f"Source weights not found: {src}")
 
-    dest_dir = imported_dir(data_dir) / source
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    dest = dest_dir / f"{_slug(name)}.gguf"
+    # A folder tree's weights carry their own ``.gguf`` name; a blob takes one from the model (``model:tag``).
+    is_gguf = src.suffix.lower() == ".gguf"
+    part = _SPLIT_RE.match(src.name)
+    label = _slug(part["stem"] if part else src.stem if is_gguf else name)
+    filename = src.name if is_gguf else f"{label}.gguf"
+    root = imported_dir(data_dir) / source
+    dest = root / label / filename
+    # Same name, different file (another publisher). A copied import is not the same file but is the same size.
+    if dest.exists() and not (dest.samefile(src) or dest.stat().st_size == src.stat().st_size):
+        dest = root / _slug(name.removesuffix(".gguf")) / filename
 
-    if dest.exists() or dest.is_symlink():
-        return {"importedPath": str(dest), "alreadyImported": True, "importedDir": str(imported_dir(data_dir))}
-
-    _link_or_copy(src, dest)
-    return {"importedPath": str(dest), "alreadyImported": False, "importedDir": str(imported_dir(data_dir))}
+    already = dest.exists()
+    links = [(src, dest)]
+    if is_gguf:
+        extras = [f for f in _model_parts(src) if f != src]
+        extras += [f for f in src.parent.glob("*.gguf") if "mmproj" in f.name.lower() and f.is_file()]
+        links += [(f, dest.parent / f.name) for f in extras]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    for item, target in links:
+        if target.exists():
+            continue
+        if target.is_symlink():  # a link to weights that have moved since: replace it
+            target.unlink()
+        _link_or_copy(item, target)
+    return {"importedPath": str(dest), "alreadyImported": already, "importedDir": str(imported_dir(data_dir))}
 
 
 _HF_REPO_DIR_RE = re.compile(r"^models--(?P<owner>[^-].*?)--(?P<name>.+)$")

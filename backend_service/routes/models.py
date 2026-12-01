@@ -501,6 +501,7 @@ def import_model(request: Request, body: ImportModelRequest) -> dict[str, Any]:
             )
             _save_settings(state.settings, state._settings_path)
             state.add_log("runtime", "info", f"Registered imported-models directory: {imported_root}")
+    state._kick_library_scan(force=True)
 
     return {
         "imported": result,

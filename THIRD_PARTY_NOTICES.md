@@ -271,13 +271,17 @@ from the backend's own Python as a separate process. Pinned versions, wheels onl
 | pyparsing | 3.3.3 | MIT |
 | python-dateutil | 2.9.0.post0 | Apache 2.0 and BSD-3-Clause |
 | six | 1.17.0 | MIT |
+| scipy (the score's band-pass and resampling) | 1.17.1 | BSD-3-Clause (bundled third-party notices in the wheel) |
+| soundfile (reads the voice) | 0.13.1 | BSD-3-Clause (its wheel bundles libsndfile, LGPL-2.1) |
+| cffi | 2.0.0 | MIT |
+| pycparser | 3.0 | BSD-3-Clause |
 
 The face model ``face_landmarker.task`` (MediaPipe Face Landmarker, float16 v1, 3.8 MB, Apache 2.0
 per Google's model card) is downloaded from
 ``https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task``
 and kept only when its SHA-256 is
-``64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff``. numpy, scipy, soundfile,
-Pillow and packaging come from the backend.
+``64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff``. numpy, Pillow and
+packaging come from the backend.
 
 ### Video upscale, fast tier (optional add-on, installed on demand, never bundled)
 

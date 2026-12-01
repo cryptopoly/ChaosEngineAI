@@ -5,13 +5,16 @@ Python does not carry. The add-on puts them, with the face model, in ``~/.chaose
 ``site/`` holds the pinned packages (``pip install --target --no-deps``, like the speech-to-text GPU add-on's
 ``asr-site``) and ``face_landmarker.task`` is Google's float16 v1 model, fetched from its official address and
 checked against a pinned SHA-256. The score then runs from the backend's own Python as ``python -I
-lip_sync_score.py --site <site>``, so nothing here is ever imported into the backend. numpy, scipy, soundfile,
-Pillow and packaging come from the backend; matplotlib (with its own dependencies) is here only because MediaPipe
-imports it at start. Removing the folder removes the add-on.
+lip_sync_score.py --site <site> --path ...``, so nothing here is ever imported into the backend. scipy and soundfile
+(with cffi and pycparser) are here too, at the release bundle's versions (D0165): ``-I`` hides the bundle's copies.
+numpy, Pillow and packaging come from the backend, whose import folders the score appends after the site folder
+(``--path``); matplotlib (with its own dependencies) is here only because MediaPipe imports it at start. Removing the
+folder removes the add-on.
 
 Licences: MediaPipe, OpenCV, absl-py, flatbuffers and the face model Apache-2.0; matplotlib its own BSD-style
 licence; contourpy, cycler and kiwisolver BSD-3-Clause; fonttools, pyparsing and six MIT; python-dateutil
-Apache-2.0 and BSD-3-Clause.
+Apache-2.0 and BSD-3-Clause; scipy and pycparser BSD-3-Clause; soundfile BSD-3-Clause (its wheel bundles
+libsndfile, LGPL-2.1); cffi MIT.
 """
 
 from __future__ import annotations
@@ -32,17 +35,21 @@ PACKAGES = [
     "mediapipe==1.2.3", "opencv-python-headless==5.1.0.95", "absl-py==2.5.1", "flatbuffers==25.12.19",
     "matplotlib==3.11.2", "contourpy==1.4.0", "cycler==0.12.1", "fonttools==4.68.0", "kiwisolver==1.5.1",
     "pyparsing==3.3.3", "python-dateutil==2.9.0.post0", "six==1.17.0",
+    # The score's own imports (D0165), at the release-constraints.txt versions so they match the bundle.
+    "scipy==1.17.1", "soundfile==0.13.1", "cffi==2.0.0", "pycparser==3.0",
 ]
 MEDIAPIPE_VERSION = "1.2.3"
 FACE_MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/"
                   "face_landmarker.task")
 FACE_MODEL_SHA256 = "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
 FACE_MODEL_BYTES = 3_758_596
-DOWNLOAD_MB = 90  # the wheels (Windows x64: about 85 MB; Linux about 120 MB) plus the 3.8 MB face model
+DOWNLOAD_MB = 130  # the wheels (Windows x64: about 125 MB with scipy; Linux about 160 MB) plus the 3.8 MB face model
 _CHECK = (
     "import sys; sys.path.insert(0, {site!r}); sys.path.extend({paths!r}); "
     "from importlib.metadata import version; import mediapipe, cv2, scipy.signal, soundfile; "
-    "assert version('mediapipe') == {mp!r}, version('mediapipe'); print('lip-sync score ok')"
+    "assert version('mediapipe') == {mp!r}, version('mediapipe'); "
+    "assert all(m.__file__.startswith({site!r}) for m in (scipy, soundfile)), 'scipy or soundfile not in the site'; "
+    "print('lip-sync score ok')"
 )
 
 

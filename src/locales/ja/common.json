@@ -1029,10 +1029,10 @@
     },
     "dataDirectory": {
       "title": "データディレクトリ",
-      "subtitle": "ChaosEngineAI がチャット履歴、設定、ベンチマーク実行を保存する場所です。クラウド同期フォルダ(Dropbox、iCloud)に変更すると、バックアップやマシン間共有が可能になります。",
+      "subtitle": null,
       "browseButton": "参照...",
       "resetButton": "デフォルトにリセット",
-      "helpText": "変更はバックエンドの再起動後に反映されます。既存のデータは新しい場所にコピーされ、古いファイルはそのまま残ります。"
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "出力フォルダ",
@@ -1402,6 +1402,7 @@
     "to": "移動先: {path}",
     "copied": "コピー済み: {items}",
     "skipped": "スキップ（コピー先に既に存在）: {items}",
+    "leftBehind": null,
     "notNow": "後で",
     "restarting": "バックエンドを再起動中...",
     "notBackOnline": "再起動後、バックエンドがオンラインに復帰しませんでした。",

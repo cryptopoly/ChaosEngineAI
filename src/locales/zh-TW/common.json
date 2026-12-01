@@ -1029,10 +1029,10 @@
     },
     "dataDirectory": {
       "title": "資料目錄",
-      "subtitle": "ChaosEngineAI 儲存對話歷史、設定與基準測試執行的位置。變更為雲端同步資料夾 (Dropbox、iCloud) 即可在多台機器間備份或分享。",
+      "subtitle": null,
       "browseButton": "瀏覽...",
       "resetButton": "重設為預設",
-      "helpText": "變更會在後端重新啟動後生效。現有資料將會複製到新位置;舊檔案會保留在原處。"
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "輸出資料夾",
@@ -1402,6 +1402,7 @@
     "to": "新位置：{path}",
     "copied": "已複製：{items}",
     "skipped": "已略過（目的地已存在）：{items}",
+    "leftBehind": null,
     "notNow": "暫不",
     "restarting": "正在重新啟動後端...",
     "notBackOnline": "重新啟動後，後端沒有恢復上線。",

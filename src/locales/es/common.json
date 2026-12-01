@@ -1029,10 +1029,10 @@
     },
     "dataDirectory": {
       "title": "Directorio de datos",
-      "subtitle": "Donde ChaosEngineAI guarda el historial de chat, las preferencias y las ejecuciones de benchmark. Cámbialo a una carpeta sincronizada en la nube (Dropbox, iCloud) para hacer copias de seguridad o compartir entre máquinas.",
+      "subtitle": null,
       "browseButton": "Examinar...",
       "resetButton": "Restablecer al predeterminado",
-      "helpText": "Los cambios se aplican tras reiniciar el backend. Los datos existentes se copiarán a la nueva ubicación; los archivos antiguos se mantienen en su sitio."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "Carpetas de entrega",
@@ -1402,6 +1402,7 @@
     "to": "A: {path}",
     "copied": "Copiado: {items}",
     "skipped": "Omitido (ya existe en el destino): {items}",
+    "leftBehind": null,
     "notNow": "Ahora no",
     "restarting": "Reiniciando el backend...",
     "notBackOnline": "El backend no volvió a estar en línea tras el reinicio.",

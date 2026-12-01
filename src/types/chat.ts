@@ -451,6 +451,7 @@ export interface DataDirRestartPrompt {
   migration: {
     copied: string[];
     skipped: string[];
+    leftBehind?: string[];
     from: string;
     to: string;
   } | null;

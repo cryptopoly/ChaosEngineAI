@@ -1,0 +1,39 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? _k }),
+}));
+
+import { DataDirRestartModal } from "../DataDirRestartModal";
+
+type Props = Parameters<typeof DataDirRestartModal>[0];
+
+function render(leftBehind?: string[]): string {
+  const props = {
+    dataDirRestartPrompt: {
+      migration: { copied: ["settings.json"], skipped: [], leftBehind, from: "C:\\old", to: "D:\\new" },
+    },
+    setDataDirRestartPrompt: () => undefined,
+    setBusyAction: () => undefined,
+    setBackendOnline: () => undefined,
+    setError: () => undefined,
+    refreshWorkspace: async () => undefined,
+    activeChatId: "",
+  } as unknown as Props;
+  return renderToStaticMarkup(<DataDirRestartModal {...props} />);
+}
+
+describe("DataDirRestartModal", () => {
+  it("names each media folder that stays in the old place", () => {
+    const html = render(["C:\\old\\images", "C:\\old\\storyboards\\p1\\media"]);
+    expect(html).toContain("stay in the old folder");
+    expect(html).toContain("C:\\old\\images");
+    expect(html).toContain("C:\\old\\storyboards\\p1\\media");
+  });
+
+  it("says nothing about media when every folder was copied", () => {
+    expect(render([])).not.toContain("stay in the old folder");
+    expect(render(undefined)).not.toContain("stay in the old folder");
+  });
+});

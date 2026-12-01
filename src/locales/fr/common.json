@@ -1029,10 +1029,10 @@
     },
     "dataDirectory": {
       "title": "Répertoire de données",
-      "subtitle": "Là où ChaosEngineAI stocke l'historique de discussion, les paramètres et les exécutions de benchmark. Basculez vers un dossier synchronisé dans le cloud (Dropbox, iCloud) pour sauvegarder ou partager entre machines.",
+      "subtitle": null,
       "browseButton": "Parcourir...",
       "resetButton": "Réinitialiser",
-      "helpText": "Les changements prennent effet après le redémarrage du backend. Les données existantes seront copiées vers le nouvel emplacement ; les anciens fichiers sont laissés en place."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "Dossiers de livraison",
@@ -1402,6 +1402,7 @@
     "to": "Vers : {path}",
     "copied": "Copié : {items}",
     "skipped": "Ignoré (déjà présent à la destination) : {items}",
+    "leftBehind": null,
     "notNow": "Pas maintenant",
     "restarting": "Redémarrage du backend...",
     "notBackOnline": "Le backend n'est pas revenu en ligne après le redémarrage.",

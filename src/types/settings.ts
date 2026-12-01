@@ -87,6 +87,8 @@ export interface SettingsUpdateResponse {
   migrationSummary?: {
     copied: string[];
     skipped: string[];
+    /** Media and model folders not copied: they stay in the old data folder. */
+    leftBehind?: string[];
     from: string;
     to: string;
   };

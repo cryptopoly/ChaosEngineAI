@@ -8577,8 +8577,14 @@ select.text-input {
 .image-empty-state {
   min-height: 220px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   justify-content: center;
+}
+
+.image-empty-state > button {
+  flex-shrink: 0;
 }
 
 @media (max-width: 1100px) {

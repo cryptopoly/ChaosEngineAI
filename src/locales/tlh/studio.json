@@ -373,7 +373,8 @@
       "noPrompt": "bIchenmoHpa' QIn yIghItlh.",
       "backendOffline": "qoD pat Qapbe'.",
       "busy": "vumtaH…",
-      "dangerLevel": "qoD pat lujmoH wIvvam ghaytan. ghuH DalaDpu'DI' noHDaq \"yIchu' 'ach\" yIwIv, pagh tInghach, mIllogh mI', pagh yab yImachmoH."
+      "dangerLevel": "qoD pat lujmoH wIvvam ghaytan. ghuH DalaDpu'DI' noHDaq \"yIchu' 'ach\" yIwIv, pagh tInghach, mIllogh mI', pagh yab yImachmoH.",
+      "lipSyncLength": null
     },
     "generateTitle": "mIllogh vIHvam yIchenmoH.",
     "memory": {

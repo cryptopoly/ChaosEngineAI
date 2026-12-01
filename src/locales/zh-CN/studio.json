@@ -373,7 +373,8 @@
       "noPrompt": "在生成之前编写一个提示词。",
       "backendOffline": "后端离线。",
       "busy": "繁忙…",
-      "dangerLevel": "此配置很可能导致后端崩溃。请查看警告后在运行估算中勾选“仍然运行”，或降低分辨率/帧数/模型。"
+      "dangerLevel": "此配置很可能导致后端崩溃。请查看警告后在运行估算中勾选“仍然运行”，或降低分辨率/帧数/模型。",
+      "lipSyncLength": null
     },
     "generateTitle": "开始生成此视频片段。",
     "memory": {

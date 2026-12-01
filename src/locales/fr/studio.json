@@ -373,7 +373,8 @@
       "noPrompt": "Écrivez une invite avant de générer.",
       "backendOffline": "Le backend est hors ligne.",
       "busy": "Occupé…",
-      "dangerLevel": "Cette configuration risque fort de faire planter le backend. Après avoir lu l'avertissement, cochez « Exécuter quand même » dans l'estimation de l'exécution, ou réduisez la résolution, le nombre d'images ou le modèle."
+      "dangerLevel": "Cette configuration risque fort de faire planter le backend. Après avoir lu l'avertissement, cochez « Exécuter quand même » dans l'estimation de l'exécution, ou réduisez la résolution, le nombre d'images ou le modèle.",
+      "lipSyncLength": null
     },
     "generateTitle": "Démarrer la génération de ce clip.",
     "memory": {

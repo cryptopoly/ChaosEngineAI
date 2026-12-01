@@ -373,7 +373,8 @@
       "noPrompt": "Escreva um prompt antes de gerar.",
       "backendOffline": "O backend está offline.",
       "busy": "Ocupado…",
-      "dangerLevel": "É provável que esta configuração derrube o backend. Depois de revisar o aviso, marque \"Executar mesmo assim\" na estimativa da execução, ou reduza a resolução, os quadros ou o modelo."
+      "dangerLevel": "É provável que esta configuração derrube o backend. Depois de revisar o aviso, marque \"Executar mesmo assim\" na estimativa da execução, ou reduza a resolução, os quadros ou o modelo.",
+      "lipSyncLength": null
     },
     "generateTitle": "Iniciar a geração deste clipe.",
     "memory": {

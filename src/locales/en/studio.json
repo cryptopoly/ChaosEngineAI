@@ -373,7 +373,8 @@
       "noPrompt": "Write a prompt before generating.",
       "backendOffline": "Backend is offline.",
       "busy": "Busy…",
-      "dangerLevel": "This configuration is likely to crash the backend. Tick \"Run anyway\" in the run estimate after reviewing the warning, or lower resolution/frames/model."
+      "dangerLevel": "This configuration is likely to crash the backend. Tick \"Run anyway\" in the run estimate after reviewing the warning, or lower resolution/frames/model.",
+      "lipSyncLength": "Lip sync needs a clip of {min} to {max} s. Change the clip length."
     },
     "generateTitle": "Start generating this clip.",
     "memory": {

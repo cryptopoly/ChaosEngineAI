@@ -328,3 +328,24 @@ describe("capacity line", () => {
     expect(capacityLine(t, { ...facts, memoryReported: false })).toContain("~24 GB (default — restart backend for real detection) total");
   });
 });
+
+describe("Video Studio lip-sync gate", () => {
+  const lipSync = { secondsPerShot: 118, estimateRef: { width: 768, height: 512, frames: 121 }, minSeconds: 3, maxSeconds: 8 };
+  const vocal = { videoLipSync: { audioPath: "C:/vocal.wav", start: 0, singing: false, takes: null }, onVideoLipSyncChange: noop };
+  const still = { videoStartImage: { path: "C:/still.png" } as unknown as VideoStudioTabProps["videoStartImage"] };
+  // 97 frames at 24 fps = 4 s, inside the 3 to 8 s window.
+  const fourSeconds = { videoNumFrames: 97, videoFps: 24 };
+
+  it("holds Generate until a start image is added, instead of a request-field error after Generate", () => {
+    const html = render({ ...vocal, ...fourSeconds }, { lipSync });
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).toContain("Generate disabled: Lip sync starts from a start image: add one above.");
+  });
+
+  it("holds Generate for a clip outside 3 to 8 s, and lets a good one through", () => {
+    const short = render({ ...vocal, ...still, videoNumFrames: 33, videoFps: 16 }, { lipSync });
+    expect(generateButton(short)).toContain("disabled");
+    expect(short).toContain("Lip sync needs a clip of 3 to 8 s.");
+    expect(generateButton(render({ ...vocal, ...still, ...fourSeconds }, { lipSync }))).not.toContain("disabled");
+  });
+});

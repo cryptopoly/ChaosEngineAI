@@ -120,6 +120,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Dropped cache strategy ids (`chaosengine`, `rotorquant`) load and report as `turboquant` on every engine (FU-185).
 - The model's own path decides its repo and engine (GGUF or MLX is read from the files, not from "gguf" in a name); a `canonicalRepo` or `modelRef` hint that disagrees is ignored.
 - Benchmarks and Conversion report measured values only: the constant Quality 100 % is gone, task accuracy scores the answer letter the model rates highest (zero-shot MMLU on a 0.6B model went from 47 to 150 of 500), and runs scored differently show no delta.
+- The Hugging Face token and remote provider keys are saved in `secrets.json` in `~/.chaosengine`, not in `settings.json`, so moving the data folder does not carry them along; keys in an existing settings file are moved on first start. Remote providers now survive a restart.
 - API keys are masked on screen (dots and the last 4 characters) with a Reveal control; Copy still copies the real key.
 - Studio estimates scale with size, frames and steps.
 - A llama.cpp request that asks for a JSON schema and offers tools gets the schema and no tool, with a note: the new llama-server refuses the two together.

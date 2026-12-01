@@ -100,6 +100,7 @@
 
 - The WSL bridge no longer allows command injection; agent audio for lip sync is held to uploads and outputs; ffmpeg is restricted to a protocol whitelist, and archive entries with backslashes or drive letters are refused.
 - Images and videos made from an input image no longer carry the full local path (and the account name) in their embedded settings.
+- The Hugging Face token and remote provider keys are saved in `secrets.json` in `~/.chaosengine`, so they stay on the machine when the data folder is moved into a synced folder. They are still plain text. Existing keys are moved on first start, and an older version of the app will ask for them again. Remote providers now survive a restart.
 
 ### Fixes worth knowing
 

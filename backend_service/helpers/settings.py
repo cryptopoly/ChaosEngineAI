@@ -6,6 +6,14 @@ import os
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.secret_store import (
+    holds_secrets,
+    keep_secrets_in,
+    read_secrets,
+    save_split,
+    with_secrets,
+)
+
 
 DEFAULT_MODEL_DIRECTORIES: list[dict[str, Any]] = [
     {
@@ -162,6 +170,8 @@ class DataLocation:
         except OSError:
             self.data_dir = self.bootstrap_dir
             self.data_dir.mkdir(parents=True, exist_ok=True)
+        # API keys stay in the user profile even when the data folder moves.
+        keep_secrets_in(self.settings_path, self.bootstrap_dir)
 
     @property
     def settings_path(self) -> Path:
@@ -355,15 +365,36 @@ def _normalize_launch_preferences(payload: dict[str, Any] | None) -> dict[str, A
     return result
 
 
+def _load_remote_providers(entries: list[Any]) -> list[dict[str, str]]:
+    """The saved providers, dropping any whose address would be refused when saving."""
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    from backend_service.state._helpers import _normalize_remote_provider_api_base  # noqa: PLC0415
+
+    providers = []
+    for entry in entries:
+        if not isinstance(entry, dict) or not entry.get("id"):
+            continue
+        item = {key: str(entry.get(key) or "") for key in ("id", "label", "apiBase", "apiKey", "model")}
+        try:
+            item["apiBase"] = _normalize_remote_provider_api_base(item["apiBase"])
+        except HTTPException:
+            continue
+        providers.append(item)
+    return providers
+
+
 def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, Any]:
     settings = _default_settings(default_port, data_dir)
-    if not path.exists():
-        return settings
-
+    secrets = read_secrets(path)
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return settings
+        if not secrets:
+            return settings
+        payload = {}
+    keys_in_settings_file = holds_secrets(payload)
+    payload = with_secrets(payload, secrets)
 
     model_directories = payload.get("modelDirectories")
     if isinstance(model_directories, list):
@@ -398,6 +429,10 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
             os.environ["HF_TOKEN"] = hf_token
             os.environ["HUGGING_FACE_HUB_TOKEN"] = hf_token
 
+    providers = payload.get("remoteProviders")
+    if isinstance(providers, list):
+        settings["remoteProviders"] = _load_remote_providers(providers)
+
     for key in ("imageOutputsDirectory", "videoOutputsDirectory", "hfCachePath", "lmstudioDir"):
         raw = payload.get(key)
         if isinstance(raw, str):
@@ -419,15 +454,14 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
         if cleaned in {"system", "12h", "24h"}:
             settings["clockFormat"] = cleaned
 
+    if keys_in_settings_file:  # saved by an earlier build: move them out now
+        try:
+            _save_settings(settings, path)
+        except OSError:
+            pass
+
     return settings
 
 
 def _save_settings(settings: dict[str, Any], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(settings, indent=2), encoding="utf-8")
-    try:
-        tmp.chmod(0o600)
-    except OSError:
-        pass
-    os.replace(str(tmp), str(path))
+    save_split(settings, path)

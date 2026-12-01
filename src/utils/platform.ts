@@ -51,6 +51,13 @@ export function isAppleSiliconHost(system: SystemLike): boolean {
   return platform === "darwin" && (arch === "arm64" || arch === "aarch64");
 }
 
+/** True when ``system`` is known to be Windows or Linux, where a Mac-only (MLX) install step has nothing to run
+ * on. An unknown host reads as false, so a Mac never skips its step before the probe lands. */
+export function isKnownNonMacHost(system: SystemLike): boolean {
+  const platform = normalize(system?.platform);
+  return platform !== "" && platform !== "darwin";
+}
+
 /** True when ``system`` describes a host NVIDIA CUDA can run on: Windows
  * x86_64, or Linux x86_64 / ARM64 (DGX Spark, GH200). Windows on ARM has no
  * CUDA. Used to gate CUDA-only install affordances (vLLM, nunchaku, etc.). */

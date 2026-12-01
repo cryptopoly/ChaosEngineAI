@@ -230,6 +230,26 @@ class SetupRouteTests(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         mock_run.assert_called_once()
 
+    def test_the_mlx_turboquant_package_is_skipped_off_macos(self):
+        """D0167: on Windows and Linux TurboQuant is the turbo binary alone; the MLX pip step does not run."""
+        for platform in ("win32", "linux"):
+            with mock.patch("backend_service.routes.setup.sys.platform", platform), \
+                    mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
+                resp = self.client.post("/api/setup/install-package", json={"package": "turboquant-mlx"})
+            self.assertEqual(resp.status_code, 200, platform)
+            self.assertTrue(resp.json()["ok"], platform)
+            self.assertIn("Skipped", resp.json()["output"])
+            mock_run.assert_not_called()
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch("backend_service.routes.setup.sys.platform", "darwin"), \
+                mock.patch("backend_service.routes.setup.subprocess.run") as mock_run, \
+                mock.patch("backend_service.routes.setup._extras_site_packages", return_value=Path(tmp)):
+            mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
+            resp = self.client.post("/api/setup/install-package", json={"package": "turboquant-mlx"})
+        self.assertEqual(resp.status_code, 200)
+        mock_run.assert_called_once()
+        self.assertIn("turboquant-mlx-full", mock_run.call_args.args[0])
+
     def test_a_brand_new_extras_folder_is_put_on_sys_path_before_the_reprobe(self):
         """A first install on a fresh profile creates the extras folder after the backend started: the route puts it on
         sys.path before re-probing, so the package is seen without a restart (RTX 4090, 2026-11-19, 380cbd27)."""

@@ -8,8 +8,22 @@ import {
   isAppleSiliconHost,
   isCudaHost,
   isIntelMac,
+  isKnownNonMacHost,
   isVariantCompatibleWithHost,
 } from "../platform";
+
+describe("isKnownNonMacHost (D0167: the MLX TurboQuant package is skipped there)", () => {
+  it("is true on Windows and Linux", () => {
+    expect(isKnownNonMacHost({ platform: "Windows", arch: "x86_64" })).toBe(true);
+    expect(isKnownNonMacHost({ platform: "linux", arch: "aarch64" })).toBe(true);
+  });
+
+  it("is false on a Mac and while the host is unknown", () => {
+    expect(isKnownNonMacHost({ platform: "Darwin", arch: "arm64" })).toBe(false);
+    expect(isKnownNonMacHost(undefined)).toBe(false);
+    expect(isKnownNonMacHost({ platform: "", arch: "" })).toBe(false);
+  });
+});
 
 describe("isAppleSiliconHost", () => {
   it("returns true for Darwin + arm64", () => {

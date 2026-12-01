@@ -210,7 +210,7 @@
     "label": "投機的デコーディング",
     "aboutTitle": "llama.cpp の投機的デコーディングについて",
     "body": "モデルのフォルダにドラフトモデルのファイル（mtp-、dflash-、dspark-、eagle3-*.gguf — DFlash 2 のドラフトモデルは dflash- プレフィックスを使用）があれば、llama.cpp はそれを使ってドラフトを生成します。なければ ngram-mod にフォールバックします。これは追加のモデルなしで、繰り返されるテキスト（コードの編集、要約、回答に再掲される推論内容など）を再利用します。ドラフトされたトークンはすべて検証されるため、出力は変わりません。",
-    "requiresBody": "最新の llama-server が必要です（scripts/update-llama-cpp.sh を実行してください）。古いバイナリでは標準のデコードにフォールバックし、ランタイムの注記が表示されます。"
+    "requiresBody": null
   },
   "strategyInfo": {
     "native": {

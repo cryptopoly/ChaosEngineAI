@@ -210,7 +210,7 @@
     "label": "jang pIH mIw",
     "aboutTitle": "llama.cpp jang pIH mIw Del",
     "body": "yab nav ghomDaq nungwI' nav tu'lu'chugh (mtp-, dflash-, dspark- pagh eagle3-*.gguf; dflash- lo' DFlash 2 nungwI'), nungwI'vetlh lo' llama.cpp. Hutlhchugh ngram-mod lo'; ghItlh rapqa'bogh (ngoq choH, Del run, jangDaq meq rapqa'bogh) lo'qa' 'ej latlh yab poQbe'. token nung Hoch 'ollu', vaj ngoD choHbe'.",
-    "requiresBody": "llama-server DaH (scripts/update-llama-cpp.sh yIchu'). binary ngo' mIw motlh lo' 'ej jonta' qeS cha'."
+    "requiresBody": null
   },
   "strategyInfo": {
     "native": {

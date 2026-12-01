@@ -1128,7 +1128,7 @@ export function RuntimeControls({
               <span className="cache-strategy-meta-label">{t("ggufMtp.requiresLabel", { defaultValue: "Requires:" })}</span>
               <span>
                 {t("ggufSpec.requiresBody", {
-                  defaultValue: "A current llama-server (run scripts/update-llama-cpp.sh). Older binaries fall back to standard decode with a runtime note.",
+                  defaultValue: "A current llama-server, such as the one the app ships or the build Setup installs. Older builds fall back to standard decoding with a note.",
                 })}
               </span>
             </div>

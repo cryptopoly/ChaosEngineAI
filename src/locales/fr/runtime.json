@@ -210,7 +210,7 @@
     "label": "Décodage spéculatif",
     "aboutTitle": "À propos du décodage spéculatif de llama.cpp",
     "body": "Si le dossier du modèle contient un fichier de drafter (mtp-, dflash-, dspark- ou eagle3-*.gguf — les drafters DFlash 2 utilisent le préfixe dflash-), llama.cpp génère ses brouillons avec lui. Sinon, il se rabat sur ngram-mod, qui réutilise le texte répété (modifications de code, résumés, raisonnement repris dans la réponse) sans modèle supplémentaire. Chaque token proposé est vérifié : la sortie reste donc inchangée.",
-    "requiresBody": "Un llama-server récent (exécutez scripts/update-llama-cpp.sh). Les anciens binaires reviennent au décodage standard avec une note du runtime."
+    "requiresBody": null
   },
   "strategyInfo": {
     "native": {

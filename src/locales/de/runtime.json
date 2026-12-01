@@ -210,7 +210,7 @@
     "label": "Spekulative Decodierung",
     "aboutTitle": "Über die spekulative Decodierung in llama.cpp",
     "body": "Liegt im Modellordner eine Drafter-Datei (mtp-, dflash-, dspark- oder eagle3-*.gguf — DFlash-2-Drafter verwenden das Präfix dflash-), erstellt llama.cpp damit die Drafts. Andernfalls greift ngram-mod, das wiederholten Text (Code-Änderungen, Zusammenfassungen, in die Antwort übernommenes Reasoning) ohne zusätzliches Modell wiederverwendet. Jedes vorgeschlagene Token wird verifiziert, daher bleibt die Ausgabe unverändert.",
-    "requiresBody": "Ein aktueller llama-server (scripts/update-llama-cpp.sh ausführen). Ältere Binärdateien fallen mit einem Laufzeit-Hinweis auf Standard-Decodierung zurück."
+    "requiresBody": null
   },
   "strategyInfo": {
     "native": {

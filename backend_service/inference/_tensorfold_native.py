@@ -201,7 +201,8 @@ def parse_nvidia_smi(csv_text: str, header_text: str = "") -> GpuInfo | None:
             free = int(float(parts[4].split()[0]))
         except (ValueError, IndexError):
             continue
-        cuda = re.search(r"CUDA Version:\s*([0-9.]+)", header_text)
+        # 621.x drivers print "CUDA UMD Version: 13.5" where older ones print "CUDA Version: 13.1".
+        cuda = re.search(r"CUDA (?:UMD )?Version:\s*([0-9.]+)", header_text)
         return GpuInfo(parts[0], parts[1], parts[2], total, free, cuda.group(1) if cuda else None)
     return None
 

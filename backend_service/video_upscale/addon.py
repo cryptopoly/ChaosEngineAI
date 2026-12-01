@@ -143,6 +143,8 @@ def install(progress: Callable[[str], None], model_ids: list[str] | None = None,
     progress("check")
     run = runner(check, capture_output=True, text=True, timeout=300)
     if run.returncode != 0:
+        # Packages that do not import are not an install: without this the status said installed after a failed check.
+        shutil.rmtree(site, ignore_errors=True)
         last = (run.stderr or run.stdout or "").strip().splitlines()[-1:] or ["no output"]
         raise RuntimeError(f"The video upscale packages installed but do not import: {last[0][:240]}")
 

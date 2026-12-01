@@ -147,6 +147,22 @@ class InstallTests(_Home):
         self.assertIn("no wheel", str(caught.exception))
         self.assertFalse(addon.site_dir().exists())
 
+    def test_a_failed_import_check_is_not_an_install(self) -> None:
+        """The status said installed after the check failed ("No module named 'torch'"), so the tab offered upscaling."""
+        row = dict(catalog.find_model(catalog.DEFAULT_MODEL_ID))
+        data = b"\0" * row["sizeBytes"]
+        row["sha256"] = hashlib.sha256(data).hexdigest()
+
+        def runner(cmd, **_kw):
+            if "--target" in cmd:
+                self.fake_site()
+                return _ok()
+            return mock.Mock(returncode=1, stdout="", stderr="ModuleNotFoundError: No module named 'torch'")
+
+        with mock.patch.object(addon, "find_model", return_value=row), self.assertRaises(RuntimeError):
+            addon.install(lambda _p: None, runner=runner, opener=lambda *a, **k: _Response(data))
+        self.assertFalse(addon.site_installed())
+
     def test_unknown_model(self) -> None:
         with self.assertRaises(RuntimeError):
             addon.install(lambda _p: None, ["nope"], runner=_ok)

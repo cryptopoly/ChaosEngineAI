@@ -1206,7 +1206,7 @@ class ChaosEngineBackendTests(unittest.TestCase):
                 "backend": "mock",
             },
         )
-        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.status_code, 409)  # the caller's problem, not a server error
         detail = response.json()["detail"]
         # FU-042: routes that adopted ``localized_detail`` return an envelope
         # ``{message, localized, locale, errorKey?}`` instead of a plain
@@ -1543,6 +1543,14 @@ class ChaosEngineBackendTests(unittest.TestCase):
         response = self.client.post(
             "/v1/chat/completions",
             json={"model": "nobody/not-downloaded", "messages": [{"role": "user", "content": "hi"}]},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("isn't downloaded", response.json()["detail"])
+
+    def test_chat_with_a_model_not_on_this_machine_is_a_409_with_the_reason(self):
+        response = self.client.post(
+            "/api/chat/generate",
+            json={"prompt": "hi", "sessionId": "session-new", "path": "", "modelRef": "nobody/not-downloaded", "modelName": "Not downloaded", "source": "catalog"},
         )
         self.assertEqual(response.status_code, 409)
         self.assertIn("isn't downloaded", response.json()["detail"])

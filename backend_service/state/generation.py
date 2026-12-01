@@ -54,10 +54,14 @@ def _load_for_chat(state: Any, request: LoadModelRequest) -> None:
     Without this a refused load (MLX on Windows, a folder without weights) reached the client as a bare
     "Internal Server Error" with no reason.
     """
+    from backend_service.state.lifecycle import ModelNotDownloaded
+
     try:
         state.load_model(request)
     except (HTTPException, RequestNotUsable):
         raise
+    except ModelNotDownloaded as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         detail = str(exc) or "Unknown error during model loading."
         state.add_log("runtime", "error", f"Load failed for {request.modelRef}: {detail}")

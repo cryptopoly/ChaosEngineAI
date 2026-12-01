@@ -422,6 +422,10 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
 
     settings["launchPreferences"] = _normalize_launch_preferences(payload.get("launchPreferences"))
 
+    favorites = payload.get("favoriteModelRefs")
+    if isinstance(favorites, list):
+        settings["favoriteModelRefs"] = [ref for ref in favorites if isinstance(ref, str) and ref.strip()]
+
     hf_token = payload.get("huggingFaceToken")
     if isinstance(hf_token, str):
         settings["huggingFaceToken"] = hf_token

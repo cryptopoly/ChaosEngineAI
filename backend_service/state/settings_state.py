@@ -137,6 +137,10 @@ def update_settings(
             state.settings.get("allowRemoteConnections", False)
         )
         next_settings["requireApiAuth"] = bool(state.settings.get("requireApiAuth", True))
+        # Kept unless the request sets them: a partial update (language, borders, terms) used to reset them.
+        next_settings["autoStartServer"] = bool(state.settings.get("autoStartServer", False))
+        next_settings["advancedLogprobs"] = bool(state.settings.get("advancedLogprobs", False))
+        next_settings["lmstudioDir"] = str(state.settings.get("lmstudioDir") or "")
         next_settings["launchPreferences"] = state._launch_preferences()
         next_settings["remoteProviders"] = list(state.settings.get("remoteProviders") or [])
         next_settings["huggingFaceToken"] = str(state.settings.get("huggingFaceToken") or "")
@@ -281,7 +285,12 @@ def update_settings(
         if request.dataDirectory is not None:
             raw_dir = request.dataDirectory.strip()
             if raw_dir:
-                if not (raw_dir.startswith("/") or raw_dir.startswith("~")):
+                # A Windows folder (``D:\...``, what the folder picker returns there) counts as absolute too.
+                if not (
+                    raw_dir.startswith("/")
+                    or raw_dir.startswith("~")
+                    or (len(raw_dir) >= 2 and raw_dir[1] == ":")
+                ):
                     raise HTTPException(
                         status_code=400,
                         detail="dataDirectory must be an absolute path or start with ~.",

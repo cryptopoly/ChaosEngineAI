@@ -221,7 +221,8 @@ export function useSettings(
       setError("Enter a directory path before adding it.");
       return;
     }
-    const fallbackLabel = path.split("/").filter(Boolean).pop() || "Custom directory";
+    // Both separators, so a typed Windows path is labelled by its last folder (as Browse does), not the whole path.
+    const fallbackLabel = path.split(/[\\/]/).filter(Boolean).pop() || "Custom directory";
     const nextDirectory: ModelDirectorySetting = {
       id: `user-${Date.now()}`,
       label: newDirectoryLabel.trim() || fallbackLabel,

@@ -87,7 +87,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 **Models catalogue**
 
 - GGUF: Gemma 4 12B QAT and 26B-A4B QAT (each paired with Unsloth's MTP drafter), Gemma 26B Q8_0, Nemotron 3.5 Lightning Q4_0, Qwen3.6-35B-A3B MTP UD-IQ4_XS, Qwen3.8-27B with z-lab's DFlash 2 drafter, Bonsai 2 Q2_0, **Ternary Bonsai 2.5 27B** Q2_0 with vision (7.7 GB; about 86 tokens per second and 8.9 GB of GPU memory at 8k context on an RTX 4090; reasoning effort low or medium), Inkling 2 Mini and a Qwen3.8 Flash Next Q2_0 row for a 24 GB card with expert offload (not run). Rows run on the RTX 4090 carry their measured memory and decode speed (FU-456, FU-540, FU-550, FU-259, FU-263 to FU-269).
-- MTPLX: hidden for MLX checkpoints without MTP weights; a Qwen3.8-27B MTPLX checkpoint is listed (FU-178). dflash-mlx moves from v0.1.5.1 to v0.1.10 (FU-057).
+- MTPLX: hidden for MLX checkpoints without MTP weights; a Qwen3.8-27B MTPLX checkpoint is listed (FU-178). dflash-mlx moves from v0.1.5.1 to v0.1.10 (FU-057). The macOS build ships `turboquant-mlx-full` 0.30.0 (the 0.3.0 pin sat below the app's own 0.11 floor; FU-644).
 - Pause and resume of Hub downloads continues from the partial file (FU-275); a catalogue download size is shown before a download (FU-471).
 - **Licence chips** on text, image and video model cards and the upscaler's rows: the licence name linking to its text, whether commercial use is allowed, limited or not, and **Gated** when Hugging Face asks you to accept it first. SDXL, LTX-Video and Kimi read limited commercial use. A model whose licence could not be read shows none (D0135, D0144).
 
@@ -122,6 +122,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - The model's own path decides its repo and engine (GGUF or MLX is read from the files, not from "gguf" in a name); a `canonicalRepo` or `modelRef` hint that disagrees is ignored.
 - Benchmarks and Conversion report measured values only: the constant Quality 100 % is gone, task accuracy scores the answer letter the model rates highest (zero-shot MMLU on a 0.6B model went from 47 to 150 of 500), and runs scored differently show no delta.
 - The Hugging Face token and remote provider keys are saved in `secrets.json` in `~/.chaosengine`, not in `settings.json`, so moving the data folder does not carry them along; keys in an existing settings file are moved on first start. Remote providers now survive a restart.
+- The desktop shell reads `settings.json` where the backend writes it (`~/.chaosengine`, or the moved data folder), so a saved port, remote access, model cache folder and language apply at start; on Windows it had read `%APPDATA%`.
 - API keys are masked on screen (dots and the last 4 characters) with a Reveal control; Copy still copies the real key.
 - Studio estimates scale with size, frames and steps.
 - A llama.cpp request that asks for a JSON schema and offers tools gets the schema and no tool, with a note: the new llama-server refuses the two together.

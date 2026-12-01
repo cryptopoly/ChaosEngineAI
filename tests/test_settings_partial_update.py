@@ -55,6 +55,26 @@ class PartialSettingsUpdateTests(unittest.TestCase):
             self.assertIs(response.json()["restartRequired"], True)
             self.assertEqual(client.patch("/api/settings", json={"dataDirectory": "relative/data"}).status_code, 400)
 
+    def test_changes_saved_with_a_data_folder_move_reach_the_new_folder(self):
+        from backend_service.helpers.secret_store import secrets_path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path(tmp) / "old"
+            old.mkdir()
+            new = Path(tmp) / "new"
+            client, _ = self._client(old / "settings.json")
+            location = mock.Mock(data_dir=old.resolve(), bootstrap_dir=old.resolve())
+            with mock.patch("backend_service.app.DATA_LOCATION", location), \
+                    mock.patch("backend_service.state.settings_state._save_data_location"):
+                client.patch("/api/settings", json={"huggingFaceToken": "hf_moveTest1234"})
+                response = client.patch("/api/settings", json={"dataDirectory": str(new), "clockFormat": "12h"})
+            self.assertEqual(response.status_code, 200, response.text)
+            moved = json.loads((new / "settings.json").read_text(encoding="utf-8"))
+            self.assertEqual(moved["clockFormat"], "12h")
+            self.assertNotIn("hf_moveTest1234", (new / "settings.json").read_text(encoding="utf-8"))
+            self.assertFalse((new / "secrets.json").exists())
+            self.assertEqual(secrets_path(new.resolve() / "settings.json"), old.resolve() / "secrets.json")
+
     def test_a_saved_cache_path_is_not_shown_as_the_current_location_before_a_restart(self):
         with tempfile.TemporaryDirectory() as tmp:
             client, _ = self._client(Path(tmp) / "settings.json")

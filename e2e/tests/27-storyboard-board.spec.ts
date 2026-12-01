@@ -146,8 +146,12 @@ test("Song: attach a WAV, rename a section, review and apply a cut plan; the boa
   await panel.locator(".song-ruler__input").press("Enter");
   await expect(panel.locator("button.song-ruler__label").first()).toHaveText("verse");
 
-  // The panel's own button (a song longer than the shots also offers one beside Time the lyrics, S-O).
-  await panel.locator(".song-panel__actions").getByRole("button", { name: "Make a cut plan" }).click();
+  // The panel's own button, behind one question since 47ab8504 (a song longer than the shots also offers one beside
+  // Time the lyrics, S-O). Pictures only: the cut follows the beat with no lip sync.
+  const cut = panel.getByRole("group", { name: "Does someone sing on screen?" });
+  await expect(panel.getByRole("button", { name: "Cut the song into shots" }).first()).toBeDisabled();
+  await cut.getByRole("radio", { name: /^No, pictures only/ }).check();
+  await panel.getByRole("button", { name: "Cut the song into shots" }).first().click();
   const review = page.locator(".cut-plan");
   await expect(review).toContainText("Cut plan:");
   const use = review.getByRole("button", { name: /^Use (these \d+ shots|this shot)$/ });

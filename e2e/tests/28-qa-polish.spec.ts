@@ -4,8 +4,8 @@ import type { APIRequestContext } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { API_BASE, RUN_HOME, TOKEN, openApp, openProject, openProjectTab } from "./helpers";
 
-// S-N (v0.10.0 QA pass), no model needed: the Overview's next-step card for a paused batch and for a slow fresh
-// film, a Length chip clicked straight after typing the brief, a long project name in the page header, and the
+// S-N (v0.10.0 QA pass), no model needed: the next step for a paused batch (the stage rail, which replaced the
+// Overview's next-step card on 25 November, 8e7215c9) and Make drafts first on a slow fresh film (the run bar), a Length chip clicked straight after typing the brief, a long project name in the page header, and the
 // Settings > Disk clean-up rows.
 
 const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
@@ -44,7 +44,7 @@ async function planned(request: APIRequestContext, name: string, shots: number):
   return applied.project;
 }
 
-test("Overview: a paused batch shows Resume, never a new Make; Resume carries on", async ({ page, request }) => {
+test("Stage rail: a paused batch shows Resume, never a new Make; Resume carries on", async ({ page, request }) => {
   const project = await planned(request, "Paused overview", 3);
   const file = projectFile(project.id);
   const data = JSON.parse(readFileSync(file, "utf8"));
@@ -54,17 +54,16 @@ test("Overview: a paused batch shows Resume, never a new Make; Resume carries on
   });
   writeFileSync(file, JSON.stringify(data));
   await openProject(page, "Paused overview", "Overview");
-  const next = page.locator(".overview-tab__next");
-  await expect(next.getByRole("heading", { name: "Paused" })).toBeVisible();
-  await expect(next).toContainText("Paused when the app closed; Resume carries on.");
-  await expect(next).toContainText("0 of 3 steps done, 3 left");
+  const next = page.getByRole("navigation", { name: "Stages of the film" });
   await expect(next.getByRole("button", { name: /^Make/ })).toHaveCount(0);
   await next.getByRole("button", { name: "Resume" }).click();
+  // Resume opens the Storyboard, where the paused bar says why and what is left (spec 27 checks its texts).
   // No still model in the run home: the resumed steps fail at once, so the record leaves "paused".
   await expect.poll(async () => (await load(request, project.id)).batches.at(-1)?.state).not.toBe("paused");
 });
 
-test("Overview: Make drafts is the primary button on a fresh film whose still model is slow", async ({ page, request }) => {
+// The Overview card's "The still model is slow." sentence went with the card (8e7215c9); the run bar keeps the rule.
+test("Run bar: Make drafts is the primary button on a fresh film whose still model is slow", async ({ page, request }) => {
   await planned(request, "Slow overview", 4);
   // The run home has no still model; the estimate is answered as for a 10-minute still.
   await page.route("**/api/storyboard/projects/*/estimate", (route) =>
@@ -75,12 +74,14 @@ test("Overview: Make drafts is the primary button on a fresh film whose still mo
       },
     }),
   );
-  await openProject(page, "Slow overview", "Overview");
-  const next = page.locator(".overview-tab__next");
-  await expect(next.getByRole("button", { name: "Make drafts" })).toHaveClass(/primary-button/);
-  await expect(next.getByRole("button", { name: "Make 4 missing" })).toHaveClass(/secondary-button/);
+  await openProject(page, "Slow overview", "Storyboard");
+  const next = page.getByRole("region", { name: "Make shots" });
+  await expect(next.getByRole("button", { name: /^Make drafts/ })).toHaveClass(/primary-button/);
+  await next.locator(".run-bar__more summary").click();
+  await expect(next.getByRole("button", { name: /^Make 4 missing/ })).toHaveClass(/secondary-button/);
   await expect(next.locator(".primary-button")).toHaveCount(1);
-  await expect(next).toContainText("The still model is slow.");
+  // The stage rail's one step is the same: drafts.
+  await expect(page.getByRole("navigation", { name: "Stages of the film" }).getByRole("button", { name: "Make drafts" })).toBeVisible();
 });
 
 test("Plan: a Length chip clicked straight after typing the brief is not lost", async ({ page, request }) => {

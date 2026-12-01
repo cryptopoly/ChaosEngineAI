@@ -86,6 +86,13 @@ export async function openProject(page: Page, name: string, tab?: ProjectTab): P
 
 export async function openProjectTab(page: Page, tab: ProjectTab): Promise<void> {
   const button = page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: new RegExp(`^${tab}`) });
+  // The Board sits behind "More" until cards are placed on it (audit change 12); once open it is a tab.
+  if (tab === "Board" && (await button.count()) === 0) {
+    await page.locator(".project-shell__more").getByRole("button", { name: "More" }).click();
+    await page.getByRole("menuitem", { name: /^Board/ }).click();
+    await expect(button).toHaveAttribute("aria-selected", "true");
+    return;
+  }
   await button.click();
   await expect(button).toHaveAttribute("aria-selected", "true");
 }

@@ -11,6 +11,16 @@ import { RUN_HOME, goToProjects, openProject, openProjectTab, seedProject } from
 
 const main = (page: Page) => page.getByRole("main");
 const shell = (page: Page) => page.locator(".project-shell");
+/** The stage rail above the tabs (8e7215c9): the order of the work and the one next step; it replaced Overview's
+ *  next-step card and checklist on 25 November. */
+const rail = (page: Page) => page.getByRole("navigation", { name: "Stages of the film" });
+const stage = (page: Page, name: string) => rail(page).getByRole("button", { name: new RegExp(`^${name} `) });
+
+/** "Make all unlocked" and the other batches sit under the run bar's closed "More ways to make". */
+async function moreWays(page: Page) {
+  const more = page.locator(".run-bar__more");
+  if ((await more.getAttribute("open")) === null) await more.locator("summary").click();
+}
 
 async function newProjectDialog(page: Page) {
   await goToProjects(page);
@@ -39,10 +49,12 @@ test("create a project in a portrait aspect ratio and add shots", async ({ page 
   await expect(shell(page).getByRole("heading", { name: "Dawn Patrol" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true");
   await expect(shell(page).locator(".project-shell__chips")).toHaveText(/9:16\s*720p\s*24 fps/);
-  await expect(page.getByRole("button", { name: "Write your shots" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Write your shots" }).click();
-  await expect(page.getByRole("tab", { name: /^Storyboard/ })).toHaveAttribute("aria-selected", "true");
+  // The rail's next step: write the shots, which opens Plan (the Storyboard tab is one click away).
+  await expect(stage(page, "Shots")).toHaveAttribute("aria-current", "step");
+  await expect(rail(page)).toContainText("Shots · Write the shots.");
+  await rail(page).getByRole("button", { name: "Plan the shots" }).click();
+  await expect(page.getByRole("tab", { name: /^Plan/ })).toHaveAttribute("aria-selected", "true");
+  await openProjectTab(page, "Storyboard");
   await expect(page.getByText("0 shots · 0 s · 0 stale")).toBeVisible();
   await expect(page.getByText(/No shots yet\. Add a shot and describe it/)).toBeVisible();
 
@@ -55,7 +67,7 @@ test("create a project in a portrait aspect ratio and add shots", async ({ page 
   // The run estimate: no run yet, so one chip says it is not known.
   await expect(page.getByText("2 shots need a new take")).toBeVisible();
   await expect(page.getByText("Estimate: unknown until the first run")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Make \d+ missing/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^Make \d+ missing/ })).toBeVisible(); // held until a model is installed (FU-474, its own test below)
 
   // Undo, in the project header, takes the last shot back out.
   await shell(page).getByRole("button", { name: "Undo" }).click();
@@ -119,9 +131,12 @@ test("new project from the Vertical social template at 1080p 9:16", async ({ pag
   await expect(shell(page).getByRole("heading", { name: "Night Market Reel" })).toBeVisible();
   await expect(shell(page).locator(".project-shell__chips")).toHaveText(/9:16\s*1080p\s*30 fps/);
   await expect(page.getByText(/^3 shots · 0 with a clip · 0 still only · 0 stale/)).toBeVisible();
-  // The next step for a template project is one obvious button.
-  await expect(page.getByRole("heading", { name: "Make 3 shots" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Make 3 missing" })).toBeVisible();
+  // The next step for a template project is one obvious button: its shots are written, so drafts are next. The run
+  // home has no model, so the button is held and says why.
+  await expect(stage(page, "Shots")).toHaveAccessibleName("Shots Done");
+  await expect(stage(page, "Drafts")).toHaveAttribute("aria-current", "step");
+  await expect(rail(page).getByRole("button", { name: "Make drafts" })).toBeDisabled();
+  await expect(rail(page).getByRole("note")).toContainText("No video model is installed.");
   await openProjectTab(page, "Storyboard");
   await expect(page.getByRole("textbox", { name: /title/i }).first()).toHaveValue("Hook");
 });
@@ -165,11 +180,14 @@ test("a project with no cast: add a shot and nothing asks for a character", asyn
   await dialog.getByRole("textbox").first().fill("Busy Street");
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(shell(page).getByRole("heading", { name: "Busy Street" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add a cast (optional)" })).toBeVisible();
+  // The cast is optional: the rail skips its Look stage and leads with the shots, and Overview says "no cast".
+  await expect(stage(page, "Look")).toHaveAccessibleName("Look Skipped");
+  await expect(rail(page).getByRole("button", { name: "Plan the shots" })).toBeVisible();
+  await expect(rail(page).getByRole("button", { name: "Open Cast" })).toHaveCount(0);
   await openProjectTab(page, "Storyboard");
   await page.getByRole("button", { name: "Add shot" }).first().click();
   await expect(page.getByText("1 shot · 4 s · 0 stale")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Make \d+ missing/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^Make \d+ missing/ })).toBeVisible(); // held until a model is installed (FU-474)
   await openProjectTab(page, "Cast");
   await expect(page.getByText(/^Optional\. A name, a few words/)).toBeVisible();
   await expect(page.getByText(/None yet\./)).toHaveCount(2);
@@ -304,6 +322,7 @@ test("takes: pick another take, then lock the shot and the strip follows", async
   await expect(page.getByText("1 shot needs work: 1 has a still and needs its clip")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Make 1 missing/ })).toBeEnabled();
   await expect(page.locator(".shot-card").getByRole("button", { name: "Make clip" })).toBeVisible();
+  await moreWays(page);
   await expect(page.getByRole("button", { name: "Make all unlocked" })).toBeEnabled();
 
   const lock = page.getByRole("button", { name: "Lock this shot" });
@@ -336,19 +355,26 @@ test("no video model installed: Make is held and says why (FU-474)", async ({ pa
   const make = runBar.getByRole("button", { name: /^Make 1 missing/ });
   await expect(make).toBeDisabled();
   await expect(make).toHaveAttribute("title", /No video model is installed\./);
+  await moreWays(page);
   await expect(runBar.getByRole("button", { name: "Make all unlocked" })).toBeDisabled();
 
+  // The rail's batch button (Overview's next-step card before 25 November) is held for the same reason.
   await openProjectTab(page, "Overview");
-  const next = page.locator(".overview-tab__next");
-  await expect(next.getByRole("button", { name: /^Make 1 missing/ })).toBeDisabled();
-  await expect(next).toContainText("No video model is installed.");
+  // The shot has a still, so its Final stage asks for the clip.
+  await stage(page, "Final").click();
+  await expect(rail(page)).toContainText("1 shot has no clip yet.");
+  const step = rail(page).getByRole("button", { name: "Make the clips" });
+  await expect(step).toBeDisabled();
+  await expect(rail(page).getByRole("note")).toContainText("No video model is installed.");
 });
 
-test("tabs: arrow keys move between the seven tabs and the project reopens on its last tab", async ({ page, request }) => {
+test("tabs: arrow keys move between the tabs and the project reopens on its last tab", async ({ page, request }) => {
   const project = await seedProject(request, { name: "Keys Film", shots: 1 });
   await openProject(page, project.name, "Overview");
   const tabs = page.getByRole("tablist", { name: "Project" });
-  await expect(tabs.getByRole("tab")).toHaveText([/^Overview/, /^Plan/, /^Cast/, /^Storyboard/, /^Board/, /^Mixer/, /^Export/]);
+  // The Board sits behind More until it has cards (audit change 12, 8e7215c9).
+  await expect(tabs.getByRole("tab")).toHaveText([/^Overview/, /^Plan/, /^Cast/, /^Storyboard/, /^Mixer/, /^Export/]);
+  await expect(shell(page).getByRole("button", { name: "More", exact: true })).toBeVisible();
   await tabs.getByRole("tab", { name: "Overview" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(tabs.getByRole("tab", { name: /^Plan/ })).toHaveAttribute("aria-selected", "true");
@@ -426,8 +452,10 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   await upscale.getByRole("radio", { name: "Same size" }).click();
   await expect(panel.getByText(/Upscaled from/)).toHaveCount(0);
   await expect(panel.getByText("Estimate: unknown until the first run")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Before you export" })).toBeVisible();
-  await expect(page.getByText("A cloned voice is used, so the AI tag is always written.")).toBeVisible();
+  // "Before you export" became the "Ready to export?" check in three groups (4c96498b, 25 November).
+  const ready = page.getByRole("region", { name: "Ready to export?" });
+  await expect(ready.getByRole("heading", { name: "Ready to export?" })).toBeVisible();
+  await expect(ready.getByText("A cloned voice is used, so the AI tag is always written.")).toBeVisible();
   await expect(panel.getByRole("button", { name: "Export MP4" })).toBeVisible();
   await expect(panel.getByRole("button", { name: /Export for an editor/ })).toBeVisible();
 
@@ -442,17 +470,17 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   // A project with two shots, the first with an imported still (as a gallery send would make it).
   const project = await seedProject(request, { name: "Walk Film", shots: 2, takes: 1 });
   await openProject(page, project.name, "Overview");
-  const guide = page.locator(".overview-tab__next");
-  // One shot has no take, one has a still but no clip: Make missing counts both and says why.
-  await expect(guide.getByRole("heading", { name: "Make 2 shots" })).toBeVisible();
-  await expect(guide).toContainText("1 has a still but no clip");
-  const row = (name: string) => guide.locator(".overview-checklist__row", { hasText: name });
-  await expect(row("Shots")).toHaveClass(/is-done/);
-  await expect(row("Cast (optional)")).not.toHaveClass(/is-done/);
-  await expect(row("A clip for every shot")).not.toHaveClass(/is-done/);
+  // The stage rail (Overview's checklist before 25 November): the seeded shots have no prompt yet, so Shots needs a
+  // look and opens the Storyboard; the optional cast (Look) is skipped and the drafts are under way.
+  await expect(stage(page, "Shots")).toHaveAccessibleName("Shots Needs a look");
+  await expect(rail(page)).toContainText("2 shots have no prompt.");
+  await expect(stage(page, "Look")).toHaveAccessibleName("Look Skipped");
+  await expect(stage(page, "Drafts")).not.toHaveAccessibleName(/Done$/);
+  await expect(page.getByText(/^2 shots · 0 with a clip · 1 still only/)).toBeVisible();
+  await rail(page).getByRole("button", { name: "Open the Storyboard" }).click();
+  await expect(page.getByRole("tab", { name: /^Storyboard/ })).toHaveAttribute("aria-selected", "true");
 
-  // The Storyboard run bar agrees with the Overview.
-  await openProjectTab(page, "Storyboard");
+  // The Storyboard run bar counts both: one shot has no take, one has a still but no clip.
   const runBar = page.getByRole("region", { name: "Make shots" });
   await expect(runBar.getByRole("button", { name: /^Make 2 missing/ })).toBeVisible();
   await expect(runBar).toContainText("2 shots need work: 1 has a still and needs its clip");
@@ -464,6 +492,5 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await expect(page.getByRole("tab", { name: /^Cast/ })).toContainText("1");
   await openProjectTab(page, "Cast");
   await expect(page.locator(".cast-card").getByRole("button", { name: /^Remove picture/ })).toHaveCount(1);
-  await openProjectTab(page, "Overview");
-  await expect(row("Cast (optional)")).toHaveClass(/is-done/);
+  await expect(stage(page, "Look")).toHaveAccessibleName("Look Done");
 });

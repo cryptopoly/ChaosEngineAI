@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "Speicherspar-Modus. Speichert den KV-Cache mit 1-4 Bit (bei 3 Bit etwa 4-5× kleiner), damit lange Chats in deutlich weniger RAM passen. Der Preis ist die Geschwindigkeit: Rechne mit langsamerer Generierung als bei Nativ; unter MLX wird außerdem die Wiederverwendung des Chat-Verlaufs-Caches abgeschaltet, und es lässt sich nicht mit spekulativer Decodierung kombinieren. Wähle es, wenn ein langer Kontext nicht in den Speicher passt; ansonsten bleib bei Nativ. Unter MLX nutzt es Hadamard-Rotation + Lloyd-Max-Codebücher; bei GGUF nutzt es llama-server-turbo.",
       "requires": "Apple Silicon + MLX für den MLX-Pfad; llama-server-turbo für den GGUF-Pfad.",
-      "installHint": "Für MLX: turboquant-mlx-full installieren. Für GGUF: scripts/build-llama-turbo.sh ausführen. Danach ChaosEngineAI neu starten."
+      "installHint": null
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "Beendet {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": "Benötigt die Binärdatei llama-server-turbo. Zum Installieren scripts/build-llama-turbo.sh ausführen.",
+    "turboMissingTooltip": null,
     "badgeNotApplicable": "n. z.",
     "badgeNoTurbo": "Keine Turbo-Binärdatei",
     "badgeReady": "Bereit",

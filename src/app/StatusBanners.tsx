@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { GpuBanner } from "./GpuBanner";
 import type { useCudaTorchInstall, useGpuStatus, useWorkspace } from "../hooks";
+import { LLAMA_SERVER_TOO_OLD } from "../hooks/useWorkspace";
 
 type CudaTorch = ReturnType<typeof useCudaTorchInstall>;
 type WorkspaceHook = ReturnType<typeof useWorkspace>;
@@ -57,7 +58,8 @@ export function StatusBanners({
       {error ? (
         <div className="notice-banner error-banner">
           <span>{error}</span>
-          {error.includes("update-llama-cpp.sh") ? (
+          {/* The rebuild runs the source checkout's update script, so it exists only in a dev build. */}
+          {import.meta.env.DEV && error.includes(LLAMA_SERVER_TOO_OLD) ? (
             <button className="primary-button" type="button" disabled={rebuildingLlama} onClick={() => void handleRebuildLlamaCpp()}>
               {rebuildingLlama
                 ? tCommon("llamaRebuild.rebuilding", { defaultValue: "Rebuilding llama.cpp..." })

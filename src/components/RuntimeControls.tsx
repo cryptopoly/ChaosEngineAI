@@ -82,12 +82,12 @@ function strategyInfoFor(id: string, t: TFunction<"runtime">): StrategyInfo | un
         description: t("strategyInfo.turboquant.description", {
           defaultValue: "Memory saver. Stores the KV cache in 1-4 bits (about 4-5x smaller at 3-bit) so long conversations fit in far less RAM. The trade is speed: expect slower generation than Native, and on MLX it turns off chat-history cache reuse and cannot be combined with speculative decoding. Pick it when a long context will not fit in memory; otherwise stay on Native. On MLX it uses Hadamard rotation + Lloyd-Max codebooks; on GGUF it uses llama-server-turbo.",
         }),
-        install: "./.venv/bin/python3 -m pip install turboquant-mlx-full && ./scripts/build-llama-turbo.sh",
+        install: "turboquant-mlx-full + llama-server-turbo",
         requires: t("strategyInfo.turboquant.requires", {
           defaultValue: "Apple Silicon + MLX for MLX path; llama-server-turbo for GGUF path.",
         }),
         installHint: t("strategyInfo.turboquant.installHint", {
-          defaultValue: "For MLX: install turboquant-mlx-full. For GGUF: run scripts/build-llama-turbo.sh. Then restart ChaosEngineAI.",
+          defaultValue: "Install now installs turboquant-mlx-full (MLX) and builds llama-server-turbo (GGUF). Then restart ChaosEngineAI.",
         }),
         autoInstallPackage: "turboquant-mlx",
       };
@@ -540,8 +540,8 @@ export function RuntimeControls({
           // TriAttention selected on MLX) — there's no install button that
           // fixes that, so showing a disabled card with an "N/A" badge just
           // teaches the user the wrong thing. Same logic for the turbo
-          // binary on GGUF: the only fix is ``scripts/build-llama-turbo.sh``
-          // outside the app. Strategies whose backing pip package isn't
+          // binary on GGUF: this card's Install now builds it, but the card is
+          // hidden there. Strategies whose backing pip package isn't
           // installed STAY visible because the modal renders an "Install"
           // button that gets the user to ready in one click. ``native``
           // always survives (the f16 fallback every engine speaks).
@@ -550,7 +550,7 @@ export function RuntimeControls({
           }
 
           return (
-            <div key={strategy.id} className={`cache-strategy-card${isSelected ? " cache-strategy-card--active" : ""}${isDisabled ? " cache-strategy-card--disabled" : ""}`} title={incompatReason ?? (turboMissing ? t("strategyCard.turboMissingTooltip", { defaultValue: "Requires llama-server-turbo binary. Run scripts/build-llama-turbo.sh to install." }) : undefined)}>
+            <div key={strategy.id} className={`cache-strategy-card${isSelected ? " cache-strategy-card--active" : ""}${isDisabled ? " cache-strategy-card--disabled" : ""}`} title={incompatReason ?? (turboMissing ? t("strategyCard.turboMissingTooltip", { defaultValue: "Requires the llama-server-turbo binary, which is not installed." }) : undefined)}>
               <div className="cache-strategy-card-header">
                 <button
                   type="button"

@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "Economia de memória. Armazena o KV cache em 1-4 bits (cerca de 4-5× menor com 3 bits) para que conversas longas caibam em bem menos RAM. A troca é velocidade: espere uma geração mais lenta que com Nativo; no MLX, ela desativa a reutilização do cache do histórico do chat e não pode ser combinada com decodificação especulativa. Escolha-a quando um contexto longo não couber na memória; caso contrário, fique no Nativo. No MLX usa rotação de Hadamard + codebooks de Lloyd-Max; no GGUF usa llama-server-turbo.",
       "requires": "Apple Silicon + MLX para o caminho MLX; llama-server-turbo para o caminho GGUF.",
-      "installHint": "Para MLX: instale turboquant-mlx-full. Para GGUF: execute scripts/build-llama-turbo.sh. Depois reinicie o ChaosEngineAI."
+      "installHint": null
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "Concluído: {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": "Requer o binário llama-server-turbo. Execute scripts/build-llama-turbo.sh para instalar.",
+    "turboMissingTooltip": null,
     "badgeNotApplicable": "N/D",
     "badgeNoTurbo": "Sem binário turbo",
     "badgeReady": "Pronto",

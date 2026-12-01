@@ -9,6 +9,9 @@ import { emptyWorkspace } from "../defaults";
 import { settingsDraftFromWorkspace } from "../utils";
 import type { TauriBackendInfo, WorkspaceData } from "../types";
 
+/** Words in the backend's notes about an outdated llama-server (llama_cpp_engine.py); such an error stays up. */
+export const LLAMA_SERVER_TOO_OLD = "needs a newer llama-server";
+
 function shouldKeepLocalOnlySession(session: WorkspaceData["chatSessions"][number]) {
   if (session.id.startsWith("draft-")) return true;
   if (session.messages.length > 0) return true;
@@ -34,7 +37,7 @@ export function useWorkspace() {
   function setError(msg: string | null) {
     if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
     setErrorState(msg);
-    const isSticky = !!msg && msg.includes("update-llama-cpp.sh");
+    const isSticky = !!msg && msg.includes(LLAMA_SERVER_TOO_OLD);
     if (msg && !isSticky) {
       errorTimerRef.current = setTimeout(() => setErrorState(null), 8000);
     }

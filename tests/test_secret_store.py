@@ -64,6 +64,45 @@ class SecretStoreTests(unittest.TestCase):
         path.write_text("{", encoding="utf-8")
         self.assertEqual(self._load(path)["huggingFaceToken"], TOKEN)
 
+    def test_a_save_waits_for_a_reader_and_leaves_no_temporary_file(self):
+        path = self.root / "settings.json"
+        _save_settings(self._settings(path), path)
+        real, refused = os.replace, []
+
+        def busy_once(source, target):
+            if not refused:
+                refused.append(target)
+                raise PermissionError(13, "in use")
+            real(source, target)
+
+        with mock.patch("backend_service.helpers.secret_store.os.replace", side_effect=busy_once):
+            _save_settings(self._settings(path), path)
+        self.assertEqual(len(refused), 1)
+        self.assertEqual(self._load(path)["huggingFaceToken"], TOKEN)
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), ["secrets.json", "settings.json"])
+
+    def test_saves_at_the_same_time_all_succeed(self):
+        import threading
+
+        path = self.root / "settings.json"
+        settings, errors = self._settings(path), []
+
+        def save():
+            try:
+                for _ in range(15):
+                    _save_settings(settings, path)
+                    self._load(path)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        threads = [threading.Thread(target=save) for _ in range(6)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(errors, [])
+        self.assertEqual(self._load(path)["huggingFaceToken"], TOKEN)
+
     def test_a_moved_data_folder_holds_no_keys(self):
         home, moved = self.root / "home", self.root / "synced"
         (home / ".chaosengine").mkdir(parents=True)

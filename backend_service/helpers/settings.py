@@ -11,6 +11,7 @@ from backend_service.helpers.secret_store import (
     keep_secrets_in,
     read_secrets,
     save_split,
+    when_free,
     with_secrets,
 )
 
@@ -388,7 +389,7 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
     settings = _default_settings(default_port, data_dir)
     secrets = read_secrets(path)
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(when_free(lambda: path.read_text(encoding="utf-8")))
     except (OSError, json.JSONDecodeError):
         if not secrets:
             return settings

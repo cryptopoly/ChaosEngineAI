@@ -6681,6 +6681,14 @@ select.text-input {
   }
 }
 
+/* On a phone a third of the height left about 70 px for the list under the title, New thread and search, so even
+   the first card was cut through its date. */
+@media (max-width: 600px) {
+  .chat-layout-2col {
+    grid-template-rows: fit-content(42%) minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 900px) {
   .workspace {
     padding: 16px;

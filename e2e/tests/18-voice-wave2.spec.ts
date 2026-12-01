@@ -99,7 +99,8 @@ test("Turbo: tag chips insert [laugh] at the cursor, its undocumented style tags
   await expect(text).toHaveValue("That is funny [laugh]");
   await expect(page.getByRole("group", { name: "Style tags (undocumented)" }).getByRole("button", { name: "[Whispering]" })).toBeVisible();
   await expect(page.getByText("its authors do not document them")).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Style", exact: true })).toBeDisabled();
+  // Speak draws no style box for a voice that cannot use one (b6eb393c) and says why in its place.
+  await expect(page.getByRole("textbox", { name: "Style", exact: true })).toHaveCount(0);
   await expect(page.getByText("takes sound tags in the text")).toBeVisible();
   await page.getByRole("button", { name: "Generate audio" }).click();
   await expect.poll(() => bodies.length).toBe(1);

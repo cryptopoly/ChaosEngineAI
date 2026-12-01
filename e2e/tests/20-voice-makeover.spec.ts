@@ -4,8 +4,9 @@ import { goTo } from "./helpers";
 import { ADA, mockVoiceApi } from "./voiceMocks";
 
 // D-73 voice makeover: Delete on a speech model (confirm names the model and size, a refusal is shown), the Change
-// voice drawer on Speak (keyboard open, Escape, focus back), the main-voices strip on Voices, and Chat's Voice
-// popover writing the same settings keys. Everything at desktop width and at 375 px. The voice API is mocked; no
+// voice drawer on Speak (keyboard open, Escape, focus back), and Chat's Voice popover writing the same settings keys
+// and changing the read-aloud voice through the drawer (the main-voices strip on Voices moved there on purpose,
+// 15723877, D0142). Everything at desktop width and at 375 px. The voice API is mocked; no
 // model is downloaded, deleted or run.
 
 const BOTH_CUSTOM = ["qwen3-tts-0.6b", "qwen3-tts-custom-0.6b", "qwen3-tts-custom-1.7b"];
@@ -106,7 +107,8 @@ for (const phone of [false, true]) {
     });
 
     test("Speak: Change voice opens the picker drawer; Escape closes it and focus returns; a click picks and closes", async ({ page }) => {
-      const seen = await mockVoiceApi(page, { installed: BOTH_CUSTOM, clones: [ADA], speakVoice: "af_heart" });
+      // Ready: with nothing missing Voice setup folds to one line above the Studio (a missing part opens it there).
+      const seen = await mockVoiceApi(page, { installed: BOTH_CUSTOM, clones: [ADA], speakVoice: "af_heart", ready: true });
       await goTo(page, "Voice", "Studio");
       await page.getByRole("tab", { name: "Speak" }).click();
       await expect(page.locator(".voice-row__name strong")).toHaveText("Heart");
@@ -134,14 +136,15 @@ for (const phone of [false, true]) {
       await expectFits(page, ".voice-speak");
     });
 
-    test("Voices: the main-voices strip changes the read-aloud voice through the drawer", async ({ page }) => {
+    test("Chat: the Voice popover changes the read-aloud voice through the drawer", async ({ page }) => {
       const seen = await mockVoiceApi(page, { installed: BOTH_CUSTOM, clones: [ADA], ttsVoice: "af_heart" });
-      await goTo(page, "Voice", "Studio");
-      await page.getByRole("tab", { name: "Voices" }).click();
-      const read = page.locator('[data-use="read"]');
+      await goTo(page, "Chat", "Chat");
+      await page.locator(".voice-popover__button").click();
+      const read = page.locator(".voice-popover__line").first();
+      await expect(read).toContainText("Read-aloud");
       await expect(read).toContainText("Heart");
-      await read.getByRole("button", { name: /Change the voice for Chat read-aloud/ }).click();
-      const drawer = page.getByRole("dialog", { name: "Choose the voice for Chat read-aloud" });
+      await read.getByRole("button", { name: "Change Read-aloud" }).click();
+      const drawer = page.getByRole("dialog", { name: "Choose the voice that reads Chat replies" });
       await expect(drawer).toBeVisible();
       // Describe a voice cannot read chat replies; a cloned voice can.
       await expect(drawer.getByRole("radio", { name: /Design a voice/ })).toHaveCount(0);
@@ -150,7 +153,7 @@ for (const phone of [false, true]) {
       await expect.poll(() => seen.ttsVoices).toEqual(["qwen3:Ryan"]);
       await expect(drawer).toHaveCount(0);
       await expect(read).toContainText("Ryan");
-      await expectFits(page, ".voice-voices");
+      await expectFits(page, ".voice-popover__panel");
     });
 
     test("Chat: the Voice popover names the voices and writes the chat settings", async ({ page }) => {
@@ -165,7 +168,7 @@ for (const phone of [false, true]) {
       await expect(popover).toBeVisible();
       await expect(popover.locator(".voice-popover__line").nth(0)).toContainText("Ryan");
       await expect(popover.locator(".voice-popover__line").nth(1)).toContainText("Heart");
-      await expect(popover).toContainText("Dictation");
+      await expect(popover).toContainText("Dictate");
       await expect(popover).toContainText("Needs:");
       await expect(popover).not.toContainText("(Voice Models)");
       await expectFits(page, ".voice-popover__panel");
@@ -179,9 +182,14 @@ for (const phone of [false, true]) {
       const wasBarge = await bargeIn.isChecked();
       await bargeIn.click();
       await expect.poll(() => posted.some((body) => body.bargeIn === !wasBarge)).toBe(true);
-      // Change goes to Studio > Voices.
-      await popover.getByRole("button", { name: "Change" }).first().click();
-      await expect(page.getByRole("tab", { name: "Voices" })).toHaveAttribute("aria-selected", "true");
+      // Change opens the voice picker here (D0142); Open Voice Studio opens the Studio on Speak.
+      await popover.getByRole("button", { name: "Change Calls" }).click();
+      const drawer = page.getByRole("dialog", { name: "Choose the voice for calls" });
+      await expect(drawer).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(drawer).toHaveCount(0);
+      await popover.getByRole("button", { name: "Open Voice Studio" }).click();
+      await expect(page.getByRole("tab", { name: "Speak" })).toHaveAttribute("aria-selected", "true");
     });
   });
 }

@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import HTTPException
 
 from backend_service.helpers.hf_cache_paths import model_directory_root
+from backend_service.helpers.secret_store import keep_secrets_in
 from backend_service.helpers.settings import (
     _migrate_data_directory,
     _normalize_launch_preferences,
@@ -137,6 +138,10 @@ def update_settings(
             state.settings.get("allowRemoteConnections", False)
         )
         next_settings["requireApiAuth"] = bool(state.settings.get("requireApiAuth", True))
+        # Kept unless the request sets them: a partial update (language, borders, terms) used to reset them.
+        next_settings["autoStartServer"] = bool(state.settings.get("autoStartServer", False))
+        next_settings["advancedLogprobs"] = bool(state.settings.get("advancedLogprobs", False))
+        next_settings["lmstudioDir"] = str(state.settings.get("lmstudioDir") or "")
         next_settings["launchPreferences"] = state._launch_preferences()
         next_settings["remoteProviders"] = list(state.settings.get("remoteProviders") or [])
         next_settings["huggingFaceToken"] = str(state.settings.get("huggingFaceToken") or "")
@@ -299,6 +304,12 @@ def update_settings(
                         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
         _save_settings(next_settings, state._settings_path)
+        if data_migration is not None and "settings.json" in data_migration.get("copied", []):
+            # The copy was taken before this save: write it again so changes saved with the move are not lost on
+            # the restart. A settings file already at the new place is left alone (it was adopted, not copied).
+            moved_path = Path(str(data_migration["to"])) / "settings.json"
+            keep_secrets_in(moved_path, DATA_LOCATION.bootstrap_dir)
+            _save_settings(next_settings, moved_path)
         state.settings = next_settings
         state._library_cache = None
         library = state._library(force=True)

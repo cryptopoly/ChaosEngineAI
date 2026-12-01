@@ -1060,7 +1060,7 @@
     },
     "providers": {
       "title": "Remote-Anbieter",
-      "subtitle": "Nutze eine Cloud-API im OpenAI-Format, wenn kein lokales Modell geladen ist. Die Schlüssel werden auf diesem Computer im ChaosEngineAI-Datenordner gespeichert.",
+      "subtitle": null,
       "addButton": "+ Anbieter hinzufügen",
       "emptyState": "Keine Remote-Anbieter konfiguriert. Füge einen hinzu, um Cloud-Modelle als Fallback zu nutzen.",
       "labelField": "Bezeichnung",
@@ -1078,7 +1078,8 @@
       "tokenLabel": "Hugging-Face-Token",
       "tokenStoredPlaceholder": "•••• gespeichert ••••",
       "tokenPlaceholder": "hf_...",
-      "helpText": "Wird auf diesem Computer gespeichert. Kommt immer dann zum Einsatz, wenn ein Download dein Hugging-Face-Konto braucht, zum Beispiel bei einem Gated-Modell."
+      "helpText": "Wird auf diesem Computer gespeichert. Kommt immer dann zum Einsatz, wenn ein Download dein Hugging-Face-Konto braucht, zum Beispiel bei einem Gated-Modell.",
+      "removeButton": null
     },
     "agentAccess": {
       "title": "Agent-Zugriff",

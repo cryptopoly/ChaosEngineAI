@@ -1078,7 +1078,8 @@
       "tokenLabel": "Hugging Face token",
       "tokenStoredPlaceholder": "•••• pollu'ta' ••••",
       "tokenPlaceholder": "hf_...",
-      "helpText": null
+      "helpText": null,
+      "removeButton": null
     },
     "agentAccess": {
       "title": "Duy 'el",

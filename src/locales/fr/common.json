@@ -1060,7 +1060,7 @@
     },
     "providers": {
       "title": "Fournisseurs distants",
-      "subtitle": "Utilisez une API cloud au format OpenAI lorsqu'aucun modèle local n'est chargé. Les clés sont stockées sur cet ordinateur, dans le dossier de données de ChaosEngineAI.",
+      "subtitle": null,
       "addButton": "+ Ajouter un fournisseur",
       "emptyState": "Aucun fournisseur distant configuré. Ajoutez-en un pour utiliser des modèles cloud en repli.",
       "labelField": "Libellé",
@@ -1078,7 +1078,8 @@
       "tokenLabel": "Jeton Hugging Face",
       "tokenStoredPlaceholder": "•••• stocké ••••",
       "tokenPlaceholder": "hf_...",
-      "helpText": "Stocké sur cet ordinateur. Utilisé chaque fois qu'un téléchargement nécessite votre compte Hugging Face, par exemple pour un modèle à accès restreint."
+      "helpText": "Stocké sur cet ordinateur. Utilisé chaque fois qu'un téléchargement nécessite votre compte Hugging Face, par exemple pour un modèle à accès restreint.",
+      "removeButton": null
     },
     "agentAccess": {
       "title": "Accès des agents",

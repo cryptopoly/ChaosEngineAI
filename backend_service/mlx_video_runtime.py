@@ -443,7 +443,7 @@ class MlxVideoEngine:
                 expectedDevice="mps",
                 missingDependencies=["mlx-video"],
                 message=(
-                    "mlx-video not installed — add it from the Setup page "
+                    "mlx-video not installed — click Install mlx-video in Video Studio "
                     "to enable the native Apple Silicon video runtime "
                     "(LTX-2)."
                 ),

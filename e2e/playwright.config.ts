@@ -52,6 +52,9 @@ export default defineConfig({
         CHAOSENGINE_E2E_HOME: home,
         HOME: home,
         USERPROFILE: home,
+        // Windows keeps the GPU runtime under LOCALAPPDATA: without these a test backend used the real one.
+        LOCALAPPDATA: path.join(home, "AppData", "Local"),
+        APPDATA: path.join(home, "AppData", "Roaming"),
         CHAOSENGINE_PORT: String(API_PORT),
         CHAOSENGINE_HOST: "127.0.0.1",
         CHAOSENGINE_API_TOKEN: TOKEN,

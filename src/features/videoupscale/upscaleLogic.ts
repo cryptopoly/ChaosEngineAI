@@ -166,10 +166,11 @@ export function installSizeMb(status: Pick<VideoUpscaleAddonStatus, "models">): 
   return Math.max(1, Math.round(status.models.reduce((sum, model) => sum + (model.installed ? 0 : model.downloadMb), 0)));
 }
 
-/** The install card shows until the add-on and the default model are in, and while an install runs or failed. */
+/** The install card shows until the add-on and the default model are in, while an install runs or failed, and while
+ * the GPU runtime it runs on is missing (an add-on left by an earlier install cannot run then). */
 export function showInstallCard(status: VideoUpscaleAddonStatus | null): boolean {
   if (!status) return false;
-  return !status.installed || status.job.running || status.job.phase === "error";
+  return !status.installed || Boolean(status.needsGpuRuntime) || status.job.running || status.job.phase === "error";
 }
 
 /** Catalogue rows the add-on has not downloaded yet. */

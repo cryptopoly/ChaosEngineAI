@@ -343,7 +343,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
   const qualityBlock = (choice: SizeChoice) => (qualityChosen && quality ? qualitySizeBlock(sizeOption(choice, sourceSize).size, quality) : null);
   const modelOk = qualityChosen
     ? Boolean(quality?.qualityFit.offered && qualityStatus?.installed) && qualityBlock(sizeChoice) === null
-    : selectedModel ? qualityOption(selectedModel).selectable : false;
+    : selectedModel ? qualityOption(selectedModel).selectable && !addon?.needsGpuRuntime : false;
   const startModelId = qualityChosen ? quality?.id ?? null : modelId;
   const canStart = Boolean(source?.path) && modelOk && sizePart !== null && !jobLive && !busy && Boolean(addon?.installed);
 

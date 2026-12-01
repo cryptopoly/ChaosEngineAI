@@ -220,6 +220,11 @@ describe("install card", () => {
     expect(html).toContain("Click Install GPU runtime in Image Studio or Video Studio first");
     expect(html).not.toContain("Install (about");
   });
+
+  it("keeps the card up when an earlier install is on disk but the GPU runtime is not", () => {
+    expect(showInstallCard(addon({ installed: true, needsGpuRuntime: true }))).toBe(true);
+    expect(showInstallCard(addon({ installed: true, needsGpuRuntime: false }))).toBe(false);
+  });
 });
 
 describe("job card", () => {

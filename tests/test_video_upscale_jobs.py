@@ -84,6 +84,15 @@ class WorkerProtocolTests(_Clip):
         self.assertEqual(parts[-1], str(addon.site_dir()))
         self.assertTrue((Path(parts[0]) / "backend_service").is_dir())
 
+    def test_worker_env_keeps_the_backends_import_path(self):
+        """The packaged app keeps torch (GPU runtime) on PYTHONPATH; the worker lost it and failed on 'import torch'."""
+        import os
+
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.pathsep.join(["X:/bundle/site", "X:/extras/site"])}):
+            parts = jobs._worker_env()["PYTHONPATH"].split(os.pathsep)
+        self.assertEqual(parts[1:3], ["X:/bundle/site", "X:/extras/site"])
+        self.assertEqual(parts[-1], str(addon.site_dir()))
+
     def test_worker_env_drops_the_backend_allocator_switches_and_does_not_set_them_again(self):
         import os
 

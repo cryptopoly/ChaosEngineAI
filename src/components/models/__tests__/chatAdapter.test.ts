@@ -211,6 +211,34 @@ describe("chat status resolution", () => {
     expect(row.source.download?.progress).toBeCloseTo(23.9 / 67);
   });
 
+  it("keeps a part-downloaded copy from another uploader as its own row, so Retry resumes that repo (D0164)", () => {
+    // The backend's name check says the catalog variant is on disk: the copy's name holds the model name.
+    const variant = { ...qwenMlx, sizeGb: 54, availableLocally: true };
+    const mirror = makeLibraryItem({
+      name: "someuploader/Qwen3-4B-4bit",
+      path: "/Users/dan/.cache/huggingface/hub/models--someuploader--Qwen3-4B-4bit",
+      broken: true,
+      sizeGb: 12,
+      brokenReason: "Hugging Face download is incomplete: partial blob files are still present.",
+    });
+    const entries = buildChatEntries([makeChatFamily({}, [variant])], [mirror], {}, { now: NOW });
+    const own = byId(entries, `library:${mirror.path}`);
+    expect(own.name).toBe("someuploader/Qwen3-4B-4bit");
+    expect(own.repo).toBe("someuploader/Qwen3-4B-4bit");
+    expect(own.downloadKey).toBe("someuploader/Qwen3-4B-4bit");
+    expect(own.deleteTarget).toBe(mirror.path);
+    expect(stateOf(own)).toBe("paused");
+    expect(own.source.download?.repo).toBe("someuploader/Qwen3-4B-4bit");
+    const official = byId(entries, `catalog:${variant.id}`);
+    expect(official.source.item).toBeNull();
+    expect(stateOf(official)).toBe("available");
+
+    // Complete, the same copy still merges into the catalog row as before.
+    const complete = { ...mirror, broken: false, brokenReason: null };
+    const merged = buildChatEntries([makeChatFamily({}, [variant])], [complete], {}, { now: NOW });
+    expect(byId(merged, `catalog:${variant.id}`).source.item).toBe(complete);
+  });
+
   it("does not trust availableLocally alone: a drafter repo or another quant trips the backend's name check", () => {
     const flagged = { ...qwenMlx, availableLocally: true };
     const entries = buildChatEntries([makeChatFamily({}, [flagged])], [], {}, { now: NOW });

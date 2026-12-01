@@ -16,7 +16,10 @@
  *      item named ``org/name``, or a folder whose path ends in
  *      ``/org/name``). The merged row shows the catalog variant with the
  *      item's files (path, size on disk, format and quant as found,
- *      broken state, Reveal, Delete, favourite).
+ *      broken state, Reveal, Delete, favourite). A broken (part-downloaded)
+ *      item from another repo (an uploader mirroring the model) is never
+ *      merged: its row keeps its own name and repo, so Retry resumes that
+ *      repo, not the catalog's (D0164).
  *   3. Every other local model is its own "library" row. It keeps its best
  *      catalog match only for display (capabilities, context, note), as
  *      the old My Models tab did; its status comes from its own files.
@@ -408,7 +411,11 @@ export function shouldMergeLibraryItem(
 ): boolean {
   if (join.bestVariantOfItem.get(item) !== variant) return false;
   if (join.bestItemOfVariant.get(variant) !== item) return false;
-  return Boolean(variant.availableLocally) || libraryItemIsRepo(item, variant.repo);
+  const isRepo = libraryItemIsRepo(item, variant.repo);
+  // A part-downloaded copy from another uploader stays its own row (D0164): merged, Retry fetched the catalog
+  // repo (54 GB instead of resuming the copy) while Delete removed the copy.
+  if (item.broken && !isRepo && libraryItemRepo(item)) return false;
+  return Boolean(variant.availableLocally) || isRepo;
 }
 
 function isLoaded(

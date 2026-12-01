@@ -143,5 +143,20 @@ class DuSizeGbTests(unittest.TestCase):
             self.assertLess(size, 0.11)
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+class PartialMirrorAvailabilityTests(unittest.TestCase):
+    """D0164: a part-downloaded copy from another uploader does not make the catalog's own repo "on disk"."""
+
+    variant = {"id": "Org/Big-Model", "name": "Big Model", "repo": "Org/Big-Model"}
+
+    def test_a_partial_copy_from_another_repo_does_not_count(self):
+        from backend_service.helpers.model_family_payload import _variant_available_locally
+
+        mirror = {"name": "someuploader/Big-Model", "broken": True}
+        self.assertFalse(_variant_available_locally(self.variant, [mirror]))
+        self.assertTrue(_variant_available_locally(self.variant, [{**mirror, "broken": False}]))
+
+    def test_the_repo_itself_still_counts_when_partial(self):
+        from backend_service.helpers.model_family_payload import _variant_available_locally
+
+        self.assertTrue(_variant_available_locally(self.variant, [{"name": "Org/Big-Model", "broken": True}]))

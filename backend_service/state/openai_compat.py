@@ -210,25 +210,29 @@ def openai_chat_completion(
                 "server", "info",
                 f"[{request.model}] Auto-loading model for /v1/chat/completions...",
             )
-            state.load_model(
-                LoadModelRequest(
-                    modelRef=request.model,
-                    modelName=request.model,
-                    canonicalRepo=state._resolve_canonical_repo(
-                        model_ref=request.model,
-                        path=None,
-                        canonical_repo=None,
-                    ),
-                    source="openai",
-                    backend="auto",
-                    cacheStrategy=launch_preferences["cacheStrategy"],
-                    cacheBits=launch_preferences["cacheBits"],
-                    fp16Layers=launch_preferences["fp16Layers"],
-                    fusedAttention=launch_preferences["fusedAttention"],
-                    fitModelInMemory=launch_preferences["fitModelInMemory"],
-                    contextTokens=launch_preferences["contextTokens"],
+            # A model that is not on this machine (or fails to load) is the caller's 409, not a bare 500.
+            try:
+                state.load_model(
+                    LoadModelRequest(
+                        modelRef=request.model,
+                        modelName=request.model,
+                        canonicalRepo=state._resolve_canonical_repo(
+                            model_ref=request.model,
+                            path=None,
+                            canonical_repo=None,
+                        ),
+                        source="openai",
+                        backend="auto",
+                        cacheStrategy=launch_preferences["cacheStrategy"],
+                        cacheBits=launch_preferences["cacheBits"],
+                        fp16Layers=launch_preferences["fp16Layers"],
+                        fusedAttention=launch_preferences["fusedAttention"],
+                        fitModelInMemory=launch_preferences["fitModelInMemory"],
+                        contextTokens=launch_preferences["contextTokens"],
+                    )
                 )
-            )
+            except RuntimeError as exc:
+                raise HTTPException(status_code=409, detail=str(exc)) from exc
         if state.runtime.loaded_model is None:
             raise HTTPException(
                 status_code=409,

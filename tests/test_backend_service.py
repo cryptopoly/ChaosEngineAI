@@ -1539,6 +1539,14 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertEqual(payload["choices"][0]["message"]["role"], "assistant")
         self.assertGreater(payload["usage"]["total_tokens"], 0)
 
+    def test_openai_completion_for_a_model_not_on_this_machine_is_a_409_with_the_reason(self):
+        response = self.client.post(
+            "/v1/chat/completions",
+            json={"model": "nobody/not-downloaded", "messages": [{"role": "user", "content": "hi"}]},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("isn't downloaded", response.json()["detail"])
+
     def test_openai_completion_forwards_sampler_fields(self):
         # Phase 2.13: standard OpenAI sampler fields should reach the runtime.
         response = self.client.post(

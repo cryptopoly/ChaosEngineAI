@@ -146,6 +146,30 @@ describe("Image Studio danger gate", () => {
   });
 });
 
+describe("Image Studio without a real model or runtime (D0166)", () => {
+  it("keeps Generate off and says so when the model is not installed", () => {
+    const html = render({}, { availableLocally: false, name: "FLUX.1 Schnell" });
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).toContain("Generate disabled: FLUX.1 Schnell is not installed locally yet. Download it from Images &gt; Models.");
+  });
+
+  it("keeps Generate off with the runtime's reason when no image runtime can run", () => {
+    const html = render({
+      imageRuntimeStatus: runtime({ activeEngine: "placeholder", realGenerationAvailable: false, message: "Install the GPU image runtime packages." }),
+    });
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).toContain("Generate disabled: Install the GPU image runtime packages.");
+  });
+
+  it("does not hold an mflux or sd.cpp model to the diffusers runtime", () => {
+    for (const engine of ["mflux", "sdcpp"] as const) {
+      const html = render({ imageRuntimeStatus: runtime({ realGenerationAvailable: false, message: "No diffusers." }) }, { engine });
+      expect(html, engine).not.toContain("Generate disabled");
+      expect(generateButton(html), engine).not.toContain("No diffusers.");
+    }
+  });
+});
+
 describe("Image Studio controls moved into Options and Expert", () => {
   it("still has the controls, each under a disclosure", () => {
     const html = render({ imageUseRandomSeed: false, imageSeedInput: "7" });

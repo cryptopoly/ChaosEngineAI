@@ -361,7 +361,12 @@
         "label": "PAB",
         "hint": "Pyramid Attention Broadcast — повторное использование внимания на соседних шагах"
       }
-    }
+    },
+    "disabled": {
+      "notInstalled": null,
+      "runtimeNotReady": null
+    },
+    "disabledHint": null
   },
   "videoStudio": {
     "generateButton": "Сгенерировать видео",

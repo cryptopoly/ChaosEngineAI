@@ -361,7 +361,12 @@
         "label": "PAB",
         "hint": "Pyramid Attention Broadcast — reuse attention across nearby steps"
       }
-    }
+    },
+    "disabled": {
+      "notInstalled": "{name} is not installed locally yet. Download it from Images > Models.",
+      "runtimeNotReady": "Image runtime is not ready."
+    },
+    "disabledHint": "Generate disabled: {reason}"
   },
   "videoStudio": {
     "generateButton": "Generate video",

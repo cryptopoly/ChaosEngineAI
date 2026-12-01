@@ -1386,6 +1386,23 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         state.video_runtime.unload.assert_called_once_with()
 
+    def test_image_generate_without_a_runtime_answers_409_and_saves_nothing(self):
+        """D0166: no placeholder picture lands in the Gallery when no real runtime can run."""
+        from backend_service.image_runtime import ImageRuntimeUnavailableError
+
+        with mock.patch(
+            "backend_service.routes.images._generate_image_artifacts",
+            side_effect=ImageRuntimeUnavailableError("Install the GPU image runtime packages."),
+        ), mock.patch("backend_service.app._save_image_artifact") as save:
+            response = self.client.post(
+                "/api/images/generate",
+                json={"modelId": "black-forest-labs/FLUX.1-schnell", "prompt": "x", "width": 512,
+                      "height": 512, "steps": 4, "guidance": 3.5},
+            )
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertIn("Install the GPU image runtime", response.json()["detail"]["message"])
+        save.assert_not_called()
+
     def test_image_activity_prints_the_size_the_picture_was_made_at(self):
         """FU-204: the activity feed shows the made size, not the requested one."""
         state = self.client.app.state.chaosengine

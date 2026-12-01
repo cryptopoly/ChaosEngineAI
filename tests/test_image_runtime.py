@@ -67,6 +67,45 @@ class PlaceholderImageEngineTests(unittest.TestCase):
         self.assertIn(b"<svg", result[0].bytes)
 
 
+class NoPlaceholderFallbackTests(unittest.TestCase):
+    """D0166: without a real runtime the manager refuses instead of saving a placeholder picture."""
+
+    def _config(self) -> ImageGenerationConfig:
+        return ImageGenerationConfig(
+            modelId="black-forest-labs/FLUX.1-schnell", modelName="FLUX.1 Schnell",
+            repo="black-forest-labs/FLUX.1-schnell", prompt="A skyline", negativePrompt="",
+            width=512, height=512, steps=4, guidance=0.0, batchSize=1, seed=1,
+        )
+
+    def _status(self, ready: bool):
+        from backend_service.image_runtime import ImageRuntimeStatus
+
+        return ImageRuntimeStatus(
+            activeEngine="diffusers" if ready else "placeholder", realGenerationAvailable=ready, device=None,
+            pythonExecutable=None, missingDependencies=[] if ready else ["diffusers"], loadedModelRepo=None,
+            message="Install the GPU image runtime packages.",
+        )
+
+    def test_refuses_without_a_runtime(self):
+        from backend_service.image_runtime import ImageRuntimeManager, ImageRuntimeUnavailableError
+
+        manager = ImageRuntimeManager()
+        manager._diffusers.probe = mock.Mock(return_value=self._status(False))
+        with mock.patch.object(PlaceholderImageEngine, "generate", side_effect=AssertionError("no placeholder")):
+            with self.assertRaisesRegex(ImageRuntimeUnavailableError, "Install the GPU image runtime"):
+                manager.generate(self._config())
+
+    def test_a_failed_diffusers_run_raises_its_error(self):
+        from backend_service.image_runtime import ImageRuntimeManager
+
+        manager = ImageRuntimeManager()
+        manager._diffusers.probe = mock.Mock(return_value=self._status(True))
+        manager._diffusers.generate = mock.Mock(side_effect=RuntimeError("snapshot missing"))
+        with mock.patch.object(PlaceholderImageEngine, "generate", side_effect=AssertionError("no placeholder")):
+            with self.assertRaisesRegex(RuntimeError, "snapshot missing"):
+                manager.generate(self._config())
+
+
 class DiffusersTextToImageEngineTests(unittest.TestCase):
     def test_detect_device_reports_broken_windows_cuda_torch(self):
         engine = DiffusersTextToImageEngine()

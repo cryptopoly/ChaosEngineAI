@@ -575,7 +575,7 @@ def _generate_video_artifact(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run a single video generation and persist it to the outputs dir.
 
-    Returns ``(artifact_dict, runtime_status_dict)``. Unlike the image path,
+    Returns ``(artifact_dict, runtime_status_dict)``. As on the image path,
     there is no placeholder fallback — if the runtime isn't ready or the
     generation fails, the caller sees the exception and surfaces a proper
     HTTP error rather than a fake clip.

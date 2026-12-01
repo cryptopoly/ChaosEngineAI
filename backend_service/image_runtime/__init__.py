@@ -13,6 +13,7 @@ import secrets
 from backend_service.helpers.lora import fuse_catalog_lora
 from backend_service.helpers.malloc_release import ModelThread
 from backend_service.helpers.pipeline_kwargs import filter_pipeline_kwargs
+from backend_service.runtime_paths import invalidate_import_caches
 from backend_service.helpers.gpu import (
     nvidia_gpu_present as _nvidia_gpu_present,
     torch_install_warning as _torch_install_warning,
@@ -182,7 +183,7 @@ class DiffusersTextToImageEngine:
         # ``invalidate_caches`` first re-walks the path entries so the
         # newly installed packages are picked up without a process
         # restart.
-        importlib.invalidate_caches()
+        invalidate_import_caches()
         missing = [
             package
             for package, module_name in (

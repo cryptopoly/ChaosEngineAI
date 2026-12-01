@@ -2,7 +2,27 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 from pathlib import Path
+
+_INVALIDATE_LOCK = threading.Lock()
+
+
+def invalidate_import_caches() -> None:
+    """``importlib.invalidate_caches()`` that two request threads can call at once.
+
+    Python 3.12's ``PathFinder.invalidate_caches`` lists ``sys.path_importer_cache`` and then deletes the
+    ``None`` entries, so two threads deleting the same entry raise ``KeyError`` and the status route that
+    called it answered 500 (the ffmpeg and image-runtime probes run together when a Studio opens).
+    """
+    import importlib
+
+    with _INVALIDATE_LOCK:
+        try:
+            importlib.invalidate_caches()
+        except KeyError:
+            # Another caller outside this lock removed the entry first; the caches are cleared either way.
+            pass
 
 
 def _python_tag() -> str:

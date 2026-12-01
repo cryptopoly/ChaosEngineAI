@@ -238,7 +238,7 @@ class SetupRouteTests(unittest.TestCase):
              mock.patch("backend_service.routes.setup._extras_site_packages", return_value=Path("/tmp/x-extras")), \
              mock.patch("backend_service.runtime_paths.ensure_extras_on_sys_path",
                         side_effect=lambda: order.append("sys.path") or []) as ensure, \
-             mock.patch("backend_service.routes.setup.importlib.invalidate_caches",
+             mock.patch("importlib.invalidate_caches",
                         side_effect=lambda: order.append("invalidate")):
             mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
             resp = self.client.post("/api/setup/install-package", json={"package": "dflash-mlx"})

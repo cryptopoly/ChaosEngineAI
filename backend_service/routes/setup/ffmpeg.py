@@ -7,7 +7,6 @@ pins are verified (``ffmpeg_fetch.pins``); it runs as a background job polled by
 
 from __future__ import annotations
 
-import importlib
 import shutil
 import threading
 import time
@@ -19,6 +18,7 @@ from pydantic import BaseModel
 
 from backend_service.ffmpeg_fetch import install as fetch
 from backend_service.ffmpeg_fetch.pins import Pin, pin_for_host
+from backend_service.runtime_paths import invalidate_import_caches
 from backend_service.storyboard import ffmpeg_bin
 
 router = APIRouter()
@@ -98,7 +98,7 @@ def _start(work: Any) -> None:
 @router.get("/api/setup/ffmpeg")
 def ffmpeg_status() -> dict[str, Any]:
     """Where ffmpeg comes from, its version and encoder, the pinned download for this host, and the job."""
-    importlib.invalidate_caches()
+    invalidate_import_caches()
     try:
         from backend_service.runtime_paths import ensure_extras_on_sys_path
 

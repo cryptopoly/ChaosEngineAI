@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import importlib
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +26,7 @@ from backend_service.routes.setup._install_helpers import (
     _write_mlx_constraint,
     _write_torch_constraint,
 )
+from backend_service.runtime_paths import invalidate_import_caches
 
 router = APIRouter()
 
@@ -353,7 +353,7 @@ def install_pip_package(request: Request, body: InstallPackageRequest) -> dict[s
     from backend_service.runtime_paths import ensure_extras_on_sys_path
 
     ensure_extras_on_sys_path()
-    importlib.invalidate_caches()
+    invalidate_import_caches()
 
     # Re-probe capabilities after install
     state.runtime.refresh_capabilities(force=True)

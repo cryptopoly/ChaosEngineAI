@@ -63,6 +63,7 @@ const VIDEO_LIBRARY_KEYWORDS = [
   "cogvideo",
   "ltx-video",
   "ltx-2",
+  "ltx2",
   "zeroscope",
   "animatediff",
 ];
@@ -96,6 +97,7 @@ const IMAGE_LIBRARY_KEYWORDS = [
   "hidream",
   "glm-image",
   "moss-image",
+  "krea-2",
   "iris-3b",
 ];
 

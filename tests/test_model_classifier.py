@@ -38,6 +38,7 @@ class ImageClassifierTests(unittest.TestCase):
             "Tongyi-MAI/Z-Image-Turbo",
             "HiDream-ai/HiDream-I1-Full",
             "zai-org/GLM-Image",
+            "krea/Krea-2-Turbo",
         ):
             self.assertTrue(
                 _looks_like_image_model(Path("/tmp/none"), name),
@@ -65,6 +66,7 @@ class VideoClassifierTests(unittest.TestCase):
             "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
             "tencent/HunyuanVideo",
             "genmoai/Mochi-1-preview",
+            "optimum-intel-internal-testing/tiny-random-ltx2.3",
         ):
             self.assertTrue(
                 _looks_like_video_model(name),

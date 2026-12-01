@@ -34,6 +34,7 @@ _IMAGE_MODEL_KEYWORDS = (
     "hidream",       # HiDream-ai/HiDream-I1-Full + siblings
     "glm-image",     # zai-org/GLM-Image
     "moss-image",    # OpenMOSS-Team/MOSS-Image-SFT
+    "krea-2",        # krea/Krea-2-Turbo, krea/Krea-2-Raw
 )
 
 
@@ -59,6 +60,7 @@ _VIDEO_MODEL_KEYWORDS = (
     "cogvideo",
     "ltx-video",
     "ltx-2",
+    "ltx2",          # optimum-intel-internal-testing/tiny-random-ltx2.3
     "zeroscope",
     "animatediff",
 )

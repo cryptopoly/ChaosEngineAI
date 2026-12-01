@@ -356,7 +356,9 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
       {isWanRepo && isAppleSiliconHost && !mlxVideoMissing ? (
         <WanRuntimeInstaller repo={selectedRepo} />
       ) : null}
-      {mp4EncoderMissing ? (
+      {/* The GPU runtime install brings these packages too: no second pip run into the same folder while it
+        * runs, or before the restart that loads what it installed. */}
+      {mp4EncoderMissing && !installingGpuRuntime && !gpuBundleRestartRequired ? (
         <div className="image-runtime-actions">
           <p className="muted-text">
             {t("videoStudioRuntimeBanner.mp4EncoderPrompt", {
@@ -376,7 +378,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
           </button>
         </div>
       ) : null}
-      {missingTokenizerDeps.length > 0 ? (
+      {missingTokenizerDeps.length > 0 && !installingGpuRuntime && !gpuBundleRestartRequired ? (
         <div className="image-runtime-actions">
           <p className="muted-text">
             {t("videoStudioRuntimeBanner.tokenizerDepsIntro", {

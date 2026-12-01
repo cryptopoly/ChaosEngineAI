@@ -14,6 +14,7 @@ import { slowAlternativeName, slowRowInfo } from "../../utils/slowRows";
 import { DisclosureMemoryContext, useDisclosureMemory } from "../../components/studioDisclosureMemory";
 import { runEstimateBasis, summaryLine } from "../../components/studioSummary";
 import { NO_ACK, ackKey, dangerBlocked, isAcked, type DangerAck } from "../../components/studioGating";
+import { isGpuBundleActive } from "./installActions";
 import { videoMenuItems } from "./videoMenu";
 import { capacityLine as buildCapacityLine, formatCapacityGb } from "./videoCapacity";
 import { useBusyAdvice } from "../../hooks/useBusyAdvice";
@@ -897,7 +898,7 @@ export function VideoStudioTab({
           installingMlxVideo={installingMlxVideo}
           onInstallMlxVideo={() => void onInstallMlxVideo()}
           installingOutputDeps={installingOutputDeps}
-          installingGpuRuntime={installingGpuRuntime}
+          installingGpuRuntime={installingGpuRuntime || isGpuBundleActive(gpuBundleJob)}
           gpuBundleJob={gpuBundleJob}
           onInstallOutputDeps={() => void handleInstallOutputDeps()}
           onInstallTokenizerDeps={() => void handleInstallTokenizerDeps()}

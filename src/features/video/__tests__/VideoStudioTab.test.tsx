@@ -158,6 +158,27 @@ describe("Video Studio busy and loading feedback", () => {
   });
 });
 
+describe("Video Studio install buttons", () => {
+  const missing = runtime({ realGenerationAvailable: false, missingDependencies: ["torch", "imageio", "tiktoken"] });
+  const job = (phase: string, requiresRestart = false) =>
+    ({ phase, requiresRestart, done: phase === "done", attempts: [] }) as unknown as VideoStudioTabProps["gpuBundleJob"];
+
+  it("offers the separate installs when no GPU runtime install is under way", () => {
+    const html = render({ videoRuntimeStatus: missing });
+    expect(html).toContain("Install mp4 encoder");
+    expect(html).toContain("Install tokenizers (1)");
+  });
+
+  it("hides them while the GPU runtime installs and until the restart that loads it", () => {
+    for (const gpuBundleJob of [job("preflight"), job("downloading"), job("verifying"), job("done", true)]) {
+      const html = render({ videoRuntimeStatus: missing, gpuBundleJob });
+      expect(html).not.toContain("Install mp4 encoder");
+      expect(html).not.toContain("Install tokenizers");
+    }
+    expect(render({ videoRuntimeStatus: missing, gpuBundleJob: job("error") })).toContain("Install mp4 encoder");
+  });
+});
+
 describe("Video Studio more actions", () => {
   const t = (_key: string, options: Record<string, unknown>) =>
     String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name) => String(options[name]));

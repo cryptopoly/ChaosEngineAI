@@ -41,6 +41,12 @@ type LongLiveStatus = Awaited<ReturnType<typeof getLongLiveRuntime>>;
 type MlxVideoStatus = Awaited<ReturnType<typeof getMlxVideoRuntime>>;
 
 
+/** True while the backend's GPU runtime install job is running. */
+export function isGpuBundleActive(job: GpuBundleJobState | null): boolean {
+  return job != null && ["preflight", "downloading", "verifying"].includes(job.phase);
+}
+
+
 export async function handleInstallVideoGpuRuntime(
   deps: {
     setVideoBusyLabel: (label: string | null) => void;

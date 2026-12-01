@@ -26,6 +26,7 @@ import {
   handleVideoDownload as handleVideoDownloadAction,
 } from "../features/video/downloadActions";
 import {
+  isGpuBundleActive,
   handleInstallLongLive as handleInstallLongLiveAction,
   handleInstallMlxVideo as handleInstallMlxVideoAction,
   handleInstallVideoGpuRuntime as handleInstallVideoGpuRuntimeAction,
@@ -456,6 +457,20 @@ export function useVideoState(
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [backendOnline]);
+
+  // The GPU runtime install can be started from the Image Studio, and a restarted backend forgets the job, so
+  // follow its status for as long as there is no real video runtime.
+  useEffect(() => {
+    if (!backendOnline || videoRuntimeStatus.realGenerationAvailable) return;
+    const interval = window.setInterval(() => {
+      void getGpuBundleStatus()
+        .then((next) => setGpuBundleJob((previous) => (
+          next.phase !== "idle" || next.done || isGpuBundleActive(previous) ? next : previous
+        )))
+        .catch(() => undefined);
+    }, 3000);
+    return () => window.clearInterval(interval);
+  }, [backendOnline, videoRuntimeStatus.realGenerationAvailable]);
 
   // ── Data fetching ───────────────────────────────────────────
   async function refreshVideoData() {

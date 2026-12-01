@@ -63,6 +63,22 @@ class PinTests(unittest.TestCase):
         self.assertEqual(pip[pip.index("--target") + 1], str(addon.site_dir()))
         self.assertEqual(check[:2], ["python", "-I"])
 
+    def test_the_import_check_sees_the_backends_packages(self) -> None:
+        """``-I`` drops PYTHONPATH, where the packaged app keeps its site-packages and the GPU runtime: the check
+        failed with "No module named 'torch'" on a working install (RTX 4090, packaged layout, 2026-12-01)."""
+        import subprocess
+        import sys
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as extra:
+            Path(extra, "chaosengine_probe_pkg.py").write_text("OK = 1\n", encoding="utf-8")
+            with mock.patch.object(sys, "path", [*sys.path, extra]):
+                _pip, check = addon.install_commands(sys.executable)
+            self.assertIn(repr(extra), check[-1])
+            code = check[-1].split("from importlib.metadata")[0] + "import chaosengine_probe_pkg; print('seen')"
+            run = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=60)
+            self.assertEqual(run.returncode, 0, run.stderr)
+
     def test_folder(self) -> None:
         self.assertEqual(addon.addon_dir(), Path.home() / ".chaosengine" / "addons" / "video-upscale")
 

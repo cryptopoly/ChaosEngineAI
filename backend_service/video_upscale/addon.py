@@ -24,12 +24,13 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.catalog.video_upscale_models import DEFAULT_MODEL_ID, VIDEO_UPSCALE_MODELS, find_model
+from backend_service.runtime_paths import backend_import_paths
 
 SPANDREL_VERSION = "0.4.2"
 PACKAGES = [f"spandrel=={SPANDREL_VERSION}", "einops==0.8.2"]
 DOWNLOAD_MB = 1  # the two wheels; weights are counted per row
 _CHECK = (
-    "import sys; sys.path.insert(0, {site!r}); "
+    "import sys; sys.path.insert(0, {site!r}); sys.path.extend({paths!r}); "
     "from importlib.metadata import version; import spandrel, einops; "
     "assert version('spandrel') == {v!r}, version('spandrel'); print('video upscale ok')"
 )
@@ -72,7 +73,7 @@ def install_commands(python: str) -> list[list[str]]:
     return [
         [python, "-m", "pip", "install", "--disable-pip-version-check", "--target", site, "--no-deps",
          "--only-binary=:all:", "--upgrade", *PACKAGES],
-        [python, "-I", "-c", _CHECK.format(site=site, v=SPANDREL_VERSION)],
+        [python, "-I", "-c", _CHECK.format(site=site, v=SPANDREL_VERSION, paths=backend_import_paths())],
     ]
 
 

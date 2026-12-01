@@ -25,6 +25,16 @@ def invalidate_import_caches() -> None:
             pass
 
 
+def backend_import_paths() -> list[str]:
+    """The folders on this backend's import path, for a ``python -I`` child that needs the backend's packages.
+
+    ``-I`` drops ``PYTHONPATH``, and the packaged app puts both its bundled site-packages and the GPU runtime
+    (torch) there, so an add-on's import check under ``-I`` could not see numpy, certifi or torch and failed on a
+    working install. The child appends these after its own entries.
+    """
+    return [entry for entry in sys.path if entry and os.path.isdir(entry)]
+
+
 def _python_tag() -> str:
     return f"cp{sys.version_info.major}{sys.version_info.minor}"
 

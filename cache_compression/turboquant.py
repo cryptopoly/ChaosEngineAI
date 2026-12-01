@@ -1,4 +1,4 @@
-"""Optional adapter for TurboQuant (arozanov/turboquant-mlx).
+"""Optional adapter for TurboQuant (manjunathshiva/turboquant-mlx).
 
 TurboQuant provides PolarQuant KV cache compression with fused Metal
 kernels for MLX on Apple Silicon, and cache-type flags for llama.cpp.
@@ -11,8 +11,7 @@ is active, so pick it for a context that will not otherwise fit.
 
 Install: ``./.venv/bin/python3 -m pip install turboquant-mlx-full``
 (the package ships on PyPI as ``turboquant-mlx-full`` but imports as
-``turboquant_mlx``; upstream development tracks
-``arozanov/turboquant-mlx`` since the sharpner fork went dormant).
+``turboquant_mlx``; upstream is ``manjunathshiva/turboquant-mlx``).
 """
 
 from __future__ import annotations
@@ -131,10 +130,9 @@ class TurboQuantStrategy(CacheStrategy):
                 "this runtime. Rebuild or update the app, then retry."
             )
         return (
-            "Install turboquant-mlx (arozanov fork; PyPI name "
-            "``turboquant-mlx-full``) into ChaosEngineAI's backend runtime: "
-            "./.venv/bin/python3 -m pip install turboquant-mlx-full — then "
-            "restart the app."
+            "TurboQuant's MLX package (turboquant-mlx-full) is not installed. "
+            "Install it with Install now on the TurboQuant card under Cache "
+            "strategy, then restart the app."
         )
 
     def supported_bit_range(self) -> tuple[int, int] | None:

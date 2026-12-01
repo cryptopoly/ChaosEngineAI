@@ -448,6 +448,9 @@ export function BenchmarkRunTab({
                 availableMemoryGb={workspace.system.availableMemoryGb}
                 totalMemoryGb={workspace.system.totalMemoryGb}
                 gpuVramTotalGb={workspace.system.gpuVramTotalGb}
+                // The picked file's own size, as the Chat load dialog uses: the preview's estimate can be
+                // another variant's (32 GB beside a 3.8 GB 1-bit GGUF, with a "will not start" warning).
+                actualDiskSizeGb={benchmarkOption.sizeGb ?? undefined}
               />
             ) : (
               // Numbers for no model (speed, disk, quality, fit) are not shown (D-105 C).

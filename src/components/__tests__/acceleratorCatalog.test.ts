@@ -7,6 +7,7 @@ import {
   getAccelerator,
   getApplicableAccelerators,
   getApplicableAcceleratorsForHost,
+  isAcceleratorShownOnHost,
   isPlatformCompatible,
 } from "../acceleratorCatalog";
 
@@ -18,12 +19,11 @@ import {
  */
 
 describe("ACCELERATOR_CATALOG", () => {
-  it("ships exactly the six accelerators FU-056 Phase 1 wired probes for", () => {
+  it("ships the FU-056 accelerators, without kvpress until the app uses it (D0160)", () => {
     const ids = ACCELERATOR_CATALOG.map((entry) => entry.id).sort();
     expect(ids).toEqual([
       "dflash-cuda",
       "dflash-mlx",
-      "kvpress",
       "nunchaku",
       "sageattention",
       "triattention",
@@ -210,5 +210,30 @@ describe("getApplicableAcceleratorsForHost", () => {
 
   it("returns nothing without a variant", () => {
     expect(getApplicableAcceleratorsForHost(null, pcNvidia)).toEqual([]);
+  });
+
+  it("leaves TriAttention out on Windows and keeps it on a Linux NVIDIA box (D0160)", () => {
+    const wan = { repo: "Wan-AI/Wan2.1-T2V-1.3B-Diffusers", runtime: "diffusers WanPipeline" };
+    expect(getApplicableAcceleratorsForHost(wan, pcNvidia)).toEqual(["sageattention"]);
+    expect(getApplicableAcceleratorsForHost(wan, { platform: "Linux", arch: "x86_64", gpuVramTotalGb: 24 })).toEqual([
+      "sageattention",
+      "triattention",
+    ]);
+  });
+});
+
+describe("isAcceleratorShownOnHost (D0160)", () => {
+  const winNvidia = { platform: "Windows", arch: "x86_64", gpuVramTotalGb: 24 };
+  const linuxNvidia = { platform: "Linux", arch: "x86_64", gpuVramTotalGb: 24 };
+  const shown = (host: typeof winNvidia | undefined) =>
+    ACCELERATOR_CATALOG.filter((meta) => isAcceleratorShownOnHost(meta, host)).map((meta) => meta.id);
+
+  it("hides the rows native Windows cannot run", () => {
+    expect(shown(winNvidia)).toEqual(["nunchaku", "sageattention", "dflash-cuda"]);
+  });
+
+  it("keeps them where they work", () => {
+    expect(shown(linuxNvidia)).toEqual(["nunchaku", "sageattention", "dflash-cuda", "triattention"]);
+    expect(shown(undefined)).toContain("triattention");
   });
 });

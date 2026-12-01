@@ -266,6 +266,15 @@ _WINDOWS_UNSUPPORTED: dict[str, str] = {
 }
 
 
+# Packages that only run on a Mac (MLX): skipped elsewhere, with this note as the output.
+_MAC_ONLY_PACKAGES: dict[str, str] = {
+    "turboquant-mlx": (
+        "Skipped: turboquant-mlx-full runs on MLX (Apple Silicon) only. On this platform TurboQuant uses the "
+        "llama-server-turbo binary."
+    ),
+}
+
+
 class InstallPackageRequest(BaseModel):
     package: str
 
@@ -276,6 +285,10 @@ def install_pip_package(request: Request, body: InstallPackageRequest) -> dict[s
     state = request.app.state.chaosengine
     if sys.platform == "win32" and body.package in _WINDOWS_UNSUPPORTED:
         raise HTTPException(status_code=400, detail=localized_detail(request, _WINDOWS_UNSUPPORTED[body.package]))
+    if body.package in _MAC_ONLY_PACKAGES and sys.platform != "darwin":
+        # TurboQuant on Windows and Linux is the llama-server-turbo binary alone: the MLX package has nothing to
+        # run on, so the step is skipped rather than run as a pip install that cannot help (D0167).
+        return {"ok": True, "output": _MAC_ONLY_PACKAGES[body.package], "capabilities": state.runtime.capabilities.to_dict()}
     pip_name = _INSTALLABLE_PIP_PACKAGES.get(body.package)
     if pip_name is None:
         manual_message = _MANUAL_INSTALL_MESSAGES.get(body.package)

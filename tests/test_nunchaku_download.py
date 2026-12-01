@@ -299,7 +299,7 @@ class NunchakuRouteTests(unittest.TestCase):
 
 class NunchakuNoPlaceholderTests(unittest.TestCase):
     def test_a_failed_nunchaku_load_raises_instead_of_a_placeholder_picture(self) -> None:
-        from backend_service.image_runtime import ImageGenerationConfig, ImageRuntimeManager
+        from backend_service.image_runtime import ImageGenerationConfig, ImageRuntimeManager, PlaceholderImageEngine
 
         manager = ImageRuntimeManager()
         config = ImageGenerationConfig(
@@ -310,12 +310,12 @@ class NunchakuNoPlaceholderTests(unittest.TestCase):
         ready = SimpleNamespace(realGenerationAvailable=True, to_dict=lambda: {}, device="cuda",
                                 pythonExecutable=None, loadedModelRepo=None)
         missing = RuntimeError("This Nunchaku model has no standard transformer to fall back to.")
-        with mock.patch.object(manager._diffusers, "probe", return_value=ready),              mock.patch("backend_service.image_runtime._MODEL_THREAD.run", side_effect=missing),              mock.patch.object(manager._placeholder, "generate") as placeholder:
+        with mock.patch.object(manager._diffusers, "probe", return_value=ready),              mock.patch("backend_service.image_runtime._MODEL_THREAD.run", side_effect=missing),              mock.patch.object(PlaceholderImageEngine, "generate") as placeholder:
             with self.assertRaises(RuntimeError):
                 manager.generate(config)
             placeholder.assert_not_called()
         not_ready = SimpleNamespace(realGenerationAvailable=False, message="torch is not installed", to_dict=lambda: {})
-        with mock.patch.object(manager._diffusers, "probe", return_value=not_ready),              mock.patch.object(manager._placeholder, "generate") as placeholder:
+        with mock.patch.object(manager._diffusers, "probe", return_value=not_ready),              mock.patch.object(PlaceholderImageEngine, "generate") as placeholder:
             with self.assertRaisesRegex(RuntimeError, "torch is not installed"):
                 manager.generate(config)
             placeholder.assert_not_called()

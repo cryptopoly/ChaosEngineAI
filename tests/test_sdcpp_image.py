@@ -552,10 +552,10 @@ class ImageRuntimeManagerSdCppDispatchTests(unittest.TestCase):
         sdcpp_generate = MagicMock(side_effect=AssertionError("must not be called"))
         manager._sdcpp.generate = sdcpp_generate  # type: ignore[method-assign]
 
-        # Stub diffusers.probe to look ready, then have generate raise
-        # so the manager falls into the placeholder path. We're not
-        # exercising the placeholder; we just want to confirm the sd.cpp
-        # branch hands off cleanly without invoking ``generate``.
+        # Stub diffusers.probe to look ready, then have generate raise:
+        # the diffusers error reaches the caller (no placeholder picture,
+        # D0166), which shows the sd.cpp branch handed off to diffusers
+        # without invoking its own ``generate``.
         from backend_service.image_runtime import ImageRuntimeStatus
         diffusers_status = ImageRuntimeStatus(
             activeEngine="diffusers",
@@ -568,18 +568,12 @@ class ImageRuntimeManagerSdCppDispatchTests(unittest.TestCase):
         )
         manager._diffusers.probe = MagicMock(return_value=diffusers_status)  # type: ignore[method-assign]
         manager._diffusers.generate = MagicMock(side_effect=RuntimeError("stubbed"))  # type: ignore[method-assign]
-        manager._placeholder.generate = MagicMock(return_value=[
-            GeneratedImage(
-                seed=1, bytes=b"x", extension="png", mimeType="image/png",
-                durationSeconds=0.1, runtimeLabel="placeholder",
-            )
-        ])  # type: ignore[method-assign]
 
-        images, status = manager.generate(config)
+        with self.assertRaisesRegex(RuntimeError, "stubbed"):
+            manager.generate(config)
         sdcpp_probe.assert_called()
         sdcpp_generate.assert_not_called()
-        self.assertEqual(len(images), 1)
-        self.assertEqual(status["activeEngine"], "placeholder")
+        manager._diffusers.generate.assert_called_once()
 
     def test_manager_uses_sdcpp_when_probe_ready(self):
         from backend_service.image_runtime import ImageRuntimeManager

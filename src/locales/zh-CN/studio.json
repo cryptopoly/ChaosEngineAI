@@ -361,7 +361,12 @@
         "label": "PAB",
         "hint": "Pyramid Attention Broadcast — 在相邻步骤间复用注意力"
       }
-    }
+    },
+    "disabled": {
+      "notInstalled": null,
+      "runtimeNotReady": null
+    },
+    "disabledHint": null
   },
   "videoStudio": {
     "generateButton": "生成视频",

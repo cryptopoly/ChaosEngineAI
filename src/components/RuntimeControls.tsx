@@ -539,13 +539,11 @@ export function RuntimeControls({
           // recover. ``isIncompat`` is a hard engine mismatch (e.g.
           // TriAttention selected on MLX) — there's no install button that
           // fixes that, so showing a disabled card with an "N/A" badge just
-          // teaches the user the wrong thing. Same logic for the turbo
-          // binary on GGUF: this card's Install now builds it, but the card is
-          // hidden there. Strategies whose backing pip package isn't
-          // installed STAY visible because the modal renders an "Install"
-          // button that gets the user to ready in one click. ``native``
+          // teaches the user the wrong thing. A missing turbo binary on GGUF
+          // STAYS visible: this card's Install now builds it (D0167), as do
+          // strategies whose backing pip package isn't installed. ``native``
           // always survives (the f16 fallback every engine speaks).
-          if (strategy.id !== "native" && (isIncompat || turboMissing)) {
+          if (strategy.id !== "native" && isIncompat) {
             return null;
           }
 

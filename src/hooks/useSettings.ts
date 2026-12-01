@@ -15,6 +15,7 @@ import {
   settingsDraftFromWorkspace,
   syncStoppedBackend,
 } from "../utils";
+import { isKnownNonMacHost } from "../utils/platform";
 import type {
   ConversionResult,
   LaunchPreferences,
@@ -532,6 +533,13 @@ export function useSettings(
             return;
           }
         }
+      }
+
+      // turboquant-mlx-full runs on MLX only: on Windows and Linux TurboQuant is the turbo binary alone (D0167).
+      if (needsTurboBinary && isKnownNonMacHost(workspace?.system)) {
+        await refreshWorkspace(activeChatId || undefined);
+        finishInstallLog(strategyId, "success");
+        return;
       }
 
       addInstallLogStep(strategyId, "pip", "Install Python package", pipCommandMap[strategyId] ?? `./.venv/bin/python3 -m pip install ${pipName}`);

@@ -361,7 +361,12 @@
         "label": "PAB",
         "hint": "Pyramid Attention Broadcast, mIw Sum joj attention lo'qa'"
       }
-    }
+    },
+    "disabled": {
+      "notInstalled": null,
+      "runtimeNotReady": null
+    },
+    "disabledHint": null
   },
   "videoStudio": {
     "generateButton": "mIllogh vIH yIchenmoH",

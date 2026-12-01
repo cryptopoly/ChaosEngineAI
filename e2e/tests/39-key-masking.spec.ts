@@ -68,6 +68,8 @@ test("Settings > Integrations: snippets are masked until Reveal; Copy copies the
   await page.getByRole("tab", { name: "Integrations" }).click();
   const panel = page.locator(".panel", { hasText: "Connect external tools" }).last();
   await expect(panel.locator("pre").first()).toBeVisible();
+  // D0162: the old proxy snippet for Claude Code answered 404; Agent access above covers it.
+  await expect(panel).not.toContainText("ANTHROPIC_BASE_URL");
   await expect(panel).not.toContainText(TOKEN);
   await expect(panel).toContainText(MASKED);
   await panel.locator(".integration-card").first().getByRole("button", { name: "Copy" }).click();

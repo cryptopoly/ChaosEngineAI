@@ -1,7 +1,7 @@
 /**
  * Accelerator registry (FU-056 Phase 2).
  *
- * Source of truth for the six CUDA-side accelerators the in-app install
+ * Source of truth for the accelerators the in-app install
  * UX surfaces. Each entry pairs a stable ``id`` with the metadata that
  * downstream components need to render a "Recommended" badge, an
  * Install button, an "Installed ✓" pill, or a Boost Pack row:
@@ -31,8 +31,14 @@
  *     Windows, vLLM native on macOS). Diagnostic surfaces that show
  *     "everything" can override this to render a disabled row with
  *     an explanation.
+ *   - ``windowsUnsupported`` — the package cannot install or run on
+ *     native Windows (the backend's ``_WINDOWS_UNSUPPORTED``) and the app
+ *     has no other Windows lane for it, so its row hides there (D0160).
  *
- * Adding a 7th accelerator is one entry here + one Phase 1 capability
+ * kvpress (FU-027) has no row: the backend can install it, but nothing
+ * in the app uses it yet (D0160).
+ *
+ * Adding an accelerator is one entry here + one Phase 1 capability
  * flag + one row in ``_INSTALLABLE_PIP_PACKAGES``. No component edit.
  */
 
@@ -45,8 +51,7 @@ export type AcceleratorId =
   | "sageattention"
   | "dflash-mlx"
   | "dflash-cuda"
-  | "triattention"
-  | "kvpress";
+  | "triattention";
 
 export type PlatformGate = "cuda" | "apple-silicon" | "any";
 
@@ -75,6 +80,8 @@ export interface AcceleratorMeta {
   manualSetup?: boolean;
   /** Platforms where this can actually run. Affordances hide on the wrong platform. */
   platformGate: PlatformGate;
+  /** Cannot install or run on native Windows and has no WSL lane in the app: hidden on Windows. */
+  windowsUnsupported?: boolean;
   /** FU row in FOLLOW_UPS.md that registered or owns this accelerator. For provenance. */
   followUp: string;
   /** Optional doc link slug under ``docs/features/`` for a "Learn more" affordance. */
@@ -167,21 +174,9 @@ export const ACCELERATOR_CATALOG: ReadonlyArray<AcceleratorMeta> = [
     sizeOnDiskLabel: "~9 GB (pulls vllm; Linux or WSL2 only)",
     installMode: "async",
     platformGate: "cuda",
+    // The capability probe reads only the app's own Python, so an install inside WSL2 is not used either.
+    windowsUnsupported: true,
     followUp: "FU-003 / FU-002",
-  },
-  {
-    id: "kvpress",
-    label: "kvpress",
-    shortLabel: "KV cache compression",
-    pipPackage: "kvpress",
-    capabilityField: "kvpressAvailable",
-    versionField: "kvpressVersion",
-    speedupClaim: "8-32× KV-cache compression on long-context CUDA inference",
-    appliesTo: "CUDA — any HF transformer with KV cache",
-    sizeOnDiskLabel: "~40 MB",
-    installMode: "sync",
-    platformGate: "cuda",
-    followUp: "FU-027",
   },
 ];
 
@@ -300,6 +295,17 @@ export function isPlatformCompatible(
 }
 
 
+/** True when ``meta`` can run on ``host``: its hardware gate passes and it is
+ * not a row native Windows cannot run. Without ``host`` every row shows. */
+export function isAcceleratorShownOnHost(
+  meta: AcceleratorMeta,
+  host: Pick<SystemStats, "platform" | "arch" | "gpuVramTotalGb"> | null | undefined,
+): boolean {
+  if (!isVariantCompatibleWithHost(meta.platformGate, host)) return false;
+  return !(meta.windowsUnsupported && (host?.platform ?? "").trim().toLowerCase() === "windows");
+}
+
+
 /** The boosters patch a diffusers pipeline. MLX-native engines (mflux,
  * mlx-video), the stable-diffusion.cpp subprocess and LongLive never load
  * one, so none of them applies to those variants. */
@@ -325,6 +331,6 @@ export function getApplicableAcceleratorsForHost(
   if (!variant || !runsOnDiffusers(variant.runtime)) return [];
   return getApplicableAccelerators(variant.repo).filter((id) => {
     const meta = getAccelerator(id);
-    return meta !== undefined && isVariantCompatibleWithHost(meta.platformGate, host);
+    return meta !== undefined && isAcceleratorShownOnHost(meta, host);
   });
 }

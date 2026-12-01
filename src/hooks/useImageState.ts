@@ -144,7 +144,7 @@ export function useImageState(
   const [imageRuntimeStatus, setImageRuntimeStatus] = useState<ImageRuntimeStatus>({
     activeEngine: "placeholder",
     realGenerationAvailable: false,
-    message: "Image Studio is currently using the placeholder engine on this machine.",
+    message: "Image runtime not initialised yet.",
     missingDependencies: [],
   });
   const [imageBusyLabel, setImageBusyLabel] = useState<string | null>(null);

@@ -408,6 +408,8 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             f"(avail={available_gb:.1f} GB, pressure={pressure_percent:.0f}%).",
         )
         raise HTTPException(status_code=503, detail=localized_detail(request, refusal["message"]))
+    from backend_service.image_runtime import ImageRuntimeUnavailableError
+
     try:
         artifacts, runtime = _generate_image_artifacts(body, variant, state.image_runtime)
     except GenerationCancelled:
@@ -426,6 +428,10 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             status_code=409,
             detail=localized_detail(request, "cancelled"),
         ) from None
+    except ImageRuntimeUnavailableError as exc:
+        # No real runtime for this model: say what to install or download, and save nothing (D0166).
+        state.add_log("images", "warning", f"Image generation refused for {variant.get('name')}: {exc}")
+        raise HTTPException(status_code=409, detail=localized_detail(request, str(exc))) from None
     except Exception as exc:
         from backend_service.helpers.video_runtime_diagnostics import (
             diagnose_diffusers_lazy_import_error,

@@ -35,7 +35,6 @@ from backend_service.progress import (
 )
 from backend_service.image_runtime.device import (
     _guess_expected_device,
-    _is_cuda_torch_unavailable_error,
     _resolve_image_python as _resolve_image_python_impl,
 )
 from backend_service.image_runtime.mflux_engine import (
@@ -224,8 +223,7 @@ class DiffusersTextToImageEngine:
             )
 
         message = (
-            "Real local generation is available. Download an image model locally, then Image Studio "
-            "will use the diffusers runtime instead of the placeholder engine."
+            "Real local generation is available. Download an image model locally to generate images."
         )
         device_memory_gb: float | None = None
         try:
@@ -1120,8 +1118,7 @@ class DiffusersTextToImageEngine:
 
 
 # Repos that have no released diffusers pipeline: when their own engine fails
-# there is nothing to fall back to, and the placeholder engine would answer
-# with a fake picture instead of the error.
+# there is nothing to fall back to, so the engine's own error is raised.
 _NO_DIFFUSERS_PIPELINE: frozenset[str] = frozenset({
     "Qwen/Qwen-Image-2.1",
     "leejet/Qwen-Image-2.1-GGUF",
@@ -1147,10 +1144,13 @@ def _release_gpu_speech() -> None:
         pass
 
 
+class ImageRuntimeUnavailableError(RuntimeError):
+    """No real image runtime can run this request; the message says what to install or download."""
+
+
 class ImageRuntimeManager:
     def __init__(self) -> None:
         self._lock = RLock()
-        self._placeholder = PlaceholderImageEngine()
         self._diffusers = DiffusersTextToImageEngine()
         self._mflux = MfluxImageEngine()
         # FU-008 image subset: sd.cpp engine. Wired lazily so the import
@@ -1272,43 +1272,14 @@ class ImageRuntimeManager:
 
         status = self._diffusers.probe()
         if status.realGenerationAvailable:
-            try:
-                images = _MODEL_THREAD.run(self._diffusers.generate, config)
-                result_status = self._diffusers.probe().to_dict()
-                if _mflux_fallback_note:
-                    result_status["message"] = (
-                        f"{_mflux_fallback_note} {result_status.get('message', '')}".strip()
-                    )
-                return images, result_status
-            except Exception as exc:
-                # A Nunchaku row that cannot load says why; a placeholder picture would read as success.
-                if _is_cuda_torch_unavailable_error(exc) or config.nunchakuRepo:
-                    raise
-                fallback_note = (
-                    "The diffusers runtime failed, so ChaosEngineAI fell back to the placeholder engine for this run. "
-                    f"Details: {exc}"
+            # A failure goes back to the caller: a placeholder picture in the Gallery would read as success (D0166).
+            images = _MODEL_THREAD.run(self._diffusers.generate, config)
+            result_status = self._diffusers.probe().to_dict()
+            if _mflux_fallback_note:
+                result_status["message"] = (
+                    f"{_mflux_fallback_note} {result_status.get('message', '')}".strip()
                 )
-                fallback_status = ImageRuntimeStatus(
-                    activeEngine="placeholder",
-                    realGenerationAvailable=False,
-                    device=status.device,
-                    pythonExecutable=status.pythonExecutable,
-                    missingDependencies=[],
-                    loadedModelRepo=status.loadedModelRepo,
-                    message=fallback_note,
-                    # Preserve the +cpu / missing-torch warning across
-                    # the demotion. Without this the Studio's "GPU
-                    # acceleration not active" banner disappears the
-                    # moment generation fails, leaving only "Install
-                    # GPU runtime" -- which is the wrong remedy when
-                    # torch IS installed (just CPU-only). Recompute
-                    # rather than copying ``status.torchInstallWarning``
-                    # so the message reflects current disk state, not
-                    # what the probe saw at preload time.
-                    torchInstallWarning=_torch_install_warning(),
-                )
-                return self._placeholder.generate(config, runtime_note=fallback_note), fallback_status.to_dict()
+            return images, result_status
 
-        if config.nunchakuRepo:
-            raise RuntimeError(status.message)
-        return self._placeholder.generate(config, runtime_note=status.message), status.to_dict()
+        # No real runtime: refuse with the reason instead of saving a placeholder picture (D0166).
+        raise ImageRuntimeUnavailableError(status.message)

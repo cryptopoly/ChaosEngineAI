@@ -529,9 +529,22 @@ export function ImageStudioTab({
       ? "safe"
       : imageSafety.riskLevel;
   const imageGenerateBlockedByDanger = dangerBlocked(imageSafety.riskLevel, dangerOverrideAck);
+  // No real model or runtime: Generate stays off and says why, as in Video Studio (the backend refuses too).
+  const imageNotReadyReason: string | null = !selectedImageVariant || imageBusy
+    ? null
+    : !(selectedImageVariant.availableLocally || selectedImageDownloadComplete)
+      ? t("imageStudio.disabled.notInstalled", {
+          defaultValue: "{name} is not installed locally yet. Download it from Images > Models.",
+          name: selectedImageVariant.name,
+        })
+      : variantEngine !== "mflux" && variantEngine !== "sdcpp" && !imageRuntimeStatus.realGenerationAvailable
+        ? (imageRuntimeStatus.message || t("imageStudio.disabled.runtimeNotReady", { defaultValue: "Image runtime is not ready." }))
+        : null;
   const imageGenerateDisabled =
-    imageBusy || !selectedImageVariant || imageGenerateBlockedByDanger;
-  const imageGenerateTitle = imageGenerateBlockedByDanger
+    imageBusy || !selectedImageVariant || imageGenerateBlockedByDanger || imageNotReadyReason !== null;
+  const imageGenerateTitle = imageNotReadyReason
+    ? imageNotReadyReason
+    : imageGenerateBlockedByDanger
     ? t("imageStudio.generateTitle.dangerBlocked", {
         defaultValue: "Danger-level configuration — tick the acknowledgement in the run estimate to proceed.",
       })
@@ -1095,6 +1108,13 @@ export function ImageStudioTab({
               <p className="busy-indicator" role="status"><span className="busy-dot" />{imageBusyLabel}</p>
             ) : null}
           </div>
+
+          {imageNotReadyReason ? (
+            <p className="muted-text">{t("imageStudio.disabledHint", {
+              defaultValue: "Generate disabled: {reason}",
+              reason: imageNotReadyReason,
+            })}</p>
+          ) : null}
 
           <div className="studio-shell__options">
             <Disclosure id="options" title={t("disclosure.options", { defaultValue: "Options" })} summary={optionsSummary}>

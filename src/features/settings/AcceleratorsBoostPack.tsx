@@ -2,11 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AcceleratorCard } from "../../components/AcceleratorCard";
-import { ACCELERATOR_CATALOG } from "../../components/acceleratorCatalog";
+import { ACCELERATOR_CATALOG, isAcceleratorShownOnHost } from "../../components/acceleratorCatalog";
 import { installPipPackage, refreshCapabilities } from "../../api";
 import type { NativeBackendStatus } from "../../types/server";
 import type { SystemStats } from "../../types/system";
-import { isVariantCompatibleWithHost } from "../../utils/platform";
 
 /**
  * The Diagnostics tab's "Boost Pack" section (FU-056 Phase 6).
@@ -136,8 +135,8 @@ export function AcceleratorsBoostPack({ backendOnline, hostSystem }: Accelerator
     [installStates, probe, t],
   );
 
-  // Catalog order, minus the rows this host's hardware cannot run.
-  const rows = ACCELERATOR_CATALOG.filter((meta) => isVariantCompatibleWithHost(meta.platformGate, hostSystem));
+  // Catalog order, minus the rows this host cannot run (hardware, or native Windows).
+  const rows = ACCELERATOR_CATALOG.filter((meta) => isAcceleratorShownOnHost(meta, hostSystem));
 
   return (
     <section className="accelerators-boost-pack" style={{ marginTop: 18 }}>

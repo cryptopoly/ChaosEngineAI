@@ -187,6 +187,8 @@ class DiffusersVideoEngine:
                     "Click Install GPU runtime to install the full bundle."
                 ),
                 loadedModelRepo=self._loaded_repo,
+                # nvidia-smi / sysctl, no torch, so the Studio's fit check sees the real card before the install.
+                deviceMemoryGb=_detect_device_memory_gb(None),
             )
 
         if missing_output and missing_model:

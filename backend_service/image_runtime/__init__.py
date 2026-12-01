@@ -143,6 +143,16 @@ WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 
 
 
+def _placeholder_device_memory_gb() -> float | None:
+    """Total GPU (or unified) memory without importing torch, for the status of a runtime not installed yet."""
+    try:
+        from backend_service.helpers.gpu import get_device_vram_total_gb
+
+        return get_device_vram_total_gb()
+    except Exception:  # noqa: BLE001 - best effort; the Studio falls back to its default
+        return None
+
+
 class DiffusersTextToImageEngine:
     runtime_label = "Diffusers local engine"
 
@@ -207,6 +217,9 @@ class DiffusersTextToImageEngine:
                 pythonExecutable=_resolve_image_python(),
                 message=message,
                 loadedModelRepo=self._loaded_repo,
+                # nvidia-smi / sysctl, no torch: without it the Studio's fit check assumed a 12 GB GPU and told a
+                # new user on a 24 GB card that FLUX would crash the backend.
+                deviceMemoryGb=_placeholder_device_memory_gb(),
                 torchInstallWarning=_torch_install_warning(),
             )
 

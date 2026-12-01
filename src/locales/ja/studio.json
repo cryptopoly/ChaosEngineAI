@@ -3209,7 +3209,8 @@
       "button": "インストール（約 {size} MB）",
       "retry": "もう一度インストールする",
       "failed": "インストールに失敗しました: {error}",
-      "unknownError": "理由は示されませんでした。"
+      "unknownError": "理由は示されませんでした。",
+      "needsGpuRuntime": null
     },
     "source": {
       "label": "動画",

@@ -3209,7 +3209,8 @@
       "button": "설치(약 {size} MB)",
       "retry": "설치 다시 시도",
       "failed": "설치에 실패했습니다: {error}",
-      "unknownError": "이유가 제공되지 않았습니다."
+      "unknownError": "이유가 제공되지 않았습니다.",
+      "needsGpuRuntime": null
     },
     "source": {
       "label": "비디오",

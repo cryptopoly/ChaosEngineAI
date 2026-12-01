@@ -3209,7 +3209,8 @@
       "button": null,
       "retry": null,
       "failed": null,
-      "unknownError": null
+      "unknownError": null,
+      "needsGpuRuntime": null
     },
     "source": {
       "label": null,

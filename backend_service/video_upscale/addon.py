@@ -154,10 +154,25 @@ def disk_mb() -> float:
     return round(sum(path.stat().st_size for path in root.rglob("*") if path.is_file()) / 1e6, 1)
 
 
+def needs_gpu_runtime() -> bool:
+    """True while torch is missing: the models run on the GPU runtime's torch, so the add-on alone cannot work."""
+    import importlib.util  # noqa: PLC0415
+
+    try:
+        return importlib.util.find_spec("torch") is None
+    except (ImportError, ValueError):
+        return True
+
+
+NEEDS_GPU_RUNTIME = ("The video upscaler runs on the GPU runtime. Click Install GPU runtime in Image Studio or "
+                     "Video Studio first, then install the upscaler.")
+
+
 def status() -> dict[str, Any]:
     seen = _seen_hashes()
     return {
         "installed": installed(),
+        "needsGpuRuntime": needs_gpu_runtime(),
         "packagesInstalled": site_installed(),
         "folder": str(addon_dir()),
         "diskMb": disk_mb(),

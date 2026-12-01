@@ -3209,7 +3209,8 @@
       "button": "Instalar (cerca de {size} MB)",
       "retry": "Tentar a instalação de novo",
       "failed": "A instalação falhou: {error}",
-      "unknownError": "Nenhum motivo foi informado."
+      "unknownError": "Nenhum motivo foi informado.",
+      "needsGpuRuntime": null
     },
     "source": {
       "label": "Vídeo",

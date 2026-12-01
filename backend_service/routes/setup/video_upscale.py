@@ -77,6 +77,8 @@ def install_video_upscale(body: InstallRequest | None = None) -> dict[str, Any]:
     unknown = [model for model in models if find_model(model) is None]
     if unknown:
         raise HTTPException(status_code=400, detail=f"Unknown video upscale model: {', '.join(unknown)}")
+    if addon.needs_gpu_runtime():
+        raise HTTPException(status_code=409, detail=addon.NEEDS_GPU_RUNTIME)
     with _JOB.lock:
         if not (_JOB.thread is not None and _JOB.thread.is_alive()):
             _JOB.phase, _JOB.error, _JOB.models = "packages", None, models

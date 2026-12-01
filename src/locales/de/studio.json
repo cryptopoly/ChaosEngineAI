@@ -3209,7 +3209,8 @@
       "button": "Installieren (etwa {size} MB)",
       "retry": "Installation erneut versuchen",
       "failed": "Die Installation ist fehlgeschlagen: {error}",
-      "unknownError": "Es wurde kein Grund genannt."
+      "unknownError": "Es wurde kein Grund genannt.",
+      "needsGpuRuntime": null
     },
     "source": {
       "label": "Video",

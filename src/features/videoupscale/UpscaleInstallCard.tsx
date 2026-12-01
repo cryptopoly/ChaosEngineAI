@@ -45,7 +45,14 @@ export function UpscaleInstallCard({ status, licence, licenceNote, requestError,
           {t("videoUpscale.install.licence", { defaultValue: "Model licence: {licence}.", licence })}
         </p>
       ) : null}
-      {running ? (
+      {status.needsGpuRuntime && !running ? (
+        <p className="caution-text" role="note">
+          {t("videoUpscale.install.needsGpuRuntime", {
+            defaultValue:
+              "The upscaler runs on the GPU runtime. Click Install GPU runtime in Image Studio or Video Studio first, then come back here.",
+          })}
+        </p>
+      ) : running ? (
         <div className="video-upscale-install__progress">
           <progress max={3} value={step} aria-label={phaseText} />
           <span className="muted-text">

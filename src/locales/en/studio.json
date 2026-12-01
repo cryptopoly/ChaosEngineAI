@@ -3209,7 +3209,8 @@
       "button": "Install (about {size} MB)",
       "retry": "Try the install again",
       "failed": "The install failed: {error}",
-      "unknownError": "No reason was given."
+      "unknownError": "No reason was given.",
+      "needsGpuRuntime": "The upscaler runs on the GPU runtime. Click Install GPU runtime in Image Studio or Video Studio first, then come back here."
     },
     "source": {
       "label": "Video",

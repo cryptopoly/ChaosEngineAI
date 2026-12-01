@@ -188,6 +188,16 @@ class RouteTests(_Home):
     def test_unknown_model_is_refused(self) -> None:
         self.assertEqual(self.client.post("/api/setup/install-video-upscale", json={"models": ["x"]}).status_code, 400)
 
+    def test_without_the_gpu_runtime_the_install_is_refused_and_the_status_says_so(self) -> None:
+        """Without torch the install downloaded everything and then failed its check ("No module named 'torch'")."""
+        with mock.patch.object(addon, "needs_gpu_runtime", return_value=True), \
+                mock.patch.object(addon, "install") as install:
+            self.assertTrue(self.client.get("/api/setup/video-upscale/status").json()["needsGpuRuntime"])
+            res = self.client.post("/api/setup/install-video-upscale")
+        self.assertEqual(res.status_code, 409)
+        self.assertIn("Install GPU runtime", res.json()["detail"])
+        install.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

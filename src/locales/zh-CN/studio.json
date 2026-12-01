@@ -3209,7 +3209,8 @@
       "button": "安装（约 {size} MB）",
       "retry": "重试安装",
       "failed": "安装失败：{error}",
-      "unknownError": "未给出原因。"
+      "unknownError": "未给出原因。",
+      "needsGpuRuntime": null
     },
     "source": {
       "label": "视频",

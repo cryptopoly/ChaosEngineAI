@@ -211,6 +211,15 @@ describe("install card", () => {
     expect(failed).toContain("The install failed: No network");
     expect(failed).toContain("Try the install again");
   });
+
+  it("without the GPU runtime it points there and offers no Install that cannot succeed", () => {
+    const html = renderToStaticMarkup(
+      <UpscaleInstallCard status={addon({ needsGpuRuntime: true })} licence={null} licenceNote={null}
+        requestError={null} onInstall={noop} />,
+    );
+    expect(html).toContain("Click Install GPU runtime in Image Studio or Video Studio first");
+    expect(html).not.toContain("Install (about");
+  });
 });
 
 describe("job card", () => {

@@ -3209,7 +3209,8 @@
       "button": "Установить (около {size} МБ)",
       "retry": "Повторить установку",
       "failed": "Установка не удалась: {error}",
-      "unknownError": "Причина не указана."
+      "unknownError": "Причина не указана.",
+      "needsGpuRuntime": null
     },
     "source": {
       "label": "Видео",

@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from backend_service.helpers.homebrew_path import with_homebrew_path
 from backend_service.i18n import localized_detail
 
 from backend_service.routes.setup._gpu_pins import constraint_flags, pinned_names
@@ -329,7 +330,7 @@ def install_pip_package(request: Request, body: InstallPackageRequest) -> dict[s
     if body.package == "mlx-video" and extras_dir is not None:
         cleaned_mlx_metadata.extend(_cleanup_mlx_video_shadow_metadata(extras_dir))
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=with_homebrew_path())
         output = (result.stdout + "\n" + result.stderr).strip()
         ok = result.returncode == 0
     except subprocess.TimeoutExpired:
@@ -382,7 +383,8 @@ def install_system_package(request: Request, body: InstallPackageRequest) -> dic
 
     state.add_log("server", "info", f"Installing system package: {' '.join(cmd_template)}")
     try:
-        result = subprocess.run(cmd_template, capture_output=True, text=True, timeout=600)
+        # A Finder-opened Mac app has no Homebrew on PATH: ``brew`` and the turbo builder's cmake (D0156).
+        result = subprocess.run(cmd_template, capture_output=True, text=True, timeout=600, env=with_homebrew_path())
         output = (result.stdout + "\n" + result.stderr).strip()
         ok = result.returncode == 0
     except FileNotFoundError:

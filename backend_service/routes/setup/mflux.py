@@ -106,6 +106,7 @@ def _apple_silicon() -> bool:
 
 def _job_worker() -> None:
     """Run install-mflux.sh and stream its output into the job state."""
+    from backend_service.helpers.homebrew_path import with_homebrew_path
     from backend_service.inference._utils import _isolated_child_env
 
     job = _JOB
@@ -142,7 +143,7 @@ def _job_worker() -> None:
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
-            env=_isolated_child_env(),
+            env=with_homebrew_path(_isolated_child_env()),
         )
 
         for raw_line in proc.stdout:  # type: ignore[union-attr]

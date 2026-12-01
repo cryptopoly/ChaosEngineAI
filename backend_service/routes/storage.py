@@ -163,7 +163,9 @@ def storage_settings(request: Request) -> dict[str, Any]:
     """
     state = request.app.state.chaosengine
     configured = str(state.settings.get("hfCachePath") or "").strip()
-    effective = _effective_hf_home(configured)
+    # What this process writes to (HF_HOME or the default), not the saved path: a saved path applies only after a
+    # restart, and showing it as the current location hid the restart button and the move source.
+    effective = _effective_hf_home(None)
     hub_dir = _hub_tree(effective)
     # Live HF_HUB_CACHE wins over our computed hub path — the backend helper
     # respects env overrides even when HF_HOME is unset.

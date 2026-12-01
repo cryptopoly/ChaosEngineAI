@@ -55,6 +55,19 @@ class PartialSettingsUpdateTests(unittest.TestCase):
             self.assertIs(response.json()["restartRequired"], True)
             self.assertEqual(client.patch("/api/settings", json={"dataDirectory": "relative/data"}).status_code, 400)
 
+    def test_a_saved_cache_path_is_not_shown_as_the_current_location_before_a_restart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            client, _ = self._client(Path(tmp) / "settings.json")
+            running = Path(tmp) / "running-hf"
+            saved = Path(tmp) / "new-hf"
+            env = {"HF_HOME": str(running), "HF_HUB_CACHE": "", "HUGGINGFACE_HUB_CACHE": ""}
+            with mock.patch.dict("os.environ", env):
+                self.assertEqual(client.post("/api/settings/storage", json={"hfCachePath": str(saved)}).status_code, 200)
+                snapshot = client.get("/api/settings/storage").json()
+            self.assertEqual(snapshot["configuredPath"], str(saved.resolve()))
+            self.assertEqual(snapshot["effectivePath"], str(running.resolve()))
+            self.assertEqual(snapshot["effectiveHubPath"], str((running / "hub").resolve()))
+
     def test_favourites_in_the_file_are_cleaned_on_load(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "settings.json"

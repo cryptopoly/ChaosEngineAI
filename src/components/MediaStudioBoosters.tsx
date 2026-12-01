@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AcceleratorCard } from "./AcceleratorCard";
+import { AcceleratorCard, readInstalled } from "./AcceleratorCard";
 import {
   type AcceleratorId,
   getAccelerator,
@@ -136,16 +136,20 @@ export function MediaStudioBoosters({
     }
   }, [installStates]);
 
-  const applicable: AcceleratorId[] = getApplicableAcceleratorsForHost(selectedVariant, hostSystem);
-
-  if (applicable.length === 0) return null;
-
   // Merge parent caps with the local install overlay. The overlay
   // wins per-field so a freshly-installed accelerator's flag flips
   // green even before the parent re-fetches the workspace.
   const mergedCaps: NativeBackendStatus | null = localCaps
     ? { ...(nativeBackends ?? {}), ...localCaps } as NativeBackendStatus
     : (nativeBackends ?? null);
+
+  // A booster the app cannot install is noise in a Studio until it is there.
+  const applicable: AcceleratorId[] = getApplicableAcceleratorsForHost(selectedVariant, hostSystem).filter((id) => {
+    const meta = getAccelerator(id);
+    return meta !== undefined && (!meta.manualSetup || readInstalled(meta, mergedCaps));
+  });
+
+  if (applicable.length === 0) return null;
 
   return (
     <section className="media-studio-boosters">

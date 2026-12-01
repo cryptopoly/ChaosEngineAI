@@ -1525,6 +1525,7 @@
     "requires": "Requiert : {platform}",
     "appliesTo": "S'applique à :",
     "backgroundInstall": "Installation en arrière-plan",
+    "manualSetup": null,
     "quickInstall": "Installation rapide",
     "installFailureOutput": "Échec de l'installation — afficher la sortie",
     "installOutput": "Sortie de l'installation"

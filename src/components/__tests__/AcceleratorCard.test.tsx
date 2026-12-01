@@ -117,3 +117,12 @@ describe("actionLabelFor", () => {
     ).toBe("Install (background)");
   });
 });
+
+describe("boosters the app cannot install", () => {
+  it.each(["nunchaku", "sageattention"])("offers no Install button for %s", (id) => {
+    const meta = getAccelerator(id)!;
+    expect(meta.manualSetup).toBe(true);
+    expect(actionLabelFor({ installed: false, installing: false, hasError: false, installMode: meta.installMode,
+      manualSetup: meta.manualSetup })).toBeNull();
+  });
+});

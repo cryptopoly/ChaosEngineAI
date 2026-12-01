@@ -1525,6 +1525,7 @@
     "requires": "poQ: {platform}",
     "appliesTo": "Qap:",
     "backgroundInstall": "'emDaq jom",
+    "manualSetup": null,
     "quickInstall": "nom jom",
     "installFailureOutput": "jom luj; ngoD yIcha'",
     "installOutput": "jom ngoD"

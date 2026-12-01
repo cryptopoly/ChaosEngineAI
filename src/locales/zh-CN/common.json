@@ -1525,6 +1525,7 @@
     "requires": "需要：{platform}",
     "appliesTo": "适用于：",
     "backgroundInstall": "后台安装",
+    "manualSetup": null,
     "quickInstall": "快速安装",
     "installFailureOutput": "安装失败 — 显示输出",
     "installOutput": "安装输出"

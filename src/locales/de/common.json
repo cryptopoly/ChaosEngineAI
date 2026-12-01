@@ -1525,6 +1525,7 @@
     "requires": "Erfordert: {platform}",
     "appliesTo": "Gilt für:",
     "backgroundInstall": "Installation im Hintergrund",
+    "manualSetup": null,
     "quickInstall": "Schnellinstallation",
     "installFailureOutput": "Installation fehlgeschlagen — Ausgabe anzeigen",
     "installOutput": "Installationsausgabe"

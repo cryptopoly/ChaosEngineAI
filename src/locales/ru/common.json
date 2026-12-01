@@ -1525,6 +1525,7 @@
     "requires": "Требует: {platform}",
     "appliesTo": "Применимо к:",
     "backgroundInstall": "Установка в фоне",
+    "manualSetup": null,
     "quickInstall": "Быстрая установка",
     "installFailureOutput": "Сбой установки — показать вывод",
     "installOutput": "Вывод установки"

@@ -118,8 +118,9 @@ export function actionLabelFor(args: {
   installing: boolean;
   hasError: boolean;
   installMode: AcceleratorMeta["installMode"];
+  manualSetup?: boolean;
 }): string | null {
-  if (args.installed) return null;
+  if (args.installed || args.manualSetup) return null;
   if (args.installing) return i18next.t("common:acceleratorCard.installing", { defaultValue: "Installing…" });
   if (args.hasError) return i18next.t("common:acceleratorCard.retry", { defaultValue: "Retry" });
   return args.installMode === "async"
@@ -201,7 +202,9 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
     installing,
     hasError: Boolean(installError),
     installMode: meta.installMode,
+    manualSetup: meta.manualSetup,
   });
+  const manualLabel = t("acceleratorCard.manualSetup", { defaultValue: "Manual setup" });
 
   if (variant === "pill") {
     return (
@@ -217,7 +220,7 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
           {installed ? <CheckIcon width={12} height={12} /> : <BoltIcon width={12} height={12} />}{" "}
           {meta.shortLabel}
         </span>
-        {!installed && !readOnly && (
+        {!installed && !readOnly && actionLabel && (
           <button
             type="button"
             className="accelerator-card-action accelerator-card-action-pill"
@@ -249,7 +252,9 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
         </td>
         <td className="accelerator-card-row-size">{meta.sizeOnDiskLabel}</td>
         <td className="accelerator-card-row-platform">{platformLabel(meta.platformGate)}</td>
-        <td className="accelerator-card-row-status">{statusBadge}</td>
+        <td className="accelerator-card-row-status">
+          {statusBadge ?? (meta.manualSetup ? <span className="muted-text">{manualLabel}</span> : null)}
+        </td>
         <td className="accelerator-card-row-action">
           {!readOnly && actionLabel && (
             <button
@@ -313,7 +318,9 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
         <span className="accelerator-card-meta-item">{meta.sizeOnDiskLabel}</span>
         <span className="accelerator-card-meta-item">{platformLabel(meta.platformGate)}</span>
         <span className="accelerator-card-meta-item">
-          {meta.installMode === "async"
+          {meta.manualSetup
+            ? manualLabel
+            : meta.installMode === "async"
             ? t("acceleratorCard.backgroundInstall", { defaultValue: "Background install" })
             : t("acceleratorCard.quickInstall", { defaultValue: "Quick install" })}
         </span>

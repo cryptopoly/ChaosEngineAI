@@ -1525,6 +1525,7 @@
     "requires": "Requires: {platform}",
     "appliesTo": "Applies to:",
     "backgroundInstall": "Background install",
+    "manualSetup": "Manual setup",
     "quickInstall": "Quick install",
     "installFailureOutput": "Install failure — show output",
     "installOutput": "Install output"

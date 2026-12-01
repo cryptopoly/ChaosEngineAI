@@ -10,8 +10,8 @@
  *     Must match a key in the backend's ``_INSTALLABLE_PIP_PACKAGES``
  *     allow-list ([backend_service/routes/setup/__init__.py]) — or in
  *     ``_MANUAL_INSTALL_MESSAGES`` for packages with no usable PyPI
- *     release (nunchaku, sageattention), where the endpoint answers 400
- *     with build/wheel instructions that the Install button surfaces.
+ *     release (nunchaku, sageattention; ``manualSetup``), where the endpoint
+ *     answers 400 with build/wheel instructions.
  *   - ``capabilityField`` / ``versionField`` — the ``NativeBackendStatus``
  *     keys to read for installed state + display version. Wired in
  *     FU-056 Phase 1 on the backend.
@@ -70,6 +70,9 @@ export interface AcceleratorMeta {
   sizeOnDiskLabel: string;
   /** ``sync`` = one HTTP call held open; ``async`` = background job + status poll. */
   installMode: "sync" | "async";
+  /** No PyPI release the app can install: it takes a build or a hand-picked wheel, so no Install button is
+   * offered and the Studios leave the card out until it is there. */
+  manualSetup?: boolean;
   /** Platforms where this can actually run. Affordances hide on the wrong platform. */
   platformGate: PlatformGate;
   /** FU row in FOLLOW_UPS.md that registered or owns this accelerator. For provenance. */
@@ -90,6 +93,7 @@ export const ACCELERATOR_CATALOG: ReadonlyArray<AcceleratorMeta> = [
     appliesTo: "FLUX.1, SD3.5, Qwen-Image, SANA, PixArt-Σ",
     sizeOnDiskLabel: "~50 MB",
     installMode: "sync",
+    manualSetup: true,
     platformGate: "cuda",
     followUp: "FU-023",
   },
@@ -104,6 +108,7 @@ export const ACCELERATOR_CATALOG: ReadonlyArray<AcceleratorMeta> = [
     appliesTo: "Any CUDA DiT image / video pipeline",
     sizeOnDiskLabel: "~30 MB",
     installMode: "sync",
+    manualSetup: true,
     platformGate: "cuda",
     followUp: "FU-016",
   },

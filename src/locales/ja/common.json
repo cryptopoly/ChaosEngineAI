@@ -1525,6 +1525,7 @@
     "requires": "必須: {platform}",
     "appliesTo": "対象:",
     "backgroundInstall": "バックグラウンドインストール",
+    "manualSetup": null,
     "quickInstall": "クイックインストール",
     "installFailureOutput": "インストール失敗 — 出力を表示",
     "installOutput": "インストール出力"

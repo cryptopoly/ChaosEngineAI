@@ -1525,6 +1525,7 @@
     "requires": "필요: {platform}",
     "appliesTo": "적용 대상:",
     "backgroundInstall": "백그라운드 설치",
+    "manualSetup": null,
     "quickInstall": "빠른 설치",
     "installFailureOutput": "설치 실패 — 출력 보기",
     "installOutput": "설치 출력"

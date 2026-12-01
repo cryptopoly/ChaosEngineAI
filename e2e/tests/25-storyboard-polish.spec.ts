@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
 import { test, expect } from "./fixtures";
@@ -6,7 +6,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { API_BASE, RUN_HOME, TOKEN, goToProjects, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
 
 // Storyboard 0.10 screens that need no model: the Plan tab with no chat model, the sample film (template and
-// API), Keep for final with Undo, the take Compare dialog, the Play film (rough cut) dialog and its keys, and the
+// API), Choose for final (Keep for final before f9c32b19) with Undo, the take Compare dialog, the Play film (rough cut) dialog and its keys, and the
 // Cast tab's style card and brand kit. The run's backend has a fresh HOME, so no chat, image or video model is
 // installed; the sample film brings its own stills and clips.
 
@@ -70,6 +70,18 @@ function bandsPng(): string {
 
 const shotCard = (page: Page, n: number) => page.locator("article.shot-card").nth(n - 1);
 
+/** Mark the active take of the first shot as a draft in the project file, as a draft pass would have saved it. */
+function markFirstTakeDraft(id: string): void {
+  const rel = (readdirSync(RUN_HOME, { recursive: true }) as string[]).find((p) => p.endsWith(path.join(id, "project.json")));
+  if (!rel) throw new Error(`project.json of ${id} not found under the run home`);
+  const file = path.join(RUN_HOME, rel);
+  const data = JSON.parse(readFileSync(file, "utf8"));
+  const shot = data.shots[0];
+  const take = shot.takes.find((t: { id: string }) => t.id === shot.activeTake);
+  take.renderPass = "draft";
+  writeFileSync(file, JSON.stringify(data));
+}
+
 test("Plan tab with no chat model installed: the callout, and Propose waits for a brief and a model", async ({ page, request }) => {
   const created = await api(request, "/api/storyboard/projects", { name: "Plan without a model" });
   expect(created.project.shots).toHaveLength(0);
@@ -97,10 +109,13 @@ test("the Sample film template copies a finished four-shot project", async ({ pa
   await expect(page.getByText(/^4 shots · /)).toBeVisible();
 });
 
-test("Keep for final, and Undo takes it back", async ({ page, request }) => {
-  await api(request, "/api/storyboard/sample", { name: "Keep check" });
+test("Choose for final, and Undo takes it back", async ({ page, request }) => {
+  // Choose for final is offered on a draft take only (f9c32b19): the sample's takes are final ones, so the imported
+  // take is marked as a draft, as a draft pass would save it.
+  const sample = await sampleWithTwoTakes(request, "Keep check");
+  markFirstTakeDraft(sample.project.id);
   await openProject(page, "Keep check", "Storyboard");
-  const keep = shotCard(page, 1).getByRole("button", { name: "Keep for final" });
+  const keep = shotCard(page, 1).getByRole("button", { name: "Choose for final" });
   await expect(keep).toHaveAttribute("aria-pressed", "false");
   await keep.click();
   await expect(keep).toHaveAttribute("aria-pressed", "true");

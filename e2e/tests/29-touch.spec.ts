@@ -46,7 +46,9 @@ test.describe("touch screen", () => {
       return settled;
     }, { intervals: [300] }).toBe(true);
     const box = (await page.locator(".board-viewport").boundingBox())!;
-    const y = box.y + box.height - 40; // below the cards: the empty board
+    // Below the cards: the empty board, inside the window (the stage rail above the tabs pushes the board's foot out
+    // of view at 900 px).
+    const y = Math.min(box.y + box.height, 900) - 60;
     const before = await planeOffset(page);
     await twoFingers(page, [[box.x + 300, y], [box.x + 400, y]], [[box.x + 380, y - 30], [box.x + 480, y - 30]]);
     await expect(zoom).toHaveText(`${start}%`);

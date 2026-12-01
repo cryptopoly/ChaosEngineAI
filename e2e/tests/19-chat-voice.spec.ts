@@ -7,9 +7,10 @@ import { ADA, mockVoiceApi, silentWavBase64 } from "./voiceMocks";
 
 // D-67 W6 / D-72: any voice in Chat read-aloud and calls. No model and no speech runs: the voice API is mocked
 // (voiceMocks.ts), the chat reply is a scripted stream (as in spec 18) and /api/voice/speak/stream is answered here.
-// Covers: Use for > Chat read-aloud and Voice calls on a natural voice with its measured cost, a cloned voice refused
-// for calls, the read-aloud request body carrying the preset voice, the speech bar naming the voice with the fallback
-// note, and Chat's Voice popover (D-73) naming the voices with Change pointing at Voices.
+// Covers: a natural voice's measured chat cost on the voice list, Chat's Voice popover (D-73; the chat voices moved
+// there from Voices on purpose in 15723877, D0142) setting it as the read-aloud voice and a quick voice for calls with a
+// cloned voice refused for calls, the read-aloud request body carrying the preset voice, and the speech bar naming the
+// voice with the fallback note.
 
 const BOTH_CUSTOM = ["qwen3-tts-0.6b", "qwen3-tts-custom-0.6b", "qwen3-tts-custom-1.7b"];
 
@@ -58,35 +59,35 @@ async function mockLoadedModel(page: Page): Promise<() => Record<string, unknown
   return () => runtime;
 }
 
-test("a natural voice can be the chat voice and the call voice, with its measured cost; a cloned voice is refused for calls", async ({ page }) => {
+test("a natural voice (its measured cost on the voice list) can be the chat voice and a quick one the call voice; a cloned voice is refused for calls", async ({ page }) => {
   const seen = await mockVoiceApi(page, { clones: [ADA], installed: BOTH_CUSTOM });
   await goTo(page, "Voice", "Studio");
-  await page.getByRole("tab", { name: "Voices" }).click();
+  await page.getByRole("tab", { name: "Clone a voice" }).click();
   const rows = page.locator(".voice-list__row");
-  const ryan = rows.filter({ hasText: "Ryan" });
-  const ada = rows.filter({ hasText: "Ada" });
-  await expect(ryan.getByText("first audio 1.3 s (4.1 s cold), 3.51 GB")).toBeVisible();
-  await ryan.getByText("Use for…").click();
-  await ryan.getByRole("menuitemradio", { name: /^Chat read-aloud/ }).click();
-  await expect.poll(() => seen.ttsVoices).toEqual(["qwen3:Ryan"]);
-  await expect(ryan.locator(".badge", { hasText: /^Chat$/ })).toBeVisible();
-  await ada.getByText("Use for…").click();
-  await expect(ada.getByRole("menuitemradio", { name: /^Voice calls/ })).toBeDisabled();
-  await expect(ada.getByRole("menuitemradio", { name: /^Chat read-aloud/ })).toBeEnabled();
-  await ada.getByText("Use for…").click();
-  const heart = rows.filter({ hasText: "Heart" }).first();
-  await heart.getByText("Use for…").click();
-  await heart.getByRole("menuitemradio", { name: /^Voice calls/ }).click();
-  await expect.poll(() => seen.callVoices).toEqual(["af_heart"]);
-  await expect(heart.locator(".badge", { hasText: /^Calls$/ })).toBeVisible();
+  await expect(rows.filter({ hasText: "Ryan" }).getByText("first audio 1.3 s (4.1 s cold), 3.51 GB")).toBeVisible();
 
-  // The main-voices strip names both, with the measured first-words time.
-  const strip = page.locator(".voice-main");
-  await expect(strip.locator('[data-use="read"]')).toContainText("Ryan");
-  await expect(strip.locator('[data-use="read"]')).toContainText("First words after 1.3 s.");
-  await expect(strip.locator('[data-use="call"]')).toContainText("Heart");
+  await goTo(page, "Chat", "Chat");
+  await page.locator(".voice-popover__button").click();
+  const popover = page.locator(".voice-popover__panel");
+  const line = (what: string) => popover.locator(".voice-popover__line", { has: page.locator(".voice-popover__what", { hasText: new RegExp(`^${what}$`) }) });
+  await popover.getByRole("button", { name: "Change Read-aloud" }).click();
+  const read = page.getByRole("dialog", { name: "Choose the voice that reads Chat replies" });
+  // A cloned voice may read aloud (listed under Recommended and Cloned).
+  await expect(read.getByRole("radio", { name: /^Ada\b/ }).first()).toBeVisible();
+  await read.getByRole("radio", { name: /^Ryan/ }).first().click();
+  await expect.poll(() => seen.ttsVoices).toEqual(["qwen3:Ryan"]);
+  await expect(line("Read-aloud")).toContainText("Ryan");
+  await expect(line("Read-aloud")).toContainText("Natural");
+
+  await popover.getByRole("button", { name: "Change Calls" }).click();
+  const call = page.getByRole("dialog", { name: "Choose the voice for calls" });
+  await expect(call).toBeVisible();
+  await expect(call.getByRole("radio", { name: /^Ada\b/ })).toHaveCount(0);
+  await call.locator(".voice-picker__group--quick").getByRole("radio", { name: /^Heart/ }).click();
+  await expect.poll(() => seen.callVoices).toEqual(["af_heart"]);
+  await expect(line("Calls")).toContainText("Heart");
   mkdirSync(SHOTS_DIR, { recursive: true });
-  await strip.screenshot({ path: path.join(SHOTS_DIR, "voice-main-voices.png") });
+  await popover.screenshot({ path: path.join(SHOTS_DIR, "voice-main-voices.png") });
 });
 
 test("read-aloud sends the preset chat voice and shows the fallback note; Call info names the call voice", async ({ page }) => {
@@ -105,10 +106,10 @@ test("read-aloud sends the preset chat voice and shows the fallback note; Call i
   const runtime = await mockLoadedModel(page);
   await goTo(page, "Chat", "Chat");
 
-  // The Voice popover: the voices by name, and Change opens Voices.
+  // The Voice popover names the voices.
   await page.locator(".voice-popover__button").click();
   const popover = page.locator(".voice-popover__panel");
-  await expect(popover).toContainText("Chat read-aloud");
+  await expect(popover).toContainText("Voices in Chat");
   await expect(popover.locator(".voice-popover__line").first()).toContainText("Ryan");
   await page.keyboard.press("Escape");
   await expect(popover).toHaveCount(0);

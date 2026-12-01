@@ -3,8 +3,10 @@ import type { Page, Route } from "@playwright/test";
 import { goTo } from "./helpers";
 import { ADA, mockVoiceApi, speakAnswer, ttsModels } from "./voiceMocks";
 
-// Voice cloning flow in Voice Studio > Voices (and Speak for the cloned voice): the statement inside the new-voice form (D-73), the form (whose voice, the
-// speaker's name, a voice sample from a file or the microphone, one permission tick), what the form sends,
+// Voice cloning flow in Voice Studio > Clone a voice (the Voices screen, renamed with the Studio's tasks on 25
+// November, f61fed75) and Speak for the cloned voice: the statement inside the new-voice form (D-73), the four-step
+// form (whose voice and the permission tick, a voice sample from a file or the microphone, the speaker's name, the
+// model), what the form sends, "Voice saved." after Save,
 // and the AI label on everything made with a cloned voice. The voice pack and the cloning model are patched
 // to look installed; no model runs. The microphone test uses Chromium's fake audio device, not a real one.
 
@@ -25,10 +27,10 @@ async function mockClone(page: Page, voices: unknown[] = [], installed?: string[
   return saved;
 }
 
-/** Clone a voice lives on the Voices screen of Voice Studio now. */
+/** Clone a voice is the Voice Studio task that shows the voice list with New cloned voice. */
 async function openClonePanel(page: Page) {
   await goTo(page, "Voice", "Studio");
-  await page.getByRole("tab", { name: "Voices" }).click();
+  await page.getByRole("tab", { name: "Clone a voice" }).click();
   await expect(page.getByRole("button", { name: "New cloned voice" })).toBeVisible();
 }
 
@@ -89,7 +91,8 @@ test("an uploaded sample: Save needs whose voice, a name, the tick and a support
   await confirmBox(page).check();
 
   await save.click();
-  await expect(page.getByRole("button", { name: "New cloned voice" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Voice saved." })).toContainText("Grace");
+  await expect(page.getByRole("button", { name: "Speak with it" })).toBeVisible();
   expect(saved).toHaveLength(1);
   const body = saved[0];
   expect(body).toContain('name="sample"; filename="grace.mp3"');
@@ -134,7 +137,7 @@ test("two downloaded cloning models: both listed by name, the default preselecte
   await expect(page.getByRole("button", { name: "Save voice" })).toBeEnabled();
   await small.check();
   await page.getByRole("button", { name: "Save voice" }).click();
-  await expect(page.getByRole("button", { name: "New cloned voice" })).toBeVisible();
+  await expect(page.getByText("Voice saved.")).toBeVisible();
   expect(field(saved[0], "model")).toBe("qwen3-tts-0.6b");
 });
 
@@ -148,7 +151,7 @@ test("one downloaded cloning model is shown selected and its key sent", async ({
   await confirmBox(page).check();
   await page.getByLabel("Voice sample file").setInputFiles({ name: "grace.mp3", mimeType: "audio/mpeg", buffer: Buffer.from("ID3 fake") });
   await page.getByRole("button", { name: "Save voice" }).click();
-  await expect(page.getByRole("button", { name: "New cloned voice" })).toBeVisible();
+  await expect(page.getByText("Voice saved.")).toBeVisible();
   expect(field(saved[0], "model")).toBe("qwen3-tts-1.7b");
 });
 
@@ -186,7 +189,7 @@ test.describe("microphone sample (Chromium fake audio device)", () => {
     await expect(page.getByRole("button", { name: "Record again" })).toBeVisible();
     await expect(page.getByLabel("Your recording")).toBeVisible();
     await page.getByRole("button", { name: "Save voice" }).click();
-    await expect(page.getByRole("button", { name: "New cloned voice" })).toBeVisible();
+    await expect(page.getByText("Voice saved.")).toBeVisible();
     expect(saved).toHaveLength(1);
     expect(saved[0]).toContain('name="sample"; filename="recording.wav"');
     expect(saved[0]).toContain("RIFF");

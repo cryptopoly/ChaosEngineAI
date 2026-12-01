@@ -5,7 +5,7 @@ import { test, expect } from "./fixtures";
 import { API_BASE, RUN_HOME, TOKEN, openProject } from "./helpers";
 
 // S-O items 2 to 6, no model needed: the Plan tab's shot rows as one Tab stop, a song longer than the film, the
-// Length chip against the song, the Overview's Make drafts tooltip, and no preview probe on a project never rendered.
+// Length chip against the song, the run bar's Make drafts tooltip, and no preview probe on a project never rendered.
 
 const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
 
@@ -95,7 +95,7 @@ test("Plan: the shot rows are one Tab stop; arrows move between rows, Enter goes
   await expect(row(page, 1)).toBeFocused();
 });
 
-test("Song longer than the film: the note and Make a cut plan beside Time the lyrics; Use the song's length", async ({ page, request }) => {
+test("Song longer than the film: the note and Cut the song into shots beside Time the lyrics; Use the song's length", async ({ page, request }) => {
   test.setTimeout(90_000);
   const film = await planned(request, "Song longer", 2);
   const length = await post(request, `/api/storyboard/projects/${film.id}/ops`, { revision: film.revision, op: "set_plan", args: { filmSeconds: 15 } });
@@ -105,7 +105,12 @@ test("Song longer than the film: the note and Make a cut plan beside Time the ly
 
   const longer = page.locator(".song-lyrics__longer");
   await expect(longer).toContainText("The song runs 0:30; the shots add up to 0:08.");
-  await longer.getByRole("button", { name: "Make a cut plan" }).click();
+  // Unanswered, the button takes the focus to the one question (47ab8504); answered, it cuts.
+  await longer.getByRole("button", { name: "Cut the song into shots" }).click();
+  const question = page.getByRole("group", { name: "Does someone sing on screen?" });
+  await expect(question.getByRole("radio").first()).toBeFocused();
+  await question.getByRole("radio", { name: /^No, pictures only/ }).check();
+  await longer.getByRole("button", { name: "Cut the song into shots" }).click();
   await expect(page.locator("#cut-plan-title")).toBeVisible({ timeout: 30_000 });
 
   // The Length chip says 15 s, the song 30 s.
@@ -116,7 +121,7 @@ test("Song longer than the film: the note and Make a cut plan beside Time the ly
   await expect(page.getByRole("button", { name: "Use the song's length" })).toHaveCount(0);
 });
 
-test("Overview: the Make drafts tooltip names the draft model and the time per draft", async ({ page, request }) => {
+test("Run bar: the Make drafts tooltip names the draft model and the time per draft", async ({ page, request }) => {
   await planned(request, "Draft tooltip", 4);
   const draft = { shots: 4, stills: 4, clips: 4, seconds: 36, stillSeconds: 36, clipSeconds: 200, basis: "estimated", imageModel: "Iris-3B Turbo", videoModel: "Vid", width: 640, height: 360 };
   await page.route("**/api/storyboard/projects/*/estimate", (route) =>
@@ -128,12 +133,11 @@ test("Overview: the Make drafts tooltip names the draft model and the time per d
       },
     }),
   );
-  await openProject(page, "Draft tooltip", "Overview");
-  const make = page.locator(".overview-tab__next").getByRole("button", { name: "Make drafts" });
-  await expect(make).toHaveAttribute("title", "Quick stills with Iris-3B Turbo at 640 x 360. Mark the shots you like with Keep, then run the final pass. About 9 s per draft.");
-  // The run bar says the same.
-  await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Storyboard/ }).click();
-  await expect(page.locator(".run-bar__passes").getByRole("button", { name: /^Make drafts/ })).toHaveAttribute("title", /About 9 s per draft\.$/);
+  // The Overview's next-step card that also had this button was replaced by the stage rail (8e7215c9); the run bar
+  // keeps the tooltip, now with "Choose for final" in place of Keep.
+  await openProject(page, "Draft tooltip", "Storyboard");
+  const make = page.getByRole("region", { name: "Make shots" }).getByRole("button", { name: /^Make drafts/ });
+  await expect(make).toHaveAttribute("title", "Quick stills with Iris-3B Turbo at 640 x 360. Choose the shots you like for final, then run the final pass. About 9 s per draft.");
 });
 
 test("Mixer: a project never rendered asks for no preview file", async ({ page, request }) => {

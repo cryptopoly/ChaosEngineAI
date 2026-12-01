@@ -276,7 +276,6 @@
       "lanAccess": "LAN 'el",
       "requireApiAuthTooltip": "yIchu'Ha'chugh, bearer token Hutlhbogh Hur app (curl, latlh app je) /api /v1 je lo'laH. naDev neH Dalo'chugh yIchu'taH.",
       "requireApiToken": "API token poQ",
-      "autoStart": "nIteb tagh",
       "save": "yIpol"
     },
     "devLog": "chenmoHwI' QonoS",
@@ -1029,10 +1028,10 @@
     },
     "dataDirectory": {
       "title": "De' nav ghom",
-      "subtitle": "ja'chuq qun, wIv, waH may' je pol ChaosEngineAI naDev. polqa'meH pagh latlh De'wI' lo'meH nav ghom cloud (Dropbox, iCloud) yIwIv.",
+      "subtitle": null,
       "browseButton": "yInej...",
       "resetButton": "motlh yIchoHqa'",
-      "helpText": "qoD pat taghqa'DI' Qap choH. Daq chu'Daq De' qonqa'lu'; nav ngo' ratlh."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "ngoD nav ghom",
@@ -1402,6 +1401,7 @@
     "to": "Daq: {path}",
     "copied": "qonlu'ta': {items}",
     "skipped": "teqlu'ta' (ngoQDaq tu'lu'ta'): {items}",
+    "leftBehind": null,
     "notNow": "DaHbe'",
     "restarting": "qoD pat taghqa'lI'...",
     "notBackOnline": "taghqa'pu'DI' Qapqa'be' qoD pat.",

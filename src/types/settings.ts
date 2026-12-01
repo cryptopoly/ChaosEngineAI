@@ -36,7 +36,6 @@ export interface AppSettings {
   // clients (OpenWebUI, curl, another desktop app) can hit /api and /v1
   // endpoints without a token. Default true.
   requireApiAuth: boolean;
-  autoStartServer: boolean;
   launchPreferences: LaunchPreferences;
   remoteProviders?: RemoteProvider[];
   huggingFaceToken?: string | null;
@@ -87,6 +86,8 @@ export interface SettingsUpdateResponse {
   migrationSummary?: {
     copied: string[];
     skipped: string[];
+    /** Media and model folders not copied: they stay in the old data folder. */
+    leftBehind?: string[];
     from: string;
     to: string;
   };
@@ -103,7 +104,6 @@ export interface UpdateSettingsPayload {
   preferredServerPort?: number;
   allowRemoteConnections?: boolean;
   requireApiAuth?: boolean;
-  autoStartServer?: boolean;
   launchPreferences?: LaunchPreferences;
   remoteProviders?: Array<{ id: string; label: string; apiBase: string; apiKey: string; model: string }>;
   huggingFaceToken?: string | null;

@@ -1,4 +1,8 @@
-"""The Agent access switch and the token agents send. Stored beside settings.json, off by default."""
+"""The Agent access switch and the token agents send, off by default.
+
+Stored in the profile folder (``~/.chaosengine``) like ``secrets.json``, not in the data folder, which the user
+may move into a synced folder. A file an earlier build left in the data folder is read once and saved here.
+"""
 
 from __future__ import annotations
 
@@ -24,18 +28,42 @@ DEFAULT_SCOPES = ("read", "generate", "files")
 ALL_SCOPES = frozenset(SCOPES)
 
 
+FILE_NAME = "agent_access.json"
+
+
 def _path() -> Path:
+    from backend_service.app import DATA_LOCATION
+
+    return Path(DATA_LOCATION.bootstrap_dir) / FILE_NAME
+
+
+def _legacy_path() -> Path | None:
+    """Where earlier builds kept the file: the data folder. None under pytest, so tests never read real data."""
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return None
     from backend_service.app import SETTINGS_DIR
 
-    return Path(SETTINGS_DIR) / "agent_access.json"
+    return Path(SETTINGS_DIR) / FILE_NAME
 
 
-def _read() -> dict[str, Any]:
+def _load(path: Path) -> dict[str, Any]:
     try:
-        data = json.loads(_path().read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def _read() -> dict[str, Any]:
+    path = _path()
+    if not path.exists():
+        legacy = _legacy_path()
+        if legacy is not None and legacy != path and legacy.is_file():
+            data = _load(legacy)
+            if data:
+                _write(data)  # carry the token over, so agent configs keep working
+            return data
+    return _load(path)
 
 
 def _write(data: dict[str, Any]) -> None:

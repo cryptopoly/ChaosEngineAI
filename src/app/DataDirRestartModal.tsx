@@ -36,6 +36,12 @@ export function DataDirRestartModal({
               <p className="mono-text">{tCommon("dataDirRestart.to", { path: dataDirRestartPrompt.migration.to, defaultValue: "To: {path}" })}</p>
               {dataDirRestartPrompt.migration.copied.length > 0 ? <p>{tCommon("dataDirRestart.copied", { items: dataDirRestartPrompt.migration.copied.join(", "), defaultValue: "Copied: {items}" })}</p> : null}
               {dataDirRestartPrompt.migration.skipped.length > 0 ? <p>{tCommon("dataDirRestart.skipped", { items: dataDirRestartPrompt.migration.skipped.join(", "), defaultValue: "Skipped (already present at destination): {items}" })}</p> : null}
+              {dataDirRestartPrompt.migration.leftBehind?.length ? (
+                <>
+                  <p>{tCommon("dataDirRestart.leftBehind", { defaultValue: "Not copied: generated images and videos, film media and exports, agent uploads and model files stay in the old folder. Copy these folders yourself if you want them in the new place:" })}</p>
+                  {dataDirRestartPrompt.migration.leftBehind.map((path) => <p className="mono-text" key={path}>{path}</p>)}
+                </>
+              ) : null}
             </div>
           ) : null}
         </div>

@@ -276,7 +276,6 @@
       "lanAccess": "LAN-Zugriff",
       "requireApiAuthTooltip": "Deaktivieren, um externen Clients (OpenWebUI, curl, andere Apps) Zugriff auf /api und /v1 ohne Bearer-Token zu erlauben. An lassen für nur-lokale Nutzung.",
       "requireApiToken": "API-Token erfordern",
-      "autoStart": "Auto-Start",
       "save": "Speichern"
     },
     "devLog": "Dev-Log",
@@ -1029,10 +1028,10 @@
     },
     "dataDirectory": {
       "title": "Datenverzeichnis",
-      "subtitle": "Wo ChaosEngineAI Chat-Verlauf, Einstellungen und Benchmark-Läufe speichert. Wechsle zu einem cloud-synchronisierten Ordner (Dropbox, iCloud), um auf mehreren Geräten zu sichern oder zu teilen.",
+      "subtitle": null,
       "browseButton": "Durchsuchen...",
       "resetButton": "Auf Standard zurücksetzen",
-      "helpText": "Änderungen wirken nach einem Backend-Neustart. Bestehende Daten werden an den neuen Ort kopiert; die alten Dateien bleiben erhalten."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "Ausgabeordner",
@@ -1402,6 +1401,7 @@
     "to": "Nach: {path}",
     "copied": "Kopiert: {items}",
     "skipped": "Übersprungen (am Ziel bereits vorhanden): {items}",
+    "leftBehind": null,
     "notNow": "Jetzt nicht",
     "restarting": "Backend wird neu gestartet...",
     "notBackOnline": "Das Backend ist nach dem Neustart nicht wieder online gegangen.",

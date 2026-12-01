@@ -341,15 +341,6 @@ export function ServerOverview({
             />
             {t("serverTab.settings.requireApiToken", { defaultValue: "Require API token" })}
           </label>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={settingsDraft.autoStartServer}
-              disabled={busy}
-              onChange={(event) => onSettingsDraftChange((c) => ({ ...c, autoStartServer: event.target.checked }))}
-            />
-            {t("serverTab.settings.autoStart", { defaultValue: "Auto-start" })}
-          </label>
           <button
             className="secondary-button"
             type="button"

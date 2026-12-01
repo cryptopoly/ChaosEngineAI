@@ -153,7 +153,9 @@ calling it answers which scope is missing.
   "Agent access is off. Turn it on in ChaosEngineAI: Settings > Integrations > Agent access."
 - **Token.** The agent token is created once and kept between restarts, so the copied line keeps
   working. **Make a new token** in the card stops the old one at once. The token is stored in
-  `agent_access.json` next to `settings.json`.
+  `agent_access.json` in the profile folder (`~/.chaosengine`), like `secrets.json`, so it never moves
+  with the data folder into a synced folder. A file an earlier build left in the data folder is read
+  once and saved to the profile.
 - **This computer only.** The endpoint is on the local address like the rest of the API.
 - **Memory checks.** The same checks as the Studios run before a job starts. A refusal comes back as a
   readable error with the numbers.

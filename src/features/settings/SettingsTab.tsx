@@ -297,7 +297,7 @@ export function SettingsTab({
           title={t("settingsTab.dataDirectory.title", { defaultValue: "Data Directory" })}
           subtitle={t("settingsTab.dataDirectory.subtitle", {
             defaultValue:
-              "Where ChaosEngineAI stores chat history, settings, and benchmark runs. Change to a cloud-synced folder (Dropbox, iCloud) to back up or share across machines.",
+              "Where ChaosEngineAI stores chats, settings, benchmark runs, documents, workspaces, prompts and film projects. Change to a cloud-synced folder (Dropbox, iCloud) to back up or share across machines. API keys and the agent access token stay in your user profile.",
           })}
         >
           <div className="control-stack">
@@ -328,7 +328,7 @@ export function SettingsTab({
             <p className="help-text">
               {t("settingsTab.dataDirectory.helpText", {
                 defaultValue:
-                  "Changes take effect after the backend restarts. Existing data will be copied to the new location; the old files are left in place.",
+                  "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects are copied to the new place; the old files are left in place. Generated images and videos, film media and model files are not copied: they stay in the old folder, and the restart prompt lists them.",
               })}
             </p>
           </div>

@@ -451,6 +451,7 @@ export interface DataDirRestartPrompt {
   migration: {
     copied: string[];
     skipped: string[];
+    leftBehind?: string[];
     from: string;
     to: string;
   } | null;
@@ -461,7 +462,6 @@ export type SettingsDraft = {
   preferredServerPort: number;
   allowRemoteConnections: boolean;
   requireApiAuth: boolean;
-  autoStartServer: boolean;
   remoteProviders: AppSettings["remoteProviders"];
   huggingFaceToken: string;
   hasHuggingFaceToken: boolean;

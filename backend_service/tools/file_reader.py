@@ -46,10 +46,15 @@ def _configured_allowed_roots() -> tuple[Path, ...]:
 
 def _key_files() -> set[Path]:
     """The files holding API keys and the agent token: never read, even inside an allowed root."""
-    from backend_service.app import SETTINGS_DIR, SETTINGS_PATH
+    from backend_service.app import DATA_LOCATION, SETTINGS_DIR, SETTINGS_PATH
     from backend_service.helpers.secret_store import secrets_path
 
-    files = {secrets_path(SETTINGS_PATH), Path(SETTINGS_DIR) / "agent_access.json"}
+    # The agent token lives in the profile; an earlier build's copy may still sit in the data folder.
+    files = {
+        secrets_path(SETTINGS_PATH),
+        Path(DATA_LOCATION.bootstrap_dir) / "agent_access.json",
+        Path(SETTINGS_DIR) / "agent_access.json",
+    }
     return {path.resolve() for path in files}
 
 

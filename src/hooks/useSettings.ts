@@ -330,7 +330,6 @@ export function useSettings(
         preferredServerPort: settingsDraft.preferredServerPort,
         allowRemoteConnections: settingsDraft.allowRemoteConnections,
         requireApiAuth: settingsDraft.requireApiAuth,
-        autoStartServer: settingsDraft.autoStartServer,
         launchPreferences: launchSettings,
         remoteProviders: (settingsDraft.remoteProviders ?? []).map((p) => ({
           id: p.id,

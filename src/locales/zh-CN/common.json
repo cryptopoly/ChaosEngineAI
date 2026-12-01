@@ -276,7 +276,6 @@
       "lanAccess": "局域网访问",
       "requireApiAuthTooltip": "禁用以允许外部客户端(OpenWebUI、curl、其他应用)访问 /api 和 /v1 而无需 bearer token。仅用于本地使用时保持开启。",
       "requireApiToken": "需要 API token",
-      "autoStart": "自动启动",
       "save": "保存"
     },
     "devLog": "开发日志",
@@ -1029,10 +1028,10 @@
     },
     "dataDirectory": {
       "title": "数据目录",
-      "subtitle": "ChaosEngineAI 存储对话历史、设置和基准测试运行的位置。改为云同步文件夹（Dropbox、iCloud）以跨机器备份或共享。",
+      "subtitle": null,
       "browseButton": "浏览...",
       "resetButton": "重置为默认",
-      "helpText": "后端重启后更改生效。现有数据将复制到新位置；旧文件保留在原位。"
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "交付文件夹",
@@ -1402,6 +1401,7 @@
     "to": "新位置：{path}",
     "copied": "已复制：{items}",
     "skipped": "已跳过（目标位置已存在）：{items}",
+    "leftBehind": null,
     "notNow": "暂不",
     "restarting": "正在重启后端...",
     "notBackOnline": "重启后，后端没有恢复在线。",

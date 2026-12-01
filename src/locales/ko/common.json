@@ -276,7 +276,6 @@
       "lanAccess": "LAN 접근",
       "requireApiAuthTooltip": "비활성화하면 외부 클라이언트(OpenWebUI, curl, 기타 앱)가 bearer 토큰 없이 /api 및 /v1에 접근할 수 있습니다. 로컬 전용으로 사용하려면 켜두세요.",
       "requireApiToken": "API 토큰 요구",
-      "autoStart": "자동 시작",
       "save": "저장"
     },
     "devLog": "개발자 로그",
@@ -1029,10 +1028,10 @@
     },
     "dataDirectory": {
       "title": "데이터 디렉터리",
-      "subtitle": "ChaosEngineAI가 채팅 기록, 환경설정, 벤치마크 실행을 저장하는 위치입니다. 클라우드 동기화 폴더(Dropbox, iCloud)로 변경하면 머신 간에 백업하거나 공유할 수 있습니다.",
+      "subtitle": null,
       "browseButton": "찾아보기...",
       "resetButton": "기본값으로 재설정",
-      "helpText": "변경 사항은 백엔드 재시작 후에 적용됩니다. 기존 데이터는 새 위치로 복사되며 이전 파일은 그대로 남습니다."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "전달 폴더",
@@ -1402,6 +1401,7 @@
     "to": "대상: {path}",
     "copied": "복사됨: {items}",
     "skipped": "건너뜀(대상에 이미 있음): {items}",
+    "leftBehind": null,
     "notNow": "나중에",
     "restarting": "백엔드를 다시 시작하는 중...",
     "notBackOnline": "재시작 후 백엔드가 다시 온라인 상태가 되지 않았습니다.",

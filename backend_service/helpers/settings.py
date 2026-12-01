@@ -91,12 +91,51 @@ def _save_data_location(target: Path) -> None:
     os.replace(str(tmp), str(bootstrap_path))
 
 
-def _migrate_data_directory(old: Path, new: Path) -> dict[str, Any]:
-    """Copy known data files/dirs from ``old`` to ``new``.
+# Small state the user made, copied when the data folder moves. ``secrets.json`` and ``agent_access.json`` are
+# left out on purpose: they stay in the profile folder, never in a folder that may be synced.
+_MOVED_FILES = (
+    "settings.json",
+    "benchmark-history.json",
+    "chat-sessions.json",
+    "workspaces.json",
+    "prompt_templates.json",
+    "licence-gate.json",
+    "licence-gate-audit.jsonl",
+)
+_MOVED_FOLDERS = ("documents", "workspaces", "html-challenges")
+# Film projects are copied without their media, render cache and exports.
+_STORYBOARDS = "storyboards"
+_STORYBOARD_MEDIA = ("media", "cache", "exports")
+# Generated media and model files: too big to copy, so they stay in the old folder and the summary names them.
+_MEDIA_FOLDERS = ("images", "videos", "agent-inbox", "imported-models", "embeddings")
 
-    Idempotent: skips entries that already exist at the destination. Never
-    deletes anything from ``old``. Validates writability via a probe file.
-    Raises ``RuntimeError`` if ``new`` is not writable.
+
+def _left_behind(old: Path) -> list[str]:
+    """The media folders under ``old`` that a move does not copy."""
+    left = [str(old / name) for name in _MEDIA_FOLDERS if (old / name).is_dir()]
+    storyboards = old / _STORYBOARDS
+    for project in sorted(storyboards.iterdir()) if storyboards.is_dir() else ():
+        left.extend(str(project / name) for name in _STORYBOARD_MEDIA if (project / name).is_dir())
+    return left
+
+
+def _without_storyboard_media(src: Path) -> Any:
+    """A ``copytree`` ignore that drops each project's media, cache and exports folders."""
+
+    def ignore(folder: str, names: list[str]) -> list[str]:
+        return [n for n in names if n in _STORYBOARD_MEDIA] if Path(folder).parent == src else []
+
+    return ignore
+
+
+def _migrate_data_directory(old: Path, new: Path) -> dict[str, Any]:
+    """Copy the small state files and folders from ``old`` to ``new``.
+
+    Generated media and model files are not copied: ``leftBehind`` lists the
+    folders that stay in ``old``. Idempotent: skips entries that already exist
+    at the destination. Never deletes anything from ``old``. Validates
+    writability via a probe file. Raises ``RuntimeError`` if ``new`` is not
+    writable.
     """
     import shutil
 
@@ -117,13 +156,14 @@ def _migrate_data_directory(old: Path, new: Path) -> dict[str, Any]:
     summary: dict[str, Any] = {
         "copied": [],
         "skipped": [],
+        "leftBehind": [],
         "from": str(old),
         "to": str(new),
     }
     if old == new:
         return summary
 
-    for name in ("settings.json", "benchmark-history.json", "chat-sessions.json"):
+    for name in _MOVED_FILES:
         src = old / name
         dst = new / name
         if not src.exists():
@@ -137,18 +177,22 @@ def _migrate_data_directory(old: Path, new: Path) -> dict[str, Any]:
         except OSError as exc:
             raise RuntimeError(f"Failed to copy {name}: {exc}") from exc
 
-    docs_src = old / "documents"
-    docs_dst = new / "documents"
-    if docs_src.exists() and docs_src.is_dir():
-        if docs_dst.exists():
-            summary["skipped"].append("documents/")
-        else:
-            try:
-                shutil.copytree(str(docs_src), str(docs_dst))
-                summary["copied"].append("documents/")
-            except OSError as exc:
-                raise RuntimeError(f"Failed to copy documents/: {exc}") from exc
+    for name in (*_MOVED_FOLDERS, _STORYBOARDS):
+        src = old / name
+        dst = new / name
+        if not src.is_dir():
+            continue
+        if dst.exists():
+            summary["skipped"].append(f"{name}/")
+            continue
+        ignore = _without_storyboard_media(src) if name == _STORYBOARDS else None
+        try:
+            shutil.copytree(str(src), str(dst), ignore=ignore)
+            summary["copied"].append(f"{name}/")
+        except OSError as exc:
+            raise RuntimeError(f"Failed to copy {name}/: {exc}") from exc
 
+    summary["leftBehind"] = _left_behind(old)
     return summary
 
 
@@ -412,6 +456,7 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
     # Default True: if the key is missing from an older settings.json we
     # preserve the secure default rather than silently opening the API.
     settings["requireApiAuth"] = bool(payload.get("requireApiAuth", True))
+    # No longer shown or used (D0161); still read so older settings files load and save unchanged.
     settings["autoStartServer"] = bool(payload.get("autoStartServer", False))
     # Phase 3.3: advanced-mode logprobs toggle.
     settings["advancedLogprobs"] = bool(payload.get("advancedLogprobs", False))

@@ -88,7 +88,7 @@ If installed by the user, each is subject to its own licence:
 | Strategy | Package | Repository | Licence |
 |----------|---------|-----------|---------|
 | TriAttention | `triattention` | <https://github.com/WeianMao/triattention> | See upstream |
-| TurboQuant MLX | `turboquant-mlx-full` | <https://github.com/arozanov/turboquant-mlx> | MIT |
+| TurboQuant MLX (bundled in the macOS build) | `turboquant-mlx-full` 0.30.0 | <https://github.com/manjunathshiva/turboquant-mlx> | Apache 2.0 (ships a NOTICE file) |
 | MegaKernel | — | <https://github.com/Luce-Org/luce-megakernel> | See upstream |
 | TeaCache (diffusion) | vendored patches | <https://github.com/ali-vilab/TeaCache> | Apache 2.0 |
 

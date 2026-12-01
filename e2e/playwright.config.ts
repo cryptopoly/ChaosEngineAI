@@ -52,6 +52,10 @@ export default defineConfig({
         CHAOSENGINE_E2E_HOME: home,
         HOME: home,
         USERPROFILE: home,
+        // Windows keeps the GPU runtime and pip extras under LOCALAPPDATA: without these the run's backend would
+        // write into the real profile's ChaosEngineAI folder.
+        LOCALAPPDATA: path.join(home, "AppData", "Local"),
+        APPDATA: path.join(home, "AppData", "Roaming"),
         CHAOSENGINE_PORT: String(API_PORT),
         CHAOSENGINE_HOST: "127.0.0.1",
         CHAOSENGINE_API_TOKEN: TOKEN,

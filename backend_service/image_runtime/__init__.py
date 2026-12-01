@@ -198,7 +198,7 @@ class DiffusersTextToImageEngine:
         if missing:
             message = (
                 "Install the GPU image runtime packages to enable real local generation. "
-                "Click the 'Install GPU runtime' button above."
+                "Click Install GPU runtime in Image Studio."
             )
             return ImageRuntimeStatus(
                 activeEngine="placeholder",

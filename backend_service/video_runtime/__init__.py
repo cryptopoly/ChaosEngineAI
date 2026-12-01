@@ -184,7 +184,7 @@ class DiffusersVideoEngine:
                 torchInstallWarning=torch_install_warning(),
                 message=(
                     f"Video runtime needs these packages: {', '.join(missing_core)}. "
-                    "Click the 'Install GPU runtime' button above to install the full bundle."
+                    "Click Install GPU runtime to install the full bundle."
                 ),
                 loadedModelRepo=self._loaded_repo,
             )

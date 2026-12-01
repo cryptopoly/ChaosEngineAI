@@ -159,19 +159,31 @@ describe("Video Studio busy and loading feedback", () => {
 });
 
 describe("Video Studio install buttons", () => {
-  const missing = runtime({ realGenerationAvailable: false, missingDependencies: ["torch", "imageio", "tiktoken"] });
+  const missing = runtime({ realGenerationAvailable: true, missingDependencies: ["imageio", "tiktoken"] });
+  const noRuntime = runtime({ realGenerationAvailable: false, missingDependencies: ["torch", "imageio", "tiktoken"] });
   const job = (phase: string, requiresRestart = false) =>
     ({ phase, requiresRestart, done: phase === "done", attempts: [] }) as unknown as VideoStudioTabProps["gpuBundleJob"];
 
-  it("offers the separate installs when no GPU runtime install is under way", () => {
+  it("offers the separate installs when the GPU runtime is there and no install is under way", () => {
     const html = render({ videoRuntimeStatus: missing });
     expect(html).toContain("Install mp4 encoder");
     expect(html).toContain("Install tokenizers (1)");
   });
 
+  it("offers only Install GPU runtime when it is missing, since it brings those packages too", () => {
+    for (const gpuBundleJob of [null, job("error")]) {
+      const html = render({ videoRuntimeStatus: noRuntime, gpuBundleJob });
+      expect(html).toContain("Install GPU runtime");
+      expect(html).not.toContain("Install mp4 encoder");
+      expect(html).not.toContain("Install tokenizers");
+    }
+  });
+
   it("hides them while the GPU runtime installs and until the restart that loads it", () => {
-    for (const gpuBundleJob of [job("preflight"), job("downloading"), job("verifying"), job("done", true)]) {
-      const html = render({ videoRuntimeStatus: missing, gpuBundleJob });
+    for (const [status, gpuBundleJob] of [
+      [missing, job("preflight")], [missing, job("downloading")], [missing, job("verifying")], [noRuntime, job("done", true)],
+    ] as const) {
+      const html = render({ videoRuntimeStatus: status, gpuBundleJob });
       expect(html).not.toContain("Install mp4 encoder");
       expect(html).not.toContain("Install tokenizers");
     }

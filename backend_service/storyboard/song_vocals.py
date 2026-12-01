@@ -7,7 +7,7 @@ start the phrase, FU-380; less at the song's start) to the shot's end, made into
 film still shows the shot's own span and the mouth stays on the music. Every slice is marked sung (singing wording,
 3 takes by default, D-110).
 
-Measured recipe (``docs/research/lip-sync-singing-experiments-2026-11.md``): the vocal stem follows best (0.44 vs 0.37
+Measured recipe (``ProjectHub research/lip-sync-singing-experiments-2026-11.md``): the vocal stem follows best (0.44 vs 0.37
 for the mix), so a stem is used when one is given; without it the song itself is sliced. With a stem, a shot whose
 slice is mostly silent is left without a vocal (it would be a shot of a singer not singing). Shots shorter than 2 s,
 whose clip with its lead-in would pass 8 s, at another speed, locked, or past the song's end are left alone and named
@@ -23,7 +23,7 @@ With a stem, two more steps give each shot the window the research measured (phr
   runs on to 0.5 s after it. The room is the stem itself when it is silent there, else silence. Like the lead-in, the
   shot grows by the room and ``trimOut`` cuts it off again, so the film keeps the shot's length. Measured: a 4 s cut
   ending on the last syllable had 0 of 11 takes beat chance; the same line with 0.7 s of silence after it was usable
-  (``docs/research/lip-sync-singing-experiments-2026-11.md``, follow-up of 2026-11-23). Without a stem the phrase end
+  (``ProjectHub research/lip-sync-singing-experiments-2026-11.md``, follow-up of 2026-11-23). Without a stem the phrase end
   is unknown, so every slice gets the room as silence.
 """
 

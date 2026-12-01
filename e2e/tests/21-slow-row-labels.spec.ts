@@ -50,7 +50,7 @@ test("slow rows are labelled on an Apple Silicon Mac", async ({ page }) => {
 
   await measured.scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, 160));
-  await page.screenshot({ path: "../docs/plans/slow-row-labels/video-models-slow-labels.png" });
+  await page.screenshot({ path: "screenshots/slow-row-labels/video-models-slow-labels.png" });
 });
 
 test("a machine with no NVIDIA GPU: every diffusion row is expected to be slow, no number, no faster row", async ({ page }) => {

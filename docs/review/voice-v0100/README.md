@@ -1,6 +1,6 @@
 # Voice review for v0.10.0 (D-73, second pass)
 
-Date: 2026-11-20. Branch: the agent worktree, cut from `test/rtx4090` (`8f02d7ec`). Follows the first review of 2026-11-09 ([docs/plans/voice-makeover/](../../plans/voice-makeover/review.md)), whose 11 work packages are built. This pass looks at what that build and the Windows GPU work left: Models, Studio (Speak, Voices, Transcribe), Library, dictation, cloning, the GPU dictation models and the two GPU add-ons.
+Date: 2026-11-20. Branch: the agent worktree, cut from `test/rtx4090` (`8f02d7ec`). Follows the first review of 2026-11-09 (`progress/plans/voice-makeover/review.md` in the private ProjectHub), whose 11 work packages are built. This pass looks at what that build and the Windows GPU work left: Models, Studio (Speak, Voices, Transcribe), Library, dictation, cloning, the GPU dictation models and the two GPU add-ons.
 
 **Headline: on a Mac the Voice section now reads well. On a Windows PC with an NVIDIA GPU it did not: the screens were written for the Mac list and showed Apple-only rows first, promised models the add-on does not give, and offered Download buttons that could only fail.** Six of those are fixed here (section 4). The rest is a plan (section 5) with four choices for the owner (section 6).
 
@@ -118,4 +118,4 @@ Logged as D-102 on the Decisions page; follow-ups FU-320 to FU-327.
 
 ## 7. Built after the owner's decisions (2026-11-20)
 
-A, C and D decided as recommended; B is open. P1 and P2 are built (FU-321, FU-323), with the "Word timings" row (D-101, FU-310), one source for the runtime sizes and the FU-327 test fix. Before and after shots, same recipe and scenarios: [p1p2/before/](p1p2/before/) and [p1p2/after/](p1p2/after/) (`d-05-models-downloaded`, `d-09-models-download-states`, `d-06-voices`, `d-06-transcribe`, `d-01-*`, phone `m-` versions; `*-05-models-mac-only-open` is after only). Details and checks: `docs/progress/rtx4090-progress.md`, 2026-11-20 "Voice P1 and P2". P3 to P6 are untouched.
+A, C and D decided as recommended; B is open. P1 and P2 are built (FU-321, FU-323), with the "Word timings" row (D-101, FU-310), one source for the runtime sizes and the FU-327 test fix. Before and after shots, same recipe and scenarios: [p1p2/before/](p1p2/before/) and [p1p2/after/](p1p2/after/) (`d-05-models-downloaded`, `d-09-models-download-states`, `d-06-voices`, `d-06-transcribe`, `d-01-*`, phone `m-` versions; `*-05-models-mac-only-open` is after only). Details and checks: `progress/docs-progress/rtx4090-progress.md` in the private ProjectHub, 2026-11-20 "Voice P1 and P2". P3 to P6 are untouched.

@@ -1,6 +1,6 @@
 """The speech GPU add-on and CUDA rows (D-70 Phase 6, FU-149): install commands per OS, catalog rows, routing,
 the PerTh note in the AI tag, and the GPU worker's pure parts. Nothing here runs on a GPU; the RTX 4090 session
-does (docs/plans/rtx4090-test.md section 2)."""
+does (ProjectHub progress/plans/rtx4090-test.md section 2)."""
 
 from __future__ import annotations
 

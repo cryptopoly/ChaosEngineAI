@@ -10,7 +10,7 @@ change: the transformer is kept between clips. The CLI's ``low_memory=True`` fre
 transformer and the decoders inside every call. Keeping everything (``low_memory=False``) held about
 29 GB, peaked at 38.6 GB and made the denoise about 20 % slower at 768x448 on a 64 GB Mac; keeping only
 the transformer (11.3 GB) peaked at 23.6 GB and was about 4 % faster per clip, bit-identical
-(docs/hub/progress/v-speed.md). Re-check this file when ``scripts/install-ltx2-mlx.sh`` moves
+(ProjectHub progress/v-speed.md). Re-check this file when ``scripts/install-ltx2-mlx.sh`` moves
 ``LTX2_MLX_REF``.
 
 The pipeline's phase lines and tqdm bars (stderr) are forwarded as ``line`` events, so the backend reads

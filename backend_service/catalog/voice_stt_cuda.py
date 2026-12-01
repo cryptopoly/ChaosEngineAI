@@ -4,7 +4,7 @@ They run through Transformers 5.24 in the ASR worker (``voice_worker_asr``) once
 (``stt-gpu``, ``voice_env_asr``) is installed. Each row names the files it needs, so a download skips the NeMo
 archive, the GGUF and the pictures that share the repo; ``minVramGb`` and ``minComputeCap`` are checked against this
 computer's GPU by ``voice_gpu`` before a request runs. Repos, licences and file sizes checked through the Hub API on
-2026-11-19 (none gated). Numbers marked measured come from the RTX 4090 run (docs/progress/rtx4090-progress.md).
+2026-11-19 (none gated). Numbers marked measured come from the RTX 4090 run (ProjectHub progress/docs-progress/rtx4090-progress.md).
 
 Every row pins a full Hugging Face ``revision`` (the repo's commit on 2026-11-20, FU-271) and the download fetches
 exactly it (``voice_runtime.stt_repo_revision``), so a repo change upstream cannot change what users run until this

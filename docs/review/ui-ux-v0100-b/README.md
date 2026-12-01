@@ -28,7 +28,7 @@ downloaded, generated or deleted, and the GPU was not used.
 [capture-states.spec.ts](capture-states.spec.ts) (states), [capture-extra.spec.ts](capture-extra.spec.ts)
 (refusal, Copy now, shot editor, two measurements), [playwright.review.config.ts](playwright.review.config.ts).
 
-Numbers were compared with `docs/progress/rtx4090-progress.md` (2026-11-17 to 2026-11-20) and with the catalogue
+Numbers were compared with `progress/docs-progress/rtx4090-progress.md` in the private ProjectHub (2026-11-17 to 2026-11-20) and with the catalogue
 answers of the two backends (sizes on disk in world B).
 
 ## Verdict
@@ -64,7 +64,7 @@ H1 (catalogue size before a download), H2 (measured Nunchaku and Klein figures, 
 verdict per row), H4 (Make held with the reason), M1 (loading state), M2 (default row, refusal text and dialog),
 M3 frames (the first clip is the chip's length), M4 (D-109 pointer line), M5 (phone layout) and M6 (runtime label)
 were built on an agent branch. Eleven screenshots after the change are in [after/](after/); the table, what was left
-and the tests are in `docs/progress/rtx4090-progress.md` (2026-11-20, "review B follow-ups built"). H3 (Benchmarks)
+and the tests are in `progress/docs-progress/rtx4090-progress.md` in the private ProjectHub (2026-11-20, "review B follow-ups built"). H3 (Benchmarks)
 is still open. The findings below are kept as written.
 
 ## Findings left open

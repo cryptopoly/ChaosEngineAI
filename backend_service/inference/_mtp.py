@@ -52,7 +52,7 @@ MTP_MODEL_MAP: dict[str, int] = {
     "Qwen/Qwen3.6-35B-A3B": 3,
     # ----- Qwen3.8 family -----
     # N=3 measured on the GGUF lane (FU-178, M4 Max, b12387): see
-    # docs/progress/v0100-fu178.md for the N=2 / N=3 numbers.
+    # ProjectHub progress/docs-progress/v0100-fu178.md for the N=2 / N=3 numbers.
     "Qwen/Qwen3.8-27B": 3,
     # ----- Qwen3-Coder-Next -----
     "Qwen/Qwen3-Coder-Next": 1,

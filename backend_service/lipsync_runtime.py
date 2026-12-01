@@ -32,7 +32,7 @@ MIN_SECONDS, MAX_SECONDS = 3.0, 8.0
 SAMPLE_RATE = 48000
 STEPS = 8  # distilled schedule (CUDA); the Mac path runs 8 + 3 refine passes
 
-# Measured in the spike (docs/research/lip-sync-spike-windows-2026-11.md) on an RTX 4090 24 GB, 64 GB RAM, 768x512,
+# Measured in the spike (ProjectHub research/lip-sync-spike-windows-2026-11.md) on an RTX 4090 24 GB, 64 GB RAM, 768x512,
 # 121 frames: whole-card GPU peak 21.7-21.8 GB above an idle 1.6 GB (22.5 GB on the phase-1 cold shot), host RSS peak
 # 36.4-37.0 GB. The catalog row's
 # ``lipSync`` block carries these; the constants are the fallback.
@@ -46,7 +46,7 @@ _WORKER_STALL_S = 600.0  # the load (35 s from the page cache, minutes from a co
 _WORKER_HARD_CANCEL_S = 30.0
 
 
-# Sung vocals (``lipSyncSinging``): measured in docs/research/lip-sync-singing-experiments-2026-11.md (experiment 4),
+# Sung vocals (``lipSyncSinging``): measured in ProjectHub research/lip-sync-singing-experiments-2026-11.md (experiment 4),
 # naming the singing in the prompt removed the takes where the face listens with a shut mouth instead of singing
 # (0 of 24 takes with it, 3 of 12 without) and raised the mouth/vocal correlation. Off by default: it is wrong for
 # speech.

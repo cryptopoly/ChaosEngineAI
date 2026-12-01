@@ -1,7 +1,7 @@
 """Lip-sync takes (D-110): how many takes a shot makes, and which one is kept.
 
 A sung shot makes 3 takes by default, speech 1, and 4 is the best-quality setting. Each take runs with its own seed
-(the seed decides whether the face performs at all, ``docs/research/lip-sync-singing-experiments-2026-11.md``), is
+(the seed decides whether the face performs at all, ``ProjectHub research/lip-sync-singing-experiments-2026-11.md``), is
 scored by ``lip_sync_score`` against the vocal it followed, and ``lip_sync_score.pick_best`` keeps one: usable takes
 first, then the highest score. Measured usable rate: 0.72 with 1 take, 0.93 with 3, 0.98 with 4.
 

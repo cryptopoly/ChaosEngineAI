@@ -4,7 +4,7 @@ What is still to be tested off the Windows 4090 PC before the v0.10.0 tag. One r
 command, what a pass looks like, who and when, status. Rows come from
 [mac-regression review](../review/mac-regression-review-2026-11-20.md), [test coverage](../review/test-coverage-2026-11-20.md),
 the UI/UX reviews (`docs/review/ui-ux-v0100-a/`, `-b/`, `voice-v0100/`), FOLLOW_UPS rows that need a Mac or Linux,
-[E2E_TESTING.md](../E2E_TESTING.md), [windows-handover.md](../plans/windows-handover.md) section 6 and the Build
+[E2E_TESTING.md](../E2E_TESTING.md), `progress/plans/windows-handover.md` in the private ProjectHub section 6 and the Build
 Checklist in `CLAUDE.md`.
 
 **Status words:** `todo` (not run anywhere off Windows), `WSL-done` (ran under WSL2 on the 4090 PC; native Linux still
@@ -24,7 +24,7 @@ Commands assume the repo at `~/ChaosEngineAI`, the dev venv at `.venv`, and a ba
 
 | Where | State |
 |---|---|
-| Windows 11, RTX 4090 (dev backend) | Full E2E green on `8cc3a9b8` with llama.cpp b12651 (23 phases pass, 216 skips for MLX); smoke 7 of 7; Playwright 250 passed, 14 host-bound failures (FU-256); the bundle with the CUDA `sd.exe` built and its `sd.exe` made a real image; Nunchaku, WSL2 vLLM bridge, TensorFold 1.2.x engine, lip sync, music, speech-to-text and Storyboard runs recorded in `docs/progress/rtx4090-progress.md`. Last section of this page. |
+| Windows 11, RTX 4090 (dev backend) | Full E2E green on `8cc3a9b8` with llama.cpp b12651 (23 phases pass, 216 skips for MLX); smoke 7 of 7; Playwright 250 passed, 14 host-bound failures (FU-256); the bundle with the CUDA `sd.exe` built and its `sd.exe` made a real image; Nunchaku, WSL2 vLLM bridge, TensorFold 1.2.x engine, lip sync, music, speech-to-text and Storyboard runs recorded in `progress/docs-progress/rtx4090-progress.md` in the private ProjectHub. Last section of this page. |
 | WSL2 Ubuntu-26.04 | Full pytest 6628 passed, 0 failed (`84315da2`); rerun on `2d746618` exit 0. Section below. |
 | macOS | **Not run in this pass:** 32 of 32 rows `todo`. |
 | Native Linux | **Not run:** 19 of 27 rows `todo`, 8 `WSL-done` (WSL2 is not native Linux). |
@@ -34,7 +34,7 @@ Commands assume the repo at `~/ChaosEngineAI`, the dev venv at `.venv`, and a ba
 
 | Run | Where | Result |
 |---|---|---|
-| Full pytest, CPU and CUDA torch, Python 3.12 | WSL2 Ubuntu 24.04, `test/rtx4090` of 2026-11-12 | 3740 passed, 14 failed, 71 skipped; Linux bugs fixed then (ffmpeg `probe_seconds`, missing `libgomp1` message, SageAttention mask fallback, `malloc_trim`, `torch.compile` blocker). `docs/progress/rtx4090-progress.md` "Linux pass of the backend on WSL2". |
+| Full pytest, CPU and CUDA torch, Python 3.12 | WSL2 Ubuntu 24.04, `test/rtx4090` of 2026-11-12 | 3740 passed, 14 failed, 71 skipped; Linux bugs fixed then (ffmpeg `probe_seconds`, missing `libgomp1` message, SageAttention mask fallback, `malloc_trim`, `torch.compile` blocker). `progress/docs-progress/rtx4090-progress.md` in the private ProjectHub "Linux pass of the backend on WSL2". |
 | CUDA llama.cpp, TensorFold 1.2.7 Linux archive, SageAttention, `torch.compile`, E2E smoke | same | pass, numbers in the same section (llama.cpp about 12 % below Windows native; TensorFold sm_80/86 images run on sm_89). |
 | vLLM 0.33 lane, TriAttention (vLLM 0.18 venv), cache matrix | WSL2 Ubuntu 24.04, 2026-11-12/13 | pass after fixes; "W4 leftovers on Linux" and "Qwen3.8-27B + DFlash2" sections. |
 | WSL vLLM bridge (Windows backend driving vLLM 0.34 in WSL) | WSL2 Ubuntu-26.04, 2026-11-19/20 | load, chat, think split, GPU share, unload pass; DFlash over the bridge not run (does not fit 24 GB). |
@@ -83,7 +83,7 @@ below that touches those still needs the dual-boot Ubuntu.
 
 ## Native Linux (Ubuntu 26.04 dual boot, RTX 4090)
 
-Record results in `docs/progress/linux-progress.md` on a `test/linux` branch (windows-handover section 6).
+Record results in `progress/docs-progress/linux-progress.md` in the private ProjectHub on a `test/linux` branch (windows-handover section 6).
 
 | ID | What | Command | Expected | Who / when | Status |
 |---|---|---|---|---|---|
@@ -183,7 +183,7 @@ b12649 CUDA llama build and the tip pins b12651 (copied the verified build in, r
 over the CLI's 10 s limit; by hand it answers in 0.2 s and a rerun of phase 0 passes (20 checks). Checks over the run:
 195 pass, 63 skip, 2 fail (the two above). Reports in `E:\tmp\e2e-tip-report`. Not covered: MLX phases, native Linux.
 
-Same day, same machine, other Windows checks (FU-399, FU-563, `docs/progress/rtx4090-progress.md`): the NSIS installer with the
+Same day, same machine, other Windows checks (FU-399, FU-563, `progress/docs-progress/rtx4090-progress.md` in the private ProjectHub): the NSIS installer with the
 pinned `532d2c1` CUDA 13 `sd.exe` built (582 MiB, under the 1.9 GB guard; not installed or opened), and its packaged `sd.exe`
 made a real Qwen-Image-2.1 Turbo image (8.0 s warm, 15.4 GiB peak); a Nunchaku 1.2.1 wheel installed in a scratch folder made a
 real FLUX.1 schnell INT4 image (4.8 s generation, 17.0 GB peak with CPU offload); `check-upstreams.py` and

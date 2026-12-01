@@ -1,5 +1,5 @@
 """Idle speech workers give the NVIDIA GPU back to image and video jobs, and the idle-unload setting reaches both
-speech workers (FU-174). The live measurement is in docs/progress/rtx4090-progress.md; nothing here needs a GPU."""
+speech workers (FU-174). The live measurement is in ProjectHub progress/docs-progress/rtx4090-progress.md; nothing here needs a GPU."""
 
 from __future__ import annotations
 

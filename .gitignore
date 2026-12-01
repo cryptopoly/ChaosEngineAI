@@ -24,8 +24,6 @@ coverage/
 # MkDocs build output
 site/
 
-# Project hub (generated site; docs/hub is the source)
-docs/site/
 
 # Playwright E2E (e2e/): run data, reports, traces
 e2e/node_modules/

@@ -19,7 +19,7 @@
 #         (cuda_nvcc, cuda_cudart, libcublas, cuda_cccl, cuda_profiler_api; about 700 MB,
 #         sha256 checked against NVIDIA's redistrib JSON) into a folder of their own.
 #         Nothing is installed system-wide. This is the recipe that built the RTX 4090
-#         binary on 2026-11-19 (docs/progress/rtx4090-progress.md).
+#         binary on 2026-11-19 (ProjectHub progress/docs-progress/rtx4090-progress.md).
 #
 # Output: sd.exe in the install dir and, for a CUDA build, the CUDA runtime DLLs it loads
 # (cudart64_*, cublas64_*, cublasLt64_*; about 790 MB for CUDA 12.8) beside it, so

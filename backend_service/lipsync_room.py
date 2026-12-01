@@ -1,6 +1,6 @@
 """Room after the vocal in a lip-sync shot (FU-609): what to do when a hand-attached vocal ends on a sung syllable.
 
-Measured (``docs/research/lip-sync-singing-experiments-2026-11.md``, follow-up of 2026-11-23): a sung line cut to end
+Measured (``ProjectHub research/lip-sync-singing-experiments-2026-11.md``, follow-up of 2026-11-23): a sung line cut to end
 on its last syllable makes the model keep the mouth shut more and leaves the sync score nothing to confirm (0 of 11
 takes beat chance at 4 s); the same line with 0.7 s of silence after it was usable. So when the shot's vocal is still
 sounding within ``NEAR_END`` of its end, the model gets about ``ROOM`` more of silence (whole 8k+1 frame steps, 0.3 to

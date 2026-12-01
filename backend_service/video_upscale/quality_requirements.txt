@@ -1,4 +1,4 @@
-# The quality upscale add-on's venv (FlashVSR+ Turbo, docs/research/ai-video-upscaler-spike-2026-11.md section 2).
+# The quality upscale add-on's venv (FlashVSR+ Turbo, ProjectHub research/ai-video-upscaler-spike-2026-11.md section 2).
 # Installed by backend_service/video_upscale/quality_addon.py into ~/.chaosengine/addons/video-upscale-quality/venv
 # with --extra-index-url https://download.pytorch.org/whl/cu128 (the +cu128 torch lives only there), wheels only.
 # FlashVSR+ asks for torch>=2.5,<2.8. triton-windows is tied to the torch minor version (3.3 goes with torch 2.7):

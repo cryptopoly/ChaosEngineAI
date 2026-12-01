@@ -1,6 +1,6 @@
 """Qwen3-TTS on an NVIDIA GPU (the CUDA lane): install commands, catalog rows, routing next to the Apple rows, the
 GPU gate (memory and compute capability read from the driver, never assumed), and the worker's pure parts. Nothing
-here needs a GPU; the live run is in docs/progress/rtx4090-progress.md."""
+here needs a GPU; the live run is in ProjectHub progress/docs-progress/rtx4090-progress.md."""
 
 from __future__ import annotations
 

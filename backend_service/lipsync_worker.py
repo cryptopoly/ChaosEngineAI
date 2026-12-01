@@ -4,7 +4,7 @@ Started by ``lipsync_runtime`` as ``python -m backend_service.lipsync_worker`` f
 31 GB pipeline lives in this process, never in FastAPI. The protocol loop is ``warm_worker_base.serve``. The pipeline
 stays loaded between shots (a load is about 35 s); ``unload`` or the idle stop frees it.
 
-What one shot does, as measured in ``docs/research/lip-sync-spike-windows-2026-11.md``:
+What one shot does, as measured in ``ProjectHub research/lip-sync-spike-windows-2026-11.md``:
 
 1. The prepared clip (stereo 48 kHz WAV, exactly the shot's length) becomes a log-mel spectrogram the way Lightricks'
    ``ltx_core`` makes it (16 kHz, n_fft 1024, hop 160, 64 slaney mel bins, ``log(clamp(x, 1e-5))``, stereo) and is

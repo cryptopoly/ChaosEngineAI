@@ -121,7 +121,7 @@ EXTRAS: dict[str, tuple[tuple[str, ...], list[str], str]] = {
 }
 
 # Speech GPU add-on (D-70 Phase 6, FU-149). NOT VERIFIED: written on a Mac; the RTX 4090 session runs it
-# (docs/plans/rtx4090-test.md section 2). The two model packages go in with --no-deps: chatterbox-tts pins torch 2.6,
+# (ProjectHub progress/plans/rtx4090-test.md section 2). The two model packages go in with --no-deps: chatterbox-tts pins torch 2.6,
 # transformers 5.2, gradio and numpy<2, and voxcpm pulls gradio, funasr, modelscope, datasets and matplotlib, none of
 # which inference needs. What their model code imports is listed by hand instead, every licence checked (MIT,
 # Apache-2.0, BSD, ISC). Left out on purpose: pykakasi (GPL-3.0; Chatterbox uses it for Japanese readings, so fugashi + unidic-lite

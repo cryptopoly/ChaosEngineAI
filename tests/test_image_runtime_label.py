@@ -28,7 +28,7 @@ class RuntimeLabelTests(unittest.TestCase):
 class NunchakuSchnellFiguresTests(unittest.TestCase):
     def test_studio_figures_are_the_ones_measured_through_the_app_on_the_4090(self) -> None:
         row = _variant("black-forest-labs/FLUX.1-schnell-nunchaku-int4")
-        # 5.9 s warm, about 18 GB peak on the card (2026-11-19, docs/progress/rtx4090-progress.md).
+        # 5.9 s warm, about 18 GB peak on the card (2026-11-19, ProjectHub progress/docs-progress/rtx4090-progress.md).
         self.assertEqual(row["estimatedGenerationSeconds"], 5.9)
         self.assertEqual(row["runtimeFootprintCudaGb"], 16.5)
         self.assertEqual(row["footprintBasis"], "measured")

@@ -1,4 +1,4 @@
-"""Video upscale models, fast tier (docs/research/ai-video-upscaler-feasibility-2026-11.md): Real-ESRGAN by xinntao.
+"""Video upscale models, fast tier (ProjectHub research/ai-video-upscaler-feasibility-2026-11.md): Real-ESRGAN by xinntao.
 
 The weights are single ``.pth`` files from the GitHub releases of ``xinntao/Real-ESRGAN`` (there is no official Hugging
 Face repo). The repo is BSD-3-Clause and the weights carry no licence of their own, so they ship under the repo's
@@ -9,7 +9,7 @@ release while any row is unpinned; the add-on installer checks the byte size mea
 
 Memory figures are ESTIMATES, not measurements (``footprintBasis: "estimated"``): GPU memory for the model plus its
 activations at the row's tile size and batch, from the parameter counts and feature-map sizes; the 4090 test plan
-(docs/research/video-upscale-fast-tier-test-plan.md) replaces them. ``helpers.fit.variant_fit`` reads them as a video
+(ProjectHub research/video-upscale-fast-tier-test-plan.md) replaces them. ``helpers.fit.variant_fit`` reads them as a video
 row (``runtimeFootprintCudaGb`` on NVIDIA, ``runtimeFootprintMpsGb`` on a Mac, ``runtimeFootprintGb`` elsewhere).
 """
 
@@ -90,7 +90,7 @@ DEFAULT_MODEL_ID = "realesr-general-x4v3"
 # quality tier (D0145, B1334): FlashVSR+ Turbo, opt-in, NVIDIA on Windows and Linux only
 # ---------------------------------------------------------------------------
 #
-# Measured on the RTX 4090 under Windows (docs/research/ai-video-upscaler-spike-2026-11.md, section 4): 5.7 frames a
+# Measured on the RTX 4090 under Windows (ProjectHub research/ai-video-upscaler-spike-2026-11.md, section 4): 5.7 frames a
 # second from 576p to 1280x1024 at 8.8 GB, 3.8 from 540p to 1920x1024 at 11.2 GB, 2.1 from 720p to 2560x1408 at
 # 17.2 GB. The gates below are those peaks plus the CUDA context (section 6). 4K spilled into shared memory and never
 # finished, so it is not offered; a card under 12 GB is not offered at all (the spike's floor). Kept out of

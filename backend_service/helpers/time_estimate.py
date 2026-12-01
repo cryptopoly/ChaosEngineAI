@@ -19,7 +19,7 @@ VIDEO_FIXED = 0.04
 DEFAULT_QUAD = 53300.0
 # Image rows that were not timed: diffusers on CUDA fits about 0.6 (FLUX.2 Klein, 1024 vs 2048 px). mflux on an
 # M4 Max measured 0.01 (FLUX 3 Klein), 0.1 and 0.35 (Qwen-Image-2.1 base and Turbo) and 0.25 (Iris-3B); 0.1 is the
-# middle (docs/research/time-estimate-fit-2026-11.md).
+# middle (ProjectHub research/time-estimate-fit-2026-11.md).
 IMAGE_FIXED = 0.6
 MFLUX_FIXED = 0.1
 

@@ -16,7 +16,7 @@ It is a plain HTTP client of the app's own routes, the same ones the Models page
      each run and sampling the worker's memory footprint once a second while it works;
   6. checks each FLAC with numpy and soundfile if they are importable (RMS, peak, clipped samples, loudness per
      half second near the end, channel correlation) and prints a report in the format of
-     docs/research/sound-effects-real-test.md.
+     ProjectHub research/sound-effects-real-test.md.
 
 Start a backend first, with the throwaway-free data folder you want to test in, for example:
 

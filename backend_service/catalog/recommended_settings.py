@@ -326,7 +326,7 @@ _ENTRIES: tuple[_Entry, ...] = (
 
 # Settings timed on this repo's test machine (M4 Max, 64 GB), through the app's own
 # generate routes, fixed prompts and seeds; wall time per image or clip with the model
-# already loaded. Every number and command is in docs/hub/progress/settings-rec.md.
+# already loaded. Every number and command is in ProjectHub progress/settings-rec.md.
 _M4_MAX = "Apple M4 Max"
 _MEASURED: dict[str, tuple[_Measurement, ...]] = {
     "speridlabs/iris-3b-mflux": (

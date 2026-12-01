@@ -1,6 +1,6 @@
 # ChaosEngineAI — Project Guide
 
-**Project hub:** read `docs/hub/status.md` first (where we are, what is open for Claude and for the owner), then `docs/hub/decisions.md`. Build it with `python3 tools/hub_tracker.py && python3 tools/build_hub.py` and open `docs/site/index.html`. The FU rows live in `FOLLOW_UPS.md` (grep it, don't read it whole); the hub reads it (FU-131).
+**Project hub:** private, in ProjectHub, outside this repository (since 2026-11-18). Read the briefing given at session start (or run `hub context`) first: status, open decisions, work in progress. Log decisions with `hub decision add`, deferred work with `hub backlog add --type followup`, and add `hub status update` after each batch. Progress logs, plans, research and review reports (the old `docs/hub/`, `docs/progress/`, `docs/plans/`, `docs/research/`) moved there too. `FOLLOW_UPS.md` is frozen: do not edit it.
 
 ## Editorial Rules
 
@@ -104,7 +104,7 @@ Check for updates to external repos we build from or depend on:
 | FlashVSR+ (video upscale quality tier, D0145) | `OpenImagingLab/FlashVSR_Plus` | commit `b515ffc` (2026-11-17; Apache-2.0, not on PyPI; downloaded as the commit archive into `~/.chaosengine/addons/video-upscale-quality/code` by [quality_addon.py](backend_service/video_upscale/quality_addon.py) `FLASHVSR_REF`, checked against `CODE_TREE_SHA256`, a digest of the archive's files that must be recomputed on a bump; its venv pins torch `2.7.1+cu128` and, on Windows, `triton-windows==3.3.1.post21` (tied to the torch minor version, bump both) in [quality_requirements.txt](backend_service/video_upscale/quality_requirements.txt); the Turbo weights `ruchangyao/FlashVSR_plus` are pinned by revision `46b7952` and SHA-256 in [video_upscale_models.py](backend_service/catalog/video_upscale_models.py); [quality_worker.py](backend_service/video_upscale/quality_worker.py) calls `build_inference_pipeline`, `InferenceRequest(lq_video=...)`, `stream_config_for_mode` and wraps the DiT's `forward_stream`, so a bump needs a real run, `--phases 27`) | `git ls-remote https://github.com/OpenImagingLab/FlashVSR_Plus.git HEAD` |
 | TriAttention | `WeianMao/triattention` | commit `ee5e2f8` (moved from `a4bc3c8` on 2026-11-30: a faster HF-path key score (`methods/pruning_utils.py`, same top-k on the RTX 4090) and a `scripts/calibrate.py` fix that applies QK-norm, so stats files made earlier for Qwen3-family models should be remade; `vllm/` and `mlx/` are byte-identical, FU-642; pinned in [pyproject.toml](pyproject.toml) `[triattention]` + `[triattention-mlx]` and `_INSTALLABLE_PIP_PACKAGES`; pre-build-check asserts all three match) | `git ls-remote https://github.com/WeianMao/triattention.git HEAD` |
 | Chatterbox (CUDA speech) | `resemble-ai/chatterbox` | commit `ab55923` (installed with `--no-deps --force-reinstall` into the voice venv by `voice_env.CHATTERBOX_PACKAGE`; PyPI's 0.1.7 has no Multilingual V3, so move back to a PyPI pin once a release carries `t3_model`; Japanese readings come from fugashi + unidic-lite in `voice_ja.py`, never GPL pykakasi) | `git ls-remote https://github.com/resemble-ai/chatterbox.git HEAD` |
-| Playwright (E2E, dev only) | `microsoft/playwright` | exact `1.65.1` in [e2e/package.json](e2e/package.json) (own lockfile; the app's `package.json` has no Playwright; bump `@playwright/test`, then `npx playwright install chromium --only-shell`; never `@playwright/mcp`; conditions in [docs/research/playwright-security.md](docs/research/playwright-security.md)) | `npm view @playwright/test version` |
+| Playwright (E2E, dev only) | `microsoft/playwright` | exact `1.65.1` in [e2e/package.json](e2e/package.json) (own lockfile; the app's `package.json` has no Playwright; bump `@playwright/test`, then `npx playwright install chromium --only-shell`; never `@playwright/mcp`; conditions in `research/playwright-security.md` in the private ProjectHub) | `npm view @playwright/test version` |
 
 **Upstream freshness.** `.venv/bin/python scripts/check-upstreams.py` compares every pin in this table (and the TensorFold families the binary serves against our rows) with the newest release. It reports only and never blocks; `pre-build-check` and the release workflow run it. Bump what is behind, or write down why not (FU-169).
 
@@ -141,10 +141,10 @@ Check for updates to external repos we build from or depend on:
 
 ## Follow-Ups Tracker
 
-The FU-### rows live in [FOLLOW_UPS.md](FOLLOW_UPS.md) (moved out of this file on 2026-11-06, D-22).
-Do not read it whole; grep for the row you need (`grep -n "FU-123" FOLLOW_UPS.md`).
-Add a row there when you defer work, edit it when you ship, then run
-`python3 tools/hub_tracker.py && python3 tools/build_hub.py`.
+Follow-ups are backlog items in ProjectHub since 2026-11-18: FU-123 is now B0123
+(`hub backlog show B0123`). Add one with `hub backlog add "Title" --type followup` when you defer work,
+and close it with `hub backlog set B0123 --status done --note "..."` when you ship.
+[FOLLOW_UPS.md](FOLLOW_UPS.md) is frozen and kept only for history.
 
 ---
 
@@ -165,7 +165,6 @@ Add a row there when you defer work, edit it when you ship, then run
 | Voice I/O (lanes, voice venv, worker protocol, routes, text clean-up) | `test_voice_io.py`, `test_voice.py` | `pytest tests/test_voice_io.py tests/test_voice.py -v` |
 | Vendored MLX architectures (Kolibri 1) + reasoning-effort template switch | `test_mlx_models.py` | `pytest tests/test_mlx_models.py -v` |
 | Release bundle staging (Setup installer scripts) | `test_stage_runtime_scripts.py` | `pytest tests/test_stage_runtime_scripts.py -v` |
-| Project hub (tracker pages current with CLAUDE.md, hub builds without link errors) | `test_hub_tracker.py` | `pytest tests/test_hub_tracker.py -v` |
 | Agent bridge (`/mcp` tools, access switch, shared job queue, stdio relay, output metadata) and Storyboard (project store, timeline, routes, storyboard tools) | `test_mcp_bridge.py`, `test_mcp_relay.py`, `test_job_queue.py`, `test_output_metadata.py`, `test_agent_files.py`, `test_media_input.py`, `test_storyboard_store.py`, `test_storyboard_timeline.py`, `test_storyboard_routes.py`, `test_storyboard_tools.py` | `pytest tests/test_mcp_bridge.py tests/test_mcp_relay.py tests/test_job_queue.py tests/test_output_metadata.py tests/test_agent_files.py tests/test_media_input.py tests/test_storyboard_store.py tests/test_storyboard_timeline.py tests/test_storyboard_routes.py tests/test_storyboard_tools.py -v` |
 | Keep going for Studio chats (run controller, stop rules, nudge text, persistence and Resume, render grant, GPU swap) | `test_keep_going_*.py`, `src/features/chat/__tests__/keepGoing.test.tsx` | `pytest tests/test_keep_going_controller.py tests/test_keep_going_state.py tests/test_keep_going_integration.py tests/test_keep_going_swap.py -v` |
 | Video upscale quality tier (FlashVSR+ add-on installer and pinned fetches, worker request, warm-up and 128 grid, segment loop, fit gates, routes; E2E phase 27) | `test_video_upscale_quality.py`, `test_e2e_video_upscale_quality.py` | `pytest tests/test_video_upscale_quality.py tests/test_e2e_video_upscale_quality.py tests/test_video_upscale_jobs.py tests/test_video_upscale_routes.py -v`; real run: `./scripts/e2e_test_suite.py --phases 27` |

@@ -12,7 +12,7 @@ Two jobs:
   ``hf_hub_download`` and transformers' ``AutoTokenizer.from_pretrained`` at those folders for these ids only; a
   known companion that is not in the map fails with a plain error instead of downloading. Every other id passes
   through untouched (Kokoro, Qwen3-TTS).
-* **One call per family**, with the arguments the plan fixes (docs/plans/voice-models-wave2.md section 3.1).
+* **One call per family**, with the arguments the plan fixes (ProjectHub progress/plans/voice-models-wave2.md section 3.1).
 
 Cloning: a reference clip arrives only as ``refAudioPath``, which the backend sets on one path
 (``voice_clone.speak``, which also watermarks and tags the result). ``continueAudioPath`` is VoxCPM2's own earlier

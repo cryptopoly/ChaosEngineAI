@@ -4,7 +4,7 @@ Called from ``scripts/e2e_test_suite.py`` as ``run(cap, suite)``. Needs no model
 backend: ``POST /api/finetuning/start`` must answer 501 and start nothing, and the status must stay ``idle``. The day
 training is built, the 501 check fails on purpose: replace it with a real run (smallest MLX model, a few iterations,
 progress, cancel, the adapter listed, the adapter applied in Chat). The manual run that proves mlx-lm can do this on
-the Mac is in ``docs/progress/review-b.md``.
+the Mac is in ``ProjectHub progress/docs-progress/review-b.md``.
 
 The adapter checks put two tiny folders (an ``adapter_config.json`` and a 4 KB weights file each) in a folder with a
 unique name under the backend's data directory, which the scan reads first, and delete that folder at the end. They

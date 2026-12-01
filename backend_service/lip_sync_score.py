@@ -3,7 +3,7 @@
 Mouth opening per frame comes from MediaPipe Face Landmarker (Apache-2.0): the inner-lip gap (landmarks 13 and 14)
 over the face height (10 to 152), median-filtered over 3 frames against landmark jitter. The voice comes from the
 reference audio (best: the vocal stem of the shot's window, whatever the model was given): RMS per video frame after
-a 100-4000 Hz band-pass. Numbers reported (FU-334, measured in ``docs/research/lip-sync-singing-experiments-2026-11.md``):
+a 100-4000 Hz band-pass. Numbers reported (FU-334, measured in ``ProjectHub research/lip-sync-singing-experiments-2026-11.md``):
 
 - ``r``: Pearson correlation of mouth opening and voice envelope, best lag within +-``max_lag`` frames (the mouth
   usually leads the sound by a frame or two), with ``chance_p95``: the 95th percentile of r over circular shifts

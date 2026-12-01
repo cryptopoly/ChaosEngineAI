@@ -829,7 +829,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # Warm on an M4 Max 64 GB (2026-11-14): 10.0 / 10.5 s at 1024 px (was 18 s, taken while
                 # other jobs ran). The steps setting does not change the time (4 and 8 steps: 10.0 and 10.5 s;
                 # 5.5 s both at 768 px). Pixel space, so cost rises fast with size: 21.2 s at 1280, 34.0 s at
-                # 1536 px. fixed / quad fitted to five runs, within 10 % (docs/research/time-estimate-fit-2026-11.md).
+                # 1536 px. fixed / quad fitted to five runs, within 10 % (ProjectHub research/time-estimate-fit-2026-11.md).
                 "estimatedGenerationSeconds": 10.5,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 4, "fixed": 0.25, "quad": 300, "ignoresSteps": True},
                 "releaseDate": "2026-10",
@@ -861,7 +861,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "fullGpuFootprintGb": 20.0,  # 16 GB of bf16 weights (sizeGb) + about 4 GB activations and buffers (estimated)
                 "recommendedResolution": "1024x1024",
                 "note": "Distilled 4B FLUX.2 — the accessible entry point, fits consumer GPUs and 32 GB Macs.",
-                # RTX 4090, three warm runs per size (docs/research/fit-cuda-4090-2026-11.jsonl): 512 px 4.65 s, 768 5.45,
+                # RTX 4090, three warm runs per size (ProjectHub research/fit-cuda-4090-2026-11.jsonl): 512 px 4.65 s, 768 5.45,
                 # 1024 6.86, 1536 11.75, 2048 27.3 (21.7 to 28.1), 1024 at 8 steps 8.57. Fit fixed 0.68, quad 1000: within 8 %.
                 "estimatedGenerationSeconds": 6.9,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 4, "fixed": 0.68, "quad": 1000},  # FU-165 reference: klein 4-step entry in recommended_settings
@@ -996,7 +996,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # Warm on an M4 Max 64 GB (2026-11-14): 33.6 / 34.3 s at 1024 px, 8 steps (40 s earlier was cold).
                 # Time is almost all per step (768 px: 19.2 s at 8, 40.0 s at 16; 1024 px 16 steps: 71.1 s;
                 # 1536 px 16 steps: 207.4 s), so fixed is near zero; fitted within 11 %
-                # (docs/research/time-estimate-fit-2026-11.md).
+                # (ProjectHub research/time-estimate-fit-2026-11.md).
                 "estimatedGenerationSeconds": 34.5,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8, "fixed": 0.01, "quad": 5000},
                 "recommendedResolution": "1024x1024",
@@ -1072,7 +1072,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 ),
                 # RTX 4090, three warm runs per size through /api/images/generate (median): 1024 px 8 steps 7.0 s,
                 # 16 steps 10.1, 768 px 16 steps 6.8, 1280x768 12 steps 8.3, 1536 px 16 steps 22.0. Fit within 3 %
-                # (docs/research/time-estimate-fit-2026-11.md).
+                # (ProjectHub research/time-estimate-fit-2026-11.md).
                 "estimatedGenerationSeconds": 7.0,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8, "fixed": 0.57, "quad": 2512},
                 "releaseDate": "2026-10",

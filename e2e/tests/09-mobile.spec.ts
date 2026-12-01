@@ -87,7 +87,7 @@ test("375 px: the project list and every tab of a project", async ({ page, reque
   await picker.getByRole("button", { name: "Cancel" }).click();
 });
 
-// F-1 (docs/research/e2e-findings.md): the Models table used to keep its desktop width on a phone.
+// F-1 (ProjectHub research/e2e-findings.md): the Models table used to keep its desktop width on a phone.
 test("375 px: Music Models fits the width", async ({ page }) => {
   await goTo(page, "Music and Audio", "Models");
   await expect(page.getByText("Stable Audio Open Small").first()).toBeVisible();

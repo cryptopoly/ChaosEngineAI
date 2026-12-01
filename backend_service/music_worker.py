@@ -2,7 +2,7 @@
 
 Runs from the music venv (``~/.chaosengine/music-venv``, built by ``backend_service.music_env``), never
 in the FastAPI backend, and imports nothing from ``backend_service``: its own folder is taken off
-``sys.path`` and the engine file next to it is loaded by path. Protocol (``docs/plans/music-spike.md``
+``sys.path`` and the engine file next to it is loaded by path. Protocol (``ProjectHub progress/plans/music-spike.md``
 6.3): one JSON object per line each way; the first line out is the readiness line. ``ping``, ``status``
 and ``cancel`` are answered at once by the stdin loop; ``load``, ``generate`` and ``unload`` run on one
 engine thread (MLX streams belong to the thread that made them), reply when done, and a second one while

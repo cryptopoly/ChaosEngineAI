@@ -2,7 +2,7 @@
 
 The owner's question: have tests been added to the suite for all new functionality? This audit lists every feature
 built on `test/rtx4090` since the Windows pass began (handover 2026-11-18; `git log origin/release/v0.10.0..HEAD`
-plus the release-branch commits from `3be6e496` on, and `docs/progress/rtx4090-progress.md`), then checks four test
+plus the release-branch commits from `3be6e496` on, and `progress/docs-progress/rtx4090-progress.md` in the private ProjectHub), then checks four test
 layers by grepping the trees, not from memory:
 
 - **pytest**: `tests/test_*.py`

@@ -9,9 +9,9 @@ import { ADA, mockVoiceApi } from "./voiceMocks";
 // fallback. The install form has the Kokoro tick box, ticked by default; after install it is one of the add-ons
 // (unticking removes it); Voices has a fourth Fallback card whose drawer also offers "No fallback voice". Desktop and
 // 375 px. Every voice route is mocked: nothing is installed, downloaded or removed.
-// E2E_KOKORO_SHOTS=1 also writes the desktop screenshots to docs/plans/voice-makeover/after/ (d-kokoro-*.png).
+// E2E_KOKORO_SHOTS=1 also writes the desktop screenshots to e2e/screenshots/voice-makeover/ (d-kokoro-*.png).
 
-const SHOTS = process.env.E2E_KOKORO_SHOTS === "1" ? path.resolve(__dirname, "..", "..", "docs", "plans", "voice-makeover", "after") : "";
+const SHOTS = process.env.E2E_KOKORO_SHOTS === "1" ? path.resolve(__dirname, "..", "screenshots", "voice-makeover") : "";
 const IDLE_JOB = {
   phase: "idle", phaseLabel: "idle", phaseIndex: 0, phaseTotal: 5, percent: 0,
   message: "", error: null, log: [], startedAt: 0, finishedAt: 0, running: false, extras: [],

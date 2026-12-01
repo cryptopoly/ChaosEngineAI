@@ -1,4 +1,4 @@
-"""AI video upscale, fast tier (Real-ESRGAN family through spandrel; docs/research/ai-video-upscaler-feasibility-2026-11.md).
+"""AI video upscale, fast tier (Real-ESRGAN family through spandrel; ProjectHub research/ai-video-upscaler-feasibility-2026-11.md).
 
 ``engine`` is the model contract (frames in, frames out, tiles for big frames), ``pipeline`` the ffmpeg frame
 pipeline with segments and a resume manifest, ``worker`` the warm worker process that holds the model, ``jobs``

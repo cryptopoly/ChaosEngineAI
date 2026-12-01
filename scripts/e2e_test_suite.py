@@ -613,7 +613,7 @@ def phase_0(cap: Capability) -> PhaseResult:
     # 2026-11-19: Google's QAT Gemma 4 GGUF rows (12B, 26B-A4B) are pinned to the Unsloth mtp GGUF
     # drafter that ran live on the 4090 (92 to 117 and 160 to 175 tok/s); the 26B Q8_0 stays listed
     # for 32 GB cards with no drafter. Read-only: the live speed numbers are in
-    # docs/progress/rtx4090-progress.md.
+    # ProjectHub progress/docs-progress/rtx4090-progress.md.
     def _gemma_qat_rows():
         rc, payload, err = _cli_json("call", "GET", "/api/workspace", timeout=15.0)
         if rc != 0 or not isinstance(payload, dict):

@@ -1,7 +1,7 @@
 """Wan 2.2 I2V A14B (lightx2v 4-step distill, GGUF Q4_K_M) bench on MPS.
 
 Usage: bench-wan-i2v.py OUTDIR START_PNG [--end END_PNG] [--runs N] [--frames 33] [--width 480 --height 272]
-One process: load once (cold), then N generations (first = cold gen). Results in docs/research/wan-vs-ltx-bench.md.
+One process: load once (cold), then N generations (first = cold gen). Results in ProjectHub research/wan-vs-ltx-bench.md.
 
 Environment switches used in that doc: MEMCAP_GB (exit above this much MPS driver memory),
 ATTN_CHUNK (split attention queries), EMPTY_CACHE (free the MPS cache before each VAE pass),

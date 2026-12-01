@@ -40,7 +40,7 @@ _QWEN_GPU_NEEDS = {"minComputeCap": 7.0}  # PyTorch's CUDA 12.8 wheels start at 
 
 def _qwen(key: str, name: str, summary: str, variant: str, revision: str, size_gb: float, kind: str,
           capabilities: dict[str, bool], *, cold: float, per10: float, short: float, peak: float) -> dict[str, Any]:
-    """One Qwen3-TTS GPU row. Numbers from the live run through the app (docs/progress/rtx4090-progress.md): ``cold``
+    """One Qwen3-TTS GPU row. Numbers from the live run through the app (ProjectHub progress/docs-progress/rtx4090-progress.md): ``cold``
     is the first short line minus the same line warm (worker start excluded, model load, and for a cloning row the
     watermark worker), ``per10`` the wall seconds per 10 s of speech for a 600-character text in 6 chunks, ``short``
     one 12-word line warm, ``peak`` the GPU memory the worker added over idle (nvidia-smi, CUDA context included).
@@ -63,7 +63,7 @@ _WAVE2_MEASURED_ON = "NVIDIA RTX 4090 24 GB, Windows 11, driver 591.86, 2026-11-
 
 def _wave2_measured(*, cold: float, per10: float, short: float, peak: float, torch_rows: bool = True) -> dict[str, Any]:
     """GPU needs and numbers for a Chatterbox, VoxCPM2 or Orpheus row, from the live run through the app's routes
-    (docs/progress/rtx4090-progress.md, FU-360), measured the way the Qwen3-TTS rows were: the worker started with a
+    (ProjectHub progress/docs-progress/rtx4090-progress.md, FU-360), measured the way the Qwen3-TTS rows were: the worker started with a
     Kokoro line first, ``cold`` the first short line minus the same line warm (the model load), ``per10`` the wall
     seconds per 10 s of speech for the fixed 600-character text in the backend's 6 chunks, ``short`` one 12-word line
     warm, ``peak`` the whole card's memory over idle (nvidia-smi, GiB, CUDA context included; per-process figures read

@@ -1,6 +1,6 @@
 # D-69 — Klingon (tlhIngan Hol) Tauri shell strings. Okrand's Latin
 # romanisation, case-sensitive. Fan translation, machine-assisted;
-# coined terms are listed in docs/plans/klingon/glossary.md.
+# coined terms are listed in ProjectHub progress/plans/klingon/glossary.md.
 # Missing keys fall back to en.yml at runtime.
 
 menu:

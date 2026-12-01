@@ -101,7 +101,7 @@ test("Sounds Options: Steps changes the estimate and is sent with the request", 
 });
 
 test("Sounds Options: Steps fits on desktop and at 375 px, with a screenshot", async ({ page }) => {
-  const shots = path.resolve(__dirname, "..", "..", "docs", "plans", "sound-steps");
+  const shots = path.resolve(__dirname, "..", "screenshots", "sound-steps");
   mkdirSync(shots, { recursive: true });
   await page.setViewportSize({ width: 1280, height: 900 });
   const steps = await openSoundsOptions(page);

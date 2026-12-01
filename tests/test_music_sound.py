@@ -3,7 +3,7 @@ the pure audio helpers, routes, the library kind and the ``make_sound`` agent to
 
 No real model runs: the worker is the real ``music_worker.py`` with the fake engine from ``music_fakes`` plus
 the two attributes a sound engine file declares (``SECONDS_RANGE``, ``TASKS``). The real engine's wiring was
-checked by hand against stable-audio-tools with a random mini model (see ``docs/hub/progress/v-audio.md``).
+checked by hand against stable-audio-tools with a random mini model (see ``ProjectHub progress/v-audio.md``).
 """
 
 from __future__ import annotations

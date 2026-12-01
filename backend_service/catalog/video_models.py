@@ -50,7 +50,7 @@ SLOW_APPLE_BF16_EXPECTED: dict[str, Any] = {
 }
 
 # LTX-2.3 distilled bf16 (mlx-video), 768x512, 33 frames: 1130 s (34 s/frame), 40 GB footprint.
-# Source: docs/research/m4max-generation-times.md, measured 2026-10-21.
+# Source: ProjectHub research/m4max-generation-times.md, measured 2026-10-21.
 SLOW_APPLE_LTX23_BF16_MEASURED: dict[str, Any] = {
     "platform": "apple-mps",
     "basis": "measured",
@@ -519,7 +519,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # 2026-10-29). Size and length: 77.7 s at 49 frames, 62.7 s at 512x320 x 97, 109.7 / 210.7 s at
                 # 1024x576 x 49 / 97: time grows about linearly with size x frames (quad 1e9 switches the square
                 # term off), fixed 0.1, within 7 % of the six runs and 9 / 14 % of the older LTX-2.3 runs at 257
-                # frames and 1280x704 (FU-165, docs/research/time-estimate-fit-2026-11.md). Set 8 + 3 schedule.
+                # frames and 1280x704 (FU-165, ProjectHub research/time-estimate-fit-2026-11.md). Set 8 + 3 schedule.
                 "estimatedGenerationSeconds": 136.0,
                 "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 8, "fixed": 0.1, "quad": 1000000000, "ignoresSteps": True},
                 "downloadFiles": [
@@ -1008,7 +1008,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 ),
                 # RTX 4090, three warm runs per case through /api/video/generate (median wall): 864x480 x 121 frames
                 # 109.8 s, 640x352 x 121 51.6 s, 864x480 x 49 39.6 s (each includes moving the 16.6 GB text encoder
-                # on and off the card). Fit within 1 % (docs/research/time-estimate-fit-2026-11.md).
+                # on and off the card). Fit within 1 % (ProjectHub research/time-estimate-fit-2026-11.md).
                 "estimatedGenerationSeconds": 109.8,
                 "estimateRef": {"width": 864, "height": 480, "frames": 121, "steps": 10, "fixed": 0.17, "quad": 17783},
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],

@@ -93,7 +93,7 @@ class ShotRuleTests(unittest.TestCase):
 
 
 class SingingPromptTests(unittest.TestCase):
-    """``lipSyncSinging`` (experiment 4 of docs/research/lip-sync-singing-experiments-2026-11.md)."""
+    """``lipSyncSinging`` (experiment 4 of ProjectHub research/lip-sync-singing-experiments-2026-11.md)."""
 
     def test_the_cue_is_appended_once(self) -> None:
         self.assertEqual(lip.singing_prompt("A woman sings in a studio, static camera."),

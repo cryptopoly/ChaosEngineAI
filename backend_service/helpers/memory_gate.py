@@ -399,7 +399,7 @@ def gate_video_generation(
     return None
 
 
-# Music (ACE-Step spike, docs/plans/music-spike.md 4.3): budget 23 GB for a generation and 15 GB
+# Music (ACE-Step spike, ProjectHub progress/plans/music-spike.md 4.3): budget 23 GB for a generation and 15 GB
 # for an idle worker; a worker that already holds the model only needs the difference.
 MUSIC_GENERATION_GB = 23.0
 MUSIC_IDLE_GB = 15.0

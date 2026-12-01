@@ -5,7 +5,7 @@ The files sit in ``film/`` beside this module (``project.json`` and its ``media/
 packs that folder as a ``.chaosfilm`` bundle and runs the ordinary guarded import, so the copy is a normal project
 in the user's storyboards folder with a new id: it can be edited, redone, exported or deleted like any other, and
 the bundled files are never touched. The stills were made with Iris-3B Turbo (Apache 2.0) and the clips with LTX-2.5
-(LTX-2 community licence: the licensor claims no rights in outputs); see ``docs/progress/v0100-f.md``.
+(LTX-2 community licence: the licensor claims no rights in outputs); see ``ProjectHub progress/docs-progress/v0100-f.md``.
 """
 
 from __future__ import annotations

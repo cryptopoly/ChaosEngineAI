@@ -2,7 +2,7 @@
 
 Same family -> variants shape as the image and video catalogs, plus the fields the Music pages need
 (``licence``, ``makes``, ``platforms``, ``estimates``, ``defaultSettings``). Every number in
-``estimates`` comes from the ACE-Step spike on an M4 Max with 64 GB (``docs/plans/music-spike.md``,
+``estimates`` comes from the ACE-Step spike on an M4 Max with 64 GB (``ProjectHub progress/plans/music-spike.md``,
 sections 3.2, 4.2 and 5); ``estimate_run`` in ``music_runtime`` reads this table and nothing else,
 so a new measurement is a change here. Weights are pinned to full Hugging Face revisions.
 
@@ -308,7 +308,7 @@ MUSIC_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "estimatedGenerationSeconds": 6.0,
                 "licence": _STABILITY_LICENCE,
                 "estimates": {
-                    # Measured 2026-11-07 (docs/research/sound-effects-real-test.md): warm worker, 8 steps, MPS,
+                    # Measured 2026-11-07 (ProjectHub research/sound-effects-real-test.md): warm worker, 8 steps, MPS,
                     # one variation. peakGb is the footprint the worker reported while generating.
                     "basis": "measured",
                     "measuredOn": "Apple M4 Max, 64 GB, 2026-11-07",

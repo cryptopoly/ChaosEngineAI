@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure speech models the way the catalog reports them (plan docs/plans/voice-models-wave2.md section 6).
+"""Measure speech models the way the catalog reports them (plan ProjectHub progress/plans/voice-models-wave2.md section 6).
 
 Drives its own voice worker (the same ``voice_worker.py`` and ``voice_speak.render`` the backend uses, through a
 private ``VoiceWorker`` with its own log), never a running app and never a network port. Weights must already be

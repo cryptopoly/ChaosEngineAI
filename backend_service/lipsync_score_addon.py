@@ -23,6 +23,8 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.runtime_paths import backend_import_paths
+
 # Checked on the RTX 4090 (Windows, Python 3.12) on 2026-11-23: a research take scored the same as in the tools venv.
 # mediapipe 1.2.3 is a py3-none wheel per OS (Windows x64 and ARM64, macOS 11+ arm64, Linux x86-64 and aarch64);
 # opencv-python-headless 5.1.0.95 is abi3 and needs macOS 15 on a Mac.
@@ -38,7 +40,7 @@ FACE_MODEL_SHA256 = "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0
 FACE_MODEL_BYTES = 3_758_596
 DOWNLOAD_MB = 90  # the wheels (Windows x64: about 85 MB; Linux about 120 MB) plus the 3.8 MB face model
 _CHECK = (
-    "import sys; sys.path.insert(0, {site!r}); "
+    "import sys; sys.path.insert(0, {site!r}); sys.path.extend({paths!r}); "
     "from importlib.metadata import version; import mediapipe, cv2, scipy.signal, soundfile; "
     "assert version('mediapipe') == {mp!r}, version('mediapipe'); print('lip-sync score ok')"
 )
@@ -85,7 +87,7 @@ def install_commands(python: str) -> list[list[str]]:
     return [
         [python, "-m", "pip", "install", "--disable-pip-version-check", "--target", site, "--no-deps",
          "--only-binary=:all:", "--upgrade", *PACKAGES],
-        [python, "-I", "-c", _CHECK.format(site=site, mp=MEDIAPIPE_VERSION)],
+        [python, "-I", "-c", _CHECK.format(site=site, mp=MEDIAPIPE_VERSION, paths=backend_import_paths())],
     ]
 
 
@@ -141,6 +143,8 @@ def install(progress: Callable[[str], None], python: str | None = None,
     progress("check")
     run = runner(check, capture_output=True, text=True, timeout=300)
     if run.returncode != 0:
+        # Packages that do not import are not an install: without this the status said installed after a failed check.
+        shutil.rmtree(site, ignore_errors=True)
         last = (run.stderr or run.stdout or "").strip().splitlines()[-1:] or ["no output"]
         raise RuntimeError(f"The sync-score packages installed but do not import: {last[0][:240]}")
 

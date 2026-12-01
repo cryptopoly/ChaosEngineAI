@@ -73,6 +73,14 @@ class ProbeTests(unittest.TestCase):
         self.assertIn("imageio", status.missingDependencies)
         self.assertIn("tiktoken", status.missingDependencies)
 
+    def test_probe_without_the_runtime_still_reports_the_gpu_memory(self):
+        """Before the GPU runtime is installed the Studio's fit check assumed 12 GB; it now gets the card's memory."""
+        engine = DiffusersVideoEngine()
+        with mock.patch.object(video_runtime, "_find_missing", side_effect=[["torch"], [], []]),                 mock.patch.object(video_runtime, "_detect_device_memory_gb", return_value=24.0):
+            status = engine.probe()
+        self.assertFalse(status.realGenerationAvailable)
+        self.assertEqual(status.deviceMemoryGb, 24.0)
+
     def test_probe_reports_ready_when_all_deps_findable(self):
         engine = DiffusersVideoEngine()
 
@@ -948,6 +956,9 @@ class FinalizeConfigTests(unittest.TestCase):
         # snapshots have plain EulerDiscreteScheduler baked in.
         self.assertEqual(cfg.scheduler, "flow-euler")
         self.assertTrue(any("Substituting" in n for n in notes))
+        # Only what changed is named (the Studio showed "steps 30 → 30" for a value that stayed).
+        note = next(n for n in notes if "Substituting" in n)
+        self.assertNotIn("CFG", note)
 
     def test_finalize_aligns_wan_frames_and_keeps_user_steps(self):
         engine = DiffusersVideoEngine()

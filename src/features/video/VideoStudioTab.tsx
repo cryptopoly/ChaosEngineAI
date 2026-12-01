@@ -79,7 +79,7 @@ import {
 } from "./videoStudioConstants";
 import { modelsPageRequest, type TabRequest } from "../../constants/tabRedirects";
 import { LipSyncAudioPicker } from "./LipSyncAudioPicker";
-import type { LipSyncInput } from "./lipSyncLogic";
+import { LIP_SYNC_MAX_SECONDS, LIP_SYNC_MIN_SECONDS, lipSyncClip, type LipSyncInput } from "./lipSyncLogic";
 
 export interface VideoStudioTabProps {
   videoCatalog: VideoModelFamily[];
@@ -721,6 +721,19 @@ export function VideoStudioTab({
   // "could generate but we think it will crash your computer". If the user
   // has ticked the override, we allow the generate — same UX pattern as
   // destructive-operation confirmations elsewhere in the app.
+  // A vocal for lip sync needs a start image and a 3 to 8 s clip; the backend refused both with a request-field
+  // sentence ("give startImagePath with the audio") after Generate.
+  if (generateDisabledReason === null && selectedVideoVariant?.lipSync && videoLipSync?.audioPath) {
+    if (!videoStartImage) {
+      generateDisabledReason = t("videoStudio.lipSync.needsStill", { defaultValue: "Lip sync starts from a start image: add one above." });
+    } else if (!lipSyncClip(videoNumFrames, videoFps).ok) {
+      generateDisabledReason = t("videoStudio.disabled.lipSyncLength", {
+        defaultValue: "Lip sync needs a clip of {min} to {max} s. Change the clip length.",
+        min: LIP_SYNC_MIN_SECONDS,
+        max: LIP_SYNC_MAX_SECONDS,
+      });
+    }
+  }
   if (generateDisabledReason === null && dangerBlocked(generationSafety.riskLevel, dangerOverrideAck)) {
     generateDisabledReason = t("videoStudio.disabled.dangerLevel", {
       defaultValue:

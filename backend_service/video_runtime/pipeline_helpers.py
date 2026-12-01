@@ -64,10 +64,15 @@ def finalize_config(
     steps = int(resolved["steps"])
     guidance = float(resolved["guidance"])
     if resolved.get("substituted"):
-        notes.append(
-            f"Substituting model-tuned defaults for {config.modelName}: "
-            f"steps {config.steps} → {steps}, CFG {config.guidance} → {guidance}."
-        )
+        # Name only what changed: "steps 30 → 30" read as a change that was not one.
+        changes = [
+            label for label, changed in (
+                (f"steps {config.steps} → {steps}", steps != config.steps),
+                (f"CFG {config.guidance} → {guidance}", guidance != config.guidance),
+            ) if changed
+        ]
+        if changes:
+            notes.append(f"Substituting model-tuned defaults for {config.modelName}: {', '.join(changes)}.")
 
     aligned_frames, frame_note = _align_wan_num_frames(config.repo, config.numFrames)
     if frame_note:

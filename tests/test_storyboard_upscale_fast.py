@@ -120,7 +120,7 @@ class RenderTests(unittest.TestCase):
         with mock.patch.object(addon, "site_installed", return_value=False):
             with self.assertRaises(assemble.RenderError) as caught:
                 assemble.render(self.plan("missing"))
-        self.assertIn("Install video upscale", str(caught.exception))
+        self.assertIn("Video > Upscale and choose Install", str(caught.exception))
 
     def test_cancel_during_the_upscale(self):
         cancel = threading.Event()
@@ -146,7 +146,7 @@ class StartRenderTests(unittest.TestCase):
                 mock.patch("backend_service.storyboard.render_adapter.RENDERS") as renders:
             with self.assertRaises(store_module.StoreError) as caught:
                 routes.start_render("0123456789abcdef", None, preview=False)
-        self.assertIn("Install video upscale", str(caught.exception))
+        self.assertIn("Video > Upscale and choose Install", str(caught.exception))
         self.assertIn("Lanczos", str(caught.exception))
         renders.start.assert_not_called()
 

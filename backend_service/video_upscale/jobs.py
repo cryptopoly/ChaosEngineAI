@@ -62,7 +62,10 @@ def _worker_env() -> dict[str, str]:
         env.pop(name)
     env[ALLOCATOR_ENV_OFF] = "1"
     root = str(Path(__file__).resolve().parents[2])
-    parts = [root, *([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []), str(addon.site_dir())]
+    # ``_isolated_child_env`` drops PYTHONPATH, so read the backend's own: the packaged app keeps its site-packages and
+    # the GPU runtime (torch) there, and without it the worker failed with "No module named 'torch'".
+    backend_path = os.environ.get("PYTHONPATH")
+    parts = [root, *([backend_path] if backend_path else []), str(addon.site_dir())]
     env["PYTHONPATH"] = os.pathsep.join(parts)  # the add-on last: it must never shadow the backend's own packages
     env.setdefault("PYTHONIOENCODING", "utf-8")
     return env
@@ -140,7 +143,7 @@ def build_spec(src: Path, dst: Path, model_id: str, size: tuple[int, int], *, de
     exe = ffmpeg_bin.ffmpeg_exe()  # FfmpegMissing: the app offers the video tools install
     if deinterlace and pipeline.DEINTERLACE_FILTER not in ffmpeg_bin.ffmpeg_filters():
         raise UpscaleError(f"This ffmpeg has no '{pipeline.DEINTERLACE_FILTER}' filter, so it cannot deinterlace. "
-                           "Turn deinterlacing off or choose another ffmpeg in Setup.")
+                           "Turn deinterlacing off or choose another ffmpeg in Settings > Diagnostics.")
     is_quality = row.get("tier") == "quality"
     if is_quality and min(size) < quality.MIN_SIDE:
         raise UpscaleError(f"The quality tier needs at least {quality.MIN_SIDE} pixels on each side of the result.")

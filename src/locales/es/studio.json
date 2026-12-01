@@ -373,7 +373,8 @@
       "noPrompt": "Escribe un prompt antes de generar.",
       "backendOffline": "El backend está desconectado.",
       "busy": "Ocupado…",
-      "dangerLevel": "Es probable que esta configuración bloquee el backend. Tras revisar la advertencia, marca «Ejecutar de todos modos» en la estimación de la ejecución, o reduce la resolución, los fotogramas o el modelo."
+      "dangerLevel": "Es probable que esta configuración bloquee el backend. Tras revisar la advertencia, marca «Ejecutar de todos modos» en la estimación de la ejecución, o reduce la resolución, los fotogramas o el modelo.",
+      "lipSyncLength": null
     },
     "generateTitle": "Empezar a generar este clip.",
     "memory": {
@@ -3209,7 +3210,8 @@
       "button": "Instalar (unos {size} MB)",
       "retry": "Reintentar la instalación",
       "failed": "La instalación falló: {error}",
-      "unknownError": "No se indicó ningún motivo."
+      "unknownError": "No se indicó ningún motivo.",
+      "needsGpuRuntime": null
     },
     "source": {
       "label": "Video",

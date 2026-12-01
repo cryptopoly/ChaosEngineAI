@@ -33,6 +33,16 @@ def _seed_component(root: Path, name: str, config_filename: str = "config.json")
 
 
 class PlaceholderImageEngineTests(unittest.TestCase):
+    def test_probe_without_the_runtime_still_reports_the_gpu_memory(self):
+        """Without torch the Studio's fit check assumed a 12 GB GPU and warned a 24 GB card that FLUX would crash."""
+        import backend_service.image_runtime as img_mod
+        from backend_service.image_runtime import DiffusersTextToImageEngine
+
+        with mock.patch.object(img_mod.importlib.util, "find_spec", return_value=None),                 mock.patch("backend_service.helpers.gpu.get_device_vram_total_gb", return_value=24.0):
+            status = DiffusersTextToImageEngine().probe()
+        self.assertFalse(status.realGenerationAvailable)
+        self.assertEqual(status.deviceMemoryGb, 24.0)
+
     def test_placeholder_generates_svg_without_pillow(self):
         engine = PlaceholderImageEngine()
         config = ImageGenerationConfig(

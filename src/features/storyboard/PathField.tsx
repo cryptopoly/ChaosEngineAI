@@ -42,6 +42,7 @@ export function PathField({ label, buttonLabel, extensions, disabled, onSubmit }
       <div className="path-field__row">
         <input
           type="text"
+          className="text-input"
           value={value}
           placeholder={t("storyboard.pathPlaceholder", { defaultValue: "Full path to the file" })}
           aria-label={label}

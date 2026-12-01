@@ -29,7 +29,8 @@ PROTOCOLS = "file,pipe"
 INSTALL_ACTION = "install-ffmpeg"
 
 _INSTALL_HINT = (
-    "Video tools are needed. Open Setup and choose Install video tools (or choose an ffmpeg file), then try again."
+    "Video tools are needed. Open Settings > Diagnostics and choose Install video tools (or choose an ffmpeg file), "
+    "then try again."
 )
 
 
@@ -252,7 +253,7 @@ def h264_encoder() -> str:
     name = _h264_for(exe, os.environ.get("CHAOSENGINE_VIDEO_ENCODER", "").strip())
     if name is None:
         raise RuntimeError(
-            "This ffmpeg has no usable H.264 encoder. Install video tools from Setup (the imageio-ffmpeg build "
+            "This ffmpeg has no usable H.264 encoder. Install video tools from Settings > Diagnostics (the imageio-ffmpeg build "
             "includes libx264), or choose a different ffmpeg file."
         )
     return name

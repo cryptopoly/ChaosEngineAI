@@ -13,6 +13,7 @@ import secrets
 from backend_service.helpers.lora import fuse_catalog_lora
 from backend_service.helpers.malloc_release import ModelThread
 from backend_service.helpers.pipeline_kwargs import filter_pipeline_kwargs
+from backend_service.runtime_paths import invalidate_import_caches
 from backend_service.helpers.gpu import (
     nvidia_gpu_present as _nvidia_gpu_present,
     torch_install_warning as _torch_install_warning,
@@ -142,6 +143,16 @@ WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 
 
 
+def _placeholder_device_memory_gb() -> float | None:
+    """Total GPU (or unified) memory without importing torch, for the status of a runtime not installed yet."""
+    try:
+        from backend_service.helpers.gpu import get_device_vram_total_gb
+
+        return get_device_vram_total_gb()
+    except Exception:  # noqa: BLE001 - best effort; the Studio falls back to its default
+        return None
+
+
 class DiffusersTextToImageEngine:
     runtime_label = "Diffusers local engine"
 
@@ -182,7 +193,7 @@ class DiffusersTextToImageEngine:
         # ``invalidate_caches`` first re-walks the path entries so the
         # newly installed packages are picked up without a process
         # restart.
-        importlib.invalidate_caches()
+        invalidate_import_caches()
         missing = [
             package
             for package, module_name in (
@@ -197,7 +208,7 @@ class DiffusersTextToImageEngine:
         if missing:
             message = (
                 "Install the GPU image runtime packages to enable real local generation. "
-                "Click the 'Install GPU runtime' button above."
+                "Click Install GPU runtime in Image Studio."
             )
             return ImageRuntimeStatus(
                 activeEngine="placeholder",
@@ -206,6 +217,9 @@ class DiffusersTextToImageEngine:
                 pythonExecutable=_resolve_image_python(),
                 message=message,
                 loadedModelRepo=self._loaded_repo,
+                # nvidia-smi / sysctl, no torch: without it the Studio's fit check assumed a 12 GB GPU and told a
+                # new user on a 24 GB card that FLUX would crash the backend.
+                deviceMemoryGb=_placeholder_device_memory_gb(),
                 torchInstallWarning=_torch_install_warning(),
             )
 

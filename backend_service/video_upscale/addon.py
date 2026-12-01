@@ -24,12 +24,13 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.catalog.video_upscale_models import DEFAULT_MODEL_ID, VIDEO_UPSCALE_MODELS, find_model
+from backend_service.runtime_paths import backend_import_paths
 
 SPANDREL_VERSION = "0.4.2"
 PACKAGES = [f"spandrel=={SPANDREL_VERSION}", "einops==0.8.2"]
 DOWNLOAD_MB = 1  # the two wheels; weights are counted per row
 _CHECK = (
-    "import sys; sys.path.insert(0, {site!r}); "
+    "import sys; sys.path.insert(0, {site!r}); sys.path.extend({paths!r}); "
     "from importlib.metadata import version; import spandrel, einops; "
     "assert version('spandrel') == {v!r}, version('spandrel'); print('video upscale ok')"
 )
@@ -72,7 +73,7 @@ def install_commands(python: str) -> list[list[str]]:
     return [
         [python, "-m", "pip", "install", "--disable-pip-version-check", "--target", site, "--no-deps",
          "--only-binary=:all:", "--upgrade", *PACKAGES],
-        [python, "-I", "-c", _CHECK.format(site=site, v=SPANDREL_VERSION)],
+        [python, "-I", "-c", _CHECK.format(site=site, v=SPANDREL_VERSION, paths=backend_import_paths())],
     ]
 
 
@@ -142,6 +143,8 @@ def install(progress: Callable[[str], None], model_ids: list[str] | None = None,
     progress("check")
     run = runner(check, capture_output=True, text=True, timeout=300)
     if run.returncode != 0:
+        # Packages that do not import are not an install: without this the status said installed after a failed check.
+        shutil.rmtree(site, ignore_errors=True)
         last = (run.stderr or run.stdout or "").strip().splitlines()[-1:] or ["no output"]
         raise RuntimeError(f"The video upscale packages installed but do not import: {last[0][:240]}")
 
@@ -153,10 +156,25 @@ def disk_mb() -> float:
     return round(sum(path.stat().st_size for path in root.rglob("*") if path.is_file()) / 1e6, 1)
 
 
+def needs_gpu_runtime() -> bool:
+    """True while torch is missing: the models run on the GPU runtime's torch, so the add-on alone cannot work."""
+    import importlib.util  # noqa: PLC0415
+
+    try:
+        return importlib.util.find_spec("torch") is None
+    except (ImportError, ValueError):
+        return True
+
+
+NEEDS_GPU_RUNTIME = ("The video upscaler runs on the GPU runtime. Click Install GPU runtime in Image Studio or "
+                     "Video Studio first, then install the upscaler.")
+
+
 def status() -> dict[str, Any]:
     seen = _seen_hashes()
     return {
         "installed": installed(),
+        "needsGpuRuntime": needs_gpu_runtime(),
         "packagesInstalled": site_installed(),
         "folder": str(addon_dir()),
         "diskMb": disk_mb(),
@@ -167,5 +185,5 @@ def status() -> dict[str, Any]:
     }
 
 
-NOT_INSTALLED = ("The fast video upscaler is not installed. Open Setup and choose Install video upscale (fast), "
+NOT_INSTALLED = ("The fast video upscaler is not installed. Open Video > Upscale and choose Install, "
                  "then try again.")

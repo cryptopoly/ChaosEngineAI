@@ -63,6 +63,22 @@ class PinTests(unittest.TestCase):
         self.assertEqual(pip[pip.index("--target") + 1], str(addon.site_dir()))
         self.assertEqual(check[:2], ["python", "-I"])
 
+    def test_the_import_check_sees_the_backends_packages(self) -> None:
+        """``-I`` drops PYTHONPATH, where the packaged app keeps its site-packages and the GPU runtime: the check
+        failed with "No module named 'torch'" on a working install (RTX 4090, packaged layout, 2026-12-01)."""
+        import subprocess
+        import sys
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as extra:
+            Path(extra, "chaosengine_probe_pkg.py").write_text("OK = 1\n", encoding="utf-8")
+            with mock.patch.object(sys, "path", [*sys.path, extra]):
+                _pip, check = addon.install_commands(sys.executable)
+            self.assertIn(repr(extra), check[-1])
+            code = check[-1].split("from importlib.metadata")[0] + "import chaosengine_probe_pkg; print('seen')"
+            run = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=60)
+            self.assertEqual(run.returncode, 0, run.stderr)
+
     def test_folder(self) -> None:
         self.assertEqual(addon.addon_dir(), Path.home() / ".chaosengine" / "addons" / "video-upscale")
 
@@ -131,6 +147,22 @@ class InstallTests(_Home):
         self.assertIn("no wheel", str(caught.exception))
         self.assertFalse(addon.site_dir().exists())
 
+    def test_a_failed_import_check_is_not_an_install(self) -> None:
+        """The status said installed after the check failed ("No module named 'torch'"), so the tab offered upscaling."""
+        row = dict(catalog.find_model(catalog.DEFAULT_MODEL_ID))
+        data = b"\0" * row["sizeBytes"]
+        row["sha256"] = hashlib.sha256(data).hexdigest()
+
+        def runner(cmd, **_kw):
+            if "--target" in cmd:
+                self.fake_site()
+                return _ok()
+            return mock.Mock(returncode=1, stdout="", stderr="ModuleNotFoundError: No module named 'torch'")
+
+        with mock.patch.object(addon, "find_model", return_value=row), self.assertRaises(RuntimeError):
+            addon.install(lambda _p: None, runner=runner, opener=lambda *a, **k: _Response(data))
+        self.assertFalse(addon.site_installed())
+
     def test_unknown_model(self) -> None:
         with self.assertRaises(RuntimeError):
             addon.install(lambda _p: None, ["nope"], runner=_ok)
@@ -171,6 +203,16 @@ class RouteTests(_Home):
 
     def test_unknown_model_is_refused(self) -> None:
         self.assertEqual(self.client.post("/api/setup/install-video-upscale", json={"models": ["x"]}).status_code, 400)
+
+    def test_without_the_gpu_runtime_the_install_is_refused_and_the_status_says_so(self) -> None:
+        """Without torch the install downloaded everything and then failed its check ("No module named 'torch'")."""
+        with mock.patch.object(addon, "needs_gpu_runtime", return_value=True), \
+                mock.patch.object(addon, "install") as install:
+            self.assertTrue(self.client.get("/api/setup/video-upscale/status").json()["needsGpuRuntime"])
+            res = self.client.post("/api/setup/install-video-upscale")
+        self.assertEqual(res.status_code, 409)
+        self.assertIn("Install GPU runtime", res.json()["detail"])
+        install.assert_not_called()
 
 
 if __name__ == "__main__":

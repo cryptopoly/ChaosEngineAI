@@ -32,6 +32,8 @@ export interface VideoUpscaleAddonModel {
 export interface VideoUpscaleAddonStatus {
   /** The packages and the default model's weights. */
   installed: boolean;
+  /** torch is missing: the models run on the GPU runtime, so the add-on cannot be installed yet. */
+  needsGpuRuntime?: boolean;
   packagesInstalled: boolean;
   folder: string;
   diskMb: number;

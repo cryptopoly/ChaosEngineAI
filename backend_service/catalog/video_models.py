@@ -558,7 +558,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "runtimeFootprintGb": 40.0,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
-                "note": "LTX-2.3 dev — quality tier; full sampler steps for best output. Apple Silicon native via MLX. Install mlx-video from Setup → GPU runtime bundle to enable. Also needs the shared 49 GB text encoder from LTX-2 distilled (downloaded with it).",
+                "note": "LTX-2.3 dev — quality tier; full sampler steps for best output. Apple Silicon native via MLX. Click Install mlx-video in Video Studio to enable. Also needs the shared 49 GB text encoder from LTX-2 distilled (downloaded with it).",
                 # Dev pipeline + CFG + STG=1.0 = 3 forward passes per step;
                 # observed wall time on M4 Max for a 4-s / 30-step / 768×512
                 # render is ~600 s. Drops to ~400 s with STG=0.0. Old 180 s

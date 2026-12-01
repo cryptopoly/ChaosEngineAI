@@ -186,7 +186,7 @@ def _ffmpeg() -> str:
 
     found = ffmpeg_bin.find_ffmpeg(allow_path=True)
     if found is None:
-        raise LipSyncError("ffmpeg was not found, so the vocal clip cannot be prepared. Install the video tools in Setup.", 409)
+        raise LipSyncError("ffmpeg was not found, so the vocal clip cannot be prepared. Install the video tools in Settings > Diagnostics.", 409)
     return found[0]
 
 

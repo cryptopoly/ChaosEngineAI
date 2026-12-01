@@ -15,7 +15,6 @@ Extracted from ``routes/setup/__init__.py`` as part of the v0.8.0 refactor.
 
 from __future__ import annotations
 
-import importlib
 import os
 import platform
 import shutil
@@ -47,6 +46,7 @@ from backend_service.routes.setup._install_helpers import (
     _run_pip_install,
     _write_torch_constraint,
 )
+from backend_service.runtime_paths import invalidate_import_caches
 
 router = APIRouter()
 
@@ -521,7 +521,7 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
         # is on disk. Also reset the cached VRAM total so the post-install
         # capabilities snapshot reflects the freshly importable torch.
         try:
-            importlib.invalidate_caches()
+            invalidate_import_caches()
         except Exception:
             pass
         try:

@@ -699,7 +699,7 @@
           "type": "string"
         },
         "upscale_method": {
-          "description": "How the export upscales: lanczos (default) or fast (AI, per shot; needs the video upscale add-on from Setup).",
+          "description": "How the export upscales: lanczos (default) or fast (AI, per shot; needs the video upscale add-on from Video > Upscale).",
           "enum": [
             "lanczos",
             "fast"

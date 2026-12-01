@@ -8577,8 +8577,14 @@ select.text-input {
 .image-empty-state {
   min-height: 220px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   justify-content: center;
+}
+
+.image-empty-state > button {
+  flex-shrink: 0;
 }
 
 @media (max-width: 1100px) {
@@ -16483,6 +16489,76 @@ select.music-library__select {
 }
 .voice-runtime__addons .muted-text {
   flex-basis: 100%;
+}
+/* Voice setup card (Voice Studio and Voice > Models): task table, presets, Choose parts. */
+.voice-setup {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.voice-setup__tasks {
+  width: 100%;
+  border-collapse: collapse;
+}
+.voice-setup__tasks th,
+.voice-setup__tasks td {
+  padding: 6px 12px 6px 0;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.voice-setup__tasks th {
+  width: 13rem;
+  font-weight: 600;
+}
+.voice-setup__tasks td:last-child {
+  width: 1%;
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.voice-setup__presets {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.voice-setup__presets legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted-strong);
+  font-weight: 600;
+}
+.voice-setup__parts summary {
+  cursor: pointer;
+  color: var(--muted-strong);
+  font-weight: 600;
+}
+.voice-setup__parts[open] summary {
+  margin-bottom: 8px;
+}
+@media (max-width: 640px) {
+  .voice-setup__tasks tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 0;
+  }
+  .voice-setup__tasks th,
+  .voice-setup__tasks td {
+    width: auto;
+    border-bottom: 0;
+    padding: 2px 0;
+  }
+  .voice-setup__tasks th {
+    grid-column: 1 / -1;
+  }
+  .voice-setup__tasks td:last-child {
+    text-align: right;
+  }
 }
 .danger-text {
   color: var(--danger);

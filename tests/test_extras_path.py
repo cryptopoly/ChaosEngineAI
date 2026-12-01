@@ -59,5 +59,32 @@ class ExtrasSitePackagesTests(unittest.TestCase):
         self.assertEqual(path, Path(override))
 
 
+class InvalidateImportCachesTests(unittest.TestCase):
+    def test_concurrent_calls_do_not_raise(self) -> None:
+        """Two status routes clearing the import caches at once raised KeyError on Python 3.12 (a 500 from
+        /api/setup/ffmpeg in the browser E2E run, 2026-12-01)."""
+        import threading
+
+        from backend_service.runtime_paths import invalidate_import_caches
+
+        errors: list[BaseException] = []
+
+        def work() -> None:
+            for _ in range(300):
+                sys.path_importer_cache["chaosengine-test-shared-entry"] = None
+                try:
+                    invalidate_import_caches()
+                except BaseException as exc:  # noqa: BLE001 - the test collects them
+                    errors.append(exc)
+
+        threads = [threading.Thread(target=work) for _ in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        sys.path_importer_cache.pop("chaosengine-test-shared-entry", None)
+        self.assertEqual(errors, [])
+
+
 if __name__ == "__main__":
     unittest.main()

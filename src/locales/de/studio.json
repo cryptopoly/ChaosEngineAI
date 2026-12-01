@@ -373,7 +373,8 @@
       "noPrompt": "Schreibe einen Prompt, bevor du generierst.",
       "backendOffline": "Backend ist offline.",
       "busy": "Beschäftigt…",
-      "dangerLevel": "Diese Konfiguration führt wahrscheinlich zum Absturz des Backends. Prüfe die Warnung und setze dann in der Ausführungsschätzung das Häkchen bei „Trotzdem ausführen“, oder verringere Auflösung, Bildanzahl oder Modell."
+      "dangerLevel": "Diese Konfiguration führt wahrscheinlich zum Absturz des Backends. Prüfe die Warnung und setze dann in der Ausführungsschätzung das Häkchen bei „Trotzdem ausführen“, oder verringere Auflösung, Bildanzahl oder Modell.",
+      "lipSyncLength": null
     },
     "generateTitle": "Diesen Clip generieren.",
     "memory": {
@@ -3209,7 +3210,8 @@
       "button": "Installieren (etwa {size} MB)",
       "retry": "Installation erneut versuchen",
       "failed": "Die Installation ist fehlgeschlagen: {error}",
-      "unknownError": "Es wurde kein Grund genannt."
+      "unknownError": "Es wurde kein Grund genannt.",
+      "needsGpuRuntime": null
     },
     "source": {
       "label": "Video",

@@ -90,7 +90,7 @@ def build_text_encoder_quantization_config(torch: Any) -> tuple[Any, str | None]
     if importlib.util.find_spec("bitsandbytes") is None:
         return None, (
             "bitsandbytes is not installed, so the LTX-2.5 text encoder stays bf16 (24 GB in system memory). "
-            "Open Settings > Setup, click Install GPU runtime, and restart the backend."
+            "Click Install GPU runtime in Video Studio, and restart the backend."
         )
     try:
         from transformers import BitsAndBytesConfig  # type: ignore
@@ -129,7 +129,7 @@ def try_load_ltx25_text_encoder_4bit(local_path: str, torch: Any, device: str) -
     if model_cls is None:
         return None, (
             f"The installed transformers has no {architecture} (the class the LTX-2.5 text encoder names): "
-            "upgrade transformers from Settings > Setup. The text encoder stays bf16."
+            "re-run Install GPU runtime in Video Studio to upgrade it. The text encoder stays bf16."
         )
     try:
         index = int(torch.cuda.current_device())

@@ -91,8 +91,8 @@ def _windows_cuda_unavailable_message(torch: Any) -> str | None:
     if cuda_module is None:
         return (
             "CUDA torch is unavailable on this Windows NVIDIA host: torch imports "
-            "but has no torch.cuda module. Open Settings > Setup and click "
-            "Install CUDA torch, then Restart Backend."
+            "but has no torch.cuda module. Click Install CUDA torch in Video "
+            "Studio, then Restart Backend."
         )
     try:
         cuda_available = bool(getattr(cuda_module, "is_available", lambda: False)())
@@ -100,7 +100,7 @@ def _windows_cuda_unavailable_message(torch: Any) -> str | None:
         return (
             "CUDA torch is unavailable on this Windows NVIDIA host: "
             f"torch.cuda.is_available failed ({type(exc).__name__}: {exc}). "
-            "Open Settings > Setup and click Install CUDA torch, then Restart Backend."
+            "Click Install CUDA torch in Video Studio, then Restart Backend."
         )
     if not cuda_available:
         return (

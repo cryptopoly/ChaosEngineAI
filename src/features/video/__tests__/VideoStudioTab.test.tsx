@@ -159,19 +159,31 @@ describe("Video Studio busy and loading feedback", () => {
 });
 
 describe("Video Studio install buttons", () => {
-  const missing = runtime({ realGenerationAvailable: false, missingDependencies: ["torch", "imageio", "tiktoken"] });
+  const missing = runtime({ realGenerationAvailable: true, missingDependencies: ["imageio", "tiktoken"] });
+  const noRuntime = runtime({ realGenerationAvailable: false, missingDependencies: ["torch", "imageio", "tiktoken"] });
   const job = (phase: string, requiresRestart = false) =>
     ({ phase, requiresRestart, done: phase === "done", attempts: [] }) as unknown as VideoStudioTabProps["gpuBundleJob"];
 
-  it("offers the separate installs when no GPU runtime install is under way", () => {
+  it("offers the separate installs when the GPU runtime is there and no install is under way", () => {
     const html = render({ videoRuntimeStatus: missing });
     expect(html).toContain("Install mp4 encoder");
     expect(html).toContain("Install tokenizers (1)");
   });
 
+  it("offers only Install GPU runtime when it is missing, since it brings those packages too", () => {
+    for (const gpuBundleJob of [null, job("error")]) {
+      const html = render({ videoRuntimeStatus: noRuntime, gpuBundleJob });
+      expect(html).toContain("Install GPU runtime");
+      expect(html).not.toContain("Install mp4 encoder");
+      expect(html).not.toContain("Install tokenizers");
+    }
+  });
+
   it("hides them while the GPU runtime installs and until the restart that loads it", () => {
-    for (const gpuBundleJob of [job("preflight"), job("downloading"), job("verifying"), job("done", true)]) {
-      const html = render({ videoRuntimeStatus: missing, gpuBundleJob });
+    for (const [status, gpuBundleJob] of [
+      [missing, job("preflight")], [missing, job("downloading")], [missing, job("verifying")], [noRuntime, job("done", true)],
+    ] as const) {
+      const html = render({ videoRuntimeStatus: status, gpuBundleJob });
       expect(html).not.toContain("Install mp4 encoder");
       expect(html).not.toContain("Install tokenizers");
     }
@@ -314,5 +326,26 @@ describe("capacity line", () => {
     expect(capacityLine(t, facts)).toBe("GPU · 24 GB total · model ≈ 8.4 GB, this run peak ≈ 12 GB");
     expect(capacityLine(t, { ...facts, modelFootprintGb: 0 })).toBe("GPU · 24 GB total · this run peak ≈ 12 GB");
     expect(capacityLine(t, { ...facts, memoryReported: false })).toContain("~24 GB (default — restart backend for real detection) total");
+  });
+});
+
+describe("Video Studio lip-sync gate", () => {
+  const lipSync = { secondsPerShot: 118, estimateRef: { width: 768, height: 512, frames: 121 }, minSeconds: 3, maxSeconds: 8 };
+  const vocal = { videoLipSync: { audioPath: "C:/vocal.wav", start: 0, singing: false, takes: null }, onVideoLipSyncChange: noop };
+  const still = { videoStartImage: { path: "C:/still.png" } as unknown as VideoStudioTabProps["videoStartImage"] };
+  // 97 frames at 24 fps = 4 s, inside the 3 to 8 s window.
+  const fourSeconds = { videoNumFrames: 97, videoFps: 24 };
+
+  it("holds Generate until a start image is added, instead of a request-field error after Generate", () => {
+    const html = render({ ...vocal, ...fourSeconds }, { lipSync });
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).toContain("Generate disabled: Lip sync starts from a start image: add one above.");
+  });
+
+  it("holds Generate for a clip outside 3 to 8 s, and lets a good one through", () => {
+    const short = render({ ...vocal, ...still, videoNumFrames: 33, videoFps: 16 }, { lipSync });
+    expect(generateButton(short)).toContain("disabled");
+    expect(short).toContain("Lip sync needs a clip of 3 to 8 s.");
+    expect(generateButton(render({ ...vocal, ...still, ...fourSeconds }, { lipSync }))).not.toContain("disabled");
   });
 });

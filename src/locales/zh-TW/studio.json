@@ -373,7 +373,8 @@
       "noPrompt": "請在生成前撰寫提示詞。",
       "backendOffline": "後端已離線。",
       "busy": "忙碌中…",
-      "dangerLevel": "此設定很可能導致後端當機。請查看警告後在執行估算中勾選「仍然執行」，或降低解析度/幀數/模型。"
+      "dangerLevel": "此設定很可能導致後端當機。請查看警告後在執行估算中勾選「仍然執行」，或降低解析度/幀數/模型。",
+      "lipSyncLength": null
     },
     "generateTitle": "開始生成此片段。",
     "memory": {
@@ -3209,7 +3210,8 @@
       "button": "安裝（約 {size} MB）",
       "retry": "重新安裝",
       "failed": "安裝失敗：{error}",
-      "unknownError": "未提供原因。"
+      "unknownError": "未提供原因。",
+      "needsGpuRuntime": null
     },
     "source": {
       "label": "影片",

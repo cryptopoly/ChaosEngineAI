@@ -92,7 +92,7 @@ def try_load_nf4_flux_transformer(
     if importlib.util.find_spec("bitsandbytes") is None:
         return None, (
             "bitsandbytes missing — FLUX will load in bf16. "
-            "Install it from the Setup page to enable NF4 quantization "
+            "Click Install GPU runtime in Image Studio (it brings it) to enable NF4 quantization "
             "(turns 8 min/step into ~10 s/step on a 24 GB GPU)."
         )
     try:
@@ -100,13 +100,13 @@ def try_load_nf4_flux_transformer(
     except ImportError:
         return None, (
             "Installed diffusers doesn't expose BitsAndBytesConfig. "
-            "Upgrade via the Setup page to use NF4 FLUX."
+            "To use NF4 FLUX, re-run Install GPU runtime in Image Studio."
         )
     transformer_cls, cls_name = _resolve_flux_transformer_class(local_path)
     if transformer_cls is None:
         return None, (
             f"{cls_name} not in installed diffusers — loading the "
-            "transformer in bf16. Upgrade via the Setup page to use NF4."
+            "transformer in bf16. To use NF4, re-run Install GPU runtime in Image Studio."
         )
 
     try:
@@ -148,7 +148,7 @@ def try_load_int8wo_flux_transformer(
     if importlib.util.find_spec("torchao") is None:
         return None, (
             "torchao missing — FLUX will load in bf16 on MPS. "
-            "Install it from the Setup page to enable int8 "
+            "Click Install GPU runtime in Image Studio (it brings it) to enable int8 "
             "quantization (~24 GB → ~12 GB)."
         )
     try:
@@ -156,13 +156,13 @@ def try_load_int8wo_flux_transformer(
     except ImportError:
         return None, (
             "Installed diffusers doesn't expose TorchAoConfig. "
-            "Upgrade via the Setup page to use int8wo FLUX."
+            "To use int8wo FLUX, re-run Install GPU runtime in Image Studio."
         )
     transformer_cls, cls_name = _resolve_flux_transformer_class(local_path)
     if transformer_cls is None:
         return None, (
             f"{cls_name} not in installed diffusers — loading the "
-            "transformer in bf16. Upgrade via the Setup page to use int8wo."
+            "transformer in bf16. To use int8wo, re-run Install GPU runtime in Image Studio."
         )
     try:
         transformer = transformer_cls.from_pretrained(
@@ -204,7 +204,7 @@ def try_load_gguf_transformer(
     """
     if importlib.util.find_spec("gguf") is None:
         return None, (
-            "gguf package missing — install it from the Setup page to "
+            "gguf package missing — click Install GPU runtime in Image Studio to "
             f"load {gguf_file}. Falling back to the standard transformer."
         )
     try:
@@ -212,8 +212,8 @@ def try_load_gguf_transformer(
     except Exception as exc:
         return None, (
             f"Installed diffusers cannot load GGUFQuantizationConfig "
-            f"({type(exc).__name__}: {exc}). Upgrade diffusers via the "
-            "Setup page to use GGUF variants."
+            f"({type(exc).__name__}: {exc}). To use GGUF variants, "
+            "re-run Install GPU runtime in Image Studio."
         )
 
     transformer_cls_name = _gguf_transformer_class_for_repo(repo)
@@ -312,8 +312,8 @@ def try_load_nunchaku_transformer(
     cls = getattr(nunchaku, cls_name, None)
     if cls is None:
         return None, (
-            f"{cls_name} not in installed nunchaku — upgrade via the "
-            "Setup page to use this Nunchaku variant."
+            f"{cls_name} not in installed nunchaku — install a newer Nunchaku wheel "
+            "matching your torch/CUDA to use this variant."
         )
 
     try:

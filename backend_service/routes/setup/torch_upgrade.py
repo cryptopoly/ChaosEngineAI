@@ -41,7 +41,6 @@ poll ``/api/setup/upgrade-torch/status`` for progress. The shared
 
 from __future__ import annotations
 
-import importlib
 import platform
 import threading
 import time
@@ -72,6 +71,7 @@ from backend_service.routes.setup._install_helpers import (
     _write_torch_constraint,
 )
 from backend_service.routes.setup.gpu_bundle import _verify_cuda
+from backend_service.runtime_paths import invalidate_import_caches
 
 router = APIRouter()
 
@@ -420,7 +420,7 @@ def _upgrade_torch_worker(python: str, extras_dir: Path, rebuild_dependents: boo
         # Success — flush import caches + reset cached torch status so
         # the frontend banner re-probes on next poll.
         try:
-            importlib.invalidate_caches()
+            invalidate_import_caches()
         except Exception:  # noqa: BLE001 — best effort
             pass
         try:

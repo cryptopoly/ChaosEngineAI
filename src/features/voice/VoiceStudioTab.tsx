@@ -162,7 +162,15 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
   // Voice always lands here (change 10): before the first install the setup card is the page. The same root and
   // position keep the card (and a model download queued behind the install) mounted when the install finishes.
   if (!voiceRuntime.installed) {
-    return <div className="content-grid discover-page voice-page voice-studio-page">{setup}</div>;
+    // The workspace header leaves the title to the Studio's shell, which is not shown yet: name the page here.
+    return (
+      <div className="content-grid discover-page voice-page voice-studio-page">
+        <div className="span-2 voice-studio__title">
+          <h2>{title}</h2>
+        </div>
+        {setup}
+      </div>
+    );
   }
 
   const header = (

@@ -1,7 +1,7 @@
 //! Desktop settings + port selection.
 //!
-//! Reads the user-saved settings JSON at `~/.chaosengine/settings.json`
-//! (or `%APPDATA%\.chaosengine\settings.json` on Windows) and resolves
+//! Reads the settings JSON the backend writes (`~/.chaosengine/settings.json`,
+//! or in the data folder `.location.json` points at) and resolves
 //! the backend port + bind host from the values stored there. The
 //! `select_backend_port` helper falls back to an OS-assigned port when
 //! the preferred one is busy so users get a deterministic startup
@@ -12,7 +12,7 @@
 use std::env;
 use std::fs;
 use std::net::TcpListener;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
@@ -37,13 +37,35 @@ pub struct SavedDesktopSettings {
     // and that toggle only controls the inference engine inside the backend.
 }
 
+// USERPROFILE on Windows, HOME elsewhere: what the backend's `Path.home()` reads.
+fn home_dir() -> Option<PathBuf> {
+    env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from)
+}
+
+fn expand_home(raw: &str, home: &Path) -> PathBuf {
+    if raw == "~" {
+        return home.to_path_buf();
+    }
+    match raw.strip_prefix("~/").or_else(|| raw.strip_prefix("~\\")) {
+        Some(rest) => home.join(rest),
+        None => PathBuf::from(raw),
+    }
+}
+
+// Mirrors `DataLocation` in backend_service/helpers/settings.py.
+fn settings_path_in(home: &Path) -> PathBuf {
+    let bootstrap = home.join(".chaosengine");
+    let moved = fs::read_to_string(bootstrap.join(".location.json"))
+        .ok()
+        .and_then(|payload| serde_json::from_str::<serde_json::Value>(&payload).ok())
+        .and_then(|value| value.get("dataDirectory")?.as_str().map(str::to_owned))
+        .filter(|raw| !raw.trim().is_empty())
+        .map(|raw| expand_home(&raw, home));
+    moved.unwrap_or(bootstrap).join("settings.json")
+}
+
 pub fn settings_path() -> Option<PathBuf> {
-    let base = if cfg!(windows) {
-        env::var_os("APPDATA").map(PathBuf::from)
-    } else {
-        env::var_os("HOME").map(PathBuf::from)
-    };
-    base.map(|dir| dir.join(".chaosengine").join("settings.json"))
+    home_dir().map(|home| settings_path_in(&home))
 }
 
 pub fn saved_backend_port() -> Option<u16> {
@@ -91,29 +113,10 @@ pub fn saved_hf_cache_path() -> Option<String> {
     if raw.is_empty() {
         return None;
     }
-    // Home-directory lookup uses platform env vars rather than pulling in
-    // the `dirs` crate just for this one call — USERPROFILE on Windows,
-    // HOME on Unix is enough for the `~` expansion we need here.
-    let home_dir = || -> Option<PathBuf> {
-        #[cfg(windows)]
-        {
-            std::env::var_os("USERPROFILE").map(PathBuf::from)
-        }
-        #[cfg(not(windows))]
-        {
-            std::env::var_os("HOME").map(PathBuf::from)
-        }
-    };
-    if let Some(rest) = raw.strip_prefix("~/").or_else(|| raw.strip_prefix("~\\")) {
-        if let Some(home) = home_dir() {
-            return Some(home.join(rest).to_string_lossy().into_owned());
-        }
-    } else if raw == "~" {
-        if let Some(home) = home_dir() {
-            return Some(home.to_string_lossy().into_owned());
-        }
+    match home_dir() {
+        Some(home) => Some(expand_home(&raw, &home).to_string_lossy().into_owned()),
+        None => Some(raw),
     }
-    Some(raw)
 }
 
 pub fn selected_bind_host(allow_remote_connections: bool) -> &'static str {
@@ -148,5 +151,31 @@ pub fn select_backend_port(preferred: u16, allow_remote_connections: bool) -> (u
         Err(_) => (preferred, Some(format!(
             "Port {preferred} is in use and no alternative port could be allocated."
         ))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_home(label: &str) -> PathBuf {
+        let home = env::temp_dir().join(format!("ce-settings-{label}-{}", std::process::id()));
+        fs::create_dir_all(home.join(".chaosengine")).unwrap();
+        home
+    }
+
+    #[test]
+    fn settings_live_in_the_profile_folder_the_backend_writes() {
+        let home = temp_home("default");
+        assert_eq!(settings_path_in(&home), home.join(".chaosengine").join("settings.json"));
+        let _ = fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn a_moved_data_folder_is_followed() {
+        let home = temp_home("moved");
+        fs::write(home.join(".chaosengine").join(".location.json"), r#"{"dataDirectory": "~/data"}"#).unwrap();
+        assert_eq!(settings_path_in(&home), home.join("data").join("settings.json"));
+        let _ = fs::remove_dir_all(home);
     }
 }

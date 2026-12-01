@@ -3307,6 +3307,20 @@ class ChaosEngineBackendTests(unittest.TestCase):
         opener.assert_called_once_with(picture.resolve())
         self.assertEqual((no_script.status_code, no_outside.status_code, missing.status_code), (400, 400, 404))
 
+    def test_data_directory_takes_a_drive_letter_path_on_windows_and_refuses_a_relative_one(self):
+        target = Path(tempfile.mkdtemp()) / "moved"
+        self.addCleanup(lambda: shutil.rmtree(target.parent, ignore_errors=True))
+        relative = self.client.patch("/api/settings", json={"dataDirectory": "relative/data"})
+        self.assertEqual(relative.status_code, 400)
+        with mock.patch("backend_service.state.settings_state._migrate_data_directory",
+                        return_value={"copied": []}) as migrate, \
+             mock.patch("backend_service.state.settings_state._save_data_location") as pointer:
+            response = self.client.patch("/api/settings", json={"dataDirectory": str(target)})
+        # A temp folder is ``C:\...`` on Windows, ``/...`` elsewhere: both are taken.
+        self.assertEqual(response.status_code, 200, response.text)
+        migrate.assert_called_once()
+        pointer.assert_called_once_with(target.resolve())
+
     def test_cancel_chat_endpoint_sets_flag_and_reports_active(self):
         create_response = self.client.post("/api/chat/sessions", json={"title": "Cancel test"})
         self.assertEqual(create_response.status_code, 200)

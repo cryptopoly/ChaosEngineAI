@@ -93,11 +93,17 @@ const ACCURACY = run({
 type Workspace = { library: unknown[]; benchmarks: unknown[]; runtime: unknown };
 let lastWorkspace: Workspace | null = null;
 
-/** Patch the real workspace answer with a small library and the given saved runs. */
+/** Patch the real workspace answer with a small library and the given saved runs. The host is an Apple Silicon
+ * Mac with MLX whatever machine runs the spec: perplexity and accuracy runs need an MLX model and Conversion is
+ * listed (and its converter usable) only on a Mac, so elsewhere the MLX row is greyed out and Tools is missing. */
 async function mockWorkspace(page: Page, benchmarks: unknown[], library: unknown[] = [MLX_ITEM, TRANSFORMERS_ITEM, GGUF_ITEM]) {
   await page.route("**/api/workspace", async (route) => {
     const response = await route.fetch();
     const body = await response.json();
+    body.system = { ...body.system, platform: "Darwin", arch: "arm64", mlxAvailable: true, mlxLmAvailable: true };
+    if (body.runtime?.nativeBackends) {
+      Object.assign(body.runtime.nativeBackends, { mlxAvailable: true, mlxLmAvailable: true, mlxUsable: true, converterAvailable: true });
+    }
     body.library = library;
     body.benchmarks = benchmarks;
     lastWorkspace = body;

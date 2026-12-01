@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from backend_service import lipsync_score_addon
+from backend_service.runtime_paths import backend_import_paths
 
 TAKES_SPEECH = 1
 TAKES_SUNG = 3
@@ -94,7 +95,10 @@ def score(found: Scorer, video: Path, audio: Path, shown: int | None = None) -> 
         out = Path(tmp) / "score.json"
         command = [python, "-I", str(_SCRIPT), str(video), str(audio), "--model", str(model), "--json", str(out)]
         if site is not None:
+            # ``-I`` hides the packaged app's own libraries (numpy, Pillow), so they follow the add-on's (D0165).
             command += ["--site", str(site)]
+            for entry in backend_import_paths():
+                command += ["--path", entry]
         if shown is not None:
             command += ["--shown-frames", str(int(shown))]
         try:

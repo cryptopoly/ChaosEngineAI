@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.homebrew_path import with_homebrew_path
 from backend_service.runtime_paths import extras_site_packages
 
 
@@ -722,7 +723,7 @@ def _run_pip_install(
     # so we splice extras onto PYTHONPATH for the child process. Pip
     # never imports the package code itself (just reads METADATA), so this
     # is safe even for native-wheel deps like torch / numpy.
-    env = os.environ.copy()
+    env = with_homebrew_path()
     env["PYTHONPATH"] = str(target) + os.pathsep + env.get("PYTHONPATH", "")
 
     try:

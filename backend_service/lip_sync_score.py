@@ -269,12 +269,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", type=Path, required=True, help="MediaPipe face_landmarker.task")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--site", type=Path, help="a folder holding mediapipe and cv2 (the sync-score add-on)")
+    parser.add_argument("--path", action="append", default=[],
+                        help="a folder appended to the import path after --site (the backend's numpy, Pillow)")
     parser.add_argument("--shown-frames", type=int, help="frames the film shows; the rest count for r only (FU-609)")
     args = parser.parse_args(argv)
-    if args.site:
-        import sys  # noqa: PLC0415
+    import sys  # noqa: PLC0415
 
+    if args.site:
         sys.path.insert(0, str(args.site))
+    sys.path.extend(args.path)
     result, series = score_files(args.video, args.audio, args.model, args.shown_frames)
     print(json.dumps(result.as_dict(), indent=1))
     if args.json:

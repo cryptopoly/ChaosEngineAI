@@ -125,6 +125,7 @@ def _use_native_status() -> bool:
 
 def _job_worker(extras: list[str]) -> None:
     """Run install-tensorfold.sh and stream its output into the job state."""
+    from backend_service.helpers.homebrew_path import with_homebrew_path
     from backend_service.inference._utils import _isolated_child_env
 
     job = _JOB
@@ -163,7 +164,7 @@ def _job_worker(extras: list[str]) -> None:
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
-            env=_isolated_child_env({"TENSORFOLD_EXTRAS": ",".join(extras)} if extras else None),
+            env=with_homebrew_path(_isolated_child_env({"TENSORFOLD_EXTRAS": ",".join(extras)} if extras else None)),
         )
 
         for raw_line in proc.stdout:  # type: ignore[union-attr]

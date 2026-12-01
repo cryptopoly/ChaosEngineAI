@@ -63,8 +63,12 @@ def _variant_available_locally(variant: dict[str, Any], library: list[dict[str, 
         str(variant.get("id") or "").lower(),
     }
     compact_candidates = {candidate.split("/")[-1] for candidate in candidates if candidate}
+    repo = str(variant.get("repo") or "").lower()
     for item in library:
         name = str(item.get("name") or "").lower()
+        # A part-downloaded copy from another uploader is not this variant on disk (D0164).
+        if item.get("broken") and "/" in name and name != repo:
+            continue
         if name in candidates or any(candidate and candidate in name for candidate in candidates):
             return True
         if any(candidate and candidate in name for candidate in compact_candidates):

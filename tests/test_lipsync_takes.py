@@ -97,6 +97,10 @@ class ScorerTests(unittest.TestCase):
         self.assertIn("stopped", problem)
         self.assertEqual(command[command.index("--site") + 1], str(site))
         self.assertIn("-I", command)
+        # D0165: ``-I`` hides the backend's own numpy and Pillow, so its import folders follow the add-on's.
+        passed = [command[i + 1] for i, arg in enumerate(command) if arg == "--path"]
+        self.assertEqual(passed, takes.backend_import_paths())
+        self.assertTrue(passed)
 
     def test_the_score_process_result_is_read(self) -> None:
         fields = {**_score(0.42, True).as_dict(), "mouth": [0.01], "env": [0.1]}

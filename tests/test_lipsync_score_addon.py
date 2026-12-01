@@ -52,6 +52,21 @@ class PinTests(unittest.TestCase):
             self.assertRegex(spec, r"^[A-Za-z0-9_.-]+==[0-9][0-9A-Za-z.]*$")
         self.assertIn(f"mediapipe=={addon.MEDIAPIPE_VERSION}", addon.PACKAGES)
 
+    def test_the_score_imports_are_in_the_add_on_at_the_bundle_versions(self) -> None:
+        # D0165: ``python -I`` hides the packaged app's scipy and soundfile, so the add-on carries them, pinned to
+        # the release bundle's versions.
+        constraints = Path(__file__).resolve().parents[1] / "release-constraints.txt"
+        pins = dict(line.strip().lower().split("==", 1) for line in constraints.read_text(encoding="utf-8").splitlines()
+                    if "==" in line and not line.lstrip().startswith("#"))
+        for name in ("scipy", "soundfile", "cffi", "pycparser"):
+            spec = next(spec for spec in addon.PACKAGES if spec.lower().startswith(f"{name}=="))
+            self.assertEqual(spec.split("==", 1)[1], pins[name].split(";")[0].strip(), name)
+
+    def test_the_import_check_wants_scipy_and_soundfile_from_the_site(self) -> None:
+        check = addon.install_commands("py")[1][-1]
+        self.assertIn("scipy.signal, soundfile", check)
+        self.assertIn("startswith", check)
+
     def test_the_face_model_comes_from_its_official_versioned_address(self) -> None:
         self.assertTrue(addon.FACE_MODEL_URL.startswith("https://storage.googleapis.com/mediapipe-models/"))
         self.assertIn("/float16/1/", addon.FACE_MODEL_URL)

@@ -90,8 +90,8 @@ def _format_torchao_torch_mismatch(torch_info: dict[str, Any]) -> str | None:
             f"({torch_version}). torchao >= 0.10 needs torch >= 2.11 -- "
             "the missing torch.utils._pytree.register_constant attribute "
             "breaks the transformers quantizer import chain, which is what "
-            "stops the T5 text encoder from loading. Open Settings > Setup "
-            "and re-run Install GPU runtime (torch will upgrade) or "
+            "stops the T5 text encoder from loading. Re-run Install GPU "
+            "runtime in Video Studio (torch will upgrade) or "
             "uninstall torchao until torch is updated."
         )
     return None
@@ -120,8 +120,8 @@ def _format_cpu_torch_on_cuda_host_warning(torch_info: dict[str, Any]) -> str | 
     return (
         f"The installed torch wheel is CPU-only ({version}) even though an "
         "NVIDIA GPU is present. Video generation will run on CPU, which is "
-        "unusable for modern video DiTs. Open Settings > Setup and click "
-        "Install CUDA torch (or re-run Install GPU runtime) so the CUDA "
+        "unusable for modern video DiTs. Click Install CUDA torch in Video "
+        "Studio (or re-run Install GPU runtime) so the CUDA "
         "wheel replaces the CPU one. After it lands, click Restart Backend."
     )
 
@@ -153,7 +153,7 @@ def gpu_bundle_hint(error_text: str) -> str | None:
             if name in _GPU_BUNDLE_MODULES:
                 return (
                     f"This feature needs {_GPU_BUNDLE_MODULES[name]}, which is not installed. "
-                    "Open Settings > Setup and click Install GPU runtime (the GPU bundle installs it), "
+                    "Click Install GPU runtime in Image Studio or Video Studio (the GPU bundle installs it), "
                     "then click Restart Backend."
                 )
     return None
@@ -233,7 +233,7 @@ def diagnose_diffusers_lazy_import_error(error_text: str) -> str | None:
                 f"The backend Python could not import {friendly_name}: "
                 f"{probe_error}. This is what's blocking the T5 text encoder "
                 "(and therefore CogVideoX, Wan, LTX, and HunyuanVideo). "
-                "Open Settings > Setup and re-run Install GPU runtime to "
+                "Re-run Install GPU runtime in Video Studio to "
                 "rebuild the dependency chain, then click Restart Backend."
             )
 

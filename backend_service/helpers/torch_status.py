@@ -100,18 +100,18 @@ def torch_install_warning() -> str | None:
             return (
                 f"torch is installed as a CPU-only wheel ({torch_version_str}) "
                 "even though an NVIDIA GPU is present. Generation will run "
-                "on CPU at a fraction of GPU speed. Open Settings > Setup "
-                "and click Install CUDA torch, then Restart Backend."
+                "on CPU at a fraction of GPU speed. Click Install CUDA torch "
+                "in Image Studio or Video Studio, then Restart Backend."
             )
     if nvidia_present and not torch_installed:
         return (
-            "torch is not installed but an NVIDIA GPU is present. Open "
-            "Settings > Setup and click Install GPU runtime."
+            "torch is not installed but an NVIDIA GPU is present. Click "
+            "Install GPU runtime in Image Studio or Video Studio."
         )
     if on_apple_silicon and not torch_installed:
         return (
-            "torch is not installed. Open Settings > Setup and click "
-            "Install GPU runtime to enable Apple Silicon (MPS) generation."
+            "torch is not installed. Click Install GPU runtime in Image Studio or Video Studio "
+            "to enable Apple Silicon (MPS) generation."
         )
     return None
 

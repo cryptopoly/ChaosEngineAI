@@ -54,8 +54,8 @@ def _friendly_hf_download_error(repo_id: str, error: str) -> str:
     if "no module named 'yaml" in lowered or "no module named yaml" in lowered:
         return (
             "The backend Python is missing PyYAML, which huggingface_hub needs "
-            "to read model cards. Open Settings > Setup and click Install "
-            "pyyaml (or re-run Install GPU runtime) to repair the runtime, "
+            "to read model cards. Re-run Install GPU runtime in Image Studio or Video Studio "
+            "to repair the runtime, "
             f"then retry the download for {repo_id}."
         )
     if "modulenotfounderror" in lowered and "huggingface_hub" in lowered:

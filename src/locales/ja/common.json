@@ -1060,7 +1060,7 @@
     },
     "providers": {
       "title": "リモートプロバイダー",
-      "subtitle": "ローカルモデルが読み込まれていないときは、OpenAI 形式に対応したクラウド API を使います。キーはこのコンピューターの ChaosEngineAI データフォルダーに保存されます。",
+      "subtitle": null,
       "addButton": "+ プロバイダーを追加",
       "emptyState": "リモートプロバイダーが設定されていません。クラウドモデルをフォールバックとして使うには追加してください。",
       "labelField": "ラベル",
@@ -1078,7 +1078,8 @@
       "tokenLabel": "Hugging Face トークン",
       "tokenStoredPlaceholder": "•••• 保存済み ••••",
       "tokenPlaceholder": "hf_...",
-      "helpText": "このコンピューターに保存されます。ゲート付きモデルなど、ダウンロードに Hugging Face アカウントが必要なときに使われます。"
+      "helpText": "このコンピューターに保存されます。ゲート付きモデルなど、ダウンロードに Hugging Face アカウントが必要なときに使われます。",
+      "removeButton": null
     },
     "agentAccess": {
       "title": "エージェントアクセス",

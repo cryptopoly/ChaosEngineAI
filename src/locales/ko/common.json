@@ -1060,7 +1060,7 @@
     },
     "providers": {
       "title": "원격 공급자",
-      "subtitle": "로컬 모델이 로드되지 않았을 때 OpenAI 형식을 사용하는 클라우드 API를 사용합니다. 키는 이 컴퓨터의 ChaosEngineAI 데이터 폴더에 저장됩니다.",
+      "subtitle": null,
       "addButton": "+ 공급자 추가",
       "emptyState": "구성된 원격 공급자가 없습니다. 클라우드 모델을 대체로 사용하려면 하나를 추가하세요.",
       "labelField": "레이블",
@@ -1078,7 +1078,8 @@
       "tokenLabel": "Hugging Face 토큰",
       "tokenStoredPlaceholder": "•••• 저장됨 ••••",
       "tokenPlaceholder": "hf_...",
-      "helpText": "이 컴퓨터에 저장됩니다. 게이트 모델처럼 다운로드에 Hugging Face 계정이 필요할 때마다 사용됩니다."
+      "helpText": "이 컴퓨터에 저장됩니다. 게이트 모델처럼 다운로드에 Hugging Face 계정이 필요할 때마다 사용됩니다.",
+      "removeButton": null
     },
     "agentAccess": {
       "title": "에이전트 접근",

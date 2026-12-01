@@ -1060,7 +1060,7 @@
     },
     "providers": {
       "title": "Proveedores remotos",
-      "subtitle": "Usa una API en la nube con formato OpenAI cuando no hay ningún modelo local cargado. Las claves se guardan en este equipo, en la carpeta de datos de ChaosEngineAI.",
+      "subtitle": null,
       "addButton": "+ Añadir proveedor",
       "emptyState": "Ningún proveedor remoto configurado. Añade uno para usar modelos en la nube como plan de respaldo.",
       "labelField": "Etiqueta",
@@ -1078,7 +1078,8 @@
       "tokenLabel": "Token de Hugging Face",
       "tokenStoredPlaceholder": "•••• almacenado ••••",
       "tokenPlaceholder": "hf_...",
-      "helpText": "Se guarda en este equipo. Se usa siempre que una descarga necesita tu cuenta de Hugging Face, por ejemplo un modelo restringido."
+      "helpText": "Se guarda en este equipo. Se usa siempre que una descarga necesita tu cuenta de Hugging Face, por ejemplo un modelo restringido.",
+      "removeButton": null
     },
     "agentAccess": {
       "title": "Acceso de agentes",

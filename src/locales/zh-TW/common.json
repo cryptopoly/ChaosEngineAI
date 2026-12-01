@@ -1060,7 +1060,7 @@
     },
     "providers": {
       "title": "遠端提供者",
-      "subtitle": "沒有載入本機模型時，改用相容 OpenAI 格式的雲端 API。金鑰儲存在這台電腦的 ChaosEngineAI 資料目錄中。",
+      "subtitle": null,
       "addButton": "+ 新增提供者",
       "emptyState": "尚未設定任何遠端提供者。新增一個即可將雲端模型作為備援使用。",
       "labelField": "標籤",
@@ -1078,7 +1078,8 @@
       "tokenLabel": "Hugging Face token",
       "tokenStoredPlaceholder": "•••• 已儲存 ••••",
       "tokenPlaceholder": "hf_...",
-      "helpText": "儲存在這台電腦上。每當下載需要你的 Hugging Face 帳戶時使用，例如受限模型。"
+      "helpText": "儲存在這台電腦上。每當下載需要你的 Hugging Face 帳戶時使用，例如受限模型。",
+      "removeButton": null
     },
     "agentAccess": {
       "title": "代理程式存取",

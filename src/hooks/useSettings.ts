@@ -365,6 +365,8 @@ export function useSettings(
           : {}),
       });
       const settings = response.settings;
+      // A save that went through clears the error an earlier refused save left on screen.
+      setError(null);
       setSettingsDraft(settingsDraftFromWorkspace(settings));
       setLaunchSettings(settings.launchPreferences);
       await refreshWorkspace(activeChatId || undefined);

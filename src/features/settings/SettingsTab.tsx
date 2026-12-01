@@ -2,6 +2,7 @@ import { useState, type SetStateAction } from "react";
 import { RevealSecretButton } from "../../components/RevealSecretButton";
 import { maskSecretsIn } from "../../utils/secretMask";
 import { useTranslation } from "react-i18next";
+import { updateSettings } from "../../api";
 import { Panel } from "../../components/Panel";
 import { AgentAccessPanel } from "./AgentAccessPanel";
 import { SkillsPanel } from "./SkillsPanel";
@@ -131,6 +132,26 @@ export function SettingsTab({
   // which matches the macOS Settings idiom of opening to the first pane).
   const [activeSection, setActiveSection] = useState<SettingsSectionId>("general");
   const [readingTerms, setReadingTerms] = useState(false);
+  // Saving with an empty token field keeps the stored token, so removing it is its own action.
+  const [removingHfToken, setRemovingHfToken] = useState(false);
+  const [hfTokenError, setHfTokenError] = useState<string | null>(null);
+  const removeHfToken = async () => {
+    setRemovingHfToken(true);
+    setHfTokenError(null);
+    try {
+      await updateSettings({ huggingFaceToken: "" });
+      onSettingsDraftChange((current) => ({
+        ...current,
+        huggingFaceToken: "",
+        hasHuggingFaceToken: false,
+        huggingFaceTokenMasked: "",
+      }));
+    } catch (err) {
+      setHfTokenError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRemovingHfToken(false);
+    }
+  };
 
   // Resolve the effective paths for the delivery folders so we can show the
   // real value in each input rather than a placeholder-flavoured hint. The
@@ -497,7 +518,7 @@ export function SettingsTab({
         title={t("settingsTab.providers.title", { defaultValue: "Remote Providers" })}
         subtitle={t("settingsTab.providers.subtitle", {
           defaultValue:
-            "Use a cloud API that speaks the OpenAI format when no local model is loaded. Keys are stored on this computer, in the ChaosEngineAI data folder.",
+            "Use a cloud API that speaks the OpenAI format when no local model is loaded. Keys are stored on this computer, in your user profile (secrets.json), not in the data folder.",
         })}
         actions={
           <button className="secondary-button" type="button" onClick={() => {
@@ -627,6 +648,19 @@ export function SettingsTab({
               }
             />
           </label>
+          {settingsDraft.hasHuggingFaceToken ? (
+            <div className="button-row">
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={removingHfToken}
+                onClick={() => void removeHfToken()}
+              >
+                {t("settingsTab.huggingFace.removeButton", { defaultValue: "Remove token" })}
+              </button>
+            </div>
+          ) : null}
+          {hfTokenError ? <p className="error-text">{hfTokenError}</p> : null}
           <p className="muted-text">
             {t("settingsTab.huggingFace.helpText", {
               defaultValue:

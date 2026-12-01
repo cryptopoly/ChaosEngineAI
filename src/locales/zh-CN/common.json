@@ -1060,7 +1060,7 @@
     },
     "providers": {
       "title": "远程提供商",
-      "subtitle": "没有加载本地模型时，使用兼容 OpenAI 格式的云端 API。密钥保存在这台电脑的 ChaosEngineAI 数据目录中。",
+      "subtitle": null,
       "addButton": "+ 添加提供商",
       "emptyState": "尚未配置远程提供商。添加一个以使用云端模型作为回退。",
       "labelField": "标签",
@@ -1078,7 +1078,8 @@
       "tokenLabel": "Hugging Face token",
       "tokenStoredPlaceholder": "•••• 已存储 ••••",
       "tokenPlaceholder": "hf_...",
-      "helpText": "保存在这台电脑上。每当下载需要你的 Hugging Face 账户时使用，例如受限模型。"
+      "helpText": "保存在这台电脑上。每当下载需要你的 Hugging Face 账户时使用，例如受限模型。",
+      "removeButton": null
     },
     "agentAccess": {
       "title": "智能体访问",

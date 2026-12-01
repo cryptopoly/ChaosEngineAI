@@ -276,7 +276,6 @@
       "lanAccess": "Acesso pela LAN",
       "requireApiAuthTooltip": "Desative para permitir que clientes externos (OpenWebUI, curl, outros apps) acessem /api e /v1 sem token bearer. Mantenha ativado para uso somente local.",
       "requireApiToken": "Exigir token da API",
-      "autoStart": "Início automático",
       "save": "Salvar"
     },
     "devLog": "Log de desenvolvimento",

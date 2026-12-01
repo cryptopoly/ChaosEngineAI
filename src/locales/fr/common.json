@@ -276,7 +276,6 @@
       "lanAccess": "Accès LAN",
       "requireApiAuthTooltip": "Désactivez pour laisser les clients externes (OpenWebUI, curl, autres applications) atteindre /api et /v1 sans jeton bearer. Laissez activé pour un usage local uniquement.",
       "requireApiToken": "Exiger un jeton API",
-      "autoStart": "Démarrage automatique",
       "save": "Enregistrer"
     },
     "devLog": "Journal développeur",

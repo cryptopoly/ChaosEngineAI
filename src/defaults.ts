@@ -40,7 +40,6 @@ export const emptySettings: AppSettings = {
   preferredServerPort: 8876,
   allowRemoteConnections: false,
   requireApiAuth: true,
-  autoStartServer: false,
   launchPreferences: emptyLaunchPreferences,
   remoteProviders: [],
   huggingFaceToken: null,

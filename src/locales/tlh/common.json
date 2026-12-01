@@ -276,7 +276,6 @@
       "lanAccess": "LAN 'el",
       "requireApiAuthTooltip": "yIchu'Ha'chugh, bearer token Hutlhbogh Hur app (curl, latlh app je) /api /v1 je lo'laH. naDev neH Dalo'chugh yIchu'taH.",
       "requireApiToken": "API token poQ",
-      "autoStart": "nIteb tagh",
       "save": "yIpol"
     },
     "devLog": "chenmoHwI' QonoS",

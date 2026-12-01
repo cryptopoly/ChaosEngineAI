@@ -276,7 +276,6 @@
       "lanAccess": "局域网访问",
       "requireApiAuthTooltip": "禁用以允许外部客户端(OpenWebUI、curl、其他应用)访问 /api 和 /v1 而无需 bearer token。仅用于本地使用时保持开启。",
       "requireApiToken": "需要 API token",
-      "autoStart": "自动启动",
       "save": "保存"
     },
     "devLog": "开发日志",

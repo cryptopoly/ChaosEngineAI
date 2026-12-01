@@ -276,7 +276,6 @@
       "lanAccess": "區域網路存取",
       "requireApiAuthTooltip": "停用後可讓外部用戶端(OpenWebUI、curl、其他應用程式)無需 bearer token 即可呼叫 /api 與 /v1。僅限本機使用時保持啟用。",
       "requireApiToken": "需要 API token",
-      "autoStart": "自動啟動",
       "save": "儲存"
     },
     "devLog": "開發記錄",

@@ -456,6 +456,7 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
     # Default True: if the key is missing from an older settings.json we
     # preserve the secure default rather than silently opening the API.
     settings["requireApiAuth"] = bool(payload.get("requireApiAuth", True))
+    # No longer shown or used (D0161); still read so older settings files load and save unchanged.
     settings["autoStartServer"] = bool(payload.get("autoStartServer", False))
     # Phase 3.3: advanced-mode logprobs toggle.
     settings["advancedLogprobs"] = bool(payload.get("advancedLogprobs", False))

@@ -462,7 +462,6 @@ export type SettingsDraft = {
   preferredServerPort: number;
   allowRemoteConnections: boolean;
   requireApiAuth: boolean;
-  autoStartServer: boolean;
   remoteProviders: AppSettings["remoteProviders"];
   huggingFaceToken: string;
   hasHuggingFaceToken: boolean;

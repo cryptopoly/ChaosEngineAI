@@ -276,7 +276,6 @@
       "lanAccess": "LAN アクセス",
       "requireApiAuthTooltip": "外部クライアント(OpenWebUI、curl、その他のアプリ)がベアラートークンなしで /api と /v1 にアクセスできるようにするには無効化します。ローカル専用で利用する場合はオンのままにしてください。",
       "requireApiToken": "API トークンを必須にする",
-      "autoStart": "自動起動",
       "save": "保存"
     },
     "devLog": "開発ログ",

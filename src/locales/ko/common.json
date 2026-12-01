@@ -276,7 +276,6 @@
       "lanAccess": "LAN 접근",
       "requireApiAuthTooltip": "비활성화하면 외부 클라이언트(OpenWebUI, curl, 기타 앱)가 bearer 토큰 없이 /api 및 /v1에 접근할 수 있습니다. 로컬 전용으로 사용하려면 켜두세요.",
       "requireApiToken": "API 토큰 요구",
-      "autoStart": "자동 시작",
       "save": "저장"
     },
     "devLog": "개발자 로그",

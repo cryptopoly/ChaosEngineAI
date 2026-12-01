@@ -16,6 +16,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 
 from backend_service.i18n import localized_detail
+from backend_service.routes.setup._gpu_pins import install_torchvision, torch_specs
 
 from backend_service.routes.setup._install_helpers import (
     _CUDA_TORCH_INDEXES,
@@ -25,6 +26,7 @@ from backend_service.routes.setup._install_helpers import (
     _purge_broken_distributions,
     _purge_stale_torch_from_extras,
     _read_python_version,
+    _find_installed_torch_version,
     _run_pip_install,
     _site_packages_for,
 )
@@ -108,7 +110,7 @@ def install_cuda_torch(request: Request) -> dict[str, Any]:
     winning_output = ""
     winning_index: str | None = None
 
-    for index_url in cuda_torch_indexes():
+    for spec, index_url in [(spec, url) for spec in torch_specs(python_version) for url in cuda_torch_indexes()]:
         state.add_log("server", "info", f"Installing CUDA torch from {index_url}")
         # Two-pass install into extras (via --target in _run_pip_install):
         #   Pass 1: --force-reinstall --no-deps swaps the torch wheel even
@@ -119,13 +121,13 @@ def install_cuda_torch(request: Request) -> dict[str, Any]:
         #           nvidia-cublas-cu12 without clobbering files held by
         #           the running backend process.
         swap_ok, swap_output = _run_pip_install(
-            python, "torch>=2.4.0", extras_dir, index_url,
+            python, spec, extras_dir, index_url,
             ["--force-reinstall", "--no-deps"],
         )
         combined_output = swap_output
         if swap_ok:
             _dep_ok, dep_output = _run_pip_install(
-                python, "torch>=2.4.0", extras_dir, index_url, [],
+                python, spec, extras_dir, index_url, [],
             )
             if dep_output:
                 combined_output = f"{swap_output}\n\n--- deps pass ---\n{dep_output}"
@@ -136,6 +138,10 @@ def install_cuda_torch(request: Request) -> dict[str, Any]:
             "output": combined_output,
         })
         if swap_ok:
+            vision = install_torchvision(
+                _run_pip_install, python, extras_dir, index_url, _find_installed_torch_version(extras_dir))
+            combined_output = f"{combined_output}\n\n--- torchvision ---\n{vision['output']}"
+            attempts[-1]["output"] = combined_output
             ok = True
             winning_output = combined_output
             winning_index = index_url

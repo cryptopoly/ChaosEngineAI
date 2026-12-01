@@ -80,6 +80,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 **llama.cpp**
 
+- The Windows and Linux GPU runtime install is pinned (`backend_service/gpu_constraints.txt`: torch 2.15.0, diffusers 0.43.0, transformers 5.24.1) and installs torchvision beside torch; a torch upgrade stops at the tested version (D-155).
 - llama.cpp b12858 (from b11981 in v0.9.9; the Windows CUDA archives and their digests are pinned; Qwen3.6-35B-A3B Q4_K_M decodes at 175 to 180 tokens per second on an RTX 4090 at 8k context); on Windows and Linux, Settings > Accelerators installs the **CUDA llama-server** (driver-matched archive, sha256 checked, status "driver too old"). llama.cpp 1.0 prints its version in a new format, which the app reads, and rejects `--no-mmap`, so `--load-mode none` is used (FU-613).
 - **vLLM in WSL2**: "Install vLLM in WSL" in Settings > Accelerators installs vLLM inside the user's Ubuntu distro and the app talks to it as an engine; a GPU share sized to free memory, reasoning split, DFlash served over the bridge where it fits; the installer pins vLLM 0.33.0, the version the app was tested with (FU-172, FU-533, FU-645).
 

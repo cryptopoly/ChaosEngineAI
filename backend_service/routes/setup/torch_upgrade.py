@@ -53,6 +53,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from backend_service.i18n import localized_detail
+from backend_service.routes.setup._gpu_pins import cap_to_tested_torch, install_torchvision
 
 from backend_service.routes.setup._install_helpers import (
     _abi_dependents_present,
@@ -125,6 +126,8 @@ def torch_upgrade_available(request: Request) -> dict[str, Any]:
         return {"available": False, "reason": "no-cuda-tag", "current": current}
 
     latest = _query_latest_torch_version(python, index_url)
+    if latest:
+        latest = cap_to_tested_torch(latest, _read_python_version(python))
     if not latest:
         return {
             "available": False,
@@ -294,6 +297,7 @@ def _upgrade_torch_worker(python: str, extras_dir: Path, rebuild_dependents: boo
                 f"Could not query latest torch from {index_url} — check "
                 "network connectivity, firewall, or proxy."
             )
+        latest = cap_to_tested_torch(latest, _read_python_version(python))
         state.target_version = latest
 
         classification = _classify_torch_upgrade(current, latest)
@@ -411,6 +415,7 @@ def _upgrade_torch_worker(python: str, extras_dir: Path, rebuild_dependents: boo
                 f"{latest} cannot reach CUDA — restoring the previous "
                 f"installation from rollback."
             )
+        state.attempts.append(install_torchvision(_run_pip_install, python, extras_dir, index_url, latest))
 
         # Success — flush import caches + reset cached torch status so
         # the frontend banner re-probes on next poll.

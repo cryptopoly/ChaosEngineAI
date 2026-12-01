@@ -30,6 +30,8 @@ from fastapi import APIRouter, HTTPException, Request
 
 from backend_service.i18n import localized_detail
 
+from backend_service.routes.setup._gpu_pins import constraint_flags, install_torchvision, torch_specs
+
 from backend_service.routes.setup._install_helpers import (
     _CUDA_TORCH_INDEXES,
     cuda_torch_indexes,
@@ -253,10 +255,10 @@ def _install_torch_walking_indexes(
     python: str, extras_dir: Path, state: _GpuBundleJobState
 ) -> tuple[bool, str | None]:
     """Install torch walking the CUDA index list. First success wins."""
-    for index_url in cuda_torch_indexes():
+    for spec, index_url in [(spec, url) for spec in torch_specs(state.python_version) for url in cuda_torch_indexes()]:
         state.message = f"Downloading torch from {index_url}"
         ok, output = _run_pip_install(
-            python, "torch>=2.4.0", extras_dir, index_url,
+            python, spec, extras_dir, index_url,
             ["--force-reinstall", "--no-deps"],
         )
         state.attempts.append({"indexUrl": index_url, "ok": ok, "output": output[-2000:]})
@@ -279,12 +281,14 @@ def _install_torch_walking_indexes(
             # winning CUDA index from transitive PyPI resolution noise.
             state.message = f"Resolving torch dependencies ({index_url})"
             dep_ok, dep_output = _run_pip_install(
-                python, "torch>=2.4.0", extras_dir, index_url, [],
+                python, spec, extras_dir, index_url, [],
             )
             state.attempts.append({
                 "indexUrl": index_url, "phase": "deps", "ok": dep_ok,
                 "output": dep_output[-2000:],
             })
+            state.attempts.append(install_torchvision(
+                _run_pip_install, python, extras_dir, index_url, _find_installed_torch_version(extras_dir)))
             return True, index_url
     return False, None
 
@@ -436,9 +440,9 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
             state.package_current = label
             state.percent = ((idx - 1) / len(_GPU_BUNDLE_PACKAGES)) * 100.0
             state.message = f"Installing {label}"
-            extra_flags: list[str] = []
+            extra_flags = constraint_flags(state.python_version)
             if constraint_path is not None:
-                extra_flags = ["--constraint", str(constraint_path)]
+                extra_flags += ["--constraint", str(constraint_path)]
             ok, output = _run_pip_install(python, spec, extras_dir, None, extra_flags)
             if label == "mlx-video":
                 cleaned = _cleanup_mlx_video_shadow_metadata(extras_dir)
@@ -482,7 +486,7 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
                     f"Reinstalling from {index_url} to restore CUDA support.\n\n"
                 )
                 repair_ok, repair_output = _run_pip_install(
-                    python, "torch>=2.4.0", extras_dir, index_url,
+                    python, f"torch=={current_torch.split('+', 1)[0]}", extras_dir, index_url,
                     ["--no-deps", "--force-reinstall"],
                 )
                 state.attempts.append({

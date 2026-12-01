@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from backend_service.i18n import localized_detail
 
+from backend_service.routes.setup._gpu_pins import constraint_flags, pinned_names
 from backend_service.routes.setup._install_helpers import (
     _CUDA_TORCH_INDEXES,
     _all_attempts_lack_wheel,
@@ -316,6 +317,9 @@ def install_pip_package(request: Request, body: InstallPackageRequest) -> dict[s
     mlx_constraint = _write_mlx_constraint(extras_dir) if extras_dir is not None else None
     if mlx_constraint is not None:
         cmd.extend(["-c", str(mlx_constraint)])
+    # A single retried package stays on the version the GPU runtime was tested with.
+    if body.package in pinned_names():
+        cmd.extend(constraint_flags("%d.%d.%d" % sys.version_info[:3]))
     if body.package in _NO_DEPS_PACKAGES:
         cmd.append("--no-deps")
     cmd.append(pip_name)

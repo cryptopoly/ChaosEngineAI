@@ -10,6 +10,7 @@ from unittest import mock
 
 from fastapi.testclient import TestClient
 
+from backend_service.routes.setup._gpu_pins import torch_specs
 from backend_service.routes.setup import _installable_system_packages
 from backend_service.app import create_app
 from backend_service.routes.setup import _cleanup_mlx_video_shadow_metadata
@@ -523,10 +524,10 @@ class SetupRouteTests(unittest.TestCase):
         self.assertFalse(body["noWheelForPython"])
         # Only one index should have been attempted — cu124 succeeded so
         # cu126 / cu128 / cu121 / nightly must not be tried. Each successful
-        # attempt issues two pip calls: pass 1 swaps torch (--no-deps),
-        # pass 2 fills in any missing transitive deps.
+        # attempt issues three pip calls: pass 1 swaps torch (--no-deps),
+        # pass 2 fills in any missing transitive deps, then torchvision.
         self.assertEqual(len(body["attempts"]), 1)
-        self.assertEqual(mock_run.call_count, 2)
+        self.assertEqual(mock_run.call_count, 3)
 
     def test_install_cuda_torch_targets_extras_directory(self):
         """Install must land in the extras site-packages dir, not the venv.
@@ -604,6 +605,7 @@ class SetupRouteTests(unittest.TestCase):
             # cu126 swap succeeds → deps pass runs
             mock.Mock(returncode=0, stdout="Successfully installed torch-2.6.0+cu126", stderr=""),
             mock.Mock(returncode=0, stdout="Requirement already satisfied: sympy", stderr=""),
+            mock.Mock(returncode=0, stdout="Successfully installed torchvision", stderr=""),
         ]
         sp_patch, purge_patch, extras_patch = self._patch_cuda_helpers()
         with sp_patch, purge_patch, extras_patch, mock.patch(
@@ -634,7 +636,8 @@ class SetupRouteTests(unittest.TestCase):
         self.assertFalse(body["requiresRestart"])
         self.assertIsNone(body["indexUrl"])
         from backend_service.routes.setup._install_helpers import cuda_torch_indexes
-        self.assertEqual(len(body["attempts"]), len(cuda_torch_indexes()))
+        specs = torch_specs(body["pythonVersion"])
+        self.assertEqual(len(body["attempts"]), len(cuda_torch_indexes()) * len(specs))
         # Generic failure (not a wheel mismatch) must NOT be flagged as
         # noWheelForPython — the user can usefully retry.
         self.assertFalse(body["noWheelForPython"])
@@ -1189,8 +1192,9 @@ class InstallGpuBundleTests(unittest.TestCase):
         self.assertTrue(any(a.get("phase") == "torch-repair" for a in status["attempts"]))
         repair_calls = [
             call for call in pip_calls
-            if call[0] == "torch>=2.4.0" and call[1] == index_url
+            if call[0] == "torch==2.6.0" and call[1] == index_url
         ]
+        # The repair restores the same torch, not whatever the index has newest.
         self.assertEqual(len(repair_calls), 1)
         self.assertIn("--force-reinstall", repair_calls[0][2])
 

@@ -121,7 +121,7 @@ export function FirstLaunchLocaleBanner({
         </strong>
         <span>
           {t("localeBanner.changeHint", {
-            defaultValue: "You can change this any time in Settings → Language.",
+            defaultValue: "You can change this any time in Settings → General → Language and time.",
           })}
         </span>
       </div>

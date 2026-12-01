@@ -10,7 +10,6 @@ from __future__ import annotations
 from typing import Any
 
 from backend_service.services.log_service import LogService
-from backend_service.services.settings_service import SettingsService
 from backend_service.services.download_service import DownloadService
 
 
@@ -25,7 +24,6 @@ class ServiceCoordinator:
 
         # Domain sub-services
         self.log = LogService()
-        self.settings_svc = SettingsService(state)
         self.downloads = DownloadService(state)
 
     # -- Backward-compatible property delegation ----------------------------

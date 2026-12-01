@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "메모리 절약. KV cache를 1-4비트로 저장해(3비트에서 약 4-5배 작음) 긴 대화가 훨씬 적은 RAM에 들어가도록 합니다. 대신 속도가 희생됩니다. 네이티브보다 생성이 느리고, MLX에서는 채팅 기록 캐시 재사용이 꺼지며 추측 디코딩과 함께 쓸 수 없습니다. 긴 컨텍스트가 메모리에 들어가지 않을 때만 선택하고, 그렇지 않으면 네이티브를 사용하세요. MLX에서는 Hadamard 회전 + Lloyd-Max 코드북을, GGUF에서는 llama-server-turbo를 사용합니다.",
       "requires": "MLX 경로: Apple Silicon + MLX, GGUF 경로: llama-server-turbo.",
-      "installHint": "MLX: turboquant-mlx-full을 설치하세요. GGUF: scripts/build-llama-turbo.sh를 실행하세요. 그런 다음 ChaosEngineAI를 다시 시작하세요."
+      "installHint": null
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "종료: {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": "llama-server-turbo 바이너리가 필요합니다. 설치하려면 scripts/build-llama-turbo.sh를 실행하세요.",
+    "turboMissingTooltip": null,
     "badgeNotApplicable": "해당 없음",
     "badgeNoTurbo": "turbo 바이너리 없음",
     "badgeReady": "준비됨",

@@ -200,7 +200,7 @@
   "localeBanner": {
     "ariaLabel": "언어 설정",
     "inUse": "앱이 시스템 언어인 {endonym}로 표시됩니다.",
-    "changeHint": "환경설정 → 언어에서 언제든지 변경할 수 있습니다.",
+    "changeHint": "환경설정 → 일반 → 언어 및 시간에서 언제든지 변경할 수 있습니다.",
     "keepCurrent": "{endonym} 유지",
     "useEnglish": "Use English"
   },
@@ -257,7 +257,7 @@
     "unload": "언로드",
     "stat": {
       "port": "포트",
-      "portBusy": "선호 포트가 사용 중입니다",
+      "portRestartPending": null,
       "portActive": "활성",
       "active": "활성",
       "none": "없음",

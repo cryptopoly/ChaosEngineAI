@@ -32,7 +32,8 @@ async function mockAdvice(page: Page, level: Level, footprintGb = 4) {
   );
 }
 
-/** One small model in the library (the workspace response is patched, nothing is on disk). */
+/** One small model in the library (the workspace response is patched, nothing is on disk). A GGUF, so its
+ * "Chat in a new thread" button is enabled on every computer (an MLX row is greyed out off a Mac). */
 async function mockLibrary(page: Page) {
   await page.route("**/api/workspace", async (route) => {
     const response = await route.fetch();
@@ -40,11 +41,11 @@ async function mockLibrary(page: Page) {
     body.library = [
       {
         name: "Mock Model 4B",
-        path: "/mock/model-4b",
-        format: "mlx",
-        sourceKind: "directory",
-        quantization: "4bit",
-        backend: "mlx",
+        path: "/mock/model-4b-Q4_K_M.gguf",
+        format: "GGUF",
+        sourceKind: "file",
+        quantization: "Q4_K_M",
+        backend: "llama.cpp",
         modelType: "text",
         sizeGb: 4,
         lastModified: "2026-11-01",

@@ -273,7 +273,7 @@ export function ServerOverview({
           label={t("serverTab.stat.port", { defaultValue: "Port" })}
           value={String(serverPort)}
           hint={preferredPortUnavailable
-            ? t("serverTab.stat.portBusy", { defaultValue: "Preferred port is busy" })
+            ? t("serverTab.stat.portRestartPending", { defaultValue: "Restart to use the preferred port" })
             : t("serverTab.stat.portActive", { defaultValue: "Active" })}
         />
         <StatCard

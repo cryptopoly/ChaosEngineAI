@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "Экономия памяти. Хранит KV cache в 1–4 битах (примерно в 4–5 раз меньше при 3 битах), чтобы длинные беседы умещались в гораздо меньшем объёме RAM. Цена — скорость: генерация медленнее, чем при стратегии «Нативный»; в MLX отключается повторное использование кэша истории чата, и стратегию нельзя сочетать со спекулятивным декодированием. Выбирайте её, когда длинный контекст не помещается в память; в остальных случаях оставайтесь на «Нативный». В MLX используется поворот Адамара + кодовые книги Ллойда–Макса; для GGUF — llama-server-turbo.",
       "requires": "Apple Silicon + MLX для MLX-пути; llama-server-turbo для GGUF-пути.",
-      "installHint": "Для MLX: установите turboquant-mlx-full. Для GGUF: запустите scripts/build-llama-turbo.sh. Затем перезапустите ChaosEngineAI."
+      "installHint": null
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "Завершено: {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": "Требуется бинарный файл llama-server-turbo. Запустите scripts/build-llama-turbo.sh для установки.",
+    "turboMissingTooltip": null,
     "badgeNotApplicable": "Н/Д",
     "badgeNoTurbo": "Нет turbo-бинарника",
     "badgeReady": "Готово",

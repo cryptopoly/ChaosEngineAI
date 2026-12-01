@@ -103,6 +103,10 @@ def library_dir_for_vllm(library_entry: dict[str, Any] | None) -> str | None:
     return None
 
 
+class ModelNotDownloaded(RuntimeError):
+    """The model a load names is not on this machine. The routes answer 409 with this message, not a 500."""
+
+
 def load_model(
     state: ChaosEngineState,
     request: LoadModelRequest,
@@ -135,7 +139,7 @@ def load_model(
         model_ref_str = (request.modelRef or "").strip()
         has_path = bool((request.path or "").strip())
         if model_ref_str and library_entry is None and not has_path:
-            raise RuntimeError(
+            raise ModelNotDownloaded(
                 f"Model '{model_ref_str}' isn't downloaded on this machine. "
                 "Open the Discover tab and download it first, then try loading again."
             )

@@ -27,6 +27,9 @@ async function openVideoModels(page: Page) {
 const row = (page: Page, id: string) => page.locator(`[data-model-id="${id}"]`);
 
 test("slow rows are labelled on an Apple Silicon Mac", async ({ page }) => {
+  // The backend lists the LTX-2.3 MLX rows (prince-canuma, dgrauet) only when it runs on a Mac
+  // (helpers/platform_filter.py); patching the workspace's platform does not bring them back.
+  test.skip(process.platform !== "darwin", "the Mac-only LTX MLX rows are served only by a backend on a Mac");
   await setHost(page, "Darwin", "arm64", null);
   await openVideoModels(page);
 

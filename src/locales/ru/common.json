@@ -200,7 +200,7 @@
   "localeBanner": {
     "ariaLabel": "Выбор языка",
     "inUse": "Приложение работает на языке системы: {endonym}.",
-    "changeHint": "Это можно изменить в любой момент в разделе Настройки → Язык.",
+    "changeHint": "Это можно изменить в любой момент в разделе Настройки → Общее → Язык и время.",
     "keepCurrent": "Оставить {endonym}",
     "useEnglish": "Use English"
   },
@@ -257,7 +257,7 @@
     "unload": "Выгрузить",
     "stat": {
       "port": "Порт",
-      "portBusy": "Предпочтительный порт занят",
+      "portRestartPending": null,
       "portActive": "Активен",
       "active": "Активен",
       "none": "Нет",

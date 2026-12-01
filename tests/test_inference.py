@@ -289,7 +289,8 @@ class LlamaCppCommandTests(unittest.TestCase):
         )
         self.assertEqual(command[command.index("--spec-type") + 1], "ngram-mod")
         self.assertNotIn("--model-draft", command)
-        self.assertIn("update-llama-cpp", note or "")
+        self.assertIn("needs a newer llama-server", note or "")
+        self.assertNotIn("scripts/", note or "")
 
     def test_directory_load_never_picks_a_sidecar_as_the_model(self):
         import tempfile

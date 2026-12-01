@@ -200,7 +200,7 @@
   "localeBanner": {
     "ariaLabel": "語言偏好",
     "inUse": "應用程式目前使用 {endonym}（您的系統語言）。",
-    "changeHint": "您可以隨時在 偏好設定 → 語言 中變更。",
+    "changeHint": "您可以隨時在 偏好設定 → 一般 → 語言與時間 中變更。",
     "keepCurrent": "繼續使用 {endonym}",
     "useEnglish": "Use English"
   },
@@ -257,7 +257,7 @@
     "unload": "卸載",
     "stat": {
       "port": "連接埠",
-      "portBusy": "偏好的連接埠忙碌中",
+      "portRestartPending": null,
       "portActive": "使用中",
       "active": "使用中",
       "none": "無",

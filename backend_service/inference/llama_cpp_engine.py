@@ -453,8 +453,8 @@ def _speculative_args(
 
     if not _llama_server_supports(binary, "--spec-type"):
         return [], (
-            "Speculative decoding needs a newer llama-server (no --spec-type in "
-            "the installed binary; run scripts/update-llama-cpp.sh). Using "
+            "Speculative decoding needs a newer llama-server (the installed "
+            "one has no --spec-type); update ChaosEngineAI to get one. Using "
             "standard decode."
         )
 
@@ -479,7 +479,8 @@ def _speculative_args(
     if sidecar is not None and not supports(sidecar[0]):
         sidecar_note = (
             f"Found drafter {Path(sidecar[1]).name} but the installed "
-            f"llama-server has no {sidecar[0]}; run scripts/update-llama-cpp.sh."
+            f"llama-server has no {sidecar[0]}; it needs a newer llama-server, "
+            "which comes with a ChaosEngineAI update."
         )
         sidecar = None
 
@@ -838,7 +839,6 @@ class LlamaCppEngine(BaseInferenceEngine):
                             runtime_note = (
                                 f"{strategy.name} requires llama-server-turbo "
                                 f"(the TurboQuant fork) which is not installed. "
-                                f"Run scripts/build-llama-turbo.sh to install it. "
                                 f"Using native f16 cache instead."
                             )
                         else:

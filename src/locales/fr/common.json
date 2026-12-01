@@ -200,7 +200,7 @@
   "localeBanner": {
     "ariaLabel": "Préférence de langue",
     "inUse": "L'application utilise la langue de votre système : {endonym}.",
-    "changeHint": "Vous pouvez modifier cela à tout moment dans Préférences → Langue.",
+    "changeHint": "Vous pouvez modifier cela à tout moment dans Préférences → Général → Langue et heure.",
     "keepCurrent": "Garder {endonym}",
     "useEnglish": "Use English"
   },
@@ -257,7 +257,7 @@
     "unload": "Décharger",
     "stat": {
       "port": "Port",
-      "portBusy": "Le port préféré est occupé",
+      "portRestartPending": null,
       "portActive": "Actif",
       "active": "Actif",
       "none": "Aucun",

@@ -85,6 +85,12 @@ class Probes(unittest.TestCase):
         self.assertEqual(info.cc_tuple, (8, 9))
         self.assertIsNone(native.parse_nvidia_smi("garbage"))
 
+    def test_parse_nvidia_smi_umd_header(self):
+        # 621.x drivers name the field "CUDA UMD Version".
+        header = "| NVIDIA-SMI 621.24                 KMD Version: 621.24        CUDA UMD Version: 13.5     |"
+        info = native.parse_nvidia_smi("NVIDIA GeForce RTX 4090, 8.9, 621.24, 24564, 22808\n", header)
+        self.assertEqual(info.cuda_version, "13.5")
+
     def test_parse_capabilities(self):
         caps = native.parse_capabilities(CAPS_JSON)
         self.assertEqual((caps.chip, caps.backends, caps.version), ("nvidia-sm89", ("cuda",), "1.2.7"))

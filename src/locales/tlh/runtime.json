@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "qawHaq polwI'. wa' bit, loS bit je KV cache pol (3-bitDaq tlhoS loSlogh, vaghlogh je mach) vaj RAM puSqu'Daq yap ja'chuq nI'. Do tam: Native chenmoH law', chenmoH puS; MLXDaq ja'chuq qun cache lo'qa' chu'Ha' 'ej jang pIH mIw QapchuqlaHbe'. qawHaqDaq yapbe'chugh ghu' nI', yIwIv; yapchugh Native yIratlh. MLXDaq Hadamard rotation + Lloyd-Max codebook lo'; GGUFDaq llama-server-turbo lo'.",
       "requires": "MLX HevaD Apple Silicon + MLX; GGUF HevaD llama-server-turbo.",
-      "installHint": "MLXvaD: turboquant-mlx-full yIjom. GGUFvaD: scripts/build-llama-turbo.sh yIchu'. ghIq ChaosEngineAI yItaghqa'."
+      "installHint": null
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "{time} rInta'"
   },
   "strategyCard": {
-    "turboMissingTooltip": "llama-server-turbo binary poQ. jommeH scripts/build-llama-turbo.sh yIchu'.",
+    "turboMissingTooltip": null,
     "badgeNotApplicable": "N/A",
     "badgeNoTurbo": "turbo binary Hutlh",
     "badgeReady": "ghuH",

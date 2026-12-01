@@ -200,7 +200,7 @@
   "localeBanner": {
     "ariaLabel": "Language preference",
     "inUse": "The app is in {endonym}, your system language.",
-    "changeHint": "You can change this any time in Settings → Language.",
+    "changeHint": "You can change this any time in Settings → General → Language and time.",
     "keepCurrent": "Keep {endonym}",
     "useEnglish": "Use English"
   },
@@ -257,7 +257,7 @@
     "unload": "Unload",
     "stat": {
       "port": "Port",
-      "portBusy": "Preferred port is busy",
+      "portRestartPending": "Restart to use the preferred port",
       "portActive": "Active",
       "active": "Active",
       "none": "None",

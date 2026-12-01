@@ -121,6 +121,8 @@ def busy_advice_route(footprintGb: float | None = Query(default=None, ge=0, le=4
 
 @router.post("/api/models/load")
 def load_model(request: Request, body: LoadModelRequest) -> dict[str, Any]:
+    from backend_service.state.lifecycle import ModelNotDownloaded
+
     state = request.app.state.chaosengine
     try:
         from backend_service.helpers.busy_advice import current_advice
@@ -132,6 +134,8 @@ def load_model(request: Request, body: LoadModelRequest) -> dict[str, Any]:
         return {"runtime": runtime, "advice": advice}
     except HTTPException:
         raise
+    except ModelNotDownloaded as exc:
+        raise HTTPException(status_code=409, detail=localized_detail(request, str(exc))) from exc
     except Exception as exc:
         detail = str(exc) or "Unknown error during model loading."
         state.add_log("runtime", "error", f"Load failed for {body.modelRef}: {detail}")

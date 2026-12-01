@@ -257,7 +257,7 @@
     "unload": "yIchu'Ha'",
     "stat": {
       "port": "port",
-      "portBusy": "port maSlu'bogh lo'lu'taH",
+      "portRestartPending": null,
       "portActive": "QaptaH",
       "active": "QaptaH",
       "none": "pagh",

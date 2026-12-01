@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "节省内存。以 1-4 位存储 KV 缓存（3 位时约缩小 4-5 倍），让长对话占用少得多的 RAM。代价是速度：生成会比原生慢，在 MLX 上还会关闭聊天历史缓存复用，且无法与推测解码同时使用。仅当长上下文装不进内存时才选用；否则请保持使用原生。MLX 上使用 Hadamard 旋转 + Lloyd-Max 码本；GGUF 上使用 llama-server-turbo。",
       "requires": "MLX 路径需要 Apple Silicon + MLX；GGUF 路径需要 llama-server-turbo。",
-      "installHint": "MLX：安装 turboquant-mlx-full。GGUF：运行 scripts/build-llama-turbo.sh。然后重启 ChaosEngineAI。"
+      "installHint": null
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "结束于 {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": "需要 llama-server-turbo 二进制文件。运行 scripts/build-llama-turbo.sh 进行安装。",
+    "turboMissingTooltip": null,
     "badgeNotApplicable": "不适用",
     "badgeNoTurbo": "无 turbo 二进制文件",
     "badgeReady": "就绪",

@@ -200,7 +200,7 @@
   "localeBanner": {
     "ariaLabel": "语言偏好",
     "inUse": "应用当前使用 {endonym}（您的系统语言）。",
-    "changeHint": "您可以随时在 首选项 → 语言 中更改。",
+    "changeHint": "您可以随时在 首选项 → 通用 → 语言和时间 中更改。",
     "keepCurrent": "继续使用 {endonym}",
     "useEnglish": "Use English"
   },
@@ -257,7 +257,7 @@
     "unload": "卸载",
     "stat": {
       "port": "端口",
-      "portBusy": "首选端口被占用",
+      "portRestartPending": null,
       "portActive": "活动",
       "active": "活动",
       "none": "无",

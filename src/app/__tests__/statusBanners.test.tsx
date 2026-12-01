@@ -44,4 +44,27 @@ describe("StatusBanners", () => {
     expect(html).toContain("Could not save.");
     expect(html).toContain("backend-offline-banner");
   });
+
+  const tooOld = "Speculative decoding needs a newer llama-server (the installed one has no --spec-type); update ChaosEngineAI to get one.";
+
+  it("offers the llama.cpp rebuild for an outdated llama-server in a dev build", () => {
+    vi.stubEnv("DEV", true);
+    try {
+      expect(render({ error: tooOld })).toContain("Rebuild llama.cpp");
+      expect(render({ error: "Could not save." })).not.toContain("Rebuild llama.cpp");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("offers no rebuild in an installed app, which has no source checkout", () => {
+    vi.stubEnv("DEV", false);
+    try {
+      const html = render({ error: tooOld });
+      expect(html).toContain("update ChaosEngineAI");
+      expect(html).not.toContain("Rebuild llama.cpp");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

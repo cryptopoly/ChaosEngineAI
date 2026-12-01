@@ -349,6 +349,22 @@ def _is_loopback_host(host: str | None) -> bool:
         return False
 
 
+def _is_allowed_host_header(hostname: str | None) -> bool:
+    """D0159: the Host a request names must be a loopback name, so a DNS-rebinding page is refused.
+
+    ``testserver`` is the test client's default Host; a browser cannot be pointed at that bare name by a page.
+    """
+    if not hostname:
+        return False
+    normalized = hostname.strip().lower().strip("[]")
+    if normalized in {"localhost", "testserver"}:
+        return True
+    try:
+        return ipaddress.ip_address(normalized).is_loopback
+    except ValueError:
+        return False
+
+
 def _extract_auth_token(request: Request) -> str:
     authorization = request.headers.get("authorization", "").strip()
     if authorization.lower().startswith("bearer "):
@@ -841,6 +857,17 @@ def create_app(
                 },
                 headers=cors,
             )
+        return await call_next(request)
+
+    # D0159: with remote access on the backend binds every interface and LAN clients ask by the machine's own
+    # address or name, so only the loopback-only bind checks the Host.
+    app.state.chaosengine_check_host = _is_loopback_host(DEFAULT_HOST)
+
+    @app.middleware("http")
+    async def require_loopback_host(request: Request, call_next):
+        # Added after require_api_auth, so it runs first: a rebinding page is refused before anything else.
+        if getattr(app.state, "chaosengine_check_host", True) and not _is_allowed_host_header(request.url.hostname):
+            return JSONResponse(status_code=400, content={"detail": "Invalid Host header."})
         return await call_next(request)
 
     @app.middleware("http")

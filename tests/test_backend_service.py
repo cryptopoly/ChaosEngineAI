@@ -485,8 +485,49 @@ class ChaosEngineBackendTests(unittest.TestCase):
     def test_auth_session_refuses_a_page_that_reached_the_port_by_its_own_name(self):
         # DNS rebinding: the page's own name resolves to 127.0.0.1, so its GET is same-origin and carries no Origin.
         response = self.client.get("http://rebind.example.test:8876/api/auth/session")
+        self.assertIn(response.status_code, (400, 403))
+        self.assertNotIn(TEST_API_TOKEN, response.text)
+
+    def test_every_route_refuses_a_rebinding_host_name(self):
+        # D0159: the Host check covers all routes, not only the session bootstrap.
+        for url in (
+            "http://evil.example/api/health",
+            "http://evil.example:8876/api/workspace",
+            "http://evil.example:8876/v1/models",
+            "http://evil.example:8876/api/auth/session",
+        ):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 400, url)
+            self.assertNotIn(TEST_API_TOKEN, response.text)
+
+    def test_loopback_host_names_reach_every_route(self):
+        for base in ("http://127.0.0.1:8909", "http://localhost:8910", "http://[::1]:8876", "http://127.0.0.1"):
+            self.assertEqual(self.client.get(f"{base}/api/health").status_code, 200, base)
+            self.assertEqual(self.client.get(f"{base}/v1/models").status_code, 200, base)
+
+    def test_remote_access_skips_the_host_check_but_not_the_session_one(self):
+        self.client.app.state.chaosengine_check_host = False
+        self.assertEqual(self.client.get("http://192.168.1.20:8876/api/health").status_code, 200)
+        self.assertEqual(self.client.get("http://my-pc.local:8876/v1/models").status_code, 200)
+        # The token bootstrap still answers only to a loopback name.
+        response = self.client.get("http://evil.example:8876/api/auth/session")
         self.assertEqual(response.status_code, 403)
         self.assertNotIn(TEST_API_TOKEN, response.text)
+
+    def test_host_check_follows_the_bind_host(self):
+        import backend_service.app as app_module
+
+        state = ChaosEngineState(
+            system_snapshot_provider=fake_system_snapshot,
+            library_provider=fake_library,
+            settings_path=self.settings_path,
+            benchmarks_path=self.benchmarks_path,
+            chat_sessions_path=self.chat_sessions_path,
+        )
+        with mock.patch.object(app_module, "DEFAULT_HOST", "0.0.0.0"):
+            self.assertFalse(create_app(state=state, api_token=TEST_API_TOKEN).state.chaosengine_check_host)
+        with mock.patch.object(app_module, "DEFAULT_HOST", "127.0.0.1"):
+            self.assertTrue(create_app(state=state, api_token=TEST_API_TOKEN).state.chaosengine_check_host)
 
     def test_protected_route_rejects_missing_auth(self):
         state = ChaosEngineState(

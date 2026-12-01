@@ -866,11 +866,9 @@ def _nvidia_cuda_version() -> str | None:
         return None
     if result.returncode != 0:
         return None
-    for line in (result.stdout or "").splitlines():
-        idx = line.find("CUDA Version:")
-        if idx >= 0:
-            return line[idx + len("CUDA Version:") :].strip().split()[0]
-    return None
+    # Newer drivers (621.x) print "CUDA UMD Version: 13.5" where older ones print "CUDA Version: 13.1".
+    match = re.search(r"CUDA (?:UMD )?Version:\s*([0-9.]+)", result.stdout or "")
+    return match.group(1) if match else None
 
 
 def _probe_torch_subprocess() -> dict[str, Any] | None:

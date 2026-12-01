@@ -64,5 +64,19 @@ class DirSizeCacheTests(unittest.TestCase):
             self.assertEqual(diag._dir_size(Path(tmp)), 8)
 
 
+class DriverCudaVersionTests(unittest.TestCase):
+    def _read(self, header: str):
+        done = mock.Mock(returncode=0, stdout=header)
+        with mock.patch.object(diag.shutil, "which", return_value="nvidia-smi"), \
+                mock.patch.object(diag.subprocess, "run", return_value=done):
+            return diag._nvidia_cuda_version()
+
+    def test_old_and_new_driver_headers(self):
+        self.assertEqual(self._read("| NVIDIA-SMI 581.57   Driver Version: 581.57   CUDA Version: 13.0     |"), "13.0")
+        # 621.x drivers print the UMD form; the row used to read "-" on the RTX 4090.
+        self.assertEqual(self._read("| NVIDIA-SMI 621.24     KMD Version: 621.24     CUDA UMD Version: 13.5     |"), "13.5")
+        self.assertIsNone(self._read("no version here"))
+
+
 if __name__ == "__main__":
     unittest.main()

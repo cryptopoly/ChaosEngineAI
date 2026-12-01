@@ -406,6 +406,8 @@ describe("isChatLibraryItem on a shared Hugging Face cache", () => {
     "Qwen/Qwen3-ForcedAligner-0.6B-hf",
     "ibm-granite/granite-speech-5.0-2b",
     "OpenMOSS-Team/MOSS-Image-SFT",
+    "krea/Krea-2-Turbo",
+    "optimum-intel-internal-testing/tiny-random-ltx2.3",
   ])("keeps %s out of chat", (name) => {
     const item = { name, path: `C:/hf/models--${name.replace("/", "--")}`, modelType: "text" };
     expect(isChatLibraryItem(item as Parameters<typeof isChatLibraryItem>[0])).toBe(false);

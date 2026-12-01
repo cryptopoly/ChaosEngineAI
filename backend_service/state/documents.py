@@ -319,11 +319,24 @@ def retrieve_session_context(
             (s for s in state.chat_sessions if s.get("id") == session_id),
             None,
         )
+    # Citations name the file the user added, not the stored ``doc-<hex>`` id.
+    original_names: dict[str, str] = {
+        str(doc.get("id")): str(doc.get("originalName"))
+        for doc in (session.get("documents") or [] if session else [])
+        if doc.get("id") and doc.get("originalName")
+    }
     workspace_id = session.get("workspaceId") if session else None
     if workspace_id:
         workspace_dir = workspace_docs_dir(state, workspace_id)
         if workspace_dir.exists():
             chunk_dirs.append(workspace_dir)
+            from backend_service.app import WORKSPACES_DIR, WORKSPACES_PATH
+            from backend_service.helpers.workspaces import WorkspaceRegistry
+
+            workspace = WorkspaceRegistry(WORKSPACES_PATH, WORKSPACES_DIR).get(workspace_id) or {}
+            for doc in workspace.get("documents") or []:
+                if doc.get("id") and doc.get("originalName"):
+                    original_names[str(doc["id"])] = str(doc["originalName"])
 
     if not chunk_dirs:
         return "", []
@@ -343,13 +356,13 @@ def retrieve_session_context(
         for chunk_file in chunk_dir.glob("*.chunks.json"):
             try:
                 doc_chunks = json.loads(chunk_file.read_text(encoding="utf-8"))
-                doc_name = chunk_file.stem.replace(".chunks", "")
+                doc_id = chunk_file.stem.replace(".chunks", "")
                 full_text = "\n\n".join(c.get("text", "") for c in doc_chunks)
                 if full_text.strip():
                     index.add_document(
                         full_text,
-                        doc_id=doc_name,
-                        doc_name=doc_name,
+                        doc_id=doc_id,
+                        doc_name=original_names.get(doc_id, doc_id),
                         embedding_client=embedding_client,
                     )
             except (OSError, json.JSONDecodeError):

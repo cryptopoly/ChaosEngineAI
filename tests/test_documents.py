@@ -276,5 +276,31 @@ class DocumentIndexTests(unittest.TestCase):
         self.assertEqual(results_bm25[0]["citation"]["docId"], "d1")
 
 
+class SessionCitationNameTests(unittest.TestCase):
+    def test_a_citation_names_the_file_the_user_added(self):
+        import threading
+        from types import SimpleNamespace
+
+        from backend_service.state.documents import retrieve_session_context
+
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp) / "documents"
+            session_dir = docs / "s1"
+            session_dir.mkdir(parents=True)
+            (session_dir / "doc-abc123.chunks.json").write_text(
+                json.dumps([{"index": 0, "text": "The secret code word is PELICAN."}]), encoding="utf-8"
+            )
+            state = SimpleNamespace(
+                _lock=threading.Lock(),
+                chat_sessions=[{"id": "s1", "documents": [{"id": "doc-abc123", "originalName": "facts.txt"}]}],
+            )
+            with mock.patch("backend_service.app.DOCUMENTS_DIR", docs), \
+                 mock.patch("backend_service.rag.resolve_embedding_client", return_value=None):
+                context, citations = retrieve_session_context(state, "s1", "secret code word")
+        self.assertIn("PELICAN", context)
+        self.assertEqual(citations[0]["docName"], "facts.txt")
+        self.assertEqual(citations[0]["docId"], "doc-abc123")
+
+
 if __name__ == "__main__":
     unittest.main()

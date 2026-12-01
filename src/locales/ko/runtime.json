@@ -210,7 +210,7 @@
     "label": "추측 디코딩",
     "aboutTitle": "llama.cpp 추측 디코딩 정보",
     "body": "모델 폴더에 드래프터 파일(mtp-, dflash-, dspark- 또는 eagle3-*.gguf — DFlash 2 드래프터는 dflash- 접두사를 사용)이 있으면 llama.cpp가 이를 사용해 드래프트를 만듭니다. 없으면 ngram-mod로 전환하며, 이는 추가 모델 없이 반복되는 텍스트(코드 수정, 요약, 답변에 되풀이되는 추론)를 재사용합니다. 드래프트된 모든 토큰이 검증되므로 출력은 달라지지 않습니다.",
-    "requiresBody": "최신 llama-server(scripts/update-llama-cpp.sh 실행)가 필요합니다. 이전 바이너리는 런타임 안내와 함께 표준 디코딩으로 되돌아갑니다."
+    "requiresBody": null
   },
   "strategyInfo": {
     "native": {

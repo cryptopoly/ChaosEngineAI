@@ -265,7 +265,9 @@ export function ModelLaunchModal({
                         <span>{option.format ?? option.detail}</span>
                         {option.quantization ? <span>{option.quantization}</span> : null}
                         {option.sizeGb ? <span>{sizeLabel(option.sizeGb)}</span> : null}
-                        {option.contextWindow ? <span>{option.contextWindow}</span> : null}
+                        {/* The context read from the model's own files wins; the catalogue's figure
+                            beside it showed one window twice ("262K  256K detected") or two that disagree. */}
+                        {option.contextWindow && !option.maxContext ? <span>{option.contextWindow}</span> : null}
                         {option.maxContext ? (
                           <span>
                             {t("modelLaunchModal.contextDetected", {

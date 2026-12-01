@@ -210,7 +210,7 @@
     "label": "Speculative decoding",
     "aboutTitle": "About llama.cpp speculative decoding",
     "body": "If the model folder has a drafter file (mtp-, dflash-, dspark- or eagle3-*.gguf — DFlash 2 drafters use the dflash- prefix), llama.cpp drafts with it. Otherwise it falls back to ngram-mod, which reuses repeated text (code edits, summaries, reasoning echoed into the answer) with no extra model. Every drafted token is verified, so output is unchanged.",
-    "requiresBody": "A current llama-server (run scripts/update-llama-cpp.sh). Older binaries fall back to standard decode with a runtime note."
+    "requiresBody": "A current llama-server, such as the one the app ships or the build Setup installs. Older builds fall back to standard decoding with a note."
   },
   "strategyInfo": {
     "native": {

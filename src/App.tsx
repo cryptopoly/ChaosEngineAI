@@ -11,6 +11,7 @@ import {
   updateSettings as updateSettingsApi,
 } from "./api";
 import { FirstLaunchLocaleBanner } from "./components/FirstLaunchLocaleBanner";
+import { emptyLaunchPreferences } from "./defaults";
 import { TermsGate } from "./features/terms/TermsOfUse";
 import { TERMS_VERSION } from "./features/terms/termsLogic";
 import { changeLocale, normaliseLocale, SUPPORTED_LOCALES, type SupportedLocale } from "./i18n";
@@ -397,7 +398,9 @@ export default function App() {
   useEffect(() => {
     if (loading) return;
     setPreview(workspace.preview);
-    setLaunchSettings(workspace.settings.launchPreferences);
+    // The saved preferences omit fields the backend does not keep (speculative decoding, tree and KV budgets);
+    // without the defaults under them those controls start undefined.
+    setLaunchSettings({ ...emptyLaunchPreferences, ...workspace.settings.launchPreferences });
     setSettingsDraft(settingsDraftFromWorkspace(workspace.settings));
     setPreviewControls({
       bits: workspace.settings.launchPreferences.cacheBits,

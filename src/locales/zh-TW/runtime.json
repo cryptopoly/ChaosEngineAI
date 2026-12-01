@@ -210,7 +210,7 @@
     "label": "推測解碼",
     "aboutTitle": "關於 llama.cpp 推測解碼",
     "body": "如果模型資料夾中有草稿模型檔案（mtp-、dflash-、dspark- 或 eagle3-*.gguf — DFlash 2 的草稿模型使用 dflash- 前綴），llama.cpp 會用它來產生草稿。否則退回使用 ngram-mod：它不需要額外的模型，直接重複使用重複出現的文字（程式碼修改、摘要、回顯到答案中的推理內容）。每個草稿 token 都會經過驗證，因此輸出不變。",
-    "requiresBody": "需要較新的 llama-server（執行 scripts/update-llama-cpp.sh）。舊版二進位檔案會退回標準解碼，並附上執行階段說明。"
+    "requiresBody": null
   },
   "strategyInfo": {
     "native": {

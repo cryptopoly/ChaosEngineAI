@@ -368,7 +368,7 @@ export function useSettings(
       // A save that went through clears the error an earlier refused save left on screen.
       setError(null);
       setSettingsDraft(settingsDraftFromWorkspace(settings));
-      setLaunchSettings(settings.launchPreferences);
+      setLaunchSettings({ ...emptyLaunchPreferences, ...settings.launchPreferences });
       await refreshWorkspace(activeChatId || undefined);
       if (response.restartRequired) {
         setDataDirRestartPrompt({ migration: response.migrationSummary ?? null });

@@ -210,7 +210,7 @@
     "label": "Decodificação especulativa",
     "aboutTitle": "Sobre a decodificação especulativa do llama.cpp",
     "body": "Se a pasta do modelo tiver um arquivo de drafter (mtp-, dflash-, dspark- ou eagle3-*.gguf — drafters DFlash 2 usam o prefixo dflash-), o llama.cpp gera drafts com ele. Caso contrário, recorre ao ngram-mod, que reaproveita texto repetido (edições de código, resumos, raciocínio repetido na resposta) sem nenhum modelo extra. Cada token do draft é verificado, então a saída não muda.",
-    "requiresBody": "Um llama-server atual (execute scripts/update-llama-cpp.sh). Binários antigos voltam à decodificação padrão com uma nota de runtime."
+    "requiresBody": null
   },
   "strategyInfo": {
     "native": {

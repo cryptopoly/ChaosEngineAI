@@ -1581,12 +1581,56 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertGreater(payload["usage"]["total_tokens"], 0)
 
     def test_openai_completion_for_a_model_not_on_this_machine_is_a_409_with_the_reason(self):
+        # A catalogue model the library does not hold: known, so the reason is that it is not downloaded.
         response = self.client.post(
             "/v1/chat/completions",
-            json={"model": "nobody/not-downloaded", "messages": [{"role": "user", "content": "hi"}]},
+            json={"model": "google/gemma-4-E2B-it", "messages": [{"role": "user", "content": "hi"}]},
         )
         self.assertEqual(response.status_code, 409)
         self.assertIn("isn't downloaded", response.json()["detail"])
+
+    def test_openai_completion_for_an_unknown_model_is_a_404_in_openai_shape(self):
+        # D0163: a made-up name is refused, whether or not a model is loaded, and the loaded one does not answer.
+        runtime = self.client.app.state.chaosengine.runtime
+        for _ in range(2):
+            response = self.client.post(
+                "/v1/chat/completions",
+                json={"model": "made-up/model-x", "messages": [{"role": "user", "content": "hi"}]},
+            )
+            self.assertEqual(response.status_code, 404)
+            error = response.json()["error"]
+            self.assertEqual(error["type"], "invalid_request_error")
+            self.assertEqual(error["code"], "model_not_found")
+            self.assertIn("made-up/model-x", error["message"])
+            # Second round with a model loaded.
+            self.assertEqual(self.client.post(
+                "/v1/chat/completions",
+                json={"model": "google/gemma-4-E4B-it", "messages": [{"role": "user", "content": "hi"}]},
+            ).status_code, 200)
+            self.assertIsNotNone(runtime.loaded_model)
+
+    def test_openai_completion_accepts_the_loaded_model_by_any_of_its_names(self):
+        self.assertEqual(self.client.post(
+            "/v1/chat/completions",
+            json={"model": "google/gemma-4-E4B-it", "messages": [{"role": "user", "content": "hi"}]},
+        ).status_code, 200)
+        loaded = self.client.app.state.chaosengine.runtime.loaded_model
+        names = {"", None, loaded.ref, loaded.ref.upper(), f"{loaded.ref}:latest", loaded.name}
+        names |= {value for value in (loaded.runtimeTarget, loaded.path) if value}
+        for name in names:
+            body = {"messages": [{"role": "user", "content": "hi"}]}
+            if name is not None:
+                body["model"] = name
+            self.assertEqual(self.client.post("/v1/chat/completions", json=body).status_code, 200, name)
+        # The models list is unchanged.
+        self.assertEqual(self.client.get("/v1/models").json()["data"][0]["id"], loaded.ref)
+
+    def test_native_chat_shim_refuses_an_unknown_model(self):
+        response = self.client.post(
+            "/api/chat",
+            json={"model": "made-up/model-x", "messages": [{"role": "user", "content": "hi"}], "stream": False},
+        )
+        self.assertEqual(response.status_code, 404)
 
     def test_chat_with_a_model_not_on_this_machine_is_a_409_with_the_reason(self):
         response = self.client.post(

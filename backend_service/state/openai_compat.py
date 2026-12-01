@@ -130,6 +130,59 @@ def openai_embeddings(
     }
 
 
+class ModelNotFound(HTTPException):
+    """D0163: the request named a model that is neither loaded nor one the app knows how to load."""
+
+    def __init__(self, model: str) -> None:
+        super().__init__(
+            status_code=404,
+            detail=f"The model '{model}' does not exist on this machine. List the served models at /v1/models.",
+        )
+        self.model = model
+
+    def openai_body(self) -> dict[str, Any]:
+        return {"error": {"message": self.detail, "type": "invalid_request_error", "param": "model", "code": "model_not_found"}}
+
+
+def _model_keys(value: Any) -> set[str]:
+    """Case-folded forms a client may use for a model name (a trailing ``:latest`` tag is dropped)."""
+    text = str(value or "").strip().casefold()
+    if not text:
+        return set()
+    keys = {text}
+    if text.endswith(":latest"):
+        keys.add(text[: -len(":latest")])
+    return keys
+
+
+def names_known_model(state: ChaosEngineState, model: str | None) -> bool:
+    """Whether ``model`` is served now (active or warm) or is a library or catalogue model the app can load.
+
+    An empty name means the loaded model, as before.
+    """
+    wanted = _model_keys(model)
+    if not wanted:
+        return True
+    runtime = state.runtime
+    warm_models = getattr(runtime, "warm_models", None)
+    resident = warm_models() if callable(warm_models) else []
+    loaded = runtime.loaded_model
+    if loaded is not None:
+        resident = [*resident, {key: getattr(loaded, key, None) for key in ("ref", "runtimeTarget", "path", "name")}]
+    for info in resident:
+        for key in ("ref", "runtimeTarget", "path", "name"):
+            if wanted & _model_keys(info.get(key)):
+                return True
+    raw = str(model).strip()
+    if state._find_catalog_entry(raw) is not None or state._find_library_entry(None, raw) is not None:
+        return True
+    for entry in state._library():
+        for key in ("name", "path", "repo", "canonicalRepo", "ref", "id"):
+            if wanted & _model_keys(entry.get(key)):
+                return True
+    return False
+
+
 def _reply_tool_calls(result: Any, tools: list[dict[str, Any]] | None) -> tuple[list[dict[str, Any]], str]:
     """The reply's tool calls in OpenAI form, and the text left for ``content``.
 
@@ -204,6 +257,8 @@ def openai_chat_completion(
     msg_count = len(request.messages)
 
     with state._lock:
+        if not names_known_model(state, request.model):
+            raise ModelNotFound(str(request.model).strip())
         launch_preferences = state._launch_preferences()
         if state.runtime.loaded_model is None and request.model:
             state.add_log(

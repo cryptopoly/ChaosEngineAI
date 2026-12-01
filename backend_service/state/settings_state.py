@@ -281,7 +281,8 @@ def update_settings(
         if request.dataDirectory is not None:
             raw_dir = request.dataDirectory.strip()
             if raw_dir:
-                if not (raw_dir.startswith("/") or raw_dir.startswith("~")):
+                # The folder picker gives ``D:\...`` on Windows.
+                if not (raw_dir.startswith(("/", "~")) or Path(raw_dir).is_absolute()):
                     raise HTTPException(
                         status_code=400,
                         detail="dataDirectory must be an absolute path or start with ~.",

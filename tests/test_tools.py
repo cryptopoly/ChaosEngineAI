@@ -184,6 +184,14 @@ class FileReaderToolTests(unittest.TestCase):
     def test_name(self):
         self.assertEqual(self.reader.name, "file_reader")
 
+    def test_refuses_the_key_files_inside_an_allowed_root(self):
+        secrets = Path(self.tmpdir.name) / "secrets.json"
+        secrets.write_text('{"huggingFaceToken": "hf_fake"}', encoding="utf-8")
+        with patch("backend_service.tools.file_reader._key_files", return_value={secrets.resolve()}):
+            result = self.reader.execute(path=str(secrets))
+        self.assertNotIn("hf_fake", result)
+        self.assertIn("API keys", result)
+
     def test_rejects_path_outside_allowed_roots(self):
         outside_path = Path("/Users") / "blocked.txt"
         result = self.reader.execute(path=str(outside_path))

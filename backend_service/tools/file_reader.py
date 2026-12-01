@@ -44,6 +44,15 @@ def _configured_allowed_roots() -> tuple[Path, ...]:
     return tuple(unique.values())
 
 
+def _key_files() -> set[Path]:
+    """The files holding API keys and the agent token: never read, even inside an allowed root."""
+    from backend_service.app import SETTINGS_DIR, SETTINGS_PATH
+    from backend_service.helpers.secret_store import secrets_path
+
+    files = {secrets_path(SETTINGS_PATH), Path(SETTINGS_DIR) / "agent_access.json"}
+    return {path.resolve() for path in files}
+
+
 def _path_is_allowed(path: Path, roots: tuple[Path, ...]) -> bool:
     for root in roots:
         try:
@@ -91,6 +100,8 @@ class FileReaderTool(BaseTool):
             return f"Error resolving path: {exc}"
 
         allowed_roots = _configured_allowed_roots()
+        if file_path in _key_files():
+            return "Error: this file holds API keys and cannot be read."
         if not _path_is_allowed(file_path, allowed_roots):
             allowed_labels = ", ".join(str(root) for root in allowed_roots)
             return f"Error: access is restricted to configured model directories and app data under: {allowed_labels}"

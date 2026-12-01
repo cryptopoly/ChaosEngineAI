@@ -473,12 +473,20 @@ class ChaosEngineBackendTests(unittest.TestCase):
 
     def test_auth_session_bootstrap_returns_local_token(self):
         response = self.client.get(
-            "/api/auth/session",
+            "http://127.0.0.1/api/auth/session",
             headers={"Origin": "http://127.0.0.1:5174"},
         )
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertEqual(payload["apiToken"], TEST_API_TOKEN)
+        for base in ("http://localhost:8876", "http://[::1]:8876"):
+            self.assertEqual(self.client.get(f"{base}/api/auth/session").status_code, 200, base)
+
+    def test_auth_session_refuses_a_page_that_reached_the_port_by_its_own_name(self):
+        # DNS rebinding: the page's own name resolves to 127.0.0.1, so its GET is same-origin and carries no Origin.
+        response = self.client.get("http://rebind.example.test:8876/api/auth/session")
+        self.assertEqual(response.status_code, 403)
+        self.assertNotIn(TEST_API_TOKEN, response.text)
 
     def test_protected_route_rejects_missing_auth(self):
         state = ChaosEngineState(
@@ -1530,6 +1538,14 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertEqual(payload["object"], "chat.completion")
         self.assertEqual(payload["choices"][0]["message"]["role"], "assistant")
         self.assertGreater(payload["usage"]["total_tokens"], 0)
+
+    def test_openai_completion_for_a_model_not_on_this_machine_is_a_409_with_the_reason(self):
+        response = self.client.post(
+            "/v1/chat/completions",
+            json={"model": "nobody/not-downloaded", "messages": [{"role": "user", "content": "hi"}]},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("isn't downloaded", response.json()["detail"])
 
     def test_openai_completion_forwards_sampler_fields(self):
         # Phase 2.13: standard OpenAI sampler fields should reach the runtime.
@@ -3306,6 +3322,20 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertEqual(ok.status_code, 200)
         opener.assert_called_once_with(picture.resolve())
         self.assertEqual((no_script.status_code, no_outside.status_code, missing.status_code), (400, 400, 404))
+
+    def test_data_directory_takes_a_drive_letter_path_on_windows_and_refuses_a_relative_one(self):
+        target = Path(tempfile.mkdtemp()) / "moved"
+        self.addCleanup(lambda: shutil.rmtree(target.parent, ignore_errors=True))
+        relative = self.client.patch("/api/settings", json={"dataDirectory": "relative/data"})
+        self.assertEqual(relative.status_code, 400)
+        with mock.patch("backend_service.state.settings_state._migrate_data_directory",
+                        return_value={"copied": []}) as migrate, \
+             mock.patch("backend_service.state.settings_state._save_data_location") as pointer:
+            response = self.client.patch("/api/settings", json={"dataDirectory": str(target)})
+        # A temp folder is ``C:\...`` on Windows, ``/...`` elsewhere: both are taken.
+        self.assertEqual(response.status_code, 200, response.text)
+        migrate.assert_called_once()
+        pointer.assert_called_once_with(target.resolve())
 
     def test_cancel_chat_endpoint_sets_flag_and_reports_active(self):
         create_response = self.client.post("/api/chat/sessions", json={"title": "Cancel test"})

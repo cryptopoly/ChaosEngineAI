@@ -19,6 +19,14 @@ def auth_session(request: Request) -> dict[str, Any]:
             detail=localized_detail(request, "Session bootstrap is only available from localhost."),
         )
 
+    # A page whose own name was pointed at 127.0.0.1 (DNS rebinding) calls this same-origin, so the browser
+    # sends no Origin: the name it used is still in Host, and the app only ever asks by a loopback name.
+    if not _is_loopback_host(request.url.hostname):
+        raise HTTPException(
+            status_code=403,
+            detail=localized_detail(request, "Session bootstrap is only available from localhost."),
+        )
+
     origin = request.headers.get("origin", "").strip()
     allowed_origins = set(getattr(request.app.state, "chaosengine_allowed_origins", ()))
     if origin and origin not in allowed_origins:

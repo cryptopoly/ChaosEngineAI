@@ -956,6 +956,9 @@ class FinalizeConfigTests(unittest.TestCase):
         # snapshots have plain EulerDiscreteScheduler baked in.
         self.assertEqual(cfg.scheduler, "flow-euler")
         self.assertTrue(any("Substituting" in n for n in notes))
+        # Only what changed is named (the Studio showed "steps 30 → 30" for a value that stayed).
+        note = next(n for n in notes if "Substituting" in n)
+        self.assertNotIn("CFG", note)
 
     def test_finalize_aligns_wan_frames_and_keeps_user_steps(self):
         engine = DiffusersVideoEngine()

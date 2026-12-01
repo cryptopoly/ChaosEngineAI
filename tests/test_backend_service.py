@@ -473,12 +473,20 @@ class ChaosEngineBackendTests(unittest.TestCase):
 
     def test_auth_session_bootstrap_returns_local_token(self):
         response = self.client.get(
-            "/api/auth/session",
+            "http://127.0.0.1/api/auth/session",
             headers={"Origin": "http://127.0.0.1:5174"},
         )
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertEqual(payload["apiToken"], TEST_API_TOKEN)
+        for base in ("http://localhost:8876", "http://[::1]:8876"):
+            self.assertEqual(self.client.get(f"{base}/api/auth/session").status_code, 200, base)
+
+    def test_auth_session_refuses_a_page_that_reached_the_port_by_its_own_name(self):
+        # DNS rebinding: the page's own name resolves to 127.0.0.1, so its GET is same-origin and carries no Origin.
+        response = self.client.get("http://rebind.example.test:8876/api/auth/session")
+        self.assertEqual(response.status_code, 403)
+        self.assertNotIn(TEST_API_TOKEN, response.text)
 
     def test_protected_route_rejects_missing_auth(self):
         state = ChaosEngineState(

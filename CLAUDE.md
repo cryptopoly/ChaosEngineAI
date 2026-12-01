@@ -124,7 +124,7 @@ Check for updates to external repos we build from or depend on:
 - [ ] `scripts/stage-runtime.mjs` stages both `llama-server` and `llama-server-turbo` if available
 - [ ] Manifest includes `llamaServerTurbo` field
 - [ ] The release bundle's `runtime-*.manifest.json` has `llamaServer` set and an empty `warnings` list (a null `llamaServer` means the prebuilt download failed; FU-107)
-- [ ] The runtime archive stages the Setup installers: `tar -tzf src-tauri/resources/embedded/runtime-*.tar.gz | grep backend/scripts` lists `install-mflux.sh`, `install-ltx2-mlx.sh`, `install-mtplx.sh` and `install-tensorfold.sh` (FU-104)
+- [ ] The runtime archive stages the Setup installers: `tar -tzf src-tauri/resources/embedded/runtime-*.tar.gz | grep backend/scripts` lists `install-mflux.sh`, `install-ltx2-mlx.sh`, `install-mtplx.sh`, `install-tensorfold.sh` and the turbo server builders `build-llama-turbo.sh` / `build-llama-turbo.ps1` (FU-104, B1345)
 - [ ] `src-tauri/src/lib.rs` sets `CHAOSENGINE_LLAMA_SERVER_TURBO` env var
 - [ ] `release-constraints.txt` matches the tested environment: after any dependency upgrade, rerun `.venv/bin/python scripts/freeze-release-constraints.py` and commit the file (release builds install with `-c release-constraints.txt`; without it v0.9.8 shipped huggingface_hub 2.2 / mlx 0.32 / transformers 5.20 against a 1.33 / 0.31 / 5.5 test environment)
 
@@ -317,8 +317,8 @@ patches.
 ### Adding New Dependencies
 1. Check licence (MIT/Apache 2.0/BSD only)
 2. Add to `THIRD_PARTY_NOTICES.md`
-3. If pip package: add to `_INSTALLABLE_PIP_PACKAGES` in `backend_service/routes/setup.py`
-4. If system binary: add to `_installable_system_packages()` in `backend_service/routes/setup.py`
+3. If pip package: add to `_INSTALLABLE_PIP_PACKAGES` in `backend_service/routes/setup/__init__.py`
+4. If system binary: add to `_installable_system_packages()` in `backend_service/routes/setup/__init__.py`
 5. Add update-check entry to the upstream dependency table above
 
 ---

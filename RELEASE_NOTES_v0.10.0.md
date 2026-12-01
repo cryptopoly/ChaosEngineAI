@@ -73,7 +73,7 @@
 - **llama.cpp b12858.** Settings > Accelerators installs the CUDA llama-server on Windows and Linux (archives checked by sha256); Qwen3.6-35B-A3B Q4_K_M decodes at 175 to 180 tokens per second at 8k context on an RTX 4090. A request with both a JSON schema and tools gets the schema and no tool, with a note.
 - **TensorFold 1.x** (1.3.7) as the CUDA text engine, with its own speculative drafter. On Linux Setup downloads the release archive; Windows has no archive, so you supply a source build or your own archive. Through the app on an RTX 4090 with Qwen3.8-27B: 49.6 tokens per second plain, 132 to 206 drafted (a 1.2.x build). The launch dialog now sizes it against the real GPU limit.
 - **vLLM in WSL2**: "Install vLLM in WSL" in Settings > Accelerators installs it in your Ubuntu distro. A 0.6B model answers at about 80 tokens per second through the bridge. Only one small model on a 24 GB card was tried. The installer pins vLLM 0.33.0.
-- **stable-diffusion.cpp** (`b3319c0`) builds with CUDA on Windows. dflash-mlx moves to v0.1.10 on Apple Silicon.
+- **stable-diffusion.cpp** (`b3319c0`) builds with CUDA on Windows. dflash-mlx moves to v0.1.10 and TurboQuant MLX to 0.30.0 on Apple Silicon.
 
 ### Linux ARM64, DGX Spark and Linux NVIDIA
 

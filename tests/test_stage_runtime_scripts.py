@@ -133,6 +133,30 @@ class ReleaseConstraintsTests(unittest.TestCase):
         for name in ("mlx", "mlx-lm", "huggingface-hub", "transformers", "fastapi", "uvicorn"):
             self.assertIn(name, pins)
 
+    def test_pins_meet_the_floors_in_pyproject(self) -> None:
+        # turboquant-mlx-full sat at 0.3.0 under the [turboquant] extra's >=0.11.0 (FU-644).
+        try:
+            import tomllib
+            from packaging.requirements import Requirement
+            from packaging.utils import canonicalize_name
+        except ImportError as exc:
+            self.skipTest(str(exc))
+        pins = {
+            canonicalize_name(line.split("==", 1)[0]): line.split("==", 1)[1].strip()
+            for line in (ROOT / "release-constraints.txt").read_text(encoding="utf-8").splitlines()
+            if "==" in line and not line.startswith("#")
+        }
+        extras = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["optional-dependencies"]
+        below = [
+            f"{extra}: {text} (pinned {pins[canonicalize_name(req.name)]})"
+            for extra, texts in extras.items()
+            for text in texts
+            for req in [Requirement(text)]
+            if not req.url and canonicalize_name(req.name) in pins
+            and not req.specifier.contains(pins[canonicalize_name(req.name)], prereleases=True)
+        ]
+        self.assertEqual(below, [])
+
 
 class WindowsArchiveNameTests(unittest.TestCase):
     def test_the_runtime_archive_is_named_without_a_drive_letter(self) -> None:

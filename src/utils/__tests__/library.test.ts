@@ -399,3 +399,15 @@ describe("libraryItemFormat()", () => {
     expect(libraryItemFormat(item)).toBe("GGUF");
   });
 });
+
+describe("isChatLibraryItem on a shared Hugging Face cache", () => {
+  it.each([
+    "Qwen/Qwen3-ASR-1.7B-hf",
+    "Qwen/Qwen3-ForcedAligner-0.6B-hf",
+    "ibm-granite/granite-speech-5.0-2b",
+    "OpenMOSS-Team/MOSS-Image-SFT",
+  ])("keeps %s out of chat", (name) => {
+    const item = { name, path: `C:/hf/models--${name.replace("/", "--")}`, modelType: "text" };
+    expect(isChatLibraryItem(item as Parameters<typeof isChatLibraryItem>[0])).toBe(false);
+  });
+});

@@ -95,6 +95,7 @@ const IMAGE_LIBRARY_KEYWORDS = [
   "z-image",
   "hidream",
   "glm-image",
+  "moss-image",
   "iris-3b",
 ];
 
@@ -104,7 +105,9 @@ const AUDIO_LIBRARY_KEYWORDS = [
   "kokoro",
   "whisper",
   "parakeet",
-  "nemotron-3.5-asr",
+  "-asr",
+  "forcedaligner",
+  "granite-speech",
   "silero",
   "audioseal",
   "ace-step",

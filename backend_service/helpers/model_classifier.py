@@ -33,6 +33,7 @@ _IMAGE_MODEL_KEYWORDS = (
     "z-image",       # Tongyi-MAI/Z-Image, Z-Image-Turbo
     "hidream",       # HiDream-ai/HiDream-I1-Full + siblings
     "glm-image",     # zai-org/GLM-Image
+    "moss-image",    # OpenMOSS-Team/MOSS-Image-SFT
 )
 
 
@@ -121,6 +122,8 @@ _NON_CHAT_PATH_KEYWORDS = (
 _NON_CHAT_NAME_KEYWORDS = (
     "text_encoder", "text-encoder", "kokoro", "whisper", "parakeet",
     "dinov", "siglip", "clip-vit",
+    # Speech-to-text and word timing: dictation runs these, chat cannot.
+    "-asr", "forcedaligner", "granite-speech",
     # ACE-Step music packs: the main repo carries a Qwen3 planner LM and a text encoder that look
     # like chat checkpoints but only the music worker can use them.
     "ace-step", "acestep",

@@ -927,5 +927,17 @@ class BundleTests(StoreCase):
         self.assertEqual((loaded.shots[0].status, loaded.audio[0].status), ("done", "ok"))
 
 
+
+
+class ReadWhileReplacedTests(unittest.TestCase):
+    def test_a_read_refused_while_the_file_is_replaced_is_retried(self):
+        from unittest import mock
+
+        from backend_service.storyboard.media import read_file
+
+        with mock.patch("pathlib.Path.read_bytes", side_effect=[PermissionError(13, "in use"), b"ok"]):
+            self.assertEqual(read_file(Path("project.json")), b"ok")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -120,6 +120,18 @@ def replace_file(src: Path | str, dst: Path | str) -> None:
             time.sleep(REPLACE_WAIT_S)
 
 
+def read_file(path: Path) -> bytes:
+    """``Path.read_bytes`` that waits briefly while the file is being replaced (Windows refuses the open then)."""
+    for attempt in range(REPLACE_ATTEMPTS):
+        try:
+            return path.read_bytes()
+        except PermissionError:
+            if attempt == REPLACE_ATTEMPTS - 1:
+                raise
+            time.sleep(REPLACE_WAIT_S)
+    raise AssertionError("unreachable")
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:

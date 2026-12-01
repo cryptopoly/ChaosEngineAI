@@ -27,7 +27,7 @@ from typing import Any, Callable
 from pydantic import ValidationError
 
 from backend_service.storyboard import deps
-from backend_service.storyboard.media import MediaError, inside, replace_file
+from backend_service.storyboard.media import MediaError, inside, read_file, replace_file
 from backend_service.storyboard.models import PROJECT_ID_RE, SCHEMA_VERSION, Defaults, Project, dump, new_project_id
 
 PROJECT_FILE = "project.json"
@@ -374,12 +374,12 @@ class ProjectStore:
         path = folder / PROJECT_FILE
         if path.is_symlink() or not path.is_file():
             raise ProjectNotFound(f"Unknown project '{project_id}'.")
-        project = parse_project(path.read_bytes())
+        project = parse_project(read_file(path))
         if project.id != project_id:
             raise StoreError("project.json id does not match its folder.")
         if reconcile(project, dry_run=True, folder=folder):
             with self.lock(project_id):
-                project = parse_project(path.read_bytes())
+                project = parse_project(read_file(path))
                 if reconcile(project, folder=folder):
                     project.revision += 1
                     atomic_write(path, _encode(project))
@@ -397,7 +397,7 @@ class ProjectStore:
             if not PROJECT_ID_RE.match(entry.name) or not (entry / PROJECT_FILE).is_file():
                 continue
             try:
-                before = parse_project((entry / PROJECT_FILE).read_bytes())
+                before = parse_project(read_file(entry / PROJECT_FILE))
                 if reconcile(before, dry_run=True, folder=entry):
                     self.load(entry.name)
                     changed += 1

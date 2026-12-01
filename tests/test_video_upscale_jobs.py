@@ -268,7 +268,7 @@ class BuildSpecTests(_Clip):
             with self.assertRaises(UpscaleError) as caught:
                 jobs.build_spec(self.src, self.root / "o.mp4", "realesr-general-x4v3", (192, 128))
         self.assertEqual(caught.exception.status, 409)
-        self.assertIn("Install video upscale", str(caught.exception))
+        self.assertIn("Video > Upscale", str(caught.exception))
         with self.assertRaises(UpscaleError):
             jobs.check_ready("nope")
 
@@ -342,7 +342,7 @@ class RouteTests(_Clip):
         with mock.patch.object(addon, "model_installed", return_value=False):
             res = self.client.post("/api/video/upscale", json={"inputPath": str(self.src)})
         self.assertEqual(res.status_code, 409)
-        self.assertIn("Setup", res.json()["detail"])
+        self.assertIn("Video > Upscale", res.json()["detail"])
 
     def test_a_model_that_will_not_fit_is_refused(self):
         row = {"id": "realesr-general-x4v3", "name": "Real-ESRGAN general x4v3",

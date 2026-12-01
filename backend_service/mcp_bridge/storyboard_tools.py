@@ -71,7 +71,7 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
             "upscale": {"type": "string", "enum": ["none", "1440p", "2160p"], "description": "Export upscale; none keeps the project size."},
             "upscale_method": {"type": "string", "enum": ["lanczos", "fast"],
                                "description": "How the export upscales: lanczos (default) or fast (AI, per shot; needs the "
-                               "video upscale add-on from Setup)."},
+                               "video upscale add-on from Video > Upscale)."},
             "path": {"type": "string", "description": "Path of a .chaosfilm file in a storyboard exports folder (import)."},
             "file": {"type": "string", "description": "Bundle file name an export returned, with its project_id (import)."},
         }, ["action"]),

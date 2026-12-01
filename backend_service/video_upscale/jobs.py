@@ -140,7 +140,7 @@ def build_spec(src: Path, dst: Path, model_id: str, size: tuple[int, int], *, de
     exe = ffmpeg_bin.ffmpeg_exe()  # FfmpegMissing: the app offers the video tools install
     if deinterlace and pipeline.DEINTERLACE_FILTER not in ffmpeg_bin.ffmpeg_filters():
         raise UpscaleError(f"This ffmpeg has no '{pipeline.DEINTERLACE_FILTER}' filter, so it cannot deinterlace. "
-                           "Turn deinterlacing off or choose another ffmpeg in Setup.")
+                           "Turn deinterlacing off or choose another ffmpeg in Settings > Diagnostics.")
     is_quality = row.get("tier") == "quality"
     if is_quality and min(size) < quality.MIN_SIDE:
         raise UpscaleError(f"The quality tier needs at least {quality.MIN_SIDE} pixels on each side of the result.")

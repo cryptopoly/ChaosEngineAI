@@ -167,5 +167,5 @@ def status() -> dict[str, Any]:
     }
 
 
-NOT_INSTALLED = ("The fast video upscaler is not installed. Open Setup and choose Install video upscale (fast), "
+NOT_INSTALLED = ("The fast video upscaler is not installed. Open Video > Upscale and choose Install, "
                  "then try again.")

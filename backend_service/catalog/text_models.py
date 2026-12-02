@@ -3544,7 +3544,8 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "capabilities": ["reasoning", "agents", "tool-use", "coding"],
                 "note": (
                     "NVIDIA's own 22 GB file; the card targets a 24 GB card at 128K context, so a long context "
-                    "leaves little room and some experts may spill to system memory. Not yet run in the app."
+                    "leaves little room and some experts may spill to system memory. Run on an RTX 4090 at 8K context: loaded in 16 s, "
+                    "about 13 tok/s, 21 GB of video memory; not yet run on a Mac."
                 ),
                 "contextWindow": "256K",
                 "launchMode": "direct",
@@ -3587,7 +3588,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "GGUF",
                 "quantization": "MXFP4",
                 "capabilities": ["reasoning", "tool-use", "coding", "agents"],
-                "note": "Fits a 16 GB card. Not yet run in the app.",
+                "note": "Fits a 16 GB card. Run on an RTX 4090 at 8K context: about 217 tok/s, 12 GB of video memory.",
                 "contextWindow": "128K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",

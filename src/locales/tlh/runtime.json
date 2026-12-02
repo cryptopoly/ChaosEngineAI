@@ -262,5 +262,9 @@
     "hint": null,
     "aboutTitle": null,
     "body": null
+  },
+  "incompat": {
+    "triattention": null,
+    "backend": null
   }
 }

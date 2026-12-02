@@ -230,7 +230,8 @@
     "title": "選擇模型",
     "startChat": "開始對話",
     "loadForChat": "為對話載入",
-    "loadForServer": "為伺服器載入"
+    "loadForServer": "為伺服器載入",
+    "loadAnyway": null
   },
   "serverTab": {
     "orphans": {
@@ -1174,7 +1175,10 @@
       "confirmBody": "這將從此電腦刪除 {count, plural, other {# 個項目}}({size})。此操作無法復原。",
       "confirmBreakdown": "專案:{projects}。對話串:{threads}。圖庫檔案:{outputs}。",
       "confirmButton": "永久刪除"
-    }
+    },
+    "pickModelDirectoryTitle": null,
+    "directoryPickerFailed": null,
+    "saveFailed": null
   },
   "modelLaunchModal": {
     "defaultTitle": "選擇模型",
@@ -1603,5 +1607,13 @@
     "limitRam": "可用 RAM",
     "overLimit": "這次啟動所需的記憶體超過了{label}允許的範圍，因此無法照目前的設定啟動。",
     "overFree": "超過了目前的可用記憶體。仍可啟動，但其他應用程式會被移出 RAM，可能會用到交換。建議先關閉一些應用程式。"
+  },
+  "updater": {
+    "noUpdatesMessage": null,
+    "noUpdatesTitle": null,
+    "availableMessage": null,
+    "availableTitle": null,
+    "failedMessage": null,
+    "failedTitle": null
   }
 }

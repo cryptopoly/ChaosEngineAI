@@ -230,7 +230,8 @@
     "title": "Select Model",
     "startChat": "Start Chat",
     "loadForChat": "Load for Chat",
-    "loadForServer": "Load for Server"
+    "loadForServer": "Load for Server",
+    "loadAnyway": "Load it anyway?"
   },
   "serverTab": {
     "orphans": {
@@ -1175,7 +1176,10 @@
       "confirmBody": "This deletes {count, plural, one {# item} other {# items}} ({size}) from this computer. It cannot be undone.",
       "confirmBreakdown": "Projects: {projects}. Chat threads: {threads}. Gallery files: {outputs}.",
       "confirmButton": "Delete for good"
-    }
+    },
+    "pickModelDirectoryTitle": "Select model directory",
+    "directoryPickerFailed": "Could not open the directory picker.",
+    "saveFailed": "Failed to save settings."
   },
   "modelLaunchModal": {
     "defaultTitle": "Select Model",
@@ -1604,5 +1608,13 @@
     "limitRam": "Usable RAM",
     "overLimit": "This launch needs more than the {label} allows, so it will not start as set.",
     "overFree": "More than the free memory right now. It can start, but other apps will be moved out of RAM and it may swap. Closing apps first helps."
+  },
+  "updater": {
+    "noUpdatesMessage": "You're on the latest version of ChaosEngineAI.",
+    "noUpdatesTitle": "No updates",
+    "availableMessage": "Version {version} is available (you're on {current}).\n\nDownload and install now?",
+    "availableTitle": "ChaosEngineAI update available",
+    "failedMessage": "Update check failed: {error}",
+    "failedTitle": "Update error"
   }
 }

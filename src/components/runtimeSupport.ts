@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import type { SystemStats } from "../types";
 import { resolveTensorfoldSupport } from "./tensorfoldSupport";
 
@@ -72,8 +73,15 @@ export function strategyIncompatReason(strategyId: string, backend: string | nul
   if (!backend || backend === "auto" || isStrategyCompatible(strategyId, backend)) return null;
   const engineLabel = backend.includes("gguf") || backend.includes("llama") ? "llama.cpp" : backend;
   const canonical = canonicalStrategyId(strategyId);
-  if (canonical === "triattention") return "TriAttention requires the vLLM backend (Linux + CUDA).";
-  return `Not compatible with the ${engineLabel} backend.`;
+  if (canonical === "triattention") {
+    return i18next.t("runtime:incompat.triattention", {
+      defaultValue: "TriAttention requires the vLLM backend (Linux + CUDA).",
+    });
+  }
+  return i18next.t("runtime:incompat.backend", {
+    defaultValue: "Not compatible with the {engine} backend.",
+    engine: engineLabel,
+  });
 }
 
 function normalizeModelSupportKey(value: string): string {

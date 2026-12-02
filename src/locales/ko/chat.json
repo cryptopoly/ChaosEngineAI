@@ -89,7 +89,37 @@
     "callNeedModel": "로드된 채팅 모델",
     "callNeedDictation": "받아쓰기",
     "callNeedTurns": "발화 감지",
-    "callNeedVoice": "음성"
+    "callNeedVoice": "음성",
+    "capabilityBadges": {
+      "vision": {
+        "label": null,
+        "title": null
+      },
+      "tools": {
+        "label": null,
+        "title": null
+      },
+      "reasoning": {
+        "label": null,
+        "title": null
+      },
+      "coding": {
+        "label": null,
+        "title": null
+      },
+      "agents": {
+        "label": null,
+        "title": null
+      },
+      "audio": {
+        "label": null,
+        "title": null
+      },
+      "video": {
+        "label": null,
+        "title": null
+      }
+    }
   },
   "sidebar": {
     "title": "채팅",

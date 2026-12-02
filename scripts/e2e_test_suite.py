@@ -4105,6 +4105,12 @@ from e2e_phases import storyboard_character_lock as _character_lock  # noqa: E40
 PHASES[_character_lock.PHASE_KEY] = lambda cap: _character_lock.run(cap, sys.modules[__name__])
 
 
+from e2e_phases import disk_cleanup as _disk_cleanup  # noqa: E402
+
+# Settings > Disk clean-up (/api/cleanup): list, hostile ids, a real delete that touches only what is listed and ticked; in process on a throwaway home.
+PHASES[_disk_cleanup.PHASE_KEY] = lambda cap: _disk_cleanup.run(cap, sys.modules[__name__])
+
+
 def _write_reports(report_dir: Path, started: datetime, ended: datetime,
                     phases: list[PhaseResult], cap: Capability) -> tuple[Path, Path]:
     report_dir.mkdir(parents=True, exist_ok=True)

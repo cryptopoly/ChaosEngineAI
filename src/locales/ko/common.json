@@ -230,7 +230,8 @@
     "title": "모델 선택",
     "startChat": "채팅 시작",
     "loadForChat": "채팅용으로 로드",
-    "loadForServer": "서버용으로 로드"
+    "loadForServer": "서버용으로 로드",
+    "loadAnyway": null
   },
   "serverTab": {
     "orphans": {
@@ -1174,7 +1175,10 @@
       "confirmBody": "이 컴퓨터에서 {count, plural, other {항목 #개}}({size})를 삭제합니다. 되돌릴 수 없습니다.",
       "confirmBreakdown": "프로젝트: {projects}. 채팅 스레드: {threads}. 갤러리 파일: {outputs}.",
       "confirmButton": "영구 삭제"
-    }
+    },
+    "pickModelDirectoryTitle": null,
+    "directoryPickerFailed": null,
+    "saveFailed": null
   },
   "modelLaunchModal": {
     "defaultTitle": "모델 선택",
@@ -1603,5 +1607,13 @@
     "limitRam": "사용 가능한 RAM",
     "overLimit": "이 실행에 필요한 메모리가 {label}의 허용치를 넘어서 설정대로 시작되지 않습니다.",
     "overFree": "지금 비어 있는 메모리보다 많습니다. 시작은 할 수 있지만 다른 앱이 RAM에서 밀려나고 스왑이 발생할 수 있습니다. 먼저 앱을 닫으면 도움이 됩니다."
+  },
+  "updater": {
+    "noUpdatesMessage": null,
+    "noUpdatesTitle": null,
+    "availableMessage": null,
+    "availableTitle": null,
+    "failedMessage": null,
+    "failedTitle": null
   }
 }

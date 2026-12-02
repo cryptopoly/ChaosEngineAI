@@ -89,7 +89,37 @@
     "callNeedModel": "a chat model loaded",
     "callNeedDictation": "dictation",
     "callNeedTurns": "turn detection",
-    "callNeedVoice": "a voice"
+    "callNeedVoice": "a voice",
+    "capabilityBadges": {
+      "vision": {
+        "label": "Vision",
+        "title": "Model accepts image input"
+      },
+      "tools": {
+        "label": "Tools",
+        "title": "Model supports tool / function calling"
+      },
+      "reasoning": {
+        "label": "Reasoning",
+        "title": "Model emits a reasoning trace"
+      },
+      "coding": {
+        "label": "Code",
+        "title": "Model is tuned for code generation"
+      },
+      "agents": {
+        "label": "Agents",
+        "title": "Model is tuned for multi-step agentic flows"
+      },
+      "audio": {
+        "label": "Audio",
+        "title": "Model accepts audio input"
+      },
+      "video": {
+        "label": "Video",
+        "title": "Model accepts video input"
+      }
+    }
   },
   "sidebar": {
     "title": "Chats",

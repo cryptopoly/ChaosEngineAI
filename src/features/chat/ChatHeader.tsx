@@ -8,16 +8,17 @@ import { DocumentIcon } from "../../components/icons/ActionIcons";
 
 const CAPABILITY_BADGES: Array<{
   flag: keyof ModelCapabilities;
+  id: string;
   label: string;
   title: string;
 }> = [
-  { flag: "supportsVision", label: "Vision", title: "Model accepts image input" },
-  { flag: "supportsTools", label: "Tools", title: "Model supports tool / function calling" },
-  { flag: "supportsReasoning", label: "Reasoning", title: "Model emits a reasoning trace" },
-  { flag: "supportsCoding", label: "Code", title: "Model is tuned for code generation" },
-  { flag: "supportsAgents", label: "Agents", title: "Model is tuned for multi-step agentic flows" },
-  { flag: "supportsAudio", label: "Audio", title: "Model accepts audio input" },
-  { flag: "supportsVideo", label: "Video", title: "Model accepts video input" },
+  { flag: "supportsVision", id: "vision", label: "Vision", title: "Model accepts image input" },
+  { flag: "supportsTools", id: "tools", label: "Tools", title: "Model supports tool / function calling" },
+  { flag: "supportsReasoning", id: "reasoning", label: "Reasoning", title: "Model emits a reasoning trace" },
+  { flag: "supportsCoding", id: "coding", label: "Code", title: "Model is tuned for code generation" },
+  { flag: "supportsAgents", id: "agents", label: "Agents", title: "Model is tuned for multi-step agentic flows" },
+  { flag: "supportsAudio", id: "audio", label: "Audio", title: "Model accepts audio input" },
+  { flag: "supportsVideo", id: "video", label: "Video", title: "Model accepts video input" },
 ];
 
 /**
@@ -166,8 +167,12 @@ export function ChatHeader({
           {activeChat?.modelRef === loadedModelRef && loadedModelCapabilities ? (
             <span className="capability-badges" aria-label={t("header.modelCapabilities", { defaultValue: "Model capabilities" })}>
               {CAPABILITY_BADGES.filter((entry) => loadedModelCapabilities[entry.flag]).map((entry) => (
-                <span key={entry.flag} className="capability-badge" title={entry.title}>
-                  {entry.label}
+                <span
+                  key={entry.flag}
+                  className="capability-badge"
+                  title={t(`header.capabilityBadges.${entry.id}.title`, { defaultValue: entry.title })}
+                >
+                  {t(`header.capabilityBadges.${entry.id}.label`, { defaultValue: entry.label })}
                 </span>
               ))}
             </span>

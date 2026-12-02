@@ -6,15 +6,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getLipSyncScoreStatus, startLipSyncScoreInstall, type LipSyncScoreStatus } from "../../api";
+import { followStatus } from "../../utils/statusPolling";
 
 export interface LipSyncScoreNoteProps {
   status: LipSyncScoreStatus | null;
   takes: number;
   onInstall: () => void;
   disabled?: boolean;
+  /** Why the install could not start, or why following it gave up. */
+  installError?: string | null;
 }
 
-export function LipSyncScoreNote({ status, takes, onInstall, disabled }: LipSyncScoreNoteProps) {
+export function LipSyncScoreNote({ status, takes, onInstall, disabled, installError }: LipSyncScoreNoteProps) {
   const { t } = useTranslation("studio");
   if (!status) return null;
   const job = status.job;
@@ -53,6 +56,11 @@ export function LipSyncScoreNote({ status, takes, onInstall, disabled }: LipSync
           })}
         </button>
       )}
+      {installError ? (
+        <p className="caution-text" title={installError}>
+          {t("videoStudio.lipSync.score.failed", { defaultValue: "Install failed: {error}", error: installError })}
+        </p>
+      ) : null}
       {job.phase === "error" && job.error ? (
         <p className="caution-text" title={job.error}>
           {t("videoStudio.lipSync.score.failed", { defaultValue: "Install failed: {error}", error: job.error })}
@@ -64,23 +72,27 @@ export function LipSyncScoreNote({ status, takes, onInstall, disabled }: LipSync
 
 export function LipSyncScoreAddon({ takes, disabled }: { takes: number; disabled?: boolean }) {
   const [status, setStatus] = useState<LipSyncScoreStatus | null>(null);
-  const poll = useRef<number | null>(null);
+  const [installError, setInstallError] = useState<string | null>(null);
+  const poll = useRef<(() => void) | null>(null);
 
   const stopPolling = () => {
-    if (poll.current != null) window.clearInterval(poll.current);
+    poll.current?.();
     poll.current = null;
   };
 
   const follow = () => {
     stopPolling();
-    poll.current = window.setInterval(() => {
-      getLipSyncScoreStatus()
-        .then((next) => {
-          setStatus(next);
-          if (!next.job.running) stopPolling();
-        })
-        .catch(stopPolling);
-    }, 1500);
+    poll.current = followStatus({
+      fetchStatus: getLipSyncScoreStatus,
+      onStatus: setStatus,
+      isDone: (next) => !next.job.running,
+      onGiveUp: (err) => {
+        // The backend stopped answering: clear "running" so the install button comes back, and say why.
+        setStatus((current) => (current ? { ...current, job: { ...current.job, running: false } } : current));
+        setInstallError(err instanceof Error ? err.message : String(err));
+      },
+      intervalMs: 1500,
+    });
   };
 
   useEffect(() => {
@@ -102,13 +114,16 @@ export function LipSyncScoreAddon({ takes, disabled }: { takes: number; disabled
   }, []);
 
   const install = () => {
+    setInstallError(null);
     startLipSyncScoreInstall()
       .then((next) => {
         setStatus(next);
         follow();
       })
-      .catch(() => undefined);
+      .catch((err: unknown) => setInstallError(err instanceof Error ? err.message : String(err)));
   };
 
-  return <LipSyncScoreNote status={status} takes={takes} onInstall={install} disabled={disabled} />;
+  return (
+    <LipSyncScoreNote status={status} takes={takes} onInstall={install} disabled={disabled} installError={installError} />
+  );
 }

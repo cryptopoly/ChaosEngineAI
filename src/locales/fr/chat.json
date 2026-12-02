@@ -89,7 +89,37 @@
     "callNeedModel": "un modèle de chat chargé",
     "callNeedDictation": "la dictée",
     "callNeedTurns": "la détection des tours de parole",
-    "callNeedVoice": "une voix"
+    "callNeedVoice": "une voix",
+    "capabilityBadges": {
+      "vision": {
+        "label": null,
+        "title": null
+      },
+      "tools": {
+        "label": null,
+        "title": null
+      },
+      "reasoning": {
+        "label": null,
+        "title": null
+      },
+      "coding": {
+        "label": null,
+        "title": null
+      },
+      "agents": {
+        "label": null,
+        "title": null
+      },
+      "audio": {
+        "label": null,
+        "title": null
+      },
+      "video": {
+        "label": null,
+        "title": null
+      }
+    }
   },
   "sidebar": {
     "title": "Discussions",

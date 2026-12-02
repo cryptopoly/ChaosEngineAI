@@ -1,4 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
+import i18next from "i18next";
 import { useEffect, useState } from "react";
 import {
   getCachePreview,
@@ -278,7 +279,7 @@ export function useSettings(
       const selected = await open({
         directory: true,
         multiple: false,
-        title: "Select model directory",
+        title: i18next.t("common:settingsTab.pickModelDirectoryTitle", { defaultValue: "Select model directory" }),
         defaultPath,
       });
       return typeof selected === "string" && selected ? selected : null;
@@ -296,7 +297,11 @@ export function useSettings(
         setSettingsDraft((current) => ({ ...current, dataDirectory: picked }));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open the directory picker.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : i18next.t("common:settingsTab.directoryPickerFailed", { defaultValue: "Could not open the directory picker." }),
+      );
     }
   }
 
@@ -311,7 +316,11 @@ export function useSettings(
         setSettingsDraft((current) => ({ ...current, [field]: picked }));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open the directory picker.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : i18next.t("common:settingsTab.directoryPickerFailed", { defaultValue: "Could not open the directory picker." }),
+      );
     }
   }
 
@@ -392,7 +401,11 @@ export function useSettings(
         }
       }
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : "Failed to save settings.");
+      setError(
+        actionError instanceof Error
+          ? actionError.message
+          : i18next.t("common:settingsTab.saveFailed", { defaultValue: "Failed to save settings." }),
+      );
     } finally {
       setBusyAction(null);
     }

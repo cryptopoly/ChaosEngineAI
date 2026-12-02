@@ -230,7 +230,8 @@
     "title": "Sélectionner un modèle",
     "startChat": "Démarrer la discussion",
     "loadForChat": "Charger pour la discussion",
-    "loadForServer": "Charger pour le serveur"
+    "loadForServer": "Charger pour le serveur",
+    "loadAnyway": null
   },
   "serverTab": {
     "orphans": {
@@ -1174,7 +1175,10 @@
       "confirmBody": "Cela supprime {count, plural, one {# élément} other {# éléments}} ({size}) de cet ordinateur. Action irréversible.",
       "confirmBreakdown": "Projets : {projects}. Fils de discussion : {threads}. Fichiers de la galerie : {outputs}.",
       "confirmButton": "Supprimer définitivement"
-    }
+    },
+    "pickModelDirectoryTitle": null,
+    "directoryPickerFailed": null,
+    "saveFailed": null
   },
   "modelLaunchModal": {
     "defaultTitle": "Sélectionner un modèle",
@@ -1603,5 +1607,13 @@
     "limitRam": "RAM utilisable",
     "overLimit": "Ce lancement demande plus de mémoire que la limite autorisée ({label}), il ne démarrera donc pas avec ces réglages.",
     "overFree": "Plus que la mémoire libre actuellement. Le lancement est possible, mais d'autres applications seront sorties de la RAM et le système pourra utiliser le swap. Fermer d'abord des applications aide."
+  },
+  "updater": {
+    "noUpdatesMessage": null,
+    "noUpdatesTitle": null,
+    "availableMessage": null,
+    "availableTitle": null,
+    "failedMessage": null,
+    "failedTitle": null
   }
 }

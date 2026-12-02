@@ -108,6 +108,14 @@ describe("LipSyncScoreNote (D-132)", () => {
     expect(failed).toContain("Install sync scoring");
   });
 
+  it("shows why the install could not start, with the install button still offered", () => {
+    const html = renderToStaticMarkup(
+      <LipSyncScoreNote status={status()} takes={3} onInstall={() => undefined} installError="backend refused" />,
+    );
+    expect(html).toContain("Install failed: backend refused");
+    expect(html).toContain("Install sync scoring");
+  });
+
   it("says the best take is kept once installed, and nothing before the status arrives", () => {
     expect(render(status({ installed: true }))).toContain("the best of the 3 takes is kept");
     expect(render(null)).toBe("");

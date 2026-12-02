@@ -230,7 +230,8 @@
     "title": "选择模型",
     "startChat": "开始对话",
     "loadForChat": "为对话加载",
-    "loadForServer": "为服务器加载"
+    "loadForServer": "为服务器加载",
+    "loadAnyway": null
   },
   "serverTab": {
     "orphans": {
@@ -1174,7 +1175,10 @@
       "confirmBody": "这将从本机删除 {count, plural, other {# 项}}（{size}）。此操作无法撤销。",
       "confirmBreakdown": "项目：{projects}。对话线程：{threads}。图库文件：{outputs}。",
       "confirmButton": "永久删除"
-    }
+    },
+    "pickModelDirectoryTitle": null,
+    "directoryPickerFailed": null,
+    "saveFailed": null
   },
   "modelLaunchModal": {
     "defaultTitle": "选择模型",
@@ -1603,5 +1607,13 @@
     "limitRam": "可用 RAM",
     "overLimit": "这次启动所需的内存超过了{label}允许的范围，因此无法按当前设置启动。",
     "overFree": "超过了当前的空闲内存。仍可启动，但其他应用会被移出 RAM，可能会用到交换。建议先关闭一些应用。"
+  },
+  "updater": {
+    "noUpdatesMessage": null,
+    "noUpdatesTitle": null,
+    "availableMessage": null,
+    "availableTitle": null,
+    "failedMessage": null,
+    "failedTitle": null
   }
 }

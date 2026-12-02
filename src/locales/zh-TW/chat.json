@@ -89,7 +89,37 @@
     "callNeedModel": "已載入的聊天模型",
     "callNeedDictation": "語音輸入",
     "callNeedTurns": "輪次偵測",
-    "callNeedVoice": "語音"
+    "callNeedVoice": "語音",
+    "capabilityBadges": {
+      "vision": {
+        "label": null,
+        "title": null
+      },
+      "tools": {
+        "label": null,
+        "title": null
+      },
+      "reasoning": {
+        "label": null,
+        "title": null
+      },
+      "coding": {
+        "label": null,
+        "title": null
+      },
+      "agents": {
+        "label": null,
+        "title": null
+      },
+      "audio": {
+        "label": null,
+        "title": null
+      },
+      "video": {
+        "label": null,
+        "title": null
+      }
+    }
   },
   "sidebar": {
     "title": "對話",

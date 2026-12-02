@@ -34,6 +34,7 @@ import { UpscaleJobCard } from "./UpscaleJobCard";
 import { UpscaleQualityTier } from "./UpscaleQualityTier";
 import { UpscaleRecentJobs } from "./UpscaleRecentJobs";
 import { useUpscaleMedia } from "./useUpscaleMedia";
+import { followStatus } from "../../utils/statusPolling";
 import {
   MAX_SIDE,
   SIZE_CHOICES,
@@ -120,12 +121,12 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
   const [actionError, setActionError] = useState<string | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const installPoll = useRef<number | null>(null);
+  const installPoll = useRef<(() => void) | null>(null);
   const [qualityModels, setQualityModels] = useState<VideoUpscaleQualityModel[]>([]);
   const [qualityStatus, setQualityStatus] = useState<VideoUpscaleQualityStatus | null>(null);
   const [qualityInstallError, setQualityInstallError] = useState<string | null>(null);
   const [tier, setTier] = useState<UpscaleTier>("fast");
-  const qualityPoll = useRef<number | null>(null);
+  const qualityPoll = useRef<(() => void) | null>(null);
 
   // The probe's size is the file's own; a Gallery clip's size and the preview's size hold until it answers.
   const sourceSize: VideoSize | null = probeSize(probe)
@@ -152,24 +153,26 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
   }, []);
 
   const stopQualityPoll = () => {
-    if (qualityPoll.current != null) window.clearInterval(qualityPoll.current);
+    qualityPoll.current?.();
     qualityPoll.current = null;
   };
 
   // The quality tier's install (D0145): followed like the fast add-on's, then the rows are read again.
   const followQualityInstall = useCallback(() => {
     stopQualityPoll();
-    qualityPoll.current = window.setInterval(() => {
-      getVideoUpscaleQualityStatus()
-        .then((next) => {
-          setQualityStatus(next);
-          if (!next.job.running) {
-            stopQualityPoll();
-            loadModels();
-          }
-        })
-        .catch(stopQualityPoll);
-    }, POLL_MS);
+    qualityPoll.current = followStatus({
+      fetchStatus: getVideoUpscaleQualityStatus,
+      onStatus: (next) => {
+        setQualityStatus(next);
+        if (!next.job.running) loadModels();
+      },
+      isDone: (next) => !next.job.running,
+      onGiveUp: (err) => {
+        setQualityStatus((current) => (current ? { ...current, job: { ...current.job, running: false } } : current));
+        setQualityInstallError(message(err));
+      },
+      intervalMs: POLL_MS,
+    });
   }, [loadModels]);
 
   useEffect(() => {
@@ -202,23 +205,25 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
   };
 
   const stopInstallPoll = () => {
-    if (installPoll.current != null) window.clearInterval(installPoll.current);
+    installPoll.current?.();
     installPoll.current = null;
   };
 
   const followInstall = useCallback(() => {
     stopInstallPoll();
-    installPoll.current = window.setInterval(() => {
-      getVideoUpscaleAddonStatus()
-        .then((next) => {
-          setAddon(next);
-          if (!next.job.running) {
-            stopInstallPoll();
-            loadModels();
-          }
-        })
-        .catch(stopInstallPoll);
-    }, POLL_MS);
+    installPoll.current = followStatus({
+      fetchStatus: getVideoUpscaleAddonStatus,
+      onStatus: (next) => {
+        setAddon(next);
+        if (!next.job.running) loadModels();
+      },
+      isDone: (next) => !next.job.running,
+      onGiveUp: (err) => {
+        setAddon((current) => (current ? { ...current, job: { ...current.job, running: false } } : current));
+        setInstallError(message(err));
+      },
+      intervalMs: POLL_MS,
+    });
   }, [loadModels]);
 
   useEffect(() => {

@@ -330,7 +330,7 @@ export function SettingsTab({
             <p className="help-text">
               {t("settingsTab.dataDirectory.helpText", {
                 defaultValue:
-                  "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects are copied to the new place; the old files are left in place. Generated images and videos, film media and model files are not copied: they stay in the old folder, and the restart prompt lists them.",
+                  "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects (with their clips) are copied to the new place; the old files are left in place. Generated images and videos, film exports and model files are not copied: they stay in the old folder, and the restart prompt lists them.",
               })}
             </p>
           </div>

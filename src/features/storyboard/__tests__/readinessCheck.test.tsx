@@ -36,6 +36,14 @@ describe("ReadinessCheck", () => {
     expect(html).toContain("Rough cut");
   });
 
+  it("does not say nothing stops the export while the video tools are missing", () => {
+    const html = renderToStaticMarkup(
+      <ReadinessCheck project={{ shots }} groups={readinessGroups({ ready: true, stops: [], worthFixing: [], forInfo: [] }, [])} onFix={noop} videoToolsMissing />,
+    );
+    expect(html).not.toContain("Nothing stops the export.");
+    expect(html).toContain("The video tools are not installed yet: install them below, then the export can run.");
+  });
+
   it("lists a stopping item in Stops the export with its fix button", () => {
     const html = render({ ready: false, stops: [item("no-clips", "make-clips", "No shot has a clip yet, so there is nothing to export.")], worthFixing: [], forInfo: [] });
     const stops = html.slice(html.indexOf('data-group="stops"'), html.indexOf('data-group="worthFixing"'));

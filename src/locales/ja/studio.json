@@ -3380,6 +3380,7 @@
     "worthFixing": "直しておきたいもの",
     "forInfo": "参考情報",
     "stopsNone": "書き出しを止めるものはありません。",
+    "stopsVideoTools": null,
     "worthFixingNone": "直すものはありません。",
     "fix": {
       "plan": "計画を開く",

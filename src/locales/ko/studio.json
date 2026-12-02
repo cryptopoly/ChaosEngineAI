@@ -3380,6 +3380,7 @@
     "worthFixing": "고치는 것이 좋음",
     "forInfo": "참고 사항",
     "stopsNone": "내보내기를 막는 항목이 없습니다.",
+    "stopsVideoTools": null,
     "worthFixingNone": "고칠 항목이 없습니다.",
     "fix": {
       "plan": "계획 열기",

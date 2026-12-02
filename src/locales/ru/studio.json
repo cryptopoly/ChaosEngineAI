@@ -3380,6 +3380,7 @@
     "worthFixing": "Стоит исправить",
     "forInfo": "К сведению",
     "stopsNone": "Ничто не мешает экспорту.",
+    "stopsVideoTools": null,
     "worthFixingNone": "Исправлять нечего.",
     "fix": {
       "plan": "Открыть «План»",

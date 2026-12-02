@@ -3380,6 +3380,7 @@
     "worthFixing": "À corriger",
     "forInfo": "Pour information",
     "stopsNone": "Rien ne bloque l'export.",
+    "stopsVideoTools": null,
     "worthFixingNone": "Rien à corriger.",
     "fix": {
       "plan": "Ouvrir Plan",

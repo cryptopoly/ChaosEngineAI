@@ -3380,6 +3380,7 @@
     "worthFixing": "值得修正",
     "forInfo": "僅供參考",
     "stopsNone": "沒有會阻止匯出的問題。",
+    "stopsVideoTools": null,
     "worthFixingNone": "沒有需要修正的。",
     "fix": {
       "plan": "開啟規劃",

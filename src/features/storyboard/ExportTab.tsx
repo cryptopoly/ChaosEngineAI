@@ -159,6 +159,7 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
         project={project}
         groups={groups}
         actions={<RoughCutButton project={project} timeline={timeline} quality={guide?.quality} />}
+        videoToolsMissing={videoTools.status?.installed === false}
         onFix={openFix}
       />
       <VideoToolsPrompt

@@ -3380,6 +3380,7 @@
     "worthFixing": "Worth fixing",
     "forInfo": "For your information",
     "stopsNone": "Nothing stops the export.",
+    "stopsVideoTools": "The video tools are not installed yet: install them below, then the export can run.",
     "worthFixingNone": "Nothing to fix.",
     "fix": {
       "plan": "Open Plan",

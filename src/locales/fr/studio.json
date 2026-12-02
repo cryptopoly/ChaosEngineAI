@@ -1357,7 +1357,8 @@
       "subtitle": "{lane}. Ce que la voix peut faire sur cet ordinateur, et ce qui lui manque encore.",
       "alsoModels": "Supprimer aussi les voix rapides Kokoro, la détection des tours de parole et les étiquettes des locuteurs. Les modèles de reconnaissance vocale et de parole téléchargés sont toujours conservés.",
       "studioSubtitle": "{lane}. Tout fonctionne sur cet ordinateur ; rien n'est envoyé en ligne.",
-      "allReady": "Configuration vocale : tout ce que cet ordinateur peut faire est prêt"
+      "allReady": "Configuration vocale : tout ce que cet ordinateur peut faire est prêt",
+      "someMissing": null
     },
     "errorActions": {
       "install-voice-runtime": "Installer le runtime vocal",

@@ -119,6 +119,24 @@ describe("Voice setup card", () => {
     expect(after).not.toContain("Install what is missing");
   });
 
+  it("after a failed install, offers Repair next to Install what is missing", () => {
+    const rt = runtime({
+      installed: true,
+      vadAvailable: true,
+      ttsModelInstalled: true,
+      extras: runtime().extras.map((e) => ({ ...e, installed: e.id === "kokoro" })),
+    });
+    const failedJob = { ...rt.install, phase: "error", error: "pip failed" };
+    const html = wrap(
+      <VoiceSetupCard runtime={rt} pack={pack(rt, { job: failedJob })} catalog={catalog} onRuntimeChanged={() => {}} />,
+      rt,
+    );
+    expect(html).toContain("Install what is missing");
+    expect(html).toContain(">Repair Voice setup<");
+    const healthy = wrap(<VoiceSetupCard runtime={rt} pack={pack(rt)} catalog={catalog} onRuntimeChanged={() => {}} />, rt);
+    expect(healthy).not.toContain("Repair Voice setup");
+  });
+
   it("shows a failed install as one sentence with the raw text under Details", () => {
     const rt = runtime();
     const html = wrap(

@@ -1357,7 +1357,8 @@
       "subtitle": "{lane}. What voice can do on this computer, and what it still needs.",
       "alsoModels": "Also delete the Kokoro quick voices, turn detection and speaker labels. Downloaded speech-to-text and speech models always stay.",
       "studioSubtitle": "{lane}. Everything runs on this computer; nothing is sent online.",
-      "allReady": "Voice setup: everything this computer can do is ready"
+      "allReady": "Voice setup: everything this computer can do is ready",
+      "someMissing": "Voice setup: some tasks still need a download. Open to install them"
     },
     "errorActions": {
       "install-voice-runtime": "Install the voice runtime",

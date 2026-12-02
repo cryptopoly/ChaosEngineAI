@@ -1357,7 +1357,8 @@
       "subtitle": "{lane}. Was Voice auf diesem Computer kann und was noch fehlt.",
       "alsoModels": "Auch die Kokoro-Schnellstimmen, die Erkennung von Sprecherwechseln und die Sprecherkennzeichnungen löschen. Heruntergeladene Modelle für Sprache-zu-Text und Sprache bleiben immer erhalten.",
       "studioSubtitle": "{lane}. Alles läuft auf diesem Computer; nichts wird online gesendet.",
-      "allReady": "Stimm-Einrichtung: Alles, was dieser Computer kann, ist bereit"
+      "allReady": "Stimm-Einrichtung: Alles, was dieser Computer kann, ist bereit",
+      "someMissing": null
     },
     "errorActions": {
       "install-voice-runtime": "Stimm-Laufzeit installieren",

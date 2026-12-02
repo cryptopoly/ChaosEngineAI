@@ -1357,7 +1357,8 @@
       "subtitle": "{lane}. O que a voz pode fazer neste computador e o que ainda falta.",
       "alsoModels": "Excluir também as vozes rápidas Kokoro, a detecção de turnos e os rótulos de falante. Os modelos de fala para texto e de fala já baixados sempre permanecem.",
       "studioSubtitle": "{lane}. Tudo roda neste computador; nada é enviado online.",
-      "allReady": "Configuração de voz: tudo o que este computador pode fazer está pronto"
+      "allReady": "Configuração de voz: tudo o que este computador pode fazer está pronto",
+      "someMissing": null
     },
     "errorActions": {
       "install-voice-runtime": "Instalar o runtime de voz",

@@ -226,6 +226,66 @@ class ReleaseBuildScriptTests(unittest.TestCase):
         )
 
 
+class BundledLicenceTests(unittest.TestCase):
+    """The MIT notice of every bundled native binary, and THIRD_PARTY_NOTICES.md, ship in the runtime."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.source = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
+
+    def _binary_licences(self) -> dict[str, str]:
+        match = re.search(r"const BUNDLED_BINARY_LICENSES = \{(.*?)\};", self.source, re.S)
+        self.assertTrue(match, "stage-runtime.mjs lost its BUNDLED_BINARY_LICENSES map")
+        return dict(re.findall(r'"?([\w-]+)"?:\s*"([^"]+)"', match.group(1)))
+
+    def test_every_staged_binary_has_a_licence_text_in_the_repo(self) -> None:
+        licences = self._binary_licences()
+        self.assertEqual(set(licences), {"llama-server", "llama-server-turbo", "sd"})
+        for text in licences.values():
+            body = (ROOT / "licenses" / text).read_text(encoding="utf-8")
+            self.assertIn("Permission is hereby granted, free of charge", body, text)
+            self.assertIn("Copyright (c)", body, text)
+
+    def test_notices_and_licences_are_staged_after_the_binaries(self) -> None:
+        match = re.search(r"const BUNDLED_NOTICE_FILES = \[(.*?)\];", self.source, re.S)
+        self.assertTrue(match)
+        for name in re.findall(r'"([^"]+)"', match.group(1)):
+            self.assertTrue((ROOT / name).is_file(), name)
+        self.assertIn('"THIRD_PARTY_NOTICES.md"', match.group(1))
+        main = self.source[self.source.index("function main()"):self.source.index("relocateDarwinPythonReferences(stageRoot);")]
+        self.assertLess(main.index("stageLlamaBinaries()"), main.index("stageLicenseNotices()"))
+
+    def test_the_llama_prebuilt_licence_files_are_kept(self) -> None:
+        self.assertIn("/^LICENSE/i.test(name)", self.source)
+
+    def test_the_bundled_python_packages_have_notice_rows(self) -> None:
+        notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+        pins = {
+            line.split("==", 1)[0].lower(): line.split("==", 1)[1].strip()
+            for line in (ROOT / "release-constraints.txt").read_text(encoding="utf-8").splitlines()
+            if "==" in line and not line.startswith("#")
+        }
+        for name, row in (("fastapi", "FastAPI"), ("starlette", "Starlette"), ("uvicorn", "Uvicorn"),
+                          ("pypdf", "pypdf"), ("python-multipart", "python-multipart")):
+            self.assertRegex(notices, rf"\| {re.escape(row)} \| {re.escape(pins[name])} \|", name)
+        self.assertIn("Python Software Foundation License", notices)
+
+
+class MacReleaseVenvTests(unittest.TestCase):
+    """The macOS release venv has the optional packages stage-runtime.mjs bundles on darwin (it skips missing ones)."""
+
+    def test_dflash_and_turboquant_are_installed_with_the_staged_pins(self) -> None:
+        stage = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
+        block = re.search(r"const optionalPackages = \[(.*?)\];", stage, re.S).group(1)
+        wanted = re.findall(r'pipName: "([^"]+)"', block)
+        self.assertTrue(wanted)
+        workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        step = workflow[workflow.index("name: Create Python venv (macOS)"):workflow.index("name: Create Python venv (Linux)")]
+        for spec in wanted:
+            quoted = f'"{spec}"' if " " in spec else spec
+            self.assertRegex(step, rf"(?<![\w-]){re.escape(quoted)}(?![\w-])", spec)
+
+
 class SdCppWindowsStagingTests(unittest.TestCase):
     """A Windows CUDA sd.exe needs the CUDA runtime DLLs beside it in the bundle (2026-11-20)."""
 

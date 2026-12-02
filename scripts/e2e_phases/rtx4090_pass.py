@@ -319,28 +319,31 @@ def speech_rows_carry_lanes(h: Any) -> tuple[str, str, dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 
-def h3_notice_terms(h: Any) -> tuple[str, str, dict[str, Any]]:
-    """The H3 gate model carries the live licence link, a tick sentence that accepts the licence and its Acceptable
-    Use Policy, and the hosted-service notice (D-99). H3 stays unreleased (no row); the machine-generated tag on its
-    outputs is ``tests/test_licence_gate.py``."""
+_H3_HUB_REPOS = {"minimax-h3": "MiniMax-H3", "minimax-h3-image": "MiniMax-H3-Image"}
+
+
+def h3_notice_terms(h: Any, key: str = "minimax-h3") -> tuple[str, str, dict[str, Any]]:
+    """The H3 gate model (``minimax-h3``, or ``minimax-h3-image`` for MiniMax-H3-Image) carries the live licence link,
+    a tick sentence that accepts the licence and its Acceptable Use Policy, and the hosted-service notice (D-99). H3
+    stays unreleased (no row); the machine-generated tag on its outputs is ``tests/test_licence_gate.py``."""
     code, status = _call(h, "GET", "/api/licence-gate")
     if code == 404:
         return "skip", "licence gate not present in this build", {}
     if code != 200 or not isinstance(status, dict):
         return "fail", f"/api/licence-gate HTTP {code}", {}
-    model = next((m for m in status.get("models") or [] if m.get("key") == "minimax-h3"), None)
+    model = next((m for m in status.get("models") or [] if m.get("key") == key), None)
     note = ""
     if model is None:
         # Unreleased (H3_RELEASED False): the route lists nothing, so read the terms it will send, in process.
         _repo_root_on_path()
         from backend_service import licence_gate
 
-        if licence_gate.is_released("minimax-h3"):
+        if licence_gate.is_released(key):
             return "fail", "H3 is released but the gate route does not list it", {}
-        model = dict(licence_gate.TERRITORY_MODELS["minimax-h3"])
+        model = dict(licence_gate.TERRITORY_MODELS[key])
         note = "H3 unreleased: the route lists nothing; checked the terms it will send (in process)"
     problems = []
-    if not str(model.get("liveLicenceUrl") or "").startswith("https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/"):
+    if not str(model.get("liveLicenceUrl") or "").startswith(f"https://huggingface.co/MiniMaxAI/{_H3_HUB_REPOS[key]}/blob/main/"):
         problems.append(f"liveLicenceUrl {model.get('liveLicenceUrl')!r}")
     if "Acceptable Use Policy" not in str(model.get("confirmSentence")):
         problems.append("the tick sentence does not accept the Acceptable Use Policy")

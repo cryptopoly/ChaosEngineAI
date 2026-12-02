@@ -1,4 +1,4 @@
-"""D-76 / FU-166 checks: territory-limited rows (MiniMax H3) are absent from the catalog, and download, preload and
+"""D-76 / FU-166 checks: territory-limited rows (MiniMax H3 video, MiniMax-H3-Image) are absent from the catalog, and download, preload and
 generate are refused, while the user has not confirmed the territory statement. No weights are needed and nothing
 downloads: when this host has confirmed the statement the refusal calls are skipped (they would start a 35 GB
 download), and the listing check then expects the rows instead. ``h`` is the suite module; each function returns
@@ -13,6 +13,10 @@ from typing import Any
 H3_KEY = "minimax-h3"
 H3_REPO = "leejet/MiniMax-H3-GGUF"
 H3_ID = f"{H3_REPO}~fl2va-pruned-q4km"
+H3_IMAGE_KEY = "minimax-h3-image"
+H3_IMAGE_REPO = "unsloth/MiniMax-H3-Image-GGUF"
+H3_IMAGE_VAE_REPO = "Comfy-Org/MiniMax-H3-Image"
+H3_IMAGE_ID = f"{H3_IMAGE_REPO}~pruned-q4km"
 
 
 def _call(h: Any, method: str, path: str, payload: Any = None) -> tuple[int, Any]:
@@ -39,15 +43,20 @@ def check(h: Any, kind: str) -> tuple[str, str, dict[str, Any]]:
     leaked = [v["id"] for v in gated if v.get("territoryGate") not in confirmed]
     if leaked:
         return "fail", f"territory-limited rows listed without a confirmation: {leaked}", {}
-    if H3_KEY in confirmed:
-        return "skip", "this host confirmed the MiniMax H3 statement; refusal calls skipped (they would download)", {
+    key = H3_IMAGE_KEY if kind == "image" else H3_KEY
+    if key in confirmed:
+        return "skip", f"this host confirmed the {key} statement; refusal calls skipped (they would download)", {
             "listed": [v["id"] for v in gated]}
     refusals = (
         [("POST", "/api/video/download", {"repo": H3_REPO, "modelId": H3_ID}),
          ("POST", "/api/video/preload", {"modelId": H3_ID}),
          ("POST", "/api/video/generate", {"modelId": H3_ID, "prompt": "e2e territory gate"})]
         if kind == "video"
-        else [("POST", "/api/images/download", {"repo": H3_REPO})]
+        else [("POST", "/api/images/download", {"repo": H3_REPO}),
+              ("POST", "/api/images/download", {"repo": H3_IMAGE_REPO}),
+              ("POST", "/api/images/download", {"repo": H3_IMAGE_VAE_REPO}),
+              ("POST", "/api/images/preload", {"modelId": H3_IMAGE_ID}),
+              ("POST", "/api/images/generate", {"modelId": H3_IMAGE_ID, "prompt": "e2e territory gate"})]
     )
     for method, path, payload in refusals:
         code, body = _call(h, method, path, payload)

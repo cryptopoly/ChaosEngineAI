@@ -474,13 +474,34 @@ class ChaosEngineBackendTests(unittest.TestCase):
     def test_auth_session_bootstrap_returns_local_token(self):
         response = self.client.get(
             "http://127.0.0.1/api/auth/session",
-            headers={"Origin": "http://127.0.0.1:5174"},
+            headers={"Origin": "tauri://localhost"},
         )
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertEqual(payload["apiToken"], TEST_API_TOKEN)
         for base in ("http://localhost:8876", "http://[::1]:8876"):
             self.assertEqual(self.client.get(f"{base}/api/auth/session").status_code, 200, base)
+
+    def test_dev_server_origins_are_allowed_only_in_a_dev_run(self):
+        # Security review 2026-12-02: in a packaged app any local server on the Vite ports could read the token.
+        state = ChaosEngineState(
+            system_snapshot_provider=fake_system_snapshot,
+            library_provider=fake_library,
+            settings_path=self.settings_path,
+            benchmarks_path=self.benchmarks_path,
+            chat_sessions_path=self.chat_sessions_path,
+        )
+        dev_origin = {"Origin": "http://localhost:5174"}
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_DEV": ""}):
+            packaged = TestClient(create_app(state=state, api_token=TEST_API_TOKEN), base_url="http://127.0.0.1")
+        response = packaged.get("/api/auth/session", headers=dev_origin)
+        self.assertEqual(response.status_code, 403)
+        self.assertNotIn(TEST_API_TOKEN, response.text)
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_DEV": "1"}):
+            dev = TestClient(create_app(state=state, api_token=TEST_API_TOKEN), base_url="http://127.0.0.1")
+        response = dev.get("/api/auth/session", headers=dev_origin)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["apiToken"], TEST_API_TOKEN)
 
     def test_auth_session_refuses_a_page_that_reached_the_port_by_its_own_name(self):
         # DNS rebinding: the page's own name resolves to 127.0.0.1, so its GET is same-origin and carries no Origin.
@@ -528,6 +549,44 @@ class ChaosEngineBackendTests(unittest.TestCase):
             self.assertFalse(create_app(state=state, api_token=TEST_API_TOKEN).state.chaosengine_check_host)
         with mock.patch.object(app_module, "DEFAULT_HOST", "127.0.0.1"):
             self.assertTrue(create_app(state=state, api_token=TEST_API_TOKEN).state.chaosengine_check_host)
+
+    def test_host_flag_sets_the_host_check(self):
+        # Security review 2026-12-02: `--host` changed only the bind, while the Host check still read $CHAOSENGINE_HOST.
+        import backend_service.app as app_module
+
+        served = app_module.app.state
+        before = getattr(served, "chaosengine_check_host", True)
+        self.addCleanup(setattr, served, "chaosengine_check_host", before)
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_HOST": "127.0.0.1"}), \
+                mock.patch.object(app_module, "DEFAULT_HOST", "127.0.0.1"):
+            app_module._apply_bind_host("0.0.0.0")
+            self.assertEqual(os.environ["CHAOSENGINE_HOST"], "0.0.0.0")
+            self.assertEqual(app_module.DEFAULT_HOST, "0.0.0.0")
+            self.assertFalse(served.chaosengine_check_host)
+            app_module._apply_bind_host("127.0.0.1")
+            self.assertTrue(served.chaosengine_check_host)
+
+    def test_main_applies_the_host_flag_before_serving(self):
+        import backend_service.app as app_module
+
+        order = []
+        with mock.patch("sys.argv", ["app", "--host", "0.0.0.0", "--port", "9"]), \
+                mock.patch.object(app_module, "_apply_bind_host", side_effect=lambda h: order.append(("host", h))), \
+                mock.patch.object(app_module, "_watch_parent_and_exit"), \
+                mock.patch("backend_service.windows_job.attach_kill_on_close_job"), \
+                mock.patch("uvicorn.run", side_effect=lambda *a, **k: order.append(("run", k["host"]))):
+            app_module.main()
+        self.assertEqual(order, [("host", "0.0.0.0"), ("run", "0.0.0.0")])
+
+    def test_test_client_host_is_allowed_only_under_pytest(self):
+        from backend_service.app import _is_allowed_host_header
+
+        self.assertTrue(_is_allowed_host_header("testserver"))  # this run is pytest
+        with mock.patch.dict(os.environ):
+            os.environ.pop("PYTEST_CURRENT_TEST", None)
+            self.assertFalse(_is_allowed_host_header("testserver"))
+            self.assertTrue(_is_allowed_host_header("localhost"))
+            self.assertTrue(_is_allowed_host_header("127.0.0.1"))
 
     def test_protected_route_rejects_missing_auth(self):
         state = ChaosEngineState(

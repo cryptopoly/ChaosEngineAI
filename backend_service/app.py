@@ -125,15 +125,19 @@ DOC_ALLOWED_EXTENSIONS = {
     ".h", ".hpp", ".rb", ".php", ".swift", ".kt", ".html", ".css", ".sh",
 }
 DEFAULT_ALLOWED_ORIGINS = (
+    "http://tauri.localhost",
+    "https://tauri.localhost",
+    "tauri://localhost",
+)
+# The Vite dev server's origins. Allowed only in a dev run (``CHAOSENGINE_DEV=1``, which a debug desktop build
+# sets): in a packaged app any local web server on these ports could otherwise read /api/auth/session.
+DEV_ALLOWED_ORIGINS = (
     "http://127.0.0.1:5173",
     "http://localhost:5173",
     "http://127.0.0.1:5174",
     "http://localhost:5174",
     "http://127.0.0.1:1420",
     "http://localhost:1420",
-    "http://tauri.localhost",
-    "https://tauri.localhost",
-    "tauri://localhost",
 )
 EXEMPT_AUTH_PATHS = frozenset({
     "/api/health",
@@ -312,9 +316,10 @@ def _allowed_cors_origins() -> list[str]:
         for item in os.getenv("CHAOSENGINE_ALLOWED_ORIGINS", "").split(",")
         if item.strip()
     ]
+    dev = os.getenv("CHAOSENGINE_DEV", "").strip().lower() in {"1", "true", "yes", "on"}
     seen: set[str] = set()
     ordered: list[str] = []
-    for origin in (*DEFAULT_ALLOWED_ORIGINS, *configured):
+    for origin in (*DEFAULT_ALLOWED_ORIGINS, *(DEV_ALLOWED_ORIGINS if dev else ()), *configured):
         if origin in seen:
             continue
         seen.add(origin)
@@ -352,12 +357,14 @@ def _is_loopback_host(host: str | None) -> bool:
 def _is_allowed_host_header(hostname: str | None) -> bool:
     """D0159: the Host a request names must be a loopback name, so a DNS-rebinding page is refused.
 
-    ``testserver`` is the test client's default Host; a browser cannot be pointed at that bare name by a page.
+    ``testserver`` (the test client's default Host) passes only while pytest runs a test.
     """
     if not hostname:
         return False
     normalized = hostname.strip().lower().strip("[]")
-    if normalized in {"localhost", "testserver"}:
+    if normalized == "localhost":
+        return True
+    if normalized == "testserver" and os.environ.get("PYTEST_CURRENT_TEST"):
         return True
     try:
         return ipaddress.ip_address(normalized).is_loopback
@@ -975,6 +982,21 @@ def _watch_parent_and_exit():
     t.start()
 
 
+def _apply_bind_host(host: str) -> None:
+    """Make ``--host`` what the Host check and the remote-access status read, not only what uvicorn binds.
+
+    Both read ``DEFAULT_HOST`` of the module uvicorn serves (``backend_service.app``, which is not ``__main__``
+    under ``python -m``), and the ``chaosengine-api`` entry point has already built its ``app`` from the
+    environment, so the environment, the constant and the built app are all set here.
+    """
+    import importlib
+
+    os.environ["CHAOSENGINE_HOST"] = host
+    module = importlib.import_module("backend_service.app")
+    module.DEFAULT_HOST = host
+    module.app.state.chaosengine_check_host = _is_loopback_host(host)
+
+
 def main() -> None:
     import argparse
     import uvicorn
@@ -997,6 +1019,7 @@ def main() -> None:
         help="Bind port (default: $CHAOSENGINE_PORT or DEFAULT_PORT).",
     )
     args = parser.parse_args()
+    _apply_bind_host(args.host)
 
     # Watch for parent death so we don't orphan ourselves
     _watch_parent_and_exit()

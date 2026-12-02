@@ -155,6 +155,12 @@ impl BackendManager {
                 .env("HF_HUB_DISABLE_TELEMETRY", "1")
                 .env("CHAOSENGINE_MLX_PYTHON", python_executable.as_os_str());
 
+            // `tauri dev` loads the UI from the Vite dev server, whose origin the backend allows only in a dev
+            // run; a release build never sets this, so no other local web server can read the session token.
+            if cfg!(debug_assertions) {
+                command.env("CHAOSENGINE_DEV", "1");
+            }
+
             // Make the persistent extras site-packages path visible to the
             // backend whether we're in embedded-runtime or dev-source mode.
             // The install-gpu-bundle endpoint always writes to this path so

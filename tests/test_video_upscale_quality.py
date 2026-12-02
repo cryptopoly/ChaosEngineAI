@@ -255,6 +255,30 @@ class ArchiveTests(_Home):
         self.assertRegex(quality_addon.CODE_TREE_SHA256, r"^[0-9a-f]{64}$")
 
 
+class RunWatchdogTests(unittest.TestCase):
+    """The pip timeout is a watchdog: a child that hangs without printing a line is still stopped."""
+
+    def setUp(self):
+        quality_addon._JOB.cancel.clear()
+
+    def test_a_silent_hang_is_killed_at_the_timeout(self):
+        import sys
+        import time
+
+        started = time.monotonic()
+        with self.assertRaises(RuntimeError) as ctx:
+            quality_addon._run([sys.executable, "-c", "import time; time.sleep(60)"], timeout=0.5)
+        self.assertLess(time.monotonic() - started, 20)
+        self.assertIn("timed out", str(ctx.exception))
+        self.assertIsNone(quality_addon._JOB.process)
+
+    def test_a_quick_command_returns_its_output(self):
+        import sys
+
+        out = quality_addon._run([sys.executable, "-c", "print('hello')"], timeout=30)
+        self.assertEqual(out, "hello")
+
+
 class _Response(io.BytesIO):
     def __init__(self, data: bytes, status: int = 200):
         super().__init__(data)

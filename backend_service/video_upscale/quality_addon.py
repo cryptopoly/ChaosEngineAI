@@ -521,19 +521,32 @@ def _run(command: list[str], timeout: float = _PIP_TIMEOUT_S) -> str:
                                text=True, encoding="utf-8", errors="replace", env=_child_env())
     _JOB.process = process
     lines: list[str] = []
-    deadline = time.time() + timeout
-    for line in process.stdout or []:
-        line = line.rstrip()
-        if line:
-            lines.append(line)
-            _JOB.log.append(line[:300])
-            del _JOB.log[:-200]
-        if time.time() > deadline:
+    # A watchdog, not a check per output line: a pip that hangs without printing never reaches the loop body.
+    timed_out = threading.Event()
+
+    def _expire() -> None:
+        timed_out.set()
+        if process.poll() is None:
             process.kill()
-    process.wait()
-    _JOB.process = None
+
+    watchdog = threading.Timer(timeout, _expire)
+    watchdog.daemon = True
+    watchdog.start()
+    try:
+        for line in process.stdout or []:
+            line = line.rstrip()
+            if line:
+                lines.append(line)
+                _JOB.log.append(line[:300])
+                del _JOB.log[:-200]
+        process.wait()
+    finally:
+        watchdog.cancel()
+        _JOB.process = None
     if _JOB.cancel.is_set():
         raise InstallCancelled("Install cancelled.")
+    if timed_out.is_set():
+        raise RuntimeError(f"`{' '.join(command[1:4])} …` timed out after {timeout:.0f} s and was stopped.")
     if process.returncode != 0:
         tail = next((l for l in reversed(lines) if l.strip()), str(process.returncode))
         raise RuntimeError(f"`{' '.join(command[1:4])} …` failed: {tail[:240]}")

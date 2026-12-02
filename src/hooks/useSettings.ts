@@ -16,6 +16,7 @@ import {
   syncStoppedBackend,
 } from "../utils";
 import { isKnownNonMacHost } from "../utils/platform";
+import { planStrategyInstall } from "../constants/installRequests";
 import type {
   ConversionResult,
   LaunchPreferences,
@@ -484,7 +485,9 @@ export function useSettings(
     }
   }
 
-  async function handleInstallPackage(strategyId: string) {
+  async function handleInstallPackage(request: string) {
+    // "Update available" on the TurboQuant card rebuilds llama-server-turbo from the fork's newest commit.
+    const { strategyId, buildTurbo } = planStrategyInstall(request, Boolean(workspace?.system?.llamaServerTurboPath));
     // Strategies that need the turbo binary (llama-server-turbo) for GGUF.
     const needsTurboBinary = strategyId === "turboquant";
 
@@ -514,11 +517,10 @@ export function useSettings(
     setInstallingPackage(strategyId);
     setError(null);
     try {
-      // If this strategy needs llama-server-turbo and it's not installed,
+      // If this strategy needs llama-server-turbo and it's not installed (or an update was asked for),
       // build it first (clones + compiles the TurboQuant fork).
       if (needsTurboBinary) {
-        const turboInstalled = workspace?.system?.llamaServerTurboPath;
-        if (!turboInstalled) {
+        if (buildTurbo) {
           addInstallLogStep(strategyId, "llama-server-turbo", "Build llama-server-turbo", "./scripts/build-llama-turbo.sh");
           const turboResult = await installSystemPackage("llama-server-turbo");
           finishInstallLogStep(

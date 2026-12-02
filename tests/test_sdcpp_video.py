@@ -369,7 +369,9 @@ class SdCppEngineGenerateTests(unittest.TestCase):
                  "backend_service.progress.VIDEO_PROGRESS.is_cancelled",
                  return_value=True,
              ):
-            with self.assertRaises(RuntimeError) as ctx:
+            from backend_service.progress import GenerationCancelled
+
+            with self.assertRaises(GenerationCancelled) as ctx:
                 engine._run_subprocess(
                     args=["/tmp/sd"],
                     config=config,

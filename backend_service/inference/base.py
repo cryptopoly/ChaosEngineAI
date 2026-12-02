@@ -345,6 +345,9 @@ class StreamChunk:
 class BaseInferenceEngine:
     engine_name = "base"
     engine_label = "Base runtime"
+    # True when the model lives in a discrete GPU's own memory on a CUDA host: it is not kept warm there while
+    # another such model loads (``RuntimeController._free_vram_for``).
+    uses_dedicated_vram = False
 
     def load_model(
         self,

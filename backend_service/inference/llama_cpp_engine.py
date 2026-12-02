@@ -672,6 +672,7 @@ def _chat_messages(
 class LlamaCppEngine(BaseInferenceEngine):
     engine_name = "llama.cpp"
     engine_label = "llama.cpp + GGUF"
+    uses_dedicated_vram = True
 
     def __init__(self, capabilities: BackendCapabilities) -> None:
         self.capabilities = capabilities

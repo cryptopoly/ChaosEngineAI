@@ -217,6 +217,7 @@ class VllmWslEngine(BaseInferenceEngine):
 
     engine_name = "vllm-wsl"
     engine_label = "vLLM (WSL bridge)"
+    uses_dedicated_vram = True
 
     def __init__(self, capabilities: BackendCapabilities) -> None:
         self.capabilities = capabilities

@@ -934,6 +934,63 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
         self.assertEqual(engines[1].unload_calls, 0)
         self.assertEqual(len(controller._warm_pool), 1)
 
+    @staticmethod
+    def _gpu_engine(label: str) -> DummyEngine:
+        engine = DummyEngine(label)
+        engine.uses_dedicated_vram = True
+        return engine
+
+    def _discrete_cuda(self, discrete: bool = True):
+        return mock.patch("backend_service.inference.llama_cpp_engine._discrete_cuda_host", return_value=discrete)
+
+    def test_discrete_cuda_unloads_the_gpu_model_instead_of_parking_it(self):
+        controller = self._controller()
+        engine_a, engine_b = self._gpu_engine("A"), self._gpu_engine("B")
+        controller._select_engine = mock.Mock(side_effect=[engine_a, engine_b])
+        with self._discrete_cuda():
+            self._load(controller, "model-a", context_tokens=8192)
+            self._load(controller, "model-b", context_tokens=8192)
+        self.assertIs(controller.engine, engine_b)
+        self.assertEqual(engine_a.unload_calls, 1)
+        self.assertEqual(controller._warm_pool, {})
+
+    def test_unified_memory_still_parks_the_gpu_model(self):
+        controller = self._controller()
+        engine_a, engine_b = self._gpu_engine("A"), self._gpu_engine("B")
+        controller._select_engine = mock.Mock(side_effect=[engine_a, engine_b])
+        with self._discrete_cuda(False):
+            self._load(controller, "model-a", context_tokens=8192)
+            self._load(controller, "model-b", context_tokens=8192)
+        self.assertEqual(engine_a.unload_calls, 0)
+        self.assertEqual(len(controller._warm_pool), 1)
+
+    def test_discrete_cuda_evicts_warm_gpu_models_before_a_gpu_load(self):
+        controller = self._controller()
+        engine_a, engine_r, engine_b = self._gpu_engine("A"), DummyEngine("R"), self._gpu_engine("B")
+        controller._select_engine = mock.Mock(side_effect=[engine_a, engine_r, engine_b])
+        with self._discrete_cuda():
+            self._load(controller, "model-a", context_tokens=8192)
+            self._load(controller, "model-r", context_tokens=8192)  # needs no VRAM: A stays warm
+            self.assertEqual(engine_a.unload_calls, 0)
+            self._load(controller, "model-b", context_tokens=8192)
+        self.assertEqual(engine_a.unload_calls, 1)
+        self.assertEqual(engine_r.unload_calls, 0)
+        self.assertEqual([info.ref for _engine, info in controller._warm_pool.values()], ["model-r"])
+
+    def test_discrete_cuda_swap_back_to_a_warm_gpu_model_still_skips_the_reload(self):
+        controller = self._controller()
+        engine_a, engine_r = self._gpu_engine("A"), DummyEngine("R")
+        controller._select_engine = mock.Mock(side_effect=[engine_a, engine_r])
+        with self._discrete_cuda():
+            self._load(controller, "model-a", context_tokens=8192)
+            self._load(controller, "model-r", context_tokens=8192)
+            self._load(controller, "model-a", context_tokens=8192)
+        self.assertIs(controller.engine, engine_a)
+        self.assertEqual(controller._select_engine.call_count, 2)
+        self.assertEqual(len(engine_a.load_requests), 1)
+        self.assertEqual(engine_a.unload_calls, 0)
+        self.assertEqual([info.ref for _engine, info in controller._warm_pool.values()], ["model-r"])
+
     def test_clear_warm_pool_unloads_every_parked_engine(self):
         controller = self._controller()
         engine_a = DummyEngine("A")

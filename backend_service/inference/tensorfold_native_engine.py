@@ -82,6 +82,7 @@ def grammar_library_present(binary: Path) -> bool:
 class TensorFoldNativeEngine(TensorFoldEngine):
     engine_name = "tensorfold-native"
     engine_label = "TensorFold 1.x (CUDA, exact speculative decoding)"
+    uses_dedicated_vram = True
 
     def __init__(self, capabilities: BackendCapabilities) -> None:
         super().__init__(capabilities)

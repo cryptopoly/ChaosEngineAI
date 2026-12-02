@@ -198,6 +198,11 @@ class TensorFoldEngine(BaseInferenceEngine):
         self._vision = False
         self._grammar = False
         self._image_note: str | None = None
+        # Set by the native engine when its binary takes ``--api-key``; sent on every request.
+        self._api_key: str | None = None
+
+    def _auth_headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
 
     # ------------------------------------------------------------------
     # Process lifecycle
@@ -241,6 +246,7 @@ class TensorFoldEngine(BaseInferenceEngine):
         self._vision = False
         self._grammar = False
         self._image_note = None
+        self._api_key = None
         if self.log_handle is not None:
             try:
                 self.log_handle.close()
@@ -280,7 +286,7 @@ class TensorFoldEngine(BaseInferenceEngine):
             if self.process is not None and self.process.poll() is not None:
                 raise self._startup_failure()
             try:
-                reply = _http_json(self._server_url("/health"), timeout=2.0)
+                reply = _http_json(self._server_url("/health"), timeout=2.0, headers=self._auth_headers())
                 if isinstance(reply, dict) and reply.get("status") == "ok":
                     return
             except Exception:  # noqa: BLE001 - the port opens only after the model has loaded
@@ -564,6 +570,7 @@ class TensorFoldEngine(BaseInferenceEngine):
             headers={
                 "Content-Type": "application/json",
                 "Accept": "text/event-stream" if stream else "application/json",
+                **self._auth_headers(),
             },
             method="POST",
         )

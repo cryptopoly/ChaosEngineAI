@@ -491,11 +491,12 @@ class StatusAndEngine(InstallerBase):
         self.assertIn("GB of VRAM", str(ctx.exception))
         self.assertIn("9.0 GB free", str(ctx.exception))
 
-    def _mac_load(self, repo: str) -> list[str]:
+    def _mac_load(self, repo: str, extra_flags: tuple[str, ...] = ()) -> list[str]:
         """Load ``repo`` on the Metal build with the server mocked; return the serve argv."""
+        flags = {"--vision": {}, "--drafter": {}, "--context": {}, "--parallel": {}, **{f: {} for f in extra_flags}}
         mac_caps = native.parse_capabilities(
             json.dumps({"version": "1.2.7", "chip": "apple-m4", "backends": ["metal"], "families": {},
-                        "serve": {"flags": {"--vision": {}, "--drafter": {}, "--context": {}, "--parallel": {}}}})
+                        "serve": {"flags": flags}})
         )
         commands: list[list[str]] = []
 
@@ -522,7 +523,18 @@ class StatusAndEngine(InstallerBase):
                 info = self._load(engine, model_ref=repo, canonical_repo=repo, runtime_target=str(model_dir))
                 engine._cleanup_process = lambda: None
         self.info = info
+        self.engine = engine
         return commands[0]
+
+    def test_server_gets_a_per_start_api_key_when_the_binary_takes_one(self):
+        command = self._mac_load("LiquidAI/LFM3-1.7B-MLX-4bit", extra_flags=("--api-key",))
+        key = command[command.index("--api-key") + 1]
+        self.assertTrue(key)
+        self.assertEqual(self.engine._auth_headers(), {"Authorization": f"Bearer {key}"})
+        # A binary without the flag gets none, and requests go without the header.
+        command = self._mac_load("LiquidAI/LFM3-1.7B-MLX-4bit")
+        self.assertNotIn("--api-key", command)
+        self.assertEqual(self.engine._auth_headers(), {})
 
     def test_mac_family_table_supplies_drafter_and_vision(self):
         # FU-168: checkpoints without a CUDA VRAM row take their drafter and

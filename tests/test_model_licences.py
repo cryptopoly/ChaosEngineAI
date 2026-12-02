@@ -93,6 +93,18 @@ class LicenceShapeTests(unittest.TestCase):
         self.assertTrue(by_id["Lightricks/LTX-2.5-Diffusers"]["gated"])
         self.assertTrue(by_id["dgrauet/ltx-2.5-mlx-q4"]["gated"])
         self.assertEqual(by_id["MiniMaxAI/MiniMax-M2.7"]["commercial"], "no")
+        # The CausVid LoRA fused into these Wan rows is CC BY-NC 4.0, whatever the Wan base allows.
+        for row_id in ("Wan-AI/Wan2.1-T2V-1.3B-Diffusers-causvid", "Wan-AI/Wan2.1-T2V-14B-Diffusers-causvid"):
+            self.assertEqual(by_id[row_id]["name"], "CC BY-NC 4.0", row_id)
+            self.assertEqual(by_id[row_id]["commercial"], "no", row_id)
+
+    def test_the_agent_bridge_reports_causvid_as_non_commercial(self):
+        from backend_service.mcp_bridge import models as bridge_models
+
+        family = next(f for f in VIDEO_MODEL_FAMILIES if any(
+            v["id"] == "Wan-AI/Wan2.1-T2V-1.3B-Diffusers-causvid" for v in f["variants"]))
+        row = next(v for v in family["variants"] if v["id"] == "Wan-AI/Wan2.1-T2V-1.3B-Diffusers-causvid")
+        self.assertTrue(bridge_models._licence_hints(family, row)["nonCommercial"])
 
     def test_the_licence_objects_are_not_shared_across_kinds_by_mistake(self):
         # as_gated / as_open / with_url return copies; the constants stay as defined.

@@ -115,6 +115,9 @@ FLUX_KOMMUNITY = licence(
     "https://huggingface.co/black-forest-labs/flux-3-image-klein",
     "Free for non-commercial use; commercial use of the outputs only below US$5 million annual revenue.", gated=True)
 
+CC_BY_NC_4_0 = licence(
+    "cc-by-nc-4.0", "CC BY-NC 4.0", "no", "https://creativecommons.org/licenses/by-nc/4.0/",
+    "Free to use, change and share with credit, but not commercially.")
 LTXV_RAIL_M = licence(
     "ltxv-rail-m", "LTXV RAIL-M", "limited", "https://huggingface.co/Lightricks/LTX-Video",
     "Commercial use allowed, with use restrictions that pass on to anyone you share the model with.")

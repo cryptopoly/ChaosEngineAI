@@ -1685,6 +1685,20 @@ class ChaosEngineBackendTests(unittest.TestCase):
             ).status_code, 200)
             self.assertIsNotNone(runtime.loaded_model)
 
+    def test_openai_completion_takes_current_model_as_the_loaded_model(self):
+        # The Settings integration snippets write "current-model" when nothing is loaded; D0163 must not 404 it.
+        body = {"model": "current-model", "messages": [{"role": "user", "content": "hi"}]}
+        response = self.client.post("/v1/chat/completions", json=body)
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("Load a model", response.json()["detail"])
+        self.assertEqual(self.client.post(
+            "/v1/chat/completions",
+            json={"model": "google/gemma-4-E4B-it", "messages": [{"role": "user", "content": "hi"}]},
+        ).status_code, 200)
+        response = self.client.post("/v1/chat/completions", json={**body, "model": "Current-Model"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["choices"][0]["message"]["role"], "assistant")
+
     def test_openai_completion_accepts_the_loaded_model_by_any_of_its_names(self):
         self.assertEqual(self.client.post(
             "/v1/chat/completions",

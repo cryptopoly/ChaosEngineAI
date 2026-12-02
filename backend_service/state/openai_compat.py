@@ -144,6 +144,9 @@ class ModelNotFound(HTTPException):
         return {"error": {"message": self.detail, "type": "invalid_request_error", "param": "model", "code": "model_not_found"}}
 
 
+LOADED_MODEL_ALIAS = "current-model"
+
+
 def _model_keys(value: Any) -> set[str]:
     """Case-folded forms a client may use for a model name (a trailing ``:latest`` tag is dropped)."""
     text = str(value or "").strip().casefold()
@@ -212,6 +215,9 @@ def openai_chat_completion(
 ) -> dict[str, Any] | StreamingResponse:
     if not request.messages:
         raise HTTPException(status_code=400, detail="At least one message is required.")
+    if _model_keys(request.model) & {LOADED_MODEL_ALIAS}:
+        # The Settings integration snippets name this when no model is loaded: it means the loaded one, like no name.
+        request = request.model_copy(update={"model": None})
 
     last_user = None
     last_user_images: list[str] = []

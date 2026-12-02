@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "尚未安裝任何影片模型。請開啟 影片 > 模型 以下載。",
-      "openDiscover": "開啟影片模型"
+      "openDiscover": "開啟影片模型",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "{value} 秒片段"
@@ -1357,7 +1359,8 @@
       "subtitle": "{lane}。語音功能在這台電腦上能做什麼，以及還缺少什麼。",
       "alsoModels": "同時刪除 Kokoro 快速語音、輪次偵測和說話者標籤。已下載的語音轉文字和語音模型一律保留。",
       "studioSubtitle": "{lane}。一切都在這台電腦上執行；不會向網路傳送任何內容。",
-      "allReady": "語音設定：這台電腦能做的一切都已就緒"
+      "allReady": "語音設定：這台電腦能做的一切都已就緒",
+      "someMissing": null
     },
     "errorActions": {
       "install-voice-runtime": "安裝語音執行階段",
@@ -3379,6 +3382,7 @@
     "worthFixing": "值得修正",
     "forInfo": "僅供參考",
     "stopsNone": "沒有會阻止匯出的問題。",
+    "stopsVideoTools": null,
     "worthFixingNone": "沒有需要修正的。",
     "fix": {
       "plan": "開啟規劃",

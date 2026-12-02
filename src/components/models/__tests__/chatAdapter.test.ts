@@ -52,6 +52,14 @@ describe("chat join rule (R1)", () => {
     expect(entries).toHaveLength(2);
   });
 
+  it("drops the Vision chip of a downloaded model whose projector (mmproj) is not on disk", () => {
+    const vision = makeChatFamily({}, [{ ...qwenMlx, capabilities: ["chat", "vision"] }]);
+    const withProjector = buildChatEntries([vision], [makeLibraryItem({ visionProjector: true })], {}, { now: NOW });
+    expect(byId(withProjector, `catalog:${qwenMlx.id}`).capabilities).toContain("vision");
+    const without = buildChatEntries([vision], [makeLibraryItem({ visionProjector: false })], {}, { now: NOW });
+    expect(byId(without, `catalog:${qwenMlx.id}`).capabilities).toEqual(["chat"]);
+  });
+
   it("lists a local model with no catalog match as its own installed row", () => {
     // Not GGUF: the fuzzy score gives any GGUF folder 14 points against any
     // GGUF variant (format alone), which is why rule 2 also needs identity.

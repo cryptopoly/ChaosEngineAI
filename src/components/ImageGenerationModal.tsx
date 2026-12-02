@@ -19,6 +19,8 @@ export interface ImageGenerationModalProps {
   imageGenerationError: string | null;
   imageGenerationCancelled: boolean;
   imageGenerationCancelling: boolean;
+  /** After a cancel: a model is still loaded (the runtime reports one; sd.cpp runs keep none). */
+  modelStillLoaded?: boolean;
   imageGenerationArtifacts: ImageOutputArtifact[];
   selectedImageGenerationArtifact: ImageOutputArtifact | null;
   imageGenerationRunInfo: ImageGenerationRunInfo | null;
@@ -43,6 +45,7 @@ export function ImageGenerationModal({
   imageGenerationError,
   imageGenerationCancelled,
   imageGenerationCancelling,
+  modelStillLoaded = false,
   imageGenerationArtifacts,
   selectedImageGenerationArtifact,
   imageGenerationRunInfo,
@@ -139,11 +142,13 @@ export function ImageGenerationModal({
           ) : imageGenerationCancelled ? (
             <div className="callout">
               <p>{t("image.modal.cancelledBody", { defaultValue: "You cancelled this generation. No image was saved." })}</p>
-              <p className="muted-text">
-                {t("image.modal.modelStillLoaded", {
-                  defaultValue: "The model is still loaded — next Generate will start without the cold-start wait.",
-                })}
-              </p>
+              {modelStillLoaded ? (
+                <p className="muted-text">
+                  {t("image.modal.modelStillLoaded", {
+                    defaultValue: "The model is still loaded — next Generate will start without the cold-start wait.",
+                  })}
+                </p>
+              ) : null}
             </div>
           ) : imageGenerationError ? (
             // FU-478: the header already says "Image generation failed", and the backend sentence names the cause

@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "No video models installed yet. Open Video > Models to download one.",
-      "openDiscover": "Open Video Models"
+      "openDiscover": "Open Video Models",
+      "loading": "Loading the video models…",
+      "noCatalog": "The video models could not be listed. Check that the backend is running."
     },
     "stats": {
       "clipDuration": "{value}s clip"
@@ -1357,7 +1359,8 @@
       "subtitle": "{lane}. What voice can do on this computer, and what it still needs.",
       "alsoModels": "Also delete the Kokoro quick voices, turn detection and speaker labels. Downloaded speech-to-text and speech models always stay.",
       "studioSubtitle": "{lane}. Everything runs on this computer; nothing is sent online.",
-      "allReady": "Voice setup: everything this computer can do is ready"
+      "allReady": "Voice setup: everything this computer can do is ready",
+      "someMissing": "Voice setup: some tasks still need a download. Open to install them"
     },
     "errorActions": {
       "install-voice-runtime": "Install the voice runtime",
@@ -3379,6 +3382,7 @@
     "worthFixing": "Worth fixing",
     "forInfo": "For your information",
     "stopsNone": "Nothing stops the export.",
+    "stopsVideoTools": "The video tools are not installed yet: install them below, then the export can run.",
     "worthFixingNone": "Nothing to fix.",
     "fix": {
       "plan": "Open Plan",

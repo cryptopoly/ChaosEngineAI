@@ -50,6 +50,17 @@ class DiscoveryLayoutTests(unittest.TestCase):
         self.assertEqual(items[0]["format"], "GGUF")
         self.assertEqual(items[0]["backend"], "llama.cpp")
 
+    def test_gguf_items_say_whether_a_vision_projector_is_on_disk(self) -> None:
+        with_projector = self.root / "org" / "Qwen3-VL-4B-GGUF"
+        _write_gguf(with_projector / "Qwen3-VL-4B.Q4_K_M.gguf")
+        _write_gguf(with_projector / "mmproj-F16.gguf")
+        _write_gguf(self.root / "org" / "Qwen3-VL-8B-GGUF" / "Qwen3-VL-8B.Q4_K_M.gguf")
+
+        items = {item["name"]: item for item in _discover(self.root)}
+
+        self.assertIs(items["Qwen3-VL-4B-GGUF"]["visionProjector"], True)
+        self.assertIs(items["Qwen3-VL-8B-GGUF"]["visionProjector"], False)
+
     def test_a_loose_gguf_in_the_directory_is_listed(self) -> None:
         _write_gguf(self.root / "Some-Model.Q8_0.gguf")
 

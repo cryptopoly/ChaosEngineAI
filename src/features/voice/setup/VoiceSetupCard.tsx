@@ -247,6 +247,11 @@ export function VoiceSetupCard({ runtime, pack, catalog, onRuntimeChanged, onOpe
   const chosenModel = chosen.has(MODEL_CHOICE) ? fullModelKey : null;
   const chosenGb = installGb(chosenAddons, chosenModel && fullModel ? fullModel.downloadGb ?? fullModel.sizeGb : null);
   const working = job.running || queuedModel !== null;
+  const repairButton = (
+    <button type="button" className={plan.runJob || plan.modelKey ? "secondary-button" : "primary-button"} disabled={busy} onClick={() => void pack.start()}>
+      {t("voice.setup.repair", { defaultValue: "Repair Voice setup" })}
+    </button>
+  );
 
   const presetLabel = (preset: SetupPreset) => {
     if (preset === "basic") {
@@ -329,13 +334,11 @@ export function VoiceSetupCard({ runtime, pack, catalog, onRuntimeChanged, onOpe
                 : t("voice.setup.installMissingGb", { defaultValue: "Install what is missing, {gb} GB", gb: gbText(plan.gb) })
               : t("voice.setup.installMissing", { defaultValue: "Install what is missing" })}
           </button>
+          {/* A failed install can leave the runtime half written: Repair runs the whole install again. */}
+          {mode === "repair" ? repairButton : null}
         </div>
       ) : mode === "repair" ? (
-        <div className="button-row">
-          <button type="button" className="primary-button" disabled={busy} onClick={() => void pack.start()}>
-            {t("voice.setup.repair", { defaultValue: "Repair Voice setup" })}
-          </button>
-        </div>
+        <div className="button-row">{repairButton}</div>
       ) : null}
 
       {footer}

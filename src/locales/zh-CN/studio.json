@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "尚未安装任何视频模型。打开 视频 > 模型 下载一个。",
-      "openDiscover": "打开视频模型"
+      "openDiscover": "打开视频模型",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "{value} 秒片段"
@@ -1357,7 +1359,8 @@
       "subtitle": "{lane}。语音功能在这台电脑上能做什么，以及还缺少什么。",
       "alsoModels": "同时删除 Kokoro 快速语音、话轮检测和说话人标签。已下载的语音转文字和语音模型始终保留。",
       "studioSubtitle": "{lane}。一切都在这台电脑上运行；不会向网络发送任何内容。",
-      "allReady": "语音设置：这台电脑能做的一切都已就绪"
+      "allReady": "语音设置：这台电脑能做的一切都已就绪",
+      "someMissing": null
     },
     "errorActions": {
       "install-voice-runtime": "安装语音运行时",
@@ -3379,6 +3382,7 @@
     "worthFixing": "值得修正",
     "forInfo": "供参考",
     "stopsNone": "没有会阻止导出的问题。",
+    "stopsVideoTools": null,
     "worthFixingNone": "没有需要修正的。",
     "fix": {
       "plan": "打开规划",

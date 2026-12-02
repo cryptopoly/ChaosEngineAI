@@ -215,6 +215,16 @@ def _model_has_files(path: Path, pattern: str) -> bool:
 
 
 
+def _gguf_has_projector(path: Path) -> bool:
+    """True when a GGUF model has a vision projector (``*mmproj*.gguf``) on disk: in its folder, or beside the file."""
+    folder = path if path.is_dir() else path.parent
+    pattern = "*mmproj*.gguf"
+    try:
+        return any(folder.rglob(pattern) if path.is_dir() else folder.glob(pattern))
+    except OSError:
+        return False
+
+
 def _gguf_load_size_gb(directory: Path) -> float | None:
     """Size of the one GGUF that loads from a multi-quant repo folder."""
     from backend_service.helpers.text_gguf import gguf_load_bytes
@@ -554,6 +564,8 @@ def _discover_local_models(model_directories: list[dict[str, Any]], limit: int =
                         "directoryPath": str(root),
                         "maxContext": max_context,
                         "mtpHeads": mtp_heads,
+                        # llama.cpp reads images only with a projector: null for other formats.
+                        "visionProjector": _gguf_has_projector(child) if file_format == "GGUF" else None,
                         "broken": broken,
                         "brokenReason": broken_reason,
                     }

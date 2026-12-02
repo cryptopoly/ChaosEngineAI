@@ -82,8 +82,9 @@ export function useVideoState(
   backendOnline: boolean,
   setError: (msg: string | null) => void,
   setActiveTab: (tab: TabId) => void,
+  externalGpuBundleActive = false,
 ) {
-  const [videoCatalog, setVideoCatalog] = useState<VideoModelFamily[]>([]);
+  const [videoCatalog,setVideoCatalog] = useState<VideoModelFamily[]>([]);
   // FU-476: false until the first catalogue request has answered (or failed): Video Models says "Loading" meanwhile.
   const [videoCatalogSettled, setVideoCatalogSettled] = useState(false);
   const [latestVideoDiscoverResults, setLatestVideoDiscoverResults] = useState<VideoModelVariant[]>([]);
@@ -458,10 +459,11 @@ export function useVideoState(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [backendOnline]);
 
-  // The GPU runtime install can be started from the Image Studio, and a restarted backend forgets the job, so
-  // follow its status for as long as there is no real video runtime.
+  // Follow the GPU runtime install only while one runs (started here or from the Image Studio). The status that
+  // reports it done, failed or forgotten (a restarted backend answers idle) ends the polling.
+  const gpuBundleInstallRunning = isGpuBundleActive(gpuBundleJob) || externalGpuBundleActive;
   useEffect(() => {
-    if (!backendOnline || videoRuntimeStatus.realGenerationAvailable) return;
+    if (!backendOnline || !gpuBundleInstallRunning) return;
     const interval = window.setInterval(() => {
       void getGpuBundleStatus()
         .then((next) => setGpuBundleJob((previous) => (
@@ -470,7 +472,7 @@ export function useVideoState(
         .catch(() => undefined);
     }, 3000);
     return () => window.clearInterval(interval);
-  }, [backendOnline, videoRuntimeStatus.realGenerationAvailable]);
+  }, [backendOnline, gpuBundleInstallRunning]);
 
   // ── Data fetching ───────────────────────────────────────────
   async function refreshVideoData() {
@@ -704,6 +706,8 @@ export function useVideoState(
       if (message === "cancelled") {
         setVideoGenerationCancelled(true);
         setVideoGenerationError(null);
+        // Whether a model is still loaded decides the dialog's "still loaded" line (sd.cpp keeps none).
+        void getVideoRuntime().then(setVideoRuntimeStatus).catch(() => undefined);
       } else {
         // The Logs tab became Server > Activity (D-88); a backend sentence already ends in a full stop.
         const detail = `${message.replace(/[.\s]+$/, "")}. Server > Activity has the backend details.`;

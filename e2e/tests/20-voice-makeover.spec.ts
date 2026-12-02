@@ -106,8 +106,20 @@ for (const phone of [false, true]) {
       await expectFits(page, ".voice-page");
     });
 
+    test("Speak: with a part missing Voice setup stays one line, so Generate is still on the first screen", async ({ page }) => {
+      await mockVoiceApi(page, { installed: BOTH_CUSTOM });
+      await goTo(page, "Voice", "Studio");
+      await page.getByRole("tab", { name: "Speak" }).click();
+      const setup = page.locator(".voice-setup-panel");
+      await expect(setup).toContainText("Voice setup: some tasks still need a download. Open to install them");
+      await expect(setup).not.toHaveAttribute("open", "");
+      if (!phone) await expect(page.getByRole("button", { name: "Generate audio" })).toBeInViewport();
+      await setup.locator(":scope > summary").click();
+      await expect(setup.locator(".voice-setup__tasks")).toBeVisible();
+    });
+
     test("Speak: Change voice opens the picker drawer; Escape closes it and focus returns; a click picks and closes", async ({ page }) => {
-      // Ready: with nothing missing Voice setup folds to one line above the Studio (a missing part opens it there).
+      // Ready: with nothing missing Voice setup folds to one line above the Studio (with a part missing too).
       const seen = await mockVoiceApi(page, { installed: BOTH_CUSTOM, clones: [ADA], speakVoice: "af_heart", ready: true });
       await goTo(page, "Voice", "Studio");
       await page.getByRole("tab", { name: "Speak" }).click();

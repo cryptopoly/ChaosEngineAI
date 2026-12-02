@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "まだ動画モデルがインストールされていません。動画 > モデルを開いてダウンロードしてください。",
-      "openDiscover": "動画モデルを開く"
+      "openDiscover": "動画モデルを開く",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "{value} 秒のクリップ"
@@ -1357,7 +1359,8 @@
       "subtitle": "{lane}。このコンピューターで音声機能にできること、そしてまだ必要なもの。",
       "alsoModels": "Kokoro クイックボイス、ターン検出、話者ラベルも削除します。ダウンロード済みの音声認識モデルと音声モデルは常に残ります。",
       "studioSubtitle": "{lane}。すべてこのコンピューター上で実行され、オンラインには何も送信されません。",
-      "allReady": "音声セットアップ: このコンピューターでできることはすべて準備完了です"
+      "allReady": "音声セットアップ: このコンピューターでできることはすべて準備完了です",
+      "someMissing": null
     },
     "errorActions": {
       "install-voice-runtime": "音声ランタイムをインストール",
@@ -3379,6 +3382,7 @@
     "worthFixing": "直しておきたいもの",
     "forInfo": "参考情報",
     "stopsNone": "書き出しを止めるものはありません。",
+    "stopsVideoTools": null,
     "worthFixingNone": "直すものはありません。",
     "fix": {
       "plan": "計画を開く",

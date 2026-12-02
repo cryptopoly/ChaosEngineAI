@@ -31,9 +31,10 @@ let handledNonce = 0;
 
 /**
  * Voice setup in place on the Studio (voice studio UX audit, changes 1 and 10): the whole page before the first
- * install; above the tasks while something is missing; folded to one line once everything this computer can do is in.
+ * install, while an install runs and after one fails; once installed, folded to one line that says whether
+ * something is still missing, so the Generate controls stay in view.
  */
-function StudioSetup({
+export function StudioSetup({
   runtime,
   catalog,
   onOpenChat,
@@ -64,7 +65,9 @@ function StudioSetup({
       onOpenClone={runtime.installed ? onOpenClone : undefined}
     />
   );
-  if (!runtime.installed || missing || pack.job.running) {
+  // A failed install stays open so its error and Repair are in view.
+  const failed = pack.job.phase === "error" || pack.error != null;
+  if (!runtime.installed || pack.job.running || failed) {
     return (
       <Panel
         title={title}
@@ -78,10 +81,13 @@ function StudioSetup({
       </Panel>
     );
   }
+  // Installed: one line, so Generate stays in view; a missing part is named there and installed from the open card.
   return (
     <details className="span-2 voice-setup-panel voice-setup-panel--ready">
       <summary>
-        {t("voice.setup.allReady", { defaultValue: "Voice setup: everything this computer can do is ready" })}
+        {missing
+          ? t("voice.setup.someMissing", { defaultValue: "Voice setup: some tasks still need a download. Open to install them" })
+          : t("voice.setup.allReady", { defaultValue: "Voice setup: everything this computer can do is ready" })}
       </summary>
       {card}
     </details>

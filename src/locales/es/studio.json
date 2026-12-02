@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "Aún no hay modelos de video instalados. Abre Video > Modelos para descargar uno.",
-      "openDiscover": "Abrir modelos de video"
+      "openDiscover": "Abrir modelos de video",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "clip de {value}s"
@@ -1357,7 +1359,8 @@
       "subtitle": "{lane}. Lo que la voz puede hacer en este equipo y lo que aún necesita.",
       "alsoModels": "Eliminar también las voces rápidas Kokoro, la detección de turnos y las etiquetas de hablante. Los modelos de voz a texto y de habla descargados siempre se conservan.",
       "studioSubtitle": "{lane}. Todo se ejecuta en este equipo; no se envía nada en línea.",
-      "allReady": "Configuración de voz: todo lo que este equipo puede hacer está listo"
+      "allReady": "Configuración de voz: todo lo que este equipo puede hacer está listo",
+      "someMissing": null
     },
     "errorActions": {
       "install-voice-runtime": "Instalar el entorno de voz",
@@ -3379,6 +3382,7 @@
     "worthFixing": "Conviene corregir",
     "forInfo": "A título informativo",
     "stopsNone": "Nada impide la exportación.",
+    "stopsVideoTools": null,
     "worthFixingNone": "Nada que corregir.",
     "fix": {
       "plan": "Abrir Plan",

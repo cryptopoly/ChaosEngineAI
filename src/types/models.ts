@@ -92,6 +92,8 @@ export interface LibraryItem {
   maxContext?: number | null;
   /** MLX checkpoint holds MTP weights (MTPLX needs them); null/absent = unknown. */
   mtpHeads?: boolean | null;
+  /** GGUF only: a vision projector (mmproj) is on disk, without which llama.cpp reads no images; null/absent = not GGUF. */
+  visionProjector?: boolean | null;
   broken?: boolean;
   brokenReason?: string | null;
 }

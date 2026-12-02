@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "아직 비디오 모델이 설치되지 않았습니다. 비디오 > 모델을 열어 다운로드하세요.",
-      "openDiscover": "비디오 모델 열기"
+      "openDiscover": "비디오 모델 열기",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "{value}초 클립"
@@ -1357,7 +1359,8 @@
       "subtitle": "{lane}. 이 컴퓨터에서 음성으로 할 수 있는 일과 아직 필요한 것입니다.",
       "alsoModels": "Kokoro 빠른 음성, 말 끝 감지, 화자 라벨도 삭제합니다. 내려받은 음성 텍스트 변환 및 음성 모델은 항상 남습니다.",
       "studioSubtitle": "{lane}. 모든 것이 이 컴퓨터에서 실행되며 온라인으로 전송되는 것은 없습니다.",
-      "allReady": "음성 설정: 이 컴퓨터에서 할 수 있는 모든 것이 준비되었습니다"
+      "allReady": "음성 설정: 이 컴퓨터에서 할 수 있는 모든 것이 준비되었습니다",
+      "someMissing": null
     },
     "errorActions": {
       "install-voice-runtime": "음성 런타임 설치",
@@ -3379,6 +3382,7 @@
     "worthFixing": "고치는 것이 좋음",
     "forInfo": "참고 사항",
     "stopsNone": "내보내기를 막는 항목이 없습니다.",
+    "stopsVideoTools": null,
     "worthFixingNone": "고칠 항목이 없습니다.",
     "fix": {
       "plan": "계획 열기",

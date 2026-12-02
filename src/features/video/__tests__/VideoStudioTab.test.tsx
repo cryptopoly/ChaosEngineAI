@@ -349,3 +349,17 @@ describe("Video Studio lip-sync gate", () => {
     expect(generateButton(render({ ...vocal, ...still, ...fourSeconds }, { lipSync }))).not.toContain("disabled");
   });
 });
+
+describe("Video Studio model list when nothing is listed", () => {
+  it("says the list is loading, not that no model is installed, until the catalogue answers", () => {
+    const html = render({ videoCatalog: [], catalogLoading: true });
+    expect(html).toContain("Loading the video models…");
+    expect(html).not.toContain("No video models installed yet");
+  });
+
+  it("does not claim nothing is installed when the catalogue could not be listed", () => {
+    const html = render({ videoCatalog: [] });
+    expect(html).toContain("The video models could not be listed.");
+    expect(html).not.toContain("No video models installed yet");
+  });
+});

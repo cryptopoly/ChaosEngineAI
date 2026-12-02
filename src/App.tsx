@@ -100,6 +100,7 @@ import {
   useFileActions,
 } from "./hooks";
 import { useMtplxInstall } from "./hooks/useMtplxInstall";
+import { isGpuBundleActive } from "./features/video/installActions";
 import { useTensorfoldInstall } from "./hooks/useTensorfoldInstall";
 import type { TensorfoldLaunchControls } from "./components/tensorfoldSupport";
 import { newStickyScroll, stickToBottom, updateStickyScroll, type StickyScroll } from "./utils/stickyScroll";
@@ -195,7 +196,7 @@ export default function App() {
     setActiveTab,
     workspace.runtime?.nativeBackends ? workspace.runtime.nativeBackends.nunchakuAvailable === true : null,
   );
-  const videoState = useVideoState(backendOnline, setError, setActiveTab);
+  const videoState = useVideoState(backendOnline, setError, setActiveTab, isGpuBundleActive(imgState.gpuBundleJob));
   // Music reads its catalog, runtime and library only while the area is switched on.
   const musicState = useMusicState(backendOnline && HOME_STUDIO_ENABLED, setError, setActiveTab);
   // Music and Voice open on their studio once there is something to make with (a model, the voice pack).

@@ -23,6 +23,8 @@ export interface VideoGenerationModalProps {
   videoGenerationError: string | null;
   videoGenerationCancelled: boolean;
   videoGenerationCancelling: boolean;
+  /** After a cancel: a model is still loaded (the runtime reports one; sd.cpp runs keep none). */
+  modelStillLoaded?: boolean;
   videoGenerationArtifact: VideoOutputArtifact | null;
   videoGenerationRunInfo: VideoGenerationRunInfo | null;
   selectedVideoVariant: VideoModelVariant | null;
@@ -51,6 +53,7 @@ export function VideoGenerationModal({
   videoGenerationError,
   videoGenerationCancelled,
   videoGenerationCancelling,
+  modelStillLoaded = false,
   videoGenerationArtifact,
   videoGenerationRunInfo,
   selectedVideoVariant,
@@ -187,11 +190,13 @@ export function VideoGenerationModal({
           ) : videoGenerationCancelled ? (
             <div className="callout">
               <p>{t("video.modal.cancelledBody", { defaultValue: "You cancelled this generation. No clip was saved." })}</p>
-              <p className="muted-text">
-                {t("video.modal.modelStillLoaded", {
-                  defaultValue: "The model is still loaded — next Generate will start without the cold-start wait.",
-                })}
-              </p>
+              {modelStillLoaded ? (
+                <p className="muted-text">
+                  {t("video.modal.modelStillLoaded", {
+                    defaultValue: "The model is still loaded — next Generate will start without the cold-start wait.",
+                  })}
+                </p>
+              ) : null}
             </div>
           ) : videoGenerationError ? (
             <div className="callout error">

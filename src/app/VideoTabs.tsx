@@ -83,6 +83,7 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
   return (
     <VideoStudioTab
       videoCatalog={videoState.videoCatalogWithLatest}
+      catalogLoading={!videoState.videoCatalogSettled}
       residentChatModelGb={workspace.runtime.residentModelGb}
       hostSystem={workspace.system}
       selectedVideoModelId={videoState.selectedVideoModelId}

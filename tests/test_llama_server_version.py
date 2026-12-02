@@ -23,5 +23,21 @@ class VersionStringTests(unittest.TestCase):
             self.assertEqual(llama_server._version_string(Path("x")), ("12649 (1f8baae28)", "12649"))
 
 
+class UpgradeHintTests(unittest.TestCase):
+    def test_windows_and_linux_point_at_the_app_installer(self):
+        for system in ("Windows", "Linux"):
+            with mock.patch.object(llama_server.platform, "system", return_value=system):
+                hint = llama_server._upgrade_command()
+            text = " ".join(str(value) for value in hint.values()).lower()
+            self.assertIn("cuda llama-server (nvidia)", text)
+            self.assertIsNone(hint["command"])
+            for manager in ("scoop", "winget", "chocolatey", "curl"):
+                self.assertNotIn(manager, text)
+
+    def test_mac_keeps_homebrew(self):
+        with mock.patch.object(llama_server.platform, "system", return_value="Darwin"):
+            self.assertEqual(llama_server._upgrade_command()["command"], "brew upgrade llama.cpp")
+
+
 if __name__ == "__main__":
     unittest.main()

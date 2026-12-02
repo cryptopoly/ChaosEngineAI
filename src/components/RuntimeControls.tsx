@@ -10,6 +10,7 @@ import { NativeKvTypeField } from "./NativeKvTypeField";
 import { MoeOffloadField, moeCpuLayersForLoad } from "./MoeOffloadField";
 import { SliderField } from "./SliderField";
 import { PerformancePreview } from "./PerformancePreview";
+import { TURBO_UPDATE_REQUEST } from "../constants/installRequests";
 import {
   dflashPackageFor,
   isMemorySaverStrategy,
@@ -630,7 +631,7 @@ export function RuntimeControls({
                           type="button"
                           className="cache-strategy-install-btn"
                           disabled={installingPackage != null}
-                          onClick={() => onInstallPackage(strategy.id)}
+                          onClick={() => onInstallPackage(TURBO_UPDATE_REQUEST)}
                         >
                           {installingPackage === strategy.id
                             ? t("strategyCard.updating", { defaultValue: "Updating..." })

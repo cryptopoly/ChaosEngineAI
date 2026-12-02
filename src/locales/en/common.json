@@ -1011,6 +1011,12 @@
     "badges": {
       "default": "default"
     },
+    "updates": {
+      "title": "Updates",
+      "subtitle": "ChaosEngineAI checks for a new version when it starts. You can also check now.",
+      "check": "Check for updates",
+      "checking": "Checking…"
+    },
     "appearance": {
       "title": "Appearance",
       "subtitle": "Choose how the sidebar organises grouped tabs. Switches are instant and remembered across restarts.",

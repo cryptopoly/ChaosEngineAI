@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "wej mIllogh vIH yab jomlu'. mIllogh vIH > yab yIpoSmoH 'ej wa' yIlI'.",
-      "openDiscover": "mIllogh vIH yab yIpoSmoH"
+      "openDiscover": "mIllogh vIH yab yIpoSmoH",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "{value} lup"
@@ -1357,7 +1359,8 @@
       "subtitle": null,
       "alsoModels": null,
       "studioSubtitle": null,
-      "allReady": null
+      "allReady": null,
+      "someMissing": null
     },
     "errorActions": {
       "install-voice-runtime": null,
@@ -3379,6 +3382,7 @@
     "worthFixing": null,
     "forInfo": null,
     "stopsNone": null,
+    "stopsVideoTools": null,
     "worthFixingNone": null,
     "fix": {
       "plan": null,

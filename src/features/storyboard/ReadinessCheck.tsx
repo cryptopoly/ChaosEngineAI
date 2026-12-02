@@ -14,6 +14,8 @@ export interface ReadinessCheckProps {
   groups: ReadinessGroup[];
   /** The Rough cut button, shown beside the title. */
   actions?: ReactNode;
+  /** FFmpeg is not installed: the export cannot run until it is, so "Nothing stops the export" would be wrong. */
+  videoToolsMissing?: boolean;
   onFix: (fix: ReadinessFix) => void;
 }
 
@@ -69,7 +71,7 @@ function localFix(line: LocalLine): ReadinessFix | null {
   return line.id === "preview" ? { kind: "mixer", tab: "mixer", shotId: null } : null;
 }
 
-export function ReadinessCheck({ project, groups, actions, onFix }: ReadinessCheckProps) {
+export function ReadinessCheck({ project, groups, actions, videoToolsMissing = false, onFix }: ReadinessCheckProps) {
   const { t } = useTranslation("studio");
   const titles: Record<ReadinessGroupId, string> = {
     stops: t("exportCheck.stops", { defaultValue: "Stops the export" }),
@@ -77,7 +79,9 @@ export function ReadinessCheck({ project, groups, actions, onFix }: ReadinessChe
     forInfo: t("exportCheck.forInfo", { defaultValue: "For your information" }),
   };
   const none: Record<ReadinessGroupId, string> = {
-    stops: t("exportCheck.stopsNone", { defaultValue: "Nothing stops the export." }),
+    stops: videoToolsMissing
+      ? t("exportCheck.stopsVideoTools", { defaultValue: "The video tools are not installed yet: install them below, then the export can run." })
+      : t("exportCheck.stopsNone", { defaultValue: "Nothing stops the export." }),
     worthFixing: t("exportCheck.worthFixingNone", { defaultValue: "Nothing to fix." }),
     forInfo: "",
   };

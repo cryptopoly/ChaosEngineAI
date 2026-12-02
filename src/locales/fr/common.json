@@ -1011,6 +1011,12 @@
     "badges": {
       "default": "par défaut"
     },
+    "updates": {
+      "title": null,
+      "subtitle": null,
+      "check": null,
+      "checking": null
+    },
     "appearance": {
       "title": "Apparence",
       "subtitle": "Choisissez comment la barre latérale organise les onglets groupés. Les bascules sont instantanées et conservées entre les redémarrages.",

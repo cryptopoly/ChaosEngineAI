@@ -27,7 +27,7 @@ class MusicDownloadProgressTests(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def _start(self, repo: str, files_by_repo: dict[str, list[dict]], cached_bytes) -> dict:
+    def _start(self, repo: str, files_by_repo: dict[str, list[dict]], cached_bytes, allow_patterns=None) -> dict:
         class NoThread:
             def __init__(self, *, target=None, daemon=None):
                 pass
@@ -39,7 +39,25 @@ class MusicDownloadProgressTests(unittest.TestCase):
              mock.patch("backend_service.helpers.huggingface._hf_repo_preflight_size_gb", return_value=6.0), \
              mock.patch("backend_service.helpers.huggingface._hub_repo_files", side_effect=lambda r: {"files": files_by_repo.get(r, [])}), \
              mock.patch("backend_service.state.downloads.threading.Thread", side_effect=NoThread):
-            return dict(self.state.start_download(repo))
+            return dict(self.state.start_download(repo, allow_patterns=allow_patterns))
+
+    def test_a_caller_that_names_its_files_sizes_the_bar_with_those_only(self) -> None:
+        # GPU dictation rows skip the .nemo archive: Fluid Speech Pro read "2.34 of 4.79 GB" when it was complete.
+        repo = "FluidVoice-Labs/fluid-speech-pro"
+        files = {repo: [
+            {"path": "model.safetensors", "sizeBytes": int(2.3 * GB)},
+            {"path": "config.json", "sizeBytes": 1000},
+            {"path": "fluid-speech-pro.nemo", "sizeBytes": int(2.5 * GB)},
+        ]}
+        row = self._start(repo, files, lambda repo, patterns=None: 0, allow_patterns=["config.json", "model.safetensors", "README.md"])
+        self.assertAlmostEqual(row["totalGb"], 2.3, places=1)
+
+    def test_a_pattern_with_a_folder_keeps_the_whole_repo_total(self) -> None:
+        # The Hub listing is top level only, so a nested pattern cannot be summed from it.
+        repo = "someone/nested"
+        files = {repo: [{"path": "a.bin", "sizeBytes": GB}]}
+        row = self._start(repo, files, lambda repo, patterns=None: 0, allow_patterns=["sub/*.bin"])
+        self.assertEqual(row["totalGb"], 6.0)
 
     def test_total_includes_the_companion_and_progress_counts_its_bytes(self) -> None:
         files = {

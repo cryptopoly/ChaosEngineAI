@@ -692,7 +692,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                     "Qwen Research licence: non-commercial use only. Slow on Apple Silicon "
                     "(about 13 s per step); fast on CUDA."
                 ),
-                "estimatedGenerationSeconds": 520.0,
+                "estimatedGenerationSeconds": 520.0,  # Apple Silicon (about 13 s per step)
+                "estimatedGenerationSecondsCuda": 21.0,  # RTX 4090, 1024 px, 40 steps (same figure the Turbo row note cites)
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 40},  # FU-165 reference: row defaultSteps
                 "releaseDate": "2026-09",
             },

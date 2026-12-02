@@ -93,6 +93,23 @@ def scaled_seconds(
         return _round1(catalog)
 
 
+def catalog_seconds_for_host(variant: dict[str, Any], hardware_kind: str | None = None) -> Any:
+    """The row's catalog figure for this machine: ``estimatedGenerationSecondsCuda`` on an NVIDIA GPU when the
+    row has one (a cross-platform row's plain figure may come from a Mac), else ``estimatedGenerationSeconds``."""
+    plain = variant.get("estimatedGenerationSeconds")
+    cuda = variant.get("estimatedGenerationSecondsCuda")
+    if _positive(cuda) is None:
+        return plain
+    if hardware_kind is None:
+        try:
+            from backend_service.helpers.hardware_class import host_hardware_class
+
+            hardware_kind = host_hardware_class().kind
+        except Exception:  # noqa: BLE001 - an estimate never fails the caller
+            return plain
+    return cuda if hardware_kind == "cuda" else plain
+
+
 def variant_seconds(
     variant: dict[str, Any] | None,
     kind: str,
@@ -105,7 +122,7 @@ def variant_seconds(
     if not variant:
         return None
     return scaled_seconds(
-        variant.get("estimatedGenerationSeconds"),
+        catalog_seconds_for_host(variant),
         variant.get("estimateRef"),
         width,
         height,

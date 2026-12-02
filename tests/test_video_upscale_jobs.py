@@ -290,6 +290,15 @@ class BuildSpecTests(_Clip):
         self.assertIn("yuv420p", spec.codec_args)
         self.assertTrue(spec.weights.endswith("RealESRGAN_x4plus.pth"))
 
+    def test_a_probe_the_caller_made_is_reused_not_run_again(self):
+        info = pipeline.probe_source(FFMPEG, self.src)
+        with mock.patch.object(addon, "site_installed", return_value=True), \
+                mock.patch.object(addon, "model_installed", return_value=True), \
+                mock.patch.object(pipeline, "probe_source", side_effect=AssertionError("probed twice")) as probe:
+            spec = jobs.build_spec(self.src, self.root / "o.mp4", "realesrgan-x4plus", (192, 128), info=info)
+        probe.assert_not_called()
+        self.assertEqual(spec.source["frames"], info.frames)
+
 
 class RouteTests(_Clip):
     def setUp(self):
@@ -319,6 +328,13 @@ class RouteTests(_Clip):
         status = self.client.get(f"/api/video/upscale/jobs/{data['id']}").json()
         self.assertEqual(status["state"], "done", status["error"])
         self.assertEqual(count_frames(FFMPEG, Path(status["output"])), (20, 192, 128))
+
+    def test_start_probes_the_source_once(self):
+        with mock.patch.object(pipeline, "probe_source", wraps=pipeline.probe_source) as probe:
+            res = self.client.post("/api/video/upscale", json={"inputPath": str(self.src), "scale": 2})
+            self.assertEqual(res.status_code, 200, res.text)
+            _wait(jobs.JOBS.get(res.json()["id"]))
+        self.assertEqual(probe.call_count, 1)
 
     def test_output_outside_the_output_folders_is_refused(self):
         res = self.client.post("/api/video/upscale", json={"inputPath": str(self.src), "scale": 2,

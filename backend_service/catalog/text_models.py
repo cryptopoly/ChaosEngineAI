@@ -1418,7 +1418,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "measuredGpuTokS": 233.4,
                 "minContextTokens": 16384,
                 "capabilities": ["reasoning", "agents", "tool-use"],
-                "note": "Q4_0 (19.1 GB) fits a 24 GB card; the repo's mtp- drafter sidecar (1.2 GB) downloads beside it. On an RTX 4090: 233 tok/s, about 245 with the drafter. The Studio tool list is about 9,200 tokens here, so the app loads it with at least a 16,384 context (the Context setting stays as you set it) and says so in the load note. NVIDIA open model licence.",
+                "note": "Q4_0 (19.1 GB) fits a 24 GB card; the repo's mtp- drafter sidecar (1.2 GB) downloads beside it. On an RTX 4090: 233 tok/s, about 245 with the drafter. The Studio tool list is about 9,200 tokens here, so the app loads it with at least a 16,384 context (the Context setting stays as you set it) and says so in the load note. OpenMDW-1.1 licence.",
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",

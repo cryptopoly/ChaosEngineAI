@@ -184,6 +184,15 @@ def start_download(
         music_bytes = matched_size_bytes(_hub_repo_files(repo).get("files") or [], music_patterns)
         if music_bytes > 0:
             total_gb = _bytes_to_gb(music_bytes)
+    # A caller that names its files (GPU dictation rows skip the .nemo archive and pictures) sizes the bar with
+    # those files, not the whole repo. The Hub listing is top level only, so a pattern with a folder is left alone.
+    if allow_patterns and not pinned_catalog_gb and not any("/" in pattern for pattern in allow_patterns):
+        try:
+            named_bytes = matched_size_bytes(_hub_repo_files(repo).get("files") or [], allow_patterns)
+        except Exception:
+            named_bytes = 0
+        if named_bytes > 0:
+            total_gb = _bytes_to_gb(named_bytes)
 
     # The files this download fetches: progress counts only those, not other
     # quants of the repo that an earlier download left in the cache.

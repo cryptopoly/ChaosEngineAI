@@ -301,6 +301,9 @@ class WindowsSelectionTests(_TempRoot):
 
 
 class CapabilityRefreshTests(_TempRoot):
+    # A capability probe that app start-up begins in the background stores its own result into the shared cache when it
+    # ends, replacing the cache these tests patch in. Holding the capability lock while the cache is patched (and
+    # refreshed) waits that probe out and keeps it from writing in between.
     @unittest.skipUnless(sys.platform == "win32", "builds Windows paths; runs on the Windows box")
     def test_install_detection_repoints_the_cached_server_path(self) -> None:
         from backend_service.inference import capabilities as caps
@@ -315,7 +318,8 @@ class CapabilityRefreshTests(_TempRoot):
             pythonExecutable="python", mlxAvailable=False, mlxLmAvailable=False, mlxUsable=False,
             llamaServerPath="C:/bundled/llama-server.exe",
         )
-        with mock.patch.object(caps, "_capability_cache", (0.0, cached)), \
+        with caps._capability_lock, \
+                mock.patch.object(caps, "_capability_cache", (0.0, cached)), \
                 mock.patch.object(llama_cuda, "lists_cuda_device", return_value=True):
             caps.refresh_install_detection()
         self.assertEqual(cached.llamaServerPath, str(folder / "llama-server.exe"))
@@ -334,7 +338,8 @@ class CapabilityRefreshTests(_TempRoot):
             pythonExecutable="python", mlxAvailable=False, mlxLmAvailable=False, mlxUsable=False,
             ggufAvailable=False, llamaServerPath=None,
         )
-        with mock.patch.object(caps, "_capability_cache", (0.0, cached)), \
+        with caps._capability_lock, \
+                mock.patch.object(caps, "_capability_cache", (0.0, cached)), \
                 mock.patch.object(llama_cuda, "lists_cuda_device", return_value=True), \
                 mock.patch("backend_service.inference.llama_cpp_engine._llama_server_supports", return_value=True):
             caps.refresh_install_detection()

@@ -641,6 +641,26 @@ class AgentToolTests(unittest.TestCase):
             submit.assert_not_called()
         self.assertIn("upload", str(caught.exception))
 
+    def test_the_tool_refuses_a_still_outside_the_output_folders(self) -> None:
+        # Security review 2026-12-02: the start still is read into the clip, so it follows the vocal's rule.
+        from types import SimpleNamespace
+
+        from backend_service.mcp_bridge import lipsync_tool
+        from backend_service.mcp_bridge.tools import ToolError
+        from tests.storyboard_fixtures import png
+
+        with tempfile.TemporaryDirectory() as outputs, tempfile.TemporaryDirectory() as private:
+            still = png(Path(private) / "face.png")
+            wav = _write_wav(Path(outputs) / "line.wav", 5.0)
+            with mock.patch.object(lipsync_tool, "_lipsync_variant", return_value=_variant(CUDA_REPO)), \
+                    mock.patch("backend_service.mcp_bridge.files.output_roots", return_value=[Path(outputs).resolve()]), \
+                    mock.patch.object(lipsync_tool.STORE, "submit") as submit:
+                with self.assertRaises(ToolError) as caught:
+                    lipsync_tool.make_lipsync_shot(SimpleNamespace(request=None, app=None),
+                                                   {"prompt": "sings", "start_image": str(still), "audio": str(wav)})
+            submit.assert_not_called()
+        self.assertIn("upload", str(caught.exception))
+
 
 class StoryboardVocalTests(StoryboardRouteCase):
     def test_a_shot_takes_a_vocal_and_loses_it_again(self) -> None:

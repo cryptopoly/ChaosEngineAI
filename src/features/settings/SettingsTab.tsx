@@ -617,6 +617,13 @@ export function SettingsTab({
               </div>
             </div>
           ))}
+          {(settingsDraft.remoteProviders ?? []).length > 0 ? (
+            <div className="button-row">
+              <button className="primary-button" type="button" onClick={() => void onSaveSettings()}>
+                {t("settingsTab.providers.saveButton", { defaultValue: "Save settings" })}
+              </button>
+            </div>
+          ) : null}
         </div>
       </Panel>
 

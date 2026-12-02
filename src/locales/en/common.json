@@ -1067,6 +1067,7 @@
       "title": "Remote Providers",
       "subtitle": "Use a cloud API that speaks the OpenAI format when no local model is loaded. Keys are stored on this computer, in your user profile (secrets.json), not in the data folder.",
       "addButton": "+ Add Provider",
+      "saveButton": "Save settings",
       "emptyState": "No remote providers configured. Add one to use cloud models as a fallback.",
       "labelField": "Label",
       "modelField": "Model name",

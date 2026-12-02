@@ -1438,3 +1438,72 @@ class LlamaStartupReviewTests(unittest.TestCase):
             self.assertEqual(retry[retry.index("--cache-type-k") + 1], "f16")
             self.assertEqual(retry[retry.index("--fit") + 1], "on" if fit else "off")
             self.assertEqual(loaded.fitModelInMemory, fit)
+
+    def test_cancel_stops_the_f16_retry(self):
+        import threading
+
+        abort = threading.Event()
+
+        def killed_by_cancel():
+            abort.set()  # the controller's cancel killed the server mid-start
+            raise RuntimeError("llama.cpp server exited")
+
+        engine, result, popen = self._load(fit=True, wait_side_effect=killed_by_cancel, abort_event=abort)
+        self.assertIsInstance(result, RuntimeError)
+        self.assertIn("cancelled", str(result))
+        self.assertEqual(popen.call_count, 1)
+        self.assertIsNone(engine.loaded_model)
+
+    def test_cancel_after_the_server_came_up_stops_it(self):
+        import threading
+
+        abort = threading.Event()
+        engine, result, popen = self._load(fit=True, wait_side_effect=lambda: abort.set(), abort_event=abort)
+        self.assertIsInstance(result, RuntimeError)
+        self.assertEqual(popen.call_count, 1)
+        self.assertIsNone(engine.process)
+        self.assertIsNone(engine.loaded_model)
+
+
+class ControllerCancelledLoadTests(unittest.TestCase):
+    def test_a_load_cancelled_as_the_engine_finishes_is_unloaded(self):
+        with mock.patch("backend_service.inference.get_backend_capabilities", return_value=_review_capabilities()):
+            controller = RuntimeController()
+        engine = DummyEngine("A")
+        original_load = engine.load_model
+
+        def load_then_cancel(**kwargs):
+            info = original_load(**kwargs)
+            controller._load_aborted.set()
+            return info
+
+        engine.load_model = load_then_cancel
+        controller._select_engine = mock.Mock(return_value=engine)
+        with self.assertRaisesRegex(RuntimeError, "cancelled"):
+            controller.load_model(
+                model_ref="m", model_name="m", source="catalog", backend="auto", path=None, runtime_target="m",
+                cache_strategy="native", cache_bits=0, fp16_layers=0, fused_attention=False,
+                fit_model_in_memory=True, context_tokens=8192,
+            )
+        self.assertEqual(engine.unload_calls, 1)
+        self.assertIsNone(controller.loaded_model)
+
+    def test_the_llama_engine_gets_the_abort_signal(self):
+        with mock.patch("backend_service.inference.get_backend_capabilities", return_value=_review_capabilities()):
+            controller = RuntimeController()
+        engine = LlamaCppEngine(_review_capabilities())
+        seen = {}
+
+        def fake_load(**kwargs):
+            seen.update(kwargs)
+            raise RuntimeError("boom")
+
+        engine.load_model = fake_load
+        controller._select_engine = mock.Mock(return_value=engine)
+        with self.assertRaises(RuntimeError):
+            controller.load_model(
+                model_ref="m", model_name="m", source="catalog", backend="llama.cpp", path=None,
+                runtime_target="org/m-GGUF", cache_strategy="native", cache_bits=0, fp16_layers=0,
+                fused_attention=False, fit_model_in_memory=True, context_tokens=8192,
+            )
+        self.assertIs(seen["abort_event"], controller._load_aborted)

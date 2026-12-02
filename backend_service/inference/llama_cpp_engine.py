@@ -42,7 +42,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from threading import RLock
+from threading import Event, RLock
 from typing import Any
 
 from backend_service.inference._constants import (
@@ -956,7 +956,13 @@ class LlamaCppEngine(BaseInferenceEngine):
         tree_budget: int = 0,
         progress_callback: Callable[[dict[str, Any]], None] | None = None,
         moe_cpu_layers: int | None = None,
+        abort_event: Event | None = None,
     ) -> LoadedModelInfo:
+        """Start llama-server, retrying at f16 when a quantized cache fails.
+
+        ``abort_event`` is set by the controller when the user cancels or a newer load replaces this one: the
+        retry chain stops there instead of starting the f16 fallback for a load nobody wants any more.
+        """
         if not self.capabilities.ggufAvailable:
             raise RuntimeError("llama.cpp support is unavailable on this machine.")
 
@@ -1009,7 +1015,13 @@ class LlamaCppEngine(BaseInferenceEngine):
         last_error: str | None = None
 
         attempt_mmproj_path: str | None = None
+        def _check_abort() -> None:
+            if abort_event is not None and abort_event.is_set():
+                self._cleanup_process()
+                raise RuntimeError("Model load cancelled.")
+
         for strategy_id, fit_enabled, is_fallback in attempts:
+            _check_abort()
             strategy = _strategy_registry.get(strategy_id) or _strategy_registry.default()
             command, attempt_note, prevalidation_fallback, attempt_mmproj_path = self._build_command(
                 path=path,
@@ -1041,6 +1053,7 @@ class LlamaCppEngine(BaseInferenceEngine):
 
             try:
                 self._wait_for_server()
+                _check_abort()
                 runtime_note = attempt_note
                 actual_strategy = "native" if prevalidation_fallback else strategy_id
                 # Native at f16 after a refused / unsupported / failed quantized cache.
@@ -1064,6 +1077,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                         strategy.label(cache_bits, 0) if strategy_id == "native" else strategy.name
                     )
                 self._cleanup_process()
+                _check_abort()
         else:
             raise RuntimeError(last_error or "llama.cpp server failed to start.")
 

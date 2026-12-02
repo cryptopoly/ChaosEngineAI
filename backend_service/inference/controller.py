@@ -1254,6 +1254,8 @@ class RuntimeController:
         if isinstance(self.engine, LlamaCppEngine):
             # Only the llama.cpp engine keeps mixture-of-experts weights in system RAM (FU-550).
             _load_kwargs["moe_cpu_layers"] = moe_cpu_layers
+            # Its f16 retry would otherwise start after a cancel killed the first server.
+            _load_kwargs["abort_event"] = self._load_aborted
         try:
             loaded = self.engine.load_model(**_load_kwargs)
         except RuntimeError as _startup_exc:
@@ -1304,6 +1306,19 @@ class RuntimeController:
             self._loading_log_tail = []
             self.prune_stale_backend_children()
             raise
+
+        if self._load_aborted.is_set():
+            # Cancelled after the engine finished starting: do not leave the unwanted model loaded.
+            try:
+                self.engine.unload_model()
+            except Exception:  # noqa: BLE001
+                pass
+            self.loaded_model = None
+            self.runtime_note = None
+            self._loading_progress = None
+            self._loading_log_tail = []
+            self.prune_stale_backend_children()
+            raise RuntimeError("Model load cancelled.")
 
         self.loaded_model = loaded
         self.runtime_note = loaded.runtimeNote

@@ -527,8 +527,11 @@ def _run_install() -> None:
                                f"{sys.version_info[0]}.{sys.version_info[1]}.")
         for folder in (checkpoints_dir(), library_dir(), tmp_dir()):
             folder.mkdir(parents=True, exist_ok=True)
-        if venv_python().exists():
-            # Resume, or adopt a venv that already works: nothing is installed when it imports.
+        marker = read_marker()
+        # An environment built for another commit (or with no marker at all) still imports, so only skip pip
+        # when the marker names this one (as the sounds pack does, FU-646).
+        if venv_python().exists() and marker is not None and marker.get("ref") == ACE_REF:
+            # Resume a venv already built for this commit: nothing is installed when it imports.
             _set_phase("verifying")
             try:
                 _write_marker(_verify())
@@ -557,7 +560,7 @@ def _run_install() -> None:
         _run(requirements_command())
 
         _set_phase("installing-engine")
-        _run([str(venv_python()), "-m", "pip", "install", "--no-deps", ACE_ARCHIVE])
+        _run([str(venv_python()), "-m", "pip", "install", "--no-deps", "--force-reinstall", ACE_ARCHIVE])
 
         _set_phase("verifying")
         _write_marker(_verify())

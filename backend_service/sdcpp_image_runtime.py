@@ -406,6 +406,8 @@ class SdCppImageEngine:
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
         )
 
@@ -439,8 +441,10 @@ class SdCppImageEngine:
                     raise GenerationCancelled("Image generation cancelled by user")
 
             rc = proc.wait()
-        except KeyboardInterrupt:
-            proc.terminate()
+        except BaseException:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
             raise
 
         if rc != 0:

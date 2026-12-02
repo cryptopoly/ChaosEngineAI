@@ -166,6 +166,27 @@ def locked_torch_files(extras_dir: Path) -> list[str]:
     return locked
 
 
+def locked_torchvision_files(extras_dir: Path) -> list[str]:
+    """Windows: the ``torchvision`` extension modules (``*.pyd``) a running process has loaded (names, at most 8).
+
+    Same write-handle probe as ``locked_torch_files``: a forced reinstall over a loaded ``_C.pyd`` fails halfway
+    and leaves torchvision partly deleted.
+    """
+    package = extras_dir / "torchvision"
+    if sys.platform != "win32" or not package.is_dir():
+        return []
+    locked: list[str] = []
+    for pyd in package.rglob("*.pyd"):
+        try:
+            with open(pyd, "r+b"):
+                pass
+        except OSError:
+            locked.append(pyd.name)
+            if len(locked) >= 8:
+                break
+    return locked
+
+
 def _purge_stale_torch_from_extras(extras_dir: Path) -> list[str]:
     """Remove torch and its NVIDIA runtime deps from the extras dir.
 

@@ -73,6 +73,22 @@ class GpuPinTests(unittest.TestCase):
             _install_torch_walking_indexes("python", Path("extras"), state)
         self.assertEqual(calls[-1], (f"torchvision=={pins.TORCHVISION_PIN}", "a", ["--force-reinstall", "--no-deps"]))
 
+    def test_torchvision_matches_only_the_exact_installed_pin(self):
+        import tempfile
+
+        spec = f"torchvision=={pins.TORCHVISION_PIN}"
+        with tempfile.TemporaryDirectory() as tmp:
+            extras = Path(tmp)
+            self.assertFalse(pins.torchvision_matches(extras, spec))  # nothing installed
+            (extras / f"torchvision-{pins.TORCHVISION_PIN}+cu134.dist-info").mkdir()
+            self.assertFalse(pins.torchvision_matches(extras, spec))  # dist-info without the package
+            (extras / "torchvision").mkdir()
+            self.assertTrue(pins.torchvision_matches(extras, spec))
+            self.assertFalse(pins.torchvision_matches(extras, "torchvision==0.29.*"))
+            self.assertFalse(pins.torchvision_matches(extras, "torchvision"))
+            (extras / "torchvision-0.20.0.dist-info").mkdir()
+            self.assertFalse(pins.torchvision_matches(extras, spec))  # a stale second dist-info
+
     def test_an_upgrade_stops_at_the_tested_torch(self):
         with mock.patch.object(pins.sys, "platform", "win32"):
             self.assertEqual(pins.cap_to_tested_torch("2.99.0+cu134", "3.12.9"), f"{pins.TORCH_PIN}+cu134")

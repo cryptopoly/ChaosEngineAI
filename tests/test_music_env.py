@@ -293,7 +293,7 @@ class InstallJobTests(_EnvBox):
         joined = [" ".join(c) for c in commands]
         self.assertIn("-m venv", joined[0])
         self.assertTrue(any("-r " + str(music_env.REQUIREMENTS) in c for c in joined))
-        self.assertTrue(any("--no-deps " + music_env.ACE_ARCHIVE in c for c in joined))
+        self.assertTrue(any("--no-deps --force-reinstall " + music_env.ACE_ARCHIVE in c for c in joined))
         self.assertIn(music_env.ACE_REF, music_env.ACE_ARCHIVE)
         self.assertTrue(music_env.is_installed())
         for folder in ("checkpoints", "library", "tmp"):
@@ -303,6 +303,8 @@ class InstallJobTests(_EnvBox):
         python = music_env.venv_python()
         python.parent.mkdir(parents=True)
         python.write_text("")
+        self.data.mkdir(parents=True, exist_ok=True)
+        (self.data / "music-pack.json").write_text(json.dumps({"ref": music_env.ACE_REF}))
         commands: list[list[str]] = []
         with self._lane(), mock.patch.object(music_env, "_run", side_effect=lambda c: commands.append(c) or '{"torch": "x"}'):
             music_env.start_install()
@@ -310,6 +312,32 @@ class InstallJobTests(_EnvBox):
         self.assertEqual(status["phase"], "done")
         self.assertEqual(len(commands), 1)  # the import check only: no pip, nothing written into the venv
         self.assertEqual(commands[0][2], "-c")
+
+    def _install_over_existing_venv(self, marker: dict | None) -> list[str]:
+        python = music_env.venv_python()
+        python.parent.mkdir(parents=True)
+        python.write_text("")
+        if marker is not None:
+            self.data.mkdir(parents=True, exist_ok=True)
+            (self.data / "music-pack.json").write_text(json.dumps(marker))
+        commands: list[list[str]] = []
+        with self._lane(), mock.patch.object(
+            music_env, "_run", side_effect=lambda c: commands.append(c) or '{"torch": "x"}',
+        ), mock.patch.object(music_env.shutil, "disk_usage", return_value=mock.Mock(free=1e12)):
+            music_env.start_install()
+            status = self._wait()
+        self.assertEqual(status["phase"], "done", status)
+        return [" ".join(c) for c in commands]
+
+    def test_a_venv_for_another_commit_is_reinstalled(self) -> None:
+        """It still imports, so the verify shortcut would keep the old ACE-Step (same rule as the sounds pack)."""
+        joined = self._install_over_existing_venv({"ref": "old"})
+        self.assertTrue(any("--no-deps --force-reinstall " + music_env.ACE_ARCHIVE in c for c in joined))
+
+    def test_a_venv_without_a_marker_is_reinstalled(self) -> None:
+        joined = self._install_over_existing_venv(None)
+        self.assertTrue(any("-r " + str(music_env.REQUIREMENTS) in c for c in joined))
+        self.assertTrue(any(music_env.ACE_ARCHIVE in c for c in joined))
 
     def test_off_apple_silicon_the_install_explains_and_stops(self) -> None:
         with self._lane("unsupported"), mock.patch.object(music_env, "_run") as run:

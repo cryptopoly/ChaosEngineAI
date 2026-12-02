@@ -557,6 +557,26 @@ class SetupRouteTests(unittest.TestCase):
         # pass 2 fills in any missing transitive deps, then torchvision.
         self.assertEqual(len(body["attempts"]), 1)
         self.assertEqual(mock_run.call_count, 3)
+        self.assertTrue(body["torchvisionOk"])
+        self.assertEqual(body["failedPackages"], [])
+
+    def test_install_cuda_torch_surfaces_failed_torchvision(self):
+        """torch lands but torchvision does not: the result must say so instead of a clean success."""
+        call_results = [
+            mock.Mock(returncode=0, stdout="Successfully installed torch", stderr=""),
+            mock.Mock(returncode=0, stdout="Requirement already satisfied", stderr=""),
+            mock.Mock(returncode=1, stdout="", stderr="ERROR: torchvision failed"),
+        ]
+        sp_patch, purge_patch, extras_patch = self._patch_cuda_helpers()
+        with sp_patch, purge_patch, extras_patch, mock.patch(
+            "backend_service.routes.setup.cuda_torch._read_python_version", return_value="3.12.5"
+        ):
+            with mock.patch("backend_service.routes.setup._install_helpers.subprocess.run", side_effect=call_results):
+                resp = self.client.post("/api/setup/install-cuda-torch", json={})
+        body = resp.json()
+        self.assertTrue(body["ok"])
+        self.assertFalse(body["torchvisionOk"])
+        self.assertEqual(body["failedPackages"], ["torchvision"])
 
     def test_install_cuda_torch_targets_extras_directory(self):
         """Install must land in the extras site-packages dir, not the venv.
@@ -1218,6 +1238,100 @@ class InstallGpuBundleTests(unittest.TestCase):
             (f"torchvision=={TORCHVISION_PIN}", "https://download.pytorch.org/whl/cu134"), pip_calls,
         )
         self.assertFalse([spec for spec, _ in pip_calls if spec.startswith("torch==") or spec.startswith("torch>")])
+
+    def _run_bundle_with_current_torch(self, fake_pip, *, platform_override: str = "linux") -> dict:
+        """Run the bundle with the tested CUDA torch already in extras (the fast path) and return the final status."""
+        from backend_service.routes.setup import _install_helpers
+        from backend_service.routes.setup._gpu_pins import TORCH_PIN
+
+        with mock.patch(
+            "backend_service.routes.setup.gpu_bundle._find_installed_torch_version",
+            return_value=f"{TORCH_PIN}+cu134",
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._install_torch_walking_indexes",
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._purge_stale_torch_from_extras",
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._run_pip_install", side_effect=fake_pip,
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._verify_cuda", return_value=(True, "cuda_available=true"),
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._free_bytes", return_value=100_000_000_000,
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._read_python_version", return_value="3.12.10",
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle.platform.system", return_value="Linux",
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle.platform.machine", return_value="x86_64",
+        ), mock.patch("backend_service.routes.setup._gpu_pins.sys.platform", "win32"), \
+                mock.patch.object(_install_helpers.sys, "platform", platform_override):
+            self.client.post("/api/setup/install-gpu-bundle", json={})
+            import time as _time
+            deadline = _time.time() + 5.0
+            while _time.time() < deadline:
+                status = self.client.get("/api/setup/install-gpu-bundle/status").json()
+                if status["done"]:
+                    break
+                _time.sleep(0.05)
+        return status
+
+    def _write_torchvision(self, version: str) -> Path:
+        package = self.extras_dir / "torchvision"
+        package.mkdir(parents=True, exist_ok=True)
+        (self.extras_dir / f"torchvision-{version}.dist-info").mkdir(parents=True, exist_ok=True)
+        return package
+
+    def test_failed_torchvision_is_reported_not_success(self):
+        """A torchvision row with ok False must not end in a clean "GPU support installed"."""
+        def fake_pip(_python, spec, _target, _index, _flags):
+            if spec.startswith("torchvision"):
+                return False, "ERROR: torchvision failed"
+            return True, f"Successfully installed {spec}"
+
+        status = self._run_bundle_with_current_torch(fake_pip)
+        self.assertEqual(status["phase"], "done")
+        self.assertIn("torchvision", status["message"])
+        self.assertIn("failed", status["message"])
+
+    def test_matching_torchvision_is_not_reinstalled(self):
+        from backend_service.routes.setup._gpu_pins import TORCHVISION_PIN
+
+        self._write_torchvision(f"{TORCHVISION_PIN}+cu134")
+        specs: list[str] = []
+
+        def fake_pip(_python, spec, _target, _index, _flags):
+            specs.append(spec)
+            return True, f"Successfully installed {spec}"
+
+        status = self._run_bundle_with_current_torch(fake_pip)
+        self.assertEqual(status["phase"], "done")
+        self.assertFalse([s for s in specs if s.startswith("torchvision")])
+        rows = [a for a in status["attempts"] if a.get("phase") == "torchvision"]
+        self.assertTrue(rows and rows[-1]["ok"])
+        self.assertNotIn("failed", status["message"])
+
+    def test_locked_torchvision_stops_with_restart_message(self):
+        """An older torchvision whose ``_C.pyd`` the backend has loaded: stop before pip touches it."""
+        import os
+        import stat
+
+        package = self._write_torchvision("0.20.0")
+        pyd = package / "_C.pyd"
+        pyd.write_bytes(b"x")
+        os.chmod(pyd, stat.S_IREAD)
+        self.addCleanup(lambda: os.chmod(pyd, stat.S_IWRITE | stat.S_IREAD) if pyd.exists() else None)
+        specs: list[str] = []
+
+        def fake_pip(_python, spec, _target, _index, _flags):
+            specs.append(spec)
+            return True, "ok"
+
+        status = self._run_bundle_with_current_torch(fake_pip, platform_override="win32")
+        self.assertEqual(status["phase"], "error")
+        self.assertIn("Restart Backend", status["error"])
+        self.assertIn("torchvision", status["error"])
+        self.assertEqual(specs, [])
+        self.assertTrue(pyd.exists())
 
     def test_start_install_repairs_cpu_torch_after_dependency_clobber(self):
         """A ``+cpu`` local version is still a clobber and must be repaired."""

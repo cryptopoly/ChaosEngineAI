@@ -479,13 +479,15 @@ class SdCppVideoEngine:
         we poll ``VIDEO_PROGRESS.is_cancelled()`` per stdout line and
         terminate the child if a cancel comes in mid-run.
         """
-        from backend_service.progress import VIDEO_PROGRESS
+        from backend_service.progress import VIDEO_PROGRESS, GenerationCancelled
 
         proc = subprocess.Popen(
             args,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
         )
 
@@ -511,11 +513,13 @@ class SdCppVideoEngine:
                         proc.wait(timeout=5)
                     except subprocess.TimeoutExpired:
                         proc.kill()
-                    raise RuntimeError("sd.cpp generation cancelled by user.")
+                    raise GenerationCancelled("Video generation cancelled by user")
 
             rc = proc.wait()
-        except KeyboardInterrupt:
-            proc.terminate()
+        except BaseException:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
             raise
 
         if rc != 0:

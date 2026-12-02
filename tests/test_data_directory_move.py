@@ -51,6 +51,8 @@ class DataDirectoryMoveTests(unittest.TestCase):
         self.assertTrue((new / "html-challenges" / "c1" / "manifest.json").is_file())
         self.assertTrue((new / "storyboards" / "p1" / "project.json").is_file())
         self.assertTrue((new / "storyboards" / "p1" / "history" / "00000001.json").is_file())
+        # project.json points into media/ by relative path, so a project moved without it breaks (D0170).
+        self.assertEqual((new / "storyboards" / "p1" / "media" / "audio" / "a.wav").read_text(encoding="utf-8"), "audio")
         for folder in ("documents/", "workspaces/", "html-challenges/", "storyboards/"):
             self.assertIn(folder, summary["copied"])
 
@@ -60,11 +62,11 @@ class DataDirectoryMoveTests(unittest.TestCase):
         for name in ("secrets.json", "agent_access.json", "library_cache.json"):
             self.assertFalse((new / name).exists(), name)
         for rel in ("images", "videos", "imported-models", "agent-inbox",
-                    "storyboards/p1/media", "storyboards/p1/cache", "storyboards/p1/exports"):
+                    "storyboards/p1/cache", "storyboards/p1/exports"):
             self.assertFalse((new / rel).exists(), rel)
         expected = {str(self.old.resolve() / rel) for rel in (
             "images", "videos", "imported-models", "agent-inbox",
-            "storyboards/p1/media", "storyboards/p1/cache", "storyboards/p1/exports",
+            "storyboards/p1/cache", "storyboards/p1/exports",
         )}
         self.assertEqual(set(map(str, (Path(p) for p in summary["leftBehind"]))), expected)
 

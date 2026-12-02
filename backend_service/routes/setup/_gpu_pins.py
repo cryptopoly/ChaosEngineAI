@@ -56,6 +56,22 @@ def torchvision_spec(torch_version: str | None) -> str:
     return f"torchvision==0.{release[1] + 15}.*"
 
 
+def torchvision_matches(extras_dir: Path, spec: str) -> bool:
+    """True when ``extras_dir`` already holds the exact torchvision ``spec`` pins (``torchvision==X``).
+
+    Every ``torchvision-*.dist-info`` there must carry that version (pip ``--target`` can leave an old one
+    behind) and the package folder must exist. A spec without an exact version never matches.
+    """
+    name, sep, wanted = spec.partition("==")
+    if name != "torchvision" or not sep or "*" in wanted or not (extras_dir / "torchvision").is_dir():
+        return False
+    versions = [
+        entry.name[len("torchvision-"):-len(".dist-info")]
+        for entry in extras_dir.glob("torchvision-*.dist-info")
+    ]
+    return bool(versions) and all(_release(v) == _release(wanted) for v in versions)
+
+
 def install_torchvision(run_pip: Any, python: str, extras_dir: Path, index_url: str, torch_version: str | None) -> dict:
     """Put the matching torchvision beside torch, from the same index, and return the attempt row.
 

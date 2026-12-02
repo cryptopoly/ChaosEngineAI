@@ -798,7 +798,8 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
             # users who want the un-distilled quality ceiling.
             {
                 "id": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers-causvid",
-                "licence": licences.APACHE_2_0,
+                # The fused CausVid LoRA is CC BY-NC 4.0, so the row as a whole is non-commercial.
+                "licence": licences.CC_BY_NC_4_0,
                 "familyId": "wan-2-1",
                 "name": "Wan 2.1 T2V 1.3B · CausVid (4-step)",
                 "provider": "Alibaba · CausVid (Kijai)",
@@ -832,7 +833,8 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
             },
             {
                 "id": "Wan-AI/Wan2.1-T2V-14B-Diffusers-causvid",
-                "licence": licences.APACHE_2_0,
+                # The fused CausVid LoRA is CC BY-NC 4.0, so the row as a whole is non-commercial.
+                "licence": licences.CC_BY_NC_4_0,
                 "familyId": "wan-2-1",
                 "name": "Wan 2.1 T2V 14B · CausVid (4-step)",
                 "provider": "Alibaba · CausVid (Kijai)",

@@ -35,12 +35,15 @@ from backend_service.routes.setup._gpu_pins import (
     install_torchvision,
     pins_apply,
     torch_specs,
+    torchvision_matches,
+    torchvision_spec,
 )
 
 from backend_service.routes.setup._install_helpers import (
     _CUDA_TORCH_INDEXES,
     cuda_torch_indexes,
     locked_torch_files,
+    locked_torchvision_files,
     _all_attempts_lack_wheel,
     _cleanup_mlx_video_shadow_metadata,
     _extras_site_packages,
@@ -404,13 +407,30 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
             state.package_current = "torch"
             state.percent = 0.0
             index_url = "https://download.pytorch.org/whl/" + current_torch[1]
-            state.message = f"torch {current_torch[0]} is already installed, adding torchvision"
             state.attempts.append({
                 "package": "torch", "ok": True,
                 "output": f"torch {current_torch[0]} is already installed; not downloaded again",
             })
-            state.attempts.append(install_torchvision(
-                _run_pip_install, python, extras_dir, index_url, current_torch[0]))
+            vision_spec = torchvision_spec(current_torch[0])
+            if torchvision_matches(extras_dir, vision_spec):
+                # A forced reinstall over a torchvision this backend has loaded fails on Windows and
+                # half-deletes it, so leave a matching one alone.
+                state.message = f"torch {current_torch[0]} and {vision_spec} are already installed"
+                state.attempts.append({
+                    "indexUrl": index_url, "phase": "torchvision", "package": vision_spec, "ok": True,
+                    "output": f"{vision_spec} is already installed; not reinstalled",
+                })
+            else:
+                locked = locked_torchvision_files(extras_dir)
+                if locked:
+                    raise RuntimeError(
+                        "torchvision is loaded by the running backend (" + ", ".join(locked[:3]) + "), so its "
+                        "files cannot be replaced and nothing was changed. Click Restart Backend, wait for it "
+                        "to come back online, then click Install GPU runtime again."
+                    )
+                state.message = f"torch {current_torch[0]} is already installed, adding torchvision"
+                state.attempts.append(install_torchvision(
+                    _run_pip_install, python, extras_dir, index_url, current_torch[0]))
             ok = True
         else:
             # Package 1: torch (walks CUDA indexes).
@@ -440,6 +460,9 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
                 f"firewall, or proxy settings. Last pip output: {tail_blob or '(empty)'}"
             )
         state.index_url_used = index_url
+        vision_rows = [a for a in state.attempts if a.get("phase") == "torchvision"]
+        if vision_rows and not vision_rows[-1].get("ok"):
+            non_fatal_failures.append("torchvision")
 
         # Pin torch in a constraints file so the follow-up packages
         # (diffusers, transformers, etc.) can't cause pip to swap the

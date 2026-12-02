@@ -349,6 +349,48 @@ class SdCppEngineGenerateTests(unittest.TestCase):
                 )
         self.assertIn("output file", str(ctx.exception).lower())
 
+    def test_run_subprocess_decodes_utf8_with_replacement(self):
+        engine = SdCppVideoEngine()
+        mock_proc = MagicMock()
+        mock_proc.stdout = iter([])
+        mock_proc.wait.return_value = 1
+        with patch(
+            "backend_service.sdcpp_video_runtime.subprocess.Popen",
+            return_value=mock_proc,
+        ) as mock_popen, patch(
+            "backend_service.progress.VIDEO_PROGRESS.is_cancelled", return_value=False
+        ):
+            with self.assertRaises(RuntimeError):
+                engine._run_subprocess(
+                    args=["/tmp/sd"],
+                    config=_make_config(),
+                    output_path=Path("/tmp/never.mp4"),
+                )
+        kwargs = mock_popen.call_args.kwargs
+        self.assertEqual(kwargs.get("encoding"), "utf-8")
+        self.assertEqual(kwargs.get("errors"), "replace")
+
+    def test_run_subprocess_kills_child_on_unexpected_error(self):
+        engine = SdCppVideoEngine()
+        mock_proc = MagicMock()
+        mock_proc.stdout = iter(["[INFO] step 1/4\n"])
+        mock_proc.poll.return_value = None
+        with patch(
+            "backend_service.sdcpp_video_runtime.subprocess.Popen",
+            return_value=mock_proc,
+        ), patch(
+            "backend_service.progress.VIDEO_PROGRESS.set_step", side_effect=ValueError("boom")
+        ), patch(
+            "backend_service.progress.VIDEO_PROGRESS.is_cancelled", return_value=False
+        ):
+            with self.assertRaises(ValueError):
+                engine._run_subprocess(
+                    args=["/tmp/sd"],
+                    config=_make_config(),
+                    output_path=Path("/tmp/never.mp4"),
+                )
+        mock_proc.kill.assert_called_once()
+
     def test_run_subprocess_terminates_on_cancel(self):
         engine = SdCppVideoEngine()
         config = _make_config()
@@ -369,7 +411,9 @@ class SdCppEngineGenerateTests(unittest.TestCase):
                  "backend_service.progress.VIDEO_PROGRESS.is_cancelled",
                  return_value=True,
              ):
-            with self.assertRaises(RuntimeError) as ctx:
+            from backend_service.progress import GenerationCancelled
+
+            with self.assertRaises(GenerationCancelled) as ctx:
                 engine._run_subprocess(
                     args=["/tmp/sd"],
                     config=config,

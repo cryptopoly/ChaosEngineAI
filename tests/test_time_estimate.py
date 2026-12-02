@@ -129,6 +129,29 @@ class CatalogRefTest(unittest.TestCase):
                         catalog = variant.get("estimatedGenerationSecondsCuda", catalog)
                     self.assertEqual(got, round(float(catalog), 1))
 
+    def test_image_fit_sees_the_nvidia_time_on_a_cuda_host(self) -> None:
+        """The fit pass ranks by ``estimatedGenerationSeconds``, so the CUDA override must come first."""
+        from unittest import mock
+
+        from backend_service.helpers import images
+
+        seen: dict[str, float] = {}
+
+        def record(families, _kind, _hardware=None):
+            for family in families:
+                for variant in family.get("variants") or []:
+                    if "estimatedGenerationSecondsCuda" in variant:
+                        seen[variant["id"]] = variant["estimatedGenerationSeconds"]
+            return families
+
+        with mock.patch.object(images, "annotate_fit", side_effect=record), \
+                mock.patch.object(images, "annotate_recommendations", side_effect=lambda f, *_a: f):
+            payload = images._image_model_payloads([], mock.Mock(kind="cuda"))
+        rows = {v["id"]: v for f in payload for v in f.get("variants") or []}
+        self.assertTrue(seen, "no image row carries an NVIDIA time")
+        for variant_id, seconds in seen.items():
+            self.assertEqual(seconds, rows[variant_id]["estimatedGenerationSecondsCuda"], variant_id)
+
     def test_payloads_carry_the_ref(self) -> None:
         from unittest import mock
 

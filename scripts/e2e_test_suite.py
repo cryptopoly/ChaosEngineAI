@@ -540,6 +540,8 @@ def phase_0(cap: Capability) -> PhaseResult:
             "gemma-4": 14, "qwen-3-6": 13,
             # 2026-11-23: Inkling 2 Mini UD-Q4_K_M (FU-540).
             "inkling-2": 1,
+            # 2026-12-02: NVIDIA's 24 GB Bolt (74B-A9B) and OpenAI's gpt-oss (GGUF 20B/120B plus MLX 20B/120B).
+            "nemotron-3-5-bolt-74b": 1, "gpt-oss": 4,
         }
         missing = []
         for fid, min_variants in expected.items():
@@ -571,6 +573,7 @@ def phase_0(cap: Capability) -> PhaseResult:
             "unsloth/Mistral-Large-3-675B-Instruct-2512-GGUF",
             "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB", "ggml-org/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
             "ibm-granite/granite-switch-4.1-8b-GGUF", "ibm-granite/granite-switch-4.1-30b-GGUF",
+            "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF", "ggml-org/gpt-oss-20b-GGUF", "ggml-org/gpt-oss-120b-GGUF",
         )
         unpinned = [repo for repo in must_pin if not (variants.get(repo) or {}).get("ggufFile")]
         if unpinned:

@@ -7,13 +7,10 @@ and supplies a platform-aware upgrade command the UI can surface as a
 one-click action or copy-to-clipboard hint.
 
 We deliberately don't ship a background-job installer here (yet). The
-upgrade path is platform-specific and best owned by the OS package
-manager: ``brew upgrade llama.cpp`` on macOS, ``apt`` / ``pacman`` /
-ggml-org tarball on Linux, MSYS / scoop / tarball on Windows. Trying
-to wrap all of those in a "click to update" button is a footgun until
-we vendor our own llama.cpp build (planned for v1.0). For now this
-endpoint is read-only: tell the user exactly what to run, and let them
-run it.
+upgrade path on macOS is ``brew upgrade llama.cpp``.
+On Linux and Windows the app ships its own llama-server and installs the
+NVIDIA CUDA build itself, so the hint there points at the app's Install
+button. This endpoint stays read-only.
 """
 
 from __future__ import annotations
@@ -119,27 +116,17 @@ def _upgrade_command() -> dict[str, Any]:
                 "cmake --build build --target llama-server"
             ),
         }
-    if system == "Linux":
+    if system in ("Linux", "Windows"):
+        # ChaosEngineAI ships llama-server in its bundle and installs the NVIDIA CUDA build itself.
         return {
-            "platform": "Linux",
-            "manager": "tarball",
-            "command": (
-                "curl -L https://github.com/ggml-org/llama.cpp/releases/latest/"
-                "download/llama-bin-linux-x64.tar.gz | tar xz -C ~/.chaosengine/bin/"
-            ),
-            "manualInstall": "Build from source: cmake -B build && cmake --build build --target llama-server",
-            "note": "Pre-built tarballs ship from the ggml-org releases page within hours of a tag cut.",
-        }
-    if system == "Windows":
-        return {
-            "platform": "Windows",
-            "manager": "scoop",
-            "command": "scoop update llama.cpp",
+            "platform": system,
+            "manager": "chaosengine",
+            "command": None,
             "manualInstall": (
-                "Download the latest Windows zip from "
-                "https://github.com/ggml-org/llama.cpp/releases/latest"
+                "With an NVIDIA GPU, use Install (or Reinstall) under Settings > Accelerators > "
+                "CUDA llama-server (NVIDIA)."
             ),
-            "note": "Or use winget / chocolatey if you installed via those.",
+            "note": "Otherwise the llama-server bundled with ChaosEngineAI is used, and it updates with the app.",
         }
     return {
         "platform": system,
@@ -163,8 +150,8 @@ def llama_server_status() -> dict[str, Any]:
             "supportsDraftMtp": False,
             "upgrade": _upgrade_command(),
             "message": (
-                "llama-server not found on PATH or in /opt/homebrew/bin/. "
-                "Install it to enable GGUF generation + MTP speculative decoding."
+                "llama-server was not found. Install it to enable GGUF generation + MTP speculative "
+                "decoding (see upgrade.manualInstall)."
             ),
         }
 

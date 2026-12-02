@@ -59,13 +59,21 @@ def _music_row(variant: dict[str, Any]) -> dict[str, Any]:
 
 
 def _licence_hints(family: dict[str, Any], variant: dict[str, Any]) -> dict[str, Any]:
-    """The catalog has no licence field; read the family badges and the variant note."""
-    text = f"{variant.get('note') or ''} {family.get('description') or ''}".lower()
-    badges = [str(b).lower() for b in family.get("badges") or []]
-    hints = {
-        "gated": "gated" in badges or "gated" in text,
-        "nonCommercial": "non-commercial" in text or "noncommercial" in text,
-    }
+    """Gated and non-commercial, from the variant's licence object (as ``_music_row`` reads it); a row with none
+    falls back to the family badges and the variant note."""
+    licence = variant.get("licence")
+    if isinstance(licence, dict) and licence:
+        hints = {
+            "gated": bool(licence.get("gated")),
+            "nonCommercial": licence.get("commercial") == "no",
+        }
+    else:
+        text = f"{variant.get('note') or ''} {family.get('description') or ''}".lower()
+        badges = [str(b).lower() for b in family.get("badges") or []]
+        hints = {
+            "gated": "gated" in badges or "gated" in text,
+            "nonCommercial": "non-commercial" in text or "noncommercial" in text,
+        }
     if variant.get("territoryGate"):
         # Listed only after the user confirmed the territory statement (D-76); the agent must not offer it elsewhere.
         hints["territoryRestricted"] = True

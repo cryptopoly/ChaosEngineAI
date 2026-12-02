@@ -513,7 +513,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                     "no guidance (steps, guidance and negative prompt do not apply). Gated: accept the licence "
                     "on Hugging Face first, and add a Hugging Face token with read access in Settings. Needs the "
                     "LTX-2.3 MLX engine, installed from the Video Studio. Sizes are multiples of 64. Weights: "
-                    "LTX-2 community licence (free below US$10M annual revenue)."
+                    "LTX-2.x Community License (free commercial use below US$10M annual revenue)."
                 ),
                 # 2026-11-14, M4 Max, each run loads the model: 128.9 and 142.8 s at 768x512 x 97 frames (128 s on
                 # 2026-10-29). Size and length: 77.7 s at 49 frames, 62.7 s at 512x320 x 97, 109.7 / 210.7 s at

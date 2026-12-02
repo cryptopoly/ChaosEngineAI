@@ -119,6 +119,16 @@ def _execute_tool_call(
             elapsed_seconds=0.0,
         )
 
+    damaged = agent_call_repair.mangled_path_error(arguments)
+    if damaged:
+        return ToolCallResult(
+            tool_call_id=call_id,
+            tool_name=tool_name,
+            arguments=arguments,
+            result=damaged,
+            elapsed_seconds=0.0,
+        )
+
     start = time.perf_counter()
     started_ms = int(time.time() * 1000)
     render_as: str | None = None

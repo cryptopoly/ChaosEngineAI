@@ -3,7 +3,7 @@
 What is still to be tested off the Windows 4090 PC before the v0.10.0 tag. One row per check: what, the exact
 command, what a pass looks like, who and when, status. Rows come from
 [mac-regression review](../review/mac-regression-review-2026-11-20.md), [test coverage](../review/test-coverage-2026-11-20.md),
-the UI/UX reviews (`docs/review/ui-ux-v0100-a/`, `-b/`, `voice-v0100/`), FOLLOW_UPS rows that need a Mac or Linux,
+the UI/UX reviews (`screens/review-archive/` in the private ProjectHub), FOLLOW_UPS rows that need a Mac or Linux,
 [E2E_TESTING.md](../E2E_TESTING.md), `progress/plans/windows-handover.md` in the private ProjectHub section 6 and the Build
 Checklist in `CLAUDE.md`.
 

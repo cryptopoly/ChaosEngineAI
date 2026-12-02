@@ -163,6 +163,42 @@ def _lone_backslash(body: str) -> bool:
     return any(m.group(1) is not None for m in _JSON_ESCAPE.finditer(body))
 
 
+_CONTROL_IN_PATH = re.compile(r"[\x08\x09\x0a\x0c\x0d]")
+_DRIVE_START = re.compile(r"^(?:[A-Za-z]:[\\/\x08\x09\x0a\x0c\x0d]|\\\\[^\\])")
+_SHOWN = {"\n": "\\n", "\t": "\\t", "\r": "\\r", "\x08": "\\b", "\x0c": "\\f"}
+
+
+def _mangled_paths(value: Any, found: list[str], depth: int = 0) -> None:
+    if depth > 6:
+        return
+    if isinstance(value, str):
+        if len(value) <= 400 and _DRIVE_START.match(value) and _CONTROL_IN_PATH.search(value):
+            found.append(value)
+    elif isinstance(value, dict):
+        for item in value.values():
+            _mangled_paths(item, found, depth + 1)
+    elif isinstance(value, list):
+        for item in value:
+            _mangled_paths(item, found, depth + 1)
+
+
+def mangled_path_error(arguments: Any) -> str | None:
+    """A friendly refusal when a Windows path in the arguments lost backslashes to JSON escapes (D0168).
+
+    A path like C:, backslash, new, backslash, temp written with single backslashes parses as ``C:`` + a line break + ``ew`` + a tab + ``emp``: valid
+    JSON, wrong path, and a tool would act on the wrong file or fail oddly. Such a path never reaches a tool.
+    """
+    found: list[str] = []
+    _mangled_paths(arguments, found)
+    if not found:
+        return None
+    shown = "".join(_SHOWN.get(ch, ch) for ch in found[0])[:120]
+    return (f"Error: nothing ran, because a path in your call looks damaged (it reads '{shown}'). A backslash in "
+            "JSON starts an escape, so a single backslash in a path turns into a control character. Send the call "
+            "again with every backslash in the path written as two (C:\\\\temp\\\\new), or use forward slashes "
+            "(C:/temp/new).")
+
+
 def _json_reason(text: str, start: int, body_end: int, names: Collection[str], truncated: bool) -> tuple[str | None, str]:
     """(tool name, reason) for the JSON value at ``start`` that the parser did not take."""
     body = text[start:body_end].rstrip()

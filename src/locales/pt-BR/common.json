@@ -1011,6 +1011,12 @@
     "badges": {
       "default": "padrão"
     },
+    "updates": {
+      "title": null,
+      "subtitle": null,
+      "check": null,
+      "checking": null
+    },
     "appearance": {
       "title": "Aparência",
       "subtitle": "Escolha como a barra lateral organiza abas agrupadas. As mudanças são instantâneas e lembradas entre reinicializações.",

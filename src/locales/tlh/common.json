@@ -1011,6 +1011,12 @@
     "badges": {
       "default": "motlh"
     },
+    "updates": {
+      "title": null,
+      "subtitle": null,
+      "check": null,
+      "checking": null
+    },
     "appearance": {
       "title": "chen",
       "subtitle": "chay' 'echlet ghom cha' retlh tetlh yIwIv. SIbI' Qap 'ej taghqa'DI' qawlu'.",

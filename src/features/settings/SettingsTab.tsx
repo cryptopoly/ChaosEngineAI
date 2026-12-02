@@ -13,6 +13,7 @@ import { AccessibilityPanel } from "./AccessibilityPanel";
 import { TermsDialog, TermsOfUsePanel } from "../terms/TermsOfUse";
 import type { TermsSettings } from "../terms/termsLogic";
 import { ModelStoragePanel } from "./ModelStoragePanel";
+import { UpdatesPanel } from "./UpdatesPanel";
 import type { SettingsDraft } from "../../types/chat";
 import type { SidebarMode } from "../../types";
 import type { SystemStats } from "../../types/system";
@@ -277,6 +278,7 @@ export function SettingsTab({
         onCopyText={onCopyText}
       />
       <AccessibilityPanel />
+      <UpdatesPanel />
       <TermsOfUsePanel settings={terms} onRead={() => setReadingTerms(true)} />
       {readingTerms ? <TermsDialog mode="read" onClose={() => setReadingTerms(false)} /> : null}
     </div>

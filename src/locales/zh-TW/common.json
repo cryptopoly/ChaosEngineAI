@@ -1011,6 +1011,12 @@
     "badges": {
       "default": "預設"
     },
+    "updates": {
+      "title": null,
+      "subtitle": null,
+      "check": null,
+      "checking": null
+    },
     "appearance": {
       "title": "外觀",
       "subtitle": "選擇側邊欄如何組織群組分頁。切換立即生效並在重新啟動後保留。",

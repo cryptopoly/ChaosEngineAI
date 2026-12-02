@@ -1011,6 +1011,12 @@
     "badges": {
       "default": "デフォルト"
     },
+    "updates": {
+      "title": null,
+      "subtitle": null,
+      "check": null,
+      "checking": null
+    },
     "appearance": {
       "title": "外観",
       "subtitle": "サイドバーがグループ化されたタブをどのように整理するかを選びます。切り替えは即時で、再起動後も保持されます。",

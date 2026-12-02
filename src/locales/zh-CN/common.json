@@ -1011,6 +1011,12 @@
     "badges": {
       "default": "默认"
     },
+    "updates": {
+      "title": null,
+      "subtitle": null,
+      "check": null,
+      "checking": null
+    },
     "appearance": {
       "title": "外观",
       "subtitle": "选择侧边栏如何组织分组标签页。切换会立即生效，并在重启后保留。",

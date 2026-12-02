@@ -1011,6 +1011,12 @@
     "badges": {
       "default": "predeterminado"
     },
+    "updates": {
+      "title": null,
+      "subtitle": null,
+      "check": null,
+      "checking": null
+    },
     "appearance": {
       "title": "Apariencia",
       "subtitle": "Elige cómo la barra lateral organiza las pestañas agrupadas. Los cambios son inmediatos y se conservan al reiniciar.",

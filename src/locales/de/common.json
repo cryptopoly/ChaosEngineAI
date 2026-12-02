@@ -1011,6 +1011,12 @@
     "badges": {
       "default": "Standard"
     },
+    "updates": {
+      "title": null,
+      "subtitle": null,
+      "check": null,
+      "checking": null
+    },
     "appearance": {
       "title": "Erscheinungsbild",
       "subtitle": "Wähle, wie die Seitenleiste gruppierte Tabs organisiert. Wechsel wirkt sofort und bleibt über Neustarts hinweg erhalten.",

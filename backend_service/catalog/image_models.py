@@ -1477,6 +1477,12 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
 ]
 
 
+# D-76: territory-limited, hidden until the user confirms (and while licence_gate.H3_RELEASED is False).
+from backend_service.catalog.image_minimax_h3 import MINIMAX_H3_IMAGE_FAMILY  # noqa: E402
+
+IMAGE_MODEL_FAMILIES.append(MINIMAX_H3_IMAGE_FAMILY)
+
+
 # Per-model size limits (maxSide / maxPixels / nativeSide) for every variant and tracked seed.
 # The table and its sources live in size_limits.py.
 from backend_service.catalog.size_limits import apply_image_size_limits  # noqa: E402

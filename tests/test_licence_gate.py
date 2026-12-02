@@ -93,7 +93,7 @@ class ReleaseSwitchTests(GateCase):
 
     def test_flipping_the_switch_lists_the_rows_after_confirmation(self):
         with mock.patch.object(licence_gate, "H3_RELEASED", True):
-            self.assertEqual([m["key"] for m in licence_gate.status()["models"]], [KEY])
+            self.assertEqual([m["key"] for m in licence_gate.status()["models"]], [KEY, licence_gate.H3_IMAGE_KEY])
             self.assertNotIn(H3_ID, self.video_payload_ids())
             self.confirm()
             self.assertIn(H3_ID, self.video_payload_ids())

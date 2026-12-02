@@ -10,7 +10,8 @@ Comfy-Org/MiniMax-H3 at 54472221), and the flags from ``docs/minimax_h3.md`` at 
 Nothing here was run: the maintainers are in an excluded territory. Memory is the sum of the weights (estimated),
 and there is no time estimate.
 
-H3-Image is not offered: no row is shipped (the pinned sd.cpp build already carries its support, upstream 32d516c).
+MiniMax-H3-Image is its own row under its own licence key (``catalog/image_minimax_h3.py``); it reuses this row's
+text encoder file.
 """
 
 from __future__ import annotations

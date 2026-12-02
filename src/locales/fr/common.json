@@ -1068,6 +1068,7 @@
       "title": "Fournisseurs distants",
       "subtitle": null,
       "addButton": "+ Ajouter un fournisseur",
+      "saveButton": null,
       "emptyState": "Aucun fournisseur distant configuré. Ajoutez-en un pour utiliser des modèles cloud en repli.",
       "labelField": "Libellé",
       "modelField": "Nom du modèle",

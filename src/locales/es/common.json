@@ -1068,6 +1068,7 @@
       "title": "Proveedores remotos",
       "subtitle": null,
       "addButton": "+ Añadir proveedor",
+      "saveButton": null,
       "emptyState": "Ningún proveedor remoto configurado. Añade uno para usar modelos en la nube como plan de respaldo.",
       "labelField": "Etiqueta",
       "modelField": "Nombre del modelo",

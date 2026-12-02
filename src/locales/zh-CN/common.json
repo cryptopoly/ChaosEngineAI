@@ -1068,6 +1068,7 @@
       "title": "远程提供商",
       "subtitle": null,
       "addButton": "+ 添加提供商",
+      "saveButton": null,
       "emptyState": "尚未配置远程提供商。添加一个以使用云端模型作为回退。",
       "labelField": "标签",
       "modelField": "模型名称",

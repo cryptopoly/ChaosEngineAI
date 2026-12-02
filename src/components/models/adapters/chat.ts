@@ -430,10 +430,11 @@ function isLoaded(
   return refs.includes(variant.repo.toLowerCase()) || refs.includes(variant.id.toLowerCase());
 }
 
-function capabilitiesOf(variant: ModelVariant | null, family: ModelFamily | null): string[] {
+function capabilitiesOf(variant: ModelVariant | null, family: ModelFamily | null, item?: LibraryItem | null): string[] {
   if (!variant) return [];
-  if (variant.capabilities.length > 0) return [...variant.capabilities];
-  return [...(family?.capabilities ?? [])];
+  const capabilities = variant.capabilities.length > 0 ? [...variant.capabilities] : [...(family?.capabilities ?? [])];
+  // A downloaded GGUF reads images only with its projector (mmproj) on disk: no Vision chip without one.
+  return item?.visionProjector === false ? capabilities.filter((c) => c !== "vision" && c !== "multimodal") : capabilities;
 }
 
 function providerFromRepo(repo: string | null): string {
@@ -512,7 +513,7 @@ export function buildChatEntries(
       loaded: isLoaded(ctx.loadedModel, item, variant),
       localPath: item?.path ?? null,
       hostCompatible: isVariantCompatibleWithHost(chatVariantPlatformGate({ backend: displayBackend }), ctx.host),
-      capabilities: capabilitiesOf(variant, family),
+      capabilities: capabilitiesOf(variant, family, item),
       sizeGb: positiveOrNull(sizeGb),
       sizeLabel: sizeLabel(sizeGb),
       memory: { label: ramGb ? `~${ramGb.toFixed(1)} GB` : null, peakGb: ramGb },
@@ -579,7 +580,7 @@ export function buildChatEntries(
       loaded: isLoaded(ctx.loadedModel, item, null),
       localPath: item.path,
       hostCompatible: isVariantCompatibleWithHost(chatVariantPlatformGate({ backend: displayBackend }), ctx.host),
-      capabilities: capabilitiesOf(matched, family),
+      capabilities: capabilitiesOf(matched, family, item),
       sizeGb: positiveOrNull(item.sizeGb),
       sizeLabel: sizeLabel(item.sizeGb),
       memory: { label: ramGb ? `~${ramGb.toFixed(1)} GB` : null, peakGb: ramGb },

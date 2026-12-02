@@ -34,6 +34,9 @@ export function buildLibraryChatOptions(
       const displayFormat = libraryItemFormat(item, matched);
       const displayQuantization = libraryItemQuantization(item, matched);
       const canonicalRepo = matched?.repo ?? inferHfRepoFromLocalPath(item.path);
+      const capabilities = resolveCapabilities(canonicalRepo ?? item.name, matched?.capabilities ?? null);
+      // A GGUF reads images only with its projector (mmproj) on disk: no Vision badge without one.
+      if (item.visionProjector === false) capabilities.supportsVision = false;
       return {
         key: `library:${item.path}`,
         label: item.name,
@@ -54,7 +57,7 @@ export function buildLibraryChatOptions(
         mtpHeads: item.mtpHeads ?? null,
         // Phase 2.11: resolve typed capabilities so the picker can show
         // capability badges per option without re-deriving in each view.
-        capabilities: resolveCapabilities(canonicalRepo ?? item.name, matched?.capabilities ?? null),
+        capabilities,
       };
     })
     .filter((option) =>

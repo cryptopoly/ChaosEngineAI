@@ -362,12 +362,23 @@ class VoiceClientTests(unittest.TestCase):
         self.assertIsNone(self.worker.pid)
 
     @staticmethod
-    def _gone(pid: int, within: float = 10.0) -> bool:
+    def _watch(pid: int):
+        """The child as a process object, taken while it is alive: ``is_running`` then tells it from a new process
+        that was given the same pid (Windows reuses pids within seconds on a busy machine)."""
+        import psutil
+
+        return psutil.Process(pid)
+
+    @staticmethod
+    def _gone(proc, within: float = 10.0) -> bool:
         import psutil
 
         deadline = time.monotonic() + within
         while time.monotonic() < deadline:
-            if not psutil.pid_exists(pid) or psutil.Process(pid).status() == psutil.STATUS_ZOMBIE:
+            try:
+                if not proc.is_running() or proc.status() == psutil.STATUS_ZOMBIE:
+                    return True
+            except psutil.NoSuchProcess:  # it ended between the two calls
                 return True
             time.sleep(0.2)
         return False
@@ -375,15 +386,15 @@ class VoiceClientTests(unittest.TestCase):
     def test_stop_lets_the_worker_clean_up_its_children(self) -> None:
         # RTX 4090 run: Stop left Orpheus's llama-server running, because terminate() (TerminateProcess on
         # Windows) skipped the worker's atexit cleanup. Closing stdin first lets the worker exit on its own.
-        pid = self.worker.request("child")["pid"]
+        child = self._watch(self.worker.request("child")["pid"])
         self.worker.stop()
-        self.assertTrue(self._gone(pid), "the worker's child survived Stop")
+        self.assertTrue(self._gone(child), "the worker's child survived Stop")
 
     def test_a_worker_that_ignores_stdin_still_loses_its_children(self) -> None:
-        pid = self.worker.request("stubborn-child")["pid"]
+        child = self._watch(self.worker.request("stubborn-child")["pid"])
         with mock.patch.object(voice_client, "_GRACEFUL_EXIT_S", 0.5):
             self.worker.stop()
-        self.assertTrue(self._gone(pid), "a forced stop left the worker's child running")
+        self.assertTrue(self._gone(child), "a forced stop left the worker's child running")
 
     def test_not_installed_is_reported(self) -> None:
         self.worker.stop()

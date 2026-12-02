@@ -9,7 +9,8 @@
 //! - **Unix** (Linux + macOS): walk `ps -axo pid,ppid,command` and
 //!   kill anything with `ppid == 1` whose command line matches one of
 //!   our markers (`backend_service.app`, `llama-server*`, `llama-cli`).
-//! - **Windows**: `wmic process` queries filter by command-line
+//! - **Windows**: `Get-CimInstance Win32_Process` queries (Windows
+//!   PowerShell) filter by command-line
 //!   substring or image name, then `tasklist` checks parent liveness
 //!   before `taskkill /F /T` removes the orphan tree.
 //! - **Other** (BSDs, illumos, etc.): no-op.
@@ -99,55 +100,78 @@ pub fn cleanup_orphaned_backends() {
     // we check parent liveness via tasklist rather than relying on a
     // re-parent-to-init signal.
     //
-    // Two separate WMIC queries because the filters don't compose
-    // cleanly in a single `where` clause (commandline LIKE and name=
+    // Two separate WMI queries because the filters don't compose
+    // cleanly in a single WQL `where` clause (CommandLine LIKE and Name=
     // each pull different WMI fields) and the cost of two invocations
     // on startup is tolerable.
     //
     // 1. Python sidecar orphans — matched by commandline containing
     //    `backend_service.app`.
-    sweep_orphans_by_wmic_filter("commandline like '%backend_service.app%'");
+    sweep_orphans_by_wmi_filter("CommandLine LIKE '%backend_service.app%'");
     // 2. llama.cpp binary orphans — matched by image name. Covers both
     //    the standard `llama-server.exe` and the TurboQuant fork at
     //    `llama-server-turbo.exe`, plus `llama-cli.exe` in case a
     //    future feature uses it. These are the big memory hogs when
     //    they leak (the user reported two 28 GB processes surviving
     //    app close).
-    sweep_orphans_by_wmic_filter(
-        "name='llama-server.exe' or name='llama-server-turbo.exe' or name='llama-cli.exe'",
+    sweep_orphans_by_wmi_filter(
+        "Name='llama-server.exe' OR Name='llama-server-turbo.exe' OR Name='llama-cli.exe'",
     );
 }
 
+/// Windows PowerShell from System32, so a `powershell.exe` earlier on PATH is never run.
 #[cfg(windows)]
-fn sweep_orphans_by_wmic_filter(filter: &str) {
-    let output = match Command::new("wmic")
-        .args([
-            "process",
-            "where",
-            filter,
-            "get",
-            "processid,parentprocessid",
-            "/format:csv",
-        ])
+fn windows_powershell() -> std::path::PathBuf {
+    std::env::var_os("SystemRoot")
+        .map(|root| {
+            std::path::PathBuf::from(root)
+                .join("System32")
+                .join("WindowsPowerShell")
+                .join("v1.0")
+                .join("powershell.exe")
+        })
+        .filter(|path| path.is_file())
+        .unwrap_or_else(|| std::path::PathBuf::from("powershell.exe"))
+}
+
+/// `(parent pid, pid)` of every process matching the WQL `filter`, read through `Get-CimInstance Win32_Process`
+/// (`wmic`, used before, is gone from current Windows 11). `None` when PowerShell could not be run.
+#[cfg(windows)]
+fn query_processes(filter: &str) -> Option<Vec<(u32, u32)>> {
+    // The filter is one of our constants and holds only single quotes, so double quotes can wrap it.
+    let script = format!(
+        "Get-CimInstance -ClassName Win32_Process -Filter \"{filter}\" | \
+         ForEach-Object {{ \"$($_.ParentProcessId),$($_.ProcessId)\" }}"
+    );
+    let output = Command::new(windows_powershell())
+        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
         .creation_flags(0x08000000) // CREATE_NO_WINDOW
         .output()
-    {
-        Ok(output) => output,
-        Err(_) => return,
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    Some(parse_process_pairs(&String::from_utf8_lossy(&output.stdout)))
+}
+
+/// Parse `ppid,pid` lines; anything else is skipped.
+#[cfg(windows)]
+fn parse_process_pairs(stdout: &str) -> Vec<(u32, u32)> {
+    stdout
+        .lines()
+        .filter_map(|line| {
+            let (ppid, pid) = line.trim().split_once(',')?;
+            Some((ppid.trim().parse().ok()?, pid.trim().parse().ok()?))
+        })
+        .collect()
+}
+
+#[cfg(windows)]
+fn sweep_orphans_by_wmi_filter(filter: &str) {
+    let Some(processes) = query_processes(filter) else {
+        return;
     };
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    for line in stdout.lines() {
-        let parts: Vec<&str> = line.split(',').collect();
-        // CSV format: Node,ParentProcessId,ProcessId
-        if parts.len() < 3 {
-            continue;
-        }
-        let Ok(ppid) = parts[1].trim().parse::<u32>() else {
-            continue;
-        };
-        let Ok(pid) = parts[2].trim().parse::<u32>() else {
-            continue;
-        };
+    for (ppid, pid) in processes {
         // Check if parent is still running. If tasklist itself fails
         // (Windows Defender hook, permissions, etc.) we conservatively
         // assume the parent IS alive so we don't kill a legitimate
@@ -169,3 +193,28 @@ fn sweep_orphans_by_wmic_filter(filter: &str) {
 
 #[cfg(not(any(unix, windows)))]
 pub fn cleanup_orphaned_backends() {}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn process_pairs_are_parsed_and_noise_is_skipped() {
+        let parsed = parse_process_pairs("12,34\r\n\r\nWARNING: x\r\n 5 , 6 \r\n7,\r\n");
+        assert_eq!(parsed, vec![(12, 34), (5, 6)]);
+    }
+
+    #[test]
+    fn the_wmi_query_finds_this_test_process() {
+        let me = std::process::id();
+        let found = query_processes(&format!("ProcessId={me}")).expect("PowerShell ran");
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].1, me);
+    }
+
+    #[test]
+    fn a_command_line_like_filter_runs() {
+        // The sidecar filter itself must be valid WQL (PowerShell exits non-zero on a bad filter).
+        assert!(query_processes("CommandLine LIKE '%backend_service.app%'").is_some());
+    }
+}

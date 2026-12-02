@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "尚未安装任何视频模型。打开 视频 > 模型 下载一个。",
-      "openDiscover": "打开视频模型"
+      "openDiscover": "打开视频模型",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "{value} 秒片段"

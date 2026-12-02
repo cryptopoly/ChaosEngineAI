@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "尚未安裝任何影片模型。請開啟 影片 > 模型 以下載。",
-      "openDiscover": "開啟影片模型"
+      "openDiscover": "開啟影片模型",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "{value} 秒片段"

@@ -83,6 +83,8 @@ import { LIP_SYNC_MAX_SECONDS, LIP_SYNC_MIN_SECONDS, lipSyncClip, type LipSyncIn
 
 export interface VideoStudioTabProps {
   videoCatalog: VideoModelFamily[];
+  /** The catalogue has not answered yet: the model list says so instead of "No video models installed yet". */
+  catalogLoading?: boolean;
   /** GB held by loaded chat models; the memory estimate counts it. */
   residentChatModelGb?: number;
   /** Filter platform-incompatible variants out of the model dropdown
@@ -209,6 +211,7 @@ export interface VideoStudioTabProps {
 
 export function VideoStudioTab({
   videoCatalog,
+  catalogLoading = false,
   hostSystem,
   residentChatModelGb,
   selectedVideoModelId,
@@ -950,6 +953,15 @@ export function VideoStudioTab({
                   }),
                 )}
               </select>
+            ) : catalogLoading ? (
+              <p className="muted-text">{t("videoStudio.noModelsCallout.loading", { defaultValue: "Loading the video models…" })}</p>
+            ) : videoCatalog.length === 0 ? (
+              // The catalogue did not load: what is installed is unknown, so do not say nothing is.
+              <p className="muted-text">
+                {t("videoStudio.noModelsCallout.noCatalog", {
+                  defaultValue: "The video models could not be listed. Check that the backend is running.",
+                })}
+              </p>
             ) : (
               <div className="callout image-callout">
                 <p>{t("videoStudio.noModelsCallout.message", {

@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "No video models installed yet. Open Video > Models to download one.",
-      "openDiscover": "Open Video Models"
+      "openDiscover": "Open Video Models",
+      "loading": "Loading the video models…",
+      "noCatalog": "The video models could not be listed. Check that the backend is running."
     },
     "stats": {
       "clipDuration": "{value}s clip"

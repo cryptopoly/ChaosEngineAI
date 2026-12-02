@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "Aún no hay modelos de video instalados. Abre Video > Modelos para descargar uno.",
-      "openDiscover": "Abrir modelos de video"
+      "openDiscover": "Abrir modelos de video",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "clip de {value}s"

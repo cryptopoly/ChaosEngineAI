@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "아직 비디오 모델이 설치되지 않았습니다. 비디오 > 모델을 열어 다운로드하세요.",
-      "openDiscover": "비디오 모델 열기"
+      "openDiscover": "비디오 모델 열기",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "{value}초 클립"

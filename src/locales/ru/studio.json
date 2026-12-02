@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "Видеомодели пока не установлены. Откройте «Видео > Модели», чтобы загрузить одну.",
-      "openDiscover": "Открыть модели видео"
+      "openDiscover": "Открыть модели видео",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "клип {value}с"

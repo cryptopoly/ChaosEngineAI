@@ -398,7 +398,9 @@
     },
     "noModelsCallout": {
       "message": "まだ動画モデルがインストールされていません。動画 > モデルを開いてダウンロードしてください。",
-      "openDiscover": "動画モデルを開く"
+      "openDiscover": "動画モデルを開く",
+      "loading": null,
+      "noCatalog": null
     },
     "stats": {
       "clipDuration": "{value} 秒のクリップ"

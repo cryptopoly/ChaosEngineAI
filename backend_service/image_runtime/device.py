@@ -14,8 +14,6 @@ common Windows-CUDA install gotchas:
   ``torch.cuda`` (or ``torch.cuda.is_available()`` returning False) on
   a Windows host with an NVIDIA card into the actionable "Install CUDA
   torch" message.
-- ``_is_cuda_torch_unavailable_error`` — predicate the load path uses
-  to decide whether a runtime error came from the helper above.
 
 Extracted from ``image_runtime.py`` as part of the v0.8.0 refactor.
 """
@@ -89,7 +87,3 @@ def _windows_cuda_unavailable_message(torch: Any) -> str | None:
             "Setup and click Install CUDA torch, then Restart Backend."
         )
     return None
-
-
-def _is_cuda_torch_unavailable_error(exc: Exception) -> bool:
-    return "CUDA torch is unavailable on this Windows NVIDIA host" in str(exc)

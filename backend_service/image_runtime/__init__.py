@@ -45,7 +45,7 @@ from backend_service.image_runtime.mflux_engine import (
 )
 from backend_service.image_runtime.placeholder_engine import (
     MAX_IMAGE_SEED,
-    PlaceholderImageEngine,
+    PlaceholderImageEngine,  # noqa: F401 — no longer used here (D0166); re-exported for tests
     _mix_channel,
     _resolve_base_seed,
     _rgb_from_hsv,

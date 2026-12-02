@@ -171,7 +171,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
   if (!backendOnline) {
     return (
       <div className="content-grid music-page">
-        <section className="panel span-2 music-studio">
+        <section className="panel panel-scroll span-2 music-studio">
           <StudioShell
             studioId="music-studio"
             header={header}
@@ -204,7 +204,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
     const size = selectedVariant?.sizeGb;
     return (
       <div className="content-grid music-page">
-        <section className="panel span-2 music-studio">
+        <section className="panel panel-scroll span-2 music-studio">
           <StudioShell
             studioId="music-studio"
             header={header}
@@ -521,7 +521,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
 
   return (
     <div className="content-grid music-page">
-      <section className="panel span-2 music-studio" onKeyDown={onKeyDown}>
+      <section className="panel panel-scroll span-2 music-studio" onKeyDown={onKeyDown}>
         <StudioShell
           studioId="music-studio"
           header={header}

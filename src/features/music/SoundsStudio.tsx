@@ -181,7 +181,7 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header }: Soun
 
   const shell = (inner: Omit<Parameters<typeof StudioShell>[0], "studioId" | "header">) => (
     <div className="content-grid music-page">
-      <section className="panel span-2 music-studio music-studio--sounds" onKeyDown={onKeyDown}>
+      <section className="panel panel-scroll span-2 music-studio music-studio--sounds" onKeyDown={onKeyDown}>
         <StudioShell studioId="sounds-studio" header={header} {...inner} />
       </section>
     </div>

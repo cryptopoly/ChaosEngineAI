@@ -250,9 +250,11 @@ class JobSpec:
 
 def make_spec(exe: str, src: Path, dst: Path, *, model_id: str, weights: Path, size: tuple[int, int], tile: int = 0,
               batch: int = 1, deinterlace: bool = False, codec_args: list[str] | None = None,
-              segment_seconds: float = SEGMENT_SECONDS, avtb: bool = False) -> JobSpec:
+              segment_seconds: float = SEGMENT_SECONDS, avtb: bool = False,
+              info: SourceInfo | None = None) -> JobSpec:
+    """``info``: the caller's own probe of ``src``, so the packet count does not run twice."""
     check_target(*size)
-    info = probe_source(exe, src)
+    info = info or probe_source(exe, src)
     stat = src.stat()
     return JobSpec(input=str(src), output=str(dst), model_id=model_id, weights=str(weights), tile=int(tile),
                    batch=max(1, int(batch)), width=int(size[0]), height=int(size[1]), source=asdict(info),

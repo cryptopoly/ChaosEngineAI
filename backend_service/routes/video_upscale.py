@@ -195,7 +195,7 @@ def start_upscale(body: UpscaleRequest) -> dict[str, Any]:
         if refusal:
             raise UpscaleError(refusal, 409)
         dst = resolve_output(body.outputPath, src, body.modelId, size)  # type: ignore[arg-type]
-        spec = jobs.build_spec(src, dst, body.modelId, size, deinterlace=body.deinterlace)  # type: ignore[arg-type]
+        spec = jobs.build_spec(src, dst, body.modelId, size, deinterlace=body.deinterlace, info=info)  # type: ignore[arg-type]
         return jobs.JOBS.start(spec).to_dict()
     except Exception as exc:  # noqa: BLE001 - mapped to a status, or re-raised
         raise _http(exc) from exc

@@ -135,8 +135,9 @@ def check_ready(model_id: str) -> dict[str, Any]:
 
 
 def build_spec(src: Path, dst: Path, model_id: str, size: tuple[int, int], *, deinterlace: bool = False,
-               avtb: bool = False, segment_seconds: float = pipeline.SEGMENT_SECONDS) -> pipeline.JobSpec:
-    """Check the add-on and the ffmpeg build, then probe the input: the spec a job runs."""
+               avtb: bool = False, segment_seconds: float = pipeline.SEGMENT_SECONDS,
+               info: pipeline.SourceInfo | None = None) -> pipeline.JobSpec:
+    """Check the add-on and the ffmpeg build, then probe the input (or take the caller's ``info``): the spec a job runs."""
     from backend_service.storyboard import ffmpeg_bin  # noqa: PLC0415
 
     row = check_ready(model_id)
@@ -150,7 +151,7 @@ def build_spec(src: Path, dst: Path, model_id: str, size: tuple[int, int], *, de
     weights = quality_addon.weights_dir() if is_quality else addon.weights_path(row)
     spec = pipeline.make_spec(exe, src, dst, model_id=model_id, weights=weights, size=size,
                               tile=int(row.get("tile") or 0), batch=int(row.get("batch") or 1), deinterlace=deinterlace,
-                              segment_seconds=segment_seconds, avtb=avtb)
+                              segment_seconds=segment_seconds, avtb=avtb, info=info)
     if is_quality:  # segments capped by pixels too: the worker holds a whole one at the padded size
         spec.segment_frames = quality.segment_frames(size[0], size[1], spec.source["fps"], segment_seconds)
     # The Storyboard's final quality with the encoder this build has (libx264 CRF 18 when present).

@@ -2131,6 +2131,7 @@ def phase_4(cap: Capability) -> PhaseResult:
         ("image rows carry estimateRef (FU-165)", lambda: _time_estimate.catalog_refs(sys.modules[__name__], "image")),
         ("image rows carry a structured licence (D0135)", lambda: _model_licences.catalog_licences(sys.modules[__name__], "image")),
         ("territory-gated rows absent and refused without a confirmation (D-76)", lambda: _territory_gate.check(sys.modules[__name__], "image")),
+        ("MiniMax-H3-Image terms: live licence link, AUP in the tick, hosted-service notice (D-76)", lambda: _rtx4090.h3_notice_terms(sys.modules[__name__], "minimax-h3-image")),
         ("CUDA estimates judge the card's own memory (FU-164)", _cuda_estimates),
         ("FLUX.1 sd.cpp variants pin real GGUF files (FU-096)", _flux_sdcpp_catalog),
         ("library", _library), ("runtime", _runtime), ("generate", _generate),

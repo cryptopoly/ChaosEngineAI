@@ -81,6 +81,16 @@ Korea and the United States; its text encoder derives from Qwen3-VL-32B (Apache
 2.0). ChaosEngineAI ships none of these files and asks the user to confirm the
 territory statement before they are listed or downloaded.
 
+The MiniMax-H3-Image row (hidden the same way, under its own key) runs on this binary
+with `unsloth/MiniMax-H3-Image-GGUF` (the pruned diffusion transformer), the image VAE
+from `Comfy-Org/MiniMax-H3-Image` and the same MiniMax H3 text encoder from
+`leejet/MiniMax-H3-GGUF`. The image weights are under the **MiniMax-H3-Image Community
+License Agreement**
+(<https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/8ced60068623def5b74b4d10558117cb61d6482d/LICENSE>):
+the same excluded territories, and MiniMax's written authorization above US$1 million
+of annual revenue or for any hosted service offered to others. ChaosEngineAI ships
+none of these files.
+
 ---
 
 ## Optional Third-Party Cache Strategies
@@ -883,6 +893,7 @@ CC-BY-4.0, OpenMDW-1.1) whose only conditions are keeping the licence and notice
 | HiDream-I1 | [HiDream-ai/HiDream-I1-Full](https://huggingface.co/HiDream-ai/HiDream-I1-Full) | MIT | **Restricted through a component:** its pipeline also loads `meta-llama/Meta-Llama-3.1-8B-Instruct` (Llama 3.1 Community License, gated) and `google/t5-v1_1-xxl`; the card asks you to follow their terms. |
 | GLM-Image | [zai-org/GLM-Image](https://huggingface.co/zai-org/GLM-Image) | MIT | It includes tokenizer and ViT weights from X-Omni: check the model card for their terms. |
 | Sana Sprint (0.6B, 1.6B) | [Efficient-Large-Model/Sana_Sprint_1.6B_1024px_diffusers](https://huggingface.co/Efficient-Large-Model/Sana_Sprint_1.6B_1024px_diffusers) | Apache-2.0 | **Restricted through a component:** the card points to the Gemma Terms of Use and Gemma Prohibited Use Policy for its Gemma-2-2B-IT text encoder. |
+| MiniMax-H3-Image | [MiniMaxAI/MiniMax-H3-Image](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image) | MiniMax-H3-Image Community License Agreement (text encoder: MiniMax H3 Community License Agreement) | **Restricted:** territory-limited; US$1 million revenue cap; see [the notice above](#minimax-h3-weights-user-downloaded-never-bundled). |
 
 ### Video models
 

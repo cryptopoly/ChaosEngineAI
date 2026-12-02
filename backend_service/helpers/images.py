@@ -148,8 +148,10 @@ def _image_variant_inputs(variant: dict[str, Any]) -> dict[str, Any]:
             }
     if variant.get("engine") == "sdcpp":
         from backend_service.helpers.media_input import reference_image_limit
+        from backend_service.sdcpp_image_runtime import takes_guidance
 
-        return {"acceptsGuidance": True, "acceptsNegativePrompt": True, "maxReferenceImages": reference_image_limit(variant)}
+        guided = takes_guidance(str(variant.get("repo") or ""))
+        return {"acceptsGuidance": guided, "acceptsNegativePrompt": guided, "maxReferenceImages": reference_image_limit(variant)}
     from backend_service.image_runtime.flux3_modular import FLUX3_MODULAR_REPOS
 
     repo = str(variant.get("repo") or "")

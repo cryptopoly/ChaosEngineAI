@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import io
 import os
+import platform
 import subprocess
 import tempfile
 import time
@@ -76,6 +77,27 @@ _SUPPORTED_REPOS: frozenset[str] = frozenset({
     "leejet/FLUX.1-dev-gguf",
     "Tongyi-MAI/Z-Image",
     "Tongyi-MAI/Z-Image-Turbo",
+    "unsloth/MiniMax-H3-Image-GGUF",
+})
+
+
+# Distilled with no classifier-free guidance (MiniMax-H3-Image: six steps, CFG 1). ``--cfg-scale`` stays at 1 and
+# no negative prompt is passed, whatever the request carries; the Studio hides both inputs.
+_NO_GUIDANCE_REPOS: frozenset[str] = frozenset({
+    "unsloth/MiniMax-H3-Image-GGUF",
+})
+
+
+def takes_guidance(repo: str) -> bool:
+    """False for a model that runs without guidance or a negative prompt on sd.cpp."""
+    return repo not in _NO_GUIDANCE_REPOS
+
+
+# Models whose weights (a 33B DiT and the 32B MiniMax H3 text encoder) outgrow a discrete card: sd.cpp keeps them
+# in system RAM and moves each part to the GPU in turn (``--offload-to-cpu``, as docs/models/minimax_h3_image.md
+# shows). Not on macOS, where memory is shared and the flag would only add copies (same rule as the H3 video row).
+_OFFLOAD_REPOS: frozenset[str] = frozenset({
+    "unsloth/MiniMax-H3-Image-GGUF",
 })
 
 
@@ -317,6 +339,8 @@ class SdCppImageEngine:
 
     @staticmethod
     def _guidance_args(config: ImageGenerationConfig) -> list[str]:
+        if config.repo in _NO_GUIDANCE_REPOS:
+            return ["--cfg-scale", "1"]
         if config.repo in _DISTILLED_GUIDANCE_REPOS:
             return ["--cfg-scale", "1", "--guidance", f"{config.guidance:g}"]
         return ["--cfg-scale", f"{config.guidance:g}"]
@@ -381,9 +405,11 @@ class SdCppImageEngine:
         for flag, path in (aux_paths or {}).items():
             args.extend([flag, path])
         args.extend(self._reference_args(config))
-        if config.negativePrompt:
+        if config.negativePrompt and takes_guidance(config.repo):
             args.extend(["--negative-prompt", config.negativePrompt])
         args.extend(config.sdcppArgs or [])
+        if config.repo in _OFFLOAD_REPOS and platform.system() != "Darwin":
+            args.append("--offload-to-cpu")
         return args
 
     def _run_subprocess(

@@ -72,7 +72,56 @@ TERRITORY_MODELS: dict[str, dict[str, Any]] = {
     },
 }
 
-_RELEASED: dict[str, Any] = {H3_KEY: lambda: H3_RELEASED}
+# MiniMax-H3-Image (released 2026-11-03) has its own licence: the same territories, but MiniMax's written
+# authorization above US$1 million a year or for any hosted service (section IV.1). It also needs the MiniMax H3
+# text encoder, so its tick accepts both licences. Read at revision 8ced600 on 2026-12-02.
+H3_IMAGE_KEY = "minimax-h3-image"
+H3_IMAGE_LICENCE_URL = (
+    "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/8ced60068623def5b74b4d10558117cb61d6482d/LICENSE"
+)
+H3_IMAGE_LIVE_LICENCE_URL = "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE"
+
+H3_IMAGE_NOTICE = (
+    "ChaosEngineAI does not include or distribute MiniMax-H3-Image or the MiniMax H3 text encoder it uses. You "
+    "download them from Hugging Face yourself, and you are the licensee. Letting other people generate with it (for "
+    "example through remote connections or the agent bridge) is a hosted service: the MiniMax-H3-Image licence needs "
+    "MiniMax's prior written authorization for that (section IV.1), and its duties for services (sections V.2 and "
+    "V.5) apply to you. MiniMax may update its Acceptable Use Policy; read the current licence on Hugging Face."
+)
+
+TERRITORY_MODELS[H3_IMAGE_KEY] = {
+    "key": H3_IMAGE_KEY,
+    "name": "MiniMax-H3-Image",
+    "kinds": ["image"],
+    "excludedTerritories": ["European Union", "United Kingdom", "Republic of Korea", "United States"],
+    "licenceName": "MiniMax-H3-Image Community License",
+    "licenceUrl": H3_IMAGE_LICENCE_URL,
+    "liveLicenceUrl": H3_IMAGE_LIVE_LICENCE_URL,
+    "summaryLines": [
+        "Licensed only outside the European Union, the United Kingdom, the Republic of Korea and the United "
+        "States. Using the model or what it makes in those places is not allowed.",
+        "Free to use, including commercially, until you and your affiliates earn more than US$1 million a year; "
+        "above that, or to offer it as a hosted service to anyone else, you need written permission from MiniMax.",
+        "A commercial product that uses it must show \"MiniMax-H3-Image\" in its interface.",
+        "You may not use the model or its images to improve another AI model.",
+        "It uses the MiniMax H3 text encoder, which comes under the MiniMax H3 Community License with the same "
+        "territory limits.",
+        "Use must follow MiniMax's acceptable use policy (for example: no impersonation without consent, label "
+        "machine-made content you publish, no military use).",
+    ],
+    "confirmSentence": (
+        "I am not in the European Union, the United Kingdom, the Republic of Korea or the United States, and I "
+        "will not use this model or what it makes there. I accept the MiniMax-H3-Image Community License and its "
+        "Acceptable Use Policy, and the MiniMax H3 Community License for the text encoder it uses, and I am "
+        "responsible for following them."
+    ),
+    "note": (
+        H3_IMAGE_NOTICE + " It runs on the stable-diffusion.cpp runtime (sd), which release builds may not include. "
+        "Not tested by the maintainers."
+    ),
+}
+
+_RELEASED: dict[str, Any] = {H3_KEY: lambda: H3_RELEASED, H3_IMAGE_KEY: lambda: H3_RELEASED}
 
 
 class LicenceGateError(Exception):
@@ -157,9 +206,10 @@ def refusal_message(key: str) -> str:
     model = TERRITORY_MODELS.get(key) or {"name": key}
     if not is_released(key):
         return f"{model['name']} is not available in this version of ChaosEngineAI."
+    page = "Image" if "image" in model.get("kinds", []) else "Video"
     return (
         f"{model['name']} is limited by territory. Confirm the territory statement in ChaosEngineAI "
-        "(Video > Models > Models with territory limits > Review) before downloading or running it."
+        f"({page} > Models > Models with territory limits > Review) before downloading or running it."
     )
 
 
@@ -269,13 +319,16 @@ def key_for_repo(repo: str | None) -> str | None:
     """The gate key of any catalog row that downloads ``repo`` (its own repo, GGUF repo or a companion)."""
     if not repo:
         return None
-    for variant in _catalog_rows():
-        key = row_key(variant)
-        if not key:
-            continue
+    gated = [(row_key(variant), variant) for variant in _catalog_rows() if row_key(variant)]
+    for key, variant in gated:
         repos = {str(variant.get(name) or "") for name in ("repo", "ggufRepo", "textEncoderRepo")}
         repos.update(str(c.get("repo") or "") for c in variant.get("downloadCompanions") or [])
         if repo in repos:
+            return key
+    # A repo only reached as an sd.cpp companion file (the MiniMax-H3-Image VAE). Checked after every row's own
+    # repos, so the H3 text encoder repo keeps the video row's key.
+    for key, variant in gated:
+        if repo in {str(source.get("repo") or "") for source in (variant.get("sdcppAux") or {}).values()}:
             return key
     return None
 

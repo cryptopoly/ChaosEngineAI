@@ -814,5 +814,49 @@ class MlxVideoWanRoutingTests(unittest.TestCase):
         self.assertIn("Wan2.x", note)
 
 
+
+class MlxVideoLaunchCancelTests(unittest.TestCase):
+    """Cancel on the Mac mlx-video lane stops the child and raises GenerationCancelled."""
+
+    def test_cancel_terminates_child_and_raises(self):
+        import subprocess
+        import sys
+
+        from backend_service.progress import GenerationCancelled
+
+        engine = MlxVideoEngine()
+        spawned: list[subprocess.Popen] = []
+        real_popen = subprocess.Popen
+
+        def tracking_popen(*args, **kwargs):
+            proc = real_popen(*args, **kwargs)
+            spawned.append(proc)
+            return proc
+
+        cmd = [
+            sys.executable,
+            "-c",
+            "import time\nwhile True:\n    print('step 1/30', flush=True)\n    time.sleep(0.05)",
+        ]
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch("backend_service.mlx_video_runtime.subprocess.Popen", side_effect=tracking_popen), \
+             patch("backend_service.progress.VIDEO_PROGRESS.is_cancelled", return_value=True):
+            with self.assertRaises(GenerationCancelled):
+                engine._launch(cmd, Path(tmp), None)
+        self.assertEqual(len(spawned), 1)
+        self.assertIsNotNone(spawned[0].poll())
+
+    def test_no_cancel_runs_to_completion(self):
+        import sys
+
+        engine = MlxVideoEngine()
+        seen: list[str] = []
+        cmd = [sys.executable, "-c", "print('step 1/2'); print('step 2/2')"]
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch("backend_service.progress.VIDEO_PROGRESS.is_cancelled", return_value=False):
+            engine._launch(cmd, Path(tmp), lambda phase, msg, frac: seen.append(msg))
+        self.assertEqual(seen, ["step 1/2", "step 2/2"])
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

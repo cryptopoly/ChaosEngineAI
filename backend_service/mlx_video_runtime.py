@@ -697,7 +697,14 @@ class MlxVideoEngine:
         workspace: Path,
         on_progress: _ProgressSink | None,
     ) -> None:
-        """Spawn the subprocess and stream stdout into the progress sink."""
+        """Spawn the subprocess and stream stdout into the progress sink.
+
+        Checks ``VIDEO_PROGRESS.is_cancelled()`` after each output line;
+        on cancel the child is terminated (killed after 5 s) and
+        ``GenerationCancelled`` is raised.
+        """
+        from backend_service.progress import VIDEO_PROGRESS, GenerationCancelled
+
         env = os.environ.copy()
         env["PYTHONUNBUFFERED"] = "1"
 
@@ -720,6 +727,13 @@ class MlxVideoEngine:
         try:
             assert process.stdout is not None
             for line in process.stdout:
+                if VIDEO_PROGRESS.is_cancelled():
+                    process.terminate()
+                    try:
+                        process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                    raise GenerationCancelled("Video generation cancelled by user")
                 stripped = line.strip()
                 if stripped:
                     tail_lines.append(stripped)
@@ -736,6 +750,10 @@ class MlxVideoEngine:
                 # resetting to a sentinel like 0.5 would make the bar
                 # jitter back to the middle on every non-step line.
                 on_progress("diffusing", stripped[:120], fraction)
+        except BaseException:
+            if process.poll() is None:
+                process.kill()
+            raise
         finally:
             return_code = process.wait()
 

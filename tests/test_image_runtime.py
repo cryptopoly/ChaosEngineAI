@@ -95,6 +95,22 @@ class NoPlaceholderFallbackTests(unittest.TestCase):
             with self.assertRaisesRegex(ImageRuntimeUnavailableError, "Install the GPU image runtime"):
                 manager.generate(self._config())
 
+    def test_the_refusal_keeps_why_mflux_was_not_used(self):
+        """The mflux note must not be dropped when diffusers is missing too (D0166)."""
+        import dataclasses
+
+        from backend_service.image_runtime import ImageRuntimeManager, ImageRuntimeUnavailableError
+
+        manager = ImageRuntimeManager()
+        manager._diffusers.probe = mock.Mock(return_value=self._status(False))
+        manager._mflux.probe = mock.Mock(return_value={"available": False, "reason": "mflux is not installed."})
+        manager._mflux.release = mock.Mock()
+        config = dataclasses.replace(self._config(), runtime="mflux")
+        with self.assertRaises(ImageRuntimeUnavailableError) as ctx:
+            manager.generate(config)
+        self.assertTrue(str(ctx.exception).startswith("mflux is not installed."), str(ctx.exception))
+        self.assertIn("Install the GPU image runtime", str(ctx.exception))
+
     def test_a_failed_diffusers_run_raises_its_error(self):
         from backend_service.image_runtime import ImageRuntimeManager
 

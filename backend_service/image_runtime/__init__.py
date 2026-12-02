@@ -1281,5 +1281,8 @@ class ImageRuntimeManager:
                 )
             return images, result_status
 
-        # No real runtime: refuse with the reason instead of saving a placeholder picture (D0166).
+        # No real runtime: refuse with the reason instead of saving a placeholder picture (D0166). Keep why
+        # mflux / sd.cpp were not used, or the user only learns about the missing diffusers runtime.
+        if _mflux_fallback_note:
+            raise ImageRuntimeUnavailableError(f"{_mflux_fallback_note} {status.message}".strip())
         raise ImageRuntimeUnavailableError(status.message)

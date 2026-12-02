@@ -275,6 +275,27 @@ class McpBridgeTests(unittest.TestCase):
                         self.assertEqual(text, other, name)  # nothing says whether the outside file exists
                 submit.assert_not_called()
 
+    def test_legacy_access_file_is_moved_not_copied(self):
+        # D0157 copied the data-folder file into the profile but left the token behind in a possibly synced folder.
+        import json
+
+        legacy = Path(self.tmp.name) / "data" / "agent_access.json"
+        legacy.parent.mkdir()
+        legacy.write_text(json.dumps({"enabled": True, "token": "old-token"}), encoding="utf-8")
+        with mock.patch.object(access, "_legacy_path", return_value=legacy):
+            self.assertEqual(access.get_token(), "old-token")
+            self.assertTrue(access.is_enabled())
+            self.assertFalse(legacy.exists())
+            # A copy an earlier build already carried over and left behind goes too.
+            legacy.write_text(json.dumps({"token": "stale"}), encoding="utf-8")
+            self.assertEqual(access.get_token(), "old-token")
+            self.assertFalse(legacy.exists())
+            # An unreadable legacy file with no profile file is left alone and gives nothing.
+            (Path(self.tmp.name) / "agent_access.json").unlink()
+            legacy.write_text("not json", encoding="utf-8")
+            self.assertFalse(access.is_enabled())
+            self.assertTrue(legacy.exists())
+
     def test_list_models_flags_image_input(self):
         from backend_service.mcp_bridge import models as bridge_models
 

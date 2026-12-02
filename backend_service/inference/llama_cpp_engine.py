@@ -35,6 +35,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
 import subprocess
 import tempfile
 import time
@@ -42,7 +43,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from threading import RLock
+from threading import Event, RLock
 from typing import Any
 
 from backend_service.inference._constants import (
@@ -74,6 +75,14 @@ from backend_service.helpers.request_guards import friendly_llama_error, llama_e
 from backend_service.reasoning_split import (
     ThinkingTokenFilter,
     strip_thinking_tokens as _strip_thinking_tokens,
+)
+
+
+# How long a streaming reply may go without a byte from llama-server (prompt processing included).
+_STREAM_READ_TIMEOUT_SECONDS = 1800.0
+_STREAM_TIMEOUT_MESSAGE = (
+    "llama.cpp sent nothing for 30 minutes, so the reply was stopped. A very long prompt on a slow GPU or "
+    "the CPU can take that long to read; try a shorter prompt or a smaller context."
 )
 
 
@@ -663,6 +672,7 @@ def _chat_messages(
 class LlamaCppEngine(BaseInferenceEngine):
     engine_name = "llama.cpp"
     engine_label = "llama.cpp + GGUF"
+    uses_dedicated_vram = True
 
     def __init__(self, capabilities: BackendCapabilities) -> None:
         self.capabilities = capabilities
@@ -673,11 +683,25 @@ class LlamaCppEngine(BaseInferenceEngine):
         self.log_handle: Any = None
         self.applied_moe_cpu_layers: int | None = None
         self.moe_offload_note: str | None = None
+        # A fresh key per server start (see ``_build_command``): without one, any local program or web page
+        # could use the server. Passed in the child's environment when the binary reads LLAMA_API_KEY, so it
+        # stays out of process listings.
+        self.api_key: str | None = None
+        self._api_key_in_env = False
 
     def _server_url(self, path: str) -> str:
         if self.port is None:
             raise RuntimeError("llama.cpp server is not running.")
         return f"http://127.0.0.1:{self.port}{path}"
+
+    def _auth_headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+
+    def _child_env(self) -> dict[str, str] | None:
+        """The server's environment: ours plus the API key, or None (inherit) when there is no key to pass."""
+        if not (self.api_key and self._api_key_in_env):
+            return None
+        return {**os.environ, "LLAMA_API_KEY": self.api_key}
 
     def _cleanup_process(self) -> None:
         if self.process is not None and self.process.poll() is None:
@@ -701,6 +725,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                     pass
         self.process = None
         self.port = None
+        self.api_key = None
         if self.log_handle is not None:
             try:
                 self.log_handle.close()
@@ -776,6 +801,17 @@ class LlamaCppEngine(BaseInferenceEngine):
             str(max(256, context_tokens)),
             "--jinja",
         ]
+        # Lock the server to this backend: a per-start key (it answers any origin otherwise), and no built-in
+        # chat page, which nothing here uses.
+        self.api_key = secrets.token_urlsafe(32)
+        self._api_key_in_env = _llama_server_supports(binary, "llama_api_key")
+        if not self._api_key_in_env:
+            if _llama_server_supports(binary, "--api-key"):
+                command.extend(["--api-key", self.api_key])
+            else:
+                self.api_key = None
+        if _llama_server_supports(binary, "--no-webui"):
+            command.append("--no-webui")
         # Reuse the single slot's KV cache across chat turns: a growing
         # conversation re-prefills only the new suffix instead of the whole
         # history (turn-2+ TTFT drops sharply on long chats). Forward-gated
@@ -802,10 +838,9 @@ class LlamaCppEngine(BaseInferenceEngine):
             command.extend(["--reasoning-format", "deepseek"])
         if _llama_server_supports(binary, "--reasoning"):
             command.extend(["--reasoning", "off"])
-        if fit_enabled:
-            command.extend(["--fit", "on"])
-        else:
-            command.extend(["--fit", "off"])
+        # Older builds and the turbo fork may not know --fit; an unknown flag stops llama-server at startup.
+        if _llama_server_supports(binary, "--fit"):
+            command.extend(["--fit", "on" if fit_enabled else "off"])
 
         try:
             cache_flags = strategy.llama_cpp_cache_flags(cache_bits)
@@ -926,8 +961,8 @@ class LlamaCppEngine(BaseInferenceEngine):
                 raise RuntimeError(_friendly_llama_error(logs))
 
             try:
-                _http_json(self._server_url("/health"), timeout=2.0)
-                models = _http_json(self._server_url("/v1/models"), timeout=2.0)
+                _http_json(self._server_url("/health"), timeout=2.0, headers=self._auth_headers())
+                models = _http_json(self._server_url("/v1/models"), timeout=2.0, headers=self._auth_headers())
                 if isinstance(models, dict):
                     return
             except Exception as exc:
@@ -957,7 +992,13 @@ class LlamaCppEngine(BaseInferenceEngine):
         tree_budget: int = 0,
         progress_callback: Callable[[dict[str, Any]], None] | None = None,
         moe_cpu_layers: int | None = None,
+        abort_event: Event | None = None,
     ) -> LoadedModelInfo:
+        """Start llama-server, retrying at f16 when a quantized cache fails.
+
+        ``abort_event`` is set by the controller when the user cancels or a newer load replaces this one: the
+        retry chain stops there instead of starting the f16 fallback for a load nobody wants any more.
+        """
         if not self.capabilities.ggufAvailable:
             raise RuntimeError("llama.cpp support is unavailable on this machine.")
 
@@ -1004,11 +1045,19 @@ class LlamaCppEngine(BaseInferenceEngine):
         attempts: list[tuple[str, bool, bool]] = [(cache_strategy, fit_model_in_memory, False)]
         native_quantized = cache_strategy == "native" and native_llama_cache_type(cache_bits) != "f16"
         if cache_strategy != "native" or native_quantized:
-            attempts.append(("native", False, True))
+            # Keep the user's Fit in memory choice on the f16 retry: turning it off made the retry load with
+            # llama.cpp's own defaults, which can overfill the GPU the first attempt was fitted to.
+            attempts.append(("native", fit_model_in_memory, True))
         last_error: str | None = None
 
         attempt_mmproj_path: str | None = None
+        def _check_abort() -> None:
+            if abort_event is not None and abort_event.is_set():
+                self._cleanup_process()
+                raise RuntimeError("Model load cancelled.")
+
         for strategy_id, fit_enabled, is_fallback in attempts:
+            _check_abort()
             strategy = _strategy_registry.get(strategy_id) or _strategy_registry.default()
             command, attempt_note, prevalidation_fallback, attempt_mmproj_path = self._build_command(
                 path=path,
@@ -1025,7 +1074,10 @@ class LlamaCppEngine(BaseInferenceEngine):
                 moe_cpu_layers=moe_cpu_layers,
             )
 
-            self.last_command = list(command)  # read by the Activity view's detail row (D-88)
+            # Read by the Activity view's detail row (D-88); never show the API key there.
+            self.last_command = [
+                "***" if index and command[index - 1] == "--api-key" else part for index, part in enumerate(command)
+            ]
             temp_log = tempfile.NamedTemporaryFile(prefix="chaosengine-llama-", suffix=".log", delete=False)
             temp_log.close()
             self.log_path = Path(temp_log.name)
@@ -1036,10 +1088,12 @@ class LlamaCppEngine(BaseInferenceEngine):
                 stdout=self.log_handle,
                 stderr=self.log_handle,
                 text=True,
+                env=self._child_env(),
             )
 
             try:
                 self._wait_for_server()
+                _check_abort()
                 runtime_note = attempt_note
                 actual_strategy = "native" if prevalidation_fallback else strategy_id
                 # Native at f16 after a refused / unsupported / failed quantized cache.
@@ -1063,6 +1117,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                         strategy.label(cache_bits, 0) if strategy_id == "native" else strategy.name
                     )
                 self._cleanup_process()
+                _check_abort()
         else:
             raise RuntimeError(last_error or "llama.cpp server failed to start.")
 
@@ -1193,6 +1248,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                 # A non-streaming reply sends nothing until it is whole: wait for the longest reply the request
                 # allows (2 tok/s worst case), not a fixed 120 s (the same cut-off the MLX path had, FU-186).
                 timeout=min(max(DEFAULT_LLAMA_TIMEOUT_SECONDS, 60.0 + max(int(max_tokens or 0), 0) * 0.5), 1800.0),
+                headers=self._auth_headers(),
             )
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
@@ -1278,14 +1334,20 @@ class LlamaCppEngine(BaseInferenceEngine):
         )
         url = self._server_url("/v1/chat/completions")
         data = json.dumps(payload).encode("utf-8")
-        headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
+        headers = {"Content-Type": "application/json", "Accept": "text/event-stream", **self._auth_headers()}
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        # The timeout applies to each socket read, and the first token only arrives once the whole prompt has
+        # been processed, which takes minutes for a long prompt on a slow card: 120 s cut such streams off.
         try:
-            resp = urllib.request.urlopen(request, timeout=DEFAULT_LLAMA_TIMEOUT_SECONDS)
+            resp = urllib.request.urlopen(request, timeout=_STREAM_READ_TIMEOUT_SECONDS)
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise llama_error(detail, str(exc)) from exc
+        except TimeoutError as exc:
+            raise RuntimeError(_STREAM_TIMEOUT_MESSAGE) from exc
         except urllib.error.URLError as exc:
+            if isinstance(exc.reason, TimeoutError):
+                raise RuntimeError(_STREAM_TIMEOUT_MESSAGE) from exc
             raise RuntimeError(str(exc.reason)) from exc
 
         finish_reason = "stop"
@@ -1400,6 +1462,8 @@ class LlamaCppEngine(BaseInferenceEngine):
         except RuntimeError as exc:
             runtime_note = _append_runtime_note(runtime_note, str(exc))
             finish_reason = "stop"
+        except TimeoutError as exc:
+            raise RuntimeError(_STREAM_TIMEOUT_MESSAGE) from exc
         finally:
             resp.close()
 

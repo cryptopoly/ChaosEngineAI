@@ -372,13 +372,42 @@ class RuntimeController:
             except Exception:
                 pass
 
+    @staticmethod
+    def _holds_dedicated_vram(engine: BaseInferenceEngine | None) -> bool:
+        """Whether ``engine`` keeps its weights and KV cache in a discrete card's own memory.
+
+        The warm-pool memory check reads system RAM only, so on a discrete CUDA
+        host a parked llama-server or vLLM kept its VRAM and the next model got
+        what was left. Apple's unified memory is system RAM and keeps parking.
+        """
+        if not getattr(engine, "uses_dedicated_vram", False):
+            return False
+        from backend_service.inference.llama_cpp_engine import _discrete_cuda_host
+
+        return _discrete_cuda_host()
+
+    def _free_vram_for(self, incoming_engine: BaseInferenceEngine | None) -> bool:
+        """Before a load that needs the card, unload every warm model holding it; True when the active one must go too."""
+        if not self._holds_dedicated_vram(incoming_engine):
+            return False
+        for key in [key for key, (engine, _info) in self._warm_pool.items() if self._holds_dedicated_vram(engine)]:
+            old_engine, old_info = self._warm_pool.pop(key)
+            try:
+                old_engine.unload_model()
+            except Exception:
+                pass
+            _events.emit_unloaded(self.events, old_info, "memory", message="Unloaded to free GPU memory.")
+        return self._holds_dedicated_vram(self.engine)
+
     def _park_active_engine_or_unload(
         self,
         *,
         requested_identity: str,
         keep_warm_previous: bool = True,
         required_free_bytes: int = 0,
+        incoming_engine: BaseInferenceEngine | None = None,
     ) -> None:
+        active_holds_vram = self._free_vram_for(incoming_engine)
         if not self.loaded_model or not self.engine:
             return
         current_key = self._warm_pool_key_for_loaded(self.loaded_model)
@@ -391,6 +420,13 @@ class RuntimeController:
             _events.emit_unloaded(self.events, self.loaded_model, "swap", message="Reloading with new settings.")
             return
         self._purge_warm_entries_for_identity(current_identity, keep_key=current_key)
+        if active_holds_vram:
+            try:
+                self.engine.unload_model()
+            except Exception:
+                pass
+            _events.emit_unloaded(self.events, self.loaded_model, "memory", message="Unloaded to free GPU memory.")
+            return
         if not keep_warm_previous:
             try:
                 self.engine.unload_model()
@@ -1195,6 +1231,7 @@ class RuntimeController:
             self._park_active_engine_or_unload(
                 requested_identity=requested_identity,
                 keep_warm_previous=keep_warm_previous,
+                incoming_engine=cached_engine,
             )
             self.engine = cached_engine
             self.loaded_model = cached_info
@@ -1226,6 +1263,7 @@ class RuntimeController:
             requested_identity=requested_identity,
             keep_warm_previous=keep_warm_previous,
             required_free_bytes=incoming_load_bytes,
+            incoming_engine=selected_engine,
         )
 
         self.engine = selected_engine
@@ -1254,6 +1292,8 @@ class RuntimeController:
         if isinstance(self.engine, LlamaCppEngine):
             # Only the llama.cpp engine keeps mixture-of-experts weights in system RAM (FU-550).
             _load_kwargs["moe_cpu_layers"] = moe_cpu_layers
+            # Its f16 retry would otherwise start after a cancel killed the first server.
+            _load_kwargs["abort_event"] = self._load_aborted
         try:
             loaded = self.engine.load_model(**_load_kwargs)
         except RuntimeError as _startup_exc:
@@ -1304,6 +1344,19 @@ class RuntimeController:
             self._loading_log_tail = []
             self.prune_stale_backend_children()
             raise
+
+        if self._load_aborted.is_set():
+            # Cancelled after the engine finished starting: do not leave the unwanted model loaded.
+            try:
+                self.engine.unload_model()
+            except Exception:  # noqa: BLE001
+                pass
+            self.loaded_model = None
+            self.runtime_note = None
+            self._loading_progress = None
+            self._loading_log_tail = []
+            self.prune_stale_backend_children()
+            raise RuntimeError("Model load cancelled.")
 
         self.loaded_model = loaded
         self.runtime_note = loaded.runtimeNote

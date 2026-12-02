@@ -112,10 +112,11 @@ def _http_json(
     *,
     payload: dict[str, Any] | None = None,
     timeout: float = 30.0,
+    headers: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """POST or GET a JSON request and return the parsed response."""
+    """POST or GET a JSON request and return the parsed response. ``headers`` are added (an API key)."""
     data = None
-    headers = {"Accept": "application/json"}
+    headers = {"Accept": "application/json", **(headers or {})}
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"

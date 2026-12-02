@@ -21,6 +21,7 @@ on a CUDA host except llama.cpp, which the user picks explicitly).
 
 from __future__ import annotations
 
+import secrets
 import subprocess
 import tempfile
 from collections.abc import Callable
@@ -81,6 +82,7 @@ def grammar_library_present(binary: Path) -> bool:
 class TensorFoldNativeEngine(TensorFoldEngine):
     engine_name = "tensorfold-native"
     engine_label = "TensorFold 1.x (CUDA, exact speculative decoding)"
+    uses_dedicated_vram = True
 
     def __init__(self, capabilities: BackendCapabilities) -> None:
         super().__init__(capabilities)
@@ -185,6 +187,10 @@ class TensorFoldNativeEngine(TensorFoldEngine):
             drafts=drafts,
             vision=vision,
         )
+        # A per-start key so no other local program or web page can use the server (1.3.7 lists --api-key).
+        if caps.supports_flag("--api-key"):
+            self._api_key = secrets.token_urlsafe(32)
+            command += ["--api-key", self._api_key]
 
         temp_log = tempfile.NamedTemporaryFile(prefix="chaosengine-tensorfold-native-", suffix=".log", delete=False)
         temp_log.close()

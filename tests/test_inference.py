@@ -499,7 +499,7 @@ class LlamaCppToolCallTests(unittest.TestCase):
     def _generate(self, engine, response, **kwargs):
         sent = {}
 
-        def fake_http(url, payload=None, timeout=None):
+        def fake_http(url, payload=None, timeout=None, headers=None):
             sent.update(payload or {})
             return response
 
@@ -522,7 +522,7 @@ class LlamaCppToolCallTests(unittest.TestCase):
         """A non-streaming reply sends nothing until whole, so a fixed 120 s cut a long tool-loop reply off."""
         waits = []
 
-        def fake_http(url, payload=None, timeout=None):
+        def fake_http(url, payload=None, timeout=None, headers=None):
             waits.append(timeout)
             return {"choices": [{"message": {"content": "ok"}}]}
 
@@ -933,6 +933,63 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
         self.assertEqual(engines[0].unload_calls, 1)
         self.assertEqual(engines[1].unload_calls, 0)
         self.assertEqual(len(controller._warm_pool), 1)
+
+    @staticmethod
+    def _gpu_engine(label: str) -> DummyEngine:
+        engine = DummyEngine(label)
+        engine.uses_dedicated_vram = True
+        return engine
+
+    def _discrete_cuda(self, discrete: bool = True):
+        return mock.patch("backend_service.inference.llama_cpp_engine._discrete_cuda_host", return_value=discrete)
+
+    def test_discrete_cuda_unloads_the_gpu_model_instead_of_parking_it(self):
+        controller = self._controller()
+        engine_a, engine_b = self._gpu_engine("A"), self._gpu_engine("B")
+        controller._select_engine = mock.Mock(side_effect=[engine_a, engine_b])
+        with self._discrete_cuda():
+            self._load(controller, "model-a", context_tokens=8192)
+            self._load(controller, "model-b", context_tokens=8192)
+        self.assertIs(controller.engine, engine_b)
+        self.assertEqual(engine_a.unload_calls, 1)
+        self.assertEqual(controller._warm_pool, {})
+
+    def test_unified_memory_still_parks_the_gpu_model(self):
+        controller = self._controller()
+        engine_a, engine_b = self._gpu_engine("A"), self._gpu_engine("B")
+        controller._select_engine = mock.Mock(side_effect=[engine_a, engine_b])
+        with self._discrete_cuda(False):
+            self._load(controller, "model-a", context_tokens=8192)
+            self._load(controller, "model-b", context_tokens=8192)
+        self.assertEqual(engine_a.unload_calls, 0)
+        self.assertEqual(len(controller._warm_pool), 1)
+
+    def test_discrete_cuda_evicts_warm_gpu_models_before_a_gpu_load(self):
+        controller = self._controller()
+        engine_a, engine_r, engine_b = self._gpu_engine("A"), DummyEngine("R"), self._gpu_engine("B")
+        controller._select_engine = mock.Mock(side_effect=[engine_a, engine_r, engine_b])
+        with self._discrete_cuda():
+            self._load(controller, "model-a", context_tokens=8192)
+            self._load(controller, "model-r", context_tokens=8192)  # needs no VRAM: A stays warm
+            self.assertEqual(engine_a.unload_calls, 0)
+            self._load(controller, "model-b", context_tokens=8192)
+        self.assertEqual(engine_a.unload_calls, 1)
+        self.assertEqual(engine_r.unload_calls, 0)
+        self.assertEqual([info.ref for _engine, info in controller._warm_pool.values()], ["model-r"])
+
+    def test_discrete_cuda_swap_back_to_a_warm_gpu_model_still_skips_the_reload(self):
+        controller = self._controller()
+        engine_a, engine_r = self._gpu_engine("A"), DummyEngine("R")
+        controller._select_engine = mock.Mock(side_effect=[engine_a, engine_r])
+        with self._discrete_cuda():
+            self._load(controller, "model-a", context_tokens=8192)
+            self._load(controller, "model-r", context_tokens=8192)
+            self._load(controller, "model-a", context_tokens=8192)
+        self.assertIs(controller.engine, engine_a)
+        self.assertEqual(controller._select_engine.call_count, 2)
+        self.assertEqual(len(engine_a.load_requests), 1)
+        self.assertEqual(engine_a.unload_calls, 0)
+        self.assertEqual([info.ref for _engine, info in controller._warm_pool.values()], ["model-r"])
 
     def test_clear_warm_pool_unloads_every_parked_engine(self):
         controller = self._controller()
@@ -1371,3 +1428,268 @@ class CapabilityProbeRetryTests(unittest.TestCase):
         capabilities, calls = self._run_worker([False], expected=False)
         self.assertFalse(capabilities.mlxUsable)
         self.assertEqual(calls, [False])
+
+
+def _review_capabilities() -> BackendCapabilities:
+    return BackendCapabilities(
+        pythonExecutable="/usr/bin/python3", mlxAvailable=False, mlxLmAvailable=False, mlxUsable=False,
+        ggufAvailable=True, llamaServerPath="/usr/local/bin/llama-server",
+    )
+
+
+_REVIEW_CACHE_TYPES = frozenset({"f32", "f16", "bf16", "q8_0", "q4_0", "q4_1", "iq4_nl", "q5_0", "q5_1"})
+
+
+class LlamaStartupReviewTests(unittest.TestCase):
+    """llama-server startup: --fit gating and the f16 retry keeping Fit in memory."""
+
+    def _build(self, supports) -> list[str]:
+        engine = LlamaCppEngine(_review_capabilities())
+        with (
+            mock.patch("backend_service.inference._find_open_port", return_value=9999),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_supports", side_effect=supports),
+        ):
+            command, _note, _fell_back, _mmproj = engine._build_command(
+                path="/tmp/model.gguf", runtime_target=None, cache_strategy="native", cache_bits=0,
+                context_tokens=8192, fit_enabled=True, is_fallback=False,
+            )
+        return command
+
+    def test_fit_is_passed_only_when_the_binary_lists_it(self):
+        with_fit = self._build(lambda _binary, _option: True)
+        self.assertEqual(with_fit[with_fit.index("--fit") + 1], "on")
+        without_fit = self._build(lambda _binary, option: option != "--fit")
+        self.assertNotIn("--fit", without_fit)
+
+    def _load(self, *, fit: bool, wait_side_effect, abort_event=None):
+        engine = LlamaCppEngine(_review_capabilities())
+        process = mock.Mock()
+        process.poll.return_value = None
+        process.pid = 4321
+        with (
+            mock.patch("backend_service.inference._find_open_port", return_value=9999),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_supports", return_value=True),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_cache_types",
+                       return_value=_REVIEW_CACHE_TYPES),
+            mock.patch.object(engine, "_wait_for_server", side_effect=wait_side_effect),
+            mock.patch("backend_service.inference.subprocess.Popen", return_value=process) as popen,
+        ):
+            kwargs = dict(
+                model_ref="m", model_name="M", canonical_repo=None, source="library", backend="llama.cpp",
+                path=None, runtime_target="org/m-GGUF", cache_strategy="native", cache_bits=8, fp16_layers=0,
+                fused_attention=True, fit_model_in_memory=fit, context_tokens=8192,
+            )
+            if abort_event is not None:
+                kwargs["abort_event"] = abort_event
+            try:
+                loaded = engine.load_model(**kwargs)
+            except RuntimeError as exc:
+                return engine, exc, popen
+        return engine, loaded, popen
+
+    def test_f16_retry_keeps_fit_in_memory_as_the_user_set_it(self):
+        for fit in (True, False):
+            _engine, loaded, popen = self._load(fit=fit, wait_side_effect=[RuntimeError("boom"), None])
+            self.assertEqual(popen.call_count, 2)
+            retry = popen.call_args_list[1].args[0]
+            self.assertEqual(retry[retry.index("--cache-type-k") + 1], "f16")
+            self.assertEqual(retry[retry.index("--fit") + 1], "on" if fit else "off")
+            self.assertEqual(loaded.fitModelInMemory, fit)
+
+    def test_cancel_stops_the_f16_retry(self):
+        import threading
+
+        abort = threading.Event()
+
+        def killed_by_cancel():
+            abort.set()  # the controller's cancel killed the server mid-start
+            raise RuntimeError("llama.cpp server exited")
+
+        engine, result, popen = self._load(fit=True, wait_side_effect=killed_by_cancel, abort_event=abort)
+        self.assertIsInstance(result, RuntimeError)
+        self.assertIn("cancelled", str(result))
+        self.assertEqual(popen.call_count, 1)
+        self.assertIsNone(engine.loaded_model)
+
+    def test_cancel_after_the_server_came_up_stops_it(self):
+        import threading
+
+        abort = threading.Event()
+        engine, result, popen = self._load(fit=True, wait_side_effect=lambda: abort.set(), abort_event=abort)
+        self.assertIsInstance(result, RuntimeError)
+        self.assertEqual(popen.call_count, 1)
+        self.assertIsNone(engine.process)
+        self.assertIsNone(engine.loaded_model)
+
+
+class ControllerCancelledLoadTests(unittest.TestCase):
+    def test_a_load_cancelled_as_the_engine_finishes_is_unloaded(self):
+        with mock.patch("backend_service.inference.get_backend_capabilities", return_value=_review_capabilities()):
+            controller = RuntimeController()
+        engine = DummyEngine("A")
+        original_load = engine.load_model
+
+        def load_then_cancel(**kwargs):
+            info = original_load(**kwargs)
+            controller._load_aborted.set()
+            return info
+
+        engine.load_model = load_then_cancel
+        controller._select_engine = mock.Mock(return_value=engine)
+        with self.assertRaisesRegex(RuntimeError, "cancelled"):
+            controller.load_model(
+                model_ref="m", model_name="m", source="catalog", backend="auto", path=None, runtime_target="m",
+                cache_strategy="native", cache_bits=0, fp16_layers=0, fused_attention=False,
+                fit_model_in_memory=True, context_tokens=8192,
+            )
+        self.assertEqual(engine.unload_calls, 1)
+        self.assertIsNone(controller.loaded_model)
+
+    def test_the_llama_engine_gets_the_abort_signal(self):
+        with mock.patch("backend_service.inference.get_backend_capabilities", return_value=_review_capabilities()):
+            controller = RuntimeController()
+        engine = LlamaCppEngine(_review_capabilities())
+        seen = {}
+
+        def fake_load(**kwargs):
+            seen.update(kwargs)
+            raise RuntimeError("boom")
+
+        engine.load_model = fake_load
+        controller._select_engine = mock.Mock(return_value=engine)
+        with self.assertRaises(RuntimeError):
+            controller.load_model(
+                model_ref="m", model_name="m", source="catalog", backend="llama.cpp", path=None,
+                runtime_target="org/m-GGUF", cache_strategy="native", cache_bits=0, fp16_layers=0,
+                fused_attention=False, fit_model_in_memory=True, context_tokens=8192,
+            )
+        self.assertIs(seen["abort_event"], controller._load_aborted)
+
+
+class LlamaStreamTimeoutTests(unittest.TestCase):
+    def _engine(self) -> LlamaCppEngine:
+        engine = LlamaCppEngine(_review_capabilities())
+        engine.port = 1
+        engine.process = mock.Mock(poll=mock.Mock(return_value=None))
+        engine.loaded_model = LoadedModelInfo(
+            ref="org/model", name="m", backend="llama.cpp", source="library", engine="llama.cpp",
+            cacheStrategy="native", cacheBits=0, fp16Layers=0, fusedAttention=False,
+            fitModelInMemory=True, contextTokens=4096, loadedAt="now",
+        )
+        return engine
+
+    def _stream(self, urlopen):
+        with mock.patch("urllib.request.urlopen", urlopen):
+            return list(self._engine().stream_generate(
+                prompt="hi", history=[], system_prompt=None, max_tokens=50, temperature=0.2,
+            ))
+
+    def test_the_read_timeout_covers_long_prompt_processing(self):
+        response = mock.MagicMock()
+        response.__iter__.return_value = iter([b"data: [DONE]\n"])
+        urlopen = mock.Mock(return_value=response)
+        self._stream(urlopen)
+        self.assertGreaterEqual(urlopen.call_args.kwargs["timeout"], 1800.0)
+
+    def test_a_timeout_is_a_readable_error(self):
+        import urllib.error
+
+        stalled = mock.MagicMock()
+        stalled.__iter__.side_effect = TimeoutError("timed out")
+        for urlopen in (
+            mock.Mock(side_effect=TimeoutError("timed out")),
+            mock.Mock(side_effect=urllib.error.URLError(TimeoutError("timed out"))),
+            mock.Mock(return_value=stalled),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "sent nothing for 30 minutes"):
+                self._stream(urlopen)
+
+
+class LlamaServerApiKeyTests(unittest.TestCase):
+    """llama-server gets a per-start key, no web UI, and every request the engine makes carries the key."""
+
+    def _build(self, supports) -> tuple[LlamaCppEngine, list[str]]:
+        engine = LlamaCppEngine(_review_capabilities())
+        with (
+            mock.patch("backend_service.inference._find_open_port", return_value=9999),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_supports", side_effect=supports),
+        ):
+            command, _note, _fell_back, _mmproj = engine._build_command(
+                path="/tmp/model.gguf", runtime_target=None, cache_strategy="native", cache_bits=0,
+                context_tokens=8192, fit_enabled=True, is_fallback=False,
+            )
+        return engine, command
+
+    def test_key_goes_in_the_environment_when_the_binary_reads_it(self):
+        engine, command = self._build(lambda _binary, _option: True)
+        self.assertTrue(engine.api_key)
+        self.assertNotIn(engine.api_key, command)
+        self.assertNotIn("--api-key", command)
+        self.assertIn("--no-webui", command)
+        self.assertEqual(engine._child_env()["LLAMA_API_KEY"], engine.api_key)
+        _engine2, _ = self._build(lambda _binary, _option: True)
+        self.assertNotEqual(engine.api_key, _engine2.api_key)
+
+    def test_key_goes_on_the_command_line_for_an_older_binary(self):
+        engine, command = self._build(lambda _binary, option: option not in {"llama_api_key", "--no-webui"})
+        self.assertEqual(command[command.index("--api-key") + 1], engine.api_key)
+        self.assertNotIn("--no-webui", command)
+        self.assertIsNone(engine._child_env())
+
+    def test_no_key_when_the_binary_takes_none(self):
+        engine, command = self._build(lambda _binary, option: option not in {"llama_api_key", "--api-key"})
+        self.assertIsNone(engine.api_key)
+        self.assertEqual(engine._auth_headers(), {})
+
+    def test_load_passes_the_key_and_hides_it_from_the_activity_view(self):
+        engine = LlamaCppEngine(_review_capabilities())
+        process = mock.Mock()
+        process.poll.return_value = None
+
+        def supports(_binary, option):
+            return option != "llama_api_key"
+
+        with (
+            mock.patch("backend_service.inference._find_open_port", return_value=9999),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_supports", side_effect=supports),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_cache_types",
+                       return_value=_REVIEW_CACHE_TYPES),
+            mock.patch.object(engine, "_wait_for_server", return_value=None),
+            mock.patch("backend_service.inference.subprocess.Popen", return_value=process),
+        ):
+            engine.load_model(
+                model_ref="m", model_name="M", canonical_repo=None, source="library", backend="llama.cpp",
+                path=None, runtime_target="org/m-GGUF", cache_strategy="native", cache_bits=0, fp16_layers=0,
+                fused_attention=False, fit_model_in_memory=True, context_tokens=8192,
+            )
+        self.assertIn("--api-key", engine.last_command)
+        self.assertNotIn(engine.api_key, engine.last_command)
+
+    def test_every_request_sends_the_key(self):
+        engine = LlamaCppEngine(_review_capabilities())
+        engine.api_key = "k123"
+        engine.port = 1
+        engine.process = mock.Mock(poll=mock.Mock(return_value=None))
+        engine.loaded_model = LoadedModelInfo(
+            ref="org/model", name="m", backend="llama.cpp", source="library", engine="llama.cpp",
+            cacheStrategy="native", cacheBits=0, fp16Layers=0, fusedAttention=False,
+            fitModelInMemory=True, contextTokens=4096, loadedAt="now",
+        )
+        sent_headers = []
+
+        def fake_urlopen(request, timeout=None):
+            sent_headers.append(request.get_header("Authorization"))
+            response = mock.MagicMock()
+            response.__enter__.return_value = response
+            if request.full_url.endswith("/v1/chat/completions") and b'"stream": true' in request.data:
+                response.__iter__.return_value = iter([b"data: [DONE]\n"])
+            else:
+                response.read.return_value = json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
+            return response
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            engine._wait_for_server()
+            engine.generate(prompt="hi", history=[], system_prompt=None, max_tokens=8, temperature=0.1)
+            list(engine.stream_generate(prompt="hi", history=[], system_prompt=None, max_tokens=8, temperature=0.1))
+        self.assertEqual(len(sent_headers), 4)  # /health, /v1/models, chat, streamed chat
+        self.assertEqual(set(sent_headers), {"Bearer k123"})

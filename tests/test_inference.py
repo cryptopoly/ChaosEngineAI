@@ -1371,3 +1371,70 @@ class CapabilityProbeRetryTests(unittest.TestCase):
         capabilities, calls = self._run_worker([False], expected=False)
         self.assertFalse(capabilities.mlxUsable)
         self.assertEqual(calls, [False])
+
+
+def _review_capabilities() -> BackendCapabilities:
+    return BackendCapabilities(
+        pythonExecutable="/usr/bin/python3", mlxAvailable=False, mlxLmAvailable=False, mlxUsable=False,
+        ggufAvailable=True, llamaServerPath="/usr/local/bin/llama-server",
+    )
+
+
+_REVIEW_CACHE_TYPES = frozenset({"f32", "f16", "bf16", "q8_0", "q4_0", "q4_1", "iq4_nl", "q5_0", "q5_1"})
+
+
+class LlamaStartupReviewTests(unittest.TestCase):
+    """llama-server startup: --fit gating and the f16 retry keeping Fit in memory."""
+
+    def _build(self, supports) -> list[str]:
+        engine = LlamaCppEngine(_review_capabilities())
+        with (
+            mock.patch("backend_service.inference._find_open_port", return_value=9999),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_supports", side_effect=supports),
+        ):
+            command, _note, _fell_back, _mmproj = engine._build_command(
+                path="/tmp/model.gguf", runtime_target=None, cache_strategy="native", cache_bits=0,
+                context_tokens=8192, fit_enabled=True, is_fallback=False,
+            )
+        return command
+
+    def test_fit_is_passed_only_when_the_binary_lists_it(self):
+        with_fit = self._build(lambda _binary, _option: True)
+        self.assertEqual(with_fit[with_fit.index("--fit") + 1], "on")
+        without_fit = self._build(lambda _binary, option: option != "--fit")
+        self.assertNotIn("--fit", without_fit)
+
+    def _load(self, *, fit: bool, wait_side_effect, abort_event=None):
+        engine = LlamaCppEngine(_review_capabilities())
+        process = mock.Mock()
+        process.poll.return_value = None
+        process.pid = 4321
+        with (
+            mock.patch("backend_service.inference._find_open_port", return_value=9999),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_supports", return_value=True),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_cache_types",
+                       return_value=_REVIEW_CACHE_TYPES),
+            mock.patch.object(engine, "_wait_for_server", side_effect=wait_side_effect),
+            mock.patch("backend_service.inference.subprocess.Popen", return_value=process) as popen,
+        ):
+            kwargs = dict(
+                model_ref="m", model_name="M", canonical_repo=None, source="library", backend="llama.cpp",
+                path=None, runtime_target="org/m-GGUF", cache_strategy="native", cache_bits=8, fp16_layers=0,
+                fused_attention=True, fit_model_in_memory=fit, context_tokens=8192,
+            )
+            if abort_event is not None:
+                kwargs["abort_event"] = abort_event
+            try:
+                loaded = engine.load_model(**kwargs)
+            except RuntimeError as exc:
+                return engine, exc, popen
+        return engine, loaded, popen
+
+    def test_f16_retry_keeps_fit_in_memory_as_the_user_set_it(self):
+        for fit in (True, False):
+            _engine, loaded, popen = self._load(fit=fit, wait_side_effect=[RuntimeError("boom"), None])
+            self.assertEqual(popen.call_count, 2)
+            retry = popen.call_args_list[1].args[0]
+            self.assertEqual(retry[retry.index("--cache-type-k") + 1], "f16")
+            self.assertEqual(retry[retry.index("--fit") + 1], "on" if fit else "off")
+            self.assertEqual(loaded.fitModelInMemory, fit)

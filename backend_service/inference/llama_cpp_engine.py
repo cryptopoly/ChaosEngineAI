@@ -802,10 +802,9 @@ class LlamaCppEngine(BaseInferenceEngine):
             command.extend(["--reasoning-format", "deepseek"])
         if _llama_server_supports(binary, "--reasoning"):
             command.extend(["--reasoning", "off"])
-        if fit_enabled:
-            command.extend(["--fit", "on"])
-        else:
-            command.extend(["--fit", "off"])
+        # Older builds and the turbo fork may not know --fit; an unknown flag stops llama-server at startup.
+        if _llama_server_supports(binary, "--fit"):
+            command.extend(["--fit", "on" if fit_enabled else "off"])
 
         try:
             cache_flags = strategy.llama_cpp_cache_flags(cache_bits)
@@ -1004,7 +1003,9 @@ class LlamaCppEngine(BaseInferenceEngine):
         attempts: list[tuple[str, bool, bool]] = [(cache_strategy, fit_model_in_memory, False)]
         native_quantized = cache_strategy == "native" and native_llama_cache_type(cache_bits) != "f16"
         if cache_strategy != "native" or native_quantized:
-            attempts.append(("native", False, True))
+            # Keep the user's Fit in memory choice on the f16 retry: turning it off made the retry load with
+            # llama.cpp's own defaults, which can overfill the GPU the first attempt was fitted to.
+            attempts.append(("native", fit_model_in_memory, True))
         last_error: str | None = None
 
         attempt_mmproj_path: str | None = None

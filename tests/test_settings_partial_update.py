@@ -1,6 +1,7 @@
 """A partial settings update keeps the settings it does not name, and saved favourites load back after a restart."""
 
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,6 +44,7 @@ class PartialSettingsUpdateTests(unittest.TestCase):
             self.assertEqual(settings["locale"], "de")
             self.assertEqual(again.get("/api/settings/storage").json()["lmstudioDir"], str(shared.resolve()))
 
+    @unittest.skipUnless(sys.platform == "win32", "a Windows drive path is only absolute on Windows")
     def test_a_windows_data_folder_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             client, _ = self._client(Path(tmp) / "settings.json")

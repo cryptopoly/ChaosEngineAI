@@ -70,8 +70,8 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertEqual(audit.find_unpinned_files(rows), ["a: https://x/a.pth"])
 
     def test_the_release_audit_fails_while_a_weight_is_unpinned(self):
-        # TODO(FU): pin the two Real-ESRGAN hashes after the first download on the 4090; until then this list is
-        # non-empty and ``scripts/audit-catalog-repos.py`` exits 1, which blocks a release by design.
+        # Both Real-ESRGAN hashes are pinned, so this list is empty today; a new row added without a hash shows
+        # up here and makes ``scripts/audit-catalog-repos.py`` exit 1, which blocks a release by design.
         audit = _audit()
         flagged = audit.find_unpinned_files(catalog.VIDEO_UPSCALE_MODELS)
         self.assertEqual(len(flagged), len(catalog.unpinned_rows()))

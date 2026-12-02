@@ -498,6 +498,13 @@ Versions are the pins in ``release-constraints.txt``; each wheel's licence file 
   (`src-tauri/locales/*.yml`). Powers localized native menu / tray /
   updater dialog strings via `t!("menu.file")`.
 
+### tauri-plugin-single-instance
+
+- **Upstream:** <https://github.com/tauri-apps/plugins-workspace>
+- **Licence:** MIT or Apache-2.0
+- **Usage:** Keeps one copy of the desktop app running: a second launch
+  focuses the open window (D0171).
+
 ### fluent-bundle
 
 - **Upstream:** <https://github.com/projectfluent/fluent-rs>

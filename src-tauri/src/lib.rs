@@ -337,6 +337,15 @@ fn allow_microphone(app: &tauri::App) {
 
 pub fn run() {
     let app = tauri::Builder::default()
+        // D0171: registered first, so a second launch hands over to this copy and exits
+        // before it touches the backend, the lease or the runtime folder.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.webview_windows().values().next() {
+                let _ = window.unminimize();
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())

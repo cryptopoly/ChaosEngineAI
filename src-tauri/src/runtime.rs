@@ -281,6 +281,9 @@ pub fn prune_stale_extractions(current: &Path) -> Vec<PathBuf> {
         if path == current || !path.is_dir() || !name.starts_with(&prefix) {
             continue;
         }
+        if name.contains(".partial-") && partial_may_be_in_progress(&path) {
+            continue;
+        }
         if extraction_in_use(&path) {
             debug_embedded(format!("keeping {} (in use)", path.display()));
             continue;
@@ -290,6 +293,16 @@ pub fn prune_stale_extractions(current: &Path) -> Vec<PathBuf> {
         }
     }
     removed
+}
+
+/// A ``.partial-<pid>`` folder touched in the last hour may belong to another copy of the app that is unpacking
+/// right now; older ones are leftovers of an interrupted first launch and are removed.
+fn partial_may_be_in_progress(dir: &Path) -> bool {
+    fs::metadata(dir)
+        .and_then(|meta| meta.modified())
+        .ok()
+        .and_then(|modified| modified.elapsed().ok())
+        .map_or(true, |age| age < std::time::Duration::from_secs(3600))
 }
 
 /// ``prune_stale_extractions`` off the startup path: deleting a few hundred MB per old build takes seconds.
@@ -463,67 +476,119 @@ pub fn ensure_embedded_runtime_extracted(
     let extraction_root = env::temp_dir()
         .join("chaosengine-embedded-runtime")
         .join(format!("{}-{}", current_platform_tag(), fingerprint));
-    let extracted_manifest = extraction_root.join("manifest.json");
+    extract_runtime_archive(archive_path, &extraction_root, &manifest_payload)?;
+    prune_stale_extractions_in_background(&extraction_root);
+    Ok(extraction_root)
+}
 
-    if extracted_manifest.exists()
-        && fs::read_to_string(&extracted_manifest)
-            .ok()
-            .as_deref()
-            == Some(manifest_payload.as_str())
-    {
-        prune_stale_extractions_in_background(&extraction_root);
-        return Ok(extraction_root);
+/// Written into the extraction folder only after the whole archive unpacked. The archive itself carries a
+/// ``manifest.json`` near its start, so that file alone cannot tell a finished unpack from an interrupted one.
+const EXTRACTION_COMPLETE_MARKER: &str = ".extraction-complete";
+
+fn extraction_is_complete(dir: &Path, manifest_payload: &str) -> bool {
+    fs::read_to_string(dir.join(EXTRACTION_COMPLETE_MARKER)).ok().as_deref() == Some(manifest_payload)
+}
+
+/// Rename with a few retries: on Windows a folder of freshly written files is often briefly held by an
+/// antivirus scan or the search indexer, which makes ``MoveFileEx`` fail with access denied.
+fn rename_with_retries(from: &Path, to: &Path) -> std::io::Result<()> {
+    let mut attempt = 0;
+    loop {
+        match fs::rename(from, to) {
+            Ok(()) => return Ok(()),
+            Err(error) if attempt < 10 && !to.exists() => {
+                attempt += 1;
+                debug_embedded(format!("rename {} failed ({error}), retrying", from.display()));
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            }
+            Err(error) => return Err(error),
+        }
+    }
+}
+
+/// Unpack ``archive_path`` into ``extraction_root`` atomically: the archive goes into a sibling
+/// ``<name>.partial-<pid>`` folder, which is marked complete and renamed into place only after the unpack
+/// succeeded. An interrupted first launch therefore leaves no folder that looks finished. A folder at
+/// ``extraction_root`` without the completion marker (left by an older build's in-place unpack) is replaced.
+fn extract_runtime_archive(archive_path: &Path, extraction_root: &Path, manifest_payload: &str) -> Result<(), String> {
+    if extraction_is_complete(extraction_root, manifest_payload) {
+        return Ok(());
     }
 
-    // Defence in depth: if this specific fingerprint dir somehow exists
-    // in a partial state (e.g. prior unpack failed), nuke it. With
-    // manifest-hash keying this should only happen when we crashed
-    // mid-unpack, which is far rarer than the old rmtree-race case.
-    if extraction_root.exists() {
-        fs::remove_dir_all(&extraction_root).map_err(|error| {
+    let name = extraction_root
+        .file_name()
+        .map(|name| name.to_string_lossy().to_string())
+        .ok_or_else(|| format!("invalid extraction root {}", extraction_root.display()))?;
+    // Per-process name, so two copies of the app started together on first launch do not unpack into
+    // (or delete) the same folder.
+    let partial = extraction_root.with_file_name(format!("{name}.partial-{}", std::process::id()));
+    if partial.exists() {
+        fs::remove_dir_all(&partial).map_err(|error| {
+            format!("failed to clear leftover partial extraction {}: {error}", partial.display())
+        })?;
+    }
+    fs::create_dir_all(&partial).map_err(|error| {
+        format!("failed to create extraction folder {}: {error}", partial.display())
+    })?;
+
+    let unpacked = (|| -> Result<(), String> {
+        let archive_file = fs::File::open(archive_path)
+            .map_err(|error| format!("failed to open archive {}: {error}", archive_path.display()))?;
+        let mut archive = Archive::new(flate2::read::GzDecoder::new(archive_file));
+        archive.set_unpack_xattrs(false);
+        archive.set_preserve_permissions(false);
+        archive.set_preserve_ownerships(false);
+        archive.set_preserve_mtime(false);
+        archive.unpack(&partial).map_err(|error| {
             format!(
+                "failed to unpack archive {} into {}: {error}",
+                archive_path.display(),
+                partial.display()
+            )
+        })?;
+        let manifest = partial.join("manifest.json");
+        if !manifest.exists() {
+            fs::write(&manifest, manifest_payload)
+                .map_err(|error| format!("failed to write extracted manifest {}: {error}", manifest.display()))?;
+        }
+        fs::write(partial.join(EXTRACTION_COMPLETE_MARKER), manifest_payload)
+            .map_err(|error| format!("failed to mark extraction complete in {}: {error}", partial.display()))
+    })();
+    if let Err(error) = unpacked {
+        let _ = fs::remove_dir_all(&partial);
+        return Err(error);
+    }
+
+    // Another copy of the app may have finished first; use its folder.
+    if extraction_is_complete(extraction_root, manifest_payload) {
+        let _ = fs::remove_dir_all(&partial);
+        return Ok(());
+    }
+    // An unmarked folder here is an interrupted unpack from an older build.
+    if extraction_root.exists() {
+        if let Err(error) = fs::remove_dir_all(extraction_root) {
+            let _ = fs::remove_dir_all(&partial);
+            return Err(format!(
                 "failed to clear partial extraction {}: {error}. \
                  Close ChaosEngineAI fully and try again, or delete \
                  the directory manually.",
                 extraction_root.display(),
-            )
-        })?;
+            ));
+        }
     }
-    fs::create_dir_all(&extraction_root).map_err(|error| {
-        format!(
-            "failed to create extraction root {}: {error}",
-            extraction_root.display()
-        )
-    })?;
-
-    let archive_file = fs::File::open(archive_path)
-        .map_err(|error| format!("failed to open archive {}: {error}", archive_path.display()))?;
-    let archive_reader = flate2::read::GzDecoder::new(archive_file);
-    let mut archive = Archive::new(archive_reader);
-    archive.set_unpack_xattrs(false);
-    archive.set_preserve_permissions(false);
-    archive.set_preserve_ownerships(false);
-    archive.set_preserve_mtime(false);
-    if let Err(error) = archive.unpack(&extraction_root) {
-        let _ = fs::remove_dir_all(&extraction_root);
+    if let Err(error) = rename_with_retries(&partial, extraction_root) {
+        let finished_elsewhere = extraction_is_complete(extraction_root, manifest_payload);
+        let _ = fs::remove_dir_all(&partial);
+        if finished_elsewhere {
+            return Ok(());
+        }
         return Err(format!(
-            "failed to unpack archive {} into {}: {error}",
-            archive_path.display(),
+            "failed to move {} to {}: {error}",
+            partial.display(),
             extraction_root.display()
         ));
     }
-
-    if !extracted_manifest.exists() {
-        fs::write(&extracted_manifest, &manifest_payload).map_err(|error| {
-            format!(
-                "failed to write extracted manifest {}: {error}",
-                extracted_manifest.display()
-            )
-        })?;
-    }
-
-    prune_stale_extractions_in_background(&extraction_root);
-    Ok(extraction_root)
+    Ok(())
 }
 
 pub fn legacy_resource_python_root(app: &AppHandle) -> Option<PathBuf> {
@@ -641,6 +706,93 @@ mod prune_tests {
         let mut permissions = fs::metadata(&python).unwrap().permissions();
         permissions.set_readonly(false);
         fs::set_permissions(&python, permissions).unwrap();
+        let _ = fs::remove_dir_all(&root);
+    }
+}
+
+#[cfg(test)]
+mod extraction_tests {
+    use super::*;
+
+    fn scratch(name: &str) -> PathBuf {
+        let root = env::temp_dir().join(format!("chaosengine-extract-test-{}-{name}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        root
+    }
+
+    /// A gzip tar with ``manifest.json`` first and ``backend/app.py`` after it, the order stage-runtime.mjs produces.
+    fn write_archive(path: &Path, manifest: &str) {
+        let file = fs::File::create(path).unwrap();
+        let encoder = flate2::write::GzEncoder::new(file, flate2::Compression::fast());
+        let mut builder = tar::Builder::new(encoder);
+        for (name, body) in [("manifest.json", manifest.as_bytes()), ("backend/app.py", b"print(1)\n".as_slice())] {
+            let mut header = tar::Header::new_gnu();
+            header.set_size(body.len() as u64);
+            header.set_mode(0o644);
+            header.set_cksum();
+            builder.append_data(&mut header, name, body).unwrap();
+        }
+        builder.into_inner().unwrap().finish().unwrap();
+    }
+
+    #[test]
+    fn unpack_lands_complete_and_leaves_no_partial_folder() {
+        let root = scratch("ok");
+        let archive = root.join("runtime.tar.gz");
+        write_archive(&archive, "{\"v\":1}");
+        let target = root.join("plat-aaaaaaaa");
+        extract_runtime_archive(&archive, &target, "{\"v\":1}").unwrap();
+        assert!(target.join("backend/app.py").is_file());
+        assert!(extraction_is_complete(&target, "{\"v\":1}"));
+        let leftovers: Vec<_> = fs::read_dir(&root)
+            .unwrap()
+            .flatten()
+            .filter(|entry| entry.file_name().to_string_lossy().contains(".partial"))
+            .collect();
+        assert!(leftovers.is_empty());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn an_interrupted_unpack_with_only_the_manifest_is_redone() {
+        let root = scratch("interrupted");
+        let archive = root.join("runtime.tar.gz");
+        write_archive(&archive, "{\"v\":1}");
+        let target = root.join("plat-aaaaaaaa");
+        // What an interrupted in-place unpack used to leave: the manifest, nothing else.
+        fs::create_dir_all(&target).unwrap();
+        fs::write(target.join("manifest.json"), "{\"v\":1}").unwrap();
+        assert!(!extraction_is_complete(&target, "{\"v\":1}"));
+        extract_runtime_archive(&archive, &target, "{\"v\":1}").unwrap();
+        assert!(target.join("backend/app.py").is_file());
+        assert!(extraction_is_complete(&target, "{\"v\":1}"));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_failed_unpack_leaves_neither_the_target_nor_a_partial_folder() {
+        let root = scratch("broken");
+        let archive = root.join("runtime.tar.gz");
+        fs::write(&archive, b"not a gzip archive").unwrap();
+        let target = root.join("plat-aaaaaaaa");
+        assert!(extract_runtime_archive(&archive, &target, "{}").is_err());
+        assert!(!target.exists());
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 1); // only the archive
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_leftover_partial_folder_from_this_process_id_is_cleared() {
+        let root = scratch("leftover");
+        let archive = root.join("runtime.tar.gz");
+        write_archive(&archive, "{}");
+        let target = root.join("plat-aaaaaaaa");
+        let partial = root.join(format!("plat-aaaaaaaa.partial-{}", std::process::id()));
+        fs::create_dir_all(partial.join("junk")).unwrap();
+        extract_runtime_archive(&archive, &target, "{}").unwrap();
+        assert!(!partial.exists());
+        assert!(!target.join("junk").exists());
         let _ = fs::remove_dir_all(&root);
     }
 }

@@ -44,8 +44,8 @@ ChaosEngineAI is a desktop AI inference app built with:
 | `backend_service/` | Python FastAPI backend |
 | `backend_service/inference/` | Core inference engine package — `controller.py` (RuntimeController), `engines/`, `binaries.py`, `capabilities.py`, `conversion.py`, `jsonrpc.py` |
 | `backend_service/state/` | App state package — `__init__.py` (ChaosEngineState facade), `documents.py`, `benchmarks.py`, `openai_compat.py`, `payloads.py`, `settings_state.py`, `sessions.py`, `downloads.py`, `metrics.py`, `logs.py` |
-| `backend_service/mlx_worker*.py` | MLX subprocess worker — `mlx_worker.py` orchestrator + `mlx_worker_{request,prompt,io,diagnostics,multimodal,cache,eval,loader}.py` siblings |
-| `backend_service/routes/` | API endpoints (14 route modules) |
+| `backend_service/mlx_worker*.py` | MLX subprocess worker — `mlx_worker.py` orchestrator + `mlx_worker_{request,prompt,prompt_cache,io,diagnostics,multimodal,cache,eval,loader,generate,lifecycle,speculative}.py` siblings |
+| `backend_service/routes/` | API endpoints (34 route modules plus the `setup/` package) |
 | `backend_service/helpers/` | System stats, settings, persistence, cache estimation |
 | `cache_compression/` | Cache strategy registry + adapters (native, turboquant, triattention, plus diffusion-only fbcache/teacache/taylorseer/magcache/pab/fastercache). Renamed from `compression/` so it doesn't shadow Python 3.14's stdlib `compression` namespace package. Legacy ids `chaosengine` and `rotorquant` were dropped in FU-030 and now coerce to `turboquant` via `registry.resolve_legacy_id`. |
 | `dflash/` | DFlash speculative decoding — draft model registry + availability detection |
@@ -59,7 +59,7 @@ The app supports two llama-server binaries:
 - **`llama-server`** (standard, Homebrew) — for the native cache strategy
 - **`llama-server-turbo`** (TurboQuant fork) — for the TurboQuant strategy, installed to `~/.chaosengine/bin/`
 
-Each `CacheStrategy` declares `required_llama_binary()` → `"standard"` or `"turbo"`. The `LlamaCppEngine._select_llama_binary()` method in `inference/llama_cpp_engine.py` routes to the correct binary. Cache types are pre-validated against the binary's `--help` output before startup.
+Each `CacheStrategy` declares `required_llama_binary()` → `"standard"` or `"turbo"`. The `LlamaCppEngine._select_llama_binary()` method in `backend_service/inference/llama_cpp_engine.py` routes to the correct binary. Cache types are pre-validated against the binary's `--help` output before startup.
 
 ---
 
@@ -125,7 +125,8 @@ Check for updates to external repos we build from or depend on:
 - [ ] Manifest includes `llamaServerTurbo` field
 - [ ] The release bundle's `runtime-*.manifest.json` has `llamaServer` set and an empty `warnings` list (a null `llamaServer` means the prebuilt download failed; FU-107)
 - [ ] The runtime archive stages the Setup installers: `tar -tzf src-tauri/resources/embedded/runtime-*.tar.gz | grep backend/scripts` lists `install-mflux.sh`, `install-ltx2-mlx.sh`, `install-mtplx.sh`, `install-tensorfold.sh` and the turbo server builders `build-llama-turbo.sh` / `build-llama-turbo.ps1` (FU-104, B1345)
-- [ ] `src-tauri/src/lib.rs` sets `CHAOSENGINE_LLAMA_SERVER_TURBO` env var
+- [ ] `src-tauri/src/backend.rs` sets `CHAOSENGINE_LLAMA_SERVER_TURBO` env var
+- [ ] The runtime archive carries `licenses/` with `THIRD_PARTY_NOTICES.md` and the licence text of each staged binary (`llama.cpp.txt`, `llama-cpp-turboquant.txt`, `stable-diffusion.cpp.txt`)
 - [ ] `release-constraints.txt` matches the tested environment: after any dependency upgrade, rerun `.venv/bin/python scripts/freeze-release-constraints.py` and commit the file (release builds install with `-c release-constraints.txt`; without it v0.9.8 shipped huggingface_hub 2.2 / mlx 0.32 / transformers 5.20 against a 1.33 / 0.31 / 5.5 test environment)
 
 ### 6. Localization (i18n)
@@ -133,7 +134,7 @@ Check for updates to external repos we build from or depend on:
 - [ ] No hardcoded user-facing strings introduced in this release (extraction script `npm run i18n:extract` reports zero new keys with empty `en` values)
 - [ ] All 10 shipping locales (`en`, `zh-CN`, `zh-TW`, `ja`, `de`, `ru`, `ko`, `fr`, `es`, `pt-BR`) reach ≥95 % coverage; missing keys auto-fall back to `en` at runtime
 - [ ] `backend_service/locales/*/LC_MESSAGES/messages.mo` compiled via `pybabel compile`
-- [ ] `src-tauri/locales/*.ftl` regenerated for any new menu / tray strings
+- [ ] `src-tauri/locales/*.yml` updated for any new menu / tray strings
 - [ ] Pseudo-locale `en-XA` smoke-tested for layout clipping on Setup + Diagnostics tabs (widest text surface)
 - [ ] CJK font fallback stack present in `styles.css` (Apple Silicon + Windows + Linux paths)
 - [ ] Per-feature translation workflow followed: new en-only strings ship with `null` placeholders in other locales (runtime falls back to `en`); follow-up PR fills translations (see FU-042+ tracker rows for cadence)

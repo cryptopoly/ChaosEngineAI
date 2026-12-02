@@ -75,6 +75,18 @@ const LLAMA_CPP_TAG = process.env.CHAOSENGINE_LLAMA_CPP_TAG || "b12858";
 
 const NSIS_ARCHIVE_LIMIT_BYTES = 1.9 * 1024 ** 3;
 
+// Licence texts staged into the runtime's licenses/ folder (MIT asks that the notice ships with the
+// binary). Each bundled native binary maps to a text kept in the repo's licenses/ folder; the
+// llama.cpp prebuilt's own LICENSE-* files (e.g. LLVM OpenMP for libomp) are copied beside them, and
+// THIRD_PARTY_NOTICES.md plus the app's LICENSE always go in.
+const LICENSES_SOURCE_DIR = "licenses";
+const BUNDLED_BINARY_LICENSES = {
+  "llama-server": "llama.cpp.txt",
+  "llama-server-turbo": "llama-cpp-turboquant.txt",
+  sd: "stable-diffusion.cpp.txt",
+};
+const BUNDLED_NOTICE_FILES = ["THIRD_PARTY_NOTICES.md", "LICENSE"];
+
 main();
 
 // NSIS cannot map an archive larger than 2 GB ("failed creating mmap"), so a
@@ -138,6 +150,7 @@ function main() {
   const bundledOptionalPackages = stageOptionalRuntimePackages(pythonInfo.executable);
   validateBundledProjectImports(pythonInfo.executable);
   const llamaWarnings = stageLlamaBinaries();
+  stageLicenseNotices();
   relocateDarwinPythonReferences(stageRoot);
   maybeSignEmbeddedRuntime();
   const pythonBinaryRelative = resolveEmbeddedPythonBinary(pythonInfo.versionTag);
@@ -514,6 +527,11 @@ function stageLlamaBinaries() {
     const destinationPath = path.join(binDest, entry);
     copyPath(sourcePath, destinationPath);
   }
+  // Licences of libraries the llama.cpp build ships beside its binaries (the Windows prebuilt
+  // carries LICENSE-LLVM-OpenMP for libomp). shouldCopyLlamaEntry drops them, so stage them here.
+  for (const entry of entries.filter((name) => /^LICENSE/i.test(name))) {
+    copyFile(path.join(effectiveSourceDir, entry), path.join(stageRoot, "licenses", `llama.cpp-${entry}`));
+  }
 
   // Also pick up llama-server-turbo from ~/.chaosengine/bin/ if it was
   // not already included from the primary llama.cpp build directory.
@@ -571,6 +589,22 @@ function stageLlamaBinaries() {
   }
 
   return warnings;
+}
+
+// Put the licence notices into <runtime>/licenses: the app's own LICENSE, THIRD_PARTY_NOTICES.md, and the
+// licence text of each native binary that was staged into bin/.
+function stageLicenseNotices() {
+  const licensesDest = path.join(stageRoot, "licenses");
+  ensureDir(licensesDest);
+  for (const file of BUNDLED_NOTICE_FILES) {
+    copyFile(path.join(workspaceRoot, file), path.join(licensesDest, file));
+  }
+  for (const [binary, text] of Object.entries(BUNDLED_BINARY_LICENSES)) {
+    if (fs.existsSync(path.join(binDest, binaryName(binary)))) {
+      copyFile(path.join(workspaceRoot, LICENSES_SOURCE_DIR, text), path.join(licensesDest, text));
+    }
+  }
+  console.log(`[stage-runtime] licences -> ${fs.readdirSync(licensesDest).join(", ")}`);
 }
 
 // Download pre-built llama.cpp binaries from ggml-org/llama.cpp GitHub

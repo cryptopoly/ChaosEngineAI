@@ -8,6 +8,9 @@ projects. Each is subject to its own licence as noted below.
 ## Bundled / Built-from-Source Binaries
 
 These may be compiled from source and shipped alongside ChaosEngineAI.
+The desktop runtime carries their licence texts in its `licenses/` folder
+(`scripts/stage-runtime.mjs` stages them from the repository's `licenses/`
+folder for each binary it bundles, together with this file).
 
 ### llama.cpp (upstream)
 
@@ -461,6 +464,20 @@ output). No model weights are bundled. The clips are shipped as the model wrote 
 - **numpy** (<https://github.com/numpy/numpy>) - BSD-3-Clause. Array maths for picture colours and upscaling.
 
 Both are pinned in ``release-constraints.txt``.
+
+### Python runtime and web server (bundled with the desktop backend)
+
+| Component | Version | Repository | Licence |
+|---|---|---|---|
+| CPython (the embedded interpreter and standard library) | 3.12 (release builds) | <https://github.com/python/cpython> | Python Software Foundation License Version 2 (its `LICENSE.txt` ships in the runtime's `python/home`) |
+| FastAPI | 0.135.3 | <https://github.com/fastapi/fastapi> | MIT |
+| Starlette | 1.9.0 | <https://github.com/Kludex/starlette> | BSD-3-Clause |
+| Uvicorn | 0.44.0 | <https://github.com/Kludex/uvicorn> | BSD-3-Clause |
+| pypdf | 6.21.4 | <https://github.com/py-pdf/pypdf> | BSD-3-Clause |
+| python-multipart | 0.0.31 | <https://github.com/Kludex/python-multipart> | Apache 2.0 |
+
+Versions are the pins in ``release-constraints.txt``; each wheel's licence file ships in its
+``*.dist-info`` folder in the runtime's ``site-packages``.
 
 ### Babel (Python message catalogs)
 

@@ -439,9 +439,21 @@ impl BackendManager {
         inner.info.clone()
     }
 
+    /// Stop the backend on the user's request (Stop or Restart backend): the sidecar this app spawned, or, when
+    /// this app only attached to a backend that was already running, that backend through its shutdown route.
     pub(crate) fn shutdown(&self) {
+        self.stop_backend(true);
+    }
+
+    /// Stop on app exit: only a sidecar this app spawned. A backend this app attached to belongs to another
+    /// copy of the app (or a backend started by hand), so closing this window must leave it running.
+    pub(crate) fn shutdown_on_exit(&self) {
+        self.stop_backend(false);
+    }
+
+    fn stop_backend(&self, stop_attached: bool) {
         let mut inner = self.inner.lock().expect("backend lock poisoned");
-        let attached_backend = if inner.child.is_none() && inner.info.managed_by_tauri && inner.info.started {
+        let attached_backend = if stop_attached && inner.child.is_none() && inner.info.managed_by_tauri && inner.info.started {
             Some((inner.info.port, inner.info.api_token.clone()))
         } else {
             None
@@ -520,6 +532,34 @@ impl BackendManager {
             let effective_token = api_token.or_else(|| fetch_backend_api_token(port));
             let _ = request_backend_shutdown(port, effective_token.as_deref());
         }
+    }
+}
+
+#[cfg(test)]
+mod exit_tests {
+    use super::*;
+    use crate::ManagedBackend;
+    use std::net::TcpListener;
+    use std::sync::Mutex;
+
+    #[test]
+    fn exit_leaves_an_attached_backend_alone() {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind");
+        listener.set_nonblocking(true).expect("nonblocking");
+        let mut inner = ManagedBackend::default();
+        inner.info.port = listener.local_addr().expect("local addr").port();
+        inner.info.managed_by_tauri = true;
+        inner.info.started = true;
+        inner.info.launcher_mode = "attached".to_string();
+        inner.info.api_token = Some("token".to_string());
+        let manager = BackendManager { inner: Mutex::new(inner) };
+        manager.shutdown_on_exit();
+        // No shutdown request reached the other copy's backend.
+        assert!(matches!(
+            listener.accept(),
+            Err(ref error) if error.kind() == std::io::ErrorKind::WouldBlock
+        ));
+        assert!(!manager.inner.lock().expect("lock").info.started);
     }
 }
 

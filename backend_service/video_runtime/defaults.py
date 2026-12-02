@@ -340,6 +340,9 @@ def _interpolate_frames(frames: list[Any], factor: int) -> list[Any]:
 _CORE_DEPS: tuple[tuple[str, str], ...] = (
     ("diffusers", "diffusers"),
     ("torch", "torch"),
+    # Qwen-based video models (Kandinsky 6.0) load a video processor that imports it; a GPU runtime installed
+    # before it joined the bundle lacks it, and the install adds it without fetching torch again.
+    ("torchvision", "torchvision"),
     ("accelerate", "accelerate"),
     ("huggingface_hub", "huggingface_hub"),
     ("pillow", "PIL"),

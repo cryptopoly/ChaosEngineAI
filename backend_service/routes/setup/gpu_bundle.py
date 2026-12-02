@@ -29,7 +29,13 @@ from fastapi import APIRouter, HTTPException, Request
 
 from backend_service.i18n import localized_detail
 
-from backend_service.routes.setup._gpu_pins import constraint_flags, install_torchvision, torch_specs
+from backend_service.routes.setup._gpu_pins import (
+    TORCH_PIN,
+    constraint_flags,
+    install_torchvision,
+    pins_apply,
+    torch_specs,
+)
 
 from backend_service.routes.setup._install_helpers import (
     _CUDA_TORCH_INDEXES,
@@ -293,6 +299,21 @@ def _install_torch_walking_indexes(
     return False, None
 
 
+def _current_cuda_torch(extras_dir: Path, python_version: str | None) -> tuple[str, str] | None:
+    """``(torch version, CUDA tag)`` when the extras already hold the tested CUDA torch, else None.
+
+    A runtime installed before torchvision joined the bundle only lacks that package; fetching 2.5 GB of torch
+    again to add it is wasteful, and with torch loaded by this backend it would stop on locked DLLs.
+    """
+    if not pins_apply(python_version):
+        return None
+    version = _find_installed_torch_version(extras_dir)
+    if not version or "+cu" not in version:
+        return None
+    base, tag = version.split("+", 1)
+    return (version, tag) if base == TORCH_PIN else None
+
+
 def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
     """Background-thread entry point for the GPU bundle install.
 
@@ -337,7 +358,8 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
         if purged:
             state.message = f"Cleaned up {len(purged)} broken stub(s) from prior run"
 
-        if not is_apple_silicon:
+        current_torch = None if is_apple_silicon else _current_cuda_torch(extras_dir, state.python_version)
+        if not is_apple_silicon and current_torch is None:
             # Before anything is deleted: with torch's DLLs loaded by this backend the clean-up below removed
             # torch's Python files, kept the locked DLLs, and left torch unusable until a restart and a second
             # install (RTX 4090 run). Say so first and change nothing.
@@ -376,6 +398,20 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
             })
             ok = True
             index_url = None
+        elif current_torch is not None:
+            # The tested CUDA torch is already there: keep it and add what is missing beside it.
+            state.package_index = 1
+            state.package_current = "torch"
+            state.percent = 0.0
+            index_url = "https://download.pytorch.org/whl/" + current_torch[1]
+            state.message = f"torch {current_torch[0]} is already installed, adding torchvision"
+            state.attempts.append({
+                "package": "torch", "ok": True,
+                "output": f"torch {current_torch[0]} is already installed; not downloaded again",
+            })
+            state.attempts.append(install_torchvision(
+                _run_pip_install, python, extras_dir, index_url, current_torch[0]))
+            ok = True
         else:
             # Package 1: torch (walks CUDA indexes).
             state.package_index = 1

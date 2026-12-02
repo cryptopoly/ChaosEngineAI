@@ -1173,6 +1173,52 @@ class InstallGpuBundleTests(unittest.TestCase):
         self.assertTrue((self.extras_dir / "torch" / "version.py").exists())  # nothing was deleted
         pip.assert_not_called()
 
+    def test_install_keeps_the_tested_cuda_torch_and_adds_torchvision(self):
+        """A runtime installed before torchvision joined the bundle: torch is not fetched again, torchvision lands."""
+        from backend_service.routes.setup._gpu_pins import TORCH_PIN, TORCHVISION_PIN
+
+        pip_calls: list[tuple[str, str | None]] = []
+
+        def fake_pip(_python, spec, _target, pip_index_url, _flags):
+            pip_calls.append((spec, pip_index_url))
+            return True, f"Successfully installed {spec}"
+
+        with mock.patch(
+            "backend_service.routes.setup.gpu_bundle._find_installed_torch_version",
+            return_value=f"{TORCH_PIN}+cu134",
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._install_torch_walking_indexes",
+        ) as walk, mock.patch(
+            "backend_service.routes.setup.gpu_bundle._purge_stale_torch_from_extras",
+        ) as purge, mock.patch(
+            "backend_service.routes.setup.gpu_bundle._run_pip_install", side_effect=fake_pip,
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._verify_cuda", return_value=(True, "cuda_available=true"),
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._free_bytes", return_value=100_000_000_000,
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle._read_python_version", return_value="3.12.10",
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle.platform.system", return_value="Linux",
+        ), mock.patch(
+            "backend_service.routes.setup.gpu_bundle.platform.machine", return_value="x86_64",
+        ), mock.patch("backend_service.routes.setup._gpu_pins.sys.platform", "win32"):
+            self.client.post("/api/setup/install-gpu-bundle", json={})
+            import time as _time
+            deadline = _time.time() + 5.0
+            while _time.time() < deadline:
+                status = self.client.get("/api/setup/install-gpu-bundle/status").json()
+                if status["done"]:
+                    break
+                _time.sleep(0.05)
+
+        walk.assert_not_called()
+        purge.assert_not_called()
+        self.assertIn(
+            (f"torchvision=={TORCHVISION_PIN}", "https://download.pytorch.org/whl/cu134"), pip_calls,
+        )
+        self.assertFalse([spec for spec, _ in pip_calls if spec.startswith("torch==") or spec.startswith("torch>")])
+
     def test_start_install_repairs_cpu_torch_after_dependency_clobber(self):
         """A ``+cpu`` local version is still a clobber and must be repaired."""
         index_url = "https://download.pytorch.org/whl/cu124"

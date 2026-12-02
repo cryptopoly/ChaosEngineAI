@@ -157,11 +157,12 @@ def disk_mb() -> float:
 
 
 def needs_gpu_runtime() -> bool:
-    """True while torch is missing: the models run on the GPU runtime's torch, so the add-on alone cannot work."""
+    """True while torch or torchvision is missing: the models run on the GPU runtime's torch and spandrel imports
+    torchvision, so the add-on alone cannot work (a runtime installed before torchvision joined it lacks it)."""
     import importlib.util  # noqa: PLC0415
 
     try:
-        return importlib.util.find_spec("torch") is None
+        return any(importlib.util.find_spec(name) is None for name in ("torch", "torchvision"))
     except (ImportError, ValueError):
         return True
 

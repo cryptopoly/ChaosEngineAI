@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useTranslation } from "react-i18next";
 import { RevealSecretButton } from "../../components/RevealSecretButton";
 import { maskSecretsIn } from "../../utils/secretMask";
@@ -84,6 +85,8 @@ export function ServerTab(props: ServerTabProps) {
   const [revealKey, setRevealKey] = useState(false);
   const shown = (command: string) => (revealKey ? command : maskSecretsIn(command, [apiToken]));
   const feed = useModelEvents(backendOnline);
+  const testModalRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(testModalRef, { active: showRemoteTest, onEscape: () => onShowRemoteTestChange(false) });
 
   function copyText(text: string) {
     void navigator.clipboard.writeText(text);
@@ -143,7 +146,7 @@ export function ServerTab(props: ServerTabProps) {
 
       {showRemoteTest ? (
         <div className="modal-overlay" onClick={() => onShowRemoteTestChange(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div ref={testModalRef} className="modal-content" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>{t("serverTab.testModal.title", { defaultValue: "API Test Commands" })}</h3>
               <p>

@@ -523,6 +523,13 @@ strong {
   overflow-y: auto;
 }
 
+/* A full-width page panel (Server, Benchmark History, the Studios) that is taller than a short or narrow
+   window scrolls inside itself instead of running off the bottom of the clipped frame. */
+.content-grid > .panel.span-2 {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .panel-header {
   display: flex;
   justify-content: space-between;
@@ -1419,6 +1426,12 @@ strong {
 .list-row:last-child {
   padding-bottom: 0;
   border-bottom: 0;
+}
+
+/* A directory row is a card with its own padding and border: the plain-list rule above would square off the last one. */
+.list-row.directory-row:last-child {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
 }
 
 .log-line {

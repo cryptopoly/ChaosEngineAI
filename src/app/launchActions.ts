@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { checkModelMemory } from "../api";
 import type { ChatSession, ModelVariant } from "../types";
 import type { ChatModelOption } from "../types/chat";
@@ -70,7 +71,9 @@ export async function performConfirmLaunch(selectedKey: string, deps: ConfirmLau
       modelRepo: option.canonicalRepo ?? (option.modelRef.includes("/") ? option.modelRef : null),
     });
     if (check?.verdict === "may_not_fit" && check.message) {
-      const proceed = window.confirm(`${check.message}\n\nLoad it anyway?`);
+      const proceed = window.confirm(
+        `${check.message}\n\n${i18next.t("common:launchModal.loadAnyway", { defaultValue: "Load it anyway?" })}`,
+      );
       if (!proceed) return;
     }
   }

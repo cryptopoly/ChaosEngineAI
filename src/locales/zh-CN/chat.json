@@ -89,7 +89,37 @@
     "callNeedModel": "已加载的聊天模型",
     "callNeedDictation": "听写",
     "callNeedTurns": "轮次检测",
-    "callNeedVoice": "语音"
+    "callNeedVoice": "语音",
+    "capabilityBadges": {
+      "vision": {
+        "label": null,
+        "title": null
+      },
+      "tools": {
+        "label": null,
+        "title": null
+      },
+      "reasoning": {
+        "label": null,
+        "title": null
+      },
+      "coding": {
+        "label": null,
+        "title": null
+      },
+      "agents": {
+        "label": null,
+        "title": null
+      },
+      "audio": {
+        "label": null,
+        "title": null
+      },
+      "video": {
+        "label": null,
+        "title": null
+      }
+    }
   },
   "sidebar": {
     "title": "对话",

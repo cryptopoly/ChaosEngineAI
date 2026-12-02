@@ -10,6 +10,7 @@
  */
 
 import { deleteModelPath, unloadModel } from "../../api";
+import { buildDeleteConfirmMessage } from "../../components/models/deleteConfirm";
 import { syncRuntime } from "../../utils";
 import type { LibraryItem, WorkspaceData } from "../../types";
 
@@ -55,7 +56,13 @@ export async function performDeleteModel(
 ): Promise<void> {
   const { setBusyAction, setError, setWorkspace, refreshWorkspace, activeChatId } = deps;
   const confirmed = window.confirm(
-    `Delete "${item.name}"?\n\nThis will permanently remove the files at:\n${item.path}\n\nThis action cannot be undone.`,
+    buildDeleteConfirmMessage({
+      name: item.name,
+      repo: item.path,
+      localPath: item.path,
+      deleteTarget: item.path,
+      shared: null,
+    }),
   );
   if (!confirmed) return;
   setBusyAction("Deleting model...");

@@ -89,7 +89,37 @@
     "callNeedModel": "un modelo de chat cargado",
     "callNeedDictation": "dictado",
     "callNeedTurns": "detección de turnos",
-    "callNeedVoice": "una voz"
+    "callNeedVoice": "una voz",
+    "capabilityBadges": {
+      "vision": {
+        "label": null,
+        "title": null
+      },
+      "tools": {
+        "label": null,
+        "title": null
+      },
+      "reasoning": {
+        "label": null,
+        "title": null
+      },
+      "coding": {
+        "label": null,
+        "title": null
+      },
+      "agents": {
+        "label": null,
+        "title": null
+      },
+      "audio": {
+        "label": null,
+        "title": null
+      },
+      "video": {
+        "label": null,
+        "title": null
+      }
+    }
   },
   "sidebar": {
     "title": "Chats",

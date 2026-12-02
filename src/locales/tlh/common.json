@@ -230,7 +230,8 @@
     "title": "yab yIwIv",
     "startChat": "ja'chuq yItagh",
     "loadForChat": "ja'chuqvaD yIchu'",
-    "loadForServer": "jabwI'vaD yIchu'"
+    "loadForServer": "jabwI'vaD yIchu'",
+    "loadAnyway": null
   },
   "serverTab": {
     "orphans": {
@@ -1174,7 +1175,10 @@
       "confirmBody": null,
       "confirmBreakdown": null,
       "confirmButton": null
-    }
+    },
+    "pickModelDirectoryTitle": null,
+    "directoryPickerFailed": null,
+    "saveFailed": null
   },
   "modelLaunchModal": {
     "defaultTitle": "yab yIwIv",
@@ -1603,5 +1607,13 @@
     "limitRam": null,
     "overLimit": null,
     "overFree": null
+  },
+  "updater": {
+    "noUpdatesMessage": null,
+    "noUpdatesTitle": null,
+    "availableMessage": null,
+    "availableTitle": null,
+    "failedMessage": null,
+    "failedTitle": null
   }
 }

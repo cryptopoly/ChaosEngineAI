@@ -230,7 +230,8 @@
     "title": "Selecionar modelo",
     "startChat": "Iniciar chat",
     "loadForChat": "Carregar para chat",
-    "loadForServer": "Carregar para servidor"
+    "loadForServer": "Carregar para servidor",
+    "loadAnyway": null
   },
   "serverTab": {
     "orphans": {
@@ -1174,7 +1175,10 @@
       "confirmBody": "Isto exclui {count, plural, one {# item} other {# itens}} ({size}) deste computador. Não é possível desfazer.",
       "confirmBreakdown": "Projetos: {projects}. Threads de chat: {threads}. Arquivos da galeria: {outputs}.",
       "confirmButton": "Excluir definitivamente"
-    }
+    },
+    "pickModelDirectoryTitle": null,
+    "directoryPickerFailed": null,
+    "saveFailed": null
   },
   "modelLaunchModal": {
     "defaultTitle": "Selecionar modelo",
@@ -1603,5 +1607,13 @@
     "limitRam": "RAM utilizável",
     "overLimit": "Esta execução precisa de mais do que o permitido por “{label}”, então não vai iniciar como está configurada.",
     "overFree": "Mais do que a memória livre agora. Pode iniciar, mas outros apps serão tirados da RAM e o computador pode usar o disco como memória. Fechar apps antes ajuda."
+  },
+  "updater": {
+    "noUpdatesMessage": null,
+    "noUpdatesTitle": null,
+    "availableMessage": null,
+    "availableTitle": null,
+    "failedMessage": null,
+    "failedTitle": null
   }
 }

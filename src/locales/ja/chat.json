@@ -89,7 +89,37 @@
     "callNeedModel": "読み込まれたチャットモデル",
     "callNeedDictation": "音声入力",
     "callNeedTurns": "発話区切り検出",
-    "callNeedVoice": "音声"
+    "callNeedVoice": "音声",
+    "capabilityBadges": {
+      "vision": {
+        "label": null,
+        "title": null
+      },
+      "tools": {
+        "label": null,
+        "title": null
+      },
+      "reasoning": {
+        "label": null,
+        "title": null
+      },
+      "coding": {
+        "label": null,
+        "title": null
+      },
+      "agents": {
+        "label": null,
+        "title": null
+      },
+      "audio": {
+        "label": null,
+        "title": null
+      },
+      "video": {
+        "label": null,
+        "title": null
+      }
+    }
   },
   "sidebar": {
     "title": "チャット",

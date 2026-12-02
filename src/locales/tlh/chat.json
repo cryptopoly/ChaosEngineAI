@@ -89,7 +89,37 @@
     "callNeedModel": "ja'chuq yab chu'lu'ta'",
     "callNeedDictation": null,
     "callNeedTurns": null,
-    "callNeedVoice": null
+    "callNeedVoice": null,
+    "capabilityBadges": {
+      "vision": {
+        "label": null,
+        "title": null
+      },
+      "tools": {
+        "label": null,
+        "title": null
+      },
+      "reasoning": {
+        "label": null,
+        "title": null
+      },
+      "coding": {
+        "label": null,
+        "title": null
+      },
+      "agents": {
+        "label": null,
+        "title": null
+      },
+      "audio": {
+        "label": null,
+        "title": null
+      },
+      "video": {
+        "label": null,
+        "title": null
+      }
+    }
   },
   "sidebar": {
     "title": "ja'chuqmey",

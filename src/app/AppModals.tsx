@@ -5,6 +5,18 @@ import { VideoGenerationModal } from "../components/VideoGenerationModal";
 import type { AppTabContext } from "./context";
 import type { PendingLaunch } from "./launchActions";
 
+/**
+ * After a cancelled run: whether the runtime still holds the picked model, so the dialog may say the next Generate
+ * skips the load. sd.cpp runs keep nothing loaded, so the runtime reports no repo for them.
+ */
+export function modelStillLoaded(
+  loadedRepo: string | null | undefined,
+  variant: { repo: string; ggufRepo?: string | null; nunchakuRepo?: string | null } | null,
+): boolean {
+  if (!loadedRepo || !variant) return false;
+  return [variant.repo, variant.ggufRepo, variant.nunchakuRepo].some((repo) => repo != null && repo === loadedRepo);
+}
+
 /** Model launch picker (Chat / Server / new thread). */
 export function LaunchModalHost({
   ctx,
@@ -69,6 +81,7 @@ export function GenerationModals({ ctx }: { ctx: AppTabContext }) {
         imageGenerationError={imgState.imageGenerationError}
         imageGenerationCancelled={imgState.imageGenerationCancelled}
         imageGenerationCancelling={imgState.imageGenerationCancelling}
+        modelStillLoaded={modelStillLoaded(imgState.imageRuntimeStatus.loadedModelRepo, imgState.selectedImageVariant)}
         imageGenerationArtifacts={imgState.imageGenerationArtifacts}
         selectedImageGenerationArtifact={imgState.selectedImageGenerationArtifact}
         imageGenerationRunInfo={imgState.imageGenerationRunInfo}
@@ -92,6 +105,7 @@ export function GenerationModals({ ctx }: { ctx: AppTabContext }) {
         videoGenerationError={videoState.videoGenerationError}
         videoGenerationCancelled={videoState.videoGenerationCancelled}
         videoGenerationCancelling={videoState.videoGenerationCancelling}
+        modelStillLoaded={modelStillLoaded(videoState.videoRuntimeStatus.loadedModelRepo, videoState.selectedVideoVariant)}
         videoGenerationArtifact={videoState.videoGenerationArtifact}
         videoGenerationRunInfo={videoState.videoGenerationRunInfo}
         selectedVideoVariant={videoState.selectedVideoVariant}

@@ -575,6 +575,8 @@ export function useImageState(
       if (message === "cancelled") {
         setImageGenerationCancelled(true);
         setImageGenerationError(null);
+        // Whether a model is still loaded decides the dialog's "still loaded" line (sd.cpp keeps none).
+        void getImageRuntime().then(setImageRuntimeStatus).catch(() => undefined);
       } else {
         // The Logs tab became Server > Activity (D-88); a backend sentence already ends in a full stop.
         const detail = `${message.replace(/[.\s]+$/, "")}. Server > Activity has the backend details.`;

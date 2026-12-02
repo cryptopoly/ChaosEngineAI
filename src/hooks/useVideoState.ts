@@ -706,6 +706,8 @@ export function useVideoState(
       if (message === "cancelled") {
         setVideoGenerationCancelled(true);
         setVideoGenerationError(null);
+        // Whether a model is still loaded decides the dialog's "still loaded" line (sd.cpp keeps none).
+        void getVideoRuntime().then(setVideoRuntimeStatus).catch(() => undefined);
       } else {
         // The Logs tab became Server > Activity (D-88); a backend sentence already ends in a full stop.
         const detail = `${message.replace(/[.\s]+$/, "")}. Server > Activity has the backend details.`;

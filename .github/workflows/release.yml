@@ -241,6 +241,9 @@ jobs:
           .python-portable/bin/python3 -m venv .venv
           .venv/bin/pip install --upgrade pip
           .venv/bin/pip install -c release-constraints.txt mlx mlx-lm gguf fastapi psutil uvicorn "pypdf>=6.21.4" python-multipart huggingface_hub babel pillow numpy
+          # DFlash and TurboQuant, which stage-runtime.mjs bundles only when the build venv has them.
+          # Same pins as pyproject.toml, routes/setup _INSTALLABLE_PIP_PACKAGES and stage-runtime.mjs.
+          .venv/bin/pip install -c release-constraints.txt "dflash-mlx @ git+https://github.com/bstnxbt/dflash-mlx.git@9ca002898b48e14c9727dec17299f497e8467870" turboquant turboquant-mlx-full
 
       - name: Create Python venv (Linux)
         if: matrix.platform == 'linux'

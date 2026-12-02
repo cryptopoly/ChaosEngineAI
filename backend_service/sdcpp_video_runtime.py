@@ -486,6 +486,8 @@ class SdCppVideoEngine:
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
         )
 
@@ -514,8 +516,10 @@ class SdCppVideoEngine:
                     raise GenerationCancelled("Video generation cancelled by user")
 
             rc = proc.wait()
-        except KeyboardInterrupt:
-            proc.terminate()
+        except BaseException:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
             raise
 
         if rc != 0:

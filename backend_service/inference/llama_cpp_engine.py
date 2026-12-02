@@ -35,6 +35,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
 import subprocess
 import tempfile
 import time
@@ -681,11 +682,25 @@ class LlamaCppEngine(BaseInferenceEngine):
         self.log_handle: Any = None
         self.applied_moe_cpu_layers: int | None = None
         self.moe_offload_note: str | None = None
+        # A fresh key per server start (see ``_build_command``): without one, any local program or web page
+        # could use the server. Passed in the child's environment when the binary reads LLAMA_API_KEY, so it
+        # stays out of process listings.
+        self.api_key: str | None = None
+        self._api_key_in_env = False
 
     def _server_url(self, path: str) -> str:
         if self.port is None:
             raise RuntimeError("llama.cpp server is not running.")
         return f"http://127.0.0.1:{self.port}{path}"
+
+    def _auth_headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+
+    def _child_env(self) -> dict[str, str] | None:
+        """The server's environment: ours plus the API key, or None (inherit) when there is no key to pass."""
+        if not (self.api_key and self._api_key_in_env):
+            return None
+        return {**os.environ, "LLAMA_API_KEY": self.api_key}
 
     def _cleanup_process(self) -> None:
         if self.process is not None and self.process.poll() is None:
@@ -709,6 +724,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                     pass
         self.process = None
         self.port = None
+        self.api_key = None
         if self.log_handle is not None:
             try:
                 self.log_handle.close()
@@ -784,6 +800,17 @@ class LlamaCppEngine(BaseInferenceEngine):
             str(max(256, context_tokens)),
             "--jinja",
         ]
+        # Lock the server to this backend: a per-start key (it answers any origin otherwise), and no built-in
+        # chat page, which nothing here uses.
+        self.api_key = secrets.token_urlsafe(32)
+        self._api_key_in_env = _llama_server_supports(binary, "llama_api_key")
+        if not self._api_key_in_env:
+            if _llama_server_supports(binary, "--api-key"):
+                command.extend(["--api-key", self.api_key])
+            else:
+                self.api_key = None
+        if _llama_server_supports(binary, "--no-webui"):
+            command.append("--no-webui")
         # Reuse the single slot's KV cache across chat turns: a growing
         # conversation re-prefills only the new suffix instead of the whole
         # history (turn-2+ TTFT drops sharply on long chats). Forward-gated
@@ -933,8 +960,8 @@ class LlamaCppEngine(BaseInferenceEngine):
                 raise RuntimeError(_friendly_llama_error(logs))
 
             try:
-                _http_json(self._server_url("/health"), timeout=2.0)
-                models = _http_json(self._server_url("/v1/models"), timeout=2.0)
+                _http_json(self._server_url("/health"), timeout=2.0, headers=self._auth_headers())
+                models = _http_json(self._server_url("/v1/models"), timeout=2.0, headers=self._auth_headers())
                 if isinstance(models, dict):
                     return
             except Exception as exc:
@@ -1046,7 +1073,10 @@ class LlamaCppEngine(BaseInferenceEngine):
                 moe_cpu_layers=moe_cpu_layers,
             )
 
-            self.last_command = list(command)  # read by the Activity view's detail row (D-88)
+            # Read by the Activity view's detail row (D-88); never show the API key there.
+            self.last_command = [
+                "***" if index and command[index - 1] == "--api-key" else part for index, part in enumerate(command)
+            ]
             temp_log = tempfile.NamedTemporaryFile(prefix="chaosengine-llama-", suffix=".log", delete=False)
             temp_log.close()
             self.log_path = Path(temp_log.name)
@@ -1057,6 +1087,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                 stdout=self.log_handle,
                 stderr=self.log_handle,
                 text=True,
+                env=self._child_env(),
             )
 
             try:
@@ -1216,6 +1247,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                 # A non-streaming reply sends nothing until it is whole: wait for the longest reply the request
                 # allows (2 tok/s worst case), not a fixed 120 s (the same cut-off the MLX path had, FU-186).
                 timeout=min(max(DEFAULT_LLAMA_TIMEOUT_SECONDS, 60.0 + max(int(max_tokens or 0), 0) * 0.5), 1800.0),
+                headers=self._auth_headers(),
             )
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
@@ -1301,7 +1333,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         )
         url = self._server_url("/v1/chat/completions")
         data = json.dumps(payload).encode("utf-8")
-        headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
+        headers = {"Content-Type": "application/json", "Accept": "text/event-stream", **self._auth_headers()}
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         # The timeout applies to each socket read, and the first token only arrives once the whole prompt has
         # been processed, which takes minutes for a long prompt on a slow card: 120 s cut such streams off.

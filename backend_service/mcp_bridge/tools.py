@@ -126,9 +126,10 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "transcribe",
-        "description": "Make: start a speech-to-text job for a file on the machine running the app. Cancellable while running.",
+        "description": "Make: start a speech-to-text job for a sound or video. Cancellable while running.",
         "inputSchema": _obj(
-            {"path": {"type": "string", "description": "Absolute path of the file."}, "language": {"type": "string"}},
+            {"path": {"type": "string", "description": "upload: handle, or a file in the app's output folders."},
+             "language": {"type": "string"}},
             ["path"],
         ),
     },
@@ -324,9 +325,10 @@ def generate_image(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     notes: list[str] = []
     if args.get("reference_images"):
         from backend_service.helpers.media_input import InputImageError, checked_reference_images, image_size
+        from backend_service.mcp_bridge.storyboard_tools import _agent_source
 
         try:
-            refs = checked_reference_images(list(args["reference_images"]), variant)
+            refs = checked_reference_images([_agent_source(raw) for raw in args["reference_images"]], variant)
         except InputImageError as exc:
             raise ToolError(str(exc)) from exc
         fields["referenceImagePaths"] = refs
@@ -390,6 +392,7 @@ def generate_video(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     image_fields: dict[str, Any] = {}
     if args.get("start_image") or args.get("end_image"):
         from backend_service.helpers.media_input import InputImageError, image_size, resolve_input_image
+        from backend_service.mcp_bridge.storyboard_tools import _agent_source
         from backend_service.video_runtime.repos import image_input_support
 
         takes_start, takes_end = image_input_support(str(variant.get("repo") or ""))
@@ -398,8 +401,8 @@ def generate_video(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
         if args.get("end_image") and not takes_end:
             raise ToolError(f"{variant.get('name')} follows only a start image. Use a model with acceptsEndImage in list_models for an end frame.")
         try:
-            start = resolve_input_image(args["start_image"]) if args.get("start_image") else None
-            end = resolve_input_image(args["end_image"]) if args.get("end_image") else None
+            start = resolve_input_image(_agent_source(args["start_image"])) if args.get("start_image") else None
+            end = resolve_input_image(_agent_source(args["end_image"])) if args.get("end_image") else None
             if start:
                 image_fields["startImagePath"] = str(start)
             if end:
@@ -513,14 +516,19 @@ def upload_file(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
 
 def transcribe(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     from backend_service import voice_runtime
+    from backend_service.helpers.media_input import InputImageError
+    from backend_service.mcp_bridge.files import (AUDIO_UPLOAD_EXTENSIONS, HANDLE_PREFIX, VIDEO_UPLOAD_EXTENSIONS,
+                                                  resolve_handle)
+    from backend_service.mcp_bridge.storyboard_tools import _agent_source
 
-    path = Path(args["path"]).expanduser()
-    try:
-        path = path.resolve(strict=True)
-    except OSError as exc:
-        raise ToolError(f"File not found: {args['path']}") from exc
-    if not path.is_file():
-        raise ToolError(f"Not a file: {path}")
+    # An upload: handle or a file in the app's output folders only, so an agent cannot read any file on the machine.
+    source = _agent_source(args["path"])
+    if source.startswith(HANDLE_PREFIX):
+        try:
+            source = str(resolve_handle(source, AUDIO_UPLOAD_EXTENSIONS | VIDEO_UPLOAD_EXTENSIONS))
+        except InputImageError as exc:
+            raise ToolError(str(exc)) from exc
+    path = Path(source)
     language = str(args.get("language") or "").strip() or None
 
     def run() -> tuple[dict[str, Any], list[str]]:

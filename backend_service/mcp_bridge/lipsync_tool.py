@@ -80,7 +80,7 @@ def make_lipsync_shot(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
 
     variant = _lipsync_variant(ctx, args.get("model"))
     try:
-        start = resolve_input_image(args["start_image"])
+        start = resolve_input_image(_agent_source(args["start_image"]))
         # Like a Storyboard vocal: an upload handle or an output file only. The clip carries this audio as its sound,
         # so any other path would let an agent copy any WAV or FLAC on the machine (security review 2026-11-20).
         audio = lipsync_runtime.resolve_audio(_agent_source(args["audio"]))

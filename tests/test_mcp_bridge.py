@@ -179,6 +179,7 @@ class McpBridgeTests(unittest.TestCase):
             poster = Path(tmp) / "poster.png"
             Image.new("RGB", (768, 1152), "blue").save(poster)  # portrait 2:3
             with mock.patch("backend_service.mcp_bridge.models.installed_models", return_value=[row]), \
+                    mock.patch("backend_service.mcp_bridge.files.output_roots", return_value=[Path(tmp).resolve()]), \
                     mock.patch("backend_service.routes.video._generate_video_locked", side_effect=fake):
                 _, text = call(self.client, "generate_video", {"prompt": "x", "seconds": 3, "start_image": str(poster)}, self.auth())
                 _, done = call(self.client, "wait_for_job", {"job_id": _field(text, "jobId"), "timeout_seconds": 5}, self.auth())
@@ -195,8 +196,8 @@ class McpBridgeTests(unittest.TestCase):
         with mock.patch("backend_service.mcp_bridge.models.installed_models", return_value=[ltx]):
             is_error, text = call(self.client, "generate_video", {"prompt": "x", "start_image": "/nope.png"}, self.auth())
             self.assertTrue(is_error)
-            self.assertIn("not found", text)
-            is_error, text = call(self.client, "generate_video", {"prompt": "x", "end_image": "/nope.png"}, self.auth())
+            self.assertIn("upload_file", text)
+            is_error, text = call(self.client, "generate_video", {"prompt": "x", "end_image": "upload:000000000000"}, self.auth())
             self.assertTrue(is_error)
             self.assertIn("not found", text)
         with mock.patch("backend_service.mcp_bridge.models.installed_models", return_value=[other]):
@@ -219,6 +220,7 @@ class McpBridgeTests(unittest.TestCase):
             ref = Path(tmp) / "ref.png"
             Image.new("RGB", (768, 1152), "blue").save(ref)
             with mock.patch("backend_service.mcp_bridge.models.installed_models", return_value=[row]), \
+                    mock.patch("backend_service.mcp_bridge.files.output_roots", return_value=[Path(tmp).resolve()]), \
                     mock.patch("backend_service.routes.images._generate_image_locked", side_effect=fake):
                 _, text = call(self.client, "generate_image", {"prompt": "x", "reference_images": [str(ref)]}, self.auth())
                 _, done = call(self.client, "wait_for_job", {"job_id": _field(text, "jobId"), "timeout_seconds": 5}, self.auth())
@@ -230,14 +232,69 @@ class McpBridgeTests(unittest.TestCase):
     def test_image_reference_errors_are_readable(self):
         access.set_enabled(True)
         for model, refs, needle in (
-            ("speridlabs/iris-3b-mflux", ["/nope.png"], "cannot take a reference image"),
-            ("black-forest-labs/FLUX.1-dev-mflux", ["/nope.png"], "not found"),
-            ("black-forest-labs/FLUX.1-dev-mflux", ["/a.png", "/b.png"], "takes 1 reference image"),
+            ("speridlabs/iris-3b-mflux", ["upload:000000000000"], "cannot take a reference image"),
+            ("black-forest-labs/FLUX.1-dev-mflux", ["upload:000000000000"], "not found"),
+            ("black-forest-labs/FLUX.1-dev-mflux", ["/nope.png"], "upload_file"),
+            ("black-forest-labs/FLUX.1-dev-mflux", ["upload:000000000000", "upload:000000000001"], "takes 1 reference image"),
         ):
             with mock.patch("backend_service.mcp_bridge.models.installed_models", return_value=[{"id": model, "fit": "fits"}]):
                 is_error, text = call(self.client, "generate_image", {"prompt": "x", "reference_images": refs}, self.auth())
             self.assertTrue(is_error)
             self.assertIn(needle, text)
+
+    def test_agent_inputs_outside_the_output_folders_are_refused(self):
+        # Security review 2026-12-02: an agent naming any picture or sound on the disk could have it read into a job.
+        # Like the Storyboard tools, only upload handles and the app's own outputs go in, and a file that exists
+        # outside them gets the same answer as one that does not.
+        from PIL import Image
+
+        access.set_enabled(True)
+        rows = {"image": {"id": "black-forest-labs/flux-3-image-klein-mflux", "fit": "fits"},
+                "video": {"id": "dgrauet/ltx-2.5-mlx-q4", "fit": "fits"}}
+        with tempfile.TemporaryDirectory() as outputs, tempfile.TemporaryDirectory() as private:
+            secret = Path(private) / "secret.png"
+            Image.new("RGB", (64, 64), "red").save(secret)
+            sound = Path(private) / "secret.wav"
+            sound.write_bytes(b"RIFF0000WAVE")
+            missing = str(Path(private) / "missing.png")
+            cases = (
+                ("video", "generate_video", {"prompt": "x", "start_image": str(secret)}, {"prompt": "x", "start_image": missing}),
+                ("video", "generate_video", {"prompt": "x", "end_image": str(secret)}, {"prompt": "x", "end_image": missing}),
+                ("image", "generate_image", {"prompt": "x", "reference_images": [str(secret)]},
+                 {"prompt": "x", "reference_images": [missing]}),
+                ("image", "transcribe", {"path": str(sound)}, {"path": missing}),
+            )
+            with mock.patch("backend_service.mcp_bridge.files.output_roots", return_value=[Path(outputs).resolve()]), \
+                    mock.patch("backend_service.mcp_bridge.jobs.STORE.submit") as submit:
+                for kind, name, present, absent in cases:
+                    with mock.patch("backend_service.mcp_bridge.models.installed_models", return_value=[rows[kind]]):
+                        is_error, text = call(self.client, name, present, self.auth())
+                        self.assertTrue(is_error, name)
+                        self.assertIn("upload_file", text)
+                        _, other = call(self.client, name, absent, self.auth())
+                        self.assertEqual(text, other, name)  # nothing says whether the outside file exists
+                submit.assert_not_called()
+
+    def test_legacy_access_file_is_moved_not_copied(self):
+        # D0157 copied the data-folder file into the profile but left the token behind in a possibly synced folder.
+        import json
+
+        legacy = Path(self.tmp.name) / "data" / "agent_access.json"
+        legacy.parent.mkdir()
+        legacy.write_text(json.dumps({"enabled": True, "token": "old-token"}), encoding="utf-8")
+        with mock.patch.object(access, "_legacy_path", return_value=legacy):
+            self.assertEqual(access.get_token(), "old-token")
+            self.assertTrue(access.is_enabled())
+            self.assertFalse(legacy.exists())
+            # A copy an earlier build already carried over and left behind goes too.
+            legacy.write_text(json.dumps({"token": "stale"}), encoding="utf-8")
+            self.assertEqual(access.get_token(), "old-token")
+            self.assertFalse(legacy.exists())
+            # An unreadable legacy file with no profile file is left alone and gives nothing.
+            (Path(self.tmp.name) / "agent_access.json").unlink()
+            legacy.write_text("not json", encoding="utf-8")
+            self.assertFalse(access.is_enabled())
+            self.assertTrue(legacy.exists())
 
     def test_list_models_flags_image_input(self):
         from backend_service.mcp_bridge import models as bridge_models

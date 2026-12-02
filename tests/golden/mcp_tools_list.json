@@ -366,7 +366,7 @@
       "readOnlyHint": false,
       "title": "Transcribe audio"
     },
-    "description": "Make: start a speech-to-text job for a file on the machine running the app. Cancellable while running.",
+    "description": "Make: start a speech-to-text job for a sound or video. Cancellable while running.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -374,7 +374,7 @@
           "type": "string"
         },
         "path": {
-          "description": "Absolute path of the file.",
+          "description": "upload: handle, or a file in the app's output folders.",
           "type": "string"
         }
       },

@@ -1,7 +1,7 @@
 """The Agent access switch and the token agents send, off by default.
 
 Stored in the profile folder (``~/.chaosengine``) like ``secrets.json``, not in the data folder, which the user
-may move into a synced folder. A file an earlier build left in the data folder is read once and saved here.
+may move into a synced folder. A file an earlier build left in the data folder is read once, saved here and deleted.
 """
 
 from __future__ import annotations
@@ -56,13 +56,17 @@ def _load(path: Path) -> dict[str, Any]:
 
 def _read() -> dict[str, Any]:
     path = _path()
-    if not path.exists():
-        legacy = _legacy_path()
-        if legacy is not None and legacy != path and legacy.is_file():
+    legacy = _legacy_path()
+    if legacy is not None and legacy != path and legacy.is_file():
+        if not path.exists():
             data = _load(legacy)
-            if data:
-                _write(data)  # carry the token over, so agent configs keep working
-            return data
+            if not data:
+                return data
+            _write(data)  # carry the token over, so agent configs keep working
+        try:
+            legacy.unlink()  # the token now lives only in the profile folder, never in a synced data folder
+        except OSError:
+            pass
     return _load(path)
 
 

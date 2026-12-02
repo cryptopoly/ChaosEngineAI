@@ -56,7 +56,9 @@ npm run dev
 ```
 
 This runs Vite at `http://localhost:5173/` against an already-running
-backend on 8876.
+backend on 8876. Start that backend with `CHAOSENGINE_DEV=1` (for example
+`CHAOSENGINE_DEV=1 ./scripts/chaosengine-cli serve`): the backend allows the
+Vite dev server's origins only in a dev run. `npm run tauri:dev` sets it for you.
 
 ## Running tests
 

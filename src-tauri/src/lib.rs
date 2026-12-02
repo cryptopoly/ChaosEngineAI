@@ -430,7 +430,7 @@ pub fn run() {
                 app_handle.exit(0);
             }
             tauri::RunEvent::Exit => {
-                app_handle.state::<BackendManager>().shutdown();
+                app_handle.state::<BackendManager>().shutdown_on_exit();
             }
             _ => {}
         }

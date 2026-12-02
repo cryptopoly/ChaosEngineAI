@@ -42,8 +42,8 @@ class AgentAccessLocationTests(unittest.TestCase):
         self.assertTrue(access.is_enabled())
         self.assertEqual(access.get_token(), "old-token")
         self.assertEqual(json.loads(self.profile.read_text(encoding="utf-8"))["token"], "old-token")
-        self.assertTrue(self.legacy.is_file())  # never deleted
-        # Once in the profile, the old copy is no longer read.
+        self.assertFalse(self.legacy.is_file())  # the live token no longer sits in the (maybe synced) data folder
+        # Once in the profile, an old copy is no longer read.
         rotated = access.rotate_token()
         self.legacy.write_text(json.dumps({"token": "stale"}), encoding="utf-8")
         self.assertEqual(access.get_token(), rotated)

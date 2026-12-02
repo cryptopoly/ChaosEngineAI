@@ -441,7 +441,9 @@ class SetupRouteTests(unittest.TestCase):
     def test_install_system_package_reaches_homebrew_on_a_finder_opened_mac(self):
         # D0156: launchd's PATH lacks Homebrew, so ``brew`` and the turbo builder's cmake were not found.
         ok = mock.Mock(returncode=0, stdout="", stderr="")
-        finder = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": "/Users/x"}
+        # PYTEST_CURRENT_TEST stays: the Host check accepts the test client's ``testserver`` only under pytest.
+        finder = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": "/Users/x",
+                  "PYTEST_CURRENT_TEST": os.environ.get("PYTEST_CURRENT_TEST", "test")}
         with mock.patch.dict(os.environ, finder, clear=True),                 mock.patch("backend_service.helpers.homebrew_path.sys.platform", "darwin"),                 mock.patch("backend_service.routes.setup.subprocess.run", return_value=ok) as run:
             self.client.post("/api/setup/install-system-package", json={"package": "llama.cpp"})
         self.assertEqual(run.call_args.kwargs["env"]["PATH"],

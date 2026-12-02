@@ -257,6 +257,15 @@ def _image_model_payloads(
     families = filter_mlx_only_families(families, on_apple_silicon=is_apple_silicon())
     # Hardware fit: ``fit`` on every variant, ``bestFitVariantId`` on every family.
     families = annotate_fit(families, "image", hardware)
+    # A row whose plain time is a Mac figure carries its NVIDIA time too: show the one for this machine.
+    from backend_service.helpers.hardware_class import host_hardware_class
+    from backend_service.helpers.time_estimate import catalog_seconds_for_host
+
+    hardware_kind = (hardware or host_hardware_class()).kind
+    for family in families:
+        for variant in family.get("variants") or []:
+            if "estimatedGenerationSecondsCuda" in variant:
+                variant["estimatedGenerationSeconds"] = catalog_seconds_for_host(variant, hardware_kind)
     # Studio "Recommended for this machine" panel: ``recommendedSettings`` per variant.
     return annotate_recommendations(families, "image", hardware)
 

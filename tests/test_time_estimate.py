@@ -110,13 +110,24 @@ class CatalogRefTest(unittest.TestCase):
                 self.assertIsNotNone(variant.get("estimatedGenerationSeconds"))
 
     def test_reference_settings_give_the_catalog_figure(self) -> None:
-        for kind, variant in _catalog_rows():
-            ref = variant.get("estimateRef")
-            if not ref:
-                continue
-            with self.subTest(variant["id"]):
-                got = variant_seconds(variant, kind, ref["width"], ref["height"], ref["frames"], ref["steps"])
-                self.assertEqual(got, round(float(variant["estimatedGenerationSeconds"]), 1))
+        from unittest import mock
+
+        # Once per machine kind: a row with its own NVIDIA figure (``estimatedGenerationSecondsCuda``) gives that one
+        # on a CUDA host, so the answer must not depend on the machine the suite runs on.
+        for hardware_kind in ("apple", "cuda"):
+            for kind, variant in _catalog_rows():
+                ref = variant.get("estimateRef")
+                if not ref:
+                    continue
+                with self.subTest(variant["id"], hardware=hardware_kind), mock.patch(
+                    "backend_service.helpers.hardware_class.host_hardware_class",
+                    return_value=mock.Mock(kind=hardware_kind),
+                ):
+                    got = variant_seconds(variant, kind, ref["width"], ref["height"], ref["frames"], ref["steps"])
+                    catalog = variant["estimatedGenerationSeconds"]
+                    if hardware_kind == "cuda":
+                        catalog = variant.get("estimatedGenerationSecondsCuda", catalog)
+                    self.assertEqual(got, round(float(catalog), 1))
 
     def test_payloads_carry_the_ref(self) -> None:
         from unittest import mock

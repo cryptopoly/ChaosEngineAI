@@ -103,27 +103,28 @@ _MOVED_FILES = (
     "licence-gate-audit.jsonl",
 )
 _MOVED_FOLDERS = ("documents", "workspaces", "html-challenges")
-# Film projects are copied without their media, render cache and exports.
+# Film projects are copied with their media (``project.json`` points into ``media/`` by relative path, so a project
+# without it breaks, D0170) but without the render cache and exports, which can be made again.
 _STORYBOARDS = "storyboards"
-_STORYBOARD_MEDIA = ("media", "cache", "exports")
+_STORYBOARD_SKIPPED = ("cache", "exports")
 # Generated media and model files: too big to copy, so they stay in the old folder and the summary names them.
 _MEDIA_FOLDERS = ("images", "videos", "agent-inbox", "imported-models", "embeddings")
 
 
 def _left_behind(old: Path) -> list[str]:
-    """The media folders under ``old`` that a move does not copy."""
+    """The media folders under ``old`` that a move does not copy (each film project's cache and exports among them)."""
     left = [str(old / name) for name in _MEDIA_FOLDERS if (old / name).is_dir()]
     storyboards = old / _STORYBOARDS
     for project in sorted(storyboards.iterdir()) if storyboards.is_dir() else ():
-        left.extend(str(project / name) for name in _STORYBOARD_MEDIA if (project / name).is_dir())
+        left.extend(str(project / name) for name in _STORYBOARD_SKIPPED if (project / name).is_dir())
     return left
 
 
 def _without_storyboard_media(src: Path) -> Any:
-    """A ``copytree`` ignore that drops each project's media, cache and exports folders."""
+    """A ``copytree`` ignore that drops each project's cache and exports folders (its media is kept)."""
 
     def ignore(folder: str, names: list[str]) -> list[str]:
-        return [n for n in names if n in _STORYBOARD_MEDIA] if Path(folder).parent == src else []
+        return [n for n in names if n in _STORYBOARD_SKIPPED] if Path(folder).parent == src else []
 
     return ignore
 

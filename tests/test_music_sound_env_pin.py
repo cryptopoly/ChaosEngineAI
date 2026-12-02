@@ -29,6 +29,10 @@ class SoundPackPinTests(unittest.TestCase):
         commands = self._run({"version": env.SAT_VERSION, "sa3": "old"})
         self.assertTrue(any("--force-reinstall" in c for c in commands))
 
+    def test_no_marker_reinstalls(self):
+        commands = self._run(None)
+        self.assertTrue(any("--force-reinstall" in c for c in commands))
+
     def test_current_pin_only_verifies(self):
         self.assertEqual(self._run({"version": env.SAT_VERSION, "sa3": "new"}), [])
 

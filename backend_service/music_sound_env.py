@@ -343,8 +343,9 @@ def _run_install() -> None:
         for folder in (music_env.checkpoints_dir(), music_env.library_dir(), music_env.tmp_dir()):
             folder.mkdir(parents=True, exist_ok=True)
         marker = read_marker()
-        # An environment built for another pin still imports, so only skip pip when the marker names this one (FU-646).
-        current = marker is None or (marker.get("version"), marker.get("sa3")) == (SAT_VERSION, _sa3_marker())
+        # An environment built for another pin (or with no marker at all) still imports, so only skip pip when the
+        # marker names this one (FU-646).
+        current = marker is not None and (marker.get("version"), marker.get("sa3")) == (SAT_VERSION, _sa3_marker())
         if venv_python().exists() and current:
             _set_phase("verifying")
             try:

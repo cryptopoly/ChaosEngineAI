@@ -198,8 +198,9 @@ class TensorFoldEngine(BaseInferenceEngine):
         self._vision = False
         self._grammar = False
         self._image_note: str | None = None
-        # Set by the native engine when its binary takes ``--api-key``; sent on every request.
-        self._api_key: str | None = None
+
+    # Set by the native engine when its binary takes ``--api-key``; sent on every request.
+    _api_key: str | None = None
 
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}

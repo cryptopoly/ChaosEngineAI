@@ -77,6 +77,14 @@ from backend_service.reasoning_split import (
 )
 
 
+# How long a streaming reply may go without a byte from llama-server (prompt processing included).
+_STREAM_READ_TIMEOUT_SECONDS = 1800.0
+_STREAM_TIMEOUT_MESSAGE = (
+    "llama.cpp sent nothing for 30 minutes, so the reply was stopped. A very long prompt on a slow GPU or "
+    "the CPU can take that long to read; try a shorter prompt or a smaller context."
+)
+
+
 # Phase 2.2: keys forwarded as-is from `samplers` into the llama-server
 # /v1/chat/completions payload. Anything not in this set is silently
 # ignored so the frontend can blindly send the union of supported knobs
@@ -1295,12 +1303,18 @@ class LlamaCppEngine(BaseInferenceEngine):
         data = json.dumps(payload).encode("utf-8")
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        # The timeout applies to each socket read, and the first token only arrives once the whole prompt has
+        # been processed, which takes minutes for a long prompt on a slow card: 120 s cut such streams off.
         try:
-            resp = urllib.request.urlopen(request, timeout=DEFAULT_LLAMA_TIMEOUT_SECONDS)
+            resp = urllib.request.urlopen(request, timeout=_STREAM_READ_TIMEOUT_SECONDS)
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise llama_error(detail, str(exc)) from exc
+        except TimeoutError as exc:
+            raise RuntimeError(_STREAM_TIMEOUT_MESSAGE) from exc
         except urllib.error.URLError as exc:
+            if isinstance(exc.reason, TimeoutError):
+                raise RuntimeError(_STREAM_TIMEOUT_MESSAGE) from exc
             raise RuntimeError(str(exc.reason)) from exc
 
         finish_reason = "stop"
@@ -1415,6 +1429,8 @@ class LlamaCppEngine(BaseInferenceEngine):
         except RuntimeError as exc:
             runtime_note = _append_runtime_note(runtime_note, str(exc))
             finish_reason = "stop"
+        except TimeoutError as exc:
+            raise RuntimeError(_STREAM_TIMEOUT_MESSAGE) from exc
         finally:
             resp.close()
 

@@ -1507,3 +1507,42 @@ class ControllerCancelledLoadTests(unittest.TestCase):
                 fused_attention=False, fit_model_in_memory=True, context_tokens=8192,
             )
         self.assertIs(seen["abort_event"], controller._load_aborted)
+
+
+class LlamaStreamTimeoutTests(unittest.TestCase):
+    def _engine(self) -> LlamaCppEngine:
+        engine = LlamaCppEngine(_review_capabilities())
+        engine.port = 1
+        engine.process = mock.Mock(poll=mock.Mock(return_value=None))
+        engine.loaded_model = LoadedModelInfo(
+            ref="org/model", name="m", backend="llama.cpp", source="library", engine="llama.cpp",
+            cacheStrategy="native", cacheBits=0, fp16Layers=0, fusedAttention=False,
+            fitModelInMemory=True, contextTokens=4096, loadedAt="now",
+        )
+        return engine
+
+    def _stream(self, urlopen):
+        with mock.patch("urllib.request.urlopen", urlopen):
+            return list(self._engine().stream_generate(
+                prompt="hi", history=[], system_prompt=None, max_tokens=50, temperature=0.2,
+            ))
+
+    def test_the_read_timeout_covers_long_prompt_processing(self):
+        response = mock.MagicMock()
+        response.__iter__.return_value = iter([b"data: [DONE]\n"])
+        urlopen = mock.Mock(return_value=response)
+        self._stream(urlopen)
+        self.assertGreaterEqual(urlopen.call_args.kwargs["timeout"], 1800.0)
+
+    def test_a_timeout_is_a_readable_error(self):
+        import urllib.error
+
+        stalled = mock.MagicMock()
+        stalled.__iter__.side_effect = TimeoutError("timed out")
+        for urlopen in (
+            mock.Mock(side_effect=TimeoutError("timed out")),
+            mock.Mock(side_effect=urllib.error.URLError(TimeoutError("timed out"))),
+            mock.Mock(return_value=stalled),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "sent nothing for 30 minutes"):
+                self._stream(urlopen)

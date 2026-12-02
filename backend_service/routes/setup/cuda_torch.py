@@ -109,6 +109,7 @@ def install_cuda_torch(request: Request) -> dict[str, Any]:
     ok = False
     winning_output = ""
     winning_index: str | None = None
+    torchvision_ok: bool | None = None
 
     for spec, index_url in [(spec, url) for spec in torch_specs(python_version) for url in cuda_torch_indexes()]:
         state.add_log("server", "info", f"Installing CUDA torch from {index_url}")
@@ -142,6 +143,12 @@ def install_cuda_torch(request: Request) -> dict[str, Any]:
                 _run_pip_install, python, extras_dir, index_url, _find_installed_torch_version(extras_dir))
             combined_output = f"{combined_output}\n\n--- torchvision ---\n{vision['output']}"
             attempts[-1]["output"] = combined_output
+            torchvision_ok = bool(vision["ok"])
+            if not torchvision_ok:
+                state.add_log(
+                    "server", "warning",
+                    f"torchvision install failed ({vision['package']}); image and video processors need it",
+                )
             ok = True
             winning_output = combined_output
             winning_index = index_url
@@ -162,6 +169,8 @@ def install_cuda_torch(request: Request) -> dict[str, Any]:
         "ok": ok,
         "output": winning_output or (attempts[-1]["output"] if attempts else ""),
         "indexUrl": winning_index,
+        "torchvisionOk": torchvision_ok,
+        "failedPackages": ["torchvision"] if torchvision_ok is False else [],
         "attempts": attempts,
         "requiresRestart": ok,
         "pythonExecutable": python,

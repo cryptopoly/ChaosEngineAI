@@ -28,7 +28,7 @@ Python release: ``src/tensorfold/families/*/__init__.py`` ``MODEL_TYPES`` /
 rows after Ternary Bonsai 2 were added from the 1.2.7 binary itself (FU-168),
 Flint from 1.2.8; a row with no ``tested_repos`` accounts for a family the
 binary reports that the app cannot offer, and its ``note`` says why. The family
-lists were last compared at 1.3.7: the Linux archive's own ``capabilities
+lists were last compared at 1.3.8: the Linux archive's own ``capabilities
 --json`` for CUDA and ``zig/src/native/metal.zig`` for Metal (not run on a Mac).
 The last rows are CUDA-only families and the ones newer releases added.
 Re-check it when the pin in
@@ -436,7 +436,7 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
             "with images runs on TensorFold's HIP engine). Not offered in chat."
         ),
     ),
-    # --- Types that no row named, compared at 1.3.7. None is offered: nothing
+    # --- Types that no row named, compared at 1.3.7 (qwen2 at 1.3.8). None is offered: nothing
     # here has been run on this project's hardware, and none is exclusive, so a
     # local config never routes here.
     TensorFoldFamily(
@@ -455,8 +455,8 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         model_types=("inkling2_loop",),
         tested_repos=(),
         note=(
-            "Native serving from 1.3.5: Metal (NVFP4, images with --vision) and one CUDA GPU (NVFP4 / MXFP8 experts, "
-            "checked upstream on a GB10). The app runs Inkling 2 Mini on llama.cpp; not offered on TensorFold until it "
+            "Native serving from 1.3.5: Metal (NVFP4, images with --vision; TFQ3 / TFQ5 and EXL3 from 1.3.8) and one "
+            "CUDA GPU (NVFP4 / MXFP8 experts, checked upstream on a GB10; TFQ3 / TFQ5 from 1.3.8). The app runs Inkling 2 Mini on llama.cpp; not offered on TensorFold until it "
             "has been run here."
         ),
     ),
@@ -466,8 +466,8 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         model_types=("sensenova_loop",),
         tested_repos=(),
         note=(
-            "sensenova/SenseNova-Loop-9B on Metal from 1.3.5 (BF16, AWQ 4-bit; MLX affine from 1.3.6), with vision. "
-            "No CUDA backend. Not offered until it has been run on a Mac here."
+            "sensenova/SenseNova-Loop-9B on Metal from 1.3.5 (BF16, AWQ 4-bit; MLX affine from 1.3.6), with vision; "
+            "the CUDA build lists it from 1.3.8 (BF16). Not offered until it has been run here."
         ),
     ),
     TensorFoldFamily(
@@ -486,8 +486,18 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         model_types=("hy_v4_flash",),
         tested_repos=(),
         note=(
-            "Served on Metal only (CUDA has building blocks and no serving path at 1.3.7); the model is under the "
-            "Tencent Hy License. Not offered until it has been run on a Mac here."
+            "Served on Metal (MLX affine) and, from 1.3.8, CUDA (block FP8); the model is under the Tencent Hy "
+            "License. Not offered until it has been run here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="qwen2_tfq5",
+        title="Qwen2 (TFQ5)",
+        model_types=("qwen2",),
+        tested_repos=(),
+        note=(
+            "Metal only from 1.3.8, and only TensorFold's own TFQ5 packs of Qwen2 checkpoints. Stock MLX serves "
+            "Qwen2, so this row never routes a local model. Not offered until it has been run on a Mac here."
         ),
     ),
     TensorFoldFamily(

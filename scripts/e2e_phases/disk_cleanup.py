@@ -81,7 +81,7 @@ def _scenario() -> tuple[str, str, dict[str, Any]]:
             library_cache_path=base / "library-cache.json", chat_sessions_path=base / "chat-sessions.json",
         )
         state.runtime = FakeRuntime()
-        client = TestClient(create_app(state=state, api_token=TOKEN))
+        client = TestClient(create_app(state=state, api_token=TOKEN), base_url="http://127.0.0.1")
         store = store_module.default_store()
 
         # Seed: two projects, two threads, two pictures and a clip (all listed); decoys (never listed).

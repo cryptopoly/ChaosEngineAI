@@ -16,7 +16,7 @@ $ErrorActionPreference = "Stop"
 
 $ScriptDir   = $PSScriptRoot
 # Keep in step with SDCPP_REF in build-sdcpp.sh / build-sdcpp.ps1 (tests/test_check_upstreams.py checks they match).
-$SdcppRef    = if ($env:SDCPP_REF)           { $env:SDCPP_REF }           else { "b3319c02f7a7cd724fb17aa4463f03ce981aa886" }
+$SdcppRef    = if ($env:SDCPP_REF)           { $env:SDCPP_REF }           else { "95bb623c301d6d7ececcc70c474bec8958afe36f" }
 $InstallDir  = if ($env:CHAOSENGINE_BIN_DIR) { $env:CHAOSENGINE_BIN_DIR } else { Join-Path $HOME ".chaosengine\bin" }
 $VersionFile = Join-Path $InstallDir "sd.version"
 

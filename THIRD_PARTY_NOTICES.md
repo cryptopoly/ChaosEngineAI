@@ -57,7 +57,7 @@ folder for each binary it bundles, together with this file).
 - **Usage:** Cross-platform image and video generation lane (FLUX.1, Qwen-Image-2.1
   and the Wan GGUF rows). The MIT permission notice above applies to it, with the
   copyright holder named here.
-- **Pinned commit:** `b3319c0` (master-1158), `SDCPP_REF` in `scripts/build-sdcpp.sh`.
+- **Pinned commit:** `95bb623` (master-1173), `SDCPP_REF` in `scripts/build-sdcpp.sh`.
 
 #### CUDA runtime DLLs beside `sd.exe` (Windows CUDA builds)
 

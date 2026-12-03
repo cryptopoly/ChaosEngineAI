@@ -122,7 +122,7 @@ function Get-CudaRedistToolkit {
 
 # Pinned commit, kept in step with SDCPP_REF in build-sdcpp.sh, update-sdcpp.sh and update-sdcpp.ps1
 # (tests/test_check_upstreams.py checks they match).
-$SdcppRef    = if ($env:SDCPP_REF)           { $env:SDCPP_REF }           else { "b3319c02f7a7cd724fb17aa4463f03ce981aa886" }
+$SdcppRef    = if ($env:SDCPP_REF)           { $env:SDCPP_REF }           else { "95bb623c301d6d7ececcc70c474bec8958afe36f" }
 $SdcppRepo   = "https://github.com/leejet/stable-diffusion.cpp.git"
 $SdcppDir    = if ($env:SDCPP_DIR)           { $env:SDCPP_DIR }           else { Join-Path $env:TEMP "stable-diffusion.cpp" }
 $InstallDir  = if ($env:CHAOSENGINE_BIN_DIR) { $env:CHAOSENGINE_BIN_DIR } else { Join-Path $HOME ".chaosengine\bin" }

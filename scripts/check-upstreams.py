@@ -272,7 +272,7 @@ def main(argv: list[str] | None = None) -> int:
               f"{', '.join(families[1])}")
     behind = [r.name for r in rows if r.state == "behind"]
     if behind:
-        print(f"{len(behind)} behind: {', '.join(behind)}. Bump each, or note why not in FOLLOW_UPS.md.")
+        print(f"{len(behind)} behind: {', '.join(behind)}. Bump each, or note why not in the hub backlog.")
     return 0
 
 

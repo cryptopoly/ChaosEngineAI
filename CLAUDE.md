@@ -1,6 +1,6 @@
 # ChaosEngineAI — Project Guide
 
-**Project hub:** private, in ProjectHub, outside this repository (since 2026-11-18). Read the briefing given at session start (or run `hub context`) first: status, open decisions, work in progress. Log decisions with `hub decision add`, deferred work with `hub backlog add --type followup`, and add `hub status update` after each batch. Progress logs, plans, research and review reports (the old `docs/hub/`, `docs/progress/`, `docs/plans/`, `docs/research/`) moved there too. `FOLLOW_UPS.md` is frozen: do not edit it.
+**Project hub:** private, in ProjectHub, outside this repository (since 2026-11-18). Read the briefing given at session start (or run `hub context`) first: status, open decisions, work in progress. Log decisions with `hub decision add`, deferred work with `hub backlog add --type followup`, and add `hub status update` after each batch. Progress logs, plans, research and review reports (the old `docs/hub/`, `docs/progress/`, `docs/plans/`, `docs/research/`) moved there too. The old `FOLLOW_UPS.md` is archived in the hub.
 
 ## Editorial Rules
 
@@ -146,7 +146,7 @@ Check for updates to external repos we build from or depend on:
 Follow-ups are backlog items in ProjectHub since 2026-11-18: FU-123 is now B0123
 (`hub backlog show B0123`). Add one with `hub backlog add "Title" --type followup` when you defer work,
 and close it with `hub backlog set B0123 --status done --note "..."` when you ship.
-[FOLLOW_UPS.md](FOLLOW_UPS.md) is frozen and kept only for history.
+The old FOLLOW_UPS.md now lives in the private hub, frozen.
 
 ---
 
@@ -300,7 +300,7 @@ patches.
 - Feature add → if the target file is already over the soft cap, do an
   extract pass before adding. Otherwise add inline.
 - Refactor pass → bundle multiple extracts in a single PR with a clear
-  phase number (see `REFACTOR_PLAN.md` for the v0.8.0 template).
+  phase number.
 
 ## Development Patterns
 

@@ -107,7 +107,7 @@ than third-party tools that expose them.
 - **Feature add** → if the target file is already over the soft cap, do
   an extract pass before adding. Otherwise add inline.
 - **Refactor pass** → bundle multiple extracts in a single PR with a
-  clear phase number (see `REFACTOR_PLAN.md` for the v0.8.0 template).
+  clear phase number.
 
 ## See also
 

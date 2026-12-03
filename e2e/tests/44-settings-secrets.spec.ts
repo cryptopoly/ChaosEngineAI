@@ -24,7 +24,7 @@ test("Hugging Face token: masked once saved, kept out of settings.json, and remo
   await page.getByRole("button", { name: "+ Add Provider" }).click();
   const card = page.locator(".remote-provider-card").first();
   await card.getByLabel("API base URL (must be HTTPS)").fill("http://example.test/v1");
-  const save = page.locator(".settings-content").getByRole("button", { name: "Save settings" });
+  const save = page.locator(".settings-content").getByRole("button", { name: "Save settings" }).first();
   await save.click();
   const refused = page.getByText("Remote providers must use HTTPS unless they point to localhost.");
   await expect(refused).toBeVisible();

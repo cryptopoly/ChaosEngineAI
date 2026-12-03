@@ -63,6 +63,37 @@ def _guess_expected_device() -> str | None:
     return "cpu"
 
 
+def snapshot_weights_gb(root: Path) -> float:
+    """On-disk size of the weight files in a local snapshot, in GB."""
+    total = 0
+    try:
+        for path in root.rglob("*"):
+            if path.suffix in (".safetensors", ".gguf", ".bin") and path.is_file():
+                total += path.stat().st_size
+    except OSError:
+        pass
+    return total / (1024 ** 3)
+
+
+def cpu_load_refusal(weights_gb: float, available_gb: float, nvidia_present: bool) -> str | None:
+    """Refuse a CPU image load that cannot fit in RAM, instead of letting the kernel kill the backend.
+
+    CPU runs hold the weights as fp32, so a 16-bit snapshot needs about twice its size on disk.
+    """
+    needed_gb = weights_gb * 2
+    if needed_gb <= available_gb * 0.9:
+        return None
+    hint = (
+        " An NVIDIA GPU is present but torch has no CUDA support: install the GPU runtime from Setup."
+        if nvidia_present
+        else " Pick a smaller or quantised variant, or use a machine with a GPU."
+    )
+    return (
+        f"This image model needs about {needed_gb:.0f} GB of RAM to run on the CPU and only "
+        f"{available_gb:.0f} GB is free.{hint}"
+    )
+
+
 def _windows_cuda_unavailable_message(torch: Any) -> str | None:
     if platform.system() != "Windows" or not _nvidia_gpu_present():
         return None

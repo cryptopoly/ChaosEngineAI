@@ -4114,6 +4114,11 @@ from e2e_phases import disk_cleanup as _disk_cleanup  # noqa: E402
 # Settings > Disk clean-up (/api/cleanup): list, hostile ids, a real delete that touches only what is listed and ticked; in process on a throwaway home.
 PHASES[_disk_cleanup.PHASE_KEY] = lambda cap: _disk_cleanup.run(cap, sys.modules[__name__])
 
+from e2e_phases import image_cpu_guard as _image_cpu_guard  # noqa: E402
+
+# A CPU image load that cannot fit in RAM is refused with a clear message (any host, with or without CUDA).
+PHASES[_image_cpu_guard.PHASE_KEY] = lambda cap: _image_cpu_guard.run(cap, sys.modules[__name__])
+
 
 def _write_reports(report_dir: Path, started: datetime, ended: datetime,
                     phases: list[PhaseResult], cap: Capability) -> tuple[Path, Path]:

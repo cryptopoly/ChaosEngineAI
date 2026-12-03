@@ -36,6 +36,8 @@ from backend_service.progress import (
 from backend_service.image_runtime.device import (
     _guess_expected_device,
     _resolve_image_python as _resolve_image_python_impl,
+    cpu_load_refusal,
+    snapshot_weights_gb,
 )
 from backend_service.image_runtime.mflux_engine import (
     MfluxImageEngine,
@@ -708,6 +710,15 @@ class DiffusersTextToImageEngine:
                 raise RuntimeError(validation_error)
             detected_device = self._detect_device(torch)
             device = self._preferred_execution_device(repo, detected_device)
+            if device == "cpu":
+                from backend_service.helpers.gpu import nvidia_gpu_present
+                from backend_service.helpers.memory_gate import snapshot_memory_signals
+
+                refusal = cpu_load_refusal(
+                    snapshot_weights_gb(local_root), snapshot_memory_signals()[0], nvidia_gpu_present(),
+                )
+                if refusal:
+                    raise RuntimeError(refusal)
             own_loader = (
                 flux3_modular.load_pipeline if is_flux3_modular_repo(repo)
                 else moss_image.load_pipeline if is_moss_repo(repo)

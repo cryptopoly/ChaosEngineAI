@@ -567,7 +567,7 @@ environment, `~/.chaosengine/voice-venv`; not bundled with the app. Run by
 ### Speech-to-text on the NVIDIA GPU (the `stt-gpu` add-on, Windows / Linux)
 
 - **Packages** (installed on request into the voice environment, `asr-site` folder; not shipped by us):
-  Transformers 5.24.1, tokenizers, safetensors, accelerate (Apache-2.0); regex (Apache-2.0 AND CNRI-Python);
+  Transformers 5.25.1, tokenizers, safetensors, accelerate, huggingface-hub (Apache-2.0); regex (Apache-2.0 AND CNRI-Python);
   psutil (BSD-3-Clause); PyTorch and torchaudio CUDA 12.8 wheels (BSD-3-Clause, with NVIDIA's CUDA libraries under
   NVIDIA's licence, downloaded by the user's machine).
 - **Weights** (downloaded by the user from Hugging Face): `Qwen/Qwen3-ASR-1.7B-hf` and `Qwen/Qwen3-ASR-0.6B-hf`

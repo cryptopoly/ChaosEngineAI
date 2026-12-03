@@ -52,15 +52,15 @@ class RegistryInvariantTests(unittest.TestCase):
         listed = {mt for family in tf.TENSORFOLD_FAMILIES for mt in family.model_types}
         self.assertEqual(served - listed, set())
 
-    def test_every_model_type_the_137_builds_list_is_listed(self) -> None:
-        # Metal: ``zig/src/native/metal.zig`` at v1.3.7. CUDA: the verbatim dump.
+    def test_every_model_type_the_138_builds_list_is_listed(self) -> None:
+        # Metal: ``zig/src/native/metal.zig`` at v1.3.8. CUDA: the verbatim dump.
         metal = {
             "kimi_k3", "kimi_k31", "qwen4", "qwen4_text", "fish_omni", "nemotron_h", "nemotron_h_puzzle",
             "qwen4_exp", "glm5_next", "qwen3_5", "qwen3_5_moe", "sensenova_loop", "lfm3", "lfm3_vl", "lfm2_moe",
             "glm_moe_dsa", "gemma4", "gemma4_unified", "step5_vl", "spark2_5", "inkling2_loop", "minimax_m3_vl",
-            "hy_v4_flash", "qwen3", "llama", "flint", "unlimited-ocr", "ricursive",
+            "hy_v4_flash", "qwen3", "llama", "qwen2", "flint", "unlimited-ocr", "ricursive",
         }
-        dump = Path(__file__).parent / "fixtures" / "tensorfold_caps_cuda_1_3_7.json"
+        dump = Path(__file__).parent / "fixtures" / "tensorfold_caps_cuda_1_3_8.json"
         cuda = set(json.loads(dump.read_text(encoding="utf-8"))["families"])
         listed = {mt for family in tf.TENSORFOLD_FAMILIES for mt in family.model_types}
         self.assertEqual((metal | cuda) - listed, set())

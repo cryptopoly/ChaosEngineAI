@@ -4,8 +4,8 @@ Two canned reports drive these tests:
 
 * ``tensorfold_caps_macos_1_2_9.json`` is the macOS 1.2.9 Metal build's real
   output, verbatim (M4 Max, 2026-11-16; same families as 1.2.8).
-* ``tensorfold_caps_cuda_1_3_7.json`` is the Linux x86_64 1.3.7 release
-  archive's real output, verbatim (RTX 4090 under WSL2, 2026-11-30).
+* ``tensorfold_caps_cuda_1_3_8.json`` is the Linux x86_64 1.3.8 release
+  archive's real output, verbatim (RTX 4090 under WSL2, 2026-12-03).
 
 Also covers D-77: the three ``native=False`` rows keep routing to the 0.6.6
 Python install while the binary does not list them, and move to the binary
@@ -53,7 +53,7 @@ def _with_families(caps: native.NativeCapabilities, **extra: tuple[str, ...]) ->
 
 
 MAC = _caps("tensorfold_caps_macos_1_2_9.json")
-CUDA = _caps("tensorfold_caps_cuda_1_3_7.json")
+CUDA = _caps("tensorfold_caps_cuda_1_3_8.json")
 
 
 def _by_type(report: list[dict]) -> dict[str, dict]:

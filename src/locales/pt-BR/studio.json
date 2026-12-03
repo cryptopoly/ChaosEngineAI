@@ -267,7 +267,7 @@
       "subtitle": "{recent} mais recentes de {total} gerações salvas",
       "emptySubtitle": "As imagens geradas aparecerão aqui",
       "openGallery": "Abrir galeria",
-      "emptyHint": "Gere um prompt para criar o primeiro artefato de imagem salvo para este branch.",
+      "emptyHint": "Nada aqui ainda. Escreva um prompt e pressione Gerar imagem; toda imagem é salva na Galeria.",
       "footnote": "Mostrando as {recent} imagens salvas mais recentes aqui. Abra a Galeria de imagens para navegar por tudo, filtrar por modelo e gerenciar execuções mais antigas."
     },
     "aspectRatios": {
@@ -363,10 +363,10 @@
       }
     },
     "disabled": {
-      "notInstalled": null,
-      "runtimeNotReady": null
+      "notInstalled": "{name} ainda não está instalado localmente. Baixe em Imagens > Modelos.",
+      "runtimeNotReady": "O motor de imagem não está pronto."
     },
-    "disabledHint": null
+    "disabledHint": "Gerar desativado: {reason}"
   },
   "videoStudio": {
     "generateButton": "Gerar vídeo",
@@ -379,7 +379,7 @@
       "backendOffline": "O backend está offline.",
       "busy": "Ocupado…",
       "dangerLevel": "É provável que esta configuração derrube o backend. Depois de revisar o aviso, marque \"Executar mesmo assim\" na estimativa da execução, ou reduza a resolução, os quadros ou o modelo.",
-      "lipSyncLength": null
+      "lipSyncLength": "A sincronização labial precisa de um clipe de {min} a {max} s. Altere a duração do clipe."
     },
     "generateTitle": "Iniciar a geração deste clipe.",
     "memory": {
@@ -399,8 +399,8 @@
     "noModelsCallout": {
       "message": "Nenhum modelo de vídeo instalado ainda. Abra Vídeo > Modelos para baixar um.",
       "openDiscover": "Abrir modelos de vídeo",
-      "loading": null,
-      "noCatalog": null
+      "loading": "Carregando os modelos de vídeo…",
+      "noCatalog": "Não foi possível listar os modelos de vídeo. Verifique se o backend está em execução."
     },
     "stats": {
       "clipDuration": "clipe de {value}s"
@@ -642,7 +642,7 @@
       "startGenerating": "Gere no Estúdio de imagem para começar a montar a galeria"
     },
     "empty": {
-      "firstGeneration": "Gere um prompt no Estúdio de imagem para criar o primeiro artefato de imagem salvo para este branch.",
+      "firstGeneration": "Nenhuma imagem ainda. As imagens que você gerar no Estúdio de imagem são salvas aqui.",
       "noMatches": "Nenhuma imagem salva corresponde aos filtros atuais ainda. Tente ampliar a pesquisa ou limpar um dos filtros.",
       "openStudio": "Abrir Estúdio"
     }
@@ -800,7 +800,7 @@
         "whisper-base": "O menor: rápido em qualquer máquina e capaz de traduzir para o inglês, mas o menos preciso.",
         "granite-speech-5_0-2b": "Seis idiomas, com o inglês em primeiro lugar; pode detectar o idioma sozinho.",
         "nemotron-3_5-transcribe-30b": "O maior, com 40 idiomas; para uma GPU com cerca de 80 GB de memória.",
-        "fluid-speech-pro": null
+        "fluid-speech-pro": "Parakeet TDT v3 treinado adicionalmente pela FluidVoice: muito rápido, 25 idiomas europeus, detecta o idioma sozinho."
       },
       "sttFit": "Cabe · {gb} GB de memória da GPU",
       "sttFitAbout": "Cabe · cerca de {gb} GB de memória da GPU (estimativa)",
@@ -1360,7 +1360,7 @@
       "alsoModels": "Excluir também as vozes rápidas Kokoro, a detecção de turnos e os rótulos de falante. Os modelos de fala para texto e de fala já baixados sempre permanecem.",
       "studioSubtitle": "{lane}. Tudo roda neste computador; nada é enviado online.",
       "allReady": "Configuração de voz: tudo o que este computador pode fazer está pronto",
-      "someMissing": null
+      "someMissing": "Configuração de voz: algumas tarefas ainda precisam de um download. Abra para instalá-las"
     },
     "errorActions": {
       "install-voice-runtime": "Instalar o runtime de voz",
@@ -3219,7 +3219,7 @@
       "retry": "Tentar a instalação de novo",
       "failed": "A instalação falhou: {error}",
       "unknownError": "Nenhum motivo foi informado.",
-      "needsGpuRuntime": null
+      "needsGpuRuntime": "O upscaler roda no runtime de GPU. Clique em Instalar runtime de GPU no Estúdio de imagem ou no Estúdio de vídeo primeiro e depois volte aqui."
     },
     "source": {
       "label": "Vídeo",
@@ -3382,7 +3382,7 @@
     "worthFixing": "Vale corrigir",
     "forInfo": "Para sua informação",
     "stopsNone": "Nada impede a exportação.",
-    "stopsVideoTools": null,
+    "stopsVideoTools": "As ferramentas de vídeo ainda não estão instaladas: instale-as abaixo e então a exportação poderá rodar.",
     "worthFixingNone": "Nada para corrigir.",
     "fix": {
       "plan": "Abrir Plano",

@@ -210,7 +210,7 @@
     "label": "投機的デコーディング",
     "aboutTitle": "llama.cpp の投機的デコーディングについて",
     "body": "モデルのフォルダにドラフトモデルのファイル（mtp-、dflash-、dspark-、eagle3-*.gguf — DFlash 2 のドラフトモデルは dflash- プレフィックスを使用）があれば、llama.cpp はそれを使ってドラフトを生成します。なければ ngram-mod にフォールバックします。これは追加のモデルなしで、繰り返されるテキスト（コードの編集、要約、回答に再掲される推論内容など）を再利用します。ドラフトされたトークンはすべて検証されるため、出力は変わりません。",
-    "requiresBody": null
+    "requiresBody": "現在の llama-server が必要です。アプリに同梱のものや、セットアップでインストールされるビルドが該当します。古いビルドでは、メモを表示して標準のデコードにフォールバックします。"
   },
   "strategyInfo": {
     "native": {
@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "メモリ節約。KV キャッシュを 1〜4 ビットで保存し（3 ビットで約 4〜5 倍小さくなります）、長い会話をはるかに少ない RAM に収めます。代償は速度です。ネイティブより生成が遅くなり、MLX ではチャット履歴のキャッシュ再利用がオフになり、投機的デコーディングとは併用できません。長いコンテキストがメモリに収まらないときに選び、それ以外はネイティブのままにしてください。MLX ではアダマール回転 + Lloyd-Max コードブックを使用し、GGUF では llama-server-turbo を使用します。",
       "requires": "MLX 経路には Apple Silicon + MLX、GGUF 経路には llama-server-turbo が必要です。",
-      "installHint": null
+      "installHint": "今すぐインストールすると、turboquant-mlx-full(MLX)をインストールし、llama-server-turbo(GGUF)をビルドします。その後、ChaosEngineAI を再起動してください。"
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "終了: {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": null,
+    "turboMissingTooltip": "llama-server-turbo バイナリが必要ですが、インストールされていません。",
     "badgeNotApplicable": "対象外",
     "badgeNoTurbo": "turbo バイナリなし",
     "badgeReady": "準備完了",
@@ -264,7 +264,7 @@
     "body": "自動では、収まる場合はすべてを GPU に置きます。収まらず、「メモリに収める」がオンのときは、モデルが収まるまでエンジンがエキスパートを 1 レイヤーずつシステム RAM に移します。「メモリに収める」がオフのときは、ChaosEngineAI が GPU の空きメモリからレイヤー数を決めます。RTX 4090 で、トークンごとに 30 億パラメーターを読む 350 億パラメーターのモデルを測定した結果: すべてのエキスパートを GPU に置くと毎秒 150 トークン、レイヤーの半分を RAM に置くと約 85、すべてを RAM に置くと約 52 です。"
   },
   "incompat": {
-    "triattention": null,
-    "backend": null
+    "triattention": "TriAttention には vLLM バックエンド(Linux + CUDA)が必要です。",
+    "backend": "{engine} バックエンドとは互換性がありません。"
   }
 }

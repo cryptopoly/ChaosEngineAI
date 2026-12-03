@@ -210,7 +210,7 @@
     "label": "推測解碼",
     "aboutTitle": "關於 llama.cpp 推測解碼",
     "body": "如果模型資料夾中有草稿模型檔案（mtp-、dflash-、dspark- 或 eagle3-*.gguf — DFlash 2 的草稿模型使用 dflash- 前綴），llama.cpp 會用它來產生草稿。否則退回使用 ngram-mod：它不需要額外的模型，直接重複使用重複出現的文字（程式碼修改、摘要、回顯到答案中的推理內容）。每個草稿 token 都會經過驗證，因此輸出不變。",
-    "requiresBody": null
+    "requiresBody": "需要較新的 llama-server，例如應用程式隨附的版本或「設定」所安裝的版本。較舊的版本會改用標準解碼並附上說明。"
   },
   "strategyInfo": {
     "native": {
@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "節省記憶體。以 1-4 位元儲存 KV 快取（3 位元時約縮小 4-5 倍），讓長對話佔用少得多的 RAM。代價是速度：生成會比原生慢，在 MLX 上還會關閉聊天記錄的快取重複使用，且無法與推測解碼同時使用。僅當長上下文放不進記憶體時才選用；否則請維持使用原生。MLX 上使用 Hadamard 旋轉 + Lloyd-Max 碼簿；GGUF 上使用 llama-server-turbo。",
       "requires": "MLX 路徑需要 Apple Silicon + MLX；GGUF 路徑需要 llama-server-turbo。",
-      "installHint": null
+      "installHint": "「安裝」會安裝 turboquant-mlx-full（MLX）並建置 llama-server-turbo（GGUF）。完成後請重新啟動 ChaosEngineAI。"
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "結束於 {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": null,
+    "turboMissingTooltip": "需要 llama-server-turbo 執行檔，但尚未安裝。",
     "badgeNotApplicable": "不適用",
     "badgeNoTurbo": "無 turbo 二進位檔案",
     "badgeReady": "就緒",
@@ -264,7 +264,7 @@
     "body": "自動模式在放得下時，會把所有內容都留在 GPU 上。放不下且「適配記憶體」已開啟時，引擎會逐層把專家移到系統記憶體，直到模型放得下；「適配記憶體」關閉時，ChaosEngineAI 會依 GPU 的可用記憶體決定層數。在 RTX 4090 上以每個 token 讀取 30 億參數的 350 億參數模型實測：所有專家都在 GPU 上時每秒 150 個 token，一半的層在記憶體中時約 85，全部在記憶體中時約 52。"
   },
   "incompat": {
-    "triattention": null,
-    "backend": null
+    "triattention": "TriAttention 需要 vLLM 後端（Linux + CUDA）。",
+    "backend": "與 {engine} 後端不相容。"
   }
 }

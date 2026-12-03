@@ -92,32 +92,32 @@
     "callNeedVoice": "语音",
     "capabilityBadges": {
       "vision": {
-        "label": null,
-        "title": null
+        "label": "视觉",
+        "title": "模型接受图像输入"
       },
       "tools": {
-        "label": null,
-        "title": null
+        "label": "工具",
+        "title": "模型支持工具/函数调用"
       },
       "reasoning": {
-        "label": null,
-        "title": null
+        "label": "推理",
+        "title": "模型会输出推理过程"
       },
       "coding": {
-        "label": null,
-        "title": null
+        "label": "代码",
+        "title": "模型针对代码生成进行了调优"
       },
       "agents": {
-        "label": null,
-        "title": null
+        "label": "智能体",
+        "title": "模型针对多步骤智能体流程进行了调优"
       },
       "audio": {
-        "label": null,
-        "title": null
+        "label": "音频",
+        "title": "模型接受音频输入"
       },
       "video": {
-        "label": null,
-        "title": null
+        "label": "视频",
+        "title": "模型接受视频输入"
       }
     }
   },

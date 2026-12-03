@@ -267,7 +267,7 @@
       "subtitle": "保存された {total} 個の生成のうち最新 {recent} 個",
       "emptySubtitle": "生成された画像はここに表示されます",
       "openGallery": "ギャラリーを開く",
-      "emptyHint": "このブランチの最初の保存済み画像アーティファクトを作成するにはプロンプトを生成してください。",
+      "emptyHint": "まだ何もありません。プロンプトを入力して画像を生成を押してください。すべての画像はギャラリーに保存されます。",
       "footnote": "ここには最新の保存済み画像 {recent} 個を表示しています。すべてを閲覧し、モデルでフィルターし、古い実行を管理するには画像ギャラリーを開いてください。"
     },
     "aspectRatios": {
@@ -363,10 +363,10 @@
       }
     },
     "disabled": {
-      "notInstalled": null,
-      "runtimeNotReady": null
+      "notInstalled": "{name} はまだローカルにインストールされていません。画像 > モデルからダウンロードしてください。",
+      "runtimeNotReady": "画像ランタイムの準備ができていません。"
     },
-    "disabledHint": null
+    "disabledHint": "生成は無効です: {reason}"
   },
   "videoStudio": {
     "generateButton": "動画を生成",
@@ -379,7 +379,7 @@
       "backendOffline": "バックエンドはオフラインです。",
       "busy": "ビジー…",
       "dangerLevel": "この設定ではバックエンドがクラッシュする可能性が高いです。警告を確認したうえで、実行見積もりの「それでも実行」にチェックを入れるか、解像度・フレーム数・モデルを下げてください。",
-      "lipSyncLength": null
+      "lipSyncLength": "リップシンクには {min} ~ {max} 秒のクリップが必要です。クリップの長さを変更してください。"
     },
     "generateTitle": "このクリップの生成を開始します。",
     "memory": {
@@ -399,8 +399,8 @@
     "noModelsCallout": {
       "message": "まだ動画モデルがインストールされていません。動画 > モデルを開いてダウンロードしてください。",
       "openDiscover": "動画モデルを開く",
-      "loading": null,
-      "noCatalog": null
+      "loading": "動画モデルを読み込み中…",
+      "noCatalog": "動画モデルの一覧を取得できませんでした。バックエンドが実行中か確認してください。"
     },
     "stats": {
       "clipDuration": "{value} 秒のクリップ"
@@ -642,7 +642,7 @@
       "startGenerating": "画像スタジオで生成してギャラリーを構築し始めましょう"
     },
     "empty": {
-      "firstGeneration": "画像スタジオでプロンプトを生成して、このブランチで最初の保存済み画像アーティファクトを作成してください。",
+      "firstGeneration": "まだ画像がありません。画像スタジオで生成した画像はここに保存されます。",
       "noMatches": "現在のフィルターに一致する保存済み画像はまだありません。検索範囲を広げるか、いずれかのフィルターをクリアしてみてください。",
       "openStudio": "スタジオを開く"
     }
@@ -800,7 +800,7 @@
         "whisper-base": "最小のモデル: どのマシンでも高速で英語への翻訳もできますが、精度は最も低くなります。",
         "granite-speech-5_0-2b": "6 言語に対応 (英語が最優先)。言語を自動判別できます。",
         "nemotron-3_5-transcribe-30b": "最大のモデルで 40 言語に対応。約 80 GB のメモリを持つ GPU 向けです。",
-        "fluid-speech-pro": null
+        "fluid-speech-pro": "FluidVoice がさらに学習させた Parakeet TDT v3:非常に高速で、ヨーロッパの 25 言語に対応し、言語を自動で判別します。"
       },
       "sttFit": "収まります · GPU メモリ {gb} GB",
       "sttFitAbout": "収まります · GPU メモリ 約 {gb} GB (推定)",
@@ -1360,7 +1360,7 @@
       "alsoModels": "Kokoro クイックボイス、ターン検出、話者ラベルも削除します。ダウンロード済みの音声認識モデルと音声モデルは常に残ります。",
       "studioSubtitle": "{lane}。すべてこのコンピューター上で実行され、オンラインには何も送信されません。",
       "allReady": "音声セットアップ: このコンピューターでできることはすべて準備完了です",
-      "someMissing": null
+      "someMissing": "音声セットアップ: ダウンロードが必要なタスクがまだあります。開いてインストールしてください"
     },
     "errorActions": {
       "install-voice-runtime": "音声ランタイムをインストール",
@@ -3219,7 +3219,7 @@
       "retry": "もう一度インストールする",
       "failed": "インストールに失敗しました: {error}",
       "unknownError": "理由は示されませんでした。",
-      "needsGpuRuntime": null
+      "needsGpuRuntime": "アップスケーラーは GPU ランタイムで動作します。先に画像スタジオまたは動画スタジオで GPU ランタイムをインストールを押してから、こちらに戻ってください。"
     },
     "source": {
       "label": "動画",
@@ -3382,7 +3382,7 @@
     "worthFixing": "直しておきたいもの",
     "forInfo": "参考情報",
     "stopsNone": "書き出しを止めるものはありません。",
-    "stopsVideoTools": null,
+    "stopsVideoTools": "動画ツールがまだインストールされていません。下でインストールすると、エクスポートを実行できます。",
     "worthFixingNone": "直すものはありません。",
     "fix": {
       "plan": "計画を開く",

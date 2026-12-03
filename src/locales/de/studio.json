@@ -267,7 +267,7 @@
       "subtitle": "{recent} neueste von {total} gespeicherten Generierungen",
       "emptySubtitle": "Generierte Bilder erscheinen hier",
       "openGallery": "Galerie öffnen",
-      "emptyHint": "Generiere einen Prompt, um das erste gespeicherte Bild-Artefakt für diesen Branch zu erzeugen.",
+      "emptyHint": "Noch nichts hier. Schreibe einen Prompt und drücke Bild generieren; jedes Bild wird in der Galerie gespeichert.",
       "footnote": "Hier werden die neuesten {recent} gespeicherten Bilder angezeigt. Öffne die Bildgalerie, um alles zu durchsuchen, nach Modell zu filtern und ältere Läufe zu verwalten."
     },
     "aspectRatios": {
@@ -363,10 +363,10 @@
       }
     },
     "disabled": {
-      "notInstalled": null,
-      "runtimeNotReady": null
+      "notInstalled": "{name} ist noch nicht lokal installiert. Lade es unter Bilder > Modelle herunter.",
+      "runtimeNotReady": "Die Bild-Laufzeit ist nicht bereit."
     },
-    "disabledHint": null
+    "disabledHint": "Generieren deaktiviert: {reason}"
   },
   "videoStudio": {
     "generateButton": "Video generieren",
@@ -379,7 +379,7 @@
       "backendOffline": "Backend ist offline.",
       "busy": "Beschäftigt…",
       "dangerLevel": "Diese Konfiguration führt wahrscheinlich zum Absturz des Backends. Prüfe die Warnung und setze dann in der Ausführungsschätzung das Häkchen bei „Trotzdem ausführen“, oder verringere Auflösung, Bildanzahl oder Modell.",
-      "lipSyncLength": null
+      "lipSyncLength": "Lippensynchronisation braucht einen Clip von {min} bis {max} s. Ändere die Clip-Länge."
     },
     "generateTitle": "Diesen Clip generieren.",
     "memory": {
@@ -399,8 +399,8 @@
     "noModelsCallout": {
       "message": "Noch keine Videomodelle installiert. Öffne Video > Modelle, um eines herunterzuladen.",
       "openDiscover": "Videomodelle öffnen",
-      "loading": null,
-      "noCatalog": null
+      "loading": "Videomodelle werden geladen…",
+      "noCatalog": "Die Videomodelle konnten nicht aufgelistet werden. Prüfe, ob das Backend läuft."
     },
     "stats": {
       "clipDuration": "{value}s Clip"
@@ -642,7 +642,7 @@
       "startGenerating": "Generiere im Image Studio, um die Galerie aufzubauen"
     },
     "empty": {
-      "firstGeneration": "Generiere einen Prompt im Image Studio, um das erste gespeicherte Bild-Artefakt für diesen Branch zu erzeugen.",
+      "firstGeneration": "Noch keine Bilder. Bilder, die du im Bildstudio generierst, werden hier gespeichert.",
       "noMatches": "Noch keine gespeicherten Bilder entsprechen den aktuellen Filtern. Versuche, die Suche zu erweitern oder einen der Filter zurückzusetzen.",
       "openStudio": "Studio öffnen"
     }
@@ -800,7 +800,7 @@
         "whisper-base": "Das kleinste: schnell auf jedem Rechner und kann ins Englische übersetzen, aber am wenigsten genau.",
         "granite-speech-5_0-2b": "Sechs Sprachen, Englisch zuerst; kann die Sprache selbst erkennen.",
         "nemotron-3_5-transcribe-30b": "Das größte, 40 Sprachen; für eine GPU mit etwa 80 GB Speicher.",
-        "fluid-speech-pro": null
+        "fluid-speech-pro": "Parakeet TDT v3, von FluidVoice weitertrainiert: sehr schnell, 25 europäische Sprachen, erkennt die Sprache selbst."
       },
       "sttFit": "Passt · {gb} GB GPU-Speicher",
       "sttFitAbout": "Passt · etwa {gb} GB GPU-Speicher (Schätzung)",
@@ -1360,7 +1360,7 @@
       "alsoModels": "Auch die Kokoro-Schnellstimmen, die Erkennung von Sprecherwechseln und die Sprecherkennzeichnungen löschen. Heruntergeladene Modelle für Sprache-zu-Text und Sprache bleiben immer erhalten.",
       "studioSubtitle": "{lane}. Alles läuft auf diesem Computer; nichts wird online gesendet.",
       "allReady": "Stimm-Einrichtung: Alles, was dieser Computer kann, ist bereit",
-      "someMissing": null
+      "someMissing": "Spracheinrichtung: Einige Aufgaben brauchen noch einen Download. Öffnen, um sie zu installieren"
     },
     "errorActions": {
       "install-voice-runtime": "Stimm-Laufzeit installieren",
@@ -3219,7 +3219,7 @@
       "retry": "Installation erneut versuchen",
       "failed": "Die Installation ist fehlgeschlagen: {error}",
       "unknownError": "Es wurde kein Grund genannt.",
-      "needsGpuRuntime": null
+      "needsGpuRuntime": "Der Upscaler läuft auf der GPU-Laufzeit. Klicke zuerst im Bildstudio oder Videostudio auf GPU-Laufzeit installieren und komm dann hierher zurück."
     },
     "source": {
       "label": "Video",
@@ -3382,7 +3382,7 @@
     "worthFixing": "Sollte behoben werden",
     "forInfo": "Zur Info",
     "stopsNone": "Nichts hält den Export auf.",
-    "stopsVideoTools": null,
+    "stopsVideoTools": "Die Videowerkzeuge sind noch nicht installiert: Installiere sie unten, dann kann der Export laufen.",
     "worthFixingNone": "Nichts zu beheben.",
     "fix": {
       "plan": "Plan öffnen",

@@ -92,32 +92,32 @@
     "callNeedVoice": "音声",
     "capabilityBadges": {
       "vision": {
-        "label": null,
-        "title": null
+        "label": "ビジョン",
+        "title": "モデルは画像入力を受け付けます"
       },
       "tools": {
-        "label": null,
-        "title": null
+        "label": "ツール",
+        "title": "モデルはツール / 関数呼び出しに対応しています"
       },
       "reasoning": {
-        "label": null,
-        "title": null
+        "label": "推論",
+        "title": "モデルは推論トレースを出力します"
       },
       "coding": {
-        "label": null,
-        "title": null
+        "label": "コード",
+        "title": "モデルはコード生成向けにチューニングされています"
       },
       "agents": {
-        "label": null,
-        "title": null
+        "label": "エージェント",
+        "title": "モデルは多段階のエージェント的フロー向けにチューニングされています"
       },
       "audio": {
-        "label": null,
-        "title": null
+        "label": "オーディオ",
+        "title": "モデルはオーディオ入力を受け付けます"
       },
       "video": {
-        "label": null,
-        "title": null
+        "label": "動画",
+        "title": "モデルは動画入力を受け付けます"
       }
     }
   },

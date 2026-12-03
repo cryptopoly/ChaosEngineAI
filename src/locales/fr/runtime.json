@@ -210,7 +210,7 @@
     "label": "Décodage spéculatif",
     "aboutTitle": "À propos du décodage spéculatif de llama.cpp",
     "body": "Si le dossier du modèle contient un fichier de drafter (mtp-, dflash-, dspark- ou eagle3-*.gguf — les drafters DFlash 2 utilisent le préfixe dflash-), llama.cpp génère ses brouillons avec lui. Sinon, il se rabat sur ngram-mod, qui réutilise le texte répété (modifications de code, résumés, raisonnement repris dans la réponse) sans modèle supplémentaire. Chaque token proposé est vérifié : la sortie reste donc inchangée.",
-    "requiresBody": null
+    "requiresBody": "Un llama-server récent, comme celui fourni avec l'application ou la version installée par Setup. Les versions plus anciennes reviennent au décodage standard, avec une note."
   },
   "strategyInfo": {
     "native": {
@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "Économiseur de mémoire. Stocke le cache KV sur 1 à 4 bits (environ 4-5× plus petit à 3 bits) pour que les longues conversations tiennent dans beaucoup moins de RAM. Le prix à payer est la vitesse : attendez-vous à une génération plus lente qu'avec Natif ; sous MLX, il désactive aussi la réutilisation du cache de l'historique de discussion et ne peut pas être combiné avec le décodage spéculatif. Choisissez-le quand un long contexte ne tient pas en mémoire ; sinon, restez sur Natif. Sous MLX, il utilise une rotation de Hadamard + des codebooks Lloyd-Max ; sous GGUF, il utilise llama-server-turbo.",
       "requires": "Apple Silicon + MLX pour la voie MLX ; llama-server-turbo pour la voie GGUF.",
-      "installHint": null
+      "installHint": "Installer installe désormais turboquant-mlx-full (MLX) et compile llama-server-turbo (GGUF). Redémarrez ensuite ChaosEngineAI."
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "Terminé {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": null,
+    "turboMissingTooltip": "Nécessite le binaire llama-server-turbo, qui n'est pas installé.",
     "badgeNotApplicable": "N/D",
     "badgeNoTurbo": "Pas de binaire turbo",
     "badgeReady": "Prêt",
@@ -264,7 +264,7 @@
     "body": "Le mode automatique garde tout sur le GPU quand cela tient. Sinon, et si « Tenir en mémoire » est activé, le moteur déplace les experts vers la RAM système, une couche à la fois, jusqu'à ce que le modèle tienne ; si « Tenir en mémoire » est désactivé, ChaosEngineAI choisit le nombre d'après la mémoire libre du GPU. Mesuré sur une RTX 4090 avec un modèle de 35 milliards de paramètres qui en lit 3 milliards par token : 150 tokens par seconde avec tous les experts sur le GPU, environ 85 avec la moitié des couches en RAM, environ 52 avec toutes en RAM."
   },
   "incompat": {
-    "triattention": null,
-    "backend": null
+    "triattention": "TriAttention nécessite le backend vLLM (Linux + CUDA).",
+    "backend": "Non compatible avec le backend {engine}."
   }
 }

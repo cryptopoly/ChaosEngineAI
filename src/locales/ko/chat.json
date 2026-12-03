@@ -92,32 +92,32 @@
     "callNeedVoice": "음성",
     "capabilityBadges": {
       "vision": {
-        "label": null,
-        "title": null
+        "label": "비전",
+        "title": "모델이 이미지 입력을 받을 수 있음"
       },
       "tools": {
-        "label": null,
-        "title": null
+        "label": "도구",
+        "title": "모델이 도구 / 함수 호출을 지원함"
       },
       "reasoning": {
-        "label": null,
-        "title": null
+        "label": "추론",
+        "title": "모델이 추론 과정을 출력함"
       },
       "coding": {
-        "label": null,
-        "title": null
+        "label": "코드",
+        "title": "모델이 코드 생성에 맞게 조정됨"
       },
       "agents": {
-        "label": null,
-        "title": null
+        "label": "에이전트",
+        "title": "모델이 여러 단계의 에이전트 작업 흐름에 맞게 조정됨"
       },
       "audio": {
-        "label": null,
-        "title": null
+        "label": "오디오",
+        "title": "모델이 오디오 입력을 받을 수 있음"
       },
       "video": {
-        "label": null,
-        "title": null
+        "label": "비디오",
+        "title": "모델이 비디오 입력을 받을 수 있음"
       }
     }
   },

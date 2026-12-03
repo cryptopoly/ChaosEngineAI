@@ -231,7 +231,7 @@
     "startChat": "Démarrer la discussion",
     "loadForChat": "Charger pour la discussion",
     "loadForServer": "Charger pour le serveur",
-    "loadAnyway": null
+    "loadAnyway": "Le charger quand même ?"
   },
   "serverTab": {
     "orphans": {
@@ -258,7 +258,7 @@
     "unload": "Décharger",
     "stat": {
       "port": "Port",
-      "portRestartPending": null,
+      "portRestartPending": "Redémarrez pour utiliser le port préféré",
       "portActive": "Actif",
       "active": "Actif",
       "none": "Aucun",
@@ -621,7 +621,7 @@
     "deltaVsPrev": "{delta} tok/s vs votre exécution {cache} précédente",
     "deltaVsFastest": "{delta} tok/s vs le plus rapide ({cache})",
     "viewInHistory": "Voir dans l'historique",
-    "noRunsYet": "Aucune exécution de benchmark pour l'instant. Configurez un profil à gauche et cliquez sur Lancer le benchmark.",
+    "noRunsYet": "Aucune exécution de benchmark pour l'instant. Choisissez un modèle, puis cliquez sur Lancer le benchmark.",
     "select": "Sélectionner",
     "modal": {
       "titleRunning": "Benchmark en cours",
@@ -787,7 +787,7 @@
   "fineTuning": {
     "loadingAdapters": "Chargement des adaptateurs...",
     "noAdapters": "Aucun adaptateur LoRA trouvé.",
-    "noAdaptersHint": "Placez les répertoires d'adaptateurs (avec adapter_config.json) dans vos répertoires de modèles, ou utilisez la fonction d'affinage ci-dessous pour créer de nouveaux adaptateurs.",
+    "noAdaptersHint": "Les dossiers d'adaptateurs (avec adapter_config.json) présents dans vos dossiers de modèles sont listés ici.",
     "adapterBase": "Base : {value}",
     "adapterSize": "Taille : {value} Mo",
     "adapterCreated": "Créé : {value}",
@@ -1013,10 +1013,10 @@
       "default": "par défaut"
     },
     "updates": {
-      "title": null,
-      "subtitle": null,
-      "check": null,
-      "checking": null
+      "title": "Mises à jour",
+      "subtitle": "ChaosEngineAI recherche une nouvelle version au démarrage. Vous pouvez aussi vérifier maintenant.",
+      "check": "Rechercher des mises à jour",
+      "checking": "Vérification…"
     },
     "appearance": {
       "title": "Apparence",
@@ -1035,10 +1035,10 @@
     },
     "dataDirectory": {
       "title": "Répertoire de données",
-      "subtitle": null,
+      "subtitle": "Emplacement où ChaosEngineAI stocke les discussions, réglages, exécutions de benchmark, documents, espaces de travail, prompts et projets de film. Choisissez un dossier synchronisé dans le cloud (Dropbox, iCloud) pour sauvegarder ou partager entre machines. Les clés API et le jeton d'accès de l'agent restent dans votre profil utilisateur.",
       "browseButton": "Parcourir...",
       "resetButton": "Réinitialiser",
-      "helpText": null
+      "helpText": "Les changements prennent effet après le redémarrage du backend. Les discussions, réglages, documents, espaces de travail, prompts et projets de film (avec leurs clips) sont copiés vers le nouvel emplacement ; les anciens fichiers restent en place. Les images et vidéos générées, les exports de film et les fichiers de modèles ne sont pas copiés : ils restent dans l'ancien dossier, et l'invite de redémarrage les liste."
     },
     "deliveryFolders": {
       "title": "Dossiers de livraison",
@@ -1066,9 +1066,9 @@
     },
     "providers": {
       "title": "Fournisseurs distants",
-      "subtitle": null,
+      "subtitle": "Utilisez une API cloud compatible avec le format OpenAI lorsqu'aucun modèle local n'est chargé. Les clés sont stockées sur cet ordinateur, dans votre profil utilisateur (secrets.json), et non dans le dossier de données.",
       "addButton": "+ Ajouter un fournisseur",
-      "saveButton": null,
+      "saveButton": "Enregistrer les réglages",
       "emptyState": "Aucun fournisseur distant configuré. Ajoutez-en un pour utiliser des modèles cloud en repli.",
       "labelField": "Libellé",
       "modelField": "Nom du modèle",
@@ -1086,7 +1086,7 @@
       "tokenStoredPlaceholder": "•••• stocké ••••",
       "tokenPlaceholder": "hf_...",
       "helpText": "Stocké sur cet ordinateur. Utilisé chaque fois qu'un téléchargement nécessite votre compte Hugging Face, par exemple pour un modèle à accès restreint.",
-      "removeButton": null
+      "removeButton": "Supprimer le jeton"
     },
     "agentAccess": {
       "title": "Accès des agents",
@@ -1177,9 +1177,9 @@
       "confirmBreakdown": "Projets : {projects}. Fils de discussion : {threads}. Fichiers de la galerie : {outputs}.",
       "confirmButton": "Supprimer définitivement"
     },
-    "pickModelDirectoryTitle": null,
-    "directoryPickerFailed": null,
-    "saveFailed": null
+    "pickModelDirectoryTitle": "Sélectionner le répertoire des modèles",
+    "directoryPickerFailed": "Impossible d'ouvrir le sélecteur de répertoire.",
+    "saveFailed": "Échec de l'enregistrement des réglages."
   },
   "modelLaunchModal": {
     "defaultTitle": "Sélectionner un modèle",
@@ -1412,7 +1412,7 @@
     "to": "Vers : {path}",
     "copied": "Copié : {items}",
     "skipped": "Ignoré (déjà présent à la destination) : {items}",
-    "leftBehind": null,
+    "leftBehind": "Non copiés : les images et vidéos générées, les exports de film et caches de rendu, les envois de l'agent et les fichiers de modèles restent dans l'ancien dossier. Copiez ces dossiers vous-même si vous les voulez au nouvel emplacement :",
     "notNow": "Pas maintenant",
     "restarting": "Redémarrage du backend...",
     "notBackOnline": "Le backend n'est pas revenu en ligne après le redémarrage.",
@@ -1537,7 +1537,7 @@
     "requires": "Requiert : {platform}",
     "appliesTo": "S'applique à :",
     "backgroundInstall": "Installation en arrière-plan",
-    "manualSetup": null,
+    "manualSetup": "Installation manuelle",
     "quickInstall": "Installation rapide",
     "installFailureOutput": "Échec de l'installation — afficher la sortie",
     "installOutput": "Sortie de l'installation"
@@ -1610,11 +1610,15 @@
     "overFree": "Plus que la mémoire libre actuellement. Le lancement est possible, mais d'autres applications seront sorties de la RAM et le système pourra utiliser le swap. Fermer d'abord des applications aide."
   },
   "updater": {
-    "noUpdatesMessage": null,
-    "noUpdatesTitle": null,
-    "availableMessage": null,
-    "availableTitle": null,
-    "failedMessage": null,
-    "failedTitle": null
+    "noUpdatesMessage": "Vous utilisez la dernière version de ChaosEngineAI.",
+    "noUpdatesTitle": "Aucune mise à jour",
+    "availableMessage": "La version {version} est disponible (vous utilisez la {current}).\n\nTélécharger et installer maintenant ?",
+    "availableTitle": "Mise à jour de ChaosEngineAI disponible",
+    "failedMessage": "Échec de la recherche de mises à jour : {error}",
+    "failedTitle": "Erreur de mise à jour"
+  },
+  "modelActions": {
+    "unloading": "Déchargement du modèle…",
+    "deleting": "Suppression du modèle…"
   }
 }

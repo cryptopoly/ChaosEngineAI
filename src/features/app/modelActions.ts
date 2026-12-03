@@ -9,6 +9,7 @@
  * Extracted as part of the v0.8.0 Phase 2c-8 refactor.
  */
 
+import i18next from "i18next";
 import { deleteModelPath, unloadModel } from "../../api";
 import { buildDeleteConfirmMessage } from "../../components/models/deleteConfirm";
 import { syncRuntime } from "../../utils";
@@ -31,7 +32,7 @@ export async function performUnloadModel(
   },
 ): Promise<void> {
   const { setBusyAction, setError, setWorkspace, refreshWorkspace, activeChatId } = deps;
-  setBusyAction("Unloading model...");
+  setBusyAction(i18next.t("common:modelActions.unloading", { defaultValue: "Unloading model…" }));
   try {
     const runtime = await unloadModel(ref);
     setWorkspace((current) => syncRuntime(current, runtime));
@@ -65,7 +66,7 @@ export async function performDeleteModel(
     }),
   );
   if (!confirmed) return;
-  setBusyAction("Deleting model...");
+  setBusyAction(i18next.t("common:modelActions.deleting", { defaultValue: "Deleting model…" }));
   try {
     const result = await deleteModelPath(item.path);
     setWorkspace((current) => ({ ...current, library: result.library }));

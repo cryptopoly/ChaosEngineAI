@@ -92,32 +92,32 @@
     "callNeedVoice": "uma voz",
     "capabilityBadges": {
       "vision": {
-        "label": null,
-        "title": null
+        "label": "Visão",
+        "title": "O modelo aceita imagens como entrada"
       },
       "tools": {
-        "label": null,
-        "title": null
+        "label": "Ferramentas",
+        "title": "O modelo oferece suporte a chamadas de ferramentas / funções"
       },
       "reasoning": {
-        "label": null,
-        "title": null
+        "label": "Raciocínio",
+        "title": "O modelo gera um rastro de raciocínio"
       },
       "coding": {
-        "label": null,
-        "title": null
+        "label": "Código",
+        "title": "O modelo é ajustado para geração de código"
       },
       "agents": {
-        "label": null,
-        "title": null
+        "label": "Agentes",
+        "title": "O modelo é ajustado para fluxos de agente com várias etapas"
       },
       "audio": {
-        "label": null,
-        "title": null
+        "label": "Áudio",
+        "title": "O modelo aceita áudio como entrada"
       },
       "video": {
-        "label": null,
-        "title": null
+        "label": "Vídeo",
+        "title": "O modelo aceita vídeo como entrada"
       }
     }
   },

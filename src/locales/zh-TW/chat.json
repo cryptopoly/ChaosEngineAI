@@ -92,32 +92,32 @@
     "callNeedVoice": "語音",
     "capabilityBadges": {
       "vision": {
-        "label": null,
-        "title": null
+        "label": "視覺",
+        "title": "模型可接受影像輸入"
       },
       "tools": {
-        "label": null,
-        "title": null
+        "label": "工具",
+        "title": "模型支援工具／函式呼叫"
       },
       "reasoning": {
-        "label": null,
-        "title": null
+        "label": "推理",
+        "title": "模型會輸出推理過程"
       },
       "coding": {
-        "label": null,
-        "title": null
+        "label": "程式碼",
+        "title": "模型針對程式碼生成進行調校"
       },
       "agents": {
-        "label": null,
-        "title": null
+        "label": "代理",
+        "title": "模型針對多步驟代理流程進行調校"
       },
       "audio": {
-        "label": null,
-        "title": null
+        "label": "音訊",
+        "title": "模型可接受音訊輸入"
       },
       "video": {
-        "label": null,
-        "title": null
+        "label": "影片",
+        "title": "模型可接受影片輸入"
       }
     }
   },

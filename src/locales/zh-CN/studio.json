@@ -267,7 +267,7 @@
       "subtitle": "{total} 个已保存生成中最新的 {recent} 个",
       "emptySubtitle": "生成的图像将显示在此处",
       "openGallery": "打开图库",
-      "emptyHint": "生成一个提示词,为此分支创建第一个已保存的图像。",
+      "emptyHint": "这里还没有内容。写好提示词并点击“生成图像”;每张图像都会保存到图库。",
       "footnote": "此处显示最新的 {recent} 张已保存图像。打开图像图库浏览全部、按模型过滤并管理较旧的生成。"
     },
     "aspectRatios": {
@@ -363,10 +363,10 @@
       }
     },
     "disabled": {
-      "notInstalled": null,
-      "runtimeNotReady": null
+      "notInstalled": "{name} 尚未安装到本地。请在“图像 > 模型”中下载。",
+      "runtimeNotReady": "图像运行时尚未就绪。"
     },
-    "disabledHint": null
+    "disabledHint": "无法生成:{reason}"
   },
   "videoStudio": {
     "generateButton": "生成视频",
@@ -379,7 +379,7 @@
       "backendOffline": "后端离线。",
       "busy": "繁忙…",
       "dangerLevel": "此配置很可能导致后端崩溃。请查看警告后在运行估算中勾选“仍然运行”，或降低分辨率/帧数/模型。",
-      "lipSyncLength": null
+      "lipSyncLength": "口型同步需要 {min} 到 {max} 秒的片段。请更改片段长度。"
     },
     "generateTitle": "开始生成此视频片段。",
     "memory": {
@@ -399,8 +399,8 @@
     "noModelsCallout": {
       "message": "尚未安装任何视频模型。打开 视频 > 模型 下载一个。",
       "openDiscover": "打开视频模型",
-      "loading": null,
-      "noCatalog": null
+      "loading": "正在加载视频模型…",
+      "noCatalog": "无法列出视频模型。请检查后端是否正在运行。"
     },
     "stats": {
       "clipDuration": "{value} 秒片段"
@@ -642,7 +642,7 @@
       "startGenerating": "在图像工作室中生成以开始构建图库"
     },
     "empty": {
-      "firstGeneration": "在图像工作室中生成一个提示词,以为此分支创建第一个已保存的图像产物。",
+      "firstGeneration": "还没有图像。你在图像工作室中生成的图像会保存在这里。",
       "noMatches": "尚无与当前过滤器匹配的已保存图像。请尝试扩大搜索范围或清除其中一个过滤器。",
       "openStudio": "打开工作室"
     }
@@ -800,7 +800,7 @@
         "whisper-base": "最小的模型：在任何机器上都很快，可翻译成英语，但准确度最低。",
         "granite-speech-5_0-2b": "支持六种语言，以英语为主；可自动识别语言。",
         "nemotron-3_5-transcribe-30b": "最大的模型，支持 40 种语言；适用于约 80 GB 显存的 GPU。",
-        "fluid-speech-pro": null
+        "fluid-speech-pro": "FluidVoice 对 Parakeet TDT v3 进一步训练的版本:速度极快,支持 25 种欧洲语言,可自动识别语言。"
       },
       "sttFit": "可运行 · {gb} GB GPU 内存",
       "sttFitAbout": "可运行 · 约 {gb} GB GPU 内存（估算）",
@@ -1360,7 +1360,7 @@
       "alsoModels": "同时删除 Kokoro 快速语音、话轮检测和说话人标签。已下载的语音转文字和语音模型始终保留。",
       "studioSubtitle": "{lane}。一切都在这台电脑上运行；不会向网络发送任何内容。",
       "allReady": "语音设置：这台电脑能做的一切都已就绪",
-      "someMissing": null
+      "someMissing": "语音设置:部分任务仍需下载。点击打开并安装"
     },
     "errorActions": {
       "install-voice-runtime": "安装语音运行时",
@@ -3219,7 +3219,7 @@
       "retry": "重试安装",
       "failed": "安装失败：{error}",
       "unknownError": "未给出原因。",
-      "needsGpuRuntime": null
+      "needsGpuRuntime": "放大器在 GPU 运行时上运行。请先在图像工作室或视频工作室中点击“安装 GPU 运行时”,然后回到这里。"
     },
     "source": {
       "label": "视频",
@@ -3382,7 +3382,7 @@
     "worthFixing": "值得修正",
     "forInfo": "供参考",
     "stopsNone": "没有会阻止导出的问题。",
-    "stopsVideoTools": null,
+    "stopsVideoTools": "视频工具尚未安装:请在下方安装,然后即可导出。",
     "worthFixingNone": "没有需要修正的。",
     "fix": {
       "plan": "打开规划",

@@ -267,7 +267,7 @@
       "subtitle": "已儲存 {total} 個生成,顯示最新 {recent} 個",
       "emptySubtitle": "生成的影像將顯示在此",
       "openGallery": "開啟圖庫",
-      "emptyHint": "輸入提示詞以為此分支建立第一個已儲存的影像產出。",
+      "emptyHint": "這裡還沒有內容。輸入提示詞後按「生成影像」；每張影像都會儲存到圖庫。",
       "footnote": "此處顯示最新 {recent} 張已儲存影像。開啟影像圖庫以瀏覽全部、依模型篩選,並管理較舊的執行紀錄。"
     },
     "aspectRatios": {
@@ -363,10 +363,10 @@
       }
     },
     "disabled": {
-      "notInstalled": null,
-      "runtimeNotReady": null
+      "notInstalled": "尚未在本機安裝 {name}。請從「影像 > 模型」下載。",
+      "runtimeNotReady": "影像執行階段尚未就緒。"
     },
-    "disabledHint": null
+    "disabledHint": "無法生成：{reason}"
   },
   "videoStudio": {
     "generateButton": "生成影片",
@@ -379,7 +379,7 @@
       "backendOffline": "後端已離線。",
       "busy": "忙碌中…",
       "dangerLevel": "此設定很可能導致後端當機。請查看警告後在執行估算中勾選「仍然執行」，或降低解析度/幀數/模型。",
-      "lipSyncLength": null
+      "lipSyncLength": "對嘴需要 {min} 至 {max} 秒的片段。請調整片段長度。"
     },
     "generateTitle": "開始生成此片段。",
     "memory": {
@@ -399,8 +399,8 @@
     "noModelsCallout": {
       "message": "尚未安裝任何影片模型。請開啟 影片 > 模型 以下載。",
       "openDiscover": "開啟影片模型",
-      "loading": null,
-      "noCatalog": null
+      "loading": "正在載入影片模型…",
+      "noCatalog": "無法列出影片模型。請確認後端正在執行。"
     },
     "stats": {
       "clipDuration": "{value} 秒片段"
@@ -642,7 +642,7 @@
       "startGenerating": "在影像工作室中生成以開始建立圖庫"
     },
     "empty": {
-      "firstGeneration": "在影像工作室中生成提示詞,為此分支建立第一個已儲存的影像產出。",
+      "firstGeneration": "尚無影像。你在影像工作室生成的影像會儲存在這裡。",
       "noMatches": "目前沒有已儲存影像符合篩選條件。請嘗試擴大搜尋範圍或清除其中一個篩選器。",
       "openStudio": "開啟工作室"
     }
@@ -800,7 +800,7 @@
         "whisper-base": "最小的模型:在任何機器上都很快,且可翻譯成英文,但準確度最低。",
         "granite-speech-5_0-2b": "支援六種語言,以英文為主;可自動辨識語言。",
         "nemotron-3_5-transcribe-30b": "最大的模型,支援 40 種語言;適合約 80 GB 記憶體的 GPU。",
-        "fluid-speech-pro": null
+        "fluid-speech-pro": "由 FluidVoice 進一步訓練的 Parakeet TDT v3：速度極快，支援 25 種歐洲語言，可自動判斷語言。"
       },
       "sttFit": "可用 · {gb} GB GPU 記憶體",
       "sttFitAbout": "可用 · 約 {gb} GB GPU 記憶體(估計值)",
@@ -1360,7 +1360,7 @@
       "alsoModels": "同時刪除 Kokoro 快速語音、輪次偵測和說話者標籤。已下載的語音轉文字和語音模型一律保留。",
       "studioSubtitle": "{lane}。一切都在這台電腦上執行；不會向網路傳送任何內容。",
       "allReady": "語音設定：這台電腦能做的一切都已就緒",
-      "someMissing": null
+      "someMissing": "語音設定：部分項目仍需下載。開啟以安裝"
     },
     "errorActions": {
       "install-voice-runtime": "安裝語音執行階段",
@@ -3219,7 +3219,7 @@
       "retry": "重新安裝",
       "failed": "安裝失敗：{error}",
       "unknownError": "未提供原因。",
-      "needsGpuRuntime": null
+      "needsGpuRuntime": "放大器需在 GPU 執行階段上執行。請先在影像工作室或影片工作室中按「安裝 GPU 執行階段」，再回到這裡。"
     },
     "source": {
       "label": "影片",
@@ -3382,7 +3382,7 @@
     "worthFixing": "值得修正",
     "forInfo": "僅供參考",
     "stopsNone": "沒有會阻止匯出的問題。",
-    "stopsVideoTools": null,
+    "stopsVideoTools": "尚未安裝影片工具：請在下方安裝，之後即可匯出。",
     "worthFixingNone": "沒有需要修正的。",
     "fix": {
       "plan": "開啟規劃",

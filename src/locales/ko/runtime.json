@@ -210,7 +210,7 @@
     "label": "추측 디코딩",
     "aboutTitle": "llama.cpp 추측 디코딩 정보",
     "body": "모델 폴더에 드래프터 파일(mtp-, dflash-, dspark- 또는 eagle3-*.gguf — DFlash 2 드래프터는 dflash- 접두사를 사용)이 있으면 llama.cpp가 이를 사용해 드래프트를 만듭니다. 없으면 ngram-mod로 전환하며, 이는 추가 모델 없이 반복되는 텍스트(코드 수정, 요약, 답변에 되풀이되는 추론)를 재사용합니다. 드래프트된 모든 토큰이 검증되므로 출력은 달라지지 않습니다.",
-    "requiresBody": null
+    "requiresBody": "최신 llama-server가 필요합니다. 앱에 포함된 것이나 설정에서 설치하는 빌드를 사용하세요. 이전 빌드는 안내와 함께 표준 디코딩으로 전환됩니다."
   },
   "strategyInfo": {
     "native": {
@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "메모리 절약. KV cache를 1-4비트로 저장해(3비트에서 약 4-5배 작음) 긴 대화가 훨씬 적은 RAM에 들어가도록 합니다. 대신 속도가 희생됩니다. 네이티브보다 생성이 느리고, MLX에서는 채팅 기록 캐시 재사용이 꺼지며 추측 디코딩과 함께 쓸 수 없습니다. 긴 컨텍스트가 메모리에 들어가지 않을 때만 선택하고, 그렇지 않으면 네이티브를 사용하세요. MLX에서는 Hadamard 회전 + Lloyd-Max 코드북을, GGUF에서는 llama-server-turbo를 사용합니다.",
       "requires": "MLX 경로: Apple Silicon + MLX, GGUF 경로: llama-server-turbo.",
-      "installHint": null
+      "installHint": "설치하면 turboquant-mlx-full(MLX)이 설치되고 llama-server-turbo(GGUF)가 빌드됩니다. 그런 다음 ChaosEngineAI를 다시 시작하세요."
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "종료: {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": null,
+    "turboMissingTooltip": "llama-server-turbo 바이너리가 필요하지만 설치되어 있지 않습니다.",
     "badgeNotApplicable": "해당 없음",
     "badgeNoTurbo": "turbo 바이너리 없음",
     "badgeReady": "준비됨",
@@ -264,7 +264,7 @@
     "body": "자동 모드는 모델이 들어가면 모든 것을 GPU에 둡니다. 들어가지 않고 '메모리에 맞추기'가 켜져 있으면, 모델이 들어갈 때까지 엔진이 전문가를 한 번에 한 레이어씩 시스템 RAM으로 옮깁니다. '메모리에 맞추기'가 꺼져 있으면 ChaosEngineAI가 GPU의 여유 메모리를 기준으로 개수를 정합니다. RTX 4090에서 토큰당 30억 개의 파라미터를 읽는 350억 파라미터 모델로 측정한 결과: 모든 전문가가 GPU에 있으면 초당 150토큰, 레이어의 절반이 RAM에 있으면 약 85, 전부 RAM에 있으면 약 52입니다."
   },
   "incompat": {
-    "triattention": null,
-    "backend": null
+    "triattention": "TriAttention은 vLLM 백엔드(Linux + CUDA)가 필요합니다.",
+    "backend": "{engine} 백엔드와 호환되지 않습니다."
   }
 }

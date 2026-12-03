@@ -231,7 +231,7 @@
     "startChat": "开始对话",
     "loadForChat": "为对话加载",
     "loadForServer": "为服务器加载",
-    "loadAnyway": null
+    "loadAnyway": "仍要加载吗?"
   },
   "serverTab": {
     "orphans": {
@@ -258,7 +258,7 @@
     "unload": "卸载",
     "stat": {
       "port": "端口",
-      "portRestartPending": null,
+      "portRestartPending": "重启后将使用首选端口",
       "portActive": "活动",
       "active": "活动",
       "none": "无",
@@ -621,7 +621,7 @@
     "deltaVsPrev": "与上次 {cache} 运行相比 {delta} tok/s",
     "deltaVsFastest": "与最快({cache})相比 {delta} tok/s",
     "viewInHistory": "在历史中查看",
-    "noRunsYet": "暂无基准测试运行。在左侧配置一份配置并点击运行基准测试。",
+    "noRunsYet": "还没有基准测试运行记录。请选择一个模型,然后点击“运行基准测试”。",
     "select": "选择",
     "modal": {
       "titleRunning": "正在运行基准测试",
@@ -787,7 +787,7 @@
   "fineTuning": {
     "loadingAdapters": "正在加载适配器...",
     "noAdapters": "未找到 LoRA 适配器。",
-    "noAdaptersHint": "请将适配器目录(含 adapter_config.json)放在您的模型目录中,或使用下方的微调功能创建新适配器。",
+    "noAdaptersHint": "模型文件夹中的适配器文件夹(含 adapter_config.json)会列在这里。",
     "adapterBase": "基础:{value}",
     "adapterSize": "大小:{value} MB",
     "adapterCreated": "创建于:{value}",
@@ -1013,10 +1013,10 @@
       "default": "默认"
     },
     "updates": {
-      "title": null,
-      "subtitle": null,
-      "check": null,
-      "checking": null
+      "title": "更新",
+      "subtitle": "ChaosEngineAI 会在启动时检查新版本,你也可以现在检查。",
+      "check": "检查更新",
+      "checking": "正在检查…"
     },
     "appearance": {
       "title": "外观",
@@ -1035,10 +1035,10 @@
     },
     "dataDirectory": {
       "title": "数据目录",
-      "subtitle": null,
+      "subtitle": "ChaosEngineAI 存放聊天、设置、基准测试运行记录、文档、工作区、提示词和影片项目的位置。可改为云同步文件夹(Dropbox、iCloud),以便备份或跨设备共享。API 密钥和智能体访问令牌保留在你的用户配置文件中。",
       "browseButton": "浏览...",
       "resetButton": "重置为默认",
-      "helpText": null
+      "helpText": "更改将在后端重启后生效。聊天、设置、文档、工作区、提示词和影片项目(含其片段)会复制到新位置;旧文件保持原样。生成的图像和视频、影片导出文件以及模型文件不会被复制:它们仍留在旧文件夹中,重启提示会列出这些内容。"
     },
     "deliveryFolders": {
       "title": "交付文件夹",
@@ -1066,9 +1066,9 @@
     },
     "providers": {
       "title": "远程提供商",
-      "subtitle": null,
+      "subtitle": "在没有加载本地模型时,使用兼容 OpenAI 格式的云端 API。密钥存放在这台电脑上你的用户配置文件(secrets.json)中,而不是数据文件夹。",
       "addButton": "+ 添加提供商",
-      "saveButton": null,
+      "saveButton": "保存设置",
       "emptyState": "尚未配置远程提供商。添加一个以使用云端模型作为回退。",
       "labelField": "标签",
       "modelField": "模型名称",
@@ -1086,7 +1086,7 @@
       "tokenStoredPlaceholder": "•••• 已存储 ••••",
       "tokenPlaceholder": "hf_...",
       "helpText": "保存在这台电脑上。每当下载需要你的 Hugging Face 账户时使用，例如受限模型。",
-      "removeButton": null
+      "removeButton": "移除令牌"
     },
     "agentAccess": {
       "title": "智能体访问",
@@ -1177,9 +1177,9 @@
       "confirmBreakdown": "项目：{projects}。对话线程：{threads}。图库文件：{outputs}。",
       "confirmButton": "永久删除"
     },
-    "pickModelDirectoryTitle": null,
-    "directoryPickerFailed": null,
-    "saveFailed": null
+    "pickModelDirectoryTitle": "选择模型目录",
+    "directoryPickerFailed": "无法打开目录选择器。",
+    "saveFailed": "保存设置失败。"
   },
   "modelLaunchModal": {
     "defaultTitle": "选择模型",
@@ -1412,7 +1412,7 @@
     "to": "新位置：{path}",
     "copied": "已复制：{items}",
     "skipped": "已跳过（目标位置已存在）：{items}",
-    "leftBehind": null,
+    "leftBehind": "未复制:生成的图像和视频、影片导出文件和渲染缓存、智能体上传文件以及模型文件仍留在旧文件夹中。如需在新位置使用,请自行复制这些文件夹:",
     "notNow": "暂不",
     "restarting": "正在重启后端...",
     "notBackOnline": "重启后，后端没有恢复在线。",
@@ -1537,7 +1537,7 @@
     "requires": "需要：{platform}",
     "appliesTo": "适用于：",
     "backgroundInstall": "后台安装",
-    "manualSetup": null,
+    "manualSetup": "手动设置",
     "quickInstall": "快速安装",
     "installFailureOutput": "安装失败 — 显示输出",
     "installOutput": "安装输出"
@@ -1610,11 +1610,15 @@
     "overFree": "超过了当前的空闲内存。仍可启动，但其他应用会被移出 RAM，可能会用到交换。建议先关闭一些应用。"
   },
   "updater": {
-    "noUpdatesMessage": null,
-    "noUpdatesTitle": null,
-    "availableMessage": null,
-    "availableTitle": null,
-    "failedMessage": null,
-    "failedTitle": null
+    "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",
+    "noUpdatesTitle": "没有更新",
+    "availableMessage": "版本 {version} 可用(你当前使用的是 {current})。\n\n现在下载并安装吗?",
+    "availableTitle": "ChaosEngineAI 有可用更新",
+    "failedMessage": "检查更新失败:{error}",
+    "failedTitle": "更新错误"
+  },
+  "modelActions": {
+    "unloading": "正在卸载模型…",
+    "deleting": "正在删除模型…"
   }
 }

@@ -231,7 +231,7 @@
     "startChat": "Iniciar chat",
     "loadForChat": "Cargar para chat",
     "loadForServer": "Cargar para servidor",
-    "loadAnyway": null
+    "loadAnyway": "¿Cargarlo de todos modos?"
   },
   "serverTab": {
     "orphans": {
@@ -258,7 +258,7 @@
     "unload": "Descargar",
     "stat": {
       "port": "Puerto",
-      "portRestartPending": null,
+      "portRestartPending": "Reinicia para usar el puerto preferido",
       "portActive": "Activo",
       "active": "Activo",
       "none": "Ninguno",
@@ -621,7 +621,7 @@
     "deltaVsPrev": "{delta} tok/s frente a tu ejecución previa con {cache}",
     "deltaVsFastest": "{delta} tok/s frente a la más rápida ({cache})",
     "viewInHistory": "Ver en el historial",
-    "noRunsYet": "Aún no hay ejecuciones de benchmark. Configura un perfil a la izquierda y pulsa Ejecutar benchmark.",
+    "noRunsYet": "Aún no hay ejecuciones de benchmark. Elige un modelo y pulsa Ejecutar benchmark.",
     "select": "Seleccionar",
     "modal": {
       "titleRunning": "Ejecutando benchmark",
@@ -787,7 +787,7 @@
   "fineTuning": {
     "loadingAdapters": "Cargando adaptadores...",
     "noAdapters": "No se encontraron adaptadores LoRA.",
-    "noAdaptersHint": "Coloca directorios de adaptadores (con adapter_config.json) en tus directorios de modelos, o usa la función de ajuste fino de abajo para crear nuevos adaptadores.",
+    "noAdaptersHint": "Aquí se listan las carpetas de adaptadores (con adapter_config.json) que estén dentro de tus carpetas de modelos.",
     "adapterBase": "Base: {value}",
     "adapterSize": "Tamaño: {value} MB",
     "adapterCreated": "Creado: {value}",
@@ -1013,10 +1013,10 @@
       "default": "predeterminado"
     },
     "updates": {
-      "title": null,
-      "subtitle": null,
-      "check": null,
-      "checking": null
+      "title": "Actualizaciones",
+      "subtitle": "ChaosEngineAI busca una versión nueva al iniciarse. También puedes buscarla ahora.",
+      "check": "Buscar actualizaciones",
+      "checking": "Buscando…"
     },
     "appearance": {
       "title": "Apariencia",
@@ -1035,10 +1035,10 @@
     },
     "dataDirectory": {
       "title": "Directorio de datos",
-      "subtitle": null,
+      "subtitle": "Dónde guarda ChaosEngineAI los chats, la configuración, las ejecuciones de benchmark, los documentos, los espacios de trabajo, los prompts y los proyectos de película. Cámbialo a una carpeta sincronizada en la nube (Dropbox, iCloud) para hacer copias de seguridad o compartir entre equipos. Las claves de API y el token de acceso del agente permanecen en tu perfil de usuario.",
       "browseButton": "Examinar...",
       "resetButton": "Restablecer al predeterminado",
-      "helpText": null
+      "helpText": "Los cambios se aplican cuando el backend se reinicia. Los chats, la configuración, los documentos, los espacios de trabajo, los prompts y los proyectos de película (con sus clips) se copian a la nueva ubicación; los archivos antiguos se dejan donde estaban. Las imágenes y videos generados, las exportaciones de película y los archivos de modelos no se copian: permanecen en la carpeta anterior, y el aviso de reinicio los lista."
     },
     "deliveryFolders": {
       "title": "Carpetas de entrega",
@@ -1066,9 +1066,9 @@
     },
     "providers": {
       "title": "Proveedores remotos",
-      "subtitle": null,
+      "subtitle": "Usa una API en la nube que hable el formato de OpenAI cuando no haya ningún modelo local cargado. Las claves se guardan en este equipo, en tu perfil de usuario (secrets.json), no en la carpeta de datos.",
       "addButton": "+ Añadir proveedor",
-      "saveButton": null,
+      "saveButton": "Guardar configuración",
       "emptyState": "Ningún proveedor remoto configurado. Añade uno para usar modelos en la nube como plan de respaldo.",
       "labelField": "Etiqueta",
       "modelField": "Nombre del modelo",
@@ -1086,7 +1086,7 @@
       "tokenStoredPlaceholder": "•••• almacenado ••••",
       "tokenPlaceholder": "hf_...",
       "helpText": "Se guarda en este equipo. Se usa siempre que una descarga necesita tu cuenta de Hugging Face, por ejemplo un modelo restringido.",
-      "removeButton": null
+      "removeButton": "Quitar token"
     },
     "agentAccess": {
       "title": "Acceso de agentes",
@@ -1177,9 +1177,9 @@
       "confirmBreakdown": "Proyectos: {projects}. Hilos de chat: {threads}. Archivos de la galería: {outputs}.",
       "confirmButton": "Eliminar para siempre"
     },
-    "pickModelDirectoryTitle": null,
-    "directoryPickerFailed": null,
-    "saveFailed": null
+    "pickModelDirectoryTitle": "Seleccionar carpeta de modelos",
+    "directoryPickerFailed": "No se pudo abrir el selector de carpetas.",
+    "saveFailed": "No se pudo guardar la configuración."
   },
   "modelLaunchModal": {
     "defaultTitle": "Seleccionar modelo",
@@ -1412,7 +1412,7 @@
     "to": "A: {path}",
     "copied": "Copiado: {items}",
     "skipped": "Omitido (ya existe en el destino): {items}",
-    "leftBehind": null,
+    "leftBehind": "No se copian: las imágenes y videos generados, las exportaciones de película y las cachés de render, las subidas del agente y los archivos de modelos permanecen en la carpeta anterior. Copia estas carpetas tú mismo si las quieres en la nueva ubicación:",
     "notNow": "Ahora no",
     "restarting": "Reiniciando el backend...",
     "notBackOnline": "El backend no volvió a estar en línea tras el reinicio.",
@@ -1537,7 +1537,7 @@
     "requires": "Requiere: {platform}",
     "appliesTo": "Se aplica a:",
     "backgroundInstall": "Instalación en segundo plano",
-    "manualSetup": null,
+    "manualSetup": "Configuración manual",
     "quickInstall": "Instalación rápida",
     "installFailureOutput": "Instalación fallida — mostrar salida",
     "installOutput": "Salida de la instalación"
@@ -1610,11 +1610,15 @@
     "overFree": "Más de la memoria libre ahora mismo. Puede iniciarse, pero otras apps saldrán de la RAM y puede usar swap. Cerrar apps antes ayuda."
   },
   "updater": {
-    "noUpdatesMessage": null,
-    "noUpdatesTitle": null,
-    "availableMessage": null,
-    "availableTitle": null,
-    "failedMessage": null,
-    "failedTitle": null
+    "noUpdatesMessage": "Tienes la última versión de ChaosEngineAI.",
+    "noUpdatesTitle": "Sin actualizaciones",
+    "availableMessage": "La versión {version} está disponible (tienes la {current}).\n\n¿Descargar e instalar ahora?",
+    "availableTitle": "Actualización de ChaosEngineAI disponible",
+    "failedMessage": "Falló la búsqueda de actualizaciones: {error}",
+    "failedTitle": "Error de actualización"
+  },
+  "modelActions": {
+    "unloading": "Descargando el modelo de la memoria…",
+    "deleting": "Eliminando el modelo…"
   }
 }

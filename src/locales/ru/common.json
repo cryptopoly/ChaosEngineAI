@@ -231,7 +231,7 @@
     "startChat": "Начать чат",
     "loadForChat": "Загрузить для чата",
     "loadForServer": "Загрузить для сервера",
-    "loadAnyway": null
+    "loadAnyway": "Всё равно загрузить?"
   },
   "serverTab": {
     "orphans": {
@@ -258,7 +258,7 @@
     "unload": "Выгрузить",
     "stat": {
       "port": "Порт",
-      "portRestartPending": null,
+      "portRestartPending": "Перезапустите, чтобы использовать выбранный порт",
       "portActive": "Активен",
       "active": "Активен",
       "none": "Нет",
@@ -621,7 +621,7 @@
     "deltaVsPrev": "{delta} tok/s против вашего предыдущего запуска {cache}",
     "deltaVsFastest": "{delta} tok/s против самого быстрого ({cache})",
     "viewInHistory": "Посмотреть в Истории",
-    "noRunsYet": "Бенчмарков пока нет. Настройте профиль слева и нажмите «Запустить бенчмарк».",
+    "noRunsYet": "Запусков бенчмарка пока нет. Выберите модель и нажмите «Запустить бенчмарк».",
     "select": "Выбрать",
     "modal": {
       "titleRunning": "Запуск бенчмарка",
@@ -787,7 +787,7 @@
   "fineTuning": {
     "loadingAdapters": "Загрузка адаптеров...",
     "noAdapters": "LoRA-адаптеры не найдены.",
-    "noAdaptersHint": "Поместите каталоги адаптеров (с файлом adapter_config.json) в ваши каталоги моделей или воспользуйтесь функцией дообучения ниже, чтобы создать новые адаптеры.",
+    "noAdaptersHint": "Здесь перечислены папки адаптеров (с adapter_config.json) внутри ваших папок с моделями.",
     "adapterBase": "База: {value}",
     "adapterSize": "Размер: {value} МБ",
     "adapterCreated": "Создан: {value}",
@@ -1013,10 +1013,10 @@
       "default": "по умолчанию"
     },
     "updates": {
-      "title": null,
-      "subtitle": null,
-      "check": null,
-      "checking": null
+      "title": "Обновления",
+      "subtitle": "ChaosEngineAI проверяет наличие новой версии при запуске. Можно также проверить сейчас.",
+      "check": "Проверить обновления",
+      "checking": "Проверка…"
     },
     "appearance": {
       "title": "Внешний вид",
@@ -1035,10 +1035,10 @@
     },
     "dataDirectory": {
       "title": "Каталог данных",
-      "subtitle": null,
+      "subtitle": "Где ChaosEngineAI хранит чаты, настройки, запуски бенчмарков, документы, рабочие пространства, промпты и проекты фильмов. Выберите папку с облачной синхронизацией (Dropbox, iCloud), чтобы делать резервные копии или пользоваться данными на разных компьютерах. API-ключи и токен доступа агента остаются в вашем профиле пользователя.",
       "browseButton": "Обзор...",
       "resetButton": "Сбросить к значениям по умолчанию",
-      "helpText": null
+      "helpText": "Изменения вступят в силу после перезапуска бэкенда. Чаты, настройки, документы, рабочие пространства, промпты и проекты фильмов (вместе с клипами) копируются в новое место; старые файлы остаются на месте. Созданные изображения и видео, экспорты фильмов и файлы моделей не копируются: они остаются в старой папке, а в запросе на перезапуск они перечислены."
     },
     "deliveryFolders": {
       "title": "Папки доставки",
@@ -1066,9 +1066,9 @@
     },
     "providers": {
       "title": "Удалённые провайдеры",
-      "subtitle": null,
+      "subtitle": "Используйте облачный API в формате OpenAI, когда локальная модель не загружена. Ключи хранятся на этом компьютере, в вашем профиле пользователя (secrets.json), а не в папке данных.",
       "addButton": "+ Добавить провайдера",
-      "saveButton": null,
+      "saveButton": "Сохранить настройки",
       "emptyState": "Удалённые провайдеры не настроены. Добавьте одного, чтобы использовать облачные модели как фолбэк.",
       "labelField": "Метка",
       "modelField": "Имя модели",
@@ -1086,7 +1086,7 @@
       "tokenStoredPlaceholder": "•••• сохранён ••••",
       "tokenPlaceholder": "hf_...",
       "helpText": "Хранится на этом компьютере. Используется, когда для загрузки нужен ваш аккаунт Hugging Face, например для закрытой модели.",
-      "removeButton": null
+      "removeButton": "Удалить токен"
     },
     "agentAccess": {
       "title": "Доступ для агентов",
@@ -1177,9 +1177,9 @@
       "confirmBreakdown": "Проекты: {projects}. Потоки чата: {threads}. Файлы галереи: {outputs}.",
       "confirmButton": "Удалить без возможности восстановления"
     },
-    "pickModelDirectoryTitle": null,
-    "directoryPickerFailed": null,
-    "saveFailed": null
+    "pickModelDirectoryTitle": "Выберите каталог моделей",
+    "directoryPickerFailed": "Не удалось открыть окно выбора каталога.",
+    "saveFailed": "Не удалось сохранить настройки."
   },
   "modelLaunchModal": {
     "defaultTitle": "Выбрать модель",
@@ -1412,7 +1412,7 @@
     "to": "Куда: {path}",
     "copied": "Скопировано: {items}",
     "skipped": "Пропущено (уже есть в месте назначения): {items}",
-    "leftBehind": null,
+    "leftBehind": "Не скопировано: созданные изображения и видео, экспорты фильмов и кэши рендеринга, загрузки агента и файлы моделей остаются в старой папке. Скопируйте эти папки сами, если хотите перенести их в новое место:",
     "notNow": "Не сейчас",
     "restarting": "Перезапуск бэкенда...",
     "notBackOnline": "Бэкенд не вернулся в сеть после перезапуска.",
@@ -1537,7 +1537,7 @@
     "requires": "Требует: {platform}",
     "appliesTo": "Применимо к:",
     "backgroundInstall": "Установка в фоне",
-    "manualSetup": null,
+    "manualSetup": "Ручная настройка",
     "quickInstall": "Быстрая установка",
     "installFailureOutput": "Сбой установки — показать вывод",
     "installOutput": "Вывод установки"
@@ -1610,11 +1610,15 @@
     "overFree": "Больше, чем свободно сейчас. Запуск возможен, но другие приложения будут выгружены из RAM, и может начаться подкачка. Лучше сначала закрыть лишние приложения."
   },
   "updater": {
-    "noUpdatesMessage": null,
-    "noUpdatesTitle": null,
-    "availableMessage": null,
-    "availableTitle": null,
-    "failedMessage": null,
-    "failedTitle": null
+    "noUpdatesMessage": "У вас последняя версия ChaosEngineAI.",
+    "noUpdatesTitle": "Обновлений нет",
+    "availableMessage": "Доступна версия {version} (у вас {current}).\n\nСкачать и установить сейчас?",
+    "availableTitle": "Доступно обновление ChaosEngineAI",
+    "failedMessage": "Не удалось проверить обновления: {error}",
+    "failedTitle": "Ошибка обновления"
+  },
+  "modelActions": {
+    "unloading": "Выгрузка модели…",
+    "deleting": "Удаление модели…"
   }
 }

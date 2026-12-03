@@ -231,7 +231,7 @@
     "startChat": "チャットを開始",
     "loadForChat": "チャット用に読み込む",
     "loadForServer": "サーバー用に読み込む",
-    "loadAnyway": null
+    "loadAnyway": "それでも読み込みますか?"
   },
   "serverTab": {
     "orphans": {
@@ -258,7 +258,7 @@
     "unload": "アンロード",
     "stat": {
       "port": "ポート",
-      "portRestartPending": null,
+      "portRestartPending": "再起動すると優先ポートを使用します",
       "portActive": "アクティブ",
       "active": "アクティブ",
       "none": "なし",
@@ -621,7 +621,7 @@
     "deltaVsPrev": "前回の {cache} 実行と比較して {delta} tok/s",
     "deltaVsFastest": "最速({cache})と比較して {delta} tok/s",
     "viewInHistory": "履歴で表示",
-    "noRunsYet": "ベンチマーク実行はまだありません。左でプロファイルを設定して「ベンチマークを実行」をクリックしてください。",
+    "noRunsYet": "ベンチマークの実行履歴はまだありません。モデルを選んで、ベンチマークを実行を押してください。",
     "select": "選択",
     "modal": {
       "titleRunning": "ベンチマーク実行中",
@@ -787,7 +787,7 @@
   "fineTuning": {
     "loadingAdapters": "アダプターを読み込み中...",
     "noAdapters": "LoRA アダプターが見つかりません。",
-    "noAdaptersHint": "モデルディレクトリにアダプターディレクトリ(adapter_config.json を含むもの)を配置するか、下のファインチューニング機能で新しいアダプターを作成してください。",
+    "noAdaptersHint": "モデルフォルダー内のアダプターフォルダー(adapter_config.json を含むもの)がここに表示されます。",
     "adapterBase": "ベース:{value}",
     "adapterSize": "サイズ:{value} MB",
     "adapterCreated": "作成日:{value}",
@@ -1013,10 +1013,10 @@
       "default": "デフォルト"
     },
     "updates": {
-      "title": null,
-      "subtitle": null,
-      "check": null,
-      "checking": null
+      "title": "アップデート",
+      "subtitle": "ChaosEngineAI は起動時に新しいバージョンを確認します。今すぐ確認することもできます。",
+      "check": "アップデートを確認",
+      "checking": "確認中…"
     },
     "appearance": {
       "title": "外観",
@@ -1035,10 +1035,10 @@
     },
     "dataDirectory": {
       "title": "データディレクトリ",
-      "subtitle": null,
+      "subtitle": "ChaosEngineAI がチャット、設定、ベンチマーク実行、ドキュメント、ワークスペース、プロンプト、フィルムプロジェクトを保存する場所です。クラウド同期フォルダー(Dropbox、iCloud)に変更すると、バックアップや複数のマシンでの共有ができます。API キーとエージェントのアクセストークンはユーザープロファイルに残ります。",
       "browseButton": "参照...",
       "resetButton": "デフォルトにリセット",
-      "helpText": null
+      "helpText": "変更はバックエンドの再起動後に反映されます。チャット、設定、ドキュメント、ワークスペース、プロンプト、フィルムプロジェクト(クリップを含む)は新しい場所にコピーされ、古いファイルはそのまま残ります。生成した画像と動画、フィルムのエクスポート、モデルファイルはコピーされません。古いフォルダーに残り、再起動の案内に一覧が表示されます。"
     },
     "deliveryFolders": {
       "title": "出力フォルダ",
@@ -1066,9 +1066,9 @@
     },
     "providers": {
       "title": "リモートプロバイダー",
-      "subtitle": null,
+      "subtitle": "ローカルモデルが読み込まれていないときに、OpenAI 形式に対応したクラウド API を使用します。キーはデータフォルダーではなく、このコンピューターのユーザープロファイル(secrets.json)に保存されます。",
       "addButton": "+ プロバイダーを追加",
-      "saveButton": null,
+      "saveButton": "設定を保存",
       "emptyState": "リモートプロバイダーが設定されていません。クラウドモデルをフォールバックとして使うには追加してください。",
       "labelField": "ラベル",
       "modelField": "モデル名",
@@ -1086,7 +1086,7 @@
       "tokenStoredPlaceholder": "•••• 保存済み ••••",
       "tokenPlaceholder": "hf_...",
       "helpText": "このコンピューターに保存されます。ゲート付きモデルなど、ダウンロードに Hugging Face アカウントが必要なときに使われます。",
-      "removeButton": null
+      "removeButton": "トークンを削除"
     },
     "agentAccess": {
       "title": "エージェントアクセス",
@@ -1177,9 +1177,9 @@
       "confirmBreakdown": "プロジェクト: {projects}。チャットのスレッド: {threads}。ギャラリーのファイル: {outputs}。",
       "confirmButton": "完全に削除"
     },
-    "pickModelDirectoryTitle": null,
-    "directoryPickerFailed": null,
-    "saveFailed": null
+    "pickModelDirectoryTitle": "モデルディレクトリを選択",
+    "directoryPickerFailed": "ディレクトリ選択ダイアログを開けませんでした。",
+    "saveFailed": "設定の保存に失敗しました。"
   },
   "modelLaunchModal": {
     "defaultTitle": "モデルを選択",
@@ -1412,7 +1412,7 @@
     "to": "移動先: {path}",
     "copied": "コピー済み: {items}",
     "skipped": "スキップ（コピー先に既に存在）: {items}",
-    "leftBehind": null,
+    "leftBehind": "コピーされません:生成した画像と動画、フィルムのエクスポートとレンダーキャッシュ、エージェントのアップロード、モデルファイルは古いフォルダーに残ります。新しい場所で使いたい場合は、これらのフォルダーを手動でコピーしてください:",
     "notNow": "後で",
     "restarting": "バックエンドを再起動中...",
     "notBackOnline": "再起動後、バックエンドがオンラインに復帰しませんでした。",
@@ -1537,7 +1537,7 @@
     "requires": "必須: {platform}",
     "appliesTo": "対象:",
     "backgroundInstall": "バックグラウンドインストール",
-    "manualSetup": null,
+    "manualSetup": "手動セットアップ",
     "quickInstall": "クイックインストール",
     "installFailureOutput": "インストール失敗 — 出力を表示",
     "installOutput": "インストール出力"
@@ -1610,11 +1610,15 @@
     "overFree": "現在の空きメモリを超えています。起動はできますが、ほかのアプリが RAM から追い出され、スワップが発生することがあります。先にアプリを閉じておくと安心です。"
   },
   "updater": {
-    "noUpdatesMessage": null,
-    "noUpdatesTitle": null,
-    "availableMessage": null,
-    "availableTitle": null,
-    "failedMessage": null,
-    "failedTitle": null
+    "noUpdatesMessage": "ChaosEngineAI は最新バージョンです。",
+    "noUpdatesTitle": "アップデートなし",
+    "availableMessage": "バージョン {version} が利用可能です(現在のバージョン: {current})。\n\n今すぐダウンロードしてインストールしますか?",
+    "availableTitle": "ChaosEngineAI のアップデートがあります",
+    "failedMessage": "アップデートの確認に失敗しました: {error}",
+    "failedTitle": "アップデートエラー"
+  },
+  "modelActions": {
+    "unloading": "モデルをアンロード中…",
+    "deleting": "モデルを削除中…"
   }
 }

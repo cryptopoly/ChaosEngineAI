@@ -92,32 +92,32 @@
     "callNeedVoice": "une voix",
     "capabilityBadges": {
       "vision": {
-        "label": null,
-        "title": null
+        "label": "Vision",
+        "title": "Le modèle accepte les images en entrée"
       },
       "tools": {
-        "label": null,
-        "title": null
+        "label": "Outils",
+        "title": "Le modèle prend en charge l'appel d'outils / de fonctions"
       },
       "reasoning": {
-        "label": null,
-        "title": null
+        "label": "Raisonnement",
+        "title": "Le modèle produit une trace de raisonnement"
       },
       "coding": {
-        "label": null,
-        "title": null
+        "label": "Code",
+        "title": "Le modèle est optimisé pour la génération de code"
       },
       "agents": {
-        "label": null,
-        "title": null
+        "label": "Agents",
+        "title": "Le modèle est optimisé pour les flux agentiques à plusieurs étapes"
       },
       "audio": {
-        "label": null,
-        "title": null
+        "label": "Audio",
+        "title": "Le modèle accepte l'audio en entrée"
       },
       "video": {
-        "label": null,
-        "title": null
+        "label": "Vidéo",
+        "title": "Le modèle accepte la vidéo en entrée"
       }
     }
   },

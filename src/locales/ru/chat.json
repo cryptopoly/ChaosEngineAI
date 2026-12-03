@@ -92,32 +92,32 @@
     "callNeedVoice": "голос",
     "capabilityBadges": {
       "vision": {
-        "label": null,
-        "title": null
+        "label": "Зрение",
+        "title": "Модель принимает изображения на вход"
       },
       "tools": {
-        "label": null,
-        "title": null
+        "label": "Инструменты",
+        "title": "Модель поддерживает вызов инструментов и функций"
       },
       "reasoning": {
-        "label": null,
-        "title": null
+        "label": "Рассуждения",
+        "title": "Модель выводит ход рассуждений"
       },
       "coding": {
-        "label": null,
-        "title": null
+        "label": "Код",
+        "title": "Модель настроена на генерацию кода"
       },
       "agents": {
-        "label": null,
-        "title": null
+        "label": "Агенты",
+        "title": "Модель настроена на многошаговые агентные сценарии"
       },
       "audio": {
-        "label": null,
-        "title": null
+        "label": "Аудио",
+        "title": "Модель принимает аудио на вход"
       },
       "video": {
-        "label": null,
-        "title": null
+        "label": "Видео",
+        "title": "Модель принимает видео на вход"
       }
     }
   },

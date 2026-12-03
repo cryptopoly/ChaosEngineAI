@@ -1616,5 +1616,9 @@
     "availableTitle": "ChaosEngineAI update available",
     "failedMessage": "Update check failed: {error}",
     "failedTitle": "Update error"
+  },
+  "modelActions": {
+    "unloading": "Unloading model…",
+    "deleting": "Deleting model…"
   }
 }

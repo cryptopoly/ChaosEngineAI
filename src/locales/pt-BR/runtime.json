@@ -210,7 +210,7 @@
     "label": "Decodificação especulativa",
     "aboutTitle": "Sobre a decodificação especulativa do llama.cpp",
     "body": "Se a pasta do modelo tiver um arquivo de drafter (mtp-, dflash-, dspark- ou eagle3-*.gguf — drafters DFlash 2 usam o prefixo dflash-), o llama.cpp gera drafts com ele. Caso contrário, recorre ao ngram-mod, que reaproveita texto repetido (edições de código, resumos, raciocínio repetido na resposta) sem nenhum modelo extra. Cada token do draft é verificado, então a saída não muda.",
-    "requiresBody": null
+    "requiresBody": "Um llama-server atual, como o que o app inclui ou a versão que a Configuração instala. Versões mais antigas voltam à decodificação padrão, com um aviso."
   },
   "strategyInfo": {
     "native": {
@@ -225,7 +225,7 @@
     "turboquant": {
       "description": "Economia de memória. Armazena o KV cache em 1-4 bits (cerca de 4-5× menor com 3 bits) para que conversas longas caibam em bem menos RAM. A troca é velocidade: espere uma geração mais lenta que com Nativo; no MLX, ela desativa a reutilização do cache do histórico do chat e não pode ser combinada com decodificação especulativa. Escolha-a quando um contexto longo não couber na memória; caso contrário, fique no Nativo. No MLX usa rotação de Hadamard + codebooks de Lloyd-Max; no GGUF usa llama-server-turbo.",
       "requires": "Apple Silicon + MLX para o caminho MLX; llama-server-turbo para o caminho GGUF.",
-      "installHint": null
+      "installHint": "Instalar agora instala o turboquant-mlx-full (MLX) e compila o llama-server-turbo (GGUF). Depois, reinicie o ChaosEngineAI."
     }
   },
   "installTerminal": {
@@ -240,7 +240,7 @@
     "finishedAt": "Concluído: {time}"
   },
   "strategyCard": {
-    "turboMissingTooltip": null,
+    "turboMissingTooltip": "Requer o binário llama-server-turbo, que não está instalado.",
     "badgeNotApplicable": "N/D",
     "badgeNoTurbo": "Sem binário turbo",
     "badgeReady": "Pronto",
@@ -264,7 +264,7 @@
     "body": "O modo automático mantém tudo na GPU quando cabe. Se não couber e \"Caber na memória\" estiver ativado, o motor move especialistas para a RAM do sistema, uma camada por vez, até o modelo caber; com \"Caber na memória\" desativado, o ChaosEngineAI escolhe a quantidade pela memória livre da GPU. Medido em uma RTX 4090 com um modelo de 35 bilhões de parâmetros que lê 3 bilhões por token: 150 tokens por segundo com todos os especialistas na GPU, cerca de 85 com metade das camadas na RAM e cerca de 52 com todas na RAM."
   },
   "incompat": {
-    "triattention": null,
-    "backend": null
+    "triattention": "O TriAttention requer o backend vLLM (Linux + CUDA).",
+    "backend": "Não é compatível com o backend {engine}."
   }
 }

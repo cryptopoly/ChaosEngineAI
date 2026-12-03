@@ -267,7 +267,7 @@
       "subtitle": "{recent} générations sauvegardées les plus récentes sur {total}",
       "emptySubtitle": "Les images générées apparaîtront ici",
       "openGallery": "Ouvrir la galerie",
-      "emptyHint": "Générez une invite pour créer le premier artefact d'image sauvegardé pour cette branche.",
+      "emptyHint": "Rien ici pour l'instant. Écrivez un prompt et cliquez sur Générer l'image ; chaque image est enregistrée dans la Galerie.",
       "footnote": "Affichage des {recent} images sauvegardées les plus récentes ici. Ouvrez la galerie d'images pour tout parcourir, filtrer par modèle et gérer les anciens runs."
     },
     "aspectRatios": {
@@ -363,10 +363,10 @@
       }
     },
     "disabled": {
-      "notInstalled": null,
-      "runtimeNotReady": null
+      "notInstalled": "{name} n'est pas encore installé en local. Téléchargez-le depuis Images > Modèles.",
+      "runtimeNotReady": "Le runtime d'image n'est pas prêt."
     },
-    "disabledHint": null
+    "disabledHint": "Génération désactivée : {reason}"
   },
   "videoStudio": {
     "generateButton": "Générer la vidéo",
@@ -379,7 +379,7 @@
       "backendOffline": "Le backend est hors ligne.",
       "busy": "Occupé…",
       "dangerLevel": "Cette configuration risque fort de faire planter le backend. Après avoir lu l'avertissement, cochez « Exécuter quand même » dans l'estimation de l'exécution, ou réduisez la résolution, le nombre d'images ou le modèle.",
-      "lipSyncLength": null
+      "lipSyncLength": "La synchronisation labiale nécessite un clip de {min} à {max} s. Modifiez la durée du clip."
     },
     "generateTitle": "Démarrer la génération de ce clip.",
     "memory": {
@@ -399,8 +399,8 @@
     "noModelsCallout": {
       "message": "Aucun modèle vidéo installé pour le moment. Ouvrez Vidéo > Modèles pour en télécharger un.",
       "openDiscover": "Ouvrir les modèles vidéo",
-      "loading": null,
-      "noCatalog": null
+      "loading": "Chargement des modèles vidéo…",
+      "noCatalog": "Impossible de lister les modèles vidéo. Vérifiez que le backend est en cours d'exécution."
     },
     "stats": {
       "clipDuration": "clip de {value} s"
@@ -642,7 +642,7 @@
       "startGenerating": "Générez dans Image Studio pour commencer à construire la galerie"
     },
     "empty": {
-      "firstGeneration": "Générez une invite dans Image Studio pour créer le premier artefact d'image sauvegardé pour cette branche.",
+      "firstGeneration": "Aucune image pour l'instant. Les images que vous générez dans le Studio image sont enregistrées ici.",
       "noMatches": "Aucune image sauvegardée ne correspond aux filtres actuels pour le moment. Essayez d'élargir la recherche ou d'effacer l'un des filtres.",
       "openStudio": "Ouvrir Studio"
     }
@@ -800,7 +800,7 @@
         "whisper-base": "Le plus petit : rapide sur n'importe quelle machine et capable de traduire vers l'anglais, mais le moins précis.",
         "granite-speech-5_0-2b": "Six langues, l'anglais en premier ; peut détecter la langue lui-même.",
         "nemotron-3_5-transcribe-30b": "Le plus grand, 40 langues ; pour un GPU avec environ 80 Go de mémoire.",
-        "fluid-speech-pro": null
+        "fluid-speech-pro": "Parakeet TDT v3 entraîné plus avant par FluidVoice : très rapide, 25 langues européennes, détecte la langue lui-même."
       },
       "sttFit": "Convient · {gb} Go de mémoire GPU",
       "sttFitAbout": "Convient · environ {gb} Go de mémoire GPU (estimation)",
@@ -1360,7 +1360,7 @@
       "alsoModels": "Supprimer aussi les voix rapides Kokoro, la détection des tours de parole et les étiquettes des locuteurs. Les modèles de reconnaissance vocale et de parole téléchargés sont toujours conservés.",
       "studioSubtitle": "{lane}. Tout fonctionne sur cet ordinateur ; rien n'est envoyé en ligne.",
       "allReady": "Configuration vocale : tout ce que cet ordinateur peut faire est prêt",
-      "someMissing": null
+      "someMissing": "Configuration vocale : certaines tâches nécessitent encore un téléchargement. Ouvrez pour les installer"
     },
     "errorActions": {
       "install-voice-runtime": "Installer le runtime vocal",
@@ -3219,7 +3219,7 @@
       "retry": "Réessayer l'installation",
       "failed": "L'installation a échoué : {error}",
       "unknownError": "Aucune raison n'a été donnée.",
-      "needsGpuRuntime": null
+      "needsGpuRuntime": "L'upscaler s'exécute sur le runtime GPU. Cliquez d'abord sur Installer le runtime GPU dans le Studio image ou le Studio vidéo, puis revenez ici."
     },
     "source": {
       "label": "Vidéo",
@@ -3382,7 +3382,7 @@
     "worthFixing": "À corriger",
     "forInfo": "Pour information",
     "stopsNone": "Rien ne bloque l'export.",
-    "stopsVideoTools": null,
+    "stopsVideoTools": "Les outils vidéo ne sont pas encore installés : installez-les ci-dessous, puis l'export pourra s'exécuter.",
     "worthFixingNone": "Rien à corriger.",
     "fix": {
       "plan": "Ouvrir Plan",

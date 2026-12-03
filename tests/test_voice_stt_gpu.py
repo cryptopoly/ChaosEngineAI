@@ -362,7 +362,7 @@ class InstallTests(unittest.TestCase):
         site = commands[1]
         self.assertIn("--no-deps", site)
         self.assertEqual(site[site.index("--target") + 1], str(voice_env_asr.asr_site_dir()))
-        self.assertIn("transformers==5.24.1", site)
+        self.assertIn("transformers==5.25.1", site)
         self.assertTrue(all("==" in spec for spec in voice_env_asr.ASR_SITE_PACKAGES))
         self.assertEqual(commands[2][:2], ["py", "-I"])
         self.assertIn("asr ok", commands[2][3])
@@ -376,6 +376,7 @@ class InstallTests(unittest.TestCase):
         env = voice_env_asr.asr_worker_env()
         self.assertEqual(env["PYTHONPATH"], str(voice_env_asr.asr_site_dir()))
         self.assertEqual(env["HF_HUB_OFFLINE"], "1")
+        self.assertEqual(env["USE_HUB_KERNELS"], "NO")  # 5.25 fetches Hub kernels by default; loads fail without them
         self.assertEqual(voice_env_asr.asr_site_dir().parent, voice_env.VOICE_VENV_DIR)
 
     def test_installed_needs_the_marker_and_the_site(self) -> None:
@@ -386,7 +387,7 @@ class InstallTests(unittest.TestCase):
             self.assertFalse(voice_env_asr.stt_gpu_installed())
             site = Path(tmp) / "asr-site"
             (site / "transformers").mkdir(parents=True)
-            (site / "transformers-5.24.1.dist-info").mkdir()
+            (site / "transformers-5.25.1.dist-info").mkdir()
             self.assertTrue(voice_env_asr.stt_gpu_installed())
 
     def test_untick_keeps_torch_while_the_other_gpu_add_on_needs_it(self) -> None:
@@ -551,7 +552,7 @@ class WorkerHelperTests(unittest.TestCase):
             self.assertNotIn("words", reply["segments"][0])
 
     def test_unknown_family_is_refused(self) -> None:
-        fake = mock.Mock(__version__="5.24.1")
+        fake = mock.Mock(__version__="5.25.1")
         with mock.patch.dict(sys.modules, {"transformers": fake}):
             with self.assertRaisesRegex(ValueError, "Unknown speech-to-text model family"):
                 voice_worker_asr._auto_class("nope")

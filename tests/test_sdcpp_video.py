@@ -472,6 +472,29 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         self.assertIn("/tmp/wan.gguf", captured["args"])
         self.assertIn("a corgi running", captured["args"])
 
+    def test_h3_hands_sd_the_apps_ffmpeg(self):
+        # sd.cpp 95bb623 writes a WebM with sound through FFmpeg only; without one the save fails after the render.
+        engine = SdCppVideoEngine()
+        config = _make_config()
+        with patch.object(SdCppVideoEngine, "_resolve_h3_files", return_value={}), \
+                patch.object(SdCppVideoEngine, "_build_h3_cli_args", return_value=["sd"]), \
+                patch.object(SdCppVideoEngine, "_run_subprocess", return_value=b"webm") as run, \
+                patch("backend_service.storyboard.ffmpeg_bin.find_ffmpeg", return_value=("C:/ff/ffmpeg.exe", "download")):
+            result = engine._generate_h3(Path("/tmp/sd"), config)
+        self.assertEqual(result.bytes, b"webm")
+        self.assertEqual(run.call_args.kwargs["env"]["SD_FFMPEG_PATH"], "C:/ff/ffmpeg.exe")
+
+    def test_h3_refuses_before_rendering_without_ffmpeg(self):
+        from backend_service.storyboard.ffmpeg_bin import FfmpegMissing
+
+        engine = SdCppVideoEngine()
+        with patch.object(SdCppVideoEngine, "_resolve_h3_files", return_value={}), \
+                patch.object(SdCppVideoEngine, "_run_subprocess") as run, \
+                patch("backend_service.storyboard.ffmpeg_bin.find_ffmpeg", return_value=None):
+            with self.assertRaises(FfmpegMissing):
+                engine._generate_h3(Path("/tmp/sd"), _make_config())
+        run.assert_not_called()
+
 
 class SdCppManagerCapabilitiesTests(unittest.TestCase):
     def test_capabilities_exposed(self):

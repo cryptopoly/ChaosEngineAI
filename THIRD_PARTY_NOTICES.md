@@ -57,7 +57,7 @@ folder for each binary it bundles, together with this file).
 - **Usage:** Cross-platform image and video generation lane (FLUX.1, Qwen-Image-2.1
   and the Wan GGUF rows). The MIT permission notice above applies to it, with the
   copyright holder named here.
-- **Pinned commit:** `b3319c0` (master-1158), `SDCPP_REF` in `scripts/build-sdcpp.sh`.
+- **Pinned commit:** `95bb623` (master-1173), `SDCPP_REF` in `scripts/build-sdcpp.sh`.
 
 #### CUDA runtime DLLs beside `sd.exe` (Windows CUDA builds)
 
@@ -567,7 +567,7 @@ environment, `~/.chaosengine/voice-venv`; not bundled with the app. Run by
 ### Speech-to-text on the NVIDIA GPU (the `stt-gpu` add-on, Windows / Linux)
 
 - **Packages** (installed on request into the voice environment, `asr-site` folder; not shipped by us):
-  Transformers 5.24.1, tokenizers, safetensors, accelerate (Apache-2.0); regex (Apache-2.0 AND CNRI-Python);
+  Transformers 5.25.1, tokenizers, safetensors, accelerate, huggingface-hub (Apache-2.0); regex (Apache-2.0 AND CNRI-Python);
   psutil (BSD-3-Clause); PyTorch and torchaudio CUDA 12.8 wheels (BSD-3-Clause, with NVIDIA's CUDA libraries under
   NVIDIA's licence, downloaded by the user's machine).
 - **Weights** (downloaded by the user from Hugging Face): `Qwen/Qwen3-ASR-1.7B-hf` and `Qwen/Qwen3-ASR-0.6B-hf`

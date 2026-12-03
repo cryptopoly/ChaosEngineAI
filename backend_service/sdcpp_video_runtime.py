@@ -296,6 +296,13 @@ class SdCppVideoEngine:
     def _generate_h3(self, binary: Path, config: VideoGenerationConfig) -> GeneratedVideo:
         width, height, frames = h3_shape(config.width, config.height, config.numFrames)
         files = self._resolve_h3_files(config)
+        # Since sd.cpp 95bb623 a WebM with sound is written by FFmpeg (Opus); without one the save fails after the
+        # whole render. Point sd at the app's ffmpeg (``SD_FFMPEG_PATH``) and refuse up front when there is none.
+        from backend_service.storyboard.ffmpeg_bin import FfmpegMissing, find_ffmpeg
+
+        found = find_ffmpeg(allow_path=True)
+        if found is None:
+            raise FfmpegMissing()
         seed = config.seed if config.seed is not None else int(time.time())
         aligned = replace(config, width=width, height=height, numFrames=frames, fps=_H3_FPS)
         with tempfile.TemporaryDirectory(prefix="chaosengine-sdcpp-h3-") as tmpdir:
@@ -308,7 +315,9 @@ class SdCppVideoEngine:
                 seed=seed,
                 offload=platform.system() != "Darwin",
             )
-            output_bytes = self._run_subprocess(args=args, config=aligned, output_path=output_path)
+            output_bytes = self._run_subprocess(
+                args=args, config=aligned, output_path=output_path, env={**os.environ, "SD_FFMPEG_PATH": found[0]}
+            )
         return GeneratedVideo(
             seed=seed,
             bytes=output_bytes,
@@ -363,7 +372,7 @@ class SdCppVideoEngine:
         seed: int,
         offload: bool,
     ) -> list[str]:
-        """The text-to-audio-video command from docs/models/minimax_h3.md at sd.cpp b3319c0 ("Legacy CLI"; unchanged since 3f8527a).
+        """The text-to-audio-video command from docs/models/minimax_h3.md at sd.cpp 95bb623 ("Legacy CLI"; unchanged since 3f8527a).
 
         Guidance is always 1 (the weights are CFG-distilled), so no negative prompt is passed. ``--offload-to-cpu``
         only off macOS (unified memory gains nothing from it). Width, height and frames arrive aligned.
@@ -469,6 +478,7 @@ class SdCppVideoEngine:
         args: list[str],
         config: VideoGenerationConfig,
         output_path: Path,
+        env: dict[str, str] | None = None,
     ) -> bytes:
         """Spawn ``sd``, stream stdout into ``VIDEO_PROGRESS``, read result.
 
@@ -489,6 +499,7 @@ class SdCppVideoEngine:
             encoding="utf-8",
             errors="replace",
             bufsize=1,
+            env=env,
         )
 
         last_lines: list[str] = []

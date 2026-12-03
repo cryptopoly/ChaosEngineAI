@@ -26,7 +26,7 @@ SDCPP_REPO="https://github.com/leejet/stable-diffusion.cpp.git"
 # paths. Moving the pin means rerunning the sd.cpp
 # tests plus one real Qwen-Image 2.1 sd.cpp image on the old and the new build; bump it with
 # scripts/update-sdcpp.sh and the sd.cpp row in scripts/check-upstreams.py.
-SDCPP_REF="${SDCPP_REF:-b3319c02f7a7cd724fb17aa4463f03ce981aa886}"
+SDCPP_REF="${SDCPP_REF:-95bb623c301d6d7ececcc70c474bec8958afe36f}"
 SDCPP_DIR="${SDCPP_DIR:-/tmp/stable-diffusion.cpp}"
 INSTALL_DIR="${CHAOSENGINE_BIN_DIR:-$HOME/.chaosengine/bin}"
 

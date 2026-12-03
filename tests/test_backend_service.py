@@ -2911,6 +2911,27 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertEqual(settings["launchPreferences"]["cacheStrategy"], "native")
         self.assertEqual(settings["modelDirectories"][0]["label"], "AI Models")
 
+    def test_only_a_model_folder_change_rescans_the_library(self):
+        state = self.client.app.state.chaosengine
+        state._library_provider = None
+        calls: list[bool] = []
+        original = state._library
+
+        def counting(*, force: bool = False):
+            calls.append(force)
+            return []
+
+        state._library = counting  # type: ignore[method-assign]
+        try:
+            self.client.patch("/api/settings", json={"strongControlBorders": True})
+            self.assertEqual(calls, [False])
+            calls.clear()
+            self.client.patch("/api/settings", json={"modelDirectories": [
+                {"label": "Other", "path": "~/OtherModels", "enabled": True, "source": "user"}]})
+            self.assertEqual(calls, [True])
+        finally:
+            state._library = original  # type: ignore[method-assign]
+
     def test_settings_record_terms_acceptance_with_a_server_time(self):
         first = self.client.get("/api/settings").json()["settings"]
         self.assertEqual((first["termsAcceptedVersion"], first["termsAcceptedAt"]), (0, ""))

@@ -310,9 +310,13 @@ def update_settings(
             moved_path = Path(str(data_migration["to"])) / "settings.json"
             keep_secrets_in(moved_path, DATA_LOCATION.bootstrap_dir)
             _save_settings(next_settings, moved_path)
+        directories_changed = state.settings["modelDirectories"] != next_settings["modelDirectories"]
         state.settings = next_settings
-        state._library_cache = None
-        library = state._library(force=True)
+        # Only a change to the model folders needs a rescan; any other setting reuses the cached library (a rescan
+        # over a slow drive made a plain toggle take 20 s).
+        if directories_changed:
+            state._library_cache = None
+        library = state._library(force=directories_changed)
 
         state.add_log(
             "settings",

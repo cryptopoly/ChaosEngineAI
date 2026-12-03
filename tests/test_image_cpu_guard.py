@@ -13,8 +13,8 @@ class CpuLoadGuardTests(unittest.TestCase):
     def test_too_big_is_refused_with_numbers(self) -> None:
         message = cpu_load_refusal(weights_gb=30, available_gb=25, nvidia_present=False)
         self.assertIsNotNone(message)
-        self.assertIn("60 GB", message)
-        self.assertIn("25 GB", message)
+        self.assertIn("60.0 GB", message)
+        self.assertIn("25.0 GB", message)
         self.assertIn("quantised", message)
 
     def test_nvidia_without_cuda_points_at_the_gpu_runtime(self) -> None:

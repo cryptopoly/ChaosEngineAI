@@ -89,8 +89,8 @@ def cpu_load_refusal(weights_gb: float, available_gb: float, nvidia_present: boo
         else " Pick a smaller or quantised variant, or use a machine with a GPU."
     )
     return (
-        f"This image model needs about {needed_gb:.0f} GB of RAM to run on the CPU and only "
-        f"{available_gb:.0f} GB is free.{hint}"
+        f"This image model needs about {needed_gb:.1f} GB of RAM to run on the CPU and only "
+        f"{available_gb:.1f} GB is free.{hint}"
     )
 
 

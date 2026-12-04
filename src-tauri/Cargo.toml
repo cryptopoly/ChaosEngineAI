@@ -58,7 +58,7 @@ webkit2gtk = { version = "2.0", features = ["v2_8"] }
 # windows-sys 0.61 is already in the tree transitively via Tauri; we
 # add an explicit dep so we can name the features we need.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_Foundation",         # HANDLE, CloseHandle
     "Win32_System_JobObjects",  # CreateJobObjectW, SetInformationJobObject, AssignProcessToJobObject
     "Win32_System_Threading",   # JOBOBJECT_EXTENDED_LIMIT_INFORMATION (gated here in 0.61.2+)

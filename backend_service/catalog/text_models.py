@@ -292,6 +292,60 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         ],
     },
     {
+        # Qwen4-35B-A3B (qwen4_moe), released 2026-12-04. Sizes read from the Hub the same day: the GGUF pack is
+        # 56B on disk (35B main + about 20B per-layer n-gram embedding table, which llama.cpp keeps in system RAM,
+        # + 2B MTP), so Q4_K_M is 33.5 GB although only 3B parameters are active. llama.cpp reads it from b12969
+        # (commit 74e7f4465, #33626); the older pins cannot. Not run here yet, so no row carries a release date or a
+        # measured figure. The catalogue allows one pinned file per repo, so the pack's Q6_K (47.5 GB) and Q8_0 (55.3 GB) are not listed. The FP8 repo (56 GB) and the mlx-community 4-bit text pack (29.1 GB) are left out until
+        # they have been run: mlx-lm language-model support is still on its way to the official repository.
+        "id": "qwen-4",
+        "name": "Qwen 4",
+        "provider": "Qwen",
+        "headline": "Qwen4-35B-A3B: 3B active parameters, 1M-token context, image and video input.",
+        "summary": "Dec 2026 sparse model on a Gated DeltaNet + sparse-attention hybrid: 256 experts (8 routed + 1 shared), a per-layer n-gram embedding table and an MTP head. Apache 2.0.",
+        "description": (
+            "Qwen4-35B-A3B has about 35B main parameters with about 3B active per token, plus a roughly 20B per-layer "
+            "n-gram embedding table (56B on disk in all). It takes text, image and video input and has a native 1M-token "
+            "context. Thinking is on by default and can be set to xhigh, high, low or off. Apache 2.0. The GGUF pack "
+            "needs llama.cpp b12969 or newer and carries an MTP sidecar for speculative decoding."
+        ),
+        "updatedLabel": "Released Dec 2026",
+        "popularityLabel": "Featured family",
+        "likesLabel": "Qwen official",
+        "badges": ["Reasoning", "Coding", "Agents", "Vision", "Long context"],
+        "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+        "defaultVariantId": "ggml-org/Qwen4-35B-A3B-GGUF",
+        "variants": [
+            {
+                "id": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "licence": licences.APACHE_2_0,
+                "name": "Qwen4 35B A3B GGUF (ggml-org Q4_K_M)",
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "link": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF",
+                "paramsB": 57.0,
+                "activeParamsB": 3.8,
+                "sizeGb": 33.5,
+                "format": "GGUF",
+                "quantization": "Q4_K_M",
+                "ggufFile": "Qwen4-35B-A3B-Q4_K_M.gguf",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "ggml-org canonical Q4_K_M (33.5 GB) + one mmproj for vision, with the repo's mtp- sidecar (6.6 GB) "
+                    "for Speculative decoding. Larger than a 24 GB card, so it needs expert offload and system RAM; "
+                    "not run yet. Needs llama.cpp b12969 or newer."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+            },
+        ],
+        "readme": [
+            "Qwen4-35B-A3B is a sparse model: about 3B parameters are active per token, but the file is 56B because of a per-layer n-gram embedding table that llama.cpp keeps in system RAM.",
+            "Q4_K_M is 33.5 GB, so a 24 GB card runs it with expert offload.",
+            "It takes text, image and video input with a native 1M-token context. Thinking defaults to high; xhigh, low and off are available.",
+        ],
+    },
+    {
         # Qwen3.8-27B's config.json matches Qwen3.6-27B's field for field
         # (only ``transformers_version`` differs — checked 2026-09-28), so
         # every Qwen3.6-27B runtime path applies unchanged. Qwen3.8-Flash-

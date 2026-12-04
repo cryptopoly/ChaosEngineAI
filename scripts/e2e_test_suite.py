@@ -175,7 +175,7 @@ def probe_capabilities() -> Capability:
     except Exception:
         return cap
 
-    rc, status, _ = _cli_json("status", timeout=10.0)
+    rc, status, _ = _cli_json("status", timeout=30.0)
     if rc == 0 and isinstance(status, dict):
         system = status.get("system") or {}
         mtplx_info = system.get("mtplx") or {}
@@ -191,18 +191,18 @@ def probe_capabilities() -> Capability:
         cap.tensorfold_vision_models = tensorfold_info.get("visionModels") or []
         cap.dflash_supported_models = dflash_info.get("supportedModels") or []
 
-    rc, runtime, _ = _cli_json("runtime", timeout=10.0)
+    rc, runtime, _ = _cli_json("runtime", timeout=30.0)
     if rc == 0 and isinstance(runtime, dict):
         native = runtime.get("nativeBackends") or {}
         cap.mlx_usable = bool(native.get("mlxUsable"))
         cap.gguf_available = bool(native.get("ggufAvailable"))
         cap.gguf_mtp_available = bool(native.get("ggufMtpAvailable"))
 
-    rc, image_rt, _ = _cli_json("image-runtime", timeout=10.0)
+    rc, image_rt, _ = _cli_json("image-runtime", timeout=30.0)
     if rc == 0:
         cap.image_runtime_ready = True
 
-    rc, video_rt, _ = _cli_json("video-runtime", timeout=10.0)
+    rc, video_rt, _ = _cli_json("video-runtime", timeout=30.0)
     if rc == 0:
         cap.video_runtime_ready = True
 

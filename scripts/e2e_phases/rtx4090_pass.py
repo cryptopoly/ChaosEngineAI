@@ -44,6 +44,7 @@ CHAT_ROWS = {
     # repo: (ggufFile, what the row must also carry)
     "ggml-org/Qwen3.6-35B-A3B-GGUF": "Qwen3.6-35B-A3B-Q4_K_M.gguf",  # FU-263: re-pinned to Q4_K_M for a 24 GB card
     "prism-ml/Ternary-Bonsai-2-27B-gguf": "Ternary-Bonsai-2-27B-Q2_0.gguf",  # FU-269: Q2_0 on stock llama.cpp
+    "ggml-org/Qwen4-35B-A3B-GGUF": "Qwen4-35B-A3B-Q4_K_M.gguf",  # llama.cpp b12969 or newer reads qwen4_moe
 }
 LIGHTNING_PREFIX = "NVIDIA-Nemotron-3.5-Lightning-30B-A3B"
 

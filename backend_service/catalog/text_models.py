@@ -295,8 +295,9 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         # Qwen4-35B-A3B (qwen4_moe), released 2026-12-04. Sizes read from the Hub the same day: the GGUF pack is
         # 56B on disk (35B main + about 20B per-layer n-gram embedding table, which llama.cpp keeps in system RAM,
         # + 2B MTP), so Q4_K_M is 33.5 GB although only 3B parameters are active. llama.cpp reads it from b12969
-        # (commit 74e7f4465, #33626); the older pins cannot. Not run here yet, so no row carries a release date or a
-        # measured figure. The catalogue allows one pinned file per repo, so the pack's Q6_K (47.5 GB) and Q8_0 (55.3 GB) are not listed. The FP8 repo (56 GB) and the mlx-community 4-bit text pack (29.1 GB) are left out until
+        # (commit 74e7f4465, #33626); the older pins cannot. Run 2026-12-04 on the RTX 4090 (b12969 CUDA, 8K context, f16
+        # KV, the app's routes): loads in 22 s, 22.3 GB of VRAM above the 1.1 GB idle, 95 to 134 tok/s (about 132 warm),
+        # about 154 with the mtp- sidecar at the default draft length (+17 %); a Fibonacci prompt answered correctly. The catalogue allows one pinned file per repo, so the pack's Q6_K (47.5 GB) and Q8_0 (55.3 GB) are not listed. The FP8 repo (56 GB) and the mlx-community 4-bit text pack (29.1 GB) are left out until
         # they have been run: mlx-lm language-model support is still on its way to the official repository.
         "id": "qwen-4",
         "name": "Qwen 4",
@@ -328,11 +329,14 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "GGUF",
                 "quantization": "Q4_K_M",
                 "ggufFile": "Qwen4-35B-A3B-Q4_K_M.gguf",
+                "measuredGpuGb": 22.3,  # VRAM above idle on the RTX 4090, 8,192 context, f16 KV, no drafter
+                "measuredGpuTokS": 132.0,
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
                     "ggml-org canonical Q4_K_M (33.5 GB) + one mmproj for vision, with the repo's mtp- sidecar (6.6 GB) "
-                    "for Speculative decoding. Larger than a 24 GB card, so it needs expert offload and system RAM; "
-                    "not run yet. Needs llama.cpp b12969 or newer."
+                    "for Speculative decoding. The per-layer n-gram table stays in system RAM, so it runs on a 24 GB card: "
+                    "22.3 GB of VRAM and about 132 tok/s on an RTX 4090, about 154 with the sidecar (+17 %). "
+                    "Needs llama.cpp b12969 or newer."
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",
@@ -341,7 +345,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         ],
         "readme": [
             "Qwen4-35B-A3B is a sparse model: about 3B parameters are active per token, but the file is 56B because of a per-layer n-gram embedding table that llama.cpp keeps in system RAM.",
-            "Q4_K_M is 33.5 GB, so a 24 GB card runs it with expert offload.",
+            "Q4_K_M is 33.5 GB on disk but uses 22.3 GB of VRAM on an RTX 4090, because the n-gram table stays in system RAM.",
             "It takes text, image and video input with a native 1M-token context. Thinking defaults to high; xhigh, low and off are available.",
         ],
     },

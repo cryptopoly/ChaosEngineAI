@@ -37,7 +37,7 @@
     },
     "processes": {
       "name": "Processus",
-      "title": null,
+      "title": "Processus des modèles",
       "owner": "Propriétaire",
       "memory": "Mémoire",
       "cpu": "CPU",
@@ -52,7 +52,7 @@
       "stopHint": "Ne sert pas le modèle chargé. Arrêtez-le pour libérer sa mémoire.",
       "stopConfirm": "Arrêter ce processus et libérer sa mémoire ?",
       "stop": "Arrêter",
-      "noneRunning": null
+      "noneRunning": "Aucun en cours"
     }
   },
   "hardwareFit": {
@@ -102,8 +102,8 @@
   },
   "startHere": {
     "title": "Commencer ici",
-    "subtitleBestFit": null,
-    "subtitleNoPick": null,
+    "subtitleBestFit": "Aucun modèle de chat n'est encore téléchargé. Voici celui qui convient le mieux à cet ordinateur ({hardware}).",
+    "subtitleNoPick": "Aucun modèle de chat n'est encore téléchargé ({hardware}).",
     "step2": "Ouvrez Discussion et choisissez le modèle en haut du fil.",
     "download": "Télécharger",
     "downloadSize": "Télécharger ({size})",

@@ -8,22 +8,22 @@
     "sendDisabledTooltip": "請先載入模型再傳送訊息",
     "sendLoadingTooltip": "請等待模型載入完成",
     "model": {
-      "change": null,
-      "nextVia": null,
-      "details": null,
-      "none": null,
-      "notLoaded": null,
-      "otherLoaded": null
+      "change": "更換模型",
+      "nextVia": "下一個：{name}",
+      "details": "模型詳細資料",
+      "none": "未選擇模型",
+      "notLoaded": "未載入",
+      "otherLoaded": "目前已載入：{name}"
     },
     "settings": {
-      "title": null,
-      "tooltip": null,
-      "changed": null,
-      "dialogLabel": null,
-      "temperature": null,
-      "resetTemperature": null,
-      "samplerDefaults": null,
-      "kvCache": null
+      "title": "設定",
+      "tooltip": "溫度、取樣器、KV 快取、工具、工作室、持續推進與提示詞",
+      "changed": "{count, plural, other {已變更 # 項}}",
+      "dialogLabel": "聊天設定",
+      "temperature": "溫度",
+      "resetTemperature": "將溫度重設為啟動設定",
+      "samplerDefaults": "後端預設值",
+      "kvCache": "KV 快取"
     }
   },
   "thinkingMode": {

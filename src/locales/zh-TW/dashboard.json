@@ -37,7 +37,7 @@
     },
     "processes": {
       "name": "處理程序",
-      "title": null,
+      "title": "模型程序",
       "owner": "擁有者",
       "memory": "記憶體",
       "cpu": "CPU",
@@ -52,7 +52,7 @@
       "stopHint": "未為已載入的模型提供服務。停止它即可釋放其記憶體。",
       "stopConfirm": "停止此處理程序並釋放其記憶體？",
       "stop": "停止",
-      "noneRunning": null
+      "noneRunning": "沒有執行中的程序"
     }
   },
   "hardwareFit": {
@@ -102,8 +102,8 @@
   },
   "startHere": {
     "title": "從這裡開始",
-    "subtitleBestFit": null,
-    "subtitleNoPick": null,
+    "subtitleBestFit": "尚未下載聊天模型。這是最適合此電腦的一個（{hardware}）。",
+    "subtitleNoPick": "尚未下載聊天模型（{hardware}）。",
     "step2": "開啟對話，在對話串頂部選擇該模型。",
     "download": "下載",
     "downloadSize": "下載（{size}）",

@@ -21,7 +21,7 @@
     "videoGallery": "影片圖庫",
     "server": "伺服器",
     "benchmarks": "基準測試",
-    "benchmarkHistory": null,
+    "benchmarkHistory": "基準測試紀錄",
     "conversion": "轉換",
     "fineTuning": "微調",
     "logs": "記錄",
@@ -65,7 +65,7 @@
     "conversion": "將模型轉換為 MLX 格式",
     "fineTuning": "LoRA 介面卡與訓練",
     "logs": "執行階段事件",
-    "settings": null,
+    "settings": "外觀、資料夾、金鑰與系統檢查",
     "voiceStudio": "說話、選擇聲音與轉錄",
     "voiceModels": "語音模型與語音執行階段",
     "voiceLibrary": "你建立的轉寫與語音",
@@ -654,8 +654,8 @@
     "statTokens": "已生成 token 數",
     "ofMaxTokens": "上限 {max}",
     "previewNeedsModel": "選擇一個模型，查看其預期速度、記憶體用量與適配程度。",
-    "expertContext": null,
-    "expertMaxTokens": null
+    "expertContext": "上下文 {value}",
+    "expertMaxTokens": "最多 {value} 個 token"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 次執行}}{filterSuffix}",
@@ -789,9 +789,9 @@
     "adapterBase": "基礎:{value}",
     "adapterSize": "大小:{value} MB",
     "adapterCreated": "建立:{value}",
-    "trainingTitle": null,
+    "trainingTitle": "訓練",
     "notAvailable": "此版本無法使用",
-    "notBuiltBody": null,
+    "notBuiltBody": "訓練功能尚未建置：此頁面只會列出在磁碟上找到的轉接器，目前還無法將轉接器套用到模型。",
     "offline": "後端已離線。恢復連線後會列出 adapter。",
     "loadError": "無法載入 adapter 清單:{message}"
   },
@@ -1212,8 +1212,8 @@
     "emptyState": "沒有模型符合您的搜尋。",
     "emptyLibrary": "尚未下載任何對話模型。請在 對話 > 模型 下載一個，然後回到這裡。",
     "launchSettings": "啟動設定",
-    "launchSummaryContext": null,
-    "launchReset": null,
+    "launchSummaryContext": "上下文 {context}",
+    "launchReset": "將啟動設定重設為應用程式預設值",
     "cancelButton": "取消",
     "busyConfirm": "仍然載入",
     "previewNeedsModel": "選擇一個模型，查看其預期速度、記憶體用量與適配程度。"
@@ -1577,7 +1577,7 @@
   },
   "accessibilityPanel": {
     "title": "無障礙",
-    "subtitle": null,
+    "subtitle": "讓應用程式更容易檢視與使用。",
     "strongBorders": "欄位與按鈕加上較粗的邊框",
     "note": "以高對比線條勾勒輸入框與按鈕,使其更容易辨識。立即生效。",
     "on": "開啟",

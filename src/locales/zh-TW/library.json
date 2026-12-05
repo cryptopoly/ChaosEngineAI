@@ -640,11 +640,11 @@
       "resume": "恢復下載",
       "retry": "重試下載",
       "short": {
-        "download": null,
-        "pause": null,
-        "resume": null,
-        "retry": null,
-        "trackedOnly": null
+        "download": "下載",
+        "pause": "暫停",
+        "resume": "恢復",
+        "retry": "重試",
+        "trackedOnly": "僅追蹤"
       },
       "trackedOnly": "僅追蹤 — 尚無法啟動"
     },
@@ -689,10 +689,10 @@
       "showAvailable": "顯示可下載的模型"
     },
     "filter": {
-      "active": null,
+      "active": "使用中的篩選",
       "clear": "清除篩選器",
-      "filters": null,
-      "remove": null,
+      "filters": "篩選",
+      "remove": "移除篩選 {label}",
       "search": "搜尋",
       "sortBy": "排序方式"
     },
@@ -805,7 +805,7 @@
         "popular": "最受歡迎",
         "popularTitle": "過去 30 天在 Hugging Face 上被下載 {count} 次（截至 {date}）"
       },
-      "favourite": null
+      "favourite": "收藏"
     }
   }
 }

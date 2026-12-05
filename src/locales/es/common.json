@@ -21,7 +21,7 @@
     "videoGallery": "Galería de video",
     "server": "Servidor",
     "benchmarks": "Benchmarks",
-    "benchmarkHistory": null,
+    "benchmarkHistory": "Historial de benchmarks",
     "conversion": "Conversión",
     "fineTuning": "Ajuste fino",
     "logs": "Registros",
@@ -65,7 +65,7 @@
     "conversion": "Convertir modelos al formato MLX",
     "fineTuning": "Adaptadores LoRA y entrenamiento",
     "logs": "Eventos del entorno de ejecución",
-    "settings": null,
+    "settings": "Apariencia, carpetas, claves y comprobaciones del sistema",
     "voiceStudio": "Habla, elige voces y transcribe",
     "voiceModels": "Modelos de habla y el entorno de voz",
     "voiceLibrary": "Tus transcripciones y audios generados",
@@ -654,8 +654,8 @@
     "statTokens": "Tokens generados",
     "ofMaxTokens": "de {max} permitidos",
     "previewNeedsModel": "Elige un modelo para ver su velocidad prevista, su memoria y si cabe.",
-    "expertContext": null,
-    "expertMaxTokens": null
+    "expertContext": "Contexto {value}",
+    "expertMaxTokens": "{value} tokens como máx."
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# ejecución} other {# ejecuciones}}{filterSuffix}",
@@ -789,9 +789,9 @@
     "adapterBase": "Base: {value}",
     "adapterSize": "Tamaño: {value} MB",
     "adapterCreated": "Creado: {value}",
-    "trainingTitle": null,
+    "trainingTitle": "Entrenamiento",
     "notAvailable": "No disponible en esta versión",
-    "notBuiltBody": null,
+    "notBuiltBody": "El entrenamiento aún no está disponible: esta página solo lista los adaptadores que encuentra en el disco, y todavía no se puede aplicar un adaptador a un modelo.",
     "offline": "El backend está sin conexión. Los adaptadores se listarán cuando vuelva.",
     "loadError": "No se pudo cargar la lista de adaptadores: {message}"
   },
@@ -1212,8 +1212,8 @@
     "emptyState": "Ningún modelo coincide con tu búsqueda.",
     "emptyLibrary": "Aún no hay modelos de chat descargados. Descarga uno en Chat > Modelos y vuelve aquí.",
     "launchSettings": "Configuración de lanzamiento",
-    "launchSummaryContext": null,
-    "launchReset": null,
+    "launchSummaryContext": "Contexto de {context}",
+    "launchReset": "Restablecer los ajustes de inicio a los valores por defecto de la app",
     "cancelButton": "Cancelar",
     "busyConfirm": "Cargar de todos modos",
     "previewNeedsModel": "Elige un modelo para ver su velocidad prevista, su memoria y si cabe."
@@ -1577,7 +1577,7 @@
   },
   "accessibilityPanel": {
     "title": "Accesibilidad",
-    "subtitle": null,
+    "subtitle": "Haz que la app sea más fácil de ver y usar.",
     "strongBorders": "Bordes más marcados en campos y botones",
     "note": "Contorna los campos y botones con una línea de mayor contraste para que se vean mejor. Se aplica de inmediato.",
     "on": "Sí",

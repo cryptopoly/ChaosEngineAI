@@ -2,11 +2,12 @@
  * Cost before the click: time, peak memory of total, and disk written, with
  * a Measured / Estimated basis, sitting directly above a Studio's primary
  * action. Updates (and the queue and busy lines) are announced politely. An unknown value reads as a
- * sentence, never as a blank.
+ * sentence, never as a blank, unless the Studio asks for unknown figures to be left out (`hideUnknown`).
  */
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { BusyAdvice } from "../types";
+import "./studio/studio.css";
 
 export type EstimateBasis = "measured" | "estimated";
 export type EstimateRisk = "safe" | "caution" | "danger";
@@ -22,6 +23,8 @@ export interface RunEstimateQueue {
 export interface RunEstimateStripProps {
   /** When nothing is known yet, show one "Estimate: unknown until the first run" chip instead of three lines. */
   compactUnknown?: boolean;
+  /** Leave a figure out when it is unknown, instead of saying "not estimated" (the pinned strip of a split Studio). */
+  hideUnknown?: boolean;
   seconds: number | null;
   peakGb: number | null;
   totalGb: number | null;
@@ -76,7 +79,7 @@ export function formatDisk(t: TFn, mb: number): string {
   return t("estimate.size.mb", { defaultValue: "{n} MB", n: Math.max(1, Math.round(mb)) });
 }
 
-export function RunEstimateStrip({ compactUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, action }: RunEstimateStripProps) {
+export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, action }: RunEstimateStripProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const memoryBand = memoryRisk(peakGb, totalGb, risk);
@@ -93,6 +96,12 @@ export function RunEstimateStrip({ compactUnknown, seconds, peakGb, totalGb, dis
     diskMb == null
       ? t("estimate.diskUnknown", { defaultValue: "Disk: not estimated" })
       : t("estimate.disk", { defaultValue: "Writes {size}", size: formatDisk(tf, diskMb) });
+
+  const showTime = !hideUnknown || seconds != null;
+  const showMemory = !hideUnknown || (peakGb != null && totalGb != null);
+  const showDisk = !hideUnknown || diskMb != null;
+  // The separator dot hangs off the time and memory figures: the last figure shown must not carry one.
+  const lastClass = (isLast: boolean) => (hideUnknown && isLast ? " run-estimate__item--last" : "");
 
   let queueText: string | null = null;
   if (queue) {
@@ -119,8 +128,11 @@ export function RunEstimateStrip({ compactUnknown, seconds, peakGb, totalGb, dis
             </span>
           ) : (
           <>
-          <span className="run-estimate__item run-estimate__item--time">{timeText}</span>
-          <span className={`run-estimate__item run-estimate__item--memory run-estimate__item--${memoryBand}`} title={memoryTitle}>
+          {showTime ? (
+          <span className={`run-estimate__item run-estimate__item--time${lastClass(!showMemory && !showDisk)}`}>{timeText}</span>
+          ) : null}
+          {showMemory ? (
+          <span className={`run-estimate__item run-estimate__item--memory run-estimate__item--${memoryBand}${lastClass(!showDisk)}`} title={memoryTitle}>
             {memoryText}
             {memoryBand !== "safe" ? (
               <span className="sr-only">
@@ -131,7 +143,8 @@ export function RunEstimateStrip({ compactUnknown, seconds, peakGb, totalGb, dis
               </span>
             ) : null}
           </span>
-          <span className="run-estimate__item run-estimate__item--disk">{diskText}</span>
+          ) : null}
+          {showDisk ? <span className={`run-estimate__item run-estimate__item--disk${lastClass(true)}`}>{diskText}</span> : null}
           </>
           )}
           {basis ? (

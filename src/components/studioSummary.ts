@@ -23,3 +23,12 @@ export function runEstimateBasis(rows: readonly RecommendationRow[], hasSeconds:
   if (rows.length > 0 || hasSeconds) return "estimated";
   return null;
 }
+
+/**
+ * How many of `keys` hold a value that differs from the model's default: the
+ * number behind a Disclosure's "N changed" mark. A key whose default is not
+ * known (undefined) is not counted, so a model without defaults marks nothing.
+ */
+export function changedCount<T extends object>(values: T, defaults: Partial<Record<keyof T, unknown>>, keys: ReadonlyArray<keyof T>): number {
+  return keys.filter((key) => defaults[key] !== undefined && !Object.is(values[key], defaults[key])).length;
+}

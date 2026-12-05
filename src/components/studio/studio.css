@@ -1,0 +1,327 @@
+/* Shared Studio primitives (UX declutter, D0173 and D0175): the split layout of StudioShell, the pinned cost strip,
+   the status line with its Details popover, the "changed" mark and Reset on a Disclosure, and the result area.
+   The older single-column shell, Disclosure and RunEstimateStrip rules stay in styles.css. */
+
+/* ---- Split layout: form column on the left, result on the right; one column when the shell is narrow ---- */
+.studio-shell--split {
+  display: block;
+  container: studio-shell / inline-size;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  /* One column: the whole Studio scrolls and the cost strip sticks to the bottom of the view. */
+  overflow-y: auto;
+}
+.studio-shell__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--app-gap);
+}
+.studio-shell__form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.studio-shell__form-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  min-height: 0;
+  padding: var(--panel-padding);
+}
+.studio-shell--split .studio-shell__estimate {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  padding: 10px var(--panel-padding);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--panel);
+}
+/* In the narrow form column the figures give way so the button stays beside them. */
+.studio-shell--split .studio-shell__estimate .run-estimate__items {
+  flex-basis: 150px;
+}
+/* The strip is the column's own footer here, so the estimate drops its box. */
+.studio-shell--split .studio-shell__estimate .run-estimate {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.studio-shell--split .studio-shell__estimate .run-estimate--caution,
+.studio-shell--split .studio-shell__estimate .run-estimate--danger {
+  padding-left: 10px;
+  border-left: 3px solid var(--warning);
+  border-radius: 0;
+}
+.studio-shell--split .studio-shell__estimate .run-estimate--danger {
+  border-left-color: var(--danger);
+}
+.studio-shell--split .studio-shell__results {
+  border-top: 0;
+  padding-top: 0;
+}
+
+@container studio-shell (min-width: 860px) {
+  .studio-shell__columns {
+    grid-template-columns: clamp(340px, 38%, 470px) minmax(0, 1fr);
+    height: 100%;
+  }
+  .studio-shell__form {
+    height: 100%;
+  }
+  /* Side by side the form scrolls inside its column, so the strip and the result stay in view. */
+  .studio-shell__form-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+  }
+  .studio-shell--split .studio-shell__results {
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+/* An unknown figure is left out (hideUnknown): the last one shown carries no separator dot. */
+.run-estimate__item--last::after {
+  content: none;
+}
+
+/* ---- Status line ---- */
+.studio-status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+/* One row: a long line wraps inside its own text, so the dot and Details stay beside it. */
+.studio-status__details,
+.studio-status__action {
+  flex: 0 0 auto;
+}
+.studio-status__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.studio-status--loadsOnFirstRun .studio-status__dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--success);
+}
+.studio-status--notInstalled .studio-status__dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--muted);
+}
+.studio-status__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studio-status__details {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted-strong);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.studio-status__details:hover,
+.studio-status__details[aria-expanded="true"] {
+  color: var(--accent-strong);
+}
+.studio-status__details:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.studio-status__action {
+  display: inline-flex;
+  margin-left: auto;
+}
+.studio-status__popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, 100%);
+  max-height: min(60vh, 480px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--panel-alt);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+}
+
+/* ---- Disclosure: "N changed" and Reset ---- */
+.disclosure-group {
+  position: relative;
+  min-width: 0;
+}
+.disclosure__changed {
+  padding: 1px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent-strong);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+/* Reset sits on the summary row but beside the <details>: it shows while the group is closed and does not toggle it. */
+.disclosure--resettable > .disclosure__summary {
+  padding-right: 84px;
+}
+.disclosure__reset {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 3px 10px;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-strong);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.disclosure__reset:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+}
+.disclosure__reset:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Result area ---- */
+.studio-result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.studio-result__latest {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.studio-result__media {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.studio-result__media > img,
+.studio-result__media > video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.studio-result__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+}
+.studio-result__caption {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted-strong);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+.studio-result__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.studio-result__strip {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  overflow-x: auto;
+}
+.studio-result__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-alt);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.studio-result__thumb > img,
+.studio-result__thumb > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.studio-result__thumb.is-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.studio-result__thumb:hover {
+  border-color: var(--accent);
+}
+.studio-result__thumb:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 1px;
+}
+.studio-result__gallery {
+  padding: 6px;
+  border-style: dashed;
+  text-align: center;
+}
+.studio-result__empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 160px;
+  text-align: center;
+}
+.studio-result__empty p {
+  margin: 0;
+  max-width: 44ch;
+}

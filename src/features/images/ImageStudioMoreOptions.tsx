@@ -126,13 +126,13 @@ export function ImageStudioMoreOptions({
                     onChange={(event) => onImageBatchSizeChange(Math.max(1, Math.min(4, Number(event.target.value) || 1)))}
                   />
                 </label>
-                <label className="checkbox-card">
-                  <span className="checkbox-card-label">{t("imageStudio.fields.randomSeed", { defaultValue: "Random seed" })}</span>
+                <label className="check-row image-studio__seed-check">
                   <input
                     type="checkbox"
                     checked={imageUseRandomSeed}
                     onChange={(event) => onImageUseRandomSeedChange(event.target.checked)}
                   />
+                  <span>{t("imageStudio.fields.randomSeed", { defaultValue: "Random seed" })}</span>
                 </label>
               </div>
 

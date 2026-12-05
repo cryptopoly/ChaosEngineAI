@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { IMAGE_QUALITY_PRESETS } from "../../constants";
 import type { ImageQualityPreset } from "../../types";
 import { IMAGE_ASPECTS, fitsLimit, nearestAspect, nearestMegapixels, sizeForPixels, type Aspect, type SizeLimit } from "../../utils/sizePresets";
-import { splitAspects, type SizeOffer } from "./imageStudioSizes";
+import { splitAspects, splitSizeOffers, type SizeOffer } from "./imageStudioSizes";
 
 export interface ImageStudioShapeProps {
   imageWidth: number;
@@ -67,14 +67,14 @@ export function ImageStudioShape({
     );
   };
 
-  // First row: what can run, plus the size in use whatever its state, so the row always shows where you are.
-  const shownSizes = sizeOffers.filter((offer) => offer.state === "offered" || offer.id === activeMegapixels?.id);
-  const leftOut = sizeOffers.filter((offer) => !shownSizes.includes(offer));
-  const leftOutNote = leftOut.some((offer) => offer.state === "needsMemory")
+  // First row: the sizes that can run (all of them when none can). The size in use reads as "Current size".
+  const split = splitSizeOffers(sizeOffers, { width: imageWidth, height: imageHeight });
+  const shownSizes = split.firstRow;
+  const leftOutNote = split.note === "needMemory"
     ? t("imageStudio.sizes.needMemory", {
         defaultValue: "Larger sizes need more memory than this computer has. They are under More options.",
       })
-    : leftOut.some((offer) => offer.state === "overLimit")
+    : split.note === "overLimit"
       ? t("imageStudio.sizes.overLimit", { defaultValue: "Larger sizes are above this model's size limit." })
       : null;
 
@@ -101,10 +101,10 @@ export function ImageStudioShape({
           {shownSizes.map((offer) => (
             <button
               key={offer.id}
-              className={activeMegapixels?.id === offer.id ? "segment active" : "segment"}
+              className={split.activeId === offer.id ? "segment active" : "segment"}
               type="button"
               data-size={offer.id}
-              aria-pressed={activeMegapixels?.id === offer.id}
+              aria-pressed={split.activeId === offer.id}
               title={`${offer.width} x ${offer.height}`}
               onClick={() => onSizeChange(offer.width, offer.height)}
             >

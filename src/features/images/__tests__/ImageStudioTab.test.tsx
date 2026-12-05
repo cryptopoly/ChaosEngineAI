@@ -284,6 +284,20 @@ describe("Image Studio sizes (D0174)", () => {
     expect([...firstRow, ...underMore].sort()).toEqual(["0.5", "1", "2", "4", "8"]);
     expect(html.match(/Larger sizes need more memory than this computer has/g)).toHaveLength(1);
   });
+
+  it("keeps the normal sizes on the first row when the model alone is over the memory", () => {
+    const html = render(
+      { imageWidth: 2816, imageHeight: 2816, imageRuntimeStatus: runtime({ deviceMemoryGb: 8 }) },
+      { sizeGb: 9, runtimeFootprintGb: 9, runtimeFootprintCudaGb: 9 },
+    );
+    expect(sizeIds(html.slice(0, html.indexOf('id="disclosure-options"')))).toEqual(["0.5", "1", "2", "4", "8"]);
+    expect(html).not.toContain('data-group="larger-sizes"');
+    expect(html).not.toContain("Larger sizes need more memory");
+  });
+
+  it("puts the Random seed tick box beside its label", () => {
+    expect(render({})).toMatch(/<label class="check-row[^"]*"><input type="checkbox"[^>]*\/?><span>Random seed<\/span><\/label>/);
+  });
 });
 
 describe("Image Studio closed groups (D0175)", () => {

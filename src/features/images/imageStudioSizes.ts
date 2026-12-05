@@ -46,6 +46,37 @@ export function offerSizes(
   });
 }
 
+export interface SizeSplit {
+  /** The size buttons of the first row. */
+  firstRow: SizeOffer[];
+  /** Sizes above everything that can run here, for the "Larger sizes" row under More options. */
+  larger: SizeOffer[];
+  /** Why sizes are missing from the first row, when some are. */
+  note: "needMemory" | "overLimit" | null;
+  /** The preset the current size is exactly, if any. A size typed by hand matches none. */
+  activeId: string | null;
+}
+
+/**
+ * Splits the megapixel steps between the first row and "Larger sizes" (D0174). A step moves to "Larger sizes"
+ * only when it needs more memory than this computer has and is bigger than a step that does run, so a smaller
+ * size is never called larger. When no step runs at all (the model alone is over the memory), every step the
+ * model allows stays on the first row and the danger callout does the talking. The current size is marked on
+ * whichever row holds it and is never added as a button of its own.
+ */
+export function splitSizeOffers(offers: SizeOffer[], current: { width: number; height: number }): SizeSplit {
+  const pixels = (offer: SizeOffer) => offer.width * offer.height;
+  const allowed = offers.filter((offer) => offer.state === "offered" || offer.state === "needsMemory");
+  const largestRunnable = Math.max(0, ...allowed.filter((offer) => offer.state === "offered").map(pixels));
+  const larger = largestRunnable > 0
+    ? allowed.filter((offer) => offer.state === "needsMemory" && pixels(offer) > largestRunnable)
+    : [];
+  const firstRow = allowed.filter((offer) => !larger.includes(offer));
+  const note = larger.length > 0 ? "needMemory" : offers.some((offer) => offer.state === "overLimit") ? "overLimit" : null;
+  const active = offers.find((offer) => offer.width === current.width && offer.height === current.height);
+  return { firstRow, larger, note, activeId: active?.id ?? null };
+}
+
 /** True when the size is exactly one of the presets (an aspect at a megapixel step), so nothing was typed by hand. */
 export function isPresetSize(width: number, height: number): boolean {
   return IMAGE_ASPECTS.some((aspect) =>

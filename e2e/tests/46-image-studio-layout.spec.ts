@@ -97,7 +97,8 @@ async function openStudio(page: Page): Promise<void> {
 
 const shot = async (page: Page, name: string) => {
   mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
+  // animations off: a group's chevron is caught mid-turn otherwise
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), animations: "disabled" });
 };
 
 const sizeIds = (page: Page, scope: string) =>
@@ -163,7 +164,7 @@ test("sizes that cannot fit are not offered on the first row", async ({ page }) 
 
 test("sizes this computer has no memory for move under More options", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 920 });
-  await mockImageWorld(page, { deviceMemoryGb: 8, gpuVramTotalGb: 8 });
+  await mockImageWorld(page, { deviceMemoryGb: 12, gpuVramTotalGb: 12 });
   await openStudio(page);
   const first = await sizeIds(page, ".image-studio__shape");
   expect(first.length).toBeGreaterThan(0);
@@ -171,13 +172,36 @@ test("sizes this computer has no memory for move under More options", async ({ p
   await expect(page.locator('[data-note="sizes-left-out"]')).toContainText("Larger sizes need more memory than this computer has");
 
   await page.locator("#disclosure-options > summary").click();
+  // the tick box sits beside its label, not above it (B1383)
+  const seedBox = await page.getByRole("checkbox", { name: "Random seed" }).boundingBox();
+  const seedText = await page.locator(".image-studio__seed-check span").boundingBox();
+  expect(seedBox!.x + seedBox!.width).toBeLessThanOrEqual(seedText!.x);
+  expect(Math.abs(seedBox!.y + seedBox!.height / 2 - (seedText!.y + seedText!.height / 2))).toBeLessThan(6);
   const larger = await sizeIds(page, '[data-group="larger-sizes"]');
-  expect([...first, ...larger].sort()).toEqual(["0.5", "1", "2", "4", "8"]);
+  expect([...first, ...larger]).toEqual(["0.5", "1", "2", "4", "8"]); // in order: nothing smaller sits under "Larger"
+  await shot(page, "d-image-studio-more-options");
   // picking one by hand is answered by the memory check: Generate waits for the tick box
   await page.locator('[data-group="larger-sizes"] [data-size]').last().click();
   await expect(page.getByRole("button", { name: "Generate image" })).toBeDisabled();
   await expect(page.getByText("Run anyway")).toBeVisible();
   await shot(page, "d-image-studio-low-memory");
+});
+
+test("when the model alone is over the memory the normal sizes stay on the first row", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 920 });
+  await mockImageWorld(page, { deviceMemoryGb: 8, gpuVramTotalGb: 8 });
+  await openStudio(page);
+  expect(await sizeIds(page, ".image-studio__shape")).toEqual(["0.5", "1", "2", "4", "8"]);
+  await expect(page.locator('[data-note="sizes-left-out"]')).toHaveCount(0);
+  await expect(page.getByText("Run anyway")).toBeVisible();
+  await page.locator("#disclosure-options > summary").click();
+  await expect(page.locator('[data-group="larger-sizes"]')).toHaveCount(0);
+  // a size typed by hand reads as the current size and is no button of its own
+  await page.locator("#disclosure-options").getByRole("spinbutton", { name: "Width" }).fill("1000");
+  await expect(page.locator(".image-studio__shape [data-size][aria-pressed='true']")).toHaveCount(0);
+  await expect(page.locator(".image-studio__size-now")).toContainText("1000 x 1024");
+  expect(await sizeIds(page, ".image-studio__shape")).toEqual(["0.5", "1", "2", "4", "8"]);
+  await shot(page, "d-image-studio-none-fit");
 });
 
 test("closed groups show their summary; a changed group shows the mark and Reset puts values back", async ({ page }) => {

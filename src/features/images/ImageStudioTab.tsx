@@ -37,7 +37,7 @@ import { ImageStudioMoreOptions } from "./ImageStudioMoreOptions";
 import { ImageStudioExpert } from "./ImageStudioExpert";
 import { ImageStudioRecommended } from "./ImageStudioRecommended";
 import { ImageStudioResults } from "./ImageStudioResults";
-import { isPresetSize, offerSizes } from "./imageStudioSizes";
+import { isPresetSize, offerSizes, splitSizeOffers } from "./imageStudioSizes";
 import "./imageStudio.css";
 import type { ImageCacheStrategyId, ImageQualityPreset, ImageSamplerId } from "../../types";
 import { sizeLabel, imageDownloadRepo } from "../../utils";
@@ -551,7 +551,8 @@ export function ImageStudioTab({
     imageSizeLimit,
     (size) => Boolean(selectedImageVariant) && assessImageGenerationSafety({ ...safetyInput, ...size }).riskLevel === "danger",
   );
-  const largerSizes = sizeOffers.filter((offer) => offer.state === "needsMemory" && offer.id !== activeImageMegapixels?.id);
+  const sizeSplit = splitSizeOffers(sizeOffers, { width: imageWidth, height: imageHeight });
+  const largerSizes = sizeSplit.larger;
 
   // "N changed" and Reset on the two groups: what differs from what the Studio opens with for this model.
   const strengthShown = selectedImageVariant?.maxReferenceImages === 1 && imageReferences.length > 0;
@@ -850,8 +851,9 @@ export function ImageStudioTab({
                         {largerSizes.map((offer) => (
                           <button
                             key={offer.id}
-                            className="segment"
+                            className={sizeSplit.activeId === offer.id ? "segment active" : "segment"}
                             type="button"
+                            aria-pressed={sizeSplit.activeId === offer.id}
                             data-size={offer.id}
                             title={`${offer.width} x ${offer.height}`}
                             onClick={() => setSize(offer.width, offer.height)}

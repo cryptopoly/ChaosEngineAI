@@ -5101,15 +5101,6 @@ select.text-input {
   grid-column: 1 / -1;
 }
 
-.start-here-steps {
-  margin: 0;
-  padding-left: 1.4rem;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.start-here-steps > li > .button-row,
 .start-here-pick {
   margin-top: 8px;
 }

@@ -52,7 +52,20 @@ describe("Dashboard best fit", () => {
     expect(fresh).toContain("Start here");
     expect(fresh).toContain("NVIDIA GPU, 24 GB VRAM");
     expect(fresh).toContain("Download (7.8 GB)");
-    expect(fresh).toContain("Open Chat");
+    // One next step (UX declutter phase 8): the best fit leads the card and Hardware Fit does not repeat it;
+    // Open Chat replaces Download once the model is on disk.
+    expect(fresh.match(/Best fit for this computer/g)).toHaveLength(1);
+    expect(fresh.indexOf("Best fit for this computer")).toBeLessThan(fresh.indexOf("Live System Stats"));
+    expect(fresh).not.toContain(">Open Chat</button>");
+    const downloaded = render(
+      { bestFit: PICK, headroomPercent: 57 },
+      {
+        hasChatModel: false, onDownloadModel: () => undefined, onOpenChat: () => undefined,
+        activeDownloads: { [PICK.repo]: { repo: PICK.repo, state: "completed", progress: 1, downloadedGb: 7.8, totalGb: 7.8, error: null } },
+      },
+    );
+    expect(downloaded).toContain(">Open Chat</button>");
+    expect(downloaded).not.toContain("Download (7.8 GB)");
     const downloading = render(
       { bestFit: PICK, headroomPercent: 57 },
       {
@@ -63,5 +76,27 @@ describe("Dashboard best fit", () => {
     expect(downloading).toContain("Downloading, 42%");
     expect(render({ bestFit: PICK }, { hasChatModel: true })).not.toContain("Start here");
     expect(render({ bestFit: PICK }, { hasChatModel: undefined })).not.toContain("Start here");
+    // Without a first-run card the best fit stays in Hardware Fit.
+    expect(render({ bestFit: PICK }, { hasChatModel: true })).toContain("Best fit for this computer");
+  });
+
+  it("puts the empty process table under a closed disclosure and shows a busy one open", () => {
+    const empty = render({ bestFit: PICK });
+    expect(empty).toContain("Model processes");
+    expect(empty).toMatch(/<details class="disclosure" id="disclosure-dashboard-processes">/);
+    const busy = renderToStaticMarkup(
+      <DashboardTab
+        system={{
+          ...SYSTEM,
+          runningLlmProcesses: [{ pid: 4242, name: "llama-server", owner: "ChaosEngineAI", memoryGb: 5.1, cpuPercent: 3, kind: "llama_server", modelStatus: "active", modelName: "Mock" }],
+        }}
+        recommendation={{ ...defaultWorkspace.recommendation, bestFit: PICK }}
+        runtime={defaultWorkspace.runtime}
+        activity={[]}
+        backendOnline
+      />,
+    );
+    expect(busy).toContain("llama-server");
+    expect(busy).not.toContain("disclosure-dashboard-processes");
   });
 });

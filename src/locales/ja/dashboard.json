@@ -37,6 +37,7 @@
     },
     "processes": {
       "name": "プロセス",
+      "title": null,
       "owner": "所有者",
       "memory": "メモリ",
       "cpu": "CPU",
@@ -50,7 +51,8 @@
       "stopIdle": "アイドルを停止",
       "stopHint": "読み込み中のモデルを担当していません。停止してメモリを解放できます。",
       "stopConfirm": "このプロセスを停止してメモリを解放しますか？",
-      "stop": "停止"
+      "stop": "停止",
+      "noneRunning": null
     }
   },
   "hardwareFit": {
@@ -100,10 +102,9 @@
   },
   "startHere": {
     "title": "ここから始める",
-    "subtitle": "チャットモデルがまだダウンロードされていません。このコンピューター ({hardware}) で最初のチャットを始めるまで、2 ステップです。",
-    "step1": "このコンピューターに合うモデルをダウンロードします。",
+    "subtitleBestFit": null,
+    "subtitleNoPick": null,
     "step2": "チャットを開き、スレッド上部でそのモデルを選びます。",
-    "recommended": "おすすめ",
     "download": "ダウンロード",
     "downloadSize": "ダウンロード ({size})",
     "downloading": "ダウンロード中、{percent}%",

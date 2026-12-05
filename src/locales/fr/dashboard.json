@@ -37,6 +37,7 @@
     },
     "processes": {
       "name": "Processus",
+      "title": null,
       "owner": "Propriétaire",
       "memory": "Mémoire",
       "cpu": "CPU",
@@ -50,7 +51,8 @@
       "stopIdle": "Arrêter les inactifs",
       "stopHint": "Ne sert pas le modèle chargé. Arrêtez-le pour libérer sa mémoire.",
       "stopConfirm": "Arrêter ce processus et libérer sa mémoire ?",
-      "stop": "Arrêter"
+      "stop": "Arrêter",
+      "noneRunning": null
     }
   },
   "hardwareFit": {
@@ -100,10 +102,9 @@
   },
   "startHere": {
     "title": "Commencer ici",
-    "subtitle": "Aucun modèle de discussion n'est encore téléchargé. Deux étapes pour une première discussion sur cet ordinateur ({hardware}).",
-    "step1": "Téléchargez un modèle adapté à cet ordinateur.",
+    "subtitleBestFit": null,
+    "subtitleNoPick": null,
     "step2": "Ouvrez Discussion et choisissez le modèle en haut du fil.",
-    "recommended": "Recommandé",
     "download": "Télécharger",
     "downloadSize": "Télécharger ({size})",
     "downloading": "Téléchargement, {percent} %",

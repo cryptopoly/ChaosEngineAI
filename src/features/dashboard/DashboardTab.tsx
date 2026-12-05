@@ -8,6 +8,7 @@ import { busyEngineLines } from "../../utils/busyEngine";
 import type { DownloadStatus } from "../../api";
 import type { ActivityItem, Recommendation, RuntimeStatus, SystemStats } from "../../types";
 import { hasDedicatedGpu, pickSummary } from "./chatPick";
+import { ProcessTable } from "./ProcessTable";
 import { StartHereCard } from "./StartHereCard";
 
 export interface DashboardTabProps {
@@ -26,13 +27,6 @@ export interface DashboardTabProps {
   onStopProcess?: (pid: number) => void | Promise<void>;
   /** Stop parked warm models and every model process nothing is using. */
   onStopIdleProcesses?: () => void | Promise<void>;
-}
-
-type RunningProcess = SystemStats["runningLlmProcesses"][number];
-
-/** A model process this app started that serves nothing: stale, safe to stop. */
-function isStopCandidate(process: RunningProcess): boolean {
-  return process.owner === "ChaosEngineAI" && !process.modelStatus && process.kind !== "backend";
 }
 
 export function DashboardTab({
@@ -54,10 +48,13 @@ export function DashboardTab({
   const bestFit = recommendation.bestFit ?? null;
   const gpu = hasDedicatedGpu(system);
   const headroom = recommendation.headroomPercent;
+  // First run: "Start here" leads with the best fit, so Hardware Fit does not repeat it (UX declutter phase 8).
+  const startHere = backendOnline && hasChatModel === false;
+  const showBestFit = Boolean(bestFit) && !startHere;
 
   return (
     <div className="content-grid dashboard-page">
-      {backendOnline && hasChatModel === false ? (
+      {startHere ? (
         <StartHereCard
           pick={bestFit}
           hardwareLabel={bestFit?.hardwareLabel || system.hardwareSummary}
@@ -173,78 +170,12 @@ export function DashboardTab({
               </div>
             ) : null}
           </div>
-          <div className="data-table compact-table process-table">
-            <div className="table-row table-head">
-              <span>{t("liveStats.processes.name")}</span>
-              <span>{t("liveStats.processes.owner")}</span>
-              <span>{t("liveStats.processes.memory")}</span>
-              <span>{t("liveStats.processes.cpu")}</span>
-              <span>
-                {onStopIdleProcesses && (warmModels.length > 0 || system.runningLlmProcesses.some(isStopCandidate)) ? (
-                  <button
-                    type="button"
-                    className="secondary-button small-button"
-                    title={t("liveStats.processes.stopIdleHint", {
-                      defaultValue: "Unload parked models and stop every model process that is not serving the loaded model.",
-                    })}
-                    onClick={() => void onStopIdleProcesses()}
-                  >
-                    {t("liveStats.processes.stopIdle", { defaultValue: "Stop idle" })}
-                  </button>
-                ) : null}
-              </span>
-            </div>
-            <div className="data-table-body">
-              {system.runningLlmProcesses.length ? (
-                system.runningLlmProcesses.map((process) => (
-                  <div className="table-row" key={process.pid}>
-                    <div className="process-name-cell">
-                      <div className="process-name-line">
-                        <strong>{process.name}</strong>
-                        {process.modelStatus ? (
-                          <span className={`badge ${process.modelStatus === "active" ? "success" : "muted"} process-status-badge`}>
-                            {process.modelStatus === "active"
-                              ? t("liveStats.processes.active")
-                              : t("liveStats.processes.warm")}
-                          </span>
-                        ) : null}
-                      </div>
-                      {process.modelName ? <small className="process-model-name">{process.modelName}</small> : null}
-                    </div>
-                    <span>
-                      <span className={`badge ${process.owner === "ChaosEngineAI" ? "accent" : "muted"}`}>
-                        {process.owner ?? t("liveStats.processes.system")}
-                      </span>
-                    </span>
-                    <span>{t("liveStats.processes.memoryGb", { value: number(process.memoryGb, 2) })}</span>
-                    <span>{t("liveStats.processes.cpuPercent", { value: number(process.cpuPercent, 0) })}</span>
-                    <span>
-                      {isStopCandidate(process) && onStopProcess ? (
-                        <button
-                          type="button"
-                          className="secondary-button small-button"
-                          title={t("liveStats.processes.stopHint", {
-                            defaultValue: "Not serving the loaded model. Stop it to free its memory.",
-                          })}
-                          onClick={() => {
-                            if (window.confirm(t("liveStats.processes.stopConfirm", { defaultValue: "Stop this process and free its memory?" }))) {
-                              void onStopProcess(process.pid);
-                            }
-                          }}
-                        >
-                          {t("liveStats.processes.stop", { defaultValue: "Stop" })}
-                        </button>
-                      ) : null}
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <div className="empty-state small-empty">
-                  <p>{t("liveStats.processes.empty")}</p>
-                </div>
-              )}
-            </div>
-          </div>
+          <ProcessTable
+            processes={system.runningLlmProcesses}
+            warmModelCount={warmModels.length}
+            onStopProcess={onStopProcess}
+            onStopIdleProcesses={onStopIdleProcesses}
+          />
         </div>
       </Panel>
 
@@ -252,9 +183,9 @@ export function DashboardTab({
 
       <Panel
         title={t("hardwareFit.title")}
-        subtitle={bestFit ? t("bestFit.subtitle", { defaultValue: "The catalogue's best fit for this computer, judged as on the Models page." }) : t("hardwareFit.subtitle")}
+        subtitle={showBestFit ? t("bestFit.subtitle", { defaultValue: "The catalogue's best fit for this computer, judged as on the Models page." }) : t("hardwareFit.subtitle")}
       >
-        {bestFit ? (
+        {bestFit && !showBestFit ? null : bestFit ? (
           <div className="callout dashboard-best-fit">
             <span className="badge accent">{t("bestFit.badge", { defaultValue: "Best fit for this computer" })}</span>
             <h3>{bestFit.name}</h3>

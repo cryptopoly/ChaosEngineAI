@@ -357,17 +357,17 @@
       "runtimeNotReady": "Среда выполнения изображений не готова."
     },
     "disabledHint": "Генерация отключена: {reason}",
-    "moreOptions": null,
+    "moreOptions": "Дополнительно",
     "sizes": {
-      "needMemory": null,
-      "overLimit": null,
-      "moreShapes": null,
-      "fewerShapes": null,
-      "largerTitle": null
+      "needMemory": "Большие размеры требуют больше памяти, чем есть на этом компьютере. Они находятся в разделе «Дополнительно».",
+      "overLimit": "Большие размеры превышают предел размера для этой модели.",
+      "moreShapes": "Ещё",
+      "fewerShapes": "Меньше",
+      "largerTitle": "Большие размеры (больше памяти, чем есть на этом компьютере)"
     },
     "recommended": {
-      "inUse": null,
-      "hint": null
+      "inUse": "Это настройки, рекомендованные для этого компьютера.",
+      "hint": "Рекомендовано для этого компьютера: {settings}"
     }
   },
   "videoStudio": {
@@ -592,40 +592,40 @@
       }
     },
     "groups": {
-      "more": null,
-      "vocalSet": null
+      "more": "Дополнительно",
+      "vocalSet": "Вокал добавлен"
     },
     "header": {
-      "gallery": null
+      "gallery": "Галерея"
     },
     "status": {
-      "engineNotReady": null,
-      "makesSound": null,
-      "upTo": null,
-      "ltx2Missing": null,
-      "longLiveMissing": null,
-      "restartNeeded": null,
-      "mlxVideoMissing": null,
-      "gpuInactive": null
+      "engineNotReady": "Движок видео не установлен",
+      "makesSound": "со звуком",
+      "upTo": "до {width} × {height} на этом компьютере",
+      "ltx2Missing": "Движок LTX-2.3 не установлен",
+      "longLiveMissing": "Движок LongLive не установлен",
+      "restartNeeded": "Перезапустите бэкенд, чтобы завершить установку",
+      "mlxVideoMissing": "Движок mlx-video не установлен",
+      "gpuInactive": "GPU-ускорение не активно"
     },
     "tiles": {
-      "moreShapes": null,
-      "length": null,
-      "seconds": null,
-      "customLengthTitle": null,
-      "sizeTooltip": null,
-      "modelLimit": null,
-      "needMoreMemory": null,
-      "sizesNeedMemory": null,
-      "lengthsNeedMemory": null,
-      "sizeCap": null
+      "moreShapes": "Ещё",
+      "length": "Длина",
+      "seconds": "{n} с",
+      "customLengthTitle": "Введите число кадров в разделе «Дополнительно».",
+      "sizeTooltip": "Задаёт ширину и высоту по привычному названию, например HD, в выбранной рядом пропорции. Показаны только размеры, которые эта модель может создать на этом компьютере. Любой другой размер введите в разделе «Дополнительно».",
+      "modelLimit": "Эта модель не создаёт видео больших размеров.",
+      "needMoreMemory": "Для больших размеров и более длинных клипов с этой моделью требуется больше памяти, чем есть на этом компьютере.",
+      "sizesNeedMemory": "Для больших размеров с этой моделью требуется больше памяти, чем есть на этом компьютере.",
+      "lengthsNeedMemory": "Для более длинных клипов с этой моделью требуется больше памяти, чем есть на этом компьютере.",
+      "sizeCap": "Размеры со стороной больше {max} px не предлагаются."
     },
     "result": {
-      "label": null,
-      "useSettings": null,
-      "empty": null,
-      "emptyNoModel": null,
-      "modelNotInstalled": null
+      "label": "Последний клип",
+      "useSettings": "Применить настройки",
+      "empty": "Здесь появятся ваши клипы. Напишите промпт и нажмите «Сгенерировать видео».",
+      "emptyNoModel": "Здесь появятся ваши клипы, когда будет установлена модель видео.",
+      "modelNotInstalled": "Этот клип создала {name}; она не установлена, поэтому настройки не применены."
     }
   },
   "imageGallery": {
@@ -673,7 +673,7 @@
     },
     "empty": {
       "body": "Видеовыводов пока нет. Загрузите модель в Студии и сгенерируйте клип — готовые рендеры появятся здесь.",
-      "noMatches": null,
+      "noMatches": "Ни один сохранённый клип не подходит под поиск и фильтры.",
       "openStudio": "Открыть Студию видео"
     },
     "card": {
@@ -695,11 +695,11 @@
       "soundOn": "Включить звук",
       "soundOff": "Выключить звук",
       "upscale": "Увеличить",
-      "play": null,
+      "play": "Воспроизвести клип",
       "more": "Другие действия"
     },
     "toolbar": {
-      "searchPlaceholder": null,
+      "searchPlaceholder": "Промпт, модель, среда выполнения",
       "sortNewest": "Сначала новые",
       "sortOldest": "Сначала старые"
     }
@@ -1077,10 +1077,10 @@
         "none": "Этот голос читает текст как есть.",
         "languages": "Языки: {list}."
       },
-      "summaryPitch": null,
-      "summarySeed": null,
-      "summaryRandomSeed": null,
-      "summaryGuidance": null
+      "summaryPitch": "Тон {n}",
+      "summarySeed": "Сид {n}",
+      "summaryRandomSeed": "Случайный сид",
+      "summaryGuidance": "Следование образцу {n}"
     },
     "stop": "Остановить",
     "studio": {
@@ -1153,7 +1153,7 @@
       "anyVoice": "Любой голос",
       "sendToProject": "Отправить в проект",
       "voiceKind": "Голос",
-      "exportAs": null,
+      "exportAs": "Экспорт {format}",
       "more": "Другие действия",
       "sortNewest": "Сначала новые",
       "sortOldest": "Сначала старые"
@@ -1388,7 +1388,7 @@
       "studioSubtitle": "{lane}. Всё работает на этом компьютере; ничего не отправляется в интернет.",
       "allReady": "Настройка голоса: всё, что умеет этот компьютер, готово",
       "someMissing": "Настройка голоса: для некоторых задач ещё нужна загрузка. Откройте, чтобы установить их",
-      "readyChip": null
+      "readyChip": "Голос настроен"
     },
     "errorActions": {
       "install-voice-runtime": "Установить среду выполнения голоса",
@@ -1530,20 +1530,20 @@
     "options": "Параметры",
     "expert": "Эксперт",
     "defaults": "Значения модели по умолчанию",
-    "changed": null,
-    "reset": null,
-    "resetLabel": null
+    "changed": "{count, plural, one {# изменён} few {# изменено} many {# изменено} other {# изменено}}",
+    "reset": "Сбросить",
+    "resetLabel": "Сбросить «{title}» к значениям модели по умолчанию"
   },
   "statusLine": {
-    "ready": null,
-    "loadsOnFirstRun": null,
-    "notInstalled": null,
-    "details": null,
-    "detailsTitle": null
+    "ready": "Готово",
+    "loadsOnFirstRun": "Установлено, загрузится при первом запуске",
+    "notInstalled": "Не установлено",
+    "details": "Подробности",
+    "detailsTitle": "Сведения о модели и среде выполнения"
   },
   "resultArea": {
-    "recent": null,
-    "openGallery": null
+    "recent": "Недавние результаты",
+    "openGallery": "Открыть галерею"
   },
   "preset": {
     "custom": "Свой",
@@ -1609,9 +1609,9 @@
       "seed": "сид {seed}",
       "vary": "Вариант",
       "varyTitle": "Те же настройки, следующий сид ({seed}).",
-      "latestTrack": null,
-      "latestSound": null,
-      "emptyRunning": null
+      "latestTrack": "Последний трек",
+      "latestSound": "Последний звук",
+      "emptyRunning": "Ваш трек появится здесь, когда будет готов."
     },
     "options": {
       "reference": "Референсное аудио",
@@ -1708,11 +1708,11 @@
     "queued": "В очереди: ваша задача начнётся после предыдущей.",
     "running": "Создаём ваш трек",
     "status": {
-      "unsupported": null,
-      "licence": null,
-      "textEncoder": null,
-      "soundsPack": null,
-      "musicPack": null
+      "unsupported": "Недоступно на этом компьютере",
+      "licence": "Лицензия ещё не принята",
+      "textEncoder": "Нет текстового кодировщика",
+      "soundsPack": "Пакет звуков не установлен",
+      "musicPack": "Музыкальный пакет не установлен"
     },
     "studioMode": {
       "label": "Музыка или звуковые эффекты",
@@ -1750,7 +1750,7 @@
       "modelPicker": "Звуковая модель",
       "cpuFallback": "GPU Apple не смог запустить эту модель, поэтому она перезапущена на CPU. Это значительно медленнее: может занять много минут. Можно отменить.",
       "cpuOnly": "Этот звук выполняется на CPU, а не на GPU. Это значительно медленнее: может занять много минут. Можно отменить.",
-      "emptyRunning": null
+      "emptyRunning": "Ваш звук появится здесь, когда будет готов."
     },
     "copy": {
       "title": "Файлы музыкальной модели нужно скопировать",
@@ -1766,7 +1766,7 @@
       "cancelled": "Копирование отменено. Готовые файлы сохранены, поэтому повторное копирование продолжится с этого места.",
       "done": "Готово, загрузка…"
     },
-    "modelPicker": null
+    "modelPicker": "Модель музыки"
   },
   "audioPlayer": {
     "timeOf": "{current} из {total}"
@@ -1870,14 +1870,14 @@
       "endFramePickerTitle": "Конечный кадр для шота {number}",
       "vocalHintShot": "Файл WAV или FLAC, под который двигается рот: клип начинается со стоп-кадра этого шота и сохраняет этот звук. Нужна видеомодель LTX-2.3 (4-битной модели NVIDIA нужна видеокарта на 24 ГБ).",
       "vocalOptional": "Шот не обязан петь: уберите его вокал, и он будет играть как обычный клип.",
-      "more": null,
-      "moreSeed": null,
-      "moreSeedRandom": null,
-      "moreSound": null,
-      "moreMuted": null,
-      "moreTrim": null,
-      "moreTrimEnd": null,
-      "moreSpeed": null
+      "more": "Ещё",
+      "moreSeed": "Сид {seed}",
+      "moreSeedRandom": "Случайный сид",
+      "moreSound": "Звук {db} dB",
+      "moreMuted": "Звук клипа выключен",
+      "moreTrim": "Обрезка {start}–{end} с",
+      "moreTrimEnd": "Обрезка с {start} с",
+      "moreSpeed": "Скорость {speed}×"
     },
     "estimate": {
       "need": "{n, plural, one {# шот требует нового дубля} few {# шота требуют нового дубля} many {# шотов требуют нового дубля} other {# шота требуют нового дубля}}",
@@ -2299,10 +2299,10 @@
       "seconds": "Длительность каждой карточки",
       "secondsValue": "{seconds} с",
       "lookNote": "Гарнитура и цвет текста из фирменного набора, фон из изображений стиля. «Воспроизвести фильм» показывает и карточки.",
-      "summaryLogo": null,
-      "summaryTitle": null,
-      "summaryEnd": null,
-      "summaryNone": null
+      "summaryLogo": "Логотип",
+      "summaryTitle": "Титульная карточка",
+      "summaryEnd": "Финальная карточка",
+      "summaryNone": "Ничего не добавлено"
     },
     "freestyle": {
       "add": "Добавить",
@@ -2972,13 +2972,13 @@
     "speech": "{count, plural, one {# озвучка} few {# озвучки} many {# озвучек} other {# озвучки}}",
     "transcripts": "{count, plural, one {# расшифровка} few {# расшифровки} many {# расшифровок} other {# расшифровки}}",
     "toolbar": {
-      "active": null,
+      "active": "Применённые фильтры",
       "clear": "Сбросить фильтры",
-      "filters": null,
+      "filters": "Фильтры",
       "grid": "Сетка",
       "layout": "Вид",
       "list": "Список",
-      "remove": null,
+      "remove": "Убрать фильтр {label}",
       "sort": "Сортировка"
     }
   },
@@ -3019,18 +3019,18 @@
       "upscale": "В конце увеличивается до {size}: больше пикселей, но не деталей."
     },
     "openMixer": "Открыть микшер",
-    "extrasTitle": null,
-    "extrasAiOn": null,
-    "extrasAiOff": null,
-    "extrasSrt": null,
-    "extrasBurn": null,
-    "extrasNoCaptions": null,
-    "extrasStems": null
+    "extrasTitle": "Субтитры и дополнения",
+    "extrasAiOn": "Метка AI",
+    "extrasAiOff": "Без метки AI",
+    "extrasSrt": "Файл SRT",
+    "extrasBurn": "Субтитры вшиты в видео",
+    "extrasNoCaptions": "Без субтитров",
+    "extrasStems": "Аудиодорожки отдельными файлами"
   },
   "overview": {
     "cast": "{n, plural, =0 {актёров нет} one {# актёр} few {# актёра} many {# актёров} other {# актёра}}",
     "noSound": "звука пока нет",
-    "defaultsTitle": null,
+    "defaultsTitle": "Параметры проекта по умолчанию",
     "sheet": "Планы",
     "sound": "{n, plural, one {# звуковой клип} few {# звуковых клипа} many {# звуковых клипов} other {# звукового клипа}}",
     "staleBadge": "Устарел",
@@ -3102,8 +3102,8 @@
     "more": "Ещё",
     "boardHint": "Свободно раскладывайте шоты и персонажей",
     "settings": {
-      "models": null,
-      "openAll": null
+      "models": "Модель изображений {imageModel} · модель видео {videoModel} · голос {voice}",
+      "openAll": "Изменить модели и голос"
     }
   },
   "templates": {
@@ -3302,7 +3302,7 @@
     "quality": {
       "notInstalled": "Ещё не загружено",
       "downloadMissing": "Загрузить недостающие модели",
-      "notOffered": null
+      "notOffered": "{label} недоступно: требуется больше видеопамяти, чем есть на этом компьютере."
     },
     "size": {
       "label": "Размер",
@@ -3394,10 +3394,10 @@
       "sizeNeedsMore": "Для {width} × {height} качественному масштабированию нужна видеокарта на {need} ГБ."
     },
     "result": {
-      "label": null,
-      "empty": null
+      "label": "Последнее увеличение",
+      "empty": "Выберите видео и нажмите «Начать увеличение». Новый фильм появится здесь."
     },
-    "chooseFirst": null
+    "chooseFirst": "Выберите видео, чтобы начать."
   },
   "guide": {
     "stage": {

@@ -8,22 +8,22 @@
     "sendDisabledTooltip": "Сначала загрузите модель, чтобы отправлять сообщения",
     "sendLoadingTooltip": "Дождитесь окончания загрузки модели",
     "model": {
-      "change": null,
-      "nextVia": null,
-      "details": null,
-      "none": null,
-      "notLoaded": null,
-      "otherLoaded": null
+      "change": "Сменить модель",
+      "nextVia": "далее: {name}",
+      "details": "Детали модели",
+      "none": "Модель не выбрана",
+      "notLoaded": "Не загружена",
+      "otherLoaded": "Сейчас загружена: {name}"
     },
     "settings": {
-      "title": null,
-      "tooltip": null,
-      "changed": null,
-      "dialogLabel": null,
-      "temperature": null,
-      "resetTemperature": null,
-      "samplerDefaults": null,
-      "kvCache": null
+      "title": "Настройки",
+      "tooltip": "Температура, сэмплеры, KV-кэш, инструменты, Studio, «Продолжать» и промпты",
+      "changed": "{count, plural, one {# изменён} few {# изменено} many {# изменено} other {# изменено}}",
+      "dialogLabel": "Настройки чата",
+      "temperature": "Температура",
+      "resetTemperature": "Сбросить температуру к настройке запуска",
+      "samplerDefaults": "Значения бэкенда",
+      "kvCache": "KV-кэш"
     }
   },
   "thinkingMode": {

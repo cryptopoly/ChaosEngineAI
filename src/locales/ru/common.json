@@ -21,7 +21,7 @@
     "videoGallery": "Галерея видео",
     "server": "Сервер",
     "benchmarks": "Бенчмарки",
-    "benchmarkHistory": null,
+    "benchmarkHistory": "История бенчмарков",
     "conversion": "Конвертация",
     "fineTuning": "Дообучение",
     "logs": "Журналы",
@@ -65,7 +65,7 @@
     "conversion": "Конвертировать модели в формат MLX",
     "fineTuning": "LoRA-адаптеры и обучение",
     "logs": "События среды выполнения",
-    "settings": null,
+    "settings": "Оформление, папки, ключи и проверки системы",
     "voiceStudio": "Говорите, выбирайте голоса и расшифровывайте речь",
     "voiceModels": "Модели речи и среда выполнения голоса",
     "voiceLibrary": "Ваши расшифровки и озвучки",
@@ -654,8 +654,8 @@
     "statTokens": "Сгенерировано токенов",
     "ofMaxTokens": "из {max} допустимых",
     "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность.",
-    "expertContext": null,
-    "expertMaxTokens": null
+    "expertContext": "Контекст {value}",
+    "expertMaxTokens": "макс. {value} токенов"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# запуск} few {# запуска} many {# запусков} other {# запуска}}{filterSuffix}",
@@ -789,9 +789,9 @@
     "adapterBase": "База: {value}",
     "adapterSize": "Размер: {value} МБ",
     "adapterCreated": "Создан: {value}",
-    "trainingTitle": null,
+    "trainingTitle": "Обучение",
     "notAvailable": "Недоступно в этой версии",
-    "notBuiltBody": null,
+    "notBuiltBody": "Обучение пока не готово: эта страница лишь перечисляет адаптеры, найденные на диске, а применить адаптер к модели пока нельзя.",
     "offline": "Бэкенд не в сети. Адаптеры появятся в списке, когда он вернётся.",
     "loadError": "Не удалось загрузить список адаптеров: {message}"
   },
@@ -1212,8 +1212,8 @@
     "emptyState": "Ни одна модель не соответствует вашему поиску.",
     "emptyLibrary": "Модели чата ещё не скачаны. Скачайте одну в «Чат > Модели» и вернитесь сюда.",
     "launchSettings": "Настройки запуска",
-    "launchSummaryContext": null,
-    "launchReset": null,
+    "launchSummaryContext": "контекст {context}",
+    "launchReset": "Сбросить настройки запуска к значениям приложения по умолчанию",
     "cancelButton": "Отмена",
     "busyConfirm": "Всё равно загрузить",
     "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность."
@@ -1577,7 +1577,7 @@
   },
   "accessibilityPanel": {
     "title": "Доступность",
-    "subtitle": null,
+    "subtitle": "Сделайте приложение удобнее для зрения и управления.",
     "strongBorders": "Более заметные границы полей и кнопок",
     "note": "Обводит поля и кнопки линией с более высокой контрастностью, чтобы их было легче увидеть. Применяется сразу.",
     "on": "Вкл",

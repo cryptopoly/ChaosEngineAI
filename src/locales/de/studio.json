@@ -357,17 +357,17 @@
       "runtimeNotReady": "Die Bild-Laufzeit ist nicht bereit."
     },
     "disabledHint": "Generieren deaktiviert: {reason}",
-    "moreOptions": null,
+    "moreOptions": "Weitere Optionen",
     "sizes": {
-      "needMemory": null,
-      "overLimit": null,
-      "moreShapes": null,
-      "fewerShapes": null,
-      "largerTitle": null
+      "needMemory": "Größere Formate brauchen mehr Speicher, als dieser Computer hat. Sie stehen unter Weitere Optionen.",
+      "overLimit": "Größere Formate liegen über dem Größenlimit dieses Modells.",
+      "moreShapes": "Mehr",
+      "fewerShapes": "Weniger",
+      "largerTitle": "Größere Formate (mehr Speicher, als dieser Computer hat)"
     },
     "recommended": {
-      "inUse": null,
-      "hint": null
+      "inUse": "Das sind die für diesen Computer empfohlenen Einstellungen.",
+      "hint": "Empfohlen für diesen Computer: {settings}"
     }
   },
   "videoStudio": {
@@ -592,40 +592,40 @@
       }
     },
     "groups": {
-      "more": null,
-      "vocalSet": null
+      "more": "Weitere Optionen",
+      "vocalSet": "Gesang angehängt"
     },
     "header": {
-      "gallery": null
+      "gallery": "Galerie"
     },
     "status": {
-      "engineNotReady": null,
-      "makesSound": null,
-      "upTo": null,
-      "ltx2Missing": null,
-      "longLiveMissing": null,
-      "restartNeeded": null,
-      "mlxVideoMissing": null,
-      "gpuInactive": null
+      "engineNotReady": "Video-Engine nicht installiert",
+      "makesSound": "mit Ton",
+      "upTo": "bis zu {width} × {height} auf diesem Computer",
+      "ltx2Missing": "LTX-2.3-Engine nicht installiert",
+      "longLiveMissing": "LongLive-Engine nicht installiert",
+      "restartNeeded": "Backend neu starten, um die Installation abzuschließen",
+      "mlxVideoMissing": "mlx-video-Engine nicht installiert",
+      "gpuInactive": "GPU-Beschleunigung nicht aktiv"
     },
     "tiles": {
-      "moreShapes": null,
-      "length": null,
-      "seconds": null,
-      "customLengthTitle": null,
-      "sizeTooltip": null,
-      "modelLimit": null,
-      "needMoreMemory": null,
-      "sizesNeedMemory": null,
-      "lengthsNeedMemory": null,
-      "sizeCap": null
+      "moreShapes": "Mehr",
+      "length": "Länge",
+      "seconds": "{n} s",
+      "customLengthTitle": "Die Anzahl der Frames unter Weitere Optionen eingeben.",
+      "sizeTooltip": "Setzt Breite und Höhe aus einem gängigen Namen wie HD, im daneben gewählten Format. Es werden nur Größen gelistet, die dieses Modell auf diesem Computer erzeugen kann. Jede andere Größe gibst du unter Weitere Optionen ein.",
+      "modelLimit": "Dieses Modell erzeugt keine größeren Formate.",
+      "needMoreMemory": "Größere Formate und längere Clips brauchen für dieses Modell mehr Speicher, als dieser Computer hat.",
+      "sizesNeedMemory": "Größere Formate brauchen für dieses Modell mehr Speicher, als dieser Computer hat.",
+      "lengthsNeedMemory": "Längere Clips brauchen für dieses Modell mehr Speicher, als dieser Computer hat.",
+      "sizeCap": "Größen mit einer Seite über {max} px werden nicht angeboten."
     },
     "result": {
-      "label": null,
-      "useSettings": null,
-      "empty": null,
-      "emptyNoModel": null,
-      "modelNotInstalled": null
+      "label": "Letzter Clip",
+      "useSettings": "Einstellungen verwenden",
+      "empty": "Deine Clips erscheinen hier. Schreibe einen Prompt und drücke Video generieren.",
+      "emptyNoModel": "Deine Clips erscheinen hier, sobald ein Videomodell installiert ist.",
+      "modelNotInstalled": "{name} hat diesen Clip erzeugt und ist nicht installiert, daher wurden die Einstellungen nicht übernommen."
     }
   },
   "imageGallery": {
@@ -673,7 +673,7 @@
     },
     "empty": {
       "body": "Noch keine Videoausgaben. Lade ein Modell im Studio und generiere einen Clip — fertige Renders landen hier.",
-      "noMatches": null,
+      "noMatches": "Kein gespeicherter Clip passt zu Suche und Filtern.",
       "openStudio": "Video Studio öffnen"
     },
     "card": {
@@ -695,11 +695,11 @@
       "soundOn": "Ton einschalten",
       "soundOff": "Stummschalten",
       "upscale": "Dieses hochskalieren",
-      "play": null,
+      "play": "Clip abspielen",
       "more": "Weitere Aktionen"
     },
     "toolbar": {
-      "searchPlaceholder": null,
+      "searchPlaceholder": "Prompt, Modell, Laufzeit",
       "sortNewest": "Neueste zuerst",
       "sortOldest": "Älteste zuerst"
     }
@@ -1077,10 +1077,10 @@
         "none": "Diese Stimme liest den Text so, wie er ist.",
         "languages": "Sprachen: {list}."
       },
-      "summaryPitch": null,
-      "summarySeed": null,
-      "summaryRandomSeed": null,
-      "summaryGuidance": null
+      "summaryPitch": "Tonhöhe {n}",
+      "summarySeed": "Seed {n}",
+      "summaryRandomSeed": "Zufälliger Seed",
+      "summaryGuidance": "Vorlage folgen {n}"
     },
     "stop": "Stoppen",
     "studio": {
@@ -1153,7 +1153,7 @@
       "anyVoice": "Beliebige Stimme",
       "sendToProject": "An Projekt senden",
       "voiceKind": "Stimme",
-      "exportAs": null,
+      "exportAs": "{format} exportieren",
       "more": "Weitere Aktionen",
       "sortNewest": "Neueste zuerst",
       "sortOldest": "Älteste zuerst"
@@ -1388,7 +1388,7 @@
       "studioSubtitle": "{lane}. Alles läuft auf diesem Computer; nichts wird online gesendet.",
       "allReady": "Stimm-Einrichtung: Alles, was dieser Computer kann, ist bereit",
       "someMissing": "Spracheinrichtung: Einige Aufgaben brauchen noch einen Download. Öffnen, um sie zu installieren",
-      "readyChip": null
+      "readyChip": "Sprach-Setup bereit"
     },
     "errorActions": {
       "install-voice-runtime": "Stimm-Laufzeit installieren",
@@ -1530,20 +1530,20 @@
     "options": "Optionen",
     "expert": "Experte",
     "defaults": "Modell-Standardwerte",
-    "changed": null,
-    "reset": null,
-    "resetLabel": null
+    "changed": "{count, plural, one {# geändert} other {# geändert}}",
+    "reset": "Zurücksetzen",
+    "resetLabel": "{title} auf die Standardwerte des Modells zurücksetzen"
   },
   "statusLine": {
-    "ready": null,
-    "loadsOnFirstRun": null,
-    "notInstalled": null,
-    "details": null,
-    "detailsTitle": null
+    "ready": "Bereit",
+    "loadsOnFirstRun": "Installiert, lädt beim ersten Start",
+    "notInstalled": "Nicht installiert",
+    "details": "Details",
+    "detailsTitle": "Modell- und Laufzeitdetails"
   },
   "resultArea": {
-    "recent": null,
-    "openGallery": null
+    "recent": "Letzte Ergebnisse",
+    "openGallery": "Galerie öffnen"
   },
   "preset": {
     "custom": "Benutzerdefiniert",
@@ -1609,9 +1609,9 @@
       "seed": "Seed {seed}",
       "vary": "Variieren",
       "varyTitle": "Gleiche Einstellungen, nächster Seed ({seed}).",
-      "latestTrack": null,
-      "latestSound": null,
-      "emptyRunning": null
+      "latestTrack": "Letzter Track",
+      "latestSound": "Letzter Sound",
+      "emptyRunning": "Dein Track erscheint hier, sobald er fertig ist."
     },
     "options": {
       "reference": "Referenzaudio",
@@ -1708,11 +1708,11 @@
     "queued": "In der Warteschlange: Dein Auftrag startet nach dem vorherigen.",
     "running": "Dein Track wird erstellt",
     "status": {
-      "unsupported": null,
-      "licence": null,
-      "textEncoder": null,
-      "soundsPack": null,
-      "musicPack": null
+      "unsupported": "Auf diesem Computer nicht verfügbar",
+      "licence": "Lizenz noch nicht akzeptiert",
+      "textEncoder": "Text-Encoder fehlt",
+      "soundsPack": "Sounds-Paket nicht installiert",
+      "musicPack": "Musik-Paket nicht installiert"
     },
     "studioMode": {
       "label": "Musik oder Soundeffekte",
@@ -1750,7 +1750,7 @@
       "modelPicker": "Soundmodell",
       "cpuFallback": "Die Apple-GPU konnte dieses Modell nicht ausführen, daher wurde auf der CPU neu gestartet. Das ist deutlich langsamer: Es kann viele Minuten dauern. Du kannst abbrechen.",
       "cpuOnly": "Dieser Klang läuft auf der CPU, nicht auf einer GPU. Das ist deutlich langsamer: Es kann viele Minuten dauern. Du kannst abbrechen.",
-      "emptyRunning": null
+      "emptyRunning": "Dein Sound erscheint hier, sobald er fertig ist."
     },
     "copy": {
       "title": "Die Dateien des Musikmodells müssen kopiert werden",
@@ -1766,7 +1766,7 @@
       "cancelled": "Kopieren abgebrochen. Fertige Dateien bleiben erhalten, ein erneutes Kopieren setzt dort fort.",
       "done": "Fertig, wird geladen…"
     },
-    "modelPicker": null
+    "modelPicker": "Musikmodell"
   },
   "audioPlayer": {
     "timeOf": "{current} von {total}"
@@ -1870,14 +1870,14 @@
       "endFramePickerTitle": "Endbild für Shot {number}",
       "vocalHintShot": "Eine WAV- oder FLAC-Datei, der der Mund folgt: Der Clip startet vom Standbild dieses Shots und behält diesen Ton. Braucht LTX-2.3 als Videomodell (das 4-Bit-NVIDIA-Modell verlangt eine Karte mit 24 GB).",
       "vocalOptional": "Ein Shot muss nicht singen: Entferne seinen Gesang, dann läuft er als gewöhnlicher Clip.",
-      "more": null,
-      "moreSeed": null,
-      "moreSeedRandom": null,
-      "moreSound": null,
-      "moreMuted": null,
-      "moreTrim": null,
-      "moreTrimEnd": null,
-      "moreSpeed": null
+      "more": "Mehr",
+      "moreSeed": "Seed {seed}",
+      "moreSeedRandom": "Zufälliger Seed",
+      "moreSound": "Ton {db} dB",
+      "moreMuted": "Clip-Ton stumm",
+      "moreTrim": "Kürzen {start} bis {end} s",
+      "moreTrimEnd": "Kürzen ab {start} s",
+      "moreSpeed": "Tempo {speed}×"
     },
     "estimate": {
       "need": "{n, plural, one {# Shot braucht einen neuen Take} other {# Shots brauchen einen neuen Take}}",
@@ -2299,10 +2299,10 @@
       "seconds": "Jede Karte dauert",
       "secondsValue": "{seconds} s",
       "lookNote": "Schrift und Textfarbe aus dem Markenkit, Hintergrund aus den Stilbildern. Film abspielen zeigt die Karten ebenfalls.",
-      "summaryLogo": null,
-      "summaryTitle": null,
-      "summaryEnd": null,
-      "summaryNone": null
+      "summaryLogo": "Logo",
+      "summaryTitle": "Titelkarte",
+      "summaryEnd": "Endkarte",
+      "summaryNone": "Nichts hinzugefügt"
     },
     "freestyle": {
       "add": "Hinzufügen",
@@ -2972,13 +2972,13 @@
     "speech": "{count, plural, one {# Sprachelement} other {# Sprachelemente}}",
     "transcripts": "{count, plural, one {# Transkript} other {# Transkripte}}",
     "toolbar": {
-      "active": null,
+      "active": "Aktive Filter",
       "clear": "Filter zurücksetzen",
-      "filters": null,
+      "filters": "Filter",
       "grid": "Raster",
       "layout": "Layout",
       "list": "Liste",
-      "remove": null,
+      "remove": "Filter {label} entfernen",
       "sort": "Sortieren"
     }
   },
@@ -3019,18 +3019,18 @@
       "upscale": "Am Ende wird auf {size} hochskaliert: mehr Pixel, nicht mehr Details."
     },
     "openMixer": "Mixer öffnen",
-    "extrasTitle": null,
-    "extrasAiOn": null,
-    "extrasAiOff": null,
-    "extrasSrt": null,
-    "extrasBurn": null,
-    "extrasNoCaptions": null,
-    "extrasStems": null
+    "extrasTitle": "Untertitel und Extras",
+    "extrasAiOn": "KI-Kennzeichnung",
+    "extrasAiOff": "Keine KI-Kennzeichnung",
+    "extrasSrt": "SRT-Datei",
+    "extrasBurn": "Untertitel eingebrannt",
+    "extrasNoCaptions": "Keine Untertitel",
+    "extrasStems": "Audiospuren als Dateien"
   },
   "overview": {
     "cast": "{n, plural, =0 {keine Besetzung} one {# in der Besetzung} other {# in der Besetzung}}",
     "noSound": "noch kein Ton",
-    "defaultsTitle": null,
+    "defaultsTitle": "Projektstandards",
     "sheet": "Shots",
     "sound": "{n, plural, one {# Tonclip} other {# Tonclips}}",
     "staleBadge": "Veraltet",
@@ -3102,8 +3102,8 @@
     "more": "Mehr",
     "boardHint": "Shots und Besetzung frei anordnen",
     "settings": {
-      "models": null,
-      "openAll": null
+      "models": "Bildmodell {imageModel} · Videomodell {videoModel} · Stimme {voice}",
+      "openAll": "Modelle und Stimme ändern"
     }
   },
   "templates": {
@@ -3302,7 +3302,7 @@
     "quality": {
       "notInstalled": "Noch nicht heruntergeladen",
       "downloadMissing": "Fehlende Modelle herunterladen",
-      "notOffered": null
+      "notOffered": "{label} wird nicht angeboten: Es braucht mehr Grafikspeicher, als dieser Computer hat."
     },
     "size": {
       "label": "Größe",
@@ -3394,10 +3394,10 @@
       "sizeNeedsMore": "{width} × {height} braucht für den Qualitäts-Hochskalierer eine Grafikkarte mit {need} GB."
     },
     "result": {
-      "label": null,
-      "empty": null
+      "label": "Letzte Hochskalierung",
+      "empty": "Wähle ein Video und drücke Hochskalieren starten. Der neue Film erscheint hier."
     },
-    "chooseFirst": null
+    "chooseFirst": "Wähle ein Video, um zu starten."
   },
   "guide": {
     "stage": {

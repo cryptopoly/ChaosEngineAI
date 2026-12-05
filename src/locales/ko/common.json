@@ -21,7 +21,7 @@
     "videoGallery": "비디오 갤러리",
     "server": "서버",
     "benchmarks": "벤치마크",
-    "benchmarkHistory": null,
+    "benchmarkHistory": "벤치마크 기록",
     "conversion": "변환",
     "fineTuning": "파인 튜닝",
     "logs": "로그",
@@ -65,7 +65,7 @@
     "conversion": "모델을 MLX 형식으로 변환",
     "fineTuning": "LoRA 어댑터 및 학습",
     "logs": "런타임 이벤트",
-    "settings": null,
+    "settings": "화면 모양, 폴더, 키, 시스템 점검",
     "voiceStudio": "음성 말하기, 음성 선택, 음성 받아쓰기",
     "voiceModels": "음성 모델과 음성 런타임",
     "voiceLibrary": "만든 받아쓰기와 음성",
@@ -654,8 +654,8 @@
     "statTokens": "생성된 토큰",
     "ofMaxTokens": "(최대 {max}개)",
     "previewNeedsModel": "모델을 선택하면 예상 속도, 메모리, 적합 여부를 볼 수 있습니다.",
-    "expertContext": null,
-    "expertMaxTokens": null
+    "expertContext": "컨텍스트 {value}",
+    "expertMaxTokens": "최대 {value} 토큰"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {실행 #회}}{filterSuffix}",
@@ -789,9 +789,9 @@
     "adapterBase": "베이스: {value}",
     "adapterSize": "크기: {value} MB",
     "adapterCreated": "생성됨: {value}",
-    "trainingTitle": null,
+    "trainingTitle": "학습",
     "notAvailable": "이 버전에서는 사용할 수 없습니다",
-    "notBuiltBody": null,
+    "notBuiltBody": "학습 기능은 아직 만들어지지 않았습니다. 이 페이지는 디스크에서 찾은 어댑터만 나열하며, 어댑터를 아직 모델에 적용할 수 없습니다.",
     "offline": "백엔드가 오프라인입니다. 다시 연결되면 어댑터가 나열됩니다.",
     "loadError": "어댑터 목록을 불러오지 못했습니다: {message}"
   },
@@ -1212,8 +1212,8 @@
     "emptyState": "검색과 일치하는 모델이 없습니다.",
     "emptyLibrary": "다운로드한 채팅 모델이 아직 없습니다. 채팅 > 모델에서 하나를 다운로드한 다음 여기로 돌아오세요.",
     "launchSettings": "시작 설정",
-    "launchSummaryContext": null,
-    "launchReset": null,
+    "launchSummaryContext": "컨텍스트 {context}",
+    "launchReset": "시작 설정을 앱 기본값으로 재설정",
     "cancelButton": "취소",
     "busyConfirm": "그래도 불러오기",
     "previewNeedsModel": "모델을 선택하면 예상 속도, 메모리, 적합 여부를 볼 수 있습니다."
@@ -1577,7 +1577,7 @@
   },
   "accessibilityPanel": {
     "title": "접근성",
-    "subtitle": null,
+    "subtitle": "앱을 더 보기 쉽고 사용하기 쉽게 만드세요.",
     "strongBorders": "입력란과 버튼의 테두리를 더 진하게",
     "note": "입력란과 버튼의 윤곽을 대비가 높은 선으로 표시해 더 잘 보이게 합니다. 바로 적용됩니다.",
     "on": "켜짐",

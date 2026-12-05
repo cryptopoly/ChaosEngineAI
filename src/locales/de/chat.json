@@ -8,22 +8,22 @@
     "sendDisabledTooltip": "Erst ein Modell laden, um Nachrichten zu senden",
     "sendLoadingTooltip": "Warte, bis das Modell fertig geladen ist",
     "model": {
-      "change": null,
-      "nextVia": null,
-      "details": null,
-      "none": null,
-      "notLoaded": null,
-      "otherLoaded": null
+      "change": "Modell wechseln",
+      "nextVia": "als Nächstes: {name}",
+      "details": "Modell-Details",
+      "none": "Kein Modell ausgewählt",
+      "notLoaded": "Nicht geladen",
+      "otherLoaded": "Jetzt geladen: {name}"
     },
     "settings": {
-      "title": null,
-      "tooltip": null,
-      "changed": null,
-      "dialogLabel": null,
-      "temperature": null,
-      "resetTemperature": null,
-      "samplerDefaults": null,
-      "kvCache": null
+      "title": "Einstellungen",
+      "tooltip": "Temperatur, Sampler, KV-Cache, Tools, Studio, Weitermachen und Prompts",
+      "changed": "{count, plural, one {# geändert} other {# geändert}}",
+      "dialogLabel": "Chat-Einstellungen",
+      "temperature": "Temperatur",
+      "resetTemperature": "Temperatur auf die Starteinstellung zurücksetzen",
+      "samplerDefaults": "Backend-Standards",
+      "kvCache": "KV-Cache"
     }
   },
   "thinkingMode": {

@@ -189,11 +189,17 @@ test.describe("1100 x 760", () => {
 test.describe("375 x 812", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("the row wraps inside the window and the popover opens inside it", async ({ page, request }) => {
+  test("the row is one line that scrolls inside the window and the popover opens inside it", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Phone Row", shots: 2 });
     await openProject(page, project.name, "Overview");
-    const boxes = await row(page).getByRole("tab").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
-    for (const right of boxes) expect(right).toBeLessThanOrEqual(376);
+    // One line (B1402): every tab on the same top, the list box inside the window, the open tab inside the list box.
+    const tops = await row(page).getByRole("tab").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    const list = (await row(page).boundingBox())!;
+    expect(list.x + list.width).toBeLessThanOrEqual(376);
+    const open = (await row(page).getByRole("tab", { selected: true }).boundingBox())!;
+    expect(open.x).toBeGreaterThanOrEqual(list.x - 1);
+    expect(open.x + open.width).toBeLessThanOrEqual(list.x + list.width + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     await header(page).getByRole("button", { name: "Project settings" }).click();
     const box = (await page.getByRole("dialog", { name: "Project settings" }).boundingBox())!;

@@ -2,8 +2,6 @@
   "image": {
     "subtitle": "モデルを選択し、プロンプトを入力し、保存された出力を反復",
     "savedOutputsLabel": "保存された出力",
-    "promptPanelTitle": "プロンプト",
-    "promptPanelSubtitle": "モデルを選択し、アスペクト比と品質を設定して、ローカルギャラリーに生成します。",
     "recentOutputsTitle": "最近の出力",
     "prompt": "プロンプト",
     "negativePrompt": "ネガティブプロンプト",
@@ -29,8 +27,6 @@
     "aspectRatio": "アスペクト比",
     "qualityPreset": "品質プリセット",
     "previewLabel": "プレビュー",
-    "draftOn": "512px · オン",
-    "draftOff": "ドラフト @ 512px",
     "diffusionCache": "拡散キャッシュ",
     "modal": {
       "cancelling": "キャンセル中...",
@@ -173,7 +169,6 @@
       "gallery": "ギャラリー"
     },
     "hero": {
-      "currentRuntime": "現在のランタイム",
       "placeholder": "画像モデルを選択"
     },
     "badges": {
@@ -262,11 +257,8 @@
       "resourceEstimate": "モデル ≈ {model} · 今回の実行のピーク ≈ {peak}（合計 約 {total}）。"
     },
     "recent": {
-      "subtitle": "保存された {total} 個の生成のうち最新 {recent} 個",
-      "emptySubtitle": "生成された画像はここに表示されます",
       "openGallery": "ギャラリーを開く",
-      "emptyHint": "まだ何もありません。プロンプトを入力して画像を生成を押してください。すべての画像はギャラリーに保存されます。",
-      "footnote": "ここには最新の保存済み画像 {recent} 個を表示しています。すべてを閲覧し、モデルでフィルターし、古い実行を管理するには画像ギャラリーを開いてください。"
+      "emptyHint": "まだ何もありません。プロンプトを入力して画像を生成を押してください。すべての画像はギャラリーに保存されます。"
     },
     "aspectRatios": {
       "square": {

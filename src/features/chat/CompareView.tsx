@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { RichMarkdown } from "../../components/RichMarkdown";
 import { apiFetch, getCachePreview } from "../../api";
@@ -30,6 +30,7 @@ import {
   runtimeOutcomeWarning,
 } from "./runtimeDetails";
 import { newStickyScroll, stickToBottom, updateStickyScroll, type StickyScroll } from "../../utils/stickyScroll";
+import "./compareView.css";
 
 export const compareTargets = ["a", "b", "c", "d"] as const;
 export type CompareTarget = typeof compareTargets[number];
@@ -368,8 +369,9 @@ export function buildComparePayload(option: ChatModelOption, settings: LaunchPre
   };
 }
 
-export function gridColumns(count: number) {
-  return `repeat(${Math.min(Math.max(count, 2), 4)}, minmax(220px, 1fr))`;
+/** The slot count as the CSS custom property the grids read (`compareView.css`): two to four columns. */
+function slotColumns(count: number) {
+  return { "--compare-columns": Math.min(Math.max(count, 2), 4) } as CSSProperties;
 }
 
 export function CompareView({
@@ -781,7 +783,7 @@ export function CompareView({
         </small>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: gridColumns(slots.length), gap: 12 }}>
+      <div className="compare-view__slots" style={slotColumns(slots.length)}>
         {slots.map((slot) => renderModelCard(slot))}
       </div>
 
@@ -828,7 +830,7 @@ export function CompareView({
         )}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: gridColumns(slots.length), gap: 12, flex: 1, minHeight: 420, overflow: "hidden" }}>
+      <div className="compare-view__results" style={slotColumns(slots.length)}>
         {slots.map((slot, index) => renderResultPanel(slot, index))}
       </div>
 

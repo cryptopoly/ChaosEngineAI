@@ -171,10 +171,6 @@
     "latest": "最新"
   },
   "tempChip": {
-    "label": "温度 {value}",
-    "tooltip": "温度:{value}(起動設定から)",
-    "overrideTooltip": "温度オーバーライド:{value}(デフォルト {defaultValue_})",
-    "dialogAriaLabel": "温度オーバーライド",
     "overrideLabel": "温度をオーバーライド",
     "reset": "リセット",
     "hint": "低 = 焦点を絞る。高 = 創造的。起動設定からのデフォルト {value}。"
@@ -331,11 +327,7 @@
   },
   "samplerPanel": {
     "label": "サンプラー",
-    "openTooltip": "サンプラーパネルを開く",
-    "activeTooltip": "{count, plural, other {# 個のサンプラーオーバーライドがアクティブ}}",
     "dialogAriaLabel": "サンプラーオーバーライド",
-    "headerTitle": "サンプラーオーバーライド",
-    "resetAll": "すべてリセット",
     "resetAllTooltip": "すべてバックエンドのデフォルトにリセット",
     "useBackendDefault": "バックエンドのデフォルトを使用",
     "reset": "リセット",
@@ -363,7 +355,6 @@
     "panelHint": "スレッドごとの上書き設定です。llama.cpp はすべて適用し、mlx-lm は対応するもの（top_p / top_k / min_p）のみ使用して、残りは無視します。空欄 = バックエンドのデフォルトを使用。"
   },
   "kvChip": {
-    "clearOverride": "KV オーバーライドをクリア",
     "revertTooltip": "セッションのデフォルトに戻す",
     "dialogAriaLabel": "KV キャッシュ戦略",
     "headingTitle": "次のターンの KV キャッシュ",

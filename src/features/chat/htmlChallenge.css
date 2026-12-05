@@ -1,0 +1,13 @@
+/* HTML Challenge: the model cards in a row (one column per slot, up to four) or stacked; the count comes from
+   `challengeGridColumns` as `--challenge-columns`. */
+.html-challenge-grid {
+  grid-template-columns: var(--challenge-columns, minmax(0, 1fr));
+}
+
+/* A phone: two or more cards side by side were about 165 px wide, so a card's Select button ran over its Thinking
+   field and Randomize was cut off at the window's edge. One column instead, in slot order. */
+@media (max-width: 600px) {
+  .html-challenge-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

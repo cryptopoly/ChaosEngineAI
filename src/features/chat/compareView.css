@@ -1,0 +1,33 @@
+/* Chat > Compare: the slots and their answers in two to four columns (`--compare-columns`, set by CompareView). */
+.compare-view__slots,
+.compare-view__results {
+  display: grid;
+  grid-template-columns: repeat(var(--compare-columns, 2), minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.compare-view__results {
+  flex: 1;
+  min-height: 420px;
+  overflow: hidden;
+}
+
+/* A phone: two 220 px columns scrolled sideways inside the page. One column instead, the answers in slot order
+   under the cards, each tall enough to read. */
+@media (max-width: 600px) {
+  .compare-view__slots,
+  .compare-view__results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compare-view__results {
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  /* Two classes: `.panel` in styles.css (loaded after this file) sets min-height: 0. */
+  .compare-view__results > .panel {
+    min-height: 320px;
+  }
+}

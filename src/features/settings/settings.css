@@ -29,3 +29,22 @@
 .settings-layout .settings-storage-grid .settings-storage-col > .panel {
   flex-shrink: 0;
 }
+
+/* A phone: the Boost Pack table is wider than the window and was cut off at the panel's edge, with its Install
+   buttons out of reach. It scrolls sideways inside its own section instead; flex-shrink keeps the section as tall
+   as its rows (a scroll box in a flex column may otherwise shrink and scroll them away). */
+@media (max-width: 600px) {
+  .settings-layout .accelerators-boost-pack {
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+}
+
+/* A phone: a model folder's badges and buttons (Change, Disable, Remove) stayed on one line, wider than the row, so
+   the last button was cut off at the panel's edge. They wrap onto a second line instead. */
+@media (max-width: 600px) {
+  .settings-layout .directory-row .directory-row-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}

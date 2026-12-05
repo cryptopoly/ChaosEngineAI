@@ -381,9 +381,15 @@ export function useImageState(
   }, [hasActiveImageDownloads, backendOnline]);
 
   async function refreshImageData() {
+    // The outputs show as soon as they arrive: the catalog takes seconds on a cold start, and until it came the
+    // gallery said there were no images yet (B1394).
+    const outputsRequest = getImageOutputs().then((value) => {
+      setImageOutputs(value);
+      return value;
+    });
     const [catalog, outputs, statuses, runtime] = await Promise.allSettled([
       getImageCatalog(),
-      getImageOutputs(),
+      outputsRequest,
       getImageDownloadStatus(),
       getImageRuntime(),
     ]);
@@ -396,7 +402,6 @@ export function useImageState(
       setLatestImageDiscoverResults(catalog.value.latest ?? []);
     }
     setImageCatalogSettled(true);
-    if (outputs.status === "fulfilled") setImageOutputs(outputs.value);
     if (statuses.status === "fulfilled") setActiveImageDownloads(buildDownloadStatusMap(statuses.value));
     if (runtime.status === "fulfilled") {
       setImageRuntimeStatus(runtime.value);

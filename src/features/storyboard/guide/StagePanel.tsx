@@ -2,7 +2,7 @@
  * The stage's one sentence and one button (audit change 1), under the project's navigation row: the stage in view
  * (the one picked on the row, else the current one). The sentence and the action code come from the backend
  * (`guide.stages`); the button opens the tab that does the work, or starts the same batch the Storyboard's run bar
- * would.
+ * would. A button that would only open the tab already open is left out (B1400); the sentence stays.
  */
 import { useTranslation } from "react-i18next";
 import type { StoryboardGuide, StoryboardGuideAction, StoryboardProject } from "../../../types";
@@ -21,9 +21,11 @@ export interface StagePanelProps {
   project: StoryboardProject;
   story: Pick<UseStoryboardResult, "busy" | "batch" | "startBatch" | "resumeBatch">;
   onTab: (tab: ProjectTabId) => void;
+  /** The tab on screen: a button that would only open it again is not shown. */
+  currentTab?: ProjectTabId;
 }
 
-export function StagePanel({ shown, guide, project, story, onTab }: StagePanelProps) {
+export function StagePanel({ shown, guide, project, story, onTab, currentTab }: StagePanelProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
@@ -68,6 +70,9 @@ export function StagePanel({ shown, guide, project, story, onTab }: StagePanelPr
   // A batch button waits while another batch runs or a change is saving; opening a tab never waits.
   const startsWork = destination?.kind === "batch" || destination?.kind === "resume";
   const disabled = startsWork && (story.busy || (destination?.kind === "batch" && running) || noModel !== null);
+  // Open Export on Export, Open the Storyboard on the Storyboard: nothing to do. A button that scrolls to the Song
+  // section still does something on Plan.
+  const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
 
   return (
     <div className={`stage-rail__panel stage-rail__panel--${shown.look}`} aria-live="polite">
@@ -77,7 +82,7 @@ export function StagePanel({ shown, guide, project, story, onTab }: StagePanelPr
         {shown.stage.message}
       </p>
       {noModel ? <p className="muted-text stage-rail__note" role="note">{noModel}</p> : null}
-      {action ? (
+      {action && !opensOpenTab ? (
         <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>

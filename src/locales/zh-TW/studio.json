@@ -2,8 +2,6 @@
   "image": {
     "subtitle": "選擇模型,提示,並迭代已儲存的輸出",
     "savedOutputsLabel": "已儲存的輸出",
-    "promptPanelTitle": "提示詞",
-    "promptPanelSubtitle": "選擇模型,設定寬高比與品質,然後生成至本地圖庫。",
     "recentOutputsTitle": "最近的輸出",
     "prompt": "提示詞",
     "negativePrompt": "反向提示詞",
@@ -29,8 +27,6 @@
     "aspectRatio": "長寬比",
     "qualityPreset": "品質預設",
     "previewLabel": "預覽",
-    "draftOn": "512px · 開",
-    "draftOff": "草稿 @ 512px",
     "diffusionCache": "擴散快取",
     "modal": {
       "cancelling": "取消中...",
@@ -173,7 +169,6 @@
       "gallery": "圖庫"
     },
     "hero": {
-      "currentRuntime": "目前執行環境",
       "placeholder": "選擇影像模型"
     },
     "badges": {
@@ -262,11 +257,8 @@
       "resourceEstimate": "模型約 {model} · 本次執行峰值約 {peak}，總共約 {total}。"
     },
     "recent": {
-      "subtitle": "已儲存 {total} 個生成,顯示最新 {recent} 個",
-      "emptySubtitle": "生成的影像將顯示在此",
       "openGallery": "開啟圖庫",
-      "emptyHint": "這裡還沒有內容。輸入提示詞後按「生成影像」；每張影像都會儲存到圖庫。",
-      "footnote": "此處顯示最新 {recent} 張已儲存影像。開啟影像圖庫以瀏覽全部、依模型篩選,並管理較舊的執行紀錄。"
+      "emptyHint": "這裡還沒有內容。輸入提示詞後按「生成影像」；每張影像都會儲存到圖庫。"
     },
     "aspectRatios": {
       "square": {

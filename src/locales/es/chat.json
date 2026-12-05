@@ -171,10 +171,6 @@
     "latest": "Más reciente"
   },
   "tempChip": {
-    "label": "Temp {value}",
-    "tooltip": "Temperatura: {value} (desde la configuración de lanzamiento)",
-    "overrideTooltip": "Anulación de temperatura: {value} (predeterminado {defaultValue_})",
-    "dialogAriaLabel": "Anulación de temperatura",
     "overrideLabel": "Anular temperatura",
     "reset": "Restablecer",
     "hint": "Más bajo = enfocado. Más alto = creativo. Predeterminado {value} desde la configuración de lanzamiento."
@@ -331,11 +327,7 @@
   },
   "samplerPanel": {
     "label": "Samplers",
-    "openTooltip": "Abrir el panel de samplers",
-    "activeTooltip": "{count, plural, one {# anulación de sampler activa} other {# anulaciones de sampler activas}}",
     "dialogAriaLabel": "Anulaciones de sampler",
-    "headerTitle": "Anulaciones de sampler",
-    "resetAll": "Restablecer todo",
     "resetAllTooltip": "Restablecer todo a los valores por defecto del backend",
     "useBackendDefault": "Usar el valor por defecto del backend",
     "reset": "Restablecer",
@@ -363,7 +355,6 @@
     "panelHint": "Anulaciones por hilo. llama.cpp las aplica todas; mlx-lm usa las que admite (top_p / top_k / min_p) e ignora el resto. Campo vacío = usar el valor por defecto del backend."
   },
   "kvChip": {
-    "clearOverride": "Limpiar anulación KV",
     "revertTooltip": "Volver al valor por defecto de la sesión",
     "dialogAriaLabel": "Estrategia de caché KV",
     "headingTitle": "Caché KV para el siguiente turno",

@@ -4,6 +4,7 @@ import App from "./App";
 import { initI18n } from "./i18n";
 import "katex/dist/katex.min.css";
 import "./styles.css";
+import "./app/phone.css";
 
 // FU-042: bootstrap i18n *before* the first React render so that the
 // initial paint already uses the negotiated locale.  The persisted

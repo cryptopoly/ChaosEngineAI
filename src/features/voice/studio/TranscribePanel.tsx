@@ -347,7 +347,7 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
                   {t("voice.transcribe.hintQueue", { defaultValue: "Record, or drop files here (several at once is fine)." })}{" "}
                   <button type="button" className="link-button" onClick={() => fileInput.current?.click()}>
                     {t("voice.transcribe.chooseFiles", { defaultValue: "Choose files" })}
-                  </button>
+                  </button>{" "}
                   <small className="muted-text voice-drop__types">
                     {t("voice.transcribe.fileTypes", { defaultValue: "WAV, MP3, M4A, FLAC, OGG, MP4, MOV and more" })}
                   </small>

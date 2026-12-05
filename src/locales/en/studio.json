@@ -2,8 +2,6 @@
   "image": {
     "subtitle": "Choose a model, prompt it, and iterate on saved outputs",
     "savedOutputsLabel": "saved outputs",
-    "promptPanelTitle": "Prompt",
-    "promptPanelSubtitle": "Choose a model, set the aspect ratio and quality, then generate into the local gallery.",
     "recentOutputsTitle": "Recent Outputs",
     "prompt": "Prompt",
     "negativePrompt": "Negative prompt",
@@ -29,8 +27,6 @@
     "aspectRatio": "Aspect Ratio",
     "qualityPreset": "Quality Preset",
     "previewLabel": "Preview",
-    "draftOn": "512px · on",
-    "draftOff": "Draft @ 512px",
     "diffusionCache": "Diffusion cache",
     "modal": {
       "cancelling": "Cancelling...",
@@ -173,7 +169,6 @@
       "gallery": "Gallery"
     },
     "hero": {
-      "currentRuntime": "Current Runtime",
       "placeholder": "Select an image model"
     },
     "badges": {
@@ -262,11 +257,8 @@
       "resourceEstimate": "Model ≈ {model} · this run peak ≈ {peak} of ~{total} total."
     },
     "recent": {
-      "subtitle": "{recent} newest of {total} saved generations",
-      "emptySubtitle": "Generated images will appear here",
       "openGallery": "Open Gallery",
-      "emptyHint": "Nothing here yet. Write a prompt and press Generate image; every image is saved to the Gallery.",
-      "footnote": "Showing the newest {recent} saved images here. Open Image Gallery to browse everything, filter by model, and manage older runs."
+      "emptyHint": "Nothing here yet. Write a prompt and press Generate image; every image is saved to the Gallery."
     },
     "aspectRatios": {
       "square": {

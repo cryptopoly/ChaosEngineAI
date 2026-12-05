@@ -228,7 +228,7 @@ export function ProjectShell({ projectId, tab, backendOnline, deps, onBack, onTa
                 />
               ) : null
             }
-            stagePanel={shown && project && guide ? <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} /> : null}
+            stagePanel={shown && project && guide ? <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab} /> : null}
           />
           <div className="project-shell__panel" role="tabpanel" id={`project-panel-${tab}`} aria-labelledby={selected ? navItemId(selected) : undefined}>
             {body}

@@ -2,8 +2,6 @@
   "image": {
     "subtitle": "모델을 선택하고 프롬프트하고 저장된 출력을 반복하세요",
     "savedOutputsLabel": "저장된 출력",
-    "promptPanelTitle": "프롬프트",
-    "promptPanelSubtitle": "모델을 선택하고 종횡비와 품질을 설정한 다음 로컬 갤러리로 생성합니다.",
     "recentOutputsTitle": "최근 출력",
     "prompt": "프롬프트",
     "negativePrompt": "네거티브 프롬프트",
@@ -29,8 +27,6 @@
     "aspectRatio": "종횡비",
     "qualityPreset": "품질 프리셋",
     "previewLabel": "미리보기",
-    "draftOn": "512px · 켜짐",
-    "draftOff": "초안 @ 512px",
     "diffusionCache": "디퓨전 캐시",
     "modal": {
       "cancelling": "취소 중...",
@@ -173,7 +169,6 @@
       "gallery": "갤러리"
     },
     "hero": {
-      "currentRuntime": "현재 런타임",
       "placeholder": "이미지 모델을 선택하세요"
     },
     "badges": {
@@ -262,11 +257,8 @@
       "resourceEstimate": "모델 ≈ {model} · 이번 실행 최대치 ≈ {peak} / 전체 약 {total}."
     },
     "recent": {
-      "subtitle": "{total}개의 저장된 생성물 중 최신 {recent}개",
-      "emptySubtitle": "생성된 이미지가 여기에 나타납니다",
       "openGallery": "갤러리 열기",
-      "emptyHint": "아직 아무것도 없습니다. 프롬프트를 작성하고 이미지 생성을 누르세요. 모든 이미지는 갤러리에 저장됩니다.",
-      "footnote": "여기에 최신 {recent}개의 저장된 이미지를 표시 중. 이미지 갤러리를 열어 모든 항목을 둘러보고 모델로 필터링하고 이전 실행을 관리하세요."
+      "emptyHint": "아직 아무것도 없습니다. 프롬프트를 작성하고 이미지 생성을 누르세요. 모든 이미지는 갤러리에 저장됩니다."
     },
     "aspectRatios": {
       "square": {

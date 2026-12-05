@@ -72,8 +72,9 @@ export function LipSyncAudioPicker({
         <>
           <div className="lip-sync-picker__row">
             <label>
-              <span>{t("videoStudio.lipSync.start", { defaultValue: "Start in the vocal (s)" })}</span>
+              <span className="eyebrow">{t("videoStudio.lipSync.start", { defaultValue: "Start in the vocal (s)" })}</span>
               <input
+                className="text-input"
                 type="number"
                 min={0}
                 max={3600}
@@ -96,8 +97,9 @@ export function LipSyncAudioPicker({
               <span>{t("videoStudio.lipSync.singing", { defaultValue: "Sung vocal" })}</span>
             </label>
             <label>
-              <span>{t("videoStudio.lipSync.takes", { defaultValue: "Takes" })}</span>
+              <span className="eyebrow">{t("videoStudio.lipSync.takes", { defaultValue: "Takes" })}</span>
               <select
+                className="text-input"
                 value={value.takes == null ? "" : String(value.takes)}
                 disabled={disabled}
                 onChange={(event) => set({ takes: event.target.value ? Number(event.target.value) : null })}

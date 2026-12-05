@@ -171,10 +171,6 @@
     "latest": "最新"
   },
   "tempChip": {
-    "label": "温度 {value}",
-    "tooltip": "温度:{value}(来自启动设置)",
-    "overrideTooltip": "温度覆盖:{value}(默认 {defaultValue_})",
-    "dialogAriaLabel": "温度覆盖",
     "overrideLabel": "覆盖温度",
     "reset": "重置",
     "hint": "较低 = 聚焦。较高 = 富有创造性。来自启动设置的默认值 {value}。"
@@ -331,11 +327,7 @@
   },
   "samplerPanel": {
     "label": "采样器",
-    "openTooltip": "打开采样器面板",
-    "activeTooltip": "{count, plural, other {# 个采样器覆盖已激活}}",
     "dialogAriaLabel": "采样器覆盖",
-    "headerTitle": "采样器覆盖",
-    "resetAll": "全部重置",
     "resetAllTooltip": "全部重置为后端默认值",
     "useBackendDefault": "使用后端默认值",
     "reset": "重置",
@@ -363,7 +355,6 @@
     "panelHint": "针对每个线程的覆盖设置。llama.cpp 会全部应用；mlx-lm 仅使用其支持的项（top_p / top_k / min_p），其余忽略。留空 = 使用后端默认值。"
   },
   "kvChip": {
-    "clearOverride": "清除 KV 覆盖",
     "revertTooltip": "恢复到会话默认值",
     "dialogAriaLabel": "KV 缓存策略",
     "headingTitle": "下一轮的 KV 缓存",

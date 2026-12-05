@@ -1,0 +1,7 @@
+/* A phone: Baseline and Optimized side by side were about 110 px wide each, so a longer word (a translation) ran over
+   the next figure or out of its box. They stack instead, the strategy label between them. */
+@media (max-width: 600px) {
+  .perf-preview .perf-preview__compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

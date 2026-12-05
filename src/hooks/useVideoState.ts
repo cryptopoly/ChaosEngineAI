@@ -476,11 +476,16 @@ export function useVideoState(
 
   // ── Data fetching ───────────────────────────────────────────
   async function refreshVideoData() {
+    // The outputs show as soon as they arrive, not after the slower catalog (B1394, as in the image gallery).
+    const outputsRequest = getVideoOutputs().then((value) => {
+      setVideoOutputs(value);
+      return value;
+    });
     const [catalog, statuses, runtime, outputs, mlxVideo, gpuBundle] = await Promise.allSettled([
       getVideoCatalog(),
       getVideoDownloadStatus(),
       getVideoRuntime(),
-      getVideoOutputs(),
+      outputsRequest,
       // mlx-video probe is self-gating on the backend (returns
       // realGenerationAvailable=false with "Apple Silicon only" message
       // off-platform). Bundling it in the Promise.allSettled keeps the
@@ -505,9 +510,6 @@ export function useVideoState(
       setVideoRuntimeStatus(runtime.value);
     } else if (failures.length > 0) {
       setVideoRuntimeStatus(videoRuntimeErrorStatus(failures[0].reason));
-    }
-    if (outputs.status === "fulfilled") {
-      setVideoOutputs(outputs.value);
     }
     if (mlxVideo.status === "fulfilled") {
       setMlxVideoStatus(mlxVideo.value);

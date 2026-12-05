@@ -4,7 +4,8 @@ interface SliderFieldProps {
   min: number;
   max: number;
   step: number;
-  ticks?: Array<{ value: number; label: string }>;
+  /** `minor` ticks hide on a phone, where they would run into their neighbour. */
+  ticks?: Array<{ value: number; label: string; minor?: boolean }>;
   formatValue?: (v: number) => string;
   onChange: (value: number) => void;
 }
@@ -32,7 +33,7 @@ export function SliderField(props: SliderFieldProps) {
           {props.ticks.map((tick) => (
             <span
               key={tick.value}
-              className={`slider-tick${tick.value === props.value ? " slider-tick--active" : ""}`}
+              className={`slider-tick${tick.value === props.value ? " slider-tick--active" : ""}${tick.minor ? " slider-tick--minor" : ""}`}
               style={{ left: `${((tick.value - props.min) / (props.max - props.min)) * 100}%` }}
             >
               {tick.label}

@@ -215,7 +215,6 @@ export function ChatComposerSettings({
               resetLabel={t("composer.settings.resetTemperature", { defaultValue: "Reset temperature to the launch setting" })}
             >
               <TemperatureChip
-                inline
                 defaultValue={defaultTemperature}
                 override={temperatureOverride}
                 onChange={onTemperatureOverrideChange}
@@ -230,7 +229,7 @@ export function ChatComposerSettings({
               onReset={() => onSamplerOverridesChange({})}
               resetLabel={t("samplerPanel.resetAllTooltip", { defaultValue: "Reset all to backend defaults" })}
             >
-              <SamplerPanel inline overrides={samplerOverrides} onChange={onSamplerOverridesChange} disabled={disabled} />
+              <SamplerPanel overrides={samplerOverrides} onChange={onSamplerOverridesChange} disabled={disabled} />
             </Disclosure>
             <Disclosure
               id="chat-kv"
@@ -241,7 +240,6 @@ export function ChatComposerSettings({
               resetLabel={t("kvChip.revertTooltip", { defaultValue: "Revert to session default" })}
             >
               <KvStrategyChip
-                inline
                 override={kvStrategyOverride}
                 defaultStrategy={defaultCacheStrategy}
                 defaultBits={defaultCacheBits}

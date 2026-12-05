@@ -4006,49 +4006,6 @@ select.text-input {
 }
 
 /* Temperature chip in composer */
-.temp-chip {
-  position: relative;
-  display: inline-block;
-}
-
-.temp-chip__trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  padding: 4px 8px;
-  font-variant-numeric: tabular-nums;
-}
-
-.temp-chip__trigger--overridden {
-  color: var(--accent-strong);
-  border-color: var(--accent-strong);
-}
-
-.temp-chip__dot {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  background: var(--accent-strong);
-  border-radius: 50%;
-}
-
-.temp-chip__popover {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  z-index: 25;
-  width: 240px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .temp-chip__label {
   display: flex;
   flex-direction: column;
@@ -5918,6 +5875,10 @@ select.text-input {
   display: flex;
   align-items: center;
   gap: 6px;
+  /* The speed label wraps under the figure in a narrow column (a phone) instead of running out of it. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
 }
 
 /* Compact perf-preview overrides for modal context */
@@ -6016,7 +5977,11 @@ select.text-input {
 
 .cache-strategy-card-select {
   flex: 1;
+  /* Lets the name and badge wrap in a narrow card (a phone) instead of pushing the info button out of it: the badge
+     goes under the name when both do not fit (a longer translation), rather than over it. */
+  min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
@@ -6057,6 +6022,8 @@ select.text-input {
 /* Role tag next to a strategy name (e.g. TurboQuant = "Memory saver"). Muted
    and sentence-case so it reads as a description, unlike the status badge. */
 .cache-strategy-role {
+  /* An inline block, so a narrow card (a phone) can put it on the line under the name. */
+  display: inline-block;
   margin-left: 8px;
   padding: 1px 6px;
   border-radius: 4px;
@@ -9399,82 +9366,6 @@ tr.accelerator-card-row.accelerator-card-incompatible {
 }
 
 /* Sampler panel (Phase 2.2) */
-.sampler-panel {
-  position: relative;
-  display: inline-block;
-}
-
-.sampler-panel__trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  padding: 4px 8px;
-}
-
-.sampler-panel__trigger--overridden {
-  color: var(--accent-strong);
-  border-color: var(--accent-strong);
-}
-
-.sampler-panel__badge {
-  display: inline-block;
-  background: var(--accent-strong);
-  color: var(--background, #0a0d11);
-  font-size: 10px;
-  font-weight: 600;
-  border-radius: 8px;
-  padding: 1px 5px;
-  margin-left: 2px;
-}
-
-.sampler-panel__popover {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  z-index: 25;
-  width: 320px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-.sampler-panel__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 6px;
-  margin-bottom: 4px;
-}
-
-.sampler-panel__clear {
-  background: transparent;
-  border: 1px solid var(--border-control);
-  color: var(--muted);
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.sampler-panel__clear:hover:not(:disabled) {
-  color: var(--text);
-  border-color: var(--accent-strong);
-}
-
-.sampler-panel__clear:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 .sampler-row {
   display: flex;
   flex-direction: column;
@@ -9808,61 +9699,6 @@ tr.accelerator-card-row.accelerator-card-incompatible {
 }
 
 /* KV strategy chip (Phase 3.2) */
-.kv-chip {
-  position: relative;
-  display: inline-block;
-}
-
-.kv-chip__trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  padding: 4px 8px;
-}
-
-.kv-chip__trigger--active {
-  color: var(--accent-strong);
-  border-color: var(--accent-strong);
-  background: rgba(59, 130, 246, 0.08);
-}
-
-.kv-chip__clear {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--muted);
-  font-size: 12px;
-  margin-left: 2px;
-  cursor: pointer;
-}
-
-.kv-chip__clear:hover {
-  background: rgba(248, 113, 113, 0.2);
-  color: #fca5a5;
-}
-
-.kv-chip__popover {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  z-index: 25;
-  min-width: 280px;
-  max-width: 340px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 .kv-chip__heading {
   display: flex;
   flex-direction: column;
@@ -9949,22 +9785,6 @@ tr.accelerator-card-row.accelerator-card-incompatible {
   background: rgba(59, 130, 246, 0.18);
   border-color: var(--accent-strong);
   color: var(--accent-strong);
-}
-
-.kv-chip__reset {
-  background: transparent;
-  border: 1px solid var(--border-control);
-  color: var(--muted);
-  font-size: 11px;
-  padding: 4px 8px;
-  margin-top: 4px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.kv-chip__reset:hover {
-  color: var(--text);
 }
 
 /* Capability badges (Phase 2.11) */
@@ -17192,7 +17012,7 @@ select.music-library__select {
    needs (an iPad measured every tab). A coarse pointer gets 44 px targets on screen (the shell's UI scale zooms CSS
    pixels, hence the division); a mouse keeps the compact sizes. */
 @media (pointer: coarse) {
-  .project-shell :is(.primary-button, .secondary-button, .icon-button, .project-shell__tab, .project-shell__back,
+  .project-shell :is(.primary-button, .secondary-button, .icon-button, .project-shell__back,
       .plan-chip, .preset-pill, .takes-strip__take),
   .project-shell select {
     min-height: calc(44px / var(--ui-scale, 1));

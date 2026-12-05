@@ -6,7 +6,7 @@
  * attached. Without the guide the row names the tabs instead. The stage's sentence and button (`StagePanel`) sit
  * under the row, inside the same landmark.
  */
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardStageId } from "../../../types";
 import type { ProjectTabId } from "../projectRoute";
@@ -90,6 +90,18 @@ export function StageRail({ items, selected, onSelect, castCount = 0, staleCount
     onSelect(items[next]);
     requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`#${navItemId(items[next])}`)?.focus({ preventScroll: true }));
   }
+
+  // On a phone the row is one line that scrolls sideways (B1402): keep the open item in view, centred. Only the row
+  // scrolls; the page does not move. A row that fits (every wider window) is left alone.
+  useEffect(() => {
+    const box = list.current;
+    if (!box || box.scrollWidth <= box.clientWidth + 1) return;
+    const item = box.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!item) return;
+    const boxRect = box.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    box.scrollLeft += itemRect.left - boxRect.left - (boxRect.width - itemRect.width) / 2;
+  }, [selected?.key]);
 
   return (
     <nav className="stage-rail" aria-label={t("guide.label", { defaultValue: "Stages of the film" })}>

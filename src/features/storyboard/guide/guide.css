@@ -1,5 +1,6 @@
 /* The project's navigation row (D0178: Overview, the stages of the stage rail, Cast) and the Board's "More" menu
-   (audit change 12). The row wraps instead of scrolling, so every stage stays in sight at any width. */
+   (audit change 12). The row wraps instead of scrolling, so every stage stays in sight; on a phone it is one line
+   that scrolls sideways instead (B1402, `projectNav.css`). */
 .stage-rail {
   display: flex;
   flex-direction: column;

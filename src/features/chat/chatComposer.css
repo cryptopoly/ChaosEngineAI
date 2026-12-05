@@ -1,0 +1,183 @@
+/* D0177: the composer row (model, thinking, one Settings button) and its two popovers. The popovers are fixed to
+   the window above the composer's button row (composerPopover.ts sets left, bottom, the widest and the tallest they
+   may be), so the thread panel does not clip them in a short window. */
+.composer-popover {
+  position: fixed;
+  z-index: 26;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  text-align: left;
+}
+
+/* ---- Model: name (opens Select Model) and details ---- */
+.composer-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.composer-model__split {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.composer-model__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: min(320px, 60vw);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.composer-model__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-model__state,
+.composer-model__next {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.composer-model__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.composer-model__dot--ready {
+  background: var(--success, #4ade80);
+}
+
+.composer-model__details {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 8px;
+  padding-right: 8px;
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.composer-model__popover {
+  width: 380px;
+  overflow-y: auto;
+}
+
+.composer-model__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.composer-model__head strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.composer-model__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.composer-model__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- Settings ---- */
+.chat-settings__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-settings__changed {
+  padding: 1px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent-strong);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+/* No overflow on the popover itself: the Prompts and Keep going panels open over it and may be taller. */
+.chat-settings__popover {
+  width: 440px;
+}
+
+.chat-settings__switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-settings__slot {
+  display: contents;
+}
+
+.chat-settings__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.chat-settings__switches {
+  flex: none;
+}
+
+.chat-settings__sections .temp-chip__inline,
+.chat-settings__sections .sampler-panel__fields,
+.chat-settings__sections .kv-chip__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The two panels that open from a button inside Settings cover the popover from its lower left corner. On a phone
+   the Prompts panel stays the bottom sheet it already was. */
+.chat-settings__popover .keep-going {
+  position: static;
+}
+
+.chat-settings__popover .keep-going-panel {
+  left: 0;
+  right: auto;
+  bottom: 0;
+  width: 100%;
+}
+
+@media (min-width: 641px) {
+  .chat-settings__popover .chat-prompts {
+    position: static;
+  }
+
+  .chat-settings__popover .chat-prompts__panel {
+    left: 0;
+    right: auto;
+    bottom: 0;
+    width: 100%;
+  }
+}

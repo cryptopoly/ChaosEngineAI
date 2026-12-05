@@ -1,27 +1,25 @@
-import { useRef, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { ComposerMicButton } from "../voice/ComposerMicButton";
-import { KvStrategyChip } from "../../components/KvStrategyChip";
-import { SamplerPanel } from "../../components/SamplerPanel";
-import { TemperatureChip } from "../../components/TemperatureChip";
-import type { ChatSession, ChatThinkingMode, LaunchPreferences, ModelCapabilities, SamplerOverrides, SystemStats, WarmModel } from "../../types";
-import { MidThreadSwapMenu } from "./MidThreadSwapMenu";
+import type { ChatSession, ChatThinkingMode, LaunchPreferences, ModelCapabilities, SamplerOverrides, SystemStats } from "../../types";
 import type { KvStrategyOverride } from "./kvStrategyOverride";
 import type { SlashCommand } from "./slashCommands";
 import { ChatComposerDflashHint } from "./ChatComposerDflashHint";
 import { ChatKeepGoing } from "./ChatKeepGoing";
-import { ChatSkillsSwitch } from "./ChatSkillsSwitch";
+import { ChatComposerSettings } from "./ChatComposerSettings";
+import { ChatComposerThinking } from "./ChatComposerThinking";
+import "./chatComposer.css";
 import { PaperclipIcon } from "../../components/icons/ActionIcons";
 
 /**
  * Phase 2.1: extracted from ChatTab.tsx. The composer area — image
- * previews, slash-command popover, textarea, attach / thinking effort /
- * tools / send / stop buttons, plus the per-thread temperature chip.
+ * previews, slash-command popover, textarea, and one row of controls:
+ * attach, the model (D0177: its name opens Select Model), thinking
+ * level, one Settings button (temperature, samplers, KV cache, tools,
+ * Studio, Keep going, prompts) and Send / Stop.
  *
- * Slash-menu state and the temperature override are owned by the
- * parent (ChatTab) so the data flow stays unidirectional and so other
- * consumers (e.g. the upcoming compare view) can reuse the chip
- * without re-implementing the localStorage glue.
+ * Slash-menu state and the per-thread overrides are owned by the
+ * parent (ChatTab) so the data flow stays unidirectional.
  */
 export type ReasoningEffortLevel = "low" | "medium" | "high";
 
@@ -70,9 +68,6 @@ export interface ChatComposerProps {
   onCreateSession?: () => void | string | Promise<void | string>;
   chatBusySessionId: string | null;
   activeChat: ChatSession | undefined;
-  warmModels: WarmModel[];
-  oneTurnOverride: WarmModel | null;
-  onOneTurnOverrideChange: (warm: WarmModel | null) => void;
   launchSettings: LaunchPreferences;
   temperatureOverride: number | null;
   samplerOverrides: SamplerOverrides;
@@ -111,8 +106,12 @@ export interface ChatComposerProps {
   loadedModelName?: string | null;
   onInstallPackage?: (pipPackage: string) => void;
   installingPackage?: string | null;
-  /** D-87: the Prompts panel (the prompt library), first in the right-hand group. */
+  /** D-87: the Prompts panel (the prompt library); its button sits in the Settings popover. */
   promptsControl?: ReactNode;
+  /** A system prompt from the Prompts panel is in use (counts on the Settings button). */
+  systemPromptActive?: boolean;
+  /** D0177: the model's name and details, after the attach button. */
+  modelControl?: ReactNode;
 }
 
 export function ChatComposer({
@@ -131,9 +130,6 @@ export function ChatComposer({
   onCreateSession,
   chatBusySessionId,
   activeChat,
-  warmModels,
-  oneTurnOverride,
-  onOneTurnOverrideChange,
   launchSettings,
   temperatureOverride,
   samplerOverrides,
@@ -164,6 +160,8 @@ export function ChatComposer({
   onInstallPackage,
   installingPackage,
   promptsControl,
+  systemPromptActive = false,
+  modelControl,
 }: ChatComposerProps) {
   // FU-042: chat surface uses the ``chat`` namespace for prompt /
   // affordance copy, falling back to literal English when a key isn't
@@ -172,6 +170,8 @@ export function ChatComposer({
   const { t } = useTranslation("chat");
   // The dictated draft, for auto-send (the draft prop updates a render later).
   const dictatedRef = useRef("");
+  // Where Keep going's button goes while the Settings popover is open (null while it is closed).
+  const [keepGoingSlot, setKeepGoingSlot] = useState<HTMLElement | null>(null);
   // Phase 2.11: when capabilities are known, hide affordances the loaded
   // model can't honour. When capabilities are absent (unknown model or
   // freshly downloaded HF entry without a catalog mapping) all
@@ -244,7 +244,7 @@ export function ChatComposer({
                   defaultValue: "Type a message... (Enter to send, Shift+Enter for new line, / for commands)",
                 })
               : t("composer.placeholderNoModel", {
-                  defaultValue: "Load a model first: click Select Model above, or Load Model.",
+                  defaultValue: "Load a model first: click Select Model below.",
                 })
           }
           rows={3}
@@ -338,144 +338,46 @@ export function ChatComposer({
               <PaperclipIcon />
             </label>
           ) : null}
+          {modelControl}
           {showThinkingControl ? (
-          <div
-            className="composer-mode-control"
-            title={t("thinkingMode.tooltip", {
-              defaultValue:
-                "Choose how much reasoning the model performs before answering. Off = direct answers; Low / Medium / High = increasing reasoning depth for capable models.",
-            })}
-          >
-            <span className="composer-mode-label">
-              {t("thinkingMode.label", { defaultValue: "Thinking" })}
-            </span>
-            <div
-              className="thread-mode-toggle composer-thinking-toggle"
-              role="group"
-              aria-label={t("thinkingMode.label", { defaultValue: "Thinking mode" })}
-            >
-              <button
-                type="button"
-                className={`thread-mode-button${thinkingMode === "off" ? " thread-mode-button--active" : ""}`}
-                disabled={chatBusySessionId === activeChat?.id}
-                onClick={handleEffortOff}
-                title={t("thinkingMode.offTooltip", { defaultValue: "No reasoning — model answers directly" })}
-              >
-                {t("thinkingMode.off", { defaultValue: "Off" })}
-              </button>
-              <button
-                type="button"
-                className={`thread-mode-button${thinkingMode === "auto" && reasoningEffort === "low" ? " thread-mode-button--active" : ""}`}
-                disabled={chatBusySessionId === activeChat?.id}
-                onClick={() => handleEffortChange("low")}
-                title={t("thinkingMode.lowTooltip", { defaultValue: "Brief reasoning" })}
-              >
-                {t("thinkingMode.low", { defaultValue: "Low" })}
-              </button>
-              <button
-                type="button"
-                className={`thread-mode-button${thinkingMode === "auto" && reasoningEffort === "medium" ? " thread-mode-button--active" : ""}`}
-                disabled={chatBusySessionId === activeChat?.id}
-                onClick={() => handleEffortChange("medium")}
-                title={t("thinkingMode.mediumTooltip", { defaultValue: "Default reasoning depth" })}
-              >
-                {t("thinkingMode.medium", { defaultValue: "Med" })}
-              </button>
-              <button
-                type="button"
-                className={`thread-mode-button${thinkingMode === "auto" && reasoningEffort === "high" ? " thread-mode-button--active" : ""}`}
-                disabled={chatBusySessionId === activeChat?.id}
-                onClick={() => handleEffortChange("high")}
-                title={t("thinkingMode.highTooltip", { defaultValue: "Extended reasoning" })}
-              >
-                {t("thinkingMode.high", { defaultValue: "High" })}
-              </button>
-            </div>
-          </div>
+            <ChatComposerThinking
+              thinkingMode={thinkingMode}
+              reasoningEffort={reasoningEffort}
+              disabled={chatBusySessionId === activeChat?.id}
+              handleEffortOff={handleEffortOff}
+              handleEffortChange={handleEffortChange}
+            />
           ) : null}
-          <TemperatureChip
-            defaultValue={launchSettings.temperature}
-            override={temperatureOverride}
-            onChange={onTemperatureOverrideChange}
+          <ChatComposerSettings
+            sessionId={activeChat?.id}
             disabled={chatBusySessionId === activeChat?.id}
+            showTools={showToolsToggle}
+            enableTools={enableTools}
+            onToggleTools={onToggleTools}
+            studioTools={studioTools}
+            onToggleStudioTools={onToggleStudioTools}
+            defaultTemperature={launchSettings.temperature}
+            temperatureOverride={temperatureOverride}
+            onTemperatureOverrideChange={onTemperatureOverrideChange}
+            samplerOverrides={samplerOverrides}
+            onSamplerOverridesChange={onSamplerOverridesChange}
+            kvStrategyOverride={kvStrategyOverride}
+            onKvStrategyOverrideChange={onKvStrategyOverrideChange}
+            defaultCacheStrategy={activeChat?.cacheStrategy ?? launchSettings.cacheStrategy}
+            defaultCacheBits={activeChat?.cacheBits ?? launchSettings.cacheBits}
+            availableCacheStrategies={availableCacheStrategies}
+            loadedModelEngine={loadedModelEngine}
+            promptsControl={promptsControl}
+            systemPromptActive={systemPromptActive}
+            keepGoingSlotRef={setKeepGoingSlot}
           />
-          <SamplerPanel
-            overrides={samplerOverrides}
-            onChange={onSamplerOverridesChange}
-            disabled={chatBusySessionId === activeChat?.id}
-          />
-          <KvStrategyChip
-            override={kvStrategyOverride}
-            defaultStrategy={activeChat?.cacheStrategy ?? launchSettings.cacheStrategy}
-            defaultBits={activeChat?.cacheBits ?? launchSettings.cacheBits}
-            availableStrategies={availableCacheStrategies}
-            engine={loadedModelEngine}
-            onChange={onKvStrategyOverrideChange}
-            disabled={chatBusySessionId === activeChat?.id}
-          />
-          <MidThreadSwapMenu
-            warmModels={warmModels}
-            sessionModelRef={activeChat?.modelRef ?? undefined}
-            overrideRef={oneTurnOverride?.ref ?? null}
-            onSelect={onOneTurnOverrideChange}
-            disabled={chatBusySessionId === activeChat?.id}
-          />
-          {showToolsToggle ? (
-            <button
-              className={`secondary-button${enableTools ? " active-toggle" : ""}`}
-              type="button"
-              onClick={() => onToggleTools(!enableTools)}
-              title={
-                enableTools
-                  ? t("tools.enabledTooltip", {
-                      defaultValue: "Tools enabled (web search, code, calculator, file reader)",
-                    })
-                  : t("tools.enableTooltip", { defaultValue: "Enable agent tools" })
-              }
-              style={{
-                background: enableTools ? "#1e3a5f" : undefined,
-                borderColor: enableTools ? "#3b82f6" : undefined,
-                color: enableTools ? "#8fb4ff" : undefined,
-                fontSize: 12,
-                padding: "4px 10px",
-              }}
-            >
-              {enableTools
-                ? t("tools.toggleOn", { defaultValue: "Tools ON" })
-                : t("tools.toggleLabel", { defaultValue: "Tools" })}
-            </button>
-          ) : null}
-          {showToolsToggle && onToggleStudioTools ? (
-            <button
-              className={`secondary-button composer-studio-toggle${studioTools ? " active-toggle" : ""}`}
-              type="button"
-              role="switch"
-              aria-checked={studioTools}
-              onClick={() => onToggleStudioTools(!studioTools)}
-              title={
-                studioTools
-                  ? t("studioChat.switch.onTooltip", {
-                      defaultValue: "Studio tools on: the model can plan images, video, speech and music. Nothing renders until you approve the plan.",
-                    })
-                  : t("studioChat.switch.offTooltip", {
-                      defaultValue: "Offer the studio tools (images, video, speech, music, Storyboard) to this model",
-                    })
-              }
-            >
-              {studioTools
-                ? t("studioChat.switch.on", { defaultValue: "Studio ON" })
-                : t("studioChat.switch.label", { defaultValue: "Studio" })}
-            </button>
-          ) : null}
-          {showToolsToggle ? <ChatSkillsSwitch sessionId={activeChat?.id} /> : null}
           {showToolsToggle ? (
             <ChatKeepGoing sessionId={activeChat?.id} studioTools={studioTools}
               messageCount={activeChat?.messages?.length ?? 0} ownStreaming={ownStreaming} onRefresh={(id) => void onRefreshWorkspace?.(id)}
-              onCreateSession={onCreateSession} />
+              onCreateSession={onCreateSession} toggleSlot={keepGoingSlot} />
           ) : null}
         </div>
         <div className="composer-button-group composer-button-group--right">
-          {promptsControl}
           <ComposerMicButton
             disabled={chatBusySessionId === activeChat?.id}
             onTranscript={(text) => {
@@ -487,9 +389,11 @@ export function ChatComposer({
               if (canSend) onSendMessage(dictatedRef.current);
             }}
           />
-          <button className="secondary-button" type="button" onClick={onClearDraft}>
-            {t("composer.clear", { defaultValue: "Clear" })}
-          </button>
+          {draftMessage || pendingImages.length > 0 ? (
+            <button className="secondary-button" type="button" onClick={onClearDraft}>
+              {t("composer.clear", { defaultValue: "Clear" })}
+            </button>
+          ) : null}
           {chatBusySessionId !== null ? (
             <button
               className="secondary-button"

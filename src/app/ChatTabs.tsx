@@ -127,6 +127,7 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
       noChatModelsInstalled={libraryChatOptions.length === 0}
       onBrowseDiscover={() => setActiveTab(modelsPageRequest("chat", "available"))}
       onOpenModels={() => setActiveTab(modelsPageRequest("chat", "installed"))}
+      systemPromptActive={Boolean(settings.systemPrompt)}
       composerPromptsControl={
         <ChatPromptsPanel
           backendOnline={backendOnline}

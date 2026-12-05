@@ -5,6 +5,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 vi.mock("../../voice/ComposerMicButton", () => ({ ComposerMicButton: () => null }));
 
 import { ChatComposer, type ChatComposerProps } from "../../chat/ChatComposer";
+import { ChatComposerSettings } from "../../chat/ChatComposerSettings";
 import { ChatPromptsPanel, type ChatPromptsPanelProps } from "../ChatPromptsPanel";
 import {
   applyVariables,
@@ -85,16 +86,30 @@ describe("the composer hosts the Prompts panel", () => {
     return renderToStaticMarkup(<ChatComposer {...props} />);
   }
 
-  it("puts the Prompts button first in the right-hand group, before Clear and Send", () => {
-    const html = composer({
-      promptsControl: (
-        <ChatPromptsPanel backendOnline draftMessage="" onDraftMessageChange={() => undefined} systemPrompt="" onSystemPromptChange={() => undefined} />
-      ),
-    });
-    const right = html.slice(html.indexOf("composer-button-group--right"));
-    expect(right.indexOf("chat-prompts__trigger")).toBeGreaterThan(-1);
-    expect(right.indexOf("chat-prompts__trigger")).toBeLessThan(right.indexOf(">Clear<"));
-    expect(right.indexOf(">Clear<")).toBeLessThan(right.indexOf(">Send<"));
+  // D0177: the Prompts button moved from the right-hand group into the composer's Settings popover.
+  const promptsControl = (
+    <ChatPromptsPanel backendOnline draftMessage="" onDraftMessageChange={() => undefined} systemPrompt="" onSystemPromptChange={() => undefined} />
+  );
+
+  it("puts the Prompts button inside the Settings popover", () => {
+    const noop = () => undefined;
+    const html = renderToStaticMarkup(
+      <ChatComposerSettings
+        sessionId={undefined} disabled={false} showTools enableTools={false} onToggleTools={noop} studioTools={false}
+        defaultTemperature={0.7} temperatureOverride={null} onTemperatureOverrideChange={noop} samplerOverrides={{}}
+        onSamplerOverridesChange={noop} kvStrategyOverride={null} onKvStrategyOverrideChange={noop}
+        defaultCacheStrategy="native" defaultCacheBits={0} availableCacheStrategies={[]}
+        promptsControl={promptsControl} defaultOpen
+      />,
+    );
+    const popover = html.slice(html.indexOf("chat-settings__popover"));
+    expect(popover.indexOf("chat-prompts__trigger")).toBeGreaterThan(-1);
+  });
+
+  it("keeps the Prompts button out of the row while Settings is closed, and counts a system prompt in use", () => {
+    const html = composer({ promptsControl, systemPromptActive: true });
+    expect(html).not.toContain("chat-prompts__trigger");
+    expect(html).toContain("1 changed");
   });
 
   it("renders no Prompts button when none is given", () => {

@@ -1,68 +1,28 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { InfoTooltip } from "../../components/InfoTooltip";
-import type { ChatSession, ModelCapabilities, ModelLoadingState } from "../../types";
+import type { ChatSession } from "../../types";
 import { RagStatusBadge } from "../../components/RagStatusBadge";
 import { downloadExport, type ExportFormat } from "./exportThread";
 import { DocumentIcon } from "../../components/icons/ActionIcons";
 
-const CAPABILITY_BADGES: Array<{
-  flag: keyof ModelCapabilities;
-  id: string;
-  label: string;
-  title: string;
-}> = [
-  { flag: "supportsVision", id: "vision", label: "Vision", title: "Model accepts image input" },
-  { flag: "supportsTools", id: "tools", label: "Tools", title: "Model supports tool / function calling" },
-  { flag: "supportsReasoning", id: "reasoning", label: "Reasoning", title: "Model emits a reasoning trace" },
-  { flag: "supportsCoding", id: "coding", label: "Code", title: "Model is tuned for code generation" },
-  { flag: "supportsAgents", id: "agents", label: "Agents", title: "Model is tuned for multi-step agentic flows" },
-  { flag: "supportsAudio", id: "audio", label: "Audio", title: "Model accepts audio input" },
-  { flag: "supportsVideo", id: "video", label: "Video", title: "Model accepts video input" },
-];
-
 /**
  * Phase 2.1: extracted from ChatTab.tsx. The thread header — title
- * editor, model selector, export menu, runtime summary, document
- * chips, and the optional sidebar-expand toggle (rendered when the
- * sidebar is collapsed). Pure presentation; all mutating actions go
- * through the parent's handlers.
+ * editor, export menu, Call and Voice, document chips, and the optional
+ * sidebar-expand toggle (rendered when the sidebar is collapsed). The
+ * model, its capability chips, Load and Unload moved to the composer
+ * row (ChatModelControl, D0177). Pure presentation; all mutating
+ * actions go through the parent's handlers.
  */
 export interface ChatHeaderProps {
   activeChat: ChatSession | undefined;
   threadTitleDraft: string;
-  activeThreadOptionKey: string | undefined;
-  loadedModelRef: string | undefined;
-  loadedModelCapabilities?: ModelCapabilities | null;
-  serverLoading: ModelLoadingState | null;
-  modelBusyLabel: string | null;
-  busy: boolean;
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
   onThreadTitleDraftChange: (title: string) => void;
   onRenameActiveThread: () => void;
-  onOpenModelSelector: (action: "chat" | "server" | "thread", preselectedKey?: string) => void;
-  onLoadModel: (payload: {
-    modelRef: string;
-    modelName?: string;
-    canonicalRepo?: string | null;
-    source?: string;
-    backend?: string;
-    path?: string;
-    busyLabel?: string;
-    cacheStrategy?: string;
-    cacheBits?: number;
-    fp16Layers?: number;
-    fusedAttention?: boolean;
-    fitModelInMemory?: boolean;
-    contextTokens?: number;
-    speculativeDecoding?: boolean;
-    treeBudget?: number;
-  }) => void;
   onDeleteSessionDocument: (sessionId: string, docId: string) => Promise<void>;
   onRefreshWorkspace: (preferredChatId?: string) => Promise<void>;
   onSetError: (msg: string | null) => void;
-  onUnloadModel: () => void;
   /** Start a voice call; ``callBlockedReason`` explains why it is off. */
   onStartCall?: () => void;
   callBlockedReason?: string | null;
@@ -73,22 +33,13 @@ export interface ChatHeaderProps {
 export function ChatHeader({
   activeChat,
   threadTitleDraft,
-  activeThreadOptionKey,
-  loadedModelRef,
-  loadedModelCapabilities,
-  serverLoading,
-  modelBusyLabel,
-  busy,
   sidebarCollapsed,
   onToggleSidebar,
   onThreadTitleDraftChange,
   onRenameActiveThread,
-  onOpenModelSelector,
-  onLoadModel,
   onDeleteSessionDocument,
   onRefreshWorkspace,
   onSetError,
-  onUnloadModel,
   onStartCall,
   callBlockedReason = null,
   voiceControl = null,
@@ -128,9 +79,6 @@ export function ChatHeader({
           />
         </label>
         <div className="thread-toolbar-actions">
-          <button className="secondary-button" type="button" onClick={() => onOpenModelSelector("chat", activeThreadOptionKey)}>
-            {activeChat?.model ?? t("header.selectModel", { defaultValue: "Select Model" })}
-          </button>
           {activeChat && activeChat.messages.length > 0 ? (
             <details className="thread-export-menu">
               <summary
@@ -164,35 +112,6 @@ export function ChatHeader({
               </div>
             </details>
           ) : null}
-          {activeChat?.modelRef === loadedModelRef && loadedModelCapabilities ? (
-            <span className="capability-badges" aria-label={t("header.modelCapabilities", { defaultValue: "Model capabilities" })}>
-              {CAPABILITY_BADGES.filter((entry) => loadedModelCapabilities[entry.flag]).map((entry) => (
-                <span
-                  key={entry.flag}
-                  className="capability-badge"
-                  title={t(`header.capabilityBadges.${entry.id}.title`, { defaultValue: entry.title })}
-                >
-                  {t(`header.capabilityBadges.${entry.id}.label`, { defaultValue: entry.label })}
-                </span>
-              ))}
-            </span>
-          ) : null}
-          {loadedModelRef || serverLoading || modelBusyLabel ? (
-            <button
-              className="secondary-button"
-              type="button"
-              title={
-                serverLoading || modelBusyLabel
-                  ? t("header.cancelLoadTitle", { defaultValue: "Stop loading and free the memory" })
-                  : t("header.unloadTitle", { defaultValue: "Unload the model and free its memory" })
-              }
-              onClick={onUnloadModel}
-            >
-              {serverLoading || modelBusyLabel
-                ? t("header.cancelLoad", { defaultValue: "Cancel load" })
-                : t("header.unload", { defaultValue: "Unload" })}
-            </button>
-          ) : null}
           {onStartCall ? (
             <button
               className="secondary-button chat-call-button"
@@ -209,70 +128,7 @@ export function ChatHeader({
             </button>
           ) : null}
           {voiceControl}
-          {loadedModelRef && activeChat?.modelRef === loadedModelRef ? (
-            <span className="badge success">{t("header.ready", { defaultValue: "Ready" })}</span>
-          ) : serverLoading ? (
-            <div className="badge accent chat-loading-pill">
-              <span className="busy-dot" />
-              Loading {serverLoading.modelName}... {serverLoading.elapsedSeconds}s
-              {serverLoading.progressPhase ? ` (${serverLoading.progressPhase})` : ""}
-            </div>
-          ) : modelBusyLabel ? (
-            <div className="badge accent chat-loading-pill">
-              <span className="busy-dot" />
-              {modelBusyLabel}
-            </div>
-          ) : activeChat?.modelRef ? (
-            <button
-              className="primary-button action-convert"
-              type="button"
-              disabled={busy}
-              title={t("header.loadChatModel", { defaultValue: "Load this chat's model" })}
-              onClick={() => {
-                if (!activeChat?.modelRef) return;
-                void onLoadModel({
-                  modelRef: activeChat.modelRef,
-                  modelName: activeChat.model,
-                  canonicalRepo: activeChat.canonicalRepo,
-                  source: activeChat.modelSource ?? "library",
-                  backend: activeChat.modelBackend ?? "auto",
-                  path: activeChat.modelPath ?? undefined,
-                  cacheStrategy: activeChat.cacheStrategy ?? undefined,
-                  cacheBits: activeChat.cacheBits ?? undefined,
-                  fp16Layers: activeChat.fp16Layers ?? undefined,
-                  fusedAttention: activeChat.fusedAttention ?? undefined,
-                  fitModelInMemory: activeChat.fitModelInMemory ?? undefined,
-                  contextTokens: activeChat.contextTokens ?? undefined,
-                  speculativeDecoding: activeChat.speculativeDecoding ?? undefined,
-                  treeBudget: activeChat.treeBudget ?? undefined,
-                });
-              }}
-            >
-              {busy
-                ? t("header.loading", { defaultValue: "Loading..." })
-                : t("header.loadModel", { defaultValue: "Load model" })}
-            </button>
-          ) : null}
         </div>
-        {activeChat?.cacheStrategy ? (
-          <div className="thread-runtime-summary">
-            <small>
-              {activeChat.cacheStrategy}
-              {activeChat.cacheBits != null && activeChat.cacheBits > 0
-                ? ` ${activeChat.cacheBits}-bit`
-                : " f16"}
-              {activeChat.contextTokens
-                ? ` · ${activeChat.contextTokens >= 1024 ? `${Math.round(activeChat.contextTokens / 1024)}K` : activeChat.contextTokens} ctx`
-                : ""}
-              {activeChat.speculativeDecoding
-                ? activeChat.treeBudget ? ` · DDTree(${activeChat.treeBudget})` : " · DFlash"
-                : ""}
-              {activeChat.speculativeDecoding && activeChat.dflashDraftModel
-                ? ` (${activeChat.dflashDraftModel.split("/").pop()})`
-                : ""}
-            </small>
-          </div>
-        ) : null}
         {activeChat?.documents && activeChat.documents.length > 0 ? (
           <div className="session-documents">
             {activeChat.documents.map((doc) => (

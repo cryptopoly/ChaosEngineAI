@@ -2,8 +2,6 @@
   "image": {
     "subtitle": "yab yIwIv, QIn yInob, 'ej pollu'ta'bogh mIllogh tIDub",
     "savedOutputsLabel": "pollu'ta'bogh mIllogh",
-    "promptPanelTitle": "QIn",
-    "promptPanelSubtitle": "yab yIwIv, chen patlh je tIchoH, ghIq naDev mIllogh ghomDaq yIchenmoH.",
     "recentOutputsTitle": "qen chenmoHlu'ta'bogh mIllogh",
     "prompt": "QIn",
     "negativePrompt": "QIn Qo'",
@@ -29,8 +27,6 @@
     "aspectRatio": "chen",
     "qualityPreset": "patlh wIv",
     "previewLabel": "legh nung",
-    "draftOn": "512px · chu'lu'",
-    "draftOff": "ghItlh nap @ 512px",
     "diffusionCache": "diffusion cache",
     "modal": {
       "cancelling": "qIllI'...",
@@ -173,7 +169,6 @@
       "gallery": "ghom"
     },
     "hero": {
-      "currentRuntime": "DaH jonta'",
       "placeholder": "mIllogh yab yIwIv"
     },
     "badges": {
@@ -262,11 +257,8 @@
       "resourceEstimate": "yab ≈ {model} · chenmoHghachvam 'aqroS ≈ {peak}, naQ ~{total}."
     },
     "recent": {
-      "subtitle": "pollu'ta'bogh {total} mIlloghvo' {recent} chu'",
-      "emptySubtitle": "naDev narghlI' chenmoHlu'ta'bogh mIllogh",
       "openGallery": "ghom yIpoSmoH",
-      "emptyHint": "QIn yIchenmoH vaj mIllogh wa'DIch pollu'.",
-      "footnote": "naDev pollu'ta'bogh mIllogh chu' {recent} cha'lu'. Hoch Dalegh, yabmo' DawIv, pagh ngo' DaSeH DaneHchugh mIllogh ghom yIpoSmoH."
+      "emptyHint": "QIn yIchenmoH vaj mIllogh wa'DIch pollu'."
     },
     "aspectRatios": {
       "square": {

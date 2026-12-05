@@ -2,8 +2,6 @@
   "image": {
     "subtitle": "Escolha um modelo, faça o prompt e itere sobre as saídas salvas",
     "savedOutputsLabel": "saídas salvas",
-    "promptPanelTitle": "Prompt",
-    "promptPanelSubtitle": "Escolha um modelo, defina a proporção e a qualidade, depois gere para a galeria local.",
     "recentOutputsTitle": "Saídas recentes",
     "prompt": "Prompt",
     "negativePrompt": "Prompt negativo",
@@ -29,8 +27,6 @@
     "aspectRatio": "Proporção",
     "qualityPreset": "Predefinição de qualidade",
     "previewLabel": "Pré-visualização",
-    "draftOn": "512px · ligado",
-    "draftOff": "Rascunho @ 512px",
     "diffusionCache": "Cache de difusão",
     "modal": {
       "cancelling": "Cancelando...",
@@ -173,7 +169,6 @@
       "gallery": "Galeria"
     },
     "hero": {
-      "currentRuntime": "Runtime atual",
       "placeholder": "Selecione um modelo de imagem"
     },
     "badges": {
@@ -262,11 +257,8 @@
       "resourceEstimate": "Modelo ≈ {model} · pico desta execução ≈ {peak} de ~{total} no total."
     },
     "recent": {
-      "subtitle": "{recent} mais recentes de {total} gerações salvas",
-      "emptySubtitle": "As imagens geradas aparecerão aqui",
       "openGallery": "Abrir galeria",
-      "emptyHint": "Nada aqui ainda. Escreva um prompt e pressione Gerar imagem; toda imagem é salva na Galeria.",
-      "footnote": "Mostrando as {recent} imagens salvas mais recentes aqui. Abra a Galeria de imagens para navegar por tudo, filtrar por modelo e gerenciar execuções mais antigas."
+      "emptyHint": "Nada aqui ainda. Escreva um prompt e pressione Gerar imagem; toda imagem é salva na Galeria."
     },
     "aspectRatios": {
       "square": {

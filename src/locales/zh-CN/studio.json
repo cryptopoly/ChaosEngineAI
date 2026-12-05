@@ -2,8 +2,6 @@
   "image": {
     "subtitle": "选择模型,提示,并迭代保存的输出",
     "savedOutputsLabel": "已保存的输出",
-    "promptPanelTitle": "提示词",
-    "promptPanelSubtitle": "选择模型,设置宽高比和质量,然后生成到本地图库。",
     "recentOutputsTitle": "最近的输出",
     "prompt": "提示词",
     "negativePrompt": "反向提示词",
@@ -29,8 +27,6 @@
     "aspectRatio": "纵横比",
     "qualityPreset": "质量预设",
     "previewLabel": "预览",
-    "draftOn": "512px · 开",
-    "draftOff": "草稿 @ 512px",
     "diffusionCache": "扩散缓存",
     "modal": {
       "cancelling": "取消中...",
@@ -173,7 +169,6 @@
       "gallery": "图库"
     },
     "hero": {
-      "currentRuntime": "当前运行时",
       "placeholder": "选择一个图像模型"
     },
     "badges": {
@@ -262,11 +257,8 @@
       "resourceEstimate": "模型约 {model} · 本次运行峰值约 {peak}，总共约 {total}。"
     },
     "recent": {
-      "subtitle": "{total} 个已保存生成中最新的 {recent} 个",
-      "emptySubtitle": "生成的图像将显示在此处",
       "openGallery": "打开图库",
-      "emptyHint": "这里还没有内容。写好提示词并点击“生成图像”;每张图像都会保存到图库。",
-      "footnote": "此处显示最新的 {recent} 张已保存图像。打开图像图库浏览全部、按模型过滤并管理较旧的生成。"
+      "emptyHint": "这里还没有内容。写好提示词并点击“生成图像”;每张图像都会保存到图库。"
     },
     "aspectRatios": {
       "square": {

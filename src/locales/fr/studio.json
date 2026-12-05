@@ -2,8 +2,6 @@
   "image": {
     "subtitle": "Choisissez un modèle, formulez l'invite et itérez sur les sorties enregistrées",
     "savedOutputsLabel": "sorties enregistrées",
-    "promptPanelTitle": "Invite",
-    "promptPanelSubtitle": "Choisissez un modèle, définissez le format et la qualité, puis générez dans la galerie locale.",
     "recentOutputsTitle": "Sorties récentes",
     "prompt": "Invite",
     "negativePrompt": "Invite négative",
@@ -29,8 +27,6 @@
     "aspectRatio": "Format",
     "qualityPreset": "Préréglage de qualité",
     "previewLabel": "Aperçu",
-    "draftOn": "512px · activé",
-    "draftOff": "Brouillon @ 512px",
     "diffusionCache": "Cache de diffusion",
     "modal": {
       "cancelling": "Annulation...",
@@ -173,7 +169,6 @@
       "gallery": "Galerie"
     },
     "hero": {
-      "currentRuntime": "Runtime actuel",
       "placeholder": "Sélectionnez un modèle d'image"
     },
     "badges": {
@@ -262,11 +257,8 @@
       "resourceEstimate": "Modèle ≈ {model} · pic de cette exécution ≈ {peak} sur ~{total} au total."
     },
     "recent": {
-      "subtitle": "{recent} générations sauvegardées les plus récentes sur {total}",
-      "emptySubtitle": "Les images générées apparaîtront ici",
       "openGallery": "Ouvrir la galerie",
-      "emptyHint": "Rien ici pour l'instant. Écrivez un prompt et cliquez sur Générer l'image ; chaque image est enregistrée dans la Galerie.",
-      "footnote": "Affichage des {recent} images sauvegardées les plus récentes ici. Ouvrez la galerie d'images pour tout parcourir, filtrer par modèle et gérer les anciens runs."
+      "emptyHint": "Rien ici pour l'instant. Écrivez un prompt et cliquez sur Générer l'image ; chaque image est enregistrée dans la Galerie."
     },
     "aspectRatios": {
       "square": {

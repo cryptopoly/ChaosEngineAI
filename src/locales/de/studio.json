@@ -2,8 +2,6 @@
   "image": {
     "subtitle": "Modell auswählen, prompten und auf gespeicherten Ausgaben aufbauen",
     "savedOutputsLabel": "gespeicherte Ausgaben",
-    "promptPanelTitle": "Prompt",
-    "promptPanelSubtitle": "Modell auswählen, Seitenverhältnis und Qualität einstellen, dann in die lokale Galerie generieren.",
     "recentOutputsTitle": "Aktuelle Ausgaben",
     "prompt": "Prompt",
     "negativePrompt": "Negativer Prompt",
@@ -29,8 +27,6 @@
     "aspectRatio": "Seitenverhältnis",
     "qualityPreset": "Qualitäts-Preset",
     "previewLabel": "Vorschau",
-    "draftOn": "512px · an",
-    "draftOff": "Entwurf @ 512px",
     "diffusionCache": "Diffusions-Cache",
     "modal": {
       "cancelling": "Wird abgebrochen...",
@@ -173,7 +169,6 @@
       "gallery": "Galerie"
     },
     "hero": {
-      "currentRuntime": "Aktuelle Laufzeit",
       "placeholder": "Bildmodell auswählen"
     },
     "badges": {
@@ -262,11 +257,8 @@
       "resourceEstimate": "Modell ≈ {model} · Spitze dieses Laufs ≈ {peak} von ~{total} gesamt."
     },
     "recent": {
-      "subtitle": "{recent} neueste von {total} gespeicherten Generierungen",
-      "emptySubtitle": "Generierte Bilder erscheinen hier",
       "openGallery": "Galerie öffnen",
-      "emptyHint": "Noch nichts hier. Schreibe einen Prompt und drücke Bild generieren; jedes Bild wird in der Galerie gespeichert.",
-      "footnote": "Hier werden die neuesten {recent} gespeicherten Bilder angezeigt. Öffne die Bildgalerie, um alles zu durchsuchen, nach Modell zu filtern und ältere Läufe zu verwalten."
+      "emptyHint": "Noch nichts hier. Schreibe einen Prompt und drücke Bild generieren; jedes Bild wird in der Galerie gespeichert."
     },
     "aspectRatios": {
       "square": {

@@ -87,7 +87,7 @@
 }
 
 /* An unknown figure is left out (hideUnknown): the last one shown carries no separator dot. */
-.run-estimate__item--last::after {
+.run-estimate__item.run-estimate__item--last::after {
   content: none;
 }
 

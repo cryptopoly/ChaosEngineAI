@@ -205,14 +205,11 @@
     "useEnglish": "Use English"
   },
   "panels": {
-    "mlxConversion": "MLX 변환",
     "mlxConversionSubtitle": "로컬 소스를 준비하고 전후 통계를 비교한 다음 MLX 준비 출력으로 변환합니다.",
     "selectSourceModel": "소스 모델 선택",
     "discoverModels": "모델 둘러보기",
-    "runBenchmark": "벤치마크 실행",
     "runBenchmarkSubtitle": "일관된 벤치마크 실행을 시작하고 이 프로필의 성능을 확인하세요.",
     "selectBenchmarkModel": "벤치마크 모델 선택",
-    "benchmarkHistory": "벤치마크 기록",
     "loraAdapters": "LoRA 어댑터",
     "loraAdaptersFound": "{count, plural, other {어댑터 #개 발견}}",
     "editTemplate": "템플릿 편집",
@@ -275,7 +272,7 @@
     "settings": {
       "port": "포트",
       "lanAccess": "LAN 접근",
-      "requireApiAuthTooltip": "비활성화하면 외부 클라이언트(OpenWebUI, curl, 기타 앱)가 bearer 토큰 없이 /api 및 /v1에 접근할 수 있습니다. 로컬 전용으로 사용하려면 켜두세요.",
+      "requireApiAuthTooltip": "비활성화하면 외부 클라이언트(웹 채팅 프런트엔드, curl, 기타 앱)가 bearer 토큰 없이 /api 및 /v1에 접근할 수 있습니다. 로컬 전용으로 사용하려면 켜두세요.",
       "requireApiToken": "API 토큰 요구",
       "save": "저장"
     },
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "에이전트 접근",
-      "subtitle": "AI 에이전트(Claude Code, Cursor 등)가 여기에서 이미지, 비디오, 음성, 받아쓰기를 만들 수 있게 합니다.",
+      "subtitle": "AI 에이전트(코딩 어시스턴트 또는 다른 MCP 클라이언트)가 여기에서 이미지, 비디오, 음성, 받아쓰기를 만들 수 있게 합니다.",
       "switch": "에이전트가 ChaosEngineAI를 사용하도록 허용",
       "hint": "기본값은 꺼짐입니다. 에이전트는 한 번에 작업 하나만, 이 컴퓨터에서만 실행하며 아래 토큰이 필요합니다. 이미 다운로드한 모델만 사용할 수 있습니다.",
       "claudeCode": "Claude Code",

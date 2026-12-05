@@ -205,14 +205,11 @@
     "useEnglish": "Use English"
   },
   "panels": {
-    "mlxConversion": "Conversión MLX",
     "mlxConversionSubtitle": "Prepara una fuente local, compara las estadísticas antes y después, luego conviértela en una salida lista para MLX.",
     "selectSourceModel": "Seleccionar modelo fuente",
     "discoverModels": "Descubrir modelos",
-    "runBenchmark": "Ejecutar benchmark",
     "runBenchmarkSubtitle": "Inicia una ejecución de benchmark coherente y observa cómo se comporta este perfil.",
     "selectBenchmarkModel": "Seleccionar modelo de benchmark",
-    "benchmarkHistory": "Historial de benchmarks",
     "loraAdapters": "Adaptadores LoRA",
     "loraAdaptersFound": "{count, plural, one {# adaptador encontrado} other {# adaptadores encontrados}}",
     "editTemplate": "Editar plantilla",
@@ -275,7 +272,7 @@
     "settings": {
       "port": "Puerto",
       "lanAccess": "Acceso LAN",
-      "requireApiAuthTooltip": "Desactiva para permitir que clientes externos (OpenWebUI, curl, otras apps) accedan a /api y /v1 sin un token bearer. Déjalo activado para uso solo local.",
+      "requireApiAuthTooltip": "Desactiva para permitir que clientes externos (una interfaz de chat web, curl, otras apps) accedan a /api y /v1 sin un token bearer. Déjalo activado para uso solo local.",
       "requireApiToken": "Requerir token de API",
       "save": "Guardar"
     },
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "Acceso de agentes",
-      "subtitle": "Permite que un agente de IA (Claude Code, Cursor y otros) cree aquí imágenes, video, voz y transcripciones.",
+      "subtitle": "Permite que un agente de IA (un asistente de programación u otro cliente MCP) cree aquí imágenes, video, voz y transcripciones.",
       "switch": "Permitir que los agentes usen ChaosEngineAI",
       "hint": "Desactivado por defecto. Los agentes ejecutan un trabajo a la vez, solo en este equipo, y necesitan el token de abajo. Solo pueden usar modelos que ya hayas descargado.",
       "claudeCode": "Claude Code",

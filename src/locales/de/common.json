@@ -205,14 +205,11 @@
     "useEnglish": "Use English"
   },
   "panels": {
-    "mlxConversion": "MLX-Konvertierung",
     "mlxConversionSubtitle": "Lokale Quelle vorbereiten, Statistiken vor- und nachher vergleichen, dann in eine MLX-fertige Ausgabe konvertieren.",
     "selectSourceModel": "Quellmodell auswählen",
     "discoverModels": "Modelle entdecken",
-    "runBenchmark": "Benchmark ausführen",
     "runBenchmarkSubtitle": "Konsistenten Benchmark-Lauf starten und sehen, wie dieses Profil abschneidet.",
     "selectBenchmarkModel": "Benchmark-Modell auswählen",
-    "benchmarkHistory": "Benchmark-Verlauf",
     "loraAdapters": "LoRA-Adapter",
     "loraAdaptersFound": "{count, plural, one {# Adapter gefunden} other {# Adapter gefunden}}",
     "editTemplate": "Vorlage bearbeiten",
@@ -275,7 +272,7 @@
     "settings": {
       "port": "Port",
       "lanAccess": "LAN-Zugriff",
-      "requireApiAuthTooltip": "Deaktivieren, um externen Clients (OpenWebUI, curl, andere Apps) Zugriff auf /api und /v1 ohne Bearer-Token zu erlauben. An lassen für nur-lokale Nutzung.",
+      "requireApiAuthTooltip": "Deaktivieren, um externen Clients (ein Web-Chat-Frontend, curl, andere Apps) Zugriff auf /api und /v1 ohne Bearer-Token zu erlauben. An lassen für nur-lokale Nutzung.",
       "requireApiToken": "API-Token erfordern",
       "save": "Speichern"
     },
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "Agent-Zugriff",
-      "subtitle": "Lass einen KI-Agenten (Claude Code, Cursor und andere) hier Bilder, Videos, Sprache und Transkripte erstellen.",
+      "subtitle": "Lass einen KI-Agenten (ein Programmierassistent oder ein anderer MCP-Client) hier Bilder, Videos, Sprache und Transkripte erstellen.",
       "switch": "Agenten die Nutzung von ChaosEngineAI erlauben",
       "hint": "Standardmäßig aus. Agenten führen jeweils nur einen Auftrag aus, nur auf diesem Computer, und brauchen das Token unten. Sie können nur Modelle nutzen, die du schon heruntergeladen hast.",
       "claudeCode": "Claude Code",

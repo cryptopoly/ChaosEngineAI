@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "Studio image",
     "subtitle": "Choisissez un modèle, formulez l'invite et itérez sur les sorties enregistrées",
     "savedOutputsLabel": "sorties enregistrées",
     "promptPanelTitle": "Invite",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "Studio vidéo",
     "prompt": "Invite",
     "negativePrompt": "Invite négative",
     "duration": "Durée",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "Téléchargé",
       "download": "Télécharger",
-      "title": "Voice",
       "ttsTitle": "Modèles de parole",
       "ttsNone": "Aucun modèle de parole n'est répertorié.",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "Tout",
       "transcripts": "Transcriptions",
       "speechFilter": "Parole",
-      "title": "Bibliothèque vocale",
       "subtitle": "Vos transcriptions et synthèses vocales, conservées sur cet ordinateur",
       "search": "Rechercher dans les titres et le texte",
       "filter": "Afficher",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "Options",
     "expert": "Expert",
-    "defaults": "Valeurs par défaut du modèle"
+    "defaults": "Valeurs par défaut du modèle",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "Personnalisé",
@@ -1669,7 +1679,6 @@
       "loaded": "Chargé",
       "notInstalled": "Non installé"
     },
-    "title": "Studio musique",
     "studioMode": {
       "label": "Musique ou effets sonores",
       "music": "Musique",
@@ -2792,8 +2801,7 @@
       "newest": "Plus récents d'abord",
       "oldest": "Plus anciens d'abord"
     },
-    "subtitle": "{tracks, plural, one {# morceau} other {# morceaux}} · {sounds, plural, one {# son} other {# sons}} · {size} sur le disque",
-    "title": "Bibliothèque musique"
+    "subtitle": "{tracks, plural, one {# morceau} other {# morceaux}} · {sounds, plural, one {# son} other {# sons}} · {size} sur le disque"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "Statut",
       "statusSummary": "installés d'abord"
     },
-    "title": "Modèles musique",
     "unavailable": "La musique nécessite un Mac Apple Silicon ou un GPU NVIDIA.",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "Nom"
     },
     "sortLabel": "Trier",
-    "title": "Projets",
     "dropHint": "Ou déposez un fichier .chaosfilm ici."
   },
   "projectShell": {

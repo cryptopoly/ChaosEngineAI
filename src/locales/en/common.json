@@ -205,14 +205,11 @@
     "useEnglish": "Use English"
   },
   "panels": {
-    "mlxConversion": "MLX Conversion",
     "mlxConversionSubtitle": "Prepare a local source, compare before and after stats, then convert into an MLX-ready output.",
     "selectSourceModel": "Select Source Model",
     "discoverModels": "Discover Models",
-    "runBenchmark": "Run Benchmark",
     "runBenchmarkSubtitle": "Launch a consistent benchmark run and see how this profile performs.",
     "selectBenchmarkModel": "Select Benchmark Model",
-    "benchmarkHistory": "Benchmark History",
     "loraAdapters": "LoRA Adapters",
     "loraAdaptersFound": "{count, plural, one {# adapter found} other {# adapters found}}",
     "editTemplate": "Edit Template",
@@ -275,7 +272,7 @@
     "settings": {
       "port": "Port",
       "lanAccess": "LAN access",
-      "requireApiAuthTooltip": "Disable to let external clients (OpenWebUI, curl, other apps) hit /api and /v1 without a bearer token. Leave on for local-only use.",
+      "requireApiAuthTooltip": "Disable to let external clients (a web chat front end, curl, other apps) hit /api and /v1 without a bearer token. Leave on for local-only use.",
       "requireApiToken": "Require API token",
       "save": "Save"
     },
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "Agent access",
-      "subtitle": "Let an AI agent (Claude Code, Cursor and others) make images, video, speech and transcripts here.",
+      "subtitle": "Let an AI agent (a coding assistant or another MCP client) make images, video, speech and transcripts here.",
       "switch": "Allow agents to use ChaosEngineAI",
       "hint": "Off by default. Agents run one job at a time, only on this computer, and need the token below. They can only use models you have already downloaded.",
       "claudeCode": "Claude Code",

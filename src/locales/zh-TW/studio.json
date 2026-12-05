@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "影像工作室",
     "subtitle": "選擇模型,提示,並迭代已儲存的輸出",
     "savedOutputsLabel": "已儲存的輸出",
     "promptPanelTitle": "提示詞",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "影片工作室",
     "prompt": "提示詞",
     "negativePrompt": "反向提示詞",
     "duration": "長度",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "已下載",
       "download": "下載",
-      "title": "語音",
       "ttsTitle": "語音模型",
       "ttsNone": "沒有列出任何語音合成模型。",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "全部",
       "transcripts": "逐字稿",
       "speechFilter": "語音",
-      "title": "語音資料庫",
       "subtitle": "你製作的逐字稿和語音，儲存在這台電腦上",
       "search": "搜尋標題和內文",
       "filter": "顯示",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "選項",
     "expert": "專家",
-    "defaults": "模型預設值"
+    "defaults": "模型預設值",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "自訂",
@@ -1669,7 +1679,6 @@
       "loaded": "已載入",
       "notInstalled": "未安裝"
     },
-    "title": "音樂工作室",
     "studioMode": {
       "label": "音樂或音效",
       "music": "音樂",
@@ -2792,8 +2801,7 @@
       "newest": "最新優先",
       "oldest": "最舊優先"
     },
-    "subtitle": "{tracks, plural, other {# 首曲目}} · {sounds, plural, other {# 個音效}} · 磁碟佔用 {size}",
-    "title": "音樂庫"
+    "subtitle": "{tracks, plural, other {# 首曲目}} · {sounds, plural, other {# 個音效}} · 磁碟佔用 {size}"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "狀態",
       "statusSummary": "已安裝的優先"
     },
-    "title": "音樂模型",
     "unavailable": "音樂功能需要 Apple Silicon Mac 或 NVIDIA GPU。",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "名稱"
     },
     "sortLabel": "排序",
-    "title": "專案",
     "dropHint": "或把 .chaosfilm 檔案拖到這裡。"
   },
   "projectShell": {

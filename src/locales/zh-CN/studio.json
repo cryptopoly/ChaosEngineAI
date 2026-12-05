@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "图像工作室",
     "subtitle": "选择模型,提示,并迭代保存的输出",
     "savedOutputsLabel": "已保存的输出",
     "promptPanelTitle": "提示词",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "视频工作室",
     "prompt": "提示词",
     "negativePrompt": "反向提示词",
     "duration": "时长",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "已下载",
       "download": "下载",
-      "title": "语音",
       "ttsTitle": "语音模型",
       "ttsNone": "未列出语音模型。",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "全部",
       "transcripts": "转写稿",
       "speechFilter": "语音",
-      "title": "语音资料库",
       "subtitle": "你制作的转写稿和语音，保存在这台电脑上",
       "search": "搜索标题和正文",
       "filter": "显示",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "选项",
     "expert": "专家",
-    "defaults": "模型默认值"
+    "defaults": "模型默认值",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "自定义",
@@ -1669,7 +1679,6 @@
       "loaded": "已加载",
       "notInstalled": "未安装"
     },
-    "title": "音乐工作室",
     "studioMode": {
       "label": "音乐或音效",
       "music": "音乐",
@@ -2792,8 +2801,7 @@
       "newest": "最新优先",
       "oldest": "最旧优先"
     },
-    "subtitle": "{tracks, plural, other {# 首曲目}} · {sounds, plural, other {# 个音效}} · 磁盘占用 {size}",
-    "title": "音乐库"
+    "subtitle": "{tracks, plural, other {# 首曲目}} · {sounds, plural, other {# 个音效}} · 磁盘占用 {size}"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "状态",
       "statusSummary": "已安装的优先"
     },
-    "title": "音乐模型",
     "unavailable": "音乐功能需要 Apple Silicon Mac 或 NVIDIA GPU。",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "名称"
     },
     "sortLabel": "排序",
-    "title": "项目",
     "dropHint": "或把 .chaosfilm 文件拖到这里。"
   },
   "projectShell": {

@@ -331,7 +331,7 @@ export function ServerOverview({
           </label>
           <label
             className="check-row"
-            title={t("serverTab.settings.requireApiAuthTooltip", { defaultValue: "Disable to let external clients (OpenWebUI, curl, other apps) hit /api and /v1 without a bearer token. Leave on for local-only use." })}
+            title={t("serverTab.settings.requireApiAuthTooltip", { defaultValue: "Disable to let external clients (a web chat front end, curl, other apps) hit /api and /v1 without a bearer token. Leave on for local-only use." })}
           >
             <input
               type="checkbox"

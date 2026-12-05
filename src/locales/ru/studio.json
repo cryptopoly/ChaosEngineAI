@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "Студия изображений",
     "subtitle": "Выберите модель, задайте промпт и итерируйте по сохранённым выводам",
     "savedOutputsLabel": "сохранённых выводов",
     "promptPanelTitle": "Промпт",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "Студия видео",
     "prompt": "Промпт",
     "negativePrompt": "Негативный промпт",
     "duration": "Длительность",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "Загружено",
       "download": "Скачать",
-      "title": "Голос",
       "ttsTitle": "Речевые модели",
       "ttsNone": "Модели речи не показаны.",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "Все",
       "transcripts": "Расшифровки",
       "speechFilter": "Речь",
-      "title": "Голосовая библиотека",
       "subtitle": "Ваши расшифровки и озвучки, хранящиеся на этом компьютере",
       "search": "Поиск по названиям и тексту",
       "filter": "Показать",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "Параметры",
     "expert": "Эксперт",
-    "defaults": "Значения модели по умолчанию"
+    "defaults": "Значения модели по умолчанию",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "Свой",
@@ -1669,7 +1679,6 @@
       "loaded": "Загружено",
       "notInstalled": "Не установлено"
     },
-    "title": "Музыкальная студия",
     "studioMode": {
       "label": "Музыка или звуковые эффекты",
       "music": "Музыка",
@@ -2792,8 +2801,7 @@
       "newest": "Сначала новые",
       "oldest": "Сначала старые"
     },
-    "subtitle": "{tracks, plural, one {# трек} few {# трека} many {# треков} other {# трека}} · {sounds, plural, one {# звук} few {# звука} many {# звуков} other {# звука}} · {size} на диске",
-    "title": "Музыкальная библиотека"
+    "subtitle": "{tracks, plural, one {# трек} few {# трека} many {# треков} other {# трека}} · {sounds, plural, one {# звук} few {# звука} many {# звуков} other {# звука}} · {size} на диске"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "Статус",
       "statusSummary": "сначала установленные"
     },
-    "title": "Музыкальные модели",
     "unavailable": "Для музыки нужен Mac на Apple Silicon или GPU NVIDIA.",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "Название"
     },
     "sortLabel": "Сортировка",
-    "title": "Проекты",
     "dropHint": "Или перетащите сюда файл .chaosfilm."
   },
   "projectShell": {

@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "Bildstudio",
     "subtitle": "Modell auswählen, prompten und auf gespeicherten Ausgaben aufbauen",
     "savedOutputsLabel": "gespeicherte Ausgaben",
     "promptPanelTitle": "Prompt",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "Videostudio",
     "prompt": "Prompt",
     "negativePrompt": "Negativer Prompt",
     "duration": "Dauer",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "Heruntergeladen",
       "download": "Herunterladen",
-      "title": "Voice",
       "ttsTitle": "Sprachmodelle",
       "ttsNone": "Keine Sprachmodelle aufgelistet.",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "Alle",
       "transcripts": "Transkripte",
       "speechFilter": "Sprache",
-      "title": "Sprachbibliothek",
       "subtitle": "Deine Transkripte und Sprachaufnahmen, auf diesem Computer gespeichert",
       "search": "Titel und Text durchsuchen",
       "filter": "Anzeigen",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "Optionen",
     "expert": "Experte",
-    "defaults": "Modell-Standardwerte"
+    "defaults": "Modell-Standardwerte",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "Benutzerdefiniert",
@@ -1669,7 +1679,6 @@
       "loaded": "Geladen",
       "notInstalled": "Nicht installiert"
     },
-    "title": "Musikstudio",
     "studioMode": {
       "label": "Musik oder Soundeffekte",
       "music": "Musik",
@@ -2792,8 +2801,7 @@
       "newest": "Neueste zuerst",
       "oldest": "Älteste zuerst"
     },
-    "subtitle": "{tracks, plural, one {# Track} other {# Tracks}} · {sounds, plural, one {# Sound} other {# Sounds}} · {size} auf der Festplatte",
-    "title": "Musikbibliothek"
+    "subtitle": "{tracks, plural, one {# Track} other {# Tracks}} · {sounds, plural, one {# Sound} other {# Sounds}} · {size} auf der Festplatte"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "Status",
       "statusSummary": "installierte zuerst"
     },
-    "title": "Musikmodelle",
     "unavailable": "Musik braucht einen Apple-Silicon-Mac oder eine NVIDIA-GPU.",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "Name"
     },
     "sortLabel": "Sortieren",
-    "title": "Projekte",
     "dropHint": "Oder lege hier eine .chaosfilm-Datei ab."
   },
   "projectShell": {

@@ -82,7 +82,7 @@ export function AgentAccessPanel({ backendOnline, onCopyText }: AgentAccessPanel
     <Panel
       title={t("settingsTab.agentAccess.title", { defaultValue: "Agent access" })}
       subtitle={t("settingsTab.agentAccess.subtitle", {
-        defaultValue: "Let an AI agent (Claude Code, Cursor and others) make images, video, speech and transcripts here.",
+        defaultValue: "Let an AI agent (a coding assistant or another MCP client) make images, video, speech and transcripts here.",
       })}
       className="settings-integrations-panel"
     >

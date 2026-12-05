@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "mIllogh vumpa'",
     "subtitle": "yab yIwIv, QIn yInob, 'ej pollu'ta'bogh mIllogh tIDub",
     "savedOutputsLabel": "pollu'ta'bogh mIllogh",
     "promptPanelTitle": "QIn",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "mIllogh vIH vumpa'",
     "prompt": "QIn",
     "negativePrompt": "QIn Qo'",
     "duration": "poH",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "lI'lu'ta'",
       "download": "yIlI'",
-      "title": "ghogh",
       "ttsTitle": "QIch yab",
       "ttsNone": "QIch yab tetlh chIm.",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "Hoch",
       "transcripts": "ghItlh",
       "speechFilter": "QIch",
-      "title": "ghogh ghom",
       "subtitle": "ghItlh QIch je DachenmoHta'bogh, De'wI'vamDaq pollu'",
       "search": "pong ghItlh je yInej",
       "filter": "yIcha'",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "wIvmey",
     "expert": "po'wI'",
-    "defaults": "yab motlh wIv"
+    "defaults": "yab motlh wIv",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "le'",
@@ -1669,7 +1679,6 @@
       "loaded": "chu'lu'ta'",
       "notInstalled": "jomlu'be'"
     },
-    "title": "QoQ wab vumpa'",
     "studioMode": {
       "label": "QoQ pagh wab",
       "music": "QoQ",
@@ -2792,8 +2801,7 @@
       "newest": "chu' wa'DIch",
       "oldest": "ngo' wa'DIch"
     },
-    "subtitle": "{tracks, plural, other {# bom}} · {sounds, plural, other {# wab}} · {size} pollu'",
-    "title": "QoQ wab ghom"
+    "subtitle": "{tracks, plural, other {# bom}} · {sounds, plural, other {# wab}} · {size} pollu'"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "Dotlh",
       "statusSummary": "jomlu'ta'bogh wa'DIch"
     },
-    "title": "QoQ wab yab",
     "unavailable": null,
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "pong"
     },
     "sortLabel": "mIr",
-    "title": "Qu'",
     "dropHint": "pagh naDev .chaosfilm nav yIlan."
   },
   "projectShell": {

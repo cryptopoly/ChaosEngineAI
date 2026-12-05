@@ -16,7 +16,8 @@
   margin-top: 8px;
 }
 
-/* The Dashboard's rows share the window height; "Start here" takes only the height it needs. */
+/* The Dashboard's rows share the window height; "Start here" takes the height it needs, no more and no less
+   (an `auto` row shrank to nothing on a phone, where the rows do not fit: a panel's minimum height is 0). */
 .content-grid.dashboard-page:has(> .start-here-card) {
-  grid-template-rows: auto;
+  grid-template-rows: max-content;
 }

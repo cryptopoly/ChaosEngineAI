@@ -1217,6 +1217,8 @@
     "emptyState": "没有模型匹配您的搜索。",
     "emptyLibrary": "还没有下载对话模型。请在 对话 > 模型 中下载一个，然后回到这里。",
     "launchSettings": "启动设置",
+    "launchSummaryContext": null,
+    "launchReset": null,
     "cancelButton": "取消",
     "busyConfirm": "仍然加载",
     "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。"

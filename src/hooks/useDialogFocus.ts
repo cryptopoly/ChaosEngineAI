@@ -4,8 +4,9 @@
  */
 import { useEffect, useRef, type RefObject } from "react";
 
+// `summary`: a closed or open <details> group is a Tab stop; left out, Tab from it jumped back to the first control.
 export const DIALOG_FOCUSABLE =
-  'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), details > summary:first-of-type, [tabindex]:not([tabindex="-1"])';
 
 /** Where Tab should land to stay inside a dialog with `count` stops. Null: let the browser move focus. */
 export function trapTabTarget(count: number, index: number, shift: boolean): number | null {

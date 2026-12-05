@@ -106,7 +106,7 @@ test("Chat in a new thread on a local model: its own repo is sent, and a new thr
 
   // A new, empty thread bound to the model is the active one; the older thread is still in the list.
   await expect(page.getByRole("heading", { name: "Chat", exact: true })).toBeVisible();
-  await expect(page.locator(".thread-toolbar-actions > button.secondary-button").first()).toHaveText(LOCAL.name);
+  await expect(page.locator(".composer .composer-model__name")).toHaveText(LOCAL.name);
   await expect(page.locator(".message-bubble")).toHaveCount(0);
   await expect(page.getByText("An older answer")).toHaveCount(0);
   await expect(page.getByText("An older thread")).toBeVisible();

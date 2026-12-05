@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { goTo, openTab, SHOTS_DIR } from "./helpers";
+import { goTo, openChatSettings, openTab, SHOTS_DIR } from "./helpers";
 
 // S-J (v0.10.0 item 1): Chat's plan card. No model runs: the workspace says a tool-capable model is loaded,
 // the chat stream is a scripted stream the test feeds, and the turn, decision and workspace answers are mocked.
@@ -69,8 +69,9 @@ test("a running thread has its first message as title; a refused call shows its 
   await scriptChatStream(page);
   await mockWorkspace(page);
   await goTo(page, "Chat", "Chat");
+  await openChatSettings(page);
   await page.getByRole("switch", { name: "Studio" }).click();
-  await page.locator(".composer textarea").fill("Make the stills for my lighthouse film");
+  await page.locator(".composer-input-wrap textarea").fill("Make the stills for my lighthouse film");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.waitForFunction(() => Boolean((window as unknown as { __studioPush?: unknown }).__studioPush));
   // Still running: the thread list already names it.

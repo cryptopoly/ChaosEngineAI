@@ -1,12 +1,30 @@
 {
   "composer": {
     "placeholderReady": "Type a message... (Enter to send, Shift+Enter for new line, / for commands)",
-    "placeholderNoModel": "Load a model first: click Select Model above, or Load Model.",
+    "placeholderNoModel": "Load a model first: click Select Model below.",
     "send": "Send",
     "stop": "Stop",
     "clear": "Clear",
     "sendDisabledTooltip": "Load a model first to send messages",
-    "sendLoadingTooltip": "Wait for the model to finish loading"
+    "sendLoadingTooltip": "Wait for the model to finish loading",
+    "model": {
+      "change": "Change model",
+      "nextVia": "next: {name}",
+      "details": "Model details",
+      "none": "No model selected",
+      "notLoaded": "Not loaded",
+      "otherLoaded": "Loaded now: {name}"
+    },
+    "settings": {
+      "title": "Settings",
+      "tooltip": "Temperature, samplers, KV cache, tools, Studio, Keep going and prompts",
+      "changed": "{count, plural, one {# changed} other {# changed}}",
+      "dialogLabel": "Chat settings",
+      "temperature": "Temperature",
+      "resetTemperature": "Reset temperature to the launch setting",
+      "samplerDefaults": "Backend defaults",
+      "kvCache": "KV cache"
+    }
   },
   "thinkingMode": {
     "label": "Thinking",
@@ -147,8 +165,7 @@
     "noWarmModels": "No other warm models available. Load a second model from Chat > Models to enable quick swaps."
   },
   "activeThread": {
-    "title": "Active Thread",
-    "subtitle": "Response metadata is collapsed by default, but available per agent turn."
+    "title": "Active Thread"
   },
   "compare": {
     "latest": "Latest"

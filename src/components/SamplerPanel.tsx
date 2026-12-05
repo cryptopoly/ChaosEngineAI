@@ -14,6 +14,19 @@ export interface SamplerPanelProps {
   overrides: SamplerOverrides;
   onChange: (overrides: SamplerOverrides) => void;
   disabled?: boolean;
+  /** Only the fields, for a group inside the composer's Settings (D0177): no button, popover or header of its own. */
+  inline?: boolean;
+}
+
+/** How many sampler values are set. An empty JSON schema box is not an override. */
+export function samplerOverrideCount(overrides: SamplerOverrides): number {
+  return Object.entries(overrides).filter(([key, value]) => {
+    if (value == null) return false;
+    if (key === "jsonSchemaText" && typeof value === "string" && value.trim() === "") {
+      return false;
+    }
+    return true;
+  }).length;
 }
 
 interface NumericInputProps {
@@ -73,7 +86,7 @@ function NumericInput({ label, hint, value, min, max, step, defaultLabel, onChan
   );
 }
 
-export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProps) {
+export function SamplerPanel({ overrides, onChange, disabled, inline }: SamplerPanelProps) {
   const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -89,15 +102,7 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
-  // Treat empty-string jsonSchemaText as "no override" so an empty
-  // textarea doesn't bloat the badge count.
-  const overrideCount = Object.entries(overrides).filter(([key, value]) => {
-    if (value == null) return false;
-    if (key === "jsonSchemaText" && typeof value === "string" && value.trim() === "") {
-      return false;
-    }
-    return true;
-  }).length;
+  const overrideCount = samplerOverrideCount(overrides);
   const hasOverrides = overrideCount > 0;
   const schemaText = overrides.jsonSchemaText ?? "";
   const schemaError = (() => {
@@ -124,8 +129,8 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
   }
 
   return (
-    <div className="sampler-panel" ref={wrapRef}>
-      <button
+    <div className={inline ? "sampler-panel__inline" : "sampler-panel"} ref={wrapRef}>
+      {inline ? null : <button
         type="button"
         className={`secondary-button sampler-panel__trigger${hasOverrides ? " sampler-panel__trigger--overridden" : ""}`}
         onClick={() => setOpen((v) => !v)}
@@ -136,10 +141,14 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
       >
         {t("samplerPanel.label", { defaultValue: "Samplers" })}
         {hasOverrides ? <span className="sampler-panel__badge" aria-hidden="true">{overrideCount}</span> : null}
-      </button>
-      {open ? (
-        <div className="sampler-panel__popover" role="dialog" aria-label={t("samplerPanel.dialogAriaLabel", { defaultValue: "Sampler overrides" })}>
-          <div className="sampler-panel__header">
+      </button>}
+      {open || inline ? (
+        <div
+          className={inline ? "sampler-panel__fields" : "sampler-panel__popover"}
+          role={inline ? "group" : "dialog"}
+          aria-label={t("samplerPanel.dialogAriaLabel", { defaultValue: "Sampler overrides" })}
+        >
+          {inline ? null : <div className="sampler-panel__header">
             <strong>{t("samplerPanel.headerTitle", { defaultValue: "Sampler overrides" })}</strong>
             <button
               type="button"
@@ -150,7 +159,7 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
             >
               {t("samplerPanel.resetAll", { defaultValue: "Reset all" })}
             </button>
-          </div>
+          </div>}
           <NumericInput
             label="top_p"
             hint={t("samplerPanel.hints.topP", { defaultValue: "Nucleus cutoff (lower = focused)" })}

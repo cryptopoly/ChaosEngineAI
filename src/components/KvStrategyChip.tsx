@@ -34,6 +34,8 @@ export interface KvStrategyChipProps {
   engine?: string | null;
   onChange: (override: KvStrategyOverride | null) => void;
   disabled?: boolean;
+  /** Only the strategy list, for a group inside the composer's Settings (D0177): no chip and no popover of its own. */
+  inline?: boolean;
 }
 
 function formatBits(bits: number): string {
@@ -45,6 +47,9 @@ function formatLabel(strategy: string, bits: number): string {
   return `${strategy} ${formatBits(bits)}`;
 }
 
+/** "native f16", "turboquant 3-bit": the label the chip shows. */
+export const kvStrategyLabel = formatLabel;
+
 export function KvStrategyChip({
   override,
   defaultStrategy,
@@ -53,6 +58,7 @@ export function KvStrategyChip({
   engine,
   onChange,
   disabled,
+  inline,
 }: KvStrategyChipProps) {
   const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
@@ -88,8 +94,8 @@ export function KvStrategyChip({
   void availableStrategies?.find((s) => s.id === effectiveStrategy);
 
   return (
-    <div className="kv-chip" ref={wrapRef}>
-      <button
+    <div className={inline ? "kv-chip__inline" : "kv-chip"} ref={wrapRef}>
+      {inline ? null : <button
         type="button"
         className={`secondary-button kv-chip__trigger${isOverridden ? " kv-chip__trigger--active" : ""}`}
         onClick={() => setOpen((v) => !v)}
@@ -122,9 +128,13 @@ export function KvStrategyChip({
             ×
           </span>
         ) : null}
-      </button>
-      {open ? (
-        <div className="kv-chip__popover" role="dialog" aria-label={t("kvChip.dialogAriaLabel", { defaultValue: "KV cache strategy" })}>
+      </button>}
+      {open || inline ? (
+        <div
+          className={inline ? "kv-chip__fields" : "kv-chip__popover"}
+          role={inline ? "group" : "dialog"}
+          aria-label={t("kvChip.dialogAriaLabel", { defaultValue: "KV cache strategy" })}
+        >
           <div className="kv-chip__heading">
             <strong>{t("kvChip.headingTitle", { defaultValue: "KV cache for next turn" })}</strong>
             <small>{t("kvChip.reloadNote", { defaultValue: "Switching reloads the runtime if needed." })}</small>
@@ -166,7 +176,7 @@ export function KvStrategyChip({
                         key={`${strategy.id}-${bits}`}
                         type="button"
                         className={`kv-chip__bits-button${isSelected ? " kv-chip__bits-button--active" : ""}`}
-                        disabled={!strategy.available}
+                        disabled={!strategy.available || (inline && disabled)}
                         onClick={() => {
                           onChange({ strategy: strategy.id, bits });
                           setOpen(false);
@@ -180,7 +190,7 @@ export function KvStrategyChip({
               </div>
             );
           })}
-          {isOverridden ? (
+          {isOverridden && !inline ? (
             <button
               type="button"
               className="kv-chip__reset"

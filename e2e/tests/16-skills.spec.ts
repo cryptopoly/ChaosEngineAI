@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { API_BASE, RUN_HOME, TOKEN, goTo, openApp, openTab, primaryNav, SHOTS_DIR } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, goTo, openChatSettings, openApp, openTab, primaryNav, SHOTS_DIR } from "./helpers";
 
 // D-62: skills import. The import runs against the run's own backend (throwaway HOME) with the sample
 // skill in docs/examples/skills, so the real validation and store are exercised; no model runs. Chat is
@@ -96,7 +96,8 @@ test("import a skill, read its files, switch it on, and the chat sends skills: t
 
   // While the skill is off, Chat has no Skills switch.
   await openTab(page, "Chat", "Chat");
-  await page.locator(".composer textarea").waitFor();
+  await page.locator(".composer-input-wrap textarea").waitFor();
+  await openChatSettings(page);
   await expect(page.getByRole("switch", { name: /^Skills/ })).toHaveCount(0);
 
   await openSkillsSettings(page);
@@ -106,8 +107,9 @@ test("import a skill, read its files, switch it on, and the chat sends skills: t
   await openTab(page, "Chat", "Chat");
   // A new chat gets its id with the first message; the switch is per chat, so send once to make the thread.
   const skills = page.getByRole("switch", { name: "Skills" });
+  await openChatSettings(page);
   if (!(await skills.isVisible())) {
-    await page.locator(".composer textarea").fill("hello");
+    await page.locator(".composer-input-wrap textarea").fill("hello");
     await page.getByRole("button", { name: "Send", exact: true }).click();
     await page.waitForFunction(() => Boolean((window as unknown as { __skillsPayload?: unknown }).__skillsPayload));
     const first = await page.evaluate(() => (window as unknown as { __skillsPayload: Record<string, unknown> }).__skillsPayload);
@@ -115,12 +117,13 @@ test("import a skill, read its files, switch it on, and the chat sends skills: t
     await page.reload();
     await page.locator("aside.sidebar").waitFor();
     await openTab(page, "Chat", "Chat");
+    await openChatSettings(page);
   }
   await expect(skills).toHaveAttribute("aria-checked", "false");
   await skills.click();
   await expect(page.getByRole("switch", { name: "Skills ON" })).toHaveAttribute("aria-checked", "true");
   await page.evaluate(() => { (window as unknown as { __skillsPayload?: unknown }).__skillsPayload = undefined; });
-  await page.locator(".composer textarea").fill("Plan three shots for a coffee advert");
+  await page.locator(".composer-input-wrap textarea").fill("Plan three shots for a coffee advert");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.waitForFunction(() => Boolean((window as unknown as { __skillsPayload?: unknown }).__skillsPayload));
   const payload = await page.evaluate(() => (window as unknown as { __skillsPayload: Record<string, unknown> }).__skillsPayload);

@@ -7,6 +7,7 @@
  * auto-approved" chip (2 hours), which stays as it was when Keep going is off.
  */
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { KeepGoingGrant } from "../../api";
 import type { KeepGoingGpuMode, KeepGoingRun } from "../../types";
@@ -57,11 +58,17 @@ export interface ChatKeepGoingProps {
   onRefresh: (sessionId: string) => void;
   /** A new chat has no id yet: make one so the run can be armed before the brief is sent. */
   onCreateSession?: () => void | string | Promise<void | string>;
+  /**
+   * D0177: where the Keep going button and its start panel go while the composer's Settings popover is open
+   * (null while it is closed). The chips, the Resume panel and the run itself stay here, so a run keeps going
+   * and keeps showing with Settings closed. Left out: the button sits in place, as before.
+   */
+  toggleSlot?: HTMLElement | null;
 }
 
 type Mode = "start" | "resume";
 
-export function ChatKeepGoing({ sessionId, studioTools, messageCount, ownStreaming, onRefresh, onCreateSession }: ChatKeepGoingProps) {
+export function ChatKeepGoing({ sessionId, studioTools, messageCount, ownStreaming, onRefresh, onCreateSession, toggleSlot }: ChatKeepGoingProps) {
   const { t } = useTranslation("chat");
   const controls = useKeepGoing(sessionId, messageCount, ownStreaming, onRefresh);
   const { run } = controls;
@@ -69,6 +76,12 @@ export function ChatKeepGoing({ sessionId, studioTools, messageCount, ownStreami
   const [panel, setPanel] = useState<Mode | null>(null);
   const [dismissed, setDismissed] = useState<string | null>(null);
   const active = isActive(run);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const inSettings = toggleSlot !== undefined;
+  // Settings closed with the start panel open: the panel went with it.
+  useEffect(() => {
+    if (inSettings && !toggleSlot) setPanel((current) => (current === "start" ? null : current));
+  }, [inSettings, toggleSlot]);
 
   // Studio off ends the run (it needs the studio tools).
   const wasStudio = useRef(studioTools);
@@ -80,12 +93,31 @@ export function ChatKeepGoing({ sessionId, studioTools, messageCount, ownStreami
 
   if (!studioTools || (!sessionId && !onCreateSession)) return null;
   const showStopped = run && run.state === "stopped" && dismissed !== run.runId + String(run.stoppedAt);
-  return (
-    <>
-      {(
+  const panelHere = (mode: Mode) => panel === mode || (!inSettings && panel !== null);
+  const panelNode = panel ? (
+    <KeepGoingPanel
+      mode={panel}
+      run={run}
+      busy={controls.busy}
+      onCancel={() => {
+        setPanel(null);
+        toggleRef.current?.focus();
+      }}
+      onSubmit={async (cap, grant, hours, gpuMode) => {
+        if (panel === "start") {
+          const id = sessionId ?? (await onCreateSession?.()) ?? null;
+          if (id) await controls.start(cap, grant, hours, id, gpuMode);
+        }
+        else await controls.resume(grant, hours, cap);
+        setPanel(null);
+      }}
+    />
+  ) : null;
+  const toggleBlock = (
         <div className="keep-going">
           {!active ? (
             <button
+              ref={toggleRef}
               type="button"
               className="secondary-button composer-studio-toggle keep-going__toggle"
               aria-haspopup="dialog"
@@ -99,24 +131,13 @@ export function ChatKeepGoing({ sessionId, studioTools, messageCount, ownStreami
               <span>{t("keepGoing.label", { defaultValue: "Keep going" })}</span>
             </button>
           ) : null}
-          {panel ? (
-            <KeepGoingPanel
-              mode={panel}
-              run={run}
-              busy={controls.busy}
-              onCancel={() => setPanel(null)}
-              onSubmit={async (cap, grant, hours, gpuMode) => {
-                if (panel === "start") {
-                  const id = sessionId ?? (await onCreateSession?.()) ?? null;
-                  if (id) await controls.start(cap, grant, hours, id, gpuMode);
-                }
-                else await controls.resume(grant, hours, cap);
-                setPanel(null);
-              }}
-            />
-          ) : null}
+          {panelHere("start") ? panelNode : null}
         </div>
-      )}
+  );
+  return (
+    <>
+      {!inSettings ? toggleBlock : toggleSlot ? createPortal(toggleBlock, toggleSlot) : null}
+      {inSettings && panel === "resume" ? <div className="keep-going">{panelNode}</div> : null}
       {active && run ? <ActiveChip run={run} busy={controls.busy} onStop={() => void controls.stop()} /> : null}
       {showStopped && run ? (
         <span className="keep-going-chip keep-going-chip--stopped">

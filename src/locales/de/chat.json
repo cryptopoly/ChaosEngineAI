@@ -6,7 +6,25 @@
     "stop": "Stoppen",
     "clear": "Leeren",
     "sendDisabledTooltip": "Erst ein Modell laden, um Nachrichten zu senden",
-    "sendLoadingTooltip": "Warte, bis das Modell fertig geladen ist"
+    "sendLoadingTooltip": "Warte, bis das Modell fertig geladen ist",
+    "model": {
+      "change": null,
+      "nextVia": null,
+      "details": null,
+      "none": null,
+      "notLoaded": null,
+      "otherLoaded": null
+    },
+    "settings": {
+      "title": null,
+      "tooltip": null,
+      "changed": null,
+      "dialogLabel": null,
+      "temperature": null,
+      "resetTemperature": null,
+      "samplerDefaults": null,
+      "kvCache": null
+    }
   },
   "thinkingMode": {
     "label": "Denken",
@@ -147,8 +165,7 @@
     "noWarmModels": "Keine weiteren warmen Modelle verfügbar. Lade ein zweites Modell unter Chat > Modelle, um Quick-Swaps zu aktivieren."
   },
   "activeThread": {
-    "title": "Aktiver Thread",
-    "subtitle": "Antwort-Metadaten sind standardmäßig eingeklappt, aber pro Agentenrunde verfügbar."
+    "title": "Aktiver Thread"
   },
   "compare": {
     "latest": "Neueste"

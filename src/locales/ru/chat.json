@@ -6,7 +6,25 @@
     "stop": "Стоп",
     "clear": "Очистить",
     "sendDisabledTooltip": "Сначала загрузите модель, чтобы отправлять сообщения",
-    "sendLoadingTooltip": "Дождитесь окончания загрузки модели"
+    "sendLoadingTooltip": "Дождитесь окончания загрузки модели",
+    "model": {
+      "change": null,
+      "nextVia": null,
+      "details": null,
+      "none": null,
+      "notLoaded": null,
+      "otherLoaded": null
+    },
+    "settings": {
+      "title": null,
+      "tooltip": null,
+      "changed": null,
+      "dialogLabel": null,
+      "temperature": null,
+      "resetTemperature": null,
+      "samplerDefaults": null,
+      "kvCache": null
+    }
   },
   "thinkingMode": {
     "label": "Размышление",
@@ -147,8 +165,7 @@
     "noWarmModels": "Нет других тёплых моделей. Загрузите вторую модель в «Чат > Модели», чтобы включить быстрое переключение."
   },
   "activeThread": {
-    "title": "Активный поток",
-    "subtitle": "Метаданные ответа свёрнуты по умолчанию, но доступны для каждого хода агента."
+    "title": "Активный поток"
   },
   "compare": {
     "latest": "Последние"

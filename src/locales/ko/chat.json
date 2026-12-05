@@ -6,7 +6,25 @@
     "stop": "중지",
     "clear": "지우기",
     "sendDisabledTooltip": "메시지를 보내려면 먼저 모델을 로드하세요",
-    "sendLoadingTooltip": "모델 로드가 끝날 때까지 기다리세요"
+    "sendLoadingTooltip": "모델 로드가 끝날 때까지 기다리세요",
+    "model": {
+      "change": null,
+      "nextVia": null,
+      "details": null,
+      "none": null,
+      "notLoaded": null,
+      "otherLoaded": null
+    },
+    "settings": {
+      "title": null,
+      "tooltip": null,
+      "changed": null,
+      "dialogLabel": null,
+      "temperature": null,
+      "resetTemperature": null,
+      "samplerDefaults": null,
+      "kvCache": null
+    }
   },
   "thinkingMode": {
     "label": "사고",
@@ -147,8 +165,7 @@
     "noWarmModels": "다른 웜 모델이 없습니다. 빠른 전환을 활성화하려면 채팅 > 모델에서 두 번째 모델을 로드하세요."
   },
   "activeThread": {
-    "title": "활성 스레드",
-    "subtitle": "응답 메타데이터는 기본적으로 접혀 있지만 에이전트 턴마다 확인할 수 있습니다."
+    "title": "활성 스레드"
   },
   "compare": {
     "latest": "최신"

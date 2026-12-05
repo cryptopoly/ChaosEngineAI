@@ -2,8 +2,7 @@ import type { ReactNode, Ref } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
-import type { ChatSession, ChatThinkingMode, ModelCapabilities, ModelLoadingState, LaunchPreferences, SamplerOverrides, SystemStats, WarmModel } from "../../types";
-import { readKvStrategyOverride, writeKvStrategyOverride, type KvStrategyOverride } from "./kvStrategyOverride";
+import type { ChatSession, ChatThinkingMode, ModelCapabilities, ModelLoadingState, LaunchPreferences, SystemStats, WarmModel } from "../../types";
 
 /**
  * Phase 2.12: imported here so the type appears in the ChatTab module
@@ -25,7 +24,8 @@ import type { SendMessageOptions } from "../../hooks/useChat";
 import { ChatComposer } from "./ChatComposer";
 import { BusyAdviceNotice } from "../../components/BusyAdviceNotice";
 import { pickChatAdvice } from "../../components/busyAdvice";
-import { readSamplerOverrides, writeSamplerOverrides } from "./samplerOverrides";
+import { ChatModelControl } from "./ChatModelControl";
+import { useChatThreadOverrides } from "./useChatThreadOverrides";
 import { matchSlashCommands, type SlashCommand, type SlashCommandContext } from "./slashCommands";
 
 /**
@@ -34,9 +34,9 @@ import { matchSlashCommands, type SlashCommand, type SlashCommandContext } from 
  * temperature override, per-thread reasoning effort) and threads it
  * through the four extracted subcomponents:
  *   - ChatSidebar   — session list + search + actions
- *   - ChatHeader    — title editor + model picker + export + runtime
+ *   - ChatHeader    — title editor + export + call and voice
  *   - ChatThread    — message list + reasoning + banners + metrics
- *   - ChatComposer  — textarea + slash menu + thinking + temp + send
+ *   - ChatComposer  — textarea + slash menu + model + thinking + settings + send
  *
  * State that any future Phase 2 feature will need (branching, multi-
  * model compare in-thread, @mentions, etc.) lives here; the children
@@ -144,8 +144,10 @@ export interface ChatTabProps {
   noChatModelsInstalled?: boolean;
   onBrowseDiscover?: () => void;
   onOpenModels?: () => void;
-  /** D-87: the Prompts panel, shown beside the composer's Send button. */
+  /** D-87: the Prompts panel; its button sits in the composer's Settings popover. */
   composerPromptsControl?: ReactNode;
+  /** A system prompt from the Prompts panel is in use (counts on the composer's Settings button). */
+  systemPromptActive?: boolean;
 }
 
 // Avoid an unused-import diagnostic — ChatModelOption is still part of
@@ -214,6 +216,7 @@ export function ChatTab({
   onBrowseDiscover,
   onOpenModels,
   composerPromptsControl,
+  systemPromptActive = false,
 }: ChatTabProps) {
   const { t } = useTranslation("chat");
   const voice = useVoice();
@@ -319,126 +322,17 @@ export function ChatTab({
     }
   }, [slashContext, onDraftMessageChange]);
 
-  // Per-thread temperature override (Phase 1.10). Persisted in
-  // localStorage keyed by session id so the chip survives navigation
-  // between threads. useChat reads the same key when assembling the
-  // stream payload — see readTemperatureOverride() in useChat.ts.
-  const tempOverrideKey = activeChat ? `chat.tempOverride.${activeChat.id}` : null;
-  const [temperatureOverride, setTemperatureOverride] = useState<number | null>(() => {
-    if (!tempOverrideKey || typeof window === "undefined") return null;
-    try {
-      const raw = window.localStorage.getItem(tempOverrideKey);
-      if (raw == null) return null;
-      const parsed = parseFloat(raw);
-      return Number.isFinite(parsed) ? parsed : null;
-    } catch {
-      return null;
-    }
-  });
-  useEffect(() => {
-    if (!tempOverrideKey) {
-      setTemperatureOverride(null);
-      return;
-    }
-    try {
-      const raw = window.localStorage.getItem(tempOverrideKey);
-      if (raw == null) { setTemperatureOverride(null); return; }
-      const parsed = parseFloat(raw);
-      setTemperatureOverride(Number.isFinite(parsed) ? parsed : null);
-    } catch {
-      setTemperatureOverride(null);
-    }
-  }, [tempOverrideKey]);
-  const handleTemperatureOverrideChange = useCallback((value: number | null) => {
-    setTemperatureOverride(value);
-    if (!tempOverrideKey) return;
-    try {
-      if (value == null) {
-        window.localStorage.removeItem(tempOverrideKey);
-      } else {
-        window.localStorage.setItem(tempOverrideKey, String(value));
-      }
-    } catch {
-      // localStorage may be unavailable; override still applies to current render
-    }
-  }, [tempOverrideKey]);
-
-  // Phase 1.12: reasoning effort level (Off | Low | Med | High). Stored
-  // alongside thinkingMode so a session can independently track "Off"
-  // vs Low/Medium/High. useChat reads the same key when assembling
-  // stream payloads.
-  const effortKey = activeChat ? `chat.reasoningEffort.${activeChat.id}` : null;
-  type EffortLevel = "low" | "medium" | "high";
-  const [reasoningEffort, setReasoningEffort] = useState<EffortLevel>(() => {
-    if (!effortKey || typeof window === "undefined") return "medium";
-    try {
-      const raw = window.localStorage.getItem(effortKey);
-      if (raw === "low" || raw === "medium" || raw === "high") return raw;
-    } catch {
-      // ignore
-    }
-    return "medium";
-  });
-  useEffect(() => {
-    if (!effortKey) {
-      setReasoningEffort("medium");
-      return;
-    }
-    try {
-      const raw = window.localStorage.getItem(effortKey);
-      if (raw === "low" || raw === "medium" || raw === "high") setReasoningEffort(raw);
-      else setReasoningEffort("medium");
-    } catch {
-      setReasoningEffort("medium");
-    }
-  }, [effortKey]);
-  const handleEffortChange = useCallback((level: EffortLevel) => {
-    setReasoningEffort(level);
-    if (effortKey) {
-      try {
-        window.localStorage.setItem(effortKey, level);
-      } catch {
-        // ignore
-      }
-    }
-    if (thinkingMode !== "auto") {
-      onThinkingModeChange("auto");
-    }
-  }, [effortKey, thinkingMode, onThinkingModeChange]);
-  const handleEffortOff = useCallback(() => {
-    if (thinkingMode !== "off") {
-      onThinkingModeChange("off");
-    }
-  }, [thinkingMode, onThinkingModeChange]);
-
-  // Phase 2.2: per-thread sampler overrides (top_p, top_k, min_p,
-  // repeat_penalty, seed, mirostat). Persisted to localStorage; read
-  // back when the thread changes. useChat reads the same key when
-  // assembling stream payloads — single source of truth.
-  const [samplerOverrides, setSamplerOverridesState] = useState<SamplerOverrides>(() =>
-    readSamplerOverrides(activeChat?.id),
-  );
-  useEffect(() => {
-    setSamplerOverridesState(readSamplerOverrides(activeChat?.id));
-  }, [activeChat?.id]);
-  const handleSamplerOverridesChange = useCallback((overrides: SamplerOverrides) => {
-    setSamplerOverridesState(overrides);
-    writeSamplerOverrides(activeChat?.id, overrides);
-  }, [activeChat?.id]);
-
-  // Phase 3.2: per-thread KV strategy override. Same persistence shape
-  // as sampler overrides — useChat reads the same key when assembling
-  // the stream payload, so this is the single source of truth.
-  const [kvStrategyOverride, setKvStrategyOverrideState] = useState<KvStrategyOverride | null>(() =>
-    readKvStrategyOverride(activeChat?.id),
-  );
-  useEffect(() => {
-    setKvStrategyOverrideState(readKvStrategyOverride(activeChat?.id));
-  }, [activeChat?.id]);
-  const handleKvStrategyOverrideChange = useCallback((override: KvStrategyOverride | null) => {
-    setKvStrategyOverrideState(override);
-    writeKvStrategyOverride(activeChat?.id, override);
-  }, [activeChat?.id]);
+  const {
+    temperatureOverride,
+    handleTemperatureOverrideChange,
+    reasoningEffort,
+    handleEffortChange,
+    handleEffortOff,
+    samplerOverrides,
+    handleSamplerOverridesChange,
+    kvStrategyOverride,
+    handleKvStrategyOverrideChange,
+  } = useChatThreadOverrides(activeChat, thinkingMode, onThinkingModeChange);
 
   const busyNotice = activeChat
     ? pickChatAdvice(activeChat.id, activeChat.messages, chatBusySessionId === activeChat.id)
@@ -462,30 +356,18 @@ export function ChatTab({
       ) : null}
       <Panel
         title={t("activeThread.title", { defaultValue: "Active Thread" })}
-        subtitle={t("activeThread.subtitle", {
-          defaultValue: "Response metadata is collapsed by default, but available per agent turn.",
-        })}
         className="chat-thread"
       >
         <ChatHeader
           activeChat={activeChat}
           threadTitleDraft={threadTitleDraft}
-          activeThreadOptionKey={activeThreadOptionKey}
-          loadedModelRef={loadedModelRef}
-          loadedModelCapabilities={loadedModelCapabilities ?? null}
-          serverLoading={serverLoading}
-          modelBusyLabel={modelBusyLabel}
-          busy={busy}
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={toggleSidebar}
           onThreadTitleDraftChange={onThreadTitleDraftChange}
           onRenameActiveThread={onRenameActiveThread}
-          onOpenModelSelector={onOpenModelSelector}
-          onLoadModel={onLoadModel}
           onDeleteSessionDocument={onDeleteSessionDocument}
           onRefreshWorkspace={onRefreshWorkspace}
           onSetError={onSetError}
-          onUnloadModel={onUnloadModel}
           onStartCall={() => {
             if (voiceReady) setCallOpen(true);
             else voice.openVoiceModels();
@@ -529,6 +411,26 @@ export function ChatTab({
         ) : null}
         <ChatComposer
           promptsControl={composerPromptsControl}
+          systemPromptActive={systemPromptActive}
+          modelControl={
+            <ChatModelControl
+              activeChat={activeChat}
+              activeThreadOptionKey={activeThreadOptionKey}
+              loadedModelRef={loadedModelRef}
+              loadedModelName={loadedModelName}
+              loadedModelCapabilities={loadedModelCapabilities ?? null}
+              serverLoading={serverLoading}
+              modelBusyLabel={modelBusyLabel}
+              busy={busy}
+              turnBusy={chatBusySessionId === activeChat?.id}
+              warmModels={warmModels}
+              oneTurnOverride={oneTurnOverride}
+              onOneTurnOverrideChange={onOneTurnOverrideChange}
+              onOpenModelSelector={onOpenModelSelector}
+              onLoadModel={onLoadModel}
+              onUnloadModel={onUnloadModel}
+            />
+          }
           draftMessage={draftMessage}
           pendingImages={pendingImages}
           loadedModelRef={loadedModelRef}
@@ -551,9 +453,6 @@ export function ChatTab({
           onKvStrategyOverrideChange={handleKvStrategyOverrideChange}
           availableCacheStrategies={availableCacheStrategies}
           loadedModelEngine={loadedModelEngine ?? null}
-          warmModels={warmModels}
-          oneTurnOverride={oneTurnOverride}
-          onOneTurnOverrideChange={onOneTurnOverrideChange}
           showSlashMenu={showSlashMenu}
           slashMatches={slashMatches}
           slashIndex={slashIndex}

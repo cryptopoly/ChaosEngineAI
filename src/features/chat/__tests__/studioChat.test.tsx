@@ -14,6 +14,7 @@ vi.mock("../../voice/ComposerMicButton", () => ({ ComposerMicButton: () => null 
 
 import { generateChatStream } from "../../../api";
 import { ChatComposer, type ChatComposerProps } from "../ChatComposer";
+import { ChatComposerSettings, chatSettingsChanged, type ChatComposerSettingsProps } from "../ChatComposerSettings";
 import { StudioJobCard } from "../StudioJobCard";
 import { StudioPlanCard } from "../StudioPlanCard";
 import {
@@ -90,20 +91,66 @@ function composer(over: Partial<ChatComposerProps> = {}) {
   return renderToStaticMarkup(<ChatComposer {...props} />);
 }
 
-describe("Studio switch in the composer", () => {
+// D0177: the switch sits in the composer's Settings popover, rendered open here.
+function settings(over: Partial<ChatComposerSettingsProps> = {}) {
+  const noop = () => undefined;
+  const props: ChatComposerSettingsProps = {
+    sessionId: undefined, disabled: false, showTools: true, enableTools: false, onToggleTools: noop, studioTools: false,
+    onToggleStudioTools: noop, defaultTemperature: 0.7, temperatureOverride: null, onTemperatureOverrideChange: noop,
+    samplerOverrides: {}, onSamplerOverridesChange: noop, kvStrategyOverride: null, onKvStrategyOverrideChange: noop,
+    defaultCacheStrategy: "native", defaultCacheBits: 0, availableCacheStrategies: [], defaultOpen: true,
+    ...over,
+  };
+  return renderToStaticMarkup(<ChatComposerSettings {...props} />);
+}
+
+describe("Studio switch in the composer's Settings", () => {
   it("shows off by default and on when set", () => {
-    const off = composer();
+    const off = settings();
     expect(off).toContain('role="switch"');
     expect(off).toContain('aria-checked="false"');
     expect(off).toContain(">Studio<");
-    const on = composer({ studioTools: true });
+    const on = settings({ studioTools: true });
     expect(on).toContain('aria-checked="true"');
     expect(on).toContain("Studio ON");
   });
 
   it("is hidden for a model without tool support", () => {
-    const html = composer({ loadedModelCapabilities: { supportsTools: false, supportsVision: false, supportsReasoning: false } as never });
+    expect(settings({ showTools: false })).not.toContain('role="switch"');
+  });
+
+  it("is reached through one Settings button in the composer row, closed at first", () => {
+    const html = composer();
+    expect(html).toContain("chat-settings__button");
     expect(html).not.toContain('role="switch"');
+    expect(html).not.toContain("chat-settings__changed");
+  });
+});
+
+describe("the Settings button's changed count", () => {
+  it("counts each value that differs from the default", () => {
+    const base = {
+      enableTools: false, studioTools: false, skillsOn: false, temperatureOverride: null, samplerOverrides: {},
+      kvStrategyOverride: null, systemPromptActive: false,
+    };
+    expect(chatSettingsChanged(base)).toBe(0);
+    expect(chatSettingsChanged({
+      ...base, enableTools: true, studioTools: true, temperatureOverride: 0.2, systemPromptActive: true,
+      samplerOverrides: { topP: 0.9, topK: 40, jsonSchemaText: "  " },
+      kvStrategyOverride: { strategy: "turboquant", bits: 3 },
+    })).toBe(7);
+  });
+
+  it("shows on the button", () => {
+    expect(composer({ studioTools: true, temperatureOverride: 0.2 })).toContain("2 changed");
+    expect(settings({ studioTools: true, defaultOpen: false })).toContain("1 changed");
+  });
+
+  it("holds Temperature, Samplers and KV cache as closed groups", () => {
+    const html = settings({ temperatureOverride: 0.2 });
+    for (const id of ["chat-temperature", "chat-samplers", "chat-kv"]) expect(html).toContain(`disclosure-${id}`);
+    expect(html).not.toContain("<details open");
+    expect(html).toContain("disclosure__reset");
   });
 });
 

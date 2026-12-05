@@ -1217,6 +1217,8 @@
     "emptyState": "Aucun modèle ne correspond à votre recherche.",
     "emptyLibrary": "Aucun modèle de discussion n'est encore téléchargé. Téléchargez-en un dans Discussion > Modèles, puis revenez ici.",
     "launchSettings": "Paramètres de lancement",
+    "launchSummaryContext": null,
+    "launchReset": null,
     "cancelButton": "Annuler",
     "busyConfirm": "Charger quand même",
     "previewNeedsModel": "Choisissez un modèle pour voir sa vitesse attendue, sa mémoire et s'il tient."

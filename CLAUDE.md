@@ -21,6 +21,11 @@ Allowed exceptions:
 - **Open-source dependencies we vendor or shell out to** (e.g.
   ``stable-diffusion.cpp``, ``llama.cpp``, ``mlx-video``) — these are
   named libraries we ship as runtime components.
+- **Client programs in setup snippets only** (D0181): the setup text in
+  Settings > Integrations and Server > Connect may name the program a person
+  is connecting to ChaosEngineAI, since the steps need the exact name.
+  Everywhere else (tooltips, labels, help text) describe it by function,
+  e.g. *"a web chat front end"*, *"an editor extension"*.
 
 When describing reference defaults or upstream behaviour, name the
 **model author** (e.g. *"Lightricks reference defaults"*, *"Wan-AI model

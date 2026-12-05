@@ -89,6 +89,11 @@
   color: var(--text);
   text-align: left;
 }
+/* When the window is short the popover scrolls; its groups keep their height instead of being squeezed, which ran the
+   resolution note into the Frame rate heading under it. */
+.project-settings__popover > * {
+  flex-shrink: 0;
+}
 .project-settings__models {
   display: flex;
   flex-wrap: wrap;

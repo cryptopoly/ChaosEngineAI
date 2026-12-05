@@ -26,6 +26,13 @@
 .models-toolbar > .models-availability {
   align-self: center;
 }
+/* A phone with a longer translation: the three options wrap onto two lines, and a pill-shaped frame around two lines
+   curved through them. A radius of about half one line keeps it a pill on one line and a rounded box on two. */
+@media (max-width: 600px) {
+  .models-toolbar > .models-availability {
+    border-radius: 19px;
+  }
+}
 .models-toolbar__filters {
   display: inline-flex;
   align-items: center;

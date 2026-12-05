@@ -108,6 +108,8 @@ export interface AppTabContext {
   fileRevealLabel: string;
   conversionReady: boolean;
   launchCacheLabel: string;
+  /** The loaded model's cache strategy, or the launch setting when nothing is loaded (shown in Settings > Diagnostics). */
+  loadedModelCacheLabel: string;
 
   // Handlers
   handleRevealPath: FileActions["handleRevealPath"];

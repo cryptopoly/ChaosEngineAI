@@ -260,7 +260,6 @@ export function VideoModelsPage({
   onTerritoryGateChanged,
 }: VideoModelsPageProps) {
   const { t } = useTranslation("library");
-  const { t: tCommon } = useTranslation("common");
   const [sortDir, setSortDir] = useState<SortDir>(() => defaultDirFor(sort));
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const longLiveReady = longLiveStatus?.realGenerationAvailable ?? false;
@@ -637,7 +636,6 @@ export function VideoModelsPage({
   return (
     <ModelsPage<VideoModelEntry>
       className="video-models-page"
-      title={tCommon("tabs.videoModels", { defaultValue: "Video Models" })}
       headerActions={
         <button className="primary-button" type="button" onClick={() => onOpenVideoStudio(selectedVideoVariant?.id)}>
           {t("videoDiscover.hero.openStudio", { defaultValue: "Open Studio" })}

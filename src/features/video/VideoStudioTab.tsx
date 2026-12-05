@@ -869,7 +869,6 @@ export function VideoStudioTab({
     <div className="content-grid image-page-grid">
       <RunningElsewhere kind="video" ownRunActive={videoBusy} className="span-2" />
       <Panel
-        title={t("video.title")}
         subtitle={selectedVideoVariant?.name ?? t("videoStudio.subtitle", { defaultValue: "Choose a video model to get started" })}
         className="span-2"
         actions={

@@ -100,7 +100,6 @@ function useClipUrl(artifactId: string | null): string | null {
 
 export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabProps) {
   const { t } = useTranslation("studio");
-  const { t: tCommon } = useTranslation("common");
   const [addon, setAddon] = useState<VideoUpscaleAddonStatus | null>(null);
   const [addonError, setAddonError] = useState<string | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
@@ -446,11 +445,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
 
   return (
     <div className="content-grid image-page-grid">
-      <Panel
-        title={tCommon("tabs.videoUpscale", { defaultValue: "Upscale" })}
-        subtitle={tCommon("tabCaptions.videoUpscale", { defaultValue: "Make a video sharper and bigger" })}
-        className="span-2 video-upscale"
-      >
+      <Panel className="span-2 video-upscale">
         {addonError ? (
           <p className="error-text">
             {t("videoUpscale.statusFailed", { defaultValue: "Could not read the upscaler status: {error}", error: addonError })}

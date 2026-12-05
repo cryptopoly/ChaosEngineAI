@@ -152,7 +152,7 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
   if (!backendOnline || !voiceRuntime) {
     return (
       <div className="content-grid discover-page voice-page">
-        <Panel title={title} className="span-2">
+        <Panel className="span-2">
           <div className="empty-state">
             <p className="muted-text">{t("voice.offline", { defaultValue: "Waiting for the backend…" })}</p>
           </div>
@@ -168,12 +168,8 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
   // Voice always lands here (change 10): before the first install the setup card is the page. The same root and
   // position keep the card (and a model download queued behind the install) mounted when the install finishes.
   if (!voiceRuntime.installed) {
-    // The workspace header leaves the title to the Studio's shell, which is not shown yet: name the page here.
     return (
       <div className="content-grid discover-page voice-page voice-studio-page">
-        <div className="span-2 voice-studio__title">
-          <h2>{title}</h2>
-        </div>
         {setup}
       </div>
     );
@@ -181,7 +177,6 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
 
   const header = (
     <div className="voice-studio__title">
-        <h2>{title}</h2>
         <div className="segmented voice-studio__modes" role="tablist" aria-label={title}>
           {STUDIO_MODES.map((value) => (
             <button

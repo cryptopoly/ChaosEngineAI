@@ -130,6 +130,7 @@ export function SettingsView({ ctx }: { ctx: AppTabContext }) {
   return <SettingsTab
     terms={workspace.settings}
     hostSystem={workspace.system}
+    cacheLabel={ctx.loadedModelCacheLabel}
     settingsDraft={settingsDraft}
     onSettingsDraftChange={setSettingsDraft}
     newDirectoryLabel={newDirectoryLabel}

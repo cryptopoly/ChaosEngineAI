@@ -222,7 +222,6 @@ export function ImageModelsPage({
   onTerritoryGateChanged,
 }: ImageModelsPageProps) {
   const { t } = useTranslation("library");
-  const { t: tCommon } = useTranslation("common");
   const [sortDir, setSortDir] = useState<SortDir>(() => defaultDirFor(sort));
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
@@ -489,7 +488,6 @@ export function ImageModelsPage({
   return (
     <ModelsPage<ImageModelEntry>
       className="image-models-page"
-      title={tCommon("tabs.imageModels", { defaultValue: "Image Models" })}
       headerActions={
         <button className="primary-button" type="button" onClick={() => onOpenImageStudio(selectedImageVariant?.id)}>
           {t("imageDiscover.hero.openStudio", { defaultValue: "Open Studio" })}

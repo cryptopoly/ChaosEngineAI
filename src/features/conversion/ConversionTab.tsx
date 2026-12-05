@@ -184,7 +184,6 @@ export function ConversionTab({
   return (
     <div className="content-grid">
       <Panel
-        title={t("panels.mlxConversion", { defaultValue: "MLX Conversion" })}
         subtitle={t("panels.mlxConversionSubtitle", {
           defaultValue: "Prepare a local source, compare before and after stats, then convert into an MLX-ready output.",
         })}

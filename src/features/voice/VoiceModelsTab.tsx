@@ -37,7 +37,7 @@ export function VoiceModelsTab(props: VoiceModelsTabProps) {
   if (!backendOnline || !voiceRuntime) {
     return (
       <div className="content-grid discover-page voice-page">
-        <Panel title={t("voice.models.title", { defaultValue: "Voice" })} className="span-2">
+        <Panel className="span-2">
           <div className="empty-state">
             <p className="muted-text">{t("voice.offline", { defaultValue: "Waiting for the backend…" })}</p>
           </div>

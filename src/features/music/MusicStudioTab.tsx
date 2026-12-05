@@ -102,7 +102,6 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
   const header = (
     <>
       <div className="music-studio__title">
-        <h2>{t("musicStudio.title", { defaultValue: "Music and Audio Studio" })}</h2>
         {music.soundVariant ? (
           <div className="segmented music-studio__studio-modes" role="group" aria-label={t("musicStudio.studioMode.label", { defaultValue: "Music or sound effects" })}>
             {STUDIO_MODES.map((mode) => (

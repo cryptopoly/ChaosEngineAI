@@ -103,7 +103,6 @@ export function ImageGalleryTab({
   return (
     <div className="content-grid image-page-grid">
       <Panel
-        title={t("tabs.imageGallery")}
         subtitle={imageOutputs.length > 0
           ? tStudio("imageGallery.subtitle.count", {
               defaultValue:

@@ -351,7 +351,6 @@ export function ChatModelsPage({
   recommendedPicks,
 }: ChatModelsPageProps) {
   const { t } = useTranslation("library");
-  const { t: tCommon } = useTranslation("common");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [showAllModels, setShowAllModels] = useState(firstRunListDismissed);
   const [shareNotice, setShareNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -851,7 +850,6 @@ export function ChatModelsPage({
   return (
     <ModelsPage<ChatModelEntry>
       className="chat-models-page"
-      title={tCommon("tabs.chatModels", { defaultValue: "Chat Models" })}
       subtitle={(counts) =>
         t("models.chat.subtitle", {
           defaultValue:

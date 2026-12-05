@@ -44,6 +44,8 @@ export interface ImageStudioRuntimeBannerProps {
   nativeBackends?: NativeBackendStatus;
   /** Host description; the CUDA boosters hide on hosts without an NVIDIA GPU. */
   hostSystem?: Pick<SystemStats, "platform" | "arch" | "gpuVramTotalGb">;
+  /** The Studio shows the boosters under Expert instead (D0175). */
+  hideBoosters?: boolean;
 }
 
 
@@ -69,6 +71,7 @@ export function ImageStudioRuntimeBanner(props: ImageStudioRuntimeBannerProps) {
     onInstallImageRuntime,
     nativeBackends,
     hostSystem,
+    hideBoosters,
   } = props;
 
   return (
@@ -189,7 +192,7 @@ export function ImageStudioRuntimeBanner(props: ImageStudioRuntimeBannerProps) {
         * (SD1.5 / SDXL / non-DiT) or when real generation isn't
         * available yet (no point installing FLUX accelerators on a
         * box that can't even run FLUX). */}
-      {imageRuntimeStatus.realGenerationAvailable ? (
+      {imageRuntimeStatus.realGenerationAvailable && !hideBoosters ? (
         <MediaStudioBoosters
           selectedVariant={selectedImageVariant}
           nativeBackends={nativeBackends}

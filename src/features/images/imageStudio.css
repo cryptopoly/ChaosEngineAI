@@ -1,0 +1,85 @@
+/* Image Studio on the split StudioShell (D0173 to D0175). The shell, status line, disclosure and result area
+   rules are in components/studio/studio.css; this file holds what only Image Studio needs. */
+
+/* The form's slots stack in one column; the shell's own header and preset rows are laid out for a title bar. */
+.studio-shell[data-studio="image"] .studio-shell__header,
+.studio-shell[data-studio="image"] .studio-shell__presets {
+  display: block;
+}
+.studio-shell[data-studio="image"] .image-runtime-callout {
+  margin-top: 0;
+}
+.studio-shell[data-studio="image"] .prompt-area {
+  min-height: 104px;
+}
+
+.image-studio__shape {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.image-studio__shape .control-stack {
+  gap: 6px;
+}
+.image-studio__segments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.image-studio__segments .segment {
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.image-studio__segments .segment:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.image-studio__more {
+  color: var(--muted-strong);
+}
+.image-studio__size-now {
+  margin-left: 4px;
+  font-size: 0.82rem;
+}
+.image-studio__note,
+.image-studio__not-ready {
+  margin: 0;
+  font-size: 0.82rem;
+}
+.image-studio__not-ready {
+  margin-top: 6px;
+}
+
+/* Expert: the recommendation is one line with its button, not a box of its own. */
+.image-studio__recommended {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.image-studio__recommended p {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+/* In the narrow form column three number fields in a row cut their labels. */
+.studio-shell[data-studio="image"] .image-field-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.image-studio__details-line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.image-studio__result-note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+}
+.image-studio__result-note p {
+  margin: 0;
+}

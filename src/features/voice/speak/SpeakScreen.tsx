@@ -7,7 +7,6 @@ import type { TabId, VoiceEntry } from "../../../types";
 import { useVoice } from "../VoiceContext";
 import { joinWavs, splitSpeech, type SpeechPart } from "../studio/speech";
 import { requestLibraryFilter } from "../libraryVoice";
-import { unsupportedModelText } from "../models/voiceModelsLogic";
 import { describeVoiceError, type VoiceErrorView } from "../voiceErrorText";
 import { SpeakResultRow, type SpeakOutput } from "./SpeakResultRow";
 import { VoicePicker } from "./VoicePicker";
@@ -15,14 +14,11 @@ import { VoiceCanLine, VoiceRow } from "./VoiceRow";
 import {
   MAX_REQUEST_CHARS,
   MAX_SPEAK_CHARS,
-  STYLE_CHIPS,
   addRecent,
   canGenerate,
   cloneRequestText,
-  costLabel,
   cloneTextTooLong,
   defaultLanguage,
-  downloadSizeGb,
   errorTarget,
   ffmpegLimits,
   insertTag,
@@ -37,9 +33,11 @@ import {
   voiceAbilities,
   voiceControls,
 } from "./speakLogic";
-import { GuidanceSlider, LanguageAndExpression, SpeakError, StyleGapNote, TagChips } from "./SpeakControls";
+import { LanguageAndExpression, SpeakError, TagChips } from "./SpeakControls";
+import { SpeakAdvanced } from "./SpeakAdvanced";
+import { SpeakModelLine } from "./SpeakModelLine";
+import { SpeakStyle } from "./SpeakStyle";
 import { InstallVoiceCard } from "./InstallVoiceCard";
-import { useCostText } from "./costText";
 import type { VoiceCatalog } from "./useVoiceCatalog";
 import { useVoiceSample } from "./useVoiceSample";
 import { speakQueueLineKey, useSpeakQueue } from "./speakQueue";
@@ -50,15 +48,6 @@ function base64ToBytes(data: string): Uint8Array<ArrayBuffer> {
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
   return bytes;
 }
-
-const CHIP_LABELS: Record<string, string> = {
-  neutral: "Neutral",
-  angry: "Angry",
-  sad: "Sad",
-  excited: "Excited",
-  whisper: "Whisper",
-  calm: "Calm",
-};
 
 /** Speak: pick a voice, say how it should sound, and make the audio. One screen for every voice. */
 export function SpeakScreen({
@@ -104,7 +93,6 @@ export function SpeakScreen({
   const cancelRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
   const sample = useVoiceSample(speed);
-  const costs = useCostText();
 
   useEffect(() => () => clipsRef.current.forEach((clip) => URL.revokeObjectURL(clip.url)), []);
 
@@ -334,61 +322,16 @@ export function SpeakScreen({
 
         <TagChips controls={controls} onInsert={addTag} />
 
-        <div className="voice-speak__style">
-          {styleInfo.enabled ? (
-            <>
-              <label className="voice-settings__field">
-                <span>{designing ? t("voice.speak.describe", { defaultValue: "Describe the voice" }) : t("voice.speak.style", { defaultValue: "Style" })}</span>
-                <textarea
-                  className="text-input voice-textarea voice-speak__style-box"
-                  value={style}
-                  maxLength={500}
-                  onChange={(e) => setStyle(e.target.value)}
-                  placeholder={
-                    designing
-                      ? t("voice.speak.describePlaceholder", { defaultValue: "A warm woman in her thirties, calm and clear, speaking at an easy pace." })
-                      : t("voice.speak.stylePlaceholderFree", { defaultValue: "Tone, pace, accent, in your own words. For example: a tired, gentle bedtime voice, slow, slight Irish accent." })
-                  }
-                />
-              </label>
-              {!designing ? (
-                <div className="voice-speak__chips" role="group" aria-label={t("voice.speak.styleChips", { defaultValue: "Style shortcuts" })}>
-                  {STYLE_CHIPS.map((chip) => (
-                    <button
-                      key={chip.id}
-                      type="button"
-                      className={`voice-speak__chip${style === chip.instruction && chip.instruction !== "" ? " voice-speak__chip--on" : ""}`}
-                      onClick={() => setStyle(chip.instruction)}
-                    >
-                      {t(`voice.speak.chips.${chip.id}`, { defaultValue: CHIP_LABELS[chip.id] })}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </>
-          ) : gap ? (
-            <StyleGapNote
-              gap={gap}
-              onDownload={(key) => void catalog.download(key)}
-              onChoose={() => setPicking(true)}
-              sizeGb={gap.model ? downloadSizeGb(gap.model) : 0}
-            />
-          ) : null}
-          {designing ? (
-            <p className="muted-text voice-speak__hint">
-              {t("voice.speak.describeHint", {
-                defaultValue: "Say the age, gender, pitch, tone, accent and pace. The voice changes on every run; set a seed under Advanced to keep it.",
-              })}
-            </p>
-          ) : null}
-          {steered ? (
-            <p className="muted-text voice-speak__hint">
-              {t("voice.speak.steeredNote", {
-                defaultValue: "VoxCPM2 can follow a style for a cloned voice; with a style it keeps a little less of the likeness. Leave it empty for the closest match.",
-              })}
-            </p>
-          ) : null}
-        </div>
+        <SpeakStyle
+          enabled={styleInfo.enabled}
+          designing={designing}
+          steered={steered}
+          style={style}
+          onStyle={setStyle}
+          gap={gap}
+          onDownload={(key) => void catalog.download(key)}
+          onChoose={() => setPicking(true)}
+        />
 
         <LanguageAndExpression
           controls={controls}
@@ -421,73 +364,28 @@ export function SpeakScreen({
           </p>
         )}
 
-        <details className="voice-speak__advanced">
-          <summary>{t("voice.speak.advanced", { defaultValue: "Advanced" })}</summary>
-          <label className="voice-settings__field">
-            <span>
-              {t("voice.speak.pitch", { defaultValue: "Pitch" })} ({requestPitch > 0 ? "+" : ""}
-              {requestPitch})
-            </span>
-            <input
-              type="range"
-              min={-12}
-              max={12}
-              step={1}
-              value={requestPitch}
-              disabled={!limits.pitch}
-              aria-describedby={limits.pitch ? undefined : "voice-speak-pitch-reason"}
-              onChange={(e) => setPitch(parseInt(e.target.value, 10))}
-            />
-          </label>
-          {limits.pitch ? null : (
-            <p id="voice-speak-pitch-reason" className="muted-text voice-speak__hint">
-              {t("voice.speak.pitchNeedsFfmpeg", { defaultValue: "Pitch needs ffmpeg, which is not installed. Install it from Settings." })}
-            </p>
-          )}
-          <label className="voice-settings__field">
-            <span>{t("voice.speak.seed", { defaultValue: "Seed (leave empty for a different take each time)" })}</span>
-            <input
-              type="number"
-              className="text-input"
-              min={0}
-              max={2147483647}
-              value={seed}
-              onChange={(e) => setSeed(e.target.value)}
-            />
-          </label>
-          <GuidanceSlider range={controls.guidance} value={chosenGuidance} onChange={setGuidance} />
-        </details>
+        <SpeakAdvanced
+          pitch={requestPitch}
+          pitchEnabled={limits.pitch}
+          onPitch={setPitch}
+          seed={seed}
+          onSeed={setSeed}
+          guidance={{ range: controls.guidance, value: chosenGuidance, changed: guidance !== null && guidance !== controls.guidance?.default }}
+          onGuidance={setGuidance}
+          onReset={() => {
+            setPitch(0);
+            setSeed("");
+            setGuidance(null);
+          }}
+        />
 
-        <p className="muted-text voice-speak__model" aria-live="polite">
-          {voice == null
-            ? ""
-            : note.model == null && voice.kind === "builtin"
-              ? t("voice.speak.modelKokoroCost", { defaultValue: "Runs with Kokoro, {detail}.", detail: costs.detail(costLabel(null)) })
-              : note.model
-                ? note.model.installed
-                  ? t("voice.speak.modelReadyCost", { defaultValue: "Runs with {name}: {detail}.", name: note.model.name, detail: costs.detail(costLabel(note.model)) })
-                  : note.downloading
-                    ? note.model.download.phase === "watermark"
-                      ? t("voice.clone.installingWatermark", { defaultValue: "Installing the watermark component…" })
-                      : t("voice.speak.modelDownloading", { defaultValue: "Downloading {name}…", name: note.model.name })
-                    : !note.model.supported
-                      ? `${note.model.name}: ${unsupportedModelText(note.model, runtime)}`
-                      : `${t("voice.speak.modelNeeds", { defaultValue: "Needs {name} ({gb} GB), not downloaded yet.", name: note.model.name, gb: note.model.sizeGb })} ${t("voice.speak.modelNeedsCost", { defaultValue: "Once downloaded: {detail}.", detail: costs.detail(costLabel(note.model)) })}`
-                : (voice.needs ?? "")}{" "}
-          {note.model && note.model.supported && !note.model.installed && !note.downloading ? (
-            <button type="button" className="secondary-button" onClick={() => void catalog.download(note.model!.key)}>
-              {t("voice.models.download", { defaultValue: "Download" })}
-            </button>
-          ) : null}
-          {voice && onTabChange ? (
-            <>
-              {" "}
-              <button type="button" className="link-button" onClick={() => onTabChange("voice-models")}>
-                {t("voice.speak.manageInModels", { defaultValue: "Manage in Models" })}
-              </button>
-            </>
-          ) : null}
-        </p>
+        <SpeakModelLine
+          voice={voice}
+          note={note}
+          runtime={runtime}
+          onDownload={(key) => void catalog.download(key)}
+          onManage={onTabChange ? () => onTabChange("voice-models") : undefined}
+        />
 
         {shortSample && note.model ? (
           <p className="voice-error" role="alert">

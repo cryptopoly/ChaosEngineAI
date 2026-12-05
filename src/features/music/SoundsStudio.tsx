@@ -1,38 +1,32 @@
 /**
  * Music Studio > Sounds: describe a sound, pick a length (1 s up to the selected model's maximum: 11 s for Small,
- * 47 s for the full 1.0 model), press Make sound. The default view is the description, the length pills and
- * slider, a Loop switch and one action; the run estimate sits above the action; variations and seed are in
- * Options. Sounds come from Stable Audio Open, a gated model: until the licence is accepted, the model
- * downloaded and the sounds pack installed, the Studio says which step is next
- * in one sentence and opens Music and Audio Models. "Powered by Stability AI" is shown under the results, as the licence
- * asks. States: offline, loading, not ready, ready, queued, running, done, error.
+ * 47 s for the full 1.0 model), press Make sound. Laid out like Music (D0173): the form on the left with the
+ * description, the length slider, a Loop switch and the cost strip pinned under it with the one action, the
+ * latest sound on the right; variations, steps and seed are in Options. Sounds come from Stable Audio Open, a
+ * gated model: until the licence is accepted, the model downloaded and the sounds pack installed, the Studio says
+ * which step is next in one sentence and opens Music and Audio Models. "Powered by Stability AI" stays in view
+ * under the status line, as the licence asks. States: offline, loading, not ready, ready, queued, running, done,
+ * error.
  */
 import { useEffect, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { MusicWeightCopyPanel } from "./MusicWeightCopyPanel";
 import type { TabRequest } from "../../constants";
-import { AudioPlayer } from "../../components/AudioPlayer";
 import { Disclosure } from "../../components/Disclosure";
 import { LiveProgress, type LiveProgressPhase } from "../../components/LiveProgress";
-import { RunEstimateStrip, formatDuration } from "../../components/RunEstimateStrip";
-import { SendToStoryboardMenu } from "../../components/SendToStoryboardMenu";
+import { RunEstimateStrip } from "../../components/RunEstimateStrip";
 import { StudioShell } from "../../components/StudioShell";
-import { summaryLine } from "../../components/studioSummary";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import type { MusicResult } from "../../types";
-import { useSendToStoryboard, type UseSendToStoryboard } from "../storyboard/useSendToStoryboard";
-import { clock, isQueued, itemFilePath, megabytes, stripFromEstimate, type TFn } from "./musicLogic";
+import { useSendToStoryboard } from "../storyboard/useSendToStoryboard";
+import { isQueued, stripFromEstimate, type TFn } from "./musicLogic";
 import { unsupportedText } from "./musicUnsupported";
-import { isLicenceAccepted } from "./musicLicence";
+import { currentSoundBlocker } from "./MusicStudioHeader";
+import { MusicRunError, MusicStudioResult } from "./MusicStudioResult";
 import {
   SOUND_CAPTION_MAX,
-  SOUND_VARIATION_CHOICES,
   againSoundForm,
-  effectiveSoundSteps,
-  soundDefaultSteps,
-  soundStepsOptions,
-  soundBlocker,
   soundLimits,
+  soundStepsOptions,
   soundsPackGb,
   validateSoundForm,
   varySoundForm,
@@ -40,7 +34,7 @@ import {
   type SoundForm,
   type SoundIssue,
 } from "./soundsLogic";
-import { useTrackAudio } from "./useTrackAudio";
+import { SOUND_OPTION_DEFAULTS, SoundsOptionsBody, soundOptionsChanged, soundOptionsSummary } from "./SoundsStudioOptions";
 
 export interface SoundsStudioProps {
   music: UseMusicState;
@@ -55,88 +49,6 @@ const SOUND_PHASE_SECONDS: Record<(typeof SOUND_PHASE_IDS)[number], number> = { 
 /** Rough seconds per phase; the compose step takes as long as the model's run estimate says (minutes for the full model). */
 const COMPOSE_MIN_SECONDS = 3;
 
-function SoundResultCard({
-  result,
-  libraryDir,
-  storyboard,
-  busy,
-  onOpenLibrary,
-  onAgain,
-  onVary,
-}: {
-  result: MusicResult;
-  libraryDir: string | null;
-  storyboard: UseSendToStoryboard;
-  busy: boolean;
-  onOpenLibrary: () => void;
-  onAgain: (result: MusicResult) => void;
-  onVary: (result: MusicResult) => void;
-}) {
-  const { t } = useTranslation("studio");
-  const { item } = result;
-  const duration = item.durationS ?? 0;
-  const audio = useTrackAudio(item.id, duration);
-  const time = result.jobSeconds != null ? formatDuration(t as unknown as Parameters<typeof formatDuration>[0], result.jobSeconds) : null;
-  const line = [
-    time ? t("musicStudio.result.doneIn", { defaultValue: "Done in {time}", time }) : t("musicStudio.result.done", { defaultValue: "Done" }),
-    megabytes(item.sizeBytes),
-    t("musicStudio.result.seed", { defaultValue: "seed {seed}", seed: result.seed }),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  const send = { kind: "sfx" as const, path: itemFilePath(libraryDir, item), label: item.title, seconds: duration || null };
-
-  return (
-    <article className="music-result" aria-label={item.title}>
-      <div className="music-result__head">
-        <strong className="music-result__title">{item.title}</strong>
-        <span className="muted-text">
-          {item.loop ? `${t("musicStudio.sounds.loopBadge", { defaultValue: "Loop" })} · ` : ""}
-          {clock(duration)}
-        </span>
-      </div>
-      {audio.url ? (
-        <AudioPlayer src={audio.url} durationS={duration} peaks={audio.peaks} loop={Boolean(item.loop)} label={item.title} />
-      ) : (
-        <p className="muted-text music-result__loading" role="status">
-          {audio.failed
-            ? t("musicStudio.result.audioFailed", { defaultValue: "The audio file could not be loaded." })
-            : t("musicStudio.result.audioLoading", { defaultValue: "Loading the audio…" })}
-        </p>
-      )}
-      <p className="muted-text music-result__line">{line}</p>
-      <div className="button-row music-result__actions">
-        <button type="button" className="secondary-button" onClick={onOpenLibrary}>
-          {t("musicStudio.result.openLibrary", { defaultValue: "Open in Library" })}
-        </button>
-        <button type="button" className="secondary-button" disabled={busy} title={t("musicStudio.result.againTitle", { defaultValue: "Same settings, a new random seed." })} onClick={() => onAgain(result)}>
-          {t("musicStudio.result.again", { defaultValue: "Again" })}
-        </button>
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={busy}
-          title={t("musicStudio.result.varyTitle", { defaultValue: "Same settings, the next seed ({seed}).", seed: result.seed + 1 })}
-          onClick={() => onVary(result)}
-        >
-          {t("musicStudio.result.vary", { defaultValue: "Vary" })}
-        </button>
-        <SendToStoryboardMenu
-          item={send}
-          projects={storyboard.projects}
-          loaded={storyboard.loaded}
-          busy={storyboard.busy}
-          enabled={storyboard.enabled}
-          notice={storyboard.notice}
-          onOpen={() => void storyboard.loadProjects()}
-          onSend={(projectId, target) => storyboard.send(send, projectId, target)}
-          onDismissNotice={storyboard.dismissNotice}
-        />
-      </div>
-    </article>
-  );
-}
-
 export function SoundsStudio({ music, backendOnline, onTabChange, header }: SoundsStudioProps) {
   const { t } = useTranslation("studio");
   const { sounds: studio, runtime, soundVariant } = music;
@@ -145,19 +57,10 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header }: Soun
   const issues = validateSoundForm(form, soundVariant);
   const limits = soundLimits(soundVariant);
   const queued = isQueued(progress);
-  const licence = soundVariant?.licence ?? null;
-  const blocker = soundBlocker({
-    catalogLoaded: music.catalogLoaded && Boolean(runtime),
-    variant: soundVariant,
-    packInstalled: Boolean(runtime?.sound?.installed),
-    unavailableReason: runtime?.sound?.unavailableReason ?? null,
-    licenceAccepted: soundVariant && licence ? isLicenceAccepted(soundVariant.id, licence.id) : false,
-  });
+  const blocker = currentSoundBlocker(music);
   const canMake = blocker === null && issues.length === 0 && !running;
   const strip = stripFromEstimate(estimate, progress?.queue ?? null, running);
   const stepsOptions = soundStepsOptions(soundVariant);
-  const defaultSteps = soundDefaultSteps(soundVariant);
-  const chosenSteps = effectiveSoundSteps(form, soundVariant);
 
   const { dismissError } = studio;
   const errorKind = run.error?.kind;
@@ -179,6 +82,7 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header }: Soun
     }
   }
 
+  // Before a sound can be made the Studio is one sentence in a panel; once ready it is the split layout.
   const shell = (inner: Omit<Parameters<typeof StudioShell>[0], "studioId" | "header">) => (
     <div className="content-grid music-page">
       <section className="panel panel-scroll span-2 music-studio music-studio--sounds" onKeyDown={onKeyDown}>
@@ -312,6 +216,7 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header }: Soun
   const estimateNode = (
     <>
       <RunEstimateStrip
+        hideUnknown
         seconds={strip.seconds}
         peakGb={strip.peakGb}
         totalGb={strip.totalGb}
@@ -327,39 +232,6 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header }: Soun
         }
       />
       {hint && !running ? <p className="muted-text music-studio__hint">{hintText[hint]}</p> : null}
-      {running ? (
-        <div className="music-studio__running">
-          <LiveProgress
-            title={t("musicStudio.sounds.running", { defaultValue: "Making your sound" })}
-            subtitle={progress?.runLabel ?? undefined}
-            phases={phases}
-            startedAt={run.startedAt ?? Date.now()}
-            accent="audio"
-            realProgress={queued && progress ? { ...progress, active: false } : progress}
-          />
-          {progress?.warning ? (
-            <p className="callout warning" role="status">
-              {progress.warning === "cpu-fallback"
-                ? t("musicStudio.sounds.cpuFallback", {
-                    defaultValue: "The Apple GPU could not run this model, so it restarted on the CPU. This is much slower: it can take many minutes. You can cancel.",
-                  })
-                : t("musicStudio.sounds.cpuOnly", {
-                    defaultValue: "This sound is running on the CPU, not a GPU. This is much slower: it can take many minutes. You can cancel.",
-                  })}
-            </p>
-          ) : null}
-          <div className="button-row">
-            <button type="button" className="secondary-button" disabled={run.cancelling} onClick={() => void studio.cancel()}>
-              {run.cancelling ? t("musicStudio.cancelling", { defaultValue: "Cancelling…" }) : t("musicStudio.cancel", { defaultValue: "Cancel" })}
-            </button>
-          </div>
-          {queued ? (
-            <p className="muted-text" role="status">
-              {t("musicStudio.queued", { defaultValue: "Queued: yours starts after the job ahead of it." })}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
     </>
   );
 
@@ -367,88 +239,11 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header }: Soun
     <Disclosure
       id="options"
       title={t("disclosure.options", { defaultValue: "Options" })}
-      summary={
-        summaryLine([
-          t("musicStudio.options.summaryVariations", { defaultValue: "{n, plural, one {# variation} other {# variations}}", n: form.variations }),
-          stepsOptions && chosenSteps !== null ? t("musicStudio.options.summarySteps", { defaultValue: "{n} steps", n: chosenSteps }) : null,
-          form.seed === null
-            ? t("musicStudio.options.randomSeed", { defaultValue: "Random seed" })
-            : t("musicStudio.options.summarySeed", { defaultValue: "Seed {n}", n: form.seed }),
-        ]) ?? ""
-      }
+      summary={soundOptionsSummary(t as unknown as TFn, form, soundVariant)}
+      changed={soundOptionsChanged(form)}
+      onReset={() => studio.setForm({ ...SOUND_OPTION_DEFAULTS })}
     >
-      <div className="music-options">
-        <div className="music-options__group">
-          <span className="preset-row-label">{t("musicStudio.options.variations", { defaultValue: "Variations" })}</span>
-          <div className="preset-row">
-            {SOUND_VARIATION_CHOICES.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                className={`preset-pill${form.variations === choice ? " active" : ""}`}
-                aria-pressed={form.variations === choice}
-                disabled={running}
-                onClick={() => studio.setForm({ variations: choice })}
-              >
-                <span className="preset-pill-label">{choice}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        {stepsOptions && defaultSteps !== null ? (
-          <div className="music-options__group music-options__steps" role="group" aria-label={t("musicStudio.options.steps", { defaultValue: "Steps" })}>
-            <span className="preset-row-label">{t("musicStudio.options.steps", { defaultValue: "Steps" })}</span>
-            <div className="preset-row">
-              {stepsOptions.presets.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  className={`preset-pill${chosenSteps === preset ? " active" : ""}`}
-                  aria-pressed={chosenSteps === preset}
-                  disabled={running}
-                  onClick={() => studio.setForm({ steps: preset === defaultSteps ? null : preset })}
-                >
-                  <span className="preset-pill-label">{preset}</span>
-                </button>
-              ))}
-              <input
-                className="text-input music-options__steps-input"
-                type="number"
-                inputMode="numeric"
-                min={stepsOptions.min}
-                max={stepsOptions.max}
-                step={1}
-                disabled={running}
-                aria-label={t("musicStudio.options.stepsNumber", { defaultValue: "Number of steps" })}
-                value={chosenSteps ?? ""}
-                onChange={(event) => {
-                  const text = event.target.value.trim();
-                  studio.setForm({ steps: text === "" ? null : Math.round(Number(text)) });
-                }}
-              />
-            </div>
-            <small className="muted-text">
-              {t("musicStudio.options.stepsNote", {
-                defaultValue: "Fewer steps are faster but can sound worse. {n} is the model author's setting.",
-                n: defaultSteps,
-              })}
-            </small>
-          </div>
-        ) : null}
-        <label className="music-options__field">
-          <span>{t("musicStudio.options.seed", { defaultValue: "Seed" })}</span>
-          <input
-            className="text-input"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            disabled={running}
-            placeholder={t("musicStudio.options.random", { defaultValue: "Random" })}
-            value={form.seed ?? ""}
-            onChange={(event) => studio.setForm({ seed: event.target.value.trim() === "" ? null : Math.round(Number(event.target.value)) })}
-          />
-        </label>
-      </div>
+      <SoundsOptionsBody form={form} variant={soundVariant} onChange={studio.setForm} disabled={running} />
     </Disclosure>
   );
 
@@ -462,63 +257,83 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header }: Soun
     generic: t("musicStudio.sounds.error.generic", { defaultValue: "The sound could not be made." }),
   };
 
-  const results = (
-    <>
-      {error && !running ? (
-        <div className={`callout ${error.kind === "cancelled" ? "quiet" : "error"} music-studio__error`} role={error.kind === "cancelled" ? "status" : "alert"}>
-          <p>{headline[error.kind]}</p>
-          {error.detail && error.kind !== "generic" && error.kind !== "offline" && !error.copy ? <p className="muted-text">{error.detail}</p> : null}
-          {error.copy ? <MusicWeightCopyPanel info={error.copy} onDone={make} /> : null}
-          <div className="button-row">
-            {error.kind === "notReady" ? (
-              <button type="button" className="secondary-button" onClick={() => onTabChange("music-models")}>
-                {t("musicStudio.openModels", { defaultValue: "Open Music and Audio Models" })}
-              </button>
-            ) : null}
-            {error.kind !== "cancelled" && run.lastForm ? (
-              <button type="button" className="secondary-button" disabled={!canMake} onClick={make}>
-                {t("error.retry", { defaultValue: "Retry" })}
-              </button>
-            ) : null}
-          </div>
-          {error.kind !== "cancelled" ? (
-            <details className="debug-details">
-              <summary>{t("error.technicalDetails", { defaultValue: "Technical details" })}</summary>
-              <pre className="install-log-terminal">{error.technical}</pre>
-            </details>
-          ) : null}
-        </div>
+  // The run in flight, or the one that failed, shows above the latest sound.
+  const status = running ? (
+    <div className="music-studio__running">
+      <LiveProgress
+        title={t("musicStudio.sounds.running", { defaultValue: "Making your sound" })}
+        subtitle={progress?.runLabel ?? undefined}
+        phases={phases}
+        startedAt={run.startedAt ?? Date.now()}
+        accent="audio"
+        realProgress={queued && progress ? { ...progress, active: false } : progress}
+      />
+      {progress?.warning ? (
+        <p className="callout warning" role="status">
+          {progress.warning === "cpu-fallback"
+            ? t("musicStudio.sounds.cpuFallback", {
+                defaultValue: "The Apple GPU could not run this model, so it restarted on the CPU. This is much slower: it can take many minutes. You can cancel.",
+              })
+            : t("musicStudio.sounds.cpuOnly", {
+                defaultValue: "This sound is running on the CPU, not a GPU. This is much slower: it can take many minutes. You can cancel.",
+              })}
+        </p>
       ) : null}
-
-      <div className="music-studio__results-head">
-        <h3>{t("musicStudio.latest", { defaultValue: "Latest" })}</h3>
-        <button type="button" className="secondary-button" onClick={() => onTabChange("music-library")}>
-          {t("musicStudio.openLibrary", { defaultValue: "Open Library" })}
+      <div className="button-row">
+        <button type="button" className="secondary-button" disabled={run.cancelling} onClick={() => void studio.cancel()}>
+          {run.cancelling ? t("musicStudio.cancelling", { defaultValue: "Cancelling…" }) : t("musicStudio.cancel", { defaultValue: "Cancel" })}
         </button>
       </div>
-      {run.results.length === 0 && !running ? (
-        <div className="empty-state">
-          <p className="muted-text">{t("musicStudio.sounds.empty", { defaultValue: "No sounds yet. Describe one and press Make sound." })}</p>
-        </div>
-      ) : (
-        <div className="music-studio__results" role="list">
-          {run.results.map((result) => (
-            <div role="listitem" key={result.item.id}>
-              <SoundResultCard
-                result={result}
-                libraryDir={runtime?.libraryDir ?? null}
-                storyboard={storyboard}
-                busy={running}
-                onOpenLibrary={() => onTabChange("music-library")}
-                onAgain={again}
-                onVary={vary}
-              />
-            </div>
-          ))}
-        </div>
-      )}
-    </>
+      {queued ? (
+        <p className="muted-text" role="status">
+          {t("musicStudio.queued", { defaultValue: "Queued: yours starts after the job ahead of it." })}
+        </p>
+      ) : null}
+    </div>
+  ) : error ? (
+    <MusicRunError
+      error={error}
+      headline={headline[error.kind]}
+      canRetry={Boolean(run.lastForm)}
+      retryDisabled={!canMake}
+      onRetry={make}
+      onOpenModels={() => onTabChange("music-models")}
+    />
+  ) : null;
+
+  const results = (
+    <MusicStudioResult
+      kind="sound"
+      results={run.results}
+      running={running}
+      libraryDir={runtime?.libraryDir ?? null}
+      storyboard={storyboard}
+      status={status}
+      emptyText={
+        running
+          ? t("musicStudio.sounds.emptyRunning", { defaultValue: "Your sound shows here when it is done." })
+          : t("musicStudio.sounds.empty", { defaultValue: "No sounds yet. Describe one and press Make sound." })
+      }
+      onAgain={again}
+      onVary={vary}
+      onOpenLibrary={() => onTabChange("music-library")}
+    />
   );
 
-  return shell({ inputs, presets, estimate: estimateNode, options, results });
+  return (
+    <div className="content-grid music-page music-studio-page">
+      <div className="span-2 music-studio music-studio--sounds" onKeyDown={onKeyDown}>
+        <StudioShell
+          studioId="sounds-studio"
+          layout="split"
+          header={header}
+          inputs={inputs}
+          presets={presets}
+          estimate={estimateNode}
+          options={options}
+          results={results}
+        />
+      </div>
+    </div>
+  );
 }

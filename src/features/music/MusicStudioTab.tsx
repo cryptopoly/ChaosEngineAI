@@ -1,17 +1,16 @@
 /**
- * Music > Studio: describe a track, pick a length, press Make track. The default view is the mode switch,
- * the description, the lyrics (songs only), the length and one action; the run estimate sits above the
- * action; tempo, key, variations and seed are in Options, and the model, the AI tag and the idle unload
- * are in Expert. States: offline, loading, no pack or model, ready, queued, running, done, error.
+ * Music > Studio: describe a track, pick a length, press Make track. The form sits on the left with the cost
+ * strip pinned under it and the latest track on the right (D0173): the Music | Sounds switch, the model picker
+ * and one status line, the description, the lyrics (songs only), the length and one action. Tempo, key,
+ * variations and seed are in Options; the AI tag and the idle unload in Expert, each with Reset (D0175).
+ * States: offline, loading, no pack or model, ready, queued, running, done, error.
  */
 import { useEffect, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { MusicWeightCopyPanel } from "./MusicWeightCopyPanel";
 import type { TabRequest } from "../../constants";
 import { Disclosure } from "../../components/Disclosure";
 import { LiveProgress, type LiveProgressPhase } from "../../components/LiveProgress";
-import { FitBadge } from "../../components/models";
-import { readFit } from "../../components/models/fit";
+import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { RunEstimateStrip } from "../../components/RunEstimateStrip";
 import { StudioShell } from "../../components/StudioShell";
 import { useBusyAdvice } from "../../hooks/useBusyAdvice";
@@ -43,9 +42,20 @@ import {
   type TFn,
 } from "./musicLogic";
 import { unsupportedText } from "./musicUnsupported";
-import { MusicExpertBody, MusicOptionsBody, expertSummary, optionsSummary } from "./MusicStudioOptions";
-import { MusicResultCard } from "./MusicResultCard";
+import { MusicStudioHeader, musicReady } from "./MusicStudioHeader";
+import {
+  MUSIC_EXPERT_DEFAULTS,
+  MUSIC_OPTION_DEFAULTS,
+  MusicExpertBody,
+  MusicOptionsBody,
+  expertSummary,
+  musicExpertChanged,
+  musicOptionsChanged,
+  optionsSummary,
+} from "./MusicStudioOptions";
+import { MusicRunError, MusicStudioResult } from "./MusicStudioResult";
 import { SoundsStudio } from "./SoundsStudio";
+import "./musicStudio.css";
 
 export interface MusicStudioTabProps {
   music: UseMusicState;
@@ -54,23 +64,21 @@ export interface MusicStudioTabProps {
 }
 
 const MODES: MusicMode[] = ["song", "instrumental"];
-const STUDIO_MODES = ["music", "sounds"] as const;
 
 export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudioTabProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
-  const { studio, runtime, selectedVariant, installedVariants } = music;
+  const { studio, runtime, selectedVariant } = music;
   const { form, generation, running, progress, estimate } = studio;
   const storyboard = useSendToStoryboard((tab) => onTabChange(tab));
   const issues = validateForm(form);
   const artist = findNamedArtist(form.caption);
   const queued = isQueued(progress);
   const installed = Boolean(runtime?.installed);
-  const ready = installed && music.hasInstalledModel && !runtime?.unavailableReason && Boolean(selectedVariant?.availableLocally);
+  const ready = musicReady(music);
   const canMake = ready && issues.length === 0 && !running;
   const strip = stripFromEstimate(estimate, progress?.queue ?? null, running);
   const busyAdvice = useBusyAdvice(strip.peakGb);
-  const fit = readFit(estimate?.fit ?? selectedVariant?.fit);
 
   // Leaving a finished run's error up while the user edits is noise: it goes with the next edit.
   const { dismissError } = studio;
@@ -93,69 +101,11 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
     }
   }
 
-  const studioMode = music.soundVariant ? music.studioMode : "music";
-  const soundsMode = studioMode === "sounds";
-  const modeLabels2: Record<(typeof STUDIO_MODES)[number], string> = {
-    music: t("musicStudio.studioMode.music", { defaultValue: "Music" }),
-    sounds: t("musicStudio.studioMode.sounds", { defaultValue: "Sounds" }),
-  };
-  const header = (
-    <>
-      <div className="music-studio__title">
-        {music.soundVariant ? (
-          <div className="segmented music-studio__studio-modes" role="group" aria-label={t("musicStudio.studioMode.label", { defaultValue: "Music or sound effects" })}>
-            {STUDIO_MODES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={`segment${studioMode === mode ? " active" : ""}`}
-                aria-pressed={studioMode === mode}
-                disabled={running || music.sounds.running}
-                onClick={() => music.setStudioMode(mode)}
-              >
-                {modeLabels2[mode]}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        {soundsMode ? (
-          <div className="music-studio__status" role="status">
-            {(music.installedSoundVariants?.length ?? 0) > 1 ? (
-              <select
-                className="text-input music-studio__model-picker"
-                aria-label={t("musicStudio.sounds.modelPicker", { defaultValue: "Sound model" })}
-                value={music.soundVariant?.id ?? ""}
-                disabled={music.sounds.running}
-                onChange={(event) => music.setSelectedSoundModelId(event.target.value)}
-              >
-                {music.installedSoundVariants.map((variant) => (
-                  <option key={variant.id} value={variant.id}>
-                    {variant.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span className="music-studio__model">{music.soundVariant?.name}</span>
-            )}
-            {music.soundVariant?.licence?.attribution ? <span className="muted-text">{music.soundVariant.licence.attribution}</span> : null}
-          </div>
-        ) : (
-        <div className="music-studio__status" role="status">
-          {selectedVariant ? <span className="music-studio__model">{selectedVariant.name}</span> : null}
-          {selectedVariant && ready ? (
-            <span className="badge success">
-              {runtime?.loadedModel && runtime.loadedModel === selectedVariant.engineModel
-                ? t("musicStudio.status.loaded", { defaultValue: "Loaded" })
-                : t("musicStudio.status.installed", { defaultValue: "Installed" })}
-            </span>
-          ) : null}
-          {selectedVariant && !ready && backendOnline ? (
-            <span className="badge muted">{t("musicStudio.status.notInstalled", { defaultValue: "Not installed" })}</span>
-          ) : null}
-          <FitBadge fit={fit} />
-        </div>
-        )}
-      </div>
+  const soundsMode = (music.soundVariant ? music.studioMode : "music") === "sounds";
+  const header = <MusicStudioHeader music={music} fit={soundsMode ? music.sounds.estimate?.fit : estimate?.fit} />;
+  // Models and Library sit beside the page title, as on the other Studios.
+  const headerActions = (
+    <PageHeaderActions>
       <div className="button-row">
         <button type="button" className="secondary-button" onClick={() => onTabChange("music-models")}>
           {t("studioKit.models", { defaultValue: "Models" })}
@@ -164,12 +114,13 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
           {t("musicStudio.library", { defaultValue: "Library" })}
         </button>
       </div>
-    </>
+    </PageHeaderActions>
   );
 
   if (!backendOnline) {
     return (
       <div className="content-grid music-page">
+        {headerActions}
         <section className="panel panel-scroll span-2 music-studio">
           <StudioShell
             studioId="music-studio"
@@ -182,7 +133,12 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
   }
 
   if (soundsMode) {
-    return <SoundsStudio music={music} backendOnline={backendOnline} onTabChange={onTabChange} header={header} />;
+    return (
+      <>
+        {headerActions}
+        <SoundsStudio music={music} backendOnline={backendOnline} onTabChange={onTabChange} header={header} />
+      </>
+    );
   }
 
   // Not ready: one sentence and one button (nothing to fill in yet).
@@ -203,6 +159,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
     const size = selectedVariant?.sizeGb;
     return (
       <div className="content-grid music-page">
+        {headerActions}
         <section className="panel panel-scroll span-2 music-studio">
           <StudioShell
             studioId="music-studio"
@@ -368,6 +325,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
   const estimateNode = (
     <>
       <RunEstimateStrip
+        hideUnknown
         seconds={strip.seconds}
         peakGb={strip.peakGb}
         totalGb={strip.totalGb}
@@ -385,37 +343,17 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
         }
       />
       {hint && !running ? <p className="muted-text music-studio__hint">{hintText[hint]}</p> : null}
-      {running ? (
-        <div className="music-studio__running">
-          <LiveProgress
-            title={t("musicStudio.running", { defaultValue: "Making your track" })}
-            subtitle={progress?.runLabel ?? undefined}
-            phases={phases}
-            startedAt={startedAt}
-            accent="audio"
-            // Waiting behind another job: the snapshot may be that job's, so show only the queue line and estimates.
-            realProgress={queued && progress ? { ...progress, active: false } : progress}
-          />
-          <div className="button-row">
-            <button type="button" className="secondary-button" disabled={generation.cancelling} onClick={() => void studio.cancel()}>
-              {generation.cancelling
-                ? t("musicStudio.cancelling", { defaultValue: "Cancelling…" })
-                : t("musicStudio.cancel", { defaultValue: "Cancel" })}
-            </button>
-          </div>
-          {queued ? (
-            <p className="muted-text" role="status">
-              {t("musicStudio.queued", { defaultValue: "Queued: yours starts after the job ahead of it." })}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
     </>
   );
 
   const options = (
-    <Disclosure id="options" title={t("disclosure.options", { defaultValue: "Options" })} summary={optionsSummary(tf, form)}>
+    <Disclosure
+      id="options"
+      title={t("disclosure.options", { defaultValue: "Options" })}
+      summary={optionsSummary(tf, form)}
+      changed={musicOptionsChanged(form)}
+      onReset={() => studio.setForm({ ...MUSIC_OPTION_DEFAULTS })}
+    >
       <MusicOptionsBody form={form} onChange={studio.setForm} estimateSeconds={estimate?.estimate.seconds ?? null} disabled={running} />
     </Disclosure>
   );
@@ -424,13 +362,15 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
     <Disclosure
       id="expert"
       title={t("disclosure.expert", { defaultValue: "Expert" })}
-      summary={expertSummary(tf, runtime, selectedVariant, installedVariants.length)}
+      summary={expertSummary(tf, runtime)}
+      changed={musicExpertChanged(runtime)}
+      onReset={() => {
+        if (runtime?.embedTag !== MUSIC_EXPERT_DEFAULTS.embedTag) void music.setEmbedTag(MUSIC_EXPERT_DEFAULTS.embedTag);
+        if (runtime?.idleUnloadMinutes !== MUSIC_EXPERT_DEFAULTS.idleUnloadMinutes) void music.setIdleMinutes(MUSIC_EXPERT_DEFAULTS.idleUnloadMinutes);
+      }}
     >
       <MusicExpertBody
         runtime={runtime}
-        variants={installedVariants}
-        selected={selectedVariant}
-        onSelectModel={music.setSelectedModelId}
         onEmbedTag={(on) => void music.setEmbedTag(on)}
         onIdleMinutes={(minutes) => void music.setIdleMinutes(minutes)}
         disabled={running}
@@ -448,81 +388,82 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
     generic: t("musicStudio.error.generic", { defaultValue: "The track could not be made." }),
   };
 
-  const results = (
-    <>
-      {error && !running ? (
-        <div className={`callout ${error.kind === "cancelled" ? "quiet" : "error"} music-studio__error`} role={error.kind === "cancelled" ? "status" : "alert"}>
-          <p>{headline[error.kind]}</p>
-          {error.detail && error.kind !== "generic" && error.kind !== "offline" && !error.copy ? <p className="muted-text">{error.detail}</p> : null}
-          {error.copy ? <MusicWeightCopyPanel info={error.copy} onDone={make} /> : null}
-          <div className="button-row">
-            {error.kind === "oom" && form.seconds > SECONDS_MIN ? (
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => {
-                  studio.setForm({ seconds: shorterSeconds(form.seconds), customLength: false });
-                  studio.dismissError();
-                }}
-              >
-                {t("musicStudio.error.useShorter", { defaultValue: "Use a shorter length" })}
-              </button>
-            ) : null}
-            {error.kind === "notReady" ? (
-              <button type="button" className="secondary-button" onClick={() => onTabChange("music-models")}>
-                {t("musicStudio.openModels", { defaultValue: "Open Music and Audio Models" })}
-              </button>
-            ) : null}
-            {error.kind !== "cancelled" && generation.lastForm ? (
-              <button type="button" className="secondary-button" disabled={!canMake} onClick={make}>
-                {t("error.retry", { defaultValue: "Retry" })}
-              </button>
-            ) : null}
-          </div>
-          {error.kind !== "cancelled" ? (
-            <details className="debug-details">
-              <summary>{t("error.technicalDetails", { defaultValue: "Technical details" })}</summary>
-              <pre className="install-log-terminal">{error.technical}</pre>
-            </details>
-          ) : null}
-        </div>
-      ) : null}
-
-      <div className="music-studio__results-head">
-        <h3>{t("musicStudio.latest", { defaultValue: "Latest" })}</h3>
-        <button type="button" className="secondary-button" onClick={() => onTabChange("music-library")}>
-          {t("musicStudio.openLibrary", { defaultValue: "Open Library" })}
+  // The run in flight, or the one that failed, shows above the latest track.
+  const status = running ? (
+    <div className="music-studio__running">
+      <LiveProgress
+        title={t("musicStudio.running", { defaultValue: "Making your track" })}
+        subtitle={progress?.runLabel ?? undefined}
+        phases={phases}
+        startedAt={startedAt}
+        accent="audio"
+        // Waiting behind another job: the snapshot may be that job's, so show only the queue line and estimates.
+        realProgress={queued && progress ? { ...progress, active: false } : progress}
+      />
+      <div className="button-row">
+        <button type="button" className="secondary-button" disabled={generation.cancelling} onClick={() => void studio.cancel()}>
+          {generation.cancelling
+            ? t("musicStudio.cancelling", { defaultValue: "Cancelling…" })
+            : t("musicStudio.cancel", { defaultValue: "Cancel" })}
         </button>
       </div>
-      {generation.results.length === 0 && !running ? (
-        <div className="empty-state">
-          <p className="muted-text">{t("musicStudio.empty", { defaultValue: "No music yet. Describe a track and press Make track." })}</p>
-        </div>
-      ) : (
-        <div className="music-studio__results" role="list">
-          {generation.results.map((result) => (
-            <div role="listitem" key={result.item.id}>
-              <MusicResultCard
-                result={result}
-                libraryDir={runtime?.libraryDir ?? null}
-                storyboard={storyboard}
-                busy={running}
-                onOpenLibrary={() => onTabChange("music-library")}
-                onAgain={again}
-                onVary={vary}
-              />
-            </div>
-          ))}
-        </div>
-      )}
-    </>
+      {queued ? (
+        <p className="muted-text" role="status">
+          {t("musicStudio.queued", { defaultValue: "Queued: yours starts after the job ahead of it." })}
+        </p>
+      ) : null}
+    </div>
+  ) : error ? (
+    <MusicRunError
+      error={error}
+      headline={headline[error.kind]}
+      canRetry={Boolean(generation.lastForm)}
+      retryDisabled={!canMake}
+      onRetry={make}
+      onOpenModels={() => onTabChange("music-models")}
+      extra={
+        error.kind === "oom" && form.seconds > SECONDS_MIN ? (
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              studio.setForm({ seconds: shorterSeconds(form.seconds), customLength: false });
+              studio.dismissError();
+            }}
+          >
+            {t("musicStudio.error.useShorter", { defaultValue: "Use a shorter length" })}
+          </button>
+        ) : null
+      }
+    />
+  ) : null;
+
+  const results = (
+    <MusicStudioResult
+      kind="track"
+      results={generation.results}
+      running={running}
+      libraryDir={runtime?.libraryDir ?? null}
+      storyboard={storyboard}
+      status={status}
+      emptyText={
+        running
+          ? t("musicStudio.result.emptyRunning", { defaultValue: "Your track shows here when it is done." })
+          : t("musicStudio.empty", { defaultValue: "No music yet. Describe a track and press Make track." })
+      }
+      onAgain={again}
+      onVary={vary}
+      onOpenLibrary={() => onTabChange("music-library")}
+    />
   );
 
   return (
-    <div className="content-grid music-page">
-      <section className="panel panel-scroll span-2 music-studio" onKeyDown={onKeyDown}>
+    <div className="content-grid music-page music-studio-page">
+      {headerActions}
+      <div className="span-2 music-studio" onKeyDown={onKeyDown}>
         <StudioShell
           studioId="music-studio"
+          layout="split"
           header={header}
           inputs={inputs}
           presets={presets}
@@ -531,7 +472,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
           expert={expert}
           results={results}
         />
-      </section>
+      </div>
     </div>
   );
 }

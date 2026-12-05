@@ -11007,14 +11007,6 @@ html[lang="ko"] select {
   min-width: 0;
 }
 
-.voice-studio__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-width: 0;
-}
-
 .voice-studio__links .secondary-button {
   display: inline-flex;
   align-items: center;
@@ -14146,19 +14138,6 @@ button.licence-chip:focus-visible {
 .music-studio {
   gap: var(--panel-gap);
 }
-.music-studio__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-width: 0;
-}
-.music-studio__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-}
 .music-studio__model {
   color: var(--muted-strong);
   font-size: 0.9rem;
@@ -14236,21 +14215,6 @@ button.licence-chip:focus-visible {
 }
 .music-studio__error p {
   margin: 0;
-}
-.music-studio__results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.music-studio__results-head h3 {
-  margin: 0;
-}
-.music-studio__results {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 .music-studio :is(button, input, select, textarea, summary):focus-visible,
 .music-library :is(button, input, select, textarea):focus-visible {
@@ -14649,12 +14613,6 @@ select.music-library__select {
 .voice-speak__model {
   margin: 0;
   font-size: 0.85rem;
-}
-
-.voice-speak__advanced > summary {
-  cursor: pointer;
-  font-weight: 600;
-  margin-bottom: 6px;
 }
 
 .voice-list {
@@ -17645,33 +17603,6 @@ select.music-library__select {
   max-width: 480px;
   width: 100%;
   border-radius: 10px;
-}
-
-.video-upscale-recent__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.video-upscale-recent__list li {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.video-upscale-recent__list li > button:first-child {
-  flex: 1;
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  text-align: left;
-}
-
-.video-upscale-recent__list li[aria-current="true"] > button:first-child {
-  border-color: var(--accent, currentColor);
 }
 
 .video-upscale-compare {

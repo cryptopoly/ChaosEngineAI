@@ -1,0 +1,203 @@
+import type { Page } from "@playwright/test";
+import { test, expect } from "./fixtures";
+import { goTo, showExperimentalTabs } from "./helpers";
+import { mockHost, mockMusic, mockUpscale, upscaleJob } from "./audioUpscaleMocks";
+import { ADA, mockVoiceApi } from "./voiceMocks";
+
+// UX declutter phase 4 (D0173 to D0175, D0196 to D0200): Music and Sounds, Voice Studio and Upscale on the shared studio pieces.
+// At 1400 x 920 the controls each page needs are in view without scrolling; Music has one status line that names a
+// missing pack and shows the latest track in the shared result area; Voice Studio folds a ready setup into one chip,
+// keeps pitch and seed under Advanced and gives the Transcribe model a row of its own; Upscale asks one question
+// (Fast, Fast with clean-up, Quality), offers only the sizes the chosen upscaler can make and shows its jobs in the
+// result area. Catalogues, runtimes and jobs are mocked (`tests/audioUpscaleMocks.ts`, `tests/voiceMocks.ts`);
+// nothing is installed, downloaded or run.
+
+test.setTimeout(120_000);
+test.use({ viewport: { width: 1400, height: 920 } });
+
+async function noPageScroll(page: Page): Promise<boolean> {
+  return page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight);
+}
+
+test.describe("Music and Sounds", () => {
+  test("the model, its status, the prompt and Make track are in view; a track fills the result area", async ({ page }) => {
+    await showExperimentalTabs(page);
+    await mockHost(page, "pc");
+    await mockMusic(page, { host: "pc" });
+    await goTo(page, "Music and Audio", "Studio");
+    const prompt = page.locator("main textarea").first();
+    await expect(prompt).toBeVisible({ timeout: 20_000 });
+
+    const status = page.locator(".music-studio .studio-status");
+    await expect(page.locator(".music-studio__model-bar")).toBeInViewport({ ratio: 1 });
+    await expect(status).toHaveCount(1);
+    await expect(status).toContainText("Installed");
+    await expect(prompt).toBeInViewport({ ratio: 1 });
+    const make = page.getByRole("button", { name: /^Make track/ });
+    await expect(make).toBeInViewport({ ratio: 1 });
+    expect(await noPageScroll(page)).toBe(true);
+
+    await prompt.fill("warm lo-fi piano, vinyl crackle, 85 bpm");
+    await page.getByRole("button", { name: "Instrumental" }).click();
+    await make.click();
+    const area = page.getByRole("region", { name: "Latest track" });
+    await expect(area.getByRole("button", { name: "Again" })).toBeVisible();
+    await expect(area.getByRole("button", { name: "Vary" })).toBeVisible();
+    await expect(area).toBeInViewport();
+    await make.click();
+    await expect(area.getByRole("list", { name: "Recent results" }).locator("button[aria-pressed]")).toHaveCount(2);
+  });
+
+  test("the status line names a missing music pack instead of saying ready", async ({ page }) => {
+    await showExperimentalTabs(page);
+    await mockHost(page, "pc");
+    await mockMusic(page, { host: "pc", musicReady: false, soundsReady: false });
+    await goTo(page, "Music and Audio", "Studio");
+    const status = page.locator(".music-studio .studio-status");
+    await expect(status).toContainText("Music pack not installed", { timeout: 20_000 });
+    await expect(status).not.toContainText("Installed, loads");
+  });
+});
+
+const VOICES = ["qwen3-tts-0.6b", "qwen3-tts-custom-0.6b", "qwen3-tts-custom-1.7b", "qwen3-tts-design-1.7b"];
+
+async function openVoice(page: Page): Promise<void> {
+  await showExperimentalTabs(page);
+  await mockHost(page, "pc");
+  await mockVoiceApi(page, { installed: VOICES, clones: [ADA], ready: true, speakVoice: "qwen3:Ryan" });
+  await goTo(page, "Voice", "Studio");
+  await expect(page.locator('main [role="tab"]').first()).toBeVisible({ timeout: 20_000 });
+}
+
+test.describe("Voice Studio", () => {
+  test("a ready setup is one chip beside the tabs; Speak's text box and Generate are in view", async ({ page }) => {
+    await openVoice(page);
+    await page.locator('main [role="tab"]', { hasText: /^Speak/ }).click();
+
+    const chip = page.locator(".voice-setup-chip");
+    await expect(chip).toHaveText(/Voice setup ready/);
+    await expect(chip).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Quick speech", { exact: true })).toBeHidden();
+    await expect(page.locator(".voice-studio-page textarea").first()).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Generate audio" })).toBeInViewport({ ratio: 1 });
+    expect(await noPageScroll(page)).toBe(true);
+
+    // The chip opens the setup card with every part's state.
+    await chip.click();
+    await expect(page.locator(".voice-setup-panel--ready")).toHaveAttribute("open", "");
+    await expect(page.getByText("Quick speech", { exact: true })).toBeVisible();
+  });
+
+  test("Advanced keeps pitch and seed, says what is set, and Reset puts it back", async ({ page }) => {
+    await openVoice(page);
+    await page.locator('main [role="tab"]', { hasText: /^Speak/ }).click();
+
+    const advanced = page.locator("#disclosure-speak-advanced");
+    await expect(advanced.locator(".disclosure__values")).toHaveText("Random seed");
+    await expect(advanced.locator(".disclosure__changed")).toHaveCount(0);
+    await advanced.locator("summary").click();
+    await expect(advanced.getByText(/^Pitch/).first()).toBeVisible();
+    await advanced.locator('input[type="number"]').fill("42");
+    await expect(advanced.locator(".disclosure__values")).toHaveText("Seed 42");
+    await expect(advanced.locator(".disclosure__changed")).toHaveText("1 changed");
+    await page.getByRole("button", { name: "Reset Advanced to the model's defaults" }).click();
+    await expect(advanced.locator(".disclosure__values")).toHaveText("Random seed");
+    await expect(advanced.locator('input[type="number"]')).toHaveValue("");
+  });
+
+  test("the Transcribe model has a row of its own, wider than the language", async ({ page }) => {
+    await openVoice(page);
+    await page.locator('main [role="tab"]', { hasText: /^Transcribe/ }).click();
+    const model = page.locator(".voice-studio__model-field select");
+    const language = page.locator(".voice-studio__row select").first();
+    await expect(model).toBeVisible();
+    await expect(language).toBeVisible();
+    const modelBox = (await model.boundingBox())!;
+    const languageBox = (await language.boundingBox())!;
+    expect(modelBox.width).toBeGreaterThan(languageBox.width);
+    expect(modelBox.y + modelBox.height).toBeLessThanOrEqual(languageBox.y);
+  });
+});
+
+async function openUpscale(page: Page, path = "C:/clips/tape-1.mp4"): Promise<void> {
+  await showExperimentalTabs(page);
+  await goTo(page, "Video", "Upscale");
+  const input = page.getByRole("textbox", { name: "Video" });
+  await expect(input).toBeVisible({ timeout: 20_000 });
+  if (path) {
+    await input.fill(path);
+    await input.blur();
+    await expect(page.getByText("720 × 576, 25 frames a second", { exact: false })).toBeVisible();
+  }
+}
+
+test.describe("Upscale", () => {
+  test("one question with three tiles, the sizes and Start are in view; Quality offers only what it can make", async ({ page }) => {
+    await mockHost(page, "pc");
+    const seen = await mockUpscale(page, { quality: "offered", qualityInstalled: true });
+    await openUpscale(page);
+
+    const tiles = page.getByRole("radiogroup", { name: "Upscaler" }).getByRole("radio");
+    await expect(tiles).toHaveCount(3);
+    await expect(tiles.nth(0)).toContainText("Fast");
+    await expect(tiles.nth(0)).toHaveAttribute("aria-checked", "true");
+    await expect(tiles.nth(1)).toContainText("Fast, stronger clean-up");
+    await expect(tiles.nth(2)).toContainText("Quality");
+    for (let i = 0; i < 3; i += 1) await expect(tiles.nth(i)).toBeInViewport({ ratio: 1 });
+    const sizes = page.getByRole("radiogroup", { name: "Size" }).getByRole("radio");
+    await expect(sizes.filter({ hasText: "2160p" })).toHaveCount(1);
+    await expect(sizes.first()).toBeInViewport({ ratio: 1 });
+    const start = page.getByRole("button", { name: "Start upscaling" });
+    await expect(start).toBeInViewport({ ratio: 1 });
+    await expect(start).toBeEnabled();
+    expect(await noPageScroll(page)).toBe(true);
+
+    // The quality upscaler makes at most 2560 x 1440 here: 4x and 2160p are not offered, and a note says why.
+    await tiles.nth(2).click();
+    await expect(tiles.nth(2)).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByText("This upscaler invents detail")).toBeVisible();
+    await expect(sizes.filter({ hasText: "2160p" })).toHaveCount(0);
+    await expect(sizes.filter({ hasText: /^4x/ })).toHaveCount(0);
+    await expect(page.getByText("The quality upscaler makes at most 2560 × 1440", { exact: false })).toBeVisible();
+    await sizes.filter({ hasText: "1440p" }).click();
+    await expect(start).toBeInViewport({ ratio: 1 });
+    await start.click();
+    await expect.poll(() => seen.starts.length).toBe(1);
+    expect(seen.starts[0].modelId).toBe("flashvsr-plus-turbo");
+    const area = page.getByRole("region", { name: "Latest upscale" });
+    await expect(area.getByRole("button", { name: "Cancel" })).toBeVisible();
+  });
+
+  test("the newest job shows in the result area, and a strip tile shows another with its own buttons", async ({ page }) => {
+    await mockHost(page, "pc");
+    await mockUpscale(page, {
+      quality: "offered",
+      qualityInstalled: true,
+      jobs: [
+        upscaleJob(1),
+        upscaleJob(2, { state: "interrupted", framesDone: 1200, fraction: 0.5, segment: 2, resumable: true, finishedAt: null }),
+      ],
+    });
+    await openUpscale(page, "");
+
+    const area = page.getByRole("region", { name: "Latest upscale" });
+    await expect(area.getByRole("button", { name: "Open the result" })).toBeVisible();
+    await expect(area.getByRole("button", { name: "Resume" })).toHaveCount(0);
+    const strip = area.getByRole("list", { name: "Recent results" }).locator("button[aria-pressed]");
+    await expect(strip).toHaveCount(2);
+    await expect(strip.first()).toHaveAttribute("aria-pressed", "true");
+    await strip.nth(1).click();
+    await expect(strip.nth(1)).toHaveAttribute("aria-pressed", "true");
+    await expect(area.getByRole("button", { name: "Resume" })).toBeVisible();
+    await expect(area).toContainText("tape-2.mp4");
+  });
+
+  test("a card under the quality floor gets no Quality tile, and a note says why", async ({ page }) => {
+    await mockHost(page, "pc");
+    await mockUpscale(page, { quality: "smallCard" });
+    await openUpscale(page);
+    const tiles = page.getByRole("radiogroup", { name: "Upscaler" }).getByRole("radio");
+    await expect(tiles).toHaveCount(2);
+    await expect(page.getByText("needs a graphics card with at least 12 GB", { exact: false })).toBeVisible();
+  });
+});

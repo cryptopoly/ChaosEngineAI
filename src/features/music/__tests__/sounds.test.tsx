@@ -344,7 +344,8 @@ describe("Music Studio with Sounds", () => {
     expect(html).toContain("seed 11");
     expect(html).toContain(">Again<");
     expect(html).toContain(">Vary<");
-    expect(html).toContain("Open in Library");
+    expect(html).toContain('aria-label="Latest sound"');
+    expect(html).toContain(">Open Library<");
   });
 
   it("shows the running state with Cancel", () => {

@@ -1097,7 +1097,11 @@
         "line": "Diese Stimme kann: {list}.",
         "none": "Diese Stimme liest den Text so, wie er ist.",
         "languages": "Sprachen: {list}."
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "Stoppen",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "Auch die Kokoro-Schnellstimmen, die Erkennung von Sprecherwechseln und die Sprecherkennzeichnungen löschen. Heruntergeladene Modelle für Sprache-zu-Text und Sprache bleiben immer erhalten.",
       "studioSubtitle": "{lane}. Alles läuft auf diesem Computer; nichts wird online gesendet.",
       "allReady": "Stimm-Einrichtung: Alles, was dieser Computer kann, ist bereit",
-      "someMissing": "Spracheinrichtung: Einige Aufgaben brauchen noch einen Download. Öffnen, um sie zu installieren"
+      "someMissing": "Spracheinrichtung: Einige Aufgaben brauchen noch einen Download. Öffnen, um sie zu installieren",
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": "Stimm-Laufzeit installieren",
@@ -1620,7 +1625,10 @@
       "openLibrary": "In der Bibliothek öffnen",
       "seed": "Seed {seed}",
       "vary": "Variieren",
-      "varyTitle": "Gleiche Einstellungen, nächster Seed ({seed})."
+      "varyTitle": "Gleiche Einstellungen, nächster Seed ({seed}).",
+      "latestTrack": null,
+      "latestSound": null,
+      "emptyRunning": null
     },
     "options": {
       "reference": "Referenzaudio",
@@ -1660,7 +1668,6 @@
     "expert": {
       "aiTagNote": "Ein maschinenlesbares Tag in der Audiodatei. Standardmäßig an; für den privaten Gebrauch kannst du es abschalten.",
       "idleUnload": "Modell nach so vielen Minuten Leerlauf entladen (0 lässt es geladen)",
-      "model": "Modell",
       "output": "Ausgabe: FLAC, 24 Bit, 48 kHz, Stereo.",
       "summaryIdle": "Nach {n} Min. entladen",
       "summaryTagOff": "KI-Tag aus"
@@ -1675,7 +1682,6 @@
       "seedRange": "Der Seed muss eine ganze Zahl ab 0 sein.",
       "variations": "Variationen müssen 1, 2 oder 4 sein."
     },
-    "latest": "Neueste",
     "length": {
       "custom": "Benutzerdefiniert",
       "customLabel": "Länge in Sekunden",
@@ -1719,9 +1725,11 @@
     "queued": "In der Warteschlange: Dein Auftrag startet nach dem vorherigen.",
     "running": "Dein Track wird erstellt",
     "status": {
-      "installed": "Installiert",
-      "loaded": "Geladen",
-      "notInstalled": "Nicht installiert"
+      "unsupported": null,
+      "licence": null,
+      "textEncoder": null,
+      "soundsPack": null,
+      "musicPack": null
     },
     "studioMode": {
       "label": "Musik oder Soundeffekte",
@@ -1758,7 +1766,8 @@
       "lengthSlider": "Länge in Sekunden",
       "modelPicker": "Soundmodell",
       "cpuFallback": "Die Apple-GPU konnte dieses Modell nicht ausführen, daher wurde auf der CPU neu gestartet. Das ist deutlich langsamer: Es kann viele Minuten dauern. Du kannst abbrechen.",
-      "cpuOnly": "Dieser Klang läuft auf der CPU, nicht auf einer GPU. Das ist deutlich langsamer: Es kann viele Minuten dauern. Du kannst abbrechen."
+      "cpuOnly": "Dieser Klang läuft auf der CPU, nicht auf einer GPU. Das ist deutlich langsamer: Es kann viele Minuten dauern. Du kannst abbrechen.",
+      "emptyRunning": null
     },
     "copy": {
       "title": "Die Dateien des Musikmodells müssen kopiert werden",
@@ -1773,7 +1782,8 @@
       "cancel": "Abbrechen",
       "cancelled": "Kopieren abgebrochen. Fertige Dateien bleiben erhalten, ein erneutes Kopieren setzt dort fort.",
       "done": "Fertig, wird geladen…"
-    }
+    },
+    "modelPicker": null
   },
   "audioPlayer": {
     "timeOf": "{current} von {total}"
@@ -3304,10 +3314,9 @@
       "chosenSized": "{name}, {width} × {height}"
     },
     "quality": {
-      "label": "Qualität",
       "notInstalled": "Noch nicht heruntergeladen",
-      "wontFit": "Braucht mehr Grafikspeicher, als dieser Computer hat",
-      "downloadMissing": "Fehlende Modelle herunterladen"
+      "downloadMissing": "Fehlende Modelle herunterladen",
+      "notOffered": null
     },
     "size": {
       "label": "Größe",
@@ -3366,7 +3375,6 @@
       "interlaced": "Dieses Video sieht nach Zeilensprung aus, daher ist das Kästchen angehakt."
     },
     "recent": {
-      "label": "Letzte Hochskalierungen",
       "queued": "Wartet",
       "running": "Wird hochskaliert",
       "done": "Fertig",
@@ -3376,8 +3384,6 @@
     },
     "qualityTier": {
       "label": "Hochskalierer",
-      "fast": "Schnell (Standard)",
-      "fastHint": "Bleibt nah am Original. Um ein Vielfaches schneller.",
       "quality": "Qualität",
       "qualityHint": "Schärfer, mit neuen Details. Langsam; nur NVIDIA.",
       "smallCard": "Auf diesem Computer nicht verfügbar: Der Qualitäts-Hochskalierer braucht eine Grafikkarte mit mindestens {need} GB, diese hat {card} GB.",
@@ -3400,7 +3406,12 @@
       "phaseCheck": "Es wird geprüft, ob es auf der Grafikkarte läuft …",
       "sizeTooBig": "Der Qualitäts-Hochskalierer macht höchstens {width} × {height}; 4K wird nicht angeboten. Wähle eine kleinere Größe oder den schnellen Hochskalierer.",
       "sizeNeedsMore": "{width} × {height} braucht für den Qualitäts-Hochskalierer eine Grafikkarte mit {need} GB."
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

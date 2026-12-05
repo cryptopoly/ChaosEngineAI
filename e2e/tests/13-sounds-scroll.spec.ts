@@ -1,9 +1,10 @@
 import { test, expect } from "./fixtures";
 import { goTo } from "./helpers";
 
-// Four finished sounds in the Sounds studio: the page must scroll far enough to reach the last one.
+// Four finished sounds in the Sounds studio: the newest shows large and all four are in the recent strip (phase 4,
+// D0173). Picking the last one from the strip shows it large, with its storyboard menu inside the window.
 
-test("Sounds studio: the last of four results can be scrolled into view", async ({ page }) => {
+test("Sounds studio: the last of four results can be picked and reached", async ({ page }) => {
   const items = [1, 2, 3, 4].map((n) => ({
     id: `snd-${n}`, kind: "sound", title: "A squirrel chewing on some nuts", caption: "A squirrel chewing on some nuts",
     lyrics: "", tags: [], createdAt: 1_790_000_000 + n, updatedAt: 1_790_000_000 + n, audio: "flac", seed: 100 + n,
@@ -33,13 +34,18 @@ test("Sounds studio: the last of four results can be scrolled into view", async 
   await page.getByRole("group", { name: "Music or sound effects" }).getByRole("button", { name: "Sounds", exact: true }).click();
   await page.getByRole("textbox").first().fill("a squirrel chewing on some nuts");
   await page.getByRole("button", { name: "Make sound" }).click();
-  const rows = page.locator(".music-studio__results [role=listitem]");
-  await expect(rows).toHaveCount(4);
-  const last = rows.nth(3);
-  await last.scrollIntoViewIfNeeded();
+  const area = page.getByRole("region", { name: "Latest sound" });
+  const tiles = area.getByRole("list", { name: "Recent results" }).locator("button[aria-pressed]");
+  await expect(tiles).toHaveCount(4);
+  await expect(tiles.first()).toHaveAttribute("aria-pressed", "true");
+  const last = tiles.nth(3);
+  await last.click();
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  const card = area.locator(".music-result");
+  await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: "screenshots/sounds-scroll.png" });
-  const box = await last.boundingBox();
+  const box = await card.boundingBox();
   const viewport = page.viewportSize()!;
-  expect(box!.y + box!.height, "the last result ends inside the window").toBeLessThanOrEqual(viewport.height + 1);
-  await expect(last.getByRole("button", { name: /storyboard/i })).toBeInViewport();
+  expect(box!.y + box!.height, "the shown result ends inside the window").toBeLessThanOrEqual(viewport.height + 1);
+  await expect(card.getByRole("button", { name: /storyboard/i })).toBeInViewport();
 });

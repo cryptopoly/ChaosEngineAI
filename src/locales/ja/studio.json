@@ -1097,7 +1097,11 @@
         "line": "このボイスでできること: {list}。",
         "none": "このボイスはテキストをそのまま読み上げます。",
         "languages": "言語: {list}。"
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "停止",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "Kokoro クイックボイス、ターン検出、話者ラベルも削除します。ダウンロード済みの音声認識モデルと音声モデルは常に残ります。",
       "studioSubtitle": "{lane}。すべてこのコンピューター上で実行され、オンラインには何も送信されません。",
       "allReady": "音声セットアップ: このコンピューターでできることはすべて準備完了です",
-      "someMissing": "音声セットアップ: ダウンロードが必要なタスクがまだあります。開いてインストールしてください"
+      "someMissing": "音声セットアップ: ダウンロードが必要なタスクがまだあります。開いてインストールしてください",
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": "音声ランタイムをインストール",
@@ -1620,7 +1625,10 @@
       "openLibrary": "ライブラリで開く",
       "seed": "シード {seed}",
       "vary": "バリエーション",
-      "varyTitle": "同じ設定で、次のシード（{seed}）を使います。"
+      "varyTitle": "同じ設定で、次のシード（{seed}）を使います。",
+      "latestTrack": null,
+      "latestSound": null,
+      "emptyRunning": null
     },
     "options": {
       "reference": "参照オーディオ",
@@ -1660,7 +1668,6 @@
     "expert": {
       "aiTagNote": "音声ファイルに埋め込まれる機械可読のタグです。デフォルトはオンで、個人利用ならオフにできます。",
       "idleUnload": "アイドル状態がこの分数続いたらモデルをアンロード（0 なら読み込んだまま）",
-      "model": "モデル",
       "output": "出力：FLAC、24 ビット、48 kHz、ステレオ。",
       "summaryIdle": "{n} 分後にアンロード",
       "summaryTagOff": "AI タグ オフ"
@@ -1675,7 +1682,6 @@
       "seedRange": "シードは 0 以上の整数にしてください。",
       "variations": "バリエーション数は 1、2、4 のいずれかにしてください。"
     },
-    "latest": "最新",
     "length": {
       "custom": "カスタム",
       "customLabel": "長さ（秒）",
@@ -1719,9 +1725,11 @@
     "queued": "待機中：前のジョブが終わると始まります。",
     "running": "曲を作成中",
     "status": {
-      "installed": "インストール済み",
-      "loaded": "読み込み済み",
-      "notInstalled": "未インストール"
+      "unsupported": null,
+      "licence": null,
+      "textEncoder": null,
+      "soundsPack": null,
+      "musicPack": null
     },
     "studioMode": {
       "label": "音楽か効果音か",
@@ -1758,7 +1766,8 @@
       "lengthSlider": "長さ (秒)",
       "modelPicker": "サウンドモデル",
       "cpuFallback": "Apple GPU ではこのモデルを実行できなかったため、CPU で再開しました。大幅に遅く、数分かかることがあります。キャンセルできます。",
-      "cpuOnly": "この音声は GPU ではなく CPU で実行されています。大幅に遅く、数分かかることがあります。キャンセルできます。"
+      "cpuOnly": "この音声は GPU ではなく CPU で実行されています。大幅に遅く、数分かかることがあります。キャンセルできます。",
+      "emptyRunning": null
     },
     "copy": {
       "title": "音楽モデルのファイルをコピーする必要があります",
@@ -1773,7 +1782,8 @@
       "cancel": "キャンセル",
       "cancelled": "コピーをキャンセルしました。完了したファイルは保持されるため、もう一度コピーするとそこから再開します。",
       "done": "完了、読み込み中…"
-    }
+    },
+    "modelPicker": null
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -3304,10 +3314,9 @@
       "chosenSized": "{name}、{width} × {height}"
     },
     "quality": {
-      "label": "品質",
       "notInstalled": "まだダウンロードされていません",
-      "wontFit": "このコンピューターより多くのグラフィックスメモリが必要です",
-      "downloadMissing": "足りないモデルをダウンロード"
+      "downloadMissing": "足りないモデルをダウンロード",
+      "notOffered": null
     },
     "size": {
       "label": "サイズ",
@@ -3366,7 +3375,6 @@
       "interlaced": "この動画はインターレースのようなので、チェックを入れています。"
     },
     "recent": {
-      "label": "最近のアップスケール",
       "queued": "待機中",
       "running": "アップスケール中",
       "done": "完了",
@@ -3376,8 +3384,6 @@
     },
     "qualityTier": {
       "label": "アップスケーラー",
-      "fast": "高速（既定）",
-      "fastHint": "元の映像に忠実。何倍も速い。",
       "quality": "高画質",
       "qualityHint": "よりシャープで、新しいディテールを加えます。低速。NVIDIA のみ。",
       "smallCard": "このコンピューターでは使えません。高画質アップスケーラーには {need} GB 以上のグラフィックカードが必要ですが、このカードは {card} GB です。",
@@ -3400,7 +3406,12 @@
       "phaseCheck": "グラフィックカードで動くか確認しています…",
       "sizeTooBig": "高画質アップスケーラーの最大は {width} × {height} で、4K には対応しません。小さいサイズか高速アップスケーラーを選んでください。",
       "sizeNeedsMore": "高画質アップスケーラーで {width} × {height} にするには {need} GB のグラフィックカードが必要です。"
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

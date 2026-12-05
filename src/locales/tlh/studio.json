@@ -1097,7 +1097,11 @@
         "line": null,
         "none": null,
         "languages": null
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "yImev",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": null,
       "studioSubtitle": null,
       "allReady": null,
-      "someMissing": null
+      "someMissing": null,
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": null,
@@ -1620,7 +1625,10 @@
       "openLibrary": "ghomDaq yIpoSmoH",
       "seed": "seed {seed}",
       "vary": "yIpImmoH",
-      "varyTitle": "wIv rap, seed veb ({seed})."
+      "varyTitle": "wIv rap, seed veb ({seed}).",
+      "latestTrack": null,
+      "latestSound": null,
+      "emptyRunning": null
     },
     "options": {
       "reference": "Hal wab",
@@ -1660,7 +1668,6 @@
     "expert": {
       "aiTagNote": "wab navDaq De'wI' laDlaHbogh per. motlh chu'lu'; Qu' le'vaD yIchu'Ha'.",
       "idleUnload": "leStaHvIS yab, tup mI'vam rInDI' yIchu'Ha' (0: reH chu'lu'taH)",
-      "model": "yab",
       "output": "chenbogh nav: FLAC, 24-bit, 48 kHz, stereo.",
       "summaryIdle": "{n} tup rInDI' chu'Ha'",
       "summaryTagOff": "AI per chu'Ha'lu'"
@@ -1675,7 +1682,6 @@
       "seedRange": "0 pagh mI' tIn seed 'oHnIS; mI' naQ neH.",
       "variations": "1, 2 pagh 4 pImwI' 'oHnIS."
     },
-    "latest": "Qav",
     "length": {
       "custom": "le'",
       "customLabel": "poH (lup)",
@@ -1719,9 +1725,11 @@
     "queued": "loSlI': nungbogh Qu' rInDI' tagh Qu'lIj.",
     "running": "bomlIj chenmoHlI'",
     "status": {
-      "installed": "jomlu'ta'",
-      "loaded": "chu'lu'ta'",
-      "notInstalled": "jomlu'be'"
+      "unsupported": null,
+      "licence": null,
+      "textEncoder": null,
+      "soundsPack": null,
+      "musicPack": null
     },
     "studioMode": {
       "label": "QoQ pagh wab",
@@ -1758,7 +1766,8 @@
       "lengthSlider": "poH (lup)",
       "modelPicker": "wab yab",
       "cpuFallback": "yabvam chu'laHbe' Apple GPU, vaj CPUDaq taghqa'. QItqu': tup law' poQlaH. yIqIllaH.",
-      "cpuOnly": "CPUDaq QaptaH wabvam, GPUDaq Qapbe'. QItqu': tup law' poQlaH. yIqIllaH."
+      "cpuOnly": "CPUDaq QaptaH wabvam, GPUDaq Qapbe'. QItqu': tup law' poQlaH. yIqIllaH.",
+      "emptyRunning": null
     },
     "copy": {
       "title": null,
@@ -1773,7 +1782,8 @@
       "cancel": null,
       "cancelled": null,
       "done": null
-    }
+    },
+    "modelPicker": null
   },
   "audioPlayer": {
     "timeOf": "{total}vo' {current}"
@@ -3304,10 +3314,9 @@
       "chosenSized": null
     },
     "quality": {
-      "label": null,
       "notInstalled": null,
-      "wontFit": null,
-      "downloadMissing": null
+      "downloadMissing": null,
+      "notOffered": null
     },
     "size": {
       "label": null,
@@ -3366,7 +3375,6 @@
       "interlaced": null
     },
     "recent": {
-      "label": null,
       "queued": null,
       "running": null,
       "done": null,
@@ -3376,8 +3384,6 @@
     },
     "qualityTier": {
       "label": null,
-      "fast": null,
-      "fastHint": null,
       "quality": null,
       "qualityHint": null,
       "smallCard": null,
@@ -3400,7 +3406,12 @@
       "phaseCheck": null,
       "sizeTooBig": null,
       "sizeNeedsMore": null
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

@@ -1097,7 +1097,11 @@
         "line": "此語音支援：{list}。",
         "none": "此語音會照原樣朗讀文字。",
         "languages": "語言：{list}。"
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "停止",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "同時刪除 Kokoro 快速語音、輪次偵測和說話者標籤。已下載的語音轉文字和語音模型一律保留。",
       "studioSubtitle": "{lane}。一切都在這台電腦上執行；不會向網路傳送任何內容。",
       "allReady": "語音設定：這台電腦能做的一切都已就緒",
-      "someMissing": "語音設定：部分項目仍需下載。開啟以安裝"
+      "someMissing": "語音設定：部分項目仍需下載。開啟以安裝",
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": "安裝語音執行階段",
@@ -1620,7 +1625,10 @@
       "openLibrary": "在庫中開啟",
       "seed": "種子 {seed}",
       "vary": "變奏",
-      "varyTitle": "相同設定，使用下一個種子（{seed}）。"
+      "varyTitle": "相同設定，使用下一個種子（{seed}）。",
+      "latestTrack": null,
+      "latestSound": null,
+      "emptyRunning": null
     },
     "options": {
       "reference": "參考音訊",
@@ -1660,7 +1668,6 @@
     "expert": {
       "aiTagNote": "音訊檔案中的機器可讀標籤。預設開啟；僅供私人使用時可以關閉。",
       "idleUnload": "閒置這麼多分鐘後卸載模型（0 表示一直保持載入）",
-      "model": "模型",
       "output": "輸出：FLAC，24 位元，48 kHz，立體聲。",
       "summaryIdle": "{n} 分鐘後卸載",
       "summaryTagOff": "AI 標籤已關閉"
@@ -1675,7 +1682,6 @@
       "seedRange": "種子必須是從 0 開始的整數。",
       "variations": "變體數量必須是 1、2 或 4。"
     },
-    "latest": "最新",
     "length": {
       "custom": "自訂",
       "customLabel": "長度（秒）",
@@ -1719,9 +1725,11 @@
     "queued": "已排隊：排在前面的工作完成後開始。",
     "running": "正在製作你的曲目",
     "status": {
-      "installed": "已安裝",
-      "loaded": "已載入",
-      "notInstalled": "未安裝"
+      "unsupported": null,
+      "licence": null,
+      "textEncoder": null,
+      "soundsPack": null,
+      "musicPack": null
     },
     "studioMode": {
       "label": "音樂或音效",
@@ -1758,7 +1766,8 @@
       "lengthSlider": "長度（秒）",
       "modelPicker": "聲音模型",
       "cpuFallback": "Apple GPU 無法執行此模型,因此已改在 CPU 上重新啟動。速度會慢很多,可能需要數分鐘。您可以取消。",
-      "cpuOnly": "此音效在 CPU 上執行,而非 GPU。速度會慢很多,可能需要數分鐘。您可以取消。"
+      "cpuOnly": "此音效在 CPU 上執行,而非 GPU。速度會慢很多,可能需要數分鐘。您可以取消。",
+      "emptyRunning": null
     },
     "copy": {
       "title": "需要複製音樂模型的檔案",
@@ -1773,7 +1782,8 @@
       "cancel": "取消",
       "cancelled": "複製已取消。已完成的檔案會保留,再次複製時會從該處繼續。",
       "done": "完成,載入中…"
-    }
+    },
+    "modelPicker": null
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -3304,10 +3314,9 @@
       "chosenSized": "{name}，{width} × {height}"
     },
     "quality": {
-      "label": "品質",
       "notInstalled": "尚未下載",
-      "wontFit": "需要的顯示卡記憶體比這台電腦擁有的更多",
-      "downloadMissing": "下載缺少的模型"
+      "downloadMissing": "下載缺少的模型",
+      "notOffered": null
     },
     "size": {
       "label": "尺寸",
@@ -3366,7 +3375,6 @@
       "interlaced": "此影片看起來是交錯式的，所以已勾選該選項。"
     },
     "recent": {
-      "label": "最近的放大",
       "queued": "等待中",
       "running": "放大中",
       "done": "完成",
@@ -3376,8 +3384,6 @@
     },
     "qualityTier": {
       "label": "放大器",
-      "fast": "快速（預設）",
-      "fastHint": "忠於原片。快很多倍。",
       "quality": "高畫質",
       "qualityHint": "更清晰，加入新細節。較慢；僅限 NVIDIA。",
       "smallCard": "此電腦不提供：高畫質放大器需要至少 {need} GB 的顯示卡，這張顯示卡只有 {card} GB。",
@@ -3400,7 +3406,12 @@
       "phaseCheck": "正在檢查能否在顯示卡上執行…",
       "sizeTooBig": "高畫質放大器最大只到 {width} × {height}，不提供 4K。請選擇較小的尺寸或快速放大器。",
       "sizeNeedsMore": "用高畫質放大器產生 {width} × {height} 需要 {need} GB 的顯示卡。"
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

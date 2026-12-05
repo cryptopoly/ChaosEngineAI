@@ -1,13 +1,14 @@
 /**
  * The bodies of the Music Studio's two disclosures. Options: tempo and key, variations, seed. Expert: the
- * model, the output format, the AI tag switch (D-34, on by default) and the idle-unload minutes. Only
- * controls the backend really has are here: no steps, guidance or reference audio.
+ * output format, the AI tag switch (D-34, on by default) and the idle-unload minutes; the model picker sits at
+ * the top of the Studio (D0175). Only controls the backend really has are here: no steps, guidance or
+ * reference audio. Each group also says how many of its values differ from the defaults, for its Reset.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDuration } from "../../components/RunEstimateStrip";
-import { summaryLine } from "../../components/studioSummary";
-import type { MusicModelVariant, MusicRuntimeStatus } from "../../types";
+import { changedCount, summaryLine } from "../../components/studioSummary";
+import type { MusicRuntimeStatus } from "../../types";
 import {
   BPM_MAX,
   BPM_MIN,
@@ -19,6 +20,20 @@ import {
 } from "./musicLogic";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/** The Options values at their defaults (automatic tempo and key, one variation, a random seed): what Reset puts back. */
+export const MUSIC_OPTION_DEFAULTS: Pick<MusicForm, "bpm" | "key" | "variations" | "seed"> = { bpm: null, key: null, variations: 1, seed: null };
+
+/** The Expert defaults: the AI tag on (D-34) and the model unloaded after 10 idle minutes. */
+export const MUSIC_EXPERT_DEFAULTS = { embedTag: true, idleUnloadMinutes: 10 } as const;
+
+export function musicOptionsChanged(form: MusicForm): number {
+  return changedCount(form, MUSIC_OPTION_DEFAULTS, ["bpm", "key", "variations", "seed"]);
+}
+
+export function musicExpertChanged(runtime: MusicRuntimeStatus | null): number {
+  return runtime ? changedCount(runtime, MUSIC_EXPERT_DEFAULTS, ["embedTag", "idleUnloadMinutes"]) : 0;
+}
 
 export function optionsSummary(t: Translate, form: MusicForm): string {
   return (
@@ -33,11 +48,10 @@ export function optionsSummary(t: Translate, form: MusicForm): string {
   );
 }
 
-export function expertSummary(t: Translate, runtime: MusicRuntimeStatus | null, variant: MusicModelVariant | null, installedCount: number): string {
+export function expertSummary(t: Translate, runtime: MusicRuntimeStatus | null): string {
   return (
     summaryLine(
       [
-        installedCount > 1 && variant ? variant.name : false,
         runtime && !runtime.embedTag ? t("musicStudio.expert.summaryTagOff", { defaultValue: "AI tag off" }) : false,
         runtime && runtime.idleUnloadMinutes !== 10
           ? t("musicStudio.expert.summaryIdle", { defaultValue: "Unload after {n} min", n: runtime.idleUnloadMinutes })
@@ -159,15 +173,12 @@ export function MusicOptionsBody({ form, onChange, estimateSeconds, disabled }: 
 
 export interface ExpertBodyProps {
   runtime: MusicRuntimeStatus | null;
-  variants: MusicModelVariant[];
-  selected: MusicModelVariant | null;
-  onSelectModel: (id: string) => void;
   onEmbedTag: (on: boolean) => void;
   onIdleMinutes: (minutes: number) => void;
   disabled?: boolean;
 }
 
-export function MusicExpertBody({ runtime, variants, selected, onSelectModel, onEmbedTag, onIdleMinutes, disabled }: ExpertBodyProps) {
+export function MusicExpertBody({ runtime, onEmbedTag, onIdleMinutes, disabled }: ExpertBodyProps) {
   const { t } = useTranslation("studio");
   const stored = runtime?.idleUnloadMinutes ?? 10;
   const [idle, setIdle] = useState(String(stored));
@@ -185,21 +196,6 @@ export function MusicExpertBody({ runtime, variants, selected, onSelectModel, on
 
   return (
     <div className="music-options">
-      <label className="music-options__field">
-        <span>{t("musicStudio.expert.model", { defaultValue: "Model" })}</span>
-        <select
-          className="text-input"
-          disabled={disabled || variants.length === 0}
-          value={selected?.id ?? ""}
-          onChange={(event) => onSelectModel(event.target.value)}
-        >
-          {variants.map((variant) => (
-            <option key={variant.id} value={variant.id}>
-              {variant.name}
-            </option>
-          ))}
-        </select>
-      </label>
       <p className="muted-text music-options__note">
         {t("musicStudio.expert.output", { defaultValue: "Output: FLAC, 24-bit, 48 kHz, stereo." })}
       </p>

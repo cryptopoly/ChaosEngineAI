@@ -1097,7 +1097,11 @@
         "line": "This voice can: {list}.",
         "none": "This voice reads the text as it is.",
         "languages": "Languages: {list}."
-      }
+      },
+      "summaryPitch": "Pitch {n}",
+      "summarySeed": "Seed {n}",
+      "summaryRandomSeed": "Random seed",
+      "summaryGuidance": "Follow sample {n}"
     },
     "stop": "Stop",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "Also delete the Kokoro quick voices, turn detection and speaker labels. Downloaded speech-to-text and speech models always stay.",
       "studioSubtitle": "{lane}. Everything runs on this computer; nothing is sent online.",
       "allReady": "Voice setup: everything this computer can do is ready",
-      "someMissing": "Voice setup: some tasks still need a download. Open to install them"
+      "someMissing": "Voice setup: some tasks still need a download. Open to install them",
+      "readyChip": "Voice setup ready"
     },
     "errorActions": {
       "install-voice-runtime": "Install the voice runtime",
@@ -1620,7 +1625,10 @@
       "openLibrary": "Open in Library",
       "seed": "seed {seed}",
       "vary": "Vary",
-      "varyTitle": "Same settings, the next seed ({seed})."
+      "varyTitle": "Same settings, the next seed ({seed}).",
+      "latestTrack": "Latest track",
+      "latestSound": "Latest sound",
+      "emptyRunning": "Your track shows here when it is done."
     },
     "options": {
       "reference": "Reference audio",
@@ -1660,7 +1668,6 @@
     "expert": {
       "aiTagNote": "A machine-readable tag in the audio file. It is on by default; switch it off for private use.",
       "idleUnload": "Unload the model after this many idle minutes (0 keeps it loaded)",
-      "model": "Model",
       "output": "Output: FLAC, 24-bit, 48 kHz, stereo.",
       "summaryIdle": "Unload after {n} min",
       "summaryTagOff": "AI tag off"
@@ -1675,7 +1682,6 @@
       "seedRange": "The seed must be a whole number from 0 up.",
       "variations": "Variations must be 1, 2 or 4."
     },
-    "latest": "Latest",
     "length": {
       "custom": "Custom",
       "customLabel": "Length in seconds",
@@ -1719,9 +1725,11 @@
     "queued": "Queued: yours starts after the job ahead of it.",
     "running": "Making your track",
     "status": {
-      "installed": "Installed",
-      "loaded": "Loaded",
-      "notInstalled": "Not installed"
+      "unsupported": "Not available on this computer",
+      "licence": "Licence not accepted yet",
+      "textEncoder": "Text encoder missing",
+      "soundsPack": "Sounds pack not installed",
+      "musicPack": "Music pack not installed"
     },
     "studioMode": {
       "label": "Music or sound effects",
@@ -1758,7 +1766,8 @@
       "lengthSlider": "Length in seconds",
       "modelPicker": "Sound model",
       "cpuFallback": "The Apple GPU could not run this model, so it restarted on the CPU. This is much slower: it can take many minutes. You can cancel.",
-      "cpuOnly": "This sound is running on the CPU, not a GPU. This is much slower: it can take many minutes. You can cancel."
+      "cpuOnly": "This sound is running on the CPU, not a GPU. This is much slower: it can take many minutes. You can cancel.",
+      "emptyRunning": "Your sound shows here when it is done."
     },
     "copy": {
       "title": "The music model's files need to be copied",
@@ -1773,7 +1782,8 @@
       "cancel": "Cancel",
       "cancelled": "Copy cancelled. Finished files are kept, so copying again continues from there.",
       "done": "Done, loading…"
-    }
+    },
+    "modelPicker": "Music model"
   },
   "audioPlayer": {
     "timeOf": "{current} of {total}"
@@ -3304,10 +3314,9 @@
       "chosenSized": "{name}, {width} × {height}"
     },
     "quality": {
-      "label": "Quality",
       "notInstalled": "Not downloaded yet",
-      "wontFit": "Needs more graphics memory than this computer has",
-      "downloadMissing": "Download the missing models"
+      "downloadMissing": "Download the missing models",
+      "notOffered": "{label} is not offered: it needs more graphics memory than this computer has."
     },
     "size": {
       "label": "Size",
@@ -3366,7 +3375,6 @@
       "interlaced": "This video looks interlaced, so the box is ticked."
     },
     "recent": {
-      "label": "Recent upscales",
       "queued": "Waiting",
       "running": "Upscaling",
       "done": "Done",
@@ -3376,8 +3384,6 @@
     },
     "qualityTier": {
       "label": "Upscaler",
-      "fast": "Fast (default)",
-      "fastHint": "Faithful to the original. Many times faster.",
       "quality": "Quality",
       "qualityHint": "Sharper, with new detail. Slow; NVIDIA only.",
       "smallCard": "Not offered on this computer: the quality upscaler needs a graphics card with at least {need} GB, and this one has {card} GB.",
@@ -3400,7 +3406,12 @@
       "phaseCheck": "Checking that it runs on the graphics card…",
       "sizeTooBig": "The quality upscaler makes at most {width} × {height}; 4K is not offered. Choose a smaller size or the fast upscaler.",
       "sizeNeedsMore": "{width} × {height} needs a graphics card with {need} GB for the quality upscaler."
-    }
+    },
+    "result": {
+      "label": "Latest upscale",
+      "empty": "Choose a video and press Start upscaling. The new film shows here."
+    },
+    "chooseFirst": "Choose a video to start."
   },
   "guide": {
     "stage": {

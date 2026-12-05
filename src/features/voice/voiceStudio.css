@@ -1,0 +1,49 @@
+/* Voice Studio on the shared Studio shell (UX declutter phase 4): Voice setup under the mode tabs, its ready chip,
+   and the Transcribe model on a row of its own. The older voice rules stay in styles.css. */
+
+/* The setup card, the "something is missing" line and an open chip take a row of their own under the tabs. */
+.voice-studio__shell .studio-shell__header > .voice-setup-panel {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.voice-studio__shell .studio-shell__header > .voice-setup-panel.panel {
+  overflow: visible;
+}
+
+/* Everything ready: a chip at the end of the tab row. Open, it keeps its place on the right with the card under it. */
+.voice-studio__shell .studio-shell__header > .voice-setup-panel--ready:not([open]) {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.voice-setup-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--success);
+  border-radius: 999px;
+  color: var(--success);
+  font-size: 0.82rem;
+  cursor: pointer;
+  list-style: none;
+}
+.voice-setup-chip::-webkit-details-marker {
+  display: none;
+}
+.voice-setup-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.voice-setup-panel--ready[open] > .voice-setup-chip {
+  margin-bottom: 10px;
+}
+.voice-setup-chip__mark {
+  font-weight: 700;
+}
+
+/* Transcribe: the model select spans the panel so "name, language mode" is never cut. */
+.voice-settings__field.voice-studio__model-field {
+  max-width: none;
+}

@@ -827,7 +827,8 @@
     "varySeed": "시드 변경",
     "open": "열기",
     "reveal": "표시",
-    "delete": "삭제"
+    "delete": "삭제",
+    "more": "더 보기"
   },
   "benchmarkScatter": {
     "emptyState": "산점도를 채우려면 벤치마크를 실행하세요.",

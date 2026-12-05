@@ -580,6 +580,7 @@ export {
   deleteVideoOutput,
   downloadVideoModel,
   fetchVideoOutputBlobUrl,
+  fetchVideoPosterBlobUrl,
   generateVideo,
   getLongLiveRuntime,
   getMlxVideoRuntime,

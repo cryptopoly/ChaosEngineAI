@@ -14353,21 +14353,9 @@ button.licence-chip:focus-visible {
 .music-models-page .models-table {
   grid-template-columns: minmax(0, 1fr);
 }
-.music-models-page .models-table .licence-chip,
-.music-models-page .models-table .music-models__inline {
+.music-models-page .models-table .licence-chip {
   min-width: 0;
   max-width: 100%;
-}
-.music-models__inline {
-  display: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-}
-@media (max-width: 1439px) {
-  .music-models__inline {
-    display: flex;
-  }
 }
 
 .music-library {
@@ -16609,9 +16597,6 @@ select.music-library__select {
   background: var(--panel-alt);
   border-bottom: 1px solid var(--border);
 }
-.voice-models__inline {
-  display: none;
-}
 /* On a PC: the Mac-only speech models behind one closed line (D-102 A). */
 .voice-models__mac-only {
   margin-top: 10px;
@@ -16651,11 +16636,6 @@ select.music-library__select {
   justify-content: space-between;
   gap: 8px;
   font-size: 0.78rem;
-}
-@media (max-width: 1439px) {
-  .voice-models__inline {
-    display: flex;
-  }
 }
 
 /* Speak: the voice in use, with Change voice (the picker is a drawer). */

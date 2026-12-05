@@ -827,7 +827,8 @@
     "varySeed": "Varier la graine",
     "open": "Ouvrir",
     "reveal": "Afficher",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "more": "Plus d'actions"
   },
   "benchmarkScatter": {
     "emptyState": "Lancez quelques benchmarks pour remplir le nuage de points.",

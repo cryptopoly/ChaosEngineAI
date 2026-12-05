@@ -827,7 +827,8 @@
     "varySeed": "Variar seed",
     "open": "Abrir",
     "reveal": "Mostrar",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "more": "Más acciones"
   },
   "benchmarkScatter": {
     "emptyState": "Ejecuta algunos benchmarks para llenar el gráfico de dispersión.",

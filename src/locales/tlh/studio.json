@@ -645,20 +645,7 @@
       "studio": "vumpa'",
       "installedModels": "jomlu'ta'"
     },
-    "hero": {
-      "eyebrow": "pollu'ta'bogh mIllogh",
-      "heading": "chenmoHlu'ta'bogh mIllogh tIlegh, tIchev, tIlo'qa'",
-      "body": "mIllogh vumpa'Daq QIn chenmoHghach je neH yIbuS, ghIq mIllogh ghomDaq mIllogh ngo' yInej, yab tI'ov, 'ej wIv rap lo'taHvIS vumpa'Daq yIcheghqa'."
-    },
-    "stats": {
-      "saved": "{count, plural, other {# pollu'ta''}}",
-      "modelsUsed": "{count, plural, other {# yab lo'lu'ta''}}",
-      "realEngine": "{count} jonta' na'",
-      "placeholder": "{count} ngeb",
-      "withNotes": "{count} ghItlh ghaj"
-    },
     "toolbar": {
-      "search": "yInej",
       "searchPlaceholder": "QIn, yab, jonta' ghItlh",
       "model": "yab",
       "allModels": "Hoch yab",
@@ -672,16 +659,9 @@
       "frameSquare": "loS reD rap",
       "framePortrait": "jen",
       "frameLandscape": "juch",
-      "sort": "mIr",
       "sortNewest": "chu' wa'DIch",
       "sortOldest": "ngo' wa'DIch",
       "clearFilters": "chevwI' tIchImmoH"
-    },
-    "matching": "{count, plural, other {# mIllogh lugh}} cha'lu'.",
-    "savedSubtitle": {
-      "ready": "{count, plural, other {# mIllogh}} ghuH",
-      "noneMatch": "chevwI'vam lugh pagh pollu'ta'bogh mIllogh",
-      "startGenerating": "mIllogh vumpa'Daq yIchenmoH vaj ghom tagh"
     },
     "empty": {
       "firstGeneration": "mIllogh vumpa'Daq QIn yIchenmoH vaj mIllogh wa'DIch pollu'.",
@@ -701,6 +681,7 @@
     },
     "empty": {
       "body": "wej mIllogh vIH tu'lu'. vumpa'Daq yab yIchu' 'ej mIllogh vIH yIchenmoH; naDev nargh rInbogh mIllogh vIH.",
+      "noMatches": null,
       "openStudio": "mIllogh vIH vumpa' yIpoSmoH"
     },
     "card": {
@@ -721,7 +702,14 @@
       "delete": "yIQaw'",
       "soundOn": "wab yIchu'",
       "soundOff": "wab yItammoH",
-      "upscale": null
+      "upscale": null,
+      "play": null,
+      "more": "latlh"
+    },
+    "toolbar": {
+      "searchPlaceholder": null,
+      "sortNewest": "chu' wa'DIch",
+      "sortOldest": "ngo' wa'DIch"
     }
   },
   "voice": {
@@ -749,7 +737,6 @@
       "openStudio": null,
       "column": {
         "fit": null,
-        "makes": null,
         "model": null,
         "size": null,
         "status": null
@@ -1169,7 +1156,11 @@
       "speakAgain": null,
       "anyVoice": null,
       "sendToProject": null,
-      "voiceKind": null
+      "voiceKind": null,
+      "exportAs": null,
+      "more": "latlh",
+      "sortNewest": "chu' wa'DIch",
+      "sortOldest": "ngo' wa'DIch"
     },
     "languages": {
       "auto": "Hol yItu' SIbI'"
@@ -2825,14 +2816,10 @@
       "music": "QoQ ({n})",
       "sounds": "wab ({n})"
     },
-    "layout": {
-      "grid": "mIllogh tetlh",
-      "label": "chen",
-      "list": "tetlh"
-    },
     "loadAudio": "wab yIqem",
     "loading": "ghomlIj qemlI'…",
     "makeAnother": "Dochvam rurbogh latlh yIchenmoH",
+    "more": "latlh",
     "noMatch": "pagh tu'lu'.",
     "openStudio": "vumpa' yIpoSmoH",
     "removeTag": "per {tag} yIteq",
@@ -2840,7 +2827,6 @@
     "search": "pong, QIn, per yInej",
     "select": "{title} yIwIv",
     "sort": {
-      "label": "mIr",
       "longest": "nI' wa'DIch",
       "newest": "chu' wa'DIch",
       "oldest": "ngo' wa'DIch"
@@ -2855,7 +2841,6 @@
     "column": {
       "fit": "yap",
       "licence": "chaw'",
-      "makes": "chenmoH",
       "model": "yab",
       "size": "tInghach",
       "status": "Dotlh"
@@ -2887,7 +2872,6 @@
       "makes": "chenmoH",
       "makesAll": "Hoch"
     },
-    "intro": "De'wI'vamDaq Qap QoQ yab. wa' yIlI', ghIq bom chenmoHmeH vumpa' yIpoSmoH.",
     "memory": {
       "pending": "noHlu'be'",
       "pendingTitle": "wej yabvamvaD qawHaq mI' tu'lu'."
@@ -2972,7 +2956,17 @@
     "tracks": "{count, plural, other {# bom}}",
     "sounds": "{count, plural, other {# wab}}",
     "speech": "{count, plural, other {# QIch}}",
-    "transcripts": "{count, plural, other {# ghItlh}}"
+    "transcripts": "{count, plural, other {# ghItlh}}",
+    "toolbar": {
+      "active": null,
+      "clear": "chevwI' tIchImmoH",
+      "filters": null,
+      "grid": "mIllogh tetlh",
+      "layout": "chen",
+      "list": "tetlh",
+      "remove": null,
+      "sort": "mIr"
+    }
   },
   "cast": {
     "addPicture": "mIllogh yIchel",

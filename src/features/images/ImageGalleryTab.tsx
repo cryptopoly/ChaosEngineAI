@@ -5,7 +5,10 @@ import { ALL_PROJECTS, filterByProject, projectOptions, untaggedCount, type Proj
 import { openProjectAt } from "../storyboard/projectRoute";
 import { Panel } from "../../components/Panel";
 import { ImageOutputCard } from "../../components/ImageOutputCard";
-import { SendToStoryboardMenu } from "../../components/SendToStoryboardMenu";
+import { PageHeaderActions } from "../../components/PageHeaderActions";
+import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
+import { useGallerySend } from "../../components/gallery/useGallerySend";
+import type { FilterChip } from "../../components/FilterChips";
 import type { SendItem } from "../storyboard/sendToStoryboardLogic";
 import { useSendToStoryboard } from "../storyboard/useSendToStoryboard";
 import type {
@@ -74,11 +77,9 @@ export function ImageGalleryTab({
   imageGallerySort,
   onImageGallerySortChange,
   imageGalleryModelOptions,
-  imageGalleryModelCount,
   imageGalleryRealCount,
   imageGalleryPlaceholderCount,
   imageGalleryWarningCount,
-  imageGalleryHasActiveFilters: hookHasActiveFilters,
   onActiveTabChange,
   onOpenImageStudio,
   onResetImageGalleryFilters: resetHookFilters,
@@ -88,20 +89,67 @@ export function ImageGalleryTab({
   onRevealPath,
   onDeleteImageArtifact,
 }: ImageGalleryTabProps) {
-  const { t } = useTranslation("common");
   const { t: tStudio } = useTranslation("studio");
   const storyboard = useSendToStoryboard((tab) => onActiveTabChange(tab));
+  const send = useGallerySend(storyboard);
+  const [layout, setLayout] = useState<GalleryLayout>("grid");
   const [projectFilter, setProjectFilter] = useState(ALL_PROJECTS);
   const filteredImageOutputs = filterByProject(hookFilteredImageOutputs, projectFilter);
-  const imageGalleryHasActiveFilters = hookHasActiveFilters || projectFilter !== ALL_PROJECTS;
   const projects = useMemo(() => projectOptions(imageOutputs), [imageOutputs]);
   const picked = projects.find((project) => project.id === projectFilter) ?? null;
   const onResetImageGalleryFilters = () => {
     setProjectFilter(ALL_PROJECTS);
     resetHookFilters();
   };
+
+  const modelLabel = tStudio("imageGallery.toolbar.model", { defaultValue: "Model" });
+  const runtimeLabel = tStudio("imageGallery.toolbar.runtime", { defaultValue: "Runtime" });
+  const frameLabel = tStudio("imageGallery.toolbar.frame", { defaultValue: "Frame" });
+  // The counts the old header block showed as badges now sit on the choices they belong to.
+  const counted = (label: string, count: number) => (count > 0 ? `${label} (${count})` : label);
+  const runtimeOptions: Array<{ value: ImageGalleryRuntimeFilter; label: string }> = [
+    { value: "all", label: tStudio("imageGallery.toolbar.allRuntimes", { defaultValue: "All runtimes" }) },
+    { value: "diffusers", label: counted(tStudio("imageGallery.toolbar.runtimeReal", { defaultValue: "Real engine" }), imageGalleryRealCount) },
+    { value: "placeholder", label: counted(tStudio("imageGallery.toolbar.runtimePlaceholder", { defaultValue: "Placeholder" }), imageGalleryPlaceholderCount) },
+    { value: "warning", label: counted(tStudio("imageGallery.toolbar.runtimeWithNotes", { defaultValue: "With notes" }), imageGalleryWarningCount) },
+  ];
+  const frameOptions: Array<{ value: ImageGalleryOrientationFilter; label: string }> = [
+    { value: "all", label: tStudio("imageGallery.toolbar.allFrames", { defaultValue: "All frames" }) },
+    { value: "square", label: tStudio("imageGallery.toolbar.frameSquare", { defaultValue: "Square" }) },
+    { value: "portrait", label: tStudio("imageGallery.toolbar.framePortrait", { defaultValue: "Portrait" }) },
+    { value: "landscape", label: tStudio("imageGallery.toolbar.frameLandscape", { defaultValue: "Landscape" }) },
+  ];
+  const chips: FilterChip[] = [];
+  if (imageGalleryModelFilter !== "all") {
+    const name = imageGalleryModelOptions.find((option) => option.id === imageGalleryModelFilter)?.name ?? imageGalleryModelFilter;
+    chips.push({ id: "model", label: `${modelLabel}: ${name}`, onRemove: () => onImageGalleryModelFilterChange("all") });
+  }
+  if (imageGalleryRuntimeFilter !== "all") {
+    const name = runtimeOptions.find((option) => option.value === imageGalleryRuntimeFilter)?.label ?? imageGalleryRuntimeFilter;
+    chips.push({ id: "runtime", label: `${runtimeLabel}: ${name}`, onRemove: () => onImageGalleryRuntimeFilterChange("all") });
+  }
+  if (imageGalleryOrientationFilter !== "all") {
+    const name = frameOptions.find((option) => option.value === imageGalleryOrientationFilter)?.label ?? imageGalleryOrientationFilter;
+    chips.push({ id: "frame", label: `${frameLabel}: ${name}`, onRemove: () => onImageGalleryOrientationFilterChange("all") });
+  }
+  if (projectFilter !== ALL_PROJECTS) {
+    chips.push({
+      id: "project",
+      label: `${tStudio("galleryProject.filter", { defaultValue: "Project" })}: ${picked?.name ?? tStudio("galleryProject.none", { defaultValue: "No project" })}`,
+      onRemove: () => setProjectFilter(ALL_PROJECTS),
+    });
+  }
+
   return (
     <div className="content-grid image-page-grid">
+      <PageHeaderActions>
+        <button className="secondary-button" type="button" onClick={() => onOpenImageStudio()}>
+          {tStudio("imageGallery.actions.studio", { defaultValue: "Studio" })}
+        </button>
+        <button className="secondary-button" type="button" onClick={() => onActiveTabChange(modelsPageRequest("image", "installed"))}>
+          {tStudio("imageGallery.actions.installedModels", { defaultValue: "Installed" })}
+        </button>
+      </PageHeaderActions>
       <Panel
         subtitle={imageOutputs.length > 0
           ? tStudio("imageGallery.subtitle.count", {
@@ -113,170 +161,83 @@ export function ImageGalleryTab({
           : tStudio("imageGallery.subtitle.empty", {
               defaultValue: "Saved generations, filters, and quick reuse actions",
             })}
-        className="span-2"
-        actions={
-          <div className="button-row">
-            <button className="secondary-button" type="button" onClick={() => onOpenImageStudio()}>
-              {tStudio("imageGallery.actions.studio", { defaultValue: "Studio" })}
-            </button>
-            <button className="secondary-button" type="button" onClick={() => onActiveTabChange(modelsPageRequest("image", "installed"))}>
-              {tStudio("imageGallery.actions.installedModels", { defaultValue: "Installed" })}
-            </button>
-          </div>
-        }
+        className="span-2 image-gallery-page-panel gallery-page"
       >
-        <div className="image-studio-hero">
-          <div>
-            <span className="eyebrow">
-              {tStudio("imageGallery.hero.eyebrow", { defaultValue: "Saved Outputs" })}
-            </span>
-            <h3>
-              {tStudio("imageGallery.hero.heading", {
-                defaultValue: "Browse, filter, and reuse generated images",
-              })}
-            </h3>
-            <p className="muted-text">
-              {tStudio("imageGallery.hero.body", {
-                defaultValue:
-                  "Keep Image Studio focused on prompting and generation, then use Image Gallery to search old outputs, compare models, and jump back into Studio with the same settings.",
-              })}
-            </p>
-          </div>
-          <div className="image-studio-hero-stats">
-            <span className="badge muted">
-              {tStudio("imageGallery.stats.saved", {
-                defaultValue: "{count, plural, one {# saved} other {# saved}}",
-                count: imageOutputs.length,
-              })}
-            </span>
-            <span className="badge muted">
-              {tStudio("imageGallery.stats.modelsUsed", {
-                defaultValue: "{count, plural, one {# model used} other {# models used}}",
-                count: imageGalleryModelCount,
-              })}
-            </span>
-            {imageGalleryRealCount > 0 ? (
-              <span className="badge success">
-                {tStudio("imageGallery.stats.realEngine", {
-                  defaultValue: "{count} real engine",
-                  count: imageGalleryRealCount,
-                })}
-              </span>
-            ) : null}
-            {imageGalleryPlaceholderCount > 0 ? (
-              <span className="badge warning">
-                {tStudio("imageGallery.stats.placeholder", {
-                  defaultValue: "{count} placeholder",
-                  count: imageGalleryPlaceholderCount,
-                })}
-              </span>
-            ) : null}
-            {imageGalleryWarningCount > 0 ? (
-              <span className="badge subtle">
-                {tStudio("imageGallery.stats.withNotes", {
-                  defaultValue: "{count} with notes",
-                  count: imageGalleryWarningCount,
-                })}
-              </span>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="image-gallery-toolbar">
-          <label className="image-gallery-search">
-            {tStudio("imageGallery.toolbar.search", { defaultValue: "Search" })}
-            <input
-              className="text-input"
-              type="search"
-              placeholder={tStudio("imageGallery.toolbar.searchPlaceholder", {
-                defaultValue: "Prompt, model, runtime note",
-              })}
-              value={imageGallerySearchInput}
-              onChange={(event) => onImageGallerySearchInputChange(event.target.value)}
-            />
-          </label>
-          <label>
-            {tStudio("imageGallery.toolbar.model", { defaultValue: "Model" })}
-            <select
-              className="text-input"
-              value={imageGalleryModelFilter}
-              onChange={(event) => onImageGalleryModelFilterChange(event.target.value)}
-            >
-              <option value="all">
-                {tStudio("imageGallery.toolbar.allModels", { defaultValue: "All models" })}
-              </option>
-              {imageGalleryModelOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {tStudio("imageGallery.toolbar.runtime", { defaultValue: "Runtime" })}
-            <select
-              className="text-input"
-              value={imageGalleryRuntimeFilter}
-              onChange={(event) => onImageGalleryRuntimeFilterChange(event.target.value as ImageGalleryRuntimeFilter)}
-            >
-              <option value="all">
-                {tStudio("imageGallery.toolbar.allRuntimes", { defaultValue: "All runtimes" })}
-              </option>
-              <option value="diffusers">
-                {tStudio("imageGallery.toolbar.runtimeReal", { defaultValue: "Real engine" })}
-              </option>
-              <option value="placeholder">
-                {tStudio("imageGallery.toolbar.runtimePlaceholder", { defaultValue: "Placeholder" })}
-              </option>
-              <option value="warning">
-                {tStudio("imageGallery.toolbar.runtimeWithNotes", { defaultValue: "With notes" })}
-              </option>
-            </select>
-          </label>
-          <label>
-            {tStudio("imageGallery.toolbar.frame", { defaultValue: "Frame" })}
-            <select
-              className="text-input"
-              value={imageGalleryOrientationFilter}
-              onChange={(event) => onImageGalleryOrientationFilterChange(event.target.value as ImageGalleryOrientationFilter)}
-            >
-              <option value="all">
-                {tStudio("imageGallery.toolbar.allFrames", { defaultValue: "All frames" })}
-              </option>
-              <option value="square">
-                {tStudio("imageGallery.toolbar.frameSquare", { defaultValue: "Square" })}
-              </option>
-              <option value="portrait">
-                {tStudio("imageGallery.toolbar.framePortrait", { defaultValue: "Portrait" })}
-              </option>
-              <option value="landscape">
-                {tStudio("imageGallery.toolbar.frameLandscape", { defaultValue: "Landscape" })}
-              </option>
-            </select>
-          </label>
-          <ProjectFilter
-            options={projects}
-            value={projectFilter}
-            onChange={setProjectFilter}
-            untagged={untaggedCount(imageOutputs)}
-            total={imageOutputs.length}
+        {imageOutputs.length > 0 ? (
+          <GalleryToolbar
+            search={{
+              value: imageGallerySearchInput,
+              onChange: onImageGallerySearchInputChange,
+              placeholder: tStudio("imageGallery.toolbar.searchPlaceholder", { defaultValue: "Prompt, model, runtime note" }),
+            }}
+            filters={
+              <>
+                <label>
+                  {modelLabel}
+                  <select
+                    className="text-input"
+                    value={imageGalleryModelFilter}
+                    onChange={(event) => onImageGalleryModelFilterChange(event.target.value)}
+                  >
+                    <option value="all">{tStudio("imageGallery.toolbar.allModels", { defaultValue: "All models" })}</option>
+                    {imageGalleryModelOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {runtimeLabel}
+                  <select
+                    className="text-input"
+                    value={imageGalleryRuntimeFilter}
+                    onChange={(event) => onImageGalleryRuntimeFilterChange(event.target.value as ImageGalleryRuntimeFilter)}
+                  >
+                    {runtimeOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {frameLabel}
+                  <select
+                    className="text-input"
+                    value={imageGalleryOrientationFilter}
+                    onChange={(event) => onImageGalleryOrientationFilterChange(event.target.value as ImageGalleryOrientationFilter)}
+                  >
+                    {frameOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <ProjectFilter
+                  options={projects}
+                  value={projectFilter}
+                  onChange={setProjectFilter}
+                  untagged={untaggedCount(imageOutputs)}
+                  total={imageOutputs.length}
+                />
+              </>
+            }
+            chips={chips}
+            onClearFilters={onResetImageGalleryFilters}
+            sort={{
+              value: imageGallerySort,
+              onChange: (value) => onImageGallerySortChange(value as ImageGallerySort),
+              options: [
+                { value: "newest", label: tStudio("imageGallery.toolbar.sortNewest", { defaultValue: "Newest first" }) },
+                { value: "oldest", label: tStudio("imageGallery.toolbar.sortOldest", { defaultValue: "Oldest first" }) },
+              ],
+            }}
+            layout={layout}
+            onLayoutChange={setLayout}
           />
-          <label>
-            {tStudio("imageGallery.toolbar.sort", { defaultValue: "Sort" })}
-            <select
-              className="text-input"
-              value={imageGallerySort}
-              onChange={(event) => onImageGallerySortChange(event.target.value as ImageGallerySort)}
-            >
-              <option value="newest">
-                {tStudio("imageGallery.toolbar.sortNewest", { defaultValue: "Newest first" })}
-              </option>
-              <option value="oldest">
-                {tStudio("imageGallery.toolbar.sortOldest", { defaultValue: "Oldest first" })}
-              </option>
-            </select>
-          </label>
-        </div>
+        ) : null}
 
         {picked ? (
           <ProjectHeader
@@ -293,39 +254,6 @@ export function ImageGalleryTab({
           />
         ) : null}
 
-        {imageGalleryHasActiveFilters ? (
-          <div className="button-row image-gallery-toolbar-actions">
-            <span className="muted-text">
-              {tStudio("imageGallery.matching", {
-                defaultValue:
-                  "Showing {count, plural, one {# matching output.} other {# matching outputs.}}",
-                count: filteredImageOutputs.length,
-              })}
-            </span>
-            <button className="secondary-button" type="button" onClick={onResetImageGalleryFilters}>
-              {tStudio("imageGallery.toolbar.clearFilters", { defaultValue: "Clear Filters" })}
-            </button>
-          </div>
-        ) : null}
-      </Panel>
-
-      <Panel
-        title={t("panels.savedOutputs", { defaultValue: "Saved Outputs" })}
-        subtitle={filteredImageOutputs.length > 0
-          ? tStudio("imageGallery.savedSubtitle.ready", {
-              defaultValue:
-                "{count, plural, one {# image ready to browse} other {# images ready to browse}}",
-              count: filteredImageOutputs.length,
-            })
-          : imageOutputs.length > 0
-            ? tStudio("imageGallery.savedSubtitle.noneMatch", {
-                defaultValue: "No saved outputs match the current filters",
-              })
-            : tStudio("imageGallery.savedSubtitle.startGenerating", {
-                defaultValue: "Generate in Image Studio to start building the gallery",
-              })}
-        className="span-2 image-gallery-page-panel"
-      >
         {filteredImageOutputs.length === 0 ? (
           <div className="empty-state image-empty-state">
             <div className="image-empty-state-copy">
@@ -354,36 +282,27 @@ export function ImageGalleryTab({
             </div>
           </div>
         ) : (
-          <div className="image-gallery-grid">
-            {filteredImageOutputs.map((artifact) => (
-              <ImageOutputCard
-                key={artifact.artifactId}
-                artifact={artifact}
-                imageCatalog={imageCatalog}
-                imageBusy={imageBusy}
-                onOpenExternalUrl={(url) => onOpenExternalUrl(url)}
-                onUseSameSettings={onUseSameImageSettings}
-                onVarySeed={(a) => onVaryImageSeed(a)}
-                onRevealPath={(path) => onRevealPath(path)}
-                onDelete={(id) => onDeleteImageArtifact(id)}
-                onNavigateSettings={() => onActiveTabChange("settings")}
-                extraActions={
-                  <SendToStoryboardMenu
-                    item={artifact.imagePath ? imageItem(artifact) : null}
-                    projects={storyboard.projects}
-                    loaded={storyboard.loaded}
-                    busy={storyboard.busy}
-                    notice={storyboard.notice}
-                    enabled={storyboard.enabled}
-                    onOpen={() => void storyboard.loadProjects()}
-                    onDismissNotice={storyboard.dismissNotice}
-                    onSend={(projectId, target) =>
-                      storyboard.send(imageItem(artifact), projectId, target)
-                    }
+          <div className={`gallery-grid${layout === "list" ? " gallery-grid--list" : ""}`} role="list">
+            {filteredImageOutputs.map((artifact) => {
+              const item = artifact.imagePath ? imageItem(artifact) : null;
+              return (
+                <div role="listitem" key={artifact.artifactId}>
+                  <ImageOutputCard
+                    artifact={artifact}
+                    imageCatalog={imageCatalog}
+                    imageBusy={imageBusy}
+                    onOpenExternalUrl={(url) => onOpenExternalUrl(url)}
+                    onUseSameSettings={onUseSameImageSettings}
+                    onVarySeed={(a) => onVaryImageSeed(a)}
+                    onRevealPath={(path) => onRevealPath(path)}
+                    onDelete={(id) => onDeleteImageArtifact(id)}
+                    onNavigateSettings={() => onActiveTabChange("settings")}
+                    menuExtra={send.menuItem(artifact.artifactId, item)}
+                    footer={send.footer(artifact.artifactId, item)}
                   />
-                }
-              />
-            ))}
+                </div>
+              );
+            })}
           </div>
         )}
       </Panel>

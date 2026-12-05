@@ -645,20 +645,7 @@
       "studio": "Studio",
       "installedModels": "설치됨"
     },
-    "hero": {
-      "eyebrow": "저장된 출력",
-      "heading": "생성된 이미지 둘러보기, 필터링 및 재사용",
-      "body": "Image Studio는 프롬프팅과 생성에 집중하고, Image Gallery로 이전 출력을 검색하고, 모델을 비교하고, 동일한 설정으로 Studio로 돌아가세요."
-    },
-    "stats": {
-      "saved": "{count, plural, other {#개 저장됨}}",
-      "modelsUsed": "{count, plural, other {모델 #개 사용}}",
-      "realEngine": "실제 엔진 {count}개",
-      "placeholder": "플레이스홀더 {count}개",
-      "withNotes": "메모 포함 {count}개"
-    },
     "toolbar": {
-      "search": "검색",
       "searchPlaceholder": "프롬프트, 모델, 런타임 메모",
       "model": "모델",
       "allModels": "모든 모델",
@@ -672,16 +659,9 @@
       "frameSquare": "정사각형",
       "framePortrait": "세로",
       "frameLandscape": "가로",
-      "sort": "정렬",
       "sortNewest": "최신순",
       "sortOldest": "오래된순",
       "clearFilters": "필터 지우기"
-    },
-    "matching": "{count, plural, other {일치하는 출력 #개를 표시 중입니다.}}",
-    "savedSubtitle": {
-      "ready": "{count, plural, other {둘러볼 준비된 이미지 #개}}",
-      "noneMatch": "현재 필터와 일치하는 저장된 출력이 없습니다",
-      "startGenerating": "Image Studio에서 생성하여 갤러리 구축을 시작하세요"
     },
     "empty": {
       "firstGeneration": "아직 이미지가 없습니다. 이미지 스튜디오에서 생성한 이미지가 여기에 저장됩니다.",
@@ -701,6 +681,7 @@
     },
     "empty": {
       "body": "아직 비디오 출력이 없습니다. Studio에서 모델을 로드하고 클립을 생성하세요 — 완료된 렌더가 여기에 표시됩니다.",
+      "noMatches": null,
       "openStudio": "Video Studio 열기"
     },
     "card": {
@@ -721,7 +702,14 @@
       "delete": "삭제",
       "soundOn": "소리 켜기",
       "soundOff": "음소거",
-      "upscale": "업스케일"
+      "upscale": "업스케일",
+      "play": null,
+      "more": "더 보기"
+    },
+    "toolbar": {
+      "searchPlaceholder": null,
+      "sortNewest": "최신순",
+      "sortOldest": "오래된순"
     }
   },
   "voice": {
@@ -749,7 +737,6 @@
       "openStudio": "스튜디오 열기",
       "column": {
         "fit": "적합도",
-        "makes": "생성 기능",
         "model": "모델",
         "size": "크기",
         "status": "상태"
@@ -1169,7 +1156,11 @@
       "speakAgain": "다시 말하기",
       "anyVoice": "모든 음성",
       "sendToProject": "프로젝트로 보내기",
-      "voiceKind": "음성"
+      "voiceKind": "음성",
+      "exportAs": null,
+      "more": "더 보기",
+      "sortNewest": "최신순",
+      "sortOldest": "오래된순"
     },
     "languages": {
       "auto": "자동 감지"
@@ -2825,14 +2816,10 @@
       "music": "음악 ({n})",
       "sounds": "효과음 ({n})"
     },
-    "layout": {
-      "grid": "그리드",
-      "label": "레이아웃",
-      "list": "목록"
-    },
     "loadAudio": "오디오 불러오기",
     "loading": "라이브러리 불러오는 중…",
     "makeAnother": "이와 비슷한 것 하나 더 만들기",
+    "more": "더 보기",
     "noMatch": "일치하는 항목이 없습니다.",
     "openStudio": "스튜디오 열기",
     "removeTag": "태그 {tag} 제거",
@@ -2840,7 +2827,6 @@
     "search": "제목, 프롬프트, 태그 검색",
     "select": "{title} 선택",
     "sort": {
-      "label": "정렬",
       "longest": "긴 순",
       "newest": "최신순",
       "oldest": "오래된 순"
@@ -2855,7 +2841,6 @@
     "column": {
       "fit": "적합도",
       "licence": "라이선스",
-      "makes": "만들 수 있는 것",
       "model": "모델",
       "size": "크기",
       "status": "상태"
@@ -2887,7 +2872,6 @@
       "makes": "만들 수 있는 것",
       "makesAll": "전체"
     },
-    "intro": "음악 모델은 이 컴퓨터에서 실행됩니다. 하나를 다운로드한 뒤 스튜디오를 열어 트랙을 만드세요.",
     "memory": {
       "pending": "예상치 없음",
       "pendingTitle": "이 모델의 메모리 수치가 아직 없습니다."
@@ -2972,7 +2956,17 @@
     "tracks": "{count, plural, other {트랙 #개}}",
     "sounds": "{count, plural, other {사운드 #개}}",
     "speech": "{count, plural, other {음성 #개}}",
-    "transcripts": "{count, plural, other {받아쓰기 #개}}"
+    "transcripts": "{count, plural, other {받아쓰기 #개}}",
+    "toolbar": {
+      "active": null,
+      "clear": "필터 지우기",
+      "filters": null,
+      "grid": "그리드",
+      "layout": "레이아웃",
+      "list": "목록",
+      "remove": null,
+      "sort": "정렬"
+    }
   },
   "cast": {
     "addPicture": "사진 추가",

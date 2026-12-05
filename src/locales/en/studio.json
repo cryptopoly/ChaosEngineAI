@@ -645,20 +645,7 @@
       "studio": "Studio",
       "installedModels": "Installed"
     },
-    "hero": {
-      "eyebrow": "Saved Outputs",
-      "heading": "Browse, filter, and reuse generated images",
-      "body": "Keep Image Studio focused on prompting and generation, then use Image Gallery to search old outputs, compare models, and jump back into Studio with the same settings."
-    },
-    "stats": {
-      "saved": "{count, plural, one {# saved} other {# saved}}",
-      "modelsUsed": "{count, plural, one {# model used} other {# models used}}",
-      "realEngine": "{count} real engine",
-      "placeholder": "{count} placeholder",
-      "withNotes": "{count} with notes"
-    },
     "toolbar": {
-      "search": "Search",
       "searchPlaceholder": "Prompt, model, runtime note",
       "model": "Model",
       "allModels": "All models",
@@ -672,16 +659,9 @@
       "frameSquare": "Square",
       "framePortrait": "Portrait",
       "frameLandscape": "Landscape",
-      "sort": "Sort",
       "sortNewest": "Newest first",
       "sortOldest": "Oldest first",
       "clearFilters": "Clear Filters"
-    },
-    "matching": "Showing {count, plural, one {# matching output.} other {# matching outputs.}}",
-    "savedSubtitle": {
-      "ready": "{count, plural, one {# image ready to browse} other {# images ready to browse}}",
-      "noneMatch": "No saved outputs match the current filters",
-      "startGenerating": "Generate in Image Studio to start building the gallery"
     },
     "empty": {
       "firstGeneration": "No images yet. Images you generate in Image Studio are saved here.",
@@ -701,6 +681,7 @@
     },
     "empty": {
       "body": "No video outputs yet. Load a model in the Studio and generate a clip — finished renders will land here.",
+      "noMatches": "No saved clip matches the search and filters.",
       "openStudio": "Open Video Studio"
     },
     "card": {
@@ -721,7 +702,14 @@
       "delete": "Delete",
       "soundOn": "Turn sound on",
       "soundOff": "Mute",
-      "upscale": "Upscale this"
+      "upscale": "Upscale this",
+      "play": "Play clip",
+      "more": "More actions"
+    },
+    "toolbar": {
+      "searchPlaceholder": "Prompt, model, runtime",
+      "sortNewest": "Newest first",
+      "sortOldest": "Oldest first"
     }
   },
   "voice": {
@@ -749,7 +737,6 @@
       "openStudio": "Open Studio",
       "column": {
         "fit": "Fit",
-        "makes": "Makes",
         "model": "Model",
         "size": "Size",
         "status": "Status"
@@ -1169,7 +1156,11 @@
       "speakAgain": "Speak again",
       "anyVoice": "Any voice",
       "sendToProject": "Send to project",
-      "voiceKind": "Voice"
+      "voiceKind": "Voice",
+      "exportAs": "Export {format}",
+      "more": "More actions",
+      "sortNewest": "Newest first",
+      "sortOldest": "Oldest first"
     },
     "languages": {
       "auto": "Detect automatically"
@@ -2825,14 +2816,10 @@
       "music": "Music ({n})",
       "sounds": "Sound effects ({n})"
     },
-    "layout": {
-      "grid": "Grid",
-      "label": "Layout",
-      "list": "List"
-    },
     "loadAudio": "Load the audio",
     "loading": "Loading your library…",
     "makeAnother": "Make another like this",
+    "more": "More actions",
     "noMatch": "Nothing matches.",
     "openStudio": "Open Studio",
     "removeTag": "Remove tag {tag}",
@@ -2840,7 +2827,6 @@
     "search": "Search titles, prompts, tags",
     "select": "Select {title}",
     "sort": {
-      "label": "Sort",
       "longest": "Longest first",
       "newest": "Newest first",
       "oldest": "Oldest first"
@@ -2855,7 +2841,6 @@
     "column": {
       "fit": "Fit",
       "licence": "Licence",
-      "makes": "Makes",
       "model": "Model",
       "size": "Size",
       "status": "Status"
@@ -2887,7 +2872,6 @@
       "makes": "Makes",
       "makesAll": "Everything"
     },
-    "intro": "Music models run on this computer. Download one, then open the Studio to make a track.",
     "memory": {
       "pending": "not estimated",
       "pendingTitle": "No memory figure for this model yet."
@@ -2972,7 +2956,17 @@
     "tracks": "{count, plural, one {# track} other {# tracks}}",
     "sounds": "{count, plural, one {# sound} other {# sounds}}",
     "speech": "{count, plural, one {# speech item} other {# speech items}}",
-    "transcripts": "{count, plural, one {# transcript} other {# transcripts}}"
+    "transcripts": "{count, plural, one {# transcript} other {# transcripts}}",
+    "toolbar": {
+      "active": "Filters in use",
+      "clear": "Clear filters",
+      "filters": "Filters",
+      "grid": "Grid",
+      "layout": "Layout",
+      "list": "List",
+      "remove": "Remove filter {label}",
+      "sort": "Sort"
+    }
   },
   "cast": {
     "addPicture": "Add picture",

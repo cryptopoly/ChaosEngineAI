@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MediaLibraryCard } from "../../components/MediaLibraryCard";
 import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
-import { SendToStoryboardMenu } from "../../components/SendToStoryboardMenu";
+import { PageHeaderActions } from "../../components/PageHeaderActions";
+import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
+import { useGallerySend } from "../../components/gallery/useGallerySend";
+import type { ActionMenuItem } from "../../components/ActionMenu";
+import type { FilterChip } from "../../components/FilterChips";
 import { Panel } from "../../components/Panel";
 import { deleteLibraryItems, getLibrary, getLibraryAudio, getLibraryItem } from "../../api";
 import type { TabId, VoiceEntryKind, VoiceLibraryKind, VoiceLibrarySummary } from "../../types";
@@ -51,6 +55,7 @@ export function LibraryCard({
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const send = useGallerySend(storyboard);
 
   useEffect(
     () => () => {
@@ -127,6 +132,32 @@ export function LibraryCard({
         }
       : null;
 
+  // Export was a select on the card; its choices are menu items now.
+  const exportLabel = (format: string) => t("voice.library.exportAs", { defaultValue: "Export {format}", format });
+  const exports: ActionMenuItem[] = [
+    ...(item.kind === "transcript"
+      ? (["txt", "md", "srt", "vtt", "json"] as const).map((format) => ({
+          id: `export-${format}`,
+          label: exportLabel(format.toUpperCase()),
+          disabled: busy,
+          onSelect: () => void exportTranscriptAs(format),
+        }))
+      : []),
+    ...(item.audio
+      ? [
+          {
+            id: "export-audio",
+            label: exportLabel(t("voice.library.originalAudio", { defaultValue: "Audio ({ext})", ext: item.audio.replace(".", "").toUpperCase() })),
+            disabled: busy,
+            onSelect: () => void exportAudio(""),
+          },
+        ]
+      : []),
+    ...(item.audio && item.audio !== ".mp3"
+      ? [{ id: "export-mp3", label: exportLabel("MP3"), disabled: busy, onSelect: () => void exportAudio("mp3") }]
+      : []),
+  ];
+
   return (
     <MediaLibraryCard
       title={item.title}
@@ -146,67 +177,24 @@ export function LibraryCard({
       }
       player={audioUrl ? <audio controls autoPlay src={audioUrl} /> : null}
       error={error}
-      actions={
-        <>
-          {item.kind === "transcript" ? (
-            <button type="button" className="secondary-button" onClick={onOpen}>
-              {t("voice.queue.open", { defaultValue: "Open" })}
-            </button>
-          ) : null}
-          {item.kind === "speech" && onSpeakAgain ? (
-            <button type="button" className="secondary-button" disabled={busy} onClick={() => void speakAgain()}>
-              {t("voice.library.speakAgain", { defaultValue: "Speak again" })}
-            </button>
-          ) : null}
-          {item.audio && !audioUrl ? (
-            <button type="button" className="secondary-button" disabled={busy} onClick={() => void play()}>
-              {t("voice.library.play", { defaultValue: "Play" })}
-            </button>
-          ) : null}
-          <select
-            className="text-input voice-library-card__export"
-            value=""
-            disabled={busy}
-            aria-label={t("voice.editor.export", { defaultValue: "Export" })}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (value === "audio") void exportAudio("");
-              else if (value === "mp3") void exportAudio("mp3");
-              else if (value) void exportTranscriptAs(value as ExportFormat);
-            }}
-          >
-            <option value="">{busy ? t("voice.library.working", { defaultValue: "Working…" }) : t("voice.editor.export", { defaultValue: "Export" })}</option>
-            {item.kind === "transcript"
-              ? (["txt", "md", "srt", "vtt", "json"] as const).map((f) => (
-                  <option key={f} value={f}>
-                    {f.toUpperCase()}
-                  </option>
-                ))
-              : null}
-            {item.audio ? (
-              <option value="audio">
-                {t("voice.library.originalAudio", { defaultValue: "Audio ({ext})", ext: item.audio.replace(".", "").toUpperCase() })}
-              </option>
-            ) : null}
-            {item.audio && item.audio !== ".mp3" ? <option value="mp3">MP3</option> : null}
-          </select>
-          <button type="button" className="secondary-button" onClick={onDelete}>
-            {t("voice.library.delete", { defaultValue: "Delete" })}
-          </button>
-          <SendToStoryboardMenu
-            label={t("voice.library.sendToProject", { defaultValue: "Send to project" })}
-            item={sendItem}
-            projects={storyboard.projects}
-            loaded={storyboard.loaded}
-            busy={storyboard.busy}
-            notice={storyboard.notice}
-            enabled={storyboard.enabled}
-            onOpen={() => void storyboard.loadProjects()}
-            onDismissNotice={storyboard.dismissNotice}
-            onSend={(projectId, target) => storyboard.send(sendItem as SendItem, projectId, target)}
-          />
-        </>
-      }
+      buttons={[
+        ...(item.kind === "transcript"
+          ? [{ id: "open", label: t("voice.queue.open", { defaultValue: "Open" }), onClick: onOpen }]
+          : []),
+        ...(item.kind === "speech" && onSpeakAgain
+          ? [{ id: "speak-again", label: t("voice.library.speakAgain", { defaultValue: "Speak again" }), onClick: () => void speakAgain(), disabled: busy }]
+          : []),
+        ...(item.audio && !audioUrl
+          ? [{ id: "play", label: t("voice.library.play", { defaultValue: "Play" }), onClick: () => void play(), disabled: busy }]
+          : []),
+      ]}
+      menu={[
+        ...exports,
+        ...send.menuItem(item.id, sendItem),
+        { id: "delete", label: t("voice.library.delete", { defaultValue: "Delete" }), danger: true, onSelect: onDelete },
+      ]}
+      menuLabel={busy ? t("voice.library.working", { defaultValue: "Working…" }) : t("voice.library.more", { defaultValue: "More actions" })}
+      footer={send.footer(item.id, sendItem)}
     />
   );
 }
@@ -225,6 +213,8 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
   const [voiceKind, setVoiceKind] = useState<"" | VoiceEntryKind>("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
+  const [layout, setLayout] = useState<GalleryLayout>("grid");
+  const [sort, setSort] = useState<"newest" | "oldest">("newest");
   const request = useRef(0);
 
   const load = useCallback(async () => {
@@ -265,7 +255,10 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
 
   const projects = useMemo(() => projectOptions(items), [items]);
   const picked = projects.find((project) => project.id === projectFilter) ?? null;
-  const shownItems = filterByProject(items, projectFilter);
+  const shownItems = useMemo(() => {
+    const kept = filterByProject(items, projectFilter);
+    return [...kept].sort((a, b) => (sort === "oldest" ? a.createdAt - b.createdAt : b.createdAt - a.createdAt));
+  }, [items, projectFilter, sort]);
 
   const filters = useMemo(
     () =>
@@ -277,18 +270,42 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
     [t],
   );
 
+  const showLabel = t("voice.library.filter", { defaultValue: "Show" });
+  const voiceLabel = t("voice.library.voiceKind", { defaultValue: "Voice" });
+  const voiceKinds: Array<["" | VoiceEntryKind, string]> = [
+    ["", t("voice.library.anyVoice", { defaultValue: "Any voice" })],
+    ["preset", t("voice.voices.kindPreset", { defaultValue: "Natural" })],
+    ["builtin", t("voice.voices.kindBuiltin", { defaultValue: "Quick" })],
+    ["clone", t("voice.voices.kindClone", { defaultValue: "Cloned" })],
+    ["design", t("voice.voices.kindDesign", { defaultValue: "Designed" })],
+  ];
+  const chips: FilterChip[] = [];
+  if (filter) {
+    chips.push({ id: "kind", label: `${showLabel}: ${filters.find(([value]) => value === filter)?.[1] ?? filter}`, onRemove: () => setFilter("") });
+  }
+  if (voiceKind && filter !== "transcript") {
+    chips.push({ id: "voice", label: `${voiceLabel}: ${voiceKinds.find(([value]) => value === voiceKind)?.[1] ?? voiceKind}`, onRemove: () => setVoiceKind("") });
+  }
+  if (projectFilter !== ALL_PROJECTS) {
+    chips.push({
+      id: "project",
+      label: `${t("galleryProject.filter", { defaultValue: "Project" })}: ${picked?.name ?? t("galleryProject.none", { defaultValue: "No project" })}`,
+      onRemove: () => setProjectFilter(ALL_PROJECTS),
+    });
+  }
+
   return (
     <div className="content-grid discover-page voice-page">
+      {onTabChange ? (
+        <PageHeaderActions>
+          <button type="button" className="primary-button" onClick={() => onTabChange("voice-studio")}>
+            {t("voice.library.openStudio", { defaultValue: "Open Studio" })}
+          </button>
+        </PageHeaderActions>
+      ) : null}
       <Panel
         subtitle={t("voice.library.subtitle", { defaultValue: "Transcripts and speech you have made, kept on this computer" })}
-        className="span-2"
-        actions={
-          onTabChange ? (
-            <button type="button" className="primary-button" onClick={() => onTabChange("voice-studio")}>
-              {t("voice.library.openStudio", { defaultValue: "Open Studio" })}
-            </button>
-          ) : null
-        }
+        className="span-2 gallery-page"
       >
         {!backendOnline ? (
           <div className="empty-state">
@@ -296,56 +313,75 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
           </div>
         ) : (
           <div className="voice-studio">
-            <div className="voice-library__toolbar">
-              <input
-                type="search"
-                className="text-input"
-                value={query}
-                placeholder={t("voice.library.search", { defaultValue: "Search titles and text" })}
-                aria-label={t("voice.library.search", { defaultValue: "Search titles and text" })}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <div className="segmented" role="radiogroup" aria-label={t("voice.library.filter", { defaultValue: "Show" })}>
-                {filters.map(([value, label]) => (
-                  <button
-                    key={value || "all"}
-                    type="button"
-                    role="radio"
-                    aria-checked={filter === value}
-                    className={filter === value ? "segment active" : "segment"}
-                    onClick={() => setFilter(value)}
-                  >
-                    {label}
+            <GalleryToolbar
+              search={{ value: query, onChange: setQuery, placeholder: t("voice.library.search", { defaultValue: "Search titles and text" }) }}
+              filters={
+                <>
+                  <div className="gallery-toolbar__field">
+                    <span id="voice-library-kind">{showLabel}</span>
+                    <div className="segmented" role="radiogroup" aria-labelledby="voice-library-kind">
+                      {filters.map(([value, label]) => (
+                        <button
+                          key={value || "all"}
+                          type="button"
+                          role="radio"
+                          aria-checked={filter === value}
+                          className={filter === value ? "segment active" : "segment"}
+                          onClick={() => setFilter(value)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <label>
+                    {voiceLabel}
+                    <select
+                      className="text-input voice-library__voice-kind"
+                      value={voiceKind}
+                      disabled={filter === "transcript"}
+                      onChange={(e) => setVoiceKind(e.target.value as "" | VoiceEntryKind)}
+                    >
+                      {voiceKinds.map(([value, label]) => (
+                        <option key={value || "any"} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <ProjectFilter
+                    options={projects}
+                    value={projectFilter}
+                    onChange={setProjectFilter}
+                    untagged={untaggedCount(items)}
+                    total={items.length}
+                  />
+                </>
+              }
+              chips={chips}
+              onClearFilters={() => {
+                setFilter("");
+                setVoiceKind("");
+                setProjectFilter(ALL_PROJECTS);
+              }}
+              sort={{
+                value: sort,
+                onChange: (value) => setSort(value as "newest" | "oldest"),
+                options: [
+                  { value: "newest", label: t("voice.library.sortNewest", { defaultValue: "Newest first" }) },
+                  { value: "oldest", label: t("voice.library.sortOldest", { defaultValue: "Oldest first" }) },
+                ],
+              }}
+              layout={layout}
+              onLayoutChange={setLayout}
+              extra={
+                selected.size > 0 ? (
+                  <button type="button" className="secondary-button danger-button" onClick={() => void remove([...selected])}>
+                    {t("voice.library.deleteSelected", { defaultValue: "Delete selected ({n})", n: selected.size })}
                   </button>
-                ))}
-              </div>
-              <select
-                className="text-input voice-library__voice-kind"
-                value={voiceKind}
-                disabled={filter === "transcript"}
-                aria-label={t("voice.library.voiceKind", { defaultValue: "Voice" })}
-                onChange={(e) => setVoiceKind(e.target.value as "" | VoiceEntryKind)}
-              >
-                <option value="">{t("voice.library.anyVoice", { defaultValue: "Any voice" })}</option>
-                <option value="preset">{t("voice.voices.kindPreset", { defaultValue: "Natural" })}</option>
-                <option value="builtin">{t("voice.voices.kindBuiltin", { defaultValue: "Quick" })}</option>
-                <option value="clone">{t("voice.voices.kindClone", { defaultValue: "Cloned" })}</option>
-                <option value="design">{t("voice.voices.kindDesign", { defaultValue: "Designed" })}</option>
-              </select>
-              <ProjectFilter
-                options={projects}
-                value={projectFilter}
-                onChange={setProjectFilter}
-                untagged={untaggedCount(items)}
-                total={items.length}
-                showLabel={false}
-              />
-              {selected.size > 0 ? (
-                <button type="button" className="secondary-button" onClick={() => void remove([...selected])}>
-                  {t("voice.library.deleteSelected", { defaultValue: "Delete selected ({n})", n: selected.size })}
-                </button>
-              ) : null}
-            </div>
+                ) : null
+              }
+            />
             {error ? (
               <p className="voice-error" role="alert">
                 {error}
@@ -379,10 +415,10 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
                 </p>
               </div>
             ) : (
-              <div className="voice-library__grid">
+              <div className={`gallery-grid voice-library__grid${layout === "list" ? " gallery-grid--list" : ""}`} role="list">
                 {shownItems.map((item) => (
+                  <div role="listitem" key={item.id}>
                   <LibraryCard
-                    key={item.id}
                     item={item}
                     selected={selected.has(item.id)}
                     onSelect={(on) =>
@@ -398,6 +434,7 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
                     onSpeakAgain={onSpeakAgain}
                     storyboard={storyboard}
                   />
+                  </div>
                 ))}
               </div>
             )}

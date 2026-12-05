@@ -827,7 +827,8 @@
     "varySeed": "Vary Seed",
     "open": "Open",
     "reveal": "Reveal",
-    "delete": "Delete"
+    "delete": "Delete",
+    "more": "More actions"
   },
   "benchmarkScatter": {
     "emptyState": "Run some benchmarks to populate the scatter plot.",

@@ -645,20 +645,7 @@
       "studio": "Studio",
       "installedModels": "Installiert"
     },
-    "hero": {
-      "eyebrow": "Gespeicherte Ausgaben",
-      "heading": "Generierte Bilder durchsuchen, filtern und wiederverwenden",
-      "body": "Halte das Image Studio auf Prompting und Generierung fokussiert, und nutze dann die Bildgalerie, um alte Ausgaben zu durchsuchen, Modelle zu vergleichen und mit denselben Einstellungen ins Studio zurückzukehren."
-    },
-    "stats": {
-      "saved": "{count, plural, one {# gespeichert} other {# gespeichert}}",
-      "modelsUsed": "{count, plural, one {# verwendetes Modell} other {# verwendete Modelle}}",
-      "realEngine": "{count} echte Engine",
-      "placeholder": "{count} Platzhalter",
-      "withNotes": "{count} mit Notizen"
-    },
     "toolbar": {
-      "search": "Suchen",
       "searchPlaceholder": "Prompt, Modell, Laufzeit-Notiz",
       "model": "Modell",
       "allModels": "Alle Modelle",
@@ -672,16 +659,9 @@
       "frameSquare": "Quadratisch",
       "framePortrait": "Hochformat",
       "frameLandscape": "Querformat",
-      "sort": "Sortieren",
       "sortNewest": "Neueste zuerst",
       "sortOldest": "Älteste zuerst",
       "clearFilters": "Filter zurücksetzen"
-    },
-    "matching": "{count, plural, one {# passende Ausgabe wird angezeigt.} other {# passende Ausgaben werden angezeigt.}}",
-    "savedSubtitle": {
-      "ready": "{count, plural, one {# Bild bereit zum Durchsuchen} other {# Bilder bereit zum Durchsuchen}}",
-      "noneMatch": "Keine gespeicherten Ausgaben entsprechen den aktuellen Filtern",
-      "startGenerating": "Generiere im Image Studio, um die Galerie aufzubauen"
     },
     "empty": {
       "firstGeneration": "Noch keine Bilder. Bilder, die du im Bildstudio generierst, werden hier gespeichert.",
@@ -701,6 +681,7 @@
     },
     "empty": {
       "body": "Noch keine Videoausgaben. Lade ein Modell im Studio und generiere einen Clip — fertige Renders landen hier.",
+      "noMatches": null,
       "openStudio": "Video Studio öffnen"
     },
     "card": {
@@ -721,7 +702,14 @@
       "delete": "Löschen",
       "soundOn": "Ton einschalten",
       "soundOff": "Stummschalten",
-      "upscale": "Dieses hochskalieren"
+      "upscale": "Dieses hochskalieren",
+      "play": null,
+      "more": "Weitere Aktionen"
+    },
+    "toolbar": {
+      "searchPlaceholder": null,
+      "sortNewest": "Neueste zuerst",
+      "sortOldest": "Älteste zuerst"
     }
   },
   "voice": {
@@ -749,7 +737,6 @@
       "openStudio": "Studio öffnen",
       "column": {
         "fit": "Passt",
-        "makes": "Erzeugt",
         "model": "Modell",
         "size": "Größe",
         "status": "Status"
@@ -1169,7 +1156,11 @@
       "speakAgain": "Nochmal sprechen",
       "anyVoice": "Beliebige Stimme",
       "sendToProject": "An Projekt senden",
-      "voiceKind": "Stimme"
+      "voiceKind": "Stimme",
+      "exportAs": null,
+      "more": "Weitere Aktionen",
+      "sortNewest": "Neueste zuerst",
+      "sortOldest": "Älteste zuerst"
     },
     "languages": {
       "auto": "Automatisch erkennen"
@@ -2825,14 +2816,10 @@
       "music": "Musik ({n})",
       "sounds": "Soundeffekte ({n})"
     },
-    "layout": {
-      "grid": "Raster",
-      "label": "Layout",
-      "list": "Liste"
-    },
     "loadAudio": "Audio laden",
     "loading": "Deine Bibliothek wird geladen…",
     "makeAnother": "Noch einen wie diesen erstellen",
+    "more": "Weitere Aktionen",
     "noMatch": "Keine Treffer.",
     "openStudio": "Studio öffnen",
     "removeTag": "Tag {tag} entfernen",
@@ -2840,7 +2827,6 @@
     "search": "Titel, Prompts, Tags durchsuchen",
     "select": "{title} auswählen",
     "sort": {
-      "label": "Sortieren",
       "longest": "Längste zuerst",
       "newest": "Neueste zuerst",
       "oldest": "Älteste zuerst"
@@ -2855,7 +2841,6 @@
     "column": {
       "fit": "Eignung",
       "licence": "Lizenz",
-      "makes": "Erzeugt",
       "model": "Modell",
       "size": "Größe",
       "status": "Status"
@@ -2887,7 +2872,6 @@
       "makes": "Erzeugt",
       "makesAll": "Alles"
     },
-    "intro": "Musikmodelle laufen auf diesem Computer. Lade eines herunter und öffne dann das Studio, um einen Track zu erstellen.",
     "memory": {
       "pending": "nicht geschätzt",
       "pendingTitle": "Für dieses Modell gibt es noch keine Speicherangabe."
@@ -2972,7 +2956,17 @@
     "tracks": "{count, plural, one {# Track} other {# Tracks}}",
     "sounds": "{count, plural, one {# Sound} other {# Sounds}}",
     "speech": "{count, plural, one {# Sprachelement} other {# Sprachelemente}}",
-    "transcripts": "{count, plural, one {# Transkript} other {# Transkripte}}"
+    "transcripts": "{count, plural, one {# Transkript} other {# Transkripte}}",
+    "toolbar": {
+      "active": null,
+      "clear": "Filter zurücksetzen",
+      "filters": null,
+      "grid": "Raster",
+      "layout": "Layout",
+      "list": "Liste",
+      "remove": null,
+      "sort": "Sortieren"
+    }
   },
   "cast": {
     "addPicture": "Bild hinzufügen",

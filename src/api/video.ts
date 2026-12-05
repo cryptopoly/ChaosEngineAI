@@ -155,3 +155,19 @@ export async function fetchVideoOutputBlobUrl(artifactId: string): Promise<strin
   const blob = await response.blob();
   return URL.createObjectURL(blob);
 }
+
+/**
+ * A saved clip's poster frame (a small JPEG of its first frame) as an object URL. Rejects when the
+ * backend has none to give (no ffmpeg, an unreadable clip); the caller then shows the clip itself.
+ */
+export async function fetchVideoPosterBlobUrl(artifactId: string): Promise<string> {
+  const response = await apiFetch(
+    `/api/video/outputs/${encodeURIComponent(artifactId)}/poster`,
+    { method: "GET" },
+  );
+  if (!response.ok) {
+    throw new Error(`No poster frame (${response.status} ${response.statusText})`);
+  }
+  const blob = await response.blob();
+  return URL.createObjectURL(blob);
+}

@@ -8,7 +8,7 @@ import { buildMusicEntries, measuredSpeed, musicEntryMatchesQuery } from "../../
 import type { UseMusicState } from "../../../hooks/useMusicState";
 import { INITIAL_GENERATION, classifyMusicError, defaultForm, generationReducer } from "../musicLogic";
 import { LibraryPlayer, MusicLibraryTab } from "../MusicLibraryTab";
-import { MusicModelsPage } from "../MusicModelsPage";
+import { MusicModelsPage, platformsForHost } from "../MusicModelsPage";
 import { MusicPackBanner } from "../MusicPackBanner";
 import { MusicStudioTab } from "../MusicStudioTab";
 import { MusicOptionsBody, expertSummary, optionsSummary } from "../MusicStudioOptions";
@@ -207,12 +207,20 @@ describe("MusicModelsPage", () => {
     expect(html).toContain("ACE-Step 1.5 turbo");
     expect(html).toContain("Best fit");
     expect(html).toContain("Songs with vocals");
-    expect(html).toContain("MIT · commercial");
+    // The licence is in the expanded row (D0179).
+    expect(html).not.toContain("MIT · commercial");
     expect(html).toContain("10.1 GB");
     expect(html).toContain("Fits");
     expect(html).toContain("Installed");
     expect(html).toContain("Open in Studio");
-    expect(html).toContain("Apple Silicon");
+  });
+
+  it("shows only the platform chips of the lane this computer runs (B1382)", () => {
+    const platforms = ["apple-silicon", "cuda", "cpu"];
+    expect(platformsForHost(platforms, "mlx")).toEqual(["apple-silicon", "cpu"]);
+    expect(platformsForHost(platforms, "cuda")).toEqual(["cuda", "cpu"]);
+    // An unknown lane hides nothing.
+    expect(platformsForHost(platforms, null)).toEqual(platforms);
   });
 
   it("says Music needs an Apple Silicon Mac and shows the backend's reason, and hides the install banner", () => {
@@ -391,7 +399,7 @@ describe("MusicLibraryTab", () => {
     expect(html).toContain("ACE-Step 1.5 turbo");
     expect(html).toContain("seed 8142");
     expect(html).toContain("lo-fi");
-    for (const label of ["Make another like this", "Rename", "Delete", "Add tag"]) expect(html).toContain(label);
+    for (const label of ["Make another like this", "Rename", "More actions", "Add tag"]) expect(html).toContain(label);
     expect(html).toContain("Newest first");
     expect(html).toContain("Longest first");
     expect(html).toContain('draggable="true"');
@@ -400,7 +408,7 @@ describe("MusicLibraryTab", () => {
   it("shows the All / Music / Sound effects filter with counts", () => {
     const sound = item({ id: "1700000001_bbbbbbbb", kind: "sound", title: "Rain" });
     const html = render(fakeMusic({ library: { ...fakeMusic().library, items: [item(), sound, { ...sound, id: "1700000002_cccccccc" }] } }));
-    expect(html).toContain('aria-label="Show"');
+    expect(html).toContain('aria-labelledby="music-library-kind"');
     expect(html).toContain("All (3)");
     expect(html).toContain("Music (1)");
     expect(html).toContain("Sound effects (2)");

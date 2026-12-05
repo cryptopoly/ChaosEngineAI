@@ -10,6 +10,7 @@ import { PathField } from "./PathField";
 import { ProjectAudio } from "./ProjectMedia";
 import { LIP_SYNC_RANGE } from "./song/coverageLogic";
 import type { RunOp } from "./useStoryboard";
+import "./shotEditor.css";
 
 export interface ShotVocalFieldsProps {
   project: StoryboardProject;
@@ -62,8 +63,9 @@ export function ShotVocalFields({ project, shot, disabled, op }: ShotVocalFields
         <>
           <div className="lip-sync-picker__row">
             <label>
-              <span>{t("board.editor.vocalStart", { defaultValue: "Start in the vocal (s)" })}</span>
+              <span className="eyebrow">{t("board.editor.vocalStart", { defaultValue: "Start in the vocal (s)" })}</span>
               <input
+                className="text-input"
                 type="number"
                 min={0}
                 max={3600}
@@ -87,8 +89,9 @@ export function ShotVocalFields({ project, shot, disabled, op }: ShotVocalFields
               <span>{t("board.editor.vocalSinging", { defaultValue: "Sung vocal" })}</span>
             </label>
             <label>
-              <span>{t("board.editor.vocalTakes", { defaultValue: "Takes" })}</span>
+              <span className="eyebrow">{t("board.editor.vocalTakes", { defaultValue: "Takes" })}</span>
               <select
+                className="text-input"
                 value={shot.vocalTakes == null ? "" : String(shot.vocalTakes)}
                 disabled={disabled}
                 onChange={(event) =>

@@ -37,7 +37,7 @@
     },
     "processes": {
       "name": "Процесс",
-      "title": null,
+      "title": "Процессы моделей",
       "owner": "Владелец",
       "memory": "Память",
       "cpu": "ЦП",
@@ -52,7 +52,7 @@
       "stopHint": "Не обслуживает загруженную модель. Остановите его, чтобы освободить память.",
       "stopConfirm": "Остановить этот процесс и освободить его память?",
       "stop": "Остановить",
-      "noneRunning": null
+      "noneRunning": "Нет запущенных"
     }
   },
   "hardwareFit": {
@@ -102,8 +102,8 @@
   },
   "startHere": {
     "title": "Начните здесь",
-    "subtitleBestFit": null,
-    "subtitleNoPick": null,
+    "subtitleBestFit": "Чат-модель ещё не скачана. Эта лучше всего подходит для этого компьютера ({hardware}).",
+    "subtitleNoPick": "Чат-модель ещё не скачана ({hardware}).",
     "step2": "Откройте Чат и выберите модель в верхней части ветки.",
     "download": "Скачать",
     "downloadSize": "Скачать ({size})",

@@ -640,11 +640,11 @@
       "resume": "Возобновить скачивание",
       "retry": "Повторить скачивание",
       "short": {
-        "download": null,
-        "pause": null,
-        "resume": null,
-        "retry": null,
-        "trackedOnly": null
+        "download": "Скачать",
+        "pause": "Пауза",
+        "resume": "Возобновить",
+        "retry": "Повторить",
+        "trackedOnly": "Только отслеживается"
       },
       "trackedOnly": "Только отслеживается — пока нельзя запустить"
     },
@@ -689,10 +689,10 @@
       "showAvailable": "Показать доступные модели"
     },
     "filter": {
-      "active": null,
+      "active": "Применённые фильтры",
       "clear": "Очистить фильтры",
-      "filters": null,
-      "remove": null,
+      "filters": "Фильтры",
+      "remove": "Убрать фильтр {label}",
       "search": "Поиск",
       "sortBy": "Сортировать по"
     },
@@ -805,7 +805,7 @@
         "popular": "Самая популярная",
         "popularTitle": "{count} загрузок на Hugging Face за последние 30 дней (на {date})"
       },
-      "favourite": null
+      "favourite": "Избранное"
     }
   }
 }

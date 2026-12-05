@@ -1,7 +1,8 @@
 /**
- * The Export tab of a project (D-65): the export settings and render, the result, the export for an editor,
- * the films list, and the project bundle. The panel itself is the one the Mixer used to hold. Above it sits
- * "Ready to export?" (audit change 6): the guide's three groups, from `exportReadiness.ts`.
+ * The Export tab of a project (D-65): "Ready to export?" first (audit change 6: the guide's three groups, from
+ * `exportReadiness.ts`), then the panel (D0178): the Export button, the render and its result, the settings, the
+ * brand cards and "Captions and extras" as closed groups, the export for an editor and the films list; last the
+ * project bundle. The panel itself is the one the Mixer used to hold.
  */
 import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
@@ -180,13 +181,15 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
           </button>
         </div>
       ) : null}
-      <BrandCardsPanel
-        project={project}
-        disabled={story.busy || rendering}
-        onChange={(change) => story.op("edit_project", { export: change })}
-        onOpenCast={() => onTab("cast")}
-      />
       <ExportPanel
+        brand={
+          <BrandCardsPanel
+            project={project}
+            disabled={story.busy || rendering}
+            onChange={(change) => story.op("edit_project", { export: change })}
+            onOpenCast={() => onTab("cast")}
+          />
+        }
         project={project}
         filmSeconds={exportedSeconds(timeline) + (canRender(timeline) ? brandSeconds(project) : 0)}
         empty={!allowed}

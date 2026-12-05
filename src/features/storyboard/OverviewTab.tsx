@@ -24,7 +24,7 @@ export interface OverviewTabProps {
   render?: UseStoryboardRenderResult;
   onTab: (tab: ProjectTabId) => void;
   onOpenShot: (shotId: string) => void;
-  /** Changes when the header asks to open Project settings. */
+  /** Changes when the header asks to open Project defaults. */
   settingsRequest?: number;
   /** `guide.quality`, for the Draft tag in the film player. */
   quality?: StoryboardQuality | null;

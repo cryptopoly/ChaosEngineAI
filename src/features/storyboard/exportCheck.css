@@ -79,3 +79,34 @@
   margin: 4px 0 0;
   font-size: 0.85rem;
 }
+
+/* The export panel's lists and the editor export had no rule of their own (B1381). */
+.export-panel__warnings,
+.export-panel__extras {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
+.export-panel__extras {
+  padding-left: 0;
+  list-style: none;
+}
+.export-panel__extras li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.export-panel__editor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: var(--panel-gap);
+  border-top: 1px solid var(--border);
+}
+.export-panel__editor p {
+  margin: 0;
+}

@@ -14856,52 +14856,6 @@ select.music-library__select {
   color: var(--text);
   background: var(--panel-alt);
 }
-.project-shell__name {
-  min-width: 0;
-  max-width: 100%;
-  padding: 2px 6px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: text;
-}
-.project-shell__name:hover:not(:disabled) {
-  border-color: var(--border);
-}
-.project-shell__name h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.project-shell__name-input {
-  font-size: 1.15rem;
-  font-weight: 600;
-  min-width: 0;
-  width: min(420px, 100%);
-}
-.project-shell__chips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.project-shell__chip {
-  padding: 2px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted-strong);
-  font-size: 0.78rem;
-}
-.project-shell__chips:hover .project-shell__chip {
-  border-color: var(--accent-storyboard);
-}
 .project-shell__actions {
   display: flex;
   flex-wrap: wrap;
@@ -14909,38 +14863,7 @@ select.music-library__select {
   gap: 8px;
   margin-left: auto;
 }
-.project-shell__tabs {
-  display: flex;
-  gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-bottom: 1px solid var(--border);
-}
-.project-shell__tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
-  padding: 9px 14px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-.project-shell__tab:hover {
-  color: var(--text);
-}
-.project-shell__tab.active {
-  color: var(--text);
-  border-bottom-color: var(--accent-storyboard);
-}
-.project-shell__tab:focus-visible,
 .project-shell__back:focus-visible,
-.project-shell__name:focus-visible,
-.project-shell__chips:focus-visible,
 .picker-dialog__source:focus-visible,
 .picker-grid__item:focus-visible,
 .cast-card__add-picture:focus-visible,
@@ -15388,13 +15311,6 @@ select.music-library__select {
 }
 
 @media (max-width: 820px) {
-  .project-shell__actions {
-    margin-left: 0;
-    width: 100%;
-  }
-  .project-shell__name h2 {
-    font-size: 1.1rem;
-  }
   .project-list__search {
     flex-basis: 100%;
   }
@@ -16067,14 +15983,6 @@ select.music-library__select {
 .export-tab {
   min-width: 0;
   max-width: 100%;
-}
-.project-shell__tabs {
-  position: relative;
-}
-@media (max-width: 480px) {
-  .project-shell__tab {
-    padding: 9px 8px;
-  }
 }
 @media (max-width: 480px) {
   .shot-card__body {

@@ -26,8 +26,11 @@ import {
   parseRoute,
   readRoute,
   routeWith,
+  visibleTabs,
 } from "../projectRoute";
 import { filterAndSort, isBundleName, nextTabIndex, readListSort, writeListSort } from "../projectShellLogic";
+import { navItems, selectedNavItem } from "../guide/navLogic";
+import { ProjectSettingsPopover } from "../ProjectSettingsPopover";
 import { ProjectShellHeader } from "../ProjectShellHeader";
 import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../projectTemplates";
 import { ReferenceCard } from "../ReferenceCard";
@@ -276,24 +279,39 @@ describe("project shell header and cast card", () => {
     shots: [shot("s1", { status: "stale" })],
   } as unknown as StoryboardProject;
 
-  it("renders the tabs as a tab list with the active one selected and counts on Cast and Storyboard", () => {
+  it("renders one navigation row with the open tab selected, counts on Cast and Storyboard, and Project settings", () => {
+    const items = navItems(null, visibleTabs(project, "cast"));
     const html = renderToStaticMarkup(
-      <ProjectShellHeader name="Lighthouse" project={project} tab="cast" busy={false} conflict
-        onDismissConflict={() => undefined} onBack={() => undefined} onRename={() => undefined}
-        onUndo={() => undefined} onRedo={() => undefined} onTab={() => undefined} />,
+      <ProjectShellHeader project={project} busy={false} conflict
+        onDismissConflict={() => undefined} onBack={() => undefined}
+        onUndo={() => undefined} onRedo={() => undefined} onTab={() => undefined}
+        nav={{ items, selected: selectedNavItem(items, "cast", null), onSelect: () => undefined }}
+        settings={<ProjectSettingsPopover project={project} busy={false} op={async () => true} onRename={() => undefined} onOpenSettings={() => undefined} />} />,
     );
-    expect(html).toContain('role="tablist"');
+    expect(html.match(/role="tablist"/g)).toHaveLength(1);
     // Audit change 12: the Board waits behind "More" until it has cards placed on it.
     expect(html.match(/role="tab"/g)).toHaveLength(6);
     expect(html).toContain('aria-haspopup="menu"');
     expect(html).toContain(">More<");
-    expect(html).toMatch(/aria-selected="true"[^>]*>Cast/);
+    expect(html).toMatch(/aria-selected="true"[^>]*><span class="stage-rail__name">Cast/);
     expect(html).toContain("1 stale");
-    expect(html).toContain("9:16");
-    expect(html).toContain("4K");
-    expect(html).toContain("30 fps");
+    // D0178: the format moved from chips into the Project settings button's popover; the button's title says it.
+    expect(html).toContain(">Project settings<");
+    expect(html).toContain('title="9:16 · 4K · 30 fps"');
     expect(html).toContain("Changed elsewhere; showing the latest");
     expect(html).toContain("Projects");
+  });
+
+  it("opens Project settings with the name, the format and the models line", () => {
+    const html = renderToStaticMarkup(
+      <ProjectSettingsPopover project={project} busy={false} op={async () => true} onRename={() => undefined} onOpenSettings={() => undefined} defaultOpen />,
+    );
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-expanded="true"');
+    expect(html).toContain(">Project name<");
+    expect(html).toContain('value="Lighthouse"');
+    expect(html).toContain(">Aspect ratio<");
+    expect(html).toContain("Change models and voice");
   });
 
   it("shows up to four pictures and an Add picture slot only while there is room", () => {

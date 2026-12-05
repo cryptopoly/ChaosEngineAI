@@ -1876,7 +1876,15 @@
       "endFrameRemove": "終了フレームを削除",
       "endFramePickerTitle": "ショット {number} の終了フレーム",
       "vocalHintShot": "口の動きが合わせる WAV または FLAC です。クリップはこのショットの静止画から始まり、この音を保ちます。動画モデルとして LTX-2.3 が必要です（NVIDIA 向けの 4 ビットモデルは 24 GB のカードが必要）。",
-      "vocalOptional": "ショットが歌う必要はありません。ボーカルを削除すると、通常のクリップとして再生されます。"
+      "vocalOptional": "ショットが歌う必要はありません。ボーカルを削除すると、通常のクリップとして再生されます。",
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, other {# 件のショットに新しいテイクが必要です}}",
@@ -2297,7 +2305,11 @@
       "endText": "エンドカードの文字（空欄: プロジェクト名）",
       "seconds": "各カードの表示時間",
       "secondsValue": "{seconds} 秒",
-      "lookNote": "書体と文字色はブランドキット、背景はスタイル画像から取得します。映画の再生でもカードが表示されます。"
+      "lookNote": "書体と文字色はブランドキット、背景はスタイル画像から取得します。映画の再生でもカードが表示されます。",
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": "追加",
@@ -3010,12 +3022,19 @@
       "loudnessOff": "音声はミックスのままです (ラウドネス目標なし)。",
       "upscale": "最後に {size} へ拡大します。画素は増えますが、細部は増えません。"
     },
-    "openMixer": "ミキサーを開く"
+    "openMixer": "ミキサーを開く",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {キャストなし} other {キャスト # 件}}",
     "noSound": "まだ音声なし",
-    "settingsTitle": "プロジェクト設定",
+    "defaultsTitle": null,
     "sheet": "ショット",
     "sound": "{n, plural, other {# 件の効果音クリップ}}",
     "staleBadge": "古い",
@@ -3076,7 +3095,6 @@
     "formatTitle": "プロジェクト設定",
     "nameLabel": "プロジェクト名",
     "notFound": "このプロジェクトはもうありません。",
-    "rename": "名前を変更",
     "tab": {
       "cast": "キャスト",
       "export": "書き出し",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "プロジェクト",
     "more": "その他",
-    "boardHint": "ショットとキャストを自由に並べます"
+    "boardHint": "ショットとキャストを自由に並べます",
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "30 秒広告",

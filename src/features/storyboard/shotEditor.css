@@ -1,0 +1,16 @@
+/* The shot editor's vocal part (B1381): the player spans the drawer like the other fields, and the start and takes
+   fields sit side by side with the sung-vocal tick box, labelled like the rest of the drawer. */
+.shot-editor__vocal-player {
+  display: block;
+  width: 100%;
+}
+.shot-editor__vocal .lip-sync-picker__row input[type="number"] {
+  width: 110px;
+}
+.shot-editor__vocal .lip-sync-picker__row select.text-input {
+  width: auto;
+  min-width: 10rem;
+}
+.shot-editor__vocal .lip-sync-picker__check {
+  min-height: 38px;
+}

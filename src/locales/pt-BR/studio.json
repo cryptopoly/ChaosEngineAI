@@ -1876,7 +1876,15 @@
       "endFrameRemove": "Remover quadro final",
       "endFramePickerTitle": "Quadro final do plano {number}",
       "vocalHintShot": "Um WAV ou FLAC que a boca acompanha: o clipe parte da imagem estática deste plano e mantém este som. Exige o LTX-2.3 como modelo de vídeo (o modelo NVIDIA de 4 bits pede uma placa de 24 GB).",
-      "vocalOptional": "Um plano não precisa cantar: remova o vocal e ele toca como um clipe comum."
+      "vocalOptional": "Um plano não precisa cantar: remova o vocal e ele toca como um clipe comum.",
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, one {# plano precisa de um novo take} other {# planos precisam de um novo take}}",
@@ -2297,7 +2305,11 @@
       "endText": "Texto do cartão final (vazio: o nome do projeto)",
       "seconds": "Cada cartão dura",
       "secondsValue": "{seconds} s",
-      "lookNote": "Tipografia e cor do texto vêm do kit de marca; o fundo vem das imagens de estilo. Reproduzir filme mostra os cartões também."
+      "lookNote": "Tipografia e cor do texto vêm do kit de marca; o fundo vem das imagens de estilo. Reproduzir filme mostra os cartões também.",
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": "Adicionar",
@@ -3010,12 +3022,19 @@
       "loudnessOff": "O som fica como foi mixado (sem alvo de volume).",
       "upscale": "É ampliado para {size} no final: mais pixels, não mais detalhes."
     },
-    "openMixer": "Abrir o Mixer"
+    "openMixer": "Abrir o Mixer",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {sem elenco} one {# no elenco} other {# no elenco}}",
     "noSound": "ainda sem som",
-    "settingsTitle": "Configurações do projeto",
+    "defaultsTitle": null,
     "sheet": "Cenas",
     "sound": "{n, plural, one {# clipe de som} other {# clipes de som}}",
     "staleBadge": "Desatualizada",
@@ -3076,7 +3095,6 @@
     "formatTitle": "Configurações do projeto",
     "nameLabel": "Nome do projeto",
     "notFound": "Este projeto não está mais aqui.",
-    "rename": "Renomear",
     "tab": {
       "cast": "Elenco",
       "export": "Exportar",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "Projeto",
     "more": "Mais",
-    "boardHint": "Organize os planos e o elenco livremente"
+    "boardHint": "Organize os planos e o elenco livremente",
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "Anúncio de 30 s",

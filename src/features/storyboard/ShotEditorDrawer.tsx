@@ -1,4 +1,7 @@
-/** The side drawer for one shot: prompts, length, seed, trims, references, and importing footage. */
+/**
+ * The side drawer for one shot: prompts, where it starts and its length on top; seed, sound level, trims and speed
+ * under "More" (`ShotMoreFields`, D0178); references, the end frame, the vocal, and importing footage.
+ */
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CloseIcon } from "../../components/icons/ActionIcons";
@@ -6,13 +9,12 @@ import { RunEstimateStrip, formatDuration, memoryRisk } from "../../components/R
 import { ConfirmDialog } from "./ConfirmDialog";
 import type { ImageOutputArtifact, StoryboardBatchWhat, StoryboardProject, StoryboardShot, VideoOutputArtifact } from "../../types";
 import { PathField } from "./PathField";
-import { ReferenceImagePicker } from "./ReferenceImagePicker";
-import { ProjectImage } from "./ProjectMedia";
+import { ShotEndFrame } from "./ShotEndFrame";
+import { ShotMoreFields } from "./ShotMoreFields";
 import { ShotVocalFields } from "./ShotVocalFields";
 import type { RunOp } from "./useStoryboard";
 import { canRedoClip, canRedoStill } from "./remakeLogic";
 import { castInShot, isInEveryShot, toggleCastOut } from "./castLock";
-import { clipSoundDraftOn, clipSoundDraftValue, hasSong } from "./mixer/clipSound";
 import { useShotEstimates } from "./useShotEstimates";
 import {
   draftFromShot,
@@ -53,7 +55,6 @@ export function ShotEditorDrawer({
   const [draft, setDraft] = useState<ShotDraft>(() => draftFromShot(shot));
   const [importError, setImportError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [pickingEnd, setPickingEnd] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const root = useRef<HTMLElement>(null);
   const lengthInput = useRef<HTMLInputElement>(null);
@@ -213,61 +214,8 @@ export function ShotEditorDrawer({
             <span className="eyebrow">{t("board.editor.length", { defaultValue: "Length (s)" })}</span>
             <input ref={lengthInput} className="text-input" type="number" min={0.5} max={60} step={0.5} value={draft.seconds} onChange={(e) => set("seconds", e.target.value)} />
           </label>
-          <label className="control-stack">
-            <span className="eyebrow">{t("board.editor.seed", { defaultValue: "Seed" })}</span>
-            <input
-              className="text-input"
-              type="number"
-              min={0}
-              step={1}
-              value={draft.seed}
-              placeholder={t("board.editor.seedRandom", { defaultValue: "Random" })}
-              onChange={(e) => set("seed", e.target.value)}
-            />
-          </label>
-          <label className="control-stack">
-            <span className="eyebrow">{t("board.editor.nativeSound", { defaultValue: "Shot sound level (dB)" })}</span>
-            <input className="text-input" type="number" min={-60} max={12} step={1} value={draft.nativeSoundDb} onChange={(e) => set("nativeSoundDb", e.target.value)} />
-          </label>
-          {hasSong(project) ? (
-            <label className="check-row">
-              <input
-                type="checkbox"
-                role="switch"
-                checked={clipSoundDraftOn(draft.nativeSoundDb)}
-                onChange={(e) => set("nativeSoundDb", clipSoundDraftValue(e.target.checked))}
-              />
-              <span>
-                {t("board.editor.clipSound", { defaultValue: "Let clip sound play" })}{" "}
-                <span className="muted-text">
-                  {clipSoundDraftOn(draft.nativeSoundDb)
-                    ? t("board.editor.clipSoundOn", { defaultValue: "This clip's own sound plays over the song." })
-                    : t("board.editor.clipSoundOff", { defaultValue: "Muted under the song." })}
-                </span>
-              </span>
-            </label>
-          ) : null}
-          <label className="control-stack">
-            <span className="eyebrow">{t("board.editor.trimIn", { defaultValue: "Trim in (s)" })}</span>
-            <input className="text-input" type="number" min={0} step={0.1} value={draft.trimIn} onChange={(e) => set("trimIn", e.target.value)} />
-          </label>
-          <label className="control-stack">
-            <span className="eyebrow">{t("board.editor.trimOut", { defaultValue: "Trim out (s)" })}</span>
-            <input
-              className="text-input"
-              type="number"
-              min={0}
-              step={0.1}
-              value={draft.trimOut}
-              placeholder={t("board.editor.trimOutEnd", { defaultValue: "End of take" })}
-              onChange={(e) => set("trimOut", e.target.value)}
-            />
-          </label>
-          <label className="control-stack">
-            <span className="eyebrow">{t("board.editor.speed", { defaultValue: "Speed" })}</span>
-            <input className="text-input" type="number" min={0.25} max={4} step={0.25} value={draft.speed} onChange={(e) => set("speed", e.target.value)} />
-          </label>
         </div>
+        <ShotMoreFields project={project} draft={draft} onChange={setDraft} />
 
         <fieldset className="shot-editor__refs">
           <legend className="eyebrow">{t("board.editor.references", { defaultValue: "References" })}</legend>
@@ -320,51 +268,7 @@ export function ShotEditorDrawer({
           )}
         </fieldset>
 
-        <fieldset className="shot-editor__refs shot-editor__end">
-          <legend className="eyebrow">{t("board.editor.endFrame", { defaultValue: "End frame" })}</legend>
-          <p className="muted-text">
-            {t("board.editor.endFrameHint", {
-              defaultValue: "The picture the clip should finish on. Only LTX-2 video models use it; the others will ask you to remove it.",
-            })}
-          </p>
-          {shot.endImage ? (
-            <ProjectImage
-              projectId={project.id}
-              rel={shot.endImage}
-              version={shot.endImage}
-              className="shot-editor__end-thumb"
-              alt={t("board.editor.endFrameAlt", { defaultValue: "End frame of shot {number}", number })}
-              thumb={256}
-            />
-          ) : null}
-          <div className="shot-editor__actions">
-            <button type="button" className="secondary-button" disabled={busy || batchRunning} onClick={() => setPickingEnd(true)}>
-              {shot.endImage
-                ? t("board.editor.endFrameChange", { defaultValue: "Change end frame" })
-                : t("board.editor.endFramePick", { defaultValue: "Choose end frame" })}
-            </button>
-            {shot.endImage ? (
-              <button
-                type="button"
-                className="secondary-button"
-                disabled={busy || batchRunning}
-                onClick={() => void op("set_end_image", { shotId: shot.id, image: "" })}
-              >
-                {t("board.editor.endFrameRemove", { defaultValue: "Remove end frame" })}
-              </button>
-            ) : null}
-          </div>
-        </fieldset>
-        {pickingEnd ? (
-          <ReferenceImagePicker
-            title={t("board.editor.endFramePickerTitle", { defaultValue: "End frame for shot {number}", number })}
-            project={project}
-            imageGallery={imageGallery}
-            room={1}
-            onPick={(source) => op("set_end_image", { shotId: shot.id, image: source })}
-            onClose={() => setPickingEnd(false)}
-          />
-        ) : null}
+        <ShotEndFrame project={project} shot={shot} number={number} imageGallery={imageGallery} disabled={busy || batchRunning} op={op} />
 
         <ShotVocalFields project={project} shot={shot} disabled={busy || batchRunning} op={op} />
 

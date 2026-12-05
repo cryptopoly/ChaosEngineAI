@@ -1876,7 +1876,15 @@
       "endFrameRemove": "Убрать конечный кадр",
       "endFramePickerTitle": "Конечный кадр для шота {number}",
       "vocalHintShot": "Файл WAV или FLAC, под который двигается рот: клип начинается со стоп-кадра этого шота и сохраняет этот звук. Нужна видеомодель LTX-2.3 (4-битной модели NVIDIA нужна видеокарта на 24 ГБ).",
-      "vocalOptional": "Шот не обязан петь: уберите его вокал, и он будет играть как обычный клип."
+      "vocalOptional": "Шот не обязан петь: уберите его вокал, и он будет играть как обычный клип.",
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, one {# шот требует нового дубля} few {# шота требуют нового дубля} many {# шотов требуют нового дубля} other {# шота требуют нового дубля}}",
@@ -2297,7 +2305,11 @@
       "endText": "Текст финальной карточки (пусто: название проекта)",
       "seconds": "Длительность каждой карточки",
       "secondsValue": "{seconds} с",
-      "lookNote": "Гарнитура и цвет текста из фирменного набора, фон из изображений стиля. «Воспроизвести фильм» показывает и карточки."
+      "lookNote": "Гарнитура и цвет текста из фирменного набора, фон из изображений стиля. «Воспроизвести фильм» показывает и карточки.",
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": "Добавить",
@@ -3010,12 +3022,19 @@
       "loudnessOff": "Звук остаётся как сведён (без целевой громкости).",
       "upscale": "В конце увеличивается до {size}: больше пикселей, но не деталей."
     },
-    "openMixer": "Открыть микшер"
+    "openMixer": "Открыть микшер",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {актёров нет} one {# актёр} few {# актёра} many {# актёров} other {# актёра}}",
     "noSound": "звука пока нет",
-    "settingsTitle": "Настройки проекта",
+    "defaultsTitle": null,
     "sheet": "Планы",
     "sound": "{n, plural, one {# звуковой клип} few {# звуковых клипа} many {# звуковых клипов} other {# звукового клипа}}",
     "staleBadge": "Устарел",
@@ -3076,7 +3095,6 @@
     "formatTitle": "Настройки проекта",
     "nameLabel": "Название проекта",
     "notFound": "Этого проекта больше нет.",
-    "rename": "Переименовать",
     "tab": {
       "cast": "Персонажи",
       "export": "Экспорт",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "Проект",
     "more": "Ещё",
-    "boardHint": "Свободно раскладывайте шоты и персонажей"
+    "boardHint": "Свободно раскладывайте шоты и персонажей",
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "Реклама 30 с",

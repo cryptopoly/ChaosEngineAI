@@ -1,6 +1,7 @@
 /**
- * Project settings on Overview: aspect ratio, resolution, frame rate, the models that make stills and clips, and the
- * voice. Each still model shows its time per still at the project size; Automatic picks the fastest for Make and
+ * Project defaults on Overview: aspect ratio, resolution, frame rate, the models that make stills and clips, and the
+ * voice. Named apart from the header's Project settings (the name and the format), so one name means one place.
+ * Each still model shows its time per still at the project size; Automatic picks the fastest for Make and
  * drafts and the best quality for the final pass (S2, S6). A slower saved still model gets "Use the fast model".
  */
 import { useEffect, useState } from "react";
@@ -126,7 +127,7 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
   return (
     <Disclosure
       id="story-settings"
-      title={t("overview.settingsTitle", { defaultValue: "Project settings" })}
+      title={t("overview.defaultsTitle", { defaultValue: "Project defaults" })}
       open={open}
       onToggle={setOpen}
       summary={t("board.defaultsSummary", {

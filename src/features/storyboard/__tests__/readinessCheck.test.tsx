@@ -137,6 +137,24 @@ describe("ExportPanel upscale method and Export button", () => {
     expect(stopped).toContain("The project has no shots yet.");
     expect(stopped).toMatch(/<button[^>]*disabled=""[^>]*>Export MP4/);
   });
+
+  it("puts the Export button first, the settings under it, then the brand cards and Captions and extras as closed groups (D0178)", () => {
+    const html = panel({ brand: <details className="disclosure" id="disclosure-export-brand"><summary>Brand on the film</summary></details> });
+    const button = html.indexOf(">Export MP4<");
+    const shape = html.indexOf(">Aspect ratio<");
+    const brand = html.indexOf("Brand on the film");
+    const extras = html.indexOf(">Captions and extras<");
+    expect(button).toBeGreaterThan(0);
+    expect(shape).toBeGreaterThan(button);
+    expect(brand).toBeGreaterThan(shape);
+    expect(extras).toBeGreaterThan(brand);
+    expect(html.indexOf("Export for an editor")).toBeGreaterThan(extras);
+    // Closed, with what is set in its summary; the AI tag and the captions stay inside.
+    expect(html).toMatch(/<details class="disclosure" id="disclosure-export-extras">/);
+    expect(html).toContain("AI tag · No captions");
+    expect(html).toContain("Add a machine-readable AI tag");
+    expect(html).toContain("SRT file</label>");
+  });
 });
 
 describe("the Shot sound lane header", () => {

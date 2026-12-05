@@ -39,3 +39,12 @@
     overflow-x: auto;
   }
 }
+
+/* A phone: a model folder's badges and buttons (Change, Disable, Remove) stayed on one line, wider than the row, so
+   the last button was cut off at the panel's edge. They wrap onto a second line instead. */
+@media (max-width: 600px) {
+  .settings-layout .directory-row .directory-row-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}

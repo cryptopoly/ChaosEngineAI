@@ -37,7 +37,7 @@
     },
     "processes": {
       "name": "プロセス",
-      "title": null,
+      "title": "モデルのプロセス",
       "owner": "所有者",
       "memory": "メモリ",
       "cpu": "CPU",
@@ -52,7 +52,7 @@
       "stopHint": "読み込み中のモデルを担当していません。停止してメモリを解放できます。",
       "stopConfirm": "このプロセスを停止してメモリを解放しますか？",
       "stop": "停止",
-      "noneRunning": null
+      "noneRunning": "実行中なし"
     }
   },
   "hardwareFit": {
@@ -102,8 +102,8 @@
   },
   "startHere": {
     "title": "ここから始める",
-    "subtitleBestFit": null,
-    "subtitleNoPick": null,
+    "subtitleBestFit": "チャット用モデルがまだダウンロードされていません。このコンピューターに最も合うモデルはこちらです（{hardware}）。",
+    "subtitleNoPick": "チャット用モデルがまだダウンロードされていません（{hardware}）。",
     "step2": "チャットを開き、スレッド上部でそのモデルを選びます。",
     "download": "ダウンロード",
     "downloadSize": "ダウンロード ({size})",

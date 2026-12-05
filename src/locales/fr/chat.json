@@ -171,10 +171,6 @@
     "latest": "Derniers"
   },
   "tempChip": {
-    "label": "Temp {value}",
-    "tooltip": "Température : {value} (depuis les paramètres de lancement)",
-    "overrideTooltip": "Surcharge de température : {value} (par défaut {defaultValue_})",
-    "dialogAriaLabel": "Surcharge de température",
     "overrideLabel": "Surcharger la température",
     "reset": "Réinitialiser",
     "hint": "Plus bas = ciblé. Plus haut = créatif. Par défaut {value} depuis les paramètres de lancement."
@@ -331,11 +327,7 @@
   },
   "samplerPanel": {
     "label": "Échantillonneurs",
-    "openTooltip": "Ouvrir le panneau des échantillonneurs",
-    "activeTooltip": "{count, plural, one {# surcharge d'échantillonneur active} other {# surcharges d'échantillonneur actives}}",
     "dialogAriaLabel": "Surcharges d'échantillonneur",
-    "headerTitle": "Surcharges d'échantillonneur",
-    "resetAll": "Tout réinitialiser",
     "resetAllTooltip": "Tout réinitialiser aux valeurs par défaut du backend",
     "useBackendDefault": "Utiliser la valeur par défaut du backend",
     "reset": "Réinitialiser",
@@ -363,7 +355,6 @@
     "panelHint": "Surcharges par fil. llama.cpp les applique toutes ; mlx-lm utilise celles qu'il prend en charge (top_p / top_k / min_p) et ignore le reste. Champ vide = valeur par défaut du backend."
   },
   "kvChip": {
-    "clearOverride": "Effacer la surcharge KV",
     "revertTooltip": "Revenir aux paramètres de la session",
     "dialogAriaLabel": "Stratégie de cache KV",
     "headingTitle": "Cache KV pour le prochain tour",

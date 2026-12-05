@@ -171,10 +171,6 @@
     "latest": "最新"
   },
   "tempChip": {
-    "label": "溫度 {value}",
-    "tooltip": "溫度:{value}(來自啟動設定)",
-    "overrideTooltip": "溫度覆寫:{value}(預設 {defaultValue_})",
-    "dialogAriaLabel": "溫度覆寫",
     "overrideLabel": "覆寫溫度",
     "reset": "重設",
     "hint": "較低 = 聚焦。較高 = 富有創造性。來自啟動設定的預設值 {value}。"
@@ -331,11 +327,7 @@
   },
   "samplerPanel": {
     "label": "取樣器",
-    "openTooltip": "開啟取樣器面板",
-    "activeTooltip": "{count, plural, other {# 個取樣器覆寫已啟用}}",
     "dialogAriaLabel": "取樣器覆寫",
-    "headerTitle": "取樣器覆寫",
-    "resetAll": "全部重設",
     "resetAllTooltip": "全部重設為後端預設值",
     "useBackendDefault": "使用後端預設值",
     "reset": "重設",
@@ -363,7 +355,6 @@
     "panelHint": "針對每個執行緒的覆寫設定。llama.cpp 會全部套用；mlx-lm 僅使用其支援的項目（top_p / top_k / min_p），其餘忽略。留空 = 使用後端預設值。"
   },
   "kvChip": {
-    "clearOverride": "清除 KV 覆寫",
     "revertTooltip": "恢復至工作階段預設值",
     "dialogAriaLabel": "KV 快取策略",
     "headingTitle": "下一輪的 KV 快取",

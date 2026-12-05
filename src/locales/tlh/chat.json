@@ -171,10 +171,6 @@
     "latest": "Qav"
   },
   "tempChip": {
-    "label": "Hat {value}",
-    "tooltip": "Hat: {value} (tagh wIvvo')",
-    "overrideTooltip": "Hat le': {value} (motlh {defaultValue_})",
-    "dialogAriaLabel": "Hat le'",
     "overrideLabel": "Hat yIchoH",
     "reset": "yImotlhmoH",
     "hint": "puS = buS. law' = chen chu'. tagh wIvvo' motlh {value}."
@@ -331,11 +327,7 @@
   },
   "samplerPanel": {
     "label": "sampler",
-    "openTooltip": "sampler 'echlet yIpoSmoH",
-    "activeTooltip": "{count, plural, other {# sampler wIv le' Qap}}",
     "dialogAriaLabel": "sampler wIv le'",
-    "headerTitle": "sampler wIv le'",
-    "resetAll": "Hoch tImotlhmoH",
     "resetAllTooltip": "qoD pat motlh tIchu'qa'",
     "useBackendDefault": "qoD pat motlh yIlo'",
     "reset": "yImotlhmoH",
@@ -363,7 +355,6 @@
     "panelHint": "ja'chuqvamvaD neH wIv le'. Hoch lo' llama.cpp; laHDaj neH lo' mlx-lm (top_p / top_k / min_p) 'ej latlh buSHa'. Daq chIm = qoD pat motlh yIlo'."
   },
   "kvChip": {
-    "clearOverride": "KV wIv le' yIchImmoH",
     "revertTooltip": "ja'chuq motlh yIchegh",
     "dialogAriaLabel": "KV cache mIw",
     "headingTitle": "QIn vebvaD KV cache",

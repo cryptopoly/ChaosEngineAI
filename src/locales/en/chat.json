@@ -171,10 +171,6 @@
     "latest": "Latest"
   },
   "tempChip": {
-    "label": "Temp {value}",
-    "tooltip": "Temperature: {value} (from launch settings)",
-    "overrideTooltip": "Temperature override: {value} (default {defaultValue_})",
-    "dialogAriaLabel": "Temperature override",
     "overrideLabel": "Override temperature",
     "reset": "Reset",
     "hint": "Lower = focused. Higher = creative. Default {value} from launch settings."
@@ -331,11 +327,7 @@
   },
   "samplerPanel": {
     "label": "Samplers",
-    "openTooltip": "Open sampler panel",
-    "activeTooltip": "{count, plural, one {# sampler override active} other {# sampler overrides active}}",
     "dialogAriaLabel": "Sampler overrides",
-    "headerTitle": "Sampler overrides",
-    "resetAll": "Reset all",
     "resetAllTooltip": "Reset all to backend defaults",
     "useBackendDefault": "Use backend default",
     "reset": "Reset",
@@ -363,7 +355,6 @@
     "panelHint": "Per-thread overrides. llama.cpp applies all; mlx-lm uses what it supports (top_p / top_k / min_p) and ignores the rest. Empty field = use the backend default."
   },
   "kvChip": {
-    "clearOverride": "Clear KV override",
     "revertTooltip": "Revert to session default",
     "dialogAriaLabel": "KV cache strategy",
     "headingTitle": "KV cache for next turn",

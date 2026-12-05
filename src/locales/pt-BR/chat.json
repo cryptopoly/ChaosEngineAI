@@ -171,10 +171,6 @@
     "latest": "Mais recente"
   },
   "tempChip": {
-    "label": "Temp {value}",
-    "tooltip": "Temperatura: {value} (das configurações de inicialização)",
-    "overrideTooltip": "Substituição de temperatura: {value} (padrão {defaultValue_})",
-    "dialogAriaLabel": "Substituição de temperatura",
     "overrideLabel": "Substituir temperatura",
     "reset": "Redefinir",
     "hint": "Menor = focado. Maior = criativo. Padrão {value} das configurações de inicialização."
@@ -331,11 +327,7 @@
   },
   "samplerPanel": {
     "label": "Samplers",
-    "openTooltip": "Abrir painel de samplers",
-    "activeTooltip": "{count, plural, one {# substituição de sampler ativa} other {# substituições de sampler ativas}}",
     "dialogAriaLabel": "Substituições de sampler",
-    "headerTitle": "Substituições de sampler",
-    "resetAll": "Redefinir tudo",
     "resetAllTooltip": "Redefinir tudo para os padrões do backend",
     "useBackendDefault": "Usar padrão do backend",
     "reset": "Redefinir",
@@ -363,7 +355,6 @@
     "panelHint": "Substituições por conversa. O llama.cpp aplica todas; o mlx-lm usa o que suporta (top_p / top_k / min_p) e ignora o resto. Campo vazio = usar o padrão do backend."
   },
   "kvChip": {
-    "clearOverride": "Limpar substituição KV",
     "revertTooltip": "Reverter ao padrão da sessão",
     "dialogAriaLabel": "Estratégia de cache KV",
     "headingTitle": "Cache KV para o próximo turno",

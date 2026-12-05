@@ -172,6 +172,10 @@ test.describe("Models pages and libraries at 1400 x 920", () => {
 
       await toolbar.getByRole("button", { name: "List" }).click();
       await expect(page.locator(".gallery-grid--list")).toHaveCount(1);
+      // One card per line.
+      const firstBox = await cards.nth(0).boundingBox();
+      const secondBox = await cards.nth(1).boundingBox();
+      expect(secondBox!.y, `${group}: list is one column`).toBeGreaterThanOrEqual(firstBox!.y + firstBox!.height);
       await toolbar.getByRole("button", { name: "Grid" }).click();
       await expect(page.locator(".gallery-grid--list")).toHaveCount(0);
     }

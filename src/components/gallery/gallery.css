@@ -102,11 +102,12 @@
   gap: 14px;
   align-items: stretch;
 }
-.gallery-grid--list {
+/* Two classes: a library's own grid rule in styles.css must not win over the list layout. */
+.gallery-grid.gallery-grid--list {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-.gallery-grid--single {
+.gallery-grid.gallery-grid--single {
   grid-template-columns: minmax(0, 1fr);
 }
 .gallery-grid > [role="listitem"] {

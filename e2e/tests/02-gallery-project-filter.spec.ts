@@ -1,5 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { openApp } from "./helpers";
 
 // Project dropdown in the Image gallery toolbar. Outputs are mocked at the API edge so no
 // model or generated image is needed; nine projects so the search box appears (SEARCH_FROM = 8).
@@ -31,11 +32,8 @@ const outputs = [
 
 async function openGallery(page: Page) {
   await page.route("**/api/images/outputs", (route) => route.fulfill({ json: { outputs } }));
-  await page.goto("/");
-  // The backend's data dir is shared by the whole run, so the terms may already be accepted.
-  await expect(page.locator("aside.sidebar")).toBeVisible();
-  const agree = page.getByRole("dialog", { name: "Terms of use" }).getByRole("button", { name: "I agree" });
-  if (await agree.isVisible({ timeout: 3000 }).catch(() => false)) await agree.click();
+  // waits for the workspace, then accepts the terms if they are up (a one-off look could miss them on a cold start)
+  await openApp(page);
   await page.locator(".nav-group-header", { hasText: "Images" }).click();
   await page.locator(".nav-child-button", { hasText: "Gallery" }).click();
   await expect(page.getByRole("button", { name: /Project/ }).first()).toBeVisible();

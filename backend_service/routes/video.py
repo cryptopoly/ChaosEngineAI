@@ -415,10 +415,40 @@ def video_output_file(artifact_id: str) -> FileResponse:
     )
 
 
+@router.get("/api/video/outputs/{artifact_id}/poster")
+def video_output_poster(artifact_id: str) -> FileResponse:
+    """The clip's first frame as a small JPEG, so a card need not fetch the whole clip to show it (B1391).
+
+    404 when the clip is unknown, sits outside the outputs folder, or no poster can be made (no ffmpeg,
+    an unreadable file); the caller then falls back to the clip itself.
+    """
+    from backend_service.app import _current_video_outputs_dir, _find_video_output
+    from backend_service.helpers.video_poster import clip_inside_outputs, make_poster
+    from backend_service.storyboard.ffmpeg_bin import optional_ffmpeg_exe
+
+    output = _find_video_output(artifact_id)
+    if output is None:
+        raise HTTPException(status_code=404, detail=f"Video output '{artifact_id}' not found.")
+    outputs_dir = _current_video_outputs_dir()
+    real = clip_inside_outputs(str(output.get("videoPath") or ""), outputs_dir)
+    poster = make_poster(real, outputs_dir, optional_ffmpeg_exe()) if real is not None else None
+    if poster is None:
+        raise HTTPException(status_code=404, detail=f"No poster frame for '{artifact_id}'.")
+    return FileResponse(path=poster, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
 @router.delete("/api/video/outputs/{artifact_id}")
 def delete_video_output_endpoint(request: Request, artifact_id: str) -> dict[str, Any]:
-    from backend_service.app import _delete_video_output, _load_video_outputs
+    from backend_service.app import _current_video_outputs_dir, _delete_video_output, _find_video_output, _load_video_outputs
+    from backend_service.helpers.video_poster import clip_inside_outputs, forget_poster
     state = request.app.state.chaosengine
+    # The poster is named from the clip's size and date, so it has to go while the clip is still there.
+    existing = _find_video_output(artifact_id)
+    if existing is not None:
+        outputs_dir = _current_video_outputs_dir()
+        real = clip_inside_outputs(str(existing.get("videoPath") or ""), outputs_dir)
+        if real is not None:
+            forget_poster(real, outputs_dir)
     deleted = _delete_video_output(artifact_id)
     if not deleted:
         raise HTTPException(status_code=404, detail=f"Video output '{artifact_id}' not found.")

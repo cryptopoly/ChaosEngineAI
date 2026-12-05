@@ -22,6 +22,7 @@ from __future__ import annotations
 import os
 import tempfile
 import unittest
+import json
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -417,6 +418,83 @@ class VideoRuntimeRouteTests(unittest.TestCase):
         response = self.client.get("/api/video/outputs")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"outputs": []})
+
+    def _save_clip(self, artifact_id: str, video_path: Path) -> None:
+        """A saved clip as the gallery reads it: a sidecar JSON naming the video file."""
+        day = app_module.VIDEO_OUTPUTS_DIR / "2026-12-05"
+        day.mkdir(parents=True, exist_ok=True)
+        (day / f"{artifact_id}.json").write_text(
+            json.dumps({"artifactId": artifact_id, "videoPath": str(video_path), "modelName": "Test"}),
+            encoding="utf-8",
+        )
+
+    def test_poster_is_made_once_and_served_from_the_cache(self):
+        clip = app_module.VIDEO_OUTPUTS_DIR / "2026-12-05" / "clip-a.mp4"
+        clip.parent.mkdir(parents=True, exist_ok=True)
+        clip.write_bytes(b"not really a video")
+        self._save_clip("clip-a", clip)
+
+        def fake_ffmpeg(command, **kwargs):
+            # List form, the clip after -i, the poster as the last argument.
+            self.assertIsInstance(command, list)
+            self.assertEqual(command[command.index("-i") + 1], str(clip.resolve()))
+            self.assertNotIn("shell", kwargs)
+            Path(command[-1]).write_bytes(b"\xff\xd8poster")
+            return mock.Mock(returncode=0)
+
+        with (
+            mock.patch("backend_service.storyboard.ffmpeg_bin.optional_ffmpeg_exe", return_value="ffmpeg"),
+            mock.patch("backend_service.helpers.video_poster.subprocess.run", side_effect=fake_ffmpeg) as run,
+        ):
+            first = self.client.get("/api/video/outputs/clip-a/poster")
+            second = self.client.get("/api/video/outputs/clip-a/poster")
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.headers["content-type"], "image/jpeg")
+        self.assertEqual(first.content, b"\xff\xd8poster")
+        self.assertEqual(second.content, first.content)
+        run.assert_called_once()
+        posters = list((app_module.VIDEO_OUTPUTS_DIR / ".cache" / "posters").glob("*.jpg"))
+        self.assertEqual(len(posters), 1)
+        # The gallery listing does not take the cache for clips.
+        self.assertEqual(len(self.client.get("/api/video/outputs").json()["outputs"]), 1)
+
+        # Deleting the clip takes its poster with it.
+        self.assertEqual(self.client.delete("/api/video/outputs/clip-a").status_code, 200)
+        self.assertEqual(list((app_module.VIDEO_OUTPUTS_DIR / ".cache" / "posters").glob("*.jpg")), [])
+
+    def test_poster_is_404_without_ffmpeg_for_unknown_clips_and_outside_the_outputs_folder(self):
+        self.assertEqual(self.client.get("/api/video/outputs/nope/poster").status_code, 404)
+
+        clip = app_module.VIDEO_OUTPUTS_DIR / "2026-12-05" / "clip-b.mp4"
+        clip.parent.mkdir(parents=True, exist_ok=True)
+        clip.write_bytes(b"x")
+        self._save_clip("clip-b", clip)
+        with mock.patch("backend_service.storyboard.ffmpeg_bin.optional_ffmpeg_exe", return_value=None):
+            self.assertEqual(self.client.get("/api/video/outputs/clip-b/poster").status_code, 404)
+
+        # A sidecar that points outside the outputs folder never reaches ffmpeg.
+        outside = Path(self.tempdir.name) / "elsewhere.mp4"
+        outside.write_bytes(b"x")
+        self._save_clip("clip-c", outside)
+        with (
+            mock.patch("backend_service.storyboard.ffmpeg_bin.optional_ffmpeg_exe", return_value="ffmpeg"),
+            mock.patch("backend_service.helpers.video_poster.subprocess.run") as run,
+        ):
+            self.assertEqual(self.client.get("/api/video/outputs/clip-c/poster").status_code, 404)
+        run.assert_not_called()
+
+    def test_a_failed_ffmpeg_run_leaves_no_poster_behind(self):
+        clip = app_module.VIDEO_OUTPUTS_DIR / "2026-12-05" / "clip-d.mp4"
+        clip.parent.mkdir(parents=True, exist_ok=True)
+        clip.write_bytes(b"x")
+        self._save_clip("clip-d", clip)
+        with (
+            mock.patch("backend_service.storyboard.ffmpeg_bin.optional_ffmpeg_exe", return_value="ffmpeg"),
+            mock.patch("backend_service.helpers.video_poster.subprocess.run", return_value=mock.Mock(returncode=1)),
+        ):
+            self.assertEqual(self.client.get("/api/video/outputs/clip-d/poster").status_code, 404)
+        cache = app_module.VIDEO_OUTPUTS_DIR / ".cache" / "posters"
+        self.assertEqual([p.name for p in cache.glob("*")] if cache.exists() else [], [])
 
 
 class VideoPreloadRouteTests(unittest.TestCase):

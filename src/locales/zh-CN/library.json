@@ -639,6 +639,13 @@
       "pause": "暂停下载",
       "resume": "恢复下载",
       "retry": "重试下载",
+      "short": {
+        "download": null,
+        "pause": null,
+        "resume": null,
+        "retry": null,
+        "trackedOnly": null
+      },
       "trackedOnly": "仅追踪 — 暂时无法启动"
     },
     "availability": {
@@ -682,7 +689,10 @@
       "showAvailable": "显示可下载的模型"
     },
     "filter": {
+      "active": null,
       "clear": "清除过滤器",
+      "filters": null,
+      "remove": null,
       "search": "搜索",
       "sortBy": "排序方式"
     },
@@ -708,8 +718,7 @@
       "emptyCatalog": "目录中暂无图像模型。请确认后端正在运行。",
       "loadingCatalog": "正在加载图像模型…",
       "emptyDownloading": "没有正在下载的图像模型。",
-      "emptyInstalled": "尚未安装图像模型。请从可下载的模型中选择一个进行下载。",
-      "intro": "所有图像模型汇总在一个列表中。下载后即可在图像工作室中使用；可按已安装、可下载或下载中筛选。"
+      "emptyInstalled": "尚未安装图像模型。请从可下载的模型中选择一个进行下载。"
     },
     "sort": {
       "fewestDownloads": "下载量最少优先",
@@ -727,13 +736,7 @@
       "paused": "已暂停"
     },
     "subtitle": "{total, plural, other {# 个模型}}中显示 {shown} 个 · 已安装 {installed} 个",
-    "summary": {
-      "availability": "显示:{bucket}",
-      "count": "{count, plural, other {# 个模型}} · {sortLabel}",
-      "search": "搜索:{query}"
-    },
     "video": {
-      "intro": "所有视频模型汇总在一个列表中。下载后即可在视频工作室中使用；可按已安装、可下载或下载中筛选。",
       "emptyCatalog": "目录中暂无视频模型。请确认后端正在运行。",
       "loadingCatalog": "正在加载视频模型…",
       "emptyInstalled": "尚未安装视频模型。请从可下载的模型中选择一个进行下载。",
@@ -741,7 +744,6 @@
       "emptyAttention": "没有需要关注的视频模型。"
     },
     "chat": {
-      "intro": "所有对话模型汇总在一个列表中：磁盘上的模型、目录中的模型以及 Hugging Face 搜索结果。可按已安装、可下载或下载中筛选。",
       "subtitle": "{total, plural, other {# 个模型}}中显示 {shown} 个 · 已安装 {installed} 个 · 磁盘占用 {size} · {dirs, plural, other {# 个目录}}",
       "searchPlaceholder": "搜索名称、提供商、能力、路径或格式（同时搜索 Hugging Face）...",
       "newThread": "在新线程中对话",
@@ -802,7 +804,8 @@
         "newest": "最新",
         "popular": "最受欢迎",
         "popularTitle": "过去 30 天在 Hugging Face 上被下载 {count} 次（截至 {date}）"
-      }
+      },
+      "favourite": null
     }
   }
 }

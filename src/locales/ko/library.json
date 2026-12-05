@@ -639,6 +639,13 @@
       "pause": "다운로드 일시정지",
       "resume": "다운로드 재개",
       "retry": "다운로드 재시도",
+      "short": {
+        "download": null,
+        "pause": null,
+        "resume": null,
+        "retry": null,
+        "trackedOnly": null
+      },
       "trackedOnly": "추적 전용 — 아직 실행 불가"
     },
     "availability": {
@@ -682,7 +689,10 @@
       "showAvailable": "다운로드 가능한 모델 보기"
     },
     "filter": {
+      "active": null,
       "clear": "필터 지우기",
+      "filters": null,
+      "remove": null,
       "search": "검색",
       "sortBy": "정렬 기준"
     },
@@ -708,8 +718,7 @@
       "emptyCatalog": "카탈로그에 아직 이미지 모델이 없습니다. 백엔드가 실행 중인지 확인하세요.",
       "loadingCatalog": "이미지 모델을 불러오는 중…",
       "emptyDownloading": "다운로드 중인 이미지 모델이 없습니다.",
-      "emptyInstalled": "설치된 이미지 모델이 아직 없습니다. 다운로드 가능한 모델 중 하나를 골라 다운로드하세요.",
-      "intro": "모든 이미지 모델을 한 목록에 모았습니다. 다운로드하면 이미지 스튜디오에서 사용할 수 있으며, 설치됨·다운로드 가능·다운로드 중으로 필터링할 수 있습니다."
+      "emptyInstalled": "설치된 이미지 모델이 아직 없습니다. 다운로드 가능한 모델 중 하나를 골라 다운로드하세요."
     },
     "sort": {
       "fewestDownloads": "다운로드 적은 순",
@@ -727,13 +736,7 @@
       "paused": "일시정지"
     },
     "subtitle": "{total, plural, other {모델 #개}} 중 {shown}개 · {installed}개 설치됨",
-    "summary": {
-      "availability": "표시 중: {bucket}",
-      "count": "{count, plural, other {모델 #개}} · {sortLabel}",
-      "search": "검색: {query}"
-    },
     "video": {
-      "intro": "모든 비디오 모델을 한 목록에 모았습니다. 다운로드하면 비디오 스튜디오에서 사용할 수 있으며, 설치됨·다운로드 가능·다운로드 중으로 필터링할 수 있습니다.",
       "emptyCatalog": "카탈로그에 아직 비디오 모델이 없습니다. 백엔드가 실행 중인지 확인하세요.",
       "loadingCatalog": "비디오 모델을 불러오는 중…",
       "emptyInstalled": "설치된 비디오 모델이 아직 없습니다. 다운로드 가능한 모델 중 하나를 골라 다운로드하세요.",
@@ -741,7 +744,6 @@
       "emptyAttention": "확인이 필요한 비디오 모델이 없습니다."
     },
     "chat": {
-      "intro": "모든 채팅 모델을 한 목록에 모았습니다. 디스크에 있는 모델, 카탈로그, Hugging Face 검색 결과가 포함됩니다. 설치됨·다운로드 가능·다운로드 중으로 필터링할 수 있습니다.",
       "subtitle": "{total, plural, other {모델 #개}} 중 {shown}개 · {installed}개 설치됨 · 디스크 {size} · {dirs, plural, other {디렉터리 #개}}",
       "searchPlaceholder": "이름, 공급자, 기능, 경로 또는 형식으로 검색 (Hugging Face도 검색)...",
       "newThread": "새 스레드에서 채팅",
@@ -802,7 +804,8 @@
         "newest": "최신",
         "popular": "가장 인기",
         "popularTitle": "최근 30일간 Hugging Face에서 {count}회 다운로드(기준: {date})"
-      }
+      },
+      "favourite": null
     }
   }
 }

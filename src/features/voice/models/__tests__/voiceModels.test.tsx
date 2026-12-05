@@ -115,8 +115,8 @@ describe("Speech models on the shared Models table (D-73 M3b)", () => {
     expect(html).toContain("Natural voices, style instructions, voice design and cloning · Apache 2.0");
   });
 
-  it("shows Makes, Size, Fit and Status columns, Delete on a downloaded row and Download on the others", () => {
-    for (const column of ["Model", "Makes", "Size", "Fit", "Status"]) expect(html).toContain(column);
+  it("shows Size, Fit and Status columns, what a row makes under its name, Delete on a downloaded row and Download on the others", () => {
+    for (const column of ["Model", "Size", "Fit", "Status"]) expect(html).toContain(column);
     const custom = html.slice(html.indexOf('data-model-id="qwen3-tts-custom-1.7b"'), html.indexOf('data-model-id="qwen3-tts-0.6b"'));
     expect(custom).toContain("Delete model");
     expect(custom).toContain("Use in Speak");

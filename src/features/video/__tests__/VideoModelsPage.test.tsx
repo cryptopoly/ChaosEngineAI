@@ -122,7 +122,8 @@ describe("VideoModelsPage", () => {
     const markup = render({ catalog: [makeVideoFamily({ id: "minimax-h3", name: "MiniMax H3" }, [h3])] });
     const row = rowMarkup(markup, h3.id);
     expect(row).toContain("MiniMax H3");
-    expect(row).toContain(">Territory-limited<");
+    // The licence chip is in the expanded row (D0179).
+    expect(row).not.toContain(">Territory-limited<");
     // The notice fetches its status after mount; before that it renders nothing.
     expect(markup).not.toContain("Models with territory limits");
   });
@@ -173,13 +174,13 @@ describe("VideoModelsPage", () => {
     expect(row).toContain('data-status="installed"');
   });
 
-  it("offers Download on the not-installed LTX-2.5 row and keeps the gated note in its detail", () => {
+  it("offers Download on the not-installed LTX-2.5 row and shows its note as the one line under the name", () => {
     const row = rowMarkup(render({ catalog: catalog() }), ltx25.id);
     expect(row).toContain('aria-label="Download model"');
     expect(row).not.toContain('aria-label="Generate"');
     expect(row).toContain('aria-expanded="false"');
-    expect(row).toContain("<small>Lightricks · dgrauet · LTX-2 (MLX)</small>");
-    expect(row).not.toContain("Gated: accept the licence");
+    expect(row).toContain(">LTX-2.5 distilled. Gated: accept the licence on Hugging Face first.</small>");
+    expect(row).not.toContain("Lightricks · dgrauet · LTX-2 (MLX)");
   });
 
   it("shows the shared-storage badge on rows with files", () => {
@@ -244,7 +245,6 @@ describe("VideoModelsPage", () => {
     expect(availableOnly).toContain(`data-model-id="${ltx25.id}"`);
     expect(availableOnly).not.toContain(`data-model-id="${BASE}"`);
     expect(show("downloading")).toContain(`data-model-id="${Q6}"`);
-    expect(availableOnly).toContain("Showing: Available");
   });
 
   it("says nothing is installed yet, with a way to the available models", () => {
@@ -282,8 +282,9 @@ describe("VideoModelsPage", () => {
     const wan = makeVideoVariant();
     const onMac = rowMarkup(render({ catalog: [makeVideoFamily({}, [wan])], hostSystem: MAC }), wan.id);
     const onPc = rowMarkup(render({ catalog: [makeVideoFamily({}, [wan])], hostSystem: CUDA_PC }), wan.id);
+    // The pills are tags: they show in the expanded row, so a closed row has none on either machine.
     expect(onMac).not.toContain("accelerator-card");
-    expect(onPc).toContain("accelerator-card");
+    expect(onPc).not.toContain("accelerator-card");
   });
 
   it("shows the fit verdict and the family's best fit", () => {

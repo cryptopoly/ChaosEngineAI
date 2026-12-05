@@ -15,11 +15,11 @@ import type { ImageModelFamily, ImageModelVariant } from "../../types";
 import type { DiscoverSort, ImageDiscoverAccessFilter, ImageDiscoverTaskFilter } from "../../types/image";
 import type { NativeBackendStatus } from "../../types/server";
 import type { TabRequest } from "../../constants/tabRedirects";
-import { IconActionButton } from "../../components/ModelActionIcons";
 import { LicenceNote } from "../../components/LicenceChip";
 import { TerritoryGateNotice } from "../../components/TerritoryGateNotice";
 import {
   AcceleratorPills,
+  MODELS_ROW_GRID,
   ModelCard,
   ModelDetailList,
   ModelDownloadControls,
@@ -82,13 +82,6 @@ export interface ImageModelsPageProps {
   onTerritoryGateChanged?: () => void;
 }
 
-const IMAGE_GRID =
-  "minmax(220px, 1.7fr) minmax(95px, 0.9fr) minmax(100px, 0.85fr) minmax(82px, 0.65fr) " +
-  "minmax(120px, 1fr) minmax(88px, 0.8fr) minmax(88px, 0.4fr) 204px";
-// Below 1440 px the Provider and Tasks columns (2, 3) are left out so the rest fits at 1100 px.
-const IMAGE_GRID_NARROW =
-  "minmax(190px, 1.6fr) minmax(76px, 0.7fr) minmax(112px, 0.9fr) minmax(100px, 0.75fr) " +
-  "minmax(72px, 0.4fr) 188px";
 
 const DEFAULT_SORT: DiscoverSort = "release";
 
@@ -274,11 +267,11 @@ export function ImageModelsPage({
 
   const columns: ModelsPageColumn[] = [
     { id: "model", label: t("imageDiscover.column.model", { defaultValue: "Model" }), sortId: "name" },
-    { id: "provider", label: t("imageDiscover.column.provider", { defaultValue: "Provider" }), sortId: "provider" },
-    { id: "tasks", label: t("imageDiscover.column.tasks", { defaultValue: "Tasks" }), sortId: "tasks" },
+    { id: "provider", label: t("imageDiscover.column.provider", { defaultValue: "Provider" }), sortId: "provider", detail: true },
+    { id: "tasks", label: t("imageDiscover.column.tasks", { defaultValue: "Tasks" }), sortId: "tasks", detail: true },
     { id: "size", label: t("imageDiscover.column.size", { defaultValue: "Size" }), sortId: "size" },
     { id: "ram", label: t("imageDiscover.column.ramVram", { defaultValue: "RAM/VRAM" }), sortId: "ram" },
-    { id: "released", label: t("imageDiscover.column.released", { defaultValue: "Released" }), sortId: "release" },
+    { id: "released", label: t("imageDiscover.column.released", { defaultValue: "Released" }), sortId: "release", detail: true },
     { id: "status", label: t("imageDiscover.column.status", { defaultValue: "Status" }), sortId: "status" },
   ];
 
@@ -330,15 +323,16 @@ export function ImageModelsPage({
               : t("imageDiscover.access.open", { defaultValue: "Open" })}
           </span>
         ) : null}
-        {entry.trackedOnly ? (
-          <span className="badge muted" title={trackedOnlyTitle}>
-            {t("imageDiscover.trackedOnly.badge", { defaultValue: "Watching upstream" })}
-          </span>
-        ) : null}
         {variant.licence ? <LicenceNote licence={variant.licence} onOpenLink={onOpenExternalUrl} /> : null}
         <AcceleratorPills ids={entry.accelerators} capabilities={nativeBackends ?? null} />
       </>
     );
+
+    const notices = entry.trackedOnly ? (
+      <span className="badge muted" title={trackedOnlyTitle}>
+        {t("imageDiscover.trackedOnly.badge", { defaultValue: "Watching upstream" })}
+      </span>
+    ) : null;
 
     const cells = [
       <>{entry.provider}</>,
@@ -385,25 +379,21 @@ export function ImageModelsPage({
             ? undefined
             : t("models.card.incompatible", { defaultValue: "Cannot run on this machine" }),
         }}
-        trailing={
-          <>
-            {entry.localPath ? (
-              <IconActionButton
-                icon="reveal"
-                label={fileRevealLabel}
-                title={fileRevealLabel}
-                onClick={() => onRevealPath(entry.localPath as string)}
-              />
-            ) : null}
-            {entry.link ? (
-              <IconActionButton
-                icon="huggingFace"
-                label={t("imageDiscover.action.openHuggingFace", { defaultValue: "Open on Hugging Face" })}
-                onClick={() => onOpenExternalUrl(entry.link as string)}
-              />
-            ) : null}
-          </>
-        }
+        menu={[
+          ...(entry.localPath
+            ? [{ id: "reveal", icon: "reveal" as const, label: fileRevealLabel, onClick: () => onRevealPath(entry.localPath as string) }]
+            : []),
+          ...(entry.link
+            ? [
+                {
+                  id: "huggingFace",
+                  icon: "huggingFace" as const,
+                  label: t("imageDiscover.action.openHuggingFace", { defaultValue: "Open on Hugging Face" }),
+                  onClick: () => onOpenExternalUrl(entry.link as string),
+                },
+              ]
+            : []),
+        ]}
       />
     );
 
@@ -475,6 +465,7 @@ export function ImageModelsPage({
         entry={entry}
         status={status}
         badges={badges}
+        notices={notices}
         cells={cells}
         actions={actions}
         detail={detail}
@@ -494,19 +485,11 @@ export function ImageModelsPage({
         </button>
       }
       intro={
-        <>
-          <p className="muted-text">
-            {t("models.image.intro", {
-              defaultValue:
-                "Every image model in one list. Download one to use it in Image Studio; filter by what is installed, available or downloading.",
-            })}
-          </p>
-          <TerritoryGateNotice
-            kind="image"
-            onChanged={() => onTerritoryGateChanged?.()}
-            onOpenExternalUrl={onOpenExternalUrl}
-          />
-        </>
+        <TerritoryGateNotice
+          kind="image"
+          onChanged={() => onTerritoryGateChanged?.()}
+          onOpenExternalUrl={onOpenExternalUrl}
+        />
       }
       entries={entries}
       resolveStatus={resolveStatus}
@@ -535,9 +518,7 @@ export function ImageModelsPage({
         onAccessFilterChange("all");
       }}
       columns={columns}
-      gridTemplate={IMAGE_GRID}
-      narrowGridTemplate={IMAGE_GRID_NARROW}
-      narrowHide={[2, 3]}
+      gridTemplate={MODELS_ROW_GRID}
       renderRow={renderRow}
       emptyCatalog={catalogLoading
         ? t("models.image.loadingCatalog", { defaultValue: "Loading the image models…" })

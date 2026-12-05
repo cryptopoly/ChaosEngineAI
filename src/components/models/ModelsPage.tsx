@@ -1,6 +1,7 @@
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../Panel";
+import { PageHeaderActions } from "../PageHeaderActions";
 import type { ModelAvailabilityFilter, ModelEntry } from "./modelEntry";
 import type { ResolvedModelStatus } from "./modelStatus";
 import {
@@ -13,13 +14,21 @@ import {
 } from "./modelFilters";
 import { ModelFilterBar } from "./ModelFilterBar";
 import { modelBucketLabel } from "./ModelStatusChip";
+import { ModelsTableContext, type ModelsTableLayout } from "./modelsTableContext";
 
 export interface ModelsPageColumn {
   id: string;
   label: string;
   /** Clicking the header sorts by this sort option id. */
   sortId?: string;
+  /** Shown in the expanded row under its label instead of as a column (D0179). The sort select
+   * still offers its sort. */
+  detail?: boolean;
 }
+
+
+/** The row of every Models page: name, size, memory and fit, status, action. */
+export const MODELS_ROW_GRID = "minmax(0, 2.6fr) minmax(72px, 0.6fr) minmax(128px, 1fr) minmax(96px, 0.7fr) 176px";
 
 /** The numbers behind the default subtitle. */
 export interface ModelsPageCounts {
@@ -37,7 +46,7 @@ export interface ModelsPageProps<E extends ModelEntry> {
    * total counts the rows this machine can show before any filter. A
    * function receives those counts, to add to them (chat adds disk use). */
   subtitle?: string | ((counts: ModelsPageCounts) => string);
-  /** Buttons in the panel header (Open Studio...). */
+  /** Page buttons (Open Studio...): in the workspace header, or in the section's own header when it has a ``title``. */
   headerActions?: ReactNode;
   /** Short text under the header. */
   intro?: ReactNode;
@@ -171,27 +180,6 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
   }
 
   const sortLabel = sort ? (sort.summary ? sort.summary(sortDir) : sort.label) : "";
-  const summaryChips: Array<{ id: string; text: string }> = [];
-  if (search.value.trim()) {
-    summaryChips.push({
-      id: "search",
-      text: t("models.summary.search", { defaultValue: "Search: {query}", query: search.value.trim() }),
-    });
-  }
-  for (const group of groups ?? []) {
-    if (group.value === group.defaultValue) continue;
-    const option = group.options.find((candidate) => candidate.value === group.value);
-    summaryChips.push({ id: group.id, text: `${group.label}: ${option?.label ?? group.value}` });
-  }
-  if (availability !== "all") {
-    summaryChips.push({
-      id: "availability",
-      text: t("models.summary.availability", {
-        defaultValue: "Showing: {bucket}",
-        bucket: modelBucketLabel(availability, t),
-      }),
-    });
-  }
 
   const pageCounts: ModelsPageCounts = { shown: rows.length, total: hostVisibleCount, installed: counts.installed };
   const subtitleText =
@@ -202,6 +190,16 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
           defaultValue: "{shown} of {total, plural, one {# model} other {# models}} · {installed} installed",
           ...pageCounts,
         });
+  // The line also says how the rows are ordered, so a sort picked from a column header is readable.
+  const subtitleLine = sortLabel ? `${subtitleText} · ${sortLabel}` : subtitleText;
+  const rowColumns = columns.filter((column) => !column.detail);
+  const layout = useMemo<ModelsTableLayout>(
+    () => ({
+      // ``cells`` follow the columns after the name, so column k is cell k - 1.
+      detailCells: columns.flatMap((column, index) => (column.detail && index > 0 ? [{ index: index - 1, label: column.label }] : [])),
+    }),
+    [columns],
+  );
 
   const gridStyle = gridTemplate
     ? ({
@@ -219,7 +217,7 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
         data-narrow-hide={narrowHide && narrowHide.length > 0 ? narrowHide.join(" ") : undefined}
       >
         <div className="media-model-head" role="row">
-          {columns.map((column) =>
+          {rowColumns.map((column) =>
             column.sortId ? (
               <button
                 key={column.id}
@@ -239,7 +237,9 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
           )}
           <span className="sort-header" />
         </div>
-        <div className="media-model-rows">{rows.map((row) => renderRow(row))}</div>
+        <ModelsTableContext.Provider value={layout}>
+          <div className="media-model-rows">{rows.map((row) => renderRow(row))}</div>
+        </ModelsTableContext.Provider>
       </div>
     );
   } else {
@@ -281,7 +281,8 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
 
   return (
     <div className={`models-page${className ? ` ${className}` : ""}`}>
-      <Panel title={title} subtitle={subtitleText} actions={headerActions} className="models-page__panel">
+      {headerActions && !title ? <PageHeaderActions>{headerActions}</PageHeaderActions> : null}
+      <Panel title={title} subtitle={subtitleLine} actions={title ? headerActions : undefined} className="models-page__panel">
         {intro ? <div className="models-page__intro">{intro}</div> : null}
         <ModelFilterBar
           search={search}
@@ -298,20 +299,6 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
           hasActiveFilters={hasActiveFilters}
           onClear={clearAll}
         />
-        <div className="image-discover-results-summary models-summary">
-          <span>
-            {t("models.summary.count", {
-              defaultValue: "{count, plural, one {# model} other {# models}} · {sortLabel}",
-              count: rows.length,
-              sortLabel,
-            })}
-          </span>
-          {summaryChips.map((chip) => (
-            <span key={chip.id} className="badge muted">
-              {chip.text}
-            </span>
-          ))}
-        </div>
       </Panel>
       {beforeList}
       {body}

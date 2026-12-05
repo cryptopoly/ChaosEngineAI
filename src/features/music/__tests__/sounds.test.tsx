@@ -405,8 +405,6 @@ describe("Music and Audio Models with the Sounds row", () => {
     vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: noop } });
     const html = page(fakeMusic(soundVariant()));
     expect(html).toContain("Stable Audio Open Small");
-    expect(html).toContain("Stability AI Community Licence");
-    expect(html).toContain("Gated");
     expect(html).toContain("Needs licence");
     expect(html).toContain("Accept licence");
     expect(html).not.toContain("Install the sounds pack");

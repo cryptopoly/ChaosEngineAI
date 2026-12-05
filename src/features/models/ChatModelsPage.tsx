@@ -16,13 +16,14 @@ import type { TFunction } from "i18next";
 import { linkToSharedFolder, type DownloadStatus } from "../../api";
 import type { ChatPick, HubFileListResponse, HubModel, LibraryItem, ModelFamily, ModelVariant } from "../../types";
 import { CAPABILITY_META } from "../../constants";
-import { IconActionButton } from "../../components/ModelActionIcons";
+import { ModelActionIcon } from "../../components/ModelActionIcons";
 import { LicenceNote } from "../../components/LicenceChip";
 import { RunFromHuggingFace } from "../../components/RunFromHuggingFace";
 import { ImportModelsPanel } from "../../components/ImportModelsPanel";
 import { isMemorySaverStrategy } from "../../components/runtimeSupport";
 import {
   FitBadge,
+  MODELS_ROW_GRID,
   ModelCard,
   ModelDetailList,
   ModelDownloadControls,
@@ -124,14 +125,6 @@ export interface ChatModelsPageProps {
   recommendedPicks?: ChatPick[];
 }
 
-const CHAT_GRID =
-  "minmax(240px, 1.9fr) minmax(90px, 0.85fr) minmax(80px, 0.75fr) minmax(76px, 0.7fr) " +
-  "minmax(112px, 1fr) minmax(84px, 0.75fr) minmax(64px, 0.6fr) minmax(84px, 0.7fr) minmax(56px, 0.3fr) 240px";
-// Below 1440 px the Backend, Compressed and Context columns (3, 6, 7) are left out so the rest
-// fits at 1100 px.
-const CHAT_GRID_NARROW =
-  "minmax(200px, 1.7fr) minmax(80px, 0.8fr) minmax(70px, 0.65fr) minmax(112px, 0.9fr) " +
-  "minmax(84px, 0.7fr) minmax(56px, 0.35fr) 232px";
 
 function directionLabel(dir: SortDir, t: TFunction<"library">): string {
   return dir === "asc"
@@ -503,16 +496,16 @@ export function ChatModelsPage({
   const gpu = hasDedicatedGpu(hostSystem ?? {});
   const columns: ModelsPageColumn[] = [
     { id: "model", label: t("myModels.column.model", { defaultValue: "Model" }), sortId: "name" },
-    { id: "format", label: t("myModels.column.format", { defaultValue: "Format" }), sortId: "format" },
-    { id: "backend", label: t("myModels.column.backend", { defaultValue: "Backend" }), sortId: "backend" },
+    { id: "format", label: t("myModels.column.format", { defaultValue: "Format" }), sortId: "format", detail: true },
+    { id: "backend", label: t("myModels.column.backend", { defaultValue: "Backend" }), sortId: "backend", detail: true },
     { id: "size", label: t("myModels.column.size", { defaultValue: "Size" }), sortId: "size" },
     // The figure is the memory the fit verdict was judged on: GPU memory on a card with its own (FU-456).
     gpu
       ? { id: "ram", label: t("myModels.column.gpuMemory", { defaultValue: "GPU memory" }), sortId: "ram" }
       : { id: "ram", label: t("myModels.column.ram", { defaultValue: "RAM" }), sortId: "ram" },
-    { id: "compressed", label: t("myModels.column.compressed", { defaultValue: "Compressed" }), sortId: "compressed" },
-    { id: "context", label: t("myModels.column.context", { defaultValue: "Context" }), sortId: "context" },
-    { id: "released", label: t("myModels.column.released", { defaultValue: "Released" }), sortId: "release" },
+    { id: "compressed", label: t("myModels.column.compressed", { defaultValue: "Compressed" }), sortId: "compressed", detail: true },
+    { id: "context", label: t("myModels.column.context", { defaultValue: "Context" }), sortId: "context", detail: true },
+    { id: "released", label: t("myModels.column.released", { defaultValue: "Released" }), sortId: "release", detail: true },
     { id: "status", label: t("myModels.column.status", { defaultValue: "Status" }), sortId: "status" },
   ];
 
@@ -590,14 +583,28 @@ export function ChatModelsPage({
         {source.kind === "download" ? (
           <span className="badge muted">{t("models.chat.sourceDownload", { defaultValue: "Download" })}</span>
         ) : null}
-        {inTransfer && download && (item || source.kind === "download") ? (
+        <CapabilityBadges capabilities={entry.capabilities ?? []} max={5} t={t} />
+        {source.kind === "catalog" && variant?.licence ? <LicenceNote licence={variant.licence} onOpenLink={onOpenExternalUrl} /> : null}
+      </>
+    );
+
+    // What state the row is in stays on the row; the tags above go to the expanded row.
+    const showsActiveDownload = Boolean(inTransfer && download && (item || source.kind === "download"));
+    const showsDownloadDetail = (status.state === "downloading" || status.state === "paused") && Boolean(download);
+    const notices = isFavorite || showsActiveDownload || showsDownloadDetail || status.state === "broken" ? (
+      <>
+        {isFavorite ? (
+          <span className="badge muted models-favourite-chip">
+            <ModelActionIcon name="star" />
+            {t("models.chat.favourite", { defaultValue: "Favourite" })}
+          </span>
+        ) : null}
+        {showsActiveDownload && download ? (
           <span className="badge muted" title={downloadSizeTooltip(download)}>
             {t("myModels.badge.activeDownload", { defaultValue: "Active download" })}
           </span>
         ) : null}
-        <CapabilityBadges capabilities={entry.capabilities ?? []} max={5} t={t} />
-        {source.kind === "catalog" && variant?.licence ? <LicenceNote licence={variant.licence} onOpenLink={onOpenExternalUrl} /> : null}
-        {(status.state === "downloading" || status.state === "paused") && download ? (
+        {showsDownloadDetail && download ? (
           <span className="library-download-tag">
             <small className="library-download-reason">{downloadDetail(download)}</small>
           </span>
@@ -611,7 +618,7 @@ export function ChatModelsPage({
           </span>
         ) : null}
       </>
-    );
+    ) : null;
 
     const hasFiles = Boolean(item);
     const catalogSize = variant && source.kind === "catalog" && item && variant.sizeGb > 0 ? variant.sizeGb : null;
@@ -655,6 +662,44 @@ export function ChatModelsPage({
 
     const { launch, overflow } = chatLaunchActions(entry, onOpenModelSelector, t);
 
+    const menu: ModelLaunchAction[] = [];
+    if (favoriteRef && onToggleFavoriteModel) {
+      menu.push({
+        id: "favourite",
+        icon: isFavorite ? "star" : "starOutline",
+        label: isFavorite
+          ? t("myModels.action.unstarModel", { defaultValue: "Remove from favourites" })
+          : t("myModels.action.starModel", { defaultValue: "Mark as favourite" }),
+        onClick: () => onToggleFavoriteModel(favoriteRef),
+      });
+    }
+    if (status.state === "installed" && source.canConvert && variant) {
+      menu.push({
+        id: "convert",
+        icon: "convert",
+        label: t("onlineModels.action.convertModel", { defaultValue: "Convert model" }),
+        onClick: () => onPrepareCatalogConversion(variant),
+      });
+    }
+    if (item && status.state === "installed" && item.path.toLowerCase().endsWith(".gguf")) {
+      menu.push({
+        id: "share",
+        icon: "share",
+        label: t("models.chat.share.action", { defaultValue: "Link to shared folder" }),
+        onClick: () => void handleLinkToSharedFolder(item.path, entry.repo ?? undefined),
+      });
+    }
+    if (item) menu.push({ id: "reveal", icon: "reveal", label: fileRevealLabel, onClick: () => onRevealPath(item.path) });
+    if (status.state === "broken" && canDownload && item) {
+      menu.push({
+        id: "deleteBroken",
+        icon: "delete",
+        label: t("myModels.action.deleteModel", { defaultValue: "Delete model" }),
+        danger: true,
+        onClick: () => onDeleteModel(item),
+      });
+    }
+
     const actions = (
       <ModelDownloadControls
         status={status}
@@ -665,50 +710,7 @@ export function ChatModelsPage({
         onDeleteModel={item ? () => onDeleteModel(item) : undefined}
         launch={launch}
         overflow={overflow}
-        trailing={
-          <>
-            {favoriteRef && onToggleFavoriteModel ? (
-              <IconActionButton
-                icon={isFavorite ? "star" : "starOutline"}
-                label={
-                  isFavorite
-                    ? t("myModels.action.unstarModel", { defaultValue: "Remove from favourites" })
-                    : t("myModels.action.starModel", { defaultValue: "Mark as favourite" })
-                }
-                className={isFavorite ? "action-favorite action-favorite--on" : "action-favorite"}
-                onClick={() => onToggleFavoriteModel(favoriteRef)}
-              />
-            ) : null}
-            {status.state === "installed" && source.canConvert && variant ? (
-              <IconActionButton
-                icon="convert"
-                label={t("onlineModels.action.convertModel", { defaultValue: "Convert model" })}
-                buttonStyle="primary"
-                className="action-convert"
-                onClick={() => onPrepareCatalogConversion(variant)}
-              />
-            ) : null}
-            {status.state === "broken" && canDownload && item ? (
-              <IconActionButton
-                icon="delete"
-                label={t("myModels.action.deleteModel", { defaultValue: "Delete model" })}
-                danger
-                onClick={() => onDeleteModel(item)}
-              />
-            ) : null}
-            {item && status.state === "installed" && item.path.toLowerCase().endsWith(".gguf") ? (
-              <IconActionButton
-                icon="share"
-                label={t("models.chat.share.action", { defaultValue: "Link to shared folder" })}
-                title={t("models.chat.share.action", { defaultValue: "Link to shared folder" })}
-                onClick={() => void handleLinkToSharedFolder(item.path, entry.repo ?? undefined)}
-              />
-            ) : null}
-            {item ? (
-              <IconActionButton icon="reveal" label={fileRevealLabel} title={fileRevealLabel} onClick={() => onRevealPath(item.path)} />
-            ) : null}
-          </>
-        }
+        menu={menu}
       />
     );
 
@@ -784,6 +786,7 @@ export function ChatModelsPage({
         status={status}
         subtitle={subtitle}
         badges={badges}
+        notices={notices}
         cells={cells}
         actions={actions}
         detail={detail}
@@ -860,14 +863,6 @@ export function ChatModelsPage({
           dirs: enabledDirectoryCount,
         })
       }
-      intro={
-        <p className="muted-text">
-          {t("models.chat.intro", {
-            defaultValue:
-              "Every chat model in one list: the ones on disk, the catalog, and Hugging Face search results. Filter by installed, available or downloading.",
-          })}
-        </p>
-      }
       beforeList={
         <div className="chat-models-tools">
           {searchError ? (
@@ -912,9 +907,7 @@ export function ChatModelsPage({
         onAccelFilterChange(null);
       }}
       columns={columns}
-      gridTemplate={CHAT_GRID}
-      narrowGridTemplate={CHAT_GRID_NARROW}
-      narrowHide={[3, 6, 7]}
+      gridTemplate={MODELS_ROW_GRID}
       renderRow={renderRow}
       emptyCatalog={t("models.chat.emptyCatalog", {
         defaultValue: "No chat models in the catalog or on disk yet. Check that the backend is running, or add model directories in Settings.",

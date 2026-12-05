@@ -26,5 +26,5 @@ export { ModelCard, ModelMemoryCell, ModelDetailList, defaultModelSubtitle } fro
 export type { ModelCardProps } from "./ModelCard";
 export { AcceleratorPills, acceleratorsForHost } from "./AcceleratorPills";
 export type { AcceleratorHost } from "./AcceleratorPills";
-export { ModelsPage } from "./ModelsPage";
+export { ModelsPage, MODELS_ROW_GRID } from "./ModelsPage";
 export type { ModelsPageColumn, ModelsPageCounts, ModelsPageProps } from "./ModelsPage";

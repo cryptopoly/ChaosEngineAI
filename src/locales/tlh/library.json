@@ -639,6 +639,13 @@
       "pause": "lI' yIyev",
       "resume": "lI' yItaH",
       "retry": "lI' yInIDqa'",
+      "short": {
+        "download": null,
+        "pause": null,
+        "resume": null,
+        "retry": null,
+        "trackedOnly": null
+      },
       "trackedOnly": "bejlu' neH, wej chu'laH"
     },
     "availability": {
@@ -682,7 +689,10 @@
       "showAvailable": "yab tu'lu'bogh tIcha'"
     },
     "filter": {
+      "active": null,
       "clear": "chevwI' tIchImmoH",
+      "filters": null,
+      "remove": null,
       "search": "nej",
       "sortBy": "mIr"
     },
@@ -708,8 +718,7 @@
       "emptyCatalog": "wej tetlhDaq mIllogh yab tu'lu'. QaptaH'a' qoD pat? yI'ol.",
       "loadingCatalog": null,
       "emptyDownloading": "lI'lI'bogh mIllogh yab tu'lu'be'.",
-      "emptyInstalled": "wej mIllogh yab jomlu'. yab tu'lu'bogh yIwIv 'ej yIlI'.",
-      "intro": "wa' tetlhDaq Hoch mIllogh yab. mIllogh vumpa'Daq Dalo'meH wa' yIlI'; jomlu'ta'bogh, tu'lu'bogh, lI'lI'bogh joq tIchev."
+      "emptyInstalled": "wej mIllogh yab jomlu'. yab tu'lu'bogh yIwIv 'ej yIlI'."
     },
     "sort": {
       "fewestDownloads": "lI' puSqu' wa'DIch",
@@ -727,13 +736,7 @@
       "paused": "yevlu'ta'"
     },
     "subtitle": "{total, plural, other {# yab}}vo' {shown} · {installed} jomlu'ta'",
-    "summary": {
-      "availability": "cha'lu': {bucket}",
-      "count": "{count, plural, other {# yab}} · {sortLabel}",
-      "search": "nej: {query}"
-    },
     "video": {
-      "intro": "wa' tetlhDaq Hoch mIllogh vIH yab. mIllogh vIH vumpa'Daq Dalo'meH wa' yIlI'; jomlu'ta'bogh, tu'lu'bogh, lI'lI'bogh joq tIchev.",
       "emptyCatalog": "wej tetlhDaq mIllogh vIH yab tu'lu'. QaptaH'a' qoD pat? yI'ol.",
       "loadingCatalog": null,
       "emptyInstalled": "wej mIllogh vIH yab jomlu'. yab tu'lu'bogh yIwIv 'ej yIlI'.",
@@ -741,7 +744,6 @@
       "emptyAttention": "buS nISbogh mIllogh vIH yab tu'lu'be'."
     },
     "chat": {
-      "intro": "wa' tetlhDaq Hoch ja'chuq yab: pollu'bogh, tetlh, Hugging Face nej ngoD je. jomlu'ta'bogh, tu'lu'bogh, lI'lI'bogh joq tIchev.",
       "subtitle": "{total, plural, other {# yab}}vo' {shown} · {installed} jomlu'ta' · {size} pollu' · {dirs, plural, other {# nav ghom}}",
       "searchPlaceholder": "pong, nobwI', laH, He, Hap joq yInej (Hugging Face je nejlu')...",
       "newThread": "ja'chuq chu'Daq yIja'chuq",
@@ -802,7 +804,8 @@
         "newest": null,
         "popular": null,
         "popularTitle": null
-      }
+      },
+      "favourite": null
     }
   }
 }

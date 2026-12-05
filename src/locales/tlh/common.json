@@ -65,7 +65,7 @@
     "conversion": "MLX HapDaq yab yIchoH",
     "fineTuning": "LoRA chelwI', qeq je",
     "logs": "jonta' wanI'",
-    "settings": "nav ghom, motlh je",
+    "settings": null,
     "voiceStudio": null,
     "voiceModels": null,
     "voiceLibrary": "ghItlh, QIch je DachenmoHta'bogh",
@@ -1573,6 +1573,7 @@
   },
   "accessibilityPanel": {
     "title": null,
+    "subtitle": null,
     "strongBorders": null,
     "note": null,
     "on": null,

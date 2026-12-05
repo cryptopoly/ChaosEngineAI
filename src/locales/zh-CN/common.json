@@ -65,7 +65,7 @@
     "conversion": "将模型转换为 MLX 格式",
     "fineTuning": "LoRA 适配器和训练",
     "logs": "运行时事件",
-    "settings": "目录和默认值",
+    "settings": null,
     "voiceStudio": "朗读、选择语音并转写",
     "voiceModels": "语音模型和语音运行时",
     "voiceLibrary": "你创建的转写和语音",
@@ -1573,6 +1573,7 @@
   },
   "accessibilityPanel": {
     "title": "无障碍",
+    "subtitle": null,
     "strongBorders": "输入框和按钮使用更醒目的边框",
     "note": "用更高对比度的线条勾勒输入框和按钮，使其更容易辨认。立即生效。",
     "on": "开",

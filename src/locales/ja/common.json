@@ -65,7 +65,7 @@
     "conversion": "モデルを MLX 形式に変換",
     "fineTuning": "LoRA アダプターとトレーニング",
     "logs": "ランタイムイベント",
-    "settings": "ディレクトリとデフォルト",
+    "settings": null,
     "voiceStudio": "話す、声を選ぶ、文字起こしをする",
     "voiceModels": "音声モデルと音声ランタイム",
     "voiceLibrary": "作成した文字起こしと音声",
@@ -1573,6 +1573,7 @@
   },
   "accessibilityPanel": {
     "title": "アクセシビリティ",
+    "subtitle": null,
     "strongBorders": "入力欄とボタンの枠線を強調",
     "note": "入力欄とボタンの枠線をコントラストの高い線で囲み、見やすくします。すぐに反映されます。",
     "on": "オン",

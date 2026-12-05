@@ -44,7 +44,10 @@ export function AccessibilityPanel() {
   };
 
   return (
-    <Panel title={t("accessibilityPanel.title", { defaultValue: "Accessibility" })}>
+    <Panel
+      title={t("accessibilityPanel.title", { defaultValue: "Accessibility" })}
+      subtitle={t("accessibilityPanel.subtitle", { defaultValue: "Make the app easier to see and use." })}
+    >
       <div className="control-stack">
         <div className="field-row" style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span className="field-label" id="strong-borders-label">

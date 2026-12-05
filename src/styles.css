@@ -5159,16 +5159,6 @@ select.text-input {
   }
 }
 
-/* The left Storage column (the small folder panels) keeps its content's height; the Model Directories
-   panel beside it still fills the row and scrolls its own list. */
-.settings-storage-col:first-child {
-  min-height: min-content;
-}
-
-.settings-storage-col:first-child > .panel {
-  flex-shrink: 0;
-}
-
 @media (max-width: 900px) {
   /* One column: the feed has a row to itself, so it sizes to its list, capped. */
   .content-grid.dashboard-page > .dashboard-feed {
@@ -5196,34 +5186,8 @@ select.text-input {
   flex: 0 0 auto;
 }
 
-/* When only one section panel is showing (e.g. General = Appearance only)
-   let it consume the full width rather than leaving the 2-col grid's
-   second column empty. content-grid's 2-col default is still right for
-   sections with multiple panels (Providers). */
-.settings-layout .settings-section-grid:has(> .panel:only-child) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .settings-subtab-bar {
   align-self: start;
-}
-
-/* Storage section gets a bespoke 2-col layout: the left column stacks
-   the two small panels (Data Directory, Delivery Folders) so their
-   related "where files live" controls read as a group, and the right
-   column hands the full height to Model Directories so its scrollable
-   list has room to breathe. At narrow widths the grid falls back to a
-   single column (handled by the viewport breakpoint lower down). */
-.settings-layout .settings-storage-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--app-gap);
-  min-height: 0;
-  height: 100%;
-  width: 100%;
-  /* Scrolls when the folder panels do not fit (they were clipped at the smallest window). */
-  overflow-x: hidden;
-  overflow-y: auto;
 }
 
 
@@ -5233,21 +5197,6 @@ select.text-input {
   gap: var(--app-gap);
   min-width: 0;
   min-height: 0;
-}
-
-/* Below 900 px Storage is one column that scrolls as a whole. The grid rule above is more specific than
-   the general one-column rule of that breakpoint, so Storage stayed in two columns of about 160 px on a
-   phone and its rows were cut; as a plain column nothing shrinks and nothing overlaps. */
-@media (max-width: 900px) {
-  .settings-layout .settings-storage-grid {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .settings-layout .settings-storage-grid > *,
-  .settings-layout .settings-storage-grid .settings-storage-col > .panel {
-    flex-shrink: 0;
-  }
 }
 
 /* Pair a field label with an inline status badge (e.g. "default") on the
@@ -6710,7 +6659,6 @@ select.text-input {
   .stat-grid,
   .compact-field-grid,
   .message-detail-grid,
-  .settings-storage-grid,
   .field-grid {
     grid-template-columns: 1fr;
   }
@@ -16307,10 +16255,6 @@ select.music-library__select {
 }
 
 /* D-62: Settings > Skills */
-.skills-section {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .skills-import-row {
   display: flex;
   flex-wrap: wrap;

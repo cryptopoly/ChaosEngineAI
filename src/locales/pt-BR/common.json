@@ -65,7 +65,7 @@
     "conversion": "Converter modelos para o formato MLX",
     "fineTuning": "Adaptadores LoRA e treinamento",
     "logs": "Eventos do runtime",
-    "settings": "Diretórios e padrões",
+    "settings": null,
     "voiceStudio": "Fale, escolha vozes e transcreva",
     "voiceModels": "Modelos de fala e o runtime de voz",
     "voiceLibrary": "Suas transcrições e falas geradas",
@@ -1573,6 +1573,7 @@
   },
   "accessibilityPanel": {
     "title": "Acessibilidade",
+    "subtitle": null,
     "strongBorders": "Bordas mais fortes em campos e botões",
     "note": "Contorna campos e botões com uma linha de maior contraste para facilitar a visualização. Aplica-se imediatamente.",
     "on": "Ligado",

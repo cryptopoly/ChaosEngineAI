@@ -64,7 +64,7 @@ export const tabs: TabConfig[] = [
   // old ids redirect through ``tabRedirects.ts``.
   { id: "conversion", label: "Conversion", labelKey: "tabs.conversion", caption: "Convert models to MLX format", captionKey: "tabCaptions.conversion", group: "tools", shortLabel: "Conversion", shortLabelKey: "tabShortLabels.conversion" },
   { id: "finetuning", label: "Fine-Tuning", labelKey: "tabs.fineTuning", caption: "LoRA adapters and training", captionKey: "tabCaptions.fineTuning", group: "tools", shortLabel: "Fine-Tuning", shortLabelKey: "tabShortLabels.fineTuning", experimental: true },
-  { id: "settings", label: "Settings", labelKey: "tabs.settings", caption: "Directories and defaults", captionKey: "tabCaptions.settings" },
+  { id: "settings", label: "Settings", labelKey: "tabs.settings", caption: "Appearance, folders, keys and system checks", captionKey: "tabCaptions.settings" },
 ];
 
 /** True for a tab that only shows when the "Show experimental tabs" setting is on. */

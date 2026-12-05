@@ -65,7 +65,7 @@
     "conversion": "將模型轉換為 MLX 格式",
     "fineTuning": "LoRA 介面卡與訓練",
     "logs": "執行階段事件",
-    "settings": "目錄與預設值",
+    "settings": null,
     "voiceStudio": "說話、選擇聲音與轉錄",
     "voiceModels": "語音模型與語音執行階段",
     "voiceLibrary": "你建立的轉寫與語音",
@@ -1573,6 +1573,7 @@
   },
   "accessibilityPanel": {
     "title": "無障礙",
+    "subtitle": null,
     "strongBorders": "欄位與按鈕加上較粗的邊框",
     "note": "以高對比線條勾勒輸入框與按鈕,使其更容易辨識。立即生效。",
     "on": "開啟",

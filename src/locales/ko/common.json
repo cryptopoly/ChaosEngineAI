@@ -65,7 +65,7 @@
     "conversion": "모델을 MLX 형식으로 변환",
     "fineTuning": "LoRA 어댑터 및 학습",
     "logs": "런타임 이벤트",
-    "settings": "디렉터리 및 기본값",
+    "settings": null,
     "voiceStudio": "음성 말하기, 음성 선택, 음성 받아쓰기",
     "voiceModels": "음성 모델과 음성 런타임",
     "voiceLibrary": "만든 받아쓰기와 음성",
@@ -1573,6 +1573,7 @@
   },
   "accessibilityPanel": {
     "title": "접근성",
+    "subtitle": null,
     "strongBorders": "입력란과 버튼의 테두리를 더 진하게",
     "note": "입력란과 버튼의 윤곽을 대비가 높은 선으로 표시해 더 잘 보이게 합니다. 바로 적용됩니다.",
     "on": "켜짐",

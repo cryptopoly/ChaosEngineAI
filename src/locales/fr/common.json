@@ -65,7 +65,7 @@
     "conversion": "Convertir des modèles au format MLX",
     "fineTuning": "Adaptateurs LoRA et entraînement",
     "logs": "Événements d'exécution",
-    "settings": "Répertoires et valeurs par défaut",
+    "settings": null,
     "voiceStudio": "Parler, choisir des voix et transcrire",
     "voiceModels": "Modèles de parole et runtime vocal",
     "voiceLibrary": "Vos transcriptions et synthèses vocales",
@@ -1573,6 +1573,7 @@
   },
   "accessibilityPanel": {
     "title": "Accessibilité",
+    "subtitle": null,
     "strongBorders": "Bordures plus marquées sur les champs et les boutons",
     "note": "Entoure les champs et les boutons d'un trait à contraste plus élevé pour mieux les voir. S'applique immédiatement.",
     "on": "Activé",

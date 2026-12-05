@@ -1,0 +1,31 @@
+/* Settings (UX declutter phase 8): one column, one width. Every section's panels sit in a single column as wide
+   as the window allows, up to a readable maximum, so switching sections never changes the width (Diagnostics and
+   Accelerators used to shrink to their content while General, Providers and Storage split into two columns). */
+.settings-layout {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 72rem;
+  /* The one column may be narrower than its widest line (long translations): the panels wrap, nothing pokes out. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.settings-layout .settings-content .settings-section-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Storage: the folder panels and Model Directories in the same column, scrolling as a whole. */
+.settings-layout .settings-storage-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-gap);
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.settings-layout .settings-storage-grid > *,
+.settings-layout .settings-storage-grid .settings-storage-col > .panel {
+  flex-shrink: 0;
+}

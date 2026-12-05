@@ -65,7 +65,7 @@
     "conversion": "Convert models to MLX format",
     "fineTuning": "LoRA adapters and training",
     "logs": "Runtime events",
-    "settings": "Directories and defaults",
+    "settings": "Appearance, folders, keys and system checks",
     "voiceStudio": "Speak, choose voices and transcribe",
     "voiceModels": "Speech models and the voice runtime",
     "voiceLibrary": "Transcripts and speech you made",
@@ -1573,6 +1573,7 @@
   },
   "accessibilityPanel": {
     "title": "Accessibility",
+    "subtitle": "Make the app easier to see and use.",
     "strongBorders": "Stronger borders on fields and buttons",
     "note": "Outlines inputs and buttons with a higher-contrast line so they are easier to see. Applies immediately.",
     "on": "On",

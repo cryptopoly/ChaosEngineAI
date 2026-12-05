@@ -65,7 +65,7 @@
     "conversion": "Modelle in MLX-Format konvertieren",
     "fineTuning": "LoRA-Adapter und Training",
     "logs": "Laufzeitereignisse",
-    "settings": "Verzeichnisse und Standardwerte",
+    "settings": null,
     "voiceStudio": "Sprechen, Stimmen wählen und transkribieren",
     "voiceModels": "Sprachmodelle und die Stimm-Laufzeit",
     "voiceLibrary": "Deine Transkripte und Sprachausgaben",
@@ -1573,6 +1573,7 @@
   },
   "accessibilityPanel": {
     "title": "Barrierefreiheit",
+    "subtitle": null,
     "strongBorders": "Stärkere Rahmen an Feldern und Schaltflächen",
     "note": "Umrandet Eingabefelder und Schaltflächen mit einer kontrastreicheren Linie, damit sie besser zu erkennen sind. Gilt sofort.",
     "on": "An",

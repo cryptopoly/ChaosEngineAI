@@ -364,7 +364,19 @@
       "notInstalled": "{name} ist noch nicht lokal installiert. Lade es unter Bilder > Modelle herunter.",
       "runtimeNotReady": "Die Bild-Laufzeit ist nicht bereit."
     },
-    "disabledHint": "Generieren deaktiviert: {reason}"
+    "disabledHint": "Generieren deaktiviert: {reason}",
+    "moreOptions": null,
+    "sizes": {
+      "needMemory": null,
+      "overLimit": null,
+      "moreShapes": null,
+      "fewerShapes": null,
+      "largerTitle": null
+    },
+    "recommended": {
+      "inUse": null,
+      "hint": null
+    }
   },
   "videoStudio": {
     "generateButton": "Video generieren",

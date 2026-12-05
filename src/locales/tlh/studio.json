@@ -364,7 +364,19 @@
       "notInstalled": null,
       "runtimeNotReady": null
     },
-    "disabledHint": null
+    "disabledHint": null,
+    "moreOptions": null,
+    "sizes": {
+      "needMemory": null,
+      "overLimit": null,
+      "moreShapes": null,
+      "fewerShapes": null,
+      "largerTitle": null
+    },
+    "recommended": {
+      "inUse": null,
+      "hint": null
+    }
   },
   "videoStudio": {
     "generateButton": "mIllogh vIH yIchenmoH",

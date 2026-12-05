@@ -364,7 +364,19 @@
       "notInstalled": "{name} ainda não está instalado localmente. Baixe em Imagens > Modelos.",
       "runtimeNotReady": "O motor de imagem não está pronto."
     },
-    "disabledHint": "Gerar desativado: {reason}"
+    "disabledHint": "Gerar desativado: {reason}",
+    "moreOptions": null,
+    "sizes": {
+      "needMemory": null,
+      "overLimit": null,
+      "moreShapes": null,
+      "fewerShapes": null,
+      "largerTitle": null
+    },
+    "recommended": {
+      "inUse": null,
+      "hint": null
+    }
   },
   "videoStudio": {
     "generateButton": "Gerar vídeo",

@@ -364,7 +364,19 @@
       "notInstalled": "尚未在本機安裝 {name}。請從「影像 > 模型」下載。",
       "runtimeNotReady": "影像執行階段尚未就緒。"
     },
-    "disabledHint": "無法生成：{reason}"
+    "disabledHint": "無法生成：{reason}",
+    "moreOptions": null,
+    "sizes": {
+      "needMemory": null,
+      "overLimit": null,
+      "moreShapes": null,
+      "fewerShapes": null,
+      "largerTitle": null
+    },
+    "recommended": {
+      "inUse": null,
+      "hint": null
+    }
   },
   "videoStudio": {
     "generateButton": "生成影片",

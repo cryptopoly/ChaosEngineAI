@@ -123,3 +123,12 @@
   margin: 0;
   padding: 8px 10px;
 }
+
+/* The lip-sync vocal's start and takes fields use the app's field style (B1399), sized like the shot editor's. */
+.video-studio .lip-sync-picker__row select.text-input {
+  width: auto;
+  min-width: 10rem;
+}
+.video-studio .lip-sync-picker__check {
+  min-height: 38px;
+}

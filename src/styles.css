@@ -187,7 +187,8 @@ strong {
 .empty-state p,
 .sidebar-footer p,
 .sidebar-footer small,
-.field-note {
+.field-note,
+.help-text {
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -2811,14 +2812,16 @@ select.text-input {
   padding: 12px;
 }
 
-.check-row {
+.check-row,
+.checkbox-row {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 8px;
 }
 
-.check-row input[type="checkbox"] {
+.check-row input[type="checkbox"],
+.checkbox-row input[type="checkbox"] {
   margin: 0;
   accent-color: var(--accent);
 }
@@ -2826,7 +2829,8 @@ select.text-input {
 /* ".control-stack label" and ".field-grid label" stack a label over its field and are more specific than
    .check-row, so a tick box inside them sat centred above its own text (Settings > General, Integrations). */
 .control-stack label.check-row,
-.field-grid label.check-row {
+.field-grid label.check-row,
+.server-settings-row label.check-row {
   flex-direction: row;
   align-items: center;
 }
@@ -11868,6 +11872,11 @@ html[lang="ko"] select {
   line-height: 1.5;
   white-space: nowrap;
   cursor: help;
+}
+
+/* Inside a column card (the Upscale quality tiles) the chip keeps its own width instead of stretching. */
+.pill-button .fit-badge {
+  align-self: flex-start;
 }
 
 .fit-badge--inline {

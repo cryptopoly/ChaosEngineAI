@@ -121,7 +121,7 @@ export function LaunchTuningSliders({
         min={256} max={32768} step={256}
         ticks={[
           { value: 256, label: "256" },
-          { value: 2048, label: "2K" },
+          { value: 2048, label: "2K", minor: true },
           { value: 4096, label: "4K" },
           { value: 8192, label: "8K" },
           { value: 16384, label: "16K" },

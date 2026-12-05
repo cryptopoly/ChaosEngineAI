@@ -5875,6 +5875,10 @@ select.text-input {
   display: flex;
   align-items: center;
   gap: 6px;
+  /* The speed label wraps under the figure in a narrow column (a phone) instead of running out of it. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
 }
 
 /* Compact perf-preview overrides for modal context */
@@ -5973,6 +5977,8 @@ select.text-input {
 
 .cache-strategy-card-select {
   flex: 1;
+  /* Lets the name and badge wrap in a narrow card (a phone) instead of pushing the info button out of it. */
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -6009,11 +6015,14 @@ select.text-input {
 .cache-strategy-card-name {
   font-weight: 600;
   flex: 1;
+  min-width: 0;
 }
 
 /* Role tag next to a strategy name (e.g. TurboQuant = "Memory saver"). Muted
    and sentence-case so it reads as a description, unlike the status badge. */
 .cache-strategy-role {
+  /* An inline block, so a narrow card (a phone) can put it on the line under the name. */
+  display: inline-block;
   margin-left: 8px;
   padding: 1px 6px;
   border-radius: 4px;

@@ -21,7 +21,7 @@
     "videoGallery": "Videogalerie",
     "server": "Server",
     "benchmarks": "Benchmarks",
-    "benchmarkHistory": null,
+    "benchmarkHistory": "Benchmark-Verlauf",
     "conversion": "Konvertierung",
     "fineTuning": "Fine-Tuning",
     "logs": "Logs",
@@ -65,7 +65,7 @@
     "conversion": "Modelle in MLX-Format konvertieren",
     "fineTuning": "LoRA-Adapter und Training",
     "logs": "Laufzeitereignisse",
-    "settings": null,
+    "settings": "Darstellung, Ordner, Schlüssel und Systemprüfungen",
     "voiceStudio": "Sprechen, Stimmen wählen und transkribieren",
     "voiceModels": "Sprachmodelle und die Stimm-Laufzeit",
     "voiceLibrary": "Deine Transkripte und Sprachausgaben",
@@ -654,8 +654,8 @@
     "statTokens": "Generierte Tokens",
     "ofMaxTokens": "von {max} erlaubten",
     "previewNeedsModel": "Wähle ein Modell, um die erwartete Geschwindigkeit, den Speicherbedarf und die Passung zu sehen.",
-    "expertContext": null,
-    "expertMaxTokens": null
+    "expertContext": "Kontext {value}",
+    "expertMaxTokens": "max. {value} Tokens"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# Lauf} other {# Läufe}}{filterSuffix}",
@@ -789,9 +789,9 @@
     "adapterBase": "Basis: {value}",
     "adapterSize": "Größe: {value} MB",
     "adapterCreated": "Erstellt: {value}",
-    "trainingTitle": null,
+    "trainingTitle": "Training",
     "notAvailable": "In dieser Version nicht verfügbar",
-    "notBuiltBody": null,
+    "notBuiltBody": "Das Training ist noch nicht gebaut: Diese Seite listet nur die Adapter auf, die sie auf dem Datenträger findet, und ein Adapter lässt sich noch nicht auf ein Modell anwenden.",
     "offline": "Das Backend ist offline. Die Adapter werden aufgelistet, sobald es wieder da ist.",
     "loadError": "Die Adapterliste konnte nicht geladen werden: {message}"
   },
@@ -1212,8 +1212,8 @@
     "emptyState": "Keine Modelle entsprechen deiner Suche.",
     "emptyLibrary": "Noch keine Chat-Modelle heruntergeladen. Lade unter Chat > Modelle eines herunter und komm dann hierher zurück.",
     "launchSettings": "Starteinstellungen",
-    "launchSummaryContext": null,
-    "launchReset": null,
+    "launchSummaryContext": "{context} Kontext",
+    "launchReset": "Starteinstellungen auf die Standards der App zurücksetzen",
     "cancelButton": "Abbrechen",
     "busyConfirm": "Trotzdem laden",
     "previewNeedsModel": "Wähle ein Modell, um die erwartete Geschwindigkeit, den Speicherbedarf und die Passung zu sehen."
@@ -1577,7 +1577,7 @@
   },
   "accessibilityPanel": {
     "title": "Barrierefreiheit",
-    "subtitle": null,
+    "subtitle": "Die App leichter sehen und bedienen.",
     "strongBorders": "Stärkere Rahmen an Feldern und Schaltflächen",
     "note": "Umrandet Eingabefelder und Schaltflächen mit einer kontrastreicheren Linie, damit sie besser zu erkennen sind. Gilt sofort.",
     "on": "An",

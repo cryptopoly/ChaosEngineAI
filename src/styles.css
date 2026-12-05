@@ -5977,9 +5977,11 @@ select.text-input {
 
 .cache-strategy-card-select {
   flex: 1;
-  /* Lets the name and badge wrap in a narrow card (a phone) instead of pushing the info button out of it. */
+  /* Lets the name and badge wrap in a narrow card (a phone) instead of pushing the info button out of it: the badge
+     goes under the name when both do not fit (a longer translation), rather than over it. */
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
@@ -6015,7 +6017,6 @@ select.text-input {
 .cache-strategy-card-name {
   font-weight: 600;
   flex: 1;
-  min-width: 0;
 }
 
 /* Role tag next to a strategy name (e.g. TurboQuant = "Memory saver"). Muted

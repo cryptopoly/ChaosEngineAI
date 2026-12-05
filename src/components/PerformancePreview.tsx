@@ -4,6 +4,7 @@ import { MemoryBar } from "./MemoryBar";
 import { ProgressRow } from "./ProgressRow";
 import { getCacheFitStatus } from "../utils/cache";
 import type { TFunction } from "i18next";
+import "./performancePreview.css";
 
 interface PerformancePreviewProps {
   preview: PreviewMetrics;

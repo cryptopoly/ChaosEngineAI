@@ -6,7 +6,25 @@
     "stop": "停止",
     "clear": "清除",
     "sendDisabledTooltip": "请先加载模型再发送消息",
-    "sendLoadingTooltip": "请等待模型加载完成"
+    "sendLoadingTooltip": "请等待模型加载完成",
+    "model": {
+      "change": null,
+      "nextVia": null,
+      "details": null,
+      "none": null,
+      "notLoaded": null,
+      "otherLoaded": null
+    },
+    "settings": {
+      "title": null,
+      "tooltip": null,
+      "changed": null,
+      "dialogLabel": null,
+      "temperature": null,
+      "resetTemperature": null,
+      "samplerDefaults": null,
+      "kvCache": null
+    }
   },
   "thinkingMode": {
     "label": "思考",
@@ -147,8 +165,7 @@
     "noWarmModels": "没有其他热模型。从 对话 > 模型 加载第二个模型以启用快速切换。"
   },
   "activeThread": {
-    "title": "活动线程",
-    "subtitle": "响应元数据默认折叠,但可在每个代理回合中查看。"
+    "title": "活动线程"
   },
   "compare": {
     "latest": "最新"

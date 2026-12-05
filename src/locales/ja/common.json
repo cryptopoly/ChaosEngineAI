@@ -1217,6 +1217,8 @@
     "emptyState": "検索条件に一致するモデルはありません。",
     "emptyLibrary": "チャットモデルがまだダウンロードされていません。チャット > モデルで 1 つダウンロードしてから、ここに戻ってください。",
     "launchSettings": "起動設定",
+    "launchSummaryContext": null,
+    "launchReset": null,
     "cancelButton": "キャンセル",
     "busyConfirm": "そのまま読み込む",
     "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。"

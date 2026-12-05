@@ -1,0 +1,23 @@
+/* D0177: Select Model. The dialog itself does not scroll; its body does, so the list and the Load button stay in
+   view at 1100 x 760 and when Launch settings is open. */
+.modal-content.model-launch-dialog {
+  overflow: hidden;
+}
+
+.model-launch-dialog > .modal-header,
+.model-launch-dialog > .modal-busy-advice,
+.model-launch-dialog > .modal-footer {
+  flex: none;
+}
+
+.model-launch-dialog > .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for the focus ring of the first and last control, which the scroll box would clip. */
+  padding: 2px;
+}
+
+.model-launch-dialog .model-select-list {
+  flex: none;
+}

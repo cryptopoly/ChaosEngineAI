@@ -6,7 +6,25 @@
     "stop": "停止",
     "clear": "清除",
     "sendDisabledTooltip": "請先載入模型再傳送訊息",
-    "sendLoadingTooltip": "請等待模型載入完成"
+    "sendLoadingTooltip": "請等待模型載入完成",
+    "model": {
+      "change": null,
+      "nextVia": null,
+      "details": null,
+      "none": null,
+      "notLoaded": null,
+      "otherLoaded": null
+    },
+    "settings": {
+      "title": null,
+      "tooltip": null,
+      "changed": null,
+      "dialogLabel": null,
+      "temperature": null,
+      "resetTemperature": null,
+      "samplerDefaults": null,
+      "kvCache": null
+    }
   },
   "thinkingMode": {
     "label": "思考",
@@ -147,8 +165,7 @@
     "noWarmModels": "沒有其他熱模型。從 對話 > 模型 載入第二個模型以啟用快速切換。"
   },
   "activeThread": {
-    "title": "活動執行緒",
-    "subtitle": "回應中繼資料預設摺疊,但可在每個代理回合中檢視。"
+    "title": "活動執行緒"
   },
   "compare": {
     "latest": "最新"

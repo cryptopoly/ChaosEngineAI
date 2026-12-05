@@ -25,13 +25,15 @@ export interface DisclosureProps {
   changed?: number;
   /** Puts the group's values back to the defaults. Offered only while `changed` is above zero. */
   onReset?: () => void;
+  /** The Reset button's spoken label, where "the model's defaults" is not what it puts back. */
+  resetLabel?: string;
   defaultOpen?: boolean;
   open?: boolean;
   onToggle?: (open: boolean) => void;
   children: ReactNode;
 }
 
-export function Disclosure({ id, title, summary, changed, onReset, defaultOpen, open, onToggle, children }: DisclosureProps) {
+export function Disclosure({ id, title, summary, changed, onReset, resetLabel, defaultOpen, open, onToggle, children }: DisclosureProps) {
   const { t } = useTranslation("studio");
   const memory = useContext(DisclosureMemoryContext);
   const controlled = open !== undefined;
@@ -83,7 +85,7 @@ export function Disclosure({ id, title, summary, changed, onReset, defaultOpen, 
         <button
           type="button"
           className="disclosure__reset"
-          aria-label={t("disclosure.resetLabel", { defaultValue: "Reset {title} to the model's defaults", title })}
+          aria-label={resetLabel ?? t("disclosure.resetLabel", { defaultValue: "Reset {title} to the model's defaults", title })}
           onClick={onReset}
         >
           {t("disclosure.reset", { defaultValue: "Reset" })}

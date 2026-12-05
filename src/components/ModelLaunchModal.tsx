@@ -9,6 +9,11 @@ import { BusyAdviceNotice } from "./BusyAdviceNotice";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { isVisibleAdvice, needsConfirmation } from "./busyAdvice";
 import { candidateKeys } from "./runtimeSupport";
+import { Disclosure } from "./Disclosure";
+import { moeCpuLayersForLoad } from "./MoeOffloadField";
+import { LAUNCH_SETTING_KEYS, cacheLabel, contextLabel, launchDefaultsFor, launchSettingsChanged } from "./launchSettingsSummary";
+import { getCacheFitStatus } from "../utils/cache";
+import "./modelLaunchModal.css";
 import { tensorfoldLaunchInfoFor, type TensorfoldLaunchControls } from "./tensorfoldSupport";
 
 /**
@@ -163,6 +168,7 @@ export function ModelLaunchModal({
 
   // Escape closes it (the same as a click outside), Tab stays inside and focus goes back to the opener.
   const dialog = useRef<HTMLDivElement>(null);
+  const launchSettings = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogFocus(dialog, { active: open, onEscape: onClose });
 
@@ -195,11 +201,31 @@ export function ModelLaunchModal({
     );
   })();
 
+  // The closed Launch settings group says what will be used: cache, context and whether it fits (D0177).
+  const launchSummary = [
+    tensorfoldLaunch ? null : cacheLabel(settings, availableCacheStrategies),
+    t("modelLaunchModal.launchSummaryContext", {
+      defaultValue: "{context} context",
+      context: contextLabel(settings.contextTokens),
+    }),
+    selectedOption && !tensorfoldLaunch
+      ? getCacheFitStatus(preview.optimizedCacheGb, selectedOption.sizeGb ?? preview.diskSizeGb, totalMemoryGb, preview.bits, gpuVramTotalGb).label
+      : null,
+  ].filter(Boolean).join(" · ");
+  const moeLayers = moeCpuLayersForLoad(settings, selectedOption?.modelRef);
+  const resetLaunchSettings = () => {
+    const defaults = launchDefaultsFor(selectedOption?.maxContext);
+    const put = <K extends keyof typeof defaults>(key: K) => onSettingChange(key, defaults[key]);
+    LAUNCH_SETTING_KEYS.forEach((key) => put(key));
+    onSettingChange("moeCpuLayers", null);
+    onSettingChange("moeCpuLayersFor", null);
+  };
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div
         ref={dialog}
-        className="modal-content modal-wide"
+        className="modal-content modal-wide model-launch-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -297,8 +323,19 @@ export function ModelLaunchModal({
             </>
           ) : null}
 
-          <div className="model-select-settings">
-            <span className="eyebrow">{t("modelLaunchModal.launchSettings", { defaultValue: "Launch settings" })}</span>
+          <div className="model-select-settings" ref={launchSettings}>
+            <Disclosure
+              id="launch-settings"
+              title={t("modelLaunchModal.launchSettings", { defaultValue: "Launch settings" })}
+              summary={launchSummary}
+              changed={launchSettingsChanged(settings, selectedOption?.maxContext, moeLayers)}
+              onReset={resetLaunchSettings}
+              resetLabel={t("modelLaunchModal.launchReset", { defaultValue: "Reset launch settings to the app's defaults" })}
+              // Opened below a long list, the settings would be out of sight in the dialog's scroll box.
+              onToggle={(next) => {
+                if (next) requestAnimationFrame(() => launchSettings.current?.scrollIntoView({ block: "start" }));
+              }}
+            >
             <RuntimeControls
               settings={settings}
               onChange={onSettingChange}
@@ -339,6 +376,7 @@ export function ModelLaunchModal({
                 })}
               </p>
             ) : null}
+            </Disclosure>
           </div>
         </div>
         {busyAdvice ? (

@@ -6,7 +6,25 @@
     "stop": "Parar",
     "clear": "Limpar",
     "sendDisabledTooltip": "Carregue um modelo primeiro para enviar mensagens",
-    "sendLoadingTooltip": "Aguarde o modelo terminar de carregar"
+    "sendLoadingTooltip": "Aguarde o modelo terminar de carregar",
+    "model": {
+      "change": null,
+      "nextVia": null,
+      "details": null,
+      "none": null,
+      "notLoaded": null,
+      "otherLoaded": null
+    },
+    "settings": {
+      "title": null,
+      "tooltip": null,
+      "changed": null,
+      "dialogLabel": null,
+      "temperature": null,
+      "resetTemperature": null,
+      "samplerDefaults": null,
+      "kvCache": null
+    }
   },
   "thinkingMode": {
     "label": "Raciocínio",
@@ -147,8 +165,7 @@
     "noWarmModels": "Nenhum outro modelo quente disponível. Carregue um segundo modelo em Chat > Modelos para habilitar trocas rápidas."
   },
   "activeThread": {
-    "title": "Thread ativa",
-    "subtitle": "Metadados de resposta são recolhidos por padrão, mas disponíveis por turno do agente."
+    "title": "Thread ativa"
   },
   "compare": {
     "latest": "Mais recente"

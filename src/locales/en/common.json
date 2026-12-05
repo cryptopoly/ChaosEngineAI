@@ -1217,6 +1217,8 @@
     "emptyState": "No models match your search.",
     "emptyLibrary": "No chat models downloaded yet. Download one under Chat > Models, then come back here.",
     "launchSettings": "Launch settings",
+    "launchSummaryContext": "{context} context",
+    "launchReset": "Reset launch settings to the app's defaults",
     "cancelButton": "Cancel",
     "busyConfirm": "Load anyway",
     "previewNeedsModel": "Pick a model to see its expected speed, memory and fit."

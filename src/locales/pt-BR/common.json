@@ -1217,6 +1217,8 @@
     "emptyState": "Nenhum modelo corresponde à sua busca.",
     "emptyLibrary": "Nenhum modelo de chat baixado ainda. Baixe um em Chat > Modelos e volte aqui.",
     "launchSettings": "Configurações de inicialização",
+    "launchSummaryContext": null,
+    "launchReset": null,
     "cancelButton": "Cancelar",
     "busyConfirm": "Carregar mesmo assim",
     "previewNeedsModel": "Escolha um modelo para ver a velocidade esperada, a memória e se ele cabe."

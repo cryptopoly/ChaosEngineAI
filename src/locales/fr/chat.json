@@ -6,7 +6,25 @@
     "stop": "Arrêter",
     "clear": "Effacer",
     "sendDisabledTooltip": "Chargez d'abord un modèle pour envoyer des messages",
-    "sendLoadingTooltip": "Attendez la fin du chargement du modèle"
+    "sendLoadingTooltip": "Attendez la fin du chargement du modèle",
+    "model": {
+      "change": null,
+      "nextVia": null,
+      "details": null,
+      "none": null,
+      "notLoaded": null,
+      "otherLoaded": null
+    },
+    "settings": {
+      "title": null,
+      "tooltip": null,
+      "changed": null,
+      "dialogLabel": null,
+      "temperature": null,
+      "resetTemperature": null,
+      "samplerDefaults": null,
+      "kvCache": null
+    }
   },
   "thinkingMode": {
     "label": "Réflexion",
@@ -147,8 +165,7 @@
     "noWarmModels": "Pas d'autres modèles chauds disponibles. Chargez un deuxième modèle depuis Discussion > Modèles pour activer les permutations rapides."
   },
   "activeThread": {
-    "title": "Fil actif",
-    "subtitle": "Les métadonnées de réponse sont repliées par défaut, mais disponibles à chaque tour de l'agent."
+    "title": "Fil actif"
   },
   "compare": {
     "latest": "Derniers"

@@ -6,7 +6,25 @@
     "stop": "停止",
     "clear": "クリア",
     "sendDisabledTooltip": "メッセージを送信する前にモデルを読み込んでください",
-    "sendLoadingTooltip": "モデルの読み込みが完了するまでお待ちください"
+    "sendLoadingTooltip": "モデルの読み込みが完了するまでお待ちください",
+    "model": {
+      "change": null,
+      "nextVia": null,
+      "details": null,
+      "none": null,
+      "notLoaded": null,
+      "otherLoaded": null
+    },
+    "settings": {
+      "title": null,
+      "tooltip": null,
+      "changed": null,
+      "dialogLabel": null,
+      "temperature": null,
+      "resetTemperature": null,
+      "samplerDefaults": null,
+      "kvCache": null
+    }
   },
   "thinkingMode": {
     "label": "思考",
@@ -147,8 +165,7 @@
     "noWarmModels": "他のウォームモデルがありません。チャット > モデルから2つ目のモデルを読み込んでクイックスワップを有効にしてください。"
   },
   "activeThread": {
-    "title": "アクティブスレッド",
-    "subtitle": "応答メタデータはデフォルトで折りたたまれていますが、エージェント・ターンごとに表示できます。"
+    "title": "アクティブスレッド"
   },
   "compare": {
     "latest": "最新"

@@ -6,7 +6,25 @@
     "stop": "yImev",
     "clear": "yIchImmoH",
     "sendDisabledTooltip": "QIn DangeHpa' yab yIchu'",
-    "sendLoadingTooltip": "yab chu'lu'taH; yIloS"
+    "sendLoadingTooltip": "yab chu'lu'taH; yIloS",
+    "model": {
+      "change": null,
+      "nextVia": null,
+      "details": null,
+      "none": null,
+      "notLoaded": null,
+      "otherLoaded": null
+    },
+    "settings": {
+      "title": null,
+      "tooltip": null,
+      "changed": null,
+      "dialogLabel": null,
+      "temperature": null,
+      "resetTemperature": null,
+      "samplerDefaults": null,
+      "kvCache": null
+    }
   },
   "thinkingMode": {
     "label": "Qub",
@@ -147,8 +165,7 @@
     "noWarmModels": "latlh yab chu'lu'ta' tu'be'lu'. nom tammeH ja'chuq > yab yIlo' 'ej cha'DIch yab yIchu'."
   },
   "activeThread": {
-    "title": "ja'chuq Qap",
-    "subtitle": "jang De' So'lu' motlh, 'ach Hoch Duy jangvaD tu'lu'."
+    "title": "ja'chuq Qap"
   },
   "compare": {
     "latest": "Qav"

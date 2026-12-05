@@ -21,7 +21,7 @@
     "videoGallery": "Galerie vidéo",
     "server": "Serveur",
     "benchmarks": "Benchmarks",
-    "benchmarkHistory": null,
+    "benchmarkHistory": "Historique des benchmarks",
     "conversion": "Conversion",
     "fineTuning": "Affinage",
     "logs": "Journaux",
@@ -65,7 +65,7 @@
     "conversion": "Convertir des modèles au format MLX",
     "fineTuning": "Adaptateurs LoRA et entraînement",
     "logs": "Événements d'exécution",
-    "settings": null,
+    "settings": "Apparence, dossiers, clés et vérifications du système",
     "voiceStudio": "Parler, choisir des voix et transcrire",
     "voiceModels": "Modèles de parole et runtime vocal",
     "voiceLibrary": "Vos transcriptions et synthèses vocales",
@@ -654,8 +654,8 @@
     "statTokens": "Tokens générés",
     "ofMaxTokens": "sur {max} autorisés",
     "previewNeedsModel": "Choisissez un modèle pour voir sa vitesse attendue, sa mémoire et s'il tient.",
-    "expertContext": null,
-    "expertMaxTokens": null
+    "expertContext": "Contexte {value}",
+    "expertMaxTokens": "{value} tokens max"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# exécution} other {# exécutions}}{filterSuffix}",
@@ -789,9 +789,9 @@
     "adapterBase": "Base : {value}",
     "adapterSize": "Taille : {value} Mo",
     "adapterCreated": "Créé : {value}",
-    "trainingTitle": null,
+    "trainingTitle": "Entraînement",
     "notAvailable": "Indisponible dans cette version",
-    "notBuiltBody": null,
+    "notBuiltBody": "L'entraînement n'est pas encore disponible : cette page liste seulement les adaptateurs trouvés sur le disque, et un adaptateur ne peut pas encore être appliqué à un modèle.",
     "offline": "Le backend est hors ligne. Les adaptateurs seront listés à son retour.",
     "loadError": "Impossible de charger la liste des adaptateurs : {message}"
   },
@@ -1212,8 +1212,8 @@
     "emptyState": "Aucun modèle ne correspond à votre recherche.",
     "emptyLibrary": "Aucun modèle de discussion n'est encore téléchargé. Téléchargez-en un dans Discussion > Modèles, puis revenez ici.",
     "launchSettings": "Paramètres de lancement",
-    "launchSummaryContext": null,
-    "launchReset": null,
+    "launchSummaryContext": "Contexte {context}",
+    "launchReset": "Rétablir les réglages de lancement par défaut de l'app",
     "cancelButton": "Annuler",
     "busyConfirm": "Charger quand même",
     "previewNeedsModel": "Choisissez un modèle pour voir sa vitesse attendue, sa mémoire et s'il tient."
@@ -1577,7 +1577,7 @@
   },
   "accessibilityPanel": {
     "title": "Accessibilité",
-    "subtitle": null,
+    "subtitle": "Rendez l'app plus facile à voir et à utiliser.",
     "strongBorders": "Bordures plus marquées sur les champs et les boutons",
     "note": "Entoure les champs et les boutons d'un trait à contraste plus élevé pour mieux les voir. S'applique immédiatement.",
     "on": "Activé",

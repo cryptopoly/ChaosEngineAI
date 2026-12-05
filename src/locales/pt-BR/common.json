@@ -21,7 +21,7 @@
     "videoGallery": "Galeria de vídeo",
     "server": "Servidor",
     "benchmarks": "Benchmarks",
-    "benchmarkHistory": null,
+    "benchmarkHistory": "Histórico de benchmarks",
     "conversion": "Conversão",
     "fineTuning": "Ajuste fino",
     "logs": "Logs",
@@ -65,7 +65,7 @@
     "conversion": "Converter modelos para o formato MLX",
     "fineTuning": "Adaptadores LoRA e treinamento",
     "logs": "Eventos do runtime",
-    "settings": null,
+    "settings": "Aparência, pastas, chaves e verificações do sistema",
     "voiceStudio": "Fale, escolha vozes e transcreva",
     "voiceModels": "Modelos de fala e o runtime de voz",
     "voiceLibrary": "Suas transcrições e falas geradas",
@@ -654,8 +654,8 @@
     "statTokens": "Tokens gerados",
     "ofMaxTokens": "de {max} permitidos",
     "previewNeedsModel": "Escolha um modelo para ver a velocidade esperada, a memória e se ele cabe.",
-    "expertContext": null,
-    "expertMaxTokens": null
+    "expertContext": "Contexto {value}",
+    "expertMaxTokens": "{value} tokens no máx."
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# execução} other {# execuções}}{filterSuffix}",
@@ -789,9 +789,9 @@
     "adapterBase": "Base: {value}",
     "adapterSize": "Tamanho: {value} MB",
     "adapterCreated": "Criado: {value}",
-    "trainingTitle": null,
+    "trainingTitle": "Treinamento",
     "notAvailable": "Não disponível nesta versão",
-    "notBuiltBody": null,
+    "notBuiltBody": "O treinamento ainda não está disponível: esta página só lista os adaptadores que encontra no disco, e um adaptador ainda não pode ser aplicado a um modelo.",
     "offline": "O backend está offline. Os adaptadores são listados quando ele voltar.",
     "loadError": "Não foi possível carregar a lista de adaptadores: {message}"
   },
@@ -1212,8 +1212,8 @@
     "emptyState": "Nenhum modelo corresponde à sua busca.",
     "emptyLibrary": "Nenhum modelo de chat baixado ainda. Baixe um em Chat > Modelos e volte aqui.",
     "launchSettings": "Configurações de inicialização",
-    "launchSummaryContext": null,
-    "launchReset": null,
+    "launchSummaryContext": "Contexto de {context}",
+    "launchReset": "Redefinir as configurações de início para os padrões do app",
     "cancelButton": "Cancelar",
     "busyConfirm": "Carregar mesmo assim",
     "previewNeedsModel": "Escolha um modelo para ver a velocidade esperada, a memória e se ele cabe."
@@ -1577,7 +1577,7 @@
   },
   "accessibilityPanel": {
     "title": "Acessibilidade",
-    "subtitle": null,
+    "subtitle": "Deixe o app mais fácil de ver e usar.",
     "strongBorders": "Bordas mais fortes em campos e botões",
     "note": "Contorna campos e botões com uma linha de maior contraste para facilitar a visualização. Aplica-se imediatamente.",
     "on": "Ligado",

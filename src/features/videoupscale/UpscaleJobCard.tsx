@@ -1,28 +1,20 @@
 /**
- * One upscale job: its state in words, frames done of total with the time left from the measured speed, and the
- * buttons its state allows (``jobButtons``). Done, it shows where the film went and the first frame of the input
- * beside the first frame of the result, with a button to play the result.
+ * One upscale job as the large item of the Upscale result area: its state in words, frames done of total with the
+ * time left from the measured speed. Done, it shows where the film went and the first frame of the input beside the
+ * first frame of the result, and the film once played. The buttons its state allows (``jobButtons``) are the result
+ * area's actions (``UpscaleResult``).
  */
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { VideoUpscaleJob } from "../../api/videoUpscale";
-import { etaParts, etaSeconds, fileNameOf, jobButtons, percentDone, type UpscaleMediaView } from "./upscaleLogic";
+import { etaParts, etaSeconds, fileNameOf, percentDone, type UpscaleMediaView } from "./upscaleLogic";
 
-export interface UpscaleJobCardProps {
+export interface UpscaleJobViewProps {
   job: VideoUpscaleJob;
   /** The quality row's label ("Fast"), when known. */
   modelLabel: string | null;
   /** The first frames of the input and the output, and the film once played, for the before/after. */
   media: UpscaleMediaView;
-  /** A request (cancel, resume) is in flight. */
-  busy: boolean;
-  actionError: string | null;
-  onCancel: () => void;
-  onResume: () => void;
-  onReveal: () => void;
-  onPlay: () => void;
-  onOpen: () => void;
-  onDismiss: () => void;
 }
 
 export function etaText(seconds: number | null, t: TFunction<"studio">): string | null {
@@ -66,11 +58,8 @@ export function progressText(job: VideoUpscaleJob, t: TFunction<"studio">): stri
   return [frames, speed, eta].filter(Boolean).join(" · ");
 }
 
-export function UpscaleJobCard({
-  job, modelLabel, media, busy, actionError, onCancel, onResume, onReveal, onPlay, onOpen, onDismiss,
-}: UpscaleJobCardProps) {
+export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) {
   const { t } = useTranslation("studio");
-  const buttons = jobButtons(job);
   const percent = percentDone(job);
   const done = job.state === "done";
   const failed = job.state === "failed";
@@ -150,41 +139,6 @@ export function UpscaleJobCard({
           {job.notes.map((note) => <li key={note}>{note}</li>)}
         </ul>
       ) : null}
-      <div className="button-row">
-        {buttons.cancel ? (
-          <button type="button" className="secondary-button" disabled={busy} onClick={onCancel}>
-            {t("videoUpscale.job.cancel", { defaultValue: "Cancel" })}
-          </button>
-        ) : null}
-        {buttons.resume ? (
-          <button type="button" className="primary-button" disabled={busy} onClick={onResume}>
-            {t("videoUpscale.job.resume", { defaultValue: "Resume" })}
-          </button>
-        ) : null}
-        {buttons.open ? (
-          <button type="button" className="secondary-button" disabled={media.playState === "loading"} onClick={onPlay}>
-            {media.playState === "loading"
-              ? t("videoUpscale.job.playLoading", { defaultValue: "Loading the film…" })
-              : t("videoUpscale.job.play", { defaultValue: "Play the result" })}
-          </button>
-        ) : null}
-        {buttons.open ? (
-          <button type="button" className="primary-button" onClick={onOpen}>
-            {t("videoUpscale.job.open", { defaultValue: "Open the result" })}
-          </button>
-        ) : null}
-        {buttons.reveal ? (
-          <button type="button" className="secondary-button" onClick={onReveal}>
-            {t("videoUpscale.job.reveal", { defaultValue: "Show in folder" })}
-          </button>
-        ) : null}
-        {buttons.dismiss ? (
-          <button type="button" className="secondary-button" disabled={busy} onClick={onDismiss}>
-            {t("videoUpscale.job.dismiss", { defaultValue: "Close" })}
-          </button>
-        ) : null}
-      </div>
-      {actionError ? <p className="error-text">{actionError}</p> : null}
     </div>
   );
 }

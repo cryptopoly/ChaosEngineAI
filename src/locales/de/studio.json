@@ -3292,10 +3292,9 @@
       "chosenSized": "{name}, {width} × {height}"
     },
     "quality": {
-      "label": "Qualität",
       "notInstalled": "Noch nicht heruntergeladen",
-      "wontFit": "Braucht mehr Grafikspeicher, als dieser Computer hat",
-      "downloadMissing": "Fehlende Modelle herunterladen"
+      "downloadMissing": "Fehlende Modelle herunterladen",
+      "notOffered": null
     },
     "size": {
       "label": "Größe",
@@ -3354,7 +3353,6 @@
       "interlaced": "Dieses Video sieht nach Zeilensprung aus, daher ist das Kästchen angehakt."
     },
     "recent": {
-      "label": "Letzte Hochskalierungen",
       "queued": "Wartet",
       "running": "Wird hochskaliert",
       "done": "Fertig",
@@ -3364,8 +3362,6 @@
     },
     "qualityTier": {
       "label": "Hochskalierer",
-      "fast": "Schnell (Standard)",
-      "fastHint": "Bleibt nah am Original. Um ein Vielfaches schneller.",
       "quality": "Qualität",
       "qualityHint": "Schärfer, mit neuen Details. Langsam; nur NVIDIA.",
       "smallCard": "Auf diesem Computer nicht verfügbar: Der Qualitäts-Hochskalierer braucht eine Grafikkarte mit mindestens {need} GB, diese hat {card} GB.",
@@ -3388,7 +3384,12 @@
       "phaseCheck": "Es wird geprüft, ob es auf der Grafikkarte läuft …",
       "sizeTooBig": "Der Qualitäts-Hochskalierer macht höchstens {width} × {height}; 4K wird nicht angeboten. Wähle eine kleinere Größe oder den schnellen Hochskalierer.",
       "sizeNeedsMore": "{width} × {height} braucht für den Qualitäts-Hochskalierer eine Grafikkarte mit {need} GB."
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

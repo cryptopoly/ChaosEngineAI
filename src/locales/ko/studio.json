@@ -3292,10 +3292,9 @@
       "chosenSized": "{name}, {width} × {height}"
     },
     "quality": {
-      "label": "품질",
       "notInstalled": "아직 다운로드하지 않음",
-      "wontFit": "이 컴퓨터가 가진 것보다 더 많은 그래픽 메모리가 필요합니다",
-      "downloadMissing": "없는 모델 다운로드"
+      "downloadMissing": "없는 모델 다운로드",
+      "notOffered": null
     },
     "size": {
       "label": "크기",
@@ -3354,7 +3353,6 @@
       "interlaced": "이 비디오는 인터레이스로 보여서 확인란이 선택되어 있습니다."
     },
     "recent": {
-      "label": "최근 업스케일",
       "queued": "대기 중",
       "running": "업스케일 중",
       "done": "완료",
@@ -3364,8 +3362,6 @@
     },
     "qualityTier": {
       "label": "업스케일러",
-      "fast": "빠름(기본값)",
-      "fastHint": "원본에 충실합니다. 몇 배 더 빠릅니다.",
       "quality": "고화질",
       "qualityHint": "더 선명하고 새로운 디테일을 더합니다. 느림, NVIDIA 전용.",
       "smallCard": "이 컴퓨터에서는 제공되지 않습니다. 고화질 업스케일러에는 {need}GB 이상의 그래픽 카드가 필요한데, 이 카드는 {card}GB입니다.",
@@ -3388,7 +3384,12 @@
       "phaseCheck": "그래픽 카드에서 실행되는지 확인하는 중…",
       "sizeTooBig": "고화질 업스케일러는 최대 {width} × {height}까지 만들며 4K는 제공되지 않습니다. 더 작은 크기나 빠른 업스케일러를 선택하세요.",
       "sizeNeedsMore": "고화질 업스케일러로 {width} × {height}을(를) 만들려면 {need}GB 그래픽 카드가 필요합니다."
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

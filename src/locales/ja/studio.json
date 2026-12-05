@@ -3292,10 +3292,9 @@
       "chosenSized": "{name}、{width} × {height}"
     },
     "quality": {
-      "label": "品質",
       "notInstalled": "まだダウンロードされていません",
-      "wontFit": "このコンピューターより多くのグラフィックスメモリが必要です",
-      "downloadMissing": "足りないモデルをダウンロード"
+      "downloadMissing": "足りないモデルをダウンロード",
+      "notOffered": null
     },
     "size": {
       "label": "サイズ",
@@ -3354,7 +3353,6 @@
       "interlaced": "この動画はインターレースのようなので、チェックを入れています。"
     },
     "recent": {
-      "label": "最近のアップスケール",
       "queued": "待機中",
       "running": "アップスケール中",
       "done": "完了",
@@ -3364,8 +3362,6 @@
     },
     "qualityTier": {
       "label": "アップスケーラー",
-      "fast": "高速（既定）",
-      "fastHint": "元の映像に忠実。何倍も速い。",
       "quality": "高画質",
       "qualityHint": "よりシャープで、新しいディテールを加えます。低速。NVIDIA のみ。",
       "smallCard": "このコンピューターでは使えません。高画質アップスケーラーには {need} GB 以上のグラフィックカードが必要ですが、このカードは {card} GB です。",
@@ -3388,7 +3384,12 @@
       "phaseCheck": "グラフィックカードで動くか確認しています…",
       "sizeTooBig": "高画質アップスケーラーの最大は {width} × {height} で、4K には対応しません。小さいサイズか高速アップスケーラーを選んでください。",
       "sizeNeedsMore": "高画質アップスケーラーで {width} × {height} にするには {need} GB のグラフィックカードが必要です。"
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

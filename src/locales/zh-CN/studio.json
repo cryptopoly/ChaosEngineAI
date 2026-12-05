@@ -3292,10 +3292,9 @@
       "chosenSized": "{name}，{width} × {height}"
     },
     "quality": {
-      "label": "质量",
       "notInstalled": "尚未下载",
-      "wontFit": "需要的显存比这台电脑拥有的更多",
-      "downloadMissing": "下载缺少的模型"
+      "downloadMissing": "下载缺少的模型",
+      "notOffered": null
     },
     "size": {
       "label": "尺寸",
@@ -3354,7 +3353,6 @@
       "interlaced": "此视频看起来是隔行扫描的，所以已勾选该选项。"
     },
     "recent": {
-      "label": "最近的放大",
       "queued": "等待中",
       "running": "放大中",
       "done": "完成",
@@ -3364,8 +3362,6 @@
     },
     "qualityTier": {
       "label": "放大器",
-      "fast": "快速（默认）",
-      "fastHint": "忠于原片。快很多倍。",
       "quality": "高画质",
       "qualityHint": "更清晰，加入新细节。较慢；仅限 NVIDIA。",
       "smallCard": "此电脑不提供：高画质放大器需要至少 {need} GB 的显卡，这块显卡只有 {card} GB。",
@@ -3388,7 +3384,12 @@
       "phaseCheck": "正在检查能否在显卡上运行…",
       "sizeTooBig": "高画质放大器最大只到 {width} × {height}，不提供 4K。请选择更小的尺寸或快速放大器。",
       "sizeNeedsMore": "用高画质放大器生成 {width} × {height} 需要 {need} GB 的显卡。"
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

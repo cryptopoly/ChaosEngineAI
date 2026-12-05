@@ -3292,10 +3292,9 @@
       "chosenSized": "{name}, {width} × {height}"
     },
     "quality": {
-      "label": "Calidad",
       "notInstalled": "Aún no descargado",
-      "wontFit": "Necesita más memoria gráfica de la que tiene este equipo",
-      "downloadMissing": "Descargar los modelos que faltan"
+      "downloadMissing": "Descargar los modelos que faltan",
+      "notOffered": null
     },
     "size": {
       "label": "Tamaño",
@@ -3354,7 +3353,6 @@
       "interlaced": "Este video parece entrelazado, así que la casilla está marcada."
     },
     "recent": {
-      "label": "Escalados recientes",
       "queued": "En espera",
       "running": "Escalando",
       "done": "Listo",
@@ -3364,8 +3362,6 @@
     },
     "qualityTier": {
       "label": "Escalador",
-      "fast": "Rápido (predeterminado)",
-      "fastHint": "Fiel al original. Muchas veces más rápido.",
       "quality": "Calidad",
       "qualityHint": "Más nítido, con detalle nuevo. Lento; solo NVIDIA.",
       "smallCard": "No disponible en este ordenador: el escalador de calidad necesita una tarjeta gráfica de al menos {need} GB y esta tiene {card} GB.",
@@ -3388,7 +3384,12 @@
       "phaseCheck": "Comprobando que funciona en la tarjeta gráfica…",
       "sizeTooBig": "El escalador de calidad llega como mucho a {width} × {height}; no se ofrece 4K. Elige un tamaño menor o el escalador rápido.",
       "sizeNeedsMore": "{width} × {height} necesita una tarjeta gráfica de {need} GB para el escalador de calidad."
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

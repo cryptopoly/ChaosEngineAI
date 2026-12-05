@@ -6,8 +6,9 @@ import type { VideoUpscaleAddonStatus, VideoUpscaleJob, VideoUpscaleModel, Video
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { UpscaleInstallCard } from "../UpscaleInstallCard";
-import { UpscaleJobCard, etaText, progressText, stateText } from "../UpscaleJobCard";
-import { UpscaleRecentJobs, stateLabel } from "../UpscaleRecentJobs";
+import { etaText, progressText, stateText } from "../UpscaleJobCard";
+import { UpscaleResult, stateLabel, upscaleActionIds } from "../UpscaleResult";
+import { splitResultActions } from "../../../components/studio/StudioResultArea";
 import {
   MAX_SIDE,
   NO_MEDIA,
@@ -227,15 +228,20 @@ describe("install card", () => {
   });
 });
 
-describe("job card", () => {
-  const card = (value: VideoUpscaleJob, media: UpscaleMediaView = NO_MEDIA) => renderToStaticMarkup(
-    <UpscaleJobCard job={value} modelLabel="Fast" media={media} busy={false} actionError={null}
-      onCancel={noop} onResume={noop} onReveal={noop} onPlay={noop} onOpen={noop} onDismiss={noop} />,
+describe("the job in the result area", () => {
+  const area = (
+    value: VideoUpscaleJob | null,
+    extra: { media?: UpscaleMediaView; recent?: VideoUpscaleJob[]; picked?: boolean; busy?: boolean } = {},
+  ) => renderToStaticMarkup(
+    <UpscaleResult job={value} picked={extra.picked ?? true} recent={extra.recent ?? []} modelLabel="Fast"
+      media={{ ...(extra.media ?? NO_MEDIA), play: noop }} busy={extra.busy ?? false} actionError={null}
+      onSelect={noop} onCancel={noop} onResume={noop} onOpen={noop} onReveal={noop} onDismiss={noop} />,
   );
   const done = (extra: Partial<VideoUpscaleJob> = {}) => job({ state: "done", framesDone: 2400, fraction: 1, ...extra });
 
   it("shows progress and Cancel while running", () => {
-    const html = card(job());
+    const html = area(job());
+    expect(html).toContain('aria-label="Latest upscale"');
     expect(html).toContain("120 of 2,400 frames");
     expect(html).toContain("about 2 min left");
     expect(html).toContain(">Cancel<");
@@ -243,43 +249,52 @@ describe("job card", () => {
   });
 
   it("offers Resume after a cancel", () => {
-    const html = card(job({ state: "cancelled", resumable: true, framesPerSecond: null }));
+    const html = area(job({ state: "cancelled", resumable: true, framesPerSecond: null }));
     expect(html).toContain(">Resume<");
     expect(html).not.toContain(">Cancel<");
   });
 
-  it("shows the output path, Play, Open and Show in folder when done", () => {
-    const html = card(done());
+  it("shows the output path with Open and Play as buttons, Show in folder and Close in the menu, when done", () => {
+    const html = area(done());
     expect(html).toContain("Saved as C:/out/videos/upscaled/tape-x-1440x1152.mp4");
-    expect(html).toContain("Play the result");
-    expect(html).toContain("Open the result");
-    expect(html).toContain("Show in folder");
+    expect(html).toContain(">Open the result</button>");
+    expect(html).toContain(">Play the result</button>");
+    expect(html).toContain('aria-label="More actions"');
     expect(html).toContain("After (1440 × 1152)");
+    const ids = upscaleActionIds(done(), true);
+    expect(ids).toEqual(["open", "play", "reveal", "dismiss"]);
+    const split = splitResultActions(ids.map((id) => ({ id, label: id, onSelect: noop })));
+    expect(split.menuItems.map((item) => item.id)).toEqual(["reveal", "dismiss"]);
+  });
+
+  it("offers Close only for a job picked or started here, not for the newest shown by itself", () => {
+    expect(upscaleActionIds(done(), false)).toEqual(["open", "play", "reveal"]);
+    expect(upscaleActionIds(job(), true)).toEqual(["cancel"]);
+    expect(upscaleActionIds(job({ state: "interrupted", resumable: true }), true)).toEqual(["resume", "dismiss"]);
   });
 
   it("shows the first frames side by side, and the film once played", () => {
-    const html = card(done(), { ...NO_MEDIA, inputFrameUrl: "blob:in", outputFrameUrl: "blob:out", playUrl: "blob:film" });
+    const html = area(done(), { media: { ...NO_MEDIA, inputFrameUrl: "blob:in", outputFrameUrl: "blob:out", playUrl: "blob:film" } });
     expect(html).toContain('<img src="blob:in"');
     expect(html).toContain('<img src="blob:out"');
     expect(html.indexOf("blob:in")).toBeLessThan(html.indexOf("blob:out"));
     expect(html).toContain('src="blob:film"');
-    expect(card(done())).not.toContain("<video");
+    expect(area(done())).not.toContain("<video");
   });
 
-  it("falls back to the placeholders, with Open and Show in folder, when the backend answers 404", () => {
-    const html = card(done(), { ...NO_MEDIA, playState: "missing" });
+  it("falls back to the placeholders, with Open the result, when the backend answers 404", () => {
+    const html = area(done(), { media: { ...NO_MEDIA, playState: "missing" } });
     expect(html).not.toContain("<img");
     expect(html).toContain("No preview of this file in the app.");
     expect(html).toContain("Open the result to compare it at full size.");
     expect(html).toContain("it was restarted since");
     expect(html).toContain("Open the result</button>");
-    expect(html).toContain("Show in folder</button>");
   });
 
   it("says the frames are loading, and shows a play error word for word", () => {
-    expect(card(done(), { ...NO_MEDIA, loading: true })).toContain("Loading the first frame…");
-    expect(card(done(), { ...NO_MEDIA, playState: "error", playError: "disk full" })).toContain("Could not load the film: disk full");
-    expect(card(done(), { ...NO_MEDIA, playState: "loading" })).toContain("Loading the film…");
+    expect(area(done(), { media: { ...NO_MEDIA, loading: true } })).toContain("Loading the first frame…");
+    expect(area(done(), { media: { ...NO_MEDIA, playState: "error", playError: "disk full" } })).toContain("Could not load the film: disk full");
+    expect(area(done(), { media: { ...NO_MEDIA, playState: "loading" } })).toContain("Loading the film…");
   });
 });
 
@@ -318,34 +333,35 @@ describe("what the probe tells", () => {
   });
 });
 
-describe("recent jobs", () => {
-  const list = (jobs: VideoUpscaleJob[], extra: { selectedId?: string | null; resumeDisabled?: boolean } = {}) => renderToStaticMarkup(
-    <UpscaleRecentJobs jobs={jobs} selectedId={extra.selectedId ?? null} resumeDisabled={extra.resumeDisabled ?? false}
-      onSelect={noop} onResume={noop} />,
+describe("recent jobs in the result area", () => {
+  const area = (shown: VideoUpscaleJob | null, recent: VideoUpscaleJob[]) => renderToStaticMarkup(
+    <UpscaleResult job={shown} picked={false} recent={recent} modelLabel={null} media={{ ...NO_MEDIA, play: noop }} busy={false}
+      actionError={null} onSelect={noop} onCancel={noop} onResume={noop} onOpen={noop} onReveal={noop} onDismiss={noop} />,
   );
 
-  it("shows nothing for an empty list", () => {
-    expect(list([])).toBe("");
+  it("says what to do when there is no job yet", () => {
+    expect(area(null, [])).toContain("Choose a video and press Start upscaling. The new film shows here.");
   });
 
-  it("lists the jobs in the order given, with their state, and Resume only where the job can resume", () => {
-    const html = list([
+  it("lists the jobs in the order given, with their state, the shown one pressed; Resume comes with the shown job", () => {
+    const jobs = [
       job({ id: "a", state: "done", input: "C:/clips/new.mp4", framesDone: 2400 }),
       job({ id: "b", state: "interrupted", input: "C:/clips/old.mp4", resumable: true }),
       job({ id: "c", state: "failed", input: "C:/clips/bad.mp4", resumable: false }),
-    ], { selectedId: "a" });
-    expect(html.indexOf("new.mp4")).toBeLessThan(html.indexOf("old.mp4"));
-    expect(html).toContain("Recent upscales");
-    expect(html).toContain("Done");
-    expect(html).toContain("Stopped");
-    expect(html).toContain("Failed");
-    expect(html.match(/>Resume</g)).toHaveLength(1);
-    expect(html).toContain('aria-current="true"');
-    expect(list([job({ state: "interrupted", resumable: true })], { resumeDisabled: true })).toContain("disabled");
+    ];
+    const html = area(jobs[0], jobs);
+    const strip = html.slice(html.indexOf('aria-label="Recent results"'));
+    expect(strip.indexOf("new.mp4")).toBeLessThan(strip.indexOf("old.mp4"));
+    expect(strip).toContain("Done");
+    expect(strip).toContain("Stopped");
+    expect(strip).toContain("Failed");
+    expect(strip.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(html).not.toContain(">Resume<");
+    expect(area(jobs[1], jobs)).toContain(">Resume<");
   });
 
   it("names a running job's progress and every state", () => {
-    expect(list([job()])).toContain("Upscaling");
+    expect(area(job(), [job()])).toContain("Upscaling · 5%");
     expect(stateLabel("queued", t)).toBe("Waiting");
     expect(stateLabel("cancelled", t)).toBe("Cancelled");
   });

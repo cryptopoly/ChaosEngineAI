@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { VideoUpscaleQualityModel, VideoUpscaleQualityStatus } from "../../../api/videoUpscale";
+import type { VideoUpscaleModel, VideoUpscaleQualityModel, VideoUpscaleQualityStatus } from "../../../api/videoUpscale";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
-import { UpscaleQualityTier } from "../UpscaleQualityTier";
+import { UpscaleTiles } from "../UpscaleTiles";
 import {
   qualityInstallPercent,
   qualityNeedGb,
@@ -77,18 +77,39 @@ describe("quality tier rules", () => {
   });
 });
 
-describe("quality tier card", () => {
-  const render = (props: Partial<Parameters<typeof UpscaleQualityTier>[0]> = {}) =>
-    renderToStaticMarkup(
-      <UpscaleQualityTier row={row()} status={status()} tier="fast" onTier={noop} requestError={null} onInstall={noop}
-        onCancelInstall={noop} {...props} />,
-    );
+const fastRows: VideoUpscaleModel[] = [
+  {
+    id: "realesr-general-x4v3", name: "Real-ESRGAN general x4v3", label: "Fast", author: "xinntao", scale: 4, default: true,
+    licence: { id: "bsd-3-clause", name: "BSD-3-Clause", commercial: "yes", gated: false, summary: "Free to use." },
+    licenceNote: "BSD-3-Clause", sizeBytes: 4885111, installed: true,
+    fit: { status: "fits", needGb: 2, usableGb: 22, headroomPct: 90, reason: "2 GB", basis: "estimated" },
+  },
+  {
+    id: "realesrgan-x4plus", name: "Real-ESRGAN x4plus", label: "Fast, stronger clean-up", author: "xinntao", scale: 4, default: false,
+    licence: { id: "bsd-3-clause", name: "BSD-3-Clause", commercial: "yes", gated: false, summary: "Free to use." },
+    licenceNote: "BSD-3-Clause", sizeBytes: 67000000, installed: true,
+    fit: { status: "fits", needGb: 7, usableGb: 22, headroomPct: 60, reason: "7 GB", basis: "estimated" },
+  },
+];
 
-  it("offers Fast as the default and Quality as the other choice, without the install card until chosen", () => {
+describe("the upscaler tiles", () => {
+  const render = (props: Partial<Parameters<typeof UpscaleTiles>[0]> = {}) =>
+    renderToStaticMarkup(
+      <UpscaleTiles models={fastRows} modelId="realesr-general-x4v3" tier="fast" quality={row()} qualityStatus={status()}
+        qualityRequestError={null} missing={[]} installRunning={false} onFast={noop} onQuality={noop} onDownloadMissing={noop}
+        onInstallQuality={noop} onCancelQualityInstall={noop} {...props} />,
+    );
+  const radios = (html: string) => html.match(/role="radio"/g)?.length ?? 0;
+
+  it("asks one question: a tile per fast row and Quality, Fast chosen, without the install card until Quality is", () => {
     const html = render();
-    expect(html).toContain("Fast (default)");
+    expect(html).toContain('aria-label="Upscaler"');
+    expect(radios(html)).toBe(3);
+    expect(html).toContain("<strong>Fast</strong>");
+    expect(html).toContain("<strong>Fast, stronger clean-up</strong>");
     expect(html).toContain("FlashVSR+ Turbo");
-    expect(html).toContain('aria-checked="true"');
+    expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
+    expect(html.indexOf('aria-checked="true"')).toBeLessThan(html.indexOf("<strong>Fast</strong>"));
     expect(html).not.toContain("Install the quality upscaler");
     expect(html).not.toContain("invents detail");
   });
@@ -102,29 +123,53 @@ describe("quality tier card", () => {
     expect(html).toContain("On this 24 GB card it makes up to 2560 × 1440. 4K is not offered.");
     expect(html).toContain("Install the quality upscaler (about 10 GB)");
     expect(html).toContain("Model licence: Apache 2.0.");
+    expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
+    expect(html.lastIndexOf('aria-checked="true"')).toBeGreaterThan(html.indexOf("Fast, stronger clean-up"));
   });
 
   it("shows the step and a Cancel button while installing", () => {
-    const html = render({ tier: "quality", status: status({}, { phase: "weights", phaseIndex: 5, running: true, bytesDone: 1, bytesTotal: 2 }) });
+    const html = render({ tier: "quality", qualityStatus: status({}, { phase: "weights", phaseIndex: 5, running: true, bytesDone: 1, bytesTotal: 2 }) });
     expect(html).toContain("Step 5 of 6: Downloading and checking the model (7 GB)…");
     expect(html).toContain("Cancel the install");
     expect(html).not.toContain("Install the quality upscaler (about");
   });
 
-  it("says why it is not offered on a small card and disables the choice", () => {
-    const html = render({ row: row({}, { offered: false, code: "smallCard", cardGb: 8, maxOutput: null }) });
+  it("offers no Quality tile on a small card and says why", () => {
+    const html = render({ quality: row({}, { offered: false, code: "smallCard", cardGb: 8, maxOutput: null }) });
     expect(html).toContain("needs a graphics card with at least 12 GB, and this one has 8 GB");
-    expect(html).toMatch(/aria-checked="false"[^>]*disabled=""/);
+    expect(radios(html)).toBe(2);
+    expect(html).not.toContain("Sharper, with new detail");
+  });
+
+  it("offers only the fast rows where the quality tier is not listed (a Mac)", () => {
+    const html = render({ quality: null, qualityStatus: null });
+    expect(radios(html)).toBe(2);
+    expect(html).not.toContain("Quality");
+  });
+
+  it("offers no tile for a fast row that will not fit, and names it in a note", () => {
+    const tooBig = [fastRows[0], { ...fastRows[1], fit: { ...fastRows[1].fit!, status: "wont-fit" as const } }];
+    const html = render({ models: tooBig });
+    expect(radios(html)).toBe(2);
+    expect(html).not.toContain("<strong>Fast, stronger clean-up</strong>");
+    expect(html).toContain("Fast, stronger clean-up is not offered: it needs more graphics memory than this computer has.");
+  });
+
+  it("keeps a fast row not downloaded as a disabled tile, with one download for the missing rows", () => {
+    const html = render({ models: [fastRows[0], { ...fastRows[1], installed: false }], missing: ["realesrgan-x4plus"] });
+    expect(html).toMatch(/aria-checked="false"[^>]*disabled=""[^>]*>(?:(?!<\/button>)[\s\S])*Not downloaded yet/);
+    expect(html).toContain("Download the missing models");
+    expect(render({ missing: ["realesrgan-x4plus"], installRunning: true })).not.toContain("Download the missing models");
   });
 
   it("shows no install card once installed", () => {
-    const html = render({ tier: "quality", status: status({ installed: true }) });
+    const html = render({ tier: "quality", qualityStatus: status({ installed: true }) });
     expect(html).not.toContain("Install the quality upscaler");
     expect(html).toContain("invents detail");
   });
 
   it("shows a failed install's reason and a retry", () => {
-    const html = render({ tier: "quality", status: status({}, { phase: "error", error: "Only 3.0 GB free" }) });
+    const html = render({ tier: "quality", qualityStatus: status({}, { phase: "error", error: "Only 3.0 GB free" }) });
     expect(html).toContain("The install failed: Only 3.0 GB free");
     expect(html).toContain("Try the install again");
   });

@@ -17697,33 +17697,6 @@ select.music-library__select {
   border-radius: 10px;
 }
 
-.video-upscale-recent__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.video-upscale-recent__list li {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.video-upscale-recent__list li > button:first-child {
-  flex: 1;
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  text-align: left;
-}
-
-.video-upscale-recent__list li[aria-current="true"] > button:first-child {
-  border-color: var(--accent, currentColor);
-}
-
 .video-upscale-compare {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

@@ -3292,10 +3292,9 @@
       "chosenSized": null
     },
     "quality": {
-      "label": null,
       "notInstalled": null,
-      "wontFit": null,
-      "downloadMissing": null
+      "downloadMissing": null,
+      "notOffered": null
     },
     "size": {
       "label": null,
@@ -3354,7 +3353,6 @@
       "interlaced": null
     },
     "recent": {
-      "label": null,
       "queued": null,
       "running": null,
       "done": null,
@@ -3364,8 +3362,6 @@
     },
     "qualityTier": {
       "label": null,
-      "fast": null,
-      "fastHint": null,
       "quality": null,
       "qualityHint": null,
       "smallCard": null,
@@ -3388,7 +3384,12 @@
       "phaseCheck": null,
       "sizeTooBig": null,
       "sizeNeedsMore": null
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

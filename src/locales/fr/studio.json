@@ -3292,10 +3292,9 @@
       "chosenSized": "{name}, {width} × {height}"
     },
     "quality": {
-      "label": "Qualité",
       "notInstalled": "Pas encore téléchargé",
-      "wontFit": "Demande plus de mémoire graphique que cet ordinateur n'en a",
-      "downloadMissing": "Télécharger les modèles manquants"
+      "downloadMissing": "Télécharger les modèles manquants",
+      "notOffered": null
     },
     "size": {
       "label": "Taille",
@@ -3354,7 +3353,6 @@
       "interlaced": "Cette vidéo semble entrelacée, la case est donc cochée."
     },
     "recent": {
-      "label": "Agrandissements récents",
       "queued": "En attente",
       "running": "Agrandissement",
       "done": "Terminé",
@@ -3364,8 +3362,6 @@
     },
     "qualityTier": {
       "label": "Agrandisseur",
-      "fast": "Rapide (par défaut)",
-      "fastHint": "Fidèle à l’original. Bien plus rapide.",
       "quality": "Qualité",
       "qualityHint": "Plus net, avec de nouveaux détails. Lent ; NVIDIA uniquement.",
       "smallCard": "Non proposé sur cet ordinateur : l’agrandisseur qualité demande une carte graphique d’au moins {need} Go, celle-ci a {card} Go.",
@@ -3388,7 +3384,12 @@
       "phaseCheck": "Vérification du fonctionnement sur la carte graphique…",
       "sizeTooBig": "L’agrandisseur qualité produit au plus {width} × {height} ; la 4K n’est pas proposée. Choisissez une taille plus petite ou l’agrandisseur rapide.",
       "sizeNeedsMore": "{width} × {height} demande une carte graphique de {need} Go pour l’agrandisseur qualité."
-    }
+    },
+    "result": {
+      "label": null,
+      "empty": null
+    },
+    "chooseFirst": null
   },
   "guide": {
     "stage": {

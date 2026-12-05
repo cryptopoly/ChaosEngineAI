@@ -134,7 +134,8 @@ describe("VideoModelsPage", () => {
     expect(markup).toMatch(/data-bucket="installed"[^>]*>.*?<span class="models-availability__count">2</);
     expect(markup).toMatch(/data-bucket="available"[^>]*>.*?<span class="models-availability__count">2</);
     expect(markup).toMatch(/data-bucket="downloading"[^>]*>.*?<span class="models-availability__count">2</);
-    expect(markup).toContain("Video Models");
+    // the workspace header names the page (D0176); the list does not repeat it
+    expect(markup).not.toContain("<h2>");
     expect(markup).toContain(">Open Studio</button>");
   });
 

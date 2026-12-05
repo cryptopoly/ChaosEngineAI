@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Disclosure } from "../Disclosure";
 import { StudioShell } from "../StudioShell";
+import { changedCount } from "../studioSummary";
 import {
   DisclosureMemoryContext,
   disclosureStorageKey,
@@ -76,6 +77,59 @@ describe("Disclosure", () => {
     expect(first).toMatch(/<details[^>]* open/);
     expect(second).toMatch(/<details[^>]* open/);
   });
+
+  it("marks how many values differ from the defaults and offers Reset beside the group", () => {
+    const html = renderToStaticMarkup(
+      <Disclosure id="options" title="More options" summary="2 images · seed 7" changed={2} onReset={() => {}}>
+        <p>body</p>
+      </Disclosure>,
+    );
+    expect(html).toContain('class="disclosure disclosure--resettable"');
+    expect(html).toContain('<span class="disclosure__changed">2 changed</span>');
+    // Reset follows the <details>: inside it a closed group would hide it, inside <summary> it would toggle the group
+    expect(html).toMatch(/^<div class="disclosure-group"><details/);
+    expect(html.indexOf("disclosure__reset")).toBeGreaterThan(html.indexOf("</details>"));
+    expect(html).toContain('aria-label="Reset More options to the model&#x27;s defaults"');
+    expect(html).toContain(">Reset</button>");
+  });
+
+  it("shows no mark and no Reset when nothing differs", () => {
+    for (const changed of [0, undefined]) {
+      const html = renderToStaticMarkup(
+        <Disclosure id="options" title="More options" changed={changed} onReset={() => {}}>
+          x
+        </Disclosure>,
+      );
+      expect(html).not.toContain("disclosure__changed");
+      expect(html).not.toContain("disclosure__reset");
+      expect(html).not.toContain("disclosure--resettable");
+    }
+  });
+
+  it("shows the mark without Reset when the Studio gives no reset", () => {
+    const html = renderToStaticMarkup(
+      <Disclosure id="expert" title="Expert" changed={1}>
+        x
+      </Disclosure>,
+    );
+    expect(html).toContain(">1 changed<");
+    expect(html).not.toContain("disclosure__reset");
+  });
+});
+
+describe("changedCount", () => {
+  it("counts the listed values that differ from the defaults", () => {
+    const defaults = { steps: 40, guidance: 1, seed: null as number | null, negative: "" };
+    expect(changedCount({ ...defaults }, defaults, ["steps", "guidance", "seed", "negative"])).toBe(0);
+    expect(changedCount({ ...defaults, steps: 20, seed: 7 }, defaults, ["steps", "guidance", "seed", "negative"])).toBe(2);
+    // only the listed keys count: a value outside this group is another group's business
+    expect(changedCount({ ...defaults, steps: 20, seed: 7 }, defaults, ["guidance", "negative"])).toBe(0);
+  });
+
+  it("does not count a value whose default is unknown", () => {
+    expect(changedCount({ steps: 20, guidance: 3 }, { guidance: 1 }, ["steps", "guidance"])).toBe(1);
+    expect(changedCount({ steps: 20 }, { steps: undefined }, ["steps"])).toBe(0);
+  });
 });
 
 describe("disclosure memory", () => {
@@ -135,6 +189,48 @@ describe("StudioShell", () => {
     expect(bare).not.toContain("studio-shell__presets");
     expect(bare).not.toContain("studio-shell__options");
     expect(bare).not.toContain("studio-shell__results");
+  });
+
+  it("puts the form in one column with the cost strip last, and the result in the other, when split", () => {
+    const html = renderToStaticMarkup(
+      <StudioShell
+        studioId="image"
+        layout="split"
+        header={<p>Model</p>}
+        inputs={<p>Inputs</p>}
+        presets={<p>Presets</p>}
+        estimate={<p>Estimate</p>}
+        options={<p>Options</p>}
+        expert={<p>Expert</p>}
+        results={<p>Results</p>}
+      />,
+    );
+    expect(html).toContain('class="studio-shell studio-shell--split" data-studio="image"');
+    const order = [
+      "studio-shell__columns",
+      "studio-shell__form",
+      "studio-shell__form-body",
+      "studio-shell__header",
+      "studio-shell__inputs",
+      "studio-shell__presets",
+      "studio-shell__options",
+      "studio-shell__estimate",
+      "studio-shell__results",
+    ];
+    const positions = order.map((name) => html.indexOf(`class="${name}`));
+    expect(positions.every((p) => p >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    // the strip is the form column's footer, outside the part that scrolls
+    const body = html.slice(html.indexOf("studio-shell__form-body"), html.indexOf("studio-shell__estimate"));
+    expect(body).toContain("Expert");
+    expect(body.split("<div").length).toBe(body.split("</div>").length);
+  });
+
+  it("keeps the single column when no layout is asked for", () => {
+    const html = renderToStaticMarkup(<StudioShell studioId="music" header="h" inputs="i" results="r" />);
+    expect(html).toContain('class="studio-shell" data-studio="music"');
+    expect(html).not.toContain("studio-shell__columns");
+    expect(html).not.toContain("studio-shell__form");
   });
 
   it("opens a child disclosure the user left open last time", () => {

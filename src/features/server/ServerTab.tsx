@@ -3,6 +3,7 @@ import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useTranslation } from "react-i18next";
 import { RevealSecretButton } from "../../components/RevealSecretButton";
 import { maskSecretsIn } from "../../utils/secretMask";
+import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { Panel } from "../../components/Panel";
 import type { ActiveGeneration, LogEntry, ModelLoadingState, OrphanedWorker, WarmModel } from "../../types";
 import type { SettingsDraft } from "../../types/chat";
@@ -99,11 +100,9 @@ export function ServerTab(props: ServerTabProps) {
 
   return (
     <div className="content-grid">
-      <Panel
-        title={t("tabs.server")}
-        subtitle={t("tabCaptions.server")}
-        className="span-2"
-        actions={
+      <Panel className="span-2">
+        {/* The page's view switch sits beside its title in the workspace header. */}
+        <PageHeaderActions>
           <div className="segmented server-view-switch" role="tablist" aria-label={t("serverActivity.views.label", { defaultValue: "Server views" })}>
             {VIEWS.map((id, index) => (
               <button
@@ -128,8 +127,7 @@ export function ServerTab(props: ServerTabProps) {
               </button>
             ))}
           </div>
-        }
-      >
+        </PageHeaderActions>
         <div className="server-layout" id="server-view-panel" role="tabpanel" aria-labelledby={`server-view-${view}`}>
           {view === "activity" ? (
             <ServerActivity feed={feed} logEntries={logEntries} onCopy={copyText} />

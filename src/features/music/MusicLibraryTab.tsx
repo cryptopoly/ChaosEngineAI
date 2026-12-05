@@ -398,7 +398,6 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange }: MusicLibr
   return (
     <div className="content-grid music-page">
       <Panel
-        title={t("musicLibrary.title", { defaultValue: "Music and Audio Library" })}
         subtitle={subtitle}
         className="span-2 music-library panel-scroll"
         actions={

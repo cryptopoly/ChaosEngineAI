@@ -139,7 +139,6 @@ export function BenchmarkHistoryTab({
   return (
     <div className="content-grid">
       <Panel
-        title={t("panels.benchmarkHistory", { defaultValue: "Benchmark History" })}
         subtitle={t("benchmarkHistory.subtitle", {
           count: filteredBenchmarks.length,
           filterSuffix: benchmarkModelFilter ? ` ${t("benchmarkHistory.filterSuffix", { model: benchmarkModelFilter, defaultValue: "for {model}" })}` : "",

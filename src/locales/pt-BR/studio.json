@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "Estúdio de imagem",
     "subtitle": "Escolha um modelo, faça o prompt e itere sobre as saídas salvas",
     "savedOutputsLabel": "saídas salvas",
     "promptPanelTitle": "Prompt",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "Estúdio de vídeo",
     "prompt": "Prompt",
     "negativePrompt": "Prompt negativo",
     "duration": "Duração",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "Baixado",
       "download": "Baixar",
-      "title": "Voz",
       "ttsTitle": "Modelos de fala",
       "ttsNone": "Nenhum modelo de fala está listado.",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "Tudo",
       "transcripts": "Transcrições",
       "speechFilter": "Fala",
-      "title": "Biblioteca de voz",
       "subtitle": "Suas transcrições e falas geradas, guardadas neste computador",
       "search": "Pesquisar títulos e texto",
       "filter": "Mostrar",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "Opções",
     "expert": "Especialista",
-    "defaults": "Padrões do modelo"
+    "defaults": "Padrões do modelo",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "Personalizado",
@@ -1669,7 +1679,6 @@
       "loaded": "Carregado",
       "notInstalled": "Não instalado"
     },
-    "title": "Estúdio de música",
     "studioMode": {
       "label": "Música ou efeitos sonoros",
       "music": "Música",
@@ -2792,8 +2801,7 @@
       "newest": "Mais recentes primeiro",
       "oldest": "Mais antigos primeiro"
     },
-    "subtitle": "{tracks, plural, one {# faixa} other {# faixas}} · {sounds, plural, one {# som} other {# sons}} · {size} em disco",
-    "title": "Biblioteca de música"
+    "subtitle": "{tracks, plural, one {# faixa} other {# faixas}} · {sounds, plural, one {# som} other {# sons}} · {size} em disco"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "Status",
       "statusSummary": "instalados primeiro"
     },
-    "title": "Modelos de música",
     "unavailable": "A música requer um Mac com Apple Silicon ou uma GPU NVIDIA.",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "Nome"
     },
     "sortLabel": "Ordenar",
-    "title": "Projetos",
     "dropHint": "Ou solte um arquivo .chaosfilm aqui."
   },
   "projectShell": {

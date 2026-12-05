@@ -46,6 +46,26 @@ describe("RunEstimateStrip", () => {
     expect(html).not.toContain("run-estimate__basis");
   });
 
+  it("hides unknown figures on request instead of saying \"not estimated\"", () => {
+    const html = strip({ hideUnknown: true, diskMb: null });
+    expect(html).toContain("About 40 s");
+    expect(html).toContain("Peak 9 GB of 64 GB");
+    expect(html).not.toContain("Disk: not estimated");
+    expect(html).not.toContain("run-estimate__item--disk");
+    // memory is the last figure now, so it carries no separator dot
+    expect(html).toMatch(/run-estimate__item--memory run-estimate__item--safe run-estimate__item--last/);
+    expect(html).not.toMatch(/run-estimate__item--time[^"]*run-estimate__item--last/);
+
+    const nothing = strip({ hideUnknown: true, seconds: null, peakGb: null, totalGb: null, diskMb: null, basis: null });
+    expect(nothing).not.toContain("run-estimate__item--");
+    expect(nothing).not.toContain("unknown");
+    expect(nothing).not.toContain("not estimated");
+    expect(nothing).toContain("Make track");
+
+    // a known disk figure is still last and shown
+    expect(strip({ hideUnknown: true })).toMatch(/run-estimate__item--disk run-estimate__item--last/);
+  });
+
   it("shows the basis chip with its tooltip", () => {
     expect(strip({ basis: "estimated" })).toContain("Estimated");
     const measured = strip({ basis: "measured" });

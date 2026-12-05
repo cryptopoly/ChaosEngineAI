@@ -392,7 +392,6 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
     <>
       <ModelsPage<MusicModelEntry>
         className="music-models-page"
-        title={t("musicModels.title", { defaultValue: "Music and Audio Models" })}
         headerActions={openStudioButton}
         intro={
           <p className="muted-text">

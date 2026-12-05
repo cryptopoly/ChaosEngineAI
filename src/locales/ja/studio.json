@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "画像スタジオ",
     "subtitle": "モデルを選択し、プロンプトを入力し、保存された出力を反復",
     "savedOutputsLabel": "保存された出力",
     "promptPanelTitle": "プロンプト",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "動画スタジオ",
     "prompt": "プロンプト",
     "negativePrompt": "ネガティブプロンプト",
     "duration": "長さ",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "ダウンロード済み",
       "download": "ダウンロード",
-      "title": "音声",
       "ttsTitle": "音声モデル",
       "ttsNone": "音声モデルは表示されていません。",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "すべて",
       "transcripts": "文字起こし",
       "speechFilter": "音声",
-      "title": "ボイスライブラリ",
       "subtitle": "このコンピューターに保存された文字起こしと音声",
       "search": "タイトルと本文を検索",
       "filter": "表示",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "オプション",
     "expert": "エキスパート",
-    "defaults": "モデルのデフォルト"
+    "defaults": "モデルのデフォルト",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "カスタム",
@@ -1669,7 +1679,6 @@
       "loaded": "読み込み済み",
       "notInstalled": "未インストール"
     },
-    "title": "ミュージックスタジオ",
     "studioMode": {
       "label": "音楽か効果音か",
       "music": "音楽",
@@ -2792,8 +2801,7 @@
       "newest": "新しい順",
       "oldest": "古い順"
     },
-    "subtitle": "{tracks, plural, other {# 曲}} · {sounds, plural, other {# 個のサウンド}} · ディスク使用量 {size}",
-    "title": "ミュージックライブラリ"
+    "subtitle": "{tracks, plural, other {# 曲}} · {sounds, plural, other {# 個のサウンド}} · ディスク使用量 {size}"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "ステータス",
       "statusSummary": "インストール済みを先に"
     },
-    "title": "ミュージックモデル",
     "unavailable": "音楽生成には Apple Silicon Mac または NVIDIA GPU が必要です。",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "名前"
     },
     "sortLabel": "並べ替え",
-    "title": "プロジェクト",
     "dropHint": "または .chaosfilm ファイルをここにドロップしてください。"
   },
   "projectShell": {

@@ -1,0 +1,12 @@
+/* The right-hand slot of the workspace header, filled by a page's PageHeaderActions (D0176). */
+.workspace-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.workspace-header__actions:empty {
+  display: none;
+}

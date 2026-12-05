@@ -222,7 +222,7 @@ test("Voice library: Open Studio goes to Voice Studio", async ({ page }) => {
   });
   await goTo(page, "Voice", "Library");
   await page.getByRole("button", { name: "Open Studio" }).click();
-  await expect(page.locator(".studio-shell__header").getByRole("heading", { name: "Voice Studio" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Voice Studio" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Speak" })).toHaveAttribute("aria-selected", "true");
 });
 

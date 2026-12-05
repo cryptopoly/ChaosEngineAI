@@ -205,14 +205,11 @@
     "useEnglish": "Use English"
   },
   "panels": {
-    "mlxConversion": "MLX 转换",
     "mlxConversionSubtitle": "准备本地源,比较转换前后的统计数据,然后转换为 MLX 就绪的输出。",
     "selectSourceModel": "选择源模型",
     "discoverModels": "发现模型",
-    "runBenchmark": "运行基准测试",
     "runBenchmarkSubtitle": "启动一致的基准测试运行,查看此配置的表现。",
     "selectBenchmarkModel": "选择基准模型",
-    "benchmarkHistory": "基准测试历史",
     "loraAdapters": "LoRA 适配器",
     "loraAdaptersFound": "{count, plural, other {找到 # 个适配器}}",
     "editTemplate": "编辑模板",
@@ -275,7 +272,7 @@
     "settings": {
       "port": "端口",
       "lanAccess": "局域网访问",
-      "requireApiAuthTooltip": "禁用以允许外部客户端(OpenWebUI、curl、其他应用)访问 /api 和 /v1 而无需 bearer token。仅用于本地使用时保持开启。",
+      "requireApiAuthTooltip": "禁用以允许外部客户端(网页聊天前端、curl、其他应用)访问 /api 和 /v1 而无需 bearer token。仅用于本地使用时保持开启。",
       "requireApiToken": "需要 API token",
       "save": "保存"
     },
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "智能体访问",
-      "subtitle": "允许 AI 智能体（Claude Code、Cursor 等）在此生成图像、视频、语音和转写文本。",
+      "subtitle": "允许 AI 智能体（编程助手或其他 MCP 客户端）在此生成图像、视频、语音和转写文本。",
       "switch": "允许智能体使用 ChaosEngineAI",
       "hint": "默认关闭。智能体一次只运行一个任务，只能在这台电脑上使用，并且需要下方的令牌。它们只能使用你已下载的模型。",
       "claudeCode": "Claude Code",

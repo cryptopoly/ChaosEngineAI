@@ -196,7 +196,6 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
   return (
     <div className="content-grid storyboard-page">
       <Panel
-        title={t("projectList.title", { defaultValue: "Projects" })}
         subtitle={t("storyProjects.subtitle", {
           defaultValue: "{count, plural, one {# project} other {# projects}}",
           count: cards.length,

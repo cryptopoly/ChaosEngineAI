@@ -31,7 +31,8 @@ export interface ModelsPageCounts {
 export interface ModelsPageProps<E extends ModelEntry> {
   /** Extra class on the page root ("image-models-page"...). */
   className?: string;
-  title: string;
+  /** A section title (Voice Models' speech list). A whole page leaves it out: the workspace header names the page. */
+  title?: string;
   /** Default: "{shown} of {total} models · {installed} installed", where
    * total counts the rows this machine can show before any filter. A
    * function receives those counts, to add to them (chat adds disk use). */

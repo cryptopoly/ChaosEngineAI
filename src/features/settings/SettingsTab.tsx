@@ -56,6 +56,8 @@ export interface SettingsTabProps {
   backendOnline: boolean;
   /** The host, so the Accelerators list shows only what this hardware can run. */
   hostSystem?: Pick<SystemStats, "platform" | "arch" | "gpuVramTotalGb">;
+  /** Cache strategy of the loaded model (or of the next launch), shown with the platform in Diagnostics. */
+  cacheLabel?: string;
   onRestartServer: () => void;
   busyAction: string | null;
 }
@@ -120,6 +122,7 @@ export function SettingsTab({
   onUiScaleChange,
   backendOnline,
   hostSystem,
+  cacheLabel,
   onRestartServer,
   busyAction,
 }: SettingsTabProps) {
@@ -728,6 +731,8 @@ export function SettingsTab({
   const diagnosticsPanels = (
     <DiagnosticsPanel
       backendOnline={backendOnline}
+      hostSystem={hostSystem}
+      cacheLabel={cacheLabel}
       onRestartServer={onRestartServer}
       busyAction={busyAction}
     />

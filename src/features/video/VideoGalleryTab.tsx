@@ -56,7 +56,6 @@ export function VideoGalleryTab({
   return (
     <div className="content-grid image-page-grid">
       <Panel
-        title={t("tabs.videoGallery")}
         subtitle={
           videoOutputs.length > 0
             ? tStudio("videoGallery.subtitle.count", {

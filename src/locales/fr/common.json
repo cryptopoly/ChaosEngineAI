@@ -205,14 +205,11 @@
     "useEnglish": "Use English"
   },
   "panels": {
-    "mlxConversion": "Conversion MLX",
     "mlxConversionSubtitle": "Préparez une source locale, comparez les statistiques avant et après, puis convertissez vers une sortie prête pour MLX.",
     "selectSourceModel": "Sélectionner le modèle source",
     "discoverModels": "Découvrir les modèles",
-    "runBenchmark": "Lancer le benchmark",
     "runBenchmarkSubtitle": "Lancez une exécution de benchmark cohérente et voyez comment ce profil se comporte.",
     "selectBenchmarkModel": "Sélectionner le modèle de benchmark",
-    "benchmarkHistory": "Historique des benchmarks",
     "loraAdapters": "Adaptateurs LoRA",
     "loraAdaptersFound": "{count, plural, one {# adaptateur trouvé} other {# adaptateurs trouvés}}",
     "editTemplate": "Modifier le modèle",
@@ -275,7 +272,7 @@
     "settings": {
       "port": "Port",
       "lanAccess": "Accès LAN",
-      "requireApiAuthTooltip": "Désactivez pour laisser les clients externes (OpenWebUI, curl, autres applications) atteindre /api et /v1 sans jeton bearer. Laissez activé pour un usage local uniquement.",
+      "requireApiAuthTooltip": "Désactivez pour laisser les clients externes (une interface de chat web, curl, autres applications) atteindre /api et /v1 sans jeton bearer. Laissez activé pour un usage local uniquement.",
       "requireApiToken": "Exiger un jeton API",
       "save": "Enregistrer"
     },
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "Accès des agents",
-      "subtitle": "Laissez un agent IA (Claude Code, Cursor et autres) créer ici des images, des vidéos, de la voix et des transcriptions.",
+      "subtitle": "Laissez un agent IA (un assistant de programmation ou un autre client MCP) créer ici des images, des vidéos, de la voix et des transcriptions.",
       "switch": "Autoriser les agents à utiliser ChaosEngineAI",
       "hint": "Désactivé par défaut. Les agents exécutent une seule tâche à la fois, uniquement sur cet ordinateur, et ont besoin du jeton ci-dessous. Ils ne peuvent utiliser que les modèles que vous avez déjà téléchargés.",
       "claudeCode": "Claude Code",

@@ -660,7 +660,6 @@ export function ImageStudioTab({
     <DisclosureMemoryContext.Provider value={disclosureMemory}>
     <div className="content-grid image-page-grid">
       <Panel
-        title={t("image.title")}
         subtitle={selectedImageVariant
           ? `${selectedImageVariant.name} / ${selectedImageVariant.runtimeLabel || selectedImageVariant.runtime} / ${imageOutputs.length} ${t("image.savedOutputsLabel", { defaultValue: "saved outputs" })}`
           : t("image.subtitle", { defaultValue: "Choose a model, prompt it, and iterate on saved outputs" })}

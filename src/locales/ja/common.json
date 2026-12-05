@@ -205,14 +205,11 @@
     "useEnglish": "Use English"
   },
   "panels": {
-    "mlxConversion": "MLX 変換",
     "mlxConversionSubtitle": "ローカルソースを準備し、変換前後の統計を比較してから、MLX 対応の出力に変換します。",
     "selectSourceModel": "ソースモデルを選択",
     "discoverModels": "モデルをディスカバー",
-    "runBenchmark": "ベンチマークを実行",
     "runBenchmarkSubtitle": "一貫したベンチマーク実行を開始し、このプロファイルのパフォーマンスを確認します。",
     "selectBenchmarkModel": "ベンチマークモデルを選択",
-    "benchmarkHistory": "ベンチマーク履歴",
     "loraAdapters": "LoRA アダプター",
     "loraAdaptersFound": "{count, plural, other {# 個のアダプターが見つかりました}}",
     "editTemplate": "テンプレートを編集",
@@ -275,7 +272,7 @@
     "settings": {
       "port": "ポート",
       "lanAccess": "LAN アクセス",
-      "requireApiAuthTooltip": "外部クライアント(OpenWebUI、curl、その他のアプリ)がベアラートークンなしで /api と /v1 にアクセスできるようにするには無効化します。ローカル専用で利用する場合はオンのままにしてください。",
+      "requireApiAuthTooltip": "外部クライアント(Web チャットのフロントエンド、curl、その他のアプリ)がベアラートークンなしで /api と /v1 にアクセスできるようにするには無効化します。ローカル専用で利用する場合はオンのままにしてください。",
       "requireApiToken": "API トークンを必須にする",
       "save": "保存"
     },
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "エージェントアクセス",
-      "subtitle": "AIエージェント（Claude Code、Cursor など）が、ここで画像、動画、音声、文字起こしを作れるようにします。",
+      "subtitle": "AIエージェント（コーディングアシスタントやその他の MCP クライアント）が、ここで画像、動画、音声、文字起こしを作れるようにします。",
       "switch": "エージェントによる ChaosEngineAI の利用を許可",
       "hint": "デフォルトはオフ。エージェントは一度に1つのジョブだけを、このコンピュータ上でのみ実行し、下のトークンが必要です。ダウンロード済みのモデルしか使えません。",
       "claudeCode": "Claude Code",

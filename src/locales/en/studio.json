@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "Image Studio",
     "subtitle": "Choose a model, prompt it, and iterate on saved outputs",
     "savedOutputsLabel": "saved outputs",
     "promptPanelTitle": "Prompt",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "Video Studio",
     "prompt": "Prompt",
     "negativePrompt": "Negative prompt",
     "duration": "Duration",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "Downloaded",
       "download": "Download",
-      "title": "Voice",
       "ttsTitle": "Speech models",
       "ttsNone": "No speech models are listed.",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "All",
       "transcripts": "Transcripts",
       "speechFilter": "Speech",
-      "title": "Voice Library",
       "subtitle": "Transcripts and speech you have made, kept on this computer",
       "search": "Search titles and text",
       "filter": "Show",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "Options",
     "expert": "Expert",
-    "defaults": "Model defaults"
+    "defaults": "Model defaults",
+    "changed": "{count, plural, one {# changed} other {# changed}}",
+    "reset": "Reset",
+    "resetLabel": "Reset {title} to the model's defaults"
+  },
+  "statusLine": {
+    "ready": "Ready",
+    "loadsOnFirstRun": "Installed, loads on first run",
+    "notInstalled": "Not installed",
+    "details": "Details",
+    "detailsTitle": "Model and runtime details"
+  },
+  "resultArea": {
+    "recent": "Recent results",
+    "openGallery": "Open gallery"
   },
   "preset": {
     "custom": "Custom",
@@ -1669,7 +1679,6 @@
       "loaded": "Loaded",
       "notInstalled": "Not installed"
     },
-    "title": "Music and Audio Studio",
     "studioMode": {
       "label": "Music or sound effects",
       "music": "Music",
@@ -2792,8 +2801,7 @@
       "newest": "Newest first",
       "oldest": "Oldest first"
     },
-    "subtitle": "{tracks, plural, one {# track} other {# tracks}} · {sounds, plural, one {# sound} other {# sounds}} · {size} on disk",
-    "title": "Music and Audio Library"
+    "subtitle": "{tracks, plural, one {# track} other {# tracks}} · {sounds, plural, one {# sound} other {# sounds}} · {size} on disk"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "Status",
       "statusSummary": "installed first"
     },
-    "title": "Music and Audio Models",
     "unavailable": "Music needs an Apple Silicon Mac or an NVIDIA GPU.",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "Name"
     },
     "sortLabel": "Sort",
-    "title": "Projects",
     "dropHint": "Or drop a .chaosfilm file here."
   },
   "projectShell": {

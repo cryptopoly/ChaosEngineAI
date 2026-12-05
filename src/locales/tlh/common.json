@@ -205,14 +205,11 @@
     "useEnglish": null
   },
   "panels": {
-    "mlxConversion": "MLX choH",
     "mlxConversionSubtitle": "Hal naDev yIwIv, choHpa' choHpu'DI' je De' yI'ov, ghIq MLX ngoD yIchenmoH.",
     "selectSourceModel": "Hal yab yIwIv",
     "discoverModels": "yab yInej",
-    "runBenchmark": "waH yIchu'",
     "runBenchmarkSubtitle": "waH rap yItagh 'ej chay' Qap mIwvam yIlegh.",
     "selectBenchmarkModel": "waH yab yIwIv",
-    "benchmarkHistory": "waH qun",
     "loraAdapters": "LoRA chelwI'",
     "loraAdaptersFound": "{count, plural, other {# chelwI' tu'lu'ta''}}",
     "editTemplate": "velqa' yIchoH",
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "Duy 'el",
-      "subtitle": "AI Duy (Claude Code, latlh je) naDev mIllogh, mIllogh vIH, QIch, ghItlh je chenmoHlaH.",
+      "subtitle": null,
       "switch": "ChaosEngineAI lo'laH Duy",
       "hint": "motlh chu'Ha'. wa' Qu' neH chu' Duy, De'wI'vamDaq neH, 'ej bIng token poQ. yab DalI'ta'bogh neH lo'laH.",
       "claudeCode": "Claude Code",

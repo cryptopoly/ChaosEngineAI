@@ -1,0 +1,16 @@
+/* Settings > Diagnostics: the platform, architecture and cache chips that used to sit in every page header (D0176). */
+.diagnostics-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+}
+.diagnostics-chips__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.diagnostics-chips__item dd {
+  margin: 0;
+}

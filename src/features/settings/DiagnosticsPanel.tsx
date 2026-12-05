@@ -18,6 +18,7 @@ import { DiagnosticsSnapshotView } from "./DiagnosticsSnapshotView";
 import { LlamaCudaPanel } from "./LlamaCudaPanel";
 import type { SystemStats } from "../../types/system";
 import { WslBridgePanel } from "./WslBridgePanel";
+import "./diagnosticsChips.css";
 
 // In-app troubleshooting panel. Surfaces OS, hardware, runtime paths,
 // GPU state, env vars, and the backend log tail without asking users to
@@ -35,12 +36,17 @@ import { WslBridgePanel } from "./WslBridgePanel";
 
 export interface DiagnosticsPanelProps {
   backendOnline: boolean;
+  /** Platform and architecture as the workspace reports them: the chips that used to sit in the page header (D0176). */
+  hostSystem?: Pick<SystemStats, "platform" | "arch">;
+  /** Cache strategy of the loaded model, or of the next launch. */
+  cacheLabel?: string;
   onRestartServer: () => void;
   busyAction: string | null;
 }
 
-export function DiagnosticsPanel({ backendOnline, onRestartServer, busyAction }: DiagnosticsPanelProps) {
+export function DiagnosticsPanel({ backendOnline, hostSystem, cacheLabel, onRestartServer, busyAction }: DiagnosticsPanelProps) {
   const { t } = useTranslation("diagnostics");
+  const { t: tRuntime } = useTranslation("runtime");
   const [snapshot, setSnapshot] = useState<DiagnosticsSnapshot | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +127,14 @@ export function DiagnosticsPanel({ backendOnline, onRestartServer, busyAction }:
         </div>
       }
     >
+      <PlatformChips
+        chips={[
+          { id: "platform", label: t("panel.rows.system", { defaultValue: "System" }), value: hostSystem?.platform },
+          { id: "arch", label: t("panel.rows.machine", { defaultValue: "Machine" }), value: hostSystem?.arch },
+          { id: "cache", label: tRuntime("controls.cacheStrategy", { defaultValue: "Cache strategy" }), value: cacheLabel, accent: true },
+        ]}
+      />
+
       {error ? (
         <p className="muted-text" style={{ color: "rgb(252, 165, 165)" }}>
           {t("panel.fetchError", { defaultValue: "Could not fetch diagnostics: {error}", error })}
@@ -152,6 +166,22 @@ export function DiagnosticsPanel({ backendOnline, onRestartServer, busyAction }:
         </div>
       ) : null}
     </Panel>
+  );
+}
+
+/** Platform, architecture and cache strategy as labelled chips; a value the workspace has not reported is left out. */
+function PlatformChips({ chips }: { chips: Array<{ id: string; label: string; value?: string; accent?: boolean }> }) {
+  const known = chips.filter((chip) => chip.value);
+  if (known.length === 0) return null;
+  return (
+    <dl className="diagnostics-chips">
+      {known.map((chip) => (
+        <div key={chip.id} className="diagnostics-chips__item" data-chip={chip.id}>
+          <dt className="eyebrow">{chip.label}</dt>
+          <dd className={`badge ${chip.accent ? "accent" : "muted"}`}>{chip.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

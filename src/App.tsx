@@ -907,7 +907,7 @@ export default function App() {
     chatLibrary, libraryChatOptions, threadModelOptions, activeThreadOption, selectedServerOption,
     benchmarkOption, convertibleLibrary, conversionSource, conversionVariant,
     modelsAvailability, setAreaAvailability, nativeBackends, isAppleSilicon, enabledDirectoryCount,
-    fileRevealLabel, conversionReady, launchCacheLabel,
+    fileRevealLabel, conversionReady, launchCacheLabel, loadedModelCacheLabel,
     handleRevealPath, handleOpenFilePath, handleOpenExternalUrl, handleLoadModel, handleUnloadModel,
     handleUnloadWarmModel, handleDeleteModel, prepareCatalogConversion, prepareLibraryConversion,
     handleConvertModel, handleCancelConversion, handlePickConversionOutputDir, openModelSelector, handleDetailsToggle, copyText,
@@ -999,11 +999,7 @@ export default function App() {
 
 
       <main className="workspace">
-        <WorkspaceHeader
-          activeTab={activeTab}
-          system={workspace.system}
-          cacheLabel={workspace.runtime.loadedModel ? loadedModelCacheLabel : launchCacheLabel}
-        />
+        <WorkspaceHeader activeTab={activeTab} />
 
         <StatusBanners
           gpuStatus={gpuStatus}

@@ -76,7 +76,6 @@ export function ChatRecommendedList({
 }: ChatRecommendedListProps) {
   const { t } = useTranslation("library");
   const { t: tDashboard } = useTranslation("dashboard");
-  const { t: tCommon } = useTranslation("common");
   const showAll = (
     <button className="secondary-button" type="button" onClick={onShowAll}>
       {t("models.chat.recommended.showAll", { defaultValue: "Show all {count} models and filters", count: totalCount })}
@@ -92,7 +91,6 @@ export function ChatRecommendedList({
   return (
     <div className="models-page chat-models-page chat-recommended">
       <Panel
-        title={tCommon("tabs.chatModels", { defaultValue: "Chat Models" })}
         subtitle={
           hardwareLabel
             ? t("models.chat.recommended.subtitle", {

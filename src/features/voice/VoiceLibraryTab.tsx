@@ -280,7 +280,6 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
   return (
     <div className="content-grid discover-page voice-page">
       <Panel
-        title={t("voice.library.title", { defaultValue: "Voice Library" })}
         subtitle={t("voice.library.subtitle", { defaultValue: "Transcripts and speech you have made, kept on this computer" })}
         className="span-2"
         actions={

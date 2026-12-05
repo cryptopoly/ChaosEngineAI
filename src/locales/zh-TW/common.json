@@ -205,14 +205,11 @@
     "useEnglish": "Use English"
   },
   "panels": {
-    "mlxConversion": "MLX 轉換",
     "mlxConversionSubtitle": "準備本地來源,比較轉換前後的統計資料,然後轉換為 MLX 就緒的輸出。",
     "selectSourceModel": "選擇來源模型",
     "discoverModels": "探索模型",
-    "runBenchmark": "執行基準測試",
     "runBenchmarkSubtitle": "啟動一致的基準測試執行,查看此設定的表現。",
     "selectBenchmarkModel": "選擇基準模型",
-    "benchmarkHistory": "基準測試歷史",
     "loraAdapters": "LoRA 介面卡",
     "loraAdaptersFound": "{count, plural, other {找到 # 個介面卡}}",
     "editTemplate": "編輯範本",
@@ -275,7 +272,7 @@
     "settings": {
       "port": "連接埠",
       "lanAccess": "區域網路存取",
-      "requireApiAuthTooltip": "停用後可讓外部用戶端(OpenWebUI、curl、其他應用程式)無需 bearer token 即可呼叫 /api 與 /v1。僅限本機使用時保持啟用。",
+      "requireApiAuthTooltip": "停用後可讓外部用戶端(網頁聊天前端、curl、其他應用程式)無需 bearer token 即可呼叫 /api 與 /v1。僅限本機使用時保持啟用。",
       "requireApiToken": "需要 API token",
       "save": "儲存"
     },
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "代理程式存取",
-      "subtitle": "允許 AI 代理程式（Claude Code、Cursor 等）在此產生影像、影片、語音和轉錄文字。",
+      "subtitle": "允許 AI 代理程式（程式設計助理或其他 MCP 用戶端）在此產生影像、影片、語音和轉錄文字。",
       "switch": "允許代理程式使用 ChaosEngineAI",
       "hint": "預設關閉。代理程式一次只執行一個工作，只能在這台電腦上使用，並且需要下方的權杖。它們只能使用你已下載的模型。",
       "claudeCode": "Claude Code",

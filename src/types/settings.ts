@@ -33,7 +33,7 @@ export interface AppSettings {
   preferredServerPort: number;
   allowRemoteConnections: boolean;
   // When false, the backend disables bearer-token enforcement so external
-  // clients (OpenWebUI, curl, another desktop app) can hit /api and /v1
+  // clients (a web chat front end, curl, another app) can hit /api and /v1
   // endpoints without a token. Default true.
   requireApiAuth: boolean;
   launchPreferences: LaunchPreferences;

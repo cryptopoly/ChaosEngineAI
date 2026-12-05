@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "Estudio de imagen",
     "subtitle": "Elige un modelo, promptea e itera sobre las salidas guardadas",
     "savedOutputsLabel": "salidas guardadas",
     "promptPanelTitle": "Prompt",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "Estudio de video",
     "prompt": "Prompt",
     "negativePrompt": "Prompt negativo",
     "duration": "Duración",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "Descargado",
       "download": "Descargar",
-      "title": "Voice",
       "ttsTitle": "Modelos de voz",
       "ttsNone": "No hay modelos de habla en la lista.",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "Todo",
       "transcripts": "Transcripciones",
       "speechFilter": "Voz",
-      "title": "Biblioteca de voz",
       "subtitle": "Tus transcripciones y voces generadas, guardadas en este equipo",
       "search": "Buscar en títulos y texto",
       "filter": "Mostrar",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "Opciones",
     "expert": "Experto",
-    "defaults": "Valores predeterminados del modelo"
+    "defaults": "Valores predeterminados del modelo",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "Personalizado",
@@ -1669,7 +1679,6 @@
       "loaded": "Cargado",
       "notInstalled": "No instalado"
     },
-    "title": "Estudio de música",
     "studioMode": {
       "label": "Música o efectos de sonido",
       "music": "Música",
@@ -2792,8 +2801,7 @@
       "newest": "Más recientes primero",
       "oldest": "Más antiguos primero"
     },
-    "subtitle": "{tracks, plural, one {# pista} other {# pistas}} · {sounds, plural, one {# sonido} other {# sonidos}} · {size} en disco",
-    "title": "Biblioteca de música"
+    "subtitle": "{tracks, plural, one {# pista} other {# pistas}} · {sounds, plural, one {# sonido} other {# sonidos}} · {size} en disco"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "Estado",
       "statusSummary": "instalados primero"
     },
-    "title": "Modelos de música",
     "unavailable": "La música requiere un Mac con Apple Silicon o una GPU NVIDIA.",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "Nombre"
     },
     "sortLabel": "Ordenar",
-    "title": "Proyectos",
     "dropHint": "O suelta aquí un archivo .chaosfilm."
   },
   "projectShell": {

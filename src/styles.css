@@ -437,12 +437,6 @@ strong {
   overflow-wrap: anywhere;
 }
 
-.header-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .content-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -11021,10 +11015,6 @@ html[lang="ko"] select {
   min-width: 0;
 }
 
-.voice-studio__title h2 {
-  margin: 0;
-}
-
 .voice-studio__links .secondary-button {
   display: inline-flex;
   align-items: center;
@@ -14163,9 +14153,6 @@ button.licence-chip:focus-visible {
   gap: 6px 12px;
   min-width: 0;
 }
-.music-studio__title h2 {
-  margin: 0;
-}
 .music-studio__status {
   display: flex;
   flex-wrap: wrap;
@@ -16927,10 +16914,6 @@ select.music-library__select {
   font-size: 0.85rem;
   white-space: nowrap;
 }
-.workspace-header--compact {
-  padding-bottom: 0;
-}
-
 .voice-models__sizes {
   margin-left: auto;
   padding: 0;

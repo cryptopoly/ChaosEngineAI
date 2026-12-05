@@ -268,7 +268,6 @@ export function BenchmarkRunTab({
   return (
     <div className="content-grid">
       <Panel
-        title={t("panels.runBenchmark", { defaultValue: "Run Benchmark" })}
         subtitle={t("panels.runBenchmarkSubtitle", {
           defaultValue: "Launch a consistent benchmark run and see how this profile performs.",
         })}

@@ -205,14 +205,11 @@
     "useEnglish": "Use English"
   },
   "panels": {
-    "mlxConversion": "Conversão MLX",
     "mlxConversionSubtitle": "Prepare uma fonte local, compare estatísticas antes e depois, então converta para uma saída pronta para MLX.",
     "selectSourceModel": "Selecionar modelo de origem",
     "discoverModels": "Descobrir modelos",
-    "runBenchmark": "Executar benchmark",
     "runBenchmarkSubtitle": "Inicie uma execução de benchmark consistente e veja como este perfil se comporta.",
     "selectBenchmarkModel": "Selecionar modelo de benchmark",
-    "benchmarkHistory": "Histórico de benchmarks",
     "loraAdapters": "Adaptadores LoRA",
     "loraAdaptersFound": "{count, plural, one {# adaptador encontrado} other {# adaptadores encontrados}}",
     "editTemplate": "Editar modelo",
@@ -275,7 +272,7 @@
     "settings": {
       "port": "Porta",
       "lanAccess": "Acesso pela LAN",
-      "requireApiAuthTooltip": "Desative para permitir que clientes externos (OpenWebUI, curl, outros apps) acessem /api e /v1 sem token bearer. Mantenha ativado para uso somente local.",
+      "requireApiAuthTooltip": "Desative para permitir que clientes externos (uma interface de chat web, curl, outros apps) acessem /api e /v1 sem token bearer. Mantenha ativado para uso somente local.",
       "requireApiToken": "Exigir token da API",
       "save": "Salvar"
     },
@@ -1090,7 +1087,7 @@
     },
     "agentAccess": {
       "title": "Acesso de agentes",
-      "subtitle": "Permita que um agente de IA (Claude Code, Cursor e outros) crie aqui imagens, vídeo, voz e transcrições.",
+      "subtitle": "Permita que um agente de IA (um assistente de programação ou outro cliente MCP) crie aqui imagens, vídeo, voz e transcrições.",
       "switch": "Permitir que agentes usem o ChaosEngineAI",
       "hint": "Desativado por padrão. Os agentes executam um trabalho por vez, somente neste computador, e precisam do token abaixo. Eles só podem usar modelos que você já baixou.",
       "claudeCode": "Claude Code",

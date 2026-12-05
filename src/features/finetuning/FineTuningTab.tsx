@@ -99,7 +99,6 @@ export function FineTuningTab({ backendOnline }: FineTuningTabProps) {
       </Panel>
 
       <Panel
-        title={t("tabs.fineTuning")}
         subtitle={trainingStatus && trainingStatus !== "idle" ? trainingStatus : t("fineTuning.notAvailable", { defaultValue: "Not available in this version" })}
       >
         <div style={{ padding: 24, textAlign: "center" }}>

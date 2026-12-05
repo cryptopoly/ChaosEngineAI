@@ -131,13 +131,13 @@ async function shot(page: Page, name: string) {
 test("Benchmarks, empty: no latest-run card, History says there are no runs", async ({ page }) => {
   await mockWorkspace(page, []);
   await goTo(page, "Benchmarks", "Run");
-  await expect(page.getByRole("heading", { name: "Run Benchmark" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Benchmarks" })).toBeVisible();
   await expect(page.getByText("No benchmark runs yet.")).toBeVisible();
   await expect(page.locator(".benchmark-last-run-card")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Run benchmark/ })).toBeEnabled();
 
   await openTab(page, "Benchmarks", "History");
-  await expect(page.getByRole("heading", { name: "Benchmark History" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "History" })).toBeVisible();
   await expect(page.getByText("0 runs")).toBeVisible();
   await expect(page.locator(".benchmark-history-list button")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Swap" })).toBeDisabled();
@@ -479,7 +479,7 @@ test("Benchmarks at 375 px: Run and History have no sideways scroll", async ({ p
   await page.setViewportSize({ width: 375, height: 800 });
   await mockWorkspace(page, [ACCURACY, SPEED_NEW, SPEED_GGUF, SPEED_OLD]);
   await goTo(page, "Benchmarks", "Run");
-  await expect(page.getByRole("heading", { name: "Run Benchmark" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Benchmarks" })).toBeVisible();
   await noSidewaysScroll(page);
   // The model card sits above the mode fields at this width (it was squeezed into a 30 px column beside them).
   const card = await page.locator(".benchmark-run-header-grid .model-selected-card").boundingBox();
@@ -491,7 +491,7 @@ test("Benchmarks at 375 px: Run and History have no sideways scroll", async ({ p
   await expect(runButton).toBeVisible();
   await shot(page, "27-benchmark-run-375");
   await openTab(page, "Benchmarks", "History");
-  await expect(page.getByRole("heading", { name: "Benchmark History" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "History" })).toBeVisible();
   await noSidewaysScroll(page);
   await shot(page, "27-benchmark-history-375");
 });
@@ -501,7 +501,7 @@ test("Benchmarks at 375 px: Run and History have no sideways scroll", async ({ p
 test("Conversion, empty: nothing to convert until a source is picked", async ({ page }) => {
   await mockWorkspace(page, []);
   await goTo(page, "Tools", "Conversion");
-  await expect(page.getByRole("heading", { name: "MLX Conversion" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Conversion" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Select a model to convert..." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Convert to MLX" })).toBeDisabled();
   // With no source there is nothing to project: no tok/s figure, no KV-cache panel, no cache size.
@@ -734,7 +734,7 @@ test("Conversion at 375 px: no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await mockWorkspace(page, []);
   await goTo(page, "Tools", "Conversion");
-  await expect(page.getByRole("heading", { name: "MLX Conversion" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Conversion" })).toBeVisible();
   await noSidewaysScroll(page);
   await shot(page, "27-conversion-375");
 });

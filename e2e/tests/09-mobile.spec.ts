@@ -99,7 +99,7 @@ test("375 px: Music Studio and Voice Library", async ({ page }) => {
   await expect(page.getByText("ACE-Step 1.5 turbo")).toBeVisible();
   await look(page, "music-studio");
   await openTab(page, "Voice", "Library");
-  await expect(page.locator("section").getByRole("heading", { name: "Voice Library" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Voice Library" })).toBeVisible();
   await look(page, "voice-library");
 });
 

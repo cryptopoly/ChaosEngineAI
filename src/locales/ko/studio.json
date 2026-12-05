@@ -1,6 +1,5 @@
 {
   "image": {
-    "title": "이미지 스튜디오",
     "subtitle": "모델을 선택하고 프롬프트하고 저장된 출력을 반복하세요",
     "savedOutputsLabel": "저장된 출력",
     "promptPanelTitle": "프롬프트",
@@ -72,7 +71,6 @@
     }
   },
   "video": {
-    "title": "비디오 스튜디오",
     "prompt": "프롬프트",
     "negativePrompt": "네거티브 프롬프트",
     "duration": "재생 시간",
@@ -696,7 +694,6 @@
     "models": {
       "downloaded": "다운로드됨",
       "download": "다운로드",
-      "title": "음성",
       "ttsTitle": "음성 모델",
       "ttsNone": "표시할 음성 모델이 없습니다.",
       "cost": {
@@ -1116,7 +1113,6 @@
       "all": "전체",
       "transcripts": "받아쓰기",
       "speechFilter": "음성",
-      "title": "음성 라이브러리",
       "subtitle": "이 컴퓨터에 보관된 받아쓰기와 음성",
       "search": "제목과 본문 검색",
       "filter": "보기",
@@ -1501,7 +1497,21 @@
   "disclosure": {
     "options": "옵션",
     "expert": "전문가",
-    "defaults": "모델 기본값"
+    "defaults": "모델 기본값",
+    "changed": null,
+    "reset": null,
+    "resetLabel": null
+  },
+  "statusLine": {
+    "ready": null,
+    "loadsOnFirstRun": null,
+    "notInstalled": null,
+    "details": null,
+    "detailsTitle": null
+  },
+  "resultArea": {
+    "recent": null,
+    "openGallery": null
   },
   "preset": {
     "custom": "사용자 지정",
@@ -1669,7 +1679,6 @@
       "loaded": "로드됨",
       "notInstalled": "미설치"
     },
-    "title": "음악 스튜디오",
     "studioMode": {
       "label": "음악 또는 효과음",
       "music": "음악",
@@ -2792,8 +2801,7 @@
       "newest": "최신순",
       "oldest": "오래된 순"
     },
-    "subtitle": "{tracks, plural, other {트랙 #개}} · {sounds, plural, other {사운드 #개}} · 디스크 {size}",
-    "title": "음악 라이브러리"
+    "subtitle": "{tracks, plural, other {트랙 #개}} · {sounds, plural, other {사운드 #개}} · 디스크 {size}"
   },
   "musicModels": {
     "action": {
@@ -2868,7 +2876,6 @@
       "status": "상태",
       "statusSummary": "설치된 것 먼저"
     },
-    "title": "음악 모델",
     "unavailable": "음악 기능은 Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다.",
     "sounds": {
       "pack": {
@@ -3017,7 +3024,6 @@
       "name": "이름"
     },
     "sortLabel": "정렬",
-    "title": "프로젝트",
     "dropHint": "또는 .chaosfilm 파일을 여기에 놓으세요."
   },
   "projectShell": {

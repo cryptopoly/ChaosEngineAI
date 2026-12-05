@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { openApp } from "./helpers";
 
-// Project dropdown in the Image gallery toolbar. Outputs are mocked at the API edge so no
+// Project dropdown in the Image gallery's Filters menu (D0180). Outputs are mocked at the API edge so no
 // model or generated image is needed; nine projects so the search box appears (SEARCH_FROM = 8).
 
 function output(i: number, project: { id: string; name: string } | null) {
@@ -36,6 +36,7 @@ async function openGallery(page: Page) {
   await openApp(page);
   await page.locator(".nav-group-header", { hasText: "Images" }).click();
   await page.locator(".nav-child-button", { hasText: "Gallery" }).click();
+  await page.locator(".gallery-toolbar").getByRole("button", { name: /^Filters/ }).click();
   await expect(page.getByRole("button", { name: /Project/ }).first()).toBeVisible();
 }
 

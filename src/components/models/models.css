@@ -85,6 +85,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Chips saying what a model makes wrap instead of being cut. */
+.models-table .media-model-name small.models-card__purpose--chips {
+  white-space: normal;
+}
+/* The one-line purpose must not set the table's smallest width. */
+.models-table .media-model-rows,
+.models-table .media-model-row-wrap {
+  min-width: 0;
+}
+.models-table .media-model-row > .media-model-name {
+  min-width: 0;
+  max-width: 100%;
+}
 .models-card__purpose .badge {
   vertical-align: baseline;
 }
@@ -143,6 +156,7 @@
   }
   .models-table .media-model-row > .media-model-actions {
     flex: 1 1 100%;
+    flex-wrap: wrap;
     justify-content: flex-start;
   }
 }

@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { goTo } from "./helpers";
+import { goTo, rowMenuItem } from "./helpers";
 import { ADA, mockVoiceApi } from "./voiceMocks";
 
 // D-73 voice makeover: Delete on a speech model (confirm names the model and size, a refusal is shown), the Change
@@ -61,7 +61,7 @@ for (const phone of [false, true]) {
         asked = dialog.message();
         void dialog.accept();
       });
-      await row.getByRole("button", { name: "Delete model" }).click();
+      await (await rowMenuItem(row, "Delete model")).click();
       await expect.poll(() => asked).toContain("Delete Qwen3-TTS 1.7B CustomVoice (3.08 GB)");
       expect(asked).toContain("Kept: mock/shared-tokenizer, still used by Qwen3-TTS 0.6B Base.");
       expect(asked).toContain("Cloned voices and Library items stay.");

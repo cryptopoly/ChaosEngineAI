@@ -56,8 +56,11 @@ function still(i: number, tagged: boolean) {
   };
 }
 
+/** The Project filter is in the library's Filters menu (D0180). */
 async function pickProject(page: Page, name: string | RegExp) {
-  await page.locator(".project-filter__button").click();
+  const trigger = page.locator(".project-filter__button");
+  if (!(await trigger.isVisible())) await page.locator(".gallery-toolbar").getByRole("button", { name: /^Filters/ }).click();
+  await trigger.click();
   await page.getByRole("listbox", { name: "Project" }).getByRole("option", { name }).click();
 }
 
@@ -69,7 +72,7 @@ test("Video gallery: project filter, badge, header counts and Open in Storyboard
   await page.route("**/api/images/outputs", (route) => route.fulfill({ json: { outputs: [still(1, true)] } }));
   await goTo(page, "Video", "Gallery");
 
-  const cards = page.locator(".image-gallery-grid > *");
+  const cards = page.locator(".gallery-grid > *");
   await expect(cards).toHaveCount(3);
   await expect(page.locator(".project-header")).toHaveCount(0);
   await expect(page.locator(".project-card-badge")).toHaveCount(2);
@@ -154,6 +157,7 @@ test("Music and Audio library: All / Music / Sound effects filter, counts and se
   const cards = page.locator(".music-library__item");
   const kinds = page.getByRole("group", { name: "Show" });
   await expect(cards).toHaveCount(3);
+  await page.locator(".gallery-toolbar").getByRole("button", { name: /^Filters/ }).click();
   await expect(kinds.getByRole("button", { name: "All (3)" })).toHaveAttribute("aria-pressed", "true");
   await expect(kinds.getByRole("button", { name: "Music (1)" })).toBeVisible();
 

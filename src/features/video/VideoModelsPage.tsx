@@ -21,7 +21,7 @@ import type { TabRequest } from "../../constants/tabRedirects";
 import { ModelActionIcon, StatusIcon } from "../../components/ModelActionIcons";
 import { InstallLogPanel } from "../../components/InstallLogPanel";
 import { SlowRowChip, SlowRowNote } from "../../components/SlowRowNote";
-import { LicenceNote } from "../../components/LicenceChip";
+import { LicenceNote, TerritoryChip } from "../../components/LicenceChip";
 import { TerritoryGateNotice } from "../../components/TerritoryGateNotice";
 import { slowAlternativeName as slowAlternativeNameFor, slowRowInfo } from "../../utils/slowRows";
 import {
@@ -397,8 +397,9 @@ export function VideoModelsPage({
 
     // What state the row is in stays on the row; the tags above go to the expanded row.
     const notices =
-      entry.trackedOnly || slow ? (
+      entry.trackedOnly || slow || variant.licence?.territoryRestricted ? (
         <>
+          <TerritoryChip licence={variant.licence} />
           {entry.trackedOnly ? (
             <span className="badge muted" title={trackedOnlyTitle}>
               {t("imageDiscover.trackedOnly.badge", { defaultValue: "Watching upstream" })}

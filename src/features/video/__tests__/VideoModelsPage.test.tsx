@@ -122,8 +122,9 @@ describe("VideoModelsPage", () => {
     const markup = render({ catalog: [makeVideoFamily({ id: "minimax-h3", name: "MiniMax H3" }, [h3])] });
     const row = rowMarkup(markup, h3.id);
     expect(row).toContain("MiniMax H3");
-    // The licence chip is in the expanded row (D0179).
-    expect(row).not.toContain(">Territory-limited<");
+    // The mark stays on the row; the licence line itself is in the expanded row (D0179).
+    expect(row).toContain(">Territory-limited<");
+    expect(row).not.toContain("MiniMax H3 Community License");
     // The notice fetches its status after mount; before that it renders nothing.
     expect(markup).not.toContain("Models with territory limits");
   });

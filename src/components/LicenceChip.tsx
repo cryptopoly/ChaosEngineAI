@@ -69,6 +69,18 @@ export interface LicenceNoteProps {
   onOpenLink?: (url: string) => void;
 }
 
+/** The "Territory-limited" mark alone, for a Models row whose full licence line is in the expanded row
+ * (D0179): where a model may be used is a state of the row, so it stays in view. Nothing for other licences. */
+export function TerritoryChip({ licence }: { licence: ModelLicence | null | undefined }) {
+  const { t } = useTranslation("studio");
+  if (!licence?.territoryRestricted) return null;
+  return (
+    <span className="licence-chip licence-chip--gated" title={licence.summary}>
+      <span className="licence-chip__gated">{t("territoryGate.chip", { defaultValue: "Territory-limited" })}</span>
+    </span>
+  );
+}
+
 /**
  * The licence on a model card (D0135): the licence's own name as a link to its text, then what it means for
  * commercial use in plain words, and "Gated" when the repo needs a Hugging Face accept. The name stays English;

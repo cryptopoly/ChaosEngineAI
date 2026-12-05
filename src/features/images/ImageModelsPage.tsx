@@ -15,7 +15,7 @@ import type { ImageModelFamily, ImageModelVariant } from "../../types";
 import type { DiscoverSort, ImageDiscoverAccessFilter, ImageDiscoverTaskFilter } from "../../types/image";
 import type { NativeBackendStatus } from "../../types/server";
 import type { TabRequest } from "../../constants/tabRedirects";
-import { LicenceNote } from "../../components/LicenceChip";
+import { LicenceNote, TerritoryChip } from "../../components/LicenceChip";
 import { TerritoryGateNotice } from "../../components/TerritoryGateNotice";
 import {
   AcceleratorPills,
@@ -328,11 +328,17 @@ export function ImageModelsPage({
       </>
     );
 
-    const notices = entry.trackedOnly ? (
-      <span className="badge muted" title={trackedOnlyTitle}>
-        {t("imageDiscover.trackedOnly.badge", { defaultValue: "Watching upstream" })}
-      </span>
-    ) : null;
+    const notices =
+      entry.trackedOnly || variant.licence?.territoryRestricted ? (
+        <>
+          <TerritoryChip licence={variant.licence} />
+          {entry.trackedOnly ? (
+            <span className="badge muted" title={trackedOnlyTitle}>
+              {t("imageDiscover.trackedOnly.badge", { defaultValue: "Watching upstream" })}
+            </span>
+          ) : null}
+        </>
+      ) : null;
 
     const cells = [
       <>{entry.provider}</>,

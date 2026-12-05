@@ -133,7 +133,10 @@ export function ModelCard({
             {entry.bestFit ? <BestFitRibbon title={bestFitTitle} /> : null}
           </div>
           {purposeNode ? (
-            <small className="models-card__purpose" title={typeof purposeNode === "string" ? purposeNode : undefined}>
+            <small
+              className={`models-card__purpose${typeof purposeNode === "string" ? "" : " models-card__purpose--chips"}`}
+              title={typeof purposeNode === "string" ? purposeNode : undefined}
+            >
               {purposeNode}
             </small>
           ) : null}

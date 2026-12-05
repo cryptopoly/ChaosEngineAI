@@ -114,7 +114,7 @@ test("read-aloud sends the preset chat voice and shows the fallback note; Call i
   await page.keyboard.press("Escape");
   await expect(popover).toHaveCount(0);
 
-  await page.locator(".composer textarea").fill("Tell me something");
+  await page.locator(".composer-input-wrap textarea").fill("Tell me something");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.waitForFunction(() => Boolean((window as unknown as { __push?: unknown }).__push));
   const payload = await page.evaluate(() => (window as unknown as { __payload: Record<string, unknown> }).__payload);

@@ -39,7 +39,7 @@ test("Chat: Select Model is a dialog; Tab stays inside, Escape closes it and foc
   await openApp(page);
   await openTab(page, "Chat", "Chat");
   // The button reads "Select Model", or the thread's model when an earlier spec left a thread with one.
-  const opener = page.locator(".thread-toolbar-actions > button.secondary-button").first();
+  const opener = page.locator(".composer .composer-model__button");
   await opener.click();
   const dialog = page.getByRole("dialog", { name: "Select Model" });
   await expect(dialog).toBeVisible();

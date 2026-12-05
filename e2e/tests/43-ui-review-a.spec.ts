@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { goTo, openTab } from "./helpers";
+import { goTo, openChatSettings, openTab } from "./helpers";
 
 // UI/UX review of 2026-11-20 (docs/review/ui-ux-v0100-a, FU-450, FU-453, FU-455): small defects found on the Chat
 // and Chat Models pages. No model runs: where one is needed the workspace answer says it is loaded.
@@ -53,7 +53,7 @@ test("first run: no Ready badge, the picker names the empty library, the Models 
   });
   await goTo(page, "Chat", "Chat");
   await expect(page.getByRole("button", { name: "Select Model" })).toBeVisible();
-  await expect(page.locator(".badge.success", { hasText: "Ready" })).toHaveCount(0);
+  await expect(page.locator(".composer-model__dot--ready")).toHaveCount(0);
   await page.getByRole("button", { name: "Select Model" }).click();
   const picker = page.getByRole("dialog", { name: "Select Model" });
   await expect(picker.locator(".model-select-empty")).toContainText("No chat models downloaded yet.");
@@ -88,6 +88,7 @@ for (const width of [1280, 1100]) {
     await page.setViewportSize({ width, height: 800 });
     await mockLoaded(page);
     await goTo(page, "Chat", "Chat");
+    await openChatSettings(page);
     await page.getByRole("switch", { name: "Studio" }).click();
     await page.locator(".composer .keep-going__toggle").click();
     const panel = page.locator(".keep-going-panel");
@@ -98,7 +99,10 @@ for (const width of [1280, 1100]) {
     const scrolled = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("main, main *")].filter((el) => el.scrollLeft > 0).length);
     expect(scrolled).toBe(0);
+    // Escape closes the panel, gives focus back to its button and leaves Settings open.
     await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(page.locator(".composer .keep-going__toggle")).toBeFocused();
     // Leave the remembered Studio switch as the other specs expect it.
     await page.getByRole("switch", { name: "Studio ON" }).click();
   });

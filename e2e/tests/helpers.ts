@@ -46,6 +46,13 @@ export async function openTab(page: Page, group: string, child: string): Promise
   await nav.locator(".nav-child-button", { hasText: new RegExp(`^${child}$`) }).click();
 }
 
+/** Opens the Chat composer's Settings popover (Tools, Studio, Skills, Keep going, Prompts, temperature, samplers, KV cache). */
+export async function openChatSettings(page: Page): Promise<void> {
+  const button = page.locator(".composer .chat-settings__button");
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+  await expect(page.getByRole("dialog", { name: "Chat settings" })).toBeVisible();
+}
+
 /** Turns on Settings > "Show experimental tabs" before the page loads, keeping the other sidebar preferences. */
 export async function showExperimentalTabs(page: Page): Promise<void> {
   await page.addInitScript(() => {

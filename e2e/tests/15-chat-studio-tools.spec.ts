@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { goTo, openTab, SHOTS_DIR } from "./helpers";
+import { goTo, openChatSettings, openTab, SHOTS_DIR } from "./helpers";
 
 // D-60: studio tools in Chat. No model runs: the workspace says a tool-capable model is loaded, the chat
 // stream is a scripted stream the test feeds event by event (a page-side fetch wrapper), and the plan
@@ -94,11 +94,12 @@ async function startStudioTurn(page: Page, plan: typeof PLAN = PLAN) {
   const workspace = await mockLoadedModel(page);
   const decisions = await mockJobs(page);
   await goTo(page, "Chat", "Chat");
+  await openChatSettings(page);
   const studio = page.getByRole("switch", { name: "Studio" });
   await expect(studio).toHaveAttribute("aria-checked", "false");
   await studio.click();
   await expect(page.getByRole("switch", { name: "Studio ON" })).toHaveAttribute("aria-checked", "true");
-  await page.locator(".composer textarea").fill("Make two posters for a flower shop");
+  await page.locator(".composer-input-wrap textarea").fill("Make two posters for a flower shop");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.waitForFunction(() => Boolean((window as unknown as { __studioPush?: unknown }).__studioPush));
   const payload = await page.evaluate(() => (window as unknown as { __studioPayload: Record<string, unknown> }).__studioPayload);
@@ -170,6 +171,8 @@ test("Studio switch: approve a 2-image plan, the jobs run and show their images"
   await page.reload();
   await page.locator("aside.sidebar").waitFor();
   await openTab(page, "Chat", "Chat");
+  await expect(page.locator(".composer .chat-settings__changed")).toHaveText("1 changed");
+  await openChatSettings(page);
   await expect(page.getByRole("switch", { name: "Studio ON" })).toHaveAttribute("aria-checked", "true");
 });
 

@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { API_BASE, TOKEN, goTo, openApp, primaryNav, SHOTS_DIR } from "./helpers";
+import { API_BASE, TOKEN, goTo, openApp, openChatSettings, primaryNav, SHOTS_DIR } from "./helpers";
 
 // D-87: the prompt library lives in Chat (a Prompts panel beside the composer) and the Plugins feature is gone.
 // Runs against the run's own backend (throwaway HOME), so the real prompt store answers; no model runs. Chat is
@@ -63,10 +63,15 @@ async function mockLoadedModel(page: Page) {
   await page.route("**/api/models/load", (route) => route.fulfill({ json: { runtime } }));
 }
 
+// D0177: the Prompts button sits in the composer's Settings popover.
 const trigger = (page: Page) => page.locator(".composer .chat-prompts__trigger");
+async function openPrompts(page: Page) {
+  await openChatSettings(page);
+  await trigger(page).click();
+}
 const panel = (page: Page) => page.getByRole("dialog", { name: "Prompts" });
 const rows = (page: Page) => panel(page).locator(".chat-prompts__row");
-const composerBox = (page: Page) => page.locator(".composer textarea");
+const composerBox = (page: Page) => page.locator(".composer-input-wrap textarea");
 
 async function sentPayload(page: Page, text: string): Promise<Record<string, unknown>> {
   await page.evaluate(() => { (window as unknown as { __promptPayload?: unknown }).__promptPayload = undefined; });
@@ -97,8 +102,9 @@ test("Prompts in Chat: browse, search, keyboard, create, use as system prompt, i
   await goTo(page, "Chat", "Chat");
   await removeTemplates(page);
 
+  await openChatSettings(page);
   await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
-  await trigger(page).click();
+  await openPrompts(page);
   await expect(trigger(page)).toHaveAttribute("aria-expanded", "true");
   await expect(rows(page)).toHaveCount(5);
   const search = panel(page).getByRole("searchbox", { name: "Search templates..." });
@@ -122,7 +128,7 @@ test("Prompts in Chat: browse, search, keyboard, create, use as system prompt, i
   await expect(trigger(page)).toBeFocused();
 
   // Nothing typed: "Save message as prompt" is off. New with no name is refused with a sentence; bad variables too.
-  await trigger(page).click();
+  await openPrompts(page);
   await expect(panel(page).getByRole("button", { name: "Save message as prompt" })).toBeDisabled();
   await panel(page).getByRole("button", { name: "New", exact: true }).click();
   await panel(page).getByRole("button", { name: "Save", exact: true }).click();
@@ -153,10 +159,12 @@ test("Prompts in Chat: browse, search, keyboard, create, use as system prompt, i
   await expect(inUse).toContainText("Answer only in Welsh. Keep quokkas in mind.");
   await expect(trigger(page)).toHaveClass(/chat-prompts__trigger--active/);
   await panel(page).getByRole("button", { name: "Close" }).click();
+  // The Settings button counts the system prompt in use.
+  await expect(page.locator(".composer .chat-settings__changed")).toHaveText("1 changed");
   expect((await sentPayload(page, "hello")).systemPrompt).toBe("Answer only in Welsh. Keep quokkas in mind.");
 
   // Stop using it: the next message has none.
-  await trigger(page).click();
+  await openPrompts(page);
   await panel(page).getByRole("button", { name: "Stop using it" }).click();
   await expect(panel(page).locator(".chat-prompts__in-use")).toHaveCount(0);
   await panel(page).getByRole("button", { name: "Close" }).click();
@@ -164,7 +172,7 @@ test("Prompts in Chat: browse, search, keyboard, create, use as system prompt, i
 
   // Search reads the prompt text; Insert puts the filled text into the composer after what is typed.
   await composerBox(page).fill("Please help.");
-  await trigger(page).click();
+  await openPrompts(page);
   await search.fill("quokka");
   await expect(rows(page)).toHaveCount(1);
   await search.fill("no-such-template-text");
@@ -177,10 +185,12 @@ test("Prompts in Chat: browse, search, keyboard, create, use as system prompt, i
   await expect(panel(page)).toHaveCount(0);
   await expect(composerBox(page)).toHaveValue("Please help.\n\nAnswer only in Basque. Keep quokkas in mind.");
   await expect(composerBox(page)).toBeFocused();
+  // Settings closed with it, so the message box is not covered.
+  await expect(page.getByRole("dialog", { name: "Chat settings" })).toHaveCount(0);
 
   // Save message as prompt starts from the typed message.
   await composerBox(page).fill(`${NAME} from message\nSecond line of the message.`);
-  await trigger(page).click();
+  await openPrompts(page);
   await panel(page).getByRole("button", { name: "Save message as prompt" }).click();
   await expect(panel(page).getByRole("textbox", { name: "Name", exact: true })).toHaveValue(`${NAME} from message`);
   await expect(panel(page).getByRole("textbox", { name: "Prompt", exact: true })).toHaveValue(`${NAME} from message\nSecond line of the message.`);
@@ -211,8 +221,7 @@ test("Prompts in Chat fits a 375 px window", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await mockLoadedModel(page);
   await goTo(page, "Chat", "Chat");
-  await trigger(page).scrollIntoViewIfNeeded();
-  await trigger(page).click();
+  await openPrompts(page);
   await expect(rows(page)).toHaveCount(5);
   const box = (await panel(page).boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
@@ -232,7 +241,7 @@ test("Prompts in Chat fits a 375 px window", async ({ page }) => {
 test("a failed load says so instead of looking empty", async ({ page }) => {
   await page.route("**/api/prompts", (route) => route.fulfill({ status: 500, json: { detail: "boom" } }));
   await goTo(page, "Chat", "Chat");
-  await trigger(page).click();
+  await openPrompts(page);
   await expect(panel(page).getByRole("alert")).toHaveText("The templates could not be loaded. Check that the backend is running.");
   await expect(panel(page)).not.toContainText("No templates yet.");
 });
@@ -248,6 +257,7 @@ test("old ids: a remembered Prompts page opens Chat, a request for Plugins opens
   });
   await openApp(page);
   await (await primaryNav(page)).locator(".nav-button", { hasText: /^Chat/ }).first().click();
+  await openChatSettings(page);
   await expect(trigger(page)).toBeVisible();
   // A studio card's "Open in Library" asks for a tab by id; an old id still lands somewhere real.
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("chaosengine:open-tab", { detail: "plugins" })));

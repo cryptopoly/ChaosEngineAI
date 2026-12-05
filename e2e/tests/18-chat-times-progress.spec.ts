@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { goTo, SHOTS_DIR } from "./helpers";
+import { goTo, openChatSettings, SHOTS_DIR } from "./helpers";
 
 // Times and long-job progress in Chat. No model runs: the workspace says a tool-capable model is loaded
 // and the chat stream is a scripted stream the test feeds event by event (as in spec 15). Covers: a running
@@ -60,8 +60,9 @@ test("a long wait shows start time, ticking elapsed time and the clip progress; 
   await scriptChatStream(page);
   const workspace = await mockLoadedModel(page);
   await goTo(page, "Chat", "Chat");
+  await openChatSettings(page);
   await page.getByRole("switch", { name: "Studio" }).click();
-  await page.locator(".composer textarea").fill("Make a 4 shot film");
+  await page.locator(".composer-input-wrap textarea").fill("Make a 4 shot film");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.waitForFunction(() => Boolean((window as unknown as { __push?: unknown }).__push));
   const payload = await page.evaluate(() => (window as unknown as { __payload: Record<string, unknown> }).__payload);

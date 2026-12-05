@@ -1,0 +1,121 @@
+/* Video Studio on the split Studio shell (UX declutter phase 3, D0173 to D0175). Only what the page adds to the
+   shared primitives in components/studio/studio.css: how it fills the window, the model bar, the one-row start
+   image, the tile rows and the clip in the result area. */
+
+/* The page is the notice (when another run is active) over the Studio, which takes the rest of the window. */
+.content-grid.video-studio-page {
+  display: flex;
+  flex-direction: column;
+}
+.video-studio {
+  flex: 1 1 auto;
+  align-self: stretch;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* ---- Model bar: picker, status line ---- */
+.video-studio__model {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.video-studio__picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted-strong);
+  font-size: 0.92rem;
+}
+.video-studio__warning {
+  color: var(--warning);
+}
+.video-studio__details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.video-runtime-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* What needs the user before a clip can be made: boxed like a callout, and gone when there is nothing. */
+.video-runtime-banner--actions {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.video-runtime-banner--actions:empty {
+  display: none;
+}
+
+/* ---- Start image in one row: label, the chosen picture, the two buttons ---- */
+.video-studio__start .input-image-picker {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.video-studio__start .input-image-picker > .eyebrow {
+  flex: 0 0 auto;
+}
+.video-studio__start .input-image-list {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.video-studio__start .input-image-gallery,
+.video-studio__start .input-image-picker > .error-text {
+  flex: 1 1 100%;
+}
+
+/* ---- Shape, size and length tiles ---- */
+.video-studio__tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.video-studio__tiles .preset-row {
+  margin: 0;
+  align-items: center;
+}
+.video-studio__length-note {
+  margin-left: 4px;
+}
+.video-studio__fit-note {
+  margin: 0;
+}
+
+/* ---- More options ---- */
+.video-studio__seed-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.video-studio__seed {
+  max-width: 200px;
+}
+
+/* ---- The clip in the result area ---- */
+.video-studio .studio-shell__results {
+  min-width: 0;
+}
+.video-studio__clip-wait {
+  margin: 0;
+  padding: 48px 16px;
+  text-align: center;
+}
+.video-studio__thumb-wait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--panel-raised, rgba(255, 255, 255, 0.04));
+}
+/* A small clip grows to the stage instead of sitting in the middle of it. */
+.video-studio .studio-result__media > video {
+  width: 100%;
+  height: 100%;
+}

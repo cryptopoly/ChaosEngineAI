@@ -72,6 +72,13 @@ export interface VideoStudioRuntimeBannerProps {
   nativeBackends?: NativeBackendStatus;
   /** Host description; the CUDA boosters hide on hosts without an NVIDIA GPU. */
   hostSystem?: Pick<SystemStats, "platform" | "arch" | "gpuVramTotalGb">;
+  /**
+   * Which part to render. "all" (default) is the whole banner. The Studio page splits it: "actions"
+   * is only what needs the user before a clip can be made (an install, a restart), shown on the page
+   * and empty when nothing is needed; "facts" is the message, the chips and the optional upgrades,
+   * shown behind the status line's Details. The boosters are in neither: the page lists them under Expert.
+   */
+  section?: "all" | "facts" | "actions";
 }
 
 
@@ -114,10 +121,13 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
     selectedVideoVariant,
     nativeBackends,
     hostSystem,
+    section = "all",
   } = props;
+  const facts = section !== "actions";
+  const actions = section !== "facts";
 
   return (
-    <div className="callout image-callout image-runtime-callout compact">
+    <div className={section === "all" ? "callout image-callout image-runtime-callout compact" : `video-runtime-banner video-runtime-banner--${section}`}>
       {/* torchInstallWarning is the loudest signal — when the installed
         * torch wheel doesn't match the host accelerator (e.g. +cpu wheel
         * on a CUDA box) generation silently runs on CPU at a fraction of
@@ -129,7 +139,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
         * single-banner pattern (post-install restart prompt /
         * GPU acceleration warning / nothing). Keeps the panel
         * uncluttered by never stacking two banners. */}
-      {cudaTorchResult?.ok && cudaTorchResult.requiresRestart ? (
+      {!actions ? null : cudaTorchResult?.ok && cudaTorchResult.requiresRestart ? (
         <div className="callout" style={{ marginBottom: "0.6rem" }}>
           <strong>{t("videoStudioRuntimeBanner.cudaTorchInstalledHeading", { defaultValue: "CUDA torch installed." })}</strong>{" "}
           {t("videoStudioRuntimeBanner.cudaTorchRestartIntro", {
@@ -175,8 +185,8 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
           ) : null}
         </div>
       ) : null}
-      <p>{videoRuntimeStatus.message}</p>
-      <div className="chip-row">
+      {facts ? <p>{videoRuntimeStatus.message}</p> : null}
+      {facts ? <div className="chip-row">
         <span className={`badge ${videoRuntimeStatus.realGenerationAvailable ? "success" : "warning"}`}>
           {videoRuntimeStatus.realGenerationAvailable
             ? t("videoStudioRuntimeBanner.realEngineReady", { defaultValue: "Real engine ready" })
@@ -274,11 +284,11 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
           && isMlxVideoVariant ? (
           <span className="badge accent">{t("videoStudioRuntimeBanner.mlxVideoEngineChip", { defaultValue: "Engine: mlx-video" })}</span>
         ) : null}
-      </div>
+      </div> : null}
       {/* Torch upgrade nudge — same self-contained pill as in Image
         * Studio. Only renders when real generation is working AND the
         * pip index serves a newer wheel than the one on disk. */}
-      {videoRuntimeStatus.realGenerationAvailable ? (
+      {facts && videoRuntimeStatus.realGenerationAvailable ? (
         <TorchUpgradePill
           backendOnline={backendOnline}
           onRestartBackend={onRestartServer}
@@ -289,14 +299,14 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
         * Same shape as Image Studio's boosters section. Renders nothing
         * when the variant has no applicable accelerators (e.g. SD-class
         * UNet repos, non-DiT video) — the section folds away. */}
-      {videoRuntimeStatus.realGenerationAvailable ? (
+      {section === "all" && videoRuntimeStatus.realGenerationAvailable ? (
         <MediaStudioBoosters
           selectedVariant={selectedVideoVariant ?? null}
           nativeBackends={nativeBackends}
           hostSystem={hostSystem}
         />
       ) : null}
-      {isLongLiveVariant && longLiveStatus && !longLiveStatus.realGenerationAvailable ? (
+      {actions && isLongLiveVariant && longLiveStatus && !longLiveStatus.realGenerationAvailable ? (
         <div className="image-runtime-actions">
           <p className="muted-text">
             {longLiveStatus.message}{" "}
@@ -327,7 +337,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
         * probe reports the package missing. Once installed the chip
         * flips to the scaffold state and the button hides; the
         * generate path itself lands with FU-009. */}
-      {mlxVideoMissing ? (
+      {actions && mlxVideoMissing ? (
         <div className="image-runtime-actions">
           <p className="muted-text">
             {mlxVideoStatus?.message ?? t("videoStudioRuntimeBanner.mlxVideoMissingFallback", { defaultValue: "mlx-video not installed." })}{" "}
@@ -353,12 +363,12 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
         * Apple Silicon. Shows a "Ready" chip if the converted MLX
         * dir is already on disk, an "Install" button otherwise.
         * Self-contained component — owns its own polling. */}
-      {isWanRepo && isAppleSiliconHost && !mlxVideoMissing ? (
+      {facts && isWanRepo && isAppleSiliconHost && !mlxVideoMissing ? (
         <WanRuntimeInstaller repo={selectedRepo} />
       ) : null}
       {/* The GPU runtime install brings these packages too: no second pip run into the same folder while it
         * runs, or before the restart that loads what it installed, and no separate offer before it is installed. */}
-      {mp4EncoderMissing && videoRuntimeStatus.realGenerationAvailable && !installingGpuRuntime && !gpuBundleRestartRequired ? (
+      {actions && mp4EncoderMissing && videoRuntimeStatus.realGenerationAvailable && !installingGpuRuntime && !gpuBundleRestartRequired ? (
         <div className="image-runtime-actions">
           <p className="muted-text">
             {t("videoStudioRuntimeBanner.mp4EncoderPrompt", {
@@ -378,7 +388,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
           </button>
         </div>
       ) : null}
-      {missingTokenizerDeps.length > 0 && videoRuntimeStatus.realGenerationAvailable && !installingGpuRuntime && !gpuBundleRestartRequired ? (
+      {actions && missingTokenizerDeps.length > 0 && videoRuntimeStatus.realGenerationAvailable && !installingGpuRuntime && !gpuBundleRestartRequired ? (
         <div className="image-runtime-actions">
           <p className="muted-text">
             {t("videoStudioRuntimeBanner.tokenizerDepsIntro", {
@@ -405,7 +415,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
           </button>
         </div>
       ) : null}
-      {gpuBundleRestartRequired && gpuBundleJob ? (
+      {!actions ? null : gpuBundleRestartRequired && gpuBundleJob ? (
         <>
           <div className="image-runtime-actions">
             <p className="muted-text">

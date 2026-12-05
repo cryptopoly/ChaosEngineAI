@@ -76,6 +76,7 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
     cudaTorchRawResult,
     handleInstallCudaTorch,
     handleOpenExternalUrl,
+    handleRevealPath,
   } = ctx;
   const {
     handleRestartServer,
@@ -170,6 +171,8 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
       onRefreshMlxVideoStatus={() => void videoState.refreshMlxVideoStatus()}
       onInstallMlxVideo={() => videoState.handleInstallMlxVideo()}
       gpuBundleJob={videoState.gpuBundleJob}
+      videoOutputs={videoState.videoOutputs}
+      onRevealPath={(path) => void handleRevealPath(path)}
     />
   );
 }

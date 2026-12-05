@@ -364,7 +364,19 @@
       "notInstalled": "{name} is not installed locally yet. Download it from Images > Models.",
       "runtimeNotReady": "Image runtime is not ready."
     },
-    "disabledHint": "Generate disabled: {reason}"
+    "disabledHint": "Generate disabled: {reason}",
+    "moreOptions": "More options",
+    "sizes": {
+      "needMemory": "Larger sizes need more memory than this computer has. They are under More options.",
+      "overLimit": "Larger sizes are above this model's size limit.",
+      "moreShapes": "More",
+      "fewerShapes": "Fewer",
+      "largerTitle": "Larger sizes (more memory than this computer has)"
+    },
+    "recommended": {
+      "inUse": "These are the settings recommended for this computer.",
+      "hint": "Recommended for this computer: {settings}"
+    }
   },
   "videoStudio": {
     "generateButton": "Generate video",

@@ -364,7 +364,19 @@
       "notInstalled": "{name} aún no está instalado en local. Descárgalo desde Imágenes > Modelos.",
       "runtimeNotReady": "El runtime de imagen no está listo."
     },
-    "disabledHint": "Generar desactivado: {reason}"
+    "disabledHint": "Generar desactivado: {reason}",
+    "moreOptions": null,
+    "sizes": {
+      "needMemory": null,
+      "overLimit": null,
+      "moreShapes": null,
+      "fewerShapes": null,
+      "largerTitle": null
+    },
+    "recommended": {
+      "inUse": null,
+      "hint": null
+    }
   },
   "videoStudio": {
     "generateButton": "Generar video",

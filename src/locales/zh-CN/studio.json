@@ -364,7 +364,19 @@
       "notInstalled": "{name} 尚未安装到本地。请在“图像 > 模型”中下载。",
       "runtimeNotReady": "图像运行时尚未就绪。"
     },
-    "disabledHint": "无法生成:{reason}"
+    "disabledHint": "无法生成:{reason}",
+    "moreOptions": null,
+    "sizes": {
+      "needMemory": null,
+      "overLimit": null,
+      "moreShapes": null,
+      "fewerShapes": null,
+      "largerTitle": null
+    },
+    "recommended": {
+      "inUse": null,
+      "hint": null
+    }
   },
   "videoStudio": {
     "generateButton": "生成视频",

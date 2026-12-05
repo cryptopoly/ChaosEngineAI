@@ -364,7 +364,19 @@
       "notInstalled": "{name} ещё не установлена локально. Скачайте её в разделе «Изображения» > «Модели».",
       "runtimeNotReady": "Среда выполнения изображений не готова."
     },
-    "disabledHint": "Генерация отключена: {reason}"
+    "disabledHint": "Генерация отключена: {reason}",
+    "moreOptions": null,
+    "sizes": {
+      "needMemory": null,
+      "overLimit": null,
+      "moreShapes": null,
+      "fewerShapes": null,
+      "largerTitle": null
+    },
+    "recommended": {
+      "inUse": null,
+      "hint": null
+    }
   },
   "videoStudio": {
     "generateButton": "Сгенерировать видео",

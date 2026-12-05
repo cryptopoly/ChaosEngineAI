@@ -364,7 +364,19 @@
       "notInstalled": "{name} はまだローカルにインストールされていません。画像 > モデルからダウンロードしてください。",
       "runtimeNotReady": "画像ランタイムの準備ができていません。"
     },
-    "disabledHint": "生成は無効です: {reason}"
+    "disabledHint": "生成は無効です: {reason}",
+    "moreOptions": null,
+    "sizes": {
+      "needMemory": null,
+      "overLimit": null,
+      "moreShapes": null,
+      "fewerShapes": null,
+      "largerTitle": null
+    },
+    "recommended": {
+      "inUse": null,
+      "hint": null
+    }
   },
   "videoStudio": {
     "generateButton": "動画を生成",

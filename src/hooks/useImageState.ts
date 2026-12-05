@@ -273,7 +273,8 @@ export function useImageState(
     imageDiscoverSearchQuery.length > 0;
 
   const imageOutputsNewestFirst = [...imageOutputs].sort((left, right) => imageArtifactTimestamp(right) - imageArtifactTimestamp(left));
-  const recentImageOutputs = imageOutputsNewestFirst.slice(0, 2);
+  // The Studio shows the newest large and the rest as a strip of thumbnails beside the Gallery tile.
+  const recentImageOutputs = imageOutputsNewestFirst.slice(0, 6);
 
   const imageGalleryModelOptions = Array.from(
     new Map(

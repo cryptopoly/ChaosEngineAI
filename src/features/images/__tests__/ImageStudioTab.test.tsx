@@ -123,11 +123,28 @@ describe("Image Studio loading feedback", () => {
   it("shows the busy label as a status right by the run estimate", () => {
     const html = render({ imageBusy: true, imageBusyLabel: "Loading FLUX…" });
     expect(html).toMatch(/<p class="busy-indicator" role="status"><span class="busy-dot"><\/span>Loading FLUX…<\/p>/);
-    expect(html.indexOf("Loading FLUX…")).toBeLessThan(html.indexOf('id="disclosure-options"'));
+    // in the pinned footer of the form column, after the cost strip
+    expect(html.indexOf("Loading FLUX…")).toBeGreaterThan(html.indexOf('class="studio-shell__estimate"'));
+    expect(html.indexOf("Loading FLUX…")).toBeLessThan(html.indexOf('class="studio-shell__results"'));
   });
 
-  it("badges a model that loads on the first generate", () => {
-    expect(render({ selectedImageWillLoadOnGenerate: true })).toContain("Loads On First Generate");
+  it("says on the one status line that the model loads on the first run, with its size", () => {
+    const html = render({ selectedImageWillLoadOnGenerate: true });
+    expect(html).toMatch(/role="status">Installed, loads on first run · [\d.]+ GB</);
+    expect(html).toContain(">Details</button>");
+    // the old runtime block and its chips are behind Details now
+    expect(html).not.toContain("Current Runtime");
+    expect(html).not.toContain("Real local generation available");
+  });
+
+  it("says Ready for a loaded model and Not installed for one that is not on disk", () => {
+    expect(render({ selectedImageLoaded: true })).toMatch(/role="status">Ready · /);
+    expect(render({}, { availableLocally: false })).toMatch(/role="status">Not installed · /);
+  });
+
+  it("keeps the engine banner in view when it has something to act on", () => {
+    const html = render({ imageRuntimeStatus: runtime({ realGenerationAvailable: false, message: "Install the GPU image runtime packages." }) });
+    expect(html).toContain("Install GPU runtime");
   });
 });
 
@@ -173,7 +190,7 @@ describe("Image Studio without a real model or runtime (D0166)", () => {
 describe("Image Studio controls moved into Options and Expert", () => {
   it("still has the controls, each under a disclosure", () => {
     const html = render({ imageUseRandomSeed: false, imageSeedInput: "7" });
-    for (const label of ["Options", "Expert", "Negative prompt", "Width", "Height", "Steps", "Guidance"]) {
+    for (const label of ["More options", "Expert", "Negative prompt", "Width", "Height", "Steps", "Guidance"]) {
       expect(html, label).toContain(label);
     }
     expect(html).toContain('id="disclosure-options"');
@@ -207,5 +224,116 @@ describe("Image Studio more actions", () => {
     expect(busy.find((item) => item.id === "load")?.disabled).toBe(true);
     expect(imageMenuItems(t, { ...base, realGenerationAvailable: false }, actions).map((item) => item.id)).toEqual(["model-card"]);
     expect(imageMenuItems(t, { ...base, selected: null }, actions)).toEqual([]);
+  });
+});
+
+describe("Image Studio layout (D0173)", () => {
+  it("puts the form, then the pinned cost strip with Generate, then the result", () => {
+    const html = render();
+    expect(html).toContain('class="studio-shell studio-shell--split" data-studio="image"');
+    const order = ["studio-shell__form-body", 'id="disclosure-expert"', 'class="studio-shell__estimate"', "Generate image", 'class="studio-shell__results"'];
+    const at = order.map((mark) => html.indexOf(mark));
+    expect(at.every((index) => index >= 0), String(at)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
+  it("leaves an unknown disk figure out of the cost strip", () => {
+    expect(render()).not.toContain("not estimated");
+  });
+
+  it("shows the newest image large with two buttons, the rest in the menu, and the way to the Gallery", () => {
+    const artifact = {
+      artifactId: "a1", modelId: "m", modelName: "FLUX.1 Schnell", prompt: "A lighthouse", width: 1024, height: 1024,
+      steps: 4, guidance: 1, seed: 7, durationSeconds: 6.8, previewUrl: "data:image/png;base64,AA==", createdAt: "2026-12-05T10:00:00Z",
+    } as unknown as ImageStudioTabProps["recentImageOutputs"][number];
+    const html = render({ recentImageOutputs: [artifact], imageOutputs: [artifact] });
+    expect(html).toContain("A lighthouse · FLUX.1 Schnell · 1024 x 1024 · 4 steps");
+    expect(html.match(/class="studio-result__actions">(.*?)<div class="action-menu"/)?.[1].match(/<button/g)).toHaveLength(2);
+    expect(html).toContain("Use Same Settings");
+    expect(html).toContain("Vary Seed");
+    expect(html).toContain("Open Gallery");
+  });
+});
+
+describe("Image Studio sizes (D0174)", () => {
+  const sizeIds = (html: string) => [...html.matchAll(/data-size="([\d.]+)"/g)].map((match) => match[1]);
+
+  it("offers five common shapes with the rest behind More", () => {
+    const html = render();
+    for (const shape of ["1:1", "3:2", "2:3", "16:9", "9:16"]) expect(html, shape).toContain(`>${shape}</button>`);
+    for (const shape of ["4:3", "3:4", "21:9"]) expect(html, shape).not.toContain(`>${shape}</button>`);
+    expect(html).toMatch(/aria-expanded="false">More<\/button>/);
+  });
+
+  it("shows a rare shape that is in use", () => {
+    expect(render({ imageWidth: 1152, imageHeight: 896 })).toContain(">4:3</button>");
+  });
+
+  it("does not offer a size above the model's limit, and says so once", () => {
+    const html = render({}, { maxSide: 1536 });
+    expect(sizeIds(html)).toEqual(["0.5", "1", "2"]);
+    expect(html.match(/Larger sizes are above this model/g)).toHaveLength(1);
+  });
+
+  it("moves sizes this computer has no memory for under More options, with one line saying so", () => {
+    const html = render({ imageRuntimeStatus: runtime({ deviceMemoryGb: 8 }) }, { sizeGb: 6 });
+    const firstRow = sizeIds(html.slice(0, html.indexOf('id="disclosure-options"')));
+    const underMore = sizeIds(html.slice(html.indexOf('data-group="larger-sizes"')));
+    expect(firstRow.length).toBeGreaterThan(0);
+    expect(underMore.length).toBeGreaterThan(0);
+    expect([...firstRow, ...underMore].sort()).toEqual(["0.5", "1", "2", "4", "8"]);
+    expect(html.match(/Larger sizes need more memory than this computer has/g)).toHaveLength(1);
+  });
+
+  it("keeps the normal sizes on the first row when the model alone is over the memory", () => {
+    const html = render(
+      { imageWidth: 2816, imageHeight: 2816, imageRuntimeStatus: runtime({ deviceMemoryGb: 8 }) },
+      { sizeGb: 9, runtimeFootprintGb: 9, runtimeFootprintCudaGb: 9 },
+    );
+    expect(sizeIds(html.slice(0, html.indexOf('id="disclosure-options"')))).toEqual(["0.5", "1", "2", "4", "8"]);
+    expect(html).not.toContain('data-group="larger-sizes"');
+    expect(html).not.toContain("Larger sizes need more memory");
+  });
+
+  it("puts the Random seed tick box beside its label", () => {
+    expect(render({})).toMatch(/<label class="check-row[^"]*"><input type="checkbox"[^>]*\/?><span>Random seed<\/span><\/label>/);
+  });
+});
+
+describe("Image Studio closed groups (D0175)", () => {
+  it("shows a summary and no changed mark at the defaults", () => {
+    const html = render({ imageSteps: 24, imageGuidance: 6, imageCfgDecay: false });
+    expect(html).toContain("Random seed");
+    expect(html).toContain("Model defaults");
+    expect(html).not.toContain("disclosure__changed");
+    expect(html).not.toContain("disclosure__reset");
+  });
+
+  it("counts what was changed in each group and offers Reset", () => {
+    const html = render({
+      imageBatchSize: 2, imageUseRandomSeed: false, imageSeedInput: "7", imageNegativePrompt: "blurry",
+      imageSteps: 30, imageGuidance: 6, imageCfgDecay: false,
+    });
+    expect(html).toContain('<span class="disclosure__changed">3 changed</span>');
+    expect(html).toContain('<span class="disclosure__changed">1 changed</span>');
+    expect(html).toContain("Reset More options to the model");
+    expect(html).toContain("Reset Expert to the model");
+  });
+
+  it("takes a distilled model's own steps as its default", () => {
+    const html = render({ imageSteps: 4, imageGuidance: 6, imageCfgDecay: false }, { defaultSteps: 4 });
+    expect(html).not.toContain("disclosure__changed");
+  });
+
+  it("shows steps and guidance once, with the recommendation as one line", () => {
+    const html = render({ imageSteps: 24, imageGuidance: 6 }, {
+      recommendedSettings: {
+        hardwareBucket: "cuda-24", basis: "estimated", settings: { steps: 28, guidance: 4 }, reasons: {},
+      } as unknown as ImageModelVariant["recommendedSettings"],
+    });
+    expect(html).toContain("Recommended for this computer: Steps 28 · Guidance 4");
+    expect(html).toContain("Apply recommended");
+    expect(html.match(/type="number" min="1" max="100"/g)).toHaveLength(1);
+    expect(html).not.toContain("Recommended for this machine");
   });
 });

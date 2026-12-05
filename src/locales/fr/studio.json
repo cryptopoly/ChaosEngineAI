@@ -3395,7 +3395,7 @@
     },
     "result": {
       "label": "Dernier agrandissement",
-      "empty": "Choisissez une vidéo et appuyez sur Agrandir. Le nouveau film s'affiche ici."
+      "empty": "Choisissez une vidéo et appuyez sur « Lancer l'agrandissement ». Le nouveau film s'affiche ici."
     },
     "chooseFirst": "Choisissez une vidéo pour commencer."
   },

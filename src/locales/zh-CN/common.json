@@ -655,7 +655,7 @@
     "ofMaxTokens": "上限 {max}",
     "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。",
     "expertContext": "上下文 {value}",
-    "expertMaxTokens": "最多 {value} 个词元"
+    "expertMaxTokens": "最多 {value} 个 token"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 次运行}}{filterSuffix}",

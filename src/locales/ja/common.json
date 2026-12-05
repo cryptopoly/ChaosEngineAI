@@ -21,7 +21,7 @@
     "videoGallery": "動画ギャラリー",
     "server": "サーバー",
     "benchmarks": "ベンチマーク",
-    "benchmarkHistory": null,
+    "benchmarkHistory": "ベンチマーク履歴",
     "conversion": "変換",
     "fineTuning": "ファインチューニング",
     "logs": "ログ",
@@ -65,7 +65,7 @@
     "conversion": "モデルを MLX 形式に変換",
     "fineTuning": "LoRA アダプターとトレーニング",
     "logs": "ランタイムイベント",
-    "settings": null,
+    "settings": "外観、フォルダー、キー、システムチェック",
     "voiceStudio": "話す、声を選ぶ、文字起こしをする",
     "voiceModels": "音声モデルと音声ランタイム",
     "voiceLibrary": "作成した文字起こしと音声",
@@ -654,8 +654,8 @@
     "statTokens": "生成トークン数",
     "ofMaxTokens": "上限 {max}",
     "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
-    "expertContext": null,
-    "expertMaxTokens": null
+    "expertContext": "コンテキスト {value}",
+    "expertMaxTokens": "最大 {value} トークン"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 件の実行}}{filterSuffix}",
@@ -789,9 +789,9 @@
     "adapterBase": "ベース:{value}",
     "adapterSize": "サイズ:{value} MB",
     "adapterCreated": "作成日:{value}",
-    "trainingTitle": null,
+    "trainingTitle": "トレーニング",
     "notAvailable": "このバージョンでは利用できません",
-    "notBuiltBody": null,
+    "notBuiltBody": "トレーニングはまだ実装されていません。このページはディスク上にあるアダプターを一覧表示するだけで、アダプターをモデルに適用することもまだできません。",
     "offline": "バックエンドがオフラインです。復旧するとアダプターが一覧表示されます。",
     "loadError": "アダプター一覧を読み込めませんでした: {message}"
   },
@@ -1212,8 +1212,8 @@
     "emptyState": "検索条件に一致するモデルはありません。",
     "emptyLibrary": "チャットモデルがまだダウンロードされていません。チャット > モデルで 1 つダウンロードしてから、ここに戻ってください。",
     "launchSettings": "起動設定",
-    "launchSummaryContext": null,
-    "launchReset": null,
+    "launchSummaryContext": "コンテキスト {context}",
+    "launchReset": "起動設定をアプリの既定値に戻す",
     "cancelButton": "キャンセル",
     "busyConfirm": "そのまま読み込む",
     "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。"
@@ -1577,7 +1577,7 @@
   },
   "accessibilityPanel": {
     "title": "アクセシビリティ",
-    "subtitle": null,
+    "subtitle": "アプリを見やすく、使いやすくします。",
     "strongBorders": "入力欄とボタンの枠線を強調",
     "note": "入力欄とボタンの枠線をコントラストの高い線で囲み、見やすくします。すぐに反映されます。",
     "on": "オン",

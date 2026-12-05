@@ -640,11 +640,11 @@
       "resume": "ダウンロードを再開",
       "retry": "ダウンロードを再試行",
       "short": {
-        "download": null,
-        "pause": null,
-        "resume": null,
-        "retry": null,
-        "trackedOnly": null
+        "download": "ダウンロード",
+        "pause": "一時停止",
+        "resume": "再開",
+        "retry": "再試行",
+        "trackedOnly": "追跡のみ"
       },
       "trackedOnly": "追跡のみ — まだ起動できません"
     },
@@ -689,10 +689,10 @@
       "showAvailable": "ダウンロード可能なモデルを表示"
     },
     "filter": {
-      "active": null,
+      "active": "使用中のフィルター",
       "clear": "フィルターをクリア",
-      "filters": null,
-      "remove": null,
+      "filters": "フィルター",
+      "remove": "フィルター {label} を削除",
       "search": "検索",
       "sortBy": "並べ替え"
     },
@@ -805,7 +805,7 @@
         "popular": "最も人気",
         "popularTitle": "Hugging Face での直近 30 日間のダウンロード数: {count} ({date} 時点)"
       },
-      "favourite": null
+      "favourite": "お気に入り"
     }
   }
 }

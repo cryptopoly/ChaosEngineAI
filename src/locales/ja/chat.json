@@ -8,22 +8,22 @@
     "sendDisabledTooltip": "メッセージを送信する前にモデルを読み込んでください",
     "sendLoadingTooltip": "モデルの読み込みが完了するまでお待ちください",
     "model": {
-      "change": null,
-      "nextVia": null,
-      "details": null,
-      "none": null,
-      "notLoaded": null,
-      "otherLoaded": null
+      "change": "モデルを変更",
+      "nextVia": "次: {name}",
+      "details": "モデルの詳細",
+      "none": "モデルが選択されていません",
+      "notLoaded": "未読み込み",
+      "otherLoaded": "現在読み込み中: {name}"
     },
     "settings": {
-      "title": null,
-      "tooltip": null,
-      "changed": null,
-      "dialogLabel": null,
-      "temperature": null,
-      "resetTemperature": null,
-      "samplerDefaults": null,
-      "kvCache": null
+      "title": "設定",
+      "tooltip": "温度、サンプラー、KV キャッシュ、ツール、スタジオ、継続実行、プロンプト",
+      "changed": "{count, plural, other {# 件変更}}",
+      "dialogLabel": "チャット設定",
+      "temperature": "温度",
+      "resetTemperature": "温度を起動時の設定に戻す",
+      "samplerDefaults": "バックエンドの既定値",
+      "kvCache": "KV キャッシュ"
     }
   },
   "thinkingMode": {

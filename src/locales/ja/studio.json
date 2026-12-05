@@ -357,17 +357,17 @@
       "runtimeNotReady": "画像ランタイムの準備ができていません。"
     },
     "disabledHint": "生成は無効です: {reason}",
-    "moreOptions": null,
+    "moreOptions": "その他のオプション",
     "sizes": {
-      "needMemory": null,
-      "overLimit": null,
-      "moreShapes": null,
-      "fewerShapes": null,
-      "largerTitle": null
+      "needMemory": "大きいサイズは、このコンピューターのメモリでは足りません。「その他のオプション」にあります。",
+      "overLimit": "大きいサイズは、このモデルのサイズ上限を超えています。",
+      "moreShapes": "もっと見る",
+      "fewerShapes": "少なくする",
+      "largerTitle": "大きいサイズ（このコンピューターのメモリを超えます）"
     },
     "recommended": {
-      "inUse": null,
-      "hint": null
+      "inUse": "このコンピューターのおすすめ設定を使っています。",
+      "hint": "このコンピューターのおすすめ: {settings}"
     }
   },
   "videoStudio": {
@@ -592,40 +592,40 @@
       }
     },
     "groups": {
-      "more": null,
-      "vocalSet": null
+      "more": "その他のオプション",
+      "vocalSet": "ボーカル添付済み"
     },
     "header": {
-      "gallery": null
+      "gallery": "ギャラリー"
     },
     "status": {
-      "engineNotReady": null,
-      "makesSound": null,
-      "upTo": null,
-      "ltx2Missing": null,
-      "longLiveMissing": null,
-      "restartNeeded": null,
-      "mlxVideoMissing": null,
-      "gpuInactive": null
+      "engineNotReady": "動画エンジンが未インストールです",
+      "makesSound": "音声あり",
+      "upTo": "このコンピューターで最大 {width} × {height}",
+      "ltx2Missing": "LTX-2.3 エンジンが未インストールです",
+      "longLiveMissing": "LongLive エンジンが未インストールです",
+      "restartNeeded": "インストールを完了するにはバックエンドを再起動してください",
+      "mlxVideoMissing": "mlx-video エンジンが未インストールです",
+      "gpuInactive": "GPU アクセラレーションが無効です"
     },
     "tiles": {
-      "moreShapes": null,
-      "length": null,
-      "seconds": null,
-      "customLengthTitle": null,
-      "sizeTooltip": null,
-      "modelLimit": null,
-      "needMoreMemory": null,
-      "sizesNeedMemory": null,
-      "lengthsNeedMemory": null,
-      "sizeCap": null
+      "moreShapes": "もっと見る",
+      "length": "長さ",
+      "seconds": "{n} 秒",
+      "customLengthTitle": "フレーム数は「その他のオプション」で入力してください。",
+      "sizeTooltip": "HD などの一般的な名前から、横に選んだ縦横比で幅と高さを設定します。このコンピューターでこのモデルが作れるサイズだけが表示されます。それ以外のサイズは「その他のオプション」で入力してください。",
+      "modelLimit": "このモデルは、これより大きいサイズを作れません。",
+      "needMoreMemory": "大きいサイズや長いクリップは、このモデルでは、このコンピューターのメモリでは足りません。",
+      "sizesNeedMemory": "大きいサイズは、このモデルでは、このコンピューターのメモリでは足りません。",
+      "lengthsNeedMemory": "長いクリップは、このモデルでは、このコンピューターのメモリでは足りません。",
+      "sizeCap": "一辺が {max} px を超えるサイズは表示されません。"
     },
     "result": {
-      "label": null,
-      "useSettings": null,
-      "empty": null,
-      "emptyNoModel": null,
-      "modelNotInstalled": null
+      "label": "最新のクリップ",
+      "useSettings": "設定を使う",
+      "empty": "作成したクリップはここに表示されます。プロンプトを入力して「動画を生成」を押してください。",
+      "emptyNoModel": "動画モデルをインストールすると、作成したクリップがここに表示されます。",
+      "modelNotInstalled": "このクリップは {name} で作成されましたが、インストールされていないため、設定は適用されませんでした。"
     }
   },
   "imageGallery": {
@@ -673,7 +673,7 @@
     },
     "empty": {
       "body": "動画出力はまだありません。スタジオでモデルを読み込んでクリップを生成すると、完了したレンダーがここに表示されます。",
-      "noMatches": null,
+      "noMatches": "検索とフィルターに一致する保存済みクリップはありません。",
       "openStudio": "動画スタジオを開く"
     },
     "card": {
@@ -695,11 +695,11 @@
       "soundOn": "音声をオンにする",
       "soundOff": "ミュート",
       "upscale": "このクリップをアップスケール",
-      "play": null,
+      "play": "クリップを再生",
       "more": "その他の操作"
     },
     "toolbar": {
-      "searchPlaceholder": null,
+      "searchPlaceholder": "プロンプト、モデル、ランタイム",
       "sortNewest": "新しい順",
       "sortOldest": "古い順"
     }
@@ -1077,10 +1077,10 @@
         "none": "このボイスはテキストをそのまま読み上げます。",
         "languages": "言語: {list}。"
       },
-      "summaryPitch": null,
-      "summarySeed": null,
-      "summaryRandomSeed": null,
-      "summaryGuidance": null
+      "summaryPitch": "ピッチ {n}",
+      "summarySeed": "シード {n}",
+      "summaryRandomSeed": "ランダムシード",
+      "summaryGuidance": "サンプルに忠実 {n}"
     },
     "stop": "停止",
     "studio": {
@@ -1153,7 +1153,7 @@
       "anyVoice": "任意のボイス",
       "sendToProject": "プロジェクトに送る",
       "voiceKind": "音声",
-      "exportAs": null,
+      "exportAs": "{format} で書き出し",
       "more": "その他の操作",
       "sortNewest": "新しい順",
       "sortOldest": "古い順"
@@ -1388,7 +1388,7 @@
       "studioSubtitle": "{lane}。すべてこのコンピューター上で実行され、オンラインには何も送信されません。",
       "allReady": "音声セットアップ: このコンピューターでできることはすべて準備完了です",
       "someMissing": "音声セットアップ: ダウンロードが必要なタスクがまだあります。開いてインストールしてください",
-      "readyChip": null
+      "readyChip": "ボイス設定完了"
     },
     "errorActions": {
       "install-voice-runtime": "音声ランタイムをインストール",
@@ -1530,20 +1530,20 @@
     "options": "オプション",
     "expert": "エキスパート",
     "defaults": "モデルのデフォルト",
-    "changed": null,
-    "reset": null,
-    "resetLabel": null
+    "changed": "{count, plural, other {# 件変更}}",
+    "reset": "リセット",
+    "resetLabel": "{title} をモデルの既定値に戻す"
   },
   "statusLine": {
-    "ready": null,
-    "loadsOnFirstRun": null,
-    "notInstalled": null,
-    "details": null,
-    "detailsTitle": null
+    "ready": "準備完了",
+    "loadsOnFirstRun": "インストール済み、初回実行時に読み込み",
+    "notInstalled": "未インストール",
+    "details": "詳細",
+    "detailsTitle": "モデルとランタイムの詳細"
   },
   "resultArea": {
-    "recent": null,
-    "openGallery": null
+    "recent": "最近の結果",
+    "openGallery": "ギャラリーを開く"
   },
   "preset": {
     "custom": "カスタム",
@@ -1609,9 +1609,9 @@
       "seed": "シード {seed}",
       "vary": "バリエーション",
       "varyTitle": "同じ設定で、次のシード（{seed}）を使います。",
-      "latestTrack": null,
-      "latestSound": null,
-      "emptyRunning": null
+      "latestTrack": "最新のトラック",
+      "latestSound": "最新のサウンド",
+      "emptyRunning": "トラックが完成すると、ここに表示されます。"
     },
     "options": {
       "reference": "参照オーディオ",
@@ -1708,11 +1708,11 @@
     "queued": "待機中：前のジョブが終わると始まります。",
     "running": "曲を作成中",
     "status": {
-      "unsupported": null,
-      "licence": null,
-      "textEncoder": null,
-      "soundsPack": null,
-      "musicPack": null
+      "unsupported": "このコンピューターでは利用できません",
+      "licence": "ライセンスに未同意",
+      "textEncoder": "テキストエンコーダーがありません",
+      "soundsPack": "サウンドパックが未インストールです",
+      "musicPack": "音楽パックが未インストールです"
     },
     "studioMode": {
       "label": "音楽か効果音か",
@@ -1750,7 +1750,7 @@
       "modelPicker": "サウンドモデル",
       "cpuFallback": "Apple GPU ではこのモデルを実行できなかったため、CPU で再開しました。大幅に遅く、数分かかることがあります。キャンセルできます。",
       "cpuOnly": "この音声は GPU ではなく CPU で実行されています。大幅に遅く、数分かかることがあります。キャンセルできます。",
-      "emptyRunning": null
+      "emptyRunning": "サウンドが完成すると、ここに表示されます。"
     },
     "copy": {
       "title": "音楽モデルのファイルをコピーする必要があります",
@@ -1766,7 +1766,7 @@
       "cancelled": "コピーをキャンセルしました。完了したファイルは保持されるため、もう一度コピーするとそこから再開します。",
       "done": "完了、読み込み中…"
     },
-    "modelPicker": null
+    "modelPicker": "音楽モデル"
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -1870,14 +1870,14 @@
       "endFramePickerTitle": "ショット {number} の終了フレーム",
       "vocalHintShot": "口の動きが合わせる WAV または FLAC です。クリップはこのショットの静止画から始まり、この音を保ちます。動画モデルとして LTX-2.3 が必要です（NVIDIA 向けの 4 ビットモデルは 24 GB のカードが必要）。",
       "vocalOptional": "ショットが歌う必要はありません。ボーカルを削除すると、通常のクリップとして再生されます。",
-      "more": null,
-      "moreSeed": null,
-      "moreSeedRandom": null,
-      "moreSound": null,
-      "moreMuted": null,
-      "moreTrim": null,
-      "moreTrimEnd": null,
-      "moreSpeed": null
+      "more": "その他",
+      "moreSeed": "シード {seed}",
+      "moreSeedRandom": "ランダムシード",
+      "moreSound": "音量 {db} dB",
+      "moreMuted": "クリップの音声はミュート",
+      "moreTrim": "トリム {start} 〜 {end} 秒",
+      "moreTrimEnd": "{start} 秒からトリム",
+      "moreSpeed": "速度 {speed}×"
     },
     "estimate": {
       "need": "{n, plural, other {# 件のショットに新しいテイクが必要です}}",
@@ -2299,10 +2299,10 @@
       "seconds": "各カードの表示時間",
       "secondsValue": "{seconds} 秒",
       "lookNote": "書体と文字色はブランドキット、背景はスタイル画像から取得します。映画の再生でもカードが表示されます。",
-      "summaryLogo": null,
-      "summaryTitle": null,
-      "summaryEnd": null,
-      "summaryNone": null
+      "summaryLogo": "ロゴ",
+      "summaryTitle": "タイトルカード",
+      "summaryEnd": "エンドカード",
+      "summaryNone": "追加なし"
     },
     "freestyle": {
       "add": "追加",
@@ -2972,13 +2972,13 @@
     "speech": "{count, plural, other {# 件の音声}}",
     "transcripts": "{count, plural, other {# 件の文字起こし}}",
     "toolbar": {
-      "active": null,
+      "active": "使用中のフィルター",
       "clear": "フィルターをクリア",
-      "filters": null,
+      "filters": "フィルター",
       "grid": "グリッド",
       "layout": "レイアウト",
       "list": "リスト",
-      "remove": null,
+      "remove": "フィルター {label} を削除",
       "sort": "並べ替え"
     }
   },
@@ -3019,18 +3019,18 @@
       "upscale": "最後に {size} へ拡大します。画素は増えますが、細部は増えません。"
     },
     "openMixer": "ミキサーを開く",
-    "extrasTitle": null,
-    "extrasAiOn": null,
-    "extrasAiOff": null,
-    "extrasSrt": null,
-    "extrasBurn": null,
-    "extrasNoCaptions": null,
-    "extrasStems": null
+    "extrasTitle": "字幕とその他",
+    "extrasAiOn": "AI タグあり",
+    "extrasAiOff": "AI タグなし",
+    "extrasSrt": "SRT ファイル",
+    "extrasBurn": "字幕を焼き込み",
+    "extrasNoCaptions": "字幕なし",
+    "extrasStems": "音声レーンをファイルで"
   },
   "overview": {
     "cast": "{n, plural, =0 {キャストなし} other {キャスト # 件}}",
     "noSound": "まだ音声なし",
-    "defaultsTitle": null,
+    "defaultsTitle": "プロジェクトの既定値",
     "sheet": "ショット",
     "sound": "{n, plural, other {# 件の効果音クリップ}}",
     "staleBadge": "古い",
@@ -3102,8 +3102,8 @@
     "more": "その他",
     "boardHint": "ショットとキャストを自由に並べます",
     "settings": {
-      "models": null,
-      "openAll": null
+      "models": "画像モデル {imageModel} · 動画モデル {videoModel} · ボイス {voice}",
+      "openAll": "モデルとボイスを変更"
     }
   },
   "templates": {
@@ -3302,7 +3302,7 @@
     "quality": {
       "notInstalled": "まだダウンロードされていません",
       "downloadMissing": "足りないモデルをダウンロード",
-      "notOffered": null
+      "notOffered": "{label} は利用できません。このコンピューターにあるグラフィックスメモリでは足りません。"
     },
     "size": {
       "label": "サイズ",
@@ -3394,10 +3394,10 @@
       "sizeNeedsMore": "高画質アップスケーラーで {width} × {height} にするには {need} GB のグラフィックカードが必要です。"
     },
     "result": {
-      "label": null,
-      "empty": null
+      "label": "最新のアップスケール",
+      "empty": "動画を選んで「アップスケールを開始」を押してください。新しい映像がここに表示されます。"
     },
-    "chooseFirst": null
+    "chooseFirst": "開始するには動画を選んでください。"
   },
   "guide": {
     "stage": {

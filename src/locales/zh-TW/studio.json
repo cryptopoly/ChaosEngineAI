@@ -357,17 +357,17 @@
       "runtimeNotReady": "影像執行階段尚未就緒。"
     },
     "disabledHint": "無法生成：{reason}",
-    "moreOptions": null,
+    "moreOptions": "更多選項",
     "sizes": {
-      "needMemory": null,
-      "overLimit": null,
-      "moreShapes": null,
-      "fewerShapes": null,
-      "largerTitle": null
+      "needMemory": "較大的尺寸所需的記憶體超過此電腦的容量。它們在「更多選項」中。",
+      "overLimit": "較大的尺寸超出此模型的尺寸上限。",
+      "moreShapes": "更多",
+      "fewerShapes": "更少",
+      "largerTitle": "較大的尺寸（超出此電腦的記憶體）"
     },
     "recommended": {
-      "inUse": null,
-      "hint": null
+      "inUse": "目前使用的是為此電腦推薦的設定。",
+      "hint": "為此電腦推薦：{settings}"
     }
   },
   "videoStudio": {
@@ -592,40 +592,40 @@
       }
     },
     "groups": {
-      "more": null,
-      "vocalSet": null
+      "more": "更多選項",
+      "vocalSet": "已附加人聲"
     },
     "header": {
-      "gallery": null
+      "gallery": "圖庫"
     },
     "status": {
-      "engineNotReady": null,
-      "makesSound": null,
-      "upTo": null,
-      "ltx2Missing": null,
-      "longLiveMissing": null,
-      "restartNeeded": null,
-      "mlxVideoMissing": null,
-      "gpuInactive": null
+      "engineNotReady": "未安裝影片引擎",
+      "makesSound": "含聲音",
+      "upTo": "在此電腦上最大 {width} × {height}",
+      "ltx2Missing": "未安裝 LTX-2.3 引擎",
+      "longLiveMissing": "未安裝 LongLive 引擎",
+      "restartNeeded": "請重新啟動後端以完成安裝",
+      "mlxVideoMissing": "未安裝 mlx-video 引擎",
+      "gpuInactive": "GPU 加速未啟用"
     },
     "tiles": {
-      "moreShapes": null,
-      "length": null,
-      "seconds": null,
-      "customLengthTitle": null,
-      "sizeTooltip": null,
-      "modelLimit": null,
-      "needMoreMemory": null,
-      "sizesNeedMemory": null,
-      "lengthsNeedMemory": null,
-      "sizeCap": null
+      "moreShapes": "更多",
+      "length": "長度",
+      "seconds": "{n} 秒",
+      "customLengthTitle": "請在「更多選項」中輸入影格數。",
+      "sizeTooltip": "依 HD 等常用名稱，以旁邊所選的比例設定寬度和高度。只列出此模型在此電腦上能產生的尺寸。其他尺寸請在「更多選項」中輸入。",
+      "modelLimit": "此模型無法產生更大的尺寸。",
+      "needMoreMemory": "較大的尺寸和較長的片段，在此電腦上使用此模型所需的記憶體超出了容量。",
+      "sizesNeedMemory": "較大的尺寸，在此電腦上使用此模型所需的記憶體超出了容量。",
+      "lengthsNeedMemory": "較長的片段，在此電腦上使用此模型所需的記憶體超出了容量。",
+      "sizeCap": "不提供任何一邊超過 {max} px 的尺寸。"
     },
     "result": {
-      "label": null,
-      "useSettings": null,
-      "empty": null,
-      "emptyNoModel": null,
-      "modelNotInstalled": null
+      "label": "最新片段",
+      "useSettings": "使用設定",
+      "empty": "你的片段會顯示在這裡。輸入提示詞，然後按「生成影片」。",
+      "emptyNoModel": "安裝影片模型後，你的片段會顯示在這裡。",
+      "modelNotInstalled": "此片段由 {name} 生成，但它未安裝，因此未套用其設定。"
     }
   },
   "imageGallery": {
@@ -673,7 +673,7 @@
     },
     "empty": {
       "body": "尚無影片輸出。在工作室中載入模型並生成片段 — 完成的渲染將顯示在此。",
-      "noMatches": null,
+      "noMatches": "沒有符合搜尋與篩選條件的已儲存片段。",
       "openStudio": "開啟影片工作室"
     },
     "card": {
@@ -695,11 +695,11 @@
       "soundOn": "開啟聲音",
       "soundOff": "靜音",
       "upscale": "放大此片段",
-      "play": null,
+      "play": "播放片段",
       "more": "更多操作"
     },
     "toolbar": {
-      "searchPlaceholder": null,
+      "searchPlaceholder": "提示詞、模型、執行階段",
       "sortNewest": "最新優先",
       "sortOldest": "最舊優先"
     }
@@ -1077,10 +1077,10 @@
         "none": "此語音會照原樣朗讀文字。",
         "languages": "語言：{list}。"
       },
-      "summaryPitch": null,
-      "summarySeed": null,
-      "summaryRandomSeed": null,
-      "summaryGuidance": null
+      "summaryPitch": "音高 {n}",
+      "summarySeed": "種子 {n}",
+      "summaryRandomSeed": "隨機種子",
+      "summaryGuidance": "緊貼範例 {n}"
     },
     "stop": "停止",
     "studio": {
@@ -1153,7 +1153,7 @@
       "anyVoice": "任何語音",
       "sendToProject": "傳送至專案",
       "voiceKind": "語音",
-      "exportAs": null,
+      "exportAs": "匯出為 {format}",
       "more": "更多操作",
       "sortNewest": "最新優先",
       "sortOldest": "最舊優先"
@@ -1388,7 +1388,7 @@
       "studioSubtitle": "{lane}。一切都在這台電腦上執行；不會向網路傳送任何內容。",
       "allReady": "語音設定：這台電腦能做的一切都已就緒",
       "someMissing": "語音設定：部分項目仍需下載。開啟以安裝",
-      "readyChip": null
+      "readyChip": "語音設定就緒"
     },
     "errorActions": {
       "install-voice-runtime": "安裝語音執行階段",
@@ -1530,20 +1530,20 @@
     "options": "選項",
     "expert": "專家",
     "defaults": "模型預設值",
-    "changed": null,
-    "reset": null,
-    "resetLabel": null
+    "changed": "{count, plural, other {已變更 # 項}}",
+    "reset": "重設",
+    "resetLabel": "將{title}重設為模型預設值"
   },
   "statusLine": {
-    "ready": null,
-    "loadsOnFirstRun": null,
-    "notInstalled": null,
-    "details": null,
-    "detailsTitle": null
+    "ready": "已就緒",
+    "loadsOnFirstRun": "已安裝，首次執行時載入",
+    "notInstalled": "未安裝",
+    "details": "詳細資料",
+    "detailsTitle": "模型與執行階段詳細資料"
   },
   "resultArea": {
-    "recent": null,
-    "openGallery": null
+    "recent": "最近的結果",
+    "openGallery": "開啟圖庫"
   },
   "preset": {
     "custom": "自訂",
@@ -1609,9 +1609,9 @@
       "seed": "種子 {seed}",
       "vary": "變奏",
       "varyTitle": "相同設定，使用下一個種子（{seed}）。",
-      "latestTrack": null,
-      "latestSound": null,
-      "emptyRunning": null
+      "latestTrack": "最新曲目",
+      "latestSound": "最新音效",
+      "emptyRunning": "曲目完成後會顯示在這裡。"
     },
     "options": {
       "reference": "參考音訊",
@@ -1708,11 +1708,11 @@
     "queued": "已排隊：排在前面的工作完成後開始。",
     "running": "正在製作你的曲目",
     "status": {
-      "unsupported": null,
-      "licence": null,
-      "textEncoder": null,
-      "soundsPack": null,
-      "musicPack": null
+      "unsupported": "在此電腦上無法使用",
+      "licence": "尚未接受授權",
+      "textEncoder": "缺少文字編碼器",
+      "soundsPack": "未安裝音效包",
+      "musicPack": "未安裝音樂包"
     },
     "studioMode": {
       "label": "音樂或音效",
@@ -1750,7 +1750,7 @@
       "modelPicker": "聲音模型",
       "cpuFallback": "Apple GPU 無法執行此模型,因此已改在 CPU 上重新啟動。速度會慢很多,可能需要數分鐘。您可以取消。",
       "cpuOnly": "此音效在 CPU 上執行,而非 GPU。速度會慢很多,可能需要數分鐘。您可以取消。",
-      "emptyRunning": null
+      "emptyRunning": "音效完成後會顯示在這裡。"
     },
     "copy": {
       "title": "需要複製音樂模型的檔案",
@@ -1766,7 +1766,7 @@
       "cancelled": "複製已取消。已完成的檔案會保留,再次複製時會從該處繼續。",
       "done": "完成,載入中…"
     },
-    "modelPicker": null
+    "modelPicker": "音樂模型"
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -1870,14 +1870,14 @@
       "endFramePickerTitle": "鏡頭 {number} 的結尾幀",
       "vocalHintShot": "讓嘴型跟隨的 WAV 或 FLAC：片段從此鏡頭的靜態圖開始，並保留這段聲音。需要將 LTX-2.3 作為影片模型（NVIDIA 的 4 位元模型需要 24 GB 的顯示卡）。",
       "vocalOptional": "鏡頭不一定要唱歌：移除它的人聲後，它就會當作一般片段播放。",
-      "more": null,
-      "moreSeed": null,
-      "moreSeedRandom": null,
-      "moreSound": null,
-      "moreMuted": null,
-      "moreTrim": null,
-      "moreTrimEnd": null,
-      "moreSpeed": null
+      "more": "更多",
+      "moreSeed": "種子 {seed}",
+      "moreSeedRandom": "隨機種子",
+      "moreSound": "聲音 {db} dB",
+      "moreMuted": "片段聲音已靜音",
+      "moreTrim": "裁剪 {start} 至 {end} 秒",
+      "moreTrimEnd": "從 {start} 秒起裁剪",
+      "moreSpeed": "速度 {speed}×"
     },
     "estimate": {
       "need": "{n, plural, other {# 個鏡頭需要新版本}}",
@@ -2299,10 +2299,10 @@
       "seconds": "每張卡片顯示",
       "secondsValue": "{seconds} 秒",
       "lookNote": "字型與文字顏色取自品牌套件,背景取自風格圖片。按下「播放影片」時也會顯示這些卡片。",
-      "summaryLogo": null,
-      "summaryTitle": null,
-      "summaryEnd": null,
-      "summaryNone": null
+      "summaryLogo": "標誌",
+      "summaryTitle": "標題卡",
+      "summaryEnd": "片尾卡",
+      "summaryNone": "未新增任何內容"
     },
     "freestyle": {
       "add": "新增",
@@ -2972,13 +2972,13 @@
     "speech": "{count, plural, other {# 筆語音}}",
     "transcripts": "{count, plural, other {# 份轉錄文字}}",
     "toolbar": {
-      "active": null,
+      "active": "使用中的篩選",
       "clear": "清除篩選",
-      "filters": null,
+      "filters": "篩選",
       "grid": "格狀",
       "layout": "版面配置",
       "list": "清單",
-      "remove": null,
+      "remove": "移除篩選 {label}",
       "sort": "排序"
     }
   },
@@ -3019,18 +3019,18 @@
       "upscale": "最後放大到 {size}：像素更多，細節不會增加。"
     },
     "openMixer": "開啟混音器",
-    "extrasTitle": null,
-    "extrasAiOn": null,
-    "extrasAiOff": null,
-    "extrasSrt": null,
-    "extrasBurn": null,
-    "extrasNoCaptions": null,
-    "extrasStems": null
+    "extrasTitle": "字幕與其他",
+    "extrasAiOn": "含 AI 標籤",
+    "extrasAiOff": "無 AI 標籤",
+    "extrasSrt": "SRT 檔案",
+    "extrasBurn": "字幕已燒錄",
+    "extrasNoCaptions": "無字幕",
+    "extrasStems": "音訊軌道匯出為檔案"
   },
   "overview": {
     "cast": "{n, plural, =0 {沒有角色} other {角色 # 個}}",
     "noSound": "還沒有聲音",
-    "defaultsTitle": null,
+    "defaultsTitle": "專案預設值",
     "sheet": "鏡頭",
     "sound": "{n, plural, one {# 個音效片段} other {# 個音效片段}}",
     "staleBadge": "已過時",
@@ -3102,8 +3102,8 @@
     "more": "更多",
     "boardHint": "自由擺放鏡頭和角色",
     "settings": {
-      "models": null,
-      "openAll": null
+      "models": "影像模型 {imageModel} · 影片模型 {videoModel} · 語音 {voice}",
+      "openAll": "變更模型與語音"
     }
   },
   "templates": {
@@ -3302,7 +3302,7 @@
     "quality": {
       "notInstalled": "尚未下載",
       "downloadMissing": "下載缺少的模型",
-      "notOffered": null
+      "notOffered": "{label} 無法使用：它所需的顯示記憶體超出了此電腦的容量。"
     },
     "size": {
       "label": "尺寸",
@@ -3394,10 +3394,10 @@
       "sizeNeedsMore": "用高畫質放大器產生 {width} × {height} 需要 {need} GB 的顯示卡。"
     },
     "result": {
-      "label": null,
-      "empty": null
+      "label": "最新放大結果",
+      "empty": "選擇一部影片並按「開始放大」，新的影片會顯示在這裡。"
     },
-    "chooseFirst": null
+    "chooseFirst": "請先選擇一部影片。"
   },
   "guide": {
     "stage": {

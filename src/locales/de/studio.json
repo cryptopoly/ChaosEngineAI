@@ -3034,7 +3034,7 @@
   "overview": {
     "cast": "{n, plural, =0 {keine Besetzung} one {# in der Besetzung} other {# in der Besetzung}}",
     "noSound": "noch kein Ton",
-    "settingsTitle": "Projekteinstellungen",
+    "defaultsTitle": null,
     "sheet": "Shots",
     "sound": "{n, plural, one {# Tonclip} other {# Tonclips}}",
     "staleBadge": "Veraltet",

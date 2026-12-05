@@ -3034,7 +3034,7 @@
   "overview": {
     "cast": "{n, plural, =0 {sin reparto} one {# en el reparto} other {# en el reparto}}",
     "noSound": "aún sin sonido",
-    "settingsTitle": "Ajustes del proyecto",
+    "defaultsTitle": null,
     "sheet": "Planos",
     "sound": "{n, plural, one {# clip de sonido} other {# clips de sonido}}",
     "staleBadge": "Desactualizado",

@@ -3034,7 +3034,7 @@
   "overview": {
     "cast": "{n, plural, =0 {no cast} one {# in the cast} other {# in the cast}}",
     "noSound": "no sound yet",
-    "settingsTitle": "Project settings",
+    "defaultsTitle": "Project defaults",
     "sheet": "Shots",
     "sound": "{n, plural, one {# sound clip} other {# sound clips}}",
     "staleBadge": "Stale",

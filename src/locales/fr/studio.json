@@ -3034,7 +3034,7 @@
   "overview": {
     "cast": "{n, plural, =0 {aucune distribution} one {# dans la distribution} other {# dans la distribution}}",
     "noSound": "pas encore de son",
-    "settingsTitle": "Réglages du projet",
+    "defaultsTitle": null,
     "sheet": "Plans",
     "sound": "{n, plural, one {# clip sonore} other {# clips sonores}}",
     "staleBadge": "Périmé",

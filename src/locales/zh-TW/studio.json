@@ -3034,7 +3034,7 @@
   "overview": {
     "cast": "{n, plural, =0 {沒有角色} other {角色 # 個}}",
     "noSound": "還沒有聲音",
-    "settingsTitle": "專案設定",
+    "defaultsTitle": null,
     "sheet": "鏡頭",
     "sound": "{n, plural, one {# 個音效片段} other {# 個音效片段}}",
     "staleBadge": "已過時",

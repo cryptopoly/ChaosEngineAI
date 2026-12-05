@@ -1,7 +1,7 @@
 /**
  * "Project settings" in the project's header (D0178): the format chips and the name moved here, so the header keeps
  * one navigation row. The popover holds the name (rename), the aspect ratio, resolution and frame rate with their
- * fit hints, and a line with the models and voice that opens the full Project settings on Overview.
+ * fit hints, and a line with the models and voice that opens Project defaults on Overview.
  *
  * Keyboard: the button toggles it; Escape closes it and returns focus to the button (Escape in a name with unsaved
  * typing puts the name back first); a click outside closes it after the name field has saved.
@@ -24,7 +24,7 @@ export interface ProjectSettingsPopoverProps {
   op: RunOp;
   /** Saves the name; a promise of whether it landed keeps a refused name for "Put it back" (S-O). */
   onRename: (name: string) => SaveResult;
-  /** Opens Overview with Project settings expanded (models and voice). */
+  /** Opens Overview with Project defaults expanded (models and voice). */
   onOpenSettings: () => void;
   imageModels?: ModelChoice[];
   videoModels?: ModelChoice[];

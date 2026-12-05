@@ -87,7 +87,7 @@ export function ProjectShell({ projectId, tab, backendOnline, deps, onBack, onTa
   const [focusShotId, setFocusShotId] = useState<string | null>(null);
   // The stage picked on the navigation row: its sentence and button show while its tab is open.
   const [picked, setPicked] = useState<StoryboardStageId | null>(null);
-  // Bumped by Project settings' "Change models and voice": Overview opens Project settings and focuses it.
+  // Bumped by Project settings' "Change models and voice": Overview opens Project defaults and focuses it.
   const [settingsRequest, setSettingsRequest] = useState(0);
   // One render tracker for the Mixer and Export tabs: the last export, a running render and its clock survive tab switches.
   const render = useStoryboardRender(projectId, backendOnline, () => void story.reload());

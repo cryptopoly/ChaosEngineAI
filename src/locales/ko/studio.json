@@ -3034,7 +3034,7 @@
   "overview": {
     "cast": "{n, plural, =0 {출연진 없음} other {출연진 #명}}",
     "noSound": "아직 소리 없음",
-    "settingsTitle": "프로젝트 설정",
+    "defaultsTitle": null,
     "sheet": "샷",
     "sound": "{n, plural, other {효과음 클립 #개}}",
     "staleBadge": "오래됨",

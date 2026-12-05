@@ -6,10 +6,10 @@ import { openProject, SHOTS_DIR, seedProject } from "./helpers";
 
 // UX declutter phase 7: Projects (D0178). The project's header is one row: the back link, the navigation row
 // (Overview, the stages of the film, Cast; the old tab row merged into the stage rail) with the stage's sentence and
-// one button under it, and Project settings, Undo and Redo. The workspace header names the project once. The format
-// chips and the rename field moved into the Project settings popover. The shot editor keeps the prompts, where the
-// shot starts and its length on top; seed, sound level, trims and speed sit in a closed "More" group with a summary,
-// an "N changed" mark and Reset. Export reads: the check, the Export button, the settings, then the brand cards and
+// one button under it (the button ends at the header's right edge), and Project settings, Undo and Redo. The workspace
+// header names the project once. The format chips and the rename field moved into the Project settings popover; the
+// group on Overview is Project defaults. The shot editor keeps the prompts, where the shot starts and its length on
+// top; seed, sound level, trims and speed sit in a closed "More" group with a summary, an "N changed" mark and Reset. Export reads: the check, the Export button, the settings, then the brand cards and
 // "Captions and extras" as closed groups. Projects are seeded through the backend; nothing is rendered.
 
 const SHOTS = process.env.PHASE7_SHOTS ?? path.join(SHOTS_DIR, "projects-declutter");
@@ -44,6 +44,16 @@ test.describe("1400 x 920", () => {
     const primary = header(page).locator(".stage-rail__button");
     await expect(primary).toHaveCount(1);
     await expect(primary).toBeInViewport();
+    // On the sentence's line, its right edge lined up with Redo's.
+    const button = (await primary.boundingBox())!;
+    const redo = (await header(page).getByRole("button", { name: "Redo" }).boundingBox())!;
+    const sentence = (await header(page).locator(".stage-rail__message").boundingBox())!;
+    expect(Math.abs(button.x + button.width - (redo.x + redo.width))).toBeLessThanOrEqual(2);
+    expect(button.y).toBeLessThan(sentence.y + sentence.height);
+    expect(button.y + button.height).toBeGreaterThan(sentence.y);
+    // One name, one place: Project settings is the header's popover; the group on Overview is Project defaults.
+    await expect(page.getByText("Project settings", { exact: true })).toHaveCount(1);
+    await expect(page.locator("#project-panel-overview").getByText("Project defaults", { exact: true })).toBeVisible();
     const content = await page.locator(".project-shell__panel").boundingBox();
     expect(content!.y).toBeLessThan(300);
     await shoot(page, "d-overview");
@@ -101,10 +111,11 @@ test.describe("1400 x 920", () => {
     await page.keyboard.press("Escape");
     await expect(popover).toHaveCount(0);
     await expect(button).toBeFocused();
-    // Models and voice are one click on: Overview with Project settings open.
+    // Models and voice are one click on: Overview with Project defaults open.
     await button.click();
     await popover.getByRole("button", { name: "Change models and voice" }).click();
     await expect(page.locator("#project-panel-overview")).toBeVisible();
+    await expect(page.locator("#disclosure-story-settings")).toHaveAttribute("open", "");
   });
 
   test("shot editor: prompts and length on top, the rest under More with a summary and Reset", async ({ page, request }) => {
@@ -156,6 +167,22 @@ test.describe("1400 x 920", () => {
     await brand.locator("summary").click();
     await expect(brand.getByRole("button", { name: "Edit the brand kit" })).toHaveClass(/secondary-button/);
     await shoot(page, "d-export");
+  });
+});
+
+test.describe("1100 x 760", () => {
+  test.use({ viewport: { width: 1100, height: 760 } });
+
+  test("the row takes its own line and the stage's button still ends at the header's right edge", async ({ page, request }) => {
+    const project = await seedProject(request, { name: "Narrow Row", shots: 2 });
+    await openProject(page, project.name, "Storyboard");
+    const back = (await header(page).getByRole("button", { name: "Projects" }).boundingBox())!;
+    const first = (await row(page).getByRole("tab").first().boundingBox())!;
+    expect(first.y).toBeGreaterThan(back.y + back.height - 1);
+    const button = (await header(page).locator(".stage-rail__button").boundingBox())!;
+    const redo = (await header(page).getByRole("button", { name: "Redo" }).boundingBox())!;
+    expect(Math.abs(button.x + button.width - (redo.x + redo.width))).toBeLessThanOrEqual(2);
+    await shoot(page, "s-storyboard");
   });
 });
 

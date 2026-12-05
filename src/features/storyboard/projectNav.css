@@ -11,35 +11,55 @@
 .project-shell .project-shell__header:has(.project-settings__popover, .project-shell__more-menu) {
   z-index: 40;
 }
+/* A grid: back | navigation row | actions on the first line. The navigation landmark spans the row's column and the
+   actions' column (a subgrid), so the stage's sentence and its button (the second line, still inside the landmark)
+   run to the header's right edge: the button lines up with Redo instead of ending under a chip. */
 .project-shell .project-shell__top {
-  flex-wrap: nowrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 12px;
 }
 .project-shell .project-shell__top > .project-shell__back {
-  flex: 0 0 auto;
+  grid-column: 1;
+  grid-row: 1;
   min-height: 40px;
 }
 .project-shell .project-shell__top > .stage-rail {
-  flex: 1 1 0;
+  grid-column: 2 / 4;
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  gap: normal;
   min-width: 0;
+}
+.project-shell .project-shell__top > .stage-rail > .stage-rail__row {
+  grid-column: 1;
+  grid-row: 1;
+}
+.project-shell .project-shell__top > .stage-rail > .stage-rail__panel {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 8px;
 }
 .project-shell .project-shell__top > .project-shell__actions {
   position: relative;
-  flex: 0 0 auto;
+  grid-column: 3;
+  grid-row: 1;
   flex-wrap: nowrap;
-  margin-left: auto;
+  margin-left: 0;
 }
+/* Narrower than the row needs (a 1100 px window, a phone): back and the actions on the first line, the navigation row
+   and the stage's line under them at full width. */
 @container project-header (max-width: 1200px) {
-  .project-shell .project-shell__top {
-    flex-wrap: wrap;
-  }
   .project-shell .project-shell__top > .stage-rail {
-    order: 3;
-    flex-basis: 100%;
+    grid-column: 1 / -1;
+    grid-row: 2 / 4;
+    margin-top: 8px;
   }
-  .project-shell .project-shell__top > .project-shell__actions {
-    width: auto;
-    margin-left: auto;
+  .project-shell .project-shell__top > .stage-rail > .stage-rail__row {
+    grid-column: 1 / -1;
   }
 }
 

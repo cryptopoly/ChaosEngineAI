@@ -3034,7 +3034,7 @@
   "overview": {
     "cast": "{n, plural, =0 {актёров нет} one {# актёр} few {# актёра} many {# актёров} other {# актёра}}",
     "noSound": "звука пока нет",
-    "settingsTitle": "Настройки проекта",
+    "defaultsTitle": null,
     "sheet": "Планы",
     "sound": "{n, plural, one {# звуковой клип} few {# звуковых клипа} many {# звуковых клипов} other {# звукового клипа}}",
     "staleBadge": "Устарел",

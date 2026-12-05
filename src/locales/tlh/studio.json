@@ -3034,7 +3034,7 @@
   "overview": {
     "cast": "{n, plural, =0 {ghot ghom Hutlh} other {ghot ghomDaq #}}",
     "noSound": "wej wab",
-    "settingsTitle": "Qu' wIv",
+    "defaultsTitle": null,
     "sheet": "'ay'",
     "sound": "{n, plural, other {# wab}}",
     "staleBadge": "ngo'",

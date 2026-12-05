@@ -162,13 +162,13 @@ test("project list: search by name, and nothing found", async ({ page, request }
   await expect(page.getByRole("combobox", { name: "Sort" })).toHaveValue("edited");
 });
 
-test("project settings on Overview: pick 1080p and 50 fps", async ({ page, request }) => {
+test("project defaults on Overview: pick 1080p and 50 fps", async ({ page, request }) => {
   const project = await seedProject(request, { name: "Format Film", shots: 1 });
   await openProject(page, project.name, "Overview");
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 720p · 24 fps");
   // Collapsed once the project has shots; the summary still says what is set.
   const overview = page.locator("#project-panel-overview");
-  await overview.getByText("Project settings", { exact: true }).click();
+  await overview.getByText("Project defaults", { exact: true }).click();
   await overview.getByRole("radio", { name: /^1080p/ }).click();
   await overview.getByRole("radio", { name: "50 fps" }).click();
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 1080p · 50 fps");

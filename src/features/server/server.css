@@ -16,3 +16,11 @@
     align-items: center;
   }
 }
+
+/* A phone: the API key's hint, its box and Reveal / Copy shared one line, so the box shrank to a few dots (to
+   nothing with a longer translation). The box and its buttons go on the line under the label. */
+@media (max-width: 600px) {
+  .server-main-col .server-api-token-row {
+    flex-wrap: wrap;
+  }
+}

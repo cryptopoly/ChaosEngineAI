@@ -8,6 +8,7 @@ import { ConnectPanel } from "./ConnectPanel";
 import { RecentActivity } from "./RecentActivity";
 import type { ModelEvent } from "./modelEvents";
 import type { ServerTabProps } from "./ServerTab";
+import "./server.css";
 
 export interface ServerOverviewProps extends Omit<ServerTabProps, "showRemoteTest" | "testModelId" | "localHealthCurl" | "localModelsCurl" | "remoteHealthCurl" | "remoteModelsCurl" | "logEntries"> {
   recentEvents: ModelEvent[];

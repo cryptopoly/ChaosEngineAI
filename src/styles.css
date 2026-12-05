@@ -2353,10 +2353,6 @@ select.text-input {
   transform: scale(0.97);
 }
 
-.server-stat-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
 .server-command-list {
   display: flex;
   flex-direction: column;
@@ -6712,7 +6708,6 @@ select.text-input {
   .conversion-layout,
   .conversion-compare,
   .stat-grid,
-  .server-stat-grid,
   .compact-field-grid,
   .message-detail-grid,
   .settings-storage-grid,

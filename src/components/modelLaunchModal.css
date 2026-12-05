@@ -21,3 +21,14 @@
 .model-launch-dialog .model-select-list {
   flex: none;
 }
+
+/* A row's details (format, size, "32K detected") wrap under each other when the row is narrow, instead of running
+   under the source badge (B1396); the badge keeps its width. */
+.model-launch-dialog .model-select-item-meta {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.model-launch-dialog .model-select-item > .badge {
+  flex: none;
+}

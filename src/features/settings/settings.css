@@ -29,3 +29,13 @@
 .settings-layout .settings-storage-grid .settings-storage-col > .panel {
   flex-shrink: 0;
 }
+
+/* A phone: the Boost Pack table is wider than the window and was cut off at the panel's edge, with its Install
+   buttons out of reach. It scrolls sideways inside its own section instead; flex-shrink keeps the section as tall
+   as its rows (a scroll box in a flex column may otherwise shrink and scroll them away). */
+@media (max-width: 600px) {
+  .settings-layout .accelerators-boost-pack {
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+}

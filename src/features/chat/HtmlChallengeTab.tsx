@@ -1,4 +1,4 @@
-import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { apiFetch } from "../../api";
 import type { MtplxJobState } from "../../api";
@@ -76,6 +76,7 @@ import { ChallengePromptLibraryModal } from "./html_challenge/ChallengePromptLib
 import { ChallengeSetupPanel } from "./html_challenge/ChallengeSetupPanel";
 import { ChallengeSlotPanel } from "./html_challenge/ChallengeSlotPanel";
 import { newStickyScroll, stickToBottom, updateStickyScroll, type StickyScroll } from "../../utils/stickyScroll";
+import "./htmlChallenge.css";
 
 interface HtmlChallengeTabProps {
   modelOptions: ChatModelOption[];
@@ -1105,7 +1106,7 @@ export function HtmlChallengeTab({
 
       <div
         className={`html-challenge-grid html-challenge-grid--${expandedHtmlSlot ? "expanded" : layoutMode}`}
-        style={{ gridTemplateColumns: expandedHtmlSlot ? "minmax(0, 1fr)" : challengeGridColumns(slots.length, layoutMode) }}
+        style={{ "--challenge-columns": expandedHtmlSlot ? "minmax(0, 1fr)" : challengeGridColumns(slots.length, layoutMode) } as CSSProperties}
       >
         {visibleSlots.map((slot, index) => renderChallengeCard(slot, index))}
       </div>

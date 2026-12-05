@@ -91,6 +91,13 @@
   content: none;
 }
 
+/* The "unknown until the first run" chip wraps when its column is narrower than its text (a phone, a longer
+   translation) instead of running out of its box. */
+.run-estimate .run-estimate__unknown {
+  max-width: 100%;
+  white-space: normal;
+}
+
 /* ---- Status line ---- */
 .studio-status {
   position: relative;

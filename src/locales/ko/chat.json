@@ -8,22 +8,22 @@
     "sendDisabledTooltip": "메시지를 보내려면 먼저 모델을 로드하세요",
     "sendLoadingTooltip": "모델 로드가 끝날 때까지 기다리세요",
     "model": {
-      "change": null,
-      "nextVia": null,
-      "details": null,
-      "none": null,
-      "notLoaded": null,
-      "otherLoaded": null
+      "change": "모델 변경",
+      "nextVia": "다음: {name}",
+      "details": "모델 세부 정보",
+      "none": "선택된 모델 없음",
+      "notLoaded": "로드되지 않음",
+      "otherLoaded": "현재 로드됨: {name}"
     },
     "settings": {
-      "title": null,
-      "tooltip": null,
-      "changed": null,
-      "dialogLabel": null,
-      "temperature": null,
-      "resetTemperature": null,
-      "samplerDefaults": null,
-      "kvCache": null
+      "title": "설정",
+      "tooltip": "온도, 샘플러, KV 캐시, 도구, Studio, 계속 진행, 프롬프트",
+      "changed": "{count, plural, one {#개 변경됨} other {#개 변경됨}}",
+      "dialogLabel": "채팅 설정",
+      "temperature": "온도",
+      "resetTemperature": "온도를 시작 설정으로 재설정",
+      "samplerDefaults": "백엔드 기본값",
+      "kvCache": "KV 캐시"
     }
   },
   "thinkingMode": {

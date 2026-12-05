@@ -640,11 +640,11 @@
       "resume": "다운로드 재개",
       "retry": "다운로드 재시도",
       "short": {
-        "download": null,
-        "pause": null,
-        "resume": null,
-        "retry": null,
-        "trackedOnly": null
+        "download": "다운로드",
+        "pause": "일시 중지",
+        "resume": "재개",
+        "retry": "재시도",
+        "trackedOnly": "추적 전용"
       },
       "trackedOnly": "추적 전용 — 아직 실행 불가"
     },
@@ -689,10 +689,10 @@
       "showAvailable": "다운로드 가능한 모델 보기"
     },
     "filter": {
-      "active": null,
+      "active": "사용 중인 필터",
       "clear": "필터 지우기",
-      "filters": null,
-      "remove": null,
+      "filters": "필터",
+      "remove": "필터 {label} 제거",
       "search": "검색",
       "sortBy": "정렬 기준"
     },
@@ -805,7 +805,7 @@
         "popular": "가장 인기",
         "popularTitle": "최근 30일간 Hugging Face에서 {count}회 다운로드(기준: {date})"
       },
-      "favourite": null
+      "favourite": "즐겨찾기"
     }
   }
 }

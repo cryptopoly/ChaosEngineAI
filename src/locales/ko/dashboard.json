@@ -37,7 +37,7 @@
     },
     "processes": {
       "name": "프로세스",
-      "title": null,
+      "title": "모델 프로세스",
       "owner": "소유자",
       "memory": "메모리",
       "cpu": "CPU",
@@ -52,7 +52,7 @@
       "stopHint": "로드된 모델을 처리하지 않습니다. 중지하면 메모리가 해제됩니다.",
       "stopConfirm": "이 프로세스를 중지하고 메모리를 해제할까요?",
       "stop": "중지",
-      "noneRunning": null
+      "noneRunning": "실행 중 없음"
     }
   },
   "hardwareFit": {
@@ -102,8 +102,8 @@
   },
   "startHere": {
     "title": "여기서 시작",
-    "subtitleBestFit": null,
-    "subtitleNoPick": null,
+    "subtitleBestFit": "아직 다운로드한 채팅 모델이 없습니다. 이 컴퓨터({hardware})에 가장 잘 맞는 모델입니다.",
+    "subtitleNoPick": "아직 다운로드한 채팅 모델이 없습니다({hardware}).",
     "step2": "채팅을 열고 스레드 상단에서 모델을 선택합니다.",
     "download": "다운로드",
     "downloadSize": "다운로드({size})",

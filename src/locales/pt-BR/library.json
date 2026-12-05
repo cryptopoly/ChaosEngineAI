@@ -640,11 +640,11 @@
       "resume": "Retomar download",
       "retry": "Tentar download novamente",
       "short": {
-        "download": null,
-        "pause": null,
-        "resume": null,
-        "retry": null,
-        "trackedOnly": null
+        "download": "Baixar",
+        "pause": "Pausar",
+        "resume": "Retomar",
+        "retry": "Tentar de novo",
+        "trackedOnly": "Só acompanhado"
       },
       "trackedOnly": "Apenas monitorado — ainda não executável"
     },
@@ -689,10 +689,10 @@
       "showAvailable": "Mostrar modelos disponíveis"
     },
     "filter": {
-      "active": null,
+      "active": "Filtros em uso",
       "clear": "Limpar filtros",
-      "filters": null,
-      "remove": null,
+      "filters": "Filtros",
+      "remove": "Remover o filtro {label}",
       "search": "Pesquisar",
       "sortBy": "Ordenar por"
     },
@@ -805,7 +805,7 @@
         "popular": "Mais popular",
         "popularTitle": "{count} downloads no Hugging Face nos últimos 30 dias (em {date})"
       },
-      "favourite": null
+      "favourite": "Favorito"
     }
   }
 }

@@ -58,13 +58,13 @@ export const tabs: TabConfig[] = [
   { id: "storyboard", label: "Projects", labelKey: "tabs.projects", caption: "Storyboard films: shots, sound, export", captionKey: "tabCaptions.projects", section: "make" },
   { id: "server", label: "Server", labelKey: "tabs.server", caption: "OpenAI-compatible local API", captionKey: "tabCaptions.server" },
   { id: "benchmarks", label: "Benchmarks", labelKey: "tabs.benchmarks", caption: "Run a new benchmark", captionKey: "tabCaptions.benchmarks", group: "benchmarks", shortLabel: "Run", shortLabelKey: "tabShortLabels.benchmarks" },
-  { id: "benchmark-history", label: "History", labelKey: "tabs.benchmarkHistory", caption: "Compare saved runs", captionKey: "tabCaptions.benchmarkHistory", group: "benchmarks", shortLabel: "History", shortLabelKey: "tabShortLabels.benchmarkHistory" },
+  { id: "benchmark-history", label: "Benchmark History", labelKey: "tabs.benchmarkHistory", caption: "Compare saved runs", captionKey: "tabCaptions.benchmarkHistory", group: "benchmarks", shortLabel: "History", shortLabelKey: "tabShortLabels.benchmarkHistory" },
   // Fine-Tuning is experimental (overnight review, D-87): it trains nothing yet, so it stays out of the sidebar
   // until Settings > "Show experimental tabs" is on. Prompts moved into Chat and Plugins was removed (D-87); their
   // old ids redirect through ``tabRedirects.ts``.
   { id: "conversion", label: "Conversion", labelKey: "tabs.conversion", caption: "Convert models to MLX format", captionKey: "tabCaptions.conversion", group: "tools", shortLabel: "Conversion", shortLabelKey: "tabShortLabels.conversion" },
   { id: "finetuning", label: "Fine-Tuning", labelKey: "tabs.fineTuning", caption: "LoRA adapters and training", captionKey: "tabCaptions.fineTuning", group: "tools", shortLabel: "Fine-Tuning", shortLabelKey: "tabShortLabels.fineTuning", experimental: true },
-  { id: "settings", label: "Settings", labelKey: "tabs.settings", caption: "Directories and defaults", captionKey: "tabCaptions.settings" },
+  { id: "settings", label: "Settings", labelKey: "tabs.settings", caption: "Appearance, folders, keys and system checks", captionKey: "tabCaptions.settings" },
 ];
 
 /** True for a tab that only shows when the "Show experimental tabs" setting is on. */

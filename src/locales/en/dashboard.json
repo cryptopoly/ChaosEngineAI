@@ -37,6 +37,7 @@
     },
     "processes": {
       "name": "Process",
+      "title": "Model processes",
       "owner": "Owner",
       "memory": "Memory",
       "cpu": "CPU",
@@ -50,7 +51,8 @@
       "stopIdle": "Stop idle",
       "stopHint": "Not serving the loaded model. Stop it to free its memory.",
       "stopConfirm": "Stop this process and free its memory?",
-      "stop": "Stop"
+      "stop": "Stop",
+      "noneRunning": "None running"
     }
   },
   "hardwareFit": {
@@ -100,10 +102,9 @@
   },
   "startHere": {
     "title": "Start here",
-    "subtitle": "No chat model is downloaded yet. Two steps to a first chat on this computer ({hardware}).",
-    "step1": "Download a model that fits this computer.",
+    "subtitleBestFit": "No chat model is downloaded yet. This is the one that fits this computer best ({hardware}).",
+    "subtitleNoPick": "No chat model is downloaded yet ({hardware}).",
     "step2": "Open Chat and pick the model at the top of the thread.",
-    "recommended": "Recommended",
     "download": "Download",
     "downloadSize": "Download ({size})",
     "downloading": "Downloading, {percent}%",

@@ -1,0 +1,18 @@
+/* Server overview (UX declutter phase 8): status, address and the four actions on one line, and the five
+   tiles side by side, as many to a row as fit (five on a desktop window, two on a phone). */
+.server-main-col .server-status-heading {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.server-main-col .server-stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+@media (min-width: 901px) {
+  .server-main-col .server-status-strip {
+    align-items: center;
+  }
+}

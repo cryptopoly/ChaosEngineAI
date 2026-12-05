@@ -4,8 +4,8 @@ import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { goTo, RUN_HOME, showExperimentalTabs } from "./helpers";
 
-// Tools > Fine-Tuning. The app has no training backend, so the page must say so: Start is off, one sentence
-// explains it, and nothing is sent to /api/finetuning/start. The adapter list is real: a folder with an
+// Tools > Fine-Tuning. The app has no training backend, so the page must say so: one panel explains it, with no
+// Start button (UX declutter phase 8; it used to be a disabled one), and nothing is sent to /api/finetuning/start. The adapter list is real: a folder with an
 // adapter_config.json under the backend's ~/Models (the run's throwaway HOME) shows as a card. That state used
 // to crash the whole tab ("Fine-Tuning crashed: Cannot read properties of undefined (reading 'toFixed')").
 
@@ -42,9 +42,8 @@ test("empty state: no adapters, and the page says training is not built", async 
   await expect(page.getByText(/Training is not built yet/)).toBeVisible();
   // The raw status word of the backend ("idle") used to be the panel's subtitle.
   await expect(page.locator("main").getByText("idle", { exact: true })).toHaveCount(0);
-  const start = page.getByRole("button", { name: "Start Fine-Tuning" });
-  await expect(start).toBeDisabled();
-  await start.click({ force: true });
+  await expect(page.getByRole("button", { name: "Start Fine-Tuning" })).toHaveCount(0);
+  await expect(page.getByText("1. Upload Dataset")).toHaveCount(0);
   expect(starts).toEqual([]);
 });
 
@@ -77,7 +76,7 @@ test("error state: a failing adapter list leaves the page standing", async ({ pa
   await expect(page.getByText("No LoRA adapters found.")).toHaveCount(0);
   await expect(page.getByText("Loading adapters...")).toHaveCount(0);
   await expect(page.getByText("Fine-Tuning crashed")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Start Fine-Tuning" })).toBeDisabled();
+  await expect(page.getByText(/Training is not built yet/)).toBeVisible();
 });
 
 test.describe("375 px wide", () => {

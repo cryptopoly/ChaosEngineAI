@@ -1,6 +1,6 @@
 # Agent demo: a 30 second burger advert and 10 posters, made through the local API
 
-An AI coding agent (Claude Code) produced a launch advert and a poster set for a fictional-style local burger brand,
+An AI coding agent produced a launch advert and a poster set for a fictional-style local burger brand,
 **The Butcher's Best** ("Made, not assembled."), using only the HTTP API of a running ChaosEngineAI backend. No app
 source was needed to *call* it; the source was read only to learn request fields. The finished media lives outside
 this repo (about 30 MB); this folder keeps the method, prompts and helper so it can be repeated.

@@ -1,6 +1,6 @@
 # Agent bridge: let an AI agent make images, video and voice
 
-The agent bridge lets an AI agent that speaks MCP (the Model Context Protocol), such as Claude Code,
+The agent bridge lets an AI agent that speaks MCP (the Model Context Protocol)
 make images, video clips, speech, music, transcripts and short films with ChaosEngineAI. The agent calls typed tools and
 gets file paths back. It does not need to read our source or docs, and it cannot start two heavy jobs
 at once.

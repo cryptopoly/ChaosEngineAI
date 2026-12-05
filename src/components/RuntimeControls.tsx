@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { LaunchPreferences, PreviewMetrics, StrategyInstallLog } from "../types";
@@ -205,6 +205,14 @@ interface RuntimeControlsProps {
   /** Show the mixture-of-experts "Experts in system RAM" control (FU-550); only the model launch dialog's loads
    * send it. */
   showMoeOffload?: boolean;
+  /** Wraps the sliders and switches (not the cache strategy cards or the preset row), e.g. in an Expert
+   * disclosure (Benchmarks, UX declutter phase 8). Omitted: they render in place, as before. */
+  renderTuning?: (tuning: ReactNode) => ReactNode;
+}
+
+/** The sliders and switches, through `renderTuning` when one is given. */
+function TuningSlot({ render, children }: { render?: (tuning: ReactNode) => ReactNode; children: ReactNode }) {
+  return <>{render ? render(children) : children}</>;
 }
 
 function StrategyInstallTerminal({
@@ -314,6 +322,7 @@ export function RuntimeControls({
   tensorfoldJob,
   isAppleSilicon = false,
   showMoeOffload = false,
+  renderTuning,
 }: RuntimeControlsProps) {
   const { t } = useTranslation("runtime");
   const effectiveMaxContext = Math.max(2048, maxContext ?? 262144);
@@ -667,6 +676,7 @@ export function RuntimeControls({
         ))}
       </div>
 
+      <TuningSlot render={renderTuning}>
       <div className="slider-grid">
         {selectedStrategy?.bitRange != null ? (
           <SliderField
@@ -1134,6 +1144,7 @@ export function RuntimeControls({
           </div>
         ) : null}
       </div>
+      </TuningSlot>
       {showPreview ? (
         <PerformancePreview
           preview={preview}

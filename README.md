@@ -41,7 +41,7 @@ ChaosEngineAI is a desktop control plane for running large language models local
 - **Voice, all on your machine.** Dictate into the chat box, have replies read aloud, or press Call and talk to the model out loud; transcribe recordings with speaker labels in Voice Studio. Nothing is uploaded.
 - **Music and Audio** *(planned for v0.10.0)*. Make songs with lyrics, or instrumentals, from 10 seconds to 10 minutes with ACE-Step 1.5 on Apple Silicon. A Library keeps every track. Nothing is uploaded.
 - **Storyboard** *(planned for v0.10.0)*. A film is a project folder of shots, takes and audio lanes: redo one shot without redoing the rest, lock the shots you like, mix voice, effects and music in the Mixer, and export an MP4 with an optional AI label. Share a project as one `.chaosfilm` file.
-- **Agent bridge** *(planned for v0.10.0)*. Let an AI agent such as Claude Code make images, video, speech, music and storyboards through MCP tools, one job at a time on the same queue as the Studios.
+- **Agent bridge** *(planned for v0.10.0)*. Let an AI agent make images, video, speech, music and storyboards through MCP tools, one job at a time on the same queue as the Studios.
 - **Knows what your machine can run.** Every model row says whether it fits (Fits, Tight, Won't fit), marks each family's best fit, and the Image and Video Studios suggest settings for your hardware.
 - **Built for power users.** Live runtime telemetry, structured logs, side-by-side benchmark history with model filtering and red/green delta comparisons, and granular launch preferences.
 - **Polished, fast UI.** A focused dark workspace that gets out of the way and never blocks on the backend.
@@ -93,7 +93,7 @@ ChaosEngineAI is a desktop control plane for running large language models local
 - 🪄 **MTPLX** Multi-Token Prediction speculative decoding (Apple Silicon) — 1.8-2.2× speedup with zero quality loss for trained-with-MTP models (Qwen3.5/3.6, DeepSeek V3/R1, Qwen3-Coder-Next, Youssofal MTPLX-Optimized variants)
 - 🧵 **TensorFold** exact speculative decoding (Apple Silicon) — every draft is verified against the target, so replies match serial decoding; also the only runtime for architectures stock MLX cannot load (Qwen3.8 Flash Next, GLM-5.3-Flash, DeepSeek-V4-Flash, Ternary Bonsai 2)
 - 🔧 **Agent tools** — web search, calculator, code executor, and file reader for tool-augmented conversations
-- 🔌 **Integrations** with copy-paste connection snippets for Continue.dev, Goose, Cursor, and Claude Code via the local API
+- 🔌 **Integrations** with copy-paste connection snippets for editor coding assistants and command-line agents via the local API
 
 ---
 
@@ -169,7 +169,7 @@ ChaosEngineAI is a desktop control plane for running large language models local
 
 - Data-directory relocation with migration/copy support
 - Remote-provider configs stored locally with masked keys and HTTPS validation
-- Integration snippets for Continue.dev, Goose, Cursor, and Claude Code through the local OpenAI-compatible API
+- Integration snippets for editor coding assistants and command-line agents through the local OpenAI-compatible API
 
 ---
 

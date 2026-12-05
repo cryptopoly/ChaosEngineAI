@@ -43,10 +43,12 @@ describe("FineTuningTab", () => {
     expect(renderToStaticMarkup(<FineTuningTab backendOnline />)).toContain("Loading adapters");
   });
 
-  it("says training is not built and keeps Start off, instead of a button that did nothing", () => {
+  it("says training is not built in one panel, with no planned steps and no Start button that did nothing", () => {
     const html = renderToStaticMarkup(<FineTuningTab backendOnline />);
     expect(html).toContain("Not available in this version");
     expect(html).toContain("Training is not built yet");
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Start Fine-Tuning<\/button>/);
+    expect(html).not.toContain("Start Fine-Tuning");
+    expect(html).not.toContain("Upload Dataset");
+    expect(html).not.toContain("<button");
   });
 });

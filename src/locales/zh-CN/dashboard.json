@@ -37,6 +37,7 @@
     },
     "processes": {
       "name": "进程",
+      "title": null,
       "owner": "所有者",
       "memory": "内存",
       "cpu": "CPU",
@@ -50,7 +51,8 @@
       "stopIdle": "停止闲置进程",
       "stopHint": "未为已加载的模型提供服务。停止它即可释放其内存。",
       "stopConfirm": "停止此进程并释放其内存？",
-      "stop": "停止"
+      "stop": "停止",
+      "noneRunning": null
     }
   },
   "hardwareFit": {
@@ -100,10 +102,9 @@
   },
   "startHere": {
     "title": "从这里开始",
-    "subtitle": "还没有下载对话模型。两步即可在这台电脑（{hardware}）上开始第一次对话。",
-    "step1": "下载一个适合这台电脑的模型。",
+    "subtitleBestFit": null,
+    "subtitleNoPick": null,
     "step2": "打开对话，在会话顶部选择该模型。",
-    "recommended": "推荐",
     "download": "下载",
     "downloadSize": "下载（{size}）",
     "downloading": "正在下载，{percent}%",

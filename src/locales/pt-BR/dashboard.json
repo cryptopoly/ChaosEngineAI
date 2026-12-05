@@ -37,6 +37,7 @@
     },
     "processes": {
       "name": "Processo",
+      "title": null,
       "owner": "Proprietário",
       "memory": "Memória",
       "cpu": "CPU",
@@ -50,7 +51,8 @@
       "stopIdle": "Parar ociosos",
       "stopHint": "Não está atendendo o modelo carregado. Pare-o para liberar a memória.",
       "stopConfirm": "Parar este processo e liberar a memória dele?",
-      "stop": "Parar"
+      "stop": "Parar",
+      "noneRunning": null
     }
   },
   "hardwareFit": {
@@ -100,10 +102,9 @@
   },
   "startHere": {
     "title": "Comece aqui",
-    "subtitle": "Nenhum modelo de chat baixado ainda. Dois passos para o primeiro chat neste computador ({hardware}).",
-    "step1": "Baixe um modelo que caiba neste computador.",
+    "subtitleBestFit": null,
+    "subtitleNoPick": null,
     "step2": "Abra o Chat e escolha o modelo no topo da conversa.",
-    "recommended": "Recomendado",
     "download": "Baixar",
     "downloadSize": "Baixar ({size})",
     "downloading": "Baixando, {percent}%",

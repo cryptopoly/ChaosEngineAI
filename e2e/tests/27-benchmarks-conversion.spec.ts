@@ -137,7 +137,7 @@ test("Benchmarks, empty: no latest-run card, History says there are no runs", as
   await expect(page.getByRole("button", { name: /Run benchmark/ })).toBeEnabled();
 
   await openTab(page, "Benchmarks", "History");
-  await expect(page.locator(".workspace-header").getByRole("heading", { name: "History" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Benchmark History" })).toBeVisible();
   await expect(page.getByText("0 runs")).toBeVisible();
   await expect(page.locator(".benchmark-history-list button")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Swap" })).toBeDisabled();
@@ -491,7 +491,7 @@ test("Benchmarks at 375 px: Run and History have no sideways scroll", async ({ p
   await expect(runButton).toBeVisible();
   await shot(page, "27-benchmark-run-375");
   await openTab(page, "Benchmarks", "History");
-  await expect(page.locator(".workspace-header").getByRole("heading", { name: "History" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Benchmark History" })).toBeVisible();
   await noSidewaysScroll(page);
   await shot(page, "27-benchmark-history-375");
 });

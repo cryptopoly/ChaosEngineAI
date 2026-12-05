@@ -39,6 +39,7 @@ export function BenchmarkRunView({ ctx }: { ctx: AppTabContext }) {
     setCompareBenchmarkId,
   } = benchmarks;
   const {
+    launchSettings,
     preview,
     installingPackage,
     installLogs,
@@ -78,6 +79,13 @@ export function BenchmarkRunView({ ctx }: { ctx: AppTabContext }) {
       mtplxJob={mtplxJob}
       tensorfold={tensorfoldControls}
       isAppleSilicon={isAppleSilicon}
+      // What the draft starts from: the launch settings it follows, and useBenchmarks' 4096-token limit.
+      expertDefaults={{
+        contextTokens: launchSettings.contextTokens,
+        fusedAttention: launchSettings.fusedAttention,
+        fitModelInMemory: launchSettings.fitModelInMemory,
+        maxTokens: 4096,
+      }}
       onBenchmarkDraftChange={updateBenchmarkDraft}
       onBenchmarkPromptIdChange={setBenchmarkPromptId}
       onBenchmarkModelKeyChange={setBenchmarkModelKey}

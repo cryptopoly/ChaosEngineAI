@@ -37,6 +37,7 @@
     },
     "processes": {
       "name": "mIw",
+      "title": null,
       "owner": "ghajwI'",
       "memory": "qawHaq",
       "cpu": "CPU",
@@ -50,7 +51,8 @@
       "stopIdle": "leStaHbogh tImev",
       "stopHint": "yab chu'lu'ta'bogh jabbe'. qawHaqDaj chImmoHmeH yImev.",
       "stopConfirm": "mIwvam Damev 'ej qawHaqDaj DachImmoH DaneH'a'?",
-      "stop": "yImev"
+      "stop": "yImev",
+      "noneRunning": null
     }
   },
   "hardwareFit": {
@@ -100,10 +102,9 @@
   },
   "startHere": {
     "title": null,
-    "subtitle": null,
-    "step1": null,
+    "subtitleBestFit": null,
+    "subtitleNoPick": null,
     "step2": null,
-    "recommended": null,
     "download": null,
     "downloadSize": null,
     "downloading": null,

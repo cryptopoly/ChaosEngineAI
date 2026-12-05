@@ -429,9 +429,6 @@
     "qualityPreset": {
       "tooltip": "设置去噪步数。步数越多 = 帧越清晰 + 生成时间越长。帧数(片段长度)和引导保持设置不变 — 预设不会修改它们。"
     },
-    "aspectRatio": {
-      "tooltip": "将宽度和高度设置为常见的视频形状。所有预设在每个支持的模型上都是安全的(长边 ≤1024,可被 8 整除)。在下方编辑宽度 / 高度以进行更精细的控制。"
-    },
     "ltx2Distilled": {
       "title": "LTX-2 distilled 是快速采样器。",
       "body": "mlx-video 以固定的 8+3 去噪 pass 运行,禁用 CFG,因此步数和引导控件不会改善此变体。使用 dev 变体来与参考默认值进行质量对比。",
@@ -565,7 +562,6 @@
     "ltx2": {
       "engineMessage": "此模型在 Apple GPU 上通过自己的 MLX 引擎（ltx-2-mlx）运行，并带有声音。"
     },
-    "willLoadHint": "所选模型将在下次生成时载入内存。较大的版本首次载入可能需要一分钟。",
     "lipSync": {
       "title": "用于口型同步的人声",
       "hint": "可选：口型会跟随的 WAV 或 FLAC。片段从起始图像开始，时长 {min} 至 {max} 秒，并保留此声音。人声分轨的跟随效果最好。",
@@ -590,6 +586,33 @@
         "phaseCheck": "正在检查安装…",
         "failed": "安装失败：{error}"
       }
+    },
+    "groups": {
+      "more": null,
+      "vocalSet": null
+    },
+    "header": {
+      "gallery": null
+    },
+    "status": {
+      "engineNotReady": null,
+      "makesSound": null,
+      "upTo": null
+    },
+    "tiles": {
+      "moreShapes": null,
+      "length": null,
+      "seconds": null,
+      "customLengthTitle": null,
+      "sizeTooltip": null,
+      "modelLimit": null,
+      "needMoreMemory": null
+    },
+    "result": {
+      "label": null,
+      "useSettings": null,
+      "empty": null,
+      "emptyNoModel": null
     }
   },
   "imageGallery": {

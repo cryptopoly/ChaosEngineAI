@@ -429,9 +429,6 @@
     "qualityPreset": {
       "tooltip": "Sets the denoising step count. More steps = sharper frames + longer generation time. Frame count (clip length) and guidance stay as set — presets don't touch them."
     },
-    "aspectRatio": {
-      "tooltip": "Sets Width and Height to a common video shape. All presets are safe on every supported model (≤1024 on the long edge, divisible by 8). Edit Width/Height below for finer control."
-    },
     "ltx2Distilled": {
       "title": "LTX-2 distilled is the fast sampler.",
       "body": "mlx-video runs it as fixed 8+3 denoise passes with CFG disabled, so the Steps and Guidance controls do not improve this variant. Use a dev variant for quality comparisons against the reference defaults.",
@@ -565,7 +562,6 @@
     "ltx2": {
       "engineMessage": "This model runs on its own MLX engine (ltx-2-mlx) on the Apple GPU, with sound."
     },
-    "willLoadHint": "The selected model will be loaded into memory on the next generate. First load can take a minute for the larger variants.",
     "lipSync": {
       "title": "Vocal for lip sync",
       "hint": "Optional: a WAV or FLAC the mouth follows. The clip starts from the start image, lasts {min} to {max} s and keeps this sound. A vocal stem follows best.",
@@ -590,6 +586,33 @@
         "phaseCheck": "Checking the install…",
         "failed": "Install failed: {error}"
       }
+    },
+    "groups": {
+      "more": "More options",
+      "vocalSet": "Vocal attached"
+    },
+    "header": {
+      "gallery": "Gallery"
+    },
+    "status": {
+      "engineNotReady": "Installed, the video engine needs setting up",
+      "makesSound": "makes sound",
+      "upTo": "up to {width} × {height} on this computer"
+    },
+    "tiles": {
+      "moreShapes": "More",
+      "length": "Length",
+      "seconds": "{n} s",
+      "customLengthTitle": "Type the number of frames under More options.",
+      "sizeTooltip": "Sets the width and height from a common name such as HD, in the shape chosen beside it. Only sizes this model can make on this computer are listed. Type any other size under More options.",
+      "modelLimit": "This model does not make larger sizes.",
+      "needMoreMemory": "Larger sizes and longer clips need more memory than this computer has for this model."
+    },
+    "result": {
+      "label": "Latest clip",
+      "useSettings": "Use settings",
+      "empty": "Your clips show here. Write a prompt and press Generate video.",
+      "emptyNoModel": "Your clips show here once a video model is installed."
     }
   },
   "imageGallery": {

@@ -429,9 +429,6 @@
     "qualityPreset": {
       "tooltip": "デノイズステップ数を設定します。ステップ数が多いほど = フレームが鮮明 + 生成時間が長くなります。フレーム数(クリップ長)とガイダンスは設定したままです — プリセットはそれらに触れません。"
     },
-    "aspectRatio": {
-      "tooltip": "幅と高さを一般的な動画形状に設定します。すべてのプリセットはサポートされているすべてのモデルで安全です(長辺 ≤1024、8 で割り切れる)。より細かい制御には下の幅 / 高さを編集してください。"
-    },
     "ltx2Distilled": {
       "title": "LTX-2 distilled は高速サンプラーです。",
       "body": "mlx-video は CFG 無効で固定 8+3 デノイズパスとして実行するため、ステップとガイダンスのコントロールはこのバリアントを改善しません。リファレンスデフォルトとの品質比較には dev バリアントを使用してください。",
@@ -565,7 +562,6 @@
     "ltx2": {
       "engineMessage": "このモデルは Apple GPU 上の専用 MLX エンジン（ltx-2-mlx）で動作し、音声付きで生成します。"
     },
-    "willLoadHint": "選択したモデルは、次回の生成時にメモリに読み込まれます。大きいバリアントは、初回の読み込みに1分ほどかかることがあります。",
     "lipSync": {
       "title": "リップシンク用ボーカル",
       "hint": "任意: 口の動きが追従する WAV または FLAC。クリップは開始画像から始まり、{min}〜{max} 秒の長さで、この音を保持します。ボーカルステムが最もよく追従します。",
@@ -590,6 +586,33 @@
         "phaseCheck": "インストールを確認中…",
         "failed": "インストールに失敗しました: {error}"
       }
+    },
+    "groups": {
+      "more": null,
+      "vocalSet": null
+    },
+    "header": {
+      "gallery": null
+    },
+    "status": {
+      "engineNotReady": null,
+      "makesSound": null,
+      "upTo": null
+    },
+    "tiles": {
+      "moreShapes": null,
+      "length": null,
+      "seconds": null,
+      "customLengthTitle": null,
+      "sizeTooltip": null,
+      "modelLimit": null,
+      "needMoreMemory": null
+    },
+    "result": {
+      "label": null,
+      "useSettings": null,
+      "empty": null,
+      "emptyNoModel": null
     }
   },
   "imageGallery": {

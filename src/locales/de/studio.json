@@ -1876,7 +1876,15 @@
       "endFrameRemove": "Endbild entfernen",
       "endFramePickerTitle": "Endbild für Shot {number}",
       "vocalHintShot": "Eine WAV- oder FLAC-Datei, der der Mund folgt: Der Clip startet vom Standbild dieses Shots und behält diesen Ton. Braucht LTX-2.3 als Videomodell (das 4-Bit-NVIDIA-Modell verlangt eine Karte mit 24 GB).",
-      "vocalOptional": "Ein Shot muss nicht singen: Entferne seinen Gesang, dann läuft er als gewöhnlicher Clip."
+      "vocalOptional": "Ein Shot muss nicht singen: Entferne seinen Gesang, dann läuft er als gewöhnlicher Clip.",
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, one {# Shot braucht einen neuen Take} other {# Shots brauchen einen neuen Take}}",
@@ -2297,7 +2305,11 @@
       "endText": "Text der Endkarte (leer: der Projektname)",
       "seconds": "Jede Karte dauert",
       "secondsValue": "{seconds} s",
-      "lookNote": "Schrift und Textfarbe aus dem Markenkit, Hintergrund aus den Stilbildern. Film abspielen zeigt die Karten ebenfalls."
+      "lookNote": "Schrift und Textfarbe aus dem Markenkit, Hintergrund aus den Stilbildern. Film abspielen zeigt die Karten ebenfalls.",
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": "Hinzufügen",
@@ -3010,7 +3022,14 @@
       "loudnessOff": "Der Ton bleibt wie gemischt (kein Lautheitsziel).",
       "upscale": "Am Ende wird auf {size} hochskaliert: mehr Pixel, nicht mehr Details."
     },
-    "openMixer": "Mixer öffnen"
+    "openMixer": "Mixer öffnen",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {keine Besetzung} one {# in der Besetzung} other {# in der Besetzung}}",
@@ -3076,7 +3095,6 @@
     "formatTitle": "Projekteinstellungen",
     "nameLabel": "Projektname",
     "notFound": "Dieses Projekt ist nicht mehr da.",
-    "rename": "Umbenennen",
     "tab": {
       "cast": "Besetzung",
       "export": "Export",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "Projekt",
     "more": "Mehr",
-    "boardHint": "Shots und Besetzung frei anordnen"
+    "boardHint": "Shots und Besetzung frei anordnen",
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "30-s-Spot",

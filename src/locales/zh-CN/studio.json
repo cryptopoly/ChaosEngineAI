@@ -1876,7 +1876,15 @@
       "endFrameRemove": "移除结束帧",
       "endFramePickerTitle": "镜头 {number} 的结束帧",
       "vocalHintShot": "供口型跟随的 WAV 或 FLAC：片段从此镜头的静帧开始，并保留这段声音。需要将 LTX-2.3 作为视频模型（NVIDIA 的 4 位模型需要 24 GB 显卡）。",
-      "vocalOptional": "镜头不一定要唱歌：移除它的人声后，它就作为普通片段播放。"
+      "vocalOptional": "镜头不一定要唱歌：移除它的人声后，它就作为普通片段播放。",
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, other {# 个镜头需要新版本}}",
@@ -2297,7 +2305,11 @@
       "endText": "片尾字幕卡文字（留空：项目名称）",
       "seconds": "每张字幕卡持续",
       "secondsValue": "{seconds} s",
-      "lookNote": "字体和文字颜色取自品牌套件，背景取自风格图片。“播放影片”时同样会显示字幕卡。"
+      "lookNote": "字体和文字颜色取自品牌套件，背景取自风格图片。“播放影片”时同样会显示字幕卡。",
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": "添加",
@@ -3010,7 +3022,14 @@
       "loudnessOff": "声音保持混音原样（无响度目标）。",
       "upscale": "最后放大到 {size}：像素更多，细节不会增加。"
     },
-    "openMixer": "打开混音器"
+    "openMixer": "打开混音器",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {没有角色} other {角色表中有 # 个}}",
@@ -3076,7 +3095,6 @@
     "formatTitle": "项目设置",
     "nameLabel": "项目名称",
     "notFound": "这个项目已经不在了。",
-    "rename": "重命名",
     "tab": {
       "cast": "角色",
       "export": "导出",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "项目",
     "more": "更多",
-    "boardHint": "自由摆放镜头和角色"
+    "boardHint": "自由摆放镜头和角色",
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "30 秒广告",

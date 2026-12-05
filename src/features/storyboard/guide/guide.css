@@ -1,18 +1,23 @@
-/* The stage rail (audit change 1) and the Board's "More" menu (audit change 12). */
+/* The project's navigation row (D0178: Overview, the stages of the stage rail, Cast) and the Board's "More" menu
+   (audit change 12). The row wraps instead of scrolling, so every stage stays in sight at any width. */
 .stage-rail {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 0 10px;
+}
+/* The row: the tab list (which wraps inside itself) and "More" beside it; the stage's panel goes under it. */
+.stage-rail__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
 }
 .stage-rail__list {
   display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
+  min-width: 0;
 }
 .stage-rail__step {
   display: grid;
@@ -21,6 +26,7 @@
   column-gap: 6px;
   align-items: center;
   flex: 0 0 auto;
+  min-height: 40px;
   padding: 5px 10px 5px 6px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -61,12 +67,23 @@
   color: var(--muted);
   white-space: nowrap;
 }
-/* Narrow: the stages wrap onto a second row instead of each chip breaking its words over three lines. */
-@media (max-width: 760px) {
-  .stage-rail__list {
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
+/* Overview, Cast, the Board and More: tabs, not stages; one line, as tall as the stage chips beside them. */
+.stage-rail__step.stage-rail__step--tab {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 5px 12px;
+}
+.stage-rail__step--tab .stage-rail__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-rail__name .project-shell__count {
+  margin-left: 6px;
+}
+.stage-rail__step--tab .stage-rail__name .project-shell__count {
+  margin-left: 0;
 }
 .stage-rail__step--done .stage-rail__mark {
   border-color: var(--success);
@@ -107,21 +124,13 @@
 .stage-rail__note {
   flex-basis: 100%;
   margin: 0;
+  /* Under the sentence and its button, so a note does not push the button onto a line of its own. */
+  order: 2;
 }
 .stage-rail__button {
   flex: 0 0 auto;
 }
 
-.project-shell__tabrow {
-  display: flex;
-  align-items: stretch;
-  border-bottom: 1px solid var(--border);
-}
-.project-shell__tabrow .project-shell__tabs {
-  flex: 0 1 auto;
-  min-width: 0;
-  border-bottom: 0;
-}
 .project-shell__more {
   position: relative;
   display: inline-flex;
@@ -129,8 +138,8 @@
 }
 .project-shell__more-menu {
   position: absolute;
-  top: 100%;
-  right: 0;
+  top: calc(100% + 4px);
+  left: 0;
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -164,4 +173,10 @@
 .project-shell__more-hint {
   color: var(--muted);
   font-size: 0.78rem;
+}
+/* Touch screens (S-P): the row's items get a finger-sized target, as the old tabs did. */
+@media (pointer: coarse) {
+  .stage-rail__step {
+    min-height: calc(44px / var(--ui-scale, 1));
+  }
 }

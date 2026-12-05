@@ -79,8 +79,7 @@ test("30 shots are about 10 Tab stops; arrows move between cards, Tab enters the
 
 test("the Plan tab suggests a shot count from the brief's length", async ({ page, request }) => {
   await api(request, "/api/storyboard/projects", { name: "Suggestion check" });
-  await openProject(page, "Suggestion check");
-  await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: "Plan" }).click();
+  await openProject(page, "Suggestion check", "Plan");
   await page.getByRole("textbox", { name: "Brief" }).fill("A 30 s ad for a small tea shop");
   await expect(page.getByText("An ad of 30 s is about 6 to 8 shots.")).toBeVisible();
   await expect(page.getByText("Suggestion:")).toBeVisible();

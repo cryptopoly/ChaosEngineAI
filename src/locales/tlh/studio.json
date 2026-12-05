@@ -1876,7 +1876,15 @@
       "endFrameRemove": null,
       "endFramePickerTitle": null,
       "vocalHintShot": null,
-      "vocalOptional": null
+      "vocalOptional": null,
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, other {nID chu' poQ # 'ay''}}",
@@ -2297,7 +2305,11 @@
       "endText": null,
       "seconds": null,
       "secondsValue": null,
-      "lookNote": null
+      "lookNote": null,
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": null,
@@ -3010,7 +3022,14 @@
       "loudnessOff": "DuDlu'ta'bogh wab choHbe'lu' (wab HoS ngoQ Hutlh).",
       "upscale": "Qav {size}Daq tInmoHlu': px law', De' law'be'."
     },
-    "openMixer": "DuDwI' yIpoSmoH"
+    "openMixer": "DuDwI' yIpoSmoH",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {ghot ghom Hutlh} other {ghot ghomDaq #}}",
@@ -3076,7 +3095,6 @@
     "formatTitle": "Qu' wIv",
     "nameLabel": "Qu' pong",
     "notFound": "Qu'vam tu'lu'be'choH.",
-    "rename": "pong yIchoH",
     "tab": {
       "cast": "ghot ghom",
       "export": "ngeH",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "Qu'",
     "more": null,
-    "boardHint": null
+    "boardHint": null,
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "30 lup mech QIn",

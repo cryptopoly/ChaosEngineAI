@@ -1,0 +1,95 @@
+/* The project header's one row (D0178): back link, the navigation row, then Project settings, Undo and Redo. The
+   navigation row takes what is left and wraps inside itself, so the buttons keep their place; when the header is
+   narrower than the row needs (a 1100 px window, a phone) it takes a line of its own under them. */
+.project-shell .project-shell__header {
+  container: project-header / inline-size;
+  /* A size container is its own stacking context: lift it so its popovers open over the tab below. */
+  position: relative;
+  z-index: 5;
+}
+/* While a popover or the More menu is open, above the sticky bars of the tab (the run bar, the batch bar). */
+.project-shell .project-shell__header:has(.project-settings__popover, .project-shell__more-menu) {
+  z-index: 40;
+}
+.project-shell .project-shell__top {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.project-shell .project-shell__top > .project-shell__back {
+  flex: 0 0 auto;
+  min-height: 40px;
+}
+.project-shell .project-shell__top > .stage-rail {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.project-shell .project-shell__top > .project-shell__actions {
+  position: relative;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
+}
+@container project-header (max-width: 1200px) {
+  .project-shell .project-shell__top {
+    flex-wrap: wrap;
+  }
+  .project-shell .project-shell__top > .stage-rail {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .project-shell .project-shell__top > .project-shell__actions {
+    width: auto;
+    margin-left: auto;
+  }
+}
+
+/* ---- Project settings: name and format in a popover ---- */
+.project-settings__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Anchored to the row's right edge (the actions box), so it opens inside the window at any width. */
+.project-settings__popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(460px, calc(100vw - 32px));
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--panel-alt);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  text-align: left;
+}
+.project-settings__models {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.project-settings__models .muted-text {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  /* The gear alone on a phone; the name stays for screen readers. */
+  .project-settings__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

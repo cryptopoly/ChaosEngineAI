@@ -1,12 +1,12 @@
 /**
- * One open project (D-65): the header with the back link, the name, Undo / Redo and the conflict chip, the stage
- * rail (audit change 1: the order of the work and the one next step, on every tab), then the tabs the rail opens:
- * Overview, Plan, Cast, Storyboard, Board (the freestyle board, S-M2, behind "More" until it has cards), Mixer,
- * Export. The shell owns the project
- * state, so every tab works on this project only, and handles the offline, loading, not-found and error
- * states once for all of them.
+ * One open project (D-65): the header with the back link, the one navigation row (D0178: Overview, the stages of
+ * the stage rail, Cast; each stage opens its tab: Plan, Storyboard, Mixer or Export; the Board, S-M2, behind "More"
+ * until it has cards), Project settings, Undo / Redo and the conflict chip, and the stage's one next step (audit
+ * change 1). The shell owns the project state, so every tab works on this project only, and handles the offline,
+ * loading, not-found and error states once for all of them.
  */
 import { useEffect, useRef, useState } from "react";
+import type { StoryboardStageId } from "../../types";
 import { useTranslation } from "react-i18next";
 import type { ImageOutputArtifact, VideoOutputArtifact } from "../../types";
 import { BoardTab } from "./board/BoardTab";
@@ -14,12 +14,15 @@ import { CastTab } from "./CastTab";
 import { ExportTab } from "./ExportTab";
 import type { VideoFitSource } from "./formatLogic";
 import { MixerTab } from "./mixer/MixerTab";
-import { StageRail } from "./guide/StageRail";
+import { navItemId, navItems, selectedNavItem } from "./guide/navLogic";
+import { StagePanel } from "./guide/StagePanel";
+import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
 import { OverviewTab } from "./OverviewTab";
 import { PlanTab, type PlanChatDeps } from "./PlanTab";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
-import { isMusicVideo, setProjectName, type ProjectTabId } from "./projectRoute";
+import { isMusicVideo, setProjectName, visibleTabs, type ProjectTabId } from "./projectRoute";
+import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
 import { ProjectShellHeader } from "./ProjectShellHeader";
 import { StoryboardTab } from "./StoryboardTab";
 import { useStoryboard } from "./useStoryboard";
@@ -52,8 +55,6 @@ export interface ShotEditRequest {
 
 export interface ProjectShellProps {
   projectId: string;
-  /** The name from the list, shown while the project loads. */
-  fallbackName?: string;
   tab: ProjectTabId;
   backendOnline: boolean;
   deps: ProjectWorkspaceDeps;
@@ -77,14 +78,16 @@ export function leaveMissingProject(state: ShellState, everLoaded: boolean): boo
   return state === "notFound" && !everLoaded;
 }
 
-export function ProjectShell({ projectId, fallbackName, tab, backendOnline, deps, onBack, onTab }: ProjectShellProps) {
+export function ProjectShell({ projectId, tab, backendOnline, deps, onBack, onTab }: ProjectShellProps) {
   const { t } = useTranslation("studio");
   const story = useStoryboard(backendOnline, projectId);
   const { project, timeline } = story;
   const guide = useGuide(project, backendOnline, story.guide);
   const musicVideo = isMusicVideo(projectId);
   const [focusShotId, setFocusShotId] = useState<string | null>(null);
-  // Bumped by the header's format chips: Overview opens Project settings and focuses it.
+  // The stage picked on the navigation row: its sentence and button show while its tab is open.
+  const [picked, setPicked] = useState<StoryboardStageId | null>(null);
+  // Bumped by Project settings' "Change models and voice": Overview opens Project settings and focuses it.
   const [settingsRequest, setSettingsRequest] = useState(0);
   // One render tracker for the Mixer and Export tabs: the last export, a running render and its clock survive tab switches.
   const render = useStoryboardRender(projectId, backendOnline, () => void story.reload());
@@ -113,6 +116,10 @@ export function ProjectShell({ projectId, fallbackName, tab, backendOnline, deps
   useEffect(() => {
     if (leave) onBack();
   }, [leave, onBack]);
+  const rail = state === "ready" && project && guide ? railStages(guide.stages, { musicVideo }) : null;
+  const items = navItems(rail, visibleTabs(project, tab));
+  const selected = selectedNavItem(items, tab, picked);
+  const shown = rail ? shownStage(rail, selected?.kind === "stage" ? selected.rail.stage.id : null) : null;
   let body: React.ReactNode;
   if (state === "offline") {
     body = <p className="muted-text">{t("storyboard.offline", { defaultValue: "Waiting for the backend…" })}</p>;
@@ -188,28 +195,42 @@ export function ProjectShell({ projectId, fallbackName, tab, backendOnline, deps
       <div className="content-grid storyboard-page">
         <section className="panel span-2 project-shell">
           <ProjectShellHeader
-            name={project?.name ?? fallbackName ?? ""}
             project={project}
-            tab={tab}
             busy={story.busy}
             conflict={story.notice === "conflict"}
             onDismissConflict={story.dismissNotice}
             onBack={onBack}
-            onRename={(name) => story.op("edit_project", { name })}
             onUndo={() => void story.undo()}
             onRedo={() => void story.redo()}
             onTab={onTab}
-            onOpenSettings={() => {
-              setSettingsRequest((n) => n + 1);
-              onTab("overview");
+            nav={{
+              items,
+              selected,
+              onSelect: (item) => {
+                setPicked(item.kind === "stage" ? item.rail.stage.id : null);
+                onTab(item.tab);
+              },
             }}
-            rail={
-              state === "ready" && project && guide ? (
-                <StageRail key={projectId} guide={guide} project={project} story={story} musicVideo={musicVideo} onTab={onTab} />
+            settings={
+              project ? (
+                <ProjectSettingsPopover
+                  project={project}
+                  busy={story.busy}
+                  op={story.op}
+                  onRename={(name) => story.op("edit_project", { name })}
+                  onOpenSettings={() => {
+                    setSettingsRequest((n) => n + 1);
+                    onTab("overview");
+                  }}
+                  imageModels={deps.imageModels}
+                  videoModels={deps.videoModels}
+                  videoFit={deps.videoFit}
+                />
               ) : null
             }
+            stagePanel={shown && project && guide ? <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} /> : null}
           />
-          <div className="project-shell__panel" role="tabpanel" id={`project-panel-${tab}`} aria-labelledby={`project-tab-${tab}`}>
+          <div className="project-shell__panel" role="tabpanel" id={`project-panel-${tab}`} aria-labelledby={selected ? navItemId(selected) : undefined}>
             {body}
           </div>
         </section>

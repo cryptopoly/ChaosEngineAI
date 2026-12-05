@@ -1876,7 +1876,15 @@
       "endFrameRemove": "Quitar fotograma final",
       "endFramePickerTitle": "Fotograma final del plano {number}",
       "vocalHintShot": "Un WAV o FLAC que sigue la boca: el clip parte de la imagen fija de este plano y conserva este sonido. Requiere LTX-2.3 como modelo de video (el modelo NVIDIA de 4 bits pide una tarjeta de 24 GB).",
-      "vocalOptional": "Un plano no tiene por qué cantar: quita su voz y se reproduce como un clip normal."
+      "vocalOptional": "Un plano no tiene por qué cantar: quita su voz y se reproduce como un clip normal.",
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, one {# plano necesita una toma nueva} other {# planos necesitan una toma nueva}}",
@@ -2297,7 +2305,11 @@
       "endText": "Texto de la tarjeta final (vacío: el nombre del proyecto)",
       "seconds": "Cada tarjeta dura",
       "secondsValue": "{seconds} s",
-      "lookNote": "Tipografía y color del texto del kit de marca; fondo de las imágenes de estilo. Reproducir película también muestra las tarjetas."
+      "lookNote": "Tipografía y color del texto del kit de marca; fondo de las imágenes de estilo. Reproducir película también muestra las tarjetas.",
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": "Añadir",
@@ -3010,7 +3022,14 @@
       "loudnessOff": "El sonido queda como está mezclado (sin objetivo de sonoridad).",
       "upscale": "Se escala a {size} al final: más píxeles, no más detalle."
     },
-    "openMixer": "Abrir el Mezclador"
+    "openMixer": "Abrir el Mezclador",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {sin reparto} one {# en el reparto} other {# en el reparto}}",
@@ -3076,7 +3095,6 @@
     "formatTitle": "Ajustes del proyecto",
     "nameLabel": "Nombre del proyecto",
     "notFound": "Este proyecto ya no está.",
-    "rename": "Renombrar",
     "tab": {
       "cast": "Reparto",
       "export": "Exportar",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "Proyecto",
     "more": "Más",
-    "boardHint": "Distribuye los planos y el reparto con libertad"
+    "boardHint": "Distribuye los planos y el reparto con libertad",
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "Anuncio de 30 s",

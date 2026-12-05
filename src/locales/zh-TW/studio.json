@@ -1876,7 +1876,15 @@
       "endFrameRemove": "移除結尾幀",
       "endFramePickerTitle": "鏡頭 {number} 的結尾幀",
       "vocalHintShot": "讓嘴型跟隨的 WAV 或 FLAC：片段從此鏡頭的靜態圖開始，並保留這段聲音。需要將 LTX-2.3 作為影片模型（NVIDIA 的 4 位元模型需要 24 GB 的顯示卡）。",
-      "vocalOptional": "鏡頭不一定要唱歌：移除它的人聲後，它就會當作一般片段播放。"
+      "vocalOptional": "鏡頭不一定要唱歌：移除它的人聲後，它就會當作一般片段播放。",
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, other {# 個鏡頭需要新版本}}",
@@ -2297,7 +2305,11 @@
       "endText": "片尾卡文字(留空:專案名稱)",
       "seconds": "每張卡片顯示",
       "secondsValue": "{seconds} 秒",
-      "lookNote": "字型與文字顏色取自品牌套件,背景取自風格圖片。按下「播放影片」時也會顯示這些卡片。"
+      "lookNote": "字型與文字顏色取自品牌套件,背景取自風格圖片。按下「播放影片」時也會顯示這些卡片。",
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": "新增",
@@ -3010,7 +3022,14 @@
       "loudnessOff": "聲音保持混音原樣（無響度目標）。",
       "upscale": "最後放大到 {size}：像素更多，細節不會增加。"
     },
-    "openMixer": "開啟混音器"
+    "openMixer": "開啟混音器",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {沒有角色} other {角色 # 個}}",
@@ -3076,7 +3095,6 @@
     "formatTitle": "專案設定",
     "nameLabel": "專案名稱",
     "notFound": "這個專案已經不在了。",
-    "rename": "重新命名",
     "tab": {
       "cast": "角色",
       "export": "匯出",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "專案",
     "more": "更多",
-    "boardHint": "自由擺放鏡頭和角色"
+    "boardHint": "自由擺放鏡頭和角色",
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "30 秒廣告",

@@ -85,8 +85,7 @@ function markFirstTakeDraft(id: string): void {
 test("Plan tab with no chat model installed: the callout, and Propose waits for a brief and a model", async ({ page, request }) => {
   const created = await api(request, "/api/storyboard/projects", { name: "Plan without a model" });
   expect(created.project.shots).toHaveLength(0);
-  await openProject(page, "Plan without a model");
-  await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: "Plan" }).click();
+  await openProject(page, "Plan without a model", "Plan");
   await expect(page.getByText(/No chat model is installed yet/)).toBeVisible();
   await expect(page.getByText(/No shots yet\. Write a brief and propose shots/)).toBeVisible();
   const propose = page.getByRole("button", { name: /^Propose/ });
@@ -103,7 +102,7 @@ test("the Sample film template copies a finished four-shot project", async ({ pa
   await dialog.getByRole("textbox").first().fill("Sample from template");
   await dialog.getByRole("radio", { name: /^Sample film/ }).click({ timeout: 5000 });
   await dialog.getByRole("button", { name: "Create" }).click();
-  await expect(page.locator(".project-shell").getByRole("heading", { name: "Sample from template" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Sample from template" })).toBeVisible();
   await openProjectTab(page, "Storyboard");
   await expect(page.locator("article.shot-card")).toHaveCount(4);
   await expect(page.getByText(/^4 shots · /)).toBeVisible();

@@ -12,13 +12,13 @@ test.use({ viewport: { width: 375, height: 812 } });
 
 /**
  * What sticks out at this width: elements whose right edge is past the viewport (unless a scroll box that
- * itself fits holds them, like the timeline or the tab row), and boxes that scroll sideways or have been
- * panned (the tab row and the timeline are meant to scroll, nothing else is; a clipped label with an ellipsis is fine).
+ * itself fits holds them, like the timeline), and boxes that scroll sideways or have been
+ * panned (the timeline is meant to scroll, nothing else is; the navigation row wraps instead (D0178); a clipped label with an ellipsis is fine).
  */
 async function overflow(page: Page) {
   return await page.evaluate(() => {
     const width = window.innerWidth;
-    const scrollersOk = (el: Element) => el.matches(".project-shell__tabs, .timeline__scroll, .sr-only, .preset-row, .picker-dialog__sources");
+    const scrollersOk = (el: Element) => el.matches(".timeline__scroll, .sr-only, .preset-row, .picker-dialog__sources");
     const insideFittingScroller = (el: Element) => {
       for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
         if (getComputedStyle(p).overflowX !== "visible") return p.getBoundingClientRect().right <= width + 1;
@@ -68,11 +68,11 @@ test("375 px: the project list and every tab of a project", async ({ page, reque
   await goToProjects(page);
   await look(page, "storyboard-projects");
   await page.getByRole("button", { name: `Open ${project.name}`, exact: true }).click();
-  await expect(page.locator(".project-shell").getByRole("heading", { name: project.name })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: project.name })).toBeVisible();
   for (const [tab, shot] of [["Overview", "storyboard-overview"], ["Cast", "storyboard-cast"], ["Storyboard", "storyboard-shots"], ["Mixer", "storyboard-mixer"], ["Export", "storyboard-export"]] as const) {
     await openProjectTab(page, tab);
-    // Moving along the tab row with the keyboard must not pan the shell either.
-    await page.getByRole("tab", { name: new RegExp(`^${tab}`) }).focus();
+    // Moving along the navigation row with the keyboard must not pan the shell either.
+    await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true }).focus();
     await look(page, shot);
   }
   // The picture picker opens as a sheet that fits the width.

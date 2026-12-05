@@ -1876,7 +1876,15 @@
       "endFrameRemove": "Remove end frame",
       "endFramePickerTitle": "End frame for shot {number}",
       "vocalHintShot": "A WAV or FLAC the mouth follows: the clip starts from this shot's still and keeps this sound. Needs LTX-2.3 as the video model (the 4-bit NVIDIA model wants a 24 GB card).",
-      "vocalOptional": "A shot does not have to sing: remove its vocal and it plays as an ordinary clip."
+      "vocalOptional": "A shot does not have to sing: remove its vocal and it plays as an ordinary clip.",
+      "more": "More",
+      "moreSeed": "Seed {seed}",
+      "moreSeedRandom": "Random seed",
+      "moreSound": "Sound {db} dB",
+      "moreMuted": "Clip sound muted",
+      "moreTrim": "Trim {start} to {end} s",
+      "moreTrimEnd": "Trim from {start} s",
+      "moreSpeed": "Speed {speed}×"
     },
     "estimate": {
       "need": "{n, plural, one {# shot needs a new take} other {# shots need a new take}}",
@@ -2297,7 +2305,11 @@
       "endText": "End card text (empty: the project name)",
       "seconds": "Each card lasts",
       "secondsValue": "{seconds} s",
-      "lookNote": "Typeface and text colour from the brand kit, background from the style pictures. Play film shows the cards too."
+      "lookNote": "Typeface and text colour from the brand kit, background from the style pictures. Play film shows the cards too.",
+      "summaryLogo": "Logo",
+      "summaryTitle": "Title card",
+      "summaryEnd": "End card",
+      "summaryNone": "Nothing added"
     },
     "freestyle": {
       "add": "Add",
@@ -3010,7 +3022,14 @@
       "loudnessOff": "The sound is left as mixed (no loudness target).",
       "upscale": "It is scaled up to {size} at the end: more pixels, not more detail."
     },
-    "openMixer": "Open the Mixer"
+    "openMixer": "Open the Mixer",
+    "extrasTitle": "Captions and extras",
+    "extrasAiOn": "AI tag",
+    "extrasAiOff": "No AI tag",
+    "extrasSrt": "SRT file",
+    "extrasBurn": "Captions burned in",
+    "extrasNoCaptions": "No captions",
+    "extrasStems": "Audio lanes as files"
   },
   "overview": {
     "cast": "{n, plural, =0 {no cast} one {# in the cast} other {# in the cast}}",
@@ -3076,7 +3095,6 @@
     "formatTitle": "Project settings",
     "nameLabel": "Project name",
     "notFound": "This project is not there any more.",
-    "rename": "Rename",
     "tab": {
       "cast": "Cast",
       "export": "Export",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "Project",
     "more": "More",
-    "boardHint": "Lay the shots and the cast out freely"
+    "boardHint": "Lay the shots and the cast out freely",
+    "settings": {
+      "models": "Image model {imageModel} · video model {videoModel} · voice {voice}",
+      "openAll": "Change models and voice"
+    }
   },
   "templates": {
     "ad30": "30 s ad",

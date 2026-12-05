@@ -71,7 +71,7 @@ test.describe("touch screen", () => {
     for (const tab of ["Storyboard", "Board", "Plan"] as const) {
       await openProjectTab(page, tab);
       const small = await page.evaluate(() =>
-        [...document.querySelectorAll(".project-shell :is(.primary-button, .secondary-button, .icon-button, .project-shell__tab)")]
+        [...document.querySelectorAll(".project-shell :is(.primary-button, .secondary-button, .icon-button, .stage-rail__step)")]
           .map((el) => ({ el, r: el.getBoundingClientRect() }))
           .filter(({ r }) => r.width > 0 && r.height > 0 && (r.height < 43.5 || r.width < 43.5))
           .map(({ el, r }) => `${(el.textContent || el.getAttribute("aria-label") || "").trim()} ${Math.round(r.width)}x${Math.round(r.height)}`),

@@ -80,12 +80,28 @@ export type ProjectTab = "Overview" | "Plan" | "Cast" | "Storyboard" | "Board" |
 export async function openProject(page: Page, name: string, tab?: ProjectTab): Promise<void> {
   await goToProjects(page);
   await page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
-  await expect(page.locator(".project-shell").getByRole("heading", { name, exact: true })).toBeVisible();
+  // The workspace header names the open project once (D0176); the project's own header no longer repeats it (D0178).
+  await expect(page.locator(".workspace-header").getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(page.locator(".project-shell")).toBeVisible();
   if (tab) await openProjectTab(page, tab);
 }
 
+/**
+ * The navigation row's item for each tab (D0178): a stage opens Plan (Shots), Storyboard (Drafts), Mixer (Sound) and
+ * Export (Export); Overview and Cast keep their own items; without the guide the row names the tabs.
+ */
+const TAB_ITEM: Record<ProjectTab, string> = {
+  Overview: "Overview",
+  Plan: "(Shots|Plan)",
+  Cast: "Cast",
+  Storyboard: "(Drafts|Storyboard)",
+  Board: "Board",
+  Mixer: "(Sound|Mixer)",
+  Export: "Export",
+};
+
 export async function openProjectTab(page: Page, tab: ProjectTab): Promise<void> {
-  const button = page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: new RegExp(`^${tab}`) });
+  const button = page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: new RegExp(`^${TAB_ITEM[tab]}\\b`) });
   // The Board sits behind "More" until cards are placed on it (audit change 12); once open it is a tab.
   if (tab === "Board" && (await button.count()) === 0) {
     await page.locator(".project-shell__more").getByRole("button", { name: "More" }).click();

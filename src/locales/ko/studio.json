@@ -1876,7 +1876,15 @@
       "endFrameRemove": "마지막 프레임 제거",
       "endFramePickerTitle": "컷 {number}의 마지막 프레임",
       "vocalHintShot": "입이 따라 움직이는 WAV 또는 FLAC 파일입니다. 클립은 이 컷의 정지 이미지에서 시작하며 이 소리를 그대로 유지합니다. 비디오 모델로 LTX-2.3이 필요합니다(4비트 NVIDIA 모델은 24 GB 카드가 필요합니다).",
-      "vocalOptional": "컷이 꼭 노래해야 하는 것은 아닙니다. 보컬을 제거하면 일반 클립으로 재생됩니다."
+      "vocalOptional": "컷이 꼭 노래해야 하는 것은 아닙니다. 보컬을 제거하면 일반 클립으로 재생됩니다.",
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, other {샷 #개에 새 테이크가 필요합니다}}",
@@ -2297,7 +2305,11 @@
       "endText": "엔드 카드 문구 (비우면 프로젝트 이름)",
       "seconds": "각 카드 표시 시간",
       "secondsValue": "{seconds}초",
-      "lookNote": "서체와 글자 색은 브랜드 킷에서, 배경은 스타일 사진에서 가져옵니다. 영상 재생에서 카드도 함께 보입니다."
+      "lookNote": "서체와 글자 색은 브랜드 킷에서, 배경은 스타일 사진에서 가져옵니다. 영상 재생에서 카드도 함께 보입니다.",
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": "추가",
@@ -3010,7 +3022,14 @@
       "loudnessOff": "소리는 믹스한 그대로입니다(목표 음량 없음).",
       "upscale": "마지막에 {size}로 확대합니다. 픽셀은 늘지만 디테일은 늘지 않습니다."
     },
-    "openMixer": "믹서 열기"
+    "openMixer": "믹서 열기",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {출연진 없음} other {출연진 #명}}",
@@ -3076,7 +3095,6 @@
     "formatTitle": "프로젝트 설정",
     "nameLabel": "프로젝트 이름",
     "notFound": "이 프로젝트는 더 이상 없습니다.",
-    "rename": "이름 바꾸기",
     "tab": {
       "cast": "등장인물",
       "export": "내보내기",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "프로젝트",
     "more": "더보기",
-    "boardHint": "컷과 등장인물을 자유롭게 배치하세요"
+    "boardHint": "컷과 등장인물을 자유롭게 배치하세요",
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "30초 광고",

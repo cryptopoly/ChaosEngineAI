@@ -14,6 +14,9 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 let estimateNow: unknown = null;
 vi.mock("../../useProjectEstimate", () => ({ useProjectEstimate: () => estimateNow, ESTIMATE_DEBOUNCE_MS: 400 }));
 
+import { navItems, selectedNavItem, STAGE_TAB } from "../navLogic";
+import { railStages, shownStage } from "../stageLogic";
+import { StagePanel } from "../StagePanel";
 import { StageRail } from "../StageRail";
 
 function stage(id: StoryboardStageId, status: StoryboardStageStatus, extra: Partial<StoryboardStage> = {}): StoryboardStage {
@@ -52,11 +55,26 @@ function shot(id: string): StoryboardShot {
 
 const project = { id: "p1", revision: 2, shots: [shot("a"), shot("b")] } as unknown as StoryboardProject;
 
+/** The navigation row and the panel under it, as the shell puts them together (`initialStage`: the stage picked). */
 function render(guide: StoryboardGuide, extra: { musicVideo?: boolean; batch?: StoryboardBatchRecord | null; busy?: boolean; initialStage?: StoryboardStageId } = {}) {
   const story = { busy: extra.busy ?? false, batch: extra.batch ?? null, startBatch: vi.fn(), resumeBatch: vi.fn() };
+  const rail = railStages(guide.stages, { musicVideo: extra.musicVideo });
+  const picked = extra.initialStage ?? null;
+  const shown = shownStage(rail, picked);
+  const items = navItems(rail, ["overview", "plan", "cast", "storyboard", "mixer", "export"]);
+  const tab = shown ? STAGE_TAB[shown.stage.id] : "overview";
+  const selected = selectedNavItem(items, tab, picked ?? shown?.stage.id ?? null);
   return renderToStaticMarkup(
-    <StageRail guide={guide} project={project} story={story} musicVideo={extra.musicVideo} onTab={vi.fn()} initialStage={extra.initialStage ?? null} />,
+    <>
+      <StageRail items={items} selected={selected} onSelect={vi.fn()} />
+      {shown ? <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={vi.fn()} /> : null}
+    </>,
   );
+}
+
+/** The stage buttons on the row (Overview and Cast are tabs, not stages). */
+function stageCount(html: string): number {
+  return html.match(/id="project-nav-stage-/g)?.length ?? 0;
 }
 
 /** The panel under the rail: its sentence and its one button. */
@@ -66,20 +84,20 @@ function panel(html: string): string {
 
 /** The name of the stage marked current. */
 function currentName(html: string): string | null {
-  const item = html.split("<li>").find((part) => part.includes('aria-current="step"'));
+  const item = html.split("<button").find((part) => part.includes('aria-current="step"'));
   return item?.match(/stage-rail__name">([^<]+)</)?.[1] ?? null;
 }
 
 /** How the named stage reads (its `stage-rail__step--` class). */
 function lookOf(html: string, name: string): string | null {
-  const item = html.split("<li>").find((part) => part.includes(`stage-rail__name">${name}<`));
+  const item = html.split("<button").find((part) => part.includes(`stage-rail__name">${name}<`));
   return item?.match(/stage-rail__step--(\w+)/)?.[1] ?? null;
 }
 
 describe("stage rail for a film without a song", () => {
   it("lists seven stages, Song and Lip sync hidden, with the current one marked", () => {
     const html = render(guideWith("shots"));
-    expect(html.match(/<li>/g)).toHaveLength(7);
+    expect(stageCount(html)).toBe(7);
     expect(html).not.toContain(">Song<");
     expect(html).not.toContain(">Lip sync<");
     expect(currentName(html)).toBe("Shots");
@@ -159,7 +177,7 @@ describe("stage rail in each status", () => {
 describe("stage rail for a music video", () => {
   it("shows the Song stage first and leads with it before a song is attached", () => {
     const html = render(guideWith("shots"), { musicVideo: true });
-    expect(html.match(/<li>/g)).toHaveLength(9);
+    expect(stageCount(html)).toBe(9);
     expect(currentName(html)).toBe("Song");
     expect(panel(html)).toContain("Add the song this film is cut to.");
     expect(panel(html)).toContain(">Add the song<");

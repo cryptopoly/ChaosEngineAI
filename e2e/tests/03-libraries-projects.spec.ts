@@ -92,8 +92,10 @@ test("Video gallery: project filter, badge, header counts and Open in Storyboard
 
   await pickProject(page, new RegExp(PROJECT));
   await header.getByRole("button", { name: "Open in Storyboard" }).click();
-  await expect(page.locator(".project-shell").getByRole("heading", { name: PROJECT })).toBeVisible();
-  await expect(page.getByRole("tab", { name: /^Storyboard/ })).toHaveAttribute("aria-selected", "true");
+  // The workspace header names the project (D0176); the Storyboard tab is open, its stage marked on the row (D0178).
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: PROJECT })).toBeVisible();
+  await expect(page.locator("#project-panel-storyboard")).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Drafts|Final|Storyboard)\b/);
 });
 
 function track(i: number, kind: "track" | "sound", tagged: boolean) {
@@ -140,8 +142,10 @@ test("Music library: project filter, badge, counts and Open in Storyboard", asyn
 
   await pickProject(page, new RegExp(PROJECT));
   await header.getByRole("button", { name: "Open in Storyboard" }).click();
-  await expect(page.locator(".project-shell").getByRole("heading", { name: PROJECT })).toBeVisible();
-  await expect(page.getByRole("tab", { name: /^Storyboard/ })).toHaveAttribute("aria-selected", "true");
+  // The workspace header names the project (D0176); the Storyboard tab is open, its stage marked on the row (D0178).
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: PROJECT })).toBeVisible();
+  await expect(page.locator("#project-panel-storyboard")).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Drafts|Final|Storyboard)\b/);
 });
 
 test("Music and Audio library: All / Music / Sound effects filter, counts and selection", async ({ page }) => {
@@ -208,8 +212,10 @@ test("Voice library: project filter, badge, counts and Open in Storyboard", asyn
 
   await pickProject(page, new RegExp(PROJECT));
   await header.getByRole("button", { name: "Open in Storyboard" }).click();
-  await expect(page.locator(".project-shell").getByRole("heading", { name: PROJECT })).toBeVisible();
-  await expect(page.getByRole("tab", { name: /^Storyboard/ })).toHaveAttribute("aria-selected", "true");
+  // The workspace header names the project (D0176); the Storyboard tab is open, its stage marked on the row (D0178).
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: PROJECT })).toBeVisible();
+  await expect(page.locator("#project-panel-storyboard")).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Drafts|Final|Storyboard)\b/);
 });
 
 test("Voice library: Open Studio goes to Voice Studio", async ({ page }) => {

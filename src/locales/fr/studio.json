@@ -1876,7 +1876,15 @@
       "endFrameRemove": "Retirer l'image de fin",
       "endFramePickerTitle": "Image de fin du plan {number}",
       "vocalHintShot": "Un fichier WAV ou FLAC que la bouche suit : le clip part de l'image fixe de ce plan et garde ce son. Nécessite LTX-2.3 comme modèle vidéo (le modèle NVIDIA 4 bits demande une carte de 24 Go).",
-      "vocalOptional": "Un plan n'a pas à chanter : retirez sa voix et il est lu comme un clip ordinaire."
+      "vocalOptional": "Un plan n'a pas à chanter : retirez sa voix et il est lu comme un clip ordinaire.",
+      "more": null,
+      "moreSeed": null,
+      "moreSeedRandom": null,
+      "moreSound": null,
+      "moreMuted": null,
+      "moreTrim": null,
+      "moreTrimEnd": null,
+      "moreSpeed": null
     },
     "estimate": {
       "need": "{n, plural, one {# plan nécessite une nouvelle prise} other {# plans nécessitent une nouvelle prise}}",
@@ -2297,7 +2305,11 @@
       "endText": "Texte du carton de fin (vide : nom du projet)",
       "seconds": "Durée de chaque carton",
       "secondsValue": "{seconds} s",
-      "lookNote": "Police et couleur du texte depuis le kit de marque, fond depuis les images de style. Lire le film affiche aussi les cartons."
+      "lookNote": "Police et couleur du texte depuis le kit de marque, fond depuis les images de style. Lire le film affiche aussi les cartons.",
+      "summaryLogo": null,
+      "summaryTitle": null,
+      "summaryEnd": null,
+      "summaryNone": null
     },
     "freestyle": {
       "add": "Ajouter",
@@ -3010,7 +3022,14 @@
       "loudnessOff": "Le son reste tel que mixé (pas de cible de volume).",
       "upscale": "Il est agrandi en {size} à la fin : plus de pixels, pas plus de détails."
     },
-    "openMixer": "Ouvrir le Mixeur"
+    "openMixer": "Ouvrir le Mixeur",
+    "extrasTitle": null,
+    "extrasAiOn": null,
+    "extrasAiOff": null,
+    "extrasSrt": null,
+    "extrasBurn": null,
+    "extrasNoCaptions": null,
+    "extrasStems": null
   },
   "overview": {
     "cast": "{n, plural, =0 {aucune distribution} one {# dans la distribution} other {# dans la distribution}}",
@@ -3076,7 +3095,6 @@
     "formatTitle": "Réglages du projet",
     "nameLabel": "Nom du projet",
     "notFound": "Ce projet n'existe plus.",
-    "rename": "Renommer",
     "tab": {
       "cast": "Distribution",
       "export": "Export",
@@ -3086,7 +3104,11 @@
     },
     "tabsLabel": "Projet",
     "more": "Plus",
-    "boardHint": "Disposez librement les plans et la distribution"
+    "boardHint": "Disposez librement les plans et la distribution",
+    "settings": {
+      "models": null,
+      "openAll": null
+    }
   },
   "templates": {
     "ad30": "Pub de 30 s",

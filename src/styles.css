@@ -17002,7 +17002,7 @@ select.music-library__select {
    needs (an iPad measured every tab). A coarse pointer gets 44 px targets on screen (the shell's UI scale zooms CSS
    pixels, hence the division); a mouse keeps the compact sizes. */
 @media (pointer: coarse) {
-  .project-shell :is(.primary-button, .secondary-button, .icon-button, .project-shell__tab, .project-shell__back,
+  .project-shell :is(.primary-button, .secondary-button, .icon-button, .project-shell__back,
       .plan-chip, .preset-pill, .takes-strip__take),
   .project-shell select {
     min-height: calc(44px / var(--ui-scale, 1));

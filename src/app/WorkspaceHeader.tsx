@@ -21,7 +21,7 @@ export function WorkspaceHeader({ activeTab }: { activeTab: TabId }) {
       {openName ? (
         <div className="workspace-header__project">
           <span className="eyebrow">{tCommon("tabs.projects", { defaultValue: "Projects" })}</span>
-          {/* A long name keeps to two lines here (the project's own header shows it in full on hover). */}
+          {/* A long name keeps to two lines here; its tooltip shows it in full. */}
           <h2 title={openName}>{openName}</h2>
         </div>
       ) : (

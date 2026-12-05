@@ -98,37 +98,17 @@ export function FineTuningTab({ backendOnline }: FineTuningTabProps) {
         )}
       </Panel>
 
+      {/* No training backend exists yet (POST /api/finetuning/start answers 501): one panel says so, in place of
+          the planned three steps and a Start button that could not be pressed (UX declutter phase 8). */}
       <Panel
+        title={t("fineTuning.trainingTitle", { defaultValue: "Training" })}
         subtitle={trainingStatus && trainingStatus !== "idle" ? trainingStatus : t("fineTuning.notAvailable", { defaultValue: "Not available in this version" })}
       >
-        <div style={{ padding: 24, textAlign: "center" }}>
-          <p className="muted-text" style={{ marginBottom: 12 }}>
-            {t("fineTuning.intro", { defaultValue: "Fine-tune models with QLoRA on Apple Silicon (MLX) or via llama.cpp." })}
-          </p>
-          <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-            <div style={{ border: "1px solid #27303a", borderRadius: 8, padding: 16, background: "#1a1f26", maxWidth: 240 }}>
-              <div style={{ fontWeight: 600, color: "#8fb4ff", marginBottom: 4 }}>{t("fineTuning.step1Title", { defaultValue: "1. Upload Dataset" })}</div>
-              <p style={{ fontSize: 12, color: "#7a8594" }}>{t("fineTuning.step1Body", { defaultValue: "JSONL format with \"prompt\" and \"completion\" fields" })}</p>
-            </div>
-            <div style={{ border: "1px solid #27303a", borderRadius: 8, padding: 16, background: "#1a1f26", maxWidth: 240 }}>
-              <div style={{ fontWeight: 600, color: "#8fb4ff", marginBottom: 4 }}>{t("fineTuning.step2Title", { defaultValue: "2. Configure" })}</div>
-              <p style={{ fontSize: 12, color: "#7a8594" }}>{t("fineTuning.step2Body", { defaultValue: "Set learning rate, epochs, LoRA rank, and batch size" })}</p>
-            </div>
-            <div style={{ border: "1px solid #27303a", borderRadius: 8, padding: 16, background: "#1a1f26", maxWidth: 240 }}>
-              <div style={{ fontWeight: 600, color: "#8fb4ff", marginBottom: 4 }}>{t("fineTuning.step3Title", { defaultValue: "3. Train" })}</div>
-              <p style={{ fontSize: 12, color: "#7a8594" }}>{t("fineTuning.step3Body", { defaultValue: "Monitor loss and progress in real-time" })}</p>
-            </div>
-          </div>
-          {/* No training backend exists yet (POST /api/finetuning/start answers 501), so the button stays off. */}
-          <button className="primary-button" type="button" style={{ marginTop: 16 }} disabled aria-describedby="finetuning-not-available">
-            {t("fineTuning.startButton", { defaultValue: "Start Fine-Tuning" })}
-          </button>
-          <p id="finetuning-not-available" className="muted-text" style={{ marginTop: 12, fontSize: 12 }}>
-            {t("fineTuning.notAvailableBody", {
-              defaultValue: "Training is not built yet: this page only lists the adapters it finds on disk, and an adapter cannot be applied to a model yet. The steps above show what is planned.",
-            })}
-          </p>
-        </div>
+        <p className="muted-text">
+          {t("fineTuning.notBuiltBody", {
+            defaultValue: "Training is not built yet: this page only lists the adapters it finds on disk, and an adapter cannot be applied to a model yet.",
+          })}
+        </p>
       </Panel>
     </div>
   );

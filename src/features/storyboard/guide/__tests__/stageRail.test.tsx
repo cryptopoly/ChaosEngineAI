@@ -14,6 +14,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 let estimateNow: unknown = null;
 vi.mock("../../useProjectEstimate", () => ({ useProjectEstimate: () => estimateNow, ESTIMATE_DEBOUNCE_MS: 400 }));
 
+import type { ProjectTabId } from "../../projectRoute";
 import { navItems, selectedNavItem, STAGE_TAB } from "../navLogic";
 import { railStages, shownStage } from "../stageLogic";
 import { StagePanel } from "../StagePanel";
@@ -56,7 +57,7 @@ function shot(id: string): StoryboardShot {
 const project = { id: "p1", revision: 2, shots: [shot("a"), shot("b")] } as unknown as StoryboardProject;
 
 /** The navigation row and the panel under it, as the shell puts them together (`initialStage`: the stage picked). */
-function render(guide: StoryboardGuide, extra: { musicVideo?: boolean; batch?: StoryboardBatchRecord | null; busy?: boolean; initialStage?: StoryboardStageId } = {}) {
+function render(guide: StoryboardGuide, extra: { musicVideo?: boolean; batch?: StoryboardBatchRecord | null; busy?: boolean; initialStage?: StoryboardStageId; currentTab?: ProjectTabId } = {}) {
   const story = { busy: extra.busy ?? false, batch: extra.batch ?? null, startBatch: vi.fn(), resumeBatch: vi.fn() };
   const rail = railStages(guide.stages, { musicVideo: extra.musicVideo });
   const picked = extra.initialStage ?? null;
@@ -67,7 +68,7 @@ function render(guide: StoryboardGuide, extra: { musicVideo?: boolean; batch?: S
   return renderToStaticMarkup(
     <>
       <StageRail items={items} selected={selected} onSelect={vi.fn()} />
-      {shown ? <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={vi.fn()} /> : null}
+      {shown ? <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={vi.fn()} currentTab={extra.currentTab} /> : null}
     </>,
   );
 }
@@ -163,6 +164,17 @@ describe("stage rail in each status", () => {
     expect(panel(render(drafts, { batch: running }))).toContain("disabled");
     // Opening a tab never waits.
     expect(panel(render(guideWith("shots"), { busy: true }))).not.toContain("disabled");
+  });
+
+  it("leaves out a button that would only open the tab already open (B1400)", () => {
+    const exporting = guideWith("export", { check: { status: "done", action: null } });
+    expect(panel(render(exporting))).toContain(">Open Export<");
+    const onExport = panel(render(exporting, { currentTab: "export" }));
+    expect(onExport).toContain("The export sentence.");
+    expect(onExport).not.toContain("<button");
+    // A batch still starts from the Storyboard, and a Song action still scrolls to the Song section on Plan.
+    expect(panel(render(guideWith("final"), { currentTab: "storyboard" }))).toContain(">Make them full size<");
+    expect(panel(render(guideWith("shots"), { musicVideo: true, currentTab: "plan" }))).toContain(">Add the song<");
   });
 
   it("keeps Make off and says why when no model is installed (FU-474)", () => {

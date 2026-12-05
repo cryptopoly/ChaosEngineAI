@@ -61,6 +61,8 @@ export function VideoStudioTab(props: VideoStudioTabProps) {
   useEffect(() => {
     if (hasVocal) setOptionsOpen(true);
   }, [hasVocal]);
+  // The LTX-2.3 MLX engine's install banner knows whether that engine is missing; the status line says it too.
+  const [ltx2Missing, setLtx2Missing] = useState(false);
 
   // The less-used model actions live in one menu beside Models and Gallery, in the page header.
   const headerMenuItems = videoMenuItems(
@@ -96,10 +98,10 @@ export function VideoStudioTab(props: VideoStudioTabProps) {
         <StudioShell
           studioId={STUDIO_ID}
           layout="split"
-          header={<VideoStudioModelBar p={props} m={model} largestSize={largestSize} />}
+          header={<VideoStudioModelBar p={props} m={model} largestSize={largestSize} ltx2Missing={ltx2Missing} />}
           inputs={
             <>
-              <VideoStudioAttention p={props} m={model} />
+              <VideoStudioAttention p={props} m={model} onLtx2MissingChange={setLtx2Missing} />
               <VideoStudioBasics p={props} m={model} run={run} sizes={sizes} lengths={lengths} onCustomLength={() => setOptionsOpen(true)} />
             </>
           }

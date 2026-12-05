@@ -8,8 +8,11 @@ import { VIDEO_ASPECTS, VIDEO_RESOLUTIONS, fitsLimit, sizeForShortEdge, type Asp
 
 export type SizeRisk = "safe" | "caution" | "danger";
 
-/** Why tiles were left out: this computer's memory, or the model's own size limit. */
-export type HiddenReason = "memory" | "model" | null;
+/** Why tiles were left out: this computer's memory, the model's own size limit, or the app's largest side. */
+export type HiddenReason = "memory" | "model" | "cap" | null;
+
+/** The longest side the app takes when a model names no limit of its own (`fitsLimit`). */
+export const APP_MAX_SIDE = 4096;
 
 export interface SizeTile<T> {
   item: T;
@@ -40,11 +43,18 @@ export function offeredResolutions(opts: {
   const keep = new Set(allowed.filter((tile) => opts.riskFor(tile) !== "danger").map((tile) => tile.item.id));
   if (keep.size === 0 && allowed.length > 0) keep.add(allowed[0].item.id);
   const memoryHidden = allowed.some((tile) => !keep.has(tile.item.id));
-  const modelHidden = allowed.length < all.length;
+  // Past the app's own cap and not the model's: the model names no longest side and nothing else of it excludes the size.
+  const overCapOnly = (tile: { width: number; height: number }) =>
+    !(opts.limit.maxSide && opts.limit.maxSide > 0)
+    && Math.max(tile.width, tile.height) > APP_MAX_SIDE
+    && fitsLimit(tile, { ...opts.limit, maxSide: Number.MAX_SAFE_INTEGER });
+  const excluded = all.filter((tile) => !fitsLimit(tile, opts.limit));
+  const modelHidden = excluded.some((tile) => !overCapOnly(tile));
+  const capHidden = excluded.length > 0 && !modelHidden;
   if (opts.activeId) keep.add(opts.activeId);
   return {
     tiles: all.filter((tile) => keep.has(tile.item.id)),
-    hidden: memoryHidden ? "memory" : modelHidden ? "model" : null,
+    hidden: memoryHidden ? "memory" : modelHidden ? "model" : capHidden ? "cap" : null,
   };
 }
 

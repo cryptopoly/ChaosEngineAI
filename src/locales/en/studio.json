@@ -595,9 +595,14 @@
       "gallery": "Gallery"
     },
     "status": {
-      "engineNotReady": "Installed, the video engine needs setting up",
+      "engineNotReady": "Video engine not installed",
       "makesSound": "makes sound",
-      "upTo": "up to {width} × {height} on this computer"
+      "upTo": "up to {width} × {height} on this computer",
+      "ltx2Missing": "LTX-2.3 engine not installed",
+      "longLiveMissing": "LongLive engine not installed",
+      "restartNeeded": "Restart the backend to finish the install",
+      "mlxVideoMissing": "mlx-video engine not installed",
+      "gpuInactive": "GPU acceleration not active"
     },
     "tiles": {
       "moreShapes": "More",
@@ -606,13 +611,17 @@
       "customLengthTitle": "Type the number of frames under More options.",
       "sizeTooltip": "Sets the width and height from a common name such as HD, in the shape chosen beside it. Only sizes this model can make on this computer are listed. Type any other size under More options.",
       "modelLimit": "This model does not make larger sizes.",
-      "needMoreMemory": "Larger sizes and longer clips need more memory than this computer has for this model."
+      "needMoreMemory": "Larger sizes and longer clips need more memory than this computer has for this model.",
+      "sizesNeedMemory": "Larger sizes need more memory than this computer has for this model.",
+      "lengthsNeedMemory": "Longer clips need more memory than this computer has for this model.",
+      "sizeCap": "Sizes with a side over {max} px are not offered."
     },
     "result": {
       "label": "Latest clip",
       "useSettings": "Use settings",
       "empty": "Your clips show here. Write a prompt and press Generate video.",
-      "emptyNoModel": "Your clips show here once a video model is installed."
+      "emptyNoModel": "Your clips show here once a video model is installed.",
+      "modelNotInstalled": "{name} made this clip and is not installed, so its settings were not applied."
     }
   },
   "imageGallery": {

@@ -597,7 +597,12 @@
     "status": {
       "engineNotReady": null,
       "makesSound": null,
-      "upTo": null
+      "upTo": null,
+      "ltx2Missing": null,
+      "longLiveMissing": null,
+      "restartNeeded": null,
+      "mlxVideoMissing": null,
+      "gpuInactive": null
     },
     "tiles": {
       "moreShapes": null,
@@ -606,13 +611,17 @@
       "customLengthTitle": null,
       "sizeTooltip": null,
       "modelLimit": null,
-      "needMoreMemory": null
+      "needMoreMemory": null,
+      "sizesNeedMemory": null,
+      "lengthsNeedMemory": null,
+      "sizeCap": null
     },
     "result": {
       "label": null,
       "useSettings": null,
       "empty": null,
-      "emptyNoModel": null
+      "emptyNoModel": null,
+      "modelNotInstalled": null
     }
   },
   "imageGallery": {

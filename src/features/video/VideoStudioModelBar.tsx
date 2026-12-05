@@ -13,6 +13,7 @@ import { isGpuBundleActive } from "./installActions";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import { VideoStudioRuntimeBanner } from "./VideoStudioRuntimeBanner";
 import type { VideoStudioTabProps } from "./videoStudioProps";
+import { videoEngineProblem } from "./videoStudioStatus";
 
 interface SectionProps {
   p: VideoStudioTabProps;
@@ -64,28 +65,49 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
 }
 
 /** Installs and restarts the chosen model needs before it can make a clip. Renders nothing when there are none. */
-export function VideoStudioAttention({ p, m }: SectionProps) {
+export function VideoStudioAttention({ p, m, onLtx2MissingChange }: SectionProps & { onLtx2MissingChange?: (missing: boolean) => void }) {
   return (
     <>
-      <Ltx2EngineBanner modelNeedsLtx2={Boolean(p.selectedVideoVariant?.runtime?.toLowerCase().includes("ltx-2-mlx"))} />
+      <Ltx2EngineBanner modelNeedsLtx2={m.ltx2MlxEngine} onMissingChange={onLtx2MissingChange} />
       <RuntimeBanner p={p} m={m} section="actions" />
     </>
   );
 }
 
-export function VideoStudioModelBar({ p, m, largestSize }: SectionProps & { largestSize: { width: number; height: number } | null }) {
+export function VideoStudioModelBar({
+  p,
+  m,
+  largestSize,
+  ltx2Missing = false,
+}: SectionProps & { largestSize: { width: number; height: number } | null; ltx2Missing?: boolean }) {
   const { t } = useTranslation("studio");
   const variant = p.selectedVideoVariant;
-  const engineReady = m.selectedVideoRuntimeStatus.realGenerationAvailable && !m.gpuBundleRestartRequired;
-  const state: StudioModelState = !m.isDownloaded ? "notInstalled" : p.selectedVideoLoaded && engineReady ? "ready" : "loadsOnFirstRun";
+  // The line never says ready, or "loads on first run", while the engine the row runs on is missing.
+  const problem = videoEngineProblem({
+    ltx2Missing: m.ltx2MlxEngine && ltx2Missing,
+    longLiveMissing: m.isLongLiveVariant && p.longLiveStatus != null && !p.longLiveStatus.realGenerationAvailable,
+    restartRequired: m.gpuBundleRestartRequired,
+    engineAvailable: m.selectedVideoRuntimeStatus.realGenerationAvailable,
+    mlxVideoMissing: m.isMlxVideoVariant && m.mlxVideoMissing,
+    gpuInactive: Boolean(m.selectedVideoRuntimeStatus.torchInstallWarning),
+  });
+  const problemLabel: Record<NonNullable<typeof problem>, string> = {
+    ltx2: t("videoStudio.status.ltx2Missing", { defaultValue: "LTX-2.3 engine not installed" }),
+    longLive: t("videoStudio.status.longLiveMissing", { defaultValue: "LongLive engine not installed" }),
+    restart: t("videoStudio.status.restartNeeded", { defaultValue: "Restart the backend to finish the install" }),
+    runtime: t("videoStudio.status.engineNotReady", { defaultValue: "Video engine not installed" }),
+    mlxVideo: t("videoStudio.status.mlxVideoMissing", { defaultValue: "mlx-video engine not installed" }),
+    gpuInactive: t("videoStudio.status.gpuInactive", { defaultValue: "GPU acceleration not active" }),
+  };
+  const state: StudioModelState = !m.isDownloaded || problem ? "notInstalled" : p.selectedVideoLoaded ? "ready" : "loadsOnFirstRun";
   const label = m.isDownloading
     ? downloadProgressLabel(m.downloadState)
     : !m.isDownloaded
       ? variant?.hasLocalData
         ? t("videoStudio.badges.incomplete", { defaultValue: "Incomplete" })
         : undefined
-      : !engineReady
-        ? t("videoStudio.status.engineNotReady", { defaultValue: "Installed, the video engine needs setting up" })
+      : problem
+        ? problemLabel[problem]
         : undefined;
   // The clip carries sound: the LTX-2 engines do, and the catalogue tags the rows that do.
   const makesSound = Boolean(variant && (m.ltx2MlxEngine || variant.styleTags?.includes("audio")));

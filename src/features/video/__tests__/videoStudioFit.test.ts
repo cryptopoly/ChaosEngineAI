@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { VIDEO_ASPECTS } from "../../../utils/sizePresets";
+import { videoEngineProblem } from "../videoStudioStatus";
 import { framesForSeconds, lengthChoices, offeredAspects, offeredLengths, offeredResolutions, type SizeRisk } from "../videoStudioFit";
 
 const WIDE = VIDEO_ASPECTS[0];
@@ -70,5 +71,36 @@ describe("offered shapes and lengths", () => {
     expect(capped.tiles.map((tile) => tile.seconds)).toEqual([2, 4]);
     expect(capped.hidden).toBe(false);
     expect(offeredLengths({ fps: 0, choices: [2], riskFor: () => "safe" }).tiles).toEqual([]);
+  });
+});
+
+describe("why sizes are left out", () => {
+  it("names the app's size cap when the model has no limit of its own", () => {
+    const offered = offeredResolutions({ aspect: WIDE, limit: {}, riskFor: () => "safe" });
+    expect(offered.tiles.map((tile) => tile.item.id)).toEqual(["sd", "hd", "fhd", "qhd", "uhd"]);
+    expect(offered.hidden).toBe("cap");
+  });
+
+  it("names the model when its pixel limit cuts the list, and memory before either", () => {
+    expect(offeredResolutions({ aspect: WIDE, limit: { maxPixels: 1280 * 720 }, riskFor: () => "safe" }).hidden).toBe("model");
+    expect(offeredResolutions({ aspect: WIDE, limit: {}, riskFor: upTo(1280 * 720) }).hidden).toBe("memory");
+    expect(offeredResolutions({ aspect: WIDE, limit: { maxSide: 1280 }, riskFor: upTo(900 * 520) }).hidden).toBe("memory");
+  });
+});
+
+describe("what stops an installed model", () => {
+  const fine = { ltx2Missing: false, longLiveMissing: false, restartRequired: false, engineAvailable: true, mlxVideoMissing: false, gpuInactive: false };
+
+  it("is nothing when the engine is there", () => {
+    expect(videoEngineProblem(fine)).toBeNull();
+  });
+
+  it("names each missing engine, a pending restart and a GPU that is not in use", () => {
+    expect(videoEngineProblem({ ...fine, ltx2Missing: true })).toBe("ltx2");
+    expect(videoEngineProblem({ ...fine, longLiveMissing: true })).toBe("longLive");
+    expect(videoEngineProblem({ ...fine, restartRequired: true, engineAvailable: false })).toBe("restart");
+    expect(videoEngineProblem({ ...fine, engineAvailable: false })).toBe("runtime");
+    expect(videoEngineProblem({ ...fine, mlxVideoMissing: true })).toBe("mlxVideo");
+    expect(videoEngineProblem({ ...fine, gpuInactive: true })).toBe("gpuInactive");
   });
 });

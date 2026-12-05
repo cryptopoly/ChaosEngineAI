@@ -378,7 +378,22 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
   it("keeps an install the engine needs on the page, not behind Details", () => {
     const html = render({ videoRuntimeStatus: runtime({ realGenerationAvailable: false, missingDependencies: ["torch", "diffusers"] }) });
     expect(html).toContain("Install GPU runtime");
-    expect(html).toContain("Installed, the video engine needs setting up");
+    expect(html).toContain("Video engine not installed");
+    expect(html).toContain("studio-status--notInstalled");
+    expect(html).not.toContain("loads on first run");
+  });
+
+  it("never says ready or loads on first run while the engine cannot run the model", () => {
+    const line = (html: string) => html.match(/<span class="studio-status__text"[^>]*>([^<]*)</)?.[1] ?? "";
+    expect(line(render())).toContain("Installed, loads on first run");
+    // A card whose torch build would run on the processor.
+    const cpu = line(render({ videoRuntimeStatus: runtime({ torchInstallWarning: "Install CUDA torch to use the GPU." }) }));
+    expect(cpu).toContain("GPU acceleration not active");
+    expect(cpu).not.toContain("loads on first run");
+    // A device the engine cannot use at all, even with the model in memory.
+    const none = line(render({ selectedVideoLoaded: true, videoRuntimeStatus: runtime({ realGenerationAvailable: false, message: "No supported device." }) }));
+    expect(none).toContain("Video engine not installed");
+    expect(none).not.toContain("Ready");
   });
 
   it("offers a Download on the status line for a model that is not on disk", () => {

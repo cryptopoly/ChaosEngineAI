@@ -59,6 +59,8 @@ export interface VideoWorld {
   loadedRepo?: string | null;
   /** PC only: the video card's memory in GB (24 when left out). */
   vramGb?: number;
+  /** Overrides for single clips by position (0 is the newest), e.g. the model that made one. */
+  clipOverrides?: Record<number, Record<string, unknown>>;
   /** Mac only: whether the LTX-2.3 MLX engine is installed. */
   ltx2Installed?: boolean;
 }
@@ -87,11 +89,12 @@ function macLtxRow(template: Record<string, unknown>, installed: boolean) {
   };
 }
 
-export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promise<{ fileRequests: Set<string> }> {
+export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promise<{ fileRequests: Set<string>; fileRequestLog: string[] }> {
   const host = world.host ?? "pc";
   const installed = new Set(world.installed ?? [LTX_PC, WAN_SMALL]);
-  const clips = Array.from({ length: world.clips ?? 3 }, (_, i) => clip(i + 1));
+  const clips = Array.from({ length: world.clips ?? 3 }, (_, i) => clip(i + 1, world.clipOverrides?.[i]));
   const fileRequests = new Set<string>();
+  const fileRequestLog: string[] = [];
 
   await page.route("**/api/workspace", async (route: Route) => {
     const response = await route.fetch();
@@ -167,8 +170,10 @@ export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promi
   );
   await page.route("**/api/video/outputs", (route: Route) => route.fulfill({ json: { outputs: clips } }));
   await page.route("**/api/video/outputs/*/file", (route: Route) => {
-    fileRequests.add(/outputs\/([^/]+)\/file/.exec(route.request().url())![1]);
+    const id = /outputs\/([^/]+)\/file/.exec(route.request().url())![1];
+    fileRequests.add(id);
+    fileRequestLog.push(id);
     return route.fulfill({ status: 200, contentType: "video/webm", body: CLIP_WEBM });
   });
-  return { fileRequests };
+  return { fileRequests, fileRequestLog };
 }

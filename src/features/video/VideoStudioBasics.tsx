@@ -11,7 +11,7 @@ import { modelsPageRequest } from "../../constants/tabRedirects";
 import { nearestVideoResolution, VIDEO_ASPECTS, type Aspect } from "../../utils/sizePresets";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import type { VideoStudioRun } from "./useVideoStudioRun";
-import { offeredAspects, type LengthTile, type Offered } from "./videoStudioFit";
+import { APP_MAX_SIDE, offeredAspects, type LengthTile, type Offered } from "./videoStudioFit";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 
 /** Shapes shown before "More": the rest are a click away, and shown at once when one of them is in use. */
@@ -176,11 +176,17 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
 
         {sizes.hidden || lengths.hidden ? (
           <p className="muted-text video-studio__fit-note" role="note" data-testid="video-fit-note">
-            {sizes.hidden === "model" && !lengths.hidden
-              ? t("videoStudio.tiles.modelLimit", { defaultValue: "This model does not make larger sizes." })
-              : t("videoStudio.tiles.needMoreMemory", {
+            {sizes.hidden === "memory" && lengths.hidden
+              ? t("videoStudio.tiles.needMoreMemory", {
                   defaultValue: "Larger sizes and longer clips need more memory than this computer has for this model.",
-                })}
+                })
+              : sizes.hidden === "memory"
+                ? t("videoStudio.tiles.sizesNeedMemory", { defaultValue: "Larger sizes need more memory than this computer has for this model." })
+                : lengths.hidden
+                  ? t("videoStudio.tiles.lengthsNeedMemory", { defaultValue: "Longer clips need more memory than this computer has for this model." })
+                  : sizes.hidden === "model"
+                    ? t("videoStudio.tiles.modelLimit", { defaultValue: "This model does not make larger sizes." })
+                    : t("videoStudio.tiles.sizeCap", { defaultValue: "Sizes with a side over {max} px are not offered.", max: APP_MAX_SIDE })}
           </p>
         ) : null}
       </div>

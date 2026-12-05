@@ -21,7 +21,7 @@
     "videoGallery": "mIllogh vIH ghom",
     "server": "jabwI'",
     "benchmarks": "waH",
-    "benchmarkHistory": "qun",
+    "benchmarkHistory": null,
     "conversion": "choH",
     "fineTuning": "qeq",
     "logs": "QonoS",
@@ -208,7 +208,6 @@
     "mlxConversionSubtitle": "Hal naDev yIwIv, choHpa' choHpu'DI' je De' yI'ov, ghIq MLX ngoD yIchenmoH.",
     "selectSourceModel": "Hal yab yIwIv",
     "discoverModels": "yab yInej",
-    "runBenchmarkSubtitle": "waH rap yItagh 'ej chay' Qap mIwvam yIlegh.",
     "selectBenchmarkModel": "waH yab yIwIv",
     "loraAdapters": "LoRA chelwI'",
     "loraAdaptersFound": "{count, plural, other {# chelwI' tu'lu'ta''}}",
@@ -654,7 +653,9 @@
     },
     "statTokens": null,
     "ofMaxTokens": null,
-    "previewNeedsModel": null
+    "previewNeedsModel": null,
+    "expertContext": null,
+    "expertMaxTokens": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# may''}}{filterSuffix}",

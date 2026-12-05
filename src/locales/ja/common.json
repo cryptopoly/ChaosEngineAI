@@ -21,7 +21,7 @@
     "videoGallery": "動画ギャラリー",
     "server": "サーバー",
     "benchmarks": "ベンチマーク",
-    "benchmarkHistory": "履歴",
+    "benchmarkHistory": null,
     "conversion": "変換",
     "fineTuning": "ファインチューニング",
     "logs": "ログ",
@@ -208,7 +208,6 @@
     "mlxConversionSubtitle": "ローカルソースを準備し、変換前後の統計を比較してから、MLX 対応の出力に変換します。",
     "selectSourceModel": "ソースモデルを選択",
     "discoverModels": "モデルをディスカバー",
-    "runBenchmarkSubtitle": "一貫したベンチマーク実行を開始し、このプロファイルのパフォーマンスを確認します。",
     "selectBenchmarkModel": "ベンチマークモデルを選択",
     "loraAdapters": "LoRA アダプター",
     "loraAdaptersFound": "{count, plural, other {# 個のアダプターが見つかりました}}",
@@ -654,7 +653,9 @@
     },
     "statTokens": "生成トークン数",
     "ofMaxTokens": "上限 {max}",
-    "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。"
+    "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
+    "expertContext": null,
+    "expertMaxTokens": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 件の実行}}{filterSuffix}",

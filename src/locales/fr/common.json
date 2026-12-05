@@ -21,7 +21,7 @@
     "videoGallery": "Galerie vidéo",
     "server": "Serveur",
     "benchmarks": "Benchmarks",
-    "benchmarkHistory": "Historique",
+    "benchmarkHistory": null,
     "conversion": "Conversion",
     "fineTuning": "Affinage",
     "logs": "Journaux",
@@ -208,7 +208,6 @@
     "mlxConversionSubtitle": "Préparez une source locale, comparez les statistiques avant et après, puis convertissez vers une sortie prête pour MLX.",
     "selectSourceModel": "Sélectionner le modèle source",
     "discoverModels": "Découvrir les modèles",
-    "runBenchmarkSubtitle": "Lancez une exécution de benchmark cohérente et voyez comment ce profil se comporte.",
     "selectBenchmarkModel": "Sélectionner le modèle de benchmark",
     "loraAdapters": "Adaptateurs LoRA",
     "loraAdaptersFound": "{count, plural, one {# adaptateur trouvé} other {# adaptateurs trouvés}}",
@@ -654,7 +653,9 @@
     },
     "statTokens": "Tokens générés",
     "ofMaxTokens": "sur {max} autorisés",
-    "previewNeedsModel": "Choisissez un modèle pour voir sa vitesse attendue, sa mémoire et s'il tient."
+    "previewNeedsModel": "Choisissez un modèle pour voir sa vitesse attendue, sa mémoire et s'il tient.",
+    "expertContext": null,
+    "expertMaxTokens": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# exécution} other {# exécutions}}{filterSuffix}",

@@ -21,7 +21,7 @@
     "videoGallery": "影片圖庫",
     "server": "伺服器",
     "benchmarks": "基準測試",
-    "benchmarkHistory": "歷史",
+    "benchmarkHistory": null,
     "conversion": "轉換",
     "fineTuning": "微調",
     "logs": "記錄",
@@ -208,7 +208,6 @@
     "mlxConversionSubtitle": "準備本地來源,比較轉換前後的統計資料,然後轉換為 MLX 就緒的輸出。",
     "selectSourceModel": "選擇來源模型",
     "discoverModels": "探索模型",
-    "runBenchmarkSubtitle": "啟動一致的基準測試執行,查看此設定的表現。",
     "selectBenchmarkModel": "選擇基準模型",
     "loraAdapters": "LoRA 介面卡",
     "loraAdaptersFound": "{count, plural, other {找到 # 個介面卡}}",
@@ -654,7 +653,9 @@
     },
     "statTokens": "已生成 token 數",
     "ofMaxTokens": "上限 {max}",
-    "previewNeedsModel": "選擇一個模型，查看其預期速度、記憶體用量與適配程度。"
+    "previewNeedsModel": "選擇一個模型，查看其預期速度、記憶體用量與適配程度。",
+    "expertContext": null,
+    "expertMaxTokens": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 次執行}}{filterSuffix}",

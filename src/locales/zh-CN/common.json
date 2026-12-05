@@ -21,7 +21,7 @@
     "videoGallery": "视频图库",
     "server": "服务器",
     "benchmarks": "基准测试",
-    "benchmarkHistory": "历史",
+    "benchmarkHistory": null,
     "conversion": "转换",
     "fineTuning": "微调",
     "logs": "日志",
@@ -208,7 +208,6 @@
     "mlxConversionSubtitle": "准备本地源,比较转换前后的统计数据,然后转换为 MLX 就绪的输出。",
     "selectSourceModel": "选择源模型",
     "discoverModels": "发现模型",
-    "runBenchmarkSubtitle": "启动一致的基准测试运行,查看此配置的表现。",
     "selectBenchmarkModel": "选择基准模型",
     "loraAdapters": "LoRA 适配器",
     "loraAdaptersFound": "{count, plural, other {找到 # 个适配器}}",
@@ -654,7 +653,9 @@
     },
     "statTokens": "已生成 Token",
     "ofMaxTokens": "上限 {max}",
-    "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。"
+    "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。",
+    "expertContext": null,
+    "expertMaxTokens": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 次运行}}{filterSuffix}",

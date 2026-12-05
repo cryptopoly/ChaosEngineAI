@@ -6705,25 +6705,11 @@ select.text-input {
 }
 
 /* ===== Benchmark Run + History pages ===== */
-.benchmark-run-page-panel,
 .benchmark-history-page-panel {
   display: flex;
   flex-direction: column;
   min-height: 0;
   flex: 1;
-}
-.benchmark-run-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 16px;
-  min-height: 0;
-}
-.benchmark-run-config,
-.benchmark-run-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
 }
 .benchmark-run-header-grid {
   display: grid;
@@ -6737,22 +6723,11 @@ select.text-input {
   gap: 14px;
   min-width: 0;
 }
-/* Has to follow the base rule: the copy inside the 900 px block further up lost to it (same weight,
-   earlier in the file), so on a narrow window the model card was squeezed under the mode fields. */
-@media (max-width: 900px) {
-  .benchmark-run-header-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 .benchmark-prompt-preview p {
   margin: 6px 0 0;
   font-size: 0.82rem;
   color: var(--muted);
   line-height: 1.45;
-}
-.benchmark-run-btn {
-  align-self: stretch;
-  margin-top: 4px;
 }
 .benchmark-last-run-card,
 .benchmark-running-card {
@@ -7059,7 +7034,6 @@ select.text-input {
 }
 
 @media (max-width: 1280px) {
-  .benchmark-run-page,
   .benchmark-bottom-row,
   .benchmark-compare-row {
     grid-template-columns: minmax(0, 1fr);

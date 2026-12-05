@@ -21,7 +21,7 @@
     "videoGallery": "Video Gallery",
     "server": "Server",
     "benchmarks": "Benchmarks",
-    "benchmarkHistory": "History",
+    "benchmarkHistory": "Benchmark History",
     "conversion": "Conversion",
     "fineTuning": "Fine-Tuning",
     "logs": "Logs",
@@ -208,7 +208,6 @@
     "mlxConversionSubtitle": "Prepare a local source, compare before and after stats, then convert into an MLX-ready output.",
     "selectSourceModel": "Select Source Model",
     "discoverModels": "Discover Models",
-    "runBenchmarkSubtitle": "Launch a consistent benchmark run and see how this profile performs.",
     "selectBenchmarkModel": "Select Benchmark Model",
     "loraAdapters": "LoRA Adapters",
     "loraAdaptersFound": "{count, plural, one {# adapter found} other {# adapters found}}",
@@ -654,7 +653,9 @@
     },
     "statTokens": "Tokens generated",
     "ofMaxTokens": "of {max} allowed",
-    "previewNeedsModel": "Pick a model to see its expected speed, memory and fit."
+    "previewNeedsModel": "Pick a model to see its expected speed, memory and fit.",
+    "expertContext": "Context {value}",
+    "expertMaxTokens": "{value} tokens max"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# run} other {# runs}}{filterSuffix}",

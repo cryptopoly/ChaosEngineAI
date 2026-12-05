@@ -1,0 +1,32 @@
+/* Run Benchmark on the split Studio shell (UX declutter phase 8). Only what the page adds to the shared primitives
+   in components/studio/studio.css: how it fills the window, the one-column model and mode fields in the form
+   column, and the stacked cards in the result area. */
+
+.content-grid.benchmark-studio-page {
+  display: flex;
+  flex-direction: column;
+}
+.benchmark-run-studio {
+  flex: 1 1 auto;
+  align-self: stretch;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* The form column is at most 470 px wide: the model card sits above the mode fields, both the column's width. */
+.benchmark-run-studio .benchmark-run-header-grid {
+  flex: 1 1 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.benchmark-run-inputs,
+.benchmark-run-results,
+.benchmark-run-expert {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.benchmark-run-inputs:empty {
+  display: none;
+}

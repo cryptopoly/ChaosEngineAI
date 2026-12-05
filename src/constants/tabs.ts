@@ -58,7 +58,7 @@ export const tabs: TabConfig[] = [
   { id: "storyboard", label: "Projects", labelKey: "tabs.projects", caption: "Storyboard films: shots, sound, export", captionKey: "tabCaptions.projects", section: "make" },
   { id: "server", label: "Server", labelKey: "tabs.server", caption: "OpenAI-compatible local API", captionKey: "tabCaptions.server" },
   { id: "benchmarks", label: "Benchmarks", labelKey: "tabs.benchmarks", caption: "Run a new benchmark", captionKey: "tabCaptions.benchmarks", group: "benchmarks", shortLabel: "Run", shortLabelKey: "tabShortLabels.benchmarks" },
-  { id: "benchmark-history", label: "History", labelKey: "tabs.benchmarkHistory", caption: "Compare saved runs", captionKey: "tabCaptions.benchmarkHistory", group: "benchmarks", shortLabel: "History", shortLabelKey: "tabShortLabels.benchmarkHistory" },
+  { id: "benchmark-history", label: "Benchmark History", labelKey: "tabs.benchmarkHistory", caption: "Compare saved runs", captionKey: "tabCaptions.benchmarkHistory", group: "benchmarks", shortLabel: "History", shortLabelKey: "tabShortLabels.benchmarkHistory" },
   // Fine-Tuning is experimental (overnight review, D-87): it trains nothing yet, so it stays out of the sidebar
   // until Settings > "Show experimental tabs" is on. Prompts moved into Chat and Plugins was removed (D-87); their
   // old ids redirect through ``tabRedirects.ts``.

@@ -21,7 +21,7 @@
     "videoGallery": "Галерея видео",
     "server": "Сервер",
     "benchmarks": "Бенчмарки",
-    "benchmarkHistory": "История",
+    "benchmarkHistory": null,
     "conversion": "Конвертация",
     "fineTuning": "Дообучение",
     "logs": "Журналы",
@@ -208,7 +208,6 @@
     "mlxConversionSubtitle": "Подготовьте локальный источник, сравните статистику до и после, затем конвертируйте в готовый MLX-выход.",
     "selectSourceModel": "Выбрать исходную модель",
     "discoverModels": "Обзор моделей",
-    "runBenchmarkSubtitle": "Запустите согласованный бенчмарк и узнайте, как ведёт себя этот профиль.",
     "selectBenchmarkModel": "Выбрать модель для бенчмарка",
     "loraAdapters": "LoRA-адаптеры",
     "loraAdaptersFound": "{count, plural, one {Найден # адаптер} few {Найдено # адаптера} many {Найдено # адаптеров} other {Найдено # адаптера}}",
@@ -654,7 +653,9 @@
     },
     "statTokens": "Сгенерировано токенов",
     "ofMaxTokens": "из {max} допустимых",
-    "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность."
+    "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность.",
+    "expertContext": null,
+    "expertMaxTokens": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# запуск} few {# запуска} many {# запусков} other {# запуска}}{filterSuffix}",

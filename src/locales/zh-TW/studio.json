@@ -645,20 +645,7 @@
       "studio": "工作室",
       "installedModels": "已安裝"
     },
-    "hero": {
-      "eyebrow": "已儲存輸出",
-      "heading": "瀏覽、篩選與重用已生成的影像",
-      "body": "讓影像工作室專注於提示詞與生成,然後使用影像圖庫搜尋舊輸出、比較模型,並以相同設定回到工作室。"
-    },
-    "stats": {
-      "saved": "{count, plural, other {# 個已儲存}}",
-      "modelsUsed": "{count, plural, other {# 個已使用模型}}",
-      "realEngine": "{count} 個真實引擎",
-      "placeholder": "{count} 個佔位符",
-      "withNotes": "{count} 個含備註"
-    },
     "toolbar": {
-      "search": "搜尋",
       "searchPlaceholder": "提示詞、模型、執行階段備註",
       "model": "模型",
       "allModels": "全部模型",
@@ -672,16 +659,9 @@
       "frameSquare": "正方形",
       "framePortrait": "直向",
       "frameLandscape": "橫向",
-      "sort": "排序",
       "sortNewest": "最新優先",
       "sortOldest": "最舊優先",
       "clearFilters": "清除篩選器"
-    },
-    "matching": "顯示 {count, plural, other {# 個符合的輸出。}}",
-    "savedSubtitle": {
-      "ready": "{count, plural, other {# 張影像可瀏覽}}",
-      "noneMatch": "沒有已儲存輸出符合目前的篩選條件",
-      "startGenerating": "在影像工作室中生成以開始建立圖庫"
     },
     "empty": {
       "firstGeneration": "尚無影像。你在影像工作室生成的影像會儲存在這裡。",
@@ -701,6 +681,7 @@
     },
     "empty": {
       "body": "尚無影片輸出。在工作室中載入模型並生成片段 — 完成的渲染將顯示在此。",
+      "noMatches": null,
       "openStudio": "開啟影片工作室"
     },
     "card": {
@@ -721,7 +702,14 @@
       "delete": "刪除",
       "soundOn": "開啟聲音",
       "soundOff": "靜音",
-      "upscale": "放大此片段"
+      "upscale": "放大此片段",
+      "play": null,
+      "more": "更多操作"
+    },
+    "toolbar": {
+      "searchPlaceholder": null,
+      "sortNewest": "最新優先",
+      "sortOldest": "最舊優先"
     }
   },
   "voice": {
@@ -749,7 +737,6 @@
       "openStudio": "開啟工作室",
       "column": {
         "fit": "適配度",
-        "makes": "產出",
         "model": "模型",
         "size": "大小",
         "status": "狀態"
@@ -1173,7 +1160,11 @@
       "speakAgain": "再次朗讀",
       "anyVoice": "任何語音",
       "sendToProject": "傳送至專案",
-      "voiceKind": "語音"
+      "voiceKind": "語音",
+      "exportAs": null,
+      "more": "更多操作",
+      "sortNewest": "最新優先",
+      "sortOldest": "最舊優先"
     },
     "languages": {
       "auto": "自動偵測"
@@ -2847,14 +2838,10 @@
       "music": "音樂({n})",
       "sounds": "音效({n})"
     },
-    "layout": {
-      "grid": "格狀",
-      "label": "版面配置",
-      "list": "清單"
-    },
     "loadAudio": "載入音訊",
     "loading": "正在載入你的庫…",
     "makeAnother": "再製作一個類似的",
+    "more": "更多操作",
     "noMatch": "沒有符合項目。",
     "openStudio": "開啟工作室",
     "removeTag": "移除標籤 {tag}",
@@ -2862,7 +2849,6 @@
     "search": "搜尋標題、提示詞、標籤",
     "select": "選擇 {title}",
     "sort": {
-      "label": "排序",
       "longest": "最長優先",
       "newest": "最新優先",
       "oldest": "最舊優先"
@@ -2877,7 +2863,6 @@
     "column": {
       "fit": "適配度",
       "licence": "授權",
-      "makes": "可製作",
       "model": "模型",
       "size": "大小",
       "status": "狀態"
@@ -2909,7 +2894,6 @@
       "makes": "可製作",
       "makesAll": "全部"
     },
-    "intro": "音樂模型在這台電腦上執行。先下載一個，再開啟工作室製作曲目。",
     "memory": {
       "pending": "未估算",
       "pendingTitle": "此模型暫無記憶體數據。"
@@ -2994,7 +2978,17 @@
     "tracks": "{count, plural, other {# 首曲目}}",
     "sounds": "{count, plural, other {# 個音效}}",
     "speech": "{count, plural, other {# 筆語音}}",
-    "transcripts": "{count, plural, other {# 份轉錄文字}}"
+    "transcripts": "{count, plural, other {# 份轉錄文字}}",
+    "toolbar": {
+      "active": null,
+      "clear": "清除篩選",
+      "filters": null,
+      "grid": "格狀",
+      "layout": "版面配置",
+      "list": "清單",
+      "remove": null,
+      "sort": "排序"
+    }
   },
   "cast": {
     "addPicture": "加入圖片",

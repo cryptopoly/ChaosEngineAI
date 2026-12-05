@@ -645,20 +645,7 @@
       "studio": "工作室",
       "installedModels": "已安装"
     },
-    "hero": {
-      "eyebrow": "已保存的输出",
-      "heading": "浏览、过滤并复用生成的图像",
-      "body": "让图像工作室专注于提示词和生成,然后使用图像图库搜索旧输出、对比模型,并以相同设置跳回工作室。"
-    },
-    "stats": {
-      "saved": "{count, plural, other {# 个已保存}}",
-      "modelsUsed": "{count, plural, other {# 个模型已使用}}",
-      "realEngine": "{count} 个真实引擎",
-      "placeholder": "{count} 个占位",
-      "withNotes": "{count} 个带备注"
-    },
     "toolbar": {
-      "search": "搜索",
       "searchPlaceholder": "提示词、模型、运行时备注",
       "model": "模型",
       "allModels": "所有模型",
@@ -672,16 +659,9 @@
       "frameSquare": "正方形",
       "framePortrait": "竖向",
       "frameLandscape": "横向",
-      "sort": "排序",
       "sortNewest": "最新优先",
       "sortOldest": "最旧优先",
       "clearFilters": "清除过滤器"
-    },
-    "matching": "显示 {count, plural, other {# 个匹配的输出。}}",
-    "savedSubtitle": {
-      "ready": "{count, plural, other {# 张图像可浏览}}",
-      "noneMatch": "当前过滤器下没有已保存的输出",
-      "startGenerating": "在图像工作室中生成以开始构建图库"
     },
     "empty": {
       "firstGeneration": "还没有图像。你在图像工作室中生成的图像会保存在这里。",
@@ -701,6 +681,7 @@
     },
     "empty": {
       "body": "尚无视频输出。在工作室中加载模型并生成片段 — 完成的渲染将出现在此处。",
+      "noMatches": null,
       "openStudio": "打开视频工作室"
     },
     "card": {
@@ -721,7 +702,14 @@
       "delete": "删除",
       "soundOn": "开启声音",
       "soundOff": "静音",
-      "upscale": "放大此片段"
+      "upscale": "放大此片段",
+      "play": null,
+      "more": "更多操作"
+    },
+    "toolbar": {
+      "searchPlaceholder": null,
+      "sortNewest": "最新优先",
+      "sortOldest": "最旧优先"
     }
   },
   "voice": {
@@ -749,7 +737,6 @@
       "openStudio": "打开工作室",
       "column": {
         "fit": "适配",
-        "makes": "生成",
         "model": "模型",
         "size": "大小",
         "status": "状态"
@@ -1173,7 +1160,11 @@
       "speakAgain": "再次朗读",
       "anyVoice": "任意语音",
       "sendToProject": "发送到项目",
-      "voiceKind": "语音"
+      "voiceKind": "语音",
+      "exportAs": null,
+      "more": "更多操作",
+      "sortNewest": "最新优先",
+      "sortOldest": "最旧优先"
     },
     "languages": {
       "auto": "自动检测"
@@ -2847,14 +2838,10 @@
       "music": "音乐（{n}）",
       "sounds": "音效（{n}）"
     },
-    "layout": {
-      "grid": "网格",
-      "label": "布局",
-      "list": "列表"
-    },
     "loadAudio": "加载音频",
     "loading": "正在加载你的库…",
     "makeAnother": "再制作一个类似的",
+    "more": "更多操作",
     "noMatch": "没有匹配项。",
     "openStudio": "打开工作室",
     "removeTag": "移除标签 {tag}",
@@ -2862,7 +2849,6 @@
     "search": "搜索标题、提示词、标签",
     "select": "选择 {title}",
     "sort": {
-      "label": "排序",
       "longest": "最长优先",
       "newest": "最新优先",
       "oldest": "最旧优先"
@@ -2877,7 +2863,6 @@
     "column": {
       "fit": "适配度",
       "licence": "许可证",
-      "makes": "可制作",
       "model": "模型",
       "size": "大小",
       "status": "状态"
@@ -2909,7 +2894,6 @@
       "makes": "可制作",
       "makesAll": "全部"
     },
-    "intro": "音乐模型在这台电脑上运行。先下载一个，再打开工作室制作曲目。",
     "memory": {
       "pending": "未估算",
       "pendingTitle": "此模型暂无内存数据。"
@@ -2994,7 +2978,17 @@
     "tracks": "{count, plural, other {# 首曲目}}",
     "sounds": "{count, plural, other {# 个音效}}",
     "speech": "{count, plural, other {# 条语音}}",
-    "transcripts": "{count, plural, other {# 份转写文本}}"
+    "transcripts": "{count, plural, other {# 份转写文本}}",
+    "toolbar": {
+      "active": null,
+      "clear": "清除筛选",
+      "filters": null,
+      "grid": "网格",
+      "layout": "布局",
+      "list": "列表",
+      "remove": null,
+      "sort": "排序"
+    }
   },
   "cast": {
     "addPicture": "添加图片",

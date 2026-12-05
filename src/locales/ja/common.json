@@ -821,7 +821,8 @@
     "varySeed": "シードを変える",
     "open": "開く",
     "reveal": "場所を表示",
-    "delete": "削除"
+    "delete": "削除",
+    "more": "その他の操作"
   },
   "benchmarkScatter": {
     "emptyState": "散布図を表示するには、いくつかベンチマークを実行してください。",

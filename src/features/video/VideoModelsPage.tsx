@@ -18,14 +18,16 @@ import type { DiscoverSort } from "../../types/image";
 import type { VideoDiscoverTaskFilter } from "../../types/video";
 import type { NativeBackendStatus } from "../../types/server";
 import type { TabRequest } from "../../constants/tabRedirects";
-import { IconActionButton, StatusIcon } from "../../components/ModelActionIcons";
+import { ModelActionIcon, StatusIcon } from "../../components/ModelActionIcons";
 import { InstallLogPanel } from "../../components/InstallLogPanel";
 import { SlowRowChip, SlowRowNote } from "../../components/SlowRowNote";
-import { LicenceNote } from "../../components/LicenceChip";
+import { LicenceNote, TerritoryChip } from "../../components/LicenceChip";
 import { TerritoryGateNotice } from "../../components/TerritoryGateNotice";
 import { slowAlternativeName as slowAlternativeNameFor, slowRowInfo } from "../../utils/slowRows";
 import {
   AcceleratorPills,
+  MODELS_ROW_GRID,
+  ModelActionMenu,
   ModelCard,
   ModelDetailList,
   ModelDownloadControls,
@@ -39,6 +41,7 @@ import {
   type ConfirmFn,
   type ModelAvailabilityFilter,
   type ModelFilterGroup,
+  type ModelLaunchAction,
   type ModelRow,
   type ModelSortOption,
   type ModelsPageColumn,
@@ -102,13 +105,6 @@ export interface VideoModelsPageProps {
   onTerritoryGateChanged?: () => void;
 }
 
-const VIDEO_GRID =
-  "minmax(220px, 1.7fr) minmax(95px, 0.9fr) minmax(100px, 0.85fr) minmax(82px, 0.65fr) " +
-  "minmax(120px, 1fr) minmax(88px, 0.8fr) minmax(88px, 0.4fr) 204px";
-// Below 1440 px the Provider and Tasks columns (2, 3) are left out so the rest fits at 1100 px.
-const VIDEO_GRID_NARROW =
-  "minmax(190px, 1.6fr) minmax(76px, 0.7fr) minmax(112px, 0.9fr) minmax(100px, 0.75fr) " +
-  "minmax(72px, 0.4fr) 188px";
 
 const DEFAULT_SORT: DiscoverSort = "release";
 
@@ -323,11 +319,11 @@ export function VideoModelsPage({
 
   const columns: ModelsPageColumn[] = [
     { id: "model", label: t("videoDiscover.column.model", { defaultValue: "Model" }), sortId: "name" },
-    { id: "provider", label: t("videoDiscover.column.provider", { defaultValue: "Provider" }), sortId: "provider" },
-    { id: "tasks", label: t("videoDiscover.column.tasks", { defaultValue: "Tasks" }), sortId: "tasks" },
+    { id: "provider", label: t("videoDiscover.column.provider", { defaultValue: "Provider" }), sortId: "provider", detail: true },
+    { id: "tasks", label: t("videoDiscover.column.tasks", { defaultValue: "Tasks" }), sortId: "tasks", detail: true },
     { id: "size", label: t("videoDiscover.column.size", { defaultValue: "Size" }), sortId: "size" },
     { id: "ram", label: t("videoDiscover.column.ramVram", { defaultValue: "RAM/VRAM" }), sortId: "ram" },
-    { id: "released", label: t("videoDiscover.column.released", { defaultValue: "Released" }), sortId: "release" },
+    { id: "released", label: t("videoDiscover.column.released", { defaultValue: "Released" }), sortId: "release", detail: true },
     { id: "status", label: t("videoDiscover.column.status", { defaultValue: "Status" }), sortId: "status" },
   ];
 
@@ -394,16 +390,24 @@ export function VideoModelsPage({
               : t("imageDiscover.access.open", { defaultValue: "Open" })}
           </span>
         ) : null}
-        {entry.trackedOnly ? (
-          <span className="badge muted" title={trackedOnlyTitle}>
-            {t("imageDiscover.trackedOnly.badge", { defaultValue: "Watching upstream" })}
-          </span>
-        ) : null}
-        {slow ? <SlowRowChip info={slow} alternativeName={slowAlternativeName} /> : null}
         {variant.licence ? <LicenceNote licence={variant.licence} onOpenLink={onOpenExternalUrl} /> : null}
         <AcceleratorPills ids={entry.accelerators} capabilities={nativeBackends ?? null} />
       </>
     );
+
+    // What state the row is in stays on the row; the tags above go to the expanded row.
+    const notices =
+      entry.trackedOnly || slow || variant.licence?.territoryRestricted ? (
+        <>
+          <TerritoryChip licence={variant.licence} />
+          {entry.trackedOnly ? (
+            <span className="badge muted" title={trackedOnlyTitle}>
+              {t("imageDiscover.trackedOnly.badge", { defaultValue: "Watching upstream" })}
+            </span>
+          ) : null}
+          {slow ? <SlowRowChip info={slow} alternativeName={slowAlternativeName} /> : null}
+        </>
+      ) : null;
 
     const cells = [
       <>{entry.provider}</>,
@@ -438,21 +442,14 @@ export function VideoModelsPage({
       title: entry.hostCompatible ? undefined : incompatibleLabel,
     };
 
-    const trailing = (
-      <>
-        {entry.localPath ? (
-          <IconActionButton
-            icon="reveal"
-            label={fileRevealLabel}
-            title={fileRevealLabel}
-            onClick={() => onRevealPath(entry.localPath as string)}
-          />
-        ) : null}
-        {entry.link ? (
-          <IconActionButton icon="modelCard" label={modelCardLabel} onClick={() => onOpenExternalUrl(entry.link as string)} />
-        ) : null}
-      </>
-    );
+    const menu: ModelLaunchAction[] = [
+      ...(entry.localPath
+        ? [{ id: "reveal", icon: "reveal" as const, label: fileRevealLabel, onClick: () => onRevealPath(entry.localPath as string) }]
+        : []),
+      ...(entry.link
+        ? [{ id: "modelCard", icon: "modelCard" as const, label: modelCardLabel, onClick: () => onOpenExternalUrl(entry.link as string) }]
+        : []),
+    ];
 
     // LongLive installs through its own installer: Generate once the
     // runtime probe says it is ready, otherwise Install. Nothing to pause,
@@ -460,27 +457,38 @@ export function VideoModelsPage({
     const actions = entry.longLive ? (
       <div className="media-model-actions model-download-controls">
         {installed ? (
-          <IconActionButton
-            icon="generate"
-            label={launch.label}
-            title={launch.title}
-            buttonStyle="primary"
+          <button
+            type="button"
+            className="primary-button model-row-action"
             disabled={launch.disabled}
+            aria-label={launch.label}
+            title={launch.title ?? launch.label}
             onClick={launch.onClick}
-          />
+          >
+            <ModelActionIcon name="generate" />
+            <span>{launch.label}</span>
+          </button>
         ) : (
-          <IconActionButton
-            icon="install"
-            label={
+          <button
+            type="button"
+            className="secondary-button model-row-action"
+            disabled={installingLongLive}
+            aria-label={
               installingLongLive
                 ? t("videoDiscover.action.installing", { defaultValue: "Installing" })
                 : t("videoDiscover.action.install", { defaultValue: "Install" })
             }
             onClick={() => void onInstallLongLive()}
-            disabled={installingLongLive}
-          />
+          >
+            <ModelActionIcon name="install" />
+            <span>
+              {installingLongLive
+                ? t("videoDiscover.action.installing", { defaultValue: "Installing" })
+                : t("videoDiscover.action.install", { defaultValue: "Install" })}
+            </span>
+          </button>
         )}
-        {trailing}
+        <ModelActionMenu actions={menu} />
       </div>
     ) : (
       <ModelDownloadControls
@@ -502,7 +510,7 @@ export function VideoModelsPage({
           );
         }}
         launch={launch}
-        trailing={trailing}
+        menu={menu}
       />
     );
 
@@ -622,6 +630,7 @@ export function VideoModelsPage({
         entry={entry}
         status={status}
         badges={badges}
+        notices={notices}
         cells={cells}
         statusCell={statusCell}
         actions={actions}
@@ -642,19 +651,11 @@ export function VideoModelsPage({
         </button>
       }
       intro={
-        <>
-          <p className="muted-text">
-            {t("models.video.intro", {
-              defaultValue:
-                "Every video model in one list. Download one to use it in Video Studio; filter by what is installed, available or downloading.",
-            })}
-          </p>
-          <TerritoryGateNotice
-            kind="video"
-            onChanged={() => onTerritoryGateChanged?.()}
-            onOpenExternalUrl={onOpenExternalUrl}
-          />
-        </>
+        <TerritoryGateNotice
+          kind="video"
+          onChanged={() => onTerritoryGateChanged?.()}
+          onOpenExternalUrl={onOpenExternalUrl}
+        />
       }
       entries={entries}
       resolveStatus={resolveStatus}
@@ -682,9 +683,7 @@ export function VideoModelsPage({
         onTaskFilterChange("all");
       }}
       columns={columns}
-      gridTemplate={VIDEO_GRID}
-      narrowGridTemplate={VIDEO_GRID_NARROW}
-      narrowHide={[2, 3]}
+      gridTemplate={MODELS_ROW_GRID}
       renderRow={renderRow}
       emptyCatalog={catalogLoading
         ? t("models.video.loadingCatalog", { defaultValue: "Loading the video models…" })

@@ -8,9 +8,9 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LicenceChip, type ModelLicence } from "../../components/LicenceChip";
 import { LicenceScreen } from "../../components/LicenceScreen";
-import { IconActionButton } from "../../components/ModelActionIcons";
 import { MakesChips } from "../../components/MakesChips";
 import {
+  MODELS_ROW_GRID,
   ModelCard,
   ModelDetailList,
   ModelDownloadControls,
@@ -44,12 +44,14 @@ export interface MusicModelsPageProps {
   onOpenExternalUrl: (url: string) => void;
 }
 
-// Columns: model, makes, licence, size, fit, status, actions. Below 1440 px the makes and licence columns
-// (2, 3) drop and their chips show under the name instead (see `.music-models__inline`).
-const MUSIC_GRID =
-  "minmax(220px, 1.7fr) minmax(150px, 1.1fr) minmax(170px, 1.2fr) minmax(76px, 0.6fr) " +
-  "minmax(130px, 1fr) minmax(100px, 0.8fr) 168px";
-const MUSIC_GRID_NARROW = "minmax(190px, 1.6fr) minmax(70px, 0.6fr) minmax(130px, 1fr) minmax(100px, 0.8fr) 150px";
+/** The platform chips a row shows: only the lanes this computer has (B1382). A Mac names Apple Silicon,
+ * an NVIDIA PC names CUDA; where neither lane runs every platform is listed, since that is the answer
+ * to "what would I need". */
+export function platformsForHost(platforms: readonly string[], lane: string | null | undefined): string[] {
+  const own = lane === "mlx" ? "apple-silicon" : lane === "cuda" ? "cuda" : null;
+  if (!own) return [...platforms];
+  return platforms.filter((platform) => platform === own || platform === "cpu");
+}
 
 export function musicSortOptions(t: (key: string, options?: Record<string, unknown>) => string): ModelSortOption<MusicModelEntry>[] {
   return [
@@ -142,8 +144,8 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
 
   const columns: ModelsPageColumn[] = [
     { id: "model", label: t("musicModels.column.model", { defaultValue: "Model" }), sortId: "name" },
-    { id: "makes", label: t("musicModels.column.makes", { defaultValue: "Makes" }) },
-    { id: "licence", label: t("musicModels.column.licence", { defaultValue: "Licence" }) },
+    // What it makes is the row's one line under the name; the licence is in the expanded row.
+    { id: "licence", label: t("musicModels.column.licence", { defaultValue: "Licence" }), detail: true },
     { id: "size", label: t("musicModels.column.size", { defaultValue: "Size" }), sortId: "size" },
     { id: "fit", label: t("musicModels.column.fit", { defaultValue: "Fit" }), sortId: "fit" },
     { id: "status", label: t("musicModels.column.status", { defaultValue: "Status" }), sortId: "status" },
@@ -182,11 +184,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
 
     const badges = (
       <>
-        <span className="music-models__inline">
-          {makes}
-          {licenceChip}
-        </span>
-        {variant.platforms.map((platform) => (
+        {platformsForHost(variant.platforms, runtime?.lane).map((platform) => (
           <span key={platform} className="badge muted">
             {platform === "apple-silicon"
               ? t("musicModels.platform.appleSilicon", { defaultValue: "Apple Silicon" })
@@ -201,7 +199,6 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
     );
 
     const cells = [
-      makes,
       licenceChip,
       <span title={entry.sizeTitle ?? undefined}>{entry.sizeLabel}</span>,
       rowUnavailable ? (
@@ -252,14 +249,17 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
           label: t("musicModels.action.openInStudio", { defaultValue: "Open in Studio" }),
           onClick: () => music.openStudio(entry.id),
         }}
-        trailing={
-          entry.link ? (
-            <IconActionButton
-              icon="huggingFace"
-              label={t("musicModels.action.openHuggingFace", { defaultValue: "Open on Hugging Face" })}
-              onClick={() => onOpenExternalUrl(entry.link as string)}
-            />
-          ) : null
+        menu={
+          entry.link
+            ? [
+                {
+                  id: "huggingFace",
+                  icon: "huggingFace",
+                  label: t("musicModels.action.openHuggingFace", { defaultValue: "Open on Hugging Face" }),
+                  onClick: () => onOpenExternalUrl(entry.link as string),
+                },
+              ]
+            : undefined
         }
       />
     );
@@ -347,6 +347,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
         key={entry.id}
         entry={entry}
         status={status}
+        purpose={makes}
         badges={badges}
         cells={cells}
         statusCell={statusCell}
@@ -393,13 +394,6 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
       <ModelsPage<MusicModelEntry>
         className="music-models-page"
         headerActions={openStudioButton}
-        intro={
-          <p className="muted-text">
-            {t("musicModels.intro", {
-              defaultValue: "Music models run on this computer. Download one, then open the Studio to make a track.",
-            })}
-          </p>
-        }
         beforeList={
           <>
             {unavailable ? (
@@ -443,9 +437,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
           setLicenceFilter("all");
         }}
         columns={columns}
-        gridTemplate={MUSIC_GRID}
-        narrowGridTemplate={MUSIC_GRID_NARROW}
-        narrowHide={[2, 3]}
+        gridTemplate={MODELS_ROW_GRID}
         renderRow={renderRow}
         emptyCatalog={t("musicModels.empty.catalog", { defaultValue: "No music models in the catalog yet." })}
         emptyByAvailability={{

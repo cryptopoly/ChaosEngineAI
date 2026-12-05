@@ -821,7 +821,8 @@
     "varySeed": "变换种子",
     "open": "打开",
     "reveal": "在文件夹中显示",
-    "delete": "删除"
+    "delete": "删除",
+    "more": "更多操作"
   },
   "benchmarkScatter": {
     "emptyState": "运行一些基准测试以填充散点图。",

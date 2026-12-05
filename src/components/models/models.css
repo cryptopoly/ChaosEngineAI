@@ -1,0 +1,162 @@
+/* Models pages (D0179): one toolbar row, filters behind a button, a short row with one action.
+   The table and card basics (.media-model-*, .models-card*, .models-chip*) stay in styles.css. */
+
+/* ---- Toolbar: search, Installed / Available, sort, Filters ---- */
+.models-page .models-filter-bar {
+  gap: 10px;
+  margin-bottom: 0;
+}
+.models-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.models-toolbar > .models-toolbar__search {
+  flex: 1 1 240px;
+  width: auto;
+  min-width: 0;
+}
+.models-toolbar > select.models-toolbar__sort {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: min(100%, 230px);
+}
+.models-toolbar > .models-availability {
+  align-self: center;
+}
+.models-toolbar__filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.models-toolbar__filters.is-open {
+  border-color: var(--accent);
+}
+.models-toolbar__count {
+  min-width: 1.5em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0b1017;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.models-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-alt);
+}
+.models-filter-panel[hidden] {
+  display: none;
+}
+.models-filter-panel__selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.models-filter-panel__selects > label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted-strong);
+  font-size: 0.82rem;
+}
+.models-filter-panel__selects select.text-input {
+  width: auto;
+  min-width: 160px;
+  max-width: 100%;
+}
+.models-page__intro:empty {
+  display: none;
+}
+
+/* ---- Row: name and one line of what it is for, size, fit, status, one action and a menu ---- */
+.models-table .media-model-name small.models-card__purpose {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Chips saying what a model makes wrap instead of being cut. */
+.models-table .media-model-name small.models-card__purpose--chips {
+  white-space: normal;
+}
+/* The one-line purpose must not set the table's smallest width. */
+.models-table .media-model-rows,
+.models-table .media-model-row-wrap {
+  min-width: 0;
+}
+.models-table .media-model-row > .media-model-name {
+  min-width: 0;
+  max-width: 100%;
+}
+.models-card__purpose .badge {
+  vertical-align: baseline;
+}
+.models-table .media-model-actions {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.model-row-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.model-row-action > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.model-row-action > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The open menu hangs over the rows below it. */
+.models-table .media-model-row-wrap:has(.model-action-menu[open]) {
+  position: relative;
+  z-index: 3;
+}
+.model-action-menu__item--danger {
+  color: var(--danger);
+}
+
+/* ---- Expanded row: where it comes from, its tags, the columns moved off the row ---- */
+.models-card__origin {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.models-card__badges {
+  margin-top: 8px;
+}
+.models-card__moved dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.models-card__moved dd small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 760px) {
+  .models-toolbar > .models-toolbar__search {
+    flex-basis: 100%;
+  }
+  .models-table .media-model-row > .media-model-actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}

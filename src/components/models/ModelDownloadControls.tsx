@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { IconActionButton, type ActionIconName } from "../ModelActionIcons";
-import { downloadActionsFor, type DownloadActionKind } from "./downloadActions";
+import { ModelActionIcon, type ActionIconName } from "../ModelActionIcons";
+import { downloadActionsFor, type DownloadActionKind, type DownloadActionSpec } from "./downloadActions";
 import type { ResolvedModelStatus } from "./modelStatus";
 
 /** A launch action of an installed row: Generate (image / video), Chat or
@@ -13,6 +13,8 @@ export interface ModelLaunchAction {
   onClick: () => void;
   disabled?: boolean;
   title?: string;
+  /** Shown as a destructive item in the menu. */
+  danger?: boolean;
 }
 
 export interface ModelDownloadControlsProps {
@@ -35,9 +37,11 @@ export interface ModelDownloadControlsProps {
   canDownload?: boolean;
   /** Primary launch action, shown on installed rows only. */
   launch?: ModelLaunchAction | null;
-  /** Secondary launch actions, in a "More actions" menu (installed rows). */
+  /** Secondary launch actions, in the "More actions" menu (installed rows). */
   overflow?: ModelLaunchAction[];
-  /** Trailing buttons for every state (Reveal, Open on Hugging Face). */
+  /** Other actions of the row in any state (Show in folder, Open on Hugging Face), in the "More actions" menu. */
+  menu?: ModelLaunchAction[];
+  /** Extra buttons after the menu. Prefer ``menu``: a row shows one action and a menu (D0179). */
   trailing?: ReactNode;
 }
 
@@ -55,14 +59,24 @@ function closeMenu(event: MouseEvent<HTMLElement>) {
   event.currentTarget.closest("details")?.removeAttribute("open");
 }
 
-/** A small menu of secondary actions. Uses <details> so it needs no state
- * and closes when an item is chosen. */
+/** A small menu of secondary actions. Uses <details> so it needs no state, its items are in the page
+ * for a reader and a test while it is closed, and it closes when an item is chosen or focus leaves it. */
 export function ModelActionMenu({ actions, label }: { actions: ModelLaunchAction[]; label?: string }) {
   const { t } = useTranslation("library");
   if (actions.length === 0) return null;
   const menuLabel = label ?? t("models.action.more", { defaultValue: "More actions" });
   return (
-    <details className="model-action-menu">
+    <details
+      className="model-action-menu"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.removeAttribute("open");
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !event.currentTarget.open) return;
+        event.currentTarget.removeAttribute("open");
+        event.currentTarget.querySelector("summary")?.focus();
+      }}
+    >
       <summary className="secondary-button icon-button action-icon-button" title={menuLabel} aria-label={menuLabel}>
         <MoreIcon />
         <span className="sr-only">{menuLabel}</span>
@@ -73,8 +87,10 @@ export function ModelActionMenu({ actions, label }: { actions: ModelLaunchAction
             key={action.id}
             type="button"
             role="menuitem"
-            className="model-action-menu__item"
+            className={`model-action-menu__item${action.danger ? " model-action-menu__item--danger" : ""}`}
+            data-action={action.id}
             disabled={action.disabled}
+            aria-label={action.label}
             title={action.title}
             onClick={(event) => {
               closeMenu(event);
@@ -89,6 +105,22 @@ export function ModelActionMenu({ actions, label }: { actions: ModelLaunchAction
   );
 }
 
+/** The transfer actions a row shows as its one button; the others go to the menu. */
+const BUTTON_KINDS: readonly DownloadActionKind[] = ["download", "resume", "retry", "pause", "trackedOnly"];
+/** The word on the button; the button's accessible name stays the full label ("Download model"). */
+const SHORT_LABELS: Partial<Record<DownloadActionKind, { key: string; defaultLabel: string }>> = {
+  download: { key: "models.action.short.download", defaultLabel: "Download" },
+  resume: { key: "models.action.short.resume", defaultLabel: "Resume" },
+  retry: { key: "models.action.short.retry", defaultLabel: "Retry" },
+  pause: { key: "models.action.short.pause", defaultLabel: "Pause" },
+  trackedOnly: { key: "models.action.short.trackedOnly", defaultLabel: "Tracked only" },
+};
+
+/**
+ * The one action of a row and its menu (D0179). The button is what the row's state calls for: the
+ * launch action of an installed model, otherwise Download, Resume, Retry or Pause. Everything else
+ * (the other launch actions, Cancel, Delete, Show in folder, the model page) is in "More actions".
+ */
 export function ModelDownloadControls({
   status,
   trackedOnly,
@@ -101,11 +133,13 @@ export function ModelDownloadControls({
   canDownload,
   launch,
   overflow,
+  menu,
   trailing,
 }: ModelDownloadControlsProps) {
   const { t } = useTranslation("library");
   const actions = downloadActionsFor(status, { trackedOnly, canDeleteModel: Boolean(onDeleteModel), canDownload });
   const installed = status.state === "installed" && !trackedOnly;
+  const showLaunch = installed && Boolean(launch);
 
   function handlerFor(kind: DownloadActionKind): (() => void) | undefined {
     switch (kind) {
@@ -124,34 +158,55 @@ export function ModelDownloadControls({
         return undefined;
     }
   }
+  const labelFor = (action: DownloadActionSpec) => labels?.[action.kind] ?? t(action.labelKey, { defaultValue: action.defaultLabel });
 
+  const buttonAction = showLaunch ? null : actions.find((action) => BUTTON_KINDS.includes(action.kind)) ?? null;
+  const items: ModelLaunchAction[] = [
+    ...(installed ? overflow ?? [] : []),
+    ...(menu ?? []),
+    ...actions
+      .filter((action) => action !== buttonAction)
+      .map((action) => ({
+        id: action.kind,
+        icon: action.icon,
+        label: labelFor(action),
+        onClick: () => handlerFor(action.kind)?.(),
+        disabled: action.disabled,
+        danger: action.danger,
+      })),
+  ];
+
+  const short = buttonAction ? SHORT_LABELS[buttonAction.kind] : undefined;
   return (
     <div className="media-model-actions model-download-controls">
-      {installed && launch ? (
-        <IconActionButton
-          icon={launch.icon}
-          label={launch.label}
-          title={launch.title}
-          buttonStyle="primary"
+      {showLaunch && launch ? (
+        <button
+          type="button"
+          className="primary-button model-row-action"
           disabled={launch.disabled}
+          aria-label={launch.label}
+          title={launch.title ?? launch.label}
           onClick={launch.onClick}
-        />
+        >
+          <ModelActionIcon name={launch.icon} />
+          <span>{launch.label}</span>
+        </button>
       ) : null}
-      {installed && overflow && overflow.length > 0 ? <ModelActionMenu actions={overflow} /> : null}
-      {actions.map((action) => {
-        const label = labels?.[action.kind] ?? t(action.labelKey, { defaultValue: action.defaultLabel });
-        return (
-          <IconActionButton
-            key={action.kind}
-            icon={action.icon}
-            label={label}
-            title={action.kind === "trackedOnly" ? trackedOnlyTitle ?? label : undefined}
-            danger={action.danger}
-            disabled={action.disabled}
-            onClick={handlerFor(action.kind)}
-          />
-        );
-      })}
+      {buttonAction ? (
+        <button
+          type="button"
+          className="secondary-button model-row-action"
+          disabled={buttonAction.disabled}
+          aria-label={labelFor(buttonAction)}
+          title={buttonAction.kind === "trackedOnly" ? trackedOnlyTitle ?? labelFor(buttonAction) : labelFor(buttonAction)}
+          data-action={buttonAction.kind}
+          onClick={handlerFor(buttonAction.kind)}
+        >
+          <ModelActionIcon name={buttonAction.icon} />
+          <span>{short ? t(short.key, { defaultValue: short.defaultLabel }) : labelFor(buttonAction)}</span>
+        </button>
+      ) : null}
+      <ModelActionMenu actions={items} />
       {trailing}
     </div>
   );

@@ -12,7 +12,10 @@ import { CloseIcon, PlusIcon } from "../../components/icons/ActionIcons";
 import { MediaLibraryCard } from "../../components/MediaLibraryCard";
 import { Panel } from "../../components/Panel";
 import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
-import { SendToStoryboardMenu } from "../../components/SendToStoryboardMenu";
+import { PageHeaderActions } from "../../components/PageHeaderActions";
+import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
+import { useGallerySend } from "../../components/gallery/useGallerySend";
+import type { FilterChip } from "../../components/FilterChips";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import type { MusicLibraryItem } from "../../types";
 import { ALL_PROJECTS, projectOptions, untaggedCount } from "../../utils/galleryProject";
@@ -150,7 +153,8 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange }: MusicLibr
   const { library, runtime } = music;
   const storyboard = useSendToStoryboard((tab) => onTabChange(tab));
   const [filter, setFilter] = useState<LibraryFilter>(DEFAULT_LIBRARY_FILTER);
-  const [layout, setLayout] = useState<"grid" | "list">("grid");
+  const send = useGallerySend(storyboard);
+  const [layout, setLayout] = useState<GalleryLayout>("grid");
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [renaming, setRenaming] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string[] | null>(null);
@@ -252,7 +256,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange }: MusicLibr
     );
   } else {
     body = (
-      <div className={`music-library__grid${layout === "list" ? " music-library__grid--list" : ""}`} role="list">
+      <div className={`gallery-grid music-library__grid${layout === "list" ? " gallery-grid--list" : ""}`} role="list">
         {items.map((item) => {
           const sendItem = {
             kind: item.kind === "sound" ? ("sfx" as const) : ("music" as const),
@@ -285,30 +289,25 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange }: MusicLibr
                 player={<LibraryPlayer item={item} />}
                 draggable
                 onDragStart={(event) => onDragStart(event, item)}
-                actions={
-                  <>
-                    <button type="button" className="secondary-button" onClick={() => music.makeAnotherLike(item)}>
-                      {t("musicLibrary.makeAnother", { defaultValue: "Make another like this" })}
-                    </button>
-                    <SendToStoryboardMenu
-                      item={sendItem}
-                      projects={storyboard.projects}
-                      loaded={storyboard.loaded}
-                      busy={storyboard.busy}
-                      notice={storyboard.notice}
-                      enabled={storyboard.enabled}
-                      onOpen={() => void storyboard.loadProjects()}
-                      onDismissNotice={storyboard.dismissNotice}
-                      onSend={(projectId, target) => storyboard.send(sendItem, projectId, target)}
-                    />
-                    <button type="button" className="secondary-button" onClick={() => setRenaming(item.id)}>
-                      {t("musicLibrary.rename", { defaultValue: "Rename" })}
-                    </button>
-                    <button type="button" className="secondary-button danger-button" onClick={() => setPendingDelete([item.id])}>
-                      {t("musicLibrary.delete", { defaultValue: "Delete" })}
-                    </button>
-                  </>
-                }
+                buttons={[
+                  {
+                    id: "make-another",
+                    label: t("musicLibrary.makeAnother", { defaultValue: "Make another like this" }),
+                    onClick: () => music.makeAnotherLike(item),
+                  },
+                  { id: "rename", label: t("musicLibrary.rename", { defaultValue: "Rename" }), onClick: () => setRenaming(item.id) },
+                ]}
+                menu={[
+                  ...send.menuItem(item.id, sendItem),
+                  {
+                    id: "delete",
+                    label: t("musicLibrary.delete", { defaultValue: "Delete" }),
+                    danger: true,
+                    onSelect: () => setPendingDelete([item.id]),
+                  },
+                ]}
+                menuLabel={t("musicLibrary.more", { defaultValue: "More actions" })}
+                footer={send.footer(item.id, sendItem)}
               />
             </div>
           );
@@ -317,95 +316,103 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange }: MusicLibr
     );
   }
 
+  const kindLabels: Record<LibraryKind, string> = {
+    all: t("musicLibrary.kindFilter.all", { defaultValue: "All ({n})", n: library.items.length }),
+    track: t("musicLibrary.kindFilter.music", { defaultValue: "Music ({n})", n: counts.tracks }),
+    sound: t("musicLibrary.kindFilter.sounds", { defaultValue: "Sound effects ({n})", n: counts.sounds }),
+  };
+  const showLabel = t("musicLibrary.kindFilter.label", { defaultValue: "Show" });
+  const tagLabel = t("musicLibrary.filter.tag", { defaultValue: "Tag" });
+  const projectValue = filter.project ?? ALL_PROJECTS;
+  const chips: FilterChip[] = [];
+  if (kind !== "all") chips.push({ id: "kind", label: `${showLabel}: ${kindLabels[kind]}`, onRemove: () => chooseKind("all") });
+  if (filter.tag) chips.push({ id: "tag", label: `${tagLabel}: ${filter.tag}`, onRemove: () => setFilter({ ...filter, tag: "" }) });
+  if (projectValue !== ALL_PROJECTS) {
+    chips.push({
+      id: "project",
+      label: `${t("galleryProject.filter", { defaultValue: "Project" })}: ${picked?.name ?? t("galleryProject.none", { defaultValue: "No project" })}`,
+      onRemove: () => setFilter({ ...filter, project: ALL_PROJECTS }),
+    });
+  }
+
   const toolbar =
     backendOnline && library.items.length > 0 ? (
-      <div className="voice-library__toolbar music-library__toolbar">
-        <input
-          type="search"
-          className="text-input"
-          value={filter.query}
-          placeholder={t("musicLibrary.search", { defaultValue: "Search titles, prompts, tags" })}
-          aria-label={t("musicLibrary.search", { defaultValue: "Search titles, prompts, tags" })}
-          onChange={(event) => setFilter({ ...filter, query: event.target.value })}
-        />
-        <div className="segmented music-library__kinds" role="group" aria-label={t("musicLibrary.kindFilter.label", { defaultValue: "Show" })}>
-          {(
-            [
-              ["all", t("musicLibrary.kindFilter.all", { defaultValue: "All ({n})", n: library.items.length })],
-              ["track", t("musicLibrary.kindFilter.music", { defaultValue: "Music ({n})", n: counts.tracks })],
-              ["sound", t("musicLibrary.kindFilter.sounds", { defaultValue: "Sound effects ({n})", n: counts.sounds })],
-            ] as const
-          ).map(([value, label]) => (
-            <button key={value} type="button" className={`segment${kind === value ? " active" : ""}`} aria-pressed={kind === value} onClick={() => chooseKind(value)}>
-              {label}
+      <GalleryToolbar
+        search={{
+          value: filter.query,
+          onChange: (query) => setFilter({ ...filter, query }),
+          placeholder: t("musicLibrary.search", { defaultValue: "Search titles, prompts, tags" }),
+        }}
+        filters={
+          <>
+            <div className="gallery-toolbar__field">
+              <span id="music-library-kind">{showLabel}</span>
+              <div className="segmented music-library__kinds" role="group" aria-labelledby="music-library-kind">
+                {(["all", "track", "sound"] as const).map((value) => (
+                  <button key={value} type="button" className={`segment${kind === value ? " active" : ""}`} aria-pressed={kind === value} onClick={() => chooseKind(value)}>
+                    {kindLabels[value]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label>
+              {tagLabel}
+              <select
+                className="text-input music-library__select"
+                value={filter.tag}
+                onChange={(event) => setFilter({ ...filter, tag: event.target.value })}
+              >
+                <option value="">{t("musicLibrary.filter.anyTag", { defaultValue: "Any tag" })}</option>
+                {tags.map((tag) => (
+                  <option key={tag} value={tag}>
+                    {tag}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <ProjectFilter
+              options={projects}
+              value={projectValue}
+              onChange={(project) => setFilter({ ...filter, project })}
+              untagged={untaggedCount(library.items)}
+              total={library.items.length}
+            />
+          </>
+        }
+        chips={chips}
+        onClearFilters={() => setFilter({ ...DEFAULT_LIBRARY_FILTER, query: filter.query, sort: filter.sort })}
+        sort={{
+          value: filter.sort,
+          onChange: (value) => setFilter({ ...filter, sort: value as LibrarySort }),
+          options: [
+            { value: "newest", label: t("musicLibrary.sort.newest", { defaultValue: "Newest first" }) },
+            { value: "oldest", label: t("musicLibrary.sort.oldest", { defaultValue: "Oldest first" }) },
+            { value: "longest", label: t("musicLibrary.sort.longest", { defaultValue: "Longest first" }) },
+          ],
+        }}
+        layout={layout}
+        onLayoutChange={setLayout}
+        extra={
+          selected.size > 0 ? (
+            <button type="button" className="secondary-button danger-button" onClick={() => setPendingDelete([...selected])}>
+              {t("musicLibrary.deleteSelected", { defaultValue: "Delete selected ({n})", n: selected.size })}
             </button>
-          ))}
-        </div>
-        <ProjectFilter
-          options={projects}
-          value={filter.project ?? ALL_PROJECTS}
-          onChange={(project) => setFilter({ ...filter, project })}
-          untagged={untaggedCount(library.items)}
-          total={library.items.length}
-          showLabel={false}
-        />
-        <select
-          className="text-input music-library__select"
-          value={filter.tag}
-          aria-label={t("musicLibrary.filter.tag", { defaultValue: "Tag" })}
-          onChange={(event) => setFilter({ ...filter, tag: event.target.value })}
-        >
-          <option value="">{t("musicLibrary.filter.anyTag", { defaultValue: "Any tag" })}</option>
-          {tags.map((tag) => (
-            <option key={tag} value={tag}>
-              {tag}
-            </option>
-          ))}
-        </select>
-        <select
-          className="text-input music-library__select"
-          value={filter.sort}
-          aria-label={t("musicLibrary.sort.label", { defaultValue: "Sort" })}
-          onChange={(event) => setFilter({ ...filter, sort: event.target.value as LibrarySort })}
-        >
-          <option value="newest">{t("musicLibrary.sort.newest", { defaultValue: "Newest first" })}</option>
-          <option value="oldest">{t("musicLibrary.sort.oldest", { defaultValue: "Oldest first" })}</option>
-          <option value="longest">{t("musicLibrary.sort.longest", { defaultValue: "Longest first" })}</option>
-        </select>
-        <div className="segmented" role="group" aria-label={t("musicLibrary.layout.label", { defaultValue: "Layout" })}>
-          {(["grid", "list"] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              className={`segment${layout === mode ? " active" : ""}`}
-              aria-pressed={layout === mode}
-              onClick={() => setLayout(mode)}
-            >
-              {mode === "grid"
-                ? t("musicLibrary.layout.grid", { defaultValue: "Grid" })
-                : t("musicLibrary.layout.list", { defaultValue: "List" })}
-            </button>
-          ))}
-        </div>
-        {selected.size > 0 ? (
-          <button type="button" className="secondary-button danger-button" onClick={() => setPendingDelete([...selected])}>
-            {t("musicLibrary.deleteSelected", { defaultValue: "Delete selected ({n})", n: selected.size })}
-          </button>
-        ) : null}
-      </div>
+          ) : null
+        }
+      />
     ) : null;
 
   return (
     <div className="content-grid music-page">
       <Panel
         subtitle={subtitle}
-        className="span-2 music-library panel-scroll"
-        actions={
+        className="span-2 music-library panel-scroll gallery-page"
+      >
+        <PageHeaderActions>
           <button type="button" className="primary-button" onClick={() => onTabChange("music-studio")}>
             {t("musicLibrary.openStudio", { defaultValue: "Open Studio" })}
           </button>
-        }
-      >
+        </PageHeaderActions>
         {toolbar}
         {picked ? (
           <ProjectHeader

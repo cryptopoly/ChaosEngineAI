@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { goTo, openTab } from "./helpers";
+import { goTo, openTab, rowMenuItem } from "./helpers";
 import { ADA, mockVoiceApi, speakAnswer } from "./voiceMocks";
 
 // Voice Studio > Speak and Voices, and the Voice Models page rows (D-58, D-73). The voice runtime, the voice list and
@@ -83,6 +83,9 @@ test("a quick voice has no style: no box or chips, a note with a way to a natura
   await expect(page.getByRole("button", { name: "Save to Library" })).toHaveCount(0);
   await page.getByRole("button", { name: "Saved to Library" }).click();
   await expect(page.locator(".workspace-header").getByRole("heading", { name: "Voice Library" })).toBeVisible();
+  // The kind filter is set to Speech: it shows as a chip, and as the ticked choice in the Filters menu.
+  await expect(page.locator('.gallery-toolbar .filter-chip[data-filter="kind"]')).toContainText("Speech");
+  await page.locator(".gallery-toolbar").getByRole("button", { name: /^Filters/ }).click();
   await expect(page.getByRole("radio", { name: "Speech" })).toHaveAttribute("aria-checked", "true");
 });
 
@@ -455,11 +458,11 @@ test("Voice Models lists the speech models in the shared table: Kokoro first, Ma
     asked = dialog.message();
     void dialog.dismiss();
   });
-  await installed.getByRole("button", { name: "Delete model" }).click();
+  await (await rowMenuItem(installed, "Delete model")).click();
   await expect.poll(() => asked).toContain("Delete Qwen3-TTS 0.6B CustomVoice (2.50 GB)");
   expect(deleted).toEqual([]);
   page.once("dialog", (dialog) => void dialog.accept());
-  await installed.getByRole("button", { name: "Delete model" }).click();
+  await (await rowMenuItem(installed, "Delete model")).click();
   await expect.poll(() => deleted).toEqual(["qwen3-tts-custom-0.6b"]);
 });
 

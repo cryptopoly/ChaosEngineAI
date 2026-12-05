@@ -645,20 +645,7 @@
       "studio": "スタジオ",
       "installedModels": "インストール済み"
     },
-    "hero": {
-      "eyebrow": "保存された出力",
-      "heading": "生成された画像を閲覧、フィルタ、再利用",
-      "body": "画像スタジオはプロンプトと生成に集中させ、画像ギャラリーで過去の出力を検索したり、モデルを比較したり、同じ設定でスタジオに戻ったりできます。"
-    },
-    "stats": {
-      "saved": "{count, plural, other {# 個保存}}",
-      "modelsUsed": "{count, plural, other {使用モデル # 個}}",
-      "realEngine": "リアルエンジン {count} 個",
-      "placeholder": "プレースホルダー {count} 個",
-      "withNotes": "メモあり {count} 個"
-    },
     "toolbar": {
-      "search": "検索",
       "searchPlaceholder": "プロンプト、モデル、ランタイムメモ",
       "model": "モデル",
       "allModels": "すべてのモデル",
@@ -672,16 +659,9 @@
       "frameSquare": "正方形",
       "framePortrait": "縦長",
       "frameLandscape": "横長",
-      "sort": "並べ替え",
       "sortNewest": "新しい順",
       "sortOldest": "古い順",
       "clearFilters": "フィルターをクリア"
-    },
-    "matching": "一致する出力 {count, plural, other {# 個}} を表示しています。",
-    "savedSubtitle": {
-      "ready": "{count, plural, other {# 枚の画像が閲覧可能}}",
-      "noneMatch": "現在のフィルターに一致する保存済み出力はありません",
-      "startGenerating": "画像スタジオで生成してギャラリーを構築し始めましょう"
     },
     "empty": {
       "firstGeneration": "まだ画像がありません。画像スタジオで生成した画像はここに保存されます。",
@@ -701,6 +681,7 @@
     },
     "empty": {
       "body": "動画出力はまだありません。スタジオでモデルを読み込んでクリップを生成すると、完了したレンダーがここに表示されます。",
+      "noMatches": null,
       "openStudio": "動画スタジオを開く"
     },
     "card": {
@@ -721,7 +702,14 @@
       "delete": "削除",
       "soundOn": "音声をオンにする",
       "soundOff": "ミュート",
-      "upscale": "このクリップをアップスケール"
+      "upscale": "このクリップをアップスケール",
+      "play": null,
+      "more": "その他の操作"
+    },
+    "toolbar": {
+      "searchPlaceholder": null,
+      "sortNewest": "新しい順",
+      "sortOldest": "古い順"
     }
   },
   "voice": {
@@ -749,7 +737,6 @@
       "openStudio": "スタジオを開く",
       "column": {
         "fit": "適合",
-        "makes": "生成内容",
         "model": "モデル",
         "size": "サイズ",
         "status": "状態"
@@ -1173,7 +1160,11 @@
       "speakAgain": "もう一度読み上げ",
       "anyVoice": "任意のボイス",
       "sendToProject": "プロジェクトに送る",
-      "voiceKind": "音声"
+      "voiceKind": "音声",
+      "exportAs": null,
+      "more": "その他の操作",
+      "sortNewest": "新しい順",
+      "sortOldest": "古い順"
     },
     "languages": {
       "auto": "自動検出"
@@ -2847,14 +2838,10 @@
       "music": "音楽（{n}）",
       "sounds": "効果音（{n}）"
     },
-    "layout": {
-      "grid": "グリッド",
-      "label": "レイアウト",
-      "list": "リスト"
-    },
     "loadAudio": "オーディオを読み込む",
     "loading": "ライブラリを読み込み中…",
     "makeAnother": "これと似たものをもう1つ作る",
+    "more": "その他の操作",
     "noMatch": "一致するものがありません。",
     "openStudio": "スタジオを開く",
     "removeTag": "タグ {tag} を削除",
@@ -2862,7 +2849,6 @@
     "search": "タイトル、プロンプト、タグを検索",
     "select": "{title} を選択",
     "sort": {
-      "label": "並べ替え",
       "longest": "長い順",
       "newest": "新しい順",
       "oldest": "古い順"
@@ -2877,7 +2863,6 @@
     "column": {
       "fit": "適合度",
       "licence": "ライセンス",
-      "makes": "作れるもの",
       "model": "モデル",
       "size": "サイズ",
       "status": "ステータス"
@@ -2909,7 +2894,6 @@
       "makes": "作れるもの",
       "makesAll": "すべて"
     },
-    "intro": "ミュージックモデルはこのコンピュータ上で動作します。1つダウンロードしてから、スタジオを開いて曲を作成しましょう。",
     "memory": {
       "pending": "未見積もり",
       "pendingTitle": "このモデルにはまだメモリの数値がありません。"
@@ -2994,7 +2978,17 @@
     "tracks": "{count, plural, other {# 曲}}",
     "sounds": "{count, plural, other {# 個のサウンド}}",
     "speech": "{count, plural, other {# 件の音声}}",
-    "transcripts": "{count, plural, other {# 件の文字起こし}}"
+    "transcripts": "{count, plural, other {# 件の文字起こし}}",
+    "toolbar": {
+      "active": null,
+      "clear": "フィルターをクリア",
+      "filters": null,
+      "grid": "グリッド",
+      "layout": "レイアウト",
+      "list": "リスト",
+      "remove": null,
+      "sort": "並べ替え"
+    }
   },
   "cast": {
     "addPicture": "画像を追加",

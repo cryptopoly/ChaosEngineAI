@@ -13,8 +13,9 @@ import type { VideoOutputArtifact } from "../../types";
 import { number } from "../../utils";
 import { requestUpscale } from "../videoupscale/upscaleSource";
 import type { VideoStudioTabProps } from "./videoStudioProps";
+import { useVideoPoster } from "./useVideoPoster";
 
-/** Clips in the strip, the latest included. Each is fetched whole, so the strip stays short. */
+/** Clips in the strip, the latest included. A thumbnail is the clip's poster frame; only the clip on the stage is fetched whole (B1391). */
 export const RECENT_CLIPS = 4;
 
 /** One fetch per clip however many players show it (the stage and its thumbnail), freed when the last one goes. */
@@ -87,6 +88,14 @@ function Clip({ artifact, thumb = false }: { artifact: VideoOutputArtifact; thum
   ) : (
     <video src={url} controls loop muted playsInline autoPlay preload="metadata" data-testid="video-studio-latest" />
   );
+}
+
+/** A strip thumbnail: the poster frame, or the clip itself where no poster can be made (no ffmpeg). */
+function Thumb({ artifact }: { artifact: VideoOutputArtifact }) {
+  const poster = useVideoPoster(artifact.artifactId);
+  if (poster.url) return <img src={poster.url} alt="" />;
+  if (poster.failed) return <Clip artifact={artifact} thumb />;
+  return <span className="video-studio__thumb-wait" aria-hidden="true" />;
 }
 
 export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; hasModels: boolean }) {
@@ -194,7 +203,7 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
           </p>
         ) : undefined
       }
-      recent={recent.map((artifact) => ({ id: artifact.artifactId, label: artifact.prompt, thumb: <Clip artifact={artifact} thumb /> }))}
+      recent={recent.map((artifact) => ({ id: artifact.artifactId, label: artifact.prompt, thumb: <Thumb artifact={artifact} /> }))}
       selectedId={shown?.artifactId ?? null}
       onSelect={setPicked}
       onOpenGallery={() => p.onActiveTabChange("video-gallery")}

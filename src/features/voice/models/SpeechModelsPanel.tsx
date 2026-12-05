@@ -8,6 +8,7 @@
 import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  MODELS_ROW_GRID,
   ModelCard,
   ModelDetailList,
   ModelDownloadControls,
@@ -59,8 +60,6 @@ import {
   voiceSortOptions,
 } from "./voiceModelsLogic";
 
-const VOICE_GRID = "minmax(220px, 1.7fr) minmax(160px, 1.2fr) minmax(76px, 0.5fr) minmax(130px, 1fr) minmax(100px, 0.8fr) 168px";
-const VOICE_GRID_NARROW = "minmax(190px, 1.7fr) minmax(70px, 0.5fr) minmax(130px, 1fr) minmax(100px, 0.8fr) 150px";
 
 // i18n-extract: voice.models.makes.quick
 // i18n-extract: voice.models.makes.natural
@@ -213,7 +212,6 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
 
   const columns: ModelsPageColumn[] = [
     { id: "model", label: t("voice.models.column.model", { defaultValue: "Model" }), sortId: "name" },
-    { id: "makes", label: t("voice.models.column.makes", { defaultValue: "Makes" }) },
     { id: "size", label: t("voice.models.column.size", { defaultValue: "Size" }), sortId: "size" },
     { id: "fit", label: t("voice.models.column.fit", { defaultValue: "Fit" }), sortId: "fit" },
     { id: "status", label: t("voice.models.column.status", { defaultValue: "Status" }), sortId: "status" },
@@ -293,8 +291,8 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
     if (fold && !openFamilies.has(entry.familyId ?? "") && !fold.shown.has(entry.id)) return null;
     const heading = sortId === "family" && headingFor(entry) ? familyHeading(entry) : null;
     const makes = <VoiceMakesChips makes={entry.capabilities ?? []} />;
+    // What it makes is the row's one line under the name (D0179).
     const cells = [
-      makes,
       <span title={entry.sizeTitle ?? undefined}>{entry.sizeLabel ?? "—"}</span>,
       <ModelMemoryCell
         memory={entry.memory}
@@ -303,7 +301,6 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
         pendingTitle={t("voice.models.memory.pendingTitle", { defaultValue: "No memory figure for this model yet." })}
       />,
     ];
-    const badges = <span className="voice-models__inline">{makes}</span>;
 
     if (isKokoro(source)) {
       return (
@@ -316,7 +313,7 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
               count: source.voices,
               languages: source.languages,
             })}
-            badges={badges}
+            notices={makes}
             cells={cells}
             statusCell={
               source.installed ? (
@@ -420,8 +417,7 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
         <ModelCard
           entry={entry}
           status={status}
-          subtitle={entry.note ?? undefined}
-          badges={badges}
+          purpose={makes}
           cells={cells}
           actions={actions}
           detail={detail}
@@ -552,9 +548,7 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
           setMakesFilter("all");
         }}
         columns={columns}
-        gridTemplate={VOICE_GRID}
-        narrowGridTemplate={VOICE_GRID_NARROW}
-        narrowHide={[2]}
+        gridTemplate={MODELS_ROW_GRID}
         renderRow={renderRow}
         emptyCatalog={t("voice.models.ttsNone", { defaultValue: "No speech models are listed." })}
         emptyByAvailability={{

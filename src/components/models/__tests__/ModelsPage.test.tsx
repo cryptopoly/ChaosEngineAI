@@ -6,6 +6,7 @@ import type { ModelFilterGroup, ModelSortOption } from "../modelFilters";
 import { ModelsPage, type ModelsPageProps } from "../ModelsPage";
 import { ModelCard, defaultModelSubtitle } from "../ModelCard";
 import { ModelDownloadControls } from "../ModelDownloadControls";
+import { ModelsTableContext } from "../modelsTableContext";
 
 function entry(overrides: Partial<ModelEntry> & { id: string }): ModelEntry {
   return {
@@ -90,15 +91,16 @@ describe("ModelsPage", () => {
     });
     expect(markup).toContain('data-row="gguf-model"');
     expect(markup).not.toContain('data-row="mlx-model"');
-    expect(markup).toContain("Search: model");
-    expect(markup).toContain("Format: GGUF");
-    expect(markup).toContain("Showing: Available");
-    expect(markup).not.toMatch(/<button class="secondary-button" type="button" disabled="">Clear Filters/);
+    // Search and the Installed / Available switch are always in view, so only the filter behind the button gets a chip.
+    expect(markup).toContain('aria-label="Remove filter Format: GGUF"');
+    expect(markup).not.toContain("Search: model");
+    expect(markup).toContain("Clear Filters");
   });
 
-  it("disables Clear Filters at the defaults", () => {
+  it("shows no chips and no Clear Filters at the defaults", () => {
     const markup = render({ entries: [entry({ id: "a" })] });
-    expect(markup).toMatch(/<button class="secondary-button" type="button" disabled="">Clear Filters/);
+    expect(markup).not.toContain("filter-chips");
+    expect(markup).not.toContain("Clear Filters");
   });
 
   it("explains an empty bucket and offers the available models", () => {
@@ -180,5 +182,54 @@ describe("ModelCard and ModelDownloadControls", () => {
     );
     expect(markup).toContain("Cannot run on this machine");
     expect(markup).toContain("models-card--incompatible");
+  });
+
+  it("keeps tags and the moved columns for the expanded row of a table (D0179)", () => {
+    const item = entry({ id: "qwen", note: "A small chat model." });
+    const card = (expanded: boolean) =>
+      renderToStaticMarkup(
+        <ModelsTableContext.Provider value={{ detailCells: [{ index: 1, label: "Released" }] }}>
+          <ModelCard
+            entry={item}
+            status={resolveModelStatus(item)}
+            badges={<span>tag-chip</span>}
+            notices={<span>state-chip</span>}
+            cells={[<span key="size">4 GB</span>, <span key="released">May 2026</span>]}
+            actions={<div />}
+            detail={<p>the detail</p>}
+            expanded={expanded}
+            onToggleExpanded={vi.fn()}
+          />
+        </ModelsTableContext.Provider>,
+      );
+    const closed = card(false);
+    expect(closed).toContain("A small chat model.");
+    expect(closed).toContain("4 GB");
+    expect(closed).toContain("state-chip");
+    expect(closed).not.toContain("tag-chip");
+    expect(closed).not.toContain("May 2026");
+    const open = card(true);
+    expect(open).toContain("tag-chip");
+    expect(open).toContain("<dt>Released</dt>");
+    expect(open).toContain("May 2026");
+    expect(open).toContain("the detail");
+  });
+
+  it("shows one labelled action on a row that is not installed and keeps the rest in the menu", () => {
+    const item = entry({ id: "qwen" });
+    const markup = renderToStaticMarkup(
+      <ModelDownloadControls
+        status={resolveModelStatus(item)}
+        onDownload={vi.fn()}
+        onPause={vi.fn()}
+        onCancel={vi.fn()}
+        onDeleteModel={vi.fn()}
+        menu={[{ id: "card", icon: "server", label: "Open model card", onClick: vi.fn() }]}
+      />,
+    );
+    expect(markup.match(/model-row-action/g)).toHaveLength(1);
+    expect(markup).toContain('data-action="download"');
+    expect(markup).toContain("model-action-menu");
+    expect(markup).toContain("Open model card");
   });
 });

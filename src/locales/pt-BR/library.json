@@ -639,6 +639,13 @@
       "pause": "Pausar download",
       "resume": "Retomar download",
       "retry": "Tentar download novamente",
+      "short": {
+        "download": null,
+        "pause": null,
+        "resume": null,
+        "retry": null,
+        "trackedOnly": null
+      },
       "trackedOnly": "Apenas monitorado — ainda não executável"
     },
     "availability": {
@@ -682,7 +689,10 @@
       "showAvailable": "Mostrar modelos disponíveis"
     },
     "filter": {
+      "active": null,
       "clear": "Limpar filtros",
+      "filters": null,
+      "remove": null,
       "search": "Pesquisar",
       "sortBy": "Ordenar por"
     },
@@ -708,8 +718,7 @@
       "emptyCatalog": "Ainda não há modelos de imagem no catálogo. Verifique se o backend está em execução.",
       "loadingCatalog": "Carregando os modelos de imagem…",
       "emptyDownloading": "Nenhum modelo de imagem está sendo baixado.",
-      "emptyInstalled": "Ainda não há modelos de imagem instalados. Escolha um dos modelos disponíveis para baixá-lo.",
-      "intro": "Todos os modelos de imagem em uma só lista. Baixe um para usá-lo no Estúdio de imagem; filtre por instalados, disponíveis ou em download."
+      "emptyInstalled": "Ainda não há modelos de imagem instalados. Escolha um dos modelos disponíveis para baixá-lo."
     },
     "sort": {
       "fewestDownloads": "menos downloads primeiro",
@@ -727,13 +736,7 @@
       "paused": "Pausado"
     },
     "subtitle": "{shown} de {total, plural, one {# modelo} other {# modelos}} · instalados: {installed}",
-    "summary": {
-      "availability": "Mostrando: {bucket}",
-      "count": "{count, plural, one {# modelo} other {# modelos}} · {sortLabel}",
-      "search": "Pesquisa: {query}"
-    },
     "video": {
-      "intro": "Todos os modelos de vídeo em uma só lista. Baixe um para usá-lo no Estúdio de vídeo; filtre por instalados, disponíveis ou em download.",
       "emptyCatalog": "Ainda não há modelos de vídeo no catálogo. Verifique se o backend está em execução.",
       "loadingCatalog": "Carregando os modelos de vídeo…",
       "emptyInstalled": "Ainda não há modelos de vídeo instalados. Escolha um dos modelos disponíveis para baixá-lo.",
@@ -741,7 +744,6 @@
       "emptyAttention": "Nenhum modelo de vídeo precisa de atenção."
     },
     "chat": {
-      "intro": "Todos os modelos de chat em uma só lista: os que estão no disco, o catálogo e os resultados de busca do Hugging Face. Filtre por instalados, disponíveis ou em download.",
       "subtitle": "{shown} de {total, plural, one {# modelo} other {# modelos}} · instalados: {installed} · {size} em disco · {dirs, plural, one {# diretório} other {# diretórios}}",
       "searchPlaceholder": "Pesquise por nome, provedor, capacidade, caminho ou formato (também pesquisa no Hugging Face)...",
       "newThread": "Conversar em uma nova thread",
@@ -802,7 +804,8 @@
         "newest": "Mais recente",
         "popular": "Mais popular",
         "popularTitle": "{count} downloads no Hugging Face nos últimos 30 dias (em {date})"
-      }
+      },
+      "favourite": null
     }
   }
 }

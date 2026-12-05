@@ -645,20 +645,7 @@
       "studio": "Estúdio",
       "installedModels": "Instalados"
     },
-    "hero": {
-      "eyebrow": "Saídas salvas",
-      "heading": "Navegue, filtre e reutilize imagens geradas",
-      "body": "Mantenha o Estúdio de imagem focado em prompting e geração, depois use a Galeria de imagens para pesquisar saídas antigas, comparar modelos e voltar ao Estúdio com as mesmas configurações."
-    },
-    "stats": {
-      "saved": "{count, plural, one {# salva} other {# salvas}}",
-      "modelsUsed": "{count, plural, one {# modelo usado} other {# modelos usados}}",
-      "realEngine": "{count} engine real",
-      "placeholder": "{count} placeholder",
-      "withNotes": "{count} com notas"
-    },
     "toolbar": {
-      "search": "Pesquisar",
       "searchPlaceholder": "Prompt, modelo, nota de runtime",
       "model": "Modelo",
       "allModels": "Todos os modelos",
@@ -672,16 +659,9 @@
       "frameSquare": "Quadrado",
       "framePortrait": "Retrato",
       "frameLandscape": "Paisagem",
-      "sort": "Ordenar",
       "sortNewest": "Mais recentes primeiro",
       "sortOldest": "Mais antigas primeiro",
       "clearFilters": "Limpar filtros"
-    },
-    "matching": "Exibindo {count, plural, one {# saída correspondente.} other {# saídas correspondentes.}}",
-    "savedSubtitle": {
-      "ready": "{count, plural, one {# imagem pronta para navegar} other {# imagens prontas para navegar}}",
-      "noneMatch": "Nenhuma saída salva corresponde aos filtros atuais",
-      "startGenerating": "Gere no Estúdio de imagem para começar a montar a galeria"
     },
     "empty": {
       "firstGeneration": "Nenhuma imagem ainda. As imagens que você gerar no Estúdio de imagem são salvas aqui.",
@@ -701,6 +681,7 @@
     },
     "empty": {
       "body": "Nenhuma saída de vídeo ainda. Carregue um modelo no Estúdio e gere um clipe — renderizações concluídas aparecerão aqui.",
+      "noMatches": null,
       "openStudio": "Abrir Estúdio de vídeo"
     },
     "card": {
@@ -721,7 +702,14 @@
       "delete": "Excluir",
       "soundOn": "Ativar o som",
       "soundOff": "Silenciar",
-      "upscale": "Ampliar este"
+      "upscale": "Ampliar este",
+      "play": null,
+      "more": "Mais ações"
+    },
+    "toolbar": {
+      "searchPlaceholder": null,
+      "sortNewest": "Mais recentes primeiro",
+      "sortOldest": "Mais antigas primeiro"
     }
   },
   "voice": {
@@ -749,7 +737,6 @@
       "openStudio": "Abrir Estúdio",
       "column": {
         "fit": "Adequação",
-        "makes": "Gera",
         "model": "Modelo",
         "size": "Tamanho",
         "status": "Status"
@@ -1173,7 +1160,11 @@
       "speakAgain": "Falar de novo",
       "anyVoice": "Qualquer voz",
       "sendToProject": "Enviar para o projeto",
-      "voiceKind": "Voz"
+      "voiceKind": "Voz",
+      "exportAs": null,
+      "more": "Mais ações",
+      "sortNewest": "Mais recentes primeiro",
+      "sortOldest": "Mais antigas primeiro"
     },
     "languages": {
       "auto": "Detectar automaticamente"
@@ -2847,14 +2838,10 @@
       "music": "Música ({n})",
       "sounds": "Efeitos sonoros ({n})"
     },
-    "layout": {
-      "grid": "Grade",
-      "label": "Layout",
-      "list": "Lista"
-    },
     "loadAudio": "Carregar o áudio",
     "loading": "Carregando sua biblioteca…",
     "makeAnother": "Criar outro como este",
+    "more": "Mais ações",
     "noMatch": "Nada corresponde.",
     "openStudio": "Abrir o estúdio",
     "removeTag": "Remover a tag {tag}",
@@ -2862,7 +2849,6 @@
     "search": "Pesquisar títulos, prompts, tags",
     "select": "Selecionar {title}",
     "sort": {
-      "label": "Ordenar",
       "longest": "Mais longos primeiro",
       "newest": "Mais recentes primeiro",
       "oldest": "Mais antigos primeiro"
@@ -2877,7 +2863,6 @@
     "column": {
       "fit": "Compatibilidade",
       "licence": "Licença",
-      "makes": "Gera",
       "model": "Modelo",
       "size": "Tamanho",
       "status": "Status"
@@ -2909,7 +2894,6 @@
       "makes": "Gera",
       "makesAll": "Tudo"
     },
-    "intro": "Os modelos de música rodam neste computador. Baixe um e abra o estúdio para criar uma faixa.",
     "memory": {
       "pending": "não estimado",
       "pendingTitle": "Ainda não há valor de memória para este modelo."
@@ -2994,7 +2978,17 @@
     "tracks": "{count, plural, one {# faixa} other {# faixas}}",
     "sounds": "{count, plural, one {# som} other {# sons}}",
     "speech": "{count, plural, one {# item de fala} other {# itens de fala}}",
-    "transcripts": "{count, plural, one {# transcrição} other {# transcrições}}"
+    "transcripts": "{count, plural, one {# transcrição} other {# transcrições}}",
+    "toolbar": {
+      "active": null,
+      "clear": "Limpar filtros",
+      "filters": null,
+      "grid": "Grade",
+      "layout": "Layout",
+      "list": "Lista",
+      "remove": null,
+      "sort": "Ordenar"
+    }
   },
   "cast": {
     "addPicture": "Adicionar imagem",

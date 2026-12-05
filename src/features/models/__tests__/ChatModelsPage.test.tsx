@@ -405,7 +405,8 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     const item = makeLibraryItem({ name: "custom", path: "/m/custom", sourceKind: "Directory", format: "PyTorch", backend: null, quantization: null, directoryLabel: "External SSD", sizeGb: 10 });
     const markup = render({ library: [item], enabledDirectoryCount: 3 });
     const row = rowMarkup(markup, `library:${item.path}`);
-    expect(row).toContain(">Directory</span>");
+    // The source kind is a tag: it shows in the expanded row (D0179).
+    expect(row).not.toContain(">Directory</span>");
     expect(row).toContain("External SSD");
     expect(markup).toContain("10.0 GB on disk · 3 directories");
   });

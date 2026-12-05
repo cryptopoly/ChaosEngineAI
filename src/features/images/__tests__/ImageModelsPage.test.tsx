@@ -153,7 +153,6 @@ describe("ImageModelsPage", () => {
     expect(availableOnly).not.toContain('data-model-id="flux-dev"');
     expect(show("downloading")).toContain('data-model-id="sd35"');
     expect(show("attention")).toContain('data-model-id="gated"');
-    expect(availableOnly).toContain("Showing: Available");
   });
 
   it("says nothing is installed yet, with a way to the available models", () => {
@@ -204,10 +203,11 @@ describe("ImageModelsPage", () => {
     expect(bigRow).toContain("fit-badge--wont-fit");
   });
 
-  it("keeps the provider and family name as the subtitle and the note out of the row", () => {
+  it("shows what the model is for as the one line under its name", () => {
     const row = rowMarkup(render({ catalog: catalog() }), "qwen");
-    expect(row).toContain("<small>Black Forest Labs · FLUX</small>");
-    expect(row).not.toContain("Four-step distilled FLUX.");
+    expect(row).toContain('<small class="models-card__purpose" title="Four-step distilled FLUX.">Four-step distilled FLUX.</small>');
+    // Where it comes from is in the expanded row.
+    expect(row).not.toContain("Black Forest Labs · FLUX");
     expect(row).toContain('aria-expanded="false"');
   });
 });

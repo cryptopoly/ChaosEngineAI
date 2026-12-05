@@ -821,7 +821,8 @@
     "varySeed": "Seed variieren",
     "open": "Öffnen",
     "reveal": "Anzeigen",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "more": "Weitere Aktionen"
   },
   "benchmarkScatter": {
     "emptyState": "Führe einige Benchmarks aus, um das Streudiagramm zu füllen.",

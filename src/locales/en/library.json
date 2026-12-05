@@ -639,6 +639,13 @@
       "pause": "Pause download",
       "resume": "Resume download",
       "retry": "Retry download",
+      "short": {
+        "download": "Download",
+        "pause": "Pause",
+        "resume": "Resume",
+        "retry": "Retry",
+        "trackedOnly": "Tracked only"
+      },
       "trackedOnly": "Tracked only — not yet launchable"
     },
     "availability": {
@@ -682,7 +689,10 @@
       "showAvailable": "Show available models"
     },
     "filter": {
+      "active": "Filters in use",
       "clear": "Clear Filters",
+      "filters": "Filters",
+      "remove": "Remove filter {label}",
       "search": "Search",
       "sortBy": "Sort by"
     },
@@ -708,8 +718,7 @@
       "emptyCatalog": "No image models in the catalog yet. Check that the backend is running.",
       "loadingCatalog": "Loading the image models…",
       "emptyDownloading": "No image model is downloading.",
-      "emptyInstalled": "No image models installed yet. Pick one from the available models to download it.",
-      "intro": "Every image model in one list. Download one to use it in Image Studio; filter by what is installed, available or downloading."
+      "emptyInstalled": "No image models installed yet. Pick one from the available models to download it."
     },
     "sort": {
       "fewestDownloads": "fewest downloads first",
@@ -727,13 +736,7 @@
       "paused": "Paused"
     },
     "subtitle": "{shown} of {total, plural, one {# model} other {# models}} · {installed} installed",
-    "summary": {
-      "availability": "Showing: {bucket}",
-      "count": "{count, plural, one {# model} other {# models}} · {sortLabel}",
-      "search": "Search: {query}"
-    },
     "video": {
-      "intro": "Every video model in one list. Download one to use it in Video Studio; filter by what is installed, available or downloading.",
       "emptyCatalog": "No video models in the catalog yet. Check that the backend is running.",
       "loadingCatalog": "Loading the video models…",
       "emptyInstalled": "No video models installed yet. Pick one from the available models to download it.",
@@ -741,7 +744,6 @@
       "emptyAttention": "No video model needs attention."
     },
     "chat": {
-      "intro": "Every chat model in one list: the ones on disk, the catalog, and Hugging Face search results. Filter by installed, available or downloading.",
       "subtitle": "{shown} of {total, plural, one {# model} other {# models}} · {installed} installed · {size} on disk · {dirs, plural, one {# directory} other {# directories}}",
       "searchPlaceholder": "Search name, provider, capability, path or format (also searches Hugging Face)...",
       "newThread": "Chat in a new thread",
@@ -802,7 +804,8 @@
         "newest": "Newest",
         "popular": "Most popular",
         "popularTitle": "{count} downloads in the last 30 days on Hugging Face (as of {date})"
-      }
+      },
+      "favourite": "Favourite"
     }
   }
 }

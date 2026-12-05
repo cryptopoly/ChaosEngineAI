@@ -639,6 +639,13 @@
       "pause": "ダウンロードを一時停止",
       "resume": "ダウンロードを再開",
       "retry": "ダウンロードを再試行",
+      "short": {
+        "download": null,
+        "pause": null,
+        "resume": null,
+        "retry": null,
+        "trackedOnly": null
+      },
       "trackedOnly": "追跡のみ — まだ起動できません"
     },
     "availability": {
@@ -682,7 +689,10 @@
       "showAvailable": "ダウンロード可能なモデルを表示"
     },
     "filter": {
+      "active": null,
       "clear": "フィルターをクリア",
+      "filters": null,
+      "remove": null,
       "search": "検索",
       "sortBy": "並べ替え"
     },
@@ -708,8 +718,7 @@
       "emptyCatalog": "カタログにはまだ画像モデルがありません。バックエンドが起動しているか確認してください。",
       "loadingCatalog": "画像モデルを読み込み中…",
       "emptyDownloading": "ダウンロード中の画像モデルはありません。",
-      "emptyInstalled": "インストール済みの画像モデルはまだありません。ダウンロード可能なモデルから選んでダウンロードしてください。",
-      "intro": "すべての画像モデルを 1 つのリストにまとめました。ダウンロードすると画像スタジオで使えます。インストール済み・ダウンロード可能・ダウンロード中で絞り込めます。"
+      "emptyInstalled": "インストール済みの画像モデルはまだありません。ダウンロード可能なモデルから選んでダウンロードしてください。"
     },
     "sort": {
       "fewestDownloads": "ダウンロード数が少ない順",
@@ -727,13 +736,7 @@
       "paused": "一時停止"
     },
     "subtitle": "{total, plural, other {# 個のモデル}}中 {shown} 個を表示 · インストール済み {installed} 個",
-    "summary": {
-      "availability": "表示:{bucket}",
-      "count": "{count, plural, other {# 個のモデル}} · {sortLabel}",
-      "search": "検索:{query}"
-    },
     "video": {
-      "intro": "すべての動画モデルを 1 つのリストにまとめました。ダウンロードすると動画スタジオで使えます。インストール済み・ダウンロード可能・ダウンロード中で絞り込めます。",
       "emptyCatalog": "カタログにはまだ動画モデルがありません。バックエンドが起動しているか確認してください。",
       "loadingCatalog": "動画モデルを読み込み中…",
       "emptyInstalled": "インストール済みの動画モデルはまだありません。ダウンロード可能なモデルから選んでダウンロードしてください。",
@@ -741,7 +744,6 @@
       "emptyAttention": "要確認の動画モデルはありません。"
     },
     "chat": {
-      "intro": "すべてのチャットモデルを 1 つのリストにまとめました。ディスク上のモデル、カタログ、Hugging Face の検索結果が含まれます。インストール済み・ダウンロード可能・ダウンロード中で絞り込めます。",
       "subtitle": "{total, plural, other {# 個のモデル}}中 {shown} 個を表示 · インストール済み {installed} 個 · ディスク使用量 {size} · {dirs, plural, other {# 個のディレクトリ}}",
       "searchPlaceholder": "名前、プロバイダー、機能、パス、フォーマットで検索(Hugging Face も検索します)...",
       "newThread": "新規スレッドでチャット",
@@ -802,7 +804,8 @@
         "newest": "最新",
         "popular": "最も人気",
         "popularTitle": "Hugging Face での直近 30 日間のダウンロード数: {count} ({date} 時点)"
-      }
+      },
+      "favourite": null
     }
   }
 }

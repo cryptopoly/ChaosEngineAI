@@ -821,7 +821,8 @@
     "varySeed": "變更種子",
     "open": "開啟",
     "reveal": "顯示位置",
-    "delete": "刪除"
+    "delete": "刪除",
+    "more": "更多操作"
   },
   "benchmarkScatter": {
     "emptyState": "執行一些基準測試以填入散布圖。",

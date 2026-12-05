@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import type { ActionMenuItem } from "./ActionMenu";
+import { MediaLibraryCard } from "./MediaLibraryCard";
 import { ProjectChip } from "./ProjectFilter";
 import type { ImageModelFamily, ImageOutputArtifact } from "../types";
 import {
@@ -23,10 +25,13 @@ export interface ImageOutputCardProps {
   onRevealPath: (path: string) => void;
   onDelete: (artifactId: string) => void;
   onNavigateSettings: () => void;
-  /** Extra buttons at the end of the last row (the Use in storyboard menu). */
-  extraActions?: ReactNode;
+  /** More menu items, before Delete (Use in storyboard). */
+  menuExtra?: ActionMenuItem[];
+  /** Under the action row (the storyboard menu once it was asked for). */
+  footer?: ReactNode;
 }
 
+/** A saved picture as the shared library card: the picture, its model and prompt, two actions and a menu. */
 export function ImageOutputCard({
   artifact,
   imageCatalog,
@@ -37,79 +42,88 @@ export function ImageOutputCard({
   onRevealPath,
   onDelete,
   onNavigateSettings,
-  extraActions,
+  menuExtra = [],
+  footer,
 }: ImageOutputCardProps) {
   const { t } = useTranslation("common");
   const artifactVariant = findImageVariantById(imageCatalog, artifact.modelId);
   const friendlyRuntimeNote = formatImageAccessError(artifact.runtimeNote, artifactVariant);
   const artifactNeedsGatedAccess = isGatedImageAccessError(artifact.runtimeNote);
+  const figures = [
+    `${artifact.width} x ${artifact.height}`,
+    t("imageOutputCard.stepsCount", { defaultValue: "{count} steps", count: artifact.steps }),
+    t("imageOutputCard.cfgLabel", { defaultValue: "CFG {value}", value: artifact.guidance }),
+    t("imageOutputCard.seedLabel", { defaultValue: "Seed {value}", value: artifact.seed }),
+    t("imageOutputCard.durationSeconds", { defaultValue: "{value}s", value: number(artifact.durationSeconds) }),
+  ].join(" · ");
   return (
-    <article key={artifact.artifactId} className="image-output-card">
-      <img src={artifact.previewUrl} alt={artifact.prompt} className="image-output-preview" />
-      <div className="image-output-card-body">
-        <div className="image-output-card-head">
-          <strong>{artifact.modelName}</strong>
-          <span className="badge muted">{formatImageTimestamp(artifact.createdAt)}</span>
-        </div>
-        {artifact.runtimeLabel ? (
-          <div className="chip-row">
-            <span className="badge subtle">{artifact.runtimeLabel}</span>
-            <span className="badge muted">{imageOrientation(artifact.width, artifact.height)}</span>
-          </div>
-        ) : null}
-        {artifact.projectName ? (
-          <div className="chip-row">
-            <ProjectChip name={artifact.projectName} />
-          </div>
-        ) : null}
-        <p className="image-output-prompt">{artifact.prompt}</p>
-        {artifact.runtimeNote ? <p className="muted-text">{friendlyRuntimeNote}</p> : null}
-        {artifactNeedsGatedAccess && artifactVariant ? (
-          <div className="button-row">
-            <button className="secondary-button" type="button" onClick={() => onOpenExternalUrl(artifactVariant.link)}>
-              {t("imageOutputCard.huggingFace", { defaultValue: "Hugging Face" })}
-            </button>
-            <button className="secondary-button" type="button" onClick={onNavigateSettings}>
-              {t("imageOutputCard.settings", { defaultValue: "Settings" })}
-            </button>
-          </div>
-        ) : null}
-        <div className="image-output-meta">
-          <span>{artifact.width} x {artifact.height}</span>
-          <span>{t("imageOutputCard.stepsCount", { defaultValue: "{count} steps", count: artifact.steps })}</span>
-          <span>{t("imageOutputCard.cfgLabel", { defaultValue: "CFG {value}", value: artifact.guidance })}</span>
-          <span>{t("imageOutputCard.seedLabel", { defaultValue: "Seed {value}", value: artifact.seed })}</span>
-          <span>{t("imageOutputCard.durationSeconds", { defaultValue: "{value}s", value: number(artifact.durationSeconds) })}</span>
-        </div>
-        <div className="button-row">
-          <button className="secondary-button" type="button" onClick={() => onUseSameSettings(artifact)}>
-            {t("imageOutputCard.useSameSettings", { defaultValue: "Use Same Settings" })}
-          </button>
-          <button className="secondary-button" type="button" onClick={() => onVarySeed(artifact)} disabled={imageBusy}>
-            {t("imageOutputCard.varySeed", { defaultValue: "Vary Seed" })}
-          </button>
-        </div>
-        <div className="button-row">
-          <button
-            className="secondary-button"
-            type="button"
-            onClick={() => onOpenExternalUrl(artifact.imagePath ?? artifact.previewUrl)}
-          >
-            {t("imageOutputCard.open", { defaultValue: "Open" })}
-          </button>
-          <button
-            className="secondary-button"
-            type="button"
-            onClick={() => artifact.imagePath ? onRevealPath(artifact.imagePath) : onOpenExternalUrl(artifact.previewUrl)}
-          >
-            {t("imageOutputCard.reveal", { defaultValue: "Reveal" })}
-          </button>
-          <button className="secondary-button danger-button" type="button" onClick={() => onDelete(artifact.artifactId)}>
-            {t("imageOutputCard.delete", { defaultValue: "Delete" })}
-          </button>
-          {extraActions}
-        </div>
-      </div>
-    </article>
+    <MediaLibraryCard
+      className="image-output-card"
+      media={<img src={artifact.previewUrl} alt={artifact.prompt} className="image-output-preview" loading="lazy" />}
+      title={artifact.modelName}
+      meta={formatImageTimestamp(artifact.createdAt)}
+      preview={artifact.prompt}
+      chips={
+        artifact.runtimeLabel || artifact.projectName ? (
+          <>
+            {artifact.projectName ? <ProjectChip name={artifact.projectName} /> : null}
+            {artifact.runtimeLabel ? <span className="badge subtle">{artifact.runtimeLabel}</span> : null}
+            {artifact.runtimeLabel ? <span className="badge muted">{imageOrientation(artifact.width, artifact.height)}</span> : null}
+          </>
+        ) : null
+      }
+      detail={figures}
+      body={
+        artifact.runtimeNote ? (
+          <>
+            <p className="muted-text gallery-card__note">{friendlyRuntimeNote}</p>
+            {artifactNeedsGatedAccess && artifactVariant ? (
+              <div className="button-row">
+                <button className="secondary-button" type="button" onClick={() => onOpenExternalUrl(artifactVariant.link)}>
+                  {t("imageOutputCard.huggingFace", { defaultValue: "Hugging Face" })}
+                </button>
+                <button className="secondary-button" type="button" onClick={onNavigateSettings}>
+                  {t("imageOutputCard.settings", { defaultValue: "Settings" })}
+                </button>
+              </div>
+            ) : null}
+          </>
+        ) : null
+      }
+      buttons={[
+        {
+          id: "use-settings",
+          label: t("imageOutputCard.useSameSettings", { defaultValue: "Use Same Settings" }),
+          onClick: () => onUseSameSettings(artifact),
+        },
+        {
+          id: "vary-seed",
+          label: t("imageOutputCard.varySeed", { defaultValue: "Vary Seed" }),
+          onClick: () => onVarySeed(artifact),
+          disabled: imageBusy,
+        },
+        {
+          id: "open",
+          label: t("imageOutputCard.open", { defaultValue: "Open" }),
+          onClick: () => onOpenExternalUrl(artifact.imagePath ?? artifact.previewUrl),
+        },
+        {
+          id: "reveal",
+          label: t("imageOutputCard.reveal", { defaultValue: "Reveal" }),
+          onClick: () => (artifact.imagePath ? onRevealPath(artifact.imagePath) : onOpenExternalUrl(artifact.previewUrl)),
+        },
+      ]}
+      menu={[
+        ...menuExtra,
+        {
+          id: "delete",
+          label: t("imageOutputCard.delete", { defaultValue: "Delete" }),
+          danger: true,
+          onSelect: () => onDelete(artifact.artifactId),
+        },
+      ]}
+      menuLabel={t("imageOutputCard.more", { defaultValue: "More actions" })}
+      footer={footer}
+    />
   );
 }

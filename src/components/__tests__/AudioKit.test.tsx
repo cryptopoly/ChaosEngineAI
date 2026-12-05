@@ -99,6 +99,27 @@ describe("MediaLibraryCard", () => {
     expect(html).not.toContain("badge");
     expect(html).not.toContain("__error");
   });
+
+  it("shows two of its actions as buttons and keeps the others in the menu (D0180)", () => {
+    const action = (id: string) => ({ id, label: id, onClick: () => {} });
+    const html = renderToStaticMarkup(
+      <MediaLibraryCard
+        title="t"
+        meta="m"
+        media={<img alt="" />}
+        buttons={[action("Open"), action("Reveal"), action("Upscale")]}
+        menu={[{ id: "delete", label: "Delete", onSelect: () => {}, danger: true }]}
+        menuLabel="More actions for t"
+      />,
+    );
+    expect(html).toContain("gallery-card__preview");
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).toContain(">Open</button>");
+    expect(html).toContain(">Reveal</button>");
+    // The third action and the menu items wait behind the menu button.
+    expect(html).not.toContain(">Upscale<");
+    expect(html).toContain('aria-label="More actions for t"');
+  });
 });
 
 describe("InputAudioPicker", () => {

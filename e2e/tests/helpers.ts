@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect } from "./fixtures";
 
 /** Same values as playwright.config.ts; the backend is loopback-only with a dummy token. */
@@ -65,6 +65,14 @@ export async function showExperimentalTabs(page: Page): Promise<void> {
     }
     window.localStorage.setItem(key, JSON.stringify({ ...prefs, showExperimentalTabs: true }));
   });
+}
+
+/** An action in a Models row's "More actions" menu (D0179: a row shows one action, the others open from the menu).
+ * Opens the menu when it is closed and returns the item. */
+export async function rowMenuItem(row: Locator, name: string | RegExp): Promise<Locator> {
+  const menu = row.locator(".model-action-menu").first();
+  if ((await menu.getAttribute("open")) === null) await menu.locator("summary").click();
+  return menu.getByRole("menuitem", { name });
 }
 
 export async function goTo(page: Page, group: string, child: string): Promise<void> {

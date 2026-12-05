@@ -1,0 +1,95 @@
+/* A phone (UX phase 9): the app's buttons, chips, tabs and fields were 25 to 31 px on screen, a little small for a
+   finger. At 600 px and narrower each control is at least 32 px tall, an icon-only one 32 x 32. Wider windows keep
+   the compact sizes; a touch screen in a project already gets 44 px (`styles.css`, pointer: coarse). The sizes are
+   divided by the UI scale (the shell zooms by `--ui-scale`) so they are 32 px on screen. min-height (never height)
+   so a component's own size still applies when it is larger. Only icon-only buttons get a min-width: on a button with
+   text it would replace the flex default (as wide as the text) and let the button shrink under its label. Text links
+   (a licence, "Open in Storyboard") are left as they are. */
+@media (max-width: 600px) {
+  :is(
+    .primary-button,
+    .secondary-button,
+    .segment,
+    .subtab,
+    .preset-pill,
+    .plan-chip,
+    .thread-mode-button,
+    .models-availability__option,
+    .model-row-action,
+    .model-action-menu__item,
+    .thread-export-menu__item,
+    .bm-view-btn,
+    .voice-speak__chip,
+    .kv-chip__bits-button,
+    .takes-strip__take,
+    .studio-status__details,
+    .server-connect-toggle,
+    .disclosure__reset,
+    .voice-setup-chip,
+    .music-library__add-tag,
+    .shot-card__title,
+    .cache-strategy-card-select,
+    .models-card__toggle,
+    .diagnostics-section-title,
+    .length-strip__part,
+    .html-challenge-layout-toggle > button
+  ) {
+    min-height: calc(32px / var(--ui-scale, 1));
+  }
+
+  input.text-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select.text-input {
+    min-height: calc(32px / var(--ui-scale, 1));
+  }
+
+  /* Icon-only buttons: square. */
+  :is(
+    .icon-button,
+    .cache-strategy-info-btn,
+    .sidebar-collapse-toggle,
+    .composer-model__details,
+    .composer-mic__button,
+    .video-sound-toggle,
+    .voice-row__play,
+    .voice-list__play,
+    .music-library__tag-remove,
+    .palette-swatch,
+    .pin-icon,
+    .session-delete-icon
+  ) {
+    min-width: calc(32px / var(--ui-scale, 1));
+    min-height: calc(32px / var(--ui-scale, 1));
+  }
+
+  /* The chat list's pin and delete icons side by side, each icon in the middle of its box. `.session-button span` in
+     styles.css (the preview's two-line clamp) also catches them and stacks them, which at 32 px each pushed the
+     thread's date out of its row. */
+  .session-button .session-actions {
+    display: flex;
+  }
+  .session-button :is(.pin-icon, .session-delete-icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* A disclosure's summary keeps its marker (display: list-item), so padding makes it taller instead. Summaries with a
+     look of their own (a button, a section title) are left to it. */
+  .voice-setup__parts > summary,
+  .voice-pack__troubleshoot > summary,
+  summary:not([class]) {
+    padding-block: calc(8px / var(--ui-scale, 1));
+  }
+
+  /* A slider's minor tick label (Max tokens 2K) ran into its neighbour (256) on a narrow slider. */
+  .slider-tick--minor {
+    visibility: hidden;
+  }
+}
+
+/* A screen without hover (a phone, a tablet): a chat's delete icon only showed on hover, so it could not be seen. */
+@media (hover: none) {
+  .session-delete-icon {
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,223 @@
+/**
+ * The top of the Video Studio form: the model picker and one status line (D0173). The engine's
+ * message, its chips and the model's facts sit behind the line's Details; anything that needs the
+ * user before a clip can be made (an engine to install, a restart) shows on the page under it.
+ */
+import { useTranslation } from "react-i18next";
+import { Ltx2EngineBanner } from "../../components/Ltx2EngineBanner";
+import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
+import { modelsPageRequest } from "../../constants/tabRedirects";
+import { downloadProgressLabel, number, videoDownloadStatusForVariant, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../../utils";
+import { slowRowInfo } from "../../utils/slowRows";
+import { isGpuBundleActive } from "./installActions";
+import type { VideoStudioModel } from "./useVideoStudioModel";
+import { VideoStudioRuntimeBanner } from "./VideoStudioRuntimeBanner";
+import type { VideoStudioTabProps } from "./videoStudioProps";
+import { videoEngineProblem } from "./videoStudioStatus";
+
+interface SectionProps {
+  p: VideoStudioTabProps;
+  m: VideoStudioModel;
+}
+
+function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "actions" }) {
+  return (
+    <VideoStudioRuntimeBanner
+      section={section}
+      hostSystem={p.hostSystem}
+      videoRuntimeStatus={m.selectedVideoRuntimeStatus}
+      loadedVideoVariant={p.loadedVideoVariant}
+      busy={p.busy}
+      busyAction={p.busyAction}
+      backendOnline={p.backendOnline}
+      onRestartServer={p.onRestartServer}
+      onInstallCudaTorch={p.onInstallCudaTorch}
+      installingCudaTorch={p.installingCudaTorch}
+      cudaTorchResult={p.cudaTorchResult}
+      gpuBundleRestartRequired={m.gpuBundleRestartRequired}
+      isMlxVideoVariant={m.isMlxVideoVariant}
+      isAppleSiliconHost={m.isAppleSiliconHost}
+      isLongLiveVariant={m.isLongLiveVariant}
+      isWanRepo={m.isWanRepo}
+      selectedRepo={m.selectedRepo}
+      mp4EncoderMissing={m.mp4EncoderMissing}
+      mlxVideoMissing={m.mlxVideoMissing}
+      mlxVideoInstalledScaffold={m.mlxVideoInstalledScaffold}
+      missingTokenizerDeps={m.missingTokenizerDeps}
+      otherMissingDependencies={m.otherMissingDependencies}
+      longLiveStatus={p.longLiveStatus}
+      longLiveJob={p.longLiveJob}
+      installingLongLive={p.installingLongLive}
+      onInstallLongLive={() => void p.onInstallLongLive()}
+      mlxVideoStatus={p.mlxVideoStatus}
+      installingMlxVideo={p.installingMlxVideo}
+      onInstallMlxVideo={() => void p.onInstallMlxVideo()}
+      installingOutputDeps={m.installingOutputDeps}
+      installingGpuRuntime={m.installingGpuRuntime || isGpuBundleActive(p.gpuBundleJob)}
+      gpuBundleJob={p.gpuBundleJob}
+      onInstallOutputDeps={() => void m.handleInstallOutputDeps()}
+      onInstallTokenizerDeps={() => void m.handleInstallTokenizerDeps()}
+      onInstallGpuRuntime={() => void m.handleInstallGpuRuntime()}
+      selectedVideoVariant={p.selectedVideoVariant}
+      nativeBackends={p.nativeBackends}
+    />
+  );
+}
+
+/** Installs and restarts the chosen model needs before it can make a clip. Renders nothing when there are none. */
+export function VideoStudioAttention({ p, m, onLtx2MissingChange }: SectionProps & { onLtx2MissingChange?: (missing: boolean) => void }) {
+  return (
+    <>
+      <Ltx2EngineBanner modelNeedsLtx2={m.ltx2MlxEngine} onMissingChange={onLtx2MissingChange} />
+      <RuntimeBanner p={p} m={m} section="actions" />
+    </>
+  );
+}
+
+export function VideoStudioModelBar({
+  p,
+  m,
+  largestSize,
+  ltx2Missing = false,
+}: SectionProps & { largestSize: { width: number; height: number } | null; ltx2Missing?: boolean }) {
+  const { t } = useTranslation("studio");
+  const variant = p.selectedVideoVariant;
+  // The line never says ready, or "loads on first run", while the engine the row runs on is missing.
+  const problem = videoEngineProblem({
+    ltx2Missing: m.ltx2MlxEngine && ltx2Missing,
+    longLiveMissing: m.isLongLiveVariant && p.longLiveStatus != null && !p.longLiveStatus.realGenerationAvailable,
+    restartRequired: m.gpuBundleRestartRequired,
+    engineAvailable: m.selectedVideoRuntimeStatus.realGenerationAvailable,
+    mlxVideoMissing: m.isMlxVideoVariant && m.mlxVideoMissing,
+    gpuInactive: Boolean(m.selectedVideoRuntimeStatus.torchInstallWarning),
+  });
+  const problemLabel: Record<NonNullable<typeof problem>, string> = {
+    ltx2: t("videoStudio.status.ltx2Missing", { defaultValue: "LTX-2.3 engine not installed" }),
+    longLive: t("videoStudio.status.longLiveMissing", { defaultValue: "LongLive engine not installed" }),
+    restart: t("videoStudio.status.restartNeeded", { defaultValue: "Restart the backend to finish the install" }),
+    runtime: t("videoStudio.status.engineNotReady", { defaultValue: "Video engine not installed" }),
+    mlxVideo: t("videoStudio.status.mlxVideoMissing", { defaultValue: "mlx-video engine not installed" }),
+    gpuInactive: t("videoStudio.status.gpuInactive", { defaultValue: "GPU acceleration not active" }),
+  };
+  const state: StudioModelState = !m.isDownloaded || problem ? "notInstalled" : p.selectedVideoLoaded ? "ready" : "loadsOnFirstRun";
+  const label = m.isDownloading
+    ? downloadProgressLabel(m.downloadState)
+    : !m.isDownloaded
+      ? variant?.hasLocalData
+        ? t("videoStudio.badges.incomplete", { defaultValue: "Incomplete" })
+        : undefined
+      : problem
+        ? problemLabel[problem]
+        : undefined;
+  // The clip carries sound: the LTX-2 engines do, and the catalogue tags the rows that do.
+  const makesSound = Boolean(variant && (m.ltx2MlxEngine || variant.styleTags?.includes("audio")));
+
+  return (
+    <div className="video-studio__model">
+      <label className="video-studio__picker">
+        {t("video.modelLabel", { defaultValue: "Video Model" })}
+        {m.hasAnyInstalled ? (
+          <select className="text-input" value={p.selectedVideoModelId} onChange={(event) => p.onSelectedVideoModelIdChange(event.target.value)}>
+            {m.studioFamilies.flatMap((family) =>
+              family.variants.map((option) => {
+                const downloadState = videoDownloadStatusForVariant(p.activeVideoDownloads, option);
+                const suffix = option.availableLocally
+                  ? ` (${t("videoStudio.modelOption.installed", { defaultValue: "installed" })})`
+                  : downloadState?.state === "downloading"
+                    ? ` (${downloadProgressLabel(downloadState)})`
+                    : ` (${t("videoStudio.modelOption.incomplete", { defaultValue: "incomplete" })})`;
+                return (
+                  <option key={option.id} value={option.id}>
+                    {option.name} — {family.name}
+                    {suffix}
+                    {slowRowInfo(option, p.hostSystem) ? ` · ${t("slowRow.label", { defaultValue: "Slow on this computer" })}` : ""}
+                  </option>
+                );
+              }),
+            )}
+          </select>
+        ) : p.catalogLoading ? (
+          <p className="muted-text">{t("videoStudio.noModelsCallout.loading", { defaultValue: "Loading the video models…" })}</p>
+        ) : p.videoCatalog.length === 0 ? (
+          // The catalogue did not load: what is installed is unknown, so do not say nothing is.
+          <p className="muted-text">
+            {t("videoStudio.noModelsCallout.noCatalog", {
+              defaultValue: "The video models could not be listed. Check that the backend is running.",
+            })}
+          </p>
+        ) : (
+          <div className="callout image-callout">
+            <p>{t("videoStudio.noModelsCallout.message", { defaultValue: "No video models installed yet. Open Video > Models to download one." })}</p>
+            <div className="button-row">
+              <button className="primary-button" type="button" onClick={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}>
+                {t("videoStudio.noModelsCallout.openDiscover", { defaultValue: "Open Video Models" })}
+              </button>
+            </div>
+          </div>
+        )}
+      </label>
+
+      {variant && m.hasAnyInstalled ? (
+        <StudioStatusLine
+          state={state}
+          label={label}
+          sizeGb={variant.onDiskGb ?? variant.sizeGb}
+          facts={[
+            makesSound && t("videoStudio.status.makesSound", { defaultValue: "makes sound" }),
+            largestSize
+              && t("videoStudio.status.upTo", {
+                defaultValue: "up to {width} × {height} on this computer",
+                width: largestSize.width,
+                height: largestSize.height,
+              }),
+          ]}
+          action={
+            !m.isDownloaded && !m.isDownloading ? (
+              <button
+                className="secondary-button small-button"
+                type="button"
+                disabled={!p.backendOnline}
+                onClick={() => p.onVideoDownload(variant.repo, variant.id)}
+              >
+                {t("videoStudio.actions.downloadModel", { defaultValue: "Download model" })}
+              </button>
+            ) : undefined
+          }
+          details={
+            <div className="video-studio__details">
+              <RuntimeBanner p={p} m={m} section="facts" />
+              <div className="image-library-stats">
+                <span>{videoPrimarySizeLabel(variant)}</span>
+                {videoSecondarySizeLabel(variant) ? <span>{videoSecondarySizeLabel(variant)}</span> : null}
+                <span>{variant.recommendedResolution}</span>
+                <span>{t("videoStudio.stats.clipDuration", { defaultValue: "{value}s clip", value: number(variant.defaultDurationSeconds) })}</span>
+                <span className="badge subtle">{p.selectedVideoFamily?.name ?? variant.provider}</span>
+                {m.isDownloaded ? (
+                  <span className="badge success">{t("videoStudio.badges.installed", { defaultValue: "Installed" })}</span>
+                ) : m.isDownloading ? (
+                  <span className="badge accent">{downloadProgressLabel(m.downloadState)}</span>
+                ) : (
+                  <span className="badge warning" title={variant.localStatusReason ?? undefined}>
+                    {variant.hasLocalData
+                      ? t("videoStudio.badges.incomplete", { defaultValue: "Incomplete" })
+                      : t("videoStudio.badges.notDownloaded", { defaultValue: "Not downloaded" })}
+                  </span>
+                )}
+                {p.selectedVideoLoaded ? <span className="badge accent">{t("videoStudio.badges.inMemory", { defaultValue: "In Memory" })}</span> : null}
+                {p.videoRuntimeLoadedDifferentModel && p.loadedVideoVariant ? (
+                  <span className="badge muted">
+                    {t("videoStudio.badges.loadedModel", { defaultValue: "Loaded model: {name}", name: p.loadedVideoVariant.name })}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          }
+        />
+      ) : null}
+
+      {variant?.localStatusReason && !m.isDownloaded && !m.isDownloading ? (
+        <p className="muted-text video-studio__warning">{variant.localStatusReason}</p>
+      ) : null}
+    </div>
+  );
+}

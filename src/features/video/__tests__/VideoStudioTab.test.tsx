@@ -8,6 +8,7 @@ import { CUDA_PC, MAC, makeVideoFamily, makeVideoVariant } from "../../../compon
 import { VideoStudioTab, type VideoStudioTabProps } from "../VideoStudioTab";
 import { videoMenuItems } from "../videoMenu";
 import { capacityLine, deviceLabel } from "../videoCapacity";
+import { DEFAULT_VIDEO_NEGATIVE_PROMPT } from "../../../hooks/videoStateDefaults";
 
 const noop = () => undefined;
 
@@ -130,9 +131,11 @@ describe("Video Studio busy and loading feedback", () => {
     expect(render()).not.toContain("busy-indicator");
   });
 
-  it("says the model will be loaded on the next generate", () => {
-    expect(render({ selectedVideoWillLoadOnGenerate: true })).toContain("The selected model will be loaded into memory on the next generate.");
-    expect(render()).not.toContain("will be loaded into memory");
+  it("says on the status line that an installed model loads on the first run, and Ready once it is in memory", () => {
+    expect(render({ selectedVideoWillLoadOnGenerate: true })).toContain("Installed, loads on first run");
+    const loaded = render({ selectedVideoLoaded: true });
+    expect(loaded).toContain("Ready");
+    expect(loaded).not.toContain("loads on first run");
   });
 
   it("keeps the device and capacity facts as the memory item's tooltip", () => {
@@ -285,7 +288,7 @@ describe("Video Studio controls moved into Options and Expert", () => {
   it("still has every control, each under a disclosure", () => {
     const html = render({ videoUseRandomSeed: false, videoSeedInput: "7" }, { acceptsImageInput: true });
     for (const label of [
-      "Options",
+      "More options",
       "Expert",
       "Negative prompt",
       "Width",
@@ -361,5 +364,88 @@ describe("Video Studio model list when nothing is listed", () => {
     const html = render({ videoCatalog: [] });
     expect(html).toContain("The video models could not be listed.");
     expect(html).not.toContain("No video models installed yet");
+  });
+});
+
+describe("Video Studio on the split shell (D0173 to D0175)", () => {
+  it("has one status line, with the engine chips out of the page", () => {
+    const html = render();
+    expect(html.match(/class="studio-status studio-status--/g) ?? []).toHaveLength(1);
+    expect(html).toContain("studio-shell--split");
+    expect(html).not.toContain("Real engine ready");
+  });
+
+  it("keeps an install the engine needs on the page, not behind Details", () => {
+    const html = render({ videoRuntimeStatus: runtime({ realGenerationAvailable: false, missingDependencies: ["torch", "diffusers"] }) });
+    expect(html).toContain("Install GPU runtime");
+    expect(html).toContain("Video engine not installed");
+    expect(html).toContain("studio-status--notInstalled");
+    expect(html).not.toContain("loads on first run");
+  });
+
+  it("never says ready or loads on first run while the engine cannot run the model", () => {
+    const line = (html: string) => html.match(/<span class="studio-status__text"[^>]*>([^<]*)</)?.[1] ?? "";
+    expect(line(render())).toContain("Installed, loads on first run");
+    // A card whose torch build would run on the processor.
+    const cpu = line(render({ videoRuntimeStatus: runtime({ torchInstallWarning: "Install CUDA torch to use the GPU." }) }));
+    expect(cpu).toContain("GPU acceleration not active");
+    expect(cpu).not.toContain("loads on first run");
+    // A device the engine cannot use at all, even with the model in memory.
+    const none = line(render({ selectedVideoLoaded: true, videoRuntimeStatus: runtime({ realGenerationAvailable: false, message: "No supported device." }) }));
+    expect(none).toContain("Video engine not installed");
+    expect(none).not.toContain("Ready");
+  });
+
+  it("offers a Download on the status line for a model that is not on disk", () => {
+    const html = render({}, { availableLocally: false, hasLocalData: true });
+    expect(html).toContain("Download model");
+  });
+
+  it("leaves out sizes this computer cannot run and says so once", () => {
+    const small = render({ hostSystem: { ...CUDA_PC, gpuVramTotalGb: 8 }, videoRuntimeStatus: runtime({ deviceMemoryGb: 8 }) }, { sizeGb: 6, runtimeFootprintGb: 7 });
+    expect(small).not.toContain("2160p");
+    expect(small.match(/data-testid="video-fit-note"/g) ?? []).toHaveLength(1);
+  });
+
+  it("shows the closed groups' summaries, and a changed mark with Reset only when something differs", () => {
+    const plain = render({ videoFps: 24, videoNegativePrompt: DEFAULT_VIDEO_NEGATIVE_PROMPT });
+    expect(plain).toContain("24 fps");
+    expect(plain).toContain("Random seed");
+    expect(plain).toContain("Model defaults");
+    expect(plain).not.toContain("Reset");
+    const changed = render({ videoFps: 30, videoUseRandomSeed: false, videoSeedInput: "7", videoPreviewVae: true, videoNegativePrompt: DEFAULT_VIDEO_NEGATIVE_PROMPT });
+    expect(changed).toContain("30 fps");
+    expect(changed).toContain("Seed 7");
+    expect(changed).toContain("Preview VAE On");
+    expect(changed.match(/>Reset</g) ?? []).toHaveLength(2);
+  });
+
+  it("opens More options by itself when a vocal is attached", () => {
+    const lipSync = { engine: "x", basis: "untested" as const, minSeconds: 3, maxSeconds: 8 };
+    const vocal = { audioPath: "C:/v.wav", start: 0, singing: false, takes: null };
+    const html = render(
+      { videoLipSync: vocal as VideoStudioTabProps["videoLipSync"], onVideoLipSyncChange: noop, videoStartImage: { path: "C:/s.png", name: "s.png" } },
+      { acceptsImageInput: true, lipSync: lipSync as VideoModelVariant["lipSync"] },
+    );
+    expect(html).toMatch(/<details[^>]*id="disclosure-options"[^>]* open=""/);
+    expect(render()).not.toMatch(/<details[^>]*id="disclosure-options"[^>]* open=""/);
+    expect(html).toContain("Vocal attached");
+  });
+
+  it("hides the 4-bit switch for a row that is already 4-bit", () => {
+    expect(render()).toContain("4-bit (NF4)");
+    expect(render({}, { repo: "someone/Model-bnb-nf4", name: "Model 4-bit" })).not.toContain("4-bit (NF4)");
+  });
+
+  it("shows the latest saved clip's caption and actions, or says where clips will show", () => {
+    expect(render()).toContain("Your clips show here. Write a prompt and press Generate video.");
+    const clip = {
+      artifactId: "c1", modelId: "m", modelName: "Wan 2.1", prompt: "A red kite", width: 832, height: 480, numFrames: 33, fps: 16,
+      steps: 30, guidance: 5, seed: 1, createdAt: "2026-12-01T00:00:00Z", durationSeconds: 61, clipDurationSeconds: 2, videoPath: "C:/c1.mp4",
+    } as unknown as NonNullable<VideoStudioTabProps["videoOutputs"]>[number];
+    const html = render({ videoOutputs: [clip] });
+    expect(html).toContain("A red kite");
+    expect(html).toContain("Use settings");
+    expect(html).toContain("Upscale this");
   });
 });

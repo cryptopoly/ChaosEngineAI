@@ -441,9 +441,6 @@
     "qualityPreset": {
       "tooltip": "Define a contagem de passos de denoising. Mais passos = quadros mais nítidos + tempo de geração maior. A contagem de quadros (duração do clipe) e o guidance permanecem como definidos — as predefinições não os tocam."
     },
-    "aspectRatio": {
-      "tooltip": "Define Largura e Altura para uma forma comum de vídeo. Todas as predefinições são seguras em qualquer modelo suportado (≤1024 na aresta longa, divisível por 8). Edite Largura/Altura abaixo para controle mais fino."
-    },
     "ltx2Distilled": {
       "title": "LTX-2 distilled é o sampler rápido.",
       "body": "O mlx-video o executa como passes fixos de 8+3 denoise com CFG desativado, então os controles de Passos e Guidance não melhoram esta variante. Use uma variante dev para comparações de qualidade contra os padrões de referência.",
@@ -577,7 +574,6 @@
     "ltx2": {
       "engineMessage": "Este modelo roda em seu próprio mecanismo MLX (ltx-2-mlx) na GPU da Apple, com som."
     },
-    "willLoadHint": "O modelo selecionado será carregado na memória na próxima geração. O primeiro carregamento pode levar um minuto nas variantes maiores.",
     "lipSync": {
       "title": "Vocal para sincronia labial",
       "hint": "Opcional: um WAV ou FLAC que a boca acompanha. O clipe parte da imagem inicial, dura de {min} a {max} s e mantém este som. Um stem de vocal funciona melhor.",
@@ -602,6 +598,42 @@
         "phaseCheck": "Verificando a instalação…",
         "failed": "Falha na instalação: {error}"
       }
+    },
+    "groups": {
+      "more": null,
+      "vocalSet": null
+    },
+    "header": {
+      "gallery": null
+    },
+    "status": {
+      "engineNotReady": null,
+      "makesSound": null,
+      "upTo": null,
+      "ltx2Missing": null,
+      "longLiveMissing": null,
+      "restartNeeded": null,
+      "mlxVideoMissing": null,
+      "gpuInactive": null
+    },
+    "tiles": {
+      "moreShapes": null,
+      "length": null,
+      "seconds": null,
+      "customLengthTitle": null,
+      "sizeTooltip": null,
+      "modelLimit": null,
+      "needMoreMemory": null,
+      "sizesNeedMemory": null,
+      "lengthsNeedMemory": null,
+      "sizeCap": null
+    },
+    "result": {
+      "label": null,
+      "useSettings": null,
+      "empty": null,
+      "emptyNoModel": null,
+      "modelNotInstalled": null
     }
   },
   "imageGallery": {

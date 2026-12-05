@@ -441,9 +441,6 @@
     "qualityPreset": {
       "tooltip": "Définit le nombre d'étapes de débruitage. Plus d'étapes = images plus nettes + temps de génération plus long. Le nombre d'images (longueur du clip) et la guidance restent tels que définis — les préréglages ne les touchent pas."
     },
-    "aspectRatio": {
-      "tooltip": "Définit Largeur et Hauteur sur une forme vidéo courante. Tous les préréglages sont sûrs sur chaque modèle pris en charge (≤1024 sur le côté long, divisible par 8). Modifiez Largeur/Hauteur ci-dessous pour un contrôle plus fin."
-    },
     "ltx2Distilled": {
       "title": "LTX-2 distillé est l'échantillonneur rapide.",
       "body": "mlx-video l'exécute sous forme de passes de débruitage 8+3 à pas fixes avec CFG désactivé, donc les contrôles Étapes et Guidance n'améliorent pas cette variante. Utilisez une variante dev pour les comparaisons de qualité par rapport aux défauts de référence.",
@@ -577,7 +574,6 @@
     "ltx2": {
       "engineMessage": "Ce modèle fonctionne sur son propre moteur MLX (ltx-2-mlx) sur le GPU Apple, avec le son."
     },
-    "willLoadHint": "Le modèle sélectionné sera chargé en mémoire à la prochaine génération. Le premier chargement peut prendre une minute pour les plus grandes variantes.",
     "lipSync": {
       "title": "Voix pour la synchro labiale",
       "hint": "Facultatif : un WAV ou FLAC que la bouche suit. Le clip part de l'image de départ, dure de {min} à {max} s et conserve ce son. Un stem vocal donne les meilleurs résultats.",
@@ -602,6 +598,42 @@
         "phaseCheck": "Vérification de l'installation…",
         "failed": "Échec de l'installation : {error}"
       }
+    },
+    "groups": {
+      "more": null,
+      "vocalSet": null
+    },
+    "header": {
+      "gallery": null
+    },
+    "status": {
+      "engineNotReady": null,
+      "makesSound": null,
+      "upTo": null,
+      "ltx2Missing": null,
+      "longLiveMissing": null,
+      "restartNeeded": null,
+      "mlxVideoMissing": null,
+      "gpuInactive": null
+    },
+    "tiles": {
+      "moreShapes": null,
+      "length": null,
+      "seconds": null,
+      "customLengthTitle": null,
+      "sizeTooltip": null,
+      "modelLimit": null,
+      "needMoreMemory": null,
+      "sizesNeedMemory": null,
+      "lengthsNeedMemory": null,
+      "sizeCap": null
+    },
+    "result": {
+      "label": null,
+      "useSettings": null,
+      "empty": null,
+      "emptyNoModel": null,
+      "modelNotInstalled": null
     }
   },
   "imageGallery": {

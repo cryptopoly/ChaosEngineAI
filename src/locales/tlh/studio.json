@@ -441,9 +441,6 @@
     "qualityPreset": {
       "tooltip": "noise teqmeH mIw mI' choH. mIw law' = mIllogh Huvbe' law' + poH nI' law'. mIllogh mI' (poH) guidance je choHbe' wIvvam."
     },
-    "aspectRatio": {
-      "tooltip": "juch 'ab je chen motlh moj. Hoch wIv Qobbe' Hoch yabDaq (tIq ≤1024, 8 'ar). juch / 'ab bIngDaq yIchoH DaneHchugh."
-    },
     "ltx2Distilled": {
       "title": "LTX-2 distilled sampler nom 'oH.",
       "body": "mIw ngaQ 8+3 lo' mlx-video, CFG chu'Ha'lu', vaj mIw guidance je choHlu'chugh Dubbe' yabvam. patlh Da'ovmoH DaneHchugh dev yab yIlo'.",
@@ -577,7 +574,6 @@
     "ltx2": {
       "engineMessage": "MLX jonta' le'Daj (ltx-2-mlx) lo' yabvam Apple GPUDaq, wab je."
     },
-    "willLoadHint": "veb bIchenmoHDI' qawHaqDaq wIvlu'ta'bogh yab chu'lu'. yab tInvaD wa' tup nI'laH chu'ghach wa'DIch.",
     "lipSync": {
       "title": null,
       "hint": null,
@@ -602,6 +598,42 @@
         "phaseCheck": null,
         "failed": null
       }
+    },
+    "groups": {
+      "more": null,
+      "vocalSet": null
+    },
+    "header": {
+      "gallery": null
+    },
+    "status": {
+      "engineNotReady": null,
+      "makesSound": null,
+      "upTo": null,
+      "ltx2Missing": null,
+      "longLiveMissing": null,
+      "restartNeeded": null,
+      "mlxVideoMissing": null,
+      "gpuInactive": null
+    },
+    "tiles": {
+      "moreShapes": null,
+      "length": null,
+      "seconds": null,
+      "customLengthTitle": null,
+      "sizeTooltip": null,
+      "modelLimit": null,
+      "needMoreMemory": null,
+      "sizesNeedMemory": null,
+      "lengthsNeedMemory": null,
+      "sizeCap": null
+    },
+    "result": {
+      "label": null,
+      "useSettings": null,
+      "empty": null,
+      "emptyNoModel": null,
+      "modelNotInstalled": null
     }
   },
   "imageGallery": {

@@ -11007,14 +11007,6 @@ html[lang="ko"] select {
   min-width: 0;
 }
 
-.voice-studio__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-width: 0;
-}
-
 .voice-studio__links .secondary-button {
   display: inline-flex;
   align-items: center;
@@ -14621,12 +14613,6 @@ select.music-library__select {
 .voice-speak__model {
   margin: 0;
   font-size: 0.85rem;
-}
-
-.voice-speak__advanced > summary {
-  cursor: pointer;
-  font-weight: 600;
-  margin-bottom: 6px;
 }
 
 .voice-list {

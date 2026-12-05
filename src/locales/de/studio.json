@@ -1097,7 +1097,11 @@
         "line": "Diese Stimme kann: {list}.",
         "none": "Diese Stimme liest den Text so, wie er ist.",
         "languages": "Sprachen: {list}."
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "Stoppen",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "Auch die Kokoro-Schnellstimmen, die Erkennung von Sprecherwechseln und die Sprecherkennzeichnungen löschen. Heruntergeladene Modelle für Sprache-zu-Text und Sprache bleiben immer erhalten.",
       "studioSubtitle": "{lane}. Alles läuft auf diesem Computer; nichts wird online gesendet.",
       "allReady": "Stimm-Einrichtung: Alles, was dieser Computer kann, ist bereit",
-      "someMissing": "Spracheinrichtung: Einige Aufgaben brauchen noch einen Download. Öffnen, um sie zu installieren"
+      "someMissing": "Spracheinrichtung: Einige Aufgaben brauchen noch einen Download. Öffnen, um sie zu installieren",
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": "Stimm-Laufzeit installieren",

@@ -1097,7 +1097,11 @@
         "line": "This voice can: {list}.",
         "none": "This voice reads the text as it is.",
         "languages": "Languages: {list}."
-      }
+      },
+      "summaryPitch": "Pitch {n}",
+      "summarySeed": "Seed {n}",
+      "summaryRandomSeed": "Random seed",
+      "summaryGuidance": "Follow sample {n}"
     },
     "stop": "Stop",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "Also delete the Kokoro quick voices, turn detection and speaker labels. Downloaded speech-to-text and speech models always stay.",
       "studioSubtitle": "{lane}. Everything runs on this computer; nothing is sent online.",
       "allReady": "Voice setup: everything this computer can do is ready",
-      "someMissing": "Voice setup: some tasks still need a download. Open to install them"
+      "someMissing": "Voice setup: some tasks still need a download. Open to install them",
+      "readyChip": "Voice setup ready"
     },
     "errorActions": {
       "install-voice-runtime": "Install the voice runtime",

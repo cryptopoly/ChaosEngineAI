@@ -7,12 +7,12 @@ import { MicSettingsButton } from "../MicSettingsButton";
 import { formatClock, micErrorMessage, startMicCapture, type MicCapture } from "../audio";
 import { useVoice } from "../VoiceContext";
 import { describeVoiceError, type VoiceErrorView } from "../voiceErrorText";
-import { VOICE_LANGUAGES, sttFindsLanguageItself, sttLanguageMode, sttLanguageModeText, voiceLanguageName } from "../voiceLanguages";
+import { sttFindsLanguageItself } from "../voiceLanguages";
+import { TranscribeSettings, type JobOptions } from "./TranscribeSettings";
 import { TranscriptEditor } from "./TranscriptEditor";
 
 const ACCEPTED_FILES = "audio/*,video/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus,.webm,.mp4,.mov,.mkv,.m4v,.aiff,.caf";
 const MAX_FILE_BYTES = 500 * 1024 * 1024;
-const SPEAKER_COUNTS = [0, 2, 3, 4, 5, 6, 8];
 
 /** Prefer a downloaded model, then the recommended one. */
 export function pickDefaultSttModel(models: SttModel[], preferred?: string): SttModel | undefined {
@@ -23,14 +23,6 @@ export function pickDefaultSttModel(models: SttModel[], preferred?: string): Stt
   const recommended = pool.find((m) => m.default);
   if (recommended?.installed) return recommended;
   return pool.find((m) => m.installed) ?? recommended ?? pool[0];
-}
-
-interface JobOptions {
-  model: string;
-  language: string;
-  translate: boolean;
-  speakers: boolean;
-  speakerCount: number;
 }
 
 interface Job {
@@ -60,8 +52,7 @@ export interface TranscribePanelProps {
 }
 
 export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenModels }: TranscribePanelProps) {
-  const { t, i18n } = useTranslation("studio");
-  const tf = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const { t } = useTranslation("studio");
   const { settings, platform, saveSettings } = useVoice();
   const [options, setOptions] = useState<JobOptions>({
     model: pickDefaultSttModel(runtime.sttModels, settings.sttModel)?.id ?? "",
@@ -304,113 +295,23 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
         subtitle={t("voice.transcribe.subtitleLibrary", { defaultValue: "Record, or drop audio and video files. Transcripts are kept in the Library." })}
       >
         <div className="voice-studio">
-          <div className="voice-studio__row">
-            <label className="voice-settings__field">
-              <span>{t("voice.transcribe.model", { defaultValue: "Model" })}</span>
-              <select ref={modelSelect} className="text-input" value={options.model} onChange={(e) => change({ model: e.target.value })}>
-                {runtime.sttModels.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {t("voice.transcribe.modelOption", {
-                      defaultValue: "{name}, {language}",
-                      name: m.name,
-                      language: sttLanguageModeText(sttLanguageMode(m.key, options.language), tf),
-                    })}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="voice-settings__field">
-              <span>{t("voice.transcribe.language", { defaultValue: "Language" })}</span>
-              <select
-                ref={languageSelect}
-                className="text-input"
-                value={findsLanguage ? "" : options.language}
-                disabled={findsLanguage}
-                title={findsLanguage ? t("voice.transcribe.languageFixed", { defaultValue: "This model finds the language itself." }) : undefined}
-                onChange={(e) => change({ language: e.target.value })}
-              >
-                {VOICE_LANGUAGES.map(([code, label]) => (
-                  <option key={code} value={code}>
-                    {voiceLanguageName(code, label, i18n.language)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label
-              className="checkbox-label"
-              title={t("voice.transcribe.rememberTitle", { defaultValue: "Dictate in Chat and voice calls use this model and language too." })}
-            >
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => {
-                  setRemember(e.target.checked);
-                  if (e.target.checked) void persistDefault(options);
-                }}
-              />
-              <span>{t("voice.transcribe.remember", { defaultValue: "Remember as default" })}</span>
-            </label>
-          </div>
-          {model && !model.installed ? (
-            <p className="muted-text voice-studio__download-note">
-              {t("voice.transcribe.downloadsFirst", { defaultValue: "Downloads {gb} GB before the first file.", gb: model.sizeGb })}
-            </p>
-          ) : null}
-
-          <div className="voice-studio__options">
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={options.translate && canTranslate}
-                disabled={!canTranslate}
-                onChange={(e) => setOptions({ ...options, translate: e.target.checked })}
-              />
-              <span>{t("voice.transcribe.translateWhich", { defaultValue: "Translate to English (Whisper Small or Base)" })}</span>
-            </label>
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={options.speakers && runtime.speakersAvailable}
-                disabled={!runtime.speakersAvailable}
-                onChange={(e) => setOptions({ ...options, speakers: e.target.checked })}
-              />
-              <span>{t("voice.transcribe.speakers", { defaultValue: "Label speakers" })}</span>
-            </label>
-            {options.speakers && runtime.speakersAvailable ? (
-              <select
-                className="text-input voice-studio__count"
-                value={options.speakerCount}
-                aria-label={t("voice.transcribe.speakerCount", { defaultValue: "Number of speakers" })}
-                onChange={(e) => setOptions({ ...options, speakerCount: Number(e.target.value) })}
-              >
-                {SPEAKER_COUNTS.map((n) => (
-                  <option key={n} value={n}>
-                    {n === 0 ? t("voice.transcribe.speakersAuto", { defaultValue: "Find how many" }) : t("voice.transcribe.speakersN", { defaultValue: "{n} speakers", n })}
-                  </option>
-                ))}
-              </select>
-            ) : null}
-            {model?.needsAligner && runtime.aligner && !runtime.aligner.installed ? (
-              <span className="muted-text voice-studio__word-timings">
-                {t("voice.transcribe.needsWordTimings", {
-                  defaultValue: "{name} gives segment times only until the Word timings download ({gb} GB) is in.",
-                  name: model.name,
-                  gb: runtime.aligner.sizeGb,
-                })}{" "}
-                <button type="button" className="link-button" onClick={onOpenModels}>
-                  {t("voice.studio.openModels", { defaultValue: "Open Voice Models" })}
-                </button>
-              </span>
-            ) : null}
-            {!runtime.speakersAvailable ? (
-              <span className="muted-text">
-                {t("voice.transcribe.speakersNeedUpdate", { defaultValue: "Speaker labels need a voice runtime update." })}{" "}
-                <button type="button" className="link-button" onClick={onOpenModels}>
-                  {t("voice.studio.openModels", { defaultValue: "Open Voice Models" })}
-                </button>
-              </span>
-            ) : null}
-          </div>
+          <TranscribeSettings
+            runtime={runtime}
+            options={options}
+            model={model}
+            canTranslate={canTranslate}
+            findsLanguage={findsLanguage}
+            remember={remember}
+            modelSelect={modelSelect}
+            languageSelect={languageSelect}
+            onChange={change}
+            onOptions={setOptions}
+            onRemember={(on) => {
+              setRemember(on);
+              if (on) void persistDefault(options);
+            }}
+            onOpenModels={onOpenModels}
+          />
 
           <div
             className={`voice-drop${dragging ? " voice-drop--active" : ""}`}

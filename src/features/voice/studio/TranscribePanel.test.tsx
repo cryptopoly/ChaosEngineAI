@@ -42,6 +42,16 @@ describe("Transcribe model and language", () => {
     expect(html).toContain("This model finds the language itself.");
   });
 
+  it("puts the model select on a row of its own, with the language and Remember under it", () => {
+    const html = render([parakeet, whisper], "");
+    const model = html.indexOf("voice-studio__model-field");
+    const row = html.indexOf("voice-studio__row");
+    expect(model).toBeGreaterThan(-1);
+    expect(row).toBeGreaterThan(model);
+    expect(html.slice(model, row)).not.toContain("Remember as default");
+    expect(html.slice(row)).toContain("Remember as default");
+  });
+
   it("offers Remember as default", () => {
     expect(render([parakeet], "")).toContain("Remember as default");
   });

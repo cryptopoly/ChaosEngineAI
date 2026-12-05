@@ -1097,7 +1097,11 @@
         "line": "Cette voix peut : {list}.",
         "none": "Cette voix lit le texte tel quel.",
         "languages": "Langues : {list}."
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "Arrêter",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "Supprimer aussi les voix rapides Kokoro, la détection des tours de parole et les étiquettes des locuteurs. Les modèles de reconnaissance vocale et de parole téléchargés sont toujours conservés.",
       "studioSubtitle": "{lane}. Tout fonctionne sur cet ordinateur ; rien n'est envoyé en ligne.",
       "allReady": "Configuration vocale : tout ce que cet ordinateur peut faire est prêt",
-      "someMissing": "Configuration vocale : certaines tâches nécessitent encore un téléchargement. Ouvrez pour les installer"
+      "someMissing": "Configuration vocale : certaines tâches nécessitent encore un téléchargement. Ouvrez pour les installer",
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": "Installer le runtime vocal",

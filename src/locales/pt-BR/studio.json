@@ -1097,7 +1097,11 @@
         "line": "Esta voz aceita: {list}.",
         "none": "Esta voz lê o texto como está.",
         "languages": "Idiomas: {list}."
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "Parar",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "Excluir também as vozes rápidas Kokoro, a detecção de turnos e os rótulos de falante. Os modelos de fala para texto e de fala já baixados sempre permanecem.",
       "studioSubtitle": "{lane}. Tudo roda neste computador; nada é enviado online.",
       "allReady": "Configuração de voz: tudo o que este computador pode fazer está pronto",
-      "someMissing": "Configuração de voz: algumas tarefas ainda precisam de um download. Abra para instalá-las"
+      "someMissing": "Configuração de voz: algumas tarefas ainda precisam de um download. Abra para instalá-las",
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": "Instalar o runtime de voz",

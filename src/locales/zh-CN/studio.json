@@ -1097,7 +1097,11 @@
         "line": "此语音支持：{list}。",
         "none": "此语音会按原样朗读文字。",
         "languages": "语言：{list}。"
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "停止",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "同时删除 Kokoro 快速语音、话轮检测和说话人标签。已下载的语音转文字和语音模型始终保留。",
       "studioSubtitle": "{lane}。一切都在这台电脑上运行；不会向网络发送任何内容。",
       "allReady": "语音设置：这台电脑能做的一切都已就绪",
-      "someMissing": "语音设置:部分任务仍需下载。点击打开并安装"
+      "someMissing": "语音设置:部分任务仍需下载。点击打开并安装",
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": "安装语音运行时",

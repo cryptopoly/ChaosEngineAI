@@ -12,6 +12,7 @@ import { VoiceSetupCard, laneDescription, setupHasMissing } from "./setup/VoiceS
 import { useVoicePackJob } from "./setup/voicePackJob";
 import { TranscribePanel, type OpenRequest as TranscriptRequest } from "./studio/TranscribePanel";
 import { STUDIO_MODES, readStudioMode, requestedMode, writeStudioMode, type StudioTask, type VoiceStudioRequest } from "./voiceStudioMode";
+import "./voiceStudio.css";
 
 export { pickDefaultSttModel } from "./studio/TranscribePanel";
 /** What another tab asks the Studio to open: a transcript, a mode, a voice on Speak. */
@@ -30,9 +31,10 @@ export interface VoiceStudioTabProps {
 let handledNonce = 0;
 
 /**
- * Voice setup in place on the Studio (voice studio UX audit, changes 1 and 10): the whole page before the first
- * install, while an install runs and after one fails; once installed, folded to one line that says whether
- * something is still missing, so the Generate controls stay in view.
+ * Voice setup in place on the Studio (voice studio UX audit, changes 1 and 10; UX declutter phase 4): the whole
+ * page before the first install, and a full panel under the mode tabs while an install runs and after one fails.
+ * Once installed it folds: to one line under the tabs that says something is still missing, or, when everything
+ * this computer can do is ready, to one chip beside the tabs. Either opens the setup card in place.
  */
 export function StudioSetup({
   runtime,
@@ -82,12 +84,22 @@ export function StudioSetup({
     );
   }
   // Installed: one line, so Generate stays in view; a missing part is named there and installed from the open card.
+  if (missing) {
+    return (
+      <details className="span-2 voice-setup-panel voice-setup-panel--line">
+        <summary>{t("voice.setup.someMissing", { defaultValue: "Voice setup: some tasks still need a download. Open to install them" })}</summary>
+        {card}
+      </details>
+    );
+  }
+  // Everything ready: one chip; its title keeps the full sentence.
   return (
     <details className="span-2 voice-setup-panel voice-setup-panel--ready">
-      <summary>
-        {missing
-          ? t("voice.setup.someMissing", { defaultValue: "Voice setup: some tasks still need a download. Open to install them" })
-          : t("voice.setup.allReady", { defaultValue: "Voice setup: everything this computer can do is ready" })}
+      <summary className="voice-setup-chip" title={t("voice.setup.allReady", { defaultValue: "Voice setup: everything this computer can do is ready" })}>
+        <span className="voice-setup-chip__mark" aria-hidden="true">
+          ✓
+        </span>
+        {t("voice.setup.readyChip", { defaultValue: "Voice setup ready" })}
       </summary>
       {card}
     </details>
@@ -164,19 +176,14 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
   const setup = (
     <StudioSetup runtime={voiceRuntime} catalog={catalog} onOpenChat={() => onTabChange("chat")} onOpenClone={() => setMode("clone")} />
   );
+  const installed = voiceRuntime.installed;
 
-  // Voice always lands here (change 10): before the first install the setup card is the page. The same root and
-  // position keep the card (and a model download queued behind the install) mounted when the install finishes.
-  if (!voiceRuntime.installed) {
-    return (
-      <div className="content-grid discover-page voice-page voice-studio-page">
-        {setup}
-      </div>
-    );
-  }
-
+  // Voice always lands here (change 10): before the first install the setup card is the page. The setup sits in the
+  // same place in both trees (second in the header, after the mode tabs once installed), so the card and a model
+  // download queued behind the install stay mounted when the install finishes.
   const header = (
-    <div className="voice-studio__title">
+    <>
+      {installed ? (
         <div className="segmented voice-studio__modes" role="tablist" aria-label={title}>
           {STUDIO_MODES.map((value) => (
             <button
@@ -195,12 +202,14 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
             </button>
           ))}
         </div>
-    </div>
+      ) : null}
+      {setup}
+    </>
   );
 
   // All three stay mounted so a running queue or generation survives a switch. Clone a voice shows the Voices
   // screen until its own screen replaces it.
-  const panes = (
+  const panes = installed ? (
     <>
       <div className={`voice-studio__pane${mode === "transcribe" ? "" : " voice-studio__pane--hidden"}`}>
         <TranscribePanel
@@ -230,11 +239,10 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
         />
       </div>
     </>
-  );
+  ) : null;
 
   return (
     <div className="content-grid discover-page voice-page voice-studio-page">
-      {setup}
       <div className="span-2 voice-studio__shell">
         <StudioShell studioId="voice-studio" header={header} inputs={panes} />
       </div>

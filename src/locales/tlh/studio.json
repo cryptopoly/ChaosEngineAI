@@ -1097,7 +1097,11 @@
         "line": null,
         "none": null,
         "languages": null
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "yImev",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": null,
       "studioSubtitle": null,
       "allReady": null,
-      "someMissing": null
+      "someMissing": null,
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": null,

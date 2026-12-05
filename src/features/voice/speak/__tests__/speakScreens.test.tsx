@@ -45,6 +45,13 @@ describe("SpeakScreen", () => {
     expect(natural).toContain("This voice can: speed, style. Languages: English.");
   });
 
+  it("Advanced is a closed group that says what is set: no pitch shift and a random seed, nothing changed", () => {
+    const html = renderToStaticMarkup(<SpeakScreen catalog={catalog} voiceId="af_heart" onVoiceChange={() => {}} />);
+    expect(html).toMatch(/<details class="disclosure" id="disclosure-speak-advanced">/);
+    expect(html).toContain('<span class="disclosure__title">Advanced</span><span class="disclosure__values">Random seed</span>');
+    expect(html).not.toContain("disclosure__changed");
+  });
+
   it("moves Pitch under Advanced and disables it with the reason up front when ffmpeg is missing", () => {
     const ok = renderToStaticMarkup(<SpeakScreen catalog={catalog} voiceId="af_heart" onVoiceChange={() => {}} />);
     expect(ok.indexOf("Pitch (0)")).toBeGreaterThan(ok.indexOf("Advanced"));

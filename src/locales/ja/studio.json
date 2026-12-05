@@ -1097,7 +1097,11 @@
         "line": "このボイスでできること: {list}。",
         "none": "このボイスはテキストをそのまま読み上げます。",
         "languages": "言語: {list}。"
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "停止",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "Kokoro クイックボイス、ターン検出、話者ラベルも削除します。ダウンロード済みの音声認識モデルと音声モデルは常に残ります。",
       "studioSubtitle": "{lane}。すべてこのコンピューター上で実行され、オンラインには何も送信されません。",
       "allReady": "音声セットアップ: このコンピューターでできることはすべて準備完了です",
-      "someMissing": "音声セットアップ: ダウンロードが必要なタスクがまだあります。開いてインストールしてください"
+      "someMissing": "音声セットアップ: ダウンロードが必要なタスクがまだあります。開いてインストールしてください",
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": "音声ランタイムをインストール",

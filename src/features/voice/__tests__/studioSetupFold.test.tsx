@@ -50,10 +50,10 @@ const catalog = {
   refresh: async () => {}, download: async () => {},
 } as VoiceCatalog;
 
-function render(rt: VoiceRuntime) {
+function render(rt: VoiceRuntime, cat: VoiceCatalog = catalog) {
   return renderToStaticMarkup(
     <VoiceProvider value={{ runtime: rt, platform: "Windows", refresh: () => {}, saveSettings: async () => {}, openVoiceModels: () => {} }}>
-      <StudioSetup runtime={rt} catalog={catalog} onOpenChat={() => {}} onOpenClone={() => {}} />
+      <StudioSetup runtime={rt} catalog={cat} onOpenChat={() => {}} onOpenClone={() => {}} />
     </VoiceProvider>,
   );
 }
@@ -63,6 +63,15 @@ describe("Voice setup on the Studio", () => {
     const html = render(runtime());
     expect(html).toMatch(/^<details/);
     expect(html).toContain("Voice setup: some tasks still need a download. Open to install them");
+    expect(html).not.toContain("voice-setup-chip");
+  });
+
+  it("folds to one chip when everything this computer can do is ready; the chip's title keeps the sentence", () => {
+    const rt = runtime({ nvidiaGpu: false, extras: [{ id: "kokoro", label: "Kokoro", installed: true }] } as Partial<VoiceRuntime>);
+    const html = render(rt, { ...catalog, models: [] });
+    expect(html).toMatch(/^<details class="[^"]*voice-setup-panel--ready/);
+    expect(html).toMatch(/<summary class="voice-setup-chip" title="Voice setup: everything this computer can do is ready">/);
+    expect(html).toContain("Voice setup ready");
   });
 
   it("stays open after a failed install so Repair is in view", () => {

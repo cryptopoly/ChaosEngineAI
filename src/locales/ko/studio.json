@@ -1097,7 +1097,11 @@
         "line": "이 음성은 다음을 지원합니다: {list}.",
         "none": "이 음성은 텍스트를 있는 그대로 읽습니다.",
         "languages": "언어: {list}."
-      }
+      },
+      "summaryPitch": null,
+      "summarySeed": null,
+      "summaryRandomSeed": null,
+      "summaryGuidance": null
     },
     "stop": "중지",
     "studio": {
@@ -1400,7 +1404,8 @@
       "alsoModels": "Kokoro 빠른 음성, 말 끝 감지, 화자 라벨도 삭제합니다. 내려받은 음성 텍스트 변환 및 음성 모델은 항상 남습니다.",
       "studioSubtitle": "{lane}. 모든 것이 이 컴퓨터에서 실행되며 온라인으로 전송되는 것은 없습니다.",
       "allReady": "음성 설정: 이 컴퓨터에서 할 수 있는 모든 것이 준비되었습니다",
-      "someMissing": "음성 설정: 일부 작업에 아직 다운로드가 필요합니다. 열어서 설치하세요"
+      "someMissing": "음성 설정: 일부 작업에 아직 다운로드가 필요합니다. 열어서 설치하세요",
+      "readyChip": null
     },
     "errorActions": {
       "install-voice-runtime": "음성 런타임 설치",

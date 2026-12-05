@@ -82,7 +82,7 @@ test("a quick voice has no style: no box or chips, a note with a way to a natura
   await expect.poll(() => saved).toEqual([{ text: "Hello world.", voice: "af_heart", voiceName: "Heart", voiceKind: "builtin" }]);
   await expect(page.getByRole("button", { name: "Save to Library" })).toHaveCount(0);
   await page.getByRole("button", { name: "Saved to Library" }).click();
-  await expect(page.locator("section").getByRole("heading", { name: "Voice Library" })).toBeVisible();
+  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Voice Library" })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Speech" })).toHaveAttribute("aria-checked", "true");
 });
 

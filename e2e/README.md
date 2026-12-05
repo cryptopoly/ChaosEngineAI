@@ -63,6 +63,7 @@ Traces contain request bodies and headers; do not share them from a run that use
 
 - `41-accelerators-install-error`: Settings > Accelerators, Boost Pack: Nunchaku says "Manual setup" with no Install button; a refused install (kvpress) and a failed pip run (TriAttention, with its output) show why under the row. The install endpoint is mocked.
 - `44-settings-secrets`: Settings > Providers: a refused save (a plain-http provider) shows its reason until a save goes through; the Hugging Face token is masked once saved, kept in `secrets.json` and out of `settings.json`, and "Remove token" deletes it.
+- `45-one-title`: UX declutter phase 1 (D0176): every page has one title, in the workspace header, and no panel repeats it; the header carries no platform chips, which show with labels in Settings > Diagnostics; the Server page's Overview / Activity switch sits in the header's actions slot.
 
 The backend's `HOME`, `USERPROFILE`, `LOCALAPPDATA` and `APPDATA` all point under `e2e/.run/home`, so a run never writes to the real profile.
 

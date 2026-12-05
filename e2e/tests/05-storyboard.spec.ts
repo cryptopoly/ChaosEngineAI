@@ -431,6 +431,10 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   const plain = await seedProject(request, { name: "Plain Film", shots: 1 });
   await openProject(page, plain.name, "Export");
   const exportPanel = page.getByRole("region", { name: "Export" });
+  // The AI tag sits in the closed "Captions and extras" group under the settings (D0178); its summary says it is on.
+  const extras = exportPanel.locator("#disclosure-export-extras");
+  await expect(extras.locator(".disclosure__values")).toContainText("AI tag");
+  await extras.locator("summary").click();
   const tag = exportPanel.getByRole("switch", { name: "Add a machine-readable AI tag" });
   await expect(tag).toBeEnabled();
   await expect(tag).toBeChecked();
@@ -447,6 +451,7 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   );
   await openProject(page, cloned.name, "Export");
   const panel = page.getByRole("region", { name: "Export" });
+  await panel.locator("#disclosure-export-extras summary").click();
   const forced = panel.getByRole("switch", { name: "Add a machine-readable AI tag" });
   await expect(forced).toBeChecked();
   await expect(forced).toBeDisabled();

@@ -59,13 +59,11 @@
   border-radius: 0;
 }
 
-/* Export tab: the brand on the film. */
+/* Export tab: the brand on the film, inside its "Brand on the film" group (D0178). */
 .brand-cards {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: var(--panel-gap);
-  border-top: 1px solid var(--border);
 }
 .brand-cards__head {
   display: flex;
@@ -73,9 +71,6 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-}
-.brand-cards__head h4 {
-  margin: 0;
 }
 .brand-cards__options {
   display: flex;

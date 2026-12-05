@@ -113,3 +113,22 @@
     white-space: nowrap;
   }
 }
+
+/* A phone (B1402): the navigation row wrapped onto three lines and pushed the work about 300 px down. In a header
+   this narrow the row is one line that scrolls sideways (the open item is scrolled into view, `StageRail.tsx`);
+   "More" stays outside the scroll so its menu is not cut off. Wider headers keep the wrapping row. */
+@container project-header (max-width: 560px) {
+  .project-shell .stage-rail__row {
+    align-items: stretch;
+  }
+  .project-shell .stage-rail__list {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    /* Room for the focus ring (2 px wide, 2 px out), which the scroll box would clip. */
+    padding: 4px;
+    margin: -4px;
+  }
+}

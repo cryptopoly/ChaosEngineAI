@@ -13,14 +13,17 @@ test.use({ viewport: { width: 375, height: 812 } });
 /**
  * What sticks out at this width: elements whose right edge is past the viewport (unless a scroll box that
  * itself fits holds them, like the timeline), and boxes that scroll sideways or have been
- * panned (the timeline is meant to scroll, nothing else is; the navigation row wraps instead (D0178); a clipped label with an ellipsis is fine).
+ * panned (the timeline is meant to scroll; so is a project's navigation row, one line on a phone with the open tab in
+ * view (B1402); a clipped label with an ellipsis is fine).
  */
 async function overflow(page: Page) {
   return await page.evaluate(() => {
     const width = window.innerWidth;
-    const scrollersOk = (el: Element) => el.matches(".timeline__scroll, .sr-only, .preset-row, .picker-dialog__sources");
+    const scrollersOk = (el: Element) => el.matches(".timeline__scroll, .sr-only, .preset-row, .picker-dialog__sources, .stage-rail__list");
     const insideFittingScroller = (el: Element) => {
       for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        // An SVG clips its own drawing (overflow: hidden); it is not a scroll box.
+        if (p instanceof SVGElement) continue;
         if (getComputedStyle(p).overflowX !== "visible") return p.getBoundingClientRect().right <= width + 1;
       }
       return false;

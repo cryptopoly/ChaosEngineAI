@@ -24,6 +24,7 @@ export function TransitionPicker({ value, onChange, disabled }: TransitionPicker
       <label className="transition-picker__type">
         <span className="sr-only">{t("board.shot.transitionLabel", { defaultValue: "Transition" })}</span>
         <select
+          className="text-input"
           value={value.type}
           disabled={disabled}
           title={t("board.shot.transitionLabel", { defaultValue: "Transition" })}
@@ -37,6 +38,7 @@ export function TransitionPicker({ value, onChange, disabled }: TransitionPicker
         <label className="transition-picker__seconds">
           <span className="sr-only">{t("board.shot.transitionSeconds", { defaultValue: "Crossfade length in seconds" })}</span>
           <input
+            className="text-input"
             type="number"
             min={0.1}
             max={5}

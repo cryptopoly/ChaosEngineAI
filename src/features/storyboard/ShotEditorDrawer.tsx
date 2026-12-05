@@ -192,17 +192,17 @@ export function ShotEditorDrawer({
       <div className="drawer__body">
         <label className="control-stack">
           <span className="eyebrow">{t("board.editor.stillPrompt", { defaultValue: "Still prompt" })}</span>
-          <textarea rows={4} maxLength={4000} value={draft.stillPrompt} onChange={(e) => set("stillPrompt", e.target.value)} />
+          <textarea className="text-area" rows={4} maxLength={4000} value={draft.stillPrompt} onChange={(e) => set("stillPrompt", e.target.value)} />
         </label>
         <label className="control-stack">
           <span className="eyebrow">{t("board.editor.motionPrompt", { defaultValue: "Motion prompt" })}</span>
-          <textarea rows={3} maxLength={4000} value={draft.motionPrompt} onChange={(e) => set("motionPrompt", e.target.value)} />
+          <textarea className="text-area" rows={3} maxLength={4000} value={draft.motionPrompt} onChange={(e) => set("motionPrompt", e.target.value)} />
         </label>
 
         <div className="shot-editor__grid">
           <label className="control-stack">
             <span className="eyebrow">{t("board.editor.startFrom", { defaultValue: "Start from" })}</span>
-            <select value={draft.startFrom} onChange={(e) => set("startFrom", e.target.value as ShotDraft["startFrom"])}>
+            <select className="text-input" value={draft.startFrom} onChange={(e) => set("startFrom", e.target.value as ShotDraft["startFrom"])}>
               <option value="generate">{t("board.editor.startFromGenerate", { defaultValue: "A new still" })}</option>
               <option value="upload">{t("board.editor.startFromUpload", { defaultValue: "My image" })}</option>
               <option value="previous-shot">{t("board.editor.startFromPrevious", { defaultValue: "Last frame of the previous shot" })}</option>
@@ -211,11 +211,12 @@ export function ShotEditorDrawer({
           </label>
           <label className="control-stack">
             <span className="eyebrow">{t("board.editor.length", { defaultValue: "Length (s)" })}</span>
-            <input ref={lengthInput} type="number" min={0.5} max={60} step={0.5} value={draft.seconds} onChange={(e) => set("seconds", e.target.value)} />
+            <input ref={lengthInput} className="text-input" type="number" min={0.5} max={60} step={0.5} value={draft.seconds} onChange={(e) => set("seconds", e.target.value)} />
           </label>
           <label className="control-stack">
             <span className="eyebrow">{t("board.editor.seed", { defaultValue: "Seed" })}</span>
             <input
+              className="text-input"
               type="number"
               min={0}
               step={1}
@@ -226,7 +227,7 @@ export function ShotEditorDrawer({
           </label>
           <label className="control-stack">
             <span className="eyebrow">{t("board.editor.nativeSound", { defaultValue: "Shot sound level (dB)" })}</span>
-            <input type="number" min={-60} max={12} step={1} value={draft.nativeSoundDb} onChange={(e) => set("nativeSoundDb", e.target.value)} />
+            <input className="text-input" type="number" min={-60} max={12} step={1} value={draft.nativeSoundDb} onChange={(e) => set("nativeSoundDb", e.target.value)} />
           </label>
           {hasSong(project) ? (
             <label className="check-row">
@@ -248,11 +249,12 @@ export function ShotEditorDrawer({
           ) : null}
           <label className="control-stack">
             <span className="eyebrow">{t("board.editor.trimIn", { defaultValue: "Trim in (s)" })}</span>
-            <input type="number" min={0} step={0.1} value={draft.trimIn} onChange={(e) => set("trimIn", e.target.value)} />
+            <input className="text-input" type="number" min={0} step={0.1} value={draft.trimIn} onChange={(e) => set("trimIn", e.target.value)} />
           </label>
           <label className="control-stack">
             <span className="eyebrow">{t("board.editor.trimOut", { defaultValue: "Trim out (s)" })}</span>
             <input
+              className="text-input"
               type="number"
               min={0}
               step={0.1}
@@ -263,7 +265,7 @@ export function ShotEditorDrawer({
           </label>
           <label className="control-stack">
             <span className="eyebrow">{t("board.editor.speed", { defaultValue: "Speed" })}</span>
-            <input type="number" min={0.25} max={4} step={0.25} value={draft.speed} onChange={(e) => set("speed", e.target.value)} />
+            <input className="text-input" type="number" min={0.25} max={4} step={0.25} value={draft.speed} onChange={(e) => set("speed", e.target.value)} />
           </label>
         </div>
 

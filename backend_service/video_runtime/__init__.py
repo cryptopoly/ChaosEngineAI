@@ -209,8 +209,8 @@ class DiffusersVideoEngine:
             )
         else:
             message = (
-                "Real local video generation is available. Download a video model, then Video Studio "
-                "will use the diffusers runtime."
+                "Real local video generation is available. Video Studio runs downloaded video models "
+                "on the diffusers runtime."
             )
 
         # ``device`` mirrors the currently-loaded model's runtime context —

@@ -166,6 +166,7 @@ function LoudnessField({ value, disabled, onCommit }: { value: number | null; di
         <span className="eyebrow">{t("mixer.export.loudness", { defaultValue: "Loudness target" })}</span>
         <span className="clip-inspector__number">
           <input
+            className="text-input"
             type="number"
             min={-40}
             max={-5}

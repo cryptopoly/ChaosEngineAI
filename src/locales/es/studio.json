@@ -1620,7 +1620,10 @@
       "openLibrary": "Abrir en la biblioteca",
       "seed": "semilla {seed}",
       "vary": "Variar",
-      "varyTitle": "Mismos ajustes, la siguiente semilla ({seed})."
+      "varyTitle": "Mismos ajustes, la siguiente semilla ({seed}).",
+      "latestTrack": null,
+      "latestSound": null,
+      "emptyRunning": null
     },
     "options": {
       "reference": "Audio de referencia",
@@ -1660,7 +1663,6 @@
     "expert": {
       "aiTagNote": "Una etiqueta legible por máquinas dentro del archivo de audio. Está activada por defecto; desactívala para uso privado.",
       "idleUnload": "Descargar el modelo tras estos minutos de inactividad (0 lo mantiene cargado)",
-      "model": "Modelo",
       "output": "Salida: FLAC, 24 bits, 48 kHz, estéreo.",
       "summaryIdle": "Descargar tras {n} min",
       "summaryTagOff": "Etiqueta de IA desactivada"
@@ -1675,7 +1677,6 @@
       "seedRange": "La semilla debe ser un número entero desde 0.",
       "variations": "Las variaciones deben ser 1, 2 o 4."
     },
-    "latest": "Más recientes",
     "length": {
       "custom": "Personalizada",
       "customLabel": "Duración en segundos",
@@ -1719,9 +1720,11 @@
     "queued": "En cola: tu trabajo empieza después del anterior.",
     "running": "Creando tu pista",
     "status": {
-      "installed": "Instalado",
-      "loaded": "Cargado",
-      "notInstalled": "No instalado"
+      "unsupported": null,
+      "licence": null,
+      "textEncoder": null,
+      "soundsPack": null,
+      "musicPack": null
     },
     "studioMode": {
       "label": "Música o efectos de sonido",
@@ -1758,7 +1761,8 @@
       "lengthSlider": "Duración en segundos",
       "modelPicker": "Modelo de sonido",
       "cpuFallback": "La GPU de Apple no pudo ejecutar este modelo, así que se reinició en la CPU. Es mucho más lento: puede tardar muchos minutos. Puedes cancelar.",
-      "cpuOnly": "Este sonido se ejecuta en la CPU, no en una GPU. Es mucho más lento: puede tardar muchos minutos. Puedes cancelar."
+      "cpuOnly": "Este sonido se ejecuta en la CPU, no en una GPU. Es mucho más lento: puede tardar muchos minutos. Puedes cancelar.",
+      "emptyRunning": null
     },
     "copy": {
       "title": "Hay que copiar los archivos del modelo de música",
@@ -1773,7 +1777,8 @@
       "cancel": "Cancelar",
       "cancelled": "Copia cancelada. Los archivos terminados se conservan, así que al copiar de nuevo se continúa desde ahí.",
       "done": "Listo, cargando…"
-    }
+    },
+    "modelPicker": null
   },
   "audioPlayer": {
     "timeOf": "{current} de {total}"

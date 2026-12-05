@@ -14146,19 +14146,6 @@ button.licence-chip:focus-visible {
 .music-studio {
   gap: var(--panel-gap);
 }
-.music-studio__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-width: 0;
-}
-.music-studio__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-}
 .music-studio__model {
   color: var(--muted-strong);
   font-size: 0.9rem;
@@ -14236,21 +14223,6 @@ button.licence-chip:focus-visible {
 }
 .music-studio__error p {
   margin: 0;
-}
-.music-studio__results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.music-studio__results-head h3 {
-  margin: 0;
-}
-.music-studio__results {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 .music-studio :is(button, input, select, textarea, summary):focus-visible,
 .music-library :is(button, input, select, textarea):focus-visible {

@@ -1620,7 +1620,10 @@
       "openLibrary": "在庫中開啟",
       "seed": "種子 {seed}",
       "vary": "變奏",
-      "varyTitle": "相同設定，使用下一個種子（{seed}）。"
+      "varyTitle": "相同設定，使用下一個種子（{seed}）。",
+      "latestTrack": null,
+      "latestSound": null,
+      "emptyRunning": null
     },
     "options": {
       "reference": "參考音訊",
@@ -1660,7 +1663,6 @@
     "expert": {
       "aiTagNote": "音訊檔案中的機器可讀標籤。預設開啟；僅供私人使用時可以關閉。",
       "idleUnload": "閒置這麼多分鐘後卸載模型（0 表示一直保持載入）",
-      "model": "模型",
       "output": "輸出：FLAC，24 位元，48 kHz，立體聲。",
       "summaryIdle": "{n} 分鐘後卸載",
       "summaryTagOff": "AI 標籤已關閉"
@@ -1675,7 +1677,6 @@
       "seedRange": "種子必須是從 0 開始的整數。",
       "variations": "變體數量必須是 1、2 或 4。"
     },
-    "latest": "最新",
     "length": {
       "custom": "自訂",
       "customLabel": "長度（秒）",
@@ -1719,9 +1720,11 @@
     "queued": "已排隊：排在前面的工作完成後開始。",
     "running": "正在製作你的曲目",
     "status": {
-      "installed": "已安裝",
-      "loaded": "已載入",
-      "notInstalled": "未安裝"
+      "unsupported": null,
+      "licence": null,
+      "textEncoder": null,
+      "soundsPack": null,
+      "musicPack": null
     },
     "studioMode": {
       "label": "音樂或音效",
@@ -1758,7 +1761,8 @@
       "lengthSlider": "長度（秒）",
       "modelPicker": "聲音模型",
       "cpuFallback": "Apple GPU 無法執行此模型,因此已改在 CPU 上重新啟動。速度會慢很多,可能需要數分鐘。您可以取消。",
-      "cpuOnly": "此音效在 CPU 上執行,而非 GPU。速度會慢很多,可能需要數分鐘。您可以取消。"
+      "cpuOnly": "此音效在 CPU 上執行,而非 GPU。速度會慢很多,可能需要數分鐘。您可以取消。",
+      "emptyRunning": null
     },
     "copy": {
       "title": "需要複製音樂模型的檔案",
@@ -1773,7 +1777,8 @@
       "cancel": "取消",
       "cancelled": "複製已取消。已完成的檔案會保留,再次複製時會從該處繼續。",
       "done": "完成,載入中…"
-    }
+    },
+    "modelPicker": null
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"

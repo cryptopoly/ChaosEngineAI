@@ -1620,7 +1620,10 @@
       "openLibrary": "Abrir na biblioteca",
       "seed": "seed {seed}",
       "vary": "Variar",
-      "varyTitle": "Mesmas configurações, a próxima seed ({seed})."
+      "varyTitle": "Mesmas configurações, a próxima seed ({seed}).",
+      "latestTrack": null,
+      "latestSound": null,
+      "emptyRunning": null
     },
     "options": {
       "reference": "Áudio de referência",
@@ -1660,7 +1663,6 @@
     "expert": {
       "aiTagNote": "Uma tag legível por máquina no arquivo de áudio. Vem ativada por padrão; desative-a para uso privado.",
       "idleUnload": "Descarregar o modelo após estes minutos ociosos (0 mantém carregado)",
-      "model": "Modelo",
       "output": "Saída: FLAC, 24 bits, 48 kHz, estéreo.",
       "summaryIdle": "Descarregar após {n} min",
       "summaryTagOff": "Tag de IA desativada"
@@ -1675,7 +1677,6 @@
       "seedRange": "A seed deve ser um número inteiro a partir de 0.",
       "variations": "As variações devem ser 1, 2 ou 4."
     },
-    "latest": "Mais recentes",
     "length": {
       "custom": "Personalizada",
       "customLabel": "Duração em segundos",
@@ -1719,9 +1720,11 @@
     "queued": "Na fila: o seu trabalho começa depois do anterior.",
     "running": "Criando sua faixa",
     "status": {
-      "installed": "Instalado",
-      "loaded": "Carregado",
-      "notInstalled": "Não instalado"
+      "unsupported": null,
+      "licence": null,
+      "textEncoder": null,
+      "soundsPack": null,
+      "musicPack": null
     },
     "studioMode": {
       "label": "Música ou efeitos sonoros",
@@ -1758,7 +1761,8 @@
       "lengthSlider": "Duração em segundos",
       "modelPicker": "Modelo de som",
       "cpuFallback": "A GPU da Apple não conseguiu rodar este modelo, então ele reiniciou na CPU. Isto é bem mais lento: pode levar muitos minutos. Você pode cancelar.",
-      "cpuOnly": "Este som está rodando na CPU, não em uma GPU. Isto é bem mais lento: pode levar muitos minutos. Você pode cancelar."
+      "cpuOnly": "Este som está rodando na CPU, não em uma GPU. Isto é bem mais lento: pode levar muitos minutos. Você pode cancelar.",
+      "emptyRunning": null
     },
     "copy": {
       "title": "Os arquivos do modelo de música precisam ser copiados",
@@ -1773,7 +1777,8 @@
       "cancel": "Cancelar",
       "cancelled": "Cópia cancelada. Os arquivos concluídos são mantidos, então copiar de novo continua de onde parou.",
       "done": "Pronto, carregando…"
-    }
+    },
+    "modelPicker": null
   },
   "audioPlayer": {
     "timeOf": "{current} de {total}"

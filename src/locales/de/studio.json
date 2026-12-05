@@ -1620,7 +1620,10 @@
       "openLibrary": "In der Bibliothek öffnen",
       "seed": "Seed {seed}",
       "vary": "Variieren",
-      "varyTitle": "Gleiche Einstellungen, nächster Seed ({seed})."
+      "varyTitle": "Gleiche Einstellungen, nächster Seed ({seed}).",
+      "latestTrack": null,
+      "latestSound": null,
+      "emptyRunning": null
     },
     "options": {
       "reference": "Referenzaudio",
@@ -1660,7 +1663,6 @@
     "expert": {
       "aiTagNote": "Ein maschinenlesbares Tag in der Audiodatei. Standardmäßig an; für den privaten Gebrauch kannst du es abschalten.",
       "idleUnload": "Modell nach so vielen Minuten Leerlauf entladen (0 lässt es geladen)",
-      "model": "Modell",
       "output": "Ausgabe: FLAC, 24 Bit, 48 kHz, Stereo.",
       "summaryIdle": "Nach {n} Min. entladen",
       "summaryTagOff": "KI-Tag aus"
@@ -1675,7 +1677,6 @@
       "seedRange": "Der Seed muss eine ganze Zahl ab 0 sein.",
       "variations": "Variationen müssen 1, 2 oder 4 sein."
     },
-    "latest": "Neueste",
     "length": {
       "custom": "Benutzerdefiniert",
       "customLabel": "Länge in Sekunden",
@@ -1719,9 +1720,11 @@
     "queued": "In der Warteschlange: Dein Auftrag startet nach dem vorherigen.",
     "running": "Dein Track wird erstellt",
     "status": {
-      "installed": "Installiert",
-      "loaded": "Geladen",
-      "notInstalled": "Nicht installiert"
+      "unsupported": null,
+      "licence": null,
+      "textEncoder": null,
+      "soundsPack": null,
+      "musicPack": null
     },
     "studioMode": {
       "label": "Musik oder Soundeffekte",
@@ -1758,7 +1761,8 @@
       "lengthSlider": "Länge in Sekunden",
       "modelPicker": "Soundmodell",
       "cpuFallback": "Die Apple-GPU konnte dieses Modell nicht ausführen, daher wurde auf der CPU neu gestartet. Das ist deutlich langsamer: Es kann viele Minuten dauern. Du kannst abbrechen.",
-      "cpuOnly": "Dieser Klang läuft auf der CPU, nicht auf einer GPU. Das ist deutlich langsamer: Es kann viele Minuten dauern. Du kannst abbrechen."
+      "cpuOnly": "Dieser Klang läuft auf der CPU, nicht auf einer GPU. Das ist deutlich langsamer: Es kann viele Minuten dauern. Du kannst abbrechen.",
+      "emptyRunning": null
     },
     "copy": {
       "title": "Die Dateien des Musikmodells müssen kopiert werden",
@@ -1773,7 +1777,8 @@
       "cancel": "Abbrechen",
       "cancelled": "Kopieren abgebrochen. Fertige Dateien bleiben erhalten, ein erneutes Kopieren setzt dort fort.",
       "done": "Fertig, wird geladen…"
-    }
+    },
+    "modelPicker": null
   },
   "audioPlayer": {
     "timeOf": "{current} von {total}"

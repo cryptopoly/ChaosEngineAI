@@ -1,0 +1,105 @@
+/* Music and Sounds Studio on the split Studio shell (UX declutter phase 4, D0173 to D0175). Only what the page adds
+   to the shared primitives in components/studio/studio.css: how it fills the window, the model bar, the track in
+   the result area and the text tiles of the recent strip. The older form rules (.music-studio__field and the rest)
+   stay in styles.css. */
+
+/* The Studio takes the rest of the window, like the Image and Video Studios. */
+.content-grid.music-studio-page {
+  display: flex;
+  flex-direction: column;
+}
+.music-studio-page > .music-studio {
+  flex: 1 1 auto;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---- Model bar: Music | Sounds, picker, status line, attribution ---- */
+.music-studio__model-bar {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.music-studio__model-bar .studio-status {
+  align-self: stretch;
+}
+.music-studio__model-bar .music-studio__model-picker {
+  width: 100%;
+}
+.music-studio__attribution {
+  margin: 0;
+  font-size: 0.82rem;
+}
+.music-studio__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.music-studio__details p {
+  margin: 0;
+}
+
+/* ---- The track in the result area: as tall as it is, with room for the storyboard menu to open ---- */
+.music-studio .studio-shell__results {
+  min-width: 0;
+}
+.music-studio .studio-result__latest {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+}
+.music-studio .studio-result__media {
+  align-items: stretch;
+}
+.music-studio .studio-result__media > .music-result {
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.music-studio .music-result__head {
+  justify-content: flex-start;
+  align-items: center;
+}
+.music-studio .music-result__head > .send-to-menu {
+  margin-left: auto;
+}
+.music-studio__running {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* ---- Recent strip: a track has no picture, so its tile is its title and length ---- */
+.music-studio__tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  text-align: center;
+}
+.music-studio__tile strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.music-studio__tile small {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}

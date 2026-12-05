@@ -1620,7 +1620,10 @@
       "openLibrary": "ライブラリで開く",
       "seed": "シード {seed}",
       "vary": "バリエーション",
-      "varyTitle": "同じ設定で、次のシード（{seed}）を使います。"
+      "varyTitle": "同じ設定で、次のシード（{seed}）を使います。",
+      "latestTrack": null,
+      "latestSound": null,
+      "emptyRunning": null
     },
     "options": {
       "reference": "参照オーディオ",
@@ -1660,7 +1663,6 @@
     "expert": {
       "aiTagNote": "音声ファイルに埋め込まれる機械可読のタグです。デフォルトはオンで、個人利用ならオフにできます。",
       "idleUnload": "アイドル状態がこの分数続いたらモデルをアンロード（0 なら読み込んだまま）",
-      "model": "モデル",
       "output": "出力：FLAC、24 ビット、48 kHz、ステレオ。",
       "summaryIdle": "{n} 分後にアンロード",
       "summaryTagOff": "AI タグ オフ"
@@ -1675,7 +1677,6 @@
       "seedRange": "シードは 0 以上の整数にしてください。",
       "variations": "バリエーション数は 1、2、4 のいずれかにしてください。"
     },
-    "latest": "最新",
     "length": {
       "custom": "カスタム",
       "customLabel": "長さ（秒）",
@@ -1719,9 +1720,11 @@
     "queued": "待機中：前のジョブが終わると始まります。",
     "running": "曲を作成中",
     "status": {
-      "installed": "インストール済み",
-      "loaded": "読み込み済み",
-      "notInstalled": "未インストール"
+      "unsupported": null,
+      "licence": null,
+      "textEncoder": null,
+      "soundsPack": null,
+      "musicPack": null
     },
     "studioMode": {
       "label": "音楽か効果音か",
@@ -1758,7 +1761,8 @@
       "lengthSlider": "長さ (秒)",
       "modelPicker": "サウンドモデル",
       "cpuFallback": "Apple GPU ではこのモデルを実行できなかったため、CPU で再開しました。大幅に遅く、数分かかることがあります。キャンセルできます。",
-      "cpuOnly": "この音声は GPU ではなく CPU で実行されています。大幅に遅く、数分かかることがあります。キャンセルできます。"
+      "cpuOnly": "この音声は GPU ではなく CPU で実行されています。大幅に遅く、数分かかることがあります。キャンセルできます。",
+      "emptyRunning": null
     },
     "copy": {
       "title": "音楽モデルのファイルをコピーする必要があります",
@@ -1773,7 +1777,8 @@
       "cancel": "キャンセル",
       "cancelled": "コピーをキャンセルしました。完了したファイルは保持されるため、もう一度コピーするとそこから再開します。",
       "done": "完了、読み込み中…"
-    }
+    },
+    "modelPicker": null
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"

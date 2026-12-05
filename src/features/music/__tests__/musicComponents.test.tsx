@@ -264,7 +264,8 @@ describe("MusicStudioTab", () => {
     expect(html).toContain("Song");
     expect(html).toContain("Instrumental");
     expect(html).toContain("Make track");
-    expect(html).toContain("Time: unknown until the first run");
+    // The pinned strip leaves an unknown figure out instead of saying so.
+    expect(html).not.toContain("Time: unknown until the first run");
     expect(html).toContain("11 / 512");
     // The expert and options disclosures are there, collapsed, with a value summary.
     expect(html).toContain("BPM auto · Key auto · 1 variation · Random seed");
@@ -327,7 +328,7 @@ describe("MusicStudioTab", () => {
     expect(html).toContain("HTTP 503");
   });
 
-  it("shows the result card with the measured line and the actions, and the empty line before the first run", () => {
+  it("shows the latest track in the result area with the measured line and the actions, and the empty line before the first run", () => {
     expect(render(fakeMusic())).toContain("No music yet. Describe a track and press Make track.");
     const v = variant();
     const form = { ...defaultForm(v), caption: "piano", mode: "instrumental" as const };
@@ -336,7 +337,10 @@ describe("MusicStudioTab", () => {
     const html = render(fakeMusic({ studio: { ...fakeMusic().studio, form, generation } }));
     expect(html).toContain("Lo-fi piano");
     expect(html).toContain("Done in 5 s · 6.2 MB · seed 8142");
-    for (const label of ["Open in Library", "Again", "Vary"]) expect(html).toContain(label);
+    expect(html).toContain('aria-label="Latest track"');
+    for (const label of [">Again<", ">Vary<", ">Open Library<"]) expect(html).toContain(label);
+    // Open in Library is in the result's menu, which renders its items only when opened.
+    expect(html).toContain('aria-label="More actions"');
   });
 });
 
@@ -353,8 +357,8 @@ describe("Studio disclosures", () => {
   });
 
   it("summarises Expert as Model defaults until something differs", () => {
-    expect(expertSummary(t as never, runtime(), variant(), 1)).toBe("Model defaults");
-    expect(expertSummary(t as never, runtime({ embedTag: false }), variant(), 1)).toContain("AI tag off");
+    expect(expertSummary(t as never, runtime())).toBe("Model defaults");
+    expect(expertSummary(t as never, runtime({ embedTag: false }))).toContain("AI tag off");
   });
 
   it("offers variations 1, 2 and 4 with the 'adds the same time again' note", () => {

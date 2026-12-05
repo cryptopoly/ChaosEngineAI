@@ -15,6 +15,8 @@ export interface StudioResultAction {
   label: string;
   onSelect: () => void;
   disabled?: boolean;
+  /** Tooltip of the button, e.g. what Again does. */
+  title?: string;
 }
 
 export interface StudioRecentItem {
@@ -93,7 +95,7 @@ export function StudioResultArea({
               {caption ? <p className="studio-result__caption">{caption}</p> : null}
               <div className="studio-result__actions">
                 {buttons.map((action) => (
-                  <button key={action.id} type="button" className="secondary-button" disabled={action.disabled} onClick={action.onSelect}>
+                  <button key={action.id} type="button" className="secondary-button" disabled={action.disabled} title={action.title} onClick={action.onSelect}>
                     {action.label}
                   </button>
                 ))}

@@ -86,7 +86,11 @@ pub fn backend_http_json(
     path: &str,
     api_token: Option<&str>,
 ) -> Option<serde_json::Value> {
-    let mut stream = TcpStream::connect(("127.0.0.1", port)).ok()?;
+    // Bounded like `port_responding`: an unbounded connect to a port nobody listens on takes about 2 s to be
+    // refused on Windows, and launch probes two such ports (the old lease and the preferred port) before the
+    // sidecar can start.
+    let address = SocketAddr::from(([127, 0, 0, 1], port));
+    let mut stream = TcpStream::connect_timeout(&address, PORT_PROBE_TIMEOUT).ok()?;
     let _ = stream.set_read_timeout(Some(Duration::from_millis(1200)));
     let _ = stream.set_write_timeout(Some(Duration::from_millis(1200)));
     let auth_header = api_token
@@ -165,6 +169,14 @@ mod tests {
     fn wait_for_port_times_out_when_nothing_listens() {
         let ready = wait_for_port(free_port(), Duration::from_millis(150), Duration::from_millis(20), || true);
         assert!(!ready);
+    }
+
+    #[test]
+    fn probing_a_port_nobody_listens_on_answers_quickly() {
+        // Windows takes about 2 s to refuse an unbounded connect; launch probes two such ports.
+        let started = Instant::now();
+        assert!(probe_chaosengine_backend(free_port()).is_none());
+        assert!(started.elapsed() < Duration::from_secs(1), "took {:?}", started.elapsed());
     }
 
     #[test]

@@ -4,6 +4,7 @@ import os
 import ipaddress
 import secrets
 import signal
+import sys
 import threading
 import time
 import uuid
@@ -12,7 +13,15 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from backend_service.runtime_paths import ensure_extras_on_sys_path, guard_overlay_against_bundle
+# The desktop shell starts the backend with `python -m backend_service.app`, which runs this file as
+# `__main__`. Register it under its real name as well, so the `backend_service.app` imports that follow
+# (uvicorn's "backend_service.app:app", _apply_bind_host, helpers that read DATA_LOCATION) reuse this
+# module instead of running it again: that built the app, its state and the overlay guard twice, about
+# 3 s of every launch.
+if __name__ == "__main__":
+    sys.modules.setdefault("backend_service.app", sys.modules[__name__])
+
+from backend_service.runtime_paths import ensure_extras_on_sys_path, guard_overlay_against_bundle  # noqa: E402
 
 # The Hugging Face libraries add library and version details to their requests
 # unless this is set. Set before any of them is imported; every worker and

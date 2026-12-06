@@ -100,24 +100,20 @@ pub fn cleanup_orphaned_backends() {
     // we check parent liveness via tasklist rather than relying on a
     // re-parent-to-init signal.
     //
-    // Two separate WMI queries because the filters don't compose
-    // cleanly in a single WQL `where` clause (CommandLine LIKE and Name=
-    // each pull different WMI fields) and the cost of two invocations
-    // on startup is tolerable.
-    //
-    // 1. Python sidecar orphans — matched by commandline containing
-    //    `backend_service.app`.
-    sweep_orphans_by_wmi_filter("CommandLine LIKE '%backend_service.app%'");
-    // 2. llama.cpp binary orphans — matched by image name. Covers both
-    //    the standard `llama-server.exe` and the TurboQuant fork at
-    //    `llama-server-turbo.exe`, plus `llama-cli.exe` in case a
-    //    future feature uses it. These are the big memory hogs when
-    //    they leak (the user reported two 28 GB processes surviving
-    //    app close).
-    sweep_orphans_by_wmi_filter(
-        "Name='llama-server.exe' OR Name='llama-server-turbo.exe' OR Name='llama-cli.exe'",
-    );
+    // One WMI query, since each costs a PowerShell start on the launch path
+    // before the backend can start (two used to run one after the other):
+    // - Python sidecar orphans, matched by a command line containing
+    //   `backend_service.app`;
+    // - llama.cpp binary orphans, matched by image name: the standard
+    //   `llama-server.exe`, the TurboQuant fork `llama-server-turbo.exe`
+    //   and `llama-cli.exe`. These are the big memory hogs when they leak
+    //   (the user reported two 28 GB processes surviving app close).
+    sweep_orphans_by_wmi_filter(ORPHAN_WMI_FILTER);
 }
+
+#[cfg(windows)]
+const ORPHAN_WMI_FILTER: &str = "CommandLine LIKE '%backend_service.app%' \
+     OR Name='llama-server.exe' OR Name='llama-server-turbo.exe' OR Name='llama-cli.exe'";
 
 /// Windows PowerShell from System32, so a `powershell.exe` earlier on PATH is never run.
 #[cfg(windows)]
@@ -202,6 +198,12 @@ mod tests {
     fn process_pairs_are_parsed_and_noise_is_skipped() {
         let parsed = parse_process_pairs("12,34\r\n\r\nWARNING: x\r\n 5 , 6 \r\n7,\r\n");
         assert_eq!(parsed, vec![(12, 34), (5, 6)]);
+    }
+
+    #[test]
+    fn the_combined_orphan_filter_is_valid_wql() {
+        // A malformed filter makes Get-CimInstance fail, which query_processes reports as None.
+        assert!(query_processes(ORPHAN_WMI_FILTER).is_some());
     }
 
     #[test]

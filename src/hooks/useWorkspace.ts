@@ -143,8 +143,11 @@ export function useWorkspace() {
   // from ~2s (warm start) to ~30s (cold first launch: extract embedded
   // runtime, start Python, import FastAPI/MLX). A fixed retry budget gave
   // up before cold starts finished and left the workspace stuck empty with
-  // nothing to retrigger the load. Instead, back off exponentially (capped
-  // at 10s) and keep going until we succeed or the component unmounts.
+  // nothing to retrigger the load. Instead, keep trying until we succeed or
+  // the component unmounts. The wait between tries stays at a second at most:
+  // a try against a backend that is not up yet fails at once on localhost,
+  // and the 10 s cap used before let a backend that was ready at 11 s wait
+  // until about 17 s for the next try.
   useEffect(() => {
     let cancelled = false;
     const startedAt = Date.now();
@@ -161,7 +164,7 @@ export function useWorkspace() {
       let attempt = 0;
       while (!cancelled) {
         if (attempt > 0) {
-          const delay = Math.min(10_000, 400 * Math.pow(1.6, attempt - 1));
+          const delay = Math.min(1_000, 400 * Math.pow(1.6, attempt - 1));
           await new Promise((r) => setTimeout(r, delay));
         }
         attempt++;

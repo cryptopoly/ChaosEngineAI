@@ -163,6 +163,25 @@ export function useWorkspace() {
     async function loadInitial(): Promise<void> {
       let attempt = 0;
       while (!cancelled) {
+        // In the desktop app the shell knows when the sidecar first answers. Until it
+        // says so, ask the shell again (an IPC call returns at once) instead of the
+        // backend: Windows takes about 2 s to refuse each request to a port nobody
+        // listens on yet, so a try made while the backend started held up the next
+        // one by about 4 s, and the window showed a ready backend about 5 s late.
+        // (Not keyed on managedByTauri: the shell sets that only after its launch
+        // checks, so the first replies still say false.)
+        const shellInfo = await getTauriBackendInfo(true);
+        if (cancelled) return;
+        if (
+          shellInfo
+          && !shellInfo.started
+          && !shellInfo.startupError
+          && !import.meta.env.VITE_CHAOSENGINE_API_BASE
+        ) {
+          setTauriBackend(shellInfo);
+          await new Promise((r) => setTimeout(r, 250));
+          continue;
+        }
         if (attempt > 0) {
           const delay = Math.min(1_000, 400 * Math.pow(1.6, attempt - 1));
           await new Promise((r) => setTimeout(r, delay));

@@ -1586,7 +1586,18 @@
   "statusBanners": {
     "backendOffline": {
       "title": "The backend is not answering.",
-      "detail": "What you see may be out of date and actions will fail until it is back. The app reconnects by itself."
+      "detail": "What you see may be out of date and actions will fail until it is back. The app reconnects by itself.",
+      "restartingTitle": "The backend stopped and is being started again.",
+      "gaveUpTitle": "The backend stopped and was not started again.",
+      "gaveUpDetail": "The app stopped trying to start it by itself. Restart it to try again.",
+      "recentExits": "It stopped {count, plural, one {# time} other {# times}} in the last minute.",
+      "stoppedTitle": "The backend is stopped.",
+      "stoppedDetail": "Nothing starts it again by itself. Restart it to continue.",
+      "unresponsiveDetail": "It is still running and may be busy. The app reconnects once it answers. Restart it if this goes on.",
+      "waitingDetail": "What you see may be out of date and actions will fail until it is back. The app reconnects once it answers again.",
+      "restart": "Restart backend",
+      "reason": "Why it stopped:",
+      "logPath": "Full log: {path}"
     }
   },
   "secretMask": {

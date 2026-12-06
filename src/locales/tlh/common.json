@@ -1586,7 +1586,18 @@
   "statusBanners": {
     "backendOffline": {
       "title": null,
-      "detail": null
+      "detail": null,
+      "restartingTitle": null,
+      "gaveUpTitle": null,
+      "gaveUpDetail": null,
+      "recentExits": null,
+      "stoppedTitle": null,
+      "stoppedDetail": null,
+      "unresponsiveDetail": null,
+      "waitingDetail": null,
+      "restart": null,
+      "reason": null,
+      "logPath": null
     }
   },
   "secretMask": {

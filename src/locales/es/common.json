@@ -1586,7 +1586,18 @@
   "statusBanners": {
     "backendOffline": {
       "title": "El backend no responde.",
-      "detail": "Lo que ves puede estar desactualizado y las acciones fallarán hasta que vuelva. La aplicación se reconecta sola."
+      "detail": "Lo que ves puede estar desactualizado y las acciones fallarán hasta que vuelva. La aplicación se reconecta sola.",
+      "restartingTitle": null,
+      "gaveUpTitle": null,
+      "gaveUpDetail": null,
+      "recentExits": null,
+      "stoppedTitle": null,
+      "stoppedDetail": null,
+      "unresponsiveDetail": null,
+      "waitingDetail": null,
+      "restart": null,
+      "reason": null,
+      "logPath": null
     }
   },
   "secretMask": {

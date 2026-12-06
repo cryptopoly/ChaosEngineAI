@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { GpuBanner } from "./GpuBanner";
+import { backendOfflineKind, canRestartBackend } from "./backendOffline";
 import type { useCudaTorchInstall, useGpuStatus, useWorkspace } from "../hooks";
 import { LLAMA_SERVER_TOO_OLD } from "../hooks/useWorkspace";
+import type { TauriBackendInfo } from "../types";
 
 type CudaTorch = ReturnType<typeof useCudaTorchInstall>;
 type WorkspaceHook = ReturnType<typeof useWorkspace>;
@@ -18,6 +20,9 @@ export function StatusBanners({
   rebuildOutput,
   setRebuildOutput,
   backendOffline = false,
+  backendInfo = null,
+  onRestartBackend,
+  restartBusy = false,
 }: {
   gpuStatus: ReturnType<typeof useGpuStatus>;
   cudaTorchResult: CudaTorch["cudaTorchResult"];
@@ -30,6 +35,11 @@ export function StatusBanners({
   setRebuildOutput: WorkspaceHook["setRebuildOutput"];
   /** The backend stopped answering after the app had loaded. */
   backendOffline?: boolean;
+  /** The shell's latest view of the sidecar; says whether a restart is coming. */
+  backendInfo?: TauriBackendInfo | null;
+  onRestartBackend?: () => void;
+  /** Another action (a restart among them) is running. */
+  restartBusy?: boolean;
 }) {
   const { t: tCommon } = useTranslation("common");
   return (
@@ -46,14 +56,7 @@ export function StatusBanners({
       {/* Without this the only sign of a stopped backend was the small badge at the foot of the sidebar,
           which sits inside the closed drawer below 1180 px; most pages kept showing their last data. */}
       {backendOffline ? (
-        <div className="notice-banner warn-banner backend-offline-banner" role="status">
-          <strong>{tCommon("statusBanners.backendOffline.title", { defaultValue: "The backend is not answering." })}</strong>{" "}
-          <span>
-            {tCommon("statusBanners.backendOffline.detail", {
-              defaultValue: "What you see may be out of date and actions will fail until it is back. The app reconnects by itself.",
-            })}
-          </span>
-        </div>
+        <BackendOfflineBanner info={backendInfo} onRestart={onRestartBackend} busy={restartBusy} />
       ) : null}
       {error ? (
         <div className="notice-banner error-banner">
@@ -72,6 +75,76 @@ export function StatusBanners({
         <div className="notice-banner">
           <pre className="mono-text rebuild-output">{rebuildOutput.slice(-2000)}</pre>
           <button className="secondary-button" type="button" onClick={() => setRebuildOutput(null)}>{tCommon("actions.dismiss", { defaultValue: "Dismiss" })}</button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** B1410: says "reconnects by itself" only while the shell is starting the backend again. */
+function BackendOfflineBanner({
+  info,
+  onRestart,
+  busy,
+}: {
+  info: TauriBackendInfo | null;
+  onRestart?: () => void;
+  busy: boolean;
+}) {
+  const { t: tCommon } = useTranslation("common");
+  const kind = backendOfflineKind(info, Boolean(import.meta.env.VITE_CHAOSENGINE_API_BASE));
+  const key = (name: string) => `statusBanners.backendOffline.${name}`;
+  const notAnswering = tCommon(key("title"), { defaultValue: "The backend is not answering." });
+  const title = {
+    restarting: tCommon(key("restartingTitle"), { defaultValue: "The backend stopped and is being started again." }),
+    gaveUp: tCommon(key("gaveUpTitle"), { defaultValue: "The backend stopped and was not started again." }),
+    stopped: tCommon(key("stoppedTitle"), { defaultValue: "The backend is stopped." }),
+    unresponsive: notAnswering,
+    external: notAnswering,
+  }[kind];
+  const detail = {
+    restarting: tCommon(key("detail"), {
+      defaultValue: "What you see may be out of date and actions will fail until it is back. The app reconnects by itself.",
+    }),
+    gaveUp: tCommon(key("gaveUpDetail"), {
+      defaultValue: "The app stopped trying to start it by itself. Restart it to try again.",
+    }),
+    stopped: tCommon(key("stoppedDetail"), {
+      defaultValue: "Nothing starts it again by itself. Restart it to continue.",
+    }),
+    unresponsive: tCommon(key("unresponsiveDetail"), {
+      defaultValue: "It is still running and may be busy. The app reconnects once it answers. Restart it if this goes on.",
+    }),
+    external: tCommon(key("waitingDetail"), {
+      defaultValue: "What you see may be out of date and actions will fail until it is back. The app reconnects once it answers again.",
+    }),
+  }[kind];
+  const recentExits = info?.recentExits ?? 0;
+  const reason = kind === "gaveUp" ? info?.restartReason?.trim() : null;
+  return (
+    <div className={`notice-banner warn-banner backend-offline-banner backend-offline-${kind}`} role="status">
+      <strong>{title}</strong>{" "}
+      <span>{detail}</span>
+      {kind === "gaveUp" && recentExits > 0 ? (
+        <span>
+          {tCommon(key("recentExits"), {
+            count: recentExits,
+            defaultValue: "It stopped {count, plural, one {# time} other {# times}} in the last minute.",
+          })}
+        </span>
+      ) : null}
+      {canRestartBackend(kind) && onRestart ? (
+        <button className="secondary-button backend-offline-restart" type="button" disabled={busy} onClick={onRestart}>
+          {tCommon(key("restart"), { defaultValue: "Restart backend" })}
+        </button>
+      ) : null}
+      {reason ? (
+        <div className="backend-offline-reason">
+          <span>{tCommon(key("reason"), { defaultValue: "Why it stopped:" })}</span>
+          <pre className="mono-text">{reason}</pre>
+          {info?.logPath ? (
+            <span className="mono-text">{tCommon(key("logPath"), { path: info.logPath, defaultValue: "Full log: {path}" })}</span>
+          ) : null}
         </div>
       ) : null}
     </div>

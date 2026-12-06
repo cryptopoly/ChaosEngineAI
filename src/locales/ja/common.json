@@ -1586,7 +1586,18 @@
   "statusBanners": {
     "backendOffline": {
       "title": "バックエンドが応答していません。",
-      "detail": "表示されている内容は古い可能性があり、バックエンドが復帰するまで操作は失敗します。アプリは自動的に再接続します。"
+      "detail": "表示されている内容は古い可能性があり、バックエンドが復帰するまで操作は失敗します。アプリは自動的に再接続します。",
+      "restartingTitle": null,
+      "gaveUpTitle": null,
+      "gaveUpDetail": null,
+      "recentExits": null,
+      "stoppedTitle": null,
+      "stoppedDetail": null,
+      "unresponsiveDetail": null,
+      "waitingDetail": null,
+      "restart": null,
+      "reason": null,
+      "logPath": null
     }
   },
   "secretMask": {

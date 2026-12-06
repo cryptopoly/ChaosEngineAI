@@ -230,6 +230,12 @@ export interface TauriBackendInfo {
   pythonExecutable?: string | null;
   logPath?: string | null;
   launcherMode?: string | null;
+  /** B1410: whether the shell starts its sidecar again after it died (absent from older shells). */
+  restartState?: "idle" | "scheduled" | "restarting" | "gaveUp";
+  /** Exit status and last error lines of the sidecar that died last. */
+  restartReason?: string | null;
+  /** Deaths within the last minute, counted towards the restart cap. */
+  recentExits?: number;
 }
 
 export type {

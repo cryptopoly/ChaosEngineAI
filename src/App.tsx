@@ -4,6 +4,7 @@ import {
   checkBackend,
   cancelConversion,
   convertModel,
+  getTauriBackendInfo,
   getVoiceRuntime,
   saveVoiceSettings,
   resolveApiToken,
@@ -35,6 +36,7 @@ import { tabViewFor } from "./app/tabViews";
 import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
+import { backendOfflineKind, shellReportsBackendDown } from "./app/backendOffline";
 import { LaunchModalHost, GenerationModals } from "./app/AppModals";
 import { FamilyDetailModal } from "./app/FamilyDetailModal";
 import { DataDirRestartModal } from "./app/DataDirRestartModal";
@@ -426,18 +428,25 @@ export default function App() {
 
   // Backend polling
   const isModelLoading = workspace.server.loading !== null;
+  const apiBaseOverride = Boolean(import.meta.env.VITE_CHAOSENGINE_API_BASE);
+  const backendRestartComing = backendOfflineKind(tauriBackend, apiBaseOverride) === "restarting";
   useEffect(() => {
-    const pollInterval = !backendOnline ? 2500 : isModelLoading ? 2000 : 5000;
+    // While the shell starts a dead backend again (B1410), look every second so the window follows it at once.
+    const pollInterval = !backendOnline ? (backendRestartComing ? 1000 : 2500) : isModelLoading ? 2000 : 5000;
     const interval = window.setInterval(() => {
       if ((busy || chatBusySessionId !== null) && !isModelLoading) return;
       void (async () => {
-        const online = await checkBackend();
+        // The shell knows at once when its sidecar died and whether it is being started again; then the
+        // backend itself is not asked (on Windows a refused request takes about 2 s to fail).
+        const shell = apiBaseOverride ? null : await getTauriBackendInfo(true);
+        const online = shellReportsBackendDown(shell) ? false : await checkBackend();
+        if (shell) setTauriBackend((current) => (JSON.stringify(current) === JSON.stringify(shell) ? current : shell));
         setBackendOnline(online);
         if (online) void refreshWorkspace(activeChatId || undefined);
       })();
     }, pollInterval);
     return () => window.clearInterval(interval);
-  }, [activeChatId, backendOnline, busy, isModelLoading, chatBusySessionId, refreshWorkspace, setBackendOnline]);
+  }, [activeChatId, apiBaseOverride, backendOnline, backendRestartComing, busy, isModelLoading, chatBusySessionId, refreshWorkspace, setBackendOnline, setTauriBackend]);
 
   // ── Cross-domain derived state ─────────────────────────────
   const nativeBackends = workspace.runtime.nativeBackends;
@@ -1012,6 +1021,9 @@ export default function App() {
           rebuildOutput={rebuildOutput}
           setRebuildOutput={setRebuildOutput}
           backendOffline={!loading && !backendOnline}
+          backendInfo={tauriBackend}
+          onRestartBackend={() => void settings.handleRestartServer()}
+          restartBusy={busy}
         />
 
         {sidebarPrefs.mode === "tabs" ? (

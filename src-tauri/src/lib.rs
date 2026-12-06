@@ -24,6 +24,8 @@ use runtime::source_workspace_root;
 mod probe;
 use probe::port_responding;
 mod lease;
+mod restart;
+use restart::{RestartState, RestartTracker};
 // FU-042: rust-i18n compile-time message catalogs for native menu /
 // tray / updater strings.  The `i18n!()` macro walks
 // `src-tauri/locales/*.yml` so the bundle is materialised once at
@@ -52,6 +54,12 @@ struct BackendRuntimeInfo {
     python_executable: Option<String>,
     log_path: Option<String>,
     launcher_mode: String,
+    /// Whether the shell will start the sidecar again after it died (B1410).
+    restart_state: RestartState,
+    /// Exit status and last error lines of the sidecar that died last.
+    restart_reason: Option<String>,
+    /// Exits counted towards the restart cap (those within the last minute).
+    recent_exits: u32,
 }
 
 impl Default for BackendRuntimeInfo {
@@ -68,6 +76,9 @@ impl Default for BackendRuntimeInfo {
             python_executable: None,
             log_path: None,
             launcher_mode: "unknown".to_string(),
+            restart_state: RestartState::Idle,
+            restart_reason: None,
+            recent_exits: 0,
         }
     }
 }
@@ -80,6 +91,10 @@ struct ManagedBackend {
     // still running (a slow start, a port fallback). A crash replaces the note
     // and a successful start clears it.
     startup_note_soft: bool,
+    // Starts the sidecar again when it dies on its own (see restart.rs).
+    restart: RestartTracker,
+    // Set when the app is closing, so nothing starts a sidecar after its shutdown ran.
+    exiting: bool,
 }
 
 #[derive(Default)]
@@ -106,7 +121,9 @@ fn stop_backend_sidecar(state: State<'_, BackendManager>) -> BackendRuntimeInfo 
 #[tauri::command]
 fn restart_backend_sidecar(app: AppHandle, state: State<'_, BackendManager>) -> BackendRuntimeInfo {
     let port = {
-        let inner = state.inner.lock().expect("backend lock poisoned");
+        let mut inner = state.inner.lock().expect("backend lock poisoned");
+        // The user asked for it: count automatic restarts from zero again.
+        inner.restart.reset();
         inner.info.port
     };
     state.shutdown();
@@ -380,10 +397,15 @@ pub fn run() {
             // can't service events for up to ~15s (runtime extraction +
             // Python startup + port-wait), which macOS surfaces as the
             // spinning beachball and looks like a crash.
+            //
+            // The same thread then watches the sidecar and starts it again
+            // when it dies on its own (B1410), so every restart forks from a
+            // thread that lives as long as the app (see spawn_sidecar_thread).
             let bootstrap_handle = app.handle().clone();
             spawn_sidecar_thread(move || {
                 let state = bootstrap_handle.state::<BackendManager>();
                 state.bootstrap(&bootstrap_handle);
+                state.watch(&bootstrap_handle);
             });
             Ok(())
         })

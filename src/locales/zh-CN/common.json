@@ -1586,7 +1586,18 @@
   "statusBanners": {
     "backendOffline": {
       "title": "后端没有响应。",
-      "detail": "你看到的内容可能已过时，在后端恢复之前操作会失败。应用会自动重新连接。"
+      "detail": "你看到的内容可能已过时，在后端恢复之前操作会失败。应用会自动重新连接。",
+      "restartingTitle": null,
+      "gaveUpTitle": null,
+      "gaveUpDetail": null,
+      "recentExits": null,
+      "stoppedTitle": null,
+      "stoppedDetail": null,
+      "unresponsiveDetail": null,
+      "waitingDetail": null,
+      "restart": null,
+      "reason": null,
+      "logPath": null
     }
   },
   "secretMask": {

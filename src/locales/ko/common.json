@@ -1586,7 +1586,18 @@
   "statusBanners": {
     "backendOffline": {
       "title": "백엔드가 응답하지 않습니다.",
-      "detail": "화면에 보이는 내용이 최신이 아닐 수 있으며, 백엔드가 돌아올 때까지 작업이 실패합니다. 앱이 자동으로 다시 연결합니다."
+      "detail": "화면에 보이는 내용이 최신이 아닐 수 있으며, 백엔드가 돌아올 때까지 작업이 실패합니다. 앱이 자동으로 다시 연결합니다.",
+      "restartingTitle": null,
+      "gaveUpTitle": null,
+      "gaveUpDetail": null,
+      "recentExits": null,
+      "stoppedTitle": null,
+      "stoppedDetail": null,
+      "unresponsiveDetail": null,
+      "waitingDetail": null,
+      "restart": null,
+      "reason": null,
+      "logPath": null
     }
   },
   "secretMask": {

@@ -1586,7 +1586,18 @@
   "statusBanners": {
     "backendOffline": {
       "title": "後端沒有回應。",
-      "detail": "您看到的內容可能已過時，在後端恢復之前操作會失敗。應用程式會自動重新連線。"
+      "detail": "您看到的內容可能已過時，在後端恢復之前操作會失敗。應用程式會自動重新連線。",
+      "restartingTitle": null,
+      "gaveUpTitle": null,
+      "gaveUpDetail": null,
+      "recentExits": null,
+      "stoppedTitle": null,
+      "stoppedDetail": null,
+      "unresponsiveDetail": null,
+      "waitingDetail": null,
+      "restart": null,
+      "reason": null,
+      "logPath": null
     }
   },
   "secretMask": {

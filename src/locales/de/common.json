@@ -1586,7 +1586,18 @@
   "statusBanners": {
     "backendOffline": {
       "title": "Das Backend antwortet nicht.",
-      "detail": "Was du siehst, ist möglicherweise veraltet, und Aktionen schlagen fehl, bis es wieder da ist. Die App verbindet sich von selbst neu."
+      "detail": "Was du siehst, ist möglicherweise veraltet, und Aktionen schlagen fehl, bis es wieder da ist. Die App verbindet sich von selbst neu.",
+      "restartingTitle": null,
+      "gaveUpTitle": null,
+      "gaveUpDetail": null,
+      "recentExits": null,
+      "stoppedTitle": null,
+      "stoppedDetail": null,
+      "unresponsiveDetail": null,
+      "waitingDetail": null,
+      "restart": null,
+      "reason": null,
+      "logPath": null
     }
   },
   "secretMask": {

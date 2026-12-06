@@ -1602,7 +1602,8 @@
     "limitVram": "显存",
     "limitRam": "可用 RAM",
     "overLimit": "这次启动所需的内存超过了{label}允许的范围，因此无法按当前设置启动。",
-    "overFree": "超过了当前的空闲内存。仍可启动，但其他应用会被移出 RAM，可能会用到交换。建议先关闭一些应用。"
+    "overFree": "超过了当前的空闲内存。仍可启动，但其他应用会被移出 RAM，可能会用到交换。建议先关闭一些应用。",
+    "inSystemRam": "另有 {value} GB 留在系统内存中。"
   },
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",

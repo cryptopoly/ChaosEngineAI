@@ -205,6 +205,7 @@ def _moe_offload_preview(host: dict[str, Any], cache_gb: float) -> dict[str, Any
     free_gpu = cuda_free_vram_gb()
     auto = auto_cpu_layers(layout, cache_gb * 1024 ** 3, free_gpu - GPU_MARGIN_GB) if free_gpu is not None else None
     parts = split(layout, cache_gb * 1024 ** 3, auto or 0)
+    none_moved = split(layout, cache_gb * 1024 ** 3, 0)
     return {
         "blocks": parts["blocks"],
         "moeLayers": parts["moeLayers"],
@@ -213,6 +214,11 @@ def _moe_offload_preview(host: dict[str, Any], cache_gb: float) -> dict[str, Any
         "gpuGb": round(parts["gpuGb"], 1),
         "ramGb": round(parts["ramGb"], 1),
         "freeGpuGb": free_gpu,
+        # The split for any other layer count, so the memory bar follows the slider without a new request: the
+        # card part with every expert on the GPU, what stays in RAM then, and the experts each block moves.
+        "allGpuGb": round(none_moved["gpuGb"], 2),
+        "hostGb": round(none_moved["ramGb"], 2),
+        "expertGbByLayer": [round(size / 1024 ** 3, 3) for size in layout.expert_bytes_by_layer],
     }
 
 

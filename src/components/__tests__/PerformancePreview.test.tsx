@@ -66,4 +66,29 @@ describe("PerformancePreview memory bar", () => {
     expect(html).toContain("In use now 4.0 GB");
     expect(html).toContain("Card memory 24.0 GB");
   });
+
+  describe("a mixture of experts larger than the card", () => {
+    // A 36 GB mixture of experts on a 24 GB card: about 22 GB on the card with 15 blocks' experts in RAM.
+    const offload = {
+      blocks: 40, moeLayers: 40, expertGb: 32, autoCpuLayers: 15, gpuGb: 22, ramGb: 12.4, freeGpuGb: 23.3,
+      allGpuGb: 34, hostGb: 0.4, expertGbByLayer: Array.from({ length: 40 }, () => 0.8),
+    };
+    const moe = (props: Record<string, unknown> = {}) => withMemory(
+      { optimizedCacheGb: 0.2, moeOffload: offload, memory: { kind: "vram", limitGb: 24, totalGb: 24, freeGb: 23.3 } },
+      { actualDiskSizeGb: 36, ...props },
+    );
+
+    it("counts only the card's share on Automatic, so it does not say the launch cannot start", () => {
+      const html = moe();
+      expect(html).toContain("Model 21.8 GB");
+      expect(html).toContain("Needs 22.0 GB.");
+      expect(html).toContain("12.4 GB more stays in system RAM.");
+      expect(html).not.toContain("will not start as set");
+    });
+
+    it("follows the expert count chosen on the slider", () => {
+      expect(moe({ moeCpuLayers: 20 })).toContain("Needs 18.0 GB.");
+      expect(moe({ moeCpuLayers: 0 })).toContain("will not start as set");
+    });
+  });
 });

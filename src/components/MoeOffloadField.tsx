@@ -17,6 +17,17 @@ export function moeCpuLayersForLoad(
   return settings.moeCpuLayersFor === modelRef ? settings.moeCpuLayers : null;
 }
 
+/** GPU and system-RAM GB of the launch with ``layers`` blocks' experts in RAM; null is Automatic, the count the
+ * engine picks to fit the card's free memory now. */
+export function moeSplitFor(offload: MoeOffloadPreview, layers: number | null): { gpuGb: number; ramGb: number } {
+  const byLayer = offload.expertGbByLayer;
+  if (layers === null || !byLayer || offload.allGpuGb == null || offload.hostGb == null) {
+    return { gpuGb: offload.gpuGb, ramGb: offload.ramGb };
+  }
+  const moved = byLayer.slice(0, Math.max(0, layers)).reduce((sum, size) => sum + size, 0);
+  return { gpuGb: offload.allGpuGb - moved, ramGb: offload.hostGb + moved };
+}
+
 export function MoeOffloadField(props: {
   offload: MoeOffloadPreview;
   modelRef: string;
@@ -48,7 +59,7 @@ export function MoeOffloadField(props: {
         step={1}
         ticks={[
           { value: AUTO, label: t("moeOffload.autoShort", { defaultValue: "Auto" }) },
-          { value: 0, label: "0" },
+          { value: 0, label: "0", minor: true },
           { value: half, label: String(half) },
           { value: total, label: String(total) },
         ]}

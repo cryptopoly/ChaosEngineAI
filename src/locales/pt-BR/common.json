@@ -1602,7 +1602,8 @@
     "limitVram": "Memória da placa",
     "limitRam": "RAM utilizável",
     "overLimit": "Esta execução precisa de mais do que o permitido por “{label}”, então não vai iniciar como está configurada.",
-    "overFree": "Mais do que a memória livre agora. Pode iniciar, mas outros apps serão tirados da RAM e o computador pode usar o disco como memória. Fechar apps antes ajuda."
+    "overFree": "Mais do que a memória livre agora. Pode iniciar, mas outros apps serão tirados da RAM e o computador pode usar o disco como memória. Fechar apps antes ajuda.",
+    "inSystemRam": "Outros {value} GB ficam na RAM do sistema."
   },
   "updater": {
     "noUpdatesMessage": "Você está na versão mais recente do ChaosEngineAI.",

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { PreviewMetrics } from "../types";
 import { MemoryBar } from "./MemoryBar";
+import { moeSplitFor } from "./MoeOffloadField";
 import { ProgressRow } from "./ProgressRow";
 import { getCacheFitStatus } from "../utils/cache";
 import type { TFunction } from "i18next";
@@ -22,6 +23,9 @@ interface PerformancePreviewProps {
   /** Cache the engine really holds when it is more than the standard estimate (TensorFold keeps its own caches).
    * Drives the fit verdict and the memory bar, so "Fits easily" is never shown for a launch that will not fit. */
   fitCacheGb?: number;
+  /** Blocks whose experts stay in system RAM for a mixture-of-experts GGUF on an NVIDIA card; null or omitted is
+   * Automatic. The memory bar then shows the part on the card, not the whole file. */
+  moeCpuLayers?: number | null;
 }
 
 function fmt(value: number, digits = 1): string {
@@ -35,7 +39,7 @@ function getSpeedLabel(tokS: number, t: TFunction): { label: string; className: 
   return { label: t("performancePreview.speedVeryFast", { defaultValue: "Very fast" }), className: "perf-preview__speed-label--fast" };
 }
 
-export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, gpuVramTotalGb, compact, actualDiskSizeGb, fitCacheGb }: PerformancePreviewProps) {
+export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, gpuVramTotalGb, compact, actualDiskSizeGb, fitCacheGb, moeCpuLayers = null }: PerformancePreviewProps) {
   const { t } = useTranslation("common");
   const diskGb = actualDiskSizeGb ?? preview.diskSizeGb;
   const heldCacheGb = fitCacheGb ?? preview.optimizedCacheGb;
@@ -49,6 +53,10 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
   const memoryUsedNow = onCard
     ? Math.max(0, (preview.memory?.totalGb ?? 0) - (preview.memory?.freeGb ?? preview.memory?.totalGb ?? 0))
     : Math.max(0, totalMemoryGb - availableMemoryGb);
+  // A mixture of experts keeps some experts in system RAM when the whole file does not fit the card (FU-550), so
+  // the card holds only its share: the bar said "will not start" for a 33 GB model that loads on a 24 GB card.
+  const cardSplit = onCard && preview.moeOffload ? moeSplitFor(preview.moeOffload, moeCpuLayers) : null;
+  const barWeightsGb = cardSplit ? Math.max(0, cardSplit.gpuGb - preview.optimizedCacheGb) : diskGb;
   const speedLabel = getSpeedLabel(preview.estimatedTokS, t);
   const speedMeasured = preview.speedSource === "measured";
   const speedTitle = speedMeasured
@@ -221,9 +229,10 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
       <MemoryBar
         totalGb={memoryBase}
         usedNowGb={memoryUsedNow}
-        weightsGb={diskGb}
+        weightsGb={barWeightsGb}
         cacheGb={heldCacheGb}
         budget={preview.memory}
+        hostGb={cardSplit?.ramGb}
       />
     </div>
   );

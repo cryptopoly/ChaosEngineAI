@@ -6269,10 +6269,24 @@ select.text-input {
 
 /* --- Slider Controls --- */
 
+/* Two sliders a row where each still gets 240 px, else one. The experts-in-RAM field (with its explanation) and the
+   notes take a whole row; `dense` fills the gap that leaves with the next slider. */
 .slider-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc((100% - 20px) / 2))), 1fr));
+  grid-auto-flow: row dense;
+  gap: 12px 20px;
+  align-items: start;
+}
+
+.slider-grid > .moe-offload-field,
+.slider-grid > .perf-preview__advice {
+  grid-column: 1 / -1;
+}
+
+/* At half width a minor tick label (Max tokens 2K, Context 32K on a 1M window) runs into its neighbour. */
+.slider-grid .slider-tick--minor {
+  visibility: hidden;
 }
 
 .slider-field {

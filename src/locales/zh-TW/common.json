@@ -1602,7 +1602,8 @@
     "limitVram": "顯示卡記憶體",
     "limitRam": "可用 RAM",
     "overLimit": "這次啟動所需的記憶體超過了{label}允許的範圍，因此無法照目前的設定啟動。",
-    "overFree": "超過了目前的可用記憶體。仍可啟動，但其他應用程式會被移出 RAM，可能會用到交換。建議先關閉一些應用程式。"
+    "overFree": "超過了目前的可用記憶體。仍可啟動，但其他應用程式會被移出 RAM，可能會用到交換。建議先關閉一些應用程式。",
+    "inSystemRam": "另有 {value} GB 留在系統記憶體中。"
   },
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",

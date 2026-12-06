@@ -289,6 +289,11 @@ class MemoryCheckTests(unittest.TestCase):
         with mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=12.0):
             preview = _moe_offload_preview({"cuda": True, "layout": qwen36_layout()}, QWEN_CACHE_8K / GIB)
         self.assertEqual((preview["blocks"], preview["autoCpuLayers"]), (40, 21))
+        # The per-block sizes give the same split as the automatic choice, so the window can size any count.
+        moved = sum(preview["expertGbByLayer"][:21])
+        self.assertEqual(len(preview["expertGbByLayer"]), 40)
+        self.assertAlmostEqual(preview["allGpuGb"] - moved, preview["gpuGb"], delta=0.06)
+        self.assertAlmostEqual(preview["hostGb"] + moved, preview["ramGb"], delta=0.06)
         self.assertIsNone(_moe_offload_preview({"cuda": False, "layout": qwen36_layout()}, 0.1))
         dense = GgufLayout(total_bytes=GIB, gpu_bytes=GIB, host_bytes=0, vocab=1000, tied_output=False)
         self.assertIsNone(_moe_offload_preview({"cuda": True, "layout": dense}, 0.1))

@@ -74,4 +74,9 @@ export interface MoeOffloadPreview {
   gpuGb: number;
   ramGb: number;
   freeGpuGb: number | null;
+  /** The card part with every expert on the GPU, what stays in RAM then, and the experts each block moves: the
+   * split for any layer count. Absent from older backends. */
+  allGpuGb?: number;
+  hostGb?: number;
+  expertGbByLayer?: number[];
 }

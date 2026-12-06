@@ -9,6 +9,7 @@ import type { LaunchPreferences, PreviewMetrics, StrategyInstallLog } from "../t
 import type { MtplxJobState, TensorfoldExtra, TensorfoldJobState } from "../api";
 import { tensorfoldContextFit, tensorfoldEngaged, TENSORFOLD_CACHE_FACTOR, type TensorfoldLaunchInfo } from "./tensorfoldSupport";
 import { PerformancePreview } from "./PerformancePreview";
+import { moeCpuLayersForLoad } from "./MoeOffloadField";
 import { isMtpGgufRepo, isStrategyCompatible, resolveDflashSupport } from "./runtimeSupport";
 import { LAUNCH_PRESETS, activePresetId, type CacheStrategyOption, type DFlashInfo } from "./runtimeControlsData";
 import { CacheStrategyCards } from "./CacheStrategyCards";
@@ -424,6 +425,7 @@ export function RuntimeControls({
           actualDiskSizeGb={diskSizeGb}
           compact={compact}
           fitCacheGb={tensorfoldRuns ? tensorfoldCacheGb : undefined}
+          moeCpuLayers={showMoeOffload && selectedModelRef ? moeCpuLayersForLoad(settings, selectedModelRef) : null}
         />
       ) : null}
       {showPreview && tensorfoldRuns ? (

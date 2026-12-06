@@ -1602,7 +1602,8 @@
     "limitVram": null,
     "limitRam": null,
     "overLimit": null,
-    "overFree": null
+    "overFree": null,
+    "inSystemRam": null
   },
   "updater": {
     "noUpdatesMessage": null,

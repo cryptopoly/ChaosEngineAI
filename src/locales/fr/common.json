@@ -1602,7 +1602,8 @@
     "limitVram": "Mémoire de la carte",
     "limitRam": "RAM utilisable",
     "overLimit": "Ce lancement demande plus de mémoire que la limite autorisée ({label}), il ne démarrera donc pas avec ces réglages.",
-    "overFree": "Plus que la mémoire libre actuellement. Le lancement est possible, mais d'autres applications seront sorties de la RAM et le système pourra utiliser le swap. Fermer d'abord des applications aide."
+    "overFree": "Plus que la mémoire libre actuellement. Le lancement est possible, mais d'autres applications seront sorties de la RAM et le système pourra utiliser le swap. Fermer d'abord des applications aide.",
+    "inSystemRam": "{value} Go de plus restent en mémoire système."
   },
   "updater": {
     "noUpdatesMessage": "Vous utilisez la dernière version de ChaosEngineAI.",

@@ -96,7 +96,7 @@ export function formatContextK(tokens: number): string {
   return tokens >= 1024 ? `${(tokens / 1024).toFixed(0)}K` : String(tokens);
 }
 
-export function contextTicksFor(max: number): Array<{ value: number; label: string }> {
+export function contextTicksFor(max: number): Array<{ value: number; label: string; minor?: boolean }> {
   const fmt = (v: number) =>
     v >= 1_000_000 ? `${(v / 1_048_576).toFixed(0)}M` : v >= 1024 ? `${Math.round(v / 1024)}K` : String(v);
   let raw: number[];
@@ -107,11 +107,12 @@ export function contextTicksFor(max: number): Array<{ value: number; label: stri
   else if (max >= 2048) raw = [512, 1024, 2048, max];
   else raw = [256, max];
   const seen = new Set<number>();
-  const out: Array<{ value: number; label: string }> = [];
+  const out: Array<{ value: number; label: string; minor?: boolean }> = [];
   for (const v of raw) {
     if (v > max || seen.has(v)) continue;
     seen.add(v);
-    out.push({ value: v, label: fmt(v) });
+    // Within 5 % of the start (32K on a 1M window, 8K on 256K) a label runs into the first one on a narrow slider.
+    out.push(out.length === 1 && v / max < 0.05 ? { value: v, label: fmt(v), minor: true } : { value: v, label: fmt(v) });
   }
   return out;
 }

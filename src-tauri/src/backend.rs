@@ -15,7 +15,7 @@ use std::fs;
 use std::os::unix::process::CommandExt;
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
-use std::path::PathBuf;
+use std::path::Path;
 use std::process::{Command, ExitStatus, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -31,6 +31,7 @@ use crate::lease::{
     ManagedBackendLease,
 };
 use crate::orphans::cleanup_orphaned_backends;
+use crate::restart::{exit_reason, RestartState, WATCH_INTERVAL};
 use crate::probe::{
     fetch_backend_api_token, port_responding, probe_chaosengine_backend,
     request_backend_shutdown, wait_for_port,
@@ -45,7 +46,7 @@ use crate::settings::{
     saved_allow_remote_connections, saved_backend_port, saved_hf_cache_path,
     select_backend_port, selected_bind_host,
 };
-use crate::{BackendManager, BackendRuntimeInfo, BACKEND_POLL_INTERVAL, BACKEND_START_TIMEOUT,
+use crate::{BackendManager, BackendRuntimeInfo, ManagedBackend, BACKEND_POLL_INTERVAL, BACKEND_START_TIMEOUT,
     DEFAULT_BACKEND_PORT, open_log_file, read_log_tail};
 
 /// What the window shows when the sidecar is gone before it served requests.
@@ -54,6 +55,47 @@ fn exited_message(status: ExitStatus, log_tail: &str) -> String {
         format!("The backend sidecar exited with status {status}.")
     } else {
         format!("The backend sidecar exited with status {status}. {log_tail}")
+    }
+}
+
+/// Record that the sidecar exited: the window's crash note and, once per
+/// sidecar, the restart tracker (which schedules a restart or gives up).
+fn note_sidecar_exit(inner: &mut ManagedBackend, status: ExitStatus, now: Instant) {
+    inner.info.process_running = false;
+    inner.info.started = false;
+    let new_exit = !inner.restart.exit_noted();
+    let replace_note = inner.info.startup_error.is_none() || inner.startup_note_soft;
+    if !new_exit && !replace_note {
+        return;
+    }
+    let tail = inner
+        .info
+        .log_path
+        .as_ref()
+        .map(|path| read_log_tail(Path::new(path)))
+        .unwrap_or_default();
+    if replace_note {
+        inner.startup_note_soft = false;
+        inner.info.startup_error = Some(exited_message(status, &tail));
+    }
+    if new_exit {
+        let state = inner.restart.on_exit(now, exit_reason(status, &tail));
+        let note = match state {
+            RestartState::Scheduled => Some("starting it again"),
+            RestartState::GaveUp => Some("it died too often within a minute, so it is not started again"),
+            _ => None,
+        };
+        if let Some(note) = note {
+            append_log_note(inner, &format!("The backend exited ({status}); {note}."));
+        }
+    }
+}
+
+/// A line from the shell in the backend log, so the Diagnostics log shows why the backend restarted.
+fn append_log_note(inner: &ManagedBackend, message: &str) {
+    use std::io::Write;
+    if let Some(mut file) = inner.info.log_path.as_ref().and_then(|path| open_log_file(Path::new(path))) {
+        let _ = writeln!(file, "[ChaosEngineAI shell] {message}");
     }
 }
 
@@ -71,7 +113,7 @@ impl BackendManager {
 
         {
             let mut inner = self.inner.lock().expect("backend lock poisoned");
-            if inner.child.is_some() {
+            if inner.child.is_some() || inner.exiting {
                 return;
             }
 
@@ -206,7 +248,7 @@ impl BackendManager {
                 // HF appends `hub` to HF_HOME. When the chosen folder already
                 // holds `models--*` repos and has no `hub` folder, it is the
                 // hub itself, so point the hub cache at it directly.
-                let home_path = std::path::Path::new(&hf_home);
+                let home_path = Path::new(&hf_home);
                 if !home_path.join("hub").is_dir() {
                     let holds_repos = std::fs::read_dir(home_path)
                         .map(|entries| {
@@ -357,6 +399,7 @@ impl BackendManager {
         inner.info.started = started;
         if started {
             inner.info.api_token = fetch_backend_api_token(port);
+            inner.restart.on_served();
             return;
         }
 
@@ -392,25 +435,17 @@ impl BackendManager {
 
     pub(crate) fn runtime_info(&self) -> BackendRuntimeInfo {
         let mut inner = self.inner.lock().expect("backend lock poisoned");
-        let log_path = inner.info.log_path.clone().map(PathBuf::from);
+        let now = Instant::now();
 
         if let Some(child) = inner.child.as_mut() {
             match child.try_wait() {
-                Ok(Some(status)) => {
-                    inner.info.process_running = false;
-                    inner.info.started = false;
-                    if inner.info.startup_error.is_none() || inner.startup_note_soft {
-                        let tail = log_path
-                            .as_ref()
-                            .map(|path| read_log_tail(path))
-                            .unwrap_or_default();
-                        inner.startup_note_soft = false;
-                        inner.info.startup_error = Some(exited_message(status, &tail));
-                    }
-                }
+                Ok(Some(status)) => note_sidecar_exit(&mut inner, status, now),
                 Ok(None) => {
                     inner.info.process_running = true;
                     inner.info.started = port_responding(inner.info.port);
+                    if inner.info.started {
+                        inner.restart.on_served();
+                    }
                     if inner.info.started && inner.startup_note_soft {
                         inner.startup_note_soft = false;
                         inner.info.startup_error = None;
@@ -442,7 +477,83 @@ impl BackendManager {
             }
         }
 
+        inner.info.restart_state = inner.restart.state();
+        inner.info.restart_reason = inner.restart.reason().map(str::to_string);
+        inner.info.recent_exits = inner.restart.recent_exits(now) as u32;
         inner.info.clone()
+    }
+
+    /// Watch the sidecar for as long as the app runs and start it again when it
+    /// died on its own (B1410). Runs on the thread that started it: on Linux the
+    /// death signal follows the thread that forked the child, so restarts must
+    /// fork from a thread that never ends.
+    pub(crate) fn watch(&self, app: &AppHandle) {
+        loop {
+            thread::sleep(WATCH_INTERVAL);
+            if self.inner.lock().expect("backend lock poisoned").exiting {
+                return;
+            }
+            if self.restart_due(Instant::now()) {
+                self.restart_after_exit(app);
+            }
+        }
+    }
+
+    /// Look at the sidecar once: note an exit, notice a slow restart that now
+    /// answers, and say whether a scheduled restart is due.
+    fn restart_due(&self, now: Instant) -> bool {
+        let mut inner = self.inner.lock().expect("backend lock poisoned");
+        if inner.exiting {
+            return false;
+        }
+        let status = match inner.child.as_mut() {
+            Some(child) => child.try_wait(),
+            None => return false,
+        };
+        match status {
+            Ok(Some(status)) => note_sidecar_exit(&mut inner, status, now),
+            Ok(None) if inner.restart.state() == RestartState::Restarting => {
+                if port_responding(inner.info.port) {
+                    inner.info.started = true;
+                    inner.restart.on_served();
+                }
+            }
+            _ => {}
+        }
+        inner.restart.due(now)
+    }
+
+    fn restart_after_exit(&self, app: &AppHandle) {
+        {
+            let mut inner = self.inner.lock().expect("backend lock poisoned");
+            if inner.exiting || !inner.restart.due(Instant::now()) {
+                return;
+            }
+            inner.restart.begin_restart();
+            let attempt = inner.restart.recent_exits(Instant::now());
+            append_log_note(&inner, &format!("Starting the backend again (exit {attempt} in the last minute)."));
+            // The old sidecar is gone; bootstrap starts a new one only when no child is held.
+            inner.child = None;
+            inner.info.process_running = false;
+            inner.info.started = false;
+            // The new sidecar makes a new token.
+            inner.info.api_token = None;
+        }
+        self.bootstrap(app);
+        let mut inner = self.inner.lock().expect("backend lock poisoned");
+        // A user's Restart or Stop during this one has reset the tracker; leave it to them.
+        if inner.restart.state() != RestartState::Restarting {
+            return;
+        }
+        if inner.info.started {
+            inner.restart.on_served();
+        } else if inner.child.is_none() {
+            // Nothing was spawned (spawn failed, or no Python or workspace found).
+            let reason = inner.info.startup_error.clone();
+            inner.restart.give_up(reason);
+        }
+        // Otherwise the new sidecar is alive but slow, or died while starting:
+        // restart_due notices either on its next look.
     }
 
     /// Stop the backend on the user's request (Stop or Restart backend): the sidecar this app spawned, or, when
@@ -454,6 +565,7 @@ impl BackendManager {
     /// Stop on app exit: only a sidecar this app spawned. A backend this app attached to belongs to another
     /// copy of the app (or a backend started by hand), so closing this window must leave it running.
     pub(crate) fn shutdown_on_exit(&self) {
+        self.inner.lock().expect("backend lock poisoned").exiting = true;
         self.stop_backend(false);
     }
 
@@ -468,6 +580,8 @@ impl BackendManager {
         inner.info.started = false;
         inner.info.startup_error = None;
         inner.startup_note_soft = false;
+        // A stopped backend stays stopped: only the user starts it again.
+        inner.restart.disarm();
         // The Python sidecar generates a fresh API token on each startup.
         // Wipe our cached copy now so the next runtime_info call re-fetches
         // instead of handing the frontend a token that no longer unlocks
@@ -566,6 +680,103 @@ mod exit_tests {
             Err(ref error) if error.kind() == std::io::ErrorKind::WouldBlock
         ));
         assert!(!manager.inner.lock().expect("lock").info.started);
+    }
+}
+
+#[cfg(test)]
+mod restart_watch_tests {
+    use super::*;
+    use crate::restart::RESTART_GRACE;
+    use std::process::Child;
+    use std::sync::Mutex;
+
+    fn exited_child() -> Child {
+        let mut command = if cfg!(windows) { Command::new("cmd") } else { Command::new("sh") };
+        if cfg!(windows) {
+            command.args(["/C", "exit 1"]);
+        } else {
+            command.args(["-c", "exit 1"]);
+        }
+        let mut child = command.spawn().expect("spawn a shell");
+        child.wait().expect("wait for the shell");
+        child
+    }
+
+    /// A manager whose sidecar answered once and has now exited.
+    fn served_then_exited() -> BackendManager {
+        let mut inner = ManagedBackend::default();
+        inner.info.managed_by_tauri = true;
+        inner.info.launcher_mode = "embedded".to_string();
+        inner.restart.on_served();
+        inner.child = Some(exited_child());
+        BackendManager { inner: Mutex::new(inner) }
+    }
+
+    #[test]
+    fn a_sidecar_that_died_is_restarted_after_the_grace_period() {
+        let manager = served_then_exited();
+        let at = Instant::now();
+        assert!(!manager.restart_due(at), "restarted before the grace period");
+        assert!(manager.restart_due(at + RESTART_GRACE));
+        let info = manager.runtime_info();
+        assert_eq!(info.restart_state, RestartState::Scheduled);
+        assert!(!info.process_running);
+        assert_eq!(info.recent_exits, 1);
+        assert!(info.restart_reason.is_some_and(|reason| reason.contains('1')));
+    }
+
+    #[test]
+    fn the_window_learns_of_the_death_before_the_watchdog_looks() {
+        let manager = served_then_exited();
+        assert_eq!(manager.runtime_info().restart_state, RestartState::Scheduled);
+    }
+
+    #[test]
+    fn a_stopped_sidecar_is_not_restarted() {
+        let manager = served_then_exited();
+        manager.shutdown();
+        let later = Instant::now() + RESTART_GRACE * 2;
+        assert!(!manager.restart_due(later));
+        assert_eq!(manager.runtime_info().restart_state, RestartState::Idle);
+    }
+
+    #[test]
+    fn nothing_is_restarted_once_the_app_is_closing() {
+        let manager = served_then_exited();
+        manager.inner.lock().expect("lock").exiting = true;
+        assert!(!manager.restart_due(Instant::now() + RESTART_GRACE * 2));
+    }
+
+    #[test]
+    fn an_attached_backend_is_never_restarted() {
+        let mut inner = ManagedBackend::default();
+        inner.info.managed_by_tauri = true;
+        inner.info.launcher_mode = "attached".to_string();
+        inner.restart.on_served();
+        let manager = BackendManager { inner: Mutex::new(inner) };
+        assert!(!manager.restart_due(Instant::now() + RESTART_GRACE * 2));
+    }
+
+    #[test]
+    fn the_third_death_in_a_minute_is_not_restarted() {
+        let manager = served_then_exited();
+        let start = Instant::now();
+        for (n, offset) in [0u64, 10, 20].into_iter().enumerate() {
+            let at = start + Duration::from_secs(offset);
+            if n > 0 {
+                let mut inner = manager.inner.lock().expect("lock");
+                // What restart_after_exit and a served sidecar do between deaths.
+                inner.restart.begin_restart();
+                inner.restart.on_served();
+                inner.child = Some(exited_child());
+            }
+            // The first look notes the exit; the restart is due a grace period later.
+            assert!(!manager.restart_due(at));
+            let due = manager.restart_due(at + RESTART_GRACE);
+            assert_eq!(due, n < 2, "death {}", n + 1);
+        }
+        let info = manager.runtime_info();
+        assert_eq!(info.restart_state, RestartState::GaveUp);
     }
 }
 

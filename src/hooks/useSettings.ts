@@ -58,6 +58,7 @@ export function useSettings(
     modelPath: null as string | null,
     modelRepo: null as string | null,
     weightsGb: null as number | null,
+    speculative: emptyLaunchPreferences.speculativeDecoding,
   });
   const [dataDirRestartPrompt, setDataDirRestartPrompt] = useState<DataDirRestartPrompt | null>(null);
   const [newDirectoryLabel, setNewDirectoryLabel] = useState("");
@@ -180,7 +181,8 @@ export function useSettings(
         current.bits === launchSettings.cacheBits &&
         current.fp16Layers === launchSettings.fp16Layers &&
         current.contextTokens === launchSettings.contextTokens &&
-        current.strategy === launchSettings.cacheStrategy
+        current.strategy === launchSettings.cacheStrategy &&
+        current.speculative === launchSettings.speculativeDecoding
       ) return current;
       return {
         ...current,
@@ -188,9 +190,10 @@ export function useSettings(
         fp16Layers: launchSettings.fp16Layers,
         contextTokens: launchSettings.contextTokens,
         strategy: launchSettings.cacheStrategy,
+        speculative: launchSettings.speculativeDecoding,
       };
     });
-  }, [launchSettings.contextTokens, launchSettings.fp16Layers, launchSettings.cacheBits, launchSettings.cacheStrategy]);
+  }, [launchSettings.contextTokens, launchSettings.fp16Layers, launchSettings.cacheBits, launchSettings.cacheStrategy, launchSettings.speculativeDecoding]);
 
   // Sync settings draft model directories
   useEffect(() => {

@@ -138,14 +138,16 @@
     "fitsEasily": "Fits easily",
     "tightFit": "Tight fit",
     "contextMayNotFit": "Full context may not fit",
-    "vramWontFit": "Cache won't fit GPU"
+    "vramWontFit": "Cache won't fit GPU",
+    "cardWontFit": "Too big for the card"
   },
   "cacheAdvice": {
     "modelExceedsRam": "Model weights alone exceed estimated usable RAM. Pick a smaller model or a more aggressive quantisation.",
     "nativeF16TooBig": "The model can load, but a full native f16 cache at this context may exceed system RAM as the thread fills. Lower context, or pick a compressed strategy.",
     "compressedTooBig": "The model can load, but the selected context cache may exceed system RAM as the thread fills. Lower context or reduce FP16 layers.",
     "vramNativeF16": "A full native f16 KV cache at this context is ~{cacheGb} GB, larger than the {vramGb} GB of GPU VRAM available. llama.cpp will spill to system RAM (slow PCIe transfers per token) or fail to allocate. Lower context, drop FP16 layers, or pick the TurboQuant memory saver so the cache fits in VRAM.",
-    "vramSelected": "The selected KV cache at this context is ~{cacheGb} GB, larger than the {vramGb} GB of GPU VRAM available. llama.cpp will spill to system RAM (slow PCIe transfers per token) or fail to allocate. Lower context, drop FP16 layers, or pick the TurboQuant memory saver so the cache fits in VRAM."
+    "vramSelected": "The selected KV cache at this context is ~{cacheGb} GB, larger than the {vramGb} GB of GPU VRAM available. llama.cpp will spill to system RAM (slow PCIe transfers per token) or fail to allocate. Lower context, drop FP16 layers, or pick the TurboQuant memory saver so the cache fits in VRAM.",
+    "cardWontFit": "This launch needs about {needGb} GB on the {vramGb} GB card. Lower the context, pick a compressed cache or a smaller quantisation."
   },
   "tensorfold": {
     "tooltip": "TensorFold: exact speculative decoding. Drafts from the model's MTP head and/or a draft model are verified against the target model, so replies are identical to serial decoding — only faster.",

@@ -210,6 +210,11 @@ class EngineArgumentTests(unittest.TestCase):
             self.assertEqual(engine_mod._auto_cpu_moe_layers(self.gguf, 8192, ["--cache-type-k", "q8_0"]), 3)
         self.assertAlmostEqual(auto.call_args.args[2], 2.0e-6)
 
+    def test_auto_count_counts_the_drafter(self):
+        with mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=20.0),                 mock.patch("backend_service.helpers.moe_offload.auto_cpu_layers", return_value=2) as auto:
+            engine_mod._auto_cpu_moe_layers(self.gguf, 8192, [], draft_bytes=900 * MIB)
+        self.assertEqual(auto.call_args.args[0].draft_bytes, 900 * MIB)
+
     def test_build_command_adds_the_flags_and_reads_the_file_in(self):
         from backend_service.inference.base import BackendCapabilities
 
@@ -258,20 +263,37 @@ class EngineArgumentTests(unittest.TestCase):
 
 
 class MemoryCheckTests(unittest.TestCase):
-    def _verdict(self, *, free_gpu, free_ram):
+    def _verdict(self, *, free_gpu, free_ram, moe_cpu_layers=None):
         from backend_service.routes.cache import _memory_verdict
 
         return _memory_verdict(
             weights_gb=20.5, cache_gb=QWEN_CACHE_8K / GIB, context_tokens=8192, free_gb=free_ram, reclaimable_gb=0.0,
-            free_gpu_gb=free_gpu, layout=qwen36_layout(), arch_source="gguf",
+            free_gpu_gb=free_gpu, layout=qwen36_layout(), arch_source="gguf", moe_cpu_layers=moe_cpu_layers,
         )
+
+    def test_a_chosen_expert_count_is_judged_as_chosen(self):
+        auto = self._verdict(free_gpu=12.0, free_ram=40.0)
+        picked = self._verdict(free_gpu=12.0, free_ram=40.0, moe_cpu_layers=30)
+        self.assertEqual(picked["moeOffload"]["cpuMoeLayers"], 30)
+        self.assertLess(picked["neededGb"], auto["neededGb"])
+        self.assertGreater(picked["hostGb"], auto["hostGb"])
+        # Too few experts moved for the card: the load keeps the count, so the check warns instead of moving more.
+        few = self._verdict(free_gpu=12.0, free_ram=40.0, moe_cpu_layers=2)
+        self.assertEqual(few["verdict"], "may_not_fit")
+        self.assertEqual(few["moeOffload"]["cpuMoeLayers"], 2)
+        # Zero keeps every expert on the card.
+        none_moved = self._verdict(free_gpu=12.0, free_ram=40.0, moe_cpu_layers=0)
+        self.assertEqual(none_moved["verdict"], "may_not_fit")
+        self.assertNotIn("moeOffload", none_moved)
 
     def test_a_moe_that_does_not_fit_the_card_loads_with_offload_instead_of_a_warning(self):
         result = self._verdict(free_gpu=12.0, free_ram=40.0)
         self.assertEqual(result["verdict"], "tight")
         self.assertIsNone(result["message"])
         self.assertGreater(result["moeOffload"]["cpuMoeLayers"], 0)
-        self.assertLessEqual(result["neededGb"], 10.0)
+        # The card part fits the free memory less the engine's own 1 GB margin, where the load puts it.
+        self.assertLessEqual(result["neededGb"], 11.0)
+        self.assertGreater(result["neededGb"], 10.0)
 
     def test_without_the_ram_it_still_warns(self):
         result = self._verdict(free_gpu=12.0, free_ram=6.0)

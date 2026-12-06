@@ -350,6 +350,70 @@ def pick_model_gguf(directory: Path, model_files: list[Path]) -> Path:
     return chosen
 
 
+def mmproj_for(model_gguf_path: str | None) -> str | None:
+    """Locate the mmproj projector sibling for a vision-capable GGUF.
+
+    Vision support in llama.cpp is gated by the `--mmproj` flag; the
+    projector lives as a separate `*mmproj*.gguf` file alongside the
+    main weights in the same repo directory. We deliberately scan ONLY
+    the main GGUF's own directory — earlier revisions walked sibling
+    subdirectories and the grandparent, which under a flat layout like
+    `~/AI_Models/<org>/<repo>/` picked up the mmproj of an unrelated
+    neighbouring model and crashed llama-server with an n_embd
+    mismatch. Returns None for text-only models (no mmproj present).
+    """
+    if not model_gguf_path:
+        return None
+    main_path = Path(model_gguf_path)
+    if not main_path.exists():
+        return None
+
+    parent = main_path.parent
+    if not parent.is_dir():
+        return None
+
+    # A model in a subfolder of a Hugging Face snapshot (Inkling 2 Mini's ``Mainline_Support/``, FU-540) may keep
+    # its projector at the snapshot root. The snapshot is one repo, so its root is still never a neighbour's.
+    folders = [parent]
+    if parent.parent.parent.name == "snapshots" and parent.parent.parent.parent.name.startswith("models--"):
+        folders.append(parent.parent)
+    candidates: list[Path] = []
+    for folder in folders:
+        try:
+            for entry in folder.iterdir():
+                if (
+                    entry.is_file()
+                    and entry != main_path
+                    and entry.suffix.lower() == ".gguf"
+                    and "mmproj" in entry.name.lower()
+                ):
+                    candidates.append(entry)
+        except OSError:
+            return None
+        if candidates:
+            break
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda f: f.stat().st_size, reverse=True)
+    return str(candidates[0])
+
+
+def model_gguf_in(directory: Path) -> Path | None:
+    """The GGUF llama.cpp loads from ``directory``: the catalog pin when it is on disk, else the largest model file
+    (its first shard when split). Projectors and spec-dec sidecars are never the model. The loader and every memory
+    estimate use this, so an estimate sizes the file that loads, not the alphabetically first quant or an ``mtp-``
+    sidecar."""
+    try:
+        files = [f for f in directory.rglob("*.gguf") if not is_aux_gguf(f.name)]
+        if not files:
+            return None
+        files.sort(key=lambda f: f.stat().st_size, reverse=True)
+        return pick_model_gguf(directory, files)
+    except OSError:
+        return None
+
+
 def gguf_load_bytes(directory: Path) -> int | None:
     """Bytes of the GGUF llama.cpp would load from ``directory`` (all shards), or None.
 
@@ -357,11 +421,9 @@ def gguf_load_bytes(directory: Path) -> int | None:
     on disk), but one file loads, so memory estimates must use that file.
     """
     try:
-        files = [f for f in directory.rglob("*.gguf") if not is_aux_gguf(f.name)]
-        if not files:
+        chosen = model_gguf_in(directory)
+        if chosen is None:
             return None
-        files.sort(key=lambda f: f.stat().st_size, reverse=True)
-        chosen = pick_model_gguf(directory, files)
         total = chosen.stat().st_size
         match = _SHARD_RE.search(chosen.name)
         if match:

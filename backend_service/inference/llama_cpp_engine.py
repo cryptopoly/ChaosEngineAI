@@ -375,52 +375,11 @@ def _draft_acceptance(timings: Any, log_text: str | None) -> float | None:
 
 
 def _resolve_mmproj_path(model_gguf_path: str | None) -> str | None:
-    """Locate the mmproj projector sibling for a vision-capable GGUF.
+    """The projector llama-server is given with ``--mmproj`` (``helpers.text_gguf.mmproj_for``, shared with the
+    memory estimates so they count the file that loads)."""
+    from backend_service.helpers.text_gguf import mmproj_for
 
-    Vision support in llama.cpp is gated by the `--mmproj` flag; the
-    projector lives as a separate `*mmproj*.gguf` file alongside the
-    main weights in the same repo directory. We deliberately scan ONLY
-    the main GGUF's own directory — earlier revisions walked sibling
-    subdirectories and the grandparent, which under a flat layout like
-    `~/AI_Models/<org>/<repo>/` picked up the mmproj of an unrelated
-    neighbouring model and crashed llama-server with an n_embd
-    mismatch. Returns None for text-only models (no mmproj present).
-    """
-    if not model_gguf_path:
-        return None
-    main_path = Path(model_gguf_path)
-    if not main_path.exists():
-        return None
-
-    parent = main_path.parent
-    if not parent.is_dir():
-        return None
-
-    # A model in a subfolder of a Hugging Face snapshot (Inkling 2 Mini's ``Mainline_Support/``, FU-540) may keep
-    # its projector at the snapshot root. The snapshot is one repo, so its root is still never a neighbour's.
-    folders = [parent]
-    if parent.parent.parent.name == "snapshots" and parent.parent.parent.parent.name.startswith("models--"):
-        folders.append(parent.parent)
-    candidates: list[Path] = []
-    for folder in folders:
-        try:
-            for entry in folder.iterdir():
-                if (
-                    entry.is_file()
-                    and entry != main_path
-                    and entry.suffix.lower() == ".gguf"
-                    and "mmproj" in entry.name.lower()
-                ):
-                    candidates.append(entry)
-        except OSError:
-            return None
-        if candidates:
-            break
-
-    if not candidates:
-        return None
-    candidates.sort(key=lambda f: f.stat().st_size, reverse=True)
-    return str(candidates[0])
+    return mmproj_for(model_gguf_path)
 
 
 def _speculative_args(
@@ -535,9 +494,11 @@ def _discrete_cuda_host() -> bool:
     return hardware.kind == "cuda" and not hardware.unified
 
 
-def _auto_cpu_moe_layers(gguf: str, context_tokens: int, cache_flags: list[str]) -> int | None:
+def _auto_cpu_moe_layers(gguf: str, context_tokens: int, cache_flags: list[str], draft_bytes: int = 0) -> int | None:
     """Blocks whose experts must stay in system RAM for this GGUF to fit the card's free memory now, or None when
-    nothing has to move (a dense model, it fits, or the card cannot be read)."""
+    nothing has to move (a dense model, it fits, or the card cannot be read). ``draft_bytes`` is the speculative
+    drafter loaded beside it: without it Qwen4-35B-A3B with its MTP sidecar kept every expert on the card and
+    left 0.6 GB free where the launch dialog had moved two blocks to keep the 1 GB margin."""
     from backend_service.helpers.chat_memory import LLAMA_CACHE_BITS
     from backend_service.helpers.gguf_layout import gguf_layout
     from backend_service.helpers.memory_gate import cuda_free_vram_gb
@@ -547,6 +508,10 @@ def _auto_cpu_moe_layers(gguf: str, context_tokens: int, cache_flags: list[str])
     layout = gguf_layout(gguf)
     if not is_moe(layout):
         return None
+    if draft_bytes:
+        from dataclasses import replace
+
+        layout = replace(layout, draft_bytes=draft_bytes)
     free_gb = cuda_free_vram_gb()
     if free_gb is None:
         return None
@@ -568,6 +533,7 @@ def _expert_offload_args(
     gguf: str | None,
     context_tokens: int,
     cache_flags: list[str],
+    draft_bytes: int = 0,
 ) -> tuple[list[str], int | None, str | None]:
     """Mixture-of-experts expert offload (FU-550): ``(arguments, blocks moved, note)``.
 
@@ -583,7 +549,7 @@ def _expert_offload_args(
     if requested is None:
         if fit_enabled or gguf is None or not _discrete_cuda_host():
             return [], None, None
-        requested = _auto_cpu_moe_layers(gguf, context_tokens, cache_flags)
+        requested = _auto_cpu_moe_layers(gguf, context_tokens, cache_flags, draft_bytes)
         if not requested:
             return [], None, None
     if not _llama_server_supports(binary, "--n-cpu-moe"):
@@ -898,6 +864,11 @@ class LlamaCppEngine(BaseInferenceEngine):
         else:
             raise RuntimeError("GGUF loading requires a local model path or a Hugging Face GGUF repository.")
 
+        draft_bytes = 0
+        if speculative_decoding and resolved_gguf:
+            from backend_service.helpers.gguf_layout import spec_draft_bytes
+
+            draft_bytes = spec_draft_bytes(resolved_gguf, canonical_repo or runtime_target or model_ref or path)
         offload_args, self.applied_moe_cpu_layers, self.moe_offload_note = _expert_offload_args(
             binary,
             requested=moe_cpu_layers,
@@ -905,6 +876,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             gguf=resolved_gguf,
             context_tokens=context_tokens,
             cache_flags=cache_flags,
+            draft_bytes=draft_bytes,
         )
         command.extend(offload_args)
         # Automatic with Fit in memory on passes no expert flags, but llama.cpp's own --fit then moves experts to
@@ -914,7 +886,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             and fit_enabled
             and resolved_gguf is not None
             and _discrete_cuda_host()
-            and _auto_cpu_moe_layers(resolved_gguf, context_tokens, cache_flags)
+            and _auto_cpu_moe_layers(resolved_gguf, context_tokens, cache_flags, draft_bytes)
         ):
             # llama.cpp warns that CPU tensor overrides under mmap are slow: reading the file in loaded in 6.6 s
             # instead of 12.6 s and decoded at 84 tok/s instead of 72 to 83 (Qwen3.6-35B-A3B, 20 blocks, 4090).

@@ -481,7 +481,7 @@ class StatusAndEngine(InstallerBase):
             (model_dir / "model.safetensors").write_bytes(b"x")
             with mock.patch.object(native, "find_binary", lambda environ=None: Path("tf")), mock.patch.object(
                 native, "probe_capabilities", lambda binary, timeout=30.0: caps
-            ), mock.patch.object(native, "read_gpu", lambda timeout=10.0: gpu(free=9000)), mock.patch.object(
+            ), mock.patch.object(native, "read_gpu", lambda timeout=10.0: gpu(free=9216)), mock.patch.object(
                 native, "platform_key", lambda *a, **k: "windows-x86_64"
             ), mock.patch.object(
                 TensorFoldNativeEngine, "_ensure_drafter", lambda self, repo, cb: (None, None)

@@ -93,6 +93,62 @@ class GgufLayoutTests(unittest.TestCase):
             layout = gguf_layout(first)
         self.assertEqual((layout.total_bytes, layout.gpu_bytes, layout.host_bytes), (16384, 12288, 4096))
 
+    def test_the_vision_projector_and_a_drafter_count_on_the_card(self):
+        # Gemma 4 31B's 1.12 GB projector added 1.28 GB on an RTX 4090; Qwen3.6-35B-A3B's MTP sidecar 0.86 GB.
+        from backend_service.helpers.gguf_layout import draft_gpu_bytes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "Model-Q4_K_M.gguf"
+            write_gguf(model, [("token_embd.weight", [8, 1000], 4096), ("output.weight", [8, 1000], 4096),
+                               ("blk.0.attn_q.weight", [8, 8], 8192)])
+            plain = gguf_layout(model)
+            projector = Path(tmp) / "mmproj-Model-F16.gguf"
+            projector.write_bytes(bytes(50_000))
+            with_projector = gguf_layout(model)
+            sidecar = Path(tmp) / "mtp-Model-Q4_0.gguf"
+            write_gguf(sidecar, [("token_embd.weight", [8, 1000], 4096), ("blk.0.nextn.eh_proj.weight", [8, 8], 2048)])
+            draft = draft_gpu_bytes(sidecar)
+        self.assertEqual(plain.projector_bytes, 0)
+        self.assertEqual(with_projector.projector_bytes, 50_000 + 224 * MIB)
+        self.assertEqual(draft, 2048 + 4096 + 160 * MIB)  # tied: the sidecar's output reuses token_embd on the card
+        base = llama_gpu_need(plain, 0)["needGb"]
+        self.assertAlmostEqual(llama_gpu_need(with_projector, 0)["needGb"] - base, (50_000 + 224 * MIB) / GIB)
+
+    def test_a_hybrid_model_counts_its_recurrent_state(self):
+        # Qwen3.6-35B-A3B's shape: 30 recurrent layers, inner 4096, state 128, conv kernel 4 over 8192 channels.
+        # llama.cpp b12969 printed 62.81 MiB of recurrent state.
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "hybrid.gguf"
+            tensors = [("token_embd.weight", [8, 1000], 4096)]
+            tensors += [(f"blk.{i}.ssm_conv1d.weight", [4, 8192], 64) for i in range(30)]
+            write_gguf(model, tensors, {"general.architecture": "qwen35moe", "qwen35moe.ssm.inner_size": 4096,
+                                        "qwen35moe.ssm.state_size": 128})
+            layout = gguf_layout(model)
+        self.assertAlmostEqual(layout.recurrent_bytes / MIB, 62.81, delta=0.01)
+        from backend_service.helpers.chat_memory import CUDA_CONTEXT_GB
+
+        base = layout.compute_buffer_bytes() / GIB + CUDA_CONTEXT_GB
+        self.assertAlmostEqual(llama_gpu_need(layout, 0)["computeGb"] - base, layout.recurrent_bytes / GIB)
+
+    def test_built_in_mtp_layers_load_only_to_draft(self):
+        # Nemotron 3.5 Lightning's shape: the last block is its MTP layer, which llama.cpp skips unless it drafts.
+        from backend_service.helpers.gguf_layout import spec_draft_bytes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "model.gguf"
+            write_gguf(model, [
+                ("token_embd.weight", [8, 1000], 4096), ("output.weight", [8, 1000], 4096),
+                ("blk.0.ffn_up_exps.weight", [8, 8, 4], 8192), ("blk.1.ffn_up_exps.weight", [8, 8, 4], 8192),
+                ("blk.1.nextn.eh_proj.weight", [8, 8], 2048),
+            ], {"general.architecture": "nemotron_h_moe", "nemotron_h_moe.block_count": 2,
+                "nemotron_h_moe.nextn_predict_layers": 1})
+            layout = gguf_layout(model)
+            draft = spec_draft_bytes(model)
+        self.assertEqual(layout.mtp_bytes, 8192 + 2048)
+        self.assertEqual(layout.gpu_bytes, 4096 + 8192)
+        self.assertEqual(layout.expert_bytes_by_layer, (8192,))
+        self.assertEqual(draft, 8192 + 2048 + 160 * MIB)
+
     def test_unreadable_files_give_none(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad = Path(tmp) / "bad.gguf"
@@ -118,7 +174,8 @@ class SharedKvLayoutTests(unittest.TestCase):
         self.assertEqual((arch.full_layers, arch.sliding_layers), (4, 20))
         self.assertEqual((arch.sliding_key_dim, arch.sliding_value_dim), (256, 256))
         # llama.cpp: 1040 MiB of f16 cache at 66K tokens (W4); the old reading (7 + 35 layers, 512-wide) said 1.82 GB.
-        self.assertAlmostEqual(arch.cache_bytes(65536) / MIB, 1044, delta=10)
+        # 1064 now that sliding layers count llama.cpp's 512-token micro-batch on top of the window.
+        self.assertAlmostEqual(arch.cache_bytes(65536) / MIB, 1040, delta=30)
 
     def test_config_shared_layers_are_left_out(self):
         cfg = {

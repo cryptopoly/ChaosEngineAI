@@ -67,6 +67,17 @@ describe("PerformancePreview memory bar", () => {
     expect(html).toContain("Card memory 24.0 GB");
   });
 
+  it("counts what llama.cpp holds on the card for a dense GGUF, not the whole file", () => {
+    // gemma-4-31B qat q4_0: an 18 GB file of which the input embeddings stay in system RAM.
+    const html = withMemory(
+      { optimizedCacheGb: 1.4, cardNeed: { gpuGb: 18.5, hostGb: 1.3 }, memory: { kind: "vram", limitGb: 24, totalGb: 24, freeGb: 23.3 } },
+      { actualDiskSizeGb: 16.4 },
+    );
+    expect(html).toContain("Model 17.1 GB");
+    expect(html).toContain("Needs 18.5 GB.");
+    expect(html).toContain("1.3 GB more stays in system RAM.");
+  });
+
   describe("a mixture of experts larger than the card", () => {
     // A 36 GB mixture of experts on a 24 GB card: about 22 GB on the card with 15 blocks' experts in RAM.
     const offload = {

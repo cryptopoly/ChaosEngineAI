@@ -164,7 +164,7 @@ class TensorFoldNativeEngine(TensorFoldEngine):
 
         if model is not None and gpu is not None:
             need = native.estimate_vram_gb(model, context or model.ctx_ref, drafts=drafter_dir is not None)
-            free = gpu.free_mb / 1000.0
+            free = gpu.free_mb / 1024.0  # GiB, like the registry's measured figures and the launch dialog's check
             if need > free:
                 raise RuntimeError(
                     f"{model.title} needs about {need:.1f} GB of VRAM at a {context or model.ctx_ref:,}-token window and "

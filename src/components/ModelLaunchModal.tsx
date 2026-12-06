@@ -10,7 +10,7 @@ import { useDialogFocus } from "../hooks/useDialogFocus";
 import { isVisibleAdvice, needsConfirmation } from "./busyAdvice";
 import { candidateKeys } from "./runtimeSupport";
 import { Disclosure } from "./Disclosure";
-import { moeCpuLayersForLoad } from "./MoeOffloadField";
+import { cardSplitFor, moeCpuLayersForLoad } from "./MoeOffloadField";
 import { LAUNCH_SETTING_KEYS, cacheLabel, contextLabel, launchDefaultsFor, launchSettingsChanged } from "./launchSettingsSummary";
 import { getCacheFitStatus } from "../utils/cache";
 import "./modelLaunchModal.css";
@@ -201,6 +201,7 @@ export function ModelLaunchModal({
     );
   })();
 
+  const moeLayers = moeCpuLayersForLoad(settings, selectedOption?.modelRef);
   // The closed Launch settings group says what will be used: cache, context and whether it fits (D0177).
   const launchSummary = [
     tensorfoldLaunch ? null : cacheLabel(settings, availableCacheStrategies),
@@ -209,10 +210,12 @@ export function ModelLaunchModal({
       context: contextLabel(settings.contextTokens),
     }),
     selectedOption && !tensorfoldLaunch
-      ? getCacheFitStatus(preview.optimizedCacheGb, selectedOption.sizeGb ?? preview.diskSizeGb, totalMemoryGb, preview.bits, gpuVramTotalGb).label
+      ? getCacheFitStatus(
+        preview.optimizedCacheGb, selectedOption.sizeGb ?? preview.diskSizeGb, totalMemoryGb, preview.bits, gpuVramTotalGb,
+        cardSplitFor(preview, moeLayers)?.gpuGb,
+      ).label
       : null,
   ].filter(Boolean).join(" · ");
-  const moeLayers = moeCpuLayersForLoad(settings, selectedOption?.modelRef);
   const resetLaunchSettings = () => {
     const defaults = launchDefaultsFor(selectedOption?.maxContext);
     const put = <K extends keyof typeof defaults>(key: K) => onSettingChange(key, defaults[key]);

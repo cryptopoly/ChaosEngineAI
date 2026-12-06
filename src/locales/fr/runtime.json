@@ -138,14 +138,16 @@
     "fitsEasily": "Tient facilement",
     "tightFit": "Tient juste",
     "contextMayNotFit": "Le contexte complet ne tient peut-être pas",
-    "vramWontFit": "Le cache ne tient pas sur le GPU"
+    "vramWontFit": "Le cache ne tient pas sur le GPU",
+    "cardWontFit": "Trop gros pour la carte"
   },
   "cacheAdvice": {
     "modelExceedsRam": "Les poids du modèle seuls dépassent la RAM utilisable estimée. Choisissez un modèle plus petit ou une quantification plus agressive.",
     "nativeF16TooBig": "Le modèle peut se charger, mais un cache f16 natif complet à ce contexte peut dépasser la RAM système au fur et à mesure que le fil se remplit. Baissez le contexte ou choisissez une stratégie compressée.",
     "compressedTooBig": "Le modèle peut se charger, mais le cache de contexte sélectionné peut dépasser la RAM système au fur et à mesure que le fil se remplit. Baissez le contexte ou réduisez les couches FP16.",
     "vramNativeF16": "Un cache KV natif f16 complet pèse ~{cacheGb} Go à ce contexte, soit plus que les {vramGb} Go de VRAM GPU disponibles. llama.cpp débordera sur la RAM système (transferts PCIe lents à chaque token) ou échouera à allouer la mémoire. Réduisez le contexte, abandonnez les couches FP16 ou choisissez l'économiseur de mémoire TurboQuant pour que le cache tienne dans la VRAM.",
-    "vramSelected": "Le cache KV sélectionné pèse ~{cacheGb} Go à ce contexte, soit plus que les {vramGb} Go de VRAM GPU disponibles. llama.cpp débordera sur la RAM système (transferts PCIe lents à chaque token) ou échouera à allouer la mémoire. Réduisez le contexte, abandonnez les couches FP16 ou choisissez l'économiseur de mémoire TurboQuant pour que le cache tienne dans la VRAM."
+    "vramSelected": "Le cache KV sélectionné pèse ~{cacheGb} Go à ce contexte, soit plus que les {vramGb} Go de VRAM GPU disponibles. llama.cpp débordera sur la RAM système (transferts PCIe lents à chaque token) ou échouera à allouer la mémoire. Réduisez le contexte, abandonnez les couches FP16 ou choisissez l'économiseur de mémoire TurboQuant pour que le cache tienne dans la VRAM.",
+    "cardWontFit": "Ce lancement demande environ {needGb} Go sur la carte de {vramGb} Go. Réduisez le contexte, ou choisissez un cache compressé ou une quantification plus petite."
   },
   "tensorfold": {
     "tooltip": "TensorFold : décodage spéculatif exact. Les brouillons issus de la tête MTP du modèle et/ou d'un modèle de brouillon sont vérifiés par le modèle cible ; les réponses sont donc identiques à un décodage séquentiel — en plus rapide.",

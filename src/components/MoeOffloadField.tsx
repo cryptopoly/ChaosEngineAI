@@ -28,6 +28,17 @@ export function moeSplitFor(offload: MoeOffloadPreview, layers: number | null): 
   return { gpuGb: offload.allGpuGb - moved, ramGb: offload.hostGb + moved };
 }
 
+/** What a launch holds on a discrete NVIDIA card and in system RAM: the expert split for a mixture of experts, the
+ * backend's card figure for any other GGUF; null off a card or when the file cannot be read. */
+export function cardSplitFor(
+  preview: { memory?: { kind: string } | null; moeOffload?: MoeOffloadPreview | null; cardNeed?: { gpuGb: number; hostGb: number } | null },
+  layers: number | null,
+): { gpuGb: number; ramGb: number } | null {
+  if (preview.memory?.kind !== "vram") return null;
+  if (preview.moeOffload) return moeSplitFor(preview.moeOffload, layers);
+  return preview.cardNeed ? { gpuGb: preview.cardNeed.gpuGb, ramGb: preview.cardNeed.hostGb } : null;
+}
+
 export function MoeOffloadField(props: {
   offload: MoeOffloadPreview;
   modelRef: string;

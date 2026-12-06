@@ -86,9 +86,9 @@ def llama_gpu_need(layout: GgufLayout, cache_bytes: float, *, turbo: bool = Fals
     ``turbo`` is the TurboQuant fork, which held about one more compute buffer than the standard build in every
     measured cell (Qwen3-0.6B +0.27 GB, Bolt E4B +0.55 GB): with it counted, the estimate is 1 to 9 % over.
     """
-    weights = layout.gpu_bytes / _GIB
+    weights = (layout.gpu_bytes + layout.projector_bytes + layout.draft_bytes) / _GIB
     cache = cache_bytes / _GIB
-    compute = layout.compute_buffer_bytes() / _GIB * (2 if turbo else 1)
+    compute = layout.compute_buffer_bytes() / _GIB * (2 if turbo else 1) + layout.recurrent_bytes / _GIB
     return {
         "needGb": weights + cache + compute + CUDA_CONTEXT_GB,
         "weightsGpuGb": weights,

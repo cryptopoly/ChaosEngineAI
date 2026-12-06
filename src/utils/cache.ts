@@ -106,14 +106,36 @@ export interface CacheFitStatus {
  * version of this check looked only at ``totalGb`` (system RAM, 64 GB
  * on the user's machine) and reported "may exceed RAM" while completely
  * missing the much tighter VRAM ceiling. Pass null on Apple Silicon
- * (unified memory) and on machines without a discrete GPU. */
+ * (unified memory) and on machines without a discrete GPU.
+ *
+ * ``cardNeedGb`` is what llama.cpp holds on that card for a GGUF (the backend's ``cardNeed``, or the expert split of
+ * a mixture of experts): when given, the launch is judged by it against the card alone. Without it a 30 GB model
+ * read "Fits easily" on a 24 GB card in a 64 GB PC, since only the cache was compared with the card. */
 export function getCacheFitStatus(
   optimizedCacheGb: number,
   diskSizeGb: number,
   totalGb: number,
   bits: number,
   gpuVramGb?: number | null,
+  cardNeedGb?: number | null,
 ): CacheFitStatus {
+  if (gpuVramGb && gpuVramGb > 0 && cardNeedGb != null) {
+    if (cardNeedGb > gpuVramGb) {
+      return {
+        label: i18next.t("runtime:cacheFit.cardWontFit", { defaultValue: "Too big for the card" }),
+        className: "warning",
+        advice: i18next.t("runtime:cacheAdvice.cardWontFit", {
+          needGb: cardNeedGb.toFixed(1),
+          vramGb: gpuVramGb.toFixed(0),
+          defaultValue:
+            "This launch needs about {needGb} GB on the {vramGb} GB card. Lower the context, pick a compressed cache or a smaller quantisation.",
+        }),
+      };
+    }
+    return cardNeedGb / gpuVramGb < 0.85
+      ? { label: i18next.t("runtime:cacheFit.fitsEasily", { defaultValue: "Fits easily" }), className: "success", advice: null }
+      : { label: i18next.t("runtime:cacheFit.tightFit", { defaultValue: "Tight fit" }), className: "warning", advice: null };
+  }
   // Use total system memory because loading a new chat model unloads the old
   // one. Keep a reserve for the OS and other desktop apps.
   const usable = totalGb > 0 ? totalGb * 0.80 : 0;

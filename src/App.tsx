@@ -418,6 +418,7 @@ export default function App() {
       modelPath: null,
       modelRepo: null,
       weightsGb: null,
+      speculative: workspace.settings.launchPreferences.speculativeDecoding ?? emptyLaunchPreferences.speculativeDecoding,
     });
     setActiveChatId(workspace.chatSessions[0]?.id ?? "");
     setThreadTitleDraft(workspace.chatSessions[0]?.title ?? "");

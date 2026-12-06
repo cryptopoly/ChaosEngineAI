@@ -6,6 +6,7 @@ import type { TabRequest } from "../constants";
 import type { ModelFamily, LaunchPreferences, LibraryItem, LoadModelActionResult, WorkspaceData } from "../types";
 import { findLibraryItemForVariant, findVariantForReference } from "../utils";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
+import { moeCpuLayersForLoad } from "../components/MoeOffloadField";
 import type { LoadModelPayload } from "./context";
 
 export type PendingLaunch = { action: "chat" | "server" | "thread"; preselectedKey?: string };
@@ -69,6 +70,8 @@ export async function performConfirmLaunch(selectedKey: string, deps: ConfirmLau
       hiddenSize: previewControls.hiddenSize,
       modelPath: option.path ?? null,
       modelRepo: option.canonicalRepo ?? (option.modelRef.includes("/") ? option.modelRef : null),
+      speculative: launchSettings.speculativeDecoding,
+      moeCpuLayers: moeCpuLayersForLoad(launchSettings, option.modelRef),
     });
     if (check?.verdict === "may_not_fit" && check.message) {
       const proceed = window.confirm(

@@ -41,6 +41,13 @@ class KvArchitecture:
     # 256 sliding); 0 means the same as ``key_dim`` / ``value_dim``.
     sliding_key_dim: int = 0
     sliding_value_dim: int = 0
+    # Sliding-window layers with a different KV head count from the global ones (Gemma 4: 8 sliding and 1 global
+    # on the 12B, 16 and 4 on the 31B); 0 means the same as ``kv_heads``. Counting the sliding layers' heads on the
+    # global layers made the 12B's 32K cache 4.3 GB where llama.cpp held 1.0 GB on an RTX 4090.
+    sliding_kv_heads: int = 0
+    # Elements per token a full-attention layer's sparse-attention indexer caches beside its keys and values
+    # (Qwen4's ``attention.indexer``); 0 without one.
+    indexer_dim: int = 0
 
     def bytes_per_token_per_layer(self, bytes_per_element: int = 2) -> int:
         if self.latent_dim:
@@ -48,17 +55,28 @@ class KvArchitecture:
         return self.kv_heads * (self.key_dim + self.value_dim) * bytes_per_element
 
     def _sliding_bytes_per_token_per_layer(self, bytes_per_element: int) -> int:
-        if self.latent_dim or not (self.sliding_key_dim or self.sliding_value_dim):
+        if self.latent_dim or not (self.sliding_key_dim or self.sliding_value_dim or self.sliding_kv_heads):
             return self.bytes_per_token_per_layer(bytes_per_element)
         key = self.sliding_key_dim or self.key_dim
         value = self.sliding_value_dim or self.value_dim
-        return self.kv_heads * (key + value) * bytes_per_element
+        return (self.sliding_kv_heads or self.kv_heads) * (key + value) * bytes_per_element
 
     def cache_bytes(self, context_tokens: int, bytes_per_element: int = 2) -> int:
         per_layer = self.bytes_per_token_per_layer(bytes_per_element)
         sliding_per_layer = self._sliding_bytes_per_token_per_layer(bytes_per_element)
-        sliding_tokens = min(context_tokens, self.sliding_window) if self.sliding_window else context_tokens
-        return per_layer * self.full_layers * context_tokens + sliding_per_layer * self.sliding_layers * sliding_tokens
+        sliding_tokens = min(context_tokens, _sliding_cells(self.sliding_window)) if self.sliding_window else context_tokens
+        indexer = self.indexer_dim * bytes_per_element * self.full_layers * context_tokens
+        return per_layer * self.full_layers * context_tokens + sliding_per_layer * self.sliding_layers * sliding_tokens + indexer
+
+
+# llama.cpp sizes a sliding layer's cache to the window plus one micro-batch (512 tokens by default; the app passes no
+# ``--ubatch-size``), padded to 256 tokens. Measured on b12969, Gemma 4 12B at 8K: 0.59 GiB of cache against 0.44
+# for the window alone, and 1.80 against 1.41 on the 31B.
+_SLIDING_UBATCH = 512
+
+
+def _sliding_cells(window: int) -> int:
+    return -(-(window + _SLIDING_UBATCH) // 256) * 256
 
 
 def _int(value: Any) -> int | None:
@@ -194,6 +212,18 @@ def architecture_from_config(config: dict[str, Any]) -> KvArchitecture | None:
     if not kv_heads or not head_dim:
         return None
     value_dim = _int(cfg.get("v_head_dim")) or head_dim
+    if model_type.startswith("gemma4") and sliding:
+        # Gemma 4's global layers use wider heads (``global_head_dim``, 512 by default) and, when the config gates
+        # it with ``attention_k_eq_v``, their own KV head count; ``head_dim`` / ``num_key_value_heads`` describe the
+        # sliding layers only (transformers' Gemma4TextConfig ``per_layer_config``).
+        global_dim = _int(cfg.get("global_head_dim")) or 512
+        global_kv = _int(cfg.get("num_global_key_value_heads")) if cfg.get("attention_k_eq_v", True) else None
+        return KvArchitecture(
+            num_layers, full, sliding, window, global_kv or kv_heads, global_dim, global_dim,
+            source="config", active_fraction=active_fraction,
+            sliding_key_dim=head_dim, sliding_value_dim=value_dim,
+            sliding_kv_heads=kv_heads if (global_kv or kv_heads) != kv_heads else 0,
+        )
     return KvArchitecture(
         num_layers, full, sliding, window, kv_heads, head_dim, value_dim,
         source="config", active_fraction=active_fraction,
@@ -306,20 +336,36 @@ def architecture_from_gguf_metadata(meta: dict[str, Any]) -> KvArchitecture | No
         tied=False,
     )
 
+    # llama.cpp b12969 keeps twice the indexer key length per token and full layer: Qwen4-35B-A3B's indexer cache
+    # (key length 128) was 40 MiB at 8,192 tokens over its 10 full layers, a quarter more than its keys and values.
+    indexer_dim = 2 * (_int(key("attention.indexer.key_length")) or 0)
     kv_lora_rank = _int(key("attention.kv_lora_rank"))
     if kv_lora_rank:
         rope_dim = _int(key("rope.dimension_count")) or 0
         return KvArchitecture(
             num_layers, full, sliding, window, 1, 0, 0,
-            latent_dim=kv_lora_rank + rope_dim, source="gguf", active_fraction=active_fraction,
+            latent_dim=kv_lora_rank + rope_dim, source="gguf", active_fraction=active_fraction, indexer_dim=indexer_dim,
         )
     if not key_dim:
         return None
+    # Per-layer KV head counts that differ between global and sliding layers (Gemma 4: 1 global, 8 sliding).
+    sliding_kv = 0
+    if sliding and isinstance(kv_raw, list) and isinstance(swa_pattern, list) and len(swa_pattern) == num_layers:
+        cached = range(min(cached_layers, len(kv_raw)))
+        full_heads = [_int(kv_raw[i]) or 0 for i in cached if not swa_pattern[i]]
+        sliding_heads = [_int(kv_raw[i]) or 0 for i in cached if swa_pattern[i]]
+        full_kv = max(full_heads, default=0)
+        sliding_kv = max(sliding_heads, default=0)
+        if full_kv and sliding_kv and full_kv != sliding_kv:
+            kv_heads = full_kv
+        else:
+            sliding_kv = 0
     return KvArchitecture(
         num_layers, full, sliding, window, kv_heads, key_dim, value_dim,
         source="gguf", active_fraction=active_fraction,
         sliding_key_dim=(_int(key("attention.key_length_swa")) or 0) if sliding else 0,
         sliding_value_dim=(_int(key("attention.value_length_swa")) or 0) if sliding else 0,
+        sliding_kv_heads=sliding_kv, indexer_dim=indexer_dim,
     )
 
 
@@ -328,11 +374,10 @@ def architecture_from_gguf_metadata(meta: dict[str, Any]) -> KvArchitecture | No
 # ---------------------------------------------------------------------------
 
 def _first_gguf(directory: Path) -> Path | None:
-    candidates = sorted(
-        (p for p in directory.rglob("*.gguf") if "mmproj" not in p.name.lower()),
-        key=lambda p: ("-00001-of-" not in p.name and "-of-" in p.name, p.name),
-    )
-    return candidates[0] if candidates else None
+    """The GGUF that loads from ``directory`` (``text_gguf.model_gguf_in``), so the estimate reads the same file."""
+    from backend_service.helpers.text_gguf import model_gguf_in
+
+    return model_gguf_in(directory)
 
 
 @lru_cache(maxsize=256)

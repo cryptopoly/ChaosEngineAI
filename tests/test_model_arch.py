@@ -52,7 +52,8 @@ class ConfigTests(unittest.TestCase):
         arch = architecture_from_config(KOLIBRI)
         self.assertEqual((arch.full_layers, arch.sliding_layers, arch.sliding_window), (10, 40, 513))
         per_layer = 4 * 256 * 2
-        self.assertEqual(arch.cache_bytes(K32), per_layer * (10 * K32 + 40 * 513))
+        # A sliding layer holds the window plus llama.cpp's 512-token micro-batch, padded to 256: 1,280 tokens.
+        self.assertEqual(arch.cache_bytes(K32), per_layer * (10 * K32 + 40 * 1280))
 
     def test_hybrid_interval_counts_one_layer_in_four(self):
         arch = architecture_from_config(QWEN38)
@@ -100,6 +101,25 @@ def _gguf_bytes(meta: dict) -> bytes:
     return out
 
 
+class Gemma4ConfigTests(unittest.TestCase):
+    # transformers' Gemma4TextConfig: head_dim / num_key_value_heads describe the sliding layers; the global layers
+    # use global_head_dim (512) and num_global_key_value_heads.
+    CONFIG = {
+        "model_type": "gemma4", "text_config": {
+            "model_type": "gemma4_text", "num_hidden_layers": 12, "num_attention_heads": 16,
+            "num_key_value_heads": 8, "head_dim": 256, "hidden_size": 3840, "sliding_window": 1024,
+            "global_head_dim": 512, "num_global_key_value_heads": 1, "attention_k_eq_v": True,
+            "layer_types": (["sliding_attention"] * 5 + ["full_attention"]) * 2,
+        },
+    }
+
+    def test_global_layers_get_their_width_and_heads(self):
+        arch = architecture_from_config(self.CONFIG)
+        self.assertEqual((arch.full_layers, arch.sliding_layers), (2, 10))
+        self.assertEqual((arch.kv_heads, arch.key_dim, arch.sliding_kv_heads, arch.sliding_key_dim), (1, 512, 8, 256))
+        self.assertEqual(arch.cache_bytes(K32), 2 * 1024 * 2 * K32 + 10 * 8 * 512 * 2 * 1536)
+
+
 class GgufTests(unittest.TestCase):
     def _read(self, meta: dict, name: str = "model-Q4_K_M.gguf"):
         with tempfile.TemporaryDirectory() as tmp:
@@ -133,6 +153,44 @@ class GgufTests(unittest.TestCase):
         })
         self.assertEqual((arch.full_layers, arch.sliding_layers), (2, 10))
 
+    # google/gemma-4-12B-it-qat-q4_0-gguf: 48 layers, every sixth global with 1 KV head of 512, the sliding layers
+    # 8 heads of 256 and a 1,024-token window. On an RTX 4090 (b12969) llama.cpp's cache grew 0.41 GB from 8K to
+    # 32K tokens: 8 global layers x 1 head x (512 + 512) x 2 bytes per token. Counting 8 heads there said 3.0 GB.
+    GEMMA4_12B = {
+        "general.architecture": "gemma4", "gemma4.block_count": 48, "gemma4.embedding_length": 3840,
+        "gemma4.attention.head_count": 16, "gemma4.attention.head_count_kv": ([8] * 5 + [1]) * 8,
+        "gemma4.attention.key_length": 512, "gemma4.attention.value_length": 512,
+        "gemma4.attention.key_length_swa": 256, "gemma4.attention.value_length_swa": 256,
+        "gemma4.attention.sliding_window": 1024, "gemma4.attention.shared_kv_layers": 0,
+        "gemma4.attention.sliding_window_pattern": ([True] * 5 + [False]) * 8,
+    }
+
+    def test_gemma4_global_layers_use_their_own_kv_heads(self):
+        arch = architecture_from_gguf_metadata(self.GEMMA4_12B)
+        self.assertEqual((arch.full_layers, arch.sliding_layers), (8, 40))
+        self.assertEqual((arch.kv_heads, arch.sliding_kv_heads), (1, 8))
+        grow = arch.cache_bytes(K32) - arch.cache_bytes(8192)
+        self.assertEqual(grow, 8 * 1 * (512 + 512) * 2 * (K32 - 8192))
+        # The 1,024-token window plus the 512-token micro-batch: 0.59 GiB, as llama.cpp b12969 allocates.
+        self.assertEqual(arch.cache_bytes(8192), 8 * 1024 * 2 * 8192 + 40 * 8 * 512 * 2 * 1536)
+
+    def test_sparse_attention_indexer_cache_counts(self):
+        # Qwen4-35B-A3B (qwen4exp): llama.cpp b12969 allocated 160 MiB of keys and values plus a 40 MiB indexer
+        # cache at 8,192 tokens over 10 full-attention layers of 40.
+        arch, _ = self._read({
+            "general.architecture": "qwen4exp", "qwen4exp.block_count": 40, "qwen4exp.attention.head_count": 16,
+            "qwen4exp.attention.head_count_kv": 2, "qwen4exp.attention.key_length": 256,
+            "qwen4exp.attention.value_length": 256, "qwen4exp.embedding_length": 2048,
+            "qwen4exp.full_attention_interval": 4, "qwen4exp.attention.indexer.key_length": 128,
+        })
+        self.assertEqual(arch.full_layers, 10)
+        self.assertEqual(arch.cache_bytes(8192), 200 * 1024 ** 2)
+
+    def test_uniform_per_layer_heads_keep_one_count(self):
+        meta = dict(self.GEMMA4_12B, **{"gemma4.attention.head_count_kv": [8] * 48})
+        arch = architecture_from_gguf_metadata(meta)
+        self.assertEqual((arch.kv_heads, arch.sliding_kv_heads), (8, 0))
+
     # The header of unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkling-2-Mini-UD-Q4_K_M.gguf_file (FU-542):
     # 24 physical layers, layers 6 to 17 run three times, every sixth layer global, 1,024-token window.
     INKLING2_LOOP = {
@@ -152,7 +210,7 @@ class GgufTests(unittest.TestCase):
         self.assertEqual((arch.full_layers, arch.sliding_layers), (8, 40))
         self.assertEqual(arch.num_layers, 24)
         per_token_layer = 8 * (128 + 128) * 2
-        self.assertEqual(arch.cache_bytes(K32), per_token_layer * (8 * K32 + 40 * 1024))
+        self.assertEqual(arch.cache_bytes(K32), per_token_layer * (8 * K32 + 40 * 1536))
 
     def test_loop_without_count_is_plain(self):
         meta = {k: v for k, v in self.INKLING2_LOOP.items() if ".loop." not in k}

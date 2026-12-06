@@ -191,7 +191,7 @@ def _resolve_gguf_path(path: str | None, runtime_target: str | None) -> str | No
         from backend_service.helpers.text_gguf import (  # noqa: PLC0415
             ensure_gguf_aliases,
             is_aux_gguf,
-            pick_model_gguf,
+            model_gguf_in,
         )
 
         if p.is_file() and p.suffix.lower() == ".gguf":
@@ -200,14 +200,11 @@ def _resolve_gguf_path(path: str | None, runtime_target: str | None) -> str | No
             return str(p)
         if p.is_dir():
             ensure_gguf_aliases(p)
-            gguf_files = sorted(p.rglob("*.gguf"), key=lambda f: f.stat().st_size, reverse=True)
-            # Filter out vision projectors and spec-dec sidecars (mtp- /
-            # dflash- / dspark- / eagle3-): a large drafter must never be
-            # loaded as the model.
-            model_files = [f for f in gguf_files if not is_aux_gguf(f.name)]
-            if model_files:
-
-                return str(pick_model_gguf(p, model_files))
+            # Vision projectors and spec-dec sidecars (mtp- / dflash- / dspark- / eagle3-) are never the model; the
+            # memory estimates pick through the same helper.
+            chosen = model_gguf_in(p)
+            if chosen is not None:
+                return str(chosen)
     return None
 
 

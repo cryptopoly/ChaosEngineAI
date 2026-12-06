@@ -132,6 +132,16 @@ describe("getCacheFitStatus()", () => {
     expect(status.label).toBe("Fits easily");
     expect(status.advice).toBeNull();
   });
+
+  it("judges a GGUF on an NVIDIA card by what the card holds, not system RAM", () => {
+    // A 30 GB dense model on a 24 GB card in a 64 GB PC read "Fits easily" when only the cache met the card.
+    const tooBig = getCacheFitStatus(2, 30, 64, 0, 24, 31.5);
+    expect(tooBig.label).toBe("Too big for the card");
+    expect(tooBig.advice).toContain("31.5 GB on the 24 GB card");
+    expect(getCacheFitStatus(2, 30, 64, 0, 24, 22).label).toBe("Tight fit");
+    // A file larger than the card still fits when its embeddings or experts stay in system RAM.
+    expect(getCacheFitStatus(0.2, 36, 64, 0, 24, 18).label).toBe("Fits easily");
+  });
 });
 
 describe("previewModelControls()", () => {

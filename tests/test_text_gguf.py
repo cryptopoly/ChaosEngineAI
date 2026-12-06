@@ -189,6 +189,21 @@ class ResolverTests(unittest.TestCase):
         largest = _write(snap / "Model-Q8_0.gguf", 29)
         self.assertEqual(_resolve_gguf_path(str(snap), None), str(largest))
 
+    def test_memory_estimates_read_the_file_that_loads(self) -> None:
+        # The estimate used to take the alphabetically first non-projector file: the smallest quant here, or an
+        # mtp- sidecar in a folder that holds nothing else.
+        from backend_service.helpers.chat_memory import gguf_file_for
+
+        snap = self.root / "models--someone--Small-GGUF" / "snapshots" / "rev"
+        _write(snap / "Small-Q3_K_L.gguf", 10)
+        largest = _write(snap / "Small-Q8_0.gguf", 29)
+        _write(snap / "mmproj-Small-F16.gguf", 64)
+        self.assertEqual(gguf_file_for(snap), largest)
+        self.assertEqual(Path(_resolve_gguf_path(str(snap), None)), largest)
+        only_sidecar = self.root / "models--someone--Draft-GGUF" / "snapshots" / "rev"
+        _write(only_sidecar / "mtp-Draft.gguf", 5)
+        self.assertIsNone(gguf_file_for(only_sidecar))
+
     def test_split_gguf_resolves_to_first_shard(self) -> None:
         # Unpinned: the largest shard is rarely 00001, but llama.cpp must
         # be handed the first one.

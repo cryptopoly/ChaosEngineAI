@@ -226,11 +226,12 @@ def _gguf_has_projector(path: Path) -> bool:
 
 
 def _gguf_load_size_gb(directory: Path) -> float | None:
-    """Size of the one GGUF that loads from a multi-quant repo folder."""
+    """Size of the one GGUF that loads from a multi-quant repo folder, in GiB like ``sizeGb`` and every memory figure
+    it is added to (it was decimal GB, 7 % above the GiB cache and card figures)."""
     from backend_service.helpers.text_gguf import gguf_load_bytes
 
     size = gguf_load_bytes(directory)
-    return round(size / 1_000_000_000, 2) if size else None
+    return round(size / 1024 ** 3, 2) if size else None
 
 
 def _detect_storage_format(path: Path, *, name_hint: str = "") -> str:

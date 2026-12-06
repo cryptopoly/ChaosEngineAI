@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { PreviewMetrics } from "../types";
 import { MemoryBar } from "./MemoryBar";
-import { moeSplitFor } from "./MoeOffloadField";
+import { cardSplitFor } from "./MoeOffloadField";
 import { ProgressRow } from "./ProgressRow";
 import { getCacheFitStatus } from "../utils/cache";
 import type { TFunction } from "i18next";
@@ -43,7 +43,10 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
   const { t } = useTranslation("common");
   const diskGb = actualDiskSizeGb ?? preview.diskSizeGb;
   const heldCacheGb = fitCacheGb ?? preview.optimizedCacheGb;
-  const fitStatus = getCacheFitStatus(heldCacheGb, diskGb, totalMemoryGb, preview.bits, gpuVramTotalGb);
+  // On an NVIDIA card a GGUF is judged by what llama.cpp holds on the card (its expert split for a mixture of
+  // experts), not the whole file: input embeddings stay in system RAM and the compute buffer is added.
+  const cardSplit = fitCacheGb == null ? cardSplitFor(preview, moeCpuLayers) : null;
+  const fitStatus = getCacheFitStatus(heldCacheGb, diskGb, totalMemoryGb, preview.bits, gpuVramTotalGb, cardSplit?.gpuGb);
   const cacheDelta = preview.baselineCacheGb - preview.optimizedCacheGb;
   const qualityDelta = preview.qualityPercent - 100;
   const cacheMax = Math.max(preview.baselineCacheGb, totalMemoryGb * 0.6, 1);
@@ -55,7 +58,6 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
     : Math.max(0, totalMemoryGb - availableMemoryGb);
   // A mixture of experts keeps some experts in system RAM when the whole file does not fit the card (FU-550), so
   // the card holds only its share: the bar said "will not start" for a 33 GB model that loads on a 24 GB card.
-  const cardSplit = onCard && preview.moeOffload ? moeSplitFor(preview.moeOffload, moeCpuLayers) : null;
   const barWeightsGb = cardSplit ? Math.max(0, cardSplit.gpuGb - preview.optimizedCacheGb) : diskGb;
   const speedLabel = getSpeedLabel(preview.estimatedTokS, t);
   const speedMeasured = preview.speedSource === "measured";

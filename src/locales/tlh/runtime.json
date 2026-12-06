@@ -138,14 +138,16 @@
     "fitsEasily": "yapchu'",
     "tightFit": "tlhoS yapbe'",
     "contextMayNotFit": "chaq yapbe' ghu' naQ",
-    "vramWontFit": "GPUDaq yapbe' cache"
+    "vramWontFit": "GPUDaq yapbe' cache",
+    "cardWontFit": null
   },
   "cacheAdvice": {
     "modelExceedsRam": "RAM lo'laHbogh noHlu'bogh Hop yab ngI' neH. yab mach pagh quant vaQ yIwIv.",
     "nativeF16TooBig": "chu'laH yab, 'ach ja'chuq buy'DI' pat RAM Hop ghu'vamDaq Native f16 cache naQ. ghu' yImachmoH, pagh cache mIw machmoHlu'bogh yIwIv.",
     "compressedTooBig": "chu'laH yab, 'ach ja'chuq buy'DI' pat RAM Hop ghu'vamDaq cache wIvlu'ta'bogh. ghu' yImachmoH pagh FP16 layer yIpuSmoH.",
     "vramNativeF16": "ghu'vamDaq tlhoS {cacheGb} GB Native f16 KV cache naQ; GPU VRAM {vramGb} GB tu'lu'bogh Hop. pat RAMDaq lan llama.cpp (token Hoch PCIe QIt) pagh luj. ghu' yImachmoH, FP16 layer yIteq, pagh TurboQuant qawHaq polwI' yIwIv vaj VRAMDaq yap cache.",
-    "vramSelected": "ghu'vamDaq tlhoS {cacheGb} GB KV cache wIvlu'ta'bogh; GPU VRAM {vramGb} GB tu'lu'bogh Hop. pat RAMDaq lan llama.cpp (token Hoch PCIe QIt) pagh luj. ghu' yImachmoH, FP16 layer yIteq, pagh TurboQuant qawHaq polwI' yIwIv vaj VRAMDaq yap cache."
+    "vramSelected": "ghu'vamDaq tlhoS {cacheGb} GB KV cache wIvlu'ta'bogh; GPU VRAM {vramGb} GB tu'lu'bogh Hop. pat RAMDaq lan llama.cpp (token Hoch PCIe QIt) pagh luj. ghu' yImachmoH, FP16 layer yIteq, pagh TurboQuant qawHaq polwI' yIwIv vaj VRAMDaq yap cache.",
+    "cardWontFit": null
   },
   "tensorfold": {
     "tooltip": "TensorFold: jang pIH mIw qar. yab MTP head pagh yab nung chupbogh token 'ol yab ngoQ, vaj wa' token mIw jang rap jang; nom neH.",

@@ -393,6 +393,9 @@ export async function checkModelMemory(options: {
   hiddenSize: number;
   modelPath?: string | null;
   modelRepo?: string | null;
+  speculative?: boolean;
+  /** The expert count picked for this model; null or absent is Automatic. */
+  moeCpuLayers?: number | null;
 }): Promise<ModelMemoryCheck | null> {
   const search = new URLSearchParams({
     weights_gb: String(options.weightsGb),
@@ -408,6 +411,8 @@ export async function checkModelMemory(options: {
   });
   if (options.modelPath) search.set("model_path", options.modelPath);
   if (options.modelRepo) search.set("model_repo", options.modelRepo);
+  if (options.speculative) search.set("speculative", "true");
+  if (options.moeCpuLayers != null) search.set("moe_cpu_layers", String(options.moeCpuLayers));
   try {
     return await fetchJson<ModelMemoryCheck>(`/api/models/memory-check?${search.toString()}`, 15000);
   } catch {
@@ -431,6 +436,8 @@ export async function getCachePreview(options: {
   modelRepo?: string | null;
   /** Weights size on disk, for the bandwidth-based speed estimate. */
   weightsGb?: number | null;
+  /** Speculative decoding is on: the drafter sidecar the loader adds is counted on the card. */
+  speculative?: boolean;
 }): Promise<PreviewMetrics> {
   const search = new URLSearchParams({
     bits: String(options.bits),
@@ -456,6 +463,7 @@ export async function getCachePreview(options: {
   if (options.weightsGb && options.weightsGb > 0) {
     search.set("weights_gb", String(options.weightsGb));
   }
+  if (options.speculative) search.set("speculative", "true");
 
   // Before the first workspace answer the model shape is all zeros. The backend refuses that (422), so
   // every launch logged a failed request; the answer is the same fallback, without the round trip.

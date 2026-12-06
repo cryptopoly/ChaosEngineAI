@@ -45,6 +45,9 @@ export interface PreviewMetrics {
   /** A mixture-of-experts GGUF on a discrete NVIDIA card (FU-550): its layer count and how many layers' experts
    * would stay in system RAM to fit the card's free memory now (``autoCpuLayers``, null when that cannot be read). */
   moeOffload?: MoeOffloadPreview | null;
+  /** A GGUF on a discrete NVIDIA card: what llama.cpp holds on the card with every layer there (weights it places
+   * on the GPU, cache, compute buffer, CUDA context) and the input embeddings it keeps in system RAM. */
+  cardNeed?: { gpuGb: number; hostGb: number } | null;
   /** The ceiling a launch has to fit under here: Mac Metal's working-set limit, an NVIDIA card's VRAM (with the
    * free part), or 80 % of RAM. */
   memory?: MemoryBudget | null;

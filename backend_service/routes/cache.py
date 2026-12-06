@@ -39,9 +39,12 @@ def _allowed_model_path(request: Request, model_path: str | None) -> bool:
     return False
 
 
-def _chat_host(request: Request, model_path: str | None, model_repo: str | None, arch: Any) -> dict[str, Any]:
+def _chat_host(
+    request: Request, model_path: str | None, model_repo: str | None, arch: Any, *, speculative: bool = False,
+) -> dict[str, Any]:
     """Which lane and host the chat estimate is for: ``lane``, ``cuda`` (a discrete NVIDIA card) and the GGUF
-    ``layout`` when the file can be read. Never raises."""
+    ``layout`` when the file can be read, with the drafter sidecar the loader adds when ``speculative`` is on.
+    Never raises."""
     from backend_service.helpers.chat_memory import gguf_file_for
     from backend_service.helpers.gguf_layout import gguf_layout
     from backend_service.helpers.hardware_class import host_hardware_class
@@ -58,10 +61,17 @@ def _chat_host(request: Request, model_path: str | None, model_repo: str | None,
         gguf = gguf_file_for(snapshot) if snapshot is not None else None
     off_mac = hardware is not None and hardware.kind != "apple"
     gguf_model = gguf is not None or getattr(arch, "source", None) == "gguf"
+    layout = gguf_layout(gguf) if gguf is not None else None
+    if layout is not None and speculative:
+        from dataclasses import replace
+
+        from backend_service.helpers.gguf_layout import spec_draft_bytes
+
+        layout = replace(layout, draft_bytes=spec_draft_bytes(gguf, model_repo))
     return {
         "lane": "llama.cpp" if gguf_model or off_mac else None,
         "cuda": hardware is not None and hardware.kind == "cuda" and not hardware.unified,
-        "layout": gguf_layout(gguf) if gguf is not None else None,
+        "layout": layout,
     }
 
 
@@ -104,6 +114,7 @@ def cache_preview(
     model_path: str | None = Query(None, max_length=4096),
     model_repo: str | None = Query(None, max_length=256),
     weights_gb: float | None = Query(None, gt=0, le=4000),
+    speculative: bool = Query(False),
 ) -> dict[str, Any]:
     from backend_service.helpers.speed_history import measured_decode_tok_s
 
@@ -116,7 +127,7 @@ def cache_preview(
         strategy="native" if bits <= 0 else strategy,
     )
     arch = _model_arch(request, model_path, model_repo)
-    host = _chat_host(request, model_path, model_repo, arch)
+    host = _chat_host(request, model_path, model_repo, arch, speculative=speculative)
     preview = compute_cache_preview(
         bits=bits,
         fp16_layers=fp16_layers,
@@ -132,7 +143,10 @@ def cache_preview(
         measured_tok_s=measured,
         **host,
     )
-    preview["moeOffload"] = _moe_offload_preview(host, float(preview.get("optimizedCacheGb") or 0.0))
+    cache_gb = float(preview.get("optimizedCacheGb") or 0.0)
+    turbo = strategy == "turboquant" and bits > 0
+    preview["moeOffload"] = _moe_offload_preview(host, cache_gb, turbo=turbo)
+    preview["cardNeed"] = _card_need(host, cache_gb, turbo=turbo)
     preview["memory"] = _memory_budget()
     preview["tensorfoldFit"] = _tensorfold_native_fit(model_repo, context_tokens)
     return preview
@@ -192,7 +206,22 @@ def _tensorfold_native_fit(model_repo: str | None, context_tokens: int) -> dict[
     }
 
 
-def _moe_offload_preview(host: dict[str, Any], cache_gb: float) -> dict[str, Any] | None:
+def _card_need(host: dict[str, Any], cache_gb: float, *, turbo: bool = False) -> dict[str, Any] | None:
+    """What one llama-server holds on a discrete NVIDIA card with every layer there (``helpers.chat_memory``): the
+    weights llama.cpp puts on the card, the cache, its compute buffer and the CUDA context, and the input embeddings
+    it keeps in system RAM. The launch dialog's memory bar and fit label judge this against the card, not the whole
+    file (which counts embeddings that never reach the card and leaves out the compute buffer). None off CUDA or
+    when the file cannot be read."""
+    from backend_service.helpers.chat_memory import llama_gpu_need
+
+    layout = host.get("layout")
+    if not host.get("cuda") or layout is None:
+        return None
+    parts = llama_gpu_need(layout, cache_gb * 1024 ** 3, turbo=turbo)
+    return {"gpuGb": round(parts["needGb"], 2), "hostGb": round(parts["hostGb"], 2)}
+
+
+def _moe_offload_preview(host: dict[str, Any], cache_gb: float, *, turbo: bool = False) -> dict[str, Any] | None:
     """What the launch settings' expert offload control shows for a mixture-of-experts GGUF on a discrete NVIDIA
     card (FU-550): the layer count and how many layers' experts would stay in system RAM to fit the card's free
     memory now. None for a dense model, a Mac, or a file that cannot be read."""
@@ -203,9 +232,10 @@ def _moe_offload_preview(host: dict[str, Any], cache_gb: float) -> dict[str, Any
     if not host.get("cuda") or not is_moe(layout):
         return None
     free_gpu = cuda_free_vram_gb()
-    auto = auto_cpu_layers(layout, cache_gb * 1024 ** 3, free_gpu - GPU_MARGIN_GB) if free_gpu is not None else None
-    parts = split(layout, cache_gb * 1024 ** 3, auto or 0)
-    none_moved = split(layout, cache_gb * 1024 ** 3, 0)
+    cache_bytes = cache_gb * 1024 ** 3
+    auto = auto_cpu_layers(layout, cache_bytes, free_gpu - GPU_MARGIN_GB, turbo=turbo) if free_gpu is not None else None
+    parts = split(layout, cache_bytes, auto or 0, turbo=turbo)
+    none_moved = split(layout, cache_bytes, 0, turbo=turbo)
     return {
         "blocks": parts["blocks"],
         "moeLayers": parts["moeLayers"],
@@ -243,6 +273,8 @@ def model_memory_check(
     hidden_size: int = Query(4096, ge=256, le=32768),
     model_path: str | None = Query(None, max_length=4096),
     model_repo: str | None = Query(None, max_length=256),
+    speculative: bool = Query(False),
+    moe_cpu_layers: int | None = Query(None, ge=0, le=512),
 ) -> dict[str, Any]:
     """Will this chat model fit right now? Advisory: the app asks, never refuses.
 
@@ -256,7 +288,7 @@ def model_memory_check(
     from backend_service.helpers.memory_gate import available_memory_gb, cuda_free_vram_gb
 
     arch = _model_arch(request, model_path, model_repo)
-    host = _chat_host(request, model_path, model_repo, arch)
+    host = _chat_host(request, model_path, model_repo, arch, speculative=speculative)
     preview = compute_cache_preview(
         bits=bits,
         fp16_layers=fp16_layers,
@@ -290,6 +322,7 @@ def model_memory_check(
         layout=host["layout"],
         arch_source=preview["archSource"],
         turbo=strategy == "turboquant" and bits > 0,
+        moe_cpu_layers=moe_cpu_layers,
     )
 
 
@@ -304,11 +337,14 @@ def _memory_verdict(
     layout: Any,
     arch_source: str,
     turbo: bool = False,
+    moe_cpu_layers: int | None = None,
 ) -> dict[str, Any]:
     """The memory-check answer. ``free_gpu_gb`` is set on a discrete NVIDIA card: llama.cpp puts the model on the
     card, so the card's free memory (plus what loaded chat models hold there) is what decides speed; system RAM
-    then only has to hold the embeddings llama.cpp keeps on the CPU. Elsewhere one pool is judged, as before."""
+    then only has to hold the embeddings llama.cpp keeps on the CPU. Elsewhere one pool is judged, as before.
+    ``moe_cpu_layers`` is the expert count the person picked (None: automatic), which the load then applies."""
     from backend_service.helpers.chat_memory import llama_gpu_need
+    from backend_service.helpers.moe_offload import is_moe, split
 
     def verdict_for(need: float, available: float) -> str:
         budget = max(0.0, available - _LOAD_HEADROOM_GB)
@@ -325,17 +361,28 @@ def _memory_verdict(
         "message": None,
     }
     if free_gpu_gb is not None:
-        if layout is not None:
+        chosen = None
+        if moe_cpu_layers and is_moe(layout):
+            chosen = split(layout, cache_gb * 1024 ** 3, moe_cpu_layers, turbo=turbo)
+            needed_gb, host_gb = chosen["gpuGb"], chosen["ramGb"]
+            result["moeOffload"] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in chosen.items()}
+        elif layout is not None:
             parts = llama_gpu_need(layout, cache_gb * 1024 ** 3, turbo=turbo)
             needed_gb, host_gb = parts["needGb"], parts["hostGb"]
         else:
             needed_gb, host_gb = weights_gb * (1 + _LOAD_OVERHEAD) + cache_gb, 0.0
         available_gb = free_gpu_gb + reclaimable_gb
-        verdict = verdict_for(needed_gb, available_gb)
+        # The card keeps the engine's own margin (``GPU_MARGIN_GB``), so the check moves experts to system RAM at the
+        # same point the load does; with the 2 GB system-RAM headroom it moved them where the load moved none.
+        from backend_service.helpers.moe_offload import GPU_MARGIN_GB
+
+        gpu_budget_gb = max(0.0, available_gb - GPU_MARGIN_GB)
+        verdict = "fits" if needed_gb <= gpu_budget_gb * 0.85 else "tight" if needed_gb <= gpu_budget_gb else "may_not_fit"
         offload = None
-        if verdict == "may_not_fit":
+        # Only Automatic moves experts on its own; a count the person picked loads as picked.
+        if verdict == "may_not_fit" and moe_cpu_layers is None:
             offload = _moe_offload_verdict(
-                layout, cache_gb, turbo, gpu_budget_gb=available_gb - _LOAD_HEADROOM_GB,
+                layout, cache_gb, turbo, gpu_budget_gb=gpu_budget_gb,
                 ram_budget_gb=free_gb + reclaimable_gb - _LOAD_HEADROOM_GB,
             )
         if offload is not None:
@@ -354,7 +401,7 @@ def _memory_verdict(
         elif host_gb > max(0.0, free_gb + reclaimable_gb - _LOAD_HEADROOM_GB):
             verdict = "may_not_fit"
             result["message"] = (
-                f"This model keeps about {host_gb:.0f} GB of embeddings in system memory, but only about "
+                f"This model keeps about {host_gb:.0f} GB of {'embeddings and experts' if chosen else 'embeddings'} in system memory, but only about "
                 f"{free_gb:.0f} GB is free. Close other apps, then try again."
             )
     else:

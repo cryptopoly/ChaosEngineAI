@@ -3,9 +3,7 @@ from __future__ import annotations
 
 import json
 import re
-import struct
 from pathlib import Path
-from typing import Any
 
 
 def _bytes_to_gb(value: int | float) -> float:
@@ -57,116 +55,21 @@ def _benchmark_label(model_name: str, *, cache_strategy: str, bits: int, fp16_la
     return f"{model_name} / {cache_label} / {_context_label(context_tokens)} ctx"
 
 
-# GGUF value type codes (see https://github.com/ggerganov/ggml/blob/master/docs/gguf.md)
-_GGUF_UINT8 = 0
-_GGUF_INT8 = 1
-_GGUF_UINT16 = 2
-_GGUF_INT16 = 3
-_GGUF_UINT32 = 4
-_GGUF_INT32 = 5
-_GGUF_FLOAT32 = 6
-_GGUF_BOOL = 7
-_GGUF_STRING = 8
-_GGUF_ARRAY = 9
-_GGUF_UINT64 = 10
-_GGUF_INT64 = 11
-_GGUF_FLOAT64 = 12
-
-_GGUF_SCALAR_SIZES = {
-    _GGUF_UINT8: 1,
-    _GGUF_INT8: 1,
-    _GGUF_UINT16: 2,
-    _GGUF_INT16: 2,
-    _GGUF_UINT32: 4,
-    _GGUF_INT32: 4,
-    _GGUF_FLOAT32: 4,
-    _GGUF_BOOL: 1,
-    _GGUF_UINT64: 8,
-    _GGUF_INT64: 8,
-    _GGUF_FLOAT64: 8,
-}
-
-
 def _read_gguf_context_length(path: Path) -> int | None:
-    """Cheaply read the GGUF header and return the architecture's context_length.
+    """The largest ``*.context_length`` in a GGUF header (the architecture's training context), or None.
 
-    We parse just enough of the metadata KV section to find any key ending in
-    ".context_length". We never read tensor data. Returns None on any failure.
+    Read through the shared header cache, so no tensor data and no tokenizer words are read.
     """
-    try:
-        with open(path, "rb") as fh:
-            magic = fh.read(4)
-            if magic != b"GGUF":
-                return None
-            header = fh.read(4 + 8 + 8)  # version u32, tensor_count u64, kv_count u64
-            if len(header) < 20:
-                return None
-            version, _tensor_count, kv_count = struct.unpack("<IQQ", header)
-            if version < 2 or kv_count > 10_000:
-                return None
+    from backend_service.helpers.gguf_header import read_gguf_header
 
-            def _read_exact(n: int) -> bytes:
-                buf = fh.read(n)
-                if len(buf) != n:
-                    raise EOFError
-                return buf
-
-            def _read_string() -> str:
-                (length,) = struct.unpack("<Q", _read_exact(8))
-                if length > 1 << 20:
-                    raise ValueError("gguf string too long")
-                return _read_exact(length).decode("utf-8", errors="replace")
-
-            def _skip_value(vtype: int) -> None:
-                if vtype in _GGUF_SCALAR_SIZES:
-                    _read_exact(_GGUF_SCALAR_SIZES[vtype])
-                    return
-                if vtype == _GGUF_STRING:
-                    _read_string()
-                    return
-                if vtype == _GGUF_ARRAY:
-                    (inner_type,) = struct.unpack("<I", _read_exact(4))
-                    (count,) = struct.unpack("<Q", _read_exact(8))
-                    if count > 1 << 24:
-                        raise ValueError("gguf array too long")
-                    if inner_type in _GGUF_SCALAR_SIZES:
-                        _read_exact(_GGUF_SCALAR_SIZES[inner_type] * count)
-                        return
-                    for _ in range(count):
-                        _skip_value(inner_type)
-                    return
-                raise ValueError(f"unknown gguf type {vtype}")
-
-            def _read_value(vtype: int) -> Any:
-                if vtype == _GGUF_UINT32:
-                    return struct.unpack("<I", _read_exact(4))[0]
-                if vtype == _GGUF_INT32:
-                    return struct.unpack("<i", _read_exact(4))[0]
-                if vtype == _GGUF_UINT64:
-                    return struct.unpack("<Q", _read_exact(8))[0]
-                if vtype == _GGUF_INT64:
-                    return struct.unpack("<q", _read_exact(8))[0]
-                if vtype == _GGUF_UINT16:
-                    return struct.unpack("<H", _read_exact(2))[0]
-                if vtype == _GGUF_INT16:
-                    return struct.unpack("<h", _read_exact(2))[0]
-                _skip_value(vtype)
-                return None
-
-            best: int | None = None
-            for _ in range(kv_count):
-                key = _read_string()
-                (vtype,) = struct.unpack("<I", _read_exact(4))
-                if key.endswith(".context_length") or key == "context_length":
-                    value = _read_value(vtype)
-                    if isinstance(value, int) and value > 0:
-                        if best is None or value > best:
-                            best = value
-                else:
-                    _skip_value(vtype)
-            return best
-    except (OSError, ValueError, EOFError, struct.error):
+    header = read_gguf_header(path)
+    if header is None:
         return None
+    best: int | None = None
+    for key, value in header.metadata.items():
+        if (key.endswith(".context_length") or key == "context_length") and type(value) is int and value > 0:
+            best = value if best is None else max(best, value)
+    return best
 
 
 def _read_config_max_context(config_path: Path) -> int | None:

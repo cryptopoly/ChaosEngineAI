@@ -18,12 +18,11 @@ experts (``_shexp``) and the router stay on the GPU. ``helpers.moe_offload`` use
 from __future__ import annotations
 
 import re
-import struct
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from backend_service.helpers.model_arch import _GGUF_ARRAY, _GGUF_SCALARS, _GGUF_STRING
+from backend_service.helpers.gguf_header import read_gguf_header
 
 # Tensors llama.cpp places on the CPU for every model (the input layer).
 _INPUT_TENSORS = ("token_embd.weight", "per_layer_token_embd.weight")
@@ -55,66 +54,15 @@ class GgufLayout:
         return int(self.vocab * _UBATCH * _LOGIT_BYTES * _COMPUTE_MARGIN)
 
 
-def _skip_value(handle, value_type: int) -> None:
-    if value_type in _GGUF_SCALARS:
-        handle.seek(struct.calcsize(_GGUF_SCALARS[value_type]), 1)
-    elif value_type == _GGUF_STRING:
-        (length,) = struct.unpack("<Q", handle.read(8))
-        handle.seek(length, 1)
-    elif value_type == _GGUF_ARRAY:
-        (item_type,) = struct.unpack("<I", handle.read(4))
-        (count,) = struct.unpack("<Q", handle.read(8))
-        if item_type == _GGUF_STRING:
-            for _ in range(count):
-                (length,) = struct.unpack("<Q", handle.read(8))
-                handle.seek(length, 1)
-        elif item_type in _GGUF_SCALARS:
-            handle.seek(struct.calcsize(_GGUF_SCALARS[item_type]) * count, 1)
-        else:
-            raise ValueError(f"unsupported GGUF array type {item_type}")
-    else:
-        raise ValueError(f"unsupported GGUF value type {value_type}")
-
-
 def _tensor_table(path: Path) -> tuple[dict[str, int], dict[str, list[int]]] | None:
-    """``({name: bytes}, {name: dims})`` for one GGUF file, from its header only."""
-    try:
-        file_size = path.stat().st_size
-        with open(path, "rb") as handle:
-            if handle.read(4) != b"GGUF":
-                return None
-            (version,) = struct.unpack("<I", handle.read(4))
-            if version < 2:
-                return None
-            n_tensors, kv_count = struct.unpack("<QQ", handle.read(16))
-            alignment = 32
-            for _ in range(kv_count):
-                (length,) = struct.unpack("<Q", handle.read(8))
-                name = handle.read(length).decode("utf-8", "replace")
-                (value_type,) = struct.unpack("<I", handle.read(4))
-                if name == "general.alignment" and value_type == 4:
-                    (alignment,) = struct.unpack("<I", handle.read(4))
-                    continue
-                _skip_value(handle, value_type)
-            entries: list[tuple[str, list[int], int]] = []
-            for _ in range(n_tensors):
-                (length,) = struct.unpack("<Q", handle.read(8))
-                name = handle.read(length).decode("utf-8", "replace")
-                (n_dims,) = struct.unpack("<I", handle.read(4))
-                dims = list(struct.unpack(f"<{n_dims}Q", handle.read(8 * n_dims)))
-                _type, offset = struct.unpack("<IQ", handle.read(12))
-                entries.append((name, dims, offset))
-            header_end = handle.tell()
-    except (OSError, struct.error, ValueError, UnicodeDecodeError):
+    """``({name: bytes}, {name: dims})`` for one GGUF file, from the shared header cache."""
+    header = read_gguf_header(path)
+    if header is None:
         return None
-    data_start = (header_end + alignment - 1) // alignment * alignment
-    data_size = file_size - data_start
-    ordered = sorted(entries, key=lambda e: e[2])
-    sizes: dict[str, int] = {}
-    for index, (name, _dims, offset) in enumerate(ordered):
-        end = ordered[index + 1][2] if index + 1 < len(ordered) else data_size
-        sizes[name] = max(0, end - offset)
-    return sizes, {name: dims for name, dims, _ in entries}
+    return (
+        {name: size for name, _dims, size in header.tensors},
+        {name: list(dims) for name, dims, _size in header.tensors},
+    )
 
 
 def _shards(path: Path) -> list[Path]:

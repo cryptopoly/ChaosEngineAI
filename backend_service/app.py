@@ -121,6 +121,12 @@ SETTINGS_PATH = DATA_LOCATION.settings_path
 BENCHMARKS_PATH = DATA_LOCATION.benchmarks_path
 CHAT_SESSIONS_PATH = DATA_LOCATION.chat_sessions_path
 LIBRARY_CACHE_PATH = DATA_LOCATION.data_dir / "library_cache.json"
+if __name__ == "__main__":
+    # The server keeps GGUF headers between launches, so the library scan at boot re-reads only new or changed
+    # files (B1409). Set before create_app() below starts that scan; tests and tools importing the app do not.
+    from backend_service.helpers.gguf_header import use_disk_cache
+
+    use_disk_cache(DATA_LOCATION.data_dir / "gguf_header_cache.json")
 DOCUMENTS_DIR = DATA_LOCATION.documents_dir
 WORKSPACES_PATH = DATA_LOCATION.workspaces_path
 WORKSPACES_DIR = DATA_LOCATION.workspaces_dir

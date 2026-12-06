@@ -15,7 +15,6 @@ linear-attention / Mamba layers keep a fixed-size state that is ignored.
 from __future__ import annotations
 
 import json
-import struct
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -205,65 +204,18 @@ def architecture_from_config(config: dict[str, Any]) -> KvArchitecture | None:
 # GGUF header
 # ---------------------------------------------------------------------------
 
-_GGUF_SCALARS = {
-    0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i", 6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d",
-}
-_GGUF_STRING, _GGUF_ARRAY = 8, 9
 # llama.cpp hard-codes the sliding-window layout of these architectures
 # instead of writing it to the header: every Nth layer is global.
 _GGUF_SWA_EVERY_NTH_GLOBAL = {"gemma2": 2, "gemma3": 6, "cohere2": 4}
-_MAX_KV = 4096
 
 
 def _read_gguf_metadata(path: Path) -> dict[str, Any] | None:
-    """Every key/value pair of a GGUF header. String arrays are skipped (the
-    tokenizer vocabulary), numeric arrays are kept (per-layer head counts)."""
-    try:
-        with open(path, "rb") as handle:
-            if handle.read(4) != b"GGUF":
-                return None
-            (version,) = struct.unpack("<I", handle.read(4))
-            if version < 2:
-                return None
-            _tensors, kv_count = struct.unpack("<QQ", handle.read(16))
+    """Every key/value pair of a GGUF header, from the shared header cache. String arrays (the
+    tokenizer vocabulary) are None, numeric arrays are kept (per-layer head counts)."""
+    from backend_service.helpers.gguf_header import read_gguf_header
 
-            def read_string() -> str:
-                (length,) = struct.unpack("<Q", handle.read(8))
-                return handle.read(length).decode("utf-8", "replace")
-
-            def read_value(value_type: int) -> Any:
-                if value_type in _GGUF_SCALARS:
-                    fmt = _GGUF_SCALARS[value_type]
-                    return struct.unpack(fmt, handle.read(struct.calcsize(fmt)))[0]
-                if value_type == _GGUF_STRING:
-                    return read_string()
-                if value_type == _GGUF_ARRAY:
-                    (item_type,) = struct.unpack("<I", handle.read(4))
-                    (count,) = struct.unpack("<Q", handle.read(8))
-                    if item_type == _GGUF_STRING:
-                        for _ in range(count):
-                            (length,) = struct.unpack("<Q", handle.read(8))
-                            handle.seek(length, 1)
-                        return None
-                    if item_type in _GGUF_SCALARS:
-                        fmt = _GGUF_SCALARS[item_type]
-                        size = struct.calcsize(fmt)
-                        if count > 65536:
-                            handle.seek(size * count, 1)
-                            return None
-                        data = handle.read(size * count)
-                        return [v[0] for v in struct.iter_unpack(fmt, data)]
-                    raise ValueError(f"unsupported GGUF array type {item_type}")
-                raise ValueError(f"unsupported GGUF value type {value_type}")
-
-            metadata: dict[str, Any] = {}
-            for _ in range(min(kv_count, _MAX_KV)):
-                key = read_string()
-                (value_type,) = struct.unpack("<I", handle.read(4))
-                metadata[key] = read_value(value_type)
-            return metadata
-    except (OSError, struct.error, ValueError, UnicodeDecodeError):
-        return None
+    header = read_gguf_header(path)
+    return dict(header.metadata) if header is not None else None
 
 
 def architecture_from_gguf_metadata(meta: dict[str, Any]) -> KvArchitecture | None:

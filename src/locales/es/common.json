@@ -1549,14 +1549,19 @@
     "storyboard": "El storyboard llegará pronto."
   },
   "llamaCuda": {
-    "description": "Ejecuta modelos de chat GGUF en tu GPU NVIDIA con CUDA {cuda} (llama.cpp {tag}). La descarga incluye el entorno de ejecución de CUDA.",
+    "description": "Ejecuta los modelos de chat GGUF con CUDA {cuda} (llama.cpp {tag}) en lugar de la versión Vulkan incluida: los prompts se leen más rápido y las respuestas van a una velocidad parecida. La descarga incluye el entorno de ejecución de CUDA.",
     "driverTooOld": "El controlador de NVIDIA es demasiado antiguo para el llama-server con CUDA. Actualiza el controlador y vuelve a instalar.",
-    "inUse": "En uso: los modelos GGUF se ejecutan en la GPU NVIDIA.",
+    "inUse": "En uso: los modelos de chat GGUF se ejecutan con CUDA.",
     "install": "Instalar",
     "installedNoDevice": "Instalado, pero no se encontró ningún dispositivo CUDA. Revisa el controlador de NVIDIA (nvidia-smi).",
-    "notInstalled": "No instalado. Los modelos GGUF usan la versión incluida.",
+    "notInstalled": "No instalada. Los modelos de chat GGUF se ejecutan con la versión Vulkan incluida, que también usa la GPU.",
+    "notice": "Los modelos de chat se ejecutan con la versión Vulkan. En esta tarjeta NVIDIA, la versión CUDA lee los prompts más rápido; las respuestas van a la misma velocidad.",
+    "noticeDone": "Versión CUDA instalada. El próximo modelo que cargues se ejecutará con ella.",
+    "noticeHide": "Ocultar",
+    "noticeInstall": "Instalar versión CUDA",
+    "noticeInstalling": "Instalando la versión CUDA...",
     "reinstall": "Reinstalar",
-    "title": "CUDA llama-server (NVIDIA)"
+    "title": "Versión CUDA para modelos de chat (NVIDIA)"
   },
   "terms": {
     "title": "Términos de uso",

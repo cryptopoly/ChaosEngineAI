@@ -10,6 +10,7 @@ import { useDialogFocus } from "../hooks/useDialogFocus";
 import { isVisibleAdvice, needsConfirmation } from "./busyAdvice";
 import { candidateKeys } from "./runtimeSupport";
 import { Disclosure } from "./Disclosure";
+import { LlamaCudaNotice } from "./LlamaCudaNotice";
 import { cardSplitFor, moeCpuLayersForLoad } from "./MoeOffloadField";
 import { LAUNCH_SETTING_KEYS, cacheLabel, contextLabel, launchDefaultsFor, launchSettingsChanged } from "./launchSettingsSummary";
 import { getCacheFitStatus } from "../utils/cache";
@@ -325,6 +326,8 @@ export function ModelLaunchModal({
               </div>
             </>
           ) : null}
+
+          {selectedOption && /gguf|llama/i.test(selectedOption.backend) ? <LlamaCudaNotice /> : null}
 
           <div className="model-select-settings" ref={launchSettings}>
             <Disclosure

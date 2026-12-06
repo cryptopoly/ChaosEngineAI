@@ -1549,14 +1549,19 @@
     "storyboard": "Storyboard is coming soon."
   },
   "llamaCuda": {
-    "description": "Runs GGUF chat models on your NVIDIA GPU with CUDA {cuda} (llama.cpp {tag}). The download includes the CUDA runtime.",
+    "description": "Runs GGUF chat models with CUDA {cuda} (llama.cpp {tag}) in place of the bundled Vulkan build: prompts are read faster, replies at about the same speed. The download includes the CUDA runtime.",
     "driverTooOld": "The NVIDIA driver is too old for the CUDA llama-server. Update the driver, then install again.",
-    "inUse": "In use: GGUF models run on the NVIDIA GPU.",
+    "inUse": "In use: GGUF chat models run on CUDA.",
     "install": "Install",
     "installedNoDevice": "Installed, but it found no CUDA device. Check the NVIDIA driver (nvidia-smi).",
-    "notInstalled": "Not installed. GGUF models use the bundled build.",
+    "notInstalled": "Not installed. GGUF chat models run on the bundled Vulkan build, which also uses the GPU.",
+    "notice": "Chat models run on the Vulkan build. On this NVIDIA card the CUDA build reads prompts faster; replies run at the same speed.",
+    "noticeDone": "CUDA build installed. The model you load next runs on it.",
+    "noticeHide": "Hide",
+    "noticeInstall": "Install CUDA build",
+    "noticeInstalling": "Installing the CUDA build...",
     "reinstall": "Reinstall",
-    "title": "CUDA llama-server (NVIDIA)"
+    "title": "CUDA build for chat models (NVIDIA)"
   },
   "terms": {
     "title": "Terms of use",

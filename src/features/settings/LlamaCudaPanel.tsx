@@ -1,98 +1,47 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  getLlamaCudaInstallStatus,
-  getLlamaCudaStatus,
-  startLlamaCudaInstall,
-} from "../../api";
-import type { LlamaCudaJobState, LlamaCudaStatus } from "../../api";
+import { useLlamaCudaInstall } from "../../hooks/useLlamaCudaInstall";
 
 /**
  * Settings > Accelerators: install the NVIDIA CUDA build of llama-server on
  * Linux (x86_64 and ARM64, e.g. DGX Spark) and Windows. Shown only when the
  * backend sees a supported host with an NVIDIA driver; a driver that is too
  * old shows why instead of an install button. The bundled build stays in use
- * until the CUDA build lists a CUDA device.
+ * until the CUDA build lists a CUDA device. The chat launch dialog offers the
+ * same install (``LlamaCudaNotice``).
  */
 export function LlamaCudaPanel({ backendOnline }: { backendOnline: boolean }) {
   const { t } = useTranslation("common");
-  const [status, setStatus] = useState<LlamaCudaStatus | null>(null);
-  const [job, setJob] = useState<LlamaCudaJobState | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const timer = useRef<number | null>(null);
-
-  const refresh = useCallback(async () => {
-    try {
-      setStatus(await getLlamaCudaStatus());
-    } catch {
-      setStatus(null);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (backendOnline) void refresh();
-    return () => {
-      if (timer.current !== null) window.clearInterval(timer.current);
-    };
-  }, [backendOnline, refresh]);
-
-  const poll = useCallback(() => {
-    if (timer.current !== null) window.clearInterval(timer.current);
-    timer.current = window.setInterval(async () => {
-      try {
-        const next = await getLlamaCudaInstallStatus();
-        setJob(next);
-        if (next.done) {
-          if (timer.current !== null) window.clearInterval(timer.current);
-          timer.current = null;
-          await refresh();
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
-      }
-    }, 1500);
-  }, [refresh]);
-
-  const install = useCallback(async () => {
-    setError(null);
-    try {
-      setJob(await startLlamaCudaInstall());
-      poll();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  }, [poll]);
+  const { status, job, error, running, install } = useLlamaCudaInstall(backendOnline);
 
   if (!backendOnline || !status?.supported) return null;
 
-  const running = job !== null && !job.done;
   const state = status.driverTooOld
     ? t("llamaCuda.driverTooOld", {
         defaultValue: "The NVIDIA driver is too old for the CUDA llama-server. Update the driver, then install again.",
       })
     : status.inUse
-    ? t("llamaCuda.inUse", { defaultValue: "In use: GGUF models run on the NVIDIA GPU." })
+    ? t("llamaCuda.inUse", { defaultValue: "In use: GGUF chat models run on CUDA." })
     : status.installed
       ? t("llamaCuda.installedNoDevice", {
           defaultValue: "Installed, but it found no CUDA device. Check the NVIDIA driver (nvidia-smi).",
         })
       : t("llamaCuda.notInstalled", {
-          defaultValue: "Not installed. GGUF models use the bundled build.",
+          defaultValue: "Not installed. GGUF chat models run on the bundled Vulkan build, which also uses the GPU.",
         });
 
   return (
     <section className="accelerators-boost-pack" style={{ marginTop: 18 }}>
       <header className="accelerators-boost-pack-header">
         <h3 style={{ margin: 0, fontSize: "0.98rem", fontWeight: 600 }}>
-          {t("llamaCuda.title", { defaultValue: "CUDA llama-server (NVIDIA)" })}
+          {t("llamaCuda.title", { defaultValue: "CUDA build for chat models (NVIDIA)" })}
         </h3>
         <p className="muted-text" style={{ margin: "4px 0 0", fontSize: "0.84rem" }}>
           {t("llamaCuda.description", {
             cuda: status.cudaVersion ?? "",
             tag: status.tag,
             defaultValue:
-              "Runs GGUF chat models on your NVIDIA GPU with CUDA {cuda} (llama.cpp {tag}). The download includes the CUDA runtime.",
+              "Runs GGUF chat models with CUDA {cuda} (llama.cpp {tag}) in place of the bundled Vulkan build: prompts are read faster, replies at about the same speed. The download includes the CUDA runtime.",
           })}
         </p>
       </header>

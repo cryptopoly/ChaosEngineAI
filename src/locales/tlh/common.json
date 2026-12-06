@@ -1551,12 +1551,17 @@
   "llamaCuda": {
     "description": null,
     "driverTooOld": null,
-    "inUse": "lo'lu'taH: NVIDIA GPUDaq Qap GGUF yab.",
+    "inUse": null,
     "install": "yIjom",
     "installedNoDevice": "jomlu'ta', 'ach CUDA jan tu'be'. NVIDIA driver yInuD (nvidia-smi).",
-    "notInstalled": "jomlu'be'. jonta' ngaSlu'bogh lo' GGUF yab.",
+    "notInstalled": null,
+    "notice": null,
+    "noticeDone": null,
+    "noticeHide": null,
+    "noticeInstall": null,
+    "noticeInstalling": null,
     "reinstall": "yIjomqa'",
-    "title": "CUDA llama-server (NVIDIA)"
+    "title": null
   },
   "terms": {
     "title": "lo' mab",

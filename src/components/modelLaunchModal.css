@@ -32,3 +32,35 @@
 .model-launch-dialog .model-select-item > .badge {
   flex: none;
 }
+
+/* D0212: the CUDA build offer for a GGUF model on an NVIDIA PC, one line with its button. */
+.llama-cuda-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.84rem;
+}
+
+.llama-cuda-notice > .muted-text {
+  flex: 1 1 16rem;
+}
+
+.llama-cuda-notice .link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.llama-cuda-notice-error {
+  flex-basis: 100%;
+  color: rgb(252, 165, 165);
+}

@@ -1549,14 +1549,19 @@
     "storyboard": "分镜功能即将推出。"
   },
   "llamaCuda": {
-    "description": "使用 CUDA {cuda}（llama.cpp {tag}）在 NVIDIA GPU 上运行 GGUF 对话模型。下载内容包含 CUDA 运行时。",
+    "description": "用 CUDA {cuda}（llama.cpp {tag}）代替自带的 Vulkan 版本运行 GGUF 聊天模型：读取提示词更快，回复速度基本相同。下载内容包含 CUDA 运行时。",
     "driverTooOld": "NVIDIA 驱动程序版本过旧，无法运行 CUDA llama-server。请更新驱动后重新安装。",
-    "inUse": "使用中：GGUF 模型在 NVIDIA GPU 上运行。",
+    "inUse": "使用中：GGUF 聊天模型在 CUDA 上运行。",
     "install": "安装",
     "installedNoDevice": "已安装，但未找到 CUDA 设备。请检查 NVIDIA 驱动程序（nvidia-smi）。",
-    "notInstalled": "未安装。GGUF 模型使用内置版本。",
+    "notInstalled": "未安装。GGUF 聊天模型在自带的 Vulkan 版本上运行，它同样使用 GPU。",
+    "notice": "聊天模型正在 Vulkan 版本上运行。在这块 NVIDIA 显卡上，CUDA 版本读取提示词更快，回复速度相同。",
+    "noticeDone": "CUDA 版本已安装。接下来加载的模型将在它上面运行。",
+    "noticeHide": "隐藏",
+    "noticeInstall": "安装 CUDA 版本",
+    "noticeInstalling": "正在安装 CUDA 版本...",
     "reinstall": "重新安装",
-    "title": "CUDA llama-server（NVIDIA）"
+    "title": "聊天模型的 CUDA 版本（NVIDIA）"
   },
   "terms": {
     "title": "使用条款",

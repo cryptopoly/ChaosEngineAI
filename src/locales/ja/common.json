@@ -1549,14 +1549,19 @@
     "storyboard": "ストーリーボードは近日公開です。"
   },
   "llamaCuda": {
-    "description": "CUDA {cuda}（llama.cpp {tag}）を使い、NVIDIA GPU で GGUF チャットモデルを実行します。ダウンロードには CUDA ランタイムが含まれます。",
+    "description": "GGUF チャットモデルを、同梱の Vulkan 版の代わりに CUDA {cuda}（llama.cpp {tag}）で実行します。プロンプトの読み込みが速くなり、応答の速さはほぼ同じです。ダウンロードには CUDA ランタイムが含まれます。",
     "driverTooOld": "NVIDIA ドライバーが CUDA 版 llama-server には古すぎます。ドライバーを更新してから、もう一度インストールしてください。",
-    "inUse": "使用中：GGUF モデルは NVIDIA GPU で実行されます。",
+    "inUse": "使用中：GGUF チャットモデルは CUDA で動作しています。",
     "install": "インストール",
     "installedNoDevice": "インストール済みですが、CUDA デバイスが見つかりませんでした。NVIDIA ドライバー（nvidia-smi）を確認してください。",
-    "notInstalled": "未インストール。GGUF モデルは付属のビルドを使用します。",
+    "notInstalled": "未インストール。GGUF チャットモデルは同梱の Vulkan 版で動作しています（こちらも GPU を使います）。",
+    "notice": "チャットモデルは Vulkan 版で動作しています。この NVIDIA カードでは CUDA 版の方がプロンプトの読み込みが速く、応答の速さは同じです。",
+    "noticeDone": "CUDA 版をインストールしました。次に読み込むモデルから CUDA で動作します。",
+    "noticeHide": "非表示",
+    "noticeInstall": "CUDA 版をインストール",
+    "noticeInstalling": "CUDA 版をインストールしています...",
     "reinstall": "再インストール",
-    "title": "CUDA llama-server（NVIDIA）"
+    "title": "チャットモデル用 CUDA 版（NVIDIA）"
   },
   "terms": {
     "title": "利用規約",

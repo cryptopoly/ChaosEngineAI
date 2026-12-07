@@ -26,7 +26,7 @@ SDCPP_REPO="https://github.com/leejet/stable-diffusion.cpp.git"
 # paths. Moving the pin means rerunning the sd.cpp
 # tests plus one real Qwen-Image 2.1 sd.cpp image on the old and the new build; bump it with
 # scripts/update-sdcpp.sh and the sd.cpp row in scripts/check-upstreams.py.
-SDCPP_REF="${SDCPP_REF:-95bb623c301d6d7ececcc70c474bec8958afe36f}"
+SDCPP_REF="${SDCPP_REF:-da1c031c0b1b0d3c4ee1a8fdfaa124be8eb8c723}"
 SDCPP_DIR="${SDCPP_DIR:-/tmp/stable-diffusion.cpp}"
 INSTALL_DIR="${CHAOSENGINE_BIN_DIR:-$HOME/.chaosengine/bin}"
 
@@ -75,7 +75,9 @@ fi
 # Platform-specific CMake flags
 # -DBUILD_SHARED_LIBS=OFF — match build-llama-turbo.sh: produce a
 # self-contained binary so dyld doesn't need rpath-resolved .dylibs.
-CMAKE_FLAGS=(-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF)
+# -DSD_OPENSSL=OFF — the app never asks sd to download (--autodl), and a
+# Homebrew OpenSSL would otherwise be linked in as a dylib users lack.
+CMAKE_FLAGS=(-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DSD_OPENSSL=OFF)
 case "$(uname -s)" in
   Darwin)
     CMAKE_FLAGS+=(-DSD_METAL=ON)

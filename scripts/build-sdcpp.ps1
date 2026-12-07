@@ -122,7 +122,7 @@ function Get-CudaRedistToolkit {
 
 # Pinned commit, kept in step with SDCPP_REF in build-sdcpp.sh, update-sdcpp.sh and update-sdcpp.ps1
 # (tests/test_check_upstreams.py checks they match).
-$SdcppRef    = if ($env:SDCPP_REF)           { $env:SDCPP_REF }           else { "95bb623c301d6d7ececcc70c474bec8958afe36f" }
+$SdcppRef    = if ($env:SDCPP_REF)           { $env:SDCPP_REF }           else { "da1c031c0b1b0d3c4ee1a8fdfaa124be8eb8c723" }
 $SdcppRepo   = "https://github.com/leejet/stable-diffusion.cpp.git"
 $SdcppDir    = if ($env:SDCPP_DIR)           { $env:SDCPP_DIR }           else { Join-Path $env:TEMP "stable-diffusion.cpp" }
 $InstallDir  = if ($env:CHAOSENGINE_BIN_DIR) { $env:CHAOSENGINE_BIN_DIR } else { Join-Path $HOME ".chaosengine\bin" }
@@ -160,7 +160,9 @@ try {
     # Static link so sd.exe carries ggml itself; a CUDA build still loads the CUDA runtime DLLs.
     $cmakeFlags = @(
         "-DCMAKE_BUILD_TYPE=Release",
-        "-DBUILD_SHARED_LIBS=OFF"
+        "-DBUILD_SHARED_LIBS=OFF",
+        # No TLS: the app never asks sd to download (--autodl), and a found OpenSSL would become a DLL to ship.
+        "-DSD_OPENSSL=OFF"
     )
 
     # CUDA toolkit: CUDAToolkit_ROOT / CUDA_PATH, then nvcc on PATH, then (opt-in) NVIDIA's portable archives.

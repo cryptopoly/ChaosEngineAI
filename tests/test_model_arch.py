@@ -266,6 +266,17 @@ class _RouteFixture(unittest.TestCase):
 
 
 class PreviewRouteTests(_RouteFixture):
+    def test_the_card_budget_names_what_a_loaded_chat_model_holds(self):
+        from unittest import mock
+
+        from backend_service.helpers.hardware_class import HardwareClass
+
+        self.client.app.state.chaosengine.runtime.reclaimable_card_bytes = lambda: int(5.7 * 1024 ** 3)
+        with mock.patch("backend_service.helpers.hardware_class.host_hardware_class",
+                        return_value=HardwareClass("cuda", "cuda-24", "", 64.0, 24.0)),                 mock.patch("backend_service.helpers.gpu.get_device_vram_total_gb", return_value=24.0),                 mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=17.5):
+            memory = self._preview()["memory"]
+        self.assertEqual(memory, {"kind": "vram", "limitGb": 24.0, "totalGb": 24.0, "freeGb": 17.5, "reclaimableGb": 5.7})
+
     def test_model_path_sizes_the_cache_from_the_config(self):
         guessed = self._preview()
         real = self._preview(model_path=str(self.models / "kolibri"))
@@ -359,7 +370,10 @@ class PreviewRouteHubTests(_RouteFixture):
 class MemoryCheckRouteTests(_RouteFixture):
     """/api/models/memory-check: advisory verdict before a chat load."""
 
-    def _check(self, *, free_gb: float, reclaimable_gb: float = 0.0, gpu_free_gb: float | None = None, **params):
+    def _check(
+        self, *, free_gb: float, reclaimable_gb: float = 0.0, gpu_free_gb: float | None = None,
+        reclaimable_card_gb: float = 0.0, **params,
+    ):
         from types import SimpleNamespace
         from unittest import mock
 
@@ -368,6 +382,9 @@ class MemoryCheckRouteTests(_RouteFixture):
         vm = SimpleNamespace(total=64 * 1024 ** 3, available=int(free_gb * 1024 ** 3))
         self.client.app.state.chaosengine.runtime.reclaimable_model_bytes = (
             lambda: int(reclaimable_gb * 1024 ** 3)
+        )
+        self.client.app.state.chaosengine.runtime.reclaimable_card_bytes = (
+            lambda: int(reclaimable_card_gb * 1024 ** 3)
         )
         # The verdict depends on the host: one memory pool (a Mac) unless a discrete card's free memory is given.
         hardware = (
@@ -397,6 +414,17 @@ class MemoryCheckRouteTests(_RouteFixture):
 
     def test_memory_held_by_the_loaded_model_counts_as_available(self):
         self.assertEqual(self._check(free_gb=20, reclaimable_gb=30)["verdict"], "fits")
+
+    def test_the_card_counts_what_a_loaded_chat_model_holds_there(self):
+        small = {"weights_gb": 4.0, "context_tokens": 8192}
+        self.assertEqual(self._check(free_gb=50, gpu_free_gb=2, **small)["verdict"], "may_not_fit")
+        body = self._check(free_gb=50, gpu_free_gb=2, reclaimable_card_gb=18, **small)
+        self.assertEqual((body["verdict"], body["reclaimableGpuGb"]), ("fits", 18.0))
+
+    def test_a_loaded_models_file_size_is_not_card_memory(self):
+        # A loaded 36 GB Qwen4 file was credited to the card whole, so anything "fit" while it was loaded.
+        body = self._check(free_gb=50, gpu_free_gb=2, reclaimable_gb=36, weights_gb=4.0, context_tokens=8192)
+        self.assertEqual(body["verdict"], "may_not_fit")
 
     def test_a_discrete_card_is_judged_on_its_own_memory(self):
         # 50 GB of free system RAM used to say "fits" for a 33 GB model on a 24 GB card; llama.cpp then runs the

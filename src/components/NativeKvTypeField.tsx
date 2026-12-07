@@ -29,12 +29,15 @@ export function NativeKvTypeField(props: { cacheBits: number; onChange: (bits: n
         ticks={NATIVE_KV_TYPES.map((entry, i) => ({ value: i, label: entry.label }))}
         formatValue={(i) => NATIVE_KV_TYPES[i]?.label ?? "f16"}
         onChange={(i) => props.onChange(NATIVE_KV_TYPES[i]?.bits ?? 0)}
+        infoTitle={t("sliders.aboutTitle", { defaultValue: "About this setting" })}
+        info={
+          <p>
+            {t("controls.kvCacheTypeGgufHint", {
+              defaultValue: "q8_0 holds the KV cache in about half the memory of f16, q4_0 in about a quarter. Decode is a little slower.",
+            })}
+          </p>
+        }
       />
-      <small className="muted-text">
-        {t("controls.kvCacheTypeGgufHint", {
-          defaultValue: "q8_0 holds the KV cache in about half the memory of f16, q4_0 in about a quarter. Decode is a little slower.",
-        })}
-      </small>
     </div>
   );
 }

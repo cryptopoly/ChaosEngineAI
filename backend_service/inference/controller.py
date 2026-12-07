@@ -1060,6 +1060,14 @@ class RuntimeController:
             total += max(self._model_resident_bytes(info), self._engine_resident_bytes(engine))
         return total
 
+    def reclaimable_card_bytes(self) -> int:
+        """Card memory held by the active and warm chat models that a new load can take back, as each llama.cpp
+        server measured it at start (``card_bytes``); 0 for engines that do not record it."""
+        engines = [self.engine] if self.loaded_model is not None else []
+        engines += [engine for engine, _info in self._warm_pool.values()]
+        values = (getattr(engine, "card_bytes", 0) for engine in engines)
+        return sum(value for value in values if isinstance(value, int) and value > 0)
+
     def _pop_oldest_warm_entry(self) -> int:
         """Unload the oldest warm model; return roughly how many bytes that frees."""
         if not self._warm_pool:

@@ -1619,7 +1619,8 @@
     "limitRam": "Nutzbarer RAM",
     "overLimit": "Dieser Start braucht mehr Speicher, als erlaubt ist ({label}), und startet deshalb nicht wie eingestellt.",
     "overFree": "Mehr, als gerade frei ist. Der Start ist möglich, aber andere Apps werden aus dem RAM verdrängt und es kann ausgelagert werden. Vorher Apps zu schließen hilft.",
-    "inSystemRam": "Weitere {value} GB bleiben im Arbeitsspeicher."
+    "inSystemRam": "Weitere {value} GB bleiben im Arbeitsspeicher.",
+    "reclaim": "Frei enthält die {value} GB, die das geladene Chatmodell beim Laden dieses Modells freigibt."
   },
   "updater": {
     "noUpdatesMessage": "Du verwendest die neueste Version von ChaosEngineAI.",

@@ -19,13 +19,14 @@ describe("moeCpuLayersForLoad (FU-550)", () => {
 });
 
 describe("MoeOffloadField", () => {
-  it("shows automatic with the count it would pick and the GPU / RAM split", () => {
+  it("shows automatic with the count it would pick; the GPU / RAM split and the note wait behind (i)", () => {
     const markup = renderToStaticMarkup(
       <MoeOffloadField offload={OFFLOAD} modelRef="m" value={null} onChange={() => undefined} />,
     );
     expect(markup).toContain("Experts in system RAM");
     expect(markup).toContain("Automatic (about 21 of 40 layers)");
-    expect(markup).toContain("about 10.9 GB on the GPU, 9.1 GB in system RAM");
+    expect(markup).toContain('aria-label="About experts in system RAM"');
+    expect(markup).not.toContain("in system RAM.");
   });
 
   it("shows a chosen count and none", () => {

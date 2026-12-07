@@ -126,7 +126,13 @@
     "context": "Contexte",
     "maxTokens": "Tokens max",
     "temperature": "Température",
-    "fp16Layers": "Couches FP16"
+    "fp16Layers": "Couches FP16",
+    "aboutTitle": "À propos de ce réglage",
+    "cacheBitsInfo": "Le nombre de bits que le cache compressé garde par valeur. Moins de bits logent un contexte plus long dans la même mémoire ; plus de bits gardent les réponses plus proches du modèle non compressé.",
+    "fp16LayersInfo": "Les premières et dernières couches comptent le plus pour la qualité : ce nombre de couches à chaque extrémité garde un cache non compressé. Plus de couches gardent les réponses plus proches du modèle non compressé et utilisent plus de mémoire.",
+    "contextInfo": "Le nombre de tokens de la conversation que le modèle voit à la fois : vos messages, ses réponses et les fichiers joints. Une fenêtre plus longue demande plus de mémoire pour le cache et lit plus lentement les longs prompts.",
+    "maxTokensInfo": "La réponse la plus longue que le modèle peut écrire avant d'être arrêté. Les modèles qui réfléchissent comptent aussi leur raisonnement : donnez-leur plus de place. La réponse doit tenir dans la fenêtre de contexte.",
+    "temperatureInfo": "La liberté avec laquelle le modèle choisit le mot suivant. Des valeurs basses donnent des réponses ciblées et reproductibles pour le code et les faits ; des valeurs plus hautes, un texte plus varié et, au-delà de 1,2 environ, plus d'erreurs."
   },
   "fitInMemory": {
     "body": "Tenir en mémoire demande à ChaosEngineAI de choisir un profil runtime/cache qui maintient le modèle et le cache KV dans la mémoire disponible. Désactivez uniquement si vous voulez forcer un profil plus grand ou plus agressif et acceptez un éventuel swap ou échec de chargement.",
@@ -261,7 +267,9 @@
     "autoWithCount": "Automatique (environ {count} couches sur {total})",
     "none": "Aucun, tout sur le GPU",
     "layers": "{count} couches sur {total}",
-    "hint": "Un modèle à mélange d'experts n'utilise que quelques experts par token : leurs poids peuvent donc attendre dans la RAM système et s'exécuter sur le CPU pendant que le reste reste sur le GPU. Plus il y a de couches en RAM, moins la mémoire GPU est utilisée et plus la réponse est lente. Automatique actuellement : environ {gpu} Go sur le GPU, {ram} Go dans la RAM système.",
+    "explain": "Un modèle à mélange d'experts n'utilise que quelques experts par token : leurs poids peuvent donc attendre dans la RAM système et s'exécuter sur le CPU pendant que le reste reste sur le GPU. Plus il y a de couches en RAM, moins la mémoire GPU est utilisée et plus la réponse est lente.",
+    "autoNow": "Automatique actuellement : environ {gpu} Go sur le GPU, {ram} Go dans la RAM système.",
+    "autoNoFit": "Automatique actuellement : ne tient pas sur la carte même avec tous les experts dans la RAM système. Réduisez le contexte ou choisissez une quantification plus petite.",
     "aboutTitle": "À propos des experts dans la RAM système",
     "body": "Le mode automatique garde tout sur le GPU quand cela tient. Sinon, et si « Tenir en mémoire » est activé, le moteur déplace les experts vers la RAM système, une couche à la fois, jusqu'à ce que le modèle tienne ; si « Tenir en mémoire » est désactivé, ChaosEngineAI choisit le nombre d'après la mémoire libre du GPU. Mesuré sur une RTX 4090 avec un modèle de 35 milliards de paramètres qui en lit 3 milliards par token : 150 tokens par seconde avec tous les experts sur le GPU, environ 85 avec la moitié des couches en RAM, environ 52 avec toutes en RAM."
   },

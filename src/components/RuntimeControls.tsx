@@ -11,7 +11,9 @@ import { tensorfoldContextFit, tensorfoldEngaged, TENSORFOLD_CACHE_FACTOR, type 
 import { PerformancePreview } from "./PerformancePreview";
 import { moeCpuLayersForLoad } from "./MoeOffloadField";
 import { isMtpGgufRepo, isStrategyCompatible, resolveDflashSupport } from "./runtimeSupport";
-import { LAUNCH_PRESETS, activePresetId, type CacheStrategyOption, type DFlashInfo } from "./runtimeControlsData";
+import {
+  LAUNCH_PRESETS, activePresetId, cacheBudgetGb, presetContext, type CacheStrategyOption, type DFlashInfo,
+} from "./runtimeControlsData";
 import { CacheStrategyCards } from "./CacheStrategyCards";
 import { LaunchTuningSliders } from "./LaunchTuningSliders";
 import { LaunchMemorySwitches } from "./LaunchMemorySwitches";
@@ -120,7 +122,6 @@ export function RuntimeControls({
   const contextMin = Math.min(2048, Math.max(256, Math.floor(effectiveMaxContext / 4)));
   const clampedContext = Math.max(contextMin, Math.min(settings.contextTokens, effectiveMaxContext));
   const contextStep = effectiveMaxContext >= 131072 ? 2048 : effectiveMaxContext >= 16384 ? 1024 : 256;
-  const currentPreset = activePresetId(settings);
   const isGgufBackend = selectedBackend ? (selectedBackend.includes("gguf") || selectedBackend.includes("llama")) : false;
   const dflashInstalled = dflashInfo?.available ?? false;
   const dflashSupport = resolveDflashSupport({
@@ -203,6 +204,9 @@ export function RuntimeControls({
     return strategy.available;
   };
   const selectedStrategyRuntimeAvailable = selectedStrategy ? isStrategyRuntimeAvailable(selectedStrategy) : false;
+  // llama.cpp's native cache takes a KV type (f16 / q8_0 / q4_0), which the presets set.
+  const nativeKv = isGgufBackend && settings.cacheStrategy === "native" && !tensorfoldRuns;
+  const currentPreset = activePresetId(settings, { maxContext: sliderMaxContext, nativeKv });
 
   // Native's q8_0 / q4_0 KV (cacheBits 8 / 4) exists only on llama.cpp.
   useEffect(() => {
@@ -267,6 +271,26 @@ export function RuntimeControls({
     if (!preset) return;
     for (const [key, value] of Object.entries(preset.values)) {
       onChange(key as keyof LaunchPreferences, value as any);
+    }
+    // The window: the largest of the preset's that fits beside the weights (Max Quality lets a quarter of a mixture
+    // of experts' experts wait in system RAM for it); the experts go back to Automatic.
+    const kvBits = nativeKv ? preset.kvBits : 0;
+    const f16PerToken = preview.contextTokens > 0 ? preview.baselineCacheGb / preview.contextTokens : null;
+    const strategyShare = !nativeKv && settings.cacheStrategy !== "native" && preview.baselineCacheGb > 0
+      ? preview.optimizedCacheGb / preview.baselineCacheGb
+      : 1;
+    onChange("contextTokens", presetContext(preset, {
+      maxContext: sliderMaxContext,
+      f16CacheGbPerToken: f16PerToken == null ? null : f16PerToken * strategyShare,
+      budgetGb: cacheBudgetGb(preview, { diskSizeGb, availableMemoryGb, expertShare: presetId === "quality" ? 0.25 : 0 }),
+      kvBits,
+    }));
+    onChange("moeCpuLayers", null);
+    onChange("moeCpuLayersFor", null);
+    if (nativeKv) {
+      onChange("cacheBits", preset.kvBits);
+      onChange("fp16Layers", 0);
+      return;
     }
     // Set strategy-appropriate cache parameters based on preset intent.
     // The currently selected strategy is preserved — only bits/fp16 are tuned.

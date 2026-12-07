@@ -395,18 +395,19 @@ _VRAM_FREE_TTL_SECONDS = 2.0
 _VRAM_FREE_CACHE: dict[str, tuple[float, float | None]] = {}
 
 
-def get_device_vram_free_gb() -> float | None:
+def get_device_vram_free_gb(*, fresh: bool = False) -> float | None:
     """Free device memory in GB right now (total minus used), or None when it cannot be read.
 
     Read through the same monitor as the metrics endpoint and kept for two seconds, so a
-    request gate and the status poll that follows it share one reading.
+    request gate and the status poll that follows it share one reading. ``fresh`` skips the
+    kept reading (a load measuring what it took).
     """
     import time
 
     now = time.monotonic()
     with _VRAM_TOTAL_LOCK:
         cached = _VRAM_FREE_CACHE.get("value")
-        if cached is not None and now - cached[0] < _VRAM_FREE_TTL_SECONDS:
+        if not fresh and cached is not None and now - cached[0] < _VRAM_FREE_TTL_SECONDS:
             return cached[1]
     try:
         snapshot = _monitor.snapshot()

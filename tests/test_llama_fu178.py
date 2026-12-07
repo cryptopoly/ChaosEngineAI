@@ -119,6 +119,8 @@ class NativeQuantizedKvTests(unittest.TestCase):
             mock.patch.object(engine, "_wait_for_server", side_effect=wait_side_effect),
             mock.patch.object(engine, "_cleanup_process"),
             mock.patch("backend_service.inference.subprocess.Popen", return_value=process) as popen,
+            # The card reading around the start would count as another process start on a CUDA host.
+            mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=None),
         ):
             loaded = engine.load_model(
                 model_ref="m", model_name="M", canonical_repo=None, source="library", backend="llama.cpp",

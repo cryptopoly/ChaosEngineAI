@@ -649,6 +649,9 @@ class LlamaCppEngine(BaseInferenceEngine):
         self.log_handle: Any = None
         self.applied_moe_cpu_layers: int | None = None
         self.moe_offload_note: str | None = None
+        # Card memory the running server took, measured as the drop in free VRAM across its start (0 off a CUDA
+        # host). A new load can take it back, so the launch dialog and the memory check count it as free.
+        self.card_bytes = 0
         # A fresh key per server start (see ``_build_command``): without one, any local program or web page
         # could use the server. Passed in the child's environment when the binary reads LLAMA_API_KEY, so it
         # stays out of process listings.
@@ -1000,6 +1003,9 @@ class LlamaCppEngine(BaseInferenceEngine):
                 )
 
         self.unload_model()
+        from backend_service.helpers.memory_gate import cuda_free_vram_gb
+
+        free_before_gb = cuda_free_vram_gb(fresh=True)
         runtime_note = None
         actual_strategy = cache_strategy
         actual_fit = fit_model_in_memory
@@ -1093,6 +1099,10 @@ class LlamaCppEngine(BaseInferenceEngine):
         else:
             raise RuntimeError(last_error or "llama.cpp server failed to start.")
 
+        free_after_gb = cuda_free_vram_gb(fresh=True) if free_before_gb is not None else None
+        if free_before_gb is not None and free_after_gb is not None:
+            self.card_bytes = int(max(0.0, free_before_gb - free_after_gb) * 1024 ** 3)
+
         strat = _strategy_registry.get(actual_strategy) or _strategy_registry.default()
         if actual_strategy != "native":
             actual_cache_bits = cache_bits
@@ -1149,6 +1159,7 @@ class LlamaCppEngine(BaseInferenceEngine):
     def unload_model(self) -> None:
         self._cleanup_process()
         self.loaded_model = None
+        self.card_bytes = 0
 
     def _acceptance_rate(self, timings: Any) -> float | None:
         """``dflashAcceptanceRate`` for a finished reply (``_draft_acceptance``).

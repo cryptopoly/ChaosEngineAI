@@ -2138,8 +2138,8 @@ select.text-input {
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: 8px;
+  gap: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -6323,6 +6323,27 @@ select.text-input {
 .slider-field__label {
   font-size: 0.88rem;
   color: var(--muted-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The "i" beside a slider's label: smaller than the switches' one so the header row keeps its height. */
+.slider-field__label .slider-field__info-btn {
+  width: 18px;
+  height: 18px;
+  margin-right: 0;
+  font-size: 11px;
+  line-height: 1;
+  padding: 0;
+}
+
+.slider-field__info {
+  margin-top: 4px;
+}
+
+.slider-field__info p:last-child {
+  margin-bottom: 0;
 }
 
 .slider-field__value {
@@ -17083,7 +17104,6 @@ select.music-library__select {
 .memory-bar {
   display: grid;
   gap: 6px;
-  margin-top: 10px;
 }
 
 .memory-bar__track {

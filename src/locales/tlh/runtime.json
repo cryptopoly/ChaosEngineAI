@@ -126,7 +126,13 @@
     "context": "ghu'",
     "maxTokens": "token 'aqroS",
     "temperature": "Hat",
-    "fp16Layers": "FP16 layer"
+    "fp16Layers": "FP16 layer",
+    "aboutTitle": null,
+    "cacheBitsInfo": null,
+    "fp16LayersInfo": null,
+    "contextInfo": null,
+    "maxTokensInfo": null,
+    "temperatureInfo": null
   },
   "fitInMemory": {
     "body": "qawHaqDaq yap wIvlu'chugh, qawHaq tu'lu'bogh yapmeH yab KV cache je jonta' cache mIw je wIv ChaosEngineAI. mIw tIn pagh mIw vaQ DapoQchugh neH yIchu'Ha', 'ej swap pagh chu' luj DalajnIS.",
@@ -261,7 +267,9 @@
     "autoWithCount": null,
     "none": null,
     "layers": null,
-    "hint": null,
+    "explain": null,
+    "autoNow": null,
+    "autoNoFit": null,
     "aboutTitle": null,
     "body": null
   },

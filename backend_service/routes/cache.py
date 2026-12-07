@@ -145,18 +145,28 @@ def cache_preview(
     )
     cache_gb = float(preview.get("optimizedCacheGb") or 0.0)
     turbo = strategy == "turboquant" and bits > 0
-    preview["moeOffload"] = _moe_offload_preview(host, cache_gb, turbo=turbo)
+    reclaimable_gb = _reclaimable_card_gb(state)
+    preview["moeOffload"] = _moe_offload_preview(host, cache_gb, turbo=turbo, reclaimable_gb=reclaimable_gb)
     preview["cardNeed"] = _card_need(host, cache_gb, turbo=turbo)
-    preview["memory"] = _memory_budget()
+    preview["memory"] = _memory_budget(reclaimable_gb)
     preview["tensorfoldFit"] = _tensorfold_native_fit(model_repo, context_tokens)
     return preview
 
 
-def _memory_budget() -> dict[str, Any] | None:
+def _reclaimable_card_gb(state: Any) -> float:
+    """Card memory the loaded and warm chat models hold, which a new load takes back (0 when unknown)."""
+    try:
+        return state.runtime.reclaimable_card_bytes() / 1024 ** 3
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def _memory_budget(reclaimable_gb: float = 0.0) -> dict[str, Any] | None:
     """The ceiling a launch has to fit under on this machine, for the launch dialog's memory bar and its
     TensorFold window cap: the Metal working-set limit on a Mac (51.8 GB of 64 GB, what MLX and TensorFold stay
     under), the card's VRAM on an NVIDIA host, else 80 % of system RAM. ``freeGb`` is the card's free VRAM on
-    NVIDIA only. Never raises."""
+    NVIDIA only; ``reclaimableGb`` is the part of the used memory a loaded chat model holds, which loading
+    replaces (Bonsai 27B's 5.7 GB read as in use, so Qwen4 looked short of room). Never raises."""
     from backend_service.helpers.hardware_class import _metal_info, host_hardware_class
     from backend_service.helpers.memory_gate import cuda_free_vram_gb
 
@@ -173,7 +183,8 @@ def _memory_budget() -> dict[str, Any] | None:
             free = cuda_free_vram_gb()
             if total:
                 return {"kind": "vram", "limitGb": round(float(total), 1), "totalGb": round(float(total), 1),
-                        "freeGb": round(free, 1) if free is not None else None}
+                        "freeGb": round(free, 1) if free is not None else None,
+                        "reclaimableGb": round(reclaimable_gb, 1)}
         import psutil
 
         ram = psutil.virtual_memory().total / 1024 ** 3
@@ -221,10 +232,13 @@ def _card_need(host: dict[str, Any], cache_gb: float, *, turbo: bool = False) ->
     return {"gpuGb": round(parts["needGb"], 2), "hostGb": round(parts["hostGb"], 2)}
 
 
-def _moe_offload_preview(host: dict[str, Any], cache_gb: float, *, turbo: bool = False) -> dict[str, Any] | None:
+def _moe_offload_preview(
+    host: dict[str, Any], cache_gb: float, *, turbo: bool = False, reclaimable_gb: float = 0.0,
+) -> dict[str, Any] | None:
     """What the launch settings' expert offload control shows for a mixture-of-experts GGUF on a discrete NVIDIA
     card (FU-550): the layer count and how many layers' experts would stay in system RAM to fit the card's free
-    memory now. None for a dense model, a Mac, or a file that cannot be read."""
+    memory now, counting what a loaded chat model gives back. None for a dense model, a Mac, or a file that cannot
+    be read."""
     from backend_service.helpers.memory_gate import cuda_free_vram_gb
     from backend_service.helpers.moe_offload import GPU_MARGIN_GB, auto_cpu_layers, is_moe, split
 
@@ -232,6 +246,8 @@ def _moe_offload_preview(host: dict[str, Any], cache_gb: float, *, turbo: bool =
     if not host.get("cuda") or not is_moe(layout):
         return None
     free_gpu = cuda_free_vram_gb()
+    if free_gpu is not None:
+        free_gpu = round(free_gpu + reclaimable_gb, 1)
     cache_bytes = cache_gb * 1024 ** 3
     auto = auto_cpu_layers(layout, cache_bytes, free_gpu - GPU_MARGIN_GB, turbo=turbo) if free_gpu is not None else None
     parts = split(layout, cache_bytes, auto or 0, turbo=turbo)
@@ -319,6 +335,7 @@ def model_memory_check(
         free_gb=free_gb,
         reclaimable_gb=reclaimable_gb,
         free_gpu_gb=free_gpu_gb,
+        reclaimable_gpu_gb=_reclaimable_card_gb(state),
         layout=host["layout"],
         arch_source=preview["archSource"],
         turbo=strategy == "turboquant" and bits > 0,
@@ -338,10 +355,13 @@ def _memory_verdict(
     arch_source: str,
     turbo: bool = False,
     moe_cpu_layers: int | None = None,
+    reclaimable_gpu_gb: float = 0.0,
 ) -> dict[str, Any]:
     """The memory-check answer. ``free_gpu_gb`` is set on a discrete NVIDIA card: llama.cpp puts the model on the
-    card, so the card's free memory (plus what loaded chat models hold there) is what decides speed; system RAM
-    then only has to hold the embeddings llama.cpp keeps on the CPU. Elsewhere one pool is judged, as before.
+    card, so the card's free memory (plus ``reclaimable_gpu_gb``, what loaded chat models hold there as measured at
+    their start) is what decides speed; system RAM then only has to hold the embeddings llama.cpp keeps on the CPU.
+    ``reclaimable_gb`` (the loaded models' file sizes) credited the card with a whole 36 GB Qwen4 file before.
+    Elsewhere one pool is judged, as before.
     ``moe_cpu_layers`` is the expert count the person picked (None: automatic), which the load then applies."""
     from backend_service.helpers.chat_memory import llama_gpu_need
     from backend_service.helpers.moe_offload import is_moe, split
@@ -371,7 +391,7 @@ def _memory_verdict(
             needed_gb, host_gb = parts["needGb"], parts["hostGb"]
         else:
             needed_gb, host_gb = weights_gb * (1 + _LOAD_OVERHEAD) + cache_gb, 0.0
-        available_gb = free_gpu_gb + reclaimable_gb
+        available_gb = free_gpu_gb + reclaimable_gpu_gb
         # The card keeps the engine's own margin (``GPU_MARGIN_GB``), so the check moves experts to system RAM at the
         # same point the load does; with the 2 GB system-RAM headroom it moved them where the load moved none.
         from backend_service.helpers.moe_offload import GPU_MARGIN_GB
@@ -389,7 +409,10 @@ def _memory_verdict(
             # A mixture of experts loads with some experts in system RAM (FU-550): slower, but it fits.
             needed_gb, host_gb, verdict = offload["gpuGb"], offload["ramGb"], "tight"
             result["moeOffload"] = offload
-        result.update(memoryKind="gpu", freeGpuGb=round(free_gpu_gb, 1), hostGb=round(host_gb, 1))
+        result.update(
+            memoryKind="gpu", freeGpuGb=round(free_gpu_gb, 1), reclaimableGpuGb=round(reclaimable_gpu_gb, 1),
+            hostGb=round(host_gb, 1),
+        )
         if verdict == "may_not_fit":
             result["message"] = (
                 f"This model needs about {needed_gb:.0f} GB of GPU memory (weights plus the cache at "

@@ -18,8 +18,14 @@
   padding: 2px;
 }
 
+.modal-content.model-launch-dialog {
+  max-height: 92vh;
+}
+
+/* The list shows about five rows at 760 px tall and grows with the window, up to about ten. */
 .model-launch-dialog .model-select-list {
   flex: none;
+  max-height: clamp(240px, 42vh, 520px);
 }
 
 /* A row's details (format, size, "32K detected") wrap under each other when the row is narrow, instead of running

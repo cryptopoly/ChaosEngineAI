@@ -11,6 +11,8 @@ interface MemoryBarProps {
   budget?: MemoryBudget | null;
   /** System RAM the launch holds besides the bar's pool (a mixture of experts' experts kept off the card). */
   hostGb?: number;
+  /** Card memory the loaded chat model gives back on this load, already left out of ``usedNowGb``. */
+  reclaimGb?: number;
 }
 
 function fmt(value: number): string {
@@ -28,7 +30,7 @@ function limitLabel(kind: MemoryBudget["kind"] | undefined, t: (key: string, opt
  * cache at the chosen window, with a tick at the ceiling the engine must stay under. Three numbers sit under it, so
  * the bar never has to be decoded.
  */
-export function MemoryBar({ totalGb, usedNowGb, weightsGb, cacheGb, budget, hostGb }: MemoryBarProps) {
+export function MemoryBar({ totalGb, usedNowGb, weightsGb, cacheGb, budget, hostGb, reclaimGb }: MemoryBarProps) {
   const { t } = useTranslation("common");
   if (!(totalGb > 0)) return null;
   const used = Math.max(0, Math.min(usedNowGb, totalGb));
@@ -67,6 +69,12 @@ export function MemoryBar({ totalGb, usedNowGb, weightsGb, cacheGb, budget, host
         })}
         {hostGb && hostGb >= 0.05
           ? ` ${t("memoryBar.inSystemRam", { defaultValue: "{value} GB more stays in system RAM.", value: fmt(hostGb) })}`
+          : null}
+        {reclaimGb && reclaimGb >= 0.05
+          ? ` ${t("memoryBar.reclaim", {
+              defaultValue: "Free includes the {value} GB the loaded chat model frees when this one loads.",
+              value: fmt(reclaimGb),
+            })}`
           : null}
       </p>
       {overLimit ? (

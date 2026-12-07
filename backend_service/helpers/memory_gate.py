@@ -499,8 +499,9 @@ def pressure_percent_from_available(total_gb: float, available_gb: float) -> flo
     return min(100.0, max(0.0, (1.0 - available_gb / total_gb) * 100.0))
 
 
-def cuda_free_vram_gb() -> float | None:
-    """Free GPU memory in GB on a CUDA host, None everywhere else (Mac, CPU-only, unreadable)."""
+def cuda_free_vram_gb(*, fresh: bool = False) -> float | None:
+    """Free GPU memory in GB on a CUDA host, None everywhere else (Mac, CPU-only, unreadable). ``fresh`` skips the
+    two-second kept reading."""
     try:
         from backend_service.helpers.hardware_class import host_hardware_class
 
@@ -508,7 +509,7 @@ def cuda_free_vram_gb() -> float | None:
             return None
         from backend_service.helpers.gpu import get_device_vram_free_gb
 
-        return get_device_vram_free_gb()
+        return get_device_vram_free_gb(fresh=fresh)
     except Exception:
         return None
 

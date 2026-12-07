@@ -126,7 +126,13 @@
     "context": "Contexto",
     "maxTokens": "Tokens máx.",
     "temperature": "Temperatura",
-    "fp16Layers": "Capas FP16"
+    "fp16Layers": "Capas FP16",
+    "aboutTitle": "Acerca de este ajuste",
+    "cacheBitsInfo": "Cuántos bits guarda la caché comprimida por valor. Con menos bits cabe un contexto más largo en la misma memoria; con más bits las respuestas quedan más cerca del modelo sin comprimir.",
+    "fp16LayersInfo": "Las primeras y las últimas capas son las que más pesan en la calidad, así que este número de capas en cada extremo conserva una caché sin comprimir. Más capas mantienen las respuestas más cerca del modelo sin comprimir y usan más memoria.",
+    "contextInfo": "Cuántos tokens del chat ve el modelo a la vez: tus mensajes, sus respuestas y los archivos adjuntos. Una ventana más larga necesita más memoria para la caché y lee más despacio los prompts largos.",
+    "maxTokensInfo": "La respuesta más larga que el modelo puede escribir antes de detenerse. Los modelos que razonan cuentan también su razonamiento, así que dales más margen. La respuesta tiene que caber en la ventana de contexto.",
+    "temperatureInfo": "Con cuánta libertad elige el modelo la siguiente palabra. Los valores bajos dan respuestas centradas y repetibles para código y datos; los altos, textos más variados y, por encima de 1,2 aproximadamente, más errores."
   },
   "fitInMemory": {
     "body": "Caber en memoria pide a ChaosEngineAI elegir un perfil de runtime/caché que mantenga el modelo y el caché KV dentro de la memoria disponible. Desactívalo solo cuando quieras forzar un perfil más grande o agresivo y aceptes posibles intercambios o fallos de carga.",
@@ -261,7 +267,9 @@
     "autoWithCount": "Automático (unas {count} de {total} capas)",
     "none": "Ninguno, todo en la GPU",
     "layers": "{count} de {total} capas",
-    "hint": "Un modelo de mezcla de expertos usa pocos expertos por token, así que sus pesos pueden esperar en la RAM del sistema y ejecutarse en la CPU mientras el resto queda en la GPU. Cuantas más capas hay en RAM, menos memoria de GPU se usa y más lenta es la respuesta. Automático ahora: unos {gpu} GB en la GPU, {ram} GB en la RAM del sistema.",
+    "explain": "Un modelo de mezcla de expertos usa pocos expertos por token, así que sus pesos pueden esperar en la RAM del sistema y ejecutarse en la CPU mientras el resto queda en la GPU. Cuantas más capas hay en RAM, menos memoria de GPU se usa y más lenta es la respuesta.",
+    "autoNow": "Automático ahora: unos {gpu} GB en la GPU, {ram} GB en la RAM del sistema.",
+    "autoNoFit": "Automático ahora: no cabe en la tarjeta ni con todos los expertos en la RAM del sistema. Reduce el contexto o elige una cuantización más pequeña.",
     "aboutTitle": "Acerca de los expertos en la RAM del sistema",
     "body": "El modo automático mantiene todo en la GPU cuando cabe. Si no cabe y «Ajustar a memoria» está activado, el motor mueve expertos a la RAM del sistema capa a capa hasta que el modelo cabe; con «Ajustar a memoria» desactivado, ChaosEngineAI elige la cantidad según la memoria libre de la GPU. Medido en una RTX 4090 con un modelo de 35 000 millones de parámetros que lee 3000 millones por token: 150 tokens por segundo con todos los expertos en la GPU, unos 85 con la mitad de las capas en RAM y unos 52 con todas en RAM."
   },

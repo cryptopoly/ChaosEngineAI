@@ -29,7 +29,9 @@
   min-width: 0;
 }
 
-.composer-model__button {
+/* The two halves of the split button join; the shared button rule's ``border-radius`` comes later in the cascade, so
+   these selectors are one class more specific than it. */
+.composer-model__split > .composer-model__button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -63,7 +65,7 @@
   background: var(--success, #4ade80);
 }
 
-.composer-model__details {
+.composer-model__split > .composer-model__details {
   display: inline-flex;
   align-items: center;
   padding-left: 8px;

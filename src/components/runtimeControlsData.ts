@@ -3,21 +3,57 @@
  * show, and the option shapes it is given.
  */
 import type { TFunction } from "i18next";
-import type { LaunchPreferences } from "../types";
+import type { LaunchPreferences, PreviewMetrics } from "../types";
 
-export const LAUNCH_PRESETS: Array<{
+export interface LaunchPreset {
   id: string;
   labelKey: string;
   labelFallback: string;
   hintKey: string;
   hintFallback: string;
+  /** Set as they are. */
   values: Partial<LaunchPreferences>;
-}> = [
-  { id: "quality", labelKey: "presets.quality.label", labelFallback: "Max Quality", hintKey: "presets.quality.hint", hintFallback: "Coding & reasoning", values: { contextTokens: 32768, fusedAttention: false, fitModelInMemory: true, maxTokens: 8192 } },
-  { id: "balanced", labelKey: "presets.balanced.label", labelFallback: "Balanced", hintKey: "presets.balanced.hint", hintFallback: "General chat", values: { contextTokens: 16384, fusedAttention: false, fitModelInMemory: true, maxTokens: 4096 } },
-  { id: "speed", labelKey: "presets.speed.label", labelFallback: "Max Speed", hintKey: "presets.speed.hint", hintFallback: "Fast iteration", values: { contextTokens: 8192, fusedAttention: true, fitModelInMemory: true, maxTokens: 2048 } },
-  { id: "memory", labelKey: "presets.memory.label", labelFallback: "Min Memory", hintKey: "presets.memory.hint", hintFallback: "Tight RAM", values: { contextTokens: 4096, fusedAttention: true, fitModelInMemory: false, maxTokens: 2048 } },
+  /** llama.cpp's native KV type (cacheBits 0 / 8 / 4). */
+  kvBits: 0 | 8 | 4;
+  /** Context windows to try, largest first: the first that fits the memory left after the weights is used. */
+  contexts: number[];
+}
+
+// Each preset moves every dial it can (context, KV type, max tokens, temperature; experts back to Automatic): the
+// four used to differ only in a context between 4K and 32K, which hardly moves a 1M-token slider.
+export const LAUNCH_PRESETS: LaunchPreset[] = [
+  { id: "quality", labelKey: "presets.quality.label", labelFallback: "Max Quality", hintKey: "presets.quality.hint", hintFallback: "Coding & reasoning", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 16384, temperature: 0.6 }, kvBits: 0, contexts: [131072, 65536, 32768, 16384] },
+  { id: "balanced", labelKey: "presets.balanced.label", labelFallback: "Balanced", hintKey: "presets.balanced.hint", hintFallback: "General chat", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 4096, temperature: 0.7 }, kvBits: 8, contexts: [32768, 16384, 8192] },
+  { id: "speed", labelKey: "presets.speed.label", labelFallback: "Max Speed", hintKey: "presets.speed.hint", hintFallback: "Fast iteration", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 2048, temperature: 0.7 }, kvBits: 0, contexts: [16384, 8192] },
+  { id: "memory", labelKey: "presets.memory.label", labelFallback: "Min Memory", hintKey: "presets.memory.hint", hintFallback: "Tight RAM", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 2048, temperature: 0.7 }, kvBits: 4, contexts: [4096] },
 ];
+
+const KV_FACTOR: Record<number, number> = { 0: 1, 8: 0.5, 4: 0.25 };
+
+/** The preset's context windows, none above the model's own. */
+export function presetContexts(preset: LaunchPreset, maxContext: number): number[] {
+  return [...new Set(preset.contexts.map((value) => Math.min(value, maxContext)))];
+}
+
+/**
+ * The largest of the preset's windows whose cache fits ``budgetGb`` (the memory left once the weights are placed),
+ * at ``f16CacheGbPerToken`` times the KV type's share. Without a budget it takes 32K or the preset's largest below
+ * that, so an unknown machine never gets a 128K window it cannot hold.
+ */
+export function presetContext(
+  preset: LaunchPreset,
+  { maxContext, f16CacheGbPerToken, budgetGb, kvBits }: {
+    maxContext: number; f16CacheGbPerToken: number | null; budgetGb: number | null; kvBits: number;
+  },
+): number {
+  const windows = presetContexts(preset, maxContext);
+  const smallest = windows[windows.length - 1];
+  if (f16CacheGbPerToken == null || !(f16CacheGbPerToken > 0) || budgetGb == null) {
+    return windows.find((value) => value <= 32768) ?? smallest;
+  }
+  const perToken = f16CacheGbPerToken * (KV_FACTOR[kvBits] ?? 1);
+  return windows.find((value) => value * perToken <= budgetGb) ?? smallest;
+}
 
 export type StrategyInfo = { description: string; install: string; requires: string; installHint?: string; autoInstallPackage?: string };
 
@@ -82,11 +118,46 @@ export function strategyInfoFor(id: string, t: TFunction<"runtime">): StrategyIn
   }
 }
 
-export function activePresetId(settings: LaunchPreferences): string | null {
+/**
+ * Memory left for the cache once the weights are placed, for a preset's window: on an NVIDIA card the free memory
+ * (with what a loaded chat model gives back) less the engine's 1 GB margin and the card part of the weights with
+ * every expert on the card; ``expertShare`` of a mixture of experts' experts may wait in system RAM instead (Max
+ * Quality takes a quarter for a longer window). Elsewhere the usable memory less the file. Null when unknown.
+ */
+export function cacheBudgetGb(
+  preview: Pick<PreviewMetrics, "memory" | "moeOffload" | "cardNeed" | "optimizedCacheGb" | "diskSizeGb">,
+  { diskSizeGb, availableMemoryGb, expertShare = 0 }: { diskSizeGb?: number; availableMemoryGb: number; expertShare?: number },
+): number | null {
+  const memory = preview.memory;
+  const weightsFileGb = diskSizeGb ?? preview.diskSizeGb;
+  if (!memory) return null;
+  if (memory.kind === "vram") {
+    if (memory.freeGb == null) return null;
+    const free = memory.freeGb + (memory.reclaimableGb ?? 0) - 1;
+    const moe = preview.moeOffload;
+    const cardWeights = moe?.allGpuGb != null
+      ? moe.allGpuGb - preview.optimizedCacheGb - expertShare * moe.expertGb
+      : preview.cardNeed
+        ? preview.cardNeed.gpuGb - preview.optimizedCacheGb
+        : weightsFileGb;
+    return free - cardWeights;
+  }
+  const usable = memory.kind === "metal" ? Math.min(memory.limitGb, availableMemoryGb) : availableMemoryGb;
+  return usable - weightsFileGb;
+}
+
+/** The preset the settings match: its fixed values, one of its windows, and its KV type where llama.cpp's native
+ * cache takes one (``nativeKv``). */
+export function activePresetId(
+  settings: LaunchPreferences,
+  { maxContext = Number.MAX_SAFE_INTEGER, nativeKv = false }: { maxContext?: number; nativeKv?: boolean } = {},
+): string | null {
   for (const preset of LAUNCH_PRESETS) {
     const match = Object.entries(preset.values).every(
       ([key, value]) => settings[key as keyof LaunchPreferences] === value,
-    );
+    )
+      && presetContexts(preset, maxContext).includes(settings.contextTokens)
+      && (!nativeKv || settings.cacheBits === preset.kvBits);
     if (match) return preset.id;
   }
   return null;

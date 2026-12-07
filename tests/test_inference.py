@@ -661,6 +661,32 @@ class LlamaCppFallbackMetadataTests(unittest.TestCase):
                 )
             self.assertEqual(loaded.speculativeDecoding, expected, command)
 
+    def test_a_load_records_the_card_memory_its_server_took(self):
+        """The drop in free VRAM across the start is what a later load can take back (the launch dialog's bar)."""
+        engine = LlamaCppEngine(self._capabilities())
+        fake_process = mock.Mock()
+        fake_process.poll.return_value = None
+        readings = [22.0, 16.5]
+        with (
+            mock.patch.object(engine, "_build_command", return_value=(["llama-server"], None, False, None)),
+            mock.patch.object(engine, "_wait_for_server", return_value=None),
+            mock.patch.object(engine, "_cleanup_process"),
+            mock.patch("backend_service.inference.subprocess.Popen", return_value=fake_process),
+            mock.patch(
+                "backend_service.helpers.memory_gate.cuda_free_vram_gb",
+                side_effect=lambda **_kw: readings.pop(0) if readings else None,
+            ),
+        ):
+            engine.load_model(
+                model_ref="m", model_name="M", canonical_repo=None, source="library",
+                backend="llama.cpp", path=None, runtime_target="org/m-GGUF",
+                cache_strategy="native", cache_bits=0, fp16_layers=0, fused_attention=False,
+                fit_model_in_memory=True, context_tokens=4096,
+            )
+            self.assertEqual(engine.card_bytes, int(5.5 * 1024 ** 3))
+            engine.unload_model()
+        self.assertEqual(engine.card_bytes, 0)
+
     def test_successful_gguf_load_reports_fp16_layers_as_ignored(self):
         engine = LlamaCppEngine(self._capabilities())
 
@@ -933,6 +959,18 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
         self.assertEqual(engines[0].unload_calls, 1)
         self.assertEqual(engines[1].unload_calls, 0)
         self.assertEqual(len(controller._warm_pool), 1)
+
+    def test_reclaimable_card_memory_counts_the_active_and_warm_servers(self):
+        controller = self._controller()
+        controller.MAX_WARM_MODELS = 3
+        engines = [DummyEngine(name) for name in ("A", "B")]
+        controller._select_engine = mock.Mock(side_effect=engines)
+        self._load(controller, "model-a", context_tokens=8192)
+        self._load(controller, "model-b", context_tokens=8192)
+        self.assertEqual(len(controller._warm_pool), 1)
+        self.assertEqual(controller.reclaimable_card_bytes(), 0)
+        engines[0].card_bytes, engines[1].card_bytes = 3 * 1024 ** 3, 5 * 1024 ** 3
+        self.assertEqual(controller.reclaimable_card_bytes(), 8 * 1024 ** 3)
 
     @staticmethod
     def _gpu_engine(label: str) -> DummyEngine:
@@ -1473,6 +1511,8 @@ class LlamaStartupReviewTests(unittest.TestCase):
                        return_value=_REVIEW_CACHE_TYPES),
             mock.patch.object(engine, "_wait_for_server", side_effect=wait_side_effect),
             mock.patch("backend_service.inference.subprocess.Popen", return_value=process) as popen,
+            # The card reading around the start would count as another process start on a CUDA host.
+            mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=None),
         ):
             kwargs = dict(
                 model_ref="m", model_name="M", canonical_repo=None, source="library", backend="llama.cpp",

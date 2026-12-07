@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { MoeOffloadPreview } from "../types/observability";
 import { SliderField } from "./SliderField";
@@ -46,11 +45,23 @@ export function MoeOffloadField(props: {
   onChange: (layers: number | null) => void;
 }) {
   const { t } = useTranslation("runtime");
-  const [showInfo, setShowInfo] = useState(false);
   const { offload } = props;
   const total = offload.blocks;
   const current = props.value === null ? AUTO : Math.min(props.value, total);
   const half = Math.round(total / 2);
+  // Automatic finds no count when even every expert in system RAM leaves too much on the card; the split it then
+  // reported was the all-on-the-GPU one, which read as a plan ("39.4 GB on the GPU") beside "too big for the card".
+  const noFit = offload.autoCpuLayers === null && offload.freeGpuGb !== null && offload.gpuGb > offload.freeGpuGb;
+  const autoNow = noFit
+    ? t("moeOffload.autoNoFit", {
+        defaultValue:
+          "Automatic now: this does not fit the card even with every expert in system RAM. Lower the context or pick a smaller quantisation.",
+      })
+    : t("moeOffload.autoNow", {
+        gpu: offload.gpuGb.toFixed(1),
+        ram: offload.ramGb.toFixed(1),
+        defaultValue: "Automatic now: about {gpu} GB on the GPU, {ram} GB in system RAM.",
+      });
   const label = (value: number): string => {
     if (value === AUTO) {
       return offload.autoCpuLayers
@@ -76,33 +87,25 @@ export function MoeOffloadField(props: {
         ]}
         formatValue={label}
         onChange={(value) => props.onChange(value === AUTO ? null : value)}
+        infoTitle={t("moeOffload.aboutTitle", { defaultValue: "About experts in system RAM" })}
+        info={
+          <>
+            <p>{autoNow}</p>
+            <p>
+              {t("moeOffload.explain", {
+                defaultValue:
+                  "A mixture-of-experts model uses a few experts per token, so their weights can wait in system RAM and run on the CPU while the rest stays on the GPU. More layers in RAM use less GPU memory and reply more slowly.",
+              })}
+            </p>
+            <p>
+              {t("moeOffload.body", {
+                defaultValue:
+                  "Automatic keeps everything on the GPU when it fits. When it does not, and Fit in memory is on, the engine moves experts to system RAM one layer at a time until the model fits; with Fit in memory off, ChaosEngineAI picks the count from the GPU's free memory. Measured on an RTX 4090 with a 35B model that reads 3B parameters per token: 150 tokens per second with every expert on the GPU, about 85 with half the layers in RAM, about 52 with all of them in RAM.",
+              })}
+            </p>
+          </>
+        }
       />
-      <small className="muted-text">
-        {t("moeOffload.hint", {
-          gpu: offload.gpuGb.toFixed(1),
-          ram: offload.ramGb.toFixed(1),
-          defaultValue:
-            "A mixture-of-experts model uses a few experts per token, so their weights can wait in system RAM and run on the CPU while the rest stays on the GPU. More layers in RAM use less GPU memory and reply more slowly. Automatic now: about {gpu} GB on the GPU, {ram} GB in system RAM.",
-        })}{" "}
-        <button
-          type="button"
-          className="cache-strategy-info-btn"
-          onClick={() => setShowInfo(!showInfo)}
-          title={t("moeOffload.aboutTitle", { defaultValue: "About experts in system RAM" })}
-        >
-          i
-        </button>
-      </small>
-      {showInfo ? (
-        <div className="cache-strategy-info-panel" style={{ marginTop: 4 }}>
-          <p>
-            {t("moeOffload.body", {
-              defaultValue:
-                "Automatic keeps everything on the GPU when it fits. When it does not, and Fit in memory is on, the engine moves experts to system RAM one layer at a time until the model fits; with Fit in memory off, ChaosEngineAI picks the count from the GPU's free memory. Measured on an RTX 4090 with a 35B model that reads 3B parameters per token: 150 tokens per second with every expert on the GPU, about 85 with half the layers in RAM, about 52 with all of them in RAM.",
-            })}
-          </p>
-        </div>
-      ) : null}
     </div>
   );
 }

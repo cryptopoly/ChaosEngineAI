@@ -50,6 +50,8 @@ export function LaunchTuningSliders({
   showTemperature,
 }: LaunchTuningSlidersProps) {
   const { t } = useTranslation("runtime");
+  const aboutTitle = t("sliders.aboutTitle", { defaultValue: "About this setting" });
+  const about = (key: string, defaultValue: string) => <p>{t(key, { defaultValue })}</p>;
   return (
     <div className="slider-grid">
       {selectedStrategy?.bitRange != null ? (
@@ -60,6 +62,11 @@ export function LaunchTuningSliders({
           ticks={selectedStrategy.bitRange.map((v) => ({ value: v, label: String(v) }))}
           formatValue={(v) => `${v}-bit`}
           onChange={(v) => onChange("cacheBits", v)}
+          infoTitle={aboutTitle}
+          info={about(
+            "sliders.cacheBitsInfo",
+            "How many bits the compressed cache keeps per value. Fewer bits hold a longer context in the same memory; more bits keep the answers closer to the uncompressed model.",
+          )}
         />
       ) : null}
       {isGgufBackend && selectedStrategy?.id === "native" && !tensorfoldRuns ? (
@@ -83,6 +90,11 @@ export function LaunchTuningSliders({
           min={0} max={16} step={1}
           ticks={[{ value: 0, label: "0" }, { value: 4, label: "4" }, { value: 8, label: "8" }, { value: 12, label: "12" }, { value: 16, label: "16" }]}
           onChange={(v) => onChange("fp16Layers", v)}
+          infoTitle={aboutTitle}
+          info={about(
+            "sliders.fp16LayersInfo",
+            "The first and last layers matter most for quality, so this many layers at each end keep an uncompressed cache. More layers keep the answers closer to the uncompressed model and use more memory.",
+          )}
         />
       ) : null}
       <SliderField
@@ -92,6 +104,11 @@ export function LaunchTuningSliders({
         ticks={contextTicksFor(sliderMaxContext)}
         formatValue={(v) => v >= 1_000_000 ? `${(v / 1_048_576).toFixed(1)}M` : v >= 1024 ? `${(v / 1024).toFixed(0)}K` : String(v)}
         onChange={(v) => onChange("contextTokens", Math.min(v, sliderMaxContext))}
+        infoTitle={aboutTitle}
+        info={about(
+          "sliders.contextInfo",
+          "How many tokens of the chat the model can see at once: your messages, its replies and any attached files. A longer window needs more memory for the cache and reads long prompts more slowly.",
+        )}
       />
       {tensorfoldCap != null && (tensorfoldFullWindow || nativeFit) ? (
         <p className="perf-preview__advice" role="note">
@@ -129,6 +146,11 @@ export function LaunchTuningSliders({
         ]}
         formatValue={(v) => v >= 1024 ? `${(v / 1024).toFixed(0)}K` : String(v)}
         onChange={(v) => onChange("maxTokens", v)}
+        infoTitle={aboutTitle}
+        info={about(
+          "sliders.maxTokensInfo",
+          "The longest reply the model may write before it is stopped. Thinking models count their reasoning too, so give them more room. The reply has to fit in the context window.",
+        )}
       />
       {showTemperature ? (
         <SliderField
@@ -138,6 +160,11 @@ export function LaunchTuningSliders({
           ticks={[{ value: 0, label: "0" }, { value: 0.5, label: "0.5" }, { value: 1, label: "1.0" }, { value: 1.5, label: "1.5" }, { value: 2, label: "2.0" }]}
           formatValue={(v) => v.toFixed(1)}
           onChange={(v) => onChange("temperature", v)}
+          infoTitle={aboutTitle}
+          info={about(
+            "sliders.temperatureInfo",
+            "How freely the model picks its next word. Low values give focused, repeatable answers for code and facts; higher values give more varied writing and, past about 1.2, more mistakes.",
+          )}
         />
       ) : null}
     </div>

@@ -126,7 +126,13 @@
     "context": "Kontext",
     "maxTokens": "Max. Tokens",
     "temperature": "Temperatur",
-    "fp16Layers": "FP16-Schichten"
+    "fp16Layers": "FP16-Schichten",
+    "aboutTitle": "Über diese Einstellung",
+    "cacheBitsInfo": "Wie viele Bits der komprimierte Cache pro Wert speichert. Weniger Bits fassen einen längeren Kontext im selben Speicher; mehr Bits halten die Antworten näher am unkomprimierten Modell.",
+    "fp16LayersInfo": "Die ersten und letzten Schichten zählen am meisten für die Qualität, darum behalten so viele Schichten an jedem Ende einen unkomprimierten Cache. Mehr Schichten halten die Antworten näher am unkomprimierten Modell und brauchen mehr Speicher.",
+    "contextInfo": "Wie viele Tokens des Chats das Modell auf einmal sieht: deine Nachrichten, seine Antworten und angehängte Dateien. Ein längeres Fenster braucht mehr Speicher für den Cache und liest lange Prompts langsamer.",
+    "maxTokensInfo": "Die längste Antwort, die das Modell schreiben darf, bevor es gestoppt wird. Denkende Modelle zählen ihr Nachdenken mit, also gib ihnen mehr Raum. Die Antwort muss in das Kontextfenster passen.",
+    "temperatureInfo": "Wie frei das Modell sein nächstes Wort wählt. Niedrige Werte geben fokussierte, wiederholbare Antworten für Code und Fakten; höhere Werte abwechslungsreichere Texte und ab etwa 1,2 mehr Fehler."
   },
   "fitInMemory": {
     "body": "In Speicher passen weist ChaosEngineAI an, ein Runtime-/Cache-Profil zu wählen, das Modell und KV-Cache im verfügbaren Speicher hält. Deaktiviere es nur, wenn du ein größeres oder aggressiveres Profil erzwingen und mögliches Swapping oder Ladefehler in Kauf nehmen willst.",
@@ -261,7 +267,9 @@
     "autoWithCount": "Automatisch (etwa {count} von {total} Schichten)",
     "none": "Keine, alles auf der GPU",
     "layers": "{count} von {total} Schichten",
-    "hint": "Ein Mixture-of-Experts-Modell nutzt pro Token nur wenige Experten, deshalb können deren Gewichte im System-RAM liegen und auf der CPU laufen, während der Rest auf der GPU bleibt. Je mehr Schichten im RAM liegen, desto weniger GPU-Speicher wird belegt und desto langsamer antwortet das Modell. Automatisch aktuell: etwa {gpu} GB auf der GPU, {ram} GB im System-RAM.",
+    "explain": "Ein Mixture-of-Experts-Modell nutzt pro Token nur wenige Experten, deshalb können deren Gewichte im System-RAM liegen und auf der CPU laufen, während der Rest auf der GPU bleibt. Je mehr Schichten im RAM liegen, desto weniger GPU-Speicher wird belegt und desto langsamer antwortet das Modell.",
+    "autoNow": "Automatisch aktuell: etwa {gpu} GB auf der GPU, {ram} GB im System-RAM.",
+    "autoNoFit": "Automatisch aktuell: passt selbst mit allen Experten im System-RAM nicht auf die Karte. Verringere den Kontext oder wähle eine kleinere Quantisierung.",
     "aboutTitle": "Über Experten im System-RAM",
     "body": "„Automatisch“ hält alles auf der GPU, wenn es passt. Passt es nicht und „In Speicher passen“ ist an, verschiebt die Engine Experten Schicht für Schicht ins System-RAM, bis das Modell passt; bei ausgeschaltetem „In Speicher passen“ wählt ChaosEngineAI die Anzahl anhand des freien GPU-Speichers. Gemessen auf einer RTX 4090 mit einem 35-Mrd.-Modell, das pro Token 3 Mrd. Parameter liest: 150 Tokens pro Sekunde mit allen Experten auf der GPU, etwa 85 mit der Hälfte der Schichten im RAM, etwa 52 mit allen im RAM."
   },

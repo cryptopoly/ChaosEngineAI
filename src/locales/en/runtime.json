@@ -126,7 +126,13 @@
     "context": "Context",
     "maxTokens": "Max tokens",
     "temperature": "Temperature",
-    "fp16Layers": "FP16 layers"
+    "fp16Layers": "FP16 layers",
+    "aboutTitle": "About this setting",
+    "cacheBitsInfo": "How many bits the compressed cache keeps per value. Fewer bits hold a longer context in the same memory; more bits keep the answers closer to the uncompressed model.",
+    "fp16LayersInfo": "The first and last layers matter most for quality, so this many layers at each end keep an uncompressed cache. More layers keep the answers closer to the uncompressed model and use more memory.",
+    "contextInfo": "How many tokens of the chat the model can see at once: your messages, its replies and any attached files. A longer window needs more memory for the cache and reads long prompts more slowly.",
+    "maxTokensInfo": "The longest reply the model may write before it is stopped. Thinking models count their reasoning too, so give them more room. The reply has to fit in the context window.",
+    "temperatureInfo": "How freely the model picks its next word. Low values give focused, repeatable answers for code and facts; higher values give more varied writing and, past about 1.2, more mistakes."
   },
   "fitInMemory": {
     "body": "Fit in memory asks ChaosEngineAI to choose a runtime/cache profile that keeps the model and KV cache within available memory. Disable it only when you want to force a larger or more aggressive profile and accept possible swapping or load failure.",
@@ -261,7 +267,9 @@
     "autoWithCount": "Automatic (about {count} of {total} layers)",
     "none": "None, all on the GPU",
     "layers": "{count} of {total} layers",
-    "hint": "A mixture-of-experts model uses a few experts per token, so their weights can wait in system RAM and run on the CPU while the rest stays on the GPU. More layers in RAM use less GPU memory and reply more slowly. Automatic now: about {gpu} GB on the GPU, {ram} GB in system RAM.",
+    "explain": "A mixture-of-experts model uses a few experts per token, so their weights can wait in system RAM and run on the CPU while the rest stays on the GPU. More layers in RAM use less GPU memory and reply more slowly.",
+    "autoNow": "Automatic now: about {gpu} GB on the GPU, {ram} GB in system RAM.",
+    "autoNoFit": "Automatic now: this does not fit the card even with every expert in system RAM. Lower the context or pick a smaller quantisation.",
     "aboutTitle": "About experts in system RAM",
     "body": "Automatic keeps everything on the GPU when it fits. When it does not, and Fit in memory is on, the engine moves experts to system RAM one layer at a time until the model fits; with Fit in memory off, ChaosEngineAI picks the count from the GPU's free memory. Measured on an RTX 4090 with a 35B model that reads 3B parameters per token: 150 tokens per second with every expert on the GPU, about 85 with half the layers in RAM, about 52 with all of them in RAM."
   },

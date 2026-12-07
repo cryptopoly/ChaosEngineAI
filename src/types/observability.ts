@@ -60,6 +60,8 @@ export interface MemoryBudget {
   limitGb: number;
   totalGb: number;
   freeGb: number | null;
+  /** Card memory a loaded chat model holds, which loading another model takes back (NVIDIA only). */
+  reclaimableGb?: number | null;
 }
 
 export interface TensorfoldNativeFit {

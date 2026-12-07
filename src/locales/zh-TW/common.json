@@ -1619,7 +1619,8 @@
     "limitRam": "可用 RAM",
     "overLimit": "這次啟動所需的記憶體超過了{label}允許的範圍，因此無法照目前的設定啟動。",
     "overFree": "超過了目前的可用記憶體。仍可啟動，但其他應用程式會被移出 RAM，可能會用到交換。建議先關閉一些應用程式。",
-    "inSystemRam": "另有 {value} GB 留在系統記憶體中。"
+    "inSystemRam": "另有 {value} GB 留在系統記憶體中。",
+    "reclaim": "可用空間包含載入此模型時，已載入的聊天模型釋放的 {value} GB。"
   },
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",

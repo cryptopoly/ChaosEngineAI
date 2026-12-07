@@ -1051,7 +1051,8 @@ class RuntimeController:
         whole file ends up resident once warm. For catalog/no-path entries
         we fall back to 0 (no useful estimate, treat as memory-free).
         """
-        return _cached_path_size_bytes(info.path) if info.path else 0
+        path = info.path or info.runtimeTarget
+        return _cached_path_size_bytes(path) if path else 0
 
     @staticmethod
     def _target_resident_bytes(*, path: str | None, runtime_target: str | None) -> int:

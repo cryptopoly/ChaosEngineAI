@@ -394,6 +394,13 @@ export default function App() {
   const [pendingLaunch, setPendingLaunch] = useState<{ action: "chat" | "server" | "thread"; preselectedKey?: string } | null>(null);
   const [launchModelSearch, setLaunchModelSearch] = useState("");
 
+  // The launch preview carries how much memory the loaded model gives back, so it is stale once that model changes.
+  const loadedModelRef = workspace.runtime.loadedModel?.ref ?? null;
+  const warmModelCount = workspace.runtime.warmModels?.length ?? 0;
+  useEffect(() => {
+    setPreviewControls((current) => ({ ...current }));
+  }, [loadedModelRef, warmModelCount, setPreviewControls]);
+
   // ── Initial load side-effects (runs after useWorkspace resolves) ──
   // Sync initial payload into all hooks on first successful load
   useEffect(() => {

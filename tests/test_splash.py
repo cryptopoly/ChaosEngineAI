@@ -166,3 +166,15 @@ class InstallTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_loaded_model_without_a_path_still_counts_its_weights(tmp_path):
+    # Splash models carry the GGUF in runtimeTarget; the memory bar must credit it back when it is replaced.
+    from types import SimpleNamespace
+
+    from backend_service.inference.controller import RuntimeController
+
+    gguf = tmp_path / "model.gguf"
+    gguf.write_bytes(b"x" * 4096)
+    info = SimpleNamespace(path=None, runtimeTarget=str(gguf))
+    assert RuntimeController._model_resident_bytes(info) == 4096

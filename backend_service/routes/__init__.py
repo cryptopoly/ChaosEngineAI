@@ -24,7 +24,6 @@ def register_routes(app: FastAPI) -> None:
     from .html_challenges import router as html_challenges_router
     from .metrics import router as metrics_router
     from .finetuning import router as finetuning_router
-    from .prompts import router as prompts_router
     from .diagnostics import router as diagnostics_router
     from .storage import router as storage_router
     from .workspaces import router as workspaces_router
@@ -58,7 +57,6 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(ollama_compat_router)
     app.include_router(metrics_router)
     app.include_router(finetuning_router)
-    app.include_router(prompts_router)
     app.include_router(diagnostics_router)
     app.include_router(storage_router)
     app.include_router(workspaces_router)

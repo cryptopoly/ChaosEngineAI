@@ -106,10 +106,6 @@ export interface ChatComposerProps {
   loadedModelName?: string | null;
   onInstallPackage?: (pipPackage: string) => void;
   installingPackage?: string | null;
-  /** D-87: the Prompts panel (the prompt library); its button sits in the Settings popover. */
-  promptsControl?: ReactNode;
-  /** A system prompt from the Prompts panel is in use (counts on the Settings button). */
-  systemPromptActive?: boolean;
   /** D0177: the model's name and details, after the attach button. */
   modelControl?: ReactNode;
 }
@@ -159,8 +155,6 @@ export function ChatComposer({
   loadedModelName,
   onInstallPackage,
   installingPackage,
-  promptsControl,
-  systemPromptActive = false,
   modelControl,
 }: ChatComposerProps) {
   // FU-042: chat surface uses the ``chat`` namespace for prompt /
@@ -367,8 +361,6 @@ export function ChatComposer({
             defaultCacheBits={activeChat?.cacheBits ?? launchSettings.cacheBits}
             availableCacheStrategies={availableCacheStrategies}
             loadedModelEngine={loadedModelEngine}
-            promptsControl={promptsControl}
-            systemPromptActive={systemPromptActive}
             keepGoingSlotRef={setKeepGoingSlot}
           />
           {showToolsToggle ? (

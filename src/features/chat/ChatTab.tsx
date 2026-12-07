@@ -144,10 +144,6 @@ export interface ChatTabProps {
   noChatModelsInstalled?: boolean;
   onBrowseDiscover?: () => void;
   onOpenModels?: () => void;
-  /** D-87: the Prompts panel; its button sits in the composer's Settings popover. */
-  composerPromptsControl?: ReactNode;
-  /** A system prompt from the Prompts panel is in use (counts on the composer's Settings button). */
-  systemPromptActive?: boolean;
 }
 
 // Avoid an unused-import diagnostic — ChatModelOption is still part of
@@ -215,8 +211,6 @@ export function ChatTab({
   noChatModelsInstalled = false,
   onBrowseDiscover,
   onOpenModels,
-  composerPromptsControl,
-  systemPromptActive = false,
 }: ChatTabProps) {
   const { t } = useTranslation("chat");
   const voice = useVoice();
@@ -410,8 +404,6 @@ export function ChatTab({
           <BusyAdviceNotice advice={busyNotice.advice} onDismiss={() => setDismissedAdviceKey(busyNotice.key)} />
         ) : null}
         <ChatComposer
-          promptsControl={composerPromptsControl}
-          systemPromptActive={systemPromptActive}
           modelControl={
             <ChatModelControl
               activeChat={activeChat}

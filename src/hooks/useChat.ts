@@ -85,7 +85,6 @@ export function useChat(
   setBackendOnline: (online: boolean) => void,
   setError: (msg: string | null) => void,
   launchSettings: LaunchPreferences,
-  systemPrompt: string,
   setActiveTab: (tab: TabId) => void,
   handleLoadModel: (payload: {
     modelRef: string;
@@ -778,9 +777,7 @@ export function useChat(
         // Phase 3.3: when advanced-mode logprobs is on, ask llama-server
         // for top-5 alternatives per token. Default off.
         ...(workspace.settings?.advancedLogprobs ? { logprobs: 5 } : {}),
-        systemPrompt: options.voice
-          ? [systemPrompt, VOICE_CALL_PROMPT].filter(Boolean).join("\n\n")
-          : systemPrompt || undefined,
+        systemPrompt: options.voice ? VOICE_CALL_PROMPT : undefined,
         // Phase 3.2: per-thread KV strategy override. Falls through to
         // the session's runtime profile when no override is set.
         ...(() => {

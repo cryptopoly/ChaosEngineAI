@@ -129,7 +129,6 @@ Every API surface lives in its own file under `backend_service/routes/`:
 | `metrics.py` | `/api/metrics/gpu` |
 | `models.py` | `/api/models/*` |
 | `openai_compat.py` | `/v1/*` |
-| `prompts.py` | `/api/prompts/*` |
 | `server.py` | `/api/server/*` |
 | `settings.py` | `/api/settings/*` |
 | `setup/` | `/api/setup/*` — submodules per installer (mtplx, tensorfold, longlive, wan, gpu_bundle, cuda_torch, turbo) |

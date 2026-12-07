@@ -5,7 +5,6 @@ import { OPEN_TAB_EVENT } from "../features/chat/studioChat";
 import type { TabId } from "../types";
 import { CompareView } from "../features/chat/CompareView";
 import { HtmlChallengeTab } from "../features/chat/HtmlChallengeTab";
-import { ChatPromptsPanel } from "../features/prompts/ChatPromptsPanel";
 import { modelsPageRequest } from "../constants";
 import type { AppTabContext } from "./context";
 
@@ -127,16 +126,6 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
       noChatModelsInstalled={libraryChatOptions.length === 0}
       onBrowseDiscover={() => setActiveTab(modelsPageRequest("chat", "available"))}
       onOpenModels={() => setActiveTab(modelsPageRequest("chat", "installed"))}
-      systemPromptActive={Boolean(settings.systemPrompt)}
-      composerPromptsControl={
-        <ChatPromptsPanel
-          backendOnline={backendOnline}
-          draftMessage={draftMessage}
-          onDraftMessageChange={setDraftMessage}
-          systemPrompt={settings.systemPrompt}
-          onSystemPromptChange={settings.setSystemPrompt}
-        />
-      }
     />
   );
 }

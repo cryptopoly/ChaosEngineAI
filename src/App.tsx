@@ -263,7 +263,6 @@ export default function App() {
     dataDirRestartPrompt, setDataDirRestartPrompt,
     conversionDraft, setConversionDraft,
     setLastConversion,
-    systemPrompt,
     serverModelKey, setServerModelKey,
     updateConversionDraft,
   } = settings;
@@ -352,7 +351,6 @@ export default function App() {
     backendOnline, setBackendOnline,
     setError,
     launchSettings,
-    systemPrompt,
     setActiveTab,
     handleLoadModel,
     defaultChatVariant,

@@ -1,5 +1,3 @@
-import { useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Disclosure } from "../../components/Disclosure";
 import { KvStrategyChip, kvStrategyLabel } from "../../components/KvStrategyChip";
@@ -7,7 +5,7 @@ import { SamplerPanel, samplerOverrideCount } from "../../components/SamplerPane
 import { TemperatureChip } from "../../components/TemperatureChip";
 import type { SamplerOverrides, SystemStats } from "../../types";
 import { ChatSkillsSwitch } from "./ChatSkillsSwitch";
-import { useBrowserLayoutEffect, useComposerPopover } from "./composerPopover";
+import { useComposerPopover } from "./composerPopover";
 import type { KvStrategyOverride } from "./kvStrategyOverride";
 import { useChatSkillsEnabled, useEnabledSkillSummary } from "./skillsChat";
 
@@ -38,10 +36,6 @@ export interface ChatComposerSettingsProps {
   defaultCacheBits: number;
   availableCacheStrategies: SystemStats["availableCacheStrategies"];
   loadedModelEngine?: string | null;
-  /** D-87: the Prompts button and its panel. */
-  promptsControl?: ReactNode;
-  /** A system prompt from the Prompts panel is in use. */
-  systemPromptActive?: boolean;
   /** Where ChatKeepGoing puts its button and start panel while the popover is open (it stays mounted outside). */
   keepGoingSlotRef?: (element: HTMLElement | null) => void;
   /** Starts open (unit tests render it once, without a click). */
@@ -56,7 +50,6 @@ export function chatSettingsChanged(values: {
   temperatureOverride: number | null;
   samplerOverrides: SamplerOverrides;
   kvStrategyOverride: KvStrategyOverride | null;
-  systemPromptActive: boolean;
 }): number {
   return (
     Number(values.enableTools)
@@ -65,7 +58,6 @@ export function chatSettingsChanged(values: {
     + Number(values.temperatureOverride != null)
     + samplerOverrideCount(values.samplerOverrides)
     + Number(values.kvStrategyOverride != null)
-    + Number(values.systemPromptActive)
   );
 }
 
@@ -88,8 +80,6 @@ export function ChatComposerSettings({
   defaultCacheBits,
   availableCacheStrategies,
   loadedModelEngine,
-  promptsControl,
-  systemPromptActive = false,
   keepGoingSlotRef,
   defaultOpen = false,
 }: ChatComposerSettingsProps) {
@@ -106,25 +96,8 @@ export function ChatComposerSettings({
     temperatureOverride,
     samplerOverrides,
     kvStrategyOverride,
-    systemPromptActive,
   });
   const title = t("composer.settings.title", { defaultValue: "Settings" });
-  // The Prompts panel stays mounted while Settings is closed, so its search text and the template it had open are
-  // still there the next time, as when its button sat in the row: it is rendered into an element of its own, and
-  // that element is put into the popover while the popover is open.
-  const [promptsHost] = useState<HTMLElement | null>(() => {
-    if (typeof document === "undefined") return null;
-    const host = document.createElement("span");
-    host.className = "chat-settings__slot";
-    return host;
-  });
-  const promptsSlot = useRef<HTMLSpanElement>(null);
-  useBrowserLayoutEffect(() => {
-    if (!promptsHost) return;
-    if (popover.open && promptsSlot.current) promptsSlot.current.appendChild(promptsHost);
-    else promptsHost.remove();
-  }, [popover.open, promptsHost]);
-
   return (
     <div className="chat-settings" ref={popover.wrapRef}>
       <button
@@ -203,7 +176,6 @@ export function ChatComposerSettings({
             ) : null}
             {showTools ? <ChatSkillsSwitch sessionId={sessionId} /> : null}
             <span className="chat-settings__slot" ref={keepGoingSlotRef} />
-            {promptsHost ? <span className="chat-settings__slot" ref={promptsSlot} /> : promptsControl}
           </div>
           <div className="chat-settings__sections">
             <Disclosure
@@ -252,7 +224,6 @@ export function ChatComposerSettings({
           </div>
         </div>
       ) : null}
-      {promptsHost && promptsControl ? createPortal(promptsControl, promptsHost) : null}
     </div>
   );
 }

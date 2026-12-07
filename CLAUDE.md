@@ -2,35 +2,6 @@
 
 **Project hub:** private, in ProjectHub, outside this repository (since 2026-11-18). Read the briefing given at session start (or run `hub context`) first: status, open decisions, work in progress. Log decisions with `hub decision add`, deferred work with `hub backlog add --type followup`, and add `hub status update` after each batch. Progress logs, plans, research and review reports (the old `docs/hub/`, `docs/progress/`, `docs/plans/`, `docs/research/`) moved there too. The old `FOLLOW_UPS.md` is archived in the hub.
 
-## Editorial Rules
-
-**Do not reference external desktop AI apps in code, comments, UI strings,
-docs, or commit messages.** This includes — but is not limited to —
-ComfyUI, LM Studio, Ollama, AUTOMATIC1111, Forge, InvokeAI, Diffusion Bee,
-Draw Things, Mochi Diffusion, Pinokio. ChaosEngineAI is a standalone
-product; comments and copy must not name or compare against competing
-apps even when they share underlying weights or workflows.
-
-Allowed exceptions:
-- **Model names from upstream providers** (e.g. *"Stable Diffusion 3.5
-  Medium"*, *"FLUX.1-schnell"*, *"Wan 2.1"*) — these are model identifiers
-  shipped by Stability AI / Black Forest Labs / Alibaba, not apps.
-- **Hugging Face organisation namespaces** (e.g. ``lmstudio-community/...``,
-  ``mlx-community/...``) — these are repo namespaces on HF, not promotion
-  of any app.
-- **Open-source dependencies we vendor or shell out to** (e.g.
-  ``stable-diffusion.cpp``, ``llama.cpp``, ``mlx-video``) — these are
-  named libraries we ship as runtime components.
-- **Client programs in setup snippets only** (D0181): the setup text in
-  Settings > Integrations and Server > Connect may name the program a person
-  is connecting to ChaosEngineAI, since the steps need the exact name.
-  Everywhere else (tooltips, labels, help text) describe it by function,
-  e.g. *"a web chat front end"*, *"an editor extension"*.
-
-When describing reference defaults or upstream behaviour, name the
-**model author** (e.g. *"Lightricks reference defaults"*, *"Wan-AI model
-card"*) rather than the third-party tool that exposes them.
-
 ## Architecture Overview
 
 ChaosEngineAI is a desktop AI inference app built with:
@@ -186,7 +157,7 @@ The old FOLLOW_UPS.md now lives in the private hub, frozen.
 | Cross-strategy E2E matrix runner | `test_cache_strategy_matrix_runner.py` | `pytest tests/test_cache_strategy_matrix_runner.py -v` |
 | Cache speed calibration script | `test_calibrate_cache_speed.py` | `pytest tests/test_calibrate_cache_speed.py -v` |
 | Dependency audit script (CVSS scoring, accepted risks, exit codes) | `test_audit_dependencies.py` | `pytest tests/test_audit_dependencies.py -v` |
-| Overnight review features (Benchmarks and Conversion, Fine-Tuning adapters, Prompts in Chat (Plugins removed, D-87), Server Activity model events, GGUF or MLX read from the files, routing from the model's path); E2E phases 211 to 216 (review group 21, one key per stream) | `test_benchmark_eval.py`, `test_benchmark_cancel.py`, `test_job_progress.py`, `test_conversion_helpers.py`, `test_conversion_quality.py`, `test_finetuning_helpers.py`, `test_prompts.py`, `test_prompts_e2e_phase.py`, `test_model_events.py`, `test_gguf_routing.py`, `test_routing_hints.py`, `test_route_contracts.py` | `HOME=$(mktemp -d) pytest tests/test_benchmark_eval.py tests/test_benchmark_cancel.py tests/test_job_progress.py tests/test_conversion_helpers.py tests/test_conversion_quality.py tests/test_finetuning_helpers.py tests/test_prompts.py tests/test_prompts_e2e_phase.py tests/test_model_events.py tests/test_gguf_routing.py tests/test_routing_hints.py tests/test_route_contracts.py -v`; real models: `./scripts/e2e_test_suite.py --phases 211,212,213,214,215,216` |
+| Overnight review features (Benchmarks and Conversion, Fine-Tuning adapters, Server Activity model events, GGUF or MLX read from the files, routing from the model's path); E2E phases 211, 212 and 214 to 216 (review group 21, one key per stream) | `test_benchmark_eval.py`, `test_benchmark_cancel.py`, `test_job_progress.py`, `test_conversion_helpers.py`, `test_conversion_quality.py`, `test_finetuning_helpers.py`, `test_model_events.py`, `test_gguf_routing.py`, `test_routing_hints.py`, `test_route_contracts.py` | `HOME=$(mktemp -d) pytest tests/test_benchmark_eval.py tests/test_benchmark_cancel.py tests/test_job_progress.py tests/test_conversion_helpers.py tests/test_conversion_quality.py tests/test_finetuning_helpers.py tests/test_model_events.py tests/test_gguf_routing.py tests/test_routing_hints.py tests/test_route_contracts.py -v`; real models: `./scripts/e2e_test_suite.py --phases 211,212,214,215,216` |
 | Frontend API client | `src/api.test.ts` | `npm test` |
 | Frontend utilities | `src/utils/__tests__/*.test.ts` | `npm test` |
 
@@ -339,3 +310,26 @@ patches.
 | `CHAOSENGINE_LLAMA_SERVER_TURBO` | Override turbo llama-server path | `~/.chaosengine/bin/llama-server-turbo` |
 | `CHAOSENGINE_MLX_PYTHON` | Override Python for MLX | `.venv/bin/python` |
 | `CHAOSENGINE_LLAMA_BIN_DIR` | Override llama.cpp build dir for staging | `../llama.cpp/build/bin/` |
+
+---
+
+## Writing style for code and copy
+
+Code, comments, UI text, docs and commit messages describe ChaosEngineAI in
+its own terms. Don't name or compare against other end-user AI apps there,
+even when they run the same models. Looking at how other tools solve a
+problem is normal research: keep those notes in the private hub, and in the
+repo describe only what we built and why.
+
+Naming these is fine:
+- Model names and their authors (*"FLUX.1-schnell"*, *"Wan 2.1"*,
+  *"Lightricks reference defaults"*, *"Wan-AI model card"*). When citing
+  reference defaults, credit the model author rather than a tool that
+  exposes them.
+- Hugging Face namespaces (``lmstudio-community/...``, ``mlx-community/...``).
+- Open-source libraries we ship or call (``llama.cpp``,
+  ``stable-diffusion.cpp``, ``mlx-video``).
+- Client programs in setup snippets only (D0181): Settings > Integrations
+  and Server > Connect may name the program being connected, since the steps
+  need it. Elsewhere describe it by function (*"a web chat front end"*,
+  *"an editor extension"*).

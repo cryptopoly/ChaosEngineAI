@@ -22,7 +22,7 @@ class DataDirectoryMoveTests(unittest.TestCase):
         old = self.old
         for name in (
             "settings.json", "benchmark-history.json", "chat-sessions.json", "workspaces.json",
-            "prompt_templates.json", "licence-gate.json", "licence-gate-audit.jsonl",
+            "licence-gate.json", "licence-gate-audit.jsonl",
             "secrets.json", "agent_access.json", "library_cache.json",
         ):
             _write(old / name, name)
@@ -43,7 +43,7 @@ class DataDirectoryMoveTests(unittest.TestCase):
     def test_copies_small_state(self):
         summary = _migrate_data_directory(self.old, self.new)
         new = self.new
-        for name in ("workspaces.json", "prompt_templates.json", "licence-gate.json", "licence-gate-audit.jsonl"):
+        for name in ("workspaces.json", "licence-gate.json", "licence-gate-audit.jsonl"):
             self.assertEqual((new / name).read_text(encoding="utf-8"), name)
             self.assertIn(name, summary["copied"])
         self.assertTrue((new / "documents" / "s1" / "a.txt").is_file())

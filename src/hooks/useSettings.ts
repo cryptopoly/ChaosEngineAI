@@ -76,7 +76,6 @@ export function useSettings(
     measureQuality: true,
   });
   const [lastConversion, setLastConversion] = useState<ConversionResult | null>(null);
-  const [systemPrompt, setSystemPrompt] = useState("");
   const [serverModelKey, setServerModelKey] = useState("");
   const [installingPackage, setInstallingPackage] = useState<string | null>(null);
   const [installLogs, setInstallLogs] = useState<Record<string, StrategyInstallLog>>({});
@@ -617,8 +616,6 @@ export function useSettings(
     setConversionDraft,
     lastConversion,
     setLastConversion,
-    systemPrompt,
-    setSystemPrompt,
     serverModelKey,
     setServerModelKey,
     installingPackage,

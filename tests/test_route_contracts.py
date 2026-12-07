@@ -3,7 +3,7 @@
 Phase 0 of the v0.8.0 refactor — the existing integration tests in
 ``test_backend_service.py`` cover the heavy chat / image / model paths,
 but the smaller endpoints (benchmarks, cache, finetuning, metrics,
-openai_compat, server, storage, prompts) were never wired to a
+openai_compat, server, storage) were never wired to a
 ``TestClient``. Without those, a refactor of ``state.py`` or
 ``routes/__init__.py`` could silently break them.
 
@@ -274,52 +274,13 @@ class StorageRouteTests(_RouteContractCase):
         self.assertEqual(body["phase"], "idle")
 
 
-class PromptsRouteTests(_RouteContractCase):
-    """The prompt-template CRUD endpoints (separate from FU-022 enhance).
+class RemovedPromptsRouteTests(_RouteContractCase):
+    """The Prompts library in Chat was removed (2026-12-07). Its routes are gone."""
 
-    Phase 0 fix: route used ``app.state.engine`` which was never set.
-    Now uses ``chaosengine`` and the singleton library cache.
-    """
-
-    def setUp(self):
-        super().setUp()
-        # The library is module-level and, left to itself, opens the real data directory
-        # (``DATA_LOCATION``, not this test's tempdir): every run of this class used to add a
-        # "Phase 0 test template" row to the developer's own Prompts page (505 of them were found
-        # on 2026-11-18). Point it at the tempdir, and drop it again afterwards.
-        from backend_service.helpers.prompts import PromptLibrary
-        from backend_service.routes import prompts as prompts_module
-        prompts_module._library = PromptLibrary(Path(self.tempdir.name))
-        self.addCleanup(setattr, prompts_module, "_library", None)
-
-    def test_list_prompts_returns_seeded_templates(self):
-        resp = self.client.get("/api/prompts")
-        self.assertEqual(resp.status_code, 200)
-        body = resp.json()
-        self.assertIn("templates", body)
-        self.assertGreater(body["count"], 0)
-
-    def test_create_prompt_persists(self):
-        resp = self.client.post(
-            "/api/prompts",
-            json={
-                "name": "Phase 0 test template",
-                "systemPrompt": "Be concise.",
-                "tags": ["test"],
-                "category": "Testing",
-            },
-        )
-        self.assertEqual(resp.status_code, 200)
-        body = resp.json()
-        self.assertTrue(body["created"])
-        self.assertEqual(body["template"]["name"], "Phase 0 test template")
-        # It was written to this test's folder, not to the real library.
-        stored = (Path(self.tempdir.name) / "prompt_templates.json").read_text(encoding="utf-8")
-        self.assertIn("Phase 0 test template", stored)
-
-    def test_delete_unknown_prompt_returns_404(self):
-        resp = self.client.delete("/api/prompts/no-such-template")
-        self.assertEqual(resp.status_code, 404)
+    def test_prompts_routes_are_gone(self):
+        self.assertEqual(self.client.get("/api/prompts").status_code, 404)
+        self.assertEqual(self.client.post("/api/prompts", json={"name": "x"}).status_code, 404)
+        self.assertEqual(self.client.delete("/api/prompts/x").status_code, 404)
 
 
 class RemovedPluginsRouteTests(_RouteContractCase):

@@ -168,15 +168,6 @@ Model catalog, library, download, convert, load/unload
 | POST | `/api/models/unload` | Unload Model |
 | GET | `/v1/models` | List Openai Models |
 
-### /api/prompts
-Prompt library (templates)
-
-| Method | Path | Operation |
-|---|---|---|
-| GET | `/api/prompts` | List Prompts |
-| POST | `/api/prompts` | Create Or Update Prompt |
-| DELETE | `/api/prompts/{template_id}` | Delete Prompt |
-
 ### /api/runtime
 Current loaded-model runtime
 

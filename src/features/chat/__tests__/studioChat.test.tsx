@@ -131,14 +131,14 @@ describe("the Settings button's changed count", () => {
   it("counts each value that differs from the default", () => {
     const base = {
       enableTools: false, studioTools: false, skillsOn: false, temperatureOverride: null, samplerOverrides: {},
-      kvStrategyOverride: null, systemPromptActive: false,
+      kvStrategyOverride: null,
     };
     expect(chatSettingsChanged(base)).toBe(0);
     expect(chatSettingsChanged({
-      ...base, enableTools: true, studioTools: true, temperatureOverride: 0.2, systemPromptActive: true,
+      ...base, enableTools: true, studioTools: true, temperatureOverride: 0.2,
       samplerOverrides: { topP: 0.9, topK: 40, jsonSchemaText: "  " },
       kvStrategyOverride: { strategy: "turboquant", bits: 3 },
-    })).toBe(7);
+    })).toBe(6);
   });
 
   it("shows on the button", () => {

@@ -98,7 +98,6 @@ _MOVED_FILES = (
     "benchmark-history.json",
     "chat-sessions.json",
     "workspaces.json",
-    "prompt_templates.json",
     "licence-gate.json",
     "licence-gate-audit.jsonl",
 )

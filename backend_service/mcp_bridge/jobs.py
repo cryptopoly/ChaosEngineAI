@@ -122,6 +122,12 @@ class Job:
         }
 
 
+def _id_number(job_id: str) -> int:
+    """N in ``job-N``; 0 for anything else."""
+    tail = job_id.rsplit("-", 1)[-1]
+    return int(tail) if tail.isdigit() else 0
+
+
 class JobStore:
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -262,7 +268,8 @@ class JobStore:
     def list(self, state: str | None = None, limit: int = 20) -> list[Job]:
         self._load()
         with self._lock:
-            jobs = sorted(self._jobs.values(), key=lambda j: j.created_at, reverse=True)
+            # Two jobs made within one clock tick (about 16 ms on Windows) share created_at: the later id is newer.
+            jobs = sorted(self._jobs.values(), key=lambda j: (j.created_at, _id_number(j.id)), reverse=True)
         return [j for j in jobs if state is None or j.state == state][:limit]
 
     def cancel(self, job: Job) -> bool:

@@ -80,6 +80,15 @@ class JobRecordTests(unittest.TestCase):
         self.assertEqual([j.id for j in store.list("failed")], [second.id])
         self.assertEqual(len(store.list(limit=1)), 1)
 
+    def test_jobs_made_in_one_clock_tick_list_the_later_first(self):
+        store = JobStore()
+        first = store.submit("voice", "a", lambda: ({}, []))
+        second = store.submit("voice", "b", lambda: ({}, []))
+        _wait(first)
+        _wait(second)
+        second.created_at = first.created_at  # Windows' clock ticks about every 16 ms
+        self.assertEqual([j.id for j in store.list()], [second.id, first.id])
+
     def test_cap_refuses_the_21st_unfinished_job_per_token(self):
         store = JobStore()
         gate = threading.Event()

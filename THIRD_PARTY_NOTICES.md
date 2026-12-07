@@ -208,6 +208,9 @@ From 1.3.7 the archive's ``LICENSES/`` also holds the Tencent Hy License 1.0
 (derived from Apache-2.0, with extra commercial terms for large
 model-as-a-service businesses), which the archive's notices name for a
 Hy4-flash tensor table; the app offers no Hy4 model.
+From 1.4.0 the archive also carries a Qwen tokenizer under
+``share/tensorfold/tokenizers/qwen4-ultra/`` with its own Apache-2.0 licence
+file, unpacked with the rest.
 
 ## Optional Apple Silicon Image Runtime
 

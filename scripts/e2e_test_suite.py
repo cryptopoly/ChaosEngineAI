@@ -73,6 +73,11 @@ class PhaseResult:
 # ---------------------------------------------------------------------------
 
 
+# The MoE offload check's answer budget: the smallest MoE GGUF can be a reasoning model (Flint), which spends a
+# 16-token budget on its reasoning and answers empty (S-1). 512 leaves room for the reasoning and the city.
+MOE_CHECK_MAX_TOKENS = 512
+
+
 def _cli(*argv: str, timeout: float = 600.0, stdin: str | None = None) -> tuple[int, str, str]:
     """Run a CLI subcommand and return (returncode, stdout, stderr)."""
     cmd = [sys.executable, str(_CLI), *argv] if os.name == "nt" else [str(_CLI), *argv]
@@ -1415,7 +1420,7 @@ def phase_1(cap: Capability) -> PhaseResult:
             _cli("unload", timeout=60.0)
             return "fail", f"asked for 8 layers in system RAM, got {loaded.get('moeCpuLayers')!r}: {note[:160]}", detail
         chat = json.dumps({
-            "model": ref, "max_tokens": 16, "temperature": 0,
+            "model": ref, "max_tokens": MOE_CHECK_MAX_TOKENS, "temperature": 0,
             "messages": [{"role": "user", "content": "What is the capital of France? Answer with the city name only."}],
         })
         rc, reply, err = _cli_json("call", "POST", "/v1/chat/completions", "--body", chat, "--timeout", "300", timeout=360.0)

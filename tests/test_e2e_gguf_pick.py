@@ -39,5 +39,11 @@ class HoldsModelGgufTests(unittest.TestCase):
         self.assertTrue(self.suite._holds_model_gguf(snap / "Qwen3-0.6B-Q8_0.gguf"))
 
 
+class MoeCheckBudgetTests(unittest.TestCase):
+    def test_moe_answer_budget_leaves_room_for_reasoning(self):
+        # S-1: the smallest MoE GGUF can be a reasoning model, which answered empty within 16 tokens.
+        self.assertGreaterEqual(_load_suite().MOE_CHECK_MAX_TOKENS, 256)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -129,6 +129,8 @@ _NON_CHAT_NAME_KEYWORDS = (
     # ACE-Step music packs: the main repo carries a Qwen3 planner LM and a text encoder that look
     # like chat checkpoints but only the music worker can use them.
     "ace-step", "acestep",
+    # Sound generation and audio watermarking: no config.json, so only the name tells (B-3).
+    "stable-audio", "audioseal",
 )
 
 # ``config.json`` model types that carry a "ConditionalGeneration" or

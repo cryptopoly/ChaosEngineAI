@@ -99,6 +99,13 @@ class SpeechModelsAreNotChatTests(unittest.TestCase):
                 self.assertTrue(_looks_like_non_chat_model(
                     Path("/nonexistent") / name, f"mlx-community/{name}", "MLX", "Directory", config, False))
 
+    def test_audio_repos_without_a_config_are_not_chat(self):
+        from backend_service.helpers.model_classifier import _looks_like_non_chat_model
+
+        for name in ("stabilityai/stable-audio-open-small", "facebook/audioseal"):
+            with self.subTest(name=name):
+                self.assertTrue(_looks_like_non_chat_model(Path("/nonexistent") / name, name, "Transformers", "HF cache", None, False))
+
     def test_a_chat_model_stays_chat(self):
         from backend_service.helpers.model_classifier import _looks_like_non_chat_model
 

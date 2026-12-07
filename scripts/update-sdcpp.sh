@@ -57,7 +57,8 @@ echo "==> checking out $REMOTE_COMMIT"
 git checkout --detach "$REMOTE_COMMIT"
 git submodule update --init --recursive
 
-CMAKE_FLAGS=(-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF)
+# -DSD_OPENSSL=OFF as in build-sdcpp.sh: no TLS library linked into sd.
+CMAKE_FLAGS=(-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DSD_OPENSSL=OFF)
 case "$(uname -s)" in
   Darwin)
     CMAKE_FLAGS+=(-DSD_METAL=ON)

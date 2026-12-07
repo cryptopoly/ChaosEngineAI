@@ -29,6 +29,12 @@ class PinTests(unittest.TestCase):
         self.assertRegex(build or "", r"^[0-9a-f]{40}$")
         self.assertEqual(cu.read_pin("scripts/update-sdcpp.sh", cu.SDCPP_PIN_PATTERN), build)
 
+    def test_both_posix_sdcpp_scripts_build_without_tls(self):
+        """update-sdcpp.sh rebuilt without -DSD_OPENSSL=OFF, so it could link Homebrew OpenSSL into sd (2026-12-07)."""
+        for name in ("build-sdcpp.sh", "update-sdcpp.sh"):
+            source = (cu.ROOT / "scripts" / name).read_text(encoding="utf-8")
+            self.assertIn("-DSD_OPENSSL=OFF", source, name)
+
     def test_the_windows_sdcpp_scripts_build_the_same_pin_with_cuda(self):
         """build-sdcpp.ps1 floated on master and passed SD_CUBLAS, which the pinned commit ignores (2026-11-20)."""
         build = cu.read_pin("scripts/build-sdcpp.sh", cu.SDCPP_PIN_PATTERN)

@@ -38,6 +38,7 @@ _VLM_ONLY_MODEL_TYPES = frozenset({
     "deepseek_v4",
     "flint",
     "glm5_next",
+    "lfm3_vl",
     "muse_glimmer",
     "muse_spark",
     "prism_hadamard_qwen35",

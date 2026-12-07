@@ -120,6 +120,11 @@ class NeedsVlmRuntimeTests(unittest.TestCase):
         with self._ships(lm=set(), vlm={"flint"}):
             self.assertTrue(mlx_models.needs_vlm_runtime(self._checkpoint("flint")))
 
+    def test_lfm3_vl_loads_through_mlx_vlm(self) -> None:
+        """LiquidAI/LFM3-VL-2B-MLX-4bit went to mlx_lm.load: "Model type lfm3_vl not supported" (2026-12-07)."""
+        with self._ships(lm=set(), vlm={"lfm3_vl"}):
+            self.assertTrue(mlx_models.needs_vlm_runtime(self._checkpoint("lfm3_vl")))
+
     def test_stays_on_mlx_lm_once_it_ships_the_type(self) -> None:
         with self._ships(lm={"flint"}, vlm={"flint"}):
             self.assertFalse(mlx_models.needs_vlm_runtime(self._checkpoint("flint")))

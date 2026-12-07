@@ -155,6 +155,16 @@
     "vramSelected": "Le cache KV sélectionné pèse ~{cacheGb} Go à ce contexte, soit plus que les {vramGb} Go de VRAM GPU disponibles. llama.cpp débordera sur la RAM système (transferts PCIe lents à chaque token) ou échouera à allouer la mémoire. Réduisez le contexte, abandonnez les couches FP16 ou choisissez l'économiseur de mémoire TurboQuant pour que le cache tienne dans la VRAM.",
     "cardWontFit": "Ce lancement demande environ {needGb} Go sur la carte de {vramGb} Go. Réduisez le contexte, ou choisissez un cache compressé ou une quantification plus petite."
   },
+  "splash": {
+    "tooltip": null,
+    "label": null,
+    "installing": null,
+    "installButton": null,
+    "aboutTitle": null,
+    "body": null,
+    "requiresLabel": null,
+    "requiresBody": null
+  },
   "tensorfold": {
     "tooltip": "TensorFold : décodage spéculatif exact. Les brouillons issus de la tête MTP du modèle et/ou d'un modèle de brouillon sont vérifiés par le modèle cible ; les réponses sont donc identiques à un décodage séquentiel — en plus rapide.",
     "label": "TensorFold (brouillons DFlash 2 / MTP)",

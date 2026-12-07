@@ -116,6 +116,7 @@ describe("speculative method labels", () => {
     ["Speculative decoding active (ngram-mod: no draft model; speeds up repetitive output).", "N-gram drafts"],
     ["MTP speculative decoding active (draft-mtp, spec-draft-n-max=2).", "MTP"],
     ["Speculative decoding active (draft-dflash with drafter dflash-x.gguf).", "DFlash"],
+    ["Splash DFlash 2 speculative decoding with draft model Qwen4-35B-A3B-Dflash2.", "DFlash 2"],
   ])("names what llama.cpp ran: %s", (note, mode) => {
     expect(resolvedSpeculativeMode(llama(note))).toBe(mode);
     expect(runtimeOutcomeWarning(llama(note))).toBeNull();

@@ -105,6 +105,7 @@ export function resolvedFp16Layers(metrics: GenerationMetrics): string {
 export function speculativeKind(metrics: GenerationMetrics): string | null {
   const note = metrics.runtimeNote ?? "";
   if (/\(ngram-mod:/.test(note)) return "N-gram drafts";
+  if (/DFlash 2 speculative decoding/.test(note)) return "DFlash 2";
   const type = /\((draft-[a-z0-9]+)[ ,]/.exec(note)?.[1];
   if (type === "draft-mtp") return "MTP";
   if (type === "draft-dspark") return "DSpark";
@@ -174,8 +175,8 @@ export function requestedSpeculativeMode(metrics: GenerationMetrics): string | n
     return "Off";
   }
   if ((metrics.requestedTreeBudget ?? 0) > 0) return `DDTree (${metrics.requestedTreeBudget})`;
-  // llama.cpp is asked for speculative decoding in general and picks the method itself.
-  return /llama/i.test(`${metrics.backend ?? ""} ${metrics.engineLabel ?? ""}`) ? "Speculative decoding" : "DFlash";
+  // llama.cpp and Splash are asked for speculative decoding in general and pick the method themselves.
+  return /llama|splash/i.test(`${metrics.backend ?? ""} ${metrics.engineLabel ?? ""}`) ? "Speculative decoding" : "DFlash";
 }
 
 export function runtimeOutcomeWarning(metrics: GenerationMetrics): string | null {

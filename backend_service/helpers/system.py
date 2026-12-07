@@ -168,6 +168,22 @@ def _build_system_snapshot(
         # ``outdated``: a venv from before MTPLX 2.12 exists; the Setup button rebuilds it.
         return {"available": available, "outdated": mtplx_outdated(), "supportedModels": supported_models}
 
+    def _get_splash_info() -> dict[str, Any]:
+        """Splash (Mac only, D0219): installed or not, and the families it serves. File checks only."""
+        try:
+            from backend_service.routes.setup.splash import splash_status
+
+            status = splash_status()
+        except Exception:  # noqa: BLE001 - stats must never fail on an optional engine
+            return {"available": False, "platformSupported": False, "version": None, "pinnedVersion": None, "families": []}
+        return {
+            "available": status["installed"],
+            "platformSupported": status["platformSupported"],
+            "version": status["version"],
+            "pinnedVersion": status["pinnedVersion"],
+            "families": status["families"],
+        }
+
     def _get_tensorfold_info():
         from backend_service.inference._tensorfold import (
             exclusive_repos,
@@ -260,6 +276,7 @@ def _build_system_snapshot(
         "dflash": _get_dflash_info(),
         "mtplx": _get_mtplx_info(),
         "tensorfold": _get_tensorfold_info(),
+        "splash": _get_splash_info(),
         "vllmAvailable": native.get("vllmAvailable", False),
         "vllmVersion": native.get("vllmVersion"),
         "mlxAvailable": native["mlxAvailable"],

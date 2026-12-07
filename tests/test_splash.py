@@ -1,0 +1,168 @@
+"""Splash engine (D0219): family matching, GGUF and draft discovery, serve command, routing, install route."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import tarfile
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import mock
+
+from backend_service.inference import _splash
+
+
+class FamilyTests(unittest.TestCase):
+    def test_matches_served_families(self):
+        cases = {
+            "lmstudio-community/Qwen4-35B-A3B-GGUF": "Qwen4-35B-A3B",
+            "unsloth/Qwen3.8-27B-GGUF": "Qwen3.8-27B",
+            "unsloth/Qwen3.6-35B-A3B-GGUF": "Qwen3.6-35B-A3B",
+            "unsloth/Ornith-1.5-122B-GGUF": "Qwen3.5-122B-A10B",
+            "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF": "Qwen3.8-Flash-Next",
+            "unsloth/flint-GGUF": "Flint",
+            "unsloth/Inkling-2-Mini-GGUF": "Inkling-2-Mini",
+        }
+        for name, family in cases.items():
+            self.assertEqual(_splash.match_family(name).name, family, name)
+
+    def test_drafts_and_other_models_do_not_match(self):
+        for name in ("RadixArk/Qwen4-35B-A3B-Dflash2", "Qwen/Qwen3-8B", "z-lab/Qwen3.8-27B-DFlash2", None):
+            self.assertIsNone(_splash.match_family(name), name)
+
+
+class FileTests(unittest.TestCase):
+    def test_gguf_file_skips_projectors_and_finds_local_draft(self):
+        with TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "lmstudio-community" / "Qwen4-35B-A3B-GGUF"
+            repo.mkdir(parents=True)
+            (repo / "mmproj-Qwen4-35B-A3B-BF16.gguf").write_bytes(b"x")
+            model = repo / "Qwen4-35B-A3B-Q4_K_M.gguf"
+            model.write_bytes(b"x")
+            self.assertEqual(_splash.gguf_file(str(repo)), model)
+            self.assertEqual(_splash.gguf_file(str(model)), model)
+            self.assertEqual(_splash.find_mmproj(model), repo / "mmproj-Qwen4-35B-A3B-BF16.gguf")
+            draft = Path(tmp) / "RadixArk" / "Qwen4-35B-A3B-Dflash2"
+            draft.mkdir(parents=True)
+            (draft / "config.json").write_text("{}")
+            (draft / "model.safetensors").write_bytes(b"x")
+            family = _splash.match_family("Qwen4-35B-A3B-GGUF")
+            with mock.patch("backend_service.helpers.hf_cache_paths._hf_repo_snapshot_dir", return_value=None):
+                self.assertEqual(_splash.find_local_draft(family, model), draft)
+
+    def test_serve_command_is_local_and_keyed(self):
+        root, model = Path("/r"), Path("/m/Qwen4.gguf")
+        command = _splash.build_serve_command(
+            root, model, port=9001, served_name="local/Qwen4", api_key="k", context=16384,
+            draft_dir=Path("/d"), mmproj=None,
+        )
+        self.assertEqual(command[:3], ["/r/python/bin/python3", "-I", "/r/install/launcher.py"])
+        for flag, value in (("--port", "9001"), ("--host", "127.0.0.1"), ("--api-key", "k"),
+                            ("--draft-model", "/d"), ("--max-context", "16384"), ("--model-dir", "/m/Qwen4.gguf")):
+            self.assertEqual(command[command.index(flag) + 1], value)
+        self.assertIn("--offline", command)
+        self.assertIn("--language-only", command)
+        no_draft = _splash.build_serve_command(
+            root, model, port=1, served_name="n", api_key="k", context=None, draft_dir=None, mmproj=Path("/p.gguf"),
+        )
+        self.assertNotIn("--offline", no_draft)
+        self.assertNotIn("--language-only", no_draft)
+        self.assertEqual(no_draft[no_draft.index("--mmproj") + 1], "/p.gguf")
+
+
+class RoutingTests(unittest.TestCase):
+    def _controller(self, *, splash: bool):
+        from backend_service.inference.controller import RuntimeController
+
+        controller = RuntimeController()
+        controller.capabilities.splashAvailable = splash
+        controller.capabilities.ggufAvailable = True
+        controller.capabilities.tensorfoldAvailable = False
+        controller.capabilities.tensorfoldNativeAvailable = False
+        return controller
+
+    def _select(self, controller, *, backend="llama.cpp", spec=True, target="/m/lmstudio-community/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M.gguf"):
+        with mock.patch("backend_service.inference.controller._raise_if_folder_has_no_weights"):
+            return controller._select_engine(
+                backend=backend, runtime_target=target, path=target,
+                model_ref="lmstudio-community/Qwen4-35B-A3B-GGUF", speculative_decoding=spec,
+            )
+
+    def test_installed_splash_takes_served_gguf_with_speculative_on(self):
+        from backend_service.inference.llama_cpp_engine import LlamaCppEngine
+        from backend_service.inference.splash_engine import SplashEngine
+
+        controller = self._controller(splash=True)
+        self.assertIsInstance(self._select(controller), SplashEngine)
+        self.assertIsInstance(self._select(controller, spec=False), LlamaCppEngine)
+        other = "/m/Qwen/Qwen3-8B-GGUF/Qwen3-8B-Q4_K_M.gguf"
+        with mock.patch("backend_service.inference.controller._raise_if_folder_has_no_weights"):
+            engine = controller._select_engine(backend="llama.cpp", runtime_target=other, path=other,
+                                               model_ref="Qwen/Qwen3-8B-GGUF", speculative_decoding=True)
+        self.assertIsInstance(engine, LlamaCppEngine)
+
+    def test_not_installed_stays_on_llama_and_explicit_request_explains(self):
+        from backend_service.inference.llama_cpp_engine import LlamaCppEngine
+
+        controller = self._controller(splash=False)
+        self.assertIsInstance(self._select(controller), LlamaCppEngine)
+        with self.assertRaisesRegex(RuntimeError, "not installed"):
+            self._select(controller, backend="splash")
+
+    def test_startup_failure_falls_back_to_llama(self):
+        from backend_service.inference.splash_engine import SplashEngine
+
+        controller = self._controller(splash=True)
+        label = controller._startup_fallback_label(
+            SplashEngine(controller.capabilities), model_ref="x", canonical_repo=None, runtime_target=None, path=None
+        )
+        self.assertEqual(label, "Splash")
+
+
+class InstallTests(unittest.TestCase):
+    def _archive(self, folder: Path) -> tuple[Path, str]:
+        archive = folder / _splash.ARCHIVE
+        with tarfile.open(archive, "w:gz") as bundle:
+            for name in ("engine/splash", "python/bin/python3", "install/launcher.py"):
+                data = b"#!/bin/sh\n"
+                info = tarfile.TarInfo(f"{_splash.ARCHIVE_ROOT}/{name}")
+                info.size, info.mode = len(data), 0o755
+                bundle.addfile(info, io.BytesIO(data))
+        return archive, hashlib.sha256(archive.read_bytes()).hexdigest()
+
+    def test_install_unpacks_verified_archive_and_refuses_a_bad_digest(self):
+        from backend_service.routes.setup import splash as route
+        from backend_service.routes.setup.tensorfold_native import InstallError
+
+        with TemporaryDirectory() as tmp, mock.patch("pathlib.Path.home", return_value=Path(tmp)):
+            archive, digest = self._archive(Path(tmp))
+
+            def fake_download(url, target, progress):
+                self.assertEqual(url, _splash.ARCHIVE_URL)
+                target.write_bytes(archive.read_bytes())
+
+            with mock.patch.object(route, "_download", fake_download), mock.patch.object(_splash, "ARCHIVE_SHA256", digest):
+                root = route.install_release(lambda *a: None)
+            self.assertTrue((root / "engine" / "splash").is_file())
+            self.assertEqual(_splash.read_install_record()["version"], _splash.VERSION)
+            with mock.patch.object(route, "_download", fake_download), mock.patch.object(_splash, "ARCHIVE_SHA256", "0" * 64):
+                with self.assertRaisesRegex(InstallError, "checksum"):
+                    route.install_release(lambda *a: None)
+
+    def test_status_route_shape(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+
+        from backend_service.routes.setup.splash import router
+
+        app = FastAPI()
+        app.include_router(router)
+        body = TestClient(app).get("/api/setup/splash-status").json()
+        self.assertEqual(body["pinnedVersion"], _splash.VERSION)
+        self.assertIn("Qwen4-35B-A3B", body["families"])
+        self.assertIn("installed", body)
+
+
+if __name__ == "__main__":
+    unittest.main()

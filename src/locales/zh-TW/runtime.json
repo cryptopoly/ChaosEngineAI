@@ -155,6 +155,16 @@
     "vramSelected": "所選的 KV 快取在此上下文下約為 {cacheGb} GB，超過了可用的 {vramGb} GB GPU VRAM。llama.cpp 會溢出到系統記憶體（每個 token 都要經過緩慢的 PCIe 傳輸）或配置失敗。請降低上下文、減少 FP16 層數，或選擇 TurboQuant 節省記憶體方案，讓快取放進 VRAM。",
     "cardWontFit": "這次啟動需要在 {vramGb} GB 顯示卡上佔用約 {needGb} GB。請降低上下文，或選擇壓縮快取或更小的量化。"
   },
+  "splash": {
+    "tooltip": null,
+    "label": null,
+    "installing": null,
+    "installButton": null,
+    "aboutTitle": null,
+    "body": null,
+    "requiresLabel": null,
+    "requiresBody": null
+  },
   "tensorfold": {
     "tooltip": "TensorFold：精確推測解碼。由模型的 MTP 頭和/或草稿模型產生的草稿會經目標模型驗證，因此回覆與循序解碼完全相同，只是更快。",
     "label": "TensorFold（DFlash 2 / MTP 草稿）",

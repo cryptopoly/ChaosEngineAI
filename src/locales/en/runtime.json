@@ -155,6 +155,16 @@
     "vramSelected": "The selected KV cache at this context is ~{cacheGb} GB, larger than the {vramGb} GB of GPU VRAM available. llama.cpp will spill to system RAM (slow PCIe transfers per token) or fail to allocate. Lower context, drop FP16 layers, or pick the TurboQuant memory saver so the cache fits in VRAM.",
     "cardWontFit": "This launch needs about {needGb} GB on the {vramGb} GB card. Lower the context, pick a compressed cache or a smaller quantisation."
   },
+  "splash": {
+    "tooltip": "Splash: a Mac engine with DFlash 2 drafting and its own Metal kernels. With speculative decoding on, this GGUF loads on Splash instead of llama.cpp.",
+    "label": "Splash (DFlash 2)",
+    "installing": "Installing...",
+    "installButton": "Install Splash",
+    "aboutTitle": "About Splash",
+    "body": "Splash serves {family} with a DFlash 2 draft model and Metal kernels written for it, often two to three times llama.cpp's speed on this model. It uses the draft model downloaded beside your models when there is one, otherwise it downloads it once. Replies can differ slightly from llama.cpp's. If Splash cannot start, the model loads on llama.cpp instead.",
+    "requiresLabel": "Requires:",
+    "requiresBody": "An Apple M3 or newer on macOS 26.4 or later. A one-time download of about 120 MB (Splash {version})."
+  },
   "tensorfold": {
     "tooltip": "TensorFold: exact speculative decoding. Drafts from the model's MTP head and/or a draft model are verified against the target model, so replies are identical to serial decoding — only faster.",
     "label": "TensorFold (DFlash 2 / MTP drafting)",

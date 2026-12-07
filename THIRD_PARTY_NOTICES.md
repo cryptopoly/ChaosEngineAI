@@ -175,6 +175,20 @@ Pillow (HPND, a permissive MIT-style licence), ``transformers`` (Apache 2.0) and
 ``mlx-vlm`` (MIT); ``grammar`` (structured output) brings ``xgrammar``
 (Apache 2.0) and, through it, PyTorch (BSD-3-Clause).
 
+### Splash (Mac text engine, optional, D0219)
+
+Splash (<https://github.com/incoai/splash>, Inco AI) is a local inference
+engine for Apple silicon with DFlash 2 speculative decoding. It is
+**Apache-2.0** licensed; its GGUF kernels include MIT-licensed llama.cpp code,
+and its release archive carries its own Python 3.13 and packages, listed in the
+archive's `THIRD_PARTY_NOTICES` (all permissive). ChaosEngineAI downloads one
+pinned release archive on request (`splash-<version>-arm64-macos26.tar.gz`),
+checks it against a sha256 pinned in `backend_service/inference/_splash.py` and
+unpacks it into ``~/.chaosengine/splash/`` with its `LICENSE` and
+`THIRD_PARTY_NOTICES` beside the engine
+(`backend_service/routes/setup/splash.py`). It is never bundled in the
+installer. The engine is `backend_service/inference/splash_engine.py`.
+
 ### TensorFold 1.x native binary (CUDA text engine on Windows and Linux)
 
 TensorFold 1.x (<https://github.com/ashhart/TensorFold>) is a single native

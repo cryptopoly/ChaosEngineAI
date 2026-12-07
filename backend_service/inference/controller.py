@@ -128,6 +128,7 @@ from backend_service.inference._mtp import has_mtp_heads, has_mtp_heads_strict
 from backend_service.inference._tensorfold import TensorFoldMatch, match_model
 from backend_service.inference.tensorfold_engine import TensorFoldEngine
 from backend_service.inference.tensorfold_native_engine import TensorFoldNativeEngine
+from backend_service.inference.splash_engine import SplashEngine
 
 
 def _model_weights_bytes(path: str) -> int:
@@ -493,7 +494,8 @@ class RuntimeController:
             is_llama = "llama-server" in name or "llama-server" in cmdline
             is_mtplx = "mtplx" in name or "/mtplx-venv/" in cmdline or " mtplx " in f" {cmdline} " or cmdline.endswith(" mtplx")
             is_tensorfold = "/tensorfold-venv/" in cmdline or "tensorfold-native" in cmdline
-            if not (is_mlx_worker or is_llama or is_mtplx or is_tensorfold):
+            is_splash = "/.chaosengine/splash/" in cmdline
+            if not (is_mlx_worker or is_llama or is_mtplx or is_tensorfold or is_splash):
                 continue
             if child.pid in tracked:
                 continue
@@ -511,6 +513,8 @@ class RuntimeController:
                 kind, label = "mtplx", "MTPLX server"
             elif is_tensorfold:
                 kind, label = "tensorfold", "TensorFold server"
+            elif is_splash:
+                kind, label = "splash", "Splash server"
             else:
                 kind, label = "llama_server", "llama-server"
             record = {
@@ -539,7 +543,7 @@ class RuntimeController:
         self._expire_orphan_records()
 
     _OWNED_PROCESS_MARKERS = (
-        "mlx_worker", "llama-server", "/mtplx-venv/", "/tensorfold-venv/", "tensorfold-native", "voice_worker.py",
+        "mlx_worker", "llama-server", "/mtplx-venv/", "/tensorfold-venv/", "tensorfold-native", "/.chaosengine/splash/", "voice_worker.py",
         "music_worker.py", "/music-venv/",
     )
 
@@ -835,6 +839,44 @@ class RuntimeController:
             )
         return None
 
+    def _select_splash(
+        self,
+        *,
+        hint: str,
+        target: str | None,
+        model_ref: str,
+        canonical_repo: str | None,
+        speculative_decoding: bool,
+    ) -> BaseInferenceEngine | None:
+        """Splash for a GGUF of a family it serves (D0219).
+
+        An explicit ``splash`` backend always gets it (or a readable refusal).
+        Otherwise it is opt-in by installing it: a GGUF load on the llama.cpp or
+        auto backend with speculative decoding on goes to Splash when it is
+        installed and serves the family, the rule that picks TensorFold for MLX.
+        """
+        from backend_service.inference import _splash
+
+        family = _splash.match_family(canonical_repo, model_ref, target)
+        if hint == "splash":
+            if not self.capabilities.splashAvailable:
+                raise RuntimeError("Splash backend requested but not installed. Install it from the launch settings or the Setup tab.")
+            if not _looks_like_gguf(target):
+                raise RuntimeError("Splash in ChaosEngineAI serves GGUF files. Pick the GGUF download of this model.")
+            if family is None:
+                raise RuntimeError("Splash does not serve this model; it runs Qwen4-35B-A3B, Qwen3.8-27B, Qwen3.6-35B-A3B, "
+                                   "Qwen3.5-122B (Ornith), Qwen3.8-Flash-Next, Flint and Inkling-2-Mini.")
+            return SplashEngine(self.capabilities)
+        if (
+            hint in {"auto", "gguf", "llama.cpp", "llama-cpp"}
+            and speculative_decoding
+            and self.capabilities.splashAvailable
+            and family is not None
+            and _looks_like_gguf(target)
+        ):
+            return SplashEngine(self.capabilities)
+        return None
+
     def _startup_fallback_label(
         self,
         engine: BaseInferenceEngine,
@@ -852,7 +894,9 @@ class RuntimeController:
         """
         if isinstance(engine, MtplxEngine):
             return "MTPLX"
-        if isinstance(engine, TensorFoldEngine) and self.capabilities.mlxUsable:
+        if isinstance(engine, SplashEngine) and self.capabilities.ggufAvailable:
+            return "Splash"
+        if isinstance(engine, TensorFoldEngine) and not isinstance(engine, SplashEngine) and self.capabilities.mlxUsable:
             match = self._tensorfold_match(
                 model_ref=model_ref,
                 canonical_repo=canonical_repo,
@@ -890,6 +934,12 @@ class RuntimeController:
         )
         if tensorfold is not None:
             return tensorfold
+        splash = self._select_splash(
+            hint=hint, target=target, model_ref=model_ref, canonical_repo=canonical_repo,
+            speculative_decoding=speculative_decoding,
+        )
+        if splash is not None:
+            return splash
         if hint == "mlx":
             if self.capabilities.mlxUsable:
                 # ``has_mtp_heads_strict`` peeks the on-disk safetensors
@@ -1336,14 +1386,19 @@ class RuntimeController:
                 path=path,
             )
             if fallback_from is not None:
-                fallback = MLXWorkerEngine(self.capabilities)
+                fallback = (
+                    LlamaCppEngine(self.capabilities)
+                    if isinstance(self.engine, SplashEngine)
+                    else MLXWorkerEngine(self.capabilities)
+                )
                 self.engine = fallback
                 _load_kwargs["backend"] = fallback.engine_name
                 try:
                     loaded = self.engine.load_model(**_load_kwargs)
                     loaded.runtimeNote = _append_runtime_note(
                         loaded.runtimeNote,
-                        f"{fallback_from} startup failed ({_startup_exc}); using standard MLX.",
+                        f"{fallback_from} startup failed ({_startup_exc}); using "
+                        f"{'llama.cpp' if fallback_from == 'Splash' else 'standard MLX'}.",
                     )
                 except Exception:
                     self.loaded_model = None

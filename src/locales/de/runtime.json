@@ -155,6 +155,16 @@
     "vramSelected": "Der ausgewählte KV-Cache umfasst bei diesem Kontext ~{cacheGb} GB und ist damit größer als die verfügbaren {vramGb} GB GPU-VRAM. llama.cpp lagert dann in den Systemspeicher aus (langsame PCIe-Übertragungen pro Token) oder kann den Speicher nicht allozieren. Senke den Kontext, verzichte auf FP16-Schichten oder wähle den TurboQuant-Speicherspar-Modus, damit der Cache in den VRAM passt.",
     "cardWontFit": "Dieser Start braucht etwa {needGb} GB auf der {vramGb}-GB-Grafikkarte. Verringern Sie den Kontext oder wählen Sie einen komprimierten Cache oder eine kleinere Quantisierung."
   },
+  "splash": {
+    "tooltip": null,
+    "label": null,
+    "installing": null,
+    "installButton": null,
+    "aboutTitle": null,
+    "body": null,
+    "requiresLabel": null,
+    "requiresBody": null
+  },
   "tensorfold": {
     "tooltip": "TensorFold: exakte spekulative Decodierung. Drafts aus dem MTP-Head des Modells und/oder einem Draft-Modell werden gegen das Zielmodell geprüft, daher sind die Antworten identisch mit serieller Decodierung — nur schneller.",
     "label": "TensorFold (DFlash 2 / MTP-Drafting)",

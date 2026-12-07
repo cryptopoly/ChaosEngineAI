@@ -155,6 +155,16 @@
     "vramSelected": "選択した KV キャッシュはこのコンテキストで約 {cacheGb} GB あり、利用可能な GPU VRAM の {vramGb} GB を超えています。llama.cpp はシステム RAM にあふれ出す（トークンごとに低速な PCIe 転送が発生）か、割り当てに失敗します。コンテキストを下げる、FP16 レイヤーを減らす、または TurboQuant のメモリ節約を選んで、キャッシュを VRAM に収めてください。",
     "cardWontFit": "この起動には {vramGb} GB のカード上で約 {needGb} GB が必要です。コンテキストを減らすか、圧縮キャッシュかより小さい量子化を選んでください。"
   },
+  "splash": {
+    "tooltip": null,
+    "label": null,
+    "installing": null,
+    "installButton": null,
+    "aboutTitle": null,
+    "body": null,
+    "requiresLabel": null,
+    "requiresBody": null
+  },
   "tensorfold": {
     "tooltip": "TensorFold: 厳密な投機的デコーディング。モデルの MTP ヘッドやドラフトモデルが生成したドラフトはターゲットモデルで検証されるため、返信は逐次デコーディングと同一で、速度だけが向上します。",
     "label": "TensorFold（DFlash 2 / MTP ドラフト）",

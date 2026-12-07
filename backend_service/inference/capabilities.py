@@ -145,12 +145,28 @@ def _detect_tensorfold_extras() -> tuple[str, ...]:
     return read_install_extras(_TENSORFOLD_VERSION_FILE)
 
 
+def _detect_splash() -> tuple[bool, str | None, str | None]:
+    """(available, release folder, version) for Splash: a file check, no subprocess."""
+    from backend_service.inference import _splash
+
+    root = _splash.find_release()
+    if root is None:
+        return False, None, None
+    record = _splash.read_install_record() or {}
+    version = record.get("version") if isinstance(record.get("version"), str) else None
+    return True, str(root), version
+
+
 def _native_capability_fields() -> dict[str, object]:
     available, path, version = _detect_tensorfold_native()
+    splash_ok, splash_path, splash_version = _detect_splash()
     return {
         "tensorfoldNativeAvailable": available,
         "tensorfoldNativePath": path,
         "tensorfoldNativeVersion": version,
+        "splashAvailable": splash_ok,
+        "splashPath": splash_path,
+        "splashVersion": splash_version,
     }
 
 
@@ -384,3 +400,4 @@ def refresh_install_detection() -> None:
             capabilities.tensorfoldNativePath,
             capabilities.tensorfoldNativeVersion,
         ) = _detect_tensorfold_native()
+        capabilities.splashAvailable, capabilities.splashPath, capabilities.splashVersion = _detect_splash()

@@ -485,6 +485,38 @@ export async function getTensorfoldInstallStatus(): Promise<TensorfoldJobState> 
   return await fetchJson<TensorfoldJobState>("/api/setup/install-tensorfold/status", 10000);
 }
 
+// ---- Splash (Mac text engine, D0219) ----
+
+export interface SplashStatus {
+  platformSupported: boolean;
+  installed: boolean;
+  version: string | null;
+  pinnedVersion: string;
+  path: string | null;
+  families: string[];
+}
+
+export interface SplashJobState {
+  id: string;
+  phase: "idle" | "preflight" | "downloading" | "verifying" | "unpacking" | "checking" | "done" | "error";
+  message: string;
+  percent: number;
+  error: string | null;
+  done: boolean;
+}
+
+export async function getSplashStatus(): Promise<SplashStatus> {
+  return await fetchJson<SplashStatus>("/api/setup/splash-status", 8000);
+}
+
+export async function startSplashInstall(): Promise<SplashJobState> {
+  return await postJson<SplashJobState>("/api/setup/install-splash", {}, 15000);
+}
+
+export async function getSplashInstallStatus(): Promise<SplashJobState> {
+  return await fetchJson<SplashJobState>("/api/setup/install-splash/status", 10000);
+}
+
 // ---- mflux (MLX image engine, its own venv) ----
 
 export interface MfluxJobState {

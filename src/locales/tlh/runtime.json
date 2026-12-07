@@ -155,6 +155,16 @@
     "vramSelected": "ghu'vamDaq tlhoS {cacheGb} GB KV cache wIvlu'ta'bogh; GPU VRAM {vramGb} GB tu'lu'bogh Hop. pat RAMDaq lan llama.cpp (token Hoch PCIe QIt) pagh luj. ghu' yImachmoH, FP16 layer yIteq, pagh TurboQuant qawHaq polwI' yIwIv vaj VRAMDaq yap cache.",
     "cardWontFit": null
   },
+  "splash": {
+    "tooltip": null,
+    "label": null,
+    "installing": null,
+    "installButton": null,
+    "aboutTitle": null,
+    "body": null,
+    "requiresLabel": null,
+    "requiresBody": null
+  },
   "tensorfold": {
     "tooltip": "TensorFold: jang pIH mIw qar. yab MTP head pagh yab nung chupbogh token 'ol yab ngoQ, vaj wa' token mIw jang rap jang; nom neH.",
     "label": "TensorFold (DFlash 2 / MTP nung)",

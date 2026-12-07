@@ -155,6 +155,16 @@
     "vramSelected": "La caché KV seleccionada ocupa ~{cacheGb} GB con este contexto, más que los {vramGb} GB de VRAM de GPU disponibles. llama.cpp pasará a la RAM del sistema (transferencias PCIe lentas por token) o no podrá asignar memoria. Reduce el contexto, quita capas FP16 o elige el ahorro de memoria de TurboQuant para que la caché quepa en la VRAM.",
     "cardWontFit": "Este inicio necesita unos {needGb} GB en la tarjeta de {vramGb} GB. Reduce el contexto o elige una caché comprimida o una cuantización más pequeña."
   },
+  "splash": {
+    "tooltip": null,
+    "label": null,
+    "installing": null,
+    "installButton": null,
+    "aboutTitle": null,
+    "body": null,
+    "requiresLabel": null,
+    "requiresBody": null
+  },
   "tensorfold": {
     "tooltip": "TensorFold: decodificación especulativa exacta. Los borradores de la cabeza MTP del modelo y/o de un modelo borrador se verifican con el modelo objetivo, así que las respuestas son idénticas a la decodificación en serie, solo que más rápidas.",
     "label": "TensorFold (borradores DFlash 2 / MTP)",

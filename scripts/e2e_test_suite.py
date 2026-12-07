@@ -157,6 +157,7 @@ class Capability:
     tensorfold_exclusive: list[str] = field(default_factory=list)
     tensorfold_extras: list[str] = field(default_factory=list)
     tensorfold_vision_models: list[str] = field(default_factory=list)
+    splash_available: bool = False  # system.splash.available (Mac engine, D0219)
     dflash_supported_models: list[str] = field(default_factory=list)
     mtplx_supported_models: list[str] = field(default_factory=list)
     image_runtime_ready: bool = False
@@ -189,6 +190,7 @@ def probe_capabilities() -> Capability:
         cap.tensorfold_exclusive = tensorfold_info.get("exclusiveModels") or []
         cap.tensorfold_extras = tensorfold_info.get("extras") or []
         cap.tensorfold_vision_models = tensorfold_info.get("visionModels") or []
+        cap.splash_available = bool((system.get("splash") or {}).get("available"))
         cap.dflash_supported_models = dflash_info.get("supportedModels") or []
 
     rc, runtime, _ = _cli_json("runtime", timeout=30.0)
@@ -962,6 +964,33 @@ def phase_1(cap: Capability) -> PhaseResult:
             return "pass", "", detail
         return "skip", "no MTPLX-capable model on disk", {}
 
+    # 1d1s. Splash (D0219). With Splash installed, a GGUF of a family it serves
+    # loaded on llama.cpp with speculative decoding on must come up on the
+    # Splash engine (a startup failure falls back to llama.cpp, which still
+    # streams text and would otherwise pass) with DFlash 2 drafting. Skips
+    # when Splash is not installed or no such GGUF is on disk.
+    def _splash_engine():
+        if not cap.splash_available:
+            return "skip", "Splash not installed", {}
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from backend_service.inference._splash import match_family
+
+        for ref, path in cap.local_gguf_files:
+            if match_family(ref, path) is None:
+                continue
+            status, reason, detail = _load_unload_prompt(
+                ref, path=path, backend="llama.cpp", spec=True, context=8192, max_tokens=24, load_timeout=1200.0,
+            )
+            if status != "pass":
+                return status, reason, detail
+            note = detail.get("runtimeNote") or ""
+            if detail.get("engine") != "splash":
+                return "fail", f"Splash expected but engine was {detail.get('engine')!r}: {note[:160]}", detail
+            if "DFlash 2" not in note:
+                return "fail", f"Splash loaded without DFlash 2 drafting: {note[:160]}", detail
+            return "pass", "", detail
+        return "skip", "no GGUF of a Splash family on disk", {}
+
     # 1d2. TensorFold (FU-093). Exact speculative decoding through the
     # isolated tensorfold-venv engine. The spec-dec toggle routes a tested
     # checkpoint to TensorFoldEngine, so assert the load really reports
@@ -1664,6 +1693,7 @@ def phase_1(cap: Capability) -> PhaseResult:
         ("MLX + DDTree speculative", _mlx_ddtree),
         ("MLX DFlash on a hybrid model (FU-135)", _mlx_dflash_hybrid),
         ("MLX + MTPLX speculative", _mtplx),
+        ("GGUF + Splash DFlash 2 (D0219)", _splash_engine),
         ("MLX + TensorFold exact speculative (FU-093)", _tensorfold_engine),
         ("TensorFold 1.x native, CUDA (FU-111)", _tensorfold_native_engine),
         ("TensorFold 1.x native structured output (FU-111)", _tensorfold_native_grammar),

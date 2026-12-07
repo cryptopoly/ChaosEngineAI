@@ -8,6 +8,7 @@ import type { LaunchPreferences, StrategyInstallLog } from "../types";
 import type { MtplxJobState, TensorfoldExtra, TensorfoldJobState } from "../api";
 import { InstallLogPanel } from "./InstallLogPanel";
 import { TensorfoldLaunchControl } from "./TensorfoldLaunchControl";
+import { SplashLaunchControl, splashFamilyFor } from "./SplashLaunchControl";
 import type { TensorfoldLaunchInfo } from "./tensorfoldSupport";
 import { StrategyInstallTerminal } from "./StrategyInstallTerminal";
 import type { DFlashInfo } from "./runtimeControlsData";
@@ -43,6 +44,8 @@ interface SpeculativeDecodingTogglesProps {
   mtplxJob?: MtplxJobState | null;
   ggufSpecSupported: boolean;
   ggufMtpModelSupported: boolean;
+  /** Names of the selected checkpoint, to offer Splash for the GGUF families it serves. */
+  selectedModelNames?: Array<string | null | undefined>;
 }
 
 export function SpeculativeDecodingToggles({
@@ -75,8 +78,10 @@ export function SpeculativeDecodingToggles({
   mtplxJob,
   ggufSpecSupported,
   ggufMtpModelSupported,
+  selectedModelNames = [],
 }: SpeculativeDecodingTogglesProps) {
   const { t } = useTranslation("runtime");
+  const splashFamily = isGgufBackend && isAppleSilicon ? splashFamilyFor(...selectedModelNames) : null;
   const dflashAvailable = dflashSupport.enabled;
   const dflashUnavailableReason = dflashSupport.reason;
   const ddtreeAvailable = dflashSupport.ddtreeAvailable;
@@ -368,6 +373,13 @@ export function SpeculativeDecodingToggles({
               i
             </button>
           </div>
+        ) : null}
+        {splashFamily ? (
+          <SplashLaunchControl
+            family={splashFamily}
+            speculativeDecoding={settings.speculativeDecoding}
+            onSpeculativeChange={(enabled) => onChange("speculativeDecoding", enabled)}
+          />
         ) : null}
         {expandedInfo === "ggufMtp" && ggufSpecSupported ? (
           <div className="cache-strategy-info">

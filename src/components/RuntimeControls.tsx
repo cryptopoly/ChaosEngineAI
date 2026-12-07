@@ -437,6 +437,7 @@ export function RuntimeControls({
           mtplxJob={mtplxJob}
           ggufSpecSupported={ggufSpecSupported}
           ggufMtpModelSupported={ggufMtpModelSupported}
+          selectedModelNames={[selectedCanonicalRepo, selectedModelRef, selectedModelName]}
         />
       </div>
       </TuningSlot>

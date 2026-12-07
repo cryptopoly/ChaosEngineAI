@@ -118,6 +118,12 @@ def check_tensorfold() -> Row:
     return row("TensorFold (native 1.x)", pinned, tag.removeprefix("v") if tag else None)
 
 
+def check_splash() -> Row:
+    pinned = read_pin("backend_service/inference/_splash.py", r'^VERSION = "([\d.]+)"')
+    tag = newest_tag("https://github.com/incoai/splash.git", r"\d+\.\d+\.\d+")
+    return row("Splash", pinned, tag)
+
+
 def check_mflux() -> Row:
     pinned = read_pin("scripts/install-mflux.sh", r'MFLUX_VERSION="\$\{MFLUX_VERSION:-([\d.]+)\}"')
     data = http_json("https://pypi.org/pypi/mflux/json")
@@ -213,6 +219,7 @@ def collect() -> list[Row]:
     return [
         check_llama_cpp(),
         check_tensorfold(),
+        check_splash(),
         check_ltx2(),
         check_mflux(),
         check_transformers_asr(),

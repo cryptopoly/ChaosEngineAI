@@ -53,12 +53,12 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
   // The bar is a share of the card on an NVIDIA host (the cache lives there) and of system memory otherwise.
   const onCard = preview.memory?.kind === "vram";
   const memoryBase = onCard ? preview.memory?.totalGb ?? 0 : totalMemoryGb;
-  // A chat model loaded now gives its card memory back when this one loads, so it is not "in use" (Bonsai 27B's
-  // 5.7 GB made Qwen4 look short of room).
-  const reclaimGb = onCard ? Math.max(0, preview.memory?.reclaimableGb ?? 0) : 0;
+  // A chat model loaded now gives its memory back when this one loads, so it is not "in use" (Bonsai 27B's 5.7 GB
+  // made Qwen4 look short of room): its card memory on an NVIDIA host, its RAM elsewhere.
+  const reclaimGb = Math.max(0, preview.memory?.reclaimableGb ?? 0);
   const memoryUsedNow = onCard
     ? Math.max(0, (preview.memory?.totalGb ?? 0) - (preview.memory?.freeGb ?? preview.memory?.totalGb ?? 0) - reclaimGb)
-    : Math.max(0, totalMemoryGb - availableMemoryGb);
+    : Math.max(0, totalMemoryGb - availableMemoryGb - reclaimGb);
   // A mixture of experts keeps some experts in system RAM when the whole file does not fit the card (FU-550), so
   // the card holds only its share: the bar said "will not start" for a 33 GB model that loads on a 24 GB card.
   const barWeightsGb = cardSplit ? Math.max(0, cardSplit.gpuGb - preview.optimizedCacheGb) : diskGb;

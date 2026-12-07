@@ -406,7 +406,8 @@
     "pickerTitleForSlot": "{slot} を選択",
     "pickerTitle": "モデルを選択",
     "useForSlot": "{slot} に使用",
-    "useModel": "モデルを使用"
+    "useModel": "モデルを使用",
+    "pickNote": "今は何も読み込みません。比較はモデルを 1 つずつ読み込み、最初にチャットモデルをアンロードするため、各モデルがメモリを共有するのは読み込まれたままのもの（画像・動画・音声モデルと他のアプリ）だけです。"
   },
   "voice": {
     "heardNothing": "音声が聞き取れませんでした。マイクに近づいてもう一度お試しください。",
@@ -463,7 +464,7 @@
   },
   "busy": {
     "slowerTitle": "マシンがビジー状態です",
-    "riskyTitle": "両方を動かすにはメモリが足りません",
+    "riskyTitle": "空きメモリが足りません",
     "dismiss": "閉じる"
   },
   "studioChat": {

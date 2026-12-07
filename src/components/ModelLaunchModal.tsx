@@ -92,6 +92,9 @@ export interface ModelLaunchModalProps {
   onConfirm: (selectedKey: string) => void;
   onClose: () => void;
   onInstallPackage: (strategyId: string) => void;
+  /** The dialog only picks a model for later (Compare): this note replaces the busy-machine advice, and the
+   * confirm button is never held back by memory, since nothing loads now. */
+  pickOnlyNote?: string;
 }
 
 export function ModelLaunchModal({
@@ -124,6 +127,7 @@ export function ModelLaunchModal({
   onConfirm,
   onClose,
   onInstallPackage,
+  pickOnlyNote,
 }: ModelLaunchModalProps) {
   const { t } = useTranslation("common");
   const resolvedTitle = title ?? t("modelLaunchModal.defaultTitle", { defaultValue: "Select Model" });
@@ -148,24 +152,29 @@ export function ModelLaunchModal({
     }
   }, [open, options, selectedKey, settings.contextTokens, onSettingChange]);
 
-  // Busy-machine advice for the selected model, read when the dialog opens or the selection changes.
-  const sizeGbForAdvice = (options.find((option) => option.key === selectedKey) ?? options[0])?.sizeGb;
+  // Busy-machine advice for the selected model, read when the dialog opens or the selection changes. It counts
+  // the system RAM the load takes: on an NVIDIA card only the part kept off the card (the whole file read as RAM
+  // made a 33 GB model on a 24 GB card "not enough memory"), and the chat model loaded now is left out, since the
+  // load unloads it first. A pick for later (Compare) loads nothing, so it asks nothing.
+  const adviceOption = options.find((option) => option.key === selectedKey) ?? options[0];
+  const adviceHostGb = cardSplitFor(preview, moeCpuLayersForLoad(settings, adviceOption?.modelRef))?.ramGb;
+  const sizeGbForAdvice = adviceHostGb != null ? Math.round(adviceHostGb * 2) / 2 : adviceOption?.sizeGb;
   const [busyAdvice, setBusyAdvice] = useState<BusyAdvice | null>(null);
   const [busyConfirmed, setBusyConfirmed] = useState(false);
   useEffect(() => {
     setBusyConfirmed(false);
-    if (!open) {
+    if (!open || pickOnlyNote) {
       setBusyAdvice(null);
       return;
     }
     let live = true;
-    void fetchBusyAdvice(sizeGbForAdvice).then((advice) => {
+    void fetchBusyAdvice(sizeGbForAdvice, { replacesChat: true }).then((advice) => {
       if (live) setBusyAdvice(isVisibleAdvice(advice) ? advice : null);
     });
     return () => {
       live = false;
     };
-  }, [open, sizeGbForAdvice]);
+  }, [open, sizeGbForAdvice, pickOnlyNote]);
 
   // Escape closes it (the same as a click outside), Tab stays inside and focus goes back to the opener.
   const dialog = useRef<HTMLDivElement>(null);
@@ -385,7 +394,9 @@ export function ModelLaunchModal({
             </Disclosure>
           </div>
         </div>
-        {busyAdvice ? (
+        {pickOnlyNote ? (
+          <p className="modal-busy-advice muted-text model-launch-pick-note">{pickOnlyNote}</p>
+        ) : busyAdvice ? (
           <div className="modal-busy-advice">
             <BusyAdviceNotice advice={busyAdvice} />
             {needsConfirmation(busyAdvice) ? (

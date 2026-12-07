@@ -9,6 +9,9 @@ the memory figures into one of three verdicts:
 * ``slower`` a job is running: the work will share the GPU and be slower, but it fits.
 * ``risky``  the estimated combined peak is over 90% of RAM: the message says what to unload or wait for.
 
+A chat model loaded now is not counted when the model asked about replaces it (``reclaimable_gb``): loading
+unloads it first. Image, video and audio models and other apps stay, so they count.
+
 It never refuses. Hard refusals stay with ``memory_gate``. The combined peak is an estimate: the
 larger of memory in use now and the running jobs' own peaks, plus the new model's footprint.
 """
@@ -56,10 +59,13 @@ def busy_advice(
     chat_model_footprint_gb: float | None,
     total_gb: float,
     available_gb: float,
+    reclaimable_gb: float = 0.0,
 ) -> dict[str, Any]:
-    """The verdict for starting chat work now. ``chat_model_footprint_gb`` is 0 or None for a resident model."""
+    """The verdict for starting chat work now. ``chat_model_footprint_gb`` is 0 or None for a resident model;
+    ``reclaimable_gb`` is the memory of the chat models a new load unloads first, left out of what is in use."""
     footprint = float(chat_model_footprint_gb) if chat_model_footprint_gb and chat_model_footprint_gb > 0 else 0.0
-    in_use = max(0.0, total_gb - available_gb) if total_gb > 0 else 0.0
+    reclaim = max(0.0, float(reclaimable_gb or 0.0)) if footprint else 0.0
+    in_use = max(0.0, total_gb - available_gb - reclaim) if total_gb > 0 else 0.0
     job_peaks = sum(job_peak_gb(job) for job in running_jobs)
     combined = footprint + max(in_use, job_peaks)
     jobs = [{"kind": j.get("kind"), "label": j.get("label") or "", "source": j.get("source") or ""} for j in running_jobs]
@@ -69,6 +75,7 @@ def busy_advice(
         "totalGb": round(total_gb, 1),
         "availableGb": round(available_gb, 1),
         "footprintGb": round(footprint, 1),
+        "reclaimableGb": round(reclaim, 1),
     }
     named = " and ".join(describe_job(j) for j in running_jobs)
     risky = total_gb > 0 and combined > RISKY_SHARE * total_gb
@@ -76,7 +83,8 @@ def busy_advice(
         what = f"a {named} is running" if len(running_jobs) == 1 else f"{named} are running"
         lead = (
             f"Estimated peak {_one(combined)} GB of {_one(total_gb)} GB RAM"
-            f" ({_one(footprint)} GB for this model plus {_one(combined - footprint)} GB already in use)"
+            f" ({_one(footprint)} GB for this model plus {_one(combined - footprint)} GB in use by other apps"
+            " and models that stay loaded)"
             if footprint
             else f"Estimated peak {_one(combined)} GB of {_one(total_gb)} GB RAM"
         )
@@ -107,7 +115,7 @@ def running_jobs_now() -> list[dict[str, Any]]:
     return [running] if running else []
 
 
-def current_advice(chat_model_footprint_gb: float | None = None) -> dict[str, Any] | None:
+def current_advice(chat_model_footprint_gb: float | None = None, reclaimable_gb: float = 0.0) -> dict[str, Any] | None:
     """Advice from the live queue and memory; None when it cannot be read. Never raises."""
     try:
         import psutil
@@ -117,6 +125,6 @@ def current_advice(chat_model_footprint_gb: float | None = None) -> dict[str, An
         memory = psutil.virtual_memory()
         total_gb = memory.total / (1024 ** 3)
         available = available_memory_gb(memory.total, memory.available)
-        return busy_advice(running_jobs_now(), chat_model_footprint_gb, total_gb, available)
+        return busy_advice(running_jobs_now(), chat_model_footprint_gb, total_gb, available, reclaimable_gb)
     except Exception:  # noqa: BLE001 - advice must never block a chat
         return None

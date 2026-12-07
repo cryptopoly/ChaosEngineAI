@@ -406,7 +406,8 @@
     "pickerTitleForSlot": "选择 {slot}",
     "pickerTitle": "选择模型",
     "useForSlot": "用于 {slot}",
-    "useModel": "使用模型"
+    "useModel": "使用模型",
+    "pickNote": "现在不会加载任何内容。对比一次只加载一个模型，并会先卸载你的聊天模型，所以每个模型只与仍在加载的内容共享内存：图像、视频和音频模型以及其他应用。"
   },
   "voice": {
     "heardNothing": "没有听到语音。请靠近麦克风再试一次。",
@@ -463,7 +464,7 @@
   },
   "busy": {
     "slowerTitle": "设备正忙",
-    "riskyTitle": "两者的内存不够",
+    "riskyTitle": "可用内存不足",
     "dismiss": "关闭"
   },
   "studioChat": {

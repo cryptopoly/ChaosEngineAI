@@ -148,9 +148,17 @@ def cache_preview(
     reclaimable_gb = _reclaimable_card_gb(state)
     preview["moeOffload"] = _moe_offload_preview(host, cache_gb, turbo=turbo, reclaimable_gb=reclaimable_gb)
     preview["cardNeed"] = _card_need(host, cache_gb, turbo=turbo)
-    preview["memory"] = _memory_budget(reclaimable_gb)
+    preview["memory"] = _memory_budget(reclaimable_gb, reclaimable_ram_gb=_reclaimable_ram_gb(state))
     preview["tensorfoldFit"] = _tensorfold_native_fit(model_repo, context_tokens)
     return preview
+
+
+def _reclaimable_ram_gb(state: Any) -> float:
+    """System memory the loaded and warm chat models hold, which a new load takes back (0 when unknown)."""
+    try:
+        return state.runtime.reclaimable_ram_bytes() / 1024 ** 3
+    except Exception:  # noqa: BLE001
+        return 0.0
 
 
 def _reclaimable_card_gb(state: Any) -> float:
@@ -161,12 +169,13 @@ def _reclaimable_card_gb(state: Any) -> float:
         return 0.0
 
 
-def _memory_budget(reclaimable_gb: float = 0.0) -> dict[str, Any] | None:
+def _memory_budget(reclaimable_gb: float = 0.0, *, reclaimable_ram_gb: float = 0.0) -> dict[str, Any] | None:
     """The ceiling a launch has to fit under on this machine, for the launch dialog's memory bar and its
     TensorFold window cap: the Metal working-set limit on a Mac (51.8 GB of 64 GB, what MLX and TensorFold stay
     under), the card's VRAM on an NVIDIA host, else 80 % of system RAM. ``freeGb`` is the card's free VRAM on
     NVIDIA only; ``reclaimableGb`` is the part of the used memory a loaded chat model holds, which loading
-    replaces (Bonsai 27B's 5.7 GB read as in use, so Qwen4 looked short of room). Never raises."""
+    replaces (Bonsai 27B's 5.7 GB read as in use, so Qwen4 looked short of room): ``reclaimable_gb`` on the card,
+    ``reclaimable_ram_gb`` for the Metal and system-RAM budgets. Never raises."""
     from backend_service.helpers.hardware_class import _metal_info, host_hardware_class
     from backend_service.helpers.memory_gate import cuda_free_vram_gb
 
@@ -175,7 +184,8 @@ def _memory_budget(reclaimable_gb: float = 0.0) -> dict[str, Any] | None:
         if kind == "apple":
             info = _metal_info()
             if info is not None:
-                return {"kind": "metal", "limitGb": round(info[1], 1), "totalGb": round(info[0], 1), "freeGb": None}
+                return {"kind": "metal", "limitGb": round(info[1], 1), "totalGb": round(info[0], 1), "freeGb": None,
+                        "reclaimableGb": round(reclaimable_ram_gb, 1)}
         if kind == "cuda":
             from backend_service.helpers.gpu import get_device_vram_total_gb
 
@@ -188,7 +198,8 @@ def _memory_budget(reclaimable_gb: float = 0.0) -> dict[str, Any] | None:
         import psutil
 
         ram = psutil.virtual_memory().total / 1024 ** 3
-        return {"kind": "ram", "limitGb": round(ram * 0.8, 1), "totalGb": round(ram, 1), "freeGb": None}
+        return {"kind": "ram", "limitGb": round(ram * 0.8, 1), "totalGb": round(ram, 1), "freeGb": None,
+                "reclaimableGb": round(reclaimable_ram_gb, 1)}
     except Exception:  # noqa: BLE001
         return None
 

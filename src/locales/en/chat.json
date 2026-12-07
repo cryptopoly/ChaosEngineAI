@@ -406,7 +406,8 @@
     "pickerTitleForSlot": "Select {slot}",
     "pickerTitle": "Select Model",
     "useForSlot": "Use for {slot}",
-    "useModel": "Use model"
+    "useModel": "Use model",
+    "pickNote": "Nothing loads now. Compare loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps."
   },
   "voice": {
     "heardNothing": "No speech was heard. Try again closer to the microphone.",
@@ -463,7 +464,7 @@
   },
   "busy": {
     "slowerTitle": "Machine is busy",
-    "riskyTitle": "Not enough memory for both",
+    "riskyTitle": "Not enough free memory",
     "dismiss": "Dismiss"
   },
   "studioChat": {

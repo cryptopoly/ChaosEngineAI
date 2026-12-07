@@ -29,6 +29,8 @@ class CompareLaunchSettings(BaseModel):
     contextTokens: int = Field(default=8192, ge=256, le=2097152)
     speculativeDecoding: bool = False
     treeBudget: int = Field(default=0, ge=0, le=64)
+    # Blocks whose experts stay in system RAM for a mixture-of-experts GGUF; None is Automatic.
+    moeCpuLayers: int | None = Field(default=None, ge=0, le=512)
 
 
 class CompareModelRequest(BaseModel):
@@ -185,6 +187,7 @@ def compare_models(request: Request, body: CompareRequest) -> StreamingResponse:
             contextTokens=launch.contextTokens,
             speculativeDecoding=launch.speculativeDecoding,
             treeBudget=launch.treeBudget,
+            moeCpuLayers=launch.moeCpuLayers,
         )
         state.load_model(req, keep_warm_previous=False)
 

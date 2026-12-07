@@ -1619,6 +1619,7 @@
     "limitRam": "RAM utilizável",
     "overLimit": "Esta execução precisa de mais do que o permitido por “{label}”, então não vai iniciar como está configurada.",
     "overFree": "Mais do que a memória livre agora. Pode iniciar, mas outros apps serão tirados da RAM e o computador pode usar o disco como memória. Fechar apps antes ajuda.",
+    "overFreeCard": "Mais do que a placa tem livre agora. Com \"Caber na memória\" ativado ele ainda inicia, com parte do modelo na RAM do sistema ou um contexto menor, e responde mais devagar. Descarregar modelos de imagem, vídeo ou áudio, ou fechar apps que usam a GPU, ajuda.",
     "inSystemRam": "Outros {value} GB ficam na RAM do sistema.",
     "reclaim": "Livre inclui os {value} GB que o modelo de chat carregado libera ao carregar este."
   },

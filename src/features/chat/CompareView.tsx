@@ -10,6 +10,7 @@ import {
 } from "../../components/tensorfoldSupport";
 import { candidateKeys } from "../../components/runtimeSupport";
 import { ModelLaunchModal } from "../../components/ModelLaunchModal";
+import { moeCpuLayersForLoad } from "../../components/MoeOffloadField";
 import { Panel } from "../../components/Panel";
 import { ReasoningPanel } from "../../components/ReasoningPanel";
 import { emptyPreview } from "../../defaults";
@@ -326,6 +327,12 @@ export function useLaunchPreview(option: ChatModelOption | null, settings: Launc
           contextTokens: settings.contextTokens,
           paramsB: shape.paramsB,
           strategy: settings.cacheStrategy,
+          // The model's own files, as the chat dialog sends them: without them the backend sized the cache from a
+          // generic shape for the parameter count (about 64 GB at 256K for a 27B) and had no card or expert split.
+          modelPath: option?.path ?? null,
+          modelRepo: option?.canonicalRepo ?? (option?.modelRef.includes("/") ? option.modelRef : null),
+          weightsGb: option?.sizeGb ?? null,
+          speculative: settings.speculativeDecoding,
         });
         if (!cancelled) setPreview(nextPreview);
       })();
@@ -342,6 +349,10 @@ export function useLaunchPreview(option: ChatModelOption | null, settings: Launc
     option?.quantization,
     option?.paramsB,
     option?.sizeGb,
+    option?.path,
+    option?.canonicalRepo,
+    option?.modelRef,
+    settings.speculativeDecoding,
     settings.cacheBits,
     settings.fp16Layers,
     settings.contextTokens,
@@ -352,6 +363,8 @@ export function useLaunchPreview(option: ChatModelOption | null, settings: Launc
 }
 
 export function buildComparePayload(option: ChatModelOption, settings: LaunchPreferences) {
+  // The experts-in-RAM count goes only with the model it was chosen for, as for a chat load.
+  const launch: LaunchPreferences = { ...settings, moeCpuLayers: moeCpuLayersForLoad(settings, option.modelRef) };
   return {
     modelRef: option.modelRef,
     modelName: option.model,
@@ -365,7 +378,7 @@ export function buildComparePayload(option: ChatModelOption, settings: LaunchPre
     source: option.source,
     path: option.path ?? undefined,
     backend: option.backend,
-    launch: settings,
+    launch,
   };
 }
 
@@ -882,6 +895,10 @@ export function CompareView({
           setPickerTarget(null);
         }}
         onInstallPackage={installPackage}
+        pickOnlyNote={t("compareView.pickNote", {
+          defaultValue:
+            "Nothing loads now. Compare loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps.",
+        })}
       />
     </div>
   );

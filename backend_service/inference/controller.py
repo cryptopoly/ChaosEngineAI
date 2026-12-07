@@ -1060,6 +1060,20 @@ class RuntimeController:
             total += max(self._model_resident_bytes(info), self._engine_resident_bytes(engine))
         return total
 
+    def reclaimable_ram_bytes(self) -> int:
+        """System memory the active and warm chat models hold that a new chat load takes back. A llama.cpp server
+        that measured its card memory (``card_bytes``) keeps its weights on the card, so only its resident set
+        counts; the file size would credit the RAM with a model that lives in VRAM. Others count as in
+        ``reclaimable_model_bytes``."""
+        pairs = [(self.engine, self.loaded_model)] if self.loaded_model is not None else []
+        pairs += [(engine, info) for engine, info in self._warm_pool.values()]
+        total = 0
+        for engine, info in pairs:
+            rss = self._engine_resident_bytes(engine)
+            on_card = isinstance(getattr(engine, "card_bytes", 0), int) and getattr(engine, "card_bytes", 0) > 0
+            total += rss if on_card else max(self._model_resident_bytes(info), rss)
+        return total
+
     def reclaimable_card_bytes(self) -> int:
         """Card memory held by the active and warm chat models that a new load can take back, as each llama.cpp
         server measured it at start (``card_bytes``); 0 for engines that do not record it."""

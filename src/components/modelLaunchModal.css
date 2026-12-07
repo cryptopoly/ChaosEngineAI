@@ -70,3 +70,9 @@
   flex-basis: 100%;
   color: rgb(252, 165, 165);
 }
+
+/* Compare's pick dialogs: one line on what loading will do, where a load dialog shows the busy-machine advice. */
+.model-launch-pick-note {
+  margin: 0;
+  font-size: 0.84rem;
+}

@@ -2007,6 +2007,28 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn("embedding", response.json()["detail"].lower())
 
+    def test_compare_sends_each_slots_experts_in_system_ram_to_its_load(self):
+        state = self.client.app.state.chaosengine
+        original = state.load_model
+        seen: list[int | None] = []
+
+        def spy(request, **kwargs):
+            seen.append(request.moeCpuLayers)
+            # The fake runtime has no expert offload; the count only has to reach the load request.
+            return original(request.model_copy(update={"moeCpuLayers": None}), **kwargs)
+
+        slot = {"modelRef": "google/gemma-4-E4B-it", "modelName": "Gemma", "source": "catalog", "backend": "mock"}
+        with mock.patch.object(state, "load_model", side_effect=spy):
+            response = self.client.post("/api/chat/compare", json={
+                "prompt": "Test compare",
+                "models": [
+                    {**slot, "launch": {"maxTokens": 32, "moeCpuLayers": 12}},
+                    {**slot, "launch": {"maxTokens": 32}},
+                ],
+            })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(seen, [12, None])
+
     def test_compare_stream_includes_requested_and_actual_runtime_metadata(self):
         response = self.client.post(
             "/api/chat/compare",

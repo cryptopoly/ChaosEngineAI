@@ -11,7 +11,7 @@ interface MemoryBarProps {
   budget?: MemoryBudget | null;
   /** System RAM the launch holds besides the bar's pool (a mixture of experts' experts kept off the card). */
   hostGb?: number;
-  /** Card memory the loaded chat model gives back on this load, already left out of ``usedNowGb``. */
+  /** Memory the loaded chat model gives back on this load, already left out of ``usedNowGb``. */
   reclaimGb?: number;
 }
 
@@ -86,9 +86,13 @@ export function MemoryBar({ totalGb, usedNowGb, weightsGb, cacheGb, budget, host
         </p>
       ) : overFree ? (
         <p className="perf-preview__advice" role="note">
-          {t("memoryBar.overFree", {
-            defaultValue: "More than the free memory right now. It can start, but other apps will be moved out of RAM and it may swap. Closing apps first helps.",
-          })}
+          {budget?.kind === "vram"
+            ? t("memoryBar.overFreeCard", {
+                defaultValue: "More than the card has free now. With Fit in memory on it still starts, with part of the model in system RAM or a shorter context, and replies more slowly. Unloading image, video or audio models, or closing apps that use the GPU, helps.",
+              })
+            : t("memoryBar.overFree", {
+                defaultValue: "More than the free memory right now. It can start, but other apps will be moved out of RAM and it may swap. Closing apps first helps.",
+              })}
         </p>
       ) : null}
     </div>

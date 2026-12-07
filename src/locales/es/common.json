@@ -1619,6 +1619,7 @@
     "limitRam": "RAM utilizable",
     "overLimit": "Este arranque necesita más memoria de la que permite el límite ({label}), así que no se iniciará con estos ajustes.",
     "overFree": "Más de la memoria libre ahora mismo. Puede iniciarse, pero otras apps saldrán de la RAM y puede usar swap. Cerrar apps antes ayuda.",
+    "overFreeCard": "Más de lo que la tarjeta tiene libre ahora. Con «Ajustar a memoria» activado arranca igualmente, con parte del modelo en la RAM del sistema o un contexto más corto, y responde más despacio. Ayuda descargar modelos de imagen, vídeo o audio, o cerrar apps que usen la GPU.",
     "inSystemRam": "Otros {value} GB se quedan en la RAM del sistema.",
     "reclaim": "Libre incluye los {value} GB que libera el modelo de chat cargado al cargar este."
   },

@@ -172,9 +172,16 @@ export interface StreamCallbacks {
   onError: (error: string) => void;
 }
 
-/** Busy-machine advice for loading a model of this size (or starting a Studio job); null when unreadable. */
-export async function fetchBusyAdvice(footprintGb?: number | null): Promise<BusyAdvice | null> {
-  const query = footprintGb != null && footprintGb > 0 ? `?footprintGb=${encodeURIComponent(String(footprintGb))}` : "";
+/** Busy-machine advice for loading a model of this size (or starting a Studio job); null when unreadable.
+ * ``replacesChat``: a chat model load, which unloads the chat models loaded now, so their memory is not in use. */
+export async function fetchBusyAdvice(
+  footprintGb?: number | null,
+  { replacesChat = false }: { replacesChat?: boolean } = {},
+): Promise<BusyAdvice | null> {
+  const search = new URLSearchParams();
+  if (footprintGb != null && footprintGb > 0) search.set("footprintGb", String(footprintGb));
+  if (replacesChat) search.set("replacesChat", "true");
+  const query = search.toString() ? `?${search.toString()}` : "";
   try {
     const result = await fetchJson<{ advice: BusyAdvice | null }>(`/api/busy-advice${query}`, 5000);
     return result.advice ?? null;

@@ -19,7 +19,7 @@ export function BusyAdviceNotice({ advice, onDismiss }: BusyAdviceNoticeProps) {
       <div className="panic-banner__body">
         <strong className="panic-banner__title">
           {risky
-            ? t("busy.riskyTitle", { defaultValue: "Not enough memory for both" })
+            ? t("busy.riskyTitle", { defaultValue: "Not enough free memory" })
             : t("busy.slowerTitle", { defaultValue: "Machine is busy" })}
         </strong>
         <p className="panic-banner__message">{advice.message}</p>

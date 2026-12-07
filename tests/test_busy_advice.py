@@ -30,6 +30,17 @@ class BusyAdviceTableTests(unittest.TestCase):
             with self.subTest(jobs=[j["kind"] for j in jobs], footprint=footprint, available=available):
                 self.assertEqual(busy_advice(jobs, footprint, total, available)["level"], level)
 
+    def test_the_chat_model_a_load_replaces_is_not_in_use(self):
+        # 64 GB, 20 GB available: 44 GB in use, of which a loaded chat model holds 10 GB the load unloads first.
+        self.assertEqual(busy_advice([], 20, 64, 20)["level"], "risky")
+        relieved = busy_advice([], 20, 64, 20, reclaimable_gb=10)
+        self.assertEqual(relieved["level"], "ok")
+        self.assertEqual(relieved["reclaimableGb"], 10.0)
+        # Talking to the loaded model (no footprint) replaces nothing.
+        self.assertEqual(busy_advice([], None, 64, 20, reclaimable_gb=10)["reclaimableGb"], 0.0)
+        risky = busy_advice([], 30, 64, 20, reclaimable_gb=4)
+        self.assertIn("40.0 GB in use by other apps and models that stay loaded", risky["message"])
+
     def test_messages_name_the_job_and_the_numbers(self):
         slower = busy_advice([VIDEO], None, 64, 30)
         self.assertIn('video job "Harbour: s2 clip" (Storyboard)', slower["message"])
@@ -90,9 +101,18 @@ class BusyAdviceRouteTests(unittest.TestCase):
     def test_busy_advice_route_shape(self):
         with mock.patch("backend_service.helpers.busy_advice.current_advice", return_value=self._advice()) as cur:
             body = self.client.get("/api/busy-advice", params={"footprintGb": 12.5}).json()
-        cur.assert_called_once_with(12.5)
+        cur.assert_called_once_with(12.5, 0.0)
         self.assertEqual(body["advice"]["level"], "slower")
         self.assertEqual(self.client.get("/api/busy-advice", params={"footprintGb": -1}).status_code, 422)
+
+    def test_a_chat_load_leaves_the_chat_model_it_replaces_out(self):
+        runtime = self.client.app.state.chaosengine.runtime
+        with mock.patch.object(runtime, "reclaimable_ram_bytes", create=True, return_value=6 * 1024 ** 3),                 mock.patch("backend_service.helpers.busy_advice.current_advice", return_value=self._advice()) as cur:
+            self.client.get("/api/busy-advice", params={"footprintGb": 12.5, "replacesChat": "true"})
+            self.client.get("/api/busy-advice", params={"footprintGb": 12.5})
+        self.assertEqual(cur.call_args_list[0].args, (12.5, 6.0))
+        # A Studio job does not unload the chat model, so nothing is left out.
+        self.assertEqual(cur.call_args_list[1].args, (12.5, 0.0))
 
     def test_model_load_response_carries_advice(self):
         with mock.patch("backend_service.helpers.busy_advice.current_advice", return_value=self._advice("risky")):

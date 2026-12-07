@@ -1619,6 +1619,7 @@
     "limitRam": "RAM utilisable",
     "overLimit": "Ce lancement demande plus de mémoire que la limite autorisée ({label}), il ne démarrera donc pas avec ces réglages.",
     "overFree": "Plus que la mémoire libre actuellement. Le lancement est possible, mais d'autres applications seront sorties de la RAM et le système pourra utiliser le swap. Fermer d'abord des applications aide.",
+    "overFreeCard": "Plus que ce que la carte a de libre maintenant. Avec « Tenir en mémoire » activé, il démarre quand même, avec une partie du modèle dans la RAM système ou un contexte plus court, et répond plus lentement. Décharger les modèles d'image, de vidéo ou d'audio, ou fermer les apps qui utilisent le GPU, aide.",
     "inSystemRam": "{value} Go de plus restent en mémoire système.",
     "reclaim": "Libre inclut les {value} Go que le modèle de chat chargé libère au chargement de celui-ci."
   },

@@ -972,6 +972,22 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
         engines[0].card_bytes, engines[1].card_bytes = 3 * 1024 ** 3, 5 * 1024 ** 3
         self.assertEqual(controller.reclaimable_card_bytes(), 8 * 1024 ** 3)
 
+    def test_reclaimable_ram_counts_only_the_resident_set_of_a_server_on_the_card(self):
+        controller = self._controller()
+        controller.MAX_WARM_MODELS = 3
+        engines = [DummyEngine(name) for name in ("A", "B")]
+        controller._select_engine = mock.Mock(side_effect=engines)
+        self._load(controller, "model-a", context_tokens=8192)
+        self._load(controller, "model-b", context_tokens=8192)
+        gib = 1024 ** 3
+        rss = {id(engines[0]): 1 * gib, id(engines[1]): 2 * gib}
+        with mock.patch.object(controller, "_engine_resident_bytes", side_effect=lambda engine: rss[id(engine)]),                 mock.patch.object(controller, "_model_resident_bytes", return_value=20 * gib):
+            # Neither measured card memory: each counts its 20 GB file, as the RAM it maps.
+            self.assertEqual(controller.reclaimable_ram_bytes(), 40 * gib)
+            # Model B's server measured 18 GB on the card: its weights live there, so only its 2 GB resident set.
+            engines[1].card_bytes = 18 * gib
+            self.assertEqual(controller.reclaimable_ram_bytes(), 22 * gib)
+
     @staticmethod
     def _gpu_engine(label: str) -> DummyEngine:
         engine = DummyEngine(label)

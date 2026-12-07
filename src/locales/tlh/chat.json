@@ -406,7 +406,8 @@
     "pickerTitleForSlot": null,
     "pickerTitle": null,
     "useForSlot": null,
-    "useModel": null
+    "useModel": null,
+    "pickNote": null
   },
   "voice": {
     "heardNothing": "QIch Qoybe'lu'. QoywI' DaSumchoHDI' yInIDqa'.",

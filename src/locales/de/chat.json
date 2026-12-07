@@ -406,7 +406,8 @@
     "pickerTitleForSlot": "{slot} auswählen",
     "pickerTitle": "Modell auswählen",
     "useForSlot": "Für {slot} verwenden",
-    "useModel": "Modell verwenden"
+    "useModel": "Modell verwenden",
+    "pickNote": "Jetzt wird nichts geladen. Der Vergleich lädt ein Modell nach dem anderen und entlädt zuerst dein Chatmodell, daher teilt sich jedes Modell den Speicher nur mit dem, was geladen bleibt: Bild-, Video- und Audiomodelle und andere Apps."
   },
   "voice": {
     "heardNothing": "Es wurde keine Sprache erkannt. Versuche es näher am Mikrofon noch einmal.",
@@ -463,7 +464,7 @@
   },
   "busy": {
     "slowerTitle": "Rechner ist ausgelastet",
-    "riskyTitle": "Nicht genug Speicher für beides",
+    "riskyTitle": "Nicht genug freier Speicher",
     "dismiss": "Schließen"
   },
   "studioChat": {

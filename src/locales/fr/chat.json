@@ -406,7 +406,8 @@
     "pickerTitleForSlot": "Sélectionner {slot}",
     "pickerTitle": "Sélectionner un modèle",
     "useForSlot": "Utiliser pour {slot}",
-    "useModel": "Utiliser ce modèle"
+    "useModel": "Utiliser ce modèle",
+    "pickNote": "Rien ne se charge maintenant. La comparaison charge un modèle à la fois et décharge d'abord votre modèle de chat : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps."
   },
   "voice": {
     "heardNothing": "Aucune parole détectée. Réessayez plus près du micro.",
@@ -463,7 +464,7 @@
   },
   "busy": {
     "slowerTitle": "La machine est occupée",
-    "riskyTitle": "Pas assez de mémoire pour les deux",
+    "riskyTitle": "Pas assez de mémoire libre",
     "dismiss": "Fermer"
   },
   "studioChat": {

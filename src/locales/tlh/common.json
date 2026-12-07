@@ -1619,6 +1619,7 @@
     "limitRam": null,
     "overLimit": null,
     "overFree": null,
+    "overFreeCard": null,
     "inSystemRam": null,
     "reclaim": null
   },

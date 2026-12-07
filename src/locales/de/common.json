@@ -1619,6 +1619,7 @@
     "limitRam": "Nutzbarer RAM",
     "overLimit": "Dieser Start braucht mehr Speicher, als erlaubt ist ({label}), und startet deshalb nicht wie eingestellt.",
     "overFree": "Mehr, als gerade frei ist. Der Start ist möglich, aber andere Apps werden aus dem RAM verdrängt und es kann ausgelagert werden. Vorher Apps zu schließen hilft.",
+    "overFreeCard": "Mehr, als die Karte gerade frei hat. Mit „In Speicher passen“ startet es trotzdem, mit einem Teil des Modells im System-RAM oder einem kürzeren Kontext, und antwortet langsamer. Bild-, Video- oder Audiomodelle zu entladen oder Apps zu schließen, die die GPU nutzen, hilft.",
     "inSystemRam": "Weitere {value} GB bleiben im Arbeitsspeicher.",
     "reclaim": "Frei enthält die {value} GB, die das geladene Chatmodell beim Laden dieses Modells freigibt."
   },

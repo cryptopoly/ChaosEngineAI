@@ -112,11 +112,25 @@ def search_models(request: Request, query: str = Query("", alias="q", min_length
 
 
 @router.get("/api/busy-advice")
-def busy_advice_route(footprintGb: float | None = Query(default=None, ge=0, le=4096)) -> dict[str, Any]:
-    """Is the machine busy, and would a model of this size fit beside the running job? Advice only."""
+def busy_advice_route(
+    request: Request,
+    footprintGb: float | None = Query(default=None, ge=0, le=4096),
+    replacesChat: bool = Query(default=False),
+) -> dict[str, Any]:
+    """Is the machine busy, and would a model of this size fit beside the running job? Advice only.
+    ``replacesChat``: the model is a chat model whose load unloads the chat models loaded now, so their
+    memory is not counted as in use."""
     from backend_service.helpers.busy_advice import current_advice
 
-    return {"advice": current_advice(footprintGb)}
+    reclaim = _reclaimable_chat_ram_gb(request) if replacesChat else 0.0
+    return {"advice": current_advice(footprintGb, reclaim)}
+
+
+def _reclaimable_chat_ram_gb(request: Request) -> float:
+    try:
+        return request.app.state.chaosengine.runtime.reclaimable_ram_bytes() / 1024 ** 3
+    except Exception:  # noqa: BLE001 - advice only
+        return 0.0
 
 
 @router.post("/api/models/load")
@@ -129,7 +143,7 @@ def load_model(request: Request, body: LoadModelRequest) -> dict[str, Any]:
 
         entry = state._find_library_entry(body.path, body.modelRef)
         size = entry.get("sizeGb") if isinstance(entry, dict) else None
-        advice = current_advice(float(size) if isinstance(size, (int, float)) else None)
+        advice = current_advice(float(size) if isinstance(size, (int, float)) else None, _reclaimable_chat_ram_gb(request))
         runtime = state.load_model(body)
         return {"runtime": runtime, "advice": advice}
     except HTTPException:

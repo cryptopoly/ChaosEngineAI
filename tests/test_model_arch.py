@@ -272,10 +272,26 @@ class PreviewRouteTests(_RouteFixture):
         from backend_service.helpers.hardware_class import HardwareClass
 
         self.client.app.state.chaosengine.runtime.reclaimable_card_bytes = lambda: int(5.7 * 1024 ** 3)
-        with mock.patch("backend_service.helpers.hardware_class.host_hardware_class",
-                        return_value=HardwareClass("cuda", "cuda-24", "", 64.0, 24.0)),                 mock.patch("backend_service.helpers.gpu.get_device_vram_total_gb", return_value=24.0),                 mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=17.5):
+        with (
+            mock.patch("backend_service.helpers.hardware_class.host_hardware_class",
+                       return_value=HardwareClass("cuda", "cuda-24", "", 64.0, 24.0)),
+            mock.patch("backend_service.helpers.gpu.get_device_vram_total_gb", return_value=24.0),
+            mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=17.5),
+        ):
             memory = self._preview()["memory"]
         self.assertEqual(memory, {"kind": "vram", "limitGb": 24.0, "totalGb": 24.0, "freeGb": 17.5, "reclaimableGb": 5.7})
+
+    def test_the_ram_budget_names_what_a_loaded_chat_model_holds(self):
+        from unittest import mock
+
+        from backend_service.helpers.hardware_class import HardwareClass
+
+        self.client.app.state.chaosengine.runtime.reclaimable_ram_bytes = lambda: int(9.5 * 1024 ** 3)
+        with mock.patch("backend_service.helpers.hardware_class.host_hardware_class",
+                        return_value=HardwareClass("cpu", "cpu", "", 64.0, 51.2)):
+            memory = self._preview()["memory"]
+        self.assertEqual(memory["kind"], "ram")
+        self.assertEqual(memory["reclaimableGb"], 9.5)
 
     def test_model_path_sizes_the_cache_from_the_config(self):
         guessed = self._preview()

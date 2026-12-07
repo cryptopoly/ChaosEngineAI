@@ -18,11 +18,16 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter
+from pydantic import BaseModel
 
 from backend_service.inference import _splash
 from backend_service.routes.setup.tensorfold_native import InstallError, _download, safe_extract, sha256_file
 
 router = APIRouter()
+
+
+class SplashEnabled(BaseModel):
+    enabled: bool
 
 _PHASES = ("preflight", "downloading", "verifying", "unpacking", "checking")
 
@@ -143,6 +148,7 @@ def splash_status() -> dict[str, Any]:
         "platformSupported": _splash.platform_supported(),
         "installed": root is not None,
         "version": record.get("version") if root is not None else None,
+        "enabled": _splash.enabled(),
         "pinnedVersion": _splash.VERSION,
         "path": str(root) if root is not None else None,
         "families": [family.name for family in _splash.FAMILIES],
@@ -151,6 +157,12 @@ def splash_status() -> dict[str, Any]:
 
 @router.get("/api/setup/splash-status")
 def get_splash_status() -> dict[str, Any]:
+    return splash_status()
+
+
+@router.post("/api/setup/splash-enabled")
+def post_splash_enabled(body: SplashEnabled) -> dict[str, Any]:
+    _splash.set_enabled(body.enabled)
     return splash_status()
 
 

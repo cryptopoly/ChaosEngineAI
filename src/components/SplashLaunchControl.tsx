@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getSplashInstallStatus, getSplashStatus, startSplashInstall, type SplashJobState, type SplashStatus } from "../api";
+import { getSplashInstallStatus, getSplashStatus, setSplashEnabled, startSplashInstall, type SplashJobState, type SplashStatus } from "../api";
 
 /** Name patterns of the families Splash serves; mirrors ``FAMILIES`` in backend_service/inference/_splash.py. */
 const SPLASH_FAMILIES: ReadonlyArray<[string, RegExp]> = [
@@ -76,9 +76,18 @@ export function SplashLaunchControl({ family, speculativeDecoding, onSpeculative
         >
           <input
             type="checkbox"
-            checked={speculativeDecoding && installed}
+            checked={speculativeDecoding && installed && status.enabled}
             disabled={!installed}
-            onChange={(event) => onSpeculativeChange(event.target.checked)}
+            onChange={(event) => {
+              const on = event.target.checked;
+              setSplashEnabled(on)
+                .then((next) => {
+                  setStatus(next);
+                  // Unticking leaves speculative decoding on, so llama.cpp still drafts.
+                  if (on) onSpeculativeChange(true);
+                })
+                .catch(() => undefined);
+            }}
           />
           <span>{t("splash.label", { defaultValue: "Splash (DFlash 2)" })}</span>
         </label>
@@ -124,7 +133,7 @@ export function SplashLaunchControl({ family, speculativeDecoding, onSpeculative
           <p>
             {t("splash.body", {
               defaultValue:
-                "Splash serves {family} with a DFlash 2 draft model and Metal kernels written for it, often two to three times llama.cpp's speed on this model. It uses the draft model downloaded beside your models when there is one, otherwise it downloads it once. Replies can differ slightly from llama.cpp's. If Splash cannot start, the model loads on llama.cpp instead.",
+                "Splash serves {family} with a DFlash 2 draft model and Metal kernels written for it, often two to three times llama.cpp's speed on this model. It uses the draft model downloaded beside your models when there is one, otherwise it downloads it once. Replies can differ slightly from llama.cpp's. Untick it to load on llama.cpp instead. If Splash cannot start, the model also loads on llama.cpp.",
               family,
             })}
           </p>

@@ -854,6 +854,9 @@ class RuntimeController:
         Otherwise it is opt-in by installing it: a GGUF load on the llama.cpp or
         auto backend with speculative decoding on goes to Splash when it is
         installed and serves the family, the rule that picks TensorFold for MLX.
+        Unticking Splash in the launch settings keeps those loads on llama.cpp
+        (D0223); the app sends ``llama.cpp`` for every GGUF, so the hint alone
+        cannot say that.
         """
         from backend_service.inference import _splash
 
@@ -871,6 +874,7 @@ class RuntimeController:
             hint in {"auto", "gguf", "llama.cpp", "llama-cpp"}
             and speculative_decoding
             and self.capabilities.splashAvailable
+            and _splash.enabled()
             and family is not None
             and _looks_like_gguf(target)
         ):

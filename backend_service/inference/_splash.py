@@ -66,6 +66,20 @@ def release_dir(version: str = VERSION) -> Path:
     return install_root() / version / f"splash-{version}-arm64-macos26"
 
 
+def enabled() -> bool:
+    """Whether an installed Splash takes eligible GGUF loads; off leaves them on llama.cpp (D0223)."""
+    return not (install_root() / "off").exists()
+
+
+def set_enabled(on: bool) -> None:
+    marker = install_root() / "off"
+    if on:
+        marker.unlink(missing_ok=True)
+        return
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.touch()
+
+
 def platform_supported() -> bool:
     return sys.platform == "darwin" and platform.machine() == "arm64"
 

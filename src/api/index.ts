@@ -638,6 +638,7 @@ export {
   startMtplxInstall,
   startTensorfoldInstall,
   getSplashStatus,
+  setSplashEnabled,
   startSplashInstall,
   getSplashInstallStatus,
   startTorchUpgrade,

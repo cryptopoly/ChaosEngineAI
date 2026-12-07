@@ -78,6 +78,11 @@ class FileTests(unittest.TestCase):
 
 
 class RoutingTests(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(_splash, "enabled", return_value=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def _controller(self, *, splash: bool):
         from backend_service.inference.controller import RuntimeController
 
@@ -108,6 +113,15 @@ class RoutingTests(unittest.TestCase):
                                                model_ref="Qwen/Qwen3-8B-GGUF", speculative_decoding=True)
         self.assertIsInstance(engine, LlamaCppEngine)
 
+    def test_unticked_splash_leaves_the_load_on_llama(self):
+        from backend_service.inference.llama_cpp_engine import LlamaCppEngine
+        from backend_service.inference.splash_engine import SplashEngine
+
+        controller = self._controller(splash=True)
+        with mock.patch.object(_splash, "enabled", return_value=False):
+            self.assertIsInstance(self._select(controller), LlamaCppEngine)
+            self.assertIsInstance(self._select(controller, backend="splash"), SplashEngine)
+
     def test_not_installed_stays_on_llama_and_explicit_request_explains(self):
         from backend_service.inference.llama_cpp_engine import LlamaCppEngine
 
@@ -124,6 +138,16 @@ class RoutingTests(unittest.TestCase):
             SplashEngine(controller.capabilities), model_ref="x", canonical_repo=None, runtime_target=None, path=None
         )
         self.assertEqual(label, "Splash")
+
+
+class EnabledSwitchTests(unittest.TestCase):
+    def test_switching_off_and_on_again(self):
+        with TemporaryDirectory() as home, mock.patch.object(_splash, "install_root", lambda: Path(home) / "splash"):
+            self.assertTrue(_splash.enabled())
+            _splash.set_enabled(False)
+            self.assertFalse(_splash.enabled())
+            _splash.set_enabled(True)
+            self.assertTrue(_splash.enabled())
 
 
 class InstallTests(unittest.TestCase):

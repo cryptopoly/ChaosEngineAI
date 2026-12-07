@@ -161,7 +161,7 @@
     "installing": "Installing...",
     "installButton": "Install Splash",
     "aboutTitle": "About Splash",
-    "body": "Splash serves {family} with a DFlash 2 draft model and Metal kernels written for it, often two to three times llama.cpp's speed on this model. It uses the draft model downloaded beside your models when there is one, otherwise it downloads it once. Replies can differ slightly from llama.cpp's. If Splash cannot start, the model loads on llama.cpp instead.",
+    "body": "Splash serves {family} with a DFlash 2 draft model and Metal kernels written for it, often two to three times llama.cpp's speed on this model. It uses the draft model downloaded beside your models when there is one, otherwise it downloads it once. Replies can differ slightly from llama.cpp's. Untick it to load on llama.cpp instead. If Splash cannot start, the model also loads on llama.cpp.",
     "requiresLabel": "Requires:",
     "requiresBody": "An Apple M3 or newer on macOS 26.4 or later. A one-time download of about 120 MB (Splash {version})."
   },

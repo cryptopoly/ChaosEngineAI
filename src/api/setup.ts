@@ -490,6 +490,8 @@ export async function getTensorfoldInstallStatus(): Promise<TensorfoldJobState> 
 export interface SplashStatus {
   platformSupported: boolean;
   installed: boolean;
+  /** Off keeps eligible GGUF loads on llama.cpp. */
+  enabled: boolean;
   version: string | null;
   pinnedVersion: string;
   path: string | null;
@@ -507,6 +509,10 @@ export interface SplashJobState {
 
 export async function getSplashStatus(): Promise<SplashStatus> {
   return await fetchJson<SplashStatus>("/api/setup/splash-status", 8000);
+}
+
+export async function setSplashEnabled(enabled: boolean): Promise<SplashStatus> {
+  return await postJson<SplashStatus>("/api/setup/splash-enabled", { enabled }, 8000);
 }
 
 export async function startSplashInstall(): Promise<SplashJobState> {

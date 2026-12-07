@@ -969,6 +969,26 @@ def phase_1(cap: Capability) -> PhaseResult:
             return "pass", "", detail
         return "skip", "no MTPLX-capable model on disk", {}
 
+    # These two test llama.cpp's own drafting, so Splash is unticked around them (D0223).
+    def _on_llama_cpp(check):
+        def run():
+            if not cap.splash_available:
+                return check()
+
+            def switch(on):
+                _voice_http("POST", "/api/setup/splash-enabled", body=json.dumps({"enabled": on}).encode(),
+                    content_type="application/json")
+
+            _, body = _voice_http("GET", "/api/setup/splash-status")
+            was_on = json.loads(body).get("enabled", True)
+            switch(False)
+            try:
+                return check()
+            finally:
+                switch(was_on)
+
+        return run
+
     # 1d1s. Splash (D0219). With Splash installed, a GGUF of a family it serves
     # loaded on llama.cpp with speculative decoding on must come up on the
     # Splash engine (a startup failure falls back to llama.cpp, which still
@@ -1710,8 +1730,8 @@ def phase_1(cap: Capability) -> PhaseResult:
         ("/v1 chat completions stream tool calls on GGUF (FU-258)", lambda: _rtx4090.stream_tool_calls(sys.modules[__name__], cap)),
         ("Ternary Bonsai 2.5: answer, thinking split, picture, tool call (D0150; live when installed)",
          lambda: _d0150.bonsai_chat(sys.modules[__name__])),
-        ("GGUF MTP speculative", _gguf_mtp),
-        ("GGUF speculative lane (sidecar / ngram-mod)", _gguf_spec_lane),
+        ("GGUF MTP speculative", _on_llama_cpp(_gguf_mtp)),
+        ("GGUF speculative lane (sidecar / ngram-mod)", _on_llama_cpp(_gguf_spec_lane)),
         ("Qwen3.8-27B DFlash 2 drafter (GGUF sidecar)", _qwen38_dflash2),
         ("GGUF baked-in MTP head + draft acceptance", _gguf_mtp_baked_acceptance),
         ("GGUF native q8_0 KV cache", _gguf_native_q8_kv),

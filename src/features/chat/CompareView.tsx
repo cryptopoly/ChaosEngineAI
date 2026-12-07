@@ -275,7 +275,7 @@ export function summarizeLaunchSettings(
         ? "MTPLX"
         : settings.treeBudget > 0
           ? `DDTree ${settings.treeBudget}`
-          : "DFlash"
+          : "Speculative"
     : null;
   return [
     cacheLabel,

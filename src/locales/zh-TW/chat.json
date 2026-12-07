@@ -217,13 +217,13 @@
       "tokensTotal": "共 {count}",
       "responseTime": "回應時間",
       "decodeSpeed": "解碼速度",
-      "dflashDdtree": "DFlash / DDTree",
+      "speculativeDecoding": null,
       "requestedCache": "請求的快取",
       "requestedFit": "請求的符合度",
-      "requestedDflashDdtree": "請求的 DFlash / DDTree",
+      "requestedSpeculative": null,
       "runtimeStatus": "執行階段狀態",
       "treeBudget": "樹預算",
-      "dflashAcceptance": "DFLASH 接受率",
+      "draftAcceptance": null,
       "avgTokens": "平均 {value} 個 token",
       "draftModel": "草稿模型"
     }

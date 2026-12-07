@@ -217,13 +217,13 @@
       "tokensTotal": "{count} gesamt",
       "responseTime": "Antwortzeit",
       "decodeSpeed": "Decode-Geschwindigkeit",
-      "dflashDdtree": "DFlash / DDTree",
+      "speculativeDecoding": null,
       "requestedCache": "Angeforderter Cache",
       "requestedFit": "Angeforderter Fit",
-      "requestedDflashDdtree": "Angefordertes DFlash / DDTree",
+      "requestedSpeculative": null,
       "runtimeStatus": "Laufzeit-Status",
       "treeBudget": "Tree-Budget",
-      "dflashAcceptance": "DFLASH-Akzeptanz",
+      "draftAcceptance": null,
       "avgTokens": "{value} Ø Tokens",
       "draftModel": "Draft-Modell"
     }

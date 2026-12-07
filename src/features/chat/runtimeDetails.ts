@@ -101,11 +101,22 @@ export function resolvedFp16Layers(metrics: GenerationMetrics): string {
   return LEGACY_MESSAGE_VALUE;
 }
 
+/** The drafting method a reply really used, read from the engine's load note; null when the note names none. */
+export function speculativeKind(metrics: GenerationMetrics): string | null {
+  const note = metrics.runtimeNote ?? "";
+  if (/\(ngram-mod:/.test(note)) return "N-gram drafts";
+  const type = /\((draft-[a-z0-9]+)[ ,]/.exec(note)?.[1];
+  if (type === "draft-mtp") return "MTP";
+  if (type === "draft-dspark") return "DSpark";
+  if (type === "draft-eagle3") return "EAGLE-3";
+  return type === "draft-dflash" ? "DFlash" : null;
+}
+
 export function resolvedSpeculativeMode(metrics: GenerationMetrics): string {
   const runtimeNote = metrics.runtimeNote ?? "";
   const runtimeBudget = parseTreeBudget(runtimeNote);
   if (metrics.speculativeDecoding) {
-    return (metrics.treeBudget ?? 0) > 0 ? `DDTree (${metrics.treeBudget})` : "DFlash";
+    return (metrics.treeBudget ?? 0) > 0 ? `DDTree (${metrics.treeBudget})` : speculativeKind(metrics) ?? "DFlash";
   }
   if (tensorfoldFellBack(runtimeNote)) {
     return tensorfoldFallbackReason(runtimeNote);
@@ -162,7 +173,9 @@ export function requestedSpeculativeMode(metrics: GenerationMetrics): string | n
   if (!metrics.requestedSpeculativeDecoding) {
     return "Off";
   }
-  return (metrics.requestedTreeBudget ?? 0) > 0 ? `DDTree (${metrics.requestedTreeBudget})` : "DFlash";
+  if ((metrics.requestedTreeBudget ?? 0) > 0) return `DDTree (${metrics.requestedTreeBudget})`;
+  // llama.cpp is asked for speculative decoding in general and picks the method itself.
+  return /llama/i.test(`${metrics.backend ?? ""} ${metrics.engineLabel ?? ""}`) ? "Speculative decoding" : "DFlash";
 }
 
 export function runtimeOutcomeWarning(metrics: GenerationMetrics): string | null {
@@ -179,7 +192,7 @@ export function runtimeOutcomeWarning(metrics: GenerationMetrics): string | null
     if (/ddtree init failed/i.test(metrics.runtimeNote ?? "")) {
       return `${requestedSpecMode} requested, ran DFlash`;
     }
-    if (actualSpecMode !== "Off" && actualSpecMode !== requestedSpecMode) {
+    if (actualSpecMode !== "Off" && actualSpecMode !== requestedSpecMode && requestedSpecMode !== "Speculative decoding") {
       return `${requestedSpecMode} requested, ran ${actualSpecMode}`;
     }
     if (actualSpecMode === "Off") {

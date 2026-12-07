@@ -70,7 +70,7 @@ export function threadRuntimeSummary(chat: ChatSession | undefined): string | nu
     chat.contextTokens
       ? ` · ${chat.contextTokens >= 1024 ? `${Math.round(chat.contextTokens / 1024)}K` : chat.contextTokens} ctx`
       : "",
-    chat.speculativeDecoding ? (chat.treeBudget ? ` · DDTree(${chat.treeBudget})` : " · DFlash") : "",
+    chat.speculativeDecoding ? (chat.treeBudget ? ` · DDTree(${chat.treeBudget})` : chat.dflashDraftModel ? " · DFlash" : " · speculative") : "",
     chat.speculativeDecoding && chat.dflashDraftModel ? ` (${chat.dflashDraftModel.split("/").pop()})` : "",
   ].join("");
 }

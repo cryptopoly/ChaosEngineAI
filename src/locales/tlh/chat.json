@@ -217,13 +217,13 @@
       "tokensTotal": "{count} Hoch",
       "responseTime": "jang poH",
       "decodeSpeed": "chenmoH Do",
-      "dflashDdtree": "DFlash / DDTree",
+      "speculativeDecoding": null,
       "requestedCache": "cache tlhoblu'",
       "requestedFit": "yap tlhoblu'",
-      "requestedDflashDdtree": "DFlash / DDTree tlhoblu'",
+      "requestedSpeculative": null,
       "runtimeStatus": "jonta' Dotlh",
       "treeBudget": "Sor chuq",
-      "dflashAcceptance": "DFLASH laj",
+      "draftAcceptance": null,
       "avgTokens": "{value} token motlh",
       "draftModel": "yab nung"
     }

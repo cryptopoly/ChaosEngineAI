@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { GenerationMetrics } from "../types";
 import type { TFunction } from "i18next";
 import { isMemorySaverStrategy } from "./runtimeSupport";
+import { speculativeKind } from "../features/chat/runtimeDetails";
 
 /**
  * Phase 3.4: Substrate routing inspector — concise per-turn badge
@@ -101,7 +102,7 @@ function buildChips(metrics: GenerationMetrics, t: TFunction | typeof defaultTra
             defaultValue: "DDTree {budget}",
             budget,
           })
-        : t("substrateRoutingBadge.specLabel", { defaultValue: "DDTree" }),
+        : speculativeKind(metrics) ?? "DFlash",
       title: exactDrafts
         ? t("substrateRoutingBadge.specTitleExact", {
             defaultValue: "Speculative decoding active — every draft is verified against the target model, so the reply matches serial decoding",
@@ -111,8 +112,8 @@ function buildChips(metrics: GenerationMetrics, t: TFunction | typeof defaultTra
             defaultValue: "Tree-based speculative decoding active (budget {budget} draft tokens per step)",
             budget,
           })
-        : t("substrateRoutingBadge.specTitle", {
-            defaultValue: "Tree-based speculative decoding active",
+        : t("substrateRoutingBadge.specTitleExact", {
+            defaultValue: "Speculative decoding active — every draft is verified against the target model, so the reply matches serial decoding",
           }),
       tone: "accent",
     });

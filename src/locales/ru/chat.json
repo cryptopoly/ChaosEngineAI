@@ -217,13 +217,13 @@
       "tokensTotal": "{count} всего",
       "responseTime": "Время ответа",
       "decodeSpeed": "Скорость декодирования",
-      "dflashDdtree": "DFlash / DDTree",
+      "speculativeDecoding": null,
       "requestedCache": "Запрошенный кэш",
       "requestedFit": "Запрошенное размещение",
-      "requestedDflashDdtree": "Запрошенный DFlash / DDTree",
+      "requestedSpeculative": null,
       "runtimeStatus": "Состояние среды выполнения",
       "treeBudget": "Бюджет дерева",
-      "dflashAcceptance": "Приём DFLASH",
+      "draftAcceptance": null,
       "avgTokens": "{value} в среднем токенов",
       "draftModel": "Черновая модель"
     }

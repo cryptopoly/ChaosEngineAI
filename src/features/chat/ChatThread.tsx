@@ -427,7 +427,7 @@ export function ChatThread({
                       </div>
                     ) : null}
                     <div>
-                      <span className="eyebrow">{t("thread.details.dflashDdtree", { defaultValue: "DFlash / DDTree" })}</span>
+                      <span className="eyebrow">{t("thread.details.speculativeDecoding", { defaultValue: "Speculative decoding" })}</span>
                       <p>{messageSpeculativeMode}</p>
                     </div>
                     {messageRequestedCache && messageRequestedCache !== resolvedCacheLabel(message.metrics) ? (
@@ -444,7 +444,7 @@ export function ChatThread({
                     ) : null}
                     {messageRequestedSpeculativeMode && messageRequestedSpeculativeMode !== "Off" ? (
                       <div>
-                        <span className="eyebrow">{t("thread.details.requestedDflashDdtree", { defaultValue: "Requested DFlash / DDTree" })}</span>
+                        <span className="eyebrow">{t("thread.details.requestedSpeculative", { defaultValue: "Requested speculative decoding" })}</span>
                         <p>{messageRequestedSpeculativeMode}</p>
                       </div>
                     ) : null}
@@ -460,7 +460,7 @@ export function ChatThread({
                     </div>
                     {message.metrics.dflashAcceptanceRate != null ? (
                       <div>
-                        <span className="eyebrow">{t("thread.details.dflashAcceptance", { defaultValue: "DFLASH acceptance" })}</span>
+                        <span className="eyebrow">{t("thread.details.draftAcceptance", { defaultValue: "Draft acceptance" })}</span>
                         <p>{t("thread.details.avgTokens", { value: number(message.metrics.dflashAcceptanceRate), defaultValue: "{value} avg tokens" })}</p>
                       </div>
                     ) : null}

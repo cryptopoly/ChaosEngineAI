@@ -217,13 +217,13 @@
       "tokensTotal": "총 {count}",
       "responseTime": "응답 시간",
       "decodeSpeed": "디코드 속도",
-      "dflashDdtree": "DFlash / DDTree",
+      "speculativeDecoding": null,
       "requestedCache": "요청된 캐시",
       "requestedFit": "요청된 적합성",
-      "requestedDflashDdtree": "요청된 DFlash / DDTree",
+      "requestedSpeculative": null,
       "runtimeStatus": "런타임 상태",
       "treeBudget": "트리 예산",
-      "dflashAcceptance": "DFLASH 수락",
+      "draftAcceptance": null,
       "avgTokens": "평균 토큰 {value}개",
       "draftModel": "드래프트 모델"
     }

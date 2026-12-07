@@ -217,13 +217,13 @@
       "tokensTotal": "合計 {count}",
       "responseTime": "応答時間",
       "decodeSpeed": "デコード速度",
-      "dflashDdtree": "DFlash / DDTree",
+      "speculativeDecoding": null,
       "requestedCache": "要求されたキャッシュ",
       "requestedFit": "要求された適合",
-      "requestedDflashDdtree": "要求された DFlash / DDTree",
+      "requestedSpeculative": null,
       "runtimeStatus": "ランタイム状態",
       "treeBudget": "ツリー予算",
-      "dflashAcceptance": "DFLASH 受理率",
+      "draftAcceptance": null,
       "avgTokens": "平均 {value} トークン",
       "draftModel": "ドラフトモデル"
     }

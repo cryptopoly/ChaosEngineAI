@@ -107,3 +107,17 @@ describe("TensorFold start-up fallback", () => {
     expect(modeCoveredByWarning("DFlash", null)).toBe(false);
   });
 });
+
+describe("speculative method labels", () => {
+  const llama = (runtimeNote: string) =>
+    ({ backend: "llama.cpp + GGUF", speculativeDecoding: true, requestedSpeculativeDecoding: true, runtimeNote }) as Parameters<typeof resolvedSpeculativeMode>[0];
+
+  it.each([
+    ["Speculative decoding active (ngram-mod: no draft model; speeds up repetitive output).", "N-gram drafts"],
+    ["MTP speculative decoding active (draft-mtp, spec-draft-n-max=2).", "MTP"],
+    ["Speculative decoding active (draft-dflash with drafter dflash-x.gguf).", "DFlash"],
+  ])("names what llama.cpp ran: %s", (note, mode) => {
+    expect(resolvedSpeculativeMode(llama(note))).toBe(mode);
+    expect(runtimeOutcomeWarning(llama(note))).toBeNull();
+  });
+});

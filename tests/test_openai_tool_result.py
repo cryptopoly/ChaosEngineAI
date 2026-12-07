@@ -74,5 +74,20 @@ class ToolResultTests(unittest.TestCase):
             self.assertEqual(messages[0]["content"][1]["type"], "image_url")
 
 
+class StructuredCallContentTests(unittest.TestCase):
+    """B-2: Splash and TensorFold put the calls' text form beside the structured calls; ``content`` drops it."""
+
+    def test_text_form_of_structured_calls_left_out_of_content(self):
+        from backend_service.inference._tensorfold_wire import tool_calls_to_text
+
+        text = "Checking.\n" + tool_calls_to_text([CALL])
+        result = types.SimpleNamespace(text=text, tool_calls=[CALL], finishReason="tool_calls")
+        tools = [{"type": "function", "function": {"name": "weather"}}]
+        calls, content = openai_compat._reply_tool_calls(result, tools)
+        self.assertEqual(calls, [CALL])
+        self.assertNotIn("<tool_call>", content)
+        self.assertEqual(content, "Checking.")
+
+
 if __name__ == "__main__":
     unittest.main()

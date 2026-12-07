@@ -196,7 +196,11 @@ def _reply_tool_calls(result: Any, tools: list[dict[str, Any]] | None) -> tuple[
     if not tools:
         return [], result.text
     if getattr(result, "tool_calls", None):
-        return list(result.tool_calls), result.text
+        # Splash and TensorFold also append the calls' ``<tool_call>`` text form for the agent loop; a client
+        # reads them from ``tool_calls``, so the text form is taken out of ``content``.
+        from backend_service.agent_parse import _strip_tool_call_xml
+
+        return list(result.tool_calls), _strip_tool_call_xml(result.text)
     names = {
         str(name) for tool in tools if isinstance(tool, dict) and (name := (tool.get("function") or {}).get("name"))
     }

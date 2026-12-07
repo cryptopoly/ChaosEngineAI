@@ -4252,19 +4252,45 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
+    # B-9: the run makes chats in the person's real history, where the app keeps the newest 200. Back the list up
+    # and remove the run's chats at the end, however the run ends, so none of theirs is pushed out.
+    from e2e_phases import chat_guard
+
+    guard = chat_guard.start(_voice_http, Path(args.report_dir), started.strftime("%Y%m%d-%H%M%S"))
+    if guard is None:
+        print("[e2e] could not read and back up the chat list; not running (the run would push out real chats)",
+              file=sys.stderr, flush=True)
+        return 2
+    print(f"[e2e] chat list backed up to {guard['backup']}", file=sys.stderr, flush=True)
+
+    def _stop_on_signal(signum, _frame):
+        raise SystemExit(128 + signum)
+
+    import signal
+
+    signal.signal(signal.SIGTERM, _stop_on_signal)
+
     phases: list[PhaseResult] = []
-    for phase_num in wanted:
-        fn = PHASES.get(phase_num)
-        if not fn:
-            continue
-        started_phase = time.perf_counter()
-        print(f"[e2e] phase {phase_num}: {fn.__name__} starting", file=sys.stderr, flush=True)
-        result = fn(cap)
-        result.started_at = datetime.now(timezone.utc).isoformat()
-        result.elapsed_sec = round(time.perf_counter() - started_phase, 2)
-        phases.append(result)
-        emoji = {"pass": "PASS", "fail": "FAIL", "skip": "SKIP"}.get(result.status, "?")
-        print(f"[e2e] phase {phase_num}: {emoji} ({result.elapsed_sec}s, {len(result.checks)} checks)", file=sys.stderr, flush=True)
+    try:
+        for phase_num in wanted:
+            fn = PHASES.get(phase_num)
+            if not fn:
+                continue
+            started_phase = time.perf_counter()
+            print(f"[e2e] phase {phase_num}: {fn.__name__} starting", file=sys.stderr, flush=True)
+            result = fn(cap)
+            result.started_at = datetime.now(timezone.utc).isoformat()
+            result.elapsed_sec = round(time.perf_counter() - started_phase, 2)
+            phases.append(result)
+            emoji = {"pass": "PASS", "fail": "FAIL", "skip": "SKIP"}.get(result.status, "?")
+            print(f"[e2e] phase {phase_num}: {emoji} ({result.elapsed_sec}s, {len(result.checks)} checks)", file=sys.stderr, flush=True)
+    finally:
+        status, reason, detail = chat_guard.finish(_voice_http, guard)
+        guard_phase = PhaseResult(phase=-1, name="Chat history left as it was", status=status)
+        guard_phase.checks.append(CheckResult("the run's chats removed, earlier chats all kept", status,
+                                              reason=reason, detail=detail))
+        phases.append(guard_phase)
+        print(f"[e2e] chat guard: {status.upper()} {reason}".rstrip(), file=sys.stderr, flush=True)
 
     ended = datetime.now(timezone.utc)
     json_path, md_path = _write_reports(Path(args.report_dir), started, ended, phases, cap)

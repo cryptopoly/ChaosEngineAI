@@ -63,7 +63,7 @@ class LtxCommandTests(unittest.TestCase):
     def test_an_end_image_alone_anchors_the_last_frame(self):
         args = self.build(self.config(endImagePath="/b.png"))
         pairs = [args[i + 1 : i + 4] for i, a in enumerate(args) if a == "--image"]
-        self.assertEqual(pairs, [["/b.png", "64", "1"]])
+        self.assertEqual(pairs, [["/b.png", "last", "1"]])
 
     def test_no_images_no_flag(self):
         self.assertNotIn("--image", self.build(self.config()))
@@ -71,7 +71,7 @@ class LtxCommandTests(unittest.TestCase):
     def test_start_and_end_images_anchor_first_and_last_frame(self):
         args = self.build(self.config(startImagePath="/a.png", endImagePath="/b.png", imageStrength=0.8))
         pairs = [args[i + 1 : i + 4] for i, a in enumerate(args) if a == "--image"]
-        self.assertEqual(pairs, [["/a.png", "0", "0.8"], ["/b.png", "64", "0.8"]])
+        self.assertEqual(pairs, [["/a.png", "0", "0.8"], ["/b.png", "last", "0.8"]])
         self.assertEqual(args[-2:], ["--output", str(Path("/o.mp4"))])
 
 

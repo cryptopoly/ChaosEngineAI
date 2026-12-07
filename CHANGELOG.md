@@ -67,7 +67,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **LTX-2.3 on diffusers for NVIDIA GPUs** (text, start-picture and start-plus-end-picture video with sound, 4-bit and bf16 rows; about 70 s for a 97-frame clip on an RTX 4090) and **LTX-2.5 4-bit** on NVIDIA (gated, 62 s for 768 x 512 x 97 on a 24 GB card). Model offload by free GPU memory, never on unified memory.
 - **FLUX 3 Image Klein** on CUDA (diffusers and a stable-diffusion.cpp Q8_0 row), **Qwen-Image-2.1 Turbo** on stable-diffusion.cpp, **MOSS-Image SFT** and **Kandinsky 6.0 Lite** distilled video with sound (FU-259).
 - FLUX on CUDA runs fully on the GPU when the card holds the pipeline and offloads to system memory only when it cannot (a large speed-up on 24 GB); diffusion cache strategies work on CUDA; a hardware low-precision format gate (fp8 / NVFP4) reads the card.
-- stable-diffusion.cpp pinned at `b3319c0` (master-1158; the same Qwen-Image 2.1 and FLUX 3 Klein pictures, speed and peak memory as the previous pin on an RTX 4090); builds with CUDA on Windows (`SD_CUDA`) and a Windows installer with that `sd.exe` carries NVIDIA's CUDA runtime DLLs (see `THIRD_PARTY_NOTICES.md`; release CI does not build `sd`).
+- stable-diffusion.cpp pinned at `95bb623` (master-1173, from `b3319c0`; Qwen-Image 2.1 and FLUX 3 Klein pictures pixel-identical to the previous pin at the same speed and with less video memory on an RTX 4090; no flag the app passes was removed; a WebM with sound now needs FFmpeg, so the MiniMax H3 path hands `sd` the app's ffmpeg and refuses before rendering when there is none); builds with CUDA on Windows (`SD_CUDA`) and a Windows installer with that `sd.exe` carries NVIDIA's CUDA runtime DLLs (see `THIRD_PARTY_NOTICES.md`; release CI does not build `sd`).
 - **Calmer Image and Video Studios**: the default view holds what a first-time user needs; **Options** and **Expert** folds, a run estimate strip (time, memory, disk, Measured or Estimated) above Generate, one **Models** button and a **More actions** menu. Measured estimates for the M4 Max and the RTX 4090 (FU-165).
 - **Standard size buttons**: an aspect row and size row in Image Studio (0.5 to 8 MP) and an aspect row and named resolutions in Video Studio; buttons past a model's limit are greyed out with a reason.
 - The Studios show a card for a run started elsewhere (agent, Chat, Storyboard) with the denoise step (FU-180).
@@ -75,21 +75,56 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 **TensorFold 1.x and the launch dialog**
 
-- **TensorFold 1.x native binary** as the CUDA text engine, pinned at 1.3.7 (CUDA family list checked against the Linux archive's own capability report; families nobody has run here are listed as not offered): installer, GPU gate, engine, routing and a Setup entry. Linux x86_64 and ARM64 download the release archive (sha256 checked); Windows has no release archive, so it takes a source build or a self-hosted archive. Measured through the app on an RTX 4090 with Qwen3.8-27B and its DFlash 2 drafter (1.2.x build): 49.6 tokens per second plain, 132 to 206 drafted. The Mac uses the native lane too (96.7 tokens per second drafted against 24.6 on MLX for Qwen3.8-27B, on an earlier release) and keeps the Python 0.6.6 install for families the binary does not serve (FU-111, FU-168).
+- **TensorFold 1.x native binary** as the CUDA text engine, pinned at 1.3.8 (from 1.3.7: the CUDA capability report was taken again on the RTX 4090 and a Metal row for `qwen2` was added; CUDA family list checked against the Linux archive's own capability report; families nobody has run here are listed as not offered): installer, GPU gate, engine, routing and a Setup entry. Linux x86_64 and ARM64 download the release archive (sha256 checked); Windows has no release archive, so it takes a source build or a self-hosted archive. Measured through the app on an RTX 4090 with Qwen3.8-27B and its DFlash 2 drafter (1.2.x build): 49.6 tokens per second plain, 132 to 206 drafted. The Mac uses the native lane too (96.7 tokens per second drafted against 24.6 on MLX for Qwen3.8-27B, on an earlier release) and keeps the Python 0.6.6 install for families the binary does not serve (FU-111, FU-168).
 - The launch dialog sizes TensorFold against the real GPU limit, caps the context it can start at from the binary's figures, and uses TensorFold's own cache size for its fit verdict; the TensorFold box shows on CUDA hosts.
 
 **llama.cpp**
 
 - The Windows and Linux GPU runtime install is pinned (`backend_service/gpu_constraints.txt`: torch 2.15.0, diffusers 0.43.0, transformers 5.24.1) and installs torchvision beside torch; a torch upgrade stops at the tested version (D-155).
-- llama.cpp b12858 (from b11981 in v0.9.9; the Windows CUDA archives and their digests are pinned; Qwen3.6-35B-A3B Q4_K_M decodes at 175 to 180 tokens per second on an RTX 4090 at 8k context); on Windows and Linux, Settings > Accelerators installs the **CUDA llama-server** (driver-matched archive, sha256 checked, status "driver too old"). llama.cpp 1.0 prints its version in a new format, which the app reads, and rejects `--no-mmap`, so `--load-mode none` is used (FU-613).
+- llama.cpp b12969 (from b11981 in v0.9.9, by way of b12858 and b12946; b12969 adds the Qwen4 architecture, which the Qwen 4 row needs; the Windows CUDA archives and their digests are pinned; on b12858 Qwen3.6-35B-A3B Q4_K_M decoded at 175 to 180 tokens per second on an RTX 4090 at 8k context); on Windows and Linux, Settings > Accelerators installs the **CUDA llama-server** (driver-matched archive, sha256 checked, status "driver too old"). llama.cpp 1.0 prints its version in a new format, which the app reads, and rejects `--no-mmap`, so `--load-mode none` is used (FU-613).
 - **vLLM in WSL2**: "Install vLLM in WSL" in Settings > Accelerators installs vLLM inside the user's Ubuntu distro and the app talks to it as an engine; a GPU share sized to free memory, reasoning split, DFlash served over the bridge where it fits; the installer pins vLLM 0.33.0, the version the app was tested with (FU-172, FU-533, FU-645).
 
 **Models catalogue**
 
 - GGUF: Gemma 4 12B QAT and 26B-A4B QAT (each paired with Unsloth's MTP drafter), Gemma 26B Q8_0, Nemotron 3.5 Lightning Q4_0, Qwen3.6-35B-A3B MTP UD-IQ4_XS, Qwen3.8-27B with z-lab's DFlash 2 drafter, Bonsai 2 Q2_0, **Ternary Bonsai 2.5 27B** Q2_0 with vision (7.7 GB; about 86 tokens per second and 8.9 GB of GPU memory at 8k context on an RTX 4090; reasoning effort low or medium), Inkling 2 Mini and a Qwen3.8 Flash Next Q2_0 row for a 24 GB card with expert offload (not run). Rows run on the RTX 4090 carry their measured memory and decode speed (FU-456, FU-540, FU-550, FU-259, FU-263 to FU-269).
+- **Qwen 4 35B A3B** (ggml-org GGUF, Q4_K_M in three parts, 32.9 GB, with vision and an MTP sidecar): needs llama.cpp b12969 or newer. Measured on an RTX 4090: 22.3 GB of video memory, about 132 tokens per second, about 154 with the MTP sidecar. The per-layer n-gram table stays in system RAM, so it runs on a 24 GB card. The row is pinned to its first shard after ggml-org repacked the files; larger quants are not listed.
+- **gpt-oss 20B and 120B** (GGUF and MLX) and **Nemotron 3.5 Bolt 74B-A9B** (NVIDIA's 24 GB build, 22 GB). Measured on an RTX 4090: gpt-oss 20B about 217 tokens per second and 12 GB of video memory; Bolt loads in 16 s, about 13 tokens per second, 21 GB. gpt-oss 120B (63.4 GB; the experts run from system memory on a 24 GB card) and the MLX rows have not been run.
+- **MiniMax-H3-Image** on stable-diffusion.cpp (pruned Q4_K_M GGUF), behind its own territory gate. It stays hidden with H3 video (`H3_RELEASED` is False) and has not been run.
+- The CausVid Wan rows carry their CC BY-NC 4.0 licence, so they report non-commercial.
 - MTPLX: hidden for MLX checkpoints without MTP weights; a Qwen3.8-27B MTPLX checkpoint is listed (FU-178). dflash-mlx moves from v0.1.5.1 to v0.1.10 (FU-057). The macOS build ships `turboquant-mlx-full` 0.30.0 (the 0.3.0 pin sat below the app's own 0.11 floor; FU-644).
 - Pause and resume of Hub downloads continues from the partial file (FU-275); a catalogue download size is shown before a download (FU-471).
 - **Licence chips** on text, image and video model cards and the upscaler's rows: the licence name linking to its text, whether commercial use is allowed, limited or not, and **Gated** when Hugging Face asks you to accept it first. SDXL, LTX-Video and Kimi read limited commercial use. A model whose licence could not be read shows none (D0135, D0144).
+
+**Launch settings and memory**
+
+- Every launch slider has an (i) note (KV cache type, experts in system RAM, cache bits, FP16 layers, context, max tokens, temperature); the always-visible hints are gone and sliders sit two per row.
+- Max Quality, Balanced, Max Speed and Min Memory set the KV type, max tokens and temperature, put experts back to Automatic and take the largest context window whose cache fits the memory left after the weights.
+- The memory bar sits first in Performance preview. It counts only the card's share of an expert-offloaded model and follows the experts slider. The card memory of the loaded chat model counts as free, since it unloads before the next one loads, and the bar says how much it counted.
+- Memory estimates were measured against llama.cpp on an RTX 4090 and corrected: Gemma 4 global layers use their own KV head count (the 12B's 32K cache is 0.8 GB, not 4.3), sliding-window layers count llama.cpp's 512-token micro-batch, Qwen4's sparse-attention index cache and hybrid models' recurrent state are counted, built-in MTP layers count only when drafting with them, and the vision projector and drafter count on the card. Estimates read the GGUF that loads, never a projector or sidecar.
+- **Compare** and **HTML Challenge**: each model is judged on its own (a pick loads nothing, so there is no "Load anyway" and no busy-machine box), the cache is sized from the model's own files (Bonsai 27B at 256K is 16 GB of cache, not a 60 GB guess), and each slot sends its own experts-in-system-RAM count.
+- The chat launch dialog offers **Install CUDA build** (with progress, or Hide) for a GGUF model on an NVIDIA PC that runs the bundled Vulkan build. Measured on an RTX 4090 (b12969): the CUDA build reads prompts 16 to 23 % faster and replies at the same speed.
+
+**App, backend and startup**
+
+- The app starts the backend again when it dies on its own (after 2 s, up to three deaths a minute). After the third, the offline banner shows a Restart button with the exit reason and log path. Stop, quitting, a backend that never answered and a backend the app did not start are never restarted.
+- One copy of the app at a time: a second launch focuses the open window.
+- Faster start: GGUF headers are read once per file and kept on disk (`gguf_header_cache.json`), so the first workspace on a folder of 25 models took 0.65 s on the first launch after this change and 0.2 s after that, from 4.3 s. Launch probes of a port nobody listens on give up after 250 ms instead of about 2 s, the window checks for the backend every second, and the backend builds itself once (the installed runtime answers health in 2.9 s, from 4.4 s).
+- Image Studio refuses a CPU load that cannot fit in RAM instead of letting the system kill the backend.
+- On a discrete CUDA card, loading a GPU model unloads other GPU models instead of keeping them warm in video memory.
+- Video Gallery and the Video Studio strip show **poster frames** (cached under the outputs folder) instead of fetching each clip whole.
+- Agent tool calls refuse Windows paths mangled by JSON (a lost backslash) with a plain error (D0168).
+- The data-folder move copies each film project's `media/` folder; only exports and render caches stay behind.
+
+**Calmer pages (UX declutter)**
+
+- One title per page in the header with page actions beside it; the platform chips moved to Settings > Diagnostics.
+- Image, Video and Music Studios, Benchmarks and Upscale use one split layout: prompt and the main button on the left with a pinned cost strip, the newest result large on the right. One status line names what is missing (engine, pack, model, licence), and sizes the computer cannot run are not offered. Option groups are closed with a summary, an "N changed" mark and Reset. The Music model picker moved from Expert to the top.
+- Upscale asks one question, the upscaler, with a tile each for Fast, Fast with stronger clean-up and Quality; only the sizes that upscaler can make are offered.
+- Voice Studio: a ready setup folds into one chip beside the tabs; Advanced keeps pitch and seed.
+- Projects: one navigation row (Overview, the stages, Cast), format chips and rename in a Project settings popover, the shot editor's seed, sound, trims and speed under **More**, and Export showing the check and the Export button first with brand and captions in closed groups.
+- Select Model: the list and Load stay in view, with launch settings in a closed group. The chat composer has the model, thinking, one **Settings** button and Send; tools, Keep going, prompts, temperature, samplers and KV cache moved into that popover.
+- Models pages and the four galleries (Image, Video, Music, Voice) each have one toolbar (search, Installed / Available or a Filters menu, sort, grid or list) and one card style. Server has one action row and five tiles; Settings sections share one column width; the first-run Dashboard leads with the best fit and one next step; Fine-Tuning shows one "not available yet" panel.
+- On a phone (375 px) every button, chip, tab and field is at least 32 px tall, Compare and HTML Challenge stack in one column, and the Projects navigation row is one scrolling line.
 
 **Linux ARM64, DGX Spark and Linux NVIDIA (from v0.9.10-beta.1, FU-137)**
 
@@ -106,13 +141,15 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 **Languages**
 
-- The nine shipping translations were last filled on 2026-11-25; one newer string (the Fluid Speech Pro description) shows in English. The sentences in the Storyboard stage rail and export check come from the backend and show in English (FU-420). A Klingon (`tlh`) locale is registered as experimental and partly translated, outside the coverage gate, with Tauri menu and tray strings and a backend catalogue.
+- The nine shipping translations were last filled on 2026-12-05 (the 128 strings of the page declutter included); strings added after that, such as the backend restart banner, show in English. The sentences in the Storyboard stage rail and export check come from the backend and show in English (FU-420). A Klingon (`tlh`) locale is registered as experimental and partly translated, outside the coverage gate, with Tauri menu and tray strings and a backend catalogue.
 
 **Other**
 
 - **ffmpeg notice**: `THIRD_PARTY_NOTICES.md` lists the GPL ffmpeg build from imageio-ffmpeg with a source offer, and gains a table of the licence of every catalogue model family whose weights you download yourself.
+- Transformers 5.25.1 in the speech-to-text GPU add-on (from 5.24.1; every GPU row and the aligner gave the same transcripts, word times and peak memory on an RTX 4090). 5.25 needs huggingface-hub 2.4 or newer, so the add-on's own folder carries 2.5.0, and it turns Hub kernels on, so the ASR worker sets `USE_HUB_KERNELS=NO`.
+- Licence notices (a `licenses/` folder with the binaries' MIT texts, and rows for CPython, FastAPI and others in `THIRD_PARTY_NOTICES.md`) ship inside the runtime.
 - Other pins: imageio-ffmpeg 0.8.1 (bundled ffmpeg 7.1 to 9.0), stable-audio-3 `4007b6f` (documentation changes only) and TriAttention `ee5e2f8` (if you calibrated TriAttention stats for a Qwen3-family model, make them again).
-- `scripts/check-upstreams.py` compares every pin with the newest release (D-78); Playwright 1.65.1 for the E2E suite (own lockfile).
+- `scripts/check-upstreams.py` compares every pin with the newest release (D-78); Playwright 1.65.2 for the E2E suite (own lockfile).
 
 ### Changed
 
@@ -136,9 +173,12 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 ### Security
 
-- The WSL bridge runs bash with `--exec` (a command-injection fix); agent audio for lip sync is held to uploads and outputs; ffmpeg is given a protocol whitelist and zip members are checked by their stored name, refusing backslash paths and drive letters (security review 2026-11-20, FU-530 to FU-534).
+- The WSL bridge runs bash with `--exec` (a command-injection fix); agent image, start-frame and audio inputs (lip sync and transcribe included) are held to upload handles and app outputs, so an agent cannot read another file on the machine; ffmpeg is given a protocol whitelist and zip members are checked by their stored name, refusing backslash paths and drive letters (security review 2026-11-20, FU-530 to FU-534).
 - Privacy: images and videos made from an input image carried the full local path, including the account name, in their embedded settings. They now carry the file name only.
 - Hugging Face library usage reporting is off by default (`HF_HUB_DISABLE_TELEMETRY=1`; set it to `0` to opt back in).
+- llama-server and the TensorFold native server run with a per-start API key, and llama-server runs without its web UI.
+- The Vite dev server origins (5173, 5174, 1420) are allowed only with `CHAOSENGINE_DEV=1`, so a packaged app no longer lets a local web server on those ports read `/api/auth/session`; the test client's `testserver` Host passes only under pytest, and `--host` drives the Host check.
+- The legacy agent access file is deleted after its token moves to the profile folder, which may be outside a synced data folder.
 - `audit-dependencies.py` passes with no high or critical advisory (run on 2026-11-30).
 
 ### Fixed
@@ -157,6 +197,13 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Voice**: stopping the voice worker no longer leaves Orpheus's llama-server running; cloned voices work on the CUDA lane (m4a samples, NumPy 2); the Windows GPU view of Voice offers only rows that run here.
 - **Settings**: the chosen language and clock format now persist (the language pick never reached `settings.json`); the language banner no longer takes the sidebar's place on a non-English system.
 - Accessibility and layout: model dialogs trap focus and close on Escape; monochrome SVG icons replace the last emoji glyphs; panels no longer clip at the smallest window or at phone width.
+- **Windows start-up**: orphaned backends and llama-server processes are found again (the launch sweep used `wmic`, which Windows 11 no longer has); the embedded runtime is unpacked into a temporary folder and renamed, so an interrupted first launch is redone; the macOS release build installs dflash-mlx and TurboQuant, which it had shipped without.
+- Closing a second app window no longer shuts down the first one's backend.
+- **llama.cpp**: streaming chat waits up to 30 minutes for a byte and a timeout reads as a plain error; a cancelled load stops the f16 retry chain and never ends up loaded; `--fit` is used only when the binary's `--help` lists it, and the f16 retry keeps Fit in memory.
+- The OpenAI-compatible API takes `current-model` (what the Settings snippets write when nothing is loaded) as the loaded model, not as a 404.
+- Video status polls survive a failed request and stop after five in a row; the lip-sync score install says why it could not start.
+- Galleries show saved images and clips as soon as they load, not after the model catalogue (they had said "nothing yet" for seconds on a cold start); a plain model-folder toggle no longer rescans the library (it took 20 s over a slow drive).
+- Music and Sounds panels scroll, so a long list of tracks no longer runs off the bottom; Escape closes the Server test-commands dialog.
 - A process psutil cannot read (macOS) no longer breaks the snapshot and app start; the Diagnostics snapshot takes 4 s instead of 61 s.
 
 ### Known limits
@@ -168,8 +215,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Upscaler: on Linux only the quality tier has been run, under WSL2 on the same RTX 4090 (about 4.2 frames a second to 1280 x 1024 and 2.3 to 1080p); no native Linux run. The quality tier has not been run on a card below 24 GB (its size limits come from peak memory on the 4090). The fast tier's memory figures are estimates.
 - Characters across shots on NVIDIA: checked by eye on one character and three shots on an RTX 4090 (FLUX 3 Klein held the face, hair and clothes; small details drift and can be hidden by the camera angle). Not measured beyond that.
 - The new stable-diffusion.cpp pin was compared on still images only; no video was run on it.
-- TensorFold on Windows needs a binary you build or host yourself. On Linux, loading a vision model fails on a machine without the CUDA 13 cuBLAS library (FU-631). The 1.3.7 Metal family list was read from source; upstream has an open report of drafts corrupting Nemotron 3.5 Lightning output on Metal (FU-632).
-- MiniMax H3 video stays off (`H3_RELEASED` is False): its licence does not apply in several territories and a live check of its machine-generated tag is open.
+- TensorFold on Windows needs a binary you build or host yourself. On Linux, loading a vision model fails on a machine without the CUDA 13 cuBLAS library (FU-631). The 1.3.8 Metal family list was read from source; upstream has an open report of drafts corrupting Nemotron 3.5 Lightning output on Metal (FU-632).
+- The new rows (Qwen 4, gpt-oss, Nemotron 3.5 Bolt) were run on the RTX 4090 only where listed above; no Mac build was run. The memory estimates were checked against llama.cpp on that one card.
+- MiniMax H3 video and the MiniMax-H3-Image row stay off (`H3_RELEASED` is False): its licence does not apply in several territories and a live check of its machine-generated tag is open.
 
 ## v0.9.9 - 2026-10
 

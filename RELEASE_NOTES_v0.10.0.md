@@ -11,6 +11,8 @@
 - **Windows and Linux with an NVIDIA GPU are first-class.** CUDA llama.cpp, LTX-2.3 and LTX-2.5 video, FLUX 3 Klein, Nunchaku FLUX.1, GPU speech-to-text, natural voices, music, TensorFold 1.x and vLLM in WSL2.
 - **Linux ARM64 and DGX Spark** packages, with the GPU detected on shared-memory machines (from the v0.9.10 beta; see "Known limits").
 - **Bigger models on a 24 GB card.** Mixture-of-experts models can keep their expert weights in system RAM ("Experts in system RAM" in the launch dialog), and llama.cpp can run its KV cache at q8_0 or q4_0.
+- **Calmer pages.** One title per page, one status line in each Studio, closed groups with a summary and Reset, one toolbar on the model pages and galleries, and a phone-width layout.
+- **The app looks after itself.** It starts the backend again if it dies, opens one copy at a time and starts faster.
 - **Nine translations** cover the new screens (a few Storyboard sentences stay in English), and a Klingon locale is registered as an experiment.
 
 ### Chat
@@ -22,6 +24,10 @@
 - **Models**: recommended rows come first on a new machine, with Best fit, Fastest, Newest and Most popular chips. The launch dialog shows one memory bar (in use now, model, cache, limit) for every engine.
 - New GGUF rows measured on an RTX 4090: Gemma 4 12B QAT (93 tokens per second, 115 to 120 with its MTP drafter), Gemma 4 26B-A4B QAT (160, about 175 with its drafter), Nemotron 3.5 Lightning Q4_0 (232), and Qwen3.6 35B-A3B MTP UD-IQ4_XS (170, no real gain from its heads). Qwen3.8-27B pairs with z-lab's DFlash 2 drafter (43 plain, 78 to 112 drafted on CUDA). Speculative decoding stays off by default. Larger quants of these families are listed with sizes and the fit check but were not run; the Qwen3.8 Flash Next Q2_0 row for a 24 GB card is untested.
 - **Ternary Bonsai 2.5 27B** (Q2_0 GGUF with vision, 7.7 GB): about 86 tokens per second and 8.9 GB of GPU memory at 8k context on an RTX 4090. Reasoning effort is low or medium.
+- New rows: **Qwen 4 35B A3B** (32.9 GB, needs llama.cpp b12969; on an RTX 4090 22.3 GB of video memory and about 132 tokens per second, about 154 with its MTP sidecar), **gpt-oss 20B and 120B** (the 20B at about 217 tokens per second and 12 GB on an RTX 4090; the 120B and the MLX rows were not run) and **Nemotron 3.5 Bolt 74B** (22 GB; about 13 tokens per second on an RTX 4090).
+- **Launch settings**: every slider has an (i) note, the presets move context, KV type, max tokens and temperature, and the memory bar sits first in Performance preview, counts the loaded chat model's card memory as free and follows the experts slider. Memory estimates were measured against llama.cpp on an RTX 4090 and corrected (Gemma 4 12B's 32K cache is 0.8 GB, not 4.3).
+- **Compare and HTML Challenge** judge each model's memory on its own, with no "Load anyway" on a pick and an experts-in-RAM count per slot.
+- On an NVIDIA PC the chat launch dialog offers **Install CUDA build** (prompts read 16 to 23 % faster on an RTX 4090, replies the same).
 - Text, image and video model cards show a **licence chip**: the licence name with a link, whether commercial use is allowed, and **Gated** when Hugging Face asks you to accept it first.
 - Tools: the tool prompt on Apple Silicon lists allowed values and ranges, more kinds of malformed tool calls are mended, and tool calls stream from the OpenAI-compatible endpoint.
 
@@ -32,6 +38,8 @@
 - **Reference images** in Image Studio (FLUX.1, FLUX.2 Klein, Qwen Image 2.1 and FLUX 3 Klein on the MLX engine; FLUX 3 Klein through stable-diffusion.cpp on NVIDIA, up to 4) and a **start image and optional end image** in Video Studio (LTX-2.3 and LTX-2.5).
 - **NVIDIA video**: LTX-2.3 (text, start picture, start plus end picture, with sound; about 70 seconds for a 97-frame clip on an RTX 4090) and LTX-2.5 4-bit (gated; 62 seconds for 768 by 512 by 97 frames on a 24 GB card), and Kandinsky 6.0 Lite distilled video with sound (110 seconds for 5 seconds at 864 by 480).
 - **NVIDIA images**: FLUX 3 Image Klein (7 seconds for 1024 px at 8 steps), Qwen-Image-2.1 Turbo as a Q4 row (7.5 seconds), MOSS-Image SFT (53 seconds, 22 GB), and **Nunchaku (SVDQuant INT4) FLUX.1** (schnell at 1024 px in about 6 seconds warm). Nunchaku is not on PyPI under that name, so you install its wheel yourself; its rows are CUDA-only. FLUX runs fully on the card when it fits and offloads to system memory only when it cannot.
+- **Declutter across the app**: one title per page (platform chips moved to Settings > Diagnostics); Image, Video and Music Studios, Benchmarks and Upscale share a split layout with one status line, a pinned cost strip and the result beside the form; Upscale asks one question, the upscaler; Voice Studio folds a ready setup into one chip; Projects have one navigation row; the chat composer has one Settings button; the model pages and four galleries each have one toolbar; on a phone controls are at least 32 px tall and Compare stacks.
+- Video Gallery thumbnails are **poster frames**, so a thumbnail no longer loads the whole clip. Image Studio refuses a CPU load that cannot fit in RAM.
 - Removed: **Enhance** (the button, the auto-enhance switch and the prompt enhancer). Video prompts are sent as typed.
 - Removed: **Mochi 1** from the Video Models catalogue, since its repository is no longer on Hugging Face. A copy already downloaded still runs.
 
@@ -71,10 +79,10 @@
 ### Engines and accelerators
 
 - **GPU runtime versions are fixed.** Install GPU runtime on Windows and Linux now installs the tested set (torch 2.15.0, diffusers 0.43.0, transformers 5.24.1) instead of whatever is newest that day, and adds torchvision, without which FLUX 3 Image Klein, Kandinsky video and the fast video upscaler could not run. A PC whose driver cannot take that torch gets the newest build its index has.
-- **llama.cpp b12858.** Settings > Accelerators installs the CUDA llama-server on Windows and Linux (archives checked by sha256); Qwen3.6-35B-A3B Q4_K_M decodes at 175 to 180 tokens per second at 8k context on an RTX 4090. A request with both a JSON schema and tools gets the schema and no tool, with a note.
-- **TensorFold 1.x** (1.3.7) as the CUDA text engine, with its own speculative drafter. On Linux Setup downloads the release archive; Windows has no archive, so you supply a source build or your own archive. Through the app on an RTX 4090 with Qwen3.8-27B: 49.6 tokens per second plain, 132 to 206 drafted (a 1.2.x build). The launch dialog now sizes it against the real GPU limit.
+- **llama.cpp b12969.** Settings > Accelerators installs the CUDA llama-server on Windows and Linux (archives checked by sha256); Qwen3.6-35B-A3B Q4_K_M decoded at 175 to 180 tokens per second at 8k context on an RTX 4090 (on b12858). b12969 adds the Qwen4 architecture. A request with both a JSON schema and tools gets the schema and no tool, with a note.
+- **TensorFold 1.x** (1.3.8) as the CUDA text engine, with its own speculative drafter. On Linux Setup downloads the release archive; Windows has no archive, so you supply a source build or your own archive. Through the app on an RTX 4090 with Qwen3.8-27B: 49.6 tokens per second plain, 132 to 206 drafted (a 1.2.x build). The launch dialog now sizes it against the real GPU limit.
 - **vLLM in WSL2**: "Install vLLM in WSL" in Settings > Accelerators installs it in your Ubuntu distro. A 0.6B model answers at about 80 tokens per second through the bridge. Only one small model on a 24 GB card was tried. The installer pins vLLM 0.33.0.
-- **stable-diffusion.cpp** (`b3319c0`) builds with CUDA on Windows. dflash-mlx moves to v0.1.10 and TurboQuant MLX to 0.30.0 on Apple Silicon.
+- **stable-diffusion.cpp** (`95bb623`, less video memory for the same pictures on an RTX 4090) builds with CUDA on Windows. Transformers 5.25.1 runs the speech-to-text GPU add-on (identical results on every row on an RTX 4090). dflash-mlx moves to v0.1.10 and TurboQuant MLX to 0.30.0 on Apple Silicon.
 
 ### Linux ARM64, DGX Spark and Linux NVIDIA
 
@@ -90,17 +98,24 @@
 - Unloading an image or video model gives its memory back, Wan 2.2 TI2V 5B no longer exhausts system commit on load, and a GPU runtime install no longer leaves the packaged backend unable to start.
 - An installer built with the CUDA `sd.exe` carries NVIDIA's CUDA runtime DLLs under NVIDIA's licence (see `THIRD_PARTY_NOTICES.md`).
 
+### The app and backend
+
+- The app starts the backend again when it dies on its own, up to three deaths a minute; then the offline banner shows a Restart button with the reason.
+- One copy of the app at a time (a second launch focuses the open window), and closing a second window no longer stops the first one's backend.
+- Faster start: GGUF headers are cached on disk (the first workspace on 25 models took 0.65 s, from 4.3 s) and the window finds the backend sooner.
+- On a CUDA card, loading a GPU model unloads other GPU models. Agent tool calls refuse Windows paths mangled by JSON with a plain error. Moving the data folder copies each film project's media.
+
 ### Settings, Server and languages
 
 - Server > Activity shows a per-model timeline and event list (Logs folds into it); `chaosengine-cli server-events` streams them.
 - 110 % and 125 % UI scale, a stronger-borders accessibility switch, and a clean-up panel in Settings > Disk. Below 1180 px the sidebar becomes a top bar with a menu drawer.
 - The sidebar keeps only the active group open (a Settings switch keeps every group open).
-- Nine translations were last filled on 2026-11-25 (one newer model description, and the Storyboard stage rail and export check sentences, show in English); a Klingon (`tlh`) locale is registered as experimental. The language you choose and the clock format are now saved.
+- Nine translations were last filled on 2026-12-05 (the Storyboard stage rail and export check sentences, and strings added since, such as the backend restart banner, show in English); a Klingon (`tlh`) locale is registered as experimental. The language you choose and the clock format are now saved.
 - API keys are masked on screen with a Reveal control, and Hugging Face library usage reporting is off by default (set `HF_HUB_DISABLE_TELEMETRY=0` to opt back in).
 
 ### Security
 
-- The WSL bridge no longer allows command injection; agent audio for lip sync is held to uploads and outputs; ffmpeg is restricted to a protocol whitelist, and archive entries with backslashes or drive letters are refused.
+- The WSL bridge no longer allows command injection; agent image and audio inputs are held to uploads and outputs; llama-server runs with a per-start key and no web UI; dev-server origins are allowed only in a development run; ffmpeg is restricted to a protocol whitelist, and archive entries with backslashes or drive letters are refused.
 - Images and videos made from an input image no longer carry the full local path (and the account name) in their embedded settings.
 - The Hugging Face token and remote provider keys are saved in `secrets.json` in `~/.chaosengine`, so they stay on the machine when the data folder is moved into a synced folder. They are still plain text. Existing keys are moved on first start, and an older version of the app will ask for them again. Remote providers now survive a restart.
 
@@ -117,6 +132,8 @@
 - Installing llama-server from the app turns speculative decoding on without a restart, and the install hint matches your system.
 - Keep going stops with the reason when the brief's model will not load.
 - Gemma 4 release dates are corrected.
+- Orphaned backends are found again on Windows 11, and an interrupted first launch is redone.
+- Galleries show saved items at once instead of after the model catalogue; the OpenAI-compatible API takes `current-model` as the loaded model.
 
 ### Upgrading
 
@@ -134,6 +151,6 @@
 - Several downloads are gated by Hugging Face licences (Stable Audio 3, the FLUX.1 schnell base, FLUX 3 Image Klein, LTX); FLUX 3 Image Klein and the FLUX.1 [dev] Nunchaku pack carry non-commercial or revenue-limited licences.
 - The upscaler was measured on Windows with an RTX 4090; on Linux only the quality tier has been run, under WSL2 on the same card. The quality tier's size limits for smaller cards come from memory measured on that card.
 - Characters across shots on NVIDIA were checked by eye on one character and three shots: face, hair and clothes held, small details drift.
-- TensorFold on Windows needs a binary you build or host yourself. On Linux, vision models fail to load without the CUDA 13 cuBLAS library. TensorFold 1.3.7 has not been run on a Mac, where its makers have an open report of drafts corrupting Nemotron 3.5 Lightning output.
-- MiniMax H3 video stays off in this release: its licence does not apply in several regions and a check on its machine-generated tag is open.
+- TensorFold on Windows needs a binary you build or host yourself. On Linux, vision models fail to load without the CUDA 13 cuBLAS library. TensorFold 1.3.8 has not been run on a Mac, where its makers have an open report of drafts corrupting Nemotron 3.5 Lightning output.
+- MiniMax H3 video and the MiniMax-H3-Image row stay off in this release: its licence does not apply in several regions and a check on its machine-generated tag is open.
 - The machine-made translations have not been read by native speakers; corrections are welcome.

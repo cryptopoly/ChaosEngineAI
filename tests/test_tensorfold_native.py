@@ -606,3 +606,14 @@ class Routing(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class EngineLabelTests(unittest.TestCase):
+    """B-7: the native engine's label named CUDA on a Mac, where the binary runs on Metal."""
+
+    def test_label_names_the_platforms_gpu_api(self):
+        from backend_service.inference.tensorfold_native_engine import engine_label_for
+
+        for platform, api in (("darwin", "Metal"), ("linux", "CUDA"), ("win32", "CUDA")):
+            self.assertIn(f"({api},", engine_label_for(platform))

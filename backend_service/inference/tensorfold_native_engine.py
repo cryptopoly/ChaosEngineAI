@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import secrets
 import subprocess
+import sys
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
@@ -79,9 +80,14 @@ def grammar_library_present(binary: Path) -> bool:
     return any(root.is_dir() and any(root.glob("*tfgrammar*")) for root in roots)
 
 
+def engine_label_for(platform: str) -> str:
+    """The engine's label; the same binary serves Metal on a Mac (B-7: the label said CUDA there)."""
+    return f"TensorFold 1.x ({'Metal' if platform == 'darwin' else 'CUDA'}, exact speculative decoding)"
+
+
 class TensorFoldNativeEngine(TensorFoldEngine):
     engine_name = "tensorfold-native"
-    engine_label = "TensorFold 1.x (CUDA, exact speculative decoding)"
+    engine_label = engine_label_for(sys.platform)
     uses_dedicated_vram = True
 
     def __init__(self, capabilities: BackendCapabilities) -> None:

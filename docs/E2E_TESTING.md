@@ -153,6 +153,14 @@ Phase 7 "no orphan workers" check guarantees nothing leaked. If a check
 fails partway through a model-load cycle, the suite still issues the
 follow-up `unload` so the next check starts from a clean slate.
 
+Chats: the run uses the app's real chat history, which keeps the newest 200.
+Before the first phase the suite saves the chat list to the report folder
+(`chat-sessions-before-<stamp>.json`); at the end, however the run ends, it
+deletes every chat made since, saving them to
+`chat-sessions-made-by-run-<stamp>.json` first, and reports a failure if any
+earlier chat is gone (scripts/e2e_phases/chat_guard.py). Chats made by hand
+during a run are removed with the run's, so don't chat while it runs.
+
 ## When this suite is the right tool
 
 Use the E2E suite when:

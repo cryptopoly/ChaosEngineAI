@@ -48,6 +48,26 @@ _MAX_CONVERT_SOURCE_GB = 10.0
 _OFFLINE_MARKERS = ("couldn't reach", "could not reach", "offline", "connection", "max retries", "timed out",
                     "name resolution", "temporary failure")
 
+_FIXTURE_MARKERS = ("internal-testing", "tiny-random")
+
+
+def convertible_source(item: dict[str, Any]) -> bool:
+    """Whether a library row is a real language model the MLX converter can take (S-3): not a test fixture
+    (``tiny-random`` weights, ``*-internal-testing`` namespaces), and its ``config.json`` names a text-generating
+    head (an audio or diffusion repo has no such config)."""
+    name = str(item.get("name") or "").lower()
+    if any(marker in name for marker in _FIXTURE_MARKERS):
+        return False
+    path = Path(str(item.get("path") or ""))
+    # A Hugging Face cache row points at the repo folder; its files sit in a snapshot.
+    configs = [path / "config.json", *sorted(path.glob("snapshots/*/config.json"))]
+    try:
+        config = json.loads(next(c for c in configs if c.is_file()).read_text(encoding="utf-8"))
+    except (StopIteration, OSError, ValueError):
+        return False
+    architectures = config.get("architectures") if isinstance(config, dict) else None
+    return any(isinstance(a, str) and a.endswith(("ForCausalLM", "LMHeadModel", "ForConditionalGeneration")) for a in architectures or [])
+
 
 def phase_21_benchmarks_conversion(cap: Any):
     import e2e_test_suite as suite  # scripts/ is on sys.path when the suite runs
@@ -332,11 +352,11 @@ def phase_21_benchmarks_conversion(cap: Any):
             return "skip", "MLX converter not available on this machine", {}
         candidates = sorted(
             (i for i in _library() if i.get("format") == "Transformers"
-             and 0 < float(i.get("sizeGb") or 0) <= _MAX_CONVERT_SOURCE_GB),
+             and 0 < float(i.get("sizeGb") or 0) <= _MAX_CONVERT_SOURCE_GB and convertible_source(i)),
             key=lambda i: float(i.get("sizeGb") or 0),
         )
         if not candidates:
-            return "skip", f"no local Transformers checkpoint of {_MAX_CONVERT_SOURCE_GB:g} GB or less (none is downloaded)", {}
+            return "skip", f"no local Transformers language model of {_MAX_CONVERT_SOURCE_GB:g} GB or less (test fixtures left out)", {}
         workdir = Path(tempfile.mkdtemp(prefix="chaosengine-e2e-convert-"))
         state["workdir"] = workdir
         tried = []

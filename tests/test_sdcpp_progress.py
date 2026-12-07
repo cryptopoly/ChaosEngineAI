@@ -99,6 +99,31 @@ class ImageProgressLifecycleTests(unittest.TestCase):
         self.assertEqual(seen, [("diffusing", 1, 4), ("diffusing", 2, 4)])
         self.assertEqual(IMAGE_PROGRESS.snapshot()["phase"], "decoding")
 
+    def test_the_dgl_build_moves_to_decoding_when_sampling_completes(self) -> None:
+        """sd master-1204 dropped the "decoding N latents" line; decodeSeconds went missing (2026-12-07)."""
+        from backend_service.sdcpp_image_runtime import SdCppImageEngine
+
+        engine = SdCppImageEngine()
+        IMAGE_PROGRESS.begin(run_label="t", total_steps=2)
+
+        class _Proc:
+            stdout = _FakeStdout([
+                "[INFO ] sampling.cpp:59   - sampling started: method=euler, steps=2",
+                "  |==>            | 1/2 - 5.00s/it",
+                "  |=====>         | 2/2 - 5.00s/it",
+                "[INFO ] executor.cpp:120  - sample completed in 10.02 s",
+            ])
+
+            def wait(self, timeout=None):
+                return 0
+
+        out = Path(tempfile.mkdtemp()) / "out.png"
+        out.write_bytes(b"png")
+        with mock.patch("backend_service.sdcpp_image_runtime.subprocess.Popen", return_value=_Proc()):
+            engine._run_subprocess(args=["sd"], config=self._config(), output_path=out)
+
+        self.assertEqual(IMAGE_PROGRESS.snapshot()["phase"], "decoding")
+
     def test_generate_begins_the_run_and_always_finishes_it(self) -> None:
         from backend_service.sdcpp_image_runtime import SdCppImageEngine
 

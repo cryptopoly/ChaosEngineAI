@@ -455,7 +455,9 @@ class SdCppImageEngine:
                     if step <= 1:
                         IMAGE_PROGRESS.set_phase(PHASE_DIFFUSING, message="Diffusing")
                     IMAGE_PROGRESS.set_step(step, total=total)
-                elif "decoding" in stripped and "latents" in stripped:
+                elif ("decoding" in stripped and "latents" in stripped) or "sample completed in" in stripped:
+                    # Builds before master-1204 print "decoding N latents"; since then the executor logs
+                    # "sample completed in X s" when sampling ends and the VAE decode starts.
                     IMAGE_PROGRESS.set_phase(PHASE_DECODING, message="Decoding pixels")
 
                 if IMAGE_PROGRESS.is_cancelled():

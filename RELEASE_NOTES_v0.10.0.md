@@ -79,10 +79,10 @@
 ### Engines and accelerators
 
 - **GPU runtime versions are fixed.** Install GPU runtime on Windows and Linux now installs the tested set (torch 2.15.0, diffusers 0.43.0, transformers 5.24.1) instead of whatever is newest that day, and adds torchvision, without which FLUX 3 Image Klein, Kandinsky video and the fast video upscaler could not run. A PC whose driver cannot take that torch gets the newest build its index has.
-- **llama.cpp b12969.** Settings > Accelerators installs the CUDA llama-server on Windows and Linux (archives checked by sha256); Qwen3.6-35B-A3B Q4_K_M decoded at 175 to 180 tokens per second at 8k context on an RTX 4090 (on b12858). b12969 adds the Qwen4 architecture. A request with both a JSON schema and tools gets the schema and no tool, with a note.
-- **TensorFold 1.x** (1.3.8) as the CUDA text engine, with its own speculative drafter. On Linux Setup downloads the release archive; Windows has no archive, so you supply a source build or your own archive. Through the app on an RTX 4090 with Qwen3.8-27B: 49.6 tokens per second plain, 132 to 206 drafted (a 1.2.x build). The launch dialog now sizes it against the real GPU limit.
+- **llama.cpp b13044.** Settings > Accelerators installs the CUDA llama-server on Windows and Linux (archives checked by sha256); Qwen3.6-35B-A3B Q4_K_M decoded at 175 to 180 tokens per second at 8k context on an RTX 4090 (on b12858; the same on b13044). b12969 added the Qwen4 architecture. A request with both a JSON schema and tools gets the schema and no tool, with a note.
+- **TensorFold 1.x** (1.3.10) as the CUDA text engine, with its own speculative drafter. On Linux Setup downloads the release archive; Windows has no archive, so you supply a source build or your own archive. Through the app on an RTX 4090 with Qwen3.8-27B: 49.6 tokens per second plain, 132 to 206 drafted (a 1.2.x build). The launch dialog now sizes it against the real GPU limit.
 - **vLLM in WSL2**: "Install vLLM in WSL" in Settings > Accelerators installs it in your Ubuntu distro. A 0.6B model answers at about 80 tokens per second through the bridge. Only one small model on a 24 GB card was tried. The installer pins vLLM 0.33.0.
-- **stable-diffusion.cpp** (`95bb623`, less video memory for the same pictures on an RTX 4090) builds with CUDA on Windows. Transformers 5.25.1 runs the speech-to-text GPU add-on (identical results on every row on an RTX 4090). dflash-mlx moves to v0.1.10 and TurboQuant MLX to 0.30.0 on Apple Silicon.
+- **stable-diffusion.cpp** (`da1c031`, less video memory for the same pictures on an RTX 4090 than in v0.9.9) builds with CUDA on Windows. Transformers 5.26.0 runs the speech-to-text GPU add-on (identical results on every row on an RTX 4090). dflash-mlx moves to v0.1.10 and TurboQuant MLX to 0.30.0 on Apple Silicon.
 
 ### Linux ARM64, DGX Spark and Linux NVIDIA
 
@@ -151,6 +151,6 @@
 - Several downloads are gated by Hugging Face licences (Stable Audio 3, the FLUX.1 schnell base, FLUX 3 Image Klein, LTX); FLUX 3 Image Klein and the FLUX.1 [dev] Nunchaku pack carry non-commercial or revenue-limited licences.
 - The upscaler was measured on Windows with an RTX 4090; on Linux only the quality tier has been run, under WSL2 on the same card. The quality tier's size limits for smaller cards come from memory measured on that card.
 - Characters across shots on NVIDIA were checked by eye on one character and three shots: face, hair and clothes held, small details drift.
-- TensorFold on Windows needs a binary you build or host yourself. On Linux, vision models fail to load without the CUDA 13 cuBLAS library. TensorFold 1.3.8 has not been run on a Mac, where its makers have an open report of drafts corrupting Nemotron 3.5 Lightning output.
+- TensorFold on Windows needs a binary you build or host yourself. On Linux, vision models fail to load without the CUDA 13 cuBLAS library. TensorFold 1.3.10 has not been run on a Mac, where its makers have an open report of drafts corrupting Nemotron 3.5 Lightning output.
 - MiniMax H3 video and the MiniMax-H3-Image row stay off in this release: its licence does not apply in several regions and a check on its machine-generated tag is open.
 - The machine-made translations have not been read by native speakers; corrections are welcome.

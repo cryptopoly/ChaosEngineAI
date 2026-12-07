@@ -436,7 +436,7 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
             "with images runs on TensorFold's HIP engine). Not offered in chat."
         ),
     ),
-    # --- Types that no row named, compared at 1.3.7 (qwen2 at 1.3.8). None is offered: nothing
+    # --- Types that no row named, compared at 1.3.7 (qwen2 at 1.3.8, inkling2 at 1.3.10). None is offered: nothing
     # here has been run on this project's hardware, and none is exclusive, so a
     # local config never routes here.
     TensorFoldFamily(
@@ -498,6 +498,16 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         note=(
             "Metal only from 1.3.8, and only TensorFold's own TFQ5 packs of Qwen2 checkpoints. Stock MLX serves "
             "Qwen2, so this row never routes a local model. Not offered until it has been run on a Mac here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="inkling2_exl3",
+        title="Inkling 2 (EXL3)",
+        model_types=("inkling2",),
+        tested_repos=(),
+        note=(
+            "Metal only from 1.3.10, and only EXL3 weights (TensorFold's small Inkling 2 engine). The app runs "
+            "Inkling 2 on llama.cpp. Not offered until it has been run on a Mac here."
         ),
     ),
     TensorFoldFamily(

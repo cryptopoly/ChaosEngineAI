@@ -38,12 +38,13 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from backend_service.inference._tensorfold import TensorFoldFamily
 
-NATIVE_VERSION = "1.3.8"
+NATIVE_VERSION = "1.3.10"
 RELEASE_BASE = "https://github.com/ashhart/TensorFold/releases/download"
 
-# Platform key -> archive name. Windows has no release archive (1.3.8 ships
-# Linux x86_64 / aarch64 and macOS arm64 only): its binary is a source build
-# the user adopts, or a self-hosted archive named by the two env vars below.
+# Platform key -> archive name. Windows has no CUDA release archive (1.3.10 ships
+# Linux x86_64 / aarch64 and macOS arm64, plus a Windows Vulkan build for AMD
+# Radeon GPUs, a separate engine the app does not run): its binary is a source
+# build the user adopts, or a self-hosted archive named by the two env vars below.
 _ASSETS: dict[str, str] = {
     "linux-x86_64": "tensorfold-{version}-linux-x86_64.tar.gz",
     "linux-aarch64": "tensorfold-{version}-linux-aarch64.tar.gz",

@@ -191,8 +191,8 @@ class SplashEngine(TensorFoldEngine):
         self._image_note = None if self._vision else "Splash was started text-only (no vision projector beside the GGUF)."
 
         if draft_dir is not None:
-            note = f"Splash DFlash 2 speculative decoding with draft model {draft_dir.name}."
-            draft_label: str | None = draft_dir.name
+            draft_label: str | None = _splash.draft_label(draft_dir)
+            note = f"Splash DFlash 2 speculative decoding with draft model {draft_label}."
         else:
             note = "Splash DFlash 2 speculative decoding with the draft it downloaded for this family."
             draft_label = f"{family.name} DFlash 2"

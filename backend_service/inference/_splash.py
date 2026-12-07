@@ -176,6 +176,19 @@ def find_local_draft(family: Family, model_file: Path) -> Path | None:
     return None
 
 
+def draft_label(draft_dir: Path) -> str:
+    """The draft's repo id (``z-lab/Qwen3.8-27B-DFlash2``) for the note and badge.
+
+    A Hugging Face cache draft is a ``models--owner--repo/snapshots/<commit>`` folder, whose own name is the
+    commit hash (B-6); a library draft sits at ``<library>/<owner>/<repo>``.
+    """
+    if draft_dir.parent.name == "snapshots" and draft_dir.parent.parent.name.startswith("models--"):
+        parts = draft_dir.parent.parent.name.split("--")[1:]
+        if len(parts) >= 2:
+            return f"{parts[0]}/{'--'.join(parts[1:])}"
+    return f"{draft_dir.parent.name}/{draft_dir.name}" if draft_dir.parent.name else draft_dir.name
+
+
 def find_mmproj(model_file: Path) -> Path | None:
     projectors = sorted(model_file.parent.glob("mmproj*.gguf"))
     return projectors[0] if projectors else None

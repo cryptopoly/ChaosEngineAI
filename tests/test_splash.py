@@ -51,6 +51,12 @@ class FileTests(unittest.TestCase):
             with mock.patch("backend_service.helpers.hf_cache_paths._hf_repo_snapshot_dir", return_value=None):
                 self.assertEqual(_splash.find_local_draft(family, model), draft)
 
+    def test_draft_label_is_the_repo_id(self):
+        # B-6: a Hugging Face cache draft is a snapshot folder named after its commit hash.
+        snapshot = Path("/hf/hub/models--z-lab--Qwen3.8-27B-DFlash2/snapshots/50307d4c4cde6860d4eee73e2547cd786fe8e8a4")
+        self.assertEqual(_splash.draft_label(snapshot), "z-lab/Qwen3.8-27B-DFlash2")
+        self.assertEqual(_splash.draft_label(Path("/lib/RadixArk/Qwen4-35B-A3B-Dflash2")), "RadixArk/Qwen4-35B-A3B-Dflash2")
+
     def test_serve_command_is_local_and_keyed(self):
         root, model = Path("/r"), Path("/m/Qwen4.gguf")
         command = _splash.build_serve_command(

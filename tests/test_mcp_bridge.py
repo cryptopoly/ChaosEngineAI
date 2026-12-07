@@ -321,6 +321,28 @@ class McpBridgeTests(unittest.TestCase):
         self.assertEqual(missing, ["b/diffusers-row"])
         self.assertEqual(present, ["a/sdcpp-row", "b/diffusers-row"])
 
+    def test_a_downloaded_sdcpp_row_without_the_sd_binary_says_the_engine_is_missing(self):
+        """The weights are on disk, so "not an installed image model" sent people to download them again."""
+        from types import SimpleNamespace
+
+        from backend_service.mcp_bridge import models as bridge_models
+        from backend_service.mcp_bridge import tools as bridge_tools
+        from backend_service.mcp_bridge.tools import ToolError
+
+        base = {"availableLocally": True, "fit": {"status": "fits"}, "taskSupport": ["txt2img"]}
+        variants = [{**base, "id": "a/sdcpp-row", "repo": "a/sdcpp-row", "name": "Sd", "engine": "sdcpp"},
+                    {**base, "id": "b/diffusers-row", "repo": "b/diffusers-row", "name": "Df"}]
+        ctx = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+        with mock.patch.object(bridge_models, "_families", return_value=[{"name": "F", "variants": variants}]), \
+                mock.patch("backend_service.sdcpp_image_runtime._resolve_sd_binary", return_value=None):
+            with self.assertRaises(ToolError) as missing_engine:
+                bridge_tools._pick_variant(ctx, "image", "a/sdcpp-row")
+            with self.assertRaises(ToolError) as unknown:
+                bridge_tools._pick_variant(ctx, "image", "c/not-downloaded")
+        self.assertIn("is downloaded, but it cannot run here", str(missing_engine.exception))
+        self.assertIn("binary not staged", str(missing_engine.exception))
+        self.assertIn("is not an installed image model", str(unknown.exception))
+
     def test_cancel_queued_job(self):
         from backend_service.helpers.job_queue import HEAVY_JOBS
 

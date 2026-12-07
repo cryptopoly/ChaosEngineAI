@@ -2183,7 +2183,9 @@ def _hf_token_present() -> bool:
         return True
     try:
         code, data = _voice_http("GET", "/api/settings", timeout=10.0)
-        return code == 200 and bool((json.loads(data.decode("utf-8")) or {}).get("hasHuggingFaceToken"))
+        payload = json.loads(data.decode("utf-8")) or {}
+        # GET /api/settings answers {"settings": {...}}; reading the top level always said "no token".
+        return code == 200 and bool((payload.get("settings") or payload).get("hasHuggingFaceToken"))
     except Exception:
         return False
 

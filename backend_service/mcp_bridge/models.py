@@ -137,6 +137,17 @@ def _engine_runnable(variant: dict[str, Any]) -> bool:
     return _resolve_sd_binary() is not None
 
 
+def downloaded_without_engine(state: Any, kind: str, model: str) -> bool:
+    """True for an image or video row whose weights are on disk but whose engine cannot run (no ``sd`` binary)."""
+    if kind not in ("image", "video"):
+        return False
+    return any(
+        variant.get("id") == model and variant.get("availableLocally") and not _engine_runnable(variant)
+        for family in _families(state, kind)
+        for variant in family.get("variants") or []
+    )
+
+
 def installed_models(state: Any, kind: str) -> list[dict[str, Any]]:
     if kind not in KINDS:
         raise ValueError(f"Unknown model kind '{kind}'.")

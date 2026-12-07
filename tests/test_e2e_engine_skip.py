@@ -51,10 +51,11 @@ class GatedRowCheckTests(unittest.TestCase):
         suite = _load_suite()
         with mock.patch.dict("os.environ", {"HF_TOKEN": "x"}):
             self.assertTrue(suite._hf_token_present())
-        body = b'{"hasHuggingFaceToken": true, "huggingFaceToken": "masked"}'
+        # GET /api/settings answers {"settings": {...}}; the flag sits inside it.
+        body = b'{"settings": {"hasHuggingFaceToken": true, "huggingFaceToken": "masked"}}'
         with mock.patch.dict("os.environ", {}, clear=True), mock.patch.object(suite, "_voice_http", return_value=(200, body)):
             self.assertTrue(suite._hf_token_present())
-        with mock.patch.dict("os.environ", {}, clear=True), mock.patch.object(suite, "_voice_http", return_value=(200, b'{"hasHuggingFaceToken": false}')):
+        with mock.patch.dict("os.environ", {}, clear=True), mock.patch.object(suite, "_voice_http", return_value=(200, b'{"settings": {"hasHuggingFaceToken": false}}')):
             self.assertFalse(suite._hf_token_present())
         with mock.patch.dict("os.environ", {}, clear=True), mock.patch.object(suite, "_voice_http", side_effect=OSError):
             self.assertFalse(suite._hf_token_present())

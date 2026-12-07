@@ -8,6 +8,7 @@ view without keeping prior models resident in warm memory.
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any
 
@@ -61,6 +62,20 @@ class CompareRequest(BaseModel):
 
 router = APIRouter()
 COMPARE_SLOT_IDS = ("a", "b", "c", "d")
+
+
+
+_DRAFT_TYPES = {"draft-mtp": "MTP", "draft-dspark": "DSpark", "draft-eagle3": "EAGLE-3", "draft-dflash": "DFlash"}
+
+
+def _speculative_kind(note: str | None) -> str | None:
+    """The drafting method llama.cpp really ran, read from its load note as the chat badge reads it (B-11); None
+    when the note names none."""
+    note = note or ""
+    if "(ngram-mod:" in note:
+        return "N-gram drafts"
+    match = re.search(r"\((draft-[a-z0-9]+)[ ,]", note)
+    return _DRAFT_TYPES.get(match.group(1)) if match else None
 
 
 def resolve_compare_models(body: Any, request: Request | None = None) -> list[CompareModelRequest]:
@@ -125,7 +140,8 @@ def compare_models(request: Request, body: CompareRequest) -> StreamingResponse:
                 else f"{loaded.contextTokens} ctx"
             )
         if loaded.speculativeDecoding:
-            spec_label = f"DDTree {loaded.treeBudget}" if loaded.treeBudget > 0 else "DFlash"
+            spec_label = (f"DDTree {loaded.treeBudget}" if loaded.treeBudget > 0
+                          else _speculative_kind(loaded.runtimeNote) or "DFlash")
             if loaded.dflashDraftModel:
                 spec_label += f" ({loaded.dflashDraftModel.split('/')[-1]})"
             parts.append(spec_label)

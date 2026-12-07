@@ -1066,6 +1066,14 @@ class RuntimeController:
 
     @staticmethod
     def _engine_resident_bytes(engine: BaseInferenceEngine | None) -> int:
+        """Memory the engine's server and its child processes hold, which unloading gives back (0 when no process
+        can be read): per process the larger of the resident set and the macOS physical footprint.
+
+        A GGUF mapped by llama.cpp on a Mac is resident (21.8 GB of a 33.6 GB file) and its footprint small; Splash's
+        engine (a child of its server) keeps its weights in Metal buffers (24 GB footprint, 1.6 GB resident). Each
+        matched what unloading freed; the file size credited 33.6 GB on top of the mapped pages the free figure
+        already counts, so a 64 GB Mac showed 70 GB available (B-1).
+        """
         if engine is None:
             return 0
         pid_getter = getattr(engine, "process_pid", None)
@@ -1075,9 +1083,43 @@ class RuntimeController:
         try:
             import psutil
 
-            return int(psutil.Process(pid).memory_info().rss)
+            from backend_service.helpers.memory_gate import process_footprint_bytes
+
+            root = psutil.Process(pid)
+            processes = [root, *root.children(recursive=True)]
         except Exception:
             return 0
+        total = 0
+        for process in processes:
+            try:
+                total += max(int(process.memory_info().rss), process_footprint_bytes(process.pid))
+            except Exception:
+                continue
+        return total
+
+    def _held_bytes(self, engine: BaseInferenceEngine | None, info: LoadedModelInfo) -> int:
+        """What unloading this model gives back: its processes' measured memory, or its weights' size on disk for an
+        engine with no process to read."""
+        measured = self._engine_resident_bytes(engine)
+        return measured if measured > 0 else self._model_resident_bytes(info)
+
+    @staticmethod
+    def _in_use_bytes() -> int | None:
+        """Memory in use now (total less the macOS-corrected available figure); None when it can't be read. Loaded
+        models are part of it, so no model can give back more than this."""
+        try:
+            import psutil
+
+            from backend_service.helpers.memory_gate import available_memory_gb
+
+            memory = psutil.virtual_memory()
+            return max(0, int(memory.total - available_memory_gb(memory.total, memory.available) * 1024 ** 3))
+        except Exception:
+            return None
+
+    def _at_most_in_use(self, total: int) -> int:
+        in_use = self._in_use_bytes()
+        return total if in_use is None else min(total, in_use)
 
     def _memory_budget_bytes(self) -> int | None:
         """Free memory after OS headroom, in bytes; ``None`` when it can't be read.
@@ -1106,10 +1148,10 @@ class RuntimeController:
         """
         total = 0
         if self.loaded_model is not None:
-            total += max(self._model_resident_bytes(self.loaded_model), self._engine_resident_bytes(self.engine))
+            total += self._held_bytes(self.engine, self.loaded_model)
         for engine, info in self._warm_pool.values():
-            total += max(self._model_resident_bytes(info), self._engine_resident_bytes(engine))
-        return total
+            total += self._held_bytes(engine, info)
+        return self._at_most_in_use(total)
 
     def reclaimable_ram_bytes(self) -> int:
         """System memory the active and warm chat models hold that a new chat load takes back. A llama.cpp server
@@ -1120,10 +1162,9 @@ class RuntimeController:
         pairs += [(engine, info) for engine, info in self._warm_pool.values()]
         total = 0
         for engine, info in pairs:
-            rss = self._engine_resident_bytes(engine)
             on_card = isinstance(getattr(engine, "card_bytes", 0), int) and getattr(engine, "card_bytes", 0) > 0
-            total += rss if on_card else max(self._model_resident_bytes(info), rss)
-        return total
+            total += self._engine_resident_bytes(engine) if on_card else self._held_bytes(engine, info)
+        return self._at_most_in_use(total)
 
     def reclaimable_card_bytes(self) -> int:
         """Card memory held by the active and warm chat models that a new load can take back, as each llama.cpp
@@ -1139,7 +1180,7 @@ class RuntimeController:
             return 0
         oldest_key = next(iter(self._warm_pool))
         old_engine, old_info = self._warm_pool.pop(oldest_key)
-        freed = max(self._model_resident_bytes(old_info), self._engine_resident_bytes(old_engine))
+        freed = self._held_bytes(old_engine, old_info)
         try:
             old_engine.unload_model()
         except Exception:

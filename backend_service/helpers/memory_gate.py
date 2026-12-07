@@ -514,6 +514,29 @@ def cuda_free_vram_gb(*, fresh: bool = False) -> float | None:
         return None
 
 
+def process_footprint_bytes(pid: int) -> int:
+    """macOS physical footprint of process ``pid`` in bytes (0 elsewhere or when unreadable).
+
+    Metal buffers (Splash's and MLX's weights) count here but not in the resident set: Splash's engine held 24 GB
+    with a 1.6 GB resident set. Read with ``proc_pid_rusage``, as ``footprint`` does.
+    """
+    import sys
+
+    if sys.platform != "darwin":
+        return 0
+    try:
+        import ctypes
+
+        libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+        # rusage_info_v2: a 16-byte uuid, then uint64 fields; ri_phys_footprint is the eighth.
+        buffer = (ctypes.c_uint64 * 32)()
+        if libc.proc_pid_rusage(ctypes.c_int(pid), ctypes.c_int(2), ctypes.byref(buffer)) != 0:
+            return 0
+        return int(buffer[2 + 7])
+    except Exception:
+        return 0
+
+
 def process_rss_gb() -> float:
     """Resident memory of this backend process in GB (0 when unreadable)."""
     try:

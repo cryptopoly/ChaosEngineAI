@@ -980,13 +980,53 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
         self._load(controller, "model-a", context_tokens=8192)
         self._load(controller, "model-b", context_tokens=8192)
         gib = 1024 ** 3
-        rss = {id(engines[0]): 1 * gib, id(engines[1]): 2 * gib}
-        with mock.patch.object(controller, "_engine_resident_bytes", side_effect=lambda engine: rss[id(engine)]),                 mock.patch.object(controller, "_model_resident_bytes", return_value=20 * gib):
-            # Neither measured card memory: each counts its 20 GB file, as the RAM it maps.
-            self.assertEqual(controller.reclaimable_ram_bytes(), 40 * gib)
+        rss = {id(engines[0]): 0, id(engines[1]): 2 * gib}
+        with mock.patch.object(controller, "_engine_resident_bytes", side_effect=lambda engine: rss[id(engine)]),                 mock.patch.object(controller, "_model_resident_bytes", return_value=20 * gib),                 mock.patch.object(controller, "_in_use_bytes", return_value=60 * gib):
+            # A has no process to read: its 20 GB file counts; B's measured 2 GB is what unloading it gives back.
+            self.assertEqual(controller.reclaimable_ram_bytes(), 22 * gib)
             # Model B's server measured 18 GB on the card: its weights live there, so only its 2 GB resident set.
             engines[1].card_bytes = 18 * gib
             self.assertEqual(controller.reclaimable_ram_bytes(), 22 * gib)
+            # A server on the card with nothing measured in RAM gives none back, not its file size.
+            engines[0].card_bytes = 18 * gib
+            self.assertEqual(controller.reclaimable_ram_bytes(), 2 * gib)
+
+    def test_reclaimable_memory_is_what_unloading_returns_never_more_than_in_use(self):
+        # B-1: Qwen4 (33.6 GB GGUF) on llama.cpp on a 64 GB Mac held 21.8 GB resident; crediting the file size on top
+        # of the free figure read 70.1 GB available. The measured set counts, and never more than memory in use.
+        controller = self._controller()
+        engine = DummyEngine("A")
+        controller._select_engine = mock.Mock(return_value=engine)
+        self._load(controller, "model-a", context_tokens=8192)
+        gib = 1024 ** 3
+        with mock.patch.object(controller, "_engine_resident_bytes", return_value=int(21.8 * gib)), \
+                mock.patch.object(controller, "_model_resident_bytes", return_value=int(33.6 * gib)), \
+                mock.patch.object(controller, "_in_use_bytes", return_value=int(27.5 * gib)):
+            self.assertEqual(controller.reclaimable_model_bytes(), int(21.8 * gib))
+            self.assertEqual(controller.reclaimable_ram_bytes(), int(21.8 * gib))
+        with mock.patch.object(controller, "_engine_resident_bytes", return_value=0), \
+                mock.patch.object(controller, "_model_resident_bytes", return_value=int(33.6 * gib)), \
+                mock.patch.object(controller, "_in_use_bytes", return_value=int(27.5 * gib)):
+            # No process to read: the file size, capped at what is in use.
+            self.assertEqual(controller.reclaimable_model_bytes(), int(27.5 * gib))
+
+    def test_engine_memory_sums_the_server_and_its_children_by_footprint_or_resident_set(self):
+        # Splash: the server (0.3 GB) starts the engine, whose weights sit in Metal buffers (24 GB footprint, 1.6 GB RSS).
+        from types import SimpleNamespace
+
+        gib = 1024 ** 3
+
+        def proc(pid, rss, children=()):
+            return SimpleNamespace(pid=pid, memory_info=lambda: SimpleNamespace(rss=rss),
+                                   children=lambda recursive=False: list(children))
+
+        engine_proc = proc(2, int(1.6 * gib))
+        server = proc(1, int(0.3 * gib), [engine_proc])
+        footprints = {1: int(0.4 * gib), 2: 24 * gib}
+        engine = SimpleNamespace(process_pid=lambda: 1)
+        with mock.patch("psutil.Process", return_value=server), \
+                mock.patch("backend_service.helpers.memory_gate.process_footprint_bytes", side_effect=footprints.get):
+            self.assertEqual(RuntimeController._engine_resident_bytes(engine), int(0.4 * gib) + 24 * gib)
 
     @staticmethod
     def _gpu_engine(label: str) -> DummyEngine:

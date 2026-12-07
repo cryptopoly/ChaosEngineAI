@@ -158,7 +158,6 @@ class CLIParserTests(unittest.TestCase):
             ["gpu-status"],
             ["metrics-gpu"],
             ["cache-preview", "foo/bar"],
-            ["prompts-list"],
             ["settings-get"],
             ["settings-storage-get"],
             ["workspaces-list"],
@@ -545,6 +544,22 @@ class CLITensorFoldTests(unittest.TestCase):
                 rc = cli.main(["status"])
         self.assertEqual(rc, 0)
         self.assertTrue(json.loads(out.getvalue())["system"]["tensorfold"]["available"])
+
+    def test_status_summary_carries_the_splash_block(self) -> None:
+        # B-4: the E2E suite reads Splash from ``status``; without it the Splash check always skipped.
+        workspace_body = {"runtime": {"state": "idle"}, "system": {"splash": {"available": True}}, "library": []}
+        out = io.StringIO()
+        with mock.patch.object(cli.urllib.request, "urlopen", _mock_urlopen({"/api/workspace": _FakeResp(json.dumps(workspace_body).encode("utf-8"))})):
+            with mock.patch.object(sys, "stdout", out):
+                rc = cli.main(["status"])
+        self.assertEqual(rc, 0)
+        self.assertTrue(json.loads(out.getvalue())["system"]["splash"]["available"])
+
+    def test_prompt_library_commands_are_gone(self) -> None:
+        # B-8: /api/prompts was removed, so its commands would only ever answer 404.
+        for command in ("prompts-list", "prompts-create", "prompts-delete"):
+            with self.assertRaises(SystemExit), mock.patch.object(sys, "stderr", io.StringIO()):
+                cli.main([command])
 
 
 class CLIMtplxTests(unittest.TestCase):

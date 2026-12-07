@@ -19,7 +19,7 @@ Two layers:
      setup-install / setup-refresh / longlive-install / wan-install
      cuda-torch-install / gpu-bundle-install / turbo-update-check
      diagnostics-snapshot / diagnostics-log-tail / diagnostics-reextract
-     gpu-status / cache-preview / prompts-list
+     gpu-status / cache-preview
      settings-get / settings-patch / workspaces-list
      tools-list / adapters-list
      finetuning-start / finetuning-status / metrics-gpu / compare
@@ -346,6 +346,7 @@ def cmd_status(args: argparse.Namespace) -> int:
             "mtplx": system.get("mtplx"),
             "tensorfold": system.get("tensorfold"),
             "dflash": system.get("dflash"),
+            "splash": system.get("splash"),
         },
         "libraryCount": len(workspace.get("library") or []),
     }
@@ -1161,7 +1162,7 @@ def cmd_diagnostics_reextract(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Misc — gpu, cache, prompts, settings, workspaces, tools, adapters
+# Misc — gpu, cache, settings, workspaces, tools, adapters
 # ---------------------------------------------------------------------------
 
 
@@ -1194,27 +1195,6 @@ def cmd_cache_preview(args: argparse.Namespace) -> int:
     code, payload = _request("GET", f"{_base_url(args)}/api/cache/preview{query}", timeout=15.0)
     if code != 200:
         _die(f"cache-preview failed: {payload}")
-    _ok(payload)
-    return 0
-
-
-def cmd_prompts_list(args: argparse.Namespace) -> int:
-    _ok(_hit_get(args, "/api/prompts", timeout=10.0))
-    return 0
-
-
-def cmd_prompts_create(args: argparse.Namespace) -> int:
-    body = _load_body_arg(args.body, args.file)
-    if body is None:
-        _die("prompts-create needs --body or --file with template JSON")
-    _ok(_hit_post(args, "/api/prompts", body=body, timeout=10.0))
-    return 0
-
-
-def cmd_prompts_delete(args: argparse.Namespace) -> int:
-    code, payload = _request("DELETE", f"{_base_url(args)}/api/prompts/{args.template_id}", timeout=10.0)
-    if code != 200:
-        _die(f"prompts-delete failed (HTTP {code}): {payload}")
     _ok(payload)
     return 0
 
@@ -1945,9 +1925,6 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("gpu-status").set_defaults(func=cmd_gpu_status)
     sub.add_parser("metrics-gpu").set_defaults(func=cmd_metrics_gpu)
     s = sub.add_parser("cache-preview"); s.add_argument("ref"); s.add_argument("--context", type=int, default=None); s.add_argument("--cache-strategy", default=None); s.add_argument("--cache-bits", type=int, default=None); s.set_defaults(func=cmd_cache_preview)
-    sub.add_parser("prompts-list").set_defaults(func=cmd_prompts_list)
-    s = sub.add_parser("prompts-create"); s.add_argument("--body", default=None); s.add_argument("--file", default=None); s.set_defaults(func=cmd_prompts_create)
-    s = sub.add_parser("prompts-delete"); s.add_argument("template_id"); s.set_defaults(func=cmd_prompts_delete)
     sub.add_parser("settings-get").set_defaults(func=cmd_settings_get)
     s = sub.add_parser("settings-patch"); s.add_argument("--body", default=None); s.add_argument("--file", default=None); s.set_defaults(func=cmd_settings_patch)
     sub.add_parser("settings-storage-get").set_defaults(func=cmd_settings_storage_get)

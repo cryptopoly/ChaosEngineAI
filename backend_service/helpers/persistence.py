@@ -13,7 +13,7 @@ MAX_BENCHMARK_RUNS = 48
 LEGACY_SEEDED_CHAT_IDS = {"ui-direction", "model-shortlist"}
 LEGACY_SEEDED_BENCHMARK_IDS = {"baseline", "native-34", "native-36", "native-44"}
 
-LIBRARY_CACHE_VERSION = 10  # 10: loadSizeGb in GiB; 9: imported models are listed one by one; 8: a moved Hugging Face cache is scanned; 7: ACE-Step music packs are "other"; 6: ONNX-only folders are "other"; 5: loadSizeGb (size of the one GGUF that loads)
+LIBRARY_CACHE_VERSION = 11  # 11: speech-output models (Chatterbox, S3Tokenizer, Qwen3-TTS) are "other"; 10: loadSizeGb in GiB; 9: imported models are listed one by one; 8: a moved Hugging Face cache is scanned; 7: ACE-Step music packs are "other"; 6: ONNX-only folders are "other"; 5: loadSizeGb (size of the one GGUF that loads)
 
 
 def _default_chat_variant() -> dict[str, Any]:

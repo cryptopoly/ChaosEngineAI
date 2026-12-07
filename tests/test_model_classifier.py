@@ -79,3 +79,29 @@ class VideoClassifierTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpeechModelsAreNotChatTests(unittest.TestCase):
+    """B-3: speech-output checkpoints were listed as text models and picked as the smallest MLX chat model."""
+
+    def test_speech_config_types_are_not_chat(self):
+        from backend_service.helpers.model_classifier import _looks_like_non_chat_model
+
+        configs = {
+            "chatterbox-8bit": {"model_type": "chatterbox"},
+            "chatterbox-turbo-8bit": {"model_type": "chatterbox_turbo"},
+            "S3TokenizerV2": {"model_type": "s3_tokenizer_v2"},
+            "Qwen3-TTS-12Hz-0.6B-Base-bf16": {"model_type": "qwen3_tts",
+                                              "architectures": ["Qwen3TTSForConditionalGeneration"]},
+        }
+        for name, config in configs.items():
+            with self.subTest(name=name):
+                self.assertTrue(_looks_like_non_chat_model(
+                    Path("/nonexistent") / name, f"mlx-community/{name}", "MLX", "Directory", config, False))
+
+    def test_a_chat_model_stays_chat(self):
+        from backend_service.helpers.model_classifier import _looks_like_non_chat_model
+
+        config = {"model_type": "qwen3", "architectures": ["Qwen3ForCausalLM"]}
+        self.assertFalse(_looks_like_non_chat_model(
+            Path("/nonexistent/Qwen3-8B-4bit"), "mlx-community/Qwen3-8B-4bit", "MLX", "Directory", config, True))

@@ -138,6 +138,8 @@ _NON_CHAT_CONFIG_MODEL_TYPES = frozenset({
     "speech-encoder-decoder", "musicgen", "bark", "vits",
     "clip", "siglip", "dinov2", "dinov3", "vit", "bert", "roberta",
     "xlm-roberta", "distilbert", "wav2vec2", "hubert",
+    # Speech output: the voice lane runs these, chat cannot (B-3; Qwen3-TTS carries a ConditionalGeneration head).
+    "chatterbox", "chatterbox_turbo", "s3_tokenizer_v2", "qwen3_tts",
 })
 
 # Architecture-name endings of models that generate text from a prompt.

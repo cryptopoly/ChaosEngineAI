@@ -65,6 +65,15 @@ class RegistryInvariantTests(unittest.TestCase):
         listed = {mt for family in tf.TENSORFOLD_FAMILIES for mt in family.model_types}
         self.assertEqual((metal | cuda) - listed, set())
 
+    def test_every_model_type_the_140_mac_build_lists_is_listed(self) -> None:
+        # The macOS 1.4.0 release archive's own ``capabilities --json`` (M4, 2026-12-07): the same
+        # 30 model types as metal.zig at 1.3.10; only gemma4 / qwen4 / qwen4_exp / qwen4_text gain exlr8.
+        dump = Path(__file__).parent / "fixtures" / "tensorfold_caps_macos_1_4_0.json"
+        report = json.loads(dump.read_text(encoding="utf-8"))
+        self.assertEqual(report["version"], "1.4.0")
+        listed = {mt for family in tf.TENSORFOLD_FAMILIES for mt in family.model_types}
+        self.assertEqual(set(report["families"]) - listed, set())
+
     def test_keys_and_tested_repos_are_unique(self) -> None:
         keys = [family.key for family in tf.TENSORFOLD_FAMILIES]
         self.assertEqual(len(keys), len(set(keys)))

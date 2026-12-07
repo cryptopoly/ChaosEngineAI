@@ -2427,6 +2427,36 @@ class ChaosEngineBackendTests(unittest.TestCase):
             html_challenge_routes._helpers._challenge_root = original_root
         self.assertIsNone(self.client.app.state.chaosengine.runtime.loaded_model)
 
+    def test_html_challenge_sends_each_slots_experts_in_system_ram_to_its_load(self):
+        from backend_service.routes import html_challenges as html_challenge_routes
+
+        state = self.client.app.state.chaosengine
+        original = state.load_model
+        seen: list[int | None] = []
+
+        def spy(request, **kwargs):
+            seen.append(request.moeCpuLayers)
+            return original(request.model_copy(update={"moeCpuLayers": None}), **kwargs)
+
+        slot = {"modelRef": "local/model-a", "modelName": "Model A", "source": "library", "backend": "mock", "path": "/tmp/model-a"}
+        root = Path(self.tempdir.name) / "html-challenges"
+        original_root = html_challenge_routes._helpers._challenge_root
+        html_challenge_routes._helpers._challenge_root = lambda: root
+        try:
+            with mock.patch.object(state, "load_model", side_effect=spy):
+                response = self.client.post("/api/chat/html-challenges", json={
+                    "title": "Experts",
+                    "prompt": "Build a tiny page.",
+                    "models": [
+                        {**slot, "launch": {"maxTokens": 32, "moeCpuLayers": 12}},
+                        {**slot, "modelRef": "local/model-b", "launch": {"maxTokens": 32}},
+                    ],
+                })
+        finally:
+            html_challenge_routes._helpers._challenge_root = original_root
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(seen, [12, None])
+
     def test_html_challenge_repair_includes_partial_file(self):
         from backend_service.routes import html_challenges as html_challenge_routes
 

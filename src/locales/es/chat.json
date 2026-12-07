@@ -282,7 +282,8 @@
       "title": "Seleccionar modelo",
       "titleForSlot": "Seleccionar {slot}",
       "confirm": "Usar modelo",
-      "confirmForSlot": "Usar para {slot}"
+      "confirmForSlot": "Usar para {slot}",
+      "pickNote": "Ahora no se carga nada. El desafío carga un modelo cada vez y primero descarga tu modelo de chat, así que cada modelo solo comparte memoria con lo que sigue cargado: modelos de imagen, vídeo y audio y otras apps."
     },
     "promptLibrary": {
       "tabs": {

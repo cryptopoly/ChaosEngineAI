@@ -282,7 +282,8 @@
       "title": "Select Model",
       "titleForSlot": "Select {slot}",
       "confirm": "Use model",
-      "confirmForSlot": "Use for {slot}"
+      "confirmForSlot": "Use for {slot}",
+      "pickNote": "Nothing loads now. The challenge loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps."
     },
     "promptLibrary": {
       "tabs": {

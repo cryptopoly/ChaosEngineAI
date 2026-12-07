@@ -610,6 +610,7 @@ def _load_model(state: Any, model: CompareModelRequest) -> None:
             contextTokens=launch.contextTokens,
             speculativeDecoding=launch.speculativeDecoding,
             treeBudget=launch.treeBudget,
+            moeCpuLayers=launch.moeCpuLayers,
         ),
         keep_warm_previous=False,
     )

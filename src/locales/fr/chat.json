@@ -282,7 +282,8 @@
       "title": "Sélectionner un modèle",
       "titleForSlot": "Sélectionner {slot}",
       "confirm": "Utiliser ce modèle",
-      "confirmForSlot": "Utiliser pour {slot}"
+      "confirmForSlot": "Utiliser pour {slot}",
+      "pickNote": "Rien ne se charge maintenant. Le défi charge un modèle à la fois et décharge d'abord votre modèle de chat : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps."
     },
     "promptLibrary": {
       "tabs": {

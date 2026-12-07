@@ -282,7 +282,8 @@
       "title": "選擇模型",
       "titleForSlot": "選擇 {slot}",
       "confirm": "使用模型",
-      "confirmForSlot": "用於 {slot}"
+      "confirmForSlot": "用於 {slot}",
+      "pickNote": "現在不會載入任何內容。挑戰一次只載入一個模型，並會先卸載你的聊天模型，所以每個模型只與仍在載入的內容共用記憶體：圖像、影片和音訊模型以及其他應用程式。"
     },
     "promptLibrary": {
       "tabs": {

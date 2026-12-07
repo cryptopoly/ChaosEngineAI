@@ -282,7 +282,8 @@
       "title": "モデルを選択",
       "titleForSlot": "{slot} を選択",
       "confirm": "モデルを使用",
-      "confirmForSlot": "{slot} に使用"
+      "confirmForSlot": "{slot} に使用",
+      "pickNote": "今は何も読み込みません。チャレンジはモデルを 1 つずつ読み込み、最初にチャットモデルをアンロードするため、各モデルがメモリを共有するのは読み込まれたままのもの（画像・動画・音声モデルと他のアプリ）だけです。"
     },
     "promptLibrary": {
       "tabs": {

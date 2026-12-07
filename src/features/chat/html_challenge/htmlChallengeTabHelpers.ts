@@ -15,6 +15,7 @@ import {
   buildComparePayload,
   type CompareTarget,
 } from "../CompareView";
+import { moeCpuLayersForLoad } from "../../../components/MoeOffloadField";
 import {
   type ChallengeSlot,
   type ChallengeSlotState,
@@ -101,7 +102,8 @@ export function buildRetryModelPayload(
     source: manifestSlot.source || "catalog",
     backend: manifestSlot.backend || "auto",
     path: manifestSlot.path ?? undefined,
-    launch: slot.settings,
+    // The experts-in-RAM count goes only with the model it was chosen for, as in buildComparePayload.
+    launch: { ...slot.settings, moeCpuLayers: moeCpuLayersForLoad(slot.settings, manifestSlot.modelRef) },
   });
 }
 

@@ -282,7 +282,8 @@
       "title": "yab yIwIv",
       "titleForSlot": "{slot} yIwIv",
       "confirm": "yabvam yIlo'",
-      "confirmForSlot": "{slot}vaD yIlo'"
+      "confirmForSlot": "{slot}vaD yIlo'",
+      "pickNote": null
     },
     "promptLibrary": {
       "tabs": {

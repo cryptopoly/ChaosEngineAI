@@ -282,7 +282,8 @@
       "title": "모델 선택",
       "titleForSlot": "{slot} 선택",
       "confirm": "모델 사용",
-      "confirmForSlot": "{slot}에 사용"
+      "confirmForSlot": "{slot}에 사용",
+      "pickNote": "지금은 아무것도 불러오지 않습니다. 챌린지는 모델을 하나씩 불러오고 먼저 채팅 모델을 내리므로, 각 모델은 계속 남아 있는 것(이미지, 비디오, 오디오 모델과 다른 앱)과만 메모리를 나눕니다."
     },
     "promptLibrary": {
       "tabs": {

@@ -130,6 +130,10 @@ export function ChallengePickerModal({
         onClose();
       }}
       onInstallPackage={onInstallPackage}
+      pickOnlyNote={t("htmlChallenge.picker.pickNote", {
+        defaultValue:
+          "Nothing loads now. The challenge loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps.",
+      })}
     />
   );
 }

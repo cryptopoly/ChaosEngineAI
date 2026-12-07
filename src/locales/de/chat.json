@@ -282,7 +282,8 @@
       "title": "Modell auswählen",
       "titleForSlot": "{slot} auswählen",
       "confirm": "Modell verwenden",
-      "confirmForSlot": "Für {slot} verwenden"
+      "confirmForSlot": "Für {slot} verwenden",
+      "pickNote": "Jetzt wird nichts geladen. Die Challenge lädt ein Modell nach dem anderen und entlädt zuerst dein Chatmodell, daher teilt sich jedes Modell den Speicher nur mit dem, was geladen bleibt: Bild-, Video- und Audiomodelle und andere Apps."
     },
     "promptLibrary": {
       "tabs": {

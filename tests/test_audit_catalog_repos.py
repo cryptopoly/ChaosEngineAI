@@ -101,6 +101,31 @@ class FindProblemsTests(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / "scripts" / "audit-catalog-repos.py").read_text()
         self.assertIn("token=False", source)
 
+    def test_a_rate_limit_is_retried_and_a_missing_repo_is_not(self) -> None:
+        class HubError(Exception):
+            def __init__(self, status: int) -> None:
+                super().__init__(status)
+                self.response = type("R", (), {"status_code": status})()
+
+        answers = [HubError(429), HubError(503), {"f.gguf"}]
+
+        def call():
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        waits: list[float] = []
+        self.assertEqual(audit.call_with_retry(call, sleep=waits.append), {"f.gguf"})
+        self.assertEqual(len(waits), 2)
+
+        def missing():
+            raise HubError(404)
+
+        with self.assertRaises(HubError):
+            audit.call_with_retry(missing, sleep=waits.append)
+        self.assertEqual(len(waits), 2)
+
     def test_a_clean_catalog_has_no_problems(self) -> None:
         refs = [audit.Ref("text", "t", "o/r", "f.gguf", "repo")]
         self.assertEqual(audit.find_problems(refs, {"o/r": {"f.gguf"}}), ({}, []))

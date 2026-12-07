@@ -26,6 +26,7 @@ environment.
 from __future__ import annotations
 
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -117,6 +118,23 @@ def find_unpinned_files(rows: list[dict[str, Any]]) -> list[str]:
     return [f"{row.get('id')}: {row.get('url')}" for row in rows if row.get("url") and not row.get("sha256")]
 
 
+_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
+
+
+def call_with_retry(call, *, attempts: int = 4, sleep=time.sleep):
+    """Run ``call``, retrying a rate limit or a server error: a second run soon after the first read 98 live repos
+    as dead because every 429 counted as a missing repo."""
+    for attempt in range(attempts):
+        try:
+            return call()
+        except Exception as exc:  # noqa: BLE001
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            if status not in _RETRY_STATUSES or attempt == attempts - 1:
+                raise
+            sleep(5 * (attempt + 1))
+    raise AssertionError("unreachable")
+
+
 def fetch_listings(targets: list[tuple[str, str | None]]) -> dict[tuple[str, str | None], set[str] | None]:
     from huggingface_hub import HfApi
 
@@ -125,7 +143,7 @@ def fetch_listings(targets: list[tuple[str, str | None]]) -> dict[tuple[str, str
     def fetch(target: tuple[str, str | None]) -> tuple[tuple[str, str | None], set[str] | None]:
         repo, revision = target
         try:
-            info = api.model_info(repo, revision=revision, token=False)
+            info = call_with_retry(lambda: api.model_info(repo, revision=revision, token=False))
             return target, {sibling.rfilename for sibling in info.siblings}
         except Exception:  # noqa: BLE001 — a missing, private or renamed repo all count as dead
             return target, None

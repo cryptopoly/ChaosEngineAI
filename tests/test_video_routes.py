@@ -160,8 +160,10 @@ class VideoCatalogRouteTests(unittest.TestCase):
     def test_catalog_surfaces_all_first_wave_engines(self):
         payload = self.client.get("/api/video/catalog").json()
         family_ids = {family["id"] for family in payload["families"]}
-        for expected in ("ltx-video", "wan-2-1", "wan-2-2", "hunyuan-video", "mochi-1"):
+        for expected in ("ltx-video", "wan-2-1", "wan-2-2", "hunyuan-video"):
             self.assertIn(expected, family_ids, f"expected {expected} in video catalog")
+        # genmo/mochi-1-preview left the Hub (catalogue audit 2026-12-07), so Mochi 1 is no longer offered.
+        self.assertNotIn("mochi-1", family_ids)
 
     def test_catalog_slow_on_labels_reach_the_payload(self):
         """D-44: slow rows carry an explicit per-platform slowOn list; nothing is hidden or resized."""

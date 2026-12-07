@@ -33,6 +33,7 @@
 - **NVIDIA video**: LTX-2.3 (text, start picture, start plus end picture, with sound; about 70 seconds for a 97-frame clip on an RTX 4090) and LTX-2.5 4-bit (gated; 62 seconds for 768 by 512 by 97 frames on a 24 GB card), and Kandinsky 6.0 Lite distilled video with sound (110 seconds for 5 seconds at 864 by 480).
 - **NVIDIA images**: FLUX 3 Image Klein (7 seconds for 1024 px at 8 steps), Qwen-Image-2.1 Turbo as a Q4 row (7.5 seconds), MOSS-Image SFT (53 seconds, 22 GB), and **Nunchaku (SVDQuant INT4) FLUX.1** (schnell at 1024 px in about 6 seconds warm). Nunchaku is not on PyPI under that name, so you install its wheel yourself; its rows are CUDA-only. FLUX runs fully on the card when it fits and offloads to system memory only when it cannot.
 - Removed: **Enhance** (the button, the auto-enhance switch and the prompt enhancer). Video prompts are sent as typed.
+- Removed: **Mochi 1** from the Video Models catalogue, since its repository is no longer on Hugging Face. A copy already downloaded still runs.
 
 ### Voice, music and sounds
 

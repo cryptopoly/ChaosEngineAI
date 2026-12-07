@@ -292,6 +292,8 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         ],
     },
     {
+        # ggml-org repacked the GGUFs on 2026-12-05 (Q4_K_M in three shards, 32.9 GB; mtp- sidecars in BF16, Q8_0 and
+        # Q4_0); the measurements below are from the 2026-12-04 single-file upload and its sidecar, not re-run.
         # Qwen4-35B-A3B (qwen4_moe), released 2026-12-04. Sizes read from the Hub the same day: the GGUF pack is
         # 56B on disk (35B main + about 20B per-layer n-gram embedding table, which llama.cpp keeps in system RAM,
         # + 2B MTP), so Q4_K_M is 33.5 GB although only 3B parameters are active. llama.cpp reads it from b12969
@@ -325,16 +327,16 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF",
                 "paramsB": 57.0,
                 "activeParamsB": 3.8,
-                "sizeGb": 33.5,
+                "sizeGb": 32.9,
                 "format": "GGUF",
                 "quantization": "Q4_K_M",
-                "ggufFile": "Qwen4-35B-A3B-Q4_K_M.gguf",
+                "ggufFile": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
                 "measuredGpuGb": 22.3,  # VRAM above idle on the RTX 4090, 8,192 context, f16 KV, no drafter
                 "measuredGpuTokS": 132.0,
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
-                    "ggml-org canonical Q4_K_M (33.5 GB) + one mmproj for vision, with the repo's mtp- sidecar (6.6 GB) "
-                    "for Speculative decoding. The per-layer n-gram table stays in system RAM, so it runs on a 24 GB card: "
+                    "ggml-org canonical Q4_K_M (32.9 GB in three parts) + one mmproj for vision, with the repo's mtp- "
+                    "sidecar (Q4_0, 1.1 GB) for Speculative decoding. The per-layer n-gram table stays in system RAM, so it runs on a 24 GB card: "
                     "22.3 GB of VRAM and about 132 tok/s on an RTX 4090, about 154 with the sidecar (+17 %). "
                     "Needs llama.cpp b12969 or newer."
                 ),

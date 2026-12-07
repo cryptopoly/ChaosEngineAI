@@ -132,6 +132,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Enhance** (the button, the auto-enhance switch and the prompt enhancer). Video prompts are sent as typed.
 - **Plugins** (backend package, routes, CLI commands, tab); old ids open the Dashboard. **Fine-Tuning** is hidden unless Settings > General > Appearance > Show experimental tabs is on (D-87).
 - The **Logs** tab: Server > Activity replaces it and old ids redirect.
+- **Mochi 1** from the Video Models catalogue: its repository (`genmo/mochi-1-preview`) is no longer on Hugging Face. A copy already downloaded still runs.
 
 ### Security
 

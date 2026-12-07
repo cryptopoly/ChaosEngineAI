@@ -29,16 +29,17 @@ from typing import Any, Callable
 from backend_service.runtime_paths import backend_import_paths
 
 # Checked on the RTX 4090 (Windows, Python 3.12) on 2026-11-23: a research take scored the same as in the tools venv.
-# mediapipe 1.2.3 is a py3-none wheel per OS (Windows x64 and ARM64, macOS 11+ arm64, Linux x86-64 and aarch64);
+# mediapipe 1.3.0 on 2026-12-07: a spoken and a sung research take gave byte-identical scores to 1.2.3.
+# mediapipe 1.3.0 is a py3-none wheel per OS (Windows x64 and ARM64, macOS 11+ arm64, Linux x86-64 and aarch64);
 # opencv-python-headless 5.1.0.95 is abi3 and needs macOS 15 on a Mac.
 PACKAGES = [
-    "mediapipe==1.2.3", "opencv-python-headless==5.1.0.95", "absl-py==2.5.1", "flatbuffers==25.12.19",
+    "mediapipe==1.3.0", "opencv-python-headless==5.1.0.95", "absl-py==2.5.1", "flatbuffers==25.12.19",
     "matplotlib==3.11.2", "contourpy==1.4.0", "cycler==0.12.1", "fonttools==4.68.0", "kiwisolver==1.5.1",
     "pyparsing==3.3.3", "python-dateutil==2.9.0.post0", "six==1.17.0",
     # The score's own imports (D0165), at the release-constraints.txt versions so they match the bundle.
     "scipy==1.17.1", "soundfile==0.13.1", "cffi==2.0.0", "pycparser==3.0",
 ]
-MEDIAPIPE_VERSION = "1.2.3"
+MEDIAPIPE_VERSION = "1.3.0"
 FACE_MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/"
                   "face_landmarker.task")
 FACE_MODEL_SHA256 = "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"

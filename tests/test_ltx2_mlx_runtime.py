@@ -123,6 +123,17 @@ class EngineTests(unittest.TestCase):
         self.assertNotIn("--negative-prompt", args)
         self.assertNotIn("--quiet", args)
 
+    def test_the_end_image_anchors_the_last_frame_by_name(self) -> None:
+        # Since ltx-2-mlx fb838fb a negative or past-the-end index is a guide outside the clip.
+        args = ltx2.Ltx2MlxVideoEngine._build_command(
+            _config(startImagePath="/a.png", endImagePath="/b.png", imageStrength=0.9),
+            Path("/pack"), Path("/gemma"), 768, 512, 7, Path("/tmp/out.mp4"),
+        )
+        first = args.index("--image")
+        self.assertEqual(args[first:first + 4], ["--image", "/a.png", "0", "0.9"])
+        second = args.index("--image", first + 1)
+        self.assertEqual(args[second:second + 4], ["--image", "/b.png", "last", "0.9"])
+
     def test_generation_refuses_when_the_engine_is_not_installed(self) -> None:
         with mock.patch.object(ltx2, "is_installed", return_value=False), mock.patch.object(ltx2, "_apple_silicon", return_value=True):
             with self.assertRaisesRegex(RuntimeError, "not installed"):

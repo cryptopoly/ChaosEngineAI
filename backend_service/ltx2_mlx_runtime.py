@@ -433,11 +433,13 @@ class Ltx2MlxVideoEngine:
     ) -> list[str]:
         gemma_args = ["--gemma", str(gemma)] if gemma is not None else []
         # Image-to-video: --image PATH FRAME_IDX STRENGTH, repeated for the start and the end frame.
+        # The end frame is "last": since ltx-2-mlx fb838fb an index past the clip is a guide after it,
+        # no longer an error, so a computed index could silently miss the final frame.
         image_args: list[str] = []
         if config.startImagePath:
             image_args += ["--image", config.startImagePath, "0", f"{config.imageStrength:g}"]
         if config.endImagePath:
-            image_args += ["--image", config.endImagePath, str(max(1, config.numFrames - 1)), f"{config.imageStrength:g}"]
+            image_args += ["--image", config.endImagePath, "last", f"{config.imageStrength:g}"]
         return [
             str(LTX2_VENV_DIR / "bin" / "ltx-2-mlx"),
             "generate",

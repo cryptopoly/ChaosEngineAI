@@ -48,18 +48,25 @@ def image_rows(h: Any) -> tuple[str, str, dict[str, Any]]:
     rows = _rows(h, "/api/images/catalog")
     if isinstance(rows, str):
         return "fail", rows, {}
-    missing = [rid for rid in IMAGE_ROWS if rid not in rows]
+    nvidia = _nvidia(h)
+    # A CUDA-only row is hidden on a host without an NVIDIA GPU (Apple Silicon), by design.
+    hidden = [rid for rid, (_e, _m, needs_cuda) in IMAGE_ROWS.items() if needs_cuda and not nvidia and rid not in rows]
+    missing = [rid for rid in IMAGE_ROWS if rid not in rows and rid not in hidden]
     if missing:
         return "fail", f"rows not listed: {missing}", {}
     for rid, (engine, _marker, _cuda) in IMAGE_ROWS.items():
+        if rid in hidden:
+            continue
         row = rows[rid]
         if row.get("engine") != engine:
             return "fail", f"{rid} routed to {row.get('engine')!r}, expected {engine!r}", {}
         if not isinstance(row.get("estimateRef"), dict) or not row.get("estimatedGenerationSeconds"):
             return "fail", f"{rid} has no time estimate", {}
-    rendered, skipped = [], []
-    nvidia = _nvidia(h)
+    rendered: list[str] = []
+    skipped = [f"{rid}: CUDA-only row, not listed without an NVIDIA GPU" for rid in hidden]
     for rid, (_engine, marker, needs_cuda) in IMAGE_ROWS.items():
+        if rid in hidden:
+            continue
         if not rows[rid].get("availableLocally"):
             skipped.append(f"{rid}: weights not downloaded")
             continue
@@ -94,6 +101,8 @@ def video_row(h: Any) -> tuple[str, str, dict[str, Any]]:
         return "fail", rows, {}
     row = rows.get(VIDEO_ROW)
     if row is None:
+        if not _nvidia(h):
+            return "skip", f"{VIDEO_ROW} is CUDA-only and not listed without an NVIDIA GPU", {}
         return "fail", f"{VIDEO_ROW} not listed", {}
     if row.get("engine") or not row.get("cudaOnly"):
         return "fail", f"{VIDEO_ROW} should run on diffusers, NVIDIA only: engine={row.get('engine')!r}", {}

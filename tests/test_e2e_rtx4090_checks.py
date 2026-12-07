@@ -96,6 +96,16 @@ class RefusalCheckTests(unittest.TestCase):
         ready = {"families": [{"variants": [{"id": "n1", "nunchakuRepo": "x", "availableLocally": True}]}]}
         self.assertEqual(checks.nunchaku_refusal(_suite({("GET", "/api/images/catalog"): (200, ready)}))[0], "skip")
 
+    def test_no_nunchaku_row_skips_off_nvidia_and_fails_on_it(self):
+        # S-2: CUDA-only rows are hidden on Apple Silicon by design.
+        empty = {"families": []}
+        mac = _suite({("GET", "/api/images/catalog"): (200, empty),
+                      ("GET", "/api/models/memory-check"): (200, {"memoryKind": "system"})})
+        self.assertEqual(checks.nunchaku_refusal(mac)[0], "skip")
+        cuda = _suite({("GET", "/api/images/catalog"): (200, empty),
+                       ("GET", "/api/models/memory-check"): (200, {"memoryKind": "gpu"})})
+        self.assertEqual(checks.nunchaku_refusal(cuda)[0], "fail")
+
     def test_windows_install_refusal_never_calls_the_route_elsewhere(self):
         h = _suite({})
         with mock.patch.object(checks.sys, "platform", "linux"):
@@ -156,6 +166,36 @@ class StagingAndVoiceTests(unittest.TestCase):
         self.assertEqual(checks.speech_rows_carry_lanes(_suite(routes))[0], "pass")
         routes[("GET", "/api/voice/clone/models")] = (200, {"models": [{"key": "a"}]})
         self.assertEqual(checks.speech_rows_carry_lanes(_suite(routes))[0], "fail")
+
+
+
+class CudaOnlyMediaRowTests(unittest.TestCase):
+    """S-2: the FLUX 3 Klein, MOSS-Image and Kandinsky rows are CUDA-only; off NVIDIA they are not listed."""
+
+    def setUp(self):
+        from e2e_phases import new_media_rows
+
+        self.rows = new_media_rows
+
+    def _mac(self, image_variants, video_variants=()):
+        return _suite({("GET", "/api/images/catalog"): (200, {"families": [{"variants": list(image_variants)}]}),
+                       ("GET", "/api/video/catalog"): (200, {"families": [{"variants": list(video_variants)}]}),
+                       ("GET", "/api/models/memory-check"): (200, {"memoryKind": "system"})})
+
+    def test_hidden_cuda_image_rows_skip_on_a_mac(self):
+        listed = [{"id": rid, "engine": engine, "estimateRef": {"a": 1}, "estimatedGenerationSeconds": 1}
+                  for rid, (engine, _m, cuda) in self.rows.IMAGE_ROWS.items() if not cuda]
+        status, reason, _ = self.rows.image_rows(self._mac(listed))
+        self.assertEqual(status, "skip", reason)
+        self.assertIn("CUDA-only", reason)
+
+    def test_a_missing_cross_platform_row_still_fails(self):
+        status, reason, _ = self.rows.image_rows(self._mac([]))
+        self.assertEqual(status, "fail")
+        self.assertIn("leejet/flux-3-image-klein-GGUF-q8", reason)
+
+    def test_hidden_kandinsky_row_skips_on_a_mac(self):
+        self.assertEqual(self.rows.video_row(self._mac([]))[0], "skip")
 
 
 if __name__ == "__main__":

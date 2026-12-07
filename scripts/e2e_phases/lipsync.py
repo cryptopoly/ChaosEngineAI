@@ -62,6 +62,9 @@ def run(cap: Any, suite: Any):
         rows = [v for f in (data or {}).get("families", []) for v in f.get("variants", [])] if code == 200 else []
         row = next((v for v in rows if v.get("repo") == CUDA_REPO), None)
         if row is None:
+            check_code, check = api("GET", "/api/models/memory-check?weights_gb=1&context_tokens=1024")
+            if code == 200 and not (check_code == 200 and isinstance(check, dict) and check.get("memoryKind") == "gpu"):
+                return "skip", f"{CUDA_REPO} is CUDA-only and not listed without an NVIDIA GPU", {}
             return "fail", f"HTTP {code}: no {CUDA_REPO} row", {}
         block = row.get("lipSync") or {}
         if block.get("basis") != "measured" or not block.get("secondsPerShot"):

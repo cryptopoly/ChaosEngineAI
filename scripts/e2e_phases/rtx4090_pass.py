@@ -162,6 +162,9 @@ def nunchaku_refusal(h: Any) -> tuple[str, str, dict[str, Any]]:
         return "fail", f"/api/images/catalog HTTP {code}", {}
     rows = [v for f in catalog.get("families") or [] for v in f.get("variants") or [] if v.get("nunchakuRepo")]
     if not rows:
+        code, check = _call(h, "GET", "/api/models/memory-check?weights_gb=1&context_tokens=1024")
+        if not (code == 200 and isinstance(check, dict) and check.get("memoryKind") == "gpu"):
+            return "skip", "Nunchaku rows are CUDA-only and not listed without an NVIDIA GPU", {}
         return "fail", "no Nunchaku row in the image catalog", {}
     missing = [r for r in rows if not r.get("availableLocally")]
     if not missing:

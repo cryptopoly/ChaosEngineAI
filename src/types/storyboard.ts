@@ -149,6 +149,8 @@ export interface StoryboardShot {
   redo: boolean;
   /** Chosen for the final pass. */
   kept?: boolean;
+  /** A picture held on screen for `seconds` (the Editor's pictures, D0224); absent in older projects. */
+  holdStill?: boolean;
   /** In-every-shot characters this shot leaves out (absent reads as none). */
   [CAST_OUT]?: string[];
 }
@@ -507,6 +509,9 @@ export interface StoryboardProject {
   song?: StoryboardSong | null;
   /** S-M2: the freestyle board's card positions (shot or reference id to board pixels); absent in older projects. */
   board?: StoryboardBoard;
+  /** D0224: made from "Edit my own files" (opens on the Editor tab), and the project this one is a variant of. */
+  editor?: boolean;
+  variantOf?: string | null;
   shots: StoryboardShot[];
   audio: StoryboardAudioClip[];
   export: StoryboardExportSettings;
@@ -553,7 +558,7 @@ export interface StoryboardProjectPayload {
 }
 
 export type StoryboardListRow =
-  | { id: string; name: string; revision: number; shots: number; createdAt: number; error?: undefined }
+  | { id: string; name: string; revision: number; shots: number; createdAt: number; variantOf?: string | null; error?: undefined }
   | { id: string; error: string; name?: undefined; revision?: undefined; shots?: undefined; createdAt?: undefined };
 
 /** `final`: the kept shots again with the quality model, then their clips. */
@@ -675,6 +680,11 @@ export interface StoryboardOpArgs {
   clear_song: { removeClip?: boolean };
   /** S-M2: move freestyle board cards (shot or reference ids), one Undo. */
   place_cards: { positions: Record<string, StoryboardBoardPos> };
+  /** D0224: videos, pictures and sound files (paths or `upload:` handles) in one step (one Undo): a shot per video or
+   * picture (pictures held for `pictureSeconds`), music clips after the music already there. */
+  add_media: { paths: string[]; index?: number; pictureSeconds?: number };
+  /** D0224: split a shot in two at a second of its source (a picture: of its length). */
+  split_shot: { shotId: string; at: number };
   /** S-M2: a picture (path, `upload:` handle) as a new shot with that still as its take, placed on the board; one Undo. */
   board_add_shot: { still: string; title?: string; index?: number; x?: number; y?: number };
   /** S8: the direction chat's changes in one step (one Undo). */

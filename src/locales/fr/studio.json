@@ -2541,7 +2541,9 @@
       "noPreview": "pas d'aperçu",
       "stale": "{n} périmé(s)",
       "metaFormat": "{shots, plural, one {# plan} other {# plans}} · {seconds} s · {format}",
-      "zeroShotsFormat": "0 plan · {format}"
+      "zeroShotsFormat": "0 plan · {format}",
+      "variantOf": null,
+      "variant": null
     },
     "deleteBody": "{name} et toutes les prises, images fixes et sons de son dossier seront supprimés. Cette action est irréversible.",
     "deleteFailed": "Le projet n'a pas pu être supprimé.",
@@ -2592,7 +2594,8 @@
       }
     },
     "openNamed": "Ouvrir {name}",
-    "moreActionsFor": "Autres actions pour {name}"
+    "moreActionsFor": "Autres actions pour {name}",
+    "editOwn": null
   },
   "storyboard": {
     "cancel": "Annuler",
@@ -3096,7 +3099,8 @@
       "export": "Export",
       "mixer": "Mixeur",
       "overview": "Vue d'ensemble",
-      "storyboard": "Storyboard"
+      "storyboard": "Storyboard",
+      "editor": null
     },
     "tabsLabel": "Projet",
     "more": "Plus",
@@ -3189,7 +3193,9 @@
     "sets": "{name} a réglé le format sur {aspect}, {resolution}, {fps} i/s. Modifiez-les ci-dessous.",
     "sample": "Film d'exemple",
     "musicVideoMeta": "Commence par la chanson",
-    "musicVideoNote": "S'ouvre sur l'étape Chanson : ajoutez la chanson, puis découpez-la en plans. Format {aspect}, {resolution}, {fps} i/s ; modifiable ci-dessous."
+    "musicVideoNote": "S'ouvre sur l'étape Chanson : ajoutez la chanson, puis découpez-la en plans. Format {aspect}, {resolution}, {fps} i/s ; modifiable ci-dessous.",
+    "editorMeta": null,
+    "editorNote": null
   },
   "voicePicker": {
     "automatic": "Pas de voix (automatique)",
@@ -3460,5 +3466,76 @@
       "shot": "Ouvrir le plan {n}"
     },
     "title": "Prêt pour l'export ?"
+  },
+  "editor": {
+    "clip": {
+      "label": null,
+      "pictureSeconds": null,
+      "start": null,
+      "end": null,
+      "splitHint": null,
+      "split": null,
+      "comesIn": null,
+      "cut": null,
+      "crossfade": null,
+      "fadeSeconds": null,
+      "sound": null,
+      "soundLabel": null,
+      "remove": null,
+      "safe": null
+    },
+    "strip": {
+      "label": null,
+      "select": null,
+      "earlier": null,
+      "later": null
+    },
+    "addMore": null,
+    "add": null,
+    "uploading": null,
+    "adding": null,
+    "refused": null,
+    "empty": {
+      "title": null,
+      "body": null,
+      "drop": null
+    },
+    "preparing": null,
+    "playhead": null,
+    "copies": null,
+    "selectHint": null,
+    "noClips": null,
+    "music": {
+      "title": null,
+      "none": null,
+      "label": null,
+      "noFade": null,
+      "seconds": null,
+      "volume": null,
+      "volumeLabel": null,
+      "fadeIn": null,
+      "fadeOut": null,
+      "loop": null,
+      "remove": null
+    },
+    "moreSound": null,
+    "finish": {
+      "wide": null,
+      "tall": null,
+      "square": null,
+      "label": null,
+      "shape": null,
+      "export": null,
+      "exporting": null,
+      "failed": null,
+      "done": null,
+      "show": null
+    },
+    "variant": {
+      "save": null,
+      "name": null,
+      "saving": null,
+      "hint": null
+    }
   }
 }

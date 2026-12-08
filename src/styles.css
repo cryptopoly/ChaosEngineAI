@@ -14144,6 +14144,13 @@ select.music-library__select {
 .project-card {
   position: relative;
 }
+/* D0224: a variant of another project sits right after it, marked on its left edge. */
+.project-card--variant {
+  border-left: 3px solid var(--accent-storyboard);
+}
+.project-card__variant {
+  color: var(--accent);
+}
 .project-card__open {
   display: block;
   padding: 0;

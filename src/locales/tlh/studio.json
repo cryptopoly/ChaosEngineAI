@@ -2541,7 +2541,9 @@
       "noPreview": "legh nung tu'lu'be'",
       "stale": "{n} ngo'",
       "metaFormat": "{shots, plural, other {# 'ay''}} · {seconds} lup · {format}",
-      "zeroShotsFormat": "0 'ay' · {format}"
+      "zeroShotsFormat": "0 'ay' · {format}",
+      "variantOf": null,
+      "variant": null
     },
     "deleteBody": "{name} 'ej nav ghomDajDaq Hoch nID, mIllogh, wab je Qaw'lu'. choHHa'laHbe'lu'.",
     "deleteFailed": "Qu' Qaw'laHbe'lu'.",
@@ -2592,7 +2594,8 @@
       }
     },
     "openNamed": "{name} yIpoSmoH",
-    "moreActionsFor": "{name} latlh Qu'"
+    "moreActionsFor": "{name} latlh Qu'",
+    "editOwn": null
   },
   "storyboard": {
     "cancel": "yIqIl",
@@ -3096,7 +3099,8 @@
       "export": "ngeH",
       "mixer": "DuDwI'",
       "overview": "wIy",
-      "storyboard": "lut 'echlet"
+      "storyboard": "lut 'echlet",
+      "editor": null
     },
     "tabsLabel": "Qu'",
     "more": null,
@@ -3189,7 +3193,9 @@
     "sets": "chen wIvta' {name}: {aspect}, {resolution}, {fps} fps. bIngDaq Hoch DachoHlaH.",
     "sample": null,
     "musicVideoMeta": null,
-    "musicVideoNote": null
+    "musicVideoNote": null,
+    "editorMeta": null,
+    "editorNote": null
   },
   "voicePicker": {
     "automatic": "ghogh Hutlh (De'wI' wIv)",
@@ -3460,5 +3466,76 @@
       "shot": null
     },
     "title": null
+  },
+  "editor": {
+    "clip": {
+      "label": null,
+      "pictureSeconds": null,
+      "start": null,
+      "end": null,
+      "splitHint": null,
+      "split": null,
+      "comesIn": null,
+      "cut": null,
+      "crossfade": null,
+      "fadeSeconds": null,
+      "sound": null,
+      "soundLabel": null,
+      "remove": null,
+      "safe": null
+    },
+    "strip": {
+      "label": null,
+      "select": null,
+      "earlier": null,
+      "later": null
+    },
+    "addMore": null,
+    "add": null,
+    "uploading": null,
+    "adding": null,
+    "refused": null,
+    "empty": {
+      "title": null,
+      "body": null,
+      "drop": null
+    },
+    "preparing": null,
+    "playhead": null,
+    "copies": null,
+    "selectHint": null,
+    "noClips": null,
+    "music": {
+      "title": null,
+      "none": null,
+      "label": null,
+      "noFade": null,
+      "seconds": null,
+      "volume": null,
+      "volumeLabel": null,
+      "fadeIn": null,
+      "fadeOut": null,
+      "loop": null,
+      "remove": null
+    },
+    "moreSound": null,
+    "finish": {
+      "wide": null,
+      "tall": null,
+      "square": null,
+      "label": null,
+      "shape": null,
+      "export": null,
+      "exporting": null,
+      "failed": null,
+      "done": null,
+      "show": null
+    },
+    "variant": {
+      "save": null,
+      "name": null,
+      "saving": null,
+      "hint": null
+    }
   }
 }

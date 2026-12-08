@@ -119,8 +119,36 @@ export async function listStoryboardProjects(): Promise<StoryboardListRow[]> {
 export async function createStoryboardProject(
   name: string,
   defaults?: Record<string, unknown>,
+  editor = false,
 ): Promise<StoryboardProjectPayload> {
-  return await request("POST", "/api/storyboard/projects", defaults ? { name, defaults } : { name });
+  return await request("POST", "/api/storyboard/projects", { name, ...(defaults ? { defaults } : {}), ...(editor ? { editor } : {}) });
+}
+
+/** "Save as variant" (D0224): a copy of the project under `name`, sharing its media; the new project. */
+export async function saveStoryboardVariant(projectId: string, name: string): Promise<StoryboardProjectPayload> {
+  return await request("POST", `${base(projectId)}/variant`, { name }, 120000);
+}
+
+/** One shot clip's light preview copy: `none` plays the clip itself, `ready` plays `proxy`. */
+export interface StoryboardProxy {
+  state: "none" | "pending" | "running" | "ready" | "failed";
+  proxy: string | null;
+}
+
+/** The preview copy of each shot clip (project-relative path), queuing the ones still missing. */
+export async function getStoryboardProxies(projectId: string): Promise<Record<string, StoryboardProxy>> {
+  const answer = await request<{ clips: Record<string, StoryboardProxy> }>("POST", `${base(projectId)}/proxies`, undefined, 120000);
+  return answer.clips;
+}
+
+/** A video, picture or sound dropped where no file path is known; the answer's handle goes to `add_media`. */
+export async function uploadStoryboardMedia(file: Blob): Promise<{ handle: string; bytes: number }> {
+  const response = await apiFetch("/api/storyboard/uploads/media", {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream" },
+    body: file,
+  });
+  return await readResponse<{ handle: string; bytes: number }>(response);
 }
 
 export async function getStoryboardProject(projectId: string): Promise<StoryboardProjectPayload> {
@@ -144,7 +172,8 @@ export async function runStoryboardOp<K extends StoryboardOpName>(
   op: K,
   args: StoryboardOpArgs[K],
 ): Promise<StoryboardProjectPayload> {
-  return await request("POST", `${base(projectId)}/ops`, { revision, op, args }, 120000);
+  // Bringing in many big files copies, hashes and measures each one first: give that longer.
+  return await request("POST", `${base(projectId)}/ops`, { revision, op, args }, op === "add_media" ? 1_800_000 : 120000);
 }
 
 type OpWrapper<K extends StoryboardOpName> = (

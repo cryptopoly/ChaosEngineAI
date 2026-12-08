@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import type { ImageOutputArtifact, VideoOutputArtifact } from "../../types";
 import { BoardTab } from "./board/BoardTab";
 import { CastTab } from "./CastTab";
+import { EditorTab } from "./editor/EditorTab";
 import { ExportTab } from "./ExportTab";
 import type { VideoFitSource } from "./formatLogic";
 import { MixerTab } from "./mixer/MixerTab";
@@ -21,7 +22,7 @@ import { useGuide } from "./guide/useGuide";
 import { OverviewTab } from "./OverviewTab";
 import { PlanTab, type PlanChatDeps } from "./PlanTab";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
-import { isMusicVideo, setProjectName, visibleTabs, type ProjectTabId } from "./projectRoute";
+import { isMusicVideo, setProjectName, shownTab, visibleTabs, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
 import { ProjectShellHeader } from "./ProjectShellHeader";
 import { StoryboardTab } from "./StoryboardTab";
@@ -78,10 +79,12 @@ export function leaveMissingProject(state: ShellState, everLoaded: boolean): boo
   return state === "notFound" && !everLoaded;
 }
 
-export function ProjectShell({ projectId, tab, backendOnline, deps, onBack, onTab }: ProjectShellProps) {
+export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, onBack, onTab }: ProjectShellProps) {
   const { t } = useTranslation("studio");
   const story = useStoryboard(backendOnline, projectId);
   const { project, timeline } = story;
+  const tab = shownTab(project, routeTab);
+  const editorProject = Boolean(project?.editor);
   const guide = useGuide(project, backendOnline, story.guide);
   const musicVideo = isMusicVideo(projectId);
   const [focusShotId, setFocusShotId] = useState<string | null>(null);
@@ -116,8 +119,8 @@ export function ProjectShell({ projectId, tab, backendOnline, deps, onBack, onTa
   useEffect(() => {
     if (leave) onBack();
   }, [leave, onBack]);
-  const rail = state === "ready" && project && guide ? railStages(guide.stages, { musicVideo }) : null;
-  const items = navItems(rail, visibleTabs(project, tab));
+  const rail = state === "ready" && project && guide && !editorProject ? railStages(guide.stages, { musicVideo }) : null;
+  const items = navItems(rail, visibleTabs(project, tab), editorProject);
   const selected = selectedNavItem(items, tab, picked);
   const shown = rail ? shownStage(rail, selected?.kind === "stage" ? selected.rail.stage.id : null) : null;
   let body: React.ReactNode;
@@ -168,6 +171,9 @@ export function ProjectShell({ projectId, tab, backendOnline, deps, onBack, onTa
             guide={guide}
             onOpenAppTab={deps.onOpenAppTab}
           />
+        ) : null}
+        {tab === "editor" ? (
+          <EditorTab story={story} project={project} timeline={timeline} render={render} dataDirectory={deps.dataDirectory} onTab={onTab} />
         ) : null}
         {tab === "freestyle" ? <BoardTab story={story} project={project} chat={deps.chat ?? {}} onTab={onTab} /> : null}
         {tab === "mixer" ? (

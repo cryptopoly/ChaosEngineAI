@@ -15,6 +15,8 @@ export interface ProjectCardProps {
   onRename: () => void;
   onDelete: () => void;
   exporting?: boolean;
+  /** D0224: the name of the project this one is a variant of, when it is one and that project is still there. */
+  variantOfName?: string | null;
 }
 
 function emptyThumbText(t: TFunction<"studio">, state: ReturnType<typeof emptyThumbState>): string {
@@ -23,7 +25,7 @@ function emptyThumbText(t: TFunction<"studio">, state: ReturnType<typeof emptyTh
   return t("storyProjects.card.noPreview", { defaultValue: "no preview" });
 }
 
-export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, exporting }: ProjectCardProps) {
+export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, exporting, variantOfName }: ProjectCardProps) {
   const { t, i18n } = useTranslation("studio");
   const { project, timeline } = card;
   const menuLabel = t("storyProjects.moreActionsFor", { defaultValue: "More actions for {name}", name: card.name });
@@ -51,7 +53,7 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
   const format = `${d.exportPreset} · ${resolutionText(d)} · ${d.fps} fps`;
 
   return (
-    <article className="project-card" aria-label={card.name}>
+    <article className={`project-card${project.variantOf ? " project-card--variant" : ""}`} aria-label={card.name}>
       <button
         type="button"
         className="project-card__open"
@@ -88,6 +90,13 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
           ]}
         />
       </div>
+      {project.variantOf ? (
+        <p className="project-card__meta project-card__variant">
+          {variantOfName
+            ? t("storyProjects.card.variantOf", { defaultValue: "Variant of {name}", name: variantOfName })
+            : t("storyProjects.card.variant", { defaultValue: "Variant" })}
+        </p>
+      ) : null}
       <p className="project-card__meta">
         {shots === 0
           ? t("storyProjects.card.zeroShotsFormat", { defaultValue: "0 shots · {format}", format })

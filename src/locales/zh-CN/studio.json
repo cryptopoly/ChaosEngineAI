@@ -2541,7 +2541,9 @@
       "noPreview": "暂无预览",
       "stale": "{n} 个已过期",
       "metaFormat": "{shots, plural, other {# 个镜头}} · {seconds} s · {format}",
-      "zeroShotsFormat": "0 个镜头 · {format}"
+      "zeroShotsFormat": "0 个镜头 · {format}",
+      "variantOf": null,
+      "variant": null
     },
     "deleteBody": "{name} 以及其文件夹中的所有版本、静态图和声音都将被删除。此操作无法撤销。",
     "deleteFailed": "无法删除该项目。",
@@ -2592,7 +2594,8 @@
       }
     },
     "openNamed": "打开 {name}",
-    "moreActionsFor": "{name} 的更多操作"
+    "moreActionsFor": "{name} 的更多操作",
+    "editOwn": null
   },
   "storyboard": {
     "cancel": "取消",
@@ -3096,7 +3099,8 @@
       "export": "导出",
       "mixer": "混音器",
       "overview": "概览",
-      "storyboard": "故事板"
+      "storyboard": "故事板",
+      "editor": null
     },
     "tabsLabel": "项目",
     "more": "更多",
@@ -3189,7 +3193,9 @@
     "sets": "{name} 已将格式设为 {aspect}、{resolution}、{fps} fps。可在下方更改。",
     "sample": "示例影片",
     "musicVideoMeta": "从歌曲开始",
-    "musicVideoNote": "打开后进入“歌曲”阶段：先添加歌曲，再把它剪成镜头。格式 {aspect}、{resolution}、{fps} fps；可在下方更改。"
+    "musicVideoNote": "打开后进入“歌曲”阶段：先添加歌曲，再把它剪成镜头。格式 {aspect}、{resolution}、{fps} fps；可在下方更改。",
+    "editorMeta": null,
+    "editorNote": null
   },
   "voicePicker": {
     "automatic": "无声音（自动）",
@@ -3460,5 +3466,76 @@
       "shot": "打开镜头 {n}"
     },
     "title": "可以导出了吗？"
+  },
+  "editor": {
+    "clip": {
+      "label": null,
+      "pictureSeconds": null,
+      "start": null,
+      "end": null,
+      "splitHint": null,
+      "split": null,
+      "comesIn": null,
+      "cut": null,
+      "crossfade": null,
+      "fadeSeconds": null,
+      "sound": null,
+      "soundLabel": null,
+      "remove": null,
+      "safe": null
+    },
+    "strip": {
+      "label": null,
+      "select": null,
+      "earlier": null,
+      "later": null
+    },
+    "addMore": null,
+    "add": null,
+    "uploading": null,
+    "adding": null,
+    "refused": null,
+    "empty": {
+      "title": null,
+      "body": null,
+      "drop": null
+    },
+    "preparing": null,
+    "playhead": null,
+    "copies": null,
+    "selectHint": null,
+    "noClips": null,
+    "music": {
+      "title": null,
+      "none": null,
+      "label": null,
+      "noFade": null,
+      "seconds": null,
+      "volume": null,
+      "volumeLabel": null,
+      "fadeIn": null,
+      "fadeOut": null,
+      "loop": null,
+      "remove": null
+    },
+    "moreSound": null,
+    "finish": {
+      "wide": null,
+      "tall": null,
+      "square": null,
+      "label": null,
+      "shape": null,
+      "export": null,
+      "exporting": null,
+      "failed": null,
+      "done": null,
+      "show": null
+    },
+    "variant": {
+      "save": null,
+      "name": null,
+      "saving": null,
+      "hint": null
+    }
   }
 }

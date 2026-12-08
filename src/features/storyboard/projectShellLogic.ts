@@ -57,6 +57,24 @@ export function filterAndSort<T extends SortableCard>(cards: readonly T[], query
   return sorted;
 }
 
+/**
+ * D0224: each variant moved right after the project it is a variant of (when that one is in the list), keeping the
+ * variants' own order; a variant whose original is not shown stays where the sort put it.
+ */
+export function groupVariants<T extends { id: string; project?: { variantOf?: string | null } | null }>(cards: readonly T[]): T[] {
+  const shown = new Set(cards.map((card) => card.id));
+  const parentOf = (card: T) => {
+    const parent = card.project?.variantOf;
+    return parent && parent !== card.id && shown.has(parent) ? parent : null;
+  };
+  const out: T[] = [];
+  for (const card of cards) {
+    if (parentOf(card)) continue;
+    out.push(card, ...cards.filter((other) => parentOf(other) === card.id));
+  }
+  return out;
+}
+
 const SORT_KEY = "chaos.storyboard.listSort";
 
 export function readListSort(): ListSort {

@@ -16,7 +16,7 @@ import { brandOnFilm, type BrandOnFilm, type CardWhich } from "./brandCards";
 
 export type PieceMedia =
   | { kind: "clip"; clip: string; still: string | null }
-  | { kind: "still"; still: string }
+  | { kind: "still"; still: string; held?: boolean }
   | { kind: "card"; which: CardWhich; text: string }
   | { kind: "none" };
 
@@ -139,7 +139,7 @@ export function buildRoughCut(project: StoryboardProject, timeline: StoryboardTi
     const take = shot.takes.find((t) => t.id === shot.activeTake) ?? null;
     let media: PieceMedia = { kind: "none" };
     if (take?.clip && span.ready) media = { kind: "clip", clip: take.clip, still: take.still };
-    else if (take?.still) media = { kind: "still", still: take.still };
+    else if (take?.still) media = { kind: "still", still: take.still, held: Boolean(shot.holdStill) && span.ready };
     pieces.push({
       shotId: shot.id,
       index,
@@ -197,7 +197,8 @@ export function buildRoughCut(project: StoryboardProject, timeline: StoryboardTi
   const captions = captionRows(project, timeline)
     .filter((row) => row.start !== null && row.end !== null && (row.end as number) > (row.start as number))
     .map((row) => ({ start: (row.start as number) + lead, end: (row.end as number) + lead, text: row.text }));
-  const missing = pieces.filter((p) => p.media.kind !== "clip").length;
+  // A picture held on purpose (the Editor's pictures, D0224) is in the export, so it is not missing.
+  const missing = pieces.filter((p) => p.media.kind !== "clip" && !(p.media.kind === "still" && p.media.held)).length;
   const shotsEnd = lead + timeline.total;
   const all = [
     ...(brand?.title ? [cardPiece("title", brand.title.text, 0, brand.title.seconds)] : []),

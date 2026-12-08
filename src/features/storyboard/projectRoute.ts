@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-export const PROJECT_TABS = ["overview", "plan", "cast", "storyboard", "freestyle", "mixer", "export"] as const;
+export const PROJECT_TABS = ["overview", "plan", "cast", "storyboard", "editor", "freestyle", "mixer", "export"] as const;
 export type ProjectTabId = (typeof PROJECT_TABS)[number];
 
 export interface ProjectRoute {
@@ -147,6 +147,14 @@ export function boardInUse(project: { board?: { pos?: Record<string, unknown> } 
 export function visibleTabs(project: { board?: { pos?: Record<string, unknown> } } | null | undefined, tab: ProjectTabId): ProjectTabId[] {
   const showBoard = boardInUse(project) || tab === "freestyle";
   return PROJECT_TABS.filter((id) => id !== "freestyle" || showBoard);
+}
+
+/** D0224: a project made from "Edit my own files" shows only these tabs; the others open the Editor. */
+export const EDITOR_PROJECT_TABS: readonly ProjectTabId[] = ["editor", "mixer", "export"];
+
+/** The tab a project actually shows: an Editor project opens the Editor in place of a tab it does not show. */
+export function shownTab(project: { editor?: boolean } | null | undefined, tab: ProjectTabId): ProjectTabId {
+  return project?.editor && !EDITOR_PROJECT_TABS.includes(tab) ? "editor" : tab;
 }
 
 // ---- projects started as a music video (audit change 9) ----

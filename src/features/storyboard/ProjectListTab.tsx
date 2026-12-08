@@ -16,7 +16,7 @@ import { SampleProjectCard } from "./SampleProjectCard";
 import { newProjectDefaults, type VideoFitSource } from "./formatLogic";
 import { downloadProjectBundle, formatBundleBytes } from "./projectFiles";
 import { markMusicVideo } from "./projectRoute";
-import { LIST_SORTS, filterAndSort, isBundleName, readListSort, writeListSort, type ListSort } from "./projectShellLogic";
+import { LIST_SORTS, filterAndSort, groupVariants, isBundleName, readListSort, writeListSort, type ListSort } from "./projectShellLogic";
 import { templateById, templateShotArgs } from "./projectTemplates";
 import { useStoryboardProjects, type ProjectCardData } from "./useStoryboardProjects";
 
@@ -33,7 +33,7 @@ export interface ProjectListTabProps {
 export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageModels, videoModels }: ProjectListTabProps) {
   const { t, i18n } = useTranslation("studio");
   const { cards, loading, error, refresh } = useStoryboardProjects(backendOnline);
-  const [dialog, setDialog] = useState<{ mode: "create" } | { mode: "rename"; card: ProjectCardData } | null>(null);
+  const [dialog, setDialog] = useState<{ mode: "create"; template?: "editor" } | { mode: "rename"; card: ProjectCardData } | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<ProjectCardData | null>(null);
   const [working, setWorking] = useState(false);
@@ -46,7 +46,8 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
   const fileInput = useRef<HTMLInputElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const now = Date.now();
-  const shown = filterAndSort(cards, query, sort, i18n.language);
+  const shown = groupVariants(filterAndSort(cards, query, sort, i18n.language));
+  const names = new Map(cards.map((card) => [card.id, card.name]));
 
   // "/" focuses the search field, unless the user is typing somewhere.
   useEffect(() => {
@@ -61,15 +62,15 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  function openCreate() {
+  function openCreate(template?: "editor") {
     setDialogError(null);
-    setDialog({ mode: "create" });
+    setDialog({ mode: "create", template });
   }
 
   async function createProject(result: ProjectDialogResult) {
     if (templateById(result.template).sample) return (await installStoryboardSample(result.name)).project.id;
     const defaults = { ...newProjectDefaults(result.aspect, result.resolution, result.fps), imageModel: result.imageModel, videoModel: result.videoModel };
-    let payload = await createStoryboardProject(result.name, defaults);
+    let payload = await createStoryboardProject(result.name, defaults, Boolean(templateById(result.template).editor));
     const shots = templateShotArgs(templateById(result.template), (shot) => ({
       title: t(`templates.shots.${shot.key}.title`, { defaultValue: shot.title }),
       stillPrompt: t(`templates.shots.${shot.key}.prompt`, { defaultValue: shot.stillPrompt }),
@@ -174,7 +175,10 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
       <button type="button" className="secondary-button" disabled={working} onClick={() => fileInput.current?.click()}>
         {t("storyProjects.import", { defaultValue: "Import bundle" })}
       </button>
-      <button type="button" className="primary-button" onClick={openCreate}>
+      <button type="button" className="secondary-button" onClick={() => openCreate("editor")}>
+        {t("storyProjects.editOwn", { defaultValue: "Edit my own files" })}
+      </button>
+      <button type="button" className="primary-button" onClick={() => openCreate()}>
         <PlusIcon /> {t("storyProjects.new", { defaultValue: "New project" })}
       </button>
       <input
@@ -293,6 +297,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
                   <ProjectCard
                     card={card}
                     now={now}
+                    variantOfName={card.project?.variantOf ? (names.get(card.project.variantOf) ?? null) : null}
                     exporting={exportingId === card.id}
                     onOpen={() => onOpenProject(card.id)}
                     onExport={() => void exportBundle(card)}
@@ -309,6 +314,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
         <ProjectDialog
           mode={dialog.mode}
           initialName={dialog.mode === "rename" ? dialog.card.name : ""}
+          initialTemplate={dialog.mode === "create" ? dialog.template : undefined}
           busy={working}
           error={dialogError}
           fitSource={videoFit}

@@ -95,9 +95,11 @@ export function RoughCutStage({ cut, player, width, height, caption, captionLook
           return (
             <div key={piece.shotId} ref={(el) => player.registerLayer(piece.shotId, el)} className="rough-cut__layer rough-cut__layer--still">
               {url ? <img src={url} alt="" /> : null}
-              <span className="rough-cut__hold">
-                {t("board.preview.heldStill", { defaultValue: "No clip yet · still held for {seconds} s", seconds: Math.round(piece.duration * 10) / 10 })}
-              </span>
+              {piece.media.held ? null : (
+                <span className="rough-cut__hold">
+                  {t("board.preview.heldStill", { defaultValue: "No clip yet · still held for {seconds} s", seconds: Math.round(piece.duration * 10) / 10 })}
+                </span>
+              )}
             </div>
           );
         }

@@ -290,7 +290,7 @@ describe("project shell header and cast card", () => {
     );
     expect(html.match(/role="tablist"/g)).toHaveLength(1);
     // Audit change 12: the Board waits behind "More" until it has cards placed on it.
-    expect(html.match(/role="tab"/g)).toHaveLength(6);
+    expect(html.match(/role="tab"/g)).toHaveLength(7);
     expect(html).toContain('aria-haspopup="menu"');
     expect(html).toContain(">More<");
     expect(html).toMatch(/aria-selected="true"[^>]*><span class="stage-rail__name">Cast/);

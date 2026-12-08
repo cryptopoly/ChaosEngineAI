@@ -2541,7 +2541,9 @@
       "noPreview": "プレビューなし",
       "stale": "期限切れ {n} 件",
       "metaFormat": "{shots, plural, other {# ショット}} · {seconds} 秒 · {format}",
-      "zeroShotsFormat": "0 ショット · {format}"
+      "zeroShotsFormat": "0 ショット · {format}",
+      "variantOf": null,
+      "variant": null
     },
     "deleteBody": "{name} と、そのフォルダ内のすべてのテイク、静止画、サウンドが削除されます。この操作は取り消せません。",
     "deleteFailed": "プロジェクトを削除できませんでした。",
@@ -2592,7 +2594,8 @@
       }
     },
     "openNamed": "{name} を開く",
-    "moreActionsFor": "{name} のその他の操作"
+    "moreActionsFor": "{name} のその他の操作",
+    "editOwn": null
   },
   "storyboard": {
     "cancel": "キャンセル",
@@ -3096,7 +3099,8 @@
       "export": "書き出し",
       "mixer": "ミキサー",
       "overview": "概要",
-      "storyboard": "ストーリーボード"
+      "storyboard": "ストーリーボード",
+      "editor": null
     },
     "tabsLabel": "プロジェクト",
     "more": "その他",
@@ -3189,7 +3193,9 @@
     "sets": "{name} が形式を {aspect}、{resolution}、{fps} fps に設定しました。下で変更できます。",
     "sample": "サンプル映画",
     "musicVideoMeta": "曲から始める",
-    "musicVideoNote": "「曲」のステージで開きます。曲を追加して、ショットに切り分けましょう。形式は {aspect}、{resolution}、{fps} fps です。下で変更できます。"
+    "musicVideoNote": "「曲」のステージで開きます。曲を追加して、ショットに切り分けましょう。形式は {aspect}、{resolution}、{fps} fps です。下で変更できます。",
+    "editorMeta": null,
+    "editorNote": null
   },
   "voicePicker": {
     "automatic": "音声なし (自動)",
@@ -3460,5 +3466,76 @@
       "shot": "ショット {n} を開く"
     },
     "title": "書き出しの準備はできましたか？"
+  },
+  "editor": {
+    "clip": {
+      "label": null,
+      "pictureSeconds": null,
+      "start": null,
+      "end": null,
+      "splitHint": null,
+      "split": null,
+      "comesIn": null,
+      "cut": null,
+      "crossfade": null,
+      "fadeSeconds": null,
+      "sound": null,
+      "soundLabel": null,
+      "remove": null,
+      "safe": null
+    },
+    "strip": {
+      "label": null,
+      "select": null,
+      "earlier": null,
+      "later": null
+    },
+    "addMore": null,
+    "add": null,
+    "uploading": null,
+    "adding": null,
+    "refused": null,
+    "empty": {
+      "title": null,
+      "body": null,
+      "drop": null
+    },
+    "preparing": null,
+    "playhead": null,
+    "copies": null,
+    "selectHint": null,
+    "noClips": null,
+    "music": {
+      "title": null,
+      "none": null,
+      "label": null,
+      "noFade": null,
+      "seconds": null,
+      "volume": null,
+      "volumeLabel": null,
+      "fadeIn": null,
+      "fadeOut": null,
+      "loop": null,
+      "remove": null
+    },
+    "moreSound": null,
+    "finish": {
+      "wide": null,
+      "tall": null,
+      "square": null,
+      "label": null,
+      "shape": null,
+      "export": null,
+      "exporting": null,
+      "failed": null,
+      "done": null,
+      "show": null
+    },
+    "variant": {
+      "save": null,
+      "name": null,
+      "saving": null,
+      "hint": null
+    }
   }
 }

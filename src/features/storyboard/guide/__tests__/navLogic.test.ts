@@ -19,11 +19,18 @@ function rail(current: StoryboardStageId | null, statuses: Partial<Record<Storyb
 const TABS = ["overview", "plan", "cast", "storyboard", "mixer", "export"] as const;
 
 describe("the project's navigation row (D0178)", () => {
-  it("puts Overview first, the stages in order, then Cast", () => {
+  it("puts Overview first, the stages in order, then the Editor and Cast", () => {
     const items = navItems(rail("shots"), TABS);
     expect(items.map((item) => item.key)).toEqual([
-      "overview", "stage-look", "stage-shots", "stage-drafts", "stage-final", "stage-sound", "stage-check", "stage-export", "cast",
+      "overview", "stage-look", "stage-shots", "stage-drafts", "stage-final", "stage-sound", "stage-check", "stage-export", "editor", "cast",
     ]);
+  });
+
+  it("gives an Editor project (D0224) only the Editor, the Mixer and Export", () => {
+    const items = navItems(rail("shots"), TABS, true);
+    expect(items.map((item) => item.key)).toEqual(["editor", "mixer", "export"]);
+    expect(selectedNavItem(items, "editor", null)?.key).toBe("editor");
+    expect(selectedNavItem(items, "mixer", null)?.key).toBe("mixer");
   });
 
   it("keeps every tab one click away", () => {
@@ -37,7 +44,7 @@ describe("the project's navigation row (D0178)", () => {
   });
 
   it("names the tabs instead when there is no guide", () => {
-    expect(navItems(null, TABS).map((item) => item.key)).toEqual(["overview", "plan", "storyboard", "mixer", "export", "cast"]);
+    expect(navItems(null, TABS).map((item) => item.key)).toEqual(["overview", "plan", "storyboard", "mixer", "export", "editor", "cast"]);
     expect(navItems(null, TABS).every((item) => item.kind === "tab")).toBe(true);
   });
 

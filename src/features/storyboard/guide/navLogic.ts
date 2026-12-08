@@ -25,8 +25,8 @@ export type NavItem =
   | { key: string; kind: "stage"; tab: ProjectTabId; rail: RailStage }
   | { key: string; kind: "tab"; tab: ProjectTabId };
 
-/** The tabs that keep their own item: Overview first, Cast last, the Board after it. */
-const END_TABS: ReadonlySet<ProjectTabId> = new Set(["overview", "cast", "freestyle"]);
+/** The tabs that keep their own item: Overview first, the Editor and Cast last, the Board after them. */
+const END_TABS: ReadonlySet<ProjectTabId> = new Set(["overview", "editor", "cast", "freestyle"]);
 
 function tabItem(tab: ProjectTabId): NavItem {
   return { key: tab, kind: "tab", tab };
@@ -34,13 +34,16 @@ function tabItem(tab: ProjectTabId): NavItem {
 
 /**
  * The items of the row, in order. `rail` is the stage rail (null without a guide: the middle tabs show by name);
- * `tabs` is the tab list in use (`visibleTabs`), which says whether the Board shows.
+ * `tabs` is the tab list in use (`visibleTabs`), which says whether the Board shows; `editorProject` (D0224) gives
+ * the Editor project's own short row.
  */
-export function navItems(rail: RailStage[] | null, tabs: readonly ProjectTabId[]): NavItem[] {
+export function navItems(rail: RailStage[] | null, tabs: readonly ProjectTabId[], editorProject = false): NavItem[] {
+  // D0224: a project made from "Edit my own files" has no stages: the Editor, the Mixer and Export.
+  if (editorProject) return (["editor", "mixer", "export"] as const).map(tabItem);
   const middle: NavItem[] = rail
     ? rail.map((item) => ({ key: `stage-${item.stage.id}`, kind: "stage", tab: STAGE_TAB[item.stage.id], rail: item }))
     : tabs.filter((tab) => !END_TABS.has(tab)).map(tabItem);
-  return [tabItem("overview"), ...middle, tabItem("cast"), ...(tabs.includes("freestyle") ? [tabItem("freestyle")] : [])];
+  return [tabItem("overview"), ...middle, tabItem("editor"), tabItem("cast"), ...(tabs.includes("freestyle") ? [tabItem("freestyle")] : [])];
 }
 
 /**

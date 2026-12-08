@@ -2,7 +2,8 @@
  * Start-from templates for a new project (D-65): client-side data only. A template fills the format and a few
  * titled shots with an example still prompt; nothing else. Blank is the default, and "Scene / b-roll" has no
  * character at all: a cast is optional everywhere. "Music video" (audit change 9) adds no shots: the project opens
- * on the Song stage and its shots come from cutting the song. "Sample film" (S12) is different: it copies the
+ * on the Song stage and its shots come from cutting the song. "Edit my own files" (D0224) adds no shots either: it
+ * opens on the Editor, where the user brings in their own videos, pictures and music. "Sample film" (S12) is different: it copies the
  * bundled, finished four-shot film (its shots here only give the count and titles shown in the dialog).
  */
 import type { StoryboardExportPreset, StoryboardResolution } from "../../types";
@@ -16,7 +17,7 @@ export interface TemplateShot {
 }
 
 export interface ProjectTemplate {
-  id: "blank" | "musicVideo" | "ad30" | "vertical" | "story" | "broll" | "sample";
+  id: "blank" | "editor" | "musicVideo" | "ad30" | "vertical" | "story" | "broll" | "sample";
   label: string;
   aspect: StoryboardExportPreset;
   resolution: StoryboardResolution;
@@ -26,11 +27,14 @@ export interface ProjectTemplate {
   sample?: boolean;
   /** Audit change 9: the project opens on the Song stage of the stage rail; its shots come from cutting the song. */
   musicVideo?: boolean;
+  /** D0224: "Edit my own files": the project opens on the Editor tab and shows only the Editor, Mixer and Export. */
+  editor?: boolean;
 }
 
 export const PROJECT_TEMPLATES: ProjectTemplate[] = [
   { id: "blank", label: "Blank", aspect: "16:9", resolution: "720p", fps: 24, shots: [] },
   { id: "musicVideo", label: "Music video", aspect: "16:9", resolution: "720p", fps: 24, shots: [], musicVideo: true },
+  { id: "editor", label: "Edit my own files", aspect: "16:9", resolution: "1080p", fps: 30, shots: [], editor: true },
   {
     id: "ad30",
     label: "30 s ad",

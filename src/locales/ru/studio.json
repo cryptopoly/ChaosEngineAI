@@ -2541,7 +2541,9 @@
       "noPreview": "нет предпросмотра",
       "stale": "устарело: {n}",
       "metaFormat": "{shots, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}} · {seconds} с · {format}",
-      "zeroShotsFormat": "0 кадров · {format}"
+      "zeroShotsFormat": "0 кадров · {format}",
+      "variantOf": null,
+      "variant": null
     },
     "deleteBody": "{name} и все дубли, кадры-заставки и звуки в его папке будут удалены. Это нельзя отменить.",
     "deleteFailed": "Не удалось удалить проект.",
@@ -2592,7 +2594,8 @@
       }
     },
     "openNamed": "Открыть {name}",
-    "moreActionsFor": "Другие действия для {name}"
+    "moreActionsFor": "Другие действия для {name}",
+    "editOwn": null
   },
   "storyboard": {
     "cancel": "Отмена",
@@ -3096,7 +3099,8 @@
       "export": "Экспорт",
       "mixer": "Микшер",
       "overview": "Обзор",
-      "storyboard": "Раскадровка"
+      "storyboard": "Раскадровка",
+      "editor": null
     },
     "tabsLabel": "Проект",
     "more": "Ещё",
@@ -3189,7 +3193,9 @@
     "sets": "{name} задал формат {aspect}, {resolution}, {fps} к/с. Измените его ниже.",
     "sample": "Пример фильма",
     "musicVideoMeta": "Начинается с песни",
-    "musicVideoNote": "Открывается на этапе «Песня»: добавьте песню, затем нарежьте её на шоты. Формат {aspect}, {resolution}, {fps} к/с; измените его ниже."
+    "musicVideoNote": "Открывается на этапе «Песня»: добавьте песню, затем нарежьте её на шоты. Формат {aspect}, {resolution}, {fps} к/с; измените его ниже.",
+    "editorMeta": null,
+    "editorNote": null
   },
   "voicePicker": {
     "automatic": "Без голоса (автоматически)",
@@ -3460,5 +3466,76 @@
       "shot": "Открыть шот {n}"
     },
     "title": "Готово к экспорту?"
+  },
+  "editor": {
+    "clip": {
+      "label": null,
+      "pictureSeconds": null,
+      "start": null,
+      "end": null,
+      "splitHint": null,
+      "split": null,
+      "comesIn": null,
+      "cut": null,
+      "crossfade": null,
+      "fadeSeconds": null,
+      "sound": null,
+      "soundLabel": null,
+      "remove": null,
+      "safe": null
+    },
+    "strip": {
+      "label": null,
+      "select": null,
+      "earlier": null,
+      "later": null
+    },
+    "addMore": null,
+    "add": null,
+    "uploading": null,
+    "adding": null,
+    "refused": null,
+    "empty": {
+      "title": null,
+      "body": null,
+      "drop": null
+    },
+    "preparing": null,
+    "playhead": null,
+    "copies": null,
+    "selectHint": null,
+    "noClips": null,
+    "music": {
+      "title": null,
+      "none": null,
+      "label": null,
+      "noFade": null,
+      "seconds": null,
+      "volume": null,
+      "volumeLabel": null,
+      "fadeIn": null,
+      "fadeOut": null,
+      "loop": null,
+      "remove": null
+    },
+    "moreSound": null,
+    "finish": {
+      "wide": null,
+      "tall": null,
+      "square": null,
+      "label": null,
+      "shape": null,
+      "export": null,
+      "exporting": null,
+      "failed": null,
+      "done": null,
+      "show": null
+    },
+    "variant": {
+      "save": null,
+      "name": null,
+      "saving": null,
+      "hint": null
+    }
   }
 }

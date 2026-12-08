@@ -1,0 +1,325 @@
+/* The Editor tab (D0224): player and selected clip side by side, the clip strip, music and the finish row. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  min-width: 0;
+}
+.editor.is-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+.editor-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 24px;
+  border: 2px dashed var(--border-control);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+.editor-empty.is-over {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.editor-empty h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.editor-empty p {
+  margin: 0;
+  max-width: 52ch;
+}
+.editor-empty__button {
+  font-size: 1rem;
+  padding: 12px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: var(--panel-gap);
+  align-items: start;
+}
+.editor__player {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.editor__stage {
+  width: min(100%, calc(52vh * var(--cut-w) / var(--cut-h)));
+}
+.editor__transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.editor__scrub {
+  flex: 1;
+  min-width: 0;
+}
+.editor__time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-strong);
+  white-space: nowrap;
+}
+.editor__side {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel-alt);
+  padding: var(--panel-padding);
+  min-width: 0;
+}
+
+.editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.editor-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.editor-panel__head h3 {
+  margin: 0;
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.editor-panel__row {
+  display: flex;
+  gap: 10px;
+}
+.editor-panel__field {
+  flex: 1;
+  min-width: 0;
+}
+.editor-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.editor-panel__note {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.editor-strip {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 2px 8px;
+  list-style: none;
+  overflow-x: auto;
+}
+.editor-strip__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 148px;
+  border-radius: var(--radius-sm);
+}
+.editor-strip__item.is-over::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.editor-strip__fade {
+  position: absolute;
+  left: -9px;
+  top: 30px;
+  width: 8px;
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+.editor-strip__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 6px !important;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-alt);
+  color: var(--text);
+  cursor: grab;
+  text-align: left;
+}
+.editor-strip__item.is-selected .editor-strip__card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.editor-strip__thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: #000;
+  overflow: hidden;
+  color: var(--muted);
+}
+.editor-strip__thumb video,
+.editor-strip__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.editor-strip__length {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.7);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+.editor-strip__name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted-strong);
+}
+.editor-strip__name svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.editor-strip__moves {
+  display: flex;
+  gap: 4px;
+}
+.editor-strip__left {
+  transform: rotate(-90deg);
+}
+.editor-strip__right {
+  transform: rotate(-90deg);
+}
+.editor-strip__add {
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 11;
+  border-style: dashed;
+  color: var(--muted-strong);
+  cursor: pointer;
+}
+
+.editor__music {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.editor__music h3 {
+  margin: 0;
+}
+.editor-music {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.editor-music__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--success) 6%, var(--panel-alt));
+}
+.editor-music__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.editor-music__head strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.editor-music__volume {
+  flex: 1 1 160px;
+}
+.editor-music__item .editor-panel__field:not(.editor-music__volume) {
+  flex: 0 0 96px;
+}
+.editor-music__check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+}
+.editor-music__empty {
+  margin: 0;
+}
+
+.editor-finish {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: var(--panel-gap);
+  border-top: 1px solid var(--border);
+}
+.editor-finish__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.editor-finish__row .editor-panel__field {
+  flex: 0 0 180px;
+}
+.editor-finish__spacer {
+  flex: 1;
+}
+.editor-finish__variant {
+  display: flex;
+  gap: 8px;
+}
+.editor-finish__done {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.editor-finish__done p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .editor__top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -2541,7 +2541,9 @@
       "noPreview": "no preview",
       "stale": "{n} stale",
       "metaFormat": "{shots, plural, one {# shot} other {# shots}} · {seconds} s · {format}",
-      "zeroShotsFormat": "0 shots · {format}"
+      "zeroShotsFormat": "0 shots · {format}",
+      "variantOf": "Variant of {name}",
+      "variant": "Variant"
     },
     "deleteBody": "{name} and every take, still and sound in its folder will be deleted. This cannot be undone.",
     "deleteFailed": "The project could not be deleted.",
@@ -2592,7 +2594,8 @@
       }
     },
     "openNamed": "Open {name}",
-    "moreActionsFor": "More actions for {name}"
+    "moreActionsFor": "More actions for {name}",
+    "editOwn": "Edit my own files"
   },
   "storyboard": {
     "cancel": "Cancel",
@@ -3096,7 +3099,8 @@
       "export": "Export",
       "mixer": "Mixer",
       "overview": "Overview",
-      "storyboard": "Storyboard"
+      "storyboard": "Storyboard",
+      "editor": "Editor"
     },
     "tabsLabel": "Project",
     "more": "More",
@@ -3189,7 +3193,9 @@
     "sets": "{name} set the format to {aspect}, {resolution}, {fps} fps. Change any of them below.",
     "sample": "Sample film",
     "musicVideoMeta": "Starts with the song",
-    "musicVideoNote": "Opens on the Song stage: add the song, then cut it into shots. Format {aspect}, {resolution}, {fps} fps; change it below."
+    "musicVideoNote": "Opens on the Song stage: add the song, then cut it into shots. Format {aspect}, {resolution}, {fps} fps; change it below.",
+    "editorMeta": "Your videos, pictures and music",
+    "editorNote": "Opens on the Editor: add your own videos, pictures and music, trim them and export an MP4. Nothing is generated. Format {aspect}, {resolution}, {fps} fps; change it below."
   },
   "voicePicker": {
     "automatic": "No voice (automatic)",
@@ -3460,5 +3466,76 @@
       "shot": "Open shot {n}"
     },
     "title": "Ready to export?"
+  },
+  "editor": {
+    "clip": {
+      "label": "Selected clip",
+      "pictureSeconds": "Seconds on screen",
+      "start": "Starts at (s)",
+      "end": "Ends at (s)",
+      "splitHint": "Move the playhead inside this clip to split it there.",
+      "split": "Split at playhead",
+      "comesIn": "Comes in with",
+      "cut": "A cut",
+      "crossfade": "Crossfade",
+      "fadeSeconds": "Crossfade (s)",
+      "sound": "Clip's own sound: {percent}%",
+      "soundLabel": "Clip's own sound",
+      "remove": "Remove from the film",
+      "safe": "Your own file is never changed. Undo brings a removed clip back."
+    },
+    "strip": {
+      "label": "Clips in order",
+      "select": "Select {name}",
+      "earlier": "Move {name} earlier",
+      "later": "Move {name} later"
+    },
+    "addMore": "Add files",
+    "add": "Add videos, pictures and music",
+    "uploading": "Sending files: {done} of {total}",
+    "adding": "Adding your files…",
+    "refused": "Left out (not a video, picture or sound file): {names}",
+    "empty": {
+      "title": "Make a film from your own files",
+      "body": "Add your videos, pictures and a song in one go. They line up in the order you pick them; then trim, reorder and export an MP4.",
+      "drop": "Or drop files here."
+    },
+    "preparing": "Making a light preview copy…",
+    "playhead": "Playhead",
+    "copies": "{n, plural, one {Making a light preview copy of # big clip so it plays smoothly. The export uses the original.} other {Making light preview copies of # big clips so they play smoothly. The export uses the originals.}}",
+    "selectHint": "Click a clip below to trim it, split it or change how it comes in.",
+    "noClips": "Add a video or picture to start the film.",
+    "music": {
+      "title": "Music",
+      "none": "No music yet. Add an MP3, WAV, M4A or other sound file with Add files.",
+      "label": "Music",
+      "noFade": "None",
+      "seconds": "{n} s",
+      "volume": "Volume: {percent}%",
+      "volumeLabel": "Music volume",
+      "fadeIn": "Fade in",
+      "fadeOut": "Fade out",
+      "loop": "Repeat to fill the film",
+      "remove": "Remove {name}"
+    },
+    "moreSound": "More sound controls in the Mixer",
+    "finish": {
+      "wide": "Wide 16:9",
+      "tall": "Tall 9:16 (phone)",
+      "square": "Square 1:1",
+      "label": "Finish",
+      "shape": "Shape",
+      "export": "Export MP4",
+      "exporting": "Exporting your film…",
+      "failed": "The export did not finish.",
+      "done": "Exported {name}",
+      "show": "Show the file"
+    },
+    "variant": {
+      "save": "Save as variant",
+      "name": "Name of the variant",
+      "saving": "Saving…",
+      "hint": "A copy of this film to try another cut. It uses the same files, so it takes no extra space."
+    }
   }
 }

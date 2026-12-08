@@ -33,17 +33,20 @@ export interface ProjectDialogProps {
   videoModels?: ModelChoice[];
   onSubmit: (result: ProjectDialogResult) => void;
   onCancel: () => void;
+  /** The template picked when the dialog opens (default Blank). */
+  initialTemplate?: ProjectTemplate["id"];
 }
 
 export function ProjectDialog({
-  mode, initialName = "", busy, error, fitSource, imageModels = [], videoModels = [], onSubmit, onCancel,
+  mode, initialName = "", busy, error, fitSource, imageModels = [], videoModels = [], onSubmit, onCancel, initialTemplate = "blank",
 }: ProjectDialogProps) {
   const { t } = useTranslation("studio");
   const [name, setName] = useState(initialName);
-  const [template, setTemplate] = useState<ProjectTemplate["id"]>("blank");
-  const [aspect, setAspect] = useState<StoryboardExportPreset>("16:9");
-  const [resolution, setResolution] = useState<StoryboardResolution>(DEFAULT_RESOLUTION);
-  const [fps, setFps] = useState<number>(DEFAULT_FPS);
+  const start = templateById(initialTemplate);
+  const [template, setTemplate] = useState<ProjectTemplate["id"]>(start.id);
+  const [aspect, setAspect] = useState<StoryboardExportPreset>(start.id === "blank" ? "16:9" : start.aspect);
+  const [resolution, setResolution] = useState<StoryboardResolution>(start.id === "blank" ? DEFAULT_RESOLUTION : start.resolution);
+  const [fps, setFps] = useState<number>(start.id === "blank" ? DEFAULT_FPS : start.fps);
   const [imageModel, setImageModel] = useState<string | null>(null);
   const [videoModel, setVideoModel] = useState<string | null>(null);
   const trimmed = name.trim();
@@ -66,7 +69,9 @@ export function ProjectDialog({
 
   const templateLabel = (item: ProjectTemplate) => t(`templates.${item.id}`, { defaultValue: item.label });
   const templateMeta = (item: ProjectTemplate) =>
-    item.musicVideo
+    item.editor
+      ? t("templates.editorMeta", { defaultValue: "Your videos, pictures and music" })
+      : item.musicVideo
       ? t("templates.musicVideoMeta", { defaultValue: "Starts with the song" })
       : item.shots.length === 0
       ? t("templates.empty", { defaultValue: "No shots" })
@@ -132,6 +137,15 @@ export function ProjectDialog({
                       defaultValue: "Copies a finished four-shot film (16:9, 480p, 24 fps) with its stills and clips. Change anything once it is open.",
                     })}
                   </p>
+                ) : templateById(template).editor ? (
+                  <p className="muted-text" role="status">
+                    {t("templates.editorNote", {
+                      defaultValue: "Opens on the Editor: add your own videos, pictures and music, trim them and export an MP4. Nothing is generated. Format {aspect}, {resolution}, {fps} fps; change it below.",
+                      aspect,
+                      resolution: RESOLUTION_ALIAS[resolution] ?? resolution,
+                      fps,
+                    })}
+                  </p>
                 ) : templateById(template).musicVideo ? (
                   <p className="muted-text" role="status">
                     {t("templates.musicVideoNote", {
@@ -164,26 +178,28 @@ export function ProjectDialog({
                     onResolution={setResolution}
                     onFps={setFps}
                   />
-                  <Disclosure
-                    id="new-project-models"
-                    title={t("storyProjects.dialog.models", { defaultValue: "Models" })}
-                    summary={`${nameOf(imageModels, imageModel)} · ${nameOf(videoModels, videoModel)}`}
-                  >
-                    <label className="control-stack">
-                      <span className="eyebrow">{t("storyProjects.dialog.imageModel", { defaultValue: "Image model" })}</span>
-                      <select value={imageModel ?? ""} onChange={(event) => setImageModel(event.target.value || null)}>
-                        <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
-                        {imageModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
-                      </select>
-                    </label>
-                    <label className="control-stack">
-                      <span className="eyebrow">{t("storyProjects.dialog.videoModel", { defaultValue: "Video model" })}</span>
-                      <select value={videoModel ?? ""} onChange={(event) => setVideoModel(event.target.value || null)}>
-                        <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
-                        {videoModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
-                      </select>
-                    </label>
-                  </Disclosure>
+                  {templateById(template).editor ? null : (
+                    <Disclosure
+                      id="new-project-models"
+                      title={t("storyProjects.dialog.models", { defaultValue: "Models" })}
+                      summary={`${nameOf(imageModels, imageModel)} · ${nameOf(videoModels, videoModel)}`}
+                    >
+                      <label className="control-stack">
+                        <span className="eyebrow">{t("storyProjects.dialog.imageModel", { defaultValue: "Image model" })}</span>
+                        <select value={imageModel ?? ""} onChange={(event) => setImageModel(event.target.value || null)}>
+                          <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
+                          {imageModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
+                        </select>
+                      </label>
+                      <label className="control-stack">
+                        <span className="eyebrow">{t("storyProjects.dialog.videoModel", { defaultValue: "Video model" })}</span>
+                        <select value={videoModel ?? ""} onChange={(event) => setVideoModel(event.target.value || null)}>
+                          <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
+                          {videoModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
+                        </select>
+                      </label>
+                    </Disclosure>
+                  )}
                 </>
               )}
             </>

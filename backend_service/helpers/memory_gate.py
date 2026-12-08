@@ -482,14 +482,31 @@ def _macos_reclaimable_gb(total_bytes: int) -> float | None:
     return total_bytes * level / 100.0 / (1024 ** 3)
 
 
+def _worker_footprint_gb() -> float:
+    """Physical footprint of this backend's child processes (model workers and servers), in GB."""
+    try:
+        import psutil
+
+        children = psutil.Process().children(recursive=True)
+    except Exception:
+        return 0.0
+    return sum(process_footprint_bytes(child.pid) for child in children) / (1024 ** 3)
+
+
 def available_memory_gb(total_bytes: int, psutil_available_bytes: int) -> float:
     """Memory a new allocation can get without swapping, in GB.
 
     The larger of psutil's figure and the level macOS uses for its own
-    memory-pressure decisions (see ``_macos_reclaimable_gb``).
+    memory-pressure decisions (see ``_macos_reclaimable_gb``), less what the
+    model workers hold: that level barely moves when MLX loads (54.4 GB with an
+    18.8 GB worker, 55.7 GB without, while psutil fell 39.9 to 27.2), so a
+    loaded model was counted as free and then credited again.
     """
     available_gb = psutil_available_bytes / (1024 ** 3)
-    return max(available_gb, _macos_reclaimable_gb(total_bytes) or 0.0)
+    level_gb = _macos_reclaimable_gb(total_bytes)
+    if level_gb is None:
+        return available_gb
+    return max(available_gb, level_gb - _worker_footprint_gb())
 
 
 def pressure_percent_from_available(total_gb: float, available_gb: float) -> float:

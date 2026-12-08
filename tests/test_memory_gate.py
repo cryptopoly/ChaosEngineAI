@@ -414,3 +414,22 @@ class ResidentCreditOnReuseTests(unittest.TestCase):
         refusal = gate_image_generation(
             adj["available_gb"], adj["pressure_percent"], model_gb=None, reuse_resident=True)
         self.assertEqual(refusal["code"], "memory_gate_image_low_available")
+
+
+class WorkerFootprintTests(unittest.TestCase):
+    """The macOS level does not move when an MLX worker loads, so what workers hold comes off it."""
+
+    def _available(self, *, psutil_gb, level_gb, workers_gb):
+        from unittest import mock
+
+        from backend_service.helpers import memory_gate
+
+        with mock.patch.object(memory_gate, "_macos_reclaimable_gb", return_value=level_gb), \
+                mock.patch.object(memory_gate, "_worker_footprint_gb", return_value=workers_gb):
+            return memory_gate.available_memory_gb(64 * 1024 ** 3, int(psutil_gb * 1024 ** 3))
+
+    def test_a_loaded_worker_is_not_counted_as_free(self):
+        self.assertAlmostEqual(self._available(psutil_gb=27.2, level_gb=54.4, workers_gb=18.8), 35.6)
+
+    def test_never_below_what_psutil_reports(self):
+        self.assertAlmostEqual(self._available(psutil_gb=27.2, level_gb=30.0, workers_gb=18.8), 27.2)

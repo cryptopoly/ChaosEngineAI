@@ -9,6 +9,7 @@ import { ChatKeepGoing } from "./ChatKeepGoing";
 import { ChatComposerSettings } from "./ChatComposerSettings";
 import { ChatComposerThinking } from "./ChatComposerThinking";
 import "./chatComposer.css";
+import { CHAT_SONG_EXTENSIONS, isChatSong } from "../../utils/chatSongs";
 import { CHAT_IMAGE_TYPES } from "../../utils/chatImageTypes";
 import { PaperclipIcon } from "../../components/icons/ActionIcons";
 
@@ -173,6 +174,9 @@ export function ChatComposer({
   // affordances stay visible so the user isn't blocked from trying.
   const canSend = canSendNow(loadedModelRef, modelLoading, chatBusySessionId);
   const showImageAttach = !loadedModelCapabilities || loadedModelCapabilities.supportsVision;
+  const attachLabel = studioTools
+    ? t("attachments.imageOrSong", { defaultValue: "Attach image or song" })
+    : t("attachments.image", { defaultValue: "Attach image" });
   const showToolsToggle = !loadedModelCapabilities || loadedModelCapabilities.supportsTools;
   const showThinkingControl = !loadedModelCapabilities || loadedModelCapabilities.supportsReasoning;
   return (
@@ -300,24 +304,30 @@ export function ChatComposer({
       </div>
       <div className="button-row composer-button-row">
         <div className="composer-button-group composer-button-group--left">
-          {showImageAttach ? (
+          {showImageAttach || studioTools ? (
             <label
               className="secondary-button composer-attach-btn"
-              title={t("attachments.image", { defaultValue: "Attach image" })}
+              title={attachLabel}
             >
               {/* Visually hidden, not `hidden`: the input stays in the Tab order and the label shows its focus. */}
               <input
                 type="file"
-                accept={CHAT_IMAGE_TYPES.join(",")}
+                accept={[...(showImageAttach ? CHAT_IMAGE_TYPES : []), ...(studioTools ? CHAT_SONG_EXTENSIONS : [])].join(",")}
                 multiple
                 className="sr-only"
-                aria-label={t("attachments.image", { defaultValue: "Attach image" })}
+                aria-label={attachLabel}
                 onChange={(event) => {
                   const files = event.target.files;
                   if (!files) return;
+                  // Songs go the same way as dropped files: uploaded, then named in the message.
+                  if (Array.from(files).some((file) => isChatSong(file.name))) {
+                    void onChatFileDrop(files);
+                    event.target.value = "";
+                    return;
+                  }
                   for (const file of Array.from(files)) {
                     // The picker's filter is only a hint, so check the type too.
-                    if (!CHAT_IMAGE_TYPES.includes(file.type)) {
+                    if (!showImageAttach || !CHAT_IMAGE_TYPES.includes(file.type)) {
                       onSetError(t("attachments.unsupported", { defaultValue: "{name} is not a file this chat can read", name: file.name }));
                       continue;
                     }

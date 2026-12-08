@@ -72,6 +72,7 @@
   },
   "attachments": {
     "image": "Attach image",
+    "imageOrSong": "Attach image or song",
     "document": "Attach document",
     "code": "Attach code",
     "removeAttachment": "Remove attachment",

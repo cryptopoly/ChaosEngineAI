@@ -14,6 +14,7 @@ import {
   getTauriBackendInfo,
   restartManagedBackend,
   uploadSessionDocument,
+  uploadStoryboardMedia,
   updateSession,
 } from "../api";
 import {
@@ -27,6 +28,7 @@ import {
   loadedModelMatchesRuntimeProfile,
   resolveChatRuntimeProfile,
 } from "../utils/chatRuntime";
+import { isChatSong, songReference } from "../utils/chatSongs";
 import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
@@ -565,7 +567,19 @@ export function useChat(
   async function handleChatFileDrop(files: FileList) {
     if (!files?.length || !activeChat) return;
     for (const file of Array.from(files)) {
-      if (file.type.startsWith("image/")) {
+      if (isChatSong(file.name)) {
+        if (!studioTools) {
+          setError(`Switch Studio tools on to attach a song (${file.name})`);
+          continue;
+        }
+        try {
+          const { handle } = await uploadStoryboardMedia(file);
+          const line = songReference(file.name, handle);
+          setDraftMessage((draft) => (draft.trim() ? `${draft.trimEnd()}\n${line}` : line));
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Upload failed");
+        }
+      } else if (file.type.startsWith("image/")) {
         if (!CHAT_IMAGE_TYPES.includes(file.type) || workspace.runtime.loadedModel?.capabilities?.supportsVision === false) {
           setError(`The loaded model cannot read ${file.name}`);
           continue;

@@ -76,7 +76,8 @@
     "code": "Прикрепить код",
     "removeAttachment": "Удалить вложение",
     "imageTooLarge": "Изображение должно быть меньше 10 МБ",
-    "unsupported": null
+    "unsupported": null,
+    "imageOrSong": null
   },
   "modelPicker": {
     "label": "Модель",

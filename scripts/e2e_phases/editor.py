@@ -201,6 +201,21 @@ def run(cap: Any, suite: Any):
             return "fail", f"the held picture is not on screen at the end: {list(pixel[:3])}", {}
         return "pass", "", {"duration": info["duration"], "size": f"{info['width']}x{info['height']}"}
 
+    def chat_song():
+        if "shots" not in state:
+            return "skip", "no project", {}
+        song = next(base.glob("song.*"))  # what Chat does with an attached song: upload, then name the handle
+        code, data = suite._voice_http("POST", "/api/storyboard/uploads/media", body=song.read_bytes(),
+                                       content_type="application/octet-stream", timeout=60.0)
+        if code != 200:
+            return "fail", f"upload: HTTP {code} {data[:160]!r}", {}
+        handle = json.loads(data)["handle"]
+        code, body = api("POST", f"/projects/{state['id']}/song", {"revision": state["rev"], "path": handle})
+        if code != 200 or not (body["project"].get("song") or {}).get("path"):
+            return "fail", f"attach: HTTP {code} {str(body)[:200]}", {}
+        state["rev"] = body["project"]["revision"]
+        return "pass", "", {}
+
     def variant():
         if "shots" not in state:
             return "skip", "no project", {}
@@ -224,6 +239,7 @@ def run(cap: Any, suite: Any):
             ("a light preview copy for the portrait .mov", preview_copies),
             ("export MP4: length, picture and sound, the held picture at the end", export),
             ("save as variant; the source files are untouched", variant),
+            ("a song uploaded as Chat does it attaches by its handle", chat_song),
         ]:
             phase.checks.append(suite._check(name, fn))
     finally:

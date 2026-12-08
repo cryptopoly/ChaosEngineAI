@@ -76,7 +76,8 @@
     "code": "Anexar código",
     "removeAttachment": "Remover anexo",
     "imageTooLarge": "A imagem deve ter menos de 10MB",
-    "unsupported": null
+    "unsupported": null,
+    "imageOrSong": null
   },
   "modelPicker": {
     "label": "Modelo",

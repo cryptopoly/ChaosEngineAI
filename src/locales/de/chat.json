@@ -76,7 +76,8 @@
     "code": "Code anhängen",
     "removeAttachment": "Anhang entfernen",
     "imageTooLarge": "Bild muss unter 10 MB sein",
-    "unsupported": null
+    "unsupported": null,
+    "imageOrSong": null
   },
   "modelPicker": {
     "label": "Modell",

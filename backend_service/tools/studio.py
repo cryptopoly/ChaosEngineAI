@@ -98,7 +98,8 @@ STUDIO_HINT = (
     "renders; 4) call wait_for_job once for each job id: it waits until the job is done (a film can take "
     "30 minutes), then summarise; jobs run one at a time. If a call "
     "comes back 'declined', do not call it again: ask what to change. Never claim a file exists before "
-    "wait_for_job says done."
+    "wait_for_job says done. A line like [Attached song \"name\": upload:id] is the user's own song: use "
+    "storyboard_song attach with path set to upload:id, then cut_plan."
 )
 
 

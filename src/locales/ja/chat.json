@@ -76,7 +76,8 @@
     "code": "コードを添付",
     "removeAttachment": "添付を削除",
     "imageTooLarge": "画像は 10MB 以下にしてください",
-    "unsupported": null
+    "unsupported": null,
+    "imageOrSong": null
   },
   "modelPicker": {
     "label": "モデル",

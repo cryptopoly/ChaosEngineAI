@@ -76,7 +76,8 @@
     "code": "ngoq yIchel",
     "removeAttachment": "nav yIteq",
     "imageTooLarge": "10MB rav mIllogh",
-    "unsupported": null
+    "unsupported": null,
+    "imageOrSong": null
   },
   "modelPicker": {
     "label": "yab",

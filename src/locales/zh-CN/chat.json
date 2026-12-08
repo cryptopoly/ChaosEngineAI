@@ -76,7 +76,8 @@
     "code": "附加代码",
     "removeAttachment": "移除附件",
     "imageTooLarge": "图像必须小于 10MB",
-    "unsupported": null
+    "unsupported": null,
+    "imageOrSong": null
   },
   "modelPicker": {
     "label": "模型",

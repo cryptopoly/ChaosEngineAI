@@ -76,7 +76,8 @@
     "code": "Joindre du code",
     "removeAttachment": "Retirer la pièce jointe",
     "imageTooLarge": "L'image doit faire moins de 10 Mo",
-    "unsupported": null
+    "unsupported": null,
+    "imageOrSong": null
   },
   "modelPicker": {
     "label": "Modèle",

@@ -84,6 +84,14 @@ class FpsAndPlanTests(unittest.TestCase):
         self.assertEqual(pipeline._TBR.search(line).group(1), "24")
         self.assertEqual(pipeline._SAR.search(line).groups(), ("1", "1"))
 
+    def test_a_field_rate_tbr_is_not_used_as_the_frame_rate(self):
+        stderr = ("  Duration: 00:00:10.00, start: 0.000000, bitrate: 1150 kb/s\n"
+                  "  Stream #0:0[0x1e0]: Video: mpeg1video, yuv420p(tv), 384x288, 1150 kb/s, 25 fps, 50 tbr, 90k tbn\n")
+        with mock.patch.object(pipeline.subprocess, "run", return_value=mock.Mock(stderr=stderr)), \
+                mock.patch.object(pipeline, "count_video_frames", return_value=None):
+            source = pipeline.probe_source("ffmpeg", Path("film.mpg"))
+        self.assertEqual((source.fps, source.frames), ("25", 250))
+
     def test_segments(self):
         segs = pipeline.plan_segments(23, 10)
         self.assertEqual([(s["start"], s["last"]) for s in segs], [(0, False), (10, False), (20, True)])

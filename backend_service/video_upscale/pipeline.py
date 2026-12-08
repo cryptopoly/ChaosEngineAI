@@ -200,6 +200,9 @@ def _probe(exe: str, path: Path) -> tuple[SourceInfo, str]:
     # average (a 24 fps Storyboard shot reads "25.04 fps, 24 tbr"), and the fps filter makes the output constant anyway.
     tbr = _TBR.search(run.stderr)
     base = float(tbr.group(1)) if tbr and 1.0 <= float(tbr.group(1)) <= 240.0 else float(info["fps"])
+    # MPEG-1/2 reports the field rate there (50 tbr for 25 fps), which would play the film at double speed.
+    if abs(base / float(info["fps"]) - 2.0) < 0.02:
+        base = float(info["fps"])
     rate = fps_text(base)
     source = SourceInfo(width=int(info["width"]), height=int(info["height"]), fps=rate, duration=float(info["duration"]),
                         frames=max(1, round(float(info["duration"]) * fps_value(rate))), has_audio=bool(info["has_audio"]),

@@ -75,7 +75,8 @@
     "document": "ghItlh yIchel",
     "code": "ngoq yIchel",
     "removeAttachment": "nav yIteq",
-    "imageTooLarge": "10MB rav mIllogh"
+    "imageTooLarge": "10MB rav mIllogh",
+    "unsupported": null
   },
   "modelPicker": {
     "label": "yab",

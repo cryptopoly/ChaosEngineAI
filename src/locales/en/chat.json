@@ -75,7 +75,8 @@
     "document": "Attach document",
     "code": "Attach code",
     "removeAttachment": "Remove attachment",
-    "imageTooLarge": "Image must be under 10MB"
+    "imageTooLarge": "Image must be under 10MB",
+    "unsupported": "{name} is not a file this chat can read"
   },
   "modelPicker": {
     "label": "Model",

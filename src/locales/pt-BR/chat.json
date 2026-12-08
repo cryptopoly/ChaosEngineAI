@@ -75,7 +75,8 @@
     "document": "Anexar documento",
     "code": "Anexar código",
     "removeAttachment": "Remover anexo",
-    "imageTooLarge": "A imagem deve ter menos de 10MB"
+    "imageTooLarge": "A imagem deve ter menos de 10MB",
+    "unsupported": null
   },
   "modelPicker": {
     "label": "Modelo",

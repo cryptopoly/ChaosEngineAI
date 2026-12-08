@@ -75,7 +75,8 @@
     "document": "Dokument anhängen",
     "code": "Code anhängen",
     "removeAttachment": "Anhang entfernen",
-    "imageTooLarge": "Bild muss unter 10 MB sein"
+    "imageTooLarge": "Bild muss unter 10 MB sein",
+    "unsupported": null
   },
   "modelPicker": {
     "label": "Modell",

@@ -31,6 +31,10 @@ os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 guard_overlay_against_bundle()
 ensure_extras_on_sys_path()
 
+from backend_service.helpers.hub_http import ensure_ca_bundle  # noqa: E402
+
+ensure_ca_bundle()
+
 # Imported only after the guard: the extras overlay is already on sys.path in packaged builds, and a
 # half-replaced overlay copy of pydantic_core (Windows file locks during a GPU-runtime install) made
 # `from fastapi import ...` crash before the guard could move it aside.

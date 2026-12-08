@@ -75,7 +75,8 @@
     "document": "Прикрепить документ",
     "code": "Прикрепить код",
     "removeAttachment": "Удалить вложение",
-    "imageTooLarge": "Изображение должно быть меньше 10 МБ"
+    "imageTooLarge": "Изображение должно быть меньше 10 МБ",
+    "unsupported": null
   },
   "modelPicker": {
     "label": "Модель",

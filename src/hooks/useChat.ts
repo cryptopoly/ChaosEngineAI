@@ -27,6 +27,7 @@ import {
   loadedModelMatchesRuntimeProfile,
   resolveChatRuntimeProfile,
 } from "../utils/chatRuntime";
+import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
 import {
@@ -565,6 +566,10 @@ export function useChat(
     if (!files?.length || !activeChat) return;
     for (const file of Array.from(files)) {
       if (file.type.startsWith("image/")) {
+        if (!CHAT_IMAGE_TYPES.includes(file.type) || workspace.runtime.loadedModel?.capabilities?.supportsVision === false) {
+          setError(`The loaded model cannot read ${file.name}`);
+          continue;
+        }
         if (file.size > 10 * 1024 * 1024) {
           setError("Image must be under 10MB");
           continue;

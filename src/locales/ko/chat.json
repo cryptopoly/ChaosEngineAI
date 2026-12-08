@@ -75,7 +75,8 @@
     "document": "문서 첨부",
     "code": "코드 첨부",
     "removeAttachment": "첨부 파일 제거",
-    "imageTooLarge": "이미지는 10MB 미만이어야 합니다"
+    "imageTooLarge": "이미지는 10MB 미만이어야 합니다",
+    "unsupported": null
   },
   "modelPicker": {
     "label": "모델",

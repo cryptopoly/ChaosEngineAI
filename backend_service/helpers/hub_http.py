@@ -31,6 +31,26 @@ def ssl_context():
         return None
 
 
+def ensure_ca_bundle() -> None:
+    """Point ``SSL_CERT_FILE`` at certifi when Python has no CA store of its own.
+
+    Without one (python.org builds on macOS) every plain urllib call fails to
+    verify. The packaged app sets the same variable from the Tauri shell; this
+    covers a backend started any other way. Worker processes inherit it.
+    """
+    import os
+    import ssl
+
+    paths = ssl.get_default_verify_paths()
+    if os.name == "nt" or os.environ.get("SSL_CERT_FILE") or paths.cafile or paths.capath:
+        return
+    try:
+        import certifi
+    except ImportError:
+        return
+    os.environ["SSL_CERT_FILE"] = certifi.where()
+
+
 def fetch_hub_json(repo: str, filename: str, *, timeout: float = 5.0, max_bytes: int = 20_000_000) -> Any | None:
     """Parsed JSON of ``filename`` at the head of ``repo``, or None on any failure."""
     endpoint = os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")

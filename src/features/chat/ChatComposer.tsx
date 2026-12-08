@@ -9,6 +9,7 @@ import { ChatKeepGoing } from "./ChatKeepGoing";
 import { ChatComposerSettings } from "./ChatComposerSettings";
 import { ChatComposerThinking } from "./ChatComposerThinking";
 import "./chatComposer.css";
+import { CHAT_IMAGE_TYPES } from "../../utils/chatImageTypes";
 import { PaperclipIcon } from "../../components/icons/ActionIcons";
 
 /**
@@ -307,7 +308,7 @@ export function ChatComposer({
               {/* Visually hidden, not `hidden`: the input stays in the Tab order and the label shows its focus. */}
               <input
                 type="file"
-                accept="image/*"
+                accept={CHAT_IMAGE_TYPES.join(",")}
                 multiple
                 className="sr-only"
                 aria-label={t("attachments.image", { defaultValue: "Attach image" })}
@@ -315,6 +316,11 @@ export function ChatComposer({
                   const files = event.target.files;
                   if (!files) return;
                   for (const file of Array.from(files)) {
+                    // The picker's filter is only a hint, so check the type too.
+                    if (!CHAT_IMAGE_TYPES.includes(file.type)) {
+                      onSetError(t("attachments.unsupported", { defaultValue: "{name} is not a file this chat can read", name: file.name }));
+                      continue;
+                    }
                     if (file.size > 10 * 1024 * 1024) {
                       onSetError(t("attachments.imageTooLarge", { defaultValue: "Image must be under 10MB" }));
                       continue;

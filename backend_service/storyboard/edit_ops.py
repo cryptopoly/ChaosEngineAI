@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import Field
 
@@ -41,6 +42,8 @@ class AddMedia(_Args):
     paths: list[str] = Field(min_length=1, max_length=MAX_FILES)  # local paths or ``upload:`` handles, in film order
     index: int | None = Field(None, ge=0)  # where the new shots go; the end when absent
     pictureSeconds: float = Field(PICTURE_SECONDS, ge=0.5, le=60)
+    # The file names behind ``upload:`` handles (a browser upload has no path), in the same order; titles only.
+    names: list[Annotated[str, Field(max_length=255)] | None] | None = Field(None, max_length=MAX_FILES)
 
 
 class SplitShot(_Args):
@@ -79,7 +82,9 @@ def add_media(p: Project, folder: Path, a: AddMedia) -> None:
         raise OpError(f"A project holds at most {MAX_AUDIO} sound clips.")
     index = len(p.shots) if a.index is None else min(a.index, len(p.shots))
     music_at = _music_end(p)
-    for raw, kind in zip(a.paths, kinds):
+    names = list(a.names or [])
+    for i, (raw, kind) in enumerate(zip(a.paths, kinds)):
+        name = names[i] if i < len(names) and names[i] else None
         if kind == "audio":
             clip_id = new_id("a")
             rel, digest, src = _import(folder, raw, {"audio"}, f"media/audio/{clip_id}")
@@ -87,7 +92,7 @@ def add_media(p: Project, folder: Path, a: AddMedia) -> None:
             p.audio.append(AudioClip(
                 id=clip_id, kind="music", start=round(music_at, 4), gainDb=MUSIC_GAIN_DB, duck=True,
                 fadeOut=MUSIC_FADE_OUT,
-                source=AudioSource(path=rel, hash=digest, measuredSeconds=seconds, label=_title(src.name))))
+                source=AudioSource(path=rel, hash=digest, measuredSeconds=seconds, label=_title(name or src.name))))
             music_at += seconds or 0.0
             continue
         shot = Shot(id=new_id("s"), startFrom="upload", status="done")
@@ -104,7 +109,7 @@ def add_media(p: Project, folder: Path, a: AddMedia) -> None:
             take.measuredSeconds = _seconds(folder, take.clip)
             if take.measuredSeconds:
                 shot.seconds = min(60.0, max(0.5, take.measuredSeconds))
-        shot.title = _title(src.name)
+        shot.title = _title(name or src.name)
         shot.takes = [take]
         shot.activeTake = take.id
         p.shots.insert(index, shot)

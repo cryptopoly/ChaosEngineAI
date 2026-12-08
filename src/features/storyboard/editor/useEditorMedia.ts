@@ -29,10 +29,11 @@ export function useAddFiles(story: UseStoryboardResult, index: () => number | un
   storyRef.current = story;
 
   const addPaths = useCallback(
-    async (paths: string[], refused: string[] = []) => {
+    async (paths: string[], refused: string[] = [], names?: string[]) => {
       setState({ uploading: null, adding: paths.length > 0, refused, error: null });
       if (!paths.length) return false;
-      const ok = await storyRef.current.op("add_media", { paths, ...(index() !== undefined ? { index: index() } : {}) });
+      const at = index();
+      const ok = await storyRef.current.op("add_media", { paths, ...(at !== undefined ? { index: at } : {}), ...(names ? { names } : {}) });
       setState((s) => ({ ...s, adding: false }));
       return ok;
     },
@@ -63,7 +64,7 @@ export function useAddFiles(story: UseStoryboardResult, index: () => number | un
         setState((s) => ({ ...s, uploading: null, error: err instanceof Error ? err.message : String(err) }));
         return false;
       }
-      return await addPaths(handles, refused.map((f) => f.name));
+      return await addPaths(handles, refused.map((f) => f.name), usable.map((f) => f.name));
     },
     [addPaths],
   );

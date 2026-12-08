@@ -244,7 +244,7 @@ export function EditorTab({ story, project, timeline, render, dataDirectory, onT
         timeline={timeline}
         selectedId={selectedId}
         disabled={busy}
-        urlOf={player.urlOf}
+        urlOf={(rel) => player.urlOf(copies?.[rel]?.state === "ready" && copies[rel].proxy ? (copies[rel].proxy as string) : rel)}
         onSelect={select}
         onReorder={(order) => void story.op("reorder", { order })}
         onAdd={() => void pick()}

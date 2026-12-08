@@ -682,7 +682,7 @@ export interface StoryboardOpArgs {
   place_cards: { positions: Record<string, StoryboardBoardPos> };
   /** D0224: videos, pictures and sound files (paths or `upload:` handles) in one step (one Undo): a shot per video or
    * picture (pictures held for `pictureSeconds`), music clips after the music already there. */
-  add_media: { paths: string[]; index?: number; pictureSeconds?: number };
+  add_media: { paths: string[]; index?: number; pictureSeconds?: number; names?: (string | null)[] };
   /** D0224: split a shot in two at a second of its source (a picture: of its length). */
   split_shot: { shotId: string; at: number };
   /** S-M2: a picture (path, `upload:` handle) as a new shot with that still as its take, placed on the board; one Undo. */

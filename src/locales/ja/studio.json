@@ -3403,7 +3403,12 @@
       "label": "最新のアップスケール",
       "empty": "動画を選んで「アップスケールを開始」を押してください。新しい映像がここに表示されます。"
     },
-    "chooseFirst": "開始するには動画を選んでください。"
+    "chooseFirst": "開始するには動画を選んでください。",
+    "folder": {
+      "label": null,
+      "change": null,
+      "reset": null
+    }
   },
   "guide": {
     "stage": {

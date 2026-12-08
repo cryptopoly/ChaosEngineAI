@@ -3403,7 +3403,12 @@
       "label": "最新放大結果",
       "empty": "選擇一部影片並按「開始放大」，新的影片會顯示在這裡。"
     },
-    "chooseFirst": "請先選擇一部影片。"
+    "chooseFirst": "請先選擇一部影片。",
+    "folder": {
+      "label": null,
+      "change": null,
+      "reset": null
+    }
   },
   "guide": {
     "stage": {

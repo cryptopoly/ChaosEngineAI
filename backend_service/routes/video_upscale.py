@@ -87,8 +87,31 @@ def output_roots() -> list[Path]:
     return roots()
 
 
+def _folder_file() -> Path:
+    return addon.addon_dir() / "output-folder.txt"
+
+
+def chosen_output_dir() -> Path | None:
+    """The folder the user picked for upscaled films, when it still exists."""
+    try:
+        folder = Path(_folder_file().read_text(encoding="utf-8").strip())
+        return folder.resolve(strict=True) if folder.is_absolute() and folder.is_dir() else None
+    except (OSError, RuntimeError):
+        return None
+
+
+def _allowed_roots() -> list[Path]:
+    # The picked folder counts for upscales only; it is not added to the folders agents may fetch from.
+    chosen = chosen_output_dir()
+    return output_roots() + ([chosen] if chosen else [])
+
+
 def default_output_dir() -> Path:
     from backend_service.app import _current_video_outputs_dir  # noqa: PLC0415
+
+    chosen = chosen_output_dir()
+    if chosen:
+        return chosen
 
     return Path(_current_video_outputs_dir()) / "upscaled"
 
@@ -109,7 +132,7 @@ def resolve_output(raw: str | None, src: Path, model_id: str, size: tuple[int, i
         real = candidate.parent.resolve(strict=True) / candidate.name
     except (OSError, RuntimeError) as exc:
         raise UpscaleError(f"The output folder does not exist: {candidate.parent}") from exc
-    if real.is_symlink() or not any(real.is_relative_to(root) for root in output_roots()):
+    if real.is_symlink() or not any(real.is_relative_to(root) for root in _allowed_roots()):
         raise UpscaleError("The output must be inside one of the app's output folders (images, videos, music, "
                            "voice or a Storyboard project's exports).")
     if real == src:
@@ -252,7 +275,7 @@ def _finished_output(job_id: str) -> Path:
     try:
         real = raw.parent.resolve(strict=True) / raw.name
         ok = real.is_file() and not real.is_symlink() and real.suffix.lower() in OUTPUT_EXTENSIONS and any(
-            real.is_relative_to(root) for root in output_roots())
+            real.is_relative_to(root) for root in _allowed_roots())
     except (OSError, RuntimeError):
         ok = False
     if not ok:
@@ -260,10 +283,58 @@ def _finished_output(job_id: str) -> Path:
     return real
 
 
+class OutputFolderRequest(BaseModel):
+    path: str = Field("", max_length=4096)  # empty goes back to the default
+
+
+@router.get("/api/video/upscale/folder")
+def get_output_folder() -> dict[str, Any]:
+    return {"folder": str(default_output_dir()), "custom": chosen_output_dir() is not None}
+
+
+@router.post("/api/video/upscale/folder")
+def set_output_folder(body: OutputFolderRequest) -> dict[str, Any]:
+    raw = body.path.strip()
+    if raw and not (Path(raw).is_absolute() and Path(raw).is_dir()):
+        raise HTTPException(status_code=400, detail="Choose a folder that exists.")
+    _folder_file().parent.mkdir(parents=True, exist_ok=True)
+    _folder_file().write_text(raw, encoding="utf-8")
+    return get_output_folder()
+
+
+def _playable_input(job_id: str) -> Path:
+    """The job's original as the app can play it: itself, or an H.264 copy made once (MPEG, AVI, MKV and the like)."""
+    from backend_service.storyboard import ffmpeg_bin  # noqa: PLC0415
+
+    job = jobs.JOBS.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail=f"No upscale job '{job_id}'.")
+    try:
+        src = resolve_input(job.spec.input)
+        if src.suffix.lower() in (".mp4", ".m4v", ".mov", ".webm"):
+            return src
+        cache = jobs.JOBS.root() / "frames" / f"{job_id}-input.mp4"
+        if not cache.is_file():
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            part = cache.with_name(f"{job_id}-input.part.mp4")
+            run = subprocess.run([ffmpeg_bin.ffmpeg_exe(), "-hide_banner", "-nostdin", "-loglevel", "error",
+                                  "-protocol_whitelist", ffmpeg_bin.PROTOCOLS, "-i", str(src), "-c:v", "libx264",
+                                  "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-vf",
+                                  "scale=trunc(iw*sar/2)*2:trunc(ih/2)*2,setsar=1", "-c:a", "aac", "-y", str(part)],
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+            if run.returncode != 0 or not part.is_file():
+                part.unlink(missing_ok=True)
+                raise UpscaleError(f"Could not make a preview of {src.name}.", 422)
+            os.replace(part, cache)
+        return cache
+    except Exception as exc:  # noqa: BLE001 - mapped to a status, or re-raised
+        raise _http(exc) from exc
+
+
 @router.get("/api/video/upscale/jobs/{job_id}/file")
-def upscale_file(job_id: str) -> FileResponse:
-    """Stream the finished film; Starlette's ``FileResponse`` answers ``Range`` requests, so the player can seek."""
-    real = _finished_output(job_id)
+def upscale_file(job_id: str, which: Literal["input", "output"] = "output") -> FileResponse:
+    """Stream the finished film or the original; ``FileResponse`` answers ``Range`` requests, so the player can seek."""
+    real = _finished_output(job_id) if which == "output" else _playable_input(job_id)
     return FileResponse(real, media_type=_VIDEO_TYPES.get(real.suffix.lower(), "application/octet-stream"))
 
 

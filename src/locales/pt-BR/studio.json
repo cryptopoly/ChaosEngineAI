@@ -3403,7 +3403,12 @@
       "label": "Última ampliação",
       "empty": "Escolha um vídeo e pressione Começar a ampliar. O novo vídeo aparece aqui."
     },
-    "chooseFirst": "Escolha um vídeo para começar."
+    "chooseFirst": "Escolha um vídeo para começar.",
+    "folder": {
+      "label": null,
+      "change": null,
+      "reset": null
+    }
   },
   "guide": {
     "stage": {

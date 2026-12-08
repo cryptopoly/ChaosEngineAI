@@ -3403,7 +3403,12 @@
       "label": "Letzte Hochskalierung",
       "empty": "Wähle ein Video und drücke Hochskalieren starten. Der neue Film erscheint hier."
     },
-    "chooseFirst": "Wähle ein Video, um zu starten."
+    "chooseFirst": "Wähle ein Video, um zu starten.",
+    "folder": {
+      "label": null,
+      "change": null,
+      "reset": null
+    }
   },
   "guide": {
     "stage": {

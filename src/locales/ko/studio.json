@@ -3403,7 +3403,12 @@
       "label": "최근 업스케일",
       "empty": "비디오를 선택하고 업스케일 시작을 누르세요. 새 영상이 여기에 표시됩니다."
     },
-    "chooseFirst": "시작하려면 비디오를 선택하세요."
+    "chooseFirst": "시작하려면 비디오를 선택하세요.",
+    "folder": {
+      "label": null,
+      "change": null,
+      "reset": null
+    }
   },
   "guide": {
     "stage": {

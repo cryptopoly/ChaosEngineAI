@@ -3403,7 +3403,12 @@
       "label": "Dernier agrandissement",
       "empty": "Choisissez une vidéo et appuyez sur « Lancer l'agrandissement ». Le nouveau film s'affiche ici."
     },
-    "chooseFirst": "Choisissez une vidéo pour commencer."
+    "chooseFirst": "Choisissez une vidéo pour commencer.",
+    "folder": {
+      "label": null,
+      "change": null,
+      "reset": null
+    }
   },
   "guide": {
     "stage": {

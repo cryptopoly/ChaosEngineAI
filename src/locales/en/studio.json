@@ -3403,7 +3403,12 @@
       "label": "Latest upscale",
       "empty": "Choose a video and press Start upscaling. The new film shows here."
     },
-    "chooseFirst": "Choose a video to start."
+    "chooseFirst": "Choose a video to start.",
+    "folder": {
+      "label": "Save to {path}",
+      "change": "Change folder…",
+      "reset": "Use default"
+    }
   },
   "guide": {
     "stage": {

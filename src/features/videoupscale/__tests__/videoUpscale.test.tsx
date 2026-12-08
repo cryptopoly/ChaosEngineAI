@@ -254,7 +254,7 @@ describe("the job in the result area", () => {
     expect(html).not.toContain(">Cancel<");
   });
 
-  it("shows the output path with Open and Play as buttons, Show in folder and Close in the menu, when done", () => {
+  it("shows the output path with Open, Show in folder and Play as buttons, when done", () => {
     const html = area(done());
     expect(html).toContain("Saved as C:/out/videos/upscaled/tape-x-1440x1152.mp4");
     expect(html).toContain(">Open the result</button>");
@@ -262,24 +262,26 @@ describe("the job in the result area", () => {
     expect(html).toContain('aria-label="More actions"');
     expect(html).toContain("After (1440 × 1152)");
     const ids = upscaleActionIds(done(), true);
-    expect(ids).toEqual(["open", "play", "reveal", "dismiss"]);
-    const split = splitResultActions(ids.map((id) => ({ id, label: id, onSelect: noop })));
-    expect(split.menuItems.map((item) => item.id)).toEqual(["reveal", "dismiss"]);
+    expect(ids).toEqual(["open", "reveal", "play", "dismiss"]);
+    const split = splitResultActions(ids.map((id) => ({ id, label: id, onSelect: noop })), [], 3);
+    expect(split.menuItems.map((item) => item.id)).toEqual(["dismiss"]);
   });
 
   it("offers Close only for a job picked or started here, not for the newest shown by itself", () => {
-    expect(upscaleActionIds(done(), false)).toEqual(["open", "play", "reveal"]);
+    expect(upscaleActionIds(done(), false)).toEqual(["open", "reveal", "play"]);
     expect(upscaleActionIds(job(), true)).toEqual(["cancel"]);
     expect(upscaleActionIds(job({ state: "interrupted", resumable: true }), true)).toEqual(["resume", "dismiss"]);
   });
 
-  it("shows the first frames side by side, and the film once played", () => {
-    const html = area(done(), { media: { ...NO_MEDIA, inputFrameUrl: "blob:in", outputFrameUrl: "blob:out", playUrl: "blob:film" } });
-    expect(html).toContain('<img src="blob:in"');
-    expect(html).toContain('<img src="blob:out"');
-    expect(html.indexOf("blob:in")).toBeLessThan(html.indexOf("blob:out"));
-    expect(html).toContain('src="blob:film"');
-    expect(area(done())).not.toContain("<video");
+  it("plays both films side by side once loaded, in place of the first frames", () => {
+    const frames = { ...NO_MEDIA, inputFrameUrl: "blob:in", outputFrameUrl: "blob:out" };
+    const still = area(done(), { media: frames });
+    expect(still).toContain('<img src="blob:out"');
+    expect(still).not.toContain("<video");
+    const html = area(done(), { media: { ...frames, inputPlayUrl: "blob:before", playUrl: "blob:film" } });
+    expect(html.indexOf("blob:before")).toBeLessThan(html.indexOf("blob:film"));
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("Play the result");
   });
 
   it("falls back to the placeholders, with Open the result, when the backend answers 404", () => {

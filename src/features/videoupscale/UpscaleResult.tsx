@@ -1,7 +1,7 @@
 /**
  * Where the Upscale tab shows its jobs (UX declutter phase 4): the picked job, else the newest, large (progress, or
  * the before and after when done), with the buttons its state allows as the result area's actions (Cancel, Resume,
- * Open the result and Play the result first; Show in folder and Close in the menu), and the newest jobs (the backend
+ * Open the result, Show in folder, and Play the result for a long film; Close in the menu), and the newest jobs (the backend
  * keeps 20) as a strip to look at again or resume.
  */
 import type { TFunction } from "i18next";
@@ -32,15 +32,15 @@ export function stateLabel(state: VideoUpscaleState, t: TFunction<"studio">): st
 
 export type UpscaleActionId = "cancel" | "resume" | "open" | "play" | "reveal" | "dismiss";
 
-/** The result area's actions for a job, in order: the first two are buttons, the rest go in the menu. */
+/** The result area's actions for a job, in order: the first three are buttons, the rest go in the menu. */
 export function upscaleActionIds(job: Pick<VideoUpscaleJob, "state" | "resumable">, picked: boolean): UpscaleActionId[] {
   const buttons = jobButtons(job);
   const ids: Array<UpscaleActionId | false> = [
     buttons.cancel && "cancel",
     buttons.resume && "resume",
     buttons.open && "open",
-    buttons.open && "play",
     buttons.reveal && "reveal",
+    buttons.open && "play",
     buttons.dismiss && picked && "dismiss",
   ];
   return ids.filter((id): id is UpscaleActionId => id !== false);
@@ -93,7 +93,7 @@ export function UpscaleResult({
         return { id, label: t("videoUpscale.job.dismiss", { defaultValue: "Close" }), disabled: busy, onSelect: onDismiss };
     }
   };
-  const actions = job ? upscaleActionIds(job, picked).map((id) => actionFor(id, job)) : [];
+  const actions = job ? upscaleActionIds(job, picked).filter((id) => id !== "play" || !media.playUrl).map((id) => actionFor(id, job)) : [];
 
   return (
     <StudioResultArea
@@ -101,6 +101,7 @@ export function UpscaleResult({
       media={job ? <UpscaleJobView key={job.id} job={job} modelLabel={modelLabel} media={media} /> : null}
       status={actionError ? <p className="error-text">{actionError}</p> : undefined}
       actions={actions}
+      buttonLimit={3}
       recent={recent.map((item) => ({
         id: item.id,
         label: fileNameOf(item.input),

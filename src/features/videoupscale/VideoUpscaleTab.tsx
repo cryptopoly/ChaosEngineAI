@@ -21,6 +21,7 @@ import {
   type VideoUpscaleProbe,
 } from "../../api";
 import { UpscaleInstallCard } from "./UpscaleInstallCard";
+import { UpscaleOutputFolder } from "./UpscaleOutputFolder";
 import { UpscaleResult } from "./UpscaleResult";
 import { UpscaleSizeRow, sizeOffered } from "./UpscaleSizeRow";
 import { UpscaleSourceField } from "./UpscaleSourceField";
@@ -303,6 +304,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
         onInstallQuality={installs.installQuality}
         onCancelQualityInstall={installs.cancelQualityInstall}
       />
+      <UpscaleOutputFolder />
       <UpscaleSizeRow sizeChoice={sizeChoice} onSize={setSizeChoice} sourceSize={sourceSize} quality={sizeQuality} />
       <div className="control-stack">
         <label className="check-row">

@@ -249,6 +249,20 @@ export async function fetchVideoUpscaleFrameUrl(jobId: string, which: VideoUpsca
 }
 
 /** The finished film as a blob URL a ``<video>`` can play, or ``null`` on 404. */
-export async function fetchVideoUpscaleFileUrl(jobId: string): Promise<string | null> {
-  return await fetchJobMediaUrl(`/api/video/upscale/jobs/${encodeURIComponent(jobId)}/file`);
+export async function fetchVideoUpscaleFileUrl(jobId: string, which: "input" | "output" = "output"): Promise<string | null> {
+  return await fetchJobMediaUrl(`/api/video/upscale/jobs/${encodeURIComponent(jobId)}/file${which === "input" ? "?which=input" : ""}`);
+}
+
+export interface VideoUpscaleFolder {
+  folder: string;
+  custom: boolean;
+}
+
+export async function fetchVideoUpscaleFolder(): Promise<VideoUpscaleFolder> {
+  return await fetchJson<VideoUpscaleFolder>("/api/video/upscale/folder", 10000);
+}
+
+/** An empty path goes back to the default folder. */
+export async function setVideoUpscaleFolder(path: string): Promise<VideoUpscaleFolder> {
+  return await postJson<VideoUpscaleFolder>("/api/video/upscale/folder", { path }, 10000);
 }

@@ -209,14 +209,16 @@ export interface UpscaleMediaView {
   outputFrameUrl: string | null;
   /** The frames are being fetched. */
   loading: boolean;
-  /** The finished film as a playable URL, after Play the result. */
+  /** The original as a playable URL, loaded with the film. */
+  inputPlayUrl: string | null;
+  /** The finished film as a playable URL: at once for a short film, else after Play the result. */
   playUrl: string | null;
   playState: "idle" | "loading" | "missing" | "error";
   playError: string | null;
 }
 
 export const NO_MEDIA: UpscaleMediaView = {
-  inputFrameUrl: null, outputFrameUrl: null, loading: false, playUrl: null, playState: "idle", playError: null,
+  inputFrameUrl: null, outputFrameUrl: null, loading: false, inputPlayUrl: null, playUrl: null, playState: "idle", playError: null,
 };
 
 // ---------------------------------------------------------------------------

@@ -3403,7 +3403,12 @@
       "label": null,
       "empty": null
     },
-    "chooseFirst": null
+    "chooseFirst": null,
+    "folder": {
+      "label": null,
+      "change": null,
+      "reset": null
+    }
   },
   "guide": {
     "stage": {

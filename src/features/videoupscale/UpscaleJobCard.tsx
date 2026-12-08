@@ -4,6 +4,7 @@
  * first frame of the result, and the film once played. The buttons its state allows (``jobButtons``) are the result
  * area's actions (``UpscaleResult``).
  */
+import { useRef, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { VideoUpscaleJob } from "../../api/videoUpscale";
@@ -63,6 +64,16 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
   const percent = percentDone(job);
   const done = job.state === "done";
   const failed = job.state === "failed";
+  // The result's controls drive both players, so the two stay on the same moment.
+  const beforeRef = useRef<HTMLVideoElement>(null);
+  const follow = (event: SyntheticEvent<HTMLVideoElement>) => {
+    const before = beforeRef.current;
+    const after = event.currentTarget;
+    if (!before) return;
+    if (Math.abs(before.currentTime - after.currentTime) > 0.15) before.currentTime = after.currentTime;
+    if (after.paused) before.pause();
+    else void before.play().catch(() => {});
+  };
 
   return (
     <div className={`callout video-upscale-job${failed ? " error" : ""}`} data-state={job.state}>
@@ -96,7 +107,9 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
           <div className="video-upscale-compare">
             <figure>
               <figcaption>{t("videoUpscale.compare.before", { defaultValue: "Before" })}</figcaption>
-              {media.inputFrameUrl ? (
+              {media.inputPlayUrl ? (
+                <video ref={beforeRef} src={media.inputPlayUrl} muted autoPlay loop playsInline />
+              ) : media.inputFrameUrl ? (
                 <img src={media.inputFrameUrl} alt={t("videoUpscale.compare.beforeAlt", { defaultValue: "First frame of the original video" })} />
               ) : (
                 <div className="video-upscale-compare__empty muted-text">
@@ -110,7 +123,10 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
               <figcaption>
                 {t("videoUpscale.compare.after", { defaultValue: "After ({width} × {height})", width: job.width, height: job.height })}
               </figcaption>
-              {media.outputFrameUrl ? (
+              {media.playUrl ? (
+                <video src={media.playUrl} controls muted autoPlay loop playsInline
+                  onPlay={follow} onPause={follow} onSeeked={follow} onTimeUpdate={follow} />
+              ) : media.outputFrameUrl ? (
                 <img src={media.outputFrameUrl} alt={t("videoUpscale.compare.afterAlt", { defaultValue: "First frame of the upscaled video" })} />
               ) : (
                 <div className="video-upscale-compare__empty muted-text">
@@ -121,7 +137,6 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
               )}
             </figure>
           </div>
-          {media.playUrl ? <video className="video-upscale-preview" src={media.playUrl} controls autoPlay playsInline /> : null}
           {media.playState === "missing" ? (
             <p className="muted-text">
               {t("videoUpscale.compare.playMissing", {

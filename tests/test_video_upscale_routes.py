@@ -4,6 +4,7 @@ the deinterlace flag in the models route. Real ffmpeg on tiny generated clips (C
 from __future__ import annotations
 
 import dataclasses
+import subprocess
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -92,6 +93,36 @@ class FileTests(_Routes):
         elsewhere.write_bytes(b"x")
         outside = self.finished_job(output=elsewhere)
         self.assertEqual(self.client.get(f"/api/video/upscale/jobs/{outside.id}/file").status_code, 404)
+
+
+class FolderAndOriginalTests(_Routes):
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch.object(route, "_folder_file", return_value=self.root / "folder.txt")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_a_picked_folder_serves_its_films_and_reset_forgets_it(self):
+        picked = self.root / "picked"
+        picked.mkdir()
+        film = picked / "film.mp4"
+        film.write_bytes(b"x")
+        job = self.finished_job(output=film)
+        url = f"/api/video/upscale/jobs/{job.id}/file"
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.post("/api/video/upscale/folder", json={"path": "relative"}).status_code, 400)
+        self.assertTrue(self.client.post("/api/video/upscale/folder", json={"path": str(picked)}).json()["custom"])
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertFalse(self.client.post("/api/video/upscale/folder", json={"path": ""}).json()["custom"])
+
+    def test_an_mpeg_original_comes_back_as_mp4(self):
+        src = self.root / "tape.mpg"
+        subprocess.run([ffmpeg_bin.ffmpeg_exe(), "-loglevel", "error", "-f", "lavfi", "-i",
+                        "testsrc2=s=352x288:r=25:d=1", "-c:v", "mpeg2video", str(src)], check=True)
+        job = self.finished_job()
+        job.spec = dataclasses.replace(job.spec, input=str(src))
+        res = self.client.get(f"/api/video/upscale/jobs/{job.id}/file?which=input")
+        self.assertEqual((res.status_code, res.headers["content-type"]), (200, "video/mp4"))
 
 
 class FrameTests(_Routes):

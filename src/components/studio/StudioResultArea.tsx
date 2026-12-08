@@ -37,6 +37,8 @@ export interface StudioResultAreaProps {
   /** The first two become buttons; any further ones join `menu`. */
   actions?: readonly StudioResultAction[];
   menu?: readonly ActionMenuItem[];
+  /** More than two buttons, where a Studio has room. */
+  buttonLimit?: number;
   /** Progress or an error for the run in flight, shown above the result. */
   status?: ReactNode;
   recent?: readonly StudioRecentItem[];
@@ -58,10 +60,11 @@ export const RESULT_BUTTON_LIMIT = 2;
 export function splitResultActions(
   actions: readonly StudioResultAction[] = [],
   menu: readonly ActionMenuItem[] = [],
+  limit: number = RESULT_BUTTON_LIMIT,
 ): { buttons: StudioResultAction[]; menuItems: ActionMenuItem[] } {
   return {
-    buttons: actions.slice(0, RESULT_BUTTON_LIMIT),
-    menuItems: [...actions.slice(RESULT_BUTTON_LIMIT), ...menu],
+    buttons: actions.slice(0, limit),
+    menuItems: [...actions.slice(limit), ...menu],
   };
 }
 
@@ -71,6 +74,7 @@ export function StudioResultArea({
   caption,
   actions,
   menu,
+  buttonLimit,
   status,
   recent = [],
   selectedId,
@@ -81,7 +85,7 @@ export function StudioResultArea({
   emptyAction,
 }: StudioResultAreaProps) {
   const { t } = useTranslation("studio");
-  const { buttons, menuItems } = splitResultActions(actions, menu);
+  const { buttons, menuItems } = splitResultActions(actions, menu, buttonLimit);
   const hasResult = media != null && media !== false;
 
   return (

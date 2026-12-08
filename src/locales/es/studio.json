@@ -3403,7 +3403,12 @@
       "label": "Último escalado",
       "empty": "Elige un video y pulsa Iniciar escalado. El nuevo video aparece aquí."
     },
-    "chooseFirst": "Elige un video para empezar."
+    "chooseFirst": "Elige un video para empezar.",
+    "folder": {
+      "label": null,
+      "change": null,
+      "reset": null
+    }
   },
   "guide": {
     "stage": {

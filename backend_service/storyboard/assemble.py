@@ -160,6 +160,12 @@ def _codec_args(plan: RenderPlan) -> list[str]:
     return ffmpeg_bin.h264_args(plan.preview, width=plan.width, height=plan.height, fps=plan.fps)
 
 
+# Every intermediate is already the film's size, rate and yuv420p, but their colour tags differ (a JPEG decodes as
+# full range): a run of cuts joined by copy changes those tags midway, and rebuilding the filter graph there ended a
+# following crossfade at that point, losing the rest of the film. Keep the graph; its format filter converts.
+_NO_REINIT = ("-reinit_filter", "0")
+
+
 def _inp(path: str, *pre: str) -> list[str]:
     return ["-protocol_whitelist", ffmpeg_bin.PROTOCOLS, *pre, "-i", path]
 
@@ -584,7 +590,7 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
             if len(members) == 1:
                 return _inp(names[members[0]])
             listing = script(f"group{g}.txt", concat_list([names[i] for i in members]))
-            return _inp(listing, "-f", "concat", "-safe", "1")
+            return _inp(listing, *_NO_REINIT, "-f", "concat", "-safe", "1")
 
         if len(groups) == 1:
             film_input = group_input(0, groups[0])
@@ -606,7 +612,7 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
                 [timing.starts[m[0]] for m in groups], plan.fps)
             args: list[str] = []
             for name in group_files:
-                args += _inp(name)
+                args += _inp(name, *_NO_REINIT)
             joined_v, joined_a, joined = (work / f"{run_id}-join{part}.mov" for part in ("v", "a", ""))
             scratch += [joined_v, joined_a, joined]
             _run([*args, _filter_script_flag(), script("xfade-v.txt", video_graph), "-map", "[vout]",

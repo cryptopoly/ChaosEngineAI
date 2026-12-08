@@ -69,6 +69,12 @@ class AddMediaTests(StoreCase):
         p = self.op(p, "add_media", paths=[str(png(self.src / ("x" * 120 + ".png")))])
         self.assertEqual(len(p.shots[0].title), 80)
 
+    def test_names_title_uploads(self):
+        p = self.new()
+        a, b = png(self.src / "a.png"), png(self.src / "b.png")
+        p = self.op(p, "add_media", paths=[str(a), str(b)], names=["Beach day.jpg", None])
+        self.assertEqual([s.title for s in p.shots], ["Beach day", "b"])
+
 
 class HeldPictureTimelineTests(StoreCase):
     def test_picture_is_ready_and_lasts_its_seconds(self):
@@ -206,6 +212,31 @@ class RealEditorRenderTests(StoreCase):
                                 "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                                capture_output=True, check=True).stdout
         self.assertGreater(frame[1], 120)
+        self.assertLess(frame[0], 80)
+
+    def test_crossfade_after_a_jpeg_keeps_the_rest_of_the_film(self):
+        # A JPEG decodes as full-range yuvj420p, so its intermediate differs from a clip's; when it ends a run of cuts
+        # before a crossfade, the join must not stop the picture there (the film once lost every shot after it).
+        first = self._make("a.mp4", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=24:d=1", "-c:v", "libx264",
+                           "-pix_fmt", "yuv420p")
+        pic = self._make("red.jpg", "-f", "lavfi", "-i", "color=c=red:s=320x240:d=1", "-frames:v", "1")
+        last = self._make("b.mp4", "-f", "lavfi", "-i", "color=c=blue:s=320x180:r=24:d=1", "-c:v", "libx264",
+                          "-pix_fmt", "yuv420p")
+        p = self.store.create("Join", {"width": 320, "height": 180, "fps": 24}, editor=True)
+        p = self.op(p, "add_media", paths=[str(first), str(pic), str(last)], pictureSeconds=1.5)
+        p = self.op(p, "edit_shot", shotId=p.shots[2].id, transition={"type": "crossfade", "seconds": 0.5})
+        from backend_service.storyboard.assemble import render
+        from backend_service.storyboard.render_plan import RenderPlan
+
+        result = render(RenderPlan.from_dict(build_render_plan(p, preview=True, folder=self.folder(p))))
+        counted = subprocess.run([_ffmpeg(), "-v", "error", "-i", result.path, "-map", "0:v", "-f", "framemd5", "-"],
+                                 capture_output=True, text=True, check=True).stdout
+        frames = sum(1 for line in counted.splitlines() if line and not line.startswith("#"))
+        self.assertEqual(frames, 72)  # 1 s + 1.5 s + 1 s - 0.5 s crossfade at 24 fps
+        frame = subprocess.run([_ffmpeg(), "-v", "error", "-sseof", "-0.2", "-i", result.path, "-frames:v", "1",
+                                "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                               capture_output=True, check=True).stdout
+        self.assertGreater(frame[2], 150)  # the last clip (blue) is there
         self.assertLess(frame[0], 80)
 
     def test_preview_copy_of_a_mov(self):

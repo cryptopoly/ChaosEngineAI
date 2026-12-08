@@ -84,6 +84,7 @@ def shot_cache_key(shot: ShotInput, plan: RenderPlan) -> str:
     payload = json.dumps([
         ENGINE_VERSION, shot.hash, plan.width, plan.height, plan.fps, plan.preview, shot.trim_in,
         shot.trim_out, shot.speed, "-inf" if shot.native_sound_db == -math.inf else shot.native_sound_db,
+        *(["still"] if shot.still else []),  # only for held pictures, so the clips' cached files keep their names
     ], separators=(",", ":"))
     return hashlib.sha256(payload.encode()).hexdigest()
 

@@ -247,6 +247,9 @@ class Shot(_Model):
     nativeSoundDb: float = Field(0.0, ge=-60, le=12)
     redo: bool = False  # marked for the next batch
     kept: bool = False  # chosen for the final pass (S6)
+    # A picture shown for ``seconds`` in the film (the Editor's "Add files"): ready with a still and no clip, and the
+    # export holds the still on screen for that long instead of leaving the shot out.
+    holdStill: bool = False
 
     def take(self, take_id: str | None) -> Take | None:
         return next((t for t in self.takes if t.id == take_id), None) if take_id else None
@@ -471,6 +474,10 @@ class Project(_Model):
     planChat: list[PlanMessage] = Field(default_factory=list, max_length=MAX_PLAN_CHAT)  # not undoable
     song: Song | None = None  # the song a music video is cut to (S-M1)
     board: Board = Field(default_factory=Board)  # freestyle board card positions (S-M2)
+    # The Editor (D0224): a project made from "Edit my own files" opens on the Editor tab. A variant is a copy of
+    # another project (``variantOf``, that project's id) under a name of its own ("Fast cut"), sharing its media files.
+    editor: bool = False
+    variantOf: Annotated[str, Field(pattern=PROJECT_ID_RE.pattern)] | None = None
     shots: list[Shot] = Field(default_factory=list, max_length=MAX_SHOTS)
     audio: list[AudioClip] = Field(default_factory=list, max_length=MAX_AUDIO)
     export: ExportSettings = Field(default_factory=ExportSettings)

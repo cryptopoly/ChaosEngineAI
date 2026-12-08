@@ -22,7 +22,7 @@ from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import check_rel_path
 
 IMAGE_EXTS = frozenset({".png", ".jpg", ".jpeg", ".webp"})
-VIDEO_EXTS = frozenset({".mp4", ".mov", ".m4v", ".webm"})
+VIDEO_EXTS = frozenset({".mp4", ".mov", ".m4v", ".webm", ".mkv"})
 AUDIO_EXTS = frozenset({".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg"})
 MAX_MEDIA_BYTES = 8 * 1024**3
 

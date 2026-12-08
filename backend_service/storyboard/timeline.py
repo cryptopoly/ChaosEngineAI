@@ -68,12 +68,20 @@ class Timeline:
         return out
 
 
+def holds_still(shot: Shot) -> bool:
+    """A picture shown for the shot's seconds (``Shot.holdStill``): its active take has a still and no clip."""
+    take = shot.active()
+    return shot.holdStill and take is not None and bool(take.still) and not take.clip
+
+
 def shot_ready(shot: Shot) -> bool:
     take = shot.active()
-    return take is not None and bool(take.clip) and shot.status != "missing"
+    return take is not None and (bool(take.clip) or holds_still(shot)) and shot.status != "missing"
 
 
 def _source_seconds(shot: Shot) -> tuple[float, bool]:
+    if holds_still(shot):
+        return float(shot.seconds), True  # a held picture lasts exactly its seconds
     take = shot.active()
     if take is not None and take.measuredSeconds:
         return float(take.measuredSeconds), True
@@ -97,8 +105,10 @@ def compute_timeline(project: Project, ready_only: bool = False) -> Timeline:
             timeline.problems.append(f"shot {shot.id} has no playable clip and is left out")
             continue
         length, measured = _source_seconds(shot)
-        source_in = min(shot.trimIn, length)
-        if shot.trimOut is not None:
+        source_in = 0.0 if holds_still(shot) else min(shot.trimIn, length)
+        if holds_still(shot):
+            source_out = length  # a picture has no in and out points: its seconds set its length
+        elif shot.trimOut is not None:
             source_out = min(shot.trimOut, length)
         elif measured and _made(shot):
             source_out = min(shot.seconds, length)  # a made clip covers the shot and is cut back to it (FU-210)
@@ -225,11 +235,14 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
     width, height = output_size(project, preview)
     shots: list[dict[str, Any]] = []
     for span in timeline.shots:
-        take = project.shot(span.id).active()  # type: ignore[union-attr]
+        shot = project.shot(span.id)
+        take = shot.active()  # type: ignore[union-attr]
+        still = holds_still(shot)  # type: ignore[arg-type]
         shots.append({
             "id": span.id,
-            "video": str(inside(folder, take.clip)),  # type: ignore[union-attr, arg-type]
-            "hash": take.hashes.get("clip", ""),  # type: ignore[union-attr]
+            "video": str(inside(folder, take.still if still else take.clip)),  # type: ignore[union-attr, arg-type]
+            "hash": take.hashes.get("still" if still else "clip", ""),  # type: ignore[union-attr]
+            **({"still": True} if still else {}),
             "trim_in": round(span.source_in, 4),
             "trim_out": round(span.source_out, 4),
             "speed": project.shot(span.id).speed,  # type: ignore[union-attr]

@@ -439,6 +439,29 @@ def _render_card(card: CardInput, which: str, plan: RenderPlan, work: Path, run_
     return name, frames, True
 
 
+def _still_info(shot: Any) -> dict[str, Any]:
+    """What ``probe`` says of a clip, for a held picture: as long as it is held, no sound of its own."""
+    return {"duration": float(shot.trim_out), "has_audio": False, "has_video": True}
+
+
+def _upright_still(path: str, work: Path, run_id: str, scratch: list[Path]) -> str:
+    """The picture turned the way its EXIF orientation says (phone photos), as a scratch PNG; the picture itself
+    when it needs no turn or cannot be read here. The user's file is never changed (it may be a hard link to it)."""
+    try:
+        from PIL import Image, ImageOps  # lazy: only for a held picture
+
+        with Image.open(path) as img:
+            if img.getexif().get(0x0112, 1) in (None, 1):
+                return path
+            upright = ImageOps.exif_transpose(img)
+            target = work / f"{run_id}-upright-{len(scratch)}.png"
+            upright.save(target, format="PNG")
+    except Exception:  # noqa: BLE001 - ffmpeg reads the picture as it is
+        return path
+    scratch.append(target)
+    return str(target)
+
+
 def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
            cancel_event: threading.Event | None = None, shot_upscaler: ShotUpscaler | None = None) -> RenderResult:
     plan = plan.validate()
@@ -481,7 +504,7 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
 
     try:
         # Stage 1: per-shot intermediates.
-        infos = [ffmpeg_bin.probe(s.video) for s in plan.shots]
+        infos = [_still_info(s) if s.still else ffmpeg_bin.probe(s.video) for s in plan.shots]
         spans = []
         for shot, info in zip(plan.shots, infos):
             if not info["has_video"]:
@@ -506,7 +529,11 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
                                                                  src_in, src_out))
             tmp = work / f"{run_id}-{name}"
             scratch.append(tmp)
-            _run([*_inp(shot.video), _filter_script_flag(), graph, "-map", "[v]", "-map", "[a]",
+            source = _inp(shot.video)
+            if shot.still:  # a picture, looped at the film's rate for as long as it is held
+                source = _inp(_upright_still(shot.video, work, run_id, scratch), "-loop", "1", "-framerate",
+                              str(plan.fps), "-t", _f(src_out))
+            _run([*source, _filter_script_flag(), graph, "-map", "[v]", "-map", "[a]",
                   *_codec_args(plan), "-c:a", "pcm_s16le", "-map_metadata", "-1", "-f", "mov",
                   tmp.name], cwd=work, expected_s=frames / plan.fps, report=report,
                  cancel_event=cancel_event)

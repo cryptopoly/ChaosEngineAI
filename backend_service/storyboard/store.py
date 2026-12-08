@@ -366,7 +366,7 @@ class ProjectStore:
                 rows.append({"id": entry.name, "error": str(exc)})
                 continue
             rows.append({"id": project.id, "name": project.name, "revision": project.revision,
-                         "shots": len(project.shots), "createdAt": project.createdAt})
+                         "shots": len(project.shots), "createdAt": project.createdAt, "variantOf": project.variantOf})
         return rows
 
     def load(self, project_id: str) -> Project:
@@ -406,10 +406,11 @@ class ProjectStore:
         return changed
 
     # ---- write ----
-    def create(self, name: str, defaults: dict[str, Any] | None = None) -> Project:
+    def create(self, name: str, defaults: dict[str, Any] | None = None, editor: bool = False) -> Project:
         self.root.mkdir(parents=True, exist_ok=True)
         project_id = new_project_id()
-        project = Project(id=project_id, name=name, createdAt=time.time(), defaults=Defaults(**(defaults or {})))
+        project = Project(id=project_id, name=name, createdAt=time.time(), defaults=Defaults(**(defaults or {})),
+                          editor=editor)
         folder = self.folder(project_id)
         for sub in ("media/audio", "cache", "history", "exports"):
             (folder / sub).mkdir(parents=True, exist_ok=True)

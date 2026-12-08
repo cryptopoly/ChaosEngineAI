@@ -32,6 +32,7 @@ class _Body(BaseModel):
 class CreateProject(_Body):
     name: Line = Field(min_length=1)
     defaults: dict[str, Any] | None = None
+    editor: bool = False  # made from "Edit my own files": opens on the Editor tab (D0224)
 
 
 class OpRequest(_Body):
@@ -215,7 +216,7 @@ def list_projects() -> dict[str, Any]:
 
 @router.post("/api/storyboard/projects")
 def create_project(body: CreateProject) -> dict[str, Any]:
-    return _payload(_guard(get_store().create, body.name, body.defaults))
+    return _payload(_guard(get_store().create, body.name, body.defaults, body.editor))
 
 
 @router.get("/api/storyboard/projects/{project_id}")
@@ -555,11 +556,20 @@ async def upload_picture(request: Request) -> dict[str, Any]:
 
 # ---- files ----
 def project_file(project_id: str, rel: str) -> Path:
-    """A file inside one project (``media/...`` or ``exports/<name>``), or 404."""
+    """A file inside one project (``media/...``, ``exports/<name>`` or an Editor preview copy), or 404."""
     from backend_service.storyboard.media import MediaError, inside
+    from backend_service.storyboard.proxy import PROXY_DIR, PROXY_NAME_RE
 
     folder = _guard(get_store().folder, project_id)
     try:
+        if rel.startswith(f"{PROXY_DIR}/"):
+            name = rel[len(PROXY_DIR) + 1:]
+            if not PROXY_NAME_RE.match(name):
+                raise MediaError("bad preview copy name")
+            real = (folder / PROXY_DIR / name).resolve(strict=True)
+            if not real.is_relative_to(folder.resolve()) or not real.is_file():
+                raise MediaError("outside")
+            return real
         if rel.startswith("exports/"):
             name = rel[len("exports/"):]
             if not _EXPORT_NAME_RE.match(name):

@@ -685,6 +685,12 @@ from backend_service.storyboard.board_ops import BOARD_FILE_ARGS, BOARD_OPS  # n
 OPS.update(BOARD_OPS)
 _FILE_ARGS.update(BOARD_FILE_ARGS)
 
+# The Editor ops (D0224) live in edit_ops, registered the same way.
+from backend_service.storyboard.edit_ops import EDIT_FILE_ARGS, EDIT_OPS  # noqa: E402
+
+OPS.update(EDIT_OPS)
+_FILE_ARGS.update(EDIT_FILE_ARGS)
+
 
 def parse_args(op: str, args: dict[str, Any]) -> Any:
     if op not in OPS:

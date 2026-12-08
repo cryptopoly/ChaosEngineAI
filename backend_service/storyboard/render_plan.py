@@ -152,6 +152,13 @@ class Transition:
         return {"type": self.type, "seconds": self.seconds}
 
 
+def _still(data: dict[str, Any], trim_out: Any, where: str) -> bool:
+    still = _bool(data.get("still", False), f"{where}.still")
+    if still and trim_out is None:
+        raise _fail(f"{where}.trim_out", "a held picture needs its length (trim_out)")
+    return still
+
+
 @dataclass
 class ShotInput:
     id: str
@@ -162,6 +169,7 @@ class ShotInput:
     speed: float = 1.0
     native_sound_db: float = 0.0
     transition_in: Transition = field(default_factory=Transition)
+    still: bool = False  # ``video`` is a picture held from trim_in to trim_out (the Editor's pictures)
 
     @classmethod
     def from_dict(cls, data: Any, where: str = "shot") -> "ShotInput":
@@ -179,6 +187,7 @@ class ShotInput:
             speed=_num(data.get("speed", 1.0), f"{where}.speed", lo=0.25, hi=4.0),
             native_sound_db=_gain_db(data.get("native_sound_db", 0.0), f"{where}.native_sound_db"),
             transition_in=Transition.from_dict(data.get("transition_in"), f"{where}.transition_in"),
+            still=_still(data, trim_out, where),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -187,6 +196,7 @@ class ShotInput:
             "trim_out": self.trim_out, "speed": self.speed,
             "native_sound_db": "-inf" if self.native_sound_db == -math.inf else self.native_sound_db,
             "transition_in": self.transition_in.to_dict(),
+            **({"still": True} if self.still else {}),
         }
 
 

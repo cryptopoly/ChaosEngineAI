@@ -4176,6 +4176,11 @@ from e2e_phases import disk_cleanup as _disk_cleanup  # noqa: E402
 # Settings > Disk clean-up (/api/cleanup): list, hostile ids, a real delete that touches only what is listed and ticked; in process on a throwaway home.
 PHASES[_disk_cleanup.PHASE_KEY] = lambda cap: _disk_cleanup.run(cap, sys.modules[__name__])
 
+from e2e_phases import editor as _editor  # noqa: E402
+
+# The Editor (D0224): own clips, a picture and a song added in one step, split, crossfade, music, preview copy, MP4 export, variant.
+PHASES[_editor.PHASE_KEY] = lambda cap: _editor.run(cap, sys.modules[__name__])
+
 from e2e_phases import image_cpu_guard as _image_cpu_guard  # noqa: E402
 
 # A CPU image load that cannot fit in RAM is refused with a clear message (any host, with or without CUDA).

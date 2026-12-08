@@ -198,7 +198,14 @@ def probe_capabilities() -> Capability:
         cap.splash_available = bool((system.get("splash") or {}).get("available"))
         cap.dflash_supported_models = dflash_info.get("supportedModels") or []
 
-    rc, runtime, _ = _cli_json("runtime", timeout=30.0)
+    # Until the first probe finishes, the backend answers with a placeholder that reports no drafting support.
+    deadline = time.monotonic() + 90
+    while True:
+        rc, runtime, _ = _cli_json("runtime", timeout=30.0)
+        probing = rc == 0 and isinstance(runtime, dict) and (runtime.get("nativeBackends") or {}).get("probing")
+        if not probing or time.monotonic() > deadline:
+            break
+        time.sleep(1.0)
     if rc == 0 and isinstance(runtime, dict):
         native = runtime.get("nativeBackends") or {}
         cap.mlx_usable = bool(native.get("mlxUsable"))
@@ -1733,7 +1740,7 @@ def phase_1(cap: Capability) -> PhaseResult:
         ("GGUF MTP speculative", _on_llama_cpp(_gguf_mtp)),
         ("GGUF speculative lane (sidecar / ngram-mod)", _on_llama_cpp(_gguf_spec_lane)),
         ("Qwen3.8-27B DFlash 2 drafter (GGUF sidecar)", _qwen38_dflash2),
-        ("GGUF baked-in MTP head + draft acceptance", _gguf_mtp_baked_acceptance),
+        ("GGUF baked-in MTP head + draft acceptance", _on_llama_cpp(_gguf_mtp_baked_acceptance)),
         ("GGUF native q8_0 KV cache", _gguf_native_q8_kv),
         ("GGUF Nemotron 3.5 Bolt + pinned DFlash drafter", _bolt_drafter),
         ("GGUF Inkling 2 Mini, looped layers + mmproj (FU-540)", _inkling2_mini),

@@ -92,9 +92,30 @@ try {
         "-DBUILD_SHARED_LIBS=OFF"
     )
     $forceNoCuda = $env:CHAOSENGINE_LLAMA_TURBO_NO_CUDA -eq "1"
-    $hasCuda = -not $forceNoCuda -and (Get-Command nvcc -ErrorAction SilentlyContinue)
+    $nvcc = Get-Command nvcc -ErrorAction SilentlyContinue
+    if (-not $nvcc -and -not $forceNoCuda) {
+        # nvcc not on this process's PATH (an app started before the toolkit was installed): try CUDA_PATH,
+        # then the newest toolkit under the default install folder.
+        $candidates = @()
+        if ($env:CUDA_PATH) { $candidates += (Join-Path $env:CUDA_PATH "bin") }
+        $toolkitRoot = Join-Path $env:ProgramFiles "NVIDIA GPU Computing Toolkit\CUDA"
+        if (Test-Path $toolkitRoot) {
+            $candidates += Get-ChildItem $toolkitRoot -Directory |
+                Sort-Object { [version]($_.Name -replace '^v', '') } -Descending |
+                ForEach-Object { Join-Path $_.FullName "bin" }
+        }
+        foreach ($dir in $candidates) {
+            if (Test-Path (Join-Path $dir "nvcc.exe")) {
+                $env:PATH = "$dir;$env:PATH"
+                if (-not $env:CUDA_PATH) { $env:CUDA_PATH = Split-Path $dir -Parent }
+                $nvcc = Get-Command nvcc -ErrorAction SilentlyContinue
+                break
+            }
+        }
+    }
+    $hasCuda = -not $forceNoCuda -and $nvcc
     if ($hasCuda) {
-        Write-Host "==> CUDA detected (nvcc on PATH); enabling GGML_CUDA"
+        Write-Host "==> CUDA detected ($($nvcc.Source)); enabling GGML_CUDA"
         $cmakeFlags += "-DGGML_CUDA=ON"
     } else {
         Write-Host "==> CUDA not detected (or disabled); building CPU-only"

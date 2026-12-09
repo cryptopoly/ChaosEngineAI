@@ -7,6 +7,8 @@ export interface StrategyInstallLogStep {
   command: string;
   status: "running" | "success" | "failed";
   output: string;
+  /** While a background install runs: seconds since it started and the script's current step. */
+  progress?: { elapsedSeconds: number; step: string | null };
 }
 
 export interface StrategyInstallLog {

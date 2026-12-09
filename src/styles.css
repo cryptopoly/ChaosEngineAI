@@ -5940,6 +5940,9 @@ input[type="checkbox"]:disabled {
 
 .strategy-install-terminal {
   width: 100%;
+  /* Long output lines scroll inside the terminal; they must not widen the strategy cards and the form. */
+  min-width: 0;
+  contain: inline-size;
   margin-top: 8px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 6px;
@@ -5988,6 +5991,17 @@ input[type="checkbox"]:disabled {
 
 .strategy-install-terminal-summary span:first-child {
   flex: 1;
+}
+
+.strategy-install-terminal-progress {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-secondary, #8b949e);
 }
 
 .strategy-install-terminal-status {

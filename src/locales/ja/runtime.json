@@ -255,7 +255,9 @@
     "title": "{label} インストールターミナル",
     "startedAt": "開始: {time}",
     "collapsedHint": "デフォルトでは折りたたまれています。インストールを試みた後に開くと、失敗の内容を確認できます。",
-    "finishedAt": "終了: {time}"
+    "finishedAt": "終了: {time}",
+    "waitingForOutput": null,
+    "currentStep": null
   },
   "strategyCard": {
     "turboMissingTooltip": "llama-server-turbo バイナリが必要ですが、インストールされていません。",

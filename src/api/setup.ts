@@ -34,6 +34,65 @@ export async function installSystemPackage(packageName: string): Promise<Install
   return await postJson<InstallResult>("/api/setup/install-system-package", { package: packageName }, 660000);
 }
 
+/** A system-package install (llama.cpp, llama-server-turbo, LongLive) running in the background. */
+export interface SystemInstallJob {
+  package: string;
+  status: "idle" | "running" | "success" | "failed" | "cancelled";
+  ok: boolean;
+  done: boolean;
+  /** The newest ``==>`` line the build script printed. */
+  step: string | null;
+  /** stdout and stderr merged, newest 4000 lines. */
+  output: string;
+  lineCount: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+  elapsedSeconds: number;
+  returncode: number | null;
+}
+
+export async function startSystemInstall(packageName: string): Promise<SystemInstallJob> {
+  return await postJson<SystemInstallJob>("/api/setup/system-install/start", { package: packageName }, 30000);
+}
+
+export async function getSystemInstallStatus(packageName: string): Promise<SystemInstallJob> {
+  return await fetchJson<SystemInstallJob>(
+    `/api/setup/system-install/status?package=${encodeURIComponent(packageName)}`,
+    10000,
+  );
+}
+
+export async function cancelSystemInstall(packageName: string): Promise<SystemInstallJob> {
+  return await postJson<SystemInstallJob>("/api/setup/system-install/cancel", { package: packageName }, 30000);
+}
+
+/**
+ * Start a system-package install and poll it until it ends, handing each status to ``onProgress`` (the install
+ * terminal shows the output as it comes). No overall time limit: a CUDA build of llama-server-turbo takes well
+ * over 10 minutes. A few failed polls in a row (backend restarting) end it as failed.
+ */
+export async function runSystemInstall(
+  packageName: string,
+  onProgress: (job: SystemInstallJob) => void,
+  { intervalMs = 1000, sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)), maxPollErrors = 30 } = {},
+): Promise<SystemInstallJob> {
+  let job = await startSystemInstall(packageName);
+  onProgress(job);
+  let errors = 0;
+  while (!job.done) {
+    await sleep(intervalMs);
+    try {
+      job = await getSystemInstallStatus(packageName);
+      errors = 0;
+      onProgress(job);
+    } catch (err) {
+      errors += 1;
+      if (errors >= maxPollErrors) throw err;
+    }
+  }
+  return job;
+}
+
 // ---------------------------------------------------------------------------
 // CUDA torch install
 // ---------------------------------------------------------------------------

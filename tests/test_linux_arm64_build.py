@@ -69,7 +69,8 @@ class LlamaBuildScriptTests(unittest.TestCase):
         self.assertIn("-DGGML_METAL=ON", text)
         self.assertIn("-DGGML_CUDA=ON", text)
         self.assertLess(text.index("-DGGML_METAL=ON"), text.index("-DGGML_CUDA=ON"))
-        self.assertIn("command -v nvcc", text)
+        # nvcc found on PATH or in CUDA_HOME / CUDA_PATH / /usr/local/cuda* (scripts/lib/cuda-toolkit.sh)
+        self.assertIn("chaosengine_pick_cuda", text)
 
 
 

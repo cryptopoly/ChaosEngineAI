@@ -47,7 +47,9 @@ class InstallLaunchTests(unittest.TestCase):
         for name in ("ltx2.py", "mflux.py", "mtplx.py", "tensorfold.py", "_install_helpers.py"):
             self.assertIn("with_homebrew_path(", (root / name).read_text(encoding="utf-8"), name)
         init = (root / "__init__.py").read_text(encoding="utf-8")
-        self.assertEqual(init.count("env=with_homebrew_path()"), 2)
+        self.assertEqual(init.count("env=with_homebrew_path()"), 1)
+        # system-package installs (brew, the llama-server-turbo build) run through the background job module
+        self.assertIn("with_homebrew_path()", (root / "system_install.py").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -9,8 +9,9 @@ import {
   stopManagedBackend,
   updateSettings,
   installPipPackage,
-  installSystemPackage,
+  runSystemInstall,
 } from "../api";
+import type { SystemInstallJob } from "../api";
 import { emptyWorkspace, emptyLaunchPreferences, emptyPreview } from "../defaults";
 import {
   settingsDraftFromWorkspace,
@@ -141,6 +142,25 @@ export function useSettings(
           ...existing,
           steps: existing.steps.map((step) =>
             step.id === stepId ? { ...step, status, output } : step,
+          ),
+        },
+      };
+    });
+  }
+
+  /** A running step's output so far, with the elapsed time and the script's current step. */
+  function updateInstallLogStep(strategyId: string, stepId: string, job: SystemInstallJob) {
+    setInstallLogs((current) => {
+      const existing = current[strategyId];
+      if (!existing) return current;
+      return {
+        ...current,
+        [strategyId]: {
+          ...existing,
+          steps: existing.steps.map((step) =>
+            step.id === stepId
+              ? { ...step, output: job.output, progress: { elapsedSeconds: job.elapsedSeconds, step: job.step } }
+              : step,
           ),
         },
       };
@@ -537,7 +557,9 @@ export function useSettings(
       if (needsTurboBinary) {
         if (buildTurbo) {
           addInstallLogStep(strategyId, "llama-server-turbo", "Build llama-server-turbo", "./scripts/build-llama-turbo.sh");
-          const turboResult = await installSystemPackage("llama-server-turbo");
+          // Runs in the background and streams: a CUDA build takes well over 10 minutes.
+          const turboResult = await runSystemInstall("llama-server-turbo", (job) =>
+            updateInstallLogStep(strategyId, "llama-server-turbo", job));
           finishInstallLogStep(
             strategyId,
             "llama-server-turbo",
@@ -584,7 +606,7 @@ export function useSettings(
     setInstallingPackage(packageName);
     setError(null);
     try {
-      const result = await installSystemPackage(packageName);
+      const result = await runSystemInstall(packageName, () => undefined);
       if (result.ok) {
         await refreshWorkspace(activeChatId || undefined);
       } else {

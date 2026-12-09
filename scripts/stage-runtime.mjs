@@ -49,6 +49,7 @@ const BUNDLED_INSTALL_SCRIPTS = [
   "install-tensorfold.sh",
   "build-llama-turbo.sh",
   "build-llama-turbo.ps1",
+  "lib/cuda-toolkit.sh",
   "lib/windows-msvc-cuda.ps1",
 ];
 

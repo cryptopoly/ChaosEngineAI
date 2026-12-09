@@ -255,7 +255,9 @@
     "title": "Terminal d'installation de {label}",
     "startedAt": "Démarré {time}",
     "collapsedHint": "Replié par défaut. Ouvrez-le après une tentative d'installation pour examiner les échecs.",
-    "finishedAt": "Terminé {time}"
+    "finishedAt": "Terminé {time}",
+    "waitingForOutput": null,
+    "currentStep": null
   },
   "strategyCard": {
     "turboMissingTooltip": "Nécessite le binaire llama-server-turbo, qui n'est pas installé.",

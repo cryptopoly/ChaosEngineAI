@@ -12,6 +12,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/cuda-toolkit.sh
+source "$SCRIPT_DIR/lib/cuda-toolkit.sh"
 # Keep in step with SDCPP_REF in build-sdcpp.sh (tests/test_check_upstreams.py checks they match).
 SDCPP_REF="${SDCPP_REF:-4e1f8e1ff73a15e4fb40bbc8af42483440f5ab5c}"
 SDCPP_DIR="${SDCPP_DIR:-/tmp/stable-diffusion.cpp}"
@@ -64,7 +66,8 @@ case "$(uname -s)" in
     CMAKE_FLAGS+=(-DSD_METAL=ON)
     ;;
   Linux)
-    if command -v nvcc &>/dev/null; then
+    chaosengine_pick_cuda
+    if [[ "$CHAOSENGINE_CUDA" == "1" ]]; then
       CMAKE_FLAGS+=(-DSD_CUDA=ON)
     fi
     ;;

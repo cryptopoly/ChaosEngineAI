@@ -19,6 +19,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/cuda-toolkit.sh
+source "$SCRIPT_DIR/lib/cuda-toolkit.sh"
 SDCPP_REPO="https://github.com/leejet/stable-diffusion.cpp.git"
 # Pinned commit (no longer floating ``master``). b3319c0 = master-1158 (2026-11-30), moved from 3b12781
 # (master-1122) with no flag removed. Since 3b12781 the CLI runs through upstream's Diffusion Graph Language
@@ -83,7 +85,8 @@ case "$(uname -s)" in
     CMAKE_FLAGS+=(-DSD_METAL=ON)
     ;;
   Linux)
-    if command -v nvcc &>/dev/null; then
+    chaosengine_pick_cuda
+    if [[ "$CHAOSENGINE_CUDA" == "1" ]]; then
       CMAKE_FLAGS+=(-DSD_CUDA=ON)
     fi
     ;;

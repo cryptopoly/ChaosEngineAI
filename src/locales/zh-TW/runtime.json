@@ -255,7 +255,9 @@
     "title": "{label} 安裝終端機",
     "startedAt": "開始於 {time}",
     "collapsedHint": "預設為摺疊。嘗試安裝後展開，可查看失敗原因。",
-    "finishedAt": "結束於 {time}"
+    "finishedAt": "結束於 {time}",
+    "waitingForOutput": null,
+    "currentStep": null
   },
   "strategyCard": {
     "turboMissingTooltip": "需要 llama-server-turbo 執行檔，但尚未安裝。",

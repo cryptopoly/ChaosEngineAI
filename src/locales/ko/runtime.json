@@ -255,7 +255,9 @@
     "title": "{label} 설치 터미널",
     "startedAt": "시작: {time}",
     "collapsedHint": "기본적으로 접혀 있습니다. 설치를 시도한 뒤 열어 실패 원인을 확인하세요.",
-    "finishedAt": "종료: {time}"
+    "finishedAt": "종료: {time}",
+    "waitingForOutput": null,
+    "currentStep": null
   },
   "strategyCard": {
     "turboMissingTooltip": "llama-server-turbo 바이너리가 필요하지만 설치되어 있지 않습니다.",

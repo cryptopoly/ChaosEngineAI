@@ -255,7 +255,9 @@
     "title": "Терминал установки {label}",
     "startedAt": "Начато: {time}",
     "collapsedHint": "По умолчанию свёрнуто. Откройте после попытки установки, чтобы изучить сбои.",
-    "finishedAt": "Завершено: {time}"
+    "finishedAt": "Завершено: {time}",
+    "waitingForOutput": null,
+    "currentStep": null
   },
   "strategyCard": {
     "turboMissingTooltip": "Требуется бинарный файл llama-server-turbo, который не установлен.",

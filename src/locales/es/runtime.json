@@ -255,7 +255,9 @@
     "title": "Terminal de instalación de {label}",
     "startedAt": "Iniciado {time}",
     "collapsedHint": "Contraído por defecto. Ábrelo tras un intento de instalación para revisar los fallos.",
-    "finishedAt": "Finalizado {time}"
+    "finishedAt": "Finalizado {time}",
+    "waitingForOutput": null,
+    "currentStep": null
   },
   "strategyCard": {
     "turboMissingTooltip": "Requiere el binario llama-server-turbo, que no está instalado.",

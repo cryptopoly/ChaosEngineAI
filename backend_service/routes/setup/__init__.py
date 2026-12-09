@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from backend_service.helpers.homebrew_path import with_homebrew_path
 from backend_service.i18n import localized_detail
 
+from backend_service.routes.setup import system_install
 from backend_service.routes.setup._gpu_pins import constraint_flags, pinned_names
 from backend_service.routes.setup._install_helpers import (
     _CUDA_TORCH_INDEXES,
@@ -379,54 +380,78 @@ def install_pip_package(request: Request, body: InstallPackageRequest) -> dict[s
     return {"ok": ok, "output": output, "capabilities": caps}
 
 
-@router.post("/api/setup/install-system-package")
-def install_system_package(request: Request, body: InstallPackageRequest) -> dict[str, Any]:
-    """Install a whitelisted system package (e.g. llama.cpp via brew)."""
+def _system_install_command(request: Request, package: str) -> list[str]:
     state = request.app.state.chaosengine
-    python_executable = state.runtime.capabilities.pythonExecutable
-    cmd_template = _installable_system_packages(python_executable).get(body.package)
-    if cmd_template is None:
+    cmd = _installable_system_packages(state.runtime.capabilities.pythonExecutable).get(package)
+    if cmd is None:
         raise HTTPException(
             status_code=400,
             detail=localized_detail(
                 request,
-                f"System package '{body.package}' is not in the allowed install list.",
+                f"System package '{package}' is not in the allowed install list.",
             ),
         )
+    return cmd
 
-    state.add_log("server", "info", f"Installing system package: {' '.join(cmd_template)}")
-    try:
-        # A Finder-opened Mac app has no Homebrew on PATH: ``brew`` and the turbo builder's cmake (D0156).
-        result = subprocess.run(cmd_template, capture_output=True, text=True, timeout=600, env=with_homebrew_path())
-        output = (result.stdout + "\n" + result.stderr).strip()
-        ok = result.returncode == 0
-    except FileNotFoundError:
-        # The generic "install Homebrew" hint only makes sense when the
-        # command actually starts with ``brew``; Windows LongLive installs
-        # used to hit this branch and get a nonsense macOS error.
-        missing = cmd_template[0]
-        if missing == "brew":
-            output = f"'{missing}' is not installed. Install Homebrew first: https://brew.sh"
-        else:
-            output = (
-                f"'{missing}' is not available on PATH. "
-                "Check that the backend runtime was staged correctly and retry."
-            )
-        ok = False
-    except subprocess.TimeoutExpired:
-        output = "Installation timed out after 10 minutes."
-        ok = False
-    except OSError as exc:
-        output = str(exc)
-        ok = False
 
-    state.runtime.refresh_capabilities(force=True)
-    caps = state.runtime.capabilities.to_dict()
-    state.add_log(
-        "server", "info" if ok else "error",
-        f"System install {body.package}: {'succeeded' if ok else 'failed'}",
-    )
-    return {"ok": ok, "output": output, "capabilities": caps}
+def _start_system_install(request: Request, package: str) -> system_install.SystemInstallJob:
+    """Start (or join) the background install of a whitelisted system package (``system_install``)."""
+    state = request.app.state.chaosengine
+    cmd = _system_install_command(request, package)
+    running = system_install.get_job(package)
+    if running is None or running.status != "running":
+        state.add_log("server", "info", f"Installing system package: {' '.join(cmd)}")
+
+    def finished(job: system_install.SystemInstallJob) -> None:
+        state.runtime.refresh_capabilities(force=True)
+        state.add_log(
+            "server", "info" if job.status == "success" else "error",
+            f"System install {package}: {'succeeded' if job.status == 'success' else job.status}",
+        )
+
+    return system_install.start_job(package, cmd, on_finish=finished)
+
+
+@router.post("/api/setup/install-system-package")
+def install_system_package(request: Request, body: InstallPackageRequest) -> dict[str, Any]:
+    """Install a whitelisted system package (e.g. llama.cpp via brew) and wait for it.
+
+    Runs the same background job as ``system-install/start`` (no time limit: a CUDA build of llama-server-turbo
+    takes well over 10 minutes); the UI uses start + status to show the output live.
+    """
+    job = _start_system_install(request, body.package)
+    job.done.wait()
+    state = request.app.state.chaosengine
+    return {"ok": job.status == "success", "output": job.output(), "capabilities": state.runtime.capabilities.to_dict()}
+
+
+@router.post("/api/setup/system-install/start")
+def start_system_install(request: Request, body: InstallPackageRequest) -> dict[str, Any]:
+    """Start a system-package install in the background; poll ``system-install/status`` for its output."""
+    return _start_system_install(request, body.package).to_dict()
+
+
+@router.get("/api/setup/system-install/status")
+def system_install_status(request: Request, package: str) -> dict[str, Any]:
+    """The newest install job of ``package``: status, current step, elapsed time and the output so far."""
+    _system_install_command(request, package)
+    job = system_install.get_job(package)
+    if job is None:
+        return {"package": package, "status": "idle", "ok": False, "done": True, "step": None, "output": "",
+                "lineCount": 0, "startedAt": None, "finishedAt": None, "elapsedSeconds": 0, "returncode": None,
+                "command": []}
+    payload = job.to_dict()
+    if job.done.is_set():
+        payload["capabilities"] = request.app.state.chaosengine.runtime.capabilities.to_dict()
+    return payload
+
+
+@router.post("/api/setup/system-install/cancel")
+def cancel_system_install(request: Request, body: InstallPackageRequest) -> dict[str, Any]:
+    """Stop a running system-package install (its whole process group)."""
+    _system_install_command(request, body.package)
+    job = system_install.cancel_job(body.package)
+    return job.to_dict() if job is not None else {"package": body.package, "status": "idle", "done": True}
 
 
 @router.post("/api/setup/refresh-capabilities")

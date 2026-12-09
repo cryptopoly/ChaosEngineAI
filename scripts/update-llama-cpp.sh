@@ -18,6 +18,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/cuda-toolkit.sh
+source "$SCRIPT_DIR/lib/cuda-toolkit.sh"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 LLAMA_DIR="${LLAMA_CPP_DIR:-$(cd "$REPO_ROOT/.." && pwd)/llama.cpp}"
 
@@ -61,11 +63,14 @@ CMAKE_ARGS=(-DCMAKE_BUILD_TYPE=Release)
 if [[ "$(uname -s)" == "Darwin" ]]; then
   echo "==> configure (Metal ON)"
   CMAKE_ARGS+=(-DGGML_METAL=ON)
-elif command -v nvcc >/dev/null 2>&1; then
-  echo "==> configure (CUDA ON)"
-  CMAKE_ARGS+=(-DGGML_CUDA=ON)
 else
-  echo "==> configure (CPU only: nvcc not found)"
+  chaosengine_pick_cuda
+  if [[ "$CHAOSENGINE_CUDA" == "1" ]]; then
+    echo "==> configure (CUDA ON)"
+    CMAKE_ARGS+=(-DGGML_CUDA=ON)
+  else
+    echo "==> configure (CPU only)"
+  fi
 fi
 cmake -B build "${CMAKE_ARGS[@]}"
 

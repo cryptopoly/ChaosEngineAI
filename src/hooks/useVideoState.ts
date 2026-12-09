@@ -10,7 +10,6 @@ import {
   getVideoDownloadStatus,
   getVideoOutputs,
   getVideoRuntime,
-  installSystemPackage,
 } from "../api";
 import type {
   DownloadStatus,

@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import tempfile
+import subprocess
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -423,13 +424,45 @@ class SetupRouteTests(unittest.TestCase):
         resp = self.client.post("/api/setup/install-system-package", json={"package": "evil"})
         self.assertEqual(resp.status_code, 400)
 
+    def _fake_popen(self, lines=("build complete\n",), returncode=0, side_effect=None):
+        """A Popen stand-in for the system-install job: yields ``lines`` and exits with ``returncode``."""
+        from backend_service.routes.setup import system_install
+
+        system_install.reset_jobs()
+        calls: list[tuple[tuple, dict]] = []
+
+        class FakeProcess:
+            pid = 999999
+
+            def __init__(self, *args, **kwargs):
+                calls.append((args, kwargs))
+                if side_effect is not None:
+                    raise side_effect
+                self.stdout = iter(lines)
+                self.returncode = None
+
+            def wait(self, timeout=None):
+                self.returncode = returncode
+                return returncode
+
+            def poll(self):
+                return self.returncode
+
+        return mock.patch("backend_service.routes.setup.system_install.subprocess.Popen", FakeProcess), calls
+
     def test_install_system_accepts_llama_server_turbo(self):
-        with mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
-            mock_run.return_value = mock.Mock(returncode=0, stdout="build complete", stderr="")
+        patch, calls = self._fake_popen()
+        with patch:
             resp = self.client.post("/api/setup/install-system-package", json={"package": "llama-server-turbo"})
         self.assertEqual(resp.status_code, 200)
         body = resp.json()
         self.assertTrue(body["ok"])
+        self.assertEqual(body["output"], "build complete")
+        self.assertIn("capabilities", body)
+        # stdout and stderr merged, so the terminal shows both in order
+        kwargs = calls[0][1]
+        self.assertEqual(kwargs["stdout"], subprocess.PIPE)
+        self.assertEqual(kwargs["stderr"], subprocess.STDOUT)
 
     def test_install_system_llama_server_turbo_runs_the_script_this_platform_can_start(self):
         for platform, shell, script in (
@@ -445,34 +478,35 @@ class SetupRouteTests(unittest.TestCase):
 
     def test_install_system_package_reaches_homebrew_on_a_finder_opened_mac(self):
         # D0156: launchd's PATH lacks Homebrew, so ``brew`` and the turbo builder's cmake were not found.
-        ok = mock.Mock(returncode=0, stdout="", stderr="")
         # PYTEST_CURRENT_TEST stays: the Host check accepts the test client's ``testserver`` only under pytest.
         finder = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": "/Users/x",
                   "PYTEST_CURRENT_TEST": os.environ.get("PYTEST_CURRENT_TEST", "test")}
-        with mock.patch.dict(os.environ, finder, clear=True),                 mock.patch("backend_service.helpers.homebrew_path.sys.platform", "darwin"),                 mock.patch("backend_service.routes.setup.subprocess.run", return_value=ok) as run:
+        patch, calls = self._fake_popen(lines=())
+        with mock.patch.dict(os.environ, finder, clear=True), \
+                mock.patch("backend_service.helpers.homebrew_path.sys.platform", "darwin"), patch:
             self.client.post("/api/setup/install-system-package", json={"package": "llama.cpp"})
-        self.assertEqual(run.call_args.kwargs["env"]["PATH"],
+        self.assertEqual(calls[0][1]["env"]["PATH"],
                          "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin")
 
-    def test_install_system_reports_timeout(self):
-        import subprocess as _sp
-
-        with mock.patch("backend_service.routes.setup.subprocess.run", side_effect=_sp.TimeoutExpired(["cmd"], 600)):
-            resp = self.client.post("/api/setup/install-system-package", json={"package": "llama.cpp"})
-        body = resp.json()
+    def test_install_system_has_no_time_limit_and_reports_a_failed_exit(self):
+        # The old 600 s subprocess.run timeout cut off healthy CUDA builds of llama-server-turbo.
+        patch, _ = self._fake_popen(lines=("==> Cloning\n", "fatal: boom\n"), returncode=2)
+        with patch:
+            body = self.client.post("/api/setup/install-system-package", json={"package": "llama.cpp"}).json()
         self.assertFalse(body["ok"])
-        self.assertIn("timed out", body["output"])
+        self.assertIn("fatal: boom", body["output"])
+        self.assertIn("Exited with code 2.", body["output"])
 
     def test_install_system_longlive_invokes_python_module(self):
         # LongLive used to shell out to install-longlive.sh, which broke on
         # Windows. Regression guard: the command must now be a python -m
         # invocation of backend_service.longlive_installer so it runs
         # cross-platform.
-        with mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
-            mock_run.return_value = mock.Mock(returncode=0, stdout="ok", stderr="")
+        patch, calls = self._fake_popen(lines=("ok\n",))
+        with patch:
             resp = self.client.post("/api/setup/install-system-package", json={"package": "longlive"})
         self.assertEqual(resp.status_code, 200)
-        cmd = mock_run.call_args.args[0]
+        cmd = calls[0][0][0]
         self.assertIn("-m", cmd)
         self.assertIn("backend_service.longlive_installer", cmd)
 
@@ -481,7 +515,8 @@ class SetupRouteTests(unittest.TestCase):
         # install emitted "Install Homebrew first: https://brew.sh" — even
         # on Windows, even for LongLive. The user-visible hint must now be
         # scoped to brew commands only.
-        with mock.patch("backend_service.routes.setup.subprocess.run", side_effect=FileNotFoundError):
+        patch, _ = self._fake_popen(side_effect=FileNotFoundError())
+        with patch:
             resp = self.client.post("/api/setup/install-system-package", json={"package": "longlive"})
         body = resp.json()
         self.assertFalse(body["ok"])
@@ -492,11 +527,85 @@ class SetupRouteTests(unittest.TestCase):
         # The Homebrew hint remains correct for llama.cpp on a fresh Mac
         # with no brew installed — scoping the message shouldn't regress
         # the one place it was right.
-        with mock.patch("backend_service.routes.setup.subprocess.run", side_effect=FileNotFoundError):
+        patch, _ = self._fake_popen(side_effect=FileNotFoundError())
+        with patch:
             resp = self.client.post("/api/setup/install-system-package", json={"package": "llama.cpp"})
         body = resp.json()
         self.assertFalse(body["ok"])
         self.assertIn("Homebrew", body["output"])
+
+    def test_system_install_streams_lines_while_it_runs_and_can_be_cancelled(self):
+        # A real child process (a Python one-liner standing in for the build script): the status shows lines
+        # before the child exits, the newest ``==>`` line is the step, and Cancel stops it.
+        import sys as _sys
+        import time as _time
+
+        from backend_service.routes.setup import system_install
+
+        system_install.reset_jobs()
+        script = (
+            "import sys, time\n"
+            "print('==> Cloning the fork', flush=True)\n"
+            "print('remote: counting objects', file=sys.stderr, flush=True)\n"
+            "time.sleep(30)\n"
+        )
+        fake = {"llama.cpp": [_sys.executable, "-c", script]}
+        with mock.patch("backend_service.routes.setup._installable_system_packages", return_value=fake):
+            started = self.client.post("/api/setup/system-install/start", json={"package": "llama.cpp"}).json()
+            self.assertEqual(started["status"], "running")
+            deadline = _time.time() + 10
+            status = {}
+            while _time.time() < deadline:
+                status = self.client.get("/api/setup/system-install/status", params={"package": "llama.cpp"}).json()
+                if "remote: counting objects" in status["output"]:
+                    break
+                _time.sleep(0.1)
+            self.assertEqual(status["status"], "running")
+            self.assertEqual(status["step"], "Cloning the fork")
+            self.assertIn("==> Cloning the fork", status["output"])
+            self.assertIn("remote: counting objects", status["output"])  # stderr merged in
+            again = self.client.post("/api/setup/system-install/start", json={"package": "llama.cpp"}).json()
+            self.assertEqual(again["startedAt"], started["startedAt"])  # one job per package
+            self.client.post("/api/setup/system-install/cancel", json={"package": "llama.cpp"})
+            job = system_install.get_job("llama.cpp")
+            self.assertTrue(job.done.wait(10))
+            final = self.client.get("/api/setup/system-install/status", params={"package": "llama.cpp"}).json()
+        self.assertEqual(final["status"], "cancelled")
+        self.assertFalse(final["ok"])
+        self.assertTrue(final["done"])
+        self.assertIn("capabilities", final)
+
+    def test_a_running_install_is_not_pruned_as_an_orphan_llama_server(self):
+        # The backend terminates untracked children whose command line names llama-server, and reaps them, which
+        # made a killed install read as "success" (exit code 0). A running install job is tracked.
+        import sys as _sys
+        import time as _time
+
+        from backend_service.inference.controller import RuntimeController
+        from backend_service.routes.setup import system_install
+
+        system_install.reset_jobs()
+        script = "import time  # cmake --build build --target llama-server\nprint('==> building', flush=True)\ntime.sleep(30)\n"
+        fake = {"llama-server-turbo": [_sys.executable, "-c", script]}
+        with mock.patch("backend_service.routes.setup._installable_system_packages", return_value=fake):
+            self.client.post("/api/setup/system-install/start", json={"package": "llama-server-turbo"})
+            job = system_install.get_job("llama-server-turbo")
+            deadline = _time.time() + 10
+            while job.process is None and _time.time() < deadline:
+                _time.sleep(0.05)
+            try:
+                controller = RuntimeController()
+                self.assertIn(job.process.pid, controller._tracked_process_pids())
+                controller.prune_stale_backend_children(grace_seconds=0)
+                self.assertEqual(job.status, "running")
+                self.assertIsNone(job.process.poll())
+            finally:
+                system_install.cancel_job("llama-server-turbo")
+                self.assertTrue(job.done.wait(10))
+
+    def test_system_install_status_rejects_unknown_package(self):
+        resp = self.client.get("/api/setup/system-install/status", params={"package": "evil"})
+        self.assertEqual(resp.status_code, 400)
 
     # ------------------------------------------------------------------
     # Refresh capabilities

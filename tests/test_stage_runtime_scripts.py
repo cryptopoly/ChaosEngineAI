@@ -8,6 +8,9 @@ of those Install buttons failed with "No such file" (found in the v0.9.3 bundle)
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -60,6 +63,65 @@ class BundledTurboBuilderTests(unittest.TestCase):
         # curly quote and the script does not parse.
         for script in sorted((ROOT / "scripts").rglob("*.ps1")):
             self.assertTrue(script.read_bytes().isascii(), script.name)
+
+
+class LinuxCudaToolkitTests(unittest.TestCase):
+    """A desktop-launched app has no /usr/local/cuda-*/bin on PATH: the builders must still find nvcc."""
+
+    LIB = ROOT / "scripts" / "lib" / "cuda-toolkit.sh"
+
+    def _bash(self, script: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["bash", "-c", f'source "{self.LIB}"; {script}'], capture_output=True, text=True,
+                              env=env, timeout=30)
+
+    def _fake_toolkit(self, root: Path, release: str) -> Path:
+        bin_dir = root / "bin"
+        bin_dir.mkdir(parents=True)
+        nvcc = bin_dir / "nvcc"
+        nvcc.write_text(f"#!/bin/sh\necho 'Cuda compilation tools, release {release}, V{release}.1'\n")
+        nvcc.chmod(0o755)
+        return nvcc
+
+    @unittest.skipIf(sys.platform == "win32", "bash builders run on Linux and macOS")
+    def test_nvcc_is_found_off_path_and_named_before_the_build(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            nvcc = self._fake_toolkit(Path(tmp) / "cuda-13.5", "13.5")
+            env = {"PATH": "/usr/bin:/bin", "HOME": tmp, "CUDA_HOME": str(Path(tmp) / "cuda-13.5")}
+            found = self._bash('chaosengine_find_nvcc', env)
+            self.assertEqual(found.returncode, 0, found.stderr)
+            self.assertEqual(found.stdout.strip(), str(nvcc))
+            picked = self._bash('chaosengine_pick_cuda; echo "cuda=$CHAOSENGINE_CUDA cxx=$CUDACXX"; command -v nvcc', env)
+            self.assertIn(f"==> CUDA: on, toolkit 13.5 at {nvcc}", picked.stdout)
+            self.assertIn(f"cuda=1 cxx={nvcc}", picked.stdout)
+            self.assertIn(str(nvcc), picked.stdout.splitlines()[-1])  # on PATH for cmake
+
+    @unittest.skipIf(sys.platform == "win32", "bash builders run on Linux and macOS")
+    def test_a_missing_toolkit_or_build_tool_is_said_plainly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PATH": "/usr/bin:/bin", "HOME": tmp, "CUDA_HOME": str(Path(tmp) / "none")}
+            off = self._bash('chaosengine_pick_cuda; echo "cuda=$CHAOSENGINE_CUDA"', env)
+            self.assertIn("cuda=", off.stdout)
+            if "cuda=1" not in off.stdout:  # a real toolkit in /usr/local/cuda* is found, which is right too
+                self.assertIn("==> CUDA: off", off.stdout)
+            missing = self._bash('chaosengine_require_build_tools git no-such-tool-xyz', env)
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn("missing build tools: no-such-tool-xyz", missing.stderr)
+            self.assertIn("Install them with", missing.stderr)
+
+    def test_every_linux_builder_uses_the_shared_lookup(self) -> None:
+        for name in ("build-llama-turbo.sh", "build-sdcpp.sh", "update-sdcpp.sh", "update-llama-turbo.sh",
+                     "update-llama-cpp.sh"):
+            text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
+            self.assertIn('source "$SCRIPT_DIR/lib/cuda-toolkit.sh"', text, name)
+            self.assertIn("chaosengine_pick_cuda", text, name)
+            self.assertNotIn("command -v nvcc", text, name)
+        turbo = (ROOT / "scripts" / "build-llama-turbo.sh").read_text(encoding="utf-8")
+        # the CUDA verdict comes before the long clone, and the tools are checked before anything
+        self.assertLess(turbo.index("chaosengine_pick_cuda"), turbo.index("git clone"))
+        self.assertLess(turbo.index("chaosengine_require_build_tools"), turbo.index("git clone"))
+        source = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
+        block = re.search(r"const BUNDLED_INSTALL_SCRIPTS = \[(.*?)\];", source, re.S).group(1)
+        self.assertIn('"lib/cuda-toolkit.sh"', block)
 
 
 class DesktopBundlePackageTests(unittest.TestCase):

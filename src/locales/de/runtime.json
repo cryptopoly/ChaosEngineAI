@@ -255,7 +255,9 @@
     "title": "{label}-Installationsterminal",
     "startedAt": "Gestartet {time}",
     "collapsedHint": "Standardmäßig eingeklappt. Nach einem Installationsversuch öffnen, um Fehler zu untersuchen.",
-    "finishedAt": "Beendet {time}"
+    "finishedAt": "Beendet {time}",
+    "waitingForOutput": null,
+    "currentStep": null
   },
   "strategyCard": {
     "turboMissingTooltip": "Benötigt die Binärdatei llama-server-turbo, die nicht installiert ist.",

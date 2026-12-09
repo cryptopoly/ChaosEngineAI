@@ -255,7 +255,9 @@
     "title": "{label} install terminal",
     "startedAt": "Started {time}",
     "collapsedHint": "Collapsed by default. Open after an install attempt to inspect failures.",
-    "finishedAt": "Finished {time}"
+    "finishedAt": "Finished {time}",
+    "waitingForOutput": "(waiting for output)",
+    "currentStep": "now: {step}"
   },
   "strategyCard": {
     "turboMissingTooltip": "Requires the llama-server-turbo binary, which is not installed.",

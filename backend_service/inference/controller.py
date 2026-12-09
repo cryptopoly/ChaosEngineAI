@@ -454,6 +454,12 @@ class RuntimeController:
             pid = engine.process_pid()
             if pid:
                 tracked.add(int(pid))
+        # A Setup install (a llama-server-turbo build) is no orphan: its command line can name llama-server, and
+        # pruning it would also reap it, so its job would read as finished with exit code 0.
+        # Looked up, not imported: without the Setup routes loaded there is no install to keep.
+        installs = sys.modules.get("backend_service.routes.setup.system_install")
+        if installs is not None:
+            tracked.update(installs.running_pids())
         return tracked
 
     # How long an orphan record stays visible in status() before being

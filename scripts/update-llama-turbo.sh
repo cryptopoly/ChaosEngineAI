@@ -12,6 +12,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/cuda-toolkit.sh
+source "$SCRIPT_DIR/lib/cuda-toolkit.sh"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 TURBO_BRANCH="${LLAMA_TURBO_BRANCH:-feature/turboquant-kv-cache}"
 TURBO_DIR="${LLAMA_TURBO_DIR:-/tmp/llama-cpp-turboquant}"
@@ -71,7 +73,8 @@ case "$(uname -s)" in
     CMAKE_FLAGS+=(-DGGML_METAL=ON)
     ;;
   Linux)
-    if command -v nvcc &>/dev/null; then
+    chaosengine_pick_cuda
+    if [[ "$CHAOSENGINE_CUDA" == "1" ]]; then
       CMAKE_FLAGS+=(-DGGML_CUDA=ON)
     fi
     ;;

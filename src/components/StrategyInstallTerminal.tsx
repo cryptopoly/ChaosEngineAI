@@ -1,6 +1,8 @@
 /** A cache strategy's install output, collapsed by default (launch settings). */
+import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { StrategyInstallLog } from "../types";
+import type { TFunction } from "i18next";
+import type { StrategyInstallLog, StrategyInstallLogStep } from "../types";
 
 export function StrategyInstallTerminal({
   label,
@@ -16,18 +18,34 @@ export function StrategyInstallTerminal({
     status === "success" ? t("installTerminal.statusComplete", { defaultValue: "complete" }) :
     status === "failed" ? t("installTerminal.statusFailed", { defaultValue: "failed" }) :
     t("installTerminal.statusReady", { defaultValue: "ready" });
+  // The running step's elapsed time and current step also go in the summary line, which stays in view while the
+  // output below follows the newest lines.
+  const runningStep = log?.steps.find((step) => step.status === "running");
+  const outputRef = useRef<HTMLPreElement>(null);
   const lines = log?.steps.length
     ? log.steps.map((step) => [
       `$ ${step.command}`,
-      `[${step.status.toUpperCase()}] ${step.label}`,
-      formatStrategyInstallOutput(step.output, step.status),
+      `[${step.status.toUpperCase()}] ${step.label}${stepProgress(step, t)}`,
+      step.status === "running" && !step.output.trim()
+        ? t("installTerminal.waitingForOutput", { defaultValue: "(waiting for output)" })
+        : formatStrategyInstallOutput(step.output, step.status),
     ].join("\n")).join("\n\n")
     : t("installTerminal.noOutputYet", { defaultValue: "No install output yet. Run the installer to capture stdout and stderr here." });
+
+  // Follow the output while it grows, unless the reader has scrolled up to look at something.
+  const followRef = useRef(true);
+  useLayoutEffect(() => {
+    const pre = outputRef.current;
+    if (pre && followRef.current) pre.scrollTop = pre.scrollHeight;
+  }, [lines]);
 
   return (
     <details className={`strategy-install-terminal strategy-install-terminal--${status}`}>
       <summary className="strategy-install-terminal-summary">
         <span>{t("installTerminal.title", { label, defaultValue: "{label} install terminal" })}</span>
+        {runningStep?.progress ? (
+          <span className="strategy-install-terminal-progress">{stepProgress(runningStep, t).replace(/^ · /, "")}</span>
+        ) : null}
         <span className={`strategy-install-terminal-status strategy-install-terminal-status--${status}`}>
           {summaryStatus}
         </span>
@@ -38,12 +56,38 @@ export function StrategyInstallTerminal({
           : <span>{t("installTerminal.collapsedHint", { defaultValue: "Collapsed by default. Open after an install attempt to inspect failures." })}</span>}
         {log?.finishedAt ? <span>{t("installTerminal.finishedAt", { time: log.finishedAt, defaultValue: "Finished {time}" })}</span> : null}
       </div>
-      <pre className="strategy-install-terminal-output">{lines}</pre>
+      <pre
+        ref={outputRef}
+        className="strategy-install-terminal-output"
+        onScroll={(event) => {
+          const pre = event.currentTarget;
+          followRef.current = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 24;
+        }}
+      >
+        {lines}
+      </pre>
     </details>
   );
 }
 
-function formatStrategyInstallOutput(output: string, status: string): string {
+/** " · 3m 05s · Cloning the fork" while a background install runs. */
+export function formatElapsed(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return m > 0 ? `${m}m ${String(s).padStart(2, "0")}s` : `${s}s`;
+}
+
+function stepProgress(step: StrategyInstallLogStep, t: TFunction<"runtime">): string {
+  if (step.status !== "running" || !step.progress) return "";
+  const parts = [formatElapsed(step.progress.elapsedSeconds)];
+  if (step.progress.step) {
+    parts.push(t("installTerminal.currentStep", { step: step.progress.step, defaultValue: "now: {step}" }));
+  }
+  return ` · ${parts.join(" · ")}`;
+}
+
+export function formatStrategyInstallOutput(output: string, status: string): string {
   const trimmed = output.trim();
   if (!trimmed || status !== "success") return trimmed || "(no output)";
 

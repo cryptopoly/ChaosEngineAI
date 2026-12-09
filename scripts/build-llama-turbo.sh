@@ -22,6 +22,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/cuda-toolkit.sh
+source "$SCRIPT_DIR/lib/cuda-toolkit.sh"
 TURBO_REPO="https://github.com/TheTom/llama-cpp-turboquant.git"
 TURBO_BRANCH="${LLAMA_TURBO_BRANCH:-feature/turboquant-kv-cache}"
 TURBO_DIR="${LLAMA_TURBO_DIR:-/tmp/llama-cpp-turboquant}"
@@ -43,6 +45,14 @@ echo "    source:   $TURBO_DIR"
 echo "    install:  $INSTALL_DIR"
 echo "    jobs:     $JOBS"
 echo
+
+chaosengine_require_build_tools git cmake c++
+
+# Decide CUDA before the long clone, so the first lines say what will be built.
+CHAOSENGINE_CUDA=0
+if [[ "$(uname -s)" == "Linux" ]]; then
+  chaosengine_pick_cuda
+fi
 
 # Clone or update the source checkout. Bare ``.git/`` stubs can survive
 # partial /tmp cleanups; ``rev-parse --git-dir`` rejects them so we
@@ -74,17 +84,36 @@ case "$(uname -s)" in
     CMAKE_FLAGS+=(-DGGML_METAL=ON)
     ;;
   Linux)
-    # Enable CUDA if nvcc is available
-    if command -v nvcc &>/dev/null; then
+    if [[ "$CHAOSENGINE_CUDA" == "1" ]]; then
       CMAKE_FLAGS+=(-DGGML_CUDA=ON)
+      # Built on this machine for this machine: only its own GPU's architecture (every architecture took far
+      # longer to compile). LLAMA_TURBO_CUDA_ARCHS overrides it, e.g. "89;120".
+      if [[ -n "${LLAMA_TURBO_CUDA_ARCHS:-}" ]]; then
+        CMAKE_FLAGS+=("-DCMAKE_CUDA_ARCHITECTURES=$LLAMA_TURBO_CUDA_ARCHS")
+      elif chaosengine_has_nvidia_gpu; then
+        CMAKE_FLAGS+=(-DCMAKE_CUDA_ARCHITECTURES=native)
+      fi
     fi
     ;;
 esac
 
-echo "==> cmake configure"
+echo "==> cmake configure (${CMAKE_FLAGS[*]})"
+# A build folder configured the other way keeps its GGML_CUDA in the cache (an earlier build without CUDA left
+# OFF there): start that one again.
+WANT_CUDA=OFF
+[[ "$CHAOSENGINE_CUDA" == "1" ]] && WANT_CUDA=ON
+if [[ -f build/CMakeCache.txt ]] && ! grep -q "^GGML_CUDA:BOOL=$WANT_CUDA\$" build/CMakeCache.txt \
+    && { [[ "$WANT_CUDA" == "ON" ]] || grep -q "^GGML_CUDA:BOOL=ON\$" build/CMakeCache.txt; }; then
+  echo "==> the previous build folder was configured with a different CUDA setting; starting it again"
+  rm -rf build
+fi
 cmake -B build "${CMAKE_FLAGS[@]}"
 
-echo "==> building llama-server + llama-cli"
+if [[ "$CHAOSENGINE_CUDA" == "1" ]]; then
+  echo "==> building llama-server + llama-cli with CUDA (10 to 30 minutes; the lines below show progress)"
+else
+  echo "==> building llama-server + llama-cli"
+fi
 cmake --build build --config Release -j "$JOBS" --target llama-server llama-cli
 
 # Install into the ChaosEngineAI-managed bin directory

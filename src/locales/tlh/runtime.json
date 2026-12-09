@@ -255,7 +255,9 @@
     "title": "{label} jom terminal",
     "startedAt": "{time} taghta'",
     "collapsedHint": "motlh SoQ. jom nIDpu'DI' luj nuDmeH yIpoSmoH.",
-    "finishedAt": "{time} rInta'"
+    "finishedAt": "{time} rInta'",
+    "waitingForOutput": null,
+    "currentStep": null
   },
   "strategyCard": {
     "turboMissingTooltip": null,

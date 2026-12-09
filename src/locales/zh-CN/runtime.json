@@ -255,7 +255,9 @@
     "title": "{label} 安装终端",
     "startedAt": "开始于 {time}",
     "collapsedHint": "默认折叠。尝试安装后展开，可查看失败原因。",
-    "finishedAt": "结束于 {time}"
+    "finishedAt": "结束于 {time}",
+    "waitingForOutput": null,
+    "currentStep": null
   },
   "strategyCard": {
     "turboMissingTooltip": "需要 llama-server-turbo 二进制文件,但尚未安装。",

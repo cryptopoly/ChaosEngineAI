@@ -3339,7 +3339,6 @@
       "etaMinutes": "faltan unos {count} min",
       "etaHours": "faltan unos {hours} h {minutes} min",
       "progressLabel": "Progreso del escalado",
-      "parts": "La película se crea en {segments} partes; cada parte terminada se conserva si la tarea se detiene.",
       "savedAs": "Guardado como {path}",
       "cancel": "Cancelar",
       "resume": "Reanudar",

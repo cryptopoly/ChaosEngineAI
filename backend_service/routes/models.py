@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from backend_service.i18n import localized_detail
@@ -168,7 +169,9 @@ async def unload_model(request: Request) -> dict[str, Any]:
                 ref = payload.get("ref")
     except Exception:
         ref = None
-    runtime = state.unload_model(ref=ref)
+    # Off the event loop: it waits for the state lock, and a load or another job can hold that lock, which
+    # froze every request (health, cancel buttons) until it was released.
+    runtime = await run_in_threadpool(state.unload_model, ref=ref)
     return {"runtime": runtime}
 
 

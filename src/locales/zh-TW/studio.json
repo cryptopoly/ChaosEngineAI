@@ -3339,7 +3339,6 @@
       "etaMinutes": "還剩約 {count} 分鐘",
       "etaHours": "還剩約 {hours} 小時 {minutes} 分鐘",
       "progressLabel": "放大進度",
-      "parts": "影片分成 {segments} 段製作；工作中途停止時，每個已完成的段都會保留。",
       "savedAs": "已儲存為 {path}",
       "cancel": "取消",
       "resume": "繼續",

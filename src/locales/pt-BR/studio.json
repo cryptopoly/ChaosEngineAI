@@ -3339,7 +3339,6 @@
       "etaMinutes": "faltam cerca de {count} min",
       "etaHours": "faltam cerca de {hours} h {minutes} min",
       "progressLabel": "Progresso da ampliação",
-      "parts": "O filme é feito em {segments} partes; cada parte pronta é mantida se a tarefa parar.",
       "savedAs": "Salvo como {path}",
       "cancel": "Cancelar",
       "resume": "Retomar",

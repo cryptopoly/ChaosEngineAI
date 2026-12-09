@@ -3339,7 +3339,6 @@
       "etaMinutes": "약 {count}분 남음",
       "etaHours": "약 {hours}시간 {minutes}분 남음",
       "progressLabel": "업스케일 진행률",
-      "parts": "영상은 {segments}개 부분으로 나뉘어 만들어지며, 작업이 중단되어도 완료된 부분은 보관됩니다.",
       "savedAs": "{path}에 저장됨",
       "cancel": "취소",
       "resume": "재개",

@@ -91,14 +91,6 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
           <span className="muted-text">{percent}% · {progressText(job, t)}</span>
         </div>
       ) : null}
-      {job.segments > 1 && !done ? (
-        <p className="muted-text">
-          {t("videoUpscale.job.parts", {
-            defaultValue: "The film is made in {segments} parts; each finished part is kept if the job stops.",
-            segments: job.segments,
-          })}
-        </p>
-      ) : null}
       {done ? (
         <>
           <p className="muted-text" title={job.output}>

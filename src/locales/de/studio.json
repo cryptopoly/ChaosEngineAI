@@ -3339,7 +3339,6 @@
       "etaMinutes": "noch etwa {count} min",
       "etaHours": "noch etwa {hours} h {minutes} min",
       "progressLabel": "Fortschritt des Hochskalierens",
-      "parts": "Der Film wird in {segments} Teilen erstellt; jeder fertige Teil bleibt erhalten, wenn der Auftrag stoppt.",
       "savedAs": "Gespeichert als {path}",
       "cancel": "Abbrechen",
       "resume": "Fortsetzen",

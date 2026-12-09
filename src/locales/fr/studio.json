@@ -3339,7 +3339,6 @@
       "etaMinutes": "environ {count} min restantes",
       "etaHours": "environ {hours} h {minutes} min restantes",
       "progressLabel": "Progression de l'agrandissement",
-      "parts": "Le film est créé en {segments} parties ; chaque partie terminée est conservée si la tâche s'arrête.",
       "savedAs": "Enregistré sous {path}",
       "cancel": "Annuler",
       "resume": "Reprendre",

@@ -3339,7 +3339,6 @@
       "etaMinutes": "about {count} min left",
       "etaHours": "about {hours} h {minutes} min left",
       "progressLabel": "Upscale progress",
-      "parts": "The film is made in {segments} parts; each finished part is kept if the job stops.",
       "savedAs": "Saved as {path}",
       "cancel": "Cancel",
       "resume": "Resume",

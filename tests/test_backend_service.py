@@ -1,6 +1,7 @@
 import unittest
 import os
 import json
+import time
 import subprocess
 from pathlib import Path
 import shutil
@@ -3697,3 +3698,52 @@ class VideoRepoAllowPatternsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UnloadDoesNotFreezeTheBackendTests(unittest.TestCase):
+    def test_a_held_state_lock_leaves_other_requests_answering(self):
+        import asyncio
+        import threading
+
+        import httpx
+
+        with tempfile.TemporaryDirectory() as tmp:
+            state = ChaosEngineState(
+                system_snapshot_provider=fake_system_snapshot,
+                library_provider=fake_library,
+                settings_path=Path(tmp) / "settings.json",
+                benchmarks_path=Path(tmp) / "benchmark-history.json",
+                chat_sessions_path=Path(tmp) / "chat-sessions.json",
+            )
+            state.runtime = FakeRuntime()
+            app = create_app(state=state, api_token=TEST_API_TOKEN)
+            headers = {"Authorization": f"Bearer {TEST_API_TOKEN}"}
+            release = threading.Event()
+            held = threading.Event()
+
+            def hold() -> None:
+                with state._lock:
+                    held.set()
+                    release.wait(4)
+
+            thread = threading.Thread(target=hold)
+            thread.start()
+            held.wait(5)
+
+            async def run() -> int:
+                transport = httpx.ASGITransport(app=app)
+                async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1", headers=headers) as client:
+                    started = time.monotonic()
+                    unload = asyncio.create_task(client.post("/api/models/unload", json={}))
+                    await asyncio.sleep(0.2)
+                    health = await client.get("/api/health")
+                    self.assertLess(time.monotonic() - started, 2.0)
+                    release.set()
+                    await unload
+                    return health.status_code
+
+            try:
+                self.assertEqual(asyncio.run(run()), 200)
+            finally:
+                release.set()
+                thread.join()

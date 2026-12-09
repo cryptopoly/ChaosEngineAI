@@ -3339,7 +3339,6 @@
       "etaMinutes": "残り約 {count} min",
       "etaHours": "残り約 {hours} h {minutes} min",
       "progressLabel": "アップスケールの進行状況",
-      "parts": "映像は {segments} 個のパートに分けて作られ、ジョブが止まっても完了したパートは残ります。",
       "savedAs": "{path} に保存しました",
       "cancel": "キャンセル",
       "resume": "再開",

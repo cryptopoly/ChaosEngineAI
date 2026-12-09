@@ -205,9 +205,12 @@ class UpscaleJob:
 
     def to_dict(self) -> dict[str, Any]:
         rate = None  # frames a second since the run began (resumed frames excluded), while running and once done
-        if self.running_since and self._first_frames is not None and self.state in ("running", "done"):
+        if self.running_since and self.state in ("running", "done"):
+            # 0.0 until the first segment reports, so a status read just after the job starts is still a number
+            # (a slow runner polled in that gap and saw null, which the card shows as no speed either way).
             elapsed = max((self.finished_at or time.time()) - self.running_since, 1e-3)
-            rate = round(max(0, self.frames_done - self._first_frames) / elapsed, 2)
+            first = self._first_frames if self._first_frames is not None else self.frames_done
+            rate = round(max(0, self.frames_done - first) / elapsed, 2)
         return {
             "id": self.id, "state": self.state, "input": self.spec.input, "output": self.spec.output,
             "modelId": self.spec.model_id, "width": self.spec.width, "height": self.spec.height,

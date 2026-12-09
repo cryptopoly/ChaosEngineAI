@@ -133,6 +133,11 @@ class SetupRouteTests(unittest.TestCase):
             chat_sessions_path=Path(self.tempdir.name) / "chats.json",
         )
         state.runtime = FakeRuntime()
+        # Several tests patch ``subprocess.run`` for the whole process. On a Mac the capability refresh after an
+        # install reads ``sysctl iogpu.wired_limit_mb`` through it, which those mocks counted or answered.
+        wired = mock.patch("backend_service.helpers.hardware_class._wired_limit_gb", return_value=None)
+        wired.start()
+        self.addCleanup(wired.stop)
         self.client = TestClient(create_app(state=state, api_token=TEST_API_TOKEN))
         self.client.headers.update({"Authorization": f"Bearer {TEST_API_TOKEN}"})
 

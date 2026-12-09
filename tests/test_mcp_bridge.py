@@ -321,6 +321,31 @@ class McpBridgeTests(unittest.TestCase):
         self.assertEqual(missing, ["b/diffusers-row"])
         self.assertEqual(present, ["a/sdcpp-row", "b/diffusers-row"])
 
+    def test_installed_image_models_skip_nunchaku_rows_without_the_package(self):
+        """A Nunchaku INT4 row has no standard transformer to fall back to: without the package Automatic picked it
+        as the fastest still model and every Storyboard draft failed (RTX 4090 E2E phase 20, 2026-12-09)."""
+        from types import SimpleNamespace
+
+        from backend_service.mcp_bridge import models as bridge_models
+        from backend_service.mcp_bridge import tools as bridge_tools
+        from backend_service.mcp_bridge.tools import ToolError
+
+        base = {"availableLocally": True, "fit": {"status": "fits"}, "taskSupport": ["txt2img"]}
+        variants = [{**base, "id": "a/int4-row", "repo": "a/base", "name": "Int4", "nunchakuRepo": "a/int4"},
+                    {**base, "id": "b/diffusers-row", "repo": "b/diffusers-row", "name": "Df"}]
+        ctx = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+        with mock.patch.object(bridge_models, "_families", return_value=[{"name": "F", "variants": variants}]):
+            with mock.patch("backend_service.inference.accelerators.nunchaku_available", return_value=False):
+                missing = [r["id"] for r in bridge_models.installed_models(object(), "image")]
+                with self.assertRaises(ToolError) as refused:
+                    bridge_tools._pick_variant(ctx, "image", "a/int4-row")
+            with mock.patch("backend_service.inference.accelerators.nunchaku_available", return_value=True):
+                present = [r["id"] for r in bridge_models.installed_models(object(), "image")]
+        self.assertEqual(missing, ["b/diffusers-row"])
+        self.assertEqual(present, ["a/int4-row", "b/diffusers-row"])
+        self.assertIn("is downloaded, but it cannot run here", str(refused.exception))
+        self.assertIn("Nunchaku package", str(refused.exception))
+
     def test_a_downloaded_sdcpp_row_without_the_sd_binary_says_the_engine_is_missing(self):
         """The weights are on disk, so "not an installed image model" sent people to download them again."""
         from types import SimpleNamespace

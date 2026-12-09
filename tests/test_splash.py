@@ -63,9 +63,10 @@ class FileTests(unittest.TestCase):
             root, model, port=9001, served_name="local/Qwen4", api_key="k", context=16384,
             draft_dir=Path("/d"), mmproj=None,
         )
-        self.assertEqual(command[:3], ["/r/python/bin/python3", "-I", "/r/install/launcher.py"])
+        # str(Path(...)) on the expected side: Windows writes these with backslashes
+        self.assertEqual(command[:3], [str(root / "python" / "bin" / "python3"), "-I", str(root / "install" / "launcher.py")])
         for flag, value in (("--port", "9001"), ("--host", "127.0.0.1"), ("--api-key", "k"),
-                            ("--draft-model", "/d"), ("--max-context", "16384"), ("--model-dir", "/m/Qwen4.gguf")):
+                            ("--draft-model", str(Path("/d"))), ("--max-context", "16384"), ("--model-dir", str(model))):
             self.assertEqual(command[command.index(flag) + 1], value)
         self.assertIn("--offline", command)
         self.assertIn("--language-only", command)
@@ -74,7 +75,7 @@ class FileTests(unittest.TestCase):
         )
         self.assertNotIn("--offline", no_draft)
         self.assertNotIn("--language-only", no_draft)
-        self.assertEqual(no_draft[no_draft.index("--mmproj") + 1], "/p.gguf")
+        self.assertEqual(no_draft[no_draft.index("--mmproj") + 1], str(Path("/p.gguf")))
 
 
 class RoutingTests(unittest.TestCase):

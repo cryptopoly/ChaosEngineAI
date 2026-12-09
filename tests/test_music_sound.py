@@ -475,6 +475,10 @@ class _SoundBox(unittest.TestCase):
         self.box.patch(music_runtime, "_prepare", lambda variant: None)
         self.box.patch(music_runtime, "readiness_error", lambda variant: None)
         self.box.patch(music_helpers, "weights_source", lambda variant: "checkpoints")
+        # A runner or a busy machine has less free memory than a real generation needs; the gate has its own tests.
+        from backend_service.helpers import memory_gate
+
+        self.box.patch(memory_gate, "snapshot_memory_signals", lambda: (64.0, 10.0))
 
     def tearDown(self) -> None:
         from tests.test_video_routes import restore_env

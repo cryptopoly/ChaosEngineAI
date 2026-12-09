@@ -119,7 +119,7 @@ class RequestTests(unittest.TestCase):
         self.assertEqual((request["warmup"], request["pad_width"], request["pad_height"]), (0, 1152, 864))
         self.assertEqual(request["frames"], 25)
         self.assertIn("-frames:v", request["decode"])
-        self.assertTrue(request["weights"].endswith("weights/seedvr2"))
+        self.assertEqual(Path(request["weights"]).parts[-2:], ("weights", "seedvr2"))
 
     def test_a_tiny_result_is_refused(self):
         with self.assertRaises(ValueError):

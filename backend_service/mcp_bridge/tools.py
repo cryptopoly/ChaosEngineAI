@@ -247,11 +247,10 @@ def _pick_variant(ctx: Any, kind: str, model: str | None) -> dict[str, Any]:
     if model not in installed:
         model = _id_for_model_name(rows, model)
     if model not in installed:
-        if bridge_models.downloaded_without_engine(_state(ctx), kind, model):
+        missing_engine = bridge_models.downloaded_without_engine(_state(ctx), kind, model)
+        if missing_engine:
             # The weights are on disk; saying "not installed" sent people to download them again.
-            from backend_service.sdcpp_image_runtime import missing_binary_message
-
-            raise ToolError(f"'{model}' is downloaded, but it cannot run here: {missing_binary_message()}")
+            raise ToolError(f"'{model}' is downloaded, but it cannot run here: {missing_engine}")
         raise ToolError(
             f"'{model}' is not an installed {kind} model. Installed: {', '.join(sorted(installed)) or 'none'}."
         )

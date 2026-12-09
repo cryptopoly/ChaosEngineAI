@@ -29,9 +29,9 @@ section() { printf '\n## %s\n\n' "$1" >> "$REPORT"; }
 block() {
   # Run a command and put its output (or the failure) in a code block.
   printf '```\n$ %s\n' "$*" >> "$REPORT"
-  if ! "$@" >> "$REPORT" 2>&1; then
-    printf '(exit code %s)\n' "$?" >> "$REPORT"
-  fi
+  "$@" >> "$REPORT" 2>&1
+  local rc=$?
+  [ "$rc" -ne 0 ] && printf '(exit code %s)\n' "$rc" >> "$REPORT"
   printf '```\n' >> "$REPORT"
 }
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -46,7 +46,6 @@ block ldd --version
 have free && block free -g
 if have nvidia-smi; then
   block nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used,compute_cap --format=csv
-  block nvidia-smi -L
 else
   printf 'nvidia-smi not found: the NVIDIA driver is not installed or not on PATH.\n' >> "$REPORT"
 fi
@@ -54,7 +53,10 @@ have nvcc && block nvcc --version
 
 section "App"
 if have curl && curl -fsS -m 5 "http://127.0.0.1:${PORT}/api/health" >/dev/null 2>&1; then
-  block curl -fsS -m 10 "http://127.0.0.1:${PORT}/api/setup/llama-cuda-status"
+  # The status route needs the backend's session token; app_get keeps it out of the report.
+  TOKEN="$(curl -fsS -m 5 "http://127.0.0.1:${PORT}/api/auth/session" | sed -n 's/.*"apiToken":"\([^"]*\)".*/\1/p')"
+  app_get() { curl -fsS -m 10 -H "Authorization: Bearer ${TOKEN}" "http://127.0.0.1:${PORT}$1"; }
+  block app_get /api/setup/llama-cuda-status
   block curl -fsS -m 10 "http://127.0.0.1:${PORT}/api/health"
 else
   printf 'The app is not running on port %s (start it to include its status).\n' "$PORT" >> "$REPORT"

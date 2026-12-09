@@ -178,7 +178,7 @@ class ProxyTests(unittest.TestCase):
         args = proxy.proxy_args(Path("/in/clip.mov"), Path("/out/x.mp4"))
         self.assertIn("-vf", args)
         self.assertIn("min(540,iw)", args[args.index("-vf") + 1])
-        self.assertEqual(args[-1], "/out/x.mp4")
+        self.assertEqual(args[-1], str(Path("/out/x.mp4")))
         self.assertTrue(proxy.PROXY_NAME_RE.match(proxy.proxy_name("a" * 64)))
 
 

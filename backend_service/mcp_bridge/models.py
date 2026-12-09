@@ -127,25 +127,42 @@ def _row(family: dict[str, Any], variant: dict[str, Any], kind: str) -> dict[str
     return row
 
 
+def engine_missing(variant: dict[str, Any]) -> str | None:
+    """Why a downloaded image or video row cannot run here, or None when it can.
+
+    An sd.cpp row needs a staged ``sd`` binary (FU-612) and a Nunchaku INT4 row needs the Nunchaku package, which
+    has no standard transformer to fall back to. Without either the weights are on disk but the run fails, so
+    Automatic and the agent must not pick the row. The Models tab still shows the weights as installed."""
+    if str(variant.get("engine") or "").lower() == "sdcpp":
+        from backend_service.sdcpp_image_runtime import _resolve_sd_binary, missing_binary_message
+
+        return None if _resolve_sd_binary() is not None else missing_binary_message()
+    if variant.get("nunchakuRepo"):
+        from backend_service.inference.accelerators import nunchaku_available
+
+        if not nunchaku_available():
+            return (
+                "it needs the Nunchaku package, which is not installed. "
+                "Install Nunchaku from Performance boosters in Image Studio."
+            )
+    return None
+
+
 def _engine_runnable(variant: dict[str, Any]) -> bool:
-    """False for a stable-diffusion.cpp row when no ``sd`` binary is staged (FU-612): the weights are on disk, but the
-    run would fail, so Automatic and the agent must not pick it. The Models tab still shows the weights as installed."""
-    if str(variant.get("engine") or "").lower() != "sdcpp":
-        return True
-    from backend_service.sdcpp_image_runtime import _resolve_sd_binary
-
-    return _resolve_sd_binary() is not None
+    return engine_missing(variant) is None
 
 
-def downloaded_without_engine(state: Any, kind: str, model: str) -> bool:
-    """True for an image or video row whose weights are on disk but whose engine cannot run (no ``sd`` binary)."""
+def downloaded_without_engine(state: Any, kind: str, model: str) -> str | None:
+    """Why an image or video row whose weights are on disk cannot run here (see ``engine_missing``), or None."""
     if kind not in ("image", "video"):
-        return False
-    return any(
-        variant.get("id") == model and variant.get("availableLocally") and not _engine_runnable(variant)
-        for family in _families(state, kind)
-        for variant in family.get("variants") or []
-    )
+        return None
+    for family in _families(state, kind):
+        for variant in family.get("variants") or []:
+            if variant.get("id") == model and variant.get("availableLocally"):
+                reason = engine_missing(variant)
+                if reason:
+                    return reason
+    return None
 
 
 def installed_models(state: Any, kind: str) -> list[dict[str, Any]]:

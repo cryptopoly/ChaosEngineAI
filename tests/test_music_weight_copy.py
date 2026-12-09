@@ -66,8 +66,9 @@ class CopyJobTests(_Box):
         fields = caught.exception.fields
         self.assertTrue(fields["needsCopy"])
         self.assertEqual((fields["fileCount"], fields["totalBytes"]), (2, 2 * BIG))
-        self.assertEqual(Path(fields["source"]), self.snapshot)
-        self.assertEqual(Path(fields["target"]), self.data / "checkpoints")
+        # resolve() on both sides: a Windows temp folder can come back as its short 8.3 name (RUNNER~1)
+        self.assertEqual(Path(fields["source"]).resolve(), self.snapshot.resolve())
+        self.assertEqual(Path(fields["target"]).resolve(), (self.data / "checkpoints").resolve())
 
     def test_copy_completes_with_progress_numbers_and_the_load_then_passes(self) -> None:
         done: list[dict] = []

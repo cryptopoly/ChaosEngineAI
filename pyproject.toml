@@ -16,6 +16,7 @@ chaosengine-api = "backend_service.app:main"
 
 [project.optional-dependencies]
 dev = [
+    "httpx",  # the async ASGI client of the backend tests
     "pytest",
     "pytest-cov",
 ]

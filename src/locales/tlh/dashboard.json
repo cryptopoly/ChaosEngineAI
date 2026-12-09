@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": null,
-    "subtitleBestFit": null,
-    "subtitleNoPick": null,
-    "step2": null,
-    "download": null,
-    "downloadSize": null,
-    "downloading": null,
-    "downloaded": null,
-    "otherModels": null,
-    "noPick": null,
-    "openModels": null,
-    "openChat": null
+    "subtitle": null,
+    "chatModels": null,
+    "imageModels": null,
+    "videoModels": null,
+    "voiceModels": null,
+    "musicModels": null
   }
 }

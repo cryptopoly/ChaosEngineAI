@@ -5,7 +5,7 @@ import type { ChatPick, Recommendation } from "../../../types";
 import { DashboardTab } from "../DashboardTab";
 
 // D-105 B and E (FU-456, FU-457): the Dashboard names the catalogue's best-fit row with its own headroom, and a new
-// user gets a "Start here" card.
+// user gets a "Start here" card that points at the Models pages and names no model.
 
 const PICK: ChatPick = {
   variantId: "org/bonsai-GGUF", familyId: "bonsai", name: "Ternary Bonsai 2 27B GGUF", repo: "org/bonsai-GGUF",
@@ -24,7 +24,7 @@ function render(recommendation: Partial<Recommendation>, extra: Partial<Paramete
       runtime={defaultWorkspace.runtime}
       activity={[]}
       backendOnline
-      onOpenChatModels={() => undefined}
+      onOpenModels={() => undefined}
       {...extra}
     />,
   );
@@ -48,36 +48,23 @@ describe("Dashboard best fit", () => {
   });
 
   it("opens on Start here when no chat model is on disk, and not otherwise", () => {
-    const fresh = render({ bestFit: PICK, headroomPercent: 57 }, { hasChatModel: false, onDownloadModel: () => undefined, onOpenChat: () => undefined });
+    const fresh = render({ bestFit: PICK, headroomPercent: 57 }, { hasChatModel: false });
     expect(fresh).toContain("Start here");
-    expect(fresh).toContain("NVIDIA GPU, 24 GB VRAM");
-    expect(fresh).toContain("Download (7.8 GB)");
-    // One next step (UX declutter phase 8): the best fit leads the card and Hardware Fit does not repeat it;
-    // Open Chat replaces Download once the model is on disk.
-    expect(fresh.match(/Best fit for this computer/g)).toHaveLength(1);
-    expect(fresh.indexOf("Best fit for this computer")).toBeLessThan(fresh.indexOf("Live System Stats"));
-    expect(fresh).not.toContain(">Open Chat</button>");
-    const downloaded = render(
-      { bestFit: PICK, headroomPercent: 57 },
-      {
-        hasChatModel: false, onDownloadModel: () => undefined, onOpenChat: () => undefined,
-        activeDownloads: { [PICK.repo]: { repo: PICK.repo, state: "completed", progress: 1, downloadedGb: 7.8, totalGb: 7.8, error: null } },
-      },
-    );
-    expect(downloaded).toContain(">Open Chat</button>");
-    expect(downloaded).not.toContain("Download (7.8 GB)");
-    const downloading = render(
-      { bestFit: PICK, headroomPercent: 57 },
-      {
-        hasChatModel: false, onDownloadModel: () => undefined,
-        activeDownloads: { [PICK.repo]: { repo: PICK.repo, state: "downloading", progress: 0.42, downloadedGb: 3.3, totalGb: 7.8, error: null } },
-      },
-    );
-    expect(downloading).toContain("Downloading, 42%");
+    expect(fresh).toContain("first download a model for it from that area&#x27;s Models page");
+    expect(fresh.indexOf("Start here")).toBeLessThan(fresh.indexOf("Live System Stats"));
     expect(render({ bestFit: PICK }, { hasChatModel: true })).not.toContain("Start here");
     expect(render({ bestFit: PICK }, { hasChatModel: undefined })).not.toContain("Start here");
     // Without a first-run card the best fit stays in Hardware Fit.
     expect(render({ bestFit: PICK }, { hasChatModel: true })).toContain("Best fit for this computer");
+  });
+
+  it("names no model on Start here: neither the card nor Hardware Fit recommends one on first run", () => {
+    const fresh = render({ bestFit: PICK, chatPicks: [PICK], headroomPercent: 57 }, { hasChatModel: false });
+    expect(fresh).not.toContain(PICK.name);
+    expect(fresh).not.toContain("Best fit for this computer");
+    expect(fresh).not.toMatch(/recommended models/i);
+    expect(fresh).not.toContain("Download (");
+    expect(fresh).not.toContain("Headroom for");
   });
 
   it("puts the empty process table under a closed disclosure and shows a busy one open", () => {

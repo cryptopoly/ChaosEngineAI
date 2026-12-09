@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": "從這裡開始",
-    "subtitleBestFit": "尚未下載聊天模型。這是最適合此電腦的一個（{hardware}）。",
-    "subtitleNoPick": "尚未下載聊天模型（{hardware}）。",
-    "step2": "開啟對話，在對話串頂部選擇該模型。",
-    "download": "下載",
-    "downloadSize": "下載（{size}）",
-    "downloading": "正在下載，{percent}%",
-    "downloaded": "已下載",
-    "otherModels": "其他推薦模型",
-    "noPick": "目錄中沒有能在這台電腦上舒適運作的模型。「對話模型」列出了每個模型及其適配結果。",
-    "openModels": "開啟對話模型",
-    "openChat": "開啟對話"
+    "subtitle": null,
+    "chatModels": null,
+    "imageModels": null,
+    "videoModels": null,
+    "voiceModels": null,
+    "musicModels": null
   }
 }

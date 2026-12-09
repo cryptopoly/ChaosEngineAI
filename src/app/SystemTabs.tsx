@@ -8,7 +8,7 @@ import { FineTuningTab } from "../features/finetuning/FineTuningTab";
 import type { AppTabContext } from "./context";
 
 export function DashboardView({ ctx }: { ctx: AppTabContext }) {
-  const { workspace, backendOnline, setError, refreshWorkspace, chatLibrary, models, setActiveTab } = ctx;
+  const { workspace, backendOnline, setError, refreshWorkspace, chatLibrary, setActiveTab } = ctx;
   // "Start here" until a usable chat model is on disk (or one is loaded); the library scan must have finished.
   const hasChatModel =
     workspace.libraryStatus === "scanning"
@@ -22,10 +22,7 @@ export function DashboardView({ ctx }: { ctx: AppTabContext }) {
     activity={workspace.activity}
     backendOnline={backendOnline}
     hasChatModel={hasChatModel}
-    activeDownloads={models.activeDownloads}
-    onDownloadModel={(repo) => void models.handleDownloadModel(repo)}
-    onOpenChatModels={() => setActiveTab(modelsPageRequest("chat"))}
-    onOpenChat={() => setActiveTab("chat")}
+    onOpenModels={(area) => setActiveTab(modelsPageRequest(area))}
     onStopProcess={async (pid) => {
       try {
         await stopModelProcess(pid);

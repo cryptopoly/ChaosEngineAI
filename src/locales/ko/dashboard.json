@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": "여기서 시작",
-    "subtitleBestFit": "아직 다운로드한 채팅 모델이 없습니다. 이 컴퓨터({hardware})에 가장 잘 맞는 모델입니다.",
-    "subtitleNoPick": "아직 다운로드한 채팅 모델이 없습니다({hardware}).",
-    "step2": "채팅을 열고 스레드 상단에서 모델을 선택합니다.",
-    "download": "다운로드",
-    "downloadSize": "다운로드({size})",
-    "downloading": "다운로드 중, {percent}%",
-    "downloaded": "다운로드됨",
-    "otherModels": "다른 추천 모델",
-    "noPick": "이 컴퓨터에 여유롭게 맞는 카탈로그 모델이 없습니다. 채팅 모델에는 모든 모델이 적합 여부 판정과 함께 나열됩니다.",
-    "openModels": "채팅 모델 열기",
-    "openChat": "채팅 열기"
+    "subtitle": null,
+    "chatModels": null,
+    "imageModels": null,
+    "videoModels": null,
+    "voiceModels": null,
+    "musicModels": null
   }
 }

@@ -5,7 +5,7 @@ import { StatCard } from "../../components/StatCard";
 import { GPUCard } from "../../components/GPUCard";
 import { number } from "../../utils/format";
 import { busyEngineLines } from "../../utils/busyEngine";
-import type { DownloadStatus } from "../../api";
+import type { ModelsArea } from "../../components/models/modelEntry";
 import type { ActivityItem, Recommendation, RuntimeStatus, SystemStats } from "../../types";
 import { hasDedicatedGpu, pickSummary } from "./chatPick";
 import { ProcessTable } from "./ProcessTable";
@@ -19,10 +19,8 @@ export interface DashboardTabProps {
   backendOnline: boolean;
   /** A chat model is on disk; without one the Dashboard opens on "Start here". Omitted: not shown. */
   hasChatModel?: boolean;
-  activeDownloads?: Record<string, DownloadStatus>;
-  onDownloadModel?: (repo: string) => void;
-  onOpenChatModels?: () => void;
-  onOpenChat?: () => void;
+  /** Open one area's Models page. */
+  onOpenModels?: (area: ModelsArea) => void;
   /** Stop one leftover model process (not the loaded model's). */
   onStopProcess?: (pid: number) => void | Promise<void>;
   /** Stop parked warm models and every model process nothing is using. */
@@ -30,8 +28,8 @@ export interface DashboardTabProps {
 }
 
 export function DashboardTab({
-  system, recommendation, runtime, activity, backendOnline, hasChatModel, activeDownloads, onDownloadModel,
-  onOpenChatModels, onOpenChat, onStopProcess, onStopIdleProcesses,
+  system, recommendation, runtime, activity, backendOnline, hasChatModel, onOpenModels, onStopProcess,
+  onStopIdleProcesses,
 }: DashboardTabProps) {
   const { t } = useTranslation("dashboard");
   const { t: tCommon } = useTranslation("common");
@@ -48,22 +46,15 @@ export function DashboardTab({
   const bestFit = recommendation.bestFit ?? null;
   const gpu = hasDedicatedGpu(system);
   const headroom = recommendation.headroomPercent;
-  // First run: "Start here" leads with the best fit, so Hardware Fit does not repeat it (UX declutter phase 8).
+  // First run: "Start here" points at the Models pages and Hardware Fit names no model either (neither the best
+  // fit nor the headroom bar, whose label is the best fit's name); both show once a chat model is on disk.
   const startHere = backendOnline && hasChatModel === false;
   const showBestFit = Boolean(bestFit) && !startHere;
 
   return (
     <div className="content-grid dashboard-page">
       {startHere ? (
-        <StartHereCard
-          pick={bestFit}
-          hardwareLabel={bestFit?.hardwareLabel || system.hardwareSummary}
-          gpu={gpu}
-          download={bestFit ? activeDownloads?.[bestFit.repo] ?? null : null}
-          onDownload={onDownloadModel}
-          onOpenChatModels={onOpenChatModels}
-          onOpenChat={onOpenChat}
-        />
+        <StartHereCard onOpenModels={onOpenModels} />
       ) : null}
       <Panel
         title={t("liveStats.title")}
@@ -190,9 +181,9 @@ export function DashboardTab({
             <span className="badge accent">{t("bestFit.badge", { defaultValue: "Best fit for this computer" })}</span>
             <h3>{bestFit.name}</h3>
             <p>{pickSummary(bestFit, gpu, t)}</p>
-            {onOpenChatModels ? (
+            {onOpenModels ? (
               <div className="button-row">
-                <button className="secondary-button" type="button" onClick={onOpenChatModels}>
+                <button className="secondary-button" type="button" onClick={() => onOpenModels("chat")}>
                   {bestFit.availableLocally
                     ? t("bestFit.openModels", { defaultValue: "Open Chat Models" })
                     : t("bestFit.seeInModels", { defaultValue: "See it in Chat Models" })}
@@ -215,7 +206,7 @@ export function DashboardTab({
             </p>
           </div>
         )}
-        {headroom != null ? (
+        {headroom != null && !(startHere && bestFit) ? (
           <ProgressRow
             label={t("liveStats.headroomFor", { target: recommendation.targetModel })}
             value={Math.max(0, headroom)}

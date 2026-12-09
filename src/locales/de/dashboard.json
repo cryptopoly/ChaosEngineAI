@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": "Hier starten",
-    "subtitleBestFit": "Es ist noch kein Chat-Modell heruntergeladen. Dieses passt am besten zu diesem Computer ({hardware}).",
-    "subtitleNoPick": "Es ist noch kein Chat-Modell heruntergeladen ({hardware}).",
-    "step2": "Öffne den Chat und wähle oben im Thread das Modell.",
-    "download": "Herunterladen",
-    "downloadSize": "Herunterladen ({size})",
-    "downloading": "Wird heruntergeladen, {percent} %",
-    "downloaded": "Heruntergeladen",
-    "otherModels": "Weitere empfohlene Modelle",
-    "noPick": "Kein Katalogmodell passt komfortabel auf diesen Computer. Unter „Chat-Modelle“ steht jedes Modell mit einer Passungsbewertung.",
-    "openModels": "Chat-Modelle öffnen",
-    "openChat": "Chat öffnen"
+    "subtitle": null,
+    "chatModels": null,
+    "imageModels": null,
+    "videoModels": null,
+    "voiceModels": null,
+    "musicModels": null
   }
 }

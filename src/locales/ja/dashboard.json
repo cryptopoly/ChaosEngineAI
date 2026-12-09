@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": "ここから始める",
-    "subtitleBestFit": "チャット用モデルがまだダウンロードされていません。このコンピューターに最も合うモデルはこちらです（{hardware}）。",
-    "subtitleNoPick": "チャット用モデルがまだダウンロードされていません（{hardware}）。",
-    "step2": "チャットを開き、スレッド上部でそのモデルを選びます。",
-    "download": "ダウンロード",
-    "downloadSize": "ダウンロード ({size})",
-    "downloading": "ダウンロード中、{percent}%",
-    "downloaded": "ダウンロード済み",
-    "otherModels": "その他のおすすめモデル",
-    "noPick": "カタログに、このコンピューターで余裕を持って動くモデルはありません。チャットモデルにはすべてのモデルが適合判定つきで並んでいます。",
-    "openModels": "チャットモデルを開く",
-    "openChat": "チャットを開く"
+    "subtitle": null,
+    "chatModels": null,
+    "imageModels": null,
+    "videoModels": null,
+    "voiceModels": null,
+    "musicModels": null
   }
 }

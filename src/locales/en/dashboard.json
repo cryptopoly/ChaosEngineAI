@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": "Start here",
-    "subtitleBestFit": "No chat model is downloaded yet. This is the one that fits this computer best ({hardware}).",
-    "subtitleNoPick": "No chat model is downloaded yet ({hardware}).",
-    "step2": "Open Chat and pick the model at the top of the thread.",
-    "download": "Download",
-    "downloadSize": "Download ({size})",
-    "downloading": "Downloading, {percent}%",
-    "downloaded": "Downloaded",
-    "otherModels": "Other recommended models",
-    "noPick": "No catalogue model fits this computer comfortably. Chat Models lists every model with a fit verdict.",
-    "openModels": "Open Chat Models",
-    "openChat": "Open Chat"
+    "subtitle": "To use Chat, Images, Video, Voice or Music and Audio, first download a model for it from that area's Models page.",
+    "chatModels": "Chat models",
+    "imageModels": "Image models",
+    "videoModels": "Video models",
+    "voiceModels": "Voice models",
+    "musicModels": "Music and audio models"
   }
 }

@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": "Commencer ici",
-    "subtitleBestFit": "Aucun modèle de chat n'est encore téléchargé. Voici celui qui convient le mieux à cet ordinateur ({hardware}).",
-    "subtitleNoPick": "Aucun modèle de chat n'est encore téléchargé ({hardware}).",
-    "step2": "Ouvrez Discussion et choisissez le modèle en haut du fil.",
-    "download": "Télécharger",
-    "downloadSize": "Télécharger ({size})",
-    "downloading": "Téléchargement, {percent} %",
-    "downloaded": "Téléchargé",
-    "otherModels": "Autres modèles recommandés",
-    "noPick": "Aucun modèle du catalogue ne tient confortablement sur cet ordinateur. Modèles de discussion liste chaque modèle avec un verdict d'adéquation.",
-    "openModels": "Ouvrir les modèles de discussion",
-    "openChat": "Ouvrir Discussion"
+    "subtitle": null,
+    "chatModels": null,
+    "imageModels": null,
+    "videoModels": null,
+    "voiceModels": null,
+    "musicModels": null
   }
 }

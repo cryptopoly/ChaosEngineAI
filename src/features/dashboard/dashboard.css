@@ -1,11 +1,5 @@
 /* Dashboard (UX declutter phase 8). */
 
-/* "Start here": the one next step sits under the best fit; the line after it says where to go next. */
-.start-here-then {
-  margin: 0;
-  font-size: 0.85rem;
-}
-
 /* The closed "Model processes" group takes the table's column without stretching to the bars beside it. */
 .dashboard-process-disclosure {
   align-self: start;

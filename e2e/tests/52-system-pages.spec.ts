@@ -118,7 +118,7 @@ test("Server: status, address and the four actions on one row; five tiles side b
   await expect(connect.getByRole("button", { name: "Copy" })).toBeVisible();
 });
 
-test("Dashboard on a fresh install leads with the best fit and one next step; empty process table closed", async ({ page }) => {
+test("Dashboard on a fresh install points at the Models pages and names no model; empty process table closed", async ({ page }) => {
   await patchWorkspace(page, (body) => {
     body.library = [];
     body.system = { ...body.system, runningLlmProcesses: [] };
@@ -128,9 +128,15 @@ test("Dashboard on a fresh install leads with the best fit and one next step; em
 
   const card = page.locator(".start-here-card");
   await expect(page.locator(".content-grid.dashboard-page > *").first()).toHaveClass(/start-here-card/);
-  await expect(page.getByTestId("start-here-next-step")).toBeInViewport({ ratio: 1 });
-  await expect(card.locator(".primary-button")).toHaveCount(1);
-  await expect(page.getByTestId("start-here-next-step").locator(".primary-button")).toBeVisible();
+  const links = page.getByTestId("start-here-links");
+  await expect(links).toBeInViewport({ ratio: 1 });
+  await expect(links.getByRole("button")).toHaveText(
+    ["Chat models", "Image models", "Video models", "Voice models", "Music and audio models"],
+  );
+  await expect(card).not.toContainText(/best fit|recommended/i);
+  await links.getByRole("button", { name: "Image models" }).click();
+  await expect(page.locator(".workspace-header h2")).toHaveText("Image Models");
+  await openTop(page, "Dashboard");
 
   const processes = page.locator("#disclosure-dashboard-processes");
   await expect(processes).toBeVisible();

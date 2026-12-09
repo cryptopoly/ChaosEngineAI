@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": "Empieza aquí",
-    "subtitleBestFit": "Todavía no hay ningún modelo de chat descargado. Este es el que mejor se adapta a este equipo ({hardware}).",
-    "subtitleNoPick": "Todavía no hay ningún modelo de chat descargado ({hardware}).",
-    "step2": "Abre Chat y elige el modelo en la parte superior del hilo.",
-    "download": "Descargar",
-    "downloadSize": "Descargar ({size})",
-    "downloading": "Descargando, {percent}%",
-    "downloaded": "Descargado",
-    "otherModels": "Otros modelos recomendados",
-    "noPick": "Ningún modelo del catálogo cabe con holgura en este equipo. Modelos de chat lista todos los modelos con un veredicto de ajuste.",
-    "openModels": "Abrir modelos de chat",
-    "openChat": "Abrir Chat"
+    "subtitle": null,
+    "chatModels": null,
+    "imageModels": null,
+    "videoModels": null,
+    "voiceModels": null,
+    "musicModels": null
   }
 }

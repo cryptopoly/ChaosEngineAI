@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": "从这里开始",
-    "subtitleBestFit": "尚未下载聊天模型。这是最适合这台电脑的一个（{hardware}）。",
-    "subtitleNoPick": "尚未下载聊天模型（{hardware}）。",
-    "step2": "打开对话，在会话顶部选择该模型。",
-    "download": "下载",
-    "downloadSize": "下载（{size}）",
-    "downloading": "正在下载，{percent}%",
-    "downloaded": "已下载",
-    "otherModels": "其他推荐模型",
-    "noPick": "目录中没有能在这台电脑上舒适运行的模型。“对话模型”列出了每个模型及其适配结论。",
-    "openModels": "打开对话模型",
-    "openChat": "打开对话"
+    "subtitle": null,
+    "chatModels": null,
+    "imageModels": null,
+    "videoModels": null,
+    "voiceModels": null,
+    "musicModels": null
   }
 }

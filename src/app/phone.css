@@ -1,7 +1,7 @@
 /* A phone (UX phase 9): the app's buttons, chips, tabs and fields were 25 to 31 px on screen, a little small for a
    finger. At 600 px and narrower each control is at least 32 px tall, an icon-only one 32 x 32. Wider windows keep
    the compact sizes; a touch screen in a project already gets 44 px (`styles.css`, pointer: coarse). The sizes are
-   divided by the UI scale (the shell zooms by `--ui-scale`) so they are 32 px on screen. min-height (never height)
+   divided by the UI scale (`--ui-scale`, the zoom of the webview or the shell) so they are 32 px on screen. min-height (never height)
    so a component's own size still applies when it is larger. Only icon-only buttons get a min-width: on a button with
    text it would replace the flex default (as wide as the text) and let the button shrink under its label. Text links
    (a licence, "Open in Storyboard") are left as they are. */

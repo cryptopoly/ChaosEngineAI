@@ -102,16 +102,11 @@
   },
   "startHere": {
     "title": "Начните здесь",
-    "subtitleBestFit": "Чат-модель ещё не скачана. Эта лучше всего подходит для этого компьютера ({hardware}).",
-    "subtitleNoPick": "Чат-модель ещё не скачана ({hardware}).",
-    "step2": "Откройте Чат и выберите модель в верхней части ветки.",
-    "download": "Скачать",
-    "downloadSize": "Скачать ({size})",
-    "downloading": "Скачивание, {percent}%",
-    "downloaded": "Скачано",
-    "otherModels": "Другие рекомендуемые модели",
-    "noPick": "Ни одна модель каталога не помещается на этом компьютере с запасом. В «Моделях чата» перечислены все модели с оценкой пригодности.",
-    "openModels": "Открыть модели чата",
-    "openChat": "Открыть чат"
+    "subtitle": null,
+    "chatModels": null,
+    "imageModels": null,
+    "videoModels": null,
+    "voiceModels": null,
+    "musicModels": null
   }
 }

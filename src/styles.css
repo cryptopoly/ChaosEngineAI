@@ -44,7 +44,8 @@
   --radius-lg: 16px;
   --radius-md: 12px;
   --radius-sm: 10px;
-  --ui-scale: 0.9;
+  /* The zoom outside the app shell; `useUiScale.ts` sets it (the shell sets its own). */
+  --ui-scale: 1;
   /* Home studio: Mixer lanes and the progress accents of Music / Storyboard. */
   --lane-voice: color-mix(in srgb, var(--accent) 22%, var(--panel));
   --lane-sfx: color-mix(in srgb, var(--warning) 18%, var(--panel));
@@ -123,14 +124,17 @@ strong {
 .app-shell {
   display: grid;
   grid-template-columns: clamp(208px, 18vw, 240px) minmax(0, 1fr);
-  /* `zoom` scales the element's layout box and paint together. To still
-     fill the viewport at scale<1, the layout box must be oversized by
-     1/scale so that scale * 1/scale = 100vw/100vh visually. Supported in
-     WebKit / Chromium / Firefox 126+. */
-  width: calc(100vw / var(--ui-scale, 1));
-  height: calc(100vh / var(--ui-scale, 1));
-  max-height: none;
+  /* Fill #root with percentages, never viewport units: under `zoom` engines disagree on what `100vw` means
+     (WebKitGTK 2.52 kept it at the full window width, so a `100vw / scale` shell came out 1 / scale too wide and
+     too tall, and every page was clipped at the right and bottom with nothing to scroll). */
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+}
+
+/* The UI scale (Settings > Appearance). The desktop app zooms its webview, so the page needs nothing here; a plain
+   browser tab scales the shell instead (`useUiScale.ts` sets `data-ui-zoom`). */
+:root[data-ui-zoom="css"] .app-shell {
   zoom: var(--ui-scale);
 }
 
@@ -4541,11 +4545,12 @@ select.text-input {
   /* Neutral mid-tone matching the app's panel background — overridden
      dynamically when the iframe reports its computed body bg colour. */
   background: #0e1117;
-  /* Cancel the app-shell `zoom: var(--ui-scale)` so the iframe renders at
-     native pixels. Without this, fractional UI scales (e.g. 0.9) leave
-     sub-pixel gaps between iframe edge and shell border, exposing the
-     iframe document's default canvas as a thin white strip. Nested zoom
-     is multiplicative, so the child zoom cancels the parent. */
+}
+
+/* Under CSS zoom, cancel the shell's zoom so the iframe renders at native pixels: fractional scales (0.9) left
+   sub-pixel gaps between the iframe edge and the shell border that showed the iframe's own canvas as a thin white
+   strip. Nested zoom multiplies, so the child zoom cancels the parent. Webview zoom scales the iframe whole. */
+:root[data-ui-zoom="css"] .html-challenge-frame-shell {
   zoom: calc(1 / var(--ui-scale, 1));
 }
 
@@ -4853,17 +4858,6 @@ select.text-input {
   grid-column: 1 / -1;
 }
 
-.start-here-pick {
-  margin-top: 8px;
-}
-
-.start-here-pick {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.start-here-pick__text p,
 .chat-recommended__main p {
   margin: 4px 0 0;
 }
@@ -6274,7 +6268,7 @@ select.text-input {
 }
 
 @media (max-width: 1179.98px) {
-  /* Sizes are divided by the UI scale (the shell's zoom) so the bar and the 44 px button keep their size on screen. */
+  /* Sizes are divided by the UI scale (`--ui-scale`, the zoom of the webview or the shell) so the bar and the 44 px button keep their size on screen. */
   /* A column of flex boxes rather than grid rows, so the first-launch language banner (a child of the shell when it
      shows) sits above the bar instead of taking the bar's row. */
   .app-shell {
@@ -16850,7 +16844,7 @@ select.music-library__select {
 }
 
 /* Touch screens (S-P): in a project the buttons, tabs, chips and menus were 25 to 34 px tall, under the 44 px a finger
-   needs (an iPad measured every tab). A coarse pointer gets 44 px targets on screen (the shell's UI scale zooms CSS
+   needs (an iPad measured every tab). A coarse pointer gets 44 px targets on screen (the UI scale zooms CSS
    pixels, hence the division); a mouse keeps the compact sizes. */
 @media (pointer: coarse) {
   .project-shell :is(.primary-button, .secondary-button, .icon-button, .project-shell__back,

@@ -16,6 +16,11 @@ try:
 except ImportError:  # pragma: no cover - the CI image has torch
     torch = None
 
+try:
+    import transformers  # the loop's KV cache comes from transformers
+except ImportError:  # pragma: no cover - only the GPU runtime and the voice venv carry it
+    transformers = None
+
 
 class FakePredictor:
     """Records each forward call; logits pick token ``generation_steps`` (greedy) so the loop's order is visible."""
@@ -32,7 +37,7 @@ class FakePredictor:
         return types.SimpleNamespace(logits=logits, generation_steps=step + 1)
 
 
-@unittest.skipUnless(torch, "torch is not installed here")
+@unittest.skipUnless(torch and transformers, "torch or transformers is not installed here")
 class LoopTests(unittest.TestCase):
     def test_the_loop_prefills_once_then_one_pass_per_code_with_the_library_step_numbers(self) -> None:
         predictor = FakePredictor()

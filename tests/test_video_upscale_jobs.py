@@ -88,9 +88,10 @@ class WorkerProtocolTests(_Clip):
         """The packaged app keeps torch (GPU runtime) on PYTHONPATH; the worker lost it and failed on 'import torch'."""
         import os
 
-        with mock.patch.dict(os.environ, {"PYTHONPATH": os.pathsep.join(["X:/bundle/site", "X:/extras/site"])}):
+        backend = [os.path.join(os.sep, "bundle", "site"), os.path.join(os.sep, "extras", "site")]  # no drive letter:
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.pathsep.join(backend)}):  # ':' splits paths off Windows
             parts = jobs._worker_env()["PYTHONPATH"].split(os.pathsep)
-        self.assertEqual(parts[1:3], ["X:/bundle/site", "X:/extras/site"])
+        self.assertEqual(parts[1:3], backend)
         self.assertEqual(parts[-1], str(addon.site_dir()))
 
     def test_worker_env_drops_the_backend_allocator_switches_and_does_not_set_them_again(self):

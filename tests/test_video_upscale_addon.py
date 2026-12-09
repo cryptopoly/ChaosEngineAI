@@ -180,11 +180,13 @@ class RouteTests(_Home):
         data = self.client.get("/api/setup/video-upscale/status").json()
         for key in ("installed", "packagesInstalled", "folder", "diskMb", "models", "job"):
             self.assertIn(key, data)
-        self.assertEqual([m["id"] for m in data["models"]], [r["id"] for r in catalog.VIDEO_UPSCALE_MODELS])
+        self.assertEqual([m["id"] for m in data["models"]],
+                         [r["id"] for r in catalog.VIDEO_UPSCALE_MODELS if catalog.offered_here(r)])
         self.assertFalse(data["installed"])
 
     def test_install_runs_in_the_background_with_the_models_asked_for(self) -> None:
-        with mock.patch.object(addon, "install", return_value=None) as install:
+        with mock.patch.object(addon, "install", return_value=None) as install, \
+                mock.patch.object(addon, "needs_gpu_runtime", return_value=False):
             self.client.post("/api/setup/install-video-upscale", json={"models": ["realesrgan-x4plus"]})
             route._JOB.thread.join(timeout=5)
         install.assert_called_once()
@@ -192,7 +194,8 @@ class RouteTests(_Home):
         self.assertEqual(self.client.get("/api/setup/video-upscale/status").json()["job"]["phase"], "done")
 
     def test_errors_reach_the_status(self) -> None:
-        with mock.patch.object(addon, "install", side_effect=RuntimeError("pip said no")):
+        with mock.patch.object(addon, "install", side_effect=RuntimeError("pip said no")), \
+                mock.patch.object(addon, "needs_gpu_runtime", return_value=False):
             self.client.post("/api/setup/install-video-upscale")
             for _ in range(100):
                 job = self.client.get("/api/setup/video-upscale/status").json()["job"]

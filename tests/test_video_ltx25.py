@@ -285,10 +285,11 @@ class ComponentTests(unittest.TestCase):
         import diffusers
 
         for name in ("LTX2Pipeline", "LTX2ImageToVideoPipeline", "LTX2ConditionPipeline"):
-            cls = getattr(diffusers, name, None)
-            if cls is None:
-                self.skipTest(f"diffusers has no {name}")
-            self.assertTrue(set(loader.LTX25_UNUSED_COMPONENTS) <= set(cls._optional_components), name)
+            try:
+                optional = getattr(diffusers, name)._optional_components
+            except (AttributeError, ImportError):  # no such pipeline, or its dummy without transformers installed
+                self.skipTest(f"diffusers has no usable {name}")
+            self.assertTrue(set(loader.LTX25_UNUSED_COMPONENTS) <= set(optional), name)
 
     def test_big_cards_and_unified_memory_keep_the_text_encoder_bf16(self) -> None:
         for free, unified in ((48.0, False), (96.0, False), (10.0, True)):

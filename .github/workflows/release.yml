@@ -20,7 +20,7 @@ permissions:
   contents: write
 
 env:
-  NODE_VERSION: "24"
+  NODE_VERSION: "26"
   PYTHON_VERSION: "3.12"
 
 jobs:

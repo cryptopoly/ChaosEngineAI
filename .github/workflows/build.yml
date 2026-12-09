@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: "24"
+  NODE_VERSION: "26"
   PYTHON_VERSION: "3.12"
   RUST_TOOLCHAIN: "stable"
 
@@ -90,7 +90,11 @@ jobs:
           # torch installed, probe bails out with "PyTorch could not be
           # imported cleanly" and every ``realGenerationAvailable == True``
           # assertion fails.
-          pip install -e ".[desktop,dev,images]"
+          # [ffmpeg] gives the app's own ffmpeg (imageio-ffmpeg; the app does not use one on PATH), which the
+          # music, sounds, lip sync and storyboard tests run. scipy and soundfile are the lip-sync score's and
+          # the audio readers' imports, at the release bundle's versions.
+          pip install -e ".[desktop,dev,images,ffmpeg]"
+          pip install -c release-constraints.txt scipy soundfile
       - name: Python tests with coverage
         shell: bash
         run: |

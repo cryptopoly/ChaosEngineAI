@@ -8,6 +8,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { backdropDismiss } from "../../../utils/backdropDismiss";
 import {
   CHALLENGE_PROMPT_CATEGORIES,
   type ChallengePrompt,
@@ -84,7 +85,7 @@ export function ChallengePromptLibraryModal({
   return (
     <div
       className="modal-overlay challenge-prompt-library"
-      onClick={onClose}
+      {...backdropDismiss(onClose)}
       role="presentation"
     >
       <div

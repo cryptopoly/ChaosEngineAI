@@ -14,6 +14,7 @@
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
+import { backdropDismiss } from "../utils/backdropDismiss";
 import type { ModelLicence } from "./LicenceChip";
 
 export interface TerritoryTerms {
@@ -55,7 +56,7 @@ export function LicenceScreen({
   useDialogFocus(dialogRef, { onEscape: onDismiss });
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onDismiss}>
+    <div className="modal-overlay" role="presentation" {...backdropDismiss(onDismiss)}>
       <div
         ref={dialogRef}
         className="modal-content licence-screen"

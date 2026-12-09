@@ -14,6 +14,7 @@ import { LlamaCudaNotice } from "./LlamaCudaNotice";
 import { cardSplitFor, moeCpuLayersForLoad } from "./MoeOffloadField";
 import { LAUNCH_SETTING_KEYS, cacheLabel, contextLabel, launchDefaultsFor, launchSettingsChanged } from "./launchSettingsSummary";
 import { getCacheFitStatus } from "../utils/cache";
+import { backdropDismiss } from "../utils/backdropDismiss";
 import "./modelLaunchModal.css";
 import { tensorfoldLaunchInfoFor, type TensorfoldLaunchControls } from "./tensorfoldSupport";
 
@@ -235,7 +236,7 @@ export function ModelLaunchModal({
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" {...backdropDismiss(onClose)}>
       <div
         ref={dialog}
         className="modal-content modal-wide model-launch-dialog"

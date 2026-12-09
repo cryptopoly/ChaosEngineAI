@@ -3,6 +3,7 @@ import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useTranslation } from "react-i18next";
 import { RevealSecretButton } from "../../components/RevealSecretButton";
 import { maskSecretsIn } from "../../utils/secretMask";
+import { backdropDismiss } from "../../utils/backdropDismiss";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { Panel } from "../../components/Panel";
 import type { ActiveGeneration, LogEntry, ModelLoadingState, OrphanedWorker, WarmModel } from "../../types";
@@ -143,7 +144,7 @@ export function ServerTab(props: ServerTabProps) {
       </Panel>
 
       {showRemoteTest ? (
-        <div className="modal-overlay" onClick={() => onShowRemoteTestChange(false)}>
+        <div className="modal-overlay" {...backdropDismiss(() => onShowRemoteTestChange(false))}>
           <div ref={testModalRef} className="modal-content" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>{t("serverTab.testModal.title", { defaultValue: "API Test Commands" })}</h3>

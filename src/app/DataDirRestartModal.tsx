@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { checkBackend } from "../api";
+import { backdropDismiss } from "../utils/backdropDismiss";
 import type { useSettings, useWorkspace } from "../hooks";
 
 type WorkspaceHook = ReturnType<typeof useWorkspace>;
@@ -25,7 +26,7 @@ export function DataDirRestartModal({
   const { t: tCommon } = useTranslation("common");
   if (!dataDirRestartPrompt) return null;
   return (
-    <div className="modal-overlay" onClick={() => setDataDirRestartPrompt(null)}>
+    <div className="modal-overlay" {...backdropDismiss(() => setDataDirRestartPrompt(null))}>
       <div className="modal-content" onClick={(event) => event.stopPropagation()}>
         <div className="modal-header"><h3>{tCommon("dataDirRestart.title", { defaultValue: "Restart required" })}</h3></div>
         <div className="modal-body">

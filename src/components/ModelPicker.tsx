@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "../types";
 import { fetchJson } from "../api";
 import { useDialogFocus } from "../hooks/useDialogFocus";
+import { backdropDismiss } from "../utils/backdropDismiss";
 
 export interface WeightFile {
   name: string;
@@ -117,7 +118,7 @@ export function ModelPicker({ open, title, library, filter, selectedPath, onSele
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" {...backdropDismiss(onClose)}>
       <div
         ref={dialog}
         className="modal-content"

@@ -1,6 +1,7 @@
 import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
+import { backdropDismiss } from "../utils/backdropDismiss";
 import { CapabilityStrip } from "../components/CapabilityStrip";
 import { downloadProgressLabel, findLibraryItemForVariant, number, sizeLabel } from "../utils";
 import type { AppTabContext } from "./context";
@@ -21,7 +22,7 @@ export function FamilyDetailModal({ ctx }: { ctx: AppTabContext }) {
   if (!family) return null;
   const localCount = family.variants.filter((v) => v.availableLocally).length;
   return (
-    <div className="modal-overlay" onClick={() => setDetailFamilyId(null)}>
+    <div className="modal-overlay" {...backdropDismiss(() => setDetailFamilyId(null))}>
       <div
         ref={dialog}
         className="modal-content modal-wide detail-modal"

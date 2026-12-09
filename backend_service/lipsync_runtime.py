@@ -304,7 +304,11 @@ def _worker_env() -> dict[str, str]:
 
     env = dict(_isolated_child_env())
     root = str(Path(__file__).resolve().parents[1])
-    env["PYTHONPATH"] = root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    # ``_isolated_child_env`` drops PYTHONPATH, but this worker runs the backend's own Python and needs the backend's
+    # import path: the GPU runtime (torch, diffusers, transformers) lives in the extras folder, which the packaged app
+    # and the backend put there. Without it the worker failed with "requires the transformers library".
+    backend_path = os.environ.get("PYTHONPATH")
+    env["PYTHONPATH"] = os.pathsep.join([root, *([backend_path] if backend_path else [])])
     env["HF_HUB_OFFLINE"] = "1"  # generation reads local files only
     env.setdefault("PYTHONIOENCODING", "utf-8")
     return env

@@ -6,7 +6,7 @@ and stays hidden from every list, and refused by every route, until the user con
 
 Files and sizes were read from the Hub file lists on 2026-12-02 (unsloth/MiniMax-H3-Image-GGUF at 0d25c73,
 Comfy-Org/MiniMax-H3-Image at a70325a, leejet/MiniMax-H3-GGUF at eee1dd2), and the flags from the "Legacy CLI"
-section of ``docs/models/minimax_h3_image.md`` at sd.cpp b3319c0 (unchanged at the pinned 682da3a). The text encoder is the same
+section of ``docs/models/minimax_h3_image.md`` at sd.cpp b3319c0 (unchanged at the pinned 4e1f8e1). The text encoder is the same
 file the H3 video row uses, so one download serves both. Nothing here was run: the maintainers are in an excluded
 territory. Memory is estimated from the file sizes, and there is no time estimate. Reference-image editing is not
 offered (sd.cpp takes ``-r`` and ``<Picture N>`` prompts; not wired or tried).

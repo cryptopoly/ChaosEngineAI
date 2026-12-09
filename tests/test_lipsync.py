@@ -92,6 +92,23 @@ class ShotRuleTests(unittest.TestCase):
             self.assertEqual(lip.resolve_audio(str(wav)), wav.resolve())
 
 
+class WorkerEnvTests(unittest.TestCase):
+    def test_worker_keeps_the_backends_import_path(self) -> None:
+        # The GPU runtime (torch, diffusers, transformers) sits in the extras folder on the backend's PYTHONPATH;
+        # a worker without it failed with "requires the transformers library" on a Linux RTX 4090.
+        import os
+        from unittest import mock
+
+        from backend_service import lipsync_runtime
+
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.pathsep.join(["extras-one", "extras-two"])}):
+            parts = lipsync_runtime._worker_env()["PYTHONPATH"].split(os.pathsep)
+        self.assertEqual(parts[1:], ["extras-one", "extras-two"])
+        with mock.patch.dict(os.environ, clear=False):
+            os.environ.pop("PYTHONPATH", None)
+            self.assertEqual(len(lipsync_runtime._worker_env()["PYTHONPATH"].split(os.pathsep)), 1)
+
+
 class SingingPromptTests(unittest.TestCase):
     """``lipSyncSinging`` (experiment 4 of ProjectHub research/lip-sync-singing-experiments-2026-11.md)."""
 

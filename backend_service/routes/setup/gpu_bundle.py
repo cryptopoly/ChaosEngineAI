@@ -90,6 +90,10 @@ _GPU_BUNDLE_PACKAGES: list[tuple[str, str]] = [
     ("tiktoken", "tiktoken"),
     ("protobuf", "protobuf"),
     ("ftfy", "ftfy"),
+    # Lip sync turns the audio into the log-mel spectrogram LTX-2.3 conditions on with librosa (resample and mel bank).
+    # It sat in the release bundle but not here, so a GPU runtime installed from the app failed the first shot with
+    # "No module named 'librosa'" (native Linux RTX 4090, 2026-12-09).
+    ("librosa", "librosa>=0.10.0"),
     # NF4 quantization for FLUX's 12B transformer — shrinks it from ~24 GB
     # (bf16) to ~7 GB so it runs comfortably on 24 GB consumer GPUs. With
     # bf16 + cpu_offload alone, a 4090 is right at the edge of VRAM and

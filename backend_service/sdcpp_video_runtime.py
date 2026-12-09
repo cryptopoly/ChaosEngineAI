@@ -372,7 +372,7 @@ class SdCppVideoEngine:
         seed: int,
         offload: bool,
     ) -> list[str]:
-        """The text-to-audio-video command from docs/models/minimax_h3.md at sd.cpp 682da3a ("Legacy CLI"; unchanged since 3f8527a).
+        """The text-to-audio-video command from docs/models/minimax_h3.md at sd.cpp 4e1f8e1 ("Legacy CLI"; unchanged since 3f8527a).
 
         Guidance is always 1 (the weights are CFG-distilled), so no negative prompt is passed. ``--offload-to-cpu``
         only off macOS (unified memory gains nothing from it). Width, height and frames arrive aligned.

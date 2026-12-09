@@ -2162,7 +2162,7 @@ class GpuBundleContentsTests(unittest.TestCase):
         from backend_service.routes.setup.gpu_bundle import _GPU_BUNDLE_PACKAGES
 
         labels = {label for label, _ in _GPU_BUNDLE_PACKAGES}
-        self.assertTrue({"ftfy", "bitsandbytes"} <= labels)
+        self.assertTrue({"ftfy", "bitsandbytes", "librosa"} <= labels)  # librosa: lip sync's log-mel
         # No platform marker: the bundle installs them on Windows (win_amd64 wheel) and Linux alike.
         for label, spec in _GPU_BUNDLE_PACKAGES:
             if label in ("ftfy", "bitsandbytes"):

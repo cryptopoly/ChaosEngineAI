@@ -2,7 +2,7 @@
 name = "chaosengineai"
 version = "0.10.0"
 description = "ChaosEngineAI desktop shell for local AI model inference"
-authors = ["OpenAI Codex"]
+authors = ["ChaosEngineAI"]
 edition = "2021"
 
 [[bin]]

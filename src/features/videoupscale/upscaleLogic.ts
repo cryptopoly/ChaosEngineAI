@@ -163,7 +163,7 @@ export function installStep(phase: string): number {
 
 /** About how many MB the install downloads: the weights still missing (the two packages are well under 1 MB). */
 export function installSizeMb(status: Pick<VideoUpscaleAddonStatus, "models">): number {
-  return Math.max(1, Math.round(status.models.reduce((sum, model) => sum + (model.installed ? 0 : model.downloadMb), 0)));
+  return Math.max(1, Math.round(status.models.reduce((sum, model) => sum + (model.installed || model.optional ? 0 : model.downloadMb), 0)));
 }
 
 /** The install card shows until the add-on and the default model are in, while an install runs or failed, and while
@@ -175,7 +175,12 @@ export function showInstallCard(status: VideoUpscaleAddonStatus | null): boolean
 
 /** Catalogue rows the add-on has not downloaded yet. */
 export function missingModelIds(status: Pick<VideoUpscaleAddonStatus, "models">): string[] {
-  return status.models.filter((model) => !model.installed).map((model) => model.id);
+  return status.models.filter((model) => !model.installed && !model.optional).map((model) => model.id);
+}
+
+/** Large optional models (SeedVR2) not downloaded yet: each has its own download button. */
+export function optionalDownloads(status: Pick<VideoUpscaleAddonStatus, "models"> | null) {
+  return status ? status.models.filter((model) => model.optional && !model.installed) : [];
 }
 
 /** The size the probe read, or null before it answered. */

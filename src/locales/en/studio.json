@@ -3308,6 +3308,8 @@
     "quality": {
       "notInstalled": "Not downloaded yet",
       "downloadMissing": "Download the missing models",
+      "downloadOptional": "Download {label} ({size} GB)",
+      "needsMflux": "{label} runs through the image tool. Install mflux from Setup first, then download it here.",
       "notOffered": "{label} is not offered: it needs more graphics memory than this computer has."
     },
     "size": {

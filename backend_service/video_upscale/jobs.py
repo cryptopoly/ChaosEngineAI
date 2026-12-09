@@ -22,8 +22,8 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable
 
-from backend_service.catalog.video_upscale_models import find_model, find_quality_model, is_quality_model
-from backend_service.video_upscale import addon, pipeline, quality, quality_addon
+from backend_service.catalog.video_upscale_models import find_model, find_quality_model, is_quality_model, is_seedvr2, offered_here
+from backend_service.video_upscale import addon, pipeline, quality, quality_addon, seedvr2
 from backend_service.video_upscale.engine import UpscaleError
 
 SLOT_KIND = "upscale"
@@ -129,8 +129,12 @@ def check_ready(model_id: str) -> dict[str, Any]:
     row = find_model(model_id)
     if row is None:
         raise UpscaleError(f"Unknown video upscale model '{model_id}'.")
+    if not offered_here(row):
+        raise UpscaleError(f"{row['name']} does not run on this computer.", 409)
     if not addon.site_installed() or not addon.model_installed(row):
         raise UpscaleError(addon.NOT_INSTALLED, 409)
+    if is_seedvr2(row) and not addon.mflux_ready():
+        raise UpscaleError(addon.MFLUX_MISSING, 409)
     return row
 
 
@@ -148,12 +152,17 @@ def build_spec(src: Path, dst: Path, model_id: str, size: tuple[int, int], *, de
     is_quality = row.get("tier") == "quality"
     if is_quality and min(size) < quality.MIN_SIDE:
         raise UpscaleError(f"The quality tier needs at least {quality.MIN_SIDE} pixels on each side of the result.")
+    own_worker = is_seedvr2(row)
+    if own_worker and min(size) < seedvr2.MIN_SIDE:
+        raise UpscaleError(f"SeedVR2 needs at least {seedvr2.MIN_SIDE} pixels on each side of the result.")
     weights = quality_addon.weights_dir() if is_quality else addon.weights_path(row)
     spec = pipeline.make_spec(exe, src, dst, model_id=model_id, weights=weights, size=size,
                               tile=int(row.get("tile") or 0), batch=int(row.get("batch") or 1), deinterlace=deinterlace,
                               segment_seconds=segment_seconds, avtb=avtb, info=info)
     if is_quality:  # segments capped by pixels too: the worker holds a whole one at the padded size
         spec.segment_frames = quality.segment_frames(size[0], size[1], spec.source["fps"], segment_seconds)
+    if own_worker:  # frames are held at the result's size while a segment runs
+        spec.segment_frames = seedvr2.segment_frames(size[0], size[1], spec.source["fps"], segment_seconds)
     # The Storyboard's final quality with the encoder this build has (libx264 CRF 18 when present).
     spec.codec_args = ffmpeg_bin.h264_args(False, width=size[0], height=size[1],
                                            fps=round(pipeline.fps_value(spec.source["fps"])))
@@ -217,6 +226,7 @@ class UpscaleJobs:
                  quality_runner_factory: Callable[[], Callable[..., dict[str, Any]]] | None = None) -> None:
         self.runner_factory = runner_factory or worker_runner
         self.quality_runner_factory = quality_runner_factory or quality.runner
+        self.seedvr2_runner_factory = seedvr2.runner
         self.root = root
         self._queue = queue
         self._jobs: dict[str, UpscaleJob] = {}
@@ -233,6 +243,12 @@ class UpscaleJobs:
     def runner_for(self, spec: pipeline.JobSpec) -> Callable[..., dict[str, Any]]:
         """The quality tier's runner for its rows, else the fast one. Both workers share the ``upscale`` kind, so the
         heavy-job slot does not stop one for the other: the idle one of the other tier is stopped here."""
+        if is_seedvr2(find_model(spec.model_id)):
+            if _WORKER is not None:
+                _WORKER.stop_if_idle("a SeedVR2 upscale started")
+            quality.release_worker("a SeedVR2 upscale started")
+            return self.seedvr2_runner_factory()
+        seedvr2.release_worker("a fast upscale started")
         if is_quality_model(spec.model_id):
             if _WORKER is not None:
                 _WORKER.stop_if_idle("a quality upscale started")

@@ -138,7 +138,30 @@ def _upscale_and_verify(http: Http, exe: str, work: Path, start_body: dict[str, 
     return {"job": job_id, "frames": out_frames, "framesPerSecond": job["framesPerSecond"], "output": str(output)}
 
 
-def _in_process(exe: str, *, transport_stream: bool = False) -> tuple[str, str, dict[str, Any]]:
+def _seedvr2_runner() -> Callable[..., dict[str, Any]]:
+    """SeedVR2's real runner and request, with ``quality_worker.process_segment`` (the worker's ffmpeg decode and
+    encode) and a nearest-neighbour stand-in for the model: what runs in the app minus the 7 GB of MLX weights."""
+    import numpy as np
+
+    from backend_service.video_upscale import quality_worker, seedvr2
+
+    def model(frames: Any, size: tuple[int, int], padded: tuple[int, int], progress: Any = None) -> Any:
+        if progress is not None:
+            progress(0.5)
+        w, h = size
+        ys, xs = np.arange(h) * frames.shape[1] // h, np.arange(w) * frames.shape[2] // w
+        return frames[:, ys][:, :, xs].copy()
+
+    def send(cmd: str, *, timeout: float, stall_s: float, on_event: Any, cancel_check: Any, job: str, **req: Any):
+        if req["warmup"] != 0 or (req["pad_width"], req["pad_height"]) != (req["width"], req["height"]):
+            raise AssertionError(f"SeedVR2 asked for warm-up or padding: {req['warmup']}, {req['pad_width']}")
+        return quality_worker.process_segment(req, model, lambda done, total: on_event({"event": "step", "step": done}),
+                                              lambda: None)
+
+    return seedvr2.runner(send)
+
+
+def _in_process(exe: str, *, transport_stream: bool = False, seedvr2_row: bool = False) -> tuple[str, str, dict[str, Any]]:
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
@@ -156,7 +179,11 @@ def _in_process(exe: str, *, transport_stream: bool = False) -> tuple[str, str, 
         outputs.mkdir()
         manager = jobs.UpscaleJobs(runner_factory=lambda: pipeline.local_runner(double), root=lambda: root / "cache",
                                    queue=HeavyJobQueue())
-        for patcher in (mock.patch.object(jobs, "JOBS", manager),
+        manager.seedvr2_runner_factory = _seedvr2_runner
+        extra = [mock.patch.object(addon, "mflux_ready", return_value=True),
+                 mock.patch("backend_service.catalog.video_upscale_models.offered_here", return_value=True),
+                 mock.patch.object(jobs, "offered_here", return_value=True)] if seedvr2_row else []
+        for patcher in (*extra, mock.patch.object(jobs, "JOBS", manager),
                         mock.patch.object(addon, "site_installed", return_value=True),
                         mock.patch.object(addon, "model_installed", return_value=True),
                         mock.patch.object(route, "_fit_refusal", return_value=None),
@@ -174,6 +201,8 @@ def _in_process(exe: str, *, transport_stream: bool = False) -> tuple[str, str, 
         if transport_stream:
             detail = _upscale_and_verify(http, exe, root, {"scale": 2.0}, timeout_s=180.0, make=_make_ts_clip,
                                          name="e2e-upscale-capture.ts", expected=TS_FRAMES)
+        elif seedvr2_row:
+            detail = _upscale_and_verify(http, exe, root, {"modelId": "seedvr2-3b-mlx", "scale": 2.0}, timeout_s=180.0)
         else:
             detail = _upscale_and_verify(http, exe, root, {"scale": 2.0}, timeout_s=120.0)
         manager._jobs.clear()  # the threads are done; nothing outlives the temp folder
@@ -202,6 +231,26 @@ def _live(suite: Any, exe: str) -> tuple[str, str, dict[str, Any]]:
     return "pass", "", {**detail, "model": model}
 
 
+def _seedvr2_live(suite: Any, exe: str) -> tuple[str, str, dict[str, Any]]:
+    """The real SeedVR2 3B on a Mac, through the running backend: skipped where it is not offered or not downloaded."""
+    def http(method: str, path: str, body: dict[str, Any] | None = None) -> tuple[int, bytes]:
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        return suite._voice_http(method, path, body=data, content_type="application/json" if data else None, timeout=60.0)
+
+    status, raw = http("GET", "/api/video/upscale/models")
+    if status == 404:
+        return "fail", "the running backend has no /api/video/upscale routes (an older build)", {}
+    row = next((r for r in _json(status, raw).get("models", []) if r["id"] == "seedvr2-3b-mlx"), None)
+    if row is None:
+        return "skip", "SeedVR2 is not offered on this machine (an Apple Silicon Mac only)", {}
+    if not row.get("installed"):
+        return "skip", "SeedVR2 is not downloaded (Upscale tab > Download SeedVR2)", {}
+    with tempfile.TemporaryDirectory() as tmp:
+        detail = _upscale_and_verify(http, exe, Path(tmp), {"modelId": "seedvr2-3b-mlx", "scale": 2.0}, timeout_s=3600.0)
+        Path(detail["output"]).unlink(missing_ok=True)
+    return "pass", "", {**detail, "model": "seedvr2-3b-mlx"}
+
+
 def run(cap: Any, suite: Any):
     phase = suite.PhaseResult(phase=PHASE_KEY, name="Video upscale")
     try:
@@ -222,6 +271,10 @@ def run(cap: Any, suite: Any):
         ("an MPEG-TS capture that starts 1.4 s in, three segments: every frame comes out and the job is done "
          "(in process, pixel-doubling stand-in)", lambda: _in_process(exe, transport_stream=True)),
         ("the same job on the running backend with the real model", _live_check),
+        ("SeedVR2 (a Mac row): the job goes through its own runner with no warm-up or padding and every frame comes "
+         "out (in process, stand-in model)", lambda: _in_process(exe, seedvr2_row=True)),
+        ("SeedVR2 on the running backend with the real 3B model (skipped when not offered or not downloaded)",
+         lambda: _seedvr2_live(suite, exe) if cap.backend_reachable else ("skip", "backend not reachable", {})),
     ]:
         phase.checks.append(suite._check(name, fn))
     fails = [c for c in phase.checks if c.status == "fail"]

@@ -3308,6 +3308,8 @@
     "quality": {
       "notInstalled": "尚未下载",
       "downloadMissing": "下载缺少的模型",
+      "downloadOptional": null,
+      "needsMflux": null,
       "notOffered": "{label} 不可用：它需要的显存超出了这台电脑的容量。"
     },
     "size": {

@@ -3308,6 +3308,8 @@
     "quality": {
       "notInstalled": "まだダウンロードされていません",
       "downloadMissing": "足りないモデルをダウンロード",
+      "downloadOptional": null,
+      "needsMflux": null,
       "notOffered": "{label} は利用できません。このコンピューターにあるグラフィックスメモリでは足りません。"
     },
     "size": {

@@ -33,6 +33,7 @@ import {
   deinterlaceDefault,
   isLive,
   missingModelIds,
+  optionalDownloads,
   probeSize,
   qualityNeedGb,
   qualityOption,
@@ -294,6 +295,9 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
         qualityStatus={qualityStatus}
         qualityRequestError={installs.qualityInstallError}
         missing={missing}
+        optionalDownloads={optionalDownloads(addon)}
+        mfluxReady={addon?.mfluxReady !== false}
+        onDownloadOptional={(id) => installs.install([id])}
         installRunning={addon.job.running}
         onFast={(id) => {
           setTier("fast");

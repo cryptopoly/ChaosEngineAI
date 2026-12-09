@@ -330,6 +330,11 @@ Weights, downloaded from the ``xinntao/Real-ESRGAN`` GitHub releases on the user
 licence statement and are distributed in the repo's releases under it. The SHA-256 of each file is
 not pinned yet (the release audit fails until it is).
 
+**SeedVR2 3B (Apple Silicon Macs only, optional, downloaded on request).** ``seedvr2_ema_3b_fp16.safetensors`` and
+``ema_vae_fp16.safetensors`` from ``numz/SeedVR2_comfyUI`` at the pinned revision (both SHA-256 pinned in the catalog;
+7.3 GB). SeedVR2 (ByteDance Seed, ``ByteDance-Seed/SeedVR``) is Apache-2.0. It runs through ``mflux`` (filipstrand,
+MIT) in the image tool's own Python environment (``backend_service/video_upscale/seedvr2_worker.py``).
+
 ### Video upscale, quality tier (optional add-on, installed on demand, never bundled)
 
 "Install the quality upscaler" in the Upscale tab (NVIDIA on Windows or Linux only) puts these into

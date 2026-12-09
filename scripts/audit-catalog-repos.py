@@ -167,6 +167,9 @@ def main() -> int:
     # The upscaler's quality tier pins its weights by revision; each file must exist there (the SHA-256 is the installer's).
     refs += [Ref("upscale-quality", row["id"], row["repo"], entry["path"], "weights", row["revision"])
              for row in VIDEO_UPSCALE_QUALITY_MODELS for entry in row["files"]]
+    # SeedVR2 (a Mac row of the fast list) is pinned by revision too: both of its files must exist there.
+    refs += [Ref("upscale-seedvr2", row["id"], row["repo"], Path(entry["url"]).name, "weights", row["revision"])
+             for row in VIDEO_UPSCALE_MODELS if row.get("revision") for entry in [row, *row.get("extraFiles", [])]]
     targets = sorted({ref.target for ref in refs}, key=lambda t: (t[0], t[1] or ""))
     print(f"Checking {len(targets)} repos ({len(refs)} references) against the Hub ...")
     dead, missing = find_problems(refs, fetch_listings(targets))

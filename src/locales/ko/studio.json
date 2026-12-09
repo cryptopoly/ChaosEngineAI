@@ -3308,6 +3308,8 @@
     "quality": {
       "notInstalled": "아직 다운로드하지 않음",
       "downloadMissing": "없는 모델 다운로드",
+      "downloadOptional": null,
+      "needsMflux": null,
       "notOffered": "{label}은(는) 제공되지 않습니다. 이 컴퓨터가 가진 것보다 많은 그래픽 메모리가 필요합니다."
     },
     "size": {

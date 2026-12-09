@@ -23,7 +23,9 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 
-from backend_service.catalog.video_upscale_models import DEFAULT_MODEL_ID, VIDEO_UPSCALE_MODELS, find_model
+from backend_service.catalog.video_upscale_models import (
+    DEFAULT_MODEL_ID, VIDEO_UPSCALE_MODELS, find_model, offered_here, row_files,
+)
 from backend_service.runtime_paths import backend_import_paths
 
 SPANDREL_VERSION = "0.4.2"
@@ -52,14 +54,27 @@ def weights_path(row: dict[str, Any]) -> Path:
     return weights_dir() / str(row["file"])
 
 
+def weights_folder(row: dict[str, Any]) -> Path:
+    """The folder of a multi-file row's weights (SeedVR2: mflux reads the model and its VAE from one folder)."""
+    return weights_path(row).parent
+
+
 def site_installed() -> bool:
     site = site_dir()
     return (site / "spandrel").is_dir() and any(site.glob(f"spandrel-{SPANDREL_VERSION}.dist-info"))
 
 
+def _file_present(entry: dict[str, Any]) -> bool:
+    path = weights_dir() / str(entry["file"])
+    return path.is_file() and path.stat().st_size == int(entry["sizeBytes"])
+
+
 def model_installed(row: dict[str, Any]) -> bool:
-    path = weights_path(row)
-    return path.is_file() and path.stat().st_size == int(row["sizeBytes"])
+    return all(_file_present(entry) for entry in row_files(row))
+
+
+def row_download_mb(row: dict[str, Any]) -> float:
+    return round(sum(int(entry["sizeBytes"]) for entry in row_files(row)) / 1e6, 1)
 
 
 def installed(model_id: str | None = None) -> bool:
@@ -86,12 +101,25 @@ def _seen_hashes() -> dict[str, str]:
 
 
 def download_weights(row: dict[str, Any], opener: Callable[..., Any] | None = None) -> str:
-    """Fetch one row's weights (via a ``.part`` file); returns the SHA-256 seen. Raises ``RuntimeError``."""
+    """Fetch every file of one row (each via a ``.part`` file); returns the SHA-256 of the main file. Raises
+    ``RuntimeError``."""
+    files = row_files(row)
+    seen = ""
+    for index, entry in enumerate(files):
+        if _file_present(entry):
+            continue
+        digest = _download_file(entry, opener)
+        if index == 0:
+            seen = digest
+    return seen or str(_seen_hashes().get(str(row["file"]), ""))
+
+
+def _download_file(row: dict[str, Any], opener: Callable[..., Any] | None = None) -> str:
     if opener is None:
         import urllib.request  # noqa: PLC0415
 
         opener = urllib.request.urlopen
-    target = weights_path(row)
+    target = weights_dir() / str(row["file"])
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + ".part")
     digest, size = hashlib.sha256(), 0
@@ -136,6 +164,8 @@ def install(progress: Callable[[str], None], model_ids: list[str] | None = None,
             shutil.rmtree(site, ignore_errors=True)
             last = (run.stderr or run.stdout or "").strip().splitlines()[-1:] or ["no output"]
             raise RuntimeError(f"pip could not install the video upscale packages: {last[0][:240]}")
+    if any(row.get("needsMflux") for row in rows if row) and not mflux_ready():
+        raise RuntimeError(MFLUX_MISSING)
     progress("weights")
     for row in rows:
         if not model_installed(row):
@@ -147,6 +177,21 @@ def install(progress: Callable[[str], None], model_ids: list[str] | None = None,
         shutil.rmtree(site, ignore_errors=True)
         last = (run.stderr or run.stdout or "").strip().splitlines()[-1:] or ["no output"]
         raise RuntimeError(f"The video upscale packages installed but do not import: {last[0][:240]}")
+
+
+def mflux_python() -> Path:
+    base = Path.home() / ".chaosengine" / "mflux-venv"
+    return base / ("Scripts" if sys.platform == "win32" else "bin") / ("python.exe" if sys.platform == "win32" else "python")
+
+
+def mflux_ready() -> bool:
+    """The image tool's own Python, which also runs SeedVR2 (``mflux`` 0.24 has the model)."""
+    python = mflux_python()
+    return python.is_file() and any((python.parent.parent / "lib").glob("python3*/site-packages/mflux/models/seedvr2"))
+
+
+MFLUX_MISSING = ("SeedVR2 runs through the image tool (mflux). Install it from Setup (Image Studio > mflux), then "
+                 "install this model again.")
 
 
 def disk_mb() -> float:
@@ -176,13 +221,14 @@ def status() -> dict[str, Any]:
     return {
         "installed": installed(),
         "needsGpuRuntime": needs_gpu_runtime(),
+        "mfluxReady": mflux_ready(),
         "packagesInstalled": site_installed(),
         "folder": str(addon_dir()),
         "diskMb": disk_mb(),
         "packages": list(PACKAGES),
         "models": [{"id": row["id"], "name": row["name"], "label": row["label"], "installed": model_installed(row),
-                    "downloadMb": round(int(row["sizeBytes"]) / 1e6, 1), "pinned": bool(row.get("sha256")),
-                    "sha256Seen": seen.get(str(row["file"]))} for row in VIDEO_UPSCALE_MODELS],
+                    "downloadMb": row_download_mb(row), "optional": bool(row.get("needsMflux")), "pinned": bool(row.get("sha256")),
+                    "sha256Seen": seen.get(str(row["file"]))} for row in VIDEO_UPSCALE_MODELS if offered_here(row)],
     }
 
 

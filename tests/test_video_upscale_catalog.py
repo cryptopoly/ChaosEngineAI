@@ -30,10 +30,10 @@ MAC_16 = HardwareClass("apple", "apple-16", "Apple Silicon, 16 GB", 16.0, 10.7)
 class CatalogTests(unittest.TestCase):
     def test_rows(self):
         ids = [row["id"] for row in catalog.VIDEO_UPSCALE_MODELS]
-        self.assertEqual(ids, ["realesr-general-x4v3", "realesrgan-x4plus"])
+        self.assertEqual(ids, ["realesr-general-x4v3", "realesrgan-x4plus", "seedvr2-3b-mlx"])
         self.assertEqual(catalog.find_model(catalog.DEFAULT_MODEL_ID)["default"], True)
         self.assertIsNone(catalog.find_model("nope"))
-        for row in catalog.VIDEO_UPSCALE_MODELS:
+        for row in (r for r in catalog.VIDEO_UPSCALE_MODELS if not catalog.is_seedvr2(r)):  # SeedVR2: test_video_upscale_seedvr2
             self.assertEqual(row["licence"]["name"], "BSD-3-Clause")
             self.assertTrue(row["url"].startswith("https://github.com/xinntao/Real-ESRGAN/releases/download/"))
             self.assertTrue(row["url"].endswith("/" + row["file"]))
@@ -47,7 +47,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertIn("Not pinned", row["sha256Todo"])
 
     def test_fit_uses_the_shared_gate(self):
-        for row in catalog.VIDEO_UPSCALE_MODELS:
+        for row in (r for r in catalog.VIDEO_UPSCALE_MODELS if not catalog.is_seedvr2(r)):
             fit = variant_fit(row, "video", CUDA_24)
             self.assertEqual(fit["status"], "fits")
             self.assertEqual(fit["basis"], "estimated")

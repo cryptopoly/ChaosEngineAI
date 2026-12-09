@@ -24,6 +24,7 @@ import {
   installStep,
   jobButtons,
   missingModelIds,
+  optionalDownloads,
   outputSize,
   percentDone,
   probeSize,
@@ -187,6 +188,19 @@ describe("install card", () => {
     expect(installStep("done")).toBe(0);
     expect(installSizeMb(addon())).toBe(72);
     expect(missingModelIds(addon())).toEqual(["realesr-general-x4v3", "realesrgan-x4plus"]);
+  });
+
+  it("keeps a large optional model (SeedVR2) out of the missing models and the install size", () => {
+    const withSeed = addon({
+      models: [...addon().models, { id: "seedvr2-3b-mlx", name: "SeedVR2 3B", label: "Best quality (slow, Mac)",
+        installed: false, optional: true, downloadMb: 7284.3, pinned: true, sha256Seen: null }],
+    });
+    expect(installSizeMb(withSeed)).toBe(72);
+    expect(missingModelIds(withSeed)).toEqual(["realesr-general-x4v3", "realesrgan-x4plus"]);
+    expect(optionalDownloads(withSeed).map((m) => m.id)).toEqual(["seedvr2-3b-mlx"]);
+    expect(optionalDownloads(null)).toEqual([]);
+    const done = addon({ models: withSeed.models.map((m) => (m.optional ? { ...m, installed: true } : m)) });
+    expect(optionalDownloads(done)).toEqual([]);
   });
 
   it("names the size, the licence and the Install button", () => {

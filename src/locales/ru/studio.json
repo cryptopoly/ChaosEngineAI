@@ -3308,6 +3308,8 @@
     "quality": {
       "notInstalled": "Ещё не загружено",
       "downloadMissing": "Загрузить недостающие модели",
+      "downloadOptional": null,
+      "needsMflux": null,
       "notOffered": "{label} недоступно: требуется больше видеопамяти, чем есть на этом компьютере."
     },
     "size": {

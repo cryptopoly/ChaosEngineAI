@@ -3308,6 +3308,8 @@
     "quality": {
       "notInstalled": null,
       "downloadMissing": null,
+      "downloadOptional": null,
+      "needsMflux": null,
       "notOffered": null
     },
     "size": {

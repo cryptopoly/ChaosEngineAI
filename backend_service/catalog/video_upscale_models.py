@@ -22,6 +22,9 @@ from backend_service.catalog import licences
 _RELEASES = "https://github.com/xinntao/Real-ESRGAN/releases/download"
 _LICENCE_NOTE = ("BSD-3-Clause (xinntao/Real-ESRGAN). The weights have no separate licence statement; they are "
                  "distributed in the repo's releases under its BSD-3-Clause licence.")
+_HF = "https://huggingface.co"
+_SEEDVR2_REPO = "numz/SeedVR2_comfyUI"
+_SEEDVR2_REVISION = "09ced71023636e9bc8cdf9cdecfb2625d1e691e8"
 _SHA_TODO = ("Not pinned yet: GitHub lists no digest for this asset. Download it once, check the size, run "
              "sha256sum and put the hash here (the release audit fails until then).")
 
@@ -82,6 +85,49 @@ VIDEO_UPSCALE_MODELS: list[dict[str, Any]] = [
         "speedNote": "Estimate: 1 to 3 frames a second from 480p to 720p on an RTX 4090 (not measured here).",
         "notes": "Strongest clean-up of heavy compression; can look waxy and flickers on fine texture.",
     },
+    {
+        "id": "seedvr2-3b-mlx",
+        "name": "SeedVR2 3B",
+        "label": "Best quality (slow, Mac)",
+        "engine": "seedvr2-mlx",
+        "author": "ByteDance Seed",
+        "architecture": "SeedVR2 3B one-step diffusion restoration, run one frame at a time through mflux (MLX)",
+        "scale": 4,
+        "default": False,
+        "licence": licences.APACHE_2_0,
+        "licenceNote": ("Apache-2.0: the SeedVR2 code and weights (ByteDance-Seed/SeedVR) and the mflux MLX port "
+                        "(filipstrand/mflux, MIT) that runs them."),
+        "source": "huggingface",
+        "repo": _SEEDVR2_REPO,
+        "revision": _SEEDVR2_REVISION,
+        "file": "seedvr2/seedvr2_ema_3b_fp16.safetensors",
+        "url": f"{_HF}/{_SEEDVR2_REPO}/resolve/{_SEEDVR2_REVISION}/seedvr2_ema_3b_fp16.safetensors",
+        "sizeBytes": 6_783_018_808,
+        "sha256": "2fd0e03a3dad24e07086750360727ca437de4ecd456f769856e960ae93e2b304",
+        # The VAE the model decodes with; mflux reads both from one folder.
+        "extraFiles": [{
+            "file": "seedvr2/ema_vae_fp16.safetensors",
+            "url": f"{_HF}/{_SEEDVR2_REPO}/resolve/{_SEEDVR2_REVISION}/ema_vae_fp16.safetensors",
+            "sizeBytes": 501_324_814,
+            "sha256": "20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1",
+        }],
+        "sizeGb": 7.3,
+        "styleTags": ["apple-silicon"],  # helpers.fit.platform_gate; the catalog also hides it off a Mac
+        "platforms": ["macos"],
+        "needsMflux": True,
+        "tile": 0,
+        "batch": 1,
+        # MLX peak 18.1 GB on an M4 Max at 1152x864 and at 2880x2160 (2026-12-08); the process footprint was higher, so
+        # 24 GB is the working figure until a smaller Mac is measured.
+        "runtimeFootprintMpsGb": 24.0,
+        "runtimeFootprintGb": 24.0,
+        "footprintBasis": "estimated",
+        "speedNote": ("Measured on an M4 Max through the app: about 8 seconds a frame to 1152 x 864, 15 or more to 2880 x 2160. "
+                      "An hour of 25 fps tape takes days at 4K; try a short preview first."),
+        "notes": ("Rebuilds believable faces and texture where the fast rows only smooth. It invents detail, so a face "
+                  "or changing text such as a caption can come out wrong, and it works one frame at a time, so fine "
+                  "texture may flicker. Needs the image tool (mflux) installed."),
+    },
 ]
 
 DEFAULT_MODEL_ID = "realesr-general-x4v3"
@@ -101,7 +147,6 @@ DEFAULT_MODEL_ID = "realesr-general-x4v3"
 
 _FLASHVSR_REPO = "ruchangyao/FlashVSR_plus"
 _FLASHVSR_REVISION = "46b79520946ac67dec94d1566490690953c7debc"
-_HF = "https://huggingface.co"
 
 QUALITY_MIN_CARD_GB = 12.0
 # (largest width, largest height, GPU memory the card needs in GB), smallest first. A size fits a tier when its pixel
@@ -226,6 +271,28 @@ def quality_fit(hardware: Any, size: tuple[int, int] | None = None) -> dict[str,
     return out
 
 
+def offered_here(row: dict[str, Any]) -> bool:
+    """False for a row that only runs on another platform (SeedVR2 runs on a Mac, through MLX)."""
+    platforms = row.get("platforms")
+    if not platforms:
+        return True
+    import platform  # noqa: PLC0415
+    import sys  # noqa: PLC0415
+
+    here = "macos" if sys.platform == "darwin" and platform.machine() == "arm64" else sys.platform
+    return here in platforms
+
+
+def is_seedvr2(row: dict[str, Any] | None) -> bool:
+    return bool(row) and row.get("engine") == "seedvr2-mlx"
+
+
+def row_files(row: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every file a row needs: the main weights, then ``extraFiles`` (``file``, ``url``, ``sizeBytes``, ``sha256``)."""
+    main = {key: row.get(key) for key in ("file", "url", "sizeBytes", "sha256")}
+    return [main, *row.get("extraFiles", [])]
+
+
 def find_model(model_id: str) -> dict[str, Any] | None:
     return next((row for row in VIDEO_UPSCALE_MODELS if row["id"] == model_id), None)
 
@@ -241,7 +308,7 @@ def catalog_with_fit(hardware: Any = None) -> list[dict[str, Any]]:
     from backend_service.helpers.hardware_class import host_hardware_class  # noqa: PLC0415
 
     hw = hardware or host_hardware_class()
-    return [{**row, "fit": variant_fit(row, "video", hw)} for row in VIDEO_UPSCALE_MODELS]
+    return [{**row, "fit": variant_fit(row, "video", hw)} for row in VIDEO_UPSCALE_MODELS if offered_here(row)]
 
 
 def quality_catalog_with_fit(hardware: Any = None) -> list[dict[str, Any]]:

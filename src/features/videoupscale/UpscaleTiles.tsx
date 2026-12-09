@@ -7,7 +7,7 @@
  */
 import { useTranslation } from "react-i18next";
 import { FitBadge } from "../../components/models/FitBadge";
-import type { VideoUpscaleModel, VideoUpscaleQualityModel, VideoUpscaleQualityStatus } from "../../api/videoUpscale";
+import type { VideoUpscaleAddonModel, VideoUpscaleModel, VideoUpscaleQualityModel, VideoUpscaleQualityStatus } from "../../api/videoUpscale";
 import { UpscaleQualityDetails, qualityNotOffered } from "./UpscaleQualityTier";
 import { qualityOption, type UpscaleTier } from "./upscaleLogic";
 
@@ -22,6 +22,10 @@ export interface UpscaleTilesProps {
   /** Fast rows not downloaded yet, offered as one download while no install runs. */
   missing: string[];
   installRunning: boolean;
+  /** Large optional models not downloaded yet (SeedVR2), each with its own button. */
+  optionalDownloads?: VideoUpscaleAddonModel[];
+  mfluxReady?: boolean;
+  onDownloadOptional?: (id: string) => void;
   onFast: (id: string) => void;
   onQuality: () => void;
   onDownloadMissing: () => void;
@@ -31,6 +35,7 @@ export interface UpscaleTilesProps {
 
 export function UpscaleTiles({
   models, modelId, tier, quality, qualityStatus, qualityRequestError, missing, installRunning,
+  optionalDownloads = [], mfluxReady = true, onDownloadOptional,
   onFast, onQuality, onDownloadMissing, onInstallQuality, onCancelQualityInstall,
 }: UpscaleTilesProps) {
   const { t } = useTranslation("studio");
@@ -103,6 +108,27 @@ export function UpscaleTiles({
       ) : (
         <>
           {selected?.notes ? <p className="muted-text">{selected.notes}</p> : null}
+          {optionalDownloads.map((model) => (
+            <div key={model.id} className="control-stack">
+              {mfluxReady ? (
+                <div className="button-row">
+                  <button type="button" className="secondary-button" disabled={installRunning}
+                    onClick={() => onDownloadOptional?.(model.id)}>
+                    {t("videoUpscale.quality.downloadOptional", {
+                      defaultValue: "Download {label} ({size} GB)", label: model.label, size: (model.downloadMb / 1000).toFixed(1),
+                    })}
+                  </button>
+                </div>
+              ) : (
+                <p className="caution-text" role="note">
+                  {t("videoUpscale.quality.needsMflux", {
+                    defaultValue: "{label} runs through the image tool. Install mflux from Setup first, then download it here.",
+                    label: model.label,
+                  })}
+                </p>
+              )}
+            </div>
+          ))}
           {missing.length > 0 && !installRunning ? (
             <div className="button-row">
               <button type="button" className="secondary-button" onClick={onDownloadMissing}>

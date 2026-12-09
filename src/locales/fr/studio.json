@@ -3308,6 +3308,8 @@
     "quality": {
       "notInstalled": "Pas encore téléchargé",
       "downloadMissing": "Télécharger les modèles manquants",
+      "downloadOptional": null,
+      "needsMflux": null,
       "notOffered": "{label} n'est pas proposé : il demande plus de mémoire graphique que cet ordinateur n'en a."
     },
     "size": {

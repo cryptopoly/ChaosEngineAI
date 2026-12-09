@@ -25,6 +25,8 @@ export interface VideoUpscaleAddonModel {
   label: string;
   installed: boolean;
   downloadMb: number;
+  /** A large model installed only when asked for (SeedVR2), never with "download the missing models". */
+  optional?: boolean;
   pinned: boolean;
   sha256Seen: string | null;
 }
@@ -34,6 +36,8 @@ export interface VideoUpscaleAddonStatus {
   installed: boolean;
   /** torch is missing: the models run on the GPU runtime, so the add-on cannot be installed yet. */
   needsGpuRuntime?: boolean;
+  /** The image tool's Python (mflux) is installed; SeedVR2 runs through it. */
+  mfluxReady?: boolean;
   packagesInstalled: boolean;
   folder: string;
   diskMb: number;

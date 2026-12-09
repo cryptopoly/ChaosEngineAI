@@ -17,7 +17,7 @@ from unittest import mock
 
 import numpy  # noqa: F401 - loaded before any sys.modules patch
 
-from backend_service import voice_clone, voice_clone_safety, voice_env, voice_library, voice_speak
+from backend_service import voice_clone, voice_clone_safety, voice_env, voice_gpu, voice_library, voice_speak
 from backend_service import voice_worker_torch as wt
 from backend_service.catalog import voice_models, voice_models_cuda
 
@@ -223,6 +223,10 @@ class RoutingTests(unittest.TestCase):
             mock.patch.object(voice_env, "lane", return_value="portable"),
             mock.patch.object(voice_env, "speech_lanes", return_value=["cuda"]),
             mock.patch.object(voice_env, "is_installed", return_value=True),
+            # The box this test describes has a 24 GB NVIDIA card, whatever machine runs it (a 7 GB Mac runner failed
+            # the VoxCPM2 fit check on the memory it read from itself).
+            mock.patch.object(voice_gpu, "compute_capability", return_value=8.9),
+            mock.patch.object(voice_gpu, "vram_total_gb", return_value=24.0),
             mock.patch.object(voice_clone, "snapshot_dir", side_effect=lambda row: Path("/snap") / row["key"] if "cuda" in row["lanes"] else None),
             mock.patch.object(voice_clone, "companion_file", return_value=Path("/c/onnx/decoder_model.onnx")),
             mock.patch("backend_service.inference.binaries._resolve_llama_server", return_value="/bin/llama-server"),

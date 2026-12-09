@@ -320,6 +320,14 @@ class MusicAgentTests(_RouteBox):
         self.addCleanup(self._access_tmp.cleanup)
         access.set_enabled(True)
         self.headers = {"Authorization": f"Bearer {access.get_token()}"}
+        # The list drops a model that will not fit; say what machine this is rather than read the runner's memory (a
+        # 7 GB Mac runner listed no model at all).
+        from backend_service.helpers.hardware_class import HardwareClass
+
+        host = HardwareClass("apple", "apple-64", "Apple Silicon, 64 GB", 64.0, 51.8)
+        fit_patch = mock.patch("backend_service.helpers.fit.host_hardware_class", return_value=host)
+        fit_patch.start()
+        self.addCleanup(fit_patch.stop)
 
     def _call(self, name: str, arguments: dict) -> tuple[bool, object]:
         body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": arguments}}

@@ -558,7 +558,10 @@ class SetupRouteTests(unittest.TestCase):
         # attempt issues three pip calls: pass 1 swaps torch (--no-deps),
         # pass 2 fills in any missing transitive deps, then torchvision.
         self.assertEqual(len(body["attempts"]), 1)
-        self.assertEqual(mock_run.call_count, 3)
+        # ``subprocess.run`` is patched for the whole process, so count the pip calls only: the capability refresh
+        # after the install also runs ``sysctl`` on a Mac (a macOS runner counted 4).
+        pip_calls = [c for c in mock_run.call_args_list if "pip" in (c.args[0] if c.args else [])]
+        self.assertEqual(len(pip_calls), 3)
         self.assertTrue(body["torchvisionOk"])
         self.assertEqual(body["failedPackages"], [])
 

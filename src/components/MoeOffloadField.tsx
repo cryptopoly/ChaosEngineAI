@@ -100,7 +100,7 @@ export function MoeOffloadField(props: {
             <p>
               {t("moeOffload.body", {
                 defaultValue:
-                  "Automatic keeps everything on the GPU when it fits. When it does not, and Fit in memory is on, the engine moves experts to system RAM one layer at a time until the model fits; with Fit in memory off, ChaosEngineAI picks the count from the GPU's free memory. Measured on an RTX 4090 with a 35B model that reads 3B parameters per token: 150 tokens per second with every expert on the GPU, about 85 with half the layers in RAM, about 52 with all of them in RAM.",
+                  "Automatic keeps everything on the GPU when it fits. When it does not, and Fit in memory is on, the engine moves experts to system RAM one layer at a time until the model fits; with Fit in memory off, ChaosEngineAI picks the count from the GPU's free memory. Replies get slower the more layers keep their experts in system RAM.",
               })}
             </p>
           </>

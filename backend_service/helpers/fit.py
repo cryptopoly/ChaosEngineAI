@@ -320,8 +320,7 @@ def _expert_offload_fit(
     reason = (
         f"Fits with expert offload: {layers_text} stay in system RAM ({offload['ramGb']:.1f} GB) and "
         f"{offload['gpuGb']:.1f} GB goes on the GPU, with the cache at {_context_label(ctx)} context. "
-        "Replies are slower than with the whole model on the GPU (about a third to a half of the speed measured "
-        "on an RTX 4090)"
+        "Replies are slower than with the whole model on the GPU"
     )
     rounded = {key: (round(value, 1) if isinstance(value, float) else value) for key, value in offload.items()}
     return offload["gpuGb"], reason, rounded
@@ -489,7 +488,7 @@ def variant_fit(
             # file is downloaded (no layout to read) the generic weights + 10 % + cache estimate called two
             # rows named "24 GB card" "won't fit" on a 24 GB card they were measured on (FU-451).
             need, basis = measured, "measured"
-            reason = f"{measured:.1f} GB of GPU memory, measured on an RTX 4090 at {_context_label(context_tokens)} context"
+            reason = f"{measured:.1f} GB of GPU memory at {_context_label(context_tokens)} context"
     else:
         footprint = _media_footprint(variant, hardware)
         if footprint is None:

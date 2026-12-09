@@ -251,8 +251,10 @@ MUSIC_MODEL_FAMILIES: list[dict[str, Any]] = [
                     },
                 },
                 "defaultSettings": dict(_TURBO_DEFAULTS),
-                "note": "Opt-in large model for 64 GB Macs (47 GB peak, everything else is unloaded first) or an NVIDIA GPU with about "
-                        "15 GB of free VRAM (measured on a 24 GB RTX 4090: 60 s in 1.6 s).",
+                "note": (
+                    "Opt-in large model for 64 GB Macs (47 GB peak, everything else is unloaded first) or an NVIDIA GPU "
+                    "with about 15 GB of free VRAM."
+                ),
             },
         ],
     },

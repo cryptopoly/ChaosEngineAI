@@ -343,7 +343,7 @@ describe("Dictation models (D-73 M1)", () => {
     expect(card).toContain(">Default<"); // with Downloaded beside it, not instead of it
     expect(card).toContain(">Downloaded<");
     expect(card).toContain("Fits · 5 GB GPU memory");
-    expect(card).toContain("Measured on an RTX 4090");
+    expect(card).toContain("Measured, with about 1 GB of room added");
     const w = html.slice(html.indexOf('data-stt-model="whisper-large-v3-turbo"'));
     expect(w).toContain("does not translate");
     expect(w).toContain(">MIT</button>");

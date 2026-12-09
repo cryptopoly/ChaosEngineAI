@@ -30,8 +30,7 @@ def music_need(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float,
         idle = _positive(estimates.get("idleGb"))
         idle_text = f" ({idle:.1f} GB idle)" if idle else ""
         if estimates.get("basis") == "measured":
-            where = estimates.get("measuredOn") or "an Apple Silicon Mac"
-            return peak, f"Peak memory {peak:.1f} GB while generating{idle_text}, measured on {where}", "measured"
+            return peak, f"Peak memory {peak:.1f} GB while generating{idle_text}", "measured"
         return peak, f"Peak memory about {peak:.1f} GB while generating{idle_text} (catalog estimate)", "estimated"
     if hardware.kind == "cuda":
         if "cuda" not in platforms:
@@ -41,8 +40,7 @@ def music_need(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float,
         if peak is None:
             return "No VRAM figure for this model on an NVIDIA GPU yet."
         if cuda.get("basis") == "measured":
-            where = cuda.get("measuredOn") or "an NVIDIA GPU"
-            return peak, f"Peak VRAM {peak:.1f} GB while generating, measured on {where}", "measured"
+            return peak, f"Peak VRAM {peak:.1f} GB while generating", "measured"
         return (
             peak,
             f"Peak VRAM about {peak:.0f} GB on an NVIDIA GPU ({cuda.get('source') or 'model card'}; not measured here)",

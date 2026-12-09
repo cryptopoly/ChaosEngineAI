@@ -98,7 +98,7 @@
     "needsMemory": "braucht etwa {need} GB von {usable} GB nutzbarem Speicher",
     "speedMeasured": "{value} tok/s, auf diesem Computer gemessen",
     "speedEstimated": "etwa {value} tok/s (geschätzt)",
-    "speedRtx4090": "{value} tok/s, gemessen auf einer RTX 4090"
+    "speedRtx4090": null
   },
   "startHere": {
     "title": "Hier starten",

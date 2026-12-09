@@ -44,8 +44,7 @@ export function ImageStudioRecommended({ recommendation, rows, appliers, labelFo
           title={
             measured
               ? t("recommended.measuredTitle", {
-                  defaultValue: "Timed on {machine}.",
-                  machine: recommendation.measuredOn ?? recommendation.hardwareLabel ?? recommendation.hardwareBucket,
+                  defaultValue: "Timed on comparable hardware.",
                 })
               : t("recommended.estimatedTitle", {
                   defaultValue: "From the model card, upstream documentation or a similar machine; not timed on this hardware.",

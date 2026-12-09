@@ -281,7 +281,7 @@
     "autoNow": "目前自動設定：GPU 上約 {gpu} GB，系統記憶體中 {ram} GB。",
     "autoNoFit": "目前自動設定：即使所有專家都放在系統記憶體中，顯示卡也放不下。請降低上下文或選擇更小的量化。",
     "aboutTitle": "關於系統記憶體中的專家",
-    "body": "自動模式在放得下時，會把所有內容都留在 GPU 上。放不下且「適配記憶體」已開啟時，引擎會逐層把專家移到系統記憶體，直到模型放得下；「適配記憶體」關閉時，ChaosEngineAI 會依 GPU 的可用記憶體決定層數。在 RTX 4090 上以每個 token 讀取 30 億參數的 350 億參數模型實測：所有專家都在 GPU 上時每秒 150 個 token，一半的層在記憶體中時約 85，全部在記憶體中時約 52。"
+    "body": null
   },
   "incompat": {
     "triattention": "TriAttention 需要 vLLM 後端（Linux + CUDA）。",

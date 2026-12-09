@@ -281,7 +281,7 @@
     "autoNow": "Automatic now: about {gpu} GB on the GPU, {ram} GB in system RAM.",
     "autoNoFit": "Automatic now: this does not fit the card even with every expert in system RAM. Lower the context or pick a smaller quantisation.",
     "aboutTitle": "About experts in system RAM",
-    "body": "Automatic keeps everything on the GPU when it fits. When it does not, and Fit in memory is on, the engine moves experts to system RAM one layer at a time until the model fits; with Fit in memory off, ChaosEngineAI picks the count from the GPU's free memory. Measured on an RTX 4090 with a 35B model that reads 3B parameters per token: 150 tokens per second with every expert on the GPU, about 85 with half the layers in RAM, about 52 with all of them in RAM."
+    "body": "Automatic keeps everything on the GPU when it fits. When it does not, and Fit in memory is on, the engine moves experts to system RAM one layer at a time until the model fits; with Fit in memory off, ChaosEngineAI picks the count from the GPU's free memory. Replies get slower the more layers keep their experts in system RAM."
   },
   "incompat": {
     "triattention": "TriAttention requires the vLLM backend (Linux + CUDA).",

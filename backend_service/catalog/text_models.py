@@ -164,9 +164,10 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "Q4_0 (QAT)",
                 "capabilities": ["vision", "reasoning", "coding", "agents", "tool-use"],
                 "note": (
-                    "Google's official QAT (Quantization-Aware Training) Q4_0 — higher fidelity than post-hoc Q4 at the same size "
-                    "(17.7 GB plus a 1.2 GB mmproj). On an RTX 4090: 45 tok/s, about 60 with Speculative decoding on "
-                    "(the unsloth mtp- drafter, 0.5 GB, downloads beside it); 19.3 GB of VRAM at 8,192 context."
+                    (
+                        "Google's official QAT (Quantization-Aware Training) Q4_0 — higher fidelity than post-hoc Q4 at the "
+                        "same size (17.7 GB plus a 1.2 GB mmproj). 19.3 GB of VRAM at 8,192 context."
+                    )
                 ),
                 "contextWindow": "256K",
                 "launchMode": "direct",
@@ -205,7 +206,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "measuredGpuGb": 8.1,
                 "measuredGpuTokS": 92.8,
                 "capabilities": ["vision", "reasoning", "coding", "agents", "tool-use"],
-                "note": "Google's QAT Q4_0 (7 GB, mmproj for vision beside it): fits a 12 GB card with room for context. On an RTX 4090: 93 tok/s, 117 tok/s with the Unsloth mtp drafter (speculative decoding on).",
+                "note": "Google's QAT Q4_0 (7 GB, mmproj for vision beside it): fits a 12 GB card with room for context.",
                 "contextWindow": "256K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
@@ -225,7 +226,10 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "measuredGpuGb": 16.1,  # FU-456: RTX 4090, 8,192 context, f16 KV, no drafter
                 "measuredGpuTokS": 160.3,
                 "capabilities": ["vision", "reasoning", "coding", "agents", "tool-use"],
-                "note": "Google's QAT Q4_0 of the 26B-A4B mixture-of-experts model: 14.4 GB, so it sits on a 24 GB card with room for long context; only 4B parameters are active per token. On an RTX 4090: 160 tok/s, about 175 with the Unsloth mtp drafter (speculative decoding on).",
+                "note": (
+                    "Google's QAT Q4_0 of the 26B-A4B mixture-of-experts model: 14.4 GB, so it sits on a 24 GB card with "
+                    "room for long context; only 4B parameters are active per token."
+                ),
                 "contextWindow": "256K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
@@ -335,10 +339,11 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "measuredGpuTokS": 132.0,
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
-                    "ggml-org canonical Q4_K_M (32.9 GB in three parts) + one mmproj for vision, with the repo's mtp- "
-                    "sidecar (Q4_0, 1.1 GB) for Speculative decoding. The per-layer n-gram table stays in system RAM, so it runs on a 24 GB card: "
-                    "22.3 GB of VRAM and about 132 tok/s on an RTX 4090, about 154 with the sidecar (+17 %). "
-                    "Needs llama.cpp b12969 or newer."
+                    (
+                        "ggml-org canonical Q4_K_M (32.9 GB in three parts) + one mmproj for vision, with the repo's mtp- "
+                        "sidecar (Q4_0, 1.1 GB) for Speculative decoding. The per-layer n-gram table stays in system RAM, so "
+                        "it runs on a 24 GB card with about 22 GB of VRAM. Needs llama.cpp b12969 or newer."
+                    )
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",
@@ -347,7 +352,10 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         ],
         "readme": [
             "Qwen4-35B-A3B is a sparse model: about 3B parameters are active per token, but the file is 56B because of a per-layer n-gram embedding table that llama.cpp keeps in system RAM.",
-            "Q4_K_M is 33.5 GB on disk but uses 22.3 GB of VRAM on an RTX 4090, because the n-gram table stays in system RAM.",
+            (
+                "Q4_K_M is 33.5 GB on disk but uses about 22 GB of VRAM, because the n-gram table stays in system "
+                "RAM."
+            ),
             "It takes text, image and video input with a native 1M-token context. Thinking defaults to high; xhigh, low and off are available.",
         ],
     },
@@ -434,9 +442,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "4-bit",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
-                    "Qwen3.8-27B with its MTP head grafted in, for MTPLX (Apple Silicon, MTPLX 2.12 or newer). "
-                    "Tick MTPLX in the launch settings: about 60 tok/s on code and 40 on prose on an M4 Max "
-                    "against about 25 plain, replies identical to normal decoding."
+                    "Qwen3.8-27B with its MTP head grafted in, for MTPLX (Apple Silicon, MTPLX 2.12 or newer)."
                 ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
@@ -512,11 +518,12 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "ggufFile": "Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use"],
                 "note": (
-                    "2-bit build with a precision chosen per tensor (ISTA-DASLab GSQ-RCO, 96 % of the base "
-                    "model's task average by the publisher's measurements). On an RTX 4090 (24 GB) with 64 GB of "
-                    "RAM it loads with the experts of about 21 of 48 layers in system RAM (expert offload): "
-                    "about 50 tok/s at 8K context, Thinking on and off both work. Not run on a Mac, which needs "
-                    "about 76 GB for it (128 GB or more). Inherits the base model's licence."
+                    (
+                        "2-bit build with a precision chosen per tensor (ISTA-DASLab GSQ-RCO, 96 % of the base model's task "
+                        "average by the publisher's measurements). On a 24 GB card with 64 GB of RAM it loads with the "
+                        "experts of about 21 of 48 layers in system RAM (expert offload); Thinking on and off both work. Not "
+                        "run on a Mac, which needs about 76 GB for it (128 GB or more). Inherits the base model's licence."
+                    )
                 ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
@@ -553,7 +560,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "Q4_K_M",
                 "ggufFile": "Qwen3.8-27B-Q4_K_M.gguf",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
-                "note": "Q4_K_M plus mmproj for vision. Only the pinned quant downloads (repo also has Q6_K / Q8_0), together with z-lab's DFlash 2 drafter (Q8_0, 2.1 GB) for speculative decoding: on an M4 Max a Qwen3.8-27B Q4 build decoded about 57 tok/s with it against 15 without (FU-178).",
+                "note": "Q4_K_M plus mmproj for vision.",
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
@@ -571,7 +578,11 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "Q8_0",
                 "ggufFile": "Qwen3.8-27B-Q8_0.gguf",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
-                "note": "Canonical ggml-org Q8_0. Its mtp-/dflash- drafter sidecars download with it; turn on Speculative decoding to use them (needs a current llama-server, as the app ships). Q8_0 is 26.6 GB, too big for a 24 GB card; the same repo's Q4_K_M (18 GB) plus its DFlash 2 sidecar decoded 78-112 tok/s against 43 without it on an RTX 4090 (short context; the card is then nearly full).",
+                "note": (
+                    "Canonical ggml-org Q8_0. Its mtp-/dflash- drafter sidecars download with it; turn on Speculative "
+                    "decoding to use them (needs a current llama-server, as the app ships). Q8_0 is 26.6 GB, too big for "
+                    "a 24 GB card; the same repo's Q4_K_M (18 GB) plus its DFlash 2 sidecar is the better fit there."
+                ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
@@ -661,7 +672,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "MLX",
                 "quantization": "2-bit (ternary)",
                 "capabilities": ["reasoning", "coding", "tool-use", "vision"],
-                "note": "Ternary Qwen3.6-27B as standard MLX 2-bit — stock mlx-lm. ~45 tok/s at 7.9 GB peak on an M4 Max; fits a 16 GB Mac.",
+                "note": "Ternary Qwen3.6-27B as standard MLX 2-bit — stock mlx-lm. About 8 GB peak; fits a 16 GB Mac.",
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "mlx",
@@ -722,10 +733,11 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "measuredGpuTokS": 77.0,
                 "capabilities": ["reasoning", "coding", "tool-use", "vision"],
                 "note": (
-                    "Qwen3.8-based ternary 27B at 7.6 GB (+0.9 GB mmproj for vision), on stock llama.cpp: no fork "
-                    "needed for Q2_0. On an RTX 4090: about 77 tok/s; 8.2 GB of VRAM at 8,192 context "
-                    "for text, about 13.8 GB with the vision projector loaded. The repo's PQ2_0 and PTQ1_0 files need "
-                    "PrismML's fork and are not offered."
+                    (
+                        "Qwen3.8-based ternary 27B at 7.6 GB (+0.9 GB mmproj for vision), on stock llama.cpp: no fork needed "
+                        "for Q2_0. 8.2 GB of VRAM at 8,192 context for text, about 13.8 GB with the vision projector loaded. "
+                        "The repo's PQ2_0 and PTQ1_0 files need PrismML's fork and are not offered."
+                    )
                 ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
@@ -751,10 +763,11 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "measuredGpuTokS": 85.7,
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
-                    "Qwen3.8-based ternary 27B tuned for agents and tool calls, 7.7 GB (+0.6 GB mmproj for vision), "
-                    "on upstream llama.cpp b11556 or newer: an older build loads it without a warning and answers with "
-                    "garbage. On an RTX 4090: about 86 tok/s and 8.9 GB of VRAM at 8,192 context with vision loaded. "
-                    "Reasoning effort is low or medium; its template refuses high."
+                    (
+                        "Qwen3.8-based ternary 27B tuned for agents and tool calls, 7.7 GB (+0.6 GB mmproj for vision), on "
+                        "upstream llama.cpp b11556 or newer: an older build loads it without a warning and answers with "
+                        "garbage. Reasoning effort is low or medium; its template refuses high."
+                    )
                 ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
@@ -789,7 +802,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "MLX",
                 "quantization": "2-bit (ternary)",
                 "capabilities": ["reasoning", "coding"],
-                "note": "Ternary Qwen3-4B, 1.1 GB — ~200 tok/s on an M4 Max.",
+                "note": "Ternary Qwen3-4B, 1.1 GB.",
                 "contextWindow": "32K",
                 "launchMode": "direct",
                 "backend": "mlx",
@@ -843,7 +856,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "Q1_0 (1-bit)",
                 "ggufFile": "Bonsai-1.7B-Q1_0.gguf",
                 "capabilities": ["reasoning"],
-                "note": "1-bit Qwen3-1.7B at 0.25 GB — ~340 tok/s on an M4 Max, runs on almost anything.",
+                "note": "1-bit Qwen3-1.7B at 0.25 GB — runs on almost anything.",
                 "contextWindow": "32K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
@@ -1091,9 +1104,11 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "capabilities": ["reasoning", "coding", "vision", "agents", "tool-use"],
                 # FU-263: re-pinned from Q8_0 (36.9 GB); the Q8_0 stays reachable as the -MTP-GGUF row above.
                 "note": (
-                    "ggml-org canonical Q4_K_M (20.5 GB, fits a 24 GB card) + one mmproj for vision, with the repo's "
-                    "mtp- sidecar (1.1 GB) for Speculative decoding. On an RTX 4090: 177 tok/s, about 204 with the "
-                    "sidecar at two per round (+16 %). The repo's DFlash drafter is not used: it measured slower (about 120)."
+                    (
+                        "ggml-org canonical Q4_K_M (20.5 GB, fits a 24 GB card) + one mmproj for vision, with the repo's mtp-"
+                        " sidecar (1.1 GB) for Speculative decoding. The repo's DFlash drafter is not used: it measured "
+                        "slower (about 120)."
+                    )
                 ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
@@ -1478,7 +1493,11 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "measuredGpuTokS": 233.4,
                 "minContextTokens": 16384,
                 "capabilities": ["reasoning", "agents", "tool-use"],
-                "note": "Q4_0 (19.1 GB) fits a 24 GB card; the repo's mtp- drafter sidecar (1.2 GB) downloads beside it. On an RTX 4090: 233 tok/s, about 245 with the drafter. The Studio tool list is about 9,200 tokens here, so the app loads it with at least a 16,384 context (the Context setting stays as you set it) and says so in the load note. OpenMDW-1.1 licence.",
+                "note": (
+                    "Q4_0 (19.1 GB) fits a 24 GB card; the repo's mtp- drafter sidecar (1.2 GB) downloads beside it. The "
+                    "Studio tool list is about 9,200 tokens here, so the app loads it with at least a 16,384 context (the"
+                    " Context setting stays as you set it) and says so in the load note. OpenMDW-1.1 licence."
+                ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
@@ -1617,9 +1636,10 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "4-bit",
                 "capabilities": ["reasoning", "coding", "tool-use"],
                 "note": (
-                    "Unofficial MLX conversion of the official FP8 weights (experts and attention 4-bit, "
-                    "embeddings and head 8-bit). Needs a 64 GB Mac: about 48 GB peak at a 4K-token prompt. "
-                    "The converter reports 52-56 tok/s on an M1 Max."
+                    (
+                        "Unofficial MLX conversion of the official FP8 weights (experts and attention 4-bit, embeddings and "
+                        "head 8-bit). Needs a 64 GB Mac: about 48 GB peak at a 4K-token prompt."
+                    )
                 ),
                 "contextWindow": "256K",
                 "launchMode": "direct",
@@ -3057,7 +3077,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "defaultVariantId": "LiquidAI/LFM3-1.7B-MLX-4bit",
         "readme": [
             "LFM3-1.7B mixes 13 gated short-convolution layers with 5 sliding-window and 6 global attention layers, for a 256K context at 1.7B parameters.",
-            "The official MLX 4-bit build is about 1 GB and runs at roughly 250 tok/s on an M4 Max. mlx-lm has no lfm3 yet, so the app runs it on a bundled port.",
+            "mlx-lm has no lfm3 yet, so the app runs it on a bundled port.",
             "Reasoning is on by default and Thinking Off is not always honoured. Tool calls use Liquid AI's XML format, which the app reads.",
             "The official GGUF runs on llama.cpp b11938 or newer, which also covers Windows and Linux. LFM Open License v1.0.",
         ],
@@ -3350,7 +3370,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "capabilities": ["reasoning", "tool-use", "multilingual"],
         "defaultVariantId": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
         "readme": [
-            "Bolt is built for low time-to-first-token on small machines: the Q4_K_M build runs at about 60 tok/s on an M4 Max.",
+            "Bolt is built for low time-to-first-token on small machines.",
             "With the DFlash drafter NVIDIA publishes beside it, the same build reaches about 160 tok/s on the same Mac (2.6x to 3x in our runs), with roughly 60 % of drafted tokens accepted. Tick speculative decoding in the launch settings.",
             "The drafter is a separate 0.7 GB download that comes with the model. It works on llama.cpp b11938 or newer, on macOS, Windows and Linux.",
             "Thinking and conversational modes are chat-template switches; NVIDIA recommends temperature 1.0 and top_p 0.95 in both thinking modes.",
@@ -3422,7 +3442,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "defaultVariantId": "ibm-granite/granite-switch-4.1-8b-GGUF",
         "readme": [
             "Granite Switch 4.1 is one checkpoint that holds a Granite 4.1 chat model, two aLoRA adapters (Decision and Guardian Core) and a speech encoder. Control tokens in the chat template switch an adapter on for a single call.",
-            "The app runs it as a chat model through llama.cpp (the graniteswitch architecture, b11938 or newer). It measures about 29 tok/s for the 8B Q4_K_M on an M4 Max.",
+            "The app runs it as a chat model through llama.cpp (the graniteswitch architecture, b11938 or newer).",
             "The adapters and the speech-to-text encoder are not driven by the app yet; use Voice for transcription.",
             "Apache 2.0.",
         ],
@@ -3485,7 +3505,10 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "defaultVariantId": "meta-models/Muse-Glimmer-30B-GGUF-q4km",
         "readme": [
             "Muse Glimmer 30B is distilled from Muse Spark for agents on consumer hardware: reasoning, tool use and image input.",
-            "The official Q4_K_M GGUF ships an mmproj for images and a DFlash draft model; llama.cpp uses the draft for speculative decoding (29 against 19.5 tok/s on an M4 Max).",
+            (
+                "The official Q4_K_M GGUF ships an mmproj for images and a DFlash draft model; llama.cpp uses the "
+                "draft for speculative decoding."
+            ),
             "It reasons even with Thinking Off. Apache 2.0.",
         ],
         "variants": [
@@ -3556,9 +3579,11 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "measuredGpuTokS": 63.7,
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
-                    "Unsloth Dynamic Q4_K_M (16.6 GB) plus a 0.6 GB F16 mmproj for images. On an RTX 4090: about "
-                    "64 tok/s and 18 GB of VRAM at 8K context with images on; at 64K context it took about 22 GB "
-                    "without images, close to the card's limit. Not yet run on a Mac. Apache 2.0."
+                    (
+                        "Unsloth Dynamic Q4_K_M (16.6 GB) plus a 0.6 GB F16 mmproj for images. About 18 GB of VRAM at 8K "
+                        "context with images on; at 64K context about 22 GB without images, close to a 24 GB card's limit. "
+                        "Not yet run on a Mac. Apache 2.0."
+                    )
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",
@@ -3603,9 +3628,10 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "Mixed (NVIDIA 24 GB build)",
                 "capabilities": ["reasoning", "agents", "tool-use", "coding"],
                 "note": (
-                    "NVIDIA's own 22 GB file; the card targets a 24 GB card at 128K context, so a long context "
-                    "leaves little room and some experts may spill to system memory. Run on an RTX 4090 at 8K context: loaded in 16 s, "
-                    "about 13 tok/s, 21 GB of video memory; not yet run on a Mac."
+                    (
+                        "NVIDIA's own 22 GB file; the card targets a 24 GB card at 128K context, so a long context leaves "
+                        "little room and some experts may spill to system memory. not yet run on a Mac."
+                    )
                 ),
                 "contextWindow": "256K",
                 "launchMode": "direct",
@@ -3648,7 +3674,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "GGUF",
                 "quantization": "MXFP4",
                 "capabilities": ["reasoning", "tool-use", "coding", "agents"],
-                "note": "Fits a 16 GB card. Run on an RTX 4090 at 8K context: about 217 tok/s, 12 GB of video memory.",
+                "note": "Fits a 16 GB card.",
                 "contextWindow": "128K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",

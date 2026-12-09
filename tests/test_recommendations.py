@@ -290,7 +290,7 @@ class CacheDefaultsMeasuredOnCudaTests(unittest.TestCase):
         variant = _variant(VIDEO_MODEL_FAMILIES, "Wan-AI/Wan2.2-TI2V-5B-Diffusers")
         rec = recommended_settings(variant, "video", CUDA_48, chip=None)
         self.assertEqual(rec["settings"]["cacheStrategy"], "none")
-        self.assertIn("RTX 4090", rec["reasons"]["cacheStrategy"])
+        self.assertIn("First Block Cache", rec["reasons"]["cacheStrategy"])
 
 
 class CudaMeasuredFootprintTests(unittest.TestCase):

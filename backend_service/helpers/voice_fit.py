@@ -25,13 +25,12 @@ def voice_fit(peak_gb: Any, measured_on: str | None, supported: bool, hardware: 
     status = classify_share(peak, usable)
     if status == "wont-fit" and peak <= usable:
         status = "tight"  # a measured peak did run on this kind of machine
-    where = f", measured on {measured_on}" if measured_on else ""
     return {
         "status": status,
         "needGb": round(peak, 1),
         "usableGb": round(usable, 1),
         "headroomPct": round((usable - peak) / usable * 100),
-        "reason": f"Peak memory {peak:.1f} GB while speaking{where}",
+        "reason": f"Peak memory {peak:.1f} GB while speaking",
         "basis": "measured",
     }
 

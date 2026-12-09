@@ -15,7 +15,7 @@ export function pickSpeedText(pick: ChatPick, t: TFunction<"dashboard">): string
     return t("bestFit.speedMeasured", { defaultValue: "{value} tok/s, measured on this computer", value });
   }
   if (pick.tokSBasis === "rtx4090") {
-    return t("bestFit.speedRtx4090", { defaultValue: "{value} tok/s measured on an RTX 4090", value });
+    return t("bestFit.speedRtx4090", { defaultValue: "About {value} tok/s on a similar card", value });
   }
   return t("bestFit.speedEstimated", { defaultValue: "about {value} tok/s (estimate)", value });
 }

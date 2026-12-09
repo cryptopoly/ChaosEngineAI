@@ -416,11 +416,10 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "fullGpuFootprintGb": 21.0,  # same INT4 transformer size and T5 as the measured Schnell row
                 "recommendedResolution": "1024x1024",
                 "note": (
-                    "Nunchaku SVDQuant INT4 — ~3× over NF4 on FLUX.1-dev, "
-                    "quality near bf16. CUDA only (RTX 4070+ / 4090 / "
-                    "Hopper / Blackwell), needs Nunchaku installed. Downloads "
-                    "the 6.8 GB INT4 transformer plus the FLUX.1 text encoders "
-                    "and VAE (9.9 GB)."
+                    (
+                        "Nunchaku SVDQuant INT4 — ~3× over NF4 on FLUX.1-dev, quality near bf16. CUDA only, needs Nunchaku "
+                        "installed. Downloads the 6.8 GB INT4 transformer plus the FLUX.1 text encoders and VAE (9.9 GB)."
+                    )
                 ),
                 "estimatedGenerationSeconds": 1.4,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 28},  # FU-165 reference: FLUX.1-dev 28-step entry in recommended_settings
@@ -584,9 +583,11 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1024x1024",
                 "note": (
-                    "Apple Silicon only. 7B Qwen-Image-2.1 on MLX: about 50 GB peak and about 4.5 minutes "
-                    "for a 1024x1024 image on an M4 Max (faster on M5). Qwen Research licence: "
-                    "non-commercial use only. Needs the mflux engine, installed from the Image Studio."
+                    (
+                        "Apple Silicon only. 7B Qwen-Image-2.1 on MLX: about 50 GB peak and several minutes for a 1024x1024 "
+                        "image. Qwen Research licence: non-commercial use only. Needs the mflux engine, installed from the "
+                        "Image Studio."
+                    )
                 ),
                 "estimatedGenerationSeconds": 265.0,  # measured 258-271 s at 1024², 40 steps (2026-10-29)
                 # FU-165: fixed from the two measured rows (40 steps 265 s, Turbo 8 steps 74 s): about 6 s a step and 26 s
@@ -738,11 +739,12 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "footprintMeasuredOn": "cuda",
                 "recommendedResolution": "1024x1024",
                 "note": (
-                    "The 8-step distilled Qwen-Image-2.1 as a 4-bit GGUF through stable-diffusion.cpp: about three "
-                    "times faster than the 40-step base row (7.5 s against 21 s at 1024 px on an RTX 4090). Runs its own "
-                    "8-step schedule (the steps setting does "
-                    "not apply) with no guidance. The first run also fetches the Qwen3-VL-8B text encoder (5 GB) "
-                    "and the VAE (0.7 GB). Qwen Research licence: non-commercial use only."
+                    (
+                        "The 8-step distilled Qwen-Image-2.1 as a 4-bit GGUF through stable-diffusion.cpp: about three times "
+                        "faster than the 40-step base row. Runs its own 8-step schedule (the steps setting does not apply) "
+                        "with no guidance. The first run also fetches the Qwen3-VL-8B text encoder (5 GB) and the VAE (0.7 "
+                        "GB). Qwen Research licence: non-commercial use only."
+                    )
                 ),
                 # RTX 4090, three runs per size through /api/images/generate (median wall, a fresh sd.cpp process each): 1024 px 7.5 s, 768 px 5.4, 1280x768 7.3, 1536 px 14.4; fit within 2 %.
                 "estimatedGenerationSeconds": 7.5,
@@ -1247,9 +1249,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "repoSizeGb": 14.6,
         "recommendedResolution": "1024x1024",
         "note": (
-            "Apache 2.0 4B FLUX.2 — fixed 4-step inference, sub-second "
-            "images on RTX 3090/4070+. Smaller and shippable cousin of "
-            "the 9B Klein variant."
+            "Smaller and shippable cousin of the 9B Klein variant."
         ),
         "gated": False,
         "licence": licences.APACHE_2_0,

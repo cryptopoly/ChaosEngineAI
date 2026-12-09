@@ -98,7 +98,7 @@
     "needsMemory": "사용 가능한 메모리 {usable} GB 중 약 {need} GB 필요",
     "speedMeasured": "{value} tok/s, 이 컴퓨터에서 측정",
     "speedEstimated": "약 {value} tok/s(추정)",
-    "speedRtx4090": "RTX 4090에서 측정한 {value} tok/s"
+    "speedRtx4090": null
   },
   "startHere": {
     "title": "여기서 시작",

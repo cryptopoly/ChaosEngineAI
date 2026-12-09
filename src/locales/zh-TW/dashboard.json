@@ -98,7 +98,7 @@
     "needsMemory": "需要約 {need} GB，可用記憶體共 {usable} GB",
     "speedMeasured": "{value} tok/s，在這台電腦上實測",
     "speedEstimated": "約 {value} tok/s（估算）",
-    "speedRtx4090": "在 RTX 4090 上實測 {value} tok/s"
+    "speedRtx4090": null
   },
   "startHere": {
     "title": "從這裡開始",

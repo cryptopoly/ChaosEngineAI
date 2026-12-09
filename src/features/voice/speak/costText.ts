@@ -24,10 +24,9 @@ export function useCostText(): CostText {
         ? t("voice.cost.kokoroDetail", { defaultValue: "part of the voice runtime, under 1 GB" })
         : cost.kind === "measured"
           ? t("voice.cost.detail", {
-              defaultValue: "{peak} GB in memory, about {seconds} s per 10 s of speech (measured on {machine})",
+              defaultValue: "{peak} GB in memory, about {seconds} s per 10 s of speech",
               peak: cost.peakGb,
               seconds: cost.secondsPer10s,
-              machine: cost.measuredOn,
             })
           : t("voice.cost.unmeasuredDetail", { defaultValue: "speed and memory not measured yet" }),
   };

@@ -133,7 +133,7 @@ class ChatNeedTests(unittest.TestCase):
         self.assertEqual(variant_fit(chat_variant(sizeGb=19.1, paramsB=30.0), "chat", CUDA_24)["status"], "wont-fit")
         fit = variant_fit(row, "chat", CUDA_24)
         self.assertEqual((fit["status"], fit["needGb"], fit["basis"]), ("tight", 18.1, "measured"))
-        self.assertIn("measured on an RTX 4090", fit["reason"])
+        self.assertIn("GB of GPU memory at 8K context", fit["reason"])
         # Not a claim for a Mac, for another context size, or once the file's own layout can be read.
         self.assertEqual(variant_fit(row, "chat", APPLE_64)["basis"], "estimated")
         self.assertEqual(variant_fit(row, "chat", CUDA_24, context_tokens=32768)["basis"], "estimated")

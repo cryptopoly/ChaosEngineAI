@@ -125,8 +125,7 @@ export function RecommendedSettingsPanel({
       <span
         className="badge success"
         title={t("recommended.measuredTitle", {
-          defaultValue: "Timed on {machine}.",
-          machine: recommendation.measuredOn ?? recommendation.hardwareLabel ?? recommendation.hardwareBucket,
+          defaultValue: "Timed on comparable hardware.",
         })}
       >
         {t("recommended.measured", { defaultValue: "Measured" })}
@@ -153,7 +152,7 @@ export function RecommendedSettingsPanel({
           <span className="muted-text recommended-settings-panel__hardware">
             {recommendation.hardwareLabel ?? recommendation.hardwareBucket}
             {anyMeasured && recommendation.measuredOn
-              ? ` · ${t("recommended.measuredOn", { defaultValue: "timed on {machine}", machine: recommendation.measuredOn })}`
+              ? ` · ${t("recommended.measuredOn", { defaultValue: "timed on comparable hardware" })}`
               : ""}
           </span>
         </div>

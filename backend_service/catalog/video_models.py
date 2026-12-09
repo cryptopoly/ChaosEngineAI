@@ -734,7 +734,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "runtimeFootprintMpsGb": 27.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
-                "note": "Q4_K_M — unlocks Wan 2.1 14B on 24 GB VRAM (RTX 4090) without bnb.",
+                "note": "Q4_K_M — unlocks Wan 2.1 14B on 24 GB VRAM without bnb.",
                 "estimatedGenerationSeconds": 220.0,
                 "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 30},  # FU-165 reference: 5 s x 16 fps + 1; Wan 30-step entry
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],

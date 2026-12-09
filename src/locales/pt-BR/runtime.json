@@ -281,7 +281,7 @@
     "autoNow": "Automático agora: cerca de {gpu} GB na GPU, {ram} GB na RAM do sistema.",
     "autoNoFit": "Automático agora: não cabe na placa nem com todos os especialistas na RAM do sistema. Diminua o contexto ou escolha uma quantização menor.",
     "aboutTitle": "Sobre os especialistas na RAM do sistema",
-    "body": "O modo automático mantém tudo na GPU quando cabe. Se não couber e \"Caber na memória\" estiver ativado, o motor move especialistas para a RAM do sistema, uma camada por vez, até o modelo caber; com \"Caber na memória\" desativado, o ChaosEngineAI escolhe a quantidade pela memória livre da GPU. Medido em uma RTX 4090 com um modelo de 35 bilhões de parâmetros que lê 3 bilhões por token: 150 tokens por segundo com todos os especialistas na GPU, cerca de 85 com metade das camadas na RAM e cerca de 52 com todas na RAM."
+    "body": null
   },
   "incompat": {
     "triattention": "O TriAttention requer o backend vLLM (Linux + CUDA).",

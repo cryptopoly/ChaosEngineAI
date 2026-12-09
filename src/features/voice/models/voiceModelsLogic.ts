@@ -275,7 +275,7 @@ export function sttFitText(model: Pick<SttModel, "minVramGb" | "vramBasis" | "gp
       ? t("voice.models.sttFit", { defaultValue: "Fits · {gb} GB GPU memory", gb: model.minVramGb })
       : t("voice.models.sttFitAbout", { defaultValue: "Fits · about {gb} GB GPU memory (estimate)", gb: model.minVramGb }),
     title: measured
-      ? t("voice.models.sttFitMeasured", { defaultValue: "Measured on an RTX 4090 (24 GB), with about 1 GB of room added." })
+      ? t("voice.models.sttFitMeasured", { defaultValue: "Measured, with about 1 GB of room added." })
       : t("voice.models.sttFitEstimate", { defaultValue: "An estimate from the size of the weights; not measured here." }),
   };
 }

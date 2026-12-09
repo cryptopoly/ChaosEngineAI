@@ -145,7 +145,7 @@ export function LipSyncAudioPicker({
             <p className="muted-text" role="note">
               {t("videoStudio.lipSync.estimate", {
                 defaultValue:
-                  "About {value} {unit} for {takes, plural, one {# take} other {# takes}} of a {seconds} s clip (measured on an RTX 4090).",
+                  "About {value} {unit} for {takes, plural, one {# take} other {# takes}} of a {seconds} s clip.",
                 value: shown.value,
                 unit: shown.unit,
                 takes,

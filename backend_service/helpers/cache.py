@@ -245,8 +245,7 @@ def compute_cache_preview(
         )
         if strategy == "turboquant" and context_tokens > 4096 and lane != "llama.cpp":
             summary += (
-                " Decode keeps slowing as the conversation grows: on an M4 Max it fell to about 0.04x "
-                "Native at 16K tokens."
+                "Decode keeps slowing as the conversation grows: it fell to about 0.04x Native at 16K tokens."
             )
 
     return {

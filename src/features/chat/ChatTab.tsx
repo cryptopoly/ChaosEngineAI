@@ -97,6 +97,8 @@ export interface ChatTabProps {
     treeBudget?: number;
   }) => void;
   onChatFileDrop: (files: FileList) => void;
+  /** The loaded GGUF was loaded with Vision off although it has a projector: reload it with Vision on. */
+  onReloadWithVision?: () => void;
   onDeleteSessionDocument: (sessionId: string, docId: string) => Promise<void>;
   onRefreshWorkspace: (preferredChatId?: string) => Promise<void>;
   onCopyMessage: (text: string) => void;
@@ -182,6 +184,7 @@ export function ChatTab({
   onRenameActiveThread,
   onOpenModelSelector,
   onLoadModel,
+  onReloadWithVision,
   onChatFileDrop,
   onDeleteSessionDocument,
   onRefreshWorkspace,
@@ -467,6 +470,7 @@ export function ChatTab({
           loadedModelName={loadedModelName}
           onInstallPackage={onInstallPackage}
           installingPackage={installingPackage}
+          onReloadWithVision={onReloadWithVision}
         />
         {callOpen ? (
           <VoiceCallOverlay

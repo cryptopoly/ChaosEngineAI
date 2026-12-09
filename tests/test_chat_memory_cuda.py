@@ -104,11 +104,13 @@ class GgufLayoutTests(unittest.TestCase):
             plain = gguf_layout(model)
             projector = Path(tmp) / "mmproj-Model-F16.gguf"
             projector.write_bytes(bytes(50_000))
-            with_projector = gguf_layout(model)
+            with_projector = gguf_layout(model, vision=True)
+            vision_off = gguf_layout(model)
             sidecar = Path(tmp) / "mtp-Model-Q4_0.gguf"
             write_gguf(sidecar, [("token_embd.weight", [8, 1000], 4096), ("blk.0.nextn.eh_proj.weight", [8, 8], 2048)])
             draft = draft_gpu_bytes(sidecar)
         self.assertEqual(plain.projector_bytes, 0)
+        self.assertEqual(vision_off.projector_bytes, 0)  # Vision off: llama-server gets no --mmproj
         self.assertEqual(with_projector.projector_bytes, 50_000 + 224 * MIB)
         self.assertEqual(draft, 2048 + 4096 + 160 * MIB)  # tied: the sidecar's output reuses token_embd on the card
         base = llama_gpu_need(plain, 0)["needGb"]

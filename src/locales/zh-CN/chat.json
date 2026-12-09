@@ -24,7 +24,9 @@
       "resetTemperature": "将温度重置为启动设置",
       "samplerDefaults": "后端默认值",
       "kvCache": "KV 缓存"
-    }
+    },
+    "visionOff": null,
+    "reloadWithVision": null
   },
   "thinkingMode": {
     "label": "思考",

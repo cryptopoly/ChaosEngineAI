@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "Макс. качество",
-      "hint": "Код и рассуждение"
+      "hint": null
     },
     "balanced": {
       "label": "Сбалансировано",
-      "hint": "Общий чат"
+      "hint": null
     },
     "speed": {
       "label": "Макс. скорость",
-      "hint": "Быстрая итерация"
+      "hint": null
     },
     "memory": {
       "label": "Мин. память",
-      "hint": "Ограниченная RAM"
+      "hint": null
     }
   },
   "sliders": {
@@ -270,7 +270,10 @@
     "installNow": "Установить сейчас",
     "runInTerminal": "Выполните в терминале, затем перезапустите ChaosEngineAI.",
     "updating": "Обновление...",
-    "updateAvailable": "Доступно обновление"
+    "updateAvailable": "Доступно обновление",
+    "badgeCpuOnly": null,
+    "cpuOnlyNote": null,
+    "rebuildWithCuda": null
   },
   "moeOffload": {
     "label": "Эксперты в системной RAM",
@@ -288,5 +291,10 @@
   "incompat": {
     "triattention": "TriAttention требует бэкенд vLLM (Linux + CUDA).",
     "backend": "Несовместимо с бэкендом {engine}."
+  },
+  "vision": {
+    "label": null,
+    "aboutTitle": null,
+    "body": null
   }
 }

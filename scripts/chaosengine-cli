@@ -389,6 +389,8 @@ def cmd_load(args: argparse.Namespace) -> int:
         payload["treeBudget"] = args.tree_budget
     if args.fp16_layers is not None:
         payload["fp16Layers"] = args.fp16_layers
+    if getattr(args, "vision", False):
+        payload["vision"] = True
 
     code, body = _request("POST", f"{_base_url(args)}/api/models/load", body=payload, timeout=args.timeout)
     if code != 200:
@@ -409,6 +411,8 @@ def cmd_load(args: argparse.Namespace) -> int:
         "treeBudget": loaded.get("treeBudget"),
         "dflashDraftModel": loaded.get("dflashDraftModel"),
         "visionEnabled": loaded.get("visionEnabled"),
+        # A projector is beside the GGUF (the Vision launch setting would load it).
+        "visionAvailable": loaded.get("visionAvailable"),
     })
     return 0
 
@@ -1713,9 +1717,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--cache-strategy", default="native")
     s.add_argument("--cache-bits", type=int, default=None)
     s.add_argument("--fp16-layers", type=int, default=None)
-    s.add_argument("--context", type=int, default=8192)
+    s.add_argument("--context", type=int, default=32768)
     s.add_argument("--spec", action="store_true")
     s.add_argument("--fused-attention", action="store_true")
+    s.add_argument("--vision", action="store_true",
+                   help="Load the GGUF's vision projector (image input); off by default.")
     s.add_argument("--canonical-repo", default=None)
     s.add_argument("--tree-budget", type=int, default=None)
     s.add_argument("--timeout", type=float, default=600.0)

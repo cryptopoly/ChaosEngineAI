@@ -263,9 +263,12 @@ def _run_benchmark(state: ChaosEngineState, request: BenchmarkRunRequest, run: _
         )
 
     load_seconds = 0.0
-    effective_cache_strategy = "native" if request.speculativeDecoding else request.cacheStrategy
-    effective_cache_bits = 0 if request.speculativeDecoding else request.cacheBits
-    effective_fp16_layers = 0 if request.speculativeDecoding else request.fp16Layers
+    from backend_service.state.metrics import speculative_profile
+
+    effective_cache_strategy, effective_cache_bits, effective_fp16_layers = speculative_profile(
+        speculative=request.speculativeDecoding, cache_strategy=request.cacheStrategy,
+        cache_bits=request.cacheBits, fp16_layers=request.fp16Layers, backend=effective_backend,
+    )
 
     if state._should_reload_for_profile(
         model_ref=effective_model_ref,
@@ -301,6 +304,7 @@ def _run_benchmark(state: ChaosEngineState, request: BenchmarkRunRequest, run: _
                 fitModelInMemory=request.fitModelInMemory,
                 contextTokens=request.contextTokens,
                 speculativeDecoding=request.speculativeDecoding,
+                vision=request.vision,
             )
         )
         load_seconds = round(time.perf_counter() - load_started, 2)
@@ -353,6 +357,8 @@ def _run_benchmark(state: ChaosEngineState, request: BenchmarkRunRequest, run: _
         "contextTokens": request.contextTokens,
         "maxTokens": request.maxTokens,
         "loadSeconds": load_seconds,
+        # The settings the speed was measured at, for the launch dialog's "measured at" label.
+        **_measured_settings(state.runtime.loaded_model),
     }
 
     if request.mode == "perplexity":
@@ -477,3 +483,15 @@ def _run_benchmark(state: ChaosEngineState, request: BenchmarkRunRequest, run: _
                 requests_served=state.requests_served,
             ),
         }
+
+
+def _measured_settings(loaded: Any) -> dict[str, Any]:
+    """What the loaded model ran with: KV type, speculative decoding, the vision projector, experts in RAM."""
+    if loaded is None:
+        return {}
+    return {
+        "cacheBits": getattr(loaded, "cacheBits", None),
+        "speculativeDecoding": bool(getattr(loaded, "speculativeDecoding", False)),
+        "visionEnabled": bool(getattr(loaded, "visionEnabled", False)),
+        "moeCpuLayers": getattr(loaded, "moeCpuLayers", None),
+    }

@@ -57,6 +57,8 @@ export function CacheStrategyCards({
           const isIncompat = incompatReason != null;
           const needsTurbo = strategy.requiredLlamaBinary === "turbo";
           const turboMissing = needsTurbo && isGgufBackend && !turboInstalled;
+          // Installed, but built without CUDA on a machine with an NVIDIA GPU: it runs, on the CPU only.
+          const turboCpuOnly = needsTurbo && isGgufBackend && Boolean(turboInstalled) && strategy.turboCpuOnly === true;
           const runtimeAvailable = isStrategyRuntimeAvailable(strategy);
           const isDisabled = !runtimeAvailable || (specActive && strategy.id !== "native") || isIncompat || turboMissing;
 
@@ -97,13 +99,15 @@ export function CacheStrategyCards({
                   </span>
                   <span
                     className={`cache-strategy-badge cache-strategy-badge--${
-                      isIncompat ? "warning" : turboMissing ? "warning" : runtimeAvailable ? "ready" : strategy.availabilityTone ?? "install"
+                      isIncompat || turboMissing || turboCpuOnly ? "warning" : runtimeAvailable ? "ready" : strategy.availabilityTone ?? "install"
                     }`}
                   >
                     {isIncompat
                       ? t("strategyCard.badgeNotApplicable", { defaultValue: "N/A" })
                       : turboMissing
                         ? t("strategyCard.badgeNoTurbo", { defaultValue: "No turbo binary" })
+                        : turboCpuOnly
+                          ? t("strategyCard.badgeCpuOnly", { defaultValue: "CPU-only build" })
                         : runtimeAvailable
                           ? t("strategyCard.badgeReady", { defaultValue: "Ready" })
                           : strategy.availabilityBadge ?? t("strategyCard.badgeInstall", { defaultValue: "Install" })}
@@ -125,6 +129,28 @@ export function CacheStrategyCards({
                   <p>{info.description}</p>
                   {!runtimeAvailable && strategy.availabilityReason ? (
                     <p className="cache-strategy-status-note">{strategy.availabilityReason}</p>
+                  ) : null}
+                  {turboCpuOnly ? (
+                    <div className="cache-strategy-status-note">
+                      <p>
+                        {t("strategyCard.cpuOnlyNote", {
+                          defaultValue:
+                            "llama-server-turbo was built without CUDA, so it lists no GPU and every token runs on the CPU. Rebuild it with the CUDA toolkit installed to use the NVIDIA GPU.",
+                        })}
+                      </p>
+                      {onInstallPackage ? (
+                        <button
+                          type="button"
+                          className="cache-strategy-install-btn"
+                          disabled={installingPackage != null}
+                          onClick={() => onInstallPackage(TURBO_UPDATE_REQUEST)}
+                        >
+                          {installingPackage === strategy.id
+                            ? t("strategyCard.buildingTurbo", { defaultValue: "Building llama-server-turbo..." })
+                            : t("strategyCard.rebuildWithCuda", { defaultValue: "Rebuild with CUDA" })}
+                        </button>
+                      ) : null}
+                    </div>
                   ) : null}
                   <div className="cache-strategy-meta">
                     <span className="cache-strategy-meta-label">{t("controls.requiresLabel", { defaultValue: "Requires:" })}</span>

@@ -24,7 +24,9 @@
       "resetTemperature": "將溫度重設為啟動設定",
       "samplerDefaults": "後端預設值",
       "kvCache": "KV 快取"
-    }
+    },
+    "visionOff": null,
+    "reloadWithVision": null
   },
   "thinkingMode": {
     "label": "思考",

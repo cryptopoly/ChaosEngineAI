@@ -152,5 +152,51 @@ class VisionCapabilityFlipTests(unittest.TestCase):
         )
         self.assertTrue(caps.supportsVision)
 
+
+
+class VisionLaunchSettingTests(unittest.TestCase):
+    """The Vision launch setting: llama-server gets --mmproj only when it is on (off by default)."""
+
+    def _build(self, model: Path, vision: bool):
+        from unittest import mock
+
+        from backend_service.inference import BackendCapabilities, LlamaCppEngine
+
+        engine = LlamaCppEngine(BackendCapabilities(
+            pythonExecutable="/usr/bin/python3", mlxAvailable=False, mlxLmAvailable=False, mlxUsable=False,
+            ggufAvailable=True, llamaServerPath="/usr/local/bin/llama-server",
+        ))
+        with (
+            mock.patch("backend_service.inference._find_open_port", return_value=9999),
+            mock.patch("backend_service.inference.llama_cpp_engine._llama_server_supports", return_value=True),
+        ):
+            command, _note, _fell_back, mmproj = engine._build_command(
+                path=str(model), runtime_target=None, cache_strategy="native", cache_bits=0,
+                context_tokens=32768, fit_enabled=True, is_fallback=False, vision=vision,
+            )
+        return engine, command, mmproj
+
+    def test_off_passes_no_projector_but_says_one_is_there(self):
+        with TemporaryDirectory() as tmp:
+            model = Path(tmp) / "Model-Q4_K_M.gguf"
+            model.write_bytes(b"GGUF" + bytes(64))
+            (Path(tmp) / "mmproj-Model-F16.gguf").write_bytes(b"\x00")
+            engine, command, mmproj = self._build(model, vision=False)
+            self.assertNotIn("--mmproj", command)
+            self.assertIsNone(mmproj)
+            self.assertTrue(engine.projector_available)
+            engine, command, mmproj = self._build(model, vision=True)
+            self.assertEqual(command[command.index("--mmproj") + 1], mmproj)
+            self.assertTrue(mmproj.endswith("mmproj-Model-F16.gguf"))
+
+    def test_on_without_a_projector_is_a_text_load(self):
+        with TemporaryDirectory() as tmp:
+            model = Path(tmp) / "Model-Q4_K_M.gguf"
+            model.write_bytes(b"GGUF" + bytes(64))
+            engine, command, mmproj = self._build(model, vision=True)
+            self.assertNotIn("--mmproj", command)
+            self.assertFalse(engine.projector_available)
+
+
 if __name__ == "__main__":
     unittest.main()

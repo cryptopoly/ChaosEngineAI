@@ -871,7 +871,17 @@
     "speedEstimate": "估算",
     "sourceModel": "缓存大小根据模型自身的 {source} 计算。",
     "sourceHub": "缓存大小根据 Hugging Face 上的模型配置计算。",
-    "sourceEstimate": "根据参数量得出的缓存粗略估算；模型下载后会变得精确。"
+    "sourceEstimate": "根据参数量得出的缓存粗略估算；模型下载后会变得精确。",
+    "measuredSpeculative": null,
+    "measuredVisionOn": null,
+    "measuredVisionOff": null,
+    "measuredExperts": null,
+    "measuredAt": null,
+    "measuredAtOther": null,
+    "measuredUnknown": null,
+    "denseOffload": null,
+    "expertsOffloadWarn": null,
+    "expertsOffloadNote": null
   },
   "reasoningPanel": {
     "label": "思考",

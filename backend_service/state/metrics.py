@@ -135,6 +135,24 @@ def runtime_profile_change_reasons(
 # ---------------------------------------------------------------------------
 
 
+def speculative_keeps_native_kv(*, speculative: bool, cache_strategy: str, backend: str | None) -> bool:
+    """llama.cpp keeps its native q8_0 / q4_0 KV cache with a drafter or an MTP head (llama-server takes the cache
+    types beside ``--spec-type``), so speculative decoding there does not reset the KV type to f16. Other engines'
+    speculative lanes (DFlash on MLX) manage their own caches and still run on the plain native cache."""
+    return bool(speculative) and cache_strategy == "native" and (backend or "") in ("llama.cpp", "gguf")
+
+
+def speculative_profile(
+    *, speculative: bool, cache_strategy: str, cache_bits: int, fp16_layers: int, backend: str | None,
+) -> tuple[str, int, int]:
+    """The cache strategy, bits and FP16 layers a load runs with once speculative decoding is weighed in."""
+    if not speculative:
+        return cache_strategy, cache_bits, fp16_layers
+    if speculative_keeps_native_kv(speculative=speculative, cache_strategy=cache_strategy, backend=backend):
+        return "native", cache_bits, 0
+    return "native", 0, 0
+
+
 def loaded_model_metrics_fields(runtime: Any) -> dict[str, Any]:
     loaded = runtime.loaded_model
     return {
@@ -159,6 +177,10 @@ def loaded_model_metrics_fields(runtime: Any) -> dict[str, Any]:
         "modelPath": loaded.path if loaded else None,
         "contextTokens": loaded.contextTokens if loaded else None,
         "treeBudget": loaded.treeBudget if loaded else 0,
+        # The launch settings the speed was measured at, beside the ones above: the vision projector loaded or not,
+        # and the blocks whose experts the load kept in system RAM (None: none asked for, or llama.cpp's own fit).
+        "visionEnabled": bool(getattr(loaded, "visionEnabled", False)) if loaded else None,
+        "moeCpuLayers": getattr(loaded, "moeCpuLayers", None) if loaded else None,
         "generatedAt": _time_label(),
     }
 

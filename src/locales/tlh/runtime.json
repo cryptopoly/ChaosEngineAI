@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "patlh 'aqroS",
-      "hint": "ngoq, meq je"
+      "hint": null
     },
     "balanced": {
       "label": "motlh",
-      "hint": "ja'chuq motlh"
+      "hint": null
     },
     "speed": {
       "label": "Do 'aqroS",
-      "hint": "nom nIDqa'"
+      "hint": null
     },
     "memory": {
       "label": "qawHaq rav",
-      "hint": "RAM puS"
+      "hint": null
     }
   },
   "sliders": {
@@ -270,7 +270,10 @@
     "installNow": "DaH yIjom",
     "runInTerminal": "terminallIjDaq yIchu', ghIq ChaosEngineAI yItaghqa'.",
     "updating": "chu'moHlI'...",
-    "updateAvailable": "chu'moH tu'lu'"
+    "updateAvailable": "chu'moH tu'lu'",
+    "badgeCpuOnly": null,
+    "cpuOnlyNote": null,
+    "rebuildWithCuda": null
   },
   "moeOffload": {
     "label": null,
@@ -288,5 +291,10 @@
   "incompat": {
     "triattention": null,
     "backend": null
+  },
+  "vision": {
+    "label": null,
+    "aboutTitle": null,
+    "body": null
   }
 }

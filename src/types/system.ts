@@ -73,8 +73,12 @@ export interface SystemStats {
     availabilityReason?: string | null;
     requiredLlamaBinary?: string | null;
     appliesTo?: string[];
+    /** llama-server-turbo lists no GPU device on a machine with an NVIDIA GPU (built without CUDA). */
+    turboCpuOnly?: boolean;
   }>;
   llamaServerTurboPath?: string | null;
+  /** llama-server-turbo lists no GPU device on a machine with an NVIDIA GPU (built without CUDA). */
+  llamaServerTurboCpuOnly?: boolean;
   mlxAvailable: boolean;
   mlxLmAvailable: boolean;
   totalMemoryGb: number;

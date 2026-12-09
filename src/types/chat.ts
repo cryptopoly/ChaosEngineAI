@@ -365,6 +365,8 @@ export interface GeneratePayload {
   fitModelInMemory?: boolean;
   contextTokens?: number;
   speculativeDecoding?: boolean;
+  /** llama.cpp: the Vision launch setting a reload for this turn keeps. */
+  vision?: boolean;
   // Agent tool-use
   enableTools?: boolean;
   availableTools?: string[];
@@ -443,6 +445,8 @@ export interface ChatModelOption {
   maxContext?: number | null;
   /** From the library scan: false when an MLX checkpoint has no MTP weights (MTPLX cannot run it). */
   mtpHeads?: boolean | null;
+  /** GGUF: a vision projector (mmproj) is on disk beside it, so the Vision launch setting applies. */
+  visionProjector?: boolean | null;
   /** Phase 2.11: typed capabilities resolved from catalog tags + ref. */
   capabilities?: ModelCapabilities | null;
 }

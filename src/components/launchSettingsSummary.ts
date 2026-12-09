@@ -19,6 +19,7 @@ export const LAUNCH_SETTING_KEYS = [
   "speculativeDecoding",
   "treeBudget",
   "kvBudget",
+  "vision",
 ] as const satisfies ReadonlyArray<keyof LaunchPreferences>;
 
 /** The cache is one choice: its bits and FP16 layers follow the strategy (the native cache has neither). */

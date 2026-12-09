@@ -284,6 +284,7 @@ export function summarizeLaunchSettings(
     `temp ${number(settings.temperature)}`,
     settings.fusedAttention ? "Fused attention" : null,
     speculativeLabel,
+    settings.vision ? "Vision" : null,
   ].filter(Boolean).join(" · ");
 }
 
@@ -333,6 +334,7 @@ export function useLaunchPreview(option: ChatModelOption | null, settings: Launc
           modelRepo: option?.canonicalRepo ?? (option?.modelRef.includes("/") ? option.modelRef : null),
           weightsGb: option?.sizeGb ?? null,
           speculative: settings.speculativeDecoding,
+          vision: settings.vision ?? false,
         });
         if (!cancelled) setPreview(nextPreview);
       })();

@@ -24,7 +24,9 @@
       "resetTemperature": "Reset temperature to the launch setting",
       "samplerDefaults": "Backend defaults",
       "kvCache": "KV cache"
-    }
+    },
+    "visionOff": "This model reads images only with Vision on. It was loaded with Vision off, so the image waits here.",
+    "reloadWithVision": "Reload with Vision on"
   },
   "thinkingMode": {
     "label": "Thinking",

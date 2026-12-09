@@ -103,3 +103,75 @@ describe("PerformancePreview memory bar", () => {
     });
   });
 });
+
+describe("PerformancePreview measured speed", () => {
+  const measured = (extra: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      <PerformancePreview
+        preview={{ ...base, bits: 0, qualityPercent: 100, estimatedTokS: 126.7, speedSource: "measured", ...extra }}
+        availableMemoryGb={32}
+        totalMemoryGb={64}
+      />,
+    );
+  const at8k = { contextTokens: 8192, cacheBits: 0, speculativeDecoding: false, vision: true, moeCpuLayers: null };
+
+  it("labels the speed with the settings it was measured at and keeps the verdict when they match", () => {
+    const html = measured({ measuredSettings: at8k, measuredSettingsMatch: true });
+    expect(html).toContain("126.7 tok/s");
+    expect(html).toContain("measured at 8K, f16, Vision on");
+    expect(html).toContain("Very fast");
+  });
+
+  it("says the speed was measured at different settings and drops the verdict", () => {
+    const html = measured({
+      measuredSettings: { ...at8k, speculativeDecoding: true, moeCpuLayers: 6 },
+      measuredSettingsMatch: false,
+    });
+    expect(html).toContain("measured at different settings (8K, f16, speculative, Vision on, 6 expert layers in RAM)");
+    expect(html).not.toContain("Very fast");
+  });
+
+  it("says settings unknown for runs saved before the settings were kept", () => {
+    const html = measured({ measuredSettings: null });
+    expect(html).toContain("measured, settings unknown");
+    expect(html).not.toContain("Very fast");
+  });
+});
+
+describe("PerformancePreview expert layers on the CPU", () => {
+  const card = { kind: "vram", limitGb: 24, totalGb: 24, freeGb: 22.5 };
+  const moe = (autoCpuLayers: number | null) => ({
+    blocks: 40, moeLayers: 40, expertGb: 28, autoCpuLayers, gpuGb: 22, ramGb: 12, freeGpuGb: 22.5,
+  });
+  const render = (preview: Record<string, unknown>, moeCpuLayers: number | null = null) =>
+    renderToStaticMarkup(
+      <PerformancePreview
+        preview={{ ...base, bits: 0, qualityPercent: 100, diskSizeGb: 33.5, memory: card, ...preview } as typeof base}
+        availableMemoryGb={50}
+        totalMemoryGb={64}
+        gpuVramTotalGb={24}
+        moeCpuLayers={moeCpuLayers}
+      />,
+    );
+
+  it("notes it from a tenth of the expert layers", () => {
+    const html = render({ moeOffload: moe(7) });
+    expect(html).toContain("About 7 of 40 expert layers will run on the CPU, so replies will be somewhat slower.");
+    expect(html).toContain("perf-preview__offload--note");
+  });
+
+  it("warns from a quarter of them, for the chosen count as for Automatic", () => {
+    expect(render({ moeOffload: moe(11) })).toContain("About 11 of 40 expert layers will run on the CPU. Expect noticeably slower replies.");
+    expect(render({ moeOffload: moe(2) }, 30)).toContain("About 30 of 40 expert layers");
+  });
+
+  it("says nothing when everything fits on the GPU", () => {
+    expect(render({ moeOffload: moe(0) })).not.toContain('data-testid="perf-offload"');
+    expect(render({ moeOffload: moe(2) })).not.toContain('data-testid="perf-offload"');
+    expect(render({ cardNeed: { gpuGb: 12, hostGb: 0.5 } })).not.toContain('data-testid="perf-offload"');
+  });
+
+  it("warns for a dense model the card cannot hold", () => {
+    expect(render({ cardNeed: { gpuGb: 30, hostGb: 0.5 } })).toContain("Not all of this model fits on the GPU");
+  });
+});

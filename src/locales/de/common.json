@@ -871,7 +871,17 @@
     "speedEstimate": "geschätzt",
     "sourceModel": "Cache-Größe nach den Angaben des Modells selbst ({source}) berechnet.",
     "sourceHub": "Cache-Größe nach der Konfiguration des Modells auf Hugging Face berechnet.",
-    "sourceEstimate": "Grobe Cache-Schätzung anhand der Parameteranzahl; sie wird genau, sobald das Modell heruntergeladen ist."
+    "sourceEstimate": "Grobe Cache-Schätzung anhand der Parameteranzahl; sie wird genau, sobald das Modell heruntergeladen ist.",
+    "measuredSpeculative": null,
+    "measuredVisionOn": null,
+    "measuredVisionOff": null,
+    "measuredExperts": null,
+    "measuredAt": null,
+    "measuredAtOther": null,
+    "measuredUnknown": null,
+    "denseOffload": null,
+    "expertsOffloadWarn": null,
+    "expertsOffloadNote": null
   },
   "reasoningPanel": {
     "label": "Denken",

@@ -191,11 +191,12 @@ def spec_draft_bytes(gguf: str | Path, repo: str | None = None) -> int:
     return layout.mtp_bytes + _DRAFT_EXTRA_BYTES if layout is not None and layout.mtp_bytes else 0
 
 
-def gguf_layout(path: str | Path) -> GgufLayout | None:
+def gguf_layout(path: str | Path, *, vision: bool = False) -> GgufLayout | None:
     """The GPU / system-memory split of a ``.gguf`` file, or None when it cannot be read. Never raises.
 
-    The vision projector the loader passes beside it (``text_gguf.mmproj_for``) is counted in ``projector_bytes``:
-    without it Gemma 4 31B read 1.3 GB under what llama.cpp put on the card."""
+    With ``vision`` (the launch setting that passes ``--mmproj``) the projector beside it (``text_gguf.mmproj_for``)
+    is counted in ``projector_bytes``: without it Gemma 4 31B read 1.3 GB under what llama.cpp put on the card.
+    Vision off loads no projector, so it costs nothing."""
     from dataclasses import replace
 
     from backend_service.helpers.text_gguf import mmproj_for
@@ -207,7 +208,7 @@ def gguf_layout(path: str | Path) -> GgufLayout | None:
         layout = _layout_cached(str(target), target.stat().st_mtime)
         if layout is None:
             return None
-        projector = mmproj_for(str(target))
+        projector = mmproj_for(str(target)) if vision else None
         if projector:
             layout = replace(layout, projector_bytes=Path(projector).stat().st_size + _PROJECTOR_COMPUTE_BYTES)
         return layout

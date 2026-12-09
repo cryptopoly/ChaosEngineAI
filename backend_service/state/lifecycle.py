@@ -231,12 +231,20 @@ def load_model(
         effective_cache_strategy = _strategy_registry.resolve_legacy_id(request.cacheStrategy)
         effective_cache_bits = request.cacheBits
         effective_fp16_layers = request.fp16Layers
-        if speculative_decoding or resolved_backend == "tensorfold":
+        if resolved_backend == "tensorfold":
             # TensorFold manages its own KV caches too (exact drafts roll
             # them back), so compression strategies never apply to it.
             effective_cache_strategy = "native"
             effective_cache_bits = 0
             effective_fp16_layers = 0
+        elif speculative_decoding:
+            # llama.cpp keeps a native q8_0 / q4_0 KV with its drafter or MTP head; DFlash does not.
+            from backend_service.state.metrics import speculative_profile
+
+            effective_cache_strategy, effective_cache_bits, effective_fp16_layers = speculative_profile(
+                speculative=True, cache_strategy=effective_cache_strategy, cache_bits=effective_cache_bits,
+                fp16_layers=effective_fp16_layers, backend=resolved_backend,
+            )
         exclusive_memory_load = bool(speculative_decoding and resolved_backend == "mlx")
 
         same_loaded_model = (
@@ -283,6 +291,13 @@ def load_model(
                     *profile_changes,
                     f"expert offload {_moe_label(loaded_moe)} -> {_moe_label(request.moeCpuLayers)}",
                 ]
+            # Vision reloads only a model with a projector to load or drop; for any other it changes nothing.
+            loaded_info = state.runtime.loaded_model
+            if getattr(loaded_info, "visionAvailable", False) is True and (getattr(loaded_info, "vision", False) is True) != request.vision:
+                profile_changes = [
+                    *profile_changes,
+                    f"vision {'on' if loaded_info.vision else 'off'} -> {'on' if request.vision else 'off'}",
+                ]
         reload_required_changes =[change for change in profile_changes if change not in cache_profile_changes]
         can_apply_profile_without_reload = bool(
             same_loaded_model
@@ -296,6 +311,7 @@ def load_model(
             if state.runtime.loaded_model is not None:
                 state.runtime.loaded_model.requestedContextTokens = requested_context_tokens
                 state.runtime.loaded_model.requestedTreeBudget = tree_budget
+                state.runtime.loaded_model.vision = request.vision
             if effective_canonical_repo is not None and state.runtime.loaded_model is not None:
                 state.runtime.loaded_model.canonicalRepo = effective_canonical_repo
             return state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served)
@@ -385,6 +401,8 @@ def load_model(
                 progress_callback=_on_load_progress,
                 # Only when set: automatic is the runtime's default (FU-550).
                 **({"moe_cpu_layers": request.moeCpuLayers} if request.moeCpuLayers is not None else {}),
+                # Only when on: off is the runtime's default.
+                **({"vision": True} if request.vision else {}),
             )
     except Exception:
         with state._lock:

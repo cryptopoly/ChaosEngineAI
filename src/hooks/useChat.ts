@@ -106,6 +106,7 @@ export function useChat(
     contextTokens?: number;
     speculativeDecoding?: boolean;
     treeBudget?: number;
+    vision?: boolean;
   }) => Promise<LoadModelActionResult>,
   defaultChatVariant: ModelVariant | null,
   threadModelOptions: ChatModelOption[],
@@ -443,6 +444,7 @@ export function useChat(
       contextTokens: activeRuntimeProfile.contextTokens,
       speculativeDecoding: activeRuntimeProfile.speculativeDecoding,
       treeBudget: activeRuntimeProfile.treeBudget,
+      vision: activeRuntimeProfile.vision,
       nextTab: "chat",
     });
   }
@@ -580,7 +582,10 @@ export function useChat(
           setError(err instanceof Error ? err.message : "Upload failed");
         }
       } else if (file.type.startsWith("image/")) {
-        if (!CHAT_IMAGE_TYPES.includes(file.type) || workspace.runtime.loadedModel?.capabilities?.supportsVision === false) {
+        const loaded = workspace.runtime.loadedModel;
+        // A GGUF loaded with Vision off keeps the image: the composer offers to reload with Vision on.
+        const visionOff = Boolean(loaded?.visionAvailable && !loaded.visionEnabled);
+        if (!CHAT_IMAGE_TYPES.includes(file.type) || (loaded?.capabilities?.supportsVision === false && !visionOff)) {
           setError(`The loaded model cannot read ${file.name}`);
           continue;
         }
@@ -738,6 +743,7 @@ export function useChat(
           contextTokens: activeRuntimeProfile.contextTokens,
           speculativeDecoding: activeRuntimeProfile.speculativeDecoding,
           treeBudget: activeRuntimeProfile.treeBudget,
+          vision: activeRuntimeProfile.vision,
           busyLabel: needsProfileReload ? "Reloading model for updated launch settings..." : undefined,
         });
         if (!loadResult.ok) {
@@ -818,6 +824,7 @@ export function useChat(
         contextTokens: activeRuntimeProfile.contextTokens,
         speculativeDecoding: activeRuntimeProfile.speculativeDecoding,
         treeBudget: activeRuntimeProfile.treeBudget,
+        vision: activeRuntimeProfile.vision,
         enableTools: enableTools || undefined,
         studioTools: studioTools || undefined,
         studioAutoApprove: studioTools && readStudioAutoApprove(sessionId ?? sendingSessionId) ? true : undefined,

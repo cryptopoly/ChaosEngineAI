@@ -871,7 +871,17 @@
     "speedEstimate": "est.",
     "sourceModel": "Cache dimensionado a partir dos dados do próprio modelo ({source}).",
     "sourceHub": "Tamanho do cache calculado a partir da configuração do modelo no Hugging Face.",
-    "sourceEstimate": "Estimativa aproximada do cache a partir do número de parâmetros; fica exata depois que o modelo for baixado."
+    "sourceEstimate": "Estimativa aproximada do cache a partir do número de parâmetros; fica exata depois que o modelo for baixado.",
+    "measuredSpeculative": null,
+    "measuredVisionOn": null,
+    "measuredVisionOff": null,
+    "measuredExperts": null,
+    "measuredAt": null,
+    "measuredAtOther": null,
+    "measuredUnknown": null,
+    "denseOffload": null,
+    "expertsOffloadWarn": null,
+    "expertsOffloadNote": null
   },
   "reasoningPanel": {
     "label": "Raciocínio",

@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "최고 품질",
-      "hint": "코딩 및 추론"
+      "hint": null
     },
     "balanced": {
       "label": "균형",
-      "hint": "일반 채팅"
+      "hint": null
     },
     "speed": {
       "label": "최고 속도",
-      "hint": "빠른 반복"
+      "hint": null
     },
     "memory": {
       "label": "최소 메모리",
-      "hint": "빠듯한 RAM"
+      "hint": null
     }
   },
   "sliders": {
@@ -270,7 +270,10 @@
     "installNow": "지금 설치",
     "runInTerminal": "터미널에서 실행한 다음 ChaosEngineAI를 다시 시작하세요.",
     "updating": "업데이트 중...",
-    "updateAvailable": "업데이트 가능"
+    "updateAvailable": "업데이트 가능",
+    "badgeCpuOnly": null,
+    "cpuOnlyNote": null,
+    "rebuildWithCuda": null
   },
   "moeOffload": {
     "label": "시스템 RAM의 전문가",
@@ -288,5 +291,10 @@
   "incompat": {
     "triattention": "TriAttention은 vLLM 백엔드(Linux + CUDA)가 필요합니다.",
     "backend": "{engine} 백엔드와 호환되지 않습니다."
+  },
+  "vision": {
+    "label": null,
+    "aboutTitle": null,
+    "body": null
   }
 }

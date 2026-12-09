@@ -871,7 +871,17 @@
     "speedEstimate": "noH",
     "sourceModel": "yab {source}vo' cache tInghach noHlu'.",
     "sourceHub": "Hugging FaceDaq yab configvo' cache tInghach noHlu'.",
-    "sourceEstimate": "param mI'vo' cache noH ngaDHa'; yab lI'lu'ta'DI' qar."
+    "sourceEstimate": "param mI'vo' cache noH ngaDHa'; yab lI'lu'ta'DI' qar.",
+    "measuredSpeculative": null,
+    "measuredVisionOn": null,
+    "measuredVisionOff": null,
+    "measuredExperts": null,
+    "measuredAt": null,
+    "measuredAtOther": null,
+    "measuredUnknown": null,
+    "denseOffload": null,
+    "expertsOffloadWarn": null,
+    "expertsOffloadNote": null
   },
   "reasoningPanel": {
     "label": "Qub",

@@ -871,7 +871,17 @@
     "speedEstimate": "est.",
     "sourceModel": "Cache sized from the model's own {source}.",
     "sourceHub": "Cache sized from the model's config on Hugging Face.",
-    "sourceEstimate": "Rough cache estimate from the parameter count; it gets exact once the model is downloaded."
+    "sourceEstimate": "Rough cache estimate from the parameter count; it gets exact once the model is downloaded.",
+    "measuredSpeculative": "speculative",
+    "measuredVisionOn": "Vision on",
+    "measuredVisionOff": "Vision off",
+    "measuredExperts": "{count} expert layers in RAM",
+    "measuredAt": "measured at {settings}",
+    "measuredAtOther": "measured at different settings ({settings})",
+    "measuredUnknown": "measured, settings unknown",
+    "denseOffload": "Not all of this model fits on the GPU at these settings, so llama.cpp runs part of it on the CPU. Expect much slower replies.",
+    "expertsOffloadWarn": "About {layers} of {total} expert layers will run on the CPU. Expect noticeably slower replies.",
+    "expertsOffloadNote": "About {layers} of {total} expert layers will run on the CPU, so replies will be somewhat slower."
   },
   "reasoningPanel": {
     "label": "Thinking",

@@ -158,7 +158,14 @@ def _build_system_snapshot(
 
     def _get_cache_strategies():
         from cache_compression import registry
-        return registry.available()
+        strategies = registry.available()
+        # The card says "CPU-only build" instead of Ready when the turbo binary cannot see the NVIDIA GPU.
+        if _turbo_cpu_only(native.get("llamaServerTurboPath")):
+            strategies = [
+                {**entry, "turboCpuOnly": True} if entry.get("requiredLlamaBinary") == "turbo" else entry
+                for entry in strategies
+            ]
+        return strategies
 
     def _get_mtplx_info():
         from backend_service.inference._mtp import MTP_MODEL_MAP, _MTP_ALIASES
@@ -287,6 +294,7 @@ def _build_system_snapshot(
         "nativePython": native["pythonExecutable"],
         "llamaServerPath": native["llamaServerPath"],
         "llamaServerTurboPath": native.get("llamaServerTurboPath"),
+        "llamaServerTurboCpuOnly": _turbo_cpu_only(native.get("llamaServerTurboPath")),
         "llamaCliPath": native["llamaCliPath"],
         "nativeRuntimeMessage": native["mlxMessage"],
         "totalMemoryGb": total_memory_gb,
@@ -305,6 +313,16 @@ def _build_system_snapshot(
         "runningLlmProcesses": _list_llm_processes(),
         "uptimeMinutes": round((time.time() - app_started_at) / 60, 1),
     }
+
+
+def _turbo_cpu_only(binary: str | None) -> bool:
+    """llama-server-turbo was built without CUDA on a machine with an NVIDIA GPU (probed once per build)."""
+    if not binary:
+        return False
+    from backend_service.helpers.gpu import nvidia_gpu_present
+    from backend_service.helpers.turbo_devices import turbo_cpu_only
+
+    return turbo_cpu_only(binary, nvidia_gpu=nvidia_gpu_present())
 
 
 def _best_fit_recommendation(system_stats: dict[str, Any]) -> dict[str, Any]:

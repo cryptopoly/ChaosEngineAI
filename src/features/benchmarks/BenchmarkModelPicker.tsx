@@ -72,6 +72,7 @@ export function BenchmarkModelPicker({
         speculativeDecoding: benchmarkDraft.speculativeDecoding,
         treeBudget: benchmarkDraft.treeBudget,
         kvBudget: benchmarkDraft.kvBudget,
+        vision: benchmarkDraft.vision ?? false,
       }}
       preview={preview}
       availableMemoryGb={system.availableMemoryGb}

@@ -72,6 +72,7 @@ export async function performConfirmLaunch(selectedKey: string, deps: ConfirmLau
       modelRepo: option.canonicalRepo ?? (option.modelRef.includes("/") ? option.modelRef : null),
       speculative: launchSettings.speculativeDecoding,
       moeCpuLayers: moeCpuLayersForLoad(launchSettings, option.modelRef),
+      vision: launchSettings.vision ?? false,
     });
     if (check?.verdict === "may_not_fit" && check.message) {
       const proceed = window.confirm(

@@ -81,6 +81,12 @@ export interface LoadedModel {
   treeBudget: number;
   /** Tree budget the load asked for, before it was dropped for a target that cannot be tree-verified. */
   requestedTreeBudget?: number | null;
+  /** The runtime reads images (llama.cpp: the projector was loaded). */
+  visionEnabled?: boolean;
+  /** llama.cpp: the Vision launch setting this load asked for. */
+  vision?: boolean;
+  /** llama.cpp: a vision projector sits beside the GGUF, so Vision on would let it read images. */
+  visionAvailable?: boolean;
   /** Phase 2.11: capability declarations (vision / tools / reasoning / etc.) */
   capabilities?: ModelCapabilities | null;
 }

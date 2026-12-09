@@ -62,6 +62,7 @@ export async function performLoadModel(
       treeBudget: sanitizedSpeculative.treeBudget,
       kvBudget: payload.kvBudget ?? launchSettings.kvBudget,
       moeCpuLayers: moeCpuLayersForLoad(launchSettings, payload.modelRef),
+      vision: payload.vision ?? launchSettings.vision ?? false,
     };
 
     let loadSucceeded = false;

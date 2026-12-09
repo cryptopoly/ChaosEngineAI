@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "最高品質",
-      "hint": "コーディングと推論"
+      "hint": null
     },
     "balanced": {
       "label": "バランス",
-      "hint": "一般チャット"
+      "hint": null
     },
     "speed": {
       "label": "最高速度",
-      "hint": "高速反復"
+      "hint": null
     },
     "memory": {
       "label": "最小メモリ",
-      "hint": "メモリ逼迫"
+      "hint": null
     }
   },
   "sliders": {
@@ -270,7 +270,10 @@
     "installNow": "今すぐインストール",
     "runInTerminal": "ターミナルで実行し、その後 ChaosEngineAI を再起動してください。",
     "updating": "アップデート中...",
-    "updateAvailable": "アップデートあり"
+    "updateAvailable": "アップデートあり",
+    "badgeCpuOnly": null,
+    "cpuOnlyNote": null,
+    "rebuildWithCuda": null
   },
   "moeOffload": {
     "label": "システム RAM 上のエキスパート",
@@ -288,5 +291,10 @@
   "incompat": {
     "triattention": "TriAttention には vLLM バックエンド(Linux + CUDA)が必要です。",
     "backend": "{engine} バックエンドとは互換性がありません。"
+  },
+  "vision": {
+    "label": null,
+    "aboutTitle": null,
+    "body": null
   }
 }

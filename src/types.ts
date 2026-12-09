@@ -107,6 +107,7 @@ import type {
 export type {
   ActivityItem,
   LogEntry,
+  MeasuredSettings,
   PreviewMetrics,
 } from "./types/observability";
 
@@ -146,6 +147,8 @@ export interface LoadModelPayload {
   kvBudget?: number;
   /** llama.cpp only (FU-550): leading layers whose mixture-of-experts weights stay in system RAM; null = automatic. */
   moeCpuLayers?: number | null;
+  /** llama.cpp only: load the GGUF's vision projector (--mmproj). */
+  vision?: boolean;
 }
 
 

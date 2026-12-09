@@ -27,9 +27,11 @@ class CompareLaunchSettings(BaseModel):
     fp16Layers: int = Field(default=0, ge=0, le=16)
     fusedAttention: bool = False
     fitModelInMemory: bool = True
-    contextTokens: int = Field(default=8192, ge=256, le=2097152)
+    contextTokens: int = Field(default=32768, ge=256, le=2097152)
     speculativeDecoding: bool = False
     treeBudget: int = Field(default=0, ge=0, le=64)
+    # llama.cpp: load the GGUF's vision projector (--mmproj).
+    vision: bool = False
     # Blocks whose experts stay in system RAM for a mixture-of-experts GGUF; None is Automatic.
     moeCpuLayers: int | None = Field(default=None, ge=0, le=512)
 
@@ -204,6 +206,7 @@ def compare_models(request: Request, body: CompareRequest) -> StreamingResponse:
             speculativeDecoding=launch.speculativeDecoding,
             treeBudget=launch.treeBudget,
             moeCpuLayers=launch.moeCpuLayers,
+            vision=launch.vision,
         )
         state.load_model(req, keep_warm_previous=False)
 

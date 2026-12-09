@@ -138,6 +138,8 @@ export interface BenchmarkRunPayload {
   /** Shared with ``LaunchPreferences`` for the launch controls; benchmark loads use automatic (FU-550). */
   moeCpuLayers?: number | null;
   moeCpuLayersFor?: string | null;
+  /** llama.cpp: load the GGUF's vision projector (--mmproj); shared with ``LaunchPreferences``. */
+  vision?: boolean;
   contextTokens: number;
   maxTokens: number;
   temperature: number;

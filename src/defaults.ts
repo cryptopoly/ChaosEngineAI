@@ -14,7 +14,8 @@ import type {
 } from "./types";
 
 export const emptyLaunchPreferences: LaunchPreferences = {
-  contextTokens: 8192,
+  // 32K: on an RTX 4090 (Qwen4-35B-A3B, llama.cpp) decode at 32K matched 8K, and the cache is small.
+  contextTokens: 32768,
   // 4096 matches the backend defaults in models/__init__.py (LaunchPreferences,
   // GenerateRequest both default to 4096). The previous 512 here meant the
   // first chat message a user sent before opening Settings was capped at
@@ -33,6 +34,7 @@ export const emptyLaunchPreferences: LaunchPreferences = {
   speculativeDecoding: false,
   treeBudget: 0,
   kvBudget: 2048,
+  vision: false,
 };
 
 export const emptySettings: AppSettings = {

@@ -84,6 +84,13 @@ describe("resolveChatRuntimeProfile()", () => {
 });
 
 describe("loadedModelMatchesRuntimeProfile()", () => {
+  it("compares Vision only for a model with a projector to load or drop", () => {
+    const profile = resolveChatRuntimeProfile(undefined, { ...launchSettings, vision: true });
+    expect(loadedModelMatchesRuntimeProfile(makeLoadedModel({ visionAvailable: false, vision: false }), profile)).toBe(true);
+    expect(loadedModelMatchesRuntimeProfile(makeLoadedModel({ visionAvailable: true, vision: false }), profile)).toBe(false);
+    expect(loadedModelMatchesRuntimeProfile(makeLoadedModel({ visionAvailable: true, vision: true }), profile)).toBe(true);
+  });
+
   it("matches when loaded model equals launch settings profile", () => {
     const profile = resolveChatRuntimeProfile(null, launchSettings);
     expect(loadedModelMatchesRuntimeProfile(makeLoadedModel(), profile)).toBe(true);

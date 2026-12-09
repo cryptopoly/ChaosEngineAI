@@ -2,7 +2,7 @@ import type { ChatSession, LaunchPreferences, LoadedModel } from "../types";
 
 export type ChatRuntimeProfile = Pick<
   LaunchPreferences,
-  "cacheBits" | "fp16Layers" | "fusedAttention" | "cacheStrategy" | "fitModelInMemory" | "contextTokens" | "speculativeDecoding" | "treeBudget" | "kvBudget"
+  "cacheBits" | "fp16Layers" | "fusedAttention" | "cacheStrategy" | "fitModelInMemory" | "contextTokens" | "speculativeDecoding" | "treeBudget" | "kvBudget" | "vision"
 >;
 
 export function resolveChatRuntimeProfile(
@@ -25,6 +25,7 @@ export function resolveChatRuntimeProfile(
     speculativeDecoding: launchSettings.speculativeDecoding,
     treeBudget: launchSettings.treeBudget,
     kvBudget: launchSettings.kvBudget,
+    vision: launchSettings.vision ?? false,
   };
 }
 
@@ -44,6 +45,8 @@ export function loadedModelMatchesRuntimeProfile(
     // Saved launch settings may lack these; missing means off.
     (loadedModel.speculativeDecoding ?? false) === (profile.speculativeDecoding ?? false) &&
     // A tree budget the target cannot use (hybrid and rotating-cache models) is dropped at load; compare what was asked for.
-    (loadedModel.requestedTreeBudget ?? loadedModel.treeBudget ?? 0) === (profile.treeBudget ?? 0)
+    (loadedModel.requestedTreeBudget ?? loadedModel.treeBudget ?? 0) === (profile.treeBudget ?? 0) &&
+    // Vision matters only for a model with a projector beside it; for any other it loads nothing.
+    (!loadedModel.visionAvailable || (loadedModel.vision ?? false) === (profile.vision ?? false))
   );
 }

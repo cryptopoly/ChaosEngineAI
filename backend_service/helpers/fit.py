@@ -49,7 +49,10 @@ FITS_MAX_SHARE = 0.70
 TIGHT_MAX_SHARE = 0.92
 _SHARE_EPSILON = 1e-9
 
-# The chat estimate is for the default launch: native f16 cache at this context.
+# The Models list's chat estimate: native f16 cache at this context. It stays at 8K while the launch default is
+# 32K: the catalog's measuredGpuGb figures were taken at 8K, and without the model's real layout the parameter
+# table's cache at 32K added about 6 GB, calling Qwen-class rows that run at 32K on a 24 GB card "won't fit".
+# The launch dialog checks the context actually chosen (/api/models/memory-check).
 DEFAULT_CHAT_CONTEXT_TOKENS = 8192
 # Memory a loaded model holds beyond its files (runtime buffers, compute graph); the same share
 # the launch modal's load check (/api/models/memory-check) adds to the weights.

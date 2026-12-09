@@ -24,7 +24,9 @@
       "resetTemperature": "温度を起動時の設定に戻す",
       "samplerDefaults": "バックエンドの既定値",
       "kvCache": "KV キャッシュ"
-    }
+    },
+    "visionOff": null,
+    "reloadWithVision": null
   },
   "thinkingMode": {
     "label": "思考",

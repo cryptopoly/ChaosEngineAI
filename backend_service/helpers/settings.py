@@ -40,7 +40,7 @@ DEFAULT_MODEL_DIRECTORIES: list[dict[str, Any]] = [
     },
 ]
 DEFAULT_LAUNCH_PREFERENCES = {
-    "contextTokens": 8192,
+    "contextTokens": 32768,
     "maxTokens": 4096,
     "temperature": 0.7,
     "cacheStrategy": "native",
@@ -48,6 +48,7 @@ DEFAULT_LAUNCH_PREFERENCES = {
     "fp16Layers": 0,
     "fusedAttention": False,
     "fitModelInMemory": True,
+    "vision": False,
 }
 
 
@@ -399,7 +400,7 @@ def _normalize_launch_preferences(payload: dict[str, Any] | None) -> dict[str, A
         except (TypeError, ValueError):
             pass
 
-    for key in ("fusedAttention", "fitModelInMemory"):
+    for key in ("fusedAttention", "fitModelInMemory", "vision"):
         if key in payload:
             result[key] = bool(payload[key])
 

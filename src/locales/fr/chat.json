@@ -24,7 +24,9 @@
       "resetTemperature": "Rétablir la température du réglage de lancement",
       "samplerDefaults": "Valeurs par défaut du backend",
       "kvCache": "Cache KV"
-    }
+    },
+    "visionOff": null,
+    "reloadWithVision": null
   },
   "thinkingMode": {
     "label": "Réflexion",

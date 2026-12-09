@@ -478,6 +478,7 @@ def _settings_payload(launch: Any) -> dict[str, Any]:
         "contextTokens": launch.contextTokens,
         "speculativeDecoding": launch.speculativeDecoding,
         "treeBudget": launch.treeBudget,
+        "vision": launch.vision,
     }
 
 
@@ -611,6 +612,7 @@ def _load_model(state: Any, model: CompareModelRequest) -> None:
             speculativeDecoding=launch.speculativeDecoding,
             treeBudget=launch.treeBudget,
             moeCpuLayers=launch.moeCpuLayers,
+            vision=launch.vision,
         ),
         keep_warm_previous=False,
     )

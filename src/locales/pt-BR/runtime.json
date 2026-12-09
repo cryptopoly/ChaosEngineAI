@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "Máx. qualidade",
-      "hint": "Código e raciocínio"
+      "hint": null
     },
     "balanced": {
       "label": "Equilibrado",
-      "hint": "Chat geral"
+      "hint": null
     },
     "speed": {
       "label": "Máx. velocidade",
-      "hint": "Iteração rápida"
+      "hint": null
     },
     "memory": {
       "label": "Mín. memória",
-      "hint": "RAM apertada"
+      "hint": null
     }
   },
   "sliders": {
@@ -270,7 +270,10 @@
     "installNow": "Instalar agora",
     "runInTerminal": "Execute no seu terminal e depois reinicie o ChaosEngineAI.",
     "updating": "Atualizando...",
-    "updateAvailable": "Atualização disponível"
+    "updateAvailable": "Atualização disponível",
+    "badgeCpuOnly": null,
+    "cpuOnlyNote": null,
+    "rebuildWithCuda": null
   },
   "moeOffload": {
     "label": "Especialistas na RAM do sistema",
@@ -288,5 +291,10 @@
   "incompat": {
     "triattention": "O TriAttention requer o backend vLLM (Linux + CUDA).",
     "backend": "Não é compatível com o backend {engine}."
+  },
+  "vision": {
+    "label": null,
+    "aboutTitle": null,
+    "body": null
   }
 }

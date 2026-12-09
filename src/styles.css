@@ -5126,6 +5126,23 @@ input[type="checkbox"]:disabled {
   padding: 6px 0;
 }
 
+/* The loaded GGUF has a projector but was loaded with Vision off: the attached image waits for a reload. */
+.composer-vision-off {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border: 1px solid var(--warning, #d9a441);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.composer-vision-off > span {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
 /* FU-056 Phase 5: inline DFlash install nudge above the prompt
    textarea. Same visual vocabulary as ``.torch-upgrade-pill`` so the
    nudge reads as "optional acceleration available" rather than
@@ -5601,6 +5618,33 @@ input[type="checkbox"]:disabled {
 .perf-preview__speed-source {
   font-size: 0.75em;
   margin-left: 4px;
+}
+
+/* The settings a measured speed was taken at, under the speed; set apart when they differ from the chosen ones. */
+.perf-preview__measured-at {
+  margin: -2px 0 2px;
+  font-size: 0.75em;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.perf-preview__measured-at--other {
+  color: var(--warning, #e4be75);
+}
+
+/* Expert layers (or part of a dense model) the settings put on the CPU: a note from a tenth, a warning from a quarter. */
+.perf-preview__offload {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text, #e8e8e8);
+  background: color-mix(in srgb, var(--warning, #e4be75) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning, #e4be75) 24%, transparent);
+}
+.perf-preview__offload--warn {
+  background: color-mix(in srgb, var(--danger, #e09a9a) 14%, transparent);
+  border-color: color-mix(in srgb, var(--danger, #e09a9a) 40%, transparent);
 }
 
 .perf-preview__source {

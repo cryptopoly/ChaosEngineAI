@@ -871,7 +871,17 @@
     "speedEstimate": "估算",
     "sourceModel": "快取大小根據模型本身的 {source} 計算。",
     "sourceHub": "快取大小根據 Hugging Face 上的模型設定計算。",
-    "sourceEstimate": "根據參數量得出的快取粗略估算；模型下載後會變得精確。"
+    "sourceEstimate": "根據參數量得出的快取粗略估算；模型下載後會變得精確。",
+    "measuredSpeculative": null,
+    "measuredVisionOn": null,
+    "measuredVisionOff": null,
+    "measuredExperts": null,
+    "measuredAt": null,
+    "measuredAtOther": null,
+    "measuredUnknown": null,
+    "denseOffload": null,
+    "expertsOffloadWarn": null,
+    "expertsOffloadNote": null
   },
   "reasoningPanel": {
     "label": "思考",

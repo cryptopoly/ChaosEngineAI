@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "最高质量",
-      "hint": "编程与推理"
+      "hint": null
     },
     "balanced": {
       "label": "平衡",
-      "hint": "通用对话"
+      "hint": null
     },
     "speed": {
       "label": "最快速度",
-      "hint": "快速迭代"
+      "hint": null
     },
     "memory": {
       "label": "最小内存",
-      "hint": "紧张内存"
+      "hint": null
     }
   },
   "sliders": {
@@ -270,7 +270,10 @@
     "installNow": "立即安装",
     "runInTerminal": "在终端中运行，然后重启 ChaosEngineAI。",
     "updating": "正在更新...",
-    "updateAvailable": "有可用更新"
+    "updateAvailable": "有可用更新",
+    "badgeCpuOnly": null,
+    "cpuOnlyNote": null,
+    "rebuildWithCuda": null
   },
   "moeOffload": {
     "label": "系统内存中的专家",
@@ -288,5 +291,10 @@
   "incompat": {
     "triattention": "TriAttention 需要 vLLM 后端(Linux + CUDA)。",
     "backend": "与 {engine} 后端不兼容。"
+  },
+  "vision": {
+    "label": null,
+    "aboutTitle": null,
+    "body": null
   }
 }

@@ -294,6 +294,7 @@ def openai_chat_completion(
                         fusedAttention=launch_preferences["fusedAttention"],
                         fitModelInMemory=launch_preferences["fitModelInMemory"],
                         contextTokens=launch_preferences["contextTokens"],
+                        vision=bool(launch_preferences.get("vision", False)),
                     )
                 )
             except RuntimeError as exc:

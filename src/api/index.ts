@@ -396,6 +396,8 @@ export async function checkModelMemory(options: {
   speculative?: boolean;
   /** The expert count picked for this model; null or absent is Automatic. */
   moeCpuLayers?: number | null;
+  /** Vision on: the GGUF's projector loads on the card too. */
+  vision?: boolean;
 }): Promise<ModelMemoryCheck | null> {
   const search = new URLSearchParams({
     weights_gb: String(options.weightsGb),
@@ -412,6 +414,7 @@ export async function checkModelMemory(options: {
   if (options.modelPath) search.set("model_path", options.modelPath);
   if (options.modelRepo) search.set("model_repo", options.modelRepo);
   if (options.speculative) search.set("speculative", "true");
+  if (options.vision) search.set("vision", "true");
   if (options.moeCpuLayers != null) search.set("moe_cpu_layers", String(options.moeCpuLayers));
   try {
     return await fetchJson<ModelMemoryCheck>(`/api/models/memory-check?${search.toString()}`, 15000);
@@ -438,6 +441,8 @@ export async function getCachePreview(options: {
   weightsGb?: number | null;
   /** Speculative decoding is on: the drafter sidecar the loader adds is counted on the card. */
   speculative?: boolean;
+  /** Vision on: the GGUF's projector loads on the card too. */
+  vision?: boolean;
 }): Promise<PreviewMetrics> {
   const search = new URLSearchParams({
     bits: String(options.bits),
@@ -464,6 +469,7 @@ export async function getCachePreview(options: {
     search.set("weights_gb", String(options.weightsGb));
   }
   if (options.speculative) search.set("speculative", "true");
+  if (options.vision) search.set("vision", "true");
 
   // Before the first workspace answer the model shape is all zeros. The backend refuses that (422), so
   // every launch logged a failed request; the answer is the same fallback, without the round trip.

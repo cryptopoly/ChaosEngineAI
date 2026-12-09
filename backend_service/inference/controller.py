@@ -300,6 +300,7 @@ class RuntimeController:
         context_tokens: int,
         speculative_decoding: bool = False,
         moe_cpu_layers: int | None = None,
+        vision: bool = False,
     ) -> str:
         target = runtime_target or path or model_ref or ""
         key: dict[str, Any] = {
@@ -314,6 +315,8 @@ class RuntimeController:
         }
         if moe_cpu_layers is not None:  # llama.cpp expert offload (FU-550); automatic keeps the old key
             key["moeCpuLayers"] = moe_cpu_layers
+        if vision:  # llama.cpp vision projector; off keeps the old key
+            key["vision"] = True
         return json.dumps(
             key,
             sort_keys=True,
@@ -334,6 +337,7 @@ class RuntimeController:
             context_tokens=info.contextTokens,
             speculative_decoding=info.speculativeDecoding,
             moe_cpu_layers=info.requestedMoeCpuLayers,
+            vision=info.vision,
         )
 
     @staticmethod
@@ -1233,9 +1237,10 @@ class RuntimeController:
             fp16_layers=kwargs.get("fp16_layers", 0),
             fused_attention=kwargs.get("fused_attention", False),
             fit_model_in_memory=kwargs.get("fit_model_in_memory", True),
-            context_tokens=kwargs.get("context_tokens", 8192),
+            context_tokens=kwargs.get("context_tokens", 32768),
             speculative_decoding=kwargs.get("speculative_decoding", False),
             moe_cpu_layers=kwargs.get("moe_cpu_layers"),
+            vision=kwargs.get("vision", False),
         )
         self._latest_load_key = key
         waited = False
@@ -1295,12 +1300,13 @@ class RuntimeController:
         fp16_layers: int = 0,
         fused_attention: bool = False,
         fit_model_in_memory: bool = True,
-        context_tokens: int = 8192,
+        context_tokens: int = 32768,
         speculative_decoding: bool = False,
         tree_budget: int = 0,
         keep_warm_previous: bool = True,
         progress_callback: Callable[[dict[str, Any]], None] | None = None,
         moe_cpu_layers: int | None = None,
+        vision: bool = False,
     ) -> LoadedModelInfo:
         _events.emit_resolving(self, model_ref=model_ref, model_name=model_name, cache_strategy=cache_strategy)
         self.refresh_capabilities()
@@ -1348,6 +1354,7 @@ class RuntimeController:
             context_tokens=context_tokens,
             speculative_decoding=speculative_decoding,
             moe_cpu_layers=moe_cpu_layers,
+            vision=vision,
         )
         if pool_key in self._warm_pool:
             cached_engine, cached_info = self._warm_pool.pop(pool_key)
@@ -1416,6 +1423,8 @@ class RuntimeController:
         if isinstance(self.engine, LlamaCppEngine):
             # Only the llama.cpp engine keeps mixture-of-experts weights in system RAM (FU-550).
             _load_kwargs["moe_cpu_layers"] = moe_cpu_layers
+            # And only it loads a vision projector beside the model (--mmproj), when the Vision setting is on.
+            _load_kwargs["vision"] = vision
             # Its f16 retry would otherwise start after a cancel killed the first server.
             _load_kwargs["abort_event"] = self._load_aborted
         try:

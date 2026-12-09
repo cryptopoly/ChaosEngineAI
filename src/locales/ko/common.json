@@ -871,7 +871,17 @@
     "speedEstimate": "추정",
     "sourceModel": "캐시 크기는 모델 자체 정보({source})로 계산했습니다.",
     "sourceHub": "Hugging Face에 있는 모델 구성을 기준으로 캐시 크기를 계산했습니다.",
-    "sourceEstimate": "파라미터 수로 계산한 대략적인 캐시 추정치이며, 모델을 다운로드하면 정확해집니다."
+    "sourceEstimate": "파라미터 수로 계산한 대략적인 캐시 추정치이며, 모델을 다운로드하면 정확해집니다.",
+    "measuredSpeculative": null,
+    "measuredVisionOn": null,
+    "measuredVisionOff": null,
+    "measuredExperts": null,
+    "measuredAt": null,
+    "measuredAtOther": null,
+    "measuredUnknown": null,
+    "denseOffload": null,
+    "expertsOffloadWarn": null,
+    "expertsOffloadNote": null
   },
   "reasoningPanel": {
     "label": "사고",

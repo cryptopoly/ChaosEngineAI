@@ -54,6 +54,25 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
     installingPackage,
     handleInstallPackage,
   } = settings;
+  const loadedModel = workspace.runtime.loadedModel;
+  // A GGUF with a projector, loaded with Vision off: the composer offers to reload it with Vision on, which also
+  // turns the launch setting on so the next load keeps it.
+  const reloadWithVision = loadedModel?.visionAvailable && !loadedModel.visionEnabled
+    ? () => {
+        settings.updateLaunchSetting("vision", true);
+        void handleLoadModel({
+          modelRef: loadedModel.ref,
+          modelName: loadedModel.name,
+          canonicalRepo: loadedModel.canonicalRepo ?? null,
+          source: loadedModel.source,
+          backend: loadedModel.backend,
+          path: loadedModel.path ?? undefined,
+          contextTokens: loadedModel.requestedContextTokens ?? loadedModel.contextTokens,
+          vision: true,
+          busyLabel: "Reloading with Vision on...",
+        });
+      }
+    : undefined;
   // D-60: a studio job card's "Open in Library" asks for a tab.
   useEffect(() => {
     const onOpen = (event: Event) => {
@@ -99,6 +118,7 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
       onUnloadModel={() => void handleUnloadModel()}
       onLoadModel={handleLoadModel}
       onChatFileDrop={chat.handleChatFileDrop}
+      onReloadWithVision={reloadWithVision}
       onDeleteSessionDocument={deleteSessionDocument}
       onRefreshWorkspace={async (id?: string) => { await refreshWorkspace(id); }}
       onCopyMessage={chat.handleCopyMessage}

@@ -154,11 +154,12 @@ class FakeRuntime:
         fp16_layers: int = 0,
         fused_attention: bool = False,
         fit_model_in_memory: bool = True,
-        context_tokens: int = 8192,
+        context_tokens: int = 32768,
         speculative_decoding: bool = False,
         tree_budget: int = 0,
         keep_warm_previous: bool = True,
         progress_callback=None,
+        vision: bool = False,
     ) -> LoadedModelInfo:
         self.load_requests.append(
             {
@@ -196,6 +197,7 @@ class FakeRuntime:
             speculativeDecoding=speculative_decoding,
             dflashDraftModel=draft_model,
             treeBudget=tree_budget if speculative_decoding else 0,
+            vision=vision,
         )
         self.loaded_model = loaded
         self.runtime_note = loaded.runtimeNote

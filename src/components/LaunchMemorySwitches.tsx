@@ -1,6 +1,7 @@
 /**
- * The launch settings' Fit in memory and Fused attention switches, each with its "i" panel. Only llama.cpp acts on
- * Fit in memory; Fused attention reaches llama.cpp and an MLX cache strategy other than Native.
+ * The launch settings' Fit in memory, Fused attention and Vision switches, each with its "i" panel. Only llama.cpp
+ * acts on Fit in memory and Vision (shown only for a GGUF with a vision projector beside it); Fused attention
+ * reaches llama.cpp and an MLX cache strategy other than Native.
  */
 import { useTranslation } from "react-i18next";
 import type { LaunchPreferences } from "../types";
@@ -9,11 +10,13 @@ interface LaunchMemorySwitchesProps {
   settings: LaunchPreferences;
   onChange: <K extends keyof LaunchPreferences>(key: K, value: LaunchPreferences[K]) => void;
   isGgufBackend: boolean;
+  /** The selected GGUF has a vision projector (mmproj) beside it. */
+  visionProjector?: boolean;
   expandedInfo: string | null;
   onExpandedInfoChange: (id: string | null) => void;
 }
 
-export function LaunchMemorySwitches({ settings, onChange, isGgufBackend, expandedInfo, onExpandedInfoChange: setExpandedInfo }: LaunchMemorySwitchesProps) {
+export function LaunchMemorySwitches({ settings, onChange, isGgufBackend, visionProjector, expandedInfo, onExpandedInfoChange: setExpandedInfo }: LaunchMemorySwitchesProps) {
   const { t } = useTranslation("runtime");
   return (
     <>
@@ -76,6 +79,36 @@ export function LaunchMemorySwitches({ settings, onChange, isGgufBackend, expand
               {t("fusedAttention.body", {
                 defaultValue:
                   "Fused attention uses optimized attention kernels when the selected backend supports them. It can improve throughput and reduce overhead, but some model/backend combinations may prefer the standard attention path for compatibility.",
+              })}
+            </p>
+          </div>
+        ) : null}
+        </>) : null}
+        {isGgufBackend && visionProjector ? (<>
+        <div className="check-row">
+          <label className="check-row" style={{ margin: 0 }}>
+            <input
+              type="checkbox"
+              checked={settings.vision ?? false}
+              onChange={(event) => onChange("vision", event.target.checked)}
+            />
+            <span>{t("vision.label", { defaultValue: "Vision (image input)" })}</span>
+          </label>
+          <button
+            type="button"
+            className="cache-strategy-info-btn"
+            onClick={() => setExpandedInfo(expandedInfo === "vision" ? null : "vision")}
+            title={t("vision.aboutTitle", { defaultValue: "About vision" })}
+          >
+            i
+          </button>
+        </div>
+        {expandedInfo === "vision" ? (
+          <div className="cache-strategy-info-panel" style={{ marginTop: 4 }}>
+            <p>
+              {t("vision.body", {
+                defaultValue:
+                  "Loads the model's vision projector so it can read images you attach. Leave it off for text chats: the projector takes GPU memory, so more of a large model may run on the CPU, and replies were 10 to 30 % slower with it loaded.",
               })}
             </p>
           </div>

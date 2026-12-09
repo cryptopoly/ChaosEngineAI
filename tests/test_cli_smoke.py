@@ -215,9 +215,10 @@ class CLIParserTests(unittest.TestCase):
         args = cli.build_parser().parse_args(["load", "foo/bar"])
         self.assertEqual(args.ref, "foo/bar")
         self.assertEqual(args.backend, "auto")
-        self.assertEqual(args.context, 8192)
+        self.assertEqual(args.context, 32768)
         self.assertEqual(args.cache_strategy, "native")
         self.assertFalse(args.spec)
+        self.assertFalse(args.vision)
 
     def test_load_with_overrides(self) -> None:
         args = cli.build_parser().parse_args([

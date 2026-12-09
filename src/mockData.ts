@@ -668,7 +668,7 @@ export const mockWorkspace: WorkspaceData = {
     allowRemoteConnections: false,
     requireApiAuth: true,
     launchPreferences: {
-      contextTokens: 8192,
+      contextTokens: 32768,
       maxTokens: 512,
       temperature: 0.7,
       cacheBits: 0,

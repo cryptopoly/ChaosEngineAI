@@ -24,7 +24,9 @@
       "resetTemperature": "Redefinir a temperatura para a configuração de início",
       "samplerDefaults": "Padrões do backend",
       "kvCache": "Cache KV"
-    }
+    },
+    "visionOff": null,
+    "reloadWithVision": null
   },
   "thinkingMode": {
     "label": "Raciocínio",

@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "Max Quality",
-      "hint": "Coding & reasoning"
+      "hint": "Long context, f16 cache"
     },
     "balanced": {
       "label": "Balanced",
-      "hint": "General chat"
+      "hint": "General chat, q8_0 cache"
     },
     "speed": {
       "label": "Max Speed",
-      "hint": "Fast iteration"
+      "hint": "32K, speculative, no vision"
     },
     "memory": {
       "label": "Min Memory",
-      "hint": "Tight RAM"
+      "hint": "Small q4_0 cache"
     }
   },
   "sliders": {
@@ -270,7 +270,10 @@
     "installNow": "Install now",
     "runInTerminal": "Run in your terminal, then restart ChaosEngineAI.",
     "updating": "Updating...",
-    "updateAvailable": "Update available"
+    "updateAvailable": "Update available",
+    "badgeCpuOnly": "CPU-only build",
+    "cpuOnlyNote": "llama-server-turbo was built without CUDA, so it lists no GPU and every token runs on the CPU. Rebuild it with the CUDA toolkit installed to use the NVIDIA GPU.",
+    "rebuildWithCuda": "Rebuild with CUDA"
   },
   "moeOffload": {
     "label": "Experts in system RAM",
@@ -288,5 +291,10 @@
   "incompat": {
     "triattention": "TriAttention requires the vLLM backend (Linux + CUDA).",
     "backend": "Not compatible with the {engine} backend."
+  },
+  "vision": {
+    "label": "Vision (image input)",
+    "aboutTitle": "About vision",
+    "body": "Loads the model's vision projector so it can read images you attach. Leave it off for text chats: the projector takes GPU memory, so more of a large model may run on the CPU, and replies were 10 to 30 % slower with it loaded."
   }
 }

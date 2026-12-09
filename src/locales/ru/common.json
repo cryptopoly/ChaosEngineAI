@@ -871,7 +871,17 @@
     "speedEstimate": "оценка",
     "sourceModel": "Размер кэша рассчитан по данным самой модели ({source}).",
     "sourceHub": "Размер кэша рассчитан по конфигурации модели на Hugging Face.",
-    "sourceEstimate": "Приблизительная оценка кэша по числу параметров; после скачивания модели она станет точной."
+    "sourceEstimate": "Приблизительная оценка кэша по числу параметров; после скачивания модели она станет точной.",
+    "measuredSpeculative": null,
+    "measuredVisionOn": null,
+    "measuredVisionOff": null,
+    "measuredExperts": null,
+    "measuredAt": null,
+    "measuredAtOther": null,
+    "measuredUnknown": null,
+    "denseOffload": null,
+    "expertsOffloadWarn": null,
+    "expertsOffloadNote": null
   },
   "reasoningPanel": {
     "label": "Размышление",

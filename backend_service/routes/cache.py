@@ -41,6 +41,7 @@ def _allowed_model_path(request: Request, model_path: str | None) -> bool:
 
 def _chat_host(
     request: Request, model_path: str | None, model_repo: str | None, arch: Any, *, speculative: bool = False,
+    vision: bool = False,
 ) -> dict[str, Any]:
     """Which lane and host the chat estimate is for: ``lane``, ``cuda`` (a discrete NVIDIA card) and the GGUF
     ``layout`` when the file can be read, with the drafter sidecar the loader adds when ``speculative`` is on.
@@ -61,7 +62,13 @@ def _chat_host(
         gguf = gguf_file_for(snapshot) if snapshot is not None else None
     off_mac = hardware is not None and hardware.kind != "apple"
     gguf_model = gguf is not None or getattr(arch, "source", None) == "gguf"
-    layout = gguf_layout(gguf) if gguf is not None else None
+    layout = gguf_layout(gguf, vision=vision) if gguf is not None else None
+    if gguf is not None:
+        from backend_service.helpers.text_gguf import mmproj_for
+
+        has_projector = mmproj_for(str(gguf)) is not None
+    else:
+        has_projector = False
     if layout is not None and speculative:
         from dataclasses import replace
 
@@ -72,6 +79,7 @@ def _chat_host(
         "lane": "llama.cpp" if gguf_model or off_mac else None,
         "cuda": hardware is not None and hardware.kind == "cuda" and not hardware.unified,
         "layout": layout,
+        "has_projector": has_projector,
     }
 
 
@@ -107,7 +115,7 @@ def cache_preview(
     num_heads: int = Query(32, ge=1, le=256),
     num_kv_heads: int = Query(0, ge=0, le=256),
     hidden_size: int = Query(4096, ge=256, le=32768),
-    context_tokens: int = Query(8192, ge=256, le=4_194_304),
+    context_tokens: int = Query(32768, ge=256, le=4_194_304),
     # Down to 0.05: a 0.5B model reports 0.48 and was refused (422), so the launch dialog had no preview.
     params_b: float = Query(7.0, ge=0.05, le=1000.0),
     strategy: str = Query("native"),
@@ -115,19 +123,32 @@ def cache_preview(
     model_repo: str | None = Query(None, max_length=256),
     weights_gb: float | None = Query(None, gt=0, le=4000),
     speculative: bool = Query(False),
+    # The Vision launch setting: the GGUF's projector loads on the card only with it on.
+    vision: bool = Query(False),
 ) -> dict[str, Any]:
-    from backend_service.helpers.speed_history import measured_decode_tok_s
+    from backend_service.helpers.speed_history import measured_decode
 
     state = request.app.state.chaosengine
-    measured = measured_decode_tok_s(
+    arch = _model_arch(request, model_path, model_repo)
+    host = _chat_host(request, model_path, model_repo, arch, speculative=speculative, vision=vision)
+    has_projector = bool(host.pop("has_projector", False))
+    # The measured speed is one set of settings' median, labelled with them: the set that matches these settings
+    # when this machine has run it, else the latest it has run.
+    measurement = measured_decode(
         state.chat_sessions,
         state.benchmark_runs,
         model_path=model_path,
         model_repo=model_repo,
         strategy="native" if bits <= 0 else strategy,
+        current={
+            "contextTokens": context_tokens,
+            "cacheBits": bits,
+            "speculativeDecoding": speculative,
+            "vision": vision and has_projector,
+        },
+        has_projector=has_projector,
     )
-    arch = _model_arch(request, model_path, model_repo)
-    host = _chat_host(request, model_path, model_repo, arch, speculative=speculative)
+    measured = measurement["tokS"] if measurement else None
     preview = compute_cache_preview(
         bits=bits,
         fp16_layers=fp16_layers,
@@ -150,6 +171,9 @@ def cache_preview(
     preview["cardNeed"] = _card_need(host, cache_gb, turbo=turbo)
     preview["memory"] = _memory_budget(reclaimable_gb, reclaimable_ram_gb=_reclaimable_ram_gb(state))
     preview["tensorfoldFit"] = _tensorfold_native_fit(model_repo, context_tokens)
+    if measurement is not None:
+        preview["measuredSettings"] = measurement["settings"]
+        preview["measuredSettingsMatch"] = measurement["matches"]
     return preview
 
 
@@ -289,7 +313,7 @@ _LOAD_HEADROOM_GB = 2.0
 def model_memory_check(
     request: Request,
     weights_gb: float = Query(..., gt=0, le=4000),
-    context_tokens: int = Query(8192, ge=256, le=4_194_304),
+    context_tokens: int = Query(32768, ge=256, le=4_194_304),
     bits: int = Query(0, ge=0, le=8),
     fp16_layers: int = Query(0, ge=0, le=16),
     strategy: str = Query("native"),
@@ -302,6 +326,7 @@ def model_memory_check(
     model_repo: str | None = Query(None, max_length=256),
     speculative: bool = Query(False),
     moe_cpu_layers: int | None = Query(None, ge=0, le=512),
+    vision: bool = Query(False),
 ) -> dict[str, Any]:
     """Will this chat model fit right now? Advisory: the app asks, never refuses.
 
@@ -315,7 +340,8 @@ def model_memory_check(
     from backend_service.helpers.memory_gate import available_memory_gb, cuda_free_vram_gb
 
     arch = _model_arch(request, model_path, model_repo)
-    host = _chat_host(request, model_path, model_repo, arch, speculative=speculative)
+    host = _chat_host(request, model_path, model_repo, arch, speculative=speculative, vision=vision)
+    host.pop("has_projector", None)  # for the measured-speed lookup only, not a compute_cache_preview argument
     preview = compute_cache_preview(
         bits=bits,
         fp16_layers=fp16_layers,

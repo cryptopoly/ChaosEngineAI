@@ -34,6 +34,7 @@ from starlette.responses import StreamingResponse
 
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.inference.base import GenerationResult
+from backend_service.state.metrics import speculative_profile
 from backend_service.models import GenerateRequest, LoadModelRequest
 from backend_service.state._helpers import (
     _build_history_with_reasoning,
@@ -96,6 +97,42 @@ def _apply_canonical_hint(state: Any, hint: str | None) -> None:
     checked = state._resolve_canonical_repo(model_ref=loaded.ref, path=loaded.path, canonical_repo=hint)
     if checked and loaded.canonicalRepo != checked:
         loaded.canonicalRepo = checked
+
+def _backend_hint(state: Any, model_ref: str | None, backend: str | None) -> str | None:
+    """The engine a turn runs on: the loaded model's when it is the one asked for, else the request's backend."""
+    loaded = state.runtime.loaded_model
+    if loaded is not None and model_ref and loaded.ref == model_ref:
+        return getattr(loaded, "engine", None) or backend
+    return backend
+
+
+def _desired_vision(state: Any, request: GenerateRequest, launch_preferences: dict[str, Any]) -> bool:
+    """The Vision setting a reload for this turn keeps: the request's, else the loaded model's, else the saved one."""
+    if request.vision is not None:
+        return bool(request.vision)
+    loaded = state.runtime.loaded_model
+    if loaded is not None and getattr(loaded, "visionAvailable", False) is True:
+        return getattr(loaded, "vision", False) is True
+    return bool(launch_preferences.get("vision", False))
+
+
+VISION_OFF_DETAIL = (
+    "This model reads images only with Vision on, and it was loaded with Vision off. "
+    "Reload it with Vision on (launch settings) and send the image again."
+)
+
+
+def _refuse_images_without_vision(state: Any, request: GenerateRequest) -> None:
+    """Images for a GGUF loaded without its projector are refused, not dropped: the reply would ignore them."""
+    loaded = state.runtime.loaded_model
+    if (
+        request.images
+        and loaded is not None
+        and getattr(loaded, "visionAvailable", False) is True
+        and not loaded.visionEnabled
+    ):
+        raise HTTPException(status_code=409, detail=VISION_OFF_DETAIL)
+
 
 def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any]:
     # FU-194: a message sent here stops an active Keep going run, as on the streaming path. This path has no
@@ -161,9 +198,11 @@ def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any
             speculative_decoding=bool(desired_speculative_decoding),
             tree_budget=int(desired_tree_budget),
         )
-        effective_cache_strategy = "native" if desired_speculative_decoding else desired_cache_strategy
-        effective_cache_bits = 0 if desired_speculative_decoding else desired_cache_bits
-        effective_fp16_layers = 0 if desired_speculative_decoding else desired_fp16_layers
+        effective_cache_strategy, effective_cache_bits, effective_fp16_layers = speculative_profile(
+            speculative=bool(desired_speculative_decoding), cache_strategy=str(desired_cache_strategy),
+            cache_bits=int(desired_cache_bits), fp16_layers=int(desired_fp16_layers),
+            backend=_backend_hint(state, effective_model_ref, effective_backend),
+        )
 
         should_reload_model = state._should_reload_for_profile(
             model_ref=effective_model_ref,
@@ -195,11 +234,13 @@ def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any
                     contextTokens=desired_context_tokens,
                     speculativeDecoding=desired_speculative_decoding,
                     treeBudget=desired_tree_budget,
+                    vision=_desired_vision(state, request, launch_preferences),
                 )
             )
 
         if state.runtime.loaded_model is None:
             raise HTTPException(status_code=409, detail="Load a model before sending prompts.")
+        _refuse_images_without_vision(state, request)
 
         _apply_canonical_hint(state, effective_canonical_repo)
 
@@ -471,9 +512,11 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
             speculative_decoding=bool(desired_speculative_decoding),
             tree_budget=int(desired_tree_budget),
         )
-        effective_cache_strategy = "native" if desired_speculative_decoding else desired_cache_strategy
-        effective_cache_bits = 0 if desired_speculative_decoding else desired_cache_bits
-        effective_fp16_layers = 0 if desired_speculative_decoding else desired_fp16_layers
+        effective_cache_strategy, effective_cache_bits, effective_fp16_layers = speculative_profile(
+            speculative=bool(desired_speculative_decoding), cache_strategy=str(desired_cache_strategy),
+            cache_bits=int(desired_cache_bits), fp16_layers=int(desired_fp16_layers),
+            backend=_backend_hint(state, effective_model_ref, effective_backend),
+        )
 
         should_reload = state._should_reload_for_profile(
             model_ref=effective_model_ref, cache_bits=effective_cache_bits,
@@ -495,10 +538,12 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
                     fitModelInMemory=desired_fit_model, contextTokens=desired_context_tokens,
                     speculativeDecoding=desired_speculative_decoding,
                     treeBudget=desired_tree_budget,
+                    vision=_desired_vision(state, request, launch_preferences),
                 ))
 
             if state.runtime.loaded_model is None:
                 raise HTTPException(status_code=409, detail="Load a model before sending prompts.")
+            _refuse_images_without_vision(state, request)
 
         _apply_canonical_hint(state, effective_canonical_repo)
 

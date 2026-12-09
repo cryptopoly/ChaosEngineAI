@@ -48,6 +48,7 @@ export type LoadModelPayload = {
   speculativeDecoding?: boolean;
   treeBudget?: number;
   kvBudget?: number;
+  vision?: boolean;
 };
 
 type FileActions = ReturnType<typeof useFileActions>;

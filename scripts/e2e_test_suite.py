@@ -697,6 +697,9 @@ def phase_0(cap: Capability) -> PhaseResult:
         ("Ternary Bonsai 2.5 pins its Q2_0 file (D0150)", lambda: _d0150.catalog_rows(sys.modules[__name__])),
         ("library lists chat models only", _library_chat_only),
         ("voice I/O runtime", _voice_runtime),
+        ("launch defaults: 32K context, Vision off", lambda: _launch_settings.defaults(sys.modules[__name__])),
+        ("TurboQuant card: CPU-only build flagged when llama-server-turbo lists no GPU",
+         lambda: _launch_settings.turbo_cpu_only(sys.modules[__name__])),
     ]:
         phase.checks.append(_check(name, fn))
     phase.status = "fail" if any(c.status == "fail" for c in phase.checks) else "pass"
@@ -734,7 +737,7 @@ def _load_unload_prompt(ref: str, *, path: str | None = None, backend: str = "au
                         canonical_repo: str | None = None,
                         tree_budget: int | None = None,
                         prompt: str = "Hello, respond with two words.",
-                        load_timeout: float = 1800.0) -> tuple[str, str, dict[str, Any]]:
+                        load_timeout: float = 1800.0, vision: bool = False) -> tuple[str, str, dict[str, Any]]:
     """Helper: load → prompt → unload. Returns (status, reason, detail)."""
     load_args = ["load", ref, "--backend", backend, "--cache-strategy", cache_strategy,
                   "--context", str(context), "--timeout", str(int(load_timeout))]
@@ -750,6 +753,8 @@ def _load_unload_prompt(ref: str, *, path: str | None = None, backend: str = "au
         load_args.extend(["--cache-bits", str(cache_bits)])
     if fused:
         load_args.append("--fused-attention")
+    if vision:
+        load_args.append("--vision")
 
     rc, loaded, err = _cli_json(*load_args, timeout=load_timeout + 60.0)
     if rc != 0 or not isinstance(loaded, dict):
@@ -782,6 +787,7 @@ def _load_unload_prompt(ref: str, *, path: str | None = None, backend: str = "au
         "treeBudget": loaded.get("treeBudget") or 0,
         "dflashDraftModel": loaded.get("dflashDraftModel"),
         "visionEnabled": bool(loaded.get("visionEnabled")),
+        "visionAvailable": bool(loaded.get("visionAvailable")),
         "cacheBits": loaded.get("cacheBits"),
         "dflashAcceptanceRate": gen.get("dflashAcceptanceRate"),
     }
@@ -1398,12 +1404,12 @@ def phase_1(cap: Capability) -> PhaseResult:
             repo, path=str(snapshot), backend="gguf", canonical_repo=repo,
             cache_strategy="native", context=8192, max_tokens=48,
             prompt="Reply with one short sentence: what is the capital of France?",
-            load_timeout=900.0,
+            load_timeout=900.0, vision=True,
         )
         if status != "pass":
             return status, reason, detail
         if any(snapshot.glob("*mmproj*.gguf")) and not detail.get("visionEnabled"):
-            return "fail", "mmproj on disk but vision was not enabled", detail
+            return "fail", "mmproj on disk but vision was not enabled with Vision on", detail
         return "pass", f"{detail.get('tokS')} tok/s", detail
 
     # 1e4c. Mixture-of-experts expert offload (FU-550): the smallest cached MoE GGUF loads with the experts of
@@ -1744,6 +1750,7 @@ def phase_1(cap: Capability) -> PhaseResult:
         ("GGUF native q8_0 KV cache", _gguf_native_q8_kv),
         ("GGUF Nemotron 3.5 Bolt + pinned DFlash drafter", _bolt_drafter),
         ("GGUF Inkling 2 Mini, looped layers + mmproj (FU-540)", _inkling2_mini),
+        ("GGUF Vision switch: projector only with Vision on", lambda: _launch_settings.vision_switch(sys.modules[__name__], cap)),
         ("GGUF mixture-of-experts expert offload to system RAM (FU-550)", _gguf_moe_expert_offload),
         ("long context cache-preview", _long_context_preview),
         ("fused attention flag", _fused_attention),
@@ -4123,6 +4130,7 @@ from e2e_phases import territory_gate as _territory_gate  # noqa: E402
 from e2e_phases import d0150_rows as _d0150  # noqa: E402
 from e2e_phases import new_media_rows as _new_media_rows  # noqa: E402
 from e2e_phases import rtx4090_pass as _rtx4090  # noqa: E402
+from e2e_phases import launch_settings as _launch_settings  # noqa: E402
 from e2e_phases.phase_15 import phase_15  # noqa: E402
 
 PHASES[14] = phase_14

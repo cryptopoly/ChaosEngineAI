@@ -53,6 +53,22 @@ export interface PreviewMetrics {
   memory?: MemoryBudget | null;
   /** NVIDIA only: what the TensorFold 1.x binary needs at this window and the largest window that fits now. */
   tensorfoldFit?: TensorfoldNativeFit | null;
+  /** The settings a measured speed was taken at (``speedSource`` "measured"); null when the runs were saved before
+   * the settings were kept. */
+  measuredSettings?: MeasuredSettings | null;
+  /** The measured speed was taken at the settings asked about. */
+  measuredSettingsMatch?: boolean;
+}
+
+export interface MeasuredSettings {
+  contextTokens: number;
+  /** KV bits: 0 is f16, 8 q8_0, 4 q4_0 (llama.cpp's native cache). */
+  cacheBits: number | null;
+  speculativeDecoding: boolean;
+  /** Vision projector loaded; null when the run predates the setting. */
+  vision: boolean | null;
+  /** Blocks whose experts stayed in system RAM, when the run knew. */
+  moeCpuLayers: number | null;
 }
 
 export interface MemoryBudget {

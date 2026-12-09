@@ -8,11 +8,12 @@ describe("launch settings summary", () => {
   });
 
   it("counts each value that differs, and a chosen experts-in-RAM value", () => {
-    const settings = { ...emptyLaunchPreferences, contextTokens: 32768, cacheStrategy: "turboquant", cacheBits: 3 };
+    const settings = { ...emptyLaunchPreferences, contextTokens: 65536, cacheStrategy: "turboquant", cacheBits: 3 };
     // The cache is one choice, whatever its bits and FP16 layers.
     expect(launchSettingsChanged(settings)).toBe(2);
     expect(launchSettingsChanged({ ...settings, fp16Layers: 4 })).toBe(2);
     expect(launchSettingsChanged(settings, null, 12)).toBe(3);
+    expect(launchSettingsChanged({ ...emptyLaunchPreferences, vision: true })).toBe(1);
     // The backend's own default (no FP16 layers) is not a change.
     expect(launchSettingsChanged({ ...emptyLaunchPreferences, fp16Layers: 0 })).toBe(0);
   });

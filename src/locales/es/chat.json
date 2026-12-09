@@ -24,7 +24,9 @@
       "resetTemperature": "Restablecer la temperatura al ajuste de inicio",
       "samplerDefaults": "Valores por defecto del backend",
       "kvCache": "Caché KV"
-    }
+    },
+    "visionOff": null,
+    "reloadWithVision": null
   },
   "thinkingMode": {
     "label": "Razonamiento",

@@ -24,7 +24,9 @@
       "resetTemperature": "온도를 시작 설정으로 재설정",
       "samplerDefaults": "백엔드 기본값",
       "kvCache": "KV 캐시"
-    }
+    },
+    "visionOff": null,
+    "reloadWithVision": null
   },
   "thinkingMode": {
     "label": "사고",

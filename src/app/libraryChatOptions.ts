@@ -55,6 +55,7 @@ export function buildLibraryChatOptions(
         quantization: displayQuantization ?? undefined,
         maxContext: item.maxContext ?? matched?.maxContext ?? null,
         mtpHeads: item.mtpHeads ?? null,
+        visionProjector: item.visionProjector ?? null,
         // Phase 2.11: resolve typed capabilities so the picker can show
         // capability badges per option without re-deriving in each view.
         capabilities,

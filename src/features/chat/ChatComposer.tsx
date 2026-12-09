@@ -50,6 +50,28 @@ export function composerEnterKey(key: { key: string; shiftKey: boolean; isCompos
   return canSend ? "send" : "swallow";
 }
 
+/** A GGUF loaded with Vision off (a reload is offered) holds its attached images: no send until it reloads. */
+export function visionBlocksSend(canReloadWithVision: boolean, imageCount: number): boolean {
+  return canReloadWithVision && imageCount > 0;
+}
+
+/** Says why the attached image waits and offers the reload with Vision on. */
+export function ComposerVisionOffNotice({ onReload, disabled }: { onReload: () => void; disabled?: boolean }) {
+  const { t } = useTranslation("chat");
+  return (
+    <div className="composer-vision-off" role="status">
+      <span>
+        {t("composer.visionOff", {
+          defaultValue: "This model reads images only with Vision on. It was loaded with Vision off, so the image waits here.",
+        })}
+      </span>
+      <button type="button" className="secondary-button composer-vision-off__reload" disabled={disabled} onClick={onReload}>
+        {t("composer.reloadWithVision", { defaultValue: "Reload with Vision on" })}
+      </button>
+    </div>
+  );
+}
+
 export interface ChatComposerProps {
   draftMessage: string;
   pendingImages: string[];
@@ -110,6 +132,9 @@ export interface ChatComposerProps {
   installingPackage?: string | null;
   /** D0177: the model's name and details, after the attach button. */
   modelControl?: ReactNode;
+  /** The loaded GGUF has a vision projector but was loaded with Vision off: reload it with Vision on. Images can
+   * still be attached; they wait (never sent, never dropped) until the model can read them. */
+  onReloadWithVision?: () => void;
 }
 
 export function ChatComposer({
@@ -158,6 +183,7 @@ export function ChatComposer({
   onInstallPackage,
   installingPackage,
   modelControl,
+  onReloadWithVision,
 }: ChatComposerProps) {
   // FU-042: chat surface uses the ``chat`` namespace for prompt /
   // affordance copy, falling back to literal English when a key isn't
@@ -172,8 +198,9 @@ export function ChatComposer({
   // model can't honour. When capabilities are absent (unknown model or
   // freshly downloaded HF entry without a catalog mapping) all
   // affordances stay visible so the user isn't blocked from trying.
-  const canSend = canSendNow(loadedModelRef, modelLoading, chatBusySessionId);
-  const showImageAttach = !loadedModelCapabilities || loadedModelCapabilities.supportsVision;
+  const visionBlocked = visionBlocksSend(Boolean(onReloadWithVision), pendingImages.length);
+  const canSend = canSendNow(loadedModelRef, modelLoading, chatBusySessionId) && !visionBlocked;
+  const showImageAttach = !loadedModelCapabilities || loadedModelCapabilities.supportsVision || Boolean(onReloadWithVision);
   const attachLabel = studioTools
     ? t("attachments.imageOrSong", { defaultValue: "Attach image or song" })
     : t("attachments.image", { defaultValue: "Attach image" });
@@ -197,6 +224,7 @@ export function ChatComposer({
           ))}
         </div>
       ) : null}
+      {visionBlocked && onReloadWithVision ? <ComposerVisionOffNotice onReload={onReloadWithVision} disabled={modelLoading} /> : null}
       <div className="composer-input-wrap">
         {showSlashMenu ? (
           <div

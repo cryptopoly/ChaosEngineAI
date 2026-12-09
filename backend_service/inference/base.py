@@ -236,6 +236,10 @@ class LoadedModelInfo:
     # in system RAM (None: none, or llama.cpp's own fit chose), and what the load asked for (None: automatic).
     moeCpuLayers: int | None = None
     requestedMoeCpuLayers: int | None = None
+    # llama.cpp: the Vision launch setting the load asked for, and whether the GGUF has a projector beside it
+    # that Vision would load. Projector present and Vision off is a text-only load the app can reload with Vision.
+    vision: bool = False
+    visionAvailable: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         # Phase 2.11: include resolved capabilities so the frontend can
@@ -277,6 +281,8 @@ class LoadedModelInfo:
             "visionEnabled": self.visionEnabled,
             "moeCpuLayers": self.moeCpuLayers,
             "requestedMoeCpuLayers": self.requestedMoeCpuLayers,
+            "vision": self.vision,
+            "visionAvailable": self.visionAvailable,
             "capabilities": capabilities,
         }
 

@@ -494,7 +494,9 @@ def _discrete_cuda_host() -> bool:
     return hardware.kind == "cuda" and not hardware.unified
 
 
-def _auto_cpu_moe_layers(gguf: str, context_tokens: int, cache_flags: list[str], draft_bytes: int = 0) -> int | None:
+def _auto_cpu_moe_layers(
+    gguf: str, context_tokens: int, cache_flags: list[str], draft_bytes: int = 0, vision: bool = False,
+) -> int | None:
     """Blocks whose experts must stay in system RAM for this GGUF to fit the card's free memory now, or None when
     nothing has to move (a dense model, it fits, or the card cannot be read). ``draft_bytes`` is the speculative
     drafter loaded beside it: without it Qwen4-35B-A3B with its MTP sidecar kept every expert on the card and
@@ -505,7 +507,7 @@ def _auto_cpu_moe_layers(gguf: str, context_tokens: int, cache_flags: list[str],
     from backend_service.helpers.model_arch import read_kv_architecture
     from backend_service.helpers.moe_offload import GPU_MARGIN_GB, auto_cpu_layers, is_moe
 
-    layout = gguf_layout(gguf)
+    layout = gguf_layout(gguf, vision=vision)
     if not is_moe(layout):
         return None
     if draft_bytes:
@@ -534,6 +536,7 @@ def _expert_offload_args(
     context_tokens: int,
     cache_flags: list[str],
     draft_bytes: int = 0,
+    vision: bool = False,
 ) -> tuple[list[str], int | None, str | None]:
     """Mixture-of-experts expert offload (FU-550): ``(arguments, blocks moved, note)``.
 
@@ -549,7 +552,7 @@ def _expert_offload_args(
     if requested is None:
         if fit_enabled or gguf is None or not _discrete_cuda_host():
             return [], None, None
-        requested = _auto_cpu_moe_layers(gguf, context_tokens, cache_flags, draft_bytes)
+        requested = _auto_cpu_moe_layers(gguf, context_tokens, cache_flags, draft_bytes, vision)
         if not requested:
             return [], None, None
     if not _llama_server_supports(binary, "--n-cpu-moe"):
@@ -648,6 +651,8 @@ class LlamaCppEngine(BaseInferenceEngine):
         self.log_path: Path | None = None
         self.log_handle: Any = None
         self.applied_moe_cpu_layers: int | None = None
+        # A vision projector sits beside the GGUF of the last command built (the Vision setting would load it).
+        self.projector_available = False
         self.moe_offload_note: str | None = None
         # Card memory the running server took, measured as the drop in free VRAM across its start (0 off a CUDA
         # host). A new load can take it back, so the launch dialog and the memory check count it as free.
@@ -742,6 +747,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         canonical_repo: str | None = None,
         model_ref: str = "",
         moe_cpu_layers: int | None = None,
+        vision: bool = False,
     ) -> tuple[list[str], str | None, bool, str | None]:
         """Build the llama-server command line.
 
@@ -880,6 +886,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             context_tokens=context_tokens,
             cache_flags=cache_flags,
             draft_bytes=draft_bytes,
+            vision=vision,
         )
         command.extend(offload_args)
         # Automatic with Fit in memory on passes no expert flags, but llama.cpp's own --fit then moves experts to
@@ -889,7 +896,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             and fit_enabled
             and resolved_gguf is not None
             and _discrete_cuda_host()
-            and _auto_cpu_moe_layers(resolved_gguf, context_tokens, cache_flags, draft_bytes)
+            and _auto_cpu_moe_layers(resolved_gguf, context_tokens, cache_flags, draft_bytes, vision)
         ):
             # llama.cpp warns that CPU tensor overrides under mmap are slow: reading the file in loaded in 6.6 s
             # instead of 12.6 s and decoded at 84 tok/s instead of 72 to 83 (Qwen3.6-35B-A3B, 20 blocks, 4090).
@@ -900,18 +907,17 @@ class LlamaCppEngine(BaseInferenceEngine):
             ):
                 command.extend(["--load-mode", "none"])
 
-        # Vision wiring: if a sibling mmproj file is present, pass it
-        # via `--mmproj` so llama-server enables image input. Capture
-        # the path so the caller can flip `LoadedModelInfo.visionEnabled`
-        # to True; the capability resolver reads that flag to enable
-        # the composer's image-attach button. Older llama-server builds
-        # without `--mmproj` skip the flag silently — verify support
-        # via the help-text gate to avoid startup failure on those.
+        # Vision: with the Vision launch setting on and a sibling mmproj file present, pass it via `--mmproj` so
+        # llama-server reads images, and return the path so the caller flips `LoadedModelInfo.visionEnabled`
+        # (the capability resolver reads it for the composer's image-attach button). Off by default: the projector
+        # takes card memory and slowed text decode 10 to 30 % (Qwen4-35B-A3B on an RTX 4090), so a text chat runs
+        # without it. Builds without `--mmproj` skip it (help-text gate) instead of failing to start.
         mmproj_path: str | None = None
-        if resolved_gguf and _llama_server_supports(binary, "--mmproj"):
-            mmproj_path = _resolve_mmproj_path(resolved_gguf)
-            if mmproj_path:
-                command.extend(["--mmproj", mmproj_path])
+        projector = _resolve_mmproj_path(resolved_gguf) if resolved_gguf else None
+        self.projector_available = projector is not None
+        if vision and projector and _llama_server_supports(binary, "--mmproj"):
+            mmproj_path = projector
+            command.extend(["--mmproj", mmproj_path])
 
         if speculative_decoding:
             spec_args, spec_note = _speculative_args(
@@ -968,6 +974,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         progress_callback: Callable[[dict[str, Any]], None] | None = None,
         moe_cpu_layers: int | None = None,
         abort_event: Event | None = None,
+        vision: bool = False,
     ) -> LoadedModelInfo:
         """Start llama-server, retrying at f16 when a quantized cache fails.
 
@@ -1050,6 +1057,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                 canonical_repo=canonical_repo,
                 model_ref=model_ref,
                 moe_cpu_layers=moe_cpu_layers,
+                vision=vision,
             )
 
             # Read by the Activity view's detail row (D-88); never show the API key there.
@@ -1148,6 +1156,8 @@ class LlamaCppEngine(BaseInferenceEngine):
             runtimeTarget=runtime_target or path,
             runtimeNote=runtime_note,
             visionEnabled=attempt_mmproj_path is not None,
+            vision=vision,
+            visionAvailable=self.projector_available,
             # Drafter sidecar, baked-in MTP or ngram-mod: whatever
             # _speculative_args emitted is what the server is running.
             speculativeDecoding="--spec-type" in command,

@@ -17,16 +17,41 @@ export interface LaunchPreset {
   kvBits: 0 | 8 | 4;
   /** Context windows to try, largest first: the first that fits the memory left after the weights is used. */
   contexts: number[];
+  /** Speculative decoding: "on" turns it on where the model has a lane for it (and leaves it alone where it has
+   * none), "off" turns it off; omitted leaves it as it is. */
+  speculative?: "on" | "off";
+  /** Vision (image input): false turns it off; omitted leaves it as it is. */
+  vision?: false;
 }
 
-// Each preset moves every dial it can (context, KV type, max tokens, temperature; experts back to Automatic): the
-// four used to differ only in a context between 4K and 32K, which hardly moves a 1M-token slider.
+// Each preset moves every dial it can (context, KV type, max tokens, temperature, speculative decoding, Vision;
+// experts back to Automatic). Measured on Qwen4-35B-A3B (RTX 4090): speculative decoding (MTP) gave 163 -> 176-181
+// tok/s at 8K, the vision projector cost 10-30 %, and a 32K window decoded within 1 % of 8K with MTP, so Max Speed
+// keeps 32K and both speed-minded presets turn speculative decoding on. A value a preset leaves out stays as it is.
 export const LAUNCH_PRESETS: LaunchPreset[] = [
-  { id: "quality", labelKey: "presets.quality.label", labelFallback: "Max Quality", hintKey: "presets.quality.hint", hintFallback: "Coding & reasoning", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 16384, temperature: 0.6 }, kvBits: 0, contexts: [131072, 65536, 32768, 16384] },
-  { id: "balanced", labelKey: "presets.balanced.label", labelFallback: "Balanced", hintKey: "presets.balanced.hint", hintFallback: "General chat", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 4096, temperature: 0.7 }, kvBits: 8, contexts: [32768, 16384, 8192] },
-  { id: "speed", labelKey: "presets.speed.label", labelFallback: "Max Speed", hintKey: "presets.speed.hint", hintFallback: "Fast iteration", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 2048, temperature: 0.7 }, kvBits: 0, contexts: [16384, 8192] },
-  { id: "memory", labelKey: "presets.memory.label", labelFallback: "Min Memory", hintKey: "presets.memory.hint", hintFallback: "Tight RAM", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 2048, temperature: 0.7 }, kvBits: 4, contexts: [4096] },
+  { id: "quality", labelKey: "presets.quality.label", labelFallback: "Max Quality", hintKey: "presets.quality.hint", hintFallback: "Long context, f16 cache", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 16384, temperature: 0.6 }, kvBits: 0, contexts: [131072, 65536, 32768, 16384] },
+  { id: "balanced", labelKey: "presets.balanced.label", labelFallback: "Balanced", hintKey: "presets.balanced.hint", hintFallback: "General chat, q8_0 cache", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 4096, temperature: 0.7 }, kvBits: 8, contexts: [65536, 32768, 16384], speculative: "on" },
+  { id: "speed", labelKey: "presets.speed.label", labelFallback: "Max Speed", hintKey: "presets.speed.hint", hintFallback: "32K, speculative, no vision", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 2048 }, kvBits: 0, contexts: [32768, 16384], speculative: "on", vision: false },
+  { id: "memory", labelKey: "presets.memory.label", labelFallback: "Min Memory", hintKey: "presets.memory.hint", hintFallback: "Small q4_0 cache", values: { fusedAttention: true, fitModelInMemory: true }, kvBits: 4, contexts: [16384, 8192, 4096], speculative: "off", vision: false },
 ];
+
+/**
+ * The share of a mixture of experts' expert weights a preset lets wait in system RAM when it picks its window. A few
+ * cost little (Qwen4-35B-A3B on an RTX 4090: 2 of 40 layers at 32K decoded 175 tok/s, as fast as none), so every
+ * preset allows that much; Max Quality trades more for its long window, staying under the preview's warning (a
+ * quarter of the layers, ``EXPERT_RAM_WARN_SHARE``). Without it, a model larger than the card always got the
+ * preset's smallest window.
+ */
+export function presetExpertShare(preset: LaunchPreset): number {
+  return preset.id === "quality" ? 0.2 : 0.075;
+}
+
+/** The speculative decoding value a preset sets, given whether the model has a lane for it; null: left as it is. */
+export function presetSpeculative(preset: LaunchPreset, speculativeSupported: boolean): boolean | null {
+  if (preset.speculative === "off") return false;
+  if (preset.speculative === "on") return speculativeSupported ? true : null;
+  return null;
+}
 
 const KV_FACTOR: Record<number, number> = { 0: 1, 8: 0.5, 4: 0.25 };
 
@@ -150,14 +175,19 @@ export function cacheBudgetGb(
  * cache takes one (``nativeKv``). */
 export function activePresetId(
   settings: LaunchPreferences,
-  { maxContext = Number.MAX_SAFE_INTEGER, nativeKv = false }: { maxContext?: number; nativeKv?: boolean } = {},
+  { maxContext = Number.MAX_SAFE_INTEGER, nativeKv = false, speculativeSupported = false }: {
+    maxContext?: number; nativeKv?: boolean; speculativeSupported?: boolean;
+  } = {},
 ): string | null {
   for (const preset of LAUNCH_PRESETS) {
+    const speculative = presetSpeculative(preset, speculativeSupported);
     const match = Object.entries(preset.values).every(
       ([key, value]) => settings[key as keyof LaunchPreferences] === value,
     )
       && presetContexts(preset, maxContext).includes(settings.contextTokens)
-      && (!nativeKv || settings.cacheBits === preset.kvBits);
+      && (!nativeKv || settings.cacheBits === preset.kvBits)
+      && (speculative == null || settings.speculativeDecoding === speculative)
+      && (preset.vision !== false || !(settings.vision ?? false));
     if (match) return preset.id;
   }
   return null;
@@ -200,6 +230,8 @@ export interface CacheStrategyOption {
   availabilityReason?: string | null;
   requiredLlamaBinary?: string | null;
   appliesTo?: string[];
+  /** llama-server-turbo lists no GPU device on a machine with an NVIDIA GPU (built without CUDA). */
+  turboCpuOnly?: boolean;
 }
 
 export interface DFlashInfo {

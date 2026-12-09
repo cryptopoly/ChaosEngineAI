@@ -871,7 +871,17 @@
     "speedEstimate": "推定",
     "sourceModel": "キャッシュサイズはモデル自身の {source} から算出しています。",
     "sourceHub": "キャッシュサイズは Hugging Face 上のモデル設定から算出しています。",
-    "sourceEstimate": "パラメータ数からの大まかなキャッシュ推定値です。モデルをダウンロードすると正確になります。"
+    "sourceEstimate": "パラメータ数からの大まかなキャッシュ推定値です。モデルをダウンロードすると正確になります。",
+    "measuredSpeculative": null,
+    "measuredVisionOn": null,
+    "measuredVisionOff": null,
+    "measuredExperts": null,
+    "measuredAt": null,
+    "measuredAtOther": null,
+    "measuredUnknown": null,
+    "denseOffload": null,
+    "expertsOffloadWarn": null,
+    "expertsOffloadNote": null
   },
   "reasoningPanel": {
     "label": "思考",

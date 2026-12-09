@@ -71,6 +71,7 @@ def launch_fields(loaded: Any) -> dict[str, Any] | None:
         "contextTokens": int(getattr(loaded, "requestedContextTokens", None) or loaded.contextTokens),
         "speculativeDecoding": bool(getattr(loaded, "speculativeDecoding", False)),
         "treeBudget": int(getattr(loaded, "treeBudget", 0) or 0),
+        "vision": getattr(loaded, "vision", False) is True,
     }
 
 

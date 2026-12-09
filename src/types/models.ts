@@ -131,4 +131,7 @@ export interface LaunchPreferences {
   moeCpuLayers?: number | null;
   /** The model ``moeCpuLayers`` was chosen for; any other model loads with automatic. */
   moeCpuLayersFor?: string | null;
+  /** llama.cpp GGUF with a vision projector beside it: load the projector (image input). Off by default: it
+   * takes GPU memory and slowed text decode 10 to 30 % on an RTX 4090. Absent means off. */
+  vision?: boolean;
 }

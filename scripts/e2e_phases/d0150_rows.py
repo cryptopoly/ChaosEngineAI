@@ -85,7 +85,7 @@ def bonsai_chat(h: Any) -> tuple[str, str, dict[str, Any]]:
         return "skip", f"{BONSAI_REPO} not downloaded", {}
     code, loaded = _call(h, "POST", "/api/models/load", {
         "modelRef": BONSAI_REPO, "canonicalRepo": BONSAI_REPO, "path": entry["path"], "backend": "llama.cpp",
-        "contextTokens": 8192, "source": "library"}, timeout=900.0)
+        "contextTokens": 8192, "source": "library", "vision": True}, timeout=900.0)
     if code != 200:
         text = json.dumps(loaded)
         if h._is_memory_refusal(text) or "out of memory" in text.lower() or "llama-server" in text.lower():

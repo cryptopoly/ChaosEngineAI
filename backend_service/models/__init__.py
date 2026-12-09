@@ -19,10 +19,13 @@ class LoadModelRequest(BaseModel):
     fp16Layers: int = Field(default=0, ge=0, le=16)
     fusedAttention: bool = False
     fitModelInMemory: bool = True
-    contextTokens: int = Field(default=8192, ge=256, le=2097152)
+    contextTokens: int = Field(default=32768, ge=256, le=2097152)
     speculativeDecoding: bool = False
     treeBudget: int = Field(default=0, ge=0, le=64)
     adapterPath: str | None = None
+    # llama.cpp only: pass the GGUF's vision projector (--mmproj) so the model reads images. Off by default: the
+    # projector takes GPU memory and slowed text decode 10 to 30 % on an RTX 4090 (Qwen4-35B-A3B).
+    vision: bool = False
     # llama.cpp only (FU-550): leading layers whose mixture-of-experts weights stay in system RAM; None = automatic.
     moeCpuLayers: int | None = Field(default=None, ge=0, le=512)
 
@@ -36,7 +39,7 @@ class ModelDirectoryRequest(BaseModel):
 
 
 class LaunchPreferencesRequest(BaseModel):
-    contextTokens: int = Field(default=8192, ge=256, le=2097152)
+    contextTokens: int = Field(default=32768, ge=256, le=2097152)
     maxTokens: int = Field(default=4096, ge=1, le=32768)
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
     cacheStrategy: str = "native"
@@ -46,6 +49,7 @@ class LaunchPreferencesRequest(BaseModel):
     fitModelInMemory: bool = True
     speculativeDecoding: bool = False
     treeBudget: int = Field(default=0, ge=0, le=64)
+    vision: bool = False
 
 
 class CreateSessionRequest(BaseModel):
@@ -181,6 +185,7 @@ class GenerateRequest(BaseModel):
     contextTokens: int | None = Field(default=None, ge=256, le=2097152)
     speculativeDecoding: bool | None = None
     treeBudget: int | None = Field(default=None, ge=0, le=64)
+    vision: bool | None = None
     # Agent tool-use
     enableTools: bool = False
     availableTools: list[str] | None = None  # None = all registered tools
@@ -355,8 +360,9 @@ class BenchmarkRunRequest(BaseModel):
     fp16Layers: int = Field(default=0, ge=0, le=16)
     fusedAttention: bool = False
     fitModelInMemory: bool = True
-    contextTokens: int = Field(default=8192, ge=256, le=2097152)
+    contextTokens: int = Field(default=32768, ge=256, le=2097152)
     speculativeDecoding: bool = False
+    vision: bool = False
     maxTokens: int = Field(default=512, ge=32, le=32768)
     temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     # Perplexity mode

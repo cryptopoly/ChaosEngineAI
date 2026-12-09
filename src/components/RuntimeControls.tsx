@@ -12,7 +12,7 @@ import { PerformancePreview } from "./PerformancePreview";
 import { moeCpuLayersForLoad } from "./MoeOffloadField";
 import { isMtpGgufRepo, isStrategyCompatible, resolveDflashSupport } from "./runtimeSupport";
 import {
-  LAUNCH_PRESETS, activePresetId, cacheBudgetGb, presetContext, type CacheStrategyOption, type DFlashInfo,
+  LAUNCH_PRESETS, activePresetId, cacheBudgetGb, presetContext, presetExpertShare, presetSpeculative, type CacheStrategyOption, type DFlashInfo,
 } from "./runtimeControlsData";
 import { CacheStrategyCards } from "./CacheStrategyCards";
 import { LaunchTuningSliders } from "./LaunchTuningSliders";
@@ -41,6 +41,8 @@ interface RuntimeControlsProps {
   selectedModelRef?: string | null;
   selectedCanonicalRepo?: string | null;
   selectedModelName?: string | null;
+  /** The selected GGUF has a vision projector beside it: offer the Vision switch. */
+  visionProjector?: boolean;
   /** Whether llama-server-turbo is installed (for RotorQuant/TurboQuant GGUF support). */
   turboInstalled?: boolean;
   /** Whether an update is available for llama-server-turbo. */
@@ -103,6 +105,7 @@ export function RuntimeControls({
   selectedModelRef,
   selectedCanonicalRepo,
   selectedModelName,
+  visionProjector,
   turboInstalled,
   turboUpdateAvailable,
   mtplxInfo,
@@ -206,7 +209,10 @@ export function RuntimeControls({
   const selectedStrategyRuntimeAvailable = selectedStrategy ? isStrategyRuntimeAvailable(selectedStrategy) : false;
   // llama.cpp's native cache takes a KV type (f16 / q8_0 / q4_0), which the presets set.
   const nativeKv = isGgufBackend && settings.cacheStrategy === "native" && !tensorfoldRuns;
-  const currentPreset = activePresetId(settings, { maxContext: sliderMaxContext, nativeKv });
+  // The presets turn speculative decoding on only where the model has a lane for it (the switch is offered).
+  const presetSpeculativeSupported = dflashAvailable || ggufSpecSupported || tensorfoldActive
+    || ((mtplxInfo?.modelSupported ?? false) && (mtplxInfo?.available ?? false));
+  const currentPreset = activePresetId(settings, { maxContext: sliderMaxContext, nativeKv, speculativeSupported: presetSpeculativeSupported });
 
   // Native's q8_0 / q4_0 KV (cacheBits 8 / 4) exists only on llama.cpp.
   useEffect(() => {
@@ -272,8 +278,8 @@ export function RuntimeControls({
     for (const [key, value] of Object.entries(preset.values)) {
       onChange(key as keyof LaunchPreferences, value as any);
     }
-    // The window: the largest of the preset's that fits beside the weights (Max Quality lets a quarter of a mixture
-    // of experts' experts wait in system RAM for it); the experts go back to Automatic.
+    // The window: the largest of the preset's that fits beside the weights, with a few of a mixture of experts'
+    // experts in system RAM (more for Max Quality, presetExpertShare); the experts go back to Automatic.
     const kvBits = nativeKv ? preset.kvBits : 0;
     const f16PerToken = preview.contextTokens > 0 ? preview.baselineCacheGb / preview.contextTokens : null;
     const strategyShare = !nativeKv && settings.cacheStrategy !== "native" && preview.baselineCacheGb > 0
@@ -282,11 +288,14 @@ export function RuntimeControls({
     onChange("contextTokens", presetContext(preset, {
       maxContext: sliderMaxContext,
       f16CacheGbPerToken: f16PerToken == null ? null : f16PerToken * strategyShare,
-      budgetGb: cacheBudgetGb(preview, { diskSizeGb, availableMemoryGb, expertShare: presetId === "quality" ? 0.25 : 0 }),
+      budgetGb: cacheBudgetGb(preview, { diskSizeGb, availableMemoryGb, expertShare: presetExpertShare(preset) }),
       kvBits,
     }));
     onChange("moeCpuLayers", null);
     onChange("moeCpuLayersFor", null);
+    const speculative = presetSpeculative(preset, presetSpeculativeSupported);
+    if (speculative != null && speculative !== settings.speculativeDecoding) onChange("speculativeDecoding", speculative);
+    if (preset.vision === false && settings.vision) onChange("vision", false);
     if (nativeKv) {
       onChange("cacheBits", preset.kvBits);
       onChange("fp16Layers", 0);
@@ -404,6 +413,7 @@ export function RuntimeControls({
           settings={settings}
           onChange={onChange}
           isGgufBackend={isGgufBackend}
+          visionProjector={visionProjector}
           expandedInfo={expandedInfo}
           onExpandedInfoChange={setExpandedInfo}
         />

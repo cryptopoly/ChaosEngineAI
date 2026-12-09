@@ -24,7 +24,9 @@
       "resetTemperature": null,
       "samplerDefaults": null,
       "kvCache": null
-    }
+    },
+    "visionOff": null,
+    "reloadWithVision": null
   },
   "thinkingMode": {
     "label": "Qub",

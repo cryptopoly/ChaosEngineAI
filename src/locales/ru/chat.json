@@ -24,7 +24,9 @@
       "resetTemperature": "Сбросить температуру к настройке запуска",
       "samplerDefaults": "Значения бэкенда",
       "kvCache": "KV-кэш"
-    }
+    },
+    "visionOff": null,
+    "reloadWithVision": null
   },
   "thinkingMode": {
     "label": "Размышление",

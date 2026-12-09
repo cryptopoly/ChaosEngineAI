@@ -30,6 +30,7 @@ export function useBenchmarks(
     treeBudget: emptyWorkspace.settings.launchPreferences.treeBudget,
     kvBudget: emptyWorkspace.settings.launchPreferences.kvBudget,
     contextTokens: emptyWorkspace.settings.launchPreferences.contextTokens,
+    vision: false,
     maxTokens: 4096,
     temperature: 0.2,
   });
@@ -56,7 +57,8 @@ export function useBenchmarks(
         current.fusedAttention === launchSettings.fusedAttention &&
         current.cacheStrategy === launchSettings.cacheStrategy &&
         current.fitModelInMemory === launchSettings.fitModelInMemory &&
-        current.contextTokens === launchSettings.contextTokens
+        current.contextTokens === launchSettings.contextTokens &&
+        (current.vision ?? false) === (launchSettings.vision ?? false)
       ) return current;
       return {
         ...current,
@@ -66,10 +68,12 @@ export function useBenchmarks(
         cacheStrategy: launchSettings.cacheStrategy,
         fitModelInMemory: launchSettings.fitModelInMemory,
         contextTokens: launchSettings.contextTokens,
+        vision: launchSettings.vision ?? false,
       };
     });
   }, [
     launchSettings.contextTokens,
+    launchSettings.vision,
     launchSettings.fitModelInMemory,
     launchSettings.fp16Layers,
     launchSettings.fusedAttention,

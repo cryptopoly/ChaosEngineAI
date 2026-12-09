@@ -4,6 +4,7 @@ import { MemoryBar } from "./MemoryBar";
 import { cardSplitFor } from "./MoeOffloadField";
 import { ProgressRow } from "./ProgressRow";
 import { getCacheFitStatus } from "../utils/cache";
+import { measuredSettingsParts, measuredSpeedState, offloadWarning } from "./performancePreviewNotes";
 import type { TFunction } from "i18next";
 import "./performancePreview.css";
 
@@ -62,8 +63,48 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
   // A mixture of experts keeps some experts in system RAM when the whole file does not fit the card (FU-550), so
   // the card holds only its share: the bar said "will not start" for a 33 GB model that loads on a 24 GB card.
   const barWeightsGb = cardSplit ? Math.max(0, cardSplit.gpuGb - preview.optimizedCacheGb) : diskGb;
-  const speedLabel = getSpeedLabel(preview.estimatedTokS, t);
   const speedMeasured = preview.speedSource === "measured";
+  // A measured speed is labelled with the settings it was taken at; its verdict ("Very fast") stands only when those
+  // are the settings now chosen.
+  const measuredState = measuredSpeedState(preview);
+  const speedLabel = measuredState === "differs" || measuredState === "unknown" ? null : getSpeedLabel(preview.estimatedTokS, t);
+  const measuredAt = preview.measuredSettings
+    ? measuredSettingsParts(preview.measuredSettings, {
+        speculative: t("performancePreview.measuredSpeculative", { defaultValue: "speculative" }),
+        visionOn: t("performancePreview.measuredVisionOn", { defaultValue: "Vision on" }),
+        visionOff: t("performancePreview.measuredVisionOff", { defaultValue: "Vision off" }),
+        expertsInRam: (count) => t("performancePreview.measuredExperts", { count, defaultValue: "{count} expert layers in RAM" }),
+      }).join(", ")
+    : null;
+  const measuredNote = measuredState === "match" && measuredAt
+    ? t("performancePreview.measuredAt", { settings: measuredAt, defaultValue: "measured at {settings}" })
+    : measuredState === "differs" && measuredAt
+      ? t("performancePreview.measuredAtOther", {
+          settings: measuredAt,
+          defaultValue: "measured at different settings ({settings})",
+        })
+      : measuredState === "unknown"
+        ? t("performancePreview.measuredUnknown", { defaultValue: "measured, settings unknown" })
+        : null;
+  const offload = fitCacheGb == null ? offloadWarning(preview, moeCpuLayers) : null;
+  const offloadText = offload == null
+    ? null
+    : offload.kind === "dense"
+      ? t("performancePreview.denseOffload", {
+          defaultValue:
+            "Not all of this model fits on the GPU at these settings, so llama.cpp runs part of it on the CPU. Expect much slower replies.",
+        })
+      : offload.level === "warn"
+        ? t("performancePreview.expertsOffloadWarn", {
+            layers: offload.layers,
+            total: offload.total,
+            defaultValue: "About {layers} of {total} expert layers will run on the CPU. Expect noticeably slower replies.",
+          })
+        : t("performancePreview.expertsOffloadNote", {
+            layers: offload.layers,
+            total: offload.total,
+            defaultValue: "About {layers} of {total} expert layers will run on the CPU, so replies will be somewhat slower.",
+          });
   const speedTitle = speedMeasured
     ? t("performancePreview.speedMeasuredTitle", {
         defaultValue: "Median of your own recent runs of this model with this cache strategy.",
@@ -97,6 +138,16 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
       {fitStatus.advice ? (
         <p className="perf-preview__advice" role="note">
           {fitStatus.advice}
+        </p>
+      ) : null}
+
+      {offloadText ? (
+        <p
+          className={`perf-preview__offload perf-preview__offload--${offload?.level}`}
+          role="note"
+          data-testid="perf-offload"
+        >
+          {offloadText}
         </p>
       ) : null}
 
@@ -178,11 +229,13 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
                   defaultValue: "{value} tok/s",
                   value: fmt(preview.estimatedTokS),
                 })}</strong>
-                <span className="perf-preview__speed-source muted-text">
-                  {speedMeasured
-                    ? t("performancePreview.speedMeasured", { defaultValue: "measured" })
-                    : t("performancePreview.speedEstimate", { defaultValue: "est." })}
-                </span>
+                {measuredNote ? null : (
+                  <span className="perf-preview__speed-source muted-text">
+                    {speedMeasured
+                      ? t("performancePreview.speedMeasured", { defaultValue: "measured" })
+                      : t("performancePreview.speedEstimate", { defaultValue: "est." })}
+                  </span>
+                )}
                 {speedLabel ? (
                   <span className={`perf-preview__speed-label ${speedLabel.className}`}>
                     {speedLabel.label}
@@ -190,6 +243,14 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
                 ) : null}
               </span>
             </div>
+            {measuredNote ? (
+              <p
+                className={`perf-preview__measured-at muted-text${measuredState === "match" ? "" : " perf-preview__measured-at--other"}`}
+                data-testid="perf-measured-at"
+              >
+                {measuredNote}
+              </p>
+            ) : null}
             <div className="metric-row">
               <span>{t("performancePreview.quality", { defaultValue: "Quality" })}</span>
               <span className="metric-row-right">

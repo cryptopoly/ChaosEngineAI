@@ -62,7 +62,7 @@ export function ImageStudioResults({
             ])
           : undefined
       }
-      status={
+      note={
         shown?.runtimeNote ? (
           <div className="image-studio__result-note">
             <p className="muted-text">{formatImageAccessError(shown.runtimeNote, variant)}</p>

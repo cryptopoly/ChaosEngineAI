@@ -3239,14 +3239,11 @@
     "more": "Другие способы создания"
   },
   "slowRow": {
-    "label": "Медленно на этом компьютере",
     "reason": {
       "pytorchAppleGpu": "Работает через PyTorch на GPU Apple.",
       "bf16FullSize": "Использует полноразмерные веса bf16, которые сильно нагружают память.",
       "noGpuCpu": "GPU NVIDIA не найден, поэтому работает на CPU."
     },
-    "measured": "Измерено: около {time} для клипа {size} из {frames, plural, one {# кадра} few {# кадров} many {# кадров} other {# кадра}} ({machine}, {date}).",
-    "expected": "Ожидается медленная работа; ещё не замерялось.",
     "alternative": "Здесь быстрее: {name}."
   },
   "musicUnsupported": {

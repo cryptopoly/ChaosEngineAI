@@ -3239,14 +3239,11 @@
     "more": "Autres façons de créer"
   },
   "slowRow": {
-    "label": "Lent sur cet ordinateur",
     "reason": {
       "pytorchAppleGpu": "Exécuté via PyTorch sur le GPU Apple.",
       "bf16FullSize": "Exécute les poids bf16 pleine taille, qui pèsent lourdement sur la mémoire.",
       "noGpuCpu": "Aucun GPU NVIDIA trouvé : exécution sur le CPU."
     },
-    "measured": "Mesuré : environ {time} pour un clip de {size} de {frames, plural, one {# image} other {# images}} ({machine}, {date}).",
-    "expected": "Lenteur attendue ; pas encore chronométré.",
     "alternative": "Plus rapide ici : {name}."
   },
   "musicUnsupported": {

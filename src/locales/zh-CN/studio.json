@@ -3239,14 +3239,11 @@
     "more": "更多制作方式"
   },
   "slowRow": {
-    "label": "在此电脑上较慢",
     "reason": {
       "pytorchAppleGpu": "通过 PyTorch 在 Apple GPU 上运行。",
       "bf16FullSize": "运行全尺寸 bf16 权重，对内存压力很大。",
       "noGpuCpu": "未找到 NVIDIA GPU，因此在 CPU 上运行。"
     },
-    "measured": "实测：{frames, plural, other {# 帧}}的 {size} 片段约需 {time}（{machine}，{date}）。",
-    "expected": "预计较慢；尚未计时。",
     "alternative": "在此可以更快：{name}。"
   },
   "musicUnsupported": {

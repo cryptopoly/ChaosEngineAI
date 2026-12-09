@@ -3239,14 +3239,11 @@
     "more": "다른 만들기 방법"
   },
   "slowRow": {
-    "label": "이 컴퓨터에서 느림",
     "reason": {
       "pytorchAppleGpu": "Apple GPU에서 PyTorch를 통해 실행합니다.",
       "bf16FullSize": "전체 크기 bf16 가중치를 실행하며 메모리를 많이 사용합니다.",
       "noGpuCpu": "NVIDIA GPU가 없어 CPU에서 실행합니다."
     },
-    "measured": "측정 결과: {size} 클립({frames, plural, other {프레임 #개}}) 기준 약 {time} ({machine}, {date}).",
-    "expected": "느릴 것으로 예상되며 아직 시간을 측정하지 않았습니다.",
     "alternative": "여기서 더 빠른 모델: {name}."
   },
   "musicUnsupported": {

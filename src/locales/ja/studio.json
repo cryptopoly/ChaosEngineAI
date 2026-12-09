@@ -3239,14 +3239,11 @@
     "more": "ほかの作り方"
   },
   "slowRow": {
-    "label": "このコンピューターでは低速",
     "reason": {
       "pytorchAppleGpu": "Apple GPU で PyTorch を通して実行されます。",
       "bf16FullSize": "フルサイズの bf16 重みを実行するため、メモリを大きく消費します。",
       "noGpuCpu": "NVIDIA GPU が見つからないため、CPU で実行されます。"
     },
-    "measured": "計測値: {machine}、{date} に、{frames, plural, other {# フレーム}} の {size} クリップで約 {time}。",
-    "expected": "低速と予想されます。まだ計測していません。",
     "alternative": "ここではより高速: {name}。"
   },
   "musicUnsupported": {

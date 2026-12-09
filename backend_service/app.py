@@ -473,8 +473,8 @@ def _resolve_image_size(
     size_notes: list[str] = []
     if (width, height) != requested_size:
         size_notes.append(
-            f"Rendered at {width}x{height}: {variant.get('name')} needs at least "
-            f"{variant.get('minSide')} px on the short edge, below that it comes out as noise or blocks."
+            f"Size raised: this model needs at least {variant.get('minSide')} px on the short edge, "
+            "below that it comes out as noise or blocks."
         )
     width, height, snap_note = normalize_image_size(
         width,

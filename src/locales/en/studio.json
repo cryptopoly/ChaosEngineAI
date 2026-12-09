@@ -3239,14 +3239,11 @@
     "more": "More ways to make"
   },
   "slowRow": {
-    "label": "Slow on this computer",
     "reason": {
       "pytorchAppleGpu": "Runs through PyTorch on the Apple GPU.",
       "bf16FullSize": "Runs the full-size bf16 weights, which press hard on memory.",
       "noGpuCpu": "No NVIDIA GPU found, so it runs on the CPU."
     },
-    "measured": "Measured: about {time} for a {size} clip of {frames, plural, one {# frame} other {# frames}} ({machine}, {date}).",
-    "expected": "Expected to be slow; not timed yet.",
     "alternative": "Faster here: {name}."
   },
   "musicUnsupported": {
@@ -3383,7 +3380,7 @@
       "notCuda": "Not offered on this computer: the quality upscaler needs an NVIDIA graphics card with its own memory.",
       "warningTitle": "This upscaler invents detail",
       "warningBody": "It adds texture the original never had: hair, skin, fabric, water. That suits AI footage. It can change faces and gets changing text wrong, such as a timecode or a caption. For family tapes, the fast upscaler is the faithful choice.",
-      "speed": "Measured on an RTX 4090: about 5 frames a second to 1280 × 1024, 3 to 1080p and 1.4 to 1440p; the fast upscaler does 11 to 27. An hour of tape takes about 5 hours.",
+      "speed": "A few frames a second on a recent NVIDIA card, less at higher sizes, so an hour of tape takes hours; the fast upscaler is much quicker.",
       "maxOutput": "On this {card} GB card it makes up to {width} × {height}. 4K is not offered.",
       "installTitle": "Install the quality upscaler",
       "installBody": "This adds FlashVSR+ Turbo (by OpenImagingLab) with its own copy of Python and PyTorch, in its own folder. About {size} GB to download and {free} GB of free disk space. Nothing else on your computer changes.",

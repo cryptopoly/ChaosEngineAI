@@ -271,6 +271,18 @@
   gap: 8px;
   margin-left: auto;
 }
+.studio-result__note {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.studio-result__note p {
+  margin: 0;
+}
+/* The latest result clips its contents, so the menu opens upward over the picture. */
+.studio-result__actions .action-menu__list {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
 .studio-result__strip {
   display: flex;
   flex: 0 0 auto;

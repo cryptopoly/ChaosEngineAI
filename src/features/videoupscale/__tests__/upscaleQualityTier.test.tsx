@@ -119,7 +119,7 @@ describe("the upscaler tiles", () => {
     expect(html).toContain("This upscaler invents detail");
     expect(html).toContain("family tapes");
     expect(html).toContain("timecode");
-    expect(html).toContain("RTX 4090");
+    expect(html).toContain("recent NVIDIA card");
     expect(html).toContain("On this 24 GB card it makes up to 2560 × 1440. 4K is not offered.");
     expect(html).toContain("Install the quality upscaler (about 10 GB)");
     expect(html).toContain("Model licence: Apache 2.0.");

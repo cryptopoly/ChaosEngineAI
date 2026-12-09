@@ -39,6 +39,8 @@ export interface StudioResultAreaProps {
   menu?: readonly ActionMenuItem[];
   /** More than two buttons, where a Studio has room. */
   buttonLimit?: number;
+  /** A small note about the result (what the engine did), shown under it. */
+  note?: ReactNode;
   /** Progress or an error for the run in flight, shown above the result. */
   status?: ReactNode;
   recent?: readonly StudioRecentItem[];
@@ -75,6 +77,7 @@ export function StudioResultArea({
   actions,
   menu,
   buttonLimit,
+  note,
   status,
   recent = [],
   selectedId,
@@ -109,6 +112,7 @@ export function StudioResultArea({
               </div>
             </div>
           </div>
+          {note ? <div className="studio-result__note">{note}</div> : null}
           {recent.length > 0 || onOpenGallery ? (
             <ul className="studio-result__strip" aria-label={t("resultArea.recent", { defaultValue: "Recent results" })}>
               {recent.map((item) => (

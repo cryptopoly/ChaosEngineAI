@@ -8,7 +8,6 @@ import { Ltx2EngineBanner } from "../../components/Ltx2EngineBanner";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { downloadProgressLabel, number, videoDownloadStatusForVariant, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../../utils";
-import { slowRowInfo } from "../../utils/slowRows";
 import { isGpuBundleActive } from "./installActions";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import { VideoStudioRuntimeBanner } from "./VideoStudioRuntimeBanner";
@@ -130,7 +129,6 @@ export function VideoStudioModelBar({
                   <option key={option.id} value={option.id}>
                     {option.name} — {family.name}
                     {suffix}
-                    {slowRowInfo(option, p.hostSystem) ? ` · ${t("slowRow.label", { defaultValue: "Slow on this computer" })}` : ""}
                   </option>
                 );
               }),

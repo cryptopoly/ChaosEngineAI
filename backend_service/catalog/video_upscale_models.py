@@ -54,7 +54,7 @@ VIDEO_UPSCALE_MODELS: list[dict[str, Any]] = [
         "runtimeFootprintMpsGb": 3.0,
         "runtimeFootprintGb": 3.0,
         "footprintBasis": "estimated",
-        "speedNote": "Estimate: 20 to 40 frames a second from 480p on an RTX 4090 (not measured here).",
+        "speedNote": "Fast: tens of frames a second on a recent NVIDIA card.",
         "notes": "Good on blocking and noise; smooths fine texture. No temporal model, so noisy tape can shimmer.",
     },
     {
@@ -82,7 +82,7 @@ VIDEO_UPSCALE_MODELS: list[dict[str, Any]] = [
         "runtimeFootprintMpsGb": 7.0,
         "runtimeFootprintGb": 7.0,
         "footprintBasis": "estimated",
-        "speedNote": "Estimate: 1 to 3 frames a second from 480p to 720p on an RTX 4090 (not measured here).",
+        "speedNote": "A few frames a second on a recent NVIDIA card.",
         "notes": "Strongest clean-up of heavy compression; can look waxy and flickers on fine texture.",
     },
     {
@@ -122,8 +122,7 @@ VIDEO_UPSCALE_MODELS: list[dict[str, Any]] = [
         "runtimeFootprintMpsGb": 24.0,
         "runtimeFootprintGb": 24.0,
         "footprintBasis": "estimated",
-        "speedNote": ("Measured on an M4 Max through the app: about 8 seconds a frame to 1152 x 864, 15 or more to 2880 x 2160. "
-                      "An hour of 25 fps tape takes days at 4K; try a short preview first."),
+        "speedNote": ("Slow: several seconds a frame, more at 4K, so an hour of tape takes days. Try a short preview first."),
         "notes": ("Rebuilds believable faces and texture where the fast rows only smooth. It invents detail, so a face "
                   "or changing text such as a caption can come out wrong, and it works one frame at a time, so fine "
                   "texture may flicker. Needs the image tool (mflux) installed."),
@@ -197,8 +196,7 @@ VIDEO_UPSCALE_QUALITY_MODELS: list[dict[str, Any]] = [
         "footprintMeasuredOn": "cuda",
         # Through the app's worker with colour correction, whole jobs on the 4090 (2026-11-25): 5.0 frames a second
         # from 576p to 1280x1024, 3.0 from 540p to 1920x1024, 1.4 to 2560x1440 (model alone).
-        "speedNote": ("Measured on an RTX 4090: about 5 frames a second from 576p to 1280x1024, 3 to 1080p, 1.4 to "
-                      "1440p (the fast tier: 11 to 27)."),
+        "speedNote": ("Slower than the fast tier: a few frames a second on a recent NVIDIA card, less at higher sizes."),
         "notes": ("Invents believable texture (hair, fabric, water): best for AI footage. It can change faces and "
                   "mangles changing text such as a timecode; the fast tier stays the faithful choice for family tapes."),
     },

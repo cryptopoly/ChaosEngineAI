@@ -3239,14 +3239,11 @@
     "more": "更多製作方式"
   },
   "slowRow": {
-    "label": "此電腦上執行較慢",
     "reason": {
       "pytorchAppleGpu": "透過 Apple GPU 上的 PyTorch 執行。",
       "bf16FullSize": "執行完整尺寸的 bf16 權重,對記憶體負擔很大。",
       "noGpuCpu": "未找到 NVIDIA GPU,因此改在 CPU 上執行。"
     },
-    "measured": "實測:{frames, plural, one {# 個影格} other {# 個影格}}的 {size} 片段約需 {time}({machine},{date})。",
-    "expected": "預期速度較慢;尚未計時。",
     "alternative": "在此電腦上較快:{name}。"
   },
   "musicUnsupported": {

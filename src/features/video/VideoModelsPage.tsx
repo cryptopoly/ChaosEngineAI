@@ -20,7 +20,7 @@ import type { NativeBackendStatus } from "../../types/server";
 import type { TabRequest } from "../../constants/tabRedirects";
 import { ModelActionIcon, StatusIcon } from "../../components/ModelActionIcons";
 import { InstallLogPanel } from "../../components/InstallLogPanel";
-import { SlowRowChip, SlowRowNote } from "../../components/SlowRowNote";
+import { SlowRowNote } from "../../components/SlowRowNote";
 import { LicenceNote, TerritoryChip } from "../../components/LicenceChip";
 import { TerritoryGateNotice } from "../../components/TerritoryGateNotice";
 import { slowAlternativeName as slowAlternativeNameFor, slowRowInfo } from "../../utils/slowRows";
@@ -397,7 +397,7 @@ export function VideoModelsPage({
 
     // What state the row is in stays on the row; the tags above go to the expanded row.
     const notices =
-      entry.trackedOnly || slow || variant.licence?.territoryRestricted ? (
+      entry.trackedOnly || variant.licence?.territoryRestricted ? (
         <>
           <TerritoryChip licence={variant.licence} />
           {entry.trackedOnly ? (
@@ -405,7 +405,6 @@ export function VideoModelsPage({
               {t("imageDiscover.trackedOnly.badge", { defaultValue: "Watching upstream" })}
             </span>
           ) : null}
-          {slow ? <SlowRowChip info={slow} alternativeName={slowAlternativeName} /> : null}
         </>
       ) : null;
 
@@ -521,6 +520,7 @@ export function VideoModelsPage({
     const detail = () => (
       <>
         {entry.note ? <p className="models-card__note">{entry.note}</p> : null}
+        {slow ? <SlowRowNote info={slow} alternativeName={slowAlternativeName} /> : null}
         <ModelDetailList
           items={[
             { label: t("models.detail.repo", { defaultValue: "Repository" }), value: <code>{entry.repo}</code> },
@@ -616,14 +616,6 @@ export function VideoModelsPage({
         </div>
       );
     }
-    if (!callouts && slow) {
-      callouts = (
-        <div className="media-model-row-detail callout quiet">
-          <SlowRowNote info={slow} alternativeName={slowAlternativeName} detailOnly />
-        </div>
-      );
-    }
-
     return (
       <ModelCard
         key={entry.id}

@@ -794,17 +794,6 @@
         "done": "Als {where} im freigegebenen Modellordner verknüpft. Kein zusätzlicher Speicherplatz belegt.",
         "already": "Bereits im freigegebenen Modellordner ({where})."
       },
-      "recommended": {
-        "subtitle": "Empfohlen für diesen Computer ({hardware})",
-        "subtitleBare": "Empfohlen für diesen Computer",
-        "intro": "Noch kein Chat-Modell heruntergeladen. Diese passen am besten zu diesem Computer: Lade eines herunter und öffne dann den Chat. Das erste ist die Empfehlung des Dashboards.",
-        "best": "Beste Wahl",
-        "showAll": "Alle {count} Modelle und Filter anzeigen",
-        "fastest": "Am schnellsten",
-        "newest": "Neueste",
-        "popular": "Am beliebtesten",
-        "popularTitle": "In den letzten 30 Tagen {count} Downloads auf Hugging Face (Stand: {date})"
-      },
       "favourite": "Favorit"
     }
   }

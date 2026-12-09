@@ -794,17 +794,6 @@
         "done": "已以 {where} 連結到共用模型資料夾。不佔用額外磁碟空間。",
         "already": "已在共用模型資料夾中({where})。"
       },
-      "recommended": {
-        "subtitle": "為這台電腦推薦（{hardware}）",
-        "subtitleBare": "為這台電腦推薦",
-        "intro": "尚未下載任何對話模型。這些最適合這台電腦：下載一個，然後開啟對話。第一個是儀表板的推薦。",
-        "best": "最適合",
-        "showAll": "顯示全部 {count} 個模型和篩選器",
-        "fastest": "最快",
-        "newest": "最新",
-        "popular": "最受歡迎",
-        "popularTitle": "過去 30 天在 Hugging Face 上被下載 {count} 次（截至 {date}）"
-      },
       "favourite": "收藏"
     }
   }

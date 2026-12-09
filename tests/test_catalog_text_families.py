@@ -310,6 +310,14 @@ class NewTextFamiliesTests(unittest.TestCase):
         repos = [v["repo"] for f in MODEL_FAMILIES for v in f["variants"]]
         self.assertEqual(len(repos), len(set(repos)))
 
+    def test_newest_family_sorts_first_under_newest_released(self):
+        # Chat Models opens on "newest released first" and an undated row sorts last: Qwen 4, the newest
+        # family, sat at the bottom of 61 rows until its row carried its release month.
+        (row,) = self.by_id["qwen-4"]["variants"]
+        self.assertEqual(row.get("releaseDate"), "2026-12")
+        newest = max(v.get("releaseDate") or "" for f in MODEL_FAMILIES for v in f["variants"])
+        self.assertEqual(row["releaseDate"], newest)
+
 
 if __name__ == "__main__":
     unittest.main()

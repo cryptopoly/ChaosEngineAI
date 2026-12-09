@@ -4853,60 +4853,9 @@ select.text-input {
   min-height: 100%;
 }
 
-/* First run (D-105): "Start here" on the Dashboard and the short recommended list on Chat Models. */
+/* First run (D-105): "Start here" on the Dashboard spans the grid. */
 .content-grid.dashboard-page > .start-here-card {
   grid-column: 1 / -1;
-}
-
-.chat-recommended__main p {
-  margin: 4px 0 0;
-}
-
-.chat-recommended__list {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.chat-recommended__row {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 14px;
-  padding: 13px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.chat-recommended__main {
-  min-width: 0;
-  flex: 1;
-}
-
-.chat-recommended__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.chat-recommended__note {
-  font-size: 0.85rem;
-  color: var(--muted, inherit);
-}
-
-.chat-recommended__footer {
-  margin-top: 12px;
-}
-
-@media (max-width: 640px) {
-  .chat-recommended__row {
-    flex-direction: column;
-  }
 }
 
 @media (max-width: 900px) {

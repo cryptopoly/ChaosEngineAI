@@ -348,6 +348,9 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "1M",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
+                # Released 2026-12-04. Without a date the row sorted last under "newest released first" (Chat
+                # Models' default order), below every dated row.
+                "releaseDate": "2026-12",
             },
         ],
         "readme": [

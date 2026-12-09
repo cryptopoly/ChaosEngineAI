@@ -794,17 +794,6 @@
         "done": "Enlazado en la carpeta de modelos compartida como {where}. No se usa espacio extra en disco.",
         "already": "Ya está en la carpeta de modelos compartida ({where})."
       },
-      "recommended": {
-        "subtitle": "Recomendado para este equipo ({hardware})",
-        "subtitleBare": "Recomendado para este equipo",
-        "intro": "Aún no hay ningún modelo de chat descargado. Estos son los que mejor encajan en este equipo: descarga uno y abre Chat. El primero es la elección del Panel.",
-        "best": "Mejor opción",
-        "showAll": "Mostrar los {count} modelos y los filtros",
-        "fastest": "Más rápido",
-        "newest": "Más reciente",
-        "popular": "Más popular",
-        "popularTitle": "{count} descargas en Hugging Face en los últimos 30 días (a fecha de {date})"
-      },
       "favourite": "Favorito"
     }
   }

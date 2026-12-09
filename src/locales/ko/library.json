@@ -794,17 +794,6 @@
         "done": "공유 모델 폴더에 {where}(으)로 링크했습니다. 추가 디스크 공간은 사용하지 않습니다.",
         "already": "이미 공유 모델 폴더에 있습니다({where})."
       },
-      "recommended": {
-        "subtitle": "이 컴퓨터 추천({hardware})",
-        "subtitleBare": "이 컴퓨터 추천",
-        "intro": "다운로드한 채팅 모델이 아직 없습니다. 이 컴퓨터에 가장 잘 맞는 모델입니다. 하나를 다운로드한 다음 채팅을 여세요. 첫 번째가 대시보드의 추천입니다.",
-        "best": "가장 적합",
-        "showAll": "모델 {count}개 전체와 필터 보기",
-        "fastest": "가장 빠름",
-        "newest": "최신",
-        "popular": "가장 인기",
-        "popularTitle": "최근 30일간 Hugging Face에서 {count}회 다운로드(기준: {date})"
-      },
       "favourite": "즐겨찾기"
     }
   }

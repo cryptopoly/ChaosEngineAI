@@ -1,6 +1,6 @@
 /**
- * Words for a recommended chat row (``Recommendation.bestFit`` / ``chatPicks``): its size, the memory it
- * needs and the speed to expect. Shared by the Dashboard and Chat Models so both say the same thing.
+ * Words for the best-fit chat row (``Recommendation.bestFit``): its size, the memory it
+ * needs and the speed to expect, as the Dashboard's Hardware Fit panel shows them.
  */
 
 import type { TFunction } from "i18next";

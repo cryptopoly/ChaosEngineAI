@@ -65,6 +65,15 @@ class RegistryInvariantTests(unittest.TestCase):
         listed = {mt for family in tf.TENSORFOLD_FAMILIES for mt in family.model_types}
         self.assertEqual((metal | cuda) - listed, set())
 
+    def test_every_model_type_the_141_cuda_build_lists_is_listed(self) -> None:
+        # The Linux x86_64 1.4.1 release archive's own ``capabilities --json`` (RTX 4090, native Ubuntu,
+        # 2026-12-09, chip nvidia-sm89): the same 29 model types as 1.3.10 and 1.4.0 plus ernie5_5_moe.
+        dump = Path(__file__).parent / "fixtures" / "tensorfold_caps_cuda_1_4_1.json"
+        report = json.loads(dump.read_text(encoding="utf-8"))
+        self.assertEqual((report["version"], report["chip"]), ("1.4.1", "nvidia-sm89"))
+        listed = {mt for family in tf.TENSORFOLD_FAMILIES for mt in family.model_types}
+        self.assertEqual(set(report["families"]) - listed, set())
+
     def test_every_model_type_the_140_mac_build_lists_is_listed(self) -> None:
         # The macOS 1.4.0 release archive's own ``capabilities --json`` (M4, 2026-12-07): the same
         # 30 model types as metal.zig at 1.3.10; only gemma4 / qwen4 / qwen4_exp / qwen4_text gain exlr8.

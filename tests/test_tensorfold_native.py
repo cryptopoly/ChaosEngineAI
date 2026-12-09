@@ -58,7 +58,7 @@ class PlatformAndAssets(unittest.TestCase):
         self.assertEqual(asset.name, "tensorfold-1.2.7-linux-x86_64.tar.gz")
         self.assertTrue(asset.url.endswith("/v1.2.7/tensorfold-1.2.7-linux-x86_64.tar.gz"))
         self.assertEqual(asset.sha256_url, asset.url + ".sha256")
-        self.assertEqual(native.release_asset("linux-aarch64").name, "tensorfold-1.4.0-linux-aarch64.tar.gz")
+        self.assertEqual(native.release_asset("linux-aarch64").name, "tensorfold-1.4.1-linux-aarch64.tar.gz")
 
     def test_windows_has_no_asset_unless_self_hosted(self):
         self.assertIsNone(native.release_asset("windows-x86_64", environ={}))
@@ -491,7 +491,7 @@ class StatusAndEngine(InstallerBase):
         self.assertIn("GB of VRAM", str(ctx.exception))
         self.assertIn("9.0 GB free", str(ctx.exception))
 
-    def _mac_load(self, repo: str, extra_flags: tuple[str, ...] = ()) -> list[str]:
+    def _mac_load(self, repo: str, extra_flags: tuple[str, ...] = (), context_tokens: int = 8192) -> list[str]:
         """Load ``repo`` on the Metal build with the server mocked; return the serve argv."""
         flags = {"--vision": {}, "--drafter": {}, "--context": {}, "--parallel": {}, **{f: {} for f in extra_flags}}
         mac_caps = native.parse_capabilities(
@@ -520,11 +520,24 @@ class StatusAndEngine(InstallerBase):
                 "backend_service.inference.tensorfold_native_engine.subprocess.Popen", _Proc
             ):
                 engine = self._engine()
-                info = self._load(engine, model_ref=repo, canonical_repo=repo, runtime_target=str(model_dir))
+                info = self._load(engine, model_ref=repo, canonical_repo=repo, runtime_target=str(model_dir),
+                                  context_tokens=context_tokens)
                 engine._cleanup_process = lambda: None
         self.info = info
         self.engine = engine
         return commands[0]
+
+    def test_a_window_the_binary_refuses_is_raised_and_said(self):
+        # 1.4.0 and 1.4.1 stop with "error: InvalidQwenPrompt" at 4,096 tokens or fewer (4,160 starts).
+        from backend_service.inference.tensorfold_native_engine import NATIVE_MIN_CONTEXT
+
+        command = self._mac_load("LiquidAI/LFM3-1.7B-MLX-4bit", context_tokens=4096)
+        self.assertEqual(command[command.index("--context") + 1], str(NATIVE_MIN_CONTEXT))
+        self.assertIn("raised from 4,096", self.info.runtimeNote or "")
+        self.assertEqual(self.info.contextTokens, 4096)  # the requested value keeps the warm-pool key stable
+        command = self._mac_load("LiquidAI/LFM3-1.7B-MLX-4bit", context_tokens=8192)
+        self.assertEqual(command[command.index("--context") + 1], "8192")
+        self.assertNotIn("raised", self.info.runtimeNote or "")
 
     def test_server_gets_a_per_start_api_key_when_the_binary_takes_one(self):
         command = self._mac_load("LiquidAI/LFM3-1.7B-MLX-4bit", extra_flags=("--api-key",))

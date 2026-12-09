@@ -37,6 +37,10 @@ from backend_service.inference.tensorfold_engine import TensorFoldEngine, _emit_
 
 _NOT_INSTALLED = "TensorFold (native) is not installed. Install it from the Setup tab."
 
+# The binary refuses to start the Qwen3.5 family at a window of 4,096 tokens or fewer ("error: InvalidQwenPrompt",
+# RTX 4090, native Linux, 1.4.0 and 1.4.1: 4,128 fails, 4,160 starts). A smaller ask is raised to this and said so.
+NATIVE_MIN_CONTEXT = 4224
+
 
 def build_native_serve_command(
     binary: str,
@@ -167,6 +171,9 @@ class TensorFoldNativeEngine(TensorFoldEngine):
         window = native_context_window(model_dir)
         if window and context > window:
             context = window
+        raised_from = 0
+        if 0 < context < NATIVE_MIN_CONTEXT and (not window or window >= NATIVE_MIN_CONTEXT):
+            raised_from, context = context, NATIVE_MIN_CONTEXT
 
         if model is not None and gpu is not None:
             need = native.estimate_vram_gb(model, context or model.ctx_ref, drafts=drafter_dir is not None)
@@ -243,7 +250,11 @@ class TensorFoldNativeEngine(TensorFoldEngine):
                 note = _append_runtime_note(note, reason)
         if model is None and family is None:
             note = _append_runtime_note(note, "This checkpoint is not in the registry; replies stay exact, speed and VRAM are unmeasured.")
-        if context and context != context_tokens:
+        if raised_from:
+            note = _append_runtime_note(
+                note, f"Context window raised from {raised_from:,} to {context:,} tokens, the smallest TensorFold starts with."
+            )
+        elif context and context != context_tokens:
             note = _append_runtime_note(note, f"Context window limited to {context:,} tokens, the most this checkpoint supports.")
         _emit_progress(progress_callback, "ready", 100.0, "TensorFold ready")
 

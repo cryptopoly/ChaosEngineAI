@@ -529,6 +529,15 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         ),
     ),
     TensorFoldFamily(
+        key="ernie5_5_moe",
+        title="ERNIE 5.5",
+        model_types=("ernie5_5_moe",),
+        tested_repos=(),
+        note=(
+            "CUDA only (1.4.1, block FP8 and MXFP4 weights). Not offered until it has been run on a card here."
+        ),
+    ),
+    TensorFoldFamily(
         key="muse_spark",
         title="Muse Spark Open",
         model_types=("muse_spark",),

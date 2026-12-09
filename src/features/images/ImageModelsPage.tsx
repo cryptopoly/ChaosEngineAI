@@ -76,7 +76,7 @@ export interface ImageModelsPageProps {
   onDeleteImageDownload: (repo: string) => void;
   onOpenExternalUrl: (url: string) => void;
   onRevealPath: (path: string) => void;
-  /** Injectable for tests; defaults to ``window.confirm``. */
+  /** Injectable for tests; defaults to the app's own dialog (``confirmDeleteInApp``). */
   confirmDelete?: ConfirmFn;
   /** Reload the catalog after the territory statement is confirmed or withdrawn (D-76). */
   onTerritoryGateChanged?: () => void;
@@ -373,7 +373,7 @@ export function ImageModelsPage({
         onPause={() => onCancelImageDownload(download?.repo ?? entry.downloadKey)}
         onCancel={() => onDeleteImageDownload(entry.deleteTarget)}
         onDeleteModel={() => {
-          confirmAndDelete(entry, onDeleteImageDownload, confirmDelete);
+          void confirmAndDelete(entry, onDeleteImageDownload, confirmDelete);
         }}
         launch={{
           id: "generate",

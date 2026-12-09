@@ -75,7 +75,7 @@ describe("PerformancePreview memory bar", () => {
     );
     expect(html).toContain("Model 17.1 GB");
     expect(html).toContain("Needs 18.5 GB.");
-    expect(html).toContain("1.3 GB more stays in system RAM.");
+    expect(html).toContain("1.3 GB of embeddings stays in system RAM (llama.cpp always keeps these on the CPU).");
   });
 
   describe("a mixture of experts larger than the card", () => {
@@ -93,7 +93,9 @@ describe("PerformancePreview memory bar", () => {
       const html = moe();
       expect(html).toContain("Model 21.8 GB");
       expect(html).toContain("Needs 22.0 GB.");
-      expect(html).toContain("12.4 GB more stays in system RAM.");
+      // The RAM line tells the embeddings llama.cpp always keeps on the CPU from experts moved there.
+      expect(html).toContain("0.4 GB of embeddings stays in system RAM (llama.cpp always keeps these on the CPU).");
+      expect(html).toContain("12.0 GB of experts waits in system RAM.");
       expect(html).not.toContain("will not start as set");
     });
 
@@ -173,5 +175,47 @@ describe("PerformancePreview expert layers on the CPU", () => {
 
   it("warns for a dense model the card cannot hold", () => {
     expect(render({ cardNeed: { gpuGb: 30, hostGb: 0.5 } })).toContain("Not all of this model fits on the GPU");
+    // Over the usable figure (22.5 free less llama.cpp's 1 GB) though under the free memory: it spills too.
+    expect(render({ cardNeed: { gpuGb: 22.0, hostGb: 0.5 } })).toContain("Not all of this model fits on the GPU");
+  });
+
+  it("counts what llama.cpp's fit moves when a picked count leaves too much on the card", () => {
+    // "None, all on the GPU" with Fit in memory on still loads with Automatic's layers in RAM.
+    expect(render({ moeOffload: moe(5) }, 0)).toContain("About 5 of 40 expert layers will run on the CPU");
+    const fitOff = renderToStaticMarkup(
+      <PerformancePreview
+        preview={{ ...base, bits: 0, qualityPercent: 100, diskSizeGb: 33.5, memory: card, moeOffload: moe(5) } as typeof base}
+        availableMemoryGb={50} totalMemoryGb={64} gpuVramTotalGb={24} moeCpuLayers={0} fitEnabled={false}
+      />,
+    );
+    expect(fitOff).not.toContain('data-testid="perf-offload"');
+  });
+});
+
+describe("PerformancePreview fit label against the free card memory", () => {
+  // Qwen4-35B-A3B Q4_K_M, q8_0 at 32K, speculative on, every expert on the GPU: 22.4 GB on the card, 23.0 GB free.
+  const offload = {
+    blocks: 40, moeLayers: 40, expertGb: 17, autoCpuLayers: 2, gpuGb: 21.6, ramGb: 13.9, freeGpuGb: 23.0,
+    allGpuGb: 22.4, hostGb: 13.1, expertGbByLayer: Array.from({ length: 40 }, () => 0.42),
+  };
+  const render = (moeCpuLayers: number | null) => renderToStaticMarkup(
+    <PerformancePreview
+      preview={{
+        ...base, bits: 8, qualityPercent: 100, diskSizeGb: 33.5, optimizedCacheGb: 0.5, moeOffload: offload,
+        memory: { kind: "vram", limitGb: 24, totalGb: 24, freeGb: 23.0, reclaimableGb: 0 },
+      } as typeof base}
+      availableMemoryGb={50} totalMemoryGb={64} gpuVramTotalGb={24} moeCpuLayers={moeCpuLayers}
+    />,
+  );
+
+  it("says None will not fit in the free memory now, as the pre-load check does", () => {
+    const html = render(0);
+    expect(html).toContain("Won&#x27;t fit in free memory now");
+    expect(html).toContain("22.0 GB is usable now");
+    expect(html).not.toContain(">Tight fit<");
+  });
+
+  it("judges Automatic's split, which leaves the margin free", () => {
+    expect(render(null)).toContain(">Tight fit<");
   });
 });

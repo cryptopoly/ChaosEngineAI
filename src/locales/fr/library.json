@@ -666,7 +666,8 @@
       "confirmShared": "{count, plural, one {# autre modèle utilise} other {# autres modèles utilisent}} le même téléchargement et {count, plural, one {sera supprimé} other {seront supprimés}} aussi :",
       "confirmSharedMore": "et {count} de plus",
       "confirmTarget": "Cela supprime {target} du disque. Cette action est irréversible.",
-      "confirmTitle": "Supprimer les fichiers de « {name} » ?"
+      "confirmTitle": "Supprimer les fichiers de « {name} » ?",
+      "confirmDialogTitle": null
     },
     "detail": {
       "engine": "Moteur",

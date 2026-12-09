@@ -3,6 +3,7 @@
  * how much of the model the current settings put on the CPU. Pure, so the preview stays a view.
  */
 import type { MeasuredSettings, PreviewMetrics } from "../types";
+import { usableCardGb } from "../utils/cache";
 
 /** A note from this share of expert layers in system RAM, a warning from the second. Qwen4-35B-A3B Q4_K_M on an RTX
  * 4090 (40 layers, MTP, no projector), with the layers this preview's Automatic estimate puts in RAM: 32K, 2 layers,
@@ -62,11 +63,12 @@ export type OffloadWarning =
 export function offloadWarning(
   preview: Pick<PreviewMetrics, "memory" | "moeOffload" | "cardNeed">,
   moeCpuLayers: number | null,
+  fitEnabled = true,
 ): OffloadWarning | null {
   if (preview.memory?.kind !== "vram") return null;
   const moe = preview.moeOffload;
   if (moe) {
-    const layers = moeCpuLayers ?? moe.autoCpuLayers;
+    const layers = effectiveCpuLayers(moe, moeCpuLayers, fitEnabled);
     const total = moe.blocks;
     if (layers == null || total <= 0 || layers <= 0) return null;
     const share = layers / total;
@@ -74,9 +76,25 @@ export function offloadWarning(
     if (share >= EXPERT_RAM_NOTE_SHARE) return { kind: "experts", level: "note", layers, total };
     return null;
   }
-  const free = preview.memory.freeGb;
-  if (preview.cardNeed && free != null && preview.cardNeed.gpuGb > free + (preview.memory.reclaimableGb ?? 0)) {
+  const usable = usableCardGb(preview);
+  if (preview.cardNeed && usable != null && preview.cardNeed.gpuGb > usable) {
     return { kind: "dense", level: "warn" };
   }
   return null;
+}
+
+/**
+ * The expert layers a load really keeps in system RAM. Automatic: its estimate. A picked count with Fit in memory
+ * on: at least what the card needs moved, since llama.cpp's own ``--fit`` moves more experts when the picked count
+ * leaves too much on the card ("None, all on the GPU" still loaded Qwen4 with 2 of 40 layers in RAM at 32K with
+ * speculative decoding). With Fit in memory off nothing moves them, so the picked count stands.
+ */
+export function effectiveCpuLayers(
+  moe: { autoCpuLayers: number | null },
+  moeCpuLayers: number | null,
+  fitEnabled = true,
+): number | null {
+  if (moeCpuLayers == null) return moe.autoCpuLayers;
+  if (fitEnabled && moe.autoCpuLayers != null) return Math.max(moeCpuLayers, moe.autoCpuLayers);
+  return moeCpuLayers;
 }

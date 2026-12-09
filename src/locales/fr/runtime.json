@@ -145,7 +145,8 @@
     "tightFit": "Tient juste",
     "contextMayNotFit": "Le contexte complet ne tient peut-être pas",
     "vramWontFit": "Le cache ne tient pas sur le GPU",
-    "cardWontFit": "Trop gros pour la carte"
+    "cardWontFit": "Trop gros pour la carte",
+    "notFreeNow": null
   },
   "cacheAdvice": {
     "modelExceedsRam": "Les poids du modèle seuls dépassent la RAM utilisable estimée. Choisissez un modèle plus petit ou une quantification plus agressive.",
@@ -153,7 +154,8 @@
     "compressedTooBig": "Le modèle peut se charger, mais le cache de contexte sélectionné peut dépasser la RAM système au fur et à mesure que le fil se remplit. Baissez le contexte ou réduisez les couches FP16.",
     "vramNativeF16": "Un cache KV natif f16 complet pèse ~{cacheGb} Go à ce contexte, soit plus que les {vramGb} Go de VRAM GPU disponibles. llama.cpp débordera sur la RAM système (transferts PCIe lents à chaque token) ou échouera à allouer la mémoire. Réduisez le contexte, abandonnez les couches FP16 ou choisissez l'économiseur de mémoire TurboQuant pour que le cache tienne dans la VRAM.",
     "vramSelected": "Le cache KV sélectionné pèse ~{cacheGb} Go à ce contexte, soit plus que les {vramGb} Go de VRAM GPU disponibles. llama.cpp débordera sur la RAM système (transferts PCIe lents à chaque token) ou échouera à allouer la mémoire. Réduisez le contexte, abandonnez les couches FP16 ou choisissez l'économiseur de mémoire TurboQuant pour que le cache tienne dans la VRAM.",
-    "cardWontFit": "Ce lancement demande environ {needGb} Go sur la carte de {vramGb} Go. Réduisez le contexte, ou choisissez un cache compressé ou une quantification plus petite."
+    "cardWontFit": "Ce lancement demande environ {needGb} Go sur la carte de {vramGb} Go. Réduisez le contexte, ou choisissez un cache compressé ou une quantification plus petite.",
+    "notFreeNow": null
   },
   "splash": {
     "tooltip": null,
@@ -286,7 +288,11 @@
     "autoNow": "Automatique actuellement : environ {gpu} Go sur le GPU, {ram} Go dans la RAM système.",
     "autoNoFit": "Automatique actuellement : ne tient pas sur la carte même avec tous les experts dans la RAM système. Réduisez le contexte ou choisissez une quantification plus petite.",
     "aboutTitle": "À propos des experts dans la RAM système",
-    "body": null
+    "body": null,
+    "noneMoved": null,
+    "layersMoved": null,
+    "noneMayFail": null,
+    "layersMayFail": null
   },
   "incompat": {
     "triattention": "TriAttention nécessite le backend vLLM (Linux + CUDA).",

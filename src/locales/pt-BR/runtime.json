@@ -145,7 +145,8 @@
     "tightFit": "Cabe apertado",
     "contextMayNotFit": "Contexto completo pode não caber",
     "vramWontFit": "O cache não cabe na GPU",
-    "cardWontFit": "Grande demais para a placa"
+    "cardWontFit": "Grande demais para a placa",
+    "notFreeNow": null
   },
   "cacheAdvice": {
     "modelExceedsRam": "Os pesos do modelo sozinhos excedem a RAM utilizável estimada. Escolha um modelo menor ou uma quantização mais agressiva.",
@@ -153,7 +154,8 @@
     "compressedTooBig": "O modelo pode carregar, mas o cache de contexto selecionado pode exceder a RAM do sistema à medida que a thread enche. Reduza o contexto ou reduza as camadas FP16.",
     "vramNativeF16": "Um cache KV f16 nativo completo neste contexto tem ~{cacheGb} GB, maior que os {vramGb} GB de VRAM da GPU disponíveis. O llama.cpp vai transbordar para a RAM do sistema (transferências PCIe lentas a cada token) ou falhar ao alocar. Reduza o contexto, elimine camadas FP16 ou escolha a economia de memória do TurboQuant para que o cache caiba na VRAM.",
     "vramSelected": "O cache KV selecionado neste contexto tem ~{cacheGb} GB, maior que os {vramGb} GB de VRAM da GPU disponíveis. O llama.cpp vai transbordar para a RAM do sistema (transferências PCIe lentas a cada token) ou falhar ao alocar. Reduza o contexto, elimine camadas FP16 ou escolha a economia de memória do TurboQuant para que o cache caiba na VRAM.",
-    "cardWontFit": "Esta inicialização precisa de cerca de {needGb} GB na placa de {vramGb} GB. Reduza o contexto ou escolha um cache comprimido ou uma quantização menor."
+    "cardWontFit": "Esta inicialização precisa de cerca de {needGb} GB na placa de {vramGb} GB. Reduza o contexto ou escolha um cache comprimido ou uma quantização menor.",
+    "notFreeNow": null
   },
   "splash": {
     "tooltip": null,
@@ -286,7 +288,11 @@
     "autoNow": "Automático agora: cerca de {gpu} GB na GPU, {ram} GB na RAM do sistema.",
     "autoNoFit": "Automático agora: não cabe na placa nem com todos os especialistas na RAM do sistema. Diminua o contexto ou escolha uma quantização menor.",
     "aboutTitle": "Sobre os especialistas na RAM do sistema",
-    "body": null
+    "body": null,
+    "noneMoved": null,
+    "layersMoved": null,
+    "noneMayFail": null,
+    "layersMayFail": null
   },
   "incompat": {
     "triattention": "O TriAttention requer o backend vLLM (Linux + CUDA).",

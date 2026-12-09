@@ -666,7 +666,8 @@
       "confirmShared": "{count, plural, other {另有 # 個模型}}使用同一份下載，也會一併刪除：",
       "confirmSharedMore": "以及另外 {count} 個",
       "confirmTarget": "這會從磁碟移除 {target}，且無法復原。",
-      "confirmTitle": "刪除「{name}」的檔案？"
+      "confirmTitle": "刪除「{name}」的檔案？",
+      "confirmDialogTitle": null
     },
     "detail": {
       "engine": "引擎",

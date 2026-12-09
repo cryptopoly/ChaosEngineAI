@@ -666,7 +666,8 @@
       "confirmShared": "{count, plural, other {다른 모델 #개}}가 같은 다운로드를 사용하며 함께 삭제됩니다:",
       "confirmSharedMore": "외 {count}개",
       "confirmTarget": "디스크에서 {target}을(를) 삭제합니다. 되돌릴 수 없습니다.",
-      "confirmTitle": "\"{name}\"의 파일을 삭제할까요?"
+      "confirmTitle": "\"{name}\"의 파일을 삭제할까요?",
+      "confirmDialogTitle": null
     },
     "detail": {
       "engine": "엔진",

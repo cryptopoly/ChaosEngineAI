@@ -29,10 +29,25 @@ describe("MoeOffloadField", () => {
     expect(markup).not.toContain("in system RAM.");
   });
 
-  it("shows a chosen count and none", () => {
-    const chosen = renderToStaticMarkup(<MoeOffloadField offload={OFFLOAD} modelRef="m" value={20} onChange={() => undefined} />);
+  it("shows a chosen count and none when the card holds them", () => {
+    const roomy = { ...OFFLOAD, autoCpuLayers: 0 };
+    const chosen = renderToStaticMarkup(<MoeOffloadField offload={roomy} modelRef="m" value={20} onChange={() => undefined} />);
     expect(chosen).toContain("20 of 40 layers");
-    const none = renderToStaticMarkup(<MoeOffloadField offload={OFFLOAD} modelRef="m" value={0} onChange={() => undefined} />);
+    const none = renderToStaticMarkup(<MoeOffloadField offload={roomy} modelRef="m" value={0} onChange={() => undefined} />);
     expect(none).toContain("None, all on the GPU");
+  });
+
+  it("does not promise None when llama.cpp's fit will move experts anyway", () => {
+    const tight = { ...OFFLOAD, autoCpuLayers: 2 };
+    const none = (fitEnabled: boolean) => renderToStaticMarkup(
+      <MoeOffloadField offload={tight} modelRef="m" value={0} fitEnabled={fitEnabled} onChange={() => undefined} />,
+    );
+    expect(none(true)).toContain("None asked: llama.cpp will move about 2 of 40");
+    expect(none(true)).not.toContain("None, all on the GPU");
+    expect(none(false)).toContain("None, all on the GPU (may not fit now)");
+    const one = renderToStaticMarkup(<MoeOffloadField offload={tight} modelRef="m" value={1} onChange={() => undefined} />);
+    expect(one).toContain("1 asked: llama.cpp will move about 2 of 40");
+    const enough = renderToStaticMarkup(<MoeOffloadField offload={tight} modelRef="m" value={20} onChange={() => undefined} />);
+    expect(enough).toContain("20 of 40 layers");
   });
 });

@@ -666,7 +666,8 @@
       "confirmShared": "{count, plural, one {# weiteres Modell nutzt} other {# weitere Modelle nutzen}} denselben Download und {count, plural, one {wird} other {werden}} ebenfalls entfernt:",
       "confirmSharedMore": "und {count} weitere",
       "confirmTarget": "Dadurch wird {target} von der Festplatte entfernt. Das lässt sich nicht rückgängig machen.",
-      "confirmTitle": "Dateien von „{name}“ löschen?"
+      "confirmTitle": "Dateien von „{name}“ löschen?",
+      "confirmDialogTitle": null
     },
     "detail": {
       "engine": "Engine",

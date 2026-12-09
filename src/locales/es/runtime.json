@@ -145,7 +145,8 @@
     "tightFit": "Cabe ajustado",
     "contextMayNotFit": "El contexto completo puede no caber",
     "vramWontFit": "La caché no cabe en la GPU",
-    "cardWontFit": "Demasiado grande para la tarjeta"
+    "cardWontFit": "Demasiado grande para la tarjeta",
+    "notFreeNow": null
   },
   "cacheAdvice": {
     "modelExceedsRam": "Los pesos del modelo solos superan la RAM utilizable estimada. Elige un modelo más pequeño o una cuantización más agresiva.",
@@ -153,7 +154,8 @@
     "compressedTooBig": "El modelo puede cargarse, pero el caché de contexto seleccionado puede superar la RAM del sistema a medida que el hilo se llena. Reduce el contexto o reduce las capas FP16.",
     "vramNativeF16": "Una caché KV f16 nativa completa ocupa ~{cacheGb} GB con este contexto, más que los {vramGb} GB de VRAM de GPU disponibles. llama.cpp pasará a la RAM del sistema (transferencias PCIe lentas por token) o no podrá asignar memoria. Reduce el contexto, quita capas FP16 o elige el ahorro de memoria de TurboQuant para que la caché quepa en la VRAM.",
     "vramSelected": "La caché KV seleccionada ocupa ~{cacheGb} GB con este contexto, más que los {vramGb} GB de VRAM de GPU disponibles. llama.cpp pasará a la RAM del sistema (transferencias PCIe lentas por token) o no podrá asignar memoria. Reduce el contexto, quita capas FP16 o elige el ahorro de memoria de TurboQuant para que la caché quepa en la VRAM.",
-    "cardWontFit": "Este inicio necesita unos {needGb} GB en la tarjeta de {vramGb} GB. Reduce el contexto o elige una caché comprimida o una cuantización más pequeña."
+    "cardWontFit": "Este inicio necesita unos {needGb} GB en la tarjeta de {vramGb} GB. Reduce el contexto o elige una caché comprimida o una cuantización más pequeña.",
+    "notFreeNow": null
   },
   "splash": {
     "tooltip": null,
@@ -286,7 +288,11 @@
     "autoNow": "Automático ahora: unos {gpu} GB en la GPU, {ram} GB en la RAM del sistema.",
     "autoNoFit": "Automático ahora: no cabe en la tarjeta ni con todos los expertos en la RAM del sistema. Reduce el contexto o elige una cuantización más pequeña.",
     "aboutTitle": "Acerca de los expertos en la RAM del sistema",
-    "body": null
+    "body": null,
+    "noneMoved": null,
+    "layersMoved": null,
+    "noneMayFail": null,
+    "layersMayFail": null
   },
   "incompat": {
     "triattention": "TriAttention requiere el backend vLLM (Linux + CUDA).",

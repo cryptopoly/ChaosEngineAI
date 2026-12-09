@@ -227,7 +227,8 @@
     "startChat": "Iniciar chat",
     "loadForChat": "Cargar para chat",
     "loadForServer": "Cargar para servidor",
-    "loadAnyway": "¿Cargarlo de todos modos?"
+    "memoryTitle": null,
+    "loadAnywayButton": null
   },
   "serverTab": {
     "orphans": {
@@ -1588,7 +1589,9 @@
     "overFree": "Más de la memoria libre ahora mismo. Puede iniciarse, pero otras apps saldrán de la RAM y puede usar swap. Cerrar apps antes ayuda.",
     "overFreeCard": "Más de lo que la tarjeta tiene libre ahora. Con «Ajustar a memoria» activado arranca igualmente, con parte del modelo en la RAM del sistema o un contexto más corto, y responde más despacio. Ayuda descargar modelos de imagen, vídeo o audio, o cerrar apps que usen la GPU.",
     "inSystemRam": "Otros {value} GB se quedan en la RAM del sistema.",
-    "reclaim": "Libre incluye los {value} GB que libera el modelo de chat cargado al cargar este."
+    "reclaim": "Libre incluye los {value} GB que libera el modelo de chat cargado al cargar este.",
+    "embeddingsInRam": null,
+    "expertsInRam": null
   },
   "updater": {
     "noUpdatesMessage": "Tienes la última versión de ChaosEngineAI.",
@@ -1601,5 +1604,15 @@
   "modelActions": {
     "unloading": "Descargando el modelo de la memoria…",
     "deleting": "Eliminando el modelo…"
+  },
+  "appConfirm": {
+    "title": null,
+    "cancel": null,
+    "confirm": null,
+    "delete": null,
+    "remove": null,
+    "stop": null,
+    "move": null,
+    "reinstall": null
   }
 }

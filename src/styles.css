@@ -2699,6 +2699,25 @@ input[type="checkbox"]:disabled {
   z-index: 1000;
 }
 
+/* appConfirm: above every other dialog (a load is confirmed over the launch dialog), below the terms screen. */
+.app-confirm-overlay {
+  z-index: 900;
+}
+
+.app-confirm {
+  width: min(560px, 92vw);
+}
+
+.app-confirm__message {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.app-confirm .modal-footer {
+  justify-content: flex-end;
+}
+
 .terms-dialog {
   width: min(560px, 92vw);
 }

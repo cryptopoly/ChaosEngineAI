@@ -227,7 +227,8 @@
     "startChat": "Démarrer la discussion",
     "loadForChat": "Charger pour la discussion",
     "loadForServer": "Charger pour le serveur",
-    "loadAnyway": "Le charger quand même ?"
+    "memoryTitle": null,
+    "loadAnywayButton": null
   },
   "serverTab": {
     "orphans": {
@@ -1588,7 +1589,9 @@
     "overFree": "Plus que la mémoire libre actuellement. Le lancement est possible, mais d'autres applications seront sorties de la RAM et le système pourra utiliser le swap. Fermer d'abord des applications aide.",
     "overFreeCard": "Plus que ce que la carte a de libre maintenant. Avec « Tenir en mémoire » activé, il démarre quand même, avec une partie du modèle dans la RAM système ou un contexte plus court, et répond plus lentement. Décharger les modèles d'image, de vidéo ou d'audio, ou fermer les apps qui utilisent le GPU, aide.",
     "inSystemRam": "{value} Go de plus restent en mémoire système.",
-    "reclaim": "Libre inclut les {value} Go que le modèle de chat chargé libère au chargement de celui-ci."
+    "reclaim": "Libre inclut les {value} Go que le modèle de chat chargé libère au chargement de celui-ci.",
+    "embeddingsInRam": null,
+    "expertsInRam": null
   },
   "updater": {
     "noUpdatesMessage": "Vous utilisez la dernière version de ChaosEngineAI.",
@@ -1601,5 +1604,15 @@
   "modelActions": {
     "unloading": "Déchargement du modèle…",
     "deleting": "Suppression du modèle…"
+  },
+  "appConfirm": {
+    "title": null,
+    "cancel": null,
+    "confirm": null,
+    "delete": null,
+    "remove": null,
+    "stop": null,
+    "move": null,
+    "reinstall": null
   }
 }

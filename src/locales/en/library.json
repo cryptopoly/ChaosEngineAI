@@ -666,7 +666,8 @@
       "confirmShared": "{count, plural, one {# other model uses} other {# other models use}} the same download and will be removed too:",
       "confirmSharedMore": "and {count} more",
       "confirmTarget": "This removes {target} from disk. It cannot be undone.",
-      "confirmTitle": "Delete the files of \"{name}\"?"
+      "confirmTitle": "Delete the files of \"{name}\"?",
+      "confirmDialogTitle": "Delete model files"
     },
     "detail": {
       "engine": "Engine",

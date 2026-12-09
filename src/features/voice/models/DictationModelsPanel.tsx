@@ -18,6 +18,7 @@ import { describeVoiceError, type VoiceErrorView } from "../voiceErrorText";
 import { sttLanguageMode, sttLanguageModeText } from "../voiceLanguages";
 import { VoiceErrorLine } from "./VoiceErrorLine";
 import { gpuDefaultPending, licenceLabel, licenceUrl, recommendedSttModel, sttDeleteConfirmText, sttFitText, sttGuideText } from "./voiceModelsLogic";
+import { appConfirmAction } from "../../../utils/appConfirm";
 
 type TF = (key: string, options?: Record<string, unknown>) => string;
 
@@ -191,7 +192,7 @@ function useDelete(key: string, name: string, sizeGb: number, onChanged: () => v
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<VoiceErrorView | null>(null);
   const remove = async () => {
-    if (!window.confirm(sttDeleteConfirmText(name, sizeGb, tf))) return;
+    if (!(await appConfirmAction(sttDeleteConfirmText(name, sizeGb, tf), "delete"))) return;
     setError(null);
     setDeleting(true);
     try {

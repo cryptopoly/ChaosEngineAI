@@ -59,6 +59,7 @@ import {
   withUnsupportedFit,
   voiceSortOptions,
 } from "./voiceModelsLogic";
+import { appConfirmAction } from "../../../utils/appConfirm";
 
 
 // i18n-extract: voice.models.makes.quick
@@ -238,7 +239,7 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
     setError(null);
     try {
       const plan = await getSpeechModelDeletePlan(entry.deleteTarget);
-      if (!window.confirm(speechDeleteConfirmText(plan, entry.sizeGb, tf))) return;
+      if (!(await appConfirmAction(speechDeleteConfirmText(plan, entry.sizeGb, tf), "delete"))) return;
       setBusyKey(entry.id);
       await catalog.remove(entry.deleteTarget);
     } catch (err) {

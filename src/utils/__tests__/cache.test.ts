@@ -6,6 +6,7 @@ import {
   detectBitsPerWeight,
   compareOptionalNumber,
   getCacheFitStatus,
+  usableCardGb,
   previewModelControls,
   samePreviewModel,
 } from "../cache";
@@ -141,6 +142,38 @@ describe("getCacheFitStatus()", () => {
     expect(getCacheFitStatus(2, 30, 64, 0, 24, 22).label).toBe("Tight fit");
     // A file larger than the card still fits when its embeddings or experts stay in system RAM.
     expect(getCacheFitStatus(0.2, 36, 64, 0, 24, 18).label).toBe("Fits easily");
+  });
+});
+
+describe("the card fit rule, shared with the pre-load memory check", () => {
+  // The owner's case: Qwen4-35B-A3B at q8_0 32K with speculative decoding and every expert on the GPU, 22.4 GB on a
+  // 24 GB RTX 4090 with 23.0 GB free. The whole-card rule said "Tight fit" while the check warned before loading.
+  const memory = { kind: "vram", freeGb: 23.0, reclaimableGb: 0 };
+
+  it("is free memory plus what a loaded chat model gives back, less llama.cpp's 1 GB", () => {
+    expect(usableCardGb({ memory })).toBeCloseTo(22.0);
+    expect(usableCardGb({ memory: { ...memory, freeGb: 18.0, reclaimableGb: 5.7 } })).toBeCloseTo(22.7);
+    expect(usableCardGb({ memory: { kind: "vram", freeGb: null }, moeOffload: { freeGpuGb: 22.7 } })).toBeCloseTo(21.7);
+    expect(usableCardGb({ memory: { kind: "vram", freeGb: null } })).toBeNull();
+    expect(usableCardGb({ memory: { kind: "metal", freeGb: null } })).toBeNull();
+  });
+
+  it("says it will not fit in the free memory now over the usable figure, with the numbers", () => {
+    const status = getCacheFitStatus(0.5, 33.5, 64, 8, 24, 22.4, 22.0);
+    expect(status.label).toBe("Won't fit in free memory now");
+    expect(status.className).toBe("warning");
+    expect(status.advice).toContain("about 22.4 GB on the card, and 22.0 GB is usable now");
+    expect(status.advice).toContain("1.0 GB llama.cpp keeps spare");
+  });
+
+  it("is tight from 85 % of the usable figure and fits easily below, as the check's verdict", () => {
+    expect(getCacheFitStatus(0.5, 33.5, 64, 8, 24, 21.0, 22.0).label).toBe("Tight fit");
+    expect(getCacheFitStatus(0.5, 33.5, 64, 8, 24, 18.6, 22.0).label).toBe("Fits easily");
+  });
+
+  it("keeps Too big for the card over the whole card, and the whole-card rule when free is unknown", () => {
+    expect(getCacheFitStatus(0.5, 40, 64, 8, 24, 31.5, 22.0).label).toBe("Too big for the card");
+    expect(getCacheFitStatus(0.5, 33.5, 64, 8, 24, 22.4, null).label).toBe("Tight fit");
   });
 });
 

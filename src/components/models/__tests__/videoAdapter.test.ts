@@ -226,16 +226,16 @@ describe("videoDeleteConfirmEntry", () => {
     expect(videoDeleteConfirmEntry(base, "Wan-AI/Wan2.1-T2V-14B-Diffusers", users).localPath).toBe(base.localPath);
   });
 
-  it("asks before deleting and deletes nothing on a no", () => {
+  it("asks before deleting and deletes nothing on a no", async () => {
     const entries = wanEntries();
     const users = buildVideoRepoUsers(entries);
     const base = byId(entries, "Wan-AI/Wan2.1-T2V-14B-Diffusers");
     const onDelete = vi.fn();
     const confirm = vi.fn((_message: string) => false);
-    expect(confirmAndDelete(videoDeleteConfirmEntry(base, base.deleteTarget, users), onDelete, confirm)).toBe(false);
+    expect(await confirmAndDelete(videoDeleteConfirmEntry(base, base.deleteTarget, users), onDelete, confirm)).toBe(false);
     expect(confirm.mock.calls[0][0]).toContain("3 other models use the same download");
     expect(onDelete).not.toHaveBeenCalled();
-    confirmAndDelete(videoDeleteConfirmEntry(base, base.deleteTarget, users), onDelete, () => true);
+    await confirmAndDelete(videoDeleteConfirmEntry(base, base.deleteTarget, users), onDelete, () => true);
     expect(onDelete).toHaveBeenCalledWith("Wan-AI/Wan2.1-T2V-14B-Diffusers");
   });
 });

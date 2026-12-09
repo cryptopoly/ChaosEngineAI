@@ -7,6 +7,7 @@ import {
   type CudaTorchInstallResult,
   type InstallResult,
 } from "../../api";
+import { appConfirmAction } from "../../utils/appConfirm";
 
 // The recovery buttons at the foot of Settings > Diagnostics: reinstall
 // mlx-video (Apple Silicon), reinstall CUDA torch (Windows / Linux) and
@@ -40,11 +41,12 @@ export function DiagnosticsRecoveryActions({
 
   async function handleInstallCuda() {
     if (cudaBusy) return;
-    const confirmed = window.confirm(
+    const confirmed = await appConfirmAction(
       t("panel.cuda.confirm", {
         defaultValue:
           "Reinstall CUDA torch into the extras directory? This downloads ~2 GB, takes 1-5 minutes, and replaces any stale or CPU-only torch currently installed. Use this when the GPU is detected but torch imports stuck as CPU.",
       }),
+      "reinstall",
     );
     if (!confirmed) return;
     setCudaBusy(true);
@@ -72,11 +74,12 @@ export function DiagnosticsRecoveryActions({
 
   async function handleInstallMlxVideo() {
     if (mlxVideoBusy) return;
-    const confirmed = window.confirm(
+    const confirmed = await appConfirmAction(
       t("panel.mlxVideo.confirm", {
         defaultValue:
           "Reinstall mlx-video from the Blaizzy/mlx-video git source? This pulls the package fresh from GitHub (replaces any stale or PyPI-shadow install) and takes 1-2 minutes. Use this on Apple Silicon to enable LTX-2 native generation, or after a failed install left the package partially staged.",
       }),
+      "reinstall",
     );
     if (!confirmed) return;
     setMlxVideoBusy(true);
@@ -98,11 +101,12 @@ export function DiagnosticsRecoveryActions({
 
   async function handleReextract() {
     if (reextractBusy) return;
-    const confirmed = window.confirm(
+    const confirmed = await appConfirmAction(
       t("panel.reextract.confirm", {
         defaultValue:
           "Delete the cached embedded runtime extraction? The backend will re-extract from scratch on the next restart. Use this when the runtime tree looks corrupted (rare — usually after a crashed install).",
       }),
+      "delete",
     );
     if (!confirmed) return;
     setReextractBusy(true);

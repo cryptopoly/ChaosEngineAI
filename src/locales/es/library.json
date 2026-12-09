@@ -666,7 +666,8 @@
       "confirmShared": "{count, plural, one {# modelo más usa} other {# modelos más usan}} la misma descarga y {count, plural, one {se eliminará} other {se eliminarán}} también:",
       "confirmSharedMore": "y {count} más",
       "confirmTarget": "Esto elimina {target} del disco. No se puede deshacer.",
-      "confirmTitle": "¿Eliminar los archivos de «{name}»?"
+      "confirmTitle": "¿Eliminar los archivos de «{name}»?",
+      "confirmDialogTitle": null
     },
     "detail": {
       "engine": "Motor",

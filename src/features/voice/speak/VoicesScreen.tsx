@@ -25,6 +25,7 @@ import type { VoiceCatalog } from "./useVoiceCatalog";
 import { canPlaySample, useVoiceSample } from "./useVoiceSample";
 import { SampleIcon } from "./VoiceCard";
 import { voiceAbout, voiceKindLabel } from "./VoiceRow";
+import { appConfirmAction } from "../../../utils/appConfirm";
 
 const FILTERS: VoiceFilter[] = ["all", "natural", "quick", "cloned", "designed"];
 const FILTER_LABELS: Record<VoiceFilter, string> = {
@@ -119,7 +120,7 @@ export function VoicesScreen({ catalog, speakVoiceId, onUseInSpeak, onDesign, on
       defaultValue: "Delete the voice \"{name}\"? Its sample and permission record are deleted too. This cannot be undone.",
       name: voice.name,
     });
-    if (!window.confirm(ask)) return;
+    if (!(await appConfirmAction(ask, "delete"))) return;
     try {
       await deleteClonedVoice(voice.id.replace(/^clone:/, ""));
       await catalog.refresh();

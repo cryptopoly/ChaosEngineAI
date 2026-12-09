@@ -666,7 +666,8 @@
       "confirmShared": "{count, plural, other {lI'lu'ta'bogh rap lo' # latlh yab}}, 'ej Qaw'lu' je:",
       "confirmSharedMore": "'ej {count} latlh",
       "confirmTarget": "polmeH Daqvo' {target} teqlu'. choHHa'laHbe'lu'.",
-      "confirmTitle": "\"{name}\" nav DaQaw''a'?"
+      "confirmTitle": "\"{name}\" nav DaQaw''a'?",
+      "confirmDialogTitle": null
     },
     "detail": {
       "engine": "jonta'",

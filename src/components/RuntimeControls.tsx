@@ -461,6 +461,7 @@ export function RuntimeControls({
           compact={compact}
           fitCacheGb={tensorfoldRuns ? tensorfoldCacheGb : undefined}
           moeCpuLayers={showMoeOffload && selectedModelRef ? moeCpuLayersForLoad(settings, selectedModelRef) : null}
+          fitEnabled={settings.fitModelInMemory}
         />
       ) : null}
       {showPreview && tensorfoldRuns ? (

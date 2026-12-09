@@ -43,9 +43,12 @@ export function MoeOffloadField(props: {
   modelRef: string;
   value: number | null;
   onChange: (layers: number | null) => void;
+  /** Fit in memory (default on): llama.cpp then moves experts a picked count leaves over, so the label says so. */
+  fitEnabled?: boolean;
 }) {
   const { t } = useTranslation("runtime");
   const { offload } = props;
+  const fitEnabled = props.fitEnabled ?? true;
   const total = offload.blocks;
   const current = props.value === null ? AUTO : Math.min(props.value, total);
   const half = Math.round(total / 2);
@@ -67,6 +70,20 @@ export function MoeOffloadField(props: {
       return offload.autoCpuLayers
         ? t("moeOffload.autoWithCount", { count: offload.autoCpuLayers, total, defaultValue: "Automatic (about {count} of {total} layers)" })
         : t("moeOffload.auto", { defaultValue: "Automatic" });
+    }
+    // A picked count that leaves more on the card than it has free: with Fit in memory on, llama.cpp moves more
+    // experts when it loads ("None, all on the GPU" still loaded Qwen4 with 2 of 40 in RAM); with it off the load
+    // tries to put it all on the card and may fail. Say so instead of promising the count.
+    const needed = offload.autoCpuLayers;
+    if (needed != null && needed > value) {
+      if (fitEnabled) {
+        return value === 0
+          ? t("moeOffload.noneMoved", { count: needed, total, defaultValue: "None asked: llama.cpp will move about {count} of {total}" })
+          : t("moeOffload.layersMoved", { asked: value, count: needed, total, defaultValue: "{asked} asked: llama.cpp will move about {count} of {total}" });
+      }
+      return value === 0
+        ? t("moeOffload.noneMayFail", { defaultValue: "None, all on the GPU (may not fit now)" })
+        : t("moeOffload.layersMayFail", { count: value, total, defaultValue: "{count} of {total} layers (may not fit now)" });
     }
     if (value === 0) return t("moeOffload.none", { defaultValue: "None, all on the GPU" });
     return t("moeOffload.layers", { count: value, total, defaultValue: "{count} of {total} layers" });

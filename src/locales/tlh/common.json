@@ -227,7 +227,8 @@
     "startChat": "ja'chuq yItagh",
     "loadForChat": "ja'chuqvaD yIchu'",
     "loadForServer": "jabwI'vaD yIchu'",
-    "loadAnyway": null
+    "memoryTitle": null,
+    "loadAnywayButton": null
   },
   "serverTab": {
     "orphans": {
@@ -1588,7 +1589,9 @@
     "overFree": null,
     "overFreeCard": null,
     "inSystemRam": null,
-    "reclaim": null
+    "reclaim": null,
+    "embeddingsInRam": null,
+    "expertsInRam": null
   },
   "updater": {
     "noUpdatesMessage": null,
@@ -1601,5 +1604,15 @@
   "modelActions": {
     "unloading": null,
     "deleting": null
+  },
+  "appConfirm": {
+    "title": null,
+    "cancel": null,
+    "confirm": null,
+    "delete": null,
+    "remove": null,
+    "stop": null,
+    "move": null,
+    "reinstall": null
   }
 }

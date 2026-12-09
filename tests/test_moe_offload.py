@@ -263,12 +263,13 @@ class EngineArgumentTests(unittest.TestCase):
 
 
 class MemoryCheckTests(unittest.TestCase):
-    def _verdict(self, *, free_gpu, free_ram, moe_cpu_layers=None):
+    def _verdict(self, *, free_gpu, free_ram, moe_cpu_layers=None, fit=True, layout=None, reclaimable_gpu=0.0):
         from backend_service.routes.cache import _memory_verdict
 
         return _memory_verdict(
             weights_gb=20.5, cache_gb=QWEN_CACHE_8K / GIB, context_tokens=8192, free_gb=free_ram, reclaimable_gb=0.0,
-            free_gpu_gb=free_gpu, layout=qwen36_layout(), arch_source="gguf", moe_cpu_layers=moe_cpu_layers,
+            free_gpu_gb=free_gpu, layout=layout or qwen36_layout(), arch_source="gguf", moe_cpu_layers=moe_cpu_layers,
+            fit_enabled=fit, reclaimable_gpu_gb=reclaimable_gpu,
         )
 
     def test_a_chosen_expert_count_is_judged_as_chosen(self):
@@ -277,14 +278,70 @@ class MemoryCheckTests(unittest.TestCase):
         self.assertEqual(picked["moeOffload"]["cpuMoeLayers"], 30)
         self.assertLess(picked["neededGb"], auto["neededGb"])
         self.assertGreater(picked["hostGb"], auto["hostGb"])
-        # Too few experts moved for the card: the load keeps the count, so the check warns instead of moving more.
+        # Too few experts moved for the card: with Fit in memory on, llama.cpp's --fit moves more when it loads, so
+        # the check warns with what that load will do (Automatic's count), not the picked one.
+        auto_layers = auto["moeOffload"]["cpuMoeLayers"]
         few = self._verdict(free_gpu=12.0, free_ram=40.0, moe_cpu_layers=2)
         self.assertEqual(few["verdict"], "may_not_fit")
-        self.assertEqual(few["moeOffload"]["cpuMoeLayers"], 2)
-        # Zero keeps every expert on the card.
-        none_moved = self._verdict(free_gpu=12.0, free_ram=40.0, moe_cpu_layers=0)
-        self.assertEqual(none_moved["verdict"], "may_not_fit")
-        self.assertNotIn("moeOffload", none_moved)
+        self.assertEqual(few["fitMovesExperts"], auto_layers)
+        self.assertEqual(few["moeOffload"]["cpuMoeLayers"], auto_layers)
+        self.assertIn(f"about {auto_layers} of 40 layers", few["message"])
+        # With Fit in memory off nothing moves them: the picked count stands and the load may fail.
+        few_off = self._verdict(free_gpu=12.0, free_ram=40.0, moe_cpu_layers=2, fit=False)
+        self.assertEqual(few_off["moeOffload"]["cpuMoeLayers"], 2)
+        self.assertNotIn("fitMovesExperts", few_off)
+        self.assertIn("may fail", few_off["message"])
+        none_off = self._verdict(free_gpu=12.0, free_ram=40.0, moe_cpu_layers=0, fit=False)
+        self.assertEqual(none_off["verdict"], "may_not_fit")
+        self.assertNotIn("moeOffload", none_off)
+
+    def test_none_on_a_moe_over_the_usable_card_says_what_llama_cpp_will_move(self):
+        # The owner's case in proportion: every expert on the GPU needs a little more than the free memory less
+        # llama.cpp's 1 GB margin, though less than the free memory itself.
+        need_all = self._verdict(free_gpu=40.0, free_ram=40.0, moe_cpu_layers=0)["neededGb"]
+        free = need_all + 0.6  # usable = need - 0.4
+        none = self._verdict(free_gpu=free, free_ram=40.0, moe_cpu_layers=0)
+        self.assertEqual(none["verdict"], "may_not_fit")
+        self.assertEqual(none["fitMovesExperts"], 1)
+        message = none["message"]
+        self.assertIn('Experts in system RAM is set to "None, all on the GPU"', message)
+        self.assertIn("llama.cpp will move the experts of about 1 of 40 layers to system RAM", message)
+        self.assertIn("only a few percent slower", message)
+        self.assertNotIn("several times slower", message)
+        # One decimal, and the usable figure said plainly: 22.4 against 22.0 read "22 vs 23" with whole numbers.
+        self.assertIn(f"about {none['neededGb']:.1f} GB of card memory", message)
+        self.assertIn(f"The card has {free:.1f} GB free now; llama.cpp keeps 1.0 GB of that spare, so {free - 1:.1f} GB is usable.", message)
+        # No drafter in this layout, so it does not advise turning speculative decoding off.
+        self.assertNotIn("speculative", message)
+
+    def test_the_message_names_the_drafter_and_a_loaded_model_s_memory(self):
+        from dataclasses import replace
+
+        layout = replace(qwen36_layout(), draft_bytes=int(1.1 * GIB))
+        need_all = self._verdict(free_gpu=40.0, free_ram=40.0, moe_cpu_layers=0, layout=layout)["neededGb"]
+        none = self._verdict(free_gpu=need_all - 3.0, free_ram=40.0, moe_cpu_layers=0, layout=layout, reclaimable_gpu=2.4)
+        self.assertIn("turn off speculative decoding (its drafter takes about 1.1 GB)", none["message"])
+        self.assertIn("counting 2.4 GB a loaded chat model gives back", none["message"])
+
+    def test_a_large_expert_spill_is_called_noticeably_slower_not_several_times(self):
+        none = self._verdict(free_gpu=12.0, free_ram=40.0, moe_cpu_layers=0)
+        self.assertGreaterEqual(none["fitMovesExperts"] / 40, 0.25)
+        self.assertIn("noticeably slower", none["message"])
+        self.assertNotIn("several times", none["message"])
+
+    def test_automatic_moves_experts_on_its_own_without_a_warning(self):
+        auto = self._verdict(free_gpu=12.0, free_ram=40.0)
+        self.assertEqual(auto["verdict"], "tight")
+        self.assertIsNone(auto["message"])
+        self.assertNotIn("fitMovesExperts", auto)
+
+    def test_a_dense_model_that_spills_still_says_several_times_slower_with_decimals(self):
+        dense = GgufLayout(total_bytes=20 * GIB, gpu_bytes=20 * GIB, host_bytes=0, vocab=1000, tied_output=False)
+        result = self._verdict(free_gpu=20.0, free_ram=40.0, moe_cpu_layers=0, layout=dense)
+        self.assertEqual(result["verdict"], "may_not_fit")
+        self.assertIn("several times slower", result["message"])
+        self.assertRegex(result["message"], r"needs about \d+\.\d GB of GPU memory")
+        self.assertIn("so 19.0 GB is usable", result["message"])
 
     def test_a_moe_that_does_not_fit_the_card_loads_with_offload_instead_of_a_warning(self):
         result = self._verdict(free_gpu=12.0, free_ram=40.0)

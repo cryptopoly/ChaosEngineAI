@@ -700,6 +700,8 @@ def phase_0(cap: Capability) -> PhaseResult:
         ("launch defaults: 32K context, Vision off", lambda: _launch_settings.defaults(sys.modules[__name__])),
         ("TurboQuant card: CPU-only build flagged when llama-server-turbo lists no GPU",
          lambda: _launch_settings.turbo_cpu_only(sys.modules[__name__])),
+        ("launch preview and memory check agree on a mixture of experts with None",
+         lambda: _launch_settings.memory_check_agrees(sys.modules[__name__])),
     ]:
         phase.checks.append(_check(name, fn))
     phase.status = "fail" if any(c.status == "fail" for c in phase.checks) else "pass"

@@ -145,7 +145,8 @@
     "tightFit": "緊湊適配",
     "contextMayNotFit": "完整上下文可能不適配",
     "vramWontFit": "快取無法適配 GPU",
-    "cardWontFit": "超出顯示卡容量"
+    "cardWontFit": "超出顯示卡容量",
+    "notFreeNow": null
   },
   "cacheAdvice": {
     "modelExceedsRam": "僅模型權重就超出預估可用記憶體。請選擇更小的模型或更積極的量化。",
@@ -153,7 +154,8 @@
     "compressedTooBig": "模型可以載入,但所選上下文快取可能在執行緒填充時超出系統記憶體。降低上下文或減少 FP16 層數。",
     "vramNativeF16": "此上下文下完整的原生 f16 KV 快取約為 {cacheGb} GB，超過了可用的 {vramGb} GB GPU VRAM。llama.cpp 會溢出到系統記憶體（每個 token 都要經過緩慢的 PCIe 傳輸）或配置失敗。請降低上下文、減少 FP16 層數，或選擇 TurboQuant 節省記憶體方案，讓快取放進 VRAM。",
     "vramSelected": "所選的 KV 快取在此上下文下約為 {cacheGb} GB，超過了可用的 {vramGb} GB GPU VRAM。llama.cpp 會溢出到系統記憶體（每個 token 都要經過緩慢的 PCIe 傳輸）或配置失敗。請降低上下文、減少 FP16 層數，或選擇 TurboQuant 節省記憶體方案，讓快取放進 VRAM。",
-    "cardWontFit": "這次啟動需要在 {vramGb} GB 顯示卡上佔用約 {needGb} GB。請降低上下文，或選擇壓縮快取或更小的量化。"
+    "cardWontFit": "這次啟動需要在 {vramGb} GB 顯示卡上佔用約 {needGb} GB。請降低上下文，或選擇壓縮快取或更小的量化。",
+    "notFreeNow": null
   },
   "splash": {
     "tooltip": null,
@@ -286,7 +288,11 @@
     "autoNow": "目前自動設定：GPU 上約 {gpu} GB，系統記憶體中 {ram} GB。",
     "autoNoFit": "目前自動設定：即使所有專家都放在系統記憶體中，顯示卡也放不下。請降低上下文或選擇更小的量化。",
     "aboutTitle": "關於系統記憶體中的專家",
-    "body": null
+    "body": null,
+    "noneMoved": null,
+    "layersMoved": null,
+    "noneMayFail": null,
+    "layersMayFail": null
   },
   "incompat": {
     "triattention": "TriAttention 需要 vLLM 後端（Linux + CUDA）。",

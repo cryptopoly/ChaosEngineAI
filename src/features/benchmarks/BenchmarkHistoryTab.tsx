@@ -6,6 +6,7 @@ import { BenchmarkScatter } from "../../components/BenchmarkScatter";
 import type { BenchmarkResult } from "../../types";
 import { number } from "../../utils";
 import { accuracyComparable, benchmarkRunsToCsv, taskScoringMethod } from "../../utils/benchmarkCompare";
+import { appConfirmAction } from "../../utils/appConfirm";
 
 export interface BenchmarkHistoryTabProps {
   benchmarks: BenchmarkResult[];
@@ -343,7 +344,7 @@ export function BenchmarkHistoryTab({
                         label: effectiveSelected.label,
                         defaultValue: "Delete the saved run \"{label}\"? This cannot be undone.",
                       });
-                      if (window.confirm(question)) onDeleteBenchmark(effectiveSelected.id);
+                      void appConfirmAction(question, "delete").then((yes) => { if (yes) onDeleteBenchmark(effectiveSelected.id); });
                     }}
                   >
                     {t("benchmarkHistory.deleteRun", { defaultValue: "Delete run" })}

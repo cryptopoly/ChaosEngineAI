@@ -666,7 +666,8 @@
       "confirmShared": "Ту же загрузку используют ещё {count, plural, one {# модель} few {# модели} many {# моделей} other {# модели}} — {count, plural, =1 {она будет удалена} other {они будут удалены}} тоже:",
       "confirmSharedMore": "и ещё {count}",
       "confirmTarget": "Это удалит {target} с диска. Отменить это действие нельзя.",
-      "confirmTitle": "Удалить файлы «{name}»?"
+      "confirmTitle": "Удалить файлы «{name}»?",
+      "confirmDialogTitle": null
     },
     "detail": {
       "engine": "Движок",

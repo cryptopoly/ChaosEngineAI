@@ -13,7 +13,7 @@ import { Disclosure } from "./Disclosure";
 import { LlamaCudaNotice } from "./LlamaCudaNotice";
 import { cardSplitFor, moeCpuLayersForLoad } from "./MoeOffloadField";
 import { LAUNCH_SETTING_KEYS, cacheLabel, contextLabel, launchDefaultsFor, launchSettingsChanged } from "./launchSettingsSummary";
-import { getCacheFitStatus } from "../utils/cache";
+import { getCacheFitStatus, usableCardGb } from "../utils/cache";
 import { backdropDismiss } from "../utils/backdropDismiss";
 import "./modelLaunchModal.css";
 import { tensorfoldLaunchInfoFor, type TensorfoldLaunchControls } from "./tensorfoldSupport";
@@ -223,7 +223,7 @@ export function ModelLaunchModal({
     selectedOption && !tensorfoldLaunch
       ? getCacheFitStatus(
         preview.optimizedCacheGb, selectedOption.sizeGb ?? preview.diskSizeGb, totalMemoryGb, preview.bits, gpuVramTotalGb,
-        cardSplitFor(preview, moeLayers)?.gpuGb,
+        cardSplitFor(preview, moeLayers)?.gpuGb, cardSplitFor(preview, moeLayers) ? usableCardGb(preview) : null,
       ).label
       : null,
   ].filter(Boolean).join(" · ");

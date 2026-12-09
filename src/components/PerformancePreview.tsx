@@ -3,7 +3,7 @@ import type { PreviewMetrics } from "../types";
 import { MemoryBar } from "./MemoryBar";
 import { cardSplitFor } from "./MoeOffloadField";
 import { ProgressRow } from "./ProgressRow";
-import { getCacheFitStatus } from "../utils/cache";
+import { getCacheFitStatus, usableCardGb } from "../utils/cache";
 import { measuredSettingsParts, measuredSpeedState, offloadWarning } from "./performancePreviewNotes";
 import type { TFunction } from "i18next";
 import "./performancePreview.css";
@@ -27,6 +27,8 @@ interface PerformancePreviewProps {
   /** Blocks whose experts stay in system RAM for a mixture-of-experts GGUF on an NVIDIA card; null or omitted is
    * Automatic. The memory bar then shows the part on the card, not the whole file. */
   moeCpuLayers?: number | null;
+  /** The Fit in memory launch setting (default on): with it on, llama.cpp moves experts a picked count leaves over. */
+  fitEnabled?: boolean;
 }
 
 function fmt(value: number, digits = 1): string {
@@ -40,14 +42,20 @@ function getSpeedLabel(tokS: number, t: TFunction): { label: string; className: 
   return { label: t("performancePreview.speedVeryFast", { defaultValue: "Very fast" }), className: "perf-preview__speed-label--fast" };
 }
 
-export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, gpuVramTotalGb, compact, actualDiskSizeGb, fitCacheGb, moeCpuLayers = null }: PerformancePreviewProps) {
+export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, gpuVramTotalGb, compact, actualDiskSizeGb, fitCacheGb, moeCpuLayers = null, fitEnabled = true }: PerformancePreviewProps) {
   const { t } = useTranslation("common");
   const diskGb = actualDiskSizeGb ?? preview.diskSizeGb;
   const heldCacheGb = fitCacheGb ?? preview.optimizedCacheGb;
   // On an NVIDIA card a GGUF is judged by what llama.cpp holds on the card (its expert split for a mixture of
   // experts), not the whole file: input embeddings stay in system RAM and the compute buffer is added.
   const cardSplit = fitCacheGb == null ? cardSplitFor(preview, moeCpuLayers) : null;
-  const fitStatus = getCacheFitStatus(heldCacheGb, diskGb, totalMemoryGb, preview.bits, gpuVramTotalGb, cardSplit?.gpuGb);
+  const fitStatus = getCacheFitStatus(
+    heldCacheGb, diskGb, totalMemoryGb, preview.bits, gpuVramTotalGb, cardSplit?.gpuGb,
+    cardSplit ? usableCardGb(preview) : null,
+  );
+  // What llama.cpp always keeps in system RAM (input embeddings; Qwen4's 13 GB per-layer token table), apart from
+  // experts moved there, so the RAM line is not read as a spill.
+  const embeddingsGb = preview.moeOffload?.hostGb ?? preview.cardNeed?.hostGb;
   const cacheDelta = preview.baselineCacheGb - preview.optimizedCacheGb;
   const qualityDelta = preview.qualityPercent - 100;
   const cacheMax = Math.max(preview.baselineCacheGb, totalMemoryGb * 0.6, 1);
@@ -86,7 +94,7 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
       : measuredState === "unknown"
         ? t("performancePreview.measuredUnknown", { defaultValue: "measured, settings unknown" })
         : null;
-  const offload = fitCacheGb == null ? offloadWarning(preview, moeCpuLayers) : null;
+  const offload = fitCacheGb == null ? offloadWarning(preview, moeCpuLayers, fitEnabled) : null;
   const offloadText = offload == null
     ? null
     : offload.kind === "dense"
@@ -132,6 +140,7 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
         cacheGb={heldCacheGb}
         budget={preview.memory}
         hostGb={cardSplit?.ramGb}
+        embeddingsGb={cardSplit ? embeddingsGb : undefined}
         reclaimGb={reclaimGb}
       />
 

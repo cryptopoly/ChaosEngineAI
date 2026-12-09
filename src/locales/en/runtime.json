@@ -145,7 +145,8 @@
     "tightFit": "Tight fit",
     "contextMayNotFit": "Full context may not fit",
     "vramWontFit": "Cache won't fit GPU",
-    "cardWontFit": "Too big for the card"
+    "cardWontFit": "Too big for the card",
+    "notFreeNow": "Won't fit in free memory now"
   },
   "cacheAdvice": {
     "modelExceedsRam": "Model weights alone exceed estimated usable RAM. Pick a smaller model or a more aggressive quantisation.",
@@ -153,7 +154,8 @@
     "compressedTooBig": "The model can load, but the selected context cache may exceed system RAM as the thread fills. Lower context or reduce FP16 layers.",
     "vramNativeF16": "A full native f16 KV cache at this context is ~{cacheGb} GB, larger than the {vramGb} GB of GPU VRAM available. llama.cpp will spill to system RAM (slow PCIe transfers per token) or fail to allocate. Lower context, drop FP16 layers, or pick the TurboQuant memory saver so the cache fits in VRAM.",
     "vramSelected": "The selected KV cache at this context is ~{cacheGb} GB, larger than the {vramGb} GB of GPU VRAM available. llama.cpp will spill to system RAM (slow PCIe transfers per token) or fail to allocate. Lower context, drop FP16 layers, or pick the TurboQuant memory saver so the cache fits in VRAM.",
-    "cardWontFit": "This launch needs about {needGb} GB on the {vramGb} GB card. Lower the context, pick a compressed cache or a smaller quantisation."
+    "cardWontFit": "This launch needs about {needGb} GB on the {vramGb} GB card. Lower the context, pick a compressed cache or a smaller quantisation.",
+    "notFreeNow": "This launch needs about {needGb} GB on the card, and {usableGb} GB is usable now (free memory less the {marginGb} GB llama.cpp keeps spare). With Fit in memory on it still loads, with part of the model in system RAM. Lower the context, pick a smaller cache type, turn off speculative decoding, or close programs that use the GPU."
   },
   "splash": {
     "tooltip": "Splash: a Mac engine with DFlash 2 drafting and its own Metal kernels. With speculative decoding on, this GGUF loads on Splash instead of llama.cpp.",
@@ -286,7 +288,11 @@
     "autoNow": "Automatic now: about {gpu} GB on the GPU, {ram} GB in system RAM.",
     "autoNoFit": "Automatic now: this does not fit the card even with every expert in system RAM. Lower the context or pick a smaller quantisation.",
     "aboutTitle": "About experts in system RAM",
-    "body": "Automatic keeps everything on the GPU when it fits. When it does not, and Fit in memory is on, the engine moves experts to system RAM one layer at a time until the model fits; with Fit in memory off, ChaosEngineAI picks the count from the GPU's free memory. Replies get slower the more layers keep their experts in system RAM."
+    "body": "Automatic keeps everything on the GPU when it fits. When it does not, and Fit in memory is on, the engine moves experts to system RAM one layer at a time until the model fits; with Fit in memory off, ChaosEngineAI picks the count from the GPU's free memory. Replies get slower the more layers keep their experts in system RAM.",
+    "noneMoved": "None asked: llama.cpp will move about {count} of {total}",
+    "layersMoved": "{asked} asked: llama.cpp will move about {count} of {total}",
+    "noneMayFail": "None, all on the GPU (may not fit now)",
+    "layersMayFail": "{count} of {total} layers (may not fit now)"
   },
   "incompat": {
     "triattention": "TriAttention requires the vLLM backend (Linux + CUDA).",

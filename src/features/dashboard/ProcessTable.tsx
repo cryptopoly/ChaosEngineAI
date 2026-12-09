@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Disclosure } from "../../components/Disclosure";
 import { number } from "../../utils/format";
 import type { SystemStats } from "../../types";
+import { appConfirmAction } from "../../utils/appConfirm";
 
 type RunningProcess = SystemStats["runningLlmProcesses"][number];
 
@@ -81,9 +82,12 @@ export function ProcessTable({ processes, warmModelCount, onStopProcess, onStopI
                       defaultValue: "Not serving the loaded model. Stop it to free its memory.",
                     })}
                     onClick={() => {
-                      if (window.confirm(t("liveStats.processes.stopConfirm", { defaultValue: "Stop this process and free its memory?" }))) {
-                        void onStopProcess(process.pid);
-                      }
+                      void appConfirmAction(
+                        t("liveStats.processes.stopConfirm", { defaultValue: "Stop this process and free its memory?" }),
+                        "stop",
+                      ).then((yes) => {
+                        if (yes) void onStopProcess(process.pid);
+                      });
                     }}
                   >
                     {t("liveStats.processes.stop", { defaultValue: "Stop" })}

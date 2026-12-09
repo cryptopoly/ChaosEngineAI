@@ -99,7 +99,7 @@ export interface VideoModelsPageProps {
   onRevealPath: (path: string) => void;
   onRefreshLongLiveStatus: () => void;
   onInstallLongLive: () => Promise<InstallResult>;
-  /** Injectable for tests; defaults to ``window.confirm``. */
+  /** Injectable for tests; defaults to the app's own dialog (``confirmDeleteInApp``). */
   confirmDelete?: ConfirmFn;
   /** Reload the catalog after the territory statement is confirmed or withdrawn (D-76). */
   onTerritoryGateChanged?: () => void;
@@ -502,7 +502,7 @@ export function VideoModelsPage({
         onPause={rowActions.pause}
         onCancel={rowActions.cancel}
         onDeleteModel={() => {
-          confirmAndDelete(
+          void confirmAndDelete(
             videoDeleteConfirmEntry(entry, rowActions.deleteRepo, repoUsers),
             onDeleteVideoDownload,
             confirmDelete,

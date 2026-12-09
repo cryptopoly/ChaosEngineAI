@@ -376,6 +376,8 @@ export interface ModelMemoryCheck {
   cacheGb: number;
   archSource: string;
   message: string | null;
+  /** Expert layers llama.cpp's --fit will move to system RAM though a smaller count was picked. */
+  fitMovesExperts?: number;
 }
 
 /** Advisory load-time check: will this chat model fit in the memory that is
@@ -398,6 +400,8 @@ export async function checkModelMemory(options: {
   moeCpuLayers?: number | null;
   /** Vision on: the GGUF's projector loads on the card too. */
   vision?: boolean;
+  /** Fit in memory: with it off, llama.cpp moves nothing to system RAM on its own (default on). */
+  fit?: boolean;
 }): Promise<ModelMemoryCheck | null> {
   const search = new URLSearchParams({
     weights_gb: String(options.weightsGb),
@@ -415,6 +419,7 @@ export async function checkModelMemory(options: {
   if (options.modelRepo) search.set("model_repo", options.modelRepo);
   if (options.speculative) search.set("speculative", "true");
   if (options.vision) search.set("vision", "true");
+  if (options.fit === false) search.set("fit", "false");
   if (options.moeCpuLayers != null) search.set("moe_cpu_layers", String(options.moeCpuLayers));
   try {
     return await fetchJson<ModelMemoryCheck>(`/api/models/memory-check?${search.toString()}`, 15000);

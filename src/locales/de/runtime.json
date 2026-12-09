@@ -145,7 +145,8 @@
     "tightFit": "Knapp",
     "contextMayNotFit": "Voller Kontext passt evtl. nicht",
     "vramWontFit": "Cache passt nicht in die GPU",
-    "cardWontFit": "Zu groß für die Grafikkarte"
+    "cardWontFit": "Zu groß für die Grafikkarte",
+    "notFreeNow": null
   },
   "cacheAdvice": {
     "modelExceedsRam": "Modellgewichte allein überschreiten den geschätzten nutzbaren RAM. Wähle ein kleineres Modell oder eine aggressivere Quantisierung.",
@@ -153,7 +154,8 @@
     "compressedTooBig": "Das Modell kann laden, aber der gewählte Kontext-Cache kann den System-RAM überschreiten, sobald der Thread voll wird. Reduziere den Kontext oder verringere FP16-Schichten.",
     "vramNativeF16": "Ein vollständiger nativer f16-KV-Cache umfasst bei diesem Kontext ~{cacheGb} GB und ist damit größer als die verfügbaren {vramGb} GB GPU-VRAM. llama.cpp lagert dann in den Systemspeicher aus (langsame PCIe-Übertragungen pro Token) oder kann den Speicher nicht allozieren. Senke den Kontext, verzichte auf FP16-Schichten oder wähle den TurboQuant-Speicherspar-Modus, damit der Cache in den VRAM passt.",
     "vramSelected": "Der ausgewählte KV-Cache umfasst bei diesem Kontext ~{cacheGb} GB und ist damit größer als die verfügbaren {vramGb} GB GPU-VRAM. llama.cpp lagert dann in den Systemspeicher aus (langsame PCIe-Übertragungen pro Token) oder kann den Speicher nicht allozieren. Senke den Kontext, verzichte auf FP16-Schichten oder wähle den TurboQuant-Speicherspar-Modus, damit der Cache in den VRAM passt.",
-    "cardWontFit": "Dieser Start braucht etwa {needGb} GB auf der {vramGb}-GB-Grafikkarte. Verringern Sie den Kontext oder wählen Sie einen komprimierten Cache oder eine kleinere Quantisierung."
+    "cardWontFit": "Dieser Start braucht etwa {needGb} GB auf der {vramGb}-GB-Grafikkarte. Verringern Sie den Kontext oder wählen Sie einen komprimierten Cache oder eine kleinere Quantisierung.",
+    "notFreeNow": null
   },
   "splash": {
     "tooltip": null,
@@ -286,7 +288,11 @@
     "autoNow": "Automatisch aktuell: etwa {gpu} GB auf der GPU, {ram} GB im System-RAM.",
     "autoNoFit": "Automatisch aktuell: passt selbst mit allen Experten im System-RAM nicht auf die Karte. Verringere den Kontext oder wähle eine kleinere Quantisierung.",
     "aboutTitle": "Über Experten im System-RAM",
-    "body": null
+    "body": null,
+    "noneMoved": null,
+    "layersMoved": null,
+    "noneMayFail": null,
+    "layersMayFail": null
   },
   "incompat": {
     "triattention": "TriAttention benötigt das vLLM-Backend (Linux + CUDA).",

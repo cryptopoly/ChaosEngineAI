@@ -241,7 +241,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
         onPause={() => void music.pauseDownload(download?.repo ?? entry.downloadKey)}
         onCancel={() => void music.deleteDownload(entry.deleteTarget)}
         onDeleteModel={() => {
-          confirmAndDelete(entry, (repo) => void music.deleteDownload(repo));
+          void confirmAndDelete(entry, (repo) => void music.deleteDownload(repo));
         }}
         launch={{
           id: "studio",

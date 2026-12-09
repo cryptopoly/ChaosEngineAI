@@ -15,6 +15,7 @@ import { runtimeRemoveConfirmText } from "./models/voiceModelsLogic";
 import { VoiceSetupCard, laneDescription, type SetupCatalog } from "./setup/VoiceSetupCard";
 import type { VoicePackJob } from "./setup/voicePackJob";
 import { kokoroInstalled, runtimePartsSummary, voicePackMode } from "./voicePackState";
+import { appConfirmAction } from "../../utils/appConfirm";
 
 export { InstallLog, InstallProgress, useVoicePackJob, type VoicePackJob } from "./setup/voicePackJob";
 
@@ -122,7 +123,7 @@ export function VoiceRuntimePanel({
       });
 
   const removeRuntime = async () => {
-    if (!window.confirm(runtimeRemoveConfirmText(parts ? Number(parts.total) : null))) return;
+    if (!(await appConfirmAction(runtimeRemoveConfirmText(parts ? Number(parts.total) : null), "remove"))) return;
     pack.setError(null);
     setRemoving(true);
     try {

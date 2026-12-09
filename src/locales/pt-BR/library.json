@@ -666,7 +666,8 @@
       "confirmShared": "{count, plural, one {# outro modelo usa} other {# outros modelos usam}} o mesmo download e {count, plural, one {será excluído} other {serão excluídos}} também:",
       "confirmSharedMore": "e mais {count}",
       "confirmTarget": "Isso remove {target} do disco. Não é possível desfazer.",
-      "confirmTitle": "Excluir os arquivos de \"{name}\"?"
+      "confirmTitle": "Excluir os arquivos de \"{name}\"?",
+      "confirmDialogTitle": null
     },
     "detail": {
       "engine": "Motor",

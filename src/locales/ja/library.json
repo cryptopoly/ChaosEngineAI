@@ -666,7 +666,8 @@
       "confirmShared": "{count, plural, other {他の # 個のモデル}}が同じダウンロードを使用しており、一緒に削除されます:",
       "confirmSharedMore": "ほか {count} 件",
       "confirmTarget": "ディスクから {target} を削除します。この操作は元に戻せません。",
-      "confirmTitle": "「{name}」のファイルを削除しますか？"
+      "confirmTitle": "「{name}」のファイルを削除しますか？",
+      "confirmDialogTitle": null
     },
     "detail": {
       "engine": "エンジン",

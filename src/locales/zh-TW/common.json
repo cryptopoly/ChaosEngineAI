@@ -227,7 +227,8 @@
     "startChat": "開始對話",
     "loadForChat": "為對話載入",
     "loadForServer": "為伺服器載入",
-    "loadAnyway": "仍要載入嗎？"
+    "memoryTitle": null,
+    "loadAnywayButton": null
   },
   "serverTab": {
     "orphans": {
@@ -1588,7 +1589,9 @@
     "overFree": "超過了目前的可用記憶體。仍可啟動，但其他應用程式會被移出 RAM，可能會用到交換。建議先關閉一些應用程式。",
     "overFreeCard": "超過了顯示卡目前的可用記憶體。開啟「適配記憶體」後仍會啟動，但部分模型會放在系統記憶體中或縮短上下文，回覆也會變慢。卸載圖像、影片或音訊模型，或關閉使用 GPU 的應用程式會有幫助。",
     "inSystemRam": "另有 {value} GB 留在系統記憶體中。",
-    "reclaim": "可用空間包含載入此模型時，已載入的聊天模型釋放的 {value} GB。"
+    "reclaim": "可用空間包含載入此模型時，已載入的聊天模型釋放的 {value} GB。",
+    "embeddingsInRam": null,
+    "expertsInRam": null
   },
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",
@@ -1601,5 +1604,15 @@
   "modelActions": {
     "unloading": "正在卸載模型…",
     "deleting": "正在刪除模型…"
+  },
+  "appConfirm": {
+    "title": null,
+    "cancel": null,
+    "confirm": null,
+    "delete": null,
+    "remove": null,
+    "stop": null,
+    "move": null,
+    "reinstall": null
   }
 }

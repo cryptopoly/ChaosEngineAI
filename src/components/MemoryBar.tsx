@@ -11,6 +11,8 @@ interface MemoryBarProps {
   budget?: MemoryBudget | null;
   /** System RAM the launch holds besides the bar's pool (a mixture of experts' experts kept off the card). */
   hostGb?: number;
+  /** The part of ``hostGb`` that is input embeddings, which llama.cpp always keeps on the CPU; the rest is experts. */
+  embeddingsGb?: number;
   /** Memory the loaded chat model gives back on this load, already left out of ``usedNowGb``. */
   reclaimGb?: number;
 }
@@ -25,12 +27,33 @@ function limitLabel(kind: MemoryBudget["kind"] | undefined, t: (key: string, opt
   return t("memoryBar.limitRam", { defaultValue: "Usable RAM" });
 }
 
+/** The system-RAM line: embeddings named as such (Qwen4's 13.4 GB read as a spill), experts moved there apart. */
+function inSystemRam(
+  hostGb: number,
+  embeddingsGb: number | undefined,
+  t: (key: string, options: Record<string, unknown>) => string,
+): string {
+  if (embeddingsGb == null) return t("memoryBar.inSystemRam", { defaultValue: "{value} GB more stays in system RAM.", value: fmt(hostGb) });
+  const experts = hostGb - embeddingsGb;
+  const parts: string[] = [];
+  if (embeddingsGb >= 0.05) {
+    parts.push(t("memoryBar.embeddingsInRam", {
+      defaultValue: "{value} GB of embeddings stays in system RAM (llama.cpp always keeps these on the CPU).",
+      value: fmt(embeddingsGb),
+    }));
+  }
+  if (experts >= 0.05) {
+    parts.push(t("memoryBar.expertsInRam", { defaultValue: "{value} GB of experts waits in system RAM.", value: fmt(experts) }));
+  }
+  return parts.join(" ");
+}
+
 /**
  * One bar for the whole question "will this launch fit": what is in use now, then this model's weights, then its
  * cache at the chosen window, with a tick at the ceiling the engine must stay under. Three numbers sit under it, so
  * the bar never has to be decoded.
  */
-export function MemoryBar({ totalGb, usedNowGb, weightsGb, cacheGb, budget, hostGb, reclaimGb }: MemoryBarProps) {
+export function MemoryBar({ totalGb, usedNowGb, weightsGb, cacheGb, budget, hostGb, embeddingsGb, reclaimGb }: MemoryBarProps) {
   const { t } = useTranslation("common");
   if (!(totalGb > 0)) return null;
   const used = Math.max(0, Math.min(usedNowGb, totalGb));
@@ -67,9 +90,7 @@ export function MemoryBar({ totalGb, usedNowGb, weightsGb, cacheGb, budget, host
           defaultValue: "Needs {need} GB. {free} GB free now. {label} {limit} GB.",
           need: fmt(needGb), free: fmt(freeNowGb), label, limit: limit != null ? fmt(limit) : fmt(totalGb),
         })}
-        {hostGb && hostGb >= 0.05
-          ? ` ${t("memoryBar.inSystemRam", { defaultValue: "{value} GB more stays in system RAM.", value: fmt(hostGb) })}`
-          : null}
+        {hostGb && hostGb >= 0.05 ? ` ${inSystemRam(hostGb, embeddingsGb, t as never)}` : null}
         {reclaimGb && reclaimGb >= 0.05
           ? ` ${t("memoryBar.reclaim", {
               defaultValue: "Free includes the {value} GB the loaded chat model frees when this one loads.",

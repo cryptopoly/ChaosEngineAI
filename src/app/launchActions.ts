@@ -8,6 +8,7 @@ import { findLibraryItemForVariant, findVariantForReference } from "../utils";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { moeCpuLayersForLoad } from "../components/MoeOffloadField";
 import type { LoadModelPayload } from "./context";
+import { appConfirm } from "../utils/appConfirm";
 
 export type PendingLaunch = { action: "chat" | "server" | "thread"; preselectedKey?: string };
 
@@ -73,11 +74,13 @@ export async function performConfirmLaunch(selectedKey: string, deps: ConfirmLau
       speculative: launchSettings.speculativeDecoding,
       moeCpuLayers: moeCpuLayersForLoad(launchSettings, option.modelRef),
       vision: launchSettings.vision ?? false,
+      fit: launchSettings.fitModelInMemory,
     });
     if (check?.verdict === "may_not_fit" && check.message) {
-      const proceed = window.confirm(
-        `${check.message}\n\n${i18next.t("common:launchModal.loadAnyway", { defaultValue: "Load it anyway?" })}`,
-      );
+      const proceed = await appConfirm(check.message, {
+        title: i18next.t("common:launchModal.memoryTitle", { defaultValue: "This may not fit right now" }),
+        confirmLabel: i18next.t("common:launchModal.loadAnywayButton", { defaultValue: "Load anyway" }),
+      });
       if (!proceed) return;
     }
   }

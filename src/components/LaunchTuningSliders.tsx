@@ -77,6 +77,7 @@ export function LaunchTuningSliders({
           offload={preview.moeOffload}
           modelRef={selectedModelRef}
           value={moeCpuLayersForLoad(settings, selectedModelRef)}
+          fitEnabled={settings.fitModelInMemory}
           onChange={(layers) => {
             onChange("moeCpuLayers", layers);
             onChange("moeCpuLayersFor", layers === null ? null : selectedModelRef);

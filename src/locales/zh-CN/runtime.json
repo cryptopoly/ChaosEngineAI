@@ -145,7 +145,8 @@
     "tightFit": "紧凑适配",
     "contextMayNotFit": "完整上下文可能不适配",
     "vramWontFit": "缓存无法适配 GPU",
-    "cardWontFit": "超出显卡容量"
+    "cardWontFit": "超出显卡容量",
+    "notFreeNow": null
   },
   "cacheAdvice": {
     "modelExceedsRam": "仅模型权重就超出预估可用内存。请选择更小的模型或更激进的量化。",
@@ -153,7 +154,8 @@
     "compressedTooBig": "模型可以加载,但所选上下文缓存可能在线程填充时超出系统内存。降低上下文或减少 FP16 层数。",
     "vramNativeF16": "此上下文下完整的原生 f16 KV 缓存约为 {cacheGb} GB，超过了可用的 {vramGb} GB GPU 显存。llama.cpp 会溢出到系统内存（每个 token 都要经过缓慢的 PCIe 传输）或分配失败。请降低上下文、减少 FP16 层数，或选择 TurboQuant 节省内存方案，让缓存装进显存。",
     "vramSelected": "所选的 KV 缓存在此上下文下约为 {cacheGb} GB，超过了可用的 {vramGb} GB GPU 显存。llama.cpp 会溢出到系统内存（每个 token 都要经过缓慢的 PCIe 传输）或分配失败。请降低上下文、减少 FP16 层数，或选择 TurboQuant 节省内存方案，让缓存装进显存。",
-    "cardWontFit": "此次启动需要在 {vramGb} GB 显卡上占用约 {needGb} GB。请降低上下文，或选择压缩缓存或更小的量化。"
+    "cardWontFit": "此次启动需要在 {vramGb} GB 显卡上占用约 {needGb} GB。请降低上下文，或选择压缩缓存或更小的量化。",
+    "notFreeNow": null
   },
   "splash": {
     "tooltip": null,
@@ -286,7 +288,11 @@
     "autoNow": "当前自动设置：GPU 上约 {gpu} GB，系统内存中 {ram} GB。",
     "autoNoFit": "当前自动设置：即使所有专家都放在系统内存中，显卡也放不下。请降低上下文或选择更小的量化。",
     "aboutTitle": "关于系统内存中的专家",
-    "body": null
+    "body": null,
+    "noneMoved": null,
+    "layersMoved": null,
+    "noneMayFail": null,
+    "layersMayFail": null
   },
   "incompat": {
     "triattention": "TriAttention 需要 vLLM 后端(Linux + CUDA)。",

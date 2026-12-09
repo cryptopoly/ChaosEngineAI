@@ -7,6 +7,7 @@
  */
 
 import i18next from "i18next";
+import { appConfirmAction } from "../../utils/appConfirm";
 import type { ModelEntry } from "./modelEntry";
 
 const MAX_NAMED_SIBLINGS = 6;
@@ -52,20 +53,22 @@ export function buildDeleteConfirmMessage(
   return lines.join("\n\n");
 }
 
-export type ConfirmFn = (message: string) => boolean;
+export type ConfirmFn = (message: string) => boolean | Promise<boolean>;
 
-function defaultConfirm(message: string): boolean {
-  if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
-  return window.confirm(message);
+/** The app's own dialog, with Delete as a destructive button. */
+export function confirmDeleteInApp(message: string): Promise<boolean> {
+  return appConfirmAction(message, "delete", {
+    title: i18next.t("library:models.delete.confirmDialogTitle", { defaultValue: "Delete model files" }),
+  });
 }
 
-/** Ask, then run ``onDelete`` only on a yes. Returns whether it ran. */
-export function confirmAndDelete(
+/** Ask, then run ``onDelete`` only on a yes. Resolves whether it ran. */
+export async function confirmAndDelete(
   entry: Pick<ModelEntry, "name" | "repo" | "localPath" | "deleteTarget" | "shared">,
   onDelete: (target: string) => void,
-  confirm: ConfirmFn = defaultConfirm,
-): boolean {
-  if (!confirm(buildDeleteConfirmMessage(entry))) return false;
+  confirm: ConfirmFn = confirmDeleteInApp,
+): Promise<boolean> {
+  if (!(await confirm(buildDeleteConfirmMessage(entry)))) return false;
   onDelete(entry.deleteTarget);
   return true;
 }

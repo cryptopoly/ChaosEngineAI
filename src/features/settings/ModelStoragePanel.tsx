@@ -11,6 +11,7 @@ import {
   type ModelMoveJobState,
   type StorageSettingsSnapshot,
 } from "../../api";
+import { appConfirmAction } from "../../utils/appConfirm";
 
 export interface ModelStoragePanelProps {
   backendOnline: boolean;
@@ -208,13 +209,14 @@ export function ModelStoragePanel({
       return;
     }
     const bytes = snapshot.currentHubSizeBytes;
-    const confirmed = window.confirm(
+    const confirmed = await appConfirmAction(
       t("modelStoragePanel.moveConfirm", {
         size: fmtBytes(bytes),
         from: snapshot.effectiveHubPath,
         to: target,
         defaultValue: "Move {size} of models from {from} to {to}?\n\nThe source tree will be deleted after a successful copy. On a spinning HDD this can take 15-45 min for 100 GB.\n\nClose any running generations before starting.",
       }),
+      "move",
     );
     if (!confirmed) return;
     setStartingMove(true);

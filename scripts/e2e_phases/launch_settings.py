@@ -98,3 +98,57 @@ def vision_switch(h: Any, cap: Any) -> tuple[str, str, dict[str, Any]]:
     if not on.get("visionEnabled"):
         return "fail", "Vision on did not load the projector", on
     return "pass", f"{row['name']}: off {off.get('tokS')} tok/s, on {on.get('tokS')} tok/s", {"off": off, "on": on}
+
+
+def memory_check_agrees(h: Any) -> tuple[str, str, dict[str, Any]]:
+    """Phase 0: the launch preview's fit label and the pre-load memory check judge a mixture-of-experts GGUF the same
+    way (card need against free memory less llama.cpp's 1 GB), and with "None, all on the GPU" picked the check's
+    message gives one-decimal figures and says what llama.cpp's fit will move instead of "several times slower".
+    Two GET requests, no load."""
+    if shutil.which("nvidia-smi") is None:
+        return "skip", "no NVIDIA GPU (nvidia-smi not on PATH)", {}
+    code, workspace = _call(h, "GET", "/api/workspace", timeout=60.0)
+    if code != 200 or not isinstance(workspace, dict):
+        return "fail", f"/api/workspace HTTP {code}", {}
+    rows = [
+        item for item in workspace.get("library") or []
+        if str(item.get("format", "")).upper() == "GGUF" and item.get("path") and not item.get("broken")
+    ]
+    # Qwen4 first (the case this was found on), then the largest, which is the likeliest to fill the card.
+    rows.sort(key=lambda item: ("qwen4" not in str(item.get("name", "")).lower(), -float(item.get("sizeGb") or 0)))
+    from urllib.parse import urlencode
+
+    for row in rows[:6]:
+        base = {"model_path": row["path"], "context_tokens": 32768, "bits": 8, "strategy": "native", "fp16_layers": 0,
+                "speculative": "true"}
+        code, preview = _call(h, "GET", f"/api/cache/preview?{urlencode(base)}", timeout=60.0)
+        if code != 200 or not isinstance(preview, dict) or not preview.get("moeOffload"):
+            continue
+        memory, moe = preview.get("memory") or {}, preview["moeOffload"]
+        if memory.get("kind") != "vram" or memory.get("freeGb") is None:
+            return "skip", "the preview has no free card memory", {}
+        usable = float(memory["freeGb"]) + float(memory.get("reclaimableGb") or 0) - 1.0
+        need = float(moe["allGpuGb"])
+        check_query = {**base, "weights_gb": float(row.get("loadSizeGb") or row.get("sizeGb") or 1), "moe_cpu_layers": 0}
+        code, check = _call(h, "GET", f"/api/models/memory-check?{urlencode(check_query)}", timeout=60.0)
+        if code != 200 or not isinstance(check, dict):
+            return "fail", f"memory-check HTTP {code}", {"preview": moe}
+        detail = {"model": row.get("name"), "needGb": need, "usableGb": round(usable, 2), "check": {
+            k: check.get(k) for k in ("verdict", "neededGb", "availableGb", "fitMovesExperts", "message")}}
+        if abs(need - usable) < 0.2:
+            return "skip", "need and usable memory are too close to compare between two requests", detail
+        preview_over = need > usable
+        if preview_over != (check.get("verdict") == "may_not_fit"):
+            return "fail", f"preview says {'over' if preview_over else 'within'} {usable:.1f} GB usable, "\
+                f"memory check says {check.get('verdict')}", detail
+        message = check.get("message") or ""
+        if preview_over:
+            import re
+
+            if not re.search(r"about \d+\.\d GB of (card|GPU) memory", message) or "GB is usable" not in message:
+                return "fail", "the memory-check message lacks one-decimal need and usable figures", detail
+            if check.get("fitMovesExperts") and "several times slower" in message:
+                return "fail", "an expert spill is called several times slower", detail
+        return "pass", f"{row.get('name')}: need {need:.1f} GB, usable {usable:.1f} GB, "\
+            f"check {check.get('verdict')}", detail
+    return "skip", "no mixture-of-experts GGUF on disk", {}

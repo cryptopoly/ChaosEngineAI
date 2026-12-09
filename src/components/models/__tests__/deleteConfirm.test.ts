@@ -45,27 +45,28 @@ describe("buildDeleteConfirmMessage", () => {
 });
 
 describe("confirmAndDelete", () => {
-  it("deletes nothing when the user says no", () => {
+  it("deletes nothing when the user says no", async () => {
     const onDelete = vi.fn();
     const confirm = vi.fn(() => false);
-    expect(confirmAndDelete(single, onDelete, confirm)).toBe(false);
+    expect(await confirmAndDelete(single, onDelete, confirm)).toBe(false);
     expect(confirm).toHaveBeenCalledOnce();
     expect(onDelete).not.toHaveBeenCalled();
   });
 
-  it("deletes the entry's target on a yes", () => {
+  it("deletes the entry's target on a yes, from an async answer too", async () => {
     const onDelete = vi.fn();
-    expect(confirmAndDelete(single, onDelete, () => true)).toBe(true);
+    expect(await confirmAndDelete(single, onDelete, () => Promise.resolve(true))).toBe(true);
     expect(onDelete).toHaveBeenCalledWith("black-forest-labs/FLUX.1-schnell");
   });
 
-  it("asks through window.confirm by default", () => {
-    const confirm = vi.fn(() => false);
+  it("asks through the app's own dialog by default, never window.confirm", async () => {
+    const confirm = vi.fn(() => true);
     vi.stubGlobal("window", { confirm });
     try {
       const onDelete = vi.fn();
-      confirmAndDelete(single, onDelete);
-      expect(confirm).toHaveBeenCalledOnce();
+      // No dialog host is mounted here, so the in-app ask answers no.
+      expect(await confirmAndDelete(single, onDelete)).toBe(false);
+      expect(confirm).not.toHaveBeenCalled();
       expect(onDelete).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();

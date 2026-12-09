@@ -327,6 +327,8 @@ def model_memory_check(
     speculative: bool = Query(False),
     moe_cpu_layers: int | None = Query(None, ge=0, le=512),
     vision: bool = Query(False),
+    # The Fit in memory launch setting: with it on, llama.cpp's --fit moves experts a picked count leaves over.
+    fit: bool = Query(True),
 ) -> dict[str, Any]:
     """Will this chat model fit right now? Advisory: the app asks, never refuses.
 
@@ -377,6 +379,7 @@ def model_memory_check(
         arch_source=preview["archSource"],
         turbo=strategy == "turboquant" and bits > 0,
         moe_cpu_layers=moe_cpu_layers,
+        fit_enabled=fit,
     )
 
 
@@ -393,15 +396,20 @@ def _memory_verdict(
     turbo: bool = False,
     moe_cpu_layers: int | None = None,
     reclaimable_gpu_gb: float = 0.0,
+    fit_enabled: bool = True,
 ) -> dict[str, Any]:
     """The memory-check answer. ``free_gpu_gb`` is set on a discrete NVIDIA card: llama.cpp puts the model on the
     card, so the card's free memory (plus ``reclaimable_gpu_gb``, what loaded chat models hold there as measured at
     their start) is what decides speed; system RAM then only has to hold the embeddings llama.cpp keeps on the CPU.
     ``reclaimable_gb`` (the loaded models' file sizes) credited the card with a whole 36 GB Qwen4 file before.
     Elsewhere one pool is judged, as before.
-    ``moe_cpu_layers`` is the expert count the person picked (None: automatic), which the load then applies."""
+    ``moe_cpu_layers`` is the expert count the person picked (None: automatic), which the load then applies.
+    ``fit_enabled`` is the Fit in memory setting: with it on, llama.cpp's own ``--fit`` still moves experts (or,
+    for a dense model, whole layers) to system RAM when a picked count leaves too much on the card, so the message
+    says what that load will do instead of promising the picked count. Figures are given to one decimal: 22.4
+    needed against 22.0 usable read "22 vs 23" with whole numbers, which looked like it fits."""
     from backend_service.helpers.chat_memory import llama_gpu_need
-    from backend_service.helpers.moe_offload import is_moe, split
+    from backend_service.helpers.moe_offload import auto_cpu_layers, is_moe, split
 
     def verdict_for(need: float, available: float) -> str:
         budget = max(0.0, available - _LOAD_HEADROOM_GB)
@@ -451,18 +459,39 @@ def _memory_verdict(
             hostGb=round(host_gb, 1),
         )
         if verdict == "may_not_fit":
-            result["message"] = (
-                f"This model needs about {needed_gb:.0f} GB of GPU memory (weights plus the cache at "
-                f"{context_tokens:,} tokens), but about {available_gb:.0f} GB of the card can be made free "
-                "right now. It still loads, with some layers kept in system memory and run on the CPU, but "
-                "replies come several times slower. Lower the context, pick a smaller quantisation, or unload "
-                "other models from the GPU."
+            usable = _usable_card_text(available_gb, reclaimable_gpu_gb, gpu_budget_gb)
+            fit_moves = (
+                auto_cpu_layers(layout, cache_gb * 1024 ** 3, gpu_budget_gb, turbo=turbo)
+                if moe_cpu_layers is not None and is_moe(layout) and fit_enabled else None
             )
+            if fit_moves and fit_moves > (moe_cpu_layers or 0):
+                # A picked expert count the card cannot hold: llama.cpp's --fit moves more experts at load.
+                parts = split(layout, cache_gb * 1024 ** 3, fit_moves, turbo=turbo)
+                result["moeOffload"] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in parts.items()}
+                result["fitMovesExperts"] = fit_moves
+                result["message"] = _expert_spill_message(
+                    needed_gb=needed_gb, usable=usable, context_tokens=context_tokens, picked=moe_cpu_layers or 0,
+                    moved=fit_moves, blocks=parts["blocks"], draft_gb=layout.draft_bytes / 1024 ** 3,
+                )
+            elif moe_cpu_layers is not None and is_moe(layout) and not fit_enabled:
+                result["message"] = (
+                    f"This model needs about {needed_gb:.1f} GB of GPU memory (weights, the cache at "
+                    f"{context_tokens:,} tokens and compute buffers). {usable} Fit in memory is off and the expert "
+                    "layers are set by hand, so llama.cpp tries to put all of that on the card and the load may "
+                    "fail. Turn Fit in memory on, set Experts in system RAM to Automatic, or lower the context."
+                )
+            else:
+                result["message"] = (
+                    f"This model needs about {needed_gb:.1f} GB of GPU memory (weights plus the cache at "
+                    f"{context_tokens:,} tokens). {usable} It still loads, with some layers kept in system memory "
+                    "and run on the CPU, but replies come several times slower. Lower the context, pick a smaller "
+                    "quantisation, or close other programs that use the GPU."
+                )
         elif host_gb > max(0.0, free_gb + reclaimable_gb - _LOAD_HEADROOM_GB):
             verdict = "may_not_fit"
             result["message"] = (
-                f"This model keeps about {host_gb:.0f} GB of {'embeddings and experts' if chosen else 'embeddings'} in system memory, but only about "
-                f"{free_gb:.0f} GB is free. Close other apps, then try again."
+                f"This model keeps about {host_gb:.1f} GB of {'embeddings and experts' if chosen else 'embeddings'} in system memory, but only about "
+                f"{free_gb:.1f} GB is free. Close other apps, then try again."
             )
     else:
         needed_gb = weights_gb * (1 + _LOAD_OVERHEAD) + cache_gb
@@ -470,13 +499,59 @@ def _memory_verdict(
         verdict = verdict_for(needed_gb, available_gb)
         if verdict == "may_not_fit":
             result["message"] = (
-                f"This model needs about {needed_gb:.0f} GB (weights plus the cache at "
-                f"{context_tokens:,} tokens), but about {available_gb:.0f} GB can be made free "
+                f"This model needs about {needed_gb:.1f} GB (weights plus the cache at "
+                f"{context_tokens:,} tokens), but about {available_gb:.1f} GB can be made free "
                 "right now. It may load into swap and run very slowly, or fail. Lower the "
                 "context, pick a smaller quantisation, or close other apps."
             )
     result.update(verdict=verdict, neededGb=round(needed_gb, 1), availableGb=round(available_gb, 1))
     return result
+
+
+def _usable_card_text(available_gb: float, reclaimable_gpu_gb: float, budget_gb: float) -> str:
+    """The card memory a load can use, said plainly: free now (with what a loaded chat model gives back), less the
+    margin llama.cpp's --fit keeps spare."""
+    from backend_service.helpers.moe_offload import GPU_MARGIN_GB
+
+    held = (
+        f", counting {reclaimable_gpu_gb:.1f} GB a loaded chat model gives back" if reclaimable_gpu_gb >= 0.05 else ""
+    )
+    return (
+        f"The card has {available_gb:.1f} GB free now{held}; llama.cpp keeps {GPU_MARGIN_GB:.1f} GB of that spare, "
+        f"so {budget_gb:.1f} GB is usable."
+    )
+
+
+# Expert layers in system RAM from which the message (and the launch dialog's speed note) calls replies somewhat
+# and then noticeably slower: a tenth and a quarter of the layers (src/components/performancePreviewNotes.ts).
+_EXPERT_NOTE_SHARE = 0.1
+_EXPERT_WARN_SHARE = 0.25
+
+
+def _expert_spill_message(
+    *, needed_gb: float, usable: str, context_tokens: int, picked: int, moved: int, blocks: int, draft_gb: float,
+) -> str:
+    """What happens when the picked expert count leaves more on the card than it can hold and Fit in memory is on:
+    llama.cpp moves about ``moved`` of ``blocks`` layers' experts to system RAM, at a cost measured on Qwen4-35B-A3B
+    on an RTX 4090 (2 of 40 layers: 175 tok/s against 176 to 181 with none; 20 of 40: about half the speed)."""
+    setting = '"None, all on the GPU"' if picked == 0 else f"{picked} layers"
+    share = moved / blocks if blocks else 1.0
+    if share < _EXPERT_NOTE_SHARE:
+        cost = "At that count replies are only a few percent slower (2 of 40 layers measured 175 tok/s against 176 to 181 with none)."
+    elif share < _EXPERT_WARN_SHARE:
+        cost = "Replies will be somewhat slower."
+    else:
+        cost = "Replies will be noticeably slower (with half the layers moved, about half the speed)."
+    remedies = ["lower the context", "pick a smaller cache type"]
+    if draft_gb >= 0.05:
+        remedies.insert(0, f"turn off speculative decoding (its drafter takes about {draft_gb:.1f} GB)")
+    drafter = ", the speculative drafter" if draft_gb >= 0.05 else ""
+    return (
+        f"With every expert on the GPU this model needs about {needed_gb:.1f} GB of card memory (weights, the cache "
+        f"at {context_tokens:,} tokens{drafter} and compute buffers). {usable} Experts in system RAM is set to "
+        f"{setting}, but with Fit in memory on llama.cpp will move the experts of about {moved} of {blocks} layers "
+        f"to system RAM when it loads. {cost} To keep them all on the GPU, {', '.join(remedies[:-1])} or {remedies[-1]}."
+    )
 
 
 def _moe_offload_verdict(

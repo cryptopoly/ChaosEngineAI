@@ -97,6 +97,23 @@ export interface CacheFitStatus {
   advice: string | null;
 }
 
+/** Card memory llama.cpp's own ``--fit`` leaves free (its ``--fit-target``, 1024 MiB): ``GPU_MARGIN_GB`` in
+ * ``backend_service/helpers/moe_offload.py``. */
+export const GPU_MARGIN_GB = 1.0;
+
+/** What a load can use on the NVIDIA card now: free memory plus what a loaded chat model gives back, less
+ * llama.cpp's margin. Null off a card or when the free memory is not known (the whole-card rule then applies). */
+export function usableCardGb(preview: {
+  memory?: { kind: string; freeGb: number | null; reclaimableGb?: number | null } | null;
+  moeOffload?: { freeGpuGb: number | null } | null;
+}): number | null {
+  if (preview.memory?.kind !== "vram") return null;
+  if (preview.memory.freeGb != null) return preview.memory.freeGb + (preview.memory.reclaimableGb ?? 0) - GPU_MARGIN_GB;
+  // The expert preview's free figure already counts what a loaded chat model gives back.
+  if (preview.moeOffload?.freeGpuGb != null) return preview.moeOffload.freeGpuGb - GPU_MARGIN_GB;
+  return null;
+}
+
 /** ``gpuVramGb`` is the binding constraint on chat KV-cache fit when an
  * NVIDIA discrete card is present. llama.cpp puts the KV cache on the GPU
  * with ``-ngl 999`` (the default for offload-capable models), so on a
@@ -110,7 +127,12 @@ export interface CacheFitStatus {
  *
  * ``cardNeedGb`` is what llama.cpp holds on that card for a GGUF (the backend's ``cardNeed``, or the expert split of
  * a mixture of experts): when given, the launch is judged by it against the card alone. Without it a 30 GB model
- * read "Fits easily" on a 24 GB card in a 64 GB PC, since only the cache was compared with the card. */
+ * read "Fits easily" on a 24 GB card in a 64 GB PC, since only the cache was compared with the card.
+ *
+ * ``usableCardGb`` (``usableCardGb()``) is what the load can use on the card now. When it is known the need is judged
+ * against it, by the rule the pre-load memory check uses (``_memory_verdict``): fits easily up to 85 % of it, tight up
+ * to all of it, and over it "won't fit in the free memory now". Judged against the whole card instead, 22.4 GB on a
+ * 24 GB card read "Tight fit" while the check, with 22.0 GB usable, warned before loading. */
 export function getCacheFitStatus(
   optimizedCacheGb: number,
   diskSizeGb: number,
@@ -118,7 +140,26 @@ export function getCacheFitStatus(
   bits: number,
   gpuVramGb?: number | null,
   cardNeedGb?: number | null,
+  usableCardGb?: number | null,
 ): CacheFitStatus {
+  if (gpuVramGb && gpuVramGb > 0 && cardNeedGb != null && usableCardGb != null && cardNeedGb <= gpuVramGb) {
+    if (cardNeedGb > usableCardGb) {
+      return {
+        label: i18next.t("runtime:cacheFit.notFreeNow", { defaultValue: "Won't fit in free memory now" }),
+        className: "warning",
+        advice: i18next.t("runtime:cacheAdvice.notFreeNow", {
+          needGb: cardNeedGb.toFixed(1),
+          usableGb: Math.max(0, usableCardGb).toFixed(1),
+          marginGb: GPU_MARGIN_GB.toFixed(1),
+          defaultValue:
+            "This launch needs about {needGb} GB on the card, and {usableGb} GB is usable now (free memory less the {marginGb} GB llama.cpp keeps spare). With Fit in memory on it still loads, with part of the model in system RAM. Lower the context, pick a smaller cache type, turn off speculative decoding, or close programs that use the GPU.",
+        }),
+      };
+    }
+    return cardNeedGb <= usableCardGb * 0.85
+      ? { label: i18next.t("runtime:cacheFit.fitsEasily", { defaultValue: "Fits easily" }), className: "success", advice: null }
+      : { label: i18next.t("runtime:cacheFit.tightFit", { defaultValue: "Tight fit" }), className: "warning", advice: null };
+  }
   if (gpuVramGb && gpuVramGb > 0 && cardNeedGb != null) {
     if (cardNeedGb > gpuVramGb) {
       return {

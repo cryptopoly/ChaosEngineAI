@@ -17,6 +17,7 @@ import { openProjectAt } from "../storyboard/projectRoute";
 import { downloadBlob, formatClock } from "./audio";
 import { exportTranscript, speakerNamer, type ExportFormat } from "./studio/transcript";
 import { clearLibraryFilter, peekLibraryFilter, speechVoice } from "./libraryVoice";
+import { appConfirmAction } from "../../utils/appConfirm";
 
 export interface VoiceLibraryTabProps {
   backendOnline: boolean;
@@ -243,7 +244,7 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
       ids.length === 1
         ? t("voice.library.confirmDelete", { defaultValue: "Delete this item and its audio? This cannot be undone." })
         : t("voice.library.confirmDeleteMany", { defaultValue: "Delete {n} items and their audio? This cannot be undone.", n: ids.length });
-    if (!window.confirm(message)) return;
+    if (!(await appConfirmAction(message, "delete"))) return;
     try {
       const deleted = new Set(await deleteLibraryItems(ids));
       setItems((all) => all.filter((i) => !deleted.has(i.id)));

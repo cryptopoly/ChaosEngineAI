@@ -11,7 +11,7 @@
 
 import i18next from "i18next";
 import { deleteModelPath, unloadModel } from "../../api";
-import { buildDeleteConfirmMessage } from "../../components/models/deleteConfirm";
+import { buildDeleteConfirmMessage, confirmDeleteInApp } from "../../components/models/deleteConfirm";
 import { syncRuntime } from "../../utils";
 import type { LibraryItem, WorkspaceData } from "../../types";
 
@@ -56,7 +56,7 @@ export async function performDeleteModel(
   },
 ): Promise<void> {
   const { setBusyAction, setError, setWorkspace, refreshWorkspace, activeChatId } = deps;
-  const confirmed = window.confirm(
+  const confirmed = await confirmDeleteInApp(
     buildDeleteConfirmMessage({
       name: item.name,
       repo: item.path,

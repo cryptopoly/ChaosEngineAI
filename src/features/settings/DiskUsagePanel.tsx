@@ -13,6 +13,7 @@ import {
   type StorageTopEntry,
   type StorageTopResponse,
 } from "../../api";
+import { appConfirmAction } from "../../utils/appConfirm";
 
 // Settings > Disk usage (FU-055), its own tab for the same reason as Accelerators.
 export function DiskUsagePanel({ backendOnline }: { backendOnline: boolean }) {
@@ -155,12 +156,13 @@ function StorageRow({
     const size = entry.sizeGb !== null
       ? `${entry.sizeGb.toFixed(1)} GB`
       : t("diskUsage.unknownSize", { defaultValue: "unknown size" });
-    const confirmed = window.confirm(
+    const confirmed = await appConfirmAction(
       t("diskUsage.deleteConfirm", {
         defaultValue: "Permanently delete {name} ({size})?\n\nThis removes it from disk and cannot be undone.",
         name: entry.hfRepo ?? entry.path,
         size,
       }),
+      "delete",
     );
     if (!confirmed) return;
     setDeleting(true);

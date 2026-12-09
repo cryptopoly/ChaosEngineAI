@@ -77,6 +77,7 @@ import { ChallengeSetupPanel } from "./html_challenge/ChallengeSetupPanel";
 import { ChallengeSlotPanel } from "./html_challenge/ChallengeSlotPanel";
 import { newStickyScroll, stickToBottom, updateStickyScroll, type StickyScroll } from "../../utils/stickyScroll";
 import "./htmlChallenge.css";
+import { appConfirmAction } from "../../utils/appConfirm";
 
 interface HtmlChallengeTabProps {
   modelOptions: ChatModelOption[];
@@ -483,10 +484,10 @@ export function HtmlChallengeTab({
       || (challenges.find((c) => c.id === challengeId)
         ? displayChallengeTitle(challenges.find((c) => c.id === challengeId)!)
         : t("htmlChallenge.thisChallengeFallback", { defaultValue: "this challenge" }));
-    const confirmed = window.confirm(t("htmlChallenge.deleteConfirm", {
+    const confirmed = await appConfirmAction(t("htmlChallenge.deleteConfirm", {
       defaultValue: "Move \"{title}\" to the .trash folder? You can restore it from disk if needed.",
       title: display,
-    }));
+    }), "delete");
     if (!confirmed) return;
     const result = await deleteChallenge(challengeId);
     if (!result.ok) {

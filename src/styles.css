@@ -92,6 +92,13 @@ select {
   font: inherit;
 }
 
+/* The focus ring in the app's accent, in place of the platform's (WebKitGTK draws it in the desktop theme's
+   colour, an orange ring on Ubuntu). :where keeps it at one pseudo-class, so a component's own rule wins. */
+:where(input, textarea, select, button, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
 button {
   cursor: pointer;
 }

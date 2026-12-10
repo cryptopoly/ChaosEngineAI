@@ -149,6 +149,24 @@ class ShareWithLmStudioTests(unittest.TestCase):
         out = mi.share_with_lmstudio(path=str(self.gguf), lmstudio_dir=self.lm, repo="../../evil/..")
         self.assertTrue(Path(out["path"]).resolve().is_relative_to(self.lm.resolve()))
 
+    def test_snapshot_symlinks_keep_their_names_and_bring_the_projector(self):
+        repo = self.root / "hub" / "models--acme--Seer-GGUF"
+        blobs, snap = repo / "blobs", repo / "snapshots" / "abc"
+        blobs.mkdir(parents=True)
+        snap.mkdir(parents=True)
+        for name, blob in (("Seer-Q4_K_M.gguf", "aa11"), ("mmproj-Seer-F16.gguf", "bb22")):
+            (blobs / blob).write_bytes(b"GGUF" + blob.encode())
+            (snap / name).symlink_to(Path("..") / ".." / "blobs" / blob)
+
+        out = mi.share_with_lmstudio(path=str(snap / "Seer-Q4_K_M.gguf"), lmstudio_dir=self.lm)
+
+        folder = self.lm / "acme" / "Seer-GGUF"
+        self.assertEqual(Path(out["path"]), folder / "Seer-Q4_K_M.gguf")
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), ["Seer-Q4_K_M.gguf", "mmproj-Seer-F16.gguf"])
+        self.assertTrue((folder / "Seer-Q4_K_M.gguf").samefile(blobs / "aa11"))
+        self.assertFalse((folder / "Seer-Q4_K_M.gguf").is_symlink())
+        self.assertEqual(out["linkType"], "hardlink")
+
     def test_non_gguf_rejected(self):
         other = self.root / "a.bin"
         other.write_bytes(b"x")

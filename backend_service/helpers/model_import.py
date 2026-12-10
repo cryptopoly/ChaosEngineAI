@@ -325,7 +325,8 @@ def lmstudio_publisher_and_model(path: Path, repo: str | None = None) -> tuple[s
 
 
 def share_with_lmstudio(*, path: str, lmstudio_dir: Path, repo: str | None = None) -> dict[str, Any]:
-    """Link a GGUF into the shared folder's ``<publisher>/<model>/<file>.gguf`` layout.
+    """Link a GGUF into the shared folder's ``<publisher>/<model>/<file>.gguf`` layout, with the other parts of a
+    split model and the vision projector beside it.
 
     A hard link (same drive, no privilege, no extra space) with a symlink as
     the fallback. Never copies: a multi-GB copy would silently double the disk
@@ -333,22 +334,43 @@ def share_with_lmstudio(*, path: str, lmstudio_dir: Path, repo: str | None = Non
     ``FileNotFoundError`` for a missing source and ``OSError`` when no link
     can be made.
     """
-    src = Path(path).expanduser().resolve()
+    from backend_service.helpers.text_gguf import mmproj_for
+
+    # Not resolved: a Hugging Face snapshot file is a symlink to an unnamed blob, and the shared folder needs the
+    # file's own name. Only the link's target is resolved.
+    src = Path(path).expanduser().absolute()
     if not src.is_file() or src.suffix.lower() != ".gguf":
         raise FileNotFoundError(f"Not a GGUF file: {src}")
-    publisher, model = lmstudio_publisher_and_model(Path(path), repo)
+    publisher, model = lmstudio_publisher_and_model(src, repo)
     dest_dir = lmstudio_dir.expanduser() / publisher / model
-    dest = dest_dir / _slug(src.name)
-    if dest.exists() or dest.is_symlink():
-        return {"path": str(dest), "alreadyShared": True, "publisher": publisher, "model": model, "linkType": "existing"}
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        os.link(src, dest)
-        link_type = "hardlink"
-    except OSError:
-        os.symlink(src, dest)
-        link_type = "symlink"
-    return {"path": str(dest), "alreadyShared": False, "publisher": publisher, "model": model, "linkType": link_type}
+
+    files = _model_parts(src)
+    projector = mmproj_for(str(src))
+    if projector and Path(projector).name != src.name:
+        files.append(Path(projector))
+
+    link_type = "existing"
+    for item in files:
+        dest = dest_dir / _slug(item.name)
+        if dest.exists() or dest.is_symlink():
+            continue
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        target = item.resolve()
+        try:
+            os.link(target, dest)
+            kind = "hardlink"
+        except OSError:
+            os.symlink(target, dest)
+            kind = "symlink"
+        if link_type == "existing":
+            link_type = kind
+    return {
+        "path": str(dest_dir / _slug(src.name)),
+        "alreadyShared": link_type == "existing",
+        "publisher": publisher,
+        "model": model,
+        "linkType": link_type,
+    }
 
 
 def _link_or_copy(src: Path, dest: Path) -> None:

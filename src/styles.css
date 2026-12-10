@@ -5048,54 +5048,6 @@ input[type="checkbox"]:disabled {
   font-size: 0.74rem;
 }
 
-.run-from-hf {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  margin: 10px 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #0d131b;
-}
-
-.run-from-hf-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.run-from-hf-input-row {
-  display: flex;
-  gap: 8px;
-}
-
-.run-from-hf-input-row .text-input {
-  flex: 1;
-  min-width: 0;
-}
-
-.run-from-hf-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #0b0f16;
-}
-
-.run-from-hf-card-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.run-from-hf-msg {
-  margin: 0;
-}
-
 .import-models-panel {
   display: flex;
   flex-direction: column;

@@ -1,10 +1,9 @@
 /**
  * Models / search / downloads / lifecycle API endpoints.
  *
- * Search (catalog + HF hub passthrough), load / unload of the active
- * inference engine, text-model download cluster, conversion, benchmark
- * runs, library admin (reveal in Finder, delete from disk, list hub
- * files for a given repo).
+ * Hugging Face search, load / unload of the active inference engine,
+ * text-model download cluster, conversion, benchmark runs, library
+ * admin (reveal in Finder, delete from disk).
  *
  * Re-exported from ``./index`` so existing
  * ``import { loadModel, downloadModel } from "../api"`` paths keep
@@ -21,37 +20,31 @@ import type {
   BenchmarkRunResponse,
   ConvertModelPayload,
   ConvertModelResponse,
-  HubFileListResponse,
-  HubModel,
+  HubReadme,
+  HubRepoDetail,
+  HubSearchResponse,
+  HubSort,
   LibraryItem,
   LoadModelPayload,
-  ModelFamily,
   RuntimeStatus,
 } from "../types";
 
 // ---------------------------------------------------------------------------
-// Search
+// Search (Chat Models: Hugging Face)
 // ---------------------------------------------------------------------------
 
-export interface SearchResults {
-  families: ModelFamily[];
-  hubModels: HubModel[];
+export async function searchHub(query: string, sort: HubSort, cursor?: string | null): Promise<HubSearchResponse> {
+  const params = new URLSearchParams({ q: query, sort: sort === "smallest" ? "downloads" : sort });
+  if (cursor) params.set("cursor", cursor);
+  return await fetchJson<HubSearchResponse>(`/api/models/hub-search?${params.toString()}`, 30000);
 }
 
-export async function searchModels(query: string): Promise<SearchResults> {
-  const result = await fetchJson<{ results: ModelFamily[]; hubResults?: HubModel[] }>(
-    `/api/models/search?q=${encodeURIComponent(query)}`,
-    60000,
-  );
-  return { families: result.results, hubModels: result.hubResults ?? [] };
+export async function getHubRepo(repo: string): Promise<HubRepoDetail> {
+  return await fetchJson<HubRepoDetail>(`/api/models/hub-repo?repo=${encodeURIComponent(repo)}`, 30000);
 }
 
-export async function searchHubModels(query: string): Promise<HubModel[]> {
-  const result = await fetchJson<{ results: HubModel[] }>(
-    `/api/models/hub-search?q=${encodeURIComponent(query)}`,
-    60000,
-  );
-  return result.results ?? [];
+export async function getHubReadme(repo: string): Promise<HubReadme> {
+  return await fetchJson<HubReadme>(`/api/models/hub-readme?repo=${encodeURIComponent(repo)}`, 30000);
 }
 
 // ---------------------------------------------------------------------------
@@ -94,6 +87,9 @@ export interface DownloadStatus {
   downloadedGb: number;
   totalGb: number | null;
   error: string | null;
+  /** The quant being fetched, when one was picked from a GGUF repo. */
+  file?: string;
+  label?: string;
 }
 
 export interface DeleteDownloadResult {
@@ -101,8 +97,9 @@ export interface DeleteDownloadResult {
   state: "deleted" | "not_found";
 }
 
-export async function downloadModel(repo: string): Promise<DownloadStatus> {
-  const result = await postJson<{ download: DownloadStatus }>("/api/models/download", { repo });
+/** ``file`` picks one quant of a GGUF repo; without it the backend resumes the saved pick or the usual files. */
+export async function downloadModel(repo: string, file?: string): Promise<DownloadStatus> {
+  const result = await postJson<{ download: DownloadStatus }>("/api/models/download", file ? { repo, file } : { repo });
   return result.download;
 }
 
@@ -188,10 +185,6 @@ export async function deleteModelPath(path: string): Promise<{ deleted: string; 
     "/api/models/delete",
     { path },
   );
-}
-
-export async function listHubFiles(repo: string): Promise<HubFileListResponse> {
-  return await fetchJson<HubFileListResponse>(`/api/models/hub-files?repo=${encodeURIComponent(repo)}`, 15000);
 }
 
 // ---------------------------------------------------------------------------

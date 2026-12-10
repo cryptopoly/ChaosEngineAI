@@ -1299,23 +1299,6 @@
       "reasonCaution": "모델은 가중치 + 텍스트 인코더만 저장하는 데 ~{model} GB가 필요합니다. 총 {total} GB의 {platform}에서 이는 보수적 안정 목표(~{comfort} GB)를 초과하지만 추정 작업 세트(~{working} GB) 아래입니다. 생성이 느리거나 실패할 수 있으니 불안정해지면 해상도를 낮추세요."
     }
   },
-  "runHf": {
-    "resolveFailed": "해당 저장소를 확인할 수 없습니다.",
-    "downloadStarted": "다운로드를 시작했습니다. 모델 페이지에서 진행 상황을 확인한 다음 로드하세요.",
-    "downloadFailed": "다운로드 실패.",
-    "loaded": "{label}을(를) 로드했습니다.",
-    "loadFailed": "로드 실패.",
-    "title": "Hugging Face에서 실행",
-    "subtitle": "GGUF 또는 MLX 저장소(owner/name 또는 URL)를 붙여 넣으면 카탈로그 항목 없이 실행할 수 있습니다.",
-    "resolving": "확인 중…",
-    "resolve": "확인",
-    "ctx": "컨텍스트 {ctx}",
-    "downloading": "시작 중…",
-    "download": "다운로드",
-    "notRunnable": "이 저장소는 이 플랫폼에서 바로 실행할 수 없습니다. 위의 안내를 확인하세요.",
-    "loading": "로딩 중…",
-    "load": "불러오기"
-  },
   "rag": {
     "vectorTooltip": "로컬 임베딩 모델을 사용해 의미 기반으로 문서를 검색합니다.",
     "semantic": "시맨틱 검색",

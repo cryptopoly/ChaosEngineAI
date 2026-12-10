@@ -271,7 +271,19 @@ export type {
 
 export type { GenerationProgressSnapshot } from "./types/progress";
 
-export type { HubModel, HubFile, HubFileListResponse } from "./types/hub";
+export type {
+  HubError,
+  HubFile,
+  HubFileListResponse,
+  HubKind,
+  HubModel,
+  HubQuant,
+  HubReadme,
+  HubRepoDetail,
+  HubSearchResponse,
+  HubSideFile,
+  HubSort,
+} from "./types/hub";
 
 export type {
   VoiceRuntime,

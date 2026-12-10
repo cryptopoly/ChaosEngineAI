@@ -1299,23 +1299,6 @@
       "reasonCaution": "モデルは重み + テキストエンコーダを保持するだけで約 {model} GB を必要とします。{platform}(合計 {total} GB)では、これは保守的な快適目標(約 {comfort} GB)を超えていますが、推定ワーキングセット(約 {working} GB)以下です。生成は遅くなったり失敗したりする可能性があります。不安定になった場合は解像度を下げてください。"
     }
   },
-  "runHf": {
-    "resolveFailed": "そのリポジトリを確認できませんでした。",
-    "downloadStarted": "ダウンロードを開始しました — モデルページで進捗を確認し、読み込んでください。",
-    "downloadFailed": "ダウンロードに失敗しました。",
-    "loaded": "{label} を読み込みました。",
-    "loadFailed": "読み込みに失敗しました。",
-    "title": "Hugging Face から実行",
-    "subtitle": "GGUF または MLX のリポジトリ（owner/name または URL）を貼り付けると、カタログに登録されていなくても実行できます。",
-    "resolving": "確認中…",
-    "resolve": "確認",
-    "ctx": "{ctx} コンテキスト",
-    "downloading": "開始中…",
-    "download": "ダウンロード",
-    "notRunnable": "このリポジトリはこのプラットフォームでは直接実行できません — 上の注記を参照してください。",
-    "loading": "読み込み中…",
-    "load": "読み込み"
-  },
   "rag": {
     "vectorTooltip": "ローカルの埋め込みモデルを使って、意味でドキュメントを検索します。",
     "semantic": "セマンティック検索",

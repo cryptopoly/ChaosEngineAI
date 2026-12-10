@@ -1299,23 +1299,6 @@
       "reasonCaution": "The model needs ~{model} GB just to hold its weights + text encoder. On {platform} with {total} GB total, that is above the conservative comfort target (~{comfort} GB) but below the estimated working set (~{working} GB). Generation may run slowly or fail; lower the resolution if it becomes unstable."
     }
   },
-  "runHf": {
-    "resolveFailed": "Could not resolve that repo.",
-    "downloadStarted": "Download started — track progress on the Models page, then Load.",
-    "downloadFailed": "Download failed.",
-    "loaded": "Loaded {label}.",
-    "loadFailed": "Load failed.",
-    "title": "Run from Hugging Face",
-    "subtitle": "Paste any GGUF or MLX repo (owner/name or URL) to run it without a catalog entry.",
-    "resolving": "Resolving…",
-    "resolve": "Resolve",
-    "ctx": "{ctx} ctx",
-    "downloading": "Starting…",
-    "download": "Download",
-    "notRunnable": "This repo can't run directly on this platform — see the note above.",
-    "loading": "Loading…",
-    "load": "Load"
-  },
   "rag": {
     "vectorTooltip": "Documents are searched by meaning using a local embedding model.",
     "semantic": "Semantic search",

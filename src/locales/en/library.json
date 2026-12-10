@@ -172,12 +172,6 @@
     },
     "status": {
       "countInstalled": "{count} installed",
-      "downloading": "Downloading",
-      "paused": "Paused",
-      "downloadFailed": "Download failed",
-      "installed": "Installed",
-      "downloadComplete": "Download complete",
-      "failed": "Failed",
       "notInstalled": "Not installed"
     },
     "column": {
@@ -203,34 +197,12 @@
       "details": "Details",
       "detailsTooltip": "Show full details in a focused view",
       "convertModel": "Convert model",
-      "chatWithModel": "Chat with model",
       "loadForServer": "Load for server",
-      "pauseDownload": "Pause download",
-      "cancelDownload": "Cancel download",
-      "resumeDownload": "Resume download",
-      "deleteDownload": "Delete download",
-      "retryDownload": "Retry download",
-      "downloadModel": "Download model",
       "openModelCardHF": "Open model card on Hugging Face",
       "openOnHF": "Open on Hugging Face"
     },
     "hub": {
-      "sectionAria": "Hugging Face Hub results",
-      "header": "HuggingFace Hub",
-      "liveResults": "{count, plural, one {# live result} other {# live results}} from huggingface.co, sorted by most recent update",
-      "loading": "Loading file list from Hugging Face...",
-      "previewUnavailable": "Preview unavailable",
-      "licenseLabel": "License: {license}",
-      "totalGb": "{size} GB total",
-      "updatedDate": "Updated {date}",
-      "moreTags": "+{count} more",
-      "filePreviewUnavailable": "File preview is not available for this repo right now.",
-      "weightsHeader": "Weights ({count})",
-      "largestShard": "Largest shard {size}",
-      "showFiles": "Show files",
-      "visionTag": "vision",
-      "configAndTokenizer": "Config & tokenizer",
-      "otherFiles": "+{count, plural, one {# other file} other {# other files}}"
+      "visionTag": "vision"
     },
     "searchError": {
       "fallback": "Showing the last successful Discover results."
@@ -746,7 +718,6 @@
     },
     "chat": {
       "subtitle": "{shown} of {total, plural, one {# model} other {# models}} · {installed} installed · {size} on disk · {dirs, plural, one {# directory} other {# directories}}",
-      "searchPlaceholder": "Search name, provider, capability, path or format (also searches Hugging Face)...",
       "newThread": "Chat in a new thread",
       "useInThisChat": "Use in this chat",
       "bestFitTitle": "The pick in this family for this machine: the newest release that fits comfortably; among sizes released together, the largest that fits.",
@@ -767,7 +738,6 @@
       "emptyCatalog": "No chat models in the catalog or on disk yet. Check that the backend is running, or add model directories in Settings.",
       "emptyDownloading": "No chat model is downloading.",
       "emptyAttention": "No chat model needs attention.",
-      "emptySearchHub": "No model on disk or in the catalog matches \"{query}\". Results from Hugging Face are below.",
       "sort": {
         "release": "Newest released",
         "name": "Name",
@@ -795,7 +765,111 @@
         "done": "Linked into the shared models folder as {where}. No extra disk space used.",
         "already": "Already in the shared models folder ({where})."
       },
-      "favourite": "Favourite"
+      "favourite": "Favourite",
+      "searchPlaceholderHub": "Search models here and on Hugging Face, or paste owner/repo or a huggingface.co link..."
+    },
+    "hub": {
+      "readme": {
+        "loading": "Loading the model card...",
+        "none": "This repository has no model card.",
+        "truncated": "The model card is longer; the rest is on Hugging Face."
+      },
+      "retry": "Try again",
+      "note": {
+        "projector": "one vision projector",
+        "drafters": "{count, plural, one {# speculative draft file} other {# speculative draft files}}",
+        "partsAndExtras": "Downloads only the files of {quant}, plus {extras} ({size} in all), not the whole repository.",
+        "parts": "Downloads only the files of {quant} ({size}), not the whole repository."
+      },
+      "pickSize": "Pick a size",
+      "column": {
+        "quant": "Quant",
+        "fileSize": "File size",
+        "memory": "Memory needed",
+        "fit": "On this PC",
+        "best": "Best size for this PC",
+        "downloads": "Downloads",
+        "likes": "Likes",
+        "updated": "Updated"
+      },
+      "onDisk": "on disk",
+      "noDetails": "No details yet.",
+      "detail": {
+        "base": "Base model",
+        "license": "Licence",
+        "architecture": "Architecture",
+        "parameters": "Parameters",
+        "context": "Context length",
+        "task": "Task",
+        "downloads": "Downloads, last 30 days",
+        "likes": "Likes",
+        "created": "Created",
+        "updated": "Updated",
+        "tags": "Tags"
+      },
+      "noFiles": "The file list is not available right now.",
+      "inDownload": "in the download",
+      "loadingSizes": "Reading the repository's files...",
+      "usableMark": "the mark is the {usable} GB this machine can give a model",
+      "quantOnDisk": "{quant} is on disk",
+      "downloadingQuant": "Downloading {quant}...",
+      "resumeQuant": "Resume {quant}",
+      "downloadQuant": "Download {quant} · {size}",
+      "wholeRepo": "Downloads as a whole",
+      "noSizes": "No size in this repository can be downloaded on its own. See Files, or open it on Hugging Face.",
+      "downloadWhole": "Download · {size}",
+      "tab": {
+        "card": "Model card",
+        "files": "Files",
+        "details": "Details"
+      },
+      "seeFiles": "See files",
+      "sizeCount": "{count, plural, one {# size} other {# sizes}}",
+      "gated": "Gated",
+      "kind": {
+        "quantized": "Quantized",
+        "uncensored": "Uncensored",
+        "finetune": "Fine-tune",
+        "original": "Original",
+        "adapter": "Adapters and drafts"
+      },
+      "source": "Hugging Face",
+      "downloadQuantAria": "Download {quant}",
+      "load": {
+        "failed": "Load failed.",
+        "context": "{count} context",
+        "hint": "The engine fetches the files it needs and loads them; it picks the size itself.",
+        "notRunnable": "This repository cannot run directly on this machine.",
+        "loading": "Loading...",
+        "action": "Load without downloading first",
+        "done": "Loaded {label}."
+      },
+      "sort": {
+        "best": "Best match",
+        "downloads": "Most downloads",
+        "likes": "Most likes",
+        "trending": "Trending",
+        "updated": "Recently updated",
+        "newest": "Newest",
+        "smallest": "Smallest that fits"
+      },
+      "filter": {
+        "kind": "Kind",
+        "runs": "Hardware",
+        "anyHardware": "Any",
+        "runsHere": "Runs on this PC"
+      },
+      "section": {
+        "local": "On this PC and in the catalogue",
+        "hub": "Hugging Face"
+      },
+      "searching": "Searching...",
+      "catalogueOnly": "Hidden while a capability, backend or acceleration filter is on: Hugging Face does not say which repositories have them.",
+      "repoCount": "{count, plural, one {# repository} other {# repositories}}",
+      "localStill": "Installed and catalogue models are still listed above.",
+      "nothingLeft": "No other Hugging Face result passes the current filters.",
+      "nothing": "Hugging Face has no language model for this search.",
+      "more": "Show more from Hugging Face"
     }
   }
 }

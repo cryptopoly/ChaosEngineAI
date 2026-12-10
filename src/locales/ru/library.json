@@ -172,12 +172,6 @@
     },
     "status": {
       "countInstalled": "{count} установлено",
-      "downloading": "Скачивается",
-      "paused": "Приостановлено",
-      "downloadFailed": "Скачивание не удалось",
-      "installed": "Установлено",
-      "downloadComplete": "Скачивание завершено",
-      "failed": "Не удалось",
       "notInstalled": "Не установлено"
     },
     "column": {
@@ -203,34 +197,12 @@
       "details": "Подробности",
       "detailsTooltip": "Показать полные подробности в фокусированном виде",
       "convertModel": "Конвертировать модель",
-      "chatWithModel": "Чат с моделью",
       "loadForServer": "Загрузить для сервера",
-      "pauseDownload": "Приостановить скачивание",
-      "cancelDownload": "Отменить скачивание",
-      "resumeDownload": "Возобновить скачивание",
-      "deleteDownload": "Удалить скачивание",
-      "retryDownload": "Повторить скачивание",
-      "downloadModel": "Скачать модель",
       "openModelCardHF": "Открыть карточку модели на Hugging Face",
       "openOnHF": "Открыть на Hugging Face"
     },
     "hub": {
-      "sectionAria": "Результаты Hugging Face Hub",
-      "header": "HuggingFace Hub",
-      "liveResults": "{count, plural, one {# актуальный результат} few {# актуальных результата} many {# актуальных результатов} other {# актуальных результата}} с huggingface.co, отсортировано по последнему обновлению",
-      "loading": "Загрузка списка файлов с Hugging Face...",
-      "previewUnavailable": "Предпросмотр недоступен",
-      "licenseLabel": "Лицензия: {license}",
-      "totalGb": "Всего {size} ГБ",
-      "updatedDate": "Обновлено {date}",
-      "moreTags": "+ ещё {count}",
-      "filePreviewUnavailable": "Предпросмотр файлов для этого репозитория сейчас недоступен.",
-      "weightsHeader": "Веса ({count})",
-      "largestShard": "Крупнейший шард {size}",
-      "showFiles": "Показать файлы",
-      "visionTag": "vision",
-      "configAndTokenizer": "Конфиг и токенизатор",
-      "otherFiles": "+{count, plural, one {# другой файл} few {# других файла} many {# других файлов} other {# других файла}}"
+      "visionTag": "vision"
     },
     "searchError": {
       "fallback": "Показаны последние успешные результаты «Обзор»."
@@ -746,7 +718,6 @@
     },
     "chat": {
       "subtitle": "{shown} из {total, plural, one {# модели} few {# моделей} many {# моделей} other {# моделей}} · установлено: {installed} · на диске: {size} · {dirs, plural, one {# каталог} few {# каталога} many {# каталогов} other {# каталога}}",
-      "searchPlaceholder": "Поиск по названию, провайдеру, возможности, пути или формату (также ищет в Hugging Face)...",
       "newThread": "Чат в новом потоке",
       "useInThisChat": "Использовать в этом чате",
       "bestFitTitle": "Лучший выбор в этом семействе для этого компьютера: самая новая версия, которая комфортно помещается; среди размеров, выпущенных одновременно, — самый большой из тех, что помещаются.",
@@ -767,7 +738,6 @@
       "emptyCatalog": "В каталоге и на диске пока нет моделей чата. Проверьте, запущен ли бэкенд, или добавьте каталоги моделей в настройках.",
       "emptyDownloading": "Сейчас ни одна модель чата не скачивается.",
       "emptyAttention": "Ни одна модель чата не требует внимания.",
-      "emptySearchHub": "Ни одна модель на диске или в каталоге не соответствует «{query}». Ниже — результаты с Hugging Face.",
       "sort": {
         "release": "Самые новые",
         "name": "Имя",
@@ -795,7 +765,111 @@
         "done": "Привязано к общей папке моделей как {where}. Дополнительное место на диске не занято.",
         "already": "Уже в общей папке моделей ({where})."
       },
-      "favourite": "Избранное"
+      "favourite": "Избранное",
+      "searchPlaceholderHub": null
+    },
+    "hub": {
+      "readme": {
+        "loading": null,
+        "none": null,
+        "truncated": null
+      },
+      "retry": null,
+      "note": {
+        "projector": null,
+        "drafters": null,
+        "partsAndExtras": null,
+        "parts": null
+      },
+      "pickSize": null,
+      "column": {
+        "quant": null,
+        "fileSize": null,
+        "memory": null,
+        "fit": null,
+        "best": null,
+        "downloads": null,
+        "likes": null,
+        "updated": null
+      },
+      "onDisk": null,
+      "noDetails": null,
+      "detail": {
+        "base": null,
+        "license": null,
+        "architecture": null,
+        "parameters": null,
+        "context": null,
+        "task": null,
+        "downloads": null,
+        "likes": null,
+        "created": null,
+        "updated": null,
+        "tags": null
+      },
+      "noFiles": null,
+      "inDownload": null,
+      "loadingSizes": null,
+      "usableMark": null,
+      "quantOnDisk": null,
+      "downloadingQuant": null,
+      "resumeQuant": null,
+      "downloadQuant": null,
+      "wholeRepo": null,
+      "noSizes": null,
+      "downloadWhole": null,
+      "tab": {
+        "card": null,
+        "files": null,
+        "details": null
+      },
+      "seeFiles": null,
+      "sizeCount": null,
+      "gated": null,
+      "kind": {
+        "quantized": null,
+        "uncensored": null,
+        "finetune": null,
+        "original": null,
+        "adapter": null
+      },
+      "source": null,
+      "downloadQuantAria": null,
+      "load": {
+        "failed": null,
+        "context": null,
+        "hint": null,
+        "notRunnable": null,
+        "loading": null,
+        "action": null,
+        "done": null
+      },
+      "sort": {
+        "best": null,
+        "downloads": null,
+        "likes": null,
+        "trending": null,
+        "updated": null,
+        "newest": null,
+        "smallest": null
+      },
+      "filter": {
+        "kind": null,
+        "runs": null,
+        "anyHardware": null,
+        "runsHere": null
+      },
+      "section": {
+        "local": null,
+        "hub": null
+      },
+      "searching": null,
+      "catalogueOnly": null,
+      "repoCount": null,
+      "localStill": null,
+      "nothingLeft": null,
+      "nothing": null,
+      "more": null
     }
   }
 }

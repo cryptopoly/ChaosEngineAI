@@ -88,6 +88,11 @@ export interface ModelsPageProps<E extends ModelEntry> {
   narrowGridTemplate?: string;
   narrowHide?: readonly number[];
   renderRow: (row: ModelRow<E>) => ReactNode;
+  /** Inside the table, above the rows (a section heading); left out when no row passes. */
+  leadRows?: ReactNode;
+  /** Inside the table, after the rows: more of the same table from somewhere else (Hugging Face).
+   * The table shows for these even when no row of the area passes. */
+  tailRows?: ReactNode;
 
   /** Text for an empty catalog. */
   emptyCatalog?: ReactNode;
@@ -132,6 +137,8 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
     narrowGridTemplate,
     narrowHide,
     renderRow,
+    leadRows,
+    tailRows,
     emptyCatalog,
     emptyByAvailability,
     emptyFilters,
@@ -209,7 +216,7 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
     : undefined;
 
   let body: ReactNode;
-  if (rows.length > 0) {
+  if (rows.length > 0 || tailRows) {
     body = (
       <div
         className="media-model-table models-table"
@@ -238,7 +245,11 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
           <span className="sort-header" />
         </div>
         <ModelsTableContext.Provider value={layout}>
-          <div className="media-model-rows">{rows.map((row) => renderRow(row))}</div>
+          <div className="media-model-rows">
+            {rows.length > 0 ? leadRows : null}
+            {rows.map((row) => renderRow(row))}
+            {tailRows}
+          </div>
         </ModelsTableContext.Provider>
       </div>
     );

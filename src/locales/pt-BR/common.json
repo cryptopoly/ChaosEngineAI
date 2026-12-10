@@ -1299,23 +1299,6 @@
       "reasonCaution": "O modelo precisa de ~{model} GB só para manter seus pesos + text encoder. Em {platform} com {total} GB no total, isso está acima do alvo conservador de conforto (~{comfort} GB) mas abaixo do working set estimado (~{working} GB). A geração pode rodar lentamente ou falhar; reduza a resolução se ficar instável."
     }
   },
-  "runHf": {
-    "resolveFailed": "Não foi possível resolver esse repositório.",
-    "downloadStarted": "Download iniciado — acompanhe o progresso na página Modelos e depois clique em Carregar.",
-    "downloadFailed": "Falha no download.",
-    "loaded": "{label} carregado.",
-    "loadFailed": "Falha ao carregar.",
-    "title": "Executar do Hugging Face",
-    "subtitle": "Cole qualquer repositório GGUF ou MLX (dono/nome ou URL) para executá-lo sem uma entrada no catálogo.",
-    "resolving": "Resolvendo…",
-    "resolve": "Resolver",
-    "ctx": "contexto {ctx}",
-    "downloading": "Iniciando…",
-    "download": "Baixar",
-    "notRunnable": "Este repositório não pode ser executado diretamente nesta plataforma — veja a observação acima.",
-    "loading": "Carregando…",
-    "load": "Carregar"
-  },
   "rag": {
     "vectorTooltip": "Os documentos são pesquisados por significado, usando um modelo de embedding local.",
     "semantic": "Busca semântica",

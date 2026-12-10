@@ -172,12 +172,6 @@
     },
     "status": {
       "countInstalled": "{count} instalados",
-      "downloading": "Descargando",
-      "paused": "Pausado",
-      "downloadFailed": "Descarga fallida",
-      "installed": "Instalado",
-      "downloadComplete": "Descarga completa",
-      "failed": "Fallido",
       "notInstalled": "No instalado"
     },
     "column": {
@@ -203,34 +197,12 @@
       "details": "Detalles",
       "detailsTooltip": "Mostrar todos los detalles en una vista enfocada",
       "convertModel": "Convertir modelo",
-      "chatWithModel": "Chatear con el modelo",
       "loadForServer": "Cargar para el servidor",
-      "pauseDownload": "Pausar descarga",
-      "cancelDownload": "Cancelar descarga",
-      "resumeDownload": "Reanudar descarga",
-      "deleteDownload": "Eliminar descarga",
-      "retryDownload": "Reintentar descarga",
-      "downloadModel": "Descargar modelo",
       "openModelCardHF": "Abrir ficha del modelo en Hugging Face",
       "openOnHF": "Abrir en Hugging Face"
     },
     "hub": {
-      "sectionAria": "Resultados de Hugging Face Hub",
-      "header": "HuggingFace Hub",
-      "liveResults": "{count, plural, one {# resultado en vivo} other {# resultados en vivo}} de huggingface.co, ordenados por actualización más reciente",
-      "loading": "Cargando lista de archivos desde Hugging Face...",
-      "previewUnavailable": "Vista previa no disponible",
-      "licenseLabel": "Licencia: {license}",
-      "totalGb": "{size} GB en total",
-      "updatedDate": "Actualizado el {date}",
-      "moreTags": "+{count} más",
-      "filePreviewUnavailable": "La vista previa de archivos no está disponible para este repo en este momento.",
-      "weightsHeader": "Pesos ({count})",
-      "largestShard": "Mayor fragmento {size}",
-      "showFiles": "Mostrar archivos",
-      "visionTag": "visión",
-      "configAndTokenizer": "Config y tokenizador",
-      "otherFiles": "+{count, plural, one {# otro archivo} other {# otros archivos}}"
+      "visionTag": "visión"
     },
     "searchError": {
       "fallback": "Mostrando los últimos resultados exitosos de Descubrir."
@@ -746,7 +718,6 @@
     },
     "chat": {
       "subtitle": "{shown} de {total, plural, one {# modelo} other {# modelos}} · instalados: {installed} · {size} en disco · {dirs, plural, one {# directorio} other {# directorios}}",
-      "searchPlaceholder": "Busca por nombre, proveedor, capacidad, ruta o formato (también busca en Hugging Face)...",
       "newThread": "Chatear en un hilo nuevo",
       "useInThisChat": "Usar en este chat",
       "bestFitTitle": "La mejor opción de esta familia para esta máquina: la versión más reciente que cabe con holgura; entre tamaños publicados a la vez, el más grande que cabe.",
@@ -767,7 +738,6 @@
       "emptyCatalog": "Aún no hay modelos de chat en el catálogo ni en disco. Comprueba que el backend esté en ejecución o añade directorios de modelos en Preferencias.",
       "emptyDownloading": "No se está descargando ningún modelo de chat.",
       "emptyAttention": "Ningún modelo de chat requiere atención.",
-      "emptySearchHub": "Ningún modelo en disco ni en el catálogo coincide con «{query}». Los resultados de Hugging Face están más abajo.",
       "sort": {
         "release": "Lanzamiento más reciente",
         "name": "Nombre",
@@ -795,7 +765,111 @@
         "done": "Enlazado en la carpeta de modelos compartida como {where}. No se usa espacio extra en disco.",
         "already": "Ya está en la carpeta de modelos compartida ({where})."
       },
-      "favourite": "Favorito"
+      "favourite": "Favorito",
+      "searchPlaceholderHub": null
+    },
+    "hub": {
+      "readme": {
+        "loading": null,
+        "none": null,
+        "truncated": null
+      },
+      "retry": null,
+      "note": {
+        "projector": null,
+        "drafters": null,
+        "partsAndExtras": null,
+        "parts": null
+      },
+      "pickSize": null,
+      "column": {
+        "quant": null,
+        "fileSize": null,
+        "memory": null,
+        "fit": null,
+        "best": null,
+        "downloads": null,
+        "likes": null,
+        "updated": null
+      },
+      "onDisk": null,
+      "noDetails": null,
+      "detail": {
+        "base": null,
+        "license": null,
+        "architecture": null,
+        "parameters": null,
+        "context": null,
+        "task": null,
+        "downloads": null,
+        "likes": null,
+        "created": null,
+        "updated": null,
+        "tags": null
+      },
+      "noFiles": null,
+      "inDownload": null,
+      "loadingSizes": null,
+      "usableMark": null,
+      "quantOnDisk": null,
+      "downloadingQuant": null,
+      "resumeQuant": null,
+      "downloadQuant": null,
+      "wholeRepo": null,
+      "noSizes": null,
+      "downloadWhole": null,
+      "tab": {
+        "card": null,
+        "files": null,
+        "details": null
+      },
+      "seeFiles": null,
+      "sizeCount": null,
+      "gated": null,
+      "kind": {
+        "quantized": null,
+        "uncensored": null,
+        "finetune": null,
+        "original": null,
+        "adapter": null
+      },
+      "source": null,
+      "downloadQuantAria": null,
+      "load": {
+        "failed": null,
+        "context": null,
+        "hint": null,
+        "notRunnable": null,
+        "loading": null,
+        "action": null,
+        "done": null
+      },
+      "sort": {
+        "best": null,
+        "downloads": null,
+        "likes": null,
+        "trending": null,
+        "updated": null,
+        "newest": null,
+        "smallest": null
+      },
+      "filter": {
+        "kind": null,
+        "runs": null,
+        "anyHardware": null,
+        "runsHere": null
+      },
+      "section": {
+        "local": null,
+        "hub": null
+      },
+      "searching": null,
+      "catalogueOnly": null,
+      "repoCount": null,
+      "localStill": null,
+      "nothingLeft": null,
+      "nothing": null,
+      "more": null
     }
   }
 }

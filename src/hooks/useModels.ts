@@ -4,8 +4,6 @@ import {
   cancelDownload,
   deleteModelDownload,
   getDownloadStatus,
-  searchHubModels,
-  listHubFiles,
 } from "../api";
 import type { DownloadStatus } from "../api";
 import {
@@ -17,11 +15,10 @@ import {
 } from "../utils";
 import { CHAT_MODELS_DEFAULT_SORT, type ChatModelsSort } from "../components/models/adapters/chat";
 import type {
-  HubFileListResponse,
-  HubModel,
   ModelFamily,
   WorkspaceData,
 } from "../types";
+import { useHubSearch } from "./useHubSearch";
 
 export function useModels(
   backendOnline: boolean,
@@ -32,12 +29,6 @@ export function useModels(
 ) {
   const [searchInput, setSearchInput] = useState("");
   const [searchResults, setSearchResults] = useState<ModelFamily[]>(curatedFamilies);
-  const [hubResults, setHubResults] = useState<HubModel[]>([]);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const [expandedHubId, setExpandedHubId] = useState<string | null>(null);
-  const [hubFileCache, setHubFileCache] = useState<Record<string, HubFileListResponse>>({});
-  const [hubFileLoading, setHubFileLoading] = useState<Record<string, boolean>>({});
-  const [hubFileError, setHubFileError] = useState<Record<string, string>>({});
   const [detailFamilyId, setDetailFamilyId] = useState<string | null>(null);
   const [selectedFamilyId, setSelectedFamilyId] = useState("");
   const [selectedVariantId, setSelectedVariantId] = useState("");
@@ -51,6 +42,9 @@ export function useModels(
   const [chatModelsSort, setChatModelsSort] = useState<ChatModelsSort>(CHAT_MODELS_DEFAULT_SORT);
   const [chatModelsSortDir, setChatModelsSortDir] = useState<"asc" | "desc">("desc");
 
+  // The Hugging Face half of the Chat Models search; here so it survives tab switches.
+  const hub = useHubSearch(searchInput, backendOnline);
+
   // Keep curated families in sync when workspace refreshes (without
   // retriggering the search effect, which would cancel in-flight API calls).
   const curatedRef = useRef(curatedFamilies);
@@ -60,8 +54,6 @@ export function useModels(
     const localSearch = searchInput.trim();
     if (!localSearch) {
       setSearchResults(curatedRef.current);
-      setHubResults([]);
-      setSearchError(null);
       return;
     }
     setSearchResults(curatedRef.current.filter((family) => modelFamilyMatchesDiscoverQuery(family, localSearch)));
@@ -90,49 +82,6 @@ export function useModels(
       cancelled = true;
     };
   }, [backendOnline]);
-
-  // Hub search effect — curated families are always filtered locally so the
-  // Discover list stays responsive even if the backend search path is stale.
-  useEffect(() => {
-    const query = searchInput.trim();
-    if (!query) {
-      setHubResults([]);
-      setSearchError(null);
-      return;
-    }
-    let cancelled = false;
-    const timeout = window.setTimeout(() => {
-      void (async () => {
-        if (!backendOnline) {
-          if (!cancelled) {
-            setHubResults([]);
-            setSearchError("Backend search is offline. Showing local catalog matches only.");
-          }
-          return;
-        }
-        try {
-          const hubModels = await searchHubModels(query);
-          if (!cancelled) {
-            setHubResults(hubModels);
-            setSearchError(null);
-          }
-        } catch (searchError) {
-          if (!cancelled) {
-            setHubResults([]);
-            setSearchError(
-              searchError instanceof Error
-                ? `${searchError.message} Showing local catalog matches only.`
-                : "Could not search models right now. Showing local catalog matches only.",
-            );
-          }
-        }
-      })();
-    }, 120);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeout);
-    };
-  }, [backendOnline, searchInput]);
 
   // Search result selection sync
   useEffect(() => {
@@ -172,10 +121,11 @@ export function useModels(
     return () => window.clearInterval(interval);
   }, [hasActiveDownloads, backendOnline, activeChatId, refreshWorkspace]);
 
-  async function handleDownloadModel(repo: string) {
+  /** ``file`` picks one quant of a GGUF repo; without it the saved pick or the usual files are fetched. */
+  async function handleDownloadModel(repo: string, file?: string) {
     try {
       setActiveDownloads((prev) => ({ ...prev, [repo]: pendingDownloadStatus(repo, prev[repo]) }));
-      const download = await downloadModel(repo);
+      const download = await downloadModel(repo, file);
       setActiveDownloads((prev) => ({ ...prev, [repo]: download }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Download failed");
@@ -203,43 +153,12 @@ export function useModels(
     }
   }
 
-  async function toggleHubExpand(repo: string) {
-    const next = expandedHubId === repo ? null : repo;
-    setExpandedHubId(next);
-    if (next && !hubFileCache[repo] && !hubFileLoading[repo]) {
-      setHubFileLoading((current) => ({ ...current, [repo]: true }));
-      setHubFileError((current) => {
-        const { [repo]: _omit, ...rest } = current;
-        return rest;
-      });
-      try {
-        const payload = await listHubFiles(repo);
-        setHubFileCache((current) => ({ ...current, [repo]: payload }));
-      } catch (err) {
-        setHubFileError((current) => ({
-          ...current,
-          [repo]: err instanceof Error ? err.message : "Could not load file list.",
-        }));
-      } finally {
-        setHubFileLoading((current) => {
-          const { [repo]: _omit, ...rest } = current;
-          return rest;
-        });
-      }
-    }
-  }
-
   return {
     searchInput,
     setSearchInput,
     searchResults,
     setSearchResults,
-    hubResults,
-    searchError,
-    expandedHubId,
-    hubFileCache,
-    hubFileLoading,
-    hubFileError,
+    hub,
     detailFamilyId,
     setDetailFamilyId,
     selectedFamilyId,
@@ -264,6 +183,5 @@ export function useModels(
     handleDownloadModel,
     handleCancelModelDownload,
     handleDeleteModelDownload,
-    toggleHubExpand,
   };
 }

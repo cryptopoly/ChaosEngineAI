@@ -4,61 +4,50 @@
  * Replaces OnlineModelsTab (Discover) + MyModelsTab (My Models), FU-129.
  * Built on the shared Models shell (``src/components/models``) like
  * Images > Models. The join of catalog and disk scan lives in
- * ``adapters/chat.ts`` (rule at the top of that file); this file holds
- * what is chat-only: the columns, the filters, the launch actions
- * (new thread / use in this chat / load for server, Convert), favourites,
- * and the Hugging Face search results under the table.
+ * ``adapters/chat.ts`` (rule at the top of that file); this file puts the
+ * table together. Rows are in ``ChatModelRow``, the catalogue filters in
+ * ``chatFilters`` and the sort orders in ``chatSort``. While searching,
+ * ``hub/`` adds the Hugging Face columns, orders, chips and rows to the
+ * same table.
  */
 
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { linkToSharedFolder, type DownloadStatus } from "../../api";
-import type { HubFileListResponse, HubModel, LibraryItem, ModelFamily, ModelVariant } from "../../types";
-import { CAPABILITY_META } from "../../constants";
-import { ModelActionIcon } from "../../components/ModelActionIcons";
-import { LicenceNote } from "../../components/LicenceChip";
-import { RunFromHuggingFace } from "../../components/RunFromHuggingFace";
+import type { LibraryItem, ModelFamily, ModelVariant } from "../../types";
 import { ImportModelsPanel } from "../../components/ImportModelsPanel";
-import { isMemorySaverStrategy } from "../../components/runtimeSupport";
 import {
-  FitBadge,
   MODELS_ROW_GRID,
-  ModelCard,
-  ModelDetailList,
-  ModelDownloadControls,
   ModelsPage,
-  fitLabel,
   isVisibleOnHost,
   resolveModelStatus,
-  statusSortRank,
   type ModelAvailabilityFilter,
-  type ModelFilterGroup,
-  type ModelLaunchAction,
   type ModelRow,
-  type ModelSortOption,
   type ModelsPageColumn,
   type SortDir,
 } from "../../components/models";
 import {
-  CHAT_ACCEL_FILTERS,
   CHAT_MODELS_DEFAULT_SORT,
   buildChatEntries,
-  chatContextSortKey,
   chatEntryMatchesQuery,
-  makeChatAccelPredicate,
   prepareChatJoin,
   type ChatAccelCompat,
   type ChatModelEntry,
   type ChatModelsSort,
   type HostLike,
 } from "../../components/models/adapters/chat";
-import { downloadSizeTooltip, number, sizeLabel } from "../../utils";
-import { ChatHubResults, sortHubResults } from "./ChatHubResults";
-import { memoryFitBucket } from "./memoryFit";
+import type { HubSearchState } from "../../hooks/useHubSearch";
+import { sizeLabel } from "../../utils";
 import { hasDedicatedGpu } from "../dashboard/chatPick";
+import { ChatModelRow, type ChatLaunchAction } from "./ChatModelRow";
+import { chatFilterGroups } from "./chatFilters";
+import { chatSortOptions } from "./chatSort";
+import { HUB_GRID, HUB_GRID_NARROW, useHubTable } from "./hub/useHubTable";
 
-export type ChatLaunchAction = "chat" | "server" | "thread";
+export type { ChatLaunchAction } from "./ChatModelRow";
+export { chatLaunchActions } from "./ChatModelRow";
+export { chatSortOptions } from "./chatSort";
+
 
 export interface ChatModelsPageProps {
   /** Every curated family (``workspace.featuredModels``); host gating is
@@ -70,13 +59,8 @@ export interface ChatModelsPageProps {
 
   searchInput: string;
   onSearchInputChange: (value: string) => void;
-  searchError: string | null;
-  hubResults: HubModel[];
-  expandedHubId: string | null;
-  onToggleHubExpand: (repo: string) => void;
-  hubFileCache: Record<string, HubFileListResponse>;
-  hubFileLoading: Record<string, boolean>;
-  hubFileError: Record<string, string>;
+  /** The Hugging Face side of the search. */
+  hub: HubSearchState;
 
   capFilter: string | null;
   onCapFilterChange: (value: string | null) => void;
@@ -104,7 +88,8 @@ export interface ChatModelsPageProps {
   favoriteModelRefs?: string[];
   onToggleFavoriteModel?: (ref: string) => void;
 
-  onDownloadModel: (repo: string) => void;
+  /** ``file`` picks one quant of a GGUF repo. */
+  onDownloadModel: (repo: string, file?: string) => void;
   /** Pause. */
   onCancelModelDownload: (repo: string) => void;
   /** Cancel an in-flight download or delete a paused / failed one. */
@@ -120,191 +105,13 @@ export interface ChatModelsPageProps {
 }
 
 
-function directionLabel(dir: SortDir, t: TFunction<"library">): string {
-  return dir === "asc"
-    ? t("imageModels.sort.direction.ascending", { defaultValue: "ascending" })
-    : t("imageModels.sort.direction.descending", { defaultValue: "descending" });
-}
-
-/** Sort options; ids are ``ChatModelsSort`` so ``useModels`` keeps the
- * choice across tab switches. Rows without a number go last. */
-export function chatSortOptions(t: TFunction<"library">): ModelSortOption<ChatModelEntry>[] {
-  const text = (left: string, right: string) => left.localeCompare(right);
-  const numeric = (
-    id: ChatModelsSort,
-    label: string,
-    desc: string,
-    asc: string,
-    value: (entry: ChatModelEntry) => number | null | undefined,
-  ): ModelSortOption<ChatModelEntry> => ({
-    id,
-    label,
-    defaultDir: "desc",
-    summary: (dir) => (dir === "desc" ? desc : asc),
-    value: (row) => value(row.entry),
-  });
-  return [
-    {
-      id: "release",
-      label: t("models.chat.sort.release", { defaultValue: "Newest released" }),
-      defaultDir: "desc",
-      summary: (dir) =>
-        dir === "desc"
-          ? t("imageModels.sort.newestFirst", { defaultValue: "newest released first" })
-          : t("imageModels.sort.oldestFirst", { defaultValue: "oldest released first" }),
-      compare: (a, b) => text(a.entry.releaseSortKey, b.entry.releaseSortKey),
-    },
-    {
-      id: "name",
-      label: t("models.chat.sort.name", { defaultValue: "Name" }),
-      defaultDir: "asc",
-      summary: (dir) =>
-        dir === "asc"
-          ? t("imageModels.sort.nameAsc", { defaultValue: "name A-Z" })
-          : t("imageModels.sort.nameDesc", { defaultValue: "name Z-A" }),
-      compare: (a, b) => text(a.entry.name, b.entry.name),
-    },
-    {
-      id: "format",
-      label: t("models.chat.sort.format", { defaultValue: "Format" }),
-      defaultDir: "asc",
-      summary: (dir) => t("models.chat.sort.formatDir", { defaultValue: "format {direction}", direction: directionLabel(dir, t) }),
-      compare: (a, b) => text(a.entry.source.displayFormat, b.entry.source.displayFormat),
-    },
-    {
-      id: "backend",
-      label: t("models.chat.sort.backend", { defaultValue: "Backend" }),
-      defaultDir: "asc",
-      summary: (dir) => t("models.chat.sort.backendDir", { defaultValue: "backend {direction}", direction: directionLabel(dir, t) }),
-      compare: (a, b) => text(a.entry.source.displayBackend, b.entry.source.displayBackend),
-    },
-    numeric(
-      "size",
-      t("models.chat.sort.size", { defaultValue: "Largest size" }),
-      t("imageModels.sort.largestFirst", { defaultValue: "largest size first" }),
-      t("imageModels.sort.smallestFirst", { defaultValue: "smallest size first" }),
-      (entry) => entry.sizeGb,
-    ),
-    numeric(
-      "ram",
-      t("models.chat.sort.ram", { defaultValue: "Highest RAM" }),
-      t("models.chat.sort.ramDesc", { defaultValue: "highest RAM first" }),
-      t("models.chat.sort.ramAsc", { defaultValue: "lowest RAM first" }),
-      (entry) => entry.source.ramGb,
-    ),
-    numeric(
-      "compressed",
-      t("models.chat.sort.compressed", { defaultValue: "Highest compressed RAM" }),
-      t("models.chat.sort.compressedDesc", { defaultValue: "highest compressed RAM first" }),
-      t("models.chat.sort.compressedAsc", { defaultValue: "lowest compressed RAM first" }),
-      (entry) => entry.source.compressedGb,
-    ),
-    numeric(
-      "context",
-      t("models.chat.sort.context", { defaultValue: "Longest context" }),
-      t("models.chat.sort.contextDesc", { defaultValue: "longest context first" }),
-      t("models.chat.sort.contextAsc", { defaultValue: "shortest context first" }),
-      chatContextSortKey,
-    ),
-    numeric(
-      "modified",
-      t("models.chat.sort.modified", { defaultValue: "Recently modified" }),
-      t("models.chat.sort.modifiedDesc", { defaultValue: "recently modified first" }),
-      t("models.chat.sort.modifiedAsc", { defaultValue: "least recently modified first" }),
-      (entry) => entry.source.modifiedAt,
-    ),
-    {
-      id: "status",
-      label: t("models.chat.sort.status", { defaultValue: "Status" }),
-      defaultDir: "asc",
-      summary: (dir) => t("imageModels.sort.statusDir", { defaultValue: "status {direction}", direction: directionLabel(dir, t) }),
-      compare: (a, b) => statusSortRank(a.status) - statusSortRank(b.status),
-    },
-  ];
-}
-
-/** The launch actions of an installed row (lead's decision): the primary
- * button starts a new thread with the model; the menu offers "Use in this
- * chat" (re-point the active thread) and "Load for server". All three
- * preselect this row's model in the launch modal and are disabled when
- * the host cannot run it. */
-export function chatLaunchActions(
-  entry: ChatModelEntry,
-  onOpenModelSelector: (action: ChatLaunchAction, preselectedKey?: string) => void,
-  t: TFunction<"library">,
-): { launch: ModelLaunchAction; overflow: ModelLaunchAction[] } {
-  const key = entry.source.launchKey ?? undefined;
-  const disabled = !entry.hostCompatible;
-  const title = disabled ? t("models.card.incompatible", { defaultValue: "Cannot run on this machine" }) : undefined;
-  return {
-    launch: {
-      id: "thread",
-      icon: "chat",
-      label: t("models.chat.newThread", { defaultValue: "Chat in a new thread" }),
-      onClick: () => onOpenModelSelector("thread", key),
-      disabled,
-      title,
-    },
-    overflow: [
-      {
-        id: "chat",
-        icon: "chat",
-        label: t("models.chat.useInThisChat", { defaultValue: "Use in this chat" }),
-        onClick: () => onOpenModelSelector("chat", key),
-        disabled,
-        title,
-      },
-      {
-        id: "server",
-        icon: "server",
-        label: t("onlineModels.action.loadForServer", { defaultValue: "Load for server" }),
-        onClick: () => onOpenModelSelector("server", key),
-        disabled,
-        title,
-      },
-    ],
-  };
-}
-
-const ALL = "all";
-const toValue = (value: string | null): string => value ?? ALL;
-const fromValue = (value: string): string | null => (value === ALL ? null : value);
-
-/** Text-only capability chips (no emoji), coloured like the filter chips. */
-function CapabilityBadges({ capabilities, max, t }: { capabilities: string[]; max: number; t: TFunction<"library"> }) {
-  if (capabilities.length === 0) return null;
-  return (
-    <span className="capability-strip">
-      {capabilities.slice(0, max).map((capability) => {
-        const meta = CAPABILITY_META[capability];
-        return (
-          <span
-            key={capability}
-            className="capability-icon"
-            title={t(`onlineModels.capability.title.${capability}`, { defaultValue: meta?.title ?? capability })}
-            style={meta ? { borderColor: `${meta.color}40`, color: meta.color } : undefined}
-          >
-            {t(`onlineModels.capability.short.${capability}`, { defaultValue: meta?.shortLabel ?? capability })}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
 export function ChatModelsPage({
   families,
   library,
   activeDownloads,
   searchInput,
   onSearchInputChange,
-  searchError,
-  hubResults,
-  expandedHubId,
-  onToggleHubExpand,
-  hubFileCache,
-  hubFileLoading,
-  hubFileError,
+  hub,
   capFilter,
   onCapFilterChange,
   formatFilter,
@@ -374,7 +181,6 @@ export function ChatModelsPage({
     (entry: ChatModelEntry) => Boolean(entry.source.favoriteRef && favoriteSet.has(entry.source.favoriteRef)),
     [favoriteSet],
   );
-  const accelPredicate = useMemo(() => makeChatAccelPredicate(accelCompat), [accelCompat]);
   const sortOptions = useMemo(() => chatSortOptions(t), [t]);
 
   // Chip options and counts come from the rows this host shows that
@@ -387,103 +193,21 @@ export function ChatModelsPage({
     [entries, resolveStatus, searchInput],
   );
 
-  const capabilityOrder = Object.keys(CAPABILITY_META);
-  const presentCapabilities = new Set(searchMatched.flatMap((entry) => entry.capabilities ?? []));
-  const formats = [...new Set(searchMatched.map((entry) => entry.source.displayFormat).filter(Boolean))].sort();
-  const backends = [...new Set(searchMatched.map((entry) => entry.source.displayBackend).filter(Boolean))].sort();
-  const accelChips = CHAT_ACCEL_FILTERS.filter((chip) => accelCompat.appleSilicon !== false || !chip.appleOnly);
-
-  const groups: ModelFilterGroup<ChatModelEntry>[] = [
-    {
-      id: "capability",
-      label: t("models.chat.filter.capability", { defaultValue: "Capability" }),
-      kind: "chips",
-      value: toValue(capFilter),
-      defaultValue: ALL,
-      options: [
-        { value: ALL, label: t("onlineModels.filter.all", { defaultValue: "All" }) },
-        ...capabilityOrder
-          .filter((capability) => presentCapabilities.has(capability))
-          .map((capability) => ({
-            value: capability,
-            label: t(`onlineModels.capability.short.${capability}`, { defaultValue: CAPABILITY_META[capability]?.shortLabel ?? capability }),
-            title: t(`onlineModels.capability.title.${capability}`, { defaultValue: CAPABILITY_META[capability]?.title ?? capability }),
-            color: CAPABILITY_META[capability]?.color,
-          })),
-      ],
-      onChange: (value) => onCapFilterChange(fromValue(value)),
-      predicate: (entry, value) => (entry.capabilities ?? []).includes(value),
-    },
-    {
-      id: "format",
-      label: t("models.chat.filter.format", { defaultValue: "Format" }),
-      kind: "chips",
-      value: toValue(formatFilter),
-      defaultValue: ALL,
-      options: [
-        { value: ALL, label: t("onlineModels.filter.allFormats", { defaultValue: "All formats" }) },
-        ...formats.map((format) => ({ value: format, label: format })),
-      ],
-      onChange: (value) => onFormatFilterChange(fromValue(value)),
-      predicate: (entry, value) => entry.source.displayFormat === value,
-      hideBelow: 3,
-    },
-    {
-      id: "backend",
-      label: t("models.chat.filter.backend", { defaultValue: "Backend" }),
-      kind: "chips",
-      value: toValue(backendFilter),
-      defaultValue: ALL,
-      options: [
-        { value: ALL, label: t("myModels.filter.allBackends", { defaultValue: "All backends" }) },
-        ...backends.map((backend) => ({ value: backend, label: backend })),
-      ],
-      onChange: (value) => onBackendFilterChange(fromValue(value)),
-      predicate: (entry, value) => entry.source.displayBackend === value,
-      hideBelow: 3,
-    },
-    {
-      id: "acceleration",
-      label: t("models.chat.filter.acceleration", { defaultValue: "Acceleration" }),
-      kind: "chips",
-      value: toValue(accelFilter),
-      defaultValue: ALL,
-      options: [
-        { value: ALL, label: t("onlineModels.filter.allAccel", { defaultValue: "All acceleration" }) },
-        ...accelChips.map((chip) => {
-          const count = searchMatched.filter((entry) => accelPredicate(entry, chip.id)).length;
-          // TurboQuant shrinks the KV cache; it does not speed anything up.
-          const memorySaver = isMemorySaverStrategy(chip.id);
-          const label = memorySaver
-            ? t("onlineModels.accelFilter.memorySaverLabel", { defaultValue: "{label} · memory saver", label: chip.label })
-            : chip.label;
-          const title = memorySaver
-            ? t("onlineModels.accelFilter.memorySaverTooltip", {
-                defaultValue:
-                  "Show models that can use {label}, a KV-cache memory saver: long chats fit in less RAM, but generation is slower than Native ({count})",
-                label: chip.label,
-                count,
-              })
-            : chip.id === "dflash" && count === 0
-              ? t("myModels.strategy.dflashEmptyTooltip", {
-                  defaultValue:
-                    "DFlash speculative-decode drafts only exist for specific base models: "
-                    + "Qwen/Qwen3-{4B,8B}, Qwen/Qwen3-Coder-{4B,8B,30B-A3B,Next}, Qwen/Qwen3.5-{4B,7B,9B,14B,27B,35B-A3B}, "
-                    + "Qwen/Qwen3.6-35B-A3B, meta-llama/Llama-3.1-8B-Instruct, gpt-oss-{20B,120B}, moonshotai/Kimi-K2.5. "
-                    + "Fine-tunes typically don't match. Download a base model from the Models page to enable DFlash.",
-                })
-              : t("onlineModels.accelFilter.tooltip", {
-                  defaultValue: "Show {label}-compatible models ({count})",
-                  label: chip.label,
-                  count,
-                });
-          return { value: chip.id, label, count, title, color: chip.color };
-        }),
-      ],
-      onChange: (value) => onAccelFilterChange(fromValue(value)),
-      predicate: (entry, value) => accelPredicate(entry, value),
-    },
-  ];
+  const searching = searchInput.trim().length >= 2;
+  const groups = chatFilterGroups({
+    t,
+    searchMatched,
+    extraFormats: searching ? hub.results.map((model) => model.format).filter((format) => format !== "Other") : [],
+    accelCompat,
+    capFilter,
+    onCapFilterChange,
+    formatFilter,
+    onFormatFilterChange,
+    backendFilter,
+    onBackendFilterChange,
+    accelFilter,
+    onAccelFilterChange,
+  });
 
   const gpu = hasDedicatedGpu(hostSystem ?? {});
   const columns: ModelsPageColumn[] = [
@@ -501,8 +225,6 @@ export function ChatModelsPage({
     { id: "status", label: t("myModels.column.status", { defaultValue: "Status" }), sortId: "status" },
   ];
 
-  const sortedHubResults = useMemo(() => sortHubResults(hubResults, formatFilter), [hubResults, formatFilter]);
-  const hasQuery = searchInput.trim().length > 0;
   const libraryTotalSizeGb = library.reduce((sum, item) => sum + (item.path.startsWith("download://") ? 0 : item.sizeGb), 0);
 
   function toggleExpanded(id: string) {
@@ -514,303 +236,53 @@ export function ChatModelsPage({
     });
   }
 
-  function downloadDetail(download: DownloadStatus): string {
-    const size = downloadSizeTooltip(download);
-    if (download.state === "cancelled") {
-      return size
-        ? t("myModels.download.downloadedDetail", { defaultValue: "{size} downloaded.", size })
-        : t("myModels.download.paused", { defaultValue: "Download paused." });
-    }
-    return size
-      ? t("myModels.download.downloadedDetail", { defaultValue: "{size} downloaded.", size })
-      : t("myModels.download.inProgress", { defaultValue: "Download in progress." });
-  }
+  const hubTable = useHubTable({
+    active: searching,
+    hub,
+    matched: searching ? searchMatched : [],
+    library,
+    families,
+    activeDownloads,
+    host: { appleSilicon: accelCompat.appleSilicon !== false, nvidia: Boolean(hostSystem?.gpuVramTotalGb) && accelCompat.appleSilicon === false },
+    availability,
+    formatFilter,
+    catalogueOnly: Boolean(capFilter || backendFilter || accelFilter),
+    expanded,
+    onToggleExpanded: toggleExpanded,
+    onOpenModelSelector,
+    onDownload: onDownloadModel,
+    onPause: onCancelModelDownload,
+    onCancel: onDeleteModelDownload,
+    onOpenExternalUrl,
+  });
 
-  function fallbackFitBadge(entry: ChatModelEntry) {
-    const variant = entry.source.variant;
-    if (entry.source.kind !== "catalog" || !variant) return null;
-    const fit = memoryFitBucket(variant, availableMemoryGb);
-    if (fit.kind === "unknown") return null;
-    const available = availableMemoryGb?.toFixed(1);
-    const title =
-      fit.kind === "comfortable"
-        ? t("onlineModels.memory.comfortable", { defaultValue: "Fits comfortably in {available} GB available", available })
-        : fit.kind === "tight"
-          ? t("onlineModels.memory.tight", {
-              defaultValue: "Fits but tight against {available} GB available — close other apps before loading",
-              available,
-            })
-          : t("onlineModels.memory.over", {
-              defaultValue: "Estimated {estimated} GB exceeds {available} GB available — try a smaller quantisation",
-              estimated: variant.estimatedMemoryGb?.toFixed?.(1) ?? "?",
-              available,
-            });
+  function renderRow(row: ModelRow<ChatModelEntry>) {
+    const { entry } = row;
+    const favoriteRef = entry.source.kind === "download" ? null : entry.source.favoriteRef;
     return (
-      <span className={`memory-fit-badge memory-fit-badge--${fit.kind}`} title={title}>
-        {t(`onlineModels.memory.${fit.kind}Label`, { defaultValue: fit.label })}
-      </span>
-    );
-  }
-
-  function renderRow({ entry, status }: ModelRow<ChatModelEntry>) {
-    const source = entry.source;
-    const { variant, family } = source;
-    const item = source.kind === "download" ? null : source.item;
-    const download = status.download;
-    const transferRepo = download?.repo ?? entry.downloadKey;
-    const canDownload = Boolean(transferRepo);
-    const inTransfer = status.state === "downloading" || status.state === "paused" || status.state === "failed";
-    const isExpanded = expanded.has(entry.id);
-    const favoriteRef = item ? source.favoriteRef : null;
-    const isFavorite = favoriteRef ? favoriteSet.has(favoriteRef) : false;
-
-    const subtitle =
-      source.kind === "catalog"
-        ? undefined
-        : item?.directoryLabel || entry.provider || undefined;
-
-    const badges = (
-      <>
-        {source.sourceKind ? <span className="badge muted">{source.sourceKind}</span> : null}
-        {source.kind === "download" ? (
-          <span className="badge muted">{t("models.chat.sourceDownload", { defaultValue: "Download" })}</span>
-        ) : null}
-        <CapabilityBadges capabilities={entry.capabilities ?? []} max={5} t={t} />
-        {source.kind === "catalog" && variant?.licence ? <LicenceNote licence={variant.licence} onOpenLink={onOpenExternalUrl} /> : null}
-      </>
-    );
-
-    // What state the row is in stays on the row; the tags above go to the expanded row.
-    const showsActiveDownload = Boolean(inTransfer && download && (item || source.kind === "download"));
-    const showsDownloadDetail = (status.state === "downloading" || status.state === "paused") && Boolean(download);
-    const notices = isFavorite || showsActiveDownload || showsDownloadDetail || status.state === "broken" ? (
-      <>
-        {isFavorite ? (
-          <span className="badge muted models-favourite-chip">
-            <ModelActionIcon name="star" />
-            {t("models.chat.favourite", { defaultValue: "Favourite" })}
-          </span>
-        ) : null}
-        {showsActiveDownload && download ? (
-          <span className="badge muted" title={downloadSizeTooltip(download)}>
-            {t("myModels.badge.activeDownload", { defaultValue: "Active download" })}
-          </span>
-        ) : null}
-        {showsDownloadDetail && download ? (
-          <span className="library-download-tag">
-            <small className="library-download-reason">{downloadDetail(download)}</small>
-          </span>
-        ) : null}
-        {status.state === "broken" ? (
-          <span className="broken-tag">
-            <span className="badge warning">{t("myModels.badge.broken", { defaultValue: "BROKEN" })}</span>
-            <small className="broken-reason">
-              {entry.broken?.reason || t("myModels.status.incompleteReason", { defaultValue: "Incomplete or broken" })}
-            </small>
-          </span>
-        ) : null}
-      </>
-    ) : null;
-
-    const hasFiles = Boolean(item);
-    const catalogSize = variant && source.kind === "catalog" && item && variant.sizeGb > 0 ? variant.sizeGb : null;
-    const cells = [
-      <>
-        <span>{source.displayFormat || "-"}</span>
-        {source.displayQuantization ? <small>{source.displayQuantization}</small> : null}
-      </>,
-      <>{source.displayBackend || "-"}</>,
-      <>
-        <span
-          title={
-            catalogSize
-              ? t("models.chat.sizeTitle", {
-                  defaultValue: "{onDisk} on disk; the catalog lists {catalog}",
-                  onDisk: entry.sizeLabel ?? "",
-                  catalog: sizeLabel(catalogSize),
-                })
-              : undefined
-          }
-        >
-          {entry.sizeLabel}
-        </span>
-        {source.paramsB ? <small>{number(source.paramsB)}B</small> : null}
-      </>,
-      <span
-        className="media-model-memory models-memory-cell"
-        title={hasFiles ? t("myModels.tooltip.ram", { defaultValue: "Rough resident memory at 8K context (weights + KV + framework)" }) : undefined}
-      >
-        <span>{source.ramGb != null ? `~${number(source.ramGb)} GB` : "?"}</span>
-        {entry.fit ? <FitBadge fit={entry.fit} /> : fallbackFitBadge(entry)}
-      </span>,
-      <span
-        title={hasFiles ? t("myModels.tooltip.compressed", { defaultValue: "Rough resident memory with a compressed KV cache strategy" }) : undefined}
-      >
-        {source.compressedGb != null ? `~${number(source.compressedGb)} GB` : "?"}
-      </span>,
-      <>{source.contextWindow ?? ""}</>,
-      <>{entry.releaseLabel ?? "-"}</>,
-    ];
-
-    const { launch, overflow } = chatLaunchActions(entry, onOpenModelSelector, t);
-
-    const menu: ModelLaunchAction[] = [];
-    if (favoriteRef && onToggleFavoriteModel) {
-      menu.push({
-        id: "favourite",
-        icon: isFavorite ? "star" : "starOutline",
-        label: isFavorite
-          ? t("myModels.action.unstarModel", { defaultValue: "Remove from favourites" })
-          : t("myModels.action.starModel", { defaultValue: "Mark as favourite" }),
-        onClick: () => onToggleFavoriteModel(favoriteRef),
-      });
-    }
-    if (status.state === "installed" && source.canConvert && variant) {
-      menu.push({
-        id: "convert",
-        icon: "convert",
-        label: t("onlineModels.action.convertModel", { defaultValue: "Convert model" }),
-        onClick: () => onPrepareCatalogConversion(variant),
-      });
-    }
-    if (item && status.state === "installed" && item.path.toLowerCase().endsWith(".gguf")) {
-      menu.push({
-        id: "share",
-        icon: "share",
-        label: t("models.chat.share.action", { defaultValue: "Link to shared folder" }),
-        onClick: () => void handleLinkToSharedFolder(item.path, entry.repo ?? undefined),
-      });
-    }
-    if (item) menu.push({ id: "reveal", icon: "reveal", label: fileRevealLabel, onClick: () => onRevealPath(item.path) });
-    if (status.state === "broken" && canDownload && item) {
-      menu.push({
-        id: "deleteBroken",
-        icon: "delete",
-        label: t("myModels.action.deleteModel", { defaultValue: "Delete model" }),
-        danger: true,
-        onClick: () => onDeleteModel(item),
-      });
-    }
-
-    const actions = (
-      <ModelDownloadControls
-        status={status}
-        canDownload={canDownload}
-        onDownload={() => onDownloadModel(transferRepo)}
-        onPause={() => onCancelModelDownload(transferRepo)}
-        onCancel={() => onDeleteModelDownload(transferRepo)}
-        onDeleteModel={item ? () => onDeleteModel(item) : undefined}
-        launch={launch}
-        overflow={overflow}
-        menu={menu}
-      />
-    );
-
-    const detail = () => (
-      <>
-        {source.kind === "library" && variant ? (
-          <p className="muted-text">
-            {t("models.chat.closestMatch", { defaultValue: "Closest catalog entry: {name}", name: variant.name })}
-          </p>
-        ) : null}
-        {entry.note ? <p className="models-card__note">{entry.note}</p> : null}
-        <ModelDetailList
-          items={[
-            entry.repo ? { label: t("models.detail.repo", { defaultValue: "Repository" }), value: <code>{entry.repo}</code> } : null,
-            entry.releaseLabel ? { label: t("models.chat.detail.released", { defaultValue: "Released" }), value: entry.releaseLabel } : null,
-            item ? { label: t("models.detail.localPath", { defaultValue: "On disk" }), value: <code>{item.path}</code> } : null,
-            item?.directoryLabel
-              ? { label: t("models.chat.detail.directory", { defaultValue: "Directory" }), value: item.directoryLabel }
-              : null,
-            item?.lastModified
-              ? { label: t("models.chat.detail.modified", { defaultValue: "Modified" }), value: item.lastModified }
-              : null,
-            entry.fit
-              ? {
-                  label: t("models.detail.fit", { defaultValue: "Fit on this machine" }),
-                  value: `${fitLabel(entry.fit, t)}${entry.fit.reason ? ` · ${entry.fit.reason}` : ""} (${
-                    entry.fit.basis === "measured"
-                      ? t("models.fit.measured", { defaultValue: "measured" })
-                      : t("models.fit.estimated", { defaultValue: "estimated" })
-                  })`,
-                }
-              : null,
-          ]}
-        />
-        {source.kind === "catalog" && family?.readme?.length ? (
-          <div className="discover-readme">
-            {family.readme.slice(0, 2).map((line, index) => (
-              <p key={index}>{line}</p>
-            ))}
-          </div>
-        ) : null}
-        <div className="button-row">
-          {source.kind === "catalog" && family ? (
-            <button
-              className="secondary-button"
-              type="button"
-              title={t("onlineModels.action.detailsTooltip", { defaultValue: "Show full details in a focused view" })}
-              onClick={() => onOpenFamilyDetails(family.id)}
-            >
-              {t("onlineModels.action.details", { defaultValue: "Details" })}
-            </button>
-          ) : null}
-          {entry.link ? (
-            <button className="secondary-button" type="button" onClick={() => onOpenExternalUrl(entry.link as string)}>
-              {t("onlineModels.action.openModelCardHF", { defaultValue: "Open model card on Hugging Face" })}
-            </button>
-          ) : null}
-        </div>
-      </>
-    );
-
-    const callouts =
-      status.state === "failed" && download?.error ? (
-        <div className="media-model-row-detail callout error">
-          <p>{download.error}</p>
-        </div>
-      ) : null;
-
-    return (
-      <ModelCard
+      <ChatModelRow
         key={entry.id}
-        entry={entry}
-        status={status}
-        subtitle={subtitle}
-        badges={badges}
-        notices={notices}
-        cells={cells}
-        actions={actions}
-        detail={detail}
-        expanded={isExpanded}
+        row={row}
+        search={searching ? { hub } : null}
+        expanded={expanded.has(entry.id)}
         onToggleExpanded={() => toggleExpanded(entry.id)}
-        callouts={callouts}
-        bestFitTitle={t("models.chat.bestFitTitle", {
-          defaultValue:
-            "The pick in this family for this machine: the newest release that fits comfortably; among sizes released together, the largest that fits.",
-        })}
+        isFavorite={favoriteRef ? favoriteSet.has(favoriteRef) : false}
+        onToggleFavoriteModel={onToggleFavoriteModel}
+        availableMemoryGb={availableMemoryGb}
+        fileRevealLabel={fileRevealLabel}
+        onLinkToSharedFolder={(path, repo) => void handleLinkToSharedFolder(path, repo)}
+        onDownloadModel={onDownloadModel}
+        onCancelModelDownload={onCancelModelDownload}
+        onDeleteModelDownload={onDeleteModelDownload}
+        onDeleteModel={onDeleteModel}
+        onPrepareCatalogConversion={onPrepareCatalogConversion}
+        onOpenModelSelector={onOpenModelSelector}
+        onOpenFamilyDetails={onOpenFamilyDetails}
+        onOpenExternalUrl={onOpenExternalUrl}
+        onRevealPath={onRevealPath}
       />
     );
   }
-
-  const hubBlock = (
-    <ChatHubResults
-      results={sortedHubResults}
-      expandedHubId={expandedHubId}
-      onToggleHubExpand={onToggleHubExpand}
-      hubFileCache={hubFileCache}
-      hubFileLoading={hubFileLoading}
-      hubFileError={hubFileError}
-      activeDownloads={activeDownloads}
-      library={library}
-      families={families}
-      onDownloadModel={onDownloadModel}
-      onCancelModelDownload={onCancelModelDownload}
-      onDeleteModelDownload={onDeleteModelDownload}
-      onOpenModelSelector={onOpenModelSelector}
-      onOpenExternalUrl={onOpenExternalUrl}
-    />
-  );
 
   return (
     <ModelsPage<ChatModelEntry>
@@ -827,49 +299,48 @@ export function ChatModelsPage({
       }
       beforeList={
         <div className="chat-models-tools">
-          {searchError ? (
-            <div className="callout error">
-              <p>{searchError}</p>
-            </div>
-          ) : null}
           {shareNotice ? (
             <div className={shareNotice.ok ? "callout" : "callout error"} role="status">
               <p>{shareNotice.text}</p>
             </div>
           ) : null}
-          <RunFromHuggingFace />
           <ImportModelsPanel />
         </div>
       }
-      afterList={hubBlock}
+      leadRows={searching ? hubTable.leadRows : undefined}
+      tailRows={searching ? hubTable.tailRows : undefined}
       entries={entries}
       resolveStatus={resolveStatus}
       search={{
         value: searchInput,
         onChange: onSearchInputChange,
-        placeholder: t("models.chat.searchPlaceholder", {
-          defaultValue: "Search name, provider, capability, path or format (also searches Hugging Face)...",
+        placeholder: t("models.chat.searchPlaceholderHub", {
+          defaultValue: "Search models here and on Hugging Face, or paste owner/repo or a huggingface.co link...",
         }),
       }}
       matches={chatEntryMatchesQuery}
-      groups={groups}
+      groups={searching ? [...hubTable.groups, ...groups] : groups}
       availability={availability}
       onAvailabilityChange={onAvailabilityChange}
       pinned={favoriteSet.size > 0 ? pinned : undefined}
-      sortOptions={sortOptions}
-      sortId={sort}
-      sortDir={sortDir}
-      defaultSortId={CHAT_MODELS_DEFAULT_SORT}
-      onSortChange={(id, dir) => onSortChange(id as ChatModelsSort, dir)}
+      // While searching, the order is the Hub's: it is chosen there and not kept for the plain list.
+      sortOptions={searching ? hubTable.sortOptions : sortOptions}
+      sortId={searching ? hubTable.sortId : sort}
+      sortDir={searching ? hubTable.sortDir : sortDir}
+      defaultSortId={searching ? "best" : CHAT_MODELS_DEFAULT_SORT}
+      onSortChange={(id, dir) => (searching ? hubTable.onSortChange(id) : onSortChange(id as ChatModelsSort, dir))}
       onClearFilters={() => {
+        hub.setKind("all");
+        hub.setRuns("all");
         onSearchInputChange("");
         onCapFilterChange(null);
         onFormatFilterChange(null);
         onBackendFilterChange(null);
         onAccelFilterChange(null);
       }}
-      columns={columns}
-      gridTemplate={MODELS_ROW_GRID}
+      columns={searching ? hubTable.columns : columns}
+      gridTemplate={searching ? HUB_GRID : MODELS_ROW_GRID}
+      narrowGridTemplate={searching ? HUB_GRID_NARROW : undefined}
       renderRow={renderRow}
       emptyCatalog={t("models.chat.emptyCatalog", {
         defaultValue: "No chat models in the catalog or on disk yet. Check that the backend is running, or add model directories in Settings.",
@@ -879,14 +350,6 @@ export function ChatModelsPage({
         downloading: t("models.chat.emptyDownloading", { defaultValue: "No chat model is downloading." }),
         attention: t("models.chat.emptyAttention", { defaultValue: "No chat model needs attention." }),
       }}
-      emptyFilters={
-        hasQuery && sortedHubResults.length > 0
-          ? t("models.chat.emptySearchHub", {
-              defaultValue: "No model on disk or in the catalog matches \"{query}\". Results from Hugging Face are below.",
-              query: searchInput.trim(),
-            })
-          : undefined
-      }
     />
   );
 }

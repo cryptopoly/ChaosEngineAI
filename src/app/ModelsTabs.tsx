@@ -23,12 +23,7 @@ export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
   const {
     searchInput,
     setSearchInput,
-    hubResults,
-    searchError,
-    expandedHubId,
-    hubFileCache,
-    hubFileLoading,
-    hubFileError,
+    hub,
     setDetailFamilyId,
     activeDownloads,
     discoverCapFilter,
@@ -46,7 +41,6 @@ export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
     handleDownloadModel,
     handleCancelModelDownload,
     handleDeleteModelDownload,
-    toggleHubExpand,
   } = models;
   return (
     <ChatModelsPage
@@ -55,13 +49,7 @@ export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
       activeDownloads={activeDownloads}
       searchInput={searchInput}
       onSearchInputChange={setSearchInput}
-      searchError={searchError}
-      hubResults={hubResults}
-      expandedHubId={expandedHubId}
-      onToggleHubExpand={(repo) => void toggleHubExpand(repo)}
-      hubFileCache={hubFileCache}
-      hubFileLoading={hubFileLoading}
-      hubFileError={hubFileError}
+      hub={hub}
       capFilter={discoverCapFilter}
       onCapFilterChange={setDiscoverCapFilter}
       formatFilter={discoverFormatFilter}
@@ -101,7 +89,7 @@ export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
           void refreshWorkspace();
         });
       }}
-      onDownloadModel={(repo) => void handleDownloadModel(repo)}
+      onDownloadModel={(repo, file) => void handleDownloadModel(repo, file)}
       onCancelModelDownload={(repo) => void handleCancelModelDownload(repo)}
       onDeleteModelDownload={(repo) => void handleDeleteModelDownload(repo)}
       onDeleteModel={(item) => void handleDeleteModel(item)}

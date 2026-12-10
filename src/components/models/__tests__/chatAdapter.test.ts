@@ -411,6 +411,8 @@ describe("findLibraryItemForRepo (R3)", () => {
     expect(findLibraryItemForRepo([folder, cache], "mlx-community/Qwen3-4B-4bit")).toBe(cache);
     expect(findLibraryItemForRepo([cache, folder], "zai-org/GLM-4.7-Flash")).toBe(folder);
     expect(findLibraryItemForRepo([cache], "org/unknown")).toBeNull();
+    // A repo whose id starts another's id is not that item.
+    expect(findLibraryItemForRepo([cache], "mlx-community/Qwen3-4B")).toBeNull();
   });
 });
 

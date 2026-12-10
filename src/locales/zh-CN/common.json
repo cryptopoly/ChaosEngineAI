@@ -1299,23 +1299,6 @@
       "reasonCaution": "模型仅加载权重 + 文本编码器就需要约 {model} GB。在 {platform} 上共有 {total} GB,这超过了保守舒适目标(约 {comfort} GB),但仍低于估算工作集(约 {working} GB)。生成可能较慢或失败;如果不稳定请降低分辨率。"
     }
   },
-  "runHf": {
-    "resolveFailed": "无法解析该仓库。",
-    "downloadStarted": "已开始下载 — 在“模型”页面中查看进度，然后加载。",
-    "downloadFailed": "下载失败。",
-    "loaded": "已加载 {label}。",
-    "loadFailed": "加载失败。",
-    "title": "从 Hugging Face 运行",
-    "subtitle": "粘贴任意 GGUF 或 MLX 仓库（owner/name 或 URL），即可在没有目录条目的情况下运行。",
-    "resolving": "正在解析…",
-    "resolve": "解析",
-    "ctx": "{ctx} 上下文",
-    "downloading": "正在开始…",
-    "download": "下载",
-    "notRunnable": "此仓库无法在当前平台上直接运行 — 请参阅上方的说明。",
-    "loading": "加载中…",
-    "load": "加载"
-  },
   "rag": {
     "vectorTooltip": "使用本地嵌入模型，按语义检索文档。",
     "semantic": "语义搜索",

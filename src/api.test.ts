@@ -5,7 +5,7 @@ vi.mock("@tauri-apps/api/core", () => ({
   isTauri: vi.fn(() => false),
 }));
 
-import { cancelBenchmark, checkBackend, convertModel, deleteBenchmark, generateChat, getWorkspace, loadModel, searchHubModels } from "./api";
+import { cancelBenchmark, checkBackend, convertModel, deleteBenchmark, generateChat, getWorkspace, loadModel, searchHub } from "./api";
 import { mockWorkspace } from "./mockData";
 
 const stubSession = {
@@ -157,38 +157,23 @@ describe("desktop api helpers", () => {
     );
   });
 
-  it("fetches live hub results from the dedicated hub search endpoint", async () => {
+  it("asks the hub search endpoint for the chosen order and page", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({
-        results: [
-          {
-            id: "zai-org/GLM-4.7-Flash",
-            repo: "zai-org/GLM-4.7-Flash",
-            name: "GLM-4.7-Flash",
-            provider: "zai-org",
-            link: "https://huggingface.co/zai-org/GLM-4.7-Flash",
-            format: "Transformers",
-            tags: ["text-generation"],
-            downloads: 1,
-            likes: 1,
-            downloadsLabel: "1 download",
-            likesLabel: "1 like",
-            availableLocally: false,
-            launchMode: "convert",
-            backend: "mlx",
-          },
-        ],
-      }),
+      json: async () => ({ results: [], nextCursor: null, exact: false, error: null }),
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await searchHubModels("glm");
+    await searchHub("glm", "likes", "abc");
+    // The Hub cannot order by size: "smallest that fits" loads its most downloaded and orders those.
+    await searchHub("glm", "smallest");
 
-    expect(result).toHaveLength(1);
-    expect(result[0]?.repo).toBe("zai-org/GLM-4.7-Flash");
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:8876/api/models/hub-search?q=glm",
+      "http://127.0.0.1:8876/api/models/hub-search?q=glm&sort=likes&cursor=abc",
+      expect.any(Object),
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://127.0.0.1:8876/api/models/hub-search?q=glm&sort=downloads",
       expect.any(Object),
     );
   });

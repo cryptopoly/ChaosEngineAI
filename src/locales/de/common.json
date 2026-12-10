@@ -1299,23 +1299,6 @@
       "reasonCaution": "Das Modell benötigt ~{model} GB allein, um seine Gewichte + den Text-Encoder zu halten. Auf {platform} mit insgesamt {total} GB liegt das über dem konservativen Komfort-Ziel (~{comfort} GB), aber unter dem geschätzten Working Set (~{working} GB). Die Generierung kann langsam laufen oder fehlschlagen; senke die Auflösung, falls es instabil wird."
     }
   },
-  "runHf": {
-    "resolveFailed": "Dieses Repo konnte nicht aufgelöst werden.",
-    "downloadStarted": "Download gestartet — verfolge den Fortschritt auf der Seite „Modelle“ und klicke dann auf „Laden“.",
-    "downloadFailed": "Download fehlgeschlagen.",
-    "loaded": "Geladen: {label}",
-    "loadFailed": "Laden fehlgeschlagen.",
-    "title": "Von Hugging Face ausführen",
-    "subtitle": "Füge ein beliebiges GGUF- oder MLX-Repo (owner/name oder URL) ein, um es ohne Katalogeintrag auszuführen.",
-    "resolving": "Wird aufgelöst…",
-    "resolve": "Auflösen",
-    "ctx": "{ctx} ctx",
-    "downloading": "Wird gestartet…",
-    "download": "Herunterladen",
-    "notRunnable": "Dieses Repo kann auf dieser Plattform nicht direkt ausgeführt werden — siehe Hinweis oben.",
-    "loading": "Wird geladen…",
-    "load": "Laden"
-  },
   "rag": {
     "vectorTooltip": "Dokumente werden mit einem lokalen Embedding-Modell nach Bedeutung durchsucht.",
     "semantic": "Semantische Suche",

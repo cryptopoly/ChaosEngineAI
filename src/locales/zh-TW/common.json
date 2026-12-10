@@ -1299,23 +1299,6 @@
       "reasonCaution": "模型光是要保存權重 + 文字編碼器就需要約 {model} GB。在 {platform} 上,總共 {total} GB,這已超過保守的舒適目標 (約 {comfort} GB),但仍低於估計的工作集 (約 {working} GB)。生成可能會緩慢或失敗;若變得不穩定請降低解析度。"
     }
   },
-  "runHf": {
-    "resolveFailed": "無法解析該 repo。",
-    "downloadStarted": "已開始下載 — 請在「模型」頁面中查看進度，然後載入。",
-    "downloadFailed": "下載失敗。",
-    "loaded": "已載入 {label}。",
-    "loadFailed": "載入失敗。",
-    "title": "從 Hugging Face 執行",
-    "subtitle": "貼上任何 GGUF 或 MLX repo（owner/name 或 URL），即可在沒有目錄項目的情況下執行。",
-    "resolving": "正在解析…",
-    "resolve": "解析",
-    "ctx": "{ctx} 上下文",
-    "downloading": "正在開始…",
-    "download": "下載",
-    "notRunnable": "此 repo 無法在此平台上直接執行 — 請參閱上方的說明。",
-    "loading": "載入中…",
-    "load": "載入"
-  },
   "rag": {
     "vectorTooltip": "使用本地嵌入模型，依語意搜尋文件。",
     "semantic": "語意搜尋",

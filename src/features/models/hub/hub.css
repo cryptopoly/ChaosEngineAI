@@ -1,0 +1,265 @@
+/* Chat Models while searching: the Hugging Face section of the table and an open repository. */
+
+.hub-section {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 14px 12px 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hub-section small {
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hub-notice {
+  margin: 10px 12px;
+}
+.hub-notice button,
+.hub-panel .callout button {
+  align-self: flex-start;
+}
+.hub-trigger {
+  display: block;
+  width: 1px;
+  height: 1px;
+}
+.hub-size {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.hub-size code {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+/* The sizes left, the tabs right; one column when the table is narrow. */
+.hub-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 12px;
+  min-width: 0;
+}
+.hub-panel__sizes,
+.hub-panel__tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.hub-panel__lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+}
+.hub-panel__note {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.hub-quants {
+  position: relative;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.hub-quants__head,
+.hub-quants__row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1.2fr) 62px minmax(100px, 1fr) 126px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.hub-quants__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel-alt);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.hub-quants__row {
+  cursor: pointer;
+  border-top: 1px solid var(--border);
+}
+.hub-quants__row:hover,
+.hub-quants__row.is-selected {
+  background: var(--panel-alt);
+}
+.hub-quants__row.is-selected {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.hub-quants__row input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+.hub-quants__label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.hub-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.hub-bar__track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  min-width: 30px;
+  border-radius: 3px;
+  background: var(--border);
+}
+.hub-bar__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--success);
+}
+.hub-bar__fill--tight,
+.hub-bar__fill.is-offload {
+  background: var(--warning);
+}
+.hub-bar__fill--wont-fit {
+  background: var(--danger);
+}
+.hub-bar__mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--muted-strong);
+}
+.hub-bar__value {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.hub-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.hub-tabs button {
+  padding: 6px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.hub-tabs button.is-active {
+  border-bottom-color: var(--accent);
+  color: var(--muted-strong);
+}
+.hub-tabs__body {
+  max-height: 360px;
+  overflow: auto;
+  padding-right: 6px;
+  min-width: 0;
+}
+
+/* A model card: wide tables and code scroll inside it, never the page. */
+.hub-readme {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.hub-readme h1,
+.hub-readme h2,
+.hub-readme h3,
+.hub-readme h4 {
+  margin: 14px 0 6px;
+  font-size: 0.95rem;
+}
+.hub-readme h1 {
+  font-size: 1.08rem;
+}
+.hub-readme pre {
+  overflow-x: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  overflow-wrap: normal;
+}
+.hub-readme table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  overflow-wrap: normal;
+}
+.hub-readme th,
+.hub-readme td {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.hub-readme__link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hub-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hub-files li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.hub-files code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hub-files li.is-chosen code {
+  color: var(--accent-strong);
+}
+.hub-direct {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.hub-direct__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}

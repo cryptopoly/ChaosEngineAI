@@ -1299,23 +1299,6 @@
       "reasonCaution": "ngI' text encoder je ghajmeH neH qawHaq ~{model} GB poQ yab. {total} GB naQ ghajbogh {platform}Daq ngoQ Qobbe' (~{comfort} GB) Hop 'oH 'ach lo'laHbogh qawHaq (~{working} GB) bIng. QIt chenmoHlaH pagh lujlaH; ngaDHa'choHchugh mIllogh tInghach yImachmoH."
     }
   },
-  "runHf": {
-    "resolveFailed": "Hal Daqvetlh SamlaHbe'lu'.",
-    "downloadStarted": "lI' taghta'; yab HaStaDaq ruch yIbej, ghIq yIchu'.",
-    "downloadFailed": "lI' luj.",
-    "loaded": "{label} chu'lu'ta'.",
-    "loadFailed": "chu' luj.",
-    "title": "Hugging Facevo' yIchu'",
-    "subtitle": "tetlh Hutlhchugh je chu'meH GGUF pagh MLX Hal Daq (owner/name pagh URL) yIlan.",
-    "resolving": "SamlI'…",
-    "resolve": "yISam",
-    "ctx": "{ctx} ghu'",
-    "downloading": "taghlI'…",
-    "download": "yIlI'",
-    "notRunnable": "patvamDaq QaplaHbe' Hal Daqvam; Dung qeS yIlaD.",
-    "loading": "chu'lI'…",
-    "load": "yIchu'"
-  },
   "rag": {
     "vectorTooltip": "embedding yab naDev lo'taHvIS mu' meq nej ghItlh.",
     "semantic": "meq nej",

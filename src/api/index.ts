@@ -11,8 +11,6 @@ import type {
   GenerationProgressSnapshot,
   GeneratePayload,
   GenerateResponse,
-  HubFileListResponse,
-  HubModel,
   ImageCatalogResponse,
   ImageGenerationPayload,
   ImageGenerationResponse,
@@ -780,7 +778,9 @@ export {
   getDownloadStatus,
   importModel,
   linkToSharedFolder,
-  listHubFiles,
+  searchHub,
+  getHubRepo,
+  getHubReadme,
   loadModel,
   resolveHfModel,
   scanImportableModels,
@@ -788,8 +788,6 @@ export {
   openMediaFile,
   runBenchmark,
   deleteBenchmark,
-  searchHubModels,
-  searchModels,
   stopIdleModelProcesses,
   stopModelProcess,
   unloadModel,
@@ -800,7 +798,6 @@ export type {
   ImportableModel,
   ImportScanResult,
   ResolvedHfModel,
-  SearchResults,
 } from "./models";
 
 export {

@@ -1,5 +1,6 @@
 import type { DownloadStatus } from "../../../api";
-import type { HubModel, LibraryItem, ModelFamily, ModelVariant } from "../../../types";
+import type { HubSearchState } from "../../../hooks/useHubSearch";
+import type { HubModel, HubQuant, HubRepoDetail, LibraryItem, ModelFamily, ModelVariant } from "../../../types";
 
 export function makeChatVariant(overrides: Partial<ModelVariant> = {}): ModelVariant {
   return {
@@ -67,22 +68,84 @@ export function makeLibraryItem(overrides: Partial<LibraryItem> = {}): LibraryIt
 
 export function makeHubModel(overrides: Partial<HubModel> = {}): HubModel {
   return {
-    id: "zai-org/GLM-4.7-Flash",
     repo: "zai-org/GLM-4.7-Flash",
     name: "GLM-4.7-Flash",
     provider: "zai-org",
     link: "https://huggingface.co/zai-org/GLM-4.7-Flash",
-    format: "Transformers",
-    tags: ["text-generation"],
+    format: "GGUF",
+    kind: "quantized",
     downloads: 729180,
     likes: 1665,
-    downloadsLabel: "729,180 downloads",
-    likesLabel: "1,665 likes",
+    trendingScore: 3,
     lastModified: "2026-04-16T10:00:00Z",
-    updatedLabel: "Updated Apr 16",
+    createdAt: "2026-01-02T10:00:00Z",
+    pipelineTag: "text-generation",
+    tags: ["gguf"],
+    baseModel: "zai-org/GLM-4.7-Flash",
+    license: "mit",
+    architecture: "glm4_moe_lite",
+    contextLength: 131072,
+    paramsB: 30,
+    gated: false,
     availableLocally: false,
-    launchMode: "convert",
-    backend: "mlx",
+    ...overrides,
+  };
+}
+
+export function makeHubQuant(overrides: Partial<HubQuant> = {}): HubQuant {
+  return {
+    file: "glm-Q4_K_M.gguf",
+    label: "Q4_K_M",
+    bytes: 18_000_000_000,
+    downloadBytes: 19_000_000_000,
+    parts: 1,
+    projector: null,
+    drafters: [],
+    downloaded: false,
+    fit: { status: "fits", needGb: 20.4, usableGb: 23.9, headroomPct: 15, reason: "Weights 18 GB", basis: "estimated" },
+    ...overrides,
+  };
+}
+
+export function makeHubDetail(overrides: Partial<HubRepoDetail> = {}): HubRepoDetail {
+  const model = makeHubModel();
+  const quant = makeHubQuant();
+  return {
+    repo: model.repo,
+    info: model,
+    quants: [quant],
+    whole: null,
+    best: quant.file,
+    picked: null,
+    files: [{ path: quant.file, sizeBytes: quant.bytes }],
+    error: null,
+    ...overrides,
+  };
+}
+
+export function makeHubState(overrides: Partial<HubSearchState> = {}): HubSearchState {
+  return {
+    results: [],
+    query: "",
+    loading: false,
+    loadingMore: false,
+    hasMore: false,
+    exact: false,
+    error: null,
+    sort: "best",
+    setSort: () => {},
+    kind: "all",
+    setKind: () => {},
+    runs: "all",
+    setRuns: () => {},
+    loadMore: () => {},
+    retry: () => {},
+    details: {},
+    loadDetail: () => {},
+    readmes: {},
+    loadReadme: () => {},
+    picked: {},
+    pick: () => {},
     ...overrides,
   };
 }

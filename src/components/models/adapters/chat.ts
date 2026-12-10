@@ -699,11 +699,11 @@ export function findLibraryItemForRepo(library: LibraryItem[], repo: string): Li
   if (exact) return exact;
   const target = repo.trim().toLowerCase();
   if (!target) return null;
+  // The whole repo id, so "org/model" is not found inside "org/model-GGUF".
+  const whole = new RegExp(`(?<![\\w.-])${target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]|\\.\\w)`);
   return (
     library.find(
-      (item) =>
-        isRealItem(item) &&
-        (item.name.toLowerCase().includes(target) || normalisePath(item.path).includes(target)),
+      (item) => isRealItem(item) && (whole.test(item.name.toLowerCase()) || whole.test(normalisePath(item.path))),
     ) ?? null
   );
 }

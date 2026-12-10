@@ -183,7 +183,7 @@ The launchpad. Surfaces backend health, the engine in use, the currently loaded 
 ### Chat Models — *Find, download and manage language models*
 ![Chat Models](./Screenshots/v0.9.9/chat-models.png)
 
-One list for every chat model: the ones on disk, the curated catalog, and Hugging Face search results. Filter by **Installed**, **Available**, **Downloading** or **Needs attention**, and by capability, format, backend and acceleration. Every row carries a fit chip (Fits, Tight, Won't fit; an "est." marks an estimate), a **Best fit** ribbon marks the newest model of a family that fits your machine comfortably. **Run from Hugging Face** takes any GGUF or MLX repo without a catalog entry.
+One list for every chat model: the ones on disk, the curated catalog, and Hugging Face search results. Filter by **Installed**, **Available**, **Downloading** or **Needs attention**, and by capability, format, backend and acceleration. Every row carries a fit chip (Fits, Tight, Won't fit; an "est." marks an estimate), a **Best fit** ribbon marks the newest model of a family that fits your machine comfortably. While you type, Hugging Face results join the same table, with downloads, likes and the best size for your machine; open a row to pick a quant (only that quant and its companion files are downloaded) and to read the model card. Pasting `owner/repo` or a huggingface.co link opens that repository, with or without a catalog entry.
 
 ### Model Selection — *Configure and launch*
 ![Model Selection](./Screenshots/4.%20Model_Selection_Modal_v2.png)

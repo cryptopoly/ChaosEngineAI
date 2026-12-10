@@ -172,12 +172,6 @@
     },
     "status": {
       "countInstalled": "已安裝 {count} 個",
-      "downloading": "下載中",
-      "paused": "已暫停",
-      "downloadFailed": "下載失敗",
-      "installed": "已安裝",
-      "downloadComplete": "下載完成",
-      "failed": "失敗",
       "notInstalled": "未安裝"
     },
     "column": {
@@ -203,34 +197,12 @@
       "details": "詳細資訊",
       "detailsTooltip": "於聚焦檢視中顯示完整詳細資訊",
       "convertModel": "轉換模型",
-      "chatWithModel": "與模型對話",
       "loadForServer": "為伺服器載入",
-      "pauseDownload": "暫停下載",
-      "cancelDownload": "取消下載",
-      "resumeDownload": "恢復下載",
-      "deleteDownload": "刪除下載",
-      "retryDownload": "重試下載",
-      "downloadModel": "下載模型",
       "openModelCardHF": "在 Hugging Face 開啟模型卡片",
       "openOnHF": "在 Hugging Face 開啟"
     },
     "hub": {
-      "sectionAria": "Hugging Face Hub 結果",
-      "header": "HuggingFace Hub",
-      "liveResults": "{count, plural, other {來自 huggingface.co 的 # 筆即時結果}},依最近更新排序",
-      "loading": "正在從 Hugging Face 載入檔案清單...",
-      "previewUnavailable": "無法預覽",
-      "licenseLabel": "授權:{license}",
-      "totalGb": "共 {size} GB",
-      "updatedDate": "更新於 {date}",
-      "moreTags": "另外 +{count}",
-      "filePreviewUnavailable": "此 repo 目前無法提供檔案預覽。",
-      "weightsHeader": "權重 ({count})",
-      "largestShard": "最大分片 {size}",
-      "showFiles": "顯示檔案",
-      "visionTag": "vision",
-      "configAndTokenizer": "Config 與 tokenizer",
-      "otherFiles": "+{count, plural, other {# 個其他檔案}}"
+      "visionTag": "vision"
     },
     "searchError": {
       "fallback": "顯示上次成功的 探索 結果。"
@@ -746,7 +718,6 @@
     },
     "chat": {
       "subtitle": "{total, plural, other {# 個模型}}中顯示 {shown} 個 · 已安裝 {installed} 個 · 磁碟佔用 {size} · {dirs, plural, other {# 個目錄}}",
-      "searchPlaceholder": "搜尋名稱、提供者、能力、路徑或格式（同時搜尋 Hugging Face）...",
       "newThread": "在新執行緒中對話",
       "useInThisChat": "在此對話中使用",
       "bestFitTitle": "本機在此系列中的首選：能舒適容納的最新版本；若同時發佈了多個尺寸，則選能容納的最大尺寸。",
@@ -767,7 +738,6 @@
       "emptyCatalog": "目錄和磁碟上尚無對話模型。請確認後端正在執行，或在偏好設定中新增模型目錄。",
       "emptyDownloading": "沒有正在下載的對話模型。",
       "emptyAttention": "沒有需要留意的對話模型。",
-      "emptySearchHub": "磁碟和目錄中沒有符合「{query}」的模型。下方為 Hugging Face 的結果。",
       "sort": {
         "release": "最新發佈",
         "name": "名稱",
@@ -795,7 +765,111 @@
         "done": "已以 {where} 連結到共用模型資料夾。不佔用額外磁碟空間。",
         "already": "已在共用模型資料夾中({where})。"
       },
-      "favourite": "收藏"
+      "favourite": "收藏",
+      "searchPlaceholderHub": null
+    },
+    "hub": {
+      "readme": {
+        "loading": null,
+        "none": null,
+        "truncated": null
+      },
+      "retry": null,
+      "note": {
+        "projector": null,
+        "drafters": null,
+        "partsAndExtras": null,
+        "parts": null
+      },
+      "pickSize": null,
+      "column": {
+        "quant": null,
+        "fileSize": null,
+        "memory": null,
+        "fit": null,
+        "best": null,
+        "downloads": null,
+        "likes": null,
+        "updated": null
+      },
+      "onDisk": null,
+      "noDetails": null,
+      "detail": {
+        "base": null,
+        "license": null,
+        "architecture": null,
+        "parameters": null,
+        "context": null,
+        "task": null,
+        "downloads": null,
+        "likes": null,
+        "created": null,
+        "updated": null,
+        "tags": null
+      },
+      "noFiles": null,
+      "inDownload": null,
+      "loadingSizes": null,
+      "usableMark": null,
+      "quantOnDisk": null,
+      "downloadingQuant": null,
+      "resumeQuant": null,
+      "downloadQuant": null,
+      "wholeRepo": null,
+      "noSizes": null,
+      "downloadWhole": null,
+      "tab": {
+        "card": null,
+        "files": null,
+        "details": null
+      },
+      "seeFiles": null,
+      "sizeCount": null,
+      "gated": null,
+      "kind": {
+        "quantized": null,
+        "uncensored": null,
+        "finetune": null,
+        "original": null,
+        "adapter": null
+      },
+      "source": null,
+      "downloadQuantAria": null,
+      "load": {
+        "failed": null,
+        "context": null,
+        "hint": null,
+        "notRunnable": null,
+        "loading": null,
+        "action": null,
+        "done": null
+      },
+      "sort": {
+        "best": null,
+        "downloads": null,
+        "likes": null,
+        "trending": null,
+        "updated": null,
+        "newest": null,
+        "smallest": null
+      },
+      "filter": {
+        "kind": null,
+        "runs": null,
+        "anyHardware": null,
+        "runsHere": null
+      },
+      "section": {
+        "local": null,
+        "hub": null
+      },
+      "searching": null,
+      "catalogueOnly": null,
+      "repoCount": null,
+      "localStill": null,
+      "nothingLeft": null,
+      "nothing": null,
+      "more": null
     }
   }
 }

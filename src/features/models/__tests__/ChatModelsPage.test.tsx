@@ -10,11 +10,16 @@ import {
   WINDOWS_CUDA,
   makeChatFamily,
   makeChatVariant,
+  makeHubDetail,
   makeHubModel,
+  makeHubQuant,
+  makeHubState,
   makeLibraryItem,
 } from "../../../components/models/__tests__/chatFixtures";
 import { ChatModelsPage, chatLaunchActions, chatSortOptions, type ChatModelsPageProps } from "../ChatModelsPage";
-import { hubLaunchKey, sortHubResults } from "../ChatHubResults";
+import { HubReadmeText } from "../hub/HubReadme";
+import { HubRepoPanel } from "../hub/HubRepoPanel";
+import { filterHubModels, hubLaunchKey, orderHubModels, smallestFitBytes, type HubRowFilter } from "../hub/hubData";
 
 const t = i18next.getFixedT("en", "library");
 
@@ -25,13 +30,7 @@ function render(overrides: Partial<ChatModelsPageProps> = {}): string {
     activeDownloads: {},
     searchInput: "",
     onSearchInputChange: vi.fn(),
-    searchError: null,
-    hubResults: [],
-    expandedHubId: null,
-    onToggleHubExpand: vi.fn(),
-    hubFileCache: {},
-    hubFileLoading: {},
-    hubFileError: {},
+    hub: makeHubState(),
     capFilter: null,
     onCapFilterChange: vi.fn(),
     formatFilter: null,
@@ -68,7 +67,7 @@ function rowMarkup(markup: string, id: string): string {
   const start = markup.indexOf(`data-model-id="${id}"`);
   expect(start, `row ${id} not rendered`).toBeGreaterThan(-1);
   const next = markup.indexOf("data-model-id=", start + 1);
-  const hub = markup.indexOf("chat-hub-results", start);
+  const hub = markup.indexOf("hub-section", start);
   const ends = [next, hub].filter((index) => index > -1);
   return markup.slice(start, ends.length ? Math.min(...ends) : undefined);
 }
@@ -187,66 +186,91 @@ describe("ChatModelsPage: fit verdict (R14)", () => {
   });
 });
 
-describe("ChatModelsPage: Hugging Face results", () => {
+describe("ChatModelsPage: Hugging Face in the same table", () => {
   const unrelated = coderFamily(coderVariant());
+  const answered = (overrides: Parameters<typeof makeHubState>[0] = {}) => makeHubState({ results: [glm], query: "glm", ...overrides });
 
-  it("renders live hub results even when no catalog or local model matches", () => {
-    const markup = render({ families: [unrelated], searchInput: "glm", hubResults: [glm] });
-    expect(markup).toContain("HuggingFace Hub");
-    expect(markup).toContain("GLM-4.7-Flash");
-    expect(markup).toContain("Results from Hugging Face are below.");
-    expect(markup).not.toContain('No models match "glm"');
+  it("lists results in the table even when no catalog or local model matches", () => {
+    const markup = render({ families: [unrelated], searchInput: "glm", hub: answered() });
+    expect(markup).toContain("media-model-table");
+    expect(markup).toContain('data-model-id="hub:zai-org/GLM-4.7-Flash"');
+    expect(markup).toContain("Best size for this PC");
+    expect(markup).not.toContain('data-testid="hub-section-local"');
+    expect(markup).not.toContain("No models match");
   });
 
-  it("orders live hub results by most recent update first", () => {
-    const older = makeHubModel({ id: "org/older-model", repo: "org/older-model", name: "older-model", lastModified: "2026-04-10T10:00:00Z", downloads: 1000 });
-    const newer = makeHubModel({ id: "org/newer-model", repo: "org/newer-model", name: "newer-model", lastModified: "2026-04-16T10:00:00Z", downloads: 10 });
-    const markup = render({ families: [unrelated], searchInput: "model", hubResults: [older, newer] });
-    expect(markup.indexOf("newer-model")).toBeLessThan(markup.indexOf("older-model"));
-    expect(markup).toContain("sorted by most recent update");
-    expect(sortHubResults([older, newer], null).map((model) => model.id)).toEqual(["org/newer-model", "org/older-model"]);
-    expect(sortHubResults([older, newer], "GGUF")).toEqual([]);
+  it("is the plain catalogue table while the search is empty", () => {
+    const markup = render({ families: [unrelated], hub: answered() });
+    expect(markup).not.toContain("hub-section");
+    expect(markup).not.toContain("Best size for this PC");
+    expect(markup).toContain(">RAM</button>");
   });
 
-  it("shows in-flight download progress in a collapsed hub card", () => {
+  it("puts installed and catalogue matches first and merges a repo that is already a catalogue row", () => {
+    const variant = makeChatVariant({ id: "glm-flash", name: "GLM 4.7 Flash", repo: glm.repo, format: "GGUF", backend: "llama.cpp" });
+    const other = makeHubModel({ repo: "unsloth/GLM-4.7-Flash-GGUF", name: "GLM-4.7-Flash-GGUF", provider: "unsloth" });
     const markup = render({
-      families: [unrelated],
+      families: [makeChatFamily({}, [variant])],
+      hostSystem: WINDOWS_CUDA,
       searchInput: "glm",
-      hubResults: [glm],
+      hub: answered({ results: [glm, other] }),
+    });
+    expect(markup).not.toContain(`data-model-id="hub:${glm.repo}"`);
+    const local = markup.indexOf('data-testid="hub-section-local"');
+    const catalogue = markup.indexOf('data-model-id="catalog:glm-flash"');
+    const section = markup.indexOf('data-testid="hub-section-hub"');
+    const hubRow = markup.indexOf(`data-model-id="hub:${other.repo}"`);
+    expect(local).toBeLessThan(catalogue);
+    expect(catalogue).toBeLessThan(section);
+    expect(section).toBeLessThan(hubRow);
+    // The merged row carries the Hub's figures.
+    expect(rowMarkup(markup, "catalog:glm-flash")).toContain("729.2K");
+  });
+
+  it("shows the picked quant's size and fit on a row and downloads it by name", () => {
+    const markup = render({ families: [], searchInput: "glm", hub: answered({ details: { [glm.repo]: makeHubDetail() } }) });
+    const row = rowMarkup(markup, `hub:${glm.repo}`);
+    expect(row).toContain("Q4_K_M");
+    expect(row).toContain("18.0 GB");
+    expect(row).toContain("fit-badge--fits");
+    expect(row).toContain('aria-label="Download Q4_K_M"');
+  });
+
+  it("moves a repo that is downloading up to the rows on this PC, with its progress", () => {
+    const markup = render({
+      searchInput: "glm",
+      hub: answered(),
       activeDownloads: { [glm.repo]: { repo: glm.repo, state: "downloading", progress: 0.17, downloadedGb: 3.2, totalGb: 19, error: null } },
     });
-    expect(markup).toContain("Downloading 17%");
+    expect(rowMarkup(markup, `library:download://${glm.repo}`)).toContain("Downloading 17%");
+    expect(markup).not.toContain(`data-model-id="hub:${glm.repo}"`);
   });
 
-  it("collapses large weight shard lists by default in an expanded hub card", () => {
-    const repo = "org/big-model";
-    const big = makeHubModel({ id: repo, repo, name: "big-model" });
+  it("says what happened when the Hub cannot be reached and keeps the local rows", () => {
+    const variant = coderVariant();
     const markup = render({
-      families: [unrelated],
-      searchInput: "big",
-      hubResults: [big],
-      expandedHubId: repo,
-      hubFileCache: {
-        [repo]: {
-          repo,
-          files: Array.from({ length: 12 }, (_, index) => ({
-            path: `model-${String(index).padStart(5, "0")}-of-00012.safetensors`,
-            sizeBytes: 9_500_000_000,
-            sizeGb: 9.5,
-            kind: "weight" as const,
-          })),
-          totalSizeBytes: 12 * 9_500_000_000,
-          totalSizeGb: 12 * 9.5,
-          license: "apache-2.0",
-          tags: ["text-generation", "safetensors"],
-          pipelineTag: "text-generation",
-          lastModified: "2026-04-16T10:00:00Z",
-        },
-      },
+      families: [coderFamily(variant)],
+      searchInput: "coder",
+      hub: makeHubState({ query: "coder", error: { kind: "offline", message: "Hugging Face could not be reached.", retryAfter: null } }),
     });
-    expect(markup).toContain('<details class="hub-file-group hub-file-group--collapsible">');
-    expect(markup).toContain("Weights (12)");
-    expect(markup).toContain("Largest shard 9.5 GB");
+    expect(markup).toContain("Hugging Face could not be reached.");
+    expect(markup).toContain("Installed and catalogue models are still listed above.");
+    expect(markup).toContain(`data-model-id="catalog:${variant.id}"`);
+  });
+
+  it("hides Hub rows under a filter Hugging Face has no facts for", () => {
+    const markup = render({ searchInput: "glm", hub: answered(), capFilter: "coding" });
+    expect(markup).not.toContain(`data-model-id="hub:${glm.repo}"`);
+    expect(markup).toContain("Hidden while a capability, backend or acceleration filter is on");
+  });
+
+  it("opens a pasted repo's row", () => {
+    const markup = render({ searchInput: glm.repo, hub: answered({ exact: true }) });
+    expect(rowMarkup(markup, `hub:${glm.repo}`)).toContain('data-hub-repo="zai-org/GLM-4.7-Flash"');
+  });
+
+  it("no longer has a separate Run from Hugging Face box", () => {
+    expect(render({ families: [unrelated] })).not.toContain("Run from Hugging Face");
   });
 
   it("preselects the hub model's own files in the launch modal (R3)", () => {
@@ -255,6 +279,96 @@ describe("ChatModelsPage: Hugging Face results", () => {
     const variant = makeChatVariant({ id: "glm-flash", repo: glm.repo });
     expect(hubLaunchKey(glm, [], [makeChatFamily({}, [variant])])).toBe("catalog:glm-flash");
     expect(hubLaunchKey(glm, [], [])).toBeUndefined();
+  });
+});
+
+describe("Hugging Face rows: filters and the one order made here", () => {
+  const filter: HubRowFilter = { kind: "all", runs: "all", format: null, availability: "all", catalogueOnly: false, merged: new Set<string>() };
+  const mlx = makeHubModel({ repo: "org/mlx", format: "MLX", kind: "quantized" });
+  const uncensored = makeHubModel({ repo: "org/uncensored", kind: "uncensored" });
+  const huge = makeHubModel({ repo: "org/huge" });
+  const small = makeHubModel({ repo: "org/small" });
+  const tooBig = makeHubQuant({ fit: { status: "wont-fit", needGb: 300, usableGb: 23.9, headroomPct: -1000, reason: null, basis: "estimated" } });
+  const details = {
+    "org/huge": makeHubDetail({ repo: "org/huge", quants: [tooBig] }),
+    "org/small": makeHubDetail({ repo: "org/small", quants: [makeHubQuant({ bytes: 4e9 }), makeHubQuant({ file: "b.gguf", bytes: 9e9 })] }),
+  };
+  const host = { appleSilicon: false, nvidia: true };
+  const names = (list: HubModel[]) => list.map((model) => model.repo);
+  const run = (overrides: Partial<HubRowFilter>) =>
+    names(filterHubModels([mlx, uncensored, huge, small], { ...filter, ...overrides }, details, host, () => "available"));
+
+  it("keeps what runs on this PC: the format first, then the fit once sizes are known", () => {
+    expect(run({ runs: "runs" })).toEqual(["org/uncensored", "org/small"]);
+    expect(run({ kind: "uncensored" })).toEqual(["org/uncensored"]);
+    expect(run({ format: "MLX" })).toEqual(["org/mlx"]);
+    expect(run({ availability: "installed" })).toEqual([]);
+    expect(run({ merged: new Set(["org/small"]) })).not.toContain("org/small");
+  });
+
+  it("orders by the smallest size that fits, unknown ones last, and leaves the Hub's orders alone", () => {
+    expect(smallestFitBytes(details["org/small"])).toBe(4e9);
+    expect(smallestFitBytes(details["org/huge"])).toBeNull();
+    const list = [uncensored, huge, small];
+    expect(names(orderHubModels(list, "smallest", details))).toEqual(["org/small", "org/uncensored", "org/huge"]);
+    expect(names(orderHubModels(list, "downloads", details))).toEqual(names(list));
+  });
+});
+
+describe("an open Hugging Face repository", () => {
+  const props = {
+    repo: glm.repo,
+    link: glm.link,
+    model: glm,
+    picked: undefined,
+    onPick: vi.fn(),
+    onLoadDetail: vi.fn(),
+    readme: { repo: glm.repo, markdown: "# GLM", truncated: false, error: null },
+    onLoadReadme: vi.fn(),
+    download: undefined,
+    onDownload: vi.fn(),
+    onOpenExternalUrl: vi.fn(),
+  };
+  const parts = [1, 2].map((part) => `UD-Q4/glm-0000${part}-of-00002.gguf`);
+  const detail = makeHubDetail({
+    quants: [
+      makeHubQuant({ file: parts[0], label: "UD-Q4", parts: 2, projector: { file: "mmproj-F16.gguf", bytes: 1e9 } }),
+      makeHubQuant({ file: "glm-Q8.gguf", label: "Q8_0", bytes: 32e9 }),
+    ],
+    best: parts[0],
+    files: [...parts, "glm-Q8.gguf", "mmproj-F16.gguf", "mmproj-BF16.gguf"].map((path) => ({ path, sizeBytes: 1e9 })),
+  });
+
+  it("offers the sizes with what a download fetches", () => {
+    const markup = renderToStaticMarkup(<HubRepoPanel {...props} detail={detail} />);
+    expect(markup).toContain("Pick a size");
+    expect(markup).toContain('data-quant="Q8_0"');
+    expect(markup).toContain("Download UD-Q4 · 19.0 GB");
+    expect(markup).toContain("not the whole repository");
+    expect(markup).toContain("one vision projector");
+    expect(markup).toContain("<h1>GLM</h1>");
+  });
+
+  it("marks in Files what will be downloaded: every part and the one projector", () => {
+    const markup = renderToStaticMarkup(<HubRepoPanel {...props} detail={detail} defaultTab="files" />);
+    const chosen = [...markup.matchAll(/<li class="is-chosen"><code>([^<]+)<\/code>/g)].map((match) => match[1]);
+    expect(chosen).toEqual([...parts, "mmproj-F16.gguf"]);
+  });
+
+  it("renders a model card without raw HTML, pictures or links that open by themselves", () => {
+    const markup = renderToStaticMarkup(
+      <HubReadmeText
+        markdown={'Hello <script>x()</script><img src="https://t.example/p.png">\n\n![badge](https://t.example/b.png) [site](https://example.org) [bad](javascript:alert(1))'}
+        onOpenExternalUrl={vi.fn()}
+      />,
+    );
+    expect(markup).not.toContain("<script");
+    expect(markup).not.toContain("<img");
+    expect(markup).not.toContain("t.example");
+    expect(markup).not.toContain("<a ");
+    expect(markup).not.toContain("javascript:");
+    expect(markup).toContain('title="https://example.org"');
+    expect(markup).toContain("[badge]");
   });
 });
 
@@ -552,9 +666,6 @@ describe("ChatModelsPage: search, filters and presets", () => {
     expect(pc).toContain("TurboQuant · memory saver");
   });
 
-  it("keeps Run from Hugging Face on the page", () => {
-    expect(render({ families })).toContain("Run from Hugging Face");
-  });
 });
 
 describe("chat sorts", () => {

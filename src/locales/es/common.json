@@ -1299,23 +1299,6 @@
       "reasonCaution": "El modelo necesita ~{model} GB solo para mantener sus pesos + codificador de texto. En {platform} con {total} GB totales, eso está por encima del objetivo de comodidad conservador (~{comfort} GB) pero por debajo del conjunto de trabajo estimado (~{working} GB). La generación puede ser lenta o fallar; reduce la resolución si se vuelve inestable."
     }
   },
-  "runHf": {
-    "resolveFailed": "No se pudo resolver ese repo.",
-    "downloadStarted": "Descarga iniciada — sigue el progreso en la página Modelos y luego pulsa Cargar.",
-    "downloadFailed": "La descarga falló.",
-    "loaded": "Cargado: {label}",
-    "loadFailed": "La carga falló.",
-    "title": "Ejecutar desde Hugging Face",
-    "subtitle": "Pega cualquier repo GGUF o MLX (owner/name o URL) para ejecutarlo sin una entrada de catálogo.",
-    "resolving": "Resolviendo…",
-    "resolve": "Resolver",
-    "ctx": "{ctx} ctx",
-    "downloading": "Iniciando…",
-    "download": "Descargar",
-    "notRunnable": "Este repo no se puede ejecutar directamente en esta plataforma — consulta la nota de arriba.",
-    "loading": "Cargando…",
-    "load": "Cargar"
-  },
   "rag": {
     "vectorTooltip": "Los documentos se buscan por significado con un modelo de embeddings local.",
     "semantic": "Búsqueda semántica",

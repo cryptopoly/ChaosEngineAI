@@ -9,6 +9,7 @@ def register_routes(app: FastAPI) -> None:
     from .auth import router as auth_router
     from .health import router as health_router
     from .models import router as models_router
+    from .model_hub import router as model_hub_router
     from .chat import router as chat_router
     from .images import router as images_router
     from .video import router as video_router
@@ -43,6 +44,7 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(auth_router)
     app.include_router(health_router)
     app.include_router(models_router)
+    app.include_router(model_hub_router)
     app.include_router(chat_router)
     app.include_router(compare_router)
     app.include_router(html_challenges_router)

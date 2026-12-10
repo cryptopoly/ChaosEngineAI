@@ -310,7 +310,9 @@ def download_model(request: Request, body: DownloadModelRequest) -> dict[str, An
     from backend_service.voice_runtime import stt_repo_allow_patterns  # noqa: PLC0415
 
     # A GPU dictation row fetches only the files it loads (the Parakeet repo also holds a 2.5 GB .nemo and a GGUF).
-    return {"download": state.start_download(body.repo, allow_patterns=stt_repo_allow_patterns(body.repo))}
+    # ``file`` picks one quant of a GGUF repo; it is checked against the repo's own file list.
+    picked = {"model_file": body.file} if body.file else {}
+    return {"download": state.start_download(body.repo, allow_patterns=stt_repo_allow_patterns(body.repo), **picked)}
 
 
 @router.get("/api/models/download/status")
@@ -329,14 +331,6 @@ def cancel_download(request: Request, body: DownloadModelRequest) -> dict[str, A
 def delete_download(request: Request, body: DownloadModelRequest) -> dict[str, Any]:
     state = request.app.state.chaosengine
     return {"result": state.delete_download(body.repo)}
-
-
-@router.get("/api/models/hub-search")
-def hub_search(request: Request, query: str = Query("", alias="q", min_length=2, max_length=120)) -> dict[str, Any]:
-    state = request.app.state.chaosengine
-    library = state._library()
-    results = _search_huggingface_hub(query.strip().lower(), library)
-    return {"query": query, "results": results}
 
 
 @router.get("/api/models/hub-files")

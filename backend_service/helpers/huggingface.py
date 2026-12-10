@@ -367,6 +367,8 @@ def _hub_repo_files(repo_id: str) -> dict[str, Any]:
         pipeline_tag=data.get("pipeline_tag"),
         last_modified=data.get("lastModified"),
     )
+    # Every file with its folder: a download that picks one quant names its files from this list.
+    payload["allFiles"] = all_files
     _HUB_FILE_CACHE[cache_key] = payload
     return payload
 

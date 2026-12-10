@@ -248,31 +248,39 @@ def _best_mmproj(names: list[str]) -> str | None:
 def resolve_spec_sidecar(model_gguf_path: str | None) -> tuple[str, str] | None:
     """``(spec_type, sidecar_path)`` for a draft sidecar next to the model.
 
-    Scans only the model file's own directory (same reasoning as the
-    mmproj resolver: a neighbouring repo's drafter would mismatch the
-    target and crash llama-server).
+    Scans the model file's own directory and its ``MTP/`` folder, plus the
+    snapshot root's when the model sits in a quant folder of a Hugging Face
+    repo. A neighbouring repo's drafter is never read: it would mismatch the
+    target and crash llama-server.
     """
     if not model_gguf_path:
         return None
     main = Path(model_gguf_path)
     if not main.is_file():
         return None
+    folders = [main.parent]
+    # Same rule as ``mmproj_for``: a snapshot is one repo, so its root is never a neighbour's.
+    if main.parent.parent.parent.name == "snapshots" and main.parent.parent.parent.parent.name.startswith("models--"):
+        folders.append(main.parent.parent)
+    paths: dict[str, Path] = {}
     try:
-        names = [entry.name for entry in main.parent.iterdir() if entry.is_file()]
-        # Unsloth keeps its sidecars in an ``MTP/`` subfolder (FU-259). Only that
-        # one folder is read, so a neighbouring repo's drafter is still never used.
-        for sub in main.parent.iterdir():
-            if sub.is_dir() and sub.name.lower() == _SIDECAR_SUBDIR.lower():
-                names.extend(f"{sub.name}/{entry.name}" for entry in sub.iterdir() if entry.is_file())
+        for folder in folders:
+            entries = [entry for entry in folder.iterdir() if entry.is_file()]
+            # Unsloth keeps its sidecars in an ``MTP/`` subfolder (FU-259). Only that one folder is read.
+            for sub in folder.iterdir():
+                if sub.is_dir() and sub.name.lower() == _SIDECAR_SUBDIR.lower() and sub != main.parent:
+                    entries.extend(entry for entry in sub.iterdir() if entry.is_file())
+            for entry in entries:
+                paths.setdefault(entry.relative_to(folder).as_posix(), entry)
     except OSError:
         return None
     skipped = SIDECAR_KINDS_SKIPPED.get(repo_id_from_path(main) or "", frozenset())
     for prefix, spec_type in SPEC_SIDECAR_TYPES:
         if prefix in skipped:
             continue
-        best = _best_sidecar(names, prefix, main.name)
+        best = _best_sidecar(list(paths), prefix, main.name)
         if best is not None:
-            return spec_type, str(main.parent / best)
+            return spec_type, str(paths[best])
     return None
 
 
@@ -331,10 +339,15 @@ def repo_id_from_path(path: Path) -> str | None:
 def pick_model_gguf(directory: Path, model_files: list[Path]) -> Path:
     """Choose the GGUF to load from ``model_files`` (largest first).
 
-    The catalog pin wins when it is on disk. Otherwise keep the largest
+    The quant picked at download wins when it is on disk, then the catalog pin. Otherwise keep the largest
     file, but step back to its first shard — llama.cpp opens split GGUFs
     from ``-00001-of-``, and the largest shard is rarely that one.
     """
+    from backend_service.helpers.hub_selection import preferred_model_file
+
+    picked = preferred_model_file(directory, model_files)
+    if picked is not None:
+        return picked
     pinned = pinned_gguf_file(repo_id_from_path(directory))
     if pinned:
         pattern = gguf_file_pattern(local_gguf_name(Path(pinned).name))

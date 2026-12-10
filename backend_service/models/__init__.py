@@ -387,6 +387,8 @@ class DeleteModelRequest(BaseModel):
 class DownloadModelRequest(BaseModel):
     repo: str = Field(min_length=3, max_length=256)
     modelId: str | None = Field(default=None, min_length=1, max_length=256)
+    # One quant of a GGUF repo, named by its (first) file as the repo lists it.
+    file: str | None = Field(default=None, min_length=1, max_length=512)
 
 
 class ImageGenerationRequest(BaseModel):

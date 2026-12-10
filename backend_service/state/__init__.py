@@ -1017,8 +1017,9 @@ class ChaosEngineState:
         repo: str,
         allow_patterns: list[str] | None = None,
         validation_error_fn: Callable[[str], str | None] | None = None,
+        model_file: str | None = None,
     ) -> dict[str, Any]:
-        return _downloads.start_download(self, repo, allow_patterns, validation_error_fn)
+        return _downloads.start_download(self, repo, allow_patterns, validation_error_fn, model_file)
 
     def download_status(self) -> list[dict[str, Any]]:
         return _downloads.download_status(self)

@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING, Any, Callable
 
 from fastapi import HTTPException
 
+from backend_service.helpers import hub_selection
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.huggingface import (
     _HF_REPO_PATTERN,
@@ -92,7 +93,10 @@ def start_download(
     repo: str,
     allow_patterns: list[str] | None = None,
     validation_error_fn: Callable[[str], str | None] | None = None,
+    model_file: str | None = None,
 ) -> dict[str, Any]:
+    """Start (or resume) a repo download. ``model_file`` names one quant of a GGUF repo by its first part: only
+    its parts, one projector and the matching drafters are fetched (``hub_selection``)."""
     from backend_service.helpers.huggingface import (
         _friendly_hf_download_error,
         _hf_repo_downloaded_bytes,
@@ -115,6 +119,11 @@ def start_download(
     except licence_gate.LicenceGateError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from None
     if repo in state._downloads and state._downloads[repo].get("state") == "downloading":
+        if model_file and state._downloads[repo].get("file") != model_file:
+            raise HTTPException(
+                status_code=409,
+                detail="Another download from this repository is running. Pause it before picking a different file.",
+            )
         return state._downloads[repo]
 
     # A video or image row that pins its files (LTX-2.5: 71 GB of a 162 GB repo, FLUX.2 Dev: 112.8 of 177.6 GB)
@@ -141,13 +150,8 @@ def start_download(
     for stale_repo in [repo, *(c_repo for c_repo, _ in _counted_companions(repo))]:
         prune_stale_partials(_hf_repo_cache_dir(stale_repo))
     downloaded_gb = _bytes_to_gb(_hf_repo_downloaded_bytes(repo))
-    try:
-        preflight_total_gb = _hf_repo_preflight_size_gb(repo)
-    except Exception as exc:
-        friendly_error = _friendly_image_download_error(
-            repo,
-            _friendly_hf_download_error(repo, str(exc)),
-        )
+
+    def _failed(friendly_error: str) -> dict[str, Any]:
         failed_status = {
             "repo": repo,
             "state": "failed",
@@ -163,6 +167,28 @@ def start_download(
             state._download_tokens.pop(repo, None)
         state.add_log("library", "error", f"Download preflight failed for {repo}: {friendly_error}")
         return failed_status
+
+    try:
+        preflight_total_gb = _hf_repo_preflight_size_gb(repo)
+    except Exception as exc:
+        return _failed(_friendly_image_download_error(repo, _friendly_hf_download_error(repo, str(exc))))
+    # A text GGUF repo downloads one quant, never all of them: the picked one, the saved pick, or a default.
+    selection: dict[str, Any] | None = None
+    if model_file or not (
+        allow_patterns
+        or _video_repo_allow_patterns(repo)
+        or _image_repo_allow_patterns(repo)
+        or music_repo_allow_patterns(repo)
+    ):
+        try:
+            selection = hub_selection.plan(repo, model_file)
+            if selection is not None:
+                allow_patterns = hub_selection.patterns_for(selection)
+                hub_selection.check_free_space(repo, selection, _hf_repo_downloaded_bytes(repo, allow_patterns))
+        except hub_selection.SelectionError as exc:
+            return _failed(str(exc))
+        except RuntimeError as exc:
+            return _failed(_friendly_hf_download_error(repo, str(exc)))
     if isinstance(preflight_total_gb, (int, float)) and preflight_total_gb > 0:
         total_gb = float(preflight_total_gb)
     # A pinned text GGUF fetches one quant, not the whole repo — size the
@@ -186,7 +212,9 @@ def start_download(
             total_gb = _bytes_to_gb(music_bytes)
     # A caller that names its files (GPU dictation rows skip the .nemo archive and pictures) sizes the bar with
     # those files, not the whole repo. The Hub listing is top level only, so a pattern with a folder is left alone.
-    if allow_patterns and not pinned_catalog_gb and not any("/" in pattern for pattern in allow_patterns):
+    if selection is not None:
+        total_gb = _bytes_to_gb(selection["bytes"])
+    elif allow_patterns and not pinned_catalog_gb and not any("/" in pattern for pattern in allow_patterns):
         try:
             named_bytes = matched_size_bytes(_hub_repo_files(repo).get("files") or [], allow_patterns)
         except Exception:
@@ -228,6 +256,8 @@ def start_download(
         initial_progress = min(0.99, downloaded_gb / float(total_gb))
     elif downloaded_gb > 0:
         initial_progress = 0.01
+    if selection is not None:
+        hub_selection.write(repo, selection)
     download_token = uuid.uuid4().hex
     state._downloads[repo] = {
         "repo": repo,
@@ -236,6 +266,7 @@ def start_download(
         "downloadedGb": downloaded_gb,
         "totalGb": total_gb,
         "error": None,
+        **({"file": selection["file"], "label": selection["label"]} if selection is not None else {}),
     }
     state._download_cancel[repo] = False
     state._download_tokens[repo] = download_token
@@ -433,7 +464,7 @@ def start_download(
                     state.add_log("library", "error", validation_error)
                 return
             # A pinned ``*.gguf_file`` (FU-540) gets its ``.gguf`` link now, so the library lists it at once.
-            if text_patterns:
+            if text_patterns or selection is not None:
                 from backend_service.helpers.hf_cache_paths import _hf_repo_snapshot_dir
                 from backend_service.helpers.text_gguf import ensure_gguf_aliases
 
@@ -603,10 +634,12 @@ def cancel_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
 
     from backend_service.helpers.text_gguf import text_repo_allow_patterns
 
+    note = hub_selection.read(repo)
     scope_patterns = (
         _video_repo_allow_patterns(repo)
         or _image_repo_allow_patterns(repo)
         or music_repo_allow_patterns(repo)
+        or (hub_selection.patterns_for(note) if note else None)
         or text_repo_allow_patterns(repo)
     )
     downloaded_gb = _bytes_to_gb(_hf_repo_downloaded_bytes(repo, scope_patterns) + _companion_downloaded_bytes(repo))
@@ -651,12 +684,19 @@ def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
         except Exception:
             pass
 
+    note = hub_selection.read(repo)
     with state._lock:
-        unload_repo_from_runtimes(state, repo, repo_cache_dir)
-
         removed_local_data = False
         try:
-            if repo_cache_dir.exists():
+            # An unfinished pick beside a model that was already there: remove only what the pick added.
+            only_pick = bool(note and hub_selection.missing_files(repo_cache_dir, note)) and (
+                hub_selection.discard_selection_files(repo)
+            )
+            if only_pick:
+                removed_local_data = True
+            else:
+                unload_repo_from_runtimes(state, repo, repo_cache_dir)
+            if not only_pick and repo_cache_dir.exists():
                 import shutil as _shutil
 
                 _shutil.rmtree(repo_cache_dir)

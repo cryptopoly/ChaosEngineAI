@@ -337,6 +337,8 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "ggufFile": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
                 "measuredGpuGb": 22.3,  # VRAM above idle on the RTX 4090, 8,192 context, f16 KV, no drafter
                 "measuredGpuTokS": 132.0,
+                # The n-gram table, which stays in system RAM: other quants of the same model are judged without it.
+                "hostEmbeddingGb": 13.1,
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
                     (

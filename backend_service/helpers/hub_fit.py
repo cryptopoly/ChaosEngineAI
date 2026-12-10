@@ -1,0 +1,139 @@
+"""How each size of a Hugging Face repo fits this machine: the app's own chat fit rule, fed per quant.
+
+A size that is on disk is judged from its tensor table, and a size that is a catalogue row is judged exactly as that
+row is. For the rest the weights are the file size, less the embedding tables llama.cpp keeps in system memory when
+they are known to be large (Qwen4's per-layer n-gram table), so a repo and its catalogue row do not disagree.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+from backend_service.helpers.fit import variant_fit
+
+_GB = 1e9
+
+
+def _base_name(name: str) -> str:
+    """``Qwen/Qwen4-35B-A3B``, ``ggml-org/Qwen4-35B-A3B-GGUF`` and ``Qwen_Qwen4-35B-A3B-GGUF`` name one model."""
+    leaf = name.rsplit("/", 1)[-1].lower()
+    leaf = re.sub(r"[-_.](gguf|mlx)([-_.].*)?$", "", leaf)
+    leaf = re.sub(r"^[a-z0-9-]+?_(?=[a-z])", "", leaf)
+    return re.sub(r"[^a-z0-9]+", "", leaf)
+
+
+def _catalog_variants() -> list[dict[str, Any]]:
+    from backend_service.catalog.text_models import MODEL_FAMILIES
+
+    return [variant for family in MODEL_FAMILIES for variant in family["variants"]]
+
+
+def _snapshot(repo: str) -> Path | None:
+    from backend_service.helpers.hf_cache_paths import _hf_repo_snapshot_dir
+
+    try:
+        found = _hf_repo_snapshot_dir(repo)
+    except Exception:  # noqa: BLE001 - an unreadable cache is "not on disk"
+        return None
+    return Path(found) if found else None
+
+
+class _Model:
+    """What is known about the model a repo holds, shared by all its sizes."""
+
+    def __init__(self, repo: str, info: dict[str, Any] | None):
+        info = info or {}
+        self.repo = repo
+        self.base = _base_name(str(info.get("baseModel") or repo))
+        catalog = _catalog_variants()
+        self.rows = [row for row in catalog if str(row.get("repo") or "") == repo]
+        kin = self.rows or [row for row in catalog if _base_name(str(row.get("repo") or "")) == self.base]
+        known = kin[0] if kin else {}
+        self.params_b = known.get("paramsB") or info.get("paramsB")
+        self.active_params_b = known.get("activeParamsB")
+        self.max_context = known.get("maxContext") or info.get("contextLength")
+        self.host_gb = max((float(row.get("hostEmbeddingGb") or 0) for row in kin), default=0.0)
+        self.kin_repos = [str(row.get("repo") or "") for row in kin]
+
+    def variant(self, file_format: str, label: str, size_bytes: int, file: str | None) -> dict[str, Any]:
+        row = {
+            "id": f"{self.repo}:{file or label}",
+            "repo": self.repo,
+            "name": self.repo.split("/", 1)[-1],
+            "format": file_format,
+            # The engine that would run it, which is what says whether this machine can.
+            "backend": {"GGUF": "llama.cpp", "MLX": "mlx", "Transformers": "vllm"}.get(file_format),
+            "quantization": label,
+            "sizeGb": size_bytes / _GB,
+            "paramsB": self.params_b,
+            "activeParamsB": self.active_params_b,
+            "maxContext": self.max_context,
+        }
+        if file:
+            row["ggufFile"] = file
+        return row
+
+    def host_bytes(self) -> int:
+        """The system-memory tensors of a downloaded size of the same model, else the catalogue's figure."""
+        from backend_service.helpers.chat_memory import local_variant_layout
+
+        for repo in dict.fromkeys([self.repo, *self.kin_repos]):
+            layout = local_variant_layout(repo, None)
+            if layout is not None:
+                return layout.host_bytes
+        return int(self.host_gb * _GB)
+
+
+def quant_fits(
+    repo: str, quants: list[dict[str, Any]], info: dict[str, Any] | None, hardware: Any,
+) -> list[dict[str, Any]]:
+    """``fit`` per quant, in order (the same dict a catalogue row carries)."""
+    from backend_service.helpers.chat_memory import local_variant_layout
+    from backend_service.helpers.fit import local_kv_architecture
+
+    model = _Model(repo, info)
+    discrete = hardware.kind == "cuda" and not hardware.unified
+    try:
+        arch = local_kv_architecture(repo)
+    except Exception:  # noqa: BLE001
+        arch = None
+    host = model.host_bytes() if discrete else 0
+    snapshot = _snapshot(repo)
+    fits: list[dict[str, Any]] = []
+    for quant in quants:
+        row = next((item for item in model.rows if item.get("ggufFile") == quant["file"]), None)
+        layout = None
+        if discrete and snapshot is not None and (snapshot / quant["file"]).is_file():
+            layout = local_variant_layout(repo, quant["file"])
+        if row is not None:
+            fit = variant_fit(
+                row, "chat", hardware, arch=arch, layout=layout,
+                explicit_memory_gb=row.get("estimatedMemoryGb"),
+            )
+        else:
+            # A table kept in system memory is never more than about half of a file.
+            on_card = quant["bytes"] - min(host, quant["bytes"] // 2) if layout is None else quant["bytes"]
+            variant = model.variant("GGUF", quant["label"], on_card, quant["file"])
+            fit = variant_fit(variant, "chat", hardware, arch=arch, layout=layout)
+        fits.append(fit)
+    return fits
+
+
+def whole_repo_fit(repo: str, file_format: str, size_bytes: int, info: dict[str, Any] | None, hardware: Any) -> dict[str, Any]:
+    """Fit of a repo that is downloaded as a whole (MLX, safetensors)."""
+    model = _Model(repo, info)
+    label = "4-bit" if re.search(r"4.?bit", repo, re.IGNORECASE) else "8-bit" if re.search(r"8.?bit", repo, re.IGNORECASE) else ""
+    return variant_fit(model.variant(file_format, label, size_bytes, None), "chat", hardware)
+
+
+def best_quant(quants: list[dict[str, Any]], fits: list[dict[str, Any]]) -> str | None:
+    """The size to offer first: the largest that fits the card whole (comfortably or tightly), else the smallest
+    that runs with experts in system memory, else the smallest."""
+    pairs = [(quant, fit) for quant, fit in zip(quants, fits) if quant["complete"]]
+    whole = [quant for quant, fit in pairs if fit.get("status") in ("fits", "tight") and not fit.get("offload")]
+    if whole:
+        return max(whole, key=lambda quant: quant["bytes"])["file"]
+    offloaded = [quant for quant, fit in pairs if fit.get("offload")]
+    chosen = offloaded or [quant for quant, _fit in pairs]
+    return min(chosen, key=lambda quant: quant["bytes"])["file"] if chosen else None

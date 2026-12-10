@@ -702,6 +702,8 @@ def phase_0(cap: Capability) -> PhaseResult:
          lambda: _launch_settings.turbo_cpu_only(sys.modules[__name__])),
         ("launch preview and memory check agree on a mixture of experts with None",
          lambda: _launch_settings.memory_check_agrees(sys.modules[__name__])),
+        ("Hugging Face search: pasted link, per-size fit and download, model card, unlisted file refused",
+         lambda: _hub_search.search_and_sizes(sys.modules[__name__])),
     ]:
         phase.checks.append(_check(name, fn))
     phase.status = "fail" if any(c.status == "fail" for c in phase.checks) else "pass"
@@ -4132,6 +4134,7 @@ from e2e_phases import territory_gate as _territory_gate  # noqa: E402
 from e2e_phases import d0150_rows as _d0150  # noqa: E402
 from e2e_phases import new_media_rows as _new_media_rows  # noqa: E402
 from e2e_phases import rtx4090_pass as _rtx4090  # noqa: E402
+from e2e_phases import hub_search as _hub_search  # noqa: E402
 from e2e_phases import launch_settings as _launch_settings  # noqa: E402
 from e2e_phases.phase_15 import phase_15  # noqa: E402
 

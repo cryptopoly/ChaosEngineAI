@@ -260,6 +260,16 @@ class SelectionTests(_SelectionCase):
         self.assertEqual(again["file"], picked["file"])
         self.assertIn("MTP/mtp-Test-35B-A3B-Q8_0.gguf", again["files"])
 
+    def test_picking_the_same_size_again_keeps_what_was_there_before_it(self) -> None:
+        with self.hub():
+            first = hub_selection.plan(REPO, Q4)
+            hub_selection.write(REPO, first)
+            # The pick fetched its projector, then was paused; Resume from the size picker names the same file.
+            self.put("mmproj-F16.gguf")
+            again = hub_selection.plan(REPO, Q4)
+        self.assertEqual(again["before"], first["before"])
+        self.assertNotIn("mmproj-F16.gguf", again["before"])
+
     def test_a_wrong_name_or_an_unreadable_file_list_downloads_nothing(self) -> None:
         with self.hub():
             with self.assertRaises(hub_selection.SelectionError):

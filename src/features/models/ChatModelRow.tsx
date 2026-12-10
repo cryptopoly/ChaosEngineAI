@@ -26,6 +26,7 @@ import { downloadSizeTooltip, number, sizeLabel } from "../../utils";
 import { memoryFitBucket } from "./memoryFit";
 import { HubRepoPanel } from "./hub/HubRepoPanel";
 import { DetailTrigger, HubDirectLoad, statCells } from "./hub/HubRow";
+import { downloadFileFor } from "./hub/hubData";
 
 export type ChatLaunchAction = "chat" | "server" | "thread";
 
@@ -348,8 +349,11 @@ export function ChatModelRow(props: ChatModelRowProps) {
     <ModelDownloadControls
       status={status}
       canDownload={canDownload}
-      // A paused or failed download goes on with its own files; a new one takes the picked size.
-      onDownload={() => onDownloadModel(transferRepo, status.state === "available" ? picked : undefined)}
+      // A paused or failed download goes on with its own files unless another size was picked since; a new one
+      // takes the picked size.
+      onDownload={() =>
+        onDownloadModel(transferRepo, downloadFileFor(status.state, status.state === "available" ? picked : undefined, picked, download?.file))
+      }
       onPause={() => onCancelModelDownload(transferRepo)}
       onCancel={() => onDeleteModelDownload(transferRepo)}
       onDeleteModel={item ? () => onDeleteModel(item) : undefined}

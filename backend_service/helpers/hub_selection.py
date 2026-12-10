@@ -34,6 +34,11 @@ def _new_selection(repo: str, files: list[dict[str, Any]], model_file: str) -> d
     selection = selection_files(repo, files, model_file)
     if selection is None:
         return None
+    previous = read(repo)
+    if previous is not None and previous["file"] == model_file and isinstance(previous.get("before"), list):
+        # The same pick again (Resume from the size picker): what it already fetched is not "from before".
+        selection["before"] = previous["before"]
+        return selection
     parts = next(quant["parts"] for quant in group_quants(files) if quant["file"] == model_file)
     # What the repo folder held before this pick: deleting the pick must leave it alone.
     selection["before"] = sorted(present_files(_hf_repo_cache_dir(repo)) - set(parts))

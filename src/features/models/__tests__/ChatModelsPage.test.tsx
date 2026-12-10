@@ -19,7 +19,7 @@ import {
 import { ChatModelsPage, chatLaunchActions, chatSortOptions, type ChatModelsPageProps } from "../ChatModelsPage";
 import { HubReadmeText } from "../hub/HubReadme";
 import { HubRepoPanel } from "../hub/HubRepoPanel";
-import { filterHubModels, hubLaunchKey, orderHubModels, smallestFitBytes, type HubRowFilter } from "../hub/hubData";
+import { downloadFileFor, filterHubModels, hubLaunchKey, orderHubModels, smallestFitBytes, type HubRowFilter } from "../hub/hubData";
 
 const t = i18next.getFixedT("en", "library");
 
@@ -312,6 +312,14 @@ describe("Hugging Face rows: filters and the one order made here", () => {
     const list = [uncensored, huge, small];
     expect(names(orderHubModels(list, "smallest", details))).toEqual(["org/small", "org/uncensored", "org/huge"]);
     expect(names(orderHubModels(list, "downloads", details))).toEqual(names(list));
+  });
+
+  it("a stopped download resumes its own files unless another size was picked since", () => {
+    expect(downloadFileFor("available", "q4.gguf", undefined, undefined)).toBe("q4.gguf");
+    expect(downloadFileFor("paused", "q4.gguf", undefined, "q8.gguf")).toBeUndefined();
+    expect(downloadFileFor("failed", "q8.gguf", "q8.gguf", "q8.gguf")).toBeUndefined();
+    // Refused for disk space, then a smaller size picked: that one starts, not the refused one again.
+    expect(downloadFileFor("failed", "q2.gguf", "q2.gguf", "q8.gguf")).toBe("q2.gguf");
   });
 });
 

@@ -17,7 +17,7 @@ import {
 import { ModelsTableContext } from "../../../components/models/modelsTableContext";
 import type { HubModel, HubRepoDetail } from "../../../types";
 import { HubRepoPanel } from "./HubRepoPanel";
-import { chosenQuant, formatCount, gbText, relativeAge, rowFit } from "./hubData";
+import { chosenQuant, downloadFileFor, formatCount, gbText, relativeAge, rowFit } from "./hubData";
 import type { HubSearchState } from "../../../hooks/useHubSearch";
 
 const NO_DETAIL_CELLS = { detailCells: [] };
@@ -134,7 +134,6 @@ export function HubRow({
     { availableLocally: installed, hasLocalData: false, installedByRuntime: false, loaded: false },
     { download },
   );
-  const stopped = status.state === "paused" || status.state === "failed";
   // Read, and nothing in it can be fetched as one size: no Download button (the menu opens it on Hugging Face).
   const nothingToFetch = Boolean(detail && !detail.error && !quant && !detail.whole);
   const gated = model.gated ? <span className="badge muted">{t("models.hub.gated", { defaultValue: "Gated" })}</span> : null;
@@ -166,8 +165,8 @@ export function HubRow({
       status={status}
       canDownload={!nothingToFetch}
       labels={quant ? { download: t("models.hub.downloadQuantAria", { defaultValue: "Download {quant}", quant: quant.label }) } : undefined}
-      // A paused or failed download goes on with the files it started with.
-      onDownload={() => onDownload(model.repo, stopped ? undefined : quant?.file)}
+      // A paused or failed download goes on with the files it started with, unless another size was picked since.
+      onDownload={() => onDownload(model.repo, downloadFileFor(status.state, quant?.file, picked, download?.file))}
       onPause={() => onPause(model.repo)}
       onCancel={() => onCancel(model.repo)}
       launch={launch}

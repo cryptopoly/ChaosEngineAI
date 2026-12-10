@@ -65,6 +65,18 @@ export function chosenQuant(detail: HubRepoDetail | null | undefined, picked: st
   return detail.quants[0] ?? null;
 }
 
+/** The file a row's Download button sends. A paused or failed download goes on with its own files (``undefined``:
+ * the backend reads the saved pick), unless another size was picked since, which then starts instead. */
+export function downloadFileFor(
+  state: string,
+  file: string | undefined,
+  picked: string | undefined,
+  downloading: string | undefined,
+): string | undefined {
+  if (state !== "paused" && state !== "failed") return file;
+  return picked && picked !== downloading ? picked : undefined;
+}
+
 export function rowFit(detail: HubRepoDetail | null | undefined, quant: HubQuant | null): Fit | null {
   if (quant) return readFit(quant.fit);
   return readFit(detail?.whole?.fit);

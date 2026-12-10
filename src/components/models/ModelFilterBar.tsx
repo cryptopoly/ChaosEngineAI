@@ -46,6 +46,34 @@ function visibleGroup<E extends ModelEntry>(group: ModelFilterGroup<E>): boolean
 /** Downloading and Needs attention are offered only while a row is in them (or one is the current choice). */
 const ALWAYS_SHOWN: readonly ModelAvailabilityFilter[] = ["all", "installed", "available"];
 
+/** One labelled line of chips. Clicking the active one goes back to the default. */
+function ChipGroup<E extends ModelEntry>({ group }: { group: ModelFilterGroup<E> }) {
+  const toggle = group.toolbar === "toggle";
+  const options = toggle ? group.options.filter((option) => option.value !== group.defaultValue) : group.options;
+  return (
+    <div className="models-chip-group" role="group" aria-label={group.label}>
+      {toggle ? null : <span className="models-chip-group__label">{group.label}</span>}
+      {options.map((option) => {
+        const active = group.value === option.value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            className={`models-chip${active ? " is-active" : ""}`}
+            aria-pressed={active}
+            title={option.title}
+            style={option.color ? { ["--chip-color" as string]: option.color } : undefined}
+            onClick={() => group.onChange(active ? group.defaultValue : option.value)}
+          >
+            {option.label}
+            {option.count !== undefined ? <span className="models-chip__count">{option.count}</span> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function ModelFilterBar<E extends ModelEntry = ModelEntry>({
   search,
   availability,
@@ -60,15 +88,17 @@ export function ModelFilterBar<E extends ModelEntry = ModelEntry>({
   const panelId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const shownGroups = groups.filter(visibleGroup);
-  const selectGroups = shownGroups.filter((group) => group.kind === "select");
-  const chipGroups = shownGroups.filter((group) => group.kind === "chips");
+  const openGroups = shownGroups.filter((group) => group.toolbar);
+  const panelGroups = shownGroups.filter((group) => !group.toolbar);
+  const selectGroups = panelGroups.filter((group) => group.kind === "select");
+  const chipGroups = panelGroups.filter((group) => group.kind === "chips");
   const searchLabel = search.label ?? t("models.filter.search", { defaultValue: "Search" });
   const sortLabel = sort?.label ?? t("models.filter.sortBy", { defaultValue: "Sort by" });
   const filtersLabel = t("models.filter.filters", { defaultValue: "Filters" });
 
-  // Every group that narrows the list gets a chip, so nothing filters out of sight behind the button.
+  // Every group behind the button that narrows the list gets a chip, so nothing filters out of sight.
   const chips: FilterChip[] = groups
-    .filter((group) => group.value !== group.defaultValue)
+    .filter((group) => !group.toolbar && group.value !== group.defaultValue)
     .map((group) => {
       const option = group.options.find((candidate) => candidate.value === group.value);
       return {
@@ -129,7 +159,7 @@ export function ModelFilterBar<E extends ModelEntry = ModelEntry>({
             ))}
           </select>
         ) : null}
-        {shownGroups.length > 0 ? (
+        {panelGroups.length > 0 ? (
           <button
             ref={trigger}
             type="button"
@@ -145,7 +175,15 @@ export function ModelFilterBar<E extends ModelEntry = ModelEntry>({
         {extra}
       </div>
 
-      {shownGroups.length > 0 ? (
+      {openGroups.length > 0 ? (
+        <div className="models-toolbar-chips">
+          {openGroups.map((group) => (
+            <ChipGroup key={group.id} group={group} />
+          ))}
+        </div>
+      ) : null}
+
+      {panelGroups.length > 0 ? (
         <div
           id={panelId}
           className="models-filter-panel"
@@ -179,26 +217,7 @@ export function ModelFilterBar<E extends ModelEntry = ModelEntry>({
             </div>
           ) : null}
           {chipGroups.map((group) => (
-            <div key={group.id} className="models-chip-group" role="group" aria-label={group.label}>
-              <span className="models-chip-group__label">{group.label}</span>
-              {group.options.map((option) => {
-                const active = group.value === option.value;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    className={`models-chip${active ? " is-active" : ""}`}
-                    aria-pressed={active}
-                    title={option.title}
-                    style={option.color ? { ["--chip-color" as string]: option.color } : undefined}
-                    onClick={() => group.onChange(active ? group.defaultValue : option.value)}
-                  >
-                    {option.label}
-                    {option.count !== undefined ? <span className="models-chip__count">{option.count}</span> : null}
-                  </button>
-                );
-              })}
-            </div>
+            <ChipGroup key={group.id} group={group} />
           ))}
         </div>
       ) : null}

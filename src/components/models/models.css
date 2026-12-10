@@ -68,6 +68,12 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+.models-toolbar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
 .models-filter-panel {
   display: flex;
   flex-direction: column;

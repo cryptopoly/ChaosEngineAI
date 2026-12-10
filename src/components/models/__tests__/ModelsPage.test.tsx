@@ -103,6 +103,29 @@ describe("ModelsPage", () => {
     expect(markup).not.toContain("Clear Filters");
   });
 
+  it("shows a toolbar group without the Filters panel, as a toggle when asked", () => {
+    const group: ModelFilterGroup = {
+      id: "runs",
+      label: "Hardware",
+      kind: "chips",
+      toolbar: "toggle",
+      value: "yes",
+      defaultValue: "all",
+      options: [
+        { value: "all", label: "Any hardware" },
+        { value: "yes", label: "Runs on this PC" },
+      ],
+      onChange: vi.fn(),
+    };
+    const markup = render({ entries: [entry({ id: "a" })], groups: [group] });
+    expect(markup).toContain("models-toolbar-chips");
+    expect(markup).toContain("Runs on this PC");
+    expect(markup).not.toContain("Any hardware");
+    // Nothing is left for the button, and a chip on show needs no removable copy.
+    expect(markup).not.toContain("models-toolbar__filters");
+    expect(markup).not.toContain("Hardware: Runs on this PC");
+  });
+
   it("explains an empty bucket and offers the available models", () => {
     const markup = render({
       entries: [entry({ id: "a" })],

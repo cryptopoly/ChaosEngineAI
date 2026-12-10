@@ -57,6 +57,9 @@ export interface ModelFilterGroup<E extends ModelEntry = ModelEntry> {
   predicate?: (entry: E, value: string) => boolean;
   /** Hide the group when it has fewer than this many options. */
   hideBelow?: number;
+  /** Chips groups only: always on show under the toolbar instead of in the Filters panel. ``toggle`` shows
+   * just the one choice that is not the default. */
+  toolbar?: "chips" | "toggle";
 }
 
 export interface BuildModelRowsInput<E extends ModelEntry> {

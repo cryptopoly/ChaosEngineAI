@@ -162,6 +162,7 @@ export function useHubTable(input: HubTableInput) {
       id: "kind",
       label: t("models.hub.filter.kind", { defaultValue: "Kind" }),
       kind: "chips",
+      toolbar: "chips",
       value: hub.kind,
       defaultValue: ALL,
       options: [
@@ -177,6 +178,7 @@ export function useHubTable(input: HubTableInput) {
       id: "runs",
       label: t("models.hub.filter.runs", { defaultValue: "Hardware" }),
       kind: "chips",
+      toolbar: "toggle",
       value: hub.runs,
       defaultValue: ALL,
       options: [

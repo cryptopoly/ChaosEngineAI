@@ -18,10 +18,26 @@
   width: auto;
   min-width: 0;
 }
+/* One height for every control on the row. */
+.models-toolbar > .models-toolbar__search,
+.models-toolbar > select.models-toolbar__sort,
+.models-toolbar > .models-availability,
+.models-toolbar > .models-toolbar__filters {
+  min-height: 36px;
+  height: 36px;
+}
+/* Drawn by the app: a platform-drawn list box (WebKitGTK) takes its own height and colours and ignores ours. */
 .models-toolbar > select.models-toolbar__sort {
   flex: 0 1 auto;
   width: auto;
   max-width: min(100%, 230px);
+  padding-block: 0;
+  padding-right: 30px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E")
+    no-repeat right 11px center;
 }
 .models-toolbar > .models-availability {
   align-self: center;
@@ -30,6 +46,7 @@
    curved through them. A radius of about half one line keeps it a pill on one line and a rounded box on two. */
 @media (max-width: 600px) {
   .models-toolbar > .models-availability {
+    height: auto;
     border-radius: 19px;
   }
 }

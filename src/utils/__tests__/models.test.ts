@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   discoverSearchTokens,
+  discoverTextMatches,
   extractHuggingFaceRepoIdFromQuery,
   capabilityMeta,
   defaultVariantForFamily,
@@ -235,5 +236,22 @@ describe("firstDirectVariant()", () => {
 
   it("returns null for empty families", () => {
     expect(firstDirectVariant([])).toBeNull();
+  });
+});
+
+describe("discoverTextMatches", () => {
+  const text = (value: string) => normalizeDiscoverSearchText(value);
+
+  it("keeps a name and its version together", () => {
+    expect(discoverTextMatches(text("Qwen4 35B A3B GGUF Q4_K_M"), "qwen4")).toBe(true);
+    // The "4" of the quant is not the "4" of the name.
+    expect(discoverTextMatches(text("Qwen3.8 27B GGUF Q4_K_M"), "qwen4")).toBe(false);
+    expect(discoverTextMatches(text("Qwen3.8 27B GGUF Q4_K_M"), "qwen 4")).toBe(false);
+    expect(discoverTextMatches(text("Qwen3.8 27B GGUF Q4_K_M"), "qwen3.8")).toBe(true);
+    expect(discoverTextMatches(text("Qwen3.8 27B GGUF Q4_K_M"), "qwen 27b q4")).toBe(true);
+  });
+
+  it("matches everything when nothing is typed", () => {
+    expect(discoverTextMatches(text("Qwen4 35B"), "  ")).toBe(true);
   });
 });

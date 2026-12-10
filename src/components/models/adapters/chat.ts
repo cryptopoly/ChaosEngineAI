@@ -45,7 +45,8 @@ import type { DownloadStatus } from "../../../api";
 import type { LibraryItem, ModelFamily, ModelVariant, SystemStats } from "../../../types";
 import {
   chatVariantPlatformGate,
-  discoverSearchTokens,
+  discoverTextMatches,
+  normalizeDiscoverSearchText,
   estimateLibraryItemCompressedGb,
   estimateLibraryItemResidentGb,
   formatReleaseLabel,
@@ -97,8 +98,9 @@ export interface ChatRowSource {
   launchKey: string | null;
   /** The catalog variant needs converting before it runs (MLX). */
   canConvert: boolean;
-  /** Normalised search tokens of the family + variant (catalog rows). */
-  catalogTokens: Set<string> | null;
+  /** Normalised search text of the family + variant (catalog rows). The readme
+   * and the variant note stay out: they name other models. */
+  catalogText: string | null;
   /** Lower-cased text the old My Models search looked at (rows with files). */
   libraryHaystack: string | null;
 }
@@ -207,7 +209,7 @@ function positiveOrNull(value: number | null | undefined): number | null {
 
 // ── Search ────────────────────────────────────────────────────────────
 
-function catalogSearchTokens(family: ModelFamily | null, variant: ModelVariant): Set<string> {
+function catalogSearchText(family: ModelFamily | null, variant: ModelVariant): string {
   const fragments: Array<string | null | undefined> = [
     family?.name,
     family?.provider,
@@ -215,16 +217,14 @@ function catalogSearchTokens(family: ModelFamily | null, variant: ModelVariant):
     family?.summary,
     family?.description,
     ...(family?.capabilities ?? []),
-    ...(family?.readme ?? []),
     variant.name,
     variant.repo,
     variant.format,
     variant.quantization,
-    variant.note,
     variant.contextWindow,
     ...variant.capabilities,
   ];
-  return new Set(discoverSearchTokens(fragments.filter(Boolean).join(" ")));
+  return normalizeDiscoverSearchText(fragments.filter(Boolean).join(" "));
 }
 
 function libraryHaystack(
@@ -247,11 +247,8 @@ function libraryHaystack(
 export function chatEntryMatchesQuery(entry: ChatModelEntry, query: string): boolean {
   const trimmed = query.trim();
   if (!trimmed) return true;
-  const { catalogTokens, libraryHaystack: haystack } = entry.source;
-  if (catalogTokens) {
-    const tokens = discoverSearchTokens(trimmed);
-    if (tokens.length > 0 && tokens.every((token) => catalogTokens.has(token))) return true;
-  }
+  const { catalogText, libraryHaystack: haystack } = entry.source;
+  if (catalogText && normalizeDiscoverSearchText(trimmed) && discoverTextMatches(catalogText, trimmed)) return true;
   if (haystack && haystack.includes(trimmed.toLowerCase())) return true;
   return false;
 }
@@ -539,7 +536,7 @@ export function buildChatEntries(
         favoriteRef: item ? chatFavoriteRef(item, variant) : null,
         launchKey: item ? `library:${item.path}` : `catalog:${variant.id}`,
         canConvert: variant.launchMode === "convert",
-        catalogTokens: catalogSearchTokens(family, variant),
+        catalogText: catalogSearchText(family, variant),
         libraryHaystack: item ? libraryHaystack(item, displayFormat, displayQuantization, displayBackend, sourceKind) : null,
       },
     });
@@ -606,7 +603,7 @@ export function buildChatEntries(
         favoriteRef: chatFavoriteRef(item, matched),
         launchKey: `library:${item.path}`,
         canConvert: false,
-        catalogTokens: null,
+        catalogText: null,
         libraryHaystack: libraryHaystack(item, displayFormat, displayQuantization, displayBackend, sourceKind),
       },
     });
@@ -677,7 +674,7 @@ export function buildChatEntries(
         favoriteRef: null,
         launchKey: null,
         canConvert: false,
-        catalogTokens: null,
+        catalogText: null,
         libraryHaystack: `${download.repo} ${item.path}`.toLowerCase(),
       },
     });

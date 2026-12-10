@@ -42,6 +42,28 @@ export function discoverSearchTokens(query: string): string[] {
   return normalized ? normalized.split(" ") : [];
 }
 
+/** What a query has to find: one phrase per typed word, so "qwen4" needs
+ * "qwen 4" side by side and a "4" elsewhere (Q4_K_M) does not count. A bare
+ * number typed on its own belongs to the word before it ("qwen 4"). */
+function discoverSearchPhrases(query: string): string[] {
+  const phrases: string[] = [];
+  const words = (extractHuggingFaceRepoIdFromQuery(query) ?? query).trim().split(/\s+/);
+  for (const word of words) {
+    const phrase = normalizeDiscoverSearchText(word);
+    if (!phrase) continue;
+    if (phrases.length > 0 && /^[\d ]+$/.test(phrase)) phrases[phrases.length - 1] += ` ${phrase}`;
+    else phrases.push(phrase);
+  }
+  return phrases;
+}
+
+/** Whether normalised text (``normalizeDiscoverSearchText``) holds every
+ * typed word of the query as whole words. */
+export function discoverTextMatches(normalizedText: string, query: string): boolean {
+  const padded = ` ${normalizedText} `;
+  return discoverSearchPhrases(query).every((phrase) => padded.includes(` ${phrase} `));
+}
+
 export function modelFamilyDiscoverHaystack(family: ModelFamily): string {
   const fragments: string[] = [
     family.name,
@@ -67,10 +89,7 @@ export function modelFamilyDiscoverHaystack(family: ModelFamily): string {
 }
 
 export function modelFamilyMatchesDiscoverQuery(family: ModelFamily, query: string): boolean {
-  const tokens = discoverSearchTokens(query);
-  if (!tokens.length) return true;
-  const haystackTokens = new Set(discoverSearchTokens(modelFamilyDiscoverHaystack(family)));
-  return tokens.every((token) => haystackTokens.has(token));
+  return discoverTextMatches(normalizeDiscoverSearchText(modelFamilyDiscoverHaystack(family)), query);
 }
 
 export function normalizeCapability(capability: string): string {

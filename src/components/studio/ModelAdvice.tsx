@@ -1,13 +1,14 @@
 /**
  * What a model picker says under itself: one line on what pictures the chosen model takes, and a "Recommended"
- * mark with the catalogue's reason when it is the pick for the job on this computer. `WordsOnlyNotice` is the
+ * mark with the catalogue's reason when it is the pick for the job on this computer. Under a model that works from
+ * words alone it names the model that does take pictures, with one button. `WordsOnlyNotice` is the
  * notice nobody can miss once a picture or a cast is in play and the chosen model works from words alone: it names
  * the recommended model and has one button to switch to it, or to get it when it is not installed.
  */
 import { useTranslation } from "react-i18next";
 import type { AdviceJob, ModelAdvicePick, PictureInput } from "../../types";
 import { formatGb } from "../RunEstimateStrip";
-import { adviceLicenceText, adviceOf, pictureInputText } from "./adviceText";
+import { adviceGatedText, adviceLicenceText, adviceOf, pictureInputText } from "./adviceText";
 import "./studio.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -22,9 +23,25 @@ export interface ModelAdviceLineProps {
   /** The job's recommended model when it is not the chosen one and not installed: named, with a button to get it. */
   suggest?: ModelAdvicePick | null;
   onGet?: (pick: ModelAdvicePick) => void;
+  /** The pick for the job that uses pictures: named under a words-only model, so the way to use a picture is in view. */
+  forPictures?: ModelAdvicePick | null;
+  /** Choose that model (it is installed). */
+  onSwitch?: (id: string) => void;
 }
 
-export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jobs, suggest, onGet }: ModelAdviceLineProps) {
+function GetLabel({ pick }: { pick: ModelAdvicePick }) {
+  const { t } = useTranslation("studio");
+  const tf = t as unknown as TFn;
+  return (
+    <>
+      {pick.sizeGb
+        ? t("advice.getSized", { model: pick.name, size: formatGb(tf, pick.sizeGb), defaultValue: "Get {model} ({size})" })
+        : t("advice.get", { model: pick.name, defaultValue: "Get {model}" })}
+    </>
+  );
+}
+
+export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jobs, suggest, onGet, forPictures, onSwitch }: ModelAdviceLineProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   if (!row) return null;
@@ -33,11 +50,32 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
   const wordsOnly = !pictureInput || pictureInput.use === "none";
   const other = suggest && !suggest.installed && suggest.id !== row.id && pick?.pick !== "best" ? suggest : null;
   const otherLicence = other ? adviceLicenceText(tf, other) : null;
+  const otherGated = other ? adviceGatedText(tf, other) : null;
+  const pointer = showPictureInput && wordsOnly && forPictures && forPictures.id !== row.id ? forPictures : null;
+  const pointerGated = pointer ? adviceGatedText(tf, pointer) : null;
   if (!showPictureInput && !pick && !other) return null;
   return (
     <div className="model-advice">
       {showPictureInput ? (
         <p className={`model-advice__pictures${wordsOnly ? " model-advice__pictures--none" : ""}`}>{pictureInputText(tf, pictureInput)}</p>
+      ) : null}
+      {pointer ? (
+        <p className="model-advice__pick">
+          <span>
+            {t("advice.forPictures", { model: pointer.name, defaultValue: "To use your pictures, choose {model}." })}
+            {pointerGated ? ` ${pointerGated}` : ""}
+          </span>
+          {pointer.installed && onSwitch ? (
+            <button type="button" className="secondary-button model-advice__get" onClick={() => onSwitch(pointer.id)}>
+              {t("advice.switchTo", { model: pointer.name, defaultValue: "Switch to {model}" })}
+            </button>
+          ) : null}
+          {!pointer.installed && onGet ? (
+            <button type="button" className="secondary-button model-advice__get" onClick={() => onGet(pointer)}>
+              <GetLabel pick={pointer} />
+            </button>
+          ) : null}
+        </p>
       ) : null}
       {pick ? (
         <p className="model-advice__pick">
@@ -59,12 +97,11 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
           <span>
             {t("advice.notInstalled", { model: other.name, reason: other.reason, defaultValue: "{model}, not installed. {reason}" })}
             {otherLicence ? ` ${otherLicence}` : ""}
+            {otherGated ? ` ${otherGated}` : ""}
           </span>
           {onGet ? (
             <button type="button" className="secondary-button model-advice__get" onClick={() => onGet(other)}>
-              {other.sizeGb
-                ? t("advice.getSized", { model: other.name, size: formatGb(tf, other.sizeGb), defaultValue: "Get {model} ({size})" })
-                : t("advice.get", { model: other.name, defaultValue: "Get {model}" })}
+              <GetLabel pick={other} />
             </button>
           ) : null}
         </p>
@@ -100,6 +137,7 @@ export function WordsOnlyNotice({ model, about, recommended, onSwitch, onGet, on
     }),
   }[about];
   const licence = recommended ? adviceLicenceText(tf, recommended) : null;
+  const gated = recommended ? adviceGatedText(tf, recommended) : null;
   const remove = onRemove ? (
     <button type="button" className="secondary-button" onClick={onRemove}>
       {t("advice.removePictures", { defaultValue: "Remove the pictures" })}
@@ -118,6 +156,7 @@ export function WordsOnlyNotice({ model, about, recommended, onSwitch, onGet, on
           <p>
             {t("advice.recommendedIs", { model: recommended.name, reason: recommended.reason, defaultValue: "Recommended: {model}. {reason}" })}
             {licence ? ` ${licence}` : ""}
+            {gated ? ` ${gated}` : ""}
           </p>
           <div className="button-row">
             {recommended.installed && onSwitch ? (
@@ -127,9 +166,7 @@ export function WordsOnlyNotice({ model, about, recommended, onSwitch, onGet, on
             ) : null}
             {!recommended.installed && onGet ? (
               <button type="button" className="primary-button" onClick={() => onGet(recommended)}>
-                {recommended.sizeGb
-                  ? t("advice.getSized", { model: recommended.name, size: formatGb(tf, recommended.sizeGb), defaultValue: "Get {model} ({size})" })
-                  : t("advice.get", { model: recommended.name, defaultValue: "Get {model}" })}
+                <GetLabel pick={recommended} />
               </button>
             ) : null}
             {remove}

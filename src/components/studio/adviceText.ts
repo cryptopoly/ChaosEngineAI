@@ -82,3 +82,9 @@ export function adviceLicenceText(t: TFn, pick: ModelAdvicePick): string | null 
     ? t("advice.licenceNo", { licence: pick.licence.name, defaultValue: "{licence}: no commercial use." })
     : t("advice.licenceLimited", { licence: pick.licence.name, defaultValue: "{licence}: limits commercial use." });
 }
+
+/** "Accept its terms on Hugging Face before the download." for a model still to get whose files sit behind its terms. */
+export function adviceGatedText(t: TFn, pick: ModelAdvicePick): string | null {
+  if (!pick.gated || pick.installed) return null;
+  return t("advice.gated", { defaultValue: "Accept its terms on Hugging Face before the download." });
+}

@@ -52,6 +52,7 @@ export function ImageStudioModelHeader({
 }: ImageStudioModelHeaderProps) {
   const { t } = useTranslation("studio");
   const jobs: AdviceJob[] = [hasPictures ? "pictures-look" : "pictures"];
+  const rows = imageCatalog.flatMap((family) => family.variants);
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const onDisk = Boolean(selectedImageVariant?.availableLocally) || selectedImageDownloadComplete;
   const statusLabel = imageBusy && selectedImageWillLoadOnGenerate
@@ -89,8 +90,10 @@ export function ImageStudioModelHeader({
         pictureInput={selectedImageVariant?.pictureInput}
         row={selectedImageVariant}
         jobs={jobs}
-        suggest={recommendedFor(imageCatalog.flatMap((family) => family.variants), jobs[0])}
+        suggest={recommendedFor(rows, jobs[0])}
         onGet={onGetModel}
+        forPictures={recommendedFor(rows, "pictures-look")}
+        onSwitch={onSelectedImageModelIdChange}
       />
       {selectedImageVariant ? (
         <StudioStatusLine

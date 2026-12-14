@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ModelAdviceLine, WordsOnlyNotice } from "../studio/ModelAdvice";
 import {
+  adviceGatedText,
   adviceLicenceText,
   adviceOf,
   adviceOptionLabel,
@@ -102,6 +103,42 @@ describe("ModelAdviceLine", () => {
     expect(installed).not.toContain("not installed");
   });
 
+  it("names the model that does take pictures under a words-only model, with one button", () => {
+    const html = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures"]} forPictures={pick()} onSwitch={() => undefined} onGet={() => undefined} />,
+    );
+    expect(html).toContain("To use your pictures, choose Klein.");
+    expect(html).toContain("Switch to Klein");
+    const missing = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures"]} forPictures={pick({ installed: false })} onSwitch={() => undefined} onGet={() => undefined} />,
+    );
+    expect(missing).toContain("Get Klein (8.1 GB)");
+    expect(missing).not.toContain("Switch to");
+    // A model that takes pictures needs no pointer to another.
+    const takes = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("redraw", 1)} row={qwen} jobs={["pictures"]} forPictures={pick()} onSwitch={() => undefined} />,
+    );
+    expect(takes).not.toContain("To use your pictures");
+  });
+
+  it("says when a model to download asks for its terms to be accepted first", () => {
+    const suggest = pick({ id: "qwen", name: "Qwen", job: "pictures", installed: false, gated: true });
+    const html = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("look", 4)} row={klein} jobs={["pictures-look"]} suggest={suggest} forPictures={null} onGet={() => undefined} />,
+    );
+    expect(html).not.toContain("Accept its terms");
+    const other = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures"]} suggest={suggest} onGet={() => undefined} />,
+    );
+    expect(other).toContain("Accept its terms on Hugging Face before the download.");
+    const pointer = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures"]} forPictures={pick({ installed: false, gated: true })} onGet={() => undefined} />,
+    );
+    expect(pointer).toContain("Accept its terms on Hugging Face before the download.");
+    // Installed: the terms were accepted already.
+    expect(adviceGatedText(t, pick({ gated: true }))).toBeNull();
+  });
+
   it("leaves the picture line out where pictures never apply (music)", () => {
     expect(renderToStaticMarkup(<ModelAdviceLine showPictureInput={false} row={iris} jobs={["song"]} />)).toBe("");
     const html = renderToStaticMarkup(
@@ -132,6 +169,13 @@ describe("WordsOnlyNotice", () => {
     expect(html).toContain("your start picture is left out");
     expect(html).toContain("Get Klein (8.1 GB)");
     expect(html).not.toContain("Switch to");
+  });
+
+  it("says when the model to get asks for its terms to be accepted first", () => {
+    const html = renderToStaticMarkup(
+      <WordsOnlyNotice model="Iris-3B" about="picture" recommended={pick({ installed: false, gated: true })} onGet={() => undefined} />,
+    );
+    expect(html).toContain("Accept its terms on Hugging Face before the download.");
   });
 
   it("says so when no model that takes pictures runs here, and can still remove the pictures", () => {

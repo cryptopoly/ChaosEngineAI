@@ -467,3 +467,16 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
     expect(html).toContain("Upscale this");
   });
 });
+
+describe("Video Studio pictures and the chosen model", () => {
+  const picture = { path: "/pictures/end.png", name: "end.png" };
+
+  it("says that an end picture is left out by a model that cannot end on one", () => {
+    const startOnly = render({ videoEndImage: picture }, { acceptsImageInput: true, acceptsEndImage: false });
+    expect(startOnly).toContain("cannot end a clip on a picture, so your end picture is left out.");
+    expect(startOnly).toContain("Remove the end picture");
+    expect(render({ videoEndImage: picture }, { acceptsImageInput: false, acceptsEndImage: false })).toContain("your end picture is left out");
+    expect(render({ videoEndImage: picture }, { acceptsImageInput: true, acceptsEndImage: true })).not.toContain("end picture is left out");
+    expect(render({ videoEndImage: null }, { acceptsImageInput: true, acceptsEndImage: false })).not.toContain("end picture is left out");
+  });
+});

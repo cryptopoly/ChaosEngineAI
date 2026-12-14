@@ -1516,7 +1516,12 @@
     "recommendedIs": null,
     "noneRuns": null,
     "automaticClips": null,
-    "automaticPictures": null
+    "automaticPictures": null,
+    "forPictures": null,
+    "gated": null,
+    "extraLeftOut": null,
+    "endLeftOut": null,
+    "removeEndPicture": null
   },
   "sizePresets": {
     "aspect": "Proporção",

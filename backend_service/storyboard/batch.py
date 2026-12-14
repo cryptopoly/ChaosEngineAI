@@ -186,7 +186,8 @@ class Batch:
         if self.shot_ids is not None:
             unknown = [i for i in self.shot_ids if project.shot(i) is None]
             if unknown:
-                raise BatchRefused(f"Unknown shot ids: {', '.join(unknown)}.")
+                ids = ", ".join(f"{n}={s.id}" for n, s in enumerate(sorted(project.shots, key=lambda s: s.order), start=1))
+                raise BatchRefused(f"Unknown shot ids: {', '.join(unknown)}. This project's shots in order (number=id): {ids}.")
             locked = [i for i in self.shot_ids if project.shot(i).locked]  # type: ignore[union-attr]
             if locked and not self.force:
                 raise BatchRefused(f"Shots {', '.join(locked)} are locked. Unlock them or pass force.")

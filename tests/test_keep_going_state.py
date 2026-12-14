@@ -139,6 +139,12 @@ class FilmStateTests(unittest.TestCase):
         self.assertIn("storyboard_shot add", f.next_step(""))
         self.assertFalse(f.complete(""))
 
+    def test_the_step_that_makes_shots_names_their_ids(self):
+        # "shots 1-2" alone made the model send "shot-1", "shot-2" as ids, which cost a step on every turn.
+        for kind in ("still", "clip"):
+            f = FilmState(project_id="p", name="n", revision=1, shots=2, shot_ids=["s_a", "s_b"], **{f"needs_{kind}": [1, 2]})
+            self.assertIn(f'what "{kind}" (shots 1-2) (shot_id 1=s_a, 2=s_b), then wait_for_job.', f.next_step("a film"))
+
     def test_batches(self):
         f = FilmState(project_id="p", name="n", revision=1, shots=2, needs_clip=[1], batch_paused="b1")
         step = f.next_step("")

@@ -166,11 +166,13 @@ class FilmState:
                     "storyboard_generate with shot_ids for "
                     "those shots, or ask the user.")
         if self.needs_still:
-            return (f"storyboard_generate with project_id {pid}, what \"still\" (shots {_numbers(self.needs_still)}), "
+            return (f"storyboard_generate with project_id {pid}, what \"still\" (shots {_numbers(self.needs_still)})"
+                    f"{self._ids(self.needs_still)}, "
                     "then wait_for_job.")
         if self.needs_clip or self.needs_redo:
             shots = sorted(set(self.needs_clip) | set(self.needs_redo))
-            return f"storyboard_generate with project_id {pid}, what \"clip\" (shots {_numbers(shots)}), then wait_for_job."
+            return (f"storyboard_generate with project_id {pid}, what \"clip\" (shots {_numbers(shots)}){self._ids(shots)}, "
+                    "then wait_for_job.")
         if not self.music and made.get("music"):
             return (f'storyboard_audio add with project_id {pid}, kind "music", path "{made["music"]}" (the track '
                     "this chat already made; do not make new music).")

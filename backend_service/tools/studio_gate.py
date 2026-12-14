@@ -128,6 +128,11 @@ def turn_running(session_id: str) -> bool:
         return _TURNS.get(session_id, 0) > 0
 
 
+def running_turns() -> list[str]:
+    with _LOCK:
+        return list(_TURNS)
+
+
 def decide(plan_id: str, decisions: dict[str, str], edit: bool = False, always_allow: bool = False,
            tier: str | None = None, keep_tier: bool = False,
            overrides: dict[str, dict[str, Any]] | None = None) -> PendingPlan | None:

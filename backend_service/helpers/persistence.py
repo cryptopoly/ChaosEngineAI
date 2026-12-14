@@ -41,7 +41,7 @@ def _session_has_persistable_content(session: dict[str, Any]) -> bool:
     documents = session.get("documents")
     if isinstance(documents, list) and len(documents) > 0:
         return True
-    return False
+    return bool(session.get("kept"))  # an owner's message their project lead has not read yet
 
 
 def _load_benchmark_runs(path: Path) -> list[dict[str, Any]]:

@@ -113,6 +113,22 @@ def _keep_going_start_guard(state: Any, session_id: str | None, user_turn: bool)
         raise
 
 
+def _drop_unanswered(state: Any, session: dict[str, Any], prompt: str, owner_to_lead: bool, reason: str) -> None:
+    """A turn gave no answer (state lock held): its message leaves the thread as if never sent, since the composer
+    still has it. What an owner wrote to their project lead stays, with the reason as the reply: the lead's box was
+    cleared when the message was taken, and the thread still alternates."""
+    messages = session["messages"]
+    if not messages or messages[-1].get("role") != "user" or messages[-1].get("text") != prompt:
+        return
+    if owner_to_lead:
+        messages.append({"role": "assistant", "text": f"(No answer: {reason})", "metrics": None,
+                         "createdAt": int(time.time() * 1000)})
+    else:
+        messages.pop()
+    session["updatedAt"] = state._time_label()
+    state._persist_sessions()
+
+
 def _apply_canonical_hint(state: Any, hint: str | None) -> None:
     """Record a client's repo hint on the loaded model only when the model's own path agrees (L-16)."""
     loaded = state.runtime.loaded_model
@@ -688,6 +704,7 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
             state.add_log("chat", "info", f"[{model_tag}] Injected {len(doc_context)} chars of document context.")
 
     chaosengine = state
+    owner_to_lead = lead_project is not None and keep_going is None
     enable_tools = request.enableTools
     available_tools = request.availableTools
     gen_start = time.perf_counter()
@@ -799,12 +816,7 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
                     # Roll back the optimistic user message we appended
                     # earlier so the refusal looks like the request never
                     # happened, matching the existing RuntimeError path.
-                    if (session["messages"]
-                            and session["messages"][-1].get("role") == "user"
-                            and session["messages"][-1].get("text") == request.prompt):
-                        session["messages"].pop()
-                        session["updatedAt"] = chaosengine._time_label()
-                        chaosengine._persist_sessions()
+                    _drop_unanswered(chaosengine, session, request.prompt, owner_to_lead, refusal["message"])
                     chaosengine.active_requests = max(0, chaosengine.active_requests - 1)
                 turn_result["error"] = refusal["message"]
                 yield f"data: {json.dumps({'error': refusal['message']})}\n\n"
@@ -1161,12 +1173,7 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
                         final_chunk = chunk
         except RuntimeError as exc:
             with chaosengine._lock:
-                if (session["messages"]
-                        and session["messages"][-1].get("role") == "user"
-                        and session["messages"][-1].get("text") == request.prompt):
-                    session["messages"].pop()
-                    session["updatedAt"] = chaosengine._time_label()
-                    chaosengine._persist_sessions()
+                _drop_unanswered(chaosengine, session, request.prompt, owner_to_lead, str(exc))
                 chaosengine.active_requests = max(0, chaosengine.active_requests - 1)
                 chaosengine.add_log("chat", "error", f"[{model_tag}] Streaming failed: {exc}")
             turn_result["error"] = str(exc)

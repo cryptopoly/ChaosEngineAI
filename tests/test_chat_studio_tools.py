@@ -81,13 +81,17 @@ class ToolListTests(unittest.TestCase):
         """storyboard_song lets Chat build a film to a track; timing lyrics by speech runs a job with no plan card."""
         reg = studio_registry(APP, base_registry, None)
         self.assertIn("storyboard_song", reg.available_names())
-        self.assertNotIn("storyboard_batch", reg.available_names())  # the batch bar has pause and resume
         tool = next(t for t in studio_tools(APP) if t.name == "storyboard_song")
         actions = tool._schema["properties"]["action"]["enum"]
         self.assertIn("cut_plan", actions)
         self.assertNotIn("lyric_captions", actions)
         only_studio = studio_registry(APP, base_registry, [])
         self.assertNotIn("calculator", only_studio.available_names())
+
+    def test_a_paused_batch_can_be_resumed_or_dropped_but_not_paused(self):
+        """The run's next step after a restart in the middle of a batch is to resume it; the batch bar has Pause."""
+        tool = next(t for t in studio_tools(APP) if t.name == "storyboard_batch")
+        self.assertEqual(tool._schema["properties"]["action"]["enum"], ["status", "resume", "cancel"])
 
     def test_no_cloned_voice_download_or_file_tools(self):
         names = {t.name for t in studio_tools(APP)}

@@ -147,7 +147,8 @@ class FilmState:
         if self.batch_running:
             return "A generate batch is running: call wait_for_job on its job id, then check the project again."
         if self.batch_paused:
-            return f"Resume the paused batch: storyboard_batch action resume, project_id {pid}, batch_id {self.batch_paused}."
+            return (f"Resume the paused batch: storyboard_batch action resume, project_id {pid}, batch_id "
+                    f"{self.batch_paused}, revision {self.revision}, then wait_for_job.")
         if self.shots == 0:
             return f"Add the shots from the brief with storyboard_shot add (project_id {pid})."
         target = self.too_short(goal)
@@ -258,6 +259,8 @@ def _render_state(folder: Path, newest_change: float) -> tuple[str, str | None, 
 
 def film_state(project: Any, folder: Path) -> FilmState:
     """Read one loaded project (``storyboard.models.Project``) and its folder."""
+    from backend_service.storyboard.batch_queue import superseded
+
     shots = sorted(project.shots, key=lambda s: s.order)
     state = FilmState(project_id=project.id, name=project.name, revision=project.revision, shots=len(shots),
                       seconds=sum(float(s.seconds) for s in shots), shot_ids=[s.id for s in shots])
@@ -289,7 +292,7 @@ def film_state(project: Any, folder: Path) -> FilmState:
     for batch in project.batches:
         if batch.state in ("queued", "running"):
             state.batch_running = True
-        elif batch.state == "paused":
+        elif batch.state == "paused" and not superseded(project, batch):
             state.batch_paused = batch.id
     try:
         newest = max(newest, (folder / "project.json").stat().st_mtime)

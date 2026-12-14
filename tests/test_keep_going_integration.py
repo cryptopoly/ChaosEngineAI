@@ -19,10 +19,15 @@ from backend_service.helpers import chat_room
 from backend_service.keep_going import adapters as kg_adapters
 from backend_service.keep_going.project_state import FilmState
 from backend_service.state import ChaosEngineState
+from backend_service.storyboard.models import BatchRecord, BatchResult
+from backend_service.storyboard.ops import run_op
+from backend_service.storyboard.store import default_store
 from backend_service.tools import studio_gate
 from tests.lead_helpers import installed_models, lead_sid, make_project
 from tests.test_backend_service import fake_library, fake_system_snapshot, make_test_client
+from tests.storyboard_fixtures import FakeGenerators
 from tests.test_chat_studio_tools import ScriptedRuntime, call, result
+from tests.test_storyboard_routes import fake_wiring
 
 
 class StubModel(ScriptedRuntime):
@@ -121,8 +126,6 @@ class Harness(unittest.TestCase):
         return next(s for s in self.state.chat_sessions if s["id"] == self.sid)["messages"]
 
     def project(self):
-        from backend_service.storyboard.store import default_store
-
         return default_store().load(self.pid)
 
 
@@ -415,6 +418,61 @@ class ScriptedRunTests(Harness):
                  if m.get("keepGoing")]
         self.assertTrue(any("Resuming after a pause" in t and "The brief, as the user gave it" in t for t in texts), texts)
         keep_going.for_state(state2).stop(self.sid)
+
+
+class PausedBatchTests(Harness):
+    """The app closed in the middle of a batch: the run's next step is to resume it, and the lead can."""
+
+    def setUp(self):
+        super().setUp()
+        (self.root / "src").mkdir()
+        wiring = mock.patch("backend_service.storyboard.generators.studio_generators",
+                            fake_wiring(FakeGenerators(self.root / "src")))
+        wiring.start()
+        self.addCleanup(wiring.stop)
+        store = default_store()
+        project = run_op(store, self.pid, self.film.revision, "add_shot",
+                         {"title": "One", "stillPrompt": "a loaf", "seconds": 3})
+        steps = [BatchResult(shotId=project.shots[0].id, kind=kind) for kind in ("still", "clip")]
+
+        def paused(p, folder):
+            p.batches = [BatchRecord(id="b1", what="both", state="paused", pauseReason="restart", createdAt=1, results=steps)]
+
+        store.mutate(self.pid, project.revision, paused, "x", reversible=False)
+
+    def test_a_run_resumes_the_batch_by_following_its_next_step(self):
+        answers = []
+
+        def script(model, history):
+            """Does what the app's message says, word for word, then waits for the job it gets."""
+            answer = last_tool(history)
+            if answer is None:
+                step = re.search(r"storyboard_batch action resume, project_id (\S+), batch_id (\S+), revision (\d+)",
+                                 model.prompts[-1])
+                if step is None:
+                    return result("Nothing to resume.")
+                return result("", [call("storyboard_batch", {"action": "resume", "project_id": step[1],
+                                                             "batch_id": step[2], "revision": int(step[3])}, "r1")])
+            answers.append(answer)
+            job = re.search(r'"jobId":"([^"]+)"', answer)
+            if job and len(answers) == 1:
+                return result("", [call("wait_for_job", {"job_id": job[1]}, "w1")])
+            return result("The shot is made.")
+
+        self.use(script)
+        self.start(grant="auto", hours=1)
+        run = self.wait_stopped()
+        self.assertNotIn("Error", answers[0] if answers else "Error: never resumed")
+        project = self.project()
+        self.assertEqual((project.batches[-1].state, project.batches[-1].resumes), ("done", 1))
+        self.assertTrue(project.shots[0].active().clip)
+        self.assertNotEqual(run["stopCode"], "repeated_error")
+
+    def test_the_plan_card_says_what_a_resume_makes(self):
+        item = studio_gate.plan_item(call("storyboard_batch", {"action": "resume", "project_id": self.pid,
+                                                               "batch_id": "b1", "revision": 3}, "r1"), self.state)
+        self.assertEqual((item["kind"], item["tool"], item["shots"]), ("storyboard", "storyboard_batch", 1))
+        self.assertEqual([row["title"] for row in item["estimate"]["shots"]], ["One"])
 
 
 class KeptMessageTests(Harness):

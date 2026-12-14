@@ -41,6 +41,7 @@ _KINDS = {
     "make_music": "music",
     "make_sound": "sound",
     "storyboard_generate": "storyboard",
+    "storyboard_batch": "storyboard",
     "storyboard_render": "film",
     "storyboard_captions": "captions",
 }
@@ -175,6 +176,19 @@ def _file_names(args: dict[str, Any]) -> list[str]:
             text = str(value)
             names.append(text if text.startswith("upload:") else text.replace("\\", "/").rsplit("/", 1)[-1])
     return names
+
+
+def _resumed_args(args: dict[str, Any]) -> dict[str, Any]:
+    """The storyboard_generate call that makes what is left of a paused batch, for its row on the card."""
+    try:
+        from backend_service.routes.storyboard import get_store
+
+        project = get_store().load(str(args.get("project_id")))
+        record = next(b for b in project.batches if b.id == args.get("batch_id"))
+    except Exception:  # noqa: BLE001 - the plan shows without the count
+        return args
+    left = list(dict.fromkeys(r.shotId for r in record.results if r.state == "queued" and project.shot(r.shotId)))
+    return {"project_id": project.id, "what": record.what, "shot_ids": left, "force": record.force, "draft": record.draft}
 
 
 def _storyboard_shots(args: dict[str, Any], render: bool) -> int | None:
@@ -313,6 +327,8 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
             item[key] = _short(args[key], 200) if key == "lyrics" else args[key]
     if args.get("instrumental"):
         item["instrumental"] = True
+    if name == "storyboard_batch":
+        name, args = "storyboard_generate", _resumed_args(args)
     if name.startswith("storyboard_"):
         item["project"] = args.get("project_id")
         if args.get("what"):

@@ -133,6 +133,7 @@ export const JOB_STARTING_TOOLS = new Set([
   "make_music",
   "make_sound",
   "storyboard_generate",
+  "storyboard_batch",
   "storyboard_render",
   "storyboard_captions",
 ]);

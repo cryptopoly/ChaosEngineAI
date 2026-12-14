@@ -138,6 +138,7 @@ VOICE_GAIN_DB = audio_level.FALLBACK_GAIN_DB
 # narration file could not reach 6 dB over the bed outside its window with any allowed voice gain). The export
 # loudness step lifts a music-only film back to its target, so nothing gets quieter in the finished file.
 MUSIC_GAIN_DB = -6.0
+MUSIC_FADE_OUT = 2.0  # music fades out over the film's last two seconds when it runs past the end
 
 
 class AudioFields(_Args):
@@ -564,6 +565,8 @@ def add_audio(p: Project, folder: Path, a: AddAudio) -> None:
     # explicit values win and a clip that is already in a project keeps what it has.
     clip = AudioClip(id=clip_id, kind=a.kind, source=source, anchor=a.anchor,
                      start=a.start if a.anchor is None else None, duck=a.kind == "music",
+                     # A quarter of a short sting, so it is never faded whole.
+                     fadeOut=min(MUSIC_FADE_OUT, (source.measuredSeconds or 0.0) / 4) if a.kind == "music" else 0.0,
                      gainDb=_voice_gain(folder, rel) if a.kind == "voice" and a.gainDb is None
                      else MUSIC_GAIN_DB if a.kind == "music" and a.gainDb is None else 0.0)
     if clip.anchor is None and clip.start is None:

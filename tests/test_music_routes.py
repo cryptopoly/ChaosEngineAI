@@ -363,6 +363,22 @@ class MusicAgentTests(_RouteBox):
         self.assertEqual(fetched.status_code, 200, fetched.text)
         self.assertEqual(len(fetched.content), output["download"]["bytes"])
 
+    def test_a_score_for_a_film_is_made_longer_than_the_film(self) -> None:
+        """Generated music stops a few seconds before its length is up: a 20 s score left a 20 s film silent at its end."""
+        from types import SimpleNamespace
+
+        from backend_service.mcp_bridge.music_tools import film_track_seconds
+
+        film = SimpleNamespace(shots=[SimpleNamespace(seconds=5.0)] * 4)
+        with mock.patch("backend_service.routes.storyboard.get_store", lambda: SimpleNamespace(load=lambda pid: film)):
+            self.assertEqual(film_track_seconds("p1", 20), 30)
+            self.assertEqual(film_track_seconds("p1", 18), 30)
+            self.assertEqual(film_track_seconds("p1", 10), 10)  # a track for part of the film
+            self.assertEqual(film_track_seconds("p1", 60), 60)  # already long enough
+            self.assertEqual(film_track_seconds(None, 20), 20)  # no film
+            film.shots = film.shots * 40
+            self.assertEqual(film_track_seconds("p1", 600), 600)  # the longest a track can be
+
     def test_make_music_errors_are_readable(self) -> None:
         self.assertEqual(self._call("make_music", {"caption": "x", "instrumental": True, "variations": 3}),
                          (True, "variations must be 1, 2 or 4."))

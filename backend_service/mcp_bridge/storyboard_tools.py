@@ -54,8 +54,8 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
                      "description": "create: the project's name. add_ref (required), edit_ref: the cast entry's name."},
             "fields": {**_FIELDS, "description": "edit: fields as in the project JSON. defaults{width, height, fps, imageModel, "
                        "finalImageModel, videoModel, voice, exportPreset, resolution}; export{captionsBurn (draw captions into "
-                       "the picture), captionsSrt, titleCard and endCard (the film's name, or titleText and endText, on a card "
-                       "before or after the shots), stems, upscale, loudnessLufs}."},
+                       "the picture), captionsSrt, titleCard, endCard (the film's name; titleText, endText), stems, upscale, "
+                       "loudnessLufs}."},
             "size": {"type": "string", "maxLength": 16, "description": "create, edit: exact film size WIDTHxHEIGHT, e.g. 1024x576 "
                      "(even, 64 to 4096; sets the aspect too). Multiples of 64 need no resize for LTX clips."},
             "aspect": {"type": "string", "enum": ["16:9", "9:16", "1:1", "4:5", "3:4"],

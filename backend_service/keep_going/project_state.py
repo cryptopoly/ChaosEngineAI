@@ -37,6 +37,9 @@ _LENGTH = re.compile(r"\b(\d+(?:\.\d+)?|" + "|".join(_WORD_NUMBERS) + r")\s*-?\s
 _DECADE = re.compile(r"\b\d{4}s\b|(?:\b(?:the|early|mid|late)[\s-]+|['’])\d0s\b"
                      r"|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia)\b", re.I)
 _MIN_FILM_SECONDS = 15.0
+# Generated music stops before its length is up: 0.3 to 5.5 s early over 32 tracks of 20 to 40 s. A score as long as
+# the film left its last seconds silent, so it is made this much longer and fades out where the film ends.
+FILM_SPARE_SECONDS = 10
 SHORT_FILM_RATIO = 0.85  # a film under this share of the asked length is "too short"
 
 
@@ -212,7 +215,7 @@ class FilmState:
             return (f'storyboard_audio add with project_id {pid}, kind "music", path "{made["music"]}" (the track '
                     "this chat already made; do not make new music).")
         if self.wants_music(goal) and not self.music:
-            return (f"make_music once for the whole film (instrumental true unless the brief asks for singing, seconds {min(600, max(10, round(self.seconds)))}), "
+            return (f"make_music once for the whole film (instrumental true unless the brief asks for singing, seconds {min(600, round(self.seconds) + FILM_SPARE_SECONDS)}), "
                     f"wait_for_job, then storyboard_audio add kind \"music\" with the track's path (project_id {pid}).")
         if self.wants_voice(goal) and not self.voice and made.get("voice"):
             return (f'storyboard_audio add with project_id {pid}, kind "voice", path "{made["voice"]}" (the voice '

@@ -558,7 +558,7 @@
           "type": "string"
         },
         "fields": {
-          "description": "edit: fields as in the project JSON. defaults{width, height, fps, imageModel, finalImageModel, videoModel, voice, exportPreset, resolution}; export{captionsBurn (draw captions into the picture), captionsSrt, stems, upscale, loudnessLufs}.",
+          "description": "edit: fields as in the project JSON. defaults{width, height, fps, imageModel, finalImageModel, videoModel, voice, exportPreset, resolution}; export{captionsBurn (draw captions into the picture), captionsSrt, titleCard, endCard (the film's name; titleText, endText), stems, upscale, loudnessLufs}.",
           "type": "object"
         },
         "file": {

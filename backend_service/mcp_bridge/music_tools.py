@@ -36,6 +36,21 @@ MUSIC_TOOLS: list[dict[str, Any]] = [
 ]
 
 
+def film_track_seconds(project_id: Any, seconds: float) -> float:
+    """``seconds``, or more when an instrumental of that length was meant to cover the whole film ``project_id``."""
+    if not project_id:
+        return seconds
+    from backend_service.keep_going.project_state import FILM_SPARE_SECONDS
+
+    try:
+        from backend_service.routes.storyboard import get_store
+
+        film = sum(float(shot.seconds) for shot in get_store().load(str(project_id)).shots)
+    except Exception:  # noqa: BLE001 - an unknown project: the length stays as asked
+        return seconds
+    return min(600.0, film + FILM_SPARE_SECONDS) if film * 0.8 <= seconds < film + FILM_SPARE_SECONDS else seconds
+
+
 def make_music(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     from pydantic import ValidationError
 
@@ -63,6 +78,8 @@ def make_music(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
                       ("bpm", "bpm"), ("key", "key"), ("seed", "seed"), ("variations", "variations")):
         if name in args:
             fields[key] = args[name]
+    if fields.get("instrumental") and "seconds" in fields:
+        fields["seconds"] = film_track_seconds(args.get("project_id"), fields["seconds"])
     try:
         body = MusicGenerateRequest(**fields)
     except ValidationError as exc:

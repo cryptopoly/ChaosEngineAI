@@ -22,6 +22,7 @@ from backend_service.storyboard import media
 from backend_service.storyboard.models import MAX_AUDIO, MAX_SHOTS, AudioClip, AudioSource, Id, Project, Shot, Take, Transition, new_id
 from backend_service.storyboard.ops import (
     _STAGING,
+    MUSIC_FADE_OUT,
     MUSIC_GAIN_DB,
     OpError,
     _Args,
@@ -34,7 +35,6 @@ from backend_service.storyboard.timeline import MIN_SHOT_SECONDS, compute_timeli
 
 MAX_FILES = 100
 PICTURE_SECONDS = 3.0
-MUSIC_FADE_OUT = 2.0  # music fades out over the film's last two seconds when it runs past the end
 _KINDS = {"image", "video", "audio"}
 
 

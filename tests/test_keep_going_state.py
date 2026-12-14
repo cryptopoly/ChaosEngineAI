@@ -163,8 +163,8 @@ class FilmStateTests(unittest.TestCase):
         self.assertEqual(_owner_only([nudge, said("assistant", "No pack.")]), [])
 
     def test_the_music_step_asks_for_a_length_make_music_takes(self):
-        # make_music takes 10 to 600 s: a 15 minute film asked for "seconds 900", which the tool refuses.
-        for film_seconds, asked in ((3.0, 10), (48.0, 48), (900.0, 600)):
+        # make_music takes 10 to 600 s: a 15 minute film asked for "seconds 900", which the tool refuses. The spare 10 s: FILM_SPARE_SECONDS.
+        for film_seconds, asked in ((3.0, 13), (48.0, 58), (900.0, 600)):
             f = FilmState(project_id="p", name="n", revision=1, shots=1, seconds=film_seconds)
             self.assertIn(f"seconds {asked})", f.next_step("a film"))
 

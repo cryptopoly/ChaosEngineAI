@@ -541,6 +541,9 @@ class DeletedProjectTests(Harness):
         hold = threading.Event()
         self.use(lambda model, history: hold.wait(5) and result("ok"))
         self.start()
+        deadline = time.monotonic() + 5  # the first turn starts on its own thread: the delete must find it in flight
+        while not studio_gate.turn_running(self.sid) and time.monotonic() < deadline:
+            time.sleep(0.02)
         self.assertEqual(self.by_route().status_code, 200)
         self.assertTrue(studio_gate.turn_running(self.sid))
         hold.set()

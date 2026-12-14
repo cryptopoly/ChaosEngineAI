@@ -297,14 +297,18 @@ for (const size of SIZES) {
       expect(briefed.ok(), `set_plan -> ${briefed.status()}`).toBeTruthy();
       await mockReady(page, project.id, READY_OK);
       await mockChat(page, { host: "mac", thread: false });
-      await page.route(`**/api/storyboard/projects/${project.id}/plan/propose`, (route) => route.fulfill({ json: {
-        model: "Mock Chat 8B", seconds: 4, sawPictures: false, note: "Three shots, twelve seconds.",
-        shots: [
-          { title: "The shore", stillPrompt: "A red fox at the edge of a frozen lake, dawn light", motionPrompt: "The fox steps onto the ice", seconds: 4 },
-          { title: "The crossing", stillPrompt: "The fox mid-lake, long shadow", motionPrompt: "Slow walk, camera follows", seconds: 4 },
-          { title: "The far side", stillPrompt: "The fox looks back from the far shore", motionPrompt: "It turns and leaves", seconds: 4 },
-        ],
-      } }));
+      await page.route(`**/api/storyboard/projects/${project.id}/plan/propose`, async (route) => {
+        // The planner takes a moment, as a model does: the line under the tabs says what the lead is at meanwhile.
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        await route.fulfill({ json: {
+          model: "Mock Chat 8B", seconds: 4, sawPictures: false, note: "Three shots, twelve seconds.",
+          shots: [
+            { title: "The shore", stillPrompt: "A red fox at the edge of a frozen lake, dawn light", motionPrompt: "The fox steps onto the ice", seconds: 4 },
+            { title: "The crossing", stillPrompt: "The fox mid-lake, long shadow", motionPrompt: "Slow walk, camera follows", seconds: 4 },
+            { title: "The far side", stillPrompt: "The fox looks back from the far shore", motionPrompt: "It turns and leaves", seconds: 4 },
+          ],
+        } });
+      });
       const starts: unknown[] = [];
       await page.route(`**/api/storyboard/projects/${project.id}/lead/start`, async (route) => {
         starts.push(route.request().postDataJSON());
@@ -315,10 +319,23 @@ for (const size of SIZES) {
       });
       await openProject(page, project.name, "Overview");
       await expect(panel(page)).toContainText("A red fox crosses a frozen lake at dawn.");
+      // One voice for the next step: on a new film's Overview the line under the tabs is the lead's, not "Write the
+      // shots." A new film has Film setup open.
+      const filmSetup = page.locator("#disclosure-story-settings");
+      await expect(statusLine(page)).toContainText("Lead · Waiting for you to check the setup.");
+      await expect(statusLine(page).getByRole("button")).toHaveCount(0);
+      await expect(filmSetup).toHaveAttribute("open", "");
+      await shoot(page, `${size.name}-voice-setup`);
       await askFirst(page).check();
       await startLead(page).click();
+      await expect(statusLine(page)).toContainText("Lead · Writing the shots…");
+      await expect(panel(page)).toContainText("Writing the shots…");
+      await shoot(page, `${size.name}-voice-writing`);
       await expect(panel(page)).toContainText("Here is a shot list for your brief.");
       await expect(panel(page)).toContainText("The crossing");
+      // The list and its buttons are in the lead column here, so the line has no button.
+      await expect(statusLine(page)).toContainText("Lead · Has a shot list for you to check.");
+      await expect(statusLine(page).getByRole("button")).toHaveCount(0);
       // What was chosen a moment ago is said in one line above the shot list, with Change: it is not asked again.
       await expect(panel(page).locator(".lead-work-line")).toContainText("Asks you first");
       await expect(panel(page).locator(".lead-work-line").getByRole("button", { name: "Change" })).toBeVisible();
@@ -326,15 +343,22 @@ for (const size of SIZES) {
       expect(starts, "nothing starts before the shot list is accepted").toHaveLength(0);
       await shoot(page, `${size.name}-shot-list`);
       // The same list waits on the Shots tab (it is kept with the project), and it is still on Overview afterwards.
-      const tabs = page.getByRole("tablist", { name: "Project" });
-      await tabs.getByRole("tab", { name: /Shots/ }).click();
+      await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /Shots/ }).click();
       await expect(page.locator(".plan-proposal")).toContainText("The crossing");
       await expect(page.locator(".plan-proposal").getByRole("button", { name: /^Use these 3 shots/ })).toBeVisible();
-      await tabs.getByRole("tab", { name: /^Overview/ }).click();
+      // Away from Overview the line still speaks for the lead, with the way back to it.
+      await expect(statusLine(page)).toContainText("Lead · Has a shot list for you to check.");
+      await shoot(page, `${size.name}-voice-shots`);
+      await statusLine(page).getByRole("button", { name: "Review" }).click();
+      await expect(page.locator("#project-panel-overview")).toBeVisible();
       await expect(panel(page)).toContainText("The crossing");
       await panel(page).getByRole("button", { name: /^Use these/ }).click();
       await expect.poll(() => starts.length).toBe(1);
       expect(starts[0]).toMatchObject({ grant: "manual" });
+      // The lead has started: Film setup closes, its one-line summary stays.
+      await expect(filmSetup).not.toHaveAttribute("open", "");
+      await expect(filmSetup.locator("summary")).toContainText("Film setup");
+      await shoot(page, `${size.name}-film-setup-closed`);
       const saved = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
       expect(saved.project.shots).toHaveLength(3);
     });
@@ -419,6 +443,11 @@ for (const size of SIZES) {
       await expect(statusLine(page)).toContainText("The lead is resting.");
       await expect(statusLine(page)).toContainText("Keeps going by itself · 5 h 40 min left.");
       await expect(statusLine(page).getByRole("button", { name: "Stop" })).toBeVisible();
+      // A screen reader is told the sentence alone: the minutes left and the buttons are outside the live region.
+      const said = statusLine(page).locator("[aria-live]");
+      await expect(said).toHaveCount(1);
+      await expect(said).toHaveText("Lead · Making clip 2 of 3. The lead is resting.");
+      await expect(said.getByRole("button")).toHaveCount(0);
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-status-line-storyboard`);
       for (const tab of ["Cast", "Mixer", "Export"] as const) {
@@ -538,6 +567,30 @@ for (const size of SIZES) {
       await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
       await expect(page.locator("#project-panel-storyboard")).toBeVisible();
       await openProjectTab(page, "Overview");
+      await expect(page.locator(".stage-rail__button")).toBeVisible();
+    });
+
+    test("working by hand on a new film: the line under the tabs speaks to the owner, on the tab where a shot is added too", async ({ page, request }) => {
+      const created = await request.post(`${API_BASE}/api/storyboard/projects`, { headers, data: { name: `Lead By Hand ${size.name}`, defaults: {} } });
+      const project = (await created.json()).project as { id: string; name: string };
+      await mockReady(page, project.id, READY_OK);
+      await mockChat(page, { host: "mac", thread: false });
+      await openProject(page, project.name, "Overview");
+      await expect(statusLine(page)).toContainText("Lead · Waiting for you to check the setup.");
+      // On a tab where the owner prepares something by hand, the stage's own sentence stays.
+      await openProjectTab(page, "Cast");
+      await expect(statusLine(page)).toHaveCount(0);
+      await expect(page.locator(".stage-rail__panel")).toContainText("Add the characters, places and look of the film (optional).");
+      await openProjectTab(page, "Overview");
+      await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
+      await expect(page.locator("#project-panel-storyboard")).toBeVisible();
+      await expect(page.locator(".stage-rail__panel")).toContainText("Drafts · Add your first shot.");
+      await expect(page.getByRole("button", { name: "Add shot" }).first()).toBeVisible();
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-voice-by-hand`);
+      await openProjectTab(page, "Overview");
+      await expect(statusLine(page)).toHaveCount(0);
+      await expect(page.locator(".stage-rail__panel")).toContainText("Shots · Write the shots.");
       await expect(page.locator(".stage-rail__button")).toBeVisible();
     });
 

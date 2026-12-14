@@ -23,7 +23,7 @@ import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
 import { AskLeadCard } from "./lead/AskLeadCard";
 import { isByHand, markByHand, stageButtonHidden } from "./lead/byHand";
-import { leadHold, leadStarted } from "./lead/leadGate";
+import { leadBefore, leadHold, leadStarted } from "./lead/leadGate";
 import { holdReason, LeadHoldNote, LeadHoldProvider } from "./lead/LeadHold";
 import { leadPause } from "./lead/leadPause";
 import { useLeadReady } from "./lead/useLeadReady";
@@ -122,6 +122,11 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
     setByHand(true);
     onTab("storyboard");  // Drafts: where a shot is added by hand
   };
+  // Before the lead has a run, the line under the tabs is still the lead's while it writes or offers the shot list.
+  const [leadWriting, setLeadWriting] = useState(false);
+  const before = project && !editorProject
+    ? leadBefore({ status: leadState, started: leadStarted(lead.lead), byHand, writing: leadWriting, proposal: Boolean(project.proposal), onOverview: tab === "overview" })
+    : null;
   // The ready check (the models and what fits), read again when the format, a model or the chat model changes.
   const d = project?.defaults;
   const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}` : "";
@@ -204,7 +209,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             <p>{story.error}</p>
           </div>
         ) : null}
-        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} lead={lead} leadStatus={leadState} byHand={byHand} onByHand={workByHand} ready={ready} pause={pause} onUseSize={useSize} onFormat={changeFormat} onReload={reloadChatModel} /> : null}
+        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} lead={lead} leadStatus={leadState} byHand={byHand} onByHand={workByHand} leadWriting={leadWriting} onLeadWriting={setLeadWriting} ready={ready} pause={pause} onUseSize={useSize} onFormat={changeFormat} onReload={reloadChatModel} /> : null}
         {tab === "plan" ? <PlanTab story={story} project={project} imageGallery={deps.imageGallery} chat={deps.chat ?? {}} onTab={onTab} onOpenShot={openShot} leadCard={leadCard} /> : null}
         {tab === "cast" ? <CastTab story={story} project={project} imageGallery={deps.imageGallery} /> : null}
         {tab === "storyboard" ? (
@@ -283,14 +288,15 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
               ) : null
             }
             stagePanel={
-              // Before the lead has started, the stage's own next step stays: the film can be made by hand.
-              project && leadState.state !== "idle" && leadState.state !== "setup" && !editorProject ? (
-                <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
+              // One voice for the next step: the lead's while it is at work (also before its first run, while it
+              // writes or offers the shot list), else the stage's own sentence, for an owner who works by hand.
+              project && !editorProject && (before || (leadState.state !== "idle" && leadState.state !== "setup")) ? (
+                <LeadStatusLine status={leadState} before={before} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
                   onOverview={tab === "overview"} onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")}
                   onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} />
               ) : shown && project && guide ? (
                 <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab}
-                  noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand })} />
+                  noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand })} byHand={byHand} />
               ) : null
             }
           />

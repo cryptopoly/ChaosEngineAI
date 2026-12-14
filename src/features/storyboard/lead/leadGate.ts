@@ -16,6 +16,30 @@ export function setupShown(lead: LeadSnapshot | null, status: LeadStatus, messag
 }
 
 /**
+ * Before the lead has a run, the line under the tabs is the lead's while the lead is the one acting: it writes the
+ * shot list, offers it, or (on Overview, where its setup is on screen) waits for a new film's setup to be checked.
+ * Null: the stage's own sentence and button, which speak to an owner who does the work by hand.
+ */
+export type LeadBefore = "writing" | "shots" | "setup";
+
+export function leadBefore(input: {
+  status: LeadStatus;
+  started: boolean;
+  byHand: boolean;
+  /** The lead's Start is writing the shot list. */
+  writing: boolean;
+  /** A shot list is kept with the project, waiting to be used or discarded. */
+  proposal: boolean;
+  onOverview: boolean;
+}): LeadBefore | null {
+  if (input.started) return null;
+  if (input.writing) return "writing";
+  if (input.byHand) return null;
+  if (input.proposal) return "shots";
+  return input.status.state === "setup" && input.onOverview ? "setup" : null;
+}
+
+/**
  * The lead is working or has a render running: a second render, an export or a chat model load in this project would
  * fight it for memory. `what` is the job's own words ("clip 2 of 4") when a render runs.
  */

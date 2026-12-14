@@ -3505,7 +3505,10 @@
       "export": "Open Export",
       "noShots": "There are no shots to make yet."
     },
-    "label": "Stages of the film"
+    "label": "Stages of the film",
+    "byHand": {
+      "addShot": "Add your first shot."
+    }
   },
   "exportCheck": {
     "line": {
@@ -3774,7 +3777,9 @@
       "carryOn": "Carry on",
       "export": "Export",
       "carrying": "Keeps going by itself · {hours} h {minutes} min left.",
-      "stop": "Stop"
+      "stop": "Stop",
+      "writing": "Writing the shots…",
+      "shots": "Has a shot list for you to check."
     },
     "name": "Lead",
     "pause": {

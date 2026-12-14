@@ -3505,7 +3505,10 @@
       "export": "Ouvrir Export",
       "noShots": null
     },
-    "label": "Étapes du film"
+    "label": "Étapes du film",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3774,7 +3777,9 @@
       "carryOn": null,
       "export": null,
       "carrying": null,
-      "stop": null
+      "stop": null,
+      "writing": null,
+      "shots": null
     },
     "name": null,
     "pause": {

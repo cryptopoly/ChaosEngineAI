@@ -4,7 +4,7 @@
  * Each still model shows its time per still at the project size; Automatic picks the fastest for Make and
  * drafts and the best quality for the final pass (S2, S6). A slower saved still model gets "Use the fast model".
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardStillModels } from "../../api/storyboard";
 import { formatDuration } from "../../components/RunEstimateStrip";
@@ -38,6 +38,9 @@ export interface ProjectDefaultsPanelProps {
   defaultOpen?: boolean;
   /** A new value opens the settings and moves the focus there (the header's format chips). */
   openRequest?: number;
+  /** The lead has started. The settings close at that moment (their one-line summary stays): the film is the lead's
+   *  to make now, and they open by hand from then on. */
+  leadStarted?: boolean;
   /** False while the lead's setup panel is on screen: it carries the notice for a words-only model. */
   adviceNotice?: boolean;
 }
@@ -110,7 +113,7 @@ function stillLabels(t: TFn, models: StoryboardStillModels | null, saved: string
   return { automaticLabel, hint };
 }
 
-export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, onFormat, defaultOpen, openRequest, adviceNotice = true }: ProjectDefaultsPanelProps) {
+export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, onFormat, defaultOpen, openRequest, leadStarted = false, adviceNotice = true }: ProjectDefaultsPanelProps) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(Boolean(defaultOpen) || Boolean(openRequest));
   useEffect(() => {
@@ -122,6 +125,12 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
       summary?.scrollIntoView?.({ block: "nearest" });
     });
   }, [openRequest]);
+  // Only at the moment the lead starts: arriving with the lead already at work leaves a requested opening alone.
+  const wasStarted = useRef(leadStarted);
+  useEffect(() => {
+    if (leadStarted && !wasStarted.current) setOpen(false);
+    wasStarted.current = leadStarted;
+  }, [leadStarted]);
   const d = project.defaults;
   const format = onFormat ?? ((patch: { defaults: Record<string, unknown> }) => void op("edit_project", patch));
   const cast = project.references.characters.length > 0;

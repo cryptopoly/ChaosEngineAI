@@ -3505,7 +3505,10 @@
       "export": "Export öffnen",
       "noShots": null
     },
-    "label": "Phasen des Films"
+    "label": "Phasen des Films",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3774,7 +3777,9 @@
       "carryOn": null,
       "export": null,
       "carrying": null,
-      "stop": null
+      "stop": null,
+      "writing": null,
+      "shots": null
     },
     "name": null,
     "pause": {

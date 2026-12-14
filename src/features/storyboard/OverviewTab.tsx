@@ -42,6 +42,9 @@ export interface OverviewTabProps {
   /** The owner works by hand: the lead column says the lead is idle. */
   byHand: boolean;
   onByHand: () => void;
+  /** The lead's Start is writing the shot list (kept by the shell). */
+  leadWriting: boolean;
+  onLeadWriting: (writing: boolean) => void;
   /** The ready check (the shell reads it, for the status line too), and the lead's pause with its fixes. */
   ready: LeadReady | null;
   pause: LeadPause | null;
@@ -51,7 +54,7 @@ export interface OverviewTabProps {
   onReload: () => void;
 }
 
-export function OverviewTab({ story, project, timeline, deps, render, onTab, onOpenShot, settingsRequest, quality, lead, leadStatus, byHand, onByHand, ready, pause, onUseSize, onFormat, onReload }: OverviewTabProps) {
+export function OverviewTab({ story, project, timeline, deps, render, onTab, onOpenShot, settingsRequest, quality, lead, leadStatus, byHand, onByHand, leadWriting, onLeadWriting, ready, pause, onUseSize, onFormat, onReload }: OverviewTabProps) {
   const { t, i18n } = useTranslation("studio");
   const shots = project.shots;
   const activity = recentActivity(project);
@@ -74,7 +77,7 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
   return (
     <div className="overview-tab overview-tab--lead">
       <LeadPanel project={project} story={story} lead={lead} status={leadStatus} ready={ready} pause={pause} onUseSize={onUseSize} onReload={onReload} chat={deps.chat ?? {}}
-        onOpenAppTab={deps.onOpenAppTab} byHand={byHand} onByHand={onByHand} />
+        onOpenAppTab={deps.onOpenAppTab} byHand={byHand} onByHand={onByHand} writing={leadWriting} onWriting={onLeadWriting} />
       <div className="overview-tab__film">
       {shots.length > 0 ? (
         <>
@@ -168,8 +171,9 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
         videoModels={deps.videoModels}
         videoFit={deps.videoFit}
         onFormat={onFormat}
-        defaultOpen={shots.length === 0}
+        defaultOpen={shots.length === 0 && setupShown(lead.lead, leadStatus, lead.messages.length)}
         openRequest={settingsRequest}
+        leadStarted={!setupShown(lead.lead, leadStatus, lead.messages.length)}
         adviceNotice={!setupShown(lead.lead, leadStatus, lead.messages.length)}
       />
       </div>

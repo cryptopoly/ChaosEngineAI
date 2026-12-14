@@ -251,6 +251,13 @@ class FilmLengthTests(unittest.TestCase):
         self.assertIsNone(target_seconds("4 s shots at 24 fps, 8 h of rendering, 1024x576"))
         self.assertIsNone(target_seconds(""))
 
+    def test_the_start_card_reads_the_same_length(self):
+        """`briefSeconds` in the app's `briefHints.ts` is held to the same cases."""
+        cases = json.loads((Path(__file__).parent / "fixtures" / "brief_length_cases.json").read_text())["cases"]
+        for case in cases:
+            with self.subTest(brief=case["brief"]):
+                self.assertEqual(target_seconds(case["brief"]), case["seconds"])
+
     def film(self, shots, seconds):
         return FilmState(project_id="p1", name="n", revision=1, shots=shots, seconds=seconds, music=True, render="done")
 

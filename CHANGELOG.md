@@ -8,10 +8,14 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 **Chat and Studio tools**
 
-- **Studio Projects (beta): the project lead.** Each film has one lead, a chat model on this computer that plans and makes the film inside its project. It always runs under the app's own controller, cannot change the film's size, shape, frame rate or models, and cannot touch another project. A ready check before Start, one status line with Stop on every project tab, and one conversation per film (D0230).
+- **Studio Projects (beta): the project lead.** Each film has one lead, a chat model on this computer that plans and makes the film inside its project. It always runs under the app's own controller, cannot change the film's size, shape, frame rate or models, and cannot touch another project. A ready check before Start, one status line with Stop on every project tab, and one conversation per film (D0230). How it works, **Keep going by itself** or **Ask me first**, is chosen before it starts.
+- **Studio Projects**: type a brief and press Start, and the length, size and name are read from it. The Board is in the main row of tabs, any picture opens large, and a new film can be 480p to 4K in 16:9, 9:16, 1:1, 4:5 or 3:4, with how each size fits this computer.
+- **Recommended models**: the best quality model this computer can run is named per job (pictures, clips, music, speech, speech to text), with a faster one beside it. A model that works from words only says so wherever a picture would be used, and names one that takes pictures.
+- **Music in a film**: clips are asked for the scene's sound only, never music, because music inside clips starts again at every cut; the film gets one track under all its shots (D0236). A film on a computer with no music model is finished without music and says so.
+- The chat model stays loaded while a picture, clip or track is made if both fit with room to spare.
 - Chat has no Studio switch and no Keep going any more: the Studio tools work only for a project's lead. Old Studio chats still open and link to their project.
 - **Terminal chat**: `chaosengine-cli chat [model]` is an interactive chat in the terminal (one backend chat across turns, `/new`, `/system`, `/think`, `/stats`, Ctrl-C stops a reply), with the same model loading options as `load`.
-- **Keep going** for Studio chats: the app nudges the model after a reply that made nothing, frees GPU memory while a render runs, stops a run whose waited job makes no progress, and checks the film length against the brief. Control, chips and app-written nudges show in the thread; a run can be armed on a new chat (FU-188, FU-191, FU-197, FU-198, FU-207, FU-219).
+- **Keep going** for the project lead: the app nudges the model after a reply that made nothing, frees GPU memory while a render runs, stops a run whose waited job makes no progress, and checks the film length against the brief. The nudges the app wrote show in the thread (FU-188, FU-191, FU-197, FU-198, FU-207, FU-219).
 - **Plan card** for Studio renders: prices the settings that will run, Draft, Standard and Final buttons, Expert settings priced and validated, draft stills priced with the draft model; the card comes back after a reload and can be answered (FU-240, FU-241, S-J).
 - `wait_for_job` blocks up to 30 minutes in Chat with a live progress line (elapsed and time left), one card per waited job, and message and tool-call times (FU-208).
 - **Skills** imported from a folder or zip: stored off by default, a rule-based security scan on import with a rating and findings, "I read the findings" before a High-rated skill can be switched on, a per-chat Skills switch in the composer (D-62, D-68).
@@ -34,7 +38,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Characters across shots**: switch **In every shot** on a character card (on for the first character of a song project) and leave them out of single shots in the shot editor. Each still gets its characters' descriptions, plus their pictures when the still model takes reference pictures (mflux rows on Apple Silicon; FLUX 3 Klein on stable-diffusion.cpp on NVIDIA, up to 4). The agent tools set both.
 - Chat gets the storyboard tools only for a turn about a film.
 - **Models in your own folders run everywhere**: an image, video, music or voice model in a library folder you added (for example on another drive) is opened from there, and a later download of the same model goes beside it. It used to show as installed and then fail.
-- A Studio chat whose model fills the graphics card says so before an image or video starts and points to Keep going, which unloads the chat model while a render runs; the plan card shows free GPU memory on a card that has its own.
+- A project lead whose model fills the graphics card steps aside while a render runs; the plan card shows free GPU memory on a card that has its own.
 - **Image and video from images**: reference images in Image Studio (FLUX.1, FLUX.2 Klein, Qwen Image 2.1 and FLUX 3 Klein on the MLX engine; on NVIDIA, FLUX 3 Klein through stable-diffusion.cpp takes up to 4) and a start image and optional end image in Video Studio (LTX-2.3 and LTX-2.5); the same inputs on the agent tools.
 
 **Voice, music and sounds**
@@ -207,6 +211,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **OpenAI-compatible API**: `/v1/chat/completions` no longer drops a trailing tool result, which made the model repeat the tool call.
 - **llama.cpp install**: installing llama-server from the app now turns speculative decoding on where the new binary supports it, without a restart. The install hint matches your system (no Homebrew advice on Windows or Linux).
 - **Keep going** stops with the reason when the brief's model will not load.
+- **Clip memory on a Mac**: a clip that starts from a picture needs far more than one made from words (LTX-2.5, 5 seconds: 26 GB at 720p and 45 GB at 1080p, where the app expected 19 and 22). The fit words, the plan card and the check before a render use the measured figures.
+- **LTX-2.5 on NVIDIA**: start and end pictures are compressed at the level the model was trained on, so a clip no longer begins softer than its picture.
+- **After a crash or a forced quit** the app's LTX, mflux and music workers are ended at the next start; a clip could go on rendering with nothing to receive it.
 - **Keep going** switched on in a new chat while its model was still loading gave the chat another model from the library, which then replaced the loaded one. A new chat keeps the model picked for it (B1459).
 - **Model loading on Apple Silicon** no longer hangs when the MLX worker prints a lot (B1458), never downloads a model from a chat message (it says what is missing instead), and Stop ends a load that a message started (B1461). Iris-3B, Ideogram, MiniMax-H3, the upscalers, Orpheus and VoxCPM2 are no longer listed as chat models (B1460).
 - Gemma 4 rows show the right release dates (April 2026; June 2026 for the 12B and the QAT GGUFs).

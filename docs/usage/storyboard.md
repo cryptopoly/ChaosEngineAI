@@ -1,9 +1,10 @@
-# Storyboard
+# Studio Projects (beta)
 
-!!! note "Preview"
-    Preview: this area is built but not yet switched on in the app (planned for v0.10.0).
+Studio Projects turns a brief, or a set of shots you write yourself, into one film. It runs on your machine;
+nothing is uploaded.
 
-Storyboard turns a set of shots into one film. It runs on your machine; nothing is uploaded.
+!!! note "Beta"
+    The project lead is new and can get stuck. The film is saved as it goes, and every tab works by hand.
 
 The idea: a film is a **project folder** of **shots**, **takes** and **audio lanes**.
 
@@ -14,15 +15,39 @@ The idea: a film is a **project folder** of **shots**, **takes** and **audio lan
 
 You can change one shot without redoing the rest. Nothing regenerates by itself.
 
-**Projects** in the sidebar (under Make) opens the list of your films. Open one and it fills the screen with five
-tabs in the order of the work: **Overview**, **Cast**, **Storyboard**, **Mixer** and **Export**. The header has
+**Studio Projects** in the sidebar (under Make) opens the list of your films. Open one and it fills the screen,
+with its tabs in one row: **Overview**, **Board**, then the steps of the work (**Cast**, **Shots**, **Drafts**,
+**Final**, **Sound**, **Check**, **Export**) and the **Editor**. The header has
 **Projects** (back to the list), the project name (click it to rename), the format chips (aspect ratio,
 resolution, frame rate; click them to open the settings), **Undo** and **Redo**. The entry reopens the project and
 tab you used last. Left and right arrow keys move between the tabs.
 
+## Let the project lead make it
+
+Type what film you want in **What film do you want to make?** and press **Start**. The app reads the length, size
+and name from your words, makes the project and opens its **Overview**.
+
+1. **Before we start** checks the models: the chat model that leads, the image model, the clips model at the
+   film's size, and the music model. A line that must be fixed first has its button beside it. A model that works
+   from words only (it cannot take a picture) says so, and a better choice for this computer is named.
+2. **How should the lead work?** has no default, so you choose before it starts. **Keep going by itself** makes the
+   film without asking, for the hours you set. **Ask me first** shows each step and waits. Where the chat model must
+   leave memory for each render, the first one is suggested.
+3. **Start the lead.** It writes the shots, makes the pictures, then the clips, then the music and narration, and
+   renders the film. One status line with **Stop** shows on every tab, and you can write to it at any time.
+
+The lead is a chat model on this computer that can use tools. It cannot change the film's size, shape, frame rate
+or models, or touch another project. While a render runs the chat model stays loaded if both fit with room to
+spare; otherwise it is unloaded and loaded again after it. If the lead stops, **Carry on** goes on from the film as
+it is.
+
+**Sound in clips.** Some video models make sound with the picture. In a project they are asked for the sound of the
+scene only, never music: music inside a clip would start again at every cut. The film gets one music track under
+all its shots instead. It is made by a music model, or add your own on the **Sound** tab.
+
 ## Projects
 
-**Projects** lists your films as cards with thumbnails, the shot count, the length, the format and a **stale**
+The list shows your films as cards with thumbnails, the shot count, the length, the format and a **stale**
 count when shots are out of date. **Search projects** filters by name (press `/` to jump to it, Escape clears it);
 **Sort** orders by last edited, name, created or length. Click a card, or press Enter on it, to open the project.
 
@@ -49,7 +74,7 @@ count when shots are out of date. **Search projects** filters by name (press `/`
 ## Overview
 
 Where the film stands ("4 shots · 3 made · 0 stale · 16 s"), the shots at a glance (click one to open it on the
-Storyboard tab), and **Project settings**: aspect ratio, resolution, frame rate, image model, video model and
+Shots tab), and **Project settings**: aspect ratio, resolution, frame rate, image model, video model and
 **Voice**. Settings are open while the project is new and folded away once it has shots. **Voice** opens the
 real voice list (built-in, preset, designed and cloned voices) with a search and a **Play** button per voice; a
 voice that needs a model says so. Changing the format or a model after takes exist marks the shots that depend
@@ -74,10 +99,10 @@ each file. A shot uses a character through **Edit prompts > References**; a new 
 shots stale. The image model gets at most four reference pictures per still: the first picture of each
 reference first.
 
-## Storyboard
+## Shots
 
-The **Storyboard** tab is where you write, make and arrange the shots. It shows only the shots; settings are on
-Overview and the cast on Cast.
+The **Shots** tab is where you write, make and arrange the shots. It shows only the shots; settings are on
+Overview and the cast on Cast. Click any picture, here or on the Overview and the Board, to see it large.
 
 **Add shot** (at the top and as a card at the end of the list) adds a shot. Each shot card shows:
 
@@ -149,7 +174,7 @@ Other screens can send a file straight into a project:
 | Music Studio and Music Library | **Send to storyboard** | A clip on the Music lane. |
 
 The menu lists your three most recent projects, with the open one first, and **New project…**. With no
-projects it reads **Start a storyboard with this**. Pictures and clips open the project on its Storyboard tab;
+projects it reads **Start a storyboard with this**. Pictures and clips open the project on its Shots tab;
 sound opens it on its Mixer tab. Sound is placed at the start of the first shot.
 
 ## Mixer
@@ -161,7 +186,7 @@ and the captions.
 says "Out of date. Render again to hear your latest changes." Shots with no clip yet are left out.
 
 **Lanes.** **Picture** and **Shot sound** are read from the shots; click a picture block, then **Open in Storyboard**,
-to open that shot on the Storyboard tab. **Voice**, **Effects** and **Music** hold audio clips.
+to open that shot on the Shots tab. **Voice**, **Effects** and **Music** hold audio clips.
 
 - **Add audio.** Each audio lane has a plus button. **Add from library** lists the Voice Library on the Voice
   lane. For Music and Effects, choose a file or type its path under **Import audio**. To bring a track from

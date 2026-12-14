@@ -4,7 +4,7 @@
 
 - **Make a film from a song.** Storyboard turns a project into shots, takes and audio lanes. Attach a song and the app plans cuts on its phrases and captions the lyrics. Draft first on a fast model, keep the shots you like, then make the final pass. A stage rail shows the next step, a character can be kept in every shot, a Mixer with ducking, a rough-cut player and MP4 export at 16:9, 9:16 or 1:1 finish the job, and a bundled four-shot sample film shows how it works.
 - **Let an agent drive the app.** An optional MCP endpoint (off until you switch it on in Settings > Integrations > Agent access) lets an agent such as Claude Code make images, video, speech, music, sounds, lip-sync shots and storyboards, with 28 tools, on the same queue as the Studios.
-- **Keep going in Studio chats.** Ask for a film or a set of images in Chat and the app nudges the model until the job is done, frees GPU memory while a render runs, and shows a plan card with Draft, Standard and Final buttons and the time and memory each will cost.
+- **Studio Projects (beta): a chat model on your computer leads the film.** Type a brief and press Start. The lead writes the shots, makes the pictures, clips and music, and renders the film. Let it keep going by itself, or have it ask before each step. The app frees memory for each render and names the best models this computer can run. It is new and can get stuck; the film is always saved and every tab works by hand.
 - **Music and sound effects.** Songs with lyrics or instrumentals, 10 to 600 seconds, with ACE-Step 1.5 on Apple Silicon and, new, on Windows and Linux with an NVIDIA GPU (a 3-minute song in about 3 to 4 seconds once loaded on an RTX 4090). Stable Audio 3 adds sound effects and short music on NVIDIA. **ACE Music V1 Flash**, a second and newer music model with a pack of its own, runs on Windows, Linux and Apple Silicon (about 3 times real time on an RTX 4090).
 - **Lip sync (preview).** Give Video Studio a vocal and a start image and LTX-2.3 makes a clip where the mouth follows the audio. Each shot can make several takes and keep the best by a sync score.
 - **Upscale video.** A fast tier that stays close to the original, and an optional quality tier for NVIDIA cards with 12 GB or more.
@@ -17,7 +17,7 @@
 
 ### Chat
 
-- **Keep going** has its own control and chips in the thread; the nudges the app writes are marked. It stops when a waited job makes no progress.
+- The Studio switch and **Keep going** moved from Chat to **Studio Projects**. Old Studio chats still open and link to their project.
 - **Waiting on a job** blocks up to 30 minutes with a live progress line (elapsed and time left). Messages and tool calls show their times.
 - **Skills**: import a folder or zip. They are scanned on import, off by default, and a High-rated skill needs an "I read the findings" confirm before you can switch it on. Settings > Skills lists them and the composer has a per-chat switch.
 - **Prompts** now live in Chat. The Plugins page is gone.

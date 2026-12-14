@@ -195,8 +195,8 @@ test.describe("1400 x 920", () => {
     const project = await seedProject(request, { name: "Reihe Fifty Four", shots: 3, takes: 1 });
     await saveLocale(request, "de");
     await openApp(page);
-    // The sidebar's landmark is named in German here; the entry keeps its English name until it is translated.
-    await projectsNavButton(page.locator("aside.sidebar nav")).click();
+    // The sidebar's landmark and its entries are named in German here.
+    await page.locator("aside.sidebar nav").locator(".nav-button", { hasText: /^Studio-Projekte/ }).click();
     await page.getByRole("article", { name: project.name }).locator(".project-card__open").click();
     await expect(row(page).getByRole("tab")).toHaveCount(10);
     await expect(row(page).getByRole("tab").nth(2)).toContainText("Besetzung");

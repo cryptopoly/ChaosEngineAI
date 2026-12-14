@@ -17,13 +17,14 @@ from __future__ import annotations
 
 import os
 import secrets
-import signal
 import subprocess
 import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+import psutil
 
 from backend_service.inference import _splash
 from backend_service.inference._utils import _append_runtime_note, _find_open_port, _isolated_child_env, _now_label
@@ -39,6 +40,16 @@ from backend_service.inference.tensorfold_engine import (
 )
 
 _NOT_INSTALLED = "Splash is not installed. Install it from the launch settings or the Setup tab."
+
+
+def _descendants(process: Any) -> list[psutil.Process]:
+    """The processes a running server started, read before it is told to stop."""
+    if process is None:
+        return []
+    try:
+        return psutil.Process(process.pid).children(recursive=True)
+    except psutil.Error:
+        return []
 
 
 class SplashEngine(TensorFoldEngine):
@@ -63,14 +74,14 @@ class SplashEngine(TensorFoldEngine):
         return super()._open(payload, stream=stream)
 
     def _cleanup_process(self) -> None:
-        # The server owns the engine process; stop the whole group so an engine never outlives it.
-        process = self.process
+        # The server owns the engine process, which holds the model's memory: stop it too, so it never outlives the server.
+        engines = _descendants(self.process)
         super()._cleanup_process()
         self._served_name = None
-        if process is not None and os.name == "posix":
+        for engine in engines:
             try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError, OSError):
+                engine.kill()
+            except psutil.Error:
                 pass
 
     def _tensorfold_bin(self) -> str:  # not used: Splash starts from its release folder
@@ -175,7 +186,8 @@ class SplashEngine(TensorFoldEngine):
                 stdout=self.log_handle,
                 stderr=self.log_handle,
                 text=True,
-                start_new_session=os.name == "posix",
+                # No session of its own: quitting the app stops the backend's whole process group, and the server and
+                # its engine must go with it (B1469).
             )
         except OSError as exc:
             self._cleanup_process()

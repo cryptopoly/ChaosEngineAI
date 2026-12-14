@@ -23,17 +23,6 @@ use std::process::Command;
 #[cfg(unix)]
 use std::{thread, time::Duration};
 
-#[cfg(unix)]
-pub fn terminate_process_group(pid: i32) {
-    unsafe {
-        libc::killpg(pid, libc::SIGTERM);
-    }
-    thread::sleep(Duration::from_millis(300));
-    unsafe {
-        libc::killpg(pid, libc::SIGKILL);
-    }
-}
-
 // Substrings / image names that identify a process as a ChaosEngineAI
 // subprocess. Ordered turbo-first because substring matching on Unix
 // uses `.contains()` — if `llama-server` matched first, it would
@@ -45,7 +34,38 @@ const ORPHAN_COMMAND_MARKERS: &[&str] = &[
     "llama-server-turbo",
     "llama-server",
     "llama-cli",
+    // The Splash server (Mac): its engine, a child process, holds the model's memory (B1469).
+    "/.chaosengine/splash/",
 ];
+
+/// The pids to stop, from `ps` rows of `pid ppid command`: every marked process whose parent is gone, and what it
+/// started. The children are named one by one because an orphan that is not its group's leader cannot be stopped
+/// as a group: its backend led the group and is gone.
+#[cfg(unix)]
+fn orphaned_pids(ps_output: &str) -> Vec<i32> {
+    let rows: Vec<(i32, i32, &str)> = ps_output
+        .lines()
+        .filter_map(|line| {
+            let (pid, rest) = line.trim().split_once(char::is_whitespace)?;
+            let (ppid, command) = rest.trim_start().split_once(char::is_whitespace)?;
+            Some((pid.parse().ok()?, ppid.parse().ok()?, command))
+        })
+        .collect();
+    let mut pids: Vec<i32> = rows
+        .iter()
+        .filter(|(_, ppid, command)| {
+            *ppid == 1 && ORPHAN_COMMAND_MARKERS.iter().any(|marker| command.contains(marker))
+        })
+        .map(|(pid, _, _)| *pid)
+        .collect();
+    let mut next = 0;
+    while next < pids.len() {
+        let parent = pids[next];
+        pids.extend(rows.iter().filter(|(_, ppid, _)| *ppid == parent).map(|(pid, _, _)| *pid));
+        next += 1;
+    }
+    pids
+}
 
 #[cfg(unix)]
 pub fn cleanup_orphaned_backends() {
@@ -63,33 +83,17 @@ pub fn cleanup_orphaned_backends() {
         Err(_) => return,
     };
 
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    for line in stdout.lines() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
+    let pids = orphaned_pids(&String::from_utf8_lossy(&output.stdout));
+    for signal in [libc::SIGTERM, libc::SIGKILL] {
+        for pid in &pids {
+            unsafe {
+                libc::killpg(*pid, signal);
+                libc::kill(*pid, signal);
+            }
         }
-        let mut parts = trimmed.split_whitespace();
-        let Some(pid_raw) = parts.next() else {
-            continue;
-        };
-        let Some(ppid_raw) = parts.next() else {
-            continue;
-        };
-        let command = parts.collect::<Vec<_>>().join(" ");
-        let Ok(pid) = pid_raw.parse::<i32>() else {
-            continue;
-        };
-        let Ok(ppid) = ppid_raw.parse::<i32>() else {
-            continue;
-        };
-        if ppid != 1 {
-            continue;
+        if !pids.is_empty() {
+            thread::sleep(Duration::from_millis(300));
         }
-        if !ORPHAN_COMMAND_MARKERS.iter().any(|marker| command.contains(marker)) {
-            continue;
-        }
-        terminate_process_group(pid);
     }
 }
 
@@ -218,5 +222,20 @@ mod tests {
     fn a_command_line_like_filter_runs() {
         // The sidecar filter itself must be valid WQL (PowerShell exits non-zero on a bad filter).
         assert!(query_processes("CommandLine LIKE '%backend_service.app%'").is_some());
+    }
+}
+
+#[cfg(all(test, unix))]
+mod unix_tests {
+    use super::*;
+
+    #[test]
+    fn a_left_over_splash_server_is_found_with_its_engine() {
+        let ps = "  501     1 /Users/me/.chaosengine/splash/1.8.1/python/bin/python3 -m server.server\n\
+                  \x20 502   501 /Users/me/.chaosengine/splash/1.8.1/engine/splash serve-native\n\
+                  \x20 503     1 /usr/libexec/splashboardd\n\
+                  \x20 504   400 /opt/homebrew/bin/llama-server -m model.gguf\n\
+                  \x20 505     1 /opt/homebrew/bin/llama-server -m model.gguf\n\nnoise\n";
+        assert_eq!(orphaned_pids(ps), vec![501, 505, 502]);
     }
 }

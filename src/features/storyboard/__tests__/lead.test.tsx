@@ -450,15 +450,31 @@ describe("the lead column", () => {
     // The time is up: the lead asks first again.
     const over = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "auto", until: 1, secondsLeft: 0 } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
     expect(over).toContain(">Asks you first<");
-    // Paused: one Carry on, which keeps what was chosen and says which.
-    const paused = (mode: "auto" | "manual") =>
-      panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode: "user_stopped", turnRunning: false, grant: { mode, until: null, secondsLeft: null } }) }), thread.slice(0, 2));
-    expect(paused("auto")).toContain('<small class="lead-panel__carry-note" data-work="auto">It keeps going by itself, for up to 2 hours. Change is at the top.</small>');
-    expect(paused("auto")).toContain('<span data-work="auto">Keeps going by itself</span>');
-    expect(paused("manual")).toContain('data-work="manual">It asks you first, as before. Change is at the top.</small>');
-    expect(paused("manual")).not.toContain("Carry on without asking");
+    // Paused: one Carry on, which keeps how the run worked and says which. A stopped run has no grant any more
+    // (it ends with the run), so the way it worked comes with it as `lastGrant`.
+    const paused = (lastGrant: KeepGoingRun["lastGrant"], stopCode = "user_stopped") =>
+      panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode, turnRunning: false, grant: null, lastGrant }) }), thread.slice(0, 2));
+    const auto = paused({ mode: "auto", hours: 3 });
+    expect(auto).toContain('<small class="lead-panel__carry-note" data-work="auto">It keeps going by itself, for up to 3 hours. Change is at the top.</small>');
+    expect(auto).toContain('<span data-work="auto">Keeps going by itself</span>');
+    // The time ran out: Carry on gives the same hours again.
+    expect(paused({ mode: "auto", hours: 1 }, "approval_expired")).toContain("It keeps going by itself, for up to 1 hour. Change is at the top.");
+    const manual = paused({ mode: "manual", hours: null });
+    expect(manual).toContain('data-work="manual">It asks you first, as before. Change is at the top.</small>');
+    expect(manual).not.toContain("Carry on without asking");
+    expect(manual).not.toContain("How should the lead work?");
     // The setup, where the choice is asked, has no such line.
     expect(panel(null, [])).not.toContain("lead-work-line");
+  });
+
+  it("paused with no word of how the lead worked (the app was closed since): Carry on asks first", () => {
+    const html = panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode: "app_restart", turnRunning: false, grant: null, lastGrant: null }) }), thread.slice(0, 2));
+    expect(html).toContain("The app closed while the lead was working.");
+    // The question is in the box, nothing is picked, and Carry on waits for the answer.
+    expect(html).toMatch(/lead-panel__paused[\s\S]*How should the lead work\?[\s\S]*<button[^>]*class="primary-button"[^>]*disabled=""[^>]*>Carry on<\/button>/);
+    expect(html).not.toMatch(/<input type="radio"[^>]*checked=""/);
+    expect(html).not.toContain("as before");
+    expect(html).not.toContain("lead-work-line");
   });
 
   it("paused: one plain sentence and Carry on first", () => {

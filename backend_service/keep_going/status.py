@@ -14,6 +14,7 @@ def run_status(controller: Any, session_id: str) -> dict[str, Any] | None:
             return None
         view = run.record()
         grant = run.grant
+        last = run.last_grant if view["state"] == "stopped" else None
         dispatching = run.dispatching
         swap_phase = run.swap_phase
         resumable = can_resume(run)
@@ -54,6 +55,8 @@ def run_status(controller: Any, session_id: str) -> dict[str, Any] | None:
             "until": grant.until,
             "secondsLeft": max(0, int(grant.until - now)) if grant.until else None,
         },
+        # How a stopped run worked, kept in memory only: None after a restart, and then Carry on asks.
+        "lastGrant": None if last is None else {"mode": last.mode, "hours": last.hours},
         "gpuMode": view["gpu_mode"],
         "swapPhase": swap_phase,
         "stallMinutes": view["stall_minutes"],

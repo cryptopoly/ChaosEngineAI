@@ -309,6 +309,27 @@ class StopConditionTests(Base):
         self.stopped("approval_expired")
         self.assertTrue(self.ctrl.status(SID)["resumable"])
 
+    def test_a_stopped_run_says_how_it_worked_so_carry_on_can_keep_it(self):
+        # The grant ends with the run, but the screen's Carry on promises "as before": the status keeps the way.
+        self.begin(grant="auto", hours=3)
+        self.assertIsNone(self.ctrl.status(SID)["lastGrant"])  # only a stopped run has one
+        self.ctrl.stop(SID, "user_stopped")
+        status = self.ctrl.status(SID)
+        self.assertIsNone(status["grant"])
+        self.assertEqual(status["lastGrant"], {"mode": "auto", "hours": 3.0})
+        self.ctrl.resume(SID, grant_mode="manual", app_request=object())
+        self.ctrl.stop(SID, "user_stopped")
+        self.assertEqual(self.ctrl.status(SID)["lastGrant"], {"mode": "manual", "hours": None})
+
+    def test_the_way_a_run_worked_is_kept_when_its_time_runs_out_and_forgotten_by_a_restart(self):
+        self.begin(grant="auto", hours=1)
+        self.clock.now += 3601
+        self.finish()
+        self.stopped("approval_expired")
+        self.assertEqual(self.ctrl.status(SID)["lastGrant"], {"mode": "auto", "hours": 1.0})
+        # The app was closed: how renders are approved is asked again (the grant never survives a restart).
+        self.assertIsNone(self.make().status(SID)["lastGrant"])
+
     def test_auto_grant_reaches_the_nudge_turn_and_manual_never_does(self):
         self.begin(grant="auto", hours=2)
         self.finish()

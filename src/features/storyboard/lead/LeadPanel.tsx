@@ -155,17 +155,22 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
   const resting = status.state === "rendering" && status.resting;
   const suggested = ready?.stepsAside === true;
   const active = run?.state === "running" || run?.state === "waiting";
-  // While the lead works, what the run was given; while it is paused, what Carry on will use.
-  const granted: LeadGrant = run?.grant?.mode === "auto" && (!active || (run.grant.secondsLeft ?? 1) > 0) ? "auto" : "manual";
-  const work: LeadGrant = active ? granted : pick.mode ?? granted;
+  // While the lead works, what the run was given. While it is paused, what Carry on will use: what was chosen
+  // since, else how the run worked before it stopped. Null when that is not known (the app was closed since, and
+  // the choice never survives that): Carry on then asks first.
+  const granted: LeadGrant = run?.grant?.mode === "auto" && (run.grant.secondsLeft ?? 1) > 0 ? "auto" : "manual";
+  const before = active ? null : run?.lastGrant ?? null;
+  const work: LeadGrant | null = active ? granted : pick.mode ?? before?.mode ?? null;
+  const hours = pick.mode === null && before?.hours ? before.hours : pick.hours;
+  const mustAsk = !active && !before;
   const header = (workLine: boolean) => (
     <header className="lead-panel__header">
       <h3 ref={heading} tabIndex={-1}>{t("lead.title", { defaultValue: "Project lead" })}</h3>
       {chat.loadedChatModel ? <span className="muted-text">{chat.loadedChatModel}</span> : null}
-      {workLine && run && status.state !== "finished" && status.state !== "idle" ? (
+      {workLine && run && work && !mustAsk && status.state !== "finished" && status.state !== "idle" ? (
         <LeadWorkLine mode={work} secondsLeft={active && work === "auto" ? run.grant?.secondsLeft ?? null : null}
-          hours={pick.hours} suggested={suggested} busy={lead.busy}
-          onApply={(mode, hours) => (active ? void lead.grant(mode, hours) : setPick({ mode, hours }))} />
+          hours={hours} suggested={suggested} busy={lead.busy}
+          onApply={(mode, h) => (active ? void lead.grant(mode, h) : setPick({ mode, hours: h }))} />
       ) : null}
     </header>
   );
@@ -288,7 +293,11 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
 
       {(status.state === "paused" || status.state === "blocked") && pause ? (
         <LeadPaused pause={pause} facts={{ size: project.defaults.resolution, minutes: run?.stallMinutes }} busy={lead.busy || story.busy}
-          work={work} hours={pick.hours} onUseSize={onUseSize} onReload={onReload}
+          work={work} hours={hours} onUseSize={onUseSize} onReload={onReload}
+          ask={mustAsk ? (
+            <LeadWorkChoice value={pick.mode} hours={pick.hours} suggested={suggested} busy={lead.busy || story.busy} name="lead-work-carry"
+              onChange={(mode) => setPick({ ...pick, mode })} onHours={(h) => setPick({ ...pick, hours: h })} />
+          ) : null}
           onCarryOn={(grant, h) => void begin(grant, h)} onFresh={() => void lead.fresh()} />
       ) : null}
 

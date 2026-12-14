@@ -489,6 +489,7 @@ class KeepGoing:
         run.stopped_at = run.updated_at = now
         # A question for the owner keeps its grant for their answer (D0230); every other stop ends it.
         run.kept_grant = run.grant if code == "asked_owner" else None
+        run.last_grant = run.grant or run.last_grant
         run.grant = None  # the grant ends the moment the run stops
         run.waiting_on = None
         run.turn_pending = False

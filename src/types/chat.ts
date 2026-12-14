@@ -504,6 +504,8 @@ export interface KeepGoingRun {
   stoppedAt: number | null;
   resumable: boolean;
   grant: { mode: "auto" | "manual"; until: number | null; secondsLeft: number | null } | null;
+  /** How a stopped run worked (its grant ends when it stops); null once the app was closed since. */
+  lastGrant?: { mode: "auto" | "manual"; hours: number | null } | null;
   gpuMode: KeepGoingGpuMode;
   /** Phase 2: the chat model is unloaded around a render (unloading, rendering, reloading). */
   swapPhase?: "unloading" | "rendering" | "reloading" | null;

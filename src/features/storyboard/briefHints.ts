@@ -37,13 +37,13 @@ export function canStart(brief: string): boolean {
 }
 
 // Straight and curly double quotes and guillemets hold a title. Single quotes do too, but only around whole words,
-// so an apostrophe ("the 80's", "the hero's sword") never opens one.
+// so an apostrophe ("the 80's", "the hero's sword") never opens one, nor does a lone letter ("fish 'n' chips").
 const QUOTED = [
   /"([^"\n]+)"/,
   /“([^”\n]+)”/,
   /«([^»\n]+)»/,
-  /(?:^|[\s(])‘([^’\n]+)’(?=$|[\s).,;:!?])/,
-  /(?:^|[\s(])'([^'\n]+)'(?=$|[\s).,;:!?])/,
+  /(?:^|[\s(])‘([^’\n]{2,})’(?=$|[\s).,;:!?])/,
+  /(?:^|[\s(])'([^'\n]{2,})'(?=$|[\s).,;:!?])/,
 ];
 
 function oneLine(text: string): string {

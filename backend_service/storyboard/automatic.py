@@ -1,9 +1,10 @@
 """Which model a film uses when its setting is Automatic.
 
 A film's own choice always wins. Without one, the pick follows the catalogue's advice (``bridge_models.film_model``):
-stills for a film with a cast go to an installed model that keeps a character's look from pictures, and clips to an
-installed model that starts from a picture. A film without a cast keeps the quick default for its stills. Only
-installed models are picked, so nothing is ever downloaded here.
+stills go to an installed model that keeps a character's look from pictures, since a film's shots share people and
+places and the cast is often added after the models are fixed, and clips to an installed model that starts from a
+picture. A film with no cast yet takes the look model only when it is also ranked for pictures from words; without
+one it keeps the quick default. Only installed models are picked, so nothing is ever downloaded here.
 """
 
 from __future__ import annotations
@@ -21,8 +22,6 @@ def film_model_id(request: Any, project: Any, kind: str) -> str | None:
     own = project.defaults.imageModel if kind == "image" else project.defaults.videoModel
     if own:
         return own
-    if kind == "image" and not has_cast(project):
-        return None
     try:
         from backend_service.mcp_bridge import models as bridge_models
 

@@ -100,8 +100,38 @@ class RecommendTests(unittest.TestCase):
         self.assertEqual((best["id"], best["tight"]), (KLEIN, True))
 
     def test_nothing_that_runs_here_gives_no_pick(self):
-        self.assertEqual(self.pick([row(QWEN, "wont-fit"), row(KLEIN, "unknown"), row(IRIS)]),
-                         {"best": None, "faster": None})  # a model with no rank is never recommended
+        self.assertEqual(self.pick([row(QWEN, "wont-fit"), row(KLEIN, "unknown"), row(IRIS, "wont-fit")]),
+                         {"best": None, "faster": None})
+
+    def test_with_no_ranked_model_that_runs_one_that_can_do_the_job_stands_in(self):
+        from backend_service.catalog.advice import UNRANKED
+
+        rows = [row(QWEN, "wont-fit"), row(IRIS, "tight"), row("org/other"), row("org/installed", installed=True),
+                row("org/limited", installed=True, territoryGate={"key": "x"})]
+        best = self.pick(rows)["best"]
+        self.assertEqual((best["id"], best["thin"], best["reason"]), ("org/installed", True, UNRANKED))
+        self.assertIsNone(self.pick(rows)["faster"])
+        self.assertEqual(self.pick([row(IRIS, "tight"), row("org/other")])["best"]["id"], "org/other")  # comfortable first
+        # A ranked model that runs always comes before a stand-in.
+        self.assertEqual(self.pick([*rows, row(KLEIN, "tight")])["best"]["id"], KLEIN)
+        # Only a model that can do the job: nothing here keeps a look, or starts a clip from a picture.
+        takes_none = {"pictureInput": {"use": "none", "count": 0}}
+        self.assertIsNone(model_advice.recommend("pictures-look", [row(IRIS, **takes_none)])["best"])
+        self.assertIsNone(model_advice.recommend("clip-from-picture", [row("org/words", **takes_none)])["best"])
+        look = model_advice.recommend("pictures-look", [row(IRIS, **takes_none), row("org/look", pictureInput={"use": "look", "count": 4})])
+        self.assertEqual(look["best"]["id"], "org/look")
+
+    def test_music_without_vocals_falls_back_to_a_song_model_that_makes_it(self):
+        ace, step = "ACE-Music/ACE-Music-V1-Flash", "ACE-Step/Ace-Step1.5"
+        both = ["songs", "instrumental"]
+        rows = [row("stabilityai/stable-audio-3-medium", "unknown", makes=["sfx", "instrumental"]),
+                row(step, makes=both), row(ace, makes=both), row("org/sfx", makes=["sfx"])]
+        best = model_advice.recommend("instrumental", rows)["best"]
+        self.assertEqual((best["id"], best["thin"]), (ace, True))  # the song ranks order the stand-ins
+        self.assertEqual(best["reason"], ADVICE_JOBS["instrumental"]["fallback"]["reason"])
+        self.assertIn("No ranking", best["reason"])
+        self.assertIsNone(model_advice.recommend("instrumental", [row("org/sfx", makes=["sfx"])])["best"])
+        self.assertEqual(model_advice.recommend("sound", [row("org/sfx", makes=["sfx"]), row(ace, makes=both)])["best"]["id"], "org/sfx")
 
     def test_the_installed_pack_of_a_rank_is_preferred(self):
         rows = [row(KLEIN), row(KLEIN_GGUF, installed=True)]
@@ -156,7 +186,9 @@ class ReferenceMachineTests(unittest.TestCase):
         self.assertEqual(picks["clip-from-picture"], ("dgrauet/ltx-2.5-mlx-q4", None))
         self.assertEqual(picks["clip-from-words"], ("dgrauet/ltx-2.5-mlx-q4", None))
         self.assertEqual(picks["song"], ("ACE-Music/ACE-Music-V1-Flash", None))
-        self.assertEqual(picks["instrumental"], (None, None))  # the ranked models need an NVIDIA card
+        # The ranked models need an NVIDIA card: the best song model that makes instrumentals stands in.
+        self.assertEqual(picks["instrumental"], ("ACE-Music/ACE-Music-V1-Flash", None))
+        self.assertTrue(model_advice.picks_for_hardware(MAC_64)["instrumental"]["best"]["thin"])
         self.assertEqual(picks["sound"], ("stabilityai/stable-audio-open-small", None))
 
     def test_a_16_gb_mac(self):
@@ -200,8 +232,12 @@ class FilmAutomaticTests(unittest.TestCase):
         installed = _installed("image", IRIS, IDEOGRAM, KLEIN)
         self.assertEqual(self.film("image", installed, cast=True), KLEIN)  # the best ranked, not the first or fastest
 
-    def test_without_a_cast_the_quick_default_stays(self):
-        self.assertEqual(self.film("image", _installed("image", IRIS, KLEIN)), "fastest")
+    def test_a_film_with_no_cast_yet_gets_the_look_model_only_when_it_is_ranked_for_pictures_too(self):
+        self.assertEqual(self.film("image", _installed("image", IRIS, KLEIN)), KLEIN)
+        base = "black-forest-labs/flux-3-image-klein-base-mflux"  # keeps a look, but nothing ranks its pictures
+        self.assertEqual(self.film("image", _installed("image", IRIS, base)), "fastest")
+        self.assertEqual(self.film("image", _installed("image", IRIS, base), cast=True), base)
+        self.assertEqual(self.film("image", _installed("image", IRIS)), "fastest")
 
     def test_a_cast_with_no_look_model_installed_falls_back(self):
         installed = _installed("image", IRIS, "Qwen/Qwen-Image-2.1-mflux")  # words only, and a redraw of one picture
@@ -223,7 +259,9 @@ class FilmAutomaticTests(unittest.TestCase):
 
         request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
         self.assertEqual(film_model_id(request, project(image="own"), "image"), "own")
-        self.assertIsNone(film_model_id(request, project(), "image"))  # no cast: the caller's quick default
+        with mock.patch.object(bridge_models, "film_model", return_value={"id": KLEIN}) as film:
+            self.assertEqual(film_model_id(request, project(), "image"), KLEIN)  # no cast yet: the same rule
+            film.assert_called_once_with(request.app.state.chaosengine, "image", cast=False)
         with mock.patch.object(bridge_models, "film_model", return_value={"id": KLEIN}) as film:
             self.assertEqual(film_model_id(request, project(cast=["Mia"]), "image"), KLEIN)
             film.assert_called_once_with(request.app.state.chaosengine, "image", cast=True)

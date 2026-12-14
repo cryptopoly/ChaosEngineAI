@@ -246,6 +246,7 @@ class ReadyTests(unittest.TestCase):
             "video": {"id": "org/clips", "name": "Clips"},
         }
         self.slots = 2
+        self.clip_use = "start"
         self.need = 10.0
         self.music = {"id": "m", "name": "Songs"}
         patches = [
@@ -253,6 +254,8 @@ class ReadyTests(unittest.TestCase):
                        lambda request, kind, model: (self.variants.get(kind), None)),
             mock.patch("backend_service.routes.storyboard._final_model", lambda request, project: None),
             mock.patch("backend_service.storyboard.style.picture_slots", lambda variant: self.slots),
+            mock.patch("backend_service.helpers.media_input.picture_input",
+                       lambda variant, kind: {"use": self.clip_use if kind == "video" else "look", "count": 1}),
             mock.patch("backend_service.helpers.render_need.video_render_size", lambda v, w, h, f: (w, h, f)),
             mock.patch("backend_service.helpers.render_need.video_need_gb",
                        lambda v, w, h, f: self.need * (w * h) / (1280 * 720)),
@@ -279,6 +282,28 @@ class ReadyTests(unittest.TestCase):
         self.assertEqual(out["resolutions"]["720p"]["level"], "safe")
         self.assertEqual(out["resolutions"]["1080p"]["level"], "tight")  # 22.5 of 24 GB
         self.assertEqual(out["resolutions"]["2160p"]["level"], "wontfit")
+
+    def test_a_clips_model_that_works_from_words_only_is_a_note_never_a_stop(self):
+        self.clip_use = "none"
+        out = self.check()
+        clips = self.line(out, "clips")
+        self.assertEqual((clips["level"], clips["code"], clips["wordsOnly"]), ("warn", "safe", True))
+        self.assertTrue(out["canStart"])
+        self.need = 100.0  # a size that does not fit is still the stop
+        self.assertEqual(self.line(self.check(), "clips")["level"], "stop")
+
+    def test_a_film_is_recommended_the_look_model_and_a_score_cast_or_not(self):
+        asked = []
+
+        def recommended(state, kind, job):
+            asked.append((kind, job))
+            return {"id": f"best-{job}"}
+
+        with mock.patch("backend_service.lead.ready.recommended", recommended):
+            out = self.check()
+        self.assertEqual(asked, [("image", "pictures-look"), ("video", "clip-from-picture"), ("music", "instrumental")])
+        self.assertEqual(self.line(out, "pictures")["recommended"], {"id": "best-pictures-look"})
+        self.assertEqual(self.line(out, "music")["modelId"], "m")
 
     def test_says_when_the_chat_model_steps_aside_for_a_clip(self):
         """The screen suggests "Keep going by itself" only when each render unloads the chat model."""

@@ -295,18 +295,23 @@ def film_model(state: Any, kind: str, cast: bool = False) -> dict[str, Any] | No
     """The installed model a film set to Automatic uses, chosen by the catalogue's advice (``helpers.model_advice``)
     instead of by speed.
 
-    Stills for a film with a cast: the best-ranked installed model that keeps a character's look from pictures,
-    else any installed one that does. Clips: the best-ranked installed model that starts from a picture (a shot's
-    clip starts from its still), else any installed one that does. With none of those, and for stills of a film
-    without a cast, the usual default (``default_model``). Nothing is downloaded."""
-    job = {"image": "pictures-look" if cast else None, "video": "clip-from-picture"}.get(kind)
+    Stills: a film's shots share people and places, so the best-ranked installed model that keeps a character's
+    look from pictures, else any installed one that does. A film with no cast yet (``cast`` false) gets that model
+    only when it is also ranked for pictures from words, so a film with no people is not handed a model nothing
+    vouches for; otherwise it keeps the usual default. Clips: the best-ranked installed model that starts from a
+    picture (a shot's clip starts from its still), else any installed one that does. With none of those, the usual
+    default (``default_model``). Nothing is downloaded."""
+    job = {"image": "pictures-look", "video": "clip-from-picture"}.get(kind)
     if job is None:
         return default_model(state, kind)
+    from backend_service.catalog.advice import ranked_ids
     from backend_service.helpers.media_input import picture_input
     from backend_service.helpers.model_advice import recommend
 
     rows = [(f, v) for f, v in _installed_variants(state, kind) if not v.get("territoryGate")]
     best = recommend(job, [v for _, v in rows], installed_only=True)["best"]
+    if kind == "image" and not cast and (best is None or str(best["id"]) not in ranked_ids("pictures")):
+        return default_model(state, kind)
     use = "look" if kind == "image" else "start"
     able = [(f, v) for f, v in rows if picture_input(v, kind)["use"] == use]
     able.sort(key=lambda pair: (pair[1].get("fit") or {}).get("status") != "fits")  # stable: catalogue order within

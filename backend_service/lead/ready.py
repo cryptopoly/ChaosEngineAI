@@ -94,7 +94,7 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
     from backend_service.helpers.media_input import picture_input
     from backend_service.mcp_bridge import models as bridge_models
     from backend_service.routes.storyboard import _final_model, _project_variant
-    from backend_service.storyboard.automatic import film_model_id, has_cast
+    from backend_service.storyboard.automatic import film_model_id
     from backend_service.storyboard.formats import size_for
 
     state = app_request.app.state.chaosengine
@@ -105,7 +105,8 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
     image, _why = _project_variant(app_request, "image", film_model_id(app_request, project, "image"))
     final = _project_variant(app_request, "image", _final_model(app_request, project))[0] if image else None
     # What to recommend on each line, installed or not: the screen offers one button to switch to it or get it.
-    advice = {"recommended": recommended(state, "image", "pictures-look" if has_cast(project) else "pictures")}
+    # A film's shots share people and places, so its pictures job is always the one that keeps a look.
+    advice = {"recommended": recommended(state, "image", "pictures-look")}
     if image is None:
         lines.append({"id": "pictures", "level": "stop", "code": "missing" if d.imageModel is None else "not-installed",
                       "model": d.imageModel, **advice})
@@ -136,16 +137,21 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
         aside = steps_aside(state, own["needGb"])
         level = {"safe": "ok", "tight": "warn", "wontfit": "stop", "unknown": "ok"}[own["level"]]
         fallback = next((r for r in reversed(RESOLUTIONS) if fits.get(r, {}).get("level") == "safe"), None)
-        lines.append({"id": "clips", "level": level, "code": own["level"], "model": video.get("name"),
-                      "modelId": video.get("id"), "needGb": own["needGb"], "fitsAt": fallback if level == "stop" else None,
-                      "pictureInput": picture_input(video, "video"), **advice})
+        takes = picture_input(video, "video")
+        words_only = takes["use"] != "start"  # a shot's clip cannot start from its picture
+        lines.append({"id": "clips", "level": "warn" if words_only and level == "ok" else level, "code": own["level"],
+                      "model": video.get("name"), "modelId": video.get("id"), "needGb": own["needGb"],
+                      "fitsAt": fallback if level == "stop" else None, "wordsOnly": words_only,
+                      "pictureInput": takes, **advice})
 
     try:
         music = bridge_models.default_model(state, "music")
     except Exception:  # noqa: BLE001
         music = None
     lines.append({"id": "music", "level": "ok" if music else "warn", "code": "ok" if music else "missing",
-                  "model": (music or {}).get("name"), "recommended": recommended(state, "music", "song")})
+                  "model": (music or {}).get("name"), "modelId": (music or {}).get("id"),
+                  # Most films want a score, so the pick is for music without vocals.
+                  "recommended": recommended(state, "music", "instrumental")})
 
     look_models = []
     if image is not None and not _keeps_look(image):

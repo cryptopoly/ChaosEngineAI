@@ -355,8 +355,9 @@ def still_models(request: Request, width: int = Query(1280, ge=64, le=4096),
                  height: int = Query(720, ge=64, le=4096), cast: bool = Query(False)) -> dict[str, Any]:
     """The installed still models with the catalogue time per still at this size, and which one Automatic picks
     for Make and drafts (``fast``, the fastest) and for the final pass (``quality``). One rule with the agent.
-    ``cast`` asks for a film with a cast: both are then the best installed model that keeps a character's look,
-    when one is installed. Each row says what pictures it takes (``pictureInput``)."""
+    In a film ``fast`` is the best installed model that keeps a character's look, when one is installed and
+    ranked for pictures (``fastKeepsLook``); ``cast`` asks for a film with a cast, where the final pass uses it
+    too. Each row says what pictures it takes (``pictureInput``)."""
     from backend_service.helpers.images import _find_image_variant
     from backend_service.helpers.media_input import picture_input
     from backend_service.helpers.time_estimate import variant_seconds
@@ -371,11 +372,17 @@ def still_models(request: Request, width: int = Query(1280, ge=64, le=4096),
                      "pictureInput": picture_input(variant, "image"),
                      "secondsPerStill": variant_seconds(variant, "image", width, height)})
     fast, quality = bridge_models.default_model(state, "image"), bridge_models.quality_model(state, "image")
-    if cast:
-        look = bridge_models.film_model(state, "image", cast=True)
-        if look and look.get("pictureUse") == "look":
-            fast = quality = look
+    try:
+        look = bridge_models.film_model(state, "image", cast=cast)
+    except Exception:  # noqa: BLE001 - the advice is a better default; a lookup problem keeps the usual picks
+        look = None
+    keeps = bool(look and look.get("pictureUse") == "look")
+    if keeps:
+        fast = look
+        if cast:
+            quality = look
     return {"models": rows, "fast": fast["id"] if fast else None, "quality": quality["id"] if quality else None,
+            "fastKeepsLook": keeps,
             "width": width, "height": height}
 
 

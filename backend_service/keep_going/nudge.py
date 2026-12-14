@@ -171,6 +171,33 @@ def last_tool_error(outcome: TurnOutcome) -> tuple[str, str] | None:
     return (str(calls[-1].get("name") or ""), error) if error else None
 
 
+def owner_refusal(outcome: TurnOutcome) -> tuple[str, str] | None:
+    """(kind, text) when the turn was left on a call only the owner may make (the lead's guard: ``format`` or
+    ``model``) and the model did not move past it with a working call of the same tool."""
+    calls = outcome.tool_calls
+    for index in range(len(calls) - 1, -1, -1):
+        data = calls[index].get("data")
+        kind = data.get("ownerOnly") if isinstance(data, dict) else None
+        if not kind:
+            continue
+        name = str(calls[index].get("name") or "")
+        if any(str(c.get("name") or "") == name and _call_error(c) is None for c in calls[index + 1:]):
+            return None
+        return str(kind), _call_error(calls[index]) or ""
+    return None
+
+
+_QUESTION_END = re.compile(r"\?[\s\"'”’)*_`]*$")
+
+
+def asks_owner(outcome: TurnOutcome) -> str | None:
+    """The question the reply ends on, or None: the lead asked the owner something and stopped."""
+    text = outcome.text.strip()
+    if outcome.max_iterations or not text or not _QUESTION_END.search(text) or unreadable_text(text) is not None:
+        return None
+    return _SENTENCE_END.split(text)[-1].strip()[-400:]
+
+
 def stall_cause(outcome: TurnOutcome, bad: tuple[str | None, str] | None, last: tuple[str, str] | None) -> str:
     """Why a turn made no progress, as far as the turn shows (FU-198): its call could not be read, a call was
     refused (with the call, to see the same one again), or something else."""
@@ -222,7 +249,7 @@ def nudge_text(
     """The app's message for the next turn. ``summary`` and ``next_step`` come from the run's adapter. ``why`` is the reason this nudge is sent ('cap' when the turn hit
     the step limit, 'stopped' when the model ended its turn, 'claimed' when it said done but the project
     disagrees, 'error' after a failed call, 'unreadable' when its last tool call could not be read, with
-    ``last_error`` as (tool, reason), 'resume' after Resume)."""
+    ``last_error`` as (tool, reason), 'resume' after Resume, 'start' for a lead's first step)."""
     lines = [f"{NUDGE_PREFIX} (automatic message {number} of {cap} from the app, not from the user)."]
     if include_goal:
         lines.append(f"The brief, as the user gave it:\n\"\"\"\n{_short_block(goal, MAX_GOAL_CHARS)}\n\"\"\"")
@@ -232,6 +259,8 @@ def nudge_text(
         "cap": "Your last turn stopped at the step limit.",
         "claimed": "The project is not finished yet.",
         "error": "Your last turn ended after a tool error.",
+        "start": "The owner pressed Start. The project is saved: read it first, then do the first step that is "
+                 "missing.",
         "resume": "Resuming after a pause. Rebuild your picture from the project state below, not from memory.",
         "swap_done": "The renders you queued ran while the chat model was unloaded; their results are below.",
         "no_call": "Your last reply made no tool call, so nothing was queued, written or started, whatever it said. "

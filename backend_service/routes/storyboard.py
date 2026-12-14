@@ -236,8 +236,12 @@ def get_guide(project_id: str) -> dict[str, Any]:
 
 
 @router.delete("/api/storyboard/projects/{project_id}")
-def delete_project(project_id: str, revision: int) -> dict[str, Any]:
-    return _guard(get_store().delete, project_id, revision)
+def delete_project(request: Request, project_id: str, revision: int) -> dict[str, Any]:
+    result = _guard(get_store().delete, project_id, revision)
+    from backend_service.lead import service as lead_service
+
+    lead_service.forget(request.app.state.chaosengine, project_id)  # D0230: the lead thread goes with its project
+    return result
 
 
 @router.post("/api/storyboard/projects/{project_id}/ops")
@@ -295,9 +299,11 @@ def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None)
     from backend_service.helpers.time_estimate import variant_seconds
     from backend_service.mcp_bridge import models as bridge_models
 
+    from backend_service.lead.guard import LEAD_PROJECT
+
     state = request.app.state.chaosengine
-    if state is None:
-        return image
+    if state is None or (image is not None and LEAD_PROJECT.get() == project.id):
+        return image  # D0230: a lead's drafts are made with the project's own model, the owner's choice
     try:
         fast = bridge_models.default_model(state, "image")
     except Exception:  # noqa: BLE001 - the catalogue pick is a speed-up; any lookup problem keeps the project's model

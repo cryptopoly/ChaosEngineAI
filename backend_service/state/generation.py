@@ -58,7 +58,20 @@ def _refuse_while_chat_model_away(state: Any) -> None:
         raise HTTPException(status_code=409, detail=AWAY_TEXT)
 
 
-def _load_for_chat(state: Any, request: LoadModelRequest) -> None:
+def _refuse_swap_under_lead(state: Any, session_id: str | None) -> None:
+    """D0230: a chat message never swaps the model out from under a project lead that is working with it."""
+    from backend_service import keep_going, lead
+
+    if state.runtime.loaded_model is None or lead.is_lead(session_id):
+        return
+    working = keep_going.for_state(state).working_lead()
+    if working is not None:
+        raise HTTPException(status_code=409, detail=(
+            f"A project lead is working with {state.runtime.loaded_model.name}, so another model cannot be loaded "
+            "now. Stop the lead in its project, or send this message with the model that is loaded."))
+
+
+def _load_for_chat(state: Any, request: LoadModelRequest, session_id: str | None = None) -> None:
     """Load the model a chat message names; a load that fails answers with its reason, as ``/api/models/load`` does.
 
     Without this a refused load (MLX on Windows, a folder without weights) reached the client as a bare
@@ -67,6 +80,7 @@ def _load_for_chat(state: Any, request: LoadModelRequest) -> None:
     from backend_service.state.lifecycle import ModelNotDownloaded
 
     _refuse_while_chat_model_away(state)
+    _refuse_swap_under_lead(state, session_id)
     try:
         state.load_model(request)
     except (HTTPException, RequestNotUsable):
@@ -146,11 +160,11 @@ def _refuse_images_without_vision(state: Any, request: GenerateRequest) -> None:
 
 def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any]:
     # FU-194: a message sent here stops an active Keep going run, as on the streaming path. This path has no
-    # Studio tools, so it never starts an armed run (studioTools is forced off for the controller).
+    # Studio tools, so it never carries a run on.
     from backend_service import keep_going as _keep_going
 
-    _keep_going.on_user_turn(
-        state, request.sessionId, {**request.model_dump(exclude_none=True), "studioTools": False}, request.prompt)
+    _keep_going.on_user_turn(state, request.sessionId, request.model_dump(exclude_none=True), request.prompt,
+                             plain=True)
     with state._lock:
         session = state._ensure_session(request.sessionId, request.title)
         launch_preferences = state._launch_preferences()
@@ -451,11 +465,29 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
                     keep_going: dict[str, Any] | None = None, background: bool = False):
     """SSE streaming version of generate(). Returns a StreamingResponse.
 
-    ``app_request`` (the route's Request) is what the studio tools run with when ``studioTools`` is on.
+    ``app_request`` (the route's Request) is what the studio tools run with in a project lead's thread (D0230:
+    the session id ``lead-{projectId}`` turns them on; a request cannot, so Chat never has them).
     ``keep_going`` marks a Keep going nudge (FU-191: run id, nudge number, cap, abort event, approval end);
     ``background`` runs a Studio turn on its thread without a response to relay (returns None).
     """
-    # FU-191: a message the user sent starts an armed Keep going run (it is the brief) or stops an active one.
+    from backend_service import lead as _lead
+
+    lead_project = None
+    lead_pid = _lead.project_id_of(request.sessionId) if app_request is not None else None
+    if lead_pid is not None:
+        from backend_service.routes.storyboard import get_store
+
+        try:
+            lead_project = get_store().load(lead_pid)
+        except Exception as exc:  # noqa: BLE001 - a lead without its project has nothing to work on
+            raise HTTPException(status_code=409, detail=f"This lead's project cannot be read: {exc}") from exc
+        # The lead works with the chat model that is loaded, at its own launch settings: it never swaps it.
+        from backend_service.keep_going.gpu_swap import launch_fields
+
+        own = launch_fields(state.runtime.loaded_model) or {}
+        request = request.model_copy(update={k: v for k, v in own.items()
+                                             if v is not None and k in type(request).model_fields})
+    # FU-191: a message the user sent stops an active Keep going run, or carries on one that asked a question.
     # Called before the state lock: the controller never waits on it while holding its own.
     if keep_going is None:
         from backend_service import keep_going as _keep_going
@@ -536,9 +568,11 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
             speculative_decoding=desired_speculative_decoding,
             tree_budget=desired_tree_budget,
         )
+        if lead_pid is not None and state.runtime.loaded_model is not None:
+            should_reload = False  # D0230: the lead works with the chat model that is loaded, and never swaps it
         with _keep_going_start_guard(state, request.sessionId, keep_going is None):
             if effective_model_ref and should_reload:
-                _load_for_chat(state, LoadModelRequest(
+                _load_for_chat(state, session_id=request.sessionId, request=LoadModelRequest(
                     modelRef=effective_model_ref, modelName=effective_model_name,
                     canonicalRepo=effective_canonical_repo,
                     source=effective_source, backend=effective_backend, path=effective_path,
@@ -575,7 +609,7 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
                                         "createdAt": int(time.time() * 1000)}
         if keep_going is not None:  # shown in the thread as the app's message, not the user's
             user_message["keepGoing"] = {"runId": keep_going.get("runId"), "nudge": keep_going.get("nudge"),
-                                         "cap": keep_going.get("cap")}
+                                         "cap": keep_going.get("cap"), "why": keep_going.get("why")}
         session["messages"].append(user_message)
         session["updatedAt"] = state._time_label()
         # Phase 2.12: if `oneTurnOverride` is set, skip persisting the
@@ -666,19 +700,22 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
         # Stop in the app, or (a Keep going nudge) the run ended meanwhile: the user's new message wins.
         return chaosengine.is_chat_cancel_requested(session_id_for_cancel) or bool(kg_abort and kg_abort.is_set())
 
-    # D-60: studio tools for this turn, with the approve-the-plan gate.
+    # D-60, D0230: studio tools for a project lead's turn, with the approve-the-plan gate and the lead's rules.
     studio_registry = None
     studio_gate = None
-    if request.studioTools and app_request is not None:
+    if lead_project is not None:
+        from backend_service.lead.guard import LeadGuard, project_models
         from backend_service.tools import registry as _base_registry
-        from backend_service.tools.studio import STUDIO_HINT, studio_registry as _studio_registry, wants_storyboard
+        from backend_service.tools.studio import studio_registry as _studio_registry
+
+        lead_guard = LeadGuard(lead_project.id, project_models(app_request, lead_project.id))
         from backend_service.tools.studio_tiers import DEFAULT_TIER, tier_from_text
         from backend_service.tools.studio_gate import StudioGate
 
         from backend_service.tools.studio_tiers import TierHolder
 
         # The message's own words win, then the tier the user kept for this chat on a card, then Standard.
-        chat_tier = TierHolder(tier_from_text(request.prompt)
+        chat_tier = TierHolder((tier_from_text(request.prompt) if keep_going is None else None)
                                or (getattr(chaosengine, "chat_tiers", None) or {}).get(session_id_for_cancel)
                                or DEFAULT_TIER)
         studio_registry = _studio_registry(
@@ -689,22 +726,22 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
             defer=_keep_going_defer(chaosengine, session_id_for_cancel),
             # FU-207: a wait on a job without progress stops the run (only while a run drives this turn).
             watch=_keep_going_watch(chaosengine, session_id_for_cancel),
-            # FU-231: the Storyboard tools only for a film, so a plain question carries a shorter tool list.
-            storyboard=wants_storyboard(request.prompt, session["messages"], keep_going=keep_going is not None),
             # FU-241: the quality the message names ("a quick draft", "final quality"), else Standard.
             tier=chat_tier,
+            guard=lead_guard,
         )
         studio_gate = StudioGate(
             session_id_for_cancel,
             tier=chat_tier,
-            # A Keep going run's grant approves renders until it expires (FU-191); the chat's own
-            # "Always allow" (the app's flag on a user turn) keeps its old meaning.
-            auto_approve=request.studioAutoApprove or kg_auto_until is not None,
-            auto_until=kg_auto_until if keep_going is not None or not request.studioAutoApprove else None,
+            # Only the run's grant approves renders without a card, until it expires (FU-191).
+            auto_approve=kg_auto_until is not None,
+            auto_until=kg_auto_until,
             is_cancelled=_cancel_requested,
             state=chaosengine,
+            guard=lead_guard,
         )
-        effective_system_prompt = f"{effective_system_prompt}\n\n{STUDIO_HINT}" if effective_system_prompt else STUDIO_HINT
+        lead_hint = _lead.lead_text(lead_project)
+        effective_system_prompt = f"{effective_system_prompt}\n\n{lead_hint}" if effective_system_prompt else lead_hint
         enable_tools = True
         available_tools = None
     chat_registry = studio_registry
@@ -883,6 +920,8 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
                     available_tools=available_tools,
                     **({"tool_registry": chat_registry, "gate": studio_gate, "max_iterations": 30}
                        if chat_registry is not None else {}),
+                    # D0230: a lead turn that hits the step limit just ends; the controller sends the next step.
+                    **({"limit_notice": False} if studio_gate is not None else {}),
                 ):
                     if _cancel_requested():
                         cancelled = True

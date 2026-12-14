@@ -13,6 +13,7 @@ from unittest import mock
 from backend_service.state import ChaosEngineState
 from backend_service.state._helpers import _build_history_with_reasoning
 from backend_service.tools import studio_gate
+from tests.lead_helpers import lead_session, saved_sessions
 from tests.test_backend_service import fake_library, fake_system_snapshot, make_test_client
 from tests.test_chat_studio_tools import ScriptedRuntime, call, result
 
@@ -76,14 +77,14 @@ class PlanCardStreamTests(unittest.TestCase):
         self.tempdir.cleanup()
 
     def new_session(self):
-        return self.client.post("/api/chat/sessions", json={"title": "New chat"}).json()["session"]
+        return lead_session(self)  # a lead's thread: the only kind with the studio tools (D0230)
 
     def open_stream(self, session_id, prompt):
         from backend_service.state import generation
 
         captured = {}
         with mock.patch.object(generation, "StreamingResponse", lambda body, **kw: captured.setdefault("body", body)):
-            self.state.generate_stream(generation.GenerateRequest(sessionId=session_id, prompt=prompt, studioTools=True),
+            self.state.generate_stream(generation.GenerateRequest(sessionId=session_id, prompt=prompt),
                                        app_request=SimpleNamespace(app=self.client.app))
         body = captured["body"]
         for chunk in body:
@@ -101,7 +102,7 @@ class PlanCardStreamTests(unittest.TestCase):
         bodies = [self.open_stream(first["id"], "Paint a red rose poster"),
                   self.open_stream(second["id"], "Draw a tulip field at dawn")]
         try:
-            listed = {s["id"]: s for s in self.client.get("/api/workspace").json()["chatSessions"]}
+            listed = {s["id"]: s for s in saved_sessions(self.client)}
             self.assertEqual(listed[first["id"]]["title"], "Paint a red rose poster")
             self.assertEqual(listed[second["id"]]["title"], "Draw a tulip field at dawn")
             # Saved to disk already, not only when the replies end.
@@ -130,10 +131,10 @@ class PlanCardStreamTests(unittest.TestCase):
             return original(**kwargs)
 
         self.runtime.generate = generate
-        bad = {"project_id": "p1", "revision": 1, "what": "stills"}
+        bad = {"project_id": session["projectId"], "revision": 1, "what": "stills"}
         self.runtime.replies = [result("", [call("storyboard_generate", bad, "c1")]), result("")]
         response = self.client.post("/api/chat/generate/stream",
-                                    json={"sessionId": session["id"], "prompt": "make the stills", "studioTools": True})
+                                    json={"sessionId": session["id"], "prompt": "make the stills"})
         events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
         self.assertFalse(any("studioPlan" in e for e in events))  # never a card for a call that cannot run
         refusal = next(e["toolCallResult"] for e in events if "toolCallResult" in e)
@@ -142,7 +143,7 @@ class PlanCardStreamTests(unittest.TestCase):
         # Same turn: the model's next reply sees the tool answer. Next turn: the history carries the reason.
         self.runtime.replies = [result("Fixed.")]
         self.client.post("/api/chat/generate/stream",
-                         json={"sessionId": session["id"], "prompt": "try again", "studioTools": True})
+                         json={"sessionId": session["id"], "prompt": "try again"})
         last_history = "\n".join(t or "" for t in seen_histories[-1])
         self.assertIn("storyboard_generate was not run: Invalid input for storyboard_generate", last_history)
 
@@ -169,7 +170,7 @@ class PlanCardStreamTests(unittest.TestCase):
                                           json={"decisions": {"c1": "approve"}}).status_code, 200)
         threading.Thread(target=wait_for_reply, daemon=True).start()
         self.assertTrue(done.wait(6))
-        listed = next(s for s in self.client.get("/api/workspace").json()["chatSessions"] if s["id"] == session["id"])
+        listed = next(s for s in saved_sessions(self.client) if s["id"] == session["id"])
         self.assertEqual(listed["messages"][-1]["text"], "Queued.")
         self.assertEqual(listed["title"], "Paint a rose")
 

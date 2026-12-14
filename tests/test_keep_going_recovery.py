@@ -273,7 +273,7 @@ class ScriptedRecoveryRuns(Harness):
         return text if fixable else text.replace('"Background score"}}', '"Background score",}}')
 
     def run_film(self, script):
-        self.state.runtime = StubModel(script)
+        self.use(script)
         real_reader = kg_adapters.read_film_state
 
         def reader(pid):  # the film counts as finished once the music is in (shots and render are out of scope)
@@ -284,15 +284,13 @@ class ScriptedRecoveryRuns(Harness):
             return state
 
         with mock.patch.object(kg_adapters, "read_film_state", reader):
-            self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={"cap": 6, "grant": "auto", "hours": 1})
-            self.send("Make a 12 second ad with music.")
+            keep_going.for_state(self.state).start(
+                self.sid, cap=6, grant_mode="auto", hours=1, app_request=self.app_request(), project_id=self.pid,
+                goal="Make a 12 second ad with music.")
             return self.wait_stopped()
 
     def brief_turn(self, model, history):
-        """The brief: make the project, make the music (a finished chat job), then stop."""
-        if not getattr(model, "created", False):
-            model.created = True
-            return result("", [call("storyboard_project", {"action": "create", "name": "Somnus"}, "c0")])
+        """The first step: make the music (a finished chat job), then stop."""
         self.jobs[:] = [made("music", self.track)]
         model.brief_done = True
         return result("The music is made.")
@@ -309,7 +307,7 @@ class ScriptedRecoveryRuns(Harness):
         run = self.run_film(script)
         self.assertEqual(run["stopCode"], "complete", run)
         self.assertEqual([a.kind for a in self.project().audio], ["music"])
-        nudge = next(m["text"] for m in self.messages() if m.get("keepGoing"))
+        nudge = [m["text"] for m in self.messages() if m.get("keepGoing")][1]
         self.assertIn(f"music {self.track}", nudge)
         self.assertIn("do not make it again", nudge)
 

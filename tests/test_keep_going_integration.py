@@ -1,14 +1,17 @@
-"""Keep going (FU-191) through the real chat path: the routes, then whole runs driven by a scripted stub model
-with the real controller, the real studio tools and a real Storyboard project on a throwaway folder. The stub
-stops early, hits a tool error, runs into the step limit, claims it is done too soon and finally finishes."""
+"""Keep going (FU-191) for a project lead (D0230) through the real path: the lead's routes, then whole runs driven
+by a scripted stub model with the real controller, the real studio tools and a real Storyboard project on a
+throwaway folder. The stub hits a tool error, runs into the step limit, claims it is done too soon, asks the owner
+a question, tries to change the film's size, and finally finishes."""
 
 import json
 import os
 import re
 import tempfile
 import time
+import threading
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from backend_service import keep_going
@@ -16,6 +19,7 @@ from backend_service.keep_going import adapters as kg_adapters
 from backend_service.keep_going.project_state import FilmState
 from backend_service.state import ChaosEngineState
 from backend_service.tools import studio_gate
+from tests.lead_helpers import lead_sid, make_project
 from tests.test_backend_service import fake_library, fake_system_snapshot, make_test_client
 from tests.test_chat_studio_tools import ScriptedRuntime, call, result
 
@@ -54,8 +58,10 @@ class Harness(unittest.TestCase):
         self.client = make_test_client(self.state)
         self.client.post("/api/models/load", json={"modelRef": "google/gemma-4-E4B-it", "modelName": "Gemma",
                                                    "source": "catalog", "backend": "mock"})
-        self.session = self.client.post("/api/chat/sessions", json={"title": "t"}).json()["session"]
-        self.sid = self.session["id"]
+        self.film = make_project("Bakery ad")
+        self.pid = self.film.id
+        self.sid = lead_sid(self.film)
+        self.lead = f"/api/storyboard/projects/{self.pid}/lead"
 
     def tearDown(self):
         run = keep_going.for_state(self.state).get(self.sid)
@@ -75,6 +81,20 @@ class Harness(unittest.TestCase):
         state.runtime = StubModel(lambda model, history: result("ok"))
         return state
 
+    def use(self, script):
+        """Swap the stub model's script; the chat model stays loaded, as the lead needs it."""
+        loaded = self.state.runtime.loaded_model
+        self.state.runtime = StubModel(script)
+        self.state.runtime.loaded_model = loaded
+
+    def app_request(self, client=None):
+        return SimpleNamespace(app=(client or self.client).app)
+
+    def start(self, **body):
+        response = self.client.post(f"{self.lead}/start", json=body)
+        self.assertEqual(response.status_code, 200, response.text)
+        return response.json()["run"]
+
     def status(self):
         return self.client.get(f"/api/chat/keepgoing/{self.sid}").json()["run"]
 
@@ -88,86 +108,109 @@ class Harness(unittest.TestCase):
         self.fail(f"run did not stop: {self.status()}")
 
     def send(self, prompt, **body):
+        """The owner's message, on the streaming route so the test has the whole turn when it returns."""
         response = self.client.post("/api/chat/generate/stream",
-                                    json={"sessionId": self.sid, "prompt": prompt, "studioTools": True,
-                                          "maxTokens": 1024, **body})
+                                    json={"sessionId": self.sid, "prompt": prompt, "maxTokens": 1024, **body})
         return response.text
 
     def messages(self):
-        sessions = self.client.get("/api/workspace").json()["chatSessions"]
-        return next(s for s in sessions if s["id"] == self.sid)["messages"]
+        return next(s for s in self.state.chat_sessions if s["id"] == self.sid)["messages"]
+
+    def project(self):
+        from backend_service.storyboard.store import default_store
+
+        return default_store().load(self.pid)
+
+
+def slow(model, history):
+    time.sleep(0.3)
+    return result("ok")
 
 
 class RouteTests(Harness):
-    def test_start_status_stop_and_idempotence(self):
+    def test_start_runs_at_once_and_is_idempotent(self):
+        self.use(slow)
         self.assertIsNone(self.status())
-        first = self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={"cap": 7, "grant": "auto", "hours": 3}).json()["run"]
-        self.assertEqual((first["state"], first["cap"], first["grant"]["mode"]), ("armed", 7, "auto"))
+        first = self.start(grant="auto", hours=3)
+        self.assertEqual((first["state"], first["projectId"], first["grant"]["mode"]), ("running", self.pid, "auto"))
         self.assertLessEqual(first["grant"]["secondsLeft"], 3 * 3600)
-        again = self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={"cap": 50}).json()["run"]
-        self.assertEqual((again["runId"], again["cap"]), (first["runId"], 7))
-        stopped = self.client.post(f"/api/chat/keepgoing/{self.sid}/stop").json()["run"]
+        self.assertIn("Finish the film", first["goal"])  # no brief saved: the film goes on from what is missing
+        again = self.start(grant="manual")
+        self.assertEqual((again["runId"], again["grant"]["mode"]), (first["runId"], "auto"))
+        stopped = self.client.post(f"{self.lead}/stop").json()["run"]
         self.assertEqual((stopped["state"], stopped["stopCode"], stopped["grant"]), ("stopped", "user_stopped", None))
-        self.assertFalse(stopped["resumable"])  # never got a brief, so nothing to resume
+        self.assertTrue(stopped["resumable"])
+        # The first step is the app's own message: nothing waits for a brief from the owner.
+        first_message = self.messages()[0]
+        self.assertEqual((first_message["role"], first_message["keepGoing"]["why"]), ("user", "start"))
+        self.assertIn("The owner pressed Start", first_message["text"])
 
     def test_bad_requests(self):
-        self.assertEqual(self.client.post("/api/chat/keepgoing/no%20such/start", json={}).status_code, 404)
-        # A new chat the app has not sent yet (a draft id) is created, so the run can be armed before the brief.
-        draft = self.client.post("/api/chat/keepgoing/draft-123/start", json={}).json()["run"]
-        self.assertEqual(draft["state"], "armed")
-        self.assertEqual(self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={"cap": 101}).status_code, 422)
-        self.assertEqual(self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={"hours": 13}).status_code, 422)
-        self.assertEqual(self.client.post(f"/api/chat/keepgoing/{self.sid}/resume", json={}).status_code, 404)
+        self.assertEqual(self.client.post("/api/storyboard/projects/nosuchproject/lead/start", json={}).status_code, 404)
+        self.assertEqual(self.client.post(f"{self.lead}/start", json={"hours": 13}).status_code, 422)
+        self.assertEqual(self.client.post(f"{self.lead}/message", json={"text": ""}).status_code, 422)
+        # A chat thread's run can no longer be started, carried on or switched off from Chat.
+        for gone in ("start", "resume", "studio-off"):
+            self.assertIn(self.client.post(f"/api/chat/keepgoing/{self.sid}/{gone}", json={}).status_code, (404, 405))
 
-    def test_deleting_the_chat_drops_the_run(self):
-        self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={})
-        self.client.delete(f"/api/chat/sessions/{self.sid}")
+    def test_start_needs_a_loaded_chat_model_and_says_so(self):
+        self.state.runtime.loaded_model = None
+        response = self.client.post(f"{self.lead}/start", json={})
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("No chat model is loaded", json.dumps(response.json()))
+        self.assertIsNone(self.status())
+
+    def test_one_lead_works_at_a_time(self):
+        self.use(slow)
+        self.start()
+        other = make_project("Second film")
+        response = self.client.post(f"/api/storyboard/projects/{other.id}/lead/start", json={})
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("another project", json.dumps(response.json()))
+
+    def test_deleting_the_project_drops_the_run_and_the_thread(self):
+        self.use(slow)
+        self.start()
+        self.client.post(f"{self.lead}/stop")
+        self.wait_stopped()
+        gone = self.client.delete(f"/api/storyboard/projects/{self.pid}", params={"revision": self.project().revision})
+        self.assertEqual(gone.status_code, 200, gone.text)
         self.assertIsNone(keep_going.for_state(self.state).get(self.sid))
+        self.assertFalse([s for s in self.state.chat_sessions if s["id"] == self.sid])
 
-    def test_a_brief_whose_model_will_not_load_stops_the_run_with_the_reason(self):
-        """The brief starts the run; if the chat cannot load its model the run must not stay 'running' with no turn."""
-        self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={})
-        with mock.patch.object(self.state, "load_model", side_effect=RuntimeError("llama-server is not installed")):
-            response = self.client.post("/api/chat/generate/stream", json={
-                "sessionId": self.sid, "prompt": "make a film", "studioTools": True, "maxTokens": 64,
-                "modelRef": "some/other-model", "modelName": "Other", "source": "catalog", "backend": "llama.cpp"})
-        self.assertEqual(response.status_code, 500)
-        run = self.wait_stopped()
-        self.assertEqual(run["stopCode"], "model_unavailable")
-        self.assertIn("llama-server is not installed", run["stopDetail"])
+    def test_the_lead_thread_is_read_from_its_project_and_listed_nowhere_else(self):
+        opened = self.client.post(self.lead).json()
+        self.assertEqual((opened["sessionId"], opened["messages"], opened["run"]), (self.sid, [], None))
+        self.send("What is in the film?")
+        read = self.client.get(self.lead).json()
+        self.assertEqual([m["role"] for m in read["messages"]], ["user", "assistant"])
+        self.assertIsNone(self.client.get(self.lead, params={"have": 2}).json()["messages"])  # nothing new
+        self.assertNotIn(self.sid, [s["id"] for s in self.client.get("/api/workspace").json()["chatSessions"]])
+        self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {})
 
-    def test_studio_off_ends_the_run(self):
-        self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={})
-        run = self.client.post(f"/api/chat/keepgoing/{self.sid}/studio-off").json()["run"]
-        self.assertEqual(run["stopCode"], "studio_off")
+    def test_a_fresh_thread_keeps_the_old_one_hidden_and_the_film(self):
+        self.send("Hello")
+        fresh = self.client.post(f"{self.lead}/fresh").json()
+        self.assertEqual(fresh["messages"], [])
+        ids = [s["id"] for s in self.state.chat_sessions]
+        self.assertTrue(any(i.startswith(f"archive-lead-{self.pid}-") for i in ids))
+        self.assertEqual(self.client.get("/api/workspace").json()["chatSessions"], [])
+        self.assertEqual(self.project().name, "Bakery ad")
 
 
 class ScriptedRunTests(Harness):
-    def project_id(self):
-        from backend_service.storyboard.store import default_store
-
-        rows = default_store().list()
-        return rows[0]["id"] if rows else None
-
     def revision(self):
-        from backend_service.storyboard.store import default_store
+        return self.project().revision
 
-        return default_store().load(self.project_id()).revision
-
-    def test_a_whole_run_stops_early_errors_hits_the_step_limit_and_finishes(self):
-        turn = {"n": 0}
+    def test_a_whole_run_errors_hits_the_step_limit_claims_done_and_finishes(self):
+        turn = {"n": 1}
 
         def script(model, history):
             tool_text = last_tool(history)
             n = turn["n"]
-            if n == 0:  # the brief: make the project, then stop early
+            if n == 1:  # the first step: a stale revision, then give up
                 if tool_text is None:
-                    return result("", [call("storyboard_project", {"action": "create", "name": "Bakery ad"}, "c0")])
-                turn["n"] = 1
-                return result("I made the project.")
-            if n == 1:  # nudge 1: a stale revision, then give up
-                if tool_text is None:
-                    return result("", [call("storyboard_shot", {"action": "add", "project_id": self.project_id(),
+                    return result("", [call("storyboard_shot", {"action": "add", "project_id": self.pid,
                                                                  "revision": 99, "fields": {"title": "Open"}}, "c1")])
                 turn["n"] = 2
                 return result("That failed.")
@@ -175,18 +218,18 @@ class ScriptedRunTests(Harness):
                 model.reads = getattr(model, "reads", 0) + 1
                 if model.reads >= 30:
                     turn["n"] = 3
-                return result("", [call("storyboard_project", {"action": "get", "project_id": self.project_id()},
+                return result("", [call("storyboard_project", {"action": "get", "project_id": self.pid},
                                         f"g{model.reads}")])
             if n == 3:  # nudge 3: real progress, then claims it is done
                 if tool_text is None:
-                    return result("", [call("storyboard_shot", {"action": "add", "project_id": self.project_id(),
+                    return result("", [call("storyboard_shot", {"action": "add", "project_id": self.pid,
                                                                  "revision": self.revision(), "fields": {"title": "Open"}}, "c3")])
                 turn["n"] = 4
                 return result("The film is finished.")
             turn["n"] = n + 1
             return result("Rendered. The film is ready.")
 
-        self.state.runtime = StubModel(script)
+        self.use(script)
         real_reader = kg_adapters.read_film_state
 
         def reader(pid):
@@ -197,35 +240,105 @@ class ScriptedRunTests(Harness):
             return film
 
         with mock.patch.object(kg_adapters, "read_film_state", reader):
-            self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={"cap": 10, "grant": "auto", "hours": 6})
-            self.send("Make a 30 second bakery ad film with music.")
+            self.start(grant="auto", hours=6)
             run = self.wait_stopped()
         self.assertEqual(run["stopCode"], "complete", run)
         self.assertEqual(run["nudges"], 4)
-        self.assertEqual(run["projectId"], self.project_id())
+        self.assertEqual(run["projectId"], self.pid)
         nudges = [m for m in self.messages() if m["role"] == "user" and m.get("keepGoing")]
         self.assertEqual([m["keepGoing"]["nudge"] for m in nudges], [1, 2, 3, 4])
+        self.assertEqual([m["keepGoing"]["why"] for m in nudges], ["start", "error", "cap", "claimed"])
         texts = [m["text"] for m in nudges]
         self.assertTrue(all(t.startswith("Keep going (automatic message") for t in texts))
         self.assertIn('Project "Bakery ad"', texts[0])
-        self.assertIn("Last error (storyboard_shot): The project is at revision 1 now.", texts[1])
+        self.assertIn("Last error (storyboard_shot): The project is at revision", texts[1])
         self.assertIn("Your last turn stopped at the step limit.", texts[2])
         self.assertIn("The project is not finished yet.", texts[3])
-        # The user's own brief is not marked; every nudge got a saved reply.
-        self.assertNotIn("keepGoing", self.messages()[0])
         self.assertEqual(self.messages()[-1]["role"], "assistant")
+        # The step limit is followed by the next step, and its notice is never shown.
+        self.assertFalse([m for m in self.messages() if "Reached maximum tool-use iterations" in str(m.get("text"))])
+        self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {})  # finished: no word
 
     def test_cap_reached_and_no_progress(self):
-        self.state.runtime = StubModel(lambda model, history: result("Working on it."))
-        self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={"cap": 2})
-        self.send("Make a film.")
+        self.use(lambda model, history: result("Working on it."))
+        controller = keep_going.for_state(self.state)
+        controller.start(self.sid, cap=2, app_request=self.app_request(), project_id=self.pid, goal="Make a film.")
         run = self.wait_stopped()
         self.assertEqual((run["stopCode"], run["nudges"]), ("cap_reached", 2))
-        self.client.post(f"/api/chat/keepgoing/{self.sid}/resume", json={"cap": 10})
+        self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {self.pid: "paused"})
+        controller.resume(self.sid, cap=10, app_request=self.app_request())
         run = self.wait_stopped()
         self.assertEqual(run["stopCode"], "no_progress")
 
-    def test_a_user_message_cancels_and_its_turn_runs(self):
+    def test_a_question_stops_for_the_owner_and_their_answer_carries_on(self):
+        asked = {"n": 0}
+
+        def script(model, history):
+            asked["n"] += 1
+            return result("Should the title be blue or red?" if asked["n"] == 1 else "Working on it.")
+
+        self.use(script)
+        self.start(grant="auto", hours=2)
+        run = self.wait_stopped()
+        self.assertEqual((run["stopCode"], run["nudges"]), ("asked_owner", 1))
+        self.assertIn("blue or red?", run["stopDetail"])
+        self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {self.pid: "needsYou"})
+        answered = self.client.post(f"{self.lead}/message", json={"text": "Blue."})
+        self.assertEqual(answered.status_code, 200, answered.text)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline and self.status()["nudges"] < 2:
+            time.sleep(0.05)
+        run = self.wait_stopped()
+        self.assertGreaterEqual(run["nudges"], 2)  # the answer carried the run on, on the grant chosen at Start
+        self.assertEqual(run["stopCode"], "no_progress")
+        self.assertIn("Blue.", [m["text"] for m in self.messages() if m["role"] == "user"])
+
+    def test_a_format_change_is_refused_and_the_run_stops_for_the_owner(self):
+        before = self.project().defaults
+
+        def script(model, history):
+            if last_tool(history) is None:
+                return result("", [call("storyboard_project", {
+                    "action": "edit", "project_id": self.pid, "revision": self.revision(),
+                    "fields": {"defaults": {"width": 640, "height": 360, "videoModel": "some/other-model"}}}, "f1")])
+            return result("The clips do not fit at this size. I have stopped.")
+
+        self.use(script)
+        self.start(grant="auto", hours=2)
+        run = self.wait_stopped()
+        self.assertEqual(run["stopCode"], "needs_owner", run)
+        self.assertTrue(run["stopDetail"].startswith("format:"))
+        after = self.project().defaults
+        self.assertEqual((after.width, after.height, after.videoModel), (before.width, before.height, before.videoModel))
+        self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {self.pid: "needsYou"})
+
+    def test_another_project_and_a_new_project_are_out_of_reach(self):
+        other = make_project("Not yours")
+        seen = []
+
+        def script(model, history):
+            tool_text = last_tool(history)
+            if tool_text is not None:
+                seen.append(tool_text)
+            if len(seen) == 0:
+                return result("", [call("storyboard_shot", {"action": "add", "project_id": other.id, "revision": 1,
+                                                             "fields": {"title": "Mine now"}}, "o1")])
+            if len(seen) == 1:
+                return result("", [call("storyboard_project", {"action": "create", "name": "Sequel"}, "o2")])
+            return result("I will stay in this project.")
+
+        self.use(script)
+        self.assertNotIn("create", str(self.client.post(self.lead).json()))
+        self.start()
+        self.wait_stopped()
+        from backend_service.storyboard.store import default_store
+
+        self.assertEqual(len(default_store().list()), 2)
+        self.assertEqual(default_store().load(other.id).shots, [])
+        self.assertIn("is not yours", seen[0])
+        self.assertIn("do not make another", seen[1])
+
+    def test_a_user_message_stops_the_run_and_its_turn_runs(self):
         hold = {"wait": True}
 
         def script(model, history):
@@ -233,13 +346,13 @@ class ScriptedRunTests(Harness):
                 time.sleep(0.3)
             return result("ok")
 
-        self.state.runtime = StubModel(script)
-        self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={})
-        self.send("Make a film.")
+        self.use(script)
+        self.start()
         time.sleep(0.1)
         self.send("Stop, make it a poster instead.")
         run = self.wait_stopped()
         self.assertEqual(run["stopCode"], "user_message")
+        self.assertTrue(run["resumable"])  # Carry on hands the film back
         texts = [m["text"] for m in self.messages() if m["role"] == "user"]
         self.assertIn("Stop, make it a poster instead.", texts)
         deadline = time.monotonic() + 5
@@ -251,52 +364,60 @@ class ScriptedRunTests(Harness):
                 self.assertEqual(messages[index + 1]["role"], "assistant", [m["role"] for m in messages])
         self.assertEqual(messages[-1]["role"], "assistant")
 
-    def test_a_non_streaming_message_stops_a_run_but_never_starts_one(self):
+    def test_a_non_streaming_message_stops_a_run(self):
         # FU-194: the non-streaming route stops an active run like the streaming one does.
-        self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={})
-        reply = self.client.post("/api/chat/generate", json={"sessionId": self.sid, "prompt": "Hi", "studioTools": True})
-        self.assertEqual(reply.status_code, 200, reply.text)
-        self.assertEqual(self.status()["state"], "armed")  # no Studio tools on this path: not taken as the brief
-        controller = keep_going.for_state(self.state)
-        controller.on_user_turn(self.sid, {"studioTools": True, "maxTokens": 512}, "Make a film.", None)
-        self.assertEqual(self.status()["state"], "running")
+        self.use(slow)
+        self.start()
         reply = self.client.post("/api/chat/generate", json={"sessionId": self.sid, "prompt": "Stop, a poster instead."})
         self.assertEqual(reply.status_code, 200, reply.text)
-        run = self.status()
+        run = self.wait_stopped()
         self.assertEqual((run["state"], run["stopCode"]), ("stopped", "user_message"))
 
-    def test_restart_shows_resume_and_never_restarts_by_itself(self):
+    def test_a_chat_message_cannot_swap_the_model_under_a_working_lead(self):
+        self.use(slow)
+        chat = self.client.post("/api/chat/sessions", json={"title": "t"}).json()["session"]
+        self.start()
+        with mock.patch.object(self.state, "load_model") as load:
+            response = self.client.post("/api/chat/generate/stream", json={
+                "sessionId": chat["id"], "prompt": "hi", "modelRef": "some/other-model", "modelName": "Other",
+                "source": "catalog", "backend": "llama.cpp"})
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertIn("A project lead is working", response.text)
+        load.assert_not_called()
+
+    def test_restart_shows_carry_on_and_never_restarts_by_itself(self):
         started = {"n": 0}
 
         def script(model, history):
             started["n"] += 1
+            time.sleep(0.2)
             return result("ok")
 
-        self.state.runtime = StubModel(script)
-        controller = keep_going.for_state(self.state)
-        controller.start(self.sid, cap=5, app_request=None)
-        controller.on_user_turn(self.sid, {"studioTools": True, "maxTokens": 512}, "Make a film.", None)
-        # A second app on the same data folder (the restart): the run comes back stopped, with Resume.
+        self.use(script)
+        self.start()
+        # A second app on the same data folder (the restart): the run comes back stopped, to be carried on.
         state2 = self.make_state()
         client2 = make_test_client(state2)
         run = client2.get(f"/api/chat/keepgoing/{self.sid}").json()["run"]
         self.assertEqual((run["state"], run["stopCode"], run["resumable"], run["grant"]), ("stopped", "app_restart", True, None))
-        time.sleep(0.2)
-        self.assertEqual(started["n"], 0)
+        self.assertEqual(client2.get("/api/storyboard/lead-status").json()["projects"], {self.pid: "paused"})
+        before = started["n"]
+        time.sleep(0.3)
         state2.runtime = StubModel(script)
         client2.post("/api/models/load", json={"modelRef": "google/gemma-4-E4B-it", "modelName": "Gemma",
                                                "source": "catalog", "backend": "mock"})
-        resumed = client2.post(f"/api/chat/keepgoing/{self.sid}/resume", json={"grant": "auto", "hours": 1}).json()["run"]
-        self.assertIn(resumed["state"], ("running", "stopped"))
+        self.assertLessEqual(started["n"], before + 1)  # only the first app's turn in flight; nothing new by itself
+        resumed = client2.post(f"{self.lead}/start", json={"grant": "auto", "hours": 1}).json()["run"]
+        self.assertIn(resumed["state"], ("running", "waiting", "stopped"))
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             r = client2.get(f"/api/chat/keepgoing/{self.sid}").json()["run"]
             if r["state"] == "stopped" and not r["turnRunning"]:
                 break
             time.sleep(0.05)
-        sessions = client2.get("/api/workspace").json()["chatSessions"]
-        texts = [m["text"] for m in next(s for s in sessions if s["id"] == self.sid)["messages"] if m.get("keepGoing")]
-        self.assertTrue(texts and "Resuming after a pause" in texts[0] and "The brief, as the user gave it" in texts[0])
+        texts = [m["text"] for m in next(s for s in state2.chat_sessions if s["id"] == self.sid)["messages"]
+                 if m.get("keepGoing")]
+        self.assertTrue(any("Resuming after a pause" in t and "The brief, as the user gave it" in t for t in texts), texts)
         keep_going.for_state(state2).stop(self.sid)
 
 
@@ -308,13 +429,9 @@ class PlanCardRunTests(Harness):
                 return result("", [call("generate_image", {"prompt": "loaf of bread"}, "img1")])
             return result("Waiting for you.")
 
-        self.state.runtime = StubModel(script)
+        self.use(script)
         with mock.patch("backend_service.tools.studio.ready_answer", return_value=None):
-            self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={"grant": "manual"})
-            import threading
-
-            sender = threading.Thread(target=self.send, args=("Make a poster.",))
-            sender.start()
+            self.start(grant="manual")
             deadline = time.monotonic() + 10
             plans = []
             while time.monotonic() < deadline and not plans:
@@ -322,11 +439,13 @@ class PlanCardRunTests(Harness):
                 time.sleep(0.05)
             self.assertTrue(plans)
             self.assertEqual(self.status()["phase"], "awaiting_approval")
+            read = self.client.get(self.lead).json()
+            self.assertEqual(len(read["turn"]["plans"]), 1)
+            self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {self.pid: "needsYou"})
             studio_gate.decide(plans[0]["planId"], {"img1": "deny"})
-            sender.join(10)
             run = self.wait_stopped()
         self.assertEqual(run["stopCode"], "plan_declined")
-        self.assertEqual(run["nudges"], 0)
+        self.assertEqual(run["nudges"], 1)
 
 
 if __name__ == "__main__":

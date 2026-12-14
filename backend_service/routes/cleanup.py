@@ -136,6 +136,8 @@ def _session_last_used(session: dict[str, Any]) -> float | None:
 
 
 def _thread_rows(state: Any) -> dict[str, dict[str, Any]]:
+    from backend_service.lead import hidden
+
     rows: dict[str, dict[str, Any]] = {}
     with state._lock:
         sessions = list(state.chat_sessions)
@@ -143,6 +145,8 @@ def _thread_rows(state: Any) -> dict[str, dict[str, Any]]:
         if not isinstance(session, dict) or not session.get("id"):
             continue
         session_id = str(session["id"])
+        if hidden(session_id):
+            continue  # D0230: a lead thread goes with its project, never from the list of chat threads
         try:
             size = len(json.dumps(session, default=str).encode("utf-8"))
         except (TypeError, ValueError):

@@ -209,25 +209,23 @@ def windows_install_refusal(h: Any) -> tuple[str, str, dict[str, Any]]:
 
 
 def studio_staging(h: Any) -> tuple[str, str, dict[str, Any]]:
-    """A Chat turn carries the Storyboard tools only when it is about a film (FU-231): a plain question gets the core
-    Studio tools, a film word in the message or the recent thread, an earlier ``storyboard_*`` call or a Keep going
-    run brings them back. In process (the tool list a turn gets is not visible over HTTP)."""
+    """A project lead's turn always carries the Storyboard tools, held to its own project (D0230): its schema has no
+    action that makes, lists or imports a project, and no undo. In process (the tool list a turn gets is not
+    visible over HTTP)."""
     _repo_root_on_path()
-    from backend_service.tools.studio import STUDIO_TOOL_NAMES, wants_storyboard
+    from backend_service.lead.guard import DROPPED_ACTIONS, LeadGuard
+    from backend_service.tools.studio import STUDIO_TOOL_NAMES, studio_tools
 
     storyboard = [n for n in STUDIO_TOOL_NAMES if n.startswith("storyboard_")]
     if not storyboard:
         return "fail", "no storyboard_* tools in the Studio list", {}
-    cases = {
-        "plain question": (wants_storyboard("What is 12 times 7?", []), False),
-        "film in the message": (wants_storyboard("Make a 30 second film about a lighthouse", []), True),
-        "film earlier in the thread": (wants_storyboard("Make it darker", [{"text": "Plan the storyboard for my trailer"}]), True),
-        "earlier storyboard call": (wants_storyboard("ok", [{"text": "", "toolCalls": [{"name": "storyboard_shot"}]}]), True),
-        "Keep going run": (wants_storyboard("next", [], keep_going=True), True),
-    }
-    wrong = [name for name, (got, want) in cases.items() if got != want]
-    if wrong:
-        return "fail", f"wrong answer for: {wrong}", {}
+    tools = {t.name: t for t in studio_tools(None, guard=LeadGuard("p1", {}))}
+    missing = [n for n in storyboard if n not in tools]
+    if missing:
+        return "fail", f"a lead's turn lacks: {missing}", {}
+    actions = set(tools["storyboard_project"].parameters_schema()["properties"]["action"]["enum"])
+    if actions & DROPPED_ACTIONS:
+        return "fail", f"a lead is offered: {sorted(actions & DROPPED_ACTIONS)}", {}
     return "pass", "", {"storyboardTools": len(storyboard)}
 
 

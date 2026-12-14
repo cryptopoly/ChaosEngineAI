@@ -58,7 +58,7 @@ _PICTURE_TOOLS = frozenset({"generate_image", "generate_video", "storyboard_gene
 def chat_fills_gpu_message(state: Any, name: str, args: dict[str, Any]) -> str | None:
     """Why an image or video cannot run beside the chat model in a plain Studio turn, or None to let it start.
 
-    Only a Keep going run can unload the chat model around a render. Without one, a chat model that fills the card
+    Only a run (the lead carrying on) can unload the chat model around a render here. Without one, a chat model that fills the card
     leaves the render to die with an out-of-memory error, so say what to switch on instead. Deliberately cautious:
     it speaks only when less than half of what the render needs is free, and would be even with every other model
     unloaded. Music checks its own memory.
@@ -83,9 +83,9 @@ def chat_fills_gpu_message(state: Any, name: str, args: dict[str, Any]) -> str |
     model = getattr(state.runtime.loaded_model, "name", None) or "The chat model"
     return (
         f"{model} fills the graphics card: {free:.1f} GB of {total:.0f} GB is free and this render needs about "
-        f"{need:.0f} GB. Nothing is missing and nothing needs downloading. Tell the user to turn on Keep going "
-        "(Settings under the message box), which unloads the chat model while a render runs and loads it again "
-        "afterwards, or to load a smaller chat model. Then end your turn."
+        f"{need:.0f} GB. Nothing is missing and nothing needs downloading. Tell the owner to press Carry on in the "
+        "project, which lets the app unload the chat model while a render runs and load it again afterwards, or "
+        "to load a smaller chat model. Then end your turn."
     )
 
 
@@ -154,6 +154,16 @@ class AppSwap:
             return available_memory_gb(memory.total, memory.available)
         except Exception:  # noqa: BLE001 - unknown memory: Auto does not swap
             return None
+
+    def gate_makes_room(self) -> bool:
+        """The render's own memory gate unloads the chat model when it must (``helpers.chat_room``, hosts without
+        a card of their own): this swap then stays out of it, so one render is never handled by both."""
+        try:
+            from backend_service.helpers.chat_room import for_state
+
+            return bool(for_state(self.state).applies())
+        except Exception:  # noqa: BLE001 - unknown: this swap decides as before
+            return False
 
     def chat_gb(self) -> float | None:
         loaded = self.state.runtime.loaded_model

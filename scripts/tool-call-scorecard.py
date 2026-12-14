@@ -109,14 +109,15 @@ _CALL_MARKS = ("<tool_call>", "<function=", "<|tool_call_start|>", '"arguments"'
 
 
 def studio_tools() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], str]:
-    """Chat's Studio tools in OpenAI form, their schemas by name, and the Studio hint."""
-    from backend_service.tools.studio import STUDIO_HINT, STUDIO_TOOL_NAMES, _bridge, chat_schema
+    """The Studio tools in OpenAI form, their schemas by name, and the lead's system text."""
+    from backend_service.lead import LEAD_TEXT
+    from backend_service.tools.studio import STUDIO_TOOL_NAMES, _bridge, chat_schema
 
     by_name = {tool["name"]: tool for tool in _bridge()[0]}
     schemas = {name: chat_schema(by_name[name]) for name in STUDIO_TOOL_NAMES}
     tools = [{"type": "function", "function": {"name": name, "description": by_name[name]["description"],
                                                 "parameters": schemas[name]}} for name in STUDIO_TOOL_NAMES]
-    return tools, schemas, STUDIO_HINT
+    return tools, schemas, LEAD_TEXT.format(id="p1", width=1280, height=720, fps=24)
 
 
 @dataclass

@@ -153,9 +153,9 @@ class FullCardTests(unittest.TestCase):
                 mock.patch.object(gpu_swap.AppSwap, "chat_gb", return_value=chat):
             return gpu_swap.chat_fills_gpu_message(state, tool, {})
 
-    def test_a_full_card_names_keep_going(self) -> None:
+    def test_a_full_card_names_carry_on(self) -> None:
         text = self.message(free=1.3, chat=33.5)
-        self.assertIn("Keep going", text)
+        self.assertIn("press Carry on in the project", text)  # D0230: the composer has no Keep going any more
         self.assertIn("1.3 GB of 24 GB is free", text)
 
     def test_everything_else_starts(self) -> None:

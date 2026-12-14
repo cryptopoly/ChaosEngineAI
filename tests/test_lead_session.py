@@ -1,0 +1,264 @@
+"""The project lead's rules (D0230), enforced in the backend: one project, the owner's format and models, the
+ready check before Start, the notes on a finished film. Whole runs are in ``test_keep_going_integration.py``."""
+
+import os
+import tempfile
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+from backend_service import lead
+from backend_service.keep_going.nudge import TurnOutcome, asks_owner, owner_refusal
+from backend_service.lead import ready
+from backend_service.lead.guard import LEAD_PROJECT, LeadGuard
+from backend_service.lead.service import card_word
+from backend_service.tools.studio import studio_tools
+from backend_service.tools.studio_gate import StudioGate
+from tests.lead_helpers import make_project
+
+APP = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=None)))
+MODELS = {"image": ["org/stills", "org/final"], "video": ["org/clips"]}
+
+
+def guard(pid="p1"):
+    return LeadGuard(pid, lambda kind: MODELS[kind])
+
+
+class ThreadIdTests(unittest.TestCase):
+    def test_the_id_is_the_binding(self):
+        self.assertEqual(lead.session_id_for("abc123"), "lead-abc123")
+        self.assertEqual(lead.project_id_of("lead-abc123"), "abc123")
+        for other in ("abc123", "", None, "lead-", "lead-../x", "archive-lead-abc-1", "Lead-abc"):
+            self.assertIsNone(lead.project_id_of(other), other)
+
+    def test_lead_and_archived_threads_are_never_listed(self):
+        rows = [{"id": "c1"}, {"id": "lead-p1"}, {"id": "archive-lead-p1-170"}, {"id": "c2"}]
+        self.assertEqual([s["id"] for s in lead.visible(rows)], ["c1", "c2"])
+
+
+class GuardTests(unittest.TestCase):
+    def test_a_lead_is_not_offered_what_it_may_not_do(self):
+        tools = {t.name: t for t in studio_tools(APP, guard=guard())}
+        actions = tools["storyboard_project"].parameters_schema()["properties"]["action"]["enum"]
+        for dropped in ("create", "list", "import", "undo", "redo"):
+            self.assertNotIn(dropped, actions)
+        self.assertIn("edit", actions)
+
+    def test_making_or_reading_another_project_is_refused(self):
+        g = guard()
+        for action in ("create", "import", "list"):
+            self.assertIn("You lead one project, id p1", g.check("storyboard_project", {"action": action}).text)
+        refusal = g.check("storyboard_shot", {"action": "add", "project_id": "p2", "revision": 1})
+        self.assertIn("Project 'p2' is not yours", refusal.text)
+        self.assertIsNone(refusal.owner)
+        self.assertIsNone(g.check("storyboard_shot", {"action": "add", "project_id": "p1", "revision": 1}))
+
+    def test_undo_is_the_owners(self):
+        self.assertIsNotNone(guard().check("storyboard_project", {"action": "undo", "project_id": "p1"}))
+
+    def test_format_and_model_edits_are_refused_for_the_owner(self):
+        g = guard()
+        cases = [
+            {"size": "1080p"}, {"aspect": "9:16"}, {"fps": 30}, {"image_model": "x"}, {"video_model": "x"},
+            {"upscale": True}, {"fields": {"defaults": {"width": 640}}}, {"fields": {"defaults": {"videoModel": "x"}}},
+            {"fields": {"defaults": {"finalImageModel": "x"}}}, {"fields": {"export": {"upscaleMethod": "quality"}}},
+        ]
+        for extra in cases:
+            refusal = g.check("storyboard_project", {"action": "edit", "project_id": "p1", "revision": 1, **extra})
+            self.assertIsNotNone(refusal, extra)
+            self.assertEqual(refusal.owner, "format", extra)
+            self.assertIn("in one sentence and stop", refusal.text)
+        fine = {"action": "edit", "project_id": "p1", "revision": 1, "name": "New name",
+                "fields": {"defaults": {"voice": "af_heart"}, "plan": {"logline": "x"}}}
+        self.assertIsNone(g.check("storyboard_project", fine))
+
+    def test_a_single_render_gets_the_projects_model_and_no_other(self):
+        g = guard()
+        self.assertEqual(g.pin("generate_image", {"prompt": "x"})["model"], "org/stills")
+        self.assertEqual(g.pin("generate_video", {"prompt": "x"})["model"], "org/clips")
+        self.assertEqual(g.pin("speak", {"text": "x"}), {"text": "x"})
+        self.assertIsNone(g.check("generate_image", {"prompt": "x", "model": "org/final"}))
+        refusal = g.check("generate_video", {"prompt": "x", "model": "org/faster"})
+        self.assertEqual(refusal.owner, "model")
+        self.assertIn("org/clips", refusal.text)
+
+    def test_the_tool_refuses_before_it_runs_and_marks_the_owners_decision(self):
+        ran = []
+        with mock.patch.dict("backend_service.mcp_bridge.tools.HANDLERS",
+                             {"storyboard_project": lambda ctx, args: ran.append(args) or {}}):
+            tools = {t.name: t for t in studio_tools(APP, guard=guard())}
+            out = tools["storyboard_project"].execute_structured(action="edit", project_id="p1", revision=1, fps=30)
+        self.assertEqual(ran, [])
+        self.assertEqual(out.data["ownerOnly"], "format")
+        self.assertTrue(out.text.startswith("Error:"))
+
+    def test_a_refused_call_never_reaches_a_plan_card(self):
+        events = []
+        gate = StudioGate("lead-p1", guard=guard())
+        calls = [{"id": "c1", "function": {"name": "generate_video", "arguments": '{"prompt": "x", "model": "org/other"}'}}]
+        review = gate.review(calls)
+        try:
+            while True:
+                events.append(next(review))
+        except StopIteration as stop:
+            answers = stop.value
+        self.assertFalse([e for e in events if "studioPlan" in e])
+        self.assertEqual(answers["c1"].data["ownerOnly"], "model")
+
+    def test_the_handler_knows_which_lead_is_calling(self):
+        seen = []
+        with mock.patch.dict("backend_service.mcp_bridge.tools.HANDLERS",
+                             {"generate_image": lambda ctx, args: seen.append((LEAD_PROJECT.get(), args["model"])) or {"jobId": "job-1"}}), \
+                mock.patch("backend_service.tools.studio.ready_answer", return_value=None):
+            tools = {t.name: t for t in studio_tools(APP, guard=guard())}
+            out = tools["generate_image"].execute_structured(prompt="a rose")
+        self.assertEqual(seen, [("p1", "org/stills")], out.text)
+        self.assertIsNone(LEAD_PROJECT.get())
+
+
+class OutcomeTests(unittest.TestCase):
+    def outcome(self, text="", calls=None, **over):
+        return TurnOutcome("lead-p1", assistant={"text": text, "toolCalls": calls or []}, **over)
+
+    def test_a_question_at_the_end_is_for_the_owner(self):
+        self.assertEqual(asks_owner(self.outcome("I made the board. Should the title be blue or red?")),
+                         "Should the title be blue or red?")
+        self.assertIsNone(asks_owner(self.outcome("Is it done? Yes. I made the board.")))
+        self.assertIsNone(asks_owner(self.outcome("")))
+
+    def test_a_refusal_the_lead_stopped_on_is_the_owners_decision(self):
+        refused = {"name": "storyboard_project", "result": "Error: no", "data": {"error": "no", "ownerOnly": "format"}}
+        fine = {"name": "storyboard_project", "result": "{}", "data": {"ok": True}}
+        self.assertEqual(owner_refusal(self.outcome("stopped", [fine, refused]))[0], "format")
+        self.assertIsNone(owner_refusal(self.outcome("went on", [refused, fine])))
+        self.assertIsNone(owner_refusal(self.outcome("fine", [fine])))
+
+
+class CardWordTests(unittest.TestCase):
+    def word(self, **over):
+        return card_word({"state": "stopped", "stopCode": None, "pendingPlans": 0, **over})
+
+    def test_words(self):
+        self.assertIsNone(card_word(None))
+        self.assertEqual(self.word(state="running"), "working")
+        self.assertEqual(self.word(state="waiting"), "working")
+        self.assertEqual(self.word(state="running", pendingPlans=1), "needsYou")
+        self.assertEqual(self.word(stopCode="asked_owner"), "needsYou")
+        self.assertEqual(self.word(stopCode="needs_owner"), "needsYou")
+        self.assertEqual(self.word(stopCode="user_stopped"), "paused")
+        self.assertEqual(self.word(stopCode="app_restart"), "paused")
+        self.assertIsNone(self.word(stopCode="complete"))
+
+
+class ReadyTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        env = mock.patch.dict(os.environ, {"CHAOSENGINE_STORYBOARDS_DIR": self.tmp.name})
+        env.start()
+        self.addCleanup(env.stop)
+        self.project = make_project("Film")
+        self.variants = {
+            "image": {"id": "org/stills", "name": "Stills"},
+            "video": {"id": "org/clips", "name": "Clips"},
+        }
+        self.slots = 2
+        self.need = 10.0
+        self.music = {"id": "m", "name": "Songs"}
+        patches = [
+            mock.patch("backend_service.routes.storyboard._project_variant",
+                       lambda request, kind, model: (self.variants.get(kind), None)),
+            mock.patch("backend_service.routes.storyboard._final_model", lambda request, project: None),
+            mock.patch("backend_service.storyboard.style.picture_slots", lambda variant: self.slots),
+            mock.patch("backend_service.helpers.render_need.video_render_size", lambda v, w, h, f: (w, h, f)),
+            mock.patch("backend_service.helpers.render_need.video_need_gb",
+                       lambda v, w, h, f: self.need * (w * h) / (1280 * 720)),
+            mock.patch("backend_service.lead.ready.room_gb", lambda state: 24.0),
+            mock.patch("backend_service.mcp_bridge.models.default_model", lambda state, kind: self.music),
+            mock.patch("backend_service.mcp_bridge.models.installed_models",
+                       lambda state, kind: [{"id": "org/looks", "name": "Looks"}]),
+        ]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def check(self):
+        return ready.check(APP, self.project)
+
+    def line(self, out, line_id):
+        return next(row for row in out["lines"] if row["id"] == line_id)
+
+    def test_all_clear(self):
+        out = self.check()
+        self.assertTrue(out["canStart"])
+        self.assertEqual([row["level"] for row in out["lines"]], ["ok", "ok", "ok"])
+        self.assertEqual(self.line(out, "pictures")["code"], "keeps-look")
+        self.assertEqual(out["resolutions"]["720p"]["level"], "safe")
+        self.assertEqual(out["resolutions"]["1080p"]["level"], "tight")  # 22.5 of 24 GB
+        self.assertEqual(out["resolutions"]["2160p"]["level"], "wontfit")
+
+    def test_a_pictures_model_that_ignores_cast_pictures_is_said_before_start(self):
+        self.slots = 0
+        out = self.check()
+        row = self.line(out, "pictures")
+        self.assertEqual((row["level"], row["code"]), ("warn", "words-only"))
+        self.assertTrue(out["canStart"])
+        self.assertEqual(out["lookModels"], [])  # the patched picker says no installed model keeps the look
+        self.slots = 2
+
+    def test_no_models_stops(self):
+        self.variants = {}
+        self.music = None
+        out = self.check()
+        self.assertFalse(out["canStart"])
+        self.assertEqual({row["id"]: row["level"] for row in out["lines"]},
+                         {"pictures": "stop", "clips": "stop", "music": "warn"})
+
+    def test_a_size_that_does_not_fit_stops_and_names_one_that_does(self):
+        self.need = 30.0
+        out = self.check()
+        row = self.line(out, "clips")
+        self.assertEqual((row["level"], row["code"]), ("stop", "wontfit"))
+        self.assertEqual(row["fitsAt"], "480p")
+        self.assertFalse(out["canStart"])
+
+    def test_start_names_the_models_so_none_stays_automatic(self):
+        self.assertEqual(ready.pin_models(APP, self.project),
+                         {"imageModel": "org/stills", "finalImageModel": "org/stills", "videoModel": "org/clips"})
+
+    def test_notes_say_what_fell_short(self):
+        from backend_service.storyboard.models import BatchRecord, BatchResult, Shot, Take
+
+        shots = [Shot(id=f"s{n}", order=n, takes=[Take(id=f"t{n}", settings={"castNote": "words"} if n == 1 else {})],
+                      activeTake=f"t{n}") for n in (1, 2, 3)]
+        results = [BatchResult(shotId="s2", kind="clip", state="failed"), BatchResult(shotId="s2", kind="clip", state="done"),
+                   BatchResult(shotId="s3", kind="clip", state="failed")]
+        project = self.project.model_copy(update={"shots": shots, "batches": [BatchRecord(id="b1", what="clip", results=results)]})
+        notes = ready.notes(project)
+        self.assertIn({"code": "cast-words", "shots": 1}, notes)
+        self.assertIn({"code": "tries", "shot": 2, "tries": 2}, notes)
+        self.assertIn({"code": "failed", "shots": [3]}, notes)
+        self.assertEqual(ready.notes(self.project), [])
+
+
+class DraftModelTests(unittest.TestCase):
+    def test_a_leads_drafts_keep_the_projects_model(self):
+        from backend_service.routes import storyboard
+
+        project = SimpleNamespace(id="p1", defaults=SimpleNamespace(imageModel="org/fast"))
+        own = {"id": "org/stills"}
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+        fast = mock.patch("backend_service.mcp_bridge.models.default_model", return_value={"id": "org/fast"})
+        with fast as picker:
+            token = LEAD_PROJECT.set("p1")
+            try:
+                self.assertEqual(storyboard._draft_variant(request, project, own), own)
+            finally:
+                LEAD_PROJECT.reset(token)
+            self.assertFalse(picker.called)  # the lead: the faster model is not even looked for
+            storyboard._draft_variant(request, project, own)
+            self.assertTrue(picker.called)  # the owner's own batch may still take it
+
+
+if __name__ == "__main__":
+    unittest.main()

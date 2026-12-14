@@ -1,0 +1,117 @@
+"""What a lead's tool calls may not do (D0230): the format and the models are the owner's.
+
+``LeadGuard`` is asked before a Studio tool runs in a lead thread, and before a render is put on a plan card. It
+refuses: another project (made, listed, imported or named), a change to the film's size, shape, frame rate, models
+or export size, Undo and Redo (they could take back an edit the owner made), and a single render with a model
+that is not the project's. ``pin`` fills in the project's model where a render names none, so "the fastest
+installed" is never picked behind the owner's back. Each refusal tells the model to say what does not fit and
+stop; ``owner`` on a refusal ("format" or "model") is what pauses the run with a question for the owner.
+"""
+
+from __future__ import annotations
+
+import contextvars
+from dataclasses import dataclass
+from typing import Any, Callable
+
+# The project a lead's tool call is running for, read where a batch picks its models (``routes.storyboard``).
+LEAD_PROJECT: contextvars.ContextVar[str | None] = contextvars.ContextVar("lead_project", default=None)
+
+SAY_AND_STOP = "Say what does not fit in one sentence and stop: the owner decides."
+ONE_PROJECT = "You lead one project, id {pid}. {what} Work on project {pid} only."
+FORMAT_REFUSED = ("The film's size, shape, frame rate and models are the owner's and you may not change them "
+                  "({what}). " + SAY_AND_STOP)
+MODEL_REFUSED = ("This film is made with {own}, the owner's choice, so '{asked}' cannot be used. Leave model out "
+                 "or use {own}. If {own} does not fit, " + SAY_AND_STOP[0].lower() + SAY_AND_STOP[1:])
+UNDO_REFUSED = "Undo and Redo are the owner's. Make the edit you want with storyboard_project edit or storyboard_shot."
+
+# storyboard_project actions a lead never gets (on top of the ones no chat gets).
+DROPPED_ACTIONS = frozenset({"create", "list", "import", "undo", "redo"})
+# Top-level storyboard_project arguments that set the format or a model.
+_FORMAT_ARGS = ("size", "aspect", "shape", "resolution", "fps", "image_model", "video_model", "upscale", "upscale_method")
+# fields.defaults keys that are the format or a model (voice is not).
+_FORMAT_DEFAULTS = frozenset({"width", "height", "fps", "imageModel", "finalImageModel", "videoModel", "exportPreset",
+                              "resolution", "aspect", "shape"})
+_FORMAT_EXPORT = frozenset({"upscale", "upscaleMethod"})
+_RENDER_KIND = {"generate_image": "image", "generate_video": "video"}
+
+
+@dataclass
+class Refusal:
+    text: str
+    owner: str | None = None  # "format" or "model": the run pauses and the app asks the owner
+
+
+class LeadGuard:
+    """The rules for one lead thread. ``models(kind)`` gives the ids the project renders with (image: the stills
+    model and the final-pass one; video: the clips model), resolved by the same picker a batch uses."""
+
+    def __init__(self, project_id: str, models: Callable[[str], list[str]] | None = None) -> None:
+        self.project_id = project_id
+        self._models = models or (lambda kind: [])
+
+    def pin(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        """``args`` with the project's model named when a single render leaves it out."""
+        kind = _RENDER_KIND.get(name)
+        if kind is None or args.get("model"):
+            return args
+        own = self._models(kind)
+        return {**args, "model": own[0]} if own else args
+
+    def check(self, name: str, args: dict[str, Any]) -> Refusal | None:
+        pid = self.project_id
+        if name.startswith("storyboard_"):
+            action = str(args.get("action") or "")
+            if name == "storyboard_project" and action in ("create", "import"):
+                return Refusal(ONE_PROJECT.format(pid=pid, what="The project exists, so do not make another."))
+            if name == "storyboard_project" and action == "list":
+                return Refusal(ONE_PROJECT.format(pid=pid, what="Other projects are not yours to read."))
+            if name == "storyboard_project" and action in ("undo", "redo"):
+                return Refusal(UNDO_REFUSED)
+            asked = args.get("project_id")
+            if asked is not None and str(asked) != pid:
+                return Refusal(ONE_PROJECT.format(pid=pid, what=f"Project '{str(asked)[:70]}' is not yours."))
+            if name == "storyboard_project" and action == "edit":
+                changed = _format_changes(args)
+                if changed:
+                    return Refusal(FORMAT_REFUSED.format(what=", ".join(changed)), owner="format")
+            return None
+        kind = _RENDER_KIND.get(name)
+        if kind is not None and args.get("model"):
+            own = self._models(kind)
+            if own and str(args["model"]) not in own:
+                return Refusal(MODEL_REFUSED.format(own=own[0], asked=str(args["model"])[:80]), owner="model")
+        return None
+
+
+def _format_changes(args: dict[str, Any]) -> list[str]:
+    """The format and model settings a storyboard_project edit tries to set, by the name the model used."""
+    changed = [key for key in _FORMAT_ARGS if args.get(key) is not None]
+    fields = args.get("fields") if isinstance(args.get("fields"), dict) else {}
+    defaults = fields.get("defaults") if isinstance(fields.get("defaults"), dict) else {}
+    changed += [f"defaults.{key}" for key in defaults if key in _FORMAT_DEFAULTS]
+    export = fields.get("export") if isinstance(fields.get("export"), dict) else {}
+    changed += [f"export.{key}" for key in export if key in _FORMAT_EXPORT]
+    return changed
+
+
+def project_models(app_request: Any, project_id: str) -> Callable[[str], list[str]]:
+    """``models(kind)`` for a project: the ids its batches render with now, read fresh on every call."""
+
+    def models(kind: str) -> list[str]:
+        from backend_service.routes.storyboard import _final_model, _project_variant, get_store
+
+        try:
+            project = get_store().load(project_id)
+        except Exception:  # noqa: BLE001 - a project that cannot be read pins nothing; the tool reports it
+            return []
+        d = project.defaults
+        asked = [d.imageModel, _final_model(app_request, project)] if kind == "image" else [d.videoModel]
+        out: list[str] = []
+        for model in asked[:1] + [m for m in asked[1:] if m]:
+            variant = _project_variant(app_request, kind, model)[0]
+            if variant is not None and str(variant["id"]) not in out:
+                out.append(str(variant["id"]))
+        return out
+
+    return models

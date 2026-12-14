@@ -324,8 +324,11 @@ class ChatTurnTests(unittest.TestCase):
     def tearDown(self):
         self.tempdir.cleanup()
 
-    def stream(self, **body):
-        response = self.client.post("/api/chat/generate/stream", json={"sessionId": self.session["id"], "prompt": "go", **body})
+    def stream(self, lead=False, **body):
+        from tests.lead_helpers import lead_session
+
+        sid = self.lead_id = lead_session(self)["id"] if lead else self.session["id"]
+        response = self.client.post("/api/chat/generate/stream", json={"sessionId": sid, "prompt": "go", **body})
         return [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
 
     def test_new_messages_are_stamped_and_old_sessions_load_unchanged(self):
@@ -367,7 +370,11 @@ class ChatTurnTests(unittest.TestCase):
         self.runtime.generate = generate
         with mock.patch.dict(HANDLERS, {"generate_image": fake_image}), \
                 mock.patch("backend_service.agent._PROGRESS_SECONDS", 0.1):
-            events = self.stream(studioTools=True, studioAutoApprove=True)
+            from tests.test_chat_studio_tools import answer_when_pending
+
+            clicker, _seen = answer_when_pending(lambda plan: {"c1": "approve"})  # the owner approves the render
+            events = self.stream(lead=True)
+            clicker.join()
         progress = [e["toolCallProgress"] for e in events if "toolCallProgress" in e]
         self.assertTrue(progress)
         self.assertEqual(progress[0]["name"], "wait_for_job")
@@ -385,13 +392,13 @@ class ChatTurnTests(unittest.TestCase):
         done = {}
 
         def run():
-            done["events"] = self.stream(studioTools=True)
+            done["events"] = self.stream(lead=True)
 
         thread = threading.Thread(target=run, daemon=True)
         thread.start()
         time.sleep(1.0)
         started = time.monotonic()
-        self.client.post(f"/api/chat/generate/{self.session['id']}/cancel")
+        self.client.post(f"/api/chat/generate/{self.lead_id}/cancel")
         thread.join(8)
         release.set()
         self.assertFalse(thread.is_alive(), "the stream must end after Stop")

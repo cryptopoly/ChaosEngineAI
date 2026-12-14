@@ -51,9 +51,22 @@ STOP_CODES: dict[str, str] = {
     "studio_off": "Studio tools were turned off.",
     "gpu_reload_failed": "The chat model could not be loaded again after a render: {detail}",
     "job_stalled": "A job has made no progress for {minutes} minutes: {detail}",
+    # D0230, a project lead's run: it asked the owner something, or a call needed the owner's decision.
+    "asked_owner": "The lead has a question for you: {detail}",
+    "needs_owner": "The lead needs a decision from you: {detail}",
 }
 # Stops a Resume can pick up from (the others need a new brief or a new chat).
 RESUMABLE = frozenset(STOP_CODES) - {"complete", "complete_no_project", "user_message", "context_full", "studio_off"}
+# A project lead's run also goes on after the owner's own message (D0230: Carry on hands the film back).
+LEAD_RESUMABLE = RESUMABLE | {"user_message"}
+
+
+def can_resume(run: "Run") -> bool:
+    """A stopped run the app can pick up again. Only a project lead's run is ever resumed (D0230): a run an older
+    version left on a chat thread stays stopped."""
+    from backend_service.lead import is_lead
+
+    return run.state == "stopped" and is_lead(run.session_id) and run.stop_code in LEAD_RESUMABLE
 
 
 class TurnStartError(Exception):
@@ -127,6 +140,7 @@ class Run:
     stall: list[str] = field(default_factory=list)  # why each turn without progress made none (FU-198)
     stall_minutes: int = DEFAULT_STALL_MINUTES  # FU-207: no progress on a waited job this long stops the run
     waiting_on: dict[str, Any] | None = None  # the job a turn or the run waits on: jobId, label, since
+    kept_grant: Grant | None = None  # the grant of a run that stopped to ask the owner; their answer carries it on
 
     _SAVED = ("id", "session_id", "state", "cap", "goal", "project_id", "nudges", "started_at", "updated_at",
               "stop_code", "stop_reason", "stop_detail", "stopped_at", "template", "snapshot", "no_progress",
@@ -197,7 +211,7 @@ def _gpu_mode(value: str) -> str:
 
 # Request fields a nudge does not copy from the brief's turn: the text, images, one-off overrides and the
 # approval flag (the run's grant decides that).
-_NOT_COPIED = {"prompt", "images", "studioAutoApprove", "oneTurnOverride", "voiceTurn", "title"}
+_NOT_COPIED = {"prompt", "images", "oneTurnOverride", "voiceTurn", "title"}
 
 
 def _template(fields: dict[str, Any]) -> dict[str, Any]:

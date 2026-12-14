@@ -15,7 +15,7 @@ from backend_service.keep_going.nudge import TurnOutcome
 from backend_service.keep_going.project_state import FilmState
 from backend_service.keep_going.run import TurnStartError
 
-SID = "chat-1"
+SID = "lead-p1"
 
 
 class FakeHooks:
@@ -113,7 +113,7 @@ class Base(unittest.TestCase):
 
     def begin(self, cap=20, grant="manual", hours=6, brief="Make a 2 minute ad film with music."):
         self.ctrl.start(SID, cap=cap, grant_mode=grant, hours=hours, app_request=object())
-        return self.ctrl.on_user_turn(SID, {"studioTools": True, "maxTokens": 4096, "prompt": brief}, brief, object())
+        return self.ctrl.on_user_turn(SID, {"maxTokens": 4096, "prompt": brief}, brief, object())
 
     def finish(self, text="", calls=None, plans=None, **kw):
         run = self.ctrl.get(SID)
@@ -163,7 +163,7 @@ class StartAndNudgeTests(Base):
 
     def test_a_non_studio_message_does_not_become_the_brief(self):
         self.ctrl.start(SID, app_request=object())
-        self.ctrl.on_user_turn(SID, {"studioTools": False}, "hello", object())
+        self.ctrl.on_user_turn(SID, {}, "hello", object(), plain=True)
         self.assertEqual(self.state().state, "armed")
 
     def test_cap_is_clamped(self):
@@ -347,7 +347,7 @@ class StopConditionTests(Base):
         self.begin()
         self.finish()
         nudge_abort = self.hooks.turns[0].abort
-        self.assertIsNone(self.ctrl.on_user_turn(SID, {"studioTools": True}, "actually make it blue", object()))
+        self.assertIsNone(self.ctrl.on_user_turn(SID, {}, "actually make it blue", object()))
         self.stopped("user_message")
         self.assertTrue(nudge_abort.is_set())  # the nudge turn ends through its abort event
         self.assertEqual(self.hooks.cancelled, [])  # not the chat flag: the user's own turn clears that
@@ -383,7 +383,7 @@ class StopConditionTests(Base):
         self.begin()
 
         def user_types(run):
-            self.ctrl.on_user_turn(SID, {"studioTools": True}, "stop that", object())
+            self.ctrl.on_user_turn(SID, {}, "stop that", object())
             self.hooks.start_error = TurnStartError("user_message", "")
 
         self.hooks.on_start = user_types
@@ -514,7 +514,10 @@ class PersistenceTests(Base):
         again = self.ctrl.resume(SID, app_request=object())
         self.assertIs(first, again)
         self.assertEqual(len(self.hooks.turns), 1)
-        self.ctrl.on_user_turn(SID, {"studioTools": True}, "new idea", object())
+        self.ctrl.on_user_turn(SID, {}, "new idea", object())
+        self.assertEqual(self.ctrl.get(SID).stop_code, "user_message")
+        self.assertTrue(self.ctrl.status(SID)["resumable"])  # D0230: Carry on hands the film back to the lead
+        self.ctrl._runs[SID].stop_code = "context_full"
         with self.assertRaises(ValueError):
             self.ctrl.resume(SID, app_request=object())
         with self.assertRaises(LookupError):

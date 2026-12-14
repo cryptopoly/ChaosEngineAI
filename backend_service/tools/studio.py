@@ -1,19 +1,20 @@
-"""Studio tools for Chat (D-60): the agent bridge's studio tools, offered to the chat model in process.
+"""Studio tools for the project lead (D-60, D0230): the agent bridge's studio tools, offered to the chat model in
+process.
 
-When the Chat composer's Studio switch is on, ``studio_registry`` returns a registry with the usual chat
+In a project's lead thread ``studio_registry`` returns a registry with the usual chat
 tools plus a chosen subset of the bridge's tools (images, video, speech, music, sounds, Storyboard, the
 job tools). Each call runs the bridge's own handler with a chat context: the scopes are fixed to
 ``read`` and ``generate`` (no ``files``, no ``download``, no ``clone``), jobs go on the same job store and
 heavy-job queue with owner ``chat``, and results are trimmed (paths and short summaries, no base64, no
 download links) so small models keep their context. Renders need the user's approval first; that gate
-lives in ``studio_gate`` and runs in the agent loop, not here.
+lives in ``studio_gate`` and runs in the agent loop, not here. A lead's calls are held to its own project, its
+format and its models by ``lead.guard.LeadGuard``. A plain chat thread never gets these tools.
 """
 
 from __future__ import annotations
 
 import copy
 import json
-import re
 import threading
 from typing import Any, Callable
 
@@ -89,33 +90,24 @@ _ID_CHARS = 64
 _FIRST_KEYS = ("error", "next", "jobId", "state", "projectId", "revision", "shotId", "clipId", "refId", "batchId",
                "path", "file", "ids", "warning", "output")
 
-STUDIO_HINT = (
-    "Studio tools are on. You can make images (generate_image), video clips (generate_video), speech "
-    "(speak, with voice, style and pitch), music (make_music), sound effects (make_sound) and short films "
-    "(storyboard_* tools) with the models installed on this computer. Work like this: 1) say the plan in a "
-    "short list (what, prompt, model, size); 2) call list_models first when you need a model id; 3) put "
-    "every render call of the plan in one reply, the user approves the plan in the app before anything "
-    "renders; 4) call wait_for_job once for each job id: it waits until the job is done (a film can take "
-    "30 minutes), then summarise; jobs run one at a time. If a call "
-    "comes back 'declined', do not call it again: ask what to change. Never claim a file exists before "
-    "wait_for_job says done. A line like [Attached song \"name\": upload:id] is the user's own song: use "
-    "storyboard_song attach with path set to upload:id, then cut_plan."
-)
-
-
 def _bridge() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     from backend_service.mcp_bridge.tools import HANDLERS, TOOLS
 
     return TOOLS, HANDLERS
 
 
-def chat_schema(tool: dict[str, Any]) -> dict[str, Any]:
-    """The bridge schema with Chat's dropped actions and arguments removed."""
+def chat_schema(tool: dict[str, Any], lead: bool = False) -> dict[str, Any]:
+    """The bridge schema with Chat's dropped actions and arguments removed; a lead also loses the actions that
+    make, list or import a project and Undo / Redo (``lead.guard``)."""
     schema = copy.deepcopy(tool["inputSchema"])
     props = schema.get("properties", {})
     for arg in _DROPPED_ARGS.get(tool["name"], ()):
         props.pop(arg, None)
-    dropped = _DROPPED_ACTIONS.get(tool["name"])
+    dropped = set(_DROPPED_ACTIONS.get(tool["name"], ()))
+    if lead and tool["name"] == "storyboard_project":
+        from backend_service.lead.guard import DROPPED_ACTIONS
+
+        dropped |= DROPPED_ACTIONS
     if dropped and "action" in props:
         props["action"]["enum"] = [a for a in props["action"]["enum"] if a not in dropped]
     return schema
@@ -236,6 +228,18 @@ def precheck(name: str, args: dict[str, Any], *, check_revision: bool = True) ->
     return None
 
 
+def guard_answer(guard: Any, name: str, args: dict[str, Any]) -> StructuredToolOutput | None:
+    """The refusal for a call a lead may not make (``lead.guard``), or None. ``ownerOnly`` on it ("format" or
+    "model") pauses the lead's run with a question for the owner."""
+    refusal = guard.check(name, args) if guard is not None else None
+    if refusal is None:
+        return None
+    data: dict[str, Any] = {"tool": name, "error": refusal.text}
+    if refusal.owner:
+        data["ownerOnly"] = refusal.owner
+    return StructuredToolOutput(text=f"Error: {refusal.text}", render_as="studio", data=data)
+
+
 def ready_answer(name: str, args: dict[str, Any], *, check_revision: bool = True) -> StructuredToolOutput | None:
     """The answer for a render call that needs no plan card: the reason it cannot run, or the job already making
     exactly this storyboard render. None when the call needs the user's approval."""
@@ -319,8 +323,10 @@ class StudioTool(BaseTool):
     def __init__(self, tool: dict[str, Any], handler: Any, app_request: Any,
                  is_cancelled: Callable[[], bool] | None = None, revisions: TurnRevisions | None = None,
                  defer: Callable[[str, dict[str, Any]], StructuredToolOutput | None] | None = None,
-                 watch: Any = None, tier: Any = "standard") -> None:
+                 watch: Any = None, tier: Any = "standard", guard: Any = None) -> None:
         self._tool = tool
+        # The project lead's rules (D0230, ``lead.guard.LeadGuard``): one project, the owner's format and models.
+        self._guard = guard
         # The chat's quality tier (FU-241): a single image or clip never runs above it.
         self._tier = tier
         # Keep going's stall guard (FU-207, ``keep_going.stall.TurnWatch``): ends a wait on a job without progress.
@@ -332,7 +338,7 @@ class StudioTool(BaseTool):
         self._is_cancelled = is_cancelled or (lambda: False)
         self._handler = handler
         self._request = app_request
-        self._schema = chat_schema(tool)
+        self._schema = chat_schema(tool, lead=guard is not None)
 
     @property
     def name(self) -> str:
@@ -442,6 +448,11 @@ class StudioTool(BaseTool):
         args = dict(kwargs)
         if self.name == "wait_for_job":
             args.pop("timeout_seconds", None)  # Chat always waits for the job (up to the cap)
+        if self._guard is not None:
+            args = self._guard.pin(self.name, args)
+            refusal = guard_answer(self._guard, self.name, args)
+            if refusal is not None:  # before the schema check: the reason, not "action must be one of"
+                return refusal
         problem = validate(self._schema, args)
         if problem:
             return self._error(f"Invalid input for {self.name}: {problem}.")
@@ -467,7 +478,10 @@ class StudioTool(BaseTool):
         full = self._gpu_full(args)
         if full:
             return self._error(full)
+        from backend_service.lead.guard import LEAD_PROJECT
+
         token = CURRENT_OWNER.set(CHAT_OWNER)
+        lead_token = LEAD_PROJECT.set(self._guard.project_id if self._guard is not None else None)
         try:
             if needs_approval(self.name, args):
                 STORE.check_capacity()
@@ -490,6 +504,7 @@ class StudioTool(BaseTool):
         except Exception as exc:  # noqa: BLE001 - a tool bug is a readable answer, never a dead chat
             return self._error(f"{self.name} failed: {type(exc).__name__}: {exc}")
         finally:
+            LEAD_PROJECT.reset(lead_token)
             CURRENT_OWNER.reset(token)
         if tier_notes and isinstance(payload, dict):
             payload = {**payload, "qualityNotes": tier_notes}
@@ -549,52 +564,28 @@ def _job_row(job: Any) -> dict[str, Any]:
     return row
 
 
-_FILM_WORDS = re.compile(
-    r"\b(film|films|movie|storyboard|shot|shots|scene|scenes|trailer|project|clip|clips|montage|sequence|"
-    r"episode|caption|captions|subtitle|subtitles|song|lyrics|narration|soundtrack|"
-    # An ad or a piece with music or a voice-over is a multi-part project; so is anything with a stated length
-    # ("a 12 second ad"). A plain "make a video of ..." is one clip and does not need the Storyboard tools.
-    r"ad|ads|advert|adverts|advertisement|commercial|music|jingle|voiceover|voice-over|narrate|narrated)\b"
-    r"|\b\d+\s*(?:s|sec|secs|second|seconds|min|mins|minute|minutes)\b", re.IGNORECASE)
-
-
-def wants_storyboard(prompt: str, messages: list[dict[str, Any]] | None, *, keep_going: bool = False) -> bool:
-    """Whether this turn needs the seven Storyboard tools (7,814 of the 14,708 characters of the tool list, FU-231).
-
-    Yes for a Keep going run, when the user's message or one of the last six messages talks about a film, or when an
-    earlier reply already called a ``storyboard_*`` tool. Otherwise the model sees the core Studio tools only: a
-    shorter prompt is faster on a local model, and the next film word brings the Storyboard tools back.
-    """
-    if keep_going or _FILM_WORDS.search(prompt or ""):
-        return True
-    for message in (messages or [])[-6:]:
-        if _FILM_WORDS.search(str(message.get("text") or "")):
-            return True
-    return any(
-        str(call.get("name") or "").startswith("storyboard_")
-        for message in (messages or []) for call in (message.get("toolCalls") or []) if isinstance(call, dict))
-
-
 def studio_tools(app_request: Any, is_cancelled: Callable[[], bool] | None = None,
                  defer: Callable[[str, dict[str, Any]], StructuredToolOutput | None] | None = None,
-                 watch: Any = None, storyboard: bool = True, tier: str = "standard") -> list[StudioTool]:
+                 watch: Any = None, storyboard: bool = True, tier: str = "standard",
+                 guard: Any = None) -> list[StudioTool]:
     tools, handlers = _bridge()
     by_name = {t["name"]: t for t in tools}
     revisions = TurnRevisions()  # one per chat turn, shared by its storyboard tools
-    return [StudioTool(by_name[n], handlers[n], app_request, is_cancelled, revisions, defer, watch, tier)
+    return [StudioTool(by_name[n], handlers[n], app_request, is_cancelled, revisions, defer, watch, tier, guard)
             for n in STUDIO_TOOL_NAMES if n in by_name and n in handlers and (storyboard or not n.startswith("storyboard_"))]
 
 
 def studio_registry(app_request: Any, base: ToolRegistry, available: list[str] | None,
                     is_cancelled: Callable[[], bool] | None = None,
                     defer: Callable[[str, dict[str, Any]], StructuredToolOutput | None] | None = None,
-                    watch: Any = None, storyboard: bool = True, tier: str = "standard") -> ToolRegistry:
-    """The chat tools (``available`` of ``base``, all when None) plus the studio tools (the Storyboard ones only
-    when ``storyboard``, see ``wants_storyboard``)."""
+                    watch: Any = None, storyboard: bool = True, tier: str = "standard",
+                    guard: Any = None) -> ToolRegistry:
+    """The chat tools (``available`` of ``base``, all when None) plus the studio tools (without the Storyboard
+    ones when ``storyboard`` is off)."""
     registry = ToolRegistry()
     for tool in base.list_tools():
         if available is None or tool.name in available:
             registry.register(tool)
-    for tool in studio_tools(app_request, is_cancelled, defer, watch, storyboard, tier):
+    for tool in studio_tools(app_request, is_cancelled, defer, watch, storyboard, tier, guard):
         registry.register(tool)
     return registry

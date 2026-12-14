@@ -88,7 +88,7 @@ class SwapSequenceTests(Base):
 
     def begin_swap(self, mode="auto"):
         self.ctrl.start(SID, app_request=object(), gpu_mode=mode)
-        self.ctrl.on_user_turn(SID, {"studioTools": True}, "Make the ad.", object())
+        self.ctrl.on_user_turn(SID, {}, "Make the ad.", object())
 
     def test_a_render_that_does_not_fit_runs_after_the_turn_with_the_model_unloaded(self):
         self.begin_swap()
@@ -182,7 +182,7 @@ class SwapSequenceTests(Base):
     def test_a_stopped_run_drops_kept_renders(self):
         self.begin_swap()
         self.ctrl.defer_render(SID, "generate_video", {})
-        self.ctrl.on_user_turn(SID, {"studioTools": True}, "wait, change it", object())
+        self.ctrl.on_user_turn(SID, {}, "wait, change it", object())
         self.assertEqual(self.state().deferred, [])
         self.assertEqual(self.swap.calls, [])
 

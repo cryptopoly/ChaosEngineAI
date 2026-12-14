@@ -586,8 +586,11 @@ class StudioGate:
         keepalive_seconds: float = KEEPALIVE_SECONDS,
         auto_until: float | None = None,
         tier: Any = "standard",
+        guard: Any = None,
     ) -> None:
         self.session_id = session_id
+        # The project lead's rules (D0230): a call they refuse is answered at once and never shown on a card.
+        self.guard = guard
         # The chat's quality tier (FU-241): the card shows a single render as it will run at this tier.
         self.tier = tier
         self.auto_approve = auto_approve
@@ -626,8 +629,14 @@ class StudioGate:
         job; neither shows on a card. Identical storyboard renders in one reply make one row; the copies follow
         its decision and, once it runs, find its job.
         """
-        from backend_service.tools.studio import needs_approval, ready_answer, render_signature
+        from backend_service.tools.studio import guard_answer, needs_approval, ready_answer, render_signature
 
+        if self.guard is not None:  # the project's model is named before the card prices the call
+            for tc in tool_calls:
+                args = call_args(tc)
+                pinned = self.guard.pin(call_name(tc), args)
+                if pinned is not args:
+                    tc.setdefault("function", {})["arguments"] = json.dumps(pinned)
         render = [tc for tc in tool_calls if needs_approval(call_name(tc), call_args(tc))]
         if not render:
             return {}
@@ -637,7 +646,8 @@ class StudioGate:
         follows: dict[str, str] = {}
         for tc in render:
             name, args = call_name(tc), call_args(tc)
-            ready = ready_answer(name, args, check_revision=not _edited_earlier(tool_calls, tc, args))
+            ready = guard_answer(self.guard, name, args) or ready_answer(
+                name, args, check_revision=not _edited_earlier(tool_calls, tc, args))
             if ready is not None:
                 answers[str(tc.get("id"))] = ready
                 continue

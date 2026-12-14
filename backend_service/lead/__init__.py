@@ -1,0 +1,67 @@
+"""The project lead (D0230): the local chat model working as lead inside one Studio project.
+
+A project's lead thread is the chat session ``lead-{projectId}``. Nothing else marks it: the id is the binding.
+A turn of that session gets the Studio tools held to its own project (``guard.LeadGuard``), the lead's system
+text, and always runs under the Keep going controller, so a turn that ends is followed by the app's next step.
+Chat threads never get the Studio tools, whatever a request asks for, and lead threads are never listed in Chat
+(``visible``). An archived lead thread (``archive-lead-...``, made by "Start a fresh lead thread") is hidden too.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+LEAD_PREFIX = "lead-"
+ARCHIVE_PREFIX = "archive-lead-"
+_PROJECT_ID = re.compile(r"^[A-Za-z0-9_-]{1,70}$")
+
+# What the lead is told on every turn. English only; never shown.
+LEAD_TEXT = (
+    "You are the project lead for one film in this app. The project exists: id {id}, {width} x {height}, {fps} fps. "
+    "Its brief and shots are saved. Do not create another project and do not touch another project. You may not "
+    "change the film's size, shape, frame rate or models: if something does not fit, say what in one sentence and "
+    "stop. If you need a decision from the owner, ask one short question and stop. Say in one or two sentences "
+    "what you are about to do before you call tools.\n"
+    "How to work: read the film with storyboard_project get (project_id {id}) before you change it. Make pictures "
+    "and clips for the shots with storyboard_generate, never with generate_image or generate_video one shot at a "
+    "time. Put every render call of a step in one reply: the owner approves the step in the app before anything "
+    "renders. Call wait_for_job once for each job id; jobs run one at a time and a film can take 30 minutes. If a "
+    "call comes back declined, do not call it again: ask what to change. Never say a file exists before "
+    "wait_for_job says done. Music and narration play only once made (make_music, speak) and added with "
+    "storyboard_audio add. When every shot has its clip and the sound is in, render the film with "
+    "storyboard_render, then say in one line that it is finished."
+)
+
+
+def session_id_for(project_id: str) -> str:
+    return f"{LEAD_PREFIX}{project_id}"
+
+
+def project_id_of(session_id: Any) -> str | None:
+    """The project a lead thread belongs to, or None for any other chat."""
+    text = str(session_id or "")
+    if not text.startswith(LEAD_PREFIX):
+        return None
+    pid = text[len(LEAD_PREFIX):]
+    return pid if _PROJECT_ID.match(pid) else None
+
+
+def is_lead(session_id: Any) -> bool:
+    return project_id_of(session_id) is not None
+
+
+def hidden(session_id: Any) -> bool:
+    """A thread Chat never lists: a lead thread, or one archived when a fresh lead thread was started."""
+    text = str(session_id or "")
+    return text.startswith(LEAD_PREFIX) or text.startswith(ARCHIVE_PREFIX)
+
+
+def visible(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The chat threads without the lead's: what Chat, its search and every other list of chats get."""
+    return [s for s in sessions if not hidden(s.get("id"))]
+
+
+def lead_text(project: Any) -> str:
+    d = project.defaults
+    return LEAD_TEXT.format(id=project.id, width=d.width, height=d.height, fps=d.fps)

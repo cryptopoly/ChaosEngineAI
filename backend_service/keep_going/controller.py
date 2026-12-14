@@ -1,7 +1,8 @@
-"""The Keep going run controller (FU-191): the app, not the model, decides whether a Studio chat goes on.
+"""The Keep going run controller (FU-191): the app, not the model, decides whether a project lead goes on.
 
-A run belongs to one chat. Turned on, it is ``armed``: the user's next message is the brief (the goal) and
-starts it. After each Studio turn of a ``running`` run the controller reads how the turn ended and the saved
+A run belongs to one lead thread (D0230: ``lead-{projectId}``). The app starts it with the project and the brief,
+so it is ``running`` at once and its first step is the app's own message; ``armed`` (the next user message is
+the brief) is the same machine started without them. After each Studio turn of a ``running`` run the controller reads how the turn ended and the saved
 project, then either stops with a plain reason or sends the next nudge: a user-role message the app writes,
 through the normal chat path. While a chat job still runs the run is ``waiting`` and nudges once it ends; it
 never nudges while a turn, a wait or a plan card is in flight.
@@ -29,11 +30,13 @@ from typing import Any, Callable
 from backend_service.keep_going.nudge import (
     UNREADABLE_PREFIX,
     TurnOutcome,
+    asks_owner,
     claims_done,
     error_signature,
     finished_job_lines,
     last_tool_error,
     nudge_text,
+    owner_refusal,
     plan_outcome,
     project_id_from,
     stall_cause,
@@ -49,12 +52,12 @@ from backend_service.keep_going.run import (  # noqa: F401 - re-exported for cal
     DEFAULT_GRANT_HOURS,
     DEFAULT_STALL_MINUTES,
     FILE_VERSION,
+    LEAD_RESUMABLE,
     MAX_CAP,
     MAX_GRANT_HOURS,
     MIN_CAP,
     NO_PROGRESS_LIMIT,
     REPEATED_ERROR_LIMIT,
-    RESUMABLE,
     STOP_CODES,
     TURN_FAILURE_LIMIT,
     Grant,
@@ -67,6 +70,7 @@ from backend_service.keep_going.run import (  # noqa: F401 - re-exported for cal
     _gpu_mode,
     _grant,
     _template,
+    can_resume,
     clamp_cap,
     clamp_hours,
     clamp_stall,
@@ -144,66 +148,27 @@ class KeepGoing:
             return self._runs.get(session_id)
 
     def status(self, session_id: str) -> dict[str, Any] | None:
+        from backend_service.keep_going.status import run_status
+
+        return run_status(self, session_id)
+
+    def working_lead(self) -> str | None:
+        """The lead thread whose run is going on now (running or waiting), or None."""
+        from backend_service.lead import is_lead
+
         with self._lock:
-            run = self._runs.get(session_id)
-            if run is None:
-                return None
-            view = run.record()
-            grant = run.grant
-            dispatching = run.dispatching
-            swap_phase = run.swap_phase
-            waiting_on = dict(run.waiting_on) if run.waiting_on and view["state"] in ("running", "waiting") else None
-        now = self.clock()
-        if waiting_on is not None:
-            waiting_on["minutes"] = max(0, int((now - float(waiting_on.get("since") or now)) // 60))
-        turn = self.hooks.turn_running(session_id)
-        pending = self.hooks.pending_plans(session_id) if turn else 0
-        if swap_phase:
-            phase = "gpu_swap"
-        elif view["state"] == "running":
-            phase = ("awaiting_approval" if pending else "turn") if turn else ("nudging" if dispatching else "turn")
-        elif view["state"] == "waiting":
-            phase = "waiting_job"
-        else:
-            phase = view["state"]
-        return {
-            "runId": view["id"],
-            "sessionId": session_id,
-            "state": view["state"],
-            "phase": phase,
-            "nudges": view["nudges"],
-            "cap": view["cap"],
-            "goal": (view["goal"] or "")[:200],
-            "projectId": view["project_id"],
-            "startedAt": view["started_at"],
-            "updatedAt": view["updated_at"],
-            "noProgress": view["no_progress"],
-            "stopCode": view["stop_code"],
-            "stopReason": view["stop_reason"],
-            "stopDetail": view["stop_detail"],
-            "stoppedAt": view["stopped_at"],
-            "resumable": view["state"] == "stopped" and view["stop_code"] in RESUMABLE and bool(view["template"]),
-            "grant": None if grant is None else {
-                "mode": grant.mode,
-                "until": grant.until,
-                "secondsLeft": max(0, int(grant.until - now)) if grant.until else None,
-            },
-            "gpuMode": view["gpu_mode"],
-            "swapPhase": swap_phase,
-            "stallMinutes": view["stall_minutes"],
-            "waitingOn": waiting_on,
-            "turnRunning": turn,
-            "pendingPlans": pending,
-            "messageCount": self.hooks.message_count(session_id),
-        }
+            return next((sid for sid, run in self._runs.items()
+                         if run.state in ("running", "waiting") and is_lead(sid)), None)
 
     # -- user actions ------------------------------------------------------
 
     def start(self, session_id: str, *, cap: Any = DEFAULT_CAP, grant_mode: str = "manual",
               hours: Any = DEFAULT_GRANT_HOURS, app_request: Any = None, gpu_mode: str = "auto",
-              stall_minutes: Any = DEFAULT_STALL_MINUTES) -> Run:
-        """Turn Keep going on for a chat. Idempotent: an active run is returned unchanged (a reloaded page or a
-        double click never starts a second one)."""
+              stall_minutes: Any = DEFAULT_STALL_MINUTES, project_id: str | None = None,
+              goal: str | None = None, template: dict[str, Any] | None = None) -> Run:
+        """Start a run. Idempotent: an active run is returned unchanged (a reloaded page or a double click never
+        starts a second one). With ``project_id`` and ``goal`` (a project lead, D0230) the run is bound to its
+        project and running at once, and its first step is sent now: nothing waits for a brief."""
         turn = self.hooks.turn_running(session_id)
         last_user = self.hooks.last_user_text(session_id) if turn else None
         jobs = self.hooks.chat_jobs()
@@ -218,7 +183,12 @@ class KeepGoing:
             run.grant = _grant(grant_mode, hours, now)
             run.app_request = app_request
             run.seen_jobs = _finished_ids(jobs)
-            if turn and last_user:
+            bound = bool(project_id and goal)
+            if bound:
+                run.state = "running"
+                run.project_id, run.goal, run.template = project_id, str(goal), dict(template or {})
+                run.nudge_why = "start"
+            elif turn and last_user:
                 # Turned on while the brief's own turn runs: that message is the goal, its end is the first check.
                 run.state = "running"
                 run.goal = last_user
@@ -227,6 +197,8 @@ class KeepGoing:
             self._save()
         self.hooks.log("info", f"Keep going on for chat {session_id} ({run.id}, cap {run.cap}, "
                                f"renders {'auto-approved' if run.grant and run.grant.mode == 'auto' else 'manual'}).")
+        if bound:
+            self._schedule(session_id)
         return run
 
     def stop(self, session_id: str, code: str = "user_stopped", detail: str | None = None,
@@ -241,6 +213,17 @@ class KeepGoing:
             self.hooks.cancel_turn(session_id)
         return run
 
+    def regrant(self, session_id: str, *, grant_mode: str, hours: Any = DEFAULT_GRANT_HOURS) -> Run | None:
+        """The owner chose again how renders are approved while the run goes on ("Approve and carry on")."""
+        with self._lock:
+            run = self._runs.get(session_id)
+            if run is None or run.state not in ("running", "waiting"):
+                return run
+            run.grant = _grant(grant_mode, hours, self.clock())
+            run.updated_at = self.clock()
+            self._save()
+            return run
+
     def resume(self, session_id: str, *, grant_mode: str = "manual", hours: Any = DEFAULT_GRANT_HOURS,
                cap: Any = None, app_request: Any = None, stall_minutes: Any = None) -> Run:
         """Pick a stopped run up again: counters start over, the grant is asked again, and the next nudge
@@ -251,8 +234,8 @@ class KeepGoing:
                 raise LookupError("No Keep going run for this chat.")
             if run.state in ACTIVE:
                 return run
-            if run.stop_code not in RESUMABLE or not run.template:
-                raise ValueError("This run cannot be resumed. Turn Keep going on again with a new message.")
+            if not can_resume(run):
+                raise ValueError("This run cannot be carried on. Start the lead again from its project.")
             now = self.clock()
             run.state = "running"
             run.cap = clamp_cap(cap) if cap is not None else run.cap
@@ -267,6 +250,7 @@ class KeepGoing:
             run.resumes += 1
             run.updated_at = now
             run.grant = _grant(grant_mode, hours, now)
+            run.kept_grant = None
             run.app_request = app_request or run.app_request
             run.abort = threading.Event()
             run.turn_pending = False
@@ -314,17 +298,35 @@ class KeepGoing:
     # -- chat path hooks ---------------------------------------------------
 
     def on_user_turn(self, session_id: str, request_fields: dict[str, Any], prompt: str,
-                     app_request: Any = None) -> float | None:
+                     app_request: Any = None, plain: bool = False) -> float | None:
         """A message the user sent. An armed run takes it as the brief and starts; an active run stops (the
-        user's message wins). Returns the time until which this turn's renders are auto-approved, or None."""
+        user's message wins); a run that stopped to ask the owner goes on with this answer, on the same grant.
+        ``plain`` marks a turn without the Studio tools, which never carries a run. Returns the time until which
+        this turn's renders are auto-approved, or None."""
+        from backend_service.lead import is_lead
+
         jobs = self.hooks.chat_jobs()
+        studio = not plain and is_lead(session_id)
         with self._lock:
             run = self._runs.get(session_id)
+            now = self.clock()
+            if run is not None and run.state == "stopped" and run.stop_code == "asked_owner" and studio:
+                kept, run.kept_grant = run.kept_grant, None
+                run.grant = kept if kept is not None and (kept.mode == "manual" or kept.live(now)) else Grant("manual")
+                run.state = "running"
+                run.stop_code = run.stop_reason = run.stop_detail = run.stopped_at = None
+                run.no_progress, run.stall, run.snapshot = 0, [], None
+                run.app_request = app_request or run.app_request
+                run.abort = threading.Event()
+                run.turn_pending = True
+                run.updated_at = now
+                self._save()
+                self.hooks.log("info", f"Keep going carries on in chat {session_id}: the owner answered.")
+                return run.grant.until if run.grant.live(now) else None
             if run is None or run.state not in ACTIVE:
                 return None
-            now = self.clock()
             if run.state == "armed":
-                if not request_fields.get("studioTools"):
+                if not studio:
                     return None  # only a Studio turn can be the brief; the run stays armed
                 run.seen_jobs = _finished_ids(jobs)
                 run.state = "running"
@@ -412,6 +414,15 @@ class KeepGoing:
         plan = plan_outcome(outcome)
         if plan is not None:
             return {"declined": "plan_declined", "edit": "plan_edit", "unanswered": "plan_unanswered"}[plan], None
+        from backend_service.lead import is_lead
+
+        if is_lead(run.session_id):  # D0230: the format and the models are the owner's, and so is an answer
+            refused = owner_refusal(outcome)
+            if refused is not None:
+                return "needs_owner", f"{refused[0]}: {refused[1]}"
+            question = asks_owner(outcome)
+            if question is not None:
+                return "asked_owner", question
         if outcome.context_tokens and outcome.prompt_tokens >= CONTEXT_FULL_SHARE * outcome.context_tokens:
             return "context_full", f"{outcome.prompt_tokens} of {outcome.context_tokens} tokens"
         # Errors the model left unfixed: one nudge with the text; the same one three times stops the run.
@@ -476,13 +487,15 @@ class KeepGoing:
         run.stop_detail = (detail or "")[:600] or None
         run.stop_reason = reason_text(code, cap=run.cap, detail=detail, minutes=run.stall_minutes)
         run.stopped_at = run.updated_at = now
+        # A question for the owner keeps its grant for their answer (D0230); every other stop ends it.
+        run.kept_grant = run.grant if code == "asked_owner" else None
         run.grant = None  # the grant ends the moment the run stops
         run.waiting_on = None
         run.turn_pending = False
         run.deferred = []  # renders kept for a GPU swap that has not started are dropped with the run
         run.abort.set()
         self._save()
-        self.hooks.log("info" if code in ("complete", "complete_no_project", "user_stopped", "user_message")
+        self.hooks.log("info" if code in ("complete", "complete_no_project", "user_stopped", "user_message", "asked_owner")
                        else "warning", f"Keep going stopped in chat {run.session_id}: {run.stop_reason}")
 
     # -- nudging -----------------------------------------------------------
@@ -558,6 +571,10 @@ class KeepGoing:
             if self.swap is None or run is None or run.state != "running" or not run.turn_pending:
                 return False
             mode, already = run.gpu_mode, bool(run.deferred)
+        if mode == "auto" and not already and getattr(self.swap, "gate_makes_room", lambda: False)():
+            # One route per render (B1462): on a host without a card of its own the memory gate unloads the chat
+            # model for a render that needs its memory (``helpers.chat_room``), on the gate's own figures.
+            return False
         if already:  # one swap for the whole reply: the rest of its renders wait with the first
             keep, why = True, "with the first"
         else:
@@ -625,7 +642,7 @@ class KeepGoing:
             jobs = self.hooks.chat_jobs()
             view = self.adapters(run.adapter).read(goal=goal, project_id=project_id, outcome=None,
                                                     last_reply=run.last_reply, jobs=jobs, since=run.started_at)
-            include_goal = why == "resume" or not self.hooks.goal_in_history(run)
+            include_goal = why in ("resume", "start") or not self.hooks.goal_in_history(run)
         except Exception as exc:  # noqa: BLE001 - a failed read must not leave the run stuck in "dispatching"
             with self._lock:
                 run.dispatching = False

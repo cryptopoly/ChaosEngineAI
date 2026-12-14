@@ -189,11 +189,6 @@ class GenerateRequest(BaseModel):
     # Agent tool-use
     enableTools: bool = False
     availableTools: list[str] | None = None  # None = all registered tools
-    # D-60: offer the studio tools (images, video, speech, music, Storyboard) to the chat model. Streaming
-    # chat only; every render waits for the user's approval in the app unless studioAutoApprove is set
-    # (the chat's "Always allow renders in this chat" box, off by default).
-    studioTools: bool = False
-    studioAutoApprove: bool = False
     # D-62: offer the enabled skills (name and description in the prompt, load_skill / read_skill_file
     # tools for the full text). Streaming chat only; read-only, no approval card.
     skills: bool = False

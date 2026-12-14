@@ -47,6 +47,21 @@ describe("sizePresets", () => {
     }
   });
 
+  it("keeps every image shape at every size close enough to read back as itself", () => {
+    // On the grid of 64 alone, 16:9 at 0.5 MP was 960 x 512 (5.5 % too wide) and 21:9 was 1088 x 448: no shape lit.
+    expect(sizeForPixels(aspect("16:9"), 500_000)).toEqual({ width: 944, height: 528 });
+    expect(sizeForPixels(IMAGE_ASPECTS.find((a) => a.id === "21:9")!, 500_000)).toEqual({ width: 1088, height: 464 });
+    for (const shape of IMAGE_ASPECTS) {
+      for (const mp of [0.5, 1, 2, 4, 8]) {
+        const size = sizeForPixels(shape, mp * 1_000_000);
+        expect(size.width % 16 + size.height % 16, `${shape.id} ${mp}`).toBe(0);
+        expect(nearestAspect(size.width, size.height, IMAGE_ASPECTS)?.id, `${shape.id} ${mp}`).toBe(shape.id);
+      }
+    }
+    // A size that was already close stays on the grid of 64.
+    expect(sizeForPixels(aspect("16:9"), 1_000_000)).toEqual({ width: 1344, height: 768 });
+  });
+
   it("offers 4:5 and 3:4 for video on the grid of 64, each read back as itself", () => {
     expect(VIDEO_ASPECTS.map((a) => a.id)).toEqual(["16:9", "9:16", "1:1", "4:5", "3:4", "4:3", "21:9"]);
     const sizes = (id: string) => [480, 720, 1080, 1440, 2160].map((edge) => sizeForShortEdge(aspect(id), edge));

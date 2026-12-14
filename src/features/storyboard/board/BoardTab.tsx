@@ -120,7 +120,7 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
         />
         {project.song ? null : (
           <p className="muted-text board-tab__hint">
-            {t("board.freestyle.noSong", { defaultValue: "Attach a song on the Plan tab to see its sections along the bottom." })}
+            {t("board.freestyle.noSong", { defaultValue: "Attach a song on the Shots tab to see its sections along the bottom." })}
           </p>
         )}
         <p className="muted-text board-tab__notice" role="status" aria-live="polite">{notice ?? ""}</p>

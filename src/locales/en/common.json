@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "Primary",
     "sectionMake": "Make",
     "sectionRun": "Run",
-    "menuButton": "Menu"
+    "menuButton": "Menu",
+    "leadWaiting": "{n, plural, one {A project lead is waiting for you} other {# project leads are waiting for you}}"
   },
   "slashCommands": {
     "menuAriaLabel": "Slash commands"

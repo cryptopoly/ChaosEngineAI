@@ -120,7 +120,7 @@
     "music": "Música",
     "storyboard": "Storyboard"
   },
-  "tabsCount": "{count, plural, one {# pestaña} other {# pestañas}}",
+  "tabsCount": null,
   "sidebar": {
     "backendOnline": "Backend en línea",
     "backendOffline": "Sin conexión",
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "Principal",
     "sectionMake": "Crear",
     "sectionRun": "Ejecutar",
-    "menuButton": "Menú"
+    "menuButton": "Menú",
+    "leadWaiting": null
   },
   "slashCommands": {
     "menuAriaLabel": "Comandos de barra"

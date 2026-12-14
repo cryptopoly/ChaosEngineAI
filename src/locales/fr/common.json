@@ -120,7 +120,7 @@
     "music": "Musique",
     "storyboard": "Storyboard"
   },
-  "tabsCount": "{count, plural, one {# onglet} other {# onglets}}",
+  "tabsCount": null,
   "sidebar": {
     "backendOnline": "Backend en ligne",
     "backendOffline": "Hors ligne",
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "Principale",
     "sectionMake": "Créer",
     "sectionRun": "Exécuter",
-    "menuButton": "Menu"
+    "menuButton": "Menu",
+    "leadWaiting": null
   },
   "slashCommands": {
     "menuAriaLabel": "Commandes barre oblique"

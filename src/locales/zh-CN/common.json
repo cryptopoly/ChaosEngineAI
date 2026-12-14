@@ -120,7 +120,7 @@
     "music": "音乐",
     "storyboard": "分镜"
   },
-  "tabsCount": "{count, plural, other {# 个标签页}}",
+  "tabsCount": null,
   "sidebar": {
     "backendOnline": "后端在线",
     "backendOffline": "离线",
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "主导航",
     "sectionMake": "创作",
     "sectionRun": "运行",
-    "menuButton": "菜单"
+    "menuButton": "菜单",
+    "leadWaiting": null
   },
   "slashCommands": {
     "menuAriaLabel": "斜杠命令"

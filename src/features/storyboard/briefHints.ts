@@ -8,7 +8,7 @@ import type { StoryboardExportPreset, StoryboardOpArgs, StoryboardResolution } f
 import { DEFAULT_FPS, DEFAULT_RESOLUTION, newProjectDefaults } from "./formatLogic";
 
 export interface BriefHints {
-  /** The first text in quotes, else the brief's first six words. Empty for an empty brief. */
+  /** The first text in quotes, else a short name from the brief's opening words. Empty for an empty brief. */
   name: string;
   /** Null when the brief names no shape. */
   aspect: StoryboardExportPreset | null;
@@ -50,7 +50,29 @@ function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
 }
 
-/** The project's name: the first text in quotes, else the first six words without their closing punctuation. */
+// Words a name does not end on, and where a longer opening is cut: "A square 4K advert for a" is "A square 4K advert".
+const JOINING = new Set([
+  "a", "an", "the", "of", "for", "in", "on", "at", "by", "to", "from", "with", "without", "about", "and", "or", "but", "that", "which", "who",
+  "where", "when", "while", "as", "is", "are", "its", "his", "her", "my", "our", "their", "into", "over", "under", "after", "before",
+]);
+const bare = (word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
+
+/** The opening words as a name that does not stop in the middle of a phrase. */
+function openingName(opening: string[]): string {
+  let kept = opening;
+  for (let i = 0; i < opening.length; i += 1) {
+    // After two words or more, the end of a clause ends the name; after three, so does a joining word.
+    if (i >= 1 && /[.;:!?]$/.test(opening[i])) { kept = opening.slice(0, i + 1); break; }
+    if (i >= 3 && JOINING.has(bare(opening[i]))) { kept = opening.slice(0, i); break; }
+  }
+  while (kept.length > 1 && JOINING.has(bare(kept[kept.length - 1]))) kept = kept.slice(0, -1);
+  return kept.join(" ");
+}
+
+/**
+ * The project's name: the first text in quotes, else a short neutral name from the opening words (six at most, cut
+ * where a clause ends or a joining word starts the next part, never ending on "a", "for" or the like).
+ */
 export function briefName(brief: string): string {
   let first: { at: number; text: string } | null = null;
   for (const pattern of QUOTED) {
@@ -59,15 +81,19 @@ export function briefName(brief: string): string {
     if (match && text && (first === null || match.index < first.at)) first = { at: match.index, text };
   }
   if (first) return first.text;
-  const opening = oneLine(words(brief).slice(0, NAME_WORDS).join(" "));
+  // Words with no letter or digit (an empty pair of quotes, a dash) are not part of a name.
+  const said = words(brief).filter((word) => bare(word));
+  const opening = oneLine(said.length ? openingName(said.slice(0, NAME_WORDS)) : words(brief).slice(0, NAME_WORDS).join(" "));
   return opening.replace(/[\s.,;:!?]+$/, "") || opening;
 }
 
 // "Portrait", "landscape" and "square" are also plain words ("a portrait of a king", "the town square"), so they
-// count only as a format: "in portrait", "square format", or standing alone between punctuation.
-const FORMAT_NOUN = "(?:format|mode|orientation|video|film|clip|shape|frame|framing|aspect|ratio|crop|picture)";
+// count only as a format: "in portrait", "square format", "a square 4K advert" (the word before what is being made,
+// with a word or two between), or standing alone between punctuation.
+const FORMAT_NOUN =
+  "(?:format|mode|orientation|video|film|movie|clip|shape|frame|framing|aspect|ratio|crop|picture|advert|ad|trailer|teaser|promo|commercial|loop|reel|short|animation)";
 function formatWord(word: string): string {
-  return `\\bin\\s+${word}\\b(?!\\s+of\\b)|\\b${word}\\s+${FORMAT_NOUN}\\b|(?:^|[.,;:(])\\s*${word}\\s*(?=$|[.,;:)])`;
+  return `\\bin\\s+${word}\\b(?!\\s+of\\b)|\\b${word}\\s+(?:(?!of\\b)[\\w-]+\\s+){0,2}${FORMAT_NOUN}\\b|(?:^|[.,;:(])\\s*${word}\\s*(?=$|[.,;:)])`;
 }
 const SHAPES: [RegExp, StoryboardExportPreset][] = [
   [new RegExp(`\\b(?:9\\s*[:x]\\s*16|vertical)\\b|${formatWord("portrait")}`, "i"), "9:16"],

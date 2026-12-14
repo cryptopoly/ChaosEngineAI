@@ -120,7 +120,7 @@
     "music": "音樂",
     "storyboard": "分鏡"
   },
-  "tabsCount": "{count, plural, other {# 個分頁}}",
+  "tabsCount": null,
   "sidebar": {
     "backendOnline": "後端線上",
     "backendOffline": "離線",
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "主導覽",
     "sectionMake": "創作",
     "sectionRun": "執行",
-    "menuButton": "選單"
+    "menuButton": "選單",
+    "leadWaiting": null
   },
   "slashCommands": {
     "menuAriaLabel": "斜線命令"

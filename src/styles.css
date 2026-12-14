@@ -245,6 +245,17 @@ strong {
   display: none;
 }
 
+/* A project lead waits for the owner: a dot after the Studio Projects name. Its words are in its label. */
+.nav-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+  vertical-align: middle;
+}
+
 /* The "beta" after a beta feature's name (sidebar, page title): italic and muted, no badge shape. */
 .nav-beta {
   color: var(--muted);

@@ -175,13 +175,13 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
             </div>
             {project.shots.length > 0 ? (
               <button type="button" className="primary-button" ref={toBoard} onClick={() => onTab("storyboard")}>
-                {t("board.plan.shots.toBoard", { defaultValue: "Make them in Storyboard" })}
+                {t("board.plan.shots.toBoard", { defaultValue: "Make them on Drafts" })}
               </button>
             ) : null}
           </div>
           {project.shots.length === 0 ? (
             <p className="plan-shots__empty muted-text">
-              {t("board.plan.shots.empty", { defaultValue: "No shots yet. Write a brief and propose shots, or add them one by one in Storyboard." })}
+              {t("board.plan.shots.empty", { defaultValue: "No shots yet. Write a brief and propose shots, or add them one by one on the Drafts tab." })}
             </p>
           ) : (
             <PlanShotList story={story} project={project} canAsk={canAsk} onModelMissing={showModelMissing} />

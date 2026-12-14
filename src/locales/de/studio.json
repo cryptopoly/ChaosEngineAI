@@ -1987,7 +1987,7 @@
     },
     "preview": {
       "emptyHint": "Füge einen Shot hinzu, um den Film abzuspielen.",
-      "buttonHint": "Spielt die aktiven Takes in Reihenfolge mit dem Ton des Mischers ab, ohne etwas zu rendern.",
+      "buttonHint": null,
       "button": "Film abspielen",
       "shotTitled": "Shot {n} · {title}",
       "shot": "Shot {n}",
@@ -2018,7 +2018,7 @@
     },
     "captions": {
       "toggle": "Untertitel anzeigen (C)",
-      "none": "Noch keine Untertitel. Erzeuge sie aus der Sprachspur im Mischer.",
+      "none": null,
       "short": "UT"
     },
     "compare": {
@@ -2194,9 +2194,9 @@
       "seconds": "{n} s",
       "send": "Senden",
       "shots": {
-        "empty": "Noch keine Shots. Schreib einen Auftrag und schlage Shots vor oder füge sie einzeln im Storyboard hinzu.",
+        "empty": null,
         "title": "Shots",
-        "toBoard": "Im Storyboard erzeugen"
+        "toBoard": null
       },
       "tab": "Plan",
       "suggest": {
@@ -2207,7 +2207,7 @@
         "shotsRange": "{low} bis {high} Shots",
         "title": "Eine Faustregel aus der Länge: Shots von 4 bis 5 s. Das Modell kann anders wählen.",
         "useLength": "{length} verwenden",
-        "overCap": "Vorschlagen schreibt höchstens {max} Shots; füge den Rest auf dem Reiter Storyboard hinzu."
+        "overCap": null
       },
       "direct": {
         "shotTitled": "Shot {n} ({title})"
@@ -2243,7 +2243,7 @@
       "modeWordsChosen": "Der Stil geht als Worte in jeden Prompt ein, wie in Besetzung eingestellt.",
       "noLogo": "Keins",
       "noPalette": "Füge ein Bild hinzu, um seine Farben auszulesen.",
-      "none": "Noch kein Stil. Füge einen hinzu oder lege Stilbilder auf dem Reiter Plan ab.",
+      "none": null,
       "paletteLabel": "Aus den Bildern ausgelesene Farben",
       "pictureAlt": "{name}, Bild {n}",
       "position": {
@@ -2318,9 +2318,9 @@
       "kindCharacter": "Figur",
       "kindPlace": "Ort",
       "kindStyle": "Stil",
-      "lockedShot": "Dieser Shot ist gesperrt. Entsperre ihn auf dem Reiter Storyboard, um ihn zu überarbeiten.",
+      "lockedShot": null,
       "noPrompt": "Noch kein Bild-Prompt.",
-      "noSong": "Hänge auf dem Reiter Plan einen Song an, um seine Abschnitte unten zu sehen.",
+      "noSong": null,
       "openCast": "In Besetzung bearbeiten",
       "orderAll": "Alle Shots ordnen",
       "orderThese": "Diese {n} ordnen",
@@ -2381,8 +2381,8 @@
       "sectionName": "Abschnitt {label}, von {from} bis {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# Abschnitt} other {# Abschnitte}}",
       "timeLyrics": "Liedtext zeitlich setzen",
-      "timedSections": "Anhand der Abschnitte zeitlich gesetzt. Die Zeilen sind Untertitel am Song-Clip im Mischer; Rückgängig nimmt sie wieder weg.",
-      "timedSpeech": "Nach Gehör zeitlich gesetzt. Die Zeilen sind Untertitel am Song-Clip im Mischer; Rückgängig nimmt sie wieder weg.",
+      "timedSections": null,
+      "timedSpeech": null,
       "timing": "Zeitsetzung",
       "timingAuto": "Automatisch",
       "timingSections": "Anhand der Abschnitte",
@@ -2539,7 +2539,8 @@
         "byHand": null,
         "working": null,
         "needsYou": null,
-        "paused": null
+        "paused": null,
+        "ready": null
       }
     },
     "deleteBody": "{name} und alle Takes, Standbilder und Sounds in seinem Ordner werden gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -2686,7 +2687,7 @@
       "upscaleSame": "Der Film hat schon diese Größe oder ist größer, daher wird nichts hochskaliert.",
       "more": "Mehr",
       "whyBusy": "Ein Rendering läuft. Der Export startet, sobald es endet oder du abbrichst.",
-      "whyEmpty": "Noch nichts zu exportieren: Kein Shot hat einen Clip. Erzeuge Clips auf dem Reiter Storyboard.",
+      "whyEmpty": null,
       "methodSharp": "Schärfer (KI, braucht das Hochskalieren-Add-on)",
       "methodStandard": "Standarddehnung",
       "method": "Wie hochskaliert wird",
@@ -2757,9 +2758,9 @@
       "zoomOut": "Verkleinern",
       "loadingCut": "Takes werden geladen, um den Film abzuspielen …"
     },
-    "emptyShots": "Noch nichts zu mischen. Erstelle zuerst Shots im Tab Storyboard.",
-    "openInStoryboard": "Im Storyboard öffnen",
-    "openStoryboard": "Storyboard öffnen",
+    "emptyShots": null,
+    "openInStoryboard": null,
+    "openStoryboard": null,
     "source": {
       "label": "Was Abspielen abspielt",
       "cut": "Grobschnitt",
@@ -3011,7 +3012,7 @@
   "exportTab": {
     "bundleBody": "Eine .chaosfilm-Datei mit den Shots, Takes, Besetzungsbildern und dem Ton, um das Projekt zu sichern oder auf einem anderen Computer zu öffnen.",
     "bundleTitle": "Projektpaket",
-    "openStoryboard": "Im Storyboard öffnen",
+    "openStoryboard": null,
     "line": {
       "cloned": "Eine geklonte Stimme wird verwendet, daher wird das KI-Tag immer geschrieben.",
       "noCaptions": "Keine Untertitel.",
@@ -3026,7 +3027,7 @@
       "loudnessOff": "Der Ton bleibt wie gemischt (kein Lautheitsziel).",
       "upscale": "Am Ende wird auf {size} hochskaliert: mehr Pixel, nicht mehr Details."
     },
-    "openMixer": "Mixer öffnen",
+    "openMixer": null,
     "extrasTitle": "Untertitel und Extras",
     "extrasAiOn": "KI-Kennzeichnung",
     "extrasAiOff": "Keine KI-Kennzeichnung",
@@ -3429,7 +3430,7 @@
       "current": "Jetzt",
       "attention": "Braucht einen Blick",
       "progress": "In Arbeit",
-      "skipped": "Übersprungen",
+      "skipped": null,
       "todo": "Offen"
     },
     "action": {
@@ -3437,7 +3438,7 @@
       "openCast": "Besetzung öffnen",
       "cutPlan": "Den Song in Shots schneiden",
       "planShots": "Shots planen",
-      "openStoryboard": "Storyboard öffnen",
+      "openStoryboard": null,
       "watchBatch": "Fortschritt ansehen",
       "resumeBatch": "Fortsetzen",
       "retryFailed": "Erneut versuchen",
@@ -3450,9 +3451,10 @@
       "assignVocals": "Jedem Shot seinen Gesang zuweisen",
       "makeLipsync": "Clips mit Lippensynchronisation erstellen",
       "openCoverage": "Ansehen, welche Shots singen",
-      "openMixer": "Mixer öffnen",
+      "openMixer": null,
       "openCheck": "Vor dem Export prüfen",
-      "export": "Export öffnen"
+      "export": "Export öffnen",
+      "noShots": null
     },
     "label": "Phasen des Films"
   },
@@ -3467,7 +3469,7 @@
     "stopsVideoTools": "Die Videowerkzeuge sind noch nicht installiert: Installiere sie unten, dann kann der Export laufen.",
     "worthFixingNone": "Nichts zu beheben.",
     "fix": {
-      "plan": "Plan öffnen",
+      "plan": null,
       "song": "Song-Schritt öffnen",
       "cast": "Besetzung öffnen",
       "shot": "Shot {n} öffnen"
@@ -3586,7 +3588,18 @@
     "byHand": null,
     "blank": null,
     "musicVideo": null,
-    "betaNote": null
+    "betaNote": null,
+    "read": {
+      "noLength": null,
+      "minutes": null,
+      "seconds": null,
+      "label": null,
+      "name": null
+    },
+    "why": {
+      "offline": null,
+      "short": null
+    }
   },
   "lead": {
     "card": {

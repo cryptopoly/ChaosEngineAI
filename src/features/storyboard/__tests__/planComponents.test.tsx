@@ -125,7 +125,7 @@ describe("Plan tab parts (S8)", () => {
     expect(html).not.toContain("plan-chat__line");
     expect(html).not.toContain(">Direction<");
     expect(html).toContain("lead-card");
-    expect(html).toContain("Make them in Storyboard");
+    expect(html).toContain("Make them on Drafts");
   });
 });
 

@@ -201,7 +201,7 @@ describe("ClipInspector", () => {
     );
     expect(html).toContain("Shot sound level for shot 2");
     expect(html).toContain("-3 dB");
-    expect(html).toContain("Open in Storyboard");
+    expect(html).toContain("Open in Drafts");
     expect(html).toContain("From 3.5 s, 4.5 s long");
   });
 });
@@ -334,8 +334,8 @@ describe("MixerTab (a tab of the project shell)", () => {
 
   it("says there is nothing to mix for a project with no shots", () => {
     const html = render(story({ project: project({ shots: [], audio: [] }), timeline: { total: 0, shots: [], audio: [], problems: [] } }));
-    expect(html).toContain("Nothing to mix yet. Make shots on the Storyboard tab first.");
-    expect(html).toContain("Open Storyboard");
+    expect(html).toContain("Nothing to mix yet. Make shots on the Drafts tab first.");
+    expect(html).toContain("Open Drafts");
     expect(html).not.toContain("timeline__inner");
   });
 
@@ -349,7 +349,7 @@ describe("MixerTab (a tab of the project shell)", () => {
     expect(html).toContain("Loading the takes to play the film");
     expect(html).not.toContain("Rendered preview"); // the switch shows once a preview exists
     expect(html).toContain("Select a clip on the timeline to edit its sound.");
-    expect(html).toContain("Open in Storyboard");
+    expect(html).toContain("Open in Drafts");
     expect(html).toContain("Transitions shorten the film by their length; the ruler shows the real total.");
     expect(html).not.toContain("Export MP4");
     expect(html).toContain("transport");

@@ -1987,7 +1987,7 @@
     },
     "preview": {
       "emptyHint": "Add a shot to play the film.",
-      "buttonHint": "Play the active takes in order with the Mixer's sound, without rendering anything.",
+      "buttonHint": "Play the active takes in order with the film's sound, without rendering anything.",
       "button": "Play film",
       "shotTitled": "Shot {n} · {title}",
       "shot": "Shot {n}",
@@ -2018,7 +2018,7 @@
     },
     "captions": {
       "toggle": "Show captions (C)",
-      "none": "No captions yet. Make them from the voice lane in the Mixer.",
+      "none": "No captions yet. Make them from the voice lane on the Sound tab.",
       "short": "CC"
     },
     "compare": {
@@ -2194,9 +2194,9 @@
       "seconds": "{n} s",
       "send": "Send",
       "shots": {
-        "empty": "No shots yet. Write a brief and propose shots, or add them one by one in Storyboard.",
+        "empty": "No shots yet. Write a brief and propose shots, or add them one by one on the Drafts tab.",
         "title": "Shots",
-        "toBoard": "Make them in Storyboard"
+        "toBoard": "Make them on Drafts"
       },
       "tab": "Plan",
       "suggest": {
@@ -2207,7 +2207,7 @@
         "shotsRange": "{low} to {high} shots",
         "title": "A rule of thumb from the length: shots of 4 to 5 s. The model may choose differently.",
         "useLength": "Use {length}",
-        "overCap": "Propose writes at most {max} shots; add the rest on the Storyboard tab."
+        "overCap": "Propose writes at most {max} shots; add the rest on the Drafts tab."
       },
       "direct": {
         "shotTitled": "Shot {n} ({title})"
@@ -2243,7 +2243,7 @@
       "modeWordsChosen": "The style goes into each prompt as words, as set in Cast.",
       "noLogo": "None",
       "noPalette": "Add a picture to read its colours.",
-      "none": "No style yet. Add one, or drop style pictures on the Plan tab.",
+      "none": "No style yet. Add one, or drop style pictures on the Shots tab.",
       "paletteLabel": "Colours read from the pictures",
       "pictureAlt": "{name}, picture {n}",
       "position": {
@@ -2318,9 +2318,9 @@
       "kindCharacter": "Character",
       "kindPlace": "Place",
       "kindStyle": "Style",
-      "lockedShot": "This shot is locked. Unlock it on the Storyboard tab to rework it.",
+      "lockedShot": "This shot is locked. Unlock it on the Drafts tab to rework it.",
       "noPrompt": "No picture prompt yet.",
-      "noSong": "Attach a song on the Plan tab to see its sections along the bottom.",
+      "noSong": "Attach a song on the Shots tab to see its sections along the bottom.",
       "openCast": "Edit in Cast",
       "orderAll": "Order all shots",
       "orderThese": "Order these {n}",
@@ -2381,8 +2381,8 @@
       "sectionName": "Section {label}, {from} to {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# section} other {# sections}}",
       "timeLyrics": "Time the lyrics",
-      "timedSections": "Timed from the sections. The lines are captions on the song's clip in the Mixer; Undo takes them off.",
-      "timedSpeech": "Timed by ear. The lines are captions on the song's clip in the Mixer; Undo takes them off.",
+      "timedSections": "Timed from the sections. The lines are captions on the song's clip on the Sound tab; Undo takes them off.",
+      "timedSpeech": "Timed by ear. The lines are captions on the song's clip on the Sound tab; Undo takes them off.",
       "timing": "Timing",
       "timingAuto": "Automatic",
       "timingSections": "From the sections",
@@ -2539,7 +2539,8 @@
         "byHand": "By hand",
         "working": "Lead working",
         "needsYou": "Needs you",
-        "paused": "Lead paused"
+        "paused": "Lead paused",
+        "ready": "Ready to start"
       }
     },
     "deleteBody": "{name} and every take, still and sound in its folder will be deleted. This cannot be undone.",
@@ -2686,7 +2687,7 @@
       "upscaleSame": "The film is already this size or larger, so nothing is upscaled.",
       "more": "More",
       "whyBusy": "A render is running. Export starts once it ends or you cancel it.",
-      "whyEmpty": "Nothing to export yet: no shot has a clip. Make clips on the Storyboard tab.",
+      "whyEmpty": "Nothing to export yet: no shot has a clip. Make clips on the Drafts tab.",
       "methodSharp": "Sharper (AI, needs the Upscale add-on)",
       "methodStandard": "Standard stretch",
       "method": "How to scale up",
@@ -2757,9 +2758,9 @@
       "zoomOut": "Zoom out",
       "loadingCut": "Loading the takes to play the film…"
     },
-    "emptyShots": "Nothing to mix yet. Make shots on the Storyboard tab first.",
-    "openInStoryboard": "Open in Storyboard",
-    "openStoryboard": "Open Storyboard",
+    "emptyShots": "Nothing to mix yet. Make shots on the Drafts tab first.",
+    "openInStoryboard": "Open in Drafts",
+    "openStoryboard": "Open Drafts",
     "source": {
       "label": "What Play plays",
       "cut": "Rough cut",
@@ -3011,7 +3012,7 @@
   "exportTab": {
     "bundleBody": "One .chaosfilm file with the shots, takes, cast pictures and sound, to back up the project or open it on another computer.",
     "bundleTitle": "Project bundle",
-    "openStoryboard": "Open in Storyboard",
+    "openStoryboard": "Open in Drafts",
     "line": {
       "cloned": "A cloned voice is used, so the AI tag is always written.",
       "noCaptions": "No captions.",
@@ -3026,7 +3027,7 @@
       "loudnessOff": "The sound is left as mixed (no loudness target).",
       "upscale": "It is scaled up to {size} at the end: more pixels, not more detail."
     },
-    "openMixer": "Open the Mixer",
+    "openMixer": "Open Sound",
     "extrasTitle": "Captions and extras",
     "extrasAiOn": "AI tag",
     "extrasAiOff": "No AI tag",
@@ -3429,7 +3430,7 @@
       "current": "Now",
       "attention": "Needs a look",
       "progress": "Under way",
-      "skipped": "Skipped",
+      "skipped": "Optional",
       "todo": "To do"
     },
     "action": {
@@ -3437,7 +3438,7 @@
       "openCast": "Open Cast",
       "cutPlan": "Cut the song into shots",
       "planShots": "Plan the shots",
-      "openStoryboard": "Open the Storyboard",
+      "openStoryboard": "Open Drafts",
       "watchBatch": "Watch the progress",
       "resumeBatch": "Resume",
       "retryFailed": "Try them again",
@@ -3450,9 +3451,10 @@
       "assignVocals": "Give each shot its vocal",
       "makeLipsync": "Make the lip-sync clips",
       "openCoverage": "See which shots sing",
-      "openMixer": "Open the Mixer",
+      "openMixer": "Open Sound",
       "openCheck": "Check before export",
-      "export": "Open Export"
+      "export": "Open Export",
+      "noShots": "There are no shots to make yet."
     },
     "label": "Stages of the film"
   },
@@ -3467,7 +3469,7 @@
     "stopsVideoTools": "The video tools are not installed yet: install them below, then the export can run.",
     "worthFixingNone": "Nothing to fix.",
     "fix": {
-      "plan": "Open Plan",
+      "plan": "Open Shots",
       "song": "Open the song step",
       "cast": "Open Cast",
       "shot": "Open shot {n}"
@@ -3525,7 +3527,7 @@
       "loop": "Repeat to fill the film",
       "remove": "Remove {name}"
     },
-    "moreSound": "More sound controls in the Mixer",
+    "moreSound": "More sound controls on the Sound tab",
     "finish": {
       "wide": "Wide 16:9",
       "tall": "Tall 9:16 (phone)",
@@ -3586,7 +3588,18 @@
     "byHand": "Or start by hand:",
     "blank": "Blank or template",
     "musicVideo": "Music video",
-    "betaNote": "Beta: the project lead is new. It can get stuck; your film is always saved and every tab works by hand."
+    "betaNote": "Beta: the project lead is new. It can get stuck; your film is always saved and every tab works by hand.",
+    "read": {
+      "noLength": "no length said",
+      "minutes": "about {n} min",
+      "seconds": "about {n} s",
+      "label": "Read from your words:",
+      "name": "named {name}"
+    },
+    "why": {
+      "offline": "Start is off until the app's engine answers.",
+      "short": "Write a few more words to start."
+    }
   },
   "lead": {
     "card": {

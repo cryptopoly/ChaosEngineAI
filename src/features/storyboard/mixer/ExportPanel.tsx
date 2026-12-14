@@ -196,7 +196,7 @@ export function ExportPanel(props: ExportPanelProps) {
       {!running && (empty || rendering) ? (
         <p id="export-why" className="muted-text export-panel__why">
           {empty
-            ? (props.emptyReason ?? t("mixer.export.whyEmpty", { defaultValue: "Nothing to export yet: no shot has a clip. Make clips on the Storyboard tab." }))
+            ? (props.emptyReason ?? t("mixer.export.whyEmpty", { defaultValue: "Nothing to export yet: no shot has a clip. Make clips on the Drafts tab." }))
             : hold
               ? t("mixer.export.whyLead", { defaultValue: "Export is off until the lead is done." })
               : t("mixer.export.whyBusy", { defaultValue: "A render is running. Export starts once it ends or you cancel it." })}

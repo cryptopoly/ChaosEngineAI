@@ -48,7 +48,7 @@ describe("ReadinessCheck", () => {
     const html = render({ ready: false, stops: [item("no-clips", "make-clips", "No shot has a clip yet, so there is nothing to export.")], worthFixing: [], forInfo: [] });
     const stops = html.slice(html.indexOf('data-group="stops"'), html.indexOf('data-group="worthFixing"'));
     expect(stops).toContain("No shot has a clip yet, so there is nothing to export.");
-    expect(stops).toContain("Open in Storyboard");
+    expect(stops).toContain("Open in Drafts");
     expect(stops).not.toContain("Nothing stops the export.");
     expect(html).toContain("Nothing to fix.");
   });
@@ -67,7 +67,7 @@ describe("ReadinessCheck", () => {
     const worth = html.slice(html.indexOf('data-group="worthFixing"'), html.indexOf('data-group="forInfo"'));
     expect(worth).toContain("2 shots are still a draft (640 x 384).");
     expect(worth).toContain("Open shot 4");
-    expect(worth).toContain("Open the Mixer");
+    expect(worth).toContain("Open Sound");
     expect((worth.match(/<button/g) ?? []).length).toBe(3);
     expect(html).toContain("Nothing stops the export.");
   });

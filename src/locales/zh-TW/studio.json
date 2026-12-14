@@ -1987,7 +1987,7 @@
     },
     "preview": {
       "emptyHint": "新增鏡頭即可播放影片。",
-      "buttonHint": "依序播放目前的版本與混音器的聲音,不會進行任何轉譯。",
+      "buttonHint": null,
       "button": "播放影片",
       "shotTitled": "鏡頭 {n} · {title}",
       "shot": "鏡頭 {n}",
@@ -2018,7 +2018,7 @@
     },
     "captions": {
       "toggle": "顯示字幕(C)",
-      "none": "尚無字幕。請從混音器的語音軌產生。",
+      "none": null,
       "short": "CC"
     },
     "compare": {
@@ -2194,9 +2194,9 @@
       "seconds": "{n} 秒",
       "send": "傳送",
       "shots": {
-        "empty": "尚無鏡頭。請撰寫簡介並提出鏡頭,或在分鏡中逐一新增。",
+        "empty": null,
         "title": "鏡頭",
-        "toBoard": "在分鏡中製作"
+        "toBoard": null
       },
       "tab": "規劃",
       "suggest": {
@@ -2207,7 +2207,7 @@
         "shotsRange": "{low} 至 {high} 個鏡頭",
         "title": "依長度的經驗法則:每個鏡頭 4 至 5 秒。模型的選擇可能不同。",
         "useLength": "使用 {length}",
-        "overCap": "「提出鏡頭」最多撰寫 {max} 個鏡頭;其餘請在分鏡頁籤中新增。"
+        "overCap": null
       },
       "direct": {
         "shotTitled": "鏡頭 {n}({title})"
@@ -2243,7 +2243,7 @@
       "modeWordsChosen": "風格會依角色中的設定,以文字形式加入每個提示詞。",
       "noLogo": "無",
       "noPalette": "新增一張圖片即可讀取其顏色。",
-      "none": "尚無風格。請新增一個,或在規劃頁籤中拖曳風格圖片。",
+      "none": null,
       "paletteLabel": "從圖片讀取的顏色",
       "pictureAlt": "{name},第 {n} 張圖片",
       "position": {
@@ -2318,9 +2318,9 @@
       "kindCharacter": "角色",
       "kindPlace": "場景",
       "kindStyle": "風格",
-      "lockedShot": "此鏡頭已鎖定。請在分鏡頁籤中解除鎖定後再修改。",
+      "lockedShot": null,
       "noPrompt": "尚無畫面提示詞。",
-      "noSong": "請先在規劃頁籤中附加歌曲,底部即會顯示其段落。",
+      "noSong": null,
       "openCast": "在角色中編輯",
       "orderAll": "排序所有鏡頭",
       "orderThese": "排序這 {n} 張",
@@ -2381,8 +2381,8 @@
       "sectionName": "段落 {label},{from} 至 {to}",
       "summary": "{title}:{time}{bpm, select, none {} other {、{bpm} BPM}},{n, plural, one {# 個段落} other {# 個段落}}",
       "timeLyrics": "為歌詞計時",
-      "timedSections": "依段落計時。這些歌詞行會成為混音器中此歌曲片段的字幕;復原即可移除。",
-      "timedSpeech": "以聽覺計時。這些歌詞行會成為混音器中此歌曲片段的字幕;復原即可移除。",
+      "timedSections": null,
+      "timedSpeech": null,
       "timing": "計時",
       "timingAuto": "自動",
       "timingSections": "依段落",
@@ -2539,7 +2539,8 @@
         "byHand": null,
         "working": null,
         "needsYou": null,
-        "paused": null
+        "paused": null,
+        "ready": null
       }
     },
     "deleteBody": "{name} 以及其資料夾中的所有版本、靜態圖和聲音都將被刪除。此操作無法復原。",
@@ -2686,7 +2687,7 @@
       "upscaleSame": "影片已達此尺寸或更大,因此不會放大。",
       "more": "更多",
       "whyBusy": "轉譯正在進行中。待其結束或您取消後,匯出即會開始。",
-      "whyEmpty": "尚無可匯出的內容:沒有任何鏡頭有片段。請在分鏡頁籤中製作片段。",
+      "whyEmpty": null,
       "methodSharp": "更銳利（AI，需要放大附加元件）",
       "methodStandard": "標準拉伸",
       "method": "放大方式",
@@ -2757,9 +2758,9 @@
       "zoomOut": "縮小",
       "loadingCut": "正在載入版本以播放影片…"
     },
-    "emptyShots": "還沒有可混音的內容。請先在分鏡標籤頁中製作鏡頭。",
-    "openInStoryboard": "在分鏡中開啟",
-    "openStoryboard": "開啟分鏡",
+    "emptyShots": null,
+    "openInStoryboard": null,
+    "openStoryboard": null,
     "source": {
       "label": "播放來源",
       "cut": "粗剪預覽",
@@ -3011,7 +3012,7 @@
   "exportTab": {
     "bundleBody": "一個 .chaosfilm 檔案,包含鏡頭、版本、角色圖片與聲音,可用於備份專案或在另一台電腦上開啟。",
     "bundleTitle": "專案封裝檔",
-    "openStoryboard": "在分鏡中開啟",
+    "openStoryboard": null,
     "line": {
       "cloned": "使用了複製的聲音，因此一律寫入 AI 標記。",
       "noCaptions": "沒有字幕。",
@@ -3026,7 +3027,7 @@
       "loudnessOff": "聲音保持混音原樣（無響度目標）。",
       "upscale": "最後放大到 {size}：像素更多，細節不會增加。"
     },
-    "openMixer": "開啟混音器",
+    "openMixer": null,
     "extrasTitle": "字幕與其他",
     "extrasAiOn": "含 AI 標籤",
     "extrasAiOff": "無 AI 標籤",
@@ -3429,7 +3430,7 @@
       "current": "目前",
       "attention": "需要看一下",
       "progress": "進行中",
-      "skipped": "已略過",
+      "skipped": null,
       "todo": "待辦"
     },
     "action": {
@@ -3437,7 +3438,7 @@
       "openCast": "開啟角色",
       "cutPlan": "把歌曲剪成鏡頭",
       "planShots": "規劃鏡頭",
-      "openStoryboard": "開啟分鏡",
+      "openStoryboard": null,
       "watchBatch": "查看進度",
       "resumeBatch": "繼續",
       "retryFailed": "重新製作它們",
@@ -3450,9 +3451,10 @@
       "assignVocals": "為每個鏡頭配上人聲",
       "makeLipsync": "製作嘴型同步片段",
       "openCoverage": "查看哪些鏡頭在唱",
-      "openMixer": "開啟混音器",
+      "openMixer": null,
       "openCheck": "匯出前檢查",
-      "export": "開啟匯出"
+      "export": "開啟匯出",
+      "noShots": null
     },
     "label": "影片的各個階段"
   },
@@ -3467,7 +3469,7 @@
     "stopsVideoTools": "尚未安裝影片工具：請在下方安裝，之後即可匯出。",
     "worthFixingNone": "沒有需要修正的。",
     "fix": {
-      "plan": "開啟規劃",
+      "plan": null,
       "song": "開啟歌曲步驟",
       "cast": "開啟角色",
       "shot": "開啟鏡頭 {n}"
@@ -3586,7 +3588,18 @@
     "byHand": null,
     "blank": null,
     "musicVideo": null,
-    "betaNote": null
+    "betaNote": null,
+    "read": {
+      "noLength": null,
+      "minutes": null,
+      "seconds": null,
+      "label": null,
+      "name": null
+    },
+    "why": {
+      "offline": null,
+      "short": null
+    }
   },
   "lead": {
     "card": {

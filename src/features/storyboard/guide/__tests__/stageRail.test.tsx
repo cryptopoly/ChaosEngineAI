@@ -172,7 +172,7 @@ describe("stage rail in each status", () => {
   it("skipped: an optional stage the work moved past", () => {
     const html = render(guideWith("final", { shots: { status: "done" }, drafts: { status: "done" } }));
     expect(lookOf(html, "Cast")).toBe("skipped");
-    expect(html).toContain("Skipped");
+    expect(html).toContain("Optional");
   });
 
   it("waits with a batch button while a change is saving or another batch runs", () => {

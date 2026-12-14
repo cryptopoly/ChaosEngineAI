@@ -65,6 +65,7 @@ import type { ChatModelOption } from "./types/chat";
 import { modelsAreaForTab, resolveTabRequest, tabs, visibleTabRequest } from "./constants";
 import type { TabRequest } from "./constants";
 import { HOME_STUDIO_ENABLED } from "./constants/features";
+import { useLeadWaiting } from "./features/storyboard/lead/useLeadWaiting";
 import { applyStoryboardNavigation, readReopenProjects, writeLastAppTab } from "./features/storyboard/projectRoute";
 import { writeServerView } from "./features/server/serverView";
 import type { ModelAvailabilityFilter, ModelsArea } from "./components/models/modelEntry";
@@ -201,6 +202,7 @@ export default function App() {
   const videoState = useVideoState(backendOnline, setError, setActiveTab, isGpuBundleActive(imgState.gpuBundleJob));
   // Music reads its catalog, runtime and library only while the area is switched on.
   const musicState = useMusicState(backendOnline && HOME_STUDIO_ENABLED, setError, setActiveTab);
+  const leadsWaiting = useLeadWaiting(backendOnline && HOME_STUDIO_ENABLED);
   // Music and Voice open on their studio once there is something to make with (a model, the voice pack).
   const voicePackInstalled = Boolean(voiceRuntime?.installed);
   const readyGroups = useMemo<ReadonlySet<SidebarGroupId>>(() => {
@@ -1007,6 +1009,7 @@ export default function App() {
         collapsedGroups={sidebarPrefs.collapsedGroups}
         keepAllOpen={sidebarPrefs.keepAllOpen}
         showExperimentalTabs={sidebarPrefs.showExperimentalTabs}
+        leadsWaiting={leadsWaiting}
         onToggleGroupCollapsed={sidebarPrefs.toggleGroupCollapsed}
         lastChildByGroup={sidebarPrefs.lastChildByGroup}
         onRememberLastChild={sidebarPrefs.rememberLastChild}

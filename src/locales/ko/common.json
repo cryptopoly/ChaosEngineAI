@@ -120,7 +120,7 @@
     "music": "음악",
     "storyboard": "스토리보드"
   },
-  "tabsCount": "{count, plural, other {탭 #개}}",
+  "tabsCount": null,
   "sidebar": {
     "backendOnline": "백엔드 온라인",
     "backendOffline": "오프라인",
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "기본",
     "sectionMake": "만들기",
     "sectionRun": "실행",
-    "menuButton": "메뉴"
+    "menuButton": "메뉴",
+    "leadWaiting": null
   },
   "slashCommands": {
     "menuAriaLabel": "슬래시 명령"

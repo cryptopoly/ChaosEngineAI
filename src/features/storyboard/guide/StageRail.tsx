@@ -47,7 +47,7 @@ export function useStageNames() {
     current: t("guide.look.current", { defaultValue: "Now" }),
     attention: t("guide.look.attention", { defaultValue: "Needs a look" }),
     progress: t("guide.look.progress", { defaultValue: "Under way" }),
-    skipped: t("guide.look.skipped", { defaultValue: "Skipped" }),
+    skipped: t("guide.look.skipped", { defaultValue: "Optional" }),
     todo: t("guide.look.todo", { defaultValue: "To do" }),
   };
   return { names, looks };

@@ -57,6 +57,8 @@ interface SidebarProps {
   homeStudioEnabled?: boolean;
   /** Settings > General > "Show experimental tabs" (off by default). */
   showExperimentalTabs?: boolean;
+  /** Projects whose lead waits for the owner: a dot on the Studio Projects entry. */
+  leadsWaiting?: number;
 }
 
 export function Sidebar({
@@ -77,6 +79,7 @@ export function Sidebar({
   readyGroups,
   homeStudioEnabled = HOME_STUDIO_ENABLED,
   showExperimentalTabs = false,
+  leadsWaiting = 0,
 }: SidebarProps) {
   const { t } = useTranslation("common");
   const compact = useCompactLayout();
@@ -211,6 +214,20 @@ export function Sidebar({
                     <strong>
                       {tabLabel(item.tab)}
                       {item.tab.beta ? <BetaMark /> : null}
+                      {item.tab.id === "storyboard" && leadsWaiting > 0 ? (
+                        <span
+                          className="nav-dot"
+                          role="img"
+                          aria-label={t("sidebar.leadWaiting", {
+                            defaultValue: "{n, plural, one {A project lead is waiting for you} other {# project leads are waiting for you}}",
+                            n: leadsWaiting,
+                          })}
+                          title={t("sidebar.leadWaiting", {
+                            defaultValue: "{n, plural, one {A project lead is waiting for you} other {# project leads are waiting for you}}",
+                            n: leadsWaiting,
+                          })}
+                        />
+                      ) : null}
                     </strong>
                     <span>{tabCaption(item.tab)}</span>
                   </span>

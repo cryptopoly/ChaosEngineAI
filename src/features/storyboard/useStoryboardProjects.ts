@@ -44,8 +44,12 @@ export type LeadCardWord = "working" | "needsYou" | "paused";
  * The one status word on a project's card (D0230). The project lead's status (working, paused, needs you) goes first
  * here once a project has a lead; until then a film is exported or made by hand.
  */
-export function cardStatus(card: Pick<ProjectCardData, "exported" | "lead">): LeadCardWord | "exported" | "byHand" {
-  return card.lead ?? (card.exported ? "exported" : "byHand");
+export function cardStatus(card: Pick<ProjectCardData, "exported" | "lead"> & Partial<Pick<ProjectCardData, "project">>): LeadCardWord | "exported" | "ready" | "byHand" {
+  if (card.lead) return card.lead;
+  if (card.exported) return "exported";
+  // Started from a brief and nothing made yet: the lead is waiting to be started, the film is not being made by hand.
+  const project = card.project;
+  return project?.plan?.brief?.trim() && project.shots.length === 0 ? "ready" : "byHand";
 }
 
 export function useStoryboardProjects(enabled: boolean) {

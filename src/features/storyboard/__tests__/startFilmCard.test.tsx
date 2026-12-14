@@ -24,6 +24,23 @@ describe("the start card (D0230)", () => {
     expect(html.match(/primary-button/g)).toHaveLength(1);
   });
 
+  it("shows what was read from the words, and says why Start is off", () => {
+    const read = card({ initialBrief: "A square 4K advert for a small bakery, about two minutes" });
+    expect(read).toContain("Read from your words:");
+    expect(read).toContain("<strong>1:1 · 4K · about 2 min</strong>");
+    expect(read).toContain("named A square 4K advert");
+    expect(read).not.toContain("start-film-why");
+    const plain = card({ initialBrief: "Rain on a tin roof at night, 45 seconds" });
+    expect(plain).toContain("<strong>16:9 · 720p · about 45 s</strong>");
+    expect(card({ initialBrief: "A tea shop advert" })).toContain("16:9 · 720p · no length said");
+    const short = card({ initialBrief: "Tea shop" });
+    expect(short).toMatch(/<button[^>]*disabled=""[^>]*aria-describedby="start-film-why"[^>]*>Start</);
+    expect(short).toContain('id="start-film-why">Write a few more words to start.</p>');
+    // An empty box says nothing yet; a stopped engine does.
+    expect(card()).not.toContain("start-film-why");
+    expect(card({ offline: true })).toContain("Start is off until the app&#x27;s engine answers.");
+  });
+
   it("offers the three by-hand ways in after Start, in order", () => {
     const html = card();
     const order = ["Start<", "Or start by hand:", ">Blank or template<", ">Music video<", ">Edit my own files<"].map((text) => html.indexOf(text));
@@ -65,6 +82,10 @@ describe("the status word on a project card (D0230)", () => {
     expect(cardStatus({})).toBe("byHand");
     expect(render({ exported: true })).toContain('<span class="project-card__status">Exported</span>');
     expect(render({})).toContain('<span class="project-card__status">By hand</span>');
+    // A film started from a brief, with nothing made yet, is not "by hand".
+    const briefed = { ...project, plan: { brief: "A tea shop advert" } } as unknown as StoryboardProject;
+    expect(render({ project: briefed })).toContain('<span class="project-card__status">Ready to start</span>');
+    expect(cardStatus({ project: { ...briefed, shots: [{ id: "s1" }] } as unknown as StoryboardProject })).toBe("byHand");
     // The lead's word goes first.
     expect(render({ exported: true, lead: "working" })).toContain('<span class="project-card__status">Lead working</span>');
     expect(render({ lead: "needsYou" })).toContain('<span class="project-card__status">Needs you</span>');

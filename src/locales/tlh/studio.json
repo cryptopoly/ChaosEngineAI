@@ -2539,7 +2539,8 @@
         "byHand": null,
         "working": null,
         "needsYou": null,
-        "paused": null
+        "paused": null,
+        "ready": null
       }
     },
     "deleteBody": "{name} 'ej nav ghomDajDaq Hoch nID, mIllogh, wab je Qaw'lu'. choHHa'laHbe'lu'.",
@@ -2686,7 +2687,7 @@
       "upscaleSame": "tInghachvam ghaj lut pagh tIn law' lut, vaj pagh tInmoHlu'.",
       "more": "latlh",
       "whyBusy": "chenmoHlI' latlh Qu'. rInDI' pagh DaqIlDI' tagh ngeH.",
-      "whyEmpty": "wej ngeHmeH Doch tu'lu': mIllogh vIH ghaj pagh 'ay'. lut 'echlet 'echletDaq mIllogh vIH tIchenmoH.",
+      "whyEmpty": null,
       "methodSharp": null,
       "methodStandard": null,
       "method": null,
@@ -2757,9 +2758,9 @@
       "zoomOut": "yImachmoH",
       "loadingCut": null
     },
-    "emptyShots": "wej DuDmeH Doch tu'lu'. lut 'echlet 'echletDaq 'ay' tIchenmoH nung.",
-    "openInStoryboard": "lut 'echletDaq yIpoSmoH",
-    "openStoryboard": "lut 'echlet yIpoSmoH",
+    "emptyShots": null,
+    "openInStoryboard": null,
+    "openStoryboard": null,
     "source": {
       "label": null,
       "cut": null,
@@ -3011,7 +3012,7 @@
   "exportTab": {
     "bundleBody": "wa' .chaosfilm nav: 'ay', nID, ghot ghom mIllogh, wab je ngaS. Qu' qonmeH pagh latlh De'wI'Daq poSmoHmeH lo'.",
     "bundleTitle": "Qu' jo ghom",
-    "openStoryboard": "lut 'echletDaq yIpoSmoH",
+    "openStoryboard": null,
     "line": {
       "cloned": "ghogh velqa' lo'lu', vaj reH AI per ghItlhlu'.",
       "noCaptions": "ghItlh Hutlh.",
@@ -3026,7 +3027,7 @@
       "loudnessOff": "DuDlu'ta'bogh wab choHbe'lu' (wab HoS ngoQ Hutlh).",
       "upscale": "Qav {size}Daq tInmoHlu': px law', De' law'be'."
     },
-    "openMixer": "DuDwI' yIpoSmoH",
+    "openMixer": null,
     "extrasTitle": null,
     "extrasAiOn": null,
     "extrasAiOff": null,
@@ -3452,7 +3453,8 @@
       "openCoverage": null,
       "openMixer": null,
       "openCheck": null,
-      "export": null
+      "export": null,
+      "noShots": null
     },
     "label": null
   },
@@ -3586,7 +3588,18 @@
     "byHand": null,
     "blank": null,
     "musicVideo": null,
-    "betaNote": null
+    "betaNote": null,
+    "read": {
+      "noLength": null,
+      "minutes": null,
+      "seconds": null,
+      "label": null,
+      "name": null
+    },
+    "why": {
+      "offline": null,
+      "short": null
+    }
   },
   "lead": {
     "card": {

@@ -120,7 +120,7 @@
     "music": "Музыка",
     "storyboard": "Раскадровка"
   },
-  "tabsCount": "{count, plural, one {# вкладка} few {# вкладки} many {# вкладок} other {# вкладки}}",
+  "tabsCount": null,
   "sidebar": {
     "backendOnline": "Бэкенд онлайн",
     "backendOffline": "Офлайн",
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "Основная",
     "sectionMake": "Создание",
     "sectionRun": "Запуск",
-    "menuButton": "Меню"
+    "menuButton": "Меню",
+    "leadWaiting": null
   },
   "slashCommands": {
     "menuAriaLabel": "Слэш-команды"

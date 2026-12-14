@@ -120,7 +120,7 @@
     "music": "QoQ wab je",
     "storyboard": "lut 'echlet"
   },
-  "tabsCount": "{count, plural, other {# 'echlet}}",
+  "tabsCount": null,
   "sidebar": {
     "backendOnline": "qoD pat Qap",
     "backendOffline": "Qapbe'",
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "He Hal",
     "sectionMake": "yIchenmoH",
     "sectionRun": "yIchu'",
-    "menuButton": null
+    "menuButton": null,
+    "leadWaiting": null
   },
   "slashCommands": {
     "menuAriaLabel": "ra' tetlh"

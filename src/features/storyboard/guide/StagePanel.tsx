@@ -45,7 +45,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
     "open-cast": t("guide.action.openCast", { defaultValue: "Open Cast" }),
     "cut-plan": t("guide.action.cutPlan", { defaultValue: "Cut the song into shots" }),
     "plan-shots": t("guide.action.planShots", { defaultValue: "Plan the shots" }),
-    "open-storyboard": t("guide.action.openStoryboard", { defaultValue: "Open the Storyboard" }),
+    "open-storyboard": t("guide.action.openStoryboard", { defaultValue: "Open Drafts" }),
     "watch-batch": t("guide.action.watchBatch", { defaultValue: "Watch the progress" }),
     "resume-batch": t("guide.action.resumeBatch", { defaultValue: "Resume" }),
     "retry-failed": t("guide.action.retryFailed", { defaultValue: "Try them again" }),
@@ -58,7 +58,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
     "assign-vocals": t("guide.action.assignVocals", { defaultValue: "Give each shot its vocal" }),
     "make-lipsync": t("guide.action.makeLipsync", { defaultValue: "Make the lip-sync clips" }),
     "open-coverage": t("guide.action.openCoverage", { defaultValue: "See which shots sing" }),
-    "open-mixer": t("guide.action.openMixer", { defaultValue: "Open the Mixer" }),
+    "open-mixer": t("guide.action.openMixer", { defaultValue: "Open Sound" }),
     "open-check": t("guide.action.openCheck", { defaultValue: "Check before export" }),
     export: t("guide.action.export", { defaultValue: "Open Export" }),
   };
@@ -73,7 +73,11 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
 
   // A batch button waits while another batch runs or a change is saving; opening a tab never waits.
   const startsWork = destination?.kind === "batch" || destination?.kind === "resume";
-  const disabled = startsWork && (story.busy || (destination?.kind === "batch" && running) || noModel !== null || hold !== null);
+  // With no shot to make, a batch button would do nothing: it is off and says so.
+  const nothing = destination?.kind === "batch" && (batch?.shotIds.length ?? 0) === 0
+    ? t("guide.action.noShots", { defaultValue: "There are no shots to make yet." })
+    : null;
+  const disabled = startsWork && (story.busy || (destination?.kind === "batch" && running) || noModel !== null || hold !== null || nothing !== null);
   // Open Export on Export, Open the Storyboard on the Storyboard: nothing to do. A button that scrolls to the Song
   // section still does something on Plan.
   const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
@@ -85,7 +89,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
         {" · "}
         {shown.stage.message}
       </p>
-      {noModel && !noButton ? <p className="muted-text stage-rail__note" role="note">{noModel}</p> : null}
+      {(nothing ?? noModel) && !noButton ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
       {action && !opensOpenTab && !noButton ? (
         <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}

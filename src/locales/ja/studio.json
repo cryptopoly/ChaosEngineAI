@@ -1512,6 +1512,10 @@
     "wordsOnlyPicture": null,
     "wordsOnlyStart": null,
     "wordsOnlyShot": null,
+    "installedOther": null,
+    "wordsOnlyFilm": null,
+    "filmTitle": null,
+    "shotTitle": null,
     "wordsOnlyCast": null,
     "recommendedIs": null,
     "noneRuns": null,
@@ -1842,6 +1846,7 @@
       "noVoice": "なし",
       "modelTimed": "{name} · 静止画 1 枚あたり約 {time}",
       "automaticFast": "自動: 最速（{name}）",
+      "automaticLook": null,
       "automaticQuality": "自動: 最高品質（{name}）",
       "stillTime": "{name}: {width} x {height} で静止画 1 枚あたり約 {time}",
       "finalImageModel": "最終パスの画像モデル",
@@ -3702,7 +3707,8 @@
         "tight": null,
         "wontfit": null,
         "missing": null,
-        "gone": null
+        "gone": null,
+        "words": null
       },
       "music": {
         "ok": null,

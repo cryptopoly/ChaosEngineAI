@@ -128,9 +128,66 @@ describe("the ready list before Start", () => {
     return renderToStaticMarkup(
       <LeadSetup project={p} ready={r} chat={c} busy={false} again={false} onStart={vi.fn()} onByHand={vi.fn()}
         work={work} hours={2} onWork={vi.fn()} onHours={vi.fn()}
-        onOpenAppTab={vi.fn()} onUseSize={vi.fn()} onUseImageModel={vi.fn()} onSaveBrief={vi.fn(async () => true)} />,
+        onOpenAppTab={vi.fn()} onUseSize={vi.fn()} onUseImageModel={vi.fn()} onUseVideoModel={vi.fn()} onSaveBrief={vi.fn(async () => true)} />,
     );
   }
+
+  describe("the recommended model on a line that falls short", () => {
+    const pick = (over: Record<string, unknown> = {}) => ({
+      job: "pictures-look" as const, pick: "best" as const, id: "klein", name: "Klein", reason: "Keeps a character's look from up to 4 pictures.",
+      thin: true, tight: false, installed: true, sizeGb: 8.1, gated: false, seconds: 30, licence: null, ...over,
+    });
+    const row = (html: string, id: string) => new RegExp(`<li[^>]*data-row="${id}".*?</li>`, "s").exec(html)?.[0] ?? "";
+
+    it("pictures from words only: says so, names the model that keeps a look, one button to switch", () => {
+      const html = row(setup(ready({ lines: [{ id: "pictures", level: "warn", code: "words-only", model: "Iris", modelId: "iris", recommended: pick() }], lookModels: [{ id: "klein", name: "Klein" }] })), "pictures");
+      expect(html).toContain("may look different from shot to shot");
+      expect(html).toContain("Recommended: Klein. Keeps a character&#x27;s look from up to 4 pictures.");
+      expect(html.match(/<button/g)).toHaveLength(1);
+      expect(html).toContain(">Switch to Klein</button>");
+      expect(html).not.toContain("<select");
+    });
+
+    it("offers to get it, with the size, when it is not installed", () => {
+      const html = row(setup(ready({ lines: [{ id: "pictures", level: "warn", code: "words-only", model: "Iris", modelId: "iris", recommended: pick({ installed: false }) }] })), "pictures");
+      expect(html.match(/<button/g)).toHaveLength(1);
+      expect(html).toContain(">Get Klein (8.1 GB)</button>");
+      expect(html).not.toContain("Switch to");
+    });
+
+    it("says nothing more when the film already uses it, or the line is fine", () => {
+      const same = row(setup(ready({ lines: [{ id: "pictures", level: "ok", code: "keeps-look", model: "Klein", modelId: "klein", recommended: pick() }] })), "pictures");
+      expect(same).not.toContain("Recommended:");
+      expect(same).not.toContain("<button");
+      const other = row(setup(ready({ lines: [{ id: "pictures", level: "ok", code: "keeps-look", model: "Base", modelId: "base", recommended: pick() }] })), "pictures");
+      expect(other).not.toContain("Recommended:");
+    });
+
+    it("clips from words only: says so and switches to the model that starts from a picture", () => {
+      const ltx = pick({ job: "clip-from-picture", id: "ltx", name: "LTX", reason: "Starts from a picture." });
+      const html = row(setup(ready({ lines: [{ id: "clips", level: "warn", code: "safe", model: "Wan", modelId: "wan", wordsOnly: true, recommended: ltx }] })), "clips");
+      expect(html).toContain("Clips: Wan makes clips from words only, so a clip cannot start from its shot&#x27;s picture.");
+      expect(html).toContain("Recommended: LTX. Starts from a picture.");
+      expect(html).toContain(">Switch to LTX</button>");
+      // A size that does not fit keeps its own fix: the size comes first.
+      const big = row(setup(ready({ lines: [{ id: "clips", level: "stop", code: "wontfit", model: "Wan", modelId: "wan", wordsOnly: true, fitsAt: "720p", recommended: ltx }] })), "clips");
+      expect(big).toContain("Use 720p (fits)");
+      expect(big).not.toContain("Switch to LTX");
+    });
+
+    it("no model at all: the recommended one is named with its licence and a button to get it", () => {
+      const html = setup(ready({ lines: [
+        { id: "pictures", level: "stop", code: "missing", recommended: pick({ installed: false, licence: { name: "Research licence", commercial: "no" } }) },
+        { id: "music", level: "warn", code: "missing", recommended: pick({ job: "instrumental", id: "ace", name: "ACE", installed: false, sizeGb: 10, reason: "Makes music without vocals too." }) },
+      ] }));
+      expect(row(html, "pictures")).toContain("Recommended: Klein. Keeps a character&#x27;s look from up to 4 pictures. Research licence: no commercial use.");
+      expect(row(html, "pictures")).toContain(">Get Klein (8.1 GB)</button>");
+      expect(row(html, "pictures")).not.toContain("Open Image Models");
+      expect(row(html, "music")).toContain("No music model is installed, so the film will have no music.");
+      expect(row(html, "music")).toContain("Recommended: ACE. Makes music without vocals too.");
+      expect(row(html, "music")).toContain(">Get ACE (10 GB)</button>");
+    });
+  });
   const startButton = (html: string) => /<button[^>]*class="primary-button"[^>]*>Start the lead<\/button>/.exec(html)?.[0] ?? "";
 
   it("all clear: the brief, every line fine, the three sizes with their fit, Start on", () => {

@@ -1512,6 +1512,10 @@
     "wordsOnlyPicture": null,
     "wordsOnlyStart": null,
     "wordsOnlyShot": null,
+    "installedOther": null,
+    "wordsOnlyFilm": null,
+    "filmTitle": null,
+    "shotTitle": null,
     "wordsOnlyCast": null,
     "recommendedIs": null,
     "noneRuns": null,
@@ -1842,6 +1846,7 @@
       "noVoice": "aucune",
       "modelTimed": "{name} · environ {time} par image fixe",
       "automaticFast": "Automatique : le plus rapide ({name})",
+      "automaticLook": null,
       "automaticQuality": "Automatique : meilleure qualité ({name})",
       "stillTime": "{name} : environ {time} par image fixe en {width} x {height}",
       "finalImageModel": "Modèle d'image de la passe finale",
@@ -3702,7 +3707,8 @@
         "tight": null,
         "wontfit": null,
         "missing": null,
-        "gone": null
+        "gone": null,
+        "words": null
       },
       "music": {
         "ok": null,

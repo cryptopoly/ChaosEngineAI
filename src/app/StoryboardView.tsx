@@ -63,7 +63,7 @@ export function StoryboardView({ ctx }: { ctx: AppTabContext }) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   // A film's stills are marked for keeping a character's look, its clips for starting from a picture.
-  const imageModels = useMemo(() => choices(tf, imageVariants, ["pictures-look", "pictures"]), [tf, imageVariants]);
+  const imageModels = useMemo(() => choices(tf, imageVariants, ["pictures-look"]), [tf, imageVariants]);
   const videoModels = useMemo(() => choices(tf, videoVariants, ["clip-from-picture"]), [tf, videoVariants]);
   const allImages = ctx.imgState.imageCatalog;
   const allVideos = ctx.videoState.videoCatalog;

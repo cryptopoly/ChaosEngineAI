@@ -404,12 +404,14 @@ export interface StoryboardStillModels {
   models: StoryboardStillModel[];
   fast: string | null;
   quality: string | null;
+  /** Automatic's pick for Make is the installed model that keeps a character's look, not the fastest. */
+  fastKeepsLook?: boolean;
   width: number;
   height: number;
 }
 
-export async function getStoryboardStillModels(width: number, height: number): Promise<StoryboardStillModels> {
-  return await request("GET", `/api/storyboard/still-models?width=${width}&height=${height}`, undefined, 15000);
+export async function getStoryboardStillModels(width: number, height: number, cast = false): Promise<StoryboardStillModels> {
+  return await request("GET", `/api/storyboard/still-models?width=${width}&height=${height}${cast ? "&cast=true" : ""}`, undefined, 15000);
 }
 
 /**

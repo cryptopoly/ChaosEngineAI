@@ -170,6 +170,7 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
         onFormat={onFormat}
         defaultOpen={shots.length === 0}
         openRequest={settingsRequest}
+        adviceNotice={!setupShown(lead.lead, leadStatus, lead.messages.length)}
       />
       </div>
     </div>

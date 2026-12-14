@@ -6,6 +6,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LeadGrant, LeadReady } from "../../../api/storyboardLead";
+import { formatGb } from "../../../components/RunEstimateStrip";
+import { adviceLicenceText } from "../../../components/studio/adviceText";
 import type { StoryboardProject } from "../../../types";
 import type { PlanChatDeps } from "../PlanTab";
 import type { ProjectAppTab } from "../ProjectShell";
@@ -32,6 +34,7 @@ export interface LeadSetupProps {
   onOpenAppTab?: (tab: ProjectAppTab) => void;
   onUseSize: (resolution: string) => void;
   onUseImageModel: (id: string) => void;
+  onUseVideoModel: (id: string) => void;
   onSaveBrief: (brief: string) => Promise<boolean>;
 }
 
@@ -51,7 +54,7 @@ function Mark({ level }: { level: ReadyRow["level"] }) {
   );
 }
 
-export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWork, onHours, onStart, onByHand, onOpenAppTab, onUseSize, onUseImageModel, onSaveBrief }: LeadSetupProps) {
+export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWork, onHours, onStart, onByHand, onOpenAppTab, onUseSize, onUseImageModel, onUseVideoModel, onSaveBrief }: LeadSetupProps) {
   const { t } = useTranslation("studio");
   const [toolsAnyway, setToolsAnyway] = useState(false);
   const [keepSize, setKeepSize] = useState(false);
@@ -102,6 +105,9 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
         return t("lead.ready.pictures.gone", { defaultValue: "The film's image model ({model}) is not installed.", model });
       case "clips:safe":
       case "clips:unknown":
+        if (row.line?.wordsOnly) {
+          return t("lead.ready.clips.words", { defaultValue: "Clips: {model} makes clips from words only, so a clip cannot start from its shot's picture.", model });
+        }
         return t("lead.ready.clips.ok", { defaultValue: "Clips: {model} at {size}.", model, size });
       case "clips:tight":
         return t("lead.ready.clips.tight", { defaultValue: "Clips: {model} at {size} is tight on this computer. It will be slow.", model, size });
@@ -120,10 +126,61 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
     }
   }
 
+  /** The model to offer on a line: the catalogue's pick for its job, when the line's own model falls short of
+   * it (no model, a pictures model that cannot keep a look, a clips model that works from words only). */
+  function offered(row: ReadyRow) {
+    const pick = row.line?.recommended;
+    if (!pick || pick.id === row.line?.modelId) return null;
+    const short = row.code === "missing" || row.code === "not-installed"
+      || (row.id === "pictures" && row.code === "words-only")
+      || (row.id === "clips" && row.line?.wordsOnly === true && row.level !== "stop");
+    return short ? pick : null;
+  }
+
+  const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
+
+  function advice(row: ReadyRow) {
+    const pick = offered(row);
+    if (!pick) return null;
+    const licence = adviceLicenceText(tf, pick);
+    return (
+      <span className="lead-ready__advice">
+        {t("advice.recommendedIs", { model: pick.name, reason: pick.reason, defaultValue: "Recommended: {model}. {reason}" })}
+        {licence ? ` ${licence}` : ""}
+      </span>
+    );
+  }
+
+  /** One button for the offered model: switch to it when it is installed, else open its Models page. */
+  function offer(row: ReadyRow) {
+    const pick = offered(row);
+    if (!pick) return null;
+    if (pick.installed) {
+      if (row.id === "music") return null; // a film has no music model of its own to set
+      return (
+        <button type="button" className="secondary-button" disabled={busy}
+          onClick={() => (row.id === "pictures" ? onUseImageModel : onUseVideoModel)(pick.id)}>
+          {t("advice.switchTo", { model: pick.name, defaultValue: "Switch to {model}" })}
+        </button>
+      );
+    }
+    if (!onOpenAppTab) return null;
+    const tab: ProjectAppTab = row.id === "pictures" ? "image-models" : row.id === "clips" ? "video-models" : "music-models";
+    return (
+      <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab)}>
+        {pick.sizeGb
+          ? t("advice.getSized", { model: pick.name, size: formatGb(tf, pick.sizeGb), defaultValue: "Get {model} ({size})" })
+          : t("advice.get", { model: pick.name, defaultValue: "Get {model}" })}
+      </button>
+    );
+  }
+
   function fix(row: ReadyRow) {
     const open = (tab: ProjectAppTab, label: string) => onOpenAppTab ? (
       <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab)}>{label}</button>
     ) : null;
+    const offering = offer(row);
+    if (offering) return offering;
     if (row.id === "lead" && row.code === "not-loaded" && preferred && chat.onLoadChatModel) {
       return (
         <button type="button" className="secondary-button" disabled={loading} onClick={() => void load()}>
@@ -191,6 +248,7 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
                       : ""}
                 </span>
                 {text(row)}
+                {advice(row)}
               </span>
               <span className="lead-ready__fix">{fix(row)}</span>
             </li>

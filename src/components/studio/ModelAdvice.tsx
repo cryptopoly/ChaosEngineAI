@@ -19,19 +19,21 @@ export interface ModelAdviceLineProps {
   row: { id: string; advice?: ModelAdvicePick[] } | null;
   /** The jobs this picker is for; the row's recommendation for one of them is shown. */
   jobs: readonly AdviceJob[];
-  /** The job's recommended model when it is not the chosen one and not installed: named, with a button to get it. */
+  /** The job's recommended model when it is not the chosen one: named, with a button to get it when it is not
+   * installed, or to switch to it when it is and `onSwitch` is given. */
   suggest?: ModelAdvicePick | null;
   onGet?: (pick: ModelAdvicePick) => void;
+  onSwitch?: (id: string) => void;
 }
 
-export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jobs, suggest, onGet }: ModelAdviceLineProps) {
+export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jobs, suggest, onGet, onSwitch }: ModelAdviceLineProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   if (!row) return null;
   const pick = adviceOf(row, jobs);
   const licence = pick ? adviceLicenceText(tf, pick) : null;
   const wordsOnly = !pictureInput || pictureInput.use === "none";
-  const other = suggest && !suggest.installed && suggest.id !== row.id && pick?.pick !== "best" ? suggest : null;
+  const other = suggest && (!suggest.installed || onSwitch) && suggest.id !== row.id && pick?.pick !== "best" ? suggest : null;
   const otherLicence = other ? adviceLicenceText(tf, other) : null;
   if (!showPictureInput && !pick && !other) return null;
   return (
@@ -57,10 +59,17 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
         <p className="model-advice__pick">
           <span className="badge muted">{t("advice.recommended", { defaultValue: "Recommended" })}</span>
           <span>
-            {t("advice.notInstalled", { model: other.name, reason: other.reason, defaultValue: "{model}, not installed. {reason}" })}
+            {other.installed
+              ? t("advice.installedOther", { model: other.name, reason: other.reason, defaultValue: "{model}. {reason}" })
+              : t("advice.notInstalled", { model: other.name, reason: other.reason, defaultValue: "{model}, not installed. {reason}" })}
             {otherLicence ? ` ${otherLicence}` : ""}
           </span>
-          {onGet ? (
+          {other.installed && onSwitch ? (
+            <button type="button" className="secondary-button model-advice__get" onClick={() => onSwitch(other.id)}>
+              {t("advice.switchTo", { model: other.name, defaultValue: "Switch to {model}" })}
+            </button>
+          ) : null}
+          {!other.installed && onGet ? (
             <button type="button" className="secondary-button model-advice__get" onClick={() => onGet(other)}>
               {other.sizeGb
                 ? t("advice.getSized", { model: other.name, size: formatGb(tf, other.sizeGb), defaultValue: "Get {model} ({size})" })
@@ -77,7 +86,7 @@ export interface WordsOnlyNoticeProps {
   /** The chosen model's name. */
   model: string;
   /** What is being left out: a picture added in a Studio, a clip's start picture, or a film's cast. */
-  about: "picture" | "start" | "cast" | "shot";
+  about: "picture" | "start" | "cast" | "shot" | "film";
   /** The catalogue's pick for the job that uses the pictures; null when none runs on this computer. */
   recommended: ModelAdvicePick | null;
   /** Choose the recommended model (it is installed). */
@@ -95,6 +104,7 @@ export function WordsOnlyNotice({ model, about, recommended, onSwitch, onGet, on
     picture: t("advice.wordsOnlyPicture", { defaultValue: "It works from words only, so the picture you added is left out." }),
     start: t("advice.wordsOnlyStart", { defaultValue: "It makes clips from words only, so your start picture is left out." }),
     shot: t("advice.wordsOnlyShot", { defaultValue: "It makes clips from words only, so a shot's clip cannot start from its picture." }),
+    film: t("advice.wordsOnlyFilm", { defaultValue: "It makes pictures from words only, so the characters may look different in each shot." }),
     cast: t("advice.wordsOnlyCast", {
       defaultValue: "It works from words only, so your cast's pictures are left out and each character is only described in words.",
     }),
@@ -110,7 +120,11 @@ export function WordsOnlyNotice({ model, about, recommended, onSwitch, onGet, on
       <strong>
         {about === "cast"
           ? t("advice.castTitle", { model, defaultValue: "{model} cannot keep your cast's look" })
-          : t("advice.wordsOnlyTitle", { model, defaultValue: "{model} cannot use your pictures" })}
+          : about === "film"
+            ? t("advice.filmTitle", { model, defaultValue: "{model} cannot keep a character's look" })
+            : about === "shot"
+              ? t("advice.shotTitle", { model, defaultValue: "{model} cannot start a clip from a picture" })
+              : t("advice.wordsOnlyTitle", { model, defaultValue: "{model} cannot use your pictures" })}
       </strong>
       <p>{body}</p>
       {recommended ? (

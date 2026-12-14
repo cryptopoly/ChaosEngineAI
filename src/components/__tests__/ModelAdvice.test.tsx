@@ -102,6 +102,21 @@ describe("ModelAdviceLine", () => {
     expect(installed).not.toContain("not installed");
   });
 
+  it("offers to switch to a recommended model that is installed, where the picker can (a film)", () => {
+    const suggest = pick();
+    const html = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures-look"]} suggest={suggest} onSwitch={() => undefined} />,
+    );
+    expect(html).toContain("Klein. Keeps a character&#x27;s look from up to 4 pictures.");
+    expect(html).toContain(">Switch to Klein</button>");
+    expect(html).not.toContain("not installed");
+    // The chosen model is the recommended one: nothing to switch to.
+    const chosen = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("look", 4)} row={klein} jobs={["pictures-look"]} suggest={suggest} onSwitch={() => undefined} />,
+    );
+    expect(chosen).not.toContain("Switch to");
+  });
+
   it("leaves the picture line out where pictures never apply (music)", () => {
     expect(renderToStaticMarkup(<ModelAdviceLine showPictureInput={false} row={iris} jobs={["song"]} />)).toBe("");
     const html = renderToStaticMarkup(
@@ -132,6 +147,14 @@ describe("WordsOnlyNotice", () => {
     expect(html).toContain("your start picture is left out");
     expect(html).toContain("Get Klein (8.1 GB)");
     expect(html).not.toContain("Switch to");
+  });
+
+  it("a film: a pictures model from words only, and a clips model that cannot start from a picture", () => {
+    const film = renderToStaticMarkup(<WordsOnlyNotice model="Iris-3B" about="film" recommended={pick()} onSwitch={() => undefined} />);
+    expect(film).toContain("Iris-3B cannot keep a character&#x27;s look");
+    expect(film).toContain("It makes pictures from words only, so the characters may look different in each shot.");
+    const shot = renderToStaticMarkup(<WordsOnlyNotice model="Wan" about="shot" recommended={null} />);
+    expect(shot).toContain("Wan cannot start a clip from a picture");
   });
 
   it("says so when no model that takes pictures runs here, and can still remove the pictures", () => {

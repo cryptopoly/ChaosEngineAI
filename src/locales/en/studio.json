@@ -1512,11 +1512,15 @@
     "wordsOnlyPicture": "It works from words only, so the picture you added is left out.",
     "wordsOnlyStart": "It makes clips from words only, so your start picture is left out.",
     "wordsOnlyShot": "It makes clips from words only, so a shot's clip cannot start from its picture.",
+    "installedOther": "{model}. {reason}",
+    "wordsOnlyFilm": "It makes pictures from words only, so the characters may look different in each shot.",
+    "filmTitle": "{model} cannot keep a character's look",
+    "shotTitle": "{model} cannot start a clip from a picture",
     "wordsOnlyCast": "It works from words only, so your cast's pictures are left out and each character is only described in words.",
     "recommendedIs": "Recommended: {model}. {reason}",
     "noneRuns": "No model that can use pictures fits this computer.",
     "automaticClips": "Automatic uses the best installed model that starts a clip from its picture.",
-    "automaticPictures": "Automatic uses the quickest installed model, or for a film with a cast the best installed one that keeps a character's look."
+    "automaticPictures": "Automatic uses the best installed model that keeps a character's look, or the quickest one when none is installed."
   },
   "sizePresets": {
     "aspect": "Aspect ratio",
@@ -1842,6 +1846,7 @@
       "noVoice": "none",
       "modelTimed": "{name} · about {time} per still",
       "automaticFast": "Automatic: fastest ({name})",
+      "automaticLook": "Automatic: keeps a character's look ({name})",
       "automaticQuality": "Automatic: best quality ({name})",
       "stillTime": "{name}: about {time} per still at {width} x {height}",
       "finalImageModel": "Final pass image model",
@@ -3702,7 +3707,8 @@
         "tight": "Clips: {model} at {size} is tight on this computer. It will be slow.",
         "wontfit": "{model} cannot make {size} clips on this computer.",
         "missing": "No video model is installed. The film needs one for its clips.",
-        "gone": "The film's video model ({model}) is not installed."
+        "gone": "The film's video model ({model}) is not installed.",
+        "words": "Clips: {model} makes clips from words only, so a clip cannot start from its shot's picture."
       },
       "music": {
         "ok": "Music: {model}.",

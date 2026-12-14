@@ -373,3 +373,8 @@
   margin: 0;
   font-size: 0.88rem;
 }
+.lead-ready__advice {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted-strong);
+}

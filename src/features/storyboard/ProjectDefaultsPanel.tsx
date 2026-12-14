@@ -16,6 +16,7 @@ import { stillModelPick } from "./storyboardLogic";
 import { UseFastModelButton } from "./UseFastModelButton";
 import { useStillModels } from "./useStillModels";
 import type { RunOp } from "./useStoryboard";
+import { FilmModelAdvice } from "./FilmModelAdvice";
 import { VoicePicker, voiceDisplayName } from "./VoicePicker";
 
 export interface ModelChoice {
@@ -37,6 +38,8 @@ export interface ProjectDefaultsPanelProps {
   defaultOpen?: boolean;
   /** A new value opens the settings and moves the focus there (the header's format chips). */
   openRequest?: number;
+  /** False while the lead's setup panel is on screen: it carries the notice for a words-only model. */
+  adviceNotice?: boolean;
 }
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -88,7 +91,9 @@ function ModelSelect({
 function stillLabels(t: TFn, models: StoryboardStillModels | null, saved: string | null | undefined, which: "fast" | "quality") {
   const pick = stillModelPick(models?.models ?? [], saved, models?.[which] ?? null);
   const automaticLabel = models?.[which]
-    ? which === "fast"
+    ? which === "fast" && models.fastKeepsLook
+      ? t("board.defaults.automaticLook", { defaultValue: "Automatic: keeps a character's look ({name})", name: stillModelPick(models.models, null, models.fast).name })
+      : which === "fast"
       ? t("board.defaults.automaticFast", { defaultValue: "Automatic: fastest ({name})", name: stillModelPick(models.models, null, models.fast).name })
       : t("board.defaults.automaticQuality", { defaultValue: "Automatic: best quality ({name})", name: stillModelPick(models.models, null, models.quality).name })
     : undefined;
@@ -105,7 +110,7 @@ function stillLabels(t: TFn, models: StoryboardStillModels | null, saved: string
   return { automaticLabel, hint };
 }
 
-export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, onFormat, defaultOpen, openRequest }: ProjectDefaultsPanelProps) {
+export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, onFormat, defaultOpen, openRequest, adviceNotice = true }: ProjectDefaultsPanelProps) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(Boolean(defaultOpen) || Boolean(openRequest));
   useEffect(() => {
@@ -119,7 +124,8 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
   }, [openRequest]);
   const d = project.defaults;
   const format = onFormat ?? ((patch: { defaults: Record<string, unknown> }) => void op("edit_project", patch));
-  const stills = useStillModels(d.width, d.height, open);
+  const cast = project.references.characters.length > 0;
+  const stills = useStillModels(d.width, d.height, open, cast);
   const tf = t as unknown as TFn;
   const secondsOf = (id: string) => stills?.models.find((m) => m.id === id)?.secondsPerStill ?? null;
   const fastLabels = stillLabels(tf, stills, d.imageModel, "fast");
@@ -164,6 +170,8 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           secondsOf={secondsOf}
           hint={fastLabels.hint}
         />
+        <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} cast={cast} notice={adviceNotice}
+          onPick={(id) => void op("edit_project", { defaults: { imageModel: id } })} />
         <UseFastModelButton
           models={stills}
           saved={d.imageModel}
@@ -180,6 +188,8 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           secondsOf={secondsOf}
           hint={qualityLabels.hint}
         />
+        <FilmModelAdvice kind="image" automaticHint={false} value={d.finalImageModel ?? null} cast={cast} notice={adviceNotice && d.finalImageModel !== d.imageModel}
+          onPick={(id) => void op("edit_project", { defaults: { finalImageModel: id } })} />
         <ModelSelect
           label={t("storyProjects.dialog.videoModel", { defaultValue: "Video model" })}
           value={d.videoModel}
@@ -187,6 +197,8 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           disabled={busy}
           onChange={(id) => void op("edit_project", { defaults: { videoModel: id } })}
         />
+        <FilmModelAdvice kind="video" value={d.videoModel} notice={adviceNotice}
+          onPick={(id) => void op("edit_project", { defaults: { videoModel: id } })} />
         <VoicePicker value={d.voice} disabled={busy} onChange={(voice) => void op("edit_project", { defaults: { voice } })} />
       </div>
     </Disclosure>

@@ -1512,6 +1512,10 @@
     "wordsOnlyPicture": null,
     "wordsOnlyStart": null,
     "wordsOnlyShot": null,
+    "installedOther": null,
+    "wordsOnlyFilm": null,
+    "filmTitle": null,
+    "shotTitle": null,
     "wordsOnlyCast": null,
     "recommendedIs": null,
     "noneRuns": null,
@@ -1842,6 +1846,7 @@
       "noVoice": "无",
       "modelTimed": "{name} · 每张静帧约 {time}",
       "automaticFast": "自动：最快（{name}）",
+      "automaticLook": null,
       "automaticQuality": "自动：最佳质量（{name}）",
       "stillTime": "{name}：{width} x {height} 下每张静帧约 {time}",
       "finalImageModel": "定稿图像模型",
@@ -3702,7 +3707,8 @@
         "tight": null,
         "wontfit": null,
         "missing": null,
-        "gone": null
+        "gone": null,
+        "words": null
       },
       "music": {
         "ok": null,

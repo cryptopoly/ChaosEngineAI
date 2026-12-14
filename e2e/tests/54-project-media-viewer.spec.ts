@@ -66,6 +66,38 @@ test("Shot card and takes: the picture opens large, keys step and close, focus g
   await expect(viewer(page)).toHaveCount(0);
 });
 
+test("D0230: a clip's poster and an Overview thumbnail open large; going to the shot is its own action", async ({ page, request }) => {
+  await post(request, "/api/storyboard/sample", { name: "Poster film" });
+  await openProject(page, "Poster film", "Storyboard");
+  const card = page.locator("article.shot-card").first();
+  // The sample's shots have clips: a click anywhere on the poster opens the viewer, where the clip plays.
+  await card.locator(".shot-card__media").click({ position: { x: 12, y: 40 } });
+  await expect(viewer(page).locator("video.media-viewer__media[controls]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(viewer(page)).toHaveCount(0);
+  await expect(card.getByRole("button", { name: "Open shot 1 large" })).toBeFocused();
+  // Play in the middle is still its own button.
+  await expect(card.getByRole("button", { name: "Play clip" })).toBeVisible();
+
+  await openProjectTab(page, "Overview");
+  const sheet = page.locator(".contact-sheet");
+  await expect(sheet.locator(".contact-sheet__thumb").first()).toBeVisible();
+  const second = sheet.getByRole("button", { name: "Open shot 2 large" });
+  await second.focus();
+  await page.keyboard.press("Enter");
+  await expect(viewer(page)).toContainText("2 of 4");
+  await expect(viewer(page).locator("video.media-viewer__media[controls]")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer(page)).toContainText("3 of 4");
+  await page.keyboard.press("Escape");
+  await expect(second).toBeFocused();
+  // Still on Overview: opening large did not jump to the shot.
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Overview/ })).toHaveAttribute("aria-selected", "true");
+  await sheet.getByRole("button", { name: "Go to shot 2" }).click();
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^(Drafts|Final|Storyboard)/ }).first()).toBeVisible();
+  await expect(page.locator("article.shot-card").nth(1)).toBeVisible();
+});
+
 test("Cast and Board: a cast picture and a board card open large; selecting and dragging are unchanged", async ({ page, request }) => {
   let payload = await post(request, "/api/storyboard/sample", { name: "Viewer cast" });
   const { still } = writeFixtureMedia();

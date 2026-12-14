@@ -14,6 +14,7 @@ import { openProjectAt } from "../projectRoute";
 import type { UseStoryboardResult } from "../useStoryboard";
 import type { UseStoryboardRenderResult } from "../useStoryboardRender";
 import { nextVariantName } from "./editorLogic";
+import { useLeadHold } from "../lead/LeadHold";
 
 export interface FinishPanelProps {
   story: UseStoryboardResult;
@@ -30,6 +31,7 @@ export function FinishPanel({ story, project, timeline, render, dataDirectory }:
   const [variantName, setVariantName] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const hold = useLeadHold();
   const running = isRenderRunning(render.job) || render.starting;
   const job = render.job && !render.job.preview ? render.job : null;
   const done = render.exported?.file ? render.exported : null;
@@ -75,7 +77,8 @@ export function FinishPanel({ story, project, timeline, render, dataDirectory }:
         <button
           type="button"
           className="primary-button"
-          disabled={story.busy || running || empty}
+          disabled={story.busy || running || empty || hold !== null}
+          title={hold ?? undefined}
           onClick={() => void render.start(project.revision, false)}
         >
           {t("editor.finish.export", { defaultValue: "Export MP4" })}

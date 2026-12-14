@@ -1987,7 +1987,7 @@
     },
     "preview": {
       "emptyHint": "添加镜头即可播放影片。",
-      "buttonHint": "按顺序播放当前版本，并使用混音台的声音，不渲染任何内容。",
+      "buttonHint": null,
       "button": "播放影片",
       "shotTitled": "镜头 {n} · {title}",
       "shot": "镜头 {n}",
@@ -2018,7 +2018,7 @@
     },
     "captions": {
       "toggle": "显示字幕（C）",
-      "none": "还没有字幕。请在混音台的语音轨道中生成。",
+      "none": null,
       "short": "CC"
     },
     "compare": {
@@ -2142,7 +2142,8 @@
         "noneTitle": "尚未加载对话模型。",
         "pickLabel": "要加载的对话模型",
         "using": "正在使用 {name} 规划",
-        "vision": "· 可读取你的图片"
+        "vision": "· 可读取你的图片",
+        "leadHas": null
       },
       "motion": "运动",
       "pictures": {
@@ -2193,9 +2194,9 @@
       "seconds": "{n} s",
       "send": "发送",
       "shots": {
-        "empty": "还没有镜头。编写简报并提议镜头，或在分镜板中逐个添加。",
+        "empty": null,
         "title": "镜头",
-        "toBoard": "在分镜板中制作"
+        "toBoard": null
       },
       "tab": "规划",
       "suggest": {
@@ -2206,7 +2207,7 @@
         "shotsRange": "{low} 到 {high} 个镜头",
         "title": "依据时长的经验法则：每个镜头 4 到 5 s。模型的选择可能不同。",
         "useLength": "使用 {length}",
-        "overCap": "提议最多编写 {max} 个镜头；其余的请在分镜板标签中添加。"
+        "overCap": null
       },
       "direct": {
         "shotTitled": "镜头 {n}（{title}）"
@@ -2242,7 +2243,7 @@
       "modeWordsChosen": "风格以文字形式加入每条提示词，即在角色表中所设置的方式。",
       "noLogo": "无",
       "noPalette": "添加图片后即可读取其色彩。",
-      "none": "还没有风格。添加一个，或在规划标签中拖入风格图片。",
+      "none": null,
       "paletteLabel": "从图片读取的颜色",
       "pictureAlt": "{name}，图片 {n}",
       "position": {
@@ -2317,9 +2318,9 @@
       "kindCharacter": "角色",
       "kindPlace": "场景",
       "kindStyle": "风格",
-      "lockedShot": "此镜头已锁定。请在分镜板标签中解锁后再调整。",
+      "lockedShot": null,
       "noPrompt": "还没有图片提示词。",
-      "noSong": "在规划标签中附加一首歌曲，即可在底部看到其段落。",
+      "noSong": null,
       "openCast": "在角色表中编辑",
       "orderAll": "为所有镜头排序",
       "orderThese": "为这 {n} 个排序",
@@ -2380,8 +2381,8 @@
       "sectionName": "段落 {label}，从 {from} 到 {to}",
       "summary": "{title}：{time}{bpm, select, none {} other {，{bpm} BPM}}，{n, plural, other {# 个段落}}",
       "timeLyrics": "为歌词计时",
-      "timedSections": "根据段落计时。这些歌词是混音台中歌曲片段的字幕；撤销可将其移除。",
-      "timedSpeech": "凭听感计时。这些歌词是混音台中歌曲片段的字幕；撤销可将其移除。",
+      "timedSections": null,
+      "timedSpeech": null,
       "timing": "计时",
       "timingAuto": "自动",
       "timingSections": "根据段落",
@@ -2538,7 +2539,8 @@
         "byHand": null,
         "working": null,
         "needsYou": null,
-        "paused": null
+        "paused": null,
+        "ready": null
       }
     },
     "deleteBody": "{name} 以及其文件夹中的所有版本、静态图和声音都将被删除。此操作无法撤销。",
@@ -2685,13 +2687,14 @@
       "upscaleSame": "影片已达到此尺寸或更大，因此不进行放大。",
       "more": "更多",
       "whyBusy": "正在渲染。导出将在渲染结束或你取消后开始。",
-      "whyEmpty": "尚无可导出的内容：没有镜头有片段。请在分镜板标签中制作片段。",
+      "whyEmpty": null,
       "methodSharp": "更锐利（AI，需要放大附加组件）",
       "methodStandard": "标准拉伸",
       "method": "放大方式",
       "methodNeedsAddon": "放大附加组件尚未安装，因此选择此项时导出无法开始。请安装它，或改选“标准拉伸”。",
       "methodOpenUpscale": "打开“放大”标签",
-      "anyway": "仍然导出"
+      "anyway": "仍然导出",
+      "whyLead": null
     },
     "importAudio": "导入音频",
     "importAudioPath": "音频文件路径",
@@ -2755,9 +2758,9 @@
       "zoomOut": "缩小",
       "loadingCut": "正在加载版本以播放影片…"
     },
-    "emptyShots": "还没有可混音的内容。请先在故事板标签页中制作镜头。",
-    "openInStoryboard": "在故事板中打开",
-    "openStoryboard": "打开故事板",
+    "emptyShots": null,
+    "openInStoryboard": null,
+    "openStoryboard": null,
     "source": {
       "label": "播放的内容",
       "cut": "粗剪",
@@ -3009,7 +3012,7 @@
   "exportTab": {
     "bundleBody": "一个 .chaosfilm 文件，包含镜头、版本、角色图片和声音，用于备份项目或在另一台电脑上打开。",
     "bundleTitle": "项目包",
-    "openStoryboard": "在故事板中打开",
+    "openStoryboard": null,
     "line": {
       "cloned": "使用了克隆声音，因此始终写入 AI 标记。",
       "noCaptions": "没有字幕。",
@@ -3024,7 +3027,7 @@
       "loudnessOff": "声音保持混音原样（无响度目标）。",
       "upscale": "最后放大到 {size}：像素更多，细节不会增加。"
     },
-    "openMixer": "打开混音器",
+    "openMixer": null,
     "extrasTitle": "字幕和其他",
     "extrasAiOn": "带 AI 标签",
     "extrasAiOff": "无 AI 标签",
@@ -3050,7 +3053,9 @@
       "partly": "一批已完成，{n} 个镜头中有 {failed} 个失败 · {when}",
       "preview": "本次已渲染预览",
       "title": "最近活动"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "正在添加图片…",
@@ -3107,8 +3112,8 @@
     },
     "tabsLabel": "项目",
     "settings": {
-      "models": "图像模型 {imageModel} · 视频模型 {videoModel} · 语音 {voice}",
-      "openAll": "更改模型和语音"
+      "models": null,
+      "openAll": null
     }
   },
   "templates": {
@@ -3425,7 +3430,7 @@
       "current": "当前",
       "attention": "需要看一下",
       "progress": "进行中",
-      "skipped": "已跳过",
+      "skipped": null,
       "todo": "待办"
     },
     "action": {
@@ -3433,7 +3438,7 @@
       "openCast": "打开角色",
       "cutPlan": "把歌曲剪成镜头",
       "planShots": "规划镜头",
-      "openStoryboard": "打开故事板",
+      "openStoryboard": null,
       "watchBatch": "查看进度",
       "resumeBatch": "继续",
       "retryFailed": "重新制作它们",
@@ -3446,9 +3451,10 @@
       "assignVocals": "为每个镜头分配人声",
       "makeLipsync": "制作口型同步片段",
       "openCoverage": "查看哪些镜头在唱",
-      "openMixer": "打开混音台",
+      "openMixer": null,
       "openCheck": "导出前检查",
-      "export": "打开导出"
+      "export": "打开导出",
+      "noShots": null
     },
     "label": "影片的各个阶段"
   },
@@ -3463,7 +3469,7 @@
     "stopsVideoTools": "视频工具尚未安装:请在下方安装,然后即可导出。",
     "worthFixingNone": "没有需要修正的。",
     "fix": {
-      "plan": "打开规划",
+      "plan": null,
       "song": "打开歌曲步骤",
       "cast": "打开角色",
       "shot": "打开镜头 {n}"
@@ -3582,14 +3588,26 @@
     "byHand": null,
     "blank": null,
     "musicVideo": null,
-    "betaNote": null
+    "betaNote": null,
+    "read": {
+      "noLength": null,
+      "minutes": null,
+      "seconds": null,
+      "label": null,
+      "name": null
+    },
+    "why": {
+      "offline": null,
+      "short": null
+    }
   },
   "lead": {
     "card": {
       "idle": null,
       "open": null,
       "ask": null,
-      "resting": null
+      "startFirst": null,
+      "restingKept": null
     },
     "title": null,
     "reply": {
@@ -3605,7 +3623,6 @@
     "thread": {
       "needsYou": null,
       "steps": null,
-      "carried": null,
       "you": null
     },
     "shots": {
@@ -3622,11 +3639,10 @@
     },
     "paused": {
       "restart": null,
-      "reason": null,
-      "carryStep": null,
-      "carryAuto": null,
-      "hours": null,
-      "fresh": null
+      "fresh": null,
+      "hoursLabel": null,
+      "keepsAuto": null,
+      "keepsManual": null
     },
     "ready": {
       "lead": {
@@ -3681,7 +3697,13 @@
       "fixFirst": null,
       "again": null,
       "start": null,
-      "byHand": null
+      "byHand": null,
+      "checkingFirst": null,
+      "tell": null,
+      "briefPlaceholder": null,
+      "saveBrief": null,
+      "cancelBrief": null,
+      "editBrief": null
     },
     "status": {
       "setup": null,
@@ -3693,7 +3715,6 @@
       "thinking": null,
       "question": null,
       "finished": null,
-      "paused": null,
       "review": null,
       "answer": null,
       "carryOn": null,
@@ -3701,6 +3722,84 @@
       "carrying": null,
       "stop": null
     },
-    "name": null
+    "name": null,
+    "pause": {
+      "short": {
+        "other": null,
+        "size": null,
+        "reload": null,
+        "full": null,
+        "stopped": null,
+        "message": null,
+        "restart": null,
+        "time": null,
+        "declined": null,
+        "unanswered": null,
+        "long": null,
+        "stuck": null,
+        "owner": null,
+        "stalled": null,
+        "failed": null,
+        "reloaded": null
+      },
+      "fix": {
+        "useSize": null,
+        "reload": null
+      },
+      "details": null,
+      "full": {
+        "size": null,
+        "sizePlain": null,
+        "reload": null,
+        "reloaded": null,
+        "full": null,
+        "stopped": null,
+        "message": null,
+        "time": null,
+        "declined": null,
+        "unanswered": null,
+        "long": null,
+        "stuck": null,
+        "owner": null,
+        "stalled": null,
+        "failed": null,
+        "other": null
+      }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
+    },
+    "work": {
+      "chooseFirst": null,
+      "title": null,
+      "auto": {
+        "name": null,
+        "text": null
+      },
+      "suggested": null,
+      "suggestedWhy": null,
+      "manual": {
+        "name": null,
+        "text": null
+      },
+      "line": {
+        "autoLeft": null,
+        "auto": null,
+        "manual": null
+      },
+      "change": null,
+      "use": null
+    }
+  },
+  "format": {
+    "ask": {
+      "title": null,
+      "body": null,
+      "confirm": null
+    }
   }
 }

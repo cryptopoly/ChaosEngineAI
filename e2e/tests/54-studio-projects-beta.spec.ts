@@ -123,17 +123,17 @@ test.describe("1400 x 920", () => {
     await shoot(page, "1400-started-plan");
   });
 
-  test("a brief that names no format makes a 16:9, 720p film named by its first words", async ({ page, request }) => {
+  test("a brief that names no format makes a 16:9, 720p film named by its opening words", async ({ page, request }) => {
     await goToProjects(page);
     await brief(page).fill("Tea shop advert fifty four with a warm look and a slow pan");
     await start(page).click();
-    await expect(title(page, "Tea shop advert fifty four with")).toBeVisible();
+    await expect(title(page, "Tea shop advert fifty four")).toBeVisible();
     await expect(page.locator(".project-settings__button")).toHaveAttribute("title", "16:9 · 720p · 24 fps");
-    const saved = await savedProject(request, "Tea shop advert fifty four with");
+    const saved = await savedProject(request, "Tea shop advert fifty four");
     expect(saved.plan).toMatchObject({ brief: "Tea shop advert fifty four with a warm look and a slow pan", filmSeconds: null });
-    // Back on the list its card reads "By hand": the film has no lead and is not exported.
+    // Back on the list its card reads "Ready to start": it has a brief, and the lead has not been started.
     await page.locator(".project-shell__back").click();
-    await expect(page.getByRole("article", { name: "Tea shop advert fifty four with" }).locator(".project-card__status")).toHaveText("By hand");
+    await expect(page.getByRole("article", { name: "Tea shop advert fifty four" }).locator(".project-card__status")).toHaveText("Ready to start");
     await shoot(page, "1400-list-with-projects");
   });
 

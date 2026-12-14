@@ -499,3 +499,11 @@ export async function mapWithLimit<T, R>(items: readonly T[], limit: number, fn:
   await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
   return results;
 }
+
+/** Shots a change of size, shape or frame rate puts out of date: made by the app (not imported) and current now. */
+export function shotsFormatOutdates(project: Pick<StoryboardProject, "shots">): number {
+  return project.shots.filter((shot) => {
+    const take = activeTakeOf(shot);
+    return Boolean(take?.basis) && shot.status !== "stale";
+  }).length;
+}

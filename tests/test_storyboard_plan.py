@@ -9,8 +9,8 @@ from unittest import mock
 
 from backend_service.storyboard import palette, planner, style
 from backend_service.storyboard.models import Project
-from backend_service.storyboard.ops import OpError
-from backend_service.storyboard.store import parse_project
+from backend_service.storyboard.ops import OpError, run_op
+from backend_service.storyboard.store import StoreError, parse_project
 from tests.storyboard_fixtures import StoreCase, png
 from tests.test_storyboard_routes import H, StoryboardRouteCase
 
@@ -104,6 +104,38 @@ class PlanOpsTests(StoreCase):
         self.assertEqual(p.plan.filmSeconds, 60)
         p = self.op(p, "set_plan", clearFilmSeconds=True)
         self.assertIsNone(p.plan.filmSeconds)
+
+    def test_undo_starts_after_the_project_has_its_brief(self):
+        """The start card's brief and a template's shots are part of making the project: Undo never removes them."""
+        p = self.new()
+        p = self.op(p, "set_plan", brief="A film about a lighthouse keeper")
+        p = self.op(p, "start_undo_here")
+        self.assertEqual((p.undoStack, p.redoStack), ([], []))
+        p = self.op(p, "edit_project", defaults={"fps": 30})
+        p = self.store.undo(p.id, p.revision)
+        self.assertEqual((p.defaults.fps, p.plan.brief), (24, "A film about a lighthouse keeper"))
+        with self.assertRaises(StoreError):
+            self.store.undo(p.id, p.revision)
+        p = self.store.redo(p.id, p.revision)
+        self.assertEqual(p.defaults.fps, 30)
+
+    def test_proposal_is_kept_with_the_project_until_used_or_discarded(self):
+        p = self.new()
+        shots = [{"title": "The road", "stillPrompt": "A salt road", "motionPrompt": "walk", "seconds": 4}]
+        p = self.op(p, "keep_proposal", proposal={"shots": shots, "note": "One road.", "model": "Chat 8B", "seconds": 3.5})
+        self.assertEqual(p.undoStack, [])  # not an Undo step
+        kept = self.store.load(p.id).proposal
+        self.assertEqual((kept.note, kept.shots[0].title), ("One road.", "The road"))
+        p = self.op(p, "edit_project", defaults={"fps": 30})
+        p = self.store.undo(p.id, p.revision)
+        self.assertIsNotNone(p.proposal)  # an Undo of something else leaves it
+        p = self.op(p, "apply_plan", mode="replace", shots=shots)
+        self.assertIsNone(p.proposal)  # used
+        p = self.op(p, "keep_proposal", proposal={"shots": shots})
+        p = self.op(p, "drop_proposal")
+        self.assertIsNone(self.store.load(p.id).proposal)
+        with self.assertRaises(OpError):
+            run_op(self.store, p.id, p.revision, "keep_proposal", {"proposal": {"shots": []}})
 
     def test_apply_plan_is_one_undo_step(self):
         p = self.new(shots=2)

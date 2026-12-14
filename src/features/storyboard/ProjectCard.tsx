@@ -124,7 +124,9 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
                 ? t("storyProjects.card.status.paused", { defaultValue: "Lead paused" })
                 : status === "exported"
                   ? t("storyProjects.card.status.exported", { defaultValue: "Exported" })
-                  : t("storyProjects.card.status.byHand", { defaultValue: "By hand" })}
+                  : status === "ready"
+                    ? t("storyProjects.card.status.ready", { defaultValue: "Ready to start" })
+                    : t("storyProjects.card.status.byHand", { defaultValue: "By hand" })}
         </span>
         {t("storyProjects.card.edited", {
           defaultValue: "edited {when}",

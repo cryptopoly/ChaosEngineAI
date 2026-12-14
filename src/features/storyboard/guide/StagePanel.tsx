@@ -13,6 +13,7 @@ import type { UseStoryboardResult } from "../useStoryboard";
 import { batchArgs, destinationOf, focusSongSection, opensSongSection, type RailStage } from "./stageLogic";
 import { useStageNames } from "./StageRail";
 import "./guide.css";
+import { useLeadHold } from "../lead/LeadHold";
 
 export interface StagePanelProps {
   /** The stage in view. */
@@ -23,9 +24,11 @@ export interface StagePanelProps {
   onTab: (tab: ProjectTabId) => void;
   /** The tab on screen: a button that would only open it again is not shown. */
   currentTab?: ProjectTabId;
+  /** The sentence alone: on Overview the lead's Start is the one bright button until the lead starts (D0230). */
+  noButton?: boolean;
 }
 
-export function StagePanel({ shown, guide, project, story, onTab, currentTab }: StagePanelProps) {
+export function StagePanel({ shown, guide, project, story, onTab, currentTab, noButton }: StagePanelProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
@@ -35,13 +38,14 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab }: 
   // FU-474, as on the run bar: with no model installed for the work, Make stays off and says why.
   const estimate = useProjectEstimate(project.id, project.revision, batch?.shotIds ?? [], batch !== null && batch.what !== "final" && !running);
   const noModel = batch ? modelsMissingReason(estimate) : null;
+  const hold = useLeadHold();
 
   const buttons: Partial<Record<StoryboardGuideAction, string>> = {
     "attach-song": t("guide.action.attachSong", { defaultValue: "Add the song" }),
     "open-cast": t("guide.action.openCast", { defaultValue: "Open Cast" }),
     "cut-plan": t("guide.action.cutPlan", { defaultValue: "Cut the song into shots" }),
     "plan-shots": t("guide.action.planShots", { defaultValue: "Plan the shots" }),
-    "open-storyboard": t("guide.action.openStoryboard", { defaultValue: "Open the Storyboard" }),
+    "open-storyboard": t("guide.action.openStoryboard", { defaultValue: "Open Drafts" }),
     "watch-batch": t("guide.action.watchBatch", { defaultValue: "Watch the progress" }),
     "resume-batch": t("guide.action.resumeBatch", { defaultValue: "Resume" }),
     "retry-failed": t("guide.action.retryFailed", { defaultValue: "Try them again" }),
@@ -54,7 +58,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab }: 
     "assign-vocals": t("guide.action.assignVocals", { defaultValue: "Give each shot its vocal" }),
     "make-lipsync": t("guide.action.makeLipsync", { defaultValue: "Make the lip-sync clips" }),
     "open-coverage": t("guide.action.openCoverage", { defaultValue: "See which shots sing" }),
-    "open-mixer": t("guide.action.openMixer", { defaultValue: "Open the Mixer" }),
+    "open-mixer": t("guide.action.openMixer", { defaultValue: "Open Sound" }),
     "open-check": t("guide.action.openCheck", { defaultValue: "Check before export" }),
     export: t("guide.action.export", { defaultValue: "Open Export" }),
   };
@@ -69,7 +73,11 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab }: 
 
   // A batch button waits while another batch runs or a change is saving; opening a tab never waits.
   const startsWork = destination?.kind === "batch" || destination?.kind === "resume";
-  const disabled = startsWork && (story.busy || (destination?.kind === "batch" && running) || noModel !== null);
+  // With no shot to make, a batch button would do nothing: it is off and says so.
+  const nothing = destination?.kind === "batch" && (batch?.shotIds.length ?? 0) === 0
+    ? t("guide.action.noShots", { defaultValue: "There are no shots to make yet." })
+    : null;
+  const disabled = startsWork && (story.busy || (destination?.kind === "batch" && running) || noModel !== null || hold !== null || nothing !== null);
   // Open Export on Export, Open the Storyboard on the Storyboard: nothing to do. A button that scrolls to the Song
   // section still does something on Plan.
   const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
@@ -81,9 +89,9 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab }: 
         {" · "}
         {shown.stage.message}
       </p>
-      {noModel ? <p className="muted-text stage-rail__note" role="note">{noModel}</p> : null}
-      {action && !opensOpenTab ? (
-        <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={noModel ?? undefined} onClick={act}>
+      {(nothing ?? noModel) && !noButton ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
+      {action && !opensOpenTab && !noButton ? (
+        <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>
       ) : null}

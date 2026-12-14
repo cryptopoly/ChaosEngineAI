@@ -35,12 +35,15 @@ export function PausedBatchBar({
   batch,
   progress: raw = null,
   busy = false,
+  hold = null,
   onResume,
   onCancel,
 }: {
   batch: StoryboardBatchRecord;
   progress?: JobProgress | StoryboardPausedProgress | null;
   busy?: boolean;
+  /** Why Resume is off: the lead holds the project. */
+  hold?: string | null;
   onResume: () => void;
   onCancel: () => void;
 }) {
@@ -69,7 +72,7 @@ export function PausedBatchBar({
       </div>
       <progress className="batch-bar__meter" max={Math.max(1, total)} value={done} aria-hidden="true" />
       <div className="batch-bar__actions">
-        <button type="button" className="primary-button" disabled={busy || left === 0} onClick={onResume}>
+        <button type="button" className="primary-button" disabled={busy || left === 0 || hold !== null} title={hold ?? undefined} onClick={onResume}>
           {t("board.pause.resume", { defaultValue: "Resume" })}
         </button>
         <button type="button" className="secondary-button" disabled={busy} onClick={onCancel}>

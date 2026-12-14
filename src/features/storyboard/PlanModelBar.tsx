@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardPlanStatus } from "../../api/storyboardPlan";
+import { useLeadHold } from "./lead/LeadHold";
 
 export interface ChatModelChoice {
   key: string;
@@ -37,6 +38,7 @@ export function PlanModelBar({ chatModel, known, choices, preferredKey, loading,
       </p>
     );
   }
+  const hold = useLeadHold();
   if (chatModel) {
     return (
       <p className="plan-model" role="status">
@@ -49,6 +51,13 @@ export function PlanModelBar({ chatModel, known, choices, preferredKey, loading,
             ? t("board.plan.model.vision", { defaultValue: "· reads your pictures" })
             : t("board.plan.model.noVision", { defaultValue: "· reads your pictures as their words and colours" })}
         </span>
+      </p>
+    );
+  }
+  if (hold) {
+    return (
+      <p className="plan-model plan-model--quiet muted-text" role="status">
+        {t("board.plan.model.leadHas", { defaultValue: "The lead has the chat model. It is free again when the lead is done." })}
       </p>
     );
   }

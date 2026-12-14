@@ -31,8 +31,8 @@ export interface ProjectDefaultsPanelProps {
   videoModels: ModelChoice[];
   /** Installed video models and the machine, for the fit hint per resolution. */
   videoFit?: VideoFitSource;
-  /** Fit marks from the lead's ready check (with the chat model unloaded), in place of the estimate. */
-  levels?: Partial<Record<string, "safe" | "tight" | "wontfit" | "unknown">>;
+  /** A change of shape or frame rate goes through here when given (it asks first when shots would go out of date). */
+  onFormat?: (patch: { defaults: Record<string, unknown> }) => void;
   /** Open while the project is new; collapsed once it has shots. */
   defaultOpen?: boolean;
   /** A new value opens the settings and moves the focus there (the header's format chips). */
@@ -72,7 +72,7 @@ function ModelSelect({
   return (
     <label className="control-stack">
       <span className="eyebrow">{label}</span>
-      <select value={value ?? ""} disabled={disabled} onChange={(event) => onChange(event.target.value || null)}>
+      <select className="text-input" value={value ?? ""} disabled={disabled} onChange={(event) => onChange(event.target.value || null)}>
         <option value="">{automaticLabel ?? t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
         {!known && value ? <option value={value}>{value}</option> : null}
         {choices.map((choice) => (
@@ -105,7 +105,7 @@ function stillLabels(t: TFn, models: StoryboardStillModels | null, saved: string
   return { automaticLabel, hint };
 }
 
-export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, levels, defaultOpen, openRequest }: ProjectDefaultsPanelProps) {
+export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, onFormat, defaultOpen, openRequest }: ProjectDefaultsPanelProps) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(Boolean(defaultOpen) || Boolean(openRequest));
   useEffect(() => {
@@ -118,6 +118,7 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
     });
   }, [openRequest]);
   const d = project.defaults;
+  const format = onFormat ?? ((patch: { defaults: Record<string, unknown> }) => void op("edit_project", patch));
   const stills = useStillModels(d.width, d.height, open);
   const tf = t as unknown as TFn;
   const secondsOf = (id: string) => stills?.models.find((m) => m.id === id)?.secondsPerStill ?? null;
@@ -149,10 +150,9 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           fps={d.fps}
           disabled={busy}
           fit={fitContext(videoFit, d.videoModel)}
-          levels={levels}
-          onAspect={(aspect) => void op("edit_project", formatPatch(d, { aspect }))}
-          onResolution={(resolution) => void op("edit_project", formatPatch(d, { resolution }))}
-          onFps={(fps) => void op("edit_project", { defaults: { fps } })}
+          noResolution
+          onAspect={(aspect) => format(formatPatch(d, { aspect }))}
+          onFps={(fps) => format({ defaults: { fps } })}
         />
         <ModelSelect
           label={t("storyProjects.dialog.imageModel", { defaultValue: "Image model" })}

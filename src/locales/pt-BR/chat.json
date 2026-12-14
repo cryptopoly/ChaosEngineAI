@@ -530,8 +530,10 @@
       "approveStep": null,
       "approveCarryOn": null,
       "decline": null,
-      "carryHours": null,
-      "carryNote": null
+      "carryNote": null,
+      "totalSome": null,
+      "totalAll": null,
+      "carryHoursShort": null
     },
     "job": {
       "declined": "Recusado. Nada foi criado.",

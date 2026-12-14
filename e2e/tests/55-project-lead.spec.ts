@@ -67,6 +67,16 @@ const STATES: Record<string, (id: string) => Snapshot> = {
     run: run({ state: "stopped", phase: "stopped", stopCode: "asked_owner", stopReason: "The lead asked a question.", turnRunning: false }),
   }),
   paused: () => ({ messages: THREAD, run: run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", stopReason: "You stopped it.", turnRunning: false }) }),
+  sizeRefused: () => ({
+    messages: THREAD,
+    run: run({ state: "stopped", phase: "stopped", stopCode: "needs_owner", turnRunning: false, stopReason: "The lead needs you.",
+      stopDetail: "storyboard_project edit: The film's size, shape and frame rate are the owner's choice; you may not change them." }),
+  }),
+  reloadFailed: () => ({
+    messages: THREAD,
+    run: run({ state: "stopped", phase: "stopped", stopCode: "gpu_reload_failed", turnRunning: false, stopReason: "The chat model did not load again.",
+      stopDetail: "RuntimeError: [metal] Command buffer execution failed: Insufficient Memory" }),
+  }),
   finished: () => ({
     messages: [...THREAD, { role: "assistant", text: "The film is rendered: three shots, 12 seconds, with music." }],
     run: run({ state: "stopped", phase: "stopped", stopCode: "complete", stopReason: "The film looks finished.", turnRunning: false }),
@@ -75,12 +85,15 @@ const STATES: Record<string, (id: string) => Snapshot> = {
 };
 
 /** Serve this project's lead snapshot from a mock; `current.state` can change while the page is open. */
-async function mockLead(page: Page, projectId: string, current: { state: keyof typeof STATES | "real" }, posts: string[] = []) {
+async function mockLead(page: Page, projectId: string, current: { state: keyof typeof STATES | "real" }, posts: string[] = [], bodies: Record<string, unknown>[] = []) {
   const kept: Snapshot[] = []; // what the owner writes while the lead rests, as the backend keeps it
   await page.route(`**/api/storyboard/projects/${projectId}/lead**`, async (route: Route) => {
     const url = new URL(route.request().url());
     if (current.state === "real" || url.pathname.endsWith("/ready")) return route.fallback();
-    if (route.request().method() === "POST") posts.push(url.pathname.split("/lead/")[1] ?? "");
+    if (route.request().method() === "POST") {
+      posts.push(url.pathname.split("/lead/")[1] ?? "");
+      bodies.push({ route: url.pathname.split("/lead/")[1] ?? "", ...(route.request().postDataJSON() ?? {}) });
+    }
     if (url.pathname.endsWith("/message") && current.state === "rendering") kept.push({ role: "user", text: route.request().postDataJSON().text });
     const body = STATES[current.state](projectId);
     const messages = (body.messages as unknown[]) ?? [];
@@ -109,6 +122,12 @@ const READY_WARN = {
   ],
 };
 
+const READY_WONTFIT = {
+  ...READY_OK,
+  lines: [READY_OK.lines[0], { id: "clips", level: "stop", code: "wontfit", model: "Wan 2.2", fitsAt: "720p" }, READY_OK.lines[2]],
+  canStart: false,
+};
+
 async function mockReady(page: Page, projectId: string, body: unknown) {
   await page.route(`**/api/storyboard/projects/${projectId}/lead/ready`, (route) => route.fulfill({ json: body }));
 }
@@ -116,6 +135,8 @@ async function mockReady(page: Page, projectId: string, body: unknown) {
 const panel = (page: Page) => page.locator(".lead-panel");
 const statusLine = (page: Page) => page.getByTestId("lead-status");
 const startLead = (page: Page) => panel(page).getByRole("button", { name: "Start the lead", exact: true });
+const keepGoing = (page: Page) => panel(page).getByRole("radio", { name: /^Keep going by itself/ });
+const askFirst = (page: Page) => panel(page).getByRole("radio", { name: /^Ask me first/ });
 
 for (const size of SIZES) {
   test.describe(`${size.width} x ${size.height}`, () => {
@@ -157,9 +178,81 @@ for (const size of SIZES) {
       await expect(panel(page).locator('[data-level="stop"]')).toHaveCount(0);
       await expect(panel(page).getByRole("radio", { name: /^1080p/ })).toContainText("Tight");
       await expect(panel(page).getByRole("radio", { name: /^4K/ })).toContainText("Will not fit");
-      await expect(startLead(page)).toBeEnabled();
+      // Everything is fine, and Start still waits: the owner chooses how the lead works, with nothing chosen at first.
+      await expect(panel(page)).toContainText("How should the lead work?");
+      await expect(keepGoing(page)).not.toBeChecked();
+      await expect(askFirst(page)).not.toBeChecked();
+      await expect(startLead(page)).toBeDisabled();
+      await expect(panel(page).locator("#lead-start-why")).toHaveText("Choose how the lead should work.");
+      // Everything fits side by side here, so nothing is suggested.
+      await expect(panel(page)).not.toContainText("Suggested on this computer");
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-setup-all-clear`);
+      await askFirst(page).check();
+      await expect(startLead(page)).toBeEnabled();
+      await expect(panel(page).locator("#lead-start-why")).toHaveCount(0);
+      await startLead(page).scrollIntoViewIfNeeded();
+      await shoot(page, `${size.name}-work-ask-first`);
+      await keepGoing(page).check();
+      await expect(askFirst(page)).not.toBeChecked();
+      await expect(startLead(page)).toBeEnabled();
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-work-keep-going`);
+    });
+
+    test("Keep going by itself: suggested when the chat model steps aside, sent with its hours, said in the header and changed there", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Work ${size.name}`, shots: 3, takes: 1 });
+      await mockReady(page, project.id, { ...READY_OK, stepsAside: true });
+      await mockChat(page, { host: "mac", thread: false });
+      const current: { state: keyof typeof STATES | "real" } = { state: "real" };
+      const posts: string[] = [];
+      const bodies: Record<string, unknown>[] = [];
+      await mockLead(page, project.id, current, posts, bodies);
+      // Start itself: the lead is then at work on a render, with the time it was given.
+      await page.route(`**/api/storyboard/projects/${project.id}/lead/start`, async (route) => {
+        bodies.push({ route: "start", ...route.request().postDataJSON() });
+        current.state = current.state === "real" ? "rendering" : current.state;
+        const body = STATES.rendering(project.id);
+        await route.fulfill({ json: {
+          projectId: project.id, sessionId: `lead-${project.id}`, messageCount: 2, resting: false, job: null, notes: [], kept: [], ...body,
+        } });
+      });
+      await openProject(page, project.name, "Overview");
+      const first = panel(page).locator(".lead-work__choice").first();
+      await expect(first).toContainText("Suggested on this computer");
+      await expect(first).toContainText("The chat model is unloaded for each render and loaded again after it, so waiting for your OK each time adds up.");
+      // Suggested is not chosen: Start still waits.
+      await expect(keepGoing(page)).not.toBeChecked();
+      await expect(startLead(page)).toBeDisabled();
+      await keepGoing(page).check();
+      await first.getByRole("spinbutton", { name: "Hours" }).fill("3");
+      await expect(first).toContainText("for up to 3 hours");
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await startLead(page).scrollIntoViewIfNeeded();
+      await shoot(page, `${size.name}-work-suggested`);
+      await startLead(page).click();
+      await expect.poll(() => bodies.find((b) => b.route === "start")).toMatchObject({ grant: "auto", hours: 3 });
+      // The header says how the lead works and how long is left; Change is beside it.
+      const line = panel(page).locator(".lead-work-line");
+      await expect(line).toContainText("Keeps going by itself, 5 h 40 min left", { timeout: 15_000 });
+      await shoot(page, `${size.name}-work-line`);
+      await line.getByRole("button", { name: "Change" }).click();
+      await line.getByRole("radio", { name: /^Ask me first/ }).check();
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-work-change`);
+      await line.getByRole("button", { name: "Use this" }).click();
+      await expect.poll(() => bodies.find((b) => b.route === "grant")).toMatchObject({ grant: "manual" });
+      // Paused: Carry on keeps what the run had, and says which.
+      current.state = "paused";
+      const paused = panel(page).locator(".lead-panel__paused");
+      await expect(paused).toContainText("It asks you first, as before.", { timeout: 15_000 });
+      await expect(line).toContainText("Asks you first");
+      await line.getByRole("button", { name: "Change" }).click();
+      await line.getByRole("radio", { name: /^Keep going by itself/ }).check();
+      await line.getByRole("button", { name: "Use this" }).click();
+      await expect(paused).toContainText("It keeps going by itself, for up to 2 hours.");
+      await paused.getByRole("button", { name: "Carry on", exact: true }).click();
+      await expect.poll(() => bodies.filter((b) => b.route === "start").at(-1)).toMatchObject({ grant: "auto", hours: 2 });
     });
 
     test("Start on a film with a brief and no shots writes the shot list first, then starts the lead asking each step", async ({ page, request }) => {
@@ -189,9 +282,12 @@ for (const size of SIZES) {
       });
       await openProject(page, project.name, "Overview");
       await expect(panel(page)).toContainText("A red fox crosses a frozen lake at dawn.");
+      await askFirst(page).check();
       await startLead(page).click();
       await expect(panel(page)).toContainText("Here is a shot list for your brief.");
       await expect(panel(page)).toContainText("The crossing");
+      // The choice is still in view above the shot list, as chosen.
+      await expect(askFirst(page)).toBeChecked();
       expect(starts, "nothing starts before the shot list is accepted").toHaveLength(0);
       await shoot(page, `${size.name}-shot-list`);
       await panel(page).getByRole("button", { name: /^Use these/ }).click();
@@ -223,7 +319,9 @@ for (const size of SIZES) {
 
       current.state = "rendering";
       await expect(statusLine(page)).toContainText("Making clip 2 of 3 · about 6 min left. The lead is resting.", { timeout: 15_000 });
-      await expect(statusLine(page)).toContainText("Carrying on without asking · 5 h 40 min left.");
+      // How the lead works is said once on Overview, in the panel's header.
+      await expect(statusLine(page)).not.toContainText("5 h 40 min left");
+      await expect(panel(page).locator(".lead-work-line")).toContainText("Keeps going by itself, 5 h 40 min left");
       await expect(panel(page).locator("#lead-reply")).toHaveAttribute("placeholder", /The lead is resting while this renders/);
       // What the owner writes meanwhile is kept for the lead and shows in the thread.
       await panel(page).locator("#lead-reply").fill("Make the last shot longer.");
@@ -248,11 +346,19 @@ for (const size of SIZES) {
       await expect.poll(() => posts).toContain("message");
 
       current.state = "paused";
-      await expect(panel(page).locator(".lead-panel__paused")).toContainText("The lead paused: you stopped it.", { timeout: 15_000 });
-      await expect(panel(page).getByRole("button", { name: "Carry on, I approve each step" })).toBeVisible();
-      await expect(panel(page).getByRole("button", { name: "Carry on without asking" })).toBeVisible();
+      // One plain sentence and one Carry on, which keeps how the lead worked and says so; nothing about counts.
+      const paused = panel(page).locator(".lead-panel__paused");
+      await expect(paused).toContainText("You stopped the lead. Everything made so far is saved.", { timeout: 15_000 });
+      await expect(statusLine(page)).toContainText("Paused: you stopped it.");
+      await expect(paused.getByRole("button").first()).toHaveText("Carry on");
+      await expect(paused.getByRole("button")).toHaveCount(1);
+      await expect(paused).toContainText("It asks you first, as before. Change is at the top.");
+      await expect(panel(page)).not.toContainText("Carried on");
+      await expect(panel(page)).not.toContainText("1 of 20");
+      await expect(panel(page)).not.toContainText("The owner pressed Start");
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-paused`);
-      await panel(page).getByRole("button", { name: "Carry on, I approve each step" }).click();
+      await paused.getByRole("button", { name: "Carry on", exact: true }).click();
       await expect.poll(() => posts).toContain("start");
 
       current.state = "finished";
@@ -269,6 +375,7 @@ for (const size of SIZES) {
       await mockLead(page, project.id, current, posts);
       await openProject(page, project.name, "Storyboard");
       await expect(statusLine(page)).toContainText("The lead is resting.");
+      await expect(statusLine(page)).toContainText("Keeps going by itself · 5 h 40 min left.");
       await expect(statusLine(page).getByRole("button", { name: "Stop" })).toBeVisible();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-status-line-storyboard`);
@@ -294,6 +401,102 @@ for (const size of SIZES) {
       await page.locator(".board-side #lead-card-ask").press("Enter");
       await expect.poll(() => posts).toContain("message");
       await expect(page.locator("#project-panel-overview")).toBeVisible();
+    });
+
+    test("a pause offers the button that solves it: the size that fits, or loading the model again", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Pause ${size.name}`, shots: 2, takes: 1 });
+      const set = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, {
+        headers, data: { revision: (await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json()).project.revision,
+          op: "edit_project", args: { defaults: { width: 1920, height: 1080, resolution: "1080p" } } },
+      });
+      expect(set.ok(), `edit_project -> ${set.status()}`).toBeTruthy();
+      const current: { state: keyof typeof STATES | "real" } = { state: "sizeRefused" };
+      await mockLead(page, project.id, current);
+      await mockReady(page, project.id, READY_WONTFIT);
+      await openProject(page, project.name, "Overview");
+      const paused = panel(page).locator(".lead-panel__paused");
+      await expect(paused).toContainText("Wan 2.2 cannot make 1080p clips on this computer, so the lead stopped.");
+      await expect(statusLine(page)).toContainText("Paused: 1080p does not fit.");
+      // Words written for the model are not the owner's text.
+      await expect(page.getByText("you may not change them")).toHaveCount(0);
+      await expect(paused.getByRole("button").first()).toHaveText("Use 720p");
+      await expect(paused.getByRole("button", { name: "Carry on", exact: true })).toHaveCount(0);
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-paused-size`);
+      // The same button is on the line on another tab, and it changes the film's size.
+      await openProjectTab(page, "Cast");
+      await statusLine(page).getByRole("button", { name: "Use 720p" }).click();
+      await expect.poll(async () => (await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json()).project.defaults.resolution).toBe("720p");
+
+      current.state = "reloadFailed";
+      await openProjectTab(page, "Overview");
+      await expect(paused).toContainText("The chat model could not be loaded again after the render.", { timeout: 15_000 });
+      await expect(paused.getByRole("button").first()).toHaveText("Load the model again");
+      // The raw error is only under Details.
+      const details = paused.locator("details.lead-panel__details");
+      await expect(details).not.toHaveAttribute("open", "");
+      await expect(details.locator("pre")).toBeHidden();
+      await details.locator("summary").click();
+      await expect(details.locator("pre")).toContainText("Command buffer execution failed");
+      await expect(statusLine(page)).not.toContainText("RuntimeError");
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-paused-reload`);
+    });
+
+    test("while the lead renders, nothing else heavy starts in the project and editing stays possible", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Hold ${size.name}`, shots: 3, takes: 1 });
+      const current: { state: keyof typeof STATES | "real" } = { state: "rendering" };
+      await mockLead(page, project.id, current);
+      await openProject(page, project.name, "Storyboard");
+      const note = page.locator(".lead-hold-note");
+      await expect(note).toContainText("While the lead works, making, exporting and loading a chat model are off.");
+      const runBar = page.locator(".run-bar");
+      for (const button of await runBar.getByRole("button").all()) {
+        await expect(button).toBeDisabled();
+        await expect(button).toHaveAttribute("title", "The lead is making clip 2 of 3.");
+      }
+      // Text and order can still be edited.
+      await expect(page.locator("article.shot-card").first().locator("input.shot-card__title")).toBeEnabled();
+      await expect(page.getByRole("button", { name: "Add shot" }).first()).toBeEnabled();
+      await shoot(page, `${size.name}-hold-drafts`);
+      await openProjectTab(page, "Export");
+      await expect(page.getByRole("button", { name: /^Export (MP4|anyway)/ })).toBeDisabled();
+      // The chat model is only put down for the render: no amber notice, no Load.
+      await openProjectTab(page, "Plan");
+      await expect(page.getByText("No chat model is loaded.")).toHaveCount(0);
+      await expect(page.locator(".plan-model")).toContainText("The lead has the chat model.");
+      await expect(page.getByRole("button", { name: /^Propose/ })).toBeDisabled();
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-hold-shots`);
+      // Once the lead stops, the starts are back.
+      current.state = "paused";
+      await expect(note).toHaveCount(0, { timeout: 15_000 });
+    });
+
+    test("before the lead starts: Start the lead is the only bright button, and Ask the lead waits for it", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead First ${size.name}`, shots: 2 });
+      await mockReady(page, project.id, READY_OK);
+      await mockChat(page, { host: "mac", thread: false });
+      await openProject(page, project.name, "Overview");
+      await askFirst(page).check();
+      await expect(startLead(page)).toBeEnabled();
+      await expect(page.locator(".project-shell .primary-button:visible")).toHaveCount(1);
+      await expect(page.locator(".stage-rail__button")).toHaveCount(0);
+      // On a phone the button stays in reach while the setup scrolls.
+      await expect(startLead(page)).toBeInViewport();
+      // A project without a brief has a box to write one.
+      await expect(panel(page).getByRole("textbox", { name: "Tell the lead what this film is" })).toBeVisible();
+      await shoot(page, `${size.name}-before-start`);
+      await openProjectTab(page, "Plan");
+      const card = page.locator(".lead-card");
+      await expect(card.locator("#lead-card-ask")).toBeDisabled();
+      await card.getByRole("button", { name: "Start the lead on Overview first" }).click();
+      await expect(page.locator("#project-panel-overview")).toBeVisible();
+      // Working by hand brings the stage's own button back, on the tab where a shot is added.
+      await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
+      await expect(page.locator("#project-panel-storyboard")).toBeVisible();
+      await openProjectTab(page, "Overview");
+      await expect(page.locator(".stage-rail__button")).toBeVisible();
     });
 
     test("Chat has no Studio or Keep going, and a lead's thread is not in its list", async ({ page, request }) => {
@@ -337,6 +540,12 @@ for (const size of SIZES) {
       await banner.getByRole("button", { name: "Open its project" }).click();
       await expect(page.locator(".workspace-header").getByRole("heading", { name: project.name, exact: true })).toBeVisible();
       await expect(page.locator("#project-panel-overview")).toBeVisible();
+      // The chat's first message is offered as the project's brief; nothing is saved until Save.
+      const brief = panel(page).getByRole("textbox", { name: "Tell the lead what this film is" });
+      await expect(brief).toHaveValue("Make a short advert for the harbour cafe.");
+      await panel(page).getByRole("button", { name: "Save the brief" }).click();
+      await expect(panel(page).locator(".lead-setup__brief")).toHaveText("Make a short advert for the harbour cafe.");
+      await expect(panel(page).getByRole("button", { name: "Edit the brief" })).toBeVisible();
     });
   });
 }
@@ -389,6 +598,6 @@ test.describe("turns that outlive the screen", () => {
     restarted = true;
     down = false;
     await expect(panel(page).locator(".lead-panel__paused")).toContainText("The app closed while the lead was working. Everything made so far is saved.", { timeout: 20_000 });
-    await expect(panel(page).getByRole("button", { name: "Carry on, I approve each step" })).toBeVisible();
+    await expect(panel(page).getByRole("button", { name: "Carry on", exact: true })).toBeVisible();
   });
 });

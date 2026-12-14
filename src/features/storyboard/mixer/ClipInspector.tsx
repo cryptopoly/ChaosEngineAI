@@ -233,6 +233,7 @@ export function ClipInspector({ clip, span, shots, shotSpans, disabled, op, onRe
           <label className="clip-inspector__field">
             <span className="sr-only">{t("mixer.inspector.anchorTo", { defaultValue: "Anchored to" })}</span>
             <select
+              className="text-input"
               value={clip.anchor?.shotId ?? ""}
               disabled={disabled}
               onChange={(event) => edit(anchorPatchFor(event.target.value || null, span.start, shotSpans))}
@@ -335,7 +336,7 @@ export function ShotInspector({ shot, index, span, disabled, op, onOpenBoard, on
         onCommit={(nativeSoundDb) => void op("edit_shot", { shotId: shot.id, nativeSoundDb })}
       />
       <button type="button" className="secondary-button" onClick={onOpenBoard}>
-        {t("mixer.openInStoryboard", { defaultValue: "Open in Storyboard" })}
+        {t("mixer.openInStoryboard", { defaultValue: "Open in Drafts" })}
       </button>
     </section>
   );

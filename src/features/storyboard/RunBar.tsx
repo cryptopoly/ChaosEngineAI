@@ -16,6 +16,7 @@ import { PausedBatchBar } from "./PausedBatchBar";
 import { draftChoiceText, finalChoiceText, sizeText, startChoice } from "./qualityText";
 import { modelsMissingReason, type PrimaryPass } from "./storyboardLogic";
 import "./quality.css";
+import { useLeadHold } from "./lead/LeadHold";
 
 export interface RunBarProps {
   missing: number;
@@ -74,6 +75,7 @@ export function RunBar(props: RunBarProps) {
   const tf = t as unknown as TFn;
   const [ack, setAck] = useState(false);
   const [withClips, setWithClips] = useState(false);
+  const hold = useLeadHold();
   if (running && batch) {
     return (
       <div className="run-bar run-bar--running">
@@ -84,14 +86,15 @@ export function RunBar(props: RunBarProps) {
   if (batch?.state === "paused" && props.onResume) {
     return (
       <div className="run-bar run-bar--running">
-        <PausedBatchBar batch={batch} progress={batchProgress ?? null} busy={busy} onResume={props.onResume} onCancel={onCancel} />
+        <PausedBatchBar batch={batch} progress={batchProgress ?? null} busy={busy} hold={hold} onResume={props.onResume} onCancel={onCancel} />
       </div>
     );
   }
   const risk = memoryRisk(estimate?.peakGb ?? null, estimate?.totalGb ?? null, "safe");
   const blockedByRisk = risk === "danger" && !ack;
   // FU-474: the sentences listed above say which model is not installed; Make stays off until it is.
-  const noModelReason = modelsMissingReason(estimate);
+  // The lead holds the project while it works (D0230): the same sentence turns every start off.
+  const noModelReason = hold ?? modelsMissingReason(estimate);
   const seconds = estimate?.seconds ?? null;
   const draft = estimate?.passes?.draft;
   const final = estimate?.passes?.final;
@@ -198,8 +201,8 @@ export function RunBar(props: RunBarProps) {
       key="final"
       type="button"
       className={primary ? "primary-button" : "secondary-button"}
-      disabled={busy || finalShots === 0}
-      title={finalTitle}
+      disabled={busy || finalShots === 0 || hold !== null}
+      title={hold ?? finalTitle}
       onClick={props.onFinalPass}
     >
       {finalLabel}

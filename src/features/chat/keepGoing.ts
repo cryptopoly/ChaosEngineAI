@@ -3,7 +3,7 @@
  * the hours a "carry on without asking" grant may last, the stop codes the app has its own words for, and the
  * text of an app step in the thread. Pure helpers for vitest.
  */
-export const KEEP_GOING_DEFAULT_HOURS = 6;
+export const KEEP_GOING_DEFAULT_HOURS = 2;
 export const KEEP_GOING_MAX_HOURS = 12;
 
 /** Stop codes the app has its own words for; anything else shows the backend's English reason. */

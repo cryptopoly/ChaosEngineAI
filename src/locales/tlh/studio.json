@@ -2142,7 +2142,8 @@
         "noneTitle": null,
         "pickLabel": null,
         "using": null,
-        "vision": null
+        "vision": null,
+        "leadHas": null
       },
       "motion": null,
       "pictures": {
@@ -2538,7 +2539,8 @@
         "byHand": null,
         "working": null,
         "needsYou": null,
-        "paused": null
+        "paused": null,
+        "ready": null
       }
     },
     "deleteBody": "{name} 'ej nav ghomDajDaq Hoch nID, mIllogh, wab je Qaw'lu'. choHHa'laHbe'lu'.",
@@ -2685,13 +2687,14 @@
       "upscaleSame": "tInghachvam ghaj lut pagh tIn law' lut, vaj pagh tInmoHlu'.",
       "more": "latlh",
       "whyBusy": "chenmoHlI' latlh Qu'. rInDI' pagh DaqIlDI' tagh ngeH.",
-      "whyEmpty": "wej ngeHmeH Doch tu'lu': mIllogh vIH ghaj pagh 'ay'. lut 'echlet 'echletDaq mIllogh vIH tIchenmoH.",
+      "whyEmpty": null,
       "methodSharp": null,
       "methodStandard": null,
       "method": null,
       "methodNeedsAddon": null,
       "methodOpenUpscale": null,
-      "anyway": null
+      "anyway": null,
+      "whyLead": null
     },
     "importAudio": "wab yIqem",
     "importAudioPath": "wab nav He",
@@ -2755,9 +2758,9 @@
       "zoomOut": "yImachmoH",
       "loadingCut": null
     },
-    "emptyShots": "wej DuDmeH Doch tu'lu'. lut 'echlet 'echletDaq 'ay' tIchenmoH nung.",
-    "openInStoryboard": "lut 'echletDaq yIpoSmoH",
-    "openStoryboard": "lut 'echlet yIpoSmoH",
+    "emptyShots": null,
+    "openInStoryboard": null,
+    "openStoryboard": null,
     "source": {
       "label": null,
       "cut": null,
@@ -3009,7 +3012,7 @@
   "exportTab": {
     "bundleBody": "wa' .chaosfilm nav: 'ay', nID, ghot ghom mIllogh, wab je ngaS. Qu' qonmeH pagh latlh De'wI'Daq poSmoHmeH lo'.",
     "bundleTitle": "Qu' jo ghom",
-    "openStoryboard": "lut 'echletDaq yIpoSmoH",
+    "openStoryboard": null,
     "line": {
       "cloned": "ghogh velqa' lo'lu', vaj reH AI per ghItlhlu'.",
       "noCaptions": "ghItlh Hutlh.",
@@ -3024,7 +3027,7 @@
       "loudnessOff": "DuDlu'ta'bogh wab choHbe'lu' (wab HoS ngoQ Hutlh).",
       "upscale": "Qav {size}Daq tInmoHlu': px law', De' law'be'."
     },
-    "openMixer": "DuDwI' yIpoSmoH",
+    "openMixer": null,
     "extrasTitle": null,
     "extrasAiOn": null,
     "extrasAiOff": null,
@@ -3050,7 +3053,9 @@
       "partly": "rIn ghom Qu', {n}vo' {failed} 'ay' luj · {when}",
       "preview": "ja'chuqvamDaq legh nung chenmoHlu'ta'",
       "title": "qen Qu'"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "mIllogh chellI'…",
@@ -3448,7 +3453,8 @@
       "openCoverage": null,
       "openMixer": null,
       "openCheck": null,
-      "export": null
+      "export": null,
+      "noShots": null
     },
     "label": null
   },
@@ -3582,14 +3588,26 @@
     "byHand": null,
     "blank": null,
     "musicVideo": null,
-    "betaNote": null
+    "betaNote": null,
+    "read": {
+      "noLength": null,
+      "minutes": null,
+      "seconds": null,
+      "label": null,
+      "name": null
+    },
+    "why": {
+      "offline": null,
+      "short": null
+    }
   },
   "lead": {
     "card": {
       "idle": null,
       "open": null,
       "ask": null,
-      "resting": null
+      "startFirst": null,
+      "restingKept": null
     },
     "title": null,
     "reply": {
@@ -3605,7 +3623,6 @@
     "thread": {
       "needsYou": null,
       "steps": null,
-      "carried": null,
       "you": null
     },
     "shots": {
@@ -3622,11 +3639,10 @@
     },
     "paused": {
       "restart": null,
-      "reason": null,
-      "carryStep": null,
-      "carryAuto": null,
-      "hours": null,
-      "fresh": null
+      "fresh": null,
+      "hoursLabel": null,
+      "keepsAuto": null,
+      "keepsManual": null
     },
     "ready": {
       "lead": {
@@ -3681,7 +3697,13 @@
       "fixFirst": null,
       "again": null,
       "start": null,
-      "byHand": null
+      "byHand": null,
+      "checkingFirst": null,
+      "tell": null,
+      "briefPlaceholder": null,
+      "saveBrief": null,
+      "cancelBrief": null,
+      "editBrief": null
     },
     "status": {
       "setup": null,
@@ -3693,7 +3715,6 @@
       "thinking": null,
       "question": null,
       "finished": null,
-      "paused": null,
       "review": null,
       "answer": null,
       "carryOn": null,
@@ -3701,6 +3722,84 @@
       "carrying": null,
       "stop": null
     },
-    "name": null
+    "name": null,
+    "pause": {
+      "short": {
+        "other": null,
+        "size": null,
+        "reload": null,
+        "full": null,
+        "stopped": null,
+        "message": null,
+        "restart": null,
+        "time": null,
+        "declined": null,
+        "unanswered": null,
+        "long": null,
+        "stuck": null,
+        "owner": null,
+        "stalled": null,
+        "failed": null,
+        "reloaded": null
+      },
+      "fix": {
+        "useSize": null,
+        "reload": null
+      },
+      "details": null,
+      "full": {
+        "size": null,
+        "sizePlain": null,
+        "reload": null,
+        "reloaded": null,
+        "full": null,
+        "stopped": null,
+        "message": null,
+        "time": null,
+        "declined": null,
+        "unanswered": null,
+        "long": null,
+        "stuck": null,
+        "owner": null,
+        "stalled": null,
+        "failed": null,
+        "other": null
+      }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
+    },
+    "work": {
+      "chooseFirst": null,
+      "title": null,
+      "auto": {
+        "name": null,
+        "text": null
+      },
+      "suggested": null,
+      "suggestedWhy": null,
+      "manual": {
+        "name": null,
+        "text": null
+      },
+      "line": {
+        "autoLeft": null,
+        "auto": null,
+        "manual": null
+      },
+      "change": null,
+      "use": null
+    }
+  },
+  "format": {
+    "ask": {
+      "title": null,
+      "body": null,
+      "confirm": null
+    }
   }
 }

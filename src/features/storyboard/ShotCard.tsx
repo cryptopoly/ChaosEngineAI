@@ -291,16 +291,16 @@ export function ShotCard(props: ShotCardProps) {
             <span className="shot-card__thumb-empty" aria-hidden="true" />
           )}
           {take && (take.still || take.clip) ? (
-            // A still opens large from anywhere on it; a clip keeps its Play in the middle, so this sits in the corner.
+            // The picture or the clip's poster opens large from anywhere on it; a clip's Play stays a button on top.
             <button
               type="button"
-              className={`shot-card__open${take.clip ? " shot-card__open--corner" : ""}`}
+              className="shot-card__open"
               aria-label={t("viewer.openShot", { defaultValue: "Open shot {n} large", n: number })}
               title={t("viewer.open", { defaultValue: "Open large" })}
               onClick={() => setViewing(take.id)}
               onKeyDown={(event) => event.stopPropagation()}
             >
-              {take.clip ? <ExpandIcon width={16} height={16} /> : null}
+              {take.clip ? <span className="shot-card__open-mark" aria-hidden="true"><ExpandIcon width={16} height={16} /></span> : null}
             </button>
           ) : null}
         </div>

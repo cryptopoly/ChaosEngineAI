@@ -1987,7 +1987,7 @@
     },
     "preview": {
       "emptyHint": "Añade un plano para reproducir la película.",
-      "buttonHint": "Reproduce las tomas activas en orden con el sonido del Mezclador, sin generar nada.",
+      "buttonHint": null,
       "button": "Reproducir película",
       "shotTitled": "Plano {n} · {title}",
       "shot": "Plano {n}",
@@ -2018,7 +2018,7 @@
     },
     "captions": {
       "toggle": "Mostrar subtítulos (C)",
-      "none": "Aún no hay subtítulos. Genéralos desde la pista de voz del Mezclador.",
+      "none": null,
       "short": "CC"
     },
     "compare": {
@@ -2142,7 +2142,8 @@
         "noneTitle": "No hay ningún modelo de chat cargado.",
         "pickLabel": "Modelo de chat que cargar",
         "using": "Planificando con {name}",
-        "vision": "· lee tus imágenes"
+        "vision": "· lee tus imágenes",
+        "leadHas": null
       },
       "motion": "Movimiento",
       "pictures": {
@@ -2193,9 +2194,9 @@
       "seconds": "{n} s",
       "send": "Enviar",
       "shots": {
-        "empty": "Aún no hay planos. Escribe un encargo y propón planos, o añádelos uno a uno en el Tablero.",
+        "empty": null,
         "title": "Planos",
-        "toBoard": "Hacerlos en el Tablero"
+        "toBoard": null
       },
       "tab": "Plan",
       "suggest": {
@@ -2206,7 +2207,7 @@
         "shotsRange": "de {low} a {high} planos",
         "title": "Una regla práctica según la duración: planos de 4 a 5 s. El modelo puede elegir de otra forma.",
         "useLength": "Usar {length}",
-        "overCap": "Proponer genera como máximo {max} planos; añade el resto en la pestaña Tablero."
+        "overCap": null
       },
       "direct": {
         "shotTitled": "Plano {n} ({title})"
@@ -2242,7 +2243,7 @@
       "modeWordsChosen": "El estilo entra en cada prompt como palabras, según se haya definido en Reparto.",
       "noLogo": "Ninguno",
       "noPalette": "Añade una imagen para leer sus colores.",
-      "none": "Aún no hay estilo. Añade uno, o suelta imágenes de estilo en la pestaña Plan.",
+      "none": null,
       "paletteLabel": "Colores extraídos de las imágenes",
       "pictureAlt": "{name}, imagen {n}",
       "position": {
@@ -2317,9 +2318,9 @@
       "kindCharacter": "Personaje",
       "kindPlace": "Lugar",
       "kindStyle": "Estilo",
-      "lockedShot": "Este plano está bloqueado. Desbloquéalo en la pestaña Tablero para reelaborarlo.",
+      "lockedShot": null,
       "noPrompt": "Aún no hay prompt de imagen.",
-      "noSong": "Adjunta una canción en la pestaña Plan para ver sus secciones en la parte inferior.",
+      "noSong": null,
       "openCast": "Editar en Reparto",
       "orderAll": "Ordenar todos los planos",
       "orderThese": "Ordenar estos {n}",
@@ -2380,8 +2381,8 @@
       "sectionName": "Sección {label}, de {from} a {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# sección} other {# secciones}}",
       "timeLyrics": "Sincronizar la letra",
-      "timedSections": "Sincronizado con las secciones. Las líneas son subtítulos del clip de la canción en el Mezclador; Deshacer los quita.",
-      "timedSpeech": "Sincronizado al oído. Las líneas son subtítulos del clip de la canción en el Mezclador; Deshacer los quita.",
+      "timedSections": null,
+      "timedSpeech": null,
       "timing": "Sincronización",
       "timingAuto": "Automática",
       "timingSections": "Según las secciones",
@@ -2538,7 +2539,8 @@
         "byHand": null,
         "working": null,
         "needsYou": null,
-        "paused": null
+        "paused": null,
+        "ready": null
       }
     },
     "deleteBody": "Se eliminarán {name} y todas las tomas, imágenes fijas y sonidos de su carpeta. No se puede deshacer.",
@@ -2685,13 +2687,14 @@
       "upscaleSame": "La película ya tiene este tamaño o uno mayor, así que no se amplía nada.",
       "more": "Más",
       "whyBusy": "Hay una generación en marcha. La exportación empieza cuando termine o cancelas.",
-      "whyEmpty": "Nada que exportar todavía: ningún plano tiene clip. Genera clips en la pestaña Tablero.",
+      "whyEmpty": null,
       "methodSharp": "Más nítido (IA, requiere el complemento Escalar)",
       "methodStandard": "Estiramiento estándar",
       "method": "Cómo escalar",
       "methodNeedsAddon": "El complemento Escalar no está instalado, así que la exportación no se iniciará con esta opción. Instálalo, o elige Estiramiento estándar.",
       "methodOpenUpscale": "Abrir la pestaña Escalar",
-      "anyway": "Exportar de todos modos"
+      "anyway": "Exportar de todos modos",
+      "whyLead": null
     },
     "importAudio": "Importar audio",
     "importAudioPath": "Ruta del archivo de audio",
@@ -2755,9 +2758,9 @@
       "zoomOut": "Alejar",
       "loadingCut": "Cargando las tomas para reproducir la película…"
     },
-    "emptyShots": "Aún no hay nada que mezclar. Crea primero planos en la pestaña Storyboard.",
-    "openInStoryboard": "Abrir en Storyboard",
-    "openStoryboard": "Abrir Storyboard",
+    "emptyShots": null,
+    "openInStoryboard": null,
+    "openStoryboard": null,
     "source": {
       "label": "Qué reproduce Reproducir",
       "cut": "Montaje preliminar",
@@ -3009,7 +3012,7 @@
   "exportTab": {
     "bundleBody": "Un archivo .chaosfilm con los planos, las tomas, las imágenes del reparto y el sonido, para hacer copia de seguridad del proyecto o abrirlo en otro equipo.",
     "bundleTitle": "Paquete del proyecto",
-    "openStoryboard": "Abrir en Storyboard",
+    "openStoryboard": null,
     "line": {
       "cloned": "Se usa una voz clonada, así que la etiqueta de IA se escribe siempre.",
       "noCaptions": "Sin subtítulos.",
@@ -3024,7 +3027,7 @@
       "loudnessOff": "El sonido queda como está mezclado (sin objetivo de sonoridad).",
       "upscale": "Se escala a {size} al final: más píxeles, no más detalle."
     },
-    "openMixer": "Abrir el Mezclador",
+    "openMixer": null,
     "extrasTitle": "Subtítulos y extras",
     "extrasAiOn": "Etiqueta de IA",
     "extrasAiOff": "Sin etiqueta de IA",
@@ -3050,7 +3053,9 @@
       "partly": "Lote terminado, {failed} de {n} planos fallaron · {when}",
       "preview": "Vista previa renderizada en esta sesión",
       "title": "Actividad reciente"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "Añadiendo la imagen…",
@@ -3107,8 +3112,8 @@
     },
     "tabsLabel": "Proyecto",
     "settings": {
-      "models": "Modelo de imagen {imageModel} · modelo de video {videoModel} · voz {voice}",
-      "openAll": "Cambiar modelos y voz"
+      "models": null,
+      "openAll": null
     }
   },
   "templates": {
@@ -3425,7 +3430,7 @@
       "current": "Ahora",
       "attention": "Hay que revisarlo",
       "progress": "En marcha",
-      "skipped": "Omitido",
+      "skipped": null,
       "todo": "Pendiente"
     },
     "action": {
@@ -3433,7 +3438,7 @@
       "openCast": "Abrir Reparto",
       "cutPlan": "Cortar la canción en planos",
       "planShots": "Planificar los planos",
-      "openStoryboard": "Abrir el Storyboard",
+      "openStoryboard": null,
       "watchBatch": "Ver el progreso",
       "resumeBatch": "Reanudar",
       "retryFailed": "Volver a intentarlos",
@@ -3446,9 +3451,10 @@
       "assignVocals": "Dar a cada plano su voz",
       "makeLipsync": "Crear los clips con sincronía labial",
       "openCoverage": "Ver qué planos cantan",
-      "openMixer": "Abrir el Mezclador",
+      "openMixer": null,
       "openCheck": "Revisar antes de exportar",
-      "export": "Abrir Exportar"
+      "export": "Abrir Exportar",
+      "noShots": null
     },
     "label": "Etapas de la película"
   },
@@ -3463,7 +3469,7 @@
     "stopsVideoTools": "Las herramientas de video aún no están instaladas: instálalas abajo y luego se podrá hacer la exportación.",
     "worthFixingNone": "Nada que corregir.",
     "fix": {
-      "plan": "Abrir Plan",
+      "plan": null,
       "song": "Abrir el paso de la canción",
       "cast": "Abrir Reparto",
       "shot": "Abrir el plano {n}"
@@ -3582,14 +3588,26 @@
     "byHand": null,
     "blank": null,
     "musicVideo": null,
-    "betaNote": null
+    "betaNote": null,
+    "read": {
+      "noLength": null,
+      "minutes": null,
+      "seconds": null,
+      "label": null,
+      "name": null
+    },
+    "why": {
+      "offline": null,
+      "short": null
+    }
   },
   "lead": {
     "card": {
       "idle": null,
       "open": null,
       "ask": null,
-      "resting": null
+      "startFirst": null,
+      "restingKept": null
     },
     "title": null,
     "reply": {
@@ -3605,7 +3623,6 @@
     "thread": {
       "needsYou": null,
       "steps": null,
-      "carried": null,
       "you": null
     },
     "shots": {
@@ -3622,11 +3639,10 @@
     },
     "paused": {
       "restart": null,
-      "reason": null,
-      "carryStep": null,
-      "carryAuto": null,
-      "hours": null,
-      "fresh": null
+      "fresh": null,
+      "hoursLabel": null,
+      "keepsAuto": null,
+      "keepsManual": null
     },
     "ready": {
       "lead": {
@@ -3681,7 +3697,13 @@
       "fixFirst": null,
       "again": null,
       "start": null,
-      "byHand": null
+      "byHand": null,
+      "checkingFirst": null,
+      "tell": null,
+      "briefPlaceholder": null,
+      "saveBrief": null,
+      "cancelBrief": null,
+      "editBrief": null
     },
     "status": {
       "setup": null,
@@ -3693,7 +3715,6 @@
       "thinking": null,
       "question": null,
       "finished": null,
-      "paused": null,
       "review": null,
       "answer": null,
       "carryOn": null,
@@ -3701,6 +3722,84 @@
       "carrying": null,
       "stop": null
     },
-    "name": null
+    "name": null,
+    "pause": {
+      "short": {
+        "other": null,
+        "size": null,
+        "reload": null,
+        "full": null,
+        "stopped": null,
+        "message": null,
+        "restart": null,
+        "time": null,
+        "declined": null,
+        "unanswered": null,
+        "long": null,
+        "stuck": null,
+        "owner": null,
+        "stalled": null,
+        "failed": null,
+        "reloaded": null
+      },
+      "fix": {
+        "useSize": null,
+        "reload": null
+      },
+      "details": null,
+      "full": {
+        "size": null,
+        "sizePlain": null,
+        "reload": null,
+        "reloaded": null,
+        "full": null,
+        "stopped": null,
+        "message": null,
+        "time": null,
+        "declined": null,
+        "unanswered": null,
+        "long": null,
+        "stuck": null,
+        "owner": null,
+        "stalled": null,
+        "failed": null,
+        "other": null
+      }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
+    },
+    "work": {
+      "chooseFirst": null,
+      "title": null,
+      "auto": {
+        "name": null,
+        "text": null
+      },
+      "suggested": null,
+      "suggestedWhy": null,
+      "manual": {
+        "name": null,
+        "text": null
+      },
+      "line": {
+        "autoLeft": null,
+        "auto": null,
+        "manual": null
+      },
+      "change": null,
+      "use": null
+    }
+  },
+  "format": {
+    "ask": {
+      "title": null,
+      "body": null,
+      "confirm": null
+    }
   }
 }

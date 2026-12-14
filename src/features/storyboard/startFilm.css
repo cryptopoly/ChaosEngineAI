@@ -46,3 +46,17 @@
     align-items: stretch;
   }
 }
+/* What the brief was read as, and why Start is off: one quiet line each. The first keeps its height while empty, so
+   the card does not jump on the first key. */
+.start-film__read,
+.start-film__why {
+  margin: 0;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.start-film__read {
+  min-height: 1.4em;
+}
+.start-film__why {
+  text-align: right;
+}

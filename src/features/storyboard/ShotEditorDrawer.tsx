@@ -26,6 +26,7 @@ import {
   trapTabTarget,
   type ShotDraft,
 } from "./storyboardLogic";
+import { useLeadHold } from "./lead/LeadHold";
 
 const GALLERY_LIMIT = 8;
 const FOCUSABLE =
@@ -72,8 +73,9 @@ export function ShotEditorDrawer({
   // FU-474: no image or video model installed for this shot's work: Make this shot stays off and says why.
   const makeNoModel = modelsMissingReason(make);
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
-  const blocked = busy || batchRunning || shot.locked || dirty;
-  const blockedTitle = shot.locked
+  const hold = useLeadHold();
+  const blocked = busy || batchRunning || shot.locked || dirty || hold !== null;
+  const blockedTitle = hold ? hold : shot.locked
     ? t("board.shot.lockedNote", { defaultValue: "Locked shots are skipped by Make shots." })
     : dirty
       ? t("board.editor.saveFirst", { defaultValue: "Save your changes first." })

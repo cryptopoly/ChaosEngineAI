@@ -42,7 +42,10 @@ test.describe("1400 x 920", () => {
     await expect(page.locator(".workspace-header").getByRole("heading", { name: project.name })).toBeVisible();
     await expect(header(page)).not.toContainText(project.name);
     // The stage's sentence and its one primary button sit under the row, in view without scrolling.
+    // Not on Overview before the lead starts, where "Start the lead" is the one bright button; on the tabs, yes.
     const primary = header(page).locator(".stage-rail__button");
+    await expect(primary).toHaveCount(0);
+    await items.filter({ hasText: "Shots" }).click();
     await expect(primary).toHaveCount(1);
     await expect(primary).toBeInViewport();
     // On the sentence's line, its right edge lined up with Redo's.
@@ -54,6 +57,7 @@ test.describe("1400 x 920", () => {
     expect(button.y + button.height).toBeGreaterThan(sentence.y);
     // One name, one place: Project settings is the header's popover; the group on Overview is Film setup.
     await expect(page.getByText("Project settings", { exact: true })).toHaveCount(1);
+    await items.first().click();
     await expect(page.locator("#project-panel-overview").getByText("Film setup", { exact: true })).toBeVisible();
     const content = await page.locator(".project-shell__panel").boundingBox();
     expect(content!.y).toBeLessThan(300);
@@ -80,7 +84,7 @@ test.describe("1400 x 920", () => {
     await expect(row(page).getByRole("tab", { name: "Editor", exact: true })).toBeFocused();
   });
 
-  test("Project settings: name and format in a popover inside the window", async ({ page, request }) => {
+  test("Project settings: the name and what is set, in a popover inside the window", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Settings Film", shots: 1 });
     await openProject(page, project.name, "Storyboard");
     const button = header(page).getByRole("button", { name: "Project settings" });
@@ -99,7 +103,9 @@ test.describe("1400 x 920", () => {
       return !!hit && el.contains(hit);
     });
     expect(onTop).toBe(true);
-    await expect(popover.getByRole("radiogroup", { name: "Aspect ratio" })).toBeVisible();
+    // The format is said, not asked again here: its controls are on Overview.
+    await expect(popover).toContainText("16:9 · 720p · 24 fps");
+    await expect(popover.getByRole("radio")).toHaveCount(0);
     await shoot(page, "d-project-settings");
     // Rename: the workspace header follows.
     const name = popover.getByLabel("Project name");
@@ -107,18 +113,18 @@ test.describe("1400 x 920", () => {
     await name.fill("Settings Film Two");
     await name.press("Enter");
     await expect(page.locator(".workspace-header").getByRole("heading", { name: "Settings Film Two" })).toBeVisible();
-    // The format: 1080p shows on the button's title.
-    await popover.getByRole("radio", { name: /^1080p/ }).click();
-    await expect(button).toHaveAttribute("title", "16:9 · 1080p · 24 fps");
     // Escape closes it and gives the focus back to the button.
     await page.keyboard.press("Escape");
     await expect(popover).toHaveCount(0);
     await expect(button).toBeFocused();
-    // Models and voice are one click on: Overview with Film setup open.
+    // Size, shape, models and voice are one click on: Overview with Film setup open and Film size beside it.
     await button.click();
-    await popover.getByRole("button", { name: "Change models and voice" }).click();
-    await expect(page.locator("#project-panel-overview")).toBeVisible();
+    await popover.getByRole("button", { name: "Change size, shape, models and voice" }).click();
+    const overview = page.locator("#project-panel-overview");
+    await expect(overview).toBeVisible();
     await expect(page.locator("#disclosure-story-settings")).toHaveAttribute("open", "");
+    await overview.getByRole("radiogroup", { name: "Film size" }).getByRole("radio", { name: /^1080p/ }).click();
+    await expect(button).toHaveAttribute("title", "16:9 · 1080p · 24 fps");
   });
 
   test("shot editor: prompts and length on top, the rest under More with a summary and Reset", async ({ page, request }) => {

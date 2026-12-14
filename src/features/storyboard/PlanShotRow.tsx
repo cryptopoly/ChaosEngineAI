@@ -14,6 +14,7 @@ import type { UseStoryboardResult } from "./useStoryboard";
 import { useCardTabStops } from "./useCardTabStops";
 import { useRework } from "./useRework";
 import { useUnsavedText } from "./useUnsavedText";
+import { useLeadHold } from "./lead/LeadHold";
 
 export interface PlanShotRowProps {
   story: UseStoryboardResult;
@@ -46,7 +47,9 @@ export function PlanShotRow({ story, projectId, shot, number, canAsk, tabbable =
   }, [shot.title, shot.stillPrompt, shot.motionPrompt, shot.seconds]);
 
   const [open, setOpen] = useState(false);
-  const rework = useRework(story, projectId, shot, canAsk, onModelMissing);
+  // The chat model is the lead's while it works (D0230): no second conversation with it.
+  const hold = useLeadHold();
+  const rework = useRework(story, projectId, shot, canAsk && hold === null, onModelMissing);
 
   // Each field keeps its text when the save is refused (S-O): the latest shows, with "Put it back" under it.
   const textField = (key: "title" | "stillPrompt" | "motionPrompt") => ({
@@ -167,7 +170,8 @@ export function PlanShotRow({ story, projectId, shot, number, canAsk, tabbable =
             className="secondary-button plan-shot__rework"
             aria-expanded={open}
             aria-controls={`${rowId}-chat`}
-            disabled={shot.locked}
+            disabled={shot.locked || (hold !== null && !open)}
+            title={hold ?? undefined}
             onClick={() => setOpen(!open)}
           >
             {open ? t("board.plan.rework.close", { defaultValue: "Close" }) : t("board.plan.rework.open", { defaultValue: "Rework with the model" })}

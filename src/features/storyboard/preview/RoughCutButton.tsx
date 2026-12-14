@@ -20,7 +20,7 @@ export function RoughCutButton({ project, timeline, tone = "secondary", quality 
   const empty = timeline.shots.length === 0 || timeline.total <= 0;
   const title = empty
     ? t("board.preview.emptyHint", { defaultValue: "Add a shot to play the film." })
-    : t("board.preview.buttonHint", { defaultValue: "Play the active takes in order with the Mixer's sound, without rendering anything." });
+    : t("board.preview.buttonHint", { defaultValue: "Play the active takes in order with the film's sound, without rendering anything." });
   return (
     <>
       <button

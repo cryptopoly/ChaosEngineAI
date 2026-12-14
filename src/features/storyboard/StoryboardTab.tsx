@@ -42,6 +42,7 @@ import {
   unlockedShotIds,
 } from "./storyboardLogic";
 import type { UseStoryboardResult } from "./useStoryboard";
+import { useLeadHold } from "./lead/LeadHold";
 
 export interface StoryboardTabProps {
   story: UseStoryboardResult;
@@ -85,6 +86,7 @@ export function StoryboardTab({
 
   const live = useMemo(() => liveShotStates(batch), [batch]);
   const queuedOrder = useMemo(() => project.shots.filter((s) => live.get(s.id) === "queued").map((s) => s.id), [project, live]);
+  const hold = useLeadHold();
   const running = isBatchRunning(batch);
 
   const shots = project.shots;
@@ -333,9 +335,9 @@ export function StoryboardTab({
                 onKeep={() => setKept((current) => new Set(current).add(shot.id))}
                 onRerun={() => rerun(shot)}
                 onRetry={() => void story.startBatch("both", [shot.id])}
-                onMakeClip={running ? undefined : () => void story.startBatch("clip", [shot.id])}
-                onRedoClip={running ? undefined : () => void story.startBatch("redo-clip", [shot.id])}
-                onRedoStill={running ? undefined : () => void story.startBatch("redo-still", [shot.id])}
+                onMakeClip={running || hold ? undefined : () => void story.startBatch("clip", [shot.id])}
+                onRedoClip={running || hold ? undefined : () => void story.startBatch("redo-clip", [shot.id])}
+                onRedoStill={running || hold ? undefined : () => void story.startBatch("redo-still", [shot.id])}
                 onUseAsReference={() => void useAsReference(shot, index)}
                 onRemove={() => setRemoveId(shot.id)}
                 onDragStart={setDragId}

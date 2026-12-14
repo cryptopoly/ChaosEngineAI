@@ -120,7 +120,7 @@
     "music": "ミュージック",
     "storyboard": "ストーリーボード"
   },
-  "tabsCount": "{count, plural, other {# 個のタブ}}",
+  "tabsCount": null,
   "sidebar": {
     "backendOnline": "バックエンドオンライン",
     "backendOffline": "オフライン",
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "メイン",
     "sectionMake": "作成",
     "sectionRun": "実行",
-    "menuButton": "メニュー"
+    "menuButton": "メニュー",
+    "leadWaiting": null
   },
   "slashCommands": {
     "menuAriaLabel": "スラッシュコマンド"

@@ -5,12 +5,15 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { LeadReady } from "../../../api/storyboardLead";
+import type { LeadGrant, LeadReady } from "../../../api/storyboardLead";
 import type { StoryboardProject } from "../../../types";
-import { RESOLUTION_ALIAS } from "../formatLogic";
 import type { PlanChatDeps } from "../PlanTab";
 import type { ProjectAppTab } from "../ProjectShell";
-import { MAIN_SIZES, MORE_SIZES, canStart, readyRows, type ReadyRow } from "./leadReady";
+import { suggestedBrief } from "./briefSuggestion";
+import { LeadBrief } from "./LeadBrief";
+import { FilmSize, sizeName } from "./FilmSize";
+import { canStart, readyRows, type ReadyRow } from "./leadReady";
+import { LeadWorkChoice } from "./LeadWork";
 
 export interface LeadSetupProps {
   project: StoryboardProject;
@@ -19,11 +22,17 @@ export interface LeadSetupProps {
   busy: boolean;
   /** The lead ran before (a stopped thread exists): the button reads Carry on. */
   again: boolean;
+  /** How the lead works, chosen before every new run: Start waits for it. */
+  work: LeadGrant | null;
+  hours: number;
+  onWork: (mode: LeadGrant) => void;
+  onHours: (hours: number) => void;
   onStart: () => void;
   onByHand: () => void;
   onOpenAppTab?: (tab: ProjectAppTab) => void;
   onUseSize: (resolution: string) => void;
   onUseImageModel: (id: string) => void;
+  onSaveBrief: (brief: string) => Promise<boolean>;
 }
 
 function Mark({ level }: { level: ReadyRow["level"] }) {
@@ -42,9 +51,7 @@ function Mark({ level }: { level: ReadyRow["level"] }) {
   );
 }
 
-const sizeName = (key: string) => RESOLUTION_ALIAS[key as keyof typeof RESOLUTION_ALIAS] ?? key;
-
-export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand, onOpenAppTab, onUseSize, onUseImageModel }: LeadSetupProps) {
+export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWork, onHours, onStart, onByHand, onOpenAppTab, onUseSize, onUseImageModel, onSaveBrief }: LeadSetupProps) {
   const { t } = useTranslation("studio");
   const [toolsAnyway, setToolsAnyway] = useState(false);
   const [keepSize, setKeepSize] = useState(false);
@@ -58,8 +65,6 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
   const startable = canStart(rows, ready);
   const brief = project.plan?.brief?.trim() ?? "";
   const size = sizeName(project.defaults.resolution);
-  // 720p, 1080p and 4K always show; another size shows only while the film uses it.
-  const sizes: string[] = [...MAIN_SIZES, ...MORE_SIZES.filter((key) => key === project.defaults.resolution)];
   const preferred = chat.chatModels?.find((m) => m.key === chat.preferredChatModel) ?? chat.chatModels?.[0];
 
   async function load() {
@@ -156,7 +161,7 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
       return (
         <label className="lead-ready__pick">
           <span className="sr-only">{t("lead.ready.fix.lookLabel", { defaultValue: "Pick a model that keeps a look" })}</span>
-          <select value="" disabled={busy} onChange={(event) => event.target.value && onUseImageModel(event.target.value)}>
+          <select className="text-input" value="" disabled={busy} onChange={(event) => event.target.value && onUseImageModel(event.target.value)}>
             <option value="">{t("lead.ready.fix.lookLabel", { defaultValue: "Pick a model that keeps a look" })}</option>
             {ready.lookModels.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
@@ -168,43 +173,12 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
 
   return (
     <div className="lead-setup">
-      <section aria-labelledby="lead-brief-title">
-        <h4 id="lead-brief-title" className="eyebrow">{t("lead.setup.brief", { defaultValue: "Your brief" })}</h4>
-        <p className={brief ? "lead-setup__brief" : "muted-text"}>
-          {brief || t("lead.setup.noBrief", { defaultValue: "No brief is saved. The lead goes on from the film as it is: it makes what is missing." })}
-        </p>
-      </section>
-      <section aria-labelledby="lead-size-title">
-        <h4 id="lead-size-title" className="eyebrow">{t("lead.setup.size", { defaultValue: "Film size" })}</h4>
-        <div className="preset-row" role="radiogroup" aria-labelledby="lead-size-title">
-          {sizes.map((key) => {
-            const level = ready?.resolutions[key]?.level;
-            const fitWord = level === "safe"
-              ? t("storyProjects.format.fit.safe", { defaultValue: "Fits" })
-              : level === "tight"
-                ? t("storyProjects.format.fit.tight", { defaultValue: "Tight" })
-                : level === "wontfit"
-                  ? t("storyProjects.format.fit.wontfit", { defaultValue: "Will not fit" })
-                  : null;
-            const on = project.defaults.resolution === key;
-            return (
-              <button key={key} type="button" role="radio" aria-checked={on} disabled={busy}
-                className={`preset-pill${on ? " active" : ""}`} data-fit={level ?? "unknown"}
-                onClick={() => !on && onUseSize(key)}>
-                <span className="preset-pill-label">{sizeName(key)}</span>
-                {fitWord ? <span className="preset-pill-sub">{fitWord}</span> : null}
-              </button>
-            );
-          })}
-        </div>
-        <p className="muted-text lead-setup__size-note">
-          {t("lead.setup.sizeNote", { defaultValue: "The fit counts the memory the lead gives back while a render runs. Shape, frame rate and models are in Film setup." })}
-        </p>
-      </section>
+      <LeadBrief key={brief} brief={brief} suggestion={suggestedBrief(project.id)} busy={busy} onSave={onSaveBrief} />
+      <FilmSize project={project} ready={ready} busy={busy} onUseSize={onUseSize} />
       <section aria-labelledby="lead-ready-title">
         <h4 id="lead-ready-title" className="eyebrow">{t("lead.setup.before", { defaultValue: "Before we start" })}</h4>
         {ready === null ? <p className="muted-text" role="status">{t("lead.setup.checking", { defaultValue: "Checking the models…" })}</p> : null}
-        <ul className="lead-ready">
+        <ul className="lead-ready" aria-live="polite">
           {rows.map((row) => (
             <li key={row.id} className={`lead-ready__row lead-ready__row--${row.level}`} data-level={row.level} data-row={row.id}>
               <Mark level={row.level} />
@@ -223,9 +197,10 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
           ))}
         </ul>
       </section>
+      <LeadWorkChoice value={work} hours={hours} suggested={ready?.stepsAside === true} busy={busy} onChange={onWork} onHours={onHours} />
       <div className="lead-setup__actions">
-        <button type="button" className="primary-button" disabled={!startable || busy} onClick={onStart}
-          title={startable ? undefined : t("lead.setup.fixFirst", { defaultValue: "Fix the lines marked above first" })}>
+        <button type="button" className="primary-button" disabled={!startable || work === null || busy} onClick={onStart}
+          aria-describedby={startable && work !== null ? undefined : "lead-start-why"}>
           {again
             ? t("lead.setup.again", { defaultValue: "Start the lead again" })
             : t("lead.setup.start", { defaultValue: "Start the lead" })}
@@ -233,6 +208,15 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
         <button type="button" className="lead-link" onClick={onByHand}>
           {t("lead.setup.byHand", { defaultValue: "Work by hand instead" })}
         </button>
+        {startable && work !== null ? null : (
+          <p id="lead-start-why" className="muted-text lead-setup__why">
+            {ready === null
+              ? t("lead.setup.checkingFirst", { defaultValue: "Start is off while the models are checked." })
+              : !startable
+                ? t("lead.setup.fixFirst", { defaultValue: "Start is off until the lines marked above are fixed." })
+                : t("lead.work.chooseFirst", { defaultValue: "Choose how the lead should work." })}
+          </p>
+        )}
       </div>
     </div>
   );

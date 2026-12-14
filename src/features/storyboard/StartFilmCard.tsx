@@ -5,7 +5,8 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BRIEF_MAX, canStart } from "./briefHints";
+import { BRIEF_MAX, briefHints, canStart } from "./briefHints";
+import { DEFAULT_RESOLUTION, RESOLUTION_ALIAS } from "./formatLogic";
 import "./startFilm.css";
 
 export interface StartFilmCardProps {
@@ -17,15 +18,33 @@ export interface StartFilmCardProps {
   error?: string | null;
   /** False when no chat model is installed: the card still starts and says where the model is handled. */
   chatModelInstalled?: boolean;
+  /** The box's first text (tests). */
+  initialBrief?: string;
   onStart: (brief: string) => void;
   /** The New project dialog, on Blank or on one of its templates. */
   onByHand: (template?: "musicVideo" | "editor") => void;
 }
 
-export function StartFilmCard({ offline = false, working = false, error = null, chatModelInstalled = true, onStart, onByHand }: StartFilmCardProps) {
+export function StartFilmCard({ offline = false, working = false, error = null, chatModelInstalled = true, initialBrief = "", onStart, onByHand }: StartFilmCardProps) {
   const { t } = useTranslation("studio");
-  const [brief, setBrief] = useState("");
+  const [brief, setBrief] = useState(initialBrief);
   const ready = canStart(brief) && !offline && !working;
+
+  // What the words were read as, so a size or shape that was not understood shows before Start (D0230).
+  const hints = brief.trim() ? briefHints(brief) : null;
+  const size = hints?.resolution ?? DEFAULT_RESOLUTION;
+  const length = hints?.seconds == null
+    ? t("startFilm.read.noLength", { defaultValue: "no length said" })
+    : hints.seconds % 60 === 0
+      ? t("startFilm.read.minutes", { defaultValue: "about {n} min", n: hints.seconds / 60 })
+      : t("startFilm.read.seconds", { defaultValue: "about {n} s", n: hints.seconds });
+  const why = offline
+    ? t("startFilm.why.offline", { defaultValue: "Start is off until the app's engine answers." })
+    : !canStart(brief)
+      ? t("startFilm.why.short", { defaultValue: "Write a few more words to start." })
+      : null;
+  // An empty box says nothing yet.
+  const shownWhy = why && (brief.trim() || offline) ? why : null;
 
   function start() {
     if (ready) onStart(brief);
@@ -43,7 +62,7 @@ export function StartFilmCard({ offline = false, working = false, error = null, 
         value={brief}
         autoFocus
         aria-labelledby="start-film-title"
-        aria-describedby="start-film-hint"
+        aria-describedby="start-film-read start-film-hint"
         aria-keyshortcuts="Meta+Enter Control+Enter"
         placeholder={t("startFilm.placeholder", {
           defaultValue:
@@ -57,6 +76,15 @@ export function StartFilmCard({ offline = false, working = false, error = null, 
           }
         }}
       />
+      <p className="start-film__read" id="start-film-read" aria-live="polite">
+        {hints ? (
+          <>
+            <span className="muted-text">{t("startFilm.read.label", { defaultValue: "Read from your words:" })}</span>{" "}
+            <strong>{`${hints.aspect ?? "16:9"} · ${RESOLUTION_ALIAS[size] ?? size} · ${length}`}</strong>
+            <span className="muted-text">{" · "}{t("startFilm.read.name", { defaultValue: "named {name}", name: hints.name })}</span>
+          </>
+        ) : null}
+      </p>
       <div className="start-film__go">
         <div className="start-film__notes" id="start-film-hint">
           <p className="muted-text">
@@ -72,10 +100,12 @@ export function StartFilmCard({ offline = false, working = false, error = null, 
             </p>
           )}
         </div>
-        <button type="button" className="primary-button start-film__start" disabled={!ready} aria-busy={working} onClick={start}>
+        <button type="button" className="primary-button start-film__start" disabled={!ready} aria-busy={working}
+          aria-describedby={shownWhy ? "start-film-why" : undefined} onClick={start}>
           {t("startFilm.start", { defaultValue: "Start" })}
         </button>
       </div>
+      {shownWhy ? <p className="muted-text start-film__why" id="start-film-why">{shownWhy}</p> : null}
       {error ? (
         <div className="callout error" role="alert">
           <p>{t("startFilm.failed", { defaultValue: "The project could not be started." })}</p>

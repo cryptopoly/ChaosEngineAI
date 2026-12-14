@@ -29,6 +29,24 @@ def room_gb(state: Any) -> float | None:
         return None
 
 
+def steps_aside(state: Any, need_gb: float | None) -> bool | None:
+    """Whether the chat model is unloaded for a clip that needs this much: the same choice the run makes before a
+    render. None when a figure is unknown or no chat model is loaded."""
+    if need_gb is None:
+        return None
+    try:
+        from backend_service.keep_going.gpu_swap import AppSwap, swap_decision
+
+        swap = AppSwap(state)
+        chat = swap.chat_gb()
+        if not chat:
+            return None
+        choice = swap_decision("auto", job_gb=float(need_gb), free_gb=swap.free_gb(), chat_gb=chat)
+        return None if choice.why == "unknown" else choice.swap
+    except Exception:  # noqa: BLE001 - unknown: the screen suggests nothing
+        return None
+
+
 def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, room: float | None) -> dict[str, Any]:
     """``level`` (safe, tight, wontfit or unknown) and ``needGb`` for a short clip of this size with this model."""
     if variant is None or room is None:
@@ -72,6 +90,7 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
                       "cast": [r.name for r in project.references.characters if r.name.strip()][:6]})
 
     room = room_gb(state)
+    aside: bool | None = None
     video, _why = _project_variant(app_request, "video", d.videoModel)
     fits: dict[str, dict[str, Any]] = {}
     for resolution in RESOLUTIONS:
@@ -85,6 +104,7 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
                       "model": d.videoModel})
     else:
         own = clip_fit(video, d.width, d.height, d.fps, room)
+        aside = steps_aside(state, own["needGb"])
         level = {"safe": "ok", "tight": "warn", "wontfit": "stop", "unknown": "ok"}[own["level"]]
         fallback = next((r for r in reversed(RESOLUTIONS) if fits.get(r, {}).get("level") == "safe"), None)
         lines.append({"id": "clips", "level": level, "code": own["level"], "model": video.get("name"),
@@ -107,6 +127,7 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
         "lines": lines,
         "resolutions": fits,
         "roomGb": round(room, 1) if room is not None else None,
+        "stepsAside": aside,
         "lookModels": look_models[:8],
         "canStart": not any(line["level"] == "stop" for line in lines),
     }

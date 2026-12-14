@@ -165,8 +165,10 @@ test("project defaults on Overview: pick 1080p and 50 fps", async ({ page, reque
   // Collapsed once the project has shots; the summary still says what is set.
   const overview = page.locator("#project-panel-overview");
   await overview.getByText("Film setup", { exact: true }).click();
-  // Film setup's own row: the lead's setup shows 720p, 1080p and 4K too.
-  await overview.locator("#disclosure-story-settings").getByRole("radio", { name: /^1080p/ }).click();
+  // The size is chosen in one place, Film size; Film setup has the shape, the frame rate, the models and the voice.
+  await expect(overview.locator("#disclosure-story-settings").getByRole("radio", { name: /1080p/ })).toHaveCount(0);
+  await expect(overview.getByRole("radio", { name: /^(720p|1080p|4K)/ })).toHaveCount(3);
+  await overview.getByRole("radiogroup", { name: "Film size" }).getByRole("radio", { name: /^1080p/ }).click();
   await overview.getByRole("radio", { name: "50 fps" }).click();
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 1080p · 50 fps");
   // The voice is a picker over the real voice list, not a blank text box.
@@ -182,7 +184,7 @@ test("a project with no cast: add a shot and nothing asks for a character", asyn
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(title(page, "Busy Street")).toBeVisible();
   // The cast is optional: the rail skips its Cast stage and leads with the shots, and Overview says "no cast".
-  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast Skipped");
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast Optional");
   await expect(rail(page).getByRole("button", { name: "Plan the shots" })).toBeVisible();
   await expect(rail(page).getByRole("button", { name: "Open Cast" })).toHaveCount(0);
   await openProjectTab(page, "Storyboard");
@@ -489,10 +491,13 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   // look and opens the Storyboard; the optional Cast stage is skipped and the drafts are under way.
   await expect(stage(page, "Shots")).toHaveAccessibleName("Shots Needs a look");
   await expect(rail(page)).toContainText("2 shots have no prompt.");
-  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast Skipped");
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast Optional");
   await expect(stage(page, "Drafts")).not.toHaveAccessibleName(/Done$/);
   await expect(page.getByText(/^2 shots · 0 with a clip · 1 still only/)).toBeVisible();
-  await rail(page).getByRole("button", { name: "Open the Storyboard" }).click();
+  // Until the lead starts, Overview's one bright button is "Start the lead": the stage line has no button there.
+  // "Work by hand instead" goes to Drafts, where a shot is added by hand.
+  await expect(rail(page).locator(".stage-rail__button")).toHaveCount(0);
+  await page.locator(".lead-panel").getByRole("button", { name: "Work by hand instead" }).click();
   await expect(page.locator("#project-panel-storyboard")).toBeVisible();
   await expect(rail(page).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Drafts|Final) /);
 

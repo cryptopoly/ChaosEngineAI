@@ -10,6 +10,10 @@ import type { ChatMessage, KeepGoingRun, StoryboardProject, StudioPlan } from ".
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { AskLeadCard } from "../lead/AskLeadCard";
+import { stageButtonHidden } from "../lead/byHand";
+import { leadStarted } from "../lead/leadGate";
+import { leadPause } from "../lead/leadPause";
+import { pauseFull, pauseShort } from "../lead/leadPauseText";
 import { LeadPanel } from "../lead/LeadPanel";
 import { canStart, leadRow, readyRows, MIN_CONTEXT_TOKENS } from "../lead/leadReady";
 import { LeadSetup } from "../lead/LeadSetup";
@@ -91,7 +95,8 @@ const story = { busy: false, op: vi.fn(async () => true), reload: vi.fn() } as u
 function panel(snap: LeadSnapshot | null, messages: ChatMessage[] = [], p = project, r: LeadReady | null = ready()) {
   const l = lead(snap, messages);
   return renderToStaticMarkup(
-    <LeadPanel project={p} story={story} lead={l} status={leadStatus(snap, p.shots.length > 0)} ready={r} chat={chat} onTab={vi.fn()} />,
+    <LeadPanel project={p} story={story} lead={l} status={leadStatus(snap, p.shots.length > 0)} ready={r} chat={chat} byHand={false} onByHand={vi.fn()}
+      pause={leadPause(snap?.run ?? null, r, true)} onUseSize={vi.fn()} onReload={vi.fn()} />,
   );
 }
 
@@ -119,10 +124,11 @@ describe("the ready list before Start", () => {
     expect(small.find((row) => row.id === "context")).toMatchObject({ level: "warn" });
   });
 
-  function setup(r: LeadReady | null, c: PlanChatDeps = chat, p = project) {
+  function setup(r: LeadReady | null, c: PlanChatDeps = chat, p = project, work: "auto" | "manual" | null = "manual") {
     return renderToStaticMarkup(
       <LeadSetup project={p} ready={r} chat={c} busy={false} again={false} onStart={vi.fn()} onByHand={vi.fn()}
-        onOpenAppTab={vi.fn()} onUseSize={vi.fn()} onUseImageModel={vi.fn()} />,
+        work={work} hours={2} onWork={vi.fn()} onHours={vi.fn()}
+        onOpenAppTab={vi.fn()} onUseSize={vi.fn()} onUseImageModel={vi.fn()} onSaveBrief={vi.fn(async () => true)} />,
     );
   }
   const startButton = (html: string) => /<button[^>]*class="primary-button"[^>]*>Start the lead<\/button>/.exec(html)?.[0] ?? "";
@@ -142,6 +148,37 @@ describe("the ready list before Start", () => {
     expect(html).toMatch(/aria-checked="true"[^>]*data-fit="tight"[^>]*>.*?1080p.*?Tight/s);
     expect(html).toMatch(/data-fit="wontfit"[^>]*>.*?4K.*?Will not fit/s);
     expect(html).not.toContain(">1440p<");
+  });
+
+  it("asks how the lead should work, with nothing chosen at first and Start off until one is", () => {
+    const html = setup(ready(), chat, project, null);
+    expect(html).toContain("How should the lead work?");
+    expect(html).toContain("Keep going by itself");
+    expect(html).toContain("It makes the film without asking before each step, for up to 2 hours. You can stop it at any time.");
+    expect(html).toContain("Ask me first");
+    expect(html).toContain("It shows you each step and waits for your OK before anything renders.");
+    expect(html).not.toMatch(/<input type="radio"[^>]*checked/);
+    expect(startButton(html)).toContain("disabled");
+    expect(html).toContain('id="lead-start-why" class="muted-text lead-setup__why">Choose how the lead should work.</p>');
+    // The question sits directly above Start.
+    expect(html.indexOf("How should the lead work?")).toBeGreaterThan(html.indexOf("Before we start"));
+    expect(html.indexOf("How should the lead work?")).toBeLessThan(html.indexOf("lead-setup__actions"));
+    // No suggestion when everything fits side by side, or when it is not known.
+    expect(html).not.toContain("Suggested on this computer");
+    expect(setup(ready({ stepsAside: false }), chat, project, null)).not.toContain("Suggested on this computer");
+    // The chat model steps aside for each render: the first choice is suggested, still not chosen.
+    const aside = setup(ready({ stepsAside: true }), chat, project, null);
+    expect(aside).toMatch(/Keep going by itself<\/strong><span class="badge lead-work__suggested">Suggested on this computer<\/span>/);
+    expect(aside).toContain("The chat model is unloaded for each render and loaded again after it, so waiting for your OK each time adds up.");
+    expect(aside).not.toMatch(/<input type="radio"[^>]*checked/);
+    // Once chosen, Start is on and the reason goes.
+    const auto = setup(ready(), chat, project, "auto");
+    expect(auto.match(/<input type="radio"[^>]*checked=""/g)).toHaveLength(1);
+    expect(startButton(auto)).not.toContain("disabled");
+    expect(auto).not.toContain("lead-start-why");
+    // A line to fix is said before the choice.
+    const stopped = setup(ready({ lines: [{ id: "pictures", level: "stop", code: "missing" }], canStart: false }), chat, project, null);
+    expect(stopped).toContain("Start is off until the lines marked above are fixed.");
   });
 
   it("warnings: words-only pictures are said before anything renders, with a model that keeps a look on offer", () => {
@@ -184,9 +221,32 @@ describe("the ready list before Start", () => {
     expect(startButton(html)).toContain("disabled");
   });
 
-  it("an older project with no brief says the lead goes on from what is missing", () => {
+  it("an older project with no brief has a box to write one, and says what the lead does without it", () => {
     const old = { ...project, plan: { brief: "" } } as unknown as StoryboardProject;
-    expect(setup(ready(), chat, old)).toContain("No brief is saved. The lead goes on from the film as it is");
+    const html = setup(ready(), chat, old);
+    expect(html).toContain("Tell the lead what this film is");
+    expect(html).toMatch(/<textarea[^>]*class="text-area"/);
+    expect(html).toContain("Save the brief");
+    expect(html).toContain("Without a brief the lead goes on from the film as it is");
+    // A saved brief shows as text with a way to edit it.
+    const saved = setup(ready());
+    expect(saved).toContain("Edit the brief");
+    expect(saved).not.toContain("<textarea");
+  });
+
+  it("when Start is off the reason is text on the screen, tied to the button", () => {
+    const off = setup(ready({ lines: [{ id: "clips", level: "stop", code: "missing" }] }));
+    expect(off).toMatch(/<button[^>]*disabled=""[^>]*aria-describedby="lead-start-why"[^>]*>Start the lead/);
+    expect(off).toMatch(/<p id="lead-start-why"[^>]*>Start is off until the lines marked above are fixed\.<\/p>/);
+    expect(setup(null)).toContain("Start is off while the models are checked.");
+    expect(setup(ready())).not.toContain("lead-start-why");
+  });
+
+  it("uses plain words about the fit and the app's own select style", () => {
+    const html = setup(ready({ lines: [{ id: "pictures", level: "warn", code: "words-only", model: "Flux" }] }));
+    expect(html).not.toContain("gives back");
+    expect(html).toContain("say what this computer can make");
+    expect(html).toMatch(/<select class="text-input"/);
   });
 });
 
@@ -246,10 +306,11 @@ describe("the lead's state, worked out by the app", () => {
 });
 
 describe("the one status line", () => {
-  function line(snap: LeadSnapshot, onOverview = false) {
+  function line(snap: LeadSnapshot, onOverview = false, r: LeadReady | null = ready(), loaded = true) {
     return renderToStaticMarkup(
       <LeadStatusLine status={leadStatus(snap, true)} run={snap.run} busy={false} onOverview={onOverview}
-        onStop={vi.fn()} onOpenLead={vi.fn()} onExport={vi.fn()} />,
+        pause={leadPause(snap.run, r, loaded)} facts={{ size: "1080p" }}
+        onStop={vi.fn()} onOpenLead={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} />,
     );
   }
 
@@ -288,11 +349,31 @@ describe("the one status line", () => {
     for (const code of ["asked_owner", "user_stopped", "complete"]) expect(stopped(code)).not.toContain(">Stop<");
   });
 
-  it("carrying on without asking shows the time left", () => {
-    const html = line(snapshot({
+  it("a pause has the one button that solves it, and no raw error on the line", () => {
+    const stopped = (stopCode: string, stopDetail: string | null, r = ready(), loaded = true) =>
+      line(snapshot({ run: run({ state: "stopped", stopCode, stopDetail, turnRunning: false }) }), false, r, loaded);
+    const wontfit = ready({ lines: [{ id: "clips", level: "stop", code: "wontfit", model: "Wan", fitsAt: "720p" }] });
+    const size = stopped("needs_owner", "storyboard_project edit: The film's size ... you may not change them", wontfit);
+    expect(size).toContain("Paused: 1080p does not fit.");
+    expect(size).toContain(">Use 720p<");
+    expect(size).not.toContain("you may not");
+    const reload = stopped("gpu_reload_failed", "RuntimeError: [metal] Command buffer execution failed", ready(), false);
+    expect(reload).toContain("Paused: the chat model did not load again.");
+    expect(reload).toContain(">Load the model again<");
+    expect(reload).not.toContain("RuntimeError");
+    expect(stopped("cap_reached", null)).toContain("Paused: it has worked for a long while.");
+    expect(stopped("cap_reached", null)).toContain(">Carry on<");
+    for (const code of ["cap_reached", "no_progress", "call_refused", "repeated_error"]) {
+      expect(stopped(code, "x")).not.toMatch(/nudge|turns in a row|limit|\d+ of \d+/i);
+    }
+  });
+
+  it("keeping going by itself shows the time left, off Overview: there the panel's header says it", () => {
+    const going = snapshot({
       run: run({ grant: { mode: "auto", until: 9, secondsLeft: 5 * 3600 + 40 * 60 } }), turn: { running: true, plans: [], partial: null },
-    }));
-    expect(html).toContain("Carrying on without asking · 5 h 40 min left.");
+    });
+    expect(line(going)).toContain("Keeps going by itself · 5 h 40 min left.");
+    expect(line(going, true)).not.toContain("5 h 40 min left");
   });
 });
 
@@ -304,18 +385,30 @@ describe("the lead column", () => {
     expect(html).not.toContain("lead-panel__reply");
   });
 
+  it("the shot list kept with the project shows without asking the planner again", () => {
+    const kept = { ...project, proposal: { shots: [{ title: "The road", stillPrompt: "A salt road at dawn", motionPrompt: "walk", seconds: 4 }], note: "One road.", model: "Qwen 9B", seconds: 4, sawPictures: false } } as unknown as StoryboardProject;
+    const html = panel(snapshot(), [], kept);
+    expect(html).toContain("Here is a shot list for your brief.");
+    expect(html).toContain("A salt road at dawn");
+    expect(html).toContain("Use these 1 shots");
+    expect(html).not.toContain("Before we start");
+  });
+
   it("an older project with shots and no lead thread shows the setup too", () => {
     const old = { ...project, shots: [{ id: "s1" }], plan: { brief: "" } } as unknown as StoryboardProject;
     const html = panel(snapshot(), [], old);
     expect(html).toContain("Start the lead");
-    expect(html).toContain("The lead goes on from the film as it is");
+    expect(html).toContain("the lead goes on from the film as it is");
   });
 
   it("the thread folds the app's steps and the reading calls, and marks the open question", () => {
     const snap = snapshot({ messageCount: 4, run: run({ state: "stopped", stopCode: "asked_owner", turnRunning: false }) });
     const html = panel(snap, thread);
-    expect(html).toContain("Carried on (1 of 20)");
-    expect(html).not.toContain("automatic message 1 of 20");
+    // The app's own steps are words for the model: no divider, no count, no text.
+    expect(html).not.toContain("Carried on");
+    expect(html).not.toContain("1 of 20");
+    expect(html).not.toContain("automatic message");
+    expect(html).not.toContain("The owner pressed Start");
     expect(html).toContain("2 steps · Details");
     expect(html).toContain("Make the fox red.");
     expect(html).toContain("The lead needs you");
@@ -331,6 +424,14 @@ describe("the lead column", () => {
     expect(html).not.toContain("Edit by chat");
   });
 
+  it("the Ask the lead card takes a message while the lead rests: it is kept and delivered later", () => {
+    const snap = snapshot({ messageCount: 2, run: run({ phase: "gpu_swap" }), resting: true, job: { id: "j", label: "render", state: "running" } as never });
+    const html = renderToStaticMarkup(
+      <AskLeadCard lead={lead(snap, thread.slice(0, 2))} status={leadStatus(snap, true)} pause={null} facts={{ size: "1080p" }} onOpenLead={vi.fn()} />,
+    );
+    expect(html).toMatch(/<input id="lead-card-ask"(?![^>]*disabled)[^>]*placeholder="The lead reads this when its render is done"/);
+  });
+
   it("while a render runs with the lead resting, a message can be written and the kept ones show", () => {
     const snap = snapshot({ messageCount: 2, run: run({ phase: "gpu_swap" }), resting: true, job: { id: "j", label: "render", state: "running" } as never, kept: [answer] });
     const html = panel(snap, thread.slice(0, 2));
@@ -339,16 +440,63 @@ describe("the lead column", () => {
     expect(html).toContain("The lead is resting while this renders. It reads your message when it is back.");
   });
 
-  it("paused: the reason and the approval choice again; after a restart it says nothing was lost", () => {
-    const stopped = (stopCode: string) => panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode, turnRunning: false }) }), thread.slice(0, 2));
+  it("says in the header how the lead works, with Change, and Carry on keeps the choice", () => {
+    const asking = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "manual", until: null, secondsLeft: null } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(asking).toMatch(/<span data-work="manual">Asks you first<\/span> · <button type="button" class="lead-link">Change<\/button>/);
+    const going = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "auto", until: 1, secondsLeft: 6000 } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(going).toContain('<span data-work="auto">Keeps going by itself, 1 h 40 min left</span>');
+    const minutes = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "auto", until: 1, secondsLeft: 1500 } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(minutes).toContain("Keeps going by itself, 25 min left");
+    // The time is up: the lead asks first again.
+    const over = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "auto", until: 1, secondsLeft: 0 } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(over).toContain(">Asks you first<");
+    // Paused: one Carry on, which keeps what was chosen and says which.
+    const paused = (mode: "auto" | "manual") =>
+      panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode: "user_stopped", turnRunning: false, grant: { mode, until: null, secondsLeft: null } }) }), thread.slice(0, 2));
+    expect(paused("auto")).toContain('<small class="lead-panel__carry-note" data-work="auto">It keeps going by itself, for up to 2 hours. Change is at the top.</small>');
+    expect(paused("auto")).toContain('<span data-work="auto">Keeps going by itself</span>');
+    expect(paused("manual")).toContain('data-work="manual">It asks you first, as before. Change is at the top.</small>');
+    expect(paused("manual")).not.toContain("Carry on without asking");
+    // The setup, where the choice is asked, has no such line.
+    expect(panel(null, [])).not.toContain("lead-work-line");
+  });
+
+  it("paused: one plain sentence and Carry on first", () => {
+    const stopped = (stopCode: string, stopDetail: string | null = null, r: LeadReady | null = ready()) =>
+      panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode, stopDetail, turnRunning: false }) }), thread.slice(0, 2), project, r);
     const html = stopped("user_stopped");
-    expect(html).toContain("The lead paused: you stopped it.");
-    expect(html).toContain("Carry on, I approve each step");
-    expect(html).toContain("Carry on without asking");
+    expect(html).toContain("You stopped the lead. Everything made so far is saved.");
+    expect(html).toMatch(/<button[^>]*class="primary-button"[^>]*>Carry on<\/button>/);
+    // The status line is the live region: the box is not one, so the pause is read out once.
+    expect(html).not.toMatch(/class="lead-panel__paused"[^>]*role="status"/);
     expect(stopped("app_restart")).toContain("The app closed while the lead was working. Everything made so far is saved.");
-    const full = stopped("context_full");
-    expect(full).toContain("Start a fresh lead thread");
-    expect(full).not.toContain("Carry on, I approve each step");
+    const full = stopped("context_full", "7,900 of 8,192 tokens");
+    expect(full).toContain("This conversation is full.");
+    expect(full).toMatch(/<button[^>]*class="primary-button"[^>]*>Start a fresh lead thread<\/button>/);
+    expect(full).not.toContain(">Carry on<");
+  });
+
+  it("a size that does not fit offers the size that does, before anything else", () => {
+    const wontfit = ready({ lines: [{ id: "clips", level: "stop", code: "wontfit", model: "Wan", fitsAt: "720p" }] });
+    const snap = snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode: "needs_owner", stopDetail: "storyboard_project edit: you may not change them", turnRunning: false }) });
+    const html = panel(snap, thread.slice(0, 2), project, wontfit);
+    expect(html).toContain("Wan cannot make 1080p clips on this computer, so the lead stopped.");
+    expect(html).toMatch(/<button[^>]*class="primary-button"[^>]*>Use 720p<\/button>/);
+    expect(html).not.toContain(">Carry on<");
+    expect(html).not.toContain("you may not");
+  });
+
+  it("a failed reload offers the load, with the raw error only under Details", () => {
+    const raw = "RuntimeError: [metal] Command buffer execution failed: Insufficient Memory";
+    const snap = snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode: "gpu_reload_failed", stopDetail: raw, turnRunning: false }) });
+    const html = renderToStaticMarkup(
+      <LeadPanel project={project} story={story} lead={lead(snap, thread.slice(0, 2))} status={leadStatus(snap, false)} ready={ready()} chat={chat}
+        byHand={false} onByHand={vi.fn()} pause={leadPause(snap.run, ready(), false)} onUseSize={vi.fn()} onReload={vi.fn()} />,
+    );
+    expect(html).toContain("The chat model could not be loaded again after the render.");
+    expect(html).toMatch(/<button[^>]*class="primary-button"[^>]*>Load the model again<\/button>/);
+    expect(html.split(raw).length - 1).toBe(1);
+    expect(html).toMatch(/<details class="lead-panel__details"><summary>Details<\/summary><pre>RuntimeError/);
   });
 
   it("finished: the notes say which pictures were made without the cast picture, and what failed", () => {
@@ -367,14 +515,96 @@ describe("the lead column", () => {
 describe("the small lead card on Plan and the Board", () => {
   it("shows the status, the lead's last line and one box that sends to the same thread", () => {
     const snap = snapshot({ messageCount: 4, run: run({ state: "stopped", stopCode: "asked_owner", turnRunning: false }) });
-    const html = renderToStaticMarkup(<AskLeadCard lead={lead(snap, thread)} status={leadStatus(snap, true)} onOpenLead={vi.fn()} />);
+    const html = renderToStaticMarkup(<AskLeadCard lead={lead(snap, thread)} status={leadStatus(snap, true)} pause={null} facts={{ size: "1080p" }} onOpenLead={vi.fn()} />);
     expect(html).toContain("Project lead");
     expect(html).toContain("Has a question for you.");
     expect(html).toContain("Should the lake be at dawn or at dusk?");
     expect(html).toContain('placeholder="Ask the lead"');
     expect(html).toContain("Open the conversation");
-    const idle = renderToStaticMarkup(<AskLeadCard lead={lead(snapshot())} status={leadStatus(snapshot(), true)} onOpenLead={vi.fn()} />);
+    const quiet = snapshot({ messageCount: 2 });
+    const idle = renderToStaticMarkup(<AskLeadCard lead={lead(quiet, thread.slice(0, 2))} status={leadStatus(quiet, true)} pause={null} facts={{ size: "1080p" }} onOpenLead={vi.fn()} />);
     expect(idle).toContain("The lead is idle.");
+    expect(idle).not.toMatch(/<input[^>]*disabled/);
+  });
+
+  it("is off until the lead has been started, with the way to Overview", () => {
+    const html = renderToStaticMarkup(<AskLeadCard lead={lead(snapshot())} status={leadStatus(snapshot(), true)} pause={null} facts={{ size: "1080p" }} onOpenLead={vi.fn()} />);
+    expect(html).toMatch(/<button[^>]*class="lead-link"[^>]*>Start the lead on Overview first<\/button>/);
+    expect(html).toMatch(/<input[^>]*disabled/);
+    expect(html).toMatch(/<button type="submit"[^>]*disabled/);
+    expect(html).not.toContain("Open the conversation");
+    // Before the first read there is no lead to ask either.
+    expect(renderToStaticMarkup(<AskLeadCard lead={lead(null)} status={leadStatus(null, true)} pause={null} facts={{ size: "1080p" }} onOpenLead={vi.fn()} />)).toMatch(/<input[^>]*disabled/);
+  });
+});
+
+describe("why the lead is paused, in the owner's words", () => {
+  const t = ((_key: string, options: Record<string, unknown>) =>
+    String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name: string) => String(options[name] ?? ""))) as never;
+  const stopped = (stopCode: string, stopDetail: string | null = null) => run({ state: "stopped", stopCode, stopDetail, turnRunning: false });
+
+  it("each stop has its kind and the button that solves it", () => {
+    const kinds = (code: string) => leadPause(stopped(code), ready(), true);
+    expect(leadPause(run(), ready(), true)).toBeNull();
+    expect(leadPause(null, ready(), true)).toBeNull();
+    expect(kinds("user_stopped")).toMatchObject({ kind: "stopped", fix: "carryOn" });
+    expect(kinds("user_message")).toMatchObject({ kind: "message", fix: "carryOn" });
+    expect(kinds("app_restart")).toMatchObject({ kind: "restart", fix: "carryOn" });
+    expect(kinds("approval_expired")).toMatchObject({ kind: "time", fix: "carryOn" });
+    expect(kinds("plan_declined")).toMatchObject({ kind: "declined" });
+    expect(kinds("cap_reached")).toMatchObject({ kind: "long" });
+    expect(kinds("no_progress")).toMatchObject({ kind: "stuck" });
+    expect(kinds("needs_owner")).toMatchObject({ kind: "owner", fix: "carryOn" });
+    expect(kinds("context_full")).toMatchObject({ kind: "full", fix: "fresh" });
+    expect(kinds("job_stalled")).toMatchObject({ kind: "stalled" });
+    expect(kinds("something_new")).toMatchObject({ kind: "other", fix: "carryOn" });
+    expect(leadPause(stopped("gpu_reload_failed"), ready(), false)).toMatchObject({ kind: "reload", fix: "reload" });
+    expect(leadPause(stopped("gpu_reload_failed"), ready(), true)).toMatchObject({ kind: "reload", fix: "carryOn" });
+  });
+
+  it("a size that does not fit wins over the run's own reason, but not over a stop the owner chose", () => {
+    const wontfit = ready({ lines: [{ id: "clips", level: "stop", code: "wontfit", model: "Wan", fitsAt: "720p" }] });
+    for (const code of ["needs_owner", "call_refused", "no_progress", "repeated_error", "cap_reached"]) {
+      expect(leadPause(stopped(code), wontfit, true)).toMatchObject({ kind: "size", fix: "useSize", fitsAt: "720p", model: "Wan" });
+    }
+    expect(leadPause(stopped("user_stopped"), wontfit, true)).toMatchObject({ kind: "stopped", fix: "carryOn" });
+  });
+
+  it("words for the model are never the detail; a raw error is", () => {
+    expect(leadPause(stopped("call_refused", "storyboard_project edit: you may not change them"), ready(), true)?.details).toBeNull();
+    expect(leadPause(stopped("needs_owner", "the film's size"), ready(), true)?.details).toBeNull();
+    expect(leadPause(stopped("turn_failed", "RuntimeError: boom"), ready(), true)?.details).toBe("RuntimeError: boom");
+  });
+
+  it("no sentence speaks of nudges, turns, limits or counts", () => {
+    const all = ["user_stopped", "user_message", "app_restart", "approval_expired", "plan_declined", "plan_unanswered", "cap_reached",
+      "no_progress", "call_refused", "calls_unreadable", "repeated_error", "needs_owner", "job_stalled", "turn_failed", "context_full",
+      "gpu_reload_failed", "something_new"];
+    for (const code of all) {
+      const pause = leadPause(stopped(code, "the same call was refused 3 turns in a row"), ready(), false)!;
+      const text = `${pauseShort(t, pause, { size: "1080p" })} ${pauseFull(t, pause, { size: "1080p", minutes: 20 })}`;
+      expect(text).not.toMatch(/nudge|turns? in a row|limit|\d+ of \d+|refused/i);
+      expect(text).not.toContain("undefined");
+    }
+    const size = leadPause(stopped("needs_owner"), ready({ lines: [{ id: "clips", level: "stop", code: "wontfit", model: "Wan", fitsAt: "720p" }] }), true)!;
+    expect(pauseFull(t, size, { size: "2160p" })).toBe("Wan cannot make 4K clips on this computer, so the lead stopped.");
+  });
+});
+
+describe("the one bright button on Overview before the lead starts", () => {
+  it("the stage line has no button on Overview until the lead starts or the owner works by hand", () => {
+    expect(stageButtonHidden({ onOverview: true, leadStarted: false, byHand: false })).toBe(true);
+    expect(stageButtonHidden({ onOverview: true, leadStarted: false, byHand: true })).toBe(false);
+    expect(stageButtonHidden({ onOverview: true, leadStarted: true, byHand: false })).toBe(false);
+    expect(stageButtonHidden({ onOverview: false, leadStarted: false, byHand: false })).toBe(false);
+  });
+
+  it("a lead has started once it has a thread, a run or a turn", () => {
+    expect(leadStarted(null)).toBe(false);
+    expect(leadStarted(snapshot())).toBe(false);
+    expect(leadStarted(snapshot({ messageCount: 1 }))).toBe(true);
+    expect(leadStarted(snapshot({ run: run({ state: "stopped" }) }))).toBe(true);
+    expect(leadStarted(snapshot({ turn: { running: true, plans: [], partial: null } }))).toBe(true);
   });
 });
 

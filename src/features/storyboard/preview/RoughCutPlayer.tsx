@@ -230,7 +230,7 @@ export function RoughCutPlayer({ project, timeline, quality, onClose }: RoughCut
             title={
               cut.captions.length
                 ? t("board.captions.toggle", { defaultValue: "Show captions (C)" })
-                : t("board.captions.none", { defaultValue: "No captions yet. Make them from the voice lane in the Mixer." })
+                : t("board.captions.none", { defaultValue: "No captions yet. Make them from the voice lane on the Sound tab." })
             }
           >
             {t("board.captions.short", { defaultValue: "CC" })}

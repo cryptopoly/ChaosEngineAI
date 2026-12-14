@@ -8,7 +8,7 @@ import type { StoryboardExportPreset, StoryboardOpArgs, StoryboardResolution } f
 import { DEFAULT_FPS, DEFAULT_RESOLUTION, newProjectDefaults } from "./formatLogic";
 
 export interface BriefHints {
-  /** The first text in quotes, else the brief's first six words. Empty for an empty brief. */
+  /** The first text in quotes, else a short name from the brief's opening words. Empty for an empty brief. */
   name: string;
   /** Null when the brief names no shape. */
   aspect: StoryboardExportPreset | null;
@@ -50,7 +50,34 @@ function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
 }
 
-/** The project's name: the first text in quotes, else the first six words without their closing punctuation. */
+// Words that start the next part of a sentence: a longer opening is cut before one ("A square 4K advert for a small
+// bakery" is "A square 4K advert"). A name never ends on one of these or on an article.
+const LINKS = new Set([
+  "of", "for", "in", "on", "at", "by", "to", "from", "with", "without", "about", "and", "or", "but", "that", "which", "who", "where", "when",
+  "while", "as", "into", "over", "under", "after", "before",
+]);
+const ARTICLES = new Set(["a", "an", "the", "is", "are", "its", "his", "her", "my", "our", "their"]);
+const bare = (word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
+/** A name is six words, or up to this many when that is what it takes to reach the end of a phrase. */
+const NAME_REACH = 9;
+
+/** The opening words as a name that does not stop in the middle of a phrase. */
+function openingName(said: string[]): string {
+  let kept: string[] | null = said.length <= NAME_REACH ? said : null;
+  for (let i = 0; i < Math.min(said.length, NAME_REACH); i += 1) {
+    // After two words or more, the end of a clause ends the name; after three, so does a linking word.
+    if (i >= 1 && /[.;:!?]$/.test(said[i])) { kept = said.slice(0, i + 1); break; }
+    if (i >= 3 && (LINKS.has(bare(said[i])) || /,$/.test(said[i - 1]))) { kept = said.slice(0, i); break; }
+  }
+  kept ??= said.slice(0, NAME_WORDS);
+  while (kept.length > 1 && (LINKS.has(bare(kept[kept.length - 1])) || ARTICLES.has(bare(kept[kept.length - 1])))) kept = kept.slice(0, -1);
+  return kept.join(" ");
+}
+
+/**
+ * The project's name: the first text in quotes, else a short neutral name from the opening words, cut where a
+ * clause ends or a linking word starts the next part, never ending on "a", "for" or the like.
+ */
 export function briefName(brief: string): string {
   let first: { at: number; text: string } | null = null;
   for (const pattern of QUOTED) {
@@ -59,15 +86,19 @@ export function briefName(brief: string): string {
     if (match && text && (first === null || match.index < first.at)) first = { at: match.index, text };
   }
   if (first) return first.text;
-  const opening = oneLine(words(brief).slice(0, NAME_WORDS).join(" "));
+  // Words with no letter or digit (an empty pair of quotes, a dash) are not part of a name.
+  const said = words(brief).filter((word) => bare(word));
+  const opening = oneLine(said.length ? openingName(said) : words(brief).slice(0, NAME_WORDS).join(" "));
   return opening.replace(/[\s.,;:!?]+$/, "") || opening;
 }
 
 // "Portrait", "landscape" and "square" are also plain words ("a portrait of a king", "the town square"), so they
-// count only as a format: "in portrait", "square format", or standing alone between punctuation.
-const FORMAT_NOUN = "(?:format|mode|orientation|video|film|clip|shape|frame|framing|aspect|ratio|crop|picture)";
+// count only as a format: "in portrait", "square format", "a square 4K advert" (the word before what is being made,
+// with a word or two between), or standing alone between punctuation.
+const FORMAT_NOUN =
+  "(?:format|mode|orientation|video|film|movie|clip|shape|frame|framing|aspect|ratio|crop|picture|advert|ad|trailer|teaser|promo|commercial|loop|reel|short|animation)";
 function formatWord(word: string): string {
-  return `\\bin\\s+${word}\\b(?!\\s+of\\b)|\\b${word}\\s+${FORMAT_NOUN}\\b|(?:^|[.,;:(])\\s*${word}\\s*(?=$|[.,;:)])`;
+  return `\\bin\\s+${word}\\b(?!\\s+of\\b)|\\b${word}\\s+(?:(?!of\\b)[\\w-]+\\s+){0,2}${FORMAT_NOUN}\\b|(?:^|[.,;:(])\\s*${word}\\s*(?=$|[.,;:)])`;
 }
 const SHAPES: [RegExp, StoryboardExportPreset][] = [
   [new RegExp(`\\b(?:9\\s*[:x]\\s*16|vertical)\\b|${formatWord("portrait")}`, "i"), "9:16"],

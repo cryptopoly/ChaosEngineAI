@@ -14,6 +14,7 @@ import { ProjectDialog, type ProjectDialogResult } from "./ProjectDialog";
 import { SampleProjectCard } from "./SampleProjectCard";
 import { StartFilmCard } from "./StartFilmCard";
 import { startProject } from "./briefHints";
+import { markByHand } from "./lead/byHand";
 import { newProjectDefaults, type VideoFitSource } from "./formatLogic";
 import { downloadProjectBundle, formatBundleBytes } from "./projectFiles";
 import { markMusicVideo } from "./projectRoute";
@@ -83,8 +84,12 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     for (const args of shots) {
       payload = await runStoryboardOp(payload.project.id, payload.project.revision, "add_shot", args);
     }
+    // A template's shots are part of making the project: Undo starts after them.
+    if (shots.length > 0) await runStoryboardOp(payload.project.id, payload.project.revision, "start_undo_here", {}).catch(() => undefined);
     // Audit change 9: a music video opens with the stage rail on its Song stage.
     if (templateById(result.template).musicVideo) markMusicVideo(payload.project.id);
+    // Made from the by-hand ways in: the stage line keeps its own button on Overview.
+    markByHand(payload.project.id);
     return payload.project.id;
   }
 
@@ -101,7 +106,9 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
       const made = await createStoryboardProject(start.name, start.defaults);
       const { id, revision } = made.project;
       try {
-        await runStoryboardOp(id, revision, "set_plan", start.plan);
+        const saved = await runStoryboardOp(id, revision, "set_plan", start.plan);
+        // The brief is part of making the project: Undo starts after it and never removes it.
+        await runStoryboardOp(id, saved.project.revision, "start_undo_here", {}).catch(() => undefined);
       } catch (err) {
         await deleteStoryboardProject(id, revision).catch(() => undefined);
         throw err;

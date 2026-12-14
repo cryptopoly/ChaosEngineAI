@@ -27,6 +27,7 @@ from backend_service.storyboard.models import (
     Line,
     PlanMessage,
     Project,
+    Proposal,
     Prompt,
     RefImage,
     Shot,
@@ -96,6 +97,18 @@ class ClearPlanChat(_Args):
     pass
 
 
+class KeepProposal(_Args):
+    proposal: Proposal
+
+
+class DropProposal(_Args):
+    pass
+
+
+class StartUndoHere(_Args):
+    """The last step of making a project (its brief, a template's shots): Undo never goes back past it."""
+
+
 class CaptionLookArgs(_Args):
     font: Line | None = None
     clearFont: bool = False
@@ -162,10 +175,12 @@ def apply_plan(p: Project, folder: Path, a: ApplyPlan) -> None:
             for shot in list(p.shots):  # anchored sound keeps its place in the film, as a shot removal does
                 remove_shot(p, folder, ShotRef(shotId=shot.id))
         p.shots = fresh
+        p.proposal = None
         return
     if len(p.shots) + len(fresh) > MAX_SHOTS:
         raise OpError(f"A project holds up to {MAX_SHOTS} shots.")
     p.shots = [*p.shots, *fresh]
+    p.proposal = None
 
 
 def plan_changes(p: Project, folder: Path, a: PlanChanges) -> None:
@@ -219,6 +234,19 @@ def clear_plan_chat(p: Project, folder: Path, a: ClearPlanChat) -> None:
     p.planChat = []
 
 
+def keep_proposal(p: Project, folder: Path, a: KeepProposal) -> None:
+    p.proposal = a.proposal
+
+
+def drop_proposal(p: Project, folder: Path, a: DropProposal) -> None:
+    p.proposal = None
+
+
+def start_undo_here(p: Project, folder: Path, a: StartUndoHere) -> None:
+    p.undoStack = []
+    p.redoStack = []
+
+
 def set_brand(p: Project, folder: Path, a: SetBrand) -> None:
     brand = p.brand.model_dump()
     if a.logo:
@@ -251,6 +279,9 @@ PLAN_OPS = {
     "plan_changes": (PlanChanges, plan_changes, True),
     "add_plan_message": (AddPlanMessage, add_plan_message, False),
     "clear_plan_chat": (ClearPlanChat, clear_plan_chat, False),
+    "keep_proposal": (KeepProposal, keep_proposal, False),
+    "drop_proposal": (DropProposal, drop_proposal, False),
+    "start_undo_here": (StartUndoHere, start_undo_here, False),
     "set_brand": (SetBrand, set_brand, True),
 }
 PLAN_FILE_ARGS = {"set_brand": (("logo", {"image"}),)}

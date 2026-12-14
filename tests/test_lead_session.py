@@ -280,6 +280,32 @@ class ReadyTests(unittest.TestCase):
         self.assertEqual(out["resolutions"]["1080p"]["level"], "tight")  # 22.5 of 24 GB
         self.assertEqual(out["resolutions"]["2160p"]["level"], "wontfit")
 
+    def test_says_when_the_chat_model_steps_aside_for_a_clip(self):
+        """The screen suggests "Keep going by itself" only when each render unloads the chat model."""
+        class Swap:
+            free, chat = 12.0, 14.0
+
+            def __init__(self, state):
+                pass
+
+            def free_gb(self):
+                return self.free
+
+            def chat_gb(self):
+                return self.chat
+
+        with mock.patch("backend_service.keep_going.gpu_swap.AppSwap", Swap):
+            self.assertIs(self.check()["stepsAside"], False)  # 10 GB beside the chat model
+            self.need = 16
+            self.assertIs(self.check()["stepsAside"], True)  # only with the chat model out
+            Swap.chat = None
+            self.assertIsNone(self.check()["stepsAside"])  # no chat model loaded: nothing to suggest
+            Swap.chat, Swap.free = 14.0, None
+            self.assertIsNone(self.check()["stepsAside"])
+        self.need = 10
+        self.variants = {"image": self.variants["image"]}
+        self.assertIsNone(self.check()["stepsAside"])  # no clips model
+
     def test_a_pictures_model_that_ignores_cast_pictures_is_said_before_start(self):
         self.slots = 0
         out = self.check()

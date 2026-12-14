@@ -190,6 +190,9 @@ def _video_model_payloads(
     families = filter_mlx_only_families(families, on_apple_silicon=is_apple_silicon())
     # Hardware fit: ``fit`` on every variant, ``bestFitVariantId`` on every family.
     families = annotate_fit(families, "video", hardware)
+    from backend_service.helpers.model_advice import annotate_advice
+
+    annotate_advice(families, "video", hardware.kind if hardware else None)
     # Studio "Recommended for this machine" panel: ``recommendedSettings`` per variant.
     return annotate_recommendations(families, "video", hardware)
 

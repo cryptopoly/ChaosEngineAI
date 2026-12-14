@@ -271,6 +271,9 @@ def _image_model_payloads(
                 variant["estimatedGenerationSeconds"] = catalog_seconds_for_host(variant, hardware_kind)
     # Hardware fit: ``fit`` on every variant, ``bestFitVariantId`` on every family.
     families = annotate_fit(families, "image", hardware)
+    from backend_service.helpers.model_advice import annotate_advice
+
+    annotate_advice(families, "image", hardware.kind if hardware else None)
     # Studio "Recommended for this machine" panel: ``recommendedSettings`` per variant.
     return annotate_recommendations(families, "image", hardware)
 

@@ -1,0 +1,282 @@
+"""Which model to recommend for each job, by output quality: the ranks, as data.
+
+A job is something a person wants made (a picture, a clip from a picture, a song). Its ``ranks`` list the
+catalogue's models best first. One rank is one model in every pack the catalogue has of it, in the order to
+prefer them (a pack that does not run on this computer is skipped). ``reason`` is the one line a person reads.
+``source`` and ``checked`` say where the rank comes from and when it was read; ``thin`` marks a rank that rests
+on the maker's own figures or on an older release of the same model, with no independent comparison.
+
+A model that is not listed has no rank: it is never recommended, and it is never called worse either. A job with
+no ranks has no evidence good enough to rank on. ``helpers.model_advice`` turns the ranks into the pick for one
+computer (the best that fits comfortably, and a faster one when the gap in time is large); no code names a model.
+
+Sources read on 2026-12-14. "Blind votes" are public arenas where people choose between two unlabelled results.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+_AA_IMAGE = "Artificial Analysis text-to-image arena, open weights"
+_AA_EDIT = "Artificial Analysis image editing arena, open weights"
+_AA_I2V = "Artificial Analysis image-to-video arena, open weights"
+_AA_T2V = "Artificial Analysis text-to-video arena, open weights"
+_AA_MUSIC = "Artificial Analysis music arena, instrumental"
+_CHECKED = "2026-12-14"
+
+_QWEN_IMAGE_2_1 = ["Qwen/Qwen-Image-2.1-mflux-q8", "Qwen/Qwen-Image-2.1-mflux", "leejet/Qwen-Image-2.1-GGUF-q4k"]
+_FLUX_3_KLEIN = [
+    "black-forest-labs/flux-3-image-klein-mflux",
+    "leejet/flux-3-image-klein-GGUF-q8",
+    "black-forest-labs/flux-3-image-klein",
+]
+_LTX_2_5 = ["dgrauet/ltx-2.5-mlx-q4", "Lightricks/LTX-2.5-Diffusers~nf4", "Lightricks/LTX-2.5-Diffusers"]
+_LTX_2_3 = [
+    "dgrauet/ltx-2.3-mlx-q4",
+    "OzzyGT/LTX-2.3-Distilled-bnb-nf4",
+    "diffusers/LTX-2.3-Distilled-Diffusers",
+    "diffusers/LTX-2.3-Diffusers",
+]
+
+ADVICE_JOBS: dict[str, dict[str, Any]] = {
+    "pictures": {
+        "kind": "image",
+        "ranks": [
+            {
+                "models": _QWEN_IMAGE_2_1,
+                "reason": "Rated the best open picture model in public blind votes, and the best at written text.",
+                "source": f"{_AA_IMAGE}: Elo 1045; arena.ai text-to-image board (8 Dec 2026): best open model",
+                "checked": _CHECKED,
+            },
+            {
+                "models": _FLUX_3_KLEIN,
+                "reason": "Close behind the best open picture model in public blind votes, and much quicker.",
+                "source": f"{_AA_IMAGE}: Elo 1038",
+                "checked": _CHECKED,
+            },
+            {
+                "models": ["leejet/Ideogram-4.6-dev-GGUF-q4km"],
+                "reason": "Strong at written text and layout. Ranked from its earlier release, as this one has no votes yet.",
+                "source": f"{_AA_IMAGE}: Ideogram 4.0 (Quality) Elo 1024; 4.6 dev is not listed",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["black-forest-labs/FLUX.2-dev"],
+                "reason": "Detailed, photoreal pictures; needs a very large amount of memory.",
+                "source": f"{_AA_IMAGE}: Elo 1000",
+                "checked": _CHECKED,
+            },
+            {
+                "models": ["Tongyi-MAI/Z-Image-Turbo"],
+                "reason": "Quick photoreal pictures, a step behind the newest models in public blind votes.",
+                "source": f"{_AA_IMAGE}: Elo 934",
+                "checked": _CHECKED,
+            },
+            {
+                "models": ["Qwen/Qwen-Image"],
+                "reason": "The first Qwen-Image: good written text, behind its successor in public blind votes.",
+                "source": f"{_AA_IMAGE}: Elo 911",
+                "checked": _CHECKED,
+            },
+            {
+                "models": ["black-forest-labs/FLUX.2-klein-4B-mflux", "black-forest-labs/FLUX.2-klein-4B"],
+                "reason": "A small, quick model with an open licence; well behind the best in public blind votes.",
+                "source": f"{_AA_IMAGE}: Elo 835",
+                "checked": _CHECKED,
+            },
+            {
+                "models": [
+                    "black-forest-labs/FLUX.1-dev-mflux",
+                    "black-forest-labs/FLUX.1-dev",
+                    "black-forest-labs/FLUX.1-dev-gguf-q8",
+                    "black-forest-labs/FLUX.1-dev-gguf-q6k",
+                    "black-forest-labs/FLUX.1-dev-gguf-q4ks",
+                    "black-forest-labs/FLUX.1-dev-nunchaku-int4",
+                    "leejet/FLUX.1-dev-gguf-q4k",
+                ],
+                "reason": "An older model that many add-on styles were made for; behind the newer ones in public blind votes.",
+                "source": f"{_AA_IMAGE}: Elo 811",
+                "checked": _CHECKED,
+            },
+            {
+                "models": [
+                    "black-forest-labs/FLUX.1-schnell-mflux",
+                    "black-forest-labs/FLUX.1-schnell",
+                    "black-forest-labs/FLUX.1-schnell-gguf-q8",
+                    "black-forest-labs/FLUX.1-schnell-gguf-q4ks",
+                    "black-forest-labs/FLUX.1-schnell-nunchaku-int4",
+                    "leejet/FLUX.1-schnell-gguf-q4k",
+                ],
+                "reason": "Very quick drafts with an open licence; the lowest rated of the models listed here.",
+                "source": f"{_AA_IMAGE}: Elo 740",
+                "checked": _CHECKED,
+            },
+        ],
+    },
+    # No public board measures how well a model keeps one character across pictures. The rank below is the picture
+    # editing board, limited to the packs that draw from reference pictures here.
+    "pictures-look": {
+        "kind": "image",
+        "ranks": [
+            {
+                "models": ["black-forest-labs/flux-3-image-klein-mflux", "leejet/flux-3-image-klein-GGUF-q8"],
+                "reason": "Keeps a character's look from up to 4 pictures; the top-rated picture editing model that can here.",
+                "source": f"{_AA_EDIT}: Elo 1066, the highest of the models that take reference pictures here",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["leejet/Ideogram-4.6-dev-GGUF-q4km"],
+                "reason": "Also draws from up to 4 pictures of a character. No public votes on it yet.",
+                "source": f"{_AA_EDIT}: not listed; placed after the listed model",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+        ],
+    },
+    "clip-from-picture": {
+        "kind": "video",
+        "ranks": [
+            {
+                "models": _LTX_2_5,
+                "reason": "The top-rated open model here for clips from a picture; follows a start and an end picture, with sound.",
+                "source": f"{_AA_I2V}: LTX-2.5 Pro Elo 914, Fast 913",
+                "checked": _CHECKED,
+            },
+            {
+                "models": _LTX_2_3,
+                "reason": "Second for clips from a picture in public blind votes; follows a start and an end picture, with sound.",
+                "source": f"{_AA_I2V}: LTX-2.3 Pro Elo 837, Fast 828",
+                "checked": _CHECKED,
+            },
+        ],
+    },
+    "clip-from-words": {
+        "kind": "video",
+        "ranks": [
+            {
+                "models": _LTX_2_5,
+                "reason": "The top-rated open model here for clips from words in public blind votes, with sound.",
+                "source": f"{_AA_T2V}: LTX-2.5 Fast Elo 933, Pro 932",
+                "checked": _CHECKED,
+            },
+            {
+                "models": [*_LTX_2_3, "prince-canuma/LTX-2.3-dev", "prince-canuma/LTX-2.3-distilled"],
+                "reason": "Second for clips from words in public blind votes, with sound.",
+                "source": f"{_AA_T2V}: LTX-2.3 Pro Elo 878, Fast 827",
+                "checked": _CHECKED,
+            },
+        ],
+    },
+    # Songs: no public board lists these packs. The order is the makers' own (newest and largest first).
+    "song": {
+        "kind": "music",
+        "ranks": [
+            {
+                "models": ["ACE-Music/ACE-Music-V1-Flash"],
+                "reason": "Its maker's newest song model, with vocals in 30 languages. Ranked on the maker's own tests only.",
+                "source": "ACE Music's WildSongBench figures (6.582); no independent comparison found",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["ACE-Step/acestep-v15-xl-turbo"],
+                "reason": "The large ACE-Step 1.5: its maker rates its sound above the standard model. No independent ranking.",
+                "source": "ACE-Step 1.5 XL model card",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["ACE-Step/Ace-Step1.5"],
+                "reason": "Quick songs with vocals on most computers. No independent ranking.",
+                "source": "ACE-Step 1.5 model card",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+        ],
+    },
+    "instrumental": {
+        "kind": "music",
+        "ranks": [
+            {
+                "models": ["stabilityai/stable-audio-3-medium"],
+                "reason": "The top-rated model here for music without vocals in public blind votes.",
+                "source": f"{_AA_MUSIC}: Elo 989",
+                "checked": _CHECKED,
+            },
+            {
+                "models": ["stabilityai/stable-audio-3-small-music"],
+                "reason": "Behind the medium model for music without vocals in public blind votes, and far lighter.",
+                "source": f"{_AA_MUSIC}: Elo 942",
+                "checked": _CHECKED,
+            },
+        ],
+    },
+    "sound": {
+        "kind": "music",
+        "ranks": [
+            {
+                "models": ["stabilityai/stable-audio-3-small-sfx"],
+                "reason": "Stability's newest sound effects model. Ahead of Stable Audio Open on its maker's own tests only.",
+                "source": "Stable Audio 3 paper (arXiv 2605.17991), the authors' own figures",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["stabilityai/stable-audio-open-small", "stabilityai/stable-audio-open-1.0"],
+                "reason": "The earlier Stable Audio for sound effects. Behind Stable Audio 3 on its maker's own tests only.",
+                "source": "Stable Audio 3 paper (arXiv 2605.17991), the authors' own figures",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+        ],
+    },
+    # Speech and cloned voices: the public voice boards list none of the catalogue's models but one older release,
+    # and the makers' own figures do not agree with each other. No rank until there is a fair comparison.
+    "speech": {"kind": "voice", "ranks": []},
+    "voice-clone": {"kind": "voice", "ranks": []},
+    "picture-upscale": {
+        "kind": "image-upscale",
+        "ranks": [
+            {
+                "models": ["kandinsky-imagesr-2-0"],
+                "reason": "The picture upscaler offered here. No independent comparison found.",
+                "source": "Kandinsky ImageSR 2.0 model card",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+        ],
+    },
+    "video-upscale": {
+        "kind": "video-upscale",
+        "ranks": [
+            {
+                "models": ["seedvr2-3b-mlx", "flashvsr-plus-turbo"],
+                "reason": "Rebuilds real detail where the fast upscalers only sharpen; much slower. From its authors' own tests.",
+                "source": "SeedVR2 and FlashVSR papers, the authors' own comparisons",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["realesrgan-x4plus"],
+                "reason": "The stronger of the two fast upscalers, by its authors' account.",
+                "source": "Real-ESRGAN repository notes",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["realesr-general-x4v3"],
+                "reason": "The lightest and quickest upscaler; fine for clean footage.",
+                "source": "Real-ESRGAN repository notes",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+        ],
+    },
+}
+
+
+def ranked_ids(job: str) -> list[str]:
+    """Every catalogue id the job ranks, best first."""
+    return [model for rank in ADVICE_JOBS[job]["ranks"] for model in rank["models"]]

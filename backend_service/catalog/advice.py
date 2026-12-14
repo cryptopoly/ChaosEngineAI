@@ -56,8 +56,9 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
             },
             {
                 "models": ["leejet/Ideogram-4.6-dev-GGUF-q4km"],
-                "reason": "Strong at written text and layout. Ranked from its earlier release, as this one has no votes yet.",
-                "source": f"{_AA_IMAGE}: Ideogram 4.0 (Quality) Elo 1024; 4.6 dev is not listed",
+                "reason": "Strong at written text and layout. Ranked from its earlier release: these weights have no votes yet.",
+                "source": f"{_AA_IMAGE}: Ideogram 4.0 (Quality) Elo 1024; the 4.6 dev weights are not listed "
+                          "(the hosted Ideogram 4.6 (High) is, at Elo 982)",
                 "checked": _CHECKED,
                 "thin": True,
             },
@@ -128,8 +129,9 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
             },
             {
                 "models": ["leejet/Ideogram-4.6-dev-GGUF-q4km"],
-                "reason": "Also draws from up to 4 pictures of a character. No public votes on it yet.",
-                "source": f"{_AA_EDIT}: not listed; placed after the listed model",
+                "reason": "Also draws from up to 4 pictures of a character. No public votes on these weights yet.",
+                "source": f"{_AA_EDIT}: the 4.6 dev weights are not listed, so placed after the listed model "
+                          "(the hosted Ideogram 4.6 (High) is listed at Elo 1088)",
                 "checked": _CHECKED,
                 "thin": True,
             },
@@ -169,14 +171,16 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
             },
         ],
     },
-    # Songs: no public board lists these packs. The order is the makers' own (newest and largest first).
+    # Songs: no public board lists these packs. The order is the makers' own (newest and largest first). The hosted
+    # ACE Music v1 leads the Artificial Analysis vocals board (Elo 1159); the open Flash weights are not on it.
     "song": {
         "kind": "music",
         "ranks": [
             {
                 "models": ["ACE-Music/ACE-Music-V1-Flash"],
                 "reason": "Its maker's newest song model, with vocals in 30 languages. Ranked on the maker's own tests only.",
-                "source": "ACE Music's WildSongBench figures (6.582); no independent comparison found",
+                "source": "ACE Music's WildSongBench figures (6.582); no independent comparison of these weights "
+                          "(Artificial Analysis music arena, vocals, lists only the hosted ACE Music v1: Elo 1159, first)",
                 "checked": _CHECKED,
                 "thin": True,
             },
@@ -189,7 +193,7 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
             },
             {
                 "models": ["ACE-Step/Ace-Step1.5"],
-                "reason": "Quick songs with vocals on most computers. No independent ranking.",
+                "reason": "Quick songs with vocals from the standard ACE-Step 1.5. No independent ranking.",
                 "source": "ACE-Step 1.5 model card",
                 "checked": _CHECKED,
                 "thin": True,
@@ -232,8 +236,9 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
             },
         ],
     },
-    # Speech and cloned voices: the public voice boards list none of the catalogue's models but one older release,
-    # and the makers' own figures do not agree with each other. No rank until there is a fair comparison.
+    # Speech and cloned voices: the public voice boards list none of the catalogue's releases, only relatives of two
+    # (the first Chatterbox, Elo 1021, and a hosted Qwen3 TTS, Elo 928, on the Artificial Analysis speech arena), and
+    # the makers' own figures do not agree with each other. No rank until there is a fair comparison.
     "speech": {"kind": "voice", "ranks": []},
     "voice-clone": {"kind": "voice", "ranks": []},
     "picture-upscale": {

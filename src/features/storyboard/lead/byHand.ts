@@ -37,7 +37,8 @@ export function isByHand(projectId: string | null | undefined): boolean {
   return Boolean(projectId) && read().includes(projectId as string);
 }
 
-/** On Overview, until the lead has started or the owner works by hand, the stage line carries no button. */
-export function stageButtonHidden(input: { onOverview: boolean; leadStarted: boolean; byHand: boolean }): boolean {
-  return input.onOverview && !input.leadStarted && !input.byHand;
+/** On Overview, until the lead has started or the owner works by hand, the stage line carries no button. A paused
+ * render keeps its Resume: nothing else on Overview carries it on. */
+export function stageButtonHidden(input: { onOverview: boolean; leadStarted: boolean; byHand: boolean; paused?: boolean }): boolean {
+  return input.onOverview && !input.leadStarted && !input.byHand && !input.paused;
 }

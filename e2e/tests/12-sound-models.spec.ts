@@ -60,7 +60,7 @@ test("Sounds studio: the length slider max follows the selected sound model", as
   const picker = page.getByRole("combobox", { name: "Sound model" });
   const slider = page.getByRole("slider", { name: "Length in seconds" });
   await expect(picker).toBeVisible();
-  await expect(picker.locator("option")).toHaveText(["Stable Audio Open Small", "Stable Audio Open 1.0"]);
+  await expect(picker.locator("option")).toHaveText(["Stable Audio Open Small (recommended)", "Stable Audio Open 1.0"]);
   await expect(picker).toHaveValue(SMALL);
   await expect(slider).toHaveAttribute("max", "11");
 

@@ -297,7 +297,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
                   onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} />
               ) : shown && project && guide ? (
                 <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab}
-                  noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand })} byHand={byHand} />
+                  noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand, paused: shown.stage.action === "resume-batch" })} byHand={byHand} />
               ) : null
             }
           />

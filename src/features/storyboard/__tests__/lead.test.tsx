@@ -771,6 +771,7 @@ describe("why the lead is paused, in the owner's words", () => {
 describe("the one bright button on Overview before the lead starts", () => {
   it("the stage line has no button on Overview until the lead starts or the owner works by hand", () => {
     expect(stageButtonHidden({ onOverview: true, leadStarted: false, byHand: false })).toBe(true);
+    expect(stageButtonHidden({ onOverview: true, leadStarted: false, byHand: false, paused: true })).toBe(false); // Resume stays
     expect(stageButtonHidden({ onOverview: true, leadStarted: false, byHand: true })).toBe(false);
     expect(stageButtonHidden({ onOverview: true, leadStarted: true, byHand: false })).toBe(false);
     expect(stageButtonHidden({ onOverview: false, leadStarted: false, byHand: false })).toBe(false);

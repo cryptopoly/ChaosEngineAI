@@ -289,6 +289,15 @@ describe("the lead column", () => {
     expect(html).not.toContain("lead-panel__reply");
   });
 
+  it("the shot list kept with the project shows without asking the planner again", () => {
+    const kept = { ...project, proposal: { shots: [{ title: "The road", stillPrompt: "A salt road at dawn", motionPrompt: "walk", seconds: 4 }], note: "One road.", model: "Qwen 9B", seconds: 4, sawPictures: false } } as unknown as StoryboardProject;
+    const html = panel(snapshot(), [], kept);
+    expect(html).toContain("Here is a shot list for your brief.");
+    expect(html).toContain("A salt road at dawn");
+    expect(html).toContain("Use these 1 shots");
+    expect(html).not.toContain("Before we start");
+  });
+
   it("an older project with shots and no lead thread shows the setup too", () => {
     const old = { ...project, shots: [{ id: "s1" }], plan: { brief: "" } } as unknown as StoryboardProject;
     const html = panel(snapshot(), [], old);
@@ -357,8 +366,20 @@ describe("the small lead card on Plan and the Board", () => {
     expect(html).toContain("Should the lake be at dawn or at dusk?");
     expect(html).toContain('placeholder="Ask the lead"');
     expect(html).toContain("Open the conversation");
-    const idle = renderToStaticMarkup(<AskLeadCard lead={lead(snapshot())} status={leadStatus(snapshot(), true)} onOpenLead={vi.fn()} />);
+    const quiet = snapshot({ messageCount: 2 });
+    const idle = renderToStaticMarkup(<AskLeadCard lead={lead(quiet, thread.slice(0, 2))} status={leadStatus(quiet, true)} onOpenLead={vi.fn()} />);
     expect(idle).toContain("The lead is idle.");
+    expect(idle).not.toMatch(/<input[^>]*disabled/);
+  });
+
+  it("is off until the lead has been started, with the way to Overview", () => {
+    const html = renderToStaticMarkup(<AskLeadCard lead={lead(snapshot())} status={leadStatus(snapshot(), true)} onOpenLead={vi.fn()} />);
+    expect(html).toMatch(/<button[^>]*class="lead-link"[^>]*>Start the lead on Overview first<\/button>/);
+    expect(html).toMatch(/<input[^>]*disabled/);
+    expect(html).toMatch(/<button type="submit"[^>]*disabled/);
+    expect(html).not.toContain("Open the conversation");
+    // Before the first read there is no lead to ask either.
+    expect(renderToStaticMarkup(<AskLeadCard lead={lead(null)} status={leadStatus(null, true)} onOpenLead={vi.fn()} />)).toMatch(/<input[^>]*disabled/);
   });
 });
 

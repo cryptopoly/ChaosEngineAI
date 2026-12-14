@@ -16,6 +16,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 SCHEMA_VERSION = 3
 MAX_SHOTS = 500
+MAX_PROPOSED_SHOTS = 12
 MAX_AUDIO = 500
 MAX_TAKES = 50
 MAX_CAPTIONS = 2000
@@ -174,6 +175,26 @@ class Plan(_Model):
 
     brief: Prompt = ""
     filmSeconds: float | None = Field(None, ge=5, le=600)
+
+
+class ProposedShot(_Model):
+    title: Line = ""
+    stillPrompt: Prompt = ""
+    motionPrompt: Prompt = ""
+    seconds: float = Field(4.0, ge=0.5, le=60)
+    referenceImages: list[Id] = Field(default_factory=list, max_length=8)
+    castOut: list[Id] = Field(default_factory=list, max_length=50)
+
+
+class Proposal(_Model):
+    """Shots the planner wrote for the lead's Start, kept with the project until they are used or discarded, so a
+    reload or another window still shows them. Not part of Undo."""
+
+    shots: list[ProposedShot] = Field(min_length=1, max_length=MAX_PROPOSED_SHOTS)
+    note: Prompt = ""
+    model: Line = ""
+    seconds: float = Field(0.0, ge=0)
+    sawPictures: bool = False
 
 
 class PlanMessage(_Model):
@@ -486,6 +507,7 @@ class Project(_Model):
     plan: Plan = Field(default_factory=Plan)
     brand: Brand = Field(default_factory=Brand)
     planChat: list[PlanMessage] = Field(default_factory=list, max_length=MAX_PLAN_CHAT)  # not undoable
+    proposal: Proposal | None = None  # the lead's shot list before it is used; not undoable
     song: Song | None = None  # the song a music video is cut to (S-M1)
     board: Board = Field(default_factory=Board)  # freestyle board card positions (S-M2)
     # The Editor (D0224): a project made from "Edit my own files" opens on the Editor tab. A variant is a copy of

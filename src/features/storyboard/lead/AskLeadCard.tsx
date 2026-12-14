@@ -4,6 +4,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { leadStarted } from "./leadGate";
 import { leadSentence } from "./LeadStatusLine";
 import { lastLeadLine, type LeadStatus } from "./leadStatus";
 import type { UseLeadResult } from "./useLead";
@@ -23,6 +24,8 @@ export function AskLeadCard({ lead, status, onOpenLead }: AskLeadCardProps) {
     ? t("lead.card.idle", { defaultValue: "The lead is idle." })
     : leadSentence(t, tChat, status, lead.lead?.run ?? null);
   const resting = status.state === "rendering" && status.resting;
+  // No lead yet: there is nobody to ask. The setup and Start are on Overview.
+  const started = leadStarted(lead.lead);
 
   async function send() {
     const message = text.trim();
@@ -37,20 +40,28 @@ export function AskLeadCard({ lead, status, onOpenLead }: AskLeadCardProps) {
     <section className="lead-card" aria-labelledby="lead-card-title">
       <header className="lead-card__header">
         <h3 id="lead-card-title">{t("lead.title", { defaultValue: "Project lead" })}</h3>
-        <button type="button" className="lead-link" onClick={onOpenLead}>
-          {t("lead.card.open", { defaultValue: "Open the conversation" })}
-        </button>
+        {started ? (
+          <button type="button" className="lead-link" onClick={onOpenLead}>
+            {t("lead.card.open", { defaultValue: "Open the conversation" })}
+          </button>
+        ) : null}
       </header>
-      <p className="lead-card__status" role="status">{sentence}</p>
+      {started ? <p className="lead-card__status" role="status">{sentence}</p> : (
+        <p className="lead-card__status">
+          <button type="button" className="lead-link" onClick={onOpenLead}>
+            {t("lead.card.startFirst", { defaultValue: "Start the lead on Overview first" })}
+          </button>
+        </p>
+      )}
       {last ? <p className="lead-card__last">{last}</p> : null}
       <form className="lead-card__ask" onSubmit={(event) => { event.preventDefault(); void send(); }}>
         <label className="sr-only" htmlFor="lead-card-ask">{t("lead.card.ask", { defaultValue: "Ask the lead" })}</label>
-        <input id="lead-card-ask" type="text" className="text-input" value={text} disabled={resting}
+        <input id="lead-card-ask" type="text" className="text-input" value={text} disabled={resting || !started}
           placeholder={resting
             ? t("lead.card.resting", { defaultValue: "The lead is resting while a render runs." })
             : t("lead.card.ask", { defaultValue: "Ask the lead" })}
           onChange={(event) => setText(event.target.value)} />
-        <button type="submit" className="secondary-button" disabled={resting || lead.busy || !text.trim()}
+        <button type="submit" className="secondary-button" disabled={resting || !started || lead.busy || !text.trim()}
           title={t("lead.reply.send", { defaultValue: "Send to the lead" })}>
           {t("lead.reply.sendShort", { defaultValue: "Send" })}
         </button>

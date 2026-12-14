@@ -3589,7 +3589,8 @@
       "idle": "The lead is idle.",
       "open": "Open the conversation",
       "ask": "Ask the lead",
-      "resting": "The lead is resting while a render runs."
+      "resting": "The lead is resting while a render runs.",
+      "startFirst": "Start the lead on Overview first"
     },
     "title": "Project lead",
     "reply": {

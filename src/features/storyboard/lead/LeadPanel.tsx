@@ -4,9 +4,9 @@
  * bookkeeping calls fold into one closed line. The reply box sends to the same thread from here and from the small
  * card on Plan and the Board.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { proposeStoryboardPlan, type StoryboardProposal } from "../../../api/storyboardPlan";
+import { proposeStoryboardPlan } from "../../../api/storyboardPlan";
 import type { LeadReady } from "../../../api/storyboardLead";
 import { RichMarkdown } from "../../../components/RichMarkdown";
 import type { ChatMessage, StoryboardProject } from "../../../types";
@@ -23,6 +23,7 @@ import type { ProjectAppTab } from "../ProjectShell";
 import type { ProjectTabId } from "../projectRoute";
 import { failureOf, useElapsed } from "../usePlan";
 import type { UseStoryboardResult } from "../useStoryboard";
+import { leadStarted } from "./leadGate";
 import { LeadSetup } from "./LeadSetup";
 import { QUIET_TOOLS, leadRows, type LeadStatus } from "./leadStatus";
 import type { UseLeadResult } from "./useLead";
@@ -69,7 +70,6 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
   const { t: tChat } = useTranslation("chat");
   const [text, setText] = useState("");
   const [hours, setHours] = useState(KEEP_GOING_DEFAULT_HOURS);
-  const [proposal, setProposal] = useState<StoryboardProposal | null>(null);
   const [writing, setWriting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [byHand, setByHand] = useState(false);
@@ -79,7 +79,11 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
   const snapshot = lead.lead;
   const run = snapshot?.run ?? null;
   const plan = planOf(project);
-  const started = lead.messages.length > 0 || run !== null || Boolean(snapshot?.turn.running);
+  const started = lead.messages.length > 0 || leadStarted(snapshot);
+  // The shot list is kept with the project until it is used or discarded, so another tab or a reload still has it.
+  const proposalKey = JSON.stringify(project.proposal ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const proposal = useMemo(() => project.proposal ?? null, [proposalKey]);
   const rows = leadRows(lead.messages, status.state === "question");
   const rowCount = rows.length;
   const partial = snapshot?.turn.partial?.text.length ?? 0;
@@ -95,7 +99,8 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
     setWriting(true);
     setProblem(null);
     try {
-      setProposal(await proposeStoryboardPlan(project.id, { brief: plan.brief, filmSeconds: plan.filmSeconds, shots: null }));
+      const next = await proposeStoryboardPlan(project.id, { brief: plan.brief, filmSeconds: plan.filmSeconds, shots: null });
+      await story.op("keep_proposal", { proposal: { shots: next.shots.map((shot) => plannedShotFromProposal(shot, project)), note: next.note, model: next.model, seconds: next.seconds, sawPictures: next.sawPictures } });
     } catch (err) {
       setProblem(failureOf(err).message);
     } finally {
@@ -113,7 +118,6 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
     if (!proposal) return;
     const ok = await story.op("apply_plan", { mode: "replace", shots: proposal.shots.map((shot) => plannedShotFromProposal(shot, project)) });
     if (!ok) return;
-    setProposal(null);
     void lead.start("manual", hours);
   }
 
@@ -144,7 +148,7 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
           <div className="lead-panel__shots">
             <p>{t("lead.shots.intro", { defaultValue: "Here is a shot list for your brief. The lead works from these shots." })}</p>
             <PlanProposal proposal={proposal} project={project} target={plan.filmSeconds} busy={story.busy || lead.busy}
-              onUse={() => void useShots()} onAgain={() => void writeShots()} onDiscard={() => { setProposal(null); onTab("plan"); }} />
+              onUse={() => void useShots()} onAgain={() => void writeShots()} onDiscard={() => void story.op("drop_proposal", {})} />
           </div>
         ) : (
           <>

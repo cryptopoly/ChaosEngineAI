@@ -683,7 +683,14 @@ class StudioGate:
             return answers
         from backend_service.tools.studio_tiers import current
 
-        items = [plan_item(tc, self.state, current(self.tier)) for tc in planned]
+        from backend_service.lead.guard import LEAD_PROJECT
+
+        # A lead's drafts are made with the project's own model, so the card prices that one (D0230).
+        lead_token = LEAD_PROJECT.set(self.guard.project_id if self.guard is not None else None)
+        try:
+            items = [plan_item(tc, self.state, current(self.tier)) for tc in planned]
+        finally:
+            LEAD_PROJECT.reset(lead_token)
         plan = PendingPlan(id=f"plan-{uuid.uuid4().hex[:10]}", session_id=self.session_id, items=items,
                            memory=memory_note(items, self.state),
                            call_args={str(tc.get("id")): dict(call_args(tc)) for tc in planned})

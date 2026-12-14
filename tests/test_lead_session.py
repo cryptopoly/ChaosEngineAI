@@ -171,6 +171,23 @@ class GuardTests(unittest.TestCase):
         self.assertFalse([e for e in events if "studioPlan" in e])
         self.assertEqual(answers["c1"].data["ownerOnly"], "model")
 
+    def test_the_card_is_priced_for_the_lead_that_asks(self):
+        # A draft's price depends on it: the lead's own model, not the fastest installed one.
+        seen = []
+
+        def price(call, state, tier=None):
+            seen.append(LEAD_PROJECT.get())
+            return {"callId": call["id"], "kind": "image"}
+
+        calls = [{"id": "c1", "function": {"name": "generate_image", "arguments": '{"prompt": "x"}'}}]
+        for rules, project in ((guard(), "p1"), (None, None)):
+            gate = StudioGate("lead-p1", guard=rules, is_cancelled=lambda: True)
+            with mock.patch("backend_service.tools.studio_gate.plan_item", price), \
+                    mock.patch("backend_service.tools.studio.ready_answer", return_value=None):
+                list(gate.review(calls))
+            self.assertEqual(seen.pop(), project)
+        self.assertIsNone(LEAD_PROJECT.get())
+
     def test_the_handler_knows_which_lead_is_calling(self):
         seen = []
         with mock.patch.dict("backend_service.mcp_bridge.tools.HANDLERS",

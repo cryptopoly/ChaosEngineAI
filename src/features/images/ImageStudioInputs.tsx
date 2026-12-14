@@ -51,6 +51,7 @@ export function ImageStudioInputs({
   onSelectedImageModelIdChange,
 }: InputsProps) {
   const { t } = useTranslation("studio");
+  const maxPictures = selectedImageVariant?.maxReferenceImages ?? 0;
   return (
     <div className="control-stack">
       <RunningElsewhere kind="image" ownRunActive={imageBusy} />
@@ -114,7 +115,17 @@ export function ImageStudioInputs({
           gallery={imageOutputs}
           disabled={imageBusy}
         />
-      ) : selectedImageVariant && imageReferences.length > 0 ? (
+      ) : null}
+      {maxPictures > 0 && imageReferences.length > maxPictures ? (
+        // Pictures added for a model that takes more stay listed; the run sends the first ones only.
+        <p className="caution-text" role="note">
+          {t("advice.extraLeftOut", {
+            max: maxPictures,
+            defaultValue: "{max, plural, one {Only the first picture is used: this model takes one.} other {Only the first # pictures are used: this model takes no more.}}",
+          })}
+        </p>
+      ) : null}
+      {maxPictures > 0 ? null : selectedImageVariant && imageReferences.length > 0 ? (
         <WordsOnlyNotice
           model={selectedImageVariant.name}
           about="picture"

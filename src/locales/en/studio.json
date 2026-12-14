@@ -1520,7 +1520,12 @@
     "recommendedIs": "Recommended: {model}. {reason}",
     "noneRuns": "No model that can use pictures fits this computer.",
     "automaticClips": "Automatic uses the best installed model that starts a clip from its picture.",
-    "automaticPictures": "Automatic uses the best installed model that keeps a character's look, or the quickest one when none is installed."
+    "automaticPictures": "Automatic uses the best installed model that keeps a character's look, or the quickest one when none is installed.",
+    "forPictures": "To use your pictures, choose {model}.",
+    "gated": "Accept its terms on Hugging Face before the download.",
+    "extraLeftOut": "{max, plural, one {Only the first picture is used: this model takes one.} other {Only the first # pictures are used: this model takes no more.}}",
+    "endLeftOut": "{model} cannot end a clip on a picture, so your end picture is left out.",
+    "removeEndPicture": "Remove the end picture"
   },
   "sizePresets": {
     "aspect": "Aspect ratio",

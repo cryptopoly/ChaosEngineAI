@@ -168,6 +168,8 @@ export function VideoStudioModelBar({
           jobs={jobs}
           suggest={recommendedFor(p.videoCatalog.flatMap((family) => family.variants), jobs[0])}
           onGet={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}
+          forPictures={recommendedFor(p.videoCatalog.flatMap((family) => family.variants), "clip-from-picture")}
+          onSwitch={p.onSelectedVideoModelIdChange}
         />
       ) : null}
       {variant && m.hasAnyInstalled ? (

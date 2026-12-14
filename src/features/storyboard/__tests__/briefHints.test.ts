@@ -87,6 +87,31 @@ describe("the shape a brief names", () => {
     expect(briefAspect("A love for stories about the sea")).toBeNull();
   });
 
+  it("reads a post for the feed as 4:5, and a ratio in figures before any word", () => {
+    expect(briefAspect("post for our feed")).toBe("4:5");
+    expect(briefAspect("A post for our feed about the new menu")).toBe("4:5");
+    expect(briefAspect("A portrait of a king, for our feed")).toBe("4:5");
+    expect(briefAspect("A post about a feed store")).toBeNull();
+    expect(briefAspect("Feed the ducks, post haste")).toBeNull();
+    // The figures are what was asked for, whatever the word beside them usually means.
+    expect(briefAspect("A feed post in 9:16")).toBe("9:16");
+    expect(briefAspect("A reel, 4:5")).toBe("4:5");
+    expect(briefAspect("A story post in 4:5")).toBe("4:5");
+    expect(briefAspect("A vertical 16:9 is not a thing, make it 9:16")).toBe("16:9");
+  });
+
+  it("does not read clothes, fishing or old film as a shape", () => {
+    expect(briefAspect("A boy in red shorts runs on the beach")).toBeNull();
+    expect(briefAspect("A man in shorts walks his dog")).toBeNull();
+    expect(briefAspect("A fishing reel spins on a pier")).toBeNull();
+    expect(briefAspect("An old film reel in a dusty attic")).toBeNull();
+    expect(briefAspect("a story about a short man")).toBeNull();
+    expect(briefAspect("portrait of my dog")).toBeNull();
+    expect(briefAspect("A highlight reel of the season")).toBe("9:16");
+    expect(briefAspect("Make it for shorts")).toBe("9:16");
+    expect(briefAspect("Three shorts about the bakery")).toBe("9:16");
+  });
+
   it("reads portrait, square and landscape only as a format", () => {
     expect(briefAspect("Shot in portrait for phones")).toBe("9:16");
     expect(briefAspect("A portrait video of the harbour")).toBe("9:16");

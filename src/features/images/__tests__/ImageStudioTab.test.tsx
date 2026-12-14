@@ -340,3 +340,14 @@ describe("Image Studio closed groups (D0175)", () => {
     expect(html).not.toContain("Recommended for this machine");
   });
 });
+
+describe("Image Studio pictures and the chosen model", () => {
+  const pictures = [0, 1].map((n) => ({ path: `/pictures/ada-${n}.png`, name: `ada-${n}.png` }));
+
+  it("says that only the first picture is used when a one-picture model has more", () => {
+    const html = render({ imageReferences: pictures }, { maxReferenceImages: 1, pictureInput: { use: "redraw", count: 1, endFrame: false, soundGuide: false } });
+    expect(html).toContain("Only the first picture is used: this model takes one.");
+    expect(render({ imageReferences: pictures.slice(0, 1) }, { maxReferenceImages: 1 })).not.toContain("Only the first picture");
+    expect(render({ imageReferences: pictures }, { maxReferenceImages: 4 })).not.toContain("Only the first");
+  });
+});

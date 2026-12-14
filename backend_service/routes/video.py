@@ -473,7 +473,7 @@ def _checked_input_images(body: VideoGenerationRequest, variant: dict[str, Any])
     if not takes_start:
         raise HTTPException(
             status_code=400,
-            detail=f"{variant.get('name')} cannot start from an image. Pick LTX-2.3 or LTX-2.5 (Apple Silicon) or Wan 2.2 TI2V 5B.",
+            detail=f"{variant.get('name')} cannot start from an image. Pick LTX-2.3, LTX-2.5, Wan 2.2 TI2V 5B or Kandinsky 6.0 Lite.",
         )
     if body.endImagePath and not takes_end:
         raise HTTPException(

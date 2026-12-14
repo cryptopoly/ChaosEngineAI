@@ -152,6 +152,32 @@ def snap_to_multiple(value: int, multiple: int, *, lo: int, hi: int) -> int:
     return max(low, min(high, snapped))
 
 
+# Rounding each edge to the grid on its own may bend the shape by up to this share of the ratio. Past it (480 x 600 on
+# multiples of 64 is 512 x 576, 11 % wider than 4:5) the size is picked for its shape instead.
+_SHAPE_DRIFT = 0.04
+
+
+def _keep_shape(width: int, height: int, snapped: tuple[int, int], multiple: int, lo: int, hi: int) -> tuple[int, int]:
+    """``snapped``, or the on-grid size beside the request whose shape is nearest ``width``:``height`` when
+    ``snapped`` is more than ``_SHAPE_DRIFT`` off. One edge is taken from the grid lines either side of the request
+    and the other follows the shape, so 480 x 600 on multiples of 64 is 512 x 640."""
+    want = width / height
+
+    def drift(size: tuple[int, int]) -> float:
+        return abs(size[0] / size[1] / want - 1)
+
+    if multiple <= 1 or drift(snapped) <= _SHAPE_DRIFT:
+        return snapped
+    options = {snapped}
+    for edge in (width // multiple * multiple, -(-width // multiple) * multiple):
+        w = snap_to_multiple(edge, multiple, lo=lo, hi=hi)
+        options.add((w, snap_to_multiple(round(w / want), multiple, lo=lo, hi=hi)))
+    for edge in (height // multiple * multiple, -(-height // multiple) * multiple):
+        h = snap_to_multiple(edge, multiple, lo=lo, hi=hi)
+        options.add((snap_to_multiple(round(h * want), multiple, lo=lo, hi=hi), h))
+    return min(options, key=lambda size: (round(drift(size), 4), abs(size[0] * size[1] - width * height), size))
+
+
 def _megapixels_text(max_pixels: int) -> str:
     return f"{max_pixels / 1_000_000:.1f} megapixels"
 
@@ -205,6 +231,7 @@ def _normalize_size(
     else:
         new_width = snap_to_multiple(width, multiple, lo=floor, hi=ceiling)
         new_height = snap_to_multiple(height, multiple, lo=floor, hi=ceiling)
+        new_width, new_height = _keep_shape(width, height, (new_width, new_height), multiple, floor, ceiling)
     if max_pixels:
         new_width, new_height = _fit_pixels(new_width, new_height, multiple, floor, int(max_pixels))
     if (new_width, new_height) == (width, height):

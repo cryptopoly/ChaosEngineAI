@@ -73,5 +73,5 @@ export function FilmModelAdvice({ kind, value, cast = false, notice = true, auto
       </>
     );
   }
-  return <ModelAdviceLine pictureInput={chosen.pictureInput} row={chosen} jobs={[job]} suggest={recommended} onGet={onGet} onSwitch={onPick} />;
+  return <ModelAdviceLine pictureInput={chosen.pictureInput} row={chosen} jobs={[job]} suggest={recommended} onGet={onGet} onSwitch={onPick} offerInstalled />;
 }

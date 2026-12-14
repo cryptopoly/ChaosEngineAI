@@ -67,12 +67,25 @@ function snap(value: number, step = STEP): number {
   return Math.max(step, Math.round(value / step) * step);
 }
 
-/** Width and height for an aspect at a pixel count, snapped to multiples of 64 (or the aspect's own step). */
+/** Image sizes are valid on multiples of 16 for every model. */
+const FINE_STEP = 16;
+/** How far a size may be off a shape (log of the ratio) and still read back as it: `nearestAspect`'s limit. */
+const SHAPE_TOLERANCE = 0.04;
+
+function onGrid(ratio: number, pixels: number, step: number): { width: number; height: number } {
+  const width = snap(Math.sqrt(pixels * ratio), step);
+  return { width, height: snap(width / ratio, step) };
+}
+
+/**
+ * Width and height for an aspect at a pixel count, snapped to multiples of 64 (or the aspect's own step). Where that
+ * grid bends a small size out of its shape (16:9 at 0.5 MP is 960 x 512, 5.5 % too wide), the grid of 16 is used.
+ */
 export function sizeForPixels(aspect: Aspect, pixels: number): { width: number; height: number } {
   const ratio = aspect.w / aspect.h;
-  const width = snap(Math.sqrt(pixels * ratio), aspect.step);
-  const height = snap(width / ratio, aspect.step);
-  return { width, height };
+  const size = onGrid(ratio, pixels, aspect.step ?? STEP);
+  if (Math.abs(Math.log(size.width / size.height / ratio)) <= SHAPE_TOLERANCE) return size;
+  return onGrid(ratio, pixels, FINE_STEP);
 }
 
 /** Width and height for an aspect when the short edge is ``shortEdge`` pixels. */
@@ -108,7 +121,7 @@ export function nearestAspect(width: number, height: number, aspects: Aspect[]):
       bestGap = gap;
     }
   }
-  return bestGap <= 0.04 ? best : null;
+  return bestGap <= SHAPE_TOLERANCE ? best : null;
 }
 
 /** The megapixel option closest to the current size (within 25 %), or null. */

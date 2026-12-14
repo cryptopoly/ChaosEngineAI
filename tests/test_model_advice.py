@@ -64,6 +64,8 @@ class RankDataTests(unittest.TestCase):
                 self.assertTrue(rank["models"], job)
                 self.assertLessEqual(len(rank["reason"]), 130, rank["reason"])
                 self.assertNotIn("—", rank["reason"])
+                # Where a model runs is the fit's to say, per computer: ACE-Step 1.5 does not fit a 32 GB Mac.
+                self.assertNotIn("most computers", rank["reason"])
                 self.assertTrue(rank["source"] and rank["checked"], job)
 
     def test_a_model_limited_to_some_territories_is_never_ranked(self):

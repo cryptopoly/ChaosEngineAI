@@ -96,6 +96,15 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
           onRemove={() => p.onVideoStartImageChange(null)}
         />
       ) : null}
+      {variant && p.videoEndImage && !variant.acceptsEndImage ? (
+        // The end picture is set under More options for a model that takes one, and stays when the model changes.
+        <p className="caution-text video-studio__end-left-out" role="note">
+          {t("advice.endLeftOut", { model: variant.name, defaultValue: "{model} cannot end a clip on a picture, so your end picture is left out." })}{" "}
+          <button type="button" className="secondary-button small-button" onClick={() => p.onVideoEndImageChange(null)}>
+            {t("advice.removeEndPicture", { defaultValue: "Remove the end picture" })}
+          </button>
+        </p>
+      ) : null}
 
       <div className="video-studio__tiles">
         <div className="preset-row" role="group" aria-label={t("sizePresets.aspect")}>

@@ -256,6 +256,9 @@ class RouteGateTests(unittest.TestCase):
                 with self.assertRaises(HTTPException) as none:
                     _checked_input_images(self._body(startImagePath=str(still)), {"name": "Wan 2.1", "repo": WAN_21})
                 self.assertIn("cannot start from an image", none.exception.detail)
+                # LTX-2.3 and LTX-2.5 start from a picture on an NVIDIA card too, as Kandinsky 6.0 Lite does.
+                self.assertNotIn("Apple Silicon", none.exception.detail)
+                self.assertIn("Kandinsky 6.0 Lite", none.exception.detail)
 
     def test_the_agent_bridge_lists_both_flags(self) -> None:
         source = (Path(__file__).resolve().parents[1] / "backend_service" / "mcp_bridge" / "models.py").read_text(encoding="utf-8")

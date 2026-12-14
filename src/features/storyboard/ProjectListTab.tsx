@@ -148,6 +148,8 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
       await deleteStoryboardProject(toDelete.id, toDelete.project.revision);
       setToDelete(null);
       await refresh();
+      // The card and its menu are gone: land on the list's search, or on the brief when no project is left.
+      requestAnimationFrame(() => (search.current ?? document.querySelector<HTMLElement>(".start-film__brief"))?.focus());
     } catch (err) {
       setToDelete(null);
       setProblem({

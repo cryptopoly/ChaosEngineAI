@@ -14,7 +14,7 @@ class StoryboardStagingTests(unittest.TestCase):
         self.assertTrue(every - core)
         self.assertTrue(all(n.startswith("storyboard_") for n in every - core))
         self.assertIn("generate_image", core)
-        self.assertEqual(len(every - core), 7)
+        self.assertEqual(len(every - core), 8)
 
 
 if __name__ == "__main__":

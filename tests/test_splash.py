@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import hashlib
 import io
+import os
+import signal
+import subprocess
+import sys
 import tarfile
+import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
+
+import psutil
 
 from backend_service.inference import _splash
 
@@ -208,6 +215,67 @@ class InstallTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(os.name == "posix", "process groups")
+class ProcessTests(unittest.TestCase):
+    """B1469: quitting the app left the Splash server and its engine running with the model in memory."""
+
+    # A server that starts an engine, prints its pid and waits, as Splash does.
+    SERVER = ("import subprocess, sys, time\n"
+              "engine = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+              "print(engine.pid, flush=True)\n"
+              "time.sleep(60)\n")
+
+    def setUp(self):
+        from backend_service.inference.splash_engine import SplashEngine
+
+        self.servers: list[subprocess.Popen] = []
+        real = subprocess.Popen
+
+        def popen(_command, **kwargs):
+            kwargs.update(stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            self.servers.append(real([sys.executable, "-c", self.SERVER], **kwargs))
+            return self.servers[-1]
+
+        with TemporaryDirectory() as tmp:
+            model = Path(tmp) / "Qwen4-35B-A3B-Q4_K_M.gguf"
+            model.write_bytes(b"x")
+            self.engine = SplashEngine(mock.Mock())
+            with mock.patch("backend_service.inference.splash_engine.subprocess.Popen", popen), \
+                    mock.patch.object(_splash, "find_release", return_value=Path(tmp)), \
+                    mock.patch.object(_splash, "device_check", return_value=None), \
+                    mock.patch.object(_splash, "find_local_draft", return_value=None), \
+                    mock.patch.object(_splash, "build_serve_command", return_value=["splash"]), \
+                    mock.patch.object(_splash, "data_dir", return_value=Path(tmp) / "data"), \
+                    mock.patch.object(SplashEngine, "_wait_for_server"):
+                self.engine.load_model(
+                    model_ref="lmstudio-community/Qwen4-35B-A3B-GGUF", model_name="Qwen4", canonical_repo=None,
+                    source="library", backend="splash", path=str(model), runtime_target=None, cache_strategy="native",
+                    cache_bits=0, fp16_layers=0, fused_attention=False, fit_model_in_memory=True, context_tokens=4096)
+        self.child = int(self.servers[0].stdout.readline())
+        self.addCleanup(self._stop)
+
+    def _stop(self):
+        for pid in (self.child, self.servers[0].pid):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        self.servers[0].wait(timeout=10)
+        self.servers[0].stdout.close()
+
+    def test_the_server_stays_in_the_backends_process_group(self):
+        # The app stops that group when it quits, and the backend stops it when the app is gone.
+        self.assertEqual(os.getpgid(self.servers[0].pid), os.getpgrp())
+        self.assertEqual(os.getpgid(self.child), os.getpgrp())
+
+    def test_unloading_stops_the_engine_the_server_started(self):
+        self.engine.unload_model()
+        deadline = time.monotonic() + 5
+        while psutil.pid_exists(self.child) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        self.assertFalse(psutil.pid_exists(self.child))
 
 
 def test_loaded_model_without_a_path_still_counts_its_weights(tmp_path):

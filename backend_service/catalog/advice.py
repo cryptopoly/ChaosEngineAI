@@ -6,8 +6,11 @@ prefer them (a pack that does not run on this computer is skipped). ``reason`` i
 ``source`` and ``checked`` say where the rank comes from and when it was read; ``thin`` marks a rank that rests
 on the maker's own figures or on an older release of the same model, with no independent comparison.
 
-A model that is not listed has no rank: it is never recommended, and it is never called worse either. A job with
-no ranks has no evidence good enough to rank on. ``helpers.model_advice`` turns the ranks into the pick for one
+A model that is not listed has no rank: it is never called worse, and it is recommended only when no ranked
+model runs on the computer but it can do the job (``unranked`` is the line a person then reads, marked thin).
+``fallback`` names another job whose ranks order those stand-ins first, with its own line: music without vocals
+falls back to the song models, which make it when the lyrics are left out. A job with no ranks has no evidence
+good enough to rank on. ``helpers.model_advice`` turns the ranks into the pick for one
 computer (the best that fits comfortably, and a faster one when the gap in time is large); no code names a model.
 
 Sources read on 2026-12-14. "Blind votes" are public arenas where people choose between two unlabelled results.
@@ -23,6 +26,9 @@ _AA_I2V = "Artificial Analysis image-to-video arena, open weights"
 _AA_T2V = "Artificial Analysis text-to-video arena, open weights"
 _AA_MUSIC = "Artificial Analysis music arena, instrumental"
 _CHECKED = "2026-12-14"
+
+# Said of a model picked only because nothing ranked runs on the computer.
+UNRANKED = "No ranking found for this model. It is the one that can do this on this computer."
 
 _QWEN_IMAGE_2_1 = ["Qwen/Qwen-Image-2.1-mflux-q8", "Qwen/Qwen-Image-2.1-mflux", "leejet/Qwen-Image-2.1-GGUF-q4k"]
 _FLUX_3_KLEIN = [
@@ -198,6 +204,11 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
     },
     "instrumental": {
         "kind": "music",
+        # ACE-Step 1.5 and ACE Music V1 Flash take an instrumental request (their rows list it under "makes").
+        "fallback": {
+            "job": "song",
+            "reason": "Makes music without vocals too. No ranking for that: it is the best song model that runs here.",
+        },
         "ranks": [
             {
                 "models": ["stabilityai/stable-audio-3-medium"],

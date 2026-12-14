@@ -6,6 +6,9 @@ marked ``tight``. A ``faster`` pick is added when a lower-ranked model that fits
 less. A model limited to some territories is never picked, and a licence that limits or forbids commercial use is
 named with the pick. Nothing here names a model: the ranks are data.
 
+When no ranked model runs here, a model that can do the job and runs is picked instead, marked ``thin`` with a
+line that says there is no ranking for it (``_stand_in``): a job has no pick only when nothing can do it.
+
 Rows are the catalogue payload dicts the screens already get (``fit``, ``availableLocally`` or ``installed``, the
 time figures), so the advice always agrees with the fit badge beside it.
 """
@@ -14,7 +17,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
-from backend_service.catalog.advice import ADVICE_JOBS
+from backend_service.catalog.advice import ADVICE_JOBS, UNRANKED
 
 FASTER_FACTOR = 3.0  # a faster pick must take at most a third of the best pick's time
 
@@ -80,6 +83,41 @@ def _usable(rows: dict[str, dict[str, Any]], rank: dict[str, Any], status: str, 
     return next((row for row in found if _installed(row)), found[0] if found else None)
 
 
+def _can(job: str, row: dict[str, Any]) -> bool:
+    """Whether a catalogue row can do the job at all, read from what the row says it takes and makes."""
+    takes = (row.get("pictureInput") or {}).get("use")
+    makes = row.get("makes") or []
+    return {
+        "pictures-look": takes == "look",
+        "clip-from-picture": takes == "start",
+        "song": "songs" in makes,
+        "instrumental": "instrumental" in makes,
+        "sound": "sfx" in makes,
+    }.get(job, True)
+
+
+def _stand_in(job: str, rows: dict[str, dict[str, Any]], installed_only: bool, hardware_kind: str | None) -> dict[str, Any] | None:
+    """The pick when no ranked model runs here: a row that can do the job and runs, in the order of the job's
+    ``fallback`` ranks first, then installed before not, a comfortable fit before a tight one, catalogue order."""
+    spec = ADVICE_JOBS[job]
+    able = [
+        row for row in rows.values()
+        if _can(job, row) and _status(row) in ("fits", "tight") and not row.get("territoryGate")
+        and (not installed_only or _installed(row))
+    ]
+    if not able:
+        return None
+    fallback = spec.get("fallback")
+    if fallback:
+        for status in ("fits", "tight"):
+            for rank in ADVICE_JOBS[fallback["job"]]["ranks"]:
+                row = _usable({str(r.get("id")): r for r in able}, rank, status, installed_only)
+                if row is not None:
+                    return _pick(row, {"reason": fallback["reason"], "thin": True}, job, "best", hardware_kind)
+    able.sort(key=lambda row: (not _installed(row), _status(row) != "fits"))  # stable: catalogue order within
+    return _pick(able[0], {"reason": UNRANKED, "thin": True}, job, "best", hardware_kind)
+
+
 def recommend(job: str, variants: Iterable[dict[str, Any]], *, installed_only: bool = False,
               hardware_kind: str | None = None) -> dict[str, Any]:
     """``{"best": pick or None, "faster": pick or None}`` for ``job`` among these catalogue rows.
@@ -97,7 +135,7 @@ def recommend(job: str, variants: Iterable[dict[str, Any]], *, installed_only: b
         if best_row is not None:
             break
     if best_row is None or best_index is None:
-        return {"best": None, "faster": None}
+        return {"best": _stand_in(job, rows, installed_only, hardware_kind), "faster": None}
     best = _pick(best_row, ranks[best_index], job, "best", hardware_kind)
     faster = None
     if best["seconds"]:

@@ -300,6 +300,11 @@ export function StudioPlanCard({ plan, onEditByChat, lead }: StudioPlanCardProps
       ? t("studioChat.plan.sent", { defaultValue: "Sent. Waiting for the model..." })
       : null;
 
+  // A lead's card says how long the whole step takes, from the items that have a time.
+  const times = plan.items.map((item) => item.estimatedSeconds).filter((n): n is number => typeof n === "number" && n > 0);
+  const timed = times.length;
+  const totalTime = timed > 0 ? formatSeconds(times.reduce((sum, n) => sum + n, 0)) : null;
+
   const memory = plan.memory;
   const free = typeof memory?.freeGb === "number" ? memory.freeGb.toFixed(0) : null;
   const gpuFree = typeof memory?.gpuFreeGb === "number" ? memory.gpuFreeGb.toFixed(0) : null;
@@ -316,7 +321,7 @@ export function StudioPlanCard({ plan, onEditByChat, lead }: StudioPlanCardProps
     : t("studioChat.plan.memoryFree", { gb: free, defaultValue: "About {gb} GB free." });
 
   return (
-    <section className="studio-plan-card" aria-label={t("studioChat.plan.title", { defaultValue: "Plan to approve" })}>
+    <section className={`studio-plan-card${lead ? " studio-plan-card--lead" : ""}`} aria-label={t("studioChat.plan.title", { defaultValue: "Plan to approve" })}>
       <header className="studio-plan-card__header">
         <strong ref={headingRef} tabIndex={-1}>{t("studioChat.plan.title", { defaultValue: "Plan to approve" })}</strong>
         <small>
@@ -369,6 +374,13 @@ export function StudioPlanCard({ plan, onEditByChat, lead }: StudioPlanCardProps
           );
         })}
       </ol>
+      {lead && totalTime ? (
+        <p className="studio-plan-card__total">
+          {timed < plan.items.length
+            ? t("studioChat.plan.totalSome", { time: totalTime, defaultValue: "About {time} for the ones with a time. The others have none yet." })
+            : t("studioChat.plan.totalAll", { time: totalTime, defaultValue: "About {time} in all." })}
+        </p>
+      ) : null}
       {memoryLine ? (
         <p className={`studio-plan-card__memory studio-plan-card__memory--${memory?.level ?? "ok"}`} role={memory?.level === "risky" ? "alert" : undefined}>
           {memoryLine}
@@ -381,18 +393,20 @@ export function StudioPlanCard({ plan, onEditByChat, lead }: StudioPlanCardProps
             <button type="button" className="primary-button" disabled={sending} onClick={() => void choose({ type: "approveAll" })}>
               {t("studioChat.plan.approveStep", { defaultValue: "Approve this step" })}
             </button>
-            <button type="button" className="secondary-button" disabled={sending} onClick={() => void choose({ type: "approveAll" }, true)}>
-              {t("studioChat.plan.approveCarryOn", { defaultValue: "Approve and carry on without asking" })}
-            </button>
+            <span className="studio-plan-card__carry">
+              <button type="button" className="secondary-button" disabled={sending} onClick={() => void choose({ type: "approveAll" }, true)}>
+                {t("studioChat.plan.approveCarryOn", { defaultValue: "Approve and carry on without asking" })}
+              </button>
+              <label className="studio-plan-card__hours">
+                {t("studioChat.plan.carryHoursShort", { defaultValue: "Hours" })}
+                <input type="number" className="text-input" min={1} max={KEEP_GOING_MAX_HOURS} value={hours} disabled={sending}
+                  onChange={(e) => setHours(Number(e.target.value))} />
+              </label>
+            </span>
             <button type="button" className="secondary-button" disabled={sending} onClick={() => void choose({ type: "deny" })}>
               {t("studioChat.plan.decline", { defaultValue: "Decline" })}
             </button>
           </div>
-          <label className="studio-plan-card__hours">
-            {t("studioChat.plan.carryHours", { defaultValue: "Carry on for up to this many hours:" })}
-            <input type="number" className="text-input" min={1} max={KEEP_GOING_MAX_HOURS} value={hours} disabled={sending}
-              onChange={(e) => setHours(Number(e.target.value))} />
-          </label>
           <small className="studio-plan-card__carry-note">
             {t("studioChat.plan.carryNote", {
               defaultValue: "It stops by itself when the film is done, when it needs you, or when the time runs out.",

@@ -3606,7 +3606,6 @@
     "thread": {
       "needsYou": "The lead needs you",
       "steps": "{n, plural, one {# step} other {# steps}} · Details",
-      "carried": "Carried on ({n} of {cap})",
       "you": "You"
     },
     "shots": {
@@ -3623,11 +3622,10 @@
     },
     "paused": {
       "restart": "The app closed while the lead was working. Everything made so far is saved.",
-      "reason": "The lead paused: {reason}",
-      "carryStep": "Carry on, I approve each step",
       "carryAuto": "Carry on without asking",
-      "hours": "Without asking, for up to this many hours:",
-      "fresh": "Start a fresh lead thread"
+      "fresh": "Start a fresh lead thread",
+      "hoursLabel": "Hours",
+      "carryNote": "Carry on asks before each render. Without asking, it works for the hours you give and stops when it needs you."
     },
     "ready": {
       "lead": {
@@ -3674,15 +3672,21 @@
     },
     "setup": {
       "brief": "Your brief",
-      "noBrief": "No brief is saved. The lead goes on from the film as it is: it makes what is missing.",
+      "noBrief": "Without a brief the lead goes on from the film as it is: it makes what is missing.",
       "size": "Film size",
-      "sizeNote": "The fit counts the memory the lead gives back while a render runs. Shape, frame rate and models are in Film setup.",
+      "sizeNote": "Fits, Tight and Will not fit say what this computer can make with the film's clips model. Shape, frame rate and models are in Film setup.",
       "before": "Before we start",
       "checking": "Checking the models…",
-      "fixFirst": "Fix the lines marked above first",
+      "fixFirst": "Start is off until the lines marked above are fixed.",
       "again": "Start the lead again",
       "start": "Start the lead",
-      "byHand": "Work by hand instead"
+      "byHand": "Work by hand instead",
+      "checkingFirst": "Start is off while the models are checked.",
+      "tell": "Tell the lead what this film is",
+      "briefPlaceholder": "What happens, who is in it, how it should look and sound, how long.",
+      "saveBrief": "Save the brief",
+      "cancelBrief": "Cancel",
+      "editBrief": "Edit the brief"
     },
     "status": {
       "setup": "Waiting for you to check the setup.",
@@ -3694,7 +3698,6 @@
       "thinking": "Working out the next step…",
       "question": "Has a question for you.",
       "finished": "The film is finished.",
-      "paused": "Paused: {reason}",
       "review": "Review",
       "answer": "Answer",
       "carryOn": "Carry on",
@@ -3702,6 +3705,49 @@
       "carrying": "Carrying on without asking · {hours} h {minutes} min left.",
       "stop": "Stop"
     },
-    "name": "Lead"
+    "name": "Lead",
+    "pause": {
+      "short": {
+        "other": "Paused.",
+        "size": "Paused: {size} does not fit.",
+        "reload": "Paused: the chat model did not load again.",
+        "full": "Paused: the conversation is full.",
+        "stopped": "Paused: you stopped it.",
+        "message": "Paused to read your message.",
+        "restart": "Paused: the app was closed.",
+        "time": "Paused: the time you allowed ran out.",
+        "declined": "Paused: you declined the plan.",
+        "unanswered": "Paused: a plan was not answered.",
+        "long": "Paused: it has worked for a long while.",
+        "stuck": "Paused: the lead is stuck.",
+        "owner": "Paused: it needs your decision.",
+        "stalled": "Paused: a render stopped moving.",
+        "failed": "Paused: the chat model failed.",
+        "reloaded": "Paused: the chat model is loaded again."
+      },
+      "fix": {
+        "useSize": "Use {size}",
+        "reload": "Load the model again"
+      },
+      "details": "Details",
+      "full": {
+        "size": "{model} cannot make {size} clips on this computer, so the lead stopped.",
+        "sizePlain": "{size} clips do not fit on this computer, so the lead stopped.",
+        "reload": "The chat model could not be loaded again after the render. Everything made so far is saved.",
+        "reloaded": "The chat model is loaded again. The lead can carry on.",
+        "full": "This conversation is full. The film is saved, and a fresh thread goes on from it.",
+        "stopped": "You stopped the lead. Everything made so far is saved.",
+        "message": "The lead paused to read your message.",
+        "time": "The time you allowed has run out.",
+        "declined": "You declined the plan. Tell the lead what to change, or carry on.",
+        "unanswered": "A plan waited for your answer, so nothing was made.",
+        "long": "The lead has worked for a long while without finishing. Look at the film, then carry on.",
+        "stuck": "The lead is stuck: it kept trying the same thing and nothing changed. Tell it what to do differently, or carry on.",
+        "owner": "The lead wanted to change the film's size or models. Those are yours: change them in Film setup, or tell the lead to go on as it is.",
+        "stalled": "A render made no progress for {minutes} minutes, so the lead stopped.",
+        "failed": "The chat model failed to answer. Everything made so far is saved.",
+        "other": "The lead paused. Everything made so far is saved."
+      }
+    }
   }
 }

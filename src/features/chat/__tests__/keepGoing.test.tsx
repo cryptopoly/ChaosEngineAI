@@ -57,7 +57,7 @@ describe("keep going helpers", () => {
   it("clamps the grant hours", () => {
     expect(clampHours(48)).toBe(12);
     expect(clampHours(0)).toBe(1);
-    expect(clampHours(Number.NaN)).toBe(6);
+    expect(clampHours(Number.NaN)).toBe(2);
   });
 
   it("formats the grant's time left", () => {

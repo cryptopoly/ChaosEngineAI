@@ -23,9 +23,11 @@ export interface StagePanelProps {
   onTab: (tab: ProjectTabId) => void;
   /** The tab on screen: a button that would only open it again is not shown. */
   currentTab?: ProjectTabId;
+  /** The sentence alone: on Overview the lead's Start is the one bright button until the lead starts (D0230). */
+  noButton?: boolean;
 }
 
-export function StagePanel({ shown, guide, project, story, onTab, currentTab }: StagePanelProps) {
+export function StagePanel({ shown, guide, project, story, onTab, currentTab, noButton }: StagePanelProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
@@ -81,8 +83,8 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab }: 
         {" · "}
         {shown.stage.message}
       </p>
-      {noModel ? <p className="muted-text stage-rail__note" role="note">{noModel}</p> : null}
-      {action && !opensOpenTab ? (
+      {noModel && !noButton ? <p className="muted-text stage-rail__note" role="note">{noModel}</p> : null}
+      {action && !opensOpenTab && !noButton ? (
         <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>

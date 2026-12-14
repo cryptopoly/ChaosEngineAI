@@ -22,6 +22,7 @@ import { VariantPickerButton } from "./VariantPickerButton";
 import { KeepGoingEyebrow } from "./ChatKeepGoing";
 import { nudgeBody } from "./keepGoing";
 import { oldStudioThread, openAppTab } from "./studioChat";
+import { firstOwnMessage, suggestBrief } from "../storyboard/lead/briefSuggestion";
 import { openProjectAt } from "../storyboard/projectRoute";
 import {
   hasDecodeSpeed,
@@ -151,7 +152,12 @@ export function ChatThread({
             })}
           </p>
           <button type="button" className="secondary-button"
-            onClick={() => { openProjectAt(oldStudio.projectId, "overview"); openAppTab("storyboard"); }}>
+            onClick={() => {
+              // The chat's first message was the brief: offered on Overview if the project has none.
+              suggestBrief(oldStudio.projectId, firstOwnMessage(activeChat?.messages));
+              openProjectAt(oldStudio.projectId, "overview");
+              openAppTab("storyboard");
+            }}>
             {oldStudio.projectId
               ? t("studioChat.moved.openProject", { defaultValue: "Open its project" })
               : t("studioChat.moved.openProjects", { defaultValue: "Open Projects" })}

@@ -4,14 +4,15 @@
  */
 import { useTranslation } from "react-i18next";
 import type { KeepGoingRun } from "../../../types";
-import { stopReason } from "../../chat/ChatKeepGoing";
 import { formatTimeLeft } from "../../chat/keepGoing";
+import type { LeadPause } from "./leadPause";
+import { pauseShort, sizeName, type PauseFacts } from "./leadPauseText";
 import { minutesLeft, type LeadStatus } from "./leadStatus";
 
 type T = ReturnType<typeof useTranslation>["t"];
 
 /** The sentence after "Lead ·". */
-export function leadSentence(t: T, tChat: T, status: LeadStatus, run: KeepGoingRun | null): string {
+export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, facts: PauseFacts): string {
   switch (status.state) {
     case "setup":
       return t("lead.status.setup", { defaultValue: "Waiting for you to check the setup." });
@@ -37,7 +38,7 @@ export function leadSentence(t: T, tChat: T, status: LeadStatus, run: KeepGoingR
       return t("lead.status.finished", { defaultValue: "The film is finished." });
     case "paused":
     case "blocked":
-      return t("lead.status.paused", { defaultValue: "Paused: {reason}", reason: run ? stopReason(tChat, run) : "" });
+      return pause ? pauseShort(t, pause, facts) : t("lead.pause.short.other", { defaultValue: "Paused." });
     default:
       return "";
   }
@@ -46,17 +47,22 @@ export function leadSentence(t: T, tChat: T, status: LeadStatus, run: KeepGoingR
 export interface LeadStatusLineProps {
   status: LeadStatus;
   run: KeepGoingRun | null;
+  /** Why the lead is paused and what solves it. */
+  pause: LeadPause | null;
+  facts: PauseFacts;
   busy: boolean;
   /** True on the Overview tab, where the lead column itself has the answer box and the approval choice. */
   onOverview: boolean;
   onStop: () => void;
   onOpenLead: () => void;
   onExport: () => void;
+  /** A pause's own fix, done from the line: the size that fits, the chat model loaded again. */
+  onUseSize: (resolution: string) => void;
+  onReload: () => void;
 }
 
-export function LeadStatusLine({ status, run, busy, onOverview, onStop, onOpenLead, onExport }: LeadStatusLineProps) {
+export function LeadStatusLine({ status, run, pause, facts, busy, onOverview, onStop, onOpenLead, onExport, onUseSize, onReload }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
-  const { t: tChat } = useTranslation("chat");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
   const stoppable = status.active || status.state === "thinking" || status.state === "rendering";
   let button: { label: string; onClick: () => void; primary: boolean } | null = null;
@@ -65,7 +71,15 @@ export function LeadStatusLine({ status, run, busy, onOverview, onStop, onOpenLe
   } else if (status.state === "question") {
     button = { label: t("lead.status.answer", { defaultValue: "Answer" }), onClick: onOpenLead, primary: true };
   } else if (status.state === "paused" || status.state === "blocked") {
-    button = { label: t("lead.status.carryOn", { defaultValue: "Carry on" }), onClick: onOpenLead, primary: true };
+    // The one button that solves the pause; the lead column has the same one, so on Overview the line has none.
+    const fitsAt = pause?.fix === "useSize" ? pause.fitsAt ?? null : null;
+    button = fitsAt
+      ? { label: t("lead.pause.fix.useSize", { defaultValue: "Use {size}", size: sizeName(fitsAt) }), onClick: () => onUseSize(fitsAt), primary: true }
+      : pause?.fix === "reload"
+        ? { label: t("lead.pause.fix.reload", { defaultValue: "Load the model again" }), onClick: onReload, primary: true }
+        : pause?.fix === "fresh"
+          ? { label: t("lead.paused.fresh", { defaultValue: "Start a fresh lead thread" }), onClick: onOpenLead, primary: true }
+          : { label: t("lead.status.carryOn", { defaultValue: "Carry on" }), onClick: onOpenLead, primary: true };
   } else if (status.state === "finished") {
     button = { label: t("lead.status.export", { defaultValue: "Export" }), onClick: onExport, primary: true };
   }
@@ -74,7 +88,7 @@ export function LeadStatusLine({ status, run, busy, onOverview, onStop, onOpenLe
       <p className="stage-rail__message">
         <strong>{t("lead.name", { defaultValue: "Lead" })}</strong>
         {" · "}
-        {leadSentence(t, tChat, status, run)}
+        {leadSentence(t, status, pause, facts)}
         {left && status.active ? (
           <span className="lead-status__grant">
             {" "}
@@ -87,8 +101,8 @@ export function LeadStatusLine({ status, run, busy, onOverview, onStop, onOpenLe
         ) : null}
       </p>
       <span className="lead-status__buttons">
-        {button && !(onOverview && button.onClick === onOpenLead) ? (
-          <button type="button" className="primary-button stage-rail__button" onClick={button.onClick}>{button.label}</button>
+        {button && !(onOverview && status.state !== "finished") ? (
+          <button type="button" className="primary-button stage-rail__button" disabled={busy} onClick={button.onClick}>{button.label}</button>
         ) : null}
         {stoppable ? (
           <button type="button" className="secondary-button stage-rail__button" disabled={busy} onClick={onStop}>

@@ -30,7 +30,7 @@ function render(p: StoryboardProject) {
   const ok = async () => true;
   const lead: UseLeadResult = { lead: null, messages: [], busy: false, error: null, start: ok, stop: ok, send: ok, grant: ok, fresh: ok, clearError: () => undefined };
   return renderToStaticMarkup(
-    <OverviewTab story={story} project={p} timeline={timeline} deps={deps} onTab={vi.fn()} onOpenShot={vi.fn()} lead={lead} leadStatus={leadStatus(null, p.shots.length > 0)} />,
+    <OverviewTab story={story} project={p} timeline={timeline} deps={deps} onTab={vi.fn()} onOpenShot={vi.fn()} lead={lead} leadStatus={leadStatus(null, p.shots.length > 0)} byHand={false} onByHand={vi.fn()} ready={null} pause={null} onUseSize={vi.fn()} onReload={vi.fn()} />,
   );
 }
 

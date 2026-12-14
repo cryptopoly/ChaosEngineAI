@@ -10,20 +10,19 @@ import { proposeStoryboardPlan } from "../../../api/storyboardPlan";
 import type { LeadReady } from "../../../api/storyboardLead";
 import { RichMarkdown } from "../../../components/RichMarkdown";
 import type { ChatMessage, StoryboardProject } from "../../../types";
-import { stopReason } from "../../chat/ChatKeepGoing";
 import { DetachedTurnBubble, ToolCallList } from "../../chat/DetachedTurnBubble";
-import { KEEP_GOING_DEFAULT_HOURS, KEEP_GOING_MAX_HOURS, clampHours, nudgeBody } from "../../chat/keepGoing";
+import { KEEP_GOING_DEFAULT_HOURS } from "../../chat/keepGoing";
 import { StudioPlanCard } from "../../chat/StudioPlanCard";
 import { plannedShotFromProposal } from "../castLock";
-import { formatPatch } from "../formatLogic";
 import { planOf } from "../planLogic";
 import { PlanProposal } from "../PlanProposal";
 import type { PlanChatDeps } from "../PlanTab";
 import type { ProjectAppTab } from "../ProjectShell";
-import type { ProjectTabId } from "../projectRoute";
 import { failureOf, useElapsed } from "../usePlan";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { leadStarted } from "./leadGate";
+import { LeadPaused } from "./LeadPaused";
+import type { LeadPause } from "./leadPause";
 import { LeadSetup } from "./LeadSetup";
 import { QUIET_TOOLS, leadRows, type LeadStatus } from "./leadStatus";
 import type { UseLeadResult } from "./useLead";
@@ -35,15 +34,23 @@ export interface LeadPanelProps {
   lead: UseLeadResult;
   status: LeadStatus;
   ready: LeadReady | null;
+  /** Why the lead is paused, and what solves it; null while it is not. */
+  pause: LeadPause | null;
+  /** The pause's own fixes: a size that fits, and the chat model loaded again. */
+  onUseSize: (resolution: string) => void;
+  onReload: () => void;
   chat: PlanChatDeps;
-  onTab: (tab: ProjectTabId) => void;
   onOpenAppTab?: (tab: ProjectAppTab) => void;
+  /** The owner chose to work by hand; "Work by hand instead" goes to where a shot is added by hand. */
+  byHand: boolean;
+  onByHand: () => void;
 }
 
 function LeadReply({ message, question }: { message: ChatMessage; question: boolean }) {
   const { t } = useTranslation("studio");
   const calls = message.toolCalls ?? [];
-  const quiet = calls.filter((call) => QUIET_TOOLS.has(call.name) && !/^Error:/.test(call.result ?? ""));
+  // Reading and bookkeeping calls fold into one closed line, refused ones too: their text is written for the model.
+  const quiet = calls.filter((call) => QUIET_TOOLS.has(call.name));
   const shown = calls.filter((call) => !quiet.includes(call));
   return (
     <li className={`lead-thread__row lead-thread__row--lead${question ? " lead-thread__row--question" : ""}`}>
@@ -65,14 +72,12 @@ function LeadReply({ message, question }: { message: ChatMessage; question: bool
   );
 }
 
-export function LeadPanel({ project, story, lead, status, ready, chat, onTab, onOpenAppTab }: LeadPanelProps) {
+export function LeadPanel({ project, story, lead, status, ready, pause, onUseSize, onReload, chat, onOpenAppTab, byHand, onByHand }: LeadPanelProps) {
   const { t } = useTranslation("studio");
-  const { t: tChat } = useTranslation("chat");
   const [text, setText] = useState("");
   const [hours, setHours] = useState(KEEP_GOING_DEFAULT_HOURS);
   const [writing, setWriting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [byHand, setByHand] = useState(false);
   const elapsed = useElapsed(writing);
   const end = useRef<HTMLLIElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -84,7 +89,8 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
   const proposalKey = JSON.stringify(project.proposal ?? null);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const proposal = useMemo(() => project.proposal ?? null, [proposalKey]);
-  const rows = leadRows(lead.messages, status.state === "question");
+  // The app's own steps are written for the model: they are not part of what the owner reads.
+  const rows = leadRows(lead.messages, status.state === "question").filter((row) => row.kind !== "step");
   const rowCount = rows.length;
   const partial = snapshot?.turn.partial?.text.length ?? 0;
 
@@ -94,6 +100,11 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
   useEffect(() => {
     if (status.state === "question") box.current?.focus();
   }, [status.state]);
+  // Arriving from Start on the list leaves focus on the page: put it on the lead, so Tab goes on from here.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!document.activeElement || document.activeElement === document.body) heading.current?.focus({ preventScroll: true });
+  }, []);
 
   async function writeShots() {
     setWriting(true);
@@ -128,10 +139,9 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
   }
 
   const resting = status.state === "rendering" && status.resting;
-  const canCarryOn = status.state === "paused";
   const header = (
     <header className="lead-panel__header">
-      <h3>{t("lead.title", { defaultValue: "Project lead" })}</h3>
+      <h3 ref={heading} tabIndex={-1}>{t("lead.title", { defaultValue: "Project lead" })}</h3>
       {chat.loadedChatModel ? <span className="muted-text">{chat.loadedChatModel}</span> : null}
     </header>
   );
@@ -159,10 +169,11 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
             ) : null}
             <LeadSetup project={project} ready={ready} chat={chat} busy={lead.busy || story.busy} again={false}
               onStart={start}
-              onByHand={() => { setByHand(true); onTab("plan"); }}
+              onByHand={onByHand}
               onOpenAppTab={onOpenAppTab}
-              onUseSize={(resolution) => void story.op("edit_project", formatPatch(project.defaults, { resolution: resolution as never }))}
-              onUseImageModel={(id) => void story.op("edit_project", { defaults: { imageModel: id, finalImageModel: id } })} />
+              onUseSize={onUseSize}
+              onUseImageModel={(id) => void story.op("edit_project", { defaults: { imageModel: id, finalImageModel: id } })}
+              onSaveBrief={(brief) => story.op("set_plan", { brief })} />
           </>
         )}
         {problem ? (
@@ -185,19 +196,6 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
         {rows.map((row) =>
           row.kind === "lead" ? (
             <LeadReply key={row.index} message={row.message} question={row.question} />
-          ) : row.kind === "step" ? (
-            <li key={row.index} className="lead-thread__row lead-thread__row--step">
-              <details>
-                <summary>
-                  {t("lead.thread.carried", {
-                    defaultValue: "Carried on ({n} of {cap})",
-                    n: row.message.keepGoing?.nudge ?? "?",
-                    cap: row.message.keepGoing?.cap ?? "?",
-                  })}
-                </summary>
-                <p className="message-text">{nudgeBody(row.message.text)}</p>
-              </details>
-            </li>
           ) : (
             <li key={row.index} className="lead-thread__row lead-thread__row--owner">
               <span className="eyebrow">{t("lead.thread.you", { defaultValue: "You" })}</span>
@@ -246,34 +244,10 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
         </section>
       ) : null}
 
-      {status.state === "paused" || status.state === "blocked" ? (
-        <div className="lead-panel__paused" role="status">
-          <p>
-            {run?.stopCode === "app_restart"
-              ? t("lead.paused.restart", { defaultValue: "The app closed while the lead was working. Everything made so far is saved." })
-              : t("lead.paused.reason", { defaultValue: "The lead paused: {reason}", reason: run ? stopReason(tChat, run) : "" })}
-          </p>
-          {canCarryOn ? (
-            <>
-              <div className="lead-panel__carry">
-                <button type="button" className="primary-button" disabled={lead.busy} onClick={() => void lead.start("manual", hours)}>
-                  {t("lead.paused.carryStep", { defaultValue: "Carry on, I approve each step" })}
-                </button>
-                <button type="button" className="secondary-button" disabled={lead.busy} onClick={() => void lead.start("auto", clampHours(hours))}>
-                  {t("lead.paused.carryAuto", { defaultValue: "Carry on without asking" })}
-                </button>
-              </div>
-              <label className="lead-panel__hours">
-                {t("lead.paused.hours", { defaultValue: "Without asking, for up to this many hours:" })}
-                <input type="number" className="text-input" min={1} max={KEEP_GOING_MAX_HOURS} value={hours} onChange={(e) => setHours(Number(e.target.value))} />
-              </label>
-            </>
-          ) : (
-            <button type="button" className="primary-button" disabled={lead.busy} onClick={() => void lead.fresh()}>
-              {t("lead.paused.fresh", { defaultValue: "Start a fresh lead thread" })}
-            </button>
-          )}
-        </div>
+      {(status.state === "paused" || status.state === "blocked") && pause ? (
+        <LeadPaused pause={pause} facts={{ size: project.defaults.resolution, minutes: run?.stallMinutes }} busy={lead.busy || story.busy}
+          hours={hours} onHours={setHours} onUseSize={onUseSize} onReload={onReload}
+          onCarryOn={(grant, h) => void lead.start(grant, h)} onFresh={() => void lead.fresh()} />
       ) : null}
 
       {lead.error ? <p className="callout error" role="alert">{lead.error}</p> : null}

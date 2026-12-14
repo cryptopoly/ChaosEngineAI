@@ -13,13 +13,17 @@ import { BoardTab } from "./board/BoardTab";
 import { CastTab } from "./CastTab";
 import { EditorTab } from "./editor/EditorTab";
 import { ExportTab } from "./ExportTab";
-import type { VideoFitSource } from "./formatLogic";
+import { formatPatch, type VideoFitSource } from "./formatLogic";
 import { MixerTab } from "./mixer/MixerTab";
 import { navItemId, navItems, selectedNavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
 import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
 import { AskLeadCard } from "./lead/AskLeadCard";
+import { isByHand, markByHand, stageButtonHidden } from "./lead/byHand";
+import { leadStarted } from "./lead/leadGate";
+import { leadPause } from "./lead/leadPause";
+import { useLeadReady } from "./lead/useLeadReady";
 import { LeadStatusLine } from "./lead/LeadStatusLine";
 import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
@@ -101,7 +105,28 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   // The project lead (D0230): followed here, so its status line and Stop are on every tab.
   const lead = useLead(projectId, backendOnline && !story.notFound, () => void story.reload());
   const leadState = leadStatus(lead.lead, (project?.shots.length ?? 0) > 0);
-  const leadCard = <AskLeadCard lead={lead} status={leadState} onOpenLead={() => onTab("overview")} />;
+  // The owner chose to make this film by hand: the stage line's own button shows on Overview again.
+  const [byHand, setByHand] = useState(() => isByHand(projectId));
+  const workByHand = () => {
+    markByHand(projectId);
+    setByHand(true);
+    onTab("storyboard");  // Drafts: where a shot is added by hand
+  };
+  // The ready check (the models and what fits), read again when the format, a model or the chat model changes.
+  const d = project?.defaults;
+  const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}` : "";
+  const ready = useLeadReady(projectId, readyKey, Boolean(project) && !editorProject);
+  const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel));
+  const pauseFacts = { size: d?.resolution ?? "720p", minutes: lead.lead?.run?.stallMinutes };
+  const useSize = (resolution: string) => {
+    if (project) void story.op("edit_project", formatPatch(project.defaults, { resolution: resolution as never }));
+  };
+  const reloadChatModel = () => {
+    const chat = deps.chat;
+    const model = chat?.chatModels?.find((m) => m.key === chat.preferredChatModel) ?? chat?.chatModels?.[0];
+    if (model) void chat?.onLoadChatModel?.(model.key);
+  };
+  const leadCard = <AskLeadCard lead={lead} status={leadState} pause={pause} facts={pauseFacts} onOpenLead={() => onTab("overview")} />;
   const loadedName = project?.name ?? null;
   useEffect(() => {
     if (loadedName) setProjectName(projectId, loadedName);
@@ -162,7 +187,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             <p>{story.error}</p>
           </div>
         ) : null}
-        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} lead={lead} leadStatus={leadState} /> : null}
+        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} lead={lead} leadStatus={leadState} byHand={byHand} onByHand={workByHand} ready={ready} pause={pause} onUseSize={useSize} onReload={reloadChatModel} /> : null}
         {tab === "plan" ? <PlanTab story={story} project={project} imageGallery={deps.imageGallery} chat={deps.chat ?? {}} onTab={onTab} onOpenShot={openShot} leadCard={leadCard} /> : null}
         {tab === "cast" ? <CastTab story={story} project={project} imageGallery={deps.imageGallery} /> : null}
         {tab === "storyboard" ? (
@@ -244,10 +269,12 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             stagePanel={
               // Before the lead has started, the stage's own next step stays: the film can be made by hand.
               project && leadState.state !== "idle" && leadState.state !== "setup" && !editorProject ? (
-                <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} busy={lead.busy} onOverview={tab === "overview"}
-                  onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")} onExport={() => onTab("export")} />
+                <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
+                  onOverview={tab === "overview"} onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")}
+                  onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} />
               ) : shown && project && guide ? (
-                <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab} />
+                <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab}
+                  noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand })} />
               ) : null
             }
           />

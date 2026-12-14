@@ -530,8 +530,10 @@
       "approveStep": "Approve this step",
       "approveCarryOn": "Approve and carry on without asking",
       "decline": "Decline",
-      "carryHours": "Carry on for up to this many hours:",
-      "carryNote": "It stops by itself when the film is done, when it needs you, or when the time runs out."
+      "carryNote": "It stops by itself when the film is done, when it needs you, or when the time runs out.",
+      "totalSome": "About {time} for the ones with a time. The others have none yet.",
+      "totalAll": "About {time} in all.",
+      "carryHoursShort": "Hours"
     },
     "job": {
       "declined": "Declined. Nothing was made.",

@@ -6,23 +6,26 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { leadStarted } from "./leadGate";
 import { leadSentence } from "./LeadStatusLine";
+import type { LeadPause } from "./leadPause";
+import type { PauseFacts } from "./leadPauseText";
 import { lastLeadLine, type LeadStatus } from "./leadStatus";
 import type { UseLeadResult } from "./useLead";
 
 export interface AskLeadCardProps {
   lead: UseLeadResult;
   status: LeadStatus;
+  pause: LeadPause | null;
+  facts: PauseFacts;
   onOpenLead: () => void;
 }
 
-export function AskLeadCard({ lead, status, onOpenLead }: AskLeadCardProps) {
+export function AskLeadCard({ lead, status, pause, facts, onOpenLead }: AskLeadCardProps) {
   const { t } = useTranslation("studio");
-  const { t: tChat } = useTranslation("chat");
   const [text, setText] = useState("");
   const last = lastLeadLine(lead.messages);
   const sentence = status.state === "idle"
     ? t("lead.card.idle", { defaultValue: "The lead is idle." })
-    : leadSentence(t, tChat, status, lead.lead?.run ?? null);
+    : leadSentence(t, status, pause, facts);
   const resting = status.state === "rendering" && status.resting;
   // No lead yet: there is nobody to ask. The setup and Start are on Overview.
   const started = leadStarted(lead.lead);

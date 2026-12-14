@@ -9,7 +9,8 @@ import type { StoryboardProject, StoryboardQuality, StoryboardTimeline } from ".
 import { LeadPanel } from "./lead/LeadPanel";
 import type { LeadStatus } from "./lead/leadStatus";
 import type { UseLeadResult } from "./lead/useLead";
-import { useLeadReady } from "./lead/useLeadReady";
+import type { LeadReady } from "../../api/storyboardLead";
+import type { LeadPause } from "./lead/leadPause";
 import { clipCount, recentActivity, stillOnlyCount, type ActivityLine } from "./overviewLogic";
 import { ProjectDefaultsPanel } from "./ProjectDefaultsPanel";
 import { ProjectImage } from "./ProjectMedia";
@@ -35,14 +36,18 @@ export interface OverviewTabProps {
   /** The project lead (D0230): its column on the left, the film on the right. */
   lead: UseLeadResult;
   leadStatus: LeadStatus;
+  /** The owner works by hand: the lead column says the lead is idle. */
+  byHand: boolean;
+  onByHand: () => void;
+  /** The ready check (the shell reads it, for the status line too), and the lead's pause with its fixes. */
+  ready: LeadReady | null;
+  pause: LeadPause | null;
+  onUseSize: (resolution: string) => void;
+  onReload: () => void;
 }
 
-export function OverviewTab({ story, project, timeline, deps, render, onTab, onOpenShot, settingsRequest, quality, lead, leadStatus }: OverviewTabProps) {
+export function OverviewTab({ story, project, timeline, deps, render, onTab, onOpenShot, settingsRequest, quality, lead, leadStatus, byHand, onByHand, ready, pause, onUseSize, onReload }: OverviewTabProps) {
   const { t, i18n } = useTranslation("studio");
-  const d = project.defaults;
-  // The ready check is read again when the format, a model or the chat model changes.
-  const readyKey = `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}`;
-  const ready = useLeadReady(project.id, readyKey, true);
   const levels = ready ? Object.fromEntries(Object.entries(ready.resolutions).map(([key, fit]) => [key, fit.level])) : undefined;
   const shots = project.shots;
   const activity = recentActivity(project);
@@ -63,8 +68,8 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
 
   return (
     <div className="overview-tab overview-tab--lead">
-      <LeadPanel project={project} story={story} lead={lead} status={leadStatus} ready={ready} chat={deps.chat ?? {}}
-        onTab={onTab} onOpenAppTab={deps.onOpenAppTab} />
+      <LeadPanel project={project} story={story} lead={lead} status={leadStatus} ready={ready} pause={pause} onUseSize={onUseSize} onReload={onReload} chat={deps.chat ?? {}}
+        onOpenAppTab={deps.onOpenAppTab} byHand={byHand} onByHand={onByHand} />
       <div className="overview-tab__film">
       {shots.length > 0 ? (
         <>

@@ -4,6 +4,13 @@ import type { StoryboardProject, StoryboardShot } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
+// Counted, so a hook that runs only after an early return shows: every render must make the same calls.
+const leadHoldCalls = vi.hoisted(() => ({ n: 0 }));
+vi.mock("../lead/LeadHold", async (original) => {
+  const real = await original<typeof import("../lead/LeadHold")>();
+  return { ...real, useLeadHold: () => { leadHoldCalls.n += 1; return real.useLeadHold(); } };
+});
+
 import { BrandKitPanel } from "../BrandKitPanel";
 import { PlanModelBar } from "../PlanModelBar";
 import { PlanProposal } from "../PlanProposal";
@@ -64,6 +71,15 @@ describe("Plan tab parts (S8)", () => {
     expect(none).toContain("No chat model is installed yet.");
     const checking = renderToStaticMarkup(<PlanModelBar chatModel={null} known={false} choices={[]} loading={false} />);
     expect(checking).toContain("Checking the chat model");
+  });
+
+  it("calls the same hooks while the chat model is being checked as after (the Board and Shots open on that render)", () => {
+    const calls = (known: boolean) => {
+      leadHoldCalls.n = 0;
+      renderToStaticMarkup(<PlanModelBar chatModel={null} known={known} choices={[]} loading={false} />);
+      return leadHoldCalls.n;
+    };
+    expect(calls(false)).toBe(calls(true));
   });
 
   it("names the loaded model and whether it reads pictures", () => {

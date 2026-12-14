@@ -30,6 +30,7 @@ export function PlanModelBar({ chatModel, known, choices, preferredKey, loading,
   useEffect(() => {
     if (!choices.some((c) => c.key === pick)) setPick(preferredKey && choices.some((c) => c.key === preferredKey) ? preferredKey : choices[0]?.key ?? "");
   }, [choices, pick, preferredKey]);
+  const hold = useLeadHold();
 
   if (!known) {
     return (
@@ -38,7 +39,6 @@ export function PlanModelBar({ chatModel, known, choices, preferredKey, loading,
       </p>
     );
   }
-  const hold = useLeadHold();
   if (chatModel) {
     return (
       <p className="plan-model" role="status">

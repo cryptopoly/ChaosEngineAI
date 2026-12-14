@@ -171,6 +171,19 @@ test.describe("1400 x 920", () => {
     await shoot(page, "1400-row-cast");
   });
 
+  test("deleting a project from its card leaves focus in the list, not on the page", async ({ page, request }) => {
+    await seedProject(request, { name: "Stays Fifty Four", shots: 1 });
+    await seedProject(request, { name: "Goes Fifty Four", shots: 1 });
+    await goToProjects(page);
+    const going = page.locator(".project-card").filter({ hasText: "Goes Fifty Four" });
+    await going.locator(".action-menu > button").click();
+    await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(going).toHaveCount(0);
+    // The card and its menu are gone: the next Tab goes on from the list's search.
+    await expect(page.getByRole("searchbox", { name: "Search projects" })).toBeFocused();
+  });
+
   test("an Edit my own files project keeps its short row", async ({ page, request }) => {
     const response = await request.post(`${API_BASE}/api/storyboard/projects`, { headers, data: { name: "Own Files Fifty Four", editor: true } });
     expect(response.ok()).toBeTruthy();

@@ -47,7 +47,8 @@ function message(err: unknown): string {
 export function useStoryboardRender(
   projectId: string | null,
   enabled: boolean,
-  /** Called with the revision of a stale start so the screen can reload the project. */
+  /** Called when the screen should read the project again: a start on a stale revision, and an export that has
+   *  just finished (the film's stage changes, so the stage line must stop saying "Export the film"). */
   onStale?: () => void,
 ): UseStoryboardRenderResult {
   const [job, setJob] = useState<StoryboardRenderJob | null>(null);
@@ -116,6 +117,7 @@ export function useStoryboardRender(
         if (stopped) return;
         adopt(status.render);
         if (status.render?.state === "running") timer = setTimeout(() => void tick(), RENDER_POLL_MS);
+        else if (status.render?.state === "done" && !status.render.preview) staleRef.current?.();
       } catch (err) {
         if (stopped) return;
         setError(message(err));

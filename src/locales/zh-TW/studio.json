@@ -3248,7 +3248,9 @@
     "musicVideoMeta": "從歌曲開始",
     "musicVideoNote": "開啟後進入「歌曲」階段：先新增歌曲，再把它剪成鏡頭。格式 {aspect}、{resolution}、{fps} fps；可在下方變更。",
     "editorMeta": null,
-    "editorNote": null
+    "editorNote": null,
+    "musicVideo": null,
+    "editor": null
   },
   "voicePicker": {
     "automatic": "無聲音（自動）",

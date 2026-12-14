@@ -19,6 +19,7 @@ import { canStart, leadRow, readyRows, MIN_CONTEXT_TOKENS } from "../lead/leadRe
 import { LeadSetup } from "../lead/LeadSetup";
 import { lastLeadLine, leadRows, leadStatus, minutesLeft } from "../lead/leadStatus";
 import { LeadStatusLine } from "../lead/LeadStatusLine";
+import { rememberPick } from "../lead/LeadWork";
 import { afterSend, leadIsBusy, type UseLeadResult } from "../lead/useLead";
 import type { PlanChatDeps } from "../PlanTab";
 import { cardStatus } from "../useStoryboardProjects";
@@ -451,6 +452,19 @@ describe("the lead column", () => {
     expect(html).not.toContain("Before we start");
   });
 
+  it("the shot list screen does not ask again how the lead works: it says the answer, with Change", () => {
+    const kept = { ...project, id: "p-asked", proposal: { shots: [{ title: "The road", stillPrompt: "A salt road at dawn", motionPrompt: "walk", seconds: 4 }], note: "", model: "Qwen 9B", seconds: 4, sawPictures: false } } as unknown as StoryboardProject;
+    // Nothing chosen yet (the list was written before a reload): the question is asked here.
+    expect(panel(snapshot({ projectId: "p-asked" }), [], kept)).toContain("How should the lead work?");
+    // Chosen on the setup screen a moment ago: one line says it.
+    rememberPick("p-asked", { mode: "manual", hours: 2 });
+    const html = panel(snapshot({ projectId: "p-asked" }), [], kept);
+    rememberPick("p-asked", null);
+    expect(html).toContain("Use these 1 shots");
+    expect(html).not.toContain("How should the lead work?");
+    expect(html).toMatch(/<span data-work="manual">Asks you first<\/span> · <button type="button" class="lead-link">Change<\/button>/);
+  });
+
   it("an older project with shots and no lead thread shows the setup too", () => {
     const old = { ...project, shots: [{ id: "s1" }], plan: { brief: "" } } as unknown as StoryboardProject;
     const html = panel(snapshot(), [], old);
@@ -472,6 +486,17 @@ describe("the lead column", () => {
     expect(html).toContain("Should the lake be at dawn or at dusk?");
     expect(html).toContain('placeholder="Answer the lead…"');
     expect(html).not.toContain("Reached maximum tool-use iterations");
+  });
+
+  it("the reply being written has no chat role label: the column is the lead's, and its finished replies have none", () => {
+    const snap = snapshot({ messageCount: 2, run: run(), turn: { running: true, plans: [], partial: { text: "Looking at the four shots", reasoning: "", toolCalls: [] } } });
+    const html = panel(snap, thread.slice(0, 2));
+    expect(html).toContain("Looking at the four shots");
+    expect(html).not.toContain(">Agent<");
+    // Nothing written yet: the waiting sentence, still without the label.
+    const waiting = panel(snapshot({ messageCount: 2, run: run(), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(waiting).toContain("This reply is still being made.");
+    expect(waiting).not.toContain(">Agent<");
   });
 
   it("a plan card in the running turn has the lead's three choices", () => {
@@ -507,15 +532,31 @@ describe("the lead column", () => {
     // The time is up: the lead asks first again.
     const over = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "auto", until: 1, secondsLeft: 0 } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
     expect(over).toContain(">Asks you first<");
-    // Paused: one Carry on, which keeps what was chosen and says which.
-    const paused = (mode: "auto" | "manual") =>
-      panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode: "user_stopped", turnRunning: false, grant: { mode, until: null, secondsLeft: null } }) }), thread.slice(0, 2));
-    expect(paused("auto")).toContain('<small class="lead-panel__carry-note" data-work="auto">It keeps going by itself, for up to 2 hours. Change is at the top.</small>');
-    expect(paused("auto")).toContain('<span data-work="auto">Keeps going by itself</span>');
-    expect(paused("manual")).toContain('data-work="manual">It asks you first, as before. Change is at the top.</small>');
-    expect(paused("manual")).not.toContain("Carry on without asking");
+    // Paused: one Carry on, which keeps how the run worked and says which. A stopped run has no grant any more
+    // (it ends with the run), so the way it worked comes with it as `lastGrant`.
+    const paused = (lastGrant: KeepGoingRun["lastGrant"], stopCode = "user_stopped") =>
+      panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode, turnRunning: false, grant: null, lastGrant }) }), thread.slice(0, 2));
+    const auto = paused({ mode: "auto", hours: 3 });
+    expect(auto).toContain('<small class="lead-panel__carry-note" data-work="auto">It keeps going by itself, for up to 3 hours. Change is at the top.</small>');
+    expect(auto).toContain('<span data-work="auto">Keeps going by itself</span>');
+    // The time ran out: Carry on gives the same hours again.
+    expect(paused({ mode: "auto", hours: 1 }, "approval_expired")).toContain("It keeps going by itself, for up to 1 hour. Change is at the top.");
+    const manual = paused({ mode: "manual", hours: null });
+    expect(manual).toContain('data-work="manual">It asks you first, as before. Change is at the top.</small>');
+    expect(manual).not.toContain("Carry on without asking");
+    expect(manual).not.toContain("How should the lead work?");
     // The setup, where the choice is asked, has no such line.
     expect(panel(null, [])).not.toContain("lead-work-line");
+  });
+
+  it("paused with no word of how the lead worked (the app was closed since): Carry on asks first", () => {
+    const html = panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode: "app_restart", turnRunning: false, grant: null, lastGrant: null }) }), thread.slice(0, 2));
+    expect(html).toContain("The app closed while the lead was working.");
+    // The question is in the box, nothing is picked, and Carry on waits for the answer.
+    expect(html).toMatch(/lead-panel__paused[\s\S]*How should the lead work\?[\s\S]*<button[^>]*class="primary-button"[^>]*disabled=""[^>]*>Carry on<\/button>/);
+    expect(html).not.toMatch(/<input type="radio"[^>]*checked=""/);
+    expect(html).not.toContain("as before");
+    expect(html).not.toContain("lead-work-line");
   });
 
   it("paused: one plain sentence and Carry on first", () => {

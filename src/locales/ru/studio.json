@@ -3248,7 +3248,9 @@
     "musicVideoMeta": "Начинается с песни",
     "musicVideoNote": "Открывается на этапе «Песня»: добавьте песню, затем нарежьте её на шоты. Формат {aspect}, {resolution}, {fps} к/с; измените его ниже.",
     "editorMeta": null,
-    "editorNote": null
+    "editorNote": null,
+    "musicVideo": null,
+    "editor": null
   },
   "voicePicker": {
     "automatic": "Без голоса (автоматически)",

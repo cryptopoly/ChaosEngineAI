@@ -4,6 +4,13 @@ import type { StoryboardProject, StoryboardShot } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
+// Counted, so a hook that runs only after an early return shows: every render must make the same calls.
+const leadHoldCalls = vi.hoisted(() => ({ n: 0 }));
+vi.mock("../lead/LeadHold", async (original) => {
+  const real = await original<typeof import("../lead/LeadHold")>();
+  return { ...real, useLeadHold: () => { leadHoldCalls.n += 1; return real.useLeadHold(); } };
+});
+
 import { BrandKitPanel } from "../BrandKitPanel";
 import { PlanModelBar } from "../PlanModelBar";
 import { PlanProposal } from "../PlanProposal";
@@ -66,6 +73,15 @@ describe("Plan tab parts (S8)", () => {
     expect(checking).toContain("Checking the chat model");
   });
 
+  it("calls the same hooks while the chat model is being checked as after (the Board and Shots open on that render)", () => {
+    const calls = (known: boolean) => {
+      leadHoldCalls.n = 0;
+      renderToStaticMarkup(<PlanModelBar chatModel={null} known={known} choices={[]} loading={false} />);
+      return leadHoldCalls.n;
+    };
+    expect(calls(false)).toBe(calls(true));
+  });
+
   it("names the loaded model and whether it reads pictures", () => {
     const html = renderToStaticMarkup(
       <PlanModelBar chatModel={{ name: "Gemma 4", ref: "g", vision: true }} known choices={[]} loading={false} />,
@@ -109,6 +125,17 @@ describe("Plan tab parts (S8)", () => {
     expect(html).toContain("Style as words");
     expect(html).toContain("Rework with the model");
     expect(html).toContain('aria-expanded="false"');
+  });
+
+  it("shows the shot list kept with the project, so the one waiting on Overview is here too", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
+    const p = project({ plan: { brief: "A tea shop advert", filmSeconds: 14 }, proposal });
+    const html = renderToStaticMarkup(<PlanTab story={story(p)} project={p} imageGallery={[]} chat={{}} onTab={noop} />);
+    expect(html).toContain("Proposed by Qwen3.8-27B in 41 s");
+    expect(html).toContain("A teapot on a counter");
+    expect(html).toContain("Use these 2 shots");
+    const none = project({ plan: { brief: "A tea shop advert", filmSeconds: 14 } });
+    expect(renderToStaticMarkup(<PlanTab story={story(none)} project={none} imageGallery={[]} chat={{}} onTab={noop} />)).not.toContain("Proposed by");
   });
 
   it("renders the whole tab while the status loads", () => {

@@ -96,6 +96,7 @@ class Grant:
 
     mode: str
     until: float | None = None
+    hours: float | None = None  # what "auto" was given, so a Carry on can give it again
 
     def live(self, now: float) -> bool:
         return self.mode == "auto" and self.until is not None and now < self.until
@@ -141,6 +142,7 @@ class Run:
     stall_minutes: int = DEFAULT_STALL_MINUTES  # FU-207: no progress on a waited job this long stops the run
     waiting_on: dict[str, Any] | None = None  # the job a turn or the run waits on: jobId, label, since
     kept_grant: Grant | None = None  # the grant of a run that stopped to ask the owner; their answer carries it on
+    last_grant: Grant | None = None  # how the run worked when it stopped: the screen's Carry on keeps it
 
     _SAVED = ("id", "session_id", "state", "cap", "goal", "project_id", "nudges", "started_at", "updated_at",
               "stop_code", "stop_reason", "stop_detail", "stopped_at", "template", "snapshot", "no_progress",
@@ -207,7 +209,8 @@ _FINISHED = ("done", "failed", "cancelled", "interrupted")
 
 def _grant(mode: str, hours: Any, now: float) -> Grant:
     if mode == "auto":
-        return Grant("auto", now + clamp_hours(hours) * 3600.0)
+        given = clamp_hours(hours)
+        return Grant("auto", now + given * 3600.0, given)
     return Grant("manual", None)
 
 

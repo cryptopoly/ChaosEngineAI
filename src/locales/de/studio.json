@@ -3248,7 +3248,9 @@
     "musicVideoMeta": "Beginnt mit dem Song",
     "musicVideoNote": "Öffnet im Schritt „Song“: Füge den Song hinzu und schneide ihn dann in Shots. Format {aspect}, {resolution}, {fps} fps; unten änderbar.",
     "editorMeta": null,
-    "editorNote": null
+    "editorNote": null,
+    "musicVideo": null,
+    "editor": null
   },
   "voicePicker": {
     "automatic": "Keine Stimme (automatisch)",

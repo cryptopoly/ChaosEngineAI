@@ -27,15 +27,18 @@ export function ToolCallList({ calls }: { calls: ToolCallInfo[] }) {
   );
 }
 
-export function DetachedTurnBubble({ turn, sessionId }: { turn: DetachedTurn; sessionId: string | undefined }) {
+/** `plain` leaves out the role label: a project lead's column has one speaker, and its finished replies carry none. */
+export function DetachedTurnBubble({ turn, sessionId, plain }: { turn: DetachedTurn; sessionId: string | undefined; plain?: boolean }) {
   const { t } = useTranslation("chat");
   const partial = turn.partial;
   const shown = Boolean(partial && (partial.text || partial.reasoning || partial.toolCalls.length));
   return (
     <div className="message-bubble assistant message-bubble--detached" data-testid="detached-turn">
-      <div className="message-header">
-        <span className="eyebrow">{t("thread.roleAgent", { defaultValue: "Agent" })}</span>
-      </div>
+      {plain ? null : (
+        <div className="message-header">
+          <span className="eyebrow">{t("thread.roleAgent", { defaultValue: "Agent" })}</span>
+        </div>
+      )}
       {partial?.reasoning ? <ReasoningPanel text={partial.reasoning} streaming={!partial.text} /> : null}
       {turn.plans.length || !shown ? (
         <p className="message-detached-note" role="status">

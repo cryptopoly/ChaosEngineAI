@@ -29,11 +29,15 @@ async function sideways(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 }
 
+// As the backend sends it: a stopped run has no grant any more, and says how it worked in `lastGrant`.
 const run = (over: Record<string, unknown> = {}) => ({
   runId: "kg-1", sessionId: "lead-x", state: "running", phase: "turn", nudges: 2, cap: 20, goal: "g", projectId: "x",
   startedAt: 1, updatedAt: 2, noProgress: 0, stopCode: null, stopReason: null, stopDetail: null, stoppedAt: null,
-  resumable: true, grant: { mode: "manual", until: null, secondsLeft: null }, gpuMode: "auto", turnRunning: true,
-  pendingPlans: 0, messageCount: 2, ...over,
+  resumable: true, gpuMode: "auto", turnRunning: true, pendingPlans: 0, messageCount: 2,
+  ...(over.state === "stopped"
+    ? { grant: null, lastGrant: { mode: "manual", hours: null } }
+    : { grant: { mode: "manual", until: null, secondsLeft: null }, lastGrant: null }),
+  ...over,
 });
 
 const THREAD = [
@@ -67,6 +71,10 @@ const STATES: Record<string, (id: string) => Snapshot> = {
     run: run({ state: "stopped", phase: "stopped", stopCode: "asked_owner", stopReason: "The lead asked a question.", turnRunning: false }),
   }),
   paused: () => ({ messages: THREAD, run: run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", stopReason: "You stopped it.", turnRunning: false }) }),
+  declined: () => ({ messages: THREAD, run: run({ state: "stopped", phase: "stopped", stopCode: "plan_declined", turnRunning: false }) }),
+  // Stopped while it kept going by itself for 3 hours, and stopped by the app closing (how it worked is forgotten).
+  pausedAuto: () => ({ messages: THREAD, run: run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", turnRunning: false, lastGrant: { mode: "auto", hours: 3 } }) }),
+  restart: () => ({ messages: THREAD, run: run({ state: "stopped", phase: "stopped", stopCode: "app_restart", turnRunning: false, lastGrant: null }) }),
   sizeRefused: () => ({
     messages: THREAD,
     run: run({ state: "stopped", phase: "stopped", stopCode: "needs_owner", turnRunning: false, stopReason: "The lead needs you.",
@@ -253,6 +261,31 @@ for (const size of SIZES) {
       await expect(paused).toContainText("It keeps going by itself, for up to 2 hours.");
       await paused.getByRole("button", { name: "Carry on", exact: true }).click();
       await expect.poll(() => bodies.filter((b) => b.route === "start").at(-1)).toMatchObject({ grant: "auto", hours: 2 });
+
+      // A declined plan: its buttons are gone, so focus is in the reply box, where the owner says what to change.
+      current.state = "declined";
+      await expect(paused).toContainText("You declined the plan.", { timeout: 15_000 });
+      await expect(panel(page).locator("#lead-reply")).toBeFocused();
+
+      // A lead that kept going by itself and was stopped: Carry on keeps that, with the same hours, and says so.
+      current.state = "pausedAuto";
+      await expect(paused).toContainText("It keeps going by itself, for up to 3 hours. Change is at the top.", { timeout: 15_000 });
+      await expect(line).toContainText("Keeps going by itself");
+      await paused.getByRole("button", { name: "Carry on", exact: true }).click();
+      await expect.poll(() => bodies.filter((b) => b.route === "start").at(-1)).toMatchObject({ grant: "auto", hours: 3 });
+
+      // The app was closed while the lead worked: how it worked is not known, so Carry on asks first.
+      current.state = "restart";
+      await expect(paused).toContainText("The app closed while the lead was working.", { timeout: 15_000 });
+      const carryOn = paused.getByRole("button", { name: "Carry on", exact: true });
+      await expect(paused).toContainText("How should the lead work?");
+      await expect(carryOn).toBeDisabled();
+      await expect(line).toHaveCount(0);
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-carry-on-asks`);
+      await paused.getByRole("radio", { name: /^Ask me first/ }).check();
+      await carryOn.click();
+      await expect.poll(() => bodies.filter((b) => b.route === "start").at(-1)).toMatchObject({ grant: "manual" });
     });
 
     test("Start on a film with a brief and no shots writes the shot list first, then starts the lead asking each step", async ({ page, request }) => {
@@ -286,10 +319,19 @@ for (const size of SIZES) {
       await startLead(page).click();
       await expect(panel(page)).toContainText("Here is a shot list for your brief.");
       await expect(panel(page)).toContainText("The crossing");
-      // The choice is still in view above the shot list, as chosen.
-      await expect(askFirst(page)).toBeChecked();
+      // What was chosen a moment ago is said in one line above the shot list, with Change: it is not asked again.
+      await expect(panel(page).locator(".lead-work-line")).toContainText("Asks you first");
+      await expect(panel(page).locator(".lead-work-line").getByRole("button", { name: "Change" })).toBeVisible();
+      await expect(panel(page)).not.toContainText("How should the lead work?");
       expect(starts, "nothing starts before the shot list is accepted").toHaveLength(0);
       await shoot(page, `${size.name}-shot-list`);
+      // The same list waits on the Shots tab (it is kept with the project), and it is still on Overview afterwards.
+      const tabs = page.getByRole("tablist", { name: "Project" });
+      await tabs.getByRole("tab", { name: /Shots/ }).click();
+      await expect(page.locator(".plan-proposal")).toContainText("The crossing");
+      await expect(page.locator(".plan-proposal").getByRole("button", { name: /^Use these 3 shots/ })).toBeVisible();
+      await tabs.getByRole("tab", { name: /^Overview/ }).click();
+      await expect(panel(page)).toContainText("The crossing");
       await panel(page).getByRole("button", { name: /^Use these/ }).click();
       await expect.poll(() => starts.length).toBe(1);
       expect(starts[0]).toMatchObject({ grant: "manual" });

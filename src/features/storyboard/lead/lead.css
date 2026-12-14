@@ -9,6 +9,7 @@
   display: grid;
   gap: 16px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 1000px) {
   .overview-tab.overview-tab--lead {
@@ -19,6 +20,9 @@
   display: grid;
   gap: 12px;
   min-width: 0;
+  /* A long word with no space (a model's file name, a compound word in another language) wraps instead of
+     pushing the column past the edge of a narrow window. */
+  overflow-wrap: anywhere;
   padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: 10px;

@@ -390,7 +390,7 @@ export function StudioPlanCard({ plan, onEditByChat, lead }: StudioPlanCardProps
           </div>
           <label className="studio-plan-card__hours">
             {t("studioChat.plan.carryHours", { defaultValue: "Carry on for up to this many hours:" })}
-            <input type="number" min={1} max={KEEP_GOING_MAX_HOURS} value={hours} disabled={sending}
+            <input type="number" className="text-input" min={1} max={KEEP_GOING_MAX_HOURS} value={hours} disabled={sending}
               onChange={(e) => setHours(Number(e.target.value))} />
           </label>
           <small className="studio-plan-card__carry-note">

@@ -62,8 +62,6 @@ export function LeadStatusLine({ status, run, busy, onOverview, onStop, onOpenLe
   let button: { label: string; onClick: () => void; primary: boolean } | null = null;
   if (status.state === "approval") {
     button = { label: t("lead.status.review", { defaultValue: "Review" }), onClick: onOpenLead, primary: true };
-  } else if (status.state === "setup") {
-    button = { label: t("lead.status.checkSetup", { defaultValue: "Check the setup" }), onClick: onOpenLead, primary: true };
   } else if (status.state === "question") {
     button = { label: t("lead.status.answer", { defaultValue: "Answer" }), onClick: onOpenLead, primary: true };
   } else if (status.state === "paused" || status.state === "blocked") {

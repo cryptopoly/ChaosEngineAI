@@ -3599,7 +3599,8 @@
       "answer": "Answer the lead…",
       "change": "Ask for a change…",
       "placeholder": "Tell the lead what to do or change…",
-      "pauses": "A message pauses the lead after this step. Carry on hands the film back."
+      "pauses": "A message pauses the lead after this step. Carry on hands the film back.",
+      "sendShort": "Send"
     },
     "thread": {
       "needsYou": "The lead needs you",
@@ -3694,7 +3695,6 @@
       "finished": "The film is finished.",
       "paused": "Paused: {reason}",
       "review": "Review",
-      "checkSetup": "Check the setup",
       "answer": "Answer",
       "carryOn": "Carry on",
       "export": "Export",

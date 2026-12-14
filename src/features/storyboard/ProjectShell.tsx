@@ -242,7 +242,8 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
               ) : null
             }
             stagePanel={
-              project && leadState.state !== "idle" && !editorProject ? (
+              // Before the lead has started, the stage's own next step stays: the film can be made by hand.
+              project && leadState.state !== "idle" && leadState.state !== "setup" && !editorProject ? (
                 <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} busy={lead.busy} onOverview={tab === "overview"}
                   onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")} onExport={() => onTab("export")} />
               ) : shown && project && guide ? (

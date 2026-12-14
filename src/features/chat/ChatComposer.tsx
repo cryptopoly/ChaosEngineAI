@@ -16,7 +16,7 @@ import { PaperclipIcon } from "../../components/icons/ActionIcons";
  * previews, slash-command popover, textarea, and one row of controls:
  * attach, the model (D0177: its name opens Select Model), thinking
  * level, one Settings button (temperature, samplers, KV cache, tools,
- * Studio, Keep going, prompts) and Send / Stop.
+ * prompts) and Send / Stop.
  *
  * Slash-menu state and the per-thread overrides are owned by the
  * parent (ChatTab) so the data flow stays unidirectional.

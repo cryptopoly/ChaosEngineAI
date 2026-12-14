@@ -8,7 +8,7 @@ import { openProject, SHOTS_DIR, seedProject } from "./helpers";
 // (Overview, the Board, the stages of the film from Cast, the Editor; the old tab row merged into the stage rail) with the stage's sentence and
 // one button under it (the button ends at the header's right edge), and Project settings, Undo and Redo. The workspace
 // header names the project once. The format chips and the rename field moved into the Project settings popover; the
-// group on Overview is Project defaults. The shot editor keeps the prompts, where the shot starts and its length on
+// group on Overview is Film setup. The shot editor keeps the prompts, where the shot starts and its length on
 // top; seed, sound level, trims and speed sit in a closed "More" group with a summary, an "N changed" mark and Reset. Export reads: the check, the Export button, the settings, then the brand cards and
 // "Captions and extras" as closed groups. Projects are seeded through the backend; nothing is rendered.
 
@@ -52,9 +52,9 @@ test.describe("1400 x 920", () => {
     expect(Math.abs(button.x + button.width - (redo.x + redo.width))).toBeLessThanOrEqual(2);
     expect(button.y).toBeLessThan(sentence.y + sentence.height);
     expect(button.y + button.height).toBeGreaterThan(sentence.y);
-    // One name, one place: Project settings is the header's popover; the group on Overview is Project defaults.
+    // One name, one place: Project settings is the header's popover; the group on Overview is Film setup.
     await expect(page.getByText("Project settings", { exact: true })).toHaveCount(1);
-    await expect(page.locator("#project-panel-overview").getByText("Project defaults", { exact: true })).toBeVisible();
+    await expect(page.locator("#project-panel-overview").getByText("Film setup", { exact: true })).toBeVisible();
     const content = await page.locator(".project-shell__panel").boundingBox();
     expect(content!.y).toBeLessThan(300);
     await shoot(page, "d-overview");
@@ -114,7 +114,7 @@ test.describe("1400 x 920", () => {
     await page.keyboard.press("Escape");
     await expect(popover).toHaveCount(0);
     await expect(button).toBeFocused();
-    // Models and voice are one click on: Overview with Project defaults open.
+    // Models and voice are one click on: Overview with Film setup open.
     await button.click();
     await popover.getByRole("button", { name: "Change models and voice" }).click();
     await expect(page.locator("#project-panel-overview")).toBeVisible();

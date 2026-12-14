@@ -1,0 +1,388 @@
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import type { Page, Route } from "@playwright/test";
+import { mockChat } from "./chatMocks";
+import { test, expect } from "./fixtures";
+import { API_BASE, SHOTS_DIR, TOKEN, openApp, openChatSettings, openProject, openProjectTab, openTab, seedProject } from "./helpers";
+
+// The project lead (D0230). The run's backend has no model, so the real routes answer "nothing installed" and the
+// lead's working states are served by route mocks of its own snapshot: the screen only ever reads that snapshot.
+// Checked: the setup list and Start in three conditions; the lead column asking for approval, resting while a
+// render runs, asking a question, paused and finished; the one status line with Stop on other tabs; the small
+// lead card on Plan and the Board; a Chat with no Studio or Keep going whose list never shows a lead's thread;
+// an old Studio thread in Chat with its banner; leaving the project, opening Chat and reloading the window mid-turn.
+
+const SHOTS = process.env.LEAD_SHOTS ?? path.join(SHOTS_DIR, "project-lead");
+const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+const SIZES = [
+  { name: "1400", width: 1400, height: 920 },
+  { name: "1100", width: 1100, height: 760 },
+  { name: "375", width: 375, height: 812 },
+];
+
+async function shoot(page: Page, name: string) {
+  mkdirSync(SHOTS, { recursive: true });
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), animations: "disabled" });
+}
+
+async function sideways(page: Page): Promise<number> {
+  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+}
+
+const run = (over: Record<string, unknown> = {}) => ({
+  runId: "kg-1", sessionId: "lead-x", state: "running", phase: "turn", nudges: 2, cap: 20, goal: "g", projectId: "x",
+  startedAt: 1, updatedAt: 2, noProgress: 0, stopCode: null, stopReason: null, stopDetail: null, stoppedAt: null,
+  resumable: true, grant: { mode: "manual", until: null, secondsLeft: null }, gpuMode: "auto", turnRunning: true,
+  pendingPlans: 0, messageCount: 2, ...over,
+});
+
+const THREAD = [
+  { role: "user", text: "Keep going (automatic message 1 of 20 from the app, not from the user).\nThe owner pressed Start.", keepGoing: { nudge: 1, cap: 20, why: "start" } },
+  { role: "assistant", text: "I read the brief. I will make the three pictures first, then the clips.", toolCalls: [
+    { id: "t1", name: "storyboard_project", arguments: {}, result: "{}", elapsed: 0.1 },
+    { id: "t2", name: "list_models", arguments: {}, result: "{}", elapsed: 0.1 },
+  ] },
+  { role: "user", text: "Keep the fox red in every shot." },
+];
+
+const PLAN = {
+  planId: "plan-1", sessionId: "lead-x", status: "pending",
+  items: [
+    { callId: "c1", tool: "storyboard_generate", kind: "image", prompt: "A red fox steps onto the frozen lake", model: "Iris-3B", size: "1280x720", estimatedSeconds: 40, peakGb: 12 },
+    { callId: "c2", tool: "storyboard_generate", kind: "image", prompt: "The fox looks back at the shore", model: "Iris-3B", size: "1280x720", estimatedSeconds: 40, peakGb: 12 },
+  ],
+  memory: { chatModel: "Mock Chat 8B", freeGb: 20, level: "ok", advice: null },
+};
+
+type Snapshot = Record<string, unknown>;
+const STATES: Record<string, (id: string) => Snapshot> = {
+  approval: () => ({ messages: THREAD.slice(0, 2), run: run({ phase: "awaiting_approval", pendingPlans: 1 }), turn: { running: true, plans: [PLAN], partial: null } }),
+  rendering: () => ({
+    messages: THREAD.slice(0, 2), run: run({ phase: "gpu_swap", grant: { mode: "auto", until: 9, secondsLeft: 5 * 3600 + 40 * 60 } }),
+    turn: { running: false, plans: [], partial: null }, resting: true,
+    job: { id: "job-1", kind: "video", label: "clips", state: "running", progress: { phase: "clip 2 of 3", step: 12, totalSteps: 30, etaSeconds: 380 } },
+  }),
+  question: () => ({
+    messages: [...THREAD, { role: "assistant", text: "Should the lake be at dawn or at dusk? Dawn is colder and bluer, dusk is warmer." }],
+    run: run({ state: "stopped", phase: "stopped", stopCode: "asked_owner", stopReason: "The lead asked a question.", turnRunning: false }),
+  }),
+  paused: () => ({ messages: THREAD, run: run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", stopReason: "You stopped it.", turnRunning: false }) }),
+  finished: () => ({
+    messages: [...THREAD, { role: "assistant", text: "The film is rendered: three shots, 12 seconds, with music." }],
+    run: run({ state: "stopped", phase: "stopped", stopCode: "complete", stopReason: "The film looks finished.", turnRunning: false }),
+    notes: [{ code: "cast-words", shots: 3 }, { code: "tries", shot: 2, tries: 3 }],
+  }),
+};
+
+/** Serve this project's lead snapshot from a mock; `current.state` can change while the page is open. */
+async function mockLead(page: Page, projectId: string, current: { state: keyof typeof STATES | "real" }, posts: string[] = []) {
+  await page.route(`**/api/storyboard/projects/${projectId}/lead**`, async (route: Route) => {
+    const url = new URL(route.request().url());
+    if (current.state === "real" || url.pathname.endsWith("/ready")) return route.fallback();
+    if (route.request().method() === "POST") posts.push(url.pathname.split("/lead/")[1] ?? "");
+    const body = STATES[current.state](projectId);
+    const messages = (body.messages as unknown[]) ?? [];
+    await route.fulfill({ json: {
+      projectId, sessionId: `lead-${projectId}`, messageCount: messages.length, resting: false, job: null, notes: [],
+      turn: { running: false, plans: [], partial: null }, ...body, messages,
+    } });
+  });
+}
+
+const READY_OK = {
+  lines: [
+    { id: "pictures", level: "ok", code: "keeps-look", model: "Iris-3B" },
+    { id: "clips", level: "ok", code: "safe", model: "Wan 2.2" },
+    { id: "music", level: "ok", code: "ok", model: "ACE-Step 1.5" },
+  ],
+  resolutions: { "480p": { level: "safe", needGb: 8 }, "720p": { level: "safe", needGb: 12 }, "1080p": { level: "tight", needGb: 21 }, "1440p": { level: "wontfit", needGb: 40 }, "2160p": { level: "wontfit", needGb: 70 } },
+  roomGb: 24, lookModels: [{ id: "iris", name: "Iris-3B" }], canStart: true,
+};
+const READY_WARN = {
+  ...READY_OK,
+  lines: [
+    { id: "pictures", level: "warn", code: "words-only", model: "FLUX.1-schnell" },
+    { id: "clips", level: "warn", code: "tight", model: "Wan 2.2" },
+    { id: "music", level: "warn", code: "missing" },
+  ],
+};
+
+async function mockReady(page: Page, projectId: string, body: unknown) {
+  await page.route(`**/api/storyboard/projects/${projectId}/lead/ready`, (route) => route.fulfill({ json: body }));
+}
+
+const panel = (page: Page) => page.locator(".lead-panel");
+const statusLine = (page: Page) => page.getByTestId("lead-status");
+const startLead = (page: Page) => panel(page).getByRole("button", { name: "Start the lead", exact: true });
+
+for (const size of SIZES) {
+  test.describe(`${size.width} x ${size.height}`, () => {
+    test.use({ viewport: { width: size.width, height: size.height } });
+
+    test("setup with nothing installed: each stop has its fix and Start is off", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Empty ${size.name}` });
+      await openProject(page, project.name, "Overview");
+      await expect(panel(page)).toContainText("Before we start");
+      await expect(panel(page)).toContainText("No chat model is installed");
+      await expect(panel(page).locator('[data-row="pictures"]')).toHaveAttribute("data-level", "stop");
+      await expect(panel(page).locator('[data-row="clips"]')).toHaveAttribute("data-level", "stop");
+      await expect(startLead(page)).toBeDisabled();
+      await expect(panel(page).getByRole("button", { name: "Work by hand instead" })).toBeVisible();
+      // 720p, 1080p and 4K are in view.
+      for (const name of ["720p", "1080p", "4K"]) await expect(panel(page).getByRole("radio", { name: new RegExp(`^${name}`) })).toBeVisible();
+      // No chat box before the lead has started, and no status line promising work.
+      await expect(panel(page).locator(".lead-panel__reply")).toHaveCount(0);
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-setup-nothing-installed`);
+    });
+
+    test("setup with warnings, then all clear", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Ready ${size.name}` });
+      await mockReady(page, project.id, READY_WARN);
+      await openProject(page, project.name, "Overview");
+      await expect(panel(page)).toContainText("It cannot use a cast picture, so a character is described in words and may look different from shot to shot.");
+      await expect(panel(page).locator('[data-row="pictures"]')).toHaveAttribute("data-level", "warn");
+      await expect(panel(page)).toContainText("the film will have no music");
+      await shoot(page, `${size.name}-setup-warnings`);
+      await page.unroute(`**/api/storyboard/projects/${project.id}/lead/ready`);
+      await mockReady(page, project.id, READY_OK);
+      // A chat model that takes tools is loaded: every line is fine and Start is on.
+      await mockChat(page, { host: "mac", thread: false });
+      await page.reload();
+      await expect(panel(page)).toContainText("It keeps a character's look from a cast picture.");
+      await expect(panel(page)).toContainText("Project lead: Mock Chat 8B. It can use tools.");
+      await expect(panel(page).locator('[data-row="clips"]')).toHaveAttribute("data-level", "ok");
+      await expect(panel(page).locator('[data-level="stop"]')).toHaveCount(0);
+      await expect(panel(page).getByRole("radio", { name: /^1080p/ })).toContainText("Tight");
+      await expect(panel(page).getByRole("radio", { name: /^4K/ })).toContainText("Will not fit");
+      await expect(startLead(page)).toBeEnabled();
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-setup-all-clear`);
+    });
+
+    test("Start on a film with a brief and no shots writes the shot list first, then starts the lead asking each step", async ({ page, request }) => {
+      const created = await request.post(`${API_BASE}/api/storyboard/projects`, { headers, data: { name: `Lead Shots ${size.name}`, defaults: {} } });
+      const project = (await created.json()).project as { id: string; name: string; revision: number };
+      const briefed = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, {
+        headers, data: { revision: project.revision, op: "set_plan", args: { brief: "A red fox crosses a frozen lake at dawn. Three shots." } },
+      });
+      expect(briefed.ok(), `set_plan -> ${briefed.status()}`).toBeTruthy();
+      await mockReady(page, project.id, READY_OK);
+      await mockChat(page, { host: "mac", thread: false });
+      await page.route(`**/api/storyboard/projects/${project.id}/plan/propose`, (route) => route.fulfill({ json: {
+        model: "Mock Chat 8B", seconds: 4, sawPictures: false, note: "Three shots, twelve seconds.",
+        shots: [
+          { title: "The shore", stillPrompt: "A red fox at the edge of a frozen lake, dawn light", motionPrompt: "The fox steps onto the ice", seconds: 4 },
+          { title: "The crossing", stillPrompt: "The fox mid-lake, long shadow", motionPrompt: "Slow walk, camera follows", seconds: 4 },
+          { title: "The far side", stillPrompt: "The fox looks back from the far shore", motionPrompt: "It turns and leaves", seconds: 4 },
+        ],
+      } }));
+      const starts: unknown[] = [];
+      await page.route(`**/api/storyboard/projects/${project.id}/lead/start`, async (route) => {
+        starts.push(route.request().postDataJSON());
+        await route.fulfill({ json: {
+          projectId: project.id, sessionId: `lead-${project.id}`, messageCount: 1, messages: THREAD.slice(0, 1), resting: false, job: null, notes: [],
+          turn: { running: true, plans: [], partial: null }, run: run(),
+        } });
+      });
+      await openProject(page, project.name, "Overview");
+      await expect(panel(page)).toContainText("A red fox crosses a frozen lake at dawn.");
+      await startLead(page).click();
+      await expect(panel(page)).toContainText("Here is a shot list for your brief.");
+      await expect(panel(page)).toContainText("The crossing");
+      expect(starts, "nothing starts before the shot list is accepted").toHaveLength(0);
+      await shoot(page, `${size.name}-shot-list`);
+      await panel(page).getByRole("button", { name: /^Use these/ }).click();
+      await expect.poll(() => starts.length).toBe(1);
+      expect(starts[0]).toMatchObject({ grant: "manual" });
+      const saved = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
+      expect(saved.project.shots).toHaveLength(3);
+    });
+
+    test("the lead column: approval, rendering with the lead resting, a question, paused, finished", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead States ${size.name}`, shots: 3, takes: 1 });
+      const current: { state: keyof typeof STATES | "real" } = { state: "approval" };
+      const posts: string[] = [];
+      await mockLead(page, project.id, current, posts);
+      await openProject(page, project.name, "Overview");
+
+      // A plan card: the lead's three choices, nothing else, and the line says what it waits for.
+      const card = panel(page).locator(".studio-plan-card");
+      await expect(card.getByRole("button", { name: "Approve this step" })).toBeVisible();
+      await expect(card.getByRole("button", { name: "Approve and carry on without asking" })).toBeVisible();
+      await expect(card.getByRole("button", { name: "Decline" })).toBeVisible();
+      await expect(card.getByRole("button", { name: "Edit by chat" })).toHaveCount(0);
+      await expect(statusLine(page)).toContainText("Needs your OK to make 2 things.");
+      await expect(statusLine(page).getByRole("button", { name: "Stop" })).toBeVisible();
+      await expect(panel(page)).toContainText("2 steps · Details");
+      await expect(page.getByText("Reached maximum tool-use iterations")).toHaveCount(0);
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-plan-card`);
+
+      current.state = "rendering";
+      await expect(statusLine(page)).toContainText("Making clip 2 of 3 · about 6 min left. The lead is resting.", { timeout: 15_000 });
+      await expect(statusLine(page)).toContainText("Carrying on without asking · 5 h 40 min left.");
+      await expect(panel(page).locator("#lead-reply")).toBeDisabled();
+      await expect(panel(page).locator("#lead-reply")).toHaveAttribute("placeholder", /The lead is resting while this renders/);
+      await shoot(page, `${size.name}-rendering-lead-resting`);
+
+      // Stop is on the line and asks the backend.
+      await statusLine(page).getByRole("button", { name: "Stop" }).click();
+      await expect.poll(() => posts).toContain("stop");
+
+      current.state = "question";
+      await expect(panel(page).locator(".lead-thread__row--question")).toContainText("Should the lake be at dawn or at dusk?", { timeout: 15_000 });
+      await expect(statusLine(page)).toContainText("Has a question for you.");
+      await expect(statusLine(page).getByRole("button", { name: "Stop" })).toHaveCount(0);
+      await expect(panel(page).locator("#lead-reply")).toHaveAttribute("placeholder", "Answer the lead…");
+      await shoot(page, `${size.name}-question`);
+      // The answer goes to the same thread.
+      await panel(page).locator("#lead-reply").fill("Dawn.");
+      await panel(page).locator("#lead-reply").press("Enter");
+      await expect.poll(() => posts).toContain("message");
+
+      current.state = "paused";
+      await expect(panel(page).locator(".lead-panel__paused")).toContainText("The lead paused: you stopped it.", { timeout: 15_000 });
+      await expect(panel(page).getByRole("button", { name: "Carry on, I approve each step" })).toBeVisible();
+      await expect(panel(page).getByRole("button", { name: "Carry on without asking" })).toBeVisible();
+      await shoot(page, `${size.name}-paused`);
+      await panel(page).getByRole("button", { name: "Carry on, I approve each step" }).click();
+      await expect.poll(() => posts).toContain("start");
+
+      current.state = "finished";
+      await expect(statusLine(page)).toContainText("The film is finished.", { timeout: 15_000 });
+      await expect(statusLine(page).getByRole("button", { name: "Export" })).toBeVisible();
+      await expect(panel(page).locator(".lead-panel__notes")).toContainText("3 pictures were made without the cast picture: the pictures model cannot use one.");
+      await shoot(page, `${size.name}-finished`);
+    });
+
+    test("the status line with Stop is on the other tabs, and Plan and the Board carry the lead card", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Tabs ${size.name}`, shots: 3, takes: 1 });
+      const current: { state: keyof typeof STATES | "real" } = { state: "rendering" };
+      const posts: string[] = [];
+      await mockLead(page, project.id, current, posts);
+      await openProject(page, project.name, "Storyboard");
+      await expect(statusLine(page)).toContainText("The lead is resting.");
+      await expect(statusLine(page).getByRole("button", { name: "Stop" })).toBeVisible();
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-status-line-storyboard`);
+      for (const tab of ["Cast", "Mixer", "Export"] as const) {
+        await openProjectTab(page, tab);
+        await expect(statusLine(page).getByRole("button", { name: "Stop" })).toBeVisible();
+      }
+      // Plan: no Direction chat, one small lead card with the lead's last line.
+      current.state = "question";
+      await openProjectTab(page, "Plan");
+      const leadCard = page.locator(".lead-card");
+      await expect(leadCard).toContainText("Has a question for you.", { timeout: 15_000 });
+      await expect(leadCard).toContainText("Should the lake be at dawn or at dusk?");
+      await expect(page.locator(".plan-chat__line")).toHaveCount(0);
+      await expect(statusLine(page).getByRole("button", { name: "Answer" })).toBeVisible();
+      await leadCard.scrollIntoViewIfNeeded();
+      await shoot(page, `${size.name}-plan-lead-card`);
+      await openProjectTab(page, "Board");
+      await expect(page.locator(".board-side .lead-card")).toContainText("Project lead");
+      await shoot(page, `${size.name}-board-lead-card`);
+      // The card's box sends to the one thread and opens the conversation.
+      await page.locator(".board-side #lead-card-ask").fill("Dusk, please.");
+      await page.locator(".board-side #lead-card-ask").press("Enter");
+      await expect.poll(() => posts).toContain("message");
+      await expect(page.locator("#project-panel-overview")).toBeVisible();
+    });
+
+    test("Chat has no Studio or Keep going, and a lead's thread is not in its list", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Hidden ${size.name}` });
+      // Reading the lead makes its thread in the backend.
+      const lead = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}/lead`, { headers })).json();
+      expect(lead.sessionId).toBe(`lead-${project.id}`);
+      const workspace = await (await request.get(`${API_BASE}/api/workspace`, { headers })).json();
+      expect((workspace.chatSessions as Array<{ id: string }>).some((s) => s.id.startsWith("lead-"))).toBe(false);
+      await openApp(page);
+      await openTab(page, "Chat", "Chat");
+      await expect(page.locator(".composer")).toBeVisible();
+      await expect(page.locator(".composer")).not.toContainText("Keep going");
+      await expect(page.locator(".composer")).not.toContainText("Studio");
+      await shoot(page, `${size.name}-chat-composer`);
+      await openChatSettings(page);
+      const dialog = page.getByRole("dialog", { name: "Chat settings" });
+      await expect(dialog).not.toContainText("Studio");
+      await expect(dialog).not.toContainText("Keep going");
+      await shoot(page, `${size.name}-chat-settings`);
+      await expect(page.getByText(project.name)).toHaveCount(0);
+    });
+
+    test("an old Studio thread opens in Chat with its cards and a banner to its project", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Old Thread ${size.name}`, shots: 1 });
+      await mockChat(page, { host: "mac", threadOverrides: { title: "Harbour advert", messages: [
+        { role: "user", text: "Make a short advert for the harbour cafe.", metrics: null },
+        { role: "assistant", text: "The storyboard is ready: three shots.", metrics: null, toolCalls: [
+          { id: "c1", name: "storyboard_project", arguments: { project_id: project.id }, result: "{}", elapsed: 0.2, renderAs: "studio", data: { projectId: project.id } },
+        ] },
+        { role: "user", text: "Keep going (automatic message 2 of 20 from the app, not from the user).\nNext step: render the clips.", keepGoing: { nudge: 2, cap: 20 }, metrics: null },
+        { role: "assistant", text: "(Reached maximum tool-use iterations)", metrics: null },
+      ] } });
+      await openApp(page);
+      await openTab(page, "Chat", "Chat");
+      const banner = page.locator(".chat-studio-banner");
+      await expect(banner).toContainText("This chat used the Studio tools. They now work inside a project, where the project lead makes the film.");
+      await expect(page.locator(".message-bubble--keep-going")).toContainText("Next step: render the clips.");
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-old-studio-thread`);
+      await banner.getByRole("button", { name: "Open its project" }).click();
+      await expect(page.locator(".workspace-header").getByRole("heading", { name: project.name, exact: true })).toBeVisible();
+      await expect(page.locator("#project-panel-overview")).toBeVisible();
+    });
+  });
+}
+
+test.describe("turns that outlive the screen", () => {
+  test.use({ viewport: { width: 1400, height: 920 } });
+
+  test("leaving the project, opening Chat and reloading the window mid-turn all come back to the same turn", async ({ page, request }) => {
+    const project = await seedProject(request, { name: "Lead Mid Turn", shots: 2, takes: 1 });
+    const other = await seedProject(request, { name: "Lead Other Film", shots: 1 });
+    const current: { state: keyof typeof STATES | "real" } = { state: "approval" };
+    await mockLead(page, project.id, current);
+    await openProject(page, project.name, "Overview");
+    await expect(panel(page).locator(".studio-plan-card")).toBeVisible();
+    // Open Chat mid-turn: nothing of the lead shows there, and Chat's own box is free.
+    await openTab(page, "Chat", "Chat");
+    await expect(page.locator(".composer")).toBeVisible();
+    await expect(page.locator(".studio-plan-card")).toHaveCount(0);
+    // Another project in between: it has no lead, so its own setup shows, with none of the first film's thread.
+    await openProject(page, other.name, "Overview");
+    await expect(panel(page)).toContainText("Before we start");
+    await expect(panel(page).locator(".studio-plan-card")).toHaveCount(0);
+    await expect(statusLine(page)).toHaveCount(0);
+    // Back, then a window reload: the same plan card is there again.
+    await openProject(page, project.name, "Overview");
+    await expect(panel(page).locator(".studio-plan-card")).toBeVisible();
+    await page.reload();
+    await expect(panel(page).locator(".studio-plan-card")).toBeVisible({ timeout: 20_000 });
+    await expect(statusLine(page)).toContainText("Needs your OK to make 2 things.");
+  });
+
+  test("the backend going away mid-run shows no error wall, and the run comes back as paused with Carry on", async ({ page, request }) => {
+    const project = await seedProject(request, { name: "Lead Restart", shots: 2, takes: 1 });
+    let down = false;
+    await page.route(`**/api/storyboard/projects/${project.id}/lead**`, async (route) => {
+      if (new URL(route.request().url()).pathname.endsWith("/ready")) return route.fallback();
+      if (down) return route.abort("connectionrefused");
+      await route.fulfill({ json: {
+        projectId: project.id, sessionId: `lead-${project.id}`, messageCount: 2, messages: THREAD.slice(0, 2), resting: false, job: null, notes: [],
+        turn: { running: restarted ? false : true, plans: [], partial: restarted ? null : { text: "Looking at the shots", reasoning: "", toolCalls: [] } },
+        run: restarted ? run({ state: "stopped", phase: "stopped", stopCode: "app_restart", stopReason: "The app restarted.", turnRunning: false }) : run(),
+      } });
+    });
+    let restarted = false;
+    await openProject(page, project.name, "Overview");
+    await expect(statusLine(page)).toContainText("Working out the next step");
+    down = true;
+    await page.waitForTimeout(3000);
+    await expect(panel(page).locator(".callout.error")).toHaveCount(0);
+    restarted = true;
+    down = false;
+    await expect(panel(page).locator(".lead-panel__paused")).toContainText("The app closed while the lead was working. Everything made so far is saved.", { timeout: 20_000 });
+    await expect(panel(page).getByRole("button", { name: "Carry on, I approve each step" })).toBeVisible();
+  });
+});

@@ -15161,6 +15161,22 @@ select.music-library__select {
 }
 
 
+/* D0230: the note on an old Studio thread in Chat */
+.chat-studio-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-alt);
+}
+.chat-studio-banner p {
+  margin: 0;
+  flex: 1 1 240px;
+}
+
 /* FU-191: Keep going (the app's own steps in a thread) */
 .message-bubble.message-bubble--keep-going {
   align-self: stretch;

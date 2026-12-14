@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { proposeStoryboardPlan, type StoryboardProposal } from "../../../api/storyboardPlan";
 import type { LeadReady } from "../../../api/storyboardLead";
-import { SendIcon } from "../../../components/icons/ActionIcons";
 import { RichMarkdown } from "../../../components/RichMarkdown";
 import type { ChatMessage, StoryboardProject } from "../../../types";
 import { stopReason } from "../../chat/ChatKeepGoing";
@@ -262,7 +261,7 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
               </div>
               <label className="lead-panel__hours">
                 {t("lead.paused.hours", { defaultValue: "Without asking, for up to this many hours:" })}
-                <input type="number" min={1} max={KEEP_GOING_MAX_HOURS} value={hours} onChange={(e) => setHours(Number(e.target.value))} />
+                <input type="number" className="text-input" min={1} max={KEEP_GOING_MAX_HOURS} value={hours} onChange={(e) => setHours(Number(e.target.value))} />
               </label>
             </>
           ) : (
@@ -276,7 +275,7 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
       {lead.error ? <p className="callout error" role="alert">{lead.error}</p> : null}
       <form className="lead-panel__reply" onSubmit={(event) => { event.preventDefault(); void send(); }}>
         <label className="sr-only" htmlFor="lead-reply">{t("lead.reply.label", { defaultValue: "Message to the lead" })}</label>
-        <textarea id="lead-reply" ref={box} rows={2} value={text} disabled={resting}
+        <textarea id="lead-reply" ref={box} rows={2} className="text-area" value={text} disabled={resting}
           placeholder={resting
             ? t("lead.reply.resting", { defaultValue: "The lead is resting while this renders. It reads your message when it is back." })
             : status.state === "question"
@@ -292,8 +291,8 @@ export function LeadPanel({ project, story, lead, status, ready, chat, onTab, on
             }
           }} />
         <button type="submit" className="primary-button lead-panel__send" disabled={resting || lead.busy || !text.trim()}
-          aria-label={t("lead.reply.send", { defaultValue: "Send to the lead" })}>
-          <SendIcon />
+          title={t("lead.reply.send", { defaultValue: "Send to the lead" })}>
+          {t("lead.reply.sendShort", { defaultValue: "Send" })}
         </button>
       </form>
       {status.active && !resting ? (

@@ -164,8 +164,9 @@ test("project defaults on Overview: pick 1080p and 50 fps", async ({ page, reque
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 720p · 24 fps");
   // Collapsed once the project has shots; the summary still says what is set.
   const overview = page.locator("#project-panel-overview");
-  await overview.getByText("Project defaults", { exact: true }).click();
-  await overview.getByRole("radio", { name: /^1080p/ }).click();
+  await overview.getByText("Film setup", { exact: true }).click();
+  // Film setup's own row: the lead's setup shows 720p, 1080p and 4K too.
+  await overview.locator("#disclosure-story-settings").getByRole("radio", { name: /^1080p/ }).click();
   await overview.getByRole("radio", { name: "50 fps" }).click();
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 1080p · 50 fps");
   // The voice is a picker over the real voice list, not a blank text box.

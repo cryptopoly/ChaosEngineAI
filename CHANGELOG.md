@@ -8,6 +8,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 **Chat and Studio tools**
 
+- **Studio Projects (beta): the project lead.** Each film has one lead, a chat model on this computer that plans and makes the film inside its project. It always runs under the app's own controller, cannot change the film's size, shape, frame rate or models, and cannot touch another project. A ready check before Start, one status line with Stop on every project tab, and one conversation per film (D0230).
+- Chat has no Studio switch and no Keep going any more: the Studio tools work only for a project's lead. Old Studio chats still open and link to their project.
 - **Terminal chat**: `chaosengine-cli chat [model]` is an interactive chat in the terminal (one backend chat across turns, `/new`, `/system`, `/think`, `/stats`, Ctrl-C stops a reply), with the same model loading options as `load`.
 - **Keep going** for Studio chats: the app nudges the model after a reply that made nothing, frees GPU memory while a render runs, stops a run whose waited job makes no progress, and checks the film length against the brief. Control, chips and app-written nudges show in the thread; a run can be armed on a new chat (FU-188, FU-191, FU-197, FU-198, FU-207, FU-219).
 - **Plan card** for Studio renders: prices the settings that will run, Draft, Standard and Final buttons, Expert settings priced and validated, draft stills priced with the draft model; the card comes back after a reload and can be answered (FU-240, FU-241, S-J).

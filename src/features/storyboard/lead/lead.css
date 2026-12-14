@@ -1,5 +1,5 @@
 /* The project lead (D0230): the lead column of the Overview, the status line and the small card on Plan and the Board. */
-.overview-tab--lead {
+.overview-tab.overview-tab--lead {
   display: grid;
   grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
   gap: 20px;
@@ -11,7 +11,7 @@
   min-width: 0;
 }
 @media (max-width: 1000px) {
-  .overview-tab--lead {
+  .overview-tab.overview-tab--lead {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -153,10 +153,23 @@
 .lead-panel__notes ul {
   padding-left: 18px;
 }
-.lead-panel__hours input,
-.studio-plan-card__hours input {
+.lead-panel__hours input.text-input,
+.studio-plan-card__hours input.text-input {
   width: 4.5em;
   margin-left: 8px;
+  padding: 4px 8px;
+}
+.lead-link {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lead-link:hover {
+  color: var(--accent-strong);
 }
 .studio-plan-card__hours,
 .studio-plan-card__carry-note {
@@ -175,7 +188,6 @@
   resize: vertical;
 }
 .lead-panel__send {
-  min-width: 44px;
   min-height: 44px;
 }
 .lead-panel__hint {
@@ -219,18 +231,4 @@
 .lead-card__ask input {
   width: 100%;
   min-width: 0;
-}
-.chat-studio-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--panel-alt);
-}
-.chat-studio-banner p {
-  margin: 0;
-  flex: 1 1 240px;
 }

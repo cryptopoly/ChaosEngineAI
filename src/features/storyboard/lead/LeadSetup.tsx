@@ -230,7 +230,7 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
             ? t("lead.setup.again", { defaultValue: "Start the lead again" })
             : t("lead.setup.start", { defaultValue: "Start the lead" })}
         </button>
-        <button type="button" className="link-button" onClick={onByHand}>
+        <button type="button" className="lead-link" onClick={onByHand}>
           {t("lead.setup.byHand", { defaultValue: "Work by hand instead" })}
         </button>
       </div>

@@ -3599,7 +3599,8 @@
       "answer": null,
       "change": null,
       "placeholder": null,
-      "pauses": null
+      "pauses": null,
+      "sendShort": null
     },
     "thread": {
       "needsYou": null,
@@ -3694,7 +3695,6 @@
       "finished": null,
       "paused": null,
       "review": null,
-      "checkSetup": null,
       "answer": null,
       "carryOn": null,
       "export": null,

@@ -4,6 +4,9 @@ import { costLabel } from "../speak/speakLogic";
 import { useCostText } from "../speak/costText";
 import { offeredCloneModels, modelToDownload } from "./cloneLogic";
 import type { CloneModel } from "./cloneApi";
+import { ModelAdviceLine } from "../../../components/studio/ModelAdvice";
+
+const CLONE_JOBS = ["voice-clone"] as const;
 
 /**
  * The "Cloning model" choice in the new-voice form: one radio per downloaded cloning model (name, download size and
@@ -62,6 +65,15 @@ export function CloneModelPicker({
           </span>
         </label>
       ))}
+      {/* The recommended mark with its reason, for the chosen model. */}
+      <ModelAdviceLine
+        showPictureInput={false}
+        row={(() => {
+          const chosen = offered.find((m) => m.key === selected);
+          return chosen ? { id: chosen.key, advice: chosen.advice } : null;
+        })()}
+        jobs={CLONE_JOBS}
+      />
     </fieldset>
   );
 }

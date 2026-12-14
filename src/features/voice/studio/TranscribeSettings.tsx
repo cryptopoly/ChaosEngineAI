@@ -6,9 +6,12 @@
 import type { MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { SttModel, VoiceRuntime } from "../../../types";
+import { ModelAdviceLine } from "../../../components/studio/ModelAdvice";
+import { adviceOptionLabel, recommendedFor } from "../../../components/studio/adviceText";
 import { VOICE_LANGUAGES, sttLanguageMode, sttLanguageModeText, voiceLanguageName } from "../voiceLanguages";
 
 const SPEAKER_COUNTS = [0, 2, 3, 4, 5, 6, 8];
+const STT_JOBS = ["speech-to-text"] as const;
 
 export interface JobOptions {
   model: string;
@@ -49,13 +52,25 @@ export function TranscribeSettings({
             <option key={m.id} value={m.id}>
               {t("voice.transcribe.modelOption", {
                 defaultValue: "{name}, {language}",
-                name: m.name,
+                name: adviceOptionLabel(tf as never, m.name, m, STT_JOBS),
                 language: sttLanguageModeText(sttLanguageMode(m.key, options.language), tf),
               })}
             </option>
           ))}
         </select>
       </label>
+      {/* The recommended mark with its reason; another model is named with one button to switch to it. */}
+      <ModelAdviceLine
+        showPictureInput={false}
+        row={model ? { id: model.key ?? model.id, advice: model.advice } : null}
+        jobs={STT_JOBS}
+        suggest={recommendedFor(runtime.sttModels, "speech-to-text")}
+        offerInstalled
+        onSwitch={(key) => {
+          const target = runtime.sttModels.find((m) => m.key === key);
+          if (target) onChange({ model: target.id });
+        }}
+      />
       <div className="voice-studio__row">
         <label className="voice-settings__field">
           <span>{t("voice.transcribe.language", { defaultValue: "Language" })}</span>

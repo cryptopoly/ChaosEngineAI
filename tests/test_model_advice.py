@@ -17,7 +17,9 @@ from backend_service.catalog.video_upscale_models import VIDEO_UPSCALE_MODELS, V
 from backend_service.helpers import model_advice
 from backend_service.helpers.hardware_class import hardware_class
 from backend_service.helpers.media_input import picture_input
+from backend_service.catalog.voice_models import VOICE_MODELS
 from backend_service.mcp_bridge import models as bridge_models
+from backend_service.voice_runtime import _STT_MODELS
 
 MAC_64 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 64})
 MAC_16 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 16})
@@ -40,7 +42,8 @@ CATALOGUE = {
     "music": _ids(MUSIC_MODEL_FAMILIES),
     "image-upscale": {UPSCALE_MODEL_ID: {}},
     "video-upscale": {row["id"]: row for row in VIDEO_UPSCALE_MODELS + VIDEO_UPSCALE_QUALITY_MODELS},
-    "voice": {},
+    "voice": {row["key"]: row for row in VOICE_MODELS},
+    "stt": {row["key"]: row for row in _STT_MODELS},
 }
 
 
@@ -79,9 +82,17 @@ class RankDataTests(unittest.TestCase):
         for model in ranked_ids("clip-from-picture"):
             self.assertEqual(picture_input(CATALOGUE["video"][model], "video")["use"], "start", model)
 
-    def test_speech_has_no_rank_until_there_is_evidence(self):
-        self.assertEqual(ADVICE_JOBS["speech"]["ranks"], [])
-        self.assertEqual(ADVICE_JOBS["voice-clone"]["ranks"], [])
+    def test_speech_and_speech_to_text_orders_are_all_marked_thin_and_say_so(self):
+        # No fair comparison covers these models: the order is the app's own default, and every line says so.
+        for job in ("speech", "voice-clone", "speech-to-text"):
+            self.assertTrue(ADVICE_JOBS[job]["ranks"], job)
+            self.assertIs(ADVICE_JOBS[job].get("standIn"), False, job)
+            for rank in ADVICE_JOBS[job]["ranks"]:
+                self.assertTrue(rank.get("thin"), rank["models"])
+                self.assertRegex(rank["reason"], r"No (independent )?ranking", rank["models"])
+        from backend_service.catalog.voice_models import DEFAULT_CLONE_MODEL
+
+        self.assertEqual(ADVICE_JOBS["voice-clone"]["ranks"][0]["models"][0], DEFAULT_CLONE_MODEL)
 
 
 class RecommendTests(unittest.TestCase):
@@ -214,6 +225,41 @@ class RecommendTests(unittest.TestCase):
         self.assertEqual([(a["job"], a["pick"]) for a in klein["advice"]],
                          [("pictures", "faster"), ("pictures-look", "best")])
         self.assertNotIn("advice", iris)
+
+
+class VoiceAdviceTests(unittest.TestCase):
+    def voice(self, key, status="fits", installed=False, **extra):
+        return {"key": key, "name": key, "fit": {"status": status}, "installed": installed, "sizeGb": 2.0,
+                "licence": {"name": "Apache 2.0", "commercial": "yes"}, "estimates": {"secondsPer10sAudio": 3.0}, **extra}
+
+    def marks(self, rows):
+        return {row["key"]: [(a["job"], a["pick"], a["thin"]) for a in row.get("advice", [])] for row in rows}
+
+    def test_the_default_natural_and_cloning_models_are_marked_thin(self):
+        rows = [self.voice("qwen3-tts-0.6b"), self.voice("qwen3-tts-1.7b"), self.voice("qwen3-tts-custom-0.6b"),
+                self.voice("qwen3-tts-custom-1.7b"), self.voice("chatterbox-turbo")]
+        marks = self.marks(model_advice.annotate_keyed(rows, "voice"))
+        self.assertEqual(marks["qwen3-tts-custom-1.7b"], [("speech", "best", True)])
+        self.assertEqual(marks["qwen3-tts-1.7b"], [("voice-clone", "best", True)])
+        self.assertEqual([marks[k] for k in ("qwen3-tts-0.6b", "qwen3-tts-custom-0.6b", "chatterbox-turbo")], [[], [], []])
+
+    def test_a_model_that_does_not_run_here_gives_way_and_no_unranked_model_stands_in(self):
+        rows = [self.voice("qwen3-tts-custom-1.7b", "unknown"), self.voice("qwen3-tts-custom-0.6b"), self.voice("orpheus-3b")]
+        self.assertEqual(self.marks(model_advice.annotate_keyed(rows, "voice"))["qwen3-tts-custom-0.6b"],
+                         [("speech", "best", True)])
+        only = [self.voice("orpheus-3b"), self.voice("voxcpm2")]
+        self.assertEqual(self.marks(model_advice.annotate_keyed(only, "voice")), {"orpheus-3b": [], "voxcpm2": []})
+
+    def test_speech_to_text_follows_the_apps_defaults(self):
+        def stt(key, **extra):
+            return {"id": f"repo/{key}", "key": key, "name": key, "sizeGb": 1.0, "installed": False, "licence": "MIT", **extra}
+
+        mac = [stt("parakeet-tdt-v3"), stt("whisper-large-v3-turbo"), stt("whisper-base")]
+        self.assertEqual(self.marks(model_advice.annotate_keyed(mac, "stt"))["parakeet-tdt-v3"],
+                         [("speech-to-text", "best", True)])
+        card = [stt("qwen3-asr-1.7b", gpuFacts=["This GPU has 4 GB"]), stt("whisper-large-v3-turbo")]
+        marks = self.marks(model_advice.annotate_keyed(card, "stt"))
+        self.assertEqual((marks["qwen3-asr-1.7b"], marks["whisper-large-v3-turbo"]), ([], [("speech-to-text", "best", True)]))
 
 
 class ReferenceMachineTests(unittest.TestCase):

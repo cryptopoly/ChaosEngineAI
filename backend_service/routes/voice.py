@@ -152,7 +152,9 @@ def voice_runtime(request: Request) -> dict[str, Any]:
     )
 
     caps = get_voice_capabilities()
-    caps["sttModels"] = list_stt_models()
+    from backend_service.helpers.model_advice import annotate_keyed  # noqa: PLC0415
+
+    caps["sttModels"] = annotate_keyed(list_stt_models(), "stt")  # the recommended mark of the model pickers
     # The forced aligner's "Word timings" download (D-101), or null where the GPU dictation models are not offered.
     caps["aligner"] = aligner_row()
     caps["ttsVoices"] = list_tts_voices()
@@ -432,6 +434,9 @@ def list_voice_models(request: Request) -> dict[str, Any]:
     models = voice_clone.list_models(every_model=True)
     # Fit on this machine from the measured peak, and Kokoro's row (part of the runtime) for the Models table.
     kokoro = annotate_voice_models(models, host_hardware_class())
+    from backend_service.helpers.model_advice import annotate_keyed  # noqa: PLC0415
+
+    annotate_keyed(models, "voice")
     from backend_service.catalog import voice_models  # noqa: PLC0415
 
     # ``unmeasuredListed``: the dev-only CHAOSENGINE_VOICE_UNMEASURED switch is on, so unmeasured CUDA rows are listed.

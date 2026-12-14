@@ -151,7 +151,8 @@ def recommend(job: str, variants: Iterable[dict[str, Any]], *, installed_only: b
         if best_row is not None:
             break
     if best_row is None or best_index is None:
-        return {"best": _stand_in(job, rows, installed_only, hardware_kind), "faster": None}
+        stand_in = ADVICE_JOBS[job].get("standIn", True)
+        return {"best": _stand_in(job, rows, installed_only, hardware_kind) if stand_in else None, "faster": None}
     best = _pick(best_row, ranks[best_index], job, "best", hardware_kind)
     if not best["tight"]:
         # "Fits" comes first, but a better-ranked model that is only a tight fit here is named beside the pick.
@@ -193,6 +194,30 @@ def annotate_advice(families: list[dict[str, Any]], kind: str, hardware_kind: st
 
         logging.getLogger(__name__).warning("Could not work out model advice for the %s catalog", kind, exc_info=True)
     return families
+
+
+def annotate_keyed(rows: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
+    """As ``annotate_advice`` for the speech (``voice``) and speech to text (``stt``) rows, which are known by
+    ``key``. Speech rows carry their ``fit`` already; a speech to text row runs here unless it lists why this GPU
+    cannot run it (``gpuFacts``). Never raises."""
+    try:
+        views = []
+        for row in rows:
+            view = {**row, "id": row.get("key")}
+            if kind == "stt":
+                view.update(fit={"status": "unknown" if row.get("gpuFacts") else "fits"}, estimates={}, licence=None)
+            views.append(view)
+        by_key = {str(row.get("key")): row for row in rows}
+        for job in jobs_for(kind):
+            picks = recommend(job, views)
+            for pick in (picks["best"], picks["faster"]):
+                if pick is not None and str(pick["id"]) in by_key:
+                    by_key[str(pick["id"])].setdefault("advice", []).append(pick)
+    except Exception:  # noqa: BLE001 - advice is an extra; a model list never fails for it
+        import logging
+
+        logging.getLogger(__name__).warning("Could not work out model advice for the %s models", kind, exc_info=True)
+    return rows
 
 
 def annotate_rows(rows: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:

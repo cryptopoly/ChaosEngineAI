@@ -5,7 +5,7 @@ import { test, expect } from "./fixtures";
 import { openProject, SHOTS_DIR, seedProject } from "./helpers";
 
 // UX declutter phase 7: Projects (D0178). The project's header is one row: the back link, the navigation row
-// (Overview, the stages of the film, Cast; the old tab row merged into the stage rail) with the stage's sentence and
+// (Overview, the Board, the stages of the film from Cast, the Editor; the old tab row merged into the stage rail) with the stage's sentence and
 // one button under it (the button ends at the header's right edge), and Project settings, Undo and Redo. The workspace
 // header names the project once. The format chips and the rename field moved into the Project settings popover; the
 // group on Overview is Project defaults. The shot editor keeps the prompts, where the shot starts and its length on
@@ -28,11 +28,12 @@ test.describe("1400 x 920", () => {
   test("one navigation row, the project named once, and the stage's button in view", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Declutter Harbour", shots: 3, takes: 1 });
     await openProject(page, project.name, "Overview");
-    // One tab list in the header: Overview first, the stages, Cast last; no second row of tabs.
+    // One tab list in the header: Overview first, the Board, the stages, the Editor last; no second row of tabs.
     await expect(page.locator(".project-shell [role=tablist]")).toHaveCount(1);
     const items = row(page).getByRole("tab");
     await expect(items.first()).toHaveAccessibleName("Overview");
-    await expect(items.last()).toHaveAccessibleName(/^Cast/);
+    await expect(items.last()).toHaveAccessibleName("Editor");
+    await expect(items).toHaveCount(10);
     expect(await row(page).locator(".stage-rail__step--done, .stage-rail__step--current, .stage-rail__step--todo, .stage-rail__step--attention, .stage-rail__step--progress, .stage-rail__step--skipped").count()).toBeGreaterThanOrEqual(7);
     // At this width the row is one line: every item shares the first item's top.
     const tops = await items.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
@@ -59,22 +60,24 @@ test.describe("1400 x 920", () => {
     await shoot(page, "d-overview");
   });
 
-  test("each stage opens its tab; Overview and Cast keep their own; arrow keys move along the row", async ({ page, request }) => {
+  test("each stage opens its tab; Overview, the Board and the Editor keep their own; arrow keys move along the row", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Row Film", shots: 2 });
     await openProject(page, project.name, "Overview");
     const stage = (name: string) => row(page).getByRole("tab", { name: new RegExp(`^${name} `) });
-    for (const [name, tab] of [["Shots", "plan"], ["Drafts", "storyboard"], ["Final", "storyboard"], ["Sound", "mixer"], ["Check", "export"], ["Export", "export"]] as const) {
+    for (const [name, tab] of [["Cast", "cast"], ["Shots", "plan"], ["Drafts", "storyboard"], ["Final", "storyboard"], ["Sound", "mixer"], ["Check", "export"], ["Export", "export"]] as const) {
       await stage(name).click();
       await expect(stage(name)).toHaveAttribute("aria-selected", "true");
       await expect(page.locator(`#project-panel-${tab}`)).toBeVisible();
     }
-    await row(page).getByRole("tab", { name: /^Cast/ }).click();
-    await expect(page.locator("#project-panel-cast")).toBeVisible();
+    await row(page).getByRole("tab", { name: "Board", exact: true }).click();
+    await expect(page.locator("#project-panel-freestyle")).toBeVisible();
+    await row(page).getByRole("tab", { name: "Editor", exact: true }).click();
+    await expect(page.locator("#project-panel-editor")).toBeVisible();
     await page.keyboard.press("Home");
     await expect(row(page).getByRole("tab", { name: "Overview" })).toBeFocused();
     await expect(page.locator("#project-panel-overview")).toBeVisible();
     await page.keyboard.press("ArrowLeft");
-    await expect(row(page).getByRole("tab", { name: /^Cast/ })).toBeFocused();
+    await expect(row(page).getByRole("tab", { name: "Editor", exact: true })).toBeFocused();
   });
 
   test("Project settings: name and format in a popover inside the window", async ({ page, request }) => {

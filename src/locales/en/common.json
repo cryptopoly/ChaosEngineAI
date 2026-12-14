@@ -41,7 +41,7 @@
     "storyProjects": "Projects",
     "storyBoard": "Board",
     "storyMixer": "Mixer",
-    "projects": "Projects",
+    "projects": "Studio Projects",
     "videoUpscale": "Upscale"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "Your films, one folder each",
     "storyBoard": "Shots, takes and prompts",
     "storyMixer": "Picture, sound and export",
-    "projects": "Storyboard films: shots, sound, export",
+    "projects": "Films made with the project lead, or by hand",
     "videoUpscale": "Make a video sharper and bigger"
   },
   "tabShortLabels": {
@@ -1612,5 +1612,6 @@
     "stop": "Stop",
     "move": "Move",
     "reinstall": "Reinstall"
-  }
+  },
+  "beta": "beta"
 }

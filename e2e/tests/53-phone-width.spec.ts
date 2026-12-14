@@ -56,7 +56,7 @@ const PAGES: Array<[string, string | null]> = [
   ["Music and Audio", "Models"],
   ["Music and Audio", "Studio"],
   ["Music and Audio", "Library"],
-  ["Projects", null],
+  ["Studio Projects", null],
   ["Settings", null],
   ["Server", null],
   ["Benchmarks", "Run"],

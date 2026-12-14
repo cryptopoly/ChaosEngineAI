@@ -134,21 +134,6 @@ export function writeOpenProjectId(id: string | null): void {
   openProjectAt(id);
 }
 
-/**
- * Audit change 12: the Board tab sits behind "More" until the board has cards placed on it (a saved position), so
- * it does not read as a second Storyboard. While it is the open tab it shows in the row. The id stays `freestyle`,
- * so remembered routes still open it.
- */
-export function boardInUse(project: { board?: { pos?: Record<string, unknown> } } | null | undefined): boolean {
-  return Object.keys(project?.board?.pos ?? {}).length > 0;
-}
-
-/** The tabs in the row, in order; `freestyle` only when the board is in use or open. */
-export function visibleTabs(project: { board?: { pos?: Record<string, unknown> } } | null | undefined, tab: ProjectTabId): ProjectTabId[] {
-  const showBoard = boardInUse(project) || tab === "freestyle";
-  return PROJECT_TABS.filter((id) => id !== "freestyle" || showBoard);
-}
-
 /** D0224: a project made from "Edit my own files" shows only these tabs; the others open the Editor. */
 export const EDITOR_PROJECT_TABS: readonly ProjectTabId[] = ["editor", "mixer", "export"];
 

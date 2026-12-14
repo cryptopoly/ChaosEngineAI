@@ -8,7 +8,7 @@ import type {
   StoryboardStageStatus,
   StoryboardStages,
 } from "../../../../types";
-import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS, visibleTabs } from "../../projectRoute";
+import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS } from "../../projectRoute";
 import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../../projectTemplates";
 import { batchArgs, currentStage, destinationOf, focusSongSection, opensSongSection, railStages, shownStage, visibleStages } from "../stageLogic";
 
@@ -177,13 +177,9 @@ describe("how each stage reads", () => {
   });
 });
 
-describe("Board behind More (audit change 12)", () => {
-  it("keeps Board out of the row until a card is placed, but shows it while open", () => {
-    expect(visibleTabs({ board: { pos: {} } }, "overview")).not.toContain("freestyle");
-    expect(visibleTabs(null, "overview")).toEqual(["overview", "plan", "cast", "storyboard", "editor", "mixer", "export"]);
-    expect(visibleTabs({ board: { pos: { s1: { x: 0, y: 0 } } } }, "overview")).toContain("freestyle");
-    expect(visibleTabs(null, "freestyle")).toContain("freestyle");
-    expect(PROJECT_TABS).toContain("freestyle"); // remembered routes still open it
+describe("the Board's id", () => {
+  it("stays `freestyle`, so remembered routes still open it", () => {
+    expect(PROJECT_TABS).toContain("freestyle");
   });
 });
 

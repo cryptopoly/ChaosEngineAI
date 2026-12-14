@@ -41,7 +41,7 @@
     "storyProjects": "프로젝트",
     "storyBoard": "보드",
     "storyMixer": "믹서",
-    "projects": "프로젝트",
+    "projects": null,
     "videoUpscale": "업스케일"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "내 영상, 영상마다 폴더 하나",
     "storyBoard": "샷, 테이크, 프롬프트",
     "storyMixer": "화면, 소리, 내보내기",
-    "projects": "스토리보드 영상: 샷, 소리, 내보내기",
+    "projects": null,
     "videoUpscale": "비디오를 더 선명하고 크게 만들기"
   },
   "tabShortLabels": {
@@ -1612,5 +1612,6 @@
     "stop": null,
     "move": null,
     "reinstall": null
-  }
+  },
+  "beta": null
 }

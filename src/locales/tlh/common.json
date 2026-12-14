@@ -41,7 +41,7 @@
     "storyProjects": "Qu'",
     "storyBoard": "'echlet",
     "storyMixer": "DuDwI'",
-    "projects": "Qu'",
+    "projects": null,
     "videoUpscale": null
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "lutlIj; Hoch nav ghom wa'",
     "storyBoard": "'ay', nID, QIn je",
     "storyMixer": "mIllogh, wab, ngeH je",
-    "projects": "lut 'echlet lut: 'ay', wab, ngeH",
+    "projects": null,
     "videoUpscale": null
   },
   "tabShortLabels": {
@@ -1612,5 +1612,6 @@
     "stop": null,
     "move": null,
     "reinstall": null
-  }
+  },
+  "beta": null
 }

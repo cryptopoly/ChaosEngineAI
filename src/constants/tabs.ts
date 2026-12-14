@@ -30,6 +30,8 @@ export interface TabConfig {
   /** Listed only when Settings > General > "Show experimental tabs" is on (off by default). The page and its
    * routes stay; a request for a hidden tab lands on the Dashboard (``visibleTabRequest``). */
   experimental?: boolean;
+  /** A beta feature: the name is followed by an italic "beta" in the sidebar and the page title. */
+  beta?: boolean;
 }
 
 export const tabs: TabConfig[] = [
@@ -55,7 +57,7 @@ export const tabs: TabConfig[] = [
   { id: "music-library", label: "Music and Audio Library", labelKey: "tabs.musicLibrary", caption: "Tracks and sounds you made", captionKey: "tabCaptions.musicLibrary", group: "music", shortLabel: "Library", shortLabelKey: "tabShortLabels.musicLibrary" },
   // One entry for the film projects (D-65): the list, then a project's own tabs. The old Projects,
   // Board and Mixer ids redirect through ``tabRedirects.ts``.
-  { id: "storyboard", label: "Projects", labelKey: "tabs.projects", caption: "Storyboard films: shots, sound, export", captionKey: "tabCaptions.projects", section: "make" },
+  { id: "storyboard", label: "Studio Projects", labelKey: "tabs.projects", caption: "Films made with the project lead, or by hand", captionKey: "tabCaptions.projects", section: "make", beta: true },
   { id: "server", label: "Server", labelKey: "tabs.server", caption: "OpenAI-compatible local API", captionKey: "tabCaptions.server" },
   { id: "benchmarks", label: "Benchmarks", labelKey: "tabs.benchmarks", caption: "Run a new benchmark", captionKey: "tabCaptions.benchmarks", group: "benchmarks", shortLabel: "Run", shortLabelKey: "tabShortLabels.benchmarks" },
   { id: "benchmark-history", label: "Benchmark History", labelKey: "tabs.benchmarkHistory", caption: "Compare saved runs", captionKey: "tabCaptions.benchmarkHistory", group: "benchmarks", shortLabel: "History", shortLabelKey: "tabShortLabels.benchmarkHistory" },

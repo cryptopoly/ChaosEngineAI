@@ -26,7 +26,6 @@ import {
   parseRoute,
   readRoute,
   routeWith,
-  visibleTabs,
 } from "../projectRoute";
 import { filterAndSort, isBundleName, nextTabIndex, readListSort, writeListSort } from "../projectShellLogic";
 import { navItems, selectedNavItem } from "../guide/navLogic";
@@ -280,19 +279,18 @@ describe("project shell header and cast card", () => {
   } as unknown as StoryboardProject;
 
   it("renders one navigation row with the open tab selected, counts on Cast and Storyboard, and Project settings", () => {
-    const items = navItems(null, visibleTabs(project, "cast"));
+    const items = navItems(null);
     const html = renderToStaticMarkup(
       <ProjectShellHeader project={project} busy={false} conflict
         onDismissConflict={() => undefined} onBack={() => undefined}
-        onUndo={() => undefined} onRedo={() => undefined} onTab={() => undefined}
+        onUndo={() => undefined} onRedo={() => undefined}
         nav={{ items, selected: selectedNavItem(items, "cast", null), onSelect: () => undefined }}
         settings={<ProjectSettingsPopover project={project} busy={false} op={async () => true} onRename={() => undefined} onOpenSettings={() => undefined} />} />,
     );
     expect(html.match(/role="tablist"/g)).toHaveLength(1);
-    // Audit change 12: the Board waits behind "More" until it has cards placed on it.
-    expect(html.match(/role="tab"/g)).toHaveLength(7);
-    expect(html).toContain('aria-haspopup="menu"');
-    expect(html).toContain(">More<");
+    // D0230: every tab is in the row, the Board and the Editor included; there is no More menu.
+    expect(html.match(/role="tab"/g)).toHaveLength(8);
+    expect(html).not.toContain(">More<");
     expect(html).toMatch(/aria-selected="true"[^>]*><span class="stage-rail__name">Cast/);
     expect(html).toContain("1 stale");
     // D0178: the format moved from chips into the Project settings button's popover; the button's title says it.

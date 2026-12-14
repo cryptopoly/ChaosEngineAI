@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { RUN_HOME, goToProjects, openProject, openProjectTab, seedProject } from "./helpers";
+import { RUN_HOME, goToProjects, openNewProjectDialog, openProject, openProjectTab, projectsNavButton, seedProject } from "./helpers";
 
 // Projects (D-65): the one Projects entry, its list (search, templates), the project shell with its five
 // tabs, the Cast with up to four pictures, and the Storyboard, Mixer and Export tabs. Projects with takes
@@ -28,11 +28,7 @@ async function moreWays(page: Page) {
 
 async function newProjectDialog(page: Page) {
   await goToProjects(page);
-  // Earlier specs seeded projects in the shared backend, so the list is not empty here.
-  await main(page).getByRole("button", { name: "New project" }).first().click();
-  const dialog = page.getByRole("dialog", { name: "New project" });
-  await expect(dialog).toBeVisible();
-  return dialog;
+  return await openNewProjectDialog(page);
 }
 
 test("create a project in a portrait aspect ratio and add shots", async ({ page }) => {
@@ -184,8 +180,8 @@ test("a project with no cast: add a shot and nothing asks for a character", asyn
   await dialog.getByRole("textbox").first().fill("Busy Street");
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(title(page, "Busy Street")).toBeVisible();
-  // The cast is optional: the rail skips its Look stage and leads with the shots, and Overview says "no cast".
-  await expect(stage(page, "Look")).toHaveAccessibleName("Look Skipped");
+  // The cast is optional: the rail skips its Cast stage and leads with the shots, and Overview says "no cast".
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast Skipped");
   await expect(rail(page).getByRole("button", { name: "Plan the shots" })).toBeVisible();
   await expect(rail(page).getByRole("button", { name: "Open Cast" })).toHaveCount(0);
   await openProjectTab(page, "Storyboard");
@@ -376,11 +372,12 @@ test("tabs: arrow keys move along the navigation row and the project reopens on 
   const project = await seedProject(request, { name: "Keys Film", shots: 1 });
   await openProject(page, project.name, "Overview");
   const tabs = page.getByRole("tablist", { name: "Project" });
-  // One row (D0178): Overview, the stages (no song: Song and Lip sync hidden), then Cast. The Board sits behind More
-  // until it has cards (audit change 12, 8e7215c9).
-  await expect(tabs.getByRole("tab")).toHaveText([/^Overview/, /Look/, /Shots/, /Drafts/, /Final/, /Sound/, /Check/, /Export/, /^Cast/]);
-  await expect(shell(page).getByRole("button", { name: "More", exact: true })).toBeVisible();
+  // One row (D0178, D0230): Overview, the Board, the stages (no song: Song and Lip sync hidden), then the Editor.
+  // There is no More menu and no second Cast item.
+  await expect(tabs.getByRole("tab")).toHaveText([/^Overview/, /^Board/, /Cast/, /Shots/, /Drafts/, /Final/, /Sound/, /Check/, /Export/, /^Editor/]);
+  await expect(shell(page).getByRole("button", { name: "More", exact: true })).toHaveCount(0);
   await tabs.getByRole("tab", { name: "Overview" }).focus();
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   // Shots opens Plan.
@@ -388,13 +385,13 @@ test("tabs: arrow keys move along the navigation row and the project reopens on 
   await expect(stage(page, "Shots")).toBeFocused();
   await expect(page.locator("#project-panel-plan")).toBeVisible();
   await page.keyboard.press("End");
-  await expect(tabs.getByRole("tab", { name: /^Cast/ })).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.getByRole("tab", { name: /^Editor/ })).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowLeft");
   await expect(stage(page, "Export")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#project-panel-export")).toBeVisible();
   // Leave and come back through the sidebar: the project is still open, on Export.
   await page.getByRole("navigation", { name: "Primary" }).locator(".nav-button", { hasText: /^Dashboard/ }).click();
-  await page.getByRole("navigation", { name: "Primary" }).locator(".nav-button", { hasText: /^Projects/ }).click();
+  await projectsNavButton(page.getByRole("navigation", { name: "Primary" })).click();
   await expect(title(page, project.name)).toBeVisible();
   await expect(page.locator("#project-panel-export")).toBeVisible();
   await expect(rail(page).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Check|Export) /);
@@ -488,10 +485,10 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   const project = await seedProject(request, { name: "Walk Film", shots: 2, takes: 1 });
   await openProject(page, project.name, "Overview");
   // The stage rail (Overview's checklist before 25 November): the seeded shots have no prompt yet, so Shots needs a
-  // look and opens the Storyboard; the optional cast (Look) is skipped and the drafts are under way.
+  // look and opens the Storyboard; the optional Cast stage is skipped and the drafts are under way.
   await expect(stage(page, "Shots")).toHaveAccessibleName("Shots Needs a look");
   await expect(rail(page)).toContainText("2 shots have no prompt.");
-  await expect(stage(page, "Look")).toHaveAccessibleName("Look Skipped");
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast Skipped");
   await expect(stage(page, "Drafts")).not.toHaveAccessibleName(/Done$/);
   await expect(page.getByText(/^2 shots · 0 with a clip · 1 still only/)).toBeVisible();
   await rail(page).getByRole("button", { name: "Open the Storyboard" }).click();
@@ -510,5 +507,5 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await expect(page.getByRole("tab", { name: /^Cast/ })).toContainText("1");
   await openProjectTab(page, "Cast");
   await expect(page.locator(".cast-card").getByRole("button", { name: /^Remove picture/ })).toHaveCount(1);
-  await expect(stage(page, "Look")).toHaveAccessibleName("Look Done");
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast 1 Done");
 });

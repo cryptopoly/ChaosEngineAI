@@ -1,18 +1,19 @@
 /**
- * The Projects list (D-65): search and sort the projects, open one, make one (optionally from a template), or
- * import a .chaosfilm bundle with the button or by dropping it on the list. Rename, export and delete sit in
- * each card's menu.
+ * The Studio Projects list (D-65, D0230): the start card (a brief and Start, or the by-hand ways in), then the
+ * projects: search and sort them, open one, or import a .chaosfilm bundle with the button or by dropping it on the
+ * list. Rename, export and delete sit in each card's menu.
  */
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { createStoryboardProject, deleteStoryboardProject, importStoryboardBundle, installStoryboardSample, runStoryboardOp } from "../../api";
-import { PlusIcon } from "../../components/icons/ActionIcons";
 import { Panel } from "../../components/Panel";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ProjectCard } from "./ProjectCard";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { ProjectDialog, type ProjectDialogResult } from "./ProjectDialog";
 import { SampleProjectCard } from "./SampleProjectCard";
+import { StartFilmCard } from "./StartFilmCard";
+import { startProject } from "./briefHints";
 import { newProjectDefaults, type VideoFitSource } from "./formatLogic";
 import { downloadProjectBundle, formatBundleBytes } from "./projectFiles";
 import { markMusicVideo } from "./projectRoute";
@@ -28,15 +29,19 @@ export interface ProjectListTabProps {
   videoFit?: VideoFitSource;
   imageModels?: ModelChoice[];
   videoModels?: ModelChoice[];
+  /** False when no chat model is installed: the start card says the next screen handles it. */
+  chatModelInstalled?: boolean;
 }
 
-export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageModels, videoModels }: ProjectListTabProps) {
+export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageModels, videoModels, chatModelInstalled }: ProjectListTabProps) {
   const { t, i18n } = useTranslation("studio");
   const { cards, loading, error, refresh } = useStoryboardProjects(backendOnline);
-  const [dialog, setDialog] = useState<{ mode: "create"; template?: "editor" } | { mode: "rename"; card: ProjectCardData } | null>(null);
+  const [dialog, setDialog] = useState<{ mode: "create"; template?: "musicVideo" | "editor" } | { mode: "rename"; card: ProjectCardData } | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<ProjectCardData | null>(null);
   const [working, setWorking] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [problem, setProblem] = useState<{ headline: string; detail: string } | null>(null);
@@ -62,7 +67,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  function openCreate(template?: "editor") {
+  function openCreate(template?: "musicVideo" | "editor") {
     setDialogError(null);
     setDialog({ mode: "create", template });
   }
@@ -81,6 +86,31 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     // Audit change 9: a music video opens with the stage rail on its Song stage.
     if (templateById(result.template).musicVideo) markMusicVideo(payload.project.id);
     return payload.project.id;
+  }
+
+  /**
+   * Start (D0230): a project named and sized from the brief's own words, with the brief saved as its plan's brief,
+   * opened on Overview. No model is asked. A project whose brief could not be saved is removed again, so a second
+   * try does not leave an empty one behind.
+   */
+  async function startFilm(brief: string) {
+    setStarting(true);
+    setStartError(null);
+    try {
+      const start = startProject(brief);
+      const made = await createStoryboardProject(start.name, start.defaults);
+      const { id, revision } = made.project;
+      try {
+        await runStoryboardOp(id, revision, "set_plan", start.plan);
+      } catch (err) {
+        await deleteStoryboardProject(id, revision).catch(() => undefined);
+        throw err;
+      }
+      onOpenProject(id, true);
+    } catch (err) {
+      setStartError(err instanceof Error ? err.message : String(err));
+      setStarting(false);
+    }
   }
 
   async function submitDialog(result: ProjectDialogResult) {
@@ -175,12 +205,6 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
       <button type="button" className="secondary-button" disabled={working} onClick={() => fileInput.current?.click()}>
         {t("storyProjects.import", { defaultValue: "Import bundle" })}
       </button>
-      <button type="button" className="secondary-button" onClick={() => openCreate("editor")}>
-        {t("storyProjects.editOwn", { defaultValue: "Edit my own files" })}
-      </button>
-      <button type="button" className="primary-button" onClick={() => openCreate()}>
-        <PlusIcon /> {t("storyProjects.new", { defaultValue: "New project" })}
-      </button>
       <input
         ref={fileInput}
         type="file"
@@ -199,11 +223,25 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
 
   return (
     <div className="content-grid storyboard-page">
-      <Panel
-        subtitle={t("storyProjects.subtitle", {
-          defaultValue: "{count, plural, one {# project} other {# projects}}",
-          count: cards.length,
+      <p className="muted-text span-2 studio-beta-note">
+        {t("startFilm.betaNote", {
+          defaultValue: "Beta: the project lead is new. It can get stuck; your film is always saved and every tab works by hand.",
         })}
+      </p>
+      <StartFilmCard
+        offline={!backendOnline}
+        working={starting}
+        error={startError}
+        chatModelInstalled={chatModelInstalled}
+        onStart={(brief) => void startFilm(brief)}
+        onByHand={openCreate}
+      />
+      <Panel
+        subtitle={
+          cards.length > 0
+            ? t("storyProjects.subtitle", { defaultValue: "{count, plural, one {# project} other {# projects}}", count: cards.length })
+            : undefined
+        }
         actions={actions}
         className={`span-2 project-list${dropOver ? " project-list--over" : ""}`}
       >

@@ -2548,7 +2548,11 @@
       "metaFormat": "{shots, plural, one {# shot} other {# shots}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 shots · {format}",
       "variantOf": "Variant of {name}",
-      "variant": "Variant"
+      "variant": "Variant",
+      "status": {
+        "exported": "Exported",
+        "byHand": "By hand"
+      }
     },
     "deleteBody": "{name} and every take, still and sound in its folder will be deleted. This cannot be undone.",
     "deleteFailed": "The project could not be deleted.",
@@ -3115,8 +3119,6 @@
       "editor": "Editor"
     },
     "tabsLabel": "Project",
-    "more": "More",
-    "boardHint": "Lay the shots and the cast out freely",
     "settings": {
       "models": "Image model {imageModel} · video model {videoModel} · voice {voice}",
       "openAll": "Change models and voice"
@@ -3423,7 +3425,6 @@
   "guide": {
     "stage": {
       "song": "Song",
-      "look": "Look",
       "shots": "Shots",
       "drafts": "Drafts",
       "final": "Final",
@@ -3583,5 +3584,17 @@
     "previous": "Previous",
     "next": "Next",
     "place": "{n} of {count}"
+  },
+  "startFilm": {
+    "title": "What film do you want to make?",
+    "placeholder": "A one-minute trailer for a puppet fantasy film. One lead character who looks the same in every shot. A tense score. The title at the end. 1080p.",
+    "hint": "The project lead (a chat model on this computer) plans it with you. Nothing renders until you approve.",
+    "noChatModel": "No chat model is installed yet. You can still start: the next screen shows what to download.",
+    "start": "Start",
+    "failed": "The project could not be started.",
+    "byHand": "Or start by hand:",
+    "blank": "Blank or template",
+    "musicVideo": "Music video",
+    "betaNote": "Beta: the project lead is new. It can get stuck; your film is always saved and every tab works by hand."
   }
 }

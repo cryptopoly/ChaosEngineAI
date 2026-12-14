@@ -41,7 +41,7 @@
     "storyProjects": "项目",
     "storyBoard": "分镜板",
     "storyMixer": "混音台",
-    "projects": "项目",
+    "projects": null,
     "videoUpscale": "放大"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "你的影片，每部一个文件夹",
     "storyBoard": "镜头、版本和提示词",
     "storyMixer": "画面、声音和导出",
-    "projects": "故事板影片：镜头、声音、导出",
+    "projects": null,
     "videoUpscale": "让视频更清晰、更大"
   },
   "tabShortLabels": {
@@ -1612,5 +1612,6 @@
     "stop": null,
     "move": null,
     "reinstall": null
-  }
+  },
+  "beta": null
 }

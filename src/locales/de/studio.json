@@ -2548,7 +2548,11 @@
       "metaFormat": "{shots, plural, one {# Shot} other {# Shots}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 Shots · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null
+      }
     },
     "deleteBody": "{name} und alle Takes, Standbilder und Sounds in seinem Ordner werden gelöscht. Das lässt sich nicht rückgängig machen.",
     "deleteFailed": "Das Projekt konnte nicht gelöscht werden.",
@@ -3115,8 +3119,6 @@
       "editor": null
     },
     "tabsLabel": "Projekt",
-    "more": "Mehr",
-    "boardHint": "Shots und Besetzung frei anordnen",
     "settings": {
       "models": "Bildmodell {imageModel} · Videomodell {videoModel} · Stimme {voice}",
       "openAll": "Modelle und Stimme ändern"
@@ -3423,7 +3425,6 @@
   "guide": {
     "stage": {
       "song": "Song",
-      "look": "Look",
       "shots": "Shots",
       "drafts": "Entwürfe",
       "final": "Final",
@@ -3583,5 +3584,17 @@
     "previous": null,
     "next": null,
     "place": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null
   }
 }

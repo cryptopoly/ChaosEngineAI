@@ -7,7 +7,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import { ProjectDialog } from "../../ProjectDialog";
 import { ProjectShellHeader } from "../../ProjectShellHeader";
-import { visibleTabs, type ProjectTabId } from "../../projectRoute";
+import type { ProjectTabId } from "../../projectRoute";
 import { navItems, selectedNavItem } from "../navLogic";
 
 const base = {
@@ -18,16 +18,16 @@ const base = {
 } as unknown as StoryboardProject;
 
 function header(project: StoryboardProject, tab: ProjectTabId = "overview", stagePanel?: ReactNode) {
-  const items = navItems(null, visibleTabs(project, tab));
+  const items = navItems(null);
   return renderToStaticMarkup(
     <ProjectShellHeader project={project} busy={false} conflict={false}
       onDismissConflict={() => undefined} onBack={() => undefined}
-      onUndo={() => undefined} onRedo={() => undefined} onTab={() => undefined}
+      onUndo={() => undefined} onRedo={() => undefined}
       nav={{ items, selected: selectedNavItem(items, tab, null), onSelect: () => undefined }} stagePanel={stagePanel} />,
   );
 }
 
-describe("project header: one navigation row, the stage panel and More (D0178, audit changes 1 and 12)", () => {
+describe("project header: one navigation row and the stage panel (D0178, D0230, audit change 1)", () => {
   it("has one tab list, and puts the stage panel under the top row", () => {
     const html = header(base, "overview", <div className="stage-rail__panel">panel</div>);
     expect(html.match(/role="tablist"/g)).toHaveLength(1);
@@ -36,19 +36,17 @@ describe("project header: one navigation row, the stage panel and More (D0178, a
     expect(html).not.toContain("Night Drive");
   });
 
-  it("keeps Board behind More until it has cards, then shows it as a tab", () => {
-    const empty = header(base);
-    expect(empty).not.toContain('id="project-nav-freestyle"');
-    expect(empty).toContain(">More<");
-    const used = header({ ...base, board: { pos: { s1: { x: 10, y: 20 } } } } as StoryboardProject);
-    expect(used).toContain('id="project-nav-freestyle"');
-    expect(used).not.toContain(">More<");
+  it("always shows the Board and the Editor in the row, with no More menu (D0230)", () => {
+    const html = header(base);
+    expect(html).toContain('id="project-nav-freestyle"');
+    expect(html).toContain('id="project-nav-editor"');
+    expect(html).not.toContain(">More<");
+    expect(html).not.toContain('aria-haspopup="menu"');
   });
 
-  it("shows Board as the selected tab while it is open, from a remembered route", () => {
+  it("shows Board as the selected tab while it is open", () => {
     const html = header(base, "freestyle");
     expect(html).toMatch(/id="project-nav-freestyle" aria-selected="true"/);
-    expect(html).not.toContain(">More<");
   });
 });
 

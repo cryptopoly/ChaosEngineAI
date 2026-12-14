@@ -41,7 +41,7 @@ test("a stopped backend is named on the page, every tab still opens, and the not
     await expect(notice(page)).toBeVisible();
   }
   const nav = page.getByRole("navigation", { name: "Primary" });
-  for (const single of ["Projects", "Settings", "Dashboard"]) {
+  for (const single of ["Studio Projects", "Settings", "Dashboard"]) {
     await nav.locator(".nav-button", { hasText: new RegExp(`^${single}`) }).click();
     await expect(page.locator(".error-boundary"), `${single} crashed while offline`).toHaveCount(0);
     await expect(notice(page)).toBeVisible();

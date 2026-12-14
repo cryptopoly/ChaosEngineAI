@@ -2548,7 +2548,11 @@
       "metaFormat": "{shots, plural, other {# ショット}} · {seconds} 秒 · {format}",
       "zeroShotsFormat": "0 ショット · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null
+      }
     },
     "deleteBody": "{name} と、そのフォルダ内のすべてのテイク、静止画、サウンドが削除されます。この操作は取り消せません。",
     "deleteFailed": "プロジェクトを削除できませんでした。",
@@ -3115,8 +3119,6 @@
       "editor": null
     },
     "tabsLabel": "プロジェクト",
-    "more": "その他",
-    "boardHint": "ショットとキャストを自由に並べます",
     "settings": {
       "models": "画像モデル {imageModel} · 動画モデル {videoModel} · ボイス {voice}",
       "openAll": "モデルとボイスを変更"
@@ -3423,7 +3425,6 @@
   "guide": {
     "stage": {
       "song": "曲",
-      "look": "ルック",
       "shots": "ショット",
       "drafts": "ドラフト",
       "final": "最終",
@@ -3583,5 +3584,17 @@
     "previous": null,
     "next": null,
     "place": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null
   }
 }

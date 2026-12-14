@@ -2548,7 +2548,11 @@
       "metaFormat": "{shots, plural, one {# plano} other {# planos}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 planos · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null
+      }
     },
     "deleteBody": "Se eliminarán {name} y todas las tomas, imágenes fijas y sonidos de su carpeta. No se puede deshacer.",
     "deleteFailed": "No se pudo eliminar el proyecto.",
@@ -3115,8 +3119,6 @@
       "editor": null
     },
     "tabsLabel": "Proyecto",
-    "more": "Más",
-    "boardHint": "Distribuye los planos y el reparto con libertad",
     "settings": {
       "models": "Modelo de imagen {imageModel} · modelo de video {videoModel} · voz {voice}",
       "openAll": "Cambiar modelos y voz"
@@ -3423,7 +3425,6 @@
   "guide": {
     "stage": {
       "song": "Canción",
-      "look": "Estilo",
       "shots": "Planos",
       "drafts": "Borradores",
       "final": "Final",
@@ -3583,5 +3584,17 @@
     "previous": null,
     "next": null,
     "place": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null
   }
 }

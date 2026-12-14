@@ -1,6 +1,6 @@
 /**
- * The project's one navigation row (D0178, audit change 1): Overview, the stages of the film in order, then Cast
- * (and the Board while it is in use), as one tab list (arrow keys, Home, End). Each stage reads done, now, needs a
+ * The project's one navigation row (D0178, D0230, audit change 1): Overview, the Board, the stages of the film in
+ * order, then the Editor, as one tab list (arrow keys, Home, End). Each stage reads done, now, needs a
  * look, under way, skipped or to do, and opens its tab (`navLogic.ts`). Stages that do not apply are hidden (no
  * song: Song and Lip sync), except that a Music video start shows and leads with the Song stage until a song is
  * attached. Without the guide the row names the tabs instead. The stage's sentence and button (`StagePanel`) sit
@@ -19,12 +19,10 @@ export interface StageRailProps {
   items: NavItem[];
   selected: NavItem | null;
   onSelect: (item: NavItem) => void;
-  /** People, places and styles in the cast, shown on Cast. */
+  /** People, places and styles in the cast, shown on the Cast stage (or on the Cast tab without the guide). */
   castCount?: number;
   /** Shots changed since they were made, shown on Final (or on Storyboard without the guide). */
   staleCount?: number;
-  /** Shown after the tab list (the Board's "More" menu). */
-  children?: ReactNode;
   /** The stage's sentence and button (`StagePanel`), under the row. */
   panel?: ReactNode;
 }
@@ -34,7 +32,8 @@ export function useStageNames() {
   const { t } = useTranslation("studio");
   const names: Record<StoryboardStageId, string> = {
     song: t("guide.stage.song", { defaultValue: "Song" }),
-    look: t("guide.stage.look", { defaultValue: "Look" }),
+    // The first stage is the cast (D0230): it carries the Cast tab's name, so it reads the same in every language.
+    look: t("projectShell.tab.cast", { defaultValue: "Cast" }),
     shots: t("guide.stage.shots", { defaultValue: "Shots" }),
     drafts: t("guide.stage.drafts", { defaultValue: "Drafts" }),
     final: t("guide.stage.final", { defaultValue: "Final" }),
@@ -62,7 +61,7 @@ function CheckMark() {
   );
 }
 
-export function StageRail({ items, selected, onSelect, castCount = 0, staleCount = 0, children, panel }: StageRailProps) {
+export function StageRail({ items, selected, onSelect, castCount = 0, staleCount = 0, panel }: StageRailProps) {
   const { t } = useTranslation("studio");
   const { names, looks } = useStageNames();
   const list = useRef<HTMLDivElement>(null);
@@ -134,6 +133,7 @@ export function StageRail({ items, selected, onSelect, castCount = 0, staleCount
                   </span>
                   <span className="stage-rail__name">
                     {names[stage.id]}
+                    {stage.id === "look" && castCount > 0 ? <> <span className="project-shell__count">{castCount}</span></> : null}
                     {stage.id === "final" ? staleBadge : null}
                   </span>
                   <span className="stage-rail__look">{looks[look]}</span>
@@ -151,7 +151,6 @@ export function StageRail({ items, selected, onSelect, castCount = 0, staleCount
             );
           })}
         </div>
-        {children}
       </div>
       {panel}
     </nav>

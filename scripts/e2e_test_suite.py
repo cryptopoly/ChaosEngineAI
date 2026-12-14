@@ -716,6 +716,8 @@ def phase_0(cap: Capability) -> PhaseResult:
         ("stopping a model load answers when nothing is loading (B1461)", _cancel_idle_load),
         ("installed image and video models name the folder they open from",
          lambda: _model_folders.installed_models_have_a_folder(sys.modules[__name__])),
+        ("model advice: each row says what pictures it takes, one best and one faster pick a job, Automatic keeps a cast's look",
+         lambda: _model_advice.advice_and_picture_inputs(sys.modules[__name__])),
     ]:
         phase.checks.append(_check(name, fn))
     phase.status = "fail" if any(c.status == "fail" for c in phase.checks) else "pass"
@@ -4220,6 +4222,7 @@ from e2e_phases import new_media_rows as _new_media_rows  # noqa: E402
 from e2e_phases import rtx4090_pass as _rtx4090  # noqa: E402
 from e2e_phases import hub_search as _hub_search  # noqa: E402
 from e2e_phases import model_folders as _model_folders  # noqa: E402
+from e2e_phases import model_advice as _model_advice  # noqa: E402
 from e2e_phases import launch_settings as _launch_settings  # noqa: E402
 from e2e_phases.phase_15 import phase_15  # noqa: E402
 

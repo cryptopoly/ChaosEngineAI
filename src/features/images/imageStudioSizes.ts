@@ -1,12 +1,12 @@
 /**
- * Which shapes and sizes Image Studio offers on its first row (D0174): the five common aspect ratios with the
+ * Which shapes and sizes Image Studio offers on its first row (D0174): the six common aspect ratios with the
  * rest behind "More", and only the megapixel sizes the selected model and this computer can run. A size that is
  * left off still works when typed by hand under More options, where the memory check answers it.
  */
 import { IMAGE_ASPECTS, IMAGE_MEGAPIXELS, fitsLimit, sizeForPixels, type Aspect, type SizeLimit } from "../../utils/sizePresets";
 
 /** The shapes people ask for most; the others sit behind "More". */
-export const COMMON_ASPECT_IDS: readonly string[] = ["1:1", "3:2", "2:3", "16:9", "9:16"];
+export const COMMON_ASPECT_IDS: readonly string[] = ["1:1", "3:2", "2:3", "4:5", "16:9", "9:16"];
 
 export function splitAspects(): { common: Aspect[]; more: Aspect[] } {
   return {

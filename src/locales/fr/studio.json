@@ -1526,6 +1526,13 @@
     "underLimit": "En dessous de la plus petite taille de ce modèle ({min} px).",
     "current": "Taille actuelle : {width} x {height} ({megapixels} MP)"
   },
+  "shapeUse": {
+    "wide": null,
+    "stories": null,
+    "post": null,
+    "postTaller": null,
+    "square": null
+  },
   "estimate": {
     "time": "Environ {time}",
     "timeUnknown": "Durée : inconnue avant la première exécution",
@@ -3561,6 +3568,8 @@
       "wide": null,
       "tall": null,
       "square": null,
+      "post": null,
+      "postTaller": null,
       "label": null,
       "shape": null,
       "export": null,

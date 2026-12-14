@@ -123,6 +123,16 @@ test.describe("1400 x 920", () => {
     await shoot(page, "1400-started-plan");
   });
 
+  test("a brief for a portrait post makes a 4:5 film, 1080 × 1350 at 1080p", async ({ page, request }) => {
+    await goToProjects(page);
+    await brief(page).fill('"Loaf Fifty Four": a portrait post for the bakery, 1080p, warm morning light');
+    await start(page).click();
+    await expect(title(page, "Loaf Fifty Four")).toBeVisible();
+    await expect(page.locator(".project-settings__button")).toHaveAttribute("title", "4:5 · 1080p · 24 fps");
+    const saved = await savedProject(request, "Loaf Fifty Four");
+    expect(saved.defaults).toMatchObject({ exportPreset: "4:5", resolution: "1080p", width: 1080, height: 1350, fps: 24 });
+  });
+
   test("a brief that names no format makes a 16:9, 720p film named by its opening words", async ({ page, request }) => {
     await goToProjects(page);
     await brief(page).fill("Tea shop advert fifty four with a warm look and a slow pan");

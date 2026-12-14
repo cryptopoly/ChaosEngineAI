@@ -233,6 +233,24 @@ describe("Video Studio more actions", () => {
   });
 });
 
+describe("Video Studio shapes", () => {
+  const pills = (html: string) =>
+    [...html.matchAll(/<button type="button" class="preset-pill[^"]*" aria-pressed="[a-z]+" title="([^"]*)"[^>]*><span class="preset-pill-label">([^<]+)</g)].map((m) => [m[2], m[1]]).filter(([label]) => label.includes(":"));
+
+  it("offers 4:5 beside the three common shapes and says what a shape is for in its tooltip", () => {
+    const shown = pills(render({ videoWidth: 512, videoHeight: 512 }));
+    expect(shown.map(([label]) => label)).toEqual(["16:9", "9:16", "1:1", "4:5"]);
+    expect(shown[3][1]).toBe("Portrait post · 512 x 640");
+    expect(shown[1][1]).toBe("Stories and short videos · 512 x 896");
+  });
+
+  it("shows every shape at once when 3:4 is in use", () => {
+    const shown = pills(render({ videoWidth: 512, videoHeight: 704 }));
+    expect(shown.map(([label]) => label)).toEqual(["16:9", "9:16", "1:1", "4:5", "3:4", "4:3", "21:9"]);
+    expect(shown[4][1]).toBe("Portrait post, taller · 512 x 704");
+  });
+});
+
 describe("Video Studio danger gate", () => {
   // 4K x 161 frames on a 24 GB card is past the safe envelope for any model
   const heavy = { videoWidth: 3840, videoHeight: 2160, videoNumFrames: 161 };

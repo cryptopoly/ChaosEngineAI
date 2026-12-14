@@ -533,11 +533,13 @@
           "type": "string"
         },
         "aspect": {
-          "description": "Aspect ratio (default 16:9).",
+          "description": "Aspect ratio (default 16:9). 9:16 stories, short videos; 4:5 portrait post, 3:4 taller; 1:1 square post.",
           "enum": [
             "16:9",
             "9:16",
-            "1:1"
+            "1:1",
+            "4:5",
+            "3:4"
           ],
           "type": "string"
         },
@@ -671,7 +673,9 @@
           "enum": [
             "16:9",
             "9:16",
-            "1:1"
+            "1:1",
+            "4:5",
+            "3:4"
           ],
           "type": "string"
         },

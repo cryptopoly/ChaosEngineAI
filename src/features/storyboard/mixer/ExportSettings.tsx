@@ -11,6 +11,7 @@ import type { StoryboardExportPreset, StoryboardProject, StoryboardUpscale } fro
 import { UPSCALES, upscaleSize } from "../formatLogic";
 import type { SaveResult } from "../unsavedText";
 import { useUnsavedText } from "../useUnsavedText";
+import { shapeUse } from "../../../utils/shapeUse";
 import { EXPORT_PRESET_ORDER, LOUDNESS_SUGGESTED, aiLabelState, exportSize, parseLoudness, type CaptionsExportChange } from "./mixerLogic";
 import { UPSCALE_METHODS, upscaleMethodNote, type UpscaleMethod } from "./upscaleMethod";
 
@@ -131,6 +132,8 @@ export function ExportFormatSettings(props: ExportFormatSettingsProps) {
     "16:9": t("mixer.export.preset.landscape", { defaultValue: "16:9" }),
     "9:16": t("mixer.export.preset.portrait", { defaultValue: "9:16" }),
     "1:1": t("mixer.export.preset.square", { defaultValue: "1:1" }),
+    "4:5": "4:5",
+    "3:4": "3:4",
   };
   const upscale = project.export.upscale;
   const target = upscaleSize(preset, upscale, size);
@@ -157,11 +160,14 @@ export function ExportFormatSettings(props: ExportFormatSettingsProps) {
               type="button"
               role="radio"
               aria-checked={preset === id}
+              aria-label={names[id]}
+              aria-description={shapeUse(t, id) ?? undefined}
               className={`preset-pill${preset === id ? " active" : ""}`}
               disabled={disabled}
               onClick={() => preset !== id && props.onPreset(id)}
             >
-              {names[id]}
+              <span className="preset-pill-label">{names[id]}</span>
+              <span className="preset-pill-sub">{shapeUse(t, id)}</span>
             </button>
           ))}
         </div>

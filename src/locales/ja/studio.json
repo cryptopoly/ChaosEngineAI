@@ -1526,6 +1526,13 @@
     "underLimit": "このモデルの最小サイズ（{min} px）を下回っています。",
     "current": "現在のサイズ：{width} x {height}（{megapixels} MP）"
   },
+  "shapeUse": {
+    "wide": null,
+    "stories": null,
+    "post": null,
+    "postTaller": null,
+    "square": null
+  },
   "estimate": {
     "time": "約 {time}",
     "timeUnknown": "時間：初回の実行後にわかります",
@@ -3561,6 +3568,8 @@
       "wide": null,
       "tall": null,
       "square": null,
+      "post": null,
+      "postTaller": null,
       "label": null,
       "shape": null,
       "export": null,

@@ -155,9 +155,13 @@ test("sizes that cannot fit are not offered on the first row", async ({ page }) 
   await expect(page.locator('[data-note="sizes-left-out"]')).toHaveText("Larger sizes are above this model's size limit.");
   await expect(page.locator(".image-studio__shape button:disabled")).toHaveCount(0);
 
-  // five common shapes, the rest behind More
+  // six common shapes, the rest behind More; a shape with an everyday use names it in its tooltip
   const shapes = page.getByRole("group", { name: "Aspect ratio" });
-  await expect(shapes.getByRole("button")).toHaveText(["1:1", "3:2", "2:3", "16:9", "9:16", "More"]);
+  await expect(shapes.getByRole("button")).toHaveText(["1:1", "3:2", "2:3", "4:5", "16:9", "9:16", "More"]);
+  await expect(shapes.getByRole("button", { name: "4:5" })).toHaveAttribute("title", "Portrait post · 896 x 1120");
+  await shapes.getByRole("button", { name: "4:5" }).click();
+  await expect(shapes.getByRole("button", { name: "4:5" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".image-studio__size-now")).toContainText("896 x 1120");
   await shapes.getByRole("button", { name: "More" }).click();
   await expect(shapes.getByRole("button", { name: "21:9" })).toBeVisible();
 });

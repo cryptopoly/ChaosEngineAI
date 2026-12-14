@@ -1,6 +1,7 @@
 /** Aspect ratio, Resolution and Frame rate pickers with a fit hint per choice (D-64). Shared by the New project dialog and Project defaults. */
 import { useTranslation } from "react-i18next";
 import type { StoryboardExportPreset, StoryboardResolution, StoryboardResolutionLabel } from "../../types";
+import { shapeUse } from "../../utils/shapeUse";
 import {
   ASPECTS,
   FPS_CHOICES,
@@ -92,11 +93,14 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, levels, n
               type="button"
               role="radio"
               aria-checked={aspect === key}
+              aria-label={key}
+              aria-description={shapeUse(t, key) ?? undefined}
               disabled={disabled}
               className={`preset-pill${aspect === key ? " active" : ""}`}
               onClick={() => aspect !== key && onAspect(key)}
             >
               <span className="preset-pill-label">{key}</span>
+              <span className="preset-pill-sub">{shapeUse(t, key)}</span>
             </button>
           ))}
         </div>

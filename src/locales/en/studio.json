@@ -1526,6 +1526,13 @@
     "underLimit": "Below this model's smallest size ({min} px).",
     "current": "Current size: {width} x {height} ({megapixels} MP)"
   },
+  "shapeUse": {
+    "wide": "Widescreen",
+    "stories": "Stories and short videos",
+    "post": "Portrait post",
+    "postTaller": "Portrait post, taller",
+    "square": "Square post"
+  },
   "estimate": {
     "time": "About {time}",
     "timeUnknown": "Time: unknown until the first run",
@@ -3561,6 +3568,8 @@
       "wide": "Wide 16:9",
       "tall": "Tall 9:16 (phone)",
       "square": "Square 1:1",
+      "post": "Portrait post 4:5",
+      "postTaller": "Taller post 3:4",
       "label": "Finish",
       "shape": "Shape",
       "export": "Export MP4",

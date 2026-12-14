@@ -1526,6 +1526,13 @@
     "underLimit": null,
     "current": "DaH tInghach: {width} x {height} ({megapixels} MP)"
   },
+  "shapeUse": {
+    "wide": null,
+    "stories": null,
+    "post": null,
+    "postTaller": null,
+    "square": null
+  },
   "estimate": {
     "time": "{time} loQ",
     "timeUnknown": "poH: wa'DIch chu'pa' Sovbe'lu'",
@@ -3561,6 +3568,8 @@
       "wide": null,
       "tall": null,
       "square": null,
+      "post": null,
+      "postTaller": null,
       "label": null,
       "shape": null,
       "export": null,

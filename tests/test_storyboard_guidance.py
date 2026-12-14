@@ -56,6 +56,17 @@ class StoryboardGuidanceTests(unittest.TestCase):
                                                    "fields": {"name": "Tall one"}})
         self.assertNotIn("settings", renamed)  # only format, model or export edits echo them
 
+    def test_a_post_size_sets_its_own_aspect_and_a_taller_size_takes_any_portrait_aspect(self):
+        info = self.call("storyboard_project", {"action": "create", "name": "Post", "size": "1080x1350"})
+        self.assertEqual((info["settings"]["size"], info["settings"]["aspect"], info["settings"]["resolution"]),
+                         ("1080x1350", "4:5", "1080p"))
+        info = self.call("storyboard_project", {"action": "create", "name": "Taller", "size": "720x960"})
+        self.assertEqual((info["settings"]["aspect"], info["settings"]["resolution"]), ("3:4", "720p"))
+        info = self.call("storyboard_project", {"action": "create", "name": "Asked", "size": "1088x1344", "aspect": "4:5"})
+        self.assertEqual((info["settings"]["size"], info["settings"]["aspect"]), ("1088x1344", "4:5"))
+        self.assertIn("does not fit aspect", self.call("storyboard_project", {"action": "create", "name": "x", "size": "1350x1080",
+                                                                              "aspect": "4:5"}, error=True))
+
     def test_bad_sizes_are_readable_errors(self):
         for size, needle in (("big", "WIDTHxHEIGHT"), ("1025x576", "even"), ("32x32", "64 to 4096")):
             self.assertIn(needle, self.call("storyboard_project", {"action": "create", "name": "x", "size": size}, error=True))

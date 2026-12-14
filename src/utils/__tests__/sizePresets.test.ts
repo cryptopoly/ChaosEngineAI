@@ -29,6 +29,44 @@ describe("sizePresets", () => {
     expect(sizeForShortEdge(aspect("1:1"), 720)).toEqual({ width: 704, height: 704 });
   });
 
+  it("gives 4:5 its exact image sizes on a grid of 16, apart from every other shape's", () => {
+    const post = IMAGE_ASPECTS.find((a) => a.id === "4:5")!;
+    expect([0.5, 1, 2, 4, 8].map((mp) => sizeForPixels(post, mp * 1_000_000))).toEqual([
+      { width: 640, height: 800 }, { width: 896, height: 1120 }, { width: 1264, height: 1584 },
+      { width: 1792, height: 2240 }, { width: 2528, height: 3168 },
+    ]);
+    // no size step of one shape lights another shape's button, and both portrait post shapes light their own
+    for (const shape of IMAGE_ASPECTS) {
+      for (const mp of [0.5, 1, 2, 4, 8]) {
+        const size = sizeForPixels(shape, mp * 1_000_000);
+        const lit = nearestAspect(size.width, size.height, IMAGE_ASPECTS)?.id;
+        expect(size.width % 16 + size.height % 16, `${shape.id} ${mp}`).toBe(0);
+        expect([shape.id, undefined], `${shape.id} ${mp}`).toContain(lit);
+        if (shape.id === "4:5" || shape.id === "3:4") expect(lit, `${shape.id} ${mp}`).toBe(shape.id);
+      }
+    }
+  });
+
+  it("offers 4:5 and 3:4 for video on the grid of 64, each read back as itself", () => {
+    expect(VIDEO_ASPECTS.map((a) => a.id)).toEqual(["16:9", "9:16", "1:1", "4:5", "3:4", "4:3", "21:9"]);
+    const sizes = (id: string) => [480, 720, 1080, 1440, 2160].map((edge) => sizeForShortEdge(aspect(id), edge));
+    const video = (id: string) => VIDEO_ASPECTS.find((a) => a.id === id)!;
+    expect([480, 720, 1080, 1440, 2160].map((edge) => sizeForShortEdge(video("4:5"), edge))).toEqual([
+      { width: 512, height: 640 }, { width: 704, height: 896 }, { width: 1088, height: 1344 },
+      { width: 1472, height: 1856 }, { width: 2176, height: 2752 },
+    ]);
+    expect(sizes("3:4")).toEqual([
+      { width: 512, height: 704 }, { width: 704, height: 960 }, { width: 1088, height: 1472 },
+      { width: 1472, height: 1984 }, { width: 2176, height: 2880 },
+    ]);
+    for (const shape of VIDEO_ASPECTS) {
+      for (const edge of [480, 720, 1080, 1440, 2160]) {
+        const size = sizeForShortEdge(shape, edge);
+        expect(nearestAspect(size.width, size.height, VIDEO_ASPECTS)?.id, `${shape.id} ${edge}`).toBe(shape.id);
+      }
+    }
+  });
+
   it("greys out sizes past the model limits", () => {
     const limit = { maxSide: 2048, maxPixels: 4_194_304 };
     expect(fitsLimit({ width: 2048, height: 2048 }, limit)).toBe(true);

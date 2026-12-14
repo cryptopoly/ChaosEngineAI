@@ -3237,7 +3237,9 @@
     "musicVideoMeta": "Começa pela música",
     "musicVideoNote": "Abre na etapa Música: adicione a música e depois corte-a em planos. Formato {aspect}, {resolution}, {fps} fps; mude abaixo.",
     "editorMeta": null,
-    "editorNote": null
+    "editorNote": null,
+    "musicVideo": null,
+    "editor": null
   },
   "voicePicker": {
     "automatic": "Sem voz (automático)",

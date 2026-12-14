@@ -3237,7 +3237,9 @@
     "musicVideoMeta": "Starts with the song",
     "musicVideoNote": "Opens on the Song stage: add the song, then cut it into shots. Format {aspect}, {resolution}, {fps} fps; change it below.",
     "editorMeta": "Your videos, pictures and music",
-    "editorNote": "Opens on the Editor: add your own videos, pictures and music, trim them and export an MP4. Nothing is generated. Format {aspect}, {resolution}, {fps} fps; change it below."
+    "editorNote": "Opens on the Editor: add your own videos, pictures and music, trim them and export an MP4. Nothing is generated. Format {aspect}, {resolution}, {fps} fps; change it below.",
+    "musicVideo": "Music video",
+    "editor": "Edit my own files"
   },
   "voicePicker": {
     "automatic": "No voice (automatic)",

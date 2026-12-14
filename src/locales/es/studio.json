@@ -3237,7 +3237,9 @@
     "musicVideoMeta": "Empieza con la canción",
     "musicVideoNote": "Se abre en la etapa Canción: añade la canción y luego córtala en planos. Formato {aspect}, {resolution}, {fps} fps; cámbialo abajo.",
     "editorMeta": null,
-    "editorNote": null
+    "editorNote": null,
+    "musicVideo": null,
+    "editor": null
   },
   "voicePicker": {
     "automatic": "Sin voz (automático)",

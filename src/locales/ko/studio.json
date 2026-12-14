@@ -3237,7 +3237,9 @@
     "musicVideoMeta": "노래로 시작",
     "musicVideoNote": "노래 단계에서 시작합니다. 노래를 추가한 다음 컷으로 나누세요. 형식은 {aspect}, {resolution}, {fps} fps이며 아래에서 변경할 수 있습니다.",
     "editorMeta": null,
-    "editorNote": null
+    "editorNote": null,
+    "musicVideo": null,
+    "editor": null
   },
   "voicePicker": {
     "automatic": "음성 없음(자동)",

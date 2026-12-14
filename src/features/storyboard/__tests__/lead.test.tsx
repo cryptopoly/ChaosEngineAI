@@ -19,6 +19,7 @@ import { canStart, leadRow, readyRows, MIN_CONTEXT_TOKENS } from "../lead/leadRe
 import { LeadSetup } from "../lead/LeadSetup";
 import { lastLeadLine, leadRows, leadStatus, minutesLeft } from "../lead/leadStatus";
 import { LeadStatusLine } from "../lead/LeadStatusLine";
+import { rememberPick } from "../lead/LeadWork";
 import { afterSend, leadIsBusy, type UseLeadResult } from "../lead/useLead";
 import type { PlanChatDeps } from "../PlanTab";
 import { cardStatus } from "../useStoryboardProjects";
@@ -394,6 +395,19 @@ describe("the lead column", () => {
     expect(html).not.toContain("Before we start");
   });
 
+  it("the shot list screen does not ask again how the lead works: it says the answer, with Change", () => {
+    const kept = { ...project, id: "p-asked", proposal: { shots: [{ title: "The road", stillPrompt: "A salt road at dawn", motionPrompt: "walk", seconds: 4 }], note: "", model: "Qwen 9B", seconds: 4, sawPictures: false } } as unknown as StoryboardProject;
+    // Nothing chosen yet (the list was written before a reload): the question is asked here.
+    expect(panel(snapshot({ projectId: "p-asked" }), [], kept)).toContain("How should the lead work?");
+    // Chosen on the setup screen a moment ago: one line says it.
+    rememberPick("p-asked", { mode: "manual", hours: 2 });
+    const html = panel(snapshot({ projectId: "p-asked" }), [], kept);
+    rememberPick("p-asked", null);
+    expect(html).toContain("Use these 1 shots");
+    expect(html).not.toContain("How should the lead work?");
+    expect(html).toMatch(/<span data-work="manual">Asks you first<\/span> · <button type="button" class="lead-link">Change<\/button>/);
+  });
+
   it("an older project with shots and no lead thread shows the setup too", () => {
     const old = { ...project, shots: [{ id: "s1" }], plan: { brief: "" } } as unknown as StoryboardProject;
     const html = panel(snapshot(), [], old);
@@ -415,6 +429,17 @@ describe("the lead column", () => {
     expect(html).toContain("Should the lake be at dawn or at dusk?");
     expect(html).toContain('placeholder="Answer the lead…"');
     expect(html).not.toContain("Reached maximum tool-use iterations");
+  });
+
+  it("the reply being written has no chat role label: the column is the lead's, and its finished replies have none", () => {
+    const snap = snapshot({ messageCount: 2, run: run(), turn: { running: true, plans: [], partial: { text: "Looking at the four shots", reasoning: "", toolCalls: [] } } });
+    const html = panel(snap, thread.slice(0, 2));
+    expect(html).toContain("Looking at the four shots");
+    expect(html).not.toContain(">Agent<");
+    // Nothing written yet: the waiting sentence, still without the label.
+    const waiting = panel(snapshot({ messageCount: 2, run: run(), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(waiting).toContain("This reply is still being made.");
+    expect(waiting).not.toContain(">Agent<");
   });
 
   it("a plan card in the running turn has the lead's three choices", () => {

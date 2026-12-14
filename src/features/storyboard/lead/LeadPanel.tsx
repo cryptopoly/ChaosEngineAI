@@ -101,9 +101,11 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: "nearest" });
   }, [rowCount, partial, status.state]);
+  // A question, and a plan the owner declined (its buttons are gone, and the next thing is to say what to change).
+  const declined = pause?.kind === "declined";
   useEffect(() => {
-    if (status.state === "question") box.current?.focus();
-  }, [status.state]);
+    if (status.state === "question" || declined) box.current?.focus();
+  }, [status.state, declined]);
   // Arriving from Start on the list leaves focus on the page: put it on the lead, so Tab goes on from here.
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -195,7 +197,11 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
         ) : proposal ? (
           <div className="lead-panel__shots">
             <p>{t("lead.shots.intro", { defaultValue: "Here is a shot list for your brief. The lead works from these shots." })}</p>
-            {choice}
+            {/* Answered on the setup screen a moment ago: said in one line, not asked again. */}
+            {pick.mode ? (
+              <LeadWorkLine mode={pick.mode} secondsLeft={null} hours={pick.hours} suggested={suggested} busy={lead.busy || story.busy}
+                onApply={(mode, h) => setPick({ mode, hours: h })} />
+            ) : choice}
             <PlanProposal proposal={proposal} project={project} target={plan.filmSeconds} busy={story.busy || lead.busy}
               onUse={() => void useShots()} onAgain={() => void writeShots()} onDiscard={() => void story.op("drop_proposal", {})} />
           </div>
@@ -259,7 +265,7 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
                 ))}
               </div>
             ) : (
-              <DetachedTurnBubble sessionId={snapshot.sessionId}
+              <DetachedTurnBubble plain sessionId={snapshot.sessionId}
                 turn={{ sessionId: snapshot.sessionId, plans: [], ...(snapshot.turn.partial ? { partial: snapshot.turn.partial } : {}) }} />
             )}
           </li>

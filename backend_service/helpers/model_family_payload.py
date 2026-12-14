@@ -144,6 +144,9 @@ def _model_family_payloads(
         hardware = hardware_class(system_stats)
     except Exception:
         return payloads
-    return annotate_chat_families(
+    families = annotate_chat_families(
         payloads, hardware, explicit_memory=explicit_memory, measured_speed_for=measured_speed_for,
     )
+    from backend_service.helpers.model_advice import annotate_advice
+
+    return annotate_advice(families, "text", hardware.kind)  # the chat model recommended to lead a film

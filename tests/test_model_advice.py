@@ -17,6 +17,7 @@ from backend_service.catalog.video_upscale_models import VIDEO_UPSCALE_MODELS, V
 from backend_service.helpers import model_advice
 from backend_service.helpers.hardware_class import hardware_class
 from backend_service.helpers.media_input import picture_input
+from backend_service.catalog.text_models import MODEL_FAMILIES
 from backend_service.catalog.voice_models import VOICE_MODELS
 from backend_service.mcp_bridge import models as bridge_models
 from backend_service.voice_runtime import _STT_MODELS
@@ -42,6 +43,8 @@ CATALOGUE = {
     "music": _ids(MUSIC_MODEL_FAMILIES),
     "image-upscale": {UPSCALE_MODEL_ID: {}},
     "video-upscale": {row["id"]: row for row in VIDEO_UPSCALE_MODELS + VIDEO_UPSCALE_QUALITY_MODELS},
+    "text": {v["id"]: {**v, "capabilities": v.get("capabilities") or f.get("capabilities") or []}
+             for f in MODEL_FAMILIES for v in f["variants"]},
     "voice": {row["key"]: row for row in VOICE_MODELS},
     "stt": {row["key"]: row for row in _STT_MODELS},
 }
@@ -260,6 +263,50 @@ class VoiceAdviceTests(unittest.TestCase):
         card = [stt("qwen3-asr-1.7b", gpuFacts=["This GPU has 4 GB"]), stt("whisper-large-v3-turbo")]
         marks = self.marks(model_advice.annotate_keyed(card, "stt"))
         self.assertEqual((marks["qwen3-asr-1.7b"], marks["whisper-large-v3-turbo"]), ([], [("speech-to-text", "best", True)]))
+
+
+class FilmLeadTests(unittest.TestCase):
+    """The chat model recommended to lead a film: one that uses tools, judged on its own memory."""
+
+    def picks(self, system):
+        from backend_service.helpers.model_family_payload import _model_family_payloads
+
+        return [(v, a) for f in _model_family_payloads(system, []) for v in f["variants"] for a in v.get("advice", [])
+                if a["job"] == "film-lead"]
+
+    def test_only_rows_the_catalogue_marks_as_using_tools_are_ranked_and_all_but_the_first_are_thin(self):
+        ranks = ADVICE_JOBS["film-lead"]["ranks"]
+        for index, rank in enumerate(ranks):
+            for model in rank["models"]:
+                self.assertIn("tool-use", CATALOGUE["text"][model]["capabilities"], model)
+            self.assertEqual(bool(rank.get("thin")), index > 0, rank["models"])
+        self.assertIn("led a whole test film by itself here", ranks[0]["reason"])
+        self.assertIs(ADVICE_JOBS["film-lead"]["standIn"], False)
+
+    def test_a_64_gb_mac_and_a_24_gb_card_get_the_model_that_led_a_film(self):
+        for system in ({"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 64},
+                       {"platform": "Linux", "arch": "x86_64", "totalMemoryGb": 64, "gpuVramTotalGb": 24}):
+            (variant, pick), = self.picks(system)
+            self.assertIn("Qwen4-35B-A3B", variant["id"])
+            self.assertEqual((pick["pick"], pick["thin"], variant["fit"]["status"]), ("best", False, "fits"))
+            self.assertGreater(pick["sizeGb"], 0)
+
+    def test_a_small_computer_gets_a_smaller_model_marked_thin(self):
+        (variant, pick), = self.picks({"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 16})
+        self.assertIn(variant["id"], ADVICE_JOBS["film-lead"]["ranks"][-1]["models"])
+        self.assertTrue(pick["thin"])
+
+    def test_the_ready_check_names_it(self):
+        from unittest import mock
+
+        from backend_service.lead import ready
+
+        families = [{"variants": [{"id": "a"}, {"id": "b", "advice": [{"job": "film-lead", "pick": "best", "id": "b"}]}]}]
+        state = mock.Mock()
+        with mock.patch("backend_service.helpers.discovery._model_family_payloads", return_value=families):
+            self.assertEqual(ready.lead_recommended(state)["id"], "b")
+        with mock.patch("backend_service.helpers.discovery._model_family_payloads", side_effect=RuntimeError):
+            self.assertIsNone(ready.lead_recommended(state))
 
 
 class ReferenceMachineTests(unittest.TestCase):

@@ -28,8 +28,9 @@ LEAD_TEXT = (
     "time. Put every render call of a step in one reply: the owner approves the step in the app before anything "
     "renders. Call wait_for_job once for each job id; jobs run one at a time and a film can take 30 minutes. If a "
     "call comes back declined, do not call it again: ask what to change. Never say a file exists before "
-    "wait_for_job says done. Music and narration play only once made (make_music, speak) and added with "
-    "storyboard_audio add. When every shot has its clip and the sound is in, render the film with "
+    "wait_for_job says done. In a shot's motionPrompt write what moves, how the camera moves and the sounds heard "
+    "there; never write about music in a shot: the film gets one music track under all its shots. Music and "
+    "narration play only once made (make_music, speak) and added with storyboard_audio add. When every shot has its clip and the sound is in, render the film with "
     "storyboard_render, then say in one line that it is finished."
 )
 

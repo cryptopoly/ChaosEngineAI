@@ -192,7 +192,23 @@ def run(h: Any, cap: Any) -> Any:
                 return "fail", f"first clip has no catalogue ETA: {info}", {}
             return "pass", "", {"etaSeconds": info["etaSeconds"]}
 
+    def scene_sound_only():
+        # In-process, no model run: what a film's clip is asked for on every catalogue row (D0236).
+        from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
+        from backend_service.storyboard.models import Shot
+        from backend_service.storyboard.style import SCENE_SOUND_ONLY, apply_scene_sound, makes_sound
+
+        rows = [v for family in VIDEO_MODEL_FAMILIES for v in family["variants"]]
+        shot = Shot(id="s1")
+        wrong = [v["id"] for v in rows
+                 if (SCENE_SOUND_ONLY in apply_scene_sound(shot, v, "Slow pan left")) != makes_sound(v)]
+        loud = [v["id"] for v in rows if makes_sound(v)]
+        if wrong or not loud:
+            return "fail", f"wrong sound line for {wrong[:4]}; {len(loud)} models with sound", {}
+        return "pass", "", {"modelsWithSound": len(loud), "silentModels": len(rows) - len(loud)}
+
     first = "build a 3-shot film with a voice clip"
+    no_project = ("first clip of a batch shows a catalogue ETA", "film clips are asked for the scene's sound, not music")
     try:
         for name, fn in [
             (first, build),
@@ -201,9 +217,10 @@ def run(h: Any, cap: Any) -> Any:
             ("export with burned-in captions, an .srt and lane stems", export_all),
             ("cancel an export, then resume it", cancel_and_resume),
             ("make captions from the voice clip (speech model)", stt),
-            ("first clip of a batch shows a catalogue ETA", first_clip_eta),
+            (no_project[0], first_clip_eta),
+            (no_project[1], scene_sound_only),
         ]:
-            if "id" not in state and name not in (first, "first clip of a batch shows a catalogue ETA"):
+            if "id" not in state and name not in (first, *no_project):
                 phase.checks.append(h.CheckResult(name, "skip", reason="no project"))
                 continue
             phase.checks.append(h._check(name, fn))

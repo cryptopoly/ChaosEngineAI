@@ -122,7 +122,7 @@ class AssetTests(Base):
         self.assertNotIn("x.mp4", line)  # storyboard jobs are already in the project
         self.assertIn("do not make it again", line)
         self.assertIn(f'storyboard_audio add with project_id p1, kind "music", path "{self.music}"', prompt)
-        self.assertNotIn("make_music for the film's length", prompt)
+        self.assertNotIn("make_music once for the whole film", prompt)
 
     def test_attached_files_and_files_from_before_the_run_are_not_listed(self):
         from backend_service.storyboard.media import sha256_file

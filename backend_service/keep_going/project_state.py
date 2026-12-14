@@ -166,7 +166,8 @@ class FilmState:
         if self.no_prompt:
             return (f"Write the picture for shot {_numbers(self.no_prompt)}{self._ids(self.no_prompt)}: storyboard_shot "
                     f"edit with project_id {pid}, "
-                    "the shot_id and fields {stillPrompt, motionPrompt} for each shot, in the story of the brief. "
+                    "the shot_id and fields {stillPrompt, motionPrompt} for each shot, in the story of the brief "
+                    "(motionPrompt: what moves, the camera, the sounds heard; never music). "
                     "Then generate.")
         if self.missing_files:
             return (f"Shot {_numbers(self.missing_files)}{self._ids(self.missing_files)} lost its files: "
@@ -184,8 +185,8 @@ class FilmState:
             return (f'storyboard_audio add with project_id {pid}, kind "music", path "{made["music"]}" (the track '
                     "this chat already made; do not make new music).")
         if self.wants_music(goal) and not self.music:
-            return (f"make_music for the film's length, wait_for_job, then storyboard_audio add kind \"music\" with the "
-                    f"track's path (project_id {pid}).")
+            return (f"make_music once for the whole film (instrumental true unless the brief asks for singing, seconds {max(10, round(self.seconds))}), "
+                    f"wait_for_job, then storyboard_audio add kind \"music\" with the track's path (project_id {pid}).")
         if self.wants_voice(goal) and not self.voice and made.get("voice"):
             return (f'storyboard_audio add with project_id {pid}, kind "voice", path "{made["voice"]}" (the voice '
                     "line this chat already made; do not speak it again).")

@@ -79,6 +79,25 @@ def apply_to_still(project: Project, shot: Shot, folder: Path, variant: dict[str
     return paths, f"{prompt.rstrip()} {words}".strip(), "words"
 
 
+# Added to every clip prompt of a project when the video model makes sound. A film has one music track under all its
+# shots; music inside the clips starts again at every cut. "No music" asks for music by name: on LTX-2.5 the same shot
+# came out with more of it, so the line only says what is heard (D0236).
+SCENE_SOUND_ONLY = "The only sound is the natural sound of the scene itself, recorded on location."
+
+
+def makes_sound(variant: dict[str, Any] | None) -> bool:
+    """Whether the video model makes a clip's sound together with its picture (the ``audio`` tag of its row)."""
+    return "audio" in ((variant or {}).get("styleTags") or [])
+
+
+def apply_scene_sound(shot: Shot, variant: dict[str, Any] | None, prompt: str) -> str:
+    """The clip prompt with ``SCENE_SOUND_ONLY`` at its end. A lip-synced shot is left alone: its sound is the vocal."""
+    if shot.vocalClip or not makes_sound(variant) or SCENE_SOUND_ONLY in prompt:
+        return prompt
+    end = "" if prompt.rstrip().endswith((".", "!", "?")) else "."
+    return f"{prompt.rstrip()}{end} {SCENE_SOUND_ONLY}"
+
+
 def apply_to_motion(project: Project, shot: Shot, prompt: str) -> str:
     """A clip made from text alone (``startFrom: text``) has no still to carry the look: add the words."""
     if shot.startFrom != "text":

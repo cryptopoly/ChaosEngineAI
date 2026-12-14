@@ -295,6 +295,19 @@ class StyleUseTests(StoreCase):
         p = self.op(p, "edit_shot", shotId=p.shots[0].id, startFrom="generate")
         self.assertEqual(style.apply_to_motion(p, p.shots[0], "pan left"), "pan left")
 
+    def test_a_clip_with_its_own_sound_is_asked_for_the_scenes_sound_only(self):
+        """D0236: music inside clips starts again at every cut, so a film has one track of its own instead."""
+        p = self.new(shots=1)
+        shot, ltx = p.shots[0], {"styleTags": ["general", "audio"]}
+        line = style.SCENE_SOUND_ONLY
+        self.assertNotRegex(line.lower(), "music|score|song")  # naming it brought more of it
+        self.assertEqual(style.apply_scene_sound(shot, ltx, "Slow pan left"), f"Slow pan left. {line}")
+        self.assertEqual(style.apply_scene_sound(shot, ltx, "Rain falls. "), f"Rain falls. {line}")
+        self.assertEqual(style.apply_scene_sound(shot, ltx, f"Rain. {line}"), f"Rain. {line}")
+        self.assertEqual(style.apply_scene_sound(shot, {"styleTags": ["general"]}, "pan"), "pan")  # a silent model
+        sung = shot.model_copy(update={"vocalClip": "media/s1/vocal.wav"})
+        self.assertEqual(style.apply_scene_sound(sung, ltx, "a singer"), "a singer")  # its sound is the vocal
+
     def test_no_style_no_change(self):
         p = self.new(shots=1)
         self.assertEqual(style.apply_to_still(p, p.shots[0], self.folder(p), SDCPP, [], "x"), ([], "x", "none"))

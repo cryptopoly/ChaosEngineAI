@@ -125,13 +125,14 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         from backend_service.helpers.provenance import provenance
         from backend_service.routes.video import _generate_video_locked
 
-        from backend_service.storyboard.style import apply_to_motion
+        from backend_service.storyboard.style import apply_scene_sound, apply_to_motion
 
         prompt = shot.motionPrompt or shot.stillPrompt or shot.title
         if not prompt:
             raise RuntimeError("the shot has no motion prompt")
         prompt = apply_to_motion(project, shot, prompt)
         variant = _variant(request, "video", film_model_id(request, project, "video"))
+        prompt = apply_scene_sound(shot, variant, prompt)
         settings = _recommended(variant)
         fps = project.defaults.fps
         repo = str(variant.get("repo") or "")

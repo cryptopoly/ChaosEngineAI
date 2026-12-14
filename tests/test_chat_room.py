@@ -334,6 +334,8 @@ class MakeRoomTests(Patched):
         with HEAVY_JOBS.slot("video", "storyboard", "clip"):
             self.assertFalse(room.make(gate(25.0)))
         self.assertEqual(state.unloads, 0)
+        # The wait itself ended it: without this line the test also passed when the wait never ran out.
+        self.assertIn("gave up", " ".join(text for _level, text in state.logs))
 
     def test_ejecting_the_model_while_the_render_waits_asks_the_gate_again(self):
         state = FakeState()

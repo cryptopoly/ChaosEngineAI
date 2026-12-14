@@ -17,8 +17,11 @@ describe("WorkspaceHeader (D0176)", () => {
 
   it("carries the title on every tab, the Voice pages included", () => {
     for (const tab of tabs) {
-      expect(header(tab.id), tab.id).toContain(`<h2>${tab.label}</h2>`);
+      expect(header(tab.id), tab.id).toContain(tab.beta ? `<h2>${tab.label} <em` : `<h2>${tab.label}</h2>`);
     }
+    // D0230: a beta page's title ends with an italic "beta", read out as "(beta)".
+    expect(header("storyboard")).toContain('<h2>Studio Projects <em class="nav-beta" aria-hidden="true">beta</em><span class="sr-only">(beta)</span></h2>');
+    expect(header("storyboard")).toContain("<p>Films made with the project lead, or by hand</p>");
     // these two used to leave the title to the page (D-73)
     expect(header("voice-studio")).toContain("<h2>Voice Studio</h2>");
     expect(header("voice-gallery")).toContain("<h2>Voice Library</h2>");

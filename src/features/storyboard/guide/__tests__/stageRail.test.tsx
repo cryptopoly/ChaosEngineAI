@@ -62,7 +62,7 @@ function render(guide: StoryboardGuide, extra: { musicVideo?: boolean; batch?: S
   const rail = railStages(guide.stages, { musicVideo: extra.musicVideo });
   const picked = extra.initialStage ?? null;
   const shown = shownStage(rail, picked);
-  const items = navItems(rail, ["overview", "plan", "cast", "storyboard", "mixer", "export"]);
+  const items = navItems(rail);
   const tab = shown ? STAGE_TAB[shown.stage.id] : "overview";
   const selected = selectedNavItem(items, tab, picked ?? shown?.stage.id ?? null);
   return renderToStaticMarkup(
@@ -73,7 +73,7 @@ function render(guide: StoryboardGuide, extra: { musicVideo?: boolean; batch?: S
   );
 }
 
-/** The stage buttons on the row (Overview and Cast are tabs, not stages). */
+/** The stage buttons on the row (Overview, the Board and the Editor are tabs, not stages). */
 function stageCount(html: string): number {
   return html.match(/id="project-nav-stage-/g)?.length ?? 0;
 }
@@ -105,6 +105,26 @@ describe("stage rail for a film without a song", () => {
     expect(panel(html)).toContain("Write the shots.");
     expect(panel(html)).toMatch(/class="primary-button stage-rail__button">Plan the shots</);
     expect(panel(html).match(/<button/g)).toHaveLength(1);
+  });
+});
+
+describe("the Cast stage (D0230)", () => {
+  it("is the first stage, named Cast, and carries the cast count", () => {
+    const rail = railStages(guideWith("shots").stages);
+    const items = navItems(rail);
+    const html = renderToStaticMarkup(<StageRail items={items} selected={null} onSelect={vi.fn()} castCount={3} />);
+    expect(html).not.toContain(">Look<");
+    expect(html).toMatch(/id="project-nav-stage-look".*?stage-rail__name">Cast <span class="project-shell__count">3<\/span>/);
+    expect(html.match(/project-shell__count/g)).toHaveLength(1);
+    // The row in order: no More menu and no second Cast item.
+    expect([...html.matchAll(/id="project-nav-([\w-]+)"/g)].map((m) => m[1])).toEqual([
+      "overview", "freestyle", "stage-look", "stage-shots", "stage-drafts", "stage-final", "stage-sound", "stage-check", "stage-export", "editor",
+    ]);
+  });
+
+  it("shows no count for an empty cast", () => {
+    const items = navItems(railStages(guideWith("shots").stages));
+    expect(renderToStaticMarkup(<StageRail items={items} selected={null} onSelect={vi.fn()} />)).not.toContain("project-shell__count");
   });
 });
 
@@ -151,7 +171,7 @@ describe("stage rail in each status", () => {
 
   it("skipped: an optional stage the work moved past", () => {
     const html = render(guideWith("final", { shots: { status: "done" }, drafts: { status: "done" } }));
-    expect(lookOf(html, "Look")).toBe("skipped");
+    expect(lookOf(html, "Cast")).toBe("skipped");
     expect(html).toContain("Skipped");
   });
 

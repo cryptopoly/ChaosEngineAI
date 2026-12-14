@@ -12,6 +12,7 @@ import {
   trapFocusIndex,
   visibleSidebarTabs,
 } from "./sidebarModel";
+import { BetaMark } from "./BetaMark";
 import { ChevronIcon, MenuIcon, groupIcon, standaloneTabIcon } from "./icons/SidebarIcons";
 
 const FOCUSABLE = "button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
@@ -207,7 +208,10 @@ export function Sidebar({
                 >
                   {Icon ? <Icon className="nav-icon" /> : null}
                   <span className="nav-label">
-                    <strong>{tabLabel(item.tab)}</strong>
+                    <strong>
+                      {tabLabel(item.tab)}
+                      {item.tab.beta ? <BetaMark /> : null}
+                    </strong>
                     <span>{tabCaption(item.tab)}</span>
                   </span>
                 </button>

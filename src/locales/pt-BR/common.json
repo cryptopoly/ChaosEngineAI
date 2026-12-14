@@ -41,7 +41,7 @@
     "storyProjects": "Projetos",
     "storyBoard": "Quadro",
     "storyMixer": "Mixer",
-    "projects": "Projetos",
+    "projects": null,
     "videoUpscale": "Ampliar"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "Seus filmes, uma pasta para cada",
     "storyBoard": "Planos, takes e prompts",
     "storyMixer": "Imagem, som e exportação",
-    "projects": "Filmes de storyboard: cenas, som, exportação",
+    "projects": null,
     "videoUpscale": "Deixe um vídeo mais nítido e maior"
   },
   "tabShortLabels": {
@@ -1612,5 +1612,6 @@
     "stop": null,
     "move": null,
     "reinstall": null
-  }
+  },
+  "beta": null
 }

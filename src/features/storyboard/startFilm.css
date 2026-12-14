@@ -1,0 +1,48 @@
+/* The start card on the Studio Projects list (D0230): a title, the brief, the hint with Start on its right, then the
+   by-hand ways in. */
+.studio-beta-note {
+  margin: 0;
+}
+.start-film__title {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+.start-film__brief {
+  min-height: 84px;
+}
+.start-film__go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.start-film__notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.start-film__notes p {
+  margin: 0;
+}
+.start-film__start {
+  flex: 0 0 auto;
+  min-width: 120px;
+}
+.start-film__by-hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: var(--panel-gap);
+  border-top: 1px solid var(--border);
+}
+/* A phone: Start under the hint at full width, and the by-hand buttons as a column. */
+@media (max-width: 560px) {
+  .start-film__go,
+  .start-film__by-hand {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

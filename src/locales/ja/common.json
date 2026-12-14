@@ -41,7 +41,7 @@
     "storyProjects": "プロジェクト",
     "storyBoard": "ボード",
     "storyMixer": "ミキサー",
-    "projects": "プロジェクト",
+    "projects": null,
     "videoUpscale": "アップスケール"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "あなたの映像作品（1作品につき1フォルダ）",
     "storyBoard": "ショット、テイク、プロンプト",
     "storyMixer": "映像、音声、書き出し",
-    "projects": "ストーリーボード作品: ショット、サウンド、書き出し",
+    "projects": null,
     "videoUpscale": "動画をより鮮明に、より大きく"
   },
   "tabShortLabels": {
@@ -1612,5 +1612,6 @@
     "stop": null,
     "move": null,
     "reinstall": null
-  }
+  },
+  "beta": null
 }

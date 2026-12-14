@@ -2547,7 +2547,11 @@
       "metaFormat": "{shots, plural, other {# 个镜头}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 个镜头 · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null
+      }
     },
     "deleteBody": "{name} 以及其文件夹中的所有版本、静态图和声音都将被删除。此操作无法撤销。",
     "deleteFailed": "无法删除该项目。",
@@ -3114,8 +3118,6 @@
       "editor": null
     },
     "tabsLabel": "项目",
-    "more": "更多",
-    "boardHint": "自由摆放镜头和角色",
     "settings": {
       "models": "图像模型 {imageModel} · 视频模型 {videoModel} · 语音 {voice}",
       "openAll": "更改模型和语音"
@@ -3422,7 +3424,6 @@
   "guide": {
     "stage": {
       "song": "歌曲",
-      "look": "外观",
       "shots": "镜头",
       "drafts": "草稿",
       "final": "定稿",
@@ -3574,5 +3575,17 @@
     "cancelledBody": null,
     "cancel": null,
     "madeFrom": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null
   }
 }

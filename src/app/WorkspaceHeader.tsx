@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { BetaMark } from "../components/BetaMark";
 import { PAGE_HEADER_ACTIONS_ID } from "../components/PageHeaderActions";
 import { tabs } from "../constants";
 import { projectName, useProjectRoute } from "../features/storyboard/projectRoute";
@@ -12,7 +13,7 @@ import "./workspaceHeader.css";
  */
 export function WorkspaceHeader({ activeTab }: { activeTab: TabId }) {
   const { t: tCommon } = useTranslation("common");
-  // With a project open, the header names the project once instead of repeating "Projects".
+  // With a project open, the header names the project once instead of repeating "Studio Projects".
   const [route] = useProjectRoute();
   const openName = activeTab === "storyboard" ? projectName(route.projectId) : null;
   const tab = tabs.find((entry) => entry.id === activeTab);
@@ -20,14 +21,20 @@ export function WorkspaceHeader({ activeTab }: { activeTab: TabId }) {
     <header className="workspace-header">
       {openName ? (
         <div className="workspace-header__project">
-          <span className="eyebrow">{tCommon("tabs.projects", { defaultValue: "Projects" })}</span>
+          <span className="eyebrow">
+            {tCommon("tabs.projects", { defaultValue: "Studio Projects" })}
+            <BetaMark />
+          </span>
           {/* A long name keeps to two lines here; its tooltip shows it in full. */}
           <h2 title={openName}>{openName}</h2>
         </div>
       ) : (
         <div>
           <span className="eyebrow">{tCommon("app.workspace", { defaultValue: "Workspace" })}</span>
-          <h2>{tab ? tCommon(tab.labelKey, { defaultValue: tab.label }) : null}</h2>
+          <h2>
+            {tab ? tCommon(tab.labelKey, { defaultValue: tab.label }) : null}
+            {tab?.beta ? <BetaMark /> : null}
+          </h2>
           <p>{tab ? tCommon(tab.captionKey, { defaultValue: tab.caption }) : null}</p>
         </div>
       )}

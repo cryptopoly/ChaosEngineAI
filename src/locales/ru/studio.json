@@ -2547,7 +2547,11 @@
       "metaFormat": "{shots, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}} · {seconds} с · {format}",
       "zeroShotsFormat": "0 кадров · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null
+      }
     },
     "deleteBody": "{name} и все дубли, кадры-заставки и звуки в его папке будут удалены. Это нельзя отменить.",
     "deleteFailed": "Не удалось удалить проект.",
@@ -3114,8 +3118,6 @@
       "editor": null
     },
     "tabsLabel": "Проект",
-    "more": "Ещё",
-    "boardHint": "Свободно раскладывайте шоты и персонажей",
     "settings": {
       "models": "Модель изображений {imageModel} · модель видео {videoModel} · голос {voice}",
       "openAll": "Изменить модели и голос"
@@ -3422,7 +3424,6 @@
   "guide": {
     "stage": {
       "song": "Песня",
-      "look": "Образ",
       "shots": "Шоты",
       "drafts": "Черновики",
       "final": "Финал",
@@ -3574,5 +3575,17 @@
     "cancelledBody": null,
     "cancel": null,
     "madeFrom": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null
   }
 }

@@ -38,15 +38,17 @@ describe("home studio visibility", () => {
   it("hides Music and Projects when the flag is false", () => {
     const html = render({ homeStudioEnabled: false });
     expect(html).not.toContain("Music");
-    expect(html).not.toContain("Storyboard films");
+    expect(html).not.toContain("Studio Projects");
     expect(visibleSidebarTabs(tabs, "Darwin", false).some((t) => t.group === "music" || t.id === "storyboard")).toBe(false);
   });
 
   it("shows Music and the one Projects entry when the flag is true", () => {
     const html = render({ homeStudioEnabled: true });
     expect(html).toContain("Music and Audio");
-    expect(html).toContain("Projects");
-    expect(html).toContain("Storyboard films: shots, sound, export");
+    // D0230: the entry reads "Studio Projects beta", with the beta in italics and "(beta)" for screen readers.
+    expect(html).toContain('Studio Projects <em class="nav-beta" aria-hidden="true">beta</em><span class="sr-only">(beta)</span>');
+    expect(html).toContain("Films made with the project lead, or by hand");
+    expect(html.match(/nav-beta/g)).toHaveLength(1);
   });
 
   it("opens Music on Models by default and on Studio once it is ready", () => {

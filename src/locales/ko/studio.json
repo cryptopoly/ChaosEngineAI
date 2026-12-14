@@ -2547,7 +2547,11 @@
       "metaFormat": "{shots, plural, other {컷 #개}} · {seconds}초 · {format}",
       "zeroShotsFormat": "컷 0개 · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null
+      }
     },
     "deleteBody": "{name}과(와) 그 폴더에 있는 모든 테이크, 정지 이미지, 사운드가 삭제됩니다. 되돌릴 수 없습니다.",
     "deleteFailed": "프로젝트를 삭제할 수 없었습니다.",
@@ -3114,8 +3118,6 @@
       "editor": null
     },
     "tabsLabel": "프로젝트",
-    "more": "더보기",
-    "boardHint": "컷과 등장인물을 자유롭게 배치하세요",
     "settings": {
       "models": "이미지 모델 {imageModel} · 비디오 모델 {videoModel} · 음성 {voice}",
       "openAll": "모델과 음성 변경"
@@ -3422,7 +3424,6 @@
   "guide": {
     "stage": {
       "song": "노래",
-      "look": "스타일",
       "shots": "컷",
       "drafts": "초안",
       "final": "최종",
@@ -3574,5 +3575,17 @@
     "cancelledBody": null,
     "cancel": null,
     "madeFrom": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null
   }
 }

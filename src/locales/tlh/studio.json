@@ -2547,7 +2547,11 @@
       "metaFormat": "{shots, plural, other {# 'ay''}} · {seconds} lup · {format}",
       "zeroShotsFormat": "0 'ay' · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null
+      }
     },
     "deleteBody": "{name} 'ej nav ghomDajDaq Hoch nID, mIllogh, wab je Qaw'lu'. choHHa'laHbe'lu'.",
     "deleteFailed": "Qu' Qaw'laHbe'lu'.",
@@ -3114,8 +3118,6 @@
       "editor": null
     },
     "tabsLabel": "Qu'",
-    "more": null,
-    "boardHint": null,
     "settings": {
       "models": null,
       "openAll": null
@@ -3422,7 +3424,6 @@
   "guide": {
     "stage": {
       "song": null,
-      "look": null,
       "shots": null,
       "drafts": null,
       "final": null,
@@ -3574,5 +3575,17 @@
     "cancelledBody": null,
     "cancel": null,
     "madeFrom": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null
   }
 }

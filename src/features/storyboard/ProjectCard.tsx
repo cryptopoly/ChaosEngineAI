@@ -5,7 +5,7 @@ import { ActionMenu } from "../../components/ActionMenu";
 import { resolutionText } from "./formatLogic";
 import { ProjectImage, ProjectVideo } from "./ProjectMedia";
 import { emptyThumbState, filmSeconds, relativeTime, staleCount, thumbnailOf } from "./storyboardLogic";
-import type { ProjectCardData } from "./useStoryboardProjects";
+import { cardStatus, type ProjectCardData } from "./useStoryboardProjects";
 
 export interface ProjectCardProps {
   card: ProjectCardData;
@@ -113,6 +113,11 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
         ) : null}
       </p>
       <p className="project-card__meta project-card__edited">
+        <span className="project-card__status">
+          {cardStatus(card) === "exported"
+            ? t("storyProjects.card.status.exported", { defaultValue: "Exported" })
+            : t("storyProjects.card.status.byHand", { defaultValue: "By hand" })}
+        </span>
         {t("storyProjects.card.edited", {
           defaultValue: "edited {when}",
           when: relativeTime(card.recency, now, i18n.language),

@@ -3,7 +3,7 @@ import path from "node:path";
 import { deflateSync } from "node:zlib";
 import { test, expect } from "./fixtures";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { API_BASE, RUN_HOME, TOKEN, goToProjects, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, goToProjects, openNewProjectDialog, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
 
 // Storyboard 0.10 screens that need no model: the Plan tab with no chat model, the sample film (template and
 // API), Choose for final (Keep for final before f9c32b19) with Undo, the take Compare dialog, the Play film (rough cut) dialog and its keys, and the
@@ -97,8 +97,7 @@ test("Plan tab with no chat model installed: the callout, and Propose waits for 
 
 test("the Sample film template copies a finished four-shot project", async ({ page }) => {
   await goToProjects(page);
-  await page.getByRole("main").getByRole("button", { name: "New project" }).first().click();
-  const dialog = page.getByRole("dialog", { name: "New project" });
+  const dialog = await openNewProjectDialog(page);
   await dialog.getByRole("textbox").first().fill("Sample from template");
   await dialog.getByRole("radio", { name: /^Sample film/ }).click({ timeout: 5000 });
   await dialog.getByRole("button", { name: "Create" }).click();

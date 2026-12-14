@@ -2547,7 +2547,11 @@
       "metaFormat": "{shots, plural, one {# 個鏡頭} other {# 個鏡頭}} · {seconds} 秒 · {format}",
       "zeroShotsFormat": "0 個鏡頭 · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null
+      }
     },
     "deleteBody": "{name} 以及其資料夾中的所有版本、靜態圖和聲音都將被刪除。此操作無法復原。",
     "deleteFailed": "無法刪除該專案。",
@@ -3114,8 +3118,6 @@
       "editor": null
     },
     "tabsLabel": "專案",
-    "more": "更多",
-    "boardHint": "自由擺放鏡頭和角色",
     "settings": {
       "models": "影像模型 {imageModel} · 影片模型 {videoModel} · 語音 {voice}",
       "openAll": "變更模型與語音"
@@ -3422,7 +3424,6 @@
   "guide": {
     "stage": {
       "song": "歌曲",
-      "look": "樣式",
       "shots": "鏡頭",
       "drafts": "草稿",
       "final": "最終輸出",
@@ -3574,5 +3575,17 @@
     "cancelledBody": null,
     "cancel": null,
     "madeFrom": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null
   }
 }

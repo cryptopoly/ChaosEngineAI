@@ -1,7 +1,7 @@
 /**
- * One open project (D-65): the header with the back link, the one navigation row (D0178: Overview, the stages of
- * the stage rail, Cast; each stage opens its tab: Plan, Storyboard, Mixer or Export; the Board, S-M2, behind "More"
- * until it has cards), Project settings, Undo / Redo and the conflict chip, and the stage's one next step (audit
+ * One open project (D-65): the header with the back link, the one navigation row (D0178, D0230: Overview, the Board,
+ * the stages of the stage rail, the Editor; each stage opens its tab: Cast, Plan, Storyboard, Mixer or Export),
+ * Project settings, Undo / Redo and the conflict chip, and the stage's one next step (audit
  * change 1). The shell owns the project state, so every tab works on this project only, and handles the offline,
  * loading, not-found and error states once for all of them.
  */
@@ -22,7 +22,7 @@ import { useGuide } from "./guide/useGuide";
 import { OverviewTab } from "./OverviewTab";
 import { PlanTab, type PlanChatDeps } from "./PlanTab";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
-import { isMusicVideo, setProjectName, shownTab, visibleTabs, type ProjectTabId } from "./projectRoute";
+import { isMusicVideo, setProjectName, shownTab, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
 import { ProjectShellHeader } from "./ProjectShellHeader";
 import { StoryboardTab } from "./StoryboardTab";
@@ -120,7 +120,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
     if (leave) onBack();
   }, [leave, onBack]);
   const rail = state === "ready" && project && guide && !editorProject ? railStages(guide.stages, { musicVideo }) : null;
-  const items = navItems(rail, visibleTabs(project, tab), editorProject);
+  const items = navItems(rail, editorProject);
   const selected = selectedNavItem(items, tab, picked);
   const shown = rail ? shownStage(rail, selected?.kind === "stage" ? selected.rail.stage.id : null) : null;
   let body: React.ReactNode;
@@ -208,7 +208,6 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             onBack={onBack}
             onUndo={() => void story.undo()}
             onRedo={() => void story.redo()}
-            onTab={onTab}
             nav={{
               items,
               selected,

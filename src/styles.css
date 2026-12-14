@@ -245,6 +245,16 @@ strong {
   display: none;
 }
 
+/* The "beta" after a beta feature's name (sidebar, page title): italic and muted, no badge shape. */
+.nav-beta {
+  color: var(--muted);
+  font-size: 0.85em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .nav-button.active {
   background: var(--panel);
 }
@@ -14165,6 +14175,10 @@ select.music-library__select {
 }
 .project-card__variant {
   color: var(--accent);
+}
+/* The status word on a project card ("Exported", "By hand"), before "edited ...". */
+.project-card__status {
+  color: var(--muted-strong);
 }
 .project-card__open {
   display: block;

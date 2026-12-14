@@ -2547,7 +2547,11 @@
       "metaFormat": "{shots, plural, one {# plano} other {# planos}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 planos · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null
+      }
     },
     "deleteBody": "{name} e todos os takes, imagens estáticas e sons da pasta dele serão excluídos. Isso não pode ser desfeito.",
     "deleteFailed": "Não foi possível excluir o projeto.",
@@ -3114,8 +3118,6 @@
       "editor": null
     },
     "tabsLabel": "Projeto",
-    "more": "Mais",
-    "boardHint": "Organize os planos e o elenco livremente",
     "settings": {
       "models": "Modelo de imagem {imageModel} · modelo de vídeo {videoModel} · voz {voice}",
       "openAll": "Trocar modelos e voz"
@@ -3422,7 +3424,6 @@
   "guide": {
     "stage": {
       "song": "Música",
-      "look": "Visual",
       "shots": "Planos",
       "drafts": "Rascunhos",
       "final": "Final",
@@ -3574,5 +3575,17 @@
     "cancelledBody": null,
     "cancel": null,
     "madeFrom": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null
   }
 }

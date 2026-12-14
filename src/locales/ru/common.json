@@ -41,7 +41,7 @@
     "storyProjects": "Проекты",
     "storyBoard": "Доска",
     "storyMixer": "Микшер",
-    "projects": "Проекты",
+    "projects": null,
     "videoUpscale": "Увеличение"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "Ваши фильмы, по папке на каждый",
     "storyBoard": "Шоты, дубли и промпты",
     "storyMixer": "Изображение, звук и экспорт",
-    "projects": "Фильмы-раскадровки: планы, звук, экспорт",
+    "projects": null,
     "videoUpscale": "Сделать видео чётче и больше"
   },
   "tabShortLabels": {
@@ -1612,5 +1612,6 @@
     "stop": null,
     "move": null,
     "reinstall": null
-  }
+  },
+  "beta": null
 }

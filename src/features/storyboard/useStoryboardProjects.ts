@@ -31,6 +31,16 @@ export interface ProjectCardData {
   createdAt: number;
   /** Length of the film in seconds. */
   seconds: number;
+  /** The film has been exported since its last change (the guide's Export stage is done). */
+  exported?: boolean;
+}
+
+/**
+ * The one status word on a project's card (D0230). The project lead's status (working, paused, needs you) goes first
+ * here once a project has a lead; until then a film is exported or made by hand.
+ */
+export function cardStatus(card: Pick<ProjectCardData, "exported">): "exported" | "byHand" {
+  return card.exported ? "exported" : "byHand";
 }
 
 export function useStoryboardProjects(enabled: boolean) {
@@ -63,6 +73,7 @@ export function useStoryboardProjects(enabled: boolean) {
               recency: projectRecency(payload.project),
               createdAt: payload.project.createdAt,
               seconds: payload.timeline?.total ?? 0,
+              exported: payload.guide?.stages.stages.some((stage) => stage.id === "export" && stage.status === "done") ?? false,
             };
             readCards.set(row.id, { revision: payload.project.revision, card });
             return card;

@@ -54,6 +54,11 @@ if TYPE_CHECKING:
 
 
 def default_session_model(state: ChaosEngineState) -> dict[str, Any]:
+    # A load in flight replaces whatever is loaded now, so its model comes first.
+    loading = state._loading_state
+    if loading is not None and loading.get("sessionModel"):
+        return dict(loading["sessionModel"])
+
     model_info = state.runtime.loaded_model
     launch_preferences = state._launch_preferences()
     if model_info is not None:

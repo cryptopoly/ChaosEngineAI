@@ -12,6 +12,7 @@ from pathlib import Path
 
 from backend_service.helpers.model_classifier import (
     _looks_like_image_model,
+    _looks_like_non_chat_model,
     _looks_like_video_model,
 )
 
@@ -56,6 +57,61 @@ class ImageClassifierTests(unittest.TestCase):
                 _looks_like_image_model(Path("/tmp/none"), name),
                 msg=f"{name} should NOT be classified as image",
             )
+
+
+class MediaCatalogTests(unittest.TestCase):
+    """Every repo of a media catalogue must be told from a chat model by its name (B1460).
+
+    Iris-3B was missing here, so it was listed as a chat model and became a new chat's default.
+    """
+
+    # Chat models that also serve as a text encoder, and T5, which its config.json tells apart.
+    COMPANIONS = {
+        "Qwen/Qwen3-VL-4B-Instruct", "Qwen/Qwen3-VL-4B-Instruct-GGUF", "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+        "mlx-community/gemma-3-12b-it-4bit", "google-t5/t5-base",
+    }
+
+    def _catalog_repos(self) -> set[str]:
+        import importlib
+        import pkgutil
+
+        import backend_service.catalog as catalog
+
+        repos: set[str] = set()
+
+        def collect(value: object) -> None:
+            if isinstance(value, dict):
+                repo = value.get("repo")
+                if isinstance(repo, str) and "/" in repo:
+                    repos.add(repo)
+                for item in value.values():
+                    collect(item)
+            elif isinstance(value, (list, tuple)):
+                for item in value:
+                    collect(item)
+
+        for module in pkgutil.iter_modules(catalog.__path__):
+            if module.name.startswith(("image", "video", "music", "voice")):
+                for value in vars(importlib.import_module(f"backend_service.catalog.{module.name}")).values():
+                    collect(value)
+        return repos
+
+    def test_no_catalogue_media_repo_passes_for_a_chat_model(self):
+        repos = self._catalog_repos()
+        self.assertIn("speridlabs/iris-3b", repos)
+        nowhere = Path("/tmp/none")
+        chat = {
+            repo for repo in repos - self.COMPANIONS
+            if not _looks_like_video_model(repo) and not _looks_like_image_model(nowhere, repo)
+            and not _looks_like_non_chat_model(
+                nowhere, repo, "Transformers", "HF cache", {"architectures": ["LlamaForCausalLM"]}, True)
+        }
+        self.assertEqual(chat, set())
+
+    def test_the_image_model_of_a_video_family_is_an_image_model(self):
+        self.assertTrue(_looks_like_video_model("Comfy-Org/MiniMax-H3"))
+        self.assertFalse(_looks_like_video_model("Comfy-Org/MiniMax-H3-Image"))
+        self.assertTrue(_looks_like_image_model(Path("/tmp/none"), "Comfy-Org/MiniMax-H3-Image"))
 
 
 class VideoClassifierTests(unittest.TestCase):

@@ -788,6 +788,7 @@ export {
   searchHub,
   getHubRepo,
   getHubReadme,
+  cancelModelLoad,
   loadModel,
   resolveHfModel,
   scanImportableModels,

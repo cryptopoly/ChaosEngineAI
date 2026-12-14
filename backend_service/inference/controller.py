@@ -1301,6 +1301,14 @@ class RuntimeController:
         finally:
             self._load_lock.release()
 
+    def cancel_load(self) -> bool:
+        """End the load in flight, and any waiting behind it. False when nothing is loading."""
+        if self._inflight_load_key is None:
+            return False
+        self._latest_load_key = None
+        self._abort_inflight_load()
+        return True
+
     def _abort_inflight_load(self) -> None:
         """Make the load in flight fail now by ending its engine's process."""
         self._load_aborted.set()

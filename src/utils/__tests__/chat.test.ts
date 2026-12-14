@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isUnsavedEmptySession, sessionPreview, sortSessions, titleFromPrompt, uniqueSessionTitle, upsertSession } from "../chat";
+import { isUnsavedEmptySession, mergeBackendSessions, sessionPreview, sortSessions, titleFromPrompt, uniqueSessionTitle, upsertSession } from "../chat";
 import type { ChatSession } from "../../types";
 
 function makeSession(overrides: Partial<ChatSession> & { id: string }): ChatSession {
@@ -109,6 +109,39 @@ describe("isUnsavedEmptySession()", () => {
       id: "draft-2",
       messages: [{ role: "user", text: "hi" } as any],
     }))).toBe(false);
+  });
+});
+
+describe("mergeBackendSessions()", () => {
+  const keepAll = () => true;
+  const message = { role: "user", text: "hi" } as any;
+
+  it("keeps the model picked for a draft when the backend makes its own copy (B1459)", () => {
+    const mine = makeSession({ id: "draft-1", model: "Qwen4", modelRef: "Qwen4-35B-A3B-GGUF" });
+    const theirs = makeSession({ id: "draft-1", model: "speridlabs/iris-3b", modelRef: "speridlabs/iris-3b" });
+    const [merged] = mergeBackendSessions([mine], [theirs], keepAll);
+    expect(merged.modelRef).toBe("Qwen4-35B-A3B-GGUF");
+  });
+
+  it("takes an attached file from the backend without its default model", () => {
+    const documents = [{ id: "d1" } as any];
+    const mine = makeSession({ id: "draft-1", modelRef: "picked" });
+    const [merged] = mergeBackendSessions([mine], [makeSession({ id: "draft-1", modelRef: "default", documents })], keepAll);
+    expect(merged.modelRef).toBe("picked");
+    expect(merged.documents).toBe(documents);
+  });
+
+  it("takes the backend's copy once the thread has messages, unless this window is ahead", () => {
+    const sent = makeSession({ id: "draft-1", modelRef: "backend", messages: [message, message] });
+    expect(mergeBackendSessions([makeSession({ id: "draft-1", modelRef: "mine", messages: [message, message] })], [sent], keepAll)[0]).toBe(sent);
+    const ahead = makeSession({ id: "draft-1", modelRef: "mine", messages: [message, message, message] });
+    expect(mergeBackendSessions([ahead], [sent], keepAll)[0]).toBe(ahead);
+  });
+
+  it("keeps threads only this window has when asked to", () => {
+    const local = [makeSession({ id: "draft-1" }), makeSession({ id: "gone" })];
+    const merged = mergeBackendSessions(local, [makeSession({ id: "a" })], (session) => session.id === "draft-1");
+    expect(merged.map((session) => session.id)).toEqual(["a", "draft-1"]);
   });
 });
 

@@ -73,10 +73,8 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
 
     emit_progress("resolving", 5.0, f"Resolving model target: {target}")
 
-    # Pre-resolve the snapshot so we can stream download progress. The
-    # helper hands a local path back, downloading from HF when needed
-    # and translating gated/404/auth errors into user-readable
-    # RuntimeError messages.
+    # A repo id becomes its folder in the Hugging Face cache. A model that is
+    # not on disk is refused here, never downloaded.
     local_path = resolve_local_snapshot(target)
 
     # Start a heartbeat that ticks the UI every 2s while mlx_lm.load

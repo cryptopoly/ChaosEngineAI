@@ -49,5 +49,44 @@ class AbandonedStreamTests(unittest.TestCase):
         self.assertEqual(self.worker.request({"op": "unload_model"}), {"echo": "unload_model"})
 
 
+# Prints ``kb`` KB to stderr before it answers; ``die`` ends the worker instead.
+_CHATTY_WORKER = textwrap.dedent(
+    """
+    import json, sys
+    for line in sys.stdin:
+        request = json.loads(line)
+        for _ in range(request["kb"]):
+            sys.stderr.buffer.write(b"\\r" + b"\\xff" * 1023)
+        if request.get("die"):
+            sys.stderr.write("the real reason")
+            sys.exit(3)
+        sys.stderr.flush()
+        print(json.dumps({"ok": True, "result": {"kb": request["kb"]}}), flush=True)
+    """
+)
+
+
+class ChattyWorkerTests(unittest.TestCase):
+    """B1458: progress bars filled the unread stderr pipe and the worker stopped in the middle of a load."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        script = Path(self._tmp.name) / "chatty_worker.py"
+        script.write_text(_CHATTY_WORKER, encoding="utf-8")
+        self.worker = JsonRpcProcess([sys.executable, str(script)], timeout=10)
+
+    def tearDown(self) -> None:
+        self.worker.close(force=True)
+        self._tmp.cleanup()
+
+    def test_more_stderr_than_the_pipe_holds_does_not_block_the_worker(self) -> None:
+        self.assertEqual(self.worker.request({"kb": 512}), {"kb": 512})
+        self.assertEqual(self.worker.request({"kb": 512}), {"kb": 512})
+
+    def test_the_end_of_stderr_still_explains_a_worker_that_died(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "the real reason"):
+            self.worker.request({"kb": 512, "die": True})
+
+
 if __name__ == "__main__":
     unittest.main()

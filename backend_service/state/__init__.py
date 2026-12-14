@@ -793,6 +793,10 @@ class ChaosEngineState:
                 # pinned quant and any drafter sidecar next to it are used;
                 # a bare repo id leaves the quant choice to llama-server.
                 runtime_target = library_entry["path"]
+            elif (library_entry is not None and library_entry.get("path")
+                  and (Path(library_entry["path"]).expanduser() / "config.json").is_file()):
+                # Named without a path, but the library has it in a plain folder.
+                runtime_target = library_entry["path"]
             else:
                 runtime_target = _hf_repo_from_link(catalog_entry.get("link")) or runtime_target or model_ref
             if backend == "auto":

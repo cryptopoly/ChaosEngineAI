@@ -607,11 +607,18 @@ def phase_0(cap: Capability) -> PhaseResult:
         leaked = [
             i.get("name") for i in text_items
             if (i.get("sourceKind") == "File" and str(i.get("format")).upper() == "SAFETENSORS")
-            or any(k in str(i.get("path", "")).lower() for k in ("trellis", "triposg", "hunyuan3d"))
+            or any(k in str(i.get("path", "")).lower() for k in (
+                "trellis", "triposg", "hunyuan3d", "iris-3b", "seedvr2", "voxcpm", "orpheus"))
         ]
         if leaked:
             return "fail", f"non-chat models listed as chat: {leaked[:5]}", {"leaked": leaked}
         return "pass", "", {"chatModels": len(text_items)}
+
+    def _cancel_idle_load():
+        rc, payload, err = _cli_json("call", "POST", "/api/models/load/cancel", timeout=15.0)
+        if rc != 0 or payload != {"cancelled": False}:
+            return "fail", f"expected cancelled false, got {payload} {err[:160]}", {}
+        return "pass", "", {}
 
     # Gemma 4 dedup gate: the family must appear exactly once (a prior staging
     # collision rendered two "Gemma 4" cards) with the full 10-variant union.
@@ -706,6 +713,7 @@ def phase_0(cap: Capability) -> PhaseResult:
          lambda: _hub_search.search_and_sizes(sys.modules[__name__])),
         ("Hugging Face search: sizes that share one n-gram table download it too",
          lambda: _hub_search.shared_table(sys.modules[__name__])),
+        ("stopping a model load answers when nothing is loading (B1461)", _cancel_idle_load),
         ("installed image and video models name the folder they open from",
          lambda: _model_folders.installed_models_have_a_folder(sys.modules[__name__])),
     ]:

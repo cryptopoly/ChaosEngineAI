@@ -3105,6 +3105,22 @@ class ChaosEngineBackendTests(unittest.TestCase):
         )
         self.assertEqual(runtime_target, "prism-ml/Ternary-Bonsai-27B-mlx-2bit")
 
+        # Named without a path (an API client), but in the library: its folder, not the repo id.
+        state = ChaosEngineState(
+            system_snapshot_provider=fake_system_snapshot,
+            library_provider=lambda: [{
+                "name": "prism-ml/Ternary-Bonsai-27B-mlx-2bit", "path": str(model_dir), "format": "MLX",
+                "sourceKind": "Directory", "sizeGb": 7.0, "actions": ["Run Chat"],
+            }],
+            settings_path=self.settings_path,
+            benchmarks_path=self.benchmarks_path,
+            chat_sessions_path=self.chat_sessions_path,
+        )
+        runtime_target, _ = state._resolve_model_target(
+            model_ref="prism-ml/Ternary-Bonsai-27B-mlx-2bit", path=None, backend="mlx",
+        )
+        self.assertEqual(runtime_target, str(model_dir))
+
     def test_downloaded_catalog_gguf_loads_from_its_cache_folder(self):
         """A catalog launch without a path still uses the downloaded GGUF, so
         the pinned quant and a drafter sidecar next to it are found."""

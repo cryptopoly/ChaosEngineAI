@@ -51,6 +51,30 @@ export function isUnsavedEmptySession(session: Pick<ChatSession, "id" | "message
   );
 }
 
+/**
+ * The backend's threads merged into the window's. A thread with more messages here is still streaming, so it stays.
+ * So does a draft with no message yet: the backend makes its copy when Keep going is switched on or a file is
+ * attached, with a default model, which must not replace the model picked here. Its files come from the backend.
+ */
+export function mergeBackendSessions(
+  local: ChatSession[],
+  backend: ChatSession[],
+  keepLocalOnly: (session: ChatSession) => boolean,
+): ChatSession[] {
+  const localById = new Map(local.map((session) => [session.id, session]));
+  const merged = backend.map((session) => {
+    const mine = localById.get(session.id);
+    if (!mine) return session;
+    if (mine.messages.length > session.messages.length) return mine;
+    if (session.id.startsWith("draft-") && session.messages.length === 0) {
+      return { ...mine, documents: session.documents };
+    }
+    return session;
+  });
+  const backendIds = new Set(backend.map((session) => session.id));
+  return [...merged, ...local.filter((session) => !backendIds.has(session.id) && keepLocalOnly(session))];
+}
+
 export function uniqueSessionTitle(
   sessions: ChatSession[],
   baseTitle: string,

@@ -158,6 +158,15 @@ def load_model(request: Request, body: LoadModelRequest) -> dict[str, Any]:
         raise HTTPException(status_code=500, detail=localized_detail(request, detail)) from exc
 
 
+@router.post("/api/models/load/cancel")
+def cancel_model_load(request: Request) -> dict[str, Any]:
+    """Stop the model load in flight; its own request then answers "Model load cancelled."
+
+    Takes no state lock: a load started by a chat turn holds it until it ends.
+    """
+    return {"cancelled": request.app.state.chaosengine.runtime.cancel_load()}
+
+
 @router.post("/api/models/unload")
 async def unload_model(request: Request) -> dict[str, Any]:
     state = request.app.state.chaosengine

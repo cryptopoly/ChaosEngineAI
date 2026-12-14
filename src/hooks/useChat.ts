@@ -4,6 +4,7 @@ import { promptEvalTimeoutMs } from "./promptEvalWatchdog";
 import {
   addMessageVariant,
   cancelChatGeneration,
+  cancelModelLoad,
   checkBackend,
   createSession,
   deleteSession,
@@ -128,6 +129,8 @@ export function useChat(
   };
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
+  // A model load started by the message being sent: Stop has no reply to cancel yet, so it ends the load.
+  const turnLoadRef = useRef({ loading: false, stopped: false });
   // Phase 2.12: one-turn model override. Survives across re-renders so
   // the ChatComposer dropdown can pre-select; cleared in onDone after
   // a successful turn so the next plain message goes back to the
@@ -618,6 +621,17 @@ export function useChat(
     await refreshWorkspace(activeChat.id);
   }
 
+  /** Load the model a message needs. Stop ends the load, which then counts as not loaded, without an error. */
+  async function loadForTurn(payload: Parameters<typeof handleLoadModel>[0]) {
+    turnLoadRef.current = { loading: true, stopped: false };
+    const result = await handleLoadModel(payload);
+    const { stopped } = turnLoadRef.current;
+    turnLoadRef.current = { loading: false, stopped: false };
+    if (!stopped) return result;
+    setError(null);
+    return { ...result, ok: false };
+  }
+
   async function sendMessage(overrideText?: string, options: SendMessageOptions = {}) {
     const rawPrompt = overrideText ?? draftMessage;
     const trimmed = rawPrompt.trim();
@@ -647,6 +661,12 @@ export function useChat(
     // when streaming actually begins.
     const optimisticTurnAdded = Boolean(sendingSessionId);
     let streamStarted = false;
+
+    // The turn never started (its model did not load): the message goes back to the composer.
+    const takeBackTurn = () => {
+      if (optimisticTurnAdded && sendingSessionId) rollbackOptimisticTurnLocal(sendingSessionId, trimmed);
+      restoreComposer();
+    };
 
     const restoreComposer = () => {
       if (overrideText == null) {
@@ -728,7 +748,7 @@ export function useChat(
       const needsProfileReload = threadModelAlreadyLoaded && !activeRuntimeProfileMatchesLaunchSettings;
 
       if (shouldLoadThreadModel && threadModel) {
-        const loadResult = await handleLoadModel({
+        const loadResult = await loadForTurn({
           modelRef: threadModel.modelRef,
           modelName: threadModel.modelName,
           canonicalRepo: threadModel.canonicalRepo,
@@ -747,11 +767,11 @@ export function useChat(
           busyLabel: needsProfileReload ? "Reloading model for updated launch settings..." : undefined,
         });
         if (!loadResult.ok) {
-          restoreComposer();
+          takeBackTurn();
           return;
         }
       } else if (!workspace.runtime.loadedModel && defaultChatVariant) {
-        const loadResult = await handleLoadModel({
+        const loadResult = await loadForTurn({
           modelRef: defaultChatVariant.id,
           modelName: defaultChatVariant.name,
           canonicalRepo: defaultChatVariant.repo,
@@ -759,7 +779,7 @@ export function useChat(
           backend: defaultChatVariant.backend,
         });
         if (!loadResult.ok) {
-          restoreComposer();
+          takeBackTurn();
           return;
         }
       }
@@ -1162,6 +1182,12 @@ export function useChat(
     if (streamAbortRef.current) {
       streamAbortRef.current.abort();
       streamAbortRef.current = null;
+    }
+    if (turnLoadRef.current.loading) {
+      turnLoadRef.current.stopped = true;
+      void cancelModelLoad().catch(() => {
+        // The load's own answer says what happened
+      });
     }
     setChatBusySessionId(null);
   }

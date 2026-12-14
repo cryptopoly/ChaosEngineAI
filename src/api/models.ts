@@ -60,6 +60,11 @@ export async function loadModel(payload: LoadModelPayload): Promise<RuntimeStatu
   return result.runtime;
 }
 
+/** Stop the load in flight; the waiting ``loadModel`` call then fails with "Model load cancelled." */
+export async function cancelModelLoad(): Promise<{ cancelled: boolean }> {
+  return await postJson<{ cancelled: boolean }>("/api/models/load/cancel", {});
+}
+
 export async function unloadModel(ref?: string): Promise<RuntimeStatus> {
   const result = await postJson<{ runtime: RuntimeStatus }>(
     "/api/models/unload",

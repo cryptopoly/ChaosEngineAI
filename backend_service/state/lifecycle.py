@@ -324,6 +324,29 @@ def load_model(
             "progressPhase": None,
             "progressMessage": None,
             "recentLogLines": [],
+            # A chat created during this load belongs to this model (``default_session_model``).
+            "sessionModel": {
+                "model": display_name,
+                "modelRef": request.modelRef,
+                "canonicalRepo": effective_canonical_repo,
+                "modelSource": request.source,
+                "modelPath": request.path,
+                "modelBackend": request.backend,
+                "cacheLabel": state._cache_label(
+                    cache_strategy=str(effective_cache_strategy),
+                    bits=int(effective_cache_bits),
+                    fp16_layers=int(effective_fp16_layers),
+                ),
+                "cacheStrategy": effective_cache_strategy,
+                "cacheBits": effective_cache_bits,
+                "fp16Layers": effective_fp16_layers,
+                "fusedAttention": request.fusedAttention,
+                "fitModelInMemory": request.fitModelInMemory,
+                "contextTokens": request.contextTokens,
+                "speculativeDecoding": speculative_decoding,
+                "dflashDraftModel": None,
+                "treeBudget": tree_budget,
+            },
         }
         if can_apply_profile_without_reload:
             state.add_log(

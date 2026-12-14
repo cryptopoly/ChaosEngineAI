@@ -6,7 +6,7 @@ import {
 } from "../api";
 import { checkForUpdates } from "../updater";
 import { emptyWorkspace } from "../defaults";
-import { settingsDraftFromWorkspace } from "../utils";
+import { mergeBackendSessions, settingsDraftFromWorkspace } from "../utils";
 import type { TauriBackendInfo, WorkspaceData } from "../types";
 
 /** Words in the backend's notes about an outdated llama-server (llama_cpp_engine.py); such an error stays up. */
@@ -73,23 +73,10 @@ export function useWorkspace() {
   }
 
   function applyWorkspacePayload(payload: WorkspaceData) {
-    setWorkspace((current) => {
-      const currentSessionMap = new Map(current.chatSessions.map((s) => [s.id, s]));
-      const mergedSessions = payload.chatSessions.map((backendSession) => {
-        const local = currentSessionMap.get(backendSession.id);
-        if (local && local.messages.length > backendSession.messages.length) {
-          return local;
-        }
-        return backendSession;
-      });
-      const backendIds = new Set(payload.chatSessions.map((s) => s.id));
-      for (const local of current.chatSessions) {
-        if (!backendIds.has(local.id) && shouldKeepLocalOnlySession(local)) {
-          mergedSessions.push(local);
-        }
-      }
-      return { ...payload, chatSessions: mergedSessions };
-    });
+    setWorkspace((current) => ({
+      ...payload,
+      chatSessions: mergeBackendSessions(current.chatSessions, payload.chatSessions, shouldKeepLocalOnlySession),
+    }));
   }
 
   async function refreshWorkspace(preferredChatId?: string) {

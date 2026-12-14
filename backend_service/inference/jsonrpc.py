@@ -17,6 +17,10 @@ fires precisely instead of blocking on a slow line. ``_lock`` serialises
 requests so two callers can't interleave their JSON-RPC traffic on the
 same pipe.
 
+Stderr is read all the time too, keeping only its last part for the error
+text. Left unread, a worker that prints more than the pipe holds (64 KB)
+blocks in that print and never answers.
+
 Extracted from ``inference.py`` as part of the v0.8.0 refactor.
 """
 
@@ -34,6 +38,9 @@ from backend_service.inference._constants import (
 )
 
 
+_STDERR_TAIL_BYTES = 16 * 1024
+
+
 class JsonRpcProcess:
     def __init__(self, command: list[str], *, timeout: float = DEFAULT_MLX_TIMEOUT_SECONDS) -> None:
         self.command = command
@@ -41,6 +48,8 @@ class JsonRpcProcess:
         self.process: subprocess.Popen[str] | None = None
         self._stdout_queue: Queue[str | None] = Queue()
         self._reader_thread: Thread | None = None
+        self._stderr_tail = bytearray()
+        self._stderr_thread: Thread | None = None
         self._lock = Lock()
 
     def _pump_stdout(self) -> None:
@@ -48,6 +57,22 @@ class JsonRpcProcess:
         for line in self.process.stdout:
             self._stdout_queue.put(line.rstrip("\n"))
         self._stdout_queue.put(None)
+
+    @staticmethod
+    def _pump_stderr(stream: Any, tail: bytearray) -> None:
+        # Bytes, not text: one undecodable character must not end this thread.
+        try:
+            while chunk := stream.read1(65536):
+                tail += chunk
+                del tail[:-_STDERR_TAIL_BYTES]
+        except (OSError, ValueError):  # closed under us
+            pass
+
+    def _stderr_text(self) -> str:
+        """The last part of what the worker printed to stderr; call it once the worker has ended."""
+        if self._stderr_thread is not None:
+            self._stderr_thread.join(timeout=2)
+        return bytes(self._stderr_tail).decode("utf-8", "replace").strip()
 
     def start(self) -> None:
         if self.process is not None and self.process.poll() is None:
@@ -65,6 +90,11 @@ class JsonRpcProcess:
         self._stdout_queue = Queue()
         self._reader_thread = Thread(target=self._pump_stdout, daemon=True)
         self._reader_thread.start()
+        self._stderr_tail = bytearray()
+        self._stderr_thread = Thread(
+            target=self._pump_stderr, args=(self.process.stderr.buffer, self._stderr_tail), daemon=True,
+        )
+        self._stderr_thread.start()
 
     def close(self, *, force: bool = False) -> None:
         if self.process is None:
@@ -152,12 +182,7 @@ class JsonRpcProcess:
                     ) from exc
 
                 if line is None:
-                    stderr = ""
-                    if self.process is not None and self.process.stderr is not None:
-                        try:
-                            stderr = self.process.stderr.read().strip()
-                        except OSError:
-                            stderr = ""
+                    stderr = self._stderr_text()
                     return_code = self.process.poll() if self.process else None
                     self.close()
                     detail = self._exit_detail(stderr, return_code)
@@ -240,12 +265,7 @@ class JsonRpcProcess:
                 raise RuntimeError("Timed out waiting for the MLX worker.") from exc
 
             if line is None:
-                stderr = ""
-                if self.process is not None and self.process.stderr is not None:
-                    try:
-                        stderr = self.process.stderr.read().strip()
-                    except OSError:
-                        stderr = ""
+                stderr = self._stderr_text()
                 return_code = self.process.poll() if self.process else None
                 self.close()
                 detail = self._exit_detail(stderr, return_code)

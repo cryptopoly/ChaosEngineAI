@@ -55,7 +55,7 @@ class ExtraFolderTests(unittest.TestCase):
         folder = _repo(self.extra, {"model.safetensors": "w"})
         self.assertEqual(paths._hf_repo_cache_dir(REPO), folder)
         self.assertEqual(paths.hub_cache_kwargs(REPO), {"cache_dir": str(self.extra)})
-        self.assertEqual(Path(local_snapshot_path(REPO)), folder / "snapshots" / REV)
+        self.assertEqual(Path(local_snapshot_path(REPO)).resolve(), (folder / "snapshots" / REV).resolve())
 
     def test_a_hub_folder_inside_the_added_folder_counts(self) -> None:
         folder = _repo(self.extra / "hub", {"model.gguf": "w"})

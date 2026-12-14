@@ -35,6 +35,9 @@ _IMAGE_MODEL_KEYWORDS = (
     "glm-image",     # zai-org/GLM-Image
     "moss-image",    # OpenMOSS-Team/MOSS-Image-SFT
     "krea-2",        # krea/Krea-2-Turbo, krea/Krea-2-Raw
+    "iris-3b",       # speridlabs/iris-3b
+    "ideogram",      # leejet/Ideogram-4.6-dev-GGUF
+    "h3-image",      # Comfy-Org/MiniMax-H3-Image, unsloth/MiniMax-H3-Image-GGUF
 )
 
 
@@ -63,6 +66,7 @@ _VIDEO_MODEL_KEYWORDS = (
     "ltx2",          # optimum-intel-internal-testing/tiny-random-ltx2.3
     "zeroscope",
     "animatediff",
+    "minimax-h3",    # Comfy-Org/MiniMax-H3, leejet/MiniMax-H3-GGUF
 )
 
 
@@ -91,6 +95,8 @@ def _looks_like_video_model(name: str) -> bool:
     the LLM list.
     """
     lower = name.lower()
+    if "h3-image" in lower:  # MiniMax-H3's image model shares the video model's name
+        return False
     return any(kw in lower for kw in _VIDEO_MODEL_KEYWORDS)
 
 
@@ -128,9 +134,13 @@ _NON_CHAT_NAME_KEYWORDS = (
     "-asr", "forcedaligner", "granite-speech",
     # ACE-Step music packs: the main repo carries a Qwen3 planner LM and a text encoder that look
     # like chat checkpoints but only the music worker can use them.
-    "ace-step", "acestep",
+    "ace-step", "acestep", "ace-music",
     # Sound generation and audio watermarking: no config.json, so only the name tells (B-3).
     "stable-audio", "audioseal",
+    # Speech output and its codecs. Orpheus and VoxCPM2 carry a chat-like config, so only the name tells.
+    "-tts", "chatterbox", "orpheus", "voxcpm", "snac_", "s3tokenizer",
+    # Video and image upscalers.
+    "seedvr2", "flashvsr", "real-esrgan",
 )
 
 # ``config.json`` model types that carry a "ConditionalGeneration" or

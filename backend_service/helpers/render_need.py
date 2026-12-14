@@ -118,13 +118,11 @@ def music_need_gb(variant: dict[str, Any], *, lane: str | None, resident: bool =
     return max(0.0, terms["peak_gb"] - terms["idle_gb"]) if resident else terms["peak_gb"]
 
 
-def room_verdict(need_gb: float | None, free_gb: float | None, chat_gb: float | None) -> str:
-    """``fits`` now, ``chat-unloads`` (fits once the chat model has stepped aside), ``short`` (not even then), or
-    ``unknown`` when a figure is missing."""
+def room_verdict(need_gb: float | None, free_gb: float | None, chat_gb: float | None, comfort_gb: float = 0.0) -> str:
+    """``fits`` now (beside a chat model that could step aside: with ``comfort_gb`` to spare), ``chat-unloads`` (fits
+    once the chat model has stepped aside), ``short`` (not even then), or ``unknown`` when a figure is missing."""
     if not need_gb or free_gb is None:
         return "unknown"
-    if need_gb <= free_gb:
-        return "fits"
-    if chat_gb and need_gb <= free_gb + chat_gb:
+    if chat_gb and free_gb - comfort_gb < need_gb <= free_gb + chat_gb:
         return "chat-unloads"
-    return "short"
+    return "fits" if need_gb <= free_gb else "short"

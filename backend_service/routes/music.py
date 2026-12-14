@@ -288,7 +288,7 @@ def generate_music(request: Request, body: MusicGenerateRequest) -> dict[str, An
 def _music_memory_refusal(state: Any, variant: dict[str, Any], lane: str | None,
                           sound: bool = False) -> dict[str, Any] | None:
     """The music gate for a song or a sound. A project's or an agent's render gets the memory the chat model
-    holds when that is what is missing (B1462). A broken memory read never blocks work."""
+    holds unless both fit comfortably (B1462). A broken memory read never blocks work."""
     from backend_service import music_runtime
     from backend_service.helpers.chat_room import make_room
     from backend_service.helpers.memory_gate import credited, gate_music_generation, snapshot_memory_signals
@@ -304,7 +304,7 @@ def _music_memory_refusal(state: Any, variant: dict[str, Any], lane: str | None,
     except Exception as exc:  # noqa: BLE001
         state.add_log("music", "warning", f"Memory gate skipped: {exc}")
         return None
-    if refusal is not None and make_room(state, refused):
+    if make_room(state, refused):
         refusal = refused()
     return refusal
 

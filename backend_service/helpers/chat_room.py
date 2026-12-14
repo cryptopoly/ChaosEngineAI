@@ -1,10 +1,11 @@
-"""The chat model steps aside for a render that does not fit beside it, and comes back afterwards (B1462).
+"""The chat model steps aside for a render that does not fit comfortably beside it, and comes back afterwards (B1462).
 
 Where: at the memory gate of a render that a project batch, the project lead or an agent started (heavy-queue
-sources ``storyboard`` and ``agent``). The Studios' own Generate buttons are left alone. When the gate refuses and
-would pass with the memory the chat model holds, the render waits until no reply is being generated for anybody,
-the chat model is unloaded, the free figure is given a bounded time to come back, and the gate is asked again.
-So the gate itself decides, on the real model and size: there is no second estimate to disagree with it.
+sources ``storyboard`` and ``agent``). The Studios' own Generate buttons are left alone. When the gate passes with
+``comfort_gb`` to spare, the chat model stays loaded and both run side by side. When it does not, and would pass with
+the memory the chat model holds, the render waits until no reply is being generated for anybody, the chat model is
+unloaded, the free figure is given a bounded time to come back, and the gate is asked again. So the gate itself
+decides, on the real model and size: there is no second estimate to disagree with it.
 
 Back again: a watcher loads the same model with the same launch settings once nothing heavy has run or waited for
 a few seconds (so a batch of stills, then music, then clips takes one unload and one reload). That also happens
@@ -23,6 +24,7 @@ import time
 from contextlib import contextmanager
 from typing import Any, Callable, Iterator
 
+from backend_service.helpers.memory_gate import comfort_gb
 from backend_service.progress import GenerationCancelled
 
 SOURCES = ("storyboard", "agent")
@@ -148,8 +150,9 @@ class ChatRoom:
 
     # ---- stepping aside ----
     def make(self, refuses: Callable[[float], dict[str, Any] | None]) -> bool:
-        """Called by a memory gate that refused. True when the chat model is out of the way now: unloaded for this
-        render, or ejected by its owner while the render waited (ask the gate again). ``refuses(credit_gb)`` is the gate with that much more memory counted as free."""
+        """Called at a memory gate, whatever it said. True when the chat model is out of the way now: unloaded for
+        this render, or ejected by its owner while the render waited (ask the gate again). ``refuses(credit_gb)`` is
+        the gate with that much more memory counted as free (less, when negative)."""
         from backend_service.helpers.job_queue import HEAVY_JOBS
 
         ticket = HEAVY_JOBS.held()
@@ -159,7 +162,9 @@ class ChatRoom:
             if not self.applies():
                 return False
             share = self.held_gb()
-            if share <= 0 or refuses(share) is not None:
+            if share <= 0 or refuses(-comfort_gb()) is None:
+                return False  # both fit, with room to spare
+            if refuses(share) is not None:
                 return False  # it would not fit without the chat model either: the refusal stands
             if not self._wait_for_replies(ticket):
                 return False
@@ -272,7 +277,7 @@ class ChatRoom:
             try:
                 for attempt in (1, 2):
                     try:
-                        if attempt == 2 or free_gb() < self.share_gb:
+                        if attempt == 2 or free_gb() < self.share_gb + comfort_gb():
                             self._free_idle_media(name)
                         state.load_model(LoadModelRequest(**fields))
                         if not same_model(state.runtime.loaded_model, fields):
@@ -327,8 +332,8 @@ def for_state(state: Any) -> ChatRoom:
 
 
 def make_room(state: Any, refuses: Callable[[float], dict[str, Any] | None]) -> bool:
-    """For a memory gate that refused: True when the chat model stepped aside and the gate should be asked again.
-    A fault here never blocks a render: the refusal then stands as before."""
+    """For a memory gate: True when the chat model stepped aside and the gate should be asked again. A fault here
+    never blocks a render: the gate's own answer then stands."""
     try:
         return for_state(state).make(refuses)
     except GenerationCancelled:
@@ -362,6 +367,6 @@ def verdict(state: Any, need_gb: float | None) -> str:
 
     try:
         room = for_state(state)
-        return room_verdict(need_gb, free_gb(), room.held_gb() if room.applies() else None)
+        return room_verdict(need_gb, free_gb(), room.held_gb() if room.applies() else None, comfort_gb())
     except Exception:  # noqa: BLE001 - a verdict is a nicety
         return "unknown"

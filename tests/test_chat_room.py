@@ -85,6 +85,7 @@ class Patched(unittest.TestCase):
     def setUp(self):
         self.free = 18.0
         for target, value in (("backend_service.helpers.chat_room.free_gb", lambda: self.free),
+                              ("backend_service.helpers.chat_room.comfort_gb", lambda: 6.0),
                               ("backend_service.helpers.memory_gate.cuda_free_vram_gb", lambda **_: None)):
             patcher = mock.patch(target, value)
             patcher.start()
@@ -169,6 +170,18 @@ class NeedMatchesGateTests(unittest.TestCase):
         self.assertEqual(render_need.room_verdict(60, 18, 33), "short")
         self.assertEqual(render_need.room_verdict(25, 18, None), "short")
         self.assertEqual(render_need.room_verdict(None, 18, 33), "unknown")
+        # With room to leave over, the card says what the gate will do; with no chat model there is nothing to move.
+        self.assertEqual(render_need.room_verdict(13, 18, 33, 6), "chat-unloads")
+        self.assertEqual(render_need.room_verdict(12, 18, 33, 6), "fits")
+        self.assertEqual(render_need.room_verdict(13, 18, None, 6), "fits")
+
+    def test_less_memory_can_be_asked_about_too(self):
+        from backend_service.helpers.memory_gate import credited
+
+        self.assertEqual(credited(18.0, 50.0, 0.0), (18.0, 50.0))
+        self.assertEqual(credited(18.0, 50.0, -6.0)[0], 12.0)
+        self.assertGreater(credited(18.0, 50.0, -6.0)[1], credited(18.0, 50.0, 6.0)[1])
+        self.assertEqual(credited(2.0, 50.0, -6.0)[0], 0.0)
 
 
 class EvidenceFigureTests(unittest.TestCase):
@@ -227,6 +240,14 @@ class MakeRoomTests(Patched):
         self.assertEqual(room.phase, "away")
         self.assertEqual(room.fields["modelRef"], "qwen")
         self.assertEqual(room.fields["backend"], "splash")
+
+    def test_both_stay_loaded_only_with_room_to_spare(self):
+        # 18 GB free and 6 GB to leave over: 12 GB runs beside the chat model, 13 GB passes the gate but would swap.
+        for need, unloads in ((12.0, 0), (13.0, 1)):
+            state = FakeState()
+            with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+                self.assertEqual(room_for(state).make(gate(need)), bool(unloads), need)
+            self.assertEqual(state.unloads, unloads, need)
 
     def test_the_lead_and_agents_too_but_not_a_studio_button(self):
         for source, expected in (("agent", True), ("ui", False)):
@@ -363,7 +384,7 @@ class RestoreTests(Patched):
 
     def test_media_engines_are_stopped_first_when_the_model_would_not_fit_beside_them(self):
         state, room = self.away()
-        self.free = 20.0  # less than the 33 GB the model held
+        self.free = 36.0  # the 33 GB the model held, but not the 6 GB to leave over
         with mock.patch.object(room, "_free_idle_media") as free_media:
             room.restore()
         free_media.assert_called_once()

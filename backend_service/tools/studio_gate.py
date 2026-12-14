@@ -551,6 +551,7 @@ def memory_note(items: list[dict[str, Any]], state: Any | None) -> dict[str, Any
         if loaded is not None and peaks:
             try:
                 from backend_service.helpers.chat_room import for_state
+                from backend_service.helpers.memory_gate import comfort_gb
                 from backend_service.helpers.render_need import room_verdict
 
                 room = for_state(state)
@@ -558,7 +559,7 @@ def memory_note(items: list[dict[str, Any]], state: Any | None) -> dict[str, Any
                 # ``needGb``: what the gate asks for now (a model already in memory needs less than its peak).
                 needs = [float(i["needGb"]) if isinstance(i.get("needGb"), (int, float)) else peak
                          for i, peak in zip(items, peaks)]
-                chat_unloads = room_verdict(max(needs), free_gb, chat_gb) == "chat-unloads"
+                chat_unloads = room_verdict(max(needs), free_gb, chat_gb, comfort_gb()) == "chat-unloads"
             except Exception:  # noqa: BLE001 - the card then reads as before
                 chat_gb, chat_unloads = 0.0, False
         advice = busy_advice(running_jobs_now(), max(peaks) if peaks else None, total_gb, free_gb,

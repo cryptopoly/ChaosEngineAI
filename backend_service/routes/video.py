@@ -235,12 +235,11 @@ def _video_memory_gate(
     except Exception as gate_exc:
         state.add_log("video", "warning", f"Memory gate skipped: {gate_exc}")
         return
-    if refusal is not None:
-        # B1462: a project's or an agent's render gets the memory the chat model holds, when that is what is missing.
-        from backend_service.helpers.chat_room import make_room
+    # B1462: a project's or an agent's render gets the memory the chat model holds, unless both fit comfortably.
+    from backend_service.helpers.chat_room import make_room
 
-        if make_room(state, lambda credit: memory_refusal(credit)[0]):
-            refusal, available_gb, pressure_percent = memory_refusal()
+    if make_room(state, lambda credit: memory_refusal(credit)[0]):
+        refusal, available_gb, pressure_percent = memory_refusal()
     if refusal is not None:
         state.add_log(
             "video", "warning",

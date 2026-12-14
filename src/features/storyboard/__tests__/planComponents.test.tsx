@@ -127,6 +127,17 @@ describe("Plan tab parts (S8)", () => {
     expect(html).toContain('aria-expanded="false"');
   });
 
+  it("shows the shot list kept with the project, so the one waiting on Overview is here too", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
+    const p = project({ plan: { brief: "A tea shop advert", filmSeconds: 14 }, proposal });
+    const html = renderToStaticMarkup(<PlanTab story={story(p)} project={p} imageGallery={[]} chat={{}} onTab={noop} />);
+    expect(html).toContain("Proposed by Qwen3.8-27B in 41 s");
+    expect(html).toContain("A teapot on a counter");
+    expect(html).toContain("Use these 2 shots");
+    const none = project({ plan: { brief: "A tea shop advert", filmSeconds: 14 } });
+    expect(renderToStaticMarkup(<PlanTab story={story(none)} project={none} imageGallery={[]} chat={{}} onTab={noop} />)).not.toContain("Proposed by");
+  });
+
   it("renders the whole tab while the status loads", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
     const p = project({ plan: { brief: "A tea shop advert", filmSeconds: 60 }, shots: [shot("a", { title: "Steam" })] });

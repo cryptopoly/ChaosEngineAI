@@ -8,9 +8,9 @@
  * A tab of its own (not a panel on the Storyboard tab) because planning is a step before the board, it needs
  * room for two conversations, and the board's shot cards stay as they are.
  */
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { proposeStoryboardPlan, type StoryboardProposal } from "../../api/storyboardPlan";
+import { proposeStoryboardPlan } from "../../api/storyboardPlan";
 import type { ImageOutputArtifact, StoryboardProject } from "../../types";
 import { plannedShotFromProposal } from "./castLock";
 import { PlanBrief } from "./PlanBrief";
@@ -55,7 +55,11 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
   const styleKey = stylesOf(project).map((r) => `${r.id}:${r.images.length}:${(r.palette ?? []).join("")}:${r.description.length}`).join("|");
   const statusKey = `${chat.loadedChatModel ?? ""}|${project.defaults.imageModel ?? ""}|${project.brand?.styleUse ?? ""}|${styleKey}`;
   const { status, reload } = usePlanStatus(project.id, statusKey);
-  const [proposal, setProposal] = useState<StoryboardProposal | null>(null);
+  // The proposed shots are kept with the project until they are used or discarded: the list the lead wrote on
+  // Overview is the one shown here, and one proposed here is still there after a look at another tab.
+  const proposalKey = JSON.stringify(project.proposal ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const proposal = useMemo(() => project.proposal ?? null, [proposalKey]);
   const [proposing, setProposing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -71,7 +75,8 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
     setProposing(true);
     setProblem(null);
     try {
-      setProposal(await proposeStoryboardPlan(project.id, { brief, filmSeconds, shots }));
+      const next = await proposeStoryboardPlan(project.id, { brief, filmSeconds, shots });
+      await story.op("keep_proposal", { proposal: { shots: next.shots.map((shot) => plannedShotFromProposal(shot, project)), note: next.note, model: next.model, seconds: next.seconds, sawPictures: next.sawPictures } });
     } catch (err) {
       const failure = failureOf(err);
       if (failure.code === "no-model") void reload();
@@ -87,11 +92,8 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
       mode,
       shots: proposal.shots.map((shot) => plannedShotFromProposal(shot, project)),
     });
-    if (ok) {
-      setProposal(null);
-      // The proposal and its buttons are gone: land on the next step instead of the page.
-      requestAnimationFrame(() => toBoard.current?.focus());
-    }
+    // Applying the shots drops the kept list. Its buttons are gone: land on the next step instead of the page.
+    if (ok) requestAnimationFrame(() => toBoard.current?.focus());
   }
 
   async function load(key: string) {
@@ -162,8 +164,12 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
             target={plan.filmSeconds}
             busy={story.busy || proposing}
             onUse={(mode) => void use(mode)}
-            onAgain={() => lastAsk.current && void propose(lastAsk.current.brief, lastAsk.current.filmSeconds, lastAsk.current.shots)}
-            onDiscard={() => setProposal(null)}
+            onAgain={() => {
+              // A list written on Overview was asked for with the saved brief and length.
+              const ask = lastAsk.current ?? { brief: plan.brief, filmSeconds: plan.filmSeconds, shots: null };
+              void propose(ask.brief, ask.filmSeconds, ask.shots);
+            }}
+            onDiscard={() => void story.op("drop_proposal", {})}
           />
         ) : null}
 

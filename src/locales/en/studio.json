@@ -3706,7 +3706,6 @@
         "notLoaded": "No chat model is loaded. The lead is a chat model that works on this computer.",
         "none": "No chat model is installed. The lead is a chat model that works on this computer."
       },
-      "context": "The lead's memory for the conversation is small ({tokens} tokens). A long film may need a fresh thread part way.",
       "pictures": {
         "keeps": "Pictures: {model}. It keeps a character's look from a cast picture.",
         "words": "Pictures: {model}. It cannot use a cast picture, so a character is described in words and may look different from shot to shot.",

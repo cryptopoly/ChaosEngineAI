@@ -3653,7 +3653,7 @@
     }
   },
   "lead": {
-    "backToFilm": null,
+    "backToFilm": "Retour à {film}",
     "card": {
       "idle": "Le chef de projet est inactif.",
       "open": "Ouvrir la conversation",
@@ -3698,7 +3698,7 @@
       "keepsManual": "Il demande d’abord, comme avant. Changer est en haut."
     },
     "ready": {
-      "contextShort": null,
+      "contextShort": "Ce modèle de chat ne peut garder en tête qu’une courte conversation. Pour un long film, le chef de projet devra peut-être repartir à neuf en cours de route.",
       "lead": {
         "ok": "Chef de projet : {model}. Il peut utiliser des outils.",
         "anyway": "Chef de projet : {model}. Il n’est pas connu pour utiliser des outils, il peut donc ne pas aller loin.",
@@ -3706,7 +3706,6 @@
         "notLoaded": "Aucun modèle de chat n’est chargé. Le chef de projet est un modèle de chat qui tourne sur cet ordinateur.",
         "none": "Aucun modèle de chat n’est installé. Le chef de projet est un modèle de chat qui tourne sur cet ordinateur."
       },
-      "context": "La mémoire de conversation du chef de projet est petite ({tokens} tokens). Un long film peut demander un nouveau fil en cours de route.",
       "pictures": {
         "keeps": "Images : {model}. Il garde l’aspect d’un personnage à partir d’une image de distribution.",
         "words": "Images : {model}. Il ne peut pas utiliser d’image de distribution, un personnage est donc décrit en mots et peut changer d’aspect d’un plan à l’autre.",

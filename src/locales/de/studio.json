@@ -3653,7 +3653,7 @@
     }
   },
   "lead": {
-    "backToFilm": null,
+    "backToFilm": "Zurück zu {film}",
     "card": {
       "idle": "Die Projektleitung ist untätig.",
       "open": "Unterhaltung öffnen",
@@ -3698,7 +3698,7 @@
       "keepsManual": "Sie fragt zuerst nach, wie bisher. Ändern steht oben."
     },
     "ready": {
-      "contextShort": null,
+      "contextShort": "Dieses Chatmodell kann sich nur eine kurze Unterhaltung merken. Bei einem langen Film muss die Projektleitung vielleicht zwischendurch neu ansetzen.",
       "lead": {
         "ok": "Projektleitung: {model}. Es kann Werkzeuge nutzen.",
         "anyway": "Projektleitung: {model}. Es ist nicht als werkzeugfähig bekannt, daher kommt es vielleicht nicht weit.",
@@ -3706,7 +3706,6 @@
         "notLoaded": "Kein Chat-Modell geladen. Die Projektleitung ist ein Chat-Modell, das auf diesem Computer läuft.",
         "none": "Kein Chat-Modell installiert. Die Projektleitung ist ein Chat-Modell, das auf diesem Computer läuft."
       },
-      "context": "Das Gedächtnis der Projektleitung für die Unterhaltung ist klein ({tokens} Tokens). Bei einem langen Film braucht es zwischendurch vielleicht einen neuen Thread.",
       "pictures": {
         "keeps": "Bilder: {model}. Es behält das Aussehen einer Figur anhand eines Besetzungsbilds.",
         "words": "Bilder: {model}. Es kann kein Besetzungsbild nutzen, daher wird eine Figur in Worten beschrieben und sieht von Shot zu Shot vielleicht anders aus.",

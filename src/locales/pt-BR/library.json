@@ -721,7 +721,7 @@
       "newThread": "Conversar em uma nova thread",
       "useInThisChat": "Usar neste chat",
       "bestFitTitle": "A melhor escolha desta família para esta máquina: a versão mais recente que cabe com folga; entre tamanhos lançados juntos, o maior que cabe.",
-      "filmLead": null,
+      "filmLead": "Recomendado para liderar um filme",
       "closestMatch": "Entrada de catálogo mais próxima: {name}",
       "sourceDownload": "Download",
       "sizeTitle": "{onDisk} no disco; o catálogo indica {catalog}",

@@ -3653,7 +3653,7 @@
     }
   },
   "lead": {
-    "backToFilm": null,
+    "backToFilm": "Voltar para {film}",
     "card": {
       "idle": "O líder está parado.",
       "open": "Abrir a conversa",
@@ -3698,7 +3698,7 @@
       "keepsManual": "Ele pergunta antes, como antes. Mudar fica no topo."
     },
     "ready": {
-      "contextShort": null,
+      "contextShort": "Este modelo de chat só consegue lembrar de uma conversa curta. Em um filme longo, o líder pode precisar recomeçar no meio do caminho.",
       "lead": {
         "ok": "Líder do projeto: {model}. Ele pode usar ferramentas.",
         "anyway": "Líder do projeto: {model}. Não se sabe se ele usa ferramentas, então pode não ir longe.",
@@ -3706,7 +3706,6 @@
         "notLoaded": "Nenhum modelo de chat está carregado. O líder é um modelo de chat que funciona neste computador.",
         "none": "Nenhum modelo de chat está instalado. O líder é um modelo de chat que funciona neste computador."
       },
-      "context": "A memória do líder para a conversa é pequena ({tokens} tokens). Um filme longo pode precisar de uma nova conversa no meio.",
       "pictures": {
         "keeps": "Imagens: {model}. Ele mantém o visual de um personagem a partir de uma imagem do elenco.",
         "words": "Imagens: {model}. Ele não pode usar uma imagem do elenco, então o personagem é descrito em palavras e pode ficar diferente de plano para plano.",

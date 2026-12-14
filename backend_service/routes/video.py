@@ -188,24 +188,27 @@ def _video_memory_gate(
     changed from what was typed.
     """
     state = request.app.state.chaosengine
-    try:
+
+    def memory_refusal(credit_gb: float = 0.0) -> tuple[dict[str, Any] | None, float, float]:
+        """The gate now, or with ``credit_gb`` more counted as free (what the chat model would give back)."""
         from backend_service.helpers.memory_gate import (
+            adjust_for_resident,
+            credited,
             cuda_free_vram_gb,
             gate_video_generation,
             model_memory_gb,
             snapshot_memory_signals,
         )
+        from backend_service.helpers.render_need import video_render_size, video_terms
+        from backend_service.helpers.video import _find_video_variant_by_repo
 
         try:
             loaded_repo = str(state.video_runtime.capabilities().get("loadedModelRepo") or "")
         except Exception:
             loaded_repo = ""
-        available_gb, pressure_percent = snapshot_memory_signals()
+        available_gb, pressure_percent = credited(*snapshot_memory_signals(), credit_gb)
         # A pipeline already held here is reused (same model) or unloaded before the swap (another one):
         # count it that way, not as memory the new request has to find elsewhere.
-        from backend_service.helpers.memory_gate import adjust_for_resident
-        from backend_service.helpers.video import _find_video_variant_by_repo
-
         loaded_variant = _find_video_variant_by_repo(loaded_repo) if loaded_repo else None
         resident = adjust_for_resident(
             available_gb,
@@ -217,40 +220,27 @@ def _video_memory_gate(
         )
         available_gb = resident["available_gb"]
         pressure_percent = resident["pressure_percent"]
-        size_args: dict[str, Any] = {}
-        if body is not None:
-            from backend_service.helpers.generation_limits import (
-                align_video_frames,
-                normalize_video_size,
-                reference_frames,
-                reference_pixels,
-                size_limits,
-            )
-
-            repo = str(variant.get("repo") or "")
-            render_width, render_height, _ = normalize_video_size(
-                body.width, body.height, repo, **size_limits(variant).as_kwargs()
-            )
-            size_args = {
-                "width": render_width,
-                "height": render_height,
-                "frames": align_video_frames(repo, body.numFrames)[0],
-                "reference_pixels": reference_pixels(variant),
-                "reference_frames": reference_frames(variant),
-                "footprint_gb": model_memory_gb(variant),
-            }
-        refusal = gate_video_generation(
+        size = video_render_size(variant, body.width, body.height, body.numFrames) if body is not None else (None, None, None)
+        refused = gate_video_generation(
             available_gb,
             pressure_percent,
-            model_gb=None if resident["reuse"] else model_memory_gb(variant),
-            model_name=variant.get("name"),
+            **video_terms(variant, *size, resident=resident["reuse"]),
             size_available_gb=resident["size_available_gb"],
             reuse_resident=resident["reuse"],
-            **size_args,
         )
+        return refused, available_gb, pressure_percent
+
+    try:
+        refusal, available_gb, pressure_percent = memory_refusal()
     except Exception as gate_exc:
         state.add_log("video", "warning", f"Memory gate skipped: {gate_exc}")
         return
+    if refusal is not None:
+        # B1462: a project's or an agent's render gets the memory the chat model holds, when that is what is missing.
+        from backend_service.helpers.chat_room import make_room
+
+        if make_room(state, lambda credit: memory_refusal(credit)[0]):
+            refusal, available_gb, pressure_percent = memory_refusal()
     if refusal is not None:
         state.add_log(
             "video", "warning",

@@ -1511,6 +1511,7 @@
     "queueRunning": "{what} を実行中で、残り約 {time} です。あなたのジョブはその後に始まります。",
     "queuePosition": "別のジョブの完了を待っています（{position} 番目）",
     "dangerAck": "それでも実行する。バックエンドがクラッシュする可能性を了承します。",
+    "chatUnloads": null,
     "duration": {
       "seconds": "{n} 秒",
       "minutes": "{n} 分",

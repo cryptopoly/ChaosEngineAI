@@ -1511,6 +1511,7 @@
     "queueRunning": "{what} is running, about {time} left. Yours starts after it.",
     "queuePosition": "Waiting for another job to finish (position {position})",
     "dangerAck": "Run anyway. I accept that the backend may crash.",
+    "chatUnloads": "The chat model is unloaded while this renders and loaded again afterwards.",
     "duration": {
       "seconds": "{n} s",
       "minutes": "{n} min",

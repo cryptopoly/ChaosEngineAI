@@ -378,9 +378,12 @@ class StudioTool(BaseTool):
 
         job = STORE.get(str(args["job_id"]))
         started = time.monotonic()
-        cancelled = stalled = False
+        cancelled = stalled = after_reply = False
         try:
             while not job.done.wait(_WAIT_SLICE_SECONDS):
+                if self._after_reply():
+                    after_reply = True
+                    break
                 if self._watch is not None and self._watch.stalled(job):
                     stalled = True
                     break
@@ -397,6 +400,11 @@ class StudioTool(BaseTool):
             extra["stalled"] = True
             extra["next"] = (f"Keep going stopped. {self._watch.reason} The job was left as it is. Tell the user, "
                              "then end your turn.")
+        elif after_reply:
+            from backend_service.helpers.chat_room import WAIT_TEXT
+
+            extra["afterReply"] = True
+            extra["next"] = WAIT_TEXT
         elif cancelled:
             extra["next"] = "The user stopped the chat. The job keeps running; do not call wait_for_job again unless asked."
         elif not job.done.is_set():
@@ -404,6 +412,17 @@ class StudioTool(BaseTool):
         extra["waitedSeconds"] = round(time.monotonic() - started, 1)
         info = trim_result({**job.describe(), **extra})  # "next" leads, so the cut never takes it
         return StructuredToolOutput(text=_text(info), render_as="studio", data={"tool": self.name, **info})
+
+    def _after_reply(self) -> bool:
+        """B1462: a render is held until this reply ends (the chat model is unloaded for it then), so waiting for
+        any job here would wait on ourselves."""
+        try:
+            from backend_service.helpers.chat_room import waiting_for_reply
+            from backend_service.mcp_bridge.tools import _state, make_context
+
+            return waiting_for_reply(_state(make_context(self._request)))
+        except Exception:  # noqa: BLE001 - a wait is never broken by this check
+            return False
 
     def _gpu_full(self, args: dict[str, Any]) -> str | None:
         """Why this render cannot run beside the chat model on this card, or None."""

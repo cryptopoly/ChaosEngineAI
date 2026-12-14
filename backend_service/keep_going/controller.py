@@ -509,6 +509,9 @@ class KeepGoing:
             return "plan"
         if any(getattr(j, "state", "") in ("queued", "running") for j in self.hooks.chat_jobs()):
             return "job"
+        away = getattr(self.hooks, "chat_away", None)
+        if away is not None and away():  # B1462: the chat model is out for a render; it is back in a moment
+            return "job"
         return None
 
     def _dispatch(self, session_id: str) -> None:

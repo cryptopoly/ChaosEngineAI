@@ -360,9 +360,46 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
                         item["tierOptions"] = _tier_options(name, catalog_kind, row.get("id"), asked_args, state)
                         item["modelOptions"] = _model_options(catalog_kind, state)
                         item["modelId"] = row.get("id")
+                item.update(_gate_memory(state, catalog_kind, row.get("id"), item))
     except Exception:  # noqa: BLE001 - an estimate is a nicety; the plan shows without it
         pass
     return item
+
+
+def _gate_memory(state: Any, kind: str, model_id: Any, item: dict[str, Any]) -> dict[str, Any]:
+    """B1462: the memory this render's own gate will ask for, at the model and size on the card. ``peakGb`` is the
+    figure shown (the model not in memory yet); ``needGb`` is what must be free now. Nothing on a host with a
+    graphics card of its own, where the card keeps the catalogue figure."""
+    from backend_service.helpers import render_need
+    from backend_service.helpers.memory_gate import cuda_free_vram_gb
+
+    if cuda_free_vram_gb() is not None:
+        return {}
+    size = str(item.get("size") or "").split(",")[0].split("x")
+    width, height = (int(size[0]), int(size[1])) if len(size) == 2 and all(p.strip().isdigit() for p in size) else (None, None)
+    if kind == "image":
+        from backend_service.helpers.images import _find_image_variant
+
+        variant = _find_image_variant(str(model_id))
+        if variant is None:
+            return {}
+        resident = variant.get("repo") == getattr(getattr(state, "image_runtime", None), "loaded_repo", None)
+        return {"peakGb": round(render_need.image_need_gb(variant, width, height), 1),
+                "needGb": round(render_need.image_need_gb(variant, width, height, resident=resident), 1)}
+    if kind == "video":
+        from backend_service.helpers.video import _find_video_variant
+
+        variant = _find_video_variant(str(model_id))
+        if variant is None:
+            return {}
+        shape = render_need.video_render_size(variant, width, height, item.get("frames")) if width and height else ()
+        return {"peakGb": round(render_need.video_need_gb(variant, *shape), 1)}
+    from backend_service import music_runtime
+
+    variant = music_runtime.resolve_variant(str(model_id))
+    sound = music_runtime.is_sound(variant)
+    lane = (music_runtime.music_sound_env if sound else music_runtime.music_env).lane()
+    return {"peakGb": round(render_need.music_need_gb(variant, lane=lane, sound=sound), 1)}
 
 
 EXPERT_KEYS = {"generate_image": ("width", "height", "steps", "seed", "model"),
@@ -485,12 +522,30 @@ def memory_note(items: list[dict[str, Any]], state: Any | None) -> dict[str, Any
             else DEFAULT_JOB_PEAK_GB.get(kinds.get(i["kind"], i["kind"]), 8.0)
             for i in items
         ]
-        advice = busy_advice(running_jobs_now(), max(peaks) if peaks else None, total_gb, free_gb)
         loaded = getattr(getattr(state, "runtime", None), "loaded_model", None) if state is not None else None
         chat_model = getattr(loaded, "name", None)
+        # B1462: a render that fits only without the chat model gets its memory (``chat_room``); the card then
+        # says so calmly and judges the peak without the chat model's share. A real shortfall still warns.
+        chat_gb, chat_unloads = 0.0, False
+        if loaded is not None and peaks:
+            try:
+                from backend_service.helpers.chat_room import for_state
+                from backend_service.helpers.render_need import room_verdict
+
+                room = for_state(state)
+                chat_gb = room.held_gb() if room.applies() else 0.0
+                # ``needGb``: what the gate asks for now (a model already in memory needs less than its peak).
+                needs = [float(i["needGb"]) if isinstance(i.get("needGb"), (int, float)) else peak
+                         for i, peak in zip(items, peaks)]
+                chat_unloads = room_verdict(max(needs), free_gb, chat_gb) == "chat-unloads"
+            except Exception:  # noqa: BLE001 - the card then reads as before
+                chat_gb, chat_unloads = 0.0, False
+        advice = busy_advice(running_jobs_now(), max(peaks) if peaks else None, total_gb, free_gb,
+                             chat_gb if chat_unloads else 0.0)
         gpu_free = cuda_free_vram_gb()  # a card with its own memory: the render needs room there, not in RAM
         return {
             "chatModel": chat_model,
+            "chatUnloads": chat_unloads,
             "freeGb": round(free_gb, 1),
             "gpuFreeGb": round(gpu_free, 1) if gpu_free is not None else None,
             "totalGb": round(total_gb, 1),

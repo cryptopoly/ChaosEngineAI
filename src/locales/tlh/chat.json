@@ -526,6 +526,7 @@
       "memoryFree": "{gb} GB chIm 'e' noHlu'.",
       "memoryLoadedGpu": null,
       "memoryFreeGpu": null,
+      "memoryChatUnloads": null,
       "approveThisLabel": "{kind}vam neH yIlaj: {prompt}",
       "perShot": null,
       "shotNumber": null,

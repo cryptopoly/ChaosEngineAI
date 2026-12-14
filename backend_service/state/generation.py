@@ -49,6 +49,15 @@ if TYPE_CHECKING:
 
 
 
+def _refuse_while_chat_model_away(state: Any) -> None:
+    """B1462: the chat model stepped aside for a render and comes back when it ends. Loading it now would put it
+    next to the render it made room for, so the message is refused with the reason."""
+    from backend_service.helpers.chat_room import AWAY_TEXT, away
+
+    if away(state):
+        raise HTTPException(status_code=409, detail=AWAY_TEXT)
+
+
 def _load_for_chat(state: Any, request: LoadModelRequest) -> None:
     """Load the model a chat message names; a load that fails answers with its reason, as ``/api/models/load`` does.
 
@@ -57,6 +66,7 @@ def _load_for_chat(state: Any, request: LoadModelRequest) -> None:
     """
     from backend_service.state.lifecycle import ModelNotDownloaded
 
+    _refuse_while_chat_model_away(state)
     try:
         state.load_model(request)
     except (HTTPException, RequestNotUsable):

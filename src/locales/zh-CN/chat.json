@@ -526,6 +526,7 @@
       "memoryFree": "约剩余 {gb} GB。",
       "memoryLoadedGpu": null,
       "memoryFreeGpu": null,
+      "memoryChatUnloads": null,
       "approveThisLabel": "仅批准此{kind}：{prompt}",
       "perShot": "每个镜头的时间",
       "shotNumber": "镜头 {n}",

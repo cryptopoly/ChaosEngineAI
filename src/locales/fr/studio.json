@@ -1511,6 +1511,7 @@
     "queueRunning": "{what} est en cours, il reste environ {time}. Votre tâche démarre ensuite.",
     "queuePosition": "En attente de la fin d'une autre tâche (position {position})",
     "dangerAck": "Exécuter quand même. J'accepte que le backend puisse planter.",
+    "chatUnloads": null,
     "duration": {
       "seconds": "{n} s",
       "minutes": "{n} min",

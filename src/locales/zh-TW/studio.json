@@ -1511,6 +1511,7 @@
     "queueRunning": "{what} 正在執行，還剩約 {time}。你的工作在它之後開始。",
     "queuePosition": "正在等待另一項工作完成（第 {position} 位）",
     "dangerAck": "仍然執行。我接受後端可能當機。",
+    "chatUnloads": null,
     "duration": {
       "seconds": "{n} 秒",
       "minutes": "{n} 分鐘",

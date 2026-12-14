@@ -107,8 +107,11 @@ def launch_fields(loaded: Any) -> dict[str, Any] | None:
         "fitModelInMemory": bool(loaded.fitModelInMemory),
         "contextTokens": int(getattr(loaded, "requestedContextTokens", None) or loaded.contextTokens),
         "speculativeDecoding": bool(getattr(loaded, "speculativeDecoding", False)),
-        "treeBudget": int(getattr(loaded, "treeBudget", 0) or 0),
+        # What the load asked for: the worker drops a tree budget it cannot verify, and the app compares against
+        # the request, so the reload asks for the same again.
+        "treeBudget": int(getattr(loaded, "requestedTreeBudget", None) or getattr(loaded, "treeBudget", 0) or 0),
         "vision": getattr(loaded, "vision", False) is True,
+        "moeCpuLayers": getattr(loaded, "requestedMoeCpuLayers", None),
     }
 
 
@@ -154,7 +157,18 @@ class AppSwap:
 
     def chat_gb(self) -> float | None:
         loaded = self.state.runtime.loaded_model
-        return files_gb(getattr(loaded, "path", None)) if loaded is not None else None
+        if loaded is None:
+            return None
+        try:  # unified memory: what unloading really gives back, the figure the render's gate is credited with
+            from backend_service.helpers.chat_room import for_state
+
+            room = for_state(self.state)
+            held = room.held_gb() if room.applies() else 0.0
+            if held > 0:
+                return held
+        except Exception:  # noqa: BLE001
+            pass
+        return files_gb(getattr(loaded, "path", None))
 
     def job_gb(self, name: str, args: dict[str, Any]) -> float | None:
         from backend_service.helpers.busy_advice import DEFAULT_JOB_PEAK_GB
@@ -169,9 +183,14 @@ class AppSwap:
         return DEFAULT_JOB_PEAK_GB.get(_KIND_FOR_TOOL.get(name, ""), 8.0)
 
     def unload(self) -> dict[str, Any] | None:
+        from backend_service.helpers.chat_room import for_state, settle
+
         fields = launch_fields(self.state.runtime.loaded_model)
         if fields is not None:
+            before, share = self.free_gb(), for_state(self.state).held_gb()
             self.state.unload_model()
+            if before is not None:  # the memory is not back the instant the engine is told to stop (B1462)
+                settle(before, share, lambda: self.free_gb() or 0.0)
         return fields
 
     def reload(self, fields: dict[str, Any]) -> None:

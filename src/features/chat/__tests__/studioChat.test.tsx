@@ -347,6 +347,16 @@ describe("plan card states", () => {
     expect(renderToStaticMarkup(<StudioPlanCard plan={plan({ status: "unanswered" })} sessionId="s1" />)).toContain("Not answered");
   });
 
+  it("is calm when the chat model will be unloaded for the render (B1462)", () => {
+    const html = renderToStaticMarkup(
+      <StudioPlanCard plan={plan({ memory: { chatModel: "Qwen", freeGb: 14, level: "ok", advice: null, chatUnloads: true } })} sessionId="s1" />,
+    );
+    expect(html).toContain("The chat model is unloaded while this renders and loaded again afterwards.");
+    expect(html).not.toContain("stays loaded");
+    expect(html).not.toContain('role="alert"');
+    expect(html).toContain("studio-plan-card__memory--ok");
+  });
+
   it("a risky memory note is an alert", () => {
     const html = renderToStaticMarkup(
       <StudioPlanCard plan={plan({ memory: { chatModel: "Qwen", freeGb: 4, level: "risky", advice: "Estimated peak 70 GB." } })} sessionId="s1" />,

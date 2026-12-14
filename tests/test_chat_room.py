@@ -1,0 +1,496 @@
+"""B1462: the chat model steps aside for a project render that does not fit beside it, and comes back.
+
+Fakes stand in for the app state and the memory readings; the real unload, render and reload on unified memory
+is exercised by hand (see the progress file), not here.
+"""
+
+import threading
+import time
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+from backend_service.helpers import chat_room, render_need
+from backend_service.helpers.chat_room import ChatRoom, settle
+from backend_service.helpers.job_queue import HEAVY_JOBS
+from backend_service.helpers.memory_gate import gate_image_generation, gate_music_generation, gate_video_generation
+from backend_service.progress import GenerationCancelled
+
+GB = 1024 ** 3
+
+
+def loaded_model(**over):
+    fields = dict(ref="qwen", name="Qwen4", canonicalRepo="org/qwen", source="library", backend="splash",
+                  path="/m/qwen", cacheStrategy="native", cacheBits=0, fp16Layers=0, fusedAttention=False,
+                  fitModelInMemory=True, contextTokens=262144, requestedContextTokens=262144,
+                  speculativeDecoding=True, treeBudget=0, requestedTreeBudget=0, vision=False,
+                  requestedMoeCpuLayers=None, engine="splash")
+    return SimpleNamespace(**{**fields, **over})
+
+
+class FakeRuntime:
+    def __init__(self, held_gb=33.0):
+        self.loaded_model = loaded_model()
+        self.engine = object()
+        self.held_gb = held_gb
+
+    def _held_bytes(self, engine, info):
+        return int(self.held_gb * GB)
+
+    def _at_most_in_use(self, total):
+        return total
+
+
+class FakeState:
+    def __init__(self, held_gb=33.0):
+        import threading as _t
+
+        self.runtime = FakeRuntime(held_gb)
+        self.active_requests = 0
+        self._loading_state = None
+        self._lock = _t.RLock()
+        self.logs, self.loads, self.unloads, self.activity = [], [], 0, []
+        self.load_errors: list[Exception] = []
+
+    def unload_model(self):
+        self.unloads += 1
+        self.runtime.loaded_model = None
+
+    def load_model(self, request):
+        self.loads.append(request)
+        if self.load_errors:
+            raise self.load_errors.pop(0)
+        self.runtime.loaded_model = loaded_model(ref=request.modelRef, path=request.path, backend=request.backend)
+
+    def add_log(self, area, level, text):
+        self.logs.append((level, text))
+
+    def add_activity(self, title, text):
+        self.activity.append((title, text))
+
+
+def room_for(state, free=18.0):
+    room = ChatRoom(state)
+    room.threaded = False  # tests call restore() themselves
+    room.poll_seconds = 0.01
+    return room
+
+
+def gate(need):
+    """A memory gate that needs ``need`` GB with 18 GB free: refuses unless the credit covers the gap."""
+    return lambda credit=0.0: None if 18.0 + credit >= need else {"code": "x", "message": "no"}
+
+
+class Patched(unittest.TestCase):
+    def setUp(self):
+        self.free = 18.0
+        for target, value in (("backend_service.helpers.chat_room.free_gb", lambda: self.free),
+                              ("backend_service.helpers.memory_gate.cuda_free_vram_gb", lambda **_: None)):
+            patcher = mock.patch(target, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        patcher = mock.patch("backend_service.helpers.chat_room.settle", lambda before, expect, read, **_: read())
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+
+class SettleTests(unittest.TestCase):
+    def run_settle(self, readings, **kw):
+        clock = [0.0]
+        values = iter(readings)
+        last = [readings[0]]
+
+        def read():
+            last[0] = next(values, last[0])
+            return last[0]
+
+        def sleep(seconds):
+            clock[0] += seconds
+
+        result = settle(10.0, 20.0, read, sleep=sleep, clock=lambda: clock[0], **kw)
+        return result, clock[0]
+
+    def test_returns_as_soon_as_most_of_the_memory_is_back(self):
+        result, waited = self.run_settle([10.0, 14.0, 22.0, 27.0, 30.0])
+        self.assertEqual(result, 27.0)  # 10 + 80 % of 20
+        self.assertLess(waited, 2.0)
+
+    def test_stops_when_the_figure_no_longer_moves(self):
+        result, waited = self.run_settle([10.0, 21.0, 21.0, 21.1, 21.0, 21.0, 21.0])
+        self.assertAlmostEqual(result, 21.0, delta=0.2)
+        self.assertLessEqual(waited, 3.0)
+
+    def test_the_wait_is_bounded(self):
+        readings = [10.0 + i * 0.5 for i in range(200)]  # creeping up for ever
+        _result, waited = self.run_settle(readings, timeout=5.0)
+        self.assertLessEqual(waited, 5.5)
+
+
+class NeedMatchesGateTests(unittest.TestCase):
+    """One source of truth: the figure shown is the figure the gate refuses at."""
+
+    LTX = {"id": "ltx", "name": "LTX", "repo": "org/ltx", "runtimeFootprintMpsGb": 17.0, "runtimeFootprintGb": 17.0,
+           "sizeGb": 28.7, "recommendedResolution": "768x512", "defaultDurationSeconds": 4}
+    FLUX = {"id": "flux", "name": "FLUX", "repo": "org/flux", "runtimeFootprintMpsGb": 20.3, "sizeGb": 12.0,
+            "recommendedResolution": "1024x1024"}
+
+    def check(self, need, refuses):
+        for tenth in range(0, 640):
+            free = tenth / 10
+            self.assertEqual(refuses(free) is None, free >= need, f"free {free}, need {need}")
+
+    def test_video_at_the_size_that_renders(self):
+        for size in ((768, 512, 97), (1024, 576, 193), (1920, 1088, 193)):
+            terms = render_need.video_terms(self.LTX, *size)
+            need = render_need.video_need_gb(self.LTX, *size)
+            self.check(need, lambda free: gate_video_generation(free, 0.0, **terms))
+        self.assertGreater(render_need.video_need_gb(self.LTX, 1920, 1088, 193),
+                           render_need.video_need_gb(self.LTX, 1024, 576, 193))
+        self.assertGreaterEqual(render_need.video_need_gb(self.LTX, 1024, 576, 97), 17.0)
+
+    def test_image_with_and_without_a_resident_model(self):
+        for resident in (False, True):
+            for size in ((1024, 1024), (2048, 2048)):
+                terms = render_need.image_terms(self.FLUX, *size, resident=resident)
+                need = render_need.image_need_gb(self.FLUX, *size, resident=resident)
+                self.check(need, lambda free: gate_image_generation(free, 0.0, **terms))
+
+    def test_music(self):
+        variant = {"name": "ACE", "estimates": {"peakGb": 22.9, "idleGb": 15.2}}
+        for resident in (False, True):
+            terms = render_need.music_terms(variant, lane="mlx", resident=resident)
+            need = render_need.music_need_gb(variant, lane="mlx", resident=resident)
+            self.check(need, lambda free: gate_music_generation(free, 0.0, **terms))
+        self.assertEqual(render_need.music_need_gb(variant, lane="mlx"), 23.0)
+
+    def test_room_verdict(self):
+        self.assertEqual(render_need.room_verdict(25, 18, 33), "chat-unloads")
+        self.assertEqual(render_need.room_verdict(8, 18, 33), "fits")
+        self.assertEqual(render_need.room_verdict(60, 18, 33), "short")
+        self.assertEqual(render_need.room_verdict(25, 18, None), "short")
+        self.assertEqual(render_need.room_verdict(None, 18, 33), "unknown")
+
+
+class EvidenceFigureTests(unittest.TestCase):
+    """The figures of the run that showed the fault: the card and the estimate now say what the gates said."""
+
+    def test_the_catalogue_rows_give_the_gates_own_figures(self):
+        from backend_service import music_runtime
+        from backend_service.helpers.generation_limits import shot_clip_frames
+        from backend_service.helpers.images import _find_image_variant
+        from backend_service.helpers.video import _find_video_variant
+
+        ltx = _find_video_variant("dgrauet/ltx-2.5-mlx-q4")
+        frames = shot_clip_frames(ltx["repo"], 8, 24)
+        full = render_need.video_need_gb(ltx, *render_need.video_render_size(ltx, 1920, 1080, frames))
+        small = render_need.video_need_gb(ltx, *render_need.video_render_size(ltx, 1024, 576, frames))
+        self.assertEqual((round(full), round(small)), (25, 18))
+        flux = _find_image_variant("black-forest-labs/flux-3-image-klein-mflux")
+        self.assertEqual(round(render_need.image_need_gb(flux, 1024, 1024)), 22)
+        ace = music_runtime.resolve_variant("ACE-Step/Ace-Step1.5")
+        self.assertEqual(render_need.music_need_gb(ace, lane="mlx"), 23.0)
+
+    def test_the_project_estimate_prices_the_clip_at_the_size_it_is_made(self):
+        from backend_service.helpers.video import _find_video_variant
+        from backend_service.storyboard.estimate import estimate
+        from tests.storyboard_fixtures import StoreCase
+
+        class Case(StoreCase):
+            def runTest(self):  # pragma: no cover - only the fixture is used
+                pass
+
+        case = Case()
+        case.setUp()
+        try:
+            project = case.new(shots=1)
+            project = case.op(project, "edit_shot", shotId=project.shots[0].id, seconds=8)
+            hardware = SimpleNamespace(kind="apple", bucket="apple-64", label="x", total_gb=64.0, usable_gb=51.8, unified=True)
+            ltx = _find_video_variant("dgrauet/ltx-2.5-mlx-q4")
+            peaks = []
+            for size in ((1920, 1080), (1024, 576)):
+                project.defaults.width, project.defaults.height, project.defaults.fps = *size, 24
+                out = estimate(project, case.folder(project), what="clip", shot_ids=[project.shots[0].id],
+                               image_variant=None, video_variant=ltx, missing=[], hardware=hardware)
+                peaks.append(round(out["peakGb"]))
+            self.assertEqual(peaks, [25, 18])  # it said 17 for both; the gate asked for 25 and 18
+        finally:
+            case.tearDown()
+
+
+class MakeRoomTests(Patched):
+    def test_a_project_render_gets_the_chat_models_memory(self):
+        state = FakeState()
+        room = room_for(state)
+        with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            self.assertTrue(room.make(gate(25.0)))
+        self.assertEqual(state.unloads, 1)
+        self.assertEqual(room.phase, "away")
+        self.assertEqual(room.fields["modelRef"], "qwen")
+        self.assertEqual(room.fields["backend"], "splash")
+
+    def test_the_lead_and_agents_too_but_not_a_studio_button(self):
+        for source, expected in (("agent", True), ("ui", False)):
+            state = FakeState()
+            with HEAVY_JOBS.slot("image", source, "x"):
+                self.assertEqual(room_for(state).make(gate(22.0)), expected, source)
+            self.assertEqual(state.unloads, 1 if expected else 0)
+
+    def test_outside_a_heavy_job_nothing_happens(self):
+        state = FakeState()
+        self.assertFalse(room_for(state).make(gate(22.0)))
+        self.assertEqual(state.unloads, 0)
+
+    def test_a_render_that_would_not_fit_even_then_keeps_its_refusal_and_the_model(self):
+        state = FakeState()
+        with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            self.assertFalse(room_for(state).make(gate(60.0)))
+        self.assertEqual(state.unloads, 0)
+
+    def test_no_chat_model_or_a_card_of_its_own_changes_nothing(self):
+        state = FakeState()
+        state.runtime.loaded_model = None
+        with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            self.assertFalse(room_for(state).make(gate(25.0)))
+        state = FakeState()
+        with mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", lambda **_: 6.0), \
+                HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            self.assertFalse(room_for(state).make(gate(25.0)))
+        self.assertEqual(state.unloads, 0)
+
+    def test_never_unloaded_while_a_reply_is_being_generated(self):
+        state = FakeState()
+        state.active_requests = 1
+        room = room_for(state)
+        seen = {}
+
+        def end_reply():
+            time.sleep(0.15)
+            seen["phase"], seen["unloads"] = room.phase, state.unloads
+            state.active_requests = 0
+
+        threading.Thread(target=end_reply, daemon=True).start()
+        with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            self.assertTrue(room.make(gate(25.0)))
+        self.assertEqual(seen, {"phase": "waiting", "unloads": 0})
+        self.assertEqual(state.unloads, 1)
+
+    def test_cancel_while_waiting_for_the_reply_keeps_the_model(self):
+        state = FakeState()
+        state.active_requests = 1
+        room = room_for(state)
+        with HEAVY_JOBS.slot("video", "storyboard", "clip", batch="b1"):
+            threading.Timer(0.1, lambda: HEAVY_JOBS.cancel_batch("b1")).start()
+            with self.assertRaises(GenerationCancelled):
+                room.make(gate(25.0))
+        self.assertEqual(state.unloads, 0)
+        self.assertIsNone(room.phase)
+
+    def test_the_wait_for_a_reply_gives_up_and_the_refusal_stands(self):
+        state = FakeState()
+        state.active_requests = 1
+        room = room_for(state)
+        room.idle_wait_seconds = 0.05
+        with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            self.assertFalse(room.make(gate(25.0)))
+        self.assertEqual(state.unloads, 0)
+
+    def test_make_room_never_raises_into_a_render(self):
+        state = FakeState()
+        state.runtime._held_bytes = mock.Mock(side_effect=RuntimeError("boom"))
+        with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            self.assertFalse(chat_room.make_room(state, gate(25.0)))
+        self.assertTrue(any("boom" in text for _level, text in state.logs))
+
+
+class RestoreTests(Patched):
+    def away(self):
+        state = FakeState()
+        room = room_for(state)
+        with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            room.make(gate(25.0))
+        self.free = 50.0
+        return state, room
+
+    def test_the_same_model_comes_back_with_the_same_launch_settings(self):
+        state, room = self.away()
+        self.assertTrue(room.restore())
+        request = state.loads[0]
+        self.assertEqual((request.modelRef, request.backend, request.path, request.contextTokens,
+                          request.speculativeDecoding), ("qwen", "splash", "/m/qwen", 262144, True))
+        self.assertIsNone(room.phase)
+        self.assertIsNone(room.fields)
+
+    def test_not_while_anything_heavy_runs_or_waits(self):
+        state, room = self.away()
+        with HEAVY_JOBS.slot("music", "agent", "song"):
+            self.assertFalse(room.restore())
+        self.assertEqual(state.loads, [])
+        self.assertEqual(room.phase, "away")
+        with mock.patch("backend_service.storyboard.store.LIVE_BATCHES", {"b1"}):
+            self.assertFalse(room.restore())  # a batch between two of its steps
+        self.assertTrue(room.restore())
+
+    def test_a_model_loaded_meanwhile_is_left_alone(self):
+        state, room = self.away()
+        state.runtime.loaded_model = loaded_model(ref="other")
+        self.assertTrue(room.restore())
+        self.assertEqual(state.loads, [])
+        self.assertIsNone(room.fields)
+
+    def test_a_failed_load_is_tried_once_more_with_idle_media_engines_stopped(self):
+        state, room = self.away()
+        state.load_errors = [RuntimeError("not enough memory")]
+        with mock.patch.object(room, "_free_idle_media") as free_media:
+            self.assertTrue(room.restore())
+        free_media.assert_called_once()
+        self.assertEqual(len(state.loads), 2)
+        self.assertIsNotNone(state.runtime.loaded_model)
+
+    def test_media_engines_are_stopped_first_when_the_model_would_not_fit_beside_them(self):
+        state, room = self.away()
+        self.free = 20.0  # less than the 33 GB the model held
+        with mock.patch.object(room, "_free_idle_media") as free_media:
+            room.restore()
+        free_media.assert_called_once()
+
+    def test_a_model_that_will_not_come_back_is_reported_once(self):
+        state, room = self.away()
+        state.load_errors = [RuntimeError("no"), RuntimeError("still no")]
+        with mock.patch.object(room, "_free_idle_media"):
+            self.assertTrue(room.restore())
+        self.assertEqual(len(state.loads), 2)
+        self.assertTrue(any(level == "error" and "still no" in text for level, text in state.logs))
+        self.assertTrue(state.activity)
+        self.assertIsNone(room.fields)
+
+    def test_the_watcher_brings_it_back_after_a_quiet_moment(self):
+        state = FakeState()
+        room = ChatRoom(state)
+        room.poll_seconds, room.quiet_seconds = 0.01, 0.03
+        with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            self.assertTrue(room.make(gate(25.0)))
+            time.sleep(0.15)
+            self.assertEqual(state.loads, [])  # the render still holds the queue
+        deadline = time.time() + 2
+        while not state.loads and time.time() < deadline:
+            time.sleep(0.01)
+        self.assertEqual(len(state.loads), 1)
+
+
+class LaunchFieldsTests(unittest.TestCase):
+    """The reload names the engine the model ran on, with what the load asked for."""
+
+    def fields(self, **over):
+        from backend_service.keep_going.gpu_swap import launch_fields
+        from backend_service.models import LoadModelRequest
+
+        return LoadModelRequest(**launch_fields(loaded_model(**over)))
+
+    def test_each_engine_keeps_its_backend_and_drafting(self):
+        for backend, speculative in (("splash", True), ("mlx", True), ("tensorfold", True), ("llama.cpp", True),
+                                     ("mlx", False), ("mtplx", True)):
+            request = self.fields(backend=backend, speculativeDecoding=speculative)
+            self.assertEqual((request.backend, request.speculativeDecoding), (backend, speculative))
+
+    def test_what_the_load_asked_for_not_what_the_engine_ended_up_with(self):
+        request = self.fields(backend="llama.cpp", contextTokens=32768, requestedContextTokens=65536, treeBudget=0,
+                              requestedTreeBudget=8, requestedMoeCpuLayers=20, vision=True)
+        self.assertEqual((request.contextTokens, request.treeBudget, request.moeCpuLayers, request.vision),
+                         (65536, 8, 20, True))
+        self.assertIsNone(self.fields(backend="llama.cpp").moeCpuLayers)
+
+
+class LeadTurnTests(Patched):
+    def test_wait_for_job_answers_at_once_while_the_render_waits_for_the_reply(self):
+        from backend_service.tools.studio import StudioTool
+
+        state = FakeState()
+        chat_room.for_state(state).phase = "waiting"
+        job = SimpleNamespace(done=threading.Event(), describe=lambda: {"jobId": "job-1", "state": "running"})
+        tool = StudioTool.__new__(StudioTool)
+        tool._tool, tool._watch, tool._is_cancelled, tool._request = {"name": "wait_for_job"}, None, lambda: False, object()
+        with mock.patch("backend_service.mcp_bridge.jobs.STORE.get", return_value=job), \
+                mock.patch("backend_service.mcp_bridge.tools._state", return_value=state), \
+                mock.patch("backend_service.mcp_bridge.tools.make_context", return_value=None):
+            started = time.monotonic()
+            output = tool._wait({"job_id": "job-1"})
+        self.assertLess(time.monotonic() - started, 3.0)
+        self.assertEqual(output.data["next"], chat_room.WAIT_TEXT)
+        self.assertTrue(output.data["afterReply"])
+
+    def test_keep_going_does_not_nudge_while_the_chat_model_is_away(self):
+        from tests.test_keep_going_controller import SID, Base
+
+        class Case(Base):
+            def runTest(self):  # pragma: no cover - only the fixture is used
+                pass
+
+        case = Case()
+        case.setUp()
+        try:
+            self.assertIsNone(case.ctrl._blocked(SID))
+            case.hooks.chat_away = lambda: True
+            self.assertEqual(case.ctrl._blocked(SID), "job")
+        finally:
+            case.tearDown()
+
+    def test_a_message_sent_while_the_model_is_away_is_refused_calmly(self):
+        from fastapi import HTTPException
+
+        from backend_service.state.generation import _refuse_while_chat_model_away
+
+        state = FakeState()
+        _refuse_while_chat_model_away(state)  # nothing away: no refusal
+        chat_room.for_state(state).phase = "away"
+        with self.assertRaises(HTTPException) as caught:
+            _refuse_while_chat_model_away(state)
+        self.assertEqual(caught.exception.status_code, 409)
+        self.assertEqual(caught.exception.detail, chat_room.AWAY_TEXT)
+
+
+class MusicGateTests(Patched):
+    VARIANT = {"name": "ACE-Step 1.5 turbo", "engineModel": "turbo", "estimates": {"peakGb": 22.9, "idleGb": 15.2}}
+
+    def refusal(self, state, source):
+        from backend_service.routes.music import _music_memory_refusal
+
+        signals = lambda: (18.4 if state.runtime.loaded_model is not None else 51.0, 60.0)  # noqa: E731
+        with mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", signals), \
+                mock.patch("backend_service.music_runtime.loaded_model", return_value=None), \
+                mock.patch.object(chat_room.ChatRoom, "_watch"), \
+                HEAVY_JOBS.slot("music", source, "song"):
+            return _music_memory_refusal(state, self.VARIANT, "mlx")
+
+    def test_the_song_of_the_evidence_run_is_made_with_the_chat_model_out(self):
+        state = FakeState()
+        self.assertIsNone(self.refusal(state, "agent"))
+        self.assertEqual(state.unloads, 1)
+
+    def test_the_music_studio_keeps_its_refusal(self):
+        state = FakeState()
+        refusal = self.refusal(state, "ui")
+        self.assertEqual(refusal["code"], "memory_gate_music_low_available")
+        self.assertEqual(state.unloads, 0)
+
+
+class CardTests(Patched):
+    def test_the_plan_card_is_calm_when_the_chat_model_will_step_aside(self):
+        from backend_service.tools.studio_gate import memory_note
+
+        state = FakeState()
+        items = [{"kind": "image", "peakGb": 22.0}]
+        with mock.patch("backend_service.helpers.memory_gate.available_memory_gb", return_value=14.0), \
+                mock.patch("psutil.virtual_memory", return_value=SimpleNamespace(total=64 * GB, available=14 * GB)):
+            self.free = 14.0
+            note = memory_note(items, state)
+            self.assertTrue(note["chatUnloads"])
+            self.assertEqual(note["level"], "ok")
+            self.assertIsNone(note["advice"])
+            state.runtime.held_gb = 3.0  # a small chat model: unloading it would not be enough
+            note = memory_note(items, state)
+            self.assertFalse(note["chatUnloads"])
+            self.assertEqual(note["level"], "risky")
+
+
+if __name__ == "__main__":
+    unittest.main()

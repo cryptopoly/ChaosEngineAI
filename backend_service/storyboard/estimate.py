@@ -165,6 +165,11 @@ def estimate(
                 need = variant_fit(dict(variant), kind, hw).get("needGb")
                 if isinstance(need, (int, float)):
                     peak = max(peak or 0.0, float(need))
+                if not (hw.kind == "cuda" and not getattr(hw, "unified", False)):
+                    # B1462: what the render's own memory gate asks for at the size and length it is made at.
+                    part = "still" if kind == "image" else "clip"
+                    size = (sizes or {}).get(part) or (project.defaults.width, project.defaults.height)
+                    peak = max(peak or 0.0, _gate_need(variant, kind, size, shots, project.defaults.fps))
     except Exception:  # noqa: BLE001 - an estimate never fails the screen
         peak = None
 
@@ -194,6 +199,17 @@ def estimate(
         "stillSeconds": _round(parts.get("still")) if stills else None,
         "clipSeconds": _round(parts.get("clip")) if clips else None,
     }
+
+
+def _gate_need(variant: dict[str, Any], kind: str, size: tuple[int, int], shots: list[Shot], fps: int) -> float:
+    from backend_service.helpers import render_need
+    from backend_service.helpers.generation_limits import shot_clip_frames
+
+    if kind == "image":
+        return render_need.image_need_gb(variant, size[0], size[1])
+    repo = str(variant.get("repo") or "")
+    frames = max(shot_clip_frames(repo, shot.seconds, fps) for shot in shots)
+    return render_need.video_need_gb(variant, *render_need.video_render_size(variant, size[0], size[1], frames))
 
 
 def _round(value: float | None) -> float | None:

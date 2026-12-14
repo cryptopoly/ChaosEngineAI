@@ -377,6 +377,7 @@ export function ShotEditorDrawer({
           diskMb={make?.diskMb ?? null}
           basis={make?.basis ?? null}
           risk={memoryRisk(make?.peakGb ?? null, make?.totalGb ?? null, "safe")}
+          chatUnloads={make?.room === "chat-unloads"}
           action={
             <button
               type="button"

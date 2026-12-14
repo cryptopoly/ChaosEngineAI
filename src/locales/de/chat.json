@@ -526,6 +526,7 @@
       "memoryFree": "Etwa {gb} GB frei.",
       "memoryLoadedGpu": null,
       "memoryFreeGpu": null,
+      "memoryChatUnloads": null,
       "approveThisLabel": "Nur diesen {kind} genehmigen: {prompt}",
       "perShot": "Zeit pro Shot",
       "shotNumber": "Shot {n}",

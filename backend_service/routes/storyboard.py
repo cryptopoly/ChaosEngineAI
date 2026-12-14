@@ -381,6 +381,10 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
                    render_pass="draft" if draft else "final", sizes=sizes if draft else None)
     out["passes"] = passes(project, folder, shot_ids=body.shotIds if body.what in ("still", "clip", "both") else None,
                            draft_variant=draft_image, final_variant=final_image, video_variant=video, draft_sizes=sizes)
+    # B1462: "chat-unloads" when the batch fits only without the chat model, which then steps aside for it.
+    from backend_service.helpers.chat_room import verdict
+
+    out["room"] = verdict(request.app.state.chaosengine, out.get("peakGb"))
     return out
 
 

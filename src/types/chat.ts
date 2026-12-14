@@ -81,6 +81,8 @@ export interface StudioPlan {
     peakGb?: number | null;
     level?: "ok" | "slower" | "risky";
     advice?: string | null;
+    /** The render fits only without the chat model, which the app unloads for it and loads again afterwards. */
+    chatUnloads?: boolean;
   } | null;
   status: "pending" | "decided" | "edit" | "unanswered";
   decisions?: Record<string, "approve" | "deny">;

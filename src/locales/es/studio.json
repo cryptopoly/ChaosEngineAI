@@ -1511,6 +1511,7 @@
     "queueRunning": "{what} se está ejecutando, quedan unos {time}. Tu trabajo empieza después.",
     "queuePosition": "Esperando a que termine otro trabajo (posición {position})",
     "dangerAck": "Ejecutar de todos modos. Acepto que el backend pueda bloquearse.",
+    "chatUnloads": null,
     "duration": {
       "seconds": "{n} s",
       "minutes": "{n} min",

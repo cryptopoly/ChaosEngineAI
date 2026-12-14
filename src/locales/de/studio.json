@@ -1511,6 +1511,7 @@
     "queueRunning": "{what} läuft, noch etwa {time}. Dein Auftrag startet danach.",
     "queuePosition": "Warten, bis ein anderer Auftrag fertig ist (Position {position})",
     "dangerAck": "Trotzdem ausführen. Ich akzeptiere, dass das Backend abstürzen kann.",
+    "chatUnloads": null,
     "duration": {
       "seconds": "{n} s",
       "minutes": "{n} Min.",

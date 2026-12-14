@@ -526,6 +526,7 @@
       "memoryFree": "여유 메모리 약 {gb} GB.",
       "memoryLoadedGpu": null,
       "memoryFreeGpu": null,
+      "memoryChatUnloads": null,
       "approveThisLabel": "이 {kind}만 승인: {prompt}",
       "perShot": "컷당 시간",
       "shotNumber": "컷 {n}",

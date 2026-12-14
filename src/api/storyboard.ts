@@ -377,6 +377,8 @@ export interface StoryboardEstimate {
   videoModel: string | null;
   stillSeconds?: number | null;
   clipSeconds?: number | null;
+  /** Whether the batch fits in free memory now; "chat-unloads": only without the chat model, which steps aside for it. */
+  room?: "fits" | "chat-unloads" | "short" | "unknown";
   /** Both passes for the same shots: drafts and the final pass on the kept shots. */
   passes?: { draft: StoryboardPassEstimate; final: StoryboardPassEstimate };
 }

@@ -1511,6 +1511,7 @@
     "queueRunning": "{what} 실행 중이며 약 {time} 남았습니다. 내 작업은 그다음에 시작됩니다.",
     "queuePosition": "다른 작업이 끝나기를 기다리는 중({position}번째)",
     "dangerAck": "그래도 실행합니다. 백엔드가 중단될 수 있음을 받아들입니다.",
+    "chatUnloads": null,
     "duration": {
       "seconds": "{n}초",
       "minutes": "{n}분",

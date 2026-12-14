@@ -526,6 +526,7 @@
       "memoryFree": "Environ {gb} Go libres.",
       "memoryLoadedGpu": null,
       "memoryFreeGpu": null,
+      "memoryChatUnloads": null,
       "approveThisLabel": "Approuver uniquement cet élément ({kind}) : {prompt}",
       "perShot": "Temps par plan",
       "shotNumber": "Plan {n}",

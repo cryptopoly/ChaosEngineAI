@@ -40,6 +40,8 @@ export interface RunEstimateStripProps {
   ack?: { checked: boolean; onChange: (checked: boolean) => void };
   /** Longer facts behind the memory figure (device, model size), shown as its tooltip. */
   memoryTitle?: string;
+  /** The run fits only without the chat model, which the app unloads for it and loads again afterwards. */
+  chatUnloads?: boolean;
   action: ReactNode;
 }
 
@@ -79,7 +81,7 @@ export function formatDisk(t: TFn, mb: number): string {
   return t("estimate.size.mb", { defaultValue: "{n} MB", n: Math.max(1, Math.round(mb)) });
 }
 
-export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, action }: RunEstimateStripProps) {
+export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, chatUnloads, action }: RunEstimateStripProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const memoryBand = memoryRisk(peakGb, totalGb, risk);
@@ -171,6 +173,11 @@ export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb,
       {/* The live region is always mounted: a region that appears with its text already in it is not announced. */}
       <div className="run-estimate__notes" aria-live="polite">
         {queueText ? <p className="run-estimate__queue">{queueText}</p> : null}
+        {chatUnloads ? (
+          <p className="run-estimate__queue">
+            {t("estimate.chatUnloads", { defaultValue: "The chat model is unloaded while this renders and loaded again afterwards." })}
+          </p>
+        ) : null}
         {busy && busy.level !== "ok" && busy.message ? <p className="run-estimate__queue run-estimate__busy">{busy.message}</p> : null}
       </div>
       {risk === "danger" && ack ? (

@@ -1511,6 +1511,7 @@
     "queueRunning": "QaptaH {what}, {time} loQ ratlh. rInDI' tagh Qu'lIj.",
     "queuePosition": "latlh Qu' rInmeH loSlu' (Daq {position})",
     "dangerAck": "yIchu' 'ach. qoD pat DejlaH 'e' vIlaj.",
+    "chatUnloads": null,
     "duration": {
       "seconds": "{n} lup",
       "minutes": "{n} tup",

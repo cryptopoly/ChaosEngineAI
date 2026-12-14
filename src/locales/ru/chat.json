@@ -526,6 +526,7 @@
       "memoryFree": "Примерно {gb} ГБ свободно.",
       "memoryLoadedGpu": null,
       "memoryFreeGpu": null,
+      "memoryChatUnloads": null,
       "approveThisLabel": "Одобрить только это ({kind}): {prompt}",
       "perShot": "Время на кадр",
       "shotNumber": "Кадр {n}",

@@ -42,6 +42,13 @@ describe("Storyboard run bar", () => {
     expect(html).not.toMatch(/disabled=""[^>]*>Make 3 missing/);
   });
 
+  it("says calmly that the chat model is unloaded for a batch that fits only without it (B1462)", () => {
+    const html = bar({ estimate: estimate({ peakGb: 25, totalGb: 51.8, room: "chat-unloads" }) });
+    expect(html).toContain("The chat model is unloaded while this renders and loaded again afterwards.");
+    expect(html).not.toContain("run-bar--danger");
+    expect(bar({ estimate: estimate({ room: "fits" }) })).not.toContain("The chat model is unloaded");
+  });
+
   it("turns red and holds Make until the risk is accepted when it will not fit", () => {
     const html = bar({ estimate: estimate({ peakGb: 47, totalGb: 48 }) });
     expect(html).toContain("run-bar--danger");

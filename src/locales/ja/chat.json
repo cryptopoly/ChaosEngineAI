@@ -526,6 +526,7 @@
       "memoryFree": "空き容量 約 {gb} GB。",
       "memoryLoadedGpu": null,
       "memoryFreeGpu": null,
+      "memoryChatUnloads": null,
       "approveThisLabel": "この{kind}のみ承認: {prompt}",
       "perShot": "ショットあたりの時間",
       "shotNumber": "ショット {n}",

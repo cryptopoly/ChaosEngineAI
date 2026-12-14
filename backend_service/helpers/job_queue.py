@@ -47,6 +47,7 @@ class _Ticket:
     cancelled: bool = False
     batch: str | None = None  # a storyboard batch id: one Cancel for all of its tickets
     warned: bool = False  # the long-wait warning was logged
+    stop_asked: bool = False  # Cancel reached this running ticket (a render held before its model starts reads it)
 
     def describe(self) -> dict[str, Any]:
         return {
@@ -182,6 +183,14 @@ class HeavyJobQueue:
             self._cond.notify_all()
         return count
 
+    def ask_stop(self, ticket: _Ticket | None) -> bool:
+        """Mark the running ticket as cancelled by its owner. True when it is the one running."""
+        with self._cond:
+            if ticket is None or self._running is not ticket:
+                return False
+            ticket.stop_asked = True
+            return True
+
     def running_source(self, kind: str) -> str | None:
         """Who owns the running job of this kind ("ui", "agent" or "storyboard"), or None when none of that kind runs."""
         with self._cond:
@@ -213,6 +222,8 @@ class HeavyJobQueue:
                     self._waiting.remove(ticket)
                     count += 1
             running = self._running if self._running is not None and self._running.batch == batch_id else None
+            if running is not None:
+                running.stop_asked = True
             if running is not None and stop_running is not None and stop_running(running.kind):
                 count += 1
             self._cond.notify_all()

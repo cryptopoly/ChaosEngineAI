@@ -58,6 +58,12 @@ class AppHooks:
 
         return [j for j in STORE.list(None, MAX_KEPT) if j.owner == CHAT_OWNER]
 
+    def chat_away(self) -> bool:
+        """The chat model stepped aside for a render and is not back yet (``helpers.chat_room``)."""
+        from backend_service.helpers.chat_room import away
+
+        return away(self.state)
+
     def _session(self, session_id: str) -> dict[str, Any] | None:
         return next((s for s in self.state.chat_sessions if s.get("id") == session_id), None)
 

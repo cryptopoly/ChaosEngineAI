@@ -630,6 +630,20 @@ def adjust_for_resident(
     }
 
 
+def credited(available_gb: float, pressure_percent: float, credit_gb: float) -> tuple[float, float]:
+    """The signals as they would read with ``credit_gb`` more free (a model that is about to be unloaded)."""
+    if credit_gb <= 0:
+        return available_gb, pressure_percent
+    try:
+        import psutil
+
+        total_gb = psutil.virtual_memory().total / (1024 ** 3)
+    except Exception:
+        return available_gb + credit_gb, pressure_percent
+    available = min(total_gb, available_gb + credit_gb)
+    return available, pressure_percent_from_available(total_gb, available)
+
+
 def snapshot_memory_signals() -> tuple[float, float]:
     """Read current available-RAM + pressure-percent signals.
 

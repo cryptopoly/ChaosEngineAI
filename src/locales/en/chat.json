@@ -526,6 +526,7 @@
       "memoryFree": "About {gb} GB free.",
       "memoryLoadedGpu": "{model} stays loaded: about {gb} GB of GPU memory free.",
       "memoryFreeGpu": "About {gb} GB of GPU memory free.",
+      "memoryChatUnloads": "The chat model is unloaded while this renders and loaded again afterwards.",
       "approveThisLabel": "Approve only this {kind}: {prompt}",
       "perShot": "Time per shot",
       "shotNumber": "Shot {n}",

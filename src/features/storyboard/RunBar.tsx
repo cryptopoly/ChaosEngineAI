@@ -276,6 +276,7 @@ export function RunBar(props: RunBarProps) {
           diskMb={makePrimary ? (estimate?.diskMb ?? null) : null}
           basis={makePrimary ? (seconds != null || estimate?.peakGb != null ? (estimate?.basis ?? null) : null) : (draft?.basis ?? null)}
           risk={stripRisk}
+          chatUnloads={makePrimary && estimate?.room === "chat-unloads"}
           ack={makePrimary ? { checked: ack, onChange: setAck } : undefined}
           action={<div className="board-estimate__actions">{primaryButton}</div>}
         />

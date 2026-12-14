@@ -260,6 +260,11 @@ LTX2_PIPELINE_CLASSES = ("LTX2Pipeline", "LTX2ImageToVideoPipeline", "LTX2Condit
 
 # H.264 CRF the LTX-2.3 pipelines were trained against for conditioning pictures (diffusers' DEFAULT_IMAGE_CRF).
 LTX2_IMAGE_CRF = 33
+LTX2_5_IMAGE_CRF = 18  # LTX-2.5 saw less compressed pictures; at 33 its clips start softer than the picture
+
+
+def ltx2_image_crf(repo: str) -> int:
+    return LTX2_5_IMAGE_CRF if "LTX-2.5" in repo else LTX2_IMAGE_CRF
 
 
 def recompress_still(picture: Any, crf: int) -> Any:
@@ -314,8 +319,9 @@ def _shape_ltx2_kwargs(kwargs: dict[str, Any], config: VideoGenerationConfig, pi
 
     kwargs["frame_rate"] = float(config.fps)
     # The pictures are re-compressed here (with ffmpeg) instead of by the pipeline, which would need PyAV: the model
-    # was trained on H.264-compressed conditioning frames (CRF 33 through LTX-2.3) and follows them better so.
+    # was trained on H.264-compressed conditioning frames and follows them better so.
     kwargs["image_crf"] = 0
+    crf = ltx2_image_crf(config.repo)
     if is_ltx2_distilled_repo(config.repo):
         from diffusers.pipelines.ltx2.utils import DISTILLED_SIGMA_VALUES  # noqa: PLC0415
 
@@ -331,18 +337,18 @@ def _shape_ltx2_kwargs(kwargs: dict[str, Any], config: VideoGenerationConfig, pi
         if not config.startImagePath:
             raise RuntimeError("This run loaded the image-to-video pipeline but has no start image.")
         kwargs["image"] = recompress_still(
-            load_start_image(config.startImagePath, config.width, config.height), LTX2_IMAGE_CRF)
+            load_start_image(config.startImagePath, config.width, config.height), crf)
     elif pipeline_cls == "LTX2ConditionPipeline":
         from diffusers.pipelines.ltx2.pipeline_ltx2_condition import LTX2VideoCondition  # noqa: PLC0415
 
         conditions = []
         if config.startImagePath:
             conditions.append(LTX2VideoCondition(
-                frames=recompress_still(load_start_image(config.startImagePath, config.width, config.height), LTX2_IMAGE_CRF),
+                frames=recompress_still(load_start_image(config.startImagePath, config.width, config.height), crf),
                 index=0, strength=1.0, crf=0))
         if config.endImagePath:
             conditions.append(LTX2VideoCondition(
-                frames=recompress_still(load_start_image(config.endImagePath, config.width, config.height), LTX2_IMAGE_CRF),
+                frames=recompress_still(load_start_image(config.endImagePath, config.width, config.height), crf),
                 index=-1, strength=1.0, crf=0))  # a latent index; -1 is the last one (diffusers' own example)
         if not conditions:
             raise RuntimeError("This run loaded the condition pipeline but has no start or end image.")

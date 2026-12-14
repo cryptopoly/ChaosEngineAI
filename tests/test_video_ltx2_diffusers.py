@@ -193,6 +193,8 @@ class ArgumentTests(unittest.TestCase):
         still = _png(self.dir / "s.png")
         build_pipeline_kwargs(_config(start=str(still)), None, _pipeline("LTX2ImageToVideoPipeline"))
         self.assertEqual(self.recompress.call_args.args[1], 33)
+        build_pipeline_kwargs(_config("Lightricks/LTX-2.5-Diffusers", start=str(still)), None, _pipeline("LTX2ImageToVideoPipeline"))
+        self.assertEqual(self.recompress.call_args.args[1], 18)  # diffusers' LTX2_5_IMAGE_CRF
 
 
 class RecompressTests(unittest.TestCase):

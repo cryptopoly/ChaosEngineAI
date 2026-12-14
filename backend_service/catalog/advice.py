@@ -27,6 +27,9 @@ _AA_T2V = "Artificial Analysis text-to-video arena, open weights"
 _AA_MUSIC = "Artificial Analysis music arena, instrumental"
 _CHECKED = "2026-12-14"
 
+_NO_VOICE_RANK = ("the app's own default; no independent comparison covers the catalogue's speech models "
+                  "(Artificial Analysis speech arena lists only relatives of two)")
+_NO_STT_RANK = "the app's own default order; no speech to text board was read"
 # Said of a model picked only because nothing ranked runs on the computer.
 UNRANKED = "No ranking found for this model. It is the one that can do this on this computer."
 
@@ -250,8 +253,84 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
     # Speech and cloned voices: the public voice boards list none of the catalogue's releases, only relatives of two
     # (the first Chatterbox, Elo 1021, and a hosted Qwen3 TTS, Elo 928, on the Artificial Analysis speech arena), and
     # the makers' own figures do not agree with each other. No rank until there is a fair comparison.
-    "speech": {"kind": "voice", "ranks": []},
-    "voice-clone": {"kind": "voice", "ranks": []},
+    # So these orders are the app's own defaults (the natural-voice model its install card offers, the cloning
+    # model its form preselects, the dictation defaults), every one marked thin and said so in its line. A model
+    # outside them gets no mark at all (``standIn`` off): nothing says which of the others is better.
+    "speech": {
+        "kind": "voice",
+        "standIn": False,
+        "ranks": [
+            {
+                "models": ["qwen3-tts-custom-1.7b", "qwen3-tts-custom-1.7b-cuda"],
+                "reason": "The app's default for natural voices: nine preset voices that follow a written style. "
+                          "No independent ranking covers these voices.",
+                "source": _NO_VOICE_RANK,
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["qwen3-tts-custom-0.6b", "qwen3-tts-custom-0.6b-cuda"],
+                "reason": "The same nine preset voices in less memory; it ignores the style instruction. "
+                          "No independent ranking covers these voices.",
+                "source": _NO_VOICE_RANK,
+                "checked": _CHECKED,
+                "thin": True,
+            },
+        ],
+    },
+    "voice-clone": {
+        "kind": "voice",
+        "standIn": False,
+        "ranks": [
+            {
+                "models": ["qwen3-tts-1.7b", "qwen3-tts-1.7b-cuda"],
+                "reason": "The app's default for cloning: the larger Qwen3-TTS, listed as the closer likeness. "
+                          "No independent ranking covers these models.",
+                "source": _NO_VOICE_RANK,
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["qwen3-tts-0.6b", "qwen3-tts-0.6b-cuda"],
+                "reason": "The smaller Qwen3-TTS: a good likeness in less memory. "
+                          "No independent ranking covers these models.",
+                "source": _NO_VOICE_RANK,
+                "checked": _CHECKED,
+                "thin": True,
+            },
+        ],
+    },
+    # Speech to text: no board was read for it (hub research 2026-12-14 has none). The order is the app's defaults:
+    # the GPU model where it runs, then the Mac default, then the model that runs anywhere.
+    "speech-to-text": {
+        "kind": "stt",
+        "standIn": False,
+        "ranks": [
+            {
+                "models": ["qwen3-asr-1.7b"],
+                "reason": "The app's default on an NVIDIA GPU: 30 languages, and it finds the language itself. "
+                          "No ranking was checked for speech to text.",
+                "source": _NO_STT_RANK,
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["parakeet-tdt-v3"],
+                "reason": "Very fast for 25 European languages, and the app's default where it runs. "
+                          "No ranking was checked for speech to text.",
+                "source": _NO_STT_RANK,
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["whisper-large-v3-turbo"],
+                "reason": "Works on any computer in 99 languages. No ranking was checked for speech to text.",
+                "source": _NO_STT_RANK,
+                "checked": _CHECKED,
+                "thin": True,
+            },
+        ],
+    },
     "picture-upscale": {
         "kind": "image-upscale",
         "ranks": [

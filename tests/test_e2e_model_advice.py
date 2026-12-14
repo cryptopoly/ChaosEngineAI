@@ -35,6 +35,10 @@ def catalogues():
             {"id": "wan", "pictureInput": NONE, "acceptsImageInput": False, "fit": {"status": "fits"}},
         ]}]},
         "/api/music/catalog": {"families": [{"variants": [{"id": "ace", "fit": {"status": "fits"}, "advice": [pick("song")]}]}]},
+        "/api/voice/models": {"models": [
+            {"key": "custom", "fit": {"status": "fits"}, "advice": [{**pick("speech"), "thin": True}]},
+            {"key": "turbo", "fit": {"status": "fits"}},
+        ]},
         "/api/storyboard/still-models?cast=true": {"fast": "klein", "quality": "klein", "models": [
             {"id": "iris", "pictureInput": NONE}, {"id": "klein", "pictureInput": LOOK}]},
     }
@@ -97,6 +101,20 @@ class ModelAdviceCheckTests(unittest.TestCase):
         status, reason, _ = self.run_check(lambda p: p["/api/storyboard/still-models?cast=true"].update(fast="iris"))
         self.assertEqual(status, "fail")
         self.assertIn("Automatic for a film with a cast picks another", reason)
+
+    def test_a_gated_pick_is_judged_as_the_machine_would_run_it(self):
+        def change(payloads):
+            payloads["/api/video/catalog"]["families"][0]["variants"][0]["fit"] = {"status": "unknown", "machineStatus": "fits"}
+
+        self.assertEqual(self.run_check(change)[0], "pass")
+
+    def test_a_voice_mark_must_say_its_evidence_is_thin(self):
+        def change(payloads):
+            payloads["/api/voice/models"]["models"][0]["advice"][0]["thin"] = False
+
+        status, reason, _ = self.run_check(change)
+        self.assertEqual(status, "fail")
+        self.assertIn("as if a ranking covered it", reason)
 
     def test_a_catalogue_that_does_not_answer(self):
         status, reason, _ = self.run_check(lambda p: p.pop("/api/video/catalog"))

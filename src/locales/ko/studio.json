@@ -1490,6 +1490,7 @@
     "endHint": "클립이 이 이미지에서 끝납니다. 이것만 사용하면 프롬프트가 이 이미지를 향해 움직입니다."
   },
   "advice": {
+    "betterTight": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,

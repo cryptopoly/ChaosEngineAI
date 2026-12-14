@@ -1490,6 +1490,7 @@
     "endHint": "Der Clip endet mit diesem Bild. Allein verwendet, bewegt sich der Prompt auf dieses Bild zu."
   },
   "advice": {
+    "betterTight": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,

@@ -1490,6 +1490,7 @@
     "endHint": "Клип заканчивается этим изображением. Если использовать только его, промпт движется к этому изображению."
   },
   "advice": {
+    "betterTight": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,

@@ -39,7 +39,9 @@ def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
                     if key in seen:
                         return "fail", f"two {key[1]} picks for {key[0]}", {}
                     seen.add(key)
-                    if (row.get("fit") or {}).get("status") not in ("fits", "tight"):
+                    fit = row.get("fit") or {}
+                    # A gated row is judged as the machine would run it: the pick does not wait for a token.
+                    if (fit.get("machineStatus") or fit.get("status")) not in ("fits", "tight"):
                         return "fail", f"{row.get('id')} is recommended for {key[0]} but does not run here", {}
                     if row.get("territoryGate"):
                         return "fail", f"{row.get('id')} is territory-limited and recommended", {}
@@ -56,6 +58,19 @@ def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
         for job, which in seen:
             if which == "faster" and (job, "best") not in seen:
                 return "fail", f"{job} has a faster pick and no best one", {}
+    # Voice Studio: the marks rest on the app's own defaults, so every one says its evidence is thin.
+    code, body = _call(h, "GET", "/api/voice/models", timeout=60.0)
+    if code != 200 or not isinstance(body, dict):
+        return "fail", f"/api/voice/models: HTTP {code}", {}
+    voice_seen: set[str] = set()
+    for row in body.get("models") or []:
+        for pick in row.get("advice") or []:
+            if not pick.get("thin"):
+                return "fail", f"{row.get('key')} is recommended for {pick.get('job')} as if a ranking covered it", {}
+            if pick.get("pick") == "best" and pick.get("job") in voice_seen:
+                return "fail", f"two best picks for {pick.get('job')}", {}
+            voice_seen.add(str(pick.get("job")))
+            picks[f"{pick.get('job')}/{pick.get('pick')}"] = str(row.get("key"))
     code, body = _call(h, "GET", "/api/storyboard/still-models?cast=true", timeout=60.0)
     if code != 200 or not isinstance(body, dict):
         return "fail", f"/api/storyboard/still-models: HTTP {code}", {}

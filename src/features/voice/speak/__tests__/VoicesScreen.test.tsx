@@ -7,7 +7,7 @@ import type { VoiceEntry, VoiceModelRow, VoiceRuntime } from "../../../../types"
 import { VoiceProvider } from "../../VoiceContext";
 import { VOICE_USE_SETTING } from "../speakLogic";
 import type { VoiceCatalog } from "../useVoiceCatalog";
-import { VoicesScreen } from "../VoicesScreen";
+import { ChatCost, VoicesScreen } from "../VoicesScreen";
 
 const caps = { speak: true, style: false, clone: false, design: false };
 const both = { read: true, call: true };
@@ -53,6 +53,15 @@ function row(html: string, name: string): string {
   const rows = html.split('<li class="voice-list__row"').slice(1);
   return rows.find((r) => r.includes(`<strong>${name}</strong>`)) ?? "";
 }
+
+describe("a voice's cost in Chat", () => {
+  it("shows the figures and never the computer they were taken on", () => {
+    const html = renderToStaticMarkup(<ChatCost cost={kokoroCost} />);
+    expect(html).toContain("0.13");
+    expect(html).not.toContain("M4 Max");
+    expect(html).not.toContain("title=");
+  });
+});
 
 describe("VoicesScreen as the voice catalogue (D-73 S2, D0142)", () => {
   it("has the actions, kind filters and a language select; the cloning statement, agent switch and chat settings are gone", () => {

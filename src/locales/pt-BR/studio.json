@@ -1490,6 +1490,7 @@
     "endHint": "O clipe termina com esta imagem. Usada sozinha, o prompt se move em direção a ela."
   },
   "advice": {
+    "betterTight": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,

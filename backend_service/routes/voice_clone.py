@@ -45,8 +45,14 @@ def clone_models(request: Request) -> dict[str, Any]:
     from backend_service import voice_clone  # noqa: PLC0415
     from backend_service import voice_clone_safety as safety  # noqa: PLC0415
 
+    from backend_service.helpers.hardware_class import host_hardware_class  # noqa: PLC0415
+    from backend_service.helpers.model_advice import annotate_keyed  # noqa: PLC0415
+    from backend_service.helpers.voice_fit import annotate_voice_models  # noqa: PLC0415
+
+    models = voice_clone.list_models()
+    annotate_voice_models(models, host_hardware_class())  # the fit the recommended mark is judged on
     return {
-        "models": voice_clone.list_models(),
+        "models": annotate_keyed(models, "voice"),
         "available": voice_clone.available_here(),
         "allowedHere": safety.clone_allowed(request),
     }

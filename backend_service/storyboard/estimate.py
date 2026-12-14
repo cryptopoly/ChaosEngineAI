@@ -209,7 +209,8 @@ def _gate_need(variant: dict[str, Any], kind: str, size: tuple[int, int], shots:
         return render_need.image_need_gb(variant, size[0], size[1])
     repo = str(variant.get("repo") or "")
     frames = max(shot_clip_frames(repo, shot.seconds, fps) for shot in shots)
-    return render_need.video_need_gb(variant, *render_need.video_render_size(variant, size[0], size[1], frames))
+    return render_need.video_need_gb(variant, *render_need.video_render_size(variant, size[0], size[1], frames),
+                                     from_picture=render_need.starts_from_picture(variant))
 
 
 def _round(value: float | None) -> float | None:

@@ -384,13 +384,14 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
                         item["tierOptions"] = _tier_options(name, catalog_kind, row.get("id"), asked_args, state)
                         item["modelOptions"] = _model_options(catalog_kind, state)
                         item["modelId"] = row.get("id")
-                item.update(_gate_memory(state, catalog_kind, row.get("id"), item))
+                item.update(_gate_memory(state, catalog_kind, row.get("id"), item,
+                                         from_picture=bool(args.get("start_image") or args.get("end_image"))))
     except Exception:  # noqa: BLE001 - an estimate is a nicety; the plan shows without it
         pass
     return item
 
 
-def _gate_memory(state: Any, kind: str, model_id: Any, item: dict[str, Any]) -> dict[str, Any]:
+def _gate_memory(state: Any, kind: str, model_id: Any, item: dict[str, Any], from_picture: bool = False) -> dict[str, Any]:
     """B1462: the memory this render's own gate will ask for, at the model and size on the card. ``peakGb`` is the
     figure shown (the model not in memory yet); ``needGb`` is what must be free now. Nothing on a host with a
     graphics card of its own, where the card keeps the catalogue figure."""
@@ -417,7 +418,7 @@ def _gate_memory(state: Any, kind: str, model_id: Any, item: dict[str, Any]) -> 
         if variant is None:
             return {}
         shape = render_need.video_render_size(variant, width, height, item.get("frames")) if width and height else ()
-        return {"peakGb": round(render_need.video_need_gb(variant, *shape), 1)}
+        return {"peakGb": round(render_need.video_need_gb(variant, *shape, from_picture=from_picture), 1)}
     from backend_service import music_runtime
 
     variant = music_runtime.resolve_variant(str(model_id))

@@ -224,7 +224,8 @@ def _video_memory_gate(
         refused = gate_video_generation(
             available_gb,
             pressure_percent,
-            **video_terms(variant, *size, resident=resident["reuse"]),
+            **video_terms(variant, *size, resident=resident["reuse"],
+                          from_picture=bool(body is not None and (body.startImagePath or body.endImagePath))),
             size_available_gb=resident["size_available_gb"],
             reuse_resident=resident["reuse"],
         )

@@ -33,15 +33,53 @@ def image_terms(variant: dict[str, Any], width: int | None, height: int | None, 
     }
 
 
+def _measured_clip_terms(variant: dict[str, Any], width: int, height: int, frames: int | None,
+                         from_picture: bool) -> dict[str, Any] | None:
+    """The size arguments of a row with measured clip peaks (``clipMemoryGb``: for ``words`` and ``picture``, pairs of
+    million pixels x frames and GB), or None without them. Between two measurements the peak is read off the line
+    through them; past the last one the line goes on, so a longer or larger clip than any measured is an estimate."""
+    from backend_service.helpers.generation_limits import reference_frames
+    from backend_service.helpers.memory_gate import EXTRA_SHARE_PER_MEGAPIXEL
+
+    points = (variant.get("clipMemoryGb") or {}).get("picture" if from_picture else "words")
+    if not points:
+        return None
+    frames = frames or reference_frames(variant) or 1
+    load = width * height * frames / 1e6
+    base_load, base_gb = points[0]
+    if load <= base_load:
+        return {"model_gb": base_gb, "footprint_gb": base_gb}
+    low, high = next(((a, b) for a, b in zip(points, points[1:]) if load <= b[0]), (points[-2], points[-1]))
+    peak = low[1] + (load - low[0]) * (high[1] - low[1]) / (high[0] - low[0])
+    if peak <= base_gb:
+        return {"model_gb": base_gb, "footprint_gb": base_gb}
+    # Said in the gate's own terms, so its refusal can name the size that does fit: the model's load is the smallest
+    # measured clip, and the rest is charged for the pixels above that clip's size at this length.
+    pixels = int(base_load * 1e6 / frames)
+    megapixels = (width * height - pixels) / (1024 * 1024)
+    return {"model_gb": base_gb, "reference_pixels": pixels,
+            "footprint_gb": (peak - base_gb) / megapixels / EXTRA_SHARE_PER_MEGAPIXEL}
+
+
+def starts_from_picture(variant: dict[str, Any]) -> bool:
+    """A film's clip starts from its shot's picture whenever the model can."""
+    from backend_service.helpers.media_input import picture_input
+
+    return picture_input(variant, "video")["use"] == "start"
+
+
 def video_terms(variant: dict[str, Any], width: int | None = None, height: int | None = None,
-                frames: int | None = None, *, resident: bool = False) -> dict[str, Any]:
+                frames: int | None = None, *, resident: bool = False, from_picture: bool = False) -> dict[str, Any]:
     """The video gate's model and size arguments. Without a size only the model's own load is judged (a preload)."""
     from backend_service.helpers.generation_limits import reference_frames, reference_pixels
     from backend_service.helpers.memory_gate import model_memory_gb
 
     footprint = model_memory_gb(variant)
     terms: dict[str, Any] = {"model_gb": None if resident else footprint, "model_name": variant.get("name")}
-    if width and height:
+    measured = _measured_clip_terms(variant, width, height, frames, from_picture) if width and height else None
+    if measured is not None:
+        terms.update(measured, width=width, height=height, frames=frames)
+    elif width and height:
         terms.update(width=width, height=height, frames=frames, reference_pixels=reference_pixels(variant),
                      reference_frames=reference_frames(variant), footprint_gb=footprint)
     return terms
@@ -105,11 +143,12 @@ def image_need_gb(variant: dict[str, Any], width: int | None, height: int | None
 
 
 def video_need_gb(variant: dict[str, Any], width: int | None = None, height: int | None = None,
-                  frames: int | None = None, *, resident: bool = False) -> float:
+                  frames: int | None = None, *, resident: bool = False, from_picture: bool = False) -> float:
     """Free memory the video gate asks for at this size and length."""
     from backend_service.helpers.memory_gate import VIDEO_MIN_AVAILABLE_GB, VIDEO_MODEL_HEADROOM
 
-    return _picture_need(video_terms(variant, width, height, frames, resident=resident), VIDEO_MIN_AVAILABLE_GB,
+    return _picture_need(video_terms(variant, width, height, frames, resident=resident,
+                                     from_picture=from_picture), VIDEO_MIN_AVAILABLE_GB,
                          VIDEO_MODEL_HEADROOM)
 
 

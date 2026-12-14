@@ -31,6 +31,13 @@ from backend_service.catalog import licences
 #   alternativeId  a faster catalog row that runs on that kind of machine (none for cpu-only).
 KANDINSKY6_ID = "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers"
 
+# Peak process memory of a clip on the ltx-2-mlx engine, as (million pixels x frames, GB) pairs: 768x512x97 is 38,
+# 1280x704x121 is 109, 1920x1088x121 is 253. Measured on LTX-2.5 q4, 2026-10-29 and 2026-12-14, 64 GB Apple Silicon.
+# A start picture costs far more at the full-size pass: 26 GB against 19 at 720p and 45 against 27 at 1080p, 5 s.
+LTX2_MLX_CLIP_GB = {
+    "words": ((38.1, 17.0), (109.0, 19.0), (252.8, 27.0)),
+    "picture": ((48.3, 19.0), (102.4, 26.0), (252.8, 45.0)),
+}
 SLOW_ALTERNATIVE_APPLE ="dgrauet/ltx-2.3-mlx-q4"  # ltx-2-mlx runs on Apple Silicon only; 2.3 needs no licence step (2.5 is gated)
 
 # Wan runs through diffusers on the Apple GPU (MPS); not timed on these rows, so no number.
@@ -447,8 +454,10 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "sizeGb": 28.5,
                 # Measured 2026-10-29 (M4 Max 64 GB, process footprint sampled every 3 s): 15.0 GB
                 # on 768x512 x 25 frames, and 18 GB on both 768x512 x 257 frames (10.7 s, 352 s)
-                # and 1280x704 x 121 frames (5 s, 363 s). Length and size barely move it.
+                # and 1280x704 x 121 frames (5 s, 363 s), from words.
                 "runtimeFootprintGb": 20.0,
+                # Same engine and passes as LTX-2.5 q4; its own runs (18 GB at 1280x704 x 121) sit 1 GB under these.
+                "clipMemoryGb": LTX2_MLX_CLIP_GB,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": (
@@ -506,6 +515,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # for LTX-2.3 with the same prompt and seed.
                 "runtimeFootprintGb": 17.0,
                 "footprintBasis": "measured",
+                "clipMemoryGb": LTX2_MLX_CLIP_GB,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": (

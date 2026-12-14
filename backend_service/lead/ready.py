@@ -57,10 +57,11 @@ def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, 
     if variant is None or room is None:
         return {"level": "unknown", "needGb": None}
     try:
-        from backend_service.helpers.render_need import video_need_gb, video_render_size
+        from backend_service.helpers.render_need import starts_from_picture, video_need_gb, video_render_size
 
         render_width, render_height, frames = video_render_size(variant, width, height, max(8, round(CLIP_SECONDS * fps)))
-        need = float(video_need_gb(variant, render_width, render_height, frames))
+        need = float(video_need_gb(variant, render_width, render_height, frames,
+                                   from_picture=starts_from_picture(variant)))
     except Exception:  # noqa: BLE001
         return {"level": "unknown", "needGb": None}
     level = "wontfit" if need > room else "tight" if need > room - TIGHT_GB else "safe"

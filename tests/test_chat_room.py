@@ -202,7 +202,12 @@ class EvidenceFigureTests(unittest.TestCase):
         frames = shot_clip_frames(ltx["repo"], 8, 24)
         full = render_need.video_need_gb(ltx, *render_need.video_render_size(ltx, 1920, 1080, frames))
         small = render_need.video_need_gb(ltx, *render_need.video_render_size(ltx, 1024, 576, frames))
-        self.assertEqual((round(full), round(small)), (25, 18))
+        self.assertEqual((round(full), round(small)), (35, 19))
+        # From a picture, as a film's clips are: 720p for 5 s measured 26 GB and 1080p 45 GB (2026-12-14); the
+        # figures without it were 19 and 22, and a 64 GB Mac had 7 GB left.
+        five = [round(render_need.video_need_gb(ltx, *size, 121, from_picture=True)) for size in ((1280, 704), (1920, 1088))]
+        self.assertEqual(five, [27, 45])
+        self.assertTrue(render_need.starts_from_picture(ltx))
         flux = _find_image_variant("black-forest-labs/flux-3-image-klein-mflux")
         self.assertEqual(round(render_need.image_need_gb(flux, 1024, 1024)), 22)
         ace = music_runtime.resolve_variant("ACE-Step/Ace-Step1.5")
@@ -230,7 +235,7 @@ class EvidenceFigureTests(unittest.TestCase):
                 out = estimate(project, case.folder(project), what="clip", shot_ids=[project.shots[0].id],
                                image_variant=None, video_variant=ltx, missing=[], hardware=hardware)
                 peaks.append(round(out["peakGb"]))
-            self.assertEqual(peaks, [25, 18])  # it said 17 for both; the gate asked for 25 and 18
+            self.assertEqual(peaks, [64, 27])  # it said 17 for both; a clip from its picture needs this
         finally:
             case.tearDown()
 

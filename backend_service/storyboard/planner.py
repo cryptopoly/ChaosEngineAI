@@ -55,7 +55,9 @@ SYSTEM = (
     "- characters: the names of the characters seen in the shot, exactly as the cast lists them; [] when none. A "
     "character marked (in every shot) belongs in every shot's list unless that shot is meant to be without them.\n"
     "- Describe each character in the same words in every stillPrompt they appear in, so their face, hair and clothes "
-    "look identical from shot to shot; describe a place the same way in every shot it appears in.\n"
+    "look identical from shot to shot; describe a place the same way in every shot it appears in. Do the same for an "
+    "animal, a toy, a vehicle or any object the story returns to: its size, material, colours, hair or markings and "
+    "clothes in the same full words each time, never only its name (each picture is made without seeing the others).\n"
     "- Follow the visual style and palette when one is given.\n"
     "Answer with JSON only, no other text."
 )

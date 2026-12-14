@@ -17,7 +17,7 @@ from backend_service import keep_going
 from backend_service.keep_going import adapters as kg_adapters
 from backend_service.keep_going.hooks import AppHooks
 from backend_service.keep_going.nudge import claims_done
-from backend_service.keep_going.project_state import FilmState, _render_state
+from backend_service.keep_going.project_state import FilmState, _render_state, wants_cards
 from backend_service.mcp_bridge import files
 from tests.storyboard_fixtures import fake_wav
 from tests.test_chat_studio_tools import call, result
@@ -181,6 +181,39 @@ class FinishedFilmTests(unittest.TestCase):
         srt.captions, srt.captions_srt = 2, True
         self.assertTrue(srt.complete("Captions as an SRT file please."))
         self.assertFalse(srt.complete(goal))
+
+
+    def test_the_title_the_brief_asks_for_is_in_the_film(self):
+        """14 December: a brief ended "The title at the end." and the film was called finished without one."""
+        goal = "A 12 s trailer with music. The title at the end."
+        state = done_film()
+        self.assertFalse(state.complete(goal))
+        self.assertIn("the title card at the end", state.lacks(goal))
+        self.assertIn('"endCard": true', state.next_step(goal))
+        state.cards = {"endCard"}
+        self.assertTrue(state.complete(goal))
+        self.assertTrue(done_film().complete("A 12 s trailer with music."))
+
+    def test_which_card_a_brief_asks_for(self):
+        for goal, cards in {
+            "The title at the end.": ["endCard"],
+            "End with the film's title.": ["endCard"],
+            "An end card that says Open daily.": ["endCard"],
+            "The title appears on black at the very end": ["endCard"],
+            "Opens with the title, then a forest.": ["titleCard"],
+            "Opening title, closing title.": ["titleCard", "endCard"],
+            "Add a title card.": ["titleCard"],
+            "The title card comes at the end.": ["endCard"],
+            "No title card, please.": [],
+            "A film without titles.": [],
+            "The title character dies at the end.": [],
+            "The title song plays at the end.": [],
+            "A film titled Harbour. The boat leaves at the end.": [],
+            "A race to the end of the world.": [],
+            "": [],
+        }.items():
+            with self.subTest(goal=goal):
+                self.assertEqual(wants_cards(goal), cards)
 
 
 class ProjectBindingTests(Base):

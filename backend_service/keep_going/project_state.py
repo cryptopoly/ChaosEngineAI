@@ -19,6 +19,13 @@ _NO_MUSIC_WORDS = re.compile(r"\b(no|without( any)?) (background )?(music|score|
 _CAPTION_WORDS = re.compile(r"\b(caption\w*|subtitle\w*)\b", re.I)
 # A brief that asks for a subtitle file accepts captions written as an .srt instead of drawn into the picture.
 _SRT_WORDS = re.compile(r"\b(srt|subtitle file|caption file)\b", re.I)
+# The film's title on a card: "the title at the end", "end card", "opens with the title". Not "the title song".
+_TITLE = r"title(?:s|[\s-]+card)?\b(?!\s+(?:character|role|song|track|music|theme))"
+_NO_TITLE = re.compile(r"\b(?:no|without(?: an?| any| the)?) (?:(?:opening|end|closing|final) )?(?:titles?|cards?)\b", re.I)
+_END_CARD = re.compile(rf"\b(?:end|closing|final)[\s-]+(?:titles?|card)\b|\b{_TITLE}[^.!?;\n]{{0,40}}\b(?:at|in|for) the (?:very )?end\b"
+                       rf"|\b(?:ends?|ending|closes?|closing|finish(?:es)?) (?:on|with)\b[^.!?;,\n]{{0,25}}\b{_TITLE}", re.I)
+_TITLE_CARD = re.compile(rf"\bopening[\s-]+(?:titles?|card)\b|\b{_TITLE}[^.!?;\n]{{0,40}}\b(?:at|in) the (?:very )?(?:start|beginning)\b"
+                         rf"|\b(?:opens?|opening|starts?|starting|begins?|beginning) (?:on|with)\b[^.!?;,\n]{{0,25}}\b{_TITLE}", re.I)
 
 
 # "2-minute film", "two minutes", "about 120 s": the length the brief asks for. Short numbers (a 4 s shot) are
@@ -52,6 +59,16 @@ def wants_captions(goal: str) -> bool:
     return bool(_CAPTION_WORDS.search(goal or ""))
 
 
+def wants_cards(goal: str) -> list[str]:
+    """The cards the brief asks for, as export settings: "titleCard" (before the first shot), "endCard" (after the
+    last). A bare "title card" goes first."""
+    text = goal or ""
+    if _NO_TITLE.search(text):
+        return []
+    cards = [name for name, words in (("titleCard", _TITLE_CARD), ("endCard", _END_CARD)) if words.search(text)]
+    return cards or (["titleCard"] if re.search(r"\btitle[\s-]+card\b", text, re.I) else [])
+
+
 @dataclass
 class FilmState:
     project_id: str
@@ -75,6 +92,7 @@ class FilmState:
     batch_paused: str | None = None  # id of a paused batch a resume would finish
     captions_burn: bool = False  # export setting: captions drawn into the picture
     captions_srt: bool = False  # export setting: captions written as an .srt beside the film
+    cards: set[str] = field(default_factory=set)  # export settings that are on: "titleCard", "endCard"
     hashes: set[str] = field(default_factory=set)  # sha256 of every still, clip and audio file in the project
     made: set[str] = field(default_factory=set)  # audio this run's chat made ("music", "voice"); set by the adapter
     shot_ids: list[str] = field(default_factory=list)  # in film order: shot number n is shot_ids[n - 1]
@@ -89,6 +107,9 @@ class FilmState:
     def captions_ok(self, goal: str) -> bool:
         """Captions that exist show in the film: burned in, or an .srt when the brief asks for a file."""
         return self.captions == 0 or self.captions_burn or (self.captions_srt and bool(_SRT_WORDS.search(goal or "")))
+
+    def missing_cards(self, goal: str) -> list[str]:
+        return [card for card in wants_cards(goal) if card not in self.cards]
 
     def wants_music(self, goal: str) -> bool:
         """Every film gets music unless the brief says none, or no music model can run here: a film without music is
@@ -138,6 +159,8 @@ class FilmState:
             out.append("captions")
         elif not self.captions_ok(goal):
             out.append("captions burned into the picture")
+        out.extend({"titleCard": "the title card at the start", "endCard": "the title card at the end"}[card]
+                   for card in self.missing_cards(goal))
         if self.render != "done":
             out.append({"stale": "a new render (the film changed after the last one)",
                         "preview": "the final render (only a preview exists)",
@@ -201,6 +224,12 @@ class FilmState:
         if not self.captions_ok(goal):
             return (f'storyboard_project edit with project_id {pid} and fields {{"export": {{"captionsBurn": true}}}} '
                     "so the captions show in the film, then render.")
+        cards = self.missing_cards(goal)
+        if cards:
+            on = ", ".join(f'"{card}": true' for card in cards)
+            words = " or ".join({"titleCard": "titleText", "endCard": "endText"}[card] for card in cards)
+            return (f'storyboard_project edit with project_id {pid} and fields {{"export": {{{on}}}}}: the app draws the '
+                    f"film's name on its own card (add {words} only when the brief gives other words). Then render.")
         if self.render == "running":
             return "The render is running: call wait_for_job on its job id."
         if self.render != "done":
@@ -303,6 +332,7 @@ def film_state(project: Any, folder: Path) -> FilmState:
     state.captions = len(project.captions)
     state.captions_burn = bool(project.export.captionsBurn)
     state.captions_srt = bool(project.export.captionsSrt)
+    state.cards = {card for card in ("titleCard", "endCard") if getattr(project.export, card)}
     state.hashes.update(a.source.hash for a in project.audio if a.source.hash)
     if project.song is not None and project.song.hash:
         state.hashes.add(project.song.hash)

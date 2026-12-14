@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "Paramètres",
-      "tooltip": "Température, échantillonneurs, cache KV, outils, Studio, Keep going et invites",
+      "tooltip": null,
       "changed": "{count, plural, one {# modifié} other {# modifiés}}",
       "dialogLabel": "Paramètres du chat",
       "temperature": "Température",
@@ -78,8 +78,7 @@
     "code": "Joindre du code",
     "removeAttachment": "Retirer la pièce jointe",
     "imageTooLarge": "L'image doit faire moins de 10 Mo",
-    "unsupported": null,
-    "imageOrSong": null
+    "unsupported": null
   },
   "modelPicker": {
     "label": "Modèle",
@@ -473,12 +472,6 @@
     "dismiss": "Fermer"
   },
   "studioChat": {
-    "switch": {
-      "label": "Studio",
-      "on": "Studio ACTIVÉ",
-      "onTooltip": "Outils Studio activés : le modèle peut planifier des images, vidéos, voix et musiques. Rien n'est généré tant que vous n'avez pas approuvé le plan.",
-      "offTooltip": "Proposer les outils Studio (images, vidéos, voix, musique, Storyboard) à ce modèle"
-    },
     "plan": {
       "title": "Plan à approuver",
       "subtitle": "Rien n'est généré tant que vous n'approuvez pas. Cela ne concerne que ces éléments, dans ce tour uniquement.",
@@ -491,12 +484,10 @@
       "approved": "Approuvé",
       "declined": "Refusé",
       "approveThis": "Approuver",
-      "alwaysAllow": "Toujours autoriser les rendus dans cette discussion",
       "qualityLabel": "Qualité",
       "tierDraft": "Brouillon",
       "tierStandard": "Standard",
       "tierFinal": "Final",
-      "keepTier": "Utiliser pour le reste de ce chat",
       "expertLabel": "Réglages experts",
       "expertWidth": "Largeur",
       "expertHeight": "Hauteur",
@@ -534,7 +525,13 @@
       "shotClip": "clip : {time}",
       "unknownTime": "durée inconnue",
       "moreShots": "et {count} de plus",
-      "total": "Total"
+      "total": "Total",
+      "leadSubtitle": null,
+      "approveStep": null,
+      "approveCarryOn": null,
+      "decline": null,
+      "carryHours": null,
+      "carryNote": null
     },
     "job": {
       "declined": "Refusé. Rien n'a été généré.",
@@ -570,14 +567,14 @@
       "film": "Film",
       "captions": "Sous-titres"
     },
-    "auto": {
-      "label": "Rendus approuvés automatiquement",
-      "tooltip": "Les rendus de cette discussion s'exécutent sans carte de plan. Cela se termine après {hours} heures ou au redémarrage de l'application.",
-      "off": "Désactiver"
-    },
     "detached": {
       "waiting": "Cette réponse attend votre réponse au plan ci-dessous.",
       "running": "Cette réponse est encore en cours de génération. Elle s'affichera ici à la fin."
+    },
+    "moved": {
+      "text": null,
+      "openProject": null,
+      "openProjects": null
     }
   },
   "skillsChat": {
@@ -606,41 +603,6 @@
     "dictate": "Dicter"
   },
   "keepGoing": {
-    "label": "Continuer",
-    "toggleTooltip": "L'application envoie l'étape suivante après chaque tour, jusqu'à ce que le film soit terminé ou qu'une règle d'arrêt s'applique.",
-    "counter": "relance {n} sur {cap}",
-    "stopped": "Arrêt de Continuer :",
-    "resume": "Reprendre",
-    "dismiss": "Masquer cette note",
-    "stopButton": "Arrêter",
-    "phase": {
-      "armed": "envoyez votre consigne",
-      "turn": "le modèle travaille",
-      "awaitingApproval": "en attente de votre approbation",
-      "waitingJob": "en attente de la fin d'une tâche",
-      "nudging": "envoi de l'étape suivante",
-      "gpuSwap": "modèle de discussion déchargé pendant un rendu"
-    },
-    "grant": {
-      "legend": "Comment les rendus sont-ils approuvés dans cette exécution ?",
-      "manual": "J'approuve chaque carte de plan (l'exécution attend mon accord)",
-      "auto": "Approuver automatiquement les rendus pour cette exécution",
-      "hours": "pendant au plus ce nombre d'heures (maximum {max})",
-      "note": "L'approbation automatique prend fin à l'arrêt de l'exécution, quand les heures sont écoulées (l'exécution se met alors en pause) ou au redémarrage de l'application.",
-      "pick": "Choisissez d'abord comment les rendus sont approuvés",
-      "manualChip": "vous approuvez chaque plan",
-      "autoChip": "rendus approuvés automatiquement",
-      "autoChipLeft": "rendus approuvés automatiquement, reste {hours} h {minutes} min"
-    },
-    "panel": {
-      "title": "Continuer",
-      "resumeTitle": "Reprendre Continuer",
-      "hint": "Après chaque tour, l'application lit le projet et envoie l'étape suivante, jusqu'à ce que le film soit terminé ou qu'une règle d'arrêt s'applique. Votre message suivant est la consigne.",
-      "resumeHint": "L'étape suivante est reconstruite à partir de votre consigne et du projet enregistré. Choisissez à nouveau comment les rendus sont approuvés.",
-      "cap": "Arrêter après au plus ce nombre de relances",
-      "cancel": "Annuler",
-      "start": "Activer"
-    },
     "thread": {
       "label": "Continuer : message de l'application",
       "labelCount": "Continuer : message de l'application {n} sur {cap}"
@@ -653,27 +615,20 @@
       "repeated_error": "la même erreur est revenue 3 fois : {detail}",
       "calls_unreadable": "les appels d'outils du modèle n'ont pas pu être lus 3 tours d'affilée, ils n'ont donc jamais été exécutés : {detail}",
       "call_refused": "le même appel a été refusé 3 tours d'affilée, rien n'a donc changé : {detail}",
-      "context_full": "la discussion est presque saturée de contexte ({detail}). Démarrez une nouvelle discussion pour continuer ; le projet est enregistré.",
+      "context_full": null,
       "plan_declined": "vous avez refusé le plan.",
       "plan_edit": "vous avez demandé de modifier le plan.",
       "plan_unanswered": "un plan est resté sans réponse, rien n'a donc été généré.",
-      "approval_expired": "l'approbation a expiré. Reprenez pour approuver à nouveau.",
+      "approval_expired": null,
       "user_stopped": "vous l'avez arrêté.",
       "user_message": "vous avez envoyé un message.",
       "model_unavailable": "le modèle de discussion n'est pas chargé et n'a pas pu être rechargé : {detail}",
       "turn_failed": "le modèle de discussion a échoué deux fois de suite : {detail}",
       "app_restart": "l'application a redémarré pendant son exécution.",
-      "studio_off": "Les outils Studio ont été désactivés.",
       "gpu_reload_failed": "le modèle de discussion n'a pas pu être rechargé après un rendu : {detail}",
-      "job_stalled": "une tâche n'a fait aucun progrès depuis {minutes} minutes : {detail}"
-    },
-    "gpu": {
-      "label": "Libérer la mémoire GPU pendant les rendus",
-      "hint": "Auto ne décharge le modèle de discussion pendant un rendu que si les deux ne tiennent pas en même temps, puis le recharge.",
-      "auto": "Auto",
-      "always": "Toujours",
-      "never": "Jamais"
-    },
-    "waitingOn": "en attente de {label} ({minutes} min)"
+      "job_stalled": "une tâche n'a fait aucun progrès depuis {minutes} minutes : {detail}",
+      "asked_owner": null,
+      "needs_owner": null
+    }
   }
 }

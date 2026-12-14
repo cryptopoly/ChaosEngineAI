@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "设置",
-      "tooltip": "温度、采样器、KV 缓存、工具、工作室、继续推进和提示词",
+      "tooltip": null,
       "changed": "{count, plural, other {已更改 # 项}}",
       "dialogLabel": "聊天设置",
       "temperature": "温度",
@@ -78,8 +78,7 @@
     "code": "附加代码",
     "removeAttachment": "移除附件",
     "imageTooLarge": "图像必须小于 10MB",
-    "unsupported": null,
-    "imageOrSong": null
+    "unsupported": null
   },
   "modelPicker": {
     "label": "模型",
@@ -473,12 +472,6 @@
     "dismiss": "关闭"
   },
   "studioChat": {
-    "switch": {
-      "label": "工作室",
-      "on": "工作室已开启",
-      "onTooltip": "工作室工具已开启：模型可以规划图像、视频、语音和音乐。在你批准规划之前，不会渲染任何内容。",
-      "offTooltip": "向此模型提供工作室工具（图像、视频、语音、音乐、分镜板）"
-    },
     "plan": {
       "title": "待批准的规划",
       "subtitle": "在你批准之前不会渲染任何内容。此规划仅涵盖本轮的这些项目。",
@@ -491,12 +484,10 @@
       "approved": "已批准",
       "declined": "已拒绝",
       "approveThis": "批准此项",
-      "alwaysAllow": "在此对话中始终允许渲染",
       "qualityLabel": "质量",
       "tierDraft": "草稿",
       "tierStandard": "标准",
       "tierFinal": "定稿",
-      "keepTier": "在本次聊天的后续内容中使用",
       "expertLabel": "专家设置",
       "expertWidth": "宽度",
       "expertHeight": "高度",
@@ -534,7 +525,13 @@
       "shotClip": "片段：{time}",
       "unknownTime": "时间未知",
       "moreShots": "另外 {count} 个",
-      "total": "总计"
+      "total": "总计",
+      "leadSubtitle": null,
+      "approveStep": null,
+      "approveCarryOn": null,
+      "decline": null,
+      "carryHours": null,
+      "carryNote": null
     },
     "job": {
       "declined": "已拒绝。未生成任何内容。",
@@ -570,14 +567,14 @@
       "film": "影片",
       "captions": "字幕"
     },
-    "auto": {
-      "label": "渲染已自动批准",
-      "tooltip": "在此对话中，渲染无需规划卡片即可运行。{hours} 小时后或应用重启时结束。",
-      "off": "关闭"
-    },
     "detached": {
       "waiting": "此回复正在等待你对下方规划的回答。",
       "running": "此回复仍在生成中。完成后会显示在此处。"
+    },
+    "moved": {
+      "text": null,
+      "openProject": null,
+      "openProjects": null
     }
   },
   "skillsChat": {
@@ -606,41 +603,6 @@
     "dictate": "听写"
   },
   "keepGoing": {
-    "label": "继续推进",
-    "toggleTooltip": "每轮结束后，应用会发送下一步，直到影片完成或满足停止规则。",
-    "counter": "推进 {n}/{cap}",
-    "stopped": "继续推进已停止：",
-    "resume": "继续",
-    "dismiss": "隐藏此提示",
-    "stopButton": "停止",
-    "phase": {
-      "armed": "发送你的简报",
-      "turn": "模型正在工作",
-      "awaitingApproval": "等待你的批准",
-      "waitingJob": "等待任务完成",
-      "nudging": "正在发送下一步",
-      "gpuSwap": "渲染期间已卸载对话模型"
-    },
-    "grant": {
-      "legend": "本次运行中如何批准渲染？",
-      "manual": "由我逐个批准规划卡片（运行会等待我）",
-      "auto": "本次运行自动批准渲染",
-      "hours": "最多持续这么多小时（上限 {max}）",
-      "note": "自动批准会在运行停止、时长用完（届时运行暂停）或应用重启时结束。",
-      "pick": "请先选择渲染的批准方式",
-      "manualChip": "逐个批准规划",
-      "autoChip": "渲染已自动批准",
-      "autoChipLeft": "渲染已自动批准，剩余 {hours} 小时 {minutes} 分钟"
-    },
-    "panel": {
-      "title": "继续推进",
-      "resumeTitle": "恢复“继续推进”",
-      "hint": "每轮结束后，应用会读取项目并发送下一步，直到影片完成或满足停止规则。你的下一条消息即为简报。",
-      "resumeHint": "下一步将根据你的简报和已保存的项目重新生成。请重新选择渲染的批准方式。",
-      "cap": "最多推进这么多次后停止",
-      "cancel": "取消",
-      "start": "开启"
-    },
     "thread": {
       "label": "继续推进：应用消息",
       "labelCount": "继续推进：应用消息 {n}/{cap}"
@@ -653,27 +615,20 @@
       "repeated_error": "同一错误连续出现 3 次：{detail}",
       "calls_unreadable": "模型的工具调用连续 3 轮无法读取，因此从未执行：{detail}",
       "call_refused": "同一调用连续 3 轮被拒绝，因此没有任何变化：{detail}",
-      "context_full": "对话的上下文即将用尽（{detail}）。请新建对话以继续；项目已保存。",
+      "context_full": null,
       "plan_declined": "你拒绝了规划。",
       "plan_edit": "你要求修改规划。",
       "plan_unanswered": "规划等待回答期间没有得到响应，因此未生成任何内容。",
-      "approval_expired": "批准已过期。请恢复以重新批准。",
+      "approval_expired": null,
       "user_stopped": "你已将其停止。",
       "user_message": "你发送了一条消息。",
       "model_unavailable": "对话模型未加载，且无法重新加载：{detail}",
       "turn_failed": "对话模型连续两次失败：{detail}",
       "app_restart": "运行期间应用重启了。",
-      "studio_off": "工作室工具已关闭。",
       "gpu_reload_failed": "渲染后无法重新加载对话模型：{detail}",
-      "job_stalled": "某个任务已 {minutes} 分钟没有进展：{detail}"
-    },
-    "gpu": {
-      "label": "渲染时释放 GPU 内存",
-      "hint": "“自动”仅在两者无法同时容纳时，于渲染期间卸载对话模型，之后再重新加载。",
-      "auto": "自动",
-      "always": "始终",
-      "never": "从不"
-    },
-    "waitingOn": "正在等待 {label}（{minutes} 分钟）"
+      "job_stalled": "某个任务已 {minutes} 分钟没有进展：{detail}",
+      "asked_owner": null,
+      "needs_owner": null
+    }
   }
 }

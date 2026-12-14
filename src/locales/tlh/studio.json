@@ -2110,25 +2110,6 @@
         "label": null,
         "value": null
       },
-      "direct": {
-        "add": null,
-        "addFirst": null,
-        "apply": null,
-        "ask": null,
-        "changesLabel": null,
-        "changesTitle": null,
-        "clear": null,
-        "dismiss": null,
-        "edit": null,
-        "empty": null,
-        "log": null,
-        "placeholder": null,
-        "remove": null,
-        "shotTitled": null,
-        "subtitle": null,
-        "thinking": null,
-        "title": null
-      },
       "field": {
         "motion": null,
         "motionOf": null,
@@ -2226,6 +2207,9 @@
         "title": null,
         "useLength": null,
         "overCap": null
+      },
+      "direct": {
+        "shotTitled": null
       }
     },
     "style": {
@@ -2551,7 +2535,10 @@
       "variant": null,
       "status": {
         "exported": null,
-        "byHand": null
+        "byHand": null,
+        "working": null,
+        "needsYou": null,
+        "paused": null
       }
     },
     "deleteBody": "{name} 'ej nav ghomDajDaq Hoch nID, mIllogh, wab je Qaw'lu'. choHHa'laHbe'lu'.",
@@ -3596,5 +3583,124 @@
     "blank": null,
     "musicVideo": null,
     "betaNote": null
+  },
+  "lead": {
+    "card": {
+      "idle": null,
+      "open": null,
+      "ask": null,
+      "resting": null
+    },
+    "title": null,
+    "reply": {
+      "send": null,
+      "label": null,
+      "resting": null,
+      "answer": null,
+      "change": null,
+      "placeholder": null,
+      "pauses": null
+    },
+    "thread": {
+      "needsYou": null,
+      "steps": null,
+      "carried": null,
+      "you": null
+    },
+    "shots": {
+      "writing": null,
+      "intro": null,
+      "without": null
+    },
+    "idle": null,
+    "notes": {
+      "title": null,
+      "castWords": null,
+      "tries": null,
+      "failed": null
+    },
+    "paused": {
+      "restart": null,
+      "reason": null,
+      "carryStep": null,
+      "carryAuto": null,
+      "hours": null,
+      "fresh": null
+    },
+    "ready": {
+      "lead": {
+        "ok": null,
+        "anyway": null,
+        "noTools": null,
+        "notLoaded": null,
+        "none": null
+      },
+      "context": null,
+      "pictures": {
+        "keeps": null,
+        "words": null,
+        "missing": null,
+        "gone": null
+      },
+      "clips": {
+        "ok": null,
+        "tight": null,
+        "wontfit": null,
+        "missing": null,
+        "gone": null
+      },
+      "music": {
+        "ok": null,
+        "missing": null
+      },
+      "rest": null,
+      "fix": {
+        "loading": null,
+        "load": null,
+        "chatModels": null,
+        "anyway": null,
+        "imageModels": null,
+        "useSize": null,
+        "keepSize": null,
+        "videoModels": null,
+        "lookLabel": null
+      },
+      "level": {
+        "stop": null,
+        "warn": null
+      }
+    },
+    "setup": {
+      "brief": null,
+      "noBrief": null,
+      "size": null,
+      "sizeNote": null,
+      "before": null,
+      "checking": null,
+      "fixFirst": null,
+      "again": null,
+      "start": null,
+      "byHand": null
+    },
+    "status": {
+      "setup": null,
+      "approval": null,
+      "renderingEta": null,
+      "rendering": null,
+      "renderingPlain": null,
+      "resting": null,
+      "thinking": null,
+      "question": null,
+      "finished": null,
+      "paused": null,
+      "review": null,
+      "checkSetup": null,
+      "answer": null,
+      "carryOn": null,
+      "export": null,
+      "carrying": null,
+      "stop": null
+    },
+    "name": null
   }
 }

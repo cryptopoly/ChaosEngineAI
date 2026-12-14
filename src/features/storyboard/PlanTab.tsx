@@ -14,7 +14,6 @@ import { proposeStoryboardPlan, type StoryboardProposal } from "../../api/storyb
 import type { ImageOutputArtifact, StoryboardProject } from "../../types";
 import { plannedShotFromProposal } from "./castLock";
 import { PlanBrief } from "./PlanBrief";
-import { PlanDirection } from "./PlanDirection";
 import { planOf, stylesOf } from "./planLogic";
 import { PlanModelBar, type ChatModelChoice } from "./PlanModelBar";
 import { PlanProposal } from "./PlanProposal";
@@ -32,6 +31,9 @@ export interface PlanChatDeps {
   preferredChatModel?: string | null;
   /** The loaded chat model's name, from the workspace (changes when a load finishes). */
   loadedChatModel?: string | null;
+  /** Whether the loaded chat model calls tools (null: unknown) and its context window: the lead's ready check. */
+  loadedSupportsTools?: boolean | null;
+  loadedContextTokens?: number | null;
   onLoadChatModel?: (key: string) => Promise<void>;
 }
 
@@ -43,9 +45,11 @@ export interface PlanTabProps {
   onTab: (tab: ProjectTabId) => void;
   /** Open a shot in the shot editor (a lip-sync coverage row's Lengthen or Shorten); without it the Storyboard opens. */
   onOpenShot?: (shotId: string, field?: "length") => void;
+  /** The small Project lead card (D0230): one conversation per film, so Plan has no chat of its own. */
+  leadCard?: React.ReactNode;
 }
 
-export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot }: PlanTabProps) {
+export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot, leadCard }: PlanTabProps) {
   const { t } = useTranslation("studio");
   const plan = planOf(project);
   const styleKey = stylesOf(project).map((r) => `${r.id}:${r.images.length}:${(r.palette ?? []).join("")}:${r.description.length}`).join("|");
@@ -186,7 +190,7 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot 
       </div>
 
       <aside className="plan-tab__aside">
-        <PlanDirection story={story} project={project} canAsk={canAsk} onModelMissing={showModelMissing} />
+        {leadCard}
       </aside>
     </div>
   );

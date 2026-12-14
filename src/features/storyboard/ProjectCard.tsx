@@ -30,6 +30,8 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
   const { project, timeline } = card;
   const menuLabel = t("storyProjects.moreActionsFor", { defaultValue: "More actions for {name}", name: card.name });
 
+  const status = cardStatus(card);
+
   if (!project) {
     return (
       <article className="project-card project-card--error" aria-label={card.name}>
@@ -114,9 +116,15 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
       </p>
       <p className="project-card__meta project-card__edited">
         <span className="project-card__status">
-          {cardStatus(card) === "exported"
-            ? t("storyProjects.card.status.exported", { defaultValue: "Exported" })
-            : t("storyProjects.card.status.byHand", { defaultValue: "By hand" })}
+          {status === "working"
+            ? t("storyProjects.card.status.working", { defaultValue: "Lead working" })
+            : status === "needsYou"
+              ? t("storyProjects.card.status.needsYou", { defaultValue: "Needs you" })
+              : status === "paused"
+                ? t("storyProjects.card.status.paused", { defaultValue: "Lead paused" })
+                : status === "exported"
+                  ? t("storyProjects.card.status.exported", { defaultValue: "Exported" })
+                  : t("storyProjects.card.status.byHand", { defaultValue: "By hand" })}
         </span>
         {t("storyProjects.card.edited", {
           defaultValue: "edited {when}",

@@ -3,13 +3,20 @@ import { useTranslation } from "react-i18next";
 import { formatDuration } from "../../components/RunEstimateStrip";
 import type { StudioPlan, StudioPlanEstimate, StudioPlanItem, StudioTier } from "../../types";
 import { priceStudioRender, type StudioPrice } from "../../api";
+import { KEEP_GOING_DEFAULT_HOURS, KEEP_GOING_MAX_HOURS, clampHours } from "./keepGoing";
 import { expertOverrides, formatSeconds, submitPlanDecision, type PlanAction } from "./studioChat";
 
 interface StudioPlanCardProps {
   plan: StudioPlan;
-  sessionId: string | undefined;
+  /** The thread the card is in (kept for callers; the plan carries its own). */
+  sessionId?: string | undefined;
   /** "Edit by chat": the calls are declined; the composer gets focus so the user can say what to change. */
   onEditByChat?: () => void;
+  /**
+   * A project lead's card (D0230): Approve this step, Approve and carry on without asking (for the hours typed),
+   * or Decline. `onCarryOn` gives the lead the hours once the step is approved.
+   */
+  lead?: { onCarryOn: (hours: number) => Promise<unknown> | void };
 }
 
 const KIND_LABELS: Record<string, string> = {
@@ -223,15 +230,13 @@ function ItemPrompt({ item }: { item: StudioPlanItem }) {
 /**
  * D-60: what the chat model wants to make, before anything renders. Approval is only these buttons:
  * Approve all, Approve this (one row, the rest declined), Deny, Edit by chat. The decision covers the
- * listed calls of this turn; "Always allow renders in this chat" (off by default) skips the card for this
- * chat until it is turned off, for at most a few hours and never past an app restart.
+ * listed calls of this turn. A project lead's card has its own three choices instead (`lead`).
  */
-export function StudioPlanCard({ plan, sessionId, onEditByChat }: StudioPlanCardProps) {
+export function StudioPlanCard({ plan, onEditByChat, lead }: StudioPlanCardProps) {
   const { t } = useTranslation("chat");
-  const [alwaysAllow, setAlwaysAllow] = useState(false);
   const rendered = plan.items.find((i) => i.tierOptions);
   const [tier, setTier] = useState<StudioTier>(rendered?.tier ?? "standard");
-  const [keepTier, setKeepTier] = useState(false);
+  const [hours, setHours] = useState(KEEP_GOING_DEFAULT_HOURS);
   const [expert, setExpert] = useState<Record<string, Record<string, string>>>({});
   const [priced, setPriced] = useState<Record<string, StudioPrice>>({});
   const [sending, setSending] = useState(false);
@@ -240,7 +245,6 @@ export function StudioPlanCard({ plan, sessionId, onEditByChat }: StudioPlanCard
   const headingRef = useRef<HTMLElement>(null);
   const pending = plan.status === "pending" && !sent;
   const many = plan.items.length > 1;
-  const chatId = plan.sessionId ?? sessionId;
 
   // A new plan takes focus so keyboard and screen-reader users find it.
   useEffect(() => {
@@ -265,12 +269,13 @@ export function StudioPlanCard({ plan, sessionId, onEditByChat }: StudioPlanCard
     return () => timers.forEach((timer) => timer !== undefined && window.clearTimeout(timer));
   }, [expert, plan.items]);
 
-  async function choose(action: PlanAction) {
+  async function choose(action: PlanAction, carryOn = false) {
     setSending(true);
     setError(null);
     try {
       const typed = Object.fromEntries(Object.entries(expert).map(([id, fields]) => [id, expertOverrides(fields)]));
-      await submitPlanDecision(plan, action, alwaysAllow, chatId, rendered ? { tier, keep: keepTier } : undefined, typed);
+      if (carryOn) await lead?.onCarryOn(clampHours(hours));
+      await submitPlanDecision(plan, action, rendered && !lead ? { tier, keep: false } : undefined, lead ? {} : typed);
       setSent(true);
       if (action.type === "edit") onEditByChat?.();
     } catch (err) {
@@ -315,9 +320,11 @@ export function StudioPlanCard({ plan, sessionId, onEditByChat }: StudioPlanCard
       <header className="studio-plan-card__header">
         <strong ref={headingRef} tabIndex={-1}>{t("studioChat.plan.title", { defaultValue: "Plan to approve" })}</strong>
         <small>
-          {t("studioChat.plan.subtitle", {
-            defaultValue: "Nothing renders until you approve. This covers these items in this turn only.",
-          })}
+          {lead
+            ? t("studioChat.plan.leadSubtitle", { defaultValue: "The lead wants to make these. Nothing renders until you approve." })
+            : t("studioChat.plan.subtitle", {
+                defaultValue: "Nothing renders until you approve. This covers these items in this turn only.",
+              })}
         </small>
       </header>
       <ol className="studio-plan-card__items">
@@ -341,15 +348,15 @@ export function StudioPlanCard({ plan, sessionId, onEditByChat }: StudioPlanCard
                 ) : null}
               </div>
               {item.estimate ? <StoryboardEstimate estimate={item.estimate} /> : null}
-              {pending && item.tierOptions ? <QualityPicker item={item} tier={tier} onPick={setTier} disabled={sending} overridden={item.callId in priced} /> : null}
-              {pending && item.tierOptions ? (
+              {pending && !lead && item.tierOptions ? <QualityPicker item={item} tier={tier} onPick={setTier} disabled={sending} overridden={item.callId in priced} /> : null}
+              {pending && !lead && item.tierOptions ? (
                 <ExpertFields item={item} fields={expert[item.callId] ?? {}} disabled={sending}
                   onChange={(fields) => setExpert((prev) => ({ ...prev, [item.callId]: fields }))} />
               ) : null}
               {item.qualityNotes?.length && !(item.callId in priced) ? (
                 <ul className="studio-plan-card__quality-notes">{item.qualityNotes.map((note) => <li key={note}>{note}</li>)}</ul>
               ) : null}
-              {pending && many ? (
+              {pending && many && !lead ? (
                 <button type="button" className="secondary-button studio-plan-card__one" disabled={sending}
                   aria-label={t("studioChat.plan.approveThisLabel", {
                     kind, prompt: item.prompt.slice(0, 60), defaultValue: "Approve only this {kind}: {prompt}",
@@ -368,32 +375,44 @@ export function StudioPlanCard({ plan, sessionId, onEditByChat }: StudioPlanCard
           {memory?.advice ? ` ${memory.advice}` : ""}
         </p>
       ) : null}
-      {pending ? (
+      {pending && lead ? (
         <>
-          {rendered ? (
-            <label className="studio-plan-card__always">
-              <input type="checkbox" checked={keepTier} onChange={(e) => setKeepTier(e.target.checked)} />
-              {t("studioChat.plan.keepTier", { defaultValue: "Use for the rest of this chat" })}
-            </label>
-          ) : null}
-          <label className="studio-plan-card__always">
-            <input type="checkbox" checked={alwaysAllow} onChange={(e) => setAlwaysAllow(e.target.checked)} />
-            {t("studioChat.plan.alwaysAllow", { defaultValue: "Always allow renders in this chat" })}
-          </label>
           <div className="studio-plan-card__actions">
             <button type="button" className="primary-button" disabled={sending} onClick={() => void choose({ type: "approveAll" })}>
-              {many
-                ? t("studioChat.plan.approveAll", { defaultValue: "Approve all" })
-                : t("studioChat.plan.approve", { defaultValue: "Approve" })}
+              {t("studioChat.plan.approveStep", { defaultValue: "Approve this step" })}
+            </button>
+            <button type="button" className="secondary-button" disabled={sending} onClick={() => void choose({ type: "approveAll" }, true)}>
+              {t("studioChat.plan.approveCarryOn", { defaultValue: "Approve and carry on without asking" })}
             </button>
             <button type="button" className="secondary-button" disabled={sending} onClick={() => void choose({ type: "deny" })}>
-              {t("studioChat.plan.deny", { defaultValue: "Deny" })}
-            </button>
-            <button type="button" className="secondary-button" disabled={sending} onClick={() => void choose({ type: "edit" })}>
-              {t("studioChat.plan.edit", { defaultValue: "Edit by chat" })}
+              {t("studioChat.plan.decline", { defaultValue: "Decline" })}
             </button>
           </div>
+          <label className="studio-plan-card__hours">
+            {t("studioChat.plan.carryHours", { defaultValue: "Carry on for up to this many hours:" })}
+            <input type="number" min={1} max={KEEP_GOING_MAX_HOURS} value={hours} disabled={sending}
+              onChange={(e) => setHours(Number(e.target.value))} />
+          </label>
+          <small className="studio-plan-card__carry-note">
+            {t("studioChat.plan.carryNote", {
+              defaultValue: "It stops by itself when the film is done, when it needs you, or when the time runs out.",
+            })}
+          </small>
         </>
+      ) : pending ? (
+        <div className="studio-plan-card__actions">
+          <button type="button" className="primary-button" disabled={sending} onClick={() => void choose({ type: "approveAll" })}>
+            {many
+              ? t("studioChat.plan.approveAll", { defaultValue: "Approve all" })
+              : t("studioChat.plan.approve", { defaultValue: "Approve" })}
+          </button>
+          <button type="button" className="secondary-button" disabled={sending} onClick={() => void choose({ type: "deny" })}>
+            {t("studioChat.plan.deny", { defaultValue: "Deny" })}
+          </button>
+          <button type="button" className="secondary-button" disabled={sending} onClick={() => void choose({ type: "edit" })}>
+            {t("studioChat.plan.edit", { defaultValue: "Edit by chat" })}
+          </button>
+        </div>
       ) : null}
       {statusText ? <p className="studio-plan-card__status" role="status">{statusText}</p> : null}
       {error ? <p className="studio-plan-card__error" role="alert">{error}</p> : null}

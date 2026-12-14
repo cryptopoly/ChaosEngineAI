@@ -21,6 +21,8 @@ import { number } from "../../utils";
 import { VariantPickerButton } from "./VariantPickerButton";
 import { KeepGoingEyebrow } from "./ChatKeepGoing";
 import { nudgeBody } from "./keepGoing";
+import { oldStudioThread, openAppTab } from "./studioChat";
+import { openProjectAt } from "../storyboard/projectRoute";
 import {
   hasDecodeSpeed,
   requestedCacheLabel,
@@ -121,6 +123,7 @@ export function ChatThread({
   onOpenModels,
 }: ChatThreadProps) {
   const { t, i18n } = useTranslation("chat");
+  const oldStudio = oldStudioThread(activeChat?.messages);
   return (
     <div
       className="message-list message-scroll"
@@ -140,6 +143,21 @@ export function ChatThread({
         }
       }}
     >
+      {oldStudio ? (
+        <div className="chat-studio-banner" role="note">
+          <p>
+            {t("studioChat.moved.text", {
+              defaultValue: "This chat used the Studio tools. They now work inside a project, where the project lead makes the film.",
+            })}
+          </p>
+          <button type="button" className="secondary-button"
+            onClick={() => { openProjectAt(oldStudio.projectId, "overview"); openAppTab("storyboard"); }}>
+            {oldStudio.projectId
+              ? t("studioChat.moved.openProject", { defaultValue: "Open its project" })
+              : t("studioChat.moved.openProjects", { defaultValue: "Open Projects" })}
+          </button>
+        </div>
+      ) : null}
       {activeChat?.messages.length ? (
         activeChat.messages.map((message, index) => {
           const isStreamingMessage = chatBusySessionId === activeChat?.id && index === activeChat.messages.length - 1 && !message.metrics;

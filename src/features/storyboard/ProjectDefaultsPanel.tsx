@@ -31,6 +31,8 @@ export interface ProjectDefaultsPanelProps {
   videoModels: ModelChoice[];
   /** Installed video models and the machine, for the fit hint per resolution. */
   videoFit?: VideoFitSource;
+  /** Fit marks from the lead's ready check (with the chat model unloaded), in place of the estimate. */
+  levels?: Partial<Record<string, "safe" | "tight" | "wontfit" | "unknown">>;
   /** Open while the project is new; collapsed once it has shots. */
   defaultOpen?: boolean;
   /** A new value opens the settings and moves the focus there (the header's format chips). */
@@ -103,7 +105,7 @@ function stillLabels(t: TFn, models: StoryboardStillModels | null, saved: string
   return { automaticLabel, hint };
 }
 
-export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, defaultOpen, openRequest }: ProjectDefaultsPanelProps) {
+export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, levels, defaultOpen, openRequest }: ProjectDefaultsPanelProps) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(Boolean(defaultOpen) || Boolean(openRequest));
   useEffect(() => {
@@ -127,7 +129,7 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
   return (
     <Disclosure
       id="story-settings"
-      title={t("overview.defaultsTitle", { defaultValue: "Project defaults" })}
+      title={t("overview.defaultsTitle", { defaultValue: "Film setup" })}
       open={open}
       onToggle={setOpen}
       summary={t("board.defaultsSummary", {
@@ -147,6 +149,7 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           fps={d.fps}
           disabled={busy}
           fit={fitContext(videoFit, d.videoModel)}
+          levels={levels}
           onAspect={(aspect) => void op("edit_project", formatPatch(d, { aspect }))}
           onResolution={(resolution) => void op("edit_project", formatPatch(d, { resolution }))}
           onFps={(fps) => void op("edit_project", { defaults: { fps } })}

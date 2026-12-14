@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getStoryboardProject, listStoryboardProjects } from "../../api";
+import { fetchLeadStatuses } from "../../api/storyboardLead";
 import type { StoryboardProject, StoryboardTimeline } from "../../types";
 import { mapWithLimit, projectRecency, sortByRecent } from "./storyboardLogic";
 
@@ -33,14 +34,18 @@ export interface ProjectCardData {
   seconds: number;
   /** The film has been exported since its last change (the guide's Export stage is done). */
   exported?: boolean;
+  /** What the project's lead is doing, when it has one that is not idle. */
+  lead?: LeadCardWord;
 }
+
+export type LeadCardWord = "working" | "needsYou" | "paused";
 
 /**
  * The one status word on a project's card (D0230). The project lead's status (working, paused, needs you) goes first
  * here once a project has a lead; until then a film is exported or made by hand.
  */
-export function cardStatus(card: Pick<ProjectCardData, "exported">): "exported" | "byHand" {
-  return card.exported ? "exported" : "byHand";
+export function cardStatus(card: Pick<ProjectCardData, "exported" | "lead">): LeadCardWord | "exported" | "byHand" {
+  return card.lead ?? (card.exported ? "exported" : "byHand");
 }
 
 export function useStoryboardProjects(enabled: boolean) {
@@ -52,7 +57,11 @@ export function useStoryboardProjects(enabled: boolean) {
   const refresh = useCallback(async () => {
     if (!loadedOnce.current) setLoading(true);
     try {
-      const rows = await listStoryboardProjects();
+      // The leads' words are read with the list; a failed read leaves the cards with their own words.
+      const [rows, leads] = await Promise.all([
+        listStoryboardProjects(),
+        fetchLeadStatuses().catch(() => ({}) as Record<string, LeadCardWord>),
+      ]);
       const loaded = await mapWithLimit(
         rows,
         PROJECT_READ_LIMIT,
@@ -91,7 +100,7 @@ export function useStoryboardProjects(enabled: boolean) {
           }
         },
       );
-      setCards(sortByRecent(loaded));
+      setCards(sortByRecent(loaded.map((card) => (card.lead === leads[card.id] ? card : { ...card, lead: leads[card.id] }))));
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

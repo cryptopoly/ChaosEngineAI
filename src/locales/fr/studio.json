@@ -2110,25 +2110,6 @@
         "label": "Plans",
         "value": "{n} plans"
       },
-      "direct": {
-        "add": "Nouveau plan après le plan {n} : {title}",
-        "addFirst": "Nouveau premier plan : {title}",
-        "apply": "{n, plural, one {Appliquer la modification} other {Appliquer # modifications}}",
-        "ask": "Direction pour tout le film",
-        "changesLabel": "Modifications proposées",
-        "changesTitle": "{n, plural, one {# modification proposée} other {# modifications proposées}}",
-        "clear": "Effacer",
-        "dismiss": "Ignorer",
-        "edit": "{shot} : nouveau {fields}",
-        "empty": "Essayez « faire ressentir le petit matin », « terminer sur l'enseigne » ou « couper à 30 secondes ».",
-        "log": "Discussion de direction",
-        "placeholder": "Dites au modèle ce qu'il faut modifier dans tout le film",
-        "remove": "Retirer {shot}",
-        "shotTitled": "Plan {n} ({title})",
-        "subtitle": "Parlez de tout le film. Le modèle peut modifier plusieurs plans à la fois ; vous les appliquez en une seule étape.",
-        "thinking": "Réflexion… {n} s",
-        "title": "Direction"
-      },
       "field": {
         "motion": "Mouvement",
         "motionOf": "Consigne de mouvement du plan {n}",
@@ -2226,6 +2207,9 @@
         "title": "Une règle empirique selon la durée : des plans de 4 à 5 s. Le modèle peut choisir autrement.",
         "useLength": "Utiliser {length}",
         "overCap": "Proposer écrit au plus {max} plans ; ajoutez le reste dans l'onglet Storyboard."
+      },
+      "direct": {
+        "shotTitled": "Plan {n} ({title})"
       }
     },
     "style": {
@@ -2551,7 +2535,10 @@
       "variant": null,
       "status": {
         "exported": null,
-        "byHand": null
+        "byHand": null,
+        "working": null,
+        "needsYou": null,
+        "paused": null
       }
     },
     "deleteBody": "{name} et toutes les prises, images fixes et sons de son dossier seront supprimés. Cette action est irréversible.",
@@ -3049,7 +3036,7 @@
   "overview": {
     "cast": "{n, plural, =0 {aucune distribution} one {# dans la distribution} other {# dans la distribution}}",
     "noSound": "pas encore de son",
-    "defaultsTitle": "Réglages du projet par défaut",
+    "defaultsTitle": null,
     "sheet": "Plans",
     "sound": "{n, plural, one {# clip sonore} other {# clips sonores}}",
     "staleBadge": "Périmé",
@@ -3596,5 +3583,124 @@
     "blank": null,
     "musicVideo": null,
     "betaNote": null
+  },
+  "lead": {
+    "card": {
+      "idle": null,
+      "open": null,
+      "ask": null,
+      "resting": null
+    },
+    "title": null,
+    "reply": {
+      "send": null,
+      "label": null,
+      "resting": null,
+      "answer": null,
+      "change": null,
+      "placeholder": null,
+      "pauses": null
+    },
+    "thread": {
+      "needsYou": null,
+      "steps": null,
+      "carried": null,
+      "you": null
+    },
+    "shots": {
+      "writing": null,
+      "intro": null,
+      "without": null
+    },
+    "idle": null,
+    "notes": {
+      "title": null,
+      "castWords": null,
+      "tries": null,
+      "failed": null
+    },
+    "paused": {
+      "restart": null,
+      "reason": null,
+      "carryStep": null,
+      "carryAuto": null,
+      "hours": null,
+      "fresh": null
+    },
+    "ready": {
+      "lead": {
+        "ok": null,
+        "anyway": null,
+        "noTools": null,
+        "notLoaded": null,
+        "none": null
+      },
+      "context": null,
+      "pictures": {
+        "keeps": null,
+        "words": null,
+        "missing": null,
+        "gone": null
+      },
+      "clips": {
+        "ok": null,
+        "tight": null,
+        "wontfit": null,
+        "missing": null,
+        "gone": null
+      },
+      "music": {
+        "ok": null,
+        "missing": null
+      },
+      "rest": null,
+      "fix": {
+        "loading": null,
+        "load": null,
+        "chatModels": null,
+        "anyway": null,
+        "imageModels": null,
+        "useSize": null,
+        "keepSize": null,
+        "videoModels": null,
+        "lookLabel": null
+      },
+      "level": {
+        "stop": null,
+        "warn": null
+      }
+    },
+    "setup": {
+      "brief": null,
+      "noBrief": null,
+      "size": null,
+      "sizeNote": null,
+      "before": null,
+      "checking": null,
+      "fixFirst": null,
+      "again": null,
+      "start": null,
+      "byHand": null
+    },
+    "status": {
+      "setup": null,
+      "approval": null,
+      "renderingEta": null,
+      "rendering": null,
+      "renderingPlain": null,
+      "resting": null,
+      "thinking": null,
+      "question": null,
+      "finished": null,
+      "paused": null,
+      "review": null,
+      "checkSetup": null,
+      "answer": null,
+      "carryOn": null,
+      "export": null,
+      "carrying": null,
+      "stop": null
+    },
+    "name": null
   }
 }

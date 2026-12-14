@@ -30,6 +30,8 @@ function planChat(ctx: AppTabContext) {
     chatModels: options.map((option) => ({ key: option.key, label: option.label, detail: option.detail })),
     preferredChatModel: ctx.activeThreadOption?.key ?? null,
     loadedChatModel: ctx.workspace.runtime.loadedModel?.name ?? null,
+    loadedSupportsTools: ctx.workspace.runtime.loadedModel?.capabilities?.supportsTools ?? null,
+    loadedContextTokens: ctx.workspace.runtime.loadedModel?.contextTokens ?? null,
     onLoadChatModel: async (key: string) => {
       const option = options.find((item) => item.key === key);
       if (!option) return;

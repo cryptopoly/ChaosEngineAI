@@ -31,9 +31,10 @@ export interface BoardTabProps {
   project: StoryboardProject;
   chat: PlanChatDeps;
   onTab: (tab: ProjectTabId) => void;
+  leadCard?: React.ReactNode;
 }
 
-export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
+export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProps) {
   const { t } = useTranslation("studio");
   const viewport = useRef<HTMLDivElement>(null);
   const positions = useBoardPositions(story, project);
@@ -124,7 +125,7 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
         )}
         <p className="muted-text board-tab__notice" role="status" aria-live="polite">{notice ?? ""}</p>
       </div>
-      <BoardSide story={story} project={project} selected={selection} chat={chat} onTab={onTab} onClearSelection={() => setSelected([])} />
+      <BoardSide story={story} project={project} selected={selection} chat={chat} onTab={onTab} onClearSelection={() => setSelected([])} leadCard={leadCard} />
       {viewing && viewable.some((c) => c.id === viewing) ? (
         <MediaViewer
           projectId={project.id}

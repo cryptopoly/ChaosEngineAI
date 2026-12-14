@@ -1,0 +1,236 @@
+/* The project lead (D0230): the lead column of the Overview, the status line and the small card on Plan and the Board. */
+.overview-tab--lead {
+  display: grid;
+  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+  gap: 20px;
+  align-items: start;
+}
+.overview-tab__film {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 1000px) {
+  .overview-tab--lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.lead-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.lead-panel__header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lead-panel__header h3,
+.lead-card__header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.lead-setup {
+  display: grid;
+  gap: 14px;
+}
+.lead-setup h4 {
+  margin: 0 0 6px;
+}
+.lead-setup__brief {
+  margin: 0;
+  white-space: pre-wrap;
+  max-height: 9em;
+  overflow: auto;
+}
+.lead-setup__actions,
+.lead-panel__carry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.lead-ready {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.lead-ready__row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: start;
+}
+.lead-ready__mark {
+  margin-top: 2px;
+}
+.lead-ready__mark--ok {
+  color: var(--success);
+}
+.lead-ready__mark--warn {
+  color: var(--warning);
+}
+.lead-ready__mark--stop {
+  color: var(--danger);
+}
+.lead-ready__mark--info {
+  opacity: 0.7;
+}
+.lead-ready__fix {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lead-ready__fix:empty {
+  display: none;
+}
+.lead-ready__pick select {
+  max-width: 100%;
+}
+.lead-thread {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  max-height: min(62vh, 720px);
+  overflow-y: auto;
+}
+.lead-thread__row {
+  min-width: 0;
+}
+.lead-thread__row .message-text,
+.lead-thread__row .markdown-content {
+  overflow-wrap: anywhere;
+}
+.lead-thread__row--owner {
+  justify-self: end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--panel-alt);
+}
+.lead-thread__row--owner .message-text {
+  margin: 2px 0 0;
+}
+.lead-thread__row--question {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+}
+.lead-thread__needs {
+  color: var(--accent);
+}
+.lead-thread__row--step summary,
+.lead-thread__steps summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
+.lead-thread__row--step {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+.lead-panel__paused,
+.lead-panel__notes {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-alt);
+}
+.lead-panel__paused p,
+.lead-panel__notes ul {
+  margin: 0;
+}
+.lead-panel__notes ul {
+  padding-left: 18px;
+}
+.lead-panel__hours input,
+.studio-plan-card__hours input {
+  width: 4.5em;
+  margin-left: 8px;
+}
+.studio-plan-card__hours,
+.studio-plan-card__carry-note {
+  display: block;
+  margin-top: 6px;
+}
+.lead-panel__reply,
+.lead-card__ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+.lead-panel__reply textarea {
+  width: 100%;
+  resize: vertical;
+}
+.lead-panel__send {
+  min-width: 44px;
+  min-height: 44px;
+}
+.lead-panel__hint {
+  margin: 0;
+  font-size: 0.82rem;
+}
+.lead-status__buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lead-status__grant {
+  opacity: 0.75;
+}
+.lead-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.lead-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lead-card__status,
+.lead-card__last {
+  margin: 0;
+}
+.lead-card__last {
+  opacity: 0.8;
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lead-card__ask input {
+  width: 100%;
+  min-width: 0;
+}
+.chat-studio-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-alt);
+}
+.chat-studio-banner p {
+  margin: 0;
+  flex: 1 1 240px;
+}

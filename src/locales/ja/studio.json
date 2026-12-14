@@ -2110,25 +2110,6 @@
         "label": "ショット",
         "value": "{n} ショット"
       },
-      "direct": {
-        "add": "ショット {n} の後に新しいショット: {title}",
-        "addFirst": "新しい最初のショット: {title}",
-        "apply": "{n, plural, other {# 件の変更を適用}}",
-        "ask": "作品全体への指示",
-        "changesLabel": "提案された変更",
-        "changesTitle": "{n, plural, other {# 件の変更を提案}}",
-        "clear": "クリア",
-        "dismiss": "閉じる",
-        "edit": "{shot}: 新しい {fields}",
-        "empty": "「朝の雰囲気にして」「店の看板で終わらせて」「30 秒に短くして」などと入力してみてください。",
-        "log": "指示のチャット",
-        "placeholder": "映画全体で変更したい点をモデルに伝えてください",
-        "remove": "{shot} を削除",
-        "shotTitled": "ショット {n}（{title}）",
-        "subtitle": "映画全体について話し合えます。モデルは複数のショットを一度に変更でき、まとめて適用できます。",
-        "thinking": "考え中… {n} 秒",
-        "title": "演出"
-      },
       "field": {
         "motion": "動き",
         "motionOf": "ショット {n} の動きのプロンプト",
@@ -2226,6 +2207,9 @@
         "title": "長さからの目安: 1 ショットは 4〜5 秒。モデルは異なる選択をする場合があります。",
         "useLength": "{length} を使う",
         "overCap": "提案は最大 {max} ショットまで書きます。残りはストーリーボードタブで追加してください。"
+      },
+      "direct": {
+        "shotTitled": "ショット {n}（{title}）"
       }
     },
     "style": {
@@ -2551,7 +2535,10 @@
       "variant": null,
       "status": {
         "exported": null,
-        "byHand": null
+        "byHand": null,
+        "working": null,
+        "needsYou": null,
+        "paused": null
       }
     },
     "deleteBody": "{name} と、そのフォルダ内のすべてのテイク、静止画、サウンドが削除されます。この操作は取り消せません。",
@@ -3049,7 +3036,7 @@
   "overview": {
     "cast": "{n, plural, =0 {キャストなし} other {キャスト # 件}}",
     "noSound": "まだ音声なし",
-    "defaultsTitle": "プロジェクトの既定値",
+    "defaultsTitle": null,
     "sheet": "ショット",
     "sound": "{n, plural, other {# 件の効果音クリップ}}",
     "staleBadge": "古い",
@@ -3596,5 +3583,124 @@
     "blank": null,
     "musicVideo": null,
     "betaNote": null
+  },
+  "lead": {
+    "card": {
+      "idle": null,
+      "open": null,
+      "ask": null,
+      "resting": null
+    },
+    "title": null,
+    "reply": {
+      "send": null,
+      "label": null,
+      "resting": null,
+      "answer": null,
+      "change": null,
+      "placeholder": null,
+      "pauses": null
+    },
+    "thread": {
+      "needsYou": null,
+      "steps": null,
+      "carried": null,
+      "you": null
+    },
+    "shots": {
+      "writing": null,
+      "intro": null,
+      "without": null
+    },
+    "idle": null,
+    "notes": {
+      "title": null,
+      "castWords": null,
+      "tries": null,
+      "failed": null
+    },
+    "paused": {
+      "restart": null,
+      "reason": null,
+      "carryStep": null,
+      "carryAuto": null,
+      "hours": null,
+      "fresh": null
+    },
+    "ready": {
+      "lead": {
+        "ok": null,
+        "anyway": null,
+        "noTools": null,
+        "notLoaded": null,
+        "none": null
+      },
+      "context": null,
+      "pictures": {
+        "keeps": null,
+        "words": null,
+        "missing": null,
+        "gone": null
+      },
+      "clips": {
+        "ok": null,
+        "tight": null,
+        "wontfit": null,
+        "missing": null,
+        "gone": null
+      },
+      "music": {
+        "ok": null,
+        "missing": null
+      },
+      "rest": null,
+      "fix": {
+        "loading": null,
+        "load": null,
+        "chatModels": null,
+        "anyway": null,
+        "imageModels": null,
+        "useSize": null,
+        "keepSize": null,
+        "videoModels": null,
+        "lookLabel": null
+      },
+      "level": {
+        "stop": null,
+        "warn": null
+      }
+    },
+    "setup": {
+      "brief": null,
+      "noBrief": null,
+      "size": null,
+      "sizeNote": null,
+      "before": null,
+      "checking": null,
+      "fixFirst": null,
+      "again": null,
+      "start": null,
+      "byHand": null
+    },
+    "status": {
+      "setup": null,
+      "approval": null,
+      "renderingEta": null,
+      "rendering": null,
+      "renderingPlain": null,
+      "resting": null,
+      "thinking": null,
+      "question": null,
+      "finished": null,
+      "paused": null,
+      "review": null,
+      "checkSetup": null,
+      "answer": null,
+      "carryOn": null,
+      "export": null,
+      "carrying": null,
+      "stop": null
+    },
+    "name": null
   }
 }

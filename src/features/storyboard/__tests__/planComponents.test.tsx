@@ -5,7 +5,6 @@ import type { StoryboardProject, StoryboardShot } from "../../../types";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { BrandKitPanel } from "../BrandKitPanel";
-import { PlanDirection } from "../PlanDirection";
 import { PlanModelBar } from "../PlanModelBar";
 import { PlanProposal } from "../PlanProposal";
 import { PlanShotRow } from "../PlanShotRow";
@@ -112,25 +111,20 @@ describe("Plan tab parts (S8)", () => {
     expect(html).toContain('aria-expanded="false"');
   });
 
-  it("shows the direction chat log and an empty hint", () => {
-    const empty = renderToStaticMarkup(<PlanDirection story={story(project())} project={project()} canAsk onModelMissing={noop} />);
-    expect(empty).toContain("make it feel like early morning");
-    const p = project({ planChat: [{ id: "m1", role: "user", text: "Warmer please", at: 1 }, { id: "m2", role: "assistant", text: "Warmer light in every shot.", at: 2 }] });
-    const html = renderToStaticMarkup(<PlanDirection story={story(p)} project={p} canAsk onModelMissing={noop} />);
-    expect(html).toContain("plan-chat__line--user");
-    expect(html).toContain("Warmer light in every shot.");
-    expect(html).toContain(">Clear<");
-  });
-
   it("renders the whole tab while the status loads", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
     const p = project({ plan: { brief: "A tea shop advert", filmSeconds: 60 }, shots: [shot("a", { title: "Steam" })] });
-    const html = renderToStaticMarkup(<PlanTab story={story(p)} project={p} imageGallery={[]} chat={{}} onTab={noop} />);
+    const html = renderToStaticMarkup(
+      <PlanTab story={story(p)} project={p} imageGallery={[]} chat={{}} onTab={noop} leadCard={<section className="lead-card">Project lead</section>} />,
+    );
     expect(html).toContain("Checking the chat model");
     expect(html).toContain("A tea shop advert");
     expect(html).toMatch(/aria-pressed="true"[^>]*>1 min</);
     expect(html).toContain("Propose new shots");
-    expect(html).toContain("Direction");
+    // D0230: one conversation per film. The Direction chat is gone; the small lead card is in its place.
+    expect(html).not.toContain("plan-chat__line");
+    expect(html).not.toContain(">Direction<");
+    expect(html).toContain("lead-card");
     expect(html).toContain("Make them in Storyboard");
   });
 });

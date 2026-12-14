@@ -65,5 +65,9 @@ describe("the status word on a project card (D0230)", () => {
     expect(cardStatus({})).toBe("byHand");
     expect(render({ exported: true })).toContain('<span class="project-card__status">Exported</span>');
     expect(render({})).toContain('<span class="project-card__status">By hand</span>');
+    // The lead's word goes first.
+    expect(render({ exported: true, lead: "working" })).toContain('<span class="project-card__status">Lead working</span>');
+    expect(render({ lead: "needsYou" })).toContain('<span class="project-card__status">Needs you</span>');
+    expect(render({ lead: "paused" })).toContain('<span class="project-card__status">Lead paused</span>');
   });
 });

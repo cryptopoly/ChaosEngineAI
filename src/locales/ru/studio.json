@@ -2110,25 +2110,6 @@
         "label": "Кадры",
         "value": "Кадров: {n}"
       },
-      "direct": {
-        "add": "Новый кадр после кадра {n}: {title}",
-        "addFirst": "Новый первый кадр: {title}",
-        "apply": "{n, plural, one {Применить изменение} few {Применить # изменения} many {Применить # изменений} other {Применить # изменения}}",
-        "ask": "Указание для всего фильма",
-        "changesLabel": "Предлагаемые изменения",
-        "changesTitle": "{n, plural, one {Предложено # изменение} few {Предложено # изменения} many {Предложено # изменений} other {Предложено # изменения}}",
-        "clear": "Очистить",
-        "dismiss": "Отклонить",
-        "edit": "{shot}: новое {fields}",
-        "empty": "Попробуйте «сделай, чтобы ощущалось как раннее утро», «заверши на вывеске магазина» или «сократи до 30 секунд».",
-        "log": "Чат указаний",
-        "placeholder": "Скажите модели, что изменить во всём фильме",
-        "remove": "Удалить {shot}",
-        "shotTitled": "Кадр {n} ({title})",
-        "subtitle": "Обсудите весь фильм. Модель может изменить сразу несколько кадров; вы применяете их одним действием.",
-        "thinking": "Думаю… {n} с",
-        "title": "Указания"
-      },
       "field": {
         "motion": "Движение",
         "motionOf": "Запрос на движение кадра {n}",
@@ -2226,6 +2207,9 @@
         "title": "Ориентир по длине: кадры по 4–5 с. Модель может выбрать иначе.",
         "useLength": "Использовать {length}",
         "overCap": "«Предложить» создаёт не более {max} кадров; остальные добавьте на вкладке «Раскадровка»."
+      },
+      "direct": {
+        "shotTitled": "Кадр {n} ({title})"
       }
     },
     "style": {
@@ -2551,7 +2535,10 @@
       "variant": null,
       "status": {
         "exported": null,
-        "byHand": null
+        "byHand": null,
+        "working": null,
+        "needsYou": null,
+        "paused": null
       }
     },
     "deleteBody": "{name} и все дубли, кадры-заставки и звуки в его папке будут удалены. Это нельзя отменить.",
@@ -3049,7 +3036,7 @@
   "overview": {
     "cast": "{n, plural, =0 {актёров нет} one {# актёр} few {# актёра} many {# актёров} other {# актёра}}",
     "noSound": "звука пока нет",
-    "defaultsTitle": "Параметры проекта по умолчанию",
+    "defaultsTitle": null,
     "sheet": "Планы",
     "sound": "{n, plural, one {# звуковой клип} few {# звуковых клипа} many {# звуковых клипов} other {# звукового клипа}}",
     "staleBadge": "Устарел",
@@ -3596,5 +3583,124 @@
     "blank": null,
     "musicVideo": null,
     "betaNote": null
+  },
+  "lead": {
+    "card": {
+      "idle": null,
+      "open": null,
+      "ask": null,
+      "resting": null
+    },
+    "title": null,
+    "reply": {
+      "send": null,
+      "label": null,
+      "resting": null,
+      "answer": null,
+      "change": null,
+      "placeholder": null,
+      "pauses": null
+    },
+    "thread": {
+      "needsYou": null,
+      "steps": null,
+      "carried": null,
+      "you": null
+    },
+    "shots": {
+      "writing": null,
+      "intro": null,
+      "without": null
+    },
+    "idle": null,
+    "notes": {
+      "title": null,
+      "castWords": null,
+      "tries": null,
+      "failed": null
+    },
+    "paused": {
+      "restart": null,
+      "reason": null,
+      "carryStep": null,
+      "carryAuto": null,
+      "hours": null,
+      "fresh": null
+    },
+    "ready": {
+      "lead": {
+        "ok": null,
+        "anyway": null,
+        "noTools": null,
+        "notLoaded": null,
+        "none": null
+      },
+      "context": null,
+      "pictures": {
+        "keeps": null,
+        "words": null,
+        "missing": null,
+        "gone": null
+      },
+      "clips": {
+        "ok": null,
+        "tight": null,
+        "wontfit": null,
+        "missing": null,
+        "gone": null
+      },
+      "music": {
+        "ok": null,
+        "missing": null
+      },
+      "rest": null,
+      "fix": {
+        "loading": null,
+        "load": null,
+        "chatModels": null,
+        "anyway": null,
+        "imageModels": null,
+        "useSize": null,
+        "keepSize": null,
+        "videoModels": null,
+        "lookLabel": null
+      },
+      "level": {
+        "stop": null,
+        "warn": null
+      }
+    },
+    "setup": {
+      "brief": null,
+      "noBrief": null,
+      "size": null,
+      "sizeNote": null,
+      "before": null,
+      "checking": null,
+      "fixFirst": null,
+      "again": null,
+      "start": null,
+      "byHand": null
+    },
+    "status": {
+      "setup": null,
+      "approval": null,
+      "renderingEta": null,
+      "rendering": null,
+      "renderingPlain": null,
+      "resting": null,
+      "thinking": null,
+      "question": null,
+      "finished": null,
+      "paused": null,
+      "review": null,
+      "checkSetup": null,
+      "answer": null,
+      "carryOn": null,
+      "export": null,
+      "carrying": null,
+      "stop": null
+    },
+    "name": null
   }
 }

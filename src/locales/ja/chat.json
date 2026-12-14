@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "設定",
-      "tooltip": "温度、サンプラー、KV キャッシュ、ツール、スタジオ、継続実行、プロンプト",
+      "tooltip": null,
       "changed": "{count, plural, other {# 件変更}}",
       "dialogLabel": "チャット設定",
       "temperature": "温度",
@@ -78,8 +78,7 @@
     "code": "コードを添付",
     "removeAttachment": "添付を削除",
     "imageTooLarge": "画像は 10MB 以下にしてください",
-    "unsupported": null,
-    "imageOrSong": null
+    "unsupported": null
   },
   "modelPicker": {
     "label": "モデル",
@@ -473,12 +472,6 @@
     "dismiss": "閉じる"
   },
   "studioChat": {
-    "switch": {
-      "label": "スタジオ",
-      "on": "スタジオ ON",
-      "onTooltip": "スタジオツールがオンです。モデルは画像、動画、音声、音楽を計画できます。計画を承認するまで何も生成されません。",
-      "offTooltip": "スタジオツール（画像、動画、音声、音楽、ストーリーボード）をこのモデルに提供します"
-    },
     "plan": {
       "title": "承認する計画",
       "subtitle": "承認するまで何も生成されません。この内容は今回のターンの項目のみが対象です。",
@@ -491,12 +484,10 @@
       "approved": "承認済み",
       "declined": "却下",
       "approveThis": "これを承認",
-      "alwaysAllow": "このチャットでは常に生成を許可",
       "qualityLabel": "品質",
       "tierDraft": "ドラフト",
       "tierStandard": "標準",
       "tierFinal": "最終",
-      "keepTier": "このチャットの残りで使用",
       "expertLabel": "上級者向け設定",
       "expertWidth": "幅",
       "expertHeight": "高さ",
@@ -534,7 +525,13 @@
       "shotClip": "クリップ: {time}",
       "unknownTime": "時間不明",
       "moreShots": "ほか {count} 件",
-      "total": "合計"
+      "total": "合計",
+      "leadSubtitle": null,
+      "approveStep": null,
+      "approveCarryOn": null,
+      "decline": null,
+      "carryHours": null,
+      "carryNote": null
     },
     "job": {
       "declined": "却下しました。何も生成されませんでした。",
@@ -570,14 +567,14 @@
       "film": "作品",
       "captions": "字幕"
     },
-    "auto": {
-      "label": "生成を自動承認",
-      "tooltip": "このチャットでの生成は計画カードなしで実行されます。{hours} 時間後、またはアプリの再起動時に終了します。",
-      "off": "オフにする"
-    },
     "detached": {
       "waiting": "この返信は、下の計画へのあなたの回答を待っています。",
       "running": "この返信はまだ作成中です。完了するとここに表示されます。"
+    },
+    "moved": {
+      "text": null,
+      "openProject": null,
+      "openProjects": null
     }
   },
   "skillsChat": {
@@ -606,41 +603,6 @@
     "dictate": "音声入力"
   },
   "keepGoing": {
-    "label": "自動継続",
-    "toggleTooltip": "作品が完成するか停止条件に該当するまで、アプリが各ターンの後に次の手順を送信します。",
-    "counter": "指示 {n} / {cap}",
-    "stopped": "自動継続が停止しました:",
-    "resume": "再開",
-    "dismiss": "このメモを非表示",
-    "stopButton": "停止",
-    "phase": {
-      "armed": "依頼内容を送信してください",
-      "turn": "モデルが作業中です",
-      "awaitingApproval": "承認を待っています",
-      "waitingJob": "ジョブの完了を待っています",
-      "nudging": "次の手順を送信中",
-      "gpuSwap": "生成の実行中、チャットモデルをアンロード中"
-    },
-    "grant": {
-      "legend": "この実行での生成はどのように承認しますか？",
-      "manual": "計画カードごとに自分で承認します（実行は承認を待ちます）",
-      "auto": "この実行の生成は自動的に承認します",
-      "hours": "最長この時間まで（上限 {max} 時間）",
-      "note": "自動承認は、実行が停止したとき、時間が切れたとき（実行は一時停止します）、またはアプリが再起動したときに終了します。",
-      "pick": "先に生成の承認方法を選択してください",
-      "manualChip": "計画ごとに承認",
-      "autoChip": "生成を自動承認",
-      "autoChipLeft": "生成を自動承認、残り {hours} 時間 {minutes} 分"
-    },
-    "panel": {
-      "title": "自動継続",
-      "resumeTitle": "自動継続を再開",
-      "hint": "各ターンの後、アプリはプロジェクトを読み取り、作品が完成するか停止条件に該当するまで次の手順を送信します。次のメッセージが依頼内容になります。",
-      "resumeHint": "次の手順は、依頼内容と保存済みのプロジェクトから再構築されます。生成の承認方法を改めて選択してください。",
-      "cap": "この回数の指示を送ったら停止",
-      "cancel": "キャンセル",
-      "start": "オンにする"
-    },
     "thread": {
       "label": "自動継続: アプリからのメッセージ",
       "labelCount": "自動継続: アプリからのメッセージ {n} / {cap}"
@@ -653,27 +615,20 @@
       "repeated_error": "同じエラーが3回発生しました: {detail}",
       "calls_unreadable": "モデルのツール呼び出しが3ターン続けて読み取れず、実行されませんでした: {detail}",
       "call_refused": "同じ呼び出しが3ターン続けて拒否され、何も変わりませんでした: {detail}",
-      "context_full": "チャットのコンテキストがほぼ上限です（{detail}）。続けるには新しいチャットを開始してください。プロジェクトは保存されています。",
+      "context_full": null,
       "plan_declined": "計画を却下しました。",
       "plan_edit": "計画の変更を依頼しました。",
       "plan_unanswered": "計画が未回答のまま待機したため、何も生成されませんでした。",
-      "approval_expired": "承認の期限が切れました。再開して改めて承認してください。",
+      "approval_expired": null,
       "user_stopped": "停止しました。",
       "user_message": "メッセージを送信しました。",
       "model_unavailable": "チャットモデルが読み込まれておらず、再読み込みもできませんでした: {detail}",
       "turn_failed": "チャットモデルが2回続けて失敗しました: {detail}",
       "app_restart": "実行中にアプリが再起動しました。",
-      "studio_off": "スタジオツールがオフになりました。",
       "gpu_reload_failed": "生成後にチャットモデルを再読み込みできませんでした: {detail}",
-      "job_stalled": "ジョブが {minutes} 分間進んでいません: {detail}"
-    },
-    "gpu": {
-      "label": "生成中に GPU メモリを解放",
-      "hint": "自動: 両方が収まらない場合にのみ、生成中にチャットモデルをアンロードし、その後再読み込みします。",
-      "auto": "自動",
-      "always": "常に",
-      "never": "しない"
-    },
-    "waitingOn": "{label} を待っています（{minutes} 分）"
+      "job_stalled": "ジョブが {minutes} 分間進んでいません: {detail}",
+      "asked_owner": null,
+      "needs_owner": null
+    }
   }
 }

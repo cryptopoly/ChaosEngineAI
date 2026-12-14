@@ -1,8 +1,8 @@
 /**
  * One open project (D-65): the header with the back link, the one navigation row (D0178, D0230: Overview, the Board,
  * the stages of the stage rail, the Editor; each stage opens its tab: Cast, Plan, Storyboard, Mixer or Export),
- * Project settings, Undo / Redo and the conflict chip, and the stage's one next step (audit
- * change 1). The shell owns the project state, so every tab works on this project only, and handles the offline,
+ * Project settings, Undo / Redo and the conflict chip, and one line under the row: the project lead's status with
+ * Stop while the lead is not idle, else the stage's one next step (audit change 1). The shell owns the project state, so every tab works on this project only, and handles the offline,
  * loading, not-found and error states once for all of them.
  */
 import { useEffect, useRef, useState } from "react";
@@ -19,6 +19,10 @@ import { navItemId, navItems, selectedNavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
 import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
+import { AskLeadCard } from "./lead/AskLeadCard";
+import { LeadStatusLine } from "./lead/LeadStatusLine";
+import { leadStatus } from "./lead/leadStatus";
+import { useLead } from "./lead/useLead";
 import { OverviewTab } from "./OverviewTab";
 import { PlanTab, type PlanChatDeps } from "./PlanTab";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
@@ -31,7 +35,7 @@ import { useStoryboardRender } from "./useStoryboardRender";
 import { UnsavedTextContext } from "./unsavedText";
 
 /** The app tabs a project can send the user to: model pages, Setup (in Settings) and Upscale. */
-export type ProjectAppTab = "image-models" | "video-models" | "video-upscale" | "settings";
+export type ProjectAppTab = "chat-models" | "image-models" | "video-models" | "video-upscale" | "settings";
 
 /** What the tabs need from the rest of the app. */
 export interface ProjectWorkspaceDeps {
@@ -94,6 +98,10 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   const [settingsRequest, setSettingsRequest] = useState(0);
   // One render tracker for the Mixer and Export tabs: the last export, a running render and its clock survive tab switches.
   const render = useStoryboardRender(projectId, backendOnline, () => void story.reload());
+  // The project lead (D0230): followed here, so its status line and Stop are on every tab.
+  const lead = useLead(projectId, backendOnline && !story.notFound, () => void story.reload());
+  const leadState = leadStatus(lead.lead, (project?.shots.length ?? 0) > 0);
+  const leadCard = <AskLeadCard lead={lead} status={leadState} onOpenLead={() => onTab("overview")} />;
   const loadedName = project?.name ?? null;
   useEffect(() => {
     if (loadedName) setProjectName(projectId, loadedName);
@@ -154,8 +162,8 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             <p>{story.error}</p>
           </div>
         ) : null}
-        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} /> : null}
-        {tab === "plan" ? <PlanTab story={story} project={project} imageGallery={deps.imageGallery} chat={deps.chat ?? {}} onTab={onTab} onOpenShot={openShot} /> : null}
+        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} lead={lead} leadStatus={leadState} /> : null}
+        {tab === "plan" ? <PlanTab story={story} project={project} imageGallery={deps.imageGallery} chat={deps.chat ?? {}} onTab={onTab} onOpenShot={openShot} leadCard={leadCard} /> : null}
         {tab === "cast" ? <CastTab story={story} project={project} imageGallery={deps.imageGallery} /> : null}
         {tab === "storyboard" ? (
           <StoryboardTab
@@ -175,7 +183,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
         {tab === "editor" ? (
           <EditorTab story={story} project={project} timeline={timeline} render={render} dataDirectory={deps.dataDirectory} onTab={onTab} />
         ) : null}
-        {tab === "freestyle" ? <BoardTab story={story} project={project} chat={deps.chat ?? {}} onTab={onTab} /> : null}
+        {tab === "freestyle" ? <BoardTab story={story} project={project} chat={deps.chat ?? {}} onTab={onTab} leadCard={leadCard} /> : null}
         {tab === "mixer" ? (
           <MixerTab story={story} project={project} timeline={timeline} dataDirectory={deps.dataDirectory} onOpenShot={openShot} render={render} quality={guide?.quality} />
         ) : null}
@@ -233,7 +241,14 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
                 />
               ) : null
             }
-            stagePanel={shown && project && guide ? <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab} /> : null}
+            stagePanel={
+              project && leadState.state !== "idle" && !editorProject ? (
+                <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} busy={lead.busy} onOverview={tab === "overview"}
+                  onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")} onExport={() => onTab("export")} />
+              ) : shown && project && guide ? (
+                <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab} />
+              ) : null
+            }
           />
           <div className="project-shell__panel" role="tabpanel" id={`project-panel-${tab}`} aria-labelledby={selected ? navItemId(selected) : undefined}>
             {body}

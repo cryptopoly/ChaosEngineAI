@@ -116,9 +116,6 @@ export interface ChatTabProps {
   onUnloadModel: () => void;
   enableTools: boolean;
   onToggleTools: (enabled: boolean) => void;
-  /** D-60: the Studio tools switch (studio tools + approve-the-plan in Chat). */
-  studioTools?: boolean;
-  onToggleStudioTools?: (enabled: boolean) => void;
   onCancelGeneration: () => void;
   /**
    * Phase 2.12: lifted to the parent so it survives across re-renders
@@ -200,8 +197,6 @@ export function ChatTab({
   onUnloadModel,
   enableTools,
   onToggleTools,
-  studioTools = false,
-  onToggleStudioTools,
   onCancelGeneration,
   oneTurnOverride,
   onOneTurnOverrideChange,
@@ -434,11 +429,6 @@ export function ChatTab({
           thinkingMode={thinkingMode}
           reasoningEffort={reasoningEffort}
           enableTools={enableTools}
-          studioTools={studioTools}
-          onToggleStudioTools={onToggleStudioTools}
-          ownStreaming={Boolean(activeChat) && chatBusySessionId === activeChat?.id && detachedTurn?.sessionId !== activeChat?.id}
-          onRefreshWorkspace={onRefreshWorkspace}
-          onCreateSession={onCreateSession}
           chatBusySessionId={chatBusySessionId}
           activeChat={activeChat}
           launchSettings={launchSettings}

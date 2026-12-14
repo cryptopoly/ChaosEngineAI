@@ -4,6 +4,8 @@ import type { StoryboardProject, StoryboardShot, StoryboardTimeline } from "../.
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
+import { leadStatus } from "../lead/leadStatus";
+import type { UseLeadResult } from "../lead/useLead";
 import { OverviewTab } from "../OverviewTab";
 import type { UseStoryboardResult } from "../useStoryboard";
 
@@ -25,7 +27,11 @@ const timeline = { shots: [], audio: [], total: 16, problems: [] } as unknown as
 function render(p: StoryboardProject) {
   const story = { batch: null, batchProgress: null, busy: false, op: vi.fn(), startBatch: vi.fn(), cancelBatch: vi.fn() } as unknown as UseStoryboardResult;
   const deps = { imageGallery: [], videoGallery: [], imageModels: [], videoModels: [] };
-  return renderToStaticMarkup(<OverviewTab story={story} project={p} timeline={timeline} deps={deps} onTab={vi.fn()} onOpenShot={vi.fn()} />);
+  const ok = async () => true;
+  const lead: UseLeadResult = { lead: null, messages: [], busy: false, error: null, start: ok, stop: ok, send: ok, grant: ok, fresh: ok, clearError: () => undefined };
+  return renderToStaticMarkup(
+    <OverviewTab story={story} project={p} timeline={timeline} deps={deps} onTab={vi.fn()} onOpenShot={vi.fn()} lead={lead} leadStatus={leadStatus(null, p.shots.length > 0)} />,
+  );
 }
 
 describe("Overview after the stage rail (audit change 1)", () => {
@@ -40,6 +46,13 @@ describe("Overview after the stage rail (audit change 1)", () => {
     const html = render(project);
     expect(html).toContain("4 shots");
     expect(html.match(/contact-sheet__item /g)).toHaveLength(4);
+  });
+
+  it("D0230: the lead column is on the left, the film and Film setup on the right", () => {
+    const html = render(project);
+    expect(html).toContain("overview-tab--lead");
+    expect(html.indexOf("lead-panel")).toBeLessThan(html.indexOf("overview-tab__film"));
+    expect(html).toContain("Film setup");
   });
 
   it("shows no shot sheet for an empty project", () => {

@@ -1,11 +1,15 @@
 /**
- * The Overview tab of a project (D-65): the shots at a glance, recent activity and the project settings (open
- * while the project is new, collapsed once it has shots). The next step and the order of the work are the stage
+ * The Overview tab of a project (D-65, D0230): the project lead on the left; on the right the shots at a glance,
+ * recent activity and Film setup (open while the project is new, collapsed once it has shots). The next step and the order of the work are the stage
  * rail's (audit change 1, `guide/StageRail.tsx`), which sits above every tab, so this tab no longer keeps its own
  * next-step card or checklist.
  */
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject, StoryboardQuality, StoryboardTimeline } from "../../types";
+import { LeadPanel } from "./lead/LeadPanel";
+import type { LeadStatus } from "./lead/leadStatus";
+import type { UseLeadResult } from "./lead/useLead";
+import { useLeadReady } from "./lead/useLeadReady";
 import { clipCount, recentActivity, stillOnlyCount, type ActivityLine } from "./overviewLogic";
 import { ProjectDefaultsPanel } from "./ProjectDefaultsPanel";
 import { ProjectImage } from "./ProjectMedia";
@@ -28,10 +32,18 @@ export interface OverviewTabProps {
   settingsRequest?: number;
   /** `guide.quality`, for the Draft tag in the film player. */
   quality?: StoryboardQuality | null;
+  /** The project lead (D0230): its column on the left, the film on the right. */
+  lead: UseLeadResult;
+  leadStatus: LeadStatus;
 }
 
-export function OverviewTab({ story, project, timeline, deps, render, onOpenShot, settingsRequest, quality }: OverviewTabProps) {
+export function OverviewTab({ story, project, timeline, deps, render, onTab, onOpenShot, settingsRequest, quality, lead, leadStatus }: OverviewTabProps) {
   const { t, i18n } = useTranslation("studio");
+  const d = project.defaults;
+  // The ready check is read again when the format, a model or the chat model changes.
+  const readyKey = `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}`;
+  const ready = useLeadReady(project.id, readyKey, true);
+  const levels = ready ? Object.fromEntries(Object.entries(ready.resolutions).map(([key, fit]) => [key, fit.level])) : undefined;
   const shots = project.shots;
   const activity = recentActivity(project);
   const activityText = (line: ActivityLine): string => {
@@ -50,7 +62,10 @@ export function OverviewTab({ story, project, timeline, deps, render, onOpenShot
   const cast = project.references.characters.length + project.references.places.length + (project.references.styles?.length ?? 0);
 
   return (
-    <div className="overview-tab">
+    <div className="overview-tab overview-tab--lead">
+      <LeadPanel project={project} story={story} lead={lead} status={leadStatus} ready={ready} chat={deps.chat ?? {}}
+        onTab={onTab} onOpenAppTab={deps.onOpenAppTab} />
+      <div className="overview-tab__film">
       {shots.length > 0 ? (
         <>
           <p className="overview-tab__progress">
@@ -125,9 +140,11 @@ export function OverviewTab({ story, project, timeline, deps, render, onOpenShot
         imageModels={deps.imageModels}
         videoModels={deps.videoModels}
         videoFit={deps.videoFit}
+        levels={levels}
         defaultOpen={shots.length === 0}
         openRequest={settingsRequest}
       />
+      </div>
     </div>
   );
 }

@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "設定",
-      "tooltip": "溫度、取樣器、KV 快取、工具、工作室、持續推進與提示詞",
+      "tooltip": null,
       "changed": "{count, plural, other {已變更 # 項}}",
       "dialogLabel": "聊天設定",
       "temperature": "溫度",
@@ -78,8 +78,7 @@
     "code": "附加程式碼",
     "removeAttachment": "移除附件",
     "imageTooLarge": "影像必須小於 10MB",
-    "unsupported": null,
-    "imageOrSong": null
+    "unsupported": null
   },
   "modelPicker": {
     "label": "模型",
@@ -473,12 +472,6 @@
     "dismiss": "關閉"
   },
   "studioChat": {
-    "switch": {
-      "label": "工作室",
-      "on": "工作室 開啟",
-      "onTooltip": "工作室工具已開啟:模型可規劃圖像、影片、語音和音樂。在您核准計畫前不會開始轉譯。",
-      "offTooltip": "向此模型提供工作室工具(圖像、影片、語音、音樂、分鏡)"
-    },
     "plan": {
       "title": "待核准的計畫",
       "subtitle": "在您核准前不會轉譯。這僅涵蓋本次回合中的這些項目。",
@@ -491,12 +484,10 @@
       "approved": "已核准",
       "declined": "已拒絕",
       "approveThis": "核准此項",
-      "alwaysAllow": "在此對話中一律允許轉譯",
       "qualityLabel": "品質",
       "tierDraft": "草稿",
       "tierStandard": "標準",
       "tierFinal": "最終輸出",
-      "keepTier": "在此聊天的其餘部分使用",
       "expertLabel": "進階設定",
       "expertWidth": "寬度",
       "expertHeight": "高度",
@@ -534,7 +525,13 @@
       "shotClip": "片段:{time}",
       "unknownTime": "時間未知",
       "moreShots": "另外 {count} 個鏡頭",
-      "total": "總計"
+      "total": "總計",
+      "leadSubtitle": null,
+      "approveStep": null,
+      "approveCarryOn": null,
+      "decline": null,
+      "carryHours": null,
+      "carryNote": null
     },
     "job": {
       "declined": "已拒絕。未產生任何內容。",
@@ -570,14 +567,14 @@
       "film": "電影",
       "captions": "字幕"
     },
-    "auto": {
-      "label": "轉譯自動核准",
-      "tooltip": "此對話中的轉譯將不顯示計畫卡即執行。此功能會在 {hours} 小時後或應用程式重新啟動時結束。",
-      "off": "關閉"
-    },
     "detached": {
       "waiting": "此回覆正等待您對下方計畫的回答。",
       "running": "此回覆仍在產生中。完成後會顯示於此。"
+    },
+    "moved": {
+      "text": null,
+      "openProject": null,
+      "openProjects": null
     }
   },
   "skillsChat": {
@@ -606,41 +603,6 @@
     "dictate": "語音輸入"
   },
   "keepGoing": {
-    "label": "持續進行",
-    "toggleTooltip": "每回合結束後,應用程式會送出下一步,直到影片完成或符合停止規則為止。",
-    "counter": "提醒 {n} / {cap}",
-    "stopped": "持續進行已停止:",
-    "resume": "繼續",
-    "dismiss": "隱藏此提示",
-    "stopButton": "停止",
-    "phase": {
-      "armed": "請送出您的簡報",
-      "turn": "模型處理中",
-      "awaitingApproval": "等待您的核准",
-      "waitingJob": "等待工作完成",
-      "nudging": "正在送出下一步",
-      "gpuSwap": "轉譯期間已卸載對話模型"
-    },
-    "grant": {
-      "legend": "本次執行如何核准轉譯?",
-      "manual": "我逐一核准每張計畫卡(執行會等待我)",
-      "auto": "本次執行自動核准轉譯",
-      "hours": "最多這些小時(上限 {max})",
-      "note": "自動核准會在執行停止、時數用盡(執行會暫停)或應用程式重新啟動時結束。",
-      "pick": "請先選擇轉譯的核准方式",
-      "manualChip": "您逐一核准計畫",
-      "autoChip": "轉譯自動核准",
-      "autoChipLeft": "轉譯自動核准,剩餘 {hours} 小時 {minutes} 分鐘"
-    },
-    "panel": {
-      "title": "持續進行",
-      "resumeTitle": "繼續持續進行",
-      "hint": "每回合結束後,應用程式會讀取專案並送出下一步,直到影片完成或符合停止規則為止。您的下一則訊息即為簡報。",
-      "resumeHint": "下一步會依您的簡報和已儲存的專案重新建立。請重新選擇轉譯的核准方式。",
-      "cap": "最多提醒這麼多次後停止",
-      "cancel": "取消",
-      "start": "開啟"
-    },
     "thread": {
       "label": "持續進行:應用程式訊息",
       "labelCount": "持續進行:應用程式訊息 {n} / {cap}"
@@ -653,27 +615,20 @@
       "repeated_error": "同一錯誤連續出現 3 次:{detail}",
       "calls_unreadable": "模型的工具呼叫連續 3 個回合無法讀取,因此未執行:{detail}",
       "call_refused": "同一呼叫連續 3 個回合被拒絕,因此沒有任何變更:{detail}",
-      "context_full": "對話內容幾乎已滿({detail})。請開始新對話以繼續;專案已儲存。",
+      "context_full": null,
       "plan_declined": "您拒絕了計畫。",
       "plan_edit": "您要求修改計畫。",
       "plan_unanswered": "計畫等待回覆逾時,因此未產生任何內容。",
-      "approval_expired": "核准已逾時。請繼續以重新核准。",
+      "approval_expired": null,
       "user_stopped": "您已停止。",
       "user_message": "您傳送了一則訊息。",
       "model_unavailable": "對話模型未載入,且無法再次載入:{detail}",
       "turn_failed": "對話模型連續兩次失敗:{detail}",
       "app_restart": "應用程式在執行期間重新啟動。",
-      "studio_off": "工作室工具已關閉。",
       "gpu_reload_failed": "轉譯後無法再次載入對話模型:{detail}",
-      "job_stalled": "某個工作已 {minutes} 分鐘沒有進展:{detail}"
-    },
-    "gpu": {
-      "label": "轉譯時釋放 GPU 記憶體",
-      "hint": "「自動」僅在兩者無法同時容納時,於轉譯期間卸載對話模型,之後再重新載入。",
-      "auto": "自動",
-      "always": "一律",
-      "never": "從不"
-    },
-    "waitingOn": "正在等待 {label}（{minutes} 分鐘）"
+      "job_stalled": "某個工作已 {minutes} 分鐘沒有進展:{detail}",
+      "asked_owner": null,
+      "needs_owner": null
+    }
   }
 }

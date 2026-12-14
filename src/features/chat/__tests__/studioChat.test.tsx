@@ -24,15 +24,10 @@ import {
   mediaKind,
   expertOverrides,
   planDecision,
-  readStudioAutoApprove,
-  readStudioToolsEnabled,
   studioJobId,
   submitPlanDecision,
   upsertPlan,
   upsertToolCall,
-  writeStudioAutoApprove,
-  writeStudioToolsEnabled,
-  AUTO_APPROVE_HOURS,
 } from "../studioChat";
 
 function plan(over: Partial<StudioPlan> = {}): StudioPlan {
@@ -85,7 +80,7 @@ function composer(over: Partial<ChatComposerProps> = {}) {
     availableCacheStrategies: [], showSlashMenu: false, slashMatches: [], slashIndex: 0, setSlashIndex: noop,
     onDraftMessageChange: noop, onPendingImagesChange: noop, onSendMessage: noop, onCancelGeneration: noop, onClearDraft: noop,
     onChatFileDrop: noop, onToggleTools: noop, onSetError: noop, onTemperatureOverrideChange: noop, onSamplerOverridesChange: noop,
-    runSlashCommand: noop, handleEffortOff: noop, handleEffortChange: noop, onToggleStudioTools: noop,
+    runSlashCommand: noop, handleEffortOff: noop, handleEffortChange: noop,
     ...over,
   } as unknown as ChatComposerProps;
   return renderToStaticMarkup(<ChatComposer {...props} />);
@@ -95,8 +90,8 @@ function composer(over: Partial<ChatComposerProps> = {}) {
 function settings(over: Partial<ChatComposerSettingsProps> = {}) {
   const noop = () => undefined;
   const props: ChatComposerSettingsProps = {
-    sessionId: undefined, disabled: false, showTools: true, enableTools: false, onToggleTools: noop, studioTools: false,
-    onToggleStudioTools: noop, defaultTemperature: 0.7, temperatureOverride: null, onTemperatureOverrideChange: noop,
+    sessionId: undefined, disabled: false, showTools: true, enableTools: false, onToggleTools: noop,
+    defaultTemperature: 0.7, temperatureOverride: null, onTemperatureOverrideChange: noop,
     samplerOverrides: {}, onSamplerOverridesChange: noop, kvStrategyOverride: null, onKvStrategyOverrideChange: noop,
     defaultCacheStrategy: "native", defaultCacheBits: 0, availableCacheStrategies: [], defaultOpen: true,
     ...over,
@@ -104,46 +99,47 @@ function settings(over: Partial<ChatComposerSettingsProps> = {}) {
   return renderToStaticMarkup(<ChatComposerSettings {...props} />);
 }
 
-describe("Studio switch in the composer's Settings", () => {
-  it("shows off by default and on when set", () => {
-    const off = settings();
-    expect(off).toContain('role="switch"');
-    expect(off).toContain('aria-checked="false"');
-    expect(off).toContain(">Studio<");
-    const on = settings({ studioTools: true });
-    expect(on).toContain('aria-checked="true"');
-    expect(on).toContain("Studio ON");
-  });
-
-  it("is hidden for a model without tool support", () => {
-    expect(settings({ showTools: false })).not.toContain('role="switch"');
+describe("Chat's Settings after the Studio tools moved to projects (D0230)", () => {
+  it("has no Studio switch and no Keep going, open or closed", () => {
+    for (const html of [settings(), settings({ enableTools: true }), composer()]) {
+      expect(html).not.toContain("Studio");
+      expect(html).not.toContain("Keep going");
+      expect(html).not.toContain("composer-studio-toggle");
+    }
+    expect(settings()).toContain(">Tools<");
   });
 
   it("is reached through one Settings button in the composer row, closed at first", () => {
     const html = composer();
     expect(html).toContain("chat-settings__button");
-    expect(html).not.toContain('role="switch"');
+    expect(html).not.toContain("chat-settings__popover");
     expect(html).not.toContain("chat-settings__changed");
+  });
+
+  it("the attach button takes pictures only", () => {
+    const html = composer();
+    expect(html).toContain("Attach image");
+    expect(html).not.toContain(".mp3");
   });
 });
 
 describe("the Settings button's changed count", () => {
   it("counts each value that differs from the default", () => {
     const base = {
-      enableTools: false, studioTools: false, skillsOn: false, temperatureOverride: null, samplerOverrides: {},
+      enableTools: false, skillsOn: false, temperatureOverride: null, samplerOverrides: {},
       kvStrategyOverride: null,
     };
     expect(chatSettingsChanged(base)).toBe(0);
     expect(chatSettingsChanged({
-      ...base, enableTools: true, studioTools: true, temperatureOverride: 0.2,
+      ...base, enableTools: true, temperatureOverride: 0.2,
       samplerOverrides: { topP: 0.9, topK: 40, jsonSchemaText: "  " },
       kvStrategyOverride: { strategy: "turboquant", bits: 3 },
-    })).toBe(6);
+    })).toBe(5);
   });
 
   it("shows on the button", () => {
-    expect(composer({ studioTools: true, temperatureOverride: 0.2 })).toContain("2 changed");
-    expect(settings({ studioTools: true, defaultOpen: false })).toContain("1 changed");
+    expect(composer({ enableTools: true, temperatureOverride: 0.2 })).toContain("2 changed");
+    expect(settings({ enableTools: true, defaultOpen: false })).toContain("1 changed");
   });
 
   it("holds Temperature, Samplers and KV cache as closed groups", () => {
@@ -154,58 +150,19 @@ describe("the Settings button's changed count", () => {
   });
 });
 
-describe("Studio switch storage", () => {
-  it("is off by default and remembered when turned on", () => {
-    expect(readStudioToolsEnabled()).toBe(false);
-    writeStudioToolsEnabled(true);
-    expect(readStudioToolsEnabled()).toBe(true);
-    writeStudioToolsEnabled(false);
-    expect(readStudioToolsEnabled()).toBe(false);
-  });
-
-  it("does not break when storage is blocked", () => {
-    vi.stubGlobal("window", {});
-    expect(readStudioToolsEnabled()).toBe(false);
-    expect(() => writeStudioToolsEnabled(true)).not.toThrow();
-  });
-});
-
 describe("plan decisions", () => {
   it("approve all, approve this, deny and edit build the right bodies", () => {
-    expect(planDecision(plan(), { type: "approveAll" }, false)).toEqual({ decisions: { c1: "approve", c2: "approve" }, edit: false, alwaysAllow: false });
-    expect(planDecision(plan(), { type: "approveOne", callId: "c2" }, false).decisions).toEqual({ c1: "deny", c2: "approve" });
-    expect(planDecision(plan(), { type: "deny" }, true)).toEqual({ decisions: { c1: "deny", c2: "deny" }, edit: false, alwaysAllow: false });
-    expect(planDecision(plan(), { type: "edit" }, false)).toEqual({ decisions: { c1: "deny", c2: "deny" }, edit: true, alwaysAllow: false });
+    expect(planDecision(plan(), { type: "approveAll" })).toEqual({ decisions: { c1: "approve", c2: "approve" }, edit: false });
+    expect(planDecision(plan(), { type: "approveOne", callId: "c2" }).decisions).toEqual({ c1: "deny", c2: "approve" });
+    expect(planDecision(plan(), { type: "deny" })).toEqual({ decisions: { c1: "deny", c2: "deny" }, edit: false });
+    expect(planDecision(plan(), { type: "edit" })).toEqual({ decisions: { c1: "deny", c2: "deny" }, edit: true });
   });
 
-  it("approve sends the click and remembers Always allow for this chat only", async () => {
-    await submitPlanDecision(plan(), { type: "approveAll" }, true, "s1");
-    expect(decideStudioPlan).toHaveBeenCalledWith("plan-1", { decisions: { c1: "approve", c2: "approve" }, edit: false, alwaysAllow: true });
-    expect(readStudioAutoApprove("s1")).toBe(true);
-    expect(readStudioAutoApprove("s2")).toBe(false);
-  });
-
-  it("Always allow expires after the set hours and when the Studio switch goes off", () => {
-    const start = 1_000_000;
-    writeStudioAutoApprove("s1", true, start);
-    expect(readStudioAutoApprove("s1", start + 60_000)).toBe(true);
-    expect(readStudioAutoApprove("s1", start + (AUTO_APPROVE_HOURS * 3600_000) + 1)).toBe(false);
-    expect(readStudioAutoApprove("s1", start + 60_000)).toBe(false);  // the expired entry was removed
-    writeStudioAutoApprove("s1", true);
-    writeStudioAutoApprove("s2", true);
-    writeStudioToolsEnabled(false);
-    expect(readStudioAutoApprove("s1")).toBe(false);
-    expect(readStudioAutoApprove("s2")).toBe(false);
-    writeStudioAutoApprove("s3", true);
-    writeStudioAutoApprove("s3", false);
-    expect(readStudioAutoApprove("s3")).toBe(false);
-  });
-
-  it("deny never turns Always allow on, and a failed send is reported", async () => {
-    await submitPlanDecision(plan(), { type: "deny" }, true, "s1");
-    expect(readStudioAutoApprove("s1")).toBe(false);
+  it("approve sends the click, never an always-allow, and a failed send is reported", async () => {
+    await submitPlanDecision(plan(), { type: "approveAll" });
+    expect(decideStudioPlan).toHaveBeenCalledWith("plan-1", { decisions: { c1: "approve", c2: "approve" }, edit: false });
     decideStudioPlan.mockRejectedValueOnce(new Error("This plan is no longer waiting"));
-    await expect(submitPlanDecision(plan(), { type: "approveAll" }, false, "s1")).rejects.toThrow("no longer waiting");
+    await expect(submitPlanDecision(plan(), { type: "approveAll" })).rejects.toThrow("no longer waiting");
   });
 
   it("upserts plans and tool calls by id", () => {
@@ -229,10 +186,10 @@ describe("quality tiers on the plan card (FU-241)", () => {
       tier: "standard", tierOptions: options, qualityNotes: ["Standard quality: size 1280x720 brought to 768x512."] }],
   });
 
-  it("shows three tier buttons with size and time, the chosen one marked, and the keep box", () => {
+  it("shows three tier buttons with size and time and the chosen one marked", () => {
     const html = renderToStaticMarkup(<StudioPlanCard plan={clip} sessionId="s1" />);
     expect(html).toContain('role="radiogroup"');
-    for (const text of ["Draft", "Standard", "Final", "384x256 · 12 s", "1152x768 · 3 min", "Use for the rest of this chat"]) {
+    for (const text of ["Draft", "Standard", "Final", "384x256 · 12 s", "1152x768 · 3 min"]) {
       expect(html).toContain(text);
     }
     expect(html).toMatch(/aria-checked="true"[^>]*>\s*<strong>Standard/);
@@ -250,24 +207,23 @@ describe("quality tiers on the plan card (FU-241)", () => {
     expect(expertOverrides({ width: "1280", height: "704", steps: " ", seed: "7", model: "m1" }))
       .toEqual({ width: 1280, height: 704, seed: 7, model: "m1" });
     const two = plan({ items: [clip.items[0], { ...clip.items[0], callId: "c2" }] });
-    const body = planDecision(two, { type: "approveOne", callId: "c1" }, false, undefined,
+    const body = planDecision(two, { type: "approveOne", callId: "c1" }, undefined,
       { c1: { width: 1280, height: 704 }, c2: { width: 64, height: 64 } });
     expect(body.overrides).toEqual({ c1: { width: 1280, height: 704 } });
-    expect(planDecision(two, { type: "edit" }, false, undefined, { c1: { width: 1 } }).overrides).toBeUndefined();
+    expect(planDecision(two, { type: "edit" }, undefined, { c1: { width: 1 } }).overrides).toBeUndefined();
   });
 
   it("has no tier row for a plan without single renders", () => {
     const html = renderToStaticMarkup(<StudioPlanCard plan={plan()} sessionId="s1" />);
     expect(html).not.toContain("radiogroup");
-    expect(html).not.toContain("Use for the rest of this chat");
   });
 
   it("the decision carries the tier and keep, only when something is approved", () => {
-    expect(planDecision(clip, { type: "approveAll" }, false, { tier: "draft", keep: true }))
-      .toEqual({ decisions: { c1: "approve" }, edit: false, alwaysAllow: false, tier: "draft", keepTier: true });
-    expect(planDecision(clip, { type: "approveAll" }, false, { tier: "final", keep: false }).keepTier).toBeUndefined();
-    expect(planDecision(clip, { type: "deny" }, false, { tier: "draft", keep: true }).tier).toBeUndefined();
-    expect(planDecision(clip, { type: "edit" }, false, { tier: "draft", keep: true }).tier).toBeUndefined();
+    expect(planDecision(clip, { type: "approveAll" }, { tier: "draft", keep: true }))
+      .toEqual({ decisions: { c1: "approve" }, edit: false, tier: "draft", keepTier: true });
+    expect(planDecision(clip, { type: "approveAll" }, { tier: "final", keep: false }).keepTier).toBeUndefined();
+    expect(planDecision(clip, { type: "deny" }, { tier: "draft", keep: true }).tier).toBeUndefined();
+    expect(planDecision(clip, { type: "edit" }, { tier: "draft", keep: true }).tier).toBeUndefined();
   });
 });
 
@@ -280,10 +236,10 @@ describe("plan card states", () => {
     expect(html).toContain("about 40 s");
     expect(html).toContain("about 12 GB");
     expect(html).toContain("Qwen3.8-27B stays loaded: about 30 GB free.");
-    for (const label of ["Approve all", "Approve this", "Deny", "Edit by chat", "Always allow renders in this chat"]) {
+    for (const label of ["Approve all", "Approve this", "Deny", "Edit by chat"]) {
       expect(html).toContain(label);
     }
-    expect(html).not.toContain("checked");
+    expect(html).not.toContain("Always allow");
   });
 
   it("each Approve this has its own accessible name", () => {
@@ -386,12 +342,15 @@ describe("job cards", () => {
     expect(html).toContain('role="progressbar"');
   });
 
-  it("composer shows the auto-approve chip with Turn off only while it is on", () => {
-    expect(composer({ studioTools: true, activeChat: { id: "s9" } as never })).not.toContain("Renders auto-approved");
-    writeStudioAutoApprove("s9", true);
-    const html = composer({ studioTools: true, activeChat: { id: "s9" } as never });
-    expect(html).toContain("Renders auto-approved");
-    expect(html).toContain("Turn off");
+  it("D0230: a lead's card offers this step, carrying on for some hours, or declining, and nothing else", () => {
+    const clip = plan({ items: [{ ...plan().items[0], tool: "generate_video", kind: "video", tier: "standard",
+      tierOptions: { draft: { size: "384x256", estimatedSeconds: 12 }, standard: { size: "768x512", estimatedSeconds: 55 }, final: { size: "1152x768", estimatedSeconds: 179 } } }] });
+    const html = renderToStaticMarkup(<StudioPlanCard plan={clip} lead={{ onCarryOn: () => undefined }} />);
+    for (const label of ["Approve this step", "Approve and carry on without asking", "Decline", "Carry on for up to this many hours"]) {
+      expect(html).toContain(label);
+    }
+    for (const gone of ["Edit by chat", "Expert settings", "radiogroup", "Always allow", "Approve all"]) expect(html).not.toContain(gone);
+    expect(html).toContain('value="6"');
   });
 
   it("media kind, library tab, percent, finished", () => {

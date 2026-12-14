@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "Ajustes",
-      "tooltip": "Temperatura, samplers, caché KV, herramientas, Studio, Keep going y prompts",
+      "tooltip": null,
       "changed": "{count, plural, one {# cambiado} other {# cambiados}}",
       "dialogLabel": "Ajustes del chat",
       "temperature": "Temperatura",
@@ -78,8 +78,7 @@
     "code": "Adjuntar código",
     "removeAttachment": "Quitar adjunto",
     "imageTooLarge": "La imagen debe pesar menos de 10MB",
-    "unsupported": null,
-    "imageOrSong": null
+    "unsupported": null
   },
   "modelPicker": {
     "label": "Modelo",
@@ -473,12 +472,6 @@
     "dismiss": "Cerrar"
   },
   "studioChat": {
-    "switch": {
-      "label": "Estudio",
-      "on": "Estudio ON",
-      "onTooltip": "Herramientas de estudio activadas: el modelo puede planificar imágenes, video, voz y música. No se genera nada hasta que apruebes el plan.",
-      "offTooltip": "Ofrecer las herramientas de estudio (imágenes, video, voz, música, Tablero) a este modelo"
-    },
     "plan": {
       "title": "Plan para aprobar",
       "subtitle": "No se genera nada hasta que lo apruebes. Esto cubre estos elementos solo en este turno.",
@@ -491,12 +484,10 @@
       "approved": "Aprobado",
       "declined": "Rechazado",
       "approveThis": "Aprobar este",
-      "alwaysAllow": "Permitir siempre las generaciones en este chat",
       "qualityLabel": "Calidad",
       "tierDraft": "Borrador",
       "tierStandard": "Estándar",
       "tierFinal": "Final",
-      "keepTier": "Usar durante el resto de este chat",
       "expertLabel": "Ajustes avanzados",
       "expertWidth": "Ancho",
       "expertHeight": "Alto",
@@ -534,7 +525,13 @@
       "shotClip": "clip: {time}",
       "unknownTime": "tiempo desconocido",
       "moreShots": "y {count} más",
-      "total": "Total"
+      "total": "Total",
+      "leadSubtitle": null,
+      "approveStep": null,
+      "approveCarryOn": null,
+      "decline": null,
+      "carryHours": null,
+      "carryNote": null
     },
     "job": {
       "declined": "Rechazado. No se generó nada.",
@@ -570,14 +567,14 @@
       "film": "Película",
       "captions": "Subtítulos"
     },
-    "auto": {
-      "label": "Generaciones aprobadas automáticamente",
-      "tooltip": "Las generaciones de este chat se hacen sin tarjeta de plan. Termina tras {hours} horas o al reiniciar la app.",
-      "off": "Desactivar"
-    },
     "detached": {
       "waiting": "Esta respuesta espera tu respuesta al plan de abajo.",
       "running": "Esta respuesta aún se está generando. Aparecerá aquí cuando termine."
+    },
+    "moved": {
+      "text": null,
+      "openProject": null,
+      "openProjects": null
     }
   },
   "skillsChat": {
@@ -606,41 +603,6 @@
     "dictate": "Dictar"
   },
   "keepGoing": {
-    "label": "Seguir avanzando",
-    "toggleTooltip": "Tras cada turno, la app envía el siguiente paso hasta que la película esté terminada o se cumpla una regla de parada.",
-    "counter": "impulso {n} de {cap}",
-    "stopped": "Seguir avanzando se detuvo:",
-    "resume": "Reanudar",
-    "dismiss": "Ocultar esta nota",
-    "stopButton": "Detener",
-    "phase": {
-      "armed": "envía tu encargo",
-      "turn": "el modelo está trabajando",
-      "awaitingApproval": "esperando tu aprobación",
-      "waitingJob": "esperando a que termine un trabajo",
-      "nudging": "enviando el siguiente paso",
-      "gpuSwap": "modelo de chat descargado mientras se genera"
-    },
-    "grant": {
-      "legend": "¿Cómo se aprueban las generaciones en este proceso?",
-      "manual": "Apruebo cada tarjeta de plan (el proceso espera por mí)",
-      "auto": "Aprobar las generaciones automáticamente en este proceso",
-      "hours": "durante hasta este número de horas (como máximo {max})",
-      "note": "La aprobación automática termina cuando se detiene el proceso, cuando se agotan las horas (el proceso entonces se pausa) o al reiniciar la app.",
-      "pick": "Elige primero cómo se aprueban las generaciones",
-      "manualChip": "tú apruebas cada plan",
-      "autoChip": "generaciones aprobadas automáticamente",
-      "autoChipLeft": "generaciones aprobadas automáticamente, quedan {hours} h {minutes} min"
-    },
-    "panel": {
-      "title": "Seguir avanzando",
-      "resumeTitle": "Reanudar Seguir avanzando",
-      "hint": "Tras cada turno, la app lee el proyecto y envía el siguiente paso, hasta que la película esté terminada o se cumpla una regla de parada. Tu siguiente mensaje es el encargo.",
-      "resumeHint": "El siguiente paso se reconstruye a partir de tu encargo y del proyecto guardado. Elige de nuevo cómo se aprueban las generaciones.",
-      "cap": "Parar tras como máximo este número de impulsos",
-      "cancel": "Cancelar",
-      "start": "Activar"
-    },
     "thread": {
       "label": "Seguir avanzando: mensaje de la app",
       "labelCount": "Seguir avanzando: mensaje de la app {n} de {cap}"
@@ -653,27 +615,20 @@
       "repeated_error": "el mismo error volvió 3 veces: {detail}",
       "calls_unreadable": "las llamadas a herramientas del modelo no se pudieron leer 3 turnos seguidos, así que nunca se ejecutaron: {detail}",
       "call_refused": "la misma llamada fue rechazada 3 turnos seguidos, así que nada cambió: {detail}",
-      "context_full": "el chat casi no tiene contexto ({detail}). Empieza un chat nuevo para seguir; el proyecto está guardado.",
+      "context_full": null,
       "plan_declined": "rechazaste el plan.",
       "plan_edit": "pediste cambiar el plan.",
       "plan_unanswered": "un plan esperó sin respuesta, así que no se generó nada.",
-      "approval_expired": "la aprobación caducó. Reanuda para aprobar de nuevo.",
+      "approval_expired": null,
       "user_stopped": "lo detuviste.",
       "user_message": "enviaste un mensaje.",
       "model_unavailable": "el modelo de chat no está cargado y no se pudo volver a cargar: {detail}",
       "turn_failed": "el modelo de chat falló dos veces seguidas: {detail}",
       "app_restart": "la app se reinició mientras se ejecutaba.",
-      "studio_off": "Las herramientas de estudio se desactivaron.",
       "gpu_reload_failed": "el modelo de chat no se pudo volver a cargar tras una generación: {detail}",
-      "job_stalled": "un trabajo no ha avanzado en {minutes} minutos: {detail}"
-    },
-    "gpu": {
-      "label": "Liberar memoria de GPU al generar",
-      "hint": "Auto descarga el modelo de chat durante una generación solo cuando ambos no caben, y luego lo vuelve a cargar.",
-      "auto": "Auto",
-      "always": "Siempre",
-      "never": "Nunca"
-    },
-    "waitingOn": "esperando {label} ({minutes} min)"
+      "job_stalled": "un trabajo no ha avanzado en {minutes} minutos: {detail}",
+      "asked_owner": null,
+      "needs_owner": null
+    }
   }
 }

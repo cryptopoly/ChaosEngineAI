@@ -2110,25 +2110,6 @@
         "label": "鏡頭數",
         "value": "{n} 個鏡頭"
       },
-      "direct": {
-        "add": "在第 {n} 個鏡頭之後新增:{title}",
-        "addFirst": "新增為第一個鏡頭:{title}",
-        "apply": "{n, plural, one {套用此變更} other {套用 # 項變更}}",
-        "ask": "整部影片的指導",
-        "changesLabel": "建議的變更",
-        "changesTitle": "{n, plural, one {# 項建議變更} other {# 項建議變更}}",
-        "clear": "清除",
-        "dismiss": "關閉",
-        "edit": "{shot}:新的 {fields}",
-        "empty": "可以試試「讓它有清晨的感覺」、「以店招結尾」或「剪短為 30 秒」。",
-        "log": "指導對話",
-        "placeholder": "告訴模型要在整部影片中修改什麼",
-        "remove": "移除{shot}",
-        "shotTitled": "鏡頭 {n}({title})",
-        "subtitle": "針對整部影片說明。模型可一次修改多個鏡頭;您只需一步即可全部套用。",
-        "thinking": "思考中… {n} 秒",
-        "title": "指導"
-      },
       "field": {
         "motion": "動態",
         "motionOf": "鏡頭 {n} 的動態提示詞",
@@ -2226,6 +2207,9 @@
         "title": "依長度的經驗法則:每個鏡頭 4 至 5 秒。模型的選擇可能不同。",
         "useLength": "使用 {length}",
         "overCap": "「提出鏡頭」最多撰寫 {max} 個鏡頭;其餘請在分鏡頁籤中新增。"
+      },
+      "direct": {
+        "shotTitled": "鏡頭 {n}({title})"
       }
     },
     "style": {
@@ -2551,7 +2535,10 @@
       "variant": null,
       "status": {
         "exported": null,
-        "byHand": null
+        "byHand": null,
+        "working": null,
+        "needsYou": null,
+        "paused": null
       }
     },
     "deleteBody": "{name} 以及其資料夾中的所有版本、靜態圖和聲音都將被刪除。此操作無法復原。",
@@ -3049,7 +3036,7 @@
   "overview": {
     "cast": "{n, plural, =0 {沒有角色} other {角色 # 個}}",
     "noSound": "還沒有聲音",
-    "defaultsTitle": "專案預設值",
+    "defaultsTitle": null,
     "sheet": "鏡頭",
     "sound": "{n, plural, one {# 個音效片段} other {# 個音效片段}}",
     "staleBadge": "已過時",
@@ -3596,5 +3583,124 @@
     "blank": null,
     "musicVideo": null,
     "betaNote": null
+  },
+  "lead": {
+    "card": {
+      "idle": null,
+      "open": null,
+      "ask": null,
+      "resting": null
+    },
+    "title": null,
+    "reply": {
+      "send": null,
+      "label": null,
+      "resting": null,
+      "answer": null,
+      "change": null,
+      "placeholder": null,
+      "pauses": null
+    },
+    "thread": {
+      "needsYou": null,
+      "steps": null,
+      "carried": null,
+      "you": null
+    },
+    "shots": {
+      "writing": null,
+      "intro": null,
+      "without": null
+    },
+    "idle": null,
+    "notes": {
+      "title": null,
+      "castWords": null,
+      "tries": null,
+      "failed": null
+    },
+    "paused": {
+      "restart": null,
+      "reason": null,
+      "carryStep": null,
+      "carryAuto": null,
+      "hours": null,
+      "fresh": null
+    },
+    "ready": {
+      "lead": {
+        "ok": null,
+        "anyway": null,
+        "noTools": null,
+        "notLoaded": null,
+        "none": null
+      },
+      "context": null,
+      "pictures": {
+        "keeps": null,
+        "words": null,
+        "missing": null,
+        "gone": null
+      },
+      "clips": {
+        "ok": null,
+        "tight": null,
+        "wontfit": null,
+        "missing": null,
+        "gone": null
+      },
+      "music": {
+        "ok": null,
+        "missing": null
+      },
+      "rest": null,
+      "fix": {
+        "loading": null,
+        "load": null,
+        "chatModels": null,
+        "anyway": null,
+        "imageModels": null,
+        "useSize": null,
+        "keepSize": null,
+        "videoModels": null,
+        "lookLabel": null
+      },
+      "level": {
+        "stop": null,
+        "warn": null
+      }
+    },
+    "setup": {
+      "brief": null,
+      "noBrief": null,
+      "size": null,
+      "sizeNote": null,
+      "before": null,
+      "checking": null,
+      "fixFirst": null,
+      "again": null,
+      "start": null,
+      "byHand": null
+    },
+    "status": {
+      "setup": null,
+      "approval": null,
+      "renderingEta": null,
+      "rendering": null,
+      "renderingPlain": null,
+      "resting": null,
+      "thinking": null,
+      "question": null,
+      "finished": null,
+      "paused": null,
+      "review": null,
+      "checkSetup": null,
+      "answer": null,
+      "carryOn": null,
+      "export": null,
+      "carrying": null,
+      "stop": null
+    },
+    "name": null
   }
 }

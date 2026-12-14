@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "Configurações",
-      "tooltip": "Temperatura, samplers, cache KV, ferramentas, Studio, Keep going e prompts",
+      "tooltip": null,
       "changed": "{count, plural, one {# alterado} other {# alterados}}",
       "dialogLabel": "Configurações do chat",
       "temperature": "Temperatura",
@@ -78,8 +78,7 @@
     "code": "Anexar código",
     "removeAttachment": "Remover anexo",
     "imageTooLarge": "A imagem deve ter menos de 10MB",
-    "unsupported": null,
-    "imageOrSong": null
+    "unsupported": null
   },
   "modelPicker": {
     "label": "Modelo",
@@ -473,12 +472,6 @@
     "dismiss": "Fechar"
   },
   "studioChat": {
-    "switch": {
-      "label": "Estúdio",
-      "on": "Estúdio ON",
-      "onTooltip": "Ferramentas do Estúdio ativas: o modelo pode planejar imagens, vídeo, fala e música. Nada é renderizado até você aprovar o plano.",
-      "offTooltip": "Oferecer as ferramentas do Estúdio (imagens, vídeo, fala, música, Storyboard) a este modelo"
-    },
     "plan": {
       "title": "Plano para aprovar",
       "subtitle": "Nada é renderizado até você aprovar. Isto vale apenas para estes itens, apenas neste turno.",
@@ -491,12 +484,10 @@
       "approved": "Aprovado",
       "declined": "Recusado",
       "approveThis": "Aprovar este",
-      "alwaysAllow": "Sempre permitir renderizações neste chat",
       "qualityLabel": "Qualidade",
       "tierDraft": "Rascunho",
       "tierStandard": "Padrão",
       "tierFinal": "Final",
-      "keepTier": "Usar no restante deste chat",
       "expertLabel": "Configurações avançadas",
       "expertWidth": "Largura",
       "expertHeight": "Altura",
@@ -534,7 +525,13 @@
       "shotClip": "clipe: {time}",
       "unknownTime": "tempo desconhecido",
       "moreShots": "e mais {count}",
-      "total": "Total"
+      "total": "Total",
+      "leadSubtitle": null,
+      "approveStep": null,
+      "approveCarryOn": null,
+      "decline": null,
+      "carryHours": null,
+      "carryNote": null
     },
     "job": {
       "declined": "Recusado. Nada foi criado.",
@@ -570,14 +567,14 @@
       "film": "Filme",
       "captions": "Legendas"
     },
-    "auto": {
-      "label": "Renderizações aprovadas automaticamente",
-      "tooltip": "As renderizações deste chat rodam sem cartão de plano. Isso termina após {hours} horas ou quando o app for reiniciado.",
-      "off": "Desativar"
-    },
     "detached": {
       "waiting": "Esta resposta aguarda a sua resposta ao plano abaixo.",
       "running": "Esta resposta ainda está sendo gerada. Ela aparece aqui quando estiver pronta."
+    },
+    "moved": {
+      "text": null,
+      "openProject": null,
+      "openProjects": null
     }
   },
   "skillsChat": {
@@ -606,41 +603,6 @@
     "dictate": "Ditar"
   },
   "keepGoing": {
-    "label": "Continuar",
-    "toggleTooltip": "O app envia o próximo passo após cada turno até o filme terminar ou uma regra de parada ser aplicada.",
-    "counter": "impulso {n} de {cap}",
-    "stopped": "Continuar interrompido:",
-    "resume": "Retomar",
-    "dismiss": "Ocultar esta nota",
-    "stopButton": "Parar",
-    "phase": {
-      "armed": "envie seu briefing",
-      "turn": "o modelo está trabalhando",
-      "awaitingApproval": "aguardando sua aprovação",
-      "waitingJob": "aguardando um trabalho terminar",
-      "nudging": "enviando o próximo passo",
-      "gpuSwap": "modelo do chat descarregado enquanto uma renderização roda"
-    },
-    "grant": {
-      "legend": "Como as renderizações são aprovadas nesta execução?",
-      "manual": "Eu aprovo cada cartão de plano (a execução aguarda por mim)",
-      "auto": "Aprovar renderizações automaticamente nesta execução",
-      "hours": "por até este número de horas (no máximo {max})",
-      "note": "A aprovação automática termina quando a execução para, quando as horas acabam (a execução então pausa) ou quando o app é reiniciado.",
-      "pick": "Escolha antes como as renderizações serão aprovadas",
-      "manualChip": "você aprova cada plano",
-      "autoChip": "renderizações aprovadas automaticamente",
-      "autoChipLeft": "renderizações aprovadas automaticamente, restam {hours} h {minutes} min"
-    },
-    "panel": {
-      "title": "Continuar",
-      "resumeTitle": "Retomar Continuar",
-      "hint": "Após cada turno o app lê o projeto e envia o próximo passo, até o filme terminar ou uma regra de parada ser aplicada. Sua próxima mensagem é o briefing.",
-      "resumeHint": "O próximo passo é reconstruído a partir do seu briefing e do projeto salvo. Escolha de novo como as renderizações serão aprovadas.",
-      "cap": "Parar após no máximo este número de impulsos",
-      "cancel": "Cancelar",
-      "start": "Ativar"
-    },
     "thread": {
       "label": "Continuar: mensagem do app",
       "labelCount": "Continuar: mensagem do app {n} de {cap}"
@@ -653,27 +615,20 @@
       "repeated_error": "o mesmo erro voltou 3 vezes: {detail}",
       "calls_unreadable": "as chamadas de ferramenta do modelo não puderam ser lidas em 3 turnos seguidos, então nunca foram executadas: {detail}",
       "call_refused": "a mesma chamada foi recusada em 3 turnos seguidos, então nada mudou: {detail}",
-      "context_full": "o chat está quase sem contexto ({detail}). Inicie um novo chat para continuar; o projeto está salvo.",
+      "context_full": null,
       "plan_declined": "você recusou o plano.",
       "plan_edit": "você pediu para alterar o plano.",
       "plan_unanswered": "um plano ficou aguardando sem resposta, então nada foi criado.",
-      "approval_expired": "a aprovação expirou. Retome para aprovar de novo.",
+      "approval_expired": null,
       "user_stopped": "você parou.",
       "user_message": "você enviou uma mensagem.",
       "model_unavailable": "o modelo do chat não está carregado e não pôde ser carregado de novo: {detail}",
       "turn_failed": "o modelo do chat falhou duas vezes seguidas: {detail}",
       "app_restart": "o app foi reiniciado durante a execução.",
-      "studio_off": "As ferramentas do Estúdio foram desativadas.",
       "gpu_reload_failed": "o modelo do chat não pôde ser carregado de novo após uma renderização: {detail}",
-      "job_stalled": "um trabalho não avançou em {minutes} minutos: {detail}"
-    },
-    "gpu": {
-      "label": "Liberar memória da GPU durante a renderização",
-      "hint": "Auto descarrega o modelo do chat durante uma renderização somente quando os dois não cabem juntos, e depois o carrega de novo.",
-      "auto": "Auto",
-      "always": "Sempre",
-      "never": "Nunca"
-    },
-    "waitingOn": "aguardando {label} ({minutes} min)"
+      "job_stalled": "um trabalho não avançou em {minutes} minutos: {detail}",
+      "asked_owner": null,
+      "needs_owner": null
+    }
   }
 }

@@ -132,8 +132,6 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
       onSetError={setError}
       enableTools={chat.enableTools}
       onToggleTools={chat.setEnableTools}
-      studioTools={chat.studioTools}
-      onToggleStudioTools={chat.setStudioTools}
       onCancelGeneration={chat.cancelGeneration}
       oneTurnOverride={chat.oneTurnOverride}
       onOneTurnOverrideChange={chat.setOneTurnOverride}

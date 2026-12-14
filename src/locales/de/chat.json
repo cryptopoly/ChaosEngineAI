@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "Einstellungen",
-      "tooltip": "Temperatur, Sampler, KV-Cache, Tools, Studio, Weitermachen und Prompts",
+      "tooltip": null,
       "changed": "{count, plural, one {# geändert} other {# geändert}}",
       "dialogLabel": "Chat-Einstellungen",
       "temperature": "Temperatur",
@@ -78,8 +78,7 @@
     "code": "Code anhängen",
     "removeAttachment": "Anhang entfernen",
     "imageTooLarge": "Bild muss unter 10 MB sein",
-    "unsupported": null,
-    "imageOrSong": null
+    "unsupported": null
   },
   "modelPicker": {
     "label": "Modell",
@@ -473,12 +472,6 @@
     "dismiss": "Schließen"
   },
   "studioChat": {
-    "switch": {
-      "label": "Studio",
-      "on": "Studio AN",
-      "onTooltip": "Studio-Werkzeuge an: Das Modell kann Bilder, Videos, Sprache und Musik planen. Nichts wird gerendert, bis du den Plan genehmigst.",
-      "offTooltip": "Dem Modell die Studio-Werkzeuge anbieten (Bilder, Videos, Sprache, Musik, Storyboard)"
-    },
     "plan": {
       "title": "Plan zur Genehmigung",
       "subtitle": "Nichts wird gerendert, bis du genehmigst. Das gilt nur für diese Punkte in diesem Zug.",
@@ -491,12 +484,10 @@
       "approved": "Genehmigt",
       "declined": "Abgelehnt",
       "approveThis": "Diesen genehmigen",
-      "alwaysAllow": "Renderings in diesem Chat immer erlauben",
       "qualityLabel": "Qualität",
       "tierDraft": "Entwurf",
       "tierStandard": "Standard",
       "tierFinal": "Final",
-      "keepTier": "Für den Rest dieses Chats verwenden",
       "expertLabel": "Experteneinstellungen",
       "expertWidth": "Breite",
       "expertHeight": "Höhe",
@@ -534,7 +525,13 @@
       "shotClip": "Clip: {time}",
       "unknownTime": "Zeit unbekannt",
       "moreShots": "und {count} weitere",
-      "total": "Gesamt"
+      "total": "Gesamt",
+      "leadSubtitle": null,
+      "approveStep": null,
+      "approveCarryOn": null,
+      "decline": null,
+      "carryHours": null,
+      "carryNote": null
     },
     "job": {
       "declined": "Abgelehnt. Nichts wurde erstellt.",
@@ -570,14 +567,14 @@
       "film": "Film",
       "captions": "Untertitel"
     },
-    "auto": {
-      "label": "Renderings automatisch genehmigt",
-      "tooltip": "Renderings in diesem Chat laufen ohne Plan-Karte. Das endet nach {hours} Stunden oder wenn die App neu startet.",
-      "off": "Ausschalten"
-    },
     "detached": {
       "waiting": "Diese Antwort wartet auf deine Antwort zum Plan unten.",
       "running": "Diese Antwort wird noch erstellt. Sie erscheint hier, wenn sie fertig ist."
+    },
+    "moved": {
+      "text": null,
+      "openProject": null,
+      "openProjects": null
     }
   },
   "skillsChat": {
@@ -606,41 +603,6 @@
     "dictate": "Diktieren"
   },
   "keepGoing": {
-    "label": "Weitermachen",
-    "toggleTooltip": "Die App schickt nach jedem Zug den nächsten Schritt, bis der Film fertig ist oder eine Stopp-Regel greift.",
-    "counter": "Anstoß {n} von {cap}",
-    "stopped": "Weitermachen gestoppt:",
-    "resume": "Fortsetzen",
-    "dismiss": "Diesen Hinweis ausblenden",
-    "stopButton": "Stoppen",
-    "phase": {
-      "armed": "dein Auftrag fehlt noch",
-      "turn": "das Modell arbeitet",
-      "awaitingApproval": "wartet auf deine Genehmigung",
-      "waitingJob": "wartet, bis ein Auftrag fertig ist",
-      "nudging": "der nächste Schritt wird gesendet",
-      "gpuSwap": "Chat-Modell entladen, während ein Rendering läuft"
-    },
-    "grant": {
-      "legend": "Wie werden Renderings in diesem Lauf genehmigt?",
-      "manual": "Ich genehmige jede Plan-Karte (der Lauf wartet auf mich)",
-      "auto": "Renderings für diesen Lauf automatisch genehmigen",
-      "hours": "für bis zu diese Anzahl Stunden (höchstens {max})",
-      "note": "Die automatische Genehmigung endet, wenn der Lauf stoppt, wenn die Stunden ablaufen (der Lauf pausiert dann) oder wenn die App neu startet.",
-      "pick": "Wähle zuerst, wie Renderings genehmigt werden",
-      "manualChip": "du genehmigst jeden Plan",
-      "autoChip": "Renderings automatisch genehmigt",
-      "autoChipLeft": "Renderings automatisch genehmigt, noch {hours} h {minutes} min"
-    },
-    "panel": {
-      "title": "Weitermachen",
-      "resumeTitle": "Weitermachen fortsetzen",
-      "hint": "Nach jedem Zug liest die App das Projekt und schickt den nächsten Schritt, bis der Film fertig ist oder eine Stopp-Regel greift. Deine nächste Nachricht ist der Auftrag.",
-      "resumeHint": "Der nächste Schritt wird aus deinem Auftrag und dem gespeicherten Projekt neu aufgebaut. Wähle erneut, wie Renderings genehmigt werden.",
-      "cap": "Nach höchstens so vielen Anstößen stoppen",
-      "cancel": "Abbrechen",
-      "start": "Einschalten"
-    },
     "thread": {
       "label": "Weitermachen: App-Nachricht",
       "labelCount": "Weitermachen: App-Nachricht {n} von {cap}"
@@ -653,27 +615,20 @@
       "repeated_error": "derselbe Fehler kam 3-mal zurück: {detail}",
       "calls_unreadable": "die Werkzeugaufrufe des Modells konnten 3 Züge in Folge nicht gelesen werden, daher liefen sie nie: {detail}",
       "call_refused": "derselbe Aufruf wurde 3 Züge in Folge abgelehnt, daher hat sich nichts geändert: {detail}",
-      "context_full": "dem Chat geht der Kontext aus ({detail}). Starte einen neuen Chat, um weiterzumachen; das Projekt ist gespeichert.",
+      "context_full": null,
       "plan_declined": "du hast den Plan abgelehnt.",
       "plan_edit": "du hast eine Änderung am Plan verlangt.",
       "plan_unanswered": "ein Plan wartete ohne Antwort, daher wurde nichts erstellt.",
-      "approval_expired": "die Genehmigung ist abgelaufen. Setze fort, um erneut zu genehmigen.",
+      "approval_expired": null,
       "user_stopped": "du hast gestoppt.",
       "user_message": "du hast eine Nachricht geschickt.",
       "model_unavailable": "das Chat-Modell ist nicht geladen und ließ sich nicht erneut laden: {detail}",
       "turn_failed": "das Chat-Modell ist zweimal in Folge fehlgeschlagen: {detail}",
       "app_restart": "die App wurde während des Laufs neu gestartet.",
-      "studio_off": "die Studio-Werkzeuge wurden ausgeschaltet.",
       "gpu_reload_failed": "das Chat-Modell ließ sich nach einem Rendering nicht erneut laden: {detail}",
-      "job_stalled": "ein Auftrag macht seit {minutes} Minuten keinen Fortschritt: {detail}"
-    },
-    "gpu": {
-      "label": "GPU-Speicher beim Rendern freigeben",
-      "hint": "Auto entlädt das Chat-Modell während eines Renderings nur, wenn beides nicht zusammen passt, und lädt es danach wieder.",
-      "auto": "Auto",
-      "always": "Immer",
-      "never": "Nie"
-    },
-    "waitingOn": "wartet auf {label} ({minutes} Min.)"
+      "job_stalled": "ein Auftrag macht seit {minutes} Minuten keinen Fortschritt: {detail}",
+      "asked_owner": null,
+      "needs_owner": null
+    }
   }
 }

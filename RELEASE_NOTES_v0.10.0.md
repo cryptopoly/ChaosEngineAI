@@ -13,7 +13,7 @@
 - **Bigger models on a 24 GB card.** Mixture-of-experts models can keep their expert weights in system RAM ("Experts in system RAM" in the launch dialog), and llama.cpp can run its KV cache at q8_0 or q4_0.
 - **Calmer pages.** One title per page, one status line in each Studio, closed groups with a summary and Reset, one toolbar on the model pages and galleries, and a phone-width layout.
 - **The app looks after itself.** It starts the backend again if it dies, opens one copy at a time and starts faster.
-- **Nine translations** cover the new screens (a few Storyboard sentences stay in English), and a Klingon locale is registered as an experiment.
+- **Nine translations** cover every screen, and a Klingon locale is registered as an experiment.
 
 ### Chat
 

@@ -217,8 +217,8 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
 
 def _no_image_input(variant: dict[str, Any]) -> str:
     return (f"{variant.get('name') or variant.get('id') or 'This video model'} cannot start a clip from an image, so it "
-            "would ignore this shot's still or the previous shot. Pick LTX-2.3 or LTX-2.5 on a Mac or Wan 2.2 TI2V 5B on "
-            "an NVIDIA PC (the models with acceptsImageInput) as the project's video model, or import a clip.")
+            "would ignore this shot's still or the previous shot. Pick LTX-2.3, LTX-2.5, Wan 2.2 TI2V 5B or Kandinsky 6.0 Lite "
+            "(the models with acceptsImageInput) as the project's video model, or import a clip.")
 
 
 def last_frame(clip: Path) -> Path:

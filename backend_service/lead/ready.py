@@ -14,6 +14,7 @@ from typing import Any
 
 RESOLUTIONS = ("480p", "720p", "1080p", "1440p", "2160p")
 CLIP_SECONDS = 4  # the fit is for a clip this long, as on the format picker
+CLIP_LENGTHS = (10.0, 8.0, 6.0, 5.0, 4.0, 3.0)  # the shot lengths tried, longest first
 TIGHT_GB = 3.0  # less than this to spare reads as "tight"
 
 
@@ -52,20 +53,40 @@ def steps_aside(state: Any, need_gb: float | None) -> bool | None:
         return None
 
 
-def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, room: float | None) -> dict[str, Any]:
+def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, room: float | None,
+             seconds: float = CLIP_SECONDS) -> dict[str, Any]:
     """``level`` (safe, tight, wontfit or unknown) and ``needGb`` for a short clip of this size with this model."""
     if variant is None or room is None:
         return {"level": "unknown", "needGb": None}
     try:
         from backend_service.helpers.render_need import starts_from_picture, video_need_gb, video_render_size
 
-        render_width, render_height, frames = video_render_size(variant, width, height, max(8, round(CLIP_SECONDS * fps)))
+        render_width, render_height, frames = video_render_size(variant, width, height, max(8, round(seconds * fps)))
         need = float(video_need_gb(variant, render_width, render_height, frames,
                                    from_picture=starts_from_picture(variant)))
     except Exception:  # noqa: BLE001
         return {"level": "unknown", "needGb": None}
     level = "wontfit" if need > room else "tight" if need > room - TIGHT_GB else "safe"
     return {"level": level, "needGb": round(need, 1)}
+
+
+def longest_clip(app_request: Any, project: Any) -> float | None:
+    """The longest shot of the film's size this computer can render, for the shot list: a 1080p clip of 4 s can fit
+    where one of 5 s does not. None when any usual length fits, when none does (the ready check says so), or when
+    the figures are unknown."""
+    from backend_service.routes.storyboard import _project_variant
+    from backend_service.storyboard.automatic import film_model_id
+
+    try:
+        d = project.defaults
+        variant = _project_variant(app_request, "video", film_model_id(app_request, project, "video"))[0]
+        room = room_gb(app_request.app.state.chaosengine)
+        levels = {s: clip_fit(variant, d.width, d.height, d.fps, room, s)["level"] for s in CLIP_LENGTHS}
+    except Exception:  # noqa: BLE001 - the shot list is written without a limit, and the render gate still decides
+        return None
+    if levels[CLIP_LENGTHS[0]] != "wontfit":
+        return None
+    return next((s for s in CLIP_LENGTHS if levels[s] in ("safe", "tight")), None)
 
 
 def _keeps_look(variant: dict[str, Any] | None) -> bool:

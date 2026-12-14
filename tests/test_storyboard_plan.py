@@ -318,6 +318,15 @@ class StyleUseTests(StoreCase):
 
 
 class PlannerTests(StoreCase):
+    def test_shots_stay_within_what_this_computer_renders(self):
+        p = self.op(self.new(), "set_plan", brief="A tea shop advert", filmSeconds=20)
+        runtime = FakeRuntime([json.dumps(PROPOSAL)])
+        out = planner.propose(fake_state(runtime), p, self.folder(p), p.plan.brief, 20, 4, 4.0)
+        self.assertLessEqual(max(s["seconds"] for s in out["shots"]), 4.0)
+        prompt = runtime.calls[0]["prompt"]
+        self.assertIn("exactly 5 shots", prompt)  # 20 s of film in shots of 4 s at most
+        self.assertIn("No shot is longer than 4 seconds", prompt)
+
     def test_propose_cleans_the_reply(self):
         p = self.op(self.new(), "set_plan", brief="A one-minute advert for a tea shop", filmSeconds=60)
         runtime = FakeRuntime(["<think>hmm</think>```json\n" + json.dumps(PROPOSAL) + "\n```"])

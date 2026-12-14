@@ -284,6 +284,17 @@ class ReadyTests(unittest.TestCase):
         self.assertEqual(out["resolutions"]["1080p"]["level"], "tight")  # 22.5 of 24 GB
         self.assertEqual(out["resolutions"]["2160p"]["level"], "wontfit")
 
+    def test_the_shot_list_is_told_the_longest_shot_that_fits(self):
+        """A 4 s clip can fit a size where 5 s does not: the shot list must not hold a shot the render then refuses."""
+        with mock.patch("backend_service.helpers.render_need.video_need_gb",
+                        lambda v, w, h, f, from_picture: self.need * f / 24):
+            self.need = 2.0  # GB per second of film, 24 GB to spare
+            self.assertIsNone(ready.longest_clip(APP, self.project))
+            self.need = 5.5
+            self.assertEqual(ready.longest_clip(APP, self.project), 4.0)
+            self.need = 50.0  # nothing fits: the ready check stops the film, not the shot list
+            self.assertIsNone(ready.longest_clip(APP, self.project))
+
     def test_a_clips_model_that_works_from_words_only_is_a_note_never_a_stop(self):
         self.clip_use = "none"
         out = self.check()

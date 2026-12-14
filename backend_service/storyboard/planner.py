@@ -293,13 +293,18 @@ def ask(state: Any, project: Project, folder: Path, prompt: str, schema: dict[st
 
 
 def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds: float | None,
-            count: int | None) -> dict[str, Any]:
+            count: int | None, longest: float | None = None) -> dict[str, Any]:
+    """``longest``: the longest shot this computer can render at the film's size, when that is below the usual 10 s."""
     if not brief.strip() and not project.plan.brief.strip():
         raise PlanError("Write a few words about the film first.", "no-brief")
+    if count and longest and film_seconds:  # shorter shots: more of them fill the same film
+        count = min(MAX_SHOTS, max(count, math.ceil(film_seconds / longest)))
     want = f"exactly {count}" if count else f"{MIN_SHOTS} to {MAX_SHOTS}"
     length = f" whose seconds add up to about {round(film_seconds)}" if film_seconds else ""
+    limit = f" No shot is longer than {longest:g} seconds: this computer cannot render a longer one at this size." if longest else ""
     prompt = (f"{context(project, brief, film_seconds)}\n\nWrite {want} shots{length} that tell this film from start to "
-              'finish. Answer as {"shots": [{"title": ..., "stillPrompt": ..., "motionPrompt": ..., "seconds": ..., '
+              f"finish.{limit} "
+              'Answer as {"shots": [{"title": ..., "stillPrompt": ..., "motionPrompt": ..., "seconds": ..., '
               '"characters": [names]}], "note": "one sentence on the idea"}.')
     reply, facts = ask(state, project, folder, prompt, PROPOSE_SCHEMA)
     shots: list[dict[str, Any]] = []
@@ -310,6 +315,8 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
             continue
         cast, missing = cast_fields(project, raw)
         unknown.extend(n for n in missing if n not in unknown)
+        if longest:
+            shot["seconds"] = min(shot["seconds"], longest)
         shots.append({**shot, **cast})
     if not shots:
         raise PlanError("The model answered without any shots. Try again, or say more in the brief.", "bad-reply")

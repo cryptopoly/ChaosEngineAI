@@ -769,13 +769,15 @@ def plan_status(request: Request, project_id: str) -> dict[str, Any]:
 @router.post("/api/storyboard/projects/{project_id}/plan/propose")
 def plan_propose(request: Request, project_id: str, body: ProposeRequest) -> dict[str, Any]:
     """Shots the chat model proposes for the brief; nothing is written until the user applies them (``apply_plan``)."""
+    from backend_service.lead.ready import longest_clip
     from backend_service.storyboard import planner
 
     store = get_store()
     project = _guard(store.load, project_id)
     brief = body.brief or project.plan.brief
     return _plan_guard(planner.propose, request.app.state.chaosengine, project, store.folder(project_id), brief,
-                       body.filmSeconds if body.filmSeconds is not None else project.plan.filmSeconds, body.shots)
+                       body.filmSeconds if body.filmSeconds is not None else project.plan.filmSeconds, body.shots,
+                       longest_clip(request, project))
 
 
 @router.post("/api/storyboard/projects/{project_id}/plan/rework")

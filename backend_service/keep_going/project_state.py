@@ -15,6 +15,7 @@ from typing import Any
 
 # Words in the brief that ask for a voice lane or captions. Music is always expected (an ad film has a bed).
 _VOICE_WORDS = re.compile(r"\b(voice|voiceover|voice-over|narrat\w*|speech|spoken|speak\w*|dialogue|presenter)\b", re.I)
+_NO_MUSIC_WORDS = re.compile(r"\b(no|without( any)?) (background )?(music|score|soundtrack)\b", re.I)
 _CAPTION_WORDS = re.compile(r"\b(caption\w*|subtitle\w*)\b", re.I)
 # A brief that asks for a subtitle file accepts captions written as an .srt instead of drawn into the picture.
 _SRT_WORDS = re.compile(r"\b(srt|subtitle file|caption file)\b", re.I)
@@ -73,6 +74,7 @@ class FilmState:
     hashes: set[str] = field(default_factory=set)  # sha256 of every still, clip and audio file in the project
     made: set[str] = field(default_factory=set)  # audio this run's chat made ("music", "voice"); set by the adapter
     shot_ids: list[str] = field(default_factory=list)  # in film order: shot number n is shot_ids[n - 1]
+    no_music_model: str | None = None  # why no music can be made on this computer now; the film is then finished without
 
     def _ids(self, numbers: list[int]) -> str:
         """' (shot_id 7=s_ab, 8=s_cd)' for the steps that edit shots by id; '' when the ids are not known. A model
@@ -83,6 +85,11 @@ class FilmState:
     def captions_ok(self, goal: str) -> bool:
         """Captions that exist show in the film: burned in, or an .srt when the brief asks for a file."""
         return self.captions == 0 or self.captions_burn or (self.captions_srt and bool(_SRT_WORDS.search(goal or "")))
+
+    def wants_music(self, goal: str) -> bool:
+        """Every film gets music unless the brief says none, or no music model can run here: a film without music is
+        worth more than a run that asks for a missing model until it gives up."""
+        return "music" in self.made or not (self.no_music_model or _NO_MUSIC_WORDS.search(goal or ""))
 
     def wants_voice(self, goal: str) -> bool:
         return wants_voice(goal) or "voice" in self.made
@@ -119,7 +126,7 @@ class FilmState:
             out.append(f"new take for shot {_numbers(self.needs_redo)} (changed or failed)")
         if self.missing_files:
             out.append(f"files missing for shot {_numbers(self.missing_files)}")
-        if not self.music:
+        if self.wants_music(goal) and not self.music:
             out.append("music")
         if self.wants_voice(goal) and not self.voice:
             out.append("voice")
@@ -176,7 +183,7 @@ class FilmState:
         if not self.music and made.get("music"):
             return (f'storyboard_audio add with project_id {pid}, kind "music", path "{made["music"]}" (the track '
                     "this chat already made; do not make new music).")
-        if not self.music:
+        if self.wants_music(goal) and not self.music:
             return (f"make_music for the film's length, wait_for_job, then storyboard_audio add kind \"music\" with the "
                     f"track's path (project_id {pid}).")
         if self.wants_voice(goal) and not self.voice and made.get("voice"):
@@ -199,7 +206,10 @@ class FilmState:
     def summary(self, goal: str) -> str:
         head = f'Project "{self.name}" (id {self.project_id}, revision {self.revision}): {self.shots} shots.'
         lacks = self.lacks(goal)
-        return f"{head} Still missing: {'; '.join(lacks)}." if lacks else f"{head} Nothing is missing."
+        text = f"{head} Still missing: {'; '.join(lacks)}." if lacks else f"{head} Nothing is missing."
+        if self.no_music_model and not self.music and self.shots_done:
+            text += f" No music can be made here now ({self.no_music_model}) Finish the film without it and say so."
+        return text
 
     def snapshot(self) -> dict[str, Any]:
         """What counts as progress between two nudges: an edit (revision), a take, an audio clip, captions, a
@@ -304,6 +314,17 @@ def film_state(project: Any, folder: Path) -> FilmState:
     return state
 
 
+def no_music_model() -> str | None:
+    """Why ``make_music`` cannot run on this computer now, or None when it can."""
+    try:
+        from backend_service.mcp_bridge.models import music_model
+        from backend_service.music_runtime import readiness_error, resolve_variant
+
+        return None if music_model(None, instrumental=True) else readiness_error(resolve_variant(None))
+    except Exception:  # noqa: BLE001 - unknown: the tool's own error says it
+        return None
+
+
 def read_film_state(project_id: str | None) -> FilmState | None:
     """The saved project's state, or None when there is no project or it cannot be read."""
     if not project_id:
@@ -313,6 +334,9 @@ def read_film_state(project_id: str | None) -> FilmState | None:
 
         store = default_store()
         project = store.load(project_id)
-        return film_state(project, store.folder(project.id))
+        film = film_state(project, store.folder(project.id))
+        if not film.music:
+            film.no_music_model = no_music_model()
+        return film
     except Exception:  # noqa: BLE001 - an unreadable project is "no project" for the nudge; the model sees the error
         return None

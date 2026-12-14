@@ -158,12 +158,14 @@ def _short(text: Any, limit: int = 160) -> str:
     return value if len(value) <= limit else value[: limit - 1] + "…"
 
 
-def _model_row(state: Any, kind: str, model: str | None) -> dict[str, Any] | None:
+def _model_row(state: Any, kind: str, model: str | None, instrumental: bool = False) -> dict[str, Any] | None:
     from backend_service.mcp_bridge import models as bridge_models
 
     rows = bridge_models.installed_models(state, kind)
     if model:
         return next((r for r in rows if str(r.get("id")) == str(model)), None)
+    if kind == "music":
+        return bridge_models.music_model(state, instrumental)
     return bridge_models.default_model(state, kind)
 
 
@@ -360,7 +362,7 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
     try:
         catalog_kind = {"image": "image", "video": "video", "music": "music"}.get(item["kind"])
         if catalog_kind:
-            row = _model_row(state, catalog_kind, args.get("model"))
+            row = _model_row(state, catalog_kind, args.get("model"), bool(args.get("instrumental")))
             if row:
                 item["model"] = row.get("name") or row.get("id")
                 item["peakGb"] = row.get("peakGb") or row.get("sizeGb")

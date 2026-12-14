@@ -3676,6 +3676,7 @@
     "idle": null,
     "notes": {
       "title": null,
+      "noMusic": null,
       "castWords": null,
       "tries": null,
       "failed": null
@@ -3723,6 +3724,8 @@
         "imageModels": null,
         "useSize": null,
         "keepSize": null,
+        "musicModels": null,
+        "musicModels": null,
         "videoModels": null,
         "lookLabel": null
       },

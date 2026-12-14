@@ -291,6 +291,30 @@ def default_model(state: Any, kind: str) -> dict[str, Any] | None:
     return rows[0] if rows else None
 
 
+def _music_advice(state: Any, job: str, ready_only: bool) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+    """The advice's pick among the models ``make_music`` can use (the sounds lane is another tool), and those rows."""
+    from backend_service.helpers.model_advice import recommend
+    from backend_service.helpers.music import find_music_variant
+    from backend_service.music_runtime import readiness_error
+
+    rows = [v for f in _families(state, "music") for v in f.get("variants") or [] if _text_to_media(v, "music")]
+    if ready_only:
+        rows = [v for v in rows if readiness_error(find_music_variant(str(v["id"])) or v) is None]
+    return recommend(job, rows, installed_only=ready_only)["best"], rows
+
+
+def music_model(state: Any, instrumental: bool = False) -> dict[str, Any] | None:
+    """The music model to use when none is named: the best-ranked one that can run now (weights and its pack in
+    place). None when none can."""
+    best, rows = _music_advice(state, "instrumental" if instrumental else "song", True)
+    return next((_music_row(v) for v in rows if best and str(v["id"]) == str(best["id"])), None)
+
+
+def score_advice(state: Any) -> dict[str, Any] | None:
+    """The recommended model for a film's score on this computer, installed or not: one the project lead can use."""
+    return _music_advice(state, "instrumental", False)[0]
+
+
 def film_model(state: Any, kind: str, cast: bool = False) -> dict[str, Any] | None:
     """The installed model a film set to Automatic uses, chosen by the catalogue's advice (``helpers.model_advice``)
     instead of by speed.

@@ -260,7 +260,8 @@ class ReadyTests(unittest.TestCase):
             mock.patch("backend_service.helpers.render_need.video_need_gb",
                        lambda v, w, h, f: self.need * (w * h) / (1280 * 720)),
             mock.patch("backend_service.lead.ready.room_gb", lambda state: 24.0),
-            mock.patch("backend_service.mcp_bridge.models.default_model", lambda state, kind: self.music),
+            mock.patch("backend_service.mcp_bridge.models.music_model", lambda state, instrumental=False: self.music),
+            mock.patch("backend_service.mcp_bridge.models.score_advice", lambda state: {"id": "best-score"}),
             mock.patch("backend_service.mcp_bridge.models.installed_models",
                        lambda state, kind: [{"id": "org/looks", "name": "Looks"}]),
         ]
@@ -301,9 +302,9 @@ class ReadyTests(unittest.TestCase):
 
         with mock.patch("backend_service.lead.ready.recommended", recommended):
             out = self.check()
-        self.assertEqual(asked, [("image", "pictures-look"), ("video", "clip-from-picture"), ("music", "instrumental")])
+        self.assertEqual(asked, [("image", "pictures-look"), ("video", "clip-from-picture")])
         self.assertEqual(self.line(out, "pictures")["recommended"], {"id": "best-pictures-look"})
-        self.assertEqual(self.line(out, "music")["modelId"], "m")
+        self.assertEqual((self.line(out, "music")["modelId"], self.line(out, "music")["recommended"]["id"]), ("m", "best-score"))
 
     def test_says_when_the_chat_model_steps_aside_for_a_clip(self):
         """The screen suggests "Keep going by itself" only when each render unloads the chat model."""
@@ -380,7 +381,42 @@ class ReadyTests(unittest.TestCase):
         self.assertIn({"code": "cast-words", "shots": 1}, notes)
         self.assertIn({"code": "tries", "shot": 2, "tries": 2}, notes)
         self.assertIn({"code": "failed", "shots": [3]}, notes)
-        self.assertEqual(ready.notes(self.project), [])
+        with mock.patch("backend_service.keep_going.project_state.no_music_model", return_value=None):
+            self.assertEqual(ready.notes(self.project), [])
+        with mock.patch("backend_service.keep_going.project_state.no_music_model", return_value="No pack."):
+            self.assertEqual(ready.notes(self.project), [{"code": "no-music"}])
+
+
+class MusicModelTests(unittest.TestCase):
+    """The model ``make_music`` uses when none is named, the plan card's and the start check's: one that can run."""
+
+    def pick(self, ready_ids, instrumental=True):
+        from backend_service.mcp_bridge import models
+
+        def row(model, makes=("songs", "instrumental"), task="txt2music"):
+            return {"id": model, "name": model, "makes": list(makes), "taskSupport": [task], "availableLocally": True,
+                    "missingRequires": [], "fit": {"status": "fits"}}
+
+        rows = [row("ACE-Step/Ace-Step1.5"), row("ACE-Music/ACE-Music-V1-Flash"),
+                row("stabilityai/stable-audio-3-medium", ("instrumental",), "txt2sound")]
+        with mock.patch.object(models, "_families", return_value=[{"variants": rows}]), \
+                mock.patch("backend_service.music_runtime.readiness_error",
+                           lambda v: None if v["id"] in ready_ids else "The music pack is not installed."):
+            return (models.music_model(None, instrumental) or {}).get("id"), models.score_advice(None)["id"]
+
+    def test_the_best_one_that_can_run_now(self):
+        both = {"ACE-Step/Ace-Step1.5", "ACE-Music/ACE-Music-V1-Flash"}
+        self.assertEqual(self.pick(both)[0], "ACE-Music/ACE-Music-V1-Flash")
+        self.assertEqual(self.pick({"ACE-Step/Ace-Step1.5"}, instrumental=False)[0], "ACE-Step/Ace-Step1.5")
+
+    def test_weights_without_their_pack_are_not_a_model(self):
+        self.assertIsNone(self.pick(set())[0])
+
+    def test_a_score_is_never_recommended_from_the_sounds_lane(self):
+        """The best instrumental model is made for another tool: the lead could not use it for the film's music."""
+        picked, advised = self.pick({"stabilityai/stable-audio-3-medium"})
+        self.assertIsNone(picked)
+        self.assertEqual(advised, "ACE-Music/ACE-Music-V1-Flash")
 
 
 class DraftModelTests(unittest.TestCase):

@@ -183,7 +183,7 @@ describe("the ready list before Start", () => {
       expect(row(html, "pictures")).toContain("Recommended: Klein. Keeps a character&#x27;s look from up to 4 pictures. Research licence: no commercial use.");
       expect(row(html, "pictures")).toContain(">Get Klein (8.1 GB)</button>");
       expect(row(html, "pictures")).not.toContain("Open Image Models");
-      expect(row(html, "music")).toContain("No music model is installed, so the film will have no music.");
+      expect(row(html, "music")).toContain("No music model is ready on this computer, so the film will have no music.");
       expect(row(html, "music")).toContain("Recommended: ACE. Makes music without vocals too.");
       expect(row(html, "music")).toContain(">Get ACE (10 GB)</button>");
     });

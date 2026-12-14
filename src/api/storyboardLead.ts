@@ -11,7 +11,7 @@ export type LeadGrant = "auto" | "manual";
 export type LeadFitLevel = "safe" | "tight" | "wontfit" | "unknown";
 
 export interface LeadNote {
-  code: "cast-words" | "tries" | "failed";
+  code: "no-music" | "cast-words" | "tries" | "failed";
   shots?: number | number[];
   shot?: number;
   tries?: number;

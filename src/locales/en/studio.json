@@ -3676,6 +3676,7 @@
     "idle": "The lead is idle. Start it whenever you like; it picks up from the film as it is.",
     "notes": {
       "title": "Notes",
+      "noMusic": "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music, then ask the lead to add music.",
       "castWords": "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
       "tries": "Shot {shot} took {tries} tries.",
       "failed": "{n, plural, one {Shot {list} failed} other {Shots {list} failed}} and still {n, plural, one {needs} other {need}} a look."
@@ -3712,7 +3713,7 @@
       },
       "music": {
         "ok": "Music: {model}.",
-        "missing": "No music model is installed, so the film will have no music."
+        "missing": "No music model is ready on this computer, so the film will have no music."
       },
       "rest": "The lead rests while a render runs, so the render gets the memory.",
       "fix": {
@@ -3723,6 +3724,7 @@
         "imageModels": "Open Image Models",
         "useSize": "Use {size} (fits)",
         "keepSize": "Keep {size} anyway",
+        "musicModels": "Open Music Models",
         "videoModels": "Open Video Models",
         "lookLabel": "Pick a model that keeps a look"
       },

@@ -120,7 +120,7 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
       case "music:ok":
         return t("lead.ready.music.ok", { defaultValue: "Music: {model}.", model });
       case "music:missing":
-        return t("lead.ready.music.missing", { defaultValue: "No music model is installed, so the film will have no music." });
+        return t("lead.ready.music.missing", { defaultValue: "No music model is ready on this computer, so the film will have no music." });
       default:
         return t("lead.ready.rest", { defaultValue: "The lead rests while a render runs, so the render gets the memory." });
     }
@@ -214,6 +214,7 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
       );
     }
     if (row.id === "clips" && row.level === "stop") return open("video-models", t("lead.ready.fix.videoModels", { defaultValue: "Open Video Models" }));
+    if (row.id === "music" && row.code === "missing") return open("music-models", t("lead.ready.fix.musicModels", { defaultValue: "Open Music Models" }));
     if (row.id === "pictures" && row.code === "words-only" && ready?.lookModels.length) {
       return (
         <label className="lead-ready__pick">

@@ -145,13 +145,13 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
                       "pictureInput": takes, **advice})
 
     try:
-        music = bridge_models.default_model(state, "music")
+        music, score = bridge_models.music_model(state, instrumental=True), bridge_models.score_advice(state)
     except Exception:  # noqa: BLE001
-        music = None
+        music, score = None, None
     lines.append({"id": "music", "level": "ok" if music else "warn", "code": "ok" if music else "missing",
                   "model": (music or {}).get("name"), "modelId": (music or {}).get("id"),
                   # Most films want a score, so the pick is for music without vocals.
-                  "recommended": recommended(state, "music", "instrumental")})
+                  "recommended": score})
 
     look_models = []
     if image is not None and not _keeps_look(image):
@@ -190,9 +190,13 @@ def pin_models(app_request: Any, project: Any) -> dict[str, Any]:
 
 
 def notes(project: Any) -> list[dict[str, Any]]:
-    """What the film fell short on, as codes the screen words: pictures made without the cast picture, shots that
-    took more than one try, shots that still failed."""
+    """What the film fell short on, as codes the screen words: no music because nothing here can make it, pictures
+    made without the cast picture, shots that took more than one try, shots that still failed."""
+    from backend_service.keep_going.project_state import no_music_model
+
     out: list[dict[str, Any]] = []
+    if project.song is None and not any(a.kind == "music" for a in project.audio) and no_music_model():
+        out.append({"code": "no-music"})
     words_only = 0
     for shot in project.shots:
         take = shot.active()

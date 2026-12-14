@@ -27,7 +27,7 @@ MUSIC_TOOLS: list[dict[str, Any]] = [
                 "key": {"type": "string", "maxLength": 16, "description": "For example 'A minor' or 'F# major'."},
                 "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
                 "variations": {"type": "integer", "minimum": 1, "maximum": 4, "description": "1, 2 or 4 takes with seeds seed, seed+1, ..."},
-                "model": {"type": "string", "description": "Model id from list_models kind music. Default: ACE-Step 1.5 turbo."},
+                "model": {"type": "string", "description": "Model id from list_models kind music. Default: the best one that can run now."},
                 **_PROJECT_PROPS,
             },
             ["caption"],
@@ -49,6 +49,8 @@ def make_music(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     model = args.get("model")
     if model and model not in installed:
         raise ToolError(f"'{model}' is not an installed music model. Installed: {', '.join(sorted(installed)) or 'none'}.")
+    if not model:  # the plan card names the same one; with none ready, the default's own reason is the error below
+        model = (bridge_models.music_model(ctx.app.state.chaosengine, bool(args.get("instrumental"))) or {}).get("id")
     try:
         variant = music_runtime.resolve_variant(model)
     except ValueError as exc:

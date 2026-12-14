@@ -89,17 +89,18 @@ def snapshot(state: Any, project: Any, have: int | None = None) -> dict[str, Any
         messages = list(session["messages"]) if session else []
         kept = list(session.get("kept") or []) if session else []
     running = turn_running(sid)
+    run = _controller(state).status(sid)
     return {
         "projectId": project.id,
         "sessionId": sid,
         "messageCount": len(messages),
         "messages": None if have is not None and have == len(messages) else messages,
         "kept": kept,  # the owner's messages the lead has not read yet: the chat model is out for a render
-        "run": _controller(state).status(sid),
+        "run": run,
         "turn": {"running": running, "plans": pending_for_session(sid), "partial": partial(sid) if running else None},
         "resting": chat_room.away(state),
         "job": _running_job(),
-        "notes": notes(project),
+        "notes": notes(project) if str((run or {}).get("stopCode") or "").startswith("complete") else [],
     }
 
 

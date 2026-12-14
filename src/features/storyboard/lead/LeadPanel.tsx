@@ -269,7 +269,9 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
           <ul>
             {snapshot.notes.map((note, index) => (
               <li key={index}>
-                {note.code === "cast-words"
+                {note.code === "no-music"
+                  ? t("lead.notes.noMusic", { defaultValue: "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music, then ask the lead to add music." })
+                  : note.code === "cast-words"
                   ? t("lead.notes.castWords", {
                       defaultValue: "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
                       n: Number(note.shots ?? 0),

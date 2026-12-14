@@ -1250,7 +1250,7 @@
           "type": "string"
         },
         "model": {
-          "description": "Model id from list_models kind music. Default: ACE-Step 1.5 turbo.",
+          "description": "Model id from list_models kind music. Default: the best one that can run now.",
           "type": "string"
         },
         "project_id": {

@@ -139,6 +139,20 @@ class FilmStateTests(unittest.TestCase):
         self.assertIn("storyboard_shot add", f.next_step(""))
         self.assertFalse(f.complete(""))
 
+    def test_a_film_is_finished_without_music_when_none_can_be_made(self):
+        # A missing pack made the run ask for music three times and stop one step before the final film.
+        f = FilmState(project_id="p", name="n", revision=1, shots=1, no_music_model="The music pack is not installed.")
+        self.assertEqual(f.lacks("a film with a piano score"), ["the final render"])
+        self.assertIn("storyboard_render", f.next_step("a film with a piano score"))
+        self.assertIn("No music can be made here now (The music pack is not installed.)", f.summary("a film"))
+        f.render = "done"
+        self.assertTrue(f.complete("a film with a piano score"))
+
+    def test_a_brief_that_says_no_music_gets_none(self):
+        f = FilmState(project_id="p", name="n", revision=1, shots=1)
+        self.assertEqual(f.lacks("a film"), ["music", "the final render"])
+        self.assertEqual(f.lacks("a silent film without music"), ["the final render"])
+
     def test_the_step_that_makes_shots_names_their_ids(self):
         # "shots 1-2" alone made the model send "shot-1", "shot-2" as ids, which cost a step on every turn.
         for kind in ("still", "clip"):

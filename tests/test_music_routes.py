@@ -328,6 +328,10 @@ class MusicAgentTests(_RouteBox):
         fit_patch = mock.patch("backend_service.helpers.fit.host_hardware_class", return_value=host)
         fit_patch.start()
         self.addCleanup(fit_patch.stop)
+        # The box says every model is ready, and its stub worker only plays ACE-Step.
+        pick = mock.patch("backend_service.mcp_bridge.models.music_model", return_value={"id": "ACE-Step/Ace-Step1.5"})
+        pick.start()
+        self.addCleanup(pick.stop)
 
     def _call(self, name: str, arguments: dict) -> tuple[bool, object]:
         body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": arguments}}

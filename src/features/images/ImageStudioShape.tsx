@@ -1,5 +1,5 @@
 /**
- * Image Studio's first-row choices: shape (five common aspect ratios, the rest behind "More"), size (only the
+ * Image Studio's first-row choices: shape (six common aspect ratios, the rest behind "More"), size (only the
  * megapixel steps the model and this computer can run, D0174) and the quality tier with the Preview switch.
  */
 import { useState } from "react";
@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { IMAGE_QUALITY_PRESETS } from "../../constants";
 import type { ImageQualityPreset } from "../../types";
 import { IMAGE_ASPECTS, fitsLimit, nearestAspect, nearestMegapixels, sizeForPixels, type Aspect, type SizeLimit } from "../../utils/sizePresets";
+import { shapeUse } from "../../utils/shapeUse";
 import { splitAspects, splitSizeOffers, type SizeOffer } from "./imageStudioSizes";
 
 export interface ImageStudioShapeProps {
@@ -59,7 +60,7 @@ export function ImageStudioShape({
         type="button"
         disabled={!ok}
         aria-pressed={activeAspect?.id === aspect.id}
-        title={ok ? `${size.width} x ${size.height}` : sizeOffReason(size)}
+        title={ok ? [shapeUse(t, aspect.id), `${size.width} x ${size.height}`].filter(Boolean).join(" · ") : sizeOffReason(size)}
         onClick={() => onSizeChange(size.width, size.height)}
       >
         {aspect.label}

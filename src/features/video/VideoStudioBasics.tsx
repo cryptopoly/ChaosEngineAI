@@ -9,13 +9,14 @@ import { InfoTooltip } from "../../components/InfoTooltip";
 import { InputImagePicker } from "../../components/InputImagePicker";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { nearestVideoResolution, VIDEO_ASPECTS, type Aspect } from "../../utils/sizePresets";
+import { shapeUse } from "../../utils/shapeUse";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import type { VideoStudioRun } from "./useVideoStudioRun";
 import { APP_MAX_SIDE, offeredAspects, type LengthTile, type Offered } from "./videoStudioFit";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 
 /** Shapes shown before "More": the rest are a click away, and shown at once when one of them is in use. */
-const COMMON_ASPECTS = 3;
+const COMMON_ASPECTS = 4;
 
 export interface VideoStudioBasicsProps {
   p: VideoStudioTabProps;
@@ -98,7 +99,7 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
                 type="button"
                 className={`preset-pill ${active ? "active" : ""}`.trim()}
                 aria-pressed={active}
-                title={`${size.width} x ${size.height}`}
+                title={[shapeUse(t, tile.item.id), `${size.width} x ${size.height}`].filter(Boolean).join(" · ")}
                 onClick={() => setSize(size)}
               >
                 <span className="preset-pill-label">{tile.item.label}</span>

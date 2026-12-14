@@ -259,9 +259,11 @@ describe("Image Studio layout (D0173)", () => {
 describe("Image Studio sizes (D0174)", () => {
   const sizeIds = (html: string) => [...html.matchAll(/data-size="([\d.]+)"/g)].map((match) => match[1]);
 
-  it("offers five common shapes with the rest behind More", () => {
+  it("offers six common shapes with the rest behind More, and says what a shape is for", () => {
     const html = render();
-    for (const shape of ["1:1", "3:2", "2:3", "16:9", "9:16"]) expect(html, shape).toContain(`>${shape}</button>`);
+    for (const shape of ["1:1", "3:2", "2:3", "4:5", "16:9", "9:16"]) expect(html, shape).toContain(`>${shape}</button>`);
+    expect(html).toMatch(/title="Portrait post · \d+ x \d+"[^>]*>4:5<\/button>/);
+    expect(html).toMatch(/title="\d+ x \d+"[^>]*>3:2<\/button>/);
     for (const shape of ["4:3", "3:4", "21:9"]) expect(html, shape).not.toContain(`>${shape}</button>`);
     expect(html).toMatch(/aria-expanded="false">More<\/button>/);
   });

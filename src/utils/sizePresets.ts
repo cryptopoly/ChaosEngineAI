@@ -9,6 +9,8 @@ export interface Aspect {
   label: string;
   w: number;
   h: number;
+  /** Grid the sizes of this shape snap to (default 64). */
+  step?: number;
 }
 
 export interface SizeLimit {
@@ -21,6 +23,9 @@ export const IMAGE_ASPECTS: Aspect[] = [
   { id: "1:1", label: "1:1", w: 1, h: 1 },
   { id: "3:2", label: "3:2", w: 3, h: 2 },
   { id: "2:3", label: "2:3", w: 2, h: 3 },
+  // On a grid of 64 this shape gives the same 0.5 MP size as 3:4 (640 x 832). Image sizes are valid on multiples
+  // of 16 for every model, and there 4:5 is exact: 640 x 800, 896 x 1120.
+  { id: "4:5", label: "4:5", w: 4, h: 5, step: 16 },
   { id: "4:3", label: "4:3", w: 4, h: 3 },
   { id: "3:4", label: "3:4", w: 3, h: 4 },
   { id: "16:9", label: "16:9", w: 16, h: 9 },
@@ -50,6 +55,8 @@ export const VIDEO_ASPECTS: Aspect[] = [
   { id: "16:9", label: "16:9", w: 16, h: 9 },
   { id: "9:16", label: "9:16", w: 9, h: 16 },
   { id: "1:1", label: "1:1", w: 1, h: 1 },
+  { id: "4:5", label: "4:5", w: 4, h: 5 },
+  { id: "3:4", label: "3:4", w: 3, h: 4 },
   { id: "4:3", label: "4:3", w: 4, h: 3 },
   { id: "21:9", label: "21:9", w: 21, h: 9 },
 ];
@@ -60,11 +67,11 @@ function snap(value: number, step = STEP): number {
   return Math.max(step, Math.round(value / step) * step);
 }
 
-/** Width and height for an aspect at a pixel count, snapped to multiples of 64. */
+/** Width and height for an aspect at a pixel count, snapped to multiples of 64 (or the aspect's own step). */
 export function sizeForPixels(aspect: Aspect, pixels: number): { width: number; height: number } {
   const ratio = aspect.w / aspect.h;
-  const width = snap(Math.sqrt(pixels * ratio));
-  const height = snap(width / ratio);
+  const width = snap(Math.sqrt(pixels * ratio), aspect.step);
+  const height = snap(width / ratio, aspect.step);
   return { width, height };
 }
 

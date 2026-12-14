@@ -50,29 +50,53 @@ def _keeps_look(variant: dict[str, Any] | None) -> bool:
     return picture_slots(variant) > 0
 
 
+def recommended(state: Any, kind: str, job: str) -> dict[str, Any] | None:
+    """The catalogue's best pick for ``job`` on this computer, installed or not (``helpers.model_advice``): ``id``,
+    ``name``, ``reason``, ``installed``, ``sizeGb`` (the download), ``gated``, ``tight``, ``thin`` and ``licence``
+    when it limits commercial use. None when no ranked model runs here."""
+    try:
+        from backend_service.mcp_bridge import models as bridge_models
+
+        for family in bridge_models._families(state, kind):
+            for variant in family.get("variants") or []:
+                for pick in variant.get("advice") or []:
+                    if pick["job"] == job and pick["pick"] == "best":
+                        return pick
+    except Exception:  # noqa: BLE001 - advice is an extra line; the check never fails for it
+        pass
+    return None
+
+
 def check(app_request: Any, project: Any) -> dict[str, Any]:
+    from backend_service.helpers.media_input import picture_input
     from backend_service.mcp_bridge import models as bridge_models
     from backend_service.routes.storyboard import _final_model, _project_variant
+    from backend_service.storyboard.automatic import film_model_id, has_cast
     from backend_service.storyboard.formats import size_for
 
     state = app_request.app.state.chaosengine
     d = project.defaults
     lines: list[dict[str, Any]] = []
 
-    image, _why = _project_variant(app_request, "image", d.imageModel)
+    # Automatic follows the advice: a film with a cast gets an installed model that keeps a look, when there is one.
+    image, _why = _project_variant(app_request, "image", film_model_id(app_request, project, "image"))
     final = _project_variant(app_request, "image", _final_model(app_request, project))[0] if image else None
+    # What to recommend on each line, installed or not: the screen offers one button to switch to it or get it.
+    advice = {"recommended": recommended(state, "image", "pictures-look" if has_cast(project) else "pictures")}
     if image is None:
         lines.append({"id": "pictures", "level": "stop", "code": "missing" if d.imageModel is None else "not-installed",
-                      "model": d.imageModel})
+                      "model": d.imageModel, **advice})
     else:
         keeps = _keeps_look(image)
         lines.append({"id": "pictures", "level": "ok" if keeps else "warn", "code": "keeps-look" if keeps else "words-only",
                       "model": image.get("name"), "modelId": image.get("id"),
                       "finalModel": (final or {}).get("name"), "finalModelId": (final or {}).get("id"),
-                      "cast": [r.name for r in project.references.characters if r.name.strip()][:6]})
+                      "cast": [r.name for r in project.references.characters if r.name.strip()][:6],
+                      "pictureInput": picture_input(image, "image"), **advice})
 
     room = room_gb(state)
-    video, _why = _project_variant(app_request, "video", d.videoModel)
+    video, _why = _project_variant(app_request, "video", film_model_id(app_request, project, "video"))
+    advice = {"recommended": recommended(state, "video", "clip-from-picture")}
     fits: dict[str, dict[str, Any]] = {}
     for resolution in RESOLUTIONS:
         try:
@@ -82,20 +106,21 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
         fits[resolution] = clip_fit(video, width, height, d.fps, room)
     if video is None:
         lines.append({"id": "clips", "level": "stop", "code": "missing" if d.videoModel is None else "not-installed",
-                      "model": d.videoModel})
+                      "model": d.videoModel, **advice})
     else:
         own = clip_fit(video, d.width, d.height, d.fps, room)
         level = {"safe": "ok", "tight": "warn", "wontfit": "stop", "unknown": "ok"}[own["level"]]
         fallback = next((r for r in reversed(RESOLUTIONS) if fits.get(r, {}).get("level") == "safe"), None)
         lines.append({"id": "clips", "level": level, "code": own["level"], "model": video.get("name"),
-                      "modelId": video.get("id"), "needGb": own["needGb"], "fitsAt": fallback if level == "stop" else None})
+                      "modelId": video.get("id"), "needGb": own["needGb"], "fitsAt": fallback if level == "stop" else None,
+                      "pictureInput": picture_input(video, "video"), **advice})
 
     try:
         music = bridge_models.default_model(state, "music")
     except Exception:  # noqa: BLE001
         music = None
     lines.append({"id": "music", "level": "ok" if music else "warn", "code": "ok" if music else "missing",
-                  "model": (music or {}).get("name")})
+                  "model": (music or {}).get("name"), "recommended": recommended(state, "music", "song")})
 
     look_models = []
     if image is not None and not _keeps_look(image):
@@ -119,8 +144,10 @@ def pin_models(app_request: Any, project: Any) -> dict[str, Any]:
 
     d = project.defaults
     out: dict[str, Any] = {}
-    image = _project_variant(app_request, "image", d.imageModel)[0]
-    video = _project_variant(app_request, "video", d.videoModel)[0]
+    from backend_service.storyboard.automatic import film_model_id
+
+    image = _project_variant(app_request, "image", film_model_id(app_request, project, "image"))[0]
+    video = _project_variant(app_request, "video", film_model_id(app_request, project, "video"))[0]
     if d.imageModel is None and image is not None:
         out["imageModel"] = str(image["id"])
     if d.finalImageModel is None and image is not None:

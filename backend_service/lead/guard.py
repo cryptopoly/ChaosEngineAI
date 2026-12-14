@@ -119,13 +119,15 @@ def project_models(app_request: Any, project_id: str) -> Callable[[str], list[st
 
     def models(kind: str) -> list[str]:
         from backend_service.routes.storyboard import _final_model, _project_variant, get_store
+        from backend_service.storyboard.automatic import film_model_id
 
         try:
             project = get_store().load(project_id)
         except Exception:  # noqa: BLE001 - a project that cannot be read pins nothing; the tool reports it
             return []
         d = project.defaults
-        asked = [d.imageModel, _final_model(app_request, project)] if kind == "image" else [d.videoModel]
+        asked = ([film_model_id(app_request, project, "image"), _final_model(app_request, project)] if kind == "image"
+                 else [film_model_id(app_request, project, "video")])
         out: list[str] = []
         for model in asked[:1] + [m for m in asked[1:] if m]:
             variant = _project_variant(app_request, kind, model)[0]

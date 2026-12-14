@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.storyboard import media
+from backend_service.storyboard.automatic import film_model_id
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import Project, Shot
 
@@ -70,7 +71,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         prompt = shot.stillPrompt or shot.title
         if not prompt:
             raise RuntimeError("the shot has no still prompt")
-        variant = _variant(request, "image", project.defaults.imageModel)
+        variant = _variant(request, "image", film_model_id(request, project, "image"))
         settings = _recommended(variant)
         fields: dict[str, Any] = {"modelId": variant["id"], "prompt": prompt,
                                   "width": project.defaults.width, "height": project.defaults.height}
@@ -130,7 +131,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         if not prompt:
             raise RuntimeError("the shot has no motion prompt")
         prompt = apply_to_motion(project, shot, prompt)
-        variant = _variant(request, "video", project.defaults.videoModel)
+        variant = _variant(request, "video", film_model_id(request, project, "video"))
         settings = _recommended(variant)
         fps = project.defaults.fps
         repo = str(variant.get("repo") or "")
@@ -191,7 +192,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         from backend_service.helpers.media_input import start_frame_support
 
         try:
-            variant = _variant(request, "video", project.defaults.videoModel)
+            variant = _variant(request, "video", film_model_id(request, project, "video"))
         except RuntimeError:
             return None  # no model yet: the clip step fails with the readable pick error
         return None if start_frame_support(variant)[0] else _no_image_input(variant)

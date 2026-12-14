@@ -217,6 +217,7 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
     from types import SimpleNamespace
 
     from backend_service.routes.storyboard import _draft_sizes, _draft_variant, _final_model, _project_variant, get_store
+    from backend_service.storyboard.automatic import film_model_id
     from backend_service.storyboard.batch import needs_work
     from backend_service.storyboard.estimate import estimate, plan_steps
 
@@ -236,7 +237,7 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
     draft = bool(args.get("draft")) and what != "final"
     if any(kind == "still" for _, kind in steps):
         # The final pass prices the quality model; drafts and the normal run price the project's model.
-        model = _final_model(request, project) if what == "final" else project.defaults.imageModel
+        model = _final_model(request, project) if what == "final" else film_model_id(request, project, "image")
         image, why = _project_variant(request, "image", model)
         missing += [why] if why else []
         if draft:
@@ -244,7 +245,7 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
             # project's slow model, "about 114 min" for stills that take seconds).
             image = _draft_variant(request, project, image)
     if any(kind == "clip" for _, kind in steps):
-        video, why = _project_variant(request, "video", project.defaults.videoModel)
+        video, why = _project_variant(request, "video", film_model_id(request, project, "video"))
         missing += [why] if why else []
     hardware = None
     try:

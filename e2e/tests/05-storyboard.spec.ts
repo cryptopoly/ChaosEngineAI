@@ -591,6 +591,38 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   await expect(films.getByRole("button")).toHaveCount(1);
 });
 
+test("Export: when the film is written, the stage line stops saying to export it", async ({ page, request }) => {
+  // The example project: its shots have clips, so Export is allowed.
+  const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+  const made = await request.post(`${API_BASE}/api/storyboard/sample`, { headers, data: { name: "Stage After Export" } });
+  expect(made.ok(), `sample -> ${made.status()}`).toBeTruthy();
+  const project = (await made.json()).project as { id: string; name: string };
+  // The render is stood in for: it runs, and its next reading is done. The film's file on disk is what marks the
+  // Export stage done, so the project's stage is given as done from the moment the stand-in finishes.
+  let job: Record<string, unknown> | null = null;
+  await page.route(`**/api/storyboard/projects/${project.id}/render`, async (route) => {
+    if (route.request().method() === "POST") job = { renderId: "r-stage", projectId: project.id, preview: false, state: "running", progress: 0.2, message: "shots" };
+    else if (job) job = { ...job, state: "done", progress: 1, file: "exports/stage-after-export.mp4" };
+    await route.fulfill({ json: { render: job, hasPreview: false } });
+  });
+  await page.route(`**/api/storyboard/projects/${project.id}`, async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const response = await route.fetch();
+    const body = await response.json();
+    if (job?.state === "done") {
+      const stage = (body.guide.stages.stages as Array<{ id: string; status: string; message: string }>).find((item) => item.id === "export");
+      if (stage) Object.assign(stage, { status: "done", message: "The film is exported." });
+    }
+    await route.fulfill({ response, json: body });
+  });
+  await openProject(page, project.name, "Export");
+  const line = page.locator(".stage-rail__panel");
+  await expect(line).toContainText("Export the film.");
+  await page.getByRole("region", { name: "Export" }).getByRole("button", { name: "Export MP4" }).click();
+  // Without leaving the tab: the project is read again when the export ends.
+  await expect(line).toContainText("The film is exported.");
+});
+
 test("first-run walk: the guide ticks as the work happens, without ever needing a character", async ({ page, request }) => {
   // A project with two shots, the first with an imported still (as a gallery send would make it).
   const project = await seedProject(request, { name: "Walk Film", shots: 2, takes: 1 });

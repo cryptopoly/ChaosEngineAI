@@ -273,7 +273,9 @@
 /* Start the lead stays in reach under the setup list, whatever its length and the window's height. */
 .lead-setup__actions {
   position: sticky;
-  bottom: 0;
+  /* Down to the page's edge: the scrolling page keeps 20px of padding under its content, where rows would show
+     through below the bar. */
+  bottom: -20px;
   z-index: 2;
   margin: 0 -16px -14px;
   padding: 10px 16px;

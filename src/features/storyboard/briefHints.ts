@@ -50,28 +50,33 @@ function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
 }
 
-// Words a name does not end on, and where a longer opening is cut: "A square 4K advert for a" is "A square 4K advert".
-const JOINING = new Set([
-  "a", "an", "the", "of", "for", "in", "on", "at", "by", "to", "from", "with", "without", "about", "and", "or", "but", "that", "which", "who",
-  "where", "when", "while", "as", "is", "are", "its", "his", "her", "my", "our", "their", "into", "over", "under", "after", "before",
+// Words that start the next part of a sentence: a longer opening is cut before one ("A square 4K advert for a small
+// bakery" is "A square 4K advert"). A name never ends on one of these or on an article.
+const LINKS = new Set([
+  "of", "for", "in", "on", "at", "by", "to", "from", "with", "without", "about", "and", "or", "but", "that", "which", "who", "where", "when",
+  "while", "as", "into", "over", "under", "after", "before",
 ]);
+const ARTICLES = new Set(["a", "an", "the", "is", "are", "its", "his", "her", "my", "our", "their"]);
 const bare = (word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
+/** A name is six words, or up to this many when that is what it takes to reach the end of a phrase. */
+const NAME_REACH = 9;
 
 /** The opening words as a name that does not stop in the middle of a phrase. */
-function openingName(opening: string[]): string {
-  let kept = opening;
-  for (let i = 0; i < opening.length; i += 1) {
-    // After two words or more, the end of a clause ends the name; after three, so does a joining word.
-    if (i >= 1 && /[.;:!?]$/.test(opening[i])) { kept = opening.slice(0, i + 1); break; }
-    if (i >= 3 && JOINING.has(bare(opening[i]))) { kept = opening.slice(0, i); break; }
+function openingName(said: string[]): string {
+  let kept: string[] | null = said.length <= NAME_REACH ? said : null;
+  for (let i = 0; i < Math.min(said.length, NAME_REACH); i += 1) {
+    // After two words or more, the end of a clause ends the name; after three, so does a linking word.
+    if (i >= 1 && /[.;:!?]$/.test(said[i])) { kept = said.slice(0, i + 1); break; }
+    if (i >= 3 && (LINKS.has(bare(said[i])) || /,$/.test(said[i - 1]))) { kept = said.slice(0, i); break; }
   }
-  while (kept.length > 1 && JOINING.has(bare(kept[kept.length - 1]))) kept = kept.slice(0, -1);
+  kept ??= said.slice(0, NAME_WORDS);
+  while (kept.length > 1 && (LINKS.has(bare(kept[kept.length - 1])) || ARTICLES.has(bare(kept[kept.length - 1])))) kept = kept.slice(0, -1);
   return kept.join(" ");
 }
 
 /**
- * The project's name: the first text in quotes, else a short neutral name from the opening words (six at most, cut
- * where a clause ends or a joining word starts the next part, never ending on "a", "for" or the like).
+ * The project's name: the first text in quotes, else a short neutral name from the opening words, cut where a
+ * clause ends or a linking word starts the next part, never ending on "a", "for" or the like.
  */
 export function briefName(brief: string): string {
   let first: { at: number; text: string } | null = null;
@@ -83,7 +88,7 @@ export function briefName(brief: string): string {
   if (first) return first.text;
   // Words with no letter or digit (an empty pair of quotes, a dash) are not part of a name.
   const said = words(brief).filter((word) => bare(word));
-  const opening = oneLine(said.length ? openingName(said.slice(0, NAME_WORDS)) : words(brief).slice(0, NAME_WORDS).join(" "));
+  const opening = oneLine(said.length ? openingName(said) : words(brief).slice(0, NAME_WORDS).join(" "));
   return opening.replace(/[\s.,;:!?]+$/, "") || opening;
 }
 

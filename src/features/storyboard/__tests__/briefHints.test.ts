@@ -30,7 +30,10 @@ describe("the project's name from the brief", () => {
   it("else takes a short name from the opening words that does not stop in the middle of a phrase", () => {
     expect(briefName(PUPPETS)).toBe("A one-minute trailer");
     expect(briefName("A square 4K advert for a small bakery, about two minutes")).toBe("A square 4K advert");
-    expect(briefName("Three friends and the sea at night")).toBe("Three friends");
+    expect(briefName("Three friends and the sea at night")).toBe("Three friends and the sea");
+    expect(briefName("A lighthouse keeper finds a message in a bottle. 1080p, vertical.")).toBe("A lighthouse keeper finds a message");
+    expect(briefName("A fox crosses a wide frozen lake, slowly, under a pale winter sun and nothing else moves")).toBe("A fox crosses a wide frozen lake");
+    expect(briefName("one two three four five six seven eight nine ten eleven")).toBe("one two three four five six");
     expect(briefName("Rain on the")).toBe("Rain");
     expect(briefName("The")).toBe("The");
     expect(briefName("Tea shop advert.")).toBe("Tea shop advert");

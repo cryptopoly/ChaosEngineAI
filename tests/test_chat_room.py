@@ -294,6 +294,21 @@ class MakeRoomTests(Patched):
             self.assertFalse(room.make(gate(25.0)))
         self.assertEqual(state.unloads, 0)
 
+    def test_ejecting_the_model_while_the_render_waits_asks_the_gate_again(self):
+        state = FakeState()
+        state.active_requests = 1
+        room = room_for(state)
+
+        def eject():  # the owner's own Unload: the memory is free, and nothing is to come back afterwards
+            state.runtime.loaded_model = None
+            state.active_requests = 0
+
+        threading.Timer(0.1, eject).start()
+        with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+            self.assertTrue(room.make(gate(25.0)))
+        self.assertEqual(state.unloads, 0)
+        self.assertEqual((room.phase, room.fields), (None, None))
+
     def test_make_room_never_raises_into_a_render(self):
         state = FakeState()
         state.runtime._held_bytes = mock.Mock(side_effect=RuntimeError("boom"))
@@ -398,6 +413,101 @@ class LaunchFieldsTests(unittest.TestCase):
         self.assertEqual((request.contextTokens, request.treeBudget, request.moeCpuLayers, request.vision),
                          (65536, 8, 20, True))
         self.assertIsNone(self.fields(backend="llama.cpp").moeCpuLayers)
+
+
+class UseTests(Patched):
+    """Whatever has the chat model working is counted in one place, so no render unloads it meanwhile."""
+
+    def during(self, work):
+        """Run ``work()`` while a render asks for room; what the render saw, and the count once it is over."""
+        state = FakeState()
+        room = room_for(state)
+        out = {}
+
+        def render():
+            with HEAVY_JOBS.slot("video", "storyboard", "clip"):
+                out["made"] = room.make(gate(25.0))
+
+        thread = threading.Thread(target=render)
+
+        def inside():
+            thread.start()
+            time.sleep(0.1)
+            out["phase"], out["unloads"] = room.phase, state.unloads
+
+        work(inside)
+        thread.join(timeout=10)
+        self.assertEqual((out["phase"], out["unloads"]), ("waiting", 0))
+        self.assertTrue(out["made"])
+        self.assertEqual(state.unloads, 1)
+        self.assertFalse(chat_room.in_use())
+
+    def runtime(self, inside):
+        from backend_service.inference.base import StreamChunk
+        from backend_service.inference.controller import RuntimeController
+
+        def generate(**kwargs):
+            inside()
+            return SimpleNamespace(text='{"shots": []}', runtimeNote=None)
+
+        def stream(**kwargs):
+            inside()
+            yield StreamChunk(text="hi", done=True)
+
+        runtime = RuntimeController()
+        runtime.loaded_model = SimpleNamespace(name="Qwen4", ref="qwen", engine="mock", visionEnabled=False)
+        runtime.engine = SimpleNamespace(generate=generate, stream_generate=stream)
+        return runtime
+
+    def test_a_shot_list_being_written(self):
+        from backend_service.storyboard import planner
+
+        project = SimpleNamespace(name="F", references=SimpleNamespace(styles=[], characters=[], places=[]))
+        self.during(lambda inside: planner.ask(SimpleNamespace(runtime=self.runtime(inside), add_log=lambda *a: None),
+                                               project, None, "p", {}))
+
+    def test_a_streamed_answer_and_one_that_is_dropped_half_way(self):
+        ask = dict(prompt="p", history=[], system_prompt=None, max_tokens=8, temperature=0.0)
+        self.during(lambda inside: list(self.runtime(inside).stream_generate(**ask)))
+        stream = self.runtime(lambda: None).stream_generate(**ask)
+        next(stream)
+        self.assertTrue(chat_room.in_use())
+        stream.close()
+        self.assertFalse(chat_room.in_use())
+
+    def test_a_benchmark_from_its_load_to_its_last_item(self):
+        from backend_service.state import benchmarks
+
+        def work(inside):
+            request = SimpleNamespace(mode="perplexity", modelRef="x", path=None, modelName=None)
+            state = FakeState()
+            state._find_catalog_entry = lambda ref: inside()  # its first step: nothing is loaded or asked yet
+            state._find_library_entry = mock.Mock(side_effect=RuntimeError("far enough"))
+            with self.assertRaisesRegex(RuntimeError, "far enough"):
+                benchmarks.run_benchmark(state, request)
+
+        self.during(work)
+
+    def test_compare_and_html_challenges_between_the_load_and_the_answer(self):
+        from backend_service.routes import compare
+        from backend_service.routes.html_challenges import _helpers
+
+        seen = []
+        fake = SimpleNamespace(
+            runtime=SimpleNamespace(clear_warm_pool=lambda: seen.append(chat_room.in_use()) or 0), add_log=lambda *a: None,
+            load_model=mock.Mock(side_effect=RuntimeError("no")), unload_model=lambda: None,
+            _requested_runtime_metrics_fields=lambda **kw: {})
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=fake)))
+        model = compare.CompareModelRequest(modelRef="a", modelName="A")
+        body = compare.CompareRequest(prompt="p", models=[model, model])
+        with mock.patch.object(compare, "StreamingResponse", lambda stream, **kw: stream):
+            list(compare.compare_models(request, body))
+        with mock.patch.object(_helpers, "_update_manifest_slot"), mock.patch.object(_helpers, "_requested_runtime_payload", return_value={}):
+            list(_helpers._stream_html_challenge_slot(state=fake, manifest={}, folder=None, slot_id="a", model=model, prompt="p",
+                                                      system_prompt=None, thinking_mode=None, reasoning_effort=None))
+        self.assertEqual(len(seen), 2)
+        self.assertTrue(all(seen), seen)
+        self.assertFalse(chat_room.in_use())
 
 
 class LeadTurnTests(Patched):

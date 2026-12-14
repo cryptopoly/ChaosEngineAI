@@ -21,6 +21,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from backend_service.helpers.chat_room import uses_chat_model
 from backend_service.routes.compare import CompareModelRequest
 
 
@@ -629,6 +630,7 @@ def _unload_active_model(state: Any) -> None:
         )
 
 
+@uses_chat_model
 def _stream_html_challenge_slot(
     *,
     state: Any,

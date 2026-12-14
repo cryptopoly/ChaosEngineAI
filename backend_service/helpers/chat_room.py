@@ -16,9 +16,12 @@ chat model fills the card, so Keep going's swap (``keep_going/gpu_swap.py``) and
 
 from __future__ import annotations
 
+import functools
+import inspect
 import threading
 import time
-from typing import Any, Callable
+from contextlib import contextmanager
+from typing import Any, Callable, Iterator
 
 from backend_service.progress import GenerationCancelled
 
@@ -37,6 +40,45 @@ AWAY_TEXT = ("The chat model is unloaded while a render runs and is loaded again
 
 _CREATE = threading.Lock()
 ROOMS: list["ChatRoom"] = []  # one per app state (one in the app)
+
+_USE_LOCK = threading.Lock()
+_USES = 0
+
+
+@contextmanager
+def _use() -> Iterator[None]:
+    global _USES
+    with _USE_LOCK:
+        _USES += 1
+    try:
+        yield
+    finally:
+        with _USE_LOCK:
+            _USES -= 1
+
+
+def uses_chat_model(work: Callable[..., Any]) -> Callable[..., Any]:
+    """The one count of what has the chat model working, so no render unloads it meanwhile. On the runtime's two
+    generate calls it covers every answer (chat, API, shot lists, variants); on a benchmark, Compare and HTML
+    challenges it also covers their load and the moments between. A generator counts from its first step to its end."""
+    if inspect.isgeneratorfunction(work):
+        @functools.wraps(work)
+        def stream(*args: Any, **kwargs: Any) -> Any:
+            with _use():
+                return (yield from work(*args, **kwargs))
+
+        return stream
+
+    @functools.wraps(work)
+    def call(*args: Any, **kwargs: Any) -> Any:
+        with _use():
+            return work(*args, **kwargs)
+
+    return call
+
+
+def in_use() -> bool:
+    return _USES > 0
 
 
 def settle(before_gb: float, expect_gb: float, read: Callable[[], float], *, timeout: float = SETTLE_SECONDS,
@@ -93,7 +135,10 @@ class ChatRoom:
         return self.state.runtime.loaded_model is not None and cuda_free_vram_gb() is None
 
     def _replying(self) -> bool:
-        return int(getattr(self.state, "active_requests", 0) or 0) > 0 or getattr(self.state, "_loading_state", None) is not None
+        """The chat model is loading or working for anybody. ``active_requests`` covers a whole chat or API turn,
+        with its tool calls; ``in_use`` everything else that has the model answer."""
+        return (in_use() or int(getattr(self.state, "active_requests", 0) or 0) > 0
+                or getattr(self.state, "_loading_state", None) is not None)
 
     def _log(self, level: str, text: str) -> None:
         try:
@@ -103,8 +148,8 @@ class ChatRoom:
 
     # ---- stepping aside ----
     def make(self, refuses: Callable[[float], dict[str, Any] | None]) -> bool:
-        """Called by a memory gate that refused. True when the chat model was unloaded for this render (ask the
-        gate again). ``refuses(credit_gb)`` is the gate with that much more memory counted as free."""
+        """Called by a memory gate that refused. True when the chat model is out of the way now: unloaded for this
+        render, or ejected by its owner while the render waited (ask the gate again). ``refuses(credit_gb)`` is the gate with that much more memory counted as free."""
         from backend_service.helpers.job_queue import HEAVY_JOBS
 
         ticket = HEAVY_JOBS.held()
@@ -149,18 +194,19 @@ class ChatRoom:
             if self._replying():
                 return False
             loaded = state.runtime.loaded_model
-            fields = launch_fields(loaded)
-            if fields is None:
-                return False
             before = free_gb()
-            self.phase = "unloading"
-            try:
-                state.unload_model()
-            except Exception:
-                self.phase = None
-                raise
-            self.fields, self.share_gb, self.phase = fields, share, "away"
+            if loaded is not None:
+                fields = launch_fields(loaded)
+                self.phase = "unloading"
+                try:
+                    state.unload_model()
+                except Exception:
+                    self.phase = None
+                    raise
+                self.fields, self.share_gb, self.phase = fields, share, "away"
         after = settle(before, share, free_gb)
+        if loaded is None:  # ejected by its owner while the render waited: nothing to bring back
+            return True
         self._log("info", f"Unloaded {fields.get('modelName') or fields.get('modelRef')} to make room for a render: "
                           f"free memory {before:.1f} GB, then {after:.1f} GB. It is loaded again afterwards.")
         self._watch()

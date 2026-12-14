@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from backend_service.helpers.chat_room import uses_chat_model
 from backend_service.i18n import localized_detail
 
 
@@ -286,6 +287,7 @@ def compare_models(request: Request, body: CompareRequest) -> StreamingResponse:
             _unload_active_model()
             state.runtime.clear_warm_pool()
 
+    @uses_chat_model
     def _sse_stream():
         cleared_warm_models = state.runtime.clear_warm_pool()
         if cleared_warm_models:

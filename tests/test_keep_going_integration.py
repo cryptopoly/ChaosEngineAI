@@ -424,6 +424,30 @@ class ScriptedRunTests(Harness):
         keep_going.for_state(state2).stop(self.sid)
 
 
+class AwayFrontDoorTests(Harness):
+    """While the chat model is out for a render, no front door loads it beside the render (B1462)."""
+
+    def test_an_api_request_is_refused_like_a_chat_message(self):
+        from backend_service.helpers import chat_room
+
+        room = chat_room.for_state(self.state)
+        room.threaded = False
+        self.state.runtime.loaded_model = None
+        room.fields, room.phase = {"modelRef": "google/gemma-4-E4B-it"}, "away"
+        loads = len(self.state.runtime.load_requests)
+        ask = {"model": "google/gemma-4-E4B-it", "messages": [{"role": "user", "content": "hi"}], "stream": False}
+        for path, body in (("/v1/chat/completions", ask), ("/api/chat", ask), ("/v1/chat/completions", {**ask, "model": None}),
+                           ("/api/generate", {"model": ask["model"], "prompt": "hi", "stream": False})):
+            with self.subTest(path=path, model=body["model"]):
+                answer = self.client.post(path, json=body)
+                self.assertEqual(answer.status_code, 409, answer.text)
+                self.assertIn("unloaded while a render runs", answer.text)
+        self.assertEqual(len(self.state.runtime.load_requests), loads)
+        self.assertIsNone(self.state.runtime.loaded_model)
+        room.fields = room.phase = None
+        self.assertEqual(self.client.post("/v1/chat/completions", json=ask).status_code, 200)  # back to loading on request
+
+
 class PlanCardRunTests(Harness):
     def test_manual_grant_waits_at_the_card_and_a_decline_stops(self):
         def script(model, history):

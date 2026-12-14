@@ -267,6 +267,9 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
             imageOutputs={imageOutputs}
             runtimeBanner={runtimeBanner}
             runtimeNeedsAttention={runtimeNeedsAttention}
+            imageCatalog={props.imageCatalog}
+            hasPictures={imageReferences.length > 0}
+            onGetModel={() => onActiveTabChange(modelsPageRequest("image", "available"))}
           />
         }
         inputs={<ImageStudioInputs {...props} hasInstalledImageModels={hasInstalledImageModels} selectedImageDownload={selectedImageDownload} />}

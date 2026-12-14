@@ -1,0 +1,160 @@
+"""The recommended model for a job on one computer, from the catalogue's quality ranks (``catalog.advice``).
+
+The pick is the best-ranked model that fits comfortably (fit ``fits``, judged on the whole machine, so with the
+chat model unloaded). When nothing ranked fits comfortably, the best-ranked model that is a tight fit is picked and
+marked ``tight``. A ``faster`` pick is added when a lower-ranked model that fits takes a third of the time or
+less. A model limited to some territories is never picked, and a licence that limits or forbids commercial use is
+named with the pick. Nothing here names a model: the ranks are data.
+
+Rows are the catalogue payload dicts the screens already get (``fit``, ``availableLocally`` or ``installed``, the
+time figures), so the advice always agrees with the fit badge beside it.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Iterable
+
+from backend_service.catalog.advice import ADVICE_JOBS
+
+FASTER_FACTOR = 3.0  # a faster pick must take at most a third of the best pick's time
+
+
+def jobs_for(kind: str) -> list[str]:
+    return [job for job, spec in ADVICE_JOBS.items() if spec["kind"] == kind]
+
+
+def _installed(row: dict[str, Any]) -> bool:
+    if "installed" in row:
+        return bool(row["installed"])
+    return bool(row.get("availableLocally")) and not row.get("missingRequires")
+
+
+def _seconds(row: dict[str, Any], hardware_kind: str | None) -> float | None:
+    estimates = row.get("estimates")
+    if isinstance(estimates, dict):  # music and sounds: seconds of work per 10 s of audio
+        value = estimates.get("secondsPer10sAudio")
+    else:
+        from backend_service.helpers.time_estimate import catalog_seconds_for_host
+
+        if hardware_kind is None:
+            from backend_service.helpers.hardware_class import host_hardware_class
+
+            hardware_kind = host_hardware_class().kind
+        if hardware_kind != "cuda" and row.get("footprintMeasuredOn") == "cuda":
+            return None  # the row's figures come from an NVIDIA card: no time is known for this computer
+        value = catalog_seconds_for_host(row, hardware_kind)
+    return float(value) if isinstance(value, (int, float)) and value > 0 else None
+
+
+def _status(row: dict[str, Any]) -> str:
+    return str((row.get("fit") or {}).get("status") or "")
+
+
+def _pick(row: dict[str, Any], rank: dict[str, Any], job: str, which: str, hardware_kind: str | None) -> dict[str, Any]:
+    licence = row.get("licence") if isinstance(row.get("licence"), dict) else None
+    limited = licence is not None and licence.get("commercial") in ("no", "limited")
+    return {
+        "job": job,
+        "pick": which,
+        "id": row.get("id"),
+        "name": row.get("name"),
+        "reason": rank["reason"],
+        "thin": bool(rank.get("thin")),
+        "tight": _status(row) == "tight",
+        "installed": _installed(row),
+        "sizeGb": row.get("sizeGb"),
+        "gated": bool((licence or {}).get("gated")),
+        "seconds": _seconds(row, hardware_kind),
+        # Named only when the licence limits use: "no" forbids commercial use, "limited" allows it on conditions.
+        "licence": {"name": licence.get("name"), "commercial": licence.get("commercial")} if limited else None,
+    }
+
+
+def _usable(rows: dict[str, dict[str, Any]], rank: dict[str, Any], status: str, installed_only: bool) -> dict[str, Any] | None:
+    """The pack of this rank to use: an installed one first, else the first listed, among those with ``status``."""
+    found = [
+        rows[model] for model in rank["models"]
+        if model in rows and _status(rows[model]) == status and not rows[model].get("territoryGate")
+        and (not installed_only or _installed(rows[model]))
+    ]
+    return next((row for row in found if _installed(row)), found[0] if found else None)
+
+
+def recommend(job: str, variants: Iterable[dict[str, Any]], *, installed_only: bool = False,
+              hardware_kind: str | None = None) -> dict[str, Any]:
+    """``{"best": pick or None, "faster": pick or None}`` for ``job`` among these catalogue rows.
+
+    ``installed_only`` keeps to what is on disk (a film's Automatic never downloads)."""
+    rows = {str(row.get("id")): row for row in variants}
+    ranks = ADVICE_JOBS[job]["ranks"]
+    best_index, best_row = None, None
+    for status in ("fits", "tight"):
+        for index, rank in enumerate(ranks):
+            row = _usable(rows, rank, status, installed_only)
+            if row is not None:
+                best_index, best_row = index, row
+                break
+        if best_row is not None:
+            break
+    if best_row is None or best_index is None:
+        return {"best": None, "faster": None}
+    best = _pick(best_row, ranks[best_index], job, "best", hardware_kind)
+    faster = None
+    if best["seconds"]:
+        for rank in ranks[best_index + 1:]:
+            row = _usable(rows, rank, "fits", installed_only)
+            seconds = _seconds(row, hardware_kind) if row is not None else None
+            if row is not None and seconds and seconds * FASTER_FACTOR <= best["seconds"]:
+                faster = _pick(row, rank, job, "faster", hardware_kind)
+                break
+    return {"best": best, "faster": faster}
+
+
+def _variants(families: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [variant for family in families for variant in family.get("variants") or []]
+
+
+def advice_for(kind: str, families: list[dict[str, Any]], hardware_kind: str | None = None) -> dict[str, Any]:
+    """The picks of every job of ``kind`` (``image``, ``video`` or ``music``) among these catalogue families."""
+    variants = _variants(families)
+    return {job: recommend(job, variants, hardware_kind=hardware_kind) for job in jobs_for(kind)}
+
+
+def annotate_advice(families: list[dict[str, Any]], kind: str, hardware_kind: str | None = None) -> list[dict[str, Any]]:
+    """Mark the recommended rows: ``variant["advice"]`` lists the jobs a row is the best or the faster pick for.
+    Mutates the payload dicts (built per request) and returns the list. Never raises."""
+    try:
+        by_id = {str(variant.get("id")): variant for variant in _variants(families)}
+        for picks in advice_for(kind, families, hardware_kind).values():
+            for pick in (picks["best"], picks["faster"]):
+                if pick is not None and str(pick["id"]) in by_id:
+                    by_id[str(pick["id"])].setdefault("advice", []).append(pick)
+    except Exception:  # noqa: BLE001 - advice is an extra; a catalogue list never fails for it
+        import logging
+
+        logging.getLogger(__name__).warning("Could not work out model advice for the %s catalog", kind, exc_info=True)
+    return families
+
+
+def annotate_rows(rows: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
+    """As ``annotate_advice`` for a flat list of rows (the upscalers)."""
+    annotate_advice([{"variants": rows}], kind)
+    return rows
+
+
+def picks_for_hardware(hardware: Any) -> dict[str, dict[str, Any]]:
+    """Every job's picks on a given machine class, from the catalogue alone (nothing counted as installed):
+    what a new install of that size would be told. Used by the tests and the evidence notes."""
+    import copy
+
+    from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
+    from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
+    from backend_service.helpers.fit import annotate_fit
+    from backend_service.helpers.music import music_model_payloads
+
+    out: dict[str, dict[str, Any]] = {}
+    for kind, source in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES)):
+        families = annotate_fit(copy.deepcopy(source), kind, hardware)
+        out.update(advice_for(kind, families, hardware.kind))
+    out.update(advice_for("music", music_model_payloads(hardware), hardware.kind))
+    return out

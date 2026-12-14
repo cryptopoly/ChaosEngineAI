@@ -5,8 +5,10 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MfluxEngineBanner } from "../../components/MfluxEngineBanner";
+import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
+import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
 import { StudioStatusLine } from "../../components/studio/StudioStatusLine";
-import type { ImageModelFamily, ImageModelVariant, ImageOutputArtifact } from "../../types";
+import type { AdviceJob, ImageModelFamily, ImageModelVariant, ImageOutputArtifact, ModelAdvicePick } from "../../types";
 import { sizeLabel } from "../../utils";
 
 interface ImageStudioModelHeaderProps {
@@ -23,6 +25,11 @@ interface ImageStudioModelHeaderProps {
   imageOutputs: ImageOutputArtifact[];
   runtimeBanner: ReactNode;
   runtimeNeedsAttention: boolean;
+  /** Every catalogue row (installed or not): the recommended model is named even before it is downloaded. */
+  imageCatalog: ImageModelFamily[];
+  /** True once the person has added a picture: the advice is then for keeping a character's look. */
+  hasPictures: boolean;
+  onGetModel: (pick: ModelAdvicePick) => void;
 }
 
 export function ImageStudioModelHeader({
@@ -39,8 +46,13 @@ export function ImageStudioModelHeader({
   imageOutputs,
   runtimeBanner,
   runtimeNeedsAttention,
+  imageCatalog,
+  hasPictures,
+  onGetModel,
 }: ImageStudioModelHeaderProps) {
   const { t } = useTranslation("studio");
+  const jobs: AdviceJob[] = [hasPictures ? "pictures-look" : "pictures"];
+  const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const onDisk = Boolean(selectedImageVariant?.availableLocally) || selectedImageDownloadComplete;
   const statusLabel = imageBusy && selectedImageWillLoadOnGenerate
     ? t("imageStudio.badges.loadingIntoMemory", { defaultValue: "Loading Into Memory" })
@@ -59,11 +71,11 @@ export function ImageStudioModelHeader({
           disabled={!hasInstalledImageModels}
         >
           {hasInstalledImageModels ? (
-            installedCatalog.map((family) => (
+            recommendedFamiliesFirst(installedCatalog, jobs).map((family) => (
               <optgroup key={family.id} label={family.name}>
                 {family.variants.map((variant) => (
                   <option key={variant.id} value={variant.id}>
-                    {variant.name}
+                    {adviceOptionLabel(tf, variant.name, variant, jobs)}
                   </option>
                 ))}
               </optgroup>
@@ -73,6 +85,13 @@ export function ImageStudioModelHeader({
           )}
         </select>
       </label>
+      <ModelAdviceLine
+        pictureInput={selectedImageVariant?.pictureInput}
+        row={selectedImageVariant}
+        jobs={jobs}
+        suggest={recommendedFor(imageCatalog.flatMap((family) => family.variants), jobs[0])}
+        onGet={onGetModel}
+      />
       {selectedImageVariant ? (
         <StudioStatusLine
           state={!onDisk ? "notInstalled" : selectedImageLoaded ? "ready" : "loadsOnFirstRun"}

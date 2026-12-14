@@ -98,14 +98,15 @@ def _row(family: dict[str, Any], variant: dict[str, Any], kind: str) -> dict[str
     }
     if kind == "image":
         from backend_service.helpers.time_estimate import variant_seconds
-        from backend_service.helpers.media_input import reference_image_limit
+        from backend_service.helpers.media_input import picture_input
 
         # The catalogue time for one still at the storyboard default size, the figure the default pick ranks by (S2).
         row["secondsPerStill"] = variant_seconds(variant, "image", *STILL_RANK_SIZE)
 
-        limit = reference_image_limit(variant)
-        row["acceptsImageInput"] = limit > 0
-        row["maxReferenceImages"] = limit
+        pictures = picture_input(variant, "image")
+        row["acceptsImageInput"] = pictures["count"] > 0
+        row["maxReferenceImages"] = pictures["count"]
+        row["pictureUse"] = pictures["use"]  # "look" keeps a character from pictures, "redraw" draws over one
     if kind == "video":
         from backend_service.helpers.generation_limits import align_video_frames
 
@@ -118,12 +119,11 @@ def _row(family: dict[str, Any], variant: dict[str, Any], kind: str) -> dict[str
             else "Any frame count works."
         )
         row["defaultSeconds"] = variant.get("defaultDurationSeconds")
-        from backend_service.video_runtime.repos import image_input_support
+        from backend_service.helpers.media_input import picture_input
 
-        row["acceptsImageInput"], row["acceptsEndImage"] = image_input_support(repo)
-        from backend_service.lipsync_runtime import supports as lipsync_supports
-
-        row["lipSync"] = lipsync_supports(variant)  # make_lipsync_shot takes this row
+        pictures = picture_input(variant, "video")
+        row["acceptsImageInput"], row["acceptsEndImage"] = pictures["use"] == "start", pictures["endFrame"]
+        row["lipSync"] = pictures["soundGuide"]  # make_lipsync_shot takes this row
     return row
 
 
@@ -165,6 +165,19 @@ def downloaded_without_engine(state: Any, kind: str, model: str) -> str | None:
     return None
 
 
+def _installed_variants(state: Any, kind: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """``(family, variant)`` for every image or video row that can run now: on disk, engine present, fits."""
+    return [
+        (family, variant)
+        for family in _families(state, kind)
+        for variant in family.get("variants") or []
+        if variant.get("availableLocally")
+        and _engine_runnable(variant)
+        and _text_to_media(variant, kind)
+        and (variant.get("fit") or {}).get("status") != "wont-fit"
+    ]
+
+
 def installed_models(state: Any, kind: str) -> list[dict[str, Any]]:
     if kind not in KINDS:
         raise ValueError(f"Unknown model kind '{kind}'.")
@@ -178,15 +191,7 @@ def installed_models(state: Any, kind: str) -> list[dict[str, Any]]:
             and (variant.get("fit") or {}).get("status") != "wont-fit"
         ]
     if kind in ("image", "video"):
-        return [
-            _row(family, variant, kind)
-            for family in _families(state, kind)
-            for variant in family.get("variants") or []
-            if variant.get("availableLocally")
-            and _engine_runnable(variant)
-            and _text_to_media(variant, kind)
-            and (variant.get("fit") or {}).get("status") != "wont-fit"
-        ]
+        return [_row(family, variant, kind) for family, variant in _installed_variants(state, kind)]
     from backend_service import voice_runtime
 
     if kind == "stt":
@@ -284,3 +289,28 @@ def default_model(state: Any, kind: str) -> dict[str, Any] | None:
         if timed:
             return min(timed, key=lambda r: r["secondsPerStill"])  # min keeps the first of equal times
     return rows[0] if rows else None
+
+
+def film_model(state: Any, kind: str, cast: bool = False) -> dict[str, Any] | None:
+    """The installed model a film set to Automatic uses, chosen by the catalogue's advice (``helpers.model_advice``)
+    instead of by speed.
+
+    Stills for a film with a cast: the best-ranked installed model that keeps a character's look from pictures,
+    else any installed one that does. Clips: the best-ranked installed model that starts from a picture (a shot's
+    clip starts from its still), else any installed one that does. With none of those, and for stills of a film
+    without a cast, the usual default (``default_model``). Nothing is downloaded."""
+    job = {"image": "pictures-look" if cast else None, "video": "clip-from-picture"}.get(kind)
+    if job is None:
+        return default_model(state, kind)
+    from backend_service.helpers.media_input import picture_input
+    from backend_service.helpers.model_advice import recommend
+
+    rows = [(f, v) for f, v in _installed_variants(state, kind) if not v.get("territoryGate")]
+    best = recommend(job, [v for _, v in rows], installed_only=True)["best"]
+    use = "look" if kind == "image" else "start"
+    able = [(f, v) for f, v in rows if picture_input(v, kind)["use"] == use]
+    able.sort(key=lambda pair: (pair[1].get("fit") or {}).get("status") != "fits")  # stable: catalogue order within
+    for family, variant in rows if best else able:
+        if not best or str(variant.get("id")) == str(best["id"]):
+            return _row(family, variant, kind)
+    return default_model(state, kind)

@@ -1,0 +1,142 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { ModelAdviceLine, WordsOnlyNotice } from "../studio/ModelAdvice";
+import {
+  adviceLicenceText,
+  adviceOf,
+  adviceOptionLabel,
+  pictureInputText,
+  recommendedFamiliesFirst,
+  recommendedFirst,
+  recommendedFor,
+} from "../studio/adviceText";
+import type { ModelAdvicePick, PictureInput } from "../../types";
+
+const t = (_key: string, options: Record<string, unknown>) =>
+  String(options.defaultValue).replace(/\{(\w+)\}/g, (_match, name: string) => String(options[name]));
+
+const input = (use: PictureInput["use"], count = 0, endFrame = false): PictureInput => ({ use, count, endFrame, soundGuide: false });
+
+function pick(over: Partial<ModelAdvicePick> = {}): ModelAdvicePick {
+  return {
+    job: "pictures-look", pick: "best", id: "klein", name: "Klein", reason: "Keeps a character's look from up to 4 pictures.",
+    thin: false, tight: false, installed: true, sizeGb: 8.1, gated: false, seconds: 30, licence: null, ...over,
+  };
+}
+
+const iris = { id: "iris", name: "Iris" };
+const klein = { id: "klein", name: "Klein", advice: [pick(), pick({ job: "pictures", pick: "faster" })] };
+const qwen = { id: "qwen", name: "Qwen", advice: [pick({ job: "pictures", id: "qwen", name: "Qwen" })] };
+
+describe("what pictures a model takes, in one line", () => {
+  it("says each case in plain words", () => {
+    expect(pictureInputText(t, input("look", 4))).toBe("Takes pictures: keeps a character's look (up to 4)");
+    expect(pictureInputText(t, input("start", 1))).toBe("Starts from a picture");
+    expect(pictureInputText(t, input("start", 2, true))).toBe("Starts from a picture, and can end on one");
+    expect(pictureInputText(t, input("redraw", 1))).toContain("redraws it");
+    expect(pictureInputText(t, input("none"))).toBe("Words only: cannot use your pictures");
+    expect(pictureInputText(t, undefined)).toBe("Words only: cannot use your pictures");
+  });
+});
+
+describe("the recommended model of a job", () => {
+  it("is found among the rows, by job and by pick", () => {
+    expect(recommendedFor([iris, klein, qwen], "pictures")?.id).toBe("qwen");
+    expect(recommendedFor([iris, klein, qwen], "pictures", "faster")?.id).toBe("klein");
+    expect(recommendedFor([iris, klein, qwen], "pictures-look")?.id).toBe("klein");
+    expect(recommendedFor([iris], "pictures")).toBeNull();
+    expect(adviceOf(klein, ["pictures"])?.pick).toBe("faster");
+    expect(adviceOf(iris, ["pictures"])).toBeNull();
+  });
+
+  it("comes first in the picker and is marked there", () => {
+    expect(recommendedFirst([iris, klein, qwen], ["pictures"]).map((row) => row.id)).toEqual(["qwen", "klein", "iris"]);
+    expect(recommendedFirst([iris, klein, qwen], ["pictures-look"]).map((row) => row.id)).toEqual(["klein", "iris", "qwen"]);
+    const families = [{ id: "a", variants: [iris] }, { id: "b", variants: [iris, qwen] }];
+    const sorted = recommendedFamiliesFirst(families, ["pictures"]);
+    expect(sorted.map((family) => family.id)).toEqual(["b", "a"]);
+    expect(sorted[0].variants[0].id).toBe("qwen");
+    expect(adviceOptionLabel(t, "Qwen", qwen, ["pictures"])).toBe("Qwen (recommended)");
+    expect(adviceOptionLabel(t, "Klein", klein, ["pictures"])).toBe("Klein (faster)");
+    expect(adviceOptionLabel(t, "Iris", iris, ["pictures"])).toBe("Iris");
+  });
+
+  it("names a licence that limits or forbids commercial use", () => {
+    expect(adviceLicenceText(t, pick())).toBeNull();
+    expect(adviceLicenceText(t, pick({ licence: { name: "Research licence", commercial: "no" } }))).toBe("Research licence: no commercial use.");
+    expect(adviceLicenceText(t, pick({ licence: { name: "Community licence", commercial: "limited" } }))).toBe(
+      "Community licence: limits commercial use.",
+    );
+  });
+});
+
+describe("ModelAdviceLine", () => {
+  it("says words only for a model that takes no picture, with no recommended mark", () => {
+    const html = renderToStaticMarkup(<ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures"]} />);
+    expect(html).toContain("Words only: cannot use your pictures");
+    expect(html).toContain("model-advice__pictures--none");
+    expect(html).not.toContain("Recommended");
+  });
+
+  it("marks the recommended model with its reason, a tight fit and its licence", () => {
+    const row = { id: "klein", advice: [pick({ tight: true, licence: { name: "Community licence", commercial: "limited" } })] };
+    const html = renderToStaticMarkup(<ModelAdviceLine pictureInput={input("look", 4)} row={row} jobs={["pictures-look"]} />);
+    expect(html).toContain("Takes pictures: keeps a character&#x27;s look (up to 4)");
+    expect(html).toContain('<span class="badge accent">Recommended</span>');
+    expect(html).toContain("Keeps a character&#x27;s look from up to 4 pictures.");
+    expect(html).toContain("A tight fit on this computer");
+    expect(html).toContain("Community licence: limits commercial use.");
+  });
+
+  it("names a recommended model that is not installed, with a button to get it", () => {
+    const suggest = pick({ id: "qwen", name: "Qwen", job: "pictures", installed: false, sizeGb: 23 });
+    const html = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures"]} suggest={suggest} onGet={() => undefined} />,
+    );
+    expect(html).toContain("Qwen, not installed.");
+    expect(html).toContain("Get Qwen (23 GB)");
+    // Nothing more to say when the chosen model is the recommended one, or the recommended one is installed.
+    const installed = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures"]} suggest={{ ...suggest, installed: true }} onGet={() => undefined} />,
+    );
+    expect(installed).not.toContain("not installed");
+  });
+
+  it("leaves the picture line out where pictures never apply (music)", () => {
+    expect(renderToStaticMarkup(<ModelAdviceLine showPictureInput={false} row={iris} jobs={["song"]} />)).toBe("");
+    const html = renderToStaticMarkup(
+      <ModelAdviceLine showPictureInput={false} row={{ id: "ace", advice: [pick({ job: "song", id: "ace" })] }} jobs={["song"]} />,
+    );
+    expect(html).toContain("Recommended");
+    expect(html).not.toContain("Words only");
+  });
+});
+
+describe("WordsOnlyNotice", () => {
+  it("names the recommended model with one button to switch to it", () => {
+    const html = renderToStaticMarkup(
+      <WordsOnlyNotice model="Iris-3B" about="cast" recommended={pick()} onSwitch={() => undefined} onGet={() => undefined} />,
+    );
+    expect(html).toContain('role="status"');
+    expect(html).toContain("Iris-3B cannot keep your cast&#x27;s look");
+    expect(html).toContain("Recommended: Klein. Keeps a character&#x27;s look from up to 4 pictures.");
+    expect(html).toContain("Switch to Klein");
+    expect(html).not.toContain("Get Klein");
+  });
+
+  it("offers to get the recommended model when it is not installed, with the size of the download", () => {
+    const html = renderToStaticMarkup(
+      <WordsOnlyNotice model="Wan 2.1" about="start" recommended={pick({ installed: false })} onSwitch={() => undefined} onGet={() => undefined} />,
+    );
+    expect(html).toContain("Wan 2.1 cannot use your pictures");
+    expect(html).toContain("your start picture is left out");
+    expect(html).toContain("Get Klein (8.1 GB)");
+    expect(html).not.toContain("Switch to");
+  });
+
+  it("says so when no model that takes pictures runs here, and can still remove the pictures", () => {
+    const html = renderToStaticMarkup(<WordsOnlyNotice model="Iris-3B" about="picture" recommended={null} onRemove={() => undefined} />);
+    expect(html).toContain("No model that can use pictures fits this computer.");
+    expect(html).toContain("Remove the pictures");
+  });
+});

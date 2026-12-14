@@ -9,6 +9,7 @@ import { useDialogFocus } from "../../hooks/useDialogFocus";
 import type { StoryboardExportPreset, StoryboardResolution } from "../../types";
 import { FormatFields } from "./FormatFields";
 import { DEFAULT_FPS, DEFAULT_RESOLUTION, RESOLUTION_ALIAS, fitContext, type VideoFitSource } from "./formatLogic";
+import { FilmModelAdvice } from "./FilmModelAdvice";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { PROJECT_TEMPLATES, templateById, type ProjectTemplate } from "./projectTemplates";
 
@@ -192,6 +193,7 @@ export function ProjectDialog({
                           {imageModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                         </select>
                       </label>
+                      <FilmModelAdvice kind="image" value={imageModel} onPick={setImageModel} />
                       <label className="control-stack">
                         <span className="eyebrow">{t("storyProjects.dialog.videoModel", { defaultValue: "Video model" })}</span>
                         <select className="text-input" value={videoModel ?? ""} onChange={(event) => setVideoModel(event.target.value || null)}>
@@ -199,6 +201,7 @@ export function ProjectDialog({
                           {videoModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                         </select>
                       </label>
+                      <FilmModelAdvice kind="video" value={videoModel} onPick={setVideoModel} />
                     </Disclosure>
                   )}
                 </>

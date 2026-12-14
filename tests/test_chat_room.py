@@ -93,6 +93,11 @@ class Patched(unittest.TestCase):
         patcher = mock.patch("backend_service.helpers.chat_room.settle", lambda before, expect, read, **_: read())
         patcher.start()
         self.addCleanup(patcher.stop)
+        # A job another test file left behind would read as "busy" and hold the reload back.
+        for patcher in (mock.patch("backend_service.mcp_bridge.jobs.STORE.list", return_value=[]),
+                        mock.patch("backend_service.storyboard.store.LIVE_BATCHES", {})):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
 
 class SettleTests(unittest.TestCase):

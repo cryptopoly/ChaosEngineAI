@@ -9,7 +9,10 @@ import { useTranslation } from "react-i18next";
 import { FitBadge } from "../../components/models";
 import { fitLabel, fitTooltip } from "../../components/models/FitBadge";
 import { readFit, type Fit } from "../../components/models/fit";
+import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
+import { adviceOptionLabel, recommendedFirst, recommendedFor } from "../../components/studio/adviceText";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
+import type { AdviceJob } from "../../types";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import { LicenceAttribution, runtimeFor } from "./aceMusic";
 import { isLicenceAccepted } from "./musicLicence";
@@ -55,9 +58,11 @@ export interface MusicStudioHeaderProps {
   fit?: unknown;
   /** Opens the attribution link of a licence that names a site. */
   onOpenExternalUrl?: (url: string) => void;
+  /** Opens Music > Models, where the recommended model is downloaded when it is not installed. */
+  onGetModel?: () => void;
 }
 
-export function MusicStudioHeader({ music, fit, onOpenExternalUrl }: MusicStudioHeaderProps) {
+export function MusicStudioHeader({ music, fit, onOpenExternalUrl, onGetModel }: MusicStudioHeaderProps) {
   const { t } = useTranslation("studio");
   const { t: tLibrary } = useTranslation("library");
   const { runtime, selectedVariant, installedVariants, soundVariant } = music;
@@ -72,6 +77,9 @@ export function MusicStudioHeader({ music, fit, onOpenExternalUrl }: MusicStudio
   const musicRuntime = runtimeFor(runtime, selectedVariant);
   const variants = soundsMode ? (music.installedSoundVariants ?? []) : installedVariants;
   const verdict = readFit(fit ?? variant?.fit);
+  // The advice is for the job in hand: a song or an instrumental in Music, a sound effect (or a loop) in Sounds.
+  const jobs: AdviceJob[] = soundsMode ? ["sound", "instrumental"] : [music.studio.form.mode === "song" ? "song" : "instrumental"];
+  const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
 
   // State and the reason it is not ready, in the order the user fixes things.
   let state: StudioModelState = "notInstalled";
@@ -131,14 +139,23 @@ export function MusicStudioHeader({ music, fit, onOpenExternalUrl }: MusicStudio
           disabled={soundsMode ? music.sounds.running : music.studio.running}
           onChange={(event) => (soundsMode ? music.setSelectedSoundModelId(event.target.value) : music.setSelectedModelId(event.target.value))}
         >
-          {variants.map((option) => (
+          {recommendedFirst(variants, jobs).map((option) => (
             <option key={option.id} value={option.id}>
-              {option.name}
+              {adviceOptionLabel(tf, option.name, option, jobs)}
             </option>
           ))}
         </select>
       ) : variant ? (
         <span className="music-studio__model">{variant.name}</span>
+      ) : null}
+      {variant && !loading ? (
+        <ModelAdviceLine
+          showPictureInput={false}
+          row={variant}
+          jobs={jobs}
+          suggest={recommendedFor(soundsMode ? music.soundVariants : music.variants, jobs[0])}
+          onGet={onGetModel}
+        />
       ) : null}
       {variant && !loading ? (
         <StudioStatusLine

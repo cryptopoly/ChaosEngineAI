@@ -248,7 +248,8 @@ class PlanOpsTests(StoreCase):
         self.assertIn(p.brand.logo.path, files)
 
 
-MFLUX = {"id": "flux2", "name": "FLUX.2 Klein", "engine": "mflux", "repo": "black-forest-labs/FLUX.2-klein-4B"}
+# FLUX 3 Klein on mflux draws from reference pictures (an edit command); a model that only redraws one picture has no slots
+MFLUX = {"id": "flux3", "name": "FLUX 3 Klein", "engine": "mflux", "repo": "black-forest-labs/flux-3-image-klein"}
 SDCPP = {"id": "iris", "name": "Iris-3B Turbo", "engine": "sdcpp", "repo": "x/iris"}
 
 

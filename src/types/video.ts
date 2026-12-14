@@ -117,6 +117,10 @@ export interface VideoModelVariant {
   /** D-44: one entry per kind of machine the row is slow on (catalog field). The UI shows a note only when this machine matches an entry. */
   slowOn?: VideoSlowOn[] | null;
   fit?: ModelFit;
+  /** What pictures the model takes on its engine here; the Studios' one-line answer comes from this. */
+  pictureInput?: import("./advice").PictureInput;
+  /** The jobs this row is the recommended (or the much faster) pick for on this computer. */
+  advice?: import("./advice").ModelAdvicePick[];
   /** Settings that work best for this model on this machine (Studio panel). */
   recommendedSettings?: RecommendedSettings | null;
   /** Largest allowed edge in px for this model; the Studio inputs clamp to it (default 4096). */

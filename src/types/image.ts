@@ -137,6 +137,10 @@ export interface ImageModelVariant {
   createdAt?: string | null;
   releaseLabel?: string | null;
   fit?: ModelFit;
+  /** What pictures the model takes on its engine here; the Studios' one-line answer comes from this. */
+  pictureInput?: import("./advice").PictureInput;
+  /** The jobs this row is the recommended (or the much faster) pick for on this computer. */
+  advice?: import("./advice").ModelAdvicePick[];
   /** Settings that work best for this model on this machine (Studio panel). */
   recommendedSettings?: RecommendedSettings | null;
   /** Largest allowed edge in px for this model; the Studio inputs clamp to it (default 4096). */

@@ -7,6 +7,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { InfoTooltip } from "../../components/InfoTooltip";
 import { InputImagePicker } from "../../components/InputImagePicker";
+import { WordsOnlyNotice } from "../../components/studio/ModelAdvice";
+import { recommendedFor } from "../../components/studio/adviceText";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { nearestVideoResolution, VIDEO_ASPECTS, type Aspect } from "../../utils/sizePresets";
 import type { VideoStudioModel } from "./useVideoStudioModel";
@@ -83,6 +85,15 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
             gallery={p.imageGallery}
           />
         </div>
+      ) : variant && p.videoStartImage ? (
+        <WordsOnlyNotice
+          model={variant.name}
+          about="start"
+          recommended={recommendedFor(p.videoCatalog.flatMap((family) => family.variants), "clip-from-picture")}
+          onSwitch={p.onSelectedVideoModelIdChange}
+          onGet={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}
+          onRemove={() => p.onVideoStartImageChange(null)}
+        />
       ) : null}
 
       <div className="video-studio__tiles">

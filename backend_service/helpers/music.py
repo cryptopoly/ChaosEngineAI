@@ -175,7 +175,9 @@ def music_model_payloads(hardware: Any = None) -> list[dict[str, Any]]:
         payload = {k: copy.deepcopy(v) for k, v in family.items() if k != "variants"}
         payload["variants"] = [_annotate(v, installed) for v in family["variants"]]
         families.append(payload)
-    return annotate_fit(families, "music", hardware)
+    from backend_service.helpers.model_advice import annotate_advice
+
+    return annotate_advice(annotate_fit(families, "music", hardware), "music", hardware.kind if hardware else None)
 
 
 def installed_music_variants(hardware: Any = None) -> list[dict[str, Any]]:

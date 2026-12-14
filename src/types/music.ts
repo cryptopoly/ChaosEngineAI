@@ -103,6 +103,8 @@ export interface MusicModelVariant {
   textEncoderReady?: boolean;
   ready?: boolean;
   fit?: ModelFit;
+  /** The jobs this row is the recommended (or the much faster) pick for on this computer. */
+  advice?: import("./advice").ModelAdvicePick[];
 }
 
 export interface MusicModelFamily {

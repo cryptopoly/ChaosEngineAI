@@ -139,13 +139,15 @@ export function briefResolution(brief: string): StoryboardResolution | null {
 
 const WORD_NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const LENGTH = new RegExp(`\\b(\\d+(?:\\.\\d+)?|${Object.keys(WORD_NUMBERS).join("|")})\\s*-?\\s*(minutes?|mins?|seconds?|secs?|s)\\b`, "gi");
+// A decade is not a length: "in the 1980s", "the '70s", "late 90s", "a 90s-style advert".
+const DECADE = /\b\d{4}s\b|(?:\b(?:the|early|mid|late)[\s-]+|['’])\d0s\b|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia)\b/gi;
 /** A shorter figure is a shot's length, not the film's. */
 const MIN_FILM_SECONDS = 15;
 
 /** The film length the brief asks for, in seconds: the largest figure of 15 s or more, or null when it names none. */
 export function briefSeconds(brief: string): number | null {
   let best: number | null = null;
-  for (const match of brief.matchAll(LENGTH)) {
+  for (const match of brief.replace(DECADE, " ").matchAll(LENGTH)) {
     const number = match[1].toLowerCase();
     const value = number in WORD_NUMBERS ? WORD_NUMBERS[number] : Number(number);
     const seconds = match[2].toLowerCase().startsWith("min") ? value * 60 : value;

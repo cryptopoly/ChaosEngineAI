@@ -51,6 +51,8 @@ def run_swap(ctrl: Any, session_id: str) -> None:
             if all(states.get(j) in FINISHED or j not in states for j in job_ids):
                 break
             time.sleep(ctrl.poll_seconds)
+    except Exception as exc:  # noqa: BLE001 - told to the model in the next nudge; the run is never left with nothing scheduled
+        errors.append(f"{type(exc).__name__}: {exc}")
     finally:
         _phase(ctrl, run, "reloading")
         if fields is not None:

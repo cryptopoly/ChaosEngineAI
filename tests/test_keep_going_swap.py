@@ -156,6 +156,20 @@ class SwapSequenceTests(Base):
         self.assertEqual(self.swap.calls[-1][0], "reload")
         self.assertIn("Last error (render): generate_video: No video model installed.", self.hooks.turns[0].prompt)
 
+    def test_an_unload_that_fails_is_reported_and_the_run_goes_on(self):
+        # The run was left "running" with no turn, no kept render and nothing scheduled: only Stop got it out.
+        self.begin_swap()
+
+        def unload():
+            raise RuntimeError("the engine did not stop")
+
+        self.swap.unload = unload
+        self.ctrl.defer_render(SID, "generate_video", {})
+        self.finish()
+        self.assertEqual(len(self.hooks.turns), 1)
+        self.assertIn("Last error (render): RuntimeError: the engine did not stop", self.hooks.turns[0].prompt)
+        self.assertEqual((self.state().state, self.state().swap_phase), ("running", None))
+
     def test_waits_for_the_render_jobs_before_reloading(self):
         self.begin_swap()
         polls = {"n": 0}

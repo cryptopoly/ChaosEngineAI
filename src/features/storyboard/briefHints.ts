@@ -117,10 +117,11 @@ const SHAPES: [RegExp, StoryboardExportPreset][] = [
   [new RegExp(formatWord("square"), "i"), "1:1"],
   [new RegExp(`\\bwidescreen\\b|${formatWord("landscape")}`, "i"), "16:9"],
 ];
-// "Shorts" and "reel" are also things in a picture: shorts someone wears, a reel of line or of film. Those are taken
-// out before the shape words are read ("in shorts format" stays).
+// "Shorts" and "reel" are also things in a picture: shorts someone wears, a reel of line or of film, a man who reels
+// in a fish; "vertical" names a camera move and "4 x 5" a grid or a print. Those are taken out before the shape is read
+// ("in shorts format" stays).
 const PLAIN_USES =
-  /\b(?:in|wearing|wears|wore|with|pair\s+of|his|her)\s+(?:(?!shorts\b)[\w-]+\s+){0,2}shorts\b(?!\s+(?:format|video|clip|style)s?\b)|\b(?:fishing|film|movie|tape|cotton|cable|hose|projector)\s+reels?\b/gi;
+  /\b(?:in|wearing|wears|wore|with|pair\s+of|his|her)\s+(?:(?!shorts\b)[\w-]+\s+){0,2}shorts\b(?!\s+(?:format|video|clip|style)s?\b)|\b(?:fishing|film|movie|tape|cotton|cable|hose|projector)\s+reels?\b|\b(?:he|she|it|who|\w+(?:man|woman))\s+reels\b|\breels\s+(?:in|up|back|from|under|with|at)\b|\bvertical(?:ly)?\s+(?:(?:camera|crane|drone)\s+)?(?:tracking|panning|pan|tilt|move|movement|climb|drop|lines?)\b|\b\d+\s*x\s*\d+\s+(?:grid|inch|cm|print|photo|tiles?|matrix)\b/gi;
 
 const SIZES: [RegExp, StoryboardResolution][] = [
   [/\b(?:2160\s*p|4k|uhd|3840\s*x\s*2160)\b/i, "2160p"],
@@ -141,7 +142,8 @@ function firstNamed<T>(brief: string, table: [RegExp, T][]): T | null {
 }
 
 export function briefAspect(brief: string): StoryboardExportPreset | null {
-  return firstNamed(brief, RATIOS) ?? firstNamed(brief.replace(PLAIN_USES, " "), SHAPES);
+  const said = brief.replace(PLAIN_USES, " ");
+  return firstNamed(said, RATIOS) ?? firstNamed(said, SHAPES);
 }
 
 export function briefResolution(brief: string): StoryboardResolution | null {

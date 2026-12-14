@@ -304,6 +304,9 @@ class StyleUseTests(StoreCase):
         self.assertEqual(style.apply_scene_sound(shot, ltx, "Slow pan left"), f"Slow pan left. {line}")
         self.assertEqual(style.apply_scene_sound(shot, ltx, "Rain falls. "), f"Rain falls. {line}")
         self.assertEqual(style.apply_scene_sound(shot, ltx, f"Rain. {line}"), f"Rain. {line}")
+        long = style.apply_scene_sound(shot, ltx, "x" * 4000)  # a clip request takes 4,000 characters
+        self.assertLessEqual(len(long), 4000)
+        self.assertTrue(long.endswith(line))
         self.assertEqual(style.apply_scene_sound(shot, {"styleTags": ["general"]}, "pan"), "pan")  # a silent model
         sung = shot.model_copy(update={"vocalClip": "media/s1/vocal.wav"})
         self.assertEqual(style.apply_scene_sound(sung, ltx, "a singer"), "a singer")  # its sound is the vocal

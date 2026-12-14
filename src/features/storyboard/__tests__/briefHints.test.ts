@@ -56,6 +56,11 @@ describe("the shape a brief names", () => {
     expect(briefAspect("A vertical advert for a tea shop")).toBe("9:16");
     expect(briefAspect("Tea shop advert, 9:16, thirty seconds")).toBe("9:16");
     expect(briefAspect("Tea shop advert in 9x16")).toBe("9:16");
+    expect(briefAspect("A 9x16 in 1080p")).toBe("9:16");
+    expect(briefAspect("A fisherman reels in the last catch of the day")).toBeNull();
+    expect(briefAspect("A slow vertical tracking shot up a lighthouse")).toBeNull();
+    expect(briefAspect("Photos pinned in a 4 x 5 grid on a wall")).toBeNull();
+    expect(briefAspect("A vertical film with a vertical tracking shot")).toBe("9:16");
     expect(briefAspect("A 1:1 loop of rain")).toBe("1:1");
     // "square", "vertical" and "portrait" on their own, before what is being made
     expect(briefAspect("A square 4K advert for a small bakery")).toBe("1:1");

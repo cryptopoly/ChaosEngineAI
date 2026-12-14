@@ -85,6 +85,9 @@ def apply_to_still(project: Project, shot: Shot, folder: Path, variant: dict[str
 SCENE_SOUND_ONLY = "The only sound is the natural sound of the scene itself, recorded on location."
 
 
+PROMPT_MAX = 4000  # what a clip request takes (``VideoGenerationRequest.prompt``)
+
+
 def makes_sound(variant: dict[str, Any] | None) -> bool:
     """Whether the video model makes a clip's sound together with its picture (the ``audio`` tag of its row)."""
     return "audio" in ((variant or {}).get("styleTags") or [])
@@ -94,8 +97,9 @@ def apply_scene_sound(shot: Shot, variant: dict[str, Any] | None, prompt: str) -
     """The clip prompt with ``SCENE_SOUND_ONLY`` at its end. A lip-synced shot is left alone: its sound is the vocal."""
     if shot.vocalClip or not makes_sound(variant) or SCENE_SOUND_ONLY in prompt:
         return prompt
-    end = "" if prompt.rstrip().endswith((".", "!", "?")) else "."
-    return f"{prompt.rstrip()}{end} {SCENE_SOUND_ONLY}"
+    said = prompt.strip()[:PROMPT_MAX - len(SCENE_SOUND_ONLY) - 2].rstrip()
+    end = "" if said.endswith((".", "!", "?")) else "."
+    return f"{said}{end} {SCENE_SOUND_ONLY}"
 
 
 def apply_to_motion(project: Project, shot: Shot, prompt: str) -> str:

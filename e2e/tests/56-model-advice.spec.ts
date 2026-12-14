@@ -5,6 +5,7 @@ import { test, expect } from "./fixtures";
 import { mockMusic } from "./audioUpscaleMocks";
 import { API_BASE, TOKEN, goTo, goToProjects, openNewProjectDialog, openProject, seedProject, SHOTS_DIR, showExperimentalTabs } from "./helpers";
 import { mockVideoStudio } from "./videoMocks";
+import { mockVoiceApi } from "./voiceMocks";
 
 // Model advice: each picker says what pictures the chosen model takes and marks the recommended model for the job.
 // A model that works from words alone, chosen with a picture in play, gets a notice that names the recommended
@@ -195,6 +196,27 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await expect(advice).toContainText("Full songs with sung vocals");
       await expect(advice).not.toContainText("Words only");
       await shot(page, "music-studio-recommended");
+    });
+
+    test("Voice Studio: the speech to text pick is marked with its reason, and named with one button under another model", async ({ page }) => {
+      await showExperimentalTabs(page);
+      await mockVoiceApi(page, { ready: true });
+      await goTo(page, "Voice", "Studio");
+      await page.locator('main [role="tab"]', { hasText: /^Transcribe/ }).click({ timeout: 20_000 });
+      const select = page.locator(".voice-studio__model-field select");
+      const options = await select.locator("option").allTextContents();
+      const recommended = options.find((text) => text.includes("(recommended)"));
+      expect(recommended, "one model is the pick on any computer").toBeTruthy();
+      await select.selectOption({ label: recommended! });
+      const advice = page.locator(".voice-studio__model-field + .model-advice");
+      await expect(advice.locator(".badge.accent")).toHaveText("Recommended");
+      await expect(advice).toContainText(/No ranking was checked/);
+      await shot(page, "voice-transcribe-recommended");
+      await select.selectOption({ label: options.find((text) => !text.includes("(recommended)"))! });
+      await expect(advice.getByRole("button", { name: /^Switch to / })).toBeVisible();
+      await shot(page, "voice-transcribe-other");
+      await advice.getByRole("button", { name: /^Switch to / }).click();
+      await expect(advice.locator(".badge.accent")).toHaveText("Recommended");
     });
 
     test("New project dialog: each model says what pictures it takes, and Automatic says how it chooses", async ({ page }) => {

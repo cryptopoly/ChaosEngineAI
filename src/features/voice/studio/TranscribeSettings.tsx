@@ -43,6 +43,7 @@ export function TranscribeSettings({
 }: TranscribeSettingsProps) {
   const { t, i18n } = useTranslation("studio");
   const tf = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const recommended = recommendedFor(runtime.sttModels, "speech-to-text");
   return (
     <>
       <label className="voice-settings__field voice-studio__model-field">
@@ -64,7 +65,9 @@ export function TranscribeSettings({
         showPictureInput={false}
         row={model ? { id: model.key ?? model.id, advice: model.advice } : null}
         jobs={STT_JOBS}
-        suggest={recommendedFor(runtime.sttModels, "speech-to-text")}
+        // Choosing a model here downloads nothing (the note below says what the first file fetches), so the pick is
+        // offered with Switch whether or not it is on disk.
+        suggest={recommended ? { ...recommended, installed: true } : null}
         offerInstalled
         onSwitch={(key) => {
           const target = runtime.sttModels.find((m) => m.key === key);

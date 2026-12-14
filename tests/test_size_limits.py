@@ -295,6 +295,29 @@ class VideoLimitTests(unittest.TestCase):
         self.assertEqual(normalize_video_size(770, 500, "Lightricks/LTX-Video")[:2], (768, 512))
         self.assertEqual(normalize_video_size(833, 481, "Wan-AI/Wan2.1-T2V-14B-Diffusers")[:2], (832, 480))
 
+    def test_a_coarse_grid_keeps_the_shape(self):
+        # ltx-2-mlx works on multiples of 64. Rounding each edge alone made a 4:5 film at 480p (480 x 600) a
+        # 512 x 576 clip, 11 % too wide, which the film shows with black bars above and below.
+        for repo in ("dgrauet/ltx-2.5-mlx-q4", "dgrauet/ltx-2.3-mlx-q4"):
+            self.assertEqual(normalize_video_size(480, 600, repo)[:2], (512, 640))  # 4:5
+            self.assertEqual(normalize_video_size(480, 640, repo)[:2], (512, 704))  # 3:4
+            self.assertEqual(normalize_video_size(854, 480, repo)[:2], (896, 512))  # 16:9
+            self.assertEqual(normalize_video_size(480, 854, repo)[:2], (512, 896))  # 9:16
+            self.assertEqual(normalize_video_size(480, 480, repo)[:2], (512, 512))
+
+    def test_every_film_shape_stays_within_the_fill_tolerance(self):
+        from backend_service.storyboard.assemble_graphs import FILL_TOLERANCE
+        from backend_service.storyboard.formats import ASPECTS, RESOLUTIONS, size_for
+
+        for family in VIDEO_MODEL_FAMILIES:
+            for variant in family["variants"]:
+                for aspect in ASPECTS:
+                    for resolution in RESOLUTIONS:
+                        width, height = size_for(aspect, resolution)
+                        made = _normalize_video(variant, width, height)
+                        drift = abs(made[0] / made[1] / (width / height) - 1)
+                        self.assertLess(drift, FILL_TOLERANCE, f"{variant['id']} {aspect} {resolution}: {made[0]}x{made[1]}")
+
     def test_video_ceiling_of_8192(self):
         width, height, _ = normalize_video_size(20_000, 20_000, "Lightricks/LTX-2", max_side=1_000_000)
         self.assertLessEqual(max(width, height), HARD_MAX_SIDE)

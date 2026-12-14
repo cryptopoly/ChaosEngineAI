@@ -100,16 +100,27 @@ const FORMAT_NOUN =
 function formatWord(word: string): string {
   return `\\bin\\s+${word}\\b(?!\\s+of\\b)|\\b${word}\\s+(?:(?!of\\b)[\\w-]+\\s+){0,2}${FORMAT_NOUN}\\b|(?:^|[.,;:(])\\s*${word}\\s*(?=$|[.,;:)])`;
 }
+// A ratio in figures is what was asked for, so it is read before any word: "a reel, 4:5" is 4:5.
+const RATIOS: [RegExp, StoryboardExportPreset][] = [
+  [/\b9\s*[:x]\s*16\b/i, "9:16"],
+  [/\b4\s*[:x]\s*5\b/i, "4:5"],
+  [/\b3\s*[:x]\s*4\b/i, "3:4"],
+  [/\b1\s*[:x]\s*1\b/i, "1:1"],
+  [/\b16\s*[:x]\s*9\b/i, "16:9"],
+];
 const SHAPES: [RegExp, StoryboardExportPreset][] = [
-  [new RegExp(`\\b(?:9\\s*[:x]\\s*16|vertical)\\b|${formatWord("portrait")}`, "i"), "9:16"],
+  [new RegExp(`\\bvertical\\b|${formatWord("portrait")}`, "i"), "9:16"],
   // "Story", "reel" and "short" name a tall film only as nouns for one: "a short story" and "a short film" do not.
   [/\breels?\b|\bshorts\b|\b(?:as|for)\s+a\s+short(?=\s*(?:$|[.,;:)]))|\bstor(?:y|ies)\s+(?:format|posts?)\b|\bfor\s+(?:my\s+)?stories(?=\s*(?:$|[.,;:)]))/i, "9:16"],
-  // A post in portrait is 4:5 unless the brief names 3:4.
-  [/\b4\s*[:x]\s*5\b|\b(?:portrait|feed)\s+posts?\b(?![^]*\b3\s*[:x]\s*4\b)/i, "4:5"],
-  [/\b3\s*[:x]\s*4\b/i, "3:4"],
-  [new RegExp(`\\b1\\s*[:x]\\s*1\\b|${formatWord("square")}`, "i"), "1:1"],
-  [new RegExp(`\\b(?:16\\s*[:x]\\s*9|widescreen)\\b|${formatWord("landscape")}`, "i"), "16:9"],
+  // A post in portrait or for the feed is 4:5.
+  [/\b(?:portrait|feed)\s+posts?\b|\bfor\s+(?:the|my|our|your|their)\s+feed\b(?!\s+(?:store|shop|mill|bin|trough|bag)s?\b)/i, "4:5"],
+  [new RegExp(formatWord("square"), "i"), "1:1"],
+  [new RegExp(`\\bwidescreen\\b|${formatWord("landscape")}`, "i"), "16:9"],
 ];
+// "Shorts" and "reel" are also things in a picture: shorts someone wears, a reel of line or of film. Those are taken
+// out before the shape words are read ("in shorts format" stays).
+const PLAIN_USES =
+  /\b(?:in|wearing|wears|wore|with|pair\s+of|his|her)\s+(?:(?!shorts\b)[\w-]+\s+){0,2}shorts\b(?!\s+(?:format|video|clip|style)s?\b)|\b(?:fishing|film|movie|tape|cotton|cable|hose|projector)\s+reels?\b/gi;
 
 const SIZES: [RegExp, StoryboardResolution][] = [
   [/\b(?:2160\s*p|4k|uhd|3840\s*x\s*2160)\b/i, "2160p"],
@@ -130,7 +141,7 @@ function firstNamed<T>(brief: string, table: [RegExp, T][]): T | null {
 }
 
 export function briefAspect(brief: string): StoryboardExportPreset | null {
-  return firstNamed(brief, SHAPES);
+  return firstNamed(brief, RATIOS) ?? firstNamed(brief.replace(PLAIN_USES, " "), SHAPES);
 }
 
 export function briefResolution(brief: string): StoryboardResolution | null {

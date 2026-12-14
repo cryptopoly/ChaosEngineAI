@@ -11,7 +11,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import { AskLeadCard } from "../lead/AskLeadCard";
 import { stageButtonHidden } from "../lead/byHand";
-import { leadStarted } from "../lead/leadGate";
+import { leadBefore, leadStarted } from "../lead/leadGate";
 import { leadPause } from "../lead/leadPause";
 import { pauseFull, pauseShort } from "../lead/leadPauseText";
 import { LeadPanel } from "../lead/LeadPanel";
@@ -93,10 +93,11 @@ function lead(snap: LeadSnapshot | null, messages: ChatMessage[] = [], over: Par
 
 const story = { busy: false, op: vi.fn(async () => true), reload: vi.fn() } as unknown as UseStoryboardResult;
 
-function panel(snap: LeadSnapshot | null, messages: ChatMessage[] = [], p = project, r: LeadReady | null = ready()) {
+function panel(snap: LeadSnapshot | null, messages: ChatMessage[] = [], p = project, r: LeadReady | null = ready(), writing = false) {
   const l = lead(snap, messages);
   return renderToStaticMarkup(
     <LeadPanel project={p} story={story} lead={l} status={leadStatus(snap, p.shots.length > 0)} ready={r} chat={chat} byHand={false} onByHand={vi.fn()}
+      writing={writing} onWriting={vi.fn()}
       pause={leadPause(snap?.run ?? null, r, true)} onUseSize={vi.fn()} onReload={vi.fn()} />,
   );
 }
@@ -402,9 +403,9 @@ describe("the lead's state, worked out by the app", () => {
 });
 
 describe("the one status line", () => {
-  function line(snap: LeadSnapshot, onOverview = false, r: LeadReady | null = ready(), loaded = true) {
+  function line(snap: LeadSnapshot, onOverview = false, r: LeadReady | null = ready(), loaded = true, before: "writing" | "shots" | "setup" | null = null) {
     return renderToStaticMarkup(
-      <LeadStatusLine status={leadStatus(snap, true)} run={snap.run} busy={false} onOverview={onOverview}
+      <LeadStatusLine status={leadStatus(snap, true)} run={snap.run} busy={false} onOverview={onOverview} before={before}
         pause={leadPause(snap.run, r, loaded)} facts={{ size: "1080p" }}
         onStop={vi.fn()} onOpenLead={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} />,
     );
@@ -432,6 +433,40 @@ describe("the one status line", () => {
     expect(line(waiting)).toContain(">Review<");
     expect(line(waiting, true)).not.toContain(">Review<");
     expect(line(waiting, true)).toContain(">Stop<");
+  });
+
+  it("before the lead has a run it says what the lead is at: writing the shots, offering them, waiting for the setup", () => {
+    const fresh = snapshot();
+    const writing = line(fresh, true, ready(), true, "writing");
+    expect(writing).toContain("<strong>Lead</strong>");
+    expect(writing).toContain("Writing the shots…");
+    expect(writing).not.toContain("<button");
+    const offered = line(fresh, false, ready(), true, "shots");
+    expect(offered).toContain("Has a shot list for you to check.");
+    expect(offered).toContain(">Review<");
+    // On Overview the list and its buttons are in the lead column.
+    expect(line(fresh, true, ready(), true, "shots")).not.toContain("<button");
+    const setup = line(fresh, true, ready(), true, "setup");
+    expect(setup).toContain("Waiting for you to check the setup.");
+    expect(setup).not.toContain("<button");
+  });
+
+  it("a screen reader is told the sentence alone: the time left and the buttons are outside the live region", () => {
+    const auto = run({ phase: "gpu_swap", grant: { mode: "auto", secondsLeft: 7140 } } as Partial<KeepGoingRun>);
+    const html = line(snapshot({
+      run: auto, resting: true,
+      job: { id: "j", label: "render", state: "running", progress: { phase: "clip 2 of 4", etaSeconds: 380 } } as never,
+    }));
+    // What is on the screen is unchanged.
+    expect(html).toContain("Making clip 2 of 4 · about 6 min left. The lead is resting.");
+    expect(html).toContain("Keeps going by itself · 1 h 59 min left.");
+    const live = html.match(/<p class="sr-only" role="status" aria-live="polite">(.*?)<\/p>/)?.[1] ?? "";
+    expect(live).toBe("Lead · Making clip 2 of 4. The lead is resting.");
+    expect(html.match(/aria-live/g)).toHaveLength(1);
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+    // A pause is said as it reads.
+    const paused = line(snapshot({ run: run({ state: "stopped", stopCode: "user_stopped", turnRunning: false }) }));
+    expect(paused).toContain('<p class="sr-only" role="status" aria-live="polite">Lead · Paused: you stopped it.</p>');
   });
 
   it("a question, a pause and a finished film each have their one button and no Stop", () => {
@@ -487,6 +522,12 @@ describe("the lead column", () => {
     expect(html).toContain("Here is a shot list for your brief.");
     expect(html).toContain("A salt road at dawn");
     expect(html).toContain("Use these 1 shots");
+    expect(html).not.toContain("Before we start");
+  });
+
+  it("the shot list being written shows in the column from the shell's word, so a look at another tab does not lose it", () => {
+    const html = panel(snapshot(), [], project, ready(), true);
+    expect(html).toContain("Writing the shots…");
     expect(html).not.toContain("Before we start");
   });
 
@@ -627,7 +668,7 @@ describe("the lead column", () => {
     const snap = snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode: "gpu_reload_failed", stopDetail: raw, turnRunning: false }) });
     const html = renderToStaticMarkup(
       <LeadPanel project={project} story={story} lead={lead(snap, thread.slice(0, 2))} status={leadStatus(snap, false)} ready={ready()} chat={chat}
-        byHand={false} onByHand={vi.fn()} pause={leadPause(snap.run, ready(), false)} onUseSize={vi.fn()} onReload={vi.fn()} />,
+        byHand={false} onByHand={vi.fn()} writing={false} onWriting={vi.fn()} pause={leadPause(snap.run, ready(), false)} onUseSize={vi.fn()} onReload={vi.fn()} />,
     );
     expect(html).toContain("The chat model could not be loaded again after the render.");
     expect(html).toMatch(/<button[^>]*class="primary-button"[^>]*>Load the model again<\/button>/);
@@ -733,6 +774,27 @@ describe("the one bright button on Overview before the lead starts", () => {
     expect(stageButtonHidden({ onOverview: true, leadStarted: false, byHand: true })).toBe(false);
     expect(stageButtonHidden({ onOverview: true, leadStarted: true, byHand: false })).toBe(false);
     expect(stageButtonHidden({ onOverview: false, leadStarted: false, byHand: false })).toBe(false);
+  });
+
+  it("before the lead has a run, the line under the tabs is the lead's while the lead is the one acting", () => {
+    const setup = leadStatus(snapshot(), false);
+    const idle = leadStatus(snapshot(), true);
+    const base = { status: setup, started: false, byHand: false, writing: false, proposal: false, onOverview: true };
+    // A new film on Overview: the lead waits for the setup to be checked. On another tab the stage speaks.
+    expect(leadBefore(base)).toBe("setup");
+    expect(leadBefore({ ...base, onOverview: false })).toBeNull();
+    // A film with shots and no lead yet keeps the stage's sentence.
+    expect(leadBefore({ ...base, status: idle })).toBeNull();
+    // The shot list, written and then offered, on every tab.
+    expect(leadBefore({ ...base, writing: true, onOverview: false })).toBe("writing");
+    expect(leadBefore({ ...base, proposal: true, onOverview: false })).toBe("shots");
+    expect(leadBefore({ ...base, status: idle, proposal: true })).toBe("shots");
+    // By hand the stage speaks to the owner, unless the lead was started and is writing the shots.
+    expect(leadBefore({ ...base, byHand: true })).toBeNull();
+    expect(leadBefore({ ...base, byHand: true, proposal: true })).toBeNull();
+    expect(leadBefore({ ...base, byHand: true, writing: true })).toBe("writing");
+    // Once the lead has a run, its own states say it.
+    expect(leadBefore({ ...base, started: true, proposal: true })).toBeNull();
   });
 
   it("a lead has started once it has a thread, a run or a turn", () => {

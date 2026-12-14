@@ -206,6 +206,30 @@ describe("stage rail in each status", () => {
   });
 });
 
+describe("the stage's sentence for an owner who works by hand", () => {
+  const empty = { id: "p2", revision: 1, shots: [] } as unknown as StoryboardProject;
+  const story = { busy: false, batch: null, startBatch: vi.fn(), resumeBatch: vi.fn() };
+  function drafts(extra: { byHand?: boolean; currentTab?: ProjectTabId; project?: StoryboardProject }) {
+    const guide = guideWith("shots");
+    const shown = shownStage(railStages(guide.stages), "drafts")!;
+    return renderToStaticMarkup(
+      <StagePanel shown={shown} guide={guide} project={extra.project ?? empty} story={story} onTab={vi.fn()} currentTab={extra.currentTab ?? "storyboard"} byHand={extra.byHand} />,
+    );
+  }
+
+  it("with no shot yet, on the tab where a shot is added, it says to add one instead of sending the owner away", () => {
+    const html = drafts({ byHand: true });
+    expect(html).toContain("<strong>Drafts</strong> · Add your first shot.");
+    expect(html).not.toContain("Write the shots first.");
+  });
+
+  it("keeps the stage's own sentence when the lead is to write the shots, on another tab, and once a shot exists", () => {
+    expect(drafts({ byHand: false })).toContain("Write the shots first.");
+    expect(drafts({ byHand: true, currentTab: "overview" })).toContain("Write the shots first.");
+    expect(drafts({ byHand: true, project })).toContain("Write the shots first.");
+  });
+});
+
 describe("stage rail for a music video", () => {
   it("shows the Song stage first and leads with it before a song is attached", () => {
     const html = render(guideWith("shots"), { musicVideo: true });

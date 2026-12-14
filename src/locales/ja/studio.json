@@ -3505,7 +3505,10 @@
       "export": "書き出しを開く",
       "noShots": "作成するショットはまだありません。"
     },
-    "label": "映画のステージ"
+    "label": "映画のステージ",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3775,7 +3778,9 @@
       "carryOn": "続ける",
       "export": "書き出し",
       "carrying": "自動で続行中 · 残り {hours} 時間 {minutes} 分。",
-      "stop": "停止"
+      "stop": "停止",
+      "writing": null,
+      "shots": null
     },
     "name": "リード",
     "pause": {

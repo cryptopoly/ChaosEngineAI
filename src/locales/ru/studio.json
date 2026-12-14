@@ -3505,7 +3505,10 @@
       "export": "Открыть «Экспорт»",
       "noShots": "Шотов для создания пока нет."
     },
-    "label": "Этапы фильма"
+    "label": "Этапы фильма",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3775,7 +3778,9 @@
       "carryOn": "Продолжить",
       "export": "Экспорт",
       "carrying": "Продолжает сам · осталось {hours} ч {minutes} мин.",
-      "stop": "Стоп"
+      "stop": "Стоп",
+      "writing": null,
+      "shots": null
     },
     "name": "Руководитель",
     "pause": {

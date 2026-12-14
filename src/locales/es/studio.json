@@ -3505,7 +3505,10 @@
       "export": "Abrir Exportar",
       "noShots": "Aún no hay planos que hacer."
     },
-    "label": "Etapas de la película"
+    "label": "Etapas de la película",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3775,7 +3778,9 @@
       "carryOn": "Seguir",
       "export": "Exportar",
       "carrying": "Sigue solo · quedan {hours} h {minutes} min.",
-      "stop": "Detener"
+      "stop": "Detener",
+      "writing": null,
+      "shots": null
     },
     "name": "Líder",
     "pause": {

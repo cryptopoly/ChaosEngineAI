@@ -3505,7 +3505,10 @@
       "export": "開啟匯出",
       "noShots": "暫時沒有要製作的鏡頭。"
     },
-    "label": "影片的各個階段"
+    "label": "影片的各個階段",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3775,7 +3778,9 @@
       "carryOn": "繼續",
       "export": "匯出",
       "carrying": "自行繼續 · 還剩 {hours} 小時 {minutes} 分鐘。",
-      "stop": "停止"
+      "stop": "停止",
+      "writing": null,
+      "shots": null
     },
     "name": "負責人",
     "pause": {

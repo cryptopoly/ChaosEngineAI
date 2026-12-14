@@ -5,6 +5,7 @@
 import { useTranslation } from "react-i18next";
 import type { KeepGoingRun } from "../../../types";
 import { formatTimeLeft } from "../../chat/keepGoing";
+import type { LeadBefore } from "./leadGate";
 import type { LeadPause } from "./leadPause";
 import { pauseShort, sizeName, type PauseFacts } from "./leadPauseText";
 import { minutesLeft, type LeadStatus } from "./leadStatus";
@@ -44,8 +45,17 @@ export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, 
   }
 }
 
+/** The sentence after "Lead ·" before the lead has a run. */
+export function beforeSentence(t: T, before: LeadBefore): string {
+  if (before === "writing") return t("lead.status.writing", { defaultValue: "Writing the shots…" });
+  if (before === "shots") return t("lead.status.shots", { defaultValue: "Has a shot list for you to check." });
+  return t("lead.status.setup", { defaultValue: "Waiting for you to check the setup." });
+}
+
 export interface LeadStatusLineProps {
   status: LeadStatus;
+  /** Before the lead has a run: what it is at (`leadBefore`). */
+  before?: LeadBefore | null;
   run: KeepGoingRun | null;
   /** Why the lead is paused and what solves it. */
   pause: LeadPause | null;
@@ -61,12 +71,18 @@ export interface LeadStatusLineProps {
   onReload: () => void;
 }
 
-export function LeadStatusLine({ status, run, pause, facts, busy, onOverview, onStop, onOpenLead, onExport, onUseSize, onReload }: LeadStatusLineProps) {
+export function LeadStatusLine({ status, before = null, run, pause, facts, busy, onOverview, onStop, onOpenLead, onExport, onUseSize, onReload }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
   const stoppable = status.active || status.state === "thinking" || status.state === "rendering";
+  const name = t("lead.name", { defaultValue: "Lead" });
+  // What a screen reader is told when the lead's state changes: the sentence, without the minutes left. The time and
+  // the buttons are outside the live region, so a minute passing is not read out again.
+  const said = before ? beforeSentence(t, before) : leadSentence(t, { ...status, etaSeconds: null }, pause, facts);
   let button: { label: string; onClick: () => void; primary: boolean } | null = null;
-  if (status.state === "approval") {
+  if (before === "shots") {
+    button = { label: t("lead.status.review", { defaultValue: "Review" }), onClick: onOpenLead, primary: true };
+  } else if (status.state === "approval") {
     button = { label: t("lead.status.review", { defaultValue: "Review" }), onClick: onOpenLead, primary: true };
   } else if (status.state === "question") {
     button = { label: t("lead.status.answer", { defaultValue: "Answer" }), onClick: onOpenLead, primary: true };
@@ -84,11 +100,12 @@ export function LeadStatusLine({ status, run, pause, facts, busy, onOverview, on
     button = { label: t("lead.status.export", { defaultValue: "Export" }), onClick: onExport, primary: true };
   }
   return (
-    <div className={`stage-rail__panel lead-status lead-status--${status.state}`} role="status" aria-live="polite" data-testid="lead-status">
+    <div className={`stage-rail__panel lead-status lead-status--${before ?? status.state}`} data-testid="lead-status">
+      <p className="sr-only" role="status" aria-live="polite">{`${name} · ${said}`}</p>
       <p className="stage-rail__message">
-        <strong>{t("lead.name", { defaultValue: "Lead" })}</strong>
+        <strong>{name}</strong>
         {" · "}
-        {leadSentence(t, status, pause, facts)}
+        {before ? beforeSentence(t, before) : leadSentence(t, status, pause, facts)}
         {left && status.active && !onOverview ? (
           <span className="lead-status__grant">
             {" "}

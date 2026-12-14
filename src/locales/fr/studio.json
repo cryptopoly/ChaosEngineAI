@@ -3505,7 +3505,10 @@
       "export": "Ouvrir Export",
       "noShots": "Il n’y a pas encore de plans à créer."
     },
-    "label": "Étapes du film"
+    "label": "Étapes du film",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3775,7 +3778,9 @@
       "carryOn": "Continuer",
       "export": "Export",
       "carrying": "Continue seul · {hours} h {minutes} min restantes.",
-      "stop": "Arrêter"
+      "stop": "Arrêter",
+      "writing": null,
+      "shots": null
     },
     "name": "Chef",
     "pause": {

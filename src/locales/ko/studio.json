@@ -3505,7 +3505,10 @@
       "export": "내보내기 열기",
       "noShots": "아직 만들 컷이 없습니다."
     },
-    "label": "영상 단계"
+    "label": "영상 단계",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3775,7 +3778,9 @@
       "carryOn": "계속",
       "export": "내보내기",
       "carrying": "스스로 계속하는 중 · {hours}시간 {minutes}분 남음.",
-      "stop": "중지"
+      "stop": "중지",
+      "writing": null,
+      "shots": null
     },
     "name": "리더",
     "pause": {

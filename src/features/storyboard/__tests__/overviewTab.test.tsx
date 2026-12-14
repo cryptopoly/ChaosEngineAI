@@ -4,6 +4,7 @@ import type { StoryboardProject, StoryboardShot, StoryboardTimeline } from "../.
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
+import type { LeadSnapshot } from "../../../api/storyboardLead";
 import { leadStatus } from "../lead/leadStatus";
 import type { UseLeadResult } from "../lead/useLead";
 import { sheetItems } from "../overviewLogic";
@@ -26,13 +27,13 @@ const project = {
 } as unknown as StoryboardProject;
 const timeline = { shots: [], audio: [], total: 16, problems: [] } as unknown as StoryboardTimeline;
 
-function render(p: StoryboardProject) {
+function render(p: StoryboardProject, snap: LeadSnapshot | null = null) {
   const story = { batch: null, batchProgress: null, busy: false, op: vi.fn(), startBatch: vi.fn(), cancelBatch: vi.fn() } as unknown as UseStoryboardResult;
   const deps = { imageGallery: [], videoGallery: [], imageModels: [], videoModels: [] };
   const ok = async () => true;
-  const lead: UseLeadResult = { lead: null, messages: [], busy: false, error: null, start: ok, stop: ok, send: ok, grant: ok, fresh: ok, clearError: () => undefined };
+  const lead: UseLeadResult = { lead: snap, messages: [], busy: false, error: null, start: ok, stop: ok, send: ok, grant: ok, fresh: ok, clearError: () => undefined };
   return renderToStaticMarkup(
-    <OverviewTab story={story} project={p} timeline={timeline} deps={deps} onTab={vi.fn()} onOpenShot={vi.fn()} lead={lead} leadStatus={leadStatus(null, p.shots.length > 0)} byHand={false} onByHand={vi.fn()} ready={null} pause={null} onUseSize={vi.fn()} onFormat={vi.fn()} onReload={vi.fn()} />,
+    <OverviewTab story={story} project={p} timeline={timeline} deps={deps} onTab={vi.fn()} onOpenShot={vi.fn()} lead={lead} leadStatus={leadStatus(snap, p.shots.length > 0)} byHand={false} onByHand={vi.fn()} leadWriting={false} onLeadWriting={vi.fn()} ready={null} pause={null} onUseSize={vi.fn()} onFormat={vi.fn()} onReload={vi.fn()} />,
   );
 }
 
@@ -95,6 +96,18 @@ describe("Overview after the stage rail (audit change 1)", () => {
     expect(html).toContain("overview-tab--lead");
     expect(html.indexOf("lead-panel")).toBeLessThan(html.indexOf("overview-tab__film"));
     expect(html).toContain("Film setup");
+  });
+
+  it("Film setup is open for a new film, and closed once the lead has started, shots or not", () => {
+    const isOpen = (html: string) => /<details[^>]*id="disclosure-story-settings"[^>]*\sopen=""/.test(html);
+    const empty = { ...project, shots: [] } as StoryboardProject;
+    expect(isOpen(render(empty))).toBe(true);
+    const working: LeadSnapshot = {
+      projectId: "p1", sessionId: "lead-p1", messageCount: 1, messages: [], run: null,
+      turn: { running: true, plans: [], partial: null }, resting: false, job: null, notes: [],
+    };
+    expect(isOpen(render(empty, working))).toBe(false);
+    expect(render(empty, working)).toContain("Film setup");
   });
 
   it("shows no shot sheet for an empty project", () => {

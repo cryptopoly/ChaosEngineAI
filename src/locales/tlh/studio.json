@@ -3505,7 +3505,10 @@
       "export": null,
       "noShots": null
     },
-    "label": null
+    "label": null,
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3775,7 +3778,9 @@
       "carryOn": null,
       "export": null,
       "carrying": null,
-      "stop": null
+      "stop": null,
+      "writing": null,
+      "shots": null
     },
     "name": null,
     "pause": {

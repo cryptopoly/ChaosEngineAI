@@ -3505,7 +3505,10 @@
       "export": "Export öffnen",
       "noShots": "Es gibt noch keine Shots zum Erstellen."
     },
-    "label": "Phasen des Films"
+    "label": "Phasen des Films",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3775,7 +3778,9 @@
       "carryOn": "Weitermachen",
       "export": "Export",
       "carrying": "Macht von selbst weiter · noch {hours} h {minutes} min.",
-      "stop": "Stoppen"
+      "stop": "Stoppen",
+      "writing": null,
+      "shots": null
     },
     "name": "Leitung",
     "pause": {

@@ -26,9 +26,11 @@ export interface StagePanelProps {
   currentTab?: ProjectTabId;
   /** The sentence alone: on Overview the lead's Start is the one bright button until the lead starts (D0230). */
   noButton?: boolean;
+  /** The owner makes this film by hand (`lead/byHand.ts`). */
+  byHand?: boolean;
 }
 
-export function StagePanel({ shown, guide, project, story, onTab, currentTab, noButton }: StagePanelProps) {
+export function StagePanel({ shown, guide, project, story, onTab, currentTab, noButton, byHand }: StagePanelProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
@@ -81,13 +83,16 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
   // Open Export on Export, Open the Storyboard on the Storyboard: nothing to do. A button that scrolls to the Song
   // section still does something on Plan.
   const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
+  // By hand with no shot yet, on the tab where a shot is added: the line says that. The stage's own sentence
+  // ("Write the shots first.") would send the owner away from the Add shot button under it.
+  const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "drafts" && currentTab === "storyboard";
 
   return (
     <div className={`stage-rail__panel stage-rail__panel--${shown.look}`} aria-live="polite">
       <p className="stage-rail__message">
         <strong>{names[shown.stage.id]}</strong>
         {" · "}
-        {shown.stage.message}
+        {addFirst ? t("guide.byHand.addShot", { defaultValue: "Add your first shot." }) : shown.stage.message}
       </p>
       {(nothing ?? noModel) && !noButton ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
       {action && !opensOpenTab && !noButton ? (

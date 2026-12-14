@@ -45,6 +45,10 @@ export interface LeadPanelProps {
   /** The owner chose to work by hand; "Work by hand instead" goes to where a shot is added by hand. */
   byHand: boolean;
   onByHand: () => void;
+  /** The shot list is being written. Kept by the project's shell, so the line under the tabs says it too and a look
+   *  at another tab does not lose it. */
+  writing: boolean;
+  onWriting: (writing: boolean) => void;
 }
 
 function LeadReply({ message, question }: { message: ChatMessage; question: boolean }) {
@@ -73,14 +77,13 @@ function LeadReply({ message, question }: { message: ChatMessage; question: bool
   );
 }
 
-export function LeadPanel({ project, story, lead, status, ready, pause, onUseSize, onReload, chat, onOpenAppTab, byHand, onByHand }: LeadPanelProps) {
+export function LeadPanel({ project, story, lead, status, ready, pause, onUseSize, onReload, chat, onOpenAppTab, byHand, onByHand, writing, onWriting: setWriting }: LeadPanelProps) {
   const { t } = useTranslation("studio");
   const [text, setText] = useState("");
   // How the lead works is chosen before every new run: nothing is picked until the owner picks.
   const [pick, setPickState] = useState<LeadWorkPick>(() => pickFor(project.id));
   const setPick = (next: LeadWorkPick) => { rememberPick(project.id, next); setPickState(next); };
   const [needPick, setNeedPick] = useState(false);
-  const [writing, setWriting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const elapsed = useElapsed(writing);
   const end = useRef<HTMLLIElement>(null);

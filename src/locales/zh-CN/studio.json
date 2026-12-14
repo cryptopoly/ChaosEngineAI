@@ -3505,7 +3505,10 @@
       "export": "打开导出",
       "noShots": "暂时没有要制作的镜头。"
     },
-    "label": "影片的各个阶段"
+    "label": "影片的各个阶段",
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3775,7 +3778,9 @@
       "carryOn": "继续",
       "export": "导出",
       "carrying": "自行继续 · 还剩 {hours} 小时 {minutes} 分钟。",
-      "stop": "停止"
+      "stop": "停止",
+      "writing": null,
+      "shots": null
     },
     "name": "负责人",
     "pause": {

@@ -71,7 +71,7 @@
 ### Storyboard and agent bridge
 
 - Plan tab (brief, proposed shots with a suggested count, style references, brand kit), a freestyle board tab, take compare, durable batches that pause and resume across a restart, burnt-in captions with a look, a corner logo and title and end cards.
-- A **stage rail** from song to export, a lip-sync coverage table with a fix for each skipped shot, draft sizes shown with **Choose for final**, failed shots explained with one action, a **Ready to export?** check and a Music video template. The Board tab is now under **More**.
+- A **stage rail** from song to export, a lip-sync coverage table with a fix for each skipped shot, draft sizes shown with **Choose for final**, failed shots explained with one action, a **Ready to export?** check and a Music video template.
 - **Characters across shots**: switch **In every shot** on a character, and leave them out of single shots. Stills get the character's description, and the pictures when the still model takes them.
 - In a song project, shot clips start muted so the song plays clean.
 - An AI label (a metadata tag, forced when a clip is marked as a cloned voice) and `.chaosfilm` bundles for sharing and backup. "Use in storyboard" appears in the Image and Video Galleries, the Voice Library and Music.

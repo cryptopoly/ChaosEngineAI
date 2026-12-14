@@ -3575,5 +3575,13 @@
     "cancelledBody": null,
     "cancel": null,
     "madeFrom": null
+  },
+  "viewer": {
+    "open": null,
+    "openShot": null,
+    "openPicture": null,
+    "previous": null,
+    "next": null,
+    "place": null
   }
 }

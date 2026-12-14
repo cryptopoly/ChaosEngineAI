@@ -18,6 +18,7 @@ import { BoardCanvas } from "./BoardCanvas";
 import { orderShots, sameOrder, type Pos } from "./boardLogic";
 import { BoardSide } from "./BoardSide";
 import { BoardToolbar } from "./BoardToolbar";
+import { MediaViewer } from "../MediaViewer";
 import { useBoardInput } from "./useBoardInput";
 import { useBoardPositions } from "./useBoardPositions";
 import { useBoardView } from "./useBoardView";
@@ -42,6 +43,8 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
   const [multi, setMulti] = useState(false);
   const [adding, setAdding] = useState<{ files: File[]; at: Pos } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // The card whose picture is shown large (B1465); null while the viewer is closed.
+  const [viewing, setViewing] = useState<string | null>(null);
   const { cards, pos } = positions;
 
   // Cards that left the project (Undo, another tab, the agent) leave the selection too.
@@ -58,6 +61,11 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
     view.fit(Object.values(pos));
   }, [cards.length, pos, view]);
 
+  const viewable = cards.filter((c) => c.image);
+  const cardName = (c: (typeof cards)[number]) =>
+    c.kind === "shot"
+      ? `${t("board.shot.untitled", { defaultValue: "Shot {n}", n: c.number ?? 0 })}${c.title ? ` · ${c.title}` : ""}`
+      : c.title || t("board.freestyle.unnamed", { defaultValue: "Unnamed" });
   const shotIds = project.shots.map((s) => s.id);
   const selectedShots = selection.filter((id) => shotIds.includes(id)).length;
   const nextOrder = orderShots(shotIds, selection, pos);
@@ -93,6 +101,7 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
           onClear={() => setSelected([])}
           onOrder={() => void order()}
           onAddFiles={(files) => setAdding({ files, at: centre() })}
+          onOpenLarge={selection.length === 1 && viewable.some((c) => c.id === selection[0]) ? () => setViewing(selection[0]) : undefined}
         />
         <p id="board-keys-hint" className="muted-text board-tab__hint">
           {t("board.freestyle.keysHint", { defaultValue: "Drag cards anywhere. Keys: arrows go to the next card; Space selects; arrows move selected cards (Shift for a bigger step, Alt goes to the next card instead); Escape clears." })}
@@ -106,6 +115,7 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
           input={input}
           song={project.song ?? null}
           onDropPictures={(files, at) => setAdding({ files, at })}
+          onOpenCard={(id) => viewable.some((c) => c.id === id) && setViewing(id)}
         />
         {project.song ? null : (
           <p className="muted-text board-tab__hint">
@@ -115,6 +125,14 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
         <p className="muted-text board-tab__notice" role="status" aria-live="polite">{notice ?? ""}</p>
       </div>
       <BoardSide story={story} project={project} selected={selection} chat={chat} onTab={onTab} onClearSelection={() => setSelected([])} />
+      {viewing && viewable.some((c) => c.id === viewing) ? (
+        <MediaViewer
+          projectId={project.id}
+          items={viewable.map((c) => ({ rel: c.image as string, kind: c.imageIsClip ? ("clip" as const) : ("still" as const), label: cardName(c) }))}
+          start={viewable.findIndex((c) => c.id === viewing)}
+          onClose={() => setViewing(null)}
+        />
+      ) : null}
       {adding ? (
         <BoardAddPictures
           story={story}

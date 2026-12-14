@@ -12353,6 +12353,86 @@ button.licence-chip:focus-visible {
   opacity: 1;
   background: color-mix(in srgb, var(--app-bg) 45%, transparent);
 }
+/* Opens the picture large (B1465): the whole still, or a corner button on a shot whose clip plays from the middle. */
+.shot-card__open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: zoom-in;
+}
+.shot-card__open--corner {
+  inset: 6px 6px auto auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--app-bg) 70%, transparent);
+  opacity: 0;
+}
+.shot-card__media:hover .shot-card__open--corner,
+.shot-card__open--corner:focus-visible {
+  opacity: 1;
+}
+.shot-card__open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.cast-card__picture-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+.cast-card__picture-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.modal-content.media-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(1280px, 96vw);
+  max-height: 94vh;
+}
+.media-viewer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.media-viewer__title {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.media-viewer__actions {
+  display: flex;
+  gap: 6px;
+}
+.media-viewer__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+.media-viewer__media {
+  display: block;
+  width: 100%;
+  max-height: calc(94vh - 110px);
+  object-fit: contain;
+  border-radius: 8px;
+}
+span.media-viewer__media {
+  aspect-ratio: 16 / 9;
+}
 .shot-card__info {
   display: flex;
   flex-direction: column;

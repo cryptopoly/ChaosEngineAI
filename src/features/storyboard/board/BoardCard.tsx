@@ -18,6 +18,8 @@ export interface BoardCardProps {
   onPointerDown: (event: ReactPointerEvent<HTMLDivElement>, id: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>, id: string) => void;
   onFocus: (id: string) => void;
+  /** A double click opens the card's picture large (one click and dragging stay the board's). */
+  onOpen?: (id: string) => void;
 }
 
 function FilmIcon() {
@@ -39,7 +41,7 @@ function PictureIcon() {
   );
 }
 
-export const BoardCard = memo(function BoardCard({ projectId, card, pos, selected, current, dragging, onPointerDown, onKeyDown, onFocus }: BoardCardProps) {
+export const BoardCard = memo(function BoardCard({ projectId, card, pos, selected, current, dragging, onPointerDown, onKeyDown, onFocus, onOpen }: BoardCardProps) {
   const { t } = useTranslation("studio");
   const ref = useRef<HTMLDivElement>(null);
   const url = useProjectFileUrl(projectId, card.imageIsClip ? null : card.image, card.image, { thumb: 256, target: ref });
@@ -65,6 +67,7 @@ export const BoardCard = memo(function BoardCard({ projectId, card, pos, selecte
       onPointerDown={(event) => onPointerDown(event, card.id)}
       onKeyDown={(event) => onKeyDown(event, card.id)}
       onFocus={() => onFocus(card.id)}
+      onDoubleClick={() => onOpen?.(card.id)}
     >
       <div className="board-card__picture">
         {url ? <img src={url} alt="" draggable={false} /> : <span className="board-card__empty">{card.imageIsClip ? <FilmIcon /> : <PictureIcon />}</span>}

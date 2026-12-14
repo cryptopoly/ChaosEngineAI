@@ -3575,5 +3575,13 @@
     "cancelledBody": "You cancelled this upscale. No image was saved.",
     "cancel": "Cancel upscale",
     "madeFrom": "{scale}x of {width} x {height}"
+  },
+  "viewer": {
+    "open": "Open large",
+    "openShot": "Open shot {n} large",
+    "openPicture": "Open picture {n} large",
+    "previous": "Previous",
+    "next": "Next",
+    "place": "{n} of {count}"
   }
 }

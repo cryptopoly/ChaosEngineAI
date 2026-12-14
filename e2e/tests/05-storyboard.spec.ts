@@ -1,8 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { deflateSync } from "node:zlib";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { RUN_HOME, goToProjects, openNewProjectDialog, openProject, openProjectTab, projectsNavButton, seedProject } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, goToProjects, openNewProjectDialog, openProject, openProjectTab, projectsNavButton, seedProject } from "./helpers";
 
 // Projects (D-65): the one Projects entry, its list (search, templates), the project shell with its five
 // tabs, the Cast with up to four pictures, and the Storyboard, Mixer and Export tabs. Projects with takes
@@ -114,6 +115,113 @@ test("new project: every resolution and frame rate is offered, and the dialog fi
   });
   expect(fits).toEqual({ inside: true, pageScrolls: false, dialogScrolls: false });
   await dialog.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("a portrait post: 4:5 at 1080p is 1080 × 1350, each shape says what it is for, and Export reframes to 3:4", async ({ page }) => {
+  const dialog = await newProjectDialog(page);
+  await dialog.getByRole("textbox").first().fill("Bakery Feed Post");
+  const shapes = dialog.getByRole("radiogroup", { name: "Aspect ratio" });
+  // Five shapes, named by their ratio, each with a few words on what it is for.
+  await expect(shapes.getByRole("radio")).toHaveText([
+    "16:9Widescreen", "9:16Stories and short videos", "1:1Square post", "4:5Portrait post", "3:4Portrait post, taller",
+  ]);
+  const resolution = dialog.getByRole("radiogroup", { name: "Resolution" });
+  await shapes.getByRole("radio", { name: /^3:4$/ }).click();
+  await expect(resolution.getByRole("radio", { name: /^1080p/ })).toContainText("1080 × 1440");
+  await shapes.getByRole("radio", { name: /^4:5$/ }).click();
+  await expect(shapes.getByRole("radio", { name: /^4:5$/ })).toHaveAttribute("aria-checked", "true");
+  for (const [name, size] of [["480p", "480 × 600"], ["720p", "720 × 900"], ["1080p", "1080 × 1350"], ["1440p", "1440 × 1800"], ["2160p", "2160 × 2700"]]) {
+    await expect(resolution.getByRole("radio", { name: new RegExp(`^${name}`) })).toContainText(size);
+  }
+  await resolution.getByRole("radio", { name: /^1080p/ }).click();
+  // 375 px: the longer row of shapes still fits the dialog.
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await dialog.evaluate((el) => el.scrollWidth > el.clientWidth || document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await dialog.getByRole("button", { name: "Create" }).click();
+
+  await expect(title(page, "Bakery Feed Post")).toBeVisible();
+  await expect(settingsButton(page)).toHaveAttribute("title", "4:5 · 1080p · 24 fps");
+
+  // Export: the film's own shape is chosen and its pixels are named; another shape keeps the resolution.
+  await openProjectTab(page, "Export");
+  const exportPanel = page.getByRole("region", { name: "Export" });
+  const exportShapes = exportPanel.getByRole("radiogroup", { name: "Aspect ratio" });
+  await expect(exportShapes.getByRole("radio", { name: /^4:5$/ })).toHaveAttribute("aria-checked", "true");
+  await expect(exportShapes.getByRole("radio", { name: /^4:5$/ })).toContainText("Portrait post");
+  await expect(exportPanel.getByText("1080 × 1350 px.")).toBeVisible();
+  await exportShapes.getByRole("radio", { name: /^3:4$/ }).click();
+  await expect(exportShapes.getByRole("radio", { name: /^3:4$/ })).toHaveAttribute("aria-checked", "true");
+  await expect(exportPanel.getByText("1080 × 1440 px.")).toBeVisible();
+  await expect(settingsButton(page)).toHaveAttribute("title", "3:4 · 1080p · 24 fps");
+
+  await shell(page).getByRole("button", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("article", { name: "Bakery Feed Post" })).toContainText("3:4 · 1080p · 24 fps");
+});
+
+/** A plain green PNG of this size, written by hand (no model, no ffmpeg). */
+function greenPng(width: number, height: number): Buffer {
+  const crc = (data: Buffer) => {
+    let c = ~0;
+    for (const byte of data) {
+      c ^= byte;
+      for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+    }
+    return ~c >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc(body), body.length + 4);
+    return out;
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(width, 0);
+  head.writeUInt32BE(height, 4);
+  head.set([8, 2, 0, 0, 0], 8); // 8 bits, RGB
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, Buffer.from([0x30, 0xc0, 0x60]))]);
+  const pixels = deflateSync(Buffer.concat(Array.from({ length: height }, () => row)));
+  return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", head), chunk("IDAT", pixels), chunk("IEND", Buffer.alloc(0))]);
+}
+
+test("the Editor: a picture on a model's grid fills a 3:4 preview, and Finish names the portrait post shapes", async ({ page, request }) => {
+  // 1088 x 1440 is what an image model makes for a 1080 x 1440 film; the export fills the frame with it (no bars).
+  mkdirSync(RUN_HOME, { recursive: true });
+  const picture = path.join(RUN_HOME, "e2e-post-1088x1440.png");
+  writeFileSync(picture, greenPng(1088, 1440));
+  const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+  const created = await request.post(`${API_BASE}/api/storyboard/projects`, {
+    headers, data: { name: "Portrait Post Cut", editor: true, defaults: { aspect: "3:4", resolution: "1080p" } },
+  });
+  expect(created.ok()).toBeTruthy();
+  const made = (await created.json()).project as { id: string; revision: number; defaults: { width: number; height: number } };
+  expect([made.defaults.width, made.defaults.height]).toEqual([1080, 1440]);
+  const added = await request.post(`${API_BASE}/api/storyboard/projects/${made.id}/ops`, {
+    headers, data: { revision: made.revision, op: "add_media", args: { paths: [picture] } },
+  });
+  expect(added.ok()).toBeTruthy();
+
+  await goToProjects(page);
+  await page.getByRole("button", { name: "Open Portrait Post Cut", exact: true }).click();
+  const finish = page.getByRole("region", { name: "Finish" });
+  await expect(finish).toBeVisible();
+  const shape = finish.getByRole("combobox").first();
+  await expect(shape.locator("option")).toHaveText(["Wide 16:9", "Tall 9:16 (phone)", "Square 1:1", "Portrait post 4:5", "Taller post 3:4"]);
+  await expect(shape).toHaveValue("3:4");
+  // The preview is the film's shape and the picture fills it, as the export will.
+  const stage = page.locator(".rough-cut__stage").first();
+  const still = stage.locator(".rough-cut__layer--still img");
+  await expect(still).toHaveCSS("object-fit", "cover");
+  const box = (await stage.boundingBox())!;
+  expect(Math.abs(box.width / box.height - 3 / 4)).toBeLessThan(0.01);
+  // 4:5 is further than 5 % from the picture's shape: it keeps its bars, in the preview as in the export.
+  await shape.selectOption("4:5");
+  await expect(still).toHaveCSS("object-fit", "contain");
+  await expect(settingsButton(page)).toHaveAttribute("title", "4:5 · 1080p · 24 fps");
+  const tall = (await stage.boundingBox())!;
+  expect(Math.abs(tall.width / tall.height - 4 / 5)).toBeLessThan(0.01);
 });
 
 test("new project from the Vertical social template at 1080p 9:16", async ({ page }) => {

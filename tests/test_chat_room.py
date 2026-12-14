@@ -81,6 +81,17 @@ def gate(need):
     return lambda credit=0.0: None if 18.0 + credit >= need else {"code": "x", "message": "no"}
 
 
+def on_the_evidence_machine(case):
+    """The figures below are those of a 64 GB Apple Silicon Mac: the test reads them the same on any machine."""
+    from backend_service.helpers import memory_gate
+
+    footprint = memory_gate.model_memory_gb
+    for patcher in (mock.patch("psutil.virtual_memory", return_value=SimpleNamespace(total=64 * GB, available=18 * GB)),
+                    mock.patch.object(memory_gate, "model_memory_gb", lambda variant, **_: footprint(variant, apple_silicon=True))):
+        patcher.start()
+        case.addCleanup(patcher.stop)
+
+
 class Patched(unittest.TestCase):
     def setUp(self):
         self.free = 18.0
@@ -183,6 +194,7 @@ class NeedMatchesGateTests(unittest.TestCase):
     def test_less_memory_can_be_asked_about_too(self):
         from backend_service.helpers.memory_gate import credited
 
+        on_the_evidence_machine(self)
         self.assertEqual(credited(18.0, 50.0, 0.0), (18.0, 50.0))
         self.assertEqual(credited(18.0, 50.0, -6.0)[0], 12.0)
         self.assertGreater(credited(18.0, 50.0, -6.0)[1], credited(18.0, 50.0, 6.0)[1])
@@ -191,6 +203,9 @@ class NeedMatchesGateTests(unittest.TestCase):
 
 class EvidenceFigureTests(unittest.TestCase):
     """The figures of the run that showed the fault: the card and the estimate now say what the gates said."""
+
+    def setUp(self):
+        on_the_evidence_machine(self)
 
     def test_the_catalogue_rows_give_the_gates_own_figures(self):
         from backend_service import music_runtime
@@ -324,6 +339,8 @@ class MakeRoomTests(Patched):
         with HEAVY_JOBS.slot("video", "storyboard", "clip"):
             self.assertFalse(room.make(gate(25.0)))
         self.assertEqual(state.unloads, 0)
+        # The wait itself ended it: without this line the test also passed when the wait never ran out.
+        self.assertIn("gave up", " ".join(text for _level, text in state.logs))
 
     def test_ejecting_the_model_while_the_render_waits_asks_the_gate_again(self):
         state = FakeState()
@@ -591,6 +608,10 @@ class LeadTurnTests(Patched):
 
 class MusicGateTests(Patched):
     VARIANT = {"name": "ACE-Step 1.5 turbo", "engineModel": "turbo", "estimates": {"peakGb": 22.9, "idleGb": 15.2}}
+
+    def setUp(self):
+        super().setUp()
+        on_the_evidence_machine(self)
 
     def refusal(self, state, source):
         from backend_service.routes.music import _music_memory_refusal

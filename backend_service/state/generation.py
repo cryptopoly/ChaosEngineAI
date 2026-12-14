@@ -471,6 +471,18 @@ def _keep_going_defer(state: ChaosEngineState, session_id: str) -> Any:
     return defer
 
 
+def _keep_going_grant(state: ChaosEngineState, session_id: str) -> Any:
+    def until() -> float | None:
+        from backend_service import keep_going
+
+        try:
+            return keep_going.for_state(state).auto_until(session_id)
+        except Exception:  # noqa: BLE001 - without it the turn asks first, as it did
+            return None
+
+    return until
+
+
 def _keep_going_watch(state: ChaosEngineState, session_id: str) -> Any:
     from backend_service import keep_going
     from backend_service.keep_going.stall import TurnWatch
@@ -755,6 +767,7 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
             # Only the run's grant approves renders without a card, until it expires (FU-191).
             auto_approve=kg_auto_until is not None,
             auto_until=kg_auto_until,
+            grant_now=_keep_going_grant(chaosengine, session_id_for_cancel),
             is_cancelled=_cancel_requested,
             state=chaosengine,
             guard=lead_guard,

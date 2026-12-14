@@ -4,7 +4,7 @@
  * it; with several items the arrow keys, Home and End (or the Previous and Next buttons) step through them. A clip
  * plays with the player's own controls. Built on the dialog shell the other project dialogs use.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../../components/icons/ActionIcons";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
@@ -62,8 +62,16 @@ export function MediaViewer({ projectId, items, start = 0, onClose }: MediaViewe
   const { t } = useTranslation("studio");
   const dialog = useRef<HTMLDivElement>(null);
   useDialogFocus(dialog, { onEscape: onClose, initialFocus: "container" });
-  const [index, setIndex] = useState(() => Math.min(Math.max(0, start), Math.max(0, items.length - 1)));
+  const [picked, setIndex] = useState(() => Math.min(Math.max(0, start), Math.max(0, items.length - 1)));
+  // The list can get shorter under an open viewer (a shot removed while the lead works). Past its end the viewer
+  // rendered nothing while what opened it still held it open, and the dialog's keys stayed caught.
+  const index = Math.min(picked, items.length - 1);
   const item = items[index];
+  const empty = items.length === 0;
+  useEffect(() => {
+    if (empty) onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [empty]);
   if (!item) return null;
   const several = items.length > 1;
   return (

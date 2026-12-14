@@ -156,6 +156,20 @@ class SwapSequenceTests(Base):
         self.assertEqual(self.swap.calls[-1][0], "reload")
         self.assertIn("Last error (render): generate_video: No video model installed.", self.hooks.turns[0].prompt)
 
+    def test_an_unload_that_fails_is_reported_and_the_run_goes_on(self):
+        # The run was left "running" with no turn, no kept render and nothing scheduled: only Stop got it out.
+        self.begin_swap()
+
+        def unload():
+            raise RuntimeError("the engine did not stop")
+
+        self.swap.unload = unload
+        self.ctrl.defer_render(SID, "generate_video", {})
+        self.finish()
+        self.assertEqual(len(self.hooks.turns), 1)
+        self.assertIn("Last error (render): RuntimeError: the engine did not stop", self.hooks.turns[0].prompt)
+        self.assertEqual((self.state().state, self.state().swap_phase), ("running", None))
+
     def test_waits_for_the_render_jobs_before_reloading(self):
         self.begin_swap()
         polls = {"n": 0}
@@ -220,6 +234,17 @@ class KeptRenderRuleTests(unittest.TestCase):
                                    {"prompt": "x", "model": "org/other"})
         self.assertEqual((job_id, seen), (None, []))
         self.assertIn("org/stills", error)
+
+    def test_a_kept_single_render_keeps_the_size_it_was_approved_at(self):
+        # Final on the card is 1536 on a model that recommends 1024. The turn's tier is in the kept call already;
+        # read at Standard again after the turn, the render came out at 1024.
+        seen = []
+        with mock.patch("backend_service.tools.studio.variant_for", return_value={"recommendedResolution": "1024x1024"}), \
+                mock.patch("backend_service.mcp_bridge.tools._state", return_value=None):
+            job_id, _error = self.start("generate_image", lambda ctx, args: seen.append(args) or {"jobId": "j1"},
+                                        {"prompt": "x", "model": "org/stills", "width": 1536, "height": 1536, "steps": 40})
+        self.assertEqual(job_id, "j1")
+        self.assertEqual((seen[0]["width"], seen[0]["height"], seen[0]["steps"]), (1536, 1536, 40))
 
 
 class StudioToolDeferTests(unittest.TestCase):

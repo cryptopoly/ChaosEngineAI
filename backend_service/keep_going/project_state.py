@@ -25,6 +25,10 @@ _SRT_WORDS = re.compile(r"\b(srt|subtitle file|caption file)\b", re.I)
 # not a film length; the largest figure of 15 s or more is.
 _WORD_NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 _LENGTH = re.compile(r"\b(\d+(?:\.\d+)?|" + "|".join(_WORD_NUMBERS) + r")\s*-?\s*(minutes?|mins?|seconds?|secs?|s)\b", re.I)
+# A decade is not a length: "in the 1980s", "the '70s", "late 90s", "a 90s-style advert". Read as one, the lead was
+# told the film was 1980 s long and asked for hundreds of shots.
+_DECADE = re.compile(r"\b\d{4}s\b|(?:\b(?:the|early|mid|late)[\s-]+|['’])\d0s\b"
+                     r"|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia)\b", re.I)
 _MIN_FILM_SECONDS = 15.0
 SHORT_FILM_RATIO = 0.85  # a film under this share of the asked length is "too short"
 
@@ -32,7 +36,7 @@ SHORT_FILM_RATIO = 0.85  # a film under this share of the asked length is "too s
 def target_seconds(goal: str) -> float | None:
     """The film length the brief asks for, in seconds, or None when it names none."""
     best: float | None = None
-    for number, unit in _LENGTH.findall(goal or ""):
+    for number, unit in _LENGTH.findall(_DECADE.sub(" ", goal or "")):
         value = _WORD_NUMBERS.get(number.lower()) if number.lower() in _WORD_NUMBERS else float(number)
         seconds = value * 60 if unit.lower().startswith("min") else value
         if seconds >= _MIN_FILM_SECONDS and (best is None or seconds > best):

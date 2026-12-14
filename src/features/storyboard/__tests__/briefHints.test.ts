@@ -25,6 +25,8 @@ describe("the project's name from the brief", () => {
   it("does not read an apostrophe as a quote", () => {
     expect(briefName("An 80's trailer for the hero's last ride home")).toBe("An 80's trailer");
     expect(briefName("Don't stop: the band's tour film, shot in the 90's")).toBe("Don't stop");
+    // A letter between two apostrophes is a short "and", not a title: the project was named "n".
+    expect(briefName("Fish 'n' chips by the sea, a seaside advert")).toBe("Fish 'n' chips");
   });
 
   it("else takes a short name from the opening words that does not stop in the middle of a phrase", () => {

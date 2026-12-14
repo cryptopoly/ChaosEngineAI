@@ -224,6 +224,14 @@ class KeepGoing:
             self._save()
             return run
 
+    def auto_until(self, session_id: str) -> float | None:
+        """Until when a going run's renders start without a card, read now: the owner may choose it mid-turn."""
+        with self._lock:
+            run = self._runs.get(session_id)
+            if run is None or run.state not in ("running", "waiting") or run.grant is None:
+                return None
+            return run.grant.until if run.grant.live(self.clock()) else None
+
     def resume(self, session_id: str, *, grant_mode: str = "manual", hours: Any = DEFAULT_GRANT_HOURS,
                cap: Any = None, app_request: Any = None, stall_minutes: Any = None) -> Run:
         """Pick a stopped run up again: counters start over, the grant is asked again, and the next nudge

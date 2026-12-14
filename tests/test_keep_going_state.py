@@ -268,6 +268,18 @@ class GateGrantTests(unittest.TestCase):
             self.assertEqual(self.run_review(StudioGate("s", auto_approve=True, auto_until=time.time() - 1))[0], "card")
             self.assertEqual(self.run_review(StudioGate("s", auto_approve=True))[0], "auto")
 
+    def test_a_grant_given_during_the_turn_approves_its_next_render(self):
+        from unittest import mock
+
+        with mock.patch("backend_service.tools.studio.ready_answer", return_value=None):
+            live = [None]
+            gate = StudioGate("s", grant_now=lambda: live[0])  # the turn started on "ask me first"
+            self.assertEqual(self.run_review(gate)[0], "card")
+            live[0] = time.time() + 60  # "Approve and carry on" on that card
+            self.assertEqual(self.run_review(gate)[0], "auto")
+            live[0] = time.time() - 1
+            self.assertEqual(self.run_review(gate)[0], "card")
+
 
 class FilmLengthTests(unittest.TestCase):
     """The brief's length is checked against the shots (the 80 s film made for a 120 s brief, 2026-11-17)."""

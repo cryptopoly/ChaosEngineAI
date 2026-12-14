@@ -610,6 +610,7 @@ class StudioGate:
         auto_until: float | None = None,
         tier: Any = "standard",
         guard: Any = None,
+        grant_now: Callable[[], float | None] | None = None,
     ) -> None:
         self.session_id = session_id
         # The project lead's rules (D0230): a call they refuse is answered at once and never shown on a card.
@@ -619,6 +620,8 @@ class StudioGate:
         self.auto_approve = auto_approve
         # Keep going's run grant (FU-191): auto-approval ends at this epoch time, even mid-turn. None: no end.
         self.auto_until = auto_until
+        # The run's grant as it stands now: "Approve and carry on" on a card of this turn reaches its next render.
+        self.grant_now = grant_now
         self.is_cancelled = is_cancelled
         self.state = state
         self.wait_timeout = wait_timeout
@@ -641,7 +644,10 @@ class StudioGate:
                 self.tier.exempt.add(json.dumps(merged, sort_keys=True, default=str))
 
     def _auto_now(self) -> bool:
-        return self.auto_approve and (self.auto_until is None or time.time() < self.auto_until)
+        if self.auto_approve and (self.auto_until is None or time.time() < self.auto_until):
+            return True
+        until = self.grant_now() if self.grant_now is not None else None
+        return until is not None and time.time() < until
 
     def review(self, tool_calls: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
         """Generator: yields plan events while waiting; returns ``{call_id: answer}`` for calls not to run, where

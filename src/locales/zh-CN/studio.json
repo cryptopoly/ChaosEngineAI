@@ -3653,6 +3653,7 @@
     }
   },
   "lead": {
+    "backToFilm": null,
     "card": {
       "idle": "负责人空闲。",
       "open": "打开对话",
@@ -3697,6 +3698,7 @@
       "keepsManual": "它会像以前一样先问你。更改在顶部。"
     },
     "ready": {
+      "contextShort": null,
       "lead": {
         "ok": "项目负责人：{model}。它可以使用工具。",
         "anyway": "项目负责人：{model}。它不一定能使用工具，所以可能走不远。",

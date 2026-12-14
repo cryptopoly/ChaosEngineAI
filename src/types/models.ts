@@ -1,3 +1,4 @@
+import type { ModelAdvicePick } from "./advice";
 export type ModelLaunchMode = "direct" | "convert";
 
 export type ModelFitStatus = "fits" | "tight" | "wont-fit" | "unknown";
@@ -27,6 +28,8 @@ export interface ModelFit {
 }
 
 export interface ModelVariant {
+  /** The catalogue's recommendation, when this row is the chat model to lead a film on this computer. */
+  advice?: ModelAdvicePick[];
   /** The licence of the weights (D0135): name, link, commercial use, gated. */
   licence?: import("../components/LicenceChip").ModelLicence;
   id: string;

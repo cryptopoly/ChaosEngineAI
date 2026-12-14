@@ -721,6 +721,7 @@
       "newThread": "Chatear en un hilo nuevo",
       "useInThisChat": "Usar en este chat",
       "bestFitTitle": "La mejor opción de esta familia para esta máquina: la versión más reciente que cabe con holgura; entre tamaños publicados a la vez, el más grande que cabe.",
+      "filmLead": null,
       "closestMatch": "Entrada de catálogo más cercana: {name}",
       "sourceDownload": "Descarga",
       "sizeTitle": "{onDisk} en disco; el catálogo indica {catalog}",

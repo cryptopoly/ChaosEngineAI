@@ -1,3 +1,4 @@
+import { setFilmReturn } from "../features/storyboard/filmReturn";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { adviceOptionLabel, recommendedFirst } from "../components/studio/adviceText";
@@ -8,7 +9,7 @@ import type { ChatModelOption } from "../types/chat";
 import type { VideoFitSource } from "../features/storyboard/formatLogic";
 import { ProjectListTab } from "../features/storyboard/ProjectListTab";
 import { ProjectShell, type ProjectWorkspaceDeps } from "../features/storyboard/ProjectShell";
-import { useProjectRoute } from "../features/storyboard/projectRoute";
+import { projectName, useProjectRoute } from "../features/storyboard/projectRoute";
 import type { AppTabContext } from "./context";
 
 /**
@@ -36,7 +37,7 @@ const choices = (t: TFn, variants: AdvisedModel[], jobs: AdviceJob[]) =>
 function planChat(ctx: AppTabContext) {
   const options: ChatModelOption[] = ctx.libraryChatOptions;
   return {
-    chatModels: options.map((option) => ({ key: option.key, label: option.label, detail: option.detail })),
+    chatModels: options.map((option) => ({ key: option.key, label: option.label, detail: option.detail, repo: option.canonicalRepo ?? option.modelRef })),
     preferredChatModel: ctx.activeThreadOption?.key ?? null,
     loadedChatModel: ctx.workspace.runtime.loadedModel?.name ?? null,
     loadedSupportsTools: ctx.workspace.runtime.loadedModel?.capabilities?.supportsTools ?? null,
@@ -100,7 +101,13 @@ export function StoryboardView({ ctx }: { ctx: AppTabContext }) {
     videoFit,
     dataDirectory: ctx.settings.settingsDraft.dataDirectory,
     chat: planChat(ctx),
-    onOpenAppTab: (tab) => void ctx.setActiveTab(tab),
+    onOpenAppTab: (tab, search) => {
+      // The page says "Back to {film}" while it is the one the film opened; Chat Models opens on the model asked for.
+      const film = projectName(route.projectId);
+      setFilmReturn(film ? { tab, film } : null);
+      if (tab === "chat-models" && search) ctx.models.setSearchInput(search);
+      void ctx.setActiveTab(tab);
+    },
   };
   return (
     <FilmAdviceContext.Provider value={filmAdvice}>

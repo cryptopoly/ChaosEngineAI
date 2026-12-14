@@ -23,6 +23,7 @@ export type AdviceJob =
   | "speech"
   | "voice-clone"
   | "speech-to-text"
+  | "film-lead"
   | "picture-upscale"
   | "video-upscale";
 

@@ -3653,6 +3653,7 @@
     }
   },
   "lead": {
+    "backToFilm": null,
     "card": {
       "idle": "El líder está inactivo.",
       "open": "Abrir la conversación",
@@ -3697,6 +3698,7 @@
       "keepsManual": "Te pregunta primero, como antes. Cambiar está arriba."
     },
     "ready": {
+      "contextShort": null,
       "lead": {
         "ok": "Líder del proyecto: {model}. Puede usar herramientas.",
         "anyway": "Líder del proyecto: {model}. No se sabe que use herramientas, así que puede que no llegue lejos.",

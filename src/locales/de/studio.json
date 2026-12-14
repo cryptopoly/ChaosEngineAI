@@ -3653,6 +3653,7 @@
     }
   },
   "lead": {
+    "backToFilm": null,
     "card": {
       "idle": "Die Projektleitung ist untätig.",
       "open": "Unterhaltung öffnen",
@@ -3697,6 +3698,7 @@
       "keepsManual": "Sie fragt zuerst nach, wie bisher. Ändern steht oben."
     },
     "ready": {
+      "contextShort": null,
       "lead": {
         "ok": "Projektleitung: {model}. Es kann Werkzeuge nutzen.",
         "anyway": "Projektleitung: {model}. Es ist nicht als werkzeugfähig bekannt, daher kommt es vielleicht nicht weit.",

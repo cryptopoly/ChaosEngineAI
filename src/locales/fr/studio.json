@@ -3653,6 +3653,7 @@
     }
   },
   "lead": {
+    "backToFilm": null,
     "card": {
       "idle": "Le chef de projet est inactif.",
       "open": "Ouvrir la conversation",
@@ -3697,6 +3698,7 @@
       "keepsManual": "Il demande d’abord, comme avant. Changer est en haut."
     },
     "ready": {
+      "contextShort": null,
       "lead": {
         "ok": "Chef de projet : {model}. Il peut utiliser des outils.",
         "anyway": "Chef de projet : {model}. Il n’est pas connu pour utiliser des outils, il peut donc ne pas aller loin.",

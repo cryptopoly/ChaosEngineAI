@@ -3653,6 +3653,7 @@
     }
   },
   "lead": {
+    "backToFilm": null,
     "card": {
       "idle": "負責人閒置中。",
       "open": "開啟對話",
@@ -3697,6 +3698,7 @@
       "keepsManual": "它會像以前一樣先問您。變更在頂端。"
     },
     "ready": {
+      "contextShort": null,
       "lead": {
         "ok": "專案負責人：{model}。它可以使用工具。",
         "anyway": "專案負責人：{model}。它不一定能使用工具，所以可能走不遠。",

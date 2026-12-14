@@ -3653,6 +3653,7 @@
     }
   },
   "lead": {
+    "backToFilm": null,
     "card": {
       "idle": "O líder está parado.",
       "open": "Abrir a conversa",
@@ -3697,6 +3698,7 @@
       "keepsManual": "Ele pergunta antes, como antes. Mudar fica no topo."
     },
     "ready": {
+      "contextShort": null,
       "lead": {
         "ok": "Líder do projeto: {model}. Ele pode usar ferramentas.",
         "anyway": "Líder do projeto: {model}. Não se sabe se ele usa ferramentas, então pode não ir longe.",

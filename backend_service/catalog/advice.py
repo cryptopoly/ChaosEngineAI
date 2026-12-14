@@ -27,6 +27,7 @@ _AA_T2V = "Artificial Analysis text-to-video arena, open weights"
 _AA_MUSIC = "Artificial Analysis music arena, instrumental"
 _CHECKED = "2026-12-14"
 
+_SCORECARD = "our tool-call scorecard, November 2026 (hub: research/tool-call-scorecard-2026-11.md)"
 _NO_VOICE_RANK = ("the app's own default; no independent comparison covers the catalogue's speech models "
                   "(Artificial Analysis speech arena lists only relatives of two)")
 _NO_STT_RANK = "the app's own default order; no speech to text board was read"
@@ -326,6 +327,65 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
                 "models": ["whisper-large-v3-turbo"],
                 "reason": "Works on any computer in 99 languages. No ranking was checked for speech to text.",
                 "source": _NO_STT_RANK,
+                "checked": _CHECKED,
+                "thin": True,
+            },
+        ],
+    },
+    # The project lead of a film: a chat model that calls the Studio tools turn after turn. The lead steps aside for
+    # each render, so it is judged on its own memory. First is the one model that has led a whole test film here
+    # (14 December 2026, brief to finished render, no help). Below it, the order of the tool-call scorecard
+    # (scripts/tool-call-scorecard.py, runs of November 2026: right values in 50 of 60, 29 of 36, 21 of 36, 16 of 36
+    # and 14 of 36 replies): single tool calls, not a film, so thin. Only rows the catalogue marks as using tools.
+    # ``rankFirst``: a tight fit of a better rank beats a roomy fit of a lower one, since nothing renders beside it.
+    "film-lead": {
+        "kind": "text",
+        "standIn": False,
+        "rankFirst": True,
+        "ranks": [
+            {
+                "models": ["ggml-org/Qwen4-35B-A3B-GGUF"],
+                "reason": "It led a whole test film by itself here, from the brief to the finished film.",
+                "source": "our own test film, 14 December 2026 (hub: progress/studio-projects-ux-review-2.md)",
+                "checked": _CHECKED,
+            },
+            {
+                "models": ["Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed", "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed",
+                           "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed-FP16", "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"],
+                "reason": "A smaller build of the model that led a whole test film by itself here. This build was not the one tried.",
+                "source": "our own test film, 14 December 2026, with another build of the same model",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["lmstudio-community/Qwen3.8-27B-GGUF", "mlx-community/Qwen3.8-27B-4bit",
+                           "Vontra/Qwen3.8-27B-MLX-4bit", "ggml-org/Qwen3.8-27B-GGUF", "mlx-community/Qwen3.8-27B-8bit"],
+                "reason": "The best of the rest at calling the Studio's tools in our own short test. Not tried on a whole film.",
+                "source": _SCORECARD + ": right values in 50 of 60 replies",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["unsloth/Qwen3.6-35B-A3B-MTP-GGUF", "lmstudio-community/Qwen3.6-35B-A3B-GGUF",
+                           "ggml-org/Qwen3.6-35B-A3B-GGUF", "mlx-community/Qwen3.6-35B-A3B-4bit"],
+                "reason": "Good at calling the Studio's tools in our own short test, and quick. Not tried on a whole film.",
+                "source": _SCORECARD + ": right values in 29 of 36 replies",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+                           "lmstudio-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+                           "mlx-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-4bit"],
+                "reason": "Calls the Studio's tools, but often looks things up first, in our own short test. Not tried on a whole film.",
+                "source": _SCORECARD + ": right values in 21 of 36 replies",
+                "checked": _CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["google/gemma-4-12B-it-qat-q4_0-gguf"],
+                "reason": "Small, and it calls the Studio's tools, though it got under half right in our own short test. Not tried on a whole film.",
+                "source": _SCORECARD + ": right values in 16 of 36 replies",
                 "checked": _CHECKED,
                 "thin": True,
             },

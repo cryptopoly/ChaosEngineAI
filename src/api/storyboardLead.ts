@@ -62,6 +62,8 @@ export interface LeadReady {
   /** The chat model is unloaded for each of this film's clips; null when unknown. */
   stepsAside?: boolean | null;
   lookModels: Array<{ id: string; name: string }>;
+  /** The chat model recommended to lead a film on this computer, installed or not; null when none runs here. */
+  leadRecommended?: ModelAdvicePick | null;
   canStart: boolean;
 }
 

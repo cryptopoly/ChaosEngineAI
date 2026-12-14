@@ -71,6 +71,20 @@ def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
                 return "fail", f"two best picks for {pick.get('job')}", {}
             voice_seen.add(str(pick.get("job")))
             picks[f"{pick.get('job')}/{pick.get('pick')}"] = str(row.get("key"))
+    # The chat model recommended to lead a film: one at most, one that uses tools and that this computer can run.
+    code, body = _call(h, "GET", "/api/models/search?q=", timeout=60.0)
+    if code != 200 or not isinstance(body, dict):
+        return "fail", f"/api/models/search: HTTP {code}", {}
+    leads = [row for family in body.get("results") or [] for row in family.get("variants") or []
+             if any(pick.get("job") == "film-lead" for pick in row.get("advice") or [])]
+    if len(leads) > 1:
+        return "fail", "two chat models are recommended to lead a film", {}
+    for row in leads:
+        if "tool-use" not in (row.get("capabilities") or []):
+            return "fail", f"{row.get('id')} is recommended to lead a film but is not marked as using tools", {}
+        if (row.get("fit") or {}).get("status") not in {"fits", "tight"}:
+            return "fail", f"{row.get('id')} is recommended to lead a film but does not fit this computer", {}
+        picks["film-lead/best"] = str(row.get("id"))
     code, body = _call(h, "GET", "/api/storyboard/still-models?cast=true", timeout=60.0)
     if code != 200 or not isinstance(body, dict):
         return "fail", f"/api/storyboard/still-models: HTTP {code}", {}

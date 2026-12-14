@@ -22,6 +22,35 @@ class SizeTableTests(unittest.TestCase):
         self.assertEqual(formats.size_for("1:1", "480p"), (480, 480))
         self.assertEqual(formats.size_for("1:1", "2160p"), (2160, 2160))
 
+    def test_portrait_post_sizes_keep_the_short_side(self):
+        self.assertEqual(
+            [formats.size_for("4:5", r) for r in formats.RESOLUTIONS],
+            [(480, 600), (720, 900), (1080, 1350), (1440, 1800), (2160, 2700)],
+        )
+        self.assertEqual(
+            [formats.size_for("3:4", r) for r in formats.RESOLUTIONS],
+            [(480, 640), (720, 960), (1080, 1440), (1440, 1920), (2160, 2880)],
+        )
+        self.assertEqual(formats.ASPECTS, ("16:9", "9:16", "1:1", "4:5", "3:4"))
+
+    def test_a_size_reads_back_as_its_shape_and_resolution(self):
+        for aspect in formats.ASPECTS:
+            for res in formats.RESOLUTIONS:
+                width, height = formats.size_for(aspect, res)
+                self.assertEqual(formats.aspect_for_size(width, height), aspect, (aspect, res))
+                self.assertEqual(formats.resolution_label(aspect, width, height), res, (aspect, res))
+        # another short side of a post shape has an even long side and reads back too
+        self.assertEqual(Defaults(aspect="4:5", resolution="500p").model_dump()["height"], 626)
+        self.assertEqual(formats.resolution_label("4:5", 500, 626), "500p")
+        self.assertEqual(formats.aspect_for_size(576, 720), "4:5")
+        self.assertEqual(formats.aspect_for_size(576, 768), "3:4")
+        # any other taller size is 9:16 and any wider one 16:9, as before
+        self.assertEqual(formats.aspect_for_size(576, 1024), "9:16")
+        self.assertEqual(formats.aspect_for_size(1024, 1536), "9:16")
+        self.assertEqual(formats.aspect_for_size(1350, 1080), "16:9")
+        self.assertEqual(formats.aspect_for_size(512, 512), "1:1")
+        self.assertEqual([formats.is_portrait(a) for a in formats.ASPECTS], [False, True, False, True, True])
+
     def test_every_size_is_even(self):
         for aspect in formats.ASPECTS:
             for res in formats.RESOLUTIONS:
@@ -116,7 +145,38 @@ class ExportScalingTests(unittest.TestCase):
         plan = RenderPlan(width=1920, height=1080, fps=25, out_path="/x/o.mp4", work_dir="/x/w",
                           shots=[ShotInput(id="a", video="/x/a.mp4", hash="h")])
         graph = build_shot_graph(plan.shots[0], plan, True, 50, 0.0, 2.0)
-        self.assertIn("fps=25,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:", graph)
+        self.assertIn("fps=25,scale=w='if(eq(gt(a,1920/1080),lt(abs(a/(1920/1080)-1),0.05)),ceil((1080*a-0.01)/2)*2,1920)'", graph)
+        self.assertIn(",crop=w='min(iw,1920)':h='min(ih,1080)',pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,", graph)
+
+    def test_a_clip_on_its_models_grid_fills_the_frame_and_another_shape_keeps_its_bars(self):
+        """Run by the app's ffmpeg on colour frames: the bars left on each side of the picture."""
+        import subprocess
+
+        from backend_service.storyboard.assemble_graphs import _scale_chain
+        from backend_service.storyboard.ffmpeg_bin import ffmpeg_exe
+
+        try:
+            exe = ffmpeg_exe()
+        except Exception as exc:  # noqa: BLE001
+            self.skipTest(f"no ffmpeg here: {exc}")
+
+        def bars(source, film):
+            width, height = film
+            plan = RenderPlan(width=width, height=height, fps=24, out_path="/x/o.mp4", work_dir="/x/w", shots=[])
+            raw = subprocess.run(
+                [exe, "-v", "error", "-nostdin", "-f", "lavfi", "-i", f"color=c=0x30c060:s={source[0]}x{source[1]}:r=24:d=0.1",
+                 "-vf", _scale_chain(plan), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                capture_output=True, check=True).stdout
+            self.assertEqual(len(raw), width * height * 3)
+            lit = lambda x, y: raw[(y * width + x) * 3 + 1] > 100  # noqa: E731
+            return (next(x for x in range(width) if lit(x, height // 2)) + next(x for x in range(width) if lit(width - 1 - x, height // 2)),
+                    next(y for y in range(height) if lit(width // 2, y)) + next(y for y in range(height) if lit(width // 2, height - 1 - y)))
+
+        self.assertEqual(bars((544, 672), (540, 676)), (0, 0))  # 4:5 on a grid of 16 or 32
+        self.assertEqual(bars((540, 676), (540, 676)), (0, 0))
+        self.assertEqual(bars((624, 352), (640, 360)), (0, 0))  # 16:9 on a grid of 32
+        self.assertEqual(bars((540, 720), (540, 676)), (32, 0))  # a 3:4 take in a 4:5 film
+        self.assertEqual(bars((640, 360), (540, 676)), (0, 372))  # a wide clip in a tall film
 
     def test_upscale_is_a_lanczos_scale_in_the_final_graph(self):
         self.assertEqual(upscale_filter((2560, 1440)), "scale=2560:1440:flags=lanczos,setsar=1")
@@ -136,6 +196,10 @@ class ExportScalingTests(unittest.TestCase):
         self.assertEqual(upscale_target(p, (720, 1280)), [2160, 3840])
         p.export = ExportSettings(upscale="1440p")
         self.assertIsNone(upscale_target(p, (2560, 1440)))  # not larger than the film
+        p.defaults = Defaults(aspect="4:5")
+        self.assertEqual(upscale_target(p, (720, 900)), [1440, 1800])
+        p.defaults, p.export = Defaults(aspect="3:4", resolution="1440p"), ExportSettings(upscale="2160p")
+        self.assertEqual(upscale_target(p, (1440, 1920)), [2160, 2880])
 
     def test_plan_carries_the_upscale_but_a_preview_does_not(self):
         import tempfile
@@ -162,6 +226,18 @@ class ExportScalingTests(unittest.TestCase):
         self.assertEqual(output_size(p, False), (480, 854))
         p.defaults = Defaults(aspect="1:1", resolution="1080p")
         self.assertEqual(output_size(p, False), (1080, 1080))
+        p.defaults = Defaults(aspect="4:5", resolution="1080p")
+        self.assertEqual((output_size(p, False), output_size(p, True)), ((1080, 1350), (360, 450)))
+        p.defaults = Defaults(aspect="3:4", resolution="720p")
+        self.assertEqual((output_size(p, False), output_size(p, True)), ((720, 960), (360, 480)))
+
+    def test_a_wide_project_reframes_to_a_portrait_post_from_its_long_side(self):
+        p = project([shot("a")])
+        p.defaults.exportPreset = "4:5"
+        self.assertEqual(output_size(p, False), (1024, 1280))
+        p = project([shot("a")])
+        edit_project(p, None, EditProject(defaults={"aspect": "3:4"}))  # the label decides the new size
+        self.assertEqual((p.defaults.width, p.defaults.height, p.defaults.resolution), (720, 960, "720p"))
 
 
 class NativeFpsTests(unittest.TestCase):

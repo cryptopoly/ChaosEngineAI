@@ -26,7 +26,7 @@ tab you used last. Left and right arrow keys move between the tabs.
 count when shots are out of date. **Search projects** filters by name (press `/` to jump to it, Escape clears it);
 **Sort** orders by last edited, name, created or length. Click a card, or press Enter on it, to open the project.
 
-- **New project.** Name, **Start from**, **Aspect ratio** (16:9, 9:16 or 1:1), **Resolution**, **Frame rate** and,
+- **New project.** Name, **Start from**, **Aspect ratio** (16:9, 9:16, 1:1, 4:5 or 3:4), **Resolution**, **Frame rate** and,
   folded away, **Models**.
   - **Start from**: **Blank** (the default), **30 s ad**, **Vertical social**, **Short story** or **Scene / b-roll**.
     A template sets the format and adds a few titled shots with an example prompt; you change everything after.
@@ -191,8 +191,11 @@ A clip whose file is missing shows **Missing** and **Relink**.
 
 The **Export** tab has the export settings, the render, the films and the project bundle:
 
-- **Aspect ratio:** 16:9, 9:16 or 1:1. The pixel size shows beside it, taken from the project's size. A different
-  aspect ratio is reframed at export; shots are not regenerated.
+- **Aspect ratio:** 16:9 (widescreen), 9:16 (stories and short videos), 1:1 (square post), 4:5 (portrait post) or
+  3:4 (portrait post, taller). The resolution names the short side, so 1080p at 4:5 is 1080 × 1350. The pixel size
+  shows beside it, taken from the project's size. A different aspect ratio is reframed at export; shots are not
+  regenerated. A clip within 5 % of the film's shape (a model makes 1080 × 1350 as 1088 × 1344) fills the frame and
+  loses a few pixels at two edges; any other shape is fitted inside it with black bars.
 - **Upscale:** **Same size** (the default), **1440p** or **2160p (4K)**. The finished film is scaled up with
   Lanczos at the final encode, and the panel says "Upscaled from W × H to W × H". It adds pixels, not detail. A choice
   that is not larger than the project size does nothing. The frame rate is always the project's.

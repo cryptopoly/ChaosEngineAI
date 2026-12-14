@@ -110,7 +110,7 @@ class Defaults(_Model):
     finalImageModel: Line | None = None  # stills for the final pass on kept shots; None picks the best-quality one
     videoModel: Line | None = None
     voice: Line | None = None
-    exportPreset: Literal["16:9", "9:16", "1:1"] = "16:9"  # the aspect ratio (called "shape" before D-64)
+    exportPreset: Literal["16:9", "9:16", "1:1", "4:5", "3:4"] = "16:9"  # the aspect ratio (called "shape" before D-64)
     # A preset ("480p" to "2160p"), another short side ("576p" for 1024x576) or "custom": always the label of
     # width x height (formats.resolution_label), so it never contradicts the real size (FU-213).
     resolution: Annotated[str, Field(pattern=r"^([1-9][0-9]{1,3}p|custom)$")] = "720p"

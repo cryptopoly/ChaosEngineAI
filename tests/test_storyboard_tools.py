@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from backend_service.app import create_app
 from backend_service.mcp_bridge import access, files
 from backend_service.mcp_bridge.storyboard_tools import STORYBOARD_TOOLS
+from backend_service.storyboard import formats
 from tests.storyboard_fixtures import FakeGenerators, fake_mp4, fake_wav, png
 from tests.test_storyboard_routes import fake_wiring
 
@@ -98,6 +99,13 @@ class StoryboardToolTests(unittest.TestCase):
         self.assertEqual((project["defaults"]["exportPreset"], project["defaults"]["fps"], project["export"]["upscale"]),
                          ("16:9", 60, "2160p"))
         self.call("storyboard_project", {"action": "create", "name": "Bad", "resolution": "360p"}, error=True)
+        for aspect, size in (("4:5", (1080, 1350)), ("3:4", (1080, 1440))):
+            post = self.call("storyboard_project", {"action": "create", "name": "Post", "aspect": aspect, "resolution": "1080p"})
+            defaults = self.call("storyboard_project", {"action": "get", "project_id": post["projectId"]})["project"]["defaults"]
+            self.assertEqual((defaults["exportPreset"], defaults["resolution"], (defaults["width"], defaults["height"])),
+                             (aspect, "1080p", size))
+        enum = next(t for t in STORYBOARD_TOOLS if t["name"] == "storyboard_project")["inputSchema"]["properties"]["aspect"]["enum"]
+        self.assertEqual(enum, list(formats.ASPECTS))
 
     def test_shot_and_audio_verbs(self):
         info = self.project(shots=2)

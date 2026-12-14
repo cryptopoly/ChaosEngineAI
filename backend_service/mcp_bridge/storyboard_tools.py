@@ -57,8 +57,10 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
                        "the picture), captionsSrt, stems, upscale, loudnessLufs}."},
             "size": {"type": "string", "maxLength": 16, "description": "create, edit: exact film size WIDTHxHEIGHT, e.g. 1024x576 "
                      "(even, 64 to 4096; sets the aspect too). Multiples of 64 need no resize for LTX clips."},
-            "aspect": {"type": "string", "enum": ["16:9", "9:16", "1:1"], "description": "Aspect ratio (default 16:9)."},
-            "shape": {"type": "string", "enum": ["16:9", "9:16", "1:1"], "description": "Old name for aspect."},
+            "aspect": {"type": "string", "enum": ["16:9", "9:16", "1:1", "4:5", "3:4"],
+                       "description": "Aspect ratio (default 16:9). 9:16 stories, short videos; 4:5 portrait post, "
+                       "3:4 taller; 1:1 square post."},
+            "shape": {"type": "string", "enum": ["16:9", "9:16", "1:1", "4:5", "3:4"], "description": "Old name for aspect."},
             "resolution": {"type": "string", "enum": ["480p", "720p", "1080p", "1440p", "2160p"],
                            "description": "Size from the aspect: 720p (default) at 16:9 is 1280x720. size overrides it."},
             "fps": {"type": "integer", "minimum": 24, "maximum": 60, "description": "24 (default), 25, 30, 48, 50 or 60."},
@@ -311,10 +313,15 @@ def _format_fields(args: dict[str, Any]) -> dict[str, Any]:
             defaults[field] = args[key]
     if args.get("size") is not None:
         width, height = parse_size(args["size"])
-        shape = "16:9" if width > height else "9:16" if width < height else "1:1"
+        from backend_service.storyboard.formats import aspect_for_size, is_portrait
+
+        shape = aspect_for_size(width, height)
         asked = defaults.get("aspect", defaults.get("shape"))
         if asked is not None and asked != shape:
-            raise ToolError(f"size {width}x{height} does not fit aspect {asked}; leave aspect out and size sets it.")
+            # A taller size takes any of the portrait aspects (9:16, 4:5, 3:4); the export reframes to the one asked.
+            if not (width < height and isinstance(asked, str) and is_portrait(asked)):
+                raise ToolError(f"size {width}x{height} does not fit aspect {asked}; leave aspect out and size sets it.")
+            shape = asked
         defaults.pop("shape", None)
         defaults.update(width=width, height=height, aspect=shape)
     if defaults:

@@ -22,12 +22,14 @@ export interface FormatFieldsProps {
   fit: VideoFitContext;
   /** Fit marks worked out elsewhere (the lead's ready check, with the chat model unloaded): they replace the estimate. */
   levels?: Partial<Record<string, FitLevel>>;
+  /** Leave the Resolution row out: inside a project the size is chosen in one place, Film size on Overview. */
+  noResolution?: boolean;
   onAspect: (aspect: StoryboardExportPreset) => void;
-  onResolution: (resolution: StoryboardResolution) => void;
+  onResolution?: (resolution: StoryboardResolution) => void;
   onFps: (fps: number) => void;
 }
 
-export function FormatFields({ aspect, resolution, fps, disabled, fit, levels, onAspect, onResolution, onFps }: FormatFieldsProps) {
+export function FormatFields({ aspect, resolution, fps, disabled, fit, levels, noResolution, onAspect, onResolution, onFps }: FormatFieldsProps) {
   const { t } = useTranslation("studio");
   const levelLabel: Record<FitLevel, string | null> = {
     safe: t("storyProjects.format.fit.safe", { defaultValue: "Fits" }),
@@ -99,6 +101,7 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, levels, o
           ))}
         </div>
       </div>
+      {noResolution ? null : (
       <div className="control-stack">
         <span className="eyebrow">{t("storyProjects.dialog.resolution", { defaultValue: "Resolution" })}</span>
         <div className="preset-row" role="radiogroup" aria-label={t("storyProjects.dialog.resolution", { defaultValue: "Resolution" })}>
@@ -113,7 +116,7 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, levels, o
                 aria-checked={resolution === key}
                 disabled={disabled}
                 className={`preset-pill${resolution === key ? " active" : ""}`}
-                onClick={() => resolution !== key && onResolution(key)}
+                onClick={() => resolution !== key && onResolution?.(key)}
               >
                 <span className="preset-pill-label">{RESOLUTION_ALIAS[key] ? `${key} (${RESOLUTION_ALIAS[key]})` : key}</span>
                 <span className="preset-pill-sub">{pixels.width} × {pixels.height}</span>
@@ -129,6 +132,7 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, levels, o
         </p>
         {cappedNote ? <p className="muted-text">{cappedNote}</p> : null}
       </div>
+      )}
       <div className="control-stack">
         <span className="eyebrow">{t("storyProjects.dialog.fps", { defaultValue: "Frame rate" })}</span>
         <div className="preset-row" role="radiogroup" aria-label={t("storyProjects.dialog.fps", { defaultValue: "Frame rate" })}>

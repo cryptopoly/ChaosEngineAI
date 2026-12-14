@@ -1,7 +1,7 @@
 /**
- * "Project settings" in the project's header (D0178): the format chips and the name moved here, so the header keeps
- * one navigation row. The popover holds the name (rename), the aspect ratio, resolution and frame rate with their
- * fit hints, and a line with the models and voice that opens Project defaults on Overview.
+ * "Project settings" in the project's header (D0178): the popover holds the name (rename) and one line with the film's
+ * format, models and voice, which opens Film setup on Overview. The size, shape and frame rate are chosen there only
+ * (D0230), so they are not repeated here.
  *
  * Keyboard: the button toggles it; Escape closes it and returns focus to the button (Escape in a name with unsaved
  * typing puts the name back first); a click outside closes it after the name field has saved.
@@ -9,10 +9,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject } from "../../types";
-import { FormatFields } from "./FormatFields";
-import { fitContext, formatPatch, resolutionText, type VideoFitSource } from "./formatLogic";
+import { resolutionText } from "./formatLogic";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
-import type { RunOp } from "./useStoryboard";
 import type { SaveResult } from "./unsavedText";
 import { useUnsavedText } from "./useUnsavedText";
 import { voiceDisplayName } from "./VoicePicker";
@@ -21,14 +19,12 @@ import "./projectNav.css";
 export interface ProjectSettingsPopoverProps {
   project: StoryboardProject;
   busy: boolean;
-  op: RunOp;
   /** Saves the name; a promise of whether it landed keeps a refused name for "Put it back" (S-O). */
   onRename: (name: string) => SaveResult;
   /** Opens Overview with Project defaults expanded (models and voice). */
   onOpenSettings: () => void;
   imageModels?: ModelChoice[];
   videoModels?: ModelChoice[];
-  videoFit?: VideoFitSource;
   /** Starts open (tests). */
   defaultOpen?: boolean;
 }
@@ -92,7 +88,7 @@ function NameField({ name, disabled, onRename }: { name: string; disabled: boole
 }
 
 export function ProjectSettingsPopover({
-  project, busy, op, onRename, onOpenSettings, imageModels = [], videoModels = [], videoFit, defaultOpen = false,
+  project, busy, onRename, onOpenSettings, imageModels = [], videoModels = [], defaultOpen = false,
 }: ProjectSettingsPopoverProps) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(defaultOpen);
@@ -141,20 +137,11 @@ export function ProjectSettingsPopover({
       {open ? (
         <div id={popoverId} className="project-settings__popover" role="dialog" aria-label={t("projectShell.formatTitle", { defaultValue: "Project settings" })}>
           <NameField name={project.name} disabled={busy} onRename={onRename} />
-          <FormatFields
-            aspect={d.exportPreset}
-            resolution={d.resolution}
-            fps={d.fps}
-            disabled={busy}
-            fit={fitContext(videoFit, d.videoModel)}
-            onAspect={(aspect) => void op("edit_project", formatPatch(d, { aspect }))}
-            onResolution={(resolution) => void op("edit_project", formatPatch(d, { resolution }))}
-            onFps={(fps) => void op("edit_project", { defaults: { fps } })}
-          />
           <div className="project-settings__models">
             <span className="muted-text">
               {t("projectShell.settings.models", {
-                defaultValue: "Image model {imageModel} · video model {videoModel} · voice {voice}",
+                defaultValue: "{format} · image model {imageModel} · video model {videoModel} · voice {voice}",
+                format,
                 imageModel: nameOf(imageModels, d.imageModel),
                 videoModel: nameOf(videoModels, d.videoModel),
                 voice: d.voice ? voiceDisplayName(d.voice) : t("board.defaults.noVoice", { defaultValue: "none" }),
@@ -168,7 +155,7 @@ export function ProjectSettingsPopover({
                 onOpenSettings();
               }}
             >
-              {t("projectShell.settings.openAll", { defaultValue: "Change models and voice" })}
+              {t("projectShell.settings.openAll", { defaultValue: "Change size, shape, models and voice" })}
             </button>
           </div>
         </div>

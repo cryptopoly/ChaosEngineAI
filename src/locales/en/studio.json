@@ -3111,8 +3111,8 @@
     },
     "tabsLabel": "Project",
     "settings": {
-      "models": "Image model {imageModel} · video model {videoModel} · voice {voice}",
-      "openAll": "Change models and voice"
+      "models": "{format} · image model {imageModel} · video model {videoModel} · voice {voice}",
+      "openAll": "Change size, shape, models and voice"
     }
   },
   "templates": {
@@ -3593,8 +3593,8 @@
       "idle": "The lead is idle.",
       "open": "Open the conversation",
       "ask": "Ask the lead",
-      "resting": "The lead is resting while a render runs.",
-      "startFirst": "Start the lead on Overview first"
+      "startFirst": "Start the lead on Overview first",
+      "restingKept": "The lead reads this when its render is done"
     },
     "title": "Project lead",
     "reply": {
@@ -3759,6 +3759,13 @@
       "waiting": "The lead is waiting for your OK on Overview.",
       "working": "The lead is working.",
       "note": "While the lead works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
+    }
+  },
+  "format": {
+    "ask": {
+      "title": "Change the film's format?",
+      "body": "{n, plural, one {# shot is already made. It is marked out of date and keeps its picture and clip until you make it again.} other {# shots are already made. They are marked out of date and keep their pictures and clips until you make them again.}}",
+      "confirm": "Change it"
     }
   }
 }

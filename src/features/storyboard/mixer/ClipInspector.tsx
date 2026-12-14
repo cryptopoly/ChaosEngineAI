@@ -233,6 +233,7 @@ export function ClipInspector({ clip, span, shots, shotSpans, disabled, op, onRe
           <label className="clip-inspector__field">
             <span className="sr-only">{t("mixer.inspector.anchorTo", { defaultValue: "Anchored to" })}</span>
             <select
+              className="text-input"
               value={clip.anchor?.shotId ?? ""}
               disabled={disabled}
               onChange={(event) => edit(anchorPatchFor(event.target.value || null, span.start, shotSpans))}

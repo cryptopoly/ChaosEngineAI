@@ -3111,8 +3111,8 @@
     },
     "tabsLabel": "Projekt",
     "settings": {
-      "models": "Bildmodell {imageModel} · Videomodell {videoModel} · Stimme {voice}",
-      "openAll": "Modelle und Stimme ändern"
+      "models": null,
+      "openAll": null
     }
   },
   "templates": {
@@ -3593,8 +3593,8 @@
       "idle": null,
       "open": null,
       "ask": null,
-      "resting": null,
-      "startFirst": null
+      "startFirst": null,
+      "restingKept": null
     },
     "title": null,
     "reply": {
@@ -3759,6 +3759,13 @@
       "waiting": null,
       "working": null,
       "note": null
+    }
+  },
+  "format": {
+    "ask": {
+      "title": null,
+      "body": null,
+      "confirm": null
     }
   }
 }

@@ -6,6 +6,8 @@
  */
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject, StoryboardQuality, StoryboardTimeline } from "../../types";
+import { FilmSize } from "./lead/FilmSize";
+import { setupShown } from "./lead/leadGate";
 import { LeadPanel } from "./lead/LeadPanel";
 import type { LeadStatus } from "./lead/leadStatus";
 import type { UseLeadResult } from "./lead/useLead";
@@ -44,12 +46,13 @@ export interface OverviewTabProps {
   ready: LeadReady | null;
   pause: LeadPause | null;
   onUseSize: (resolution: string) => void;
+  /** A change of shape or frame rate (asks first when shots would go out of date). */
+  onFormat: (patch: { defaults: Record<string, unknown> }) => void;
   onReload: () => void;
 }
 
-export function OverviewTab({ story, project, timeline, deps, render, onTab, onOpenShot, settingsRequest, quality, lead, leadStatus, byHand, onByHand, ready, pause, onUseSize, onReload }: OverviewTabProps) {
+export function OverviewTab({ story, project, timeline, deps, render, onTab, onOpenShot, settingsRequest, quality, lead, leadStatus, byHand, onByHand, ready, pause, onUseSize, onFormat, onReload }: OverviewTabProps) {
   const { t, i18n } = useTranslation("studio");
-  const levels = ready ? Object.fromEntries(Object.entries(ready.resolutions).map(([key, fit]) => [key, fit.level])) : undefined;
   const shots = project.shots;
   const activity = recentActivity(project);
   const activityText = (line: ActivityLine): string => {
@@ -154,6 +157,9 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
         </section>
       ) : null}
 
+      {setupShown(lead.lead, leadStatus, lead.messages.length) ? null : (
+        <FilmSize project={project} ready={ready} busy={story.busy} onUseSize={onUseSize} />
+      )}
       <ProjectDefaultsPanel
         project={project}
         busy={story.busy}
@@ -161,7 +167,7 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
         imageModels={deps.imageModels}
         videoModels={deps.videoModels}
         videoFit={deps.videoFit}
-        levels={levels}
+        onFormat={onFormat}
         defaultOpen={shots.length === 0}
         openRequest={settingsRequest}
       />

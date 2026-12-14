@@ -10,6 +10,11 @@ export function leadStarted(lead: LeadSnapshot | null): boolean {
   return Boolean(lead && (lead.messageCount > 0 || lead.run !== null || lead.turn.running));
 }
 
+/** Overview shows the lead's setup (brief, film size, the ready list and Start) instead of its conversation. */
+export function setupShown(lead: LeadSnapshot | null, status: LeadStatus, messages: number): boolean {
+  return !(messages > 0 || leadStarted(lead)) || (status.state === "idle" && messages === 0);
+}
+
 /**
  * The lead is working or has a render running: a second render, an export or a chat model load in this project would
  * fight it for memory. `what` is the job's own words ("clip 2 of 4") when a render runs.

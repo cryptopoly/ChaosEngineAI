@@ -7,12 +7,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../../api/storyboardLead";
 import type { StoryboardProject } from "../../../types";
-import { RESOLUTION_ALIAS } from "../formatLogic";
 import type { PlanChatDeps } from "../PlanTab";
 import type { ProjectAppTab } from "../ProjectShell";
 import { suggestedBrief } from "./briefSuggestion";
 import { LeadBrief } from "./LeadBrief";
-import { MAIN_SIZES, MORE_SIZES, canStart, readyRows, type ReadyRow } from "./leadReady";
+import { FilmSize, sizeName } from "./FilmSize";
+import { canStart, readyRows, type ReadyRow } from "./leadReady";
 
 export interface LeadSetupProps {
   project: StoryboardProject;
@@ -45,8 +45,6 @@ function Mark({ level }: { level: ReadyRow["level"] }) {
   );
 }
 
-const sizeName = (key: string) => RESOLUTION_ALIAS[key as keyof typeof RESOLUTION_ALIAS] ?? key;
-
 export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand, onOpenAppTab, onUseSize, onUseImageModel, onSaveBrief }: LeadSetupProps) {
   const { t } = useTranslation("studio");
   const [toolsAnyway, setToolsAnyway] = useState(false);
@@ -61,8 +59,6 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
   const startable = canStart(rows, ready);
   const brief = project.plan?.brief?.trim() ?? "";
   const size = sizeName(project.defaults.resolution);
-  // 720p, 1080p and 4K always show; another size shows only while the film uses it.
-  const sizes: string[] = [...MAIN_SIZES, ...MORE_SIZES.filter((key) => key === project.defaults.resolution)];
   const preferred = chat.chatModels?.find((m) => m.key === chat.preferredChatModel) ?? chat.chatModels?.[0];
 
   async function load() {
@@ -172,33 +168,7 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
   return (
     <div className="lead-setup">
       <LeadBrief key={brief} brief={brief} suggestion={suggestedBrief(project.id)} busy={busy} onSave={onSaveBrief} />
-      <section aria-labelledby="lead-size-title">
-        <h4 id="lead-size-title" className="eyebrow">{t("lead.setup.size", { defaultValue: "Film size" })}</h4>
-        <div className="preset-row" role="radiogroup" aria-labelledby="lead-size-title">
-          {sizes.map((key) => {
-            const level = ready?.resolutions[key]?.level;
-            const fitWord = level === "safe"
-              ? t("storyProjects.format.fit.safe", { defaultValue: "Fits" })
-              : level === "tight"
-                ? t("storyProjects.format.fit.tight", { defaultValue: "Tight" })
-                : level === "wontfit"
-                  ? t("storyProjects.format.fit.wontfit", { defaultValue: "Will not fit" })
-                  : null;
-            const on = project.defaults.resolution === key;
-            return (
-              <button key={key} type="button" role="radio" aria-checked={on} disabled={busy}
-                className={`preset-pill${on ? " active" : ""}`} data-fit={level ?? "unknown"}
-                onClick={() => !on && onUseSize(key)}>
-                <span className="preset-pill-label">{sizeName(key)}</span>
-                {fitWord ? <span className="preset-pill-sub">{fitWord}</span> : null}
-              </button>
-            );
-          })}
-        </div>
-        <p className="muted-text lead-setup__size-note">
-          {t("lead.setup.sizeNote", { defaultValue: "Fits, Tight and Will not fit say what this computer can make with the film's clips model. Shape, frame rate and models are in Film setup." })}
-        </p>
-      </section>
+      <FilmSize project={project} ready={ready} busy={busy} onUseSize={onUseSize} />
       <section aria-labelledby="lead-ready-title">
         <h4 id="lead-ready-title" className="eyebrow">{t("lead.setup.before", { defaultValue: "Before we start" })}</h4>
         {ready === null ? <p className="muted-text" role="status">{t("lead.setup.checking", { defaultValue: "Checking the models…" })}</p> : null}

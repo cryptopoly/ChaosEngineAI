@@ -391,6 +391,14 @@ describe("the lead column", () => {
     expect(html).not.toContain("Edit by chat");
   });
 
+  it("the Ask the lead card takes a message while the lead rests: it is kept and delivered later", () => {
+    const snap = snapshot({ messageCount: 2, run: run({ phase: "gpu_swap" }), resting: true, job: { id: "j", label: "render", state: "running" } as never });
+    const html = renderToStaticMarkup(
+      <AskLeadCard lead={lead(snap, thread.slice(0, 2))} status={leadStatus(snap, true)} pause={null} facts={{ size: "1080p" }} onOpenLead={vi.fn()} />,
+    );
+    expect(html).toMatch(/<input id="lead-card-ask"(?![^>]*disabled)[^>]*placeholder="The lead reads this when its render is done"/);
+  });
+
   it("while a render runs with the lead resting, a message can be written and the kept ones show", () => {
     const snap = snapshot({ messageCount: 2, run: run({ phase: "gpu_swap" }), resting: true, job: { id: "j", label: "render", state: "running" } as never, kept: [answer] });
     const html = panel(snap, thread.slice(0, 2));

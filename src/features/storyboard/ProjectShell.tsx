@@ -13,7 +13,9 @@ import { BoardTab } from "./board/BoardTab";
 import { CastTab } from "./CastTab";
 import { EditorTab } from "./editor/EditorTab";
 import { ExportTab } from "./ExportTab";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { formatPatch, type VideoFitSource } from "./formatLogic";
+import { shotsFormatOutdates } from "./storyboardLogic";
 import { MixerTab } from "./mixer/MixerTab";
 import { navItemId, navItems, selectedNavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
@@ -58,6 +60,8 @@ export interface ProjectWorkspaceDeps {
 }
 
 /** A shot's editor another tab asks for, and the field to focus in it. */
+type FormatPatch = { defaults: Record<string, unknown> };
+
 export interface ShotEditRequest {
   shotId: string;
   field?: "length";
@@ -124,8 +128,15 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   const ready = useLeadReady(projectId, readyKey, Boolean(project) && !editorProject);
   const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel));
   const pauseFacts = { size: d?.resolution ?? "720p", minutes: lead.lead?.run?.stallMinutes };
+  // A change of size, shape or frame rate puts made shots out of date: asked once, with how many (D0230).
+  const [formatAsk, setFormatAsk] = useState<{ patch: FormatPatch; shots: number } | null>(null);
+  const changeFormat = (patch: FormatPatch) => {
+    const shots = project ? shotsFormatOutdates(project) : 0;
+    if (shots > 0) setFormatAsk({ patch, shots });
+    else void story.op("edit_project", patch);
+  };
   const useSize = (resolution: string) => {
-    if (project) void story.op("edit_project", formatPatch(project.defaults, { resolution: resolution as never }));
+    if (project) changeFormat(formatPatch(project.defaults, { resolution: resolution as never }));
   };
   const reloadChatModel = () => {
     const chat = deps.chat;
@@ -193,7 +204,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             <p>{story.error}</p>
           </div>
         ) : null}
-        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} lead={lead} leadStatus={leadState} byHand={byHand} onByHand={workByHand} ready={ready} pause={pause} onUseSize={useSize} onReload={reloadChatModel} /> : null}
+        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} lead={lead} leadStatus={leadState} byHand={byHand} onByHand={workByHand} ready={ready} pause={pause} onUseSize={useSize} onFormat={changeFormat} onReload={reloadChatModel} /> : null}
         {tab === "plan" ? <PlanTab story={story} project={project} imageGallery={deps.imageGallery} chat={deps.chat ?? {}} onTab={onTab} onOpenShot={openShot} leadCard={leadCard} /> : null}
         {tab === "cast" ? <CastTab story={story} project={project} imageGallery={deps.imageGallery} /> : null}
         {tab === "storyboard" ? (
@@ -261,7 +272,6 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
                 <ProjectSettingsPopover
                   project={project}
                   busy={story.busy}
-                  op={story.op}
                   onRename={(name) => story.op("edit_project", { name })}
                   onOpenSettings={() => {
                     setSettingsRequest((n) => n + 1);
@@ -269,7 +279,6 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
                   }}
                   imageModels={deps.imageModels}
                   videoModels={deps.videoModels}
-                  videoFit={deps.videoFit}
                 />
               ) : null
             }
@@ -291,6 +300,21 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
           </div>
         </section>
       </div>
+      {formatAsk ? (
+        <ConfirmDialog
+          title={t("format.ask.title", { defaultValue: "Change the film's format?" })}
+          body={t("format.ask.body", {
+            defaultValue: "{n, plural, one {# shot is already made. It is marked out of date and keeps its picture and clip until you make it again.} other {# shots are already made. They are marked out of date and keep their pictures and clips until you make them again.}}",
+            n: formatAsk.shots,
+          })}
+          confirmLabel={t("format.ask.confirm", { defaultValue: "Change it" })}
+          onConfirm={() => {
+            void story.op("edit_project", formatAsk.patch);
+            setFormatAsk(null);
+          }}
+          onCancel={() => setFormatAsk(null)}
+        />
+      ) : null}
       </LeadHoldProvider>
     </UnsavedTextContext.Provider>
   );

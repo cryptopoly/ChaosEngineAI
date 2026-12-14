@@ -20,7 +20,7 @@ import type { PlanChatDeps } from "../PlanTab";
 import type { ProjectAppTab } from "../ProjectShell";
 import { failureOf, useElapsed } from "../usePlan";
 import type { UseStoryboardResult } from "../useStoryboard";
-import { leadStarted } from "./leadGate";
+import { leadStarted, setupShown } from "./leadGate";
 import { LeadPaused } from "./LeadPaused";
 import type { LeadPause } from "./leadPause";
 import { LeadSetup } from "./LeadSetup";
@@ -146,7 +146,7 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
     </header>
   );
 
-  if (!started || (status.state === "idle" && lead.messages.length === 0)) {
+  if (setupShown(lead.lead, status, lead.messages.length)) {
     return (
       <section className="lead-panel" aria-label={t("lead.title", { defaultValue: "Project lead" })}>
         {header}

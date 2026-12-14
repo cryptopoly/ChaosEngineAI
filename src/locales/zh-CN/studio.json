@@ -3111,8 +3111,8 @@
     },
     "tabsLabel": "项目",
     "settings": {
-      "models": "图像模型 {imageModel} · 视频模型 {videoModel} · 语音 {voice}",
-      "openAll": "更改模型和语音"
+      "models": null,
+      "openAll": null
     }
   },
   "templates": {
@@ -3593,8 +3593,8 @@
       "idle": null,
       "open": null,
       "ask": null,
-      "resting": null,
-      "startFirst": null
+      "startFirst": null,
+      "restingKept": null
     },
     "title": null,
     "reply": {
@@ -3759,6 +3759,13 @@
       "waiting": null,
       "working": null,
       "note": null
+    }
+  },
+  "format": {
+    "ask": {
+      "title": null,
+      "body": null,
+      "confirm": null
     }
   }
 }

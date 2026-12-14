@@ -285,7 +285,7 @@ describe("project shell header and cast card", () => {
         onDismissConflict={() => undefined} onBack={() => undefined}
         onUndo={() => undefined} onRedo={() => undefined}
         nav={{ items, selected: selectedNavItem(items, "cast", null), onSelect: () => undefined }}
-        settings={<ProjectSettingsPopover project={project} busy={false} op={async () => true} onRename={() => undefined} onOpenSettings={() => undefined} />} />,
+        settings={<ProjectSettingsPopover project={project} busy={false} onRename={() => undefined} onOpenSettings={() => undefined} />} />,
     );
     expect(html.match(/role="tablist"/g)).toHaveLength(1);
     // D0230: every tab is in the row, the Board and the Editor included; there is no More menu.
@@ -302,14 +302,18 @@ describe("project shell header and cast card", () => {
 
   it("opens Project settings with the name, the format and the models line", () => {
     const html = renderToStaticMarkup(
-      <ProjectSettingsPopover project={project} busy={false} op={async () => true} onRename={() => undefined} onOpenSettings={() => undefined} defaultOpen />,
+      <ProjectSettingsPopover project={project} busy={false} onRename={() => undefined} onOpenSettings={() => undefined} defaultOpen />,
     );
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain(">Project name<");
     expect(html).toContain('value="Lighthouse"');
-    expect(html).toContain(">Aspect ratio<");
-    expect(html).toContain("Change models and voice");
+    // D0230: the size, shape and frame rate are chosen in one place, on Overview: said here in one line, not repeated.
+    expect(html).not.toContain(">Aspect ratio<");
+    expect(html).not.toContain(">Resolution<");
+    expect(html).not.toContain('role="radio"');
+    expect(html).toContain("9:16 · 4K · 30 fps · image model");
+    expect(html).toContain("Change size, shape, models and voice");
   });
 
   it("shows up to four pictures and an Add picture slot only while there is room", () => {

@@ -7,6 +7,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import { leadStatus } from "../lead/leadStatus";
 import type { UseLeadResult } from "../lead/useLead";
 import { sheetItems } from "../overviewLogic";
+import { shotsFormatOutdates } from "../storyboardLogic";
 import { OverviewTab } from "../OverviewTab";
 import type { UseStoryboardResult } from "../useStoryboard";
 
@@ -31,7 +32,7 @@ function render(p: StoryboardProject) {
   const ok = async () => true;
   const lead: UseLeadResult = { lead: null, messages: [], busy: false, error: null, start: ok, stop: ok, send: ok, grant: ok, fresh: ok, clearError: () => undefined };
   return renderToStaticMarkup(
-    <OverviewTab story={story} project={p} timeline={timeline} deps={deps} onTab={vi.fn()} onOpenShot={vi.fn()} lead={lead} leadStatus={leadStatus(null, p.shots.length > 0)} byHand={false} onByHand={vi.fn()} ready={null} pause={null} onUseSize={vi.fn()} onReload={vi.fn()} />,
+    <OverviewTab story={story} project={p} timeline={timeline} deps={deps} onTab={vi.fn()} onOpenShot={vi.fn()} lead={lead} leadStatus={leadStatus(null, p.shots.length > 0)} byHand={false} onByHand={vi.fn()} ready={null} pause={null} onUseSize={vi.fn()} onFormat={vi.fn()} onReload={vi.fn()} />,
   );
 }
 
@@ -67,6 +68,26 @@ describe("Overview after the stage rail (audit change 1)", () => {
       { shotId: "a", rel: "a.mp4", version: "h2", kind: "clip", label: "Shot 1" },
       { shotId: "b", rel: "b.png", version: "h1", kind: "still", label: "Shot 2" },
     ]);
+  });
+
+  it("D0230: Film setup has no size row; the size is one control, Film size", () => {
+    const html = render(project);
+    expect(html.match(/>Film size</g)).toHaveLength(1);
+    expect(html).not.toContain(">Resolution<");
+    for (const size of ["720p", "1080p", "4K"]) expect(html).toMatch(new RegExp(`role="radio"[^>]*>\\s*<span class="preset-pill-label">${size}<`));
+    expect(html).not.toContain(">480p<");
+    expect(html).not.toContain(">1440p<");
+  });
+
+  it("D0230: counts the shots a change of format puts out of date", () => {
+    const take = (basis: string | null) => ({ id: "t", still: "a.png", clip: null, hashes: {}, basis });
+    const shots = [
+      { ...project.shots[0], takes: [take("b1")], activeTake: "t", status: "done" },
+      { ...project.shots[1], takes: [take(null)], activeTake: "t", status: "done" },   // imported: never out of date
+      { ...project.shots[2], takes: [take("b2")], activeTake: "t", status: "stale" },  // already out of date
+      project.shots[3],
+    ];
+    expect(shotsFormatOutdates({ shots } as unknown as StoryboardProject)).toBe(1);
   });
 
   it("D0230: the lead column is on the left, the film and Film setup on the right", () => {

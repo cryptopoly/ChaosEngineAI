@@ -30,6 +30,7 @@ import {
 import { filterAndSort, isBundleName, nextTabIndex, readListSort, writeListSort } from "../projectShellLogic";
 import { navItems, selectedNavItem } from "../guide/navLogic";
 import { ProjectSettingsPopover } from "../ProjectSettingsPopover";
+import { leaveMissingProject, shellState } from "../ProjectShell";
 import { ProjectShellHeader } from "../ProjectShellHeader";
 import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../projectTemplates";
 import { ReferenceCard } from "../ReferenceCard";
@@ -333,8 +334,7 @@ describe("project shell header and cast card", () => {
 });
 
 describe("shell states and the picker", () => {
-  it("handles offline, not found, error and loading once for every tab", async () => {
-    const { shellState } = await import("../ProjectShell");
+  it("handles offline, not found, error and loading once for every tab", () => {
     const base = { backendOnline: true, notFound: false, loaded: false, error: null };
     expect(shellState({ ...base, backendOnline: false })).toBe("offline");
     expect(shellState({ ...base, notFound: true })).toBe("notFound"); // a stored project that was deleted
@@ -343,8 +343,7 @@ describe("shell states and the picker", () => {
     expect(shellState({ ...base, loaded: true, error: "a later op failed" })).toBe("ready");
   });
 
-  it("goes back to the list for a remembered project that never loaded, keeps the card for one deleted while open", async () => {
-    const { leaveMissingProject } = await import("../ProjectShell");
+  it("goes back to the list for a remembered project that never loaded, keeps the card for one deleted while open", () => {
     expect(leaveMissingProject("notFound", false)).toBe(true); // review F: Projects opened on a dead end after a data folder change
     expect(leaveMissingProject("notFound", true)).toBe(false);
     expect(leaveMissingProject("loading", false)).toBe(false);

@@ -98,15 +98,15 @@
     "needsMemory": "braucht etwa {need} GB von {usable} GB nutzbarem Speicher",
     "speedMeasured": "{value} tok/s, auf diesem Computer gemessen",
     "speedEstimated": "etwa {value} tok/s (geschätzt)",
-    "speedRtx4090": null
+    "speedRtx4090": "Etwa {value} tok/s auf einer ähnlichen Karte"
   },
   "startHere": {
     "title": "Hier starten",
-    "subtitle": null,
-    "chatModels": null,
-    "imageModels": null,
-    "videoModels": null,
-    "voiceModels": null,
-    "musicModels": null
+    "subtitle": "Um Chat, Bilder, Video, Stimme oder Musik und Audio zu nutzen, lade zuerst auf der Modelle-Seite des jeweiligen Bereichs ein Modell herunter.",
+    "chatModels": "Chat-Modelle",
+    "imageModels": "Bildmodelle",
+    "videoModels": "Videomodelle",
+    "voiceModels": "Sprachmodelle",
+    "musicModels": "Musik- und Audiomodelle"
   }
 }

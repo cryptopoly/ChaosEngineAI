@@ -41,7 +41,7 @@
     "storyProjects": "Проекты",
     "storyBoard": "Доска",
     "storyMixer": "Микшер",
-    "projects": null,
+    "projects": "Проекты Studio",
     "videoUpscale": "Увеличение"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "Ваши фильмы, по папке на каждый",
     "storyBoard": "Шоты, дубли и промпты",
     "storyMixer": "Изображение, звук и экспорт",
-    "projects": null,
+    "projects": "Фильмы, сделанные с руководителем проекта или вручную",
     "videoUpscale": "Сделать видео чётче и больше"
   },
   "tabShortLabels": {
@@ -120,7 +120,7 @@
     "music": "Музыка",
     "storyboard": "Раскадровка"
   },
-  "tabsCount": null,
+  "tabsCount": "{count, plural, one {# вкладка} few {# вкладки} many {# вкладок} other {# вкладки}}",
   "sidebar": {
     "backendOnline": "Бэкенд онлайн",
     "backendOffline": "Офлайн",
@@ -130,7 +130,7 @@
     "sectionMake": "Создание",
     "sectionRun": "Запуск",
     "menuButton": "Меню",
-    "leadWaiting": null
+    "leadWaiting": "{n, plural, one {Вас ждёт руководитель проекта} few {Вас ждут # руководителя проекта} many {Вас ждут # руководителей проекта} other {Вас ждут # руководителя проекта}}"
   },
   "slashCommands": {
     "menuAriaLabel": "Слэш-команды"
@@ -228,8 +228,8 @@
     "startChat": "Начать чат",
     "loadForChat": "Загрузить для чата",
     "loadForServer": "Загрузить для сервера",
-    "memoryTitle": null,
-    "loadAnywayButton": null
+    "memoryTitle": "Возможно, это сейчас не поместится",
+    "loadAnywayButton": "Всё равно загрузить"
   },
   "serverTab": {
     "orphans": {
@@ -784,7 +784,7 @@
     "reveal": "Показать",
     "delete": "Удалить",
     "more": "Другие действия",
-    "upscaledFrom": null
+    "upscaledFrom": "Увеличено в {scale}x с {width} x {height}"
   },
   "benchmarkScatter": {
     "emptyState": "Запустите несколько бенчмарков, чтобы заполнить точечный график.",
@@ -875,16 +875,16 @@
     "sourceModel": "Размер кэша рассчитан по данным самой модели ({source}).",
     "sourceHub": "Размер кэша рассчитан по конфигурации модели на Hugging Face.",
     "sourceEstimate": "Приблизительная оценка кэша по числу параметров; после скачивания модели она станет точной.",
-    "measuredSpeculative": null,
-    "measuredVisionOn": null,
-    "measuredVisionOff": null,
-    "measuredExperts": null,
-    "measuredAt": null,
-    "measuredAtOther": null,
-    "measuredUnknown": null,
-    "denseOffload": null,
-    "expertsOffloadWarn": null,
-    "expertsOffloadNote": null
+    "measuredSpeculative": "спекулятивное",
+    "measuredVisionOn": "Vision включена",
+    "measuredVisionOff": "Vision выключена",
+    "measuredExperts": "{count} слоёв экспертов в RAM",
+    "measuredAt": "измерено с {settings}",
+    "measuredAtOther": "измерено с другими настройками ({settings})",
+    "measuredUnknown": "измерено, настройки неизвестны",
+    "denseOffload": "С этими настройками модель целиком не помещается на GPU, поэтому llama.cpp запускает часть на CPU. Ответы будут намного медленнее.",
+    "expertsOffloadWarn": "Около {layers} из {total} слоёв экспертов будут работать на CPU. Ответы будут заметно медленнее.",
+    "expertsOffloadNote": "Около {layers} из {total} слоёв экспертов будут работать на CPU, поэтому ответы будут немного медленнее."
   },
   "reasoningPanel": {
     "label": "Размышление",
@@ -1386,16 +1386,16 @@
     "readySummary": "WSL2 ({distro}) и проброс CUDA готовы. Установите vLLM в изолированное venv по пути ~/.chaosengine/vllm-venv (загрузка около 9 ГБ, 10–15 минут)."
   },
   "vllmPanel": {
-    "installing": null,
-    "update": null,
-    "reinstall": null,
-    "install": null,
-    "title": null,
-    "description": null,
-    "installed": null,
-    "notInstalled": null,
-    "sharedUnused": null,
-    "sharedInUse": null
+    "installing": "Установка...",
+    "update": "Обновить до {version}",
+    "reinstall": "Переустановить",
+    "install": "Установить vLLM",
+    "title": "vLLM (NVIDIA)",
+    "description": "Запускает чат-модели safetensors, с черновиками DFlash, где они есть. Устанавливается в отдельное окружение со своим PyTorch, поэтому никогда не меняет среду GPU для изображений и видео. TriAttention с ним не работает.",
+    "installed": "vLLM {version} установлен в {path}.",
+    "notInstalled": "Не установлен. vLLM {version} попадёт в {path}; загрузка займёт несколько ГБ.",
+    "sharedUnused": "Старый vLLM {version} всё ещё лежит в общей папке пакетов {path}. Приложение его больше не использует и ничего не удаляло. Он мог заменить там PyTorch среды GPU: запустите «Установить среду GPU» снова, чтобы вернуть проверенную версию. Чтобы освободить место, удалите папку vllm и папку vllm-*.dist-info.",
+    "sharedInUse": "vLLM {version} лежит в общей папке пакетов {path}, где он может заменить PyTorch среды GPU. Установите vLLM здесь, чтобы перенести его в отдельное окружение; из старой папки ничего не удаляется."
   },
   "acceleratorsBoostPack": {
     "installFailed": "Команда установки завершилась с ненулевым кодом.",
@@ -1525,8 +1525,8 @@
     "noticeHide": "Скрыть",
     "noticeInstall": "Установить версию CUDA",
     "noticeInstalling": "Устанавливается версия CUDA...",
-    "noticeOutdated": null,
-    "noticeUpdate": null,
+    "noticeOutdated": "Ваша сборка CUDA ({old}) старше, чем нужно этой версии приложения ({tag}). Чат-модели работают на сборке Vulkan, пока вы её не обновите.",
+    "noticeUpdate": "Обновить сборку CUDA",
     "reinstall": "Переустановить",
     "title": "Версия CUDA для чат-моделей (NVIDIA)"
   },
@@ -1559,17 +1559,17 @@
     "backendOffline": {
       "title": "Бэкенд не отвечает.",
       "detail": "То, что вы видите, может быть устаревшим, а действия не будут выполняться, пока он не вернётся. Приложение переподключится само.",
-      "restartingTitle": null,
-      "gaveUpTitle": null,
-      "gaveUpDetail": null,
-      "recentExits": null,
-      "stoppedTitle": null,
-      "stoppedDetail": null,
-      "unresponsiveDetail": null,
-      "waitingDetail": null,
-      "restart": null,
-      "reason": null,
-      "logPath": null
+      "restartingTitle": "Бэкенд остановился и запускается заново.",
+      "gaveUpTitle": "Бэкенд остановился и не был запущен заново.",
+      "gaveUpDetail": "Приложение перестало пытаться запускать его само. Перезапустите его, чтобы попробовать снова.",
+      "recentExits": "Он останавливался {count, plural, one {# раз} few {# раза} many {# раз} other {# раза}} за последнюю минуту.",
+      "stoppedTitle": "Бэкенд остановлен.",
+      "stoppedDetail": "Ничто не запустит его само. Перезапустите его, чтобы продолжить.",
+      "unresponsiveDetail": "Он всё ещё работает и, возможно, занят. Приложение переподключится, когда он ответит. Перезапустите его, если это затянется.",
+      "waitingDetail": "То, что вы видите, может быть устаревшим, а действия не будут работать, пока он не вернётся. Приложение переподключится, когда он снова ответит.",
+      "restart": "Перезапустить бэкенд",
+      "reason": "Почему он остановился:",
+      "logPath": "Полный журнал: {path}"
     }
   },
   "secretMask": {
@@ -1589,8 +1589,8 @@
     "overFreeCard": "Больше, чем сейчас свободно на карте. С включённым «Вместить в память» модель всё равно запустится, с частью модели в системной RAM или с более коротким контекстом, и будет отвечать медленнее. Поможет выгрузить модели изображений, видео или звука или закрыть приложения, использующие GPU.",
     "inSystemRam": "Ещё {value} ГБ остаётся в оперативной памяти.",
     "reclaim": "Свободное место включает {value} ГБ, которые освободит загруженная чат-модель при загрузке этой.",
-    "embeddingsInRam": null,
-    "expertsInRam": null
+    "embeddingsInRam": "{value} ГБ эмбеддингов остаются в системной RAM (llama.cpp всегда держит их на CPU).",
+    "expertsInRam": "{value} ГБ экспертов ждут в системной RAM."
   },
   "updater": {
     "noUpdatesMessage": "У вас последняя версия ChaosEngineAI.",
@@ -1605,14 +1605,14 @@
     "deleting": "Удаление модели…"
   },
   "appConfirm": {
-    "title": null,
-    "cancel": null,
-    "confirm": null,
-    "delete": null,
-    "remove": null,
-    "stop": null,
-    "move": null,
-    "reinstall": null
+    "title": "Подтвердите",
+    "cancel": "Отмена",
+    "confirm": "OK",
+    "delete": "Удалить",
+    "remove": "Убрать",
+    "stop": "Стоп",
+    "move": "Переместить",
+    "reinstall": "Переустановить"
   },
-  "beta": null
+  "beta": "beta"
 }

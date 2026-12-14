@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "設定",
-      "tooltip": null,
+      "tooltip": "溫度、取樣器、KV 快取、工具與提示詞",
       "changed": "{count, plural, other {已變更 # 項}}",
       "dialogLabel": "聊天設定",
       "temperature": "溫度",
@@ -25,8 +25,8 @@
       "samplerDefaults": "後端預設值",
       "kvCache": "KV 快取"
     },
-    "visionOff": null,
-    "reloadWithVision": null
+    "visionOff": "此模型只有開啟視覺時才能讀取圖片。它是在視覺關閉的狀態下載入的，所以圖片先留在這裡。",
+    "reloadWithVision": "開啟視覺並重新載入"
   },
   "thinkingMode": {
     "label": "思考",
@@ -78,7 +78,7 @@
     "code": "附加程式碼",
     "removeAttachment": "移除附件",
     "imageTooLarge": "影像必須小於 10MB",
-    "unsupported": null
+    "unsupported": "{name} 不是此對話能讀取的檔案"
   },
   "modelPicker": {
     "label": "模型",
@@ -220,13 +220,13 @@
       "tokensTotal": "共 {count}",
       "responseTime": "回應時間",
       "decodeSpeed": "解碼速度",
-      "speculativeDecoding": null,
+      "speculativeDecoding": "推測解碼",
       "requestedCache": "請求的快取",
       "requestedFit": "請求的符合度",
-      "requestedSpeculative": null,
+      "requestedSpeculative": "要求的推測解碼",
       "runtimeStatus": "執行階段狀態",
       "treeBudget": "樹預算",
-      "draftAcceptance": null,
+      "draftAcceptance": "草稿接受率",
       "avgTokens": "平均 {value} 個 token",
       "draftModel": "草稿模型"
     }
@@ -515,9 +515,9 @@
       "less": "收合",
       "memoryLoaded": "{model} 會保持載入:約剩餘 {gb} GB。",
       "memoryFree": "約剩餘 {gb} GB。",
-      "memoryLoadedGpu": null,
-      "memoryFreeGpu": null,
-      "memoryChatUnloads": null,
+      "memoryLoadedGpu": "{model} 維持載入：約有 {gb} GB 顯示記憶體可用。",
+      "memoryFreeGpu": "約有 {gb} GB 顯示記憶體可用。",
+      "memoryChatUnloads": "轉譯期間會卸載對話模型，轉譯完成後再重新載入。",
       "approveThisLabel": "僅核准此{kind}:{prompt}",
       "perShot": "每個鏡頭的時間",
       "shotNumber": "鏡頭 {n}",
@@ -526,14 +526,14 @@
       "unknownTime": "時間未知",
       "moreShots": "另外 {count} 個鏡頭",
       "total": "總計",
-      "leadSubtitle": null,
-      "approveStep": null,
-      "approveCarryOn": null,
-      "decline": null,
-      "carryNote": null,
-      "totalSome": null,
-      "totalAll": null,
-      "carryHoursShort": null
+      "leadSubtitle": "負責人想製作這些內容。在您核准前不會轉譯任何內容。",
+      "approveStep": "核准此步驟",
+      "approveCarryOn": "核准並繼續，不再詢問",
+      "decline": "拒絕",
+      "carryNote": "影片完成、需要您處理或時間用完時，它會自行停止。",
+      "totalSome": "有時間的部分共約 {time}，其餘的暫時沒有時間。",
+      "totalAll": "共約 {time}。",
+      "carryHoursShort": "小時"
     },
     "job": {
       "declined": "已拒絕。未產生任何內容。",
@@ -574,9 +574,9 @@
       "running": "此回覆仍在產生中。完成後會顯示於此。"
     },
     "moved": {
-      "text": null,
-      "openProject": null,
-      "openProjects": null
+      "text": "此對話使用過工作室工具。現在它們在專案中運作，由專案負責人製作影片。",
+      "openProject": "開啟它的專案",
+      "openProjects": "開啟專案"
     }
   },
   "skillsChat": {
@@ -617,11 +617,11 @@
       "repeated_error": "同一錯誤連續出現 3 次:{detail}",
       "calls_unreadable": "模型的工具呼叫連續 3 個回合無法讀取,因此未執行:{detail}",
       "call_refused": "同一呼叫連續 3 個回合被拒絕,因此沒有任何變更:{detail}",
-      "context_full": null,
+      "context_full": "對話空間快用完了（{detail}）。請開新的負責人對話串後繼續，專案已儲存。",
       "plan_declined": "您拒絕了計畫。",
       "plan_edit": "您要求修改計畫。",
       "plan_unanswered": "計畫等待回覆逾時,因此未產生任何內容。",
-      "approval_expired": null,
+      "approval_expired": "不經詢問就繼續的時間已用完。",
       "user_stopped": "您已停止。",
       "user_message": "您傳送了一則訊息。",
       "model_unavailable": "對話模型未載入,且無法再次載入:{detail}",
@@ -629,8 +629,8 @@
       "app_restart": "應用程式在執行期間重新啟動。",
       "gpu_reload_failed": "轉譯後無法再次載入對話模型:{detail}",
       "job_stalled": "某個工作已 {minutes} 分鐘沒有進展:{detail}",
-      "asked_owner": null,
-      "needs_owner": null
+      "asked_owner": "它有一個問題要問您。",
+      "needs_owner": "有些事只有您能變更（{detail}）。"
     }
   }
 }

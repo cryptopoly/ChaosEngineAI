@@ -98,15 +98,15 @@
     "needsMemory": "需要約 {need} GB，可用記憶體共 {usable} GB",
     "speedMeasured": "{value} tok/s，在這台電腦上實測",
     "speedEstimated": "約 {value} tok/s（估算）",
-    "speedRtx4090": null
+    "speedRtx4090": "類似顯示卡上約 {value} tok/s"
   },
   "startHere": {
     "title": "從這裡開始",
-    "subtitle": null,
-    "chatModels": null,
-    "imageModels": null,
-    "videoModels": null,
-    "voiceModels": null,
-    "musicModels": null
+    "subtitle": "要使用對話、影像、影片、語音或音樂，請先在對應區域的模型頁面下載模型。",
+    "chatModels": "對話模型",
+    "imageModels": "影像模型",
+    "videoModels": "影片模型",
+    "voiceModels": "語音模型",
+    "musicModels": "音樂模型"
   }
 }

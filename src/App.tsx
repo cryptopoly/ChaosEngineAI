@@ -1018,7 +1018,7 @@ export default function App() {
 
 
       <main className="workspace">
-        <WorkspaceHeader activeTab={activeTab} />
+        <WorkspaceHeader activeTab={activeTab} onOpenTab={setActiveTab} />
 
         <StatusBanners
           gpuStatus={gpuStatus}

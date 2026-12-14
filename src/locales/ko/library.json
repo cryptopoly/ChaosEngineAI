@@ -639,7 +639,7 @@
       "confirmSharedMore": "외 {count}개",
       "confirmTarget": "디스크에서 {target}을(를) 삭제합니다. 되돌릴 수 없습니다.",
       "confirmTitle": "\"{name}\"의 파일을 삭제할까요?",
-      "confirmDialogTitle": null
+      "confirmDialogTitle": "모델 파일 삭제"
     },
     "detail": {
       "engine": "엔진",
@@ -721,6 +721,7 @@
       "newThread": "새 스레드에서 채팅",
       "useInThisChat": "이 채팅에서 사용",
       "bestFitTitle": "이 컴퓨터에 가장 알맞은 이 계열의 모델: 여유롭게 적합한 최신 릴리스입니다. 함께 출시된 크기 중에서는 적합한 가장 큰 것을 고릅니다.",
+      "filmLead": null,
       "closestMatch": "가장 가까운 카탈로그 항목: {name}",
       "sourceDownload": "다운로드",
       "sizeTitle": "디스크 {onDisk}, 카탈로그 표기 {catalog}",
@@ -766,110 +767,110 @@
         "already": "이미 공유 모델 폴더에 있습니다({where})."
       },
       "favourite": "즐겨찾기",
-      "searchPlaceholderHub": null
+      "searchPlaceholderHub": "여기와 Hugging Face에서 모델을 검색하거나 owner/repo 또는 huggingface.co 링크를 붙여 넣으세요..."
     },
     "hub": {
       "readme": {
-        "loading": null,
-        "none": null,
-        "truncated": null
+        "loading": "모델 카드 불러오는 중...",
+        "none": "이 저장소에는 모델 카드가 없습니다.",
+        "truncated": "모델 카드가 더 깁니다. 나머지는 Hugging Face에 있습니다."
       },
-      "retry": null,
+      "retry": "다시 시도",
       "note": {
-        "projector": null,
-        "drafters": null,
-        "partsAndExtras": null,
-        "parts": null
+        "projector": "비전 프로젝터 1개",
+        "drafters": "{count, plural, other {추측 드래프트 파일 #개}}",
+        "partsAndExtras": "전체 저장소가 아니라 {quant}의 파일과 {extras}만 내려받습니다(총 {size}).",
+        "parts": "전체 저장소가 아니라 {quant}의 파일만 내려받습니다({size})."
       },
-      "pickSize": null,
+      "pickSize": "크기 선택",
       "column": {
-        "quant": null,
-        "fileSize": null,
-        "memory": null,
-        "fit": null,
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "updated": null
+        "quant": "양자화",
+        "fileSize": "파일 크기",
+        "memory": "필요 메모리",
+        "fit": "이 PC",
+        "best": "이 PC에 가장 알맞은 크기",
+        "downloads": "다운로드",
+        "likes": "좋아요",
+        "updated": "업데이트"
       },
-      "onDisk": null,
-      "noDetails": null,
+      "onDisk": "디스크에 있음",
+      "noDetails": "아직 세부 정보가 없습니다.",
       "detail": {
-        "base": null,
-        "license": null,
-        "architecture": null,
-        "parameters": null,
-        "context": null,
-        "task": null,
-        "downloads": null,
-        "likes": null,
-        "created": null,
-        "updated": null,
-        "tags": null
+        "base": "기본 모델",
+        "license": "라이선스",
+        "architecture": "아키텍처",
+        "parameters": "파라미터",
+        "context": "컨텍스트 길이",
+        "task": "작업",
+        "downloads": "다운로드, 최근 30일",
+        "likes": "좋아요",
+        "created": "생성일",
+        "updated": "업데이트",
+        "tags": "태그"
       },
-      "noFiles": null,
-      "inDownload": null,
-      "loadingSizes": null,
-      "usableMark": null,
-      "quantOnDisk": null,
-      "downloadingQuant": null,
-      "resumeQuant": null,
-      "downloadQuant": null,
-      "wholeRepo": null,
-      "noSizes": null,
-      "downloadWhole": null,
+      "noFiles": "지금은 파일 목록을 사용할 수 없습니다.",
+      "inDownload": "다운로드에 포함",
+      "loadingSizes": "저장소의 파일을 읽는 중...",
+      "usableMark": "표시선은 이 컴퓨터가 모델에 줄 수 있는 {usable} GB입니다",
+      "quantOnDisk": "{quant}이(가) 디스크에 있음",
+      "downloadingQuant": "{quant} 내려받는 중...",
+      "resumeQuant": "{quant} 이어받기",
+      "downloadQuant": "{quant} 내려받기 · {size}",
+      "wholeRepo": "통째로 내려받음",
+      "noSizes": "이 저장소에는 단독으로 내려받을 수 있는 크기가 없습니다. 파일을 보거나 Hugging Face에서 여세요.",
+      "downloadWhole": "내려받기 · {size}",
       "tab": {
-        "card": null,
-        "files": null,
-        "details": null
+        "card": "모델 카드",
+        "files": "파일",
+        "details": "세부 정보"
       },
-      "seeFiles": null,
-      "sizeCount": null,
-      "gated": null,
+      "seeFiles": "파일 보기",
+      "sizeCount": "{count, plural, other {크기 #개}}",
+      "gated": "제한됨",
       "kind": {
-        "quantized": null,
-        "uncensored": null,
-        "finetune": null,
-        "original": null,
-        "adapter": null
+        "quantized": "양자화됨",
+        "uncensored": "검열 없음",
+        "finetune": "파인튜닝",
+        "original": "원본",
+        "adapter": "어댑터 및 드래프트"
       },
-      "source": null,
-      "downloadQuantAria": null,
+      "source": "Hugging Face",
+      "downloadQuantAria": "{quant} 내려받기",
       "load": {
-        "failed": null,
-        "context": null,
-        "hint": null,
-        "notRunnable": null,
-        "loading": null,
-        "action": null,
-        "done": null
+        "failed": "로드하지 못했습니다.",
+        "context": "컨텍스트 {count}",
+        "hint": "엔진이 필요한 파일을 가져와 로드하며, 크기는 스스로 고릅니다.",
+        "notRunnable": "이 저장소는 이 컴퓨터에서 바로 실행할 수 없습니다.",
+        "loading": "로드 중...",
+        "action": "먼저 내려받지 않고 로드",
+        "done": "{label}을(를) 로드했습니다."
       },
       "sort": {
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "trending": null,
-        "updated": null,
-        "newest": null,
-        "smallest": null
+        "best": "관련도순",
+        "downloads": "다운로드 많은 순",
+        "likes": "좋아요 많은 순",
+        "trending": "인기 급상승",
+        "updated": "최근 업데이트순",
+        "newest": "최신순",
+        "smallest": "들어가는 가장 작은 크기"
       },
       "filter": {
-        "kind": null,
-        "runs": null,
-        "anyHardware": null,
-        "runsHere": null
+        "kind": "종류",
+        "runs": "하드웨어",
+        "anyHardware": "전체",
+        "runsHere": "이 PC에서 실행 가능"
       },
       "section": {
-        "local": null,
-        "hub": null
+        "local": "이 PC와 카탈로그",
+        "hub": "Hugging Face"
       },
-      "searching": null,
-      "catalogueOnly": null,
-      "repoCount": null,
-      "localStill": null,
-      "nothingLeft": null,
-      "nothing": null,
-      "more": null
+      "searching": "검색 중...",
+      "catalogueOnly": "기능, 백엔드, 가속 필터가 켜져 있으면 숨겨집니다. Hugging Face는 어떤 저장소에 해당하는지 알려 주지 않습니다.",
+      "repoCount": "{count, plural, other {저장소 #개}}",
+      "localStill": "설치된 모델과 카탈로그 모델은 위에 계속 표시됩니다.",
+      "nothingLeft": "현재 필터를 통과하는 다른 Hugging Face 결과가 없습니다.",
+      "nothing": "이 검색에 맞는 Hugging Face 언어 모델이 없습니다.",
+      "more": "Hugging Face에서 더 보기"
     }
   }
 }

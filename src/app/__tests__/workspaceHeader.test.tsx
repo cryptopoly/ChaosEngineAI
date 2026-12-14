@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PAGE_HEADER_ACTIONS_ID } from "../../components/PageHeaderActions";
 import { tabs } from "../../constants";
 import type { TabId } from "../../types";
+import { setFilmReturn } from "../../features/storyboard/filmReturn";
 import { WorkspaceHeader } from "../WorkspaceHeader";
 
 const header = (activeTab: TabId) => renderToStaticMarkup(<WorkspaceHeader activeTab={activeTab} />);
@@ -36,5 +37,14 @@ describe("WorkspaceHeader (D0176)", () => {
   it("ends with the empty slot pages put their actions in", () => {
     const html = header("server");
     expect(html).toContain(`<div class="workspace-header__actions" id="${PAGE_HEADER_ACTIONS_ID}"></div></header>`);
+  });
+
+  it("offers the way back on the page a film opened, and nowhere else", () => {
+    const opened = (activeTab: TabId) => renderToStaticMarkup(<WorkspaceHeader activeTab={activeTab} onOpenTab={() => undefined} />);
+    expect(opened("chat-models")).not.toContain("Back to");
+    setFilmReturn({ tab: "chat-models", film: "Night Ferry" });
+    expect(opened("chat-models")).toMatch(/<button[^>]*class="workspace-header__back"[^>]*>Back to Night Ferry<\/button>/);
+    expect(opened("image-models")).not.toContain("Back to");
+    setFilmReturn(null);
   });
 });

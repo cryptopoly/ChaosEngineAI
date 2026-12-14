@@ -91,6 +91,22 @@ def recommended(state: Any, kind: str, job: str) -> dict[str, Any] | None:
     return None
 
 
+def lead_recommended(state: Any) -> dict[str, Any] | None:
+    """The chat model recommended to lead a film on this computer, installed or not (job ``film-lead``): one that
+    uses tools, judged on its own memory since the lead steps aside for renders. None when none runs here."""
+    try:
+        from backend_service.helpers.discovery import _model_family_payloads
+
+        for family in _model_family_payloads(state._system_snapshot_provider(), state._library()):
+            for variant in family.get("variants") or []:
+                for pick in variant.get("advice") or []:
+                    if pick["job"] == "film-lead" and pick["pick"] == "best":
+                        return pick
+    except Exception:  # noqa: BLE001 - advice is an extra line; the check never fails for it
+        pass
+    return None
+
+
 def check(app_request: Any, project: Any) -> dict[str, Any]:
     from backend_service.helpers.media_input import picture_input
     from backend_service.mcp_bridge import models as bridge_models
@@ -166,6 +182,7 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
         "roomGb": round(room, 1) if room is not None else None,
         "stepsAside": aside,
         "lookModels": look_models[:8],
+        "leadRecommended": lead_recommended(state),
         "canStart": not any(line["level"] == "stop" for line in lines),
     }
 

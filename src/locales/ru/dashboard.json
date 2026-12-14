@@ -98,15 +98,15 @@
     "needsMemory": "нужно около {need} ГБ из {usable} ГБ доступной памяти",
     "speedMeasured": "{value} tok/s, измерено на этом компьютере",
     "speedEstimated": "около {value} tok/s (оценка)",
-    "speedRtx4090": null
+    "speedRtx4090": "Около {value} ток/с на похожей карте"
   },
   "startHere": {
     "title": "Начните здесь",
-    "subtitle": null,
-    "chatModels": null,
-    "imageModels": null,
-    "videoModels": null,
-    "voiceModels": null,
-    "musicModels": null
+    "subtitle": "Чтобы пользоваться разделами «Чат», «Изображения», «Видео», «Голос» или «Музыка и аудио», сначала скачайте модель на странице моделей этого раздела.",
+    "chatModels": "Модели чата",
+    "imageModels": "Модели изображений",
+    "videoModels": "Модели видео",
+    "voiceModels": "Модели голоса",
+    "musicModels": "Модели музыки и аудио"
   }
 }

@@ -98,15 +98,15 @@
     "needsMemory": "使用可能なメモリ {usable} GB のうち約 {need} GB が必要",
     "speedMeasured": "{value} tok/s (このコンピューターで測定)",
     "speedEstimated": "約 {value} tok/s (推定)",
-    "speedRtx4090": null
+    "speedRtx4090": "同程度のカードで約 {value} tok/s"
   },
   "startHere": {
     "title": "ここから始める",
-    "subtitle": null,
-    "chatModels": null,
-    "imageModels": null,
-    "videoModels": null,
-    "voiceModels": null,
-    "musicModels": null
+    "subtitle": "チャット、画像、動画、音声、ミュージックを使うには、まずそのエリアのモデルページでモデルをダウンロードしてください。",
+    "chatModels": "チャットモデル",
+    "imageModels": "画像モデル",
+    "videoModels": "動画モデル",
+    "voiceModels": "音声モデル",
+    "musicModels": "ミュージックモデル"
   }
 }

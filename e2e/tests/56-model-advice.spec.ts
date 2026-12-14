@@ -219,6 +219,21 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await expect(advice.locator(".badge.accent")).toHaveText("Recommended");
     });
 
+    test("Chat Models: the chat model recommended to lead a film is marked on its row, with its reason", async ({ page, request }) => {
+      const catalogue = await (await request.get(`${API_BASE}/api/models/search?q=`, { headers: { Authorization: `Bearer ${TOKEN}` } })).json();
+      const row = (catalogue.results as Array<{ variants: Array<{ name: string; advice?: Array<{ job: string; reason: string }> }> }>)
+        .flatMap((family) => family.variants).find((variant) => variant.advice?.some((pick) => pick.job === "film-lead"));
+      test.skip(!row, "no chat model that uses tools fits this computer");
+      await goTo(page, "Chat", "Models");
+      const marks = page.locator("[data-film-lead]");
+      await expect(marks).toHaveCount(1);
+      await expect(marks).toHaveText("Recommended to lead a film");
+      await expect(marks).toHaveAttribute("title", row!.advice!.find((pick) => pick.job === "film-lead")!.reason);
+      await expect(page.locator("[data-model-id]").filter({ has: marks })).toContainText(row!.name);
+      await marks.scrollIntoViewIfNeeded();
+      await shot(page, "chat-models-film-lead");
+    });
+
     test("New project dialog: each model says what pictures it takes, and Automatic says how it chooses", async ({ page }) => {
       await mockImages(page);
       await mockVideos(page);

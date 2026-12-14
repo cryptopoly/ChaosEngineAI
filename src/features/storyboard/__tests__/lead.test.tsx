@@ -134,6 +134,44 @@ describe("the ready list before Start", () => {
     );
   }
 
+  describe("the chat model recommended to lead the film", () => {
+    const qwen4 = {
+      job: "film-lead" as const, pick: "best" as const, id: "ggml-org/Qwen4-35B-A3B-GGUF", name: "Qwen4 35B A3B",
+      reason: "It led a whole test film by itself here, from the brief to the finished film.", thin: false, tight: false,
+      installed: false, sizeGb: 32.9, gated: false, seconds: null, licence: null,
+    };
+
+    it("with no chat model installed: the pick with its reason and one button to get it, with its size", () => {
+      const html = setup(ready({ leadRecommended: qwen4 }), { ...chat, chatModels: [], loadedChatModel: null });
+      const row = html.slice(html.indexOf('data-row="lead"'), html.indexOf('data-row="pictures"'));
+      expect(row).toContain("Recommended: Qwen4 35B A3B. It led a whole test film by itself here");
+      expect(row).toContain("Get Qwen4 35B A3B (32.9 GB)");
+      expect(row).not.toContain("Open Chat Models");
+    });
+
+    it("with a loaded model not known to use tools: Load the pick when it is installed, and Try it anyway kept as a quiet second", () => {
+      const models = [...(chat.chatModels ?? []), { key: "k-qwen4", label: "Qwen4", repo: "ggml-org/Qwen4-35B-A3B-GGUF" }];
+      const html = setup(ready({ leadRecommended: { ...qwen4, installed: true } }), { ...chat, chatModels: models, loadedSupportsTools: false });
+      const row = html.slice(html.indexOf('data-row="lead"'), html.indexOf('data-row="pictures"'));
+      expect(row).toMatch(/<button[^>]*class="secondary-button"[^>]*>Load Qwen4 35B A3B<\/button><button[^>]*class="lead-link"[^>]*>Try it anyway<\/button>/);
+    });
+
+    it("says nothing more when the lead is fine or the catalogue has no pick", () => {
+      expect(setup(ready({ leadRecommended: qwen4 }))).not.toContain("led a whole test film");
+      expect(setup(ready(), { ...chat, chatModels: [], loadedChatModel: null })).toContain("Open Chat Models");
+    });
+  });
+
+  it("asks how the lead should work only once nothing blocks Start, and says a short memory in plain words", () => {
+    const blocked = setup(ready(), { ...chat, loadedChatModel: null }, project, null);
+    expect(blocked).not.toContain("How should the lead work?");
+    expect(blocked).toContain("Start is off until the lines marked above are fixed.");
+    expect(setup(ready(), chat, project, null)).toContain("How should the lead work?");
+    const short = setup(ready(), { ...chat, loadedContextTokens: 8192 });
+    expect(short).toContain("This chat model can keep only a short conversation in mind. A long film may need the lead to start afresh part way.");
+    expect(short).not.toMatch(/tokens|fresh thread/);
+  });
+
   describe("the recommended model on a line that falls short", () => {
     const pick = (over: Record<string, unknown> = {}) => ({
       job: "pictures-look" as const, pick: "best" as const, id: "klein", name: "Klein", reason: "Keeps a character's look from up to 4 pictures.",

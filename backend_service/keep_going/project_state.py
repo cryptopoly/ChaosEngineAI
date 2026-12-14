@@ -189,7 +189,7 @@ class FilmState:
             return (f'storyboard_audio add with project_id {pid}, kind "music", path "{made["music"]}" (the track '
                     "this chat already made; do not make new music).")
         if self.wants_music(goal) and not self.music:
-            return (f"make_music once for the whole film (instrumental true unless the brief asks for singing, seconds {max(10, round(self.seconds))}), "
+            return (f"make_music once for the whole film (instrumental true unless the brief asks for singing, seconds {min(600, max(10, round(self.seconds)))}), "
                     f"wait_for_job, then storyboard_audio add kind \"music\" with the track's path (project_id {pid}).")
         if self.wants_voice(goal) and not self.voice and made.get("voice"):
             return (f'storyboard_audio add with project_id {pid}, kind "voice", path "{made["voice"]}" (the voice '

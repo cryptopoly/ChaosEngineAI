@@ -142,13 +142,14 @@ def recommend(job: str, variants: Iterable[dict[str, Any]], *, installed_only: b
     rows = {str(row.get("id")): row for row in variants}
     ranks = ADVICE_JOBS[job]["ranks"]
     best_index, best_row = None, None
-    for status in ("fits", "tight"):
-        for index, rank in enumerate(ranks):
-            row = _usable(rows, rank, status, installed_only)
-            if row is not None:
-                best_index, best_row = index, row
-                break
-        if best_row is not None:
+    if ADVICE_JOBS[job].get("rankFirst"):
+        tries = [(index, status) for index in range(len(ranks)) for status in ("fits", "tight")]
+    else:
+        tries = [(index, status) for status in ("fits", "tight") for index in range(len(ranks))]
+    for index, status in tries:
+        row = _usable(rows, ranks[index], status, installed_only)
+        if row is not None:
+            best_index, best_row = index, row
             break
     if best_row is None or best_index is None:
         stand_in = ADVICE_JOBS[job].get("standIn", True)

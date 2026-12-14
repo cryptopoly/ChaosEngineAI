@@ -41,7 +41,7 @@
     "storyProjects": "プロジェクト",
     "storyBoard": "ボード",
     "storyMixer": "ミキサー",
-    "projects": null,
+    "projects": "スタジオプロジェクト",
     "videoUpscale": "アップスケール"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "あなたの映像作品（1作品につき1フォルダ）",
     "storyBoard": "ショット、テイク、プロンプト",
     "storyMixer": "映像、音声、書き出し",
-    "projects": null,
+    "projects": "プロジェクトリードと、または手作業で作った映画",
     "videoUpscale": "動画をより鮮明に、より大きく"
   },
   "tabShortLabels": {
@@ -120,7 +120,7 @@
     "music": "ミュージック",
     "storyboard": "ストーリーボード"
   },
-  "tabsCount": null,
+  "tabsCount": "{count, plural, other {# 個のタブ}}",
   "sidebar": {
     "backendOnline": "バックエンドオンライン",
     "backendOffline": "オフライン",
@@ -130,7 +130,7 @@
     "sectionMake": "作成",
     "sectionRun": "実行",
     "menuButton": "メニュー",
-    "leadWaiting": null
+    "leadWaiting": "{n, plural, other {プロジェクトリード # 件があなたを待っています}}"
   },
   "slashCommands": {
     "menuAriaLabel": "スラッシュコマンド"
@@ -228,8 +228,8 @@
     "startChat": "チャットを開始",
     "loadForChat": "チャット用に読み込む",
     "loadForServer": "サーバー用に読み込む",
-    "memoryTitle": null,
-    "loadAnywayButton": null
+    "memoryTitle": "現時点では収まらない可能性があります",
+    "loadAnywayButton": "そのまま読み込む"
   },
   "serverTab": {
     "orphans": {
@@ -784,7 +784,7 @@
     "reveal": "場所を表示",
     "delete": "削除",
     "more": "その他の操作",
-    "upscaledFrom": null
+    "upscaledFrom": "{width} x {height} から {scale} 倍にアップスケール"
   },
   "benchmarkScatter": {
     "emptyState": "散布図を表示するには、いくつかベンチマークを実行してください。",
@@ -875,16 +875,16 @@
     "sourceModel": "キャッシュサイズはモデル自身の {source} から算出しています。",
     "sourceHub": "キャッシュサイズは Hugging Face 上のモデル設定から算出しています。",
     "sourceEstimate": "パラメータ数からの大まかなキャッシュ推定値です。モデルをダウンロードすると正確になります。",
-    "measuredSpeculative": null,
-    "measuredVisionOn": null,
-    "measuredVisionOff": null,
-    "measuredExperts": null,
-    "measuredAt": null,
-    "measuredAtOther": null,
-    "measuredUnknown": null,
-    "denseOffload": null,
-    "expertsOffloadWarn": null,
-    "expertsOffloadNote": null
+    "measuredSpeculative": "投機的",
+    "measuredVisionOn": "ビジョンオン",
+    "measuredVisionOff": "ビジョンオフ",
+    "measuredExperts": "RAM 内のエキスパート層 {count}",
+    "measuredAt": "{settings} で計測",
+    "measuredAtOther": "異なる設定で計測({settings})",
+    "measuredUnknown": "計測済み、設定は不明",
+    "denseOffload": "この設定ではモデル全体が GPU に収まらないため、llama.cpp は一部を CPU で実行します。返信がかなり遅くなります。",
+    "expertsOffloadWarn": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されます。返信が目に見えて遅くなります。",
+    "expertsOffloadNote": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されるため、返信はやや遅くなります。"
   },
   "reasoningPanel": {
     "label": "思考",
@@ -1386,16 +1386,16 @@
     "readySummary": "WSL2（{distro}）と CUDA パススルーの準備ができています。vLLM を ~/.chaosengine/vllm-venv の独立した venv にインストールします（ダウンロード約 9 GB、所要時間は 10〜15 分）。"
   },
   "vllmPanel": {
-    "installing": null,
-    "update": null,
-    "reinstall": null,
-    "install": null,
-    "title": null,
-    "description": null,
-    "installed": null,
-    "notInstalled": null,
-    "sharedUnused": null,
-    "sharedInUse": null
+    "installing": "インストール中...",
+    "update": "{version} に更新",
+    "reinstall": "再インストール",
+    "install": "vLLM をインストール",
+    "title": "vLLM (NVIDIA)",
+    "description": "safetensors のチャットモデルを実行します。DFlash のドラフトがあれば併用します。専用の環境と専用の PyTorch にインストールされるため、画像と動画で使う GPU ランタイムは変更されません。TriAttention は併用できません。",
+    "installed": "vLLM {version} は {path} にインストールされています。",
+    "notInstalled": "未インストール。vLLM {version} は {path} に入ります。ダウンロードは数 GB です。",
+    "sharedUnused": "古い vLLM {version} が共有パッケージフォルダー {path} に残っています。アプリはもう使っておらず、何も削除していません。そこで GPU ランタイムの PyTorch が置き換えられた可能性があります。GPU ランタイムをもう一度インストールして、テスト済みのバージョンに戻してください。容量を空けるには、vllm フォルダーと vllm-*.dist-info フォルダーを削除します。",
+    "sharedInUse": "vLLM {version} が共有パッケージフォルダー {path} にあり、GPU ランタイムの PyTorch を置き換える可能性があります。ここで vLLM をインストールすると専用の環境に移ります。古いフォルダーからは何も削除されません。"
   },
   "acceleratorsBoostPack": {
     "installFailed": "インストールコマンドが 0 以外の終了コードで終了しました。",
@@ -1525,8 +1525,8 @@
     "noticeHide": "非表示",
     "noticeInstall": "CUDA 版をインストール",
     "noticeInstalling": "CUDA 版をインストールしています...",
-    "noticeOutdated": null,
-    "noticeUpdate": null,
+    "noticeOutdated": "お使いの CUDA ビルド({old})は、このバージョンのアプリに必要なもの({tag})より古くなっています。更新するまで、チャットモデルは Vulkan ビルドで動きます。",
+    "noticeUpdate": "CUDA ビルドを更新",
     "reinstall": "再インストール",
     "title": "チャットモデル用 CUDA 版（NVIDIA）"
   },
@@ -1559,17 +1559,17 @@
     "backendOffline": {
       "title": "バックエンドが応答していません。",
       "detail": "表示されている内容は古い可能性があり、バックエンドが復帰するまで操作は失敗します。アプリは自動的に再接続します。",
-      "restartingTitle": null,
-      "gaveUpTitle": null,
-      "gaveUpDetail": null,
-      "recentExits": null,
-      "stoppedTitle": null,
-      "stoppedDetail": null,
-      "unresponsiveDetail": null,
-      "waitingDetail": null,
-      "restart": null,
-      "reason": null,
-      "logPath": null
+      "restartingTitle": "バックエンドが停止したため、再起動しています。",
+      "gaveUpTitle": "バックエンドが停止し、再起動されませんでした。",
+      "gaveUpDetail": "アプリは自動での起動を諦めました。再起動してもう一度試してください。",
+      "recentExits": "直近 1 分間に {count, plural, other {# 回}}停止しました。",
+      "stoppedTitle": "バックエンドは停止しています。",
+      "stoppedDetail": "自動では再起動されません。続けるには再起動してください。",
+      "unresponsiveDetail": "動作中ですが、混み合っている可能性があります。応答があり次第、アプリは再接続します。続くようなら再起動してください。",
+      "waitingDetail": "表示内容が古い可能性があり、復旧するまで操作は失敗します。応答が戻り次第、アプリは再接続します。",
+      "restart": "バックエンドを再起動",
+      "reason": "停止した理由:",
+      "logPath": "完全なログ: {path}"
     }
   },
   "secretMask": {
@@ -1589,8 +1589,8 @@
     "overFreeCard": "カードの現在の空き容量を超えています。「メモリに収める」がオンなら、モデルの一部をシステム RAM に置くかコンテキストを短くして起動しますが、応答は遅くなります。画像・動画・音声モデルをアンロードするか、GPU を使うアプリを閉じると改善します。",
     "inSystemRam": "さらに {value} GB がシステム RAM に残ります。",
     "reclaim": "空き容量には、このモデルの読み込み時に解放される、読み込み済みチャットモデルの {value} GB が含まれます。",
-    "embeddingsInRam": null,
-    "expertsInRam": null
+    "embeddingsInRam": "{value} GB の埋め込みはシステム RAM に残ります(llama.cpp は常にこれを CPU に置きます)。",
+    "expertsInRam": "{value} GB のエキスパートがシステム RAM で待機しています。"
   },
   "updater": {
     "noUpdatesMessage": "ChaosEngineAI は最新バージョンです。",
@@ -1605,14 +1605,14 @@
     "deleting": "モデルを削除中…"
   },
   "appConfirm": {
-    "title": null,
-    "cancel": null,
-    "confirm": null,
-    "delete": null,
-    "remove": null,
-    "stop": null,
-    "move": null,
-    "reinstall": null
+    "title": "確認してください",
+    "cancel": "キャンセル",
+    "confirm": "OK",
+    "delete": "削除",
+    "remove": "取り除く",
+    "stop": "停止",
+    "move": "移動",
+    "reinstall": "再インストール"
   },
-  "beta": null
+  "beta": "beta"
 }

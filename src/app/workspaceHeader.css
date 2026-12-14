@@ -10,3 +10,16 @@
 .workspace-header__actions:empty {
   display: none;
 }
+
+/* The way back to the film that opened this page. */
+.workspace-header__back {
+  display: block;
+  margin-bottom: 4px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

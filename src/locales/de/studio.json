@@ -580,7 +580,7 @@
       "takesHint": "Jeder Take nutzt einen eigenen Seed; bei mehr als einem behält die Sync-Bewertung den besten, die übrigen bleiben in der Videogalerie. Singstimmen haben standardmäßig 3 Takes, Sprache 1.",
       "length": "Dieser Clip ist {seconds} s lang; Lippensynchronisation braucht {min} bis {max} s. Ändere die Cliplänge.",
       "needsStill": "Die Lippensynchronisation startet von einem Startbild: Füge oben eines hinzu.",
-      "estimate": null,
+      "estimate": "Etwa {value} {unit} für {takes, plural, one {# Take} other {# Takes}} eines {seconds}-s-Clips.",
       "score": {
         "installed": "Die Sync-Bewertung ist installiert: Der beste der {takes} Takes wird behalten.",
         "missing": "Die Takes werden nicht bewertet: Die Sync-Bewertung ist nicht installiert, daher bleiben alle {takes} Takes in der Videogalerie und Take 1 wird verwendet.",
@@ -821,12 +821,12 @@
         "granite-speech-5_0-2b": "Sechs Sprachen, Englisch zuerst; kann die Sprache selbst erkennen.",
         "nemotron-3_5-transcribe-30b": "Das größte, 40 Sprachen; für eine GPU mit etwa 80 GB Speicher.",
         "fluid-speech-pro": "Parakeet TDT v3, von FluidVoice weitertrainiert: sehr schnell, 25 europäische Sprachen, erkennt die Sprache selbst.",
-        "cohere-transcribe-2_0": null,
-        "cohere-transcribe-2_0-nano": null
+        "cohere-transcribe-2_0": "14 Sprachen, sehr genau und schnell; nutzt die Spracheinstellung oder erkennt die Sprache und setzt jedes Wort einzeln in die Zeit.",
+        "cohere-transcribe-2_0-nano": "Das kleine Cohere-Modell: unter 1 GB, 14 Sprachen, sehr schnell, und es setzt jedes Wort einzeln in die Zeit."
       },
       "sttFit": "Passt · {gb} GB GPU-Speicher",
       "sttFitAbout": "Passt · etwa {gb} GB GPU-Speicher (Schätzung)",
-      "sttFitMeasured": null,
+      "sttFitMeasured": "Gemessen, mit etwa 1 GB Spielraum dazu.",
       "sttFitEstimate": "Eine Schätzung anhand der Größe der Gewichte; hier nicht gemessen.",
       "sttDownloading": "{percent} % · {done} von {total} GB",
       "sttDownloadingName": "{name} wird heruntergeladen",
@@ -1231,7 +1231,7 @@
       "chip": "{peak} GB, {seconds} s pro 10 s",
       "unmeasuredChip": "{gb} GB, nicht gemessen",
       "kokoroDetail": "Teil der Stimm-Laufzeit, unter 1 GB",
-      "detail": null,
+      "detail": "{peak} GB im Speicher, etwa {seconds} s pro 10 s Sprache",
       "unmeasuredDetail": "Tempo und Speicher noch nicht gemessen",
       "download": "{gb} GB herunterladen"
     },
@@ -1450,9 +1450,9 @@
     "title": "Empfohlen für diesen Rechner",
     "measured": "Gemessen",
     "estimated": "Geschätzt",
-    "measuredTitle": null,
+    "measuredTitle": "Auf vergleichbarer Hardware gemessen.",
     "estimatedTitle": "Aus der Modellkarte, der Upstream-Dokumentation oder von einem ähnlichen Rechner; nicht auf dieser Hardware gemessen.",
-    "measuredOn": null,
+    "measuredOn": "auf vergleichbarer Hardware gemessen",
     "applyAll": "Empfehlung übernehmen",
     "allApplied": "Alle aktiv",
     "inUse": "Aktiv",
@@ -1490,43 +1490,43 @@
     "endHint": "Der Clip endet mit diesem Bild. Allein verwendet, bewegt sich der Prompt auf dieses Bild zu."
   },
   "advice": {
-    "betterTight": null,
-    "wordsOnly": null,
-    "takesLook": null,
-    "takesRedraw": null,
-    "startsFromPicture": null,
-    "startsAndEnds": null,
-    "recommended": null,
-    "faster": null,
-    "recommendedOption": null,
-    "fasterOption": null,
-    "tight": null,
-    "licenceNo": null,
-    "licenceLimited": null,
-    "notInstalled": null,
-    "get": null,
-    "getSized": null,
-    "switchTo": null,
-    "removePictures": null,
-    "wordsOnlyTitle": null,
-    "castTitle": null,
-    "wordsOnlyPicture": null,
-    "wordsOnlyStart": null,
-    "wordsOnlyShot": null,
-    "installedOther": null,
-    "wordsOnlyFilm": null,
-    "filmTitle": null,
-    "shotTitle": null,
-    "wordsOnlyCast": null,
-    "recommendedIs": null,
-    "noneRuns": null,
-    "automaticClips": null,
-    "automaticPictures": null,
-    "forPictures": null,
-    "gated": null,
-    "extraLeftOut": null,
-    "endLeftOut": null,
-    "removeEndPicture": null
+    "betterTight": "Besser, aber knapp hier: {model}.",
+    "wordsOnly": "Nur Worte: kann deine Bilder nicht nutzen",
+    "takesLook": "Nimmt Bilder: behält das Aussehen einer Figur (bis zu {max})",
+    "takesRedraw": "Nimmt ein Bild und zeichnet es neu: überträgt keine Figur in eine neue Szene",
+    "startsFromPicture": "Startet von einem Bild",
+    "startsAndEnds": "Startet von einem Bild und kann auf einem enden",
+    "recommended": "Empfohlen",
+    "faster": "Schneller",
+    "recommendedOption": "{name} (empfohlen)",
+    "fasterOption": "{name} (schneller)",
+    "tight": "Knapp auf diesem Computer: Schließe zuerst andere Apps.",
+    "licenceNo": "{licence}: keine kommerzielle Nutzung.",
+    "licenceLimited": "{licence}: begrenzt die kommerzielle Nutzung.",
+    "notInstalled": "{model}, nicht installiert. {reason}",
+    "get": "{model} holen",
+    "getSized": "{model} holen ({size})",
+    "switchTo": "Zu {model} wechseln",
+    "removePictures": "Bilder entfernen",
+    "wordsOnlyTitle": "{model} kann deine Bilder nicht nutzen",
+    "castTitle": "{model} kann das Aussehen deiner Besetzung nicht behalten",
+    "wordsOnlyPicture": "Es arbeitet nur mit Worten, daher bleibt das hinzugefügte Bild unberücksichtigt.",
+    "wordsOnlyStart": "Es macht Clips nur aus Worten, daher bleibt dein Startbild unberücksichtigt.",
+    "wordsOnlyShot": "Es macht Clips nur aus Worten, daher kann der Clip eines Shots nicht von dessen Bild starten.",
+    "installedOther": "{model}. {reason}",
+    "wordsOnlyFilm": "Es macht Bilder nur aus Worten, daher können die Figuren in jedem Shot anders aussehen.",
+    "filmTitle": "{model} kann das Aussehen einer Figur nicht behalten",
+    "shotTitle": "{model} kann einen Clip nicht von einem Bild starten",
+    "wordsOnlyCast": "Es arbeitet nur mit Worten, daher bleiben die Bilder deiner Besetzung unberücksichtigt und jede Figur wird nur in Worten beschrieben.",
+    "recommendedIs": "Empfohlen: {model}. {reason}",
+    "noneRuns": "Kein Modell, das Bilder nutzen kann, passt auf diesen Computer.",
+    "automaticClips": "Automatisch nimmt das beste installierte Modell, das einen Clip von seinem Bild startet.",
+    "automaticPictures": "Automatisch nimmt das beste installierte Modell, das das Aussehen einer Figur behält, oder das schnellste, wenn keins installiert ist.",
+    "forPictures": "Um deine Bilder zu nutzen, wähle {model}.",
+    "gated": "Nimm vor dem Download die Bedingungen auf Hugging Face an.",
+    "extraLeftOut": "{max, plural, one {Nur das erste Bild wird genutzt: Dieses Modell nimmt eines.} other {Nur die ersten # Bilder werden genutzt: Dieses Modell nimmt nicht mehr.}}",
+    "endLeftOut": "{model} kann einen Clip nicht auf einem Bild enden lassen, daher bleibt dein Endbild unberücksichtigt.",
+    "removeEndPicture": "Endbild entfernen"
   },
   "sizePresets": {
     "aspect": "Seitenverhältnis",
@@ -1537,11 +1537,11 @@
     "current": "Aktuelle Größe: {width} x {height} ({megapixels} MP)"
   },
   "shapeUse": {
-    "wide": null,
-    "stories": null,
-    "post": null,
-    "postTaller": null,
-    "square": null
+    "wide": "Breitbild",
+    "stories": "Stories und kurze Videos",
+    "post": "Hochformat-Post",
+    "postTaller": "Hochformat-Post, höher",
+    "square": "Quadratischer Post"
   },
   "estimate": {
     "time": "Etwa {time}",
@@ -1557,7 +1557,7 @@
     "queueRunning": "{what} läuft, noch etwa {time}. Dein Auftrag startet danach.",
     "queuePosition": "Warten, bis ein anderer Auftrag fertig ist (Position {position})",
     "dangerAck": "Trotzdem ausführen. Ich akzeptiere, dass das Backend abstürzen kann.",
-    "chatUnloads": null,
+    "chatUnloads": "Das Chat-Modell wird während des Renderns entladen und danach wieder geladen.",
     "duration": {
       "seconds": "{n} s",
       "minutes": "{n} Min.",
@@ -1762,7 +1762,7 @@
       "textEncoder": "Text-Encoder fehlt",
       "soundsPack": "Sounds-Paket nicht installiert",
       "musicPack": "Musik-Paket nicht installiert",
-      "aceMusicPack": null
+      "aceMusicPack": "ACE-Music-Paket nicht installiert"
     },
     "studioMode": {
       "label": "Musik oder Soundeffekte",
@@ -1817,7 +1817,7 @@
       "done": "Fertig, wird geladen…"
     },
     "modelPicker": "Musikmodell",
-    "aceMusicPackMissing": null
+    "aceMusicPackMissing": "Das ACE-Music-Paket ist noch nicht installiert. Installiere es unter Musik- und Audiomodelle (etwa {size} GB)."
   },
   "audioPlayer": {
     "timeOf": "{current} von {total}"
@@ -1852,7 +1852,7 @@
       "noVoice": "keine",
       "modelTimed": "{name} · etwa {time} pro Standbild",
       "automaticFast": "Automatisch: am schnellsten ({name})",
-      "automaticLook": null,
+      "automaticLook": "Automatisch: behält das Aussehen einer Figur ({name})",
       "automaticQuality": "Automatisch: beste Qualität ({name})",
       "stillTime": "{name}: etwa {time} pro Standbild bei {width} x {height}",
       "finalImageModel": "Bildmodell für den finalen Durchlauf",
@@ -2034,7 +2034,7 @@
     },
     "preview": {
       "emptyHint": "Füge einen Shot hinzu, um den Film abzuspielen.",
-      "buttonHint": null,
+      "buttonHint": "Spielt die aktiven Takes der Reihe nach mit dem Ton des Films ab, ohne etwas zu rendern.",
       "button": "Film abspielen",
       "shotTitled": "Shot {n} · {title}",
       "shot": "Shot {n}",
@@ -2065,7 +2065,7 @@
     },
     "captions": {
       "toggle": "Untertitel anzeigen (C)",
-      "none": null,
+      "none": "Noch keine Untertitel. Erstelle sie aus der Stimmspur im Tab Sound.",
       "short": "UT"
     },
     "compare": {
@@ -2190,7 +2190,7 @@
         "pickLabel": "Zu ladendes Chat-Modell",
         "using": "Planung mit {name}",
         "vision": "· liest deine Bilder",
-        "leadHas": null
+        "leadHas": "Die Projektleitung hat das Chat-Modell. Es ist wieder frei, wenn sie fertig ist."
       },
       "motion": "Bewegung",
       "pictures": {
@@ -2241,9 +2241,9 @@
       "seconds": "{n} s",
       "send": "Senden",
       "shots": {
-        "empty": null,
+        "empty": "Noch keine Shots. Schreibe ein Briefing und lass Shots vorschlagen oder füge sie einzeln im Tab Entwürfe hinzu.",
         "title": "Shots",
-        "toBoard": null
+        "toBoard": "Im Tab Entwürfe erstellen"
       },
       "tab": "Plan",
       "suggest": {
@@ -2254,7 +2254,7 @@
         "shotsRange": "{low} bis {high} Shots",
         "title": "Eine Faustregel aus der Länge: Shots von 4 bis 5 s. Das Modell kann anders wählen.",
         "useLength": "{length} verwenden",
-        "overCap": null
+        "overCap": "Vorschlagen schreibt höchstens {max} Shots; füge den Rest im Tab Entwürfe hinzu."
       },
       "direct": {
         "shotTitled": "Shot {n} ({title})"
@@ -2290,7 +2290,7 @@
       "modeWordsChosen": "Der Stil geht als Worte in jeden Prompt ein, wie in Besetzung eingestellt.",
       "noLogo": "Keins",
       "noPalette": "Füge ein Bild hinzu, um seine Farben auszulesen.",
-      "none": null,
+      "none": "Noch kein Stil. Füge einen hinzu oder ziehe Stilbilder in den Tab Shots.",
       "paletteLabel": "Aus den Bildern ausgelesene Farben",
       "pictureAlt": "{name}, Bild {n}",
       "position": {
@@ -2365,9 +2365,9 @@
       "kindCharacter": "Figur",
       "kindPlace": "Ort",
       "kindStyle": "Stil",
-      "lockedShot": null,
+      "lockedShot": "Dieser Shot ist gesperrt. Entsperre ihn im Tab Entwürfe, um ihn zu überarbeiten.",
       "noPrompt": "Noch kein Bild-Prompt.",
-      "noSong": null,
+      "noSong": "Hänge im Tab Shots einen Song an, um seine Abschnitte unten zu sehen.",
       "openCast": "In Besetzung bearbeiten",
       "orderAll": "Alle Shots ordnen",
       "orderThese": "Diese {n} ordnen",
@@ -2428,8 +2428,8 @@
       "sectionName": "Abschnitt {label}, von {from} bis {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# Abschnitt} other {# Abschnitte}}",
       "timeLyrics": "Liedtext zeitlich setzen",
-      "timedSections": null,
-      "timedSpeech": null,
+      "timedSections": "Nach den Abschnitten getaktet. Die Zeilen sind Untertitel am Clip des Songs im Tab Sound; Rückgängig nimmt sie weg.",
+      "timedSpeech": "Nach Gehör getaktet. Die Zeilen sind Untertitel am Clip des Songs im Tab Sound; Rückgängig nimmt sie weg.",
       "timing": "Zeitsetzung",
       "timingAuto": "Automatisch",
       "timingSections": "Anhand der Abschnitte",
@@ -2579,15 +2579,15 @@
       "stale": "{n} veraltet",
       "metaFormat": "{shots, plural, one {# Shot} other {# Shots}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 Shots · {format}",
-      "variantOf": null,
-      "variant": null,
+      "variantOf": "Variante von {name}",
+      "variant": "Variante",
       "status": {
-        "exported": null,
-        "byHand": null,
-        "working": null,
-        "needsYou": null,
-        "paused": null,
-        "ready": null
+        "exported": "Exportiert",
+        "byHand": "Von Hand",
+        "working": "Projektleitung arbeitet",
+        "needsYou": "Braucht dich",
+        "paused": "Projektleitung pausiert",
+        "ready": "Bereit zum Start"
       }
     },
     "deleteBody": "{name} und alle Takes, Standbilder und Sounds in seinem Ordner werden gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -2640,7 +2640,7 @@
     },
     "openNamed": "{name} öffnen",
     "moreActionsFor": "Weitere Aktionen für {name}",
-    "editOwn": null
+    "editOwn": "Eigene Dateien bearbeiten"
   },
   "storyboard": {
     "cancel": "Abbrechen",
@@ -2734,14 +2734,14 @@
       "upscaleSame": "Der Film hat schon diese Größe oder ist größer, daher wird nichts hochskaliert.",
       "more": "Mehr",
       "whyBusy": "Ein Rendering läuft. Der Export startet, sobald es endet oder du abbrichst.",
-      "whyEmpty": null,
+      "whyEmpty": "Noch nichts zu exportieren: Kein Shot hat einen Clip. Erstelle Clips im Tab Entwürfe.",
       "methodSharp": "Schärfer (KI, braucht das Hochskalieren-Add-on)",
       "methodStandard": "Standarddehnung",
       "method": "Wie hochskaliert wird",
       "methodNeedsAddon": "Das Hochskalieren-Add-on ist nicht installiert, daher startet der Export mit dieser Auswahl nicht. Installiere es oder wähle Standarddehnung.",
       "methodOpenUpscale": "Reiter „Hochskalieren“ öffnen",
       "anyway": "Trotzdem exportieren",
-      "whyLead": null
+      "whyLead": "Export ist aus, bis die Projektleitung fertig ist."
     },
     "importAudio": "Audio importieren",
     "importAudioPath": "Pfad der Audiodatei",
@@ -2805,9 +2805,9 @@
       "zoomOut": "Verkleinern",
       "loadingCut": "Takes werden geladen, um den Film abzuspielen …"
     },
-    "emptyShots": null,
-    "openInStoryboard": null,
-    "openStoryboard": null,
+    "emptyShots": "Noch nichts zu mischen. Erstelle zuerst Shots im Tab Entwürfe.",
+    "openInStoryboard": "In Entwürfen öffnen",
+    "openStoryboard": "Entwürfe öffnen",
     "source": {
       "label": "Was Abspielen abspielt",
       "cut": "Grobschnitt",
@@ -2978,9 +2978,9 @@
     },
     "aceMusic": {
       "pack": {
-        "title": null,
-        "failedTitle": null,
-        "body": null
+        "title": "ACE-Music-Paket installieren",
+        "failedTitle": "Das ACE-Music-Paket konnte nicht installiert werden.",
+        "body": "ACE Music läuft in einem eigenen Paket. Etwa {size} GB, einmalig installiert."
       }
     }
   },
@@ -3059,7 +3059,7 @@
   "exportTab": {
     "bundleBody": "Eine .chaosfilm-Datei mit den Shots, Takes, Besetzungsbildern und dem Ton, um das Projekt zu sichern oder auf einem anderen Computer zu öffnen.",
     "bundleTitle": "Projektpaket",
-    "openStoryboard": null,
+    "openStoryboard": "In Entwürfen öffnen",
     "line": {
       "cloned": "Eine geklonte Stimme wird verwendet, daher wird das KI-Tag immer geschrieben.",
       "noCaptions": "Keine Untertitel.",
@@ -3074,7 +3074,7 @@
       "loudnessOff": "Der Ton bleibt wie gemischt (kein Lautheitsziel).",
       "upscale": "Am Ende wird auf {size} hochskaliert: mehr Pixel, nicht mehr Details."
     },
-    "openMixer": null,
+    "openMixer": "Sound öffnen",
     "extrasTitle": "Untertitel und Extras",
     "extrasAiOn": "KI-Kennzeichnung",
     "extrasAiOff": "Keine KI-Kennzeichnung",
@@ -3086,7 +3086,7 @@
   "overview": {
     "cast": "{n, plural, =0 {keine Besetzung} one {# in der Besetzung} other {# in der Besetzung}}",
     "noSound": "noch kein Ton",
-    "defaultsTitle": null,
+    "defaultsTitle": "Filmeinrichtung",
     "sheet": "Shots",
     "sound": "{n, plural, one {# Tonclip} other {# Tonclips}}",
     "staleBadge": "Veraltet",
@@ -3101,8 +3101,8 @@
       "preview": "In dieser Sitzung gerenderte Vorschau",
       "title": "Letzte Aktivität"
     },
-    "goToShotLabel": null,
-    "goToShot": null
+    "goToShotLabel": "Zu Shot {n}",
+    "goToShot": "Zu Shot"
   },
   "picker": {
     "adding": "Bild wird hinzugefügt…",
@@ -3155,12 +3155,12 @@
       "mixer": "Mixer",
       "overview": "Übersicht",
       "storyboard": "Storyboard",
-      "editor": null
+      "editor": "Editor"
     },
     "tabsLabel": "Projekt",
     "settings": {
-      "models": null,
-      "openAll": null
+      "models": "{format} · Bildmodell {imageModel} · Videomodell {videoModel} · Stimme {voice}",
+      "openAll": "Größe, Format, Modelle und Stimme ändern"
     }
   },
   "templates": {
@@ -3247,10 +3247,10 @@
     "sample": "Beispielfilm",
     "musicVideoMeta": "Beginnt mit dem Song",
     "musicVideoNote": "Öffnet im Schritt „Song“: Füge den Song hinzu und schneide ihn dann in Shots. Format {aspect}, {resolution}, {fps} fps; unten änderbar.",
-    "editorMeta": null,
-    "editorNote": null,
-    "musicVideo": null,
-    "editor": null
+    "editorMeta": "Deine Videos, Bilder und Musik",
+    "editorNote": "Öffnet im Editor: Füge eigene Videos, Bilder und Musik hinzu, schneide sie und exportiere ein MP4. Es wird nichts generiert. Format {aspect}, {resolution}, {fps} fps; ändere es unten.",
+    "musicVideo": "Musikvideo",
+    "editor": "Eigene Dateien bearbeiten"
   },
   "voicePicker": {
     "automatic": "Keine Stimme (automatisch)",
@@ -3360,8 +3360,8 @@
     "quality": {
       "notInstalled": "Noch nicht heruntergeladen",
       "downloadMissing": "Fehlende Modelle herunterladen",
-      "downloadOptional": null,
-      "needsMflux": null,
+      "downloadOptional": "{label} herunterladen ({size} GB)",
+      "needsMflux": "{label} läuft über das Bildwerkzeug. Installiere zuerst mflux in der Einrichtung und lade es dann hier herunter.",
       "notOffered": "{label} wird nicht angeboten: Es braucht mehr Grafikspeicher, als dieser Computer hat."
     },
     "size": {
@@ -3458,9 +3458,9 @@
     },
     "chooseFirst": "Wähle ein Video, um zu starten.",
     "folder": {
-      "label": null,
-      "change": null,
-      "reset": null
+      "label": "Speichern unter {path}",
+      "change": "Ordner ändern…",
+      "reset": "Standard verwenden"
     }
   },
   "guide": {
@@ -3479,7 +3479,7 @@
       "current": "Jetzt",
       "attention": "Braucht einen Blick",
       "progress": "In Arbeit",
-      "skipped": null,
+      "skipped": "Optional",
       "todo": "Offen"
     },
     "action": {
@@ -3487,7 +3487,7 @@
       "openCast": "Besetzung öffnen",
       "cutPlan": "Den Song in Shots schneiden",
       "planShots": "Shots planen",
-      "openStoryboard": null,
+      "openStoryboard": "Entwürfe öffnen",
       "watchBatch": "Fortschritt ansehen",
       "resumeBatch": "Fortsetzen",
       "retryFailed": "Erneut versuchen",
@@ -3500,10 +3500,10 @@
       "assignVocals": "Jedem Shot seinen Gesang zuweisen",
       "makeLipsync": "Clips mit Lippensynchronisation erstellen",
       "openCoverage": "Ansehen, welche Shots singen",
-      "openMixer": null,
+      "openMixer": "Sound öffnen",
       "openCheck": "Vor dem Export prüfen",
       "export": "Export öffnen",
-      "noShots": null
+      "noShots": "Es gibt noch keine Shots zum Erstellen."
     },
     "label": "Phasen des Films",
     "byHand": {
@@ -3521,7 +3521,7 @@
     "stopsVideoTools": "Die Videowerkzeuge sind noch nicht installiert: Installiere sie unten, dann kann der Export laufen.",
     "worthFixingNone": "Nichts zu beheben.",
     "fix": {
-      "plan": null,
+      "plan": "Shots öffnen",
       "song": "Song-Schritt öffnen",
       "cast": "Besetzung öffnen",
       "shot": "Shot {n} öffnen"
@@ -3530,335 +3530,337 @@
   },
   "editor": {
     "clip": {
-      "label": null,
-      "pictureSeconds": null,
-      "start": null,
-      "end": null,
-      "splitHint": null,
-      "split": null,
-      "comesIn": null,
-      "cut": null,
-      "crossfade": null,
-      "fadeSeconds": null,
-      "sound": null,
-      "soundLabel": null,
-      "remove": null,
-      "safe": null
+      "label": "Ausgewählter Clip",
+      "pictureSeconds": "Sekunden im Bild",
+      "start": "Beginnt bei (s)",
+      "end": "Endet bei (s)",
+      "splitHint": "Setze den Abspielkopf in diesen Clip, um ihn dort zu teilen.",
+      "split": "Am Abspielkopf teilen",
+      "comesIn": "Beginnt mit",
+      "cut": "Ein Schnitt",
+      "crossfade": "Überblendung",
+      "fadeSeconds": "Überblendung (s)",
+      "sound": "Eigener Ton des Clips: {percent} %",
+      "soundLabel": "Eigener Ton des Clips",
+      "remove": "Aus dem Film entfernen",
+      "safe": "Deine eigene Datei wird nie verändert. Rückgängig holt einen entfernten Clip zurück."
     },
     "strip": {
-      "label": null,
-      "select": null,
-      "earlier": null,
-      "later": null
+      "label": "Clips in Reihenfolge",
+      "select": "{name} auswählen",
+      "earlier": "{name} früher setzen",
+      "later": "{name} später setzen"
     },
-    "addMore": null,
-    "add": null,
-    "uploading": null,
-    "adding": null,
-    "refused": null,
+    "addMore": "Dateien hinzufügen",
+    "add": "Videos, Bilder und Musik hinzufügen",
+    "uploading": "Dateien werden gesendet: {done} von {total}",
+    "adding": "Deine Dateien werden hinzugefügt…",
+    "refused": "Ausgelassen (keine Video-, Bild- oder Sounddatei): {names}",
     "empty": {
-      "title": null,
-      "body": null,
-      "drop": null
+      "title": "Einen Film aus eigenen Dateien machen",
+      "body": "Füge deine Videos, Bilder und einen Song auf einmal hinzu. Sie reihen sich in der Reihenfolge ein, die du wählst; dann schneide, ordne um und exportiere ein MP4.",
+      "drop": "Oder ziehe Dateien hierher."
     },
-    "preparing": null,
-    "playhead": null,
-    "copies": null,
-    "selectHint": null,
-    "noClips": null,
+    "preparing": "Eine leichte Vorschaukopie wird erstellt…",
+    "playhead": "Abspielkopf",
+    "copies": "{n, plural, one {Eine leichte Vorschaukopie von # großen Clip wird erstellt, damit er flüssig läuft. Der Export nutzt das Original.} other {Leichte Vorschaukopien von # großen Clips werden erstellt, damit sie flüssig laufen. Der Export nutzt die Originale.}}",
+    "selectHint": "Klicke unten auf einen Clip, um ihn zu schneiden, zu teilen oder den Einstieg zu ändern.",
+    "noClips": "Füge ein Video oder Bild hinzu, um den Film zu beginnen.",
     "music": {
-      "title": null,
-      "none": null,
-      "label": null,
-      "noFade": null,
-      "seconds": null,
-      "volume": null,
-      "volumeLabel": null,
-      "fadeIn": null,
-      "fadeOut": null,
-      "loop": null,
-      "remove": null
+      "title": "Musik",
+      "none": "Noch keine Musik. Füge mit Dateien hinzufügen eine MP3-, WAV-, M4A- oder andere Sounddatei hinzu.",
+      "label": "Musik",
+      "noFade": "Keine",
+      "seconds": "{n} s",
+      "volume": "Lautstärke: {percent} %",
+      "volumeLabel": "Lautstärke der Musik",
+      "fadeIn": "Einblenden",
+      "fadeOut": "Ausblenden",
+      "loop": "Wiederholen, bis der Film gefüllt ist",
+      "remove": "{name} entfernen"
     },
-    "moreSound": null,
+    "moreSound": "Weitere Sound-Regler im Tab Sound",
     "finish": {
-      "wide": null,
-      "tall": null,
-      "square": null,
-      "post": null,
-      "postTaller": null,
-      "label": null,
-      "shape": null,
-      "export": null,
-      "exporting": null,
-      "failed": null,
-      "done": null,
-      "show": null
+      "wide": "Breit 16:9",
+      "tall": "Hoch 9:16 (Handy)",
+      "square": "Quadratisch 1:1",
+      "post": "Hochformat-Post 4:5",
+      "postTaller": "Höherer Post 3:4",
+      "label": "Abschluss",
+      "shape": "Form",
+      "export": "MP4 exportieren",
+      "exporting": "Dein Film wird exportiert…",
+      "failed": "Der Export wurde nicht abgeschlossen.",
+      "done": "{name} exportiert",
+      "show": "Datei anzeigen"
     },
     "variant": {
-      "save": null,
-      "name": null,
-      "saving": null,
-      "hint": null
+      "save": "Als Variante speichern",
+      "name": "Name der Variante",
+      "saving": "Wird gespeichert…",
+      "hint": "Eine Kopie dieses Films, um einen anderen Schnitt auszuprobieren. Sie nutzt dieselben Dateien und braucht daher keinen zusätzlichen Platz."
     }
   },
   "imageUpscale": {
-    "action": null,
-    "actionFile": null,
-    "title": null,
-    "intro": null,
-    "source": null,
-    "size": null,
-    "tooLarge": null,
-    "result": null,
-    "needsModel": null,
-    "pause": null,
-    "resume": null,
-    "download": null,
-    "close": null,
-    "start": null,
-    "running": null,
-    "phaseTiles": null,
-    "cancelled": null,
-    "failed": null,
-    "cancelledBody": null,
-    "cancel": null,
-    "madeFrom": null
+    "action": "Hochskalieren…",
+    "actionFile": "Bild hochskalieren…",
+    "title": "Bild hochskalieren",
+    "intro": "Erstellt eine größere, schärfere Kopie und speichert sie in der Galerie. Das Original bleibt unverändert.",
+    "source": "Bild",
+    "size": "Größe",
+    "tooLarge": "{width} x {height} ist zu groß. Das Limit liegt bei {limit} Megapixeln und {side} Pixeln pro Seite. Wähle eine kleinere Größe oder ein kleineres Bild.",
+    "result": "Das Ergebnis wird {width} x {height} Pixel groß.",
+    "needsModel": "Das Hochskalieren nutzt {name}, ein separates Modell. Es wird einmal heruntergeladen ({size} GB).",
+    "pause": "Pause",
+    "resume": "Download fortsetzen",
+    "download": "Herunterladen",
+    "close": "Schließen",
+    "start": "Hochskalieren",
+    "running": "Bild wird hochskaliert",
+    "phaseTiles": "Kachel für Kachel hochskalieren",
+    "cancelled": "Hochskalieren abgebrochen",
+    "failed": "Hochskalieren fehlgeschlagen",
+    "cancelledBody": "Du hast dieses Hochskalieren abgebrochen. Es wurde kein Bild gespeichert.",
+    "cancel": "Hochskalieren abbrechen",
+    "madeFrom": "{scale}x von {width} x {height}"
   },
   "viewer": {
-    "open": null,
-    "openShot": null,
-    "openPicture": null,
-    "previous": null,
-    "next": null,
-    "place": null
+    "open": "Groß öffnen",
+    "openShot": "Shot {n} groß öffnen",
+    "openPicture": "Bild {n} groß öffnen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "place": "{n} von {count}"
   },
   "startFilm": {
-    "title": null,
-    "placeholder": null,
-    "hint": null,
-    "noChatModel": null,
-    "start": null,
-    "failed": null,
-    "byHand": null,
-    "blank": null,
-    "musicVideo": null,
-    "betaNote": null,
+    "title": "Welchen Film möchtest du machen?",
+    "placeholder": "Ein einminütiger Trailer für einen Puppen-Fantasyfilm. Eine Hauptfigur, die in jedem Shot gleich aussieht. Eine spannungsvolle Filmmusik. Der Titel am Ende. 1080p.",
+    "hint": "Die Projektleitung (ein Chat-Modell auf diesem Computer) plant ihn mit dir. Nichts wird gerendert, bis du zustimmst.",
+    "noChatModel": "Noch kein Chat-Modell installiert. Du kannst trotzdem starten: Der nächste Bildschirm zeigt, was du herunterladen musst.",
+    "start": "Start",
+    "failed": "Das Projekt konnte nicht gestartet werden.",
+    "byHand": "Oder von Hand beginnen:",
+    "blank": "Leer oder Vorlage",
+    "musicVideo": "Musikvideo",
+    "betaNote": "Beta: Die Projektleitung ist neu. Sie kann hängen bleiben; dein Film ist immer gespeichert und jeder Tab funktioniert von Hand.",
     "read": {
-      "noLength": null,
-      "minutes": null,
-      "seconds": null,
-      "label": null,
-      "name": null
+      "noLength": "keine Länge genannt",
+      "minutes": "etwa {n} min",
+      "seconds": "etwa {n} s",
+      "label": "Aus deinen Worten gelesen:",
+      "name": "genannt {name}"
     },
     "why": {
-      "offline": null,
-      "short": null
+      "offline": "Start ist aus, bis die Engine der App antwortet.",
+      "short": "Schreibe noch ein paar Worte, um zu starten."
     }
   },
   "lead": {
+    "backToFilm": null,
     "card": {
-      "idle": null,
-      "open": null,
-      "ask": null,
-      "startFirst": null,
-      "restingKept": null
+      "idle": "Die Projektleitung ist untätig.",
+      "open": "Unterhaltung öffnen",
+      "ask": "Projektleitung fragen",
+      "startFirst": "Starte die Projektleitung zuerst in der Übersicht",
+      "restingKept": "Die Projektleitung liest das, wenn ihr Render fertig ist"
     },
-    "title": null,
+    "title": "Projektleitung",
     "reply": {
-      "send": null,
-      "label": null,
-      "resting": null,
-      "answer": null,
-      "change": null,
-      "placeholder": null,
-      "pauses": null,
-      "sendShort": null
+      "send": "An die Projektleitung senden",
+      "label": "Nachricht an die Projektleitung",
+      "resting": "Die Projektleitung ruht, während das rendert. Sie liest deine Nachricht, wenn sie zurück ist.",
+      "answer": "Der Projektleitung antworten…",
+      "change": "Änderung wünschen…",
+      "placeholder": "Sag der Projektleitung, was sie tun oder ändern soll…",
+      "pauses": "Eine Nachricht pausiert die Projektleitung nach diesem Schritt. Weitermachen gibt ihr den Film zurück.",
+      "sendShort": "Senden"
     },
     "thread": {
-      "needsYou": null,
-      "steps": null,
-      "you": null
+      "needsYou": "Die Projektleitung braucht dich",
+      "steps": "{n, plural, one {# Schritt} other {# Schritte}} · Details",
+      "you": "Du"
     },
     "shots": {
-      "writing": null,
-      "intro": null,
-      "without": null
+      "writing": "Die Shots werden geschrieben… {seconds} s",
+      "intro": "Hier ist eine Shot-Liste für dein Briefing. Die Projektleitung arbeitet nach diesen Shots.",
+      "without": "Ohne Shot-Liste starten"
     },
-    "idle": null,
+    "idle": "Die Projektleitung ist untätig. Starte sie, wann du willst; sie macht mit dem Film weiter, wie er ist.",
     "notes": {
-      "title": null,
-      "noMusic": null,
-      "castWords": null,
-      "tries": null,
-      "failed": null
+      "title": "Notizen",
+      "noMusic": "Der Film hat keine Musik: Nichts auf diesem Computer kann sie bisher erzeugen. Hole dir unter Musik ein Musikmodell samt Paket und bitte die Projektleitung dann, Musik hinzuzufügen.",
+      "castWords": "{n, plural, one {# Bild wurde} other {# Bilder wurden}} ohne das Besetzungsbild erstellt: Das Bildmodell kann keins nutzen.",
+      "tries": "Shot {shot} brauchte {tries} Versuche.",
+      "failed": "{n, plural, one {Shot {list} ist fehlgeschlagen} other {Shots {list} sind fehlgeschlagen}} und {n, plural, one {braucht} other {brauchen}} noch einen Blick."
     },
     "paused": {
-      "restart": null,
-      "fresh": null,
-      "hoursLabel": null,
-      "keepsAuto": null,
-      "keepsManual": null
+      "restart": "Die App wurde geschlossen, während die Projektleitung arbeitete. Alles bisher Erstellte ist gespeichert.",
+      "fresh": "Neuen Thread mit der Projektleitung starten",
+      "hoursLabel": "Stunden",
+      "keepsAuto": "Sie macht von selbst weiter, bis zu {hours, plural, one {# Stunde} other {# Stunden}}. Ändern steht oben.",
+      "keepsManual": "Sie fragt zuerst nach, wie bisher. Ändern steht oben."
     },
     "ready": {
+      "contextShort": null,
       "lead": {
-        "ok": null,
-        "anyway": null,
-        "noTools": null,
-        "notLoaded": null,
-        "none": null
+        "ok": "Projektleitung: {model}. Es kann Werkzeuge nutzen.",
+        "anyway": "Projektleitung: {model}. Es ist nicht als werkzeugfähig bekannt, daher kommt es vielleicht nicht weit.",
+        "noTools": "{model} ist nicht als werkzeugfähig bekannt. Die Projektleitung braucht ein Chat-Modell, das es ist.",
+        "notLoaded": "Kein Chat-Modell geladen. Die Projektleitung ist ein Chat-Modell, das auf diesem Computer läuft.",
+        "none": "Kein Chat-Modell installiert. Die Projektleitung ist ein Chat-Modell, das auf diesem Computer läuft."
       },
-      "context": null,
+      "context": "Das Gedächtnis der Projektleitung für die Unterhaltung ist klein ({tokens} Tokens). Bei einem langen Film braucht es zwischendurch vielleicht einen neuen Thread.",
       "pictures": {
-        "keeps": null,
-        "words": null,
-        "missing": null,
-        "gone": null
+        "keeps": "Bilder: {model}. Es behält das Aussehen einer Figur anhand eines Besetzungsbilds.",
+        "words": "Bilder: {model}. Es kann kein Besetzungsbild nutzen, daher wird eine Figur in Worten beschrieben und sieht von Shot zu Shot vielleicht anders aus.",
+        "missing": "Kein Bildmodell installiert. Der Film braucht eins für seine Bilder.",
+        "gone": "Das Bildmodell des Films ({model}) ist nicht installiert."
       },
       "clips": {
-        "ok": null,
-        "tight": null,
-        "wontfit": null,
-        "missing": null,
-        "gone": null,
-        "words": null
+        "ok": "Clips: {model} mit {size}.",
+        "tight": "Clips: {model} mit {size} ist auf diesem Computer knapp. Es wird langsam sein.",
+        "wontfit": "{model} kann auf diesem Computer keine Clips mit {size} erstellen.",
+        "missing": "Kein Videomodell installiert. Der Film braucht eins für seine Clips.",
+        "gone": "Das Videomodell des Films ({model}) ist nicht installiert.",
+        "words": "Clips: {model} macht Clips nur aus Worten, daher kann ein Clip nicht vom Bild seines Shots starten."
       },
       "music": {
-        "ok": null,
-        "missing": null
+        "ok": "Musik: {model}.",
+        "missing": "Auf diesem Computer ist kein Musikmodell bereit, daher hat der Film keine Musik."
       },
-      "rest": null,
+      "rest": "Die Projektleitung ruht, während ein Render läuft, damit der Render den Speicher bekommt.",
       "fix": {
-        "loading": null,
-        "load": null,
-        "chatModels": null,
-        "anyway": null,
-        "imageModels": null,
-        "useSize": null,
-        "keepSize": null,
-        "musicModels": null,
-        "videoModels": null,
-        "lookLabel": null
+        "loading": "Wird geladen…",
+        "load": "{model} laden",
+        "chatModels": "Chat-Modelle öffnen",
+        "anyway": "Trotzdem versuchen",
+        "imageModels": "Bildmodelle öffnen",
+        "useSize": "{size} verwenden (passt)",
+        "keepSize": "{size} trotzdem behalten",
+        "musicModels": "Musikmodelle öffnen",
+        "videoModels": "Videomodelle öffnen",
+        "lookLabel": "Modell wählen, das ein Aussehen behält"
       },
       "level": {
-        "stop": null,
-        "warn": null
+        "stop": "Muss behoben werden:",
+        "warn": "Hinweis:"
       }
     },
     "setup": {
-      "brief": null,
-      "noBrief": null,
-      "size": null,
-      "sizeNote": null,
-      "before": null,
-      "checking": null,
-      "fixFirst": null,
-      "again": null,
-      "start": null,
-      "byHand": null,
-      "checkingFirst": null,
-      "tell": null,
-      "briefPlaceholder": null,
-      "saveBrief": null,
-      "cancelBrief": null,
-      "editBrief": null
+      "brief": "Dein Briefing",
+      "noBrief": "Ohne Briefing macht die Projektleitung mit dem Film weiter, wie er ist: Sie erstellt, was fehlt.",
+      "size": "Filmgröße",
+      "sizeNote": "Passt, Knapp und Passt nicht sagen, was dieser Computer mit dem Clipmodell des Films erstellen kann. Format, Bildrate und Modelle stehen in der Filmeinrichtung.",
+      "before": "Bevor wir starten",
+      "checking": "Die Modelle werden geprüft…",
+      "fixFirst": "Start ist aus, bis die oben markierten Zeilen behoben sind.",
+      "again": "Projektleitung erneut starten",
+      "start": "Projektleitung starten",
+      "byHand": "Stattdessen von Hand arbeiten",
+      "checkingFirst": "Start ist aus, solange die Modelle geprüft werden.",
+      "tell": "Sag der Projektleitung, was dieser Film ist",
+      "briefPlaceholder": "Was passiert, wer vorkommt, wie er aussehen und klingen soll, wie lang er sein soll.",
+      "saveBrief": "Briefing speichern",
+      "cancelBrief": "Abbrechen",
+      "editBrief": "Briefing bearbeiten"
     },
     "status": {
-      "setup": null,
-      "approval": null,
-      "renderingEta": null,
-      "rendering": null,
-      "renderingPlain": null,
-      "resting": null,
-      "thinking": null,
-      "question": null,
-      "finished": null,
-      "review": null,
-      "answer": null,
-      "carryOn": null,
-      "export": null,
-      "carrying": null,
-      "stop": null,
+      "setup": "Wartet darauf, dass du die Einrichtung prüfst.",
+      "approval": "{n, plural, one {Braucht dein OK, um # Sache zu erstellen.} other {Braucht dein OK, um # Sachen zu erstellen.}}",
+      "renderingEta": "{what} wird erstellt · noch etwa {minutes} min.",
+      "rendering": "{what} wird erstellt.",
+      "renderingPlain": "Ein Render läuft.",
+      "resting": "Die Projektleitung ruht.",
+      "thinking": "Nächster Schritt wird ausgearbeitet…",
+      "question": "Hat eine Frage an dich.",
+      "finished": "Der Film ist fertig.",
+      "review": "Prüfen",
+      "answer": "Antworten",
+      "carryOn": "Weitermachen",
+      "export": "Export",
+      "carrying": "Macht von selbst weiter · noch {hours} h {minutes} min.",
+      "stop": "Stoppen",
       "writing": null,
       "shots": null
     },
-    "name": null,
+    "name": "Leitung",
     "pause": {
       "short": {
-        "other": null,
-        "size": null,
-        "reload": null,
-        "full": null,
-        "stopped": null,
-        "message": null,
-        "restart": null,
-        "time": null,
-        "declined": null,
-        "unanswered": null,
-        "long": null,
-        "stuck": null,
-        "owner": null,
-        "stalled": null,
-        "failed": null,
-        "reloaded": null
+        "other": "Pausiert.",
+        "size": "Pausiert: {size} passt nicht.",
+        "reload": "Pausiert: Das Chat-Modell wurde nicht wieder geladen.",
+        "full": "Pausiert: Die Unterhaltung ist voll.",
+        "stopped": "Pausiert: du hast gestoppt.",
+        "message": "Pausiert, um deine Nachricht zu lesen.",
+        "restart": "Pausiert: Die App wurde geschlossen.",
+        "time": "Pausiert: Die erlaubte Zeit ist abgelaufen.",
+        "declined": "Pausiert: du hast den Plan abgelehnt.",
+        "unanswered": "Pausiert: Ein Plan blieb unbeantwortet.",
+        "long": "Pausiert: Sie hat sehr lange gearbeitet.",
+        "stuck": "Pausiert: Die Projektleitung hängt fest.",
+        "owner": "Pausiert: Es braucht deine Entscheidung.",
+        "stalled": "Pausiert: Ein Render bewegt sich nicht mehr.",
+        "failed": "Pausiert: Das Chat-Modell ist fehlgeschlagen.",
+        "reloaded": "Pausiert: Das Chat-Modell ist wieder geladen."
       },
       "fix": {
-        "useSize": null,
-        "reload": null
+        "useSize": "{size} verwenden",
+        "reload": "Modell erneut laden"
       },
-      "details": null,
+      "details": "Details",
       "full": {
-        "size": null,
-        "sizePlain": null,
-        "reload": null,
-        "reloaded": null,
-        "full": null,
-        "stopped": null,
-        "message": null,
-        "time": null,
-        "declined": null,
-        "unanswered": null,
-        "long": null,
-        "stuck": null,
-        "owner": null,
-        "stalled": null,
-        "failed": null,
-        "other": null
+        "size": "{model} kann auf diesem Computer keine Clips mit {size} erstellen, daher hat die Projektleitung gestoppt.",
+        "sizePlain": "Clips mit {size} passen nicht auf diesen Computer, daher hat die Projektleitung gestoppt.",
+        "reload": "Das Chat-Modell konnte nach dem Render nicht wieder geladen werden. Alles bisher Erstellte ist gespeichert.",
+        "reloaded": "Das Chat-Modell ist wieder geladen. Die Projektleitung kann weitermachen.",
+        "full": "Diese Unterhaltung ist voll. Der Film ist gespeichert, und ein neuer Thread macht von dort weiter.",
+        "stopped": "Du hast die Projektleitung gestoppt. Alles bisher Erstellte ist gespeichert.",
+        "message": "Die Projektleitung hat pausiert, um deine Nachricht zu lesen.",
+        "time": "Die erlaubte Zeit ist abgelaufen.",
+        "declined": "Du hast den Plan abgelehnt. Sag der Projektleitung, was sie ändern soll, oder mach weiter.",
+        "unanswered": "Ein Plan wartete auf deine Antwort, daher wurde nichts erstellt.",
+        "long": "Die Projektleitung hat lange gearbeitet, ohne fertig zu werden. Sieh dir den Film an und mach dann weiter.",
+        "stuck": "Die Projektleitung hängt fest: Sie hat immer wieder dasselbe versucht, und nichts hat sich geändert. Sag ihr, was sie anders machen soll, oder mach weiter.",
+        "owner": "Die Projektleitung wollte die Größe oder die Modelle des Films ändern. Die gehören dir: Ändere sie in der Filmeinrichtung oder sag der Projektleitung, sie soll so weitermachen.",
+        "stalled": "Ein Render hat {minutes} Minuten lang keinen Fortschritt gemacht, daher hat die Projektleitung gestoppt.",
+        "failed": "Das Chat-Modell hat nicht geantwortet. Alles bisher Erstellte ist gespeichert.",
+        "other": "Die Projektleitung hat pausiert. Alles bisher Erstellte ist gespeichert."
       }
     },
     "hold": {
-      "making": null,
-      "rendering": null,
-      "waiting": null,
-      "working": null,
-      "note": null
+      "making": "Die Projektleitung erstellt {what}.",
+      "rendering": "Die Projektleitung hat einen Render laufen.",
+      "waiting": "Die Projektleitung wartet in der Übersicht auf dein OK.",
+      "working": "Die Projektleitung arbeitet.",
+      "note": "Solange die Projektleitung arbeitet, sind Erstellen, Exportieren und das Laden eines Chat-Modells aus. Text, Reihenfolge und Besetzung kannst du weiter bearbeiten."
     },
     "work": {
-      "chooseFirst": null,
-      "title": null,
+      "chooseFirst": "Wähle, wie die Projektleitung arbeiten soll.",
+      "title": "Wie soll die Projektleitung arbeiten?",
       "auto": {
-        "name": null,
-        "text": null
+        "name": "Von selbst weitermachen",
+        "text": "Sie macht den Film ohne Nachfrage vor jedem Schritt, bis zu {hours, plural, one {# Stunde} other {# Stunden}}. Du kannst sie jederzeit stoppen."
       },
-      "suggested": null,
-      "suggestedWhy": null,
+      "suggested": "Empfohlen auf diesem Computer",
+      "suggestedWhy": "Das Chat-Modell wird für jeden Render entladen und danach wieder geladen, daher summiert sich das Warten auf dein OK jedes Mal.",
       "manual": {
-        "name": null,
-        "text": null
+        "name": "Erst fragen",
+        "text": "Sie zeigt dir jeden Schritt und wartet auf dein OK, bevor etwas gerendert wird."
       },
       "line": {
-        "autoLeft": null,
-        "auto": null,
-        "manual": null
+        "autoLeft": "Macht von selbst weiter, noch {h, plural, =0 {} other {# h }}{m, plural, =0 {} other {# min }}",
+        "auto": "Macht von selbst weiter",
+        "manual": "Fragt zuerst"
       },
-      "change": null,
-      "use": null
+      "change": "Ändern",
+      "use": "Dies verwenden"
     }
   },
   "format": {
     "ask": {
-      "title": null,
-      "body": null,
-      "confirm": null
+      "title": "Das Format des Films ändern?",
+      "body": "{n, plural, one {# Shot ist schon erstellt. Er wird als veraltet markiert und behält sein Bild und seinen Clip, bis du ihn neu erstellst.} other {# Shots sind schon erstellt. Sie werden als veraltet markiert und behalten ihre Bilder und Clips, bis du sie neu erstellst.}}",
+      "confirm": "Ändern"
     }
   }
 }

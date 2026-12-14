@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "設定",
-      "tooltip": null,
+      "tooltip": "温度、サンプラー、KV キャッシュ、ツール、プロンプト",
       "changed": "{count, plural, other {# 件変更}}",
       "dialogLabel": "チャット設定",
       "temperature": "温度",
@@ -25,8 +25,8 @@
       "samplerDefaults": "バックエンドの既定値",
       "kvCache": "KV キャッシュ"
     },
-    "visionOff": null,
-    "reloadWithVision": null
+    "visionOff": "このモデルは、ビジョンがオンのときだけ画像を読み取れます。ビジョンをオフにして読み込まれたため、画像はここで待機しています。",
+    "reloadWithVision": "ビジョンをオンにして再読み込み"
   },
   "thinkingMode": {
     "label": "思考",
@@ -78,7 +78,7 @@
     "code": "コードを添付",
     "removeAttachment": "添付を削除",
     "imageTooLarge": "画像は 10MB 以下にしてください",
-    "unsupported": null
+    "unsupported": "{name} は、このチャットで読み取れないファイルです"
   },
   "modelPicker": {
     "label": "モデル",
@@ -220,13 +220,13 @@
       "tokensTotal": "合計 {count}",
       "responseTime": "応答時間",
       "decodeSpeed": "デコード速度",
-      "speculativeDecoding": null,
+      "speculativeDecoding": "投機的デコーディング",
       "requestedCache": "要求されたキャッシュ",
       "requestedFit": "要求された適合",
-      "requestedSpeculative": null,
+      "requestedSpeculative": "リクエストした投機的デコーディング",
       "runtimeStatus": "ランタイム状態",
       "treeBudget": "ツリー予算",
-      "draftAcceptance": null,
+      "draftAcceptance": "ドラフトの採用率",
       "avgTokens": "平均 {value} トークン",
       "draftModel": "ドラフトモデル"
     }
@@ -515,9 +515,9 @@
       "less": "簡易",
       "memoryLoaded": "{model} は読み込まれたままです。空き容量 約 {gb} GB。",
       "memoryFree": "空き容量 約 {gb} GB。",
-      "memoryLoadedGpu": null,
-      "memoryFreeGpu": null,
-      "memoryChatUnloads": null,
+      "memoryLoadedGpu": "{model} は読み込まれたままです。GPU メモリの空きは約 {gb} GB です。",
+      "memoryFreeGpu": "GPU メモリの空きは約 {gb} GB です。",
+      "memoryChatUnloads": "生成中はチャットモデルをアンロードし、終了後に再び読み込みます。",
       "approveThisLabel": "この{kind}のみ承認: {prompt}",
       "perShot": "ショットあたりの時間",
       "shotNumber": "ショット {n}",
@@ -526,14 +526,14 @@
       "unknownTime": "時間不明",
       "moreShots": "ほか {count} 件",
       "total": "合計",
-      "leadSubtitle": null,
-      "approveStep": null,
-      "approveCarryOn": null,
-      "decline": null,
-      "carryNote": null,
-      "totalSome": null,
-      "totalAll": null,
-      "carryHoursShort": null
+      "leadSubtitle": "リードがこれらを作りたがっています。承認するまで何も生成されません。",
+      "approveStep": "このステップを承認",
+      "approveCarryOn": "承認して、確認なしで続ける",
+      "decline": "却下",
+      "carryNote": "映画が完成したとき、あなたの操作が必要なとき、または時間切れになると、自動で止まります。",
+      "totalSome": "時間のあるものは合計で約 {time} です。ほかはまだ時間がありません。",
+      "totalAll": "合計で約 {time} です。",
+      "carryHoursShort": "時間"
     },
     "job": {
       "declined": "却下しました。何も生成されませんでした。",
@@ -574,9 +574,9 @@
       "running": "この返信はまだ作成中です。完了するとここに表示されます。"
     },
     "moved": {
-      "text": null,
-      "openProject": null,
-      "openProjects": null
+      "text": "このチャットはスタジオのツールを使っていました。これからはプロジェクトの中で動き、そこでプロジェクトリードが映画を作ります。",
+      "openProject": "そのプロジェクトを開く",
+      "openProjects": "プロジェクトを開く"
     }
   },
   "skillsChat": {
@@ -617,11 +617,11 @@
       "repeated_error": "同じエラーが3回発生しました: {detail}",
       "calls_unreadable": "モデルのツール呼び出しが3ターン続けて読み取れず、実行されませんでした: {detail}",
       "call_refused": "同じ呼び出しが3ターン続けて拒否され、何も変わりませんでした: {detail}",
-      "context_full": null,
+      "context_full": "会話の余裕がほとんどありません({detail})。新しいリードのスレッドで続けてください。プロジェクトは保存されています。",
       "plan_declined": "計画を却下しました。",
       "plan_edit": "計画の変更を依頼しました。",
       "plan_unanswered": "計画が未回答のまま待機したため、何も生成されませんでした。",
-      "approval_expired": null,
+      "approval_expired": "確認なしで続ける時間が終了しました。",
       "user_stopped": "停止しました。",
       "user_message": "メッセージを送信しました。",
       "model_unavailable": "チャットモデルが読み込まれておらず、再読み込みもできませんでした: {detail}",
@@ -629,8 +629,8 @@
       "app_restart": "実行中にアプリが再起動しました。",
       "gpu_reload_failed": "生成後にチャットモデルを再読み込みできませんでした: {detail}",
       "job_stalled": "ジョブが {minutes} 分間進んでいません: {detail}",
-      "asked_owner": null,
-      "needs_owner": null
+      "asked_owner": "あなたへの質問があります。",
+      "needs_owner": "あなたにしか変更できないことがあります({detail})。"
     }
   }
 }

@@ -51,6 +51,28 @@ describe("the shape a brief names", () => {
     expect(briefAspect("A western, 16:9")).toBe("16:9");
   });
 
+  it("reads 4:5 for a portrait post or a feed post, and 3:4 only when it is named", () => {
+    expect(briefAspect("A 4:5 advert for a tea shop")).toBe("4:5");
+    expect(briefAspect("Tea shop advert in 4x5")).toBe("4:5");
+    expect(briefAspect("A portrait post about the new menu")).toBe("4:5");
+    expect(briefAspect("Three feed posts for the bakery")).toBe("4:5");
+    expect(briefAspect("A 3:4 film of the harbour")).toBe("3:4");
+    expect(briefAspect("A portrait post, 3:4")).toBe("3:4");
+    expect(briefAspect("A 3x4 feed post")).toBe("3:4");
+    expect(briefAspect("Meet at 3:45, leave by 14:50")).toBeNull();
+  });
+
+  it("reads a reel, shorts and stories as 9:16, but not a short film or a short story", () => {
+    expect(briefAspect("A reel of the best goals")).toBe("9:16");
+    expect(briefAspect("Cut it for shorts, 20 seconds")).toBe("9:16");
+    expect(briefAspect("Make this as a short, 20 seconds")).toBe("9:16");
+    expect(briefAspect("A story post for the shop opening")).toBe("9:16");
+    expect(briefAspect("Bread at dawn, for my stories.")).toBe("9:16");
+    expect(briefAspect("A short film about a short story")).toBeNull();
+    expect(briefAspect("For a short while the fox waits. The story of a lighthouse.")).toBeNull();
+    expect(briefAspect("A love for stories about the sea")).toBeNull();
+  });
+
   it("reads portrait, square and landscape only as a format", () => {
     expect(briefAspect("Shot in portrait for phones")).toBe("9:16");
     expect(briefAspect("A portrait video of the harbour")).toBe("9:16");
@@ -156,6 +178,12 @@ describe("what Start makes from a brief", () => {
       name: "A tea shop advert with a",
       defaults: { width: 1280, height: 720, resolution: "720p", fps: 24, exportPreset: "16:9" },
       plan: { brief: "A tea shop advert with a warm look" },
+    });
+  });
+
+  it("makes a 1080 x 1350 film for a portrait post at 1080p", () => {
+    expect(startProject("A portrait post for the bakery, 1080p").defaults).toEqual({
+      width: 1080, height: 1350, resolution: "1080p", fps: 24, exportPreset: "4:5",
     });
   });
 

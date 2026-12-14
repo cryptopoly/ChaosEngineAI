@@ -71,6 +71,11 @@ function formatWord(word: string): string {
 }
 const SHAPES: [RegExp, StoryboardExportPreset][] = [
   [new RegExp(`\\b(?:9\\s*[:x]\\s*16|vertical)\\b|${formatWord("portrait")}`, "i"), "9:16"],
+  // "Story", "reel" and "short" name a tall film only as nouns for one: "a short story" and "a short film" do not.
+  [/\breels?\b|\bshorts\b|\b(?:as|for)\s+a\s+short(?=\s*(?:$|[.,;:)]))|\bstor(?:y|ies)\s+(?:format|posts?)\b|\bfor\s+(?:my\s+)?stories(?=\s*(?:$|[.,;:)]))/i, "9:16"],
+  // A post in portrait is 4:5 unless the brief names 3:4.
+  [/\b4\s*[:x]\s*5\b|\b(?:portrait|feed)\s+posts?\b(?![^]*\b3\s*[:x]\s*4\b)/i, "4:5"],
+  [/\b3\s*[:x]\s*4\b/i, "3:4"],
   [new RegExp(`\\b1\\s*[:x]\\s*1\\b|${formatWord("square")}`, "i"), "1:1"],
   [new RegExp(`\\b(?:16\\s*[:x]\\s*9|widescreen)\\b|${formatWord("landscape")}`, "i"), "16:9"],
 ];

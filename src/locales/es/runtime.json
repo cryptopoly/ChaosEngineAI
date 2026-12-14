@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "Máx. calidad",
-      "hint": null
+      "hint": "Contexto largo, caché f16"
     },
     "balanced": {
       "label": "Equilibrado",
-      "hint": null
+      "hint": "Chat general, caché q8_0"
     },
     "speed": {
       "label": "Máx. velocidad",
-      "hint": null
+      "hint": "32K, especulativo, sin visión"
     },
     "memory": {
       "label": "Mín. memoria",
-      "hint": null
+      "hint": "Caché q4_0 pequeña"
     }
   },
   "sliders": {
@@ -146,7 +146,7 @@
     "contextMayNotFit": "El contexto completo puede no caber",
     "vramWontFit": "La caché no cabe en la GPU",
     "cardWontFit": "Demasiado grande para la tarjeta",
-    "notFreeNow": null
+    "notFreeNow": "No cabe en la memoria libre ahora"
   },
   "cacheAdvice": {
     "modelExceedsRam": "Los pesos del modelo solos superan la RAM utilizable estimada. Elige un modelo más pequeño o una cuantización más agresiva.",
@@ -155,17 +155,17 @@
     "vramNativeF16": "Una caché KV f16 nativa completa ocupa ~{cacheGb} GB con este contexto, más que los {vramGb} GB de VRAM de GPU disponibles. llama.cpp pasará a la RAM del sistema (transferencias PCIe lentas por token) o no podrá asignar memoria. Reduce el contexto, quita capas FP16 o elige el ahorro de memoria de TurboQuant para que la caché quepa en la VRAM.",
     "vramSelected": "La caché KV seleccionada ocupa ~{cacheGb} GB con este contexto, más que los {vramGb} GB de VRAM de GPU disponibles. llama.cpp pasará a la RAM del sistema (transferencias PCIe lentas por token) o no podrá asignar memoria. Reduce el contexto, quita capas FP16 o elige el ahorro de memoria de TurboQuant para que la caché quepa en la VRAM.",
     "cardWontFit": "Este inicio necesita unos {needGb} GB en la tarjeta de {vramGb} GB. Reduce el contexto o elige una caché comprimida o una cuantización más pequeña.",
-    "notFreeNow": null
+    "notFreeNow": "Este arranque necesita unos {needGb} GB en la tarjeta, y ahora hay {usableGb} GB utilizables (la memoria libre menos los {marginGb} GB que llama.cpp deja de reserva). Con Ajustar a memoria activado se carga igualmente, con parte del modelo en la RAM del sistema. Reduce el contexto, elige un tipo de caché más pequeño, desactiva la decodificación especulativa o cierra los programas que usan la GPU."
   },
   "splash": {
-    "tooltip": null,
-    "label": null,
-    "installing": null,
-    "installButton": null,
-    "aboutTitle": null,
-    "body": null,
-    "requiresLabel": null,
-    "requiresBody": null
+    "tooltip": "Splash: un motor para Mac con borradores DFlash 2 y sus propios kernels de Metal. Con la decodificación especulativa activada, este GGUF se carga en Splash en lugar de llama.cpp.",
+    "label": "Splash (DFlash 2)",
+    "installing": "Instalando...",
+    "installButton": "Instalar Splash",
+    "aboutTitle": "Acerca de Splash",
+    "body": "Splash sirve {family} con un modelo de borrador DFlash 2 y kernels de Metal escritos para él, a menudo de dos a tres veces la velocidad de llama.cpp con este modelo. Usa el modelo de borrador descargado junto a tus modelos si lo hay; si no, lo descarga una vez. Las respuestas pueden diferir un poco de las de llama.cpp. Desmárcalo para cargar en llama.cpp. Si Splash no puede arrancar, el modelo también se carga en llama.cpp.",
+    "requiresLabel": "Requiere:",
+    "requiresBody": "Un Apple M3 o posterior con macOS 26.4 o superior. Una descarga única de unos 120 MB (Splash {version})."
   },
   "tensorfold": {
     "tooltip": "TensorFold: decodificación especulativa exacta. Los borradores de la cabeza MTP del modelo y/o de un modelo borrador se verifican con el modelo objetivo, así que las respuestas son idénticas a la decodificación en serie, solo que más rápidas.",
@@ -238,9 +238,9 @@
       "requires": "Integrado"
     },
     "triattention": {
-      "description": null,
-      "requires": null,
-      "installHint": null
+      "description": "Compresión de la caché KV para respuestas largas. Parchea vLLM 0.18 o anterior dentro del Python propio del backend (Linux con GPU NVIDIA), así que no funciona con el vLLM que instala Setup, que es más nuevo y se ejecuta como servidor aparte. No es compatible con macOS.",
+      "requires": "Un entorno aparte con vLLM 0.18 o anterior, y un archivo de estadísticas del modelo.",
+      "installHint": "Ejecútalo en un entorno de Python propio, no en el de la app, y arranca el backend desde ahí."
     },
     "turboquant": {
       "description": "Ahorro de memoria. Guarda la caché KV en 1-4 bits (aproximadamente 4-5× más pequeña a 3 bits) para que las conversaciones largas quepan en mucha menos RAM. El precio es la velocidad: espera una generación más lenta que con Nativo; en MLX además desactiva la reutilización de la caché del historial del chat y no se puede combinar con la decodificación especulativa. Elígelo cuando un contexto largo no quepa en memoria; si no, quédate con Nativo. En MLX usa rotación de Hadamard + codebooks Lloyd-Max; en GGUF usa llama-server-turbo.",
@@ -258,8 +258,8 @@
     "startedAt": "Iniciado {time}",
     "collapsedHint": "Contraído por defecto. Ábrelo tras un intento de instalación para revisar los fallos.",
     "finishedAt": "Finalizado {time}",
-    "waitingForOutput": null,
-    "currentStep": null
+    "waitingForOutput": "(esperando salida)",
+    "currentStep": "ahora: {step}"
   },
   "strategyCard": {
     "turboMissingTooltip": "Requiere el binario llama-server-turbo, que no está instalado.",
@@ -273,9 +273,9 @@
     "runInTerminal": "Ejecútalo en tu terminal y luego reinicia ChaosEngineAI.",
     "updating": "Actualizando...",
     "updateAvailable": "Actualización disponible",
-    "badgeCpuOnly": null,
-    "cpuOnlyNote": null,
-    "rebuildWithCuda": null
+    "badgeCpuOnly": "Compilación solo para CPU",
+    "cpuOnlyNote": "llama-server-turbo se compiló sin CUDA, así que no lista ninguna GPU y cada token se ejecuta en la CPU. Recompílalo con el CUDA toolkit instalado para usar la GPU NVIDIA.",
+    "rebuildWithCuda": "Recompilar con CUDA"
   },
   "moeOffload": {
     "label": "Expertos en la RAM del sistema",
@@ -288,19 +288,19 @@
     "autoNow": "Automático ahora: unos {gpu} GB en la GPU, {ram} GB en la RAM del sistema.",
     "autoNoFit": "Automático ahora: no cabe en la tarjeta ni con todos los expertos en la RAM del sistema. Reduce el contexto o elige una cuantización más pequeña.",
     "aboutTitle": "Acerca de los expertos en la RAM del sistema",
-    "body": null,
-    "noneMoved": null,
-    "layersMoved": null,
-    "noneMayFail": null,
-    "layersMayFail": null
+    "body": "Automático mantiene todo en la GPU cuando cabe. Cuando no cabe y Ajustar a memoria está activado, el motor mueve expertos a la RAM del sistema capa por capa hasta que el modelo cabe; con Ajustar a memoria desactivado, ChaosEngineAI elige la cantidad según la memoria libre de la GPU. Las respuestas se vuelven más lentas cuantas más capas dejan sus expertos en la RAM del sistema.",
+    "noneMoved": "Ninguna pedida: llama.cpp moverá unas {count} de {total}",
+    "layersMoved": "{asked} pedidas: llama.cpp moverá unas {count} de {total}",
+    "noneMayFail": "Ninguna, todo en la GPU (puede que no quepa ahora)",
+    "layersMayFail": "{count} de {total} capas (puede que no quepa ahora)"
   },
   "incompat": {
     "triattention": "TriAttention requiere el backend vLLM (Linux + CUDA).",
     "backend": "No es compatible con el backend {engine}."
   },
   "vision": {
-    "label": null,
-    "aboutTitle": null,
-    "body": null
+    "label": "Visión (entrada de imagen)",
+    "aboutTitle": "Acerca de la visión",
+    "body": "Carga el proyector de visión del modelo para que pueda leer las imágenes que adjuntes. Déjalo desactivado en los chats de texto: el proyector ocupa memoria de la GPU, así que más parte de un modelo grande puede ejecutarse en la CPU, y las respuestas eran entre un 10 y un 30 % más lentas con él cargado."
   }
 }

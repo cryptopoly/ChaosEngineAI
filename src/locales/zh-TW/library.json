@@ -639,7 +639,7 @@
       "confirmSharedMore": "以及另外 {count} 個",
       "confirmTarget": "這會從磁碟移除 {target}，且無法復原。",
       "confirmTitle": "刪除「{name}」的檔案？",
-      "confirmDialogTitle": null
+      "confirmDialogTitle": "刪除模型檔案"
     },
     "detail": {
       "engine": "引擎",
@@ -766,110 +766,110 @@
         "already": "已在共用模型資料夾中({where})。"
       },
       "favourite": "收藏",
-      "searchPlaceholderHub": null
+      "searchPlaceholderHub": "在此與 Hugging Face 上搜尋模型，或貼上 owner/repo 或 huggingface.co 連結..."
     },
     "hub": {
       "readme": {
-        "loading": null,
-        "none": null,
-        "truncated": null
+        "loading": "正在載入模型卡...",
+        "none": "此儲存庫沒有模型卡。",
+        "truncated": "模型卡更長，其餘部分在 Hugging Face 上。"
       },
-      "retry": null,
+      "retry": "重試",
       "note": {
-        "projector": null,
-        "drafters": null,
-        "partsAndExtras": null,
-        "parts": null
+        "projector": "一個視覺投影器",
+        "drafters": "{count, plural, other {# 個推測草稿檔案}}",
+        "partsAndExtras": "只下載 {quant} 的檔案，加上 {extras}（共 {size}），不下載整個儲存庫。",
+        "parts": "只下載 {quant} 的檔案（{size}），不下載整個儲存庫。"
       },
-      "pickSize": null,
+      "pickSize": "選擇大小",
       "column": {
-        "quant": null,
-        "fileSize": null,
-        "memory": null,
-        "fit": null,
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "updated": null
+        "quant": "量化",
+        "fileSize": "檔案大小",
+        "memory": "所需記憶體",
+        "fit": "在此電腦上",
+        "best": "最適合此電腦的大小",
+        "downloads": "下載次數",
+        "likes": "按讚",
+        "updated": "更新時間"
       },
-      "onDisk": null,
-      "noDetails": null,
+      "onDisk": "在磁碟上",
+      "noDetails": "暫無詳細資料。",
       "detail": {
-        "base": null,
-        "license": null,
-        "architecture": null,
-        "parameters": null,
-        "context": null,
-        "task": null,
-        "downloads": null,
-        "likes": null,
-        "created": null,
-        "updated": null,
-        "tags": null
+        "base": "基礎模型",
+        "license": "授權",
+        "architecture": "架構",
+        "parameters": "參數量",
+        "context": "上下文長度",
+        "task": "任務",
+        "downloads": "下載次數（近 30 天）",
+        "likes": "按讚",
+        "created": "建立時間",
+        "updated": "更新時間",
+        "tags": "標籤"
       },
-      "noFiles": null,
-      "inDownload": null,
-      "loadingSizes": null,
-      "usableMark": null,
-      "quantOnDisk": null,
-      "downloadingQuant": null,
-      "resumeQuant": null,
-      "downloadQuant": null,
-      "wholeRepo": null,
-      "noSizes": null,
-      "downloadWhole": null,
+      "noFiles": "檔案清單暫時無法取得。",
+      "inDownload": "包含在下載中",
+      "loadingSizes": "正在讀取儲存庫的檔案...",
+      "usableMark": "標記處是此機器能分給模型的 {usable} GB",
+      "quantOnDisk": "{quant} 已在磁碟上",
+      "downloadingQuant": "正在下載 {quant}...",
+      "resumeQuant": "繼續 {quant}",
+      "downloadQuant": "下載 {quant} · {size}",
+      "wholeRepo": "整體下載",
+      "noSizes": "此儲存庫中沒有可單獨下載的大小。請查看檔案，或在 Hugging Face 上開啟。",
+      "downloadWhole": "下載 · {size}",
       "tab": {
-        "card": null,
-        "files": null,
-        "details": null
+        "card": "模型卡",
+        "files": "檔案",
+        "details": "詳細資料"
       },
-      "seeFiles": null,
-      "sizeCount": null,
-      "gated": null,
+      "seeFiles": "查看檔案",
+      "sizeCount": "{count, plural, other {# 種大小}}",
+      "gated": "受限",
       "kind": {
-        "quantized": null,
-        "uncensored": null,
-        "finetune": null,
-        "original": null,
-        "adapter": null
+        "quantized": "已量化",
+        "uncensored": "無審查",
+        "finetune": "微調",
+        "original": "原版",
+        "adapter": "Adapter 與草稿"
       },
-      "source": null,
-      "downloadQuantAria": null,
+      "source": "Hugging Face",
+      "downloadQuantAria": "下載 {quant}",
       "load": {
-        "failed": null,
-        "context": null,
-        "hint": null,
-        "notRunnable": null,
-        "loading": null,
-        "action": null,
-        "done": null
+        "failed": "載入失敗。",
+        "context": "上下文 {count}",
+        "hint": "引擎會取得所需檔案並載入，大小由它自己選擇。",
+        "notRunnable": "此儲存庫無法在這台機器上直接執行。",
+        "loading": "正在載入...",
+        "action": "不先下載，直接載入",
+        "done": "已載入 {label}。"
       },
       "sort": {
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "trending": null,
-        "updated": null,
-        "newest": null,
-        "smallest": null
+        "best": "最佳符合",
+        "downloads": "下載最多",
+        "likes": "按讚最多",
+        "trending": "熱門",
+        "updated": "最近更新",
+        "newest": "最新",
+        "smallest": "放得下的最小者"
       },
       "filter": {
-        "kind": null,
-        "runs": null,
-        "anyHardware": null,
-        "runsHere": null
+        "kind": "類型",
+        "runs": "硬體",
+        "anyHardware": "任意",
+        "runsHere": "可在此電腦執行"
       },
       "section": {
-        "local": null,
-        "hub": null
+        "local": "在此電腦與目錄中",
+        "hub": "Hugging Face"
       },
-      "searching": null,
-      "catalogueOnly": null,
-      "repoCount": null,
-      "localStill": null,
-      "nothingLeft": null,
-      "nothing": null,
-      "more": null
+      "searching": "正在搜尋...",
+      "catalogueOnly": "開啟功能、後端或加速篩選時會隱藏：Hugging Face 不會說明哪些儲存庫具備這些。",
+      "repoCount": "{count, plural, other {# 個儲存庫}}",
+      "localStill": "已安裝與目錄中的模型仍列在上方。",
+      "nothingLeft": "沒有其他 Hugging Face 結果通過目前的篩選。",
+      "nothing": "Hugging Face 上沒有符合此搜尋的語言模型。",
+      "more": "顯示更多 Hugging Face 結果"
     }
   }
 }

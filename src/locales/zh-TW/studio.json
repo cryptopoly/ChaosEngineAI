@@ -580,7 +580,7 @@
       "takesHint": "每個版本使用各自的種子；多於一個時，同步評分會保留最佳版本，其餘留在影片圖庫中。演唱人聲預設 3 個版本，語音預設 1 個。",
       "length": "此片段為 {seconds} 秒；嘴型同步需要 {min} 至 {max} 秒。請調整片段長度。",
       "needsStill": "嘴型同步需要從起始影像開始：請在上方新增一張。",
-      "estimate": null,
+      "estimate": "{seconds} 秒片段的 {takes, plural, other {# 個版本}}約需 {value} {unit}。",
       "score": {
         "installed": "已安裝同步評分：將保留 {takes} 個版本中最好的一個。",
         "missing": "版本未評分：未安裝同步評分，因此全部 {takes} 個版本都保留在影片圖庫中，並使用第 1 個版本。",
@@ -821,12 +821,12 @@
         "granite-speech-5_0-2b": "支援六種語言,以英文為主;可自動辨識語言。",
         "nemotron-3_5-transcribe-30b": "最大的模型,支援 40 種語言;適合約 80 GB 記憶體的 GPU。",
         "fluid-speech-pro": "由 FluidVoice 進一步訓練的 Parakeet TDT v3：速度極快，支援 25 種歐洲語言，可自動判斷語言。",
-        "cohere-transcribe-2_0": null,
-        "cohere-transcribe-2_0-nano": null
+        "cohere-transcribe-2_0": "14 種語言，非常準確且快速；使用語言設定或自動辨識，並為每個詞單獨標註時間。",
+        "cohere-transcribe-2_0-nano": "Cohere 的小型模型：不到 1 GB，14 種語言，非常快，並為每個詞單獨標註時間。"
       },
       "sttFit": "可用 · {gb} GB GPU 記憶體",
       "sttFitAbout": "可用 · 約 {gb} GB GPU 記憶體(估計值)",
-      "sttFitMeasured": null,
+      "sttFitMeasured": "實測，另加約 1 GB 的餘裕。",
       "sttFitEstimate": "依權重大小推估;未在此處實測。",
       "sttDownloading": "{percent}% · {done} / {total} GB",
       "sttDownloadingName": "正在下載 {name}",
@@ -1231,7 +1231,7 @@
       "chip": "{peak} GB,每 10 秒 {seconds} 秒",
       "unmeasuredChip": "{gb} GB,尚未測量",
       "kokoroDetail": "屬於語音執行階段的一部分,小於 1 GB",
-      "detail": null,
+      "detail": "記憶體 {peak} GB，每 10 秒語音約 {seconds} 秒",
       "unmeasuredDetail": "速度與記憶體尚未測量",
       "download": "下載 {gb} GB"
     },
@@ -1450,9 +1450,9 @@
     "title": "為本機推薦",
     "measured": "實測",
     "estimated": "估算",
-    "measuredTitle": null,
+    "measuredTitle": "在相近硬體上計時。",
     "estimatedTitle": "來自模型卡片、上游文件或類似的機器，並未在此硬體上實測。",
-    "measuredOn": null,
+    "measuredOn": "在相近硬體上計時",
     "applyAll": "套用建議設定",
     "allApplied": "全部已採用",
     "inUse": "使用中",
@@ -1490,43 +1490,43 @@
     "endHint": "影片片段在這張影像上結束。單獨使用時，提示詞會朝這張影像演變。"
   },
   "advice": {
-    "betterTight": null,
-    "wordsOnly": null,
-    "takesLook": null,
-    "takesRedraw": null,
-    "startsFromPicture": null,
-    "startsAndEnds": null,
-    "recommended": null,
-    "faster": null,
-    "recommendedOption": null,
-    "fasterOption": null,
-    "tight": null,
-    "licenceNo": null,
-    "licenceLimited": null,
-    "notInstalled": null,
-    "get": null,
-    "getSized": null,
-    "switchTo": null,
-    "removePictures": null,
-    "wordsOnlyTitle": null,
-    "castTitle": null,
-    "wordsOnlyPicture": null,
-    "wordsOnlyStart": null,
-    "wordsOnlyShot": null,
-    "installedOther": null,
-    "wordsOnlyFilm": null,
-    "filmTitle": null,
-    "shotTitle": null,
-    "wordsOnlyCast": null,
-    "recommendedIs": null,
-    "noneRuns": null,
-    "automaticClips": null,
-    "automaticPictures": null,
-    "forPictures": null,
-    "gated": null,
-    "extraLeftOut": null,
-    "endLeftOut": null,
-    "removeEndPicture": null
+    "betterTight": "更好，但這裡偏緊：{model}。",
+    "wordsOnly": "僅文字：無法使用您的圖片",
+    "takesLook": "接收圖片：維持角色外觀（最多 {max} 張）",
+    "takesRedraw": "接收一張圖片並重繪：不會把角色帶入新場景",
+    "startsFromPicture": "從圖片開始",
+    "startsAndEnds": "從圖片開始，也可以以圖片結束",
+    "recommended": "推薦",
+    "faster": "更快",
+    "recommendedOption": "{name}（推薦）",
+    "fasterOption": "{name}（更快）",
+    "tight": "在這台電腦上偏緊：請先關閉其他應用程式。",
+    "licenceNo": "{licence}：不可商用。",
+    "licenceLimited": "{licence}：限制商用。",
+    "notInstalled": "{model}，未安裝。{reason}",
+    "get": "取得 {model}",
+    "getSized": "取得 {model}（{size}）",
+    "switchTo": "切換到 {model}",
+    "removePictures": "移除圖片",
+    "wordsOnlyTitle": "{model} 無法使用您的圖片",
+    "castTitle": "{model} 無法維持您的角色外觀",
+    "wordsOnlyPicture": "它只依據文字運作，因此您加入的圖片會被忽略。",
+    "wordsOnlyStart": "它只依據文字產生片段，因此您的起始圖片會被忽略。",
+    "wordsOnlyShot": "它只依據文字產生片段，因此鏡頭的片段無法從它的圖片開始。",
+    "installedOther": "{model}。{reason}",
+    "wordsOnlyFilm": "它只依據文字產生圖片，因此角色在每個鏡頭中可能看起來不同。",
+    "filmTitle": "{model} 無法維持角色外觀",
+    "shotTitle": "{model} 無法讓片段從圖片開始",
+    "wordsOnlyCast": "它只依據文字運作，因此您的角色圖片會被忽略，每個角色只用文字描述。",
+    "recommendedIs": "推薦：{model}。{reason}",
+    "noneRuns": "沒有能使用圖片且適合這台電腦的模型。",
+    "automaticClips": "「自動」會使用已安裝的、能讓片段從圖片開始的最佳模型。",
+    "automaticPictures": "「自動」會使用已安裝的、能維持角色外觀的最佳模型；都沒有安裝時使用最快的。",
+    "forPictures": "要使用您的圖片，請選擇 {model}。",
+    "gated": "下載前，請先在 Hugging Face 接受其條款。",
+    "extraLeftOut": "{max, plural, other {只使用前 # 張圖片：此模型最多接收這麼多。}}",
+    "endLeftOut": "{model} 無法讓片段以圖片結束，因此您的結束圖片會被忽略。",
+    "removeEndPicture": "移除結束圖片"
   },
   "sizePresets": {
     "aspect": "長寬比",
@@ -1537,11 +1537,11 @@
     "current": "目前尺寸：{width} x {height}（{megapixels} MP）"
   },
   "shapeUse": {
-    "wide": null,
-    "stories": null,
-    "post": null,
-    "postTaller": null,
-    "square": null
+    "wide": "寬螢幕",
+    "stories": "限時動態與短影片",
+    "post": "直式貼文",
+    "postTaller": "更高的直式貼文",
+    "square": "方形貼文"
   },
   "estimate": {
     "time": "約 {time}",
@@ -1557,7 +1557,7 @@
     "queueRunning": "{what} 正在執行，還剩約 {time}。你的工作在它之後開始。",
     "queuePosition": "正在等待另一項工作完成（第 {position} 位）",
     "dangerAck": "仍然執行。我接受後端可能當機。",
-    "chatUnloads": null,
+    "chatUnloads": "轉譯期間會卸載對話模型，轉譯完成後再重新載入。",
     "duration": {
       "seconds": "{n} 秒",
       "minutes": "{n} 分鐘",
@@ -1762,7 +1762,7 @@
       "textEncoder": "缺少文字編碼器",
       "soundsPack": "未安裝音效包",
       "musicPack": "未安裝音樂包",
-      "aceMusicPack": null
+      "aceMusicPack": "未安裝 ACE Music 套件"
     },
     "studioMode": {
       "label": "音樂或音效",
@@ -1817,7 +1817,7 @@
       "done": "完成,載入中…"
     },
     "modelPicker": "音樂模型",
-    "aceMusicPackMissing": null
+    "aceMusicPackMissing": "尚未安裝 ACE Music 套件。請在音樂模型中安裝（約 {size} GB）。"
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -1852,7 +1852,7 @@
       "noVoice": "無",
       "modelTimed": "{name} · 每張靜態圖約 {time}",
       "automaticFast": "自動:最快({name})",
-      "automaticLook": null,
+      "automaticLook": "自動：維持角色外觀（{name}）",
       "automaticQuality": "自動:最佳品質({name})",
       "stillTime": "{name}:{width} x {height} 下每張靜態圖約 {time}",
       "finalImageModel": "最終輸出圖像模型",
@@ -2034,7 +2034,7 @@
     },
     "preview": {
       "emptyHint": "新增鏡頭即可播放影片。",
-      "buttonHint": null,
+      "buttonHint": "依序播放目前的版本，並帶上影片的聲音，不轉譯任何內容。",
       "button": "播放影片",
       "shotTitled": "鏡頭 {n} · {title}",
       "shot": "鏡頭 {n}",
@@ -2065,7 +2065,7 @@
     },
     "captions": {
       "toggle": "顯示字幕(C)",
-      "none": null,
+      "none": "還沒有字幕。請在聲音頁籤的語音軌產生。",
       "short": "CC"
     },
     "compare": {
@@ -2190,7 +2190,7 @@
         "pickLabel": "要載入的對話模型",
         "using": "使用 {name} 進行規劃",
         "vision": "· 會讀取您的圖片",
-        "leadHas": null
+        "leadHas": "負責人正在使用對話模型。負責人完成後，它會再次空出。"
       },
       "motion": "動態",
       "pictures": {
@@ -2241,9 +2241,9 @@
       "seconds": "{n} 秒",
       "send": "傳送",
       "shots": {
-        "empty": null,
+        "empty": "還沒有鏡頭。請寫一份簡介並提議鏡頭，或在草稿頁籤逐一新增。",
         "title": "鏡頭",
-        "toBoard": null
+        "toBoard": "在草稿中製作"
       },
       "tab": "規劃",
       "suggest": {
@@ -2254,7 +2254,7 @@
         "shotsRange": "{low} 至 {high} 個鏡頭",
         "title": "依長度的經驗法則:每個鏡頭 4 至 5 秒。模型的選擇可能不同。",
         "useLength": "使用 {length}",
-        "overCap": null
+        "overCap": "「提議」最多寫 {max} 個鏡頭；其餘請在草稿頁籤新增。"
       },
       "direct": {
         "shotTitled": "鏡頭 {n}({title})"
@@ -2290,7 +2290,7 @@
       "modeWordsChosen": "風格會依角色中的設定,以文字形式加入每個提示詞。",
       "noLogo": "無",
       "noPalette": "新增一張圖片即可讀取其顏色。",
-      "none": null,
+      "none": "還沒有風格。請新增一個，或把風格圖片拖到鏡頭頁籤。",
       "paletteLabel": "從圖片讀取的顏色",
       "pictureAlt": "{name},第 {n} 張圖片",
       "position": {
@@ -2365,9 +2365,9 @@
       "kindCharacter": "角色",
       "kindPlace": "場景",
       "kindStyle": "風格",
-      "lockedShot": null,
+      "lockedShot": "此鏡頭已鎖定。請在草稿頁籤解鎖後再修改。",
       "noPrompt": "尚無畫面提示詞。",
-      "noSong": null,
+      "noSong": "在鏡頭頁籤附加一首歌，即可在底部看到它的段落。",
       "openCast": "在角色中編輯",
       "orderAll": "排序所有鏡頭",
       "orderThese": "排序這 {n} 張",
@@ -2428,8 +2428,8 @@
       "sectionName": "段落 {label},{from} 至 {to}",
       "summary": "{title}:{time}{bpm, select, none {} other {、{bpm} BPM}},{n, plural, one {# 個段落} other {# 個段落}}",
       "timeLyrics": "為歌詞計時",
-      "timedSections": null,
-      "timedSpeech": null,
+      "timedSections": "依段落計時。這些歌詞是聲音頁籤中歌曲片段的字幕；復原可移除它們。",
+      "timedSpeech": "依聽感計時。這些歌詞是聲音頁籤中歌曲片段的字幕；復原可移除它們。",
       "timing": "計時",
       "timingAuto": "自動",
       "timingSections": "依段落",
@@ -2579,15 +2579,15 @@
       "stale": "{n} 個已過期",
       "metaFormat": "{shots, plural, one {# 個鏡頭} other {# 個鏡頭}} · {seconds} 秒 · {format}",
       "zeroShotsFormat": "0 個鏡頭 · {format}",
-      "variantOf": null,
-      "variant": null,
+      "variantOf": "{name} 的變體",
+      "variant": "變體",
       "status": {
-        "exported": null,
-        "byHand": null,
-        "working": null,
-        "needsYou": null,
-        "paused": null,
-        "ready": null
+        "exported": "已匯出",
+        "byHand": "手動",
+        "working": "負責人工作中",
+        "needsYou": "需要您處理",
+        "paused": "負責人已暫停",
+        "ready": "可以開始"
       }
     },
     "deleteBody": "{name} 以及其資料夾中的所有版本、靜態圖和聲音都將被刪除。此操作無法復原。",
@@ -2640,7 +2640,7 @@
     },
     "openNamed": "開啟 {name}",
     "moreActionsFor": "{name} 的更多操作",
-    "editOwn": null
+    "editOwn": "編輯我自己的檔案"
   },
   "storyboard": {
     "cancel": "取消",
@@ -2734,14 +2734,14 @@
       "upscaleSame": "影片已達此尺寸或更大,因此不會放大。",
       "more": "更多",
       "whyBusy": "轉譯正在進行中。待其結束或您取消後,匯出即會開始。",
-      "whyEmpty": null,
+      "whyEmpty": "暫時沒有可匯出的內容：沒有鏡頭有片段。請在草稿頁籤製作片段。",
       "methodSharp": "更銳利（AI，需要放大附加元件）",
       "methodStandard": "標準拉伸",
       "method": "放大方式",
       "methodNeedsAddon": "放大附加元件尚未安裝，因此選擇此項時無法開始匯出。請安裝它，或改選「標準拉伸」。",
       "methodOpenUpscale": "開啟「放大」頁籤",
       "anyway": "仍然匯出",
-      "whyLead": null
+      "whyLead": "負責人完成前，無法匯出。"
     },
     "importAudio": "匯入音訊",
     "importAudioPath": "音訊檔案路徑",
@@ -2805,9 +2805,9 @@
       "zoomOut": "縮小",
       "loadingCut": "正在載入版本以播放影片…"
     },
-    "emptyShots": null,
-    "openInStoryboard": null,
-    "openStoryboard": null,
+    "emptyShots": "暫時沒有可混音的內容。請先在草稿頁籤製作鏡頭。",
+    "openInStoryboard": "在草稿中開啟",
+    "openStoryboard": "開啟草稿",
     "source": {
       "label": "播放來源",
       "cut": "粗剪預覽",
@@ -2978,9 +2978,9 @@
     },
     "aceMusic": {
       "pack": {
-        "title": null,
-        "failedTitle": null,
-        "body": null
+        "title": "安裝 ACE Music 套件",
+        "failedTitle": "無法安裝 ACE Music 套件。",
+        "body": "ACE Music 在自己的套件中執行。約 {size} GB，只安裝一次。"
       }
     }
   },
@@ -3059,7 +3059,7 @@
   "exportTab": {
     "bundleBody": "一個 .chaosfilm 檔案,包含鏡頭、版本、角色圖片與聲音,可用於備份專案或在另一台電腦上開啟。",
     "bundleTitle": "專案封裝檔",
-    "openStoryboard": null,
+    "openStoryboard": "在草稿中開啟",
     "line": {
       "cloned": "使用了複製的聲音，因此一律寫入 AI 標記。",
       "noCaptions": "沒有字幕。",
@@ -3074,7 +3074,7 @@
       "loudnessOff": "聲音保持混音原樣（無響度目標）。",
       "upscale": "最後放大到 {size}：像素更多，細節不會增加。"
     },
-    "openMixer": null,
+    "openMixer": "開啟聲音",
     "extrasTitle": "字幕與其他",
     "extrasAiOn": "含 AI 標籤",
     "extrasAiOff": "無 AI 標籤",
@@ -3086,7 +3086,7 @@
   "overview": {
     "cast": "{n, plural, =0 {沒有角色} other {角色 # 個}}",
     "noSound": "還沒有聲音",
-    "defaultsTitle": null,
+    "defaultsTitle": "影片設定",
     "sheet": "鏡頭",
     "sound": "{n, plural, one {# 個音效片段} other {# 個音效片段}}",
     "staleBadge": "已過時",
@@ -3101,8 +3101,8 @@
       "preview": "本次已算出預覽",
       "title": "最近活動"
     },
-    "goToShotLabel": null,
-    "goToShot": null
+    "goToShotLabel": "前往鏡頭 {n}",
+    "goToShot": "前往鏡頭"
   },
   "picker": {
     "adding": "正在加入圖片…",
@@ -3155,12 +3155,12 @@
       "mixer": "混音器",
       "overview": "總覽",
       "storyboard": "分鏡",
-      "editor": null
+      "editor": "編輯器"
     },
     "tabsLabel": "專案",
     "settings": {
-      "models": null,
-      "openAll": null
+      "models": "{format} · 影像模型 {imageModel} · 影片模型 {videoModel} · 語音 {voice}",
+      "openAll": "變更尺寸、形狀、模型與語音"
     }
   },
   "templates": {
@@ -3247,10 +3247,10 @@
     "sample": "範例影片",
     "musicVideoMeta": "從歌曲開始",
     "musicVideoNote": "開啟後進入「歌曲」階段：先新增歌曲，再把它剪成鏡頭。格式 {aspect}、{resolution}、{fps} fps；可在下方變更。",
-    "editorMeta": null,
-    "editorNote": null,
-    "musicVideo": null,
-    "editor": null
+    "editorMeta": "您自己的影片、圖片與音樂",
+    "editorNote": "在編輯器中開啟：加入您自己的影片、圖片與音樂，剪輯後匯出 MP4。不會產生任何內容。格式 {aspect}、{resolution}、{fps} fps；可在下方變更。",
+    "musicVideo": "音樂影片",
+    "editor": "編輯我自己的檔案"
   },
   "voicePicker": {
     "automatic": "無聲音（自動）",
@@ -3360,8 +3360,8 @@
     "quality": {
       "notInstalled": "尚未下載",
       "downloadMissing": "下載缺少的模型",
-      "downloadOptional": null,
-      "needsMflux": null,
+      "downloadOptional": "下載 {label}（{size} GB）",
+      "needsMflux": "{label} 透過影像工具執行。請先在「設定」中安裝 mflux，再在這裡下載。",
       "notOffered": "{label} 無法使用：它所需的顯示記憶體超出了此電腦的容量。"
     },
     "size": {
@@ -3458,9 +3458,9 @@
     },
     "chooseFirst": "請先選擇一部影片。",
     "folder": {
-      "label": null,
-      "change": null,
-      "reset": null
+      "label": "儲存到 {path}",
+      "change": "變更資料夾…",
+      "reset": "使用預設"
     }
   },
   "guide": {
@@ -3479,7 +3479,7 @@
       "current": "目前",
       "attention": "需要看一下",
       "progress": "進行中",
-      "skipped": null,
+      "skipped": "選用",
       "todo": "待辦"
     },
     "action": {
@@ -3487,7 +3487,7 @@
       "openCast": "開啟角色",
       "cutPlan": "把歌曲剪成鏡頭",
       "planShots": "規劃鏡頭",
-      "openStoryboard": null,
+      "openStoryboard": "開啟草稿",
       "watchBatch": "查看進度",
       "resumeBatch": "繼續",
       "retryFailed": "重新製作它們",
@@ -3500,10 +3500,10 @@
       "assignVocals": "為每個鏡頭配上人聲",
       "makeLipsync": "製作嘴型同步片段",
       "openCoverage": "查看哪些鏡頭在唱",
-      "openMixer": null,
+      "openMixer": "開啟聲音",
       "openCheck": "匯出前檢查",
       "export": "開啟匯出",
-      "noShots": null
+      "noShots": "暫時沒有要製作的鏡頭。"
     },
     "label": "影片的各個階段"
   },
@@ -3518,7 +3518,7 @@
     "stopsVideoTools": "尚未安裝影片工具：請在下方安裝，之後即可匯出。",
     "worthFixingNone": "沒有需要修正的。",
     "fix": {
-      "plan": null,
+      "plan": "開啟鏡頭",
       "song": "開啟歌曲步驟",
       "cast": "開啟角色",
       "shot": "開啟鏡頭 {n}"
@@ -3527,333 +3527,333 @@
   },
   "editor": {
     "clip": {
-      "label": null,
-      "pictureSeconds": null,
-      "start": null,
-      "end": null,
-      "splitHint": null,
-      "split": null,
-      "comesIn": null,
-      "cut": null,
-      "crossfade": null,
-      "fadeSeconds": null,
-      "sound": null,
-      "soundLabel": null,
-      "remove": null,
-      "safe": null
+      "label": "所選片段",
+      "pictureSeconds": "畫面停留秒數",
+      "start": "開始於（秒）",
+      "end": "結束於（秒）",
+      "splitHint": "把播放頭移到此片段內，即可在那裡分割。",
+      "split": "在播放頭處分割",
+      "comesIn": "進入方式",
+      "cut": "直接切換",
+      "crossfade": "交叉淡化",
+      "fadeSeconds": "交叉淡化（秒）",
+      "sound": "片段自帶聲音：{percent}%",
+      "soundLabel": "片段自帶聲音",
+      "remove": "從影片中移除",
+      "safe": "您自己的檔案不會被更動。復原可找回移除的片段。"
     },
     "strip": {
-      "label": null,
-      "select": null,
-      "earlier": null,
-      "later": null
+      "label": "依序排列的片段",
+      "select": "選取 {name}",
+      "earlier": "把 {name} 前移",
+      "later": "把 {name} 後移"
     },
-    "addMore": null,
-    "add": null,
-    "uploading": null,
-    "adding": null,
-    "refused": null,
+    "addMore": "新增檔案",
+    "add": "新增影片、圖片與音樂",
+    "uploading": "正在傳送檔案：{done} / {total}",
+    "adding": "正在加入您的檔案…",
+    "refused": "已排除（不是影片、圖片或聲音檔案）：{names}",
     "empty": {
-      "title": null,
-      "body": null,
-      "drop": null
+      "title": "用您自己的檔案製作影片",
+      "body": "一次加入您的影片、圖片與一首歌。它們依您選擇的順序排列；然後可以剪輯、調整順序並匯出 MP4。",
+      "drop": "或把檔案拖到這裡。"
     },
-    "preparing": null,
-    "playhead": null,
-    "copies": null,
-    "selectHint": null,
-    "noClips": null,
+    "preparing": "正在製作輕量預覽副本…",
+    "playhead": "播放頭",
+    "copies": "{n, plural, other {正在為 # 個大片段製作輕量預覽副本，讓它們播放更流暢。匯出會使用原始檔案。}}",
+    "selectHint": "點選下方的片段，即可剪輯、分割或變更它的進入方式。",
+    "noClips": "加入影片或圖片，開始製作影片。",
     "music": {
-      "title": null,
-      "none": null,
-      "label": null,
-      "noFade": null,
-      "seconds": null,
-      "volume": null,
-      "volumeLabel": null,
-      "fadeIn": null,
-      "fadeOut": null,
-      "loop": null,
-      "remove": null
+      "title": "音樂",
+      "none": "還沒有音樂。請用「新增檔案」加入 MP3、WAV、M4A 或其他聲音檔案。",
+      "label": "音樂",
+      "noFade": "無",
+      "seconds": "{n} 秒",
+      "volume": "音量：{percent}%",
+      "volumeLabel": "音樂音量",
+      "fadeIn": "淡入",
+      "fadeOut": "淡出",
+      "loop": "重複以填滿影片",
+      "remove": "移除 {name}"
     },
-    "moreSound": null,
+    "moreSound": "更多聲音控制在聲音頁籤",
     "finish": {
-      "wide": null,
-      "tall": null,
-      "square": null,
-      "post": null,
-      "postTaller": null,
-      "label": null,
-      "shape": null,
-      "export": null,
-      "exporting": null,
-      "failed": null,
-      "done": null,
-      "show": null
+      "wide": "寬螢幕 16:9",
+      "tall": "直式 9:16（手機）",
+      "square": "方形 1:1",
+      "post": "直式貼文 4:5",
+      "postTaller": "更高的貼文 3:4",
+      "label": "完成",
+      "shape": "形狀",
+      "export": "匯出 MP4",
+      "exporting": "正在匯出您的影片…",
+      "failed": "匯出未完成。",
+      "done": "已匯出 {name}",
+      "show": "顯示檔案"
     },
     "variant": {
-      "save": null,
-      "name": null,
-      "saving": null,
-      "hint": null
+      "save": "另存為變體",
+      "name": "變體名稱",
+      "saving": "正在儲存…",
+      "hint": "這部影片的副本，用來嘗試另一種剪法。它使用相同的檔案，因此不占額外空間。"
     }
   },
   "imageUpscale": {
-    "action": null,
-    "actionFile": null,
-    "title": null,
-    "intro": null,
-    "source": null,
-    "size": null,
-    "tooLarge": null,
-    "result": null,
-    "needsModel": null,
-    "pause": null,
-    "resume": null,
-    "download": null,
-    "close": null,
-    "start": null,
-    "running": null,
-    "phaseTiles": null,
-    "cancelled": null,
-    "failed": null,
-    "cancelledBody": null,
-    "cancel": null,
-    "madeFrom": null
+    "action": "放大…",
+    "actionFile": "放大影像…",
+    "title": "放大影像",
+    "intro": "產生更大、更清晰的副本，並儲存到圖庫。原圖維持不變。",
+    "source": "影像",
+    "size": "大小",
+    "tooLarge": "{width} x {height} 太大。上限是 {limit} 百萬像素，每邊 {side} 像素。請選擇較小的大小或影像。",
+    "result": "結果將是 {width} x {height} 像素。",
+    "needsModel": "放大使用 {name}，這是一個獨立的模型。只需下載一次（{size} GB）。",
+    "pause": "暫停",
+    "resume": "繼續下載",
+    "download": "下載",
+    "close": "關閉",
+    "start": "放大",
+    "running": "正在放大影像",
+    "phaseTiles": "正在逐塊放大",
+    "cancelled": "放大已取消",
+    "failed": "放大失敗",
+    "cancelledBody": "您取消了這次放大。沒有儲存影像。",
+    "cancel": "取消放大",
+    "madeFrom": "{width} x {height} 的 {scale} 倍"
   },
   "viewer": {
-    "open": null,
-    "openShot": null,
-    "openPicture": null,
-    "previous": null,
-    "next": null,
-    "place": null
+    "open": "放大檢視",
+    "openShot": "放大檢視鏡頭 {n}",
+    "openPicture": "放大檢視圖片 {n}",
+    "previous": "上一個",
+    "next": "下一個",
+    "place": "第 {n} 個，共 {count} 個"
   },
   "startFilm": {
-    "title": null,
-    "placeholder": null,
-    "hint": null,
-    "noChatModel": null,
-    "start": null,
-    "failed": null,
-    "byHand": null,
-    "blank": null,
-    "musicVideo": null,
-    "betaNote": null,
+    "title": "您想製作什麼影片？",
+    "placeholder": "一部木偶奇幻電影的一分鐘預告片。一個在每個鏡頭中外觀相同的主角。緊張的配樂。結尾有片名。1080p。",
+    "hint": "專案負責人（這台電腦上的對話模型）會和您一起規劃。在您核准前不會轉譯任何內容。",
+    "noChatModel": "尚未安裝對話模型。您仍可開始：下一個畫面會告訴您要下載什麼。",
+    "start": "開始",
+    "failed": "無法開始專案。",
+    "byHand": "或手動開始：",
+    "blank": "空白或範本",
+    "musicVideo": "音樂影片",
+    "betaNote": "beta：專案負責人是新功能。它可能卡住；您的影片一律會儲存，每個頁籤也都能手動使用。",
     "read": {
-      "noLength": null,
-      "minutes": null,
-      "seconds": null,
-      "label": null,
-      "name": null
+      "noLength": "未說明長度",
+      "minutes": "約 {n} 分鐘",
+      "seconds": "約 {n} 秒",
+      "label": "從您的文字中讀到：",
+      "name": "名為 {name}"
     },
     "why": {
-      "offline": null,
-      "short": null
+      "offline": "應用程式的引擎回應前，無法開始。",
+      "short": "請再多寫幾個字再開始。"
     }
   },
   "lead": {
     "card": {
-      "idle": null,
-      "open": null,
-      "ask": null,
-      "startFirst": null,
-      "restingKept": null
+      "idle": "負責人閒置中。",
+      "open": "開啟對話",
+      "ask": "詢問負責人",
+      "startFirst": "請先在總覽中啟動負責人",
+      "restingKept": "負責人會在轉譯完成後讀取這些內容"
     },
-    "title": null,
+    "title": "專案負責人",
     "reply": {
-      "send": null,
-      "label": null,
-      "resting": null,
-      "answer": null,
-      "change": null,
-      "placeholder": null,
-      "pauses": null,
-      "sendShort": null
+      "send": "傳送給負責人",
+      "label": "給負責人的訊息",
+      "resting": "轉譯期間負責人在休息。它回來後會讀取您的訊息。",
+      "answer": "回答負責人…",
+      "change": "要求變更…",
+      "placeholder": "告訴負責人要做什麼或變更什麼…",
+      "pauses": "傳送訊息會讓負責人在這一步之後暫停。按「繼續」可把影片交還給它。",
+      "sendShort": "傳送"
     },
     "thread": {
-      "needsYou": null,
-      "steps": null,
-      "you": null
+      "needsYou": "負責人需要您",
+      "steps": "{n, plural, other {# 步}} · 詳細資料",
+      "you": "您"
     },
     "shots": {
-      "writing": null,
-      "intro": null,
-      "without": null
+      "writing": "正在寫鏡頭… {seconds} 秒",
+      "intro": "這是依據您的簡介列出的鏡頭清單。負責人會依這些鏡頭工作。",
+      "without": "不用鏡頭清單，直接開始"
     },
-    "idle": null,
+    "idle": "負責人閒置中。您隨時可以啟動它；它會從影片目前的狀態接著做。",
     "notes": {
-      "title": null,
-      "noMusic": null,
-      "castWords": null,
-      "tries": null,
-      "failed": null
+      "title": "備註",
+      "noMusic": "影片沒有音樂：這台電腦上暫時沒有能製作音樂的內容。請在音樂中取得音樂模型與它的套件，然後請負責人加入音樂。",
+      "castWords": "{n, plural, other {# 張圖片}}是在沒有角色圖片的情況下製作的：影像模型無法使用角色圖片。",
+      "tries": "鏡頭 {shot} 嘗試了 {tries} 次。",
+      "failed": "{n, plural, other {鏡頭 {list} 失敗}}，仍需查看。"
     },
     "paused": {
-      "restart": null,
-      "fresh": null,
-      "hoursLabel": null,
-      "keepsAuto": null,
-      "keepsManual": null
+      "restart": "負責人工作時應用程式被關閉了。到目前為止製作的內容都已儲存。",
+      "fresh": "開新的負責人對話串",
+      "hoursLabel": "小時",
+      "keepsAuto": "它會自行繼續，最多 {hours, plural, other {# 小時}}。變更在頂端。",
+      "keepsManual": "它會像以前一樣先問您。變更在頂端。"
     },
     "ready": {
       "lead": {
-        "ok": null,
-        "anyway": null,
-        "noTools": null,
-        "notLoaded": null,
-        "none": null
+        "ok": "專案負責人：{model}。它可以使用工具。",
+        "anyway": "專案負責人：{model}。它不一定能使用工具，所以可能走不遠。",
+        "noTools": "{model} 不一定能使用工具。負責人需要能使用工具的對話模型。",
+        "notLoaded": "沒有載入對話模型。負責人是在這台電腦上執行的對話模型。",
+        "none": "沒有安裝對話模型。負責人是在這台電腦上執行的對話模型。"
       },
-      "context": null,
+      "context": "負責人用於對話的記憶空間較小（{tokens} 個 token）。較長的影片可能需要中途開新的對話串。",
       "pictures": {
-        "keeps": null,
-        "words": null,
-        "missing": null,
-        "gone": null
+        "keeps": "圖片：{model}。它能依角色圖片維持角色外觀。",
+        "words": "圖片：{model}。它無法使用角色圖片，因此角色只用文字描述，每個鏡頭中可能看起來不同。",
+        "missing": "沒有安裝影像模型。影片的圖片需要一個。",
+        "gone": "影片的影像模型（{model}）未安裝。"
       },
       "clips": {
-        "ok": null,
-        "tight": null,
-        "wontfit": null,
-        "missing": null,
-        "gone": null,
-        "words": null
+        "ok": "片段：{model}，{size}。",
+        "tight": "片段：在這台電腦上，{model} 的 {size} 偏緊，會很慢。",
+        "wontfit": "{model} 無法在這台電腦上製作 {size} 的片段。",
+        "missing": "沒有安裝影片模型。影片的片段需要一個。",
+        "gone": "影片的影片模型（{model}）未安裝。",
+        "words": "片段：{model} 只依據文字製作片段，因此片段無法從鏡頭的圖片開始。"
       },
       "music": {
-        "ok": null,
-        "missing": null
+        "ok": "音樂：{model}。",
+        "missing": "這台電腦上沒有可用的音樂模型，所以影片不會有音樂。"
       },
-      "rest": null,
+      "rest": "轉譯執行時負責人會休息，讓轉譯使用記憶體。",
       "fix": {
-        "loading": null,
-        "load": null,
-        "chatModels": null,
-        "anyway": null,
-        "imageModels": null,
-        "useSize": null,
-        "keepSize": null,
-        "musicModels": null,
-        "videoModels": null,
-        "lookLabel": null
+        "loading": "正在載入…",
+        "load": "載入 {model}",
+        "chatModels": "開啟對話模型",
+        "anyway": "仍然嘗試",
+        "imageModels": "開啟影像模型",
+        "useSize": "使用 {size}（放得下）",
+        "keepSize": "仍保持 {size}",
+        "musicModels": "開啟音樂模型",
+        "videoModels": "開啟影片模型",
+        "lookLabel": "選擇能維持外觀的模型"
       },
       "level": {
-        "stop": null,
-        "warn": null
+        "stop": "需要修正：",
+        "warn": "注意："
       }
     },
     "setup": {
-      "brief": null,
-      "noBrief": null,
-      "size": null,
-      "sizeNote": null,
-      "before": null,
-      "checking": null,
-      "fixFirst": null,
-      "again": null,
-      "start": null,
-      "byHand": null,
-      "checkingFirst": null,
-      "tell": null,
-      "briefPlaceholder": null,
-      "saveBrief": null,
-      "cancelBrief": null,
-      "editBrief": null
+      "brief": "您的簡介",
+      "noBrief": "沒有簡介時，負責人會從影片目前的狀態接著做：補上缺少的部分。",
+      "size": "影片尺寸",
+      "sizeNote": "「放得下」「偏緊」與「放不下」說明這台電腦能用影片的片段模型製作什麼。形狀、影格率與模型在影片設定中。",
+      "before": "開始之前",
+      "checking": "正在檢查模型…",
+      "fixFirst": "上面標記的項目修正前，無法開始。",
+      "again": "模型檢查期間，無法開始。",
+      "start": "再次啟動負責人",
+      "byHand": "啟動負責人",
+      "checkingFirst": "改為手動製作",
+      "tell": "告訴負責人這部影片是什麼",
+      "briefPlaceholder": "會發生什麼、有誰出場、看起來與聽起來如何、多長。",
+      "saveBrief": "儲存簡介",
+      "cancelBrief": "取消",
+      "editBrief": "編輯簡介"
     },
     "status": {
-      "setup": null,
-      "approval": null,
-      "renderingEta": null,
-      "rendering": null,
-      "renderingPlain": null,
-      "resting": null,
-      "thinking": null,
-      "question": null,
-      "finished": null,
-      "review": null,
-      "answer": null,
-      "carryOn": null,
-      "export": null,
-      "carrying": null,
-      "stop": null
+      "setup": "正在等您檢查設定。",
+      "approval": "{n, plural, other {需要您同意後製作 # 個內容。}}",
+      "renderingEta": "正在製作 {what} · 約剩 {minutes} 分鐘。",
+      "rendering": "正在製作 {what}。",
+      "renderingPlain": "正在轉譯。",
+      "resting": "負責人在休息。",
+      "thinking": "正在想下一步…",
+      "question": "有一個問題要問您。",
+      "finished": "影片已完成。",
+      "review": "檢視",
+      "answer": "回答",
+      "carryOn": "繼續",
+      "export": "匯出",
+      "carrying": "自行繼續 · 還剩 {hours} 小時 {minutes} 分鐘。",
+      "stop": "停止"
     },
-    "name": null,
+    "name": "負責人",
     "pause": {
       "short": {
-        "other": null,
-        "size": null,
-        "reload": null,
-        "full": null,
-        "stopped": null,
-        "message": null,
-        "restart": null,
-        "time": null,
-        "declined": null,
-        "unanswered": null,
-        "long": null,
-        "stuck": null,
-        "owner": null,
-        "stalled": null,
-        "failed": null,
-        "reloaded": null
+        "other": "已暫停。",
+        "size": "已暫停：{size} 放不下。",
+        "reload": "已暫停：對話模型沒有重新載入成功。",
+        "full": "已暫停：對話已滿。",
+        "stopped": "已暫停：您停止了它。",
+        "message": "已暫停，以讀取您的訊息。",
+        "restart": "已暫停：應用程式被關閉了。",
+        "time": "已暫停：您允許的時間用完了。",
+        "declined": "已暫停：您拒絕了計畫。",
+        "unanswered": "已暫停：有計畫沒有得到回答。",
+        "long": "已暫停：它已工作很長時間。",
+        "stuck": "已暫停：負責人卡住了。",
+        "owner": "已暫停：需要您來決定。",
+        "stalled": "已暫停：轉譯停止了。",
+        "failed": "已暫停：對話模型失敗了。",
+        "reloaded": "已暫停：對話模型已重新載入。"
       },
       "fix": {
-        "useSize": null,
-        "reload": null
+        "useSize": "使用 {size}",
+        "reload": "重新載入模型"
       },
-      "details": null,
+      "details": "詳細資料",
       "full": {
-        "size": null,
-        "sizePlain": null,
-        "reload": null,
-        "reloaded": null,
-        "full": null,
-        "stopped": null,
-        "message": null,
-        "time": null,
-        "declined": null,
-        "unanswered": null,
-        "long": null,
-        "stuck": null,
-        "owner": null,
-        "stalled": null,
-        "failed": null,
-        "other": null
+        "size": "{model} 無法在這台電腦上製作 {size} 的片段，所以負責人停止了。",
+        "sizePlain": "{size} 的片段在這台電腦上放不下，所以負責人停止了。",
+        "reload": "轉譯後無法重新載入對話模型。到目前為止製作的內容都已儲存。",
+        "reloaded": "對話模型已重新載入。負責人可以繼續。",
+        "full": "此對話已滿。影片已儲存，新的對話串會從這裡接著做。",
+        "stopped": "您停止了負責人。到目前為止製作的內容都已儲存。",
+        "message": "負責人為讀取您的訊息而暫停。",
+        "time": "您允許的時間已用完。",
+        "declined": "您拒絕了計畫。請告訴負責人要改什麼，或按繼續。",
+        "unanswered": "有計畫在等您回答，所以什麼都沒有製作。",
+        "long": "負責人已工作很長時間仍未完成。請看看影片，然後繼續。",
+        "stuck": "負責人卡住了：它一直重複同樣的事，沒有任何變化。請告訴它換個做法，或按繼續。",
+        "owner": "負責人想變更影片的尺寸或模型。這些由您決定：請在影片設定中變更，或讓負責人照現狀繼續。",
+        "stalled": "轉譯 {minutes} 分鐘沒有進展，所以負責人停止了。",
+        "failed": "對話模型沒能回答。到目前為止製作的內容都已儲存。",
+        "other": "負責人已暫停。到目前為止製作的內容都已儲存。"
       }
     },
     "hold": {
-      "making": null,
-      "rendering": null,
-      "waiting": null,
-      "working": null,
-      "note": null
+      "making": "負責人正在製作 {what}。",
+      "rendering": "負責人有一個轉譯正在執行。",
+      "waiting": "負責人正在總覽中等您同意。",
+      "working": "負責人正在工作。",
+      "note": "負責人工作期間，無法製作、匯出與載入對話模型。您仍可編輯文字、順序與角色。"
     },
     "work": {
-      "chooseFirst": null,
-      "title": null,
+      "chooseFirst": "請選擇負責人的工作方式。",
+      "title": "負責人該如何工作？",
       "auto": {
-        "name": null,
-        "text": null
+        "name": "自行持續進行",
+        "text": "它會直接製作影片，不必每一步都先詢問，最多 {hours, plural, other {# 小時}}。您可以隨時停止。"
       },
-      "suggested": null,
-      "suggestedWhy": null,
+      "suggested": "建議在這台電腦上使用",
+      "suggestedWhy": "每次轉譯時對話模型都會卸載，轉譯後再載入，所以每次都等您同意會累積很多時間。",
       "manual": {
-        "name": null,
-        "text": null
+        "name": "先問我",
+        "text": "它會向您展示每一步，等您同意後才轉譯任何內容。"
       },
       "line": {
-        "autoLeft": null,
-        "auto": null,
-        "manual": null
+        "autoLeft": "自行持續進行，還剩 {h, plural, =0 {} other {# 小時 }}{m, plural, =0 {} other {# 分鐘 }}",
+        "auto": "自行持續進行",
+        "manual": "先問您"
       },
-      "change": null,
-      "use": null
+      "change": "變更",
+      "use": "使用此項"
     }
   },
   "format": {
     "ask": {
-      "title": null,
-      "body": null,
-      "confirm": null
+      "title": "變更影片的格式？",
+      "body": "{n, plural, other {已製作 # 個鏡頭。它們會被標為已過時，在您重新製作之前保留原來的圖片與片段。}}",
+      "confirm": "變更"
     }
   }
 }

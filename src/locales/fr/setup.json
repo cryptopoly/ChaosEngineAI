@@ -39,7 +39,7 @@
       "mtplx": "Installation de MTPLX",
       "tensorfold": "Installation de TensorFold",
       "mflux": "Installation de mflux",
-      "vllm": null,
+      "vllm": "Installation de vLLM",
       "vllmWsl": "Installation de vLLM dans WSL",
       "ltx2": "Installation du moteur LTX-2.3"
     },

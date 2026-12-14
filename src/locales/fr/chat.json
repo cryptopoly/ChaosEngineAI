@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "Paramètres",
-      "tooltip": null,
+      "tooltip": "Température, échantillonneurs, KV cache, outils et prompts",
       "changed": "{count, plural, one {# modifié} other {# modifiés}}",
       "dialogLabel": "Paramètres du chat",
       "temperature": "Température",
@@ -25,8 +25,8 @@
       "samplerDefaults": "Valeurs par défaut du backend",
       "kvCache": "Cache KV"
     },
-    "visionOff": null,
-    "reloadWithVision": null
+    "visionOff": "Ce modèle ne lit les images que si Vision est activée. Il a été chargé sans Vision, l’image attend donc ici.",
+    "reloadWithVision": "Recharger avec Vision"
   },
   "thinkingMode": {
     "label": "Réflexion",
@@ -78,7 +78,7 @@
     "code": "Joindre du code",
     "removeAttachment": "Retirer la pièce jointe",
     "imageTooLarge": "L'image doit faire moins de 10 Mo",
-    "unsupported": null
+    "unsupported": "{name} n’est pas un fichier que ce chat peut lire"
   },
   "modelPicker": {
     "label": "Modèle",
@@ -220,13 +220,13 @@
       "tokensTotal": "{count} au total",
       "responseTime": "Temps de réponse",
       "decodeSpeed": "Vitesse de décodage",
-      "speculativeDecoding": null,
+      "speculativeDecoding": "Décodage spéculatif",
       "requestedCache": "Cache demandé",
       "requestedFit": "Tient demandé",
-      "requestedSpeculative": null,
+      "requestedSpeculative": "Décodage spéculatif demandé",
       "runtimeStatus": "Statut du runtime",
       "treeBudget": "Budget arborescent",
-      "draftAcceptance": null,
+      "draftAcceptance": "Acceptation du brouillon",
       "avgTokens": "{value} tokens en moyenne",
       "draftModel": "Modèle brouillon"
     }
@@ -515,9 +515,9 @@
       "less": "moins",
       "memoryLoaded": "{model} reste chargé : environ {gb} Go libres.",
       "memoryFree": "Environ {gb} Go libres.",
-      "memoryLoadedGpu": null,
-      "memoryFreeGpu": null,
-      "memoryChatUnloads": null,
+      "memoryLoadedGpu": "{model} reste chargé : environ {gb} Go de mémoire GPU libres.",
+      "memoryFreeGpu": "Environ {gb} Go de mémoire GPU libres.",
+      "memoryChatUnloads": "Le modèle de chat est déchargé pendant ce rendu, puis rechargé ensuite.",
       "approveThisLabel": "Approuver uniquement cet élément ({kind}) : {prompt}",
       "perShot": "Temps par plan",
       "shotNumber": "Plan {n}",
@@ -526,14 +526,14 @@
       "unknownTime": "durée inconnue",
       "moreShots": "et {count} de plus",
       "total": "Total",
-      "leadSubtitle": null,
-      "approveStep": null,
-      "approveCarryOn": null,
-      "decline": null,
-      "carryNote": null,
-      "totalSome": null,
-      "totalAll": null,
-      "carryHoursShort": null
+      "leadSubtitle": "Le chef de projet veut créer ceci. Rien n’est rendu avant votre accord.",
+      "approveStep": "Approuver cette étape",
+      "approveCarryOn": "Approuver et continuer sans demander",
+      "decline": "Refuser",
+      "carryNote": "Il s’arrête de lui-même quand le film est terminé, quand il a besoin de vous ou quand le temps est écoulé.",
+      "totalSome": "Environ {time} pour ceux qui ont une durée. Les autres n’en ont pas encore.",
+      "totalAll": "Environ {time} au total.",
+      "carryHoursShort": "Heures"
     },
     "job": {
       "declined": "Refusé. Rien n'a été généré.",
@@ -574,9 +574,9 @@
       "running": "Cette réponse est encore en cours de génération. Elle s'affichera ici à la fin."
     },
     "moved": {
-      "text": null,
-      "openProject": null,
-      "openProjects": null
+      "text": "Ce chat a utilisé les outils du Studio. Ils fonctionnent désormais dans un projet, où le chef de projet réalise le film.",
+      "openProject": "Ouvrir son projet",
+      "openProjects": "Ouvrir Projets"
     }
   },
   "skillsChat": {
@@ -617,11 +617,11 @@
       "repeated_error": "la même erreur est revenue 3 fois : {detail}",
       "calls_unreadable": "les appels d'outils du modèle n'ont pas pu être lus 3 tours d'affilée, ils n'ont donc jamais été exécutés : {detail}",
       "call_refused": "le même appel a été refusé 3 tours d'affilée, rien n'a donc changé : {detail}",
-      "context_full": null,
+      "context_full": "la conversation n’a presque plus de place ({detail}). Démarrez un nouveau fil avec le chef de projet pour continuer ; le projet est enregistré.",
       "plan_declined": "vous avez refusé le plan.",
       "plan_edit": "vous avez demandé de modifier le plan.",
       "plan_unanswered": "un plan est resté sans réponse, rien n'a donc été généré.",
-      "approval_expired": null,
+      "approval_expired": "le temps pour continuer sans demander est écoulé.",
       "user_stopped": "vous l'avez arrêté.",
       "user_message": "vous avez envoyé un message.",
       "model_unavailable": "le modèle de discussion n'est pas chargé et n'a pas pu être rechargé : {detail}",
@@ -629,8 +629,8 @@
       "app_restart": "l'application a redémarré pendant son exécution.",
       "gpu_reload_failed": "le modèle de discussion n'a pas pu être rechargé après un rendu : {detail}",
       "job_stalled": "une tâche n'a fait aucun progrès depuis {minutes} minutes : {detail}",
-      "asked_owner": null,
-      "needs_owner": null
+      "asked_owner": "il a une question pour vous.",
+      "needs_owner": "il a besoin de quelque chose que vous seul pouvez changer ({detail})."
     }
   }
 }

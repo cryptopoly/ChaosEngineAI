@@ -580,7 +580,7 @@
       "takesHint": "每个版本使用各自的种子；多于一个时，同步评分会保留最佳版本，其余留在视频图库中。演唱人声默认 3 个版本，语音默认 1 个。",
       "length": "此片段为 {seconds} 秒；口型同步需要 {min} 至 {max} 秒。请更改片段长度。",
       "needsStill": "口型同步需要从起始图像开始：请在上方添加一张。",
-      "estimate": null,
+      "estimate": "{seconds} 秒片段的 {takes, plural, other {# 个版本}}约需 {value} {unit}。",
       "score": {
         "installed": "已安装同步评分：将保留 {takes} 个版本中最好的一个。",
         "missing": "版本未评分：未安装同步评分，因此全部 {takes} 个版本都保留在视频图库中，并使用第 1 个版本。",
@@ -821,12 +821,12 @@
         "granite-speech-5_0-2b": "支持六种语言，以英语为主；可自动识别语言。",
         "nemotron-3_5-transcribe-30b": "最大的模型，支持 40 种语言；适用于约 80 GB 显存的 GPU。",
         "fluid-speech-pro": "FluidVoice 对 Parakeet TDT v3 进一步训练的版本:速度极快,支持 25 种欧洲语言,可自动识别语言。",
-        "cohere-transcribe-2_0": null,
-        "cohere-transcribe-2_0-nano": null
+        "cohere-transcribe-2_0": "14 种语言，非常准确且快速；使用语言设置或自动识别，并为每个词单独标注时间。",
+        "cohere-transcribe-2_0-nano": "Cohere 的小型模型：不到 1 GB，14 种语言，非常快，并为每个词单独标注时间。"
       },
       "sttFit": "可运行 · {gb} GB GPU 内存",
       "sttFitAbout": "可运行 · 约 {gb} GB GPU 内存（估算）",
-      "sttFitMeasured": null,
+      "sttFitMeasured": "实测，另加约 1 GB 的余量。",
       "sttFitEstimate": "根据权重大小估算；未在此处实测。",
       "sttDownloading": "{percent}% · {done}/{total} GB",
       "sttDownloadingName": "正在下载 {name}",
@@ -1231,7 +1231,7 @@
       "chip": "{peak} GB，每 10 秒语音 {seconds} s",
       "unmeasuredChip": "{gb} GB，未测量",
       "kokoroDetail": "语音运行时的一部分，小于 1 GB",
-      "detail": null,
+      "detail": "内存 {peak} GB，每 10 秒语音约 {seconds} 秒",
       "unmeasuredDetail": "尚未测量速度和内存",
       "download": "下载 {gb} GB"
     },
@@ -1450,9 +1450,9 @@
     "title": "为本机推荐",
     "measured": "实测",
     "estimated": "估算",
-    "measuredTitle": null,
+    "measuredTitle": "在相近硬件上计时。",
     "estimatedTitle": "来自模型卡、上游文档或类似的机器，并未在此硬件上实测。",
-    "measuredOn": null,
+    "measuredOn": "在相近硬件上计时",
     "applyAll": "应用推荐设置",
     "allApplied": "全部已采用",
     "inUse": "使用中",
@@ -1490,43 +1490,43 @@
     "endHint": "视频片段在这张图像上结束。单独使用时，提示词会朝这张图像演变。"
   },
   "advice": {
-    "betterTight": null,
-    "wordsOnly": null,
-    "takesLook": null,
-    "takesRedraw": null,
-    "startsFromPicture": null,
-    "startsAndEnds": null,
-    "recommended": null,
-    "faster": null,
-    "recommendedOption": null,
-    "fasterOption": null,
-    "tight": null,
-    "licenceNo": null,
-    "licenceLimited": null,
-    "notInstalled": null,
-    "get": null,
-    "getSized": null,
-    "switchTo": null,
-    "removePictures": null,
-    "wordsOnlyTitle": null,
-    "castTitle": null,
-    "wordsOnlyPicture": null,
-    "wordsOnlyStart": null,
-    "wordsOnlyShot": null,
-    "installedOther": null,
-    "wordsOnlyFilm": null,
-    "filmTitle": null,
-    "shotTitle": null,
-    "wordsOnlyCast": null,
-    "recommendedIs": null,
-    "noneRuns": null,
-    "automaticClips": null,
-    "automaticPictures": null,
-    "forPictures": null,
-    "gated": null,
-    "extraLeftOut": null,
-    "endLeftOut": null,
-    "removeEndPicture": null
+    "betterTight": "更好，但这里偏紧：{model}。",
+    "wordsOnly": "仅文字：无法使用你的图片",
+    "takesLook": "接收图片：保持角色外观（最多 {max} 张）",
+    "takesRedraw": "接收一张图片并重绘：不会把角色带入新场景",
+    "startsFromPicture": "从图片开始",
+    "startsAndEnds": "从图片开始，也可以以图片结束",
+    "recommended": "推荐",
+    "faster": "更快",
+    "recommendedOption": "{name}（推荐）",
+    "fasterOption": "{name}（更快）",
+    "tight": "在这台电脑上偏紧：请先关闭其他应用。",
+    "licenceNo": "{licence}：不可商用。",
+    "licenceLimited": "{licence}：限制商用。",
+    "notInstalled": "{model}，未安装。{reason}",
+    "get": "获取 {model}",
+    "getSized": "获取 {model}（{size}）",
+    "switchTo": "切换到 {model}",
+    "removePictures": "移除图片",
+    "wordsOnlyTitle": "{model} 无法使用你的图片",
+    "castTitle": "{model} 无法保持你的角色外观",
+    "wordsOnlyPicture": "它只根据文字工作，因此你添加的图片会被忽略。",
+    "wordsOnlyStart": "它只根据文字生成片段，因此你的起始图片会被忽略。",
+    "wordsOnlyShot": "它只根据文字生成片段，因此镜头的片段无法从它的图片开始。",
+    "installedOther": "{model}。{reason}",
+    "wordsOnlyFilm": "它只根据文字生成图片，因此角色在每个镜头中可能看起来不同。",
+    "filmTitle": "{model} 无法保持角色外观",
+    "shotTitle": "{model} 无法让片段从图片开始",
+    "wordsOnlyCast": "它只根据文字工作，因此你的角色图片会被忽略，每个角色只用文字描述。",
+    "recommendedIs": "推荐：{model}。{reason}",
+    "noneRuns": "没有能使用图片且适合这台电脑的模型。",
+    "automaticClips": "“自动”会使用已安装的、能让片段从图片开始的最佳模型。",
+    "automaticPictures": "“自动”会使用已安装的、能保持角色外观的最佳模型；都没有安装时使用最快的。",
+    "forPictures": "要使用你的图片，请选择 {model}。",
+    "gated": "下载前，请先在 Hugging Face 接受其条款。",
+    "extraLeftOut": "{max, plural, other {只使用前 # 张图片：此模型最多接收这么多。}}",
+    "endLeftOut": "{model} 无法让片段以图片结束，因此你的结束图片会被忽略。",
+    "removeEndPicture": "移除结束图片"
   },
   "sizePresets": {
     "aspect": "纵横比",
@@ -1537,11 +1537,11 @@
     "current": "当前尺寸：{width} x {height}（{megapixels} MP）"
   },
   "shapeUse": {
-    "wide": null,
-    "stories": null,
-    "post": null,
-    "postTaller": null,
-    "square": null
+    "wide": "宽屏",
+    "stories": "快拍和短视频",
+    "post": "竖版帖子",
+    "postTaller": "更高的竖版帖子",
+    "square": "方形帖子"
   },
   "estimate": {
     "time": "约 {time}",
@@ -1557,7 +1557,7 @@
     "queueRunning": "{what} 正在运行，还剩约 {time}。你的任务在它之后开始。",
     "queuePosition": "正在等待另一个任务完成（第 {position} 位）",
     "dangerAck": "仍然运行。我接受后端可能崩溃。",
-    "chatUnloads": null,
+    "chatUnloads": "渲染期间会卸载对话模型，渲染完成后再重新加载。",
     "duration": {
       "seconds": "{n} 秒",
       "minutes": "{n} 分钟",
@@ -1762,7 +1762,7 @@
       "textEncoder": "缺少文本编码器",
       "soundsPack": "未安装音效包",
       "musicPack": "未安装音乐包",
-      "aceMusicPack": null
+      "aceMusicPack": "未安装 ACE Music 包"
     },
     "studioMode": {
       "label": "音乐或音效",
@@ -1817,7 +1817,7 @@
       "done": "完成，正在加载…"
     },
     "modelPicker": "音乐模型",
-    "aceMusicPackMissing": null
+    "aceMusicPackMissing": "尚未安装 ACE Music 包。请在音乐模型中安装（约 {size} GB）。"
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -1852,7 +1852,7 @@
       "noVoice": "无",
       "modelTimed": "{name} · 每张静帧约 {time}",
       "automaticFast": "自动：最快（{name}）",
-      "automaticLook": null,
+      "automaticLook": "自动：保持角色外观（{name}）",
       "automaticQuality": "自动：最佳质量（{name}）",
       "stillTime": "{name}：{width} x {height} 下每张静帧约 {time}",
       "finalImageModel": "定稿图像模型",
@@ -2034,7 +2034,7 @@
     },
     "preview": {
       "emptyHint": "添加镜头即可播放影片。",
-      "buttonHint": null,
+      "buttonHint": "按顺序播放当前版本，并带上影片的声音，不渲染任何内容。",
       "button": "播放影片",
       "shotTitled": "镜头 {n} · {title}",
       "shot": "镜头 {n}",
@@ -2065,7 +2065,7 @@
     },
     "captions": {
       "toggle": "显示字幕（C）",
-      "none": null,
+      "none": "还没有字幕。请在声音标签页的语音轨道生成。",
       "short": "CC"
     },
     "compare": {
@@ -2190,7 +2190,7 @@
         "pickLabel": "要加载的对话模型",
         "using": "正在使用 {name} 规划",
         "vision": "· 可读取你的图片",
-        "leadHas": null
+        "leadHas": "负责人正在使用对话模型。负责人完成后，它会再次空出。"
       },
       "motion": "运动",
       "pictures": {
@@ -2241,9 +2241,9 @@
       "seconds": "{n} s",
       "send": "发送",
       "shots": {
-        "empty": null,
+        "empty": "还没有镜头。请写一份简介并提议镜头，或在草稿标签页逐个添加。",
         "title": "镜头",
-        "toBoard": null
+        "toBoard": "在草稿中制作"
       },
       "tab": "规划",
       "suggest": {
@@ -2254,7 +2254,7 @@
         "shotsRange": "{low} 到 {high} 个镜头",
         "title": "依据时长的经验法则：每个镜头 4 到 5 s。模型的选择可能不同。",
         "useLength": "使用 {length}",
-        "overCap": null
+        "overCap": "“提议”最多写 {max} 个镜头；其余请在草稿标签页添加。"
       },
       "direct": {
         "shotTitled": "镜头 {n}（{title}）"
@@ -2290,7 +2290,7 @@
       "modeWordsChosen": "风格以文字形式加入每条提示词，即在角色表中所设置的方式。",
       "noLogo": "无",
       "noPalette": "添加图片后即可读取其色彩。",
-      "none": null,
+      "none": "还没有风格。请添加一个，或把风格图片拖到镜头标签页。",
       "paletteLabel": "从图片读取的颜色",
       "pictureAlt": "{name}，图片 {n}",
       "position": {
@@ -2365,9 +2365,9 @@
       "kindCharacter": "角色",
       "kindPlace": "场景",
       "kindStyle": "风格",
-      "lockedShot": null,
+      "lockedShot": "此镜头已锁定。请在草稿标签页解锁后再修改。",
       "noPrompt": "还没有图片提示词。",
-      "noSong": null,
+      "noSong": "在镜头标签页附加一首歌，即可在底部看到它的段落。",
       "openCast": "在角色表中编辑",
       "orderAll": "为所有镜头排序",
       "orderThese": "为这 {n} 个排序",
@@ -2428,8 +2428,8 @@
       "sectionName": "段落 {label}，从 {from} 到 {to}",
       "summary": "{title}：{time}{bpm, select, none {} other {，{bpm} BPM}}，{n, plural, other {# 个段落}}",
       "timeLyrics": "为歌词计时",
-      "timedSections": null,
-      "timedSpeech": null,
+      "timedSections": "按段落计时。这些歌词是声音标签页中歌曲片段的字幕；撤销可移除它们。",
+      "timedSpeech": "按听感计时。这些歌词是声音标签页中歌曲片段的字幕；撤销可移除它们。",
       "timing": "计时",
       "timingAuto": "自动",
       "timingSections": "根据段落",
@@ -2579,15 +2579,15 @@
       "stale": "{n} 个已过期",
       "metaFormat": "{shots, plural, other {# 个镜头}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 个镜头 · {format}",
-      "variantOf": null,
-      "variant": null,
+      "variantOf": "{name} 的变体",
+      "variant": "变体",
       "status": {
-        "exported": null,
-        "byHand": null,
-        "working": null,
-        "needsYou": null,
-        "paused": null,
-        "ready": null
+        "exported": "已导出",
+        "byHand": "手动",
+        "working": "负责人工作中",
+        "needsYou": "需要你处理",
+        "paused": "负责人已暂停",
+        "ready": "可以开始"
       }
     },
     "deleteBody": "{name} 以及其文件夹中的所有版本、静态图和声音都将被删除。此操作无法撤销。",
@@ -2640,7 +2640,7 @@
     },
     "openNamed": "打开 {name}",
     "moreActionsFor": "{name} 的更多操作",
-    "editOwn": null
+    "editOwn": "编辑我自己的文件"
   },
   "storyboard": {
     "cancel": "取消",
@@ -2734,14 +2734,14 @@
       "upscaleSame": "影片已达到此尺寸或更大，因此不进行放大。",
       "more": "更多",
       "whyBusy": "正在渲染。导出将在渲染结束或你取消后开始。",
-      "whyEmpty": null,
+      "whyEmpty": "暂时没有可导出的内容：没有镜头有片段。请在草稿标签页制作片段。",
       "methodSharp": "更锐利（AI，需要放大附加组件）",
       "methodStandard": "标准拉伸",
       "method": "放大方式",
       "methodNeedsAddon": "放大附加组件尚未安装，因此选择此项时导出无法开始。请安装它，或改选“标准拉伸”。",
       "methodOpenUpscale": "打开“放大”标签",
       "anyway": "仍然导出",
-      "whyLead": null
+      "whyLead": "负责人完成前，导出不可用。"
     },
     "importAudio": "导入音频",
     "importAudioPath": "音频文件路径",
@@ -2805,9 +2805,9 @@
       "zoomOut": "缩小",
       "loadingCut": "正在加载版本以播放影片…"
     },
-    "emptyShots": null,
-    "openInStoryboard": null,
-    "openStoryboard": null,
+    "emptyShots": "暂时没有可混音的内容。请先在草稿标签页制作镜头。",
+    "openInStoryboard": "在草稿中打开",
+    "openStoryboard": "打开草稿",
     "source": {
       "label": "播放的内容",
       "cut": "粗剪",
@@ -2978,9 +2978,9 @@
     },
     "aceMusic": {
       "pack": {
-        "title": null,
-        "failedTitle": null,
-        "body": null
+        "title": "安装 ACE Music 包",
+        "failedTitle": "无法安装 ACE Music 包。",
+        "body": "ACE Music 在自己的包中运行。约 {size} GB，只安装一次。"
       }
     }
   },
@@ -3059,7 +3059,7 @@
   "exportTab": {
     "bundleBody": "一个 .chaosfilm 文件，包含镜头、版本、角色图片和声音，用于备份项目或在另一台电脑上打开。",
     "bundleTitle": "项目包",
-    "openStoryboard": null,
+    "openStoryboard": "在草稿中打开",
     "line": {
       "cloned": "使用了克隆声音，因此始终写入 AI 标记。",
       "noCaptions": "没有字幕。",
@@ -3074,7 +3074,7 @@
       "loudnessOff": "声音保持混音原样（无响度目标）。",
       "upscale": "最后放大到 {size}：像素更多，细节不会增加。"
     },
-    "openMixer": null,
+    "openMixer": "打开声音",
     "extrasTitle": "字幕和其他",
     "extrasAiOn": "带 AI 标签",
     "extrasAiOff": "无 AI 标签",
@@ -3086,7 +3086,7 @@
   "overview": {
     "cast": "{n, plural, =0 {没有角色} other {角色表中有 # 个}}",
     "noSound": "还没有声音",
-    "defaultsTitle": null,
+    "defaultsTitle": "影片设置",
     "sheet": "镜头",
     "sound": "{n, plural, other {# 个音效片段}}",
     "staleBadge": "已过时",
@@ -3101,8 +3101,8 @@
       "preview": "本次已渲染预览",
       "title": "最近活动"
     },
-    "goToShotLabel": null,
-    "goToShot": null
+    "goToShotLabel": "转到镜头 {n}",
+    "goToShot": "转到镜头"
   },
   "picker": {
     "adding": "正在添加图片…",
@@ -3155,12 +3155,12 @@
       "mixer": "混音器",
       "overview": "概览",
       "storyboard": "故事板",
-      "editor": null
+      "editor": "编辑器"
     },
     "tabsLabel": "项目",
     "settings": {
-      "models": null,
-      "openAll": null
+      "models": "{format} · 图像模型 {imageModel} · 视频模型 {videoModel} · 语音 {voice}",
+      "openAll": "更改尺寸、形状、模型和语音"
     }
   },
   "templates": {
@@ -3247,10 +3247,10 @@
     "sample": "示例影片",
     "musicVideoMeta": "从歌曲开始",
     "musicVideoNote": "打开后进入“歌曲”阶段：先添加歌曲，再把它剪成镜头。格式 {aspect}、{resolution}、{fps} fps；可在下方更改。",
-    "editorMeta": null,
-    "editorNote": null,
-    "musicVideo": null,
-    "editor": null
+    "editorMeta": "你自己的视频、图片和音乐",
+    "editorNote": "在编辑器中打开：添加你自己的视频、图片和音乐，剪辑后导出 MP4。不会生成任何内容。格式 {aspect}、{resolution}、{fps} fps；可在下方更改。",
+    "musicVideo": "音乐视频",
+    "editor": "编辑我自己的文件"
   },
   "voicePicker": {
     "automatic": "无声音（自动）",
@@ -3360,8 +3360,8 @@
     "quality": {
       "notInstalled": "尚未下载",
       "downloadMissing": "下载缺少的模型",
-      "downloadOptional": null,
-      "needsMflux": null,
+      "downloadOptional": "下载 {label}（{size} GB）",
+      "needsMflux": "{label} 通过图像工具运行。请先在“设置”中安装 mflux，再在这里下载。",
       "notOffered": "{label} 不可用：它需要的显存超出了这台电脑的容量。"
     },
     "size": {
@@ -3458,9 +3458,9 @@
     },
     "chooseFirst": "请先选择一个视频。",
     "folder": {
-      "label": null,
-      "change": null,
-      "reset": null
+      "label": "保存到 {path}",
+      "change": "更改文件夹…",
+      "reset": "使用默认"
     }
   },
   "guide": {
@@ -3479,7 +3479,7 @@
       "current": "当前",
       "attention": "需要看一下",
       "progress": "进行中",
-      "skipped": null,
+      "skipped": "可选",
       "todo": "待办"
     },
     "action": {
@@ -3487,7 +3487,7 @@
       "openCast": "打开角色",
       "cutPlan": "把歌曲剪成镜头",
       "planShots": "规划镜头",
-      "openStoryboard": null,
+      "openStoryboard": "打开草稿",
       "watchBatch": "查看进度",
       "resumeBatch": "继续",
       "retryFailed": "重新制作它们",
@@ -3500,10 +3500,10 @@
       "assignVocals": "为每个镜头分配人声",
       "makeLipsync": "制作口型同步片段",
       "openCoverage": "查看哪些镜头在唱",
-      "openMixer": null,
+      "openMixer": "打开声音",
       "openCheck": "导出前检查",
       "export": "打开导出",
-      "noShots": null
+      "noShots": "暂时没有要制作的镜头。"
     },
     "label": "影片的各个阶段"
   },
@@ -3518,7 +3518,7 @@
     "stopsVideoTools": "视频工具尚未安装:请在下方安装,然后即可导出。",
     "worthFixingNone": "没有需要修正的。",
     "fix": {
-      "plan": null,
+      "plan": "打开镜头",
       "song": "打开歌曲步骤",
       "cast": "打开角色",
       "shot": "打开镜头 {n}"
@@ -3527,333 +3527,333 @@
   },
   "editor": {
     "clip": {
-      "label": null,
-      "pictureSeconds": null,
-      "start": null,
-      "end": null,
-      "splitHint": null,
-      "split": null,
-      "comesIn": null,
-      "cut": null,
-      "crossfade": null,
-      "fadeSeconds": null,
-      "sound": null,
-      "soundLabel": null,
-      "remove": null,
-      "safe": null
+      "label": "所选片段",
+      "pictureSeconds": "画面停留秒数",
+      "start": "开始于（秒）",
+      "end": "结束于（秒）",
+      "splitHint": "把播放头移到此片段内，即可在那里拆分。",
+      "split": "在播放头处拆分",
+      "comesIn": "进入方式",
+      "cut": "直接切换",
+      "crossfade": "交叉淡化",
+      "fadeSeconds": "交叉淡化（秒）",
+      "sound": "片段自带声音：{percent}%",
+      "soundLabel": "片段自带声音",
+      "remove": "从影片中移除",
+      "safe": "你自己的文件不会被改动。撤销可找回移除的片段。"
     },
     "strip": {
-      "label": null,
-      "select": null,
-      "earlier": null,
-      "later": null
+      "label": "按顺序排列的片段",
+      "select": "选择 {name}",
+      "earlier": "把 {name} 前移",
+      "later": "把 {name} 后移"
     },
-    "addMore": null,
-    "add": null,
-    "uploading": null,
-    "adding": null,
-    "refused": null,
+    "addMore": "添加文件",
+    "add": "添加视频、图片和音乐",
+    "uploading": "正在发送文件：{done}/{total}",
+    "adding": "正在添加你的文件…",
+    "refused": "已排除（不是视频、图片或声音文件）：{names}",
     "empty": {
-      "title": null,
-      "body": null,
-      "drop": null
+      "title": "用你自己的文件制作影片",
+      "body": "一次添加你的视频、图片和一首歌。它们按你选择的顺序排列；然后可以剪辑、调整顺序并导出 MP4。",
+      "drop": "或把文件拖到这里。"
     },
-    "preparing": null,
-    "playhead": null,
-    "copies": null,
-    "selectHint": null,
-    "noClips": null,
+    "preparing": "正在制作轻量预览副本…",
+    "playhead": "播放头",
+    "copies": "{n, plural, other {正在为 # 个大片段制作轻量预览副本，让它们播放更流畅。导出使用原始文件。}}",
+    "selectHint": "点击下方的片段，即可剪辑、拆分或更改它的进入方式。",
+    "noClips": "添加视频或图片，开始制作影片。",
     "music": {
-      "title": null,
-      "none": null,
-      "label": null,
-      "noFade": null,
-      "seconds": null,
-      "volume": null,
-      "volumeLabel": null,
-      "fadeIn": null,
-      "fadeOut": null,
-      "loop": null,
-      "remove": null
+      "title": "音乐",
+      "none": "还没有音乐。请用“添加文件”添加 MP3、WAV、M4A 或其他声音文件。",
+      "label": "音乐",
+      "noFade": "无",
+      "seconds": "{n} 秒",
+      "volume": "音量：{percent}%",
+      "volumeLabel": "音乐音量",
+      "fadeIn": "淡入",
+      "fadeOut": "淡出",
+      "loop": "重复以填满影片",
+      "remove": "移除 {name}"
     },
-    "moreSound": null,
+    "moreSound": "更多声音控制在声音标签页",
     "finish": {
-      "wide": null,
-      "tall": null,
-      "square": null,
-      "post": null,
-      "postTaller": null,
-      "label": null,
-      "shape": null,
-      "export": null,
-      "exporting": null,
-      "failed": null,
-      "done": null,
-      "show": null
+      "wide": "宽屏 16:9",
+      "tall": "竖屏 9:16（手机）",
+      "square": "方形 1:1",
+      "post": "竖版帖子 4:5",
+      "postTaller": "更高的帖子 3:4",
+      "label": "完成",
+      "shape": "形状",
+      "export": "导出 MP4",
+      "exporting": "正在导出你的影片…",
+      "failed": "导出未完成。",
+      "done": "已导出 {name}",
+      "show": "显示文件"
     },
     "variant": {
-      "save": null,
-      "name": null,
-      "saving": null,
-      "hint": null
+      "save": "另存为变体",
+      "name": "变体名称",
+      "saving": "正在保存…",
+      "hint": "这部影片的副本，用来尝试另一种剪法。它使用相同的文件，因此不占额外空间。"
     }
   },
   "imageUpscale": {
-    "action": null,
-    "actionFile": null,
-    "title": null,
-    "intro": null,
-    "source": null,
-    "size": null,
-    "tooLarge": null,
-    "result": null,
-    "needsModel": null,
-    "pause": null,
-    "resume": null,
-    "download": null,
-    "close": null,
-    "start": null,
-    "running": null,
-    "phaseTiles": null,
-    "cancelled": null,
-    "failed": null,
-    "cancelledBody": null,
-    "cancel": null,
-    "madeFrom": null
+    "action": "放大…",
+    "actionFile": "放大图像…",
+    "title": "放大图像",
+    "intro": "生成更大、更清晰的副本，并保存到图库。原图保持不变。",
+    "source": "图像",
+    "size": "大小",
+    "tooLarge": "{width} x {height} 太大。上限是 {limit} 百万像素，每边 {side} 像素。请选择更小的大小或图像。",
+    "result": "结果将是 {width} x {height} 像素。",
+    "needsModel": "放大使用 {name}，这是一个单独的模型。只需下载一次（{size} GB）。",
+    "pause": "暂停",
+    "resume": "继续下载",
+    "download": "下载",
+    "close": "关闭",
+    "start": "放大",
+    "running": "正在放大图像",
+    "phaseTiles": "正在逐块放大",
+    "cancelled": "放大已取消",
+    "failed": "放大失败",
+    "cancelledBody": "你取消了此次放大。没有保存图像。",
+    "cancel": "取消放大",
+    "madeFrom": "{width} x {height} 的 {scale} 倍"
   },
   "viewer": {
-    "open": null,
-    "openShot": null,
-    "openPicture": null,
-    "previous": null,
-    "next": null,
-    "place": null
+    "open": "放大查看",
+    "openShot": "放大查看镜头 {n}",
+    "openPicture": "放大查看图片 {n}",
+    "previous": "上一个",
+    "next": "下一个",
+    "place": "第 {n} 个，共 {count} 个"
   },
   "startFilm": {
-    "title": null,
-    "placeholder": null,
-    "hint": null,
-    "noChatModel": null,
-    "start": null,
-    "failed": null,
-    "byHand": null,
-    "blank": null,
-    "musicVideo": null,
-    "betaNote": null,
+    "title": "你想制作什么影片？",
+    "placeholder": "一部木偶奇幻电影的一分钟预告片。一个在每个镜头中外观相同的主角。紧张的配乐。结尾有片名。1080p。",
+    "hint": "项目负责人（这台电脑上的对话模型）会和你一起规划。在你批准之前不会渲染任何内容。",
+    "noChatModel": "尚未安装对话模型。你仍可开始：下一个界面会告诉你要下载什么。",
+    "start": "开始",
+    "failed": "无法开始项目。",
+    "byHand": "或手动开始：",
+    "blank": "空白或模板",
+    "musicVideo": "音乐视频",
+    "betaNote": "beta：项目负责人是新功能。它可能卡住；你的影片始终会保存，每个标签页也都能手动使用。",
     "read": {
-      "noLength": null,
-      "minutes": null,
-      "seconds": null,
-      "label": null,
-      "name": null
+      "noLength": "未说明时长",
+      "minutes": "约 {n} 分钟",
+      "seconds": "约 {n} 秒",
+      "label": "从你的文字中读到：",
+      "name": "名为 {name}"
     },
     "why": {
-      "offline": null,
-      "short": null
+      "offline": "应用的引擎响应前，无法开始。",
+      "short": "请再多写几个字再开始。"
     }
   },
   "lead": {
     "card": {
-      "idle": null,
-      "open": null,
-      "ask": null,
-      "startFirst": null,
-      "restingKept": null
+      "idle": "负责人空闲。",
+      "open": "打开对话",
+      "ask": "询问负责人",
+      "startFirst": "请先在概览中启动负责人",
+      "restingKept": "负责人会在渲染完成后读取这些内容"
     },
-    "title": null,
+    "title": "项目负责人",
     "reply": {
-      "send": null,
-      "label": null,
-      "resting": null,
-      "answer": null,
-      "change": null,
-      "placeholder": null,
-      "pauses": null,
-      "sendShort": null
+      "send": "发送给负责人",
+      "label": "给负责人的消息",
+      "resting": "渲染期间负责人在休息。它回来后会读取你的消息。",
+      "answer": "回答负责人…",
+      "change": "请求更改…",
+      "placeholder": "告诉负责人要做什么或更改什么…",
+      "pauses": "发消息会让负责人在这一步之后暂停。点“继续”可把影片交还给它。",
+      "sendShort": "发送"
     },
     "thread": {
-      "needsYou": null,
-      "steps": null,
-      "you": null
+      "needsYou": "负责人需要你",
+      "steps": "{n, plural, other {# 步}} · 详情",
+      "you": "你"
     },
     "shots": {
-      "writing": null,
-      "intro": null,
-      "without": null
+      "writing": "正在写镜头… {seconds} 秒",
+      "intro": "这是根据你的简介列出的镜头清单。负责人会按这些镜头工作。",
+      "without": "不用镜头清单，直接开始"
     },
-    "idle": null,
+    "idle": "负责人空闲。你随时可以启动它；它会从影片当前的状态接着做。",
     "notes": {
-      "title": null,
-      "noMusic": null,
-      "castWords": null,
-      "tries": null,
-      "failed": null
+      "title": "备注",
+      "noMusic": "影片没有音乐：这台电脑上暂时没有能制作音乐的内容。请在音乐中获取音乐模型和它的包，然后让负责人添加音乐。",
+      "castWords": "{n, plural, other {# 张图片}}是在没有角色图片的情况下制作的：图像模型无法使用角色图片。",
+      "tries": "镜头 {shot} 尝试了 {tries} 次。",
+      "failed": "{n, plural, other {镜头 {list} 失败}}，仍需查看。"
     },
     "paused": {
-      "restart": null,
-      "fresh": null,
-      "hoursLabel": null,
-      "keepsAuto": null,
-      "keepsManual": null
+      "restart": "负责人工作时应用被关闭了。到目前为止制作的内容都已保存。",
+      "fresh": "新建负责人对话串",
+      "hoursLabel": "小时",
+      "keepsAuto": "它会自行继续，最多 {hours, plural, other {# 小时}}。更改在顶部。",
+      "keepsManual": "它会像以前一样先问你。更改在顶部。"
     },
     "ready": {
       "lead": {
-        "ok": null,
-        "anyway": null,
-        "noTools": null,
-        "notLoaded": null,
-        "none": null
+        "ok": "项目负责人：{model}。它可以使用工具。",
+        "anyway": "项目负责人：{model}。它不一定能使用工具，所以可能走不远。",
+        "noTools": "{model} 不一定能使用工具。负责人需要能使用工具的对话模型。",
+        "notLoaded": "没有加载对话模型。负责人是在这台电脑上运行的对话模型。",
+        "none": "没有安装对话模型。负责人是在这台电脑上运行的对话模型。"
       },
-      "context": null,
+      "context": "负责人用于对话的记忆较小（{tokens} 个 token）。较长的影片可能需要中途新建对话串。",
       "pictures": {
-        "keeps": null,
-        "words": null,
-        "missing": null,
-        "gone": null
+        "keeps": "图片：{model}。它能根据角色图片保持角色外观。",
+        "words": "图片：{model}。它无法使用角色图片，因此角色只用文字描述，每个镜头中可能看起来不同。",
+        "missing": "没有安装图像模型。影片的图片需要一个。",
+        "gone": "影片的图像模型（{model}）未安装。"
       },
       "clips": {
-        "ok": null,
-        "tight": null,
-        "wontfit": null,
-        "missing": null,
-        "gone": null,
-        "words": null
+        "ok": "片段：{model}，{size}。",
+        "tight": "片段：在这台电脑上，{model} 的 {size} 偏紧，会很慢。",
+        "wontfit": "{model} 无法在这台电脑上制作 {size} 的片段。",
+        "missing": "没有安装视频模型。影片的片段需要一个。",
+        "gone": "影片的视频模型（{model}）未安装。",
+        "words": "片段：{model} 只根据文字制作片段，因此片段无法从镜头的图片开始。"
       },
       "music": {
-        "ok": null,
-        "missing": null
+        "ok": "音乐：{model}。",
+        "missing": "这台电脑上没有可用的音乐模型，所以影片不会有音乐。"
       },
-      "rest": null,
+      "rest": "渲染运行时负责人会休息，让渲染使用内存。",
       "fix": {
-        "loading": null,
-        "load": null,
-        "chatModels": null,
-        "anyway": null,
-        "imageModels": null,
-        "useSize": null,
-        "keepSize": null,
-        "musicModels": null,
-        "videoModels": null,
-        "lookLabel": null
+        "loading": "正在加载…",
+        "load": "加载 {model}",
+        "chatModels": "打开对话模型",
+        "anyway": "仍然尝试",
+        "imageModels": "打开图像模型",
+        "useSize": "使用 {size}（放得下）",
+        "keepSize": "仍保持 {size}",
+        "musicModels": "打开音乐模型",
+        "videoModels": "打开视频模型",
+        "lookLabel": "选择能保持外观的模型"
       },
       "level": {
-        "stop": null,
-        "warn": null
+        "stop": "需要修复：",
+        "warn": "注意："
       }
     },
     "setup": {
-      "brief": null,
-      "noBrief": null,
-      "size": null,
-      "sizeNote": null,
-      "before": null,
-      "checking": null,
-      "fixFirst": null,
-      "again": null,
-      "start": null,
-      "byHand": null,
-      "checkingFirst": null,
-      "tell": null,
-      "briefPlaceholder": null,
-      "saveBrief": null,
-      "cancelBrief": null,
-      "editBrief": null
+      "brief": "你的简介",
+      "noBrief": "没有简介时，负责人会从影片当前的状态接着做：补上缺少的部分。",
+      "size": "影片尺寸",
+      "sizeNote": "“放得下”“偏紧”和“放不下”说明这台电脑能用影片的片段模型制作什么。形状、帧率和模型在影片设置中。",
+      "before": "开始之前",
+      "checking": "正在检查模型…",
+      "fixFirst": "上面标记的项目修复前，无法开始。",
+      "again": "模型检查期间，无法开始。",
+      "start": "再次启动负责人",
+      "byHand": "启动负责人",
+      "checkingFirst": "改为手动制作",
+      "tell": "告诉负责人这部影片是什么",
+      "briefPlaceholder": "会发生什么、有谁出场、看起来和听起来如何、多长。",
+      "saveBrief": "保存简介",
+      "cancelBrief": "取消",
+      "editBrief": "编辑简介"
     },
     "status": {
-      "setup": null,
-      "approval": null,
-      "renderingEta": null,
-      "rendering": null,
-      "renderingPlain": null,
-      "resting": null,
-      "thinking": null,
-      "question": null,
-      "finished": null,
-      "review": null,
-      "answer": null,
-      "carryOn": null,
-      "export": null,
-      "carrying": null,
-      "stop": null
+      "setup": "正在等你检查设置。",
+      "approval": "{n, plural, other {需要你同意后制作 # 个内容。}}",
+      "renderingEta": "正在制作 {what} · 约剩 {minutes} 分钟。",
+      "rendering": "正在制作 {what}。",
+      "renderingPlain": "正在渲染。",
+      "resting": "负责人在休息。",
+      "thinking": "正在想下一步…",
+      "question": "有一个问题要问你。",
+      "finished": "影片已完成。",
+      "review": "查看",
+      "answer": "回答",
+      "carryOn": "继续",
+      "export": "导出",
+      "carrying": "自行继续 · 还剩 {hours} 小时 {minutes} 分钟。",
+      "stop": "停止"
     },
-    "name": null,
+    "name": "负责人",
     "pause": {
       "short": {
-        "other": null,
-        "size": null,
-        "reload": null,
-        "full": null,
-        "stopped": null,
-        "message": null,
-        "restart": null,
-        "time": null,
-        "declined": null,
-        "unanswered": null,
-        "long": null,
-        "stuck": null,
-        "owner": null,
-        "stalled": null,
-        "failed": null,
-        "reloaded": null
+        "other": "已暂停。",
+        "size": "已暂停：{size} 放不下。",
+        "reload": "已暂停：对话模型没有重新加载成功。",
+        "full": "已暂停：对话已满。",
+        "stopped": "已暂停：你停止了它。",
+        "message": "已暂停，以读取你的消息。",
+        "restart": "已暂停：应用被关闭了。",
+        "time": "已暂停：你允许的时间用完了。",
+        "declined": "已暂停：你拒绝了计划。",
+        "unanswered": "已暂停：有计划没有得到回答。",
+        "long": "已暂停：它已工作很长时间。",
+        "stuck": "已暂停：负责人卡住了。",
+        "owner": "已暂停：需要你来决定。",
+        "stalled": "已暂停：渲染停止了。",
+        "failed": "已暂停：对话模型失败了。",
+        "reloaded": "已暂停：对话模型已重新加载。"
       },
       "fix": {
-        "useSize": null,
-        "reload": null
+        "useSize": "使用 {size}",
+        "reload": "重新加载模型"
       },
-      "details": null,
+      "details": "详情",
       "full": {
-        "size": null,
-        "sizePlain": null,
-        "reload": null,
-        "reloaded": null,
-        "full": null,
-        "stopped": null,
-        "message": null,
-        "time": null,
-        "declined": null,
-        "unanswered": null,
-        "long": null,
-        "stuck": null,
-        "owner": null,
-        "stalled": null,
-        "failed": null,
-        "other": null
+        "size": "{model} 无法在这台电脑上制作 {size} 的片段，所以负责人停止了。",
+        "sizePlain": "{size} 的片段在这台电脑上放不下，所以负责人停止了。",
+        "reload": "渲染后无法重新加载对话模型。到目前为止制作的内容都已保存。",
+        "reloaded": "对话模型已重新加载。负责人可以继续。",
+        "full": "此对话已满。影片已保存，新的对话串会从这里接着做。",
+        "stopped": "你停止了负责人。到目前为止制作的内容都已保存。",
+        "message": "负责人为读取你的消息而暂停。",
+        "time": "你允许的时间已用完。",
+        "declined": "你拒绝了计划。请告诉负责人要改什么，或点继续。",
+        "unanswered": "有计划在等你回答，所以什么都没有制作。",
+        "long": "负责人已工作很长时间仍未完成。请看看影片，然后继续。",
+        "stuck": "负责人卡住了：它一直重复同样的事，没有任何变化。请告诉它换个做法，或点继续。",
+        "owner": "负责人想更改影片的尺寸或模型。这些由你决定：请在影片设置中更改，或让负责人照现状继续。",
+        "stalled": "渲染 {minutes} 分钟没有进展，所以负责人停止了。",
+        "failed": "对话模型没能回答。到目前为止制作的内容都已保存。",
+        "other": "负责人已暂停。到目前为止制作的内容都已保存。"
       }
     },
     "hold": {
-      "making": null,
-      "rendering": null,
-      "waiting": null,
-      "working": null,
-      "note": null
+      "making": "负责人正在制作 {what}。",
+      "rendering": "负责人有一个渲染正在运行。",
+      "waiting": "负责人正在概览中等你同意。",
+      "working": "负责人正在工作。",
+      "note": "负责人工作期间，不能制作、导出和加载对话模型。你仍可编辑文字、顺序和角色。"
     },
     "work": {
-      "chooseFirst": null,
-      "title": null,
+      "chooseFirst": "请选择负责人的工作方式。",
+      "title": "负责人该如何工作？",
       "auto": {
-        "name": null,
-        "text": null
+        "name": "自行继续推进",
+        "text": "它会直接制作影片，不必每一步都先询问，最多 {hours, plural, other {# 小时}}。你可以随时停止。"
       },
-      "suggested": null,
-      "suggestedWhy": null,
+      "suggested": "建议在这台电脑上使用",
+      "suggestedWhy": "每次渲染时对话模型都会卸载，渲染后再加载，所以每次都等你同意会累积很多时间。",
       "manual": {
-        "name": null,
-        "text": null
+        "name": "先问我",
+        "text": "它会向你展示每一步，等你同意后才渲染任何内容。"
       },
       "line": {
-        "autoLeft": null,
-        "auto": null,
-        "manual": null
+        "autoLeft": "自行继续推进，还剩 {h, plural, =0 {} other {# 小时 }}{m, plural, =0 {} other {# 分钟 }}",
+        "auto": "自行继续推进",
+        "manual": "先问你"
       },
-      "change": null,
-      "use": null
+      "change": "更改",
+      "use": "使用此项"
     }
   },
   "format": {
     "ask": {
-      "title": null,
-      "body": null,
-      "confirm": null
+      "title": "更改影片的格式？",
+      "body": "{n, plural, other {已制作 # 个镜头。它们会被标为已过期，在你重新制作之前保留原来的图片和片段。}}",
+      "confirm": "更改"
     }
   }
 }

@@ -41,7 +41,7 @@
     "storyProjects": "项目",
     "storyBoard": "分镜板",
     "storyMixer": "混音台",
-    "projects": null,
+    "projects": "工作室项目",
     "videoUpscale": "放大"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "你的影片，每部一个文件夹",
     "storyBoard": "镜头、版本和提示词",
     "storyMixer": "画面、声音和导出",
-    "projects": null,
+    "projects": "由项目负责人制作或手动制作的影片",
     "videoUpscale": "让视频更清晰、更大"
   },
   "tabShortLabels": {
@@ -120,7 +120,7 @@
     "music": "音乐",
     "storyboard": "分镜"
   },
-  "tabsCount": null,
+  "tabsCount": "{count, plural, other {# 个标签页}}",
   "sidebar": {
     "backendOnline": "后端在线",
     "backendOffline": "离线",
@@ -130,7 +130,7 @@
     "sectionMake": "创作",
     "sectionRun": "运行",
     "menuButton": "菜单",
-    "leadWaiting": null
+    "leadWaiting": "{n, plural, other {# 位项目负责人正在等你}}"
   },
   "slashCommands": {
     "menuAriaLabel": "斜杠命令"
@@ -228,8 +228,8 @@
     "startChat": "开始对话",
     "loadForChat": "为对话加载",
     "loadForServer": "为服务器加载",
-    "memoryTitle": null,
-    "loadAnywayButton": null
+    "memoryTitle": "现在可能放不下",
+    "loadAnywayButton": "仍然加载"
   },
   "serverTab": {
     "orphans": {
@@ -784,7 +784,7 @@
     "reveal": "在文件夹中显示",
     "delete": "删除",
     "more": "更多操作",
-    "upscaledFrom": null
+    "upscaledFrom": "从 {width} x {height} 放大 {scale} 倍"
   },
   "benchmarkScatter": {
     "emptyState": "运行一些基准测试以填充散点图。",
@@ -875,16 +875,16 @@
     "sourceModel": "缓存大小根据模型自身的 {source} 计算。",
     "sourceHub": "缓存大小根据 Hugging Face 上的模型配置计算。",
     "sourceEstimate": "根据参数量得出的缓存粗略估算；模型下载后会变得精确。",
-    "measuredSpeculative": null,
-    "measuredVisionOn": null,
-    "measuredVisionOff": null,
-    "measuredExperts": null,
-    "measuredAt": null,
-    "measuredAtOther": null,
-    "measuredUnknown": null,
-    "denseOffload": null,
-    "expertsOffloadWarn": null,
-    "expertsOffloadNote": null
+    "measuredSpeculative": "推测",
+    "measuredVisionOn": "视觉开启",
+    "measuredVisionOff": "视觉关闭",
+    "measuredExperts": "{count} 个专家层在内存中",
+    "measuredAt": "在 {settings} 下测得",
+    "measuredAtOther": "在不同设置下测得（{settings}）",
+    "measuredUnknown": "已测得，设置未知",
+    "denseOffload": "在这些设置下，此模型无法完全放进 GPU，因此 llama.cpp 会把一部分放在 CPU 上运行。回复会慢很多。",
+    "expertsOffloadWarn": "约 {total} 个专家层中有 {layers} 个将在 CPU 上运行。回复会明显变慢。",
+    "expertsOffloadNote": "约 {total} 个专家层中有 {layers} 个将在 CPU 上运行，因此回复会稍慢一些。"
   },
   "reasoningPanel": {
     "label": "思考",
@@ -1386,16 +1386,16 @@
     "readySummary": "WSL2（{distro}）和 CUDA 直通已就绪。将把 vLLM 安装到 ~/.chaosengine/vllm-venv 的独立 venv 中（下载约 9 GB，约需 10-15 分钟）。"
   },
   "vllmPanel": {
-    "installing": null,
-    "update": null,
-    "reinstall": null,
-    "install": null,
-    "title": null,
-    "description": null,
-    "installed": null,
-    "notInstalled": null,
-    "sharedUnused": null,
-    "sharedInUse": null
+    "installing": "正在安装...",
+    "update": "更新到 {version}",
+    "reinstall": "重新安装",
+    "install": "安装 vLLM",
+    "title": "vLLM (NVIDIA)",
+    "description": "运行 safetensors 对话模型，有 DFlash 草稿时一并使用。它安装在自己的环境中，带有自己的 PyTorch，因此不会改动图像和视频使用的 GPU 运行时。TriAttention 无法与它一起运行。",
+    "installed": "vLLM {version} 已安装在 {path}。",
+    "notInstalled": "尚未安装。vLLM {version} 将放入 {path}，下载量为数 GB。",
+    "sharedUnused": "共享软件包文件夹 {path} 中还留有旧版 vLLM {version}。应用不再使用它，也没有删除任何内容。它可能已替换了那里 GPU 运行时的 PyTorch：请再次运行“安装 GPU 运行时”，恢复经过测试的版本。要释放空间，请删除 vllm 文件夹和 vllm-*.dist-info 文件夹。",
+    "sharedInUse": "共享软件包文件夹 {path} 中有 vLLM {version}，它可能替换 GPU 运行时的 PyTorch。请在此安装 vLLM，把它移到自己的环境；旧文件夹中不会删除任何内容。"
   },
   "acceleratorsBoostPack": {
     "installFailed": "安装命令以非零状态退出。",
@@ -1525,8 +1525,8 @@
     "noticeHide": "隐藏",
     "noticeInstall": "安装 CUDA 版本",
     "noticeInstalling": "正在安装 CUDA 版本...",
-    "noticeOutdated": null,
-    "noticeUpdate": null,
+    "noticeOutdated": "你的 CUDA 版本（{old}）比此版应用需要的（{tag}）更旧。更新之前，对话模型会使用 Vulkan 版本运行。",
+    "noticeUpdate": "更新 CUDA 版本",
     "reinstall": "重新安装",
     "title": "聊天模型的 CUDA 版本（NVIDIA）"
   },
@@ -1559,17 +1559,17 @@
     "backendOffline": {
       "title": "后端没有响应。",
       "detail": "你看到的内容可能已过时，在后端恢复之前操作会失败。应用会自动重新连接。",
-      "restartingTitle": null,
-      "gaveUpTitle": null,
-      "gaveUpDetail": null,
-      "recentExits": null,
-      "stoppedTitle": null,
-      "stoppedDetail": null,
-      "unresponsiveDetail": null,
-      "waitingDetail": null,
-      "restart": null,
-      "reason": null,
-      "logPath": null
+      "restartingTitle": "后端已停止，正在重新启动。",
+      "gaveUpTitle": "后端已停止，且没有再次启动。",
+      "gaveUpDetail": "应用已不再自动尝试启动它。请重启后再试。",
+      "recentExits": "最近一分钟内已停止 {count, plural, other {# 次}}。",
+      "stoppedTitle": "后端已停止。",
+      "stoppedDetail": "不会自动重新启动。请重启后继续。",
+      "unresponsiveDetail": "它仍在运行，可能正忙。它一有响应，应用就会重新连接。若持续如此，请重启。",
+      "waitingDetail": "你看到的内容可能已过期，在后端恢复前操作会失败。它再次响应后，应用会重新连接。",
+      "restart": "重启后端",
+      "reason": "停止原因：",
+      "logPath": "完整日志：{path}"
     }
   },
   "secretMask": {
@@ -1589,8 +1589,8 @@
     "overFreeCard": "超过了显卡当前的空闲显存。开启“适配内存”后仍会启动，但部分模型会放在系统内存中或缩短上下文，回复也会变慢。卸载图像、视频或音频模型，或关闭使用 GPU 的应用会有帮助。",
     "inSystemRam": "另有 {value} GB 留在系统内存中。",
     "reclaim": "可用空间包含加载此模型时，已加载的聊天模型释放的 {value} GB。",
-    "embeddingsInRam": null,
-    "expertsInRam": null
+    "embeddingsInRam": "{value} GB 的嵌入数据保留在系统内存中（llama.cpp 始终把它们放在 CPU 上）。",
+    "expertsInRam": "{value} GB 的专家数据在系统内存中等待。"
   },
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",
@@ -1605,14 +1605,14 @@
     "deleting": "正在删除模型…"
   },
   "appConfirm": {
-    "title": null,
-    "cancel": null,
-    "confirm": null,
-    "delete": null,
-    "remove": null,
-    "stop": null,
-    "move": null,
-    "reinstall": null
+    "title": "请确认",
+    "cancel": "取消",
+    "confirm": "确定",
+    "delete": "删除",
+    "remove": "移除",
+    "stop": "停止",
+    "move": "移动",
+    "reinstall": "重新安装"
   },
-  "beta": null
+  "beta": "beta"
 }

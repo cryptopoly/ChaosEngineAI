@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "Настройки",
-      "tooltip": null,
+      "tooltip": "Температура, сэмплеры, KV cache, инструменты и промпты",
       "changed": "{count, plural, one {# изменён} few {# изменено} many {# изменено} other {# изменено}}",
       "dialogLabel": "Настройки чата",
       "temperature": "Температура",
@@ -25,8 +25,8 @@
       "samplerDefaults": "Значения бэкенда",
       "kvCache": "KV-кэш"
     },
-    "visionOff": null,
-    "reloadWithVision": null
+    "visionOff": "Эта модель читает изображения только при включённой функции Vision. Она загружена с выключенной Vision, поэтому изображение ждёт здесь.",
+    "reloadWithVision": "Перезагрузить с Vision"
   },
   "thinkingMode": {
     "label": "Размышление",
@@ -78,7 +78,7 @@
     "code": "Прикрепить код",
     "removeAttachment": "Удалить вложение",
     "imageTooLarge": "Изображение должно быть меньше 10 МБ",
-    "unsupported": null
+    "unsupported": "{name} — не файл, который может прочитать этот чат"
   },
   "modelPicker": {
     "label": "Модель",
@@ -220,13 +220,13 @@
       "tokensTotal": "{count} всего",
       "responseTime": "Время ответа",
       "decodeSpeed": "Скорость декодирования",
-      "speculativeDecoding": null,
+      "speculativeDecoding": "Спекулятивное декодирование",
       "requestedCache": "Запрошенный кэш",
       "requestedFit": "Запрошенное размещение",
-      "requestedSpeculative": null,
+      "requestedSpeculative": "Запрошенное спекулятивное декодирование",
       "runtimeStatus": "Состояние среды выполнения",
       "treeBudget": "Бюджет дерева",
-      "draftAcceptance": null,
+      "draftAcceptance": "Принятие черновика",
       "avgTokens": "{value} в среднем токенов",
       "draftModel": "Черновая модель"
     }
@@ -515,9 +515,9 @@
       "less": "короче",
       "memoryLoaded": "{model} остаётся загруженной: примерно {gb} ГБ свободно.",
       "memoryFree": "Примерно {gb} ГБ свободно.",
-      "memoryLoadedGpu": null,
-      "memoryFreeGpu": null,
-      "memoryChatUnloads": null,
+      "memoryLoadedGpu": "{model} остаётся загруженной: свободно около {gb} ГБ памяти GPU.",
+      "memoryFreeGpu": "Свободно около {gb} ГБ памяти GPU.",
+      "memoryChatUnloads": "Модель чата выгружается на время рендера и затем загружается снова.",
       "approveThisLabel": "Одобрить только это ({kind}): {prompt}",
       "perShot": "Время на кадр",
       "shotNumber": "Кадр {n}",
@@ -526,14 +526,14 @@
       "unknownTime": "время неизвестно",
       "moreShots": "и ещё: {count}",
       "total": "Итого",
-      "leadSubtitle": null,
-      "approveStep": null,
-      "approveCarryOn": null,
-      "decline": null,
-      "carryNote": null,
-      "totalSome": null,
-      "totalAll": null,
-      "carryHoursShort": null
+      "leadSubtitle": "Руководитель проекта хочет создать это. Ничего не рендерится, пока вы не одобрите.",
+      "approveStep": "Одобрить этот шаг",
+      "approveCarryOn": "Одобрить и продолжать без вопросов",
+      "decline": "Отклонить",
+      "carryNote": "Он останавливается сам, когда фильм готов, когда ему нужны вы или когда выйдет время.",
+      "totalSome": "Около {time} для тех, у кого есть время. У остальных его пока нет.",
+      "totalAll": "Всего около {time}.",
+      "carryHoursShort": "Часы"
     },
     "job": {
       "declined": "Отклонено. Ничего не создано.",
@@ -574,9 +574,9 @@
       "running": "Этот ответ всё ещё готовится. Он появится здесь, когда будет готов."
     },
     "moved": {
-      "text": null,
-      "openProject": null,
-      "openProjects": null
+      "text": "Этот чат использовал инструменты Studio. Теперь они работают внутри проекта, где фильм делает руководитель проекта.",
+      "openProject": "Открыть его проект",
+      "openProjects": "Открыть «Проекты»"
     }
   },
   "skillsChat": {
@@ -617,11 +617,11 @@
       "repeated_error": "одна и та же ошибка повторилась 3 раза: {detail}",
       "calls_unreadable": "вызовы инструментов модели не удалось прочитать 3 хода подряд, поэтому они не выполнялись: {detail}",
       "call_refused": "один и тот же вызов отклонён 3 хода подряд, поэтому ничего не изменилось: {detail}",
-      "context_full": null,
+      "context_full": "в разговоре почти не осталось места ({detail}). Начните новый тред с руководителем проекта, чтобы продолжить; проект сохранён.",
       "plan_declined": "вы отклонили план.",
       "plan_edit": "вы попросили изменить план.",
       "plan_unanswered": "план ждал ответа и не получил его, поэтому ничего не создано.",
-      "approval_expired": null,
+      "approval_expired": "время для продолжения без вопросов вышло.",
       "user_stopped": "вы остановили запуск.",
       "user_message": "вы отправили сообщение.",
       "model_unavailable": "модель чата не загружена и её не удалось загрузить снова: {detail}",
@@ -629,8 +629,8 @@
       "app_restart": "приложение перезапустилось во время работы.",
       "gpu_reload_failed": "модель чата не удалось загрузить снова после создания: {detail}",
       "job_stalled": "задача не продвигается уже {minutes} мин: {detail}",
-      "asked_owner": null,
-      "needs_owner": null
+      "asked_owner": "у него есть вопрос к вам.",
+      "needs_owner": "ему нужно то, что можете изменить только вы ({detail})."
     }
   }
 }

@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "Einstellungen",
-      "tooltip": null,
+      "tooltip": "Temperatur, Sampler, KV-Cache, Werkzeuge und Prompts",
       "changed": "{count, plural, one {# geändert} other {# geändert}}",
       "dialogLabel": "Chat-Einstellungen",
       "temperature": "Temperatur",
@@ -25,8 +25,8 @@
       "samplerDefaults": "Backend-Standards",
       "kvCache": "KV-Cache"
     },
-    "visionOff": null,
-    "reloadWithVision": null
+    "visionOff": "Dieses Modell liest Bilder nur mit eingeschaltetem Vision. Es wurde ohne Vision geladen, darum wartet das Bild hier.",
+    "reloadWithVision": "Mit Vision neu laden"
   },
   "thinkingMode": {
     "label": "Denken",
@@ -78,7 +78,7 @@
     "code": "Code anhängen",
     "removeAttachment": "Anhang entfernen",
     "imageTooLarge": "Bild muss unter 10 MB sein",
-    "unsupported": null
+    "unsupported": "{name} ist keine Datei, die dieser Chat lesen kann"
   },
   "modelPicker": {
     "label": "Modell",
@@ -220,13 +220,13 @@
       "tokensTotal": "{count} gesamt",
       "responseTime": "Antwortzeit",
       "decodeSpeed": "Decode-Geschwindigkeit",
-      "speculativeDecoding": null,
+      "speculativeDecoding": "Spekulatives Decoding",
       "requestedCache": "Angeforderter Cache",
       "requestedFit": "Angeforderter Fit",
-      "requestedSpeculative": null,
+      "requestedSpeculative": "Angefordertes spekulatives Decoding",
       "runtimeStatus": "Laufzeit-Status",
       "treeBudget": "Tree-Budget",
-      "draftAcceptance": null,
+      "draftAcceptance": "Draft-Akzeptanz",
       "avgTokens": "{value} Ø Tokens",
       "draftModel": "Draft-Modell"
     }
@@ -515,9 +515,9 @@
       "less": "weniger",
       "memoryLoaded": "{model} bleibt geladen: etwa {gb} GB frei.",
       "memoryFree": "Etwa {gb} GB frei.",
-      "memoryLoadedGpu": null,
-      "memoryFreeGpu": null,
-      "memoryChatUnloads": null,
+      "memoryLoadedGpu": "{model} bleibt geladen: etwa {gb} GB GPU-Speicher frei.",
+      "memoryFreeGpu": "Etwa {gb} GB GPU-Speicher frei.",
+      "memoryChatUnloads": "Das Chat-Modell wird während des Renderns entladen und danach wieder geladen.",
       "approveThisLabel": "Nur diesen {kind} genehmigen: {prompt}",
       "perShot": "Zeit pro Shot",
       "shotNumber": "Shot {n}",
@@ -526,14 +526,14 @@
       "unknownTime": "Zeit unbekannt",
       "moreShots": "und {count} weitere",
       "total": "Gesamt",
-      "leadSubtitle": null,
-      "approveStep": null,
-      "approveCarryOn": null,
-      "decline": null,
-      "carryNote": null,
-      "totalSome": null,
-      "totalAll": null,
-      "carryHoursShort": null
+      "leadSubtitle": "Die Projektleitung möchte diese erstellen. Nichts wird gerendert, bis du zustimmst.",
+      "approveStep": "Diesen Schritt genehmigen",
+      "approveCarryOn": "Genehmigen und ohne Nachfrage weitermachen",
+      "decline": "Ablehnen",
+      "carryNote": "Sie hört von selbst auf, wenn der Film fertig ist, wenn sie dich braucht oder wenn die Zeit abläuft.",
+      "totalSome": "Etwa {time} für die mit einer Zeitangabe. Die anderen haben noch keine.",
+      "totalAll": "Etwa {time} insgesamt.",
+      "carryHoursShort": "Stunden"
     },
     "job": {
       "declined": "Abgelehnt. Nichts wurde erstellt.",
@@ -574,9 +574,9 @@
       "running": "Diese Antwort wird noch erstellt. Sie erscheint hier, wenn sie fertig ist."
     },
     "moved": {
-      "text": null,
-      "openProject": null,
-      "openProjects": null
+      "text": "Dieser Chat hat die Studio-Werkzeuge benutzt. Sie arbeiten jetzt in einem Projekt, in dem die Projektleitung den Film macht.",
+      "openProject": "Projekt dazu öffnen",
+      "openProjects": "Projekte öffnen"
     }
   },
   "skillsChat": {
@@ -617,11 +617,11 @@
       "repeated_error": "derselbe Fehler kam 3-mal zurück: {detail}",
       "calls_unreadable": "die Werkzeugaufrufe des Modells konnten 3 Züge in Folge nicht gelesen werden, daher liefen sie nie: {detail}",
       "call_refused": "derselbe Aufruf wurde 3 Züge in Folge abgelehnt, daher hat sich nichts geändert: {detail}",
-      "context_full": null,
+      "context_full": "die Unterhaltung hat fast keinen Platz mehr ({detail}). Starte einen neuen Thread mit der Projektleitung, um weiterzumachen; das Projekt ist gespeichert.",
       "plan_declined": "du hast den Plan abgelehnt.",
       "plan_edit": "du hast eine Änderung am Plan verlangt.",
       "plan_unanswered": "ein Plan wartete ohne Antwort, daher wurde nichts erstellt.",
-      "approval_expired": null,
+      "approval_expired": "die Zeit zum Weitermachen ohne Nachfrage ist abgelaufen.",
       "user_stopped": "du hast gestoppt.",
       "user_message": "du hast eine Nachricht geschickt.",
       "model_unavailable": "das Chat-Modell ist nicht geladen und ließ sich nicht erneut laden: {detail}",
@@ -629,8 +629,8 @@
       "app_restart": "die App wurde während des Laufs neu gestartet.",
       "gpu_reload_failed": "das Chat-Modell ließ sich nach einem Rendering nicht erneut laden: {detail}",
       "job_stalled": "ein Auftrag macht seit {minutes} Minuten keinen Fortschritt: {detail}",
-      "asked_owner": null,
-      "needs_owner": null
+      "asked_owner": "sie hat eine Frage an dich.",
+      "needs_owner": "sie braucht etwas, das nur du ändern kannst ({detail})."
     }
   }
 }

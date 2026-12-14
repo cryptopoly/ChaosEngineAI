@@ -580,7 +580,7 @@
       "takesHint": "Cada versão usa seu próprio seed; com mais de uma, a pontuação de sincronia mantém a melhor e as outras ficam na Galeria de vídeo. Vocais cantados usam 3 versões por padrão, fala 1.",
       "length": "Este clipe tem {seconds} s; a sincronia labial precisa de {min} a {max} s. Altere a duração do clipe.",
       "needsStill": "A sincronia labial começa de uma imagem inicial: adicione uma acima.",
-      "estimate": null,
+      "estimate": "Cerca de {value} {unit} para {takes, plural, one {# take} other {# takes}} de um clipe de {seconds} s.",
       "score": {
         "installed": "A pontuação de sincronia está instalada: a melhor das {takes} versões é mantida.",
         "missing": "As versões não são pontuadas: a pontuação de sincronia não está instalada, então todas as {takes} versões ficam na Galeria de vídeo e a versão 1 é usada.",
@@ -821,12 +821,12 @@
         "granite-speech-5_0-2b": "Seis idiomas, com o inglês em primeiro lugar; pode detectar o idioma sozinho.",
         "nemotron-3_5-transcribe-30b": "O maior, com 40 idiomas; para uma GPU com cerca de 80 GB de memória.",
         "fluid-speech-pro": "Parakeet TDT v3 treinado adicionalmente pela FluidVoice: muito rápido, 25 idiomas europeus, detecta o idioma sozinho.",
-        "cohere-transcribe-2_0": null,
-        "cohere-transcribe-2_0-nano": null
+        "cohere-transcribe-2_0": "14 idiomas, muito preciso e rápido; usa o ajuste Idioma ou o detecta, e marca o tempo de cada palavra sozinho.",
+        "cohere-transcribe-2_0-nano": "O Cohere pequeno: menos de 1 GB, 14 idiomas, muito rápido, e marca o tempo de cada palavra sozinho."
       },
       "sttFit": "Cabe · {gb} GB de memória da GPU",
       "sttFitAbout": "Cabe · cerca de {gb} GB de memória da GPU (estimativa)",
-      "sttFitMeasured": null,
+      "sttFitMeasured": "Medido, com cerca de 1 GB de folga somado.",
       "sttFitEstimate": "Uma estimativa a partir do tamanho dos pesos; não medida aqui.",
       "sttDownloading": "{percent}% · {done} de {total} GB",
       "sttDownloadingName": "Baixando {name}",
@@ -1231,7 +1231,7 @@
       "chip": "{peak} GB, {seconds} s por 10 s",
       "unmeasuredChip": "{gb} GB, não medido",
       "kokoroDetail": "parte do runtime de voz, abaixo de 1 GB",
-      "detail": null,
+      "detail": "{peak} GB na memória, cerca de {seconds} s para cada 10 s de fala",
       "unmeasuredDetail": "velocidade e memória ainda não medidas",
       "download": "Baixar {gb} GB"
     },
@@ -1450,9 +1450,9 @@
     "title": "Recomendado para esta máquina",
     "measured": "Medido",
     "estimated": "Estimado",
-    "measuredTitle": null,
+    "measuredTitle": "Medido em hardware comparável.",
     "estimatedTitle": "Vem do model card, da documentação upstream ou de uma máquina semelhante; não medido neste hardware.",
-    "measuredOn": null,
+    "measuredOn": "medido em hardware comparável",
     "applyAll": "Aplicar recomendados",
     "allApplied": "Tudo em uso",
     "inUse": "Em uso",
@@ -1490,43 +1490,43 @@
     "endHint": "O clipe termina com esta imagem. Usada sozinha, o prompt se move em direção a ela."
   },
   "advice": {
-    "betterTight": null,
-    "wordsOnly": null,
-    "takesLook": null,
-    "takesRedraw": null,
-    "startsFromPicture": null,
-    "startsAndEnds": null,
-    "recommended": null,
-    "faster": null,
-    "recommendedOption": null,
-    "fasterOption": null,
-    "tight": null,
-    "licenceNo": null,
-    "licenceLimited": null,
-    "notInstalled": null,
-    "get": null,
-    "getSized": null,
-    "switchTo": null,
-    "removePictures": null,
-    "wordsOnlyTitle": null,
-    "castTitle": null,
-    "wordsOnlyPicture": null,
-    "wordsOnlyStart": null,
-    "wordsOnlyShot": null,
-    "installedOther": null,
-    "wordsOnlyFilm": null,
-    "filmTitle": null,
-    "shotTitle": null,
-    "wordsOnlyCast": null,
-    "recommendedIs": null,
-    "noneRuns": null,
-    "automaticClips": null,
-    "automaticPictures": null,
-    "forPictures": null,
-    "gated": null,
-    "extraLeftOut": null,
-    "endLeftOut": null,
-    "removeEndPicture": null
+    "betterTight": "Melhor, mas justo aqui: {model}.",
+    "wordsOnly": "Só palavras: não pode usar suas imagens",
+    "takesLook": "Usa imagens: mantém o visual de um personagem (até {max})",
+    "takesRedraw": "Usa uma imagem e a redesenha: não leva um personagem para uma cena nova",
+    "startsFromPicture": "Parte de uma imagem",
+    "startsAndEnds": "Parte de uma imagem e pode terminar em outra",
+    "recommended": "Recomendado",
+    "faster": "Mais rápido",
+    "recommendedOption": "{name} (recomendado)",
+    "fasterOption": "{name} (mais rápido)",
+    "tight": "Cabe justo neste computador: feche outros apps antes.",
+    "licenceNo": "{licence}: sem uso comercial.",
+    "licenceLimited": "{licence}: limita o uso comercial.",
+    "notInstalled": "{model}, não instalado. {reason}",
+    "get": "Obter {model}",
+    "getSized": "Obter {model} ({size})",
+    "switchTo": "Trocar para {model}",
+    "removePictures": "Remover as imagens",
+    "wordsOnlyTitle": "{model} não pode usar suas imagens",
+    "castTitle": "{model} não pode manter o visual do seu elenco",
+    "wordsOnlyPicture": "Ele trabalha só com palavras, então a imagem que você adicionou fica de fora.",
+    "wordsOnlyStart": "Ele faz clipes só com palavras, então sua imagem inicial fica de fora.",
+    "wordsOnlyShot": "Ele faz clipes só com palavras, então o clipe de um plano não pode partir da imagem dele.",
+    "installedOther": "{model}. {reason}",
+    "wordsOnlyFilm": "Ele faz imagens só com palavras, então os personagens podem ficar diferentes em cada plano.",
+    "filmTitle": "{model} não pode manter o visual de um personagem",
+    "shotTitle": "{model} não pode iniciar um clipe a partir de uma imagem",
+    "wordsOnlyCast": "Ele trabalha só com palavras, então as imagens do seu elenco ficam de fora e cada personagem é só descrito em palavras.",
+    "recommendedIs": "Recomendado: {model}. {reason}",
+    "noneRuns": "Nenhum modelo que possa usar imagens cabe neste computador.",
+    "automaticClips": "Automático usa o melhor modelo instalado que inicia um clipe a partir da imagem.",
+    "automaticPictures": "Automático usa o melhor modelo instalado que mantém o visual de um personagem, ou o mais rápido se nenhum estiver instalado.",
+    "forPictures": "Para usar suas imagens, escolha {model}.",
+    "gated": "Aceite os termos dele no Hugging Face antes do download.",
+    "extraLeftOut": "{max, plural, one {Só a primeira imagem é usada: este modelo aceita uma.} other {Só as primeiras # imagens são usadas: este modelo não aceita mais.}}",
+    "endLeftOut": "{model} não pode terminar um clipe em uma imagem, então sua imagem final fica de fora.",
+    "removeEndPicture": "Remover a imagem final"
   },
   "sizePresets": {
     "aspect": "Proporção",
@@ -1537,11 +1537,11 @@
     "current": "Tamanho atual: {width} x {height} ({megapixels} MP)"
   },
   "shapeUse": {
-    "wide": null,
-    "stories": null,
-    "post": null,
-    "postTaller": null,
-    "square": null
+    "wide": "Widescreen",
+    "stories": "Stories e vídeos curtos",
+    "post": "Post vertical",
+    "postTaller": "Post vertical, mais alto",
+    "square": "Post quadrado"
   },
   "estimate": {
     "time": "Cerca de {time}",
@@ -1557,7 +1557,7 @@
     "queueRunning": "{what} está em execução, faltam cerca de {time}. O seu trabalho começa depois.",
     "queuePosition": "Aguardando a conclusão de outro trabalho (posição {position})",
     "dangerAck": "Executar mesmo assim. Aceito que o backend possa travar.",
-    "chatUnloads": null,
+    "chatUnloads": "O modelo de chat é descarregado durante a renderização e carregado de novo depois.",
     "duration": {
       "seconds": "{n} s",
       "minutes": "{n} min",
@@ -1762,7 +1762,7 @@
       "textEncoder": "Codificador de texto ausente",
       "soundsPack": "Pacote de sons não instalado",
       "musicPack": "Pacote de música não instalado",
-      "aceMusicPack": null
+      "aceMusicPack": "Pacote ACE Music não instalado"
     },
     "studioMode": {
       "label": "Música ou efeitos sonoros",
@@ -1817,7 +1817,7 @@
       "done": "Pronto, carregando…"
     },
     "modelPicker": "Modelo de música",
-    "aceMusicPackMissing": null
+    "aceMusicPackMissing": "O pacote ACE Music ainda não está instalado. Instale-o em Modelos de música e áudio (cerca de {size} GB)."
   },
   "audioPlayer": {
     "timeOf": "{current} de {total}"
@@ -1852,7 +1852,7 @@
       "noVoice": "nenhuma",
       "modelTimed": "{name} · cerca de {time} por imagem",
       "automaticFast": "Automático: o mais rápido ({name})",
-      "automaticLook": null,
+      "automaticLook": "Automático: mantém o visual de um personagem ({name})",
       "automaticQuality": "Automático: melhor qualidade ({name})",
       "stillTime": "{name}: cerca de {time} por imagem em {width} x {height}",
       "finalImageModel": "Modelo de imagem da passagem final",
@@ -2034,7 +2034,7 @@
     },
     "preview": {
       "emptyHint": "Adicione um plano para reproduzir o filme.",
-      "buttonHint": null,
+      "buttonHint": "Reproduz os takes ativos em ordem com o som do filme, sem renderizar nada.",
       "button": "Reproduzir filme",
       "shotTitled": "Plano {n} · {title}",
       "shot": "Plano {n}",
@@ -2065,7 +2065,7 @@
     },
     "captions": {
       "toggle": "Mostrar legendas (C)",
-      "none": null,
+      "none": "Ainda sem legendas. Crie-as a partir da faixa de voz na aba Som.",
       "short": "CC"
     },
     "compare": {
@@ -2190,7 +2190,7 @@
         "pickLabel": "Modelo de chat para carregar",
         "using": "Planejando com {name}",
         "vision": "· lê suas imagens",
-        "leadHas": null
+        "leadHas": "O líder está com o modelo de chat. Ele fica livre de novo quando o líder terminar."
       },
       "motion": "Movimento",
       "pictures": {
@@ -2241,9 +2241,9 @@
       "seconds": "{n} s",
       "send": "Enviar",
       "shots": {
-        "empty": null,
+        "empty": "Ainda sem planos. Escreva um briefing e proponha planos, ou adicione-os um a um na aba Rascunhos.",
         "title": "Planos",
-        "toBoard": null
+        "toBoard": "Criá-los em Rascunhos"
       },
       "tab": "Plano",
       "suggest": {
@@ -2254,7 +2254,7 @@
         "shotsRange": "de {low} a {high} planos",
         "title": "Uma regra prática pela duração: planos de 4 a 5 s. O modelo pode escolher de outra forma.",
         "useLength": "Usar {length}",
-        "overCap": null
+        "overCap": "Propor escreve no máximo {max} planos; adicione o resto na aba Rascunhos."
       },
       "direct": {
         "shotTitled": "Plano {n} ({title})"
@@ -2290,7 +2290,7 @@
       "modeWordsChosen": "O estilo entra em cada prompt como palavras, como definido no Elenco.",
       "noLogo": "Nenhum",
       "noPalette": "Adicione uma imagem para ler as cores dela.",
-      "none": null,
+      "none": "Ainda sem estilo. Adicione um, ou solte imagens de estilo na aba Planos.",
       "paletteLabel": "Cores lidas das imagens",
       "pictureAlt": "{name}, imagem {n}",
       "position": {
@@ -2365,9 +2365,9 @@
       "kindCharacter": "Personagem",
       "kindPlace": "Lugar",
       "kindStyle": "Estilo",
-      "lockedShot": null,
+      "lockedShot": "Este plano está travado. Destrave-o na aba Rascunhos para refazê-lo.",
       "noPrompt": "Nenhum prompt de imagem ainda.",
-      "noSong": null,
+      "noSong": "Anexe uma música na aba Planos para ver as seções dela na parte de baixo.",
       "openCast": "Editar em Elenco",
       "orderAll": "Ordenar todos os planos",
       "orderThese": "Ordenar estes {n}",
@@ -2428,8 +2428,8 @@
       "sectionName": "Seção {label}, de {from} a {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# seção} other {# seções}}",
       "timeLyrics": "Cronometrar a letra",
-      "timedSections": null,
-      "timedSpeech": null,
+      "timedSections": "Sincronizado pelas seções. As linhas são legendas no clipe da música na aba Som; Desfazer as remove.",
+      "timedSpeech": "Sincronizado de ouvido. As linhas são legendas no clipe da música na aba Som; Desfazer as remove.",
       "timing": "Cronometragem",
       "timingAuto": "Automática",
       "timingSections": "Pelas seções",
@@ -2579,15 +2579,15 @@
       "stale": "{n} desatualizado(s)",
       "metaFormat": "{shots, plural, one {# plano} other {# planos}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 planos · {format}",
-      "variantOf": null,
-      "variant": null,
+      "variantOf": "Variante de {name}",
+      "variant": "Variante",
       "status": {
-        "exported": null,
-        "byHand": null,
-        "working": null,
-        "needsYou": null,
-        "paused": null,
-        "ready": null
+        "exported": "Exportado",
+        "byHand": "À mão",
+        "working": "Líder trabalhando",
+        "needsYou": "Precisa de você",
+        "paused": "Líder em pausa",
+        "ready": "Pronto para começar"
       }
     },
     "deleteBody": "{name} e todos os takes, imagens estáticas e sons da pasta dele serão excluídos. Isso não pode ser desfeito.",
@@ -2640,7 +2640,7 @@
     },
     "openNamed": "Abrir {name}",
     "moreActionsFor": "Mais ações para {name}",
-    "editOwn": null
+    "editOwn": "Editar meus próprios arquivos"
   },
   "storyboard": {
     "cancel": "Cancelar",
@@ -2734,14 +2734,14 @@
       "upscaleSame": "O filme já tem este tamanho ou maior, então nada é ampliado.",
       "more": "Mais",
       "whyBusy": "Uma renderização está em andamento. A exportação começa quando ela terminar ou você cancelá-la.",
-      "whyEmpty": null,
+      "whyEmpty": "Nada para exportar ainda: nenhum plano tem clipe. Crie clipes na aba Rascunhos.",
       "methodSharp": "Mais nítido (IA, exige o complemento Ampliar)",
       "methodStandard": "Ampliação padrão",
       "method": "Como ampliar",
       "methodNeedsAddon": "O complemento Ampliar não está instalado, então a exportação não vai iniciar com esta escolha. Instale-o ou escolha “Ampliação padrão”.",
       "methodOpenUpscale": "Abrir a aba Ampliar",
       "anyway": "Exportar mesmo assim",
-      "whyLead": null
+      "whyLead": "Exportar fica desativado até o líder terminar."
     },
     "importAudio": "Importar áudio",
     "importAudioPath": "Caminho do arquivo de áudio",
@@ -2805,9 +2805,9 @@
       "zoomOut": "Reduzir",
       "loadingCut": "Carregando as versões para reproduzir o filme…"
     },
-    "emptyShots": null,
-    "openInStoryboard": null,
-    "openStoryboard": null,
+    "emptyShots": "Nada para mixar ainda. Crie planos primeiro na aba Rascunhos.",
+    "openInStoryboard": "Abrir em Rascunhos",
+    "openStoryboard": "Abrir Rascunhos",
     "source": {
       "label": "O que Reproduzir toca",
       "cut": "Corte bruto",
@@ -2978,9 +2978,9 @@
     },
     "aceMusic": {
       "pack": {
-        "title": null,
-        "failedTitle": null,
-        "body": null
+        "title": "Instalar o pacote ACE Music",
+        "failedTitle": "Não foi possível instalar o pacote ACE Music.",
+        "body": "O ACE Music roda em um pacote próprio. Cerca de {size} GB, instalado uma só vez."
       }
     }
   },
@@ -3059,7 +3059,7 @@
   "exportTab": {
     "bundleBody": "Um arquivo .chaosfilm com os planos, versões, imagens do elenco e som, para fazer backup do projeto ou abri-lo em outro computador.",
     "bundleTitle": "Pacote do projeto",
-    "openStoryboard": null,
+    "openStoryboard": "Abrir em Rascunhos",
     "line": {
       "cloned": "Uma voz clonada é usada, então a etiqueta de IA é sempre gravada.",
       "noCaptions": "Sem legendas.",
@@ -3074,7 +3074,7 @@
       "loudnessOff": "O som fica como foi mixado (sem alvo de volume).",
       "upscale": "É ampliado para {size} no final: mais pixels, não mais detalhes."
     },
-    "openMixer": null,
+    "openMixer": "Abrir Som",
     "extrasTitle": "Legendas e extras",
     "extrasAiOn": "Marca de IA",
     "extrasAiOff": "Sem marca de IA",
@@ -3086,7 +3086,7 @@
   "overview": {
     "cast": "{n, plural, =0 {sem elenco} one {# no elenco} other {# no elenco}}",
     "noSound": "ainda sem som",
-    "defaultsTitle": null,
+    "defaultsTitle": "Configuração do filme",
     "sheet": "Cenas",
     "sound": "{n, plural, one {# clipe de som} other {# clipes de som}}",
     "staleBadge": "Desatualizada",
@@ -3101,8 +3101,8 @@
       "preview": "Prévia renderizada nesta sessão",
       "title": "Atividade recente"
     },
-    "goToShotLabel": null,
-    "goToShot": null
+    "goToShotLabel": "Ir para o plano {n}",
+    "goToShot": "Ir para o plano"
   },
   "picker": {
     "adding": "Adicionando a imagem…",
@@ -3155,12 +3155,12 @@
       "mixer": "Mixer",
       "overview": "Visão geral",
       "storyboard": "Storyboard",
-      "editor": null
+      "editor": "Editor"
     },
     "tabsLabel": "Projeto",
     "settings": {
-      "models": null,
-      "openAll": null
+      "models": "{format} · modelo de imagem {imageModel} · modelo de vídeo {videoModel} · voz {voice}",
+      "openAll": "Mudar tamanho, formato, modelos e voz"
     }
   },
   "templates": {
@@ -3247,10 +3247,10 @@
     "sample": "Filme de exemplo",
     "musicVideoMeta": "Começa pela música",
     "musicVideoNote": "Abre na etapa Música: adicione a música e depois corte-a em planos. Formato {aspect}, {resolution}, {fps} fps; mude abaixo.",
-    "editorMeta": null,
-    "editorNote": null,
-    "musicVideo": null,
-    "editor": null
+    "editorMeta": "Seus vídeos, imagens e músicas",
+    "editorNote": "Abre no Editor: adicione seus próprios vídeos, imagens e músicas, corte-os e exporte um MP4. Nada é gerado. Formato {aspect}, {resolution}, {fps} fps; mude abaixo.",
+    "musicVideo": "Videoclipe",
+    "editor": "Editar meus próprios arquivos"
   },
   "voicePicker": {
     "automatic": "Sem voz (automático)",
@@ -3360,8 +3360,8 @@
     "quality": {
       "notInstalled": "Ainda não baixado",
       "downloadMissing": "Baixar os modelos que faltam",
-      "downloadOptional": null,
-      "needsMflux": null,
+      "downloadOptional": "Baixar {label} ({size} GB)",
+      "needsMflux": "{label} roda pela ferramenta de imagem. Instale o mflux no Setup primeiro e depois baixe aqui.",
       "notOffered": "{label} não está disponível: precisa de mais memória gráfica do que este computador tem."
     },
     "size": {
@@ -3458,9 +3458,9 @@
     },
     "chooseFirst": "Escolha um vídeo para começar.",
     "folder": {
-      "label": null,
-      "change": null,
-      "reset": null
+      "label": "Salvar em {path}",
+      "change": "Mudar pasta…",
+      "reset": "Usar o padrão"
     }
   },
   "guide": {
@@ -3479,7 +3479,7 @@
       "current": "Agora",
       "attention": "Pede atenção",
       "progress": "Em andamento",
-      "skipped": null,
+      "skipped": "Opcional",
       "todo": "A fazer"
     },
     "action": {
@@ -3487,7 +3487,7 @@
       "openCast": "Abrir Elenco",
       "cutPlan": "Cortar a música em planos",
       "planShots": "Planejar os planos",
-      "openStoryboard": null,
+      "openStoryboard": "Abrir Rascunhos",
       "watchBatch": "Acompanhar o progresso",
       "resumeBatch": "Retomar",
       "retryFailed": "Tentar de novo",
@@ -3500,10 +3500,10 @@
       "assignVocals": "Dar a cada plano o seu vocal",
       "makeLipsync": "Criar os clipes com sincronia labial",
       "openCoverage": "Ver quais planos cantam",
-      "openMixer": null,
+      "openMixer": "Abrir Som",
       "openCheck": "Revisar antes de exportar",
       "export": "Abrir Exportar",
-      "noShots": null
+      "noShots": "Ainda não há planos para criar."
     },
     "label": "Etapas do filme"
   },
@@ -3518,7 +3518,7 @@
     "stopsVideoTools": "As ferramentas de vídeo ainda não estão instaladas: instale-as abaixo e então a exportação poderá rodar.",
     "worthFixingNone": "Nada para corrigir.",
     "fix": {
-      "plan": null,
+      "plan": "Abrir Planos",
       "song": "Abrir a etapa Música",
       "cast": "Abrir Elenco",
       "shot": "Abrir o plano {n}"
@@ -3527,333 +3527,333 @@
   },
   "editor": {
     "clip": {
-      "label": null,
-      "pictureSeconds": null,
-      "start": null,
-      "end": null,
-      "splitHint": null,
-      "split": null,
-      "comesIn": null,
-      "cut": null,
-      "crossfade": null,
-      "fadeSeconds": null,
-      "sound": null,
-      "soundLabel": null,
-      "remove": null,
-      "safe": null
+      "label": "Clipe selecionado",
+      "pictureSeconds": "Segundos na tela",
+      "start": "Começa em (s)",
+      "end": "Termina em (s)",
+      "splitHint": "Mova a agulha para dentro deste clipe para dividi-lo ali.",
+      "split": "Dividir na agulha",
+      "comesIn": "Entra com",
+      "cut": "Um corte",
+      "crossfade": "Dissolução",
+      "fadeSeconds": "Dissolução (s)",
+      "sound": "Som próprio do clipe: {percent}%",
+      "soundLabel": "Som próprio do clipe",
+      "remove": "Remover do filme",
+      "safe": "Seu arquivo nunca é alterado. Desfazer traz de volta um clipe removido."
     },
     "strip": {
-      "label": null,
-      "select": null,
-      "earlier": null,
-      "later": null
+      "label": "Clipes em ordem",
+      "select": "Selecionar {name}",
+      "earlier": "Mover {name} para antes",
+      "later": "Mover {name} para depois"
     },
-    "addMore": null,
-    "add": null,
-    "uploading": null,
-    "adding": null,
-    "refused": null,
+    "addMore": "Adicionar arquivos",
+    "add": "Adicionar vídeos, imagens e músicas",
+    "uploading": "Enviando arquivos: {done} de {total}",
+    "adding": "Adicionando seus arquivos…",
+    "refused": "Deixados de fora (não são arquivos de vídeo, imagem ou som): {names}",
     "empty": {
-      "title": null,
-      "body": null,
-      "drop": null
+      "title": "Faça um filme com seus próprios arquivos",
+      "body": "Adicione seus vídeos, imagens e uma música de uma vez. Eles ficam na ordem em que você os escolhe; depois corte, reordene e exporte um MP4.",
+      "drop": "Ou solte os arquivos aqui."
     },
-    "preparing": null,
-    "playhead": null,
-    "copies": null,
-    "selectHint": null,
-    "noClips": null,
+    "preparing": "Criando uma cópia leve para a prévia…",
+    "playhead": "Agulha",
+    "copies": "{n, plural, one {Criando uma cópia leve para a prévia de # clipe grande para que ele toque sem travar. A exportação usa o original.} other {Criando cópias leves para a prévia de # clipes grandes para que eles toquem sem travar. A exportação usa os originais.}}",
+    "selectHint": "Clique em um clipe abaixo para cortá-lo, dividi-lo ou mudar como ele entra.",
+    "noClips": "Adicione um vídeo ou uma imagem para começar o filme.",
     "music": {
-      "title": null,
-      "none": null,
-      "label": null,
-      "noFade": null,
-      "seconds": null,
-      "volume": null,
-      "volumeLabel": null,
-      "fadeIn": null,
-      "fadeOut": null,
-      "loop": null,
-      "remove": null
+      "title": "Música",
+      "none": "Ainda sem música. Adicione um MP3, WAV, M4A ou outro arquivo de som com Adicionar arquivos.",
+      "label": "Música",
+      "noFade": "Nenhum",
+      "seconds": "{n} s",
+      "volume": "Volume: {percent}%",
+      "volumeLabel": "Volume da música",
+      "fadeIn": "Fade in",
+      "fadeOut": "Fade out",
+      "loop": "Repetir para preencher o filme",
+      "remove": "Remover {name}"
     },
-    "moreSound": null,
+    "moreSound": "Mais controles de som na aba Som",
     "finish": {
-      "wide": null,
-      "tall": null,
-      "square": null,
-      "post": null,
-      "postTaller": null,
-      "label": null,
-      "shape": null,
-      "export": null,
-      "exporting": null,
-      "failed": null,
-      "done": null,
-      "show": null
+      "wide": "Largo 16:9",
+      "tall": "Alto 9:16 (celular)",
+      "square": "Quadrado 1:1",
+      "post": "Post vertical 4:5",
+      "postTaller": "Post mais alto 3:4",
+      "label": "Acabamento",
+      "shape": "Formato",
+      "export": "Exportar MP4",
+      "exporting": "Exportando seu filme…",
+      "failed": "A exportação não terminou.",
+      "done": "{name} exportado",
+      "show": "Mostrar o arquivo"
     },
     "variant": {
-      "save": null,
-      "name": null,
-      "saving": null,
-      "hint": null
+      "save": "Salvar como variante",
+      "name": "Nome da variante",
+      "saving": "Salvando…",
+      "hint": "Uma cópia deste filme para testar outro corte. Usa os mesmos arquivos, então não ocupa espaço extra."
     }
   },
   "imageUpscale": {
-    "action": null,
-    "actionFile": null,
-    "title": null,
-    "intro": null,
-    "source": null,
-    "size": null,
-    "tooLarge": null,
-    "result": null,
-    "needsModel": null,
-    "pause": null,
-    "resume": null,
-    "download": null,
-    "close": null,
-    "start": null,
-    "running": null,
-    "phaseTiles": null,
-    "cancelled": null,
-    "failed": null,
-    "cancelledBody": null,
-    "cancel": null,
-    "madeFrom": null
+    "action": "Ampliar…",
+    "actionFile": "Ampliar uma imagem…",
+    "title": "Ampliar uma imagem",
+    "intro": "Cria uma cópia maior e mais nítida e a salva na Galeria. O original continua como está.",
+    "source": "Imagem",
+    "size": "Tamanho",
+    "tooLarge": "{width} x {height} é grande demais. O limite é de {limit} megapixels e {side} pixels por lado. Escolha um tamanho ou uma imagem menor.",
+    "result": "O resultado terá {width} x {height} pixels.",
+    "needsModel": "Ampliar usa {name}, um modelo separado. Ele é baixado uma só vez ({size} GB).",
+    "pause": "Pausar",
+    "resume": "Retomar download",
+    "download": "Baixar",
+    "close": "Fechar",
+    "start": "Ampliar",
+    "running": "Ampliando a imagem",
+    "phaseTiles": "Ampliando bloco por bloco",
+    "cancelled": "Ampliação cancelada",
+    "failed": "A ampliação falhou",
+    "cancelledBody": "Você cancelou esta ampliação. Nenhuma imagem foi salva.",
+    "cancel": "Cancelar ampliação",
+    "madeFrom": "{scale}x de {width} x {height}"
   },
   "viewer": {
-    "open": null,
-    "openShot": null,
-    "openPicture": null,
-    "previous": null,
-    "next": null,
-    "place": null
+    "open": "Abrir em tamanho grande",
+    "openShot": "Abrir o plano {n} em tamanho grande",
+    "openPicture": "Abrir a imagem {n} em tamanho grande",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "place": "{n} de {count}"
   },
   "startFilm": {
-    "title": null,
-    "placeholder": null,
-    "hint": null,
-    "noChatModel": null,
-    "start": null,
-    "failed": null,
-    "byHand": null,
-    "blank": null,
-    "musicVideo": null,
-    "betaNote": null,
+    "title": "Que filme você quer fazer?",
+    "placeholder": "Um trailer de um minuto para um filme de fantasia com marionetes. Um personagem principal com a mesma aparência em todos os planos. Uma trilha tensa. O título no final. 1080p.",
+    "hint": "O líder do projeto (um modelo de chat neste computador) planeja com você. Nada é renderizado até você aprovar.",
+    "noChatModel": "Nenhum modelo de chat está instalado ainda. Você ainda pode começar: a próxima tela mostra o que baixar.",
+    "start": "Começar",
+    "failed": "Não foi possível iniciar o projeto.",
+    "byHand": "Ou comece à mão:",
+    "blank": "Em branco ou modelo",
+    "musicVideo": "Videoclipe",
+    "betaNote": "Beta: o líder do projeto é novo. Ele pode travar; seu filme é sempre salvo e todas as abas funcionam à mão.",
     "read": {
-      "noLength": null,
-      "minutes": null,
-      "seconds": null,
-      "label": null,
-      "name": null
+      "noLength": "sem duração informada",
+      "minutes": "cerca de {n} min",
+      "seconds": "cerca de {n} s",
+      "label": "Lido das suas palavras:",
+      "name": "chamado {name}"
     },
     "why": {
-      "offline": null,
-      "short": null
+      "offline": "Começar fica desativado até o motor do app responder.",
+      "short": "Escreva mais algumas palavras para começar."
     }
   },
   "lead": {
     "card": {
-      "idle": null,
-      "open": null,
-      "ask": null,
-      "startFirst": null,
-      "restingKept": null
+      "idle": "O líder está parado.",
+      "open": "Abrir a conversa",
+      "ask": "Perguntar ao líder",
+      "startFirst": "Inicie o líder na Visão geral primeiro",
+      "restingKept": "O líder lê isto quando a renderização dele terminar"
     },
-    "title": null,
+    "title": "Líder do projeto",
     "reply": {
-      "send": null,
-      "label": null,
-      "resting": null,
-      "answer": null,
-      "change": null,
-      "placeholder": null,
-      "pauses": null,
-      "sendShort": null
+      "send": "Enviar ao líder",
+      "label": "Mensagem para o líder",
+      "resting": "O líder está descansando durante esta renderização. Ele lê sua mensagem quando voltar.",
+      "answer": "Responder ao líder…",
+      "change": "Pedir uma mudança…",
+      "placeholder": "Diga ao líder o que fazer ou mudar…",
+      "pauses": "Uma mensagem pausa o líder depois deste passo. Continuar devolve o filme a ele.",
+      "sendShort": "Enviar"
     },
     "thread": {
-      "needsYou": null,
-      "steps": null,
-      "you": null
+      "needsYou": "O líder precisa de você",
+      "steps": "{n, plural, one {# passo} other {# passos}} · Detalhes",
+      "you": "Você"
     },
     "shots": {
-      "writing": null,
-      "intro": null,
-      "without": null
+      "writing": "Escrevendo os planos… {seconds} s",
+      "intro": "Aqui está uma lista de planos para o seu briefing. O líder trabalha a partir desses planos.",
+      "without": "Começar sem lista de planos"
     },
-    "idle": null,
+    "idle": "O líder está parado. Inicie-o quando quiser; ele continua do filme como está.",
     "notes": {
-      "title": null,
-      "noMusic": null,
-      "castWords": null,
-      "tries": null,
-      "failed": null
+      "title": "Notas",
+      "noMusic": "O filme não tem música: nada neste computador consegue criá-la ainda. Baixe um modelo de música e o pacote dele em Música, e peça ao líder para adicionar música.",
+      "castWords": "{n, plural, one {# imagem foi feita} other {# imagens foram feitas}} sem a imagem do elenco: o modelo de imagens não pode usar uma.",
+      "tries": "O plano {shot} levou {tries} tentativas.",
+      "failed": "{n, plural, one {O plano {list} falhou e ainda precisa de uma olhada.} other {Os planos {list} falharam e ainda precisam de uma olhada.}}"
     },
     "paused": {
-      "restart": null,
-      "fresh": null,
-      "hoursLabel": null,
-      "keepsAuto": null,
-      "keepsManual": null
+      "restart": "O app foi fechado enquanto o líder trabalhava. Tudo o que foi feito até agora está salvo.",
+      "fresh": "Iniciar uma nova conversa com o líder",
+      "hoursLabel": "Horas",
+      "keepsAuto": "Ele continua sozinho, por até {hours, plural, one {# hora} other {# horas}}. Mudar fica no topo.",
+      "keepsManual": "Ele pergunta antes, como antes. Mudar fica no topo."
     },
     "ready": {
       "lead": {
-        "ok": null,
-        "anyway": null,
-        "noTools": null,
-        "notLoaded": null,
-        "none": null
+        "ok": "Líder do projeto: {model}. Ele pode usar ferramentas.",
+        "anyway": "Líder do projeto: {model}. Não se sabe se ele usa ferramentas, então pode não ir longe.",
+        "noTools": "Não se sabe se {model} usa ferramentas. O líder precisa de um modelo de chat que use.",
+        "notLoaded": "Nenhum modelo de chat está carregado. O líder é um modelo de chat que funciona neste computador.",
+        "none": "Nenhum modelo de chat está instalado. O líder é um modelo de chat que funciona neste computador."
       },
-      "context": null,
+      "context": "A memória do líder para a conversa é pequena ({tokens} tokens). Um filme longo pode precisar de uma nova conversa no meio.",
       "pictures": {
-        "keeps": null,
-        "words": null,
-        "missing": null,
-        "gone": null
+        "keeps": "Imagens: {model}. Ele mantém o visual de um personagem a partir de uma imagem do elenco.",
+        "words": "Imagens: {model}. Ele não pode usar uma imagem do elenco, então o personagem é descrito em palavras e pode ficar diferente de plano para plano.",
+        "missing": "Nenhum modelo de imagem está instalado. O filme precisa de um para as imagens.",
+        "gone": "O modelo de imagem do filme ({model}) não está instalado."
       },
       "clips": {
-        "ok": null,
-        "tight": null,
-        "wontfit": null,
-        "missing": null,
-        "gone": null,
-        "words": null
+        "ok": "Clipes: {model} em {size}.",
+        "tight": "Clipes: {model} em {size} fica justo neste computador. Vai ser lento.",
+        "wontfit": "{model} não consegue fazer clipes de {size} neste computador.",
+        "missing": "Nenhum modelo de vídeo está instalado. O filme precisa de um para os clipes.",
+        "gone": "O modelo de vídeo do filme ({model}) não está instalado.",
+        "words": "Clipes: {model} faz clipes só com palavras, então um clipe não pode partir da imagem do plano."
       },
       "music": {
-        "ok": null,
-        "missing": null
+        "ok": "Música: {model}.",
+        "missing": "Nenhum modelo de música está pronto neste computador, então o filme não terá música."
       },
-      "rest": null,
+      "rest": "O líder descansa enquanto uma renderização roda, para que ela fique com a memória.",
       "fix": {
-        "loading": null,
-        "load": null,
-        "chatModels": null,
-        "anyway": null,
-        "imageModels": null,
-        "useSize": null,
-        "keepSize": null,
-        "musicModels": null,
-        "videoModels": null,
-        "lookLabel": null
+        "loading": "Carregando…",
+        "load": "Carregar {model}",
+        "chatModels": "Abrir Modelos de chat",
+        "anyway": "Tentar mesmo assim",
+        "imageModels": "Abrir Modelos de imagem",
+        "useSize": "Usar {size} (cabe)",
+        "keepSize": "Manter {size} mesmo assim",
+        "musicModels": "Abrir Modelos de música",
+        "videoModels": "Abrir Modelos de vídeo",
+        "lookLabel": "Escolha um modelo que mantenha o visual"
       },
       "level": {
-        "stop": null,
-        "warn": null
+        "stop": "Precisa ser corrigido:",
+        "warn": "Nota:"
       }
     },
     "setup": {
-      "brief": null,
-      "noBrief": null,
-      "size": null,
-      "sizeNote": null,
-      "before": null,
-      "checking": null,
-      "fixFirst": null,
-      "again": null,
-      "start": null,
-      "byHand": null,
-      "checkingFirst": null,
-      "tell": null,
-      "briefPlaceholder": null,
-      "saveBrief": null,
-      "cancelBrief": null,
-      "editBrief": null
+      "brief": "Seu briefing",
+      "noBrief": "Sem briefing, o líder continua do filme como está: ele faz o que falta.",
+      "size": "Tamanho do filme",
+      "sizeNote": "Cabe, Justo e Não cabe dizem o que este computador consegue fazer com o modelo de clipes do filme. Formato, taxa de quadros e modelos ficam em Configuração do filme.",
+      "before": "Antes de começar",
+      "checking": "Verificando os modelos…",
+      "fixFirst": "Começar fica desativado até as linhas marcadas acima serem corrigidas.",
+      "again": "Iniciar o líder de novo",
+      "start": "Iniciar o líder",
+      "byHand": "Trabalhar à mão",
+      "checkingFirst": "Começar fica desativado enquanto os modelos são verificados.",
+      "tell": "Conte ao líder o que é este filme",
+      "briefPlaceholder": "O que acontece, quem aparece, como deve parecer e soar, quanto tempo dura.",
+      "saveBrief": "Salvar o briefing",
+      "cancelBrief": "Cancelar",
+      "editBrief": "Editar o briefing"
     },
     "status": {
-      "setup": null,
-      "approval": null,
-      "renderingEta": null,
-      "rendering": null,
-      "renderingPlain": null,
-      "resting": null,
-      "thinking": null,
-      "question": null,
-      "finished": null,
-      "review": null,
-      "answer": null,
-      "carryOn": null,
-      "export": null,
-      "carrying": null,
-      "stop": null
+      "setup": "Esperando você verificar a configuração.",
+      "approval": "{n, plural, one {Precisa do seu OK para fazer # coisa.} other {Precisa do seu OK para fazer # coisas.}}",
+      "renderingEta": "Fazendo {what} · faltam cerca de {minutes} min.",
+      "rendering": "Fazendo {what}.",
+      "renderingPlain": "Uma renderização está em andamento.",
+      "resting": "O líder está descansando.",
+      "thinking": "Pensando no próximo passo…",
+      "question": "Tem uma pergunta para você.",
+      "finished": "O filme está pronto.",
+      "review": "Revisar",
+      "answer": "Responder",
+      "carryOn": "Continuar",
+      "export": "Exportar",
+      "carrying": "Continua sozinho · faltam {hours} h {minutes} min.",
+      "stop": "Parar"
     },
-    "name": null,
+    "name": "Líder",
     "pause": {
       "short": {
-        "other": null,
-        "size": null,
-        "reload": null,
-        "full": null,
-        "stopped": null,
-        "message": null,
-        "restart": null,
-        "time": null,
-        "declined": null,
-        "unanswered": null,
-        "long": null,
-        "stuck": null,
-        "owner": null,
-        "stalled": null,
-        "failed": null,
-        "reloaded": null
+        "other": "Em pausa.",
+        "size": "Em pausa: {size} não cabe.",
+        "reload": "Em pausa: o modelo de chat não carregou de novo.",
+        "full": "Em pausa: a conversa está cheia.",
+        "stopped": "Em pausa: você o parou.",
+        "message": "Em pausa para ler sua mensagem.",
+        "restart": "Em pausa: o app foi fechado.",
+        "time": "Em pausa: o tempo que você permitiu acabou.",
+        "declined": "Em pausa: você recusou o plano.",
+        "unanswered": "Em pausa: um plano ficou sem resposta.",
+        "long": "Em pausa: ele trabalhou por muito tempo.",
+        "stuck": "Em pausa: o líder está travado.",
+        "owner": "Em pausa: ele precisa da sua decisão.",
+        "stalled": "Em pausa: uma renderização parou de avançar.",
+        "failed": "Em pausa: o modelo de chat falhou.",
+        "reloaded": "Em pausa: o modelo de chat foi carregado de novo."
       },
       "fix": {
-        "useSize": null,
-        "reload": null
+        "useSize": "Usar {size}",
+        "reload": "Carregar o modelo de novo"
       },
-      "details": null,
+      "details": "Detalhes",
       "full": {
-        "size": null,
-        "sizePlain": null,
-        "reload": null,
-        "reloaded": null,
-        "full": null,
-        "stopped": null,
-        "message": null,
-        "time": null,
-        "declined": null,
-        "unanswered": null,
-        "long": null,
-        "stuck": null,
-        "owner": null,
-        "stalled": null,
-        "failed": null,
-        "other": null
+        "size": "{model} não consegue fazer clipes de {size} neste computador, então o líder parou.",
+        "sizePlain": "Clipes de {size} não cabem neste computador, então o líder parou.",
+        "reload": "O modelo de chat não pôde ser carregado de novo depois da renderização. Tudo o que foi feito até agora está salvo.",
+        "reloaded": "O modelo de chat foi carregado de novo. O líder pode continuar.",
+        "full": "Esta conversa está cheia. O filme está salvo, e uma nova conversa continua a partir dele.",
+        "stopped": "Você parou o líder. Tudo o que foi feito até agora está salvo.",
+        "message": "O líder pausou para ler sua mensagem.",
+        "time": "O tempo que você permitiu acabou.",
+        "declined": "Você recusou o plano. Diga ao líder o que mudar, ou continue.",
+        "unanswered": "Um plano esperou sua resposta, então nada foi feito.",
+        "long": "O líder trabalhou por muito tempo sem terminar. Veja o filme e depois continue.",
+        "stuck": "O líder está travado: ele ficou tentando a mesma coisa e nada mudou. Diga a ele o que fazer de outro jeito, ou continue.",
+        "owner": "O líder quis mudar o tamanho ou os modelos do filme. Isso é com você: mude em Configuração do filme, ou diga ao líder para seguir como está.",
+        "stalled": "Uma renderização ficou {minutes} minutos sem progresso, então o líder parou.",
+        "failed": "O modelo de chat não respondeu. Tudo o que foi feito até agora está salvo.",
+        "other": "O líder pausou. Tudo o que foi feito até agora está salvo."
       }
     },
     "hold": {
-      "making": null,
-      "rendering": null,
-      "waiting": null,
-      "working": null,
-      "note": null
+      "making": "O líder está fazendo {what}.",
+      "rendering": "O líder tem uma renderização em andamento.",
+      "waiting": "O líder está esperando seu OK na Visão geral.",
+      "working": "O líder está trabalhando.",
+      "note": "Enquanto o líder trabalha, criar, exportar e carregar um modelo de chat ficam desativados. Você ainda pode editar texto, ordem e elenco."
     },
     "work": {
-      "chooseFirst": null,
-      "title": null,
+      "chooseFirst": "Escolha como o líder deve trabalhar.",
+      "title": "Como o líder deve trabalhar?",
       "auto": {
-        "name": null,
-        "text": null
+        "name": "Continuar sozinho",
+        "text": "Ele faz o filme sem perguntar antes de cada passo, por até {hours, plural, one {# hora} other {# horas}}. Você pode pará-lo a qualquer momento."
       },
-      "suggested": null,
-      "suggestedWhy": null,
+      "suggested": "Sugerido neste computador",
+      "suggestedWhy": "O modelo de chat é descarregado a cada renderização e carregado de novo depois dela, então esperar seu OK toda vez se acumula.",
       "manual": {
-        "name": null,
-        "text": null
+        "name": "Perguntar antes",
+        "text": "Ele mostra cada passo e espera seu OK antes de renderizar qualquer coisa."
       },
       "line": {
-        "autoLeft": null,
-        "auto": null,
-        "manual": null
+        "autoLeft": "Continua sozinho, faltam {h, plural, =0 {} other {# h }}{m, plural, =0 {} other {# min }}",
+        "auto": "Continua sozinho",
+        "manual": "Pergunta antes"
       },
-      "change": null,
-      "use": null
+      "change": "Mudar",
+      "use": "Usar este"
     }
   },
   "format": {
     "ask": {
-      "title": null,
-      "body": null,
-      "confirm": null
+      "title": "Mudar o formato do filme?",
+      "body": "{n, plural, one {# plano já foi feito. Ele é marcado como desatualizado e mantém a imagem e o clipe até você refazê-lo.} other {# planos já foram feitos. Eles são marcados como desatualizados e mantêm as imagens e os clipes até você refazê-los.}}",
+      "confirm": "Mudar"
     }
   }
 }

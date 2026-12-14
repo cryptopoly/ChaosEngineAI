@@ -115,8 +115,8 @@ LTX25_NVIDIA_FAMILY: dict[str, Any] = {
                 "text encoder stays bf16. Stereo sound, 8 steps, no guidance (steps, guidance and negative prompt do "
                 "not apply). Takes a start picture and an end picture; sizes are multiples of 32, clips 8k+1 frames. "
                 "Needs about 71 GB of disk for the download, the GPU runtime (bitsandbytes) and about 38 GB of free "
-                "system memory (51 GB for a few seconds while it loads). Measured on a 24 GB card: about 20 GB on "
-                "the GPU and 62 s for a 4 s 768x512 clip once loaded; the first load takes about 2 minutes. "
+                "system memory (51 GB for a few seconds while it loads). On a 24 GB card it uses about 20 GB, "
+                "and a 4 s 768x512 clip takes about a minute once loaded; the first load takes about 2 minutes. "
                 + LICENCE_NOTE
             ),
         },

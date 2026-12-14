@@ -19,8 +19,6 @@ from backend_service.helpers.hardware_class import hardware_class
 
 OWNER_HARDWARE = re.compile(r"RTX ?4090|\b4090\b|M4 Max|[Mm]easured on (?!this (computer|machine|PC|Mac)\b)")
 PROVENANCE_KEYS = {"measuredOn", "chatMeasuredOn"}
-# The 4-bit LTX-2.5 row: another change is rewriting its memory figures, and this note is to be reworded with it.
-KNOWN = ("Measured on a 24 GB card: about 20 GB on the GPU",)
 
 MACHINES = [
     hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 64}),
@@ -43,7 +41,7 @@ def strings(value, key=""):
 
 
 def offences(text: str) -> list[str]:
-    return [m.group(0) for m in OWNER_HARDWARE.finditer(text) if not any(text[m.start():].startswith(a) for a in KNOWN)]
+    return [m.group(0) for m in OWNER_HARDWARE.finditer(text)]
 
 
 class NoOwnerHardwareTextTests(unittest.TestCase):

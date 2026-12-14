@@ -14,6 +14,7 @@ the system's on unified memory (Apple Silicon, DGX Spark), where Auto rarely tri
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -219,9 +220,12 @@ class AppSwap:
         ``project_id`` (D0230); returns (job id, error)."""
         from backend_service.lead.guard import LeadGuard, project_models
         from backend_service.tools.studio import studio_tools
+        from backend_service.tools.studio_tiers import TierHolder
 
         guard = LeadGuard(project_id, project_models(app_request, project_id)) if project_id else None
-        tool = next((t for t in studio_tools(app_request, guard=guard) if t.name == name), None)
+        tier = TierHolder()  # the turn's tier is in the kept call already (Final, or sizes typed on the card)
+        tier.exempt.add(json.dumps(args, sort_keys=True, default=str))
+        tool = next((t for t in studio_tools(app_request, guard=guard, tier=tier) if t.name == name), None)
         if tool is None:
             return None, f"{name} is not a studio tool"
         if name.startswith("storyboard_") and "revision" in args:

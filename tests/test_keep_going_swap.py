@@ -221,6 +221,17 @@ class KeptRenderRuleTests(unittest.TestCase):
         self.assertEqual((job_id, seen), (None, []))
         self.assertIn("org/stills", error)
 
+    def test_a_kept_single_render_keeps_the_size_it_was_approved_at(self):
+        # Final on the card is 1536 on a model that recommends 1024. The turn's tier is in the kept call already;
+        # read at Standard again after the turn, the render came out at 1024.
+        seen = []
+        with mock.patch("backend_service.tools.studio.variant_for", return_value={"recommendedResolution": "1024x1024"}), \
+                mock.patch("backend_service.mcp_bridge.tools._state", return_value=None):
+            job_id, _error = self.start("generate_image", lambda ctx, args: seen.append(args) or {"jobId": "j1"},
+                                        {"prompt": "x", "model": "org/stills", "width": 1536, "height": 1536, "steps": 40})
+        self.assertEqual(job_id, "j1")
+        self.assertEqual((seen[0]["width"], seen[0]["height"], seen[0]["steps"]), (1536, 1536, 40))
+
 
 class StudioToolDeferTests(unittest.TestCase):
     def test_a_kept_render_never_reaches_the_handler(self):

@@ -72,6 +72,15 @@ def _save_benchmark_runs(runs: list[dict[str, Any]], path: Path) -> None:
     path.write_text(json.dumps(runs[:MAX_BENCHMARK_RUNS], indent=2), encoding="utf-8")
 
 
+def _within_cap(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The newest ``MAX_CHAT_SESSIONS`` chats. A project lead's threads take no place and stay while their project does."""
+    from backend_service.lead import hidden
+
+    chats = [s for s in sessions if not hidden(s.get("id"))]
+    dropped = {id(s) for s in chats[MAX_CHAT_SESSIONS:]}
+    return [s for s in sessions if id(s) not in dropped]
+
+
 def _load_chat_sessions(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
@@ -93,7 +102,7 @@ def _load_chat_sessions(path: Path) -> list[dict[str, Any]]:
         and s.get("id") not in LEGACY_SEEDED_CHAT_IDS
         and _session_has_persistable_content(s)
     ]
-    return valid[:MAX_CHAT_SESSIONS]
+    return _within_cap(valid)
 
 
 def _save_chat_sessions(sessions: list[dict[str, Any]], path: Path) -> None:
@@ -104,7 +113,7 @@ def _save_chat_sessions(sessions: list[dict[str, Any]], path: Path) -> None:
         for session in sessions
         if isinstance(session, dict) and _session_has_persistable_content(session)
     ]
-    tmp.write_text(json.dumps(persistable_sessions[:MAX_CHAT_SESSIONS], indent=2, default=str), encoding="utf-8")
+    tmp.write_text(json.dumps(_within_cap(persistable_sessions), indent=2, default=str), encoding="utf-8")
     try:
         tmp.chmod(0o600)
     except OSError:

@@ -475,6 +475,54 @@ class PausedBatchTests(Harness):
         self.assertEqual([row["title"] for row in item["estimate"]["shots"]], ["One"])
 
 
+class DeletedProjectTests(Harness):
+    """However a project is deleted, its lead's run and threads go with it and stay gone."""
+
+    def by_route(self):
+        return self.client.delete(f"/api/storyboard/projects/{self.pid}", params={"revision": self.project().revision})
+
+    def by_cleanup(self):
+        return self.client.post("/api/cleanup/delete", json={"projects": [self.pid]})
+
+    def by_bridge(self):
+        from backend_service.mcp_bridge.storyboard_tools import storyboard_project
+        from backend_service.mcp_bridge.tools import make_context
+
+        storyboard_project(make_context(self.app_request()),
+                           {"action": "delete", "project_id": self.pid, "revision": self.project().revision})
+
+    def gone(self):
+        return keep_going.for_state(self.state).get(self.sid) is None and not [
+            s for s in self.state.chat_sessions if self.pid in s["id"]]
+
+    def test_every_way_to_delete_it(self):
+        for delete in (self.by_route, self.by_cleanup, self.by_bridge):
+            with self.subTest(delete=delete.__name__):
+                self.film = make_project("Bakery ad")
+                self.pid, self.sid = self.film.id, lead_sid(self.film)
+                self.lead = f"/api/storyboard/projects/{self.pid}/lead"
+                self.use(slow)
+                self.start()
+                self.client.post(f"{self.lead}/stop")
+                self.wait_stopped()
+                self.assertFalse(self.gone())
+                delete()
+                self.assertTrue(self.gone())
+
+    def test_a_turn_that_ends_after_the_delete_does_not_bring_the_thread_back(self):
+        hold = threading.Event()
+        self.use(lambda model, history: hold.wait(5) and result("ok"))
+        self.start()
+        self.assertEqual(self.by_route().status_code, 200)
+        self.assertTrue(studio_gate.turn_running(self.sid))
+        hold.set()
+        deadline = time.monotonic() + 5
+        while studio_gate.turn_running(self.sid) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        time.sleep(0.2)
+        self.assertTrue(self.gone())
+
+
 class KeptMessageTests(Harness):
     """What the owner writes while the chat model is out for a render is kept, and the lead reads it when it is back."""
 

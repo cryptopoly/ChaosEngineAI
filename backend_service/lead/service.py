@@ -266,6 +266,7 @@ def fresh(state: Any, project: Any) -> None:
 def forget(state: Any, project_id: str) -> None:
     """The project was deleted: its lead thread, the archived ones and the run go with it."""
     sid = lead.session_id_for(project_id)
+    stop(state, project_id)  # a turn in progress too: it would hold up the next project's lead
     _controller(state).forget(sid)
     archive = f"{lead.ARCHIVE_PREFIX}{project_id}-"
     with state._lock:  # noqa: SLF001

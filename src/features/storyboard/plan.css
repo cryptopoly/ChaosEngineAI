@@ -309,7 +309,6 @@ img.plan-pictures__thumb {
   font-weight: 600;
 }
 .plan-proposal__actions,
-.plan-changes__actions,
 .plan-suggestion__actions {
   display: flex;
   flex-wrap: wrap;
@@ -551,62 +550,6 @@ img.plan-pictures__thumb {
 }
 .plan-direction__head p {
   margin-top: 2px;
-}
-.plan-direction__list {
-  max-height: min(56vh, 520px);
-  min-height: 120px;
-  overflow-y: auto;
-  padding: 4px 2px;
-  overscroll-behavior: contain;
-}
-.plan-direction__empty {
-  align-self: stretch;
-  padding: 12px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-sm);
-}
-.plan-changes {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--accent-storyboard) 55%, var(--border));
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-.plan-changes__title {
-  margin: 0;
-  font-weight: 600;
-}
-.plan-changes__list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.88rem;
-}
-.plan-changes__row {
-  padding-left: 14px;
-  position: relative;
-  overflow-wrap: anywhere;
-}
-.plan-changes__row::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.55em;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--accent-storyboard);
-}
-.plan-changes__row--remove::before {
-  background: var(--danger);
-}
-.plan-changes__row--add::before {
-  background: var(--success);
 }
 
 /* ---- palette ---- */

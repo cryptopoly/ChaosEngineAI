@@ -188,8 +188,11 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           secondsOf={secondsOf}
           hint={qualityLabels.hint}
         />
-        <FilmModelAdvice kind="image" automaticHint={false} value={d.finalImageModel ?? null} cast={cast} notice={adviceNotice && d.finalImageModel !== d.imageModel}
-          onPick={(id) => void op("edit_project", { defaults: { finalImageModel: id } })} />
+        {/* The same model as above is spoken for there: said once. */}
+        {d.finalImageModel && d.finalImageModel !== d.imageModel ? (
+          <FilmModelAdvice kind="image" automaticHint={false} value={d.finalImageModel} cast={cast} notice={adviceNotice}
+            onPick={(id) => void op("edit_project", { defaults: { finalImageModel: id } })} />
+        ) : null}
         <ModelSelect
           label={t("storyProjects.dialog.videoModel", { defaultValue: "Video model" })}
           value={d.videoModel}

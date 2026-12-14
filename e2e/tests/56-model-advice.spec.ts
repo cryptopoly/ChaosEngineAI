@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Page, Route } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { mockMusic } from "./audioUpscaleMocks";
-import { goTo, goToProjects, openNewProjectDialog, SHOTS_DIR, showExperimentalTabs } from "./helpers";
+import { API_BASE, TOKEN, goTo, goToProjects, openNewProjectDialog, openProject, seedProject, SHOTS_DIR, showExperimentalTabs } from "./helpers";
 import { mockVideoStudio } from "./videoMocks";
 
 // Model advice: each picker says what pictures the chosen model takes and marks the recommended model for the job.
@@ -90,6 +90,7 @@ async function mockVideos(page: Page): Promise<void> {
 async function shot(page: Page, name: string): Promise<void> {
   mkdirSync(SHOTS, { recursive: true });
   const { width } = page.viewportSize()!;
+  await page.mouse.move(0, 0); // no hover outline from the last click in the picture
   await page.screenshot({ path: path.join(SHOTS, `${name}-${width}.png`) });
 }
 
@@ -202,22 +203,96 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await goToProjects(page);
       const dialog = await openNewProjectDialog(page);
       await dialog.getByText("Models", { exact: true }).click();
-      await expect(dialog).toContainText("Automatic uses the quickest installed model, or for a film with a cast");
+      await expect(dialog).toContainText("Automatic uses the best installed model that keeps a character's look, or the quickest one when none is installed.");
       await expect(dialog).toContainText("Automatic uses the best installed model that starts a clip from its picture.");
       const imageModel = dialog.locator("label", { hasText: "Image model" }).locator("select");
       const videoModel = dialog.locator("label", { hasText: "Video model" }).locator("select");
       await expect(imageModel.locator("option").nth(1)).toHaveText("FLUX 3 Image Klein (recommended)");
       await imageModel.selectOption("advice/iris");
-      await expect(dialog).toContainText("Words only: cannot use your pictures");
+      // A film's pictures job is the one that keeps a look: the notice names that model, never the best model
+      // for single pictures from words.
+      const look = dialog.locator(".model-advice-notice").filter({ hasText: "Iris-3B Turbo" });
+      await expect(look).toContainText("Iris-3B Turbo cannot keep a character's look");
+      await expect(look).toContainText("so the characters may look different in each shot");
+      await expect(look).toContainText("Recommended: FLUX 3 Image Klein.");
+      await expect(dialog).not.toContainText("Qwen-Image-2.1");
       await videoModel.selectOption("advice/wan");
-      const notice = dialog.locator(".model-advice-notice");
-      await expect(notice).toContainText("Wan 2.1 T2V 1.3B cannot use your pictures");
-      await expect(notice).toContainText("a shot's clip cannot start from its picture");
+      const notice = dialog.locator(".model-advice-notice").filter({ hasText: "Wan 2.1" });
+      await expect(notice).toContainText("Wan 2.1 T2V 1.3B cannot start a clip from a picture");
       await notice.scrollIntoViewIfNeeded();
       await shot(page, "new-project-models");
       await notice.getByRole("button", { name: "Switch to LTX-2.5 · distilled 4-bit" }).click();
       await expect(videoModel).toHaveValue("advice/ltx");
       await expect(notice).toHaveCount(0);
+      await look.getByRole("button", { name: "Switch to FLUX 3 Image Klein" }).click();
+      await expect(imageModel).toHaveValue("advice/klein");
+      await expect(dialog.locator(".model-advice-notice")).toHaveCount(0);
+    });
+  });
+}
+
+// A film's own screens: the lead's "Before we start" list has the notice (what falls short, the recommended model,
+// one button), and Film setup beside it carries the line and the same button without saying it twice.
+const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+const klein = { id: "advice/klein", name: "FLUX 3 Image Klein", availableLocally: true, sizeGb: 8.1 };
+const ltx = { id: "advice/ltx", name: "LTX-2.5 · distilled 4-bit", availableLocally: true, sizeGb: 16 };
+const score = { id: "advice/score", name: "ACE Music V1 Flash", availableLocally: false, sizeGb: 10 };
+const READY = {
+  lines: [
+    { id: "pictures", level: "warn", code: "words-only", model: "Iris-3B Turbo", modelId: "advice/iris", recommended: pick("pictures-look", "best", klein, KEEPS) },
+    { id: "clips", level: "warn", code: "safe", model: "Wan 2.1 T2V 1.3B", modelId: "advice/wan", wordsOnly: true, recommended: pick("clip-from-picture", "best", ltx, START) },
+    { id: "music", level: "warn", code: "missing", recommended: pick("instrumental", "best", score, "Makes music without vocals too. No ranking for that: it is the best song model that runs here.") },
+  ],
+  resolutions: { "480p": { level: "safe", needGb: 8 }, "720p": { level: "safe", needGb: 12 }, "1080p": { level: "tight", needGb: 21 }, "1440p": { level: "wontfit", needGb: 40 }, "2160p": { level: "wontfit", needGb: 70 } },
+  roomGb: 24, lookModels: [{ id: "advice/klein", name: "FLUX 3 Image Klein" }], canStart: true,
+};
+
+for (const viewport of [{ width: 1400, height: 920 }, { width: 1100, height: 760 }, { width: 375, height: 812 }]) {
+  test.describe(`a film's model advice at ${viewport.width} x ${viewport.height}`, () => {
+    test.use({ viewport });
+    test.setTimeout(120_000);
+
+    test("the lead's list names the recommended model with one button; Film setup does not repeat the notice", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Advice Film ${viewport.width}` });
+      const loaded = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
+      const saved = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, {
+        headers, data: { revision: loaded.project.revision, op: "edit_project", args: { defaults: { imageModel: "advice/iris", finalImageModel: "advice/iris", videoModel: "advice/wan" } } },
+      });
+      expect(saved.ok()).toBeTruthy();
+      await mockImages(page);
+      await mockVideos(page);
+      await page.route(`**/api/storyboard/projects/${project.id}/lead/ready`, (route: Route) => route.fulfill({ json: READY }));
+      const edits: Record<string, unknown>[] = [];
+      page.on("request", (sent) => {
+        if (sent.method() === "POST" && sent.url().endsWith(`/projects/${project.id}/ops`)) edits.push(sent.postDataJSON().args?.defaults ?? {});
+      });
+      await openProject(page, project.name, "Overview");
+
+      const list = page.locator(".lead-panel .lead-ready");
+      const pictures = list.locator('[data-row="pictures"]');
+      await expect(pictures).toContainText("may look different from shot to shot");
+      await expect(pictures).toContainText("Recommended: FLUX 3 Image Klein.");
+      await expect(pictures.getByRole("button")).toHaveCount(1);
+      const clips = list.locator('[data-row="clips"]');
+      await expect(clips).toContainText("Wan 2.1 T2V 1.3B makes clips from words only, so a clip cannot start from its shot's picture.");
+      await expect(clips.getByRole("button", { name: "Switch to LTX-2.5 · distilled 4-bit" })).toBeVisible();
+      const music = list.locator('[data-row="music"]');
+      await expect(music).toContainText("Recommended: ACE Music V1 Flash. Makes music without vocals too.");
+      await expect(music.getByRole("button", { name: "Get ACE Music V1 Flash (10 GB)" })).toBeVisible();
+      await pictures.scrollIntoViewIfNeeded();
+      await shot(page, "lead-setup-advice");
+
+      // Film setup: the line and the button, and no second notice while the list above has it.
+      const setup = page.locator("#disclosure-story-settings");
+      await expect(setup).toContainText("Words only: cannot use your pictures");
+      await expect(setup.getByRole("button", { name: "Switch to FLUX 3 Image Klein" }).first()).toBeVisible();
+      await expect(page.locator(".model-advice-notice")).toHaveCount(0);
+      await setup.locator(".model-advice").first().scrollIntoViewIfNeeded();
+      await shot(page, "film-setup-advice");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+      await pictures.getByRole("button", { name: "Switch to FLUX 3 Image Klein" }).click();
+      await expect.poll(() => edits.some((d) => d.imageModel === "advice/klein")).toBe(true);
     });
   });
 }

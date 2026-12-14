@@ -49,7 +49,10 @@ def _variant(request: Any, kind: str, model: str | None) -> dict[str, Any]:
 
 
 def _readable(exc: Exception) -> RuntimeError:
-    return RuntimeError(str(getattr(exc, "detail", None) or exc))
+    detail = getattr(exc, "detail", None)  # HTTPException from the shared route code
+    if isinstance(detail, dict):  # the localized envelope (i18n.localized_detail): its text, not the dict (B1464)
+        detail = detail.get("message") or detail.get("localized")
+    return RuntimeError(str(detail or exc))
 
 
 def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Callable[..., Any]]:

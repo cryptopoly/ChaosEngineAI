@@ -8,6 +8,8 @@ into the sentence and the action code the app maps to a button. Retry behaviour 
 
 from __future__ import annotations
 
+import ast
+import re
 from typing import Any
 
 # code -> (plain sentence, action code). The app maps the action code to one button.
@@ -38,7 +40,7 @@ _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("video-tools-missing", ("video tools are needed", "install video tools", "bundled ffmpeg is not available",
                              "ffmpeg is not available", "no usable ffmpeg")),
     ("disk-full", ("no space left on device", "disk is full", "not enough space on the disk", "errno 28")),
-    ("out-of-memory", ("out of memory", "outofmemoryerror", "memory pressure is", "of free memory to",
+    ("out-of-memory", ("out of memory", "outofmemoryerror", "memory pressure is", "gb of free memory",
                        "of ram available", "not enough memory", "not enough free memory", "memory_gate_",
                        "cuda error: out of memory", "failed to allocate")),
     ("download-blocked", ("gated", "accept the licence", "accept the license", "401 client error",
@@ -52,6 +54,27 @@ _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("no-prompt", ("has no still prompt", "has no motion prompt")),
     ("cancelled", ("cancelled", "canceled")),
 )
+
+
+_DICT_MESSAGE = re.compile(r"""^\{\s*['"]message['"]:\s*(['"])(.*?)(?:\1,\s*['"](?:localized|errorKey)['"]:.*)?$""", re.DOTALL)
+
+
+def plain_error(error: str | None) -> str | None:
+    """The message of an error that was stored as the text of a Python dict (``{'message': ..., 'localized': ...}``,
+    B1464), also when the 1,000-character limit cut it inside the dict; any other text as it is."""
+    if not error or not error.startswith("{"):
+        return error
+    try:
+        parsed = ast.literal_eval(error)
+    except (ValueError, SyntaxError, MemoryError, RecursionError):
+        parsed = None
+    if isinstance(parsed, dict) and isinstance(parsed.get("message") or parsed.get("localized"), str):
+        return parsed.get("message") or parsed.get("localized")
+    match = _DICT_MESSAGE.match(error)
+    if match is None:
+        return error
+    text = match.group(2)
+    return text.replace("\\'", "'").replace('\\"', '"') or error
 
 
 def classify(error: str | None, exc: BaseException | None = None) -> str:

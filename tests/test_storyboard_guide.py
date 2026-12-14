@@ -62,6 +62,45 @@ class FailureCodeTests(unittest.TestCase):
         self.assertEqual(failure.result_failure(old)["error"], "CUDA out of memory")
 
 
+GATE_TEXT = ("A 1024x576 video with LTX-2.5 needs about 18 GB of free memory (17 GB to load the model and 1 GB because "
+             "the size is above the 0.4 megapixels LTX-2.5 is sized for), but only 17.7 GB is available. Try 960x512 "
+             "or smaller, or close other apps and unload models.")
+
+
+class ReadableFailureTests(unittest.TestCase):
+    """B1464: the card showed a Python dict and said only "The shot did not render."."""
+
+    def test_the_gates_size_refusal_is_out_of_memory(self):
+        self.assertEqual(failure.classify(GATE_TEXT), "out-of-memory")
+        self.assertEqual(failure.classify("FLUX needs about 22 GB of free memory to run, but only 13.9 GB is available."),
+                         "out-of-memory")
+
+    def test_a_route_error_is_kept_as_its_message_not_as_a_dict(self):
+        from fastapi import HTTPException
+
+        from backend_service.storyboard.generators import _readable
+
+        exc = HTTPException(status_code=409, detail={"message": GATE_TEXT, "localized": GATE_TEXT})
+        self.assertEqual(str(_readable(exc)), GATE_TEXT)
+        self.assertEqual(str(_readable(HTTPException(status_code=400, detail="plain text"))), "plain text")
+        self.assertEqual(str(_readable(ValueError("boom"))), "boom")
+
+    def test_a_record_saved_with_the_dict_reads_as_its_message_and_gets_its_code(self):
+        stored = str({"message": GATE_TEXT, "localized": GATE_TEXT})
+        cut = stored[:1000]  # the record keeps 1,000 characters, so a long one is cut inside the dict
+        for text in (stored, cut, str({"message": "It's short of memory: not enough free memory", "localized": "x"})):
+            with self.subTest(text=text[:40]):
+                result = BatchResult(shotId="s_1", kind="clip", state="failed", error=text, code="unknown")
+                self.assertFalse(result.error.startswith("{"))
+                self.assertNotIn("'localized'", result.error)
+                self.assertEqual(result.code, "out-of-memory")
+        self.assertTrue(BatchResult(shotId="s_1", kind="clip", state="failed", error=stored).error.startswith("A 1024x576"))
+        self.assertEqual(failure.plain_error("{not a dict"), "{not a dict")
+        self.assertIsNone(failure.plain_error(None))
+        kept = BatchResult(shotId="s_1", kind="clip", state="failed", error="odd", code="unknown")
+        self.assertEqual((kept.error, kept.code), ("odd", "unknown"))
+
+
 class FailingGenerators(FakeGenerators):
     def make_still(self, shot, project):
         raise RuntimeError("CUDA out of memory. Tried to allocate 9.00 GiB")

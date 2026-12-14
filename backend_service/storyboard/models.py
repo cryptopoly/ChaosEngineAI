@@ -360,6 +360,20 @@ class BatchResult(_Model):
     # codes were stored, and on steps that did not fail.
     code: Code | None = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def _readable_error(cls, data: Any) -> Any:
+        """B1464: records saved with the text of a Python dict read as its message, and a failure nothing matched
+        then is classified again from the readable text."""
+        error = data.get("error") if isinstance(data, dict) else None
+        if isinstance(error, str) and error.startswith("{"):
+            from backend_service.storyboard.failure import classify, plain_error
+
+            data = {**data, "error": plain_error(error)}
+            if data.get("state") == "failed" and data.get("code") in (None, "unknown"):
+                data["code"] = classify(data["error"])
+        return data
+
 
 class SongSection(_Model):
     """One part of the song (S-M1): seconds in the song, a short label and how loud it is within the song (0 to 1)."""

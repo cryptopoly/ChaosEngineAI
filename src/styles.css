@@ -701,6 +701,13 @@ strong {
 .debug-details > summary:hover {
   color: var(--text);
 }
+/* A raw error is one long line: it wraps inside its card instead of running off it (B1464). */
+.debug-details pre {
+  margin: 4px 0 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .debug-grid {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);

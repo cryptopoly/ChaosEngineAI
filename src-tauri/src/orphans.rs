@@ -36,6 +36,11 @@ const ORPHAN_COMMAND_MARKERS: &[&str] = &[
     "llama-cli",
     // The Splash server (Mac): its engine, a child process, holds the model's memory (B1469).
     "/.chaosengine/splash/",
+    // A picture, clip or song the backend was making: the program works on with its model in memory (up to 27 GB for a
+    // clip) after a crash.
+    "/.chaosengine/ltx2-venv/",
+    "/.chaosengine/mflux-venv/",
+    "/.chaosengine/music-venv/",
 ];
 
 /// The pids to stop, from `ps` rows of `pid ppid command`: every marked process whose parent is gone, and what it
@@ -237,5 +242,13 @@ mod unix_tests {
                   \x20 504   400 /opt/homebrew/bin/llama-server -m model.gguf\n\
                   \x20 505     1 /opt/homebrew/bin/llama-server -m model.gguf\n\nnoise\n";
         assert_eq!(orphaned_pids(ps), vec![501, 505, 502]);
+    }
+
+    #[test]
+    fn a_clip_left_running_by_a_crash_is_found_and_a_working_one_is_not() {
+        let ps = "  601     1 /opt/python/Python /Users/me/.chaosengine/ltx2-venv/bin/ltx-2-mlx generate --distilled\n\
+                  \x20 602   400 /opt/python/Python /Users/me/.chaosengine/mflux-venv/bin/mflux-generate\n\
+                  \x20 400     7 /Applications/App/python -m uvicorn\n";
+        assert_eq!(orphaned_pids(ps), vec![601]);
     }
 }

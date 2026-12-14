@@ -90,6 +90,9 @@ class BackendCapabilities:
     converterAvailable: bool = False
     vllmAvailable: bool = False
     vllmVersion: str | None = None
+    # True when that vLLM is the one in its own environment (``~/.chaosengine/vllm-venv`` on Linux), not a copy in
+    # the backend's Python.
+    vllmVenvAvailable: bool = False
     mtplxAvailable: bool = False
     mtplxPythonPath: str | None = None
     # TensorFold engine: exact speculative decoding for the model families
@@ -162,6 +165,7 @@ class BackendCapabilities:
             "converterAvailable": self.converterAvailable,
             "vllmAvailable": self.vllmAvailable,
             "vllmVersion": self.vllmVersion,
+            "vllmVenvAvailable": self.vllmVenvAvailable,
             "mtplxAvailable": self.mtplxAvailable,
             "mtplxPythonPath": self.mtplxPythonPath,
             "tensorfoldAvailable": self.tensorfoldAvailable,

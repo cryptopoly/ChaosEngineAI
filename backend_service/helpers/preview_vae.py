@@ -110,6 +110,9 @@ def maybe_apply_preview_vae(
     # preview VAE hasn't been downloaded yet. If it's not cached, fall
     # through to a remote attempt — preview VAEs are small (~5-30 MB)
     # so the download cost is negligible.
+    from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
+
+    kwargs.update(hub_cache_kwargs(preview_id))
     preview_vae = None
     try:
         preview_vae = AutoencoderTiny.from_pretrained(

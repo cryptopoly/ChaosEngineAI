@@ -160,6 +160,27 @@ def cancel_weight_copy() -> dict[str, Any]:
     return music_weight_copy.cancel()
 
 
+@router.post("/api/music/acemusic/install")
+def start_acemusic_install(request: Request) -> dict[str, Any]:
+    from backend_service import music_acemusic_env
+
+    return music_acemusic_env.start_install()
+
+
+@router.get("/api/music/acemusic/install/status")
+def acemusic_install_status(request: Request) -> dict[str, Any]:
+    from backend_service import music_acemusic_env
+
+    return music_acemusic_env.job_status()
+
+
+@router.post("/api/music/acemusic/install/cancel")
+def cancel_acemusic_install(request: Request) -> dict[str, Any]:
+    from backend_service import music_acemusic_env
+
+    return music_acemusic_env.cancel_install()
+
+
 @router.post("/api/music/sound/install")
 def start_sound_install(request: Request) -> dict[str, Any]:
     from backend_service import music_sound_env

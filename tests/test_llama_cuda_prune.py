@@ -37,6 +37,18 @@ class PruneOldInstallsTests(unittest.TestCase):
         self.assertEqual(sorted(removed), ["b100", "b200"])
         self.assertEqual([p.name for p in self.root.iterdir()], ["b300"])
 
+    def test_an_older_build_is_named_so_the_app_can_offer_an_update(self) -> None:
+        with mock.patch.object(llama_cuda, "server_name", return_value="llama-server.exe"):
+            self.assertIsNone(llama_cuda.outdated_tag("b300", root=self.root))
+            self.assertIsNone(llama_cuda.outdated_tag("b300", root=self.root / "missing"))
+            _make(self.root, "my-own-build", None)
+            _make(self.root, "b300", "b300")
+            self.assertIsNone(llama_cuda.outdated_tag("b300", root=self.root))
+            _make(self.root, "b99", "b99")
+            _make(self.root, "b200", "b200")
+            _make(self.root, "b400", "b400")  # a newer app's build is not something to update
+            self.assertEqual(llama_cuda.outdated_tag("b300", root=self.root), "b200")
+
     def test_keeps_a_folder_without_a_marker_and_other_files(self) -> None:
         stranger = _make(self.root, "my-own-build", None)
         staging = _make(self.root, ".staging-abc", "b100")

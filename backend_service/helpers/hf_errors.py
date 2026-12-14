@@ -13,6 +13,23 @@ the v0.8.0 refactor. Re-exported from ``helpers.huggingface``.
 from __future__ import annotations
 
 
+def missing_model_files_message(exc: BaseException, name: str, page: str) -> str | None:
+    """What to do when a run stopped because a model file is not on this computer; None for any other error.
+
+    Runs read local files only, and huggingface_hub then says "outgoing traffic has been disabled", which reads
+    as a network switch the app does not have.
+    """
+    seen: BaseException | None = exc
+    while seen is not None:
+        if type(seen).__name__ in {"LocalEntryNotFoundError", "IncompleteSnapshotError"}:
+            return (
+                f"Some files of {name} are not on this computer. Open {page}, download it again, and retry. If the "
+                "model is on another drive, check that the drive is connected and its folder is on in Settings."
+            )
+        seen = seen.__cause__
+    return None
+
+
 def _condense_hf_error(error: str) -> str:
     lines = [line.strip() for line in str(error).splitlines() if line.strip()]
     ignored_prefixes = (

@@ -4,7 +4,7 @@
  * changed licence is a catalog change.
  *
  * Gated and not yet accepted: Read / Open on Hugging Face, Not now,
- * I have accepted. Anything else (already accepted, or not gated): a plain
+ * I have accepted. ``acceptInApp`` and not yet accepted: the same without the Hugging Face step, and Accept. Anything else (already accepted, or not gated): a plain
  * notice with OK only. Escape = Not now; focus stays inside the dialog and returns to the opener.
  *
  * ``territory`` (D-76): a model licensed only outside some territories. The screen lists the excluded
@@ -51,7 +51,7 @@ export function LicenceScreen({
   const dialogRef = useRef<HTMLDivElement>(null);
   const [ticked, setTicked] = useState(false);
   const needsTerritory = Boolean(territory) && !accepted;
-  const needsAccept = licence.gated && !accepted && !territory;
+  const needsAccept = (licence.gated || Boolean(licence.acceptInApp)) && !accepted && !territory;
   const lines = licence.summaryLines ?? [];
   useDialogFocus(dialogRef, { onEscape: onDismiss });
 
@@ -116,7 +116,7 @@ export function LicenceScreen({
             </div>
           ) : null}
           {licence.note ? <p className="muted-text">{licence.note}</p> : null}
-          {needsAccept ? (
+          {needsAccept && licence.gated ? (
             <p className="muted-text">
               {t("licence.screen.gatedNote", {
                 defaultValue:
@@ -129,9 +129,11 @@ export function LicenceScreen({
               <button type="button" className="secondary-button" onClick={onOpenFull}>
                 {t("licence.screen.readFull", { defaultValue: "Read the full licence" })}
               </button>
-              <button type="button" className="secondary-button" onClick={onOpenHub}>
-                {t("licence.screen.openHub", { defaultValue: "Open on Hugging Face" })}
-              </button>
+              {licence.gated ? (
+                <button type="button" className="secondary-button" onClick={onOpenHub}>
+                  {t("licence.screen.openHub", { defaultValue: "Open on Hugging Face" })}
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -151,7 +153,9 @@ export function LicenceScreen({
                 {t("licence.screen.notNow", { defaultValue: "Not now" })}
               </button>
               <button type="button" className="primary-button" onClick={onAccept}>
-                {t("licence.screen.accepted", { defaultValue: "I have accepted" })}
+                {licence.gated
+                  ? t("licence.screen.accepted", { defaultValue: "I have accepted" })
+                  : t("licence.action.accept", { defaultValue: "Accept licence" })}
               </button>
             </>
           ) : (

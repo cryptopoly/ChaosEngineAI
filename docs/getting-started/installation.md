@@ -64,9 +64,10 @@ and the dashboard tab should turn green within a few seconds.
 | MLX inference on Apple Silicon | Already included via `pip install -e .` | Bundled by default; nothing extra to do. |
 | TurboQuant MLX cache | `.venv/bin/pip install turboquant-mlx-full` | Apple Silicon only. |
 | TurboQuant llama.cpp cache | `scripts/build-llama-turbo.sh` | Builds the `llama-server-turbo` fork into `~/.chaosengine/bin/`. |
-| TriAttention | `.venv/bin/pip install triattention vllm` | Linux + CUDA only (via vLLM). |
+| vLLM | Settings > Accelerators → **Install vLLM** | Linux with an NVIDIA GPU. Its own environment at `~/.chaosengine/vllm-venv/`; never `pip install vllm` into the app's environment, where it replaces the GPU runtime's PyTorch. On Windows the same tab installs it in WSL. |
+| TriAttention | `pip install -e '.[desktop,triattention]'` in a separate environment | Linux + CUDA only. Needs vLLM 0.18 or older in the backend's own Python, so it does not run with the vLLM that Setup installs. |
 | MTPLX speculative decoding | Setup tab → **Install MTPLX**, or `scripts/install-mtplx.sh` | Apple Silicon only, isolated venv at `~/.chaosengine/mtplx-venv/`. |
-| DFlash speculative decoding | `.venv/bin/pip install dflash-mlx` (Apple Silicon) or `dflash` (CUDA) | A draft checkpoint is auto-resolved per target model. |
+| DFlash speculative decoding | `.venv/bin/pip install dflash-mlx` (Apple Silicon), or install vLLM (CUDA) | A draft checkpoint is auto-resolved per target model. |
 | stable-diffusion.cpp image / video | `scripts/build-sdcpp.sh` | Builds `sd` into `~/.chaosengine/bin/`. |
 
 After installing an extra, restart the backend (or the whole Tauri app) so

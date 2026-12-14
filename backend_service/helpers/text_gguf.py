@@ -32,6 +32,58 @@ def pinned_gguf_file(repo_id: str | None) -> str | None:
     return None
 
 
+def pinned_gguf_table(repo_id: str | None) -> str | None:
+    """The ``ggufTable`` a text-catalog variant pins beside its ``ggufFile``, if any."""
+    if not repo_id:
+        return None
+    from backend_service.catalog.text_models import MODEL_FAMILIES  # noqa: PLC0415
+
+    for family in MODEL_FAMILIES:
+        for variant in family["variants"]:
+            if variant.get("repo") == repo_id and variant.get("ggufTable"):
+                return str(variant["ggufTable"])
+    return None
+
+
+# A repo with many sizes of one Qwen4 model may store the per-layer n-gram table, the same last part of every
+# size, once in ``ngram/`` instead of in each split set (ISTA-DASLab's GSQ builds). ``--ple`` loads it from there.
+_NGRAM_TABLE_RE = re.compile(r"(?<![a-z])n-?gram(?![a-z])", re.IGNORECASE)
+
+
+def is_ngram_table(name: str) -> bool:
+    """True for a GGUF that holds only a model's n-gram embedding table."""
+    return name.lower().endswith(".gguf") and _NGRAM_TABLE_RE.search(Path(name).name) is not None
+
+
+def shared_table_for(model_path: str | Path | None) -> Path | None:
+    """The n-gram table a split model on disk borrows as its last part, or None when it has all its own parts.
+
+    Read from ``ngram/`` beside the model, its own folder, or the same places one folder up inside one Hugging Face
+    snapshot. With several precisions on disk the largest is used: it was fetched on purpose.
+    """
+    if not model_path:
+        return None
+    path = Path(model_path)
+    match = _SHARD_RE.search(path.name)
+    if match is None:
+        return None
+    stem, total = path.name[: match.start()], match.group(2)
+    if path.with_name(f"{stem}-{total}-of-{total}.gguf").is_file():
+        return None
+    folders = [path.parent]
+    if path.parent.parent.parent.name == "snapshots" and path.parent.parent.parent.parent.name.startswith("models--"):
+        folders.append(path.parent.parent)
+    for folder in folders:
+        try:
+            found = [f for place in (folder / "ngram", folder) if place.is_dir()
+                     for f in place.iterdir() if is_ngram_table(f.name) and f.is_file()]
+        except OSError:
+            continue
+        if found:
+            return max(found, key=lambda f: f.stat().st_size)
+    return None
+
+
 # Some repos publish a second GGUF layout under another extension so tools
 # that list the repo do not mix the two (Unsloth's Inkling 2 Mini keeps the
 # upstream-llama.cpp files in ``Mainline_Support/`` as ``*.gguf_file``). The
@@ -174,7 +226,7 @@ def resolve_pinned_drafter(
 
 
 def is_aux_gguf(name: str) -> bool:
-    """True for projector / imatrix / spec-dec sidecar files — never the
+    """True for projector / imatrix / n-gram table / spec-dec sidecar files — never the
     model itself (mirrors llama.cpp's ``gguf_filename_is_model``).
 
     Sidecar prefixes match case-sensitively, exactly like llama.cpp: a
@@ -183,7 +235,7 @@ def is_aux_gguf(name: str) -> bool:
     """
     base = Path(name).name
     lower = base.lower()
-    if "mmproj" in lower or "imatrix" in lower:
+    if "mmproj" in lower or "imatrix" in lower or is_ngram_table(base):
         return True
     return any(prefix in base for prefix in _SIDECAR_PREFIXES)
 
@@ -299,6 +351,9 @@ def text_repo_allow_patterns(repo_id: str, files: Iterable[dict] | None = None) 
     if gguf_file is None:
         return None
     patterns = [gguf_file_pattern(gguf_file), "*mmproj*.gguf", "*.md", "LICENSE*"]
+    table = pinned_gguf_table(repo_id)
+    if table is not None:
+        patterns.append(table)
     if files is not None:
         names = [str(entry.get("path") or "") for entry in files]
         mmproj = _best_mmproj(names)
@@ -444,6 +499,9 @@ def gguf_load_bytes(directory: Path) -> int | None:
             for shard in chosen.parent.glob(f"{stem}-*-of-{match.group(2)}.gguf"):
                 if shard != chosen:
                     total += shard.stat().st_size
+            table = shared_table_for(chosen)
+            if table is not None:
+                total += table.stat().st_size
         return total
     except OSError:
         return None

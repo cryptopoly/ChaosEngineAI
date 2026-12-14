@@ -820,7 +820,9 @@
         "whisper-base": null,
         "granite-speech-5_0-2b": null,
         "nemotron-3_5-transcribe-30b": null,
-        "fluid-speech-pro": null
+        "fluid-speech-pro": null,
+        "cohere-transcribe-2_0": null,
+        "cohere-transcribe-2_0-nano": null
       },
       "sttFit": null,
       "sttFitAbout": null,
@@ -1712,7 +1714,8 @@
       "licence": null,
       "textEncoder": null,
       "soundsPack": null,
-      "musicPack": null
+      "musicPack": null,
+      "aceMusicPack": null
     },
     "studioMode": {
       "label": "QoQ pagh wab",
@@ -1766,7 +1769,8 @@
       "cancelled": null,
       "done": null
     },
-    "modelPicker": null
+    "modelPicker": null,
+    "aceMusicPackMissing": null
   },
   "audioPlayer": {
     "timeOf": "{total}vo' {current}"
@@ -2929,6 +2933,13 @@
         "body": "jo mach pImDaq Qap wab. {size} GB loQ, wa'logh jomlu'.",
         "install": "wab jo yIjom"
       }
+    },
+    "aceMusic": {
+      "pack": {
+        "title": null,
+        "failedTitle": null,
+        "body": null
+      }
     }
   },
   "videoTools": {
@@ -3540,5 +3551,28 @@
       "saving": null,
       "hint": null
     }
+  },
+  "imageUpscale": {
+    "action": null,
+    "actionFile": null,
+    "title": null,
+    "intro": null,
+    "source": null,
+    "size": null,
+    "tooLarge": null,
+    "result": null,
+    "needsModel": null,
+    "pause": null,
+    "resume": null,
+    "download": null,
+    "close": null,
+    "start": null,
+    "running": null,
+    "phaseTiles": null,
+    "cancelled": null,
+    "failed": null,
+    "cancelledBody": null,
+    "cancel": null,
+    "madeFrom": null
   }
 }

@@ -39,6 +39,7 @@
       "mtplx": "MTPLX jom",
       "tensorfold": "TensorFold jom",
       "mflux": "mflux jom",
+      "vllm": null,
       "vllmWsl": "vLLM-in-WSL jom",
       "ltx2": "LTX-2.3 jonta' jom"
     },

@@ -76,6 +76,9 @@ IMAGE_FAMILY_LIMITS: dict[str, SizeRow] = {
     # MOSS-Image SFT: the card shows 1024 px; the RTX 4090 run peaked at 23 GB at that size. No maximum is stated, so
     # this is unverified: the SDXL-class edge with twice the 1 MP area.
     "moss-image": SizeRow(2048, 2 * 1024 * 1024, 1024),
+    # Ideogram 4.6 dev (sd.cpp docs/models/ideogram4.md at 999f489): each side 256 to 8192 px, at most 4096x4096 in
+    # area, aspect ratio up to 6:1. The card's examples are 1024x1024.
+    "ideogram-4-6": SizeRow(8192, 4096 * 4096, 1024),
     # MiniMax-H3-Image (HF card at 8ced600): about 16 MP at every aspect ratio, 4096x4096 (1:1) to 6272x2688
     # (21:9), and the area is at most 16,777,216 pixels. The native side is the sd.cpp doc's starting size, 1024,
     # not 4096: the row's memory estimate is for 1024x1024, so the memory gate must add for anything larger.

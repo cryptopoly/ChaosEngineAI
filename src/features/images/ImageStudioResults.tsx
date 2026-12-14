@@ -4,11 +4,13 @@
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { upscaledFrom } from "../../components/ImageOutputCard";
 import { StudioResultArea } from "../../components/studio/StudioResultArea";
 import { summaryLine } from "../../components/studioSummary";
 import type { ImageModelFamily, ImageOutputArtifact } from "../../types";
 import { formatImageAccessError, isGatedImageAccessError, number } from "../../utils/format";
 import { findImageVariantById } from "../../utils/images";
+import { canUpscale } from "../image/upscaleLogic";
 
 export interface ImageStudioResultsProps {
   recentImageOutputs: ImageOutputArtifact[];
@@ -19,6 +21,7 @@ export interface ImageStudioResultsProps {
   onOpenExternalUrl: (url: string) => void;
   onRevealPath: (path: string) => void;
   onDeleteImageArtifact: (id: string) => void;
+  onUpscaleImage: (artifact: ImageOutputArtifact) => void;
   onOpenImageGallery: () => void;
   onOpenSettings: () => void;
 }
@@ -32,6 +35,7 @@ export function ImageStudioResults({
   onOpenExternalUrl,
   onRevealPath,
   onDeleteImageArtifact,
+  onUpscaleImage,
   onOpenImageGallery,
   onOpenSettings,
 }: ImageStudioResultsProps) {
@@ -56,8 +60,12 @@ export function ImageStudioResults({
               shown.prompt,
               shown.modelName,
               `${shown.width} x ${shown.height}`,
-              tCommon("imageOutputCard.stepsCount", { defaultValue: "{count} steps", count: shown.steps }),
-              tCommon("imageOutputCard.seedLabel", { defaultValue: "Seed {value}", value: shown.seed }),
+              ...(shown.upscale
+                ? [upscaledFrom(tCommon, shown.upscale)]
+                : [
+                    tCommon("imageOutputCard.stepsCount", { defaultValue: "{count} steps", count: shown.steps }),
+                    tCommon("imageOutputCard.seedLabel", { defaultValue: "Seed {value}", value: shown.seed }),
+                  ]),
               tCommon("imageOutputCard.durationSeconds", { defaultValue: "{value}s", value: number(shown.durationSeconds) }),
             ])
           : undefined
@@ -82,17 +90,22 @@ export function ImageStudioResults({
       actions={
         shown
           ? [
-              {
-                id: "use-settings",
-                label: tCommon("imageOutputCard.useSameSettings", { defaultValue: "Use Same Settings" }),
-                onSelect: () => onUseSameImageSettings(shown),
-              },
-              {
-                id: "vary",
-                label: tCommon("imageOutputCard.varySeed", { defaultValue: "Vary Seed" }),
-                onSelect: () => onVaryImageSeed(shown),
-                disabled: imageBusy,
-              },
+              // An upscaled copy was made from a picture, not from settings, so there is nothing to reuse or vary.
+              ...(shown.upscale
+                ? []
+                : [
+                    {
+                      id: "use-settings",
+                      label: tCommon("imageOutputCard.useSameSettings", { defaultValue: "Use Same Settings" }),
+                      onSelect: () => onUseSameImageSettings(shown),
+                    },
+                    {
+                      id: "vary",
+                      label: tCommon("imageOutputCard.varySeed", { defaultValue: "Vary Seed" }),
+                      onSelect: () => onVaryImageSeed(shown),
+                      disabled: imageBusy,
+                    },
+                  ]),
               {
                 id: "open",
                 label: tCommon("imageOutputCard.open", { defaultValue: "Open" }),
@@ -104,6 +117,14 @@ export function ImageStudioResults({
       menu={
         shown
           ? [
+              ...(canUpscale(shown)
+                ? [{
+                    id: "upscale",
+                    label: t("imageUpscale.action", { defaultValue: "Upscale…" }),
+                    onSelect: () => onUpscaleImage(shown),
+                    disabled: imageBusy,
+                  }]
+                : []),
               {
                 id: "reveal",
                 label: tCommon("imageOutputCard.reveal", { defaultValue: "Reveal" }),

@@ -14,6 +14,8 @@ from urllib.parse import quote
 from e2e_phases.rtx4090_pass import _call
 
 REPO = "unsloth/SmolLM2-135M-Instruct-GGUF"
+# Every size of this repository ends in one n-gram table, stored once in a file of its own.
+TABLE_REPO = "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
 _HUB_DOWN = {"offline", "rate_limited"}
 
 
@@ -63,3 +65,30 @@ def search_and_sizes(h: Any) -> tuple[str, str, dict[str, Any]]:
     if code != 200 or state != "failed":
         return "fail", f"a file the repository does not list was not refused (HTTP {code}, state {state})", out
     return "pass", "", out
+
+
+def shared_table(h: Any) -> tuple[str, str, dict[str, Any]]:
+    """Every size of a repository with one shared n-gram table downloads that table too, and can be picked."""
+    code, detail = _call(h, "GET", f"/api/models/hub-repo?repo={quote(TABLE_REPO)}", timeout=40.0)
+    if code != 200 or not isinstance(detail, dict):
+        return "fail", f"/api/models/hub-repo HTTP {code}", {}
+    if down := _hub_down(detail):
+        return "skip", down, {}
+    quants = detail.get("quants") or []
+    tables = [f["sizeBytes"] for f in detail.get("files") or [] if "ngram" in str(f.get("path") or f.get("name")).lower()]
+    if not quants or not tables:
+        return "fail", f"{len(quants)} sizes, {len(tables)} n-gram tables listed", {}
+    short = [q.get("label") for q in quants if q["downloadBytes"] <= min(tables)]
+    if short:
+        return "fail", f"sizes that would download without the table: {short[:5]}", {}
+    return "pass", "", {"sizes": len(quants), "tableBytes": min(tables)}
+
+
+def shared_table_loads(h: Any, cap: Any) -> tuple[str, str, dict[str, Any]]:
+    """A model of that repository on disk loads with its table and answers."""
+    for ref, path in cap.local_gguf_files:
+        if "gsq-rco" in f"{ref}/{path}".lower().replace("--", "/"):
+            return h._load_unload_prompt(
+                ref, path=path, backend="llama.cpp", spec=False, context=8192, max_tokens=24, load_timeout=900.0,
+            )
+    return "skip", "no GGUF with a shared n-gram table on disk", {}

@@ -22,6 +22,15 @@ def find_music_variant(model_id: str | None) -> dict[str, Any] | None:
     return next((v for v in music_variants() if wanted in (v["id"], v["repo"])), None)
 
 
+def find_music_variant_by_engine_model(engine_model: str) -> dict[str, Any] | None:
+    return next((v for v in music_variants() if v["engineModel"] == engine_model), None)
+
+
+def is_acemusic(variant: dict[str, Any]) -> bool:
+    """An ACE Music row: its own pack and service, and weights read from the Hugging Face cache as they are."""
+    return variant.get("engine") == "acemusic"
+
+
 def default_music_variant() -> dict[str, Any]:
     family = MUSIC_MODEL_FAMILIES[0]
     return next(v for v in family["variants"] if v["id"] == family["defaultVariantId"])
@@ -66,6 +75,10 @@ def weights_in_cache(variant: dict[str, Any]) -> bool:
 
 def weights_source(variant: dict[str, Any]) -> str | None:
     """``checkpoints`` (ready for the engine), ``hf-cache`` (mirrored on first use) or ``None``."""
+    if is_acemusic(variant):
+        from backend_service import music_acemusic_env
+
+        return "hf-cache" if music_acemusic_env.models_dir(variant) is not None else None
     if weights_in_checkpoints(variant):
         return "checkpoints"
     if weights_in_cache(variant):
@@ -76,6 +89,10 @@ def weights_source(variant: dict[str, Any]) -> str | None:
 def music_repo_allow_patterns(repo: str) -> list[str] | None:
     """The files a catalog row needs from its repo (``downloadPatterns``), else ``None`` (the whole repo)."""
     variant = next((v for v in music_variants() if v["repo"] == repo), None)
+    if variant is not None and is_acemusic(variant):
+        from backend_service import music_acemusic_env
+
+        return music_acemusic_env.download_patterns()  # the language model this computer's GPU loads
     patterns = (variant or {}).get("downloadPatterns")
     return [str(p) for p in patterns] if patterns else None
 
@@ -102,7 +119,7 @@ def music_download_validation_error(repo: str) -> str | None:
     variant = next((v for v in music_variants() if v["repo"] == repo), None)
     if variant is None:
         return None
-    if weights_in_cache(variant):
+    if weights_source(variant) if is_acemusic(variant) else weights_in_cache(variant):
         return None
     return (
         f"The download of {repo} did not produce the pinned revision {str(variant['revision'])[:10]} with "
@@ -124,14 +141,28 @@ def _annotate(variant: dict[str, Any], installed: dict[str, bool]) -> dict[str, 
         row["packInstalled"] = music_sound_env.is_installed()
         row["textEncoderReady"] = music_sound_env.text_encoder_ready(variant)
         row["availableLocally"] = bool(row["availableLocally"] and row["textEncoderReady"])
+    elif is_acemusic(variant):
+        from backend_service import music_acemusic_env
+
+        row["packInstalled"] = music_acemusic_env.is_installed()
     else:
         row["packInstalled"] = music_env.is_installed()
-    cuda = (variant.get("estimates") or {}).get("cuda") or {}
-    if music_env.lane() == "cuda" and cuda.get("wallSecondsAt"):
+    cuda = host_cuda_figures(variant) if music_env.lane() == "cuda" else {}
+    if cuda.get("wallSecondsAt"):
         # Speed, peak and cold start the page shows are the NVIDIA measurement on this lane, not the Mac one.
         row["estimates"] = {**row["estimates"], **copy.deepcopy(cuda)}
     row["ready"] = bool(row["availableLocally"] and not row["missingRequires"] and row["packInstalled"])
     return row
+
+
+def host_cuda_figures(variant: dict[str, Any]) -> dict[str, Any]:
+    """The row's NVIDIA figures for this computer's card."""
+    from backend_service.helpers.hardware_class import host_hardware_class
+    from backend_service.helpers.music_fit import cuda_figures
+
+    estimates = variant.get("estimates") or {}
+    vram = float(host_hardware_class().usable_gb or 0.0) if (estimates.get("cuda") or {}).get("smallerCards") else None
+    return cuda_figures(estimates, vram)
 
 
 def music_model_payloads(hardware: Any = None) -> list[dict[str, Any]]:

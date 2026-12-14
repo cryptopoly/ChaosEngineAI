@@ -17,6 +17,7 @@ class PinTests(unittest.TestCase):
         self.assertRegex(cu.read_pin("backend_service/inference/_tensorfold_native.py", r'^NATIVE_VERSION = "([\d.]+)"') or "", r"^\d+\.\d+\.\d+$")
         self.assertRegex(cu.read_pin("scripts/install-ltx2-mlx.sh", r'LTX2_MLX_REF="\$\{LTX2_MLX_REF:-([0-9a-f]{40})\}"') or "", r"^[0-9a-f]{40}$")
         self.assertTrue(cu.read_pin("scripts/install-mflux.sh", r'MFLUX_VERSION="\$\{MFLUX_VERSION:-([\d.]+)\}"'))
+        self.assertRegex(cu.read_pin("scripts/install-mtplx.sh", r'mtplx>=([\d.]+),<\d') or "", r"^\d+\.\d+\.\d+$")
         self.assertTrue(cu.read_pin("backend_service/music_env.py", r'^ACE_REF = "([0-9a-f]{40})"'))
         self.assertTrue(cu.read_pin("backend_service/voice_env.py", r'^CHATTERBOX_REF = "([0-9a-f]{7,40})"'))
         self.assertTrue(cu.read_pin("pyproject.toml", r"triattention\.git@([0-9a-f]{40})"))

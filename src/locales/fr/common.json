@@ -782,7 +782,8 @@
     "open": "Ouvrir",
     "reveal": "Afficher",
     "delete": "Supprimer",
-    "more": "Plus d'actions"
+    "more": "Plus d'actions",
+    "upscaledFrom": null
   },
   "benchmarkScatter": {
     "emptyState": "Lancez quelques benchmarks pour remplir le nuage de points.",
@@ -1383,6 +1384,18 @@
     "installedSummary": "vLLM {version} est installé dans {distro} à l'emplacement ~/.chaosengine/vllm-venv. L'application de bureau peut acheminer les chargements de modèles vLLM via ce venv.",
     "readySummary": "WSL2 ({distro}) + le passage de CUDA sont prêts. Installez vLLM dans un venv isolé à l'emplacement ~/.chaosengine/vllm-venv (environ 9 Go à télécharger, 10-15 min)."
   },
+  "vllmPanel": {
+    "installing": null,
+    "update": null,
+    "reinstall": null,
+    "install": null,
+    "title": null,
+    "description": null,
+    "installed": null,
+    "notInstalled": null,
+    "sharedUnused": null,
+    "sharedInUse": null
+  },
   "acceleratorsBoostPack": {
     "installFailed": "La commande d'installation s'est terminée avec un code d'erreur.",
     "title": "Boost Pack",
@@ -1511,6 +1524,8 @@
     "noticeHide": "Masquer",
     "noticeInstall": "Installer la version CUDA",
     "noticeInstalling": "Installation de la version CUDA...",
+    "noticeOutdated": null,
+    "noticeUpdate": null,
     "reinstall": "Réinstaller",
     "title": "Version CUDA pour les modèles de chat (NVIDIA)"
   },

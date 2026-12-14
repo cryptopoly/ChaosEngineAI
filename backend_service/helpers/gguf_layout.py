@@ -129,6 +129,12 @@ def _shards(path: Path) -> list[Path]:
     count = int(match.group(2))
     stem = path.name[: match.start()]
     shards = [path.with_name(f"{stem}-{i:05d}-of-{count:05d}.gguf") for i in range(1, count + 1)]
+    if all(s.is_file() for s in shards[:-1]) and not shards[-1].is_file():
+        from backend_service.helpers.text_gguf import shared_table_for
+
+        table = shared_table_for(path)
+        if table is not None:
+            return [*shards[:-1], table]
     return shards if all(s.is_file() for s in shards) else [path]
 
 

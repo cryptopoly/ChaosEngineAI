@@ -238,9 +238,9 @@
       "requires": "內建"
     },
     "triattention": {
-      "description": "透過 vLLM 整合的透明 KV 快取壓縮。僅限 Linux + CUDA；ChaosEngineAI 不支援在 macOS 上使用 TriAttention。",
-      "requires": "Linux + CUDA GPU + vLLM 後端。不支援 macOS。",
-      "installHint": "僅在 ChaosEngineAI 所使用的 Linux/CUDA 環境中使用，然後重新啟動應用程式。"
+      "description": null,
+      "requires": null,
+      "installHint": null
     },
     "turboquant": {
       "description": "節省記憶體。以 1-4 位元儲存 KV 快取（3 位元時約縮小 4-5 倍），讓長對話佔用少得多的 RAM。代價是速度：生成會比原生慢，在 MLX 上還會關閉聊天記錄的快取重複使用，且無法與推測解碼同時使用。僅當長上下文放不進記憶體時才選用；否則請維持使用原生。MLX 上使用 Hadamard 旋轉 + Lloyd-Max 碼簿；GGUF 上使用 llama-server-turbo。",

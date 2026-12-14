@@ -9,6 +9,7 @@ import { DiagnosticsSnapshotView } from "./DiagnosticsSnapshotView";
 import { formatSnapshotAsMarkdown } from "./diagnosticsMarkdown";
 import { LlamaCudaPanel } from "./LlamaCudaPanel";
 import type { SystemStats } from "../../types/system";
+import { VllmPanel } from "./VllmPanel";
 import { WslBridgePanel } from "./WslBridgePanel";
 import "./diagnosticsChips.css";
 
@@ -200,6 +201,7 @@ export function AcceleratorsPanel({
       <VideoToolsRow backendOnline={backendOnline} />
       <AcceleratorsBoostPack backendOnline={backendOnline} hostSystem={hostSystem} />
       <LlamaCudaPanel backendOnline={backendOnline} />
+      <VllmPanel backendOnline={backendOnline} />
       <WslBridgePanel backendOnline={backendOnline} />
     </Panel>
   );

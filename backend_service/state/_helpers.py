@@ -281,6 +281,7 @@ def _spawn_snapshot_download(
     revision: str | None = None,
 ) -> subprocess.Popen[str]:
     from backend_service.app import HF_SNAPSHOT_DOWNLOAD_HELPER
+    from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 
     args = [sys.executable, "-c", HF_SNAPSHOT_DOWNLOAD_HELPER, repo]
     # The helper treats an empty string as "no allowlist"; a JSON-encoded
@@ -292,6 +293,10 @@ def _spawn_snapshot_download(
     # A pinned revision (music repos) fetches that commit, not the branch head.
     if revision:
         args.append(revision)
+    # A repo that already lives in a library folder the user added gets its new files there, beside the others.
+    where = hub_cache_kwargs(repo).get("cache_dir")
+    if where:
+        env = {**env, "HF_HUB_CACHE": where}
     return subprocess.Popen(
         args,
         stdout=log_handle,

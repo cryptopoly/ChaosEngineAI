@@ -114,6 +114,17 @@ class RoutingTests(unittest.TestCase):
                                                model_ref="Qwen/Qwen3-8B-GGUF", speculative_decoding=True)
         self.assertIsInstance(engine, LlamaCppEngine)
 
+    def test_a_model_with_its_table_in_another_file_stays_on_llama(self):
+        from backend_service.inference.llama_cpp_engine import LlamaCppEngine
+
+        with TemporaryDirectory() as folder:
+            model = Path(folder) / "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+            model.write_bytes(b"x")
+            table = Path(folder) / "ngram" / "Qwen4-35B-A3B-ngram-Q8_0.gguf"
+            table.parent.mkdir()
+            table.write_bytes(b"x")
+            self.assertIsInstance(self._select(self._controller(splash=True), target=str(model)), LlamaCppEngine)
+
     def test_unticked_splash_leaves_the_load_on_llama(self):
         from backend_service.inference.llama_cpp_engine import LlamaCppEngine
         from backend_service.inference.splash_engine import SplashEngine

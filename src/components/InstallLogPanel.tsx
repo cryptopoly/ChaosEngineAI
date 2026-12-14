@@ -23,7 +23,7 @@ export type InstallJobState =
   | TensorfoldJobState
   | VllmWslJobState;
 
-type InstallLogVariant = "gpu-bundle" | "longlive" | "ltx2" | "mflux" | "mtplx" | "tensorfold" | "vllm-wsl";
+type InstallLogVariant = "gpu-bundle" | "longlive" | "ltx2" | "mflux" | "mtplx" | "tensorfold" | "vllm" | "vllm-wsl";
 
 // Optional fields read by the meta line. ``GpuBundleJobState`` has these;
 // ``LongLiveJobState`` doesn't. Centralised here so the meta renderer
@@ -126,6 +126,8 @@ function formatStatusLabel(job: InstallJobState, variant: InstallLogVariant, t: 
     ? t("installLog.statusNoun.mflux", { defaultValue: "mflux install" })
     : variant === "ltx2"
     ? t("installLog.statusNoun.ltx2", { defaultValue: "LTX-2.3 engine install" })
+    : variant === "vllm"
+    ? t("installLog.statusNoun.vllm", { defaultValue: "vLLM install" })
     : variant === "vllm-wsl"
     ? t("installLog.statusNoun.vllmWsl", { defaultValue: "vLLM-in-WSL install" })
     : t("installLog.statusNoun.gpuBundle", { defaultValue: "Install" });

@@ -125,6 +125,13 @@ isn't packaged for macOS.
 The strategy's `apply_vllm_patches()` hook is called by `VLLMEngine.load_model()`
 before constructing the `LLM` instance.
 
+**It does not run with the vLLM that Setup installs.** That vLLM is newer than
+0.18, the last version the patches work on, and runs as a separate server in its
+own environment, where the backend cannot patch it. TriAttention needs a backend
+started from a Python environment that holds both packages:
+`pip install -e '.[desktop,triattention]'`. With the Setup vLLM the model loads
+with the native cache and the runtime note says so.
+
 **On Apple Silicon it does nothing yet.** The MLX worker can attach
 TriAttention's MLX compressor to the model (`apply_triattention_mlx`, with a
 `kvBudget` defaulting to 2048 tokens), but the upstream port expects the

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from backend_service.catalog import IMAGE_MODEL_FAMILIES, LATEST_IMAGE_TRACKED_SEEDS
+from backend_service.catalog.image_upscale_models import upscale_variants
 from backend_service.helpers.fit import annotate_fit
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.generation_limits import size_limit_fields
@@ -805,6 +806,7 @@ def _image_download_repo_ids() -> set[str]:
         for variant in family["variants"]
         if str(variant.get("repo") or "")
     }
+    repos.update(str(variant["repo"]) for variant in upscale_variants())
     repos.update(
         str(seed.get("repo") or "")
         for seed in LATEST_IMAGE_TRACKED_SEEDS

@@ -113,16 +113,16 @@ export function strategyInfoFor(id: string, t: TFunction<"runtime">): StrategyIn
     case "triattention":
       return {
         description: t("strategyInfo.triattention.description", {
-          defaultValue: "Transparent KV cache compression integrated via vLLM. Linux + CUDA only; ChaosEngineAI does not support TriAttention on macOS.",
+          defaultValue: "KV cache compression for long replies. It patches vLLM 0.18 or older inside the backend's own Python (Linux with an NVIDIA GPU), so it does not run with the vLLM that Setup installs, which is newer and runs as a separate server. Not supported on macOS.",
         }),
-        install: "./.venv/bin/python3 -m pip install triattention vllm",
+        // No install button: in the shared packages folder it cannot run, and its PyTorch would replace the GPU runtime's.
+        install: "python -m pip install -e '.[desktop,triattention]'",
         requires: t("strategyInfo.triattention.requires", {
-          defaultValue: "Linux + CUDA GPU + vLLM backend. Not supported on macOS.",
+          defaultValue: "A separate environment with vLLM 0.18 or older, and a stats file for the model.",
         }),
         installHint: t("strategyInfo.triattention.installHint", {
-          defaultValue: "Use this only in a Linux/CUDA environment used by ChaosEngineAI, then restart the app.",
+          defaultValue: "Run it in a Python environment of its own, not the app's, then start the backend from there.",
         }),
-        autoInstallPackage: "triattention",
       };
     case "turboquant":
       return {

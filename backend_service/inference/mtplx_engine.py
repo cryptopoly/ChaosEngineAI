@@ -4,7 +4,8 @@ Spawns the MTPLX server (``mtplx quickstart --model <path> --port N
 --mtp --depth N --yes``) from its isolated venv at
 ``~/.chaosengine/mtplx-venv/`` as a subprocess, then proxies
 ``/v1/chat/completions`` through it — the same pattern used by
-``LlamaCppEngine`` for llama-server.
+``LlamaCppEngine`` for llama-server. A pack made for MTPLX is started without
+``--depth``, so its own measured draft length applies.
 
 We use ``quickstart`` not ``start`` because the latter walks the user
 through an interactive onboarding flow and, on first run, pops MTPLX's
@@ -17,7 +18,7 @@ its forked mlx lives in the isolated venv so it never conflicts with the main
 
 Fallback contract: ``load_model`` raises ``RuntimeError`` on any startup
 failure.  The ``RuntimeController`` catches that and falls back to the
-standard ``MlxEngine``.
+standard ``MlxEngine``, except for packs only MTPLX reads (``is_mtplx_only``).
 """
 
 from __future__ import annotations
@@ -59,6 +60,11 @@ from backend_service.reasoning_split import (
 )
 
 _MTPLX_VENV = Path.home() / ".chaosengine" / "mtplx-venv"
+
+# MTPLX 3 downloads a pack's DFlash 2 draft model on its first start, before it loads the
+# weights, so a start that logs this line gets the longer limit.
+_DRAFTER_FETCH_MARKER = "fetching block drafter"
+_DRAFTER_FETCH_LIMIT_SECONDS = 1800.0
 
 
 class MtplxEngine(BaseInferenceEngine):
@@ -129,8 +135,12 @@ class MtplxEngine(BaseInferenceEngine):
 
     def _wait_for_server(self) -> None:
         deadline = time.time() + DEFAULT_LLAMA_TIMEOUT_SECONDS
+        fetching = False
         last_error = "MTPLX server did not become ready."
         while time.time() < deadline:
+            if not fetching and _DRAFTER_FETCH_MARKER in (_read_text_tail(self.log_path) or ""):
+                fetching = True
+                deadline = time.time() + _DRAFTER_FETCH_LIMIT_SECONDS
             if self.process is not None and self.process.poll() is not None:
                 logs = _read_text_tail(self.log_path)
                 raise RuntimeError(logs or "MTPLX server exited during startup.")
@@ -142,6 +152,17 @@ class MtplxEngine(BaseInferenceEngine):
             time.sleep(1.0)
         logs = _read_text_tail(self.log_path)
         raise RuntimeError(logs if logs else last_error)
+
+    def _drafting_label(self, draft_depth: int | None) -> str:
+        """What the running server drafts with, from its own ``/health`` report."""
+        try:
+            health = _http_json(self._server_url("/health"), timeout=5.0)
+        except Exception:
+            health = {}
+        runtime = health.get("smode_runtime") if isinstance(health, dict) else None
+        if isinstance(runtime, dict) and runtime.get("speculation_active") == "block-drafter":
+            return "DFlash 2 block drafting"
+        return f"MTP speculative decoding, draft tokens: {draft_depth}" if draft_depth else "MTP speculative decoding"
 
     # ------------------------------------------------------------------
     # BaseInferenceEngine interface
@@ -187,8 +208,9 @@ class MtplxEngine(BaseInferenceEngine):
         model_arg = path or runtime_target or model_ref
         if not (model_arg and Path(model_arg).exists()):
             try:
-                from huggingface_hub import snapshot_download
-                model_arg = snapshot_download(model_ref, local_files_only=True)
+                from backend_service.helpers.hf_local import local_snapshot_path
+
+                model_arg = local_snapshot_path(model_ref)
             except Exception:
                 # Not in the HF cache — let MTPLX surface its own
                 # "not available locally" error via the repo id.
@@ -205,9 +227,14 @@ class MtplxEngine(BaseInferenceEngine):
         # passes through the draft-token count from our MTP_MODEL_MAP so
         # the user actually gets the spec-dec acceleration instead of N=1
         # behaviour with HTTP-proxy overhead masking the win.
-        from backend_service.inference._mtp import get_mtp_draft_n
+        from backend_service.inference._mtp import get_mtp_draft_n, is_mtplx_pack
 
-        draft_depth = get_mtp_draft_n(canonical_repo or model_ref) or 3
+        # A pack made for MTPLX carries its own measured draft length, which an
+        # explicit ``--depth`` would override.
+        draft_depth = (
+            None if is_mtplx_pack(canonical_repo, model_ref, model_arg)
+            else get_mtp_draft_n(canonical_repo or model_ref) or 3
+        )
         # No ``--profile``: since MTPLX 2.x the per-model default is the
         # fast path (Turbo — NAX verify kernels + compiled verify — for the
         # quantized 27B / 9B flagships, Sustained elsewhere). The
@@ -220,10 +247,11 @@ class MtplxEngine(BaseInferenceEngine):
             "--model", model_arg,
             "--port", str(self.port),
             "--host", "127.0.0.1",
-            "--mtp",
-            "--depth", str(draft_depth),
+            "--mtp" if speculative_decoding else "--no-mtp",
             "--yes",
         ]
+        if speculative_decoding and draft_depth is not None:
+            command += ["--depth", str(draft_depth)]
 
         temp_log = tempfile.NamedTemporaryFile(
             prefix="chaosengine-mtplx-", suffix=".log", delete=False
@@ -249,15 +277,12 @@ class MtplxEngine(BaseInferenceEngine):
             self._cleanup_process()
             raise
 
-        from backend_service.inference._mtp import get_mtp_draft_n
-        draft_n = get_mtp_draft_n(canonical_repo or model_ref) or 1
-
         # MTPLX's NOTICE (Apache-2.0 §4(d)) requires an in-product
         # "Powered by MTPLX" credit; the runtime note is shown with the
         # loaded model.
         runtime_note = (
-            f"MTPLX MTP speculative decoding active "
-            f"(draft tokens: {draft_n}, model: {model_name}). "
+            f"MTPLX: {self._drafting_label(draft_depth) if speculative_decoding else 'no drafting'} "
+            f"({model_name}). "
             "Powered by MTPLX — https://github.com/youssofal/MTPLX"
         )
 
@@ -278,7 +303,7 @@ class MtplxEngine(BaseInferenceEngine):
             path=path,
             runtimeTarget=runtime_target or path,
             runtimeNote=runtime_note,
-            speculativeDecoding=True,
+            speculativeDecoding=speculative_decoding,
         )
         return self.loaded_model
 

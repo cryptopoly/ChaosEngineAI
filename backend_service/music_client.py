@@ -369,7 +369,9 @@ def get_sound_worker() -> MusicWorker:
 
 
 def stop_all() -> None:
-    for worker in (_WORKER, _SOUND_WORKER):
+    from backend_service import music_acemusic_client
+
+    for worker in (_WORKER, _SOUND_WORKER, music_acemusic_client._SERVICE):
         if worker is not None:
             worker.stop()
 

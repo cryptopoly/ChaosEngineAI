@@ -235,10 +235,13 @@ def try_load_gguf_transformer(
 
     try:
         from huggingface_hub import hf_hub_download  # type: ignore
+
+        from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
         gguf_local_path = hf_hub_download(
             repo_id=gguf_repo,
             filename=gguf_file,
             local_files_only=True,
+            **hub_cache_kwargs(gguf_repo, gguf_file),
         )
         # Pin the architecture config to the base repo's
         # ``transformer/config.json`` — without this hint
@@ -318,9 +321,12 @@ def try_load_nunchaku_transformer(
 
     try:
         from huggingface_hub import snapshot_download  # type: ignore
+
+        from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
         local_dir = snapshot_download(
             repo_id=nunchaku_repo,
             local_files_only=True,
+            **hub_cache_kwargs(nunchaku_repo),
         )
         kwargs: dict[str, Any] = {"torch_dtype": torch.bfloat16}
         if nunchaku_file:

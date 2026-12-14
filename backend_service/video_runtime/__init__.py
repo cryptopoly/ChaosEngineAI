@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.gpu import nvidia_gpu_present, torch_install_warning
+from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 from backend_service.helpers.lora import fuse_catalog_lora
 from backend_service.helpers.malloc_release import ModelThread
 from backend_service.helpers.pipeline_kwargs import filter_pipeline_kwargs
@@ -534,6 +535,7 @@ class DiffusersVideoEngine:
             repo_id=upscaler_repo,
             local_files_only=True,
             resume_download=True,
+            **hub_cache_kwargs(upscaler_repo),
         )
 
         base_kwargs = dict(kwargs)

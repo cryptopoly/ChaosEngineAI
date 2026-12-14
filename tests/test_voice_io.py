@@ -187,10 +187,10 @@ class InstalledMarkerTests(unittest.TestCase):
         self.assertEqual(voice_env.missing_features(), [])  # nothing for the portable lane yet
         with mock.patch.object(voice_env, "lane", return_value="mlx"):
             marker.write_text(json.dumps({**old, "lane": "mlx"}), encoding="utf-8")
-            self.assertEqual(voice_env.missing_features(), ["speech-wave2"])
+            self.assertEqual(voice_env.missing_features(), ["speech-wave2", "cohere-asr"])
             marker.write_text(json.dumps({**old, "lane": "mlx", "features": voice_env.FEATURES}), encoding="utf-8")
             self.assertEqual(voice_env.missing_features(), [])
-        self.assertIn("mlx-audio>=0.6.4,<0.7", voice_env.packages_for("mlx"))
+        self.assertIn("mlx-audio>=0.6.10,<0.7", voice_env.packages_for("mlx"))
 
     def test_vad_needs_the_marker_feature_and_the_model_file(self) -> None:
         model = self.venv / "model.onnx"  # not Path(): os.name is patched to posix
@@ -224,6 +224,19 @@ class CatalogTests(unittest.TestCase):
         self.assertFalse(mlx["nemotron-3.5-asr"]["default"])
         self.assertFalse(mlx["nemotron-3.5-asr"]["translate"])
         self.assertNotIn("nemotron-3.5-asr", {r["key"] for r in self._rows("portable")})
+
+    def test_cohere_transcribe_2_is_offered_on_the_mac_and_needs_the_newer_pack(self) -> None:
+        mlx = {r["key"]: r for r in self._rows("mlx")}
+        for key, repo in (("cohere-transcribe-2.0", "mlx-community/cohere-transcribe-2.0-8bit"),
+                          ("cohere-transcribe-2.0-nano", "mlx-community/cohere-transcribe-2.0-nano-8bit")):
+            self.assertEqual((mlx[key]["backend"], mlx[key]["id"]), ("cohere-asr-mlx", repo))
+            self.assertFalse(mlx[key]["default"])
+        self.assertFalse({k for k in (r["key"] for r in self._rows("portable")) if k.startswith("cohere")})
+        with mock.patch.object(voice_env, "lane", return_value="mlx"), \
+                mock.patch.object(voice_env, "missing_features", return_value=["cohere-asr"]), \
+                mock.patch.object(voice_runtime, "_hf_snapshot_path", return_value=None), \
+                self.assertRaisesRegex(RuntimeError, "voice runtime update"):
+            voice_runtime.transcribe_file(Path("a.wav"), "cohere-transcribe-2.0-nano")
 
     def test_nemotron_asr_resolves_by_key_and_by_repo(self) -> None:
         with mock.patch.object(voice_env, "lane", return_value="mlx"), \

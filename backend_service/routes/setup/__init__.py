@@ -40,10 +40,9 @@ _INSTALLABLE_PIP_PACKAGES: dict[str, str] = {
     # Same commit as the pyproject ``[triattention]`` extras (FU-031) —
     # unpinned HEAD made in-app installs non-reproducible.
     "triattention": "triattention @ git+https://github.com/WeianMao/triattention.git@ee5e2f853489fa8139ec3ad75e4f1ef2e11e6ce8",
-    # Floor matches the pyproject ``[vllm]`` extra: 0.28 carries native
-    # DFlash / DFlash 2 (FU-089, FU-091), so a DFlash "install" on a box
-    # with an older vLLM upgrades in place instead of "already satisfied".
-    "vllm": "vllm>=0.28.0",
+    # No ``"vllm"`` entry: its torch and huggingface-hub replaced the GPU
+    # runtime's in this shared folder. On Linux it has its own environment
+    # (``vllm_venv.py``); ``install_pip_package`` starts that job for it.
     "mlx": "mlx",
     "mlx-lm": "mlx-lm",
     # PyPI build is stale at 0.1.0; the up-to-date code lives on GitHub.
@@ -187,10 +186,11 @@ _MANUAL_INSTALL_MESSAGES: dict[str, str] = {
     ),
     "dflash": (
         "DFlash on CUDA runs inside vLLM 0.28 or newer — there is nothing "
-        "separate to install. Install or upgrade vLLM ({python} -m pip "
-        "install 'vllm>=0.28'), then enable speculative decoding when "
+        "separate to install. Install vLLM under Settings > Accelerators "
+        "(in WSL on Windows), then enable speculative decoding when "
         "loading a model that has a DFlash draft."
     ),
+    "vllm": "vLLM installs into its own environment on Linux only, with an NVIDIA GPU. It has no macOS build.",
     "nunchaku": (
         "Nunchaku (SVDQuant) is not installable from PyPI — the PyPI package "
         "named 'nunchaku' is an unrelated project. Download the wheel that "
@@ -290,6 +290,11 @@ def install_pip_package(request: Request, body: InstallPackageRequest) -> dict[s
         # TurboQuant on Windows and Linux is the llama-server-turbo binary alone: the MLX package has nothing to
         # run on, so the step is skipped rather than run as a pip install that cannot help (D0167).
         return {"ok": True, "output": _MAC_ONLY_PACKAGES[body.package], "capabilities": state.runtime.capabilities.to_dict()}
+    if body.package == "vllm" and sys.platform == "linux":
+        # Its own environment and a long download: a background job, which the caller polls (``statusPath``).
+        job = start_install_vllm(request)
+        return {"ok": True, "output": job["message"], "capabilities": state.runtime.capabilities.to_dict(),
+                "job": job, "statusPath": "/api/setup/install-vllm/status"}
     pip_name = _INSTALLABLE_PIP_PACKAGES.get(body.package)
     if pip_name is None:
         manual_message = _MANUAL_INSTALL_MESSAGES.get(body.package)
@@ -517,6 +522,8 @@ from backend_service.routes.setup.torch_upgrade import router as _torch_upgrade_
 from backend_service.routes.setup.turbo import router as _turbo_router
 from backend_service.routes.setup.video_upscale import router as _video_upscale_router
 from backend_service.routes.setup.video_upscale_quality import router as _video_upscale_quality_router
+from backend_service.routes.setup.vllm_venv import router as _vllm_venv_router
+from backend_service.routes.setup.vllm_venv import start_install_vllm
 from backend_service.routes.setup.vllm_wsl import router as _vllm_wsl_router
 from backend_service.routes.setup.wan_install import router as _wan_install_router
 
@@ -538,5 +545,6 @@ router.include_router(_torch_upgrade_router)
 router.include_router(_turbo_router)
 router.include_router(_video_upscale_router)
 router.include_router(_video_upscale_quality_router)
+router.include_router(_vllm_venv_router)
 router.include_router(_vllm_wsl_router)
 router.include_router(_wan_install_router)

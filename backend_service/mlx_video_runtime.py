@@ -273,12 +273,15 @@ def _ltx2_spatial_upscaler_candidates(repo: str) -> tuple[tuple[str, str], ...]:
 def _download_hf_file(repo_id: str, filename: str, *, local_files_only: bool) -> Path:
     from huggingface_hub import hf_hub_download  # type: ignore
 
+    from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
+
     return Path(
         hf_hub_download(
             repo_id=repo_id,
             filename=filename,
             local_files_only=local_files_only,
             resume_download=True,
+            **hub_cache_kwargs(repo_id, filename),
         )
     )
 

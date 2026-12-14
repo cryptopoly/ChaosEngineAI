@@ -33,7 +33,7 @@ _UNSUPPORTED_QUANT_ALGOS = {"NVFP4", "NVINT4"}
 
 
 _FLINT_USE_GGUF = (
-    "Use the Flint INT4 GGUF (RecursiveSI/flint-int4-gguf) with the llama.cpp backend instead."
+    "Use the Flint 1.1 GGUF (ggml-org/Flint-v1.1-GGUF) with the llama.cpp backend instead."
 )
 
 

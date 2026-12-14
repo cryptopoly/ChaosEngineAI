@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { ActionMenuItem } from "./ActionMenu";
 import { MediaLibraryCard } from "./MediaLibraryCard";
 import { ProjectChip } from "./ProjectFilter";
-import type { ImageModelFamily, ImageOutputArtifact } from "../types";
+import type { ImageModelFamily, ImageOutputArtifact, ImageUpscaleInfo } from "../types";
 import {
   findImageVariantById,
   imageOrientation,
@@ -31,6 +32,16 @@ export interface ImageOutputCardProps {
   footer?: ReactNode;
 }
 
+/** "Upscaled 2x from 1024 x 1024", in place of steps, guidance and seed, which an upscaled copy does not have. */
+export function upscaledFrom(t: TFunction<"common">, upscale: ImageUpscaleInfo): string {
+  return t("imageOutputCard.upscaledFrom", {
+    defaultValue: "Upscaled {scale}x from {width} x {height}",
+    scale: upscale.scale,
+    width: String(upscale.sourceWidth),
+    height: String(upscale.sourceHeight),
+  });
+}
+
 /** A saved picture as the shared library card: the picture, its model and prompt, two actions and a menu. */
 export function ImageOutputCard({
   artifact,
@@ -51,9 +62,13 @@ export function ImageOutputCard({
   const artifactNeedsGatedAccess = isGatedImageAccessError(artifact.runtimeNote);
   const figures = [
     `${artifact.width} x ${artifact.height}`,
-    t("imageOutputCard.stepsCount", { defaultValue: "{count} steps", count: artifact.steps }),
-    t("imageOutputCard.cfgLabel", { defaultValue: "CFG {value}", value: artifact.guidance }),
-    t("imageOutputCard.seedLabel", { defaultValue: "Seed {value}", value: artifact.seed }),
+    ...(artifact.upscale
+      ? [upscaledFrom(t, artifact.upscale)]
+      : [
+          t("imageOutputCard.stepsCount", { defaultValue: "{count} steps", count: artifact.steps }),
+          t("imageOutputCard.cfgLabel", { defaultValue: "CFG {value}", value: artifact.guidance }),
+          t("imageOutputCard.seedLabel", { defaultValue: "Seed {value}", value: artifact.seed }),
+        ]),
     t("imageOutputCard.durationSeconds", { defaultValue: "{value}s", value: number(artifact.durationSeconds) }),
   ].join(" · ");
   return (
@@ -91,17 +106,22 @@ export function ImageOutputCard({
         ) : null
       }
       buttons={[
-        {
-          id: "use-settings",
-          label: t("imageOutputCard.useSameSettings", { defaultValue: "Use Same Settings" }),
-          onClick: () => onUseSameSettings(artifact),
-        },
-        {
-          id: "vary-seed",
-          label: t("imageOutputCard.varySeed", { defaultValue: "Vary Seed" }),
-          onClick: () => onVarySeed(artifact),
-          disabled: imageBusy,
-        },
+        // An upscaled copy was made from a picture, not from settings, so there is nothing to reuse or vary.
+        ...(artifact.upscale
+          ? []
+          : [
+              {
+                id: "use-settings",
+                label: t("imageOutputCard.useSameSettings", { defaultValue: "Use Same Settings" }),
+                onClick: () => onUseSameSettings(artifact),
+              },
+              {
+                id: "vary-seed",
+                label: t("imageOutputCard.varySeed", { defaultValue: "Vary Seed" }),
+                onClick: () => onVarySeed(artifact),
+                disabled: imageBusy,
+              },
+            ]),
         {
           id: "open",
           label: t("imageOutputCard.open", { defaultValue: "Open" }),

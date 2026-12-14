@@ -130,6 +130,29 @@ def check_mflux() -> Row:
     return row("mflux", pinned, (data or {}).get("info", {}).get("version"))
 
 
+def check_vllm() -> Row:
+    """vLLM in its own environment on native Linux; the WSL bridge keeps its own pin."""
+    pinned = read_pin("backend_service/vllm_venv.py", r'^VLLM_VERSION = "([\d.]+)"')
+    data = http_json("https://pypi.org/pypi/vllm/json")
+    return row("vLLM (Linux environment)", pinned, (data or {}).get("info", {}).get("version"),
+               note="a bump needs a real install, load and chat, then a new pip freeze in vllm_constraints.txt")
+
+
+def check_mtplx() -> Row:
+    """MTPLX (Mac text engine): the installer asks for a range, so the floor is what the app's engine was written for."""
+    pinned = read_pin("scripts/install-mtplx.sh", r'mtplx>=([\d.]+),<\d')
+    data = http_json("https://pypi.org/pypi/mtplx/json")
+    return row("MTPLX", pinned, (data or {}).get("info", {}).get("version"),
+               note="new installs already get it (range pin); read its flags against mtplx_engine.py, then raise the floor")
+
+
+def check_acemusic() -> Row:
+    pinned = read_pin("backend_service/music_acemusic_env.py", r'^VERSION = "([\d.]+)"')
+    tag = newest_tag("https://github.com/ACE-Music/ACE-Music-V1-Flash.git", r"v\d+\.\d+\.\d+")
+    return row("ACE Music", pinned, tag.lstrip("v") if tag else None,
+               note="a bump needs the three archives' sha256, the weights revision in music_models.py and a real song")
+
+
 def check_transformers_asr() -> Row:
     """Transformers in the speech-to-text GPU add-on's own folder (``asr-site``, FU-271); the speech GPU add-on keeps
     its own older pin for Chatterbox."""
@@ -222,6 +245,9 @@ def collect() -> list[Row]:
         check_splash(),
         check_ltx2(),
         check_mflux(),
+        check_vllm(),
+        check_mtplx(),
+        check_acemusic(),
         check_transformers_asr(),
         check_mediapipe(),
         check_dflash(),

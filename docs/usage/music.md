@@ -4,7 +4,7 @@
     Preview: this area is built but not yet switched on in the app (planned for v0.10.0).
 
 Music makes songs with vocals and lyrics, or instrumentals, from 10 seconds to 10 minutes long. It runs on
-your machine; nothing is uploaded. The model is ACE-Step 1.5. The area also makes sound effects (see the Studio's
+your machine; nothing is uploaded. The models are ACE-Step 1.5 and [ACE Music](https://acemusic.ai) V1 Flash. The area also makes sound effects (see the Studio's
 **Music | Sounds** switch). There are three screens under **Music and Audio** in the
 sidebar: **Models**, **Studio** and **Library**.
 
@@ -30,6 +30,14 @@ fits this machine, its licence (MIT) and a note about the download. The turbo do
 model of 3.7 GB that the app does not load by default.
 
 Figures are from a test on an M4 Max with 64 GB. Smaller Macs have not been measured.
+
+**ACE Music V1 Flash** is a newer model with a pack of its own, offered under its row once you have accepted its licence
+(about 9.5 GB with an NVIDIA GPU, 1 GB on a Mac). The download is 8.6 to 10.9 GB, only the files your computer loads. The
+first track on an NVIDIA GPU takes longer, because the model is prepared for your card once: about 2 minutes on an RTX 4090, and 10 to 20
+minutes on slower computers by the makers' account. It uses up to 16.7 GB of GPU memory on a 24 GB card and less on smaller ones,
+with a smaller language model: about 13 GB on a 16 GB card, 7 GB on a 10 GB card and 4 GB on an 8 GB card, where the parts take
+turns and each song starts about 40 seconds later. On an RTX 4090 a 3-minute song takes about a minute. The length
+you pick is a target for this model: with only a few lines of lyrics the song can end sooner.
 
 ## Make a track
 
@@ -127,6 +135,8 @@ You are responsible for the rights in lyrics you type. The Studio says so under 
 lyrics, or use words you may use. Describe a sound instead of naming an artist.
 
 ## Licence
+
+ACE Music V1 Flash is free to use commercially while you earn under US$500,000 a year; its row lists the other terms.
 
 ACE-Step 1.5 code and weights are MIT and are not gated. Check that a track is original before you publish it,
 and say clearly when AI was involved.

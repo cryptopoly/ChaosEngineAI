@@ -297,7 +297,12 @@ export function StudioPlanCard({ plan, sessionId, onEditByChat }: StudioPlanCard
 
   const memory = plan.memory;
   const free = typeof memory?.freeGb === "number" ? memory.freeGb.toFixed(0) : null;
-  const memoryLine = free === null
+  const gpuFree = typeof memory?.gpuFreeGb === "number" ? memory.gpuFreeGb.toFixed(0) : null;
+  const memoryLine = gpuFree !== null
+    ? memory?.chatModel
+      ? t("studioChat.plan.memoryLoadedGpu", { model: memory.chatModel, gb: gpuFree, defaultValue: "{model} stays loaded: about {gb} GB of GPU memory free." })
+      : t("studioChat.plan.memoryFreeGpu", { gb: gpuFree, defaultValue: "About {gb} GB of GPU memory free." })
+    : free === null
     ? null
     : memory?.chatModel
     ? t("studioChat.plan.memoryLoaded", { model: memory.chatModel, gb: free, defaultValue: "{model} stays loaded: about {gb} GB free." })

@@ -17,6 +17,7 @@ from backend_service.helpers.fit import annotate_fit
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.generation_limits import size_limit_fields
 from backend_service.helpers.recommendations import annotate_recommendations
+from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 from backend_service.helpers.huggingface import _format_release_label, _hf_repo_snapshot_dir
 from backend_service.helpers.images import _image_repo_live_metadata, _snapshot_on_disk_bytes
 from backend_service.helpers.mlx_video_validation import (
@@ -520,6 +521,7 @@ def _video_variant_gguf_validation_error(variant: dict[str, Any]) -> str | None:
             repo_id=gguf_repo,
             filename=gguf_file,
             local_files_only=True,
+            **hub_cache_kwargs(gguf_repo, gguf_file),
         )
     except Exception:
         return (

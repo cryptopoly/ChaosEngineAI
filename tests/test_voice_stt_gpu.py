@@ -92,6 +92,8 @@ class CatalogueTests(unittest.TestCase):
         "granite-speech-5.0-2b": ("ibm-granite/granite-speech-5.0-2b", "granite-speech", "Apache-2.0"),
         "nemotron-3.5-transcribe-30b": ("nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B", "nemotron-transcribe", "OpenMDW-1.1"),
         "fluid-speech-pro": ("FluidVoice-Labs/fluid-speech-pro", "parakeet-tdt", "CC-BY-4.0"),
+        "cohere-transcribe-2.0": ("CohereLabs/cohere-transcribe-2.0", "cohere-transcribe", "Apache-2.0"),
+        "cohere-transcribe-2.0-nano": ("CohereLabs/cohere-transcribe-2.0-nano", "cohere-transcribe", "Apache-2.0"),
     }
 
     def _entries(self) -> dict[str, dict]:
@@ -151,6 +153,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertFalse(rows["nemotron-3.5-asr"]["needsAligner"])  # it has its own timings
         self.assertFalse(rows["parakeet-tdt-v3"]["needsAligner"])
         self.assertFalse(rows["fluid-speech-pro"]["needsAligner"])  # Parakeet TDT: its own word timings
+        self.assertFalse(rows["cohere-transcribe-2.0"]["needsAligner"])  # two heads of its own time the words
         self.assertNotIn("needsAligner", rows["whisper-base"])
 
     def test_every_row_has_a_licence_on_both_lanes(self) -> None:
@@ -200,11 +203,11 @@ class CatalogueTests(unittest.TestCase):
     def test_every_gpu_repo_is_pinned_to_a_full_commit(self) -> None:
         repos = {r["sources"][GPU][0]: r["gpu"] for r in voice_stt_cuda.GPU_STT_MODELS}
         repos.update({v["source"][0]: v["gpu"] for v in voice_stt_cuda.GPU_STT_SOURCES.values()})
-        self.assertEqual(len(repos), 7)
+        self.assertEqual(len(repos), 9)
         for repo, gpu in repos.items():
             self.assertRegex(gpu["revision"], r"^[0-9a-f]{40}$", repo)
             self.assertEqual(voice_runtime.stt_repo_revision(repo), gpu["revision"])
-        self.assertEqual(len({g["revision"] for g in repos.values()}), 7)
+        self.assertEqual(len({g["revision"] for g in repos.values()}), 9)
         self.assertIsNone(voice_runtime.stt_repo_revision("mobiuslabsgmbh/faster-whisper-large-v3-turbo"))
         self.assertIsNone(voice_runtime.stt_repo_revision("someone/else"))
 
@@ -362,7 +365,7 @@ class InstallTests(unittest.TestCase):
         site = commands[1]
         self.assertIn("--no-deps", site)
         self.assertEqual(site[site.index("--target") + 1], str(voice_env_asr.asr_site_dir()))
-        self.assertIn("transformers==5.27.0", site)
+        self.assertIn("transformers==5.27.1", site)
         self.assertTrue(all("==" in spec for spec in voice_env_asr.ASR_SITE_PACKAGES))
         self.assertEqual(commands[2][:2], ["py", "-I"])
         self.assertIn("asr ok", commands[2][3])
@@ -387,7 +390,7 @@ class InstallTests(unittest.TestCase):
             self.assertFalse(voice_env_asr.stt_gpu_installed())
             site = Path(tmp) / "asr-site"
             (site / "transformers").mkdir(parents=True)
-            (site / "transformers-5.27.0.dist-info").mkdir()
+            (site / "transformers-5.27.1.dist-info").mkdir()
             self.assertTrue(voice_env_asr.stt_gpu_installed())
 
     def test_untick_keeps_torch_while_the_other_gpu_add_on_needs_it(self) -> None:
@@ -441,6 +444,30 @@ class WorkerHelperTests(unittest.TestCase):
         self.assertEqual(voice_worker_asr._nemotron_language(processor, "de"), "de-DE")
         with self.assertRaisesRegex(ValueError, "Unsupported language"):
             voice_worker_asr._nemotron_language(processor, "fi")
+
+    def test_cohere_languages_and_scripts(self) -> None:
+        self.assertIsNone(voice_worker_asr._cohere_language(None))
+        self.assertEqual(voice_worker_asr._cohere_language("pt-BR"), "pt")
+        with self.assertRaisesRegex(ValueError, "Unsupported language"):
+            voice_worker_asr._cohere_language("ru")
+        self.assertEqual(voice_worker_asr._script_language("磁気判定に関して、星の活性"), "ja")
+        self.assertEqual(voice_worker_asr._script_language("今天天气很好。"), "zh")
+        self.assertIsNone(voice_worker_asr._script_language("Guten Tag 東京"))
+        self.assertIsNone(voice_worker_asr._script_language(""))
+
+    def test_cohere_times_its_own_words(self) -> None:
+        audio = np.ones(voice_worker_asr.SAMPLE_RATE * 2, dtype=np.float32)
+        words = [{"start": 0.1, "end": 0.4, "text": "hello"}]
+        with mock.patch.object(voice_worker_asr, "load", return_value=("m", "p", "cpu")), \
+                mock.patch.object(voice_worker_asr, "_cohere_window", return_value=("hello", "en", words)) as run, \
+                mock.patch.object(voice_worker_asr, "_align_window", side_effect=AssertionError("no aligner")):
+            reply = voice_worker_asr.transcribe(
+                {"family": "cohere-transcribe", "source": "s", "path": "a.wav", "language": "en", "words": True},
+                lambda _p, _r: audio,
+            )
+        self.assertEqual((reply["text"], reply["wordTimings"], reply["wordsUnavailable"]), ("hello", "native", None))
+        self.assertEqual(reply["segments"][0]["words"], words)
+        self.assertEqual(run.call_args.args[4:6], ("en", True))
 
     def test_transcribe_joins_windows_and_refuses_translation(self) -> None:
         rate = voice_worker_asr.SAMPLE_RATE

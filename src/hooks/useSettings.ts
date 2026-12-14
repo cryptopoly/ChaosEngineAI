@@ -534,12 +534,15 @@ export function useSettings(
       triattention: "triattention",
       "dflash-mlx": "dflash-mlx",
       dflash: "dflash",
+      // What ``dflashPackageFor`` asks for on a vLLM model: DFlash is part of vLLM.
+      vllm: "vllm",
     };
     const pipCommandMap: Record<string, string> = {
       turboquant: "./.venv/bin/python3 -m pip install turboquant-mlx-full",
       triattention: "./.venv/bin/python3 -m pip install 'triattention @ git+https://github.com/WeianMao/triattention.git'",
       "dflash-mlx": "./.venv/bin/python3 -m pip install 'dflash-mlx @ git+https://github.com/bstnxbt/dflash-mlx.git@f825ffb268e50d531e8b6524413b0847334a14dd'",
       dflash: "./.venv/bin/python3 -m pip install dflash",
+      vllm: "vLLM -> ~/.chaosengine/vllm-venv",
     };
     const pipName = pipPackageMap[strategyId];
     if (!pipName) {

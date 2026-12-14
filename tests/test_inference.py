@@ -173,6 +173,33 @@ class LlamaCppCommandTests(unittest.TestCase):
         self.assertNotIn("--spec-type", command)
         self.assertIn("newer llama-server", runtime_note or "")
 
+    def test_build_command_names_a_table_the_split_model_keeps_elsewhere(self):
+        engine = LlamaCppEngine(self._capabilities())
+        with tempfile.TemporaryDirectory() as folder:
+            model = Path(folder) / "Test-IQ3_XXS-00001-of-00002.gguf"
+            table = Path(folder) / "ngram" / "Test-ngram-Q8_0.gguf"
+            table.parent.mkdir()
+            model.write_bytes(b"x")
+            table.write_bytes(b"x")
+
+            def build(supported: bool) -> list[str]:
+                with (
+                    mock.patch("backend_service.inference._find_open_port", return_value=9999),
+                    mock.patch(
+                        "backend_service.inference.llama_cpp_engine._llama_server_supports",
+                        side_effect=lambda _binary, flag: supported or flag != "--ple",
+                    ),
+                ):
+                    return engine._build_command(
+                        path=str(model), runtime_target=None, cache_strategy="native", cache_bits=0, context_tokens=8192,
+                        fit_enabled=True, is_fallback=False, speculative_decoding=False, canonical_repo=None, model_ref="t",
+                    )[0]
+
+            command = build(True)
+            self.assertEqual(command[command.index("--ple") + 1], str(table))
+            with self.assertRaisesRegex(RuntimeError, "Update llama.cpp"):
+                build(False)
+
     def test_build_command_skips_mtp_for_non_mtp_repo(self):
         engine = LlamaCppEngine(self._capabilities())
 
@@ -374,6 +401,20 @@ class MtpTensorProbeTests(unittest.TestCase):
             self.assertTrue(model_has_mtp_tensors(tmp_path))
         finally:
             os.unlink(tmp_path)
+
+    def test_gguf_with_a_long_vocabulary_is_read_from_its_tensor_list(self):
+        """A 2 MB word list pushes the MTP key out of the quick look (Qwen4-35B-A3B): the tensors decide, so the
+        key alone, as in a model whose MTP layer is a separate file, does not count."""
+        from backend_service.inference._mtp import model_has_mtp_tensors
+        from tests.test_chat_memory_cuda import write_gguf
+
+        filler = {"general.description": "x" * (2 * 1024 * 1024), "llama.nextn_predict_layers": 1}
+        with tempfile.TemporaryDirectory() as tmp:
+            built_in, sidecar_only = Path(tmp) / "built-in.gguf", Path(tmp) / "sidecar-only.gguf"
+            write_gguf(built_in, [("blk.0.attn_q.weight", [8, 8], 64), ("blk.1.nextn.eh_proj.weight", [8, 8], 64)], filler)
+            write_gguf(sidecar_only, [("blk.0.attn_q.weight", [8, 8], 64)], filler)
+            self.assertIs(model_has_mtp_tensors(str(built_in)), True)
+            self.assertIs(model_has_mtp_tensors(str(sidecar_only)), False)
 
     def test_gguf_without_mtp_tensors(self):
         from backend_service.inference._mtp import model_has_mtp_tensors

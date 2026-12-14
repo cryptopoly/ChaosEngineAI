@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend_service.helpers.text_gguf import is_ngram_table
+
 # GGUF quantization preference when a repo ships several. Quality/size
 # sweet spots first; everything unlisted sorts last but is still runnable.
 _GGUF_QUANT_PRIORITY = (
@@ -67,7 +69,10 @@ def _pick_gguf(gguf_paths: list[str], requested_file: str | None) -> str | None:
         return requested_file
     # Drop non-first shards from contention; if every candidate is a
     # non-first shard (unusual), fall back to the full list.
-    primary = [p for p in gguf_paths if "-of-" not in p.lower() or "00001-of-" in p.lower()]
+    primary = [
+        p for p in gguf_paths
+        if ("-of-" not in p.lower() or "00001-of-" in p.lower()) and not is_ngram_table(p)
+    ]
     pool = primary or gguf_paths
     return sorted(pool, key=_gguf_score)[0]
 

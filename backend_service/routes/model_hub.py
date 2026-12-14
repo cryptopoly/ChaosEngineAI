@@ -67,6 +67,7 @@ def hub_repo(repo: str = Query(min_length=3, max_length=200)) -> dict[str, Any]:
     from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir
     from backend_service.helpers.hub_fit import best_quant, quant_fits, whole_repo_fit
     from backend_service.helpers.hub_quants import companions, group_quants, selection_files
+    from backend_service.helpers.text_gguf import is_ngram_table
 
     try:
         data = hub_search.repo_info(repo)
@@ -94,7 +95,8 @@ def hub_repo(repo: str = Query(min_length=3, max_length=200)) -> dict[str, Any]:
             "parts": len(quant["parts"]),
             "projector": extra["projector"],
             "drafters": extra["drafters"],
-            "downloaded": all(part in present for part in quant["parts"]),
+            "downloaded": all(part in present for part in quant["parts"])
+            and (quant["table"] is None or any(is_ngram_table(name) for name in present)),
             "fit": fit,
         })
     whole = None

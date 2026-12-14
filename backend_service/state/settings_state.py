@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi import HTTPException
 
-from backend_service.helpers.hf_cache_paths import model_directory_root
+from backend_service.helpers.hf_cache_paths import model_directory_root, publish_model_directories
 from backend_service.helpers.secret_store import keep_secrets_in
 from backend_service.helpers.settings import (
     _migrate_data_directory,
@@ -315,6 +315,7 @@ def update_settings(
         # Only a change to the model folders needs a rescan; any other setting reuses the cached library (a rescan
         # over a slow drive made a plain toggle take 20 s).
         if directories_changed:
+            publish_model_directories(next_settings["modelDirectories"])
             state._library_cache = None
         library = state._library(force=directories_changed)
 

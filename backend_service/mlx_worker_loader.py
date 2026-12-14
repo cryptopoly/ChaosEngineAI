@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 from backend_service.mlx_worker_io import emit_progress
 
 
@@ -85,6 +86,7 @@ def resolve_local_snapshot(target: str) -> str:
             repo_id=target,
             tqdm_class=ProgressTqdm,
             max_workers=1,
+            **hub_cache_kwargs(target),
         )
     except GatedRepoError as exc:
         raise RuntimeError(

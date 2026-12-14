@@ -56,10 +56,10 @@ _capability_cache: tuple[float, BackendCapabilities] | None = None
 _capability_lock = RLock()
 
 
-# MtplxEngine targets MTPLX 2.12 (the install script's floor). An older venv
-# (a 0.3.x install from before the floor) cannot read current checkpoints
-# ("unknown MTPLX profile"), so it is reported as needing an update.
-MTPLX_MIN_VERSION: tuple[int, int, int] = (2, 12, 0)
+# MtplxEngine targets MTPLX 3.0.1 (the install script's floor). An older venv cannot
+# load the Qwen4 packs, and 3.0.0 has shader crashes on M1 to M4, so it is reported
+# as needing an update.
+MTPLX_MIN_VERSION: tuple[int, int, int] = (3, 0, 1)
 
 
 def _parse_version(text: str) -> tuple[int, int, int] | None:
@@ -272,7 +272,11 @@ def _probe_native_backends() -> BackendCapabilities:
     elif probe_message is None and payload_missing:
         probe_message = "The MLX probe returned no readable result."
 
+    from backend_service import vllm_venv
     from backend_service.vllm_engine import _vllm_importable, _vllm_version
+
+    # vLLM in its own environment is read from files; only without it is a copy in this Python tried (an import).
+    venv_vllm = vllm_venv.installed_version()
 
     mtplx_available, mtplx_python = _detect_mtplx()
     tensorfold_available, tensorfold_python, tensorfold_version = _detect_tensorfold()
@@ -317,8 +321,9 @@ def _probe_native_backends() -> BackendCapabilities:
         llamaServerPath=llama_server_path,
         llamaServerTurboPath=llama_server_turbo_path,
         converterAvailable=mlx_usable,
-        vllmAvailable=_vllm_importable(),
-        vllmVersion=_vllm_version(),
+        vllmAvailable=venv_vllm is not None or _vllm_importable(),
+        vllmVersion=venv_vllm or _vllm_version(),
+        vllmVenvAvailable=venv_vllm is not None,
         mtplxAvailable=mtplx_available,
         mtplxPythonPath=mtplx_python,
         tensorfoldAvailable=tensorfold_available,

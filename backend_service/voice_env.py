@@ -75,10 +75,11 @@ WATERMARK_FILES = {"generator": "generator_base.pth", "detector": "detector_base
 
 # What this version of the pack provides; an older pack lacks some and the
 # Models page offers an update. "speech-wave2": mlx-audio 0.6.4, the version the
-# VoxCPM2, Chatterbox and Orpheus loaders were checked against (D-70).
-FEATURES = ["vad", "speakers", "speech-wave2"]
+# VoxCPM2, Chatterbox and Orpheus loaders were checked against (D-70). "cohere-asr": mlx-audio 0.6.10, the first this
+# app uses that loads Cohere Transcribe 2 (checked in the wheel, not yet run on a Mac).
+FEATURES = ["vad", "speakers", "speech-wave2", "cohere-asr"]
 # Features that only mean something on some lanes; a pack on another lane is not asked to update for them.
-_LANE_FEATURES = {"speech-wave2": ("mlx",)}
+_LANE_FEATURES = {"speech-wave2": ("mlx",), "cohere-asr": ("mlx",)}
 
 # spaCy's small English model: misaki's English front-end downloads it at
 # first use otherwise, through pip, which a packaged app cannot rely on.
@@ -89,7 +90,7 @@ _EN_CORE_WEB_SM = (
 
 # Versions checked together on an M4 Max (2026-10-26); bump deliberately.
 _MLX_PACKAGES = [
-    "mlx-audio>=0.6.4,<0.7",
+    "mlx-audio>=0.6.10,<0.7",
     "misaki[en]>=0.9.4,<0.10",
     "parakeet-mlx>=0.5.3,<0.6",
     "mlx-whisper>=0.4.3,<0.5",
@@ -117,7 +118,7 @@ EXTRAS: dict[str, tuple[tuple[str, ...], list[str], str]] = {
     "chinese": (("mlx",), ["misaki[zh]>=0.9.4,<0.10"], "Mandarin Chinese voices"),
     "speech-gpu": (("portable",), [], "More speech models on the NVIDIA GPU (Qwen3-TTS, Chatterbox, VoxCPM2, Orpheus)"),
     # Installs with its own commands (``voice_env_asr.stt_gpu_commands``).
-    "stt-gpu": (("portable",), [], "More speech-to-text models on the NVIDIA GPU (Qwen3-ASR, Parakeet, Nemotron, Granite)"),
+    "stt-gpu": (("portable",), [], "More speech-to-text models on the NVIDIA GPU (Qwen3-ASR, Parakeet, Nemotron, Cohere, Granite)"),
 }
 
 # Speech GPU add-on (D-70 Phase 6, FU-149). NOT VERIFIED: written on a Mac; the RTX 4090 session runs it

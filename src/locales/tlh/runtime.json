@@ -238,9 +238,9 @@
       "requires": "qoD"
     },
     "triattention": {
-      "description": "vLLM lo'taHvIS KV cache machmoHwI' So'. Linux + CUDA neH; macOSDaq TriAttention Qapbe' ChaosEngineAI.",
-      "requires": "Linux + CUDA GPU + vLLM jonta'. macOSDaq Qapbe'.",
-      "installHint": "ChaosEngineAI lo'bogh Linux/CUDA patDaq neH yIlo', ghIq app yItaghqa'."
+      "description": null,
+      "requires": null,
+      "installHint": null
     },
     "turboquant": {
       "description": "qawHaq polwI'. wa' bit, loS bit je KV cache pol (3-bitDaq tlhoS loSlogh, vaghlogh je mach) vaj RAM puSqu'Daq yap ja'chuq nI'. Do tam: Native chenmoH law', chenmoH puS; MLXDaq ja'chuq qun cache lo'qa' chu'Ha' 'ej jang pIH mIw QapchuqlaHbe'. qawHaqDaq yapbe'chugh ghu' nI', yIwIv; yapchugh Native yIratlh. MLXDaq Hadamard rotation + Lloyd-Max codebook lo'; GGUFDaq llama-server-turbo lo'.",

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from backend_service.mcp_bridge.jobs import STORE
+from backend_service.mcp_bridge.jobs import STORE, _readable
 from backend_service.mcp_bridge.tools import ToolError, _obj, _submitted
 from backend_service.mcp_bridge.storyboard_guidance import lanes, parse_size, render_warnings, settings_info
 
@@ -615,7 +615,7 @@ def storyboard_batch(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
         try:
             return _batch_info(pid, bid)
         except Exception as exc:  # noqa: BLE001 - the route's 404 as a tool error
-            raise ToolError(getattr(exc, "detail", None) or str(exc)) from exc
+            raise ToolError(_readable(exc)) from exc
 
     if action == "status":
         return info()

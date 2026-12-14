@@ -72,6 +72,7 @@ from backend_service.inference.base import (
 from backend_service.helpers.gpu import nvidia_shared_memory
 from cache_compression.native import native_llama_cache_type
 from backend_service.helpers.request_guards import friendly_llama_error, llama_error
+from backend_service.helpers.text_gguf import shared_table_for
 from backend_service.reasoning_split import (
     ThinkingTokenFilter,
     strip_thinking_tokens as _strip_thinking_tokens,
@@ -866,6 +867,14 @@ class LlamaCppEngine(BaseInferenceEngine):
         resolved_gguf = _resolve_gguf_path(path, target)
         if resolved_gguf:
             command.extend(["--model", resolved_gguf])
+            table = shared_table_for(resolved_gguf)
+            if table is not None:
+                if not _llama_server_supports(binary, "--ple"):
+                    raise RuntimeError(
+                        "This model keeps its n-gram table in a separate file, which the installed llama-server cannot "
+                        "load. Update llama.cpp in Setup."
+                    )
+                command.extend(["--ple", str(table)])
         elif path:
             command.extend(["--model", path])
         elif target:

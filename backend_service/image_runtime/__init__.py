@@ -1137,6 +1137,7 @@ _NO_DIFFUSERS_PIPELINE: frozenset[str] = frozenset({
     "leejet/flux-3-image-klein-GGUF",
     "leejet/FLUX.1-schnell-gguf",
     "leejet/FLUX.1-dev-gguf",
+    "leejet/Ideogram-4.6-dev-GGUF",
     "unsloth/MiniMax-H3-Image-GGUF",
 })
 

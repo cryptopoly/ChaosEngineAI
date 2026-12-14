@@ -704,6 +704,10 @@ def phase_0(cap: Capability) -> PhaseResult:
          lambda: _launch_settings.memory_check_agrees(sys.modules[__name__])),
         ("Hugging Face search: pasted link, per-size fit and download, model card, unlisted file refused",
          lambda: _hub_search.search_and_sizes(sys.modules[__name__])),
+        ("Hugging Face search: sizes that share one n-gram table download it too",
+         lambda: _hub_search.shared_table(sys.modules[__name__])),
+        ("installed image and video models name the folder they open from",
+         lambda: _model_folders.installed_models_have_a_folder(sys.modules[__name__])),
     ]:
         phase.checks.append(_check(name, fn))
     phase.status = "fail" if any(c.status == "fail" for c in phase.checks) else "pass"
@@ -1033,6 +1037,38 @@ def phase_1(cap: Capability) -> PhaseResult:
             return "pass", "", detail
         return "skip", "no GGUF of a Splash family on disk", {}
 
+    # vLLM on native Linux runs from its own environment (~/.chaosengine/vllm-venv) as a separate server, so its
+    # torch and huggingface-hub never replace the GPU runtime's. Loads a small safetensors model, and asks for
+    # TriAttention on a second load: that can not run there, so the load has to come up native and say so.
+    def _vllm_venv_engine():
+        if not sys.platform.startswith("linux"):
+            return "skip", "native Linux only (Windows uses the WSL bridge)", {}
+        code, raw = _voice_http("GET", "/api/setup/vllm-status", timeout=15.0)
+        if code != 200:
+            return "fail", f"/api/setup/vllm-status answered HTTP {code}", {}
+        status = json.loads(raw)
+        if not status.get("supported") or not status.get("installed"):
+            return "skip", status.get("reason") or "vLLM is not installed in its own environment", {}
+        for repo in ("Qwen/Qwen3-0.6B", "Qwen/Qwen3.5-2B"):
+            snapshots = _hf_cache_root() / f"models--{repo.replace('/', '--')}" / "snapshots"
+            folder = next((d for d in sorted(snapshots.glob("*")) if list(d.glob("*.safetensors"))), None)
+            if folder is None:
+                continue
+            for strategy in ("native", "triattention"):
+                result, reason, detail = _load_unload_prompt(
+                    repo, path=str(folder), backend="vllm", cache_strategy=strategy, context=4096, max_tokens=24,
+                    load_timeout=900.0,
+                )
+                if result != "pass":
+                    return result, f"{strategy}: {reason}", detail
+                note = detail.get("runtimeNote") or ""
+                if "in its own environment" not in note:
+                    return "fail", f"{strategy}: not served from vLLM's own environment: {note[:160]}", detail
+                if strategy == "triattention" and "without cache compression" not in note:
+                    return "fail", f"TriAttention was not reported as left out: {note[:160]}", detail
+            return "pass", "", {**detail, "vllm": status.get("version"), "torch": status.get("torchVersion")}
+        return "skip", "no small safetensors model in the Hugging Face cache", {}
+
     # 1d2. TensorFold (FU-093). Exact speculative decoding through the
     # isolated tensorfold-venv engine. The spec-dec toggle routes a tested
     # checkpoint to TensorFoldEngine, so assert the load really reports
@@ -1261,7 +1297,7 @@ def phase_1(cap: Capability) -> PhaseResult:
         rc, state, _ = _cli_json("call", "GET", "/api/setup/llama-cuda-status", timeout=60.0)
         if rc != 0 or not isinstance(state, dict):
             return "fail", "llama-cuda-status failed", {}
-        for key in ("supported", "canInstall", "state", "message", "installed", "inUse", "tag"):
+        for key in ("supported", "canInstall", "state", "message", "installed", "inUse", "tag", "outdatedTag"):
             if key not in state:
                 return "fail", f"status is missing {key!r}", state
         if not state["supported"]:
@@ -1736,6 +1772,8 @@ def phase_1(cap: Capability) -> PhaseResult:
         ("MLX DFlash on a hybrid model (FU-135)", _mlx_dflash_hybrid),
         ("MLX + MTPLX speculative", _mtplx),
         ("GGUF + Splash DFlash 2 (D0219)", _splash_engine),
+        ("vLLM in its own environment, Linux", _vllm_venv_engine),
+        ("GGUF with a shared n-gram table", lambda: _hub_search.shared_table_loads(sys.modules[__name__], cap)),
         ("MLX + TensorFold exact speculative (FU-093)", _tensorfold_engine),
         ("TensorFold 1.x native, CUDA (FU-111)", _tensorfold_native_engine),
         ("TensorFold 1.x native structured output (FU-111)", _tensorfold_native_grammar),
@@ -2211,7 +2249,8 @@ def phase_4(cap: Capability) -> PhaseResult:
         ("memory returns after unload; a second generation is not refused", _memory_returns_after_unload),
         ("generate via mflux (FU-096)", _generate_mflux),
         ("generate via sd.cpp FLUX.1 (FU-096)", _generate_flux_sdcpp),
-        ("FLUX 3 Klein (diffusers, sd.cpp), Qwen-Image-2.1 Turbo and MOSS-Image rows (FU-273; live when installed)", lambda: _new_media_rows.image_rows(sys.modules[__name__])),
+        ("FLUX 3 Klein (diffusers, sd.cpp), Qwen-Image-2.1 Turbo, MOSS-Image and Ideogram 4.6 dev rows (FU-273; live when installed)", lambda: _new_media_rows.image_rows(sys.modules[__name__])),
+        ("Image Upscale 2x (Kandinsky ImageSR 2.0; live when installed)", lambda: _image_upscale.upscale_action(sys.modules[__name__])),
         ("a Nunchaku row that is not downloaded refuses with a plain 409, no placeholder", lambda: _rtx4090.nunchaku_refusal(sys.modules[__name__])),
     ]:
         phase.checks.append(_check(name, fn))
@@ -2847,6 +2886,33 @@ def phase_8(cap: Capability) -> PhaseResult:
             return "fail", "Nemotron 3.5 ASR offered on a lane that cannot run it", {}
         return ("pass" if row else "skip"), ("" if row else "portable lane without the speech-to-text GPU add-on"), {}
 
+    # Cohere Transcribe 2 and its Nano run on both lanes: mlx-audio on the Mac, Transformers on an NVIDIA GPU. The
+    # listing is always checked; the Kokoro clip is transcribed with word times when one of them is downloaded.
+    def _cohere_asr():
+        models = runtime_payload.get("sttModels") or []
+        rows = [m for m in models if str(m.get("key")).startswith("cohere-transcribe-2.0")]
+        offered = any(m.get("backend") in ("parakeet-mlx", "transformers-asr") for m in models)
+        if offered != (len(rows) == 2):
+            return "fail", f"Cohere Transcribe 2: {len(rows)} rows listed, GPU or Mac lane: {offered}", {}
+        if not offered:
+            return "skip", "portable lane without the speech-to-text GPU add-on", {}
+        ready = [m for m in rows if m.get("installed") and not m.get("gpuFacts")]
+        wav = synth_result["wav"]
+        if not ready or wav is None:
+            return "skip", "listed; no Cohere model downloaded, or no Kokoro clip", {}
+        boundary = "----chaosengine-e2e-cohere"
+        code, resp = _voice_http(
+            "POST", "/api/voice/transcribe", body=_multipart(boundary, wav, {"model": ready[-1]["id"], "words": "true"}),
+            content_type=f"multipart/form-data; boundary={boundary}", timeout=600.0,
+        )
+        if code != 200:
+            return "fail", f"Cohere transcribe HTTP {code}: {resp[:200]!r}", {}
+        reply = json.loads(resp.decode("utf-8"))
+        words = [w for s in reply.get("segments", []) for w in s.get("words", [])]
+        if "voice" not in str(reply.get("text")).lower() or not words:
+            return "fail", f"Cohere transcribe: {str(reply.get('text'))[:80]!r}, {len(words)} words timed", {}
+        return "pass", "", {"model": ready[-1]["id"], "words": len(words)}
+
     # Speech-to-text on the NVIDIA GPU (stt-gpu add-on): Qwen3-ASR, Parakeet,
     # Nemotron ASR, Granite Speech and Nemotron Transcribe through Transformers
     # in the ASR worker. Transcribes the Kokoro clip with the first downloaded
@@ -2862,7 +2928,8 @@ def phase_8(cap: Capability) -> PhaseResult:
         rows = runtime_payload.get("sttModels") or []
         gpu_rows = [m for m in rows if m.get("backend") == "transformers-asr"]
         keys = {m.get("key") for m in gpu_rows}
-        missing = {"qwen3-asr-1.7b", "qwen3-asr-0.6b", "parakeet-tdt-v3", "nemotron-3.5-asr", "fluid-speech-pro"} - keys
+        missing = {"qwen3-asr-1.7b", "qwen3-asr-0.6b", "parakeet-tdt-v3", "nemotron-3.5-asr", "fluid-speech-pro",
+                   "cohere-transcribe-2.0", "cohere-transcribe-2.0-nano"} - keys
         if missing:
             return "fail", f"GPU dictation rows missing: {sorted(missing)}", {}
         if not any(m.get("backend") == "faster-whisper" for m in rows):
@@ -3464,7 +3531,7 @@ def phase_8(cap: Capability) -> PhaseResult:
         ("stt rejects unknown model", _stt_rejects_unknown_model),
         ("synthesize smoke", _synthesize),
         ("Nemotron 3.5 ASR listed", _nemotron_asr_listed), ("transcribe smoke", _transcribe),
-        ("stt on the NVIDIA GPU", _stt_gpu), ("library with speaker labels", _library),
+        ("stt on the NVIDIA GPU", _stt_gpu), ("Cohere Transcribe 2", _cohere_asr), ("library with speaker labels", _library),
         ("Fluid Speech Pro word times (D0150; live when installed)",
          lambda: _d0150.fluid_dictation(sys.modules[__name__], synth_result["wav"])),
         ("Word timings row where the GPU dictation rows are (D-101)", lambda: _rtx4090.aligner_row(sys.modules[__name__])),
@@ -4052,6 +4119,13 @@ def phase_11(cap: Capability) -> PhaseResult:
         return real_sound(lambda m, p, b=None: _call(m, p, b, timeout=600.0),
                           lambda path: _voice_http("GET", path, timeout=60.0), runtime, state["cleanup"])
 
+    def _ace_music():
+        """ACE Music: row, licence link, limits and, when installed, a real song (e2e_phases/music_platform.py)."""
+        from e2e_phases.music_platform import ace_music
+
+        return ace_music(lambda m, p, b=None: _call(m, p, b, timeout=2400.0),
+                         lambda path: _voice_http("GET", path, timeout=60.0), runtime, state["cleanup"])
+
     try:
         for name, fn in [
             ("runtime route shape", _runtime_shape),
@@ -4064,6 +4138,7 @@ def phase_11(cap: Capability) -> PhaseResult:
              lambda: _rtx4090.weight_copy_status(sys.modules[__name__])),
             ("a real 20 s instrumental on MLX or CUDA (skips without the music pack or weights)", _real_generation),
             ("a real 5 s Stable Audio 3 sound on CUDA (skips elsewhere or without the sounds pack or weights)", _real_sound),
+            ("ACE Music: licence link, text limit and, with its pack and weights, a real 20 s song", _ace_music),
         ]:
             phase.checks.append(_check(name, fn))
     finally:
@@ -4132,9 +4207,11 @@ from e2e_phases import time_estimate as _time_estimate  # noqa: E402
 from e2e_phases import model_licences as _model_licences  # noqa: E402
 from e2e_phases import territory_gate as _territory_gate  # noqa: E402
 from e2e_phases import d0150_rows as _d0150  # noqa: E402
+from e2e_phases import image_upscale as _image_upscale  # noqa: E402
 from e2e_phases import new_media_rows as _new_media_rows  # noqa: E402
 from e2e_phases import rtx4090_pass as _rtx4090  # noqa: E402
 from e2e_phases import hub_search as _hub_search  # noqa: E402
+from e2e_phases import model_folders as _model_folders  # noqa: E402
 from e2e_phases import launch_settings as _launch_settings  # noqa: E402
 from e2e_phases.phase_15 import phase_15  # noqa: E402
 

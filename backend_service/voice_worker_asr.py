@@ -2,20 +2,23 @@
 
 Runs in the ASR worker (``voice_client.get_asr_worker``): the voice venv's Python and PyTorch (the speech-to-text GPU
 add-on, ``voice_env_asr``) with the add-on's own Transformers first on ``PYTHONPATH``, because the speech GPU
-add-on pins an older Transformers for Chatterbox. Transformers 5.25 carries every model here natively, so one loader
-serves five families:
+add-on pins an older Transformers for Chatterbox. Transformers 5.27 carries every model here natively, so one loader
+serves six families:
 
 * ``qwen3-asr``: Qwen3-ASR 1.7B / 0.6B (the ``-hf`` conversions), an audio LLM with language detection.
 * ``parakeet-tdt``: Parakeet TDT 0.6B v3 (``ParakeetForTDT``), 25 European languages, no language setting.
 * ``nemotron-asr``: Nemotron 3.5 ASR streaming 0.6B (``Nemotron3_5AsrForRNNT``), a language prompt or ``auto``.
 * ``granite-speech``: Granite Speech 5.0 2B, an audio LLM steered by a written prompt.
+* ``cohere-transcribe``: Cohere Transcribe 2 and its Nano, 14 languages, a language setting or detection (it never says
+  which language it found), word timings of its own.
 * ``nemotron-transcribe``: Nemotron 3.5 Transcribe 30B-A4B, an audio LLM (needs a large GPU).
 
 Every model loads from the local snapshot the backend downloaded (``local_files_only``). Long recordings are cut
 into windows at the quietest moment near each window's end; each window becomes one segment.
 
 Word timings (the request's ``words`` flag): Parakeet TDT and Nemotron ASR give them natively (the frame at which each
-token was emitted, ``processor.decode(..., durations=...)``); the audio LLMs (Qwen3-ASR, Granite, Nemotron Transcribe)
+token was emitted, ``processor.decode(..., durations=...)``), Cohere Transcribe 2 from two small heads on its encoder
+(``processor.align_word_timestamps``); the audio LLMs (Qwen3-ASR, Granite, Nemotron Transcribe)
 have none, so their transcript is aligned to the audio by Qwen3-ForcedAligner-0.6B (Apache-2.0,
 ``Qwen3ASRForTokenClassification``), which the backend names in ``alignerSource`` once it is downloaded. Nemotron ASR's
 own timings run late by its streaming latency, so it prefers the aligner too and keeps its own when that is absent.
@@ -29,11 +32,14 @@ from typing import Any, Callable
 SAMPLE_RATE = 16_000
 # Audio LLMs see at most this much audio per request (Qwen3-ASR's feature extractor works in 30 s windows); the
 # transducers (TDT, RNN-T) take longer windows, as parakeet-mlx does on the Mac.
-_WINDOW_S = {"parakeet-tdt": 120.0, "nemotron-asr": 120.0}
+# Cohere Transcribe 2 was trained on up to 35 s.
+_WINDOW_S = {"parakeet-tdt": 120.0, "nemotron-asr": 120.0, "cohere-transcribe": 35.0}
 _LLM_WINDOW_S = 30.0
 _LLM_FAMILIES = ("qwen3-asr", "granite-speech", "nemotron-transcribe")
 # Granite Speech is steered by a prompt; the model card's own wording.
 _GRANITE_PROMPT = "<|audio|>transcribe the speech with proper punctuation and capitalization."
+
+_COHERE_LANGUAGES = ("ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh")
 
 # Qwen3-ASR answers with the language's English name; the app speaks ISO codes.
 _LANGUAGE_CODES = {
@@ -80,6 +86,7 @@ def _auto_class(family: str) -> Any:
         "parakeet-tdt": "AutoModelForTDT",
         "nemotron-asr": "AutoModelForRNNT",
         "granite-speech": "AutoModelForSpeechSeq2Seq",
+        "cohere-transcribe": "AutoModelForSpeechSeq2Seq",
     }
     if family not in names:
         raise ValueError(f"Unknown speech-to-text model family {family!r}.")
@@ -278,6 +285,50 @@ def _nemotron_language(processor: Any, language: str | None) -> str:
     return str(match)
 
 
+def _cohere_language(language: str | None) -> str | None:
+    if not language:
+        return None
+    base = language.split("-")[0].lower()
+    if base not in _COHERE_LANGUAGES:
+        raise ValueError(f"Unsupported language '{language}' for Cohere Transcribe 2.")
+    return base
+
+
+def _script_language(text: str) -> str | None:
+    """``ja`` or ``zh`` for a text mostly in kana or Chinese characters, else None. Cohere Transcribe 2 writes these two
+    without spaces and does not say which language it found."""
+    letters = [ch for ch in text if ch.isalpha()]
+    kana = sum("\u3040" <= ch <= "\u30ff" for ch in letters)
+    han = sum("\u4e00" <= ch <= "\u9fff" for ch in letters)
+    if not letters or (kana + han) * 2 < len(letters):
+        return None
+    return "ja" if kana else "zh"
+
+
+def _cohere_window(model: Any, processor: Any, device: str, audio: Any, language: str | None, want_words: bool,
+                   offset: float) -> tuple[str, str | None, list[dict[str, Any]]]:
+    """Text, language (the one set, or Japanese / Chinese read from the script) and word timings of one window."""
+    import torch  # type: ignore[import-not-found]
+
+    code = _cohere_language(language)
+    with torch.inference_mode():
+        inputs = processor.apply_transcription_request(audio, language=code).to(device, dtype=model.dtype)
+        # The model's own limit is 512 tokens a window, far above 35 s of speech.
+        output = model.generate(**inputs, do_sample=False, num_beams=1, return_alignment_logits=want_words)
+        rows = processor.decode(output.sequences if want_words else output, skip_special_tokens=True)
+        words: list[dict[str, Any]] = []
+        if want_words and any(row.strip() for row in rows):
+            times = processor.align_word_timestamps(
+                rows, output.alignment_logits, inputs["attention_mask"], language=code,
+                audio_chunk_index=inputs["audio_chunk_index"],
+            )
+            words = [_word(w["timestamp"][0] + offset, w["timestamp"][1] + offset, w["text"])
+                     for item in times for w in item["chunks"] if w["text"].strip()]
+    found = code or _script_language(" ".join(rows))
+    text = ("" if found in ("zh", "ja") else " ").join(row.strip() for row in rows)
+    return text.strip(), found, words
+
+
 def _run_window(family: str, model: Any, processor: Any, device: str, audio: Any, language: str | None) -> tuple[str, str | None]:
     """Text and (when the model says) the ISO language of one window."""
     import torch  # type: ignore[import-not-found]
@@ -357,7 +408,11 @@ def transcribe(request: dict[str, Any], decode_audio: Callable[..., Any]) -> dic
         chunk = audio[start:end]
         offset = start / SAMPLE_RATE
         words: list[dict[str, Any]] | None = None
-        if want_words and own_timings:
+        if family == "cohere-transcribe":
+            text, found, words = _cohere_window(model, processor, device, chunk, language, want_words, offset)
+            if words:
+                timings.add("native")
+        elif want_words and own_timings:
             text, words = _transducer_window_words(family, model, processor, device, chunk, language, offset)
             found = language
             if words:

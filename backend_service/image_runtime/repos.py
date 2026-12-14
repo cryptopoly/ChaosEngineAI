@@ -62,6 +62,8 @@ def _locate_sdxl_vae_fix_snapshot() -> str | None:
         return None
     try:
         from huggingface_hub import snapshot_download  # type: ignore
+
+        from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
     except Exception:
         return None
     try:
@@ -69,6 +71,7 @@ def _locate_sdxl_vae_fix_snapshot() -> str | None:
             repo_id=_SDXL_VAE_FIX_REPO,
             local_files_only=True,
             resume_download=True,
+            **hub_cache_kwargs(_SDXL_VAE_FIX_REPO),
         )
     except Exception:
         return None

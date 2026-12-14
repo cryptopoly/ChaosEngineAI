@@ -820,7 +820,9 @@
         "whisper-base": "Le plus petit : rapide sur n'importe quelle machine et capable de traduire vers l'anglais, mais le moins précis.",
         "granite-speech-5_0-2b": "Six langues, l'anglais en premier ; peut détecter la langue lui-même.",
         "nemotron-3_5-transcribe-30b": "Le plus grand, 40 langues ; pour un GPU avec environ 80 Go de mémoire.",
-        "fluid-speech-pro": "Parakeet TDT v3 entraîné plus avant par FluidVoice : très rapide, 25 langues européennes, détecte la langue lui-même."
+        "fluid-speech-pro": "Parakeet TDT v3 entraîné plus avant par FluidVoice : très rapide, 25 langues européennes, détecte la langue lui-même.",
+        "cohere-transcribe-2_0": null,
+        "cohere-transcribe-2_0-nano": null
       },
       "sttFit": "Convient · {gb} Go de mémoire GPU",
       "sttFitAbout": "Convient · environ {gb} Go de mémoire GPU (estimation)",
@@ -1712,7 +1714,8 @@
       "licence": "Licence pas encore acceptée",
       "textEncoder": "Encodeur de texte manquant",
       "soundsPack": "Pack de sons non installé",
-      "musicPack": "Pack de musique non installé"
+      "musicPack": "Pack de musique non installé",
+      "aceMusicPack": null
     },
     "studioMode": {
       "label": "Musique ou effets sonores",
@@ -1766,7 +1769,8 @@
       "cancelled": "Copie annulée. Les fichiers terminés sont conservés : une nouvelle copie reprend à partir de là.",
       "done": "Terminé, chargement…"
     },
-    "modelPicker": "Modèle de musique"
+    "modelPicker": "Modèle de musique",
+    "aceMusicPackMissing": null
   },
   "audioPlayer": {
     "timeOf": "{current} sur {total}"
@@ -2929,6 +2933,13 @@
         "body": "Les effets sonores fonctionnent dans leur propre petit pack. Environ {size} Go, installé une seule fois.",
         "install": "Installer le pack sons"
       }
+    },
+    "aceMusic": {
+      "pack": {
+        "title": null,
+        "failedTitle": null,
+        "body": null
+      }
     }
   },
   "videoTools": {
@@ -3540,5 +3551,28 @@
       "saving": null,
       "hint": null
     }
+  },
+  "imageUpscale": {
+    "action": null,
+    "actionFile": null,
+    "title": null,
+    "intro": null,
+    "source": null,
+    "size": null,
+    "tooLarge": null,
+    "result": null,
+    "needsModel": null,
+    "pause": null,
+    "resume": null,
+    "download": null,
+    "close": null,
+    "start": null,
+    "running": null,
+    "phaseTiles": null,
+    "cancelled": null,
+    "failed": null,
+    "cancelledBody": null,
+    "cancel": null,
+    "madeFrom": null
   }
 }

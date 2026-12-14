@@ -38,17 +38,24 @@ _VLM_ONLY_MODEL_TYPES = frozenset({
     "deepseek_v4",
     "flint",
     "glm5_next",
+    "inkling2_loop",
     "lfm3_vl",
+    "minicpm5_moe",
     "muse_glimmer",
     "muse_spark",
     "prism_hadamard_qwen35",
     "qwen4_exp",
+    "qwen4_moe",
+    "raon1_mini",
+    "sensenova_loop",
 })
+# Checkpoints whose ``model_type`` is not the name of mlx-vlm's module for them.
+_VLM_MODULE_NAMES = {"inkling2_loop": "inkling2"}
 
 
 def _mlx_vlm_ships(model_type: str) -> bool:
     try:
-        return importlib.util.find_spec(f"mlx_vlm.models.{model_type}") is not None
+        return importlib.util.find_spec(f"mlx_vlm.models.{_VLM_MODULE_NAMES.get(model_type, model_type)}") is not None
     except (ImportError, ValueError):
         return False
 

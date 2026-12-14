@@ -111,6 +111,7 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
     onVaryImageSeed,
     onRevealPath,
     onDeleteImageArtifact,
+    onUpscaleImage,
   } = props;
   const { t } = useTranslation("studio");
   const [installingImageRuntime, setInstallingImageRuntime] = useState(false);
@@ -435,6 +436,7 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
             onOpenExternalUrl={onOpenExternalUrl}
             onRevealPath={onRevealPath}
             onDeleteImageArtifact={onDeleteImageArtifact}
+            onUpscaleImage={onUpscaleImage}
             onOpenImageGallery={() => onOpenImageGallery()}
             onOpenSettings={() => onActiveTabChange("settings")}
           />

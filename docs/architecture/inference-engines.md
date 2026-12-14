@@ -89,18 +89,28 @@ user.
 
 See [TensorFold deep dive](../features/tensorfold.md).
 
-### vLLM — `VLLMEngine`
+### vLLM
 
-Linux + CUDA only, gated on `vllmAvailable`. Loads vLLM's `LLM` class
-in-process (no subprocess). Used for high-throughput / concurrent
-serving where llama.cpp's single-threaded scheduler is a bottleneck.
+Linux + CUDA (and Windows through WSL2), for HF safetensors checkpoints,
+with DFlash drafts where one is registered. Three engines share the name:
 
-The cache strategy's `apply_vllm_patches()` hook fires before the
-`LLM` instance is constructed — that's how TriAttention gets its
-scheduler hooks installed.
+- **`VllmVenvEngine`** (Linux, gated on `vllmVenvAvailable`). Starts
+  `vllm serve` from vLLM's own environment, `~/.chaosengine/vllm-venv/`, on
+  127.0.0.1 with a free port and a key made for that start, and proxies chat.
+  vLLM pins its own PyTorch and a newer `huggingface-hub` than the app uses,
+  so the two never share a folder.
+- **`VllmWslEngine`** (Windows). The same server started inside WSL2.
+- **`VLLMEngine`** (in-process `LLM` class). Used only for a vLLM found in
+  the backend's own Python while the environment above is not installed, and
+  for TriAttention.
 
-Supports: HF safetensors checkpoints, TriAttention cache compression,
-DFlash via the `dflash` package.
+The two server engines share `backend_service/inference/_vllm_server.py`
+(readiness, chat, streaming, the share of GPU memory). They run the native
+cache only.
+
+TriAttention patches vLLM in-process through the cache strategy's
+`apply_vllm_patches()` hook and works on vLLM 0.18 and older, so it needs a
+backend whose own Python holds both.
 
 ### Remote OpenAI — `RemoteOpenAIEngine`
 

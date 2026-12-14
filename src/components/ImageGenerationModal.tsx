@@ -10,6 +10,8 @@ export interface ImageGenerationRunInfo {
   batchSize: number;
   steps: number;
   needsPipelineLoad: boolean;
+  /** An upscale of an existing picture, not a generation: other words, and tiles instead of steps. */
+  upscale?: boolean;
 }
 
 export interface ImageGenerationModalProps {
@@ -87,7 +89,17 @@ export function ImageGenerationModal({
   // Phase IDs are the same strings the backend ProgressTracker publishes
   // (loading / encoding / diffusing / decoding / saving) so LiveProgress can
   // match them up with the real-time signal. Keep the labels human-friendly.
-  const imagePhases: LiveProgressPhase[] = [
+  const upscaling = Boolean(runInfo?.upscale);
+  const runningTitle = imageGenerationCancelling
+    ? t("image.modal.cancelling", { defaultValue: "Cancelling..." })
+    : upscaling
+      ? t("imageUpscale.running", { defaultValue: "Upscaling image" })
+      : t("image.modal.generating", { defaultValue: "Generating image" });
+  const imagePhases: LiveProgressPhase[] = upscaling ? [
+    { id: "loading", label: t("image.modal.phaseLoading", { defaultValue: "Loading model into memory" }), estimatedSeconds: 10 },
+    { id: "diffusing", label: t("imageUpscale.phaseTiles", { defaultValue: "Upscaling tile by tile" }), estimatedSeconds: 60 },
+    { id: "saving", label: t("image.modal.phaseSaving", { defaultValue: "Saving to output gallery" }), estimatedSeconds: 3 },
+  ] : [
     ...(runInfo?.needsPipelineLoad
       ? [{ id: "loading", label: t("image.modal.phaseLoading", { defaultValue: "Loading model into memory" }), estimatedSeconds: 30 }]
       : []),
@@ -110,13 +122,15 @@ export function ImageGenerationModal({
         <div className="modal-header">
           <h3>
             {imageBusy
-              ? imageGenerationCancelling
-                ? t("image.modal.cancelling", { defaultValue: "Cancelling..." })
-                : t("image.modal.generating", { defaultValue: "Generating image" })
+              ? runningTitle
               : imageGenerationCancelled
-                ? t("image.modal.cancelled", { defaultValue: "Image generation cancelled" })
+                ? upscaling
+                  ? t("imageUpscale.cancelled", { defaultValue: "Upscale cancelled" })
+                  : t("image.modal.cancelled", { defaultValue: "Image generation cancelled" })
                 : imageGenerationError
-                  ? t("image.modal.failed", { defaultValue: "Image generation failed" })
+                  ? upscaling
+                    ? t("imageUpscale.failed", { defaultValue: "Upscale failed" })
+                    : t("image.modal.failed", { defaultValue: "Image generation failed" })
                   : imageGenerationArtifacts.length > 1
                     ? t("image.modal.imagesReady", { defaultValue: "Images ready" })
                     : t("image.modal.imageReady", { defaultValue: "Image ready" })}
@@ -130,9 +144,7 @@ export function ImageGenerationModal({
         <div className="modal-body">
           {imageBusy && imageGenerationStartedAt ? (
             <LiveProgress
-              title={imageGenerationCancelling
-                ? t("image.modal.cancelling", { defaultValue: "Cancelling..." })
-                : t("image.modal.generating", { defaultValue: "Generating image" })}
+              title={runningTitle}
               subtitle={runInfo?.modelName ?? selectedImageVariant?.name ?? undefined}
               startedAt={imageGenerationStartedAt}
               accent="image"
@@ -141,7 +153,11 @@ export function ImageGenerationModal({
             />
           ) : imageGenerationCancelled ? (
             <div className="callout">
-              <p>{t("image.modal.cancelledBody", { defaultValue: "You cancelled this generation. No image was saved." })}</p>
+              <p>
+                {upscaling
+                  ? t("imageUpscale.cancelledBody", { defaultValue: "You cancelled this upscale. No image was saved." })
+                  : t("image.modal.cancelledBody", { defaultValue: "You cancelled this generation. No image was saved." })}
+              </p>
               {modelStillLoaded ? (
                 <p className="muted-text">
                   {t("image.modal.modelStillLoaded", {
@@ -212,9 +228,22 @@ export function ImageGenerationModal({
                 ) : null}
                 <div className="image-output-meta">
                   <span>{activeArtifact.width} x {activeArtifact.height}</span>
-                  <span>{t("image.modal.stepsCount", { count: activeArtifact.steps, defaultValue: "{count, plural, one {# step} other {# steps}}" })}</span>
-                  <span>CFG {activeArtifact.guidance}</span>
-                  <span>{t("image.modal.seedValue", { seed: activeArtifact.seed, defaultValue: "Seed {seed}" })}</span>
+                  {activeArtifact.upscale ? (
+                    <span>
+                      {t("imageUpscale.madeFrom", {
+                        defaultValue: "{scale}x of {width} x {height}",
+                        scale: activeArtifact.upscale.scale,
+                        width: String(activeArtifact.upscale.sourceWidth),
+                        height: String(activeArtifact.upscale.sourceHeight),
+                      })}
+                    </span>
+                  ) : (
+                    <>
+                      <span>{t("image.modal.stepsCount", { count: activeArtifact.steps, defaultValue: "{count, plural, one {# step} other {# steps}}" })}</span>
+                      <span>CFG {activeArtifact.guidance}</span>
+                      <span>{t("image.modal.seedValue", { seed: activeArtifact.seed, defaultValue: "Seed {seed}" })}</span>
+                    </>
+                  )}
                   <span>{number(activeArtifact.durationSeconds)}s</span>
                 </div>
                 {imageGenerationArtifacts.length > 1 ? (
@@ -225,23 +254,25 @@ export function ImageGenerationModal({
                     })}
                   </p>
                 ) : null}
-                <div className="button-row">
-                  <button
-                    className="secondary-button"
-                    type="button"
-                    onClick={() => onUseSameSettings(activeArtifact, true)}
-                  >
-                    {t("image.modal.useSameSettings", { defaultValue: "Use Same Settings" })}
-                  </button>
-                  <button
-                    className="secondary-button"
-                    type="button"
-                    onClick={() => void onVarySeed(activeArtifact)}
-                    disabled={imageBusy}
-                  >
-                    {t("image.modal.varySeed", { defaultValue: "Vary Seed" })}
-                  </button>
-                </div>
+                {activeArtifact.upscale ? null : (
+                  <div className="button-row">
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={() => onUseSameSettings(activeArtifact, true)}
+                    >
+                      {t("image.modal.useSameSettings", { defaultValue: "Use Same Settings" })}
+                    </button>
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={() => void onVarySeed(activeArtifact)}
+                      disabled={imageBusy}
+                    >
+                      {t("image.modal.varySeed", { defaultValue: "Vary Seed" })}
+                    </button>
+                  </div>
+                )}
                 <div className="button-row">
                   <button
                     className="secondary-button"
@@ -279,7 +310,9 @@ export function ImageGenerationModal({
             >
               {imageGenerationCancelling
                 ? t("image.modal.cancelling", { defaultValue: "Cancelling..." })
-                : t("image.modal.cancelGeneration", { defaultValue: "Cancel generation" })}
+                : upscaling
+                  ? t("imageUpscale.cancel", { defaultValue: "Cancel upscale" })
+                  : t("image.modal.cancelGeneration", { defaultValue: "Cancel generation" })}
             </button>
           ) : (
             <button

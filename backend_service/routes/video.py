@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 
 from backend_service.i18n import localized_detail
+from backend_service.helpers.hf_errors import missing_model_files_message
 from backend_service.helpers.video import (
     _VIDEO_MLX_TEXT_ENCODER_ALLOW_PATTERNS,
     _find_video_variant,
@@ -300,7 +301,10 @@ def preload_video_model(request: Request, body: VideoRuntimePreloadRequest) -> d
             "video", "error",
             f"Failed to preload {variant['name']}: {exc}\nTraceback:\n{full_tb[-2000:]}",
         )
-        friendly = diagnose_diffusers_lazy_import_error(str(exc))
+        friendly = (
+            missing_model_files_message(exc, str(variant["name"]), "Video > Models")
+            or diagnose_diffusers_lazy_import_error(str(exc))
+        )
         detail = friendly or f"Failed to load {variant['name']}: {exc}"
         raise HTTPException(status_code=400, detail=localized_detail(request, detail)) from exc
     except Exception as exc:
@@ -314,7 +318,10 @@ def preload_video_model(request: Request, body: VideoRuntimePreloadRequest) -> d
             f"Unexpected error preloading {variant['name']}: "
             f"{type(exc).__name__}: {exc}\nTraceback:\n{full_tb[-2000:]}",
         )
-        friendly = diagnose_diffusers_lazy_import_error(str(exc))
+        friendly = (
+            missing_model_files_message(exc, str(variant["name"]), "Video > Models")
+            or diagnose_diffusers_lazy_import_error(str(exc))
+        )
         detail = friendly or f"Failed to load {variant['name']}: {type(exc).__name__}: {exc}"
         raise HTTPException(status_code=500, detail=localized_detail(request, detail)) from exc
 
@@ -552,7 +559,10 @@ def _generate_video_locked(request: Request, body: VideoGenerationRequest) -> di
             "video", "error",
             f"Video generation failed for {variant['name']}: {exc}\nTraceback:\n{tb_str[-2000:]}",
         )
-        friendly = diagnose_diffusers_lazy_import_error(str(exc))
+        friendly = (
+            missing_model_files_message(exc, str(variant["name"]), "Video > Models")
+            or diagnose_diffusers_lazy_import_error(str(exc))
+        )
         detail = friendly or f"Video generation failed for {variant['name']}: {exc}"
         raise HTTPException(status_code=400, detail=detail) from exc
     except Exception as exc:
@@ -562,7 +572,10 @@ def _generate_video_locked(request: Request, body: VideoGenerationRequest) -> di
         tb_str = _tb.format_exc()
         state.add_log("video", "error", f"Video generation FAILED: {type(exc).__name__}: {exc}")
         state.add_log("video", "error", f"Traceback:\n{tb_str[-2000:]}")
-        friendly = diagnose_diffusers_lazy_import_error(str(exc))
+        friendly = (
+            missing_model_files_message(exc, str(variant["name"]), "Video > Models")
+            or diagnose_diffusers_lazy_import_error(str(exc))
+        )
         detail = friendly or f"Video generation failed for {variant['name']}: {type(exc).__name__}: {exc}"
         raise HTTPException(status_code=500, detail=detail) from exc
 

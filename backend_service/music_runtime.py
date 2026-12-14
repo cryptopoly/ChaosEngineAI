@@ -4,7 +4,8 @@ The model never loads in the backend: ``music_env`` builds the venv, ``music_wor
 ``music_client`` talks to it. This module decides which catalog row a request uses, checks the pack and
 weights are ready, mirrors the weights into the checkpoints layout, maps the worker's stages onto the
 ``MUSIC_PROGRESS`` phases (load, encode, compose, decode, save), tags each FLAC (D-34 switch
-``musicEmbedTag``) and moves it into the library. ``estimate_run`` reads only the catalog row's
+``musicEmbedTag``) and moves it into the library. An ACE Music row runs the same way on its own pack and
+service (``music_acemusic_env``, ``music_acemusic_client``). ``estimate_run`` reads only the catalog row's
 ``estimates`` table.
 """
 
@@ -18,7 +19,8 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable
 
-from backend_service import music_env, music_sound_env, music_weight_copy
+from backend_service import music_acemusic_env, music_env, music_sound_env, music_weight_copy
+from backend_service.helpers.music import host_cuda_figures, is_acemusic
 
 # Worker stage -> progress phase the Music Studio shows.
 STAGE_PHASES = {"load": "load", "encode": "encode", "diffusion": "compose", "decode": "decode", "write": "save"}
@@ -30,6 +32,7 @@ PHASE_MESSAGES = {
     "save": "Saving",
 }
 LOAD_TIMEOUT_S = 300.0
+ACEMUSIC_LOAD_MESSAGE = "Loading the model. The first start prepares it for this GPU, which takes 2 to 20 minutes."
 MAX_SEED = 2**31 - 1
 
 DEFAULT_SETTINGS: dict[str, Any] = {"idleUnloadMinutes": 10}
@@ -78,7 +81,10 @@ def save_settings(patch: dict[str, Any]) -> dict[str, Any]:
 
     from backend_service.music_client import get_sound_worker
 
-    get_worker().idle_minutes = get_sound_worker().idle_minutes = float(settings["idleUnloadMinutes"])
+    from backend_service.music_acemusic_client import get_service
+
+    for worker in (get_worker(), get_sound_worker(), get_service()):
+        worker.idle_minutes = float(settings["idleUnloadMinutes"])
     return settings
 
 
@@ -152,8 +158,8 @@ def estimate_run(model: str | None, seconds: float, variations: int = 1, warm: b
     """
     variant = resolve_variant(model)
     est = variant["estimates"]
-    cuda = est.get("cuda") or {}
-    if music_env.lane() == "cuda" and cuda.get("wallSecondsAt"):
+    cuda = host_cuda_figures(variant) if music_env.lane() == "cuda" else {}
+    if cuda.get("wallSecondsAt"):
         est = {**est, **cuda}  # measured on an NVIDIA GPU: its own times, peak (VRAM) and cold start
     count = max(1, int(variations))
     # A fixed-window row (Stable Audio) works on its whole window whatever length is asked: full cost always.
@@ -196,9 +202,22 @@ def is_sound(variant: dict[str, Any]) -> bool:
 
 
 def _worker_for(variant: dict[str, Any]) -> Any:
+    from backend_service.music_acemusic_client import get_service
     from backend_service.music_client import get_sound_worker, get_worker
 
+    if is_acemusic(variant):
+        return get_service()
     return get_sound_worker() if is_sound(variant) else get_worker()
+
+
+def _load_timeout(variant: dict[str, Any]) -> float:
+    from backend_service.music_acemusic_client import LOAD_TIMEOUT_S as acemusic_timeout
+
+    return acemusic_timeout if is_acemusic(variant) else LOAD_TIMEOUT_S
+
+
+def _load_message(variant: dict[str, Any]) -> str:
+    return ACEMUSIC_LOAD_MESSAGE if is_acemusic(variant) and music_env.lane() == "cuda" else PHASE_MESSAGES["load"]
 
 
 def readiness_error(variant: dict[str, Any]) -> str | None:
@@ -216,6 +235,15 @@ def readiness_error(variant: dict[str, Any]) -> str | None:
                     "Hugging Face, then download it from Music > Models.")
         if not music_sound_env.text_encoder_ready(variant):
             return f"{variant['name']} is missing its text encoder. Download the model again from Music > Models."
+        return None
+    if is_acemusic(variant):
+        reason = music_acemusic_env.lane_unavailable_reason()
+        if reason:
+            return reason
+        if not music_acemusic_env.is_installed():
+            return "The ACE Music pack is not installed. Install it from Music > Models."
+        if weights_source(variant) is None:
+            return f"{variant['name']} is not downloaded yet ({variant['sizeGb']:.1f} GB). Download it from Music > Models."
         return None
     reason = music_env.lane_unavailable_reason()
     if reason:
@@ -237,6 +265,9 @@ def _prepare(variant: dict[str, Any]) -> None:
     error = readiness_error(variant)
     if error:
         raise MusicNotReady(error)
+    if is_acemusic(variant):
+        free_idle_worker(None, variant["name"], keep="acemusic")
+        return
     if music_weight_copy.is_running():
         raise MusicNotReady("The music model files are still being copied. Wait for the copy to finish.")
     try:
@@ -265,7 +296,7 @@ def loaded_model(variant: dict[str, Any] | None = None) -> str | None:
 def load(model_id: str | None) -> dict[str, Any]:
     variant = resolve_variant(model_id)
     _prepare(variant)
-    reply = _worker_for(variant).request("load", timeout=LOAD_TIMEOUT_S, engine=variant["engine"],
+    reply = _worker_for(variant).request("load", timeout=_load_timeout(variant), engine=variant["engine"],
                                          model=variant["engineModel"], lm=None)
     return {"model": variant["id"], "engineModel": variant["engineModel"], "loadSeconds": reply.get("load_s"),
             "footprintGb": reply.get("footprint_gb"), "stepHook": reply.get("step_hook"), "device": reply.get("device")}
@@ -283,7 +314,9 @@ def unload() -> dict[str, Any]:
     """
     from backend_service.music_client import get_sound_worker, get_worker
 
-    workers = (get_worker(), get_sound_worker())
+    from backend_service.music_acemusic_client import get_service
+
+    workers = (get_worker(), get_sound_worker(), get_service())
     if any(worker.busy() for worker in workers):
         raise MusicBusy("Music or a sound is being made, or a model is loading. Cancel it first, then unload.")
     was_running = any(worker.running() for worker in workers)
@@ -293,11 +326,12 @@ def unload() -> dict[str, Any]:
 
 
 def free_idle_worker(state: Any = None, why: str = "another job", keep: str | None = None) -> bool:
-    """Stop idle music and sounds workers so another job gets the memory (``keep`` names one to leave running)."""
-    from backend_service import music_client
+    """Stop idle music, sounds and ACE Music workers so another job gets the memory (``keep`` names one to leave running)."""
+    from backend_service import music_acemusic_client, music_client
 
     stopped = False
-    for name, worker in (("music", music_client._WORKER), ("sound", music_client._SOUND_WORKER)):
+    for name, worker in (("music", music_client._WORKER), ("sound", music_client._SOUND_WORKER),
+                         ("acemusic", music_acemusic_client._SERVICE)):
         if name == keep or worker is None or not worker.stop_if_idle():
             continue
         stopped = True
@@ -307,13 +341,29 @@ def free_idle_worker(state: Any = None, why: str = "another job", keep: str | No
 
 
 def capabilities() -> dict[str, Any]:
+    from backend_service.music_acemusic_client import get_service
     from backend_service.music_client import get_sound_worker, get_worker
 
     worker = get_worker()
     sound_worker = get_sound_worker()
     sound_status = sound_worker.status() if sound_worker.running() else None
     status = worker.status() if worker.running() else None
+    service = get_service()
+    service_status = service.status() if service.running() else None
     return {
+        "acemusic": {
+            "lane": music_acemusic_env.lane(),
+            "unavailableReason": music_acemusic_env.lane_unavailable_reason(),
+            "unavailableCode": music_acemusic_env.lane_unavailable_code(),
+            "installed": music_acemusic_env.is_installed(),
+            "engine": "acemusic",
+            "engineVersion": music_acemusic_env.ENGINE_VERSION,
+            "workerRunning": service.running(),
+            "loadedModel": (service_status or {}).get("model"),
+            "busy": (service_status or {}).get("busy"),
+            "footprintGb": (service_status or {}).get("footprint_gb"),
+            "install": music_acemusic_env.job_status(),
+        },
         "sound": {
             "lane": music_sound_env.lane(),
             "unavailableReason": music_sound_env.lane_unavailable_reason(),
@@ -356,6 +406,8 @@ def _encoder_label(variant: dict[str, Any]) -> str:
 
     if is_sound(variant):
         return f"ChaosEngineAI {_resolve_app_version()} / {variant['name']} ({music_sound_env.engine_version(variant)})"
+    if is_acemusic(variant):
+        return f"ChaosEngineAI {_resolve_app_version()} / {variant['name']} ({music_acemusic_env.ENGINE_VERSION})"
     return f"ChaosEngineAI {_resolve_app_version()} / ACE-Step 1.5 ({music_env.ENGINE_VERSION}, {variant['engineModel']})"
 
 
@@ -372,7 +424,7 @@ def _save_track(track: dict[str, Any], index: int, variant: dict[str, Any], requ
             "appVersion": _resolve_app_version(),
             "model": variant["id"],
             "modelName": variant["name"],
-            "engine": f"acestep {music_env.ENGINE_VERSION}",
+            "engine": music_acemusic_env.ENGINE_VERSION if is_acemusic(variant) else f"acestep {music_env.ENGINE_VERSION}",
             "seed": track.get("seed"),
             "durationSeconds": track.get("duration_s"),
             "bpm": request.get("bpm"),
@@ -390,7 +442,8 @@ def _save_track(track: dict[str, Any], index: int, variant: dict[str, Any], requ
         "lyrics": "" if request.get("instrumental") else request.get("lyrics"),
         "model": variant["id"],
         "modelName": variant["name"],
-        "engine": "acestep",
+        "engine": variant["engine"],
+        "licence": licence_note(variant) if is_acemusic(variant) else None,
         "seed": track.get("seed"),
         "durationS": track.get("duration_s"),
         "sampleRate": track.get("sample_rate"),
@@ -406,6 +459,15 @@ def _save_track(track: dict[str, Any], index: int, variant: dict[str, Any], requ
     }, path, ".flac")
 
 
+def check_text_length(variant: dict[str, Any], request: dict[str, Any]) -> None:
+    """A row with ``textMax`` takes that many characters in the description and the lyrics together."""
+    limit = int(variant.get("textMax") or 0)
+    lyrics = "" if request.get("instrumental") else str(request.get("lyrics") or "")
+    if limit and len(str(request.get("caption") or "")) + len(lyrics) > limit:
+        raise ValueError(f"{variant['name']} reads at most {limit} characters in the description and lyrics together. "
+                         "Shorten one of them.")
+
+
 def generate(
     request: dict[str, Any],
     *,
@@ -417,13 +479,14 @@ def generate(
     ``request`` keys: model, caption, lyrics, instrumental, seconds, variations, bpm, key, seed,
     vocalLanguage, timeSignature, title, source. ``progress`` is a ``ProgressTracker``.
     """
-    from backend_service.music_client import generate_timeout_s, get_worker, stall_limits
+    from backend_service.music_client import generate_timeout_s, stall_limits
 
     variant = resolve_variant(request.get("model"))
     if is_sound(variant):
         raise ValueError(f"{variant['name']} makes sound effects. Use the Sounds mode, not the music request.")
+    check_text_length(variant, request)
     _prepare(variant)
-    worker = get_worker()
+    worker = _worker_for(variant)
     seed = request.get("seed")
     seed = int(seed) if seed is not None else random.randint(0, MAX_SEED)
     seconds = float(request["seconds"])
@@ -443,8 +506,8 @@ def generate(
     status = worker.status()
     if not status or status.get("model") != variant["engineModel"]:
         if progress is not None:
-            progress.set_phase("load", PHASE_MESSAGES["load"])
-        worker.request("load", timeout=LOAD_TIMEOUT_S, cancel_check=cancel_check, engine="acestep",
+            progress.set_phase("load", _load_message(variant))
+        worker.request("load", timeout=_load_timeout(variant), cancel_check=cancel_check, engine=variant["engine"],
                        model=variant["engineModel"], lm=None)
     job = f"mus_{uuid.uuid4().hex[:12]}"
     out_dir = music_env.tmp_dir() / job
@@ -457,7 +520,7 @@ def generate(
             on_event=on_event,
             cancel_check=cancel_check,
             job=job,
-            engine="acestep",
+            engine=variant["engine"],
             model=variant["engineModel"],
             task="text2music",
             caption=request.get("caption") or "",
@@ -473,6 +536,7 @@ def generate(
             steps=int(defaults.get("steps") or 8),
             shift=float(defaults.get("shift") or 3.0),
             planner=False,
+            write_score=bool(defaults.get("writeScore")),  # ACE Music only: the score before the song
             src_audio=None,
             reference_audio=None,
             cover_strength=None,

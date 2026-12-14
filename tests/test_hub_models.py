@@ -16,7 +16,8 @@ from backend_service.helpers.hardware_class import HardwareClass
 from backend_service.helpers.hub_fit import best_quant, quant_fits
 from backend_service.helpers.hub_quants import default_quant, group_quants, quant_label, selection_files
 from backend_service.helpers.hub_readme import readme_markdown
-from backend_service.helpers.text_gguf import model_gguf_in, resolve_spec_sidecar
+from backend_service.helpers.discovery import _snapshot_has_complete_weights
+from backend_service.helpers.text_gguf import gguf_load_bytes, model_gguf_in, resolve_spec_sidecar, shared_table_for
 from backend_service.routes.model_hub import hub_readme, hub_repo, search_hub
 from backend_service.state import ChaosEngineState
 
@@ -42,6 +43,16 @@ FOLDERS = _files(
     ("Test-35B-A3B-LoRA.gguf", 0.1),
     ("ngram/Test-35B-A3B-ngram-Q8_0.gguf", 20),
 )
+# A repo that stores the last part of every size, the same n-gram table, once.
+IQ3 = "Test-IQ3_XXS-00001-of-00002.gguf"
+TABLE = "ngram/Test-ngram-Q8_0.gguf"
+SHARED_TABLE = _files(
+    (IQ3, 15),
+    ("Test-IQ2_S-00001-of-00002.gguf", 13),
+    ("mmproj-Test-BF16.gguf", 0.9),
+    ("ngram/Test-ngram-BF16.gguf", 41),
+    (TABLE, 21),
+)
 Q4 = "Q4_K_M/Test-35B-A3B-Q4_K_M-00001-of-00002.gguf"
 Q4_SELECTION = {
     Q4,
@@ -65,6 +76,18 @@ class QuantGroupingTests(unittest.TestCase):
         self.assertFalse(quants[0]["complete"])
         self.assertIsNone(default_quant(quants))
         self.assertIsNone(selection_files("a/b", _files(("a-Q2_K-00001-of-00002.gguf", 1)), "a-Q2_K-00001-of-00002.gguf"))
+
+    def test_sizes_that_share_one_ngram_table_are_complete_with_it(self) -> None:
+        quants = group_quants(SHARED_TABLE)
+        self.assertEqual([(q["label"], q["complete"]) for q in quants], [("IQ2_S", True), ("IQ3_XXS", True)])
+        self.assertEqual(quants[1]["table"]["file"], TABLE)  # the smaller precision of the two
+        self.assertEqual(quants[1]["bytes"], int(15 * GB) + int(21 * GB))
+        self.assertEqual(
+            set(selection_files("a/b", SHARED_TABLE, IQ3)["files"]), {IQ3, TABLE, "mmproj-Test-BF16.gguf"},
+        )
+        # A table never stands in for a missing part in the middle.
+        gap = _files(("a-Q2_K-00001-of-00003.gguf", 1), ("ngram/a-ngram-Q8_0.gguf", 1))
+        self.assertFalse(group_quants(gap)[0]["complete"])
 
     def test_labels(self) -> None:
         cases = {
@@ -296,6 +319,19 @@ class SelectionTests(_SelectionCase):
         self.assertIn("Q8_0", str(model_gguf_in(self.snapshot)))
         hub_selection.write(REPO, {"file": Q4, "files": [Q4]})
         self.assertEqual(model_gguf_in(self.snapshot), self.snapshot / Q4)
+
+    def test_a_shared_ngram_table_belongs_to_the_model_and_is_never_the_model(self) -> None:
+        model = self.put(IQ3, 8)
+        self.assertIsNone(shared_table_for(model))
+        self.assertFalse(_snapshot_has_complete_weights(self.repo_dir))
+        table = self.put(TABLE, 64)
+        self.assertEqual(shared_table_for(model), table)
+        self.assertEqual(model_gguf_in(self.snapshot), model)
+        self.assertEqual(gguf_load_bytes(self.snapshot), 72)
+        self.assertTrue(_snapshot_has_complete_weights(self.repo_dir))
+        # A size with all its own parts needs no table.
+        self.put("Test-IQ3_XXS-00002-of-00002.gguf", 8)
+        self.assertIsNone(shared_table_for(model))
 
     def test_a_note_that_points_outside_the_snapshot_is_ignored(self) -> None:
         self.repo_dir.mkdir(parents=True)

@@ -134,9 +134,9 @@ export async function unloadMusicModel(): Promise<MusicRuntimeStatus> {
   return (await request<{ runtime: MusicRuntimeStatus }>("POST", "/api/music/unload", {}, 30000)).runtime;
 }
 
-/** Makes the track(s); resolves when the run is finished (a long call), rejects with `detail` otherwise. */
+/** Makes the track(s); resolves when the run is finished, rejects with `detail` otherwise. An hour: ACE Music's first start on a GPU alone can take 20 minutes. */
 export async function generateMusic(payload: MusicGeneratePayload): Promise<MusicGenerateResponse> {
-  return await request<MusicGenerateResponse>("POST", "/api/music/generate", payload, 30 * 60 * 1000);
+  return await request<MusicGenerateResponse>("POST", "/api/music/generate", payload, 60 * 60 * 1000);
 }
 
 /** Makes the sound effect(s) of the Sounds mode; resolves when the run is finished. */
@@ -156,6 +156,20 @@ export async function getSoundInstallStatus(): Promise<MusicInstallJob> {
 
 export async function cancelSoundInstall(): Promise<MusicInstallJob> {
   return await request<MusicInstallJob>("POST", "/api/music/sound/install/cancel", {}, 10000);
+}
+
+// ACE Music's pack (its own program and environment)
+
+export async function startAceMusicInstall(): Promise<MusicInstallJob> {
+  return await request<MusicInstallJob>("POST", "/api/music/acemusic/install", {}, 20000);
+}
+
+export async function getAceMusicInstallStatus(): Promise<MusicInstallJob> {
+  return await request<MusicInstallJob>("GET", "/api/music/acemusic/install/status", undefined, 10000);
+}
+
+export async function cancelAceMusicInstall(): Promise<MusicInstallJob> {
+  return await request<MusicInstallJob>("POST", "/api/music/acemusic/install/cancel", {}, 10000);
 }
 
 // Library

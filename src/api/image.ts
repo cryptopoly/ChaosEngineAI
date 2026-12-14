@@ -22,6 +22,8 @@ import type {
   ImageGenerationResponse,
   ImageOutputArtifact,
   ImageRuntimeStatus,
+  ImageUpscalePayload,
+  ImageUpscaleStatus,
 } from "../types";
 
 // ---------------------------------------------------------------------------
@@ -99,6 +101,15 @@ export async function unloadImageModel(modelId?: string): Promise<ImageRuntimeSt
 
 export async function generateImage(payload: ImageGenerationPayload): Promise<ImageGenerationResponse> {
   return await postJson<ImageGenerationResponse>("/api/images/generate", payload, null);
+}
+
+export async function getImageUpscaleStatus(): Promise<ImageUpscaleStatus> {
+  return await fetchJson<ImageUpscaleStatus>("/api/images/upscale");
+}
+
+/** Answers when the larger picture is saved; progress and cancel are the image job's own. */
+export async function upscaleImage(payload: ImageUpscalePayload): Promise<ImageGenerationResponse> {
+  return await postJson<ImageGenerationResponse>("/api/images/upscale", payload, null);
 }
 
 export async function cancelImageGeneration(): Promise<{ cancelled: boolean }> {

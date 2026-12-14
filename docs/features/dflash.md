@@ -120,10 +120,11 @@ DFlash is **not bundled** — install it manually for your platform:
 ```bash
 # Apple Silicon
 .venv/bin/pip install dflash-mlx
-
-# Linux + CUDA
-.venv/bin/pip install 'vllm>=0.28'
 ```
+
+On Linux with an NVIDIA GPU, install vLLM under **Settings > Accelerators**. It
+goes into its own environment (`~/.chaosengine/vllm-venv/`) because it pins its
+own PyTorch. On Windows the same tab installs vLLM in WSL.
 
 Or use the Setup tab's "Install DFlash" action when it appears. The
 backend's pin is enforced in two places:

@@ -312,7 +312,7 @@ class TensorFoldEngine(BaseInferenceEngine):
         The draft model is optional, so any failure is reported in the
         runtime note and the server starts without it.
         """
-        from backend_service.helpers.hf_cache_paths import _hf_repo_snapshot_dir
+        from backend_service.helpers.hf_cache_paths import _hf_repo_snapshot_dir, hub_cache_kwargs
 
         snapshot = _hf_repo_snapshot_dir(repo)
         if snapshot is not None and weights_complete(snapshot):
@@ -321,7 +321,7 @@ class TensorFoldEngine(BaseInferenceEngine):
         try:
             from huggingface_hub import snapshot_download  # noqa: PLC0415 - heavy import, only on this path
 
-            downloaded = Path(snapshot_download(repo_id=repo))
+            downloaded = Path(snapshot_download(repo_id=repo, **hub_cache_kwargs(repo)))
         except Exception as exc:  # noqa: BLE001 - optional download: any failure downgrades to no draft model
             return None, f"Draft model {repo} could not be downloaded ({str(exc)[:160]}); running without it."
         if not weights_complete(downloaded):

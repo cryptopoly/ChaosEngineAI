@@ -24,6 +24,7 @@ def _variant(families: list[dict], variant_id: str) -> dict:
 
 FLUX3 = "black-forest-labs/flux-3-image-klein"
 FLUX3_SDCPP = "leejet/flux-3-image-klein-GGUF-q8"
+IDEOGRAM = "leejet/Ideogram-4.6-dev-GGUF-q4km"
 QWEN_TURBO = "unsloth/Qwen-Image-2.1-Turbo-GGUF-q4km"
 KANDINSKY = "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers"
 
@@ -49,6 +50,58 @@ class CatalogRowTests(unittest.TestCase):
         self.assertEqual(row["sdcppAux"]["--llm"]["repo"], "Qwen/Qwen3-VL-4B-Instruct-GGUF")
         self.assertEqual(row["sdcppAux"]["--vae"], {"repo": FLUX3, "file": "ae.safetensors"})
         self.assertIn("FLUX Kommunity", row["note"])
+
+    def test_ideogram_row(self) -> None:
+        row = _variant(IMAGE_MODEL_FAMILIES, IDEOGRAM)
+        self.assertEqual((row["engine"], row["repo"], row["ggufFile"]),
+                         ("sdcpp", row["ggufRepo"], "ideogram_4.6-Q4_K_M.gguf"))
+        self.assertEqual(row["sdcppAux"]["--llm"]["repo"], "Qwen/Qwen3-VL-8B-Instruct-GGUF")
+        self.assertEqual(row["sdcppAux"]["--vae"]["repo"], "black-forest-labs/FLUX.2-klein-4B")  # open, no accept needed
+        self.assertEqual((row["defaultSteps"], row["cfgOverride"]), (12, 1.0))
+        licence = row["licence"]
+        self.assertEqual((licence["commercial"], licence.get("gated", False)), ("limited", False))
+        self.assertIn("US$1 million", licence["summary"])
+        self.assertIn("US$1 million", row["note"])
+        self.assertFalse(licence.get("territoryRestricted", False))
+
+    def test_ideogram_inputs_and_command(self) -> None:
+        from backend_service.helpers.images import _image_variant_inputs
+        from backend_service.image_runtime import _NO_DIFFUSERS_PIPELINE
+        from backend_service.image_runtime.types import ImageGenerationConfig
+        from backend_service.sdcpp_image_runtime import SdCppImageEngine, supported_repos
+
+        row = _variant(IMAGE_MODEL_FAMILIES, IDEOGRAM)
+        self.assertIn(row["repo"], supported_repos())
+        self.assertIn(row["repo"], _NO_DIFFUSERS_PIPELINE)
+        self.assertEqual(_image_variant_inputs(row),
+                         {"acceptsGuidance": False, "acceptsNegativePrompt": False, "maxReferenceImages": 4})
+        args = SdCppImageEngine()._build_cli_args(
+            binary=Path("sd"), model_path="m.gguf", output_path=Path("o.png"), seed=1, aux_paths={"--vae": "v", "--llm": "l"},
+            config=ImageGenerationConfig(
+                modelId=IDEOGRAM, modelName="Ideogram", repo=row["repo"], prompt="a sign", negativePrompt="blurry",
+                width=1024, height=1024, steps=12, guidance=5.5, batchSize=1, sdcppArgs=row["sdcppArgs"], runtime="sdcpp"),
+        )
+        self.assertEqual(args[args.index("--cfg-scale") + 1], "1")
+        self.assertEqual(args[args.index("--steps") + 1], "12")
+        self.assertNotIn("--negative-prompt", args)
+        self.assertNotIn("--scheduler", args)  # sd.cpp picks logit_normal for this model
+
+    def test_ideogram_refuses_an_older_sd_binary(self) -> None:
+        from unittest import mock
+
+        from backend_service import sdcpp_image_runtime as runtime
+
+        self.assertIsNone(runtime.outdated_binary_message(Path("sd"), "leejet/flux-3-image-klein-GGUF", "FLUX"))
+        for output, refused in (("version master-1213-4e1f8e1, commit 4e1f8e1", True),
+                                ("version master-1243-999f489, commit 999f489", False), ("unknown", False)):
+            runtime._SD_BUILD_CACHE.clear()
+            done = mock.Mock(stdout=f"stable-diffusion.cpp {output}\n", stderr="")
+            with mock.patch.object(runtime.subprocess, "run", return_value=done):
+                message = runtime.outdated_binary_message(Path(__file__), "leejet/Ideogram-4.6-dev-GGUF", "Ideogram")
+            self.assertEqual(bool(message), refused, output)
+            if message:
+                self.assertIn("build 1218 or newer, and this one is build 1213", message)
+        runtime._SD_BUILD_CACHE.clear()
 
     def test_qwen_turbo_row_runs_its_own_schedule(self) -> None:
         row = _variant(IMAGE_MODEL_FAMILIES, QWEN_TURBO)

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Any, Iterable
 
 
 def hub_dir_for_home(hf_home: Path) -> Path:
@@ -69,8 +70,93 @@ def model_directory_root(directory: dict) -> Path:
     return Path(os.path.expanduser(raw_path)).expanduser()
 
 
+# The enabled library folders, for this process and the workers it starts (they inherit the environment).
+_EXTRA_HUB_DIRS_ENV = "CHAOSENGINE_EXTRA_HUB_DIRS"
+_WEIGHT_SUFFIXES = frozenset({
+    ".safetensors", ".gguf", ".gguf_file", ".bin", ".pt", ".pth", ".ckpt", ".onnx", ".npz", ".task",
+})
+
+
+def publish_model_directories(directories: Iterable[dict[str, Any]] | None) -> None:
+    """Make the enabled library folders known to the model lookup below. Call it whenever they change."""
+    paths: list[str] = []
+    for directory in directories or []:
+        raw = str(directory.get("path") or "").strip()
+        if not raw or not directory.get("enabled", True) or directory.get("id") == "hf-cache" and raw == _DEFAULT_HF_CACHE_ENTRY:
+            continue
+        path = os.path.expanduser(raw)
+        if os.path.isabs(path) and path not in paths:
+            paths.append(path)
+    if paths:
+        os.environ[_EXTRA_HUB_DIRS_ENV] = os.pathsep.join(paths)
+    else:
+        os.environ.pop(_EXTRA_HUB_DIRS_ENV, None)
+
+
+def extra_hub_roots() -> list[Path]:
+    """Folders besides the main cache that may hold ``models--*`` repos: each library folder and its ``hub``."""
+    roots: list[Path] = []
+    for raw in os.environ.get(_EXTRA_HUB_DIRS_ENV, "").split(os.pathsep):
+        if raw:
+            roots += [Path(raw), Path(raw) / "hub"]
+    return roots
+
+
+def _has_files(repo_dir: Path, *, weights: bool) -> bool:
+    """True when a snapshot of ``repo_dir`` holds a file that is really there (a weight file with ``weights``)."""
+    try:
+        for entry in (repo_dir / "snapshots").rglob("*"):
+            if (not weights or entry.suffix.lower() in _WEIGHT_SUFFIXES) and entry.is_file():
+                return True
+    except OSError:
+        pass
+    return False
+
+
 def _hf_repo_cache_dir(repo_id: str) -> Path:
-    return _hf_hub_cache_root() / f"models--{repo_id.replace('/', '--')}"
+    """The folder that holds ``repo_id``: in the main cache, or in a library folder the user added.
+
+    The library lists models from every enabled folder, so the engines must open them there too. The main cache
+    wins when it has weights; a few config files fetched into it do not hide a full copy elsewhere. A repo that is
+    nowhere yet belongs in the main cache.
+    """
+    name = f"models--{repo_id.replace('/', '--')}"
+    main = _hf_hub_cache_root() / name
+    extras: list[Path] = []
+    for root in extra_hub_roots():
+        try:
+            if (root / name / "snapshots").is_dir():
+                extras.append(root / name)
+        except OSError:
+            continue
+    if not extras or _has_files(main, weights=True):
+        return main
+    for weights in (True, False):
+        if not weights and _has_files(main, weights=False):
+            return main
+        for candidate in extras:
+            if _has_files(candidate, weights=weights):
+                return candidate
+    return main
+
+
+def hub_cache_kwargs(repo_id: str, filename: str | None = None) -> dict[str, str]:
+    """``cache_dir`` for a huggingface_hub or diffusers call by repo id; empty when the main cache is the one.
+
+    With ``filename``, a folder that has that file wins (two folders can hold different sizes of one GGUF repo).
+    """
+    main = _hf_hub_cache_root()
+    if filename:
+        name = f"models--{repo_id.replace('/', '--')}"
+        for root in [main, *extra_hub_roots()]:
+            try:
+                found = any(path.is_file() for path in (root / name / "snapshots").glob(f"*/{filename}"))
+            except (OSError, ValueError):
+                continue
+            if found:
+                return {} if root == main else {"cache_dir": str(root)}
+    root = _hf_repo_cache_dir(repo_id).parent
+    return {} if root == main else {"cache_dir": str(root)}
 
 
 def _hf_repo_downloaded_bytes(repo_id: str, allow_patterns: list[str] | None = None) -> int:

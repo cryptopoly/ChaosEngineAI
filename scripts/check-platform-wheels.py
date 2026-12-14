@@ -9,7 +9,7 @@ Groups:
   core   the release venv (release.yml "Create Python venv (Linux)"); a failure exits 1
   voice  the portable voice pack (voice_env.py), CUDA libraries included
   gpu    torch / diffusers / transformers at the release pins (Setup's GPU runtime)
-  vllm   vLLM at the app's floor
+  vllm   vLLM at the version Setup installs into its own environment (vllm_venv.py)
 
 Usage:
   .venv/bin/python scripts/check-platform-wheels.py                # linux aarch64, Python 3.12
@@ -31,7 +31,6 @@ CONSTRAINTS = ROOT / "release-constraints.txt"
 # Mirrors the Linux venv step in .github/workflows/release.yml.
 CORE = ["fastapi", "psutil", "uvicorn", "pypdf>=6.21.4", "python-multipart", "huggingface_hub", "babel", "pillow", "numpy"]
 GPU = ["torch", "diffusers", "transformers", "accelerate"]
-VLLM = ["vllm>=0.28.0"]
 
 
 def _voice_packages() -> list[str]:
@@ -39,6 +38,13 @@ def _voice_packages() -> list[str]:
     from backend_service import voice_env  # noqa: PLC0415 - script-local import
 
     return [*voice_env._PORTABLE_PACKAGES, *voice_env._CUDA_PACKAGES]
+
+
+def _vllm_packages() -> list[str]:
+    sys.path.insert(0, str(ROOT))
+    from backend_service import vllm_venv  # noqa: PLC0415 - script-local import
+
+    return [f"vllm=={vllm_venv.VLLM_VERSION}"]
 
 
 def platform_tags(arch: str) -> list[str]:
@@ -78,7 +84,7 @@ def main() -> int:
         "core": (CORE, True),
         "voice": (_voice_packages(), False),
         "gpu": (GPU, True),
-        "vllm": (VLLM, False),
+        "vllm": (_vllm_packages(), False),
     }
     print(f"Wheels for Linux {args.arch}, CPython {args.python}")
     core_ok = True

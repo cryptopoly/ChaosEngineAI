@@ -13,6 +13,8 @@ export interface ModelLicence {
   commercial: CommercialUse;
   /** A Hub accept is needed before the weights can be downloaded. */
   gated: boolean;
+  /** The terms are accepted in the app before the download; nothing has to be accepted on Hugging Face. */
+  acceptInApp?: boolean;
   /** One sentence, shown as the tooltip. */
   summary: string;
   /** Bullet lines for the licence screen. */

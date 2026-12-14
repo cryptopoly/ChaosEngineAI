@@ -31,6 +31,7 @@ import {
 import { buildMusicEntries, measuredSpeed, musicEntryMatchesQuery, type MusicModelEntry } from "../../components/models/adapters/music";
 import type { TFn } from "./musicLogic";
 import type { UseMusicState } from "../../hooks/useMusicState";
+import { AceMusicPackNotice, LicenceAttribution } from "./aceMusic";
 import { MusicPackBanner } from "./MusicPackBanner";
 import { SoundPackNotice } from "./SoundPackNotice";
 import { isLicenceAccepted, rememberLicenceAccepted } from "./musicLicence";
@@ -105,8 +106,8 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
   const unavailable = runtime?.unavailableReason ?? null;
   const unavailableText = unavailable ? unsupportedText(t as unknown as TFn, unavailable, runtime?.unavailableCode) : "";
   const entries = useMemo(
-    () => buildMusicEntries(families, { loadedEngineModel: runtime?.loadedModel ?? null }),
-    [families, runtime?.loadedModel],
+    () => buildMusicEntries(families, { loadedEngineModel: runtime?.loadedModel ?? runtime?.acemusic?.loadedModel ?? null }),
+    [families, runtime?.loadedModel, runtime?.acemusic?.loadedModel],
   );
   const sortOptions = useMemo(() => musicSortOptions(t), [t]);
   const tf = t as unknown as (key: string, options?: Record<string, unknown>) => string;
@@ -169,13 +170,15 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
   function renderRow({ entry, status }: ModelRow<MusicModelEntry>) {
     const variant = entry.source;
     // A sound row follows the sounds lane, which may be missing where music runs (an NVIDIA GPU).
-    const soundBlock = variant.kind === "sound" ? (runtime?.sound?.unavailableReason ?? null) : null;
-    const rowUnavailable = soundBlock ?? unavailable;
-    const rowUnavailableText = soundBlock
-      ? unsupportedText(tf as unknown as TFn, soundBlock, runtime?.sound?.unavailableCode)
+    // ACE Music has its own program, which may not be published for a computer that runs the other music models.
+    const ownPack = variant.kind === "sound" ? runtime?.sound : variant.pack === "acemusic" ? runtime?.acemusic : undefined;
+    const ownBlock = ownPack?.unavailableReason ?? null;
+    const rowUnavailable = ownBlock ?? unavailable;
+    const rowUnavailableText = ownBlock
+      ? unsupportedText(tf as unknown as TFn, ownBlock, ownPack?.unavailableCode)
       : unavailableText;
     const licence = licenceOf(entry);
-    const needsLicence = Boolean(licence?.gated) && !isLicenceAccepted(variant.id, licence?.id ?? "", acceptedTick);
+    const needsLicence = Boolean(licence?.gated || licence?.acceptInApp) && !isLicenceAccepted(variant.id, licence?.id ?? "", acceptedTick);
     const download = status.download;
     const speed = measuredSpeed(variant);
     const openLicence = licence ? () => setLicenceFor(entry) : undefined;
@@ -297,7 +300,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
               : null,
             variant.sizeNote ? { label: t("musicModels.detail.size", { defaultValue: "Download" }), value: variant.sizeNote } : null,
             variant.licence?.attribution
-              ? { label: t("musicModels.detail.attribution", { defaultValue: "Attribution" }), value: variant.licence.attribution }
+              ? { label: t("musicModels.detail.attribution", { defaultValue: "Attribution" }), value: <LicenceAttribution licence={variant.licence} onOpenExternalUrl={onOpenExternalUrl} /> }
               : null,
             (variant.requires ?? []).length > 0
               ? { label: t("musicModels.detail.requires", { defaultValue: "Also needs" }), value: (variant.requires ?? []).join(", ") }
@@ -331,12 +334,12 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
           </details>
         </div>
       ) : null;
-    // A sound row also needs the separate sounds pack, offered once the licence is accepted (or the weights exist).
+    // A row with a pack of its own also needs that pack, offered once the licence is accepted.
     const callouts =
-      variant.kind === "sound" && !needsLicence ? (
+      (variant.kind === "sound" || variant.pack === "acemusic") && !needsLicence ? (
         <>
           {downloadCallout}
-          <SoundPackNotice music={music} />
+          {variant.kind === "sound" ? <SoundPackNotice music={music} /> : <AceMusicPackNotice music={music} />}
         </>
       ) : (
         downloadCallout

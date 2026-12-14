@@ -26,7 +26,14 @@ export function LlamaCudaPanel({ backendOnline }: { backendOnline: boolean }) {
       ? t("llamaCuda.installedNoDevice", {
           defaultValue: "Installed, but it found no CUDA device. Check the NVIDIA driver (nvidia-smi).",
         })
-      : t("llamaCuda.notInstalled", {
+      : status.outdatedTag
+        ? t("llamaCuda.noticeOutdated", {
+            old: status.outdatedTag,
+            tag: status.tag,
+            defaultValue:
+              "Your CUDA build ({old}) is older than this version of the app needs ({tag}). Chat models run on the Vulkan build until you update it.",
+          })
+        : t("llamaCuda.notInstalled", {
           defaultValue: "Not installed. GGUF chat models run on the bundled Vulkan build, which also uses the GPU.",
         });
 
@@ -53,7 +60,9 @@ export function LlamaCudaPanel({ backendOnline }: { backendOnline: boolean }) {
           <button type="button" className="secondary-button" disabled={running} onClick={() => void install()}>
             {status.installed
               ? t("llamaCuda.reinstall", { defaultValue: "Reinstall" })
-              : t("llamaCuda.install", { defaultValue: "Install" })}
+              : status.outdatedTag
+                ? t("llamaCuda.noticeUpdate", { defaultValue: "Update CUDA build" })
+                : t("llamaCuda.install", { defaultValue: "Install" })}
           </button>
         ) : null}
       </div>

@@ -24,10 +24,31 @@ export interface InstallResult {
   ok: boolean;
   output: string;
   capabilities: Record<string, unknown>;
+  /** Set when the package installs as a background job (vLLM on Linux, into its own environment). */
+  job?: VllmJobState;
 }
 
+const INSTALL_JOB_POLL_MS = 1500;
+
 export async function installPipPackage(packageName: string): Promise<InstallResult> {
-  return await postJson<InstallResult>("/api/setup/install-package", { package: packageName }, 360000);
+  const started = await postJson<InstallResult>("/api/setup/install-package", { package: packageName }, 360000);
+  return started.job ? await waitForVllmInstall(started.job) : started;
+}
+
+/** Follow a running vLLM install to its end. A missed poll is not a failed install, so it is tried again. */
+async function waitForVllmInstall(job: VllmJobState): Promise<InstallResult> {
+  let current = job;
+  while (!current.done) {
+    await new Promise((resolve) => setTimeout(resolve, INSTALL_JOB_POLL_MS));
+    current = await getVllmInstallStatus().catch(() => current);
+  }
+  const output = current.attempts.map((attempt) => `[${attempt.package}]\n${attempt.output}`).join("\n\n");
+  const ok = current.phase === "done";
+  return {
+    ok,
+    output: ok ? `${output}\n\n${current.message}` : `${current.error ?? current.message}\n\n${output}`,
+    capabilities: await refreshCapabilities(),
+  };
 }
 
 export async function installSystemPackage(packageName: string): Promise<InstallResult> {
@@ -279,6 +300,37 @@ export async function startVllmWslInstall(): Promise<VllmWslJobState> {
 
 export async function getVllmWslInstallStatus(): Promise<VllmWslJobState> {
   return await fetchJson<VllmWslJobState>("/api/setup/install-vllm-wsl/status", 10000);
+}
+
+// ---------------------------------------------------------------------------
+// vLLM on native Linux: its own environment (``~/.chaosengine/vllm-venv``), same job shape as the WSL install
+// ---------------------------------------------------------------------------
+
+export type VllmJobState = VllmWslJobState;
+
+export interface VllmStatus {
+  supported: boolean;
+  reason: string | null;
+  installed: boolean;
+  version: string | null;
+  torchVersion: string | null;
+  pinnedVersion: string;
+  updateAvailable: boolean;
+  venvPath: string;
+  /** A vLLM an earlier version of the app put into the shared packages folder. */
+  sharedInstall: { version: string; path: string } | null;
+}
+
+export async function startVllmInstall(): Promise<VllmJobState> {
+  return await postJson<VllmJobState>("/api/setup/install-vllm", {}, 15000);
+}
+
+export async function getVllmInstallStatus(): Promise<VllmJobState> {
+  return await fetchJson<VllmJobState>("/api/setup/install-vllm/status", 10000);
+}
+
+export async function getVllmStatus(): Promise<VllmStatus> {
+  return await fetchJson<VllmStatus>("/api/setup/vllm-status", 10000);
 }
 
 // ---------------------------------------------------------------------------
@@ -690,6 +742,8 @@ export interface LlamaCudaStatus {
   cudaVersion: string | null;
   tag: string;
   installed: boolean;
+  /** An older CUDA build left from before an app update; it no longer runs until updated. */
+  outdatedTag?: string | null;
   installedCuda: string | null;
   path: string | null;
   /** True when GGUF models run on this build now (it lists a CUDA device). */

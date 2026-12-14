@@ -195,10 +195,12 @@ def start_download(
     # progress bar against what will actually land on disk.
     text_patterns = None if allow_patterns else text_repo_allow_patterns(repo)
     if text_patterns:
-        hub_files = _hub_repo_files(repo).get("files") or []
+        listing = _hub_repo_files(repo)
+        hub_files = listing.get("files") or []
         # Re-derive with the file list so spec-dec sidecars are included.
         text_patterns = text_repo_allow_patterns(repo, hub_files) or text_patterns
-        pinned_bytes = matched_size_bytes(hub_files, text_patterns)
+        # ``files`` is the top level only; a pin may name a file in a folder.
+        pinned_bytes = matched_size_bytes(listing.get("allFiles") or hub_files, text_patterns)
         if pinned_bytes > 0:
             total_gb = _bytes_to_gb(pinned_bytes)
     # A music or sound row fetches only its listed files, not the whole repo (the Stable Audio repo is

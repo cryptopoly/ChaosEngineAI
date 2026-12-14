@@ -24,6 +24,7 @@ import importlib.util
 import os
 from typing import Any
 
+from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 from backend_service.video_runtime.device import _windows_cuda_unavailable_message
 from backend_service.video_runtime.repos import (
     _bnb_nf4_transformer_class_for_repo,
@@ -82,6 +83,7 @@ def try_load_gguf_transformer(
             repo_id=gguf_repo,
             filename=gguf_file,
             local_files_only=True,
+            **hub_cache_kwargs(gguf_repo, gguf_file),
         )
         # ``from_single_file`` defaults the architecture config to the
         # transformer class's largest known variant. For Wan that is the
@@ -234,10 +236,10 @@ def swap_distill_transformers(
 
     try:
         high_local = hf_hub_download(
-            repo_id=repo, filename=high_file, local_files_only=False
+            repo_id=repo, filename=high_file, local_files_only=False, **hub_cache_kwargs(repo, high_file)
         )
         low_local = hf_hub_download(
-            repo_id=repo, filename=low_file, local_files_only=False
+            repo_id=repo, filename=low_file, local_files_only=False, **hub_cache_kwargs(repo, low_file)
         )
     except Exception as exc:  # noqa: BLE001 — non-fatal
         return (

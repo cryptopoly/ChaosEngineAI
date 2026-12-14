@@ -335,6 +335,8 @@ def _cancel_voice(job: Job) -> bool:
 
 def _readable(exc: Exception) -> str:
     detail = getattr(exc, "detail", None)  # HTTPException from the shared route code
+    if isinstance(detail, dict):  # the localized envelope (i18n.localized_detail)
+        detail = detail.get("localized") or detail.get("message")
     return str(detail if detail else exc) or type(exc).__name__
 
 

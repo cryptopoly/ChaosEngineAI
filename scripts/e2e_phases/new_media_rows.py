@@ -1,6 +1,6 @@
 """E2E checks for the image and video rows added on 2026-11-19 (FU-273): FLUX 3 Image Klein on diffusers (CUDA) and
 on stable-diffusion.cpp, Qwen-Image-2.1 Turbo on stable-diffusion.cpp, MOSS-Image SFT (vendored pipeline) and
-Kandinsky 6.0 Lite (video with sound).
+Kandinsky 6.0 Lite (video with sound). Ideogram 4.6 dev on stable-diffusion.cpp joined on 2026-12-14.
 
 Each check asserts the row is listed and routed to its engine, then, when the row's weights are on this machine,
 renders one small picture or clip through the app's own route. A row whose weights are absent, or whose engine is
@@ -17,6 +17,7 @@ IMAGE_ROWS = {
     # id: (engine, expected runtime marker in the response, needs NVIDIA)
     "black-forest-labs/flux-3-image-klein": (None, "Diffusers", True),
     "leejet/flux-3-image-klein-GGUF-q8": ("sdcpp", "stable-diffusion.cpp", False),
+    "leejet/Ideogram-4.6-dev-GGUF-q4km": ("sdcpp", "stable-diffusion.cpp", False),
     "unsloth/Qwen-Image-2.1-Turbo-GGUF-q4km": ("sdcpp", "stable-diffusion.cpp", False),
     "OpenMOSS-Team/MOSS-Image-SFT": (None, "Diffusers", True),
 }
@@ -83,6 +84,9 @@ def image_rows(h: Any) -> tuple[str, str, dict[str, Any]]:
                 continue
             if "sd.cpp" in text and ("binary" in text or "not staged" in text or "unavailable" in text):
                 skipped.append(f"{rid}: sd.cpp engine unavailable")
+                continue
+            if "needs stable-diffusion.cpp build" in text:
+                skipped.append(f"{rid}: this sd build is too old (run the update-sdcpp script)")
                 continue
             return "fail", f"{rid}: HTTP {code} {text[:240]}", {}
         artifact = (body.get("artifacts") or [{}])[0]

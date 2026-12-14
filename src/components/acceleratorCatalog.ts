@@ -139,7 +139,7 @@ export const ACCELERATOR_CATALOG: ReadonlyArray<AcceleratorMeta> = [
     label: "DFlash (CUDA)",
     shortLabel: "Speculative decoding",
     // FU-091: DFlash on CUDA is built into vLLM >=0.28 — the install
-    // button upgrades vLLM. The PyPI ``dflash`` package is not used
+    // button installs vLLM (on Linux into its own environment). The PyPI ``dflash`` package is not used
     // (its module name collides with our in-repo ``dflash`` registry).
     pipPackage: "vllm",
     capabilityField: "dflashCudaAvailable",
@@ -169,9 +169,8 @@ export const ACCELERATOR_CATALOG: ReadonlyArray<AcceleratorMeta> = [
     // app's vLLM is newer) and needs a per-model stats file.
     speedupClaim: "Real-time long Wan video; chat KV compression only on vLLM 0.18 or older",
     appliesTo: "Wan 2.1 1.3B (LongLive), long generations with a per-model stats file",
-    // Pulls vLLM (about 9 GB with CUDA torch, measured in the WSL venv) and needs triton, which has no Windows
-    // build: it installs on Linux or inside WSL2, not on native Windows (see ``_WINDOWS_UNSUPPORTED``).
-    sizeOnDiskLabel: "~9 GB (pulls vllm; Linux or WSL2 only)",
+    // Pulls torch, not vLLM, and needs triton, which has no Windows build: it installs on Linux or inside WSL2, not on native Windows (see ``_WINDOWS_UNSUPPORTED``).
+    sizeOnDiskLabel: "Several GB with PyTorch (Linux or WSL2 only)",
     installMode: "async",
     platformGate: "cuda",
     // The capability probe reads only the app's own Python, so an install inside WSL2 is not used either.

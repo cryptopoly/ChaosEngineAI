@@ -354,6 +354,100 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 # Models' default order), below every dated row.
                 "releaseDate": "2026-12",
             },
+            {
+                "id": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+                "licence": licences.APACHE_2_0,
+                "name": "Qwen4 35B A3B GGUF (GSQ-RCO IQ3_XXS)",
+                "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+                "link": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+                "paramsB": 57.0,
+                "activeParamsB": 3.8,
+                "sizeGb": 37.3,
+                # The last part of every size in this repo is the same n-gram table, stored once in ``ngram/``.
+                "ggufTable": "ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf",
+                "hostEmbeddingGb": 22.8,
+                "format": "GGUF",
+                "quantization": "IQ3_XXS",
+                "ggufFile": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+                "measuredGpuGb": 14.3,  # RTX 4090, native Linux, b13171, 8,192 context, f16 KV; the table stays in system RAM
+                "measuredGpuTokS": 152.0,
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "ISTA's mixed-precision build, where each tensor has its own precision: 15.5 GB of model, of which about 14 GB is on "
+                    "the card, and a 21.8 GB n-gram table (Q8_0) that stays on the disk and is read as needed. Its authors measured it "
+                    "level with the full-precision model on five benchmarks. Leaves room for a long context on a 24 GB card and suits a "
+                    "16 GB one. The MTP head for Speculative decoding is inside the file (152 to about 216 tokens/s on an RTX 4090). Needs llama.cpp b13099 or newer."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+                "releaseDate": "2026-12",
+            },
+            {
+                "id": "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed",
+                "licence": licences.APACHE_2_0,
+                "name": "Qwen4 35B A3B MLX 4-bit (MTPLX, 36 GB Macs)",
+                "repo": "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed",
+                "link": "https://huggingface.co/Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed",
+                "paramsB": 57.0,
+                "activeParamsB": 3.8,
+                "sizeGb": 35.7,
+                "estimatedMemoryGb": 26.0,
+                "format": "MLX",
+                "quantization": "4-bit",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "Runs only on MTPLX 3, which drafts with the model's own MTP head. About 24 GiB in memory; the n-gram table is read "
+                    "from the SSD. For M3 or newer Macs with 36 GB or more; M1 and M2 take the FP16 build. Not yet run here."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "mlx",
+                "releaseDate": "2026-12",
+            },
+            {
+                "id": "Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed",
+                "licence": licences.APACHE_2_0,
+                "name": "Qwen4 35B A3B MLX 4-bit (MTPLX, 48 GB Macs)",
+                "repo": "Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed",
+                "link": "https://huggingface.co/Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed",
+                "paramsB": 57.0,
+                "activeParamsB": 3.8,
+                "sizeGb": 38.3,
+                "estimatedMemoryGb": 29.0,
+                "format": "MLX",
+                "quantization": "4-bit",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "Runs only on MTPLX 3. Keeps the sensitive tensors at a higher precision than the 36 GB build: about 26 GiB in memory, "
+                    "for M3 or newer Macs with 48 GB or more. Not yet run here."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "mlx",
+                "releaseDate": "2026-12",
+            },
+            {
+                "id": "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed-FP16",
+                "licence": licences.APACHE_2_0,
+                "name": "Qwen4 35B A3B MLX 4-bit FP16 (MTPLX, M1 and M2)",
+                "repo": "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed-FP16",
+                "link": "https://huggingface.co/Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed-FP16",
+                "paramsB": 57.0,
+                "activeParamsB": 3.8,
+                "sizeGb": 35.7,
+                "estimatedMemoryGb": 26.0,
+                "format": "MLX",
+                "quantization": "4-bit",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "The maker's FP16 copy of the 36 GB build, for M1 and M2 Macs. Runs only on MTPLX 3. Not yet run here."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "mlx",
+                "releaseDate": "2026-12",
+            },
         ],
         "readme": [
             "Qwen4-35B-A3B is a sparse model: about 3B parameters are active per token, but the file is 56B because of a per-layer n-gram embedding table that llama.cpp keeps in system RAM.",
@@ -447,7 +541,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "4-bit",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
-                    "Qwen3.8-27B with its MTP head grafted in, for MTPLX (Apple Silicon, MTPLX 2.12 or newer)."
+                    "Qwen3.8-27B with its MTP head grafted in, for MTPLX (Apple Silicon, MTPLX 3 or newer)."
                 ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
@@ -703,6 +797,25 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "tensorfold",
+            },
+            {
+                "id": "Youssofal/Ternary-Bonsai-2-27B-MTPLX-Optimized-Speed",
+                "licence": licences.APACHE_2_0,
+                "name": "Ternary Bonsai 2 27B MLX (MTPLX)",
+                "repo": "Youssofal/Ternary-Bonsai-2-27B-MTPLX-Optimized-Speed",
+                "link": "https://huggingface.co/Youssofal/Ternary-Bonsai-2-27B-MTPLX-Optimized-Speed",
+                "paramsB": 27.0,
+                "sizeGb": 8.8,
+                "format": "MLX",
+                "quantization": "2-bit (ternary)",
+                "capabilities": ["reasoning", "coding", "tool-use"],
+                "note": (
+                    "The same rotated 2-bit weights with the MTP head kept, for MTPLX 3 only. 8.8 GB, for Macs with 16 GB or more. Not yet run here."
+                ),
+                "contextWindow": "262K",
+                "launchMode": "direct",
+                "backend": "mlx",
+                "releaseDate": "2026-12",
             },
             {
                 "id": "lmstudio-community/Bonsai-27B-GGUF",
@@ -1536,19 +1649,65 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "id": "minicpm-5",
         "name": "MiniCPM 5",
         "provider": "OpenBMB",
-        "headline": "2.5B edge model with 128K context — Apache 2.0.",
-        "summary": "Sep 2026 MiniCPM5-2B: 2.5B dense on the llama architecture, 128K context, official MLX and GGUF builds.",
+        "headline": "2.5B dense and 15B mixture-of-experts models for small machines. Apache 2.0.",
+        "summary": "MiniCPM5-15B-A2.5B (Nov 2026): 15B with 2.5B active and a 512K context in 9 GB. MiniCPM5-2B (Sep 2026): 2.5B dense, 128K context.",
         "description": (
+            "MiniCPM5-15B-A2.5B is a mixture of experts with 2.5B of its 15B parameters active per token, a 524,288-token "
+            "context, thinking that can be turned off, and tool calls. OpenBMB recommends temperature 1.0 and top-p 0.95 "
+            "with thinking, 0.7, 0.80 and top-k 20 without. "
             "MiniCPM5-2B is OpenBMB's September 2026 edge model: a 2.5B dense LlamaForCausalLM "
             "with 128K context. OpenBMB publishes official MLX and GGUF builds. Apache 2.0."
         ),
-        "updatedLabel": "Released Sep 2026",
+        "updatedLabel": "Updated Nov 2026",
         "popularityLabel": "New release",
         "likesLabel": "OpenBMB official",
         "badges": ["On-device", "Long context", "Apache 2.0"],
         "capabilities": ["reasoning", "coding"],
         "defaultVariantId": "openbmb/MiniCPM5-2B-MLX",
         "variants": [
+            {
+                "id": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+                "licence": licences.APACHE_2_0,
+                "name": "MiniCPM5 15B A2.5B GGUF",
+                "repo": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+                "link": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF",
+                "paramsB": 15.0,
+                "activeParamsB": 2.5,
+                "sizeGb": 9.1,
+                "format": "GGUF",
+                "quantization": "Q4_K_M",
+                "ggufFile": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+                "measuredGpuGb": 9.4,  # RTX 4090, native Linux, b13171, 8,192 context, f16 KV, no drafter
+                "measuredGpuTokS": 282.0,
+                "capabilities": ["reasoning", "coding", "agents", "tool-use"],
+                "note": (
+                    "Official Q4_K_M, 9.1 GB. Needs llama.cpp b12847 or newer."
+                ),
+                "contextWindow": "512K",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+                "releaseDate": "2026-11",
+            },
+            {
+                "id": "openbmb/MiniCPM5-15B-A2.5B-MLX",
+                "licence": licences.APACHE_2_0,
+                "name": "MiniCPM5 15B A2.5B MLX 4-bit",
+                "repo": "openbmb/MiniCPM5-15B-A2.5B-MLX",
+                "link": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX",
+                "paramsB": 15.0,
+                "activeParamsB": 2.5,
+                "sizeGb": 9.2,
+                "format": "MLX",
+                "quantization": "4-bit",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use"],
+                "note": (
+                    "Official MLX 4-bit, 9.2 GB, loaded through mlx-vlm. Not yet run here."
+                ),
+                "contextWindow": "512K",
+                "launchMode": "direct",
+                "backend": "mlx",
+                "releaseDate": "2026-11",
+            },
             {
                 "id": "openbmb/MiniCPM5-2B-MLX",
                 "licence": licences.APACHE_2_0,
@@ -1603,6 +1762,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             },
         ],
         "readme": [
+            "MiniCPM5-15B-A2.5B is a 15B mixture of experts with 2.5B active and a 512K context; its 4-bit builds are about 9 GB.",
             "MiniCPM5-2B is a 2.5B dense edge model with 128K context.",
             "Official MLX 4-bit (1.4 GB) and GGUF Q4_K_M (1.6 GB) builds run on any laptop.",
         ],
@@ -1727,21 +1887,66 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "name": "Flint",
         "provider": "Recursive",
         "headline": "Coding-agent MoE: 39.8B total, 2.5B active, 256K context, Apache 2.0.",
-        "summary": "Oct 2026 Flint: reasoning and tool use for investigating repos, fixing bugs and writing tests.",
+        "summary": "Flint 1.1 (Dec 2026) and the October release: reasoning and tool use for investigating repos, fixing bugs and writing tests.",
         "description": (
             "Flint is Recursive's October 2026 open-weight mixture-of-experts model for coding agents: 49 layers "
             "(2 dense, 47 MoE with 256 experts and 6 routed per token), 35 sliding-window and 14 full-attention "
             "layers, 262,144-token context. Recursive reports 54.9% on Terminal-Bench 2.1 and 74.2% on "
-            "SWE-bench Verified (vendor-run). Recommended sampling: temperature 1.0, top-p 0.95, top-k 20; "
+            "SWE-bench Verified for it, and 64.5% and 76.6% for Flint 1.1, the December update with far fewer "
+            "tool-call mistakes (all vendor-run). Recommended sampling: temperature 1.0, top-p 0.95, top-k 20; "
             "give hard problems at least 32K output tokens. Apache 2.0."
         ),
-        "updatedLabel": "Released Oct 2026",
+        "updatedLabel": "Updated Dec 2026",
         "popularityLabel": "New release",
         "likesLabel": "Recursive official",
         "badges": ["Coding", "Agents", "Reasoning", "Tool use", "Apache 2.0"],
         "capabilities": ["coding", "agents", "reasoning", "tool-use"],
-        "defaultVariantId": "RecursiveSI/flint-int4-gguf",
+        "defaultVariantId": "ggml-org/Flint-v1.1-GGUF",
         "variants": [
+            {
+                "id": "ggml-org/Flint-v1.1-GGUF",
+                "licence": licences.APACHE_2_0,
+                "name": "Flint 1.1 GGUF Q4_K_M",
+                "repo": "ggml-org/Flint-v1.1-GGUF",
+                "link": "https://huggingface.co/ggml-org/Flint-v1.1-GGUF",
+                "paramsB": 39.8,
+                "activeParamsB": 2.5,
+                "sizeGb": 23.4,
+                "format": "GGUF",
+                "quantization": "Q4_K_M",
+                "ggufFile": "Flint-v1.1-Q4_K_M.gguf",
+                "measuredGpuGb": 22.4,  # RTX 4090, native Linux, b13171, 8,192 context, f16 KV
+                "measuredGpuTokS": 169.0,
+                "capabilities": ["coding", "agents", "reasoning", "tool-use"],
+                "note": (
+                    "The December update of Flint, text only. 23.4 GB: on a 24 GB card part of the experts stays in system RAM. "
+                    "It always thinks before it answers, also with Thinking off."
+                ),
+                "contextWindow": "256K",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+                "releaseDate": "2026-12",
+            },
+            {
+                "id": "lmstudio-community/flint-v1.1-MLX-4bit",
+                "licence": licences.APACHE_2_0,
+                "name": "Flint 1.1 MLX 4-bit",
+                "repo": "lmstudio-community/flint-v1.1-MLX-4bit",
+                "link": "https://huggingface.co/lmstudio-community/flint-v1.1-MLX-4bit",
+                "paramsB": 39.8,
+                "activeParamsB": 2.5,
+                "sizeGb": 22.4,
+                "format": "MLX",
+                "quantization": "4-bit",
+                "capabilities": ["coding", "agents", "reasoning", "tool-use"],
+                "note": (
+                    "Flint 1.1 for Apple silicon through mlx-vlm; 36 GB of memory or more. Not yet run here."
+                ),
+                "contextWindow": "256K",
+                "launchMode": "direct",
+                "backend": "mlx",
+                "releaseDate": "2026-12",
+            },
             {
                 "id": "RecursiveSI/flint-int4-gguf",
                 "licence": licences.APACHE_2_0,
@@ -1788,7 +1993,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "readme": [
             "Flint is Recursive's coding-agent model: 39.8B total, about 2.5B active per token, Apache 2.0.",
             "These rows run through llama.cpp (b11810 or newer). Reasoning arrives on the separate reasoning channel; keep it in the history.",
-            "No MLX row: Recursive's official MLX INT4 (22.6 GB) stores its embeddings in a layout only their rec engine reads, and mlx-vlm 0.7.10 loads only BF16 Flint (80 GB). Stock mlx-lm lacks the architecture (ml-explore/mlx-lm#1998 is open).",
+            "On a Mac the MLX 4-bit build of Flint 1.1 loads through mlx-vlm. Recursive's own MLX INT4 of the October release (22.6 GB) is not listed: it stores its embeddings in a layout of its own.",
             "The BF16 checkpoint (80 GB) needs Recursive's SGLang kit and one H200 or B300 class GPU; it is not listed.",
             "Benchmark scores in the model card are vendor-run.",
         ],
@@ -3166,26 +3371,49 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "id": "nanbeige-4-3",
         "name": "Nanbeige 4.3",
         "provider": "Nanbeige",
-        "headline": "Dense 33B with a 512K context, thinking and tool calls.",
-        "summary": "Nanbeige4.3-33B: a dense Llama-architecture 33B with a 512K context. The bf16 release runs on MLX; Nanbeige's INT4 release runs on TensorFold on M5 Macs.",
+        "headline": "Dense 3B and 33B with a 512K context, thinking and tool calls.",
+        "summary": "Nanbeige4.3-3B (Dec 2026) runs on any machine in 2.8 GB. Nanbeige4.3-33B: a dense Llama-architecture 33B with a 512K context. The bf16 release runs on MLX; Nanbeige's INT4 release runs on TensorFold on M5 Macs.",
         "description": (
             "Nanbeige4.3-33B is a dense 33B model on the Llama architecture with a 512K context and thinking "
             "and tool calls in its chat template. Apache 2.0. The bf16 release loads on standard MLX; "
             "TensorFold 1.x serves it and Nanbeige's own INT4 release with exact drafts from Nanbeige4.1-3B, "
             "but only on M5 or later Macs."
         ),
-        "updatedLabel": "Tracked via TensorFold",
-        "popularityLabel": "Workstation class",
+        "updatedLabel": "Updated Dec 2026",
+        "popularityLabel": "New release",
         "likesLabel": "Nanbeige official",
         "badges": ["Reasoning", "Long context", "Tool use"],
         "capabilities": ["reasoning", "coding", "tool-use"],
-        "defaultVariantId": "Nanbeige/Nanbeige4.3-33B-INT4",
+        "defaultVariantId": "Nanbeige/Nanbeige4.3-3B-GGUF",
         "readme": [
+            "Nanbeige4.3-3B is the small one: a 2.8 GB official Q4_K_M with the same 512K context, thinking and tool calls. Nanbeige recommends temperature 0.6 and top-p 0.95.",
             "Nanbeige4.3-33B is a dense 33B Llama-architecture model with a 512K context, thinking and tool calls.",
             "The bf16 release (about 66 GB) runs on standard MLX on any Mac with the memory for it. TensorFold serves it, and Nanbeige's INT4 release (about 23 GB), only on M5 or later Macs, drafting with Nanbeige4.1-3B (an extra 7.9 GB download on first load).",
             "Apache 2.0.",
         ],
         "variants": [
+            {
+                "id": "Nanbeige/Nanbeige4.3-3B-GGUF",
+                "licence": licences.APACHE_2_0,
+                "name": "Nanbeige4.3 3B GGUF",
+                "repo": "Nanbeige/Nanbeige4.3-3B-GGUF",
+                "link": "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF",
+                "paramsB": 3.0,
+                "sizeGb": 2.8,
+                "format": "GGUF",
+                "quantization": "Q4_K_M",
+                "ggufFile": "Nanbeige4.3-3B-Q4_K_M.gguf",
+                "measuredGpuGb": 4.2,  # RTX 4090, native Linux, b13171, 8,192 context, f16 KV, no drafter
+                "measuredGpuTokS": 154.0,
+                "capabilities": ["reasoning", "coding", "tool-use"],
+                "note": (
+                    "Official Q4_K_M, 2.8 GB, trained for this precision. Runs on a small card or on the CPU."
+                ),
+                "contextWindow": "512K",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+                "releaseDate": "2026-12",
+            },
             {
                 "id": "Nanbeige/Nanbeige4.3-33B-INT4",
                 "licence": licences.APACHE_2_0,
@@ -3594,6 +3822,47 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "launchMode": "direct",
                 "backend": "llama.cpp",
                 "releaseDate": "2026-11",
+            },
+            {
+                "id": "mlx-community/Inkling-2-Mini-4bit",
+                "licence": licences.APACHE_2_0,
+                "name": "Inkling 2 Mini MLX 4-bit",
+                "repo": "mlx-community/Inkling-2-Mini-4bit",
+                "link": "https://huggingface.co/mlx-community/Inkling-2-Mini-4bit",
+                "paramsB": 26.4,
+                "activeParamsB": 3.4,
+                "sizeGb": 17.3,
+                "format": "MLX",
+                "quantization": "4-bit",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "Text and images on Apple silicon through mlx-vlm 0.8.4 or newer; 32 GB of memory or more. Not yet run here."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "mlx",
+                "releaseDate": "2026-11",
+            },
+            {
+                "id": "Youssofal/Inkling-2-Mini-MTPLX-Bare-Speed",
+                "licence": licences.APACHE_2_0,
+                "name": "Inkling 2 Mini MLX 4-bit (MTPLX)",
+                "repo": "Youssofal/Inkling-2-Mini-MTPLX-Bare-Speed",
+                "link": "https://huggingface.co/Youssofal/Inkling-2-Mini-MTPLX-Bare-Speed",
+                "paramsB": 26.4,
+                "activeParamsB": 3.4,
+                "sizeGb": 16.0,
+                "format": "MLX",
+                "quantization": "4-bit",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "Runs only on MTPLX 3, which adds a DFlash 2 draft model on Macs with 32 GB or more (downloaded on the first start). "
+                    "For Macs with 24 GB or more. Not yet run here."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "mlx",
+                "releaseDate": "2026-12",
             },
         ],
     },

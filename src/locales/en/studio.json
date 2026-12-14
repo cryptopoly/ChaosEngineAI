@@ -820,7 +820,9 @@
         "whisper-base": "The smallest: quick on any machine and can translate into English, but the least accurate.",
         "granite-speech-5_0-2b": "Six languages, English first; can find the language itself.",
         "nemotron-3_5-transcribe-30b": "The largest, 40 languages; for a GPU with about 80 GB of memory.",
-        "fluid-speech-pro": "Parakeet TDT v3 further trained by FluidVoice: very fast, 25 European languages, finds the language itself."
+        "fluid-speech-pro": "Parakeet TDT v3 further trained by FluidVoice: very fast, 25 European languages, finds the language itself.",
+        "cohere-transcribe-2_0": "14 languages, very accurate and quick; uses the Language setting or finds it, and times each word on its own.",
+        "cohere-transcribe-2_0-nano": "The small Cohere model: under 1 GB, 14 languages, very quick, and times each word on its own."
       },
       "sttFit": "Fits · {gb} GB GPU memory",
       "sttFitAbout": "Fits · about {gb} GB GPU memory (estimate)",
@@ -1712,7 +1714,8 @@
       "licence": "Licence not accepted yet",
       "textEncoder": "Text encoder missing",
       "soundsPack": "Sounds pack not installed",
-      "musicPack": "Music pack not installed"
+      "musicPack": "Music pack not installed",
+      "aceMusicPack": "ACE Music pack not installed"
     },
     "studioMode": {
       "label": "Music or sound effects",
@@ -1766,7 +1769,8 @@
       "cancelled": "Copy cancelled. Finished files are kept, so copying again continues from there.",
       "done": "Done, loading…"
     },
-    "modelPicker": "Music model"
+    "modelPicker": "Music model",
+    "aceMusicPackMissing": "The ACE Music pack is not installed yet. Install it from Music and Audio Models (about {size} GB)."
   },
   "audioPlayer": {
     "timeOf": "{current} of {total}"
@@ -2929,6 +2933,13 @@
         "body": "Sound effects run in a small pack of their own. About {size} GB, installed once.",
         "install": "Install the sounds pack"
       }
+    },
+    "aceMusic": {
+      "pack": {
+        "title": "Install the ACE Music pack",
+        "failedTitle": "The ACE Music pack could not be installed.",
+        "body": "ACE Music runs in a pack of its own. About {size} GB, installed once."
+      }
     }
   },
   "videoTools": {
@@ -3540,5 +3551,28 @@
       "saving": "Saving…",
       "hint": "A copy of this film to try another cut. It uses the same files, so it takes no extra space."
     }
+  },
+  "imageUpscale": {
+    "action": "Upscale…",
+    "actionFile": "Upscale an image…",
+    "title": "Upscale an image",
+    "intro": "Makes a larger, sharper copy and saves it to the Gallery. The original stays as it is.",
+    "source": "Image",
+    "size": "Size",
+    "tooLarge": "{width} x {height} is too large. The limit is {limit} megapixels and {side} pixels a side. Pick a smaller size or image.",
+    "result": "The result will be {width} x {height} pixels.",
+    "needsModel": "Upscaling uses {name}, a separate model. It downloads once ({size} GB).",
+    "pause": "Pause",
+    "resume": "Resume download",
+    "download": "Download",
+    "close": "Close",
+    "start": "Upscale",
+    "running": "Upscaling image",
+    "phaseTiles": "Upscaling tile by tile",
+    "cancelled": "Upscale cancelled",
+    "failed": "Upscale failed",
+    "cancelledBody": "You cancelled this upscale. No image was saved.",
+    "cancel": "Cancel upscale",
+    "madeFrom": "{scale}x of {width} x {height}"
   }
 }

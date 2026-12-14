@@ -1,9 +1,10 @@
-"""vLLM inference engine for ChaosEngineAI.
+"""In-process vLLM engine: ``vllm.LLM`` inside the backend.
 
-Wraps ``vllm.LLM`` to provide GPU-accelerated inference with support for
-cache compression strategies that integrate via vLLM (e.g. TriAttention).
-
-Install: ``pip install chaosengine-ai[vllm]``
+Setup no longer installs vLLM here: on Linux it has its own environment and
+runs as a server (``inference/vllm_venv_engine.py``), on Windows in WSL. This
+engine serves what is left: a vLLM already in the backend's own Python (an
+older shared-folder install, or a source environment) while vLLM's own
+environment is not installed, and TriAttention, which patches vLLM in-process.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from backend_service.inference import (
     LoadedModelInfo,
 )
 from backend_service.model_resolution import resolve_dflash_target_ref
+from backend_service.vllm_venv import shared_install
 
 
 def _vllm_importable() -> bool:
@@ -212,7 +214,7 @@ class VLLMEngine(BaseInferenceEngine):
             from vllm import LLM  # type: ignore[import-untyped]
         except ImportError as exc:
             raise RuntimeError(
-                "vLLM is not installed. Install with: pip install chaosengine-ai[vllm]"
+                "vLLM is not installed. Install it under Settings > Accelerators."
             ) from exc
 
         # Apply cache strategy patches (e.g. TriAttention monkeypatches)
@@ -299,6 +301,11 @@ class VLLMEngine(BaseInferenceEngine):
         version = _vllm_version() or "unknown"
         if runtime_note is None:
             runtime_note = f"Model loaded via vLLM {version}."
+        if shared_install() is not None:
+            env_notes.append(
+                "This vLLM is an older install in the shared packages folder, where it can replace the GPU runtime's "
+                "torch. Install vLLM again under Settings > Accelerators to move it to its own environment."
+            )
         if env_notes:
             runtime_note += " " + " ".join(env_notes)
         if speculative_decoding and draft_model:

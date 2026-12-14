@@ -782,7 +782,8 @@
     "open": "열기",
     "reveal": "표시",
     "delete": "삭제",
-    "more": "더 보기"
+    "more": "더 보기",
+    "upscaledFrom": null
   },
   "benchmarkScatter": {
     "emptyState": "산점도를 채우려면 벤치마크를 실행하세요.",
@@ -1383,6 +1384,18 @@
     "installedSummary": "vLLM {version}이(가) {distro}의 ~/.chaosengine/vllm-venv에 설치되어 있습니다. 데스크톱 앱은 이 venv를 통해 vLLM 모델을 로드할 수 있습니다.",
     "readySummary": "WSL2({distro})와 CUDA 패스스루가 준비되었습니다. ~/.chaosengine/vllm-venv의 격리된 venv에 vLLM을 설치하세요(다운로드 약 9 GB, 10-15분 소요)."
   },
+  "vllmPanel": {
+    "installing": null,
+    "update": null,
+    "reinstall": null,
+    "install": null,
+    "title": null,
+    "description": null,
+    "installed": null,
+    "notInstalled": null,
+    "sharedUnused": null,
+    "sharedInUse": null
+  },
   "acceleratorsBoostPack": {
     "installFailed": "설치 명령이 0이 아닌 종료 코드로 끝났습니다.",
     "title": "부스트 팩",
@@ -1511,6 +1524,8 @@
     "noticeHide": "숨기기",
     "noticeInstall": "CUDA 버전 설치",
     "noticeInstalling": "CUDA 버전을 설치하는 중...",
+    "noticeOutdated": null,
+    "noticeUpdate": null,
     "reinstall": "다시 설치",
     "title": "채팅 모델용 CUDA 버전 (NVIDIA)"
   },

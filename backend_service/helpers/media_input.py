@@ -16,7 +16,7 @@ class InputImageError(ValueError):
     """A readable message for the user or agent."""
 
 
-def resolve_input_image(raw: str) -> Path:
+def resolve_input_image(raw: str, *, max_bytes: int | None = None) -> Path:
     """The real path of an input image, or ``InputImageError`` saying what is wrong."""
     text = str(raw or "").strip()
     if not text:
@@ -38,8 +38,9 @@ def resolve_input_image(raw: str) -> Path:
     size = path.stat().st_size
     if size == 0:
         raise InputImageError(f"Input image is empty: {path.name}")
-    if size > MAX_INPUT_IMAGE_BYTES:
-        raise InputImageError(f"Input image is larger than {MAX_INPUT_IMAGE_BYTES // (1024 * 1024)} MB: {path.name}")
+    limit = max_bytes or MAX_INPUT_IMAGE_BYTES
+    if size > limit:
+        raise InputImageError(f"Input image is larger than {limit // (1024 * 1024)} MB: {path.name}")
     return path
 
 
@@ -58,7 +59,7 @@ def reference_image_limit(variant: dict | None) -> int:
     """How many reference images a catalogue variant takes on its own engine: 0 when none.
 
     mflux models list it per family; on stable-diffusion.cpp only the rows in its reference table take them
-    (FLUX 3 Klein, B1309). Every other engine would drop the picture silently, so it is 0 there.
+    (FLUX 3 Klein, B1309; Ideogram 4.6 dev). Every other engine would drop the picture silently, so it is 0 there.
     """
     if not variant:
         return 0
@@ -83,7 +84,7 @@ def checked_reference_images(raw_paths: list[str] | None, variant: dict) -> list
     limit = reference_image_limit(variant)
     if limit == 0:
         raise InputImageError(
-            f"{name} cannot take a reference image. Use FLUX 3 Klein · sd.cpp Q8_0 (NVIDIA), or FLUX.1, "
+            f"{name} cannot take a reference image. Use Ideogram 4.6 dev or FLUX 3 Klein on stable-diffusion.cpp, or FLUX.1, "
             "FLUX.2 Klein, Qwen Image 2.1 or FLUX 3 Klein on the mflux (MLX) engine."
         )
     if len(raw_paths) > limit:

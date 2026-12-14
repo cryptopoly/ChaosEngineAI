@@ -18,13 +18,14 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.catalog import IMAGE_MODEL_FAMILIES
+from backend_service.catalog.image_upscale_models import upscale_variant
 from backend_service.helpers.discovery import _candidate_model_dirs
 from backend_service.helpers.huggingface import _hf_repo_snapshot_dir
 from backend_service.image_runtime import validate_local_diffusers_snapshot
 
 
 def _is_image_repo(repo_id: str) -> bool:
-    return any(
+    return upscale_variant(repo_id) is not None or any(
         str(variant.get("repo") or "") == repo_id
         for family in IMAGE_MODEL_FAMILIES
         for variant in family["variants"]
@@ -52,9 +53,10 @@ def _pinned_download_files(repo_id: str) -> list[str]:
     """Files a variant pins with ``downloadFiles`` when its repo holds several models.
 
     Iris-3B keeps the Turbo, base, depth and upscaler checkpoints in one 42 GB
-    repo; the Turbo variant needs only its own folder.
+    repo; the Turbo variant needs only its own folder. The image upscaler pins its two files the same way.
     """
-    files: list[str] = []
+    upscaler = upscale_variant(repo_id)
+    files: list[str] = list(upscaler["downloadFiles"]) if upscaler else []
     for family in IMAGE_MODEL_FAMILIES:
         for variant in family["variants"]:
             if str(variant.get("repo") or "") == repo_id:

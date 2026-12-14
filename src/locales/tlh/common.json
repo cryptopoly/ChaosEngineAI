@@ -782,7 +782,8 @@
     "open": "yIpoSmoH",
     "reveal": "yIcha'",
     "delete": "yIQaw'",
-    "more": "latlh"
+    "more": "latlh",
+    "upscaledFrom": null
   },
   "benchmarkScatter": {
     "emptyState": "mIllogh tebmeH waH yIchu'.",
@@ -1383,6 +1384,18 @@
     "installedSummary": "{distro}Daq ~/.chaosengine/vllm-venv Daq vLLM {version} jomlu'ta'. venvvam lo'taHvIS vLLM yab chu'laH app.",
     "readySummary": "WSL2 ({distro}) + CUDA ghuH. ~/.chaosengine/vllm-venv venv pImDaq vLLM yIjom (~9 GB lI', ~10-15 tup)."
   },
+  "vllmPanel": {
+    "installing": null,
+    "update": null,
+    "reinstall": null,
+    "install": null,
+    "title": null,
+    "description": null,
+    "installed": null,
+    "notInstalled": null,
+    "sharedUnused": null,
+    "sharedInUse": null
+  },
   "acceleratorsBoostPack": {
     "installFailed": "luj jom ra'.",
     "title": "nommoHwI' jo",
@@ -1511,6 +1524,8 @@
     "noticeHide": null,
     "noticeInstall": null,
     "noticeInstalling": null,
+    "noticeOutdated": null,
+    "noticeUpdate": null,
     "reinstall": "yIjomqa'",
     "title": null
   },

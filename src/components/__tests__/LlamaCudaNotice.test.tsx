@@ -49,6 +49,13 @@ describe("LlamaCudaNotice (D0212)", () => {
     expect(html).toContain("Hide");
   });
 
+  it("calls it an update when an older CUDA build is there from before an app update", () => {
+    const html = render({ status: status({ outdatedTag: "b13099", tag: "b13171" }) });
+    expect(html).toContain("Update CUDA build");
+    expect(html).toContain("Your CUDA build (b13099) is older than this version of the app needs (b13171)");
+    expect(html).not.toContain("Install CUDA build");
+  });
+
   it("says nothing when the CUDA build is in use, cannot install, is switched off or there is no NVIDIA driver", () => {
     expect(render({ status: status({ state: "in-use", installed: true, inUse: true }) })).toBe("");
     expect(render({ status: status({ state: "driver-too-old", canInstall: false, driverTooOld: true }) })).toBe("");

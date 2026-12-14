@@ -30,14 +30,16 @@ class ModelInUse(RuntimeError):
 # ---------------------------------------------------------------------------
 
 def repo_cache_dir(repo: str) -> Path:
-    """The repo's folder in the Hugging Face cache, checked: a valid repo id, resolved, directly in the cache root."""
-    from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root, _hf_repo_cache_dir  # noqa: PLC0415
+    """The repo's folder, checked: a valid repo id, resolved, directly in the cache root or a library folder."""
+    from backend_service.helpers.hf_cache_paths import (  # noqa: PLC0415
+        _hf_hub_cache_root, _hf_repo_cache_dir, extra_hub_roots,
+    )
 
     if not _REPO.match(repo or "") or ".." in repo:
         raise ValueError(f"Invalid repo id {repo!r}.")
-    root = _hf_hub_cache_root().resolve()
+    roots = {root.resolve() for root in [_hf_hub_cache_root(), *extra_hub_roots()]}
     folder = _hf_repo_cache_dir(repo).resolve()
-    if folder.parent != root or not folder.name.startswith("models--"):
+    if folder.parent not in roots or not folder.name.startswith("models--"):
         raise ValueError(f"{repo} does not resolve to a folder in the Hugging Face cache.")
     return folder
 

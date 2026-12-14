@@ -524,6 +524,8 @@
       "less": "puS",
       "memoryLoaded": "chu'lu'taH {model}: {gb} GB chIm 'e' noHlu'.",
       "memoryFree": "{gb} GB chIm 'e' noHlu'.",
+      "memoryLoadedGpu": null,
+      "memoryFreeGpu": null,
       "approveThisLabel": "{kind}vam neH yIlaj: {prompt}",
       "perShot": null,
       "shotNumber": null,

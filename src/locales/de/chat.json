@@ -524,6 +524,8 @@
       "less": "weniger",
       "memoryLoaded": "{model} bleibt geladen: etwa {gb} GB frei.",
       "memoryFree": "Etwa {gb} GB frei.",
+      "memoryLoadedGpu": null,
+      "memoryFreeGpu": null,
       "approveThisLabel": "Nur diesen {kind} genehmigen: {prompt}",
       "perShot": "Zeit pro Shot",
       "shotNumber": "Shot {n}",

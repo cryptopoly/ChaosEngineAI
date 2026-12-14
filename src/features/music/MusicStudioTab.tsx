@@ -17,6 +17,7 @@ import { useBusyAdvice } from "../../hooks/useBusyAdvice";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import type { MusicResult } from "../../types";
 import { useSendToStoryboard } from "../storyboard/useSendToStoryboard";
+import { ACE_MUSIC_PACK_GB, ACE_MUSIC_PACK_GB_CUDA, runtimeFor } from "./aceMusic";
 import { findNamedArtist } from "./artistNames";
 import {
   CAPTION_MAX,
@@ -61,11 +62,13 @@ export interface MusicStudioTabProps {
   music: UseMusicState;
   backendOnline: boolean;
   onTabChange: (request: TabRequest) => void;
+  /** Opens the attribution link of a model whose licence asks for one. */
+  onOpenExternalUrl?: (url: string) => void;
 }
 
 const MODES: MusicMode[] = ["song", "instrumental"];
 
-export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudioTabProps) {
+export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExternalUrl }: MusicStudioTabProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const { studio, runtime, selectedVariant } = music;
@@ -74,7 +77,8 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
   const issues = validateForm(form);
   const artist = findNamedArtist(form.caption);
   const queued = isQueued(progress);
-  const installed = Boolean(runtime?.installed);
+  const modelRuntime = runtimeFor(runtime, selectedVariant);
+  const installed = Boolean(modelRuntime?.installed);
   const ready = musicReady(music);
   const canMake = ready && issues.length === 0 && !running;
   const strip = stripFromEstimate(estimate, progress?.queue ?? null, running);
@@ -102,7 +106,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
   }
 
   const soundsMode = (music.soundVariant ? music.studioMode : "music") === "sounds";
-  const header = <MusicStudioHeader music={music} fit={soundsMode ? music.sounds.estimate?.fit : estimate?.fit} />;
+  const header = <MusicStudioHeader music={music} fit={soundsMode ? music.sounds.estimate?.fit : estimate?.fit} onOpenExternalUrl={onOpenExternalUrl} />;
   // Models and Library sit beside the page title, as on the other Studios.
   const headerActions = (
     <PageHeaderActions>
@@ -144,10 +148,15 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
   // Not ready: one sentence and one button (nothing to fill in yet).
   if (!ready) {
     let message: string;
-    if (!music.catalogLoaded || !runtime) message = t("musicStudio.loading", { defaultValue: "Loading the music models…" });
-    else if (runtime.unavailableReason) message = unsupportedText(tf, runtime.unavailableReason, runtime.unavailableCode);
+    if (!music.catalogLoaded || !runtime || !modelRuntime) message = t("musicStudio.loading", { defaultValue: "Loading the music models…" });
+    else if (modelRuntime.unavailableReason) message = unsupportedText(tf, modelRuntime.unavailableReason, modelRuntime.unavailableCode);
     else if (!installed) {
-      message = runtime.lane === "cuda"
+      message = selectedVariant?.pack === "acemusic"
+        ? t("musicStudio.aceMusicPackMissing", {
+            defaultValue: "The ACE Music pack is not installed yet. Install it from Music and Audio Models (about {size} GB).",
+            size: modelRuntime.lane === "cuda" ? ACE_MUSIC_PACK_GB_CUDA : ACE_MUSIC_PACK_GB,
+          })
+        : runtime.lane === "cuda"
         ? t("musicStudio.packMissingCuda", {
             defaultValue: "The music pack is not installed yet. Install it from Music and Audio Models (about {size} GB, with the NVIDIA build of PyTorch).",
             size: musicPackGb("cuda"),
@@ -167,7 +176,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange }: MusicStudi
             inputs={
               <div className="empty-state music-studio__empty">
                 <p className="muted-text">{message}</p>
-                {size && installed && !runtime?.unavailableReason ? (
+                {size && installed && !modelRuntime?.unavailableReason ? (
                   <p className="muted-text">
                     {t("musicStudio.noModelSize", { defaultValue: "{name} is about {size} GB.", name: selectedVariant.name, size: size.toFixed(1) })}
                   </p>

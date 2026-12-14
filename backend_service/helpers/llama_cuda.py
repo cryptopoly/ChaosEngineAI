@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Callable
 
 # Must match LLAMA_CPP_TAG in scripts/stage-runtime.mjs (a test checks).
-LLAMA_CPP_TAG = "b13099"
+LLAMA_CPP_TAG = "b13171"
 
 INSTALL_ROOT = Path.home() / ".chaosengine" / "bin" / "llama-cuda"
 _MARKER = "installed.json"
@@ -150,11 +150,11 @@ def asset_names(arch: str, cuda: str, tag: str = LLAMA_CPP_TAG, os_name: str | N
 # sha256 of the Windows archives of the pinned tag, from the release's published digests.
 # Other tags are looked up from the release at install time (see ``release_digests``).
 _PINNED_SHA256: dict[str, str] = {
-    "llama-b13099-bin-win-cuda-12.4-x64.zip": "9580fadfb9e5c145d7b0e4778580c54e9a94037882f2f3cc3abc031208dd480a",
+    "llama-b13171-bin-win-cuda-12.4-x64.zip": "eeb76673d161f9711eccc069628d922ed2e21447f9204908a8b51c48bf07207b",
     "cudart-llama-bin-win-cuda-12.4-x64.zip": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
-    "llama-b13099-bin-win-cuda-13.5-x64.zip": "0b6a465f1c470607268a5dea7fdd614cf606b331af89c39e5b9931c5a9f65ab7",
+    "llama-b13171-bin-win-cuda-13.5-x64.zip": "a3dda258640781774c571ad944708a854f8058970c5a64494c8e9af7d13b106a",
     "cudart-llama-bin-win-cuda-13.5-x64.zip": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
-    "llama-b13099-bin-win-cuda-13.5-arm64.zip": "b46e8cfb0abd478ed1586259588fdf072983a27d054fd204fe7b2d1cb4e74683",
+    "llama-b13171-bin-win-cuda-13.5-arm64.zip": "2a32965252bfd22afe5caebead355a2deebc70c95a600944c1f4e0689f295ca9",
     "cudart-llama-bin-win-cuda-13.5-arm64.zip": "f89e7b2457f627d052dd99f42205ddfd01964454809754cdc649cffc74320dca",
 }
 
@@ -243,6 +243,21 @@ def installed_info(tag: str = LLAMA_CPP_TAG) -> dict | None:
         return json.loads(marker.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+def outdated_tag(tag: str = LLAMA_CPP_TAG, root: Path | None = None) -> str | None:
+    """The newest build older than ``tag`` that this installer left here (``b13099``), or None. After an app update moves the pinned
+    tag, that build no longer runs: the user has an update to take, not a first install."""
+    found: list[tuple[int, str]] = []
+    try:
+        for child in (root or INSTALL_ROOT).iterdir():
+            number = child.name[1:]
+            if child.name[:1] == "b" and number.isdecimal() and int(number) < int(tag[1:]):
+                if (child / _MARKER).is_file() and (child / server_name()).is_file():
+                    found.append((int(number), child.name))
+    except OSError:
+        return None
+    return max(found)[1] if found else None
 
 
 def lists_cuda_device(binary: Path) -> bool:

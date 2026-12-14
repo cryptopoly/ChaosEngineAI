@@ -75,6 +75,8 @@ export interface StudioPlan {
   memory?: {
     chatModel?: string | null;
     freeGb?: number;
+    /** Free memory on the graphics card; null without a card that has its own. */
+    gpuFreeGb?: number | null;
     totalGb?: number;
     peakGb?: number | null;
     level?: "ok" | "slower" | "risky";

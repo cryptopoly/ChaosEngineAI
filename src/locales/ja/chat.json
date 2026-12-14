@@ -524,6 +524,8 @@
       "less": "簡易",
       "memoryLoaded": "{model} は読み込まれたままです。空き容量 約 {gb} GB。",
       "memoryFree": "空き容量 約 {gb} GB。",
+      "memoryLoadedGpu": null,
+      "memoryFreeGpu": null,
       "approveThisLabel": "この{kind}のみ承認: {prompt}",
       "perShot": "ショットあたりの時間",
       "shotNumber": "ショット {n}",

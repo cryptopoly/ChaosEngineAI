@@ -45,8 +45,11 @@ The function follows this order:
 4. **Explicit GGUF.** If `backend in {"gguf", "llama.cpp",
    "llama-cpp"}` and GGUF is available → `LlamaCppEngine`.
 
-5. **Explicit vLLM.** If `backend == "vllm"` and vLLM is installed →
-   `VLLMEngine`.
+5. **Explicit vLLM.** If `backend == "vllm"`:
+   - vLLM's own environment is installed (Linux) → `VllmVenvEngine`, unless
+     TriAttention is chosen and the backend's own Python can run it.
+   - Else vLLM is importable in the backend's own Python → `VLLMEngine`.
+   - Else vLLM is installed in WSL2 (Windows) → `VllmWslEngine`.
 
 6. **Auto-detect.** If the target looks like a GGUF path
    (`_looks_like_gguf(target)`) and GGUF is available →

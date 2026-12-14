@@ -820,7 +820,9 @@
         "whisper-base": "最小的模型：在任何机器上都很快，可翻译成英语，但准确度最低。",
         "granite-speech-5_0-2b": "支持六种语言，以英语为主；可自动识别语言。",
         "nemotron-3_5-transcribe-30b": "最大的模型，支持 40 种语言；适用于约 80 GB 显存的 GPU。",
-        "fluid-speech-pro": "FluidVoice 对 Parakeet TDT v3 进一步训练的版本:速度极快,支持 25 种欧洲语言,可自动识别语言。"
+        "fluid-speech-pro": "FluidVoice 对 Parakeet TDT v3 进一步训练的版本:速度极快,支持 25 种欧洲语言,可自动识别语言。",
+        "cohere-transcribe-2_0": null,
+        "cohere-transcribe-2_0-nano": null
       },
       "sttFit": "可运行 · {gb} GB GPU 内存",
       "sttFitAbout": "可运行 · 约 {gb} GB GPU 内存（估算）",
@@ -1712,7 +1714,8 @@
       "licence": "尚未接受许可证",
       "textEncoder": "缺少文本编码器",
       "soundsPack": "未安装音效包",
-      "musicPack": "未安装音乐包"
+      "musicPack": "未安装音乐包",
+      "aceMusicPack": null
     },
     "studioMode": {
       "label": "音乐或音效",
@@ -1766,7 +1769,8 @@
       "cancelled": "复制已取消。已完成的文件会保留，再次复制将从中断处继续。",
       "done": "完成，正在加载…"
     },
-    "modelPicker": "音乐模型"
+    "modelPicker": "音乐模型",
+    "aceMusicPackMissing": null
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -2929,6 +2933,13 @@
         "body": "音效在自己专用的小型组件包中运行。约 {size} GB，只需安装一次。",
         "install": "安装音效组件包"
       }
+    },
+    "aceMusic": {
+      "pack": {
+        "title": null,
+        "failedTitle": null,
+        "body": null
+      }
     }
   },
   "videoTools": {
@@ -3540,5 +3551,28 @@
       "saving": null,
       "hint": null
     }
+  },
+  "imageUpscale": {
+    "action": null,
+    "actionFile": null,
+    "title": null,
+    "intro": null,
+    "source": null,
+    "size": null,
+    "tooLarge": null,
+    "result": null,
+    "needsModel": null,
+    "pause": null,
+    "resume": null,
+    "download": null,
+    "close": null,
+    "start": null,
+    "running": null,
+    "phaseTiles": null,
+    "cancelled": null,
+    "failed": null,
+    "cancelledBody": null,
+    "cancel": null,
+    "madeFrom": null
   }
 }

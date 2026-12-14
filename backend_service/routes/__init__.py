@@ -14,6 +14,7 @@ def register_routes(app: FastAPI) -> None:
     from .images import router as images_router
     from .video import router as video_router
     from .video_upscale import router as video_upscale_router
+    from .image_upscale import router as image_upscale_router
     from .benchmarks import router as benchmarks_router
     from .cache import router as cache_router
     from .server import router as server_router
@@ -49,6 +50,7 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(compare_router)
     app.include_router(html_challenges_router)
     app.include_router(images_router)
+    app.include_router(image_upscale_router)
     app.include_router(video_router)
     app.include_router(video_upscale_router)
     app.include_router(benchmarks_router)

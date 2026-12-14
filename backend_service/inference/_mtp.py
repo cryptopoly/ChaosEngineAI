@@ -16,6 +16,8 @@ GGUF path, how many draft tokens to request.
 
 from __future__ import annotations
 
+import re as _re
+
 # ---------------------------------------------------------------------------
 # MLX / transformers repos with baked-in MTP heads
 # ---------------------------------------------------------------------------
@@ -37,6 +39,15 @@ MTP_MODEL_MAP: dict[str, int] = {
     # 59-63 tok/s code, 40.5 prose. The stock mlx-community / Vontra 4-bit
     # conversions carry no MTP tensors, so they are not MTPLX models.
     "Youssofal/Qwen3.8-27B-MTPLX-Optimized-Speed": 3,
+    # MTPLX 3 packs no other MLX runtime loads (see ``is_mtplx_only``). MTPLX picks
+    # the draft length from the pack itself; the number here only marks the MTP head.
+    "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed": 3,
+    "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed-FP16": 3,
+    "Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed": 3,
+    "Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed-FP16": 3,
+    "Youssofal/Inkling-2-Mini-MTPLX-Bare-Speed": 3,
+    "Youssofal/Inkling-2-Mini-MTPLX-Bare-Speed-FP16": 3,
+    "Youssofal/Ternary-Bonsai-2-27B-MTPLX-Optimized-Speed": 1,
     # ----- Qwen3.5 family -----
     "Qwen/Qwen3.5-4B": 1,
     "Qwen/Qwen3.5-7B": 1,
@@ -163,6 +174,28 @@ def get_mtp_draft_n(repo: str) -> int | None:
     return None
 
 
+# Packs built for MTPLX: its own runtime file in the pack sets the draft length.
+_MTPLX_PACK_RE = _re.compile(r"-mtplx(?:-|$)")
+# Families whose MTPLX packs standard MLX cannot load (Qwen4, Inkling 2 and the rotated
+# Bonsai 2 and Flash-Next weights), so there is no engine to fall back to.
+_MTPLX_ONLY_RE = _re.compile(r"(?:qwen4-|inkling-2-|bonsai-2-|qwen3\.8-flash-next-)[^/]*-mtplx(?:-|$)")
+
+
+def _pack_names(*names: str | None) -> list[str]:
+    """Repo ids from refs and paths: a Hugging Face cache folder reads ``models--owner--name``."""
+    return [part for name in names if name for part in name.replace("\\", "/").replace("--", "/").lower().split("/")]
+
+
+def is_mtplx_pack(*names: str | None) -> bool:
+    """True when a repo id, folder or path names a checkpoint packed for MTPLX."""
+    return any(_MTPLX_PACK_RE.search(name) for name in _pack_names(*names))
+
+
+def is_mtplx_only(*names: str | None) -> bool:
+    """True when that pack loads in MTPLX and in no other engine."""
+    return any(_MTPLX_ONLY_RE.search(name) for name in _pack_names(*names))
+
+
 def has_mtp_heads(repo: str) -> bool:
     """True when *repo* (or a community alias of it) carries baked-in MTP heads.
 
@@ -242,6 +275,19 @@ def _read_single_safetensors_keys(model_dir: _Path) -> dict[str, str] | None:
     return {name: "model.safetensors" for name in header if name != "__metadata__"}
 
 
+def _gguf_has_nextn_tensors(path: _Path) -> bool:
+    """Whether a GGUF's own tensor list holds an MTP layer (``blk.N.nextn.*``).
+
+    A model with a long vocabulary writes ``nextn_predict_layers`` after the token list, past the 2 MB the quick
+    look reads (Qwen4-35B-A3B). The key alone is not enough there: a model whose MTP layer is published as a
+    sidecar may keep it, so the tensors decide.
+    """
+    from backend_service.helpers.gguf_header import read_gguf_header
+
+    header = read_gguf_header(path)
+    return header is not None and any(".nextn." in name for name, _dims, _size in header.tensors)
+
+
 def model_has_mtp_tensors(path: str | None) -> bool | None:
     """Authoritative MTP-head probe via local model files.
 
@@ -280,7 +326,7 @@ def model_has_mtp_tensors(path: str | None) -> bool | None:
         ):
             if needle in head:
                 return True
-        return False
+        return _gguf_has_nextn_tensors(p)
 
     # MLX / safetensors case: look for the dedicated shard or any
     # ``mtp_*`` key in the index.

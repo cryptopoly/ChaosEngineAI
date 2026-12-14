@@ -820,7 +820,9 @@
         "whisper-base": "最小的模型:在任何機器上都很快,且可翻譯成英文,但準確度最低。",
         "granite-speech-5_0-2b": "支援六種語言,以英文為主;可自動辨識語言。",
         "nemotron-3_5-transcribe-30b": "最大的模型,支援 40 種語言;適合約 80 GB 記憶體的 GPU。",
-        "fluid-speech-pro": "由 FluidVoice 進一步訓練的 Parakeet TDT v3：速度極快，支援 25 種歐洲語言，可自動判斷語言。"
+        "fluid-speech-pro": "由 FluidVoice 進一步訓練的 Parakeet TDT v3：速度極快，支援 25 種歐洲語言，可自動判斷語言。",
+        "cohere-transcribe-2_0": null,
+        "cohere-transcribe-2_0-nano": null
       },
       "sttFit": "可用 · {gb} GB GPU 記憶體",
       "sttFitAbout": "可用 · 約 {gb} GB GPU 記憶體(估計值)",
@@ -1712,7 +1714,8 @@
       "licence": "尚未接受授權",
       "textEncoder": "缺少文字編碼器",
       "soundsPack": "未安裝音效包",
-      "musicPack": "未安裝音樂包"
+      "musicPack": "未安裝音樂包",
+      "aceMusicPack": null
     },
     "studioMode": {
       "label": "音樂或音效",
@@ -1766,7 +1769,8 @@
       "cancelled": "複製已取消。已完成的檔案會保留,再次複製時會從該處繼續。",
       "done": "完成,載入中…"
     },
-    "modelPicker": "音樂模型"
+    "modelPicker": "音樂模型",
+    "aceMusicPackMissing": null
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -2929,6 +2933,13 @@
         "body": "音效在自己專用的小型元件包中執行。約 {size} GB，只需安裝一次。",
         "install": "安裝音效元件包"
       }
+    },
+    "aceMusic": {
+      "pack": {
+        "title": null,
+        "failedTitle": null,
+        "body": null
+      }
     }
   },
   "videoTools": {
@@ -3540,5 +3551,28 @@
       "saving": null,
       "hint": null
     }
+  },
+  "imageUpscale": {
+    "action": null,
+    "actionFile": null,
+    "title": null,
+    "intro": null,
+    "source": null,
+    "size": null,
+    "tooLarge": null,
+    "result": null,
+    "needsModel": null,
+    "pause": null,
+    "resume": null,
+    "download": null,
+    "close": null,
+    "start": null,
+    "running": null,
+    "phaseTiles": null,
+    "cancelled": null,
+    "failed": null,
+    "cancelledBody": null,
+    "cancel": null,
+    "madeFrom": null
   }
 }

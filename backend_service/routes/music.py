@@ -303,6 +303,10 @@ def generate_music_locked(request: Request, body: MusicGenerateRequest, source: 
     variant = _variant_or_400(body.modelId)
     if music_runtime.is_sound(variant):
         raise HTTPException(status_code=400, detail=f"{variant['name']} makes sound effects. Use the Sounds mode.")
+    try:
+        music_runtime.check_text_length(variant, body.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     not_ready = music_runtime.readiness_error(variant)
     if not_ready:
         raise HTTPException(status_code=409, detail=not_ready)
@@ -324,7 +328,7 @@ def generate_music_locked(request: Request, body: MusicGenerateRequest, source: 
             pressure,
             peak_gb=peak_gb,
             idle_gb=idle_gb,
-            resident=music_runtime.loaded_model() == variant["engineModel"],
+            resident=music_runtime.loaded_model(variant) == variant["engineModel"],
             model_name=variant["name"],
             large=bool(variant.get("large")),
         )

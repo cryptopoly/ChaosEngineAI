@@ -3,7 +3,8 @@
 A repo holds many quantisations, each one file or a split set, next to files that are not a model on their own:
 vision projectors, speculative drafters, imatrix data, LoRA adapters, n-gram tables. ``group_quants`` returns the
 sizes a person can pick, ``selection_files`` the exact files that pick downloads: every part of the quant, one
-projector and one drafter of each kind. Pure functions on the Hub's file list; nothing here touches the network.
+projector, one drafter of each kind and the n-gram table a split set borrows as its last part. Pure functions on the
+Hub's file list; nothing here touches the network.
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from backend_service.helpers.text_gguf import (
     _best_mmproj,
     _best_sidecar,
     is_aux_gguf,
+    is_ngram_table,
 )
 
 _SPLIT_RE = re.compile(r"-(\d{5})-of-(\d{5})\.gguf$", re.IGNORECASE)
@@ -67,8 +69,13 @@ def quant_label(path: str) -> str:
 
 
 def group_quants(files: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-    """``[{file, label, bytes, parts, complete}]``, smallest first. ``file`` is the first part: the quant's id."""
+    """``[{file, label, bytes, parts, table, complete}]``, smallest first. ``file`` is the first part: the quant's id.
+
+    ``table`` is the n-gram table all sizes share as their last part, when the repo stores it once in a file of its
+    own; the smallest precision is taken (the table is read from disk and its precision hardly matters).
+    """
     sizes = _paths(files)
+    tables = sorted((path for path in sizes if is_ngram_table(path)), key=lambda path: (sizes[path], path))
     groups: dict[tuple[str, str, int], list[str]] = {}
     for path in sizes:
         if not is_model_file(path):
@@ -80,12 +87,15 @@ def group_quants(files: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     quants: list[dict[str, Any]] = []
     for (_folder, _name, total), parts in groups.items():
         parts.sort()
+        indexes = {int(_SPLIT_RE.search(PurePosixPath(part).name).group(1)) for part in parts} if total > 1 else set()
+        table = tables[0] if tables and total > 1 and indexes == set(range(1, total)) else None
         quants.append({
             "file": parts[0],
             "label": quant_label(parts[0]),
-            "bytes": sum(sizes[part] for part in parts),
+            "bytes": sum(sizes[part] for part in parts) + (sizes[table] if table else 0),
             "parts": parts,
-            "complete": len(parts) == total,
+            "table": {"file": table, "bytes": sizes[table]} if table else None,
+            "complete": len(parts) == total or table is not None,
         })
 
     # Two builds may carry one tag (a re-run in its own folder): tell them apart by what differs.
@@ -143,7 +153,8 @@ def selection_files(repo: str, files: list[dict[str, Any]], quant_file: str) -> 
     if quant is None or not quant["complete"]:
         return None
     extra = companions(repo, files, quant)
-    added = ([extra["projector"]] if extra["projector"] else []) + extra["drafters"]
+    added = [quant["table"]] if quant["table"] else []
+    added += ([extra["projector"]] if extra["projector"] else []) + extra["drafters"]
     sizes = _paths(files)
     chosen = [*quant["parts"], *[item["file"] for item in added]]
     notes = [path for path in sizes if path in {"README.md", "LICENSE", "LICENSE.md", "LICENSE.txt"}]

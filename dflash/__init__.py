@@ -261,7 +261,15 @@ VLLM_DFLASH_MIN_VERSION: tuple[int, int] = (0, 28)
 
 
 def vllm_version() -> str | None:
-    """Installed vLLM version from package metadata (never imports vllm)."""
+    """Installed vLLM version (never imports vllm): its own environment on Linux, else this Python's metadata."""
+    try:
+        from backend_service.vllm_venv import installed_version
+
+        managed = installed_version()
+    except ImportError:
+        managed = None
+    if managed:
+        return managed
     try:
         from importlib.metadata import PackageNotFoundError, version
     except ImportError:  # pragma: no cover - stdlib on 3.8+

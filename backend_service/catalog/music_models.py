@@ -33,6 +33,32 @@ _ACESTEP_LICENCE: dict[str, Any] = {
     "url": "https://github.com/ace-step/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/LICENSE",
 }
 
+# ACE Music v1 Flash Community License Agreement, read on 2026-12-14 from LICENSE at the pinned revision. It binds
+# the app too (section 3, "Attribution link"): the text "ACE Music" linked to https://acemusic.ai must show on the
+# screen where music is made, on the credits page and in the README. ``attributionUrl`` makes the Studio's line a link.
+_ACEMUSIC_REVISION = "24af681c6be59f85cca8213a898de2e0b854ea04"
+_ACEMUSIC_LICENCE: dict[str, Any] = {
+    "id": "ace-music-v1-flash-community",
+    "name": "ACE Music v1 Flash Community License",
+    "commercial": "limited",
+    "gated": False,
+    "acceptInApp": True,
+    "attribution": "ACE Music",
+    "attributionUrl": "https://acemusic.ai",
+    "revenueCapUsd": 500_000,
+    "summaryLines": [
+        "Free for personal and commercial use while you and your affiliates earn under US$500,000 a year. Over that, "
+        "you must tell the makers within 30 days and need a licence from them after 90 days.",
+        "Offering it to others as a music generation service needs a separate licence, whatever you earn. Using the "
+        "songs you make, or delivering them to a client, does not.",
+        "Do not use the model or its songs to train another AI model.",
+        "Use must follow the acceptable use policy in the licence (Exhibit A).",
+        "The makers encourage you to say that a track was made with AI. You are responsible for rights in lyrics you type.",
+    ],
+    "note": "The weights are never bundled with ChaosEngineAI. You download them from Hugging Face.",
+    "url": f"https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/{_ACEMUSIC_REVISION}/LICENSE",
+}
+
 # The worker's generation defaults (spike section 4). Not user controls in the first version except
 # the ones the request model exposes.
 _TURBO_DEFAULTS: dict[str, Any] = {
@@ -255,6 +281,99 @@ MUSIC_MODEL_FAMILIES: list[dict[str, Any]] = [
                     "Opt-in large model for 64 GB Macs (47 GB peak, everything else is unloaded first) or an NVIDIA GPU "
                     "with about 15 GB of free VRAM."
                 ),
+            },
+        ],
+    },
+    {
+        "id": "ace-music-v1",
+        "name": "ACE Music V1 Flash",
+        "provider": "ACE Music",
+        "headline": "Songs with vocals in 30 languages, or instrumentals, 10 s to 10 minutes.",
+        "summary": "The newer, higher quality music model. Runs as its own local service on an NVIDIA GPU or Apple Silicon.",
+        "badges": ["Songs", "Instrumental", "30 languages"],
+        "defaultVariantId": "ACE-Music/ACE-Music-V1-Flash",
+        "variants": [
+            {
+                "id": "ACE-Music/ACE-Music-V1-Flash",
+                "familyId": "ace-music-v1",
+                "pack": "acemusic",
+                "name": "ACE Music V1 Flash",
+                "provider": "ACE Music",
+                "repo": "ACE-Music/ACE-Music-V1-Flash",
+                "revision": _ACEMUSIC_REVISION,
+                "link": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+                "engine": "acemusic",
+                "engineModel": "ace-music-v1-flash",
+                "runtime": "ACE Music's own local service (vLLM and PyTorch, or MLX)",
+                "makes": ["songs", "instrumental"],
+                "platforms": ["apple-silicon", "cuda"],
+                "taskSupport": ["txt2music"],
+                "sizeGb": 10.6,
+                "sizeNote": "Only the files this computer loads: 8.6 to 10.6 GB on an NVIDIA GPU (the language model is "
+                            "16-bit from 24 GB of VRAM, 8-bit from 10 GB, 4-bit below), 10.9 GB on a Mac.",
+                "requires": [],
+                # Read from the Hugging Face snapshot as it is; ``music_acemusic_env.model_folders`` picks the folders.
+                "checkpointSubdir": "",
+                "weightFolders": [],
+                "large": False,
+                "minMemoryGb": None,
+                "unloadsOthers": True,
+                "maxSeconds": 600,
+                "minSeconds": 10,
+                "textMax": 4096,
+                "estimatedGenerationSeconds": 15.0,
+                "licence": _ACEMUSIC_LICENCE,
+                "estimates": {
+                    # Not run on a Mac here. The makers' own table (docs/RESULTS.md, v0.1.2): an M5 Max with 48 GB
+                    # writes at 0.25 s per second of audio with the 4-bit model; memory is their reading after a song.
+                    "basis": "estimated",
+                    "measuredOn": "ACE Music's own figures, Apple M5 Max, 48 GB",
+                    "wallSecondsAt": [[30, 14.0], [60, 21.0], [220, 55.4], [600, 151.0]],
+                    "secondsPer10sAudio": 2.5,
+                    "coldStartSeconds": 60.0,
+                    "vaeSecondsPerAudioSecond": 0.1,
+                    "peakGb": 25.0,
+                    "idleGb": 20.0,
+                    "diskGb": 10.9,
+                    "outputMbPerMinute": 11.5,
+                    "cuda": {
+                        # 16-bit language model, score first, through the app's own service.
+                        "basis": "measured",
+                        "measuredOn": "NVIDIA RTX 4090 24 GB, Ubuntu 26.04, 2026-12-14",
+                        "wallSecondsAt": [[30, 13.0], [60, 20.0], [120, 40.8], [180, 56.3], [300, 99.9], [600, 195.9]],
+                        "secondsPer10sAudio": 3.3,
+                        "coldStartSeconds": 120.0,
+                        "vaeSecondsPerAudioSecond": 0.02,
+                        "peakGb": 16.7,
+                        "idleGb": 15.6,
+                        "diskGb": 10.6,
+                        "hostPeakGb": 12.4,
+                        "hostIdleGb": 5.0,
+                        # The program loads a smaller language model and takes less memory on a smaller card. Run on
+                        # the same RTX 4090 with the limits it sets for such a card, so a slower card needs longer;
+                        # the 600 s points continue the measured line.
+                        "smallerCards": [
+                            {"belowGb": 21.0, "basis": "estimated", "source": "an RTX 4090 held to a 16 GB card's limits",
+                             "measuredOn": "an RTX 4090 held to a 16 GB card's limits",
+                             "wallSecondsAt": [[30, 10.2], [60, 18.0], [180, 49.0], [600, 170.0]],
+                             "secondsPer10sAudio": 2.8, "peakGb": 13.0, "idleGb": 13.0, "diskGb": 9.2},
+                            {"belowGb": 12.5, "basis": "estimated", "source": "an RTX 4090 held to a 10 GB card's limits",
+                             "measuredOn": "an RTX 4090 held to a 10 GB card's limits",
+                             "wallSecondsAt": [[30, 12.5], [60, 17.7], [180, 46.6], [600, 160.0]],
+                             "secondsPer10sAudio": 2.7, "peakGb": 7.1, "idleGb": 4.5, "diskGb": 9.2, "hostPeakGb": 9.0},
+                            # Below 9 GB the models take turns on the card, so every song loads them again.
+                            {"belowGb": 9.0, "basis": "estimated", "source": "an RTX 4090 held to an 8 GB card's limits",
+                             "measuredOn": "an RTX 4090 held to an 8 GB card's limits",
+                             "wallSecondsAt": [[30, 53.5], [60, 57.1], [180, 82.8], [600, 175.0]],
+                             "secondsPer10sAudio": 4.6, "peakGb": 4.2, "idleGb": 0.9, "diskGb": 8.6, "hostPeakGb": 9.0},
+                        ],
+                    },
+                },
+                # The model writes a score before the song and follows it: the makers' default.
+                "defaultSettings": {"seconds": 120, "variations": 1, "vocalLanguage": "en", "format": "flac24",
+                                    "sampleRate": 48000, "channels": 2, "writeScore": True},
+                "note": "Runs in its own pack. The first start on an NVIDIA GPU prepares the model for that card: about "
+                        "2 minutes on an RTX 4090, 10 to 20 minutes on slower computers by the makers' account.",
             },
         ],
     },

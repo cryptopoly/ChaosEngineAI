@@ -18,6 +18,8 @@ export default defineConfig({
     strictPort: true,
     // The browser tests keep a throwaway app home in e2e/.run. On Windows a watched folder cannot be renamed or
     // replaced into, so watching it made the backend's project, skill and settings saves fail with "Access is denied".
-    watch: { ignored: ["**/e2e/.run/**"] },
+    // The Python environment and the Rust build folder hold no page code, and on Linux their tens of thousands of
+    // files use up the system's file-watch limit, which stops the server at start.
+    watch: { ignored: ["**/e2e/.run/**", "**/.venv/**", "**/src-tauri/**"] },
   },
 });

@@ -17,6 +17,15 @@ from backend_service.helpers.hardware_class import HardwareClass
 _TOTAL_MEMORY_TOLERANCE_GB = 1.0
 
 
+def cuda_figures(estimates: dict[str, Any], vram_gb: float | None) -> dict[str, Any]:
+    """``estimates.cuda`` for a card with ``vram_gb``. A model that loads smaller weights on a smaller card lists
+    those figures under ``smallerCards``, each with the ``belowGb`` it applies to; the smallest match wins."""
+    cuda = {k: v for k, v in (estimates.get("cuda") or {}).items()}
+    tiers = sorted(cuda.pop("smallerCards", None) or [], key=lambda tier: tier["belowGb"])
+    tier = next((t for t in tiers if vram_gb and vram_gb < t["belowGb"]), None)
+    return {**cuda, **{k: v for k, v in (tier or {}).items() if k != "belowGb"}}
+
+
 def music_need(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float, str, str] | str:
     """``(need GB, reason, basis)`` for a music variant, or the reason it is ``unknown`` here."""
     platforms = {str(p) for p in variant.get("platforms") or []}
@@ -35,7 +44,7 @@ def music_need(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float,
     if hardware.kind == "cuda":
         if "cuda" not in platforms:
             return "This model does not run on an NVIDIA GPU."
-        cuda = estimates.get("cuda") or {}
+        cuda = cuda_figures(estimates, hardware.usable_gb)
         peak = _positive(cuda.get("peakGb"))
         if peak is None:
             return "No VRAM figure for this model on an NVIDIA GPU yet."

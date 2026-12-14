@@ -38,10 +38,10 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from backend_service.inference._tensorfold import TensorFoldFamily
 
-NATIVE_VERSION = "1.4.1"
+NATIVE_VERSION = "1.4.2"
 RELEASE_BASE = "https://github.com/ashhart/TensorFold/releases/download"
 
-# Platform key -> archive name. Windows has no CUDA release archive (1.4.1 ships
+# Platform key -> archive name. Windows has no CUDA release archive (1.4.2 ships
 # Linux x86_64 / aarch64 and macOS arm64 only; 1.3.10's Windows Vulkan build for
 # AMD Radeon GPUs, which the app never ran, is gone): its binary is a source
 # build the user adopts, or a self-hosted archive named by the two env vars below.

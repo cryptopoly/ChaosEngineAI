@@ -30,10 +30,11 @@ The performance platform for large dense models.
   models at fp16.
 - **OS:** Ubuntu 22.04 LTS / Debian 12 / any recent x86_64 Linux with a
   matching NVIDIA driver.
-- **Engines:** `llama.cpp` GGUF with CUDA backend, vLLM (`pip install vllm`),
-  Diffusers on CUDA.
+- **Engines:** `llama.cpp` GGUF with CUDA backend, vLLM (Settings >
+  Accelerators, in its own environment), Diffusers on CUDA.
 - **Cache strategies:** Native f16, TurboQuant (via the `llama-server-turbo`
-  fork), TriAttention (native vLLM integration), all diffusion caches.
+  fork), all diffusion caches. TriAttention needs a separate environment with
+  vLLM 0.18 or older.
 - **Speculative decoding:** DFlash (via `dflash`), DDTree.
 - **Image / video:** Diffusers + CUDA, optional SageAttention
   (`pip install sageattention`), Nunchaku SVDQuant transformers, FP8 layerwise

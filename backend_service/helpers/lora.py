@@ -13,10 +13,13 @@ def fuse_catalog_lora(pipeline: Any, repo_id: str, filename: str, scale: float |
     file cannot be fetched or fused; callers keep generating without the LoRA and
     report the error as a note.
     """
+    from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
     from backend_service.helpers.hf_local import fetch_file
 
     fetch_file(repo_id, filename)
-    pipeline.load_lora_weights(repo_id, weight_name=filename, local_files_only=True)
+    pipeline.load_lora_weights(
+        repo_id, weight_name=filename, local_files_only=True, **hub_cache_kwargs(repo_id, filename),
+    )
     effective_scale = float(scale) if scale is not None else 1.0
     pipeline.fuse_lora(lora_scale=effective_scale)
     try:

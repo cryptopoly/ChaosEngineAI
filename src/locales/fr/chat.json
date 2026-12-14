@@ -524,6 +524,8 @@
       "less": "moins",
       "memoryLoaded": "{model} reste chargé : environ {gb} Go libres.",
       "memoryFree": "Environ {gb} Go libres.",
+      "memoryLoadedGpu": null,
+      "memoryFreeGpu": null,
       "approveThisLabel": "Approuver uniquement cet élément ({kind}) : {prompt}",
       "perShot": "Temps par plan",
       "shotNumber": "Plan {n}",

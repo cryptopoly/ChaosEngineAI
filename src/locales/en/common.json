@@ -782,7 +782,8 @@
     "open": "Open",
     "reveal": "Reveal",
     "delete": "Delete",
-    "more": "More actions"
+    "more": "More actions",
+    "upscaledFrom": "Upscaled {scale}x from {width} x {height}"
   },
   "benchmarkScatter": {
     "emptyState": "Run some benchmarks to populate the scatter plot.",
@@ -1383,6 +1384,18 @@
     "installedSummary": "vLLM {version} is installed in {distro} at ~/.chaosengine/vllm-venv. The desktop app can route vLLM model loads through this venv.",
     "readySummary": "WSL2 ({distro}) + CUDA passthrough are ready. Install vLLM into an isolated venv at ~/.chaosengine/vllm-venv (about 9 GB download, 10-15 min)."
   },
+  "vllmPanel": {
+    "installing": "Installing...",
+    "update": "Update to {version}",
+    "reinstall": "Reinstall",
+    "install": "Install vLLM",
+    "title": "vLLM (NVIDIA)",
+    "description": "Runs safetensors chat models, with DFlash drafts where one exists. It installs into its own environment with its own PyTorch, so it never changes the GPU runtime used for images and video. TriAttention does not run with it.",
+    "installed": "vLLM {version} is installed in {path}.",
+    "notInstalled": "Not installed. vLLM {version} goes into {path}; the download is several GB.",
+    "sharedUnused": "An older vLLM {version} is still in the shared packages folder {path}. The app no longer uses it and has not removed anything. It may have replaced the GPU runtime's PyTorch there: run Install GPU runtime again to put the tested version back. To free the space, delete the vllm folder and its vllm-*.dist-info folder.",
+    "sharedInUse": "vLLM {version} is in the shared packages folder {path}, where it can replace the GPU runtime's PyTorch. Install vLLM here to move it to its own environment; nothing is deleted from the old folder."
+  },
   "acceleratorsBoostPack": {
     "installFailed": "Install command exited non-zero.",
     "title": "Boost Pack",
@@ -1511,6 +1524,8 @@
     "noticeHide": "Hide",
     "noticeInstall": "Install CUDA build",
     "noticeInstalling": "Installing the CUDA build...",
+    "noticeOutdated": "Your CUDA build ({old}) is older than this version of the app needs ({tag}). Chat models run on the Vulkan build until you update it.",
+    "noticeUpdate": "Update CUDA build",
     "reinstall": "Reinstall",
     "title": "CUDA build for chat models (NVIDIA)"
   },

@@ -1,4 +1,4 @@
-# Music: songs and instrumentals with ACE-Step 1.5
+# Music: songs and instrumentals with ACE-Step 1.5 and ACE Music
 
 ChaosEngineAI makes songs with vocals and lyrics, or instrumentals, 10 seconds to 10 minutes long, on this
 computer. This page covers the backend. For the Models, Studio and Library screens, see
@@ -36,9 +36,31 @@ On an RTX 4090 (24 GB, Windows 11, through the app's routes, warm, one variation
 60 s in 1.3 s, 180 s in 3.1 s and 600 s in 10.6 s (30 to 57 times real time), with a VRAM peak of 8.6 GB
 (torch reserved) and 2.7 GB of host RAM; a model load takes 9 to 15 s. The music venv is 6.6 GB on Windows.
 
+## ACE Music V1 Flash
+
+A second, newer music model with its own pack and process ([ACE Music](https://acemusic.ai)).
+
+- **The pack** (`music_acemusic_env`, `~/.chaosengine/ace-music`, `POST /api/music/acemusic/install`) downloads the
+  pinned release archive for this platform (Linux x86_64, Windows x86_64, macOS arm64), checks its SHA-256 and runs the
+  program's own `setup`, which builds a Python environment with vLLM and PyTorch (about 9.5 GB) or MLX (about 1 GB).
+  Its config, data and cache folders all sit inside the pack folder, its update check is off and no Hugging Face token
+  is passed to it.
+- **The weights** are one normal download from `ACE-Music/ACE-Music-V1-Flash` at a pinned revision, only the folders this
+  computer loads (`model_folders`): the language model in 16-bit from 21 GB of VRAM, 8-bit from 9 GB and 4-bit below, or
+  4-bit MLX on a Mac, plus the audio model and its decoder. The service reads them straight from the Hugging Face cache.
+- **Running:** `music_acemusic_client.AceMusicService` starts `acemusic serve` on 127.0.0.1 and a free port, waits until
+  it reports ready, posts one song per variation, follows its events for progress, fetches the FLAC and deletes the
+  service's own copy. Cancel asks the service to stop the song and keeps the model loaded; after 15 s without an answer
+  the service is stopped. It is stopped when idle, when an image or video job needs the memory, and with the app.
+- **The first start** on an NVIDIA GPU compiles the language model for that card: 2 minutes on an RTX 4090, 10 to 20
+  minutes on slower computers by the makers' account; the result is kept in the pack folder and later starts take a minute or two.
+- **Limits:** 10 to 600 s, and the style prompt and lyrics together up to 4,096 characters. Scores and covers exist in
+  the program but are not offered yet.
+
 ## What a track is
 
-- FLAC, 24-bit, 48 kHz stereo, peak-normalised to -1 dBFS, exactly the length you asked for.
+- FLAC, 24-bit, 48 kHz stereo, peak-normalised to -1 dBFS, exactly the length you asked for. ACE Music keeps its own
+  loudness and takes the length as a target: it ends when the song does, so a few lines of lyrics give a shorter track.
 - Saved in the Music Library: `~/.chaosengine/music/library/<id>.flac` with `<id>.json` (title, style prompt,
   lyrics, seed, model, BPM, key, tags). Rename, tag and delete through `/api/music/library/{id}`; the audio route
   answers `Range` requests.
@@ -97,3 +119,8 @@ music rows are real stereo. The Stable Audio 3 rows list only `cuda`: they have 
 
 ACE-Step 1.5 code and weights are MIT and not gated. The pack leaves out `pytorch-wavelets`; the optional DCW
 correction runs natively on MLX without it (see `THIRD_PARTY_NOTICES.md`).
+
+ACE Music's weights have their own community licence: commercial use is free under US$500,000 of yearly revenue, running
+a music service for others needs a separate licence, and neither the model nor its songs may train another model. The
+Models page shows the terms before the download. The licence also asks for the linked text "ACE Music" wherever its music
+is made or played, so the Studio and the Library show it (`licence.attributionUrl`).

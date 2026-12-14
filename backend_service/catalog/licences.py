@@ -114,6 +114,12 @@ FLUX_KOMMUNITY = licence(
     "flux-kommunity-1.0", "FLUX Kommunity licence v1.0", "limited",
     "https://huggingface.co/black-forest-labs/flux-3-image-klein",
     "Free for non-commercial use; commercial use of the outputs only below US$5 million annual revenue.", gated=True)
+# Despite its name this agreement allows commercial use below a revenue cap (section 2(b) and 2(c), read 2026-12-14).
+IDEOGRAM_4_6 = licence(
+    "ideogram-4-6-non-commercial", "Ideogram Non-Commercial Model Agreement", "limited",
+    "https://github.com/ideogram-oss/ideogram4.6/blob/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL",
+    "Free for non-commercial use, and for commercial use while you and your affiliates earn under US$1 million a "
+    "year in total, but you may not sell the model or offer it to others commercially as a service or API.")
 
 CC_BY_NC_4_0 = licence(
     "cc-by-nc-4.0", "CC BY-NC 4.0", "no", "https://creativecommons.org/licenses/by-nc/4.0/",

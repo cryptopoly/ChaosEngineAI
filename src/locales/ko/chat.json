@@ -524,6 +524,8 @@
       "less": "접기",
       "memoryLoaded": "{model}이(가) 로드된 상태로 유지됩니다. 여유 메모리 약 {gb} GB.",
       "memoryFree": "여유 메모리 약 {gb} GB.",
+      "memoryLoadedGpu": null,
+      "memoryFreeGpu": null,
       "approveThisLabel": "이 {kind}만 승인: {prompt}",
       "perShot": "컷당 시간",
       "shotNumber": "컷 {n}",

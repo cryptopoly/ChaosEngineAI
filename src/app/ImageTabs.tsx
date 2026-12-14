@@ -154,6 +154,7 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
       onVaryImageSeed={(a) => void imgState.handleVaryImageSeed(a)}
       onRevealPath={(path) => void handleRevealPath(path)}
       onDeleteImageArtifact={(id) => void imgState.handleDeleteImageArtifact(id)}
+      onUpscaleImage={imgState.imageUpscale.openUpscale}
     />
   );
 }
@@ -196,6 +197,7 @@ export function ImageGalleryView({ ctx }: { ctx: AppTabContext }) {
       onVaryImageSeed={(a) => void imgState.handleVaryImageSeed(a)}
       onRevealPath={(path) => void handleRevealPath(path)}
       onDeleteImageArtifact={(id) => void imgState.handleDeleteImageArtifact(id)}
+      onUpscaleImage={imgState.imageUpscale.openUpscale}
     />
   );
 }

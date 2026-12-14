@@ -820,7 +820,9 @@
         "whisper-base": "Das kleinste: schnell auf jedem Rechner und kann ins Englische übersetzen, aber am wenigsten genau.",
         "granite-speech-5_0-2b": "Sechs Sprachen, Englisch zuerst; kann die Sprache selbst erkennen.",
         "nemotron-3_5-transcribe-30b": "Das größte, 40 Sprachen; für eine GPU mit etwa 80 GB Speicher.",
-        "fluid-speech-pro": "Parakeet TDT v3, von FluidVoice weitertrainiert: sehr schnell, 25 europäische Sprachen, erkennt die Sprache selbst."
+        "fluid-speech-pro": "Parakeet TDT v3, von FluidVoice weitertrainiert: sehr schnell, 25 europäische Sprachen, erkennt die Sprache selbst.",
+        "cohere-transcribe-2_0": null,
+        "cohere-transcribe-2_0-nano": null
       },
       "sttFit": "Passt · {gb} GB GPU-Speicher",
       "sttFitAbout": "Passt · etwa {gb} GB GPU-Speicher (Schätzung)",
@@ -1712,7 +1714,8 @@
       "licence": "Lizenz noch nicht akzeptiert",
       "textEncoder": "Text-Encoder fehlt",
       "soundsPack": "Sounds-Paket nicht installiert",
-      "musicPack": "Musik-Paket nicht installiert"
+      "musicPack": "Musik-Paket nicht installiert",
+      "aceMusicPack": null
     },
     "studioMode": {
       "label": "Musik oder Soundeffekte",
@@ -1766,7 +1769,8 @@
       "cancelled": "Kopieren abgebrochen. Fertige Dateien bleiben erhalten, ein erneutes Kopieren setzt dort fort.",
       "done": "Fertig, wird geladen…"
     },
-    "modelPicker": "Musikmodell"
+    "modelPicker": "Musikmodell",
+    "aceMusicPackMissing": null
   },
   "audioPlayer": {
     "timeOf": "{current} von {total}"
@@ -2929,6 +2933,13 @@
         "body": "Soundeffekte laufen in einem eigenen kleinen Paket. Etwa {size} GB, wird einmal installiert.",
         "install": "Sound-Paket installieren"
       }
+    },
+    "aceMusic": {
+      "pack": {
+        "title": null,
+        "failedTitle": null,
+        "body": null
+      }
     }
   },
   "videoTools": {
@@ -3540,5 +3551,28 @@
       "saving": null,
       "hint": null
     }
+  },
+  "imageUpscale": {
+    "action": null,
+    "actionFile": null,
+    "title": null,
+    "intro": null,
+    "source": null,
+    "size": null,
+    "tooLarge": null,
+    "result": null,
+    "needsModel": null,
+    "pause": null,
+    "resume": null,
+    "download": null,
+    "close": null,
+    "start": null,
+    "running": null,
+    "phaseTiles": null,
+    "cancelled": null,
+    "failed": null,
+    "cancelledBody": null,
+    "cancel": null,
+    "madeFrom": null
   }
 }

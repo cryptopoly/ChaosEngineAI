@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { LaunchModal } from "../components/LaunchModal";
 import { ImageGenerationModal } from "../components/ImageGenerationModal";
 import { VideoGenerationModal } from "../components/VideoGenerationModal";
+import { ImageUpscaleDialog } from "../features/images/ImageUpscaleDialog";
 import type { AppTabContext } from "./context";
 import type { PendingLaunch } from "./launchActions";
 
@@ -97,6 +98,14 @@ export function GenerationModals({ ctx }: { ctx: AppTabContext }) {
         onRevealPath={(path) => void handleRevealPath(path)}
         onDeleteArtifact={(id) => void imgState.handleDeleteImageArtifact(id)}
         onCancelGeneration={() => void imgState.handleCancelImageGeneration()}
+      />
+      <ImageUpscaleDialog
+        upscale={imgState.imageUpscale}
+        gallery={imgState.imageOutputsNewestFirst}
+        imageBusy={imgState.imageBusy}
+        onDownload={(repo) => void imgState.handleImageDownload(repo)}
+        onCancelDownload={(repo) => void imgState.handleCancelImageDownload(repo)}
+        onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       />
       <VideoGenerationModal
         showVideoGenerationModal={videoState.showVideoGenerationModal}

@@ -21,6 +21,7 @@ import type {
   ImageGallerySort,
 } from "../../types/image";
 import { modelsPageRequest, type TabRequest } from "../../constants/tabRedirects";
+import { canUpscale } from "../image/upscaleLogic";
 
 export interface ImageGalleryTabProps {
   imageOutputs: ImageOutputArtifact[];
@@ -53,6 +54,8 @@ export interface ImageGalleryTabProps {
   onVaryImageSeed: (artifact: ImageOutputArtifact) => void;
   onRevealPath: (path: string) => void;
   onDeleteImageArtifact: (id: string) => void;
+  /** Opens the Upscale dialog: on this picture, or empty so a file can be picked. */
+  onUpscaleImage: (artifact?: ImageOutputArtifact) => void;
 }
 
 /** What the Use in storyboard menu sends for a saved image. */
@@ -88,6 +91,7 @@ export function ImageGalleryTab({
   onVaryImageSeed,
   onRevealPath,
   onDeleteImageArtifact,
+  onUpscaleImage,
 }: ImageGalleryTabProps) {
   const { t: tStudio } = useTranslation("studio");
   const storyboard = useSendToStoryboard((tab) => onActiveTabChange(tab));
@@ -143,6 +147,9 @@ export function ImageGalleryTab({
   return (
     <div className="content-grid image-page-grid">
       <PageHeaderActions>
+        <button className="secondary-button" type="button" disabled={imageBusy} onClick={() => onUpscaleImage()}>
+          {tStudio("imageUpscale.actionFile", { defaultValue: "Upscale an image…" })}
+        </button>
         <button className="secondary-button" type="button" onClick={() => onOpenImageStudio()}>
           {tStudio("imageGallery.actions.studio", { defaultValue: "Studio" })}
         </button>
@@ -297,7 +304,17 @@ export function ImageGalleryTab({
                     onRevealPath={(path) => onRevealPath(path)}
                     onDelete={(id) => onDeleteImageArtifact(id)}
                     onNavigateSettings={() => onActiveTabChange("settings")}
-                    menuExtra={send.menuItem(artifact.artifactId, item)}
+                    menuExtra={[
+                      ...(canUpscale(artifact)
+                        ? [{
+                            id: "upscale",
+                            label: tStudio("imageUpscale.action", { defaultValue: "Upscale…" }),
+                            onSelect: () => onUpscaleImage(artifact),
+                            disabled: imageBusy,
+                          }]
+                        : []),
+                      ...(send.menuItem(artifact.artifactId, item) ?? []),
+                    ]}
                     footer={send.footer(artifact.artifactId, item)}
                   />
                 </div>

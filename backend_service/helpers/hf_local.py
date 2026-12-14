@@ -16,8 +16,10 @@ def local_snapshot_path(repo_id: str, **kwargs: Any) -> str:
     """
     from huggingface_hub import snapshot_download  # type: ignore
 
+    from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
+
     try:
-        return snapshot_download(repo_id=repo_id, local_files_only=True, **kwargs)
+        return snapshot_download(repo_id=repo_id, local_files_only=True, **{**hub_cache_kwargs(repo_id), **kwargs})
     except Exception as exc:
         snapshot_path = getattr(exc, "snapshot_path", None)
         if type(exc).__name__ == "IncompleteSnapshotError" and snapshot_path:
@@ -34,4 +36,6 @@ def fetch_file(repo_id: str, filename: str) -> str:
     """
     from huggingface_hub import hf_hub_download  # type: ignore
 
-    return hf_hub_download(repo_id=repo_id, filename=filename)
+    from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
+
+    return hf_hub_download(repo_id=repo_id, filename=filename, **hub_cache_kwargs(repo_id, filename))

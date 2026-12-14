@@ -155,6 +155,7 @@ def fetch_listings(targets: list[tuple[str, str | None]]) -> dict[tuple[str, str
 def main() -> int:
     sys.path.insert(0, str(REPO_ROOT))
     from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
+    from backend_service.catalog.image_upscale_models import upscale_variants
     from backend_service.catalog.music_models import MUSIC_MODEL_FAMILIES
     from backend_service.catalog.text_models import MODEL_FAMILIES
     from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
@@ -164,6 +165,8 @@ def main() -> int:
     refs = collect_refs({"text": MODEL_FAMILIES, "image": IMAGE_MODEL_FAMILIES, "video": VIDEO_MODEL_FAMILIES})
     refs += collect_pinned_refs("music", [v for family in MUSIC_MODEL_FAMILIES for v in family["variants"]])
     refs += collect_pinned_refs("voice", VOICE_MODELS)
+    refs += [Ref("image-upscale", row["id"], row["repo"], name, "weights") for row in upscale_variants()
+             for name in row["downloadFiles"]]
     # The upscaler's quality tier pins its weights by revision; each file must exist there (the SHA-256 is the installer's).
     refs += [Ref("upscale-quality", row["id"], row["repo"], entry["path"], "weights", row["revision"])
              for row in VIDEO_UPSCALE_QUALITY_MODELS for entry in row["files"]]

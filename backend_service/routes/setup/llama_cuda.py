@@ -142,6 +142,8 @@ def llama_cuda_status() -> dict[str, Any]:
         "cudaVersion": chosen["cuda"],
         "tag": llama_cuda.LLAMA_CPP_TAG,
         "installed": installed is not None,
+        # An older build from before an app update: the button says Update, not Install.
+        "outdatedTag": None if installed else llama_cuda.outdated_tag(),
         "installedCuda": (info or {}).get("cuda"),
         "verified": bool(info and info.get("verified") and all(info["verified"].values())),
         "path": str(installed) if installed else None,

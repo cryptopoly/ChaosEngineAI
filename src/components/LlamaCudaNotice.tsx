@@ -41,7 +41,14 @@ export function LlamaCudaNotice() {
     ? `${job?.message || t("llamaCuda.noticeInstalling", { defaultValue: "Installing the CUDA build..." })} ${Math.round(job?.percent ?? 0)}%`
     : installedHere
       ? t("llamaCuda.noticeDone", { defaultValue: "CUDA build installed. The model you load next runs on it." })
-      : t("llamaCuda.notice", {
+      : status?.outdatedTag
+        ? t("llamaCuda.noticeOutdated", {
+            old: status.outdatedTag,
+            tag: status.tag,
+            defaultValue:
+              "Your CUDA build ({old}) is older than this version of the app needs ({tag}). Chat models run on the Vulkan build until you update it.",
+          })
+        : t("llamaCuda.notice", {
           defaultValue:
             "Chat models run on the Vulkan build. On this NVIDIA card the CUDA build reads prompts faster; replies run at the same speed.",
         });
@@ -52,7 +59,9 @@ export function LlamaCudaNotice() {
       {offer && !running ? (
         <>
           <button type="button" className="secondary-button" onClick={() => void install()}>
-            {t("llamaCuda.noticeInstall", { defaultValue: "Install CUDA build" })}
+            {status?.outdatedTag
+              ? t("llamaCuda.noticeUpdate", { defaultValue: "Update CUDA build" })
+              : t("llamaCuda.noticeInstall", { defaultValue: "Install CUDA build" })}
           </button>
           <button type="button" className="link-button" onClick={hide}>
             {t("llamaCuda.noticeHide", { defaultValue: "Hide" })}

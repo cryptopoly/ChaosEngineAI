@@ -344,6 +344,8 @@ def mirror_variants(variants: list[dict[str, Any]]) -> tuple[list[str], list[tup
     manifest = read_mirror_manifest()
     pending: list[tuple[Path, Path]] = []
     for variant in variants:
+        if variant.get("pack") == "acemusic":
+            continue  # its service reads the Hugging Face snapshot as it is
         repo, revision = str(variant["repo"]), str(variant["revision"])
         snapshot = hf_snapshot(repo, revision)
         if snapshot is None:

@@ -244,6 +244,8 @@ export function licenceUrl(repo: string): string {
 // i18n-extract: voice.models.sttGuide.granite-speech-5_0-2b
 // i18n-extract: voice.models.sttGuide.nemotron-3_5-transcribe-30b
 // i18n-extract: voice.models.sttGuide.fluid-speech-pro
+// i18n-extract: voice.models.sttGuide.cohere-transcribe-2_0
+// i18n-extract: voice.models.sttGuide.cohere-transcribe-2_0-nano
 /** One line per dictation model on what it is for (D-102 D, P2), by catalog key. */
 export const STT_GUIDES: Record<string, string> = {
   "qwen3-asr-1.7b": "The pick for an NVIDIA GPU: 30 languages and 22 Chinese dialects, can find the language itself.",
@@ -256,6 +258,8 @@ export const STT_GUIDES: Record<string, string> = {
   "granite-speech-5.0-2b": "Six languages, English first; can find the language itself.",
   "nemotron-3.5-transcribe-30b": "The largest, 40 languages; for a GPU with about 80 GB of memory.",
   "fluid-speech-pro": "Parakeet TDT v3 further trained by FluidVoice: very fast, 25 European languages, finds the language itself.",
+  "cohere-transcribe-2.0": "14 languages, very accurate and quick; uses the Language setting or finds it, and times each word on its own.",
+  "cohere-transcribe-2.0-nano": "The small Cohere model: under 1 GB, 14 languages, very quick, and times each word on its own.",
 };
 
 export function sttGuideText(key: string | undefined, t: T = tStudio): string | null {

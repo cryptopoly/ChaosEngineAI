@@ -237,7 +237,7 @@ class TranscribeOptionsTests(unittest.TestCase):
             with mock.patch.object(voice_env, "lane", return_value="portable"):
                 self.assertEqual(voice_env.missing_features(), ["speakers"])
             with mock.patch.object(voice_env, "lane", return_value="mlx"):
-                self.assertEqual(voice_env.missing_features(), ["speakers", "speech-wave2"])
+                self.assertEqual(voice_env.missing_features(), ["speakers", "speech-wave2", "cohere-asr"])
         with mock.patch.object(voice_env, "is_installed", return_value=False):
             self.assertEqual(voice_env.missing_features(), [])
 

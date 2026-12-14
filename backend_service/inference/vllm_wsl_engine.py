@@ -30,39 +30,26 @@ let vLLM keep its own HF cache inside WSL.
 from __future__ import annotations
 
 import json
-import os
 import re
 import shlex
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.error
-import urllib.request
-from collections.abc import Callable, Iterator
+import urllib.request  # noqa: F401 - the stream is opened in ``_vllm_server``; tests patch it through this module
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from backend_service.inference._constants import (
-    DEFAULT_LLAMA_TIMEOUT_SECONDS,
-    WORKSPACE_ROOT,
+from backend_service.inference._constants import WORKSPACE_ROOT
+from backend_service.inference._utils import _find_open_port, _http_json, _now_label
+from backend_service.inference._vllm_server import (
+    VllmServerEngine,
+    dflash_speculative_config,
+    memory_share,
 )
-from backend_service.inference._utils import (
-    _find_open_port,
-    _http_json,
-    _normalize_message_content,
-    _now_label,
-    _read_log_with_root_cause,
-    _read_text_tail,
-)
-from backend_service.reasoning_split import ThinkingTokenFilter, strip_thinking_tokens
-from backend_service.inference.base import (
-    BackendCapabilities,
-    BaseInferenceEngine,
-    GenerationResult,
-    LoadedModelInfo,
-    StreamChunk,
-)
+from backend_service.inference._vllm_server import gpu_free_total_bytes as _gpu_free_total_bytes
+from backend_service.inference._vllm_server import local_weight_bytes as _local_weight_bytes
+from backend_service.inference.base import LoadedModelInfo
 
 
 # Same path the Phase 8 install endpoint writes into. Centralised
@@ -100,77 +87,13 @@ def windows_path_to_wsl(path: str) -> str:
     return f"/mnt/{drive}/{tail}"
 
 
-# vLLM reserves ``--gpu-memory-utilization`` x total VRAM up front (weights plus the KV-cache pool) and
-# defaults to 0.92, so a 1.1 GiB model took 23.6 of 24 GB and left nothing for the desktop or a second
-# model. The bridge sizes the share to the model instead: its weights x 1.3 plus 4 GiB for the KV cache and
-# activations (at least 6 GiB), never above the cap, and never more than what is free beside other apps.
-# A big card gives a small model a small share; a model that needs more than the cap gets the cap, and
-# ``CHAOSENGINE_VLLM_GPU_SHARE`` (0 to 1, the same switch as the native lane) overrides the lot.
+# The bridge never reserves more of the card than this: the Windows desktop draws on it too (see ``memory_share``).
 _WSL_GPU_SHARE_CAP = 0.85
-_WSL_GPU_KV_HEADROOM_BYTES = 4 * 1024**3
-_WSL_GPU_MIN_BUDGET_BYTES = 6 * 1024**3
-_WSL_GPU_FREE_MARGIN_BYTES = 1536 * 1024 * 1024
-_WEIGHT_FILE_SUFFIXES = (".safetensors", ".bin", ".pt", ".gguf")
-
-
-def _gpu_free_total_bytes() -> tuple[int, int] | None:
-    """Free and total memory of GPU 0 from the Windows driver's ``nvidia-smi`` (``None`` when unreadable)."""
-    try:
-        result = subprocess.run(
-            ["nvidia-smi", "--query-gpu=memory.free,memory.total", "--format=csv,noheader,nounits"],
-            capture_output=True,
-            text=True,
-            timeout=5.0,
-            check=False,
-        )
-        if result.returncode != 0:
-            return None
-        free_mib, total_mib = (int(part.strip()) for part in result.stdout.splitlines()[0].split(","))
-    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
-        return None
-    return free_mib * 1024**2, total_mib * 1024**2
-
-
-def _local_weight_bytes(path: str | None) -> int:
-    """Bytes of weight files in a local model folder; 0 for a repo id or a folder that is not there."""
-    if not path:
-        return 0
-    try:
-        folder = Path(path).expanduser()
-        if not folder.is_dir():
-            return 0
-        return sum(
-            entry.stat().st_size
-            for entry in folder.iterdir()
-            if entry.is_file() and entry.suffix.lower() in _WEIGHT_FILE_SUFFIXES
-        )
-    except OSError:
-        return 0
 
 
 def gpu_memory_utilization(weight_bytes: int = 0) -> float:
-    """The ``--gpu-memory-utilization`` share for one load (see the note above the constants)."""
-    override = os.environ.get("CHAOSENGINE_VLLM_GPU_SHARE", "").strip()
-    if override:
-        try:
-            value = float(override)
-        except ValueError:
-            value = 0.0
-        if 0.0 < value <= 1.0:
-            return value
-    sizes = _gpu_free_total_bytes()
-    if sizes is None:
-        return _WSL_GPU_SHARE_CAP
-    free, total = sizes
-    if total <= 0:
-        return _WSL_GPU_SHARE_CAP
-    share = _WSL_GPU_SHARE_CAP
-    if weight_bytes > 0:
-        budget = max(int(weight_bytes * 1.3) + _WSL_GPU_KV_HEADROOM_BYTES, _WSL_GPU_MIN_BUDGET_BYTES)
-        share = min(share, budget / total)
-    # vLLM refuses to start when its share is more than the free memory.
-    share = min(share, (free - _WSL_GPU_FREE_MARGIN_BYTES) / total)
-    return round(max(share, 0.05), 3)
+    """The ``--gpu-memory-utilization`` share for one load."""
+    return memory_share(_gpu_free_total_bytes, weight_bytes, cap=_WSL_GPU_SHARE_CAP)
 
 
 def _dflash_speculative_config(
@@ -180,61 +103,33 @@ def _dflash_speculative_config(
     path: str | None,
     model_ref: str,
 ) -> tuple[dict[str, Any] | None, str]:
-    """vLLM ``--speculative-config`` for a DFlash drafter, as the native lane builds it, plus a note.
-
-    Needs vLLM >= ``VLLM_DFLASH_MIN_VERSION`` inside WSL and a drafter registered for the target.
-    """
-    from dflash import VLLM_DFLASH_MIN_VERSION, _version_tuple, get_draft_model
-
-    parsed = _version_tuple(wsl_vllm_version or "")
-    if parsed is None or parsed < VLLM_DFLASH_MIN_VERSION:
-        need = ".".join(str(part) for part in VLLM_DFLASH_MIN_VERSION)
-        return None, f"DFlash needs vLLM {need} or newer in WSL (found {wsl_vllm_version or 'unknown'})."
-    from backend_service.model_resolution import resolve_dflash_target_ref
-    from backend_service.vllm_engine import _dflash_num_speculative_tokens
-
-    target = resolve_dflash_target_ref(canonical_repo=canonical_repo, path=path, model_ref=model_ref) or model_ref
-    draft_model = get_draft_model(target, allow_dflash2=True)
-    if not draft_model:
-        return None, f"DFlash unavailable for '{target}': no compatible draft model is registered."
-    config: dict[str, Any] = {"method": "dflash", "model": draft_model}
-    draft_tokens = _dflash_num_speculative_tokens(draft_model)
-    if draft_tokens:
-        config["num_speculative_tokens"] = draft_tokens
-    return config, f"DFlash speculative decoding active (draft: {draft_model})."
+    """The DFlash ``--speculative-config`` for the vLLM inside WSL, plus a note."""
+    return dflash_speculative_config(
+        vllm_version=wsl_vllm_version, canonical_repo=canonical_repo, path=path, model_ref=model_ref, where=" in WSL",
+    )
 
 
-class VllmWslEngine(BaseInferenceEngine):
+class VllmWslEngine(VllmServerEngine):
     """vLLM running inside the WSL isolated venv, proxied via HTTP.
 
-    Spawn shape: ``wsl -- <venv>/bin/python -m
+    Spawn shape: ``wsl --exec bash -c "<venv>/bin/python -m
     vllm.entrypoints.openai.api_server --model X --host 127.0.0.1
-    --port N``. We talk to it through the existing ``urllib`` HTTP
-    helpers — same as MtplxEngine. The Windows process inherits all
-    the stream / generate plumbing from ``BaseInferenceEngine`` so
-    upstream callers don't need a "is this WSL?" branch.
+    --port N"``. The HTTP side (readiness, chat, streaming) is
+    ``VllmServerEngine``, shared with the native Linux engine.
     """
 
     engine_name = "vllm-wsl"
     engine_label = "vLLM (WSL bridge)"
-    uses_dedicated_vram = True
-
-    def __init__(self, capabilities: BackendCapabilities) -> None:
-        self.capabilities = capabilities
-        self.loaded_model: LoadedModelInfo | None = None
-        self.process: subprocess.Popen[str] | None = None
-        self.port: int | None = None
-        self.log_path: Path | None = None
-        self.log_handle: Any = None
+    server_label = "vLLM (WSL)"
 
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _server_url(self, path: str) -> str:
-        if self.port is None:
-            raise RuntimeError("vLLM WSL server is not running.")
-        return f"http://127.0.0.1:{self.port}{path}"
+    def _request_json(
+        self, path: str, *, payload: dict[str, Any] | None = None, timeout: float,
+    ) -> dict[str, Any]:
+        return _http_json(self._server_url(path), payload=payload, timeout=timeout)
 
     def _build_wsl_command(
         self,
@@ -327,70 +222,6 @@ class VllmWslEngine(BaseInferenceEngine):
         # which expands ``$(...)``, backticks and ``$VAR`` even inside the ``shlex.quote`` single quotes (they sit in
         # its double quotes), so a model ref or path naming ``$(...)`` ran as a command (security review 2026-11-20).
         return ["wsl", "--exec", "bash", "-c", inner]
-
-    def _cleanup_process(self) -> None:
-        if self.process is not None and self.process.poll() is None:
-            try:
-                self.process.terminate()
-            except (ProcessLookupError, OSError):
-                pass
-            try:
-                self.process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                # vLLM loads big models — the graceful terminate can
-                # take a few seconds while it tears down CUDA tensors.
-                # If it's still alive after 10 s, SIGKILL.
-                try:
-                    self.process.kill()
-                except (ProcessLookupError, OSError):
-                    pass
-                try:
-                    self.process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    pass
-        self.process = None
-        self.port = None
-        if self.log_handle is not None:
-            try:
-                self.log_handle.close()
-            except OSError:
-                pass
-        self.log_handle = None
-
-    def process_pid(self) -> int | None:
-        if self.process is None or self.process.poll() is not None:
-            return None
-        return int(self.process.pid)
-
-    def _wait_for_server(self) -> None:
-        """Poll ``/v1/models`` until vLLM accepts requests, or the subprocess dies.
-
-        vLLM's startup is slow (~30-90 s for a 7B model on cold cache,
-        ~10-30 s for tiny models) because it builds CUDA-graph caches
-        + warms KV blocks. We give it the standard llama-timeout
-        budget and surface the captured log if it dies before becoming
-        ready.
-
-        Probes ``/v1/models`` rather than ``/health`` — vLLM's
-        ``/health`` returns 200 with an empty body, which trips
-        ``_http_json``'s ``json.loads`` (caught live during the FU-056
-        Phase 8 follow-up test). ``/v1/models`` returns the loaded
-        model list as JSON so the JSON parse succeeds.
-        """
-        deadline = time.time() + DEFAULT_LLAMA_TIMEOUT_SECONDS
-        last_error = "vLLM (WSL) did not become ready."
-        while time.time() < deadline:
-            if self.process is not None and self.process.poll() is not None:
-                logs = _read_log_with_root_cause(self.log_path)
-                raise RuntimeError(logs or "vLLM (WSL) exited during startup.")
-            try:
-                _http_json(self._server_url("/v1/models"), timeout=2.0)
-                return
-            except Exception as exc:  # noqa: BLE001 — best-effort poll
-                last_error = str(exc)
-            time.sleep(1.0)
-        logs = _read_log_with_root_cause(self.log_path)
-        raise RuntimeError(logs if logs else last_error)
 
     # ------------------------------------------------------------------
     # BaseInferenceEngine interface
@@ -537,208 +368,3 @@ class VllmWslEngine(BaseInferenceEngine):
             speculativeDecoding=spec_config is not None,
         )
         return self.loaded_model
-
-    def unload_model(self) -> None:
-        self._cleanup_process()
-        self.loaded_model = None
-
-    def generate(
-        self,
-        *,
-        prompt: str,
-        history: list[dict[str, Any]],
-        system_prompt: str | None,
-        max_tokens: int,
-        temperature: float,
-        images: list[str] | None = None,
-        tools: list[dict[str, Any]] | None = None,
-        thinking_mode: str | None = None,
-        samplers: dict[str, Any] | None = None,
-        reasoning_effort: str | None = None,
-        json_schema: dict[str, Any] | None = None,
-    ) -> GenerationResult:
-        if self.loaded_model is None:
-            raise RuntimeError("No model is loaded.")
-        if self.process is None or self.process.poll() is not None:
-            logs = _read_text_tail(self.log_path)
-            raise RuntimeError(logs or "The vLLM (WSL) server is not running.")
-
-        messages: list[dict[str, Any]] = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        for message in history:
-            role = message.get("role")
-            if role not in {"system", "user", "assistant", "tool"}:
-                continue
-            messages.append({
-                "role": role,
-                "content": _normalize_message_content(message.get("text", "")),
-            })
-        if prompt or not (history and history[-1].get("role") == "tool"):
-            messages.append({"role": "user", "content": prompt})
-
-        started_at = time.perf_counter()
-        payload: dict[str, Any] = {
-            "model": self.loaded_model.ref,
-            "messages": messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-            "stream": False,
-        }
-        if tools:
-            payload["tools"] = tools
-
-        try:
-            response = _http_json(
-                self._server_url("/v1/chat/completions"),
-                payload=payload,
-                timeout=DEFAULT_LLAMA_TIMEOUT_SECONDS,
-            )
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="ignore")
-            raise RuntimeError(detail or str(exc)) from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(str(exc.reason)) from exc
-
-        elapsed = max(time.perf_counter() - started_at, 1e-6)
-        choice = (response.get("choices") or [{}])[0]
-        message = choice.get("message") or {}
-        usage = response.get("usage") or {}
-        completion_tokens = int(usage.get("completion_tokens") or 0)
-        prompt_tokens = int(usage.get("prompt_tokens") or 0)
-        # vLLM's server leaves ``<think>...</think>`` inside ``content`` unless a reasoning parser is
-        # configured; drop it from the reply the way the llama.cpp lane does.
-        text = strip_thinking_tokens(str(message.get("content") or ""))
-
-        return GenerationResult(
-            text=text,
-            finishReason=str(choice.get("finish_reason") or "stop"),
-            promptTokens=prompt_tokens,
-            completionTokens=completion_tokens,
-            totalTokens=int(usage.get("total_tokens") or (prompt_tokens + completion_tokens)),
-            tokS=round(completion_tokens / elapsed, 1) if completion_tokens else 0.0,
-            responseSeconds=round(elapsed, 2),
-            runtimeNote=self.loaded_model.runtimeNote,
-        )
-
-    def stream_generate(
-        self,
-        *,
-        prompt: str,
-        history: list[dict[str, Any]],
-        system_prompt: str | None,
-        max_tokens: int,
-        temperature: float,
-        images: list[str] | None = None,
-        tools: list[dict[str, Any]] | None = None,
-        thinking_mode: str | None = None,
-        samplers: dict[str, Any] | None = None,
-        reasoning_effort: str | None = None,
-        json_schema: dict[str, Any] | None = None,
-    ) -> Iterator[StreamChunk]:
-        if self.loaded_model is None:
-            raise RuntimeError("No model is loaded.")
-        if self.process is None or self.process.poll() is not None:
-            logs = _read_text_tail(self.log_path)
-            raise RuntimeError(logs or "The vLLM (WSL) server is not running.")
-
-        messages: list[dict[str, Any]] = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        for message in history:
-            role = message.get("role")
-            if role not in {"system", "user", "assistant", "tool"}:
-                continue
-            messages.append({
-                "role": role,
-                "content": _normalize_message_content(message.get("text", "")),
-            })
-        if prompt or not (history and history[-1].get("role") == "tool"):
-            messages.append({"role": "user", "content": prompt})
-
-        payload: dict[str, Any] = {
-            "model": self.loaded_model.ref,
-            "messages": messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-            "stream": True,
-        }
-        if tools:
-            payload["tools"] = tools
-
-        url = self._server_url("/v1/chat/completions")
-        data = json.dumps(payload).encode("utf-8")
-        headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
-        request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        try:
-            resp = urllib.request.urlopen(request, timeout=DEFAULT_LLAMA_TIMEOUT_SECONDS)
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="ignore")
-            raise RuntimeError(detail or str(exc)) from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(str(exc.reason)) from exc
-
-        finish_reason = "stop"
-        prompt_tokens = 0
-        completion_tokens = 0
-        started_at = time.perf_counter()
-        # Split ``<think>`` blocks into the reasoning channel, as the llama.cpp lane does.
-        think_filter = ThinkingTokenFilter(detect_raw_reasoning=(thinking_mode or "off") != "off")
-
-        with resp:
-            for raw_line in resp:
-                line = raw_line.decode("utf-8", errors="ignore").strip()
-                if not line or not line.startswith("data:"):
-                    continue
-                data_str = line[len("data:"):].strip()
-                if data_str == "[DONE]":
-                    break
-                try:
-                    chunk = json.loads(data_str)
-                except json.JSONDecodeError:
-                    continue
-                choices = chunk.get("choices") or []
-                if not choices:
-                    continue
-                choice = choices[0]
-                delta = choice.get("delta") or {}
-                # A server started with a reasoning parser sends the block as its own field.
-                server_reasoning = delta.get("reasoning_content") or delta.get("reasoning")
-                if server_reasoning:
-                    yield StreamChunk(reasoning=str(server_reasoning))
-                text_delta = delta.get("content")
-                if text_delta:
-                    split = think_filter.feed(str(text_delta))
-                    if split.reasoning:
-                        yield StreamChunk(reasoning=split.reasoning)
-                    if split.reasoning_done:
-                        yield StreamChunk(reasoning_done=True)
-                    if split.text:
-                        yield StreamChunk(text=split.text)
-                # vLLM emits ``finish_reason`` on the last delta only.
-                fr = choice.get("finish_reason")
-                if fr:
-                    finish_reason = str(fr)
-                usage = chunk.get("usage") or {}
-                if usage:
-                    prompt_tokens = int(usage.get("prompt_tokens") or prompt_tokens)
-                    completion_tokens = int(usage.get("completion_tokens") or completion_tokens)
-
-        flushed = think_filter.flush()
-        if flushed.reasoning:
-            yield StreamChunk(reasoning=flushed.reasoning)
-        if flushed.reasoning_done:
-            yield StreamChunk(reasoning_done=True)
-        if flushed.text:
-            yield StreamChunk(text=flushed.text)
-
-        elapsed = max(time.perf_counter() - started_at, 1e-6)
-        yield StreamChunk(
-            done=True,
-            finish_reason=finish_reason,
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            total_tokens=prompt_tokens + completion_tokens,
-            tok_s=round(completion_tokens / elapsed, 1) if completion_tokens else 0.0,
-            runtime_note=self.loaded_model.runtimeNote if self.loaded_model else None,
-        )

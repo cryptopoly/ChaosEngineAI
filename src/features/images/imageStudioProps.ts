@@ -124,4 +124,6 @@ export interface ImageStudioTabProps {
   onVaryImageSeed: (artifact: ImageOutputArtifact) => void;
   onRevealPath: (path: string) => void;
   onDeleteImageArtifact: (id: string) => void;
+  /** Opens the Upscale dialog on this picture. */
+  onUpscaleImage: (artifact: ImageOutputArtifact) => void;
 }

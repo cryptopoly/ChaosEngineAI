@@ -1,6 +1,6 @@
 """Speech-to-text models on an NVIDIA GPU (Windows and Linux): the ``transformers-asr`` backend.
 
-They run through Transformers 5.25 in the ASR worker (``voice_worker_asr``) once the speech-to-text GPU add-on
+They run through Transformers 5.27 in the ASR worker (``voice_worker_asr``) once the speech-to-text GPU add-on
 (``stt-gpu``, ``voice_env_asr``) is installed. Each row names the files it needs, so a download skips the NeMo
 archive, the GGUF and the pictures that share the repo; ``minVramGb`` and ``minComputeCap`` are checked against this
 computer's GPU by ``voice_gpu`` before a request runs. Repos, licences and file sizes checked through the Hub API on
@@ -27,6 +27,11 @@ _LLM_FILES = [
     "chat_template.jinja", "config.json", "generation_config.json", "model.safetensors", "processor_config.json",
     "tokenizer.json", "tokenizer_config.json",
 ]
+# Cohere's own repos also hold pictures, test files and FP8 scales for another runtime.
+_COHERE_FILES = [
+    *_LLM_FILES, "special_tokens_map.json", "alignment_tokenizer/tokenizer.json",
+    "alignment_tokenizer/tokenizer_config.json",
+]
 _TRANSDUCER_FILES = [
     "config.json", "generation_config.json", "model.safetensors", "processor_config.json", "tokenizer.json",
     "tokenizer_config.json",
@@ -34,7 +39,8 @@ _TRANSDUCER_FILES = [
 
 
 # ``minVramGb``: the worker's own PyTorch peak (reserved) on the RTX 4090 run, 2026-11-19, 9.4 s clip, plus about 1 GB
-# for the CUDA context and margin: Qwen3-ASR 1.7B 3.97 GiB, 0.6B 1.63, Parakeet 2.49, Nemotron ASR 2.55, Granite 4.38.
+# for the CUDA context and margin: Qwen3-ASR 1.7B 3.97 GiB, 0.6B 1.63, Parakeet 2.49, Nemotron ASR 2.55, Granite 4.38; on
+# 2026-12-14 Cohere Transcribe 2 4.17 and its Nano 1.01.
 # Nemotron 3.5 Transcribe is the 64.7 GB of bf16 weights (32.4B parameters, counted on the meta device) plus room.
 # ``vramMeasured`` False: the figure is worked out from the weights, not a run (the card shows it as an estimate).
 def _gpu(family: str, licence: str, min_vram_gb: float, files: list[str], revision: str,
@@ -130,6 +136,13 @@ GPU_STT_MODELS: list[dict[str, Any]] = [
 
 # GPU sources for rows that already exist on the Mac (keyed by the row's ``key``).
 GPU_STT_SOURCES: dict[str, dict[str, Any]] = {
+    # Cohere Transcribe 2 (2026-12-04, Apache-2.0): Cohere's own Transformers weights, half precision.
+    "cohere-transcribe-2.0": {"source": ("CohereLabs/cohere-transcribe-2.0", 4.3),
+                              "gpu": _gpu("cohere-transcribe", "Apache-2.0", 5.0, _COHERE_FILES,
+                                          "9a3e4a35285e4d7a390bd632bc6a90c871fc7531")},
+    "cohere-transcribe-2.0-nano": {"source": ("CohereLabs/cohere-transcribe-2.0-nano", 0.91),
+                                   "gpu": _gpu("cohere-transcribe", "Apache-2.0", 2.0, _COHERE_FILES,
+                                               "6ae4cfe3a74eb329fc34d991e52fc027d0210ff7")},
     # NVIDIA's own Transformers weights (CC-BY-4.0), float32; the repo also holds the .nemo archive and a GGUF.
     "parakeet-tdt-v3": {"source": ("nvidia/parakeet-tdt-0.6b-v3", 2.51),
                         "gpu": _gpu("parakeet-tdt", "CC-BY-4.0", 3.5, _TRANSDUCER_FILES,

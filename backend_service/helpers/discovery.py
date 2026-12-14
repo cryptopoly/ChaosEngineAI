@@ -322,9 +322,12 @@ def _snapshot_has_complete_weights(repo_dir: Path) -> bool:
     """True when a snapshot of this HF cache entry holds a loadable weight set.
 
     Snapshot files are links created only once their blob has finished, so a
-    linked weight is complete. A split GGUF counts only with every part linked;
-    sharded safetensors are checked separately against their index.
+    linked weight is complete. A split GGUF counts only with every part linked (the
+    last one may be an n-gram table the repo's sizes share); sharded safetensors are
+    checked separately against their index.
     """
+    from backend_service.helpers.text_gguf import is_ngram_table, shared_table_for
+
     splits: dict[tuple[Path, str, int], set[int]] = {}
     for entry in (repo_dir / "snapshots").rglob("*"):
         name = entry.name
@@ -332,14 +335,18 @@ def _snapshot_has_complete_weights(repo_dir: Path) -> bool:
             continue
         if name.endswith(".safetensors") or (name.startswith("pytorch_model") and name.endswith(".bin")):
             return True
-        if not name.endswith(".gguf") or "mmproj" in name.lower():
+        if not name.endswith(".gguf") or "mmproj" in name.lower() or is_ngram_table(name):
             continue
         match = _GGUF_SPLIT_RE.match(name)
         if not match:
             return True
         key = (entry.parent, match["stem"], int(match["total"]))
         splits.setdefault(key, set()).add(int(match["index"]))
-    return any(len(parts) == total for (_, _, total), parts in splits.items())
+    return any(
+        len(parts) == total
+        or (parts == set(range(1, total)) and shared_table_for(folder / f"{stem}-00001-of-{total:05d}.gguf") is not None)
+        for (folder, stem, total), parts in splits.items()
+    )
 
 
 def _detect_broken_library_item(child: Path, file_format: str, source_kind: str | None = None) -> tuple[bool, str | None]:

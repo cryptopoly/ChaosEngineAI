@@ -69,6 +69,7 @@ from backend_service.helpers.discovery import (
     _discover_local_models,
     _model_family_payloads,
 )
+from backend_service.helpers.hf_cache_paths import publish_model_directories
 from backend_service.helpers.huggingface import (
     _known_repo_size_gb,
     _HF_REPO_PATTERN,
@@ -172,6 +173,7 @@ class ChaosEngineState:
         self._benchmarks_path = benchmarks_path if benchmarks_path is not None else BENCHMARKS_PATH
         self._library_cache_path = library_cache_path if library_cache_path is not None else LIBRARY_CACHE_PATH
         self.settings = _load_settings(self._settings_path)
+        publish_model_directories(self.settings["modelDirectories"])
         self._library_cache: tuple[float, list[dict[str, Any]]] | None = None
         self._library_scan_started: bool = False
         self._library_scan_done: threading.Event = threading.Event()

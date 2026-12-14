@@ -52,6 +52,43 @@ def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, cha
     return SwapChoice(True, "swap")
 
 
+_PICTURE_TOOLS = frozenset({"generate_image", "generate_video", "storyboard_generate"})
+
+
+def chat_fills_gpu_message(state: Any, name: str, args: dict[str, Any]) -> str | None:
+    """Why an image or video cannot run beside the chat model in a plain Studio turn, or None to let it start.
+
+    Only a Keep going run can unload the chat model around a render. Without one, a chat model that fills the card
+    leaves the render to die with an out-of-memory error, so say what to switch on instead. Deliberately cautious:
+    it speaks only when less than half of what the render needs is free, and would be even with every other model
+    unloaded. Music checks its own memory.
+    """
+    if name not in _PICTURE_TOOLS or getattr(getattr(state, "runtime", None), "loaded_model", None) is None:
+        return None
+    from backend_service.helpers.gpu import get_device_vram_total_gb
+    from backend_service.helpers.memory_gate import cuda_free_vram_gb, process_vram_reserved_gb
+
+    free = cuda_free_vram_gb(fresh=True)
+    total = get_device_vram_total_gb() if free is not None else None
+    if free is None or not total:
+        return None
+    app = AppSwap(state)
+    need, chat = app.job_gb(name, args), app.chat_gb()
+    if not need or not chat:
+        return None
+    if free + process_vram_reserved_gb() >= need / 2 or total - chat >= need / 2:
+        return None
+    if need + HEADROOM_GB > total:
+        return None  # too big for the card on its own: the render's own check explains that
+    model = getattr(state.runtime.loaded_model, "name", None) or "The chat model"
+    return (
+        f"{model} fills the graphics card: {free:.1f} GB of {total:.0f} GB is free and this render needs about "
+        f"{need:.0f} GB. Nothing is missing and nothing needs downloading. Tell the user to turn on Keep going "
+        "(Settings under the message box), which unloads the chat model while a render runs and loads it again "
+        "afterwards, or to load a smaller chat model. Then end your turn."
+    )
+
+
 def launch_fields(loaded: Any) -> dict[str, Any] | None:
     """The load request that brings this exact model back with the same launch settings."""
     if loaded is None or not getattr(loaded, "ref", None):

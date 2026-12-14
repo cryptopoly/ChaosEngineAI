@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import stat
+import subprocess
 import sys
 import textwrap
 import unittest
@@ -119,6 +120,43 @@ class MtplxEngineIntegrationTests(unittest.TestCase):
         finally:
             engine.unload_model()
         self.assertIsNone(engine.process_pid())
+
+    def _load_repo(self, engine: MtplxEngine, repo: str, *, speculative: bool = True):
+        return engine.load_model(
+            model_ref=repo, model_name=repo.rsplit("/", 1)[-1], canonical_repo=repo, source="catalog", backend="mtplx",
+            path=None, runtime_target=None, cache_strategy="native", cache_bits=0, fp16_layers=0, fused_attention=False,
+            fit_model_in_memory=True, context_tokens=8192, speculative_decoding=speculative,
+        )
+
+    def test_a_pack_made_for_mtplx_keeps_its_own_draft_length(self) -> None:
+        cases = {
+            ("Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed", True): (["--mtp"], ["--depth", "--no-mtp"]),
+            ("Qwen/Qwen3.5-7B", True): (["--mtp", "--depth"], ["--no-mtp"]),
+            ("Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed", False): (["--no-mtp"], ["--mtp", "--depth"]),
+        }
+        for (repo, speculative), (present, absent) in cases.items():
+            engine = self._make_engine()
+            with self.subTest(repo=repo, speculative=speculative):
+                with mock.patch("backend_service.inference.mtplx_engine.subprocess.Popen", wraps=subprocess.Popen) as popen:
+                    try:
+                        info = self._load_repo(engine, repo, speculative=speculative)
+                    finally:
+                        engine.unload_model()
+                command = popen.call_args_list[0].args[0]
+                for flag in present:
+                    self.assertIn(flag, command)
+                for flag in absent:
+                    self.assertNotIn(flag, command)
+                self.assertEqual(info.speculativeDecoding, speculative)
+
+    def test_the_note_names_the_draft_model_the_server_reports(self) -> None:
+        engine = self._make_engine()
+        engine.port = 1
+        report = {"ok": True, "smode_runtime": {"speculation_active": "block-drafter"}}
+        with mock.patch("backend_service.inference.mtplx_engine._http_json", return_value=report):
+            self.assertEqual(engine._drafting_label(None), "DFlash 2 block drafting")
+        with mock.patch("backend_service.inference.mtplx_engine._http_json", side_effect=OSError):
+            self.assertEqual(engine._drafting_label(3), "MTP speculative decoding, draft tokens: 3")
 
     def test_child_env_drops_import_redirecting_variables(self) -> None:
         """The packaged app exports PYTHONHOME / PYTHONPATH / DYLD_* for its own
@@ -417,6 +455,27 @@ class MtplxEngineControllerFallbackTests(unittest.TestCase):
             speculative_decoding=True,
         )
         self.assertIsInstance(engine, MLXWorkerEngine)
+
+    def test_packs_only_mtplx_reads_never_go_to_standard_mlx(self) -> None:
+        from backend_service.inference.controller import RuntimeController
+
+        repo = "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed"
+        controller = RuntimeController()
+        for available in (True, False):
+            controller.capabilities = BackendCapabilities(
+                pythonExecutable=sys.executable, mlxAvailable=True, mlxLmAvailable=True, mlxUsable=True,
+                mtplxAvailable=available,
+            )
+            select = dict(backend="mlx", runtime_target=None, path=None, model_ref=repo, canonical_repo=repo)
+            if available:
+                engine = controller._select_engine(**select, speculative_decoding=False)
+                self.assertEqual(engine.engine_name, "mtplx")
+                self.assertIsNone(controller._startup_fallback_label(
+                    engine, model_ref=repo, canonical_repo=repo, runtime_target=None, path=None,
+                ))
+            else:
+                with self.assertRaisesRegex(RuntimeError, "packed for MTPLX 3"):
+                    controller._select_engine(**select, speculative_decoding=True)
 
     def test_controller_select_engine_skips_mtplx_when_speculative_off(self) -> None:
         from backend_service.inference.controller import RuntimeController

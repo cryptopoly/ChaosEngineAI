@@ -238,9 +238,9 @@
       "requires": "Integrado"
     },
     "triattention": {
-      "description": "Compresión transparente de la caché KV integrada mediante vLLM. Solo Linux + CUDA; ChaosEngineAI no admite TriAttention en macOS.",
-      "requires": "Linux + GPU CUDA + backend vLLM. No compatible con macOS.",
-      "installHint": "Úsalo solo en un entorno Linux/CUDA que use ChaosEngineAI y luego reinicia la app."
+      "description": null,
+      "requires": null,
+      "installHint": null
     },
     "turboquant": {
       "description": "Ahorro de memoria. Guarda la caché KV en 1-4 bits (aproximadamente 4-5× más pequeña a 3 bits) para que las conversaciones largas quepan en mucha menos RAM. El precio es la velocidad: espera una generación más lenta que con Nativo; en MLX además desactiva la reutilización de la caché del historial del chat y no se puede combinar con la decodificación especulativa. Elígelo cuando un contexto largo no quepa en memoria; si no, quédate con Nativo. En MLX usa rotación de Hadamard + codebooks Lloyd-Max; en GGUF usa llama-server-turbo.",

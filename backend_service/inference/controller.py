@@ -31,6 +31,7 @@ from backend_service.reasoning_split import (
     ThinkingTokenFilter,
     strip_thinking_tokens as _strip_thinking_tokens,
 )
+from backend_service.helpers.text_gguf import shared_table_for
 from backend_service.helpers.request_guards import (
     SCHEMA_FALLBACK_NOTE,
     empty_reply_note,
@@ -124,7 +125,7 @@ from backend_service.inference.simple_engines import (
     MockInferenceEngine,
     RemoteOpenAIEngine,
 )
-from backend_service.inference._mtp import has_mtp_heads, has_mtp_heads_strict
+from backend_service.inference._mtp import has_mtp_heads, has_mtp_heads_strict, is_mtplx_only
 from backend_service.inference._tensorfold import TensorFoldMatch, match_model
 from backend_service.inference.tensorfold_engine import TensorFoldEngine
 from backend_service.inference.tensorfold_native_engine import TensorFoldNativeEngine
@@ -177,6 +178,14 @@ def _mlx_expected_on_this_host() -> bool:
     import sys
 
     return sys.platform == "darwin" and platform.machine() == "arm64"
+
+
+def _triattention_runs_in_process() -> bool:
+    """Whether this Python holds TriAttention beside a vLLM its patches work on (0.18 or older)."""
+    from cache_compression import registry
+
+    strategy = registry.get("triattention")
+    return bool(strategy is not None and strategy.has_vllm_backend())
 
 
 def _raise_if_folder_has_no_weights(target: str | None) -> None:
@@ -505,7 +514,9 @@ class RuntimeController:
             is_mtplx = "mtplx" in name or "/mtplx-venv/" in cmdline or " mtplx " in f" {cmdline} " or cmdline.endswith(" mtplx")
             is_tensorfold = "/tensorfold-venv/" in cmdline or "tensorfold-native" in cmdline
             is_splash = "/.chaosengine/splash/" in cmdline
-            if not (is_mlx_worker or is_llama or is_mtplx or is_tensorfold or is_splash):
+            # The Linux server only: the installer runs pip from the same environment.
+            is_vllm = "vllm.entrypoints.cli.main" in cmdline
+            if not (is_mlx_worker or is_llama or is_mtplx or is_tensorfold or is_splash or is_vllm):
                 continue
             if child.pid in tracked:
                 continue
@@ -525,6 +536,8 @@ class RuntimeController:
                 kind, label = "tensorfold", "TensorFold server"
             elif is_splash:
                 kind, label = "splash", "Splash server"
+            elif is_vllm:
+                kind, label = "vllm", "vLLM server"
             else:
                 kind, label = "llama_server", "llama-server"
             record = {
@@ -553,8 +566,8 @@ class RuntimeController:
         self._expire_orphan_records()
 
     _OWNED_PROCESS_MARKERS = (
-        "mlx_worker", "llama-server", "/mtplx-venv/", "/tensorfold-venv/", "tensorfold-native", "/.chaosengine/splash/", "voice_worker.py",
-        "music_worker.py", "/music-venv/",
+        "mlx_worker", "llama-server", "/mtplx-venv/", "/tensorfold-venv/", "tensorfold-native", "/.chaosengine/splash/",
+        "vllm.entrypoints.cli.main", "voice_worker.py", "music_worker.py", "/music-venv/", "/.chaosengine/ace-music/",
     )
 
     def stop_process(self, pid: int) -> dict[str, Any]:
@@ -887,6 +900,8 @@ class RuntimeController:
             and _splash.enabled()
             and family is not None
             and _looks_like_gguf(target)
+            # Splash has no option for an n-gram table kept in a file of its own.
+            and shared_table_for(_splash.gguf_file(target)) is None
         ):
             return SplashEngine(self.capabilities)
         return None
@@ -902,11 +917,14 @@ class RuntimeController:
     ) -> str | None:
         """Which engine's startup failure should fall back to standard MLX, if any.
 
-        MTPLX always can (it is an accelerator over a model MLX also loads).
+        MTPLX can (it is an accelerator over a model MLX also loads), except
+        for the packs only MTPLX reads.
         TensorFold can except for exclusive families, which standard MLX
         cannot load at all — there the error must reach the user.
         """
         if isinstance(engine, MtplxEngine):
+            if is_mtplx_only(canonical_repo, model_ref, runtime_target, path):
+                return None
             return "MTPLX"
         if isinstance(engine, SplashEngine) and self.capabilities.ggufAvailable:
             return "Splash"
@@ -930,6 +948,7 @@ class RuntimeController:
         model_ref: str = "",
         canonical_repo: str | None = None,
         speculative_decoding: bool = False,
+        cache_strategy: str = "native",
     ) -> BaseInferenceEngine:
         hint = (backend or "auto").lower()
         target = runtime_target or path
@@ -937,6 +956,14 @@ class RuntimeController:
         if hint in {"remote", "openai", "cloud"}:
             return RemoteOpenAIEngine(self.capabilities)
         _raise_if_folder_has_no_weights(target)
+        # Before TensorFold, whose family match also reads the model type: these packs are MTPLX's own format.
+        if hint in {"mlx", "auto", "mtplx"} and is_mtplx_only(canonical_repo, model_ref, target):
+            if not self.capabilities.mtplxAvailable:
+                raise RuntimeError(
+                    "This model is packed for MTPLX 3 and no other engine loads it. It needs an Apple silicon Mac "
+                    "with MTPLX installed or updated from the launch settings."
+                )
+            return MtplxEngine(self.capabilities)
         tensorfold = self._select_tensorfold(
             hint=hint,
             target=target,
@@ -992,18 +1019,25 @@ class RuntimeController:
             # ``VLLMEngine`` can't import vllm on Windows — the WSL
             # bridge engine spawns vLLM's OpenAI server inside the
             # managed venv at ``~/.chaosengine/vllm-venv`` and proxies
-            # the HTTP surface. On Linux + CUDA the native
-            # ``VLLMEngine`` stays preferred (no subprocess overhead).
+            # the HTTP surface.
             import sys
             if sys.platform == "win32" and self.capabilities.wslVllmAvailable:
                 from backend_service.inference.vllm_wsl_engine import VllmWslEngine
                 return VllmWslEngine(self.capabilities)
+            # On Linux vLLM runs from its own environment, as a separate server. Two cases stay in this process: a
+            # vLLM found in the backend's own Python when that environment is not installed, and TriAttention, whose
+            # patches have to be applied to the vLLM they run beside.
+            if self.capabilities.vllmVenvAvailable and not (
+                cache_strategy == "triattention" and _triattention_runs_in_process()
+            ):
+                from backend_service.inference.vllm_venv_engine import VllmVenvEngine
+                return VllmVenvEngine(self.capabilities)
             if self.capabilities.vllmAvailable:
                 from backend_service.vllm_engine import VLLMEngine
                 return VLLMEngine(self.capabilities)
             # Neither route works. Tailor the error to the platform —
-            # Windows users get the WSL bridge hint, Linux users get
-            # the pip-install hint.
+            # Windows users get the WSL bridge hint, Linux users the
+            # installer for vLLM's own environment.
             if sys.platform == "win32":
                 raise RuntimeError(
                     "vLLM backend requested but not installed. On Windows, "
@@ -1011,7 +1045,7 @@ class RuntimeController:
                 )
             raise RuntimeError(
                 "vLLM backend requested but not installed. "
-                "Install with: pip install vllm (Linux + CUDA only)."
+                "Install it under Settings > Accelerators (Linux with an NVIDIA GPU)."
             )
 
         # Auto-detect: try to find a real backend
@@ -1379,6 +1413,7 @@ class RuntimeController:
             model_ref=model_ref,
             canonical_repo=canonical_repo,
             speculative_decoding=speculative_decoding,
+            cache_strategy=cache_strategy,
         )
 
         if isinstance(selected_engine, TensorFoldEngine):

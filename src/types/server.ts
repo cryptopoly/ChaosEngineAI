@@ -138,6 +138,8 @@ export interface NativeBackendStatus {
   // backends without these fields don't break the TS contract.
   vllmAvailable?: boolean;
   vllmVersion?: string | null;
+  /** That vLLM runs from its own environment (Linux), not the backend's Python. */
+  vllmVenvAvailable?: boolean;
   mtplxAvailable?: boolean;
   mtplxPythonPath?: string | null;
   tensorfoldAvailable?: boolean;

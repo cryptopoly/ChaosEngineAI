@@ -20,6 +20,10 @@ export interface MusicLicence {
   url?: string;
   /** A line the licence asks you to show where the sounds are shared ("Powered by Stability AI"). */
   attribution?: string;
+  /** Where the attribution line must link to (ACE Music asks for a link to its site). */
+  attributionUrl?: string;
+  /** The terms are accepted in the app before the download; nothing has to be accepted on Hugging Face. */
+  acceptInApp?: boolean;
   /** Yearly revenue (US$) above which the free commercial licence ends. */
   revenueCapUsd?: number;
   note?: string;
@@ -60,8 +64,10 @@ export interface MusicModelVariant {
   id: string;
   /** `sound` rows (Stable Audio Open) make short effects and loops in the Studio's Sounds mode. */
   kind?: "music" | "sound";
-  /** Which pack runs it: the music pack by default, or the separate sounds pack. */
-  pack?: "music" | "sound";
+  /** Which pack runs it: the music pack by default, the sounds pack, or ACE Music's own. */
+  pack?: "music" | "sound" | "acemusic";
+  /** The most characters the description and the lyrics may have together. */
+  textMax?: number;
   familyId: string;
   familyName?: string;
   name: string;
@@ -158,7 +164,7 @@ export interface MusicSettings {
   idleUnloadMinutes: number;
 }
 
-/** The sounds pack and worker (Stable Audio Open), reported next to the music ones. */
+/** A second pack and its worker (the sounds pack, or ACE Music), reported next to the music ones. */
 export interface MusicSoundRuntime {
   lane: string;
   unavailableReason: string | null;
@@ -173,6 +179,8 @@ export interface MusicSoundRuntime {
 
 export interface MusicRuntimeStatus {
   sound?: MusicSoundRuntime;
+  /** ACE Music's pack and service; absent from an older backend. */
+  acemusic?: MusicSoundRuntime;
   lane: string;
   unavailableReason: string | null;
   /** A translation key for the reason (``music.unsupportedPlatform``); the reason text is the English fallback. */

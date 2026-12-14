@@ -5,11 +5,13 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  cancelAceMusicInstall,
   cancelMusicDownload,
   cancelMusicInstall,
   cancelSoundInstall,
   deleteMusicDownload,
   downloadMusicModel,
+  getAceMusicInstallStatus,
   getMusicCatalog,
   getMusicDownloadStatus,
   getMusicInstallStatus,
@@ -17,6 +19,7 @@ import {
   getSoundInstallStatus,
   saveMusicEmbedTag,
   saveMusicSettings,
+  startAceMusicInstall,
   startMusicInstall,
   startSoundInstall,
 } from "../api";
@@ -39,6 +42,7 @@ export function useMusicRuntime(backendOnline: boolean, setErrorProp: (message: 
   const [downloads, setDownloads] = useState<Record<string, DownloadStatus>>({});
   const [installJob, setInstallJob] = useState<MusicInstallJob | null>(null);
   const [soundInstallJob, setSoundInstallJob] = useState<MusicInstallJob | null>(null);
+  const [aceMusicInstallJob, setAceMusicInstallJob] = useState<MusicInstallJob | null>(null);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
   const [selectedSoundModelId, setSelectedSoundModelId] = useState<string | null>(null);
@@ -52,6 +56,7 @@ export function useMusicRuntime(backendOnline: boolean, setErrorProp: (message: 
       setRuntime(next);
       setInstallJob((previous) => (previous?.running ? previous : next.install));
       if (next.sound) setSoundInstallJob((previous) => (previous?.running ? previous : next.sound?.install ?? null));
+      if (next.acemusic) setAceMusicInstallJob((previous) => (previous?.running ? previous : next.acemusic?.install ?? null));
     } catch (err) {
       setError(message(err));
     }
@@ -183,6 +188,37 @@ export function useMusicRuntime(backendOnline: boolean, setErrorProp: (message: 
     return () => window.clearInterval(timer);
   }, [soundInstallRunning, refreshMusicData]);
 
+  // And ACE Music's.
+  const aceMusicInstallRunning = Boolean(aceMusicInstallJob?.running);
+  useEffect(() => {
+    if (!aceMusicInstallRunning) return;
+    const timer = window.setInterval(() => {
+      void getAceMusicInstallStatus()
+        .then((job) => {
+          setAceMusicInstallJob(job);
+          if (!job.running) void refreshMusicData();
+        })
+        .catch(() => undefined);
+    }, INSTALL_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [aceMusicInstallRunning, refreshMusicData]);
+
+  const startAceMusicPackInstall = useCallback(async () => {
+    try {
+      setAceMusicInstallJob(await startAceMusicInstall());
+    } catch (err) {
+      setError(message(err));
+    }
+  }, [setError]);
+
+  const cancelAceMusicPackInstall = useCallback(async () => {
+    try {
+      setAceMusicInstallJob(await cancelAceMusicInstall());
+    } catch (err) {
+      setError(message(err));
+    }
+  }, [setError]);
+
   const startSoundPackInstall = useCallback(async () => {
     try {
       setSoundInstallJob(await startSoundInstall());
@@ -295,6 +331,9 @@ export function useMusicRuntime(backendOnline: boolean, setErrorProp: (message: 
     setSelectedSoundModelId,
     startSoundPackInstall,
     cancelSoundPackInstall,
+    aceMusicInstallJob,
+    startAceMusicPackInstall,
+    cancelAceMusicPackInstall,
     catalogLoaded,
     selectedModelId,
     setSelectedModelId,

@@ -188,10 +188,47 @@ export interface ImageOutputArtifact {
   runtimeNote?: string | null;
   qualityPreset?: ImageQualityPreset | null;
   draftMode?: boolean | null;
+  /** Set on an upscaled picture: how much larger, and what it was made from. */
+  upscale?: ImageUpscaleInfo | null;
   /** Set when a Storyboard batch made it: the project and shot it belongs to. */
   projectId?: string | null;
   projectName?: string | null;
   shotId?: string | null;
+}
+
+export interface ImageUpscaleInfo {
+  scale: number;
+  sourceWidth: number;
+  sourceHeight: number;
+  sourceName: string;
+  sourceArtifactId?: string | null;
+  sourceModelName?: string | null;
+}
+
+/** GET /api/images/upscale: the upscaler model and whether it can run here. */
+export interface ImageUpscaleStatus {
+  model: {
+    id: string;
+    name: string;
+    provider: string;
+    repo: string;
+    link: string;
+    licence?: import("../components/LicenceChip").ModelLicence;
+    scales: number[];
+    sizeGb: number;
+  };
+  installed: boolean;
+  engineAvailable: boolean;
+  engineReason?: string | null;
+  maxOutputPixels: number;
+  maxOutputSide: number;
+}
+
+/** One picture: a saved one by its id, or a file by its path. */
+export interface ImageUpscalePayload {
+  artifactId?: string;
+  path?: string;
+  scale: number;
 }
 
 export interface ImageGenerationPayload {

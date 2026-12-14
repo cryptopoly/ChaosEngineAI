@@ -31,6 +31,7 @@ function props(overrides: Partial<ImageStudioTabProps> = {}, variant?: Partial<I
     imageCatalog: [family],
     selectedImageModelId: selected.id,
     onSelectedImageModelIdChange: noop,
+    onUpscaleImage: noop,
     selectedImageVariant: selected,
     selectedImageFamily: family,
     selectedImageLoaded: false,

@@ -39,6 +39,7 @@
       "mtplx": "MTPLX インストール",
       "tensorfold": "TensorFold インストール",
       "mflux": "mflux インストール",
+      "vllm": null,
       "vllmWsl": "vLLM-in-WSL インストール",
       "ltx2": "LTX-2.3 エンジンのインストール"
     },

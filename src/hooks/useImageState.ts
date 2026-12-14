@@ -32,6 +32,7 @@ import {
   varyImageSeed,
 } from "../features/image/galleryActions";
 
+import { useImageUpscale } from "./useImageUpscale";
 import { IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS } from "../constants";
 import {
   flattenImageVariants,
@@ -740,6 +741,22 @@ export function useImageState(
     });
   }
 
+  const imageUpscale = useImageUpscale({
+    activeImageDownloads,
+    setError,
+    setImageOutputs,
+    setImageRuntimeStatus,
+    setImageBusyLabel,
+    setShowImageGenerationModal,
+    setImageGenerationStartedAt,
+    setImageGenerationError,
+    setImageGenerationCancelled,
+    setImageGenerationCancelling,
+    setImageGenerationArtifacts,
+    setSelectedImageGenerationArtifactId,
+    setImageGenerationRunInfo,
+  });
+
   function handleUseSameImageSettings(artifact: ImageOutputArtifact, closeModal = false): void {
     useSameImageSettings(artifact, closeModal, {
       hydrateFormFromArtifact: hydrateImageFormFromArtifact,
@@ -872,6 +889,7 @@ export function useImageState(
     handleDeleteImageArtifact,
     handleVaryImageSeed,
     handleUseSameImageSettings,
+    imageUpscale,
     gpuBundleJob,
   };
 }

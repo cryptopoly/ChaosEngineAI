@@ -98,6 +98,20 @@ Every artifact lands in the gallery automatically. Filter by model, runtime,
 frame size, or full-text search across prompts. Each card carries the
 full generation manifest so you can reproduce a result exactly.
 
+### Upscaling
+
+**Upscale…** in a card's menu, or on a finished image in the Studio, makes a
+copy 2x or 4x larger with restored detail. **Upscale an image…** at the top of
+the Gallery does the same for a PNG, JPEG or WebP file from disk. The original
+is never changed; the copy is saved to the Gallery and says what it was made
+from.
+
+It uses Kandinsky ImageSR 2.0 (MIT, a 4.4 GB download offered the first time)
+through stable-diffusion.cpp, tile by tile, so GPU memory stays at about 8 GB
+whatever the size. A result can be up to 67 megapixels (8192 × 8192) and 16384
+pixels a side. On an RTX 4090, 1024² to 2048² takes about 9 seconds, to 4096²
+about 25 seconds, and an 8192² result just under 3 minutes.
+
 ## CLI
 
 ```bash

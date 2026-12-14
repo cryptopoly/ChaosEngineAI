@@ -58,6 +58,26 @@ _STT_MODELS: list[dict[str, Any]] = [
         "sources": {"nemotron-asr-mlx": ("mlx-community/nemotron-3.5-asr-streaming-0.6b-8bit", 0.72)},
     },
     {
+        # Cohere's open model of 2026-12-04 (Apache-2.0, 14 languages, word timings of its own). On the Mac the 8-bit
+        # conversions by mlx-community run through mlx-audio 0.6.10 (not yet run on a Mac).
+        "key": "cohere-transcribe-2.0",
+        "licence": "Apache-2.0",
+        "name": "Cohere Transcribe 2",
+        "languages": "14 languages, automatic detection",
+        "default": False,
+        "translate": False,
+        "sources": {"cohere-asr-mlx": ("mlx-community/cohere-transcribe-2.0-8bit", 2.57)},
+    },
+    {
+        "key": "cohere-transcribe-2.0-nano",
+        "licence": "Apache-2.0",
+        "name": "Cohere Transcribe 2 Nano",
+        "languages": "14 languages, automatic detection",
+        "default": False,
+        "translate": False,
+        "sources": {"cohere-asr-mlx": ("mlx-community/cohere-transcribe-2.0-nano-8bit", 0.56)},
+    },
+    {
         "key": "whisper-large-v3-turbo",
         "licence": "MIT",
         "name": "Whisper Large v3 Turbo",
@@ -125,7 +145,7 @@ class UnknownSttModelError(ValueError):
 
 def _lane_backends() -> tuple[str, ...]:
     if voice_env.lane() == "mlx":
-        return ("parakeet-mlx", "nemotron-asr-mlx", "mlx-whisper")
+        return ("parakeet-mlx", "nemotron-asr-mlx", "cohere-asr-mlx", "mlx-whisper")
     from backend_service import voice_env_asr  # noqa: PLC0415
 
     # The GPU models first when the speech-to-text GPU add-on is in; faster-whisper always (Whisper, and the fallback).
@@ -493,6 +513,8 @@ def transcribe_file(
         raise ValueError("This model cannot translate. Choose Whisper Small or Whisper Base.")
     if speakers and not voice_env.diarize_installed():
         raise RuntimeError("Speaker labels need a voice runtime update. Update it from Voice > Models.")
+    if backend == "cohere-asr-mlx" and "cohere-asr" in voice_env.missing_features():
+        raise RuntimeError("Cohere Transcribe 2 needs a voice runtime update. Update it from Voice > Models.")
     snapshot = _hf_snapshot_path(repo)
     family = _check_gpu_source(backend, repo, snapshot)
     notes: list[str] = []

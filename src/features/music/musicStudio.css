@@ -31,9 +31,18 @@
 .music-studio__model-bar .music-studio__model-picker {
   width: 100%;
 }
+/* ACE Music's licence asks for its link at the size of the app's ordinary secondary text, always in view. */
 .music-studio__attribution {
   margin: 0;
-  font-size: 0.82rem;
+}
+.music-studio__attribution .link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
 }
 .music-studio__details {
   display: flex;

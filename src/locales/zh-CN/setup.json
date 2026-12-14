@@ -39,6 +39,7 @@
       "mtplx": "MTPLX 安装",
       "tensorfold": "TensorFold 安装",
       "mflux": "mflux 安装",
+      "vllm": null,
       "vllmWsl": "vLLM-in-WSL 安装",
       "ltx2": "LTX-2.3 引擎安装"
     },

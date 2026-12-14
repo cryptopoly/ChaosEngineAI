@@ -474,7 +474,7 @@ def memory_note(items: list[dict[str, Any]], state: Any | None) -> dict[str, Any
         import psutil
 
         from backend_service.helpers.busy_advice import DEFAULT_JOB_PEAK_GB, busy_advice, running_jobs_now
-        from backend_service.helpers.memory_gate import available_memory_gb
+        from backend_service.helpers.memory_gate import available_memory_gb, cuda_free_vram_gb
 
         memory = psutil.virtual_memory()
         total_gb = memory.total / (1024 ** 3)
@@ -488,9 +488,11 @@ def memory_note(items: list[dict[str, Any]], state: Any | None) -> dict[str, Any
         advice = busy_advice(running_jobs_now(), max(peaks) if peaks else None, total_gb, free_gb)
         loaded = getattr(getattr(state, "runtime", None), "loaded_model", None) if state is not None else None
         chat_model = getattr(loaded, "name", None)
+        gpu_free = cuda_free_vram_gb()  # a card with its own memory: the render needs room there, not in RAM
         return {
             "chatModel": chat_model,
             "freeGb": round(free_gb, 1),
+            "gpuFreeGb": round(gpu_free, 1) if gpu_free is not None else None,
             "totalGb": round(total_gb, 1),
             "peakGb": round(max(peaks), 1) if peaks else None,
             "level": advice["level"],

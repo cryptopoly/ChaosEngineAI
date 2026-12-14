@@ -17,6 +17,7 @@ import base64
 import json
 import urllib.parse
 from datetime import datetime
+from functools import lru_cache
 from html import escape as html_escape
 from pathlib import Path
 from typing import Any
@@ -63,6 +64,33 @@ def _image_output_directory(image_outputs_dir: Path, created_at: str | None = No
     return output_dir
 
 
+# A saved picture over this size is shown through a smaller copy: the Gallery sends every preview inside its answer, and
+# an upscaled 8192x8192 PNG is about 130 MB.
+_PREVIEW_FULL_MAX_BYTES = 16 * 1024 * 1024
+_PREVIEW_SIDE = 2048
+
+
+@lru_cache(maxsize=64)
+def _reduced_preview(path: str, _modified_ns: int, _size: int) -> bytes | None:
+    """A WebP copy at most ``_PREVIEW_SIDE`` a side, or None when the file cannot be read. Kept in memory per file."""
+    import io
+
+    from PIL import Image
+
+    try:
+        with Image.open(path) as image:
+            image.load()
+            mode = "RGBA" if "A" in image.getbands() else "RGB"
+            # reduce() first: much quicker than a full-quality resize from 67 megapixels.
+            small = image.convert(mode).reduce(max(1, max(image.size) // (_PREVIEW_SIDE * 2)))
+            small.thumbnail((_PREVIEW_SIDE, _PREVIEW_SIDE))
+            buffer = io.BytesIO()
+            small.save(buffer, format="WEBP", quality=88)
+            return buffer.getvalue()
+    except Exception:  # noqa: BLE001 - Pillow raises many types; the full file is the fallback
+        return None
+
+
 def _preview_data_url_from_image_path(image_path: str | None) -> str:
     if not image_path:
         return ""
@@ -73,6 +101,11 @@ def _preview_data_url_from_image_path(image_path: str | None) -> str:
     try:
         if suffix == ".svg":
             return f"data:image/svg+xml;charset=utf-8,{urllib.parse.quote(path.read_text(encoding='utf-8'))}"
+        stat = path.stat()
+        if stat.st_size > _PREVIEW_FULL_MAX_BYTES:
+            reduced = _reduced_preview(str(path), stat.st_mtime_ns, stat.st_size)
+            if reduced:
+                return f"data:image/webp;base64,{base64.b64encode(reduced).decode('ascii')}"
         mime_type = "image/png" if suffix == ".png" else "image/jpeg" if suffix in {".jpg", ".jpeg"} else "application/octet-stream"
         encoded = base64.b64encode(path.read_bytes()).decode("ascii")
         return f"data:{mime_type};base64,{encoded}"
@@ -113,6 +146,8 @@ def _hydrate_image_artifact(payload: dict[str, Any]) -> dict[str, Any]:
         "qualityPreset": str(payload.get("qualityPreset") or "") or None,
         "draftMode": bool(payload.get("draftMode")),
         "referenceImagePaths": list(payload.get("referenceImagePaths") or []) or None,
+        # Set on an upscaled picture: the scale and where it came from (routes/image_upscale.py).
+        "upscale": payload.get("upscale") if isinstance(payload.get("upscale"), dict) else None,
         "projectId": str(payload.get("projectId") or "") or None,
         "projectName": str(payload.get("projectName") or "") or None,
         "shotId": str(payload.get("shotId") or "") or None,

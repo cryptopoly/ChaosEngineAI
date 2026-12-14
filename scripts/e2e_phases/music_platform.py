@@ -1,5 +1,6 @@
 """Phase 11 checks (FU-139, FU-274): the music runtime's lane matches the host, and hosts without a lane refuse install;
-``real_sound`` makes one real Stable Audio 3 clip on CUDA when the sounds pack and its weights are there.
+``real_sound`` makes one real Stable Audio 3 clip on CUDA when the sounds pack and its weights are there, and
+``ace_music`` one real ACE Music song when its pack and weights are.
 
 Called from ``phase_11`` in ``scripts/e2e_test_suite.py`` as ``check(call, runtime)`` where ``call(method, path,
 payload)`` returns ``(status, json)`` against ``/api/music``. Three paths:
@@ -88,6 +89,44 @@ def real_sound(call: Callable[..., tuple[int, Any]], fetch: Callable[[str], tupl
     except ImportError:
         pass
     return "pass", "", {"jobSeconds": body.get("seconds"), "vramPeakGb": vram, "rmsDb": rms_db, "bytes": len(data)}
+
+
+ACE_MUSIC_ID = "ACE-Music/ACE-Music-V1-Flash"
+
+
+def ace_music(call: Callable[..., tuple[int, Any]], fetch: Callable[[str], tuple[int, bytes]],
+              runtime: dict[str, Any], cleanup: list[str]) -> tuple[str, str, dict[str, Any]]:
+    """ACE Music: the row carries the link its licence asks for and the runtime its own pack; with the pack and the
+    weights installed, one real 20 s song comes back as a 48 kHz stereo FLAC of about that length."""
+    code, rows = _rows(call)
+    row = next((v for v in rows if v.get("id") == ACE_MUSIC_ID), None)
+    if code != 200 or row is None:
+        return "fail", f"catalog HTTP {code}; no ACE Music row", {}
+    licence = row.get("licence") or {}
+    if (licence.get("attribution"), licence.get("attributionUrl")) != ("ACE Music", "https://acemusic.ai") or not licence.get("acceptInApp"):
+        return "fail", f"the licence's link or its accept step is missing: {licence}", {}
+    pack = runtime.get("acemusic") or {}
+    if "lane" not in pack or "install" not in pack:
+        return "fail", "the runtime has no ACE Music block", {}
+    code, _body = call("POST", "/generate", {"caption": "x" * 200, "lyrics": "y" * 4000, "modelId": ACE_MUSIC_ID})
+    if code not in (400, 422):
+        return "fail", f"a text over the model's limit was not refused: HTTP {code}", {}
+    if not pack.get("installed") or not row.get("availableLocally"):
+        return "pass", "", {"song": "not made: pack or weights not installed", "lane": pack.get("lane")}
+    code, body = call("POST", "/generate", {"caption": "e2e check, warm acoustic pop, female vocal, soft drums",
+                                            "lyrics": "[verse]\nA light comes on across the bay\nand morning finds its way",
+                                            "seconds": 20, "seed": 11, "modelId": ACE_MUSIC_ID, "title": "E2E ACE Music"})
+    if code != 200 or not (body or {}).get("items"):
+        return "fail", f"generate: HTTP {code} {str(body)[:200]}", {}
+    item = body["items"][0]
+    cleanup.append(item["id"])
+    if (item.get("sampleRate"), item.get("channels")) != (48000, 2) or not 10 <= float(item.get("durationS") or 0) <= 25:
+        return "fail", f"song facts wrong: {item}", {}
+    code, data = fetch(f"/api/music/library/{item['id']}/audio")
+    if code != 200 or not data.startswith(b"fLaC"):
+        return "fail", f"audio: HTTP {code}", {}
+    call("POST", "/unload")
+    return "pass", "", {"jobSeconds": body.get("seconds"), "durationS": item.get("durationS"), "bytes": len(data)}
 
 
 def check(call: Callable[..., tuple[int, Any]], runtime: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:

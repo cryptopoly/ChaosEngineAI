@@ -15,6 +15,11 @@ PyPI)::
 Then add either ``mlx_lm`` (macOS) or ``vllm`` (Linux/CUDA). The vLLM
 patches only work on vLLM 0.18 and older (see ``vllm_unsupported_reason``),
 and they need a calibration stats file per model (``find_stats_file``).
+
+The patches are applied to the vLLM imported by the backend itself, so this
+strategy never runs in the vLLM that Setup installs: that one is newer and is
+a separate server in its own environment (``backend_service/vllm_venv.py``).
+It needs a backend whose own Python holds ``triattention`` and vLLM 0.18.
 """
 
 from __future__ import annotations
@@ -82,6 +87,15 @@ def vllm_unsupported_reason(vllm_version: str | None) -> str | None:
         "engine then crashes. Use TriAttention from a separate vLLM 0.18 "
         "environment."
     )
+
+
+def _setup_vllm_version() -> str | None:
+    """The vLLM that Setup installed into its own environment (Linux), if any."""
+    try:
+        from backend_service.vllm_venv import installed_version
+    except ImportError:
+        return None
+    return installed_version()
 
 
 def stats_dir() -> Path:
@@ -195,10 +209,17 @@ class TriAttentionStrategy(CacheStrategy):
         return _module_available("triattention") and _module_available("vllm")
 
     def vllm_blocked_reason(self) -> str | None:
-        """Why the installed triattention + vLLM pair cannot compress, if it cannot."""
-        if not self._vllm_installed():
+        """Why the installed vLLM cannot run TriAttention, if it cannot."""
+        if self._vllm_installed():
+            return vllm_unsupported_reason(_installed_vllm_version())
+        setup_version = _setup_vllm_version()
+        if setup_version is None:
             return None
-        return vllm_unsupported_reason(_installed_vllm_version())
+        return (
+            f"TriAttention cannot run with the vLLM that Setup installs ({setup_version}). That vLLM is a separate "
+            "server in its own environment, and TriAttention's patches only work on vLLM 0.18 and older inside "
+            "the backend's own Python. Models load without it, with the native cache."
+        )
 
     def has_vllm_backend(self) -> bool:
         return self._vllm_installed() and self.vllm_blocked_reason() is None
@@ -245,7 +266,8 @@ class TriAttentionStrategy(CacheStrategy):
                 "mlx-lm — then restart the app."
             )
         return (
-            "Install TriAttention + vLLM 0.18 on Linux/CUDA: pip install "
+            "TriAttention needs vLLM 0.18 or older in the backend's own Python, which Setup does not install. "
+            "Run the backend from a separate environment (Linux with an NVIDIA GPU) made with: pip install "
             "'triattention @ git+https://github.com/WeianMao/triattention.git' "
             "'vllm<0.19'."
         )

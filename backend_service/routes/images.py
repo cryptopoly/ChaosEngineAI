@@ -444,7 +444,12 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         # T5EncoderModel symptom that bites video generation. Run the
         # diagnostic so the user sees the actual missing/broken module
         # instead of "Could not import module 'T5EncoderModel'".
-        friendly = diagnose_diffusers_lazy_import_error(str(exc))
+        from backend_service.helpers.hf_errors import missing_model_files_message
+
+        friendly = (
+            missing_model_files_message(exc, str(variant.get("name")), "Images > Models")
+            or diagnose_diffusers_lazy_import_error(str(exc))
+        )
         detail = friendly or f"Image generation failed for {variant.get('name')}: {type(exc).__name__}: {exc}"
         raise HTTPException(
             status_code=500,

@@ -34,6 +34,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 from backend_service.helpers.sdcpp_progress import parse_step
 from backend_service.sdcpp_image_runtime import missing_binary_message
 from backend_service.video_runtime import (
@@ -354,6 +355,7 @@ class SdCppVideoEngine:
             try:
                 resolved[flag] = hf_hub_download(
                     repo_id=source["repo"], filename=source["file"], local_files_only=True,
+                    **hub_cache_kwargs(source["repo"], source["file"]),
                 )
             except Exception as exc:  # noqa: BLE001 - any miss reads the same to the user
                 raise RuntimeError(
@@ -372,7 +374,7 @@ class SdCppVideoEngine:
         seed: int,
         offload: bool,
     ) -> list[str]:
-        """The text-to-audio-video command from docs/models/minimax_h3.md at sd.cpp 4e1f8e1 ("Legacy CLI"; unchanged since 3f8527a).
+        """The text-to-audio-video command from docs/models/minimax_h3.md at sd.cpp 999f489 ("Legacy CLI"; unchanged since 3f8527a).
 
         Guidance is always 1 (the weights are CFG-distilled), so no negative prompt is passed. ``--offload-to-cpu``
         only off macOS (unified memory gains nothing from it). Width, height and frames arrive aligned.
@@ -426,6 +428,7 @@ class SdCppVideoEngine:
         return hf_hub_download(
             repo_id=config.ggufRepo,
             filename=config.ggufFile,
+            **hub_cache_kwargs(config.ggufRepo, config.ggufFile),
         )
 
     def _build_cli_args(

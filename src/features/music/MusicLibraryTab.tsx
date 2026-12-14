@@ -36,12 +36,15 @@ import {
   type LibraryKind,
   type LibrarySort,
 } from "./musicLogic";
+import { LicenceAttribution } from "./aceMusic";
 import { useTrackAudio } from "./useTrackAudio";
 
 export interface MusicLibraryTabProps {
   music: UseMusicState;
   backendOnline: boolean;
   onTabChange: (request: TabRequest) => void;
+  /** Opens the attribution link shown while the library holds a track of a model whose licence asks for one. */
+  onOpenExternalUrl?: (url: string) => void;
 }
 
 /**
@@ -148,7 +151,7 @@ function RenameField({ item, onRename, onDone }: { item: MusicLibraryItem; onRen
   );
 }
 
-export function MusicLibraryTab({ music, backendOnline, onTabChange }: MusicLibraryTabProps) {
+export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExternalUrl }: MusicLibraryTabProps) {
   const { t } = useTranslation("studio");
   const { library, runtime } = music;
   const storyboard = useSendToStoryboard((tab) => onTabChange(tab));
@@ -324,6 +327,8 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange }: MusicLibr
   const showLabel = t("musicLibrary.kindFilter.label", { defaultValue: "Show" });
   const tagLabel = t("musicLibrary.filter.tag", { defaultValue: "Tag" });
   const projectValue = filter.project ?? ALL_PROJECTS;
+  // A model whose licence asks for its link on every screen that plays its music (ACE Music).
+  const attributed = music.variants?.find((variant) => variant.licence?.attributionUrl && library.items.some((item) => item.model === variant.id));
   const chips: FilterChip[] = [];
   if (kind !== "all") chips.push({ id: "kind", label: `${showLabel}: ${kindLabels[kind]}`, onRemove: () => chooseKind("all") });
   if (filter.tag) chips.push({ id: "tag", label: `${tagLabel}: ${filter.tag}`, onRemove: () => setFilter({ ...filter, tag: "" }) });
@@ -393,11 +398,14 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange }: MusicLibr
         layout={layout}
         onLayoutChange={setLayout}
         extra={
-          selected.size > 0 ? (
-            <button type="button" className="secondary-button danger-button" onClick={() => setPendingDelete([...selected])}>
-              {t("musicLibrary.deleteSelected", { defaultValue: "Delete selected ({n})", n: selected.size })}
-            </button>
-          ) : null
+          <>
+            <LicenceAttribution licence={attributed?.licence} onOpenExternalUrl={onOpenExternalUrl} />
+            {selected.size > 0 ? (
+              <button type="button" className="secondary-button danger-button" onClick={() => setPendingDelete([...selected])}>
+                {t("musicLibrary.deleteSelected", { defaultValue: "Delete selected ({n})", n: selected.size })}
+              </button>
+            ) : null}
+          </>
         }
       />
     ) : null;

@@ -24,11 +24,12 @@ from __future__ import annotations
 import io
 import os
 import platform
+import re
 import subprocess
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from backend_service.helpers.sdcpp_progress import parse_step
 from backend_service.image_runtime import (
@@ -73,6 +74,7 @@ _SUPPORTED_REPOS: frozenset[str] = frozenset({
     "leejet/Qwen-Image-2.1-GGUF",
     "unsloth/Qwen-Image-2.1-Turbo-GGUF",
     "leejet/flux-3-image-klein-GGUF",
+    "leejet/Ideogram-4.6-dev-GGUF",
     "leejet/FLUX.1-schnell-gguf",
     "leejet/FLUX.1-dev-gguf",
     "Tongyi-MAI/Z-Image",
@@ -81,9 +83,10 @@ _SUPPORTED_REPOS: frozenset[str] = frozenset({
 })
 
 
-# Distilled with no classifier-free guidance (MiniMax-H3-Image: six steps, CFG 1). ``--cfg-scale`` stays at 1 and
-# no negative prompt is passed, whatever the request carries; the Studio hides both inputs.
+# Distilled with no classifier-free guidance (MiniMax-H3-Image: six steps; Ideogram 4.6 dev: twelve). ``--cfg-scale``
+# stays at 1 and no negative prompt is passed, whatever the request carries; the Studio hides both inputs.
 _NO_GUIDANCE_REPOS: frozenset[str] = frozenset({
+    "leejet/Ideogram-4.6-dev-GGUF",
     "unsloth/MiniMax-H3-Image-GGUF",
 })
 
@@ -113,7 +116,9 @@ _DISTILLED_GUIDANCE_REPOS: frozenset[str] = frozenset({
 # Models that take reference pictures through ``-r`` (B1309). FLUX.3 Klein edits from VAE reference latents with
 # increasing position indexing, the default sd.cpp picks for it (docs/guides/edit.md); upstream allows up to 10,
 # the image request takes 4. Each picture is scaled to at most the output's area (1 MP cap) before encoding.
+# Ideogram 4.6 dev takes one or more (docs/models/ideogram4.md), 20,480 tokens in all at one per 32x32 pixels.
 _REFERENCE_IMAGE_LIMITS: dict[str, int] = {
+    "leejet/Ideogram-4.6-dev-GGUF": 4,
     "leejet/flux-3-image-klein-GGUF": 4,
 }
 
@@ -121,6 +126,45 @@ _REFERENCE_IMAGE_LIMITS: dict[str, int] = {
 def reference_image_limit(repo: str) -> int:
     """How many reference pictures this model takes through sd.cpp: 0 when none."""
     return _REFERENCE_IMAGE_LIMITS.get(repo, 0)
+
+
+# The first sd.cpp build that knows the model. An older one still draws a picture from the Ideogram 4.6 file, but a
+# different one, and ignores the reference pictures of an edit without saying so (build 1213, RTX 4090, 2026-12-14).
+_MIN_SD_BUILDS: dict[str, int] = {
+    "leejet/Ideogram-4.6-dev-GGUF": 1218,
+}
+_SD_BUILD_CACHE: dict[tuple[str, int, int], int | None] = {}
+
+
+def sd_build_number(binary: Path) -> int | None:
+    """The build in ``sd --version`` ("version master-1243-999f489"); None when it does not say. Read once per file."""
+    try:
+        stat = binary.stat()
+    except OSError:
+        return None
+    key = (str(binary), stat.st_size, int(stat.st_mtime))
+    if key not in _SD_BUILD_CACHE:
+        try:
+            done = subprocess.run([str(binary), "--version"], capture_output=True, text=True, errors="replace",
+                                  timeout=20, check=False)
+            match = re.search(r"version master-(\d+)-", done.stdout + done.stderr)
+        except (OSError, subprocess.SubprocessError):
+            match = None
+        _SD_BUILD_CACHE[key] = int(match.group(1)) if match else None
+    return _SD_BUILD_CACHE[key]
+
+
+def outdated_binary_message(binary: Path, repo: str, model_name: str) -> str | None:
+    """Why this ``sd`` is too old for the model, or None. A build that names no number is let through."""
+    needed = _MIN_SD_BUILDS.get(repo)
+    build = sd_build_number(binary) if needed else None
+    if not needed or build is None or build >= needed:
+        return None
+    script = "update-sdcpp.ps1" if os.name == "nt" else "update-sdcpp.sh"
+    return (
+        f"{model_name} needs stable-diffusion.cpp build {needed} or newer, and this one is build {build}. "
+        f"Run the {script} script in the scripts folder to update it."
+    )
 
 
 def _fetch_file(repo: str, filename: str) -> str:
@@ -133,11 +177,13 @@ def _fetch_file(repo: str, filename: str) -> str:
         from huggingface_hub import hf_hub_download, try_to_load_from_cache  # type: ignore
     except ImportError as exc:
         raise RuntimeError(f"huggingface_hub is required to resolve {filename}: {exc}") from exc
+    from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
     from backend_service.progress import IMAGE_PROGRESS
 
-    if not isinstance(try_to_load_from_cache(repo, filename), str):
+    where = hub_cache_kwargs(repo, filename)
+    if not isinstance(try_to_load_from_cache(repo, filename, **where), str):
         IMAGE_PROGRESS.set_message(f"Downloading {filename} from {repo} (first run only)")
-    return hf_hub_download(repo_id=repo, filename=filename)
+    return hf_hub_download(repo_id=repo, filename=filename, **where)
 
 
 def supported_repos() -> frozenset[str]:
@@ -244,6 +290,9 @@ class SdCppImageEngine:
                 "catalog entry that pins ``ggufRepo`` + ``ggufFile`` "
                 "(e.g. FLUX.1 Dev · sd.cpp Q4_K)."
             )
+        outdated = outdated_binary_message(binary, config.repo, config.modelName)
+        if outdated:
+            raise RuntimeError(outdated)
 
         from backend_service.progress import IMAGE_PROGRESS, PHASE_LOADING
 
@@ -416,10 +465,14 @@ class SdCppImageEngine:
         self,
         *,
         args: list[str],
-        config: ImageGenerationConfig,
+        config: ImageGenerationConfig | None,
         output_path: Path,
+        on_line: Callable[[str], None] | None = None,
     ) -> bytes:
-        """Spawn ``sd``, stream stdout into ``IMAGE_PROGRESS``, read result."""
+        """Spawn ``sd``, stream stdout into ``IMAGE_PROGRESS``, read result.
+
+        ``on_line`` reads the progress instead when a run is not one sampling loop (the upscaler counts tiles).
+        """
         from backend_service.progress import (
             IMAGE_PROGRESS,
             PHASE_DECODING,
@@ -449,8 +502,10 @@ class SdCppImageEngine:
                 if len(last_lines) > _LAST_OUTPUT_LINES:
                     last_lines.pop(0)
 
-                parsed = parse_step(stripped)
-                if parsed:
+                parsed = None if on_line else parse_step(stripped)
+                if on_line:
+                    on_line(stripped)
+                elif parsed:
                     step, total = parsed
                     if step <= 1:
                         IMAGE_PROGRESS.set_phase(PHASE_DIFFUSING, message="Diffusing")

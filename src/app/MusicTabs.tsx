@@ -18,9 +18,23 @@ export function MusicModelsView({ ctx }: { ctx: AppTabContext }) {
 }
 
 export function MusicStudioView({ ctx }: { ctx: AppTabContext }) {
-  return <MusicStudioTab music={ctx.musicState} backendOnline={ctx.backendOnline} onTabChange={ctx.setActiveTab} />;
+  return (
+    <MusicStudioTab
+      music={ctx.musicState}
+      backendOnline={ctx.backendOnline}
+      onTabChange={ctx.setActiveTab}
+      onOpenExternalUrl={(url) => void ctx.handleOpenExternalUrl(url)}
+    />
+  );
 }
 
 export function MusicLibraryView({ ctx }: { ctx: AppTabContext }) {
-  return <MusicLibraryTab music={ctx.musicState} backendOnline={ctx.backendOnline} onTabChange={ctx.setActiveTab} />;
+  return (
+    <MusicLibraryTab
+      music={ctx.musicState}
+      backendOnline={ctx.backendOnline}
+      onTabChange={ctx.setActiveTab}
+      onOpenExternalUrl={(url) => void ctx.handleOpenExternalUrl(url)}
+    />
+  );
 }

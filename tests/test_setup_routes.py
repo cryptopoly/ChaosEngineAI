@@ -230,11 +230,29 @@ class SetupRouteTests(unittest.TestCase):
             self.assertEqual(resp.status_code, 400, package)
             self.assertIn(hint, json.dumps(resp.json()))
             mock_run.assert_not_called()
-        with mock.patch("backend_service.routes.setup.sys.platform", "linux"),              mock.patch("backend_service.routes.setup.subprocess.run") as mock_run,              mock.patch("backend_service.routes.setup._extras_site_packages", return_value=Path("/tmp/x-extras")):
-            mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
+
+    def test_vllm_never_goes_into_the_shared_folder(self):
+        """Its torch and huggingface-hub replaced the GPU runtime's there: Linux starts the job for vLLM's own
+        environment, a Mac is told there is no build, and neither runs pip on the shared folder."""
+        from backend_service.routes.setup import _INSTALLABLE_PIP_PACKAGES
+
+        self.assertNotIn("vllm", _INSTALLABLE_PIP_PACKAGES)
+        job = {"id": "vllm-1", "phase": "installing", "message": "Starting the vLLM install...", "done": False}
+        with mock.patch("backend_service.routes.setup.sys.platform", "linux"), \
+                mock.patch("backend_service.routes.setup.start_install_vllm", return_value=job) as start, \
+                mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
             resp = self.client.post("/api/setup/install-package", json={"package": "vllm"})
         self.assertEqual(resp.status_code, 200)
-        mock_run.assert_called_once()
+        self.assertEqual(resp.json()["job"], job)
+        self.assertEqual(resp.json()["statusPath"], "/api/setup/install-vllm/status")
+        start.assert_called_once()
+        mock_run.assert_not_called()
+        with mock.patch("backend_service.routes.setup.sys.platform", "darwin"), \
+                mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
+            resp = self.client.post("/api/setup/install-package", json={"package": "vllm"})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("own environment", json.dumps(resp.json()))
+        mock_run.assert_not_called()
 
     def test_the_mlx_turboquant_package_is_skipped_off_macos(self):
         """D0167: on Windows and Linux TurboQuant is the turbo binary alone; the MLX pip step does not run."""

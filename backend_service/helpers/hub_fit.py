@@ -112,8 +112,10 @@ def quant_fits(
                 explicit_memory_gb=row.get("estimatedMemoryGb"),
             )
         else:
-            # A table kept in system memory is never more than about half of a file.
-            on_card = quant["bytes"] - min(host, quant["bytes"] // 2) if layout is None else quant["bytes"]
+            # A table kept in system memory is never more than about half of a file, unless it is a file of its own.
+            table = quant["table"]["bytes"] if discrete and quant.get("table") else 0
+            kept = table or min(host, quant["bytes"] // 2)
+            on_card = quant["bytes"] - kept if layout is None else quant["bytes"]
             variant = model.variant("GGUF", quant["label"], on_card, quant["file"])
             fit = variant_fit(variant, "chat", hardware, arch=arch, layout=layout)
         fits.append(fit)

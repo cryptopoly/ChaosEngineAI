@@ -405,6 +405,16 @@ class StudioTool(BaseTool):
         info = trim_result({**job.describe(), **extra})  # "next" leads, so the cut never takes it
         return StructuredToolOutput(text=_text(info), render_as="studio", data={"tool": self.name, **info})
 
+    def _gpu_full(self, args: dict[str, Any]) -> str | None:
+        """Why this render cannot run beside the chat model on this card, or None."""
+        try:
+            from backend_service.keep_going.gpu_swap import chat_fills_gpu_message
+            from backend_service.mcp_bridge.tools import _state, make_context
+
+            return chat_fills_gpu_message(_state(make_context(self._request)), self.name, args)
+        except Exception:  # noqa: BLE001 - a memory read never blocks a render
+            return None
+
     def execute_structured(self, **kwargs: Any) -> StructuredToolOutput:
         from backend_service.mcp_bridge.jobs import CURRENT_OWNER, STORE, JobLimitError
         from backend_service.mcp_bridge.scopes import required_scope
@@ -435,6 +445,9 @@ class StudioTool(BaseTool):
             kept = self._defer(self.name, args)
             if kept is not None:
                 return kept
+        full = self._gpu_full(args)
+        if full:
+            return self._error(full)
         token = CURRENT_OWNER.set(CHAT_OWNER)
         try:
             if needs_approval(self.name, args):

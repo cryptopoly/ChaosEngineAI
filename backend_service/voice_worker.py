@@ -153,7 +153,7 @@ def _load_stt(backend: str, source: str) -> Any:
             decode_audio(str(filename), sampling_rate)
         )
         model = from_pretrained(source)
-    elif backend == "nemotron-asr-mlx":
+    elif backend in ("nemotron-asr-mlx", "cohere-asr-mlx"):
         from mlx_audio.stt import load as load_stt  # type: ignore[import-untyped]
 
         model = load_stt(source)
@@ -256,6 +256,25 @@ def transcribe(request: dict[str, Any]) -> dict[str, Any]:
             segments.append(segment)
         # The sentences come back joined with two spaces.
         return {"text": " ".join(result.text.split()), "language": None, "segments": segments, "durationS": round(duration, 2)}
+    if backend == "cohere-asr-mlx":
+        if task == "translate":
+            raise ValueError("Translation to English needs a Whisper model.")
+        code = language.split("-")[0].lower() if language else None
+        if code and code not in _asr_module()._COHERE_LANGUAGES:
+            raise ValueError(f"Unsupported language '{language}' for Cohere Transcribe 2.")
+        # mlx-audio cuts the audio into 35 s windows at quiet points; each is one segment.
+        result = model.generate(audio, language=code or "auto", word_timestamps=want_words)
+        segments = []
+        for s in result.segments or []:
+            if not s["text"].strip():
+                continue
+            segment = {"start": round(float(s["start"]), 2), "end": round(float(s["end"]), 2), "text": s["text"].strip()}
+            if want_words:
+                segment["words"] = [_word(w["start"], w["end"], w["word"]) for w in s.get("words") or [] if w["word"].strip()]
+            segments.append(segment)
+        found = code or _asr_module()._script_language(" ".join(s["text"] for s in segments))
+        text = ("" if found in ("zh", "ja") else " ").join(s["text"] for s in segments)
+        return {"text": text, "language": found, "segments": segments, "durationS": round(duration, 2)}
     if backend == "mlx-whisper":
         import mlx_whisper  # type: ignore[import-untyped]
 

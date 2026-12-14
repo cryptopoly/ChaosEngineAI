@@ -820,7 +820,9 @@
         "whisper-base": "가장 작은 모델: 어떤 기기에서든 빠르고 영어로 번역할 수 있지만 정확도는 가장 낮습니다.",
         "granite-speech-5_0-2b": "6개 언어를 지원하며 영어가 우선이고, 언어를 스스로 감지할 수 있습니다.",
         "nemotron-3_5-transcribe-30b": "가장 큰 모델로 40개 언어를 지원하며, 약 80 GB 메모리의 GPU용입니다.",
-        "fluid-speech-pro": "FluidVoice가 추가 학습한 Parakeet TDT v3: 매우 빠르고, 유럽 언어 25개를 지원하며, 언어를 스스로 감지합니다."
+        "fluid-speech-pro": "FluidVoice가 추가 학습한 Parakeet TDT v3: 매우 빠르고, 유럽 언어 25개를 지원하며, 언어를 스스로 감지합니다.",
+        "cohere-transcribe-2_0": null,
+        "cohere-transcribe-2_0-nano": null
       },
       "sttFit": "적합 · GPU 메모리 {gb} GB",
       "sttFitAbout": "적합 · GPU 메모리 약 {gb} GB (추정치)",
@@ -1712,7 +1714,8 @@
       "licence": "라이선스에 아직 동의하지 않음",
       "textEncoder": "텍스트 인코더 없음",
       "soundsPack": "사운드 팩이 설치되지 않음",
-      "musicPack": "음악 팩이 설치되지 않음"
+      "musicPack": "음악 팩이 설치되지 않음",
+      "aceMusicPack": null
     },
     "studioMode": {
       "label": "음악 또는 효과음",
@@ -1766,7 +1769,8 @@
       "cancelled": "복사가 취소되었습니다. 완료된 파일은 유지되므로 다시 복사하면 이어서 진행됩니다.",
       "done": "완료, 로드 중…"
     },
-    "modelPicker": "음악 모델"
+    "modelPicker": "음악 모델",
+    "aceMusicPackMissing": null
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -2929,6 +2933,13 @@
         "body": "효과음은 전용 작은 팩에서 실행됩니다. 약 {size} GB이며 한 번만 설치합니다.",
         "install": "사운드 팩 설치"
       }
+    },
+    "aceMusic": {
+      "pack": {
+        "title": null,
+        "failedTitle": null,
+        "body": null
+      }
     }
   },
   "videoTools": {
@@ -3540,5 +3551,28 @@
       "saving": null,
       "hint": null
     }
+  },
+  "imageUpscale": {
+    "action": null,
+    "actionFile": null,
+    "title": null,
+    "intro": null,
+    "source": null,
+    "size": null,
+    "tooLarge": null,
+    "result": null,
+    "needsModel": null,
+    "pause": null,
+    "resume": null,
+    "download": null,
+    "close": null,
+    "start": null,
+    "running": null,
+    "phaseTiles": null,
+    "cancelled": null,
+    "failed": null,
+    "cancelledBody": null,
+    "cancel": null,
+    "madeFrom": null
   }
 }

@@ -23,9 +23,11 @@ unset PYTHONHOME PYTHONPATH PYTHONSTARTUP VIRTUAL_ENV \
 VENV_DIR="${HOME}/.chaosengine/mtplx-venv"
 BIN_DIR="${HOME}/.chaosengine/bin"
 VERSION_FILE="${BIN_DIR}/mtplx.version"
-# Floor: 2.12 is the release whose OpenAI surface MtplxEngine targets
-# (reasoning_content deltas, chat_template_kwargs, per-model Turbo profile).
-MTPLX_PACKAGE="mtplx>=2.12.0"
+# Floor: 3.0.1 is the release MtplxEngine targets (Metal engine, Qwen4 packs,
+# DFlash 2 block drafting, the M1 to M4 shader fixes of 3.0.1). The ceiling
+# keeps a new major version out until its command line has been checked.
+# Must match MTPLX_MIN_VERSION in backend_service/inference/capabilities.py.
+MTPLX_PACKAGE="mtplx>=3.0.1,<4"
 
 # ---------------------------------------------------------------------------
 # Helpers

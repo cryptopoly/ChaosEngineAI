@@ -84,7 +84,7 @@ class NewTextFamiliesTests(unittest.TestCase):
         # is Bonsai 2's MLX pack, which the TensorFold engine reads, and its
         # plain Q2_0 GGUF, which stock llama.cpp b12441 loads (FU-269). Bonsai
         # 2.5's Q2_0 GGUF likewise (upstream b11556 or newer, D0150); its PQ / PTQ
-        # files need PrismML's fork.
+        # files need PrismML's fork. MTPLX 3's own pack of Bonsai 2 runs in the MTPLX venv.
         stock_q2 = {
             "prism-ml/Ternary-Bonsai-2-27B-gguf": "Ternary-Bonsai-2-27B-Q2_0.gguf",
             "prism-ml/Ternary-Bonsai-2.5-27B-GGUF": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
@@ -93,6 +93,9 @@ class NewTextFamiliesTests(unittest.TestCase):
             if v["repo"] in stock_q2:
                 self.assertEqual(v["backend"], "llama.cpp", v["id"])
                 self.assertEqual(v["ggufFile"], stock_q2[v["repo"]], v["id"])
+                continue
+            if "-MTPLX-" in v["repo"]:
+                self.assertEqual((v["backend"], v["format"]), ("mlx", "MLX"), v["id"])
                 continue
             if "Bonsai-2-" in v["repo"]:
                 self.assertEqual(v["backend"], "tensorfold", v["id"])
@@ -255,7 +258,7 @@ class NewTextFamiliesTests(unittest.TestCase):
         fam = self.by_id["inkling-2"]
         self.assertEqual(fam["defaultVariantId"], "unsloth/Inkling-2-Mini-GGUF")
         self.assertIn("vision", fam["capabilities"])
-        (row,) = fam["variants"]
+        row = fam["variants"][0]
         self.assertIn("vision", row["capabilities"])
         self.assertEqual(row["contextWindow"], "1M")
         self.assertTrue(row["ggufFile"].startswith("Mainline_Support/"))
@@ -264,7 +267,7 @@ class NewTextFamiliesTests(unittest.TestCase):
         from backend_service.helpers.fit import variant_fit
         from backend_service.helpers.hardware_class import hardware_class
 
-        (row,) = self.by_id["inkling-2"]["variants"]
+        row = self.by_id["inkling-2"]["variants"][0]
         pc = {"platform": "Windows", "arch": "AMD64", "totalMemoryGb": 32.0}
         self.assertNotEqual(variant_fit(row, "chat", hardware_class({**pc, "gpuVramTotalGb": 24.0}))["status"], "wont-fit")
         self.assertEqual(variant_fit(row, "chat", hardware_class({**pc, "gpuVramTotalGb": 16.0}))["status"], "wont-fit")
@@ -313,8 +316,8 @@ class NewTextFamiliesTests(unittest.TestCase):
     def test_newest_family_sorts_first_under_newest_released(self):
         # Chat Models opens on "newest released first" and an undated row sorts last: Qwen 4, the newest
         # family, sat at the bottom of 61 rows until its row carried its release month.
-        (row,) = self.by_id["qwen-4"]["variants"]
-        self.assertEqual(row.get("releaseDate"), "2026-12")
+        row = self.by_id["qwen-4"]["variants"][0]
+        self.assertTrue(all(v.get("releaseDate") == "2026-12" for v in self.by_id["qwen-4"]["variants"]))
         newest = max(v.get("releaseDate") or "" for f in MODEL_FAMILIES for v in f["variants"])
         self.assertEqual(row["releaseDate"], newest)
 

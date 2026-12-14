@@ -38,6 +38,7 @@ _SETTING_KEYS = (
     "imageStrength",
     "referenceImagePaths",
     "createdAt",
+    "upscale",  # scale, source size and name of an upscaled picture
     "timings",  # C1 phase split in seconds (numbers only, nothing identifying)
     "projectId",
     "projectName",

@@ -21,6 +21,7 @@ from backend_service.models import (
 from backend_service.helpers.discovery import (
     _list_weight_files,
 )
+from backend_service.helpers.hf_cache_paths import publish_model_directories
 from backend_service.helpers.huggingface import (
     _search_huggingface_hub,
     _hub_repo_files,
@@ -515,6 +516,7 @@ def import_model(request: Request, body: ImportModelRequest) -> dict[str, Any]:
                 }
             )
             _save_settings(state.settings, state._settings_path)
+            publish_model_directories(dirs)
             state.add_log("runtime", "info", f"Registered imported-models directory: {imported_root}")
     state._kick_library_scan(force=True)
 

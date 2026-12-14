@@ -588,7 +588,7 @@ class FlintOnMlxTests(unittest.TestCase):
 
         with self.assertRaises(RuntimeError) as ctx:
             _reject_unsupported_quant(self._dir(marker=True))
-        self.assertIn("RecursiveSI/flint-int4-gguf", str(ctx.exception))
+        self.assertIn("ggml-org/Flint-v1.1-GGUF", str(ctx.exception))
 
     def test_a_stack_without_the_architecture_says_so(self) -> None:
         from backend_service.mlx_worker_diagnostics import _reject_unsupported_quant

@@ -2,7 +2,8 @@
  * The top of the Music Studio form (D0173), the same for Music and Sounds: the Music | Sounds switch, the model
  * picker and one status line. The line never says ready while the pack, the model or the licence a run needs is
  * missing; it names the missing part instead. Its Details hold the fit verdict and the numbers behind it. The
- * sound licence's attribution ("Powered by Stability AI") stays in view under the line, as the licence asks.
+ * model licence's attribution ("Powered by Stability AI", "ACE Music") stays in view under the line, as the
+ * licence asks.
  */
 import { useTranslation } from "react-i18next";
 import { FitBadge } from "../../components/models";
@@ -10,6 +11,7 @@ import { fitLabel, fitTooltip } from "../../components/models/FitBadge";
 import { readFit, type Fit } from "../../components/models/fit";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
 import type { UseMusicState } from "../../hooks/useMusicState";
+import { LicenceAttribution, runtimeFor } from "./aceMusic";
 import { isLicenceAccepted } from "./musicLicence";
 import { soundBlocker, type SoundBlocker } from "./soundsLogic";
 
@@ -28,9 +30,10 @@ export function currentSoundBlocker(music: UseMusicState): SoundBlocker {
   });
 }
 
-/** Music can run: the pack, an installed model and a computer that runs it. */
+/** Music can run: the chosen model's pack, the model itself and a computer that runs it. */
 export function musicReady(music: UseMusicState): boolean {
-  const { runtime, selectedVariant } = music;
+  const { selectedVariant } = music;
+  const runtime = runtimeFor(music.runtime, selectedVariant);
   return Boolean(runtime?.installed) && music.hasInstalledModel && !runtime?.unavailableReason && Boolean(selectedVariant?.availableLocally);
 }
 
@@ -50,9 +53,11 @@ export interface MusicStudioHeaderProps {
   music: UseMusicState;
   /** The fit verdict of the run (the estimate's, else the row's). */
   fit?: unknown;
+  /** Opens the attribution link of a licence that names a site. */
+  onOpenExternalUrl?: (url: string) => void;
 }
 
-export function MusicStudioHeader({ music, fit }: MusicStudioHeaderProps) {
+export function MusicStudioHeader({ music, fit, onOpenExternalUrl }: MusicStudioHeaderProps) {
   const { t } = useTranslation("studio");
   const { t: tLibrary } = useTranslation("library");
   const { runtime, selectedVariant, installedVariants, soundVariant } = music;
@@ -64,6 +69,7 @@ export function MusicStudioHeader({ music, fit }: MusicStudioHeaderProps) {
   };
 
   const variant = soundsMode ? soundVariant : selectedVariant;
+  const musicRuntime = runtimeFor(runtime, selectedVariant);
   const variants = soundsMode ? (music.installedSoundVariants ?? []) : installedVariants;
   const verdict = readFit(fit ?? variant?.fit);
 
@@ -86,11 +92,13 @@ export function MusicStudioHeader({ music, fit }: MusicStudioHeaderProps) {
       label = t("musicStudio.status.soundsPack", { defaultValue: "Sounds pack not installed" });
     }
   } else if (musicReady(music)) {
-    state = runtime?.loadedModel && runtime.loadedModel === selectedVariant?.engineModel ? "ready" : "loadsOnFirstRun";
-  } else if (runtime?.unavailableReason) {
+    state = musicRuntime?.loadedModel && musicRuntime.loadedModel === selectedVariant?.engineModel ? "ready" : "loadsOnFirstRun";
+  } else if (musicRuntime?.unavailableReason) {
     label = t("musicStudio.status.unsupported", { defaultValue: "Not available on this computer" });
-  } else if (runtime && !runtime.installed) {
-    label = t("musicStudio.status.musicPack", { defaultValue: "Music pack not installed" });
+  } else if (musicRuntime && !musicRuntime.installed) {
+    label = selectedVariant?.pack === "acemusic"
+      ? t("musicStudio.status.aceMusicPack", { defaultValue: "ACE Music pack not installed" })
+      : t("musicStudio.status.musicPack", { defaultValue: "Music pack not installed" });
   }
 
   return (
@@ -141,7 +149,7 @@ export function MusicStudioHeader({ music, fit }: MusicStudioHeaderProps) {
           details={verdict ? <FitDetails fit={verdict} /> : undefined}
         />
       ) : null}
-      {soundsMode && soundVariant?.licence?.attribution ? <p className="muted-text music-studio__attribution">{soundVariant.licence.attribution}</p> : null}
+      <LicenceAttribution licence={variant?.licence} onOpenExternalUrl={onOpenExternalUrl} />
     </div>
   );
 }

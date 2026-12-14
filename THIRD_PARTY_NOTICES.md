@@ -57,7 +57,8 @@ folder for each binary it bundles, together with this file).
 - **Usage:** Cross-platform image and video generation lane (FLUX.1, Qwen-Image-2.1
   and the Wan GGUF rows). The MIT permission notice above applies to it, with the
   copyright holder named here.
-- **Pinned commit:** `4e1f8e1` (master-1206 plus 7), `SDCPP_REF` in `scripts/build-sdcpp.sh`.
+- **Pinned commit:** `999f489` (build 1243), `SDCPP_REF` in `scripts/build-sdcpp.sh`. The upscale script in
+  `backend_service/sdcpp_upscale_runtime.py` is adapted from its `dgl-templates/kandinsky_imagesr/upscale.dgl` (MIT).
 
 #### CUDA runtime DLLs beside `sd.exe` (Windows CUDA builds)
 
@@ -137,7 +138,8 @@ optional pip dependencies that the user may install independently.
 `mtplx` provides native in-model Multi-Token Prediction speculative
 decoding for models that ship baked-in MTP heads (Qwen3.5/3.6,
 DeepSeek V3/R1, Qwen3-Coder-Next, Youssofal's MTPLX-Optimized
-variants). It bundles a forked ``mlx-mtplx`` runtime that conflicts
+variants and MTPLX 3 packs). Powered by MTPLX —
+<https://github.com/youssofal/MTPLX> (the app's load note says so too). It bundles a forked ``mlx-mtplx`` runtime that conflicts
 with upstream ``mlx``, so the install lives in an **isolated venv**
 at ``~/.chaosengine/mtplx-venv/`` — never co-installed with our main
 ``.venv``. ChaosEngineAI shells out to the ``mtplx start --model X
@@ -369,7 +371,7 @@ index:
 torch also brings filelock, fsspec, jinja2, MarkupSafe, networkx, setuptools, sympy, mpmath and typing-extensions
 (all MIT, BSD or Apache-2.0).
 
-### Nunchaku and vLLM in WSL (optional, installed by the user, never bundled)
+### Nunchaku and vLLM (optional, installed by the user, never bundled)
 
 - **Nunchaku** (<https://github.com/nunchaku-ai/nunchaku>, MIT HAN Lab) - Apache-2.0. The FLUX.1 Schnell and Dev
   SVDQuant INT4 image rows use it. It is not on PyPI under this name, so the user installs the matching wheel;
@@ -378,6 +380,7 @@ torch also brings filelock, fsspec, jinja2, MarkupSafe, networkx, setuptools, sy
   License** (non-permissive: non-commercial use only; the user downloads it).
 - **vLLM** - Apache-2.0. "Install vLLM in WSL" (`backend_service/routes/setup/vllm_wsl.py`) runs `pip install vllm`
   inside the user's own WSL2 distro; nothing is bundled.
+- **vLLM on native Linux** - Apache-2.0. "Install vLLM" (`backend_service/routes/setup/vllm_venv.py`) runs `pip install vllm==0.35.0` into `~/.chaosengine/vllm-venv` on the user's computer; nothing is bundled. pip also downloads its dependencies from PyPI (`backend_service/vllm_constraints.txt`): mostly MIT, BSD and Apache-2.0, plus NVIDIA's CUDA libraries under NVIDIA's proprietary licences, pycountry (LGPL-2.1) and certifi, tqdm and orjson (MPL-2.0 in whole or part).
 
 ### Sample film (bundled media)
 
@@ -589,12 +592,13 @@ environment, `~/.chaosengine/voice-venv`; not bundled with the app. Run by
 ### Speech-to-text on the NVIDIA GPU (the `stt-gpu` add-on, Windows / Linux)
 
 - **Packages** (installed on request into the voice environment, `asr-site` folder; not shipped by us):
-  Transformers 5.25.1, tokenizers, safetensors, accelerate, huggingface-hub (Apache-2.0); regex (Apache-2.0 AND CNRI-Python);
+  Transformers 5.27.1, tokenizers, safetensors, accelerate, huggingface-hub (Apache-2.0); regex (Apache-2.0 AND CNRI-Python);
   psutil (BSD-3-Clause); PyTorch and torchaudio CUDA 12.8 wheels (BSD-3-Clause, with NVIDIA's CUDA libraries under
   NVIDIA's licence, downloaded by the user's machine).
 - **Weights** (downloaded by the user from Hugging Face): `Qwen/Qwen3-ASR-1.7B-hf` and `Qwen/Qwen3-ASR-0.6B-hf`
   (Apache-2.0); `nvidia/parakeet-tdt-0.6b-v3` (CC-BY-4.0, attribution: NVIDIA); `ibm-granite/granite-speech-5.0-2b`
-  (Apache-2.0); `nvidia/nemotron-3.5-asr-streaming-0.6b` and `nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`
+  (Apache-2.0); `CohereLabs/cohere-transcribe-2.0` and `CohereLabs/cohere-transcribe-2.0-nano` (Apache-2.0);
+  `nvidia/nemotron-3.5-asr-streaming-0.6b` and `nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`
   (OpenMDW-1.1, <https://openmdw.ai/license/1-1/>); `Qwen/Qwen3-ForcedAligner-0.6B-hf` (Apache-2.0, Alibaba Qwen:
   word timings for the transcripts of the families that return none; Japanese and Korean are not used, so the
   `nagisa` and `soynlp` packages it would need are not installed).
@@ -740,6 +744,23 @@ below; `frozendict` 2.4.7 (LGPL-3.0-only, a library installed from PyPI, replace
   uses it only for the optional DCW correction, which the MLX path computes natively (Haar), so we removed it from
   `music_requirements.txt` and verified a generation without it.
   PyWavelets (MIT AND BSD-3-Clause) stays.
+
+## Music (ACE Music V1 Flash, optional)
+
+Installed on demand by "Install the ACE Music pack" (Music and Audio > Models) into `~/.chaosengine/ace-music`; not
+bundled with the app. Driven over its local HTTP API by `backend_service/music_acemusic_client.py`.
+
+- **Program:** <https://github.com/ACE-Music/ACE-Music-V1-Flash>, release `v0.1.2`, the Linux x86_64, Windows x86_64 and
+  macOS arm64 archives pinned by SHA-256 in `backend_service/music_acemusic_env.py`. **Licence:** Apache-2.0. Its own
+  `setup` installs the Python environment from the release's lock file: vLLM (Apache-2.0) and PyTorch (BSD-3-Clause) with
+  NVIDIA's CUDA runtime wheels on an NVIDIA GPU, MLX (MIT) on a Mac.
+- **Weights:** `ACE-Music/ACE-Music-V1-Flash` (revision `24af681c6be59f85cca8213a898de2e0b854ea04`), downloaded by the
+  user; none ship with the app. **Licence:** ACE Music v1 Flash Community License Agreement (TimeDomain, Inc.): free for
+  personal and commercial use under US$500,000 of yearly revenue, no hosted music generation service without a separate
+  licence, no training of other models on the model or its songs, and an acceptable use policy. The app shows these terms
+  before the download. The agreement also asks a product that uses the model to show the text
+  "[ACE Music](https://acemusic.ai)" as a link on the screens where music is made or played and in its README, which the
+  Music Studio, the Music Library and our README do.
 
 ## Sound effects (Stable Audio Open and Stable Audio 3, optional)
 
@@ -905,6 +926,8 @@ CC-BY-4.0, OpenMDW-1.1) whose only conditions are keeping the licence and notice
 | FLUX 3 Image Klein | [black-forest-labs/flux-3-image-klein](https://huggingface.co/black-forest-labs/flux-3-image-klein) | FLUX Kommunity licence v1.0 | **Restricted:** see [the notice above](#optional-apple-silicon-image-runtime). |
 | Stable Diffusion 3.5 (Medium, Large Turbo) | [stabilityai/stable-diffusion-3.5-medium](https://huggingface.co/stabilityai/stable-diffusion-3.5-medium) | Stability AI Community License | **Restricted:** gated; free while you and your affiliates earn under US$1 million a year, then a licence from Stability AI; commercial use means registering with Stability AI; acceptable use policy. |
 | SDXL | [stabilityai/stable-diffusion-xl-base-1.0](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) | CreativeML OpenRAIL++-M | **Restricted:** use restrictions (OpenRAIL attachment) that pass on to anyone you share it with. |
+| Ideogram 4.6 dev | [leejet/Ideogram-4.6-dev-GGUF](https://huggingface.co/leejet/Ideogram-4.6-dev-GGUF) | [Ideogram Non-Commercial Model Agreement](https://github.com/ideogram-oss/ideogram4.6/blob/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL) | **Restricted:** commercial use only while total yearly revenue, affiliates included, is under US$1,000,000; not to be sold or offered to others commercially as a service or API. Downloaded by the user, never shipped. |
+| Kandinsky ImageSR 2.0 | [kandinskylab/Kandinsky-ImageSR-2.0-GGUF](https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0-GGUF) | MIT (its VAE is the FLUX.1-schnell one, Apache-2.0) | None. |
 | Qwen-Image (original, 2512, Edit, Edit 2511) | [Qwen/Qwen-Image](https://huggingface.co/Qwen/Qwen-Image), [Qwen/Qwen-Image-2512](https://huggingface.co/Qwen/Qwen-Image-2512) | Apache-2.0 | None. |
 | Qwen-Image 2.1 and 2.1 Turbo | [Qwen/Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) | Qwen Research Licence | **Restricted:** non-commercial use only; see [the notice above](#optional-apple-silicon-image-runtime). |
 | Z-Image (Turbo, base) | [Tongyi-MAI/Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Apache-2.0 | None. |
@@ -936,6 +959,7 @@ CC-BY-4.0, OpenMDW-1.1) whose only conditions are keeping the licence and notice
 | Family | Upstream model card | Licence | Restrictions |
 |---|---|---|---|
 | ACE-Step 1.5 | [ACE-Step/Ace-Step1.5](https://huggingface.co/ACE-Step/Ace-Step1.5) | MIT | None; see [the notice above](#ace-step-15-weights). |
+| ACE Music V1 Flash | [ACE-Music/ACE-Music-V1-Flash](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash) | ACE Music v1 Flash Community License Agreement | **Restricted:** US$500,000 revenue cap; no hosted music service; no training of other models; link to [acemusic.ai](https://acemusic.ai); see [the notice above](#music-ace-music-v1-flash-optional). |
 | Stable Audio Open (1.0, Small) | [stabilityai/stable-audio-open-small](https://huggingface.co/stabilityai/stable-audio-open-small) | Stability AI Community License | **Restricted:** gated; US$1 million revenue cap; "Powered by Stability AI"; see [the notice above](#sound-effects-stable-audio-open-and-stable-audio-3-optional). |
 | Stable Audio 3 (Small SFX, Small Music, Medium) | [stabilityai/stable-audio-3-medium](https://huggingface.co/stabilityai/stable-audio-3-medium) | Stability AI Community License and Gemma Terms of Use | **Restricted:** as Stable Audio Open, plus the Gemma Prohibited Use Policy for its text encoder; see [the notice above](#sound-effects-stable-audio-open-and-stable-audio-3-optional). |
 
@@ -953,4 +977,5 @@ CC-BY-4.0, OpenMDW-1.1) whose only conditions are keeping the licence and notice
 | Fluid Speech Pro | [FluidVoice-Labs/fluid-speech-pro](https://huggingface.co/FluidVoice-Labs/fluid-speech-pro) | CC-BY-4.0 | Commercial use allowed with credit: "Fluid Speech Pro by FluidVoice". Built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra, both CC-BY-4.0. |
 | Nemotron 3.5 ASR (streaming 0.6B) and Nemotron 3.5 Transcribe (30B-A4B) | [nvidia/nemotron-3.5-asr-streaming-0.6b](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b), [nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) | OpenMDW-1.1 | None. |
 | Qwen3-ASR (0.6B, 1.7B) and Qwen3-ForcedAligner | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B), [Qwen/Qwen3-ForcedAligner-0.6B-hf](https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B-hf) | Apache-2.0 | None. |
+| Cohere Transcribe 2 and 2 Nano | [CohereLabs/cohere-transcribe-2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0), [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | Apache-2.0 | None. |
 | Granite Speech 5.0 | [ibm-granite/granite-speech-5.0-2b](https://huggingface.co/ibm-granite/granite-speech-5.0-2b) | Apache-2.0 | None. |

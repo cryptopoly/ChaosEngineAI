@@ -13,6 +13,7 @@ from backend_service.catalog.music_models import music_variants
 from backend_service.helpers import music as music_helpers
 from backend_service.helpers.fit import annotate_fit, variant_fit
 from backend_service.helpers.hardware_class import HardwareClass
+from backend_service.helpers.music_fit import cuda_figures
 
 APPLE_64 = HardwareClass("apple", "apple-64", "Apple Silicon, 64 GB", 64.0, 51.8)
 APPLE_36 = HardwareClass("apple", "apple-36", "Apple Silicon, 36 GB", 36.0, 24.0)
@@ -32,8 +33,8 @@ XL = "ACE-Step/acestep-v15-xl-turbo"
 class CatalogRowTests(unittest.TestCase):
     def test_only_integrated_models_with_the_ui_fields(self) -> None:
         music_rows = [v for v in music_variants() if v.get("kind") != "sound"]
-        self.assertEqual([v["id"] for v in music_rows], [TURBO, XL])
-        for variant in music_rows:
+        self.assertEqual([v["id"] for v in music_rows], [TURBO, XL, "ACE-Music/ACE-Music-V1-Flash"])
+        for variant in music_rows[:2]:  # ACE Music has its own pack and licence: tests/test_music_acemusic.py
             licence = variant["licence"]
             self.assertEqual((licence["id"], licence["name"], licence["commercial"], licence["gated"]), ("mit", "MIT", "yes", False))
             self.assertTrue(licence["url"].startswith("https://github.com/ace-step/ACE-Step-1.5/"))
@@ -99,6 +100,18 @@ class MusicFitTests(unittest.TestCase):
                 cuda = row["estimates"]["cuda"]
                 self.assertEqual(cuda["basis"], "measured", row["id"])
                 self.assertEqual(variant_fit(row, "music", CUDA_24)["needGb"], round(cuda["peakGb"], 1))
+
+    def test_a_smaller_card_is_judged_on_the_smaller_weights_it_loads(self) -> None:
+        """ACE Music loads an 8-bit or 4-bit language model below 24 GB: the 24 GB peak must not refuse a 16 GB card."""
+        row = _variant("ACE-Music/ACE-Music-V1-Flash")
+        needs = []
+        for gb in (24.0, 16.0, 10.0, 8.0):
+            fit = variant_fit(row, "music", HardwareClass("cuda", f"cuda-{gb:.0f}", f"NVIDIA, {gb:.0f} GB", gb, gb))
+            self.assertIn(fit["status"], ("fits", "tight"), f"{gb} GB: {fit}")
+            needs.append(fit["needGb"])
+        self.assertEqual(needs, sorted(needs, reverse=True))
+        self.assertEqual(len(set(needs)), 4)
+        self.assertNotIn("smallerCards", cuda_figures(row["estimates"], 24.0))
 
     def test_platform_gate(self) -> None:
         self.assertEqual(variant_fit(_variant(TURBO), "music", CPU)["status"], "unknown")

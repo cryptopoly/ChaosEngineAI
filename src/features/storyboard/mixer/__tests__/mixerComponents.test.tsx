@@ -201,7 +201,7 @@ describe("ClipInspector", () => {
     );
     expect(html).toContain("Shot sound level for shot 2");
     expect(html).toContain("-3 dB");
-    expect(html).toContain("Open in Storyboard");
+    expect(html).toContain("Open in Drafts");
     expect(html).toContain("From 3.5 s, 4.5 s long");
   });
 });
@@ -231,12 +231,16 @@ describe("AiLabelNotice and ExportPanel", () => {
     return renderToStaticMarkup(<ExportPanel {...props} />);
   }
 
-  it("shows the three presets with the pixels of the chosen one", () => {
+  it("shows the five presets, each with what it is for, and the pixels of the chosen one", () => {
     const html = panel();
-    for (const name of ["16:9", "9:16", "1:1"]) expect(html).toContain(`>${name}</button>`);
+    for (const [name, use] of [["16:9", "Widescreen"], ["9:16", "Stories and short videos"], ["1:1", "Square post"], ["4:5", "Portrait post"], ["3:4", "Portrait post, taller"]]) {
+      expect(html).toContain(`aria-label="${name}" aria-description="${use}"`);
+      expect(html).toContain(`<span class="preset-pill-label">${name}</span><span class="preset-pill-sub">${use}</span></button>`);
+    }
+    expect(panel({ project: project({ defaults: { ...project().defaults, width: 1080, height: 1350, exportPreset: "4:5" } }) })).toContain("1080 × 1350 px.");
     expect(html).toContain("1280 × 720 px.");
     expect(html).toContain("Reframed at export; shots are not regenerated.");
-    expect(html).toMatch(/aria-checked="true"[^>]*>16:9</);
+    expect(html).toMatch(/aria-checked="true" aria-label="16:9"/);
     expect(panel({ project: project({ defaults: { ...project().defaults, exportPreset: "9:16" } }) })).toContain("720 × 1280 px.");
   });
 
@@ -334,8 +338,8 @@ describe("MixerTab (a tab of the project shell)", () => {
 
   it("says there is nothing to mix for a project with no shots", () => {
     const html = render(story({ project: project({ shots: [], audio: [] }), timeline: { total: 0, shots: [], audio: [], problems: [] } }));
-    expect(html).toContain("Nothing to mix yet. Make shots on the Storyboard tab first.");
-    expect(html).toContain("Open Storyboard");
+    expect(html).toContain("Nothing to mix yet. Make shots on the Drafts tab first.");
+    expect(html).toContain("Open Drafts");
     expect(html).not.toContain("timeline__inner");
   });
 
@@ -349,7 +353,7 @@ describe("MixerTab (a tab of the project shell)", () => {
     expect(html).toContain("Loading the takes to play the film");
     expect(html).not.toContain("Rendered preview"); // the switch shows once a preview exists
     expect(html).toContain("Select a clip on the timeline to edit its sound.");
-    expect(html).toContain("Open in Storyboard");
+    expect(html).toContain("Open in Drafts");
     expect(html).toContain("Transitions shorten the film by their length; the ruler shows the real total.");
     expect(html).not.toContain("Export MP4");
     expect(html).toContain("transport");

@@ -259,9 +259,11 @@ describe("Image Studio layout (D0173)", () => {
 describe("Image Studio sizes (D0174)", () => {
   const sizeIds = (html: string) => [...html.matchAll(/data-size="([\d.]+)"/g)].map((match) => match[1]);
 
-  it("offers five common shapes with the rest behind More", () => {
+  it("offers six common shapes with the rest behind More, and says what a shape is for", () => {
     const html = render();
-    for (const shape of ["1:1", "3:2", "2:3", "16:9", "9:16"]) expect(html, shape).toContain(`>${shape}</button>`);
+    for (const shape of ["1:1", "3:2", "2:3", "4:5", "16:9", "9:16"]) expect(html, shape).toContain(`>${shape}</button>`);
+    expect(html).toMatch(/title="Portrait post · \d+ x \d+"[^>]*>4:5<\/button>/);
+    expect(html).toMatch(/title="\d+ x \d+"[^>]*>3:2<\/button>/);
     for (const shape of ["4:3", "3:4", "21:9"]) expect(html, shape).not.toContain(`>${shape}</button>`);
     expect(html).toMatch(/aria-expanded="false">More<\/button>/);
   });
@@ -336,5 +338,16 @@ describe("Image Studio closed groups (D0175)", () => {
     expect(html).toContain("Apply recommended");
     expect(html.match(/type="number" min="1" max="100"/g)).toHaveLength(1);
     expect(html).not.toContain("Recommended for this machine");
+  });
+});
+
+describe("Image Studio pictures and the chosen model", () => {
+  const pictures = [0, 1].map((n) => ({ path: `/pictures/ada-${n}.png`, name: `ada-${n}.png` }));
+
+  it("says that only the first picture is used when a one-picture model has more", () => {
+    const html = render({ imageReferences: pictures }, { maxReferenceImages: 1, pictureInput: { use: "redraw", count: 1, endFrame: false, soundGuide: false } });
+    expect(html).toContain("Only the first picture is used: this model takes one.");
+    expect(render({ imageReferences: pictures.slice(0, 1) }, { maxReferenceImages: 1 })).not.toContain("Only the first picture");
+    expect(render({ imageReferences: pictures }, { maxReferenceImages: 4 })).not.toContain("Only the first");
   });
 });

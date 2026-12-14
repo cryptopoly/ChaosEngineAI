@@ -19,8 +19,6 @@ import type {
   CreateSessionResponse,
   GeneratePayload,
   GenerateResponse,
-  KeepGoingGpuMode,
-  KeepGoingRun,
   StudioJob,
   StudioPlan,
   ToolCallInfo,
@@ -215,14 +213,7 @@ export async function generateChatStream(
     timedOut = true;
     controller.abort();
   };
-  let timer = setTimeout(onTimeout, 300000);
-  // With studio tools a turn can wait on the plan card and on long jobs, so the 5 minutes count from the
-  // last thing the backend sent (it sends a keepalive while a plan waits), not from the start.
-  const bumpTimer = () => {
-    if (!payload.studioTools) return;
-    clearTimeout(timer);
-    timer = setTimeout(onTimeout, 300000);
-  };
+  const timer = setTimeout(onTimeout, 300000);
 
   try {
     const response = await apiFetch("/api/chat/generate/stream", {
@@ -258,7 +249,6 @@ export async function generateChatStream(
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      bumpTimer();
 
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split("\n");
@@ -381,7 +371,6 @@ export async function generateChatStream(
 export interface StudioPlanDecisionBody {
   decisions: Record<string, "approve" | "deny">;
   edit?: boolean;
-  alwaysAllow?: boolean;
   /** FU-241: the quality picked on the card, and whether it stays for the rest of this chat. */
   tier?: "draft" | "standard" | "final";
   keepTier?: boolean;
@@ -420,34 +409,8 @@ export async function fetchStudioTurn(sessionId: string): Promise<StudioTurn> {
   return fetchJson<StudioTurn>(`/api/chat/studio/sessions/${encodeURIComponent(sessionId)}/turn`, 10000);
 }
 
-// FU-191: Keep going runs.
+/** How a project lead may render: asking each time, or carrying on without asking for some hours. */
 export type KeepGoingGrant = "auto" | "manual";
-
-function keepGoingPath(sessionId: string, action = ""): string {
-  return `/api/chat/keepgoing/${encodeURIComponent(sessionId)}${action ? `/${action}` : ""}`;
-}
-
-export async function fetchKeepGoing(sessionId: string): Promise<KeepGoingRun | null> {
-  return (await fetchJson<{ run: KeepGoingRun | null }>(keepGoingPath(sessionId), 10000)).run;
-}
-
-export async function startKeepGoing(
-  sessionId: string,
-  body: { cap: number; grant: KeepGoingGrant; hours: number; gpuMode?: KeepGoingGpuMode; stallMinutes?: number },
-): Promise<KeepGoingRun | null> {
-  return (await postJson<{ run: KeepGoingRun | null }>(keepGoingPath(sessionId, "start"), body, 10000)).run;
-}
-
-export async function stopKeepGoing(sessionId: string, studioOff = false): Promise<KeepGoingRun | null> {
-  return (await postJson<{ run: KeepGoingRun | null }>(keepGoingPath(sessionId, studioOff ? "studio-off" : "stop"), {}, 10000)).run;
-}
-
-export async function resumeKeepGoing(
-  sessionId: string,
-  body: { grant: KeepGoingGrant; hours: number; cap?: number; stallMinutes?: number },
-): Promise<KeepGoingRun | null> {
-  return (await postJson<{ run: KeepGoingRun | null }>(keepGoingPath(sessionId, "resume"), body, 10000)).run;
-}
 
 export async function fetchStudioJob(jobId: string): Promise<StudioJob> {
   const result = await fetchJson<{ job: StudioJob }>(`/api/chat/studio/jobs/${encodeURIComponent(jobId)}`, 10000);

@@ -5,17 +5,17 @@
 import { useEffect, useState } from "react";
 import { getStoryboardStillModels, type StoryboardStillModels } from "../../api/storyboard";
 
-export function useStillModels(width: number, height: number, enabled = true): StoryboardStillModels | null {
+export function useStillModels(width: number, height: number, enabled = true, cast = false): StoryboardStillModels | null {
   const [models, setModels] = useState<StoryboardStillModels | null>(null);
   useEffect(() => {
     if (!enabled) return;
     let live = true;
-    getStoryboardStillModels(width, height)
+    getStoryboardStillModels(width, height, cast)
       .then((result) => live && setModels(result))
       .catch(() => live && setModels(null));
     return () => {
       live = false;
     };
-  }, [width, height, enabled]);
+  }, [width, height, enabled, cast]);
   return models;
 }

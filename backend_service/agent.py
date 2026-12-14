@@ -484,8 +484,12 @@ def run_agent_loop_streaming(
     max_iterations: int = _DEFAULT_MAX_ITERATIONS,
     available_tools: list[str] | None = None,
     gate: Any = None,
+    limit_notice: bool = True,
 ) -> Iterator[dict[str, Any]]:
     """Streaming version of the agent loop.
+
+    ``limit_notice`` off leaves the "(Reached maximum tool-use iterations)" text out when the step limit ends
+    the turn: a project lead's turn is followed by the app's next step instead (D0230).
 
     Yields dicts with keys:
     - {"token": str} for text tokens
@@ -680,7 +684,8 @@ def run_agent_loop_streaming(
             messages.append(_unreadable_notice(beside))
 
     # Max iterations
-    yield {"token": "\n\n(Reached maximum tool-use iterations)"}
+    if limit_notice:
+        yield {"token": "\n\n(Reached maximum tool-use iterations)"}
     yield {"done": True, "tool_calls": [], "iterations": max_iterations, "max_iterations_reached": True,
            "prompt_tokens": last_prompt_tokens}
 

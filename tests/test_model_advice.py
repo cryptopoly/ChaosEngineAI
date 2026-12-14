@@ -1,0 +1,434 @@
+"""Model advice: the quality ranks in the catalogue (``catalog.advice``), the pick for one computer
+(``helpers.model_advice``) and what a film set to Automatic uses (``bridge_models.film_model``)."""
+
+from __future__ import annotations
+
+import copy
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+from backend_service.catalog.advice import ADVICE_JOBS, ranked_ids
+from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
+from backend_service.catalog.image_upscale_models import UPSCALE_MODEL_ID
+from backend_service.catalog.music_models import MUSIC_MODEL_FAMILIES
+from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
+from backend_service.catalog.video_upscale_models import VIDEO_UPSCALE_MODELS, VIDEO_UPSCALE_QUALITY_MODELS
+from backend_service.helpers import model_advice
+from backend_service.helpers.hardware_class import hardware_class
+from backend_service.helpers.media_input import picture_input
+from backend_service.catalog.text_models import MODEL_FAMILIES
+from backend_service.catalog.voice_models import VOICE_MODELS
+from backend_service.mcp_bridge import models as bridge_models
+from backend_service.voice_runtime import _STT_MODELS
+
+MAC_64 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 64})
+MAC_16 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 16})
+NVIDIA_24 = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": 24})
+
+QWEN = "Qwen/Qwen-Image-2.1-mflux-q8"
+KLEIN = "black-forest-labs/flux-3-image-klein-mflux"
+KLEIN_GGUF = "leejet/flux-3-image-klein-GGUF-q8"
+IDEOGRAM = "leejet/Ideogram-4.6-dev-GGUF-q4km"
+IRIS = "speridlabs/iris-3b-mflux"
+
+
+def _ids(families):
+    return {variant["id"]: variant for family in families for variant in family["variants"]}
+
+
+CATALOGUE = {
+    "image": _ids(IMAGE_MODEL_FAMILIES),
+    "video": _ids(VIDEO_MODEL_FAMILIES),
+    "music": _ids(MUSIC_MODEL_FAMILIES),
+    "image-upscale": {UPSCALE_MODEL_ID: {}},
+    "video-upscale": {row["id"]: row for row in VIDEO_UPSCALE_MODELS + VIDEO_UPSCALE_QUALITY_MODELS},
+    "text": {v["id"]: {**v, "capabilities": v.get("capabilities") or f.get("capabilities") or []}
+             for f in MODEL_FAMILIES for v in f["variants"]},
+    "voice": {row["key"]: row for row in VOICE_MODELS},
+    "stt": {row["key"]: row for row in _STT_MODELS},
+}
+
+
+def row(model_id, status="fits", seconds=None, installed=False, commercial="yes", **extra):
+    return {"id": model_id, "name": model_id, "fit": {"status": status}, "availableLocally": installed,
+            "estimatedGenerationSeconds": seconds, "sizeGb": 5.0,
+            "licence": {"name": "Some Licence", "commercial": commercial}, **extra}
+
+
+class RankDataTests(unittest.TestCase):
+    def test_every_ranked_model_is_a_catalogue_row_of_the_jobs_kind(self):
+        for job, spec in ADVICE_JOBS.items():
+            ids = ranked_ids(job)
+            self.assertEqual(len(ids), len(set(ids)), job)
+            for model in ids:
+                self.assertIn(model, CATALOGUE[spec["kind"]], f"{job}: {model}")
+
+    def test_every_rank_has_a_short_reason_a_source_and_a_date(self):
+        for job, spec in ADVICE_JOBS.items():
+            for rank in spec["ranks"]:
+                self.assertTrue(rank["models"], job)
+                self.assertLessEqual(len(rank["reason"]), 130, rank["reason"])
+                self.assertNotIn("—", rank["reason"])
+                # Where a model runs is the fit's to say, per computer: ACE-Step 1.5 does not fit a 32 GB Mac.
+                self.assertNotIn("most computers", rank["reason"])
+                self.assertTrue(rank["source"] and rank["checked"], job)
+
+    def test_a_model_limited_to_some_territories_is_never_ranked(self):
+        for job, spec in ADVICE_JOBS.items():
+            for model in ranked_ids(job):
+                self.assertFalse(CATALOGUE[spec["kind"]][model].get("territoryGate"), model)
+
+    def test_the_jobs_about_pictures_rank_only_models_that_take_them(self):
+        for model in ranked_ids("pictures-look"):
+            self.assertEqual(picture_input(CATALOGUE["image"][model], "image")["use"], "look", model)
+        for model in ranked_ids("clip-from-picture"):
+            self.assertEqual(picture_input(CATALOGUE["video"][model], "video")["use"], "start", model)
+
+    def test_speech_and_speech_to_text_orders_are_all_marked_thin_and_say_so(self):
+        # No fair comparison covers these models: the order is the app's own default, and every line says so.
+        for job in ("speech", "voice-clone", "speech-to-text"):
+            self.assertTrue(ADVICE_JOBS[job]["ranks"], job)
+            self.assertIs(ADVICE_JOBS[job].get("standIn"), False, job)
+            for rank in ADVICE_JOBS[job]["ranks"]:
+                self.assertTrue(rank.get("thin"), rank["models"])
+                self.assertRegex(rank["reason"], r"No (independent )?ranking", rank["models"])
+        from backend_service.catalog.voice_models import DEFAULT_CLONE_MODEL
+
+        self.assertEqual(ADVICE_JOBS["voice-clone"]["ranks"][0]["models"][0], DEFAULT_CLONE_MODEL)
+
+
+class RecommendTests(unittest.TestCase):
+    def pick(self, rows, **kwargs):
+        return model_advice.recommend("pictures", rows, hardware_kind="apple", **kwargs)
+
+    def test_the_best_rank_that_fits_comfortably(self):
+        picks = self.pick([row(KLEIN), row(QWEN)])
+        self.assertEqual(picks["best"]["id"], QWEN)
+        self.assertEqual(picks["best"]["reason"], ADVICE_JOBS["pictures"]["ranks"][0]["reason"])
+        self.assertFalse(picks["best"]["tight"])
+
+    def test_a_tight_fit_gives_way_to_a_lower_rank_that_fits(self):
+        self.assertEqual(self.pick([row(QWEN, "tight"), row(KLEIN)])["best"]["id"], KLEIN)
+
+    def test_a_tight_fit_is_picked_and_marked_when_nothing_fits_comfortably(self):
+        best = self.pick([row(QWEN, "wont-fit"), row(KLEIN, "tight")])["best"]
+        self.assertEqual((best["id"], best["tight"]), (KLEIN, True))
+
+    def test_nothing_that_runs_here_gives_no_pick(self):
+        self.assertEqual(self.pick([row(QWEN, "wont-fit"), row(KLEIN, "unknown"), row(IRIS, "wont-fit")]),
+                         {"best": None, "faster": None})
+
+    def test_with_no_ranked_model_that_runs_one_that_can_do_the_job_stands_in(self):
+        from backend_service.catalog.advice import UNRANKED
+
+        rows = [row(QWEN, "wont-fit"), row(IRIS, "tight"), row("org/other"), row("org/installed", installed=True),
+                row("org/limited", installed=True, territoryGate={"key": "x"})]
+        best = self.pick(rows)["best"]
+        self.assertEqual((best["id"], best["thin"], best["reason"]), ("org/installed", True, UNRANKED))
+        self.assertIsNone(self.pick(rows)["faster"])
+        self.assertEqual(self.pick([row(IRIS, "tight"), row("org/other")])["best"]["id"], "org/other")  # comfortable first
+        # A ranked model that runs always comes before a stand-in.
+        self.assertEqual(self.pick([*rows, row(KLEIN, "tight")])["best"]["id"], KLEIN)
+        # Only a model that can do the job: nothing here keeps a look, or starts a clip from a picture.
+        takes_none = {"pictureInput": {"use": "none", "count": 0}}
+        self.assertIsNone(model_advice.recommend("pictures-look", [row(IRIS, **takes_none)])["best"])
+        self.assertIsNone(model_advice.recommend("clip-from-picture", [row("org/words", **takes_none)])["best"])
+        look = model_advice.recommend("pictures-look", [row(IRIS, **takes_none), row("org/look", pictureInput={"use": "look", "count": 4})])
+        self.assertEqual(look["best"]["id"], "org/look")
+
+    def test_music_without_vocals_falls_back_to_a_song_model_that_makes_it(self):
+        ace, step = "ACE-Music/ACE-Music-V1-Flash", "ACE-Step/Ace-Step1.5"
+        both = ["songs", "instrumental"]
+        rows = [row("stabilityai/stable-audio-3-medium", "unknown", makes=["sfx", "instrumental"]),
+                row(step, makes=both), row(ace, makes=both), row("org/sfx", makes=["sfx"])]
+        best = model_advice.recommend("instrumental", rows)["best"]
+        self.assertEqual((best["id"], best["thin"]), (ace, True))  # the song ranks order the stand-ins
+        self.assertEqual(best["reason"], ADVICE_JOBS["instrumental"]["fallback"]["reason"])
+        self.assertIn("No ranking", best["reason"])
+        self.assertIsNone(model_advice.recommend("instrumental", [row("org/sfx", makes=["sfx"])])["best"])
+        self.assertEqual(model_advice.recommend("sound", [row("org/sfx", makes=["sfx"]), row(ace, makes=both)])["best"]["id"], "org/sfx")
+
+    def test_the_installed_pack_of_a_rank_is_preferred(self):
+        rows = [row(KLEIN), row(KLEIN_GGUF, installed=True)]
+        self.assertEqual(self.pick(rows)["best"]["id"], KLEIN_GGUF)
+
+    def test_a_faster_pick_needs_a_third_of_the_time_or_less(self):
+        def timed(model_id, status="fits", seconds=None):
+            return row(model_id, status, seconds=seconds, engine="mflux")
+
+        self.assertEqual(self.pick([timed(QWEN, seconds=300), timed(KLEIN, seconds=100)])["faster"]["id"], KLEIN)
+        self.assertIsNone(self.pick([timed(QWEN, seconds=300), timed(KLEIN, seconds=101)])["faster"])
+        self.assertIsNone(self.pick([timed(QWEN, seconds=300), timed(KLEIN)])["faster"])  # no time known
+        self.assertIsNone(self.pick([timed(QWEN, seconds=300), timed(KLEIN, "tight", seconds=5)])["faster"])
+
+    def test_a_time_from_another_kind_of_machine_is_not_compared(self):
+        rows = [row(QWEN, seconds=300, engine="mflux"),
+                row(KLEIN_GGUF, seconds=5, engine="sdcpp", footprintMeasuredOn="cuda")]
+        self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="apple")["faster"])
+        self.assertEqual(model_advice.recommend("pictures", rows, hardware_kind="cuda")["faster"]["id"], KLEIN_GGUF)
+
+    def test_a_torch_pipelines_time_is_an_nvidia_time_and_does_not_count_on_a_mac(self):
+        # FLUX.1 dev GGUF (a torch pipeline, 8 s on a card) was the "faster" pick on a 32 GB Mac on that figure.
+        flux1 = "black-forest-labs/FLUX.1-dev-gguf-q6k"
+        rows = [row("leejet/Qwen-Image-2.1-GGUF-q4k", seconds=520, engine="sdcpp"),
+                row(KLEIN_GGUF, seconds=5.5, engine="sdcpp", footprintMeasuredOn="cuda"),
+                row(flux1, seconds=8.4, runtime="Stub diffusion pipeline")]
+        self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="apple")["faster"])
+        self.assertEqual(model_advice.recommend("pictures", rows, hardware_kind="cuda")["faster"]["id"], KLEIN_GGUF)
+        mac_32 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 32})
+        faster = model_advice.picks_for_hardware(mac_32)["pictures"]["faster"]
+        self.assertTrue(faster is None or CATALOGUE["image"][faster["id"]].get("engine") in ("mflux", "sdcpp"), faster)
+
+    def test_a_better_ranked_model_that_is_only_tight_is_named_beside_the_pick(self):
+        best = self.pick([row(QWEN, "tight"), row(KLEIN)])["best"]
+        self.assertEqual((best["id"], best["better"]), (KLEIN, {"id": QWEN, "name": QWEN}))
+        self.assertIsNone(self.pick([row(QWEN), row(KLEIN, "tight")])["best"]["better"])
+        self.assertNotIn("better", self.pick([row(QWEN, "tight")])["best"])  # the pick itself is the tight one
+
+    def test_the_pick_does_not_move_with_a_gate_that_only_a_token_or_live_hub_data_lifts(self):
+        # LTX-2.5 is gated: with live Hub data and no token its fit read "unknown" and the pick fell to LTX-2.3,
+        # and came back when the Hub did not answer in time.
+        from unittest import mock
+
+        from backend_service.helpers import video
+
+        def picks(gated):
+            with mock.patch.object(video, "_image_repo_live_metadata", lambda repo: {"gated": gated}), \
+                    mock.patch("backend_service.helpers.huggingface._hf_token_value", lambda: ""), \
+                    mock.patch.object(video, "_video_variant_validation_error", lambda variant: "not downloaded"):
+                families = video._video_model_payloads([], MAC_64)
+            rows = _ids(families)
+            self.assertEqual(rows["dgrauet/ltx-2.5-mlx-q4"]["fit"]["status"], "unknown" if gated else "fits")
+            return {v["id"]: sorted((a["job"], a["pick"]) for a in v["advice"]) for v in rows.values() if v.get("advice")}
+
+        self.assertEqual(picks(True), picks(False))
+        self.assertIn("dgrauet/ltx-2.5-mlx-q4", picks(True))
+
+    def test_a_limiting_licence_is_named(self):
+        self.assertEqual(self.pick([row(QWEN, commercial="no")])["best"]["licence"],
+                         {"name": "Some Licence", "commercial": "no"})
+        self.assertEqual(self.pick([row(QWEN, commercial="limited")])["best"]["licence"]["commercial"], "limited")
+        self.assertIsNone(self.pick([row(QWEN)])["best"]["licence"])
+
+    def test_a_territory_limited_row_is_never_picked(self):
+        self.assertEqual(self.pick([row(QWEN, territoryGate={"id": "x"}), row(KLEIN)])["best"]["id"], KLEIN)
+
+    def test_installed_only(self):
+        rows = [row(QWEN), row(KLEIN, installed=True)]
+        self.assertEqual(self.pick(rows, installed_only=True)["best"]["id"], KLEIN)
+        self.assertIsNone(self.pick([row(QWEN)], installed_only=True)["best"])
+
+    def test_annotate_marks_the_picked_rows(self):
+        families = [{"variants": [row(QWEN, seconds=300, engine="mflux"), row(KLEIN, seconds=30, engine="mflux"),
+                                  row(IRIS, seconds=5, engine="mflux")]}]
+        model_advice.annotate_advice(families, "image", "apple")
+        qwen, klein, iris = families[0]["variants"]
+        self.assertEqual([(a["job"], a["pick"]) for a in qwen["advice"]], [("pictures", "best")])
+        self.assertEqual([(a["job"], a["pick"]) for a in klein["advice"]],
+                         [("pictures", "faster"), ("pictures-look", "best")])
+        self.assertNotIn("advice", iris)
+
+
+class VoiceAdviceTests(unittest.TestCase):
+    def voice(self, key, status="fits", installed=False, **extra):
+        return {"key": key, "name": key, "fit": {"status": status}, "installed": installed, "sizeGb": 2.0,
+                "licence": {"name": "Apache 2.0", "commercial": "yes"}, "estimates": {"secondsPer10sAudio": 3.0}, **extra}
+
+    def marks(self, rows):
+        return {row["key"]: [(a["job"], a["pick"], a["thin"]) for a in row.get("advice", [])] for row in rows}
+
+    def test_the_default_natural_and_cloning_models_are_marked_thin(self):
+        rows = [self.voice("qwen3-tts-0.6b"), self.voice("qwen3-tts-1.7b"), self.voice("qwen3-tts-custom-0.6b"),
+                self.voice("qwen3-tts-custom-1.7b"), self.voice("chatterbox-turbo")]
+        marks = self.marks(model_advice.annotate_keyed(rows, "voice"))
+        self.assertEqual(marks["qwen3-tts-custom-1.7b"], [("speech", "best", True)])
+        self.assertEqual(marks["qwen3-tts-1.7b"], [("voice-clone", "best", True)])
+        self.assertEqual([marks[k] for k in ("qwen3-tts-0.6b", "qwen3-tts-custom-0.6b", "chatterbox-turbo")], [[], [], []])
+
+    def test_a_model_that_does_not_run_here_gives_way_and_no_unranked_model_stands_in(self):
+        rows = [self.voice("qwen3-tts-custom-1.7b", "unknown"), self.voice("qwen3-tts-custom-0.6b"), self.voice("orpheus-3b")]
+        self.assertEqual(self.marks(model_advice.annotate_keyed(rows, "voice"))["qwen3-tts-custom-0.6b"],
+                         [("speech", "best", True)])
+        only = [self.voice("orpheus-3b"), self.voice("voxcpm2")]
+        self.assertEqual(self.marks(model_advice.annotate_keyed(only, "voice")), {"orpheus-3b": [], "voxcpm2": []})
+
+    def test_speech_to_text_follows_the_apps_defaults(self):
+        def stt(key, **extra):
+            return {"id": f"repo/{key}", "key": key, "name": key, "sizeGb": 1.0, "installed": False, "licence": "MIT", **extra}
+
+        mac = [stt("parakeet-tdt-v3"), stt("whisper-large-v3-turbo"), stt("whisper-base")]
+        self.assertEqual(self.marks(model_advice.annotate_keyed(mac, "stt"))["parakeet-tdt-v3"],
+                         [("speech-to-text", "best", True)])
+        card = [stt("qwen3-asr-1.7b", gpuFacts=["This GPU has 4 GB"]), stt("whisper-large-v3-turbo")]
+        marks = self.marks(model_advice.annotate_keyed(card, "stt"))
+        self.assertEqual((marks["qwen3-asr-1.7b"], marks["whisper-large-v3-turbo"]), ([], [("speech-to-text", "best", True)]))
+
+
+class FilmLeadTests(unittest.TestCase):
+    """The chat model recommended to lead a film: one that uses tools, judged on its own memory."""
+
+    def picks(self, system):
+        from backend_service.helpers.model_family_payload import _model_family_payloads
+
+        return [(v, a) for f in _model_family_payloads(system, []) for v in f["variants"] for a in v.get("advice", [])
+                if a["job"] == "film-lead"]
+
+    def test_only_rows_the_catalogue_marks_as_using_tools_are_ranked_and_all_but_the_first_are_thin(self):
+        ranks = ADVICE_JOBS["film-lead"]["ranks"]
+        for index, rank in enumerate(ranks):
+            for model in rank["models"]:
+                self.assertIn("tool-use", CATALOGUE["text"][model]["capabilities"], model)
+            self.assertEqual(bool(rank.get("thin")), index > 0, rank["models"])
+        self.assertIn("led a whole test film by itself here", ranks[0]["reason"])
+        self.assertIs(ADVICE_JOBS["film-lead"]["standIn"], False)
+
+    def test_a_64_gb_mac_and_a_24_gb_card_get_the_model_that_led_a_film(self):
+        for system in ({"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 64},
+                       {"platform": "Linux", "arch": "x86_64", "totalMemoryGb": 64, "gpuVramTotalGb": 24}):
+            (variant, pick), = self.picks(system)
+            # The build that led the film, though it is only a tight fit: nothing renders beside the lead.
+            self.assertEqual(variant["id"], "ggml-org/Qwen4-35B-A3B-GGUF")
+            self.assertEqual((pick["pick"], pick["thin"], variant["fit"]["status"]), ("best", False, "tight"))
+            self.assertGreater(pick["sizeGb"], 0)
+
+    def test_a_48_gb_mac_gets_a_smaller_build_of_it_marked_thin(self):
+        (variant, pick), = self.picks({"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 48})
+        self.assertIn("Qwen4-35B-A3B-MTPLX", variant["id"])
+        self.assertTrue(pick["thin"])
+        self.assertIn("not the one tried", pick["reason"])
+
+    def test_a_small_computer_gets_a_smaller_model_marked_thin(self):
+        (variant, pick), = self.picks({"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 16})
+        self.assertIn(variant["id"], ADVICE_JOBS["film-lead"]["ranks"][-1]["models"])
+        self.assertTrue(pick["thin"])
+
+    def test_the_ready_check_names_it(self):
+        from unittest import mock
+
+        from backend_service.lead import ready
+
+        families = [{"variants": [{"id": "a"}, {"id": "b", "advice": [{"job": "film-lead", "pick": "best", "id": "b"}]}]}]
+        state = mock.Mock()
+        with mock.patch("backend_service.helpers.discovery._model_family_payloads", return_value=families):
+            self.assertEqual(ready.lead_recommended(state)["id"], "b")
+        with mock.patch("backend_service.helpers.discovery._model_family_payloads", side_effect=RuntimeError):
+            self.assertIsNone(ready.lead_recommended(state))
+
+
+class ReferenceMachineTests(unittest.TestCase):
+    """What a new install is told, from the catalogue as it is. A change here means the advice changed."""
+
+    def ids(self, hardware):
+        return {job: tuple((picks[key] or {}).get("id") for key in ("best", "faster"))
+                for job, picks in model_advice.picks_for_hardware(hardware).items()}
+
+    def test_a_64_gb_mac(self):
+        picks = self.ids(MAC_64)
+        self.assertEqual(picks["pictures"], (QWEN, KLEIN))
+        self.assertEqual(picks["pictures-look"], (KLEIN, None))
+        self.assertEqual(picks["clip-from-picture"], ("dgrauet/ltx-2.5-mlx-q4", None))
+        self.assertEqual(picks["clip-from-words"], ("dgrauet/ltx-2.5-mlx-q4", None))
+        self.assertEqual(picks["song"], ("ACE-Music/ACE-Music-V1-Flash", None))
+        # The ranked models need an NVIDIA card: the best song model that makes instrumentals stands in.
+        self.assertEqual(picks["instrumental"], ("ACE-Music/ACE-Music-V1-Flash", None))
+        self.assertTrue(model_advice.picks_for_hardware(MAC_64)["instrumental"]["best"]["thin"])
+        self.assertEqual(picks["sound"], ("stabilityai/stable-audio-open-small", None))
+
+    def test_a_16_gb_mac(self):
+        full = model_advice.picks_for_hardware(MAC_16)
+        self.assertEqual((full["pictures"]["best"]["id"], full["pictures"]["best"]["tight"]), (KLEIN_GGUF, True))
+        self.assertEqual(full["pictures-look"]["best"]["id"], KLEIN_GGUF)
+        for job in ("clip-from-picture", "clip-from-words", "song", "instrumental"):
+            self.assertIsNone(full[job]["best"], job)
+        self.assertEqual(full["sound"]["best"]["id"], "stabilityai/stable-audio-open-small")
+
+    def test_a_24_gb_nvidia_card(self):
+        full = model_advice.picks_for_hardware(NVIDIA_24)
+        picks = {job: tuple((p[key] or {}).get("id") for key in ("best", "faster")) for job, p in full.items()}
+        self.assertEqual(picks["pictures"], ("leejet/Qwen-Image-2.1-GGUF-q4k", KLEIN_GGUF))
+        self.assertEqual(full["pictures"]["best"]["licence"]["commercial"], "no")  # named with the pick
+        self.assertEqual(picks["pictures-look"], (KLEIN_GGUF, None))
+        self.assertEqual(picks["clip-from-picture"], ("Lightricks/LTX-2.5-Diffusers~nf4", None))
+        self.assertTrue(full["clip-from-picture"]["best"]["tight"])
+        self.assertEqual(picks["song"], ("ACE-Music/ACE-Music-V1-Flash", None))
+        self.assertEqual(picks["instrumental"],
+                         ("stabilityai/stable-audio-3-medium", "stabilityai/stable-audio-3-small-music"))
+        self.assertEqual(picks["sound"], ("stabilityai/stable-audio-3-small-sfx", None))
+
+
+def _installed(kind, *ids, status="fits"):
+    out = []
+    for model_id in ids:
+        variant = copy.deepcopy(CATALOGUE[kind][model_id])
+        variant.update(availableLocally=True, fit={"status": status})
+        out.append(({"name": "Family"}, variant))
+    return out
+
+
+class FilmAutomaticTests(unittest.TestCase):
+    def film(self, kind, installed, cast=False, default="fastest"):
+        with mock.patch.object(bridge_models, "_installed_variants", return_value=installed), \
+                mock.patch.object(bridge_models, "default_model", return_value={"id": default}):
+            return bridge_models.film_model(object(), kind, cast=cast)["id"]
+
+    def test_a_film_with_a_cast_gets_the_model_that_keeps_a_look_not_the_fastest(self):
+        installed = _installed("image", IRIS, IDEOGRAM, KLEIN)
+        self.assertEqual(self.film("image", installed, cast=True), KLEIN)  # the best ranked, not the first or fastest
+
+    def test_a_film_with_no_cast_yet_gets_the_look_model_only_when_it_is_ranked_for_pictures_too(self):
+        self.assertEqual(self.film("image", _installed("image", IRIS, KLEIN)), KLEIN)
+        base = "black-forest-labs/flux-3-image-klein-base-mflux"  # keeps a look, but nothing ranks its pictures
+        self.assertEqual(self.film("image", _installed("image", IRIS, base)), "fastest")
+        self.assertEqual(self.film("image", _installed("image", IRIS, base), cast=True), base)
+        self.assertEqual(self.film("image", _installed("image", IRIS)), "fastest")
+
+    def test_a_cast_with_no_look_model_installed_falls_back(self):
+        installed = _installed("image", IRIS, "Qwen/Qwen-Image-2.1-mflux")  # words only, and a redraw of one picture
+        self.assertEqual(self.film("image", installed, cast=True), "fastest")
+
+    def test_clips_go_to_a_model_that_starts_from_a_picture(self):
+        installed = _installed("video", "Wan-AI/Wan2.1-T2V-1.3B-Diffusers", "dgrauet/ltx-2.3-mlx-q4", "dgrauet/ltx-2.5-mlx-q4")
+        self.assertEqual(self.film("video", installed), "dgrauet/ltx-2.5-mlx-q4")
+        unranked = _installed("video", "Wan-AI/Wan2.1-T2V-1.3B-Diffusers", "Wan-AI/Wan2.2-TI2V-5B-Diffusers")
+        self.assertEqual(self.film("video", unranked), "Wan-AI/Wan2.2-TI2V-5B-Diffusers")  # no rank, but it can
+        self.assertEqual(self.film("video", _installed("video", "Wan-AI/Wan2.1-T2V-1.3B-Diffusers")), "fastest")
+
+    def test_the_films_own_choice_wins_and_a_failed_lookup_keeps_the_default(self):
+        from backend_service.storyboard.automatic import film_model_id
+
+        def project(image=None, cast=()):
+            return SimpleNamespace(defaults=SimpleNamespace(imageModel=image, videoModel=None),
+                                   references=SimpleNamespace(characters=list(cast)))
+
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+        self.assertEqual(film_model_id(request, project(image="own"), "image"), "own")
+        with mock.patch.object(bridge_models, "film_model", return_value={"id": KLEIN}) as film:
+            self.assertEqual(film_model_id(request, project(), "image"), KLEIN)  # no cast yet: the same rule
+            film.assert_called_once_with(request.app.state.chaosengine, "image", cast=False)
+        with mock.patch.object(bridge_models, "film_model", return_value={"id": KLEIN}) as film:
+            self.assertEqual(film_model_id(request, project(cast=["Mia"]), "image"), KLEIN)
+            film.assert_called_once_with(request.app.state.chaosengine, "image", cast=True)
+        with mock.patch.object(bridge_models, "film_model", side_effect=RuntimeError("no catalogue")):
+            self.assertIsNone(film_model_id(request, project(cast=["Mia"]), "image"))
+
+
+class ReadyCheckAdviceTests(unittest.TestCase):
+    def test_the_recommended_model_of_a_line(self):
+        from backend_service.lead import ready
+
+        families = [{"variants": [row(QWEN, seconds=300), row(KLEIN, seconds=30, installed=True, commercial="limited")]}]
+        model_advice.annotate_advice(families, "image", "apple")
+        with mock.patch.object(bridge_models, "_families", return_value=families):
+            look = ready.recommended(object(), "image", "pictures-look")
+            best = ready.recommended(object(), "image", "pictures")
+        self.assertEqual((look["id"], look["installed"], look["sizeGb"]), (KLEIN, True, 5.0))
+        self.assertEqual(look["licence"]["commercial"], "limited")
+        self.assertTrue(look["reason"])
+        self.assertEqual((best["id"], best["installed"]), (QWEN, False))
+        with mock.patch.object(bridge_models, "_families", side_effect=RuntimeError("x")):
+            self.assertIsNone(ready.recommended(object(), "image", "pictures"))
+
+
+if __name__ == "__main__":
+    unittest.main()

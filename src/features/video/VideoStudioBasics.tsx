@@ -7,15 +7,18 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { InfoTooltip } from "../../components/InfoTooltip";
 import { InputImagePicker } from "../../components/InputImagePicker";
+import { WordsOnlyNotice } from "../../components/studio/ModelAdvice";
+import { recommendedFor } from "../../components/studio/adviceText";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { nearestVideoResolution, VIDEO_ASPECTS, type Aspect } from "../../utils/sizePresets";
+import { shapeUse } from "../../utils/shapeUse";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import type { VideoStudioRun } from "./useVideoStudioRun";
 import { APP_MAX_SIDE, offeredAspects, type LengthTile, type Offered } from "./videoStudioFit";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 
 /** Shapes shown before "More": the rest are a click away, and shown at once when one of them is in use. */
-const COMMON_ASPECTS = 3;
+const COMMON_ASPECTS = 4;
 
 export interface VideoStudioBasicsProps {
   p: VideoStudioTabProps;
@@ -83,6 +86,24 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
             gallery={p.imageGallery}
           />
         </div>
+      ) : variant && p.videoStartImage ? (
+        <WordsOnlyNotice
+          model={variant.name}
+          about="start"
+          recommended={recommendedFor(p.videoCatalog.flatMap((family) => family.variants), "clip-from-picture")}
+          onSwitch={p.onSelectedVideoModelIdChange}
+          onGet={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}
+          onRemove={() => p.onVideoStartImageChange(null)}
+        />
+      ) : null}
+      {variant && p.videoEndImage && !variant.acceptsEndImage ? (
+        // The end picture is set under More options for a model that takes one, and stays when the model changes.
+        <p className="caution-text video-studio__end-left-out" role="note">
+          {t("advice.endLeftOut", { model: variant.name, defaultValue: "{model} cannot end a clip on a picture, so your end picture is left out." })}{" "}
+          <button type="button" className="secondary-button small-button" onClick={() => p.onVideoEndImageChange(null)}>
+            {t("advice.removeEndPicture", { defaultValue: "Remove the end picture" })}
+          </button>
+        </p>
       ) : null}
 
       <div className="video-studio__tiles">
@@ -98,7 +119,7 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
                 type="button"
                 className={`preset-pill ${active ? "active" : ""}`.trim()}
                 aria-pressed={active}
-                title={`${size.width} x ${size.height}`}
+                title={[shapeUse(t, tile.item.id), `${size.width} x ${size.height}`].filter(Boolean).join(" · ")}
                 onClick={() => setSize(size)}
               >
                 <span className="preset-pill-label">{tile.item.label}</span>

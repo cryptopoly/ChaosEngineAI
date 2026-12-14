@@ -349,26 +349,22 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
     # and can wedge the desktop entirely. A model that is not resident yet
     # must also fit in free memory. Gate failure (psutil error) never
     # blocks legitimate work; logged + skipped.
-    refusal = None
-    try:
+    def memory_refusal(credit_gb: float = 0.0) -> tuple[dict[str, Any] | None, float, float]:
+        """The gate now, or with ``credit_gb`` more counted as free (what the chat model would give back)."""
+        from backend_service.helpers.images import _find_image_variant_by_repo
         from backend_service.helpers.memory_gate import (
-            IMAGE_MODEL_HEADROOM,
+            adjust_for_resident,
+            credited,
             cuda_free_vram_gb,
             gate_image_generation,
             model_memory_gb,
             snapshot_memory_signals,
         )
-
-        from backend_service.helpers.generation_limits import reference_pixels
-
-        from backend_service.helpers.fit import MEASURED_FOOTPRINTS
+        from backend_service.helpers.render_need import image_terms
 
         resident = variant.get("repo") == getattr(state.image_runtime, "loaded_repo", None)
-        available_gb, pressure_percent = snapshot_memory_signals()
+        available_gb, pressure_percent = credited(*snapshot_memory_signals(), credit_gb)
         # Another resident pipeline is unloaded before the swap, so its memory counts as free.
-        from backend_service.helpers.images import _find_image_variant_by_repo
-        from backend_service.helpers.memory_gate import adjust_for_resident
-
         loaded_repo = getattr(state.image_runtime, "loaded_repo", None)
         loaded_variant = _find_image_variant_by_repo(loaded_repo) if loaded_repo else None
         adjusted = adjust_for_resident(
@@ -381,26 +377,29 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         )
         available_gb = adjusted["available_gb"]
         pressure_percent = adjusted["pressure_percent"]
-        # A footprint that is a measured process peak already includes the headroom.
-        measured_peak = variant.get("id") in MEASURED_FOOTPRINTS or variant.get("footprintBasis") == "measured"
         # The size that will actually render (draft mode, minimum edge, per-model limits),
         # so the gate judges that and not what was typed.
         render_width, render_height, _ = _resolve_image_size(body, variant)
-        refusal = gate_image_generation(
+        refused = gate_image_generation(
             available_gb,
             pressure_percent,
-            model_gb=None if resident else model_memory_gb(variant),
-            model_name=variant.get("name"),
-            width=render_width,
-            height=render_height,
-            reference_pixels=reference_pixels(variant),
-            footprint_gb=model_memory_gb(variant),
-            headroom=1.0 if measured_peak else IMAGE_MODEL_HEADROOM,
+            **image_terms(variant, render_width, render_height, resident=resident),
             size_available_gb=adjusted["size_available_gb"],
             reuse_resident=adjusted["reuse"],
         )
+        return refused, available_gb, pressure_percent
+
+    refusal = None
+    available_gb = pressure_percent = 0.0
+    try:
+        refusal, available_gb, pressure_percent = memory_refusal()
     except Exception as gate_exc:
         state.add_log("images", "warning", f"Memory gate skipped: {gate_exc}")
+    # B1462: a project's or an agent's render gets the memory the chat model holds, unless both fit comfortably.
+    from backend_service.helpers.chat_room import make_room
+
+    if make_room(state, lambda credit: memory_refusal(credit)[0]):
+        refusal, available_gb, pressure_percent = memory_refusal()
     if refusal is not None:
         state.add_log(
             "images", "warning",

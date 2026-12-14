@@ -1,9 +1,12 @@
+import type { ModelAdvicePick } from "../../../types";
 /** Voice cloning endpoints (``/api/voice/clone/*``). */
 
 import { apiFetch, fetchJson, postJson, readVoiceError } from "../../../api";
 import type { VoiceLibraryItem, VoiceModelRow } from "../../../types";
 
 export interface CloneModel {
+  /** The catalogue's recommendation, when this is the cloning pick on this computer. */
+  advice?: ModelAdvicePick[];
   key: string;
   name: string;
   summary: string;

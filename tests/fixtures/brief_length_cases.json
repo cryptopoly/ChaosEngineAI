@@ -1,0 +1,31 @@
+{
+  "note": "The film length a brief asks for, in seconds (null: none). Read by tests/test_keep_going_state.py (target_seconds) and src/features/storyboard/__tests__/briefHints.test.ts (briefSeconds), so the two readers cannot drift.",
+  "cases": [
+    { "brief": "A one-minute trailer for a puppet fantasy film. 1080p.", "seconds": 60 },
+    { "brief": "1 minute", "seconds": 60 },
+    { "brief": "about 90 seconds", "seconds": 90 },
+    { "brief": "90 Seconds", "seconds": 90 },
+    { "brief": "a two minute film", "seconds": 120 },
+    { "brief": "Make it two minutes long", "seconds": 120 },
+    { "brief": "a 2-minute film (~120 s), 4 s shots, 1024x576 at 24 fps, 30 shots", "seconds": 120 },
+    { "brief": "A 30 second ad, then a 2 min cut", "seconds": 120 },
+    { "brief": "1.5 minutes", "seconds": 90 },
+    { "brief": "45sec of rain", "seconds": 45 },
+    { "brief": "a 60-second spot", "seconds": 60 },
+    { "brief": "1 min 30 s", "seconds": 60 },
+    { "brief": "ten minutes", "seconds": 600 },
+    { "brief": "A trailer with an 80's feel", "seconds": null },
+    { "brief": "A short film about a band in the 1980s", "seconds": null },
+    { "brief": "Set in the 1960s, about 45 seconds", "seconds": 45 },
+    { "brief": "A 90s style advert for a soda, four shots", "seconds": null },
+    { "brief": "An 80s-inspired music video, 30 s", "seconds": 30 },
+    { "brief": "The look of the '70s in a 60-second spot", "seconds": 60 },
+    { "brief": "Late 90s skate footage", "seconds": null },
+    { "brief": "a 30s ad", "seconds": 30 },
+    { "brief": "4 s shots at 24 fps, 8 h of rendering, 1024x576", "seconds": null },
+    { "brief": "a minute of calm", "seconds": null },
+    { "brief": "A vertical 4K film in 1080p style, UHD", "seconds": null },
+    { "brief": "A tea shop advert with a warm look", "seconds": null },
+    { "brief": "", "seconds": null }
+  ]
+}

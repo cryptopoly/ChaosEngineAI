@@ -7,6 +7,7 @@ import type { StoryboardShot } from "../../../types";
 import { PlanReworkChat } from "../PlanReworkChat";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { useRework } from "../useRework";
+import { useLeadHold } from "../lead/LeadHold";
 
 export interface BoardCardChatProps {
   story: UseStoryboardResult;
@@ -20,7 +21,8 @@ export interface BoardCardChatProps {
 
 export function BoardCardChat({ story, projectId, shot, number, canAsk, onModelMissing, onBoardChat }: BoardCardChatProps) {
   const { t } = useTranslation("studio");
-  const rework = useRework(story, projectId, shot, canAsk, onModelMissing);
+  const hold = useLeadHold();
+  const rework = useRework(story, projectId, shot, canAsk && hold === null, onModelMissing);
   return (
     <section className="board-card-chat plan-direction" aria-labelledby="board-card-chat-title">
       <div className="plan-direction__head">
@@ -39,7 +41,7 @@ export function BoardCardChat({ story, projectId, shot, number, canAsk, onModelM
         </button>
       </div>
       {shot.locked ? (
-        <p className="muted-text">{t("board.freestyle.lockedShot", { defaultValue: "This shot is locked. Unlock it on the Storyboard tab to rework it." })}</p>
+        <p className="muted-text">{t("board.freestyle.lockedShot", { defaultValue: "This shot is locked. Unlock it on the Drafts tab to rework it." })}</p>
       ) : (
         <PlanReworkChat id={`board-rework-${shot.id}`} shot={shot} number={number} rework={rework} busy={story.busy} autoFocus={false} />
       )}

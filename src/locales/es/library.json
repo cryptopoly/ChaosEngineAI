@@ -639,7 +639,7 @@
       "confirmSharedMore": "y {count} más",
       "confirmTarget": "Esto elimina {target} del disco. No se puede deshacer.",
       "confirmTitle": "¿Eliminar los archivos de «{name}»?",
-      "confirmDialogTitle": null
+      "confirmDialogTitle": "Eliminar archivos del modelo"
     },
     "detail": {
       "engine": "Motor",
@@ -721,6 +721,7 @@
       "newThread": "Chatear en un hilo nuevo",
       "useInThisChat": "Usar en este chat",
       "bestFitTitle": "La mejor opción de esta familia para esta máquina: la versión más reciente que cabe con holgura; entre tamaños publicados a la vez, el más grande que cabe.",
+      "filmLead": "Recomendado para dirigir una película",
       "closestMatch": "Entrada de catálogo más cercana: {name}",
       "sourceDownload": "Descarga",
       "sizeTitle": "{onDisk} en disco; el catálogo indica {catalog}",
@@ -766,110 +767,110 @@
         "already": "Ya está en la carpeta de modelos compartida ({where})."
       },
       "favourite": "Favorito",
-      "searchPlaceholderHub": null
+      "searchPlaceholderHub": "Busca modelos aquí y en Hugging Face, o pega owner/repo o un enlace de huggingface.co..."
     },
     "hub": {
       "readme": {
-        "loading": null,
-        "none": null,
-        "truncated": null
+        "loading": "Cargando la ficha del modelo...",
+        "none": "Este repositorio no tiene ficha de modelo.",
+        "truncated": "La ficha es más larga; el resto está en Hugging Face."
       },
-      "retry": null,
+      "retry": "Reintentar",
       "note": {
-        "projector": null,
-        "drafters": null,
-        "partsAndExtras": null,
-        "parts": null
+        "projector": "un proyector de visión",
+        "drafters": "{count, plural, one {# archivo de borrador especulativo} other {# archivos de borrador especulativo}}",
+        "partsAndExtras": "Descarga solo los archivos de {quant}, más {extras} ({size} en total), no todo el repositorio.",
+        "parts": "Descarga solo los archivos de {quant} ({size}), no todo el repositorio."
       },
-      "pickSize": null,
+      "pickSize": "Elige un tamaño",
       "column": {
-        "quant": null,
-        "fileSize": null,
-        "memory": null,
-        "fit": null,
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "updated": null
+        "quant": "Cuantización",
+        "fileSize": "Tamaño del archivo",
+        "memory": "Memoria necesaria",
+        "fit": "En este PC",
+        "best": "Mejor tamaño para este PC",
+        "downloads": "Descargas",
+        "likes": "Me gusta",
+        "updated": "Actualizado"
       },
-      "onDisk": null,
-      "noDetails": null,
+      "onDisk": "en disco",
+      "noDetails": "Aún no hay detalles.",
       "detail": {
-        "base": null,
-        "license": null,
-        "architecture": null,
-        "parameters": null,
-        "context": null,
-        "task": null,
-        "downloads": null,
-        "likes": null,
-        "created": null,
-        "updated": null,
-        "tags": null
+        "base": "Modelo base",
+        "license": "Licencia",
+        "architecture": "Arquitectura",
+        "parameters": "Parámetros",
+        "context": "Longitud de contexto",
+        "task": "Tarea",
+        "downloads": "Descargas, últimos 30 días",
+        "likes": "Me gusta",
+        "created": "Creado",
+        "updated": "Actualizado",
+        "tags": "Etiquetas"
       },
-      "noFiles": null,
-      "inDownload": null,
-      "loadingSizes": null,
-      "usableMark": null,
-      "quantOnDisk": null,
-      "downloadingQuant": null,
-      "resumeQuant": null,
-      "downloadQuant": null,
-      "wholeRepo": null,
-      "noSizes": null,
-      "downloadWhole": null,
+      "noFiles": "La lista de archivos no está disponible ahora.",
+      "inDownload": "en la descarga",
+      "loadingSizes": "Leyendo los archivos del repositorio...",
+      "usableMark": "la marca son los {usable} GB que este equipo puede dar a un modelo",
+      "quantOnDisk": "{quant} está en disco",
+      "downloadingQuant": "Descargando {quant}...",
+      "resumeQuant": "Reanudar {quant}",
+      "downloadQuant": "Descargar {quant} · {size}",
+      "wholeRepo": "Se descarga completo",
+      "noSizes": "Ningún tamaño de este repositorio se puede descargar por separado. Mira Archivos, o ábrelo en Hugging Face.",
+      "downloadWhole": "Descargar · {size}",
       "tab": {
-        "card": null,
-        "files": null,
-        "details": null
+        "card": "Ficha del modelo",
+        "files": "Archivos",
+        "details": "Detalles"
       },
-      "seeFiles": null,
-      "sizeCount": null,
-      "gated": null,
+      "seeFiles": "Ver archivos",
+      "sizeCount": "{count, plural, one {# tamaño} other {# tamaños}}",
+      "gated": "Restringido",
       "kind": {
-        "quantized": null,
-        "uncensored": null,
-        "finetune": null,
-        "original": null,
-        "adapter": null
+        "quantized": "Cuantizado",
+        "uncensored": "Sin censura",
+        "finetune": "Ajuste fino",
+        "original": "Original",
+        "adapter": "Adaptadores y borradores"
       },
-      "source": null,
-      "downloadQuantAria": null,
+      "source": "Hugging Face",
+      "downloadQuantAria": "Descargar {quant}",
       "load": {
-        "failed": null,
-        "context": null,
-        "hint": null,
-        "notRunnable": null,
-        "loading": null,
-        "action": null,
-        "done": null
+        "failed": "Falló la carga.",
+        "context": "{count} de contexto",
+        "hint": "El motor obtiene los archivos que necesita y los carga; elige el tamaño por sí mismo.",
+        "notRunnable": "Este repositorio no se puede ejecutar directamente en este equipo.",
+        "loading": "Cargando...",
+        "action": "Cargar sin descargar antes",
+        "done": "{label} cargado."
       },
       "sort": {
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "trending": null,
-        "updated": null,
-        "newest": null,
-        "smallest": null
+        "best": "Mejor coincidencia",
+        "downloads": "Más descargas",
+        "likes": "Más me gusta",
+        "trending": "Tendencia",
+        "updated": "Actualizados recientemente",
+        "newest": "Más recientes",
+        "smallest": "El más pequeño que cabe"
       },
       "filter": {
-        "kind": null,
-        "runs": null,
-        "anyHardware": null,
-        "runsHere": null
+        "kind": "Tipo",
+        "runs": "Hardware",
+        "anyHardware": "Cualquiera",
+        "runsHere": "Se ejecuta en este PC"
       },
       "section": {
-        "local": null,
-        "hub": null
+        "local": "En este PC y en el catálogo",
+        "hub": "Hugging Face"
       },
-      "searching": null,
-      "catalogueOnly": null,
-      "repoCount": null,
-      "localStill": null,
-      "nothingLeft": null,
-      "nothing": null,
-      "more": null
+      "searching": "Buscando...",
+      "catalogueOnly": "Oculto mientras hay un filtro de capacidad, backend o aceleración activo: Hugging Face no dice qué repositorios los tienen.",
+      "repoCount": "{count, plural, one {# repositorio} other {# repositorios}}",
+      "localStill": "Los modelos instalados y del catálogo siguen listados arriba.",
+      "nothingLeft": "Ningún otro resultado de Hugging Face pasa los filtros actuales.",
+      "nothing": "Hugging Face no tiene ningún modelo de lenguaje para esta búsqueda.",
+      "more": "Mostrar más de Hugging Face"
     }
   }
 }

@@ -639,7 +639,7 @@
       "confirmSharedMore": "ほか {count} 件",
       "confirmTarget": "ディスクから {target} を削除します。この操作は元に戻せません。",
       "confirmTitle": "「{name}」のファイルを削除しますか？",
-      "confirmDialogTitle": null
+      "confirmDialogTitle": "モデルファイルを削除"
     },
     "detail": {
       "engine": "エンジン",
@@ -721,6 +721,7 @@
       "newThread": "新規スレッドでチャット",
       "useInThisChat": "このチャットで使用",
       "bestFitTitle": "このマシンに最適なこのファミリーのモデル:余裕を持って収まる最新リリース。同時にリリースされたサイズが複数ある場合は、収まる最大のものです。",
+      "filmLead": "映画のリードにおすすめ",
       "closestMatch": "最も近いカタログ項目:{name}",
       "sourceDownload": "ダウンロード",
       "sizeTitle": "ディスク上 {onDisk}。カタログ上は {catalog} です",
@@ -766,110 +767,110 @@
         "already": "すでに共有モデルフォルダーにあります ({where})。"
       },
       "favourite": "お気に入り",
-      "searchPlaceholderHub": null
+      "searchPlaceholderHub": "ここと Hugging Face でモデルを検索、または owner/repo か huggingface.co のリンクを貼り付け..."
     },
     "hub": {
       "readme": {
-        "loading": null,
-        "none": null,
-        "truncated": null
+        "loading": "モデルカードを読み込み中...",
+        "none": "このリポジトリにはモデルカードがありません。",
+        "truncated": "モデルカードはこれより長く、続きは Hugging Face にあります。"
       },
-      "retry": null,
+      "retry": "もう一度試す",
       "note": {
-        "projector": null,
-        "drafters": null,
-        "partsAndExtras": null,
-        "parts": null
+        "projector": "ビジョンプロジェクター 1 つ",
+        "drafters": "{count, plural, other {# 個の投機的ドラフトファイル}}",
+        "partsAndExtras": "{quant} のファイルだけに、{extras} を加えてダウンロードします(合計 {size})。リポジトリ全体ではありません。",
+        "parts": "{quant} のファイルだけをダウンロードします({size})。リポジトリ全体ではありません。"
       },
-      "pickSize": null,
+      "pickSize": "サイズを選ぶ",
       "column": {
-        "quant": null,
-        "fileSize": null,
-        "memory": null,
-        "fit": null,
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "updated": null
+        "quant": "量子化",
+        "fileSize": "ファイルサイズ",
+        "memory": "必要なメモリ",
+        "fit": "この PC",
+        "best": "この PC に最適なサイズ",
+        "downloads": "ダウンロード数",
+        "likes": "いいね",
+        "updated": "更新日"
       },
-      "onDisk": null,
-      "noDetails": null,
+      "onDisk": "ディスク上",
+      "noDetails": "まだ詳細がありません。",
       "detail": {
-        "base": null,
-        "license": null,
-        "architecture": null,
-        "parameters": null,
-        "context": null,
-        "task": null,
-        "downloads": null,
-        "likes": null,
-        "created": null,
-        "updated": null,
-        "tags": null
+        "base": "ベースモデル",
+        "license": "ライセンス",
+        "architecture": "アーキテクチャ",
+        "parameters": "パラメーター",
+        "context": "コンテキスト長",
+        "task": "タスク",
+        "downloads": "ダウンロード数(過去 30 日)",
+        "likes": "いいね",
+        "created": "作成日",
+        "updated": "更新日",
+        "tags": "タグ"
       },
-      "noFiles": null,
-      "inDownload": null,
-      "loadingSizes": null,
-      "usableMark": null,
-      "quantOnDisk": null,
-      "downloadingQuant": null,
-      "resumeQuant": null,
-      "downloadQuant": null,
-      "wholeRepo": null,
-      "noSizes": null,
-      "downloadWhole": null,
+      "noFiles": "ファイル一覧は現在利用できません。",
+      "inDownload": "ダウンロードに含まれる",
+      "loadingSizes": "リポジトリのファイルを読み込み中...",
+      "usableMark": "目盛りは、このマシンがモデルに回せる {usable} GB です",
+      "quantOnDisk": "{quant} はディスク上にあります",
+      "downloadingQuant": "{quant} をダウンロード中...",
+      "resumeQuant": "{quant} を再開",
+      "downloadQuant": "{quant} をダウンロード · {size}",
+      "wholeRepo": "一括でダウンロード",
+      "noSizes": "このリポジトリには、単独でダウンロードできるサイズがありません。ファイルを確認するか、Hugging Face で開いてください。",
+      "downloadWhole": "ダウンロード · {size}",
       "tab": {
-        "card": null,
-        "files": null,
-        "details": null
+        "card": "モデルカード",
+        "files": "ファイル",
+        "details": "詳細"
       },
-      "seeFiles": null,
-      "sizeCount": null,
-      "gated": null,
+      "seeFiles": "ファイルを見る",
+      "sizeCount": "{count, plural, other {# サイズ}}",
+      "gated": "制限付き",
       "kind": {
-        "quantized": null,
-        "uncensored": null,
-        "finetune": null,
-        "original": null,
-        "adapter": null
+        "quantized": "量子化済み",
+        "uncensored": "無検閲",
+        "finetune": "ファインチューン",
+        "original": "オリジナル",
+        "adapter": "アダプターとドラフト"
       },
-      "source": null,
-      "downloadQuantAria": null,
+      "source": "Hugging Face",
+      "downloadQuantAria": "{quant} をダウンロード",
       "load": {
-        "failed": null,
-        "context": null,
-        "hint": null,
-        "notRunnable": null,
-        "loading": null,
-        "action": null,
-        "done": null
+        "failed": "読み込みに失敗しました。",
+        "context": "コンテキスト {count}",
+        "hint": "エンジンが必要なファイルを取得して読み込みます。サイズはエンジンが選びます。",
+        "notRunnable": "このリポジトリは、このマシンでは直接実行できません。",
+        "loading": "読み込み中...",
+        "action": "先にダウンロードせずに読み込む",
+        "done": "{label} を読み込みました。"
       },
       "sort": {
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "trending": null,
-        "updated": null,
-        "newest": null,
-        "smallest": null
+        "best": "最適順",
+        "downloads": "ダウンロード数順",
+        "likes": "いいね数順",
+        "trending": "トレンド",
+        "updated": "最近更新",
+        "newest": "新着順",
+        "smallest": "収まる中で最小"
       },
       "filter": {
-        "kind": null,
-        "runs": null,
-        "anyHardware": null,
-        "runsHere": null
+        "kind": "種類",
+        "runs": "ハードウェア",
+        "anyHardware": "すべて",
+        "runsHere": "この PC で動作"
       },
       "section": {
-        "local": null,
-        "hub": null
+        "local": "この PC とカタログ内",
+        "hub": "Hugging Face"
       },
-      "searching": null,
-      "catalogueOnly": null,
-      "repoCount": null,
-      "localStill": null,
-      "nothingLeft": null,
-      "nothing": null,
-      "more": null
+      "searching": "検索中...",
+      "catalogueOnly": "機能、バックエンド、アクセラレーションのフィルターがオンの間は非表示です。Hugging Face は、どのリポジトリにそれらがあるかを示しません。",
+      "repoCount": "{count, plural, other {# 件のリポジトリ}}",
+      "localStill": "インストール済みモデルとカタログのモデルは、引き続き上に表示されます。",
+      "nothingLeft": "現在のフィルターを通る Hugging Face の結果は、ほかにありません。",
+      "nothing": "この検索に該当する言語モデルは Hugging Face にありません。",
+      "more": "Hugging Face の結果をさらに表示"
     }
   }
 }

@@ -22,6 +22,8 @@ export interface BoardToolbarProps {
   onClear: () => void;
   onOrder: () => void;
   onAddFiles: (files: File[]) => void;
+  /** Opens the one selected card's picture large; absent when the selection is not one card with a picture. */
+  onOpenLarge?: () => void;
 }
 
 function FitIcon() {
@@ -76,6 +78,11 @@ export function BoardToolbar(props: BoardToolbarProps) {
             <span className="muted-text" role="status">
               {t("board.freestyle.selected", { defaultValue: "{n, plural, one {# card selected} other {# cards selected}}", n: selectedCount })}
             </span>
+            {props.onOpenLarge ? (
+              <button type="button" className="secondary-button plan-quiet-button" onClick={props.onOpenLarge}>
+                {t("viewer.open", { defaultValue: "Open large" })}
+              </button>
+            ) : null}
             <button type="button" className="secondary-button plan-quiet-button" onClick={props.onClear}>
               {t("board.freestyle.clear", { defaultValue: "Clear" })}
             </button>

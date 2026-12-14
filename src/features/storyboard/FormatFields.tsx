@@ -1,6 +1,7 @@
 /** Aspect ratio, Resolution and Frame rate pickers with a fit hint per choice (D-64). Shared by the New project dialog and Project defaults. */
 import { useTranslation } from "react-i18next";
 import type { StoryboardExportPreset, StoryboardResolution, StoryboardResolutionLabel } from "../../types";
+import { shapeUse } from "../../utils/shapeUse";
 import {
   ASPECTS,
   FPS_CHOICES,
@@ -20,12 +21,16 @@ export interface FormatFieldsProps {
   fps: number;
   disabled?: boolean;
   fit: VideoFitContext;
+  /** Fit marks worked out elsewhere (the lead's ready check, with the chat model unloaded): they replace the estimate. */
+  levels?: Partial<Record<string, FitLevel>>;
+  /** Leave the Resolution row out: inside a project the size is chosen in one place, Film size on Overview. */
+  noResolution?: boolean;
   onAspect: (aspect: StoryboardExportPreset) => void;
-  onResolution: (resolution: StoryboardResolution) => void;
+  onResolution?: (resolution: StoryboardResolution) => void;
   onFps: (fps: number) => void;
 }
 
-export function FormatFields({ aspect, resolution, fps, disabled, fit, onAspect, onResolution, onFps }: FormatFieldsProps) {
+export function FormatFields({ aspect, resolution, fps, disabled, fit, levels, noResolution, onAspect, onResolution, onFps }: FormatFieldsProps) {
   const { t } = useTranslation("studio");
   const levelLabel: Record<FitLevel, string | null> = {
     safe: t("storyProjects.format.fit.safe", { defaultValue: "Fits" }),
@@ -88,21 +93,25 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, onAspect,
               type="button"
               role="radio"
               aria-checked={aspect === key}
+              aria-label={key}
+              aria-description={shapeUse(t, key) ?? undefined}
               disabled={disabled}
               className={`preset-pill${aspect === key ? " active" : ""}`}
               onClick={() => aspect !== key && onAspect(key)}
             >
               <span className="preset-pill-label">{key}</span>
+              <span className="preset-pill-sub">{shapeUse(t, key)}</span>
             </button>
           ))}
         </div>
       </div>
+      {noResolution ? null : (
       <div className="control-stack">
         <span className="eyebrow">{t("storyProjects.dialog.resolution", { defaultValue: "Resolution" })}</span>
         <div className="preset-row" role="radiogroup" aria-label={t("storyProjects.dialog.resolution", { defaultValue: "Resolution" })}>
           {RESOLUTIONS.map((key) => {
             const pixels = sizeFor(aspect, key);
-            const label = levelLabel[resolutionFit(fit, aspect, key, fps).level];
+            const label = levelLabel[levels?.[key] ?? resolutionFit(fit, aspect, key, fps).level];
             return (
               <button
                 key={key}
@@ -111,7 +120,7 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, onAspect,
                 aria-checked={resolution === key}
                 disabled={disabled}
                 className={`preset-pill${resolution === key ? " active" : ""}`}
-                onClick={() => resolution !== key && onResolution(key)}
+                onClick={() => resolution !== key && onResolution?.(key)}
               >
                 <span className="preset-pill-label">{RESOLUTION_ALIAS[key] ? `${key} (${RESOLUTION_ALIAS[key]})` : key}</span>
                 <span className="preset-pill-sub">{pixels.width} × {pixels.height}</span>
@@ -127,6 +136,7 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, onAspect,
         </p>
         {cappedNote ? <p className="muted-text">{cappedNote}</p> : null}
       </div>
+      )}
       <div className="control-stack">
         <span className="eyebrow">{t("storyProjects.dialog.fps", { defaultValue: "Frame rate" })}</span>
         <div className="preset-row" role="radiogroup" aria-label={t("storyProjects.dialog.fps", { defaultValue: "Frame rate" })}>

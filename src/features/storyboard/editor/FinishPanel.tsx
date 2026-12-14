@@ -14,6 +14,7 @@ import { openProjectAt } from "../projectRoute";
 import type { UseStoryboardResult } from "../useStoryboard";
 import type { UseStoryboardRenderResult } from "../useStoryboardRender";
 import { nextVariantName } from "./editorLogic";
+import { useLeadHold } from "../lead/LeadHold";
 
 export interface FinishPanelProps {
   story: UseStoryboardResult;
@@ -23,13 +24,14 @@ export interface FinishPanelProps {
   dataDirectory?: string;
 }
 
-const SHAPES: StoryboardExportPreset[] = ["16:9", "9:16", "1:1"];
+const SHAPES: StoryboardExportPreset[] = ["16:9", "9:16", "1:1", "4:5", "3:4"];
 
 export function FinishPanel({ story, project, timeline, render, dataDirectory }: FinishPanelProps) {
   const { t } = useTranslation("studio");
   const [variantName, setVariantName] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const hold = useLeadHold();
   const running = isRenderRunning(render.job) || render.starting;
   const job = render.job && !render.job.preview ? render.job : null;
   const done = render.exported?.file ? render.exported : null;
@@ -38,6 +40,8 @@ export function FinishPanel({ story, project, timeline, render, dataDirectory }:
     "16:9": t("editor.finish.wide", { defaultValue: "Wide 16:9" }),
     "9:16": t("editor.finish.tall", { defaultValue: "Tall 9:16 (phone)" }),
     "1:1": t("editor.finish.square", { defaultValue: "Square 1:1" }),
+    "4:5": t("editor.finish.post", { defaultValue: "Portrait post 4:5" }),
+    "3:4": t("editor.finish.postTaller", { defaultValue: "Taller post 3:4" }),
   };
 
   async function saveVariant() {
@@ -75,7 +79,8 @@ export function FinishPanel({ story, project, timeline, render, dataDirectory }:
         <button
           type="button"
           className="primary-button"
-          disabled={story.busy || running || empty}
+          disabled={story.busy || running || empty || hold !== null}
+          title={hold ?? undefined}
           onClick={() => void render.start(project.revision, false)}
         >
           {t("editor.finish.export", { defaultValue: "Export MP4" })}

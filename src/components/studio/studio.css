@@ -344,3 +344,39 @@
   margin: 0;
   max-width: 44ch;
 }
+
+/* ---- Model advice: what pictures the chosen model takes, and the recommended mark with its reason ---- */
+.model-advice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--muted-strong);
+}
+.model-advice p {
+  margin: 0;
+}
+.model-advice__pictures--none {
+  color: var(--warning);
+}
+.model-advice__pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.model-advice__pick {
+  flex-wrap: wrap;
+}
+.model-advice__pick .badge {
+  flex: none;
+}
+.model-advice__pick > span:not(.badge) {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.model-advice__get {
+  flex: none;
+}
+.model-advice-notice p {
+  margin: 0;
+}

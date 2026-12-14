@@ -46,7 +46,7 @@ export async function openTab(page: Page, group: string, child: string): Promise
   await nav.locator(".nav-child-button", { hasText: new RegExp(`^${child}$`) }).click();
 }
 
-/** Opens the Chat composer's Settings popover (Tools, Studio, Skills, Keep going, Prompts, temperature, samplers, KV cache). */
+/** Opens the Chat composer's Settings popover (Tools, Skills, Prompts, temperature, samplers, KV cache). */
 export async function openChatSettings(page: Page): Promise<void> {
   const button = page.locator(".composer .chat-settings__button");
   if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
@@ -80,13 +80,26 @@ export async function goTo(page: Page, group: string, child: string): Promise<vo
   await openTab(page, group, child);
 }
 
-/** The one Projects entry (D-65): opens the project list, leaving a project that was still open. */
+/** The sidebar's Studio Projects entry (D0230): its name is followed by an italic "beta". */
+export function projectsNavButton(nav: Locator): Locator {
+  return nav.locator(".nav-button", { hasText: /^Studio Projects/ });
+}
+
+/** The one Studio Projects entry (D-65, D0230): opens the project list, leaving a project that was still open. */
 export async function goToProjects(page: Page): Promise<void> {
   await openApp(page);
-  await (await primaryNav(page)).locator(".nav-button", { hasText: /^Projects/ }).click();
+  await projectsNavButton(await primaryNav(page)).click();
   const back = page.locator(".project-shell__back");
   if (await back.isVisible()) await back.click();
-  await expect(page.getByRole("heading", { name: "Projects", exact: true }).last()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Studio Projects (beta)", exact: true }).last()).toBeVisible();
+}
+
+/** The New project dialog, from the start card's "Blank or template" (D0230). */
+export async function openNewProjectDialog(page: Page): Promise<Locator> {
+  await page.getByRole("main").getByRole("button", { name: "Blank or template", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "New project" });
+  await expect(dialog).toBeVisible();
+  return dialog;
 }
 
 export type ProjectTab = "Overview" | "Plan" | "Cast" | "Storyboard" | "Board" | "Mixer" | "Export";
@@ -102,8 +115,9 @@ export async function openProject(page: Page, name: string, tab?: ProjectTab): P
 }
 
 /**
- * The navigation row's item for each tab (D0178): a stage opens Plan (Shots), Storyboard (Drafts), Mixer (Sound) and
- * Export (Export); Overview and Cast keep their own items; without the guide the row names the tabs.
+ * The navigation row's item for each tab (D0178, D0230): a stage opens Cast (Cast), Plan (Shots), Storyboard (Drafts),
+ * Mixer (Sound) and Export (Export); Overview and the Board keep their own items; without the guide the row names
+ * the tabs.
  */
 const TAB_ITEM: Record<ProjectTab, string> = {
   Overview: "Overview",
@@ -117,13 +131,6 @@ const TAB_ITEM: Record<ProjectTab, string> = {
 
 export async function openProjectTab(page: Page, tab: ProjectTab): Promise<void> {
   const button = page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: new RegExp(`^${TAB_ITEM[tab]}\\b`) });
-  // The Board sits behind "More" until cards are placed on it (audit change 12); once open it is a tab.
-  if (tab === "Board" && (await button.count()) === 0) {
-    await page.locator(".project-shell__more").getByRole("button", { name: "More" }).click();
-    await page.getByRole("menuitem", { name: /^Board/ }).click();
-    await expect(button).toHaveAttribute("aria-selected", "true");
-    return;
-  }
   await button.click();
   await expect(button).toHaveAttribute("aria-selected", "true");
 }

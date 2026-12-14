@@ -328,6 +328,10 @@ class MusicAgentTests(_RouteBox):
         fit_patch = mock.patch("backend_service.helpers.fit.host_hardware_class", return_value=host)
         fit_patch.start()
         self.addCleanup(fit_patch.stop)
+        # The box says every model is ready, and its stub worker only plays ACE-Step.
+        pick = mock.patch("backend_service.mcp_bridge.models.music_model", return_value={"id": "ACE-Step/Ace-Step1.5"})
+        pick.start()
+        self.addCleanup(pick.stop)
 
     def _call(self, name: str, arguments: dict) -> tuple[bool, object]:
         body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": arguments}}
@@ -358,6 +362,22 @@ class MusicAgentTests(_RouteBox):
         fetched = self.client.get(output["download"]["url"])
         self.assertEqual(fetched.status_code, 200, fetched.text)
         self.assertEqual(len(fetched.content), output["download"]["bytes"])
+
+    def test_a_score_for_a_film_is_made_longer_than_the_film(self) -> None:
+        """Generated music stops a few seconds before its length is up: a 20 s score left a 20 s film silent at its end."""
+        from types import SimpleNamespace
+
+        from backend_service.mcp_bridge.music_tools import film_track_seconds
+
+        film = SimpleNamespace(shots=[SimpleNamespace(seconds=5.0)] * 4)
+        with mock.patch("backend_service.routes.storyboard.get_store", lambda: SimpleNamespace(load=lambda pid: film)):
+            self.assertEqual(film_track_seconds("p1", 20), 30)
+            self.assertEqual(film_track_seconds("p1", 18), 30)
+            self.assertEqual(film_track_seconds("p1", 10), 10)  # a track for part of the film
+            self.assertEqual(film_track_seconds("p1", 60), 60)  # already long enough
+            self.assertEqual(film_track_seconds(None, 20), 20)  # no film
+            film.shots = film.shots * 40
+            self.assertEqual(film_track_seconds("p1", 600), 600)  # the longest a track can be
 
     def test_make_music_errors_are_readable(self) -> None:
         self.assertEqual(self._call("make_music", {"caption": "x", "instrumental": True, "variations": 3}),

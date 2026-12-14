@@ -5,7 +5,7 @@ import { arrangeRows, buildItems, COMPACT_SIDEBAR_QUERY, resolveGroupTarget, tra
 import { HOME_STUDIO_ENABLED, tabs } from "../../constants";
 import type { ActiveGeneration, TabId } from "../../types";
 
-function render(props: { loadedModelName?: string | null; activeGenerations?: ActiveGeneration[]; activeTab?: TabId; keepAllOpen?: boolean; homeStudioEnabled?: boolean; mode?: "collapsible" | "tabs" } = {}) {
+function render(props: { loadedModelName?: string | null; activeGenerations?: ActiveGeneration[]; activeTab?: TabId; keepAllOpen?: boolean; homeStudioEnabled?: boolean; mode?: "collapsible" | "tabs"; leadsWaiting?: number } = {}) {
   return renderToStaticMarkup(
     <Sidebar
       activeTab={props.activeTab ?? "image-studio"}
@@ -22,6 +22,7 @@ function render(props: { loadedModelName?: string | null; activeGenerations?: Ac
       onRememberLastChild={() => {}}
       keepAllOpen={props.keepAllOpen}
       homeStudioEnabled={props.homeStudioEnabled}
+      leadsWaiting={props.leadsWaiting}
     />,
   );
 }
@@ -38,15 +39,26 @@ describe("home studio visibility", () => {
   it("hides Music and Projects when the flag is false", () => {
     const html = render({ homeStudioEnabled: false });
     expect(html).not.toContain("Music");
-    expect(html).not.toContain("Storyboard films");
+    expect(html).not.toContain("Studio Projects");
     expect(visibleSidebarTabs(tabs, "Darwin", false).some((t) => t.group === "music" || t.id === "storyboard")).toBe(false);
   });
 
   it("shows Music and the one Projects entry when the flag is true", () => {
     const html = render({ homeStudioEnabled: true });
     expect(html).toContain("Music and Audio");
-    expect(html).toContain("Projects");
-    expect(html).toContain("Storyboard films: shots, sound, export");
+    // D0230: the entry reads "Studio Projects beta", with the beta in italics and "(beta)" for screen readers.
+    expect(html).toContain('Studio Projects <em class="nav-beta" aria-hidden="true">beta</em><span class="sr-only">(beta)</span>');
+    expect(html).toContain("Films made with the project lead, or by hand");
+    expect(html.match(/nav-beta/g)).toHaveLength(1);
+  });
+
+  it("marks Studio Projects with a dot, with words for a screen reader, while a lead waits for the owner", () => {
+    expect(render({ homeStudioEnabled: true })).not.toContain("nav-dot");
+    const one = render({ homeStudioEnabled: true, leadsWaiting: 1 });
+    expect(one).toMatch(/<span class="nav-dot" role="img" aria-label="A project lead is waiting for you"/);
+    expect(one.match(/nav-dot/g)).toHaveLength(1);
+    expect(render({ homeStudioEnabled: true, leadsWaiting: 3 })).toContain('aria-label="3 project leads are waiting for you"');
+    expect(render({ homeStudioEnabled: false, leadsWaiting: 1 })).not.toContain("nav-dot");
   });
 
   it("opens Music on Models by default and on Studio once it is ready", () => {

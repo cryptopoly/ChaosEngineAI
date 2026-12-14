@@ -580,7 +580,7 @@
       "takesHint": "各テイクはそれぞれ独自のシードを使います。2 つ以上あるときは、同期スコアが最良のものを残し、ほかは動画ギャラリーに残ります。歌唱ボーカルの既定は 3 テイク、話し声は 1 テイクです。",
       "length": "このクリップは {seconds} 秒です。リップシンクには {min}〜{max} 秒が必要です。クリップの長さを変更してください。",
       "needsStill": "リップシンクは開始画像から始まります。上で追加してください。",
-      "estimate": null,
+      "estimate": "{seconds} 秒のクリップ {takes, plural, other {# テイク}}で約 {value} {unit}。",
       "score": {
         "installed": "同期スコアリングがインストール済みです。{takes} テイクのうち最良のものが残ります。",
         "missing": "テイクはスコアリングされません。同期スコアリングがインストールされていないため、{takes} テイクすべてが動画ギャラリーに残り、テイク 1 が使われます。",
@@ -821,12 +821,12 @@
         "granite-speech-5_0-2b": "6 言語に対応 (英語が最優先)。言語を自動判別できます。",
         "nemotron-3_5-transcribe-30b": "最大のモデルで 40 言語に対応。約 80 GB のメモリを持つ GPU 向けです。",
         "fluid-speech-pro": "FluidVoice がさらに学習させた Parakeet TDT v3:非常に高速で、ヨーロッパの 25 言語に対応し、言語を自動で判別します。",
-        "cohere-transcribe-2_0": null,
-        "cohere-transcribe-2_0-nano": null
+        "cohere-transcribe-2_0": "14 言語に対応し、非常に高精度で高速です。言語設定を使うか自動判定し、単語ごとに時刻も付けます。",
+        "cohere-transcribe-2_0-nano": "Cohere の小型モデル。1 GB 未満、14 言語、非常に高速で、単語ごとに時刻も付けます。"
       },
       "sttFit": "収まります · GPU メモリ {gb} GB",
       "sttFitAbout": "収まります · GPU メモリ 約 {gb} GB (推定)",
-      "sttFitMeasured": null,
+      "sttFitMeasured": "計測値に、約 1 GB の余裕を加えています。",
       "sttFitEstimate": "重みのサイズからの推定値で、ここでは測定していません。",
       "sttDownloading": "{percent}% · {total} GB 中 {done} GB",
       "sttDownloadingName": "{name} をダウンロード中",
@@ -1231,7 +1231,7 @@
       "chip": "{peak} GB、10 秒あたり {seconds} 秒",
       "unmeasuredChip": "{gb} GB、未計測",
       "kokoroDetail": "音声ランタイムの一部、1 GB 未満",
-      "detail": null,
+      "detail": "メモリ {peak} GB、10 秒の音声あたり約 {seconds} 秒",
       "unmeasuredDetail": "速度とメモリはまだ計測されていません",
       "download": "{gb} GB をダウンロード"
     },
@@ -1450,9 +1450,9 @@
     "title": "このマシンの推奨設定",
     "measured": "実測",
     "estimated": "推定",
-    "measuredTitle": null,
+    "measuredTitle": "同程度のハードウェアで計測。",
     "estimatedTitle": "モデルカード、上流のドキュメント、または類似のマシンに基づく値で、このハードウェアでは計測していません。",
-    "measuredOn": null,
+    "measuredOn": "同程度のハードウェアで計測",
     "applyAll": "推奨設定を適用",
     "allApplied": "すべて適用中",
     "inUse": "適用中",
@@ -1489,6 +1489,45 @@
     "endLabel": "終了画像（任意）",
     "endHint": "クリップはこの画像で終わります。これだけを使うと、プロンプトはこの画像に向かって動きます。"
   },
+  "advice": {
+    "betterTight": "より良いが、ここでは余裕が少ない: {model}。",
+    "wordsOnly": "言葉のみ: 画像は使えません",
+    "takesLook": "画像を受け取る: キャラクターの見た目を保つ(最大 {max} 枚)",
+    "takesRedraw": "画像を 1 枚受け取って描き直す: キャラクターを新しいシーンに引き継げません",
+    "startsFromPicture": "画像から始める",
+    "startsAndEnds": "画像から始め、画像で終えることもできる",
+    "recommended": "おすすめ",
+    "faster": "高速",
+    "recommendedOption": "{name}(おすすめ)",
+    "fasterOption": "{name}(高速)",
+    "tight": "このコンピューターでは余裕がありません。先にほかのアプリを閉じてください。",
+    "licenceNo": "{licence}: 商用利用不可。",
+    "licenceLimited": "{licence}: 商用利用に制限あり。",
+    "notInstalled": "{model}、未インストール。{reason}",
+    "get": "{model} を入手",
+    "getSized": "{model} を入手({size})",
+    "switchTo": "{model} に切り替え",
+    "removePictures": "画像を外す",
+    "wordsOnlyTitle": "{model} はあなたの画像を使えません",
+    "castTitle": "{model} はキャストの見た目を保てません",
+    "wordsOnlyPicture": "言葉だけで動くため、追加した画像は使われません。",
+    "wordsOnlyStart": "言葉だけでクリップを作るため、開始画像は使われません。",
+    "wordsOnlyShot": "言葉だけでクリップを作るため、ショットのクリップをその画像から始められません。",
+    "installedOther": "{model}。{reason}",
+    "wordsOnlyFilm": "言葉だけで画像を作るため、ショットごとにキャラクターの見た目が変わることがあります。",
+    "filmTitle": "{model} はキャラクターの見た目を保てません",
+    "shotTitle": "{model} はクリップを画像から始められません",
+    "wordsOnlyCast": "言葉だけで動くため、キャストの画像は使われず、各キャラクターは言葉で説明されるだけになります。",
+    "recommendedIs": "おすすめ: {model}。{reason}",
+    "noneRuns": "画像を使えるモデルで、このコンピューターに収まるものはありません。",
+    "automaticClips": "自動では、クリップを画像から始められるインストール済みの最良のモデルを使います。",
+    "automaticPictures": "自動では、キャラクターの見た目を保てるインストール済みの最良のモデルを使い、なければ最速のものを使います。",
+    "forPictures": "画像を使うには、{model} を選んでください。",
+    "gated": "ダウンロードの前に、Hugging Face で利用規約に同意してください。",
+    "extraLeftOut": "{max, plural, other {最初の # 枚の画像だけを使います。このモデルはそれ以上受け取れません。}}",
+    "endLeftOut": "{model} はクリップを画像で終えられないため、終了画像は使われません。",
+    "removeEndPicture": "終了画像を外す"
+  },
   "sizePresets": {
     "aspect": "アスペクト比",
     "size": "サイズ",
@@ -1496,6 +1535,13 @@
     "overLimit": "このモデルのサイズ上限を超えています。",
     "underLimit": "このモデルの最小サイズ（{min} px）を下回っています。",
     "current": "現在のサイズ：{width} x {height}（{megapixels} MP）"
+  },
+  "shapeUse": {
+    "wide": "ワイド",
+    "stories": "ストーリーズとショート動画",
+    "post": "縦長の投稿",
+    "postTaller": "やや縦長の投稿",
+    "square": "正方形の投稿"
   },
   "estimate": {
     "time": "約 {time}",
@@ -1511,6 +1557,7 @@
     "queueRunning": "{what} を実行中で、残り約 {time} です。あなたのジョブはその後に始まります。",
     "queuePosition": "別のジョブの完了を待っています（{position} 番目）",
     "dangerAck": "それでも実行する。バックエンドがクラッシュする可能性を了承します。",
+    "chatUnloads": "生成中はチャットモデルをアンロードし、終了後に再び読み込みます。",
     "duration": {
       "seconds": "{n} 秒",
       "minutes": "{n} 分",
@@ -1715,7 +1762,7 @@
       "textEncoder": "テキストエンコーダーがありません",
       "soundsPack": "サウンドパックが未インストールです",
       "musicPack": "音楽パックが未インストールです",
-      "aceMusicPack": null
+      "aceMusicPack": "ACE Music パックが未インストール"
     },
     "studioMode": {
       "label": "音楽か効果音か",
@@ -1770,7 +1817,7 @@
       "done": "完了、読み込み中…"
     },
     "modelPicker": "音楽モデル",
-    "aceMusicPackMissing": null
+    "aceMusicPackMissing": "ACE Music パックはまだインストールされていません。ミュージックモデルからインストールしてください(約 {size} GB)。"
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -1805,6 +1852,7 @@
       "noVoice": "なし",
       "modelTimed": "{name} · 静止画 1 枚あたり約 {time}",
       "automaticFast": "自動: 最速（{name}）",
+      "automaticLook": "自動: キャラクターの見た目を保つ({name})",
       "automaticQuality": "自動: 最高品質（{name}）",
       "stillTime": "{name}: {width} x {height} で静止画 1 枚あたり約 {time}",
       "finalImageModel": "最終パスの画像モデル",
@@ -1986,7 +2034,7 @@
     },
     "preview": {
       "emptyHint": "映画を再生するにはショットを追加してください。",
-      "buttonHint": "ミキサーの音声で、有効なテイクを順に再生します。何も生成しません。",
+      "buttonHint": "有効なテイクを、映画の音と一緒に順に再生します。何も生成しません。",
       "button": "映画を再生",
       "shotTitled": "ショット {n} · {title}",
       "shot": "ショット {n}",
@@ -2017,7 +2065,7 @@
     },
     "captions": {
       "toggle": "字幕を表示 (C)",
-      "none": "まだ字幕がありません。ミキサーの音声レーンから作成してください。",
+      "none": "字幕はまだありません。サウンドタブの音声レーンから作成してください。",
       "short": "CC"
     },
     "compare": {
@@ -2109,25 +2157,6 @@
         "label": "ショット",
         "value": "{n} ショット"
       },
-      "direct": {
-        "add": "ショット {n} の後に新しいショット: {title}",
-        "addFirst": "新しい最初のショット: {title}",
-        "apply": "{n, plural, other {# 件の変更を適用}}",
-        "ask": "作品全体への指示",
-        "changesLabel": "提案された変更",
-        "changesTitle": "{n, plural, other {# 件の変更を提案}}",
-        "clear": "クリア",
-        "dismiss": "閉じる",
-        "edit": "{shot}: 新しい {fields}",
-        "empty": "「朝の雰囲気にして」「店の看板で終わらせて」「30 秒に短くして」などと入力してみてください。",
-        "log": "指示のチャット",
-        "placeholder": "映画全体で変更したい点をモデルに伝えてください",
-        "remove": "{shot} を削除",
-        "shotTitled": "ショット {n}（{title}）",
-        "subtitle": "映画全体について話し合えます。モデルは複数のショットを一度に変更でき、まとめて適用できます。",
-        "thinking": "考え中… {n} 秒",
-        "title": "演出"
-      },
       "field": {
         "motion": "動き",
         "motionOf": "ショット {n} の動きのプロンプト",
@@ -2160,7 +2189,8 @@
         "noneTitle": "チャットモデルが読み込まれていません。",
         "pickLabel": "読み込むチャットモデル",
         "using": "{name} で計画中",
-        "vision": "· 画像を読み取ります"
+        "vision": "· 画像を読み取ります",
+        "leadHas": "リードがチャットモデルを使っています。リードが終わると再び空きます。"
       },
       "motion": "動き",
       "pictures": {
@@ -2211,9 +2241,9 @@
       "seconds": "{n} 秒",
       "send": "送信",
       "shots": {
-        "empty": "まだショットがありません。依頼内容を書いてショットを提案するか、ストーリーボードで 1 つずつ追加してください。",
+        "empty": "ショットはまだありません。概要を書いてショットを提案してもらうか、ドラフトタブで 1 つずつ追加してください。",
         "title": "ショット",
-        "toBoard": "ストーリーボードで作成"
+        "toBoard": "ドラフトで作る"
       },
       "tab": "計画",
       "suggest": {
@@ -2224,7 +2254,10 @@
         "shotsRange": "{low} から {high} ショット",
         "title": "長さからの目安: 1 ショットは 4〜5 秒。モデルは異なる選択をする場合があります。",
         "useLength": "{length} を使う",
-        "overCap": "提案は最大 {max} ショットまで書きます。残りはストーリーボードタブで追加してください。"
+        "overCap": "提案で書けるのは最大 {max} ショットです。残りはドラフトタブで追加してください。"
+      },
+      "direct": {
+        "shotTitled": "ショット {n}（{title}）"
       }
     },
     "style": {
@@ -2257,7 +2290,7 @@
       "modeWordsChosen": "キャストで設定したとおり、スタイルは言葉として各プロンプトに入ります。",
       "noLogo": "なし",
       "noPalette": "画像を追加すると、その色を読み取ります。",
-      "none": "まだスタイルがありません。追加するか、計画タブにスタイル画像をドロップしてください。",
+      "none": "スタイルはまだありません。追加するか、ショットタブにスタイル画像をドロップしてください。",
       "paletteLabel": "画像から読み取った色",
       "pictureAlt": "{name}、画像 {n}",
       "position": {
@@ -2332,9 +2365,9 @@
       "kindCharacter": "キャラクター",
       "kindPlace": "場所",
       "kindStyle": "スタイル",
-      "lockedShot": "このショットはロックされています。書き直すにはストーリーボードタブでロックを解除してください。",
+      "lockedShot": "このショットはロックされています。作り直すには、ドラフトタブでロックを解除してください。",
       "noPrompt": "画像のプロンプトはまだありません。",
-      "noSong": "計画タブで曲を添付すると、下部に各セクションが表示されます。",
+      "noSong": "ショットタブで曲を添付すると、下にそのセクションが表示されます。",
       "openCast": "キャストで編集",
       "orderAll": "すべてのショットの順序を設定",
       "orderThese": "これら {n} 件の順序を設定",
@@ -2395,8 +2428,8 @@
       "sectionName": "セクション {label}、{from} から {to} まで",
       "summary": "{title}: {time}{bpm, select, none {} other {、{bpm} BPM}}、{n, plural, other {# セクション}}",
       "timeLyrics": "歌詞のタイミングを合わせる",
-      "timedSections": "セクションに基づいてタイミングを合わせました。各行はミキサーの曲のクリップの字幕になります。元に戻すと削除されます。",
-      "timedSpeech": "耳で判断してタイミングを合わせました。各行はミキサーの曲のクリップの字幕になります。元に戻すと削除されます。",
+      "timedSections": "セクションに合わせてタイミングを付けました。歌詞はサウンドタブにある曲のクリップの字幕になります。取り消すと外せます。",
+      "timedSpeech": "耳で聞いてタイミングを付けました。歌詞はサウンドタブにある曲のクリップの字幕になります。取り消すと外せます。",
       "timing": "タイミング",
       "timingAuto": "自動",
       "timingSections": "セクションから",
@@ -2546,8 +2579,16 @@
       "stale": "期限切れ {n} 件",
       "metaFormat": "{shots, plural, other {# ショット}} · {seconds} 秒 · {format}",
       "zeroShotsFormat": "0 ショット · {format}",
-      "variantOf": null,
-      "variant": null
+      "variantOf": "{name} のバリアント",
+      "variant": "バリアント",
+      "status": {
+        "exported": "書き出し済み",
+        "byHand": "手作業",
+        "working": "リード作業中",
+        "needsYou": "要対応",
+        "paused": "リード一時停止",
+        "ready": "開始できます"
+      }
     },
     "deleteBody": "{name} と、そのフォルダ内のすべてのテイク、静止画、サウンドが削除されます。この操作は取り消せません。",
     "deleteFailed": "プロジェクトを削除できませんでした。",
@@ -2599,7 +2640,7 @@
     },
     "openNamed": "{name} を開く",
     "moreActionsFor": "{name} のその他の操作",
-    "editOwn": null
+    "editOwn": "自分のファイルを編集"
   },
   "storyboard": {
     "cancel": "キャンセル",
@@ -2693,13 +2734,14 @@
       "upscaleSame": "映画はすでにこのサイズ以上なので、拡大は行われません。",
       "more": "その他",
       "whyBusy": "生成が実行中です。終了するかキャンセルすると書き出しが始まります。",
-      "whyEmpty": "まだ書き出すものがありません: クリップがあるショットがありません。ストーリーボードタブでクリップを作成してください。",
+      "whyEmpty": "書き出せるものがまだありません。クリップを持つショットがありません。ドラフトタブでクリップを作ってください。",
       "methodSharp": "よりシャープ（AI、アップスケールのアドオンが必要）",
       "methodStandard": "標準の拡大",
       "method": "拡大の方法",
       "methodNeedsAddon": "アップスケールのアドオンがインストールされていないため、この設定では書き出しを始められません。インストールするか、「標準の拡大」を選んでください。",
       "methodOpenUpscale": "アップスケールのタブを開く",
-      "anyway": "それでも書き出す"
+      "anyway": "それでも書き出す",
+      "whyLead": "リードが終わるまで書き出しはオフです。"
     },
     "importAudio": "オーディオをインポート",
     "importAudioPath": "オーディオファイルのパス",
@@ -2763,9 +2805,9 @@
       "zoomOut": "縮小",
       "loadingCut": "映画を再生するためにテイクを読み込み中…"
     },
-    "emptyShots": "まだミックスするものがありません。先にストーリーボードタブでショットを作ってください。",
-    "openInStoryboard": "ストーリーボードで開く",
-    "openStoryboard": "ストーリーボードを開く",
+    "emptyShots": "まだミックスするものがありません。先にドラフトタブでショットを作ってください。",
+    "openInStoryboard": "ドラフトで開く",
+    "openStoryboard": "ドラフトを開く",
     "source": {
       "label": "再生する内容",
       "cut": "ラフカット",
@@ -2936,9 +2978,9 @@
     },
     "aceMusic": {
       "pack": {
-        "title": null,
-        "failedTitle": null,
-        "body": null
+        "title": "ACE Music パックをインストール",
+        "failedTitle": "ACE Music パックをインストールできませんでした。",
+        "body": "ACE Music は専用のパックで動きます。約 {size} GB、1 回だけインストールします。"
       }
     }
   },
@@ -3017,7 +3059,7 @@
   "exportTab": {
     "bundleBody": "ショット、テイク、キャストの画像、音声を含む 1 つの .chaosfilm ファイル。プロジェクトのバックアップや、別のコンピューターで開くために使います。",
     "bundleTitle": "プロジェクトバンドル",
-    "openStoryboard": "ストーリーボードで開く",
+    "openStoryboard": "ドラフトで開く",
     "line": {
       "cloned": "クローン音声を使っているため、AI タグは常に書き込まれます。",
       "noCaptions": "字幕なし。",
@@ -3032,7 +3074,7 @@
       "loudnessOff": "音声はミックスのままです (ラウドネス目標なし)。",
       "upscale": "最後に {size} へ拡大します。画素は増えますが、細部は増えません。"
     },
-    "openMixer": "ミキサーを開く",
+    "openMixer": "サウンドを開く",
     "extrasTitle": "字幕とその他",
     "extrasAiOn": "AI タグあり",
     "extrasAiOff": "AI タグなし",
@@ -3044,7 +3086,7 @@
   "overview": {
     "cast": "{n, plural, =0 {キャストなし} other {キャスト # 件}}",
     "noSound": "まだ音声なし",
-    "defaultsTitle": "プロジェクトの既定値",
+    "defaultsTitle": "映画の設定",
     "sheet": "ショット",
     "sound": "{n, plural, other {# 件の効果音クリップ}}",
     "staleBadge": "古い",
@@ -3058,7 +3100,9 @@
       "partly": "バッチ完了、{n} 件中 {failed} 件のショットが失敗 · {when}",
       "preview": "このセッションでプレビューをレンダリングしました",
       "title": "最近のアクティビティ"
-    }
+    },
+    "goToShotLabel": "ショット {n} へ移動",
+    "goToShot": "ショットへ移動"
   },
   "picker": {
     "adding": "画像を追加しています…",
@@ -3111,14 +3155,12 @@
       "mixer": "ミキサー",
       "overview": "概要",
       "storyboard": "ストーリーボード",
-      "editor": null
+      "editor": "エディター"
     },
     "tabsLabel": "プロジェクト",
-    "more": "その他",
-    "boardHint": "ショットとキャストを自由に並べます",
     "settings": {
-      "models": "画像モデル {imageModel} · 動画モデル {videoModel} · ボイス {voice}",
-      "openAll": "モデルとボイスを変更"
+      "models": "{format} · 画像モデル {imageModel} · 動画モデル {videoModel} · 音声 {voice}",
+      "openAll": "サイズ、形、モデル、音声を変更"
     }
   },
   "templates": {
@@ -3205,8 +3247,10 @@
     "sample": "サンプル映画",
     "musicVideoMeta": "曲から始める",
     "musicVideoNote": "「曲」のステージで開きます。曲を追加して、ショットに切り分けましょう。形式は {aspect}、{resolution}、{fps} fps です。下で変更できます。",
-    "editorMeta": null,
-    "editorNote": null
+    "editorMeta": "自分の動画、画像、音楽",
+    "editorNote": "エディターで開きます。自分の動画、画像、音楽を追加し、トリミングして MP4 に書き出します。何も生成しません。形式は {aspect}、{resolution}、{fps} fps です。下で変更できます。",
+    "musicVideo": "ミュージックビデオ",
+    "editor": "自分のファイルを編集"
   },
   "voicePicker": {
     "automatic": "音声なし (自動)",
@@ -3316,8 +3360,8 @@
     "quality": {
       "notInstalled": "まだダウンロードされていません",
       "downloadMissing": "足りないモデルをダウンロード",
-      "downloadOptional": null,
-      "needsMflux": null,
+      "downloadOptional": "{label} をダウンロード({size} GB)",
+      "needsMflux": "{label} は画像ツール経由で動きます。先にセットアップで mflux をインストールし、ここでダウンロードしてください。",
       "notOffered": "{label} は利用できません。このコンピューターにあるグラフィックスメモリでは足りません。"
     },
     "size": {
@@ -3414,15 +3458,14 @@
     },
     "chooseFirst": "開始するには動画を選んでください。",
     "folder": {
-      "label": null,
-      "change": null,
-      "reset": null
+      "label": "{path} に保存",
+      "change": "フォルダーを変更…",
+      "reset": "既定を使う"
     }
   },
   "guide": {
     "stage": {
       "song": "曲",
-      "look": "ルック",
       "shots": "ショット",
       "drafts": "ドラフト",
       "final": "最終",
@@ -3436,7 +3479,7 @@
       "current": "いま",
       "attention": "要確認",
       "progress": "進行中",
-      "skipped": "スキップ",
+      "skipped": "任意",
       "todo": "未着手"
     },
     "action": {
@@ -3444,7 +3487,7 @@
       "openCast": "キャストを開く",
       "cutPlan": "曲をショットに切り分ける",
       "planShots": "ショットを計画",
-      "openStoryboard": "ストーリーボードを開く",
+      "openStoryboard": "ドラフトを開く",
       "watchBatch": "進行状況を見る",
       "resumeBatch": "再開",
       "retryFailed": "もう一度作る",
@@ -3457,11 +3500,15 @@
       "assignVocals": "各ショットにボーカルを割り当てる",
       "makeLipsync": "リップシンクのクリップを作る",
       "openCoverage": "歌うショットを確認",
-      "openMixer": "ミキサーを開く",
+      "openMixer": "サウンドを開く",
       "openCheck": "書き出し前にチェック",
-      "export": "書き出しを開く"
+      "export": "書き出しを開く",
+      "noShots": "作成するショットはまだありません。"
     },
-    "label": "映画のステージ"
+    "label": "映画のステージ",
+    "byHand": {
+      "addShot": "最初のショットを追加してください。"
+    }
   },
   "exportCheck": {
     "line": {
@@ -3474,7 +3521,7 @@
     "stopsVideoTools": "動画ツールがまだインストールされていません。下でインストールすると、エクスポートを実行できます。",
     "worthFixingNone": "直すものはありません。",
     "fix": {
-      "plan": "計画を開く",
+      "plan": "ショットを開く",
       "song": "曲のステップを開く",
       "cast": "キャストを開く",
       "shot": "ショット {n} を開く"
@@ -3483,96 +3530,336 @@
   },
   "editor": {
     "clip": {
-      "label": null,
-      "pictureSeconds": null,
-      "start": null,
-      "end": null,
-      "splitHint": null,
-      "split": null,
-      "comesIn": null,
-      "cut": null,
-      "crossfade": null,
-      "fadeSeconds": null,
-      "sound": null,
-      "soundLabel": null,
-      "remove": null,
-      "safe": null
+      "label": "選択中のクリップ",
+      "pictureSeconds": "画面に表示する秒数",
+      "start": "開始位置(秒)",
+      "end": "終了位置(秒)",
+      "splitHint": "再生ヘッドをこのクリップ内に動かすと、そこで分割できます。",
+      "split": "再生ヘッドで分割",
+      "comesIn": "切り替え方",
+      "cut": "カット",
+      "crossfade": "クロスフェード",
+      "fadeSeconds": "クロスフェード(秒)",
+      "sound": "クリップ自身の音: {percent}%",
+      "soundLabel": "クリップ自身の音",
+      "remove": "映画から外す",
+      "safe": "元のファイルは変更されません。取り消すと、外したクリップが戻ります。"
     },
     "strip": {
-      "label": null,
-      "select": null,
-      "earlier": null,
-      "later": null
+      "label": "順番どおりのクリップ",
+      "select": "{name} を選択",
+      "earlier": "{name} を前へ",
+      "later": "{name} を後ろへ"
     },
-    "addMore": null,
-    "add": null,
-    "uploading": null,
-    "adding": null,
-    "refused": null,
+    "addMore": "ファイルを追加",
+    "add": "動画、画像、音楽を追加",
+    "uploading": "ファイルを送信中: {done} / {total}",
+    "adding": "ファイルを追加中…",
+    "refused": "対象外(動画、画像、音声ファイルではありません): {names}",
     "empty": {
-      "title": null,
-      "body": null,
-      "drop": null
+      "title": "自分のファイルで映画を作る",
+      "body": "動画、画像、曲を一度に追加してください。選んだ順に並び、あとからトリミング、並べ替え、MP4 への書き出しができます。",
+      "drop": "またはここにファイルをドロップ。"
     },
-    "preparing": null,
-    "playhead": null,
-    "copies": null,
-    "selectHint": null,
-    "noClips": null,
+    "preparing": "軽いプレビューコピーを作成中…",
+    "playhead": "再生ヘッド",
+    "copies": "{n, plural, other {大きなクリップ # 本の軽いプレビューコピーを作成中です。なめらかに再生するためです。書き出しには元のファイルを使います。}}",
+    "selectHint": "下のクリップをクリックすると、トリミング、分割、切り替え方の変更ができます。",
+    "noClips": "映画を始めるには、動画か画像を追加してください。",
     "music": {
-      "title": null,
-      "none": null,
-      "label": null,
-      "noFade": null,
-      "seconds": null,
-      "volume": null,
-      "volumeLabel": null,
-      "fadeIn": null,
-      "fadeOut": null,
-      "loop": null,
-      "remove": null
+      "title": "音楽",
+      "none": "まだ音楽がありません。ファイルを追加から MP3、WAV、M4A などの音声ファイルを追加してください。",
+      "label": "音楽",
+      "noFade": "なし",
+      "seconds": "{n} 秒",
+      "volume": "音量: {percent}%",
+      "volumeLabel": "音楽の音量",
+      "fadeIn": "フェードイン",
+      "fadeOut": "フェードアウト",
+      "loop": "映画の長さに合わせて繰り返す",
+      "remove": "{name} を削除"
     },
-    "moreSound": null,
+    "moreSound": "サウンドタブでさらに音の設定",
     "finish": {
-      "wide": null,
-      "tall": null,
-      "square": null,
-      "label": null,
-      "shape": null,
-      "export": null,
-      "exporting": null,
-      "failed": null,
-      "done": null,
-      "show": null
+      "wide": "ワイド 16:9",
+      "tall": "縦長 9:16(スマホ)",
+      "square": "正方形 1:1",
+      "post": "縦長の投稿 4:5",
+      "postTaller": "やや縦長の投稿 3:4",
+      "label": "仕上げ",
+      "shape": "形",
+      "export": "MP4 を書き出し",
+      "exporting": "映画を書き出し中…",
+      "failed": "書き出しが完了しませんでした。",
+      "done": "{name} を書き出しました",
+      "show": "ファイルを表示"
     },
     "variant": {
-      "save": null,
-      "name": null,
-      "saving": null,
-      "hint": null
+      "save": "バリアントとして保存",
+      "name": "バリアント名",
+      "saving": "保存中…",
+      "hint": "別のカットを試すための、この映画のコピーです。同じファイルを使うので、容量は増えません。"
     }
   },
   "imageUpscale": {
-    "action": null,
-    "actionFile": null,
-    "title": null,
-    "intro": null,
-    "source": null,
-    "size": null,
-    "tooLarge": null,
-    "result": null,
-    "needsModel": null,
-    "pause": null,
-    "resume": null,
-    "download": null,
-    "close": null,
-    "start": null,
-    "running": null,
-    "phaseTiles": null,
-    "cancelled": null,
-    "failed": null,
-    "cancelledBody": null,
-    "cancel": null,
-    "madeFrom": null
+    "action": "アップスケール…",
+    "actionFile": "画像をアップスケール…",
+    "title": "画像をアップスケール",
+    "intro": "より大きく鮮明なコピーを作り、ギャラリーに保存します。元の画像はそのままです。",
+    "source": "画像",
+    "size": "サイズ",
+    "tooLarge": "{width} x {height} は大きすぎます。上限は {limit} メガピクセル、1 辺 {side} ピクセルです。小さいサイズか画像を選んでください。",
+    "result": "結果は {width} x {height} ピクセルになります。",
+    "needsModel": "アップスケールには、別のモデル {name} を使います。1 回だけダウンロードします({size} GB)。",
+    "pause": "一時停止",
+    "resume": "ダウンロードを再開",
+    "download": "ダウンロード",
+    "close": "閉じる",
+    "start": "アップスケール",
+    "running": "画像をアップスケール中",
+    "phaseTiles": "タイルごとにアップスケール中",
+    "cancelled": "アップスケールをキャンセルしました",
+    "failed": "アップスケールに失敗しました",
+    "cancelledBody": "このアップスケールをキャンセルしました。画像は保存されていません。",
+    "cancel": "アップスケールをキャンセル",
+    "madeFrom": "{width} x {height} の {scale} 倍"
+  },
+  "viewer": {
+    "open": "拡大して開く",
+    "openShot": "ショット {n} を拡大して開く",
+    "openPicture": "画像 {n} を拡大して開く",
+    "previous": "前へ",
+    "next": "次へ",
+    "place": "{n} / {count}"
+  },
+  "startFilm": {
+    "title": "どんな映画を作りますか?",
+    "placeholder": "人形ファンタジー映画の 1 分間の予告編。どのショットでも見た目が変わらない主人公が 1 人。緊迫したスコア。最後にタイトル。1080p。",
+    "hint": "プロジェクトリード(このコンピューターのチャットモデル)が一緒に計画します。承認するまで何も生成されません。",
+    "noChatModel": "チャットモデルがまだインストールされていません。開始はできます。次の画面でダウンロードするものが分かります。",
+    "start": "開始",
+    "failed": "プロジェクトを開始できませんでした。",
+    "byHand": "または手作業で始める:",
+    "blank": "空白またはテンプレート",
+    "musicVideo": "ミュージックビデオ",
+    "betaNote": "beta: プロジェクトリードは新機能です。止まってしまうことがありますが、映画は常に保存され、すべてのタブは手作業でも使えます。",
+    "read": {
+      "noLength": "長さの指定なし",
+      "minutes": "約 {n} 分",
+      "seconds": "約 {n} 秒",
+      "label": "あなたの文章から読み取り:",
+      "name": "名前: {name}"
+    },
+    "why": {
+      "offline": "アプリのエンジンが応答するまで、開始はオフです。",
+      "short": "開始するには、もう少し書いてください。"
+    }
+  },
+  "lead": {
+    "backToFilm": "{film} に戻る",
+    "card": {
+      "idle": "リードはアイドル状態です。",
+      "open": "会話を開く",
+      "ask": "リードに聞く",
+      "startFirst": "先に概要でリードを開始してください",
+      "restingKept": "リードは、レンダリングが終わったらこれを読みます"
+    },
+    "title": "プロジェクトリード",
+    "reply": {
+      "send": "リードに送信",
+      "label": "リードへのメッセージ",
+      "resting": "生成中、リードは休んでいます。戻ってからメッセージを読みます。",
+      "answer": "リードに答える…",
+      "change": "変更を依頼…",
+      "placeholder": "リードに、することや変更を伝えてください…",
+      "pauses": "メッセージを送ると、このステップの後にリードが一時停止します。続けるを押すと映画をリードに戻します。",
+      "sendShort": "送信"
+    },
+    "thread": {
+      "needsYou": "リードの対応が必要です",
+      "steps": "{n, plural, other {# ステップ}} · 詳細",
+      "you": "あなた"
+    },
+    "shots": {
+      "writing": "ショットを書いています… {seconds} 秒",
+      "intro": "あなたの概要から作ったショットリストです。リードはこのショットに沿って作業します。",
+      "without": "ショットリストなしで開始"
+    },
+    "idle": "リードはアイドル状態です。いつでも開始できます。映画の今の状態から続けます。",
+    "notes": {
+      "title": "メモ",
+      "noMusic": "映画には音楽がありません。このコンピューターではまだ作れません。ミュージックでモデルとパックを入手してから、リードに音楽の追加を頼んでください。",
+      "castWords": "{n, plural, other {# 枚の画像}}は、キャスト画像なしで作られました。画像モデルがキャスト画像を使えないためです。",
+      "tries": "ショット {shot} は {tries} 回かかりました。",
+      "failed": "{n, plural, other {ショット {list} が失敗し}}、確認が必要です。"
+    },
+    "paused": {
+      "restart": "リードが作業している間にアプリが閉じました。ここまでに作ったものは保存されています。",
+      "fresh": "新しいリードのスレッドを開始",
+      "hoursLabel": "時間",
+      "keepsAuto": "自動で続けます(最長 {hours, plural, other {# 時間}})。変更は上部にあります。",
+      "keepsManual": "以前と同じく、先にあなたに確認します。変更は上部にあります。"
+    },
+    "ready": {
+      "contextShort": "このチャットモデルが覚えていられるのは短い会話だけです。長い映画では、途中でリードが仕切り直す必要が出ることがあります。",
+      "lead": {
+        "ok": "プロジェクトリード: {model}。ツールを使えます。",
+        "anyway": "プロジェクトリード: {model}。ツールを使えるとは確認されていないため、あまり進まないかもしれません。",
+        "noTools": "{model} はツールを使えるとは確認されていません。リードにはツールを使えるチャットモデルが必要です。",
+        "notLoaded": "チャットモデルが読み込まれていません。リードは、このコンピューターで動くチャットモデルです。",
+        "none": "チャットモデルがインストールされていません。リードは、このコンピューターで動くチャットモデルです。"
+      },
+      "pictures": {
+        "keeps": "画像: {model}。キャスト画像からキャラクターの見た目を保ちます。",
+        "words": "画像: {model}。キャスト画像を使えないため、キャラクターは言葉で説明され、ショットごとに見た目が変わることがあります。",
+        "missing": "画像モデルがインストールされていません。映画の画像にはモデルが必要です。",
+        "gone": "映画の画像モデル({model})がインストールされていません。"
+      },
+      "clips": {
+        "ok": "クリップ: {model}、{size}。",
+        "tight": "クリップ: {size} の {model} は、このコンピューターでは余裕がなく、遅くなります。",
+        "wontfit": "{model} は、このコンピューターで {size} のクリップを作れません。",
+        "missing": "動画モデルがインストールされていません。映画のクリップにはモデルが必要です。",
+        "gone": "映画の動画モデル({model})がインストールされていません。",
+        "words": "クリップ: {model} は言葉だけでクリップを作るため、クリップをショットの画像から始められません。"
+      },
+      "music": {
+        "ok": "音楽: {model}。",
+        "missing": "このコンピューターで使える音楽モデルがないため、映画に音楽は付きません。"
+      },
+      "rest": "リードはレンダリング中は休み、レンダリングにメモリを譲ります。",
+      "fix": {
+        "loading": "読み込み中…",
+        "load": "{model} を読み込む",
+        "chatModels": "チャットモデルを開く",
+        "anyway": "それでも試す",
+        "imageModels": "画像モデルを開く",
+        "useSize": "{size} を使う(収まります)",
+        "keepSize": "それでも {size} のままにする",
+        "musicModels": "ミュージックモデルを開く",
+        "videoModels": "動画モデルを開く",
+        "lookLabel": "見た目を保てるモデルを選ぶ"
+      },
+      "level": {
+        "stop": "要修正:",
+        "warn": "注意:"
+      }
+    },
+    "setup": {
+      "brief": "あなたの概要",
+      "noBrief": "概要がない場合、リードは映画の今の状態から続け、足りないものを作ります。",
+      "size": "映画のサイズ",
+      "sizeNote": "「収まる」「ぎりぎり」「収まらない」は、映画のクリップモデルでこのコンピューターが作れるかを示します。形、フレームレート、モデルは映画の設定にあります。",
+      "before": "開始前の確認",
+      "checking": "モデルを確認中…",
+      "fixFirst": "上でマークされた項目を直すまで、開始はオフです。",
+      "again": "リードをもう一度開始",
+      "start": "リードを開始",
+      "byHand": "代わりに手作業で進める",
+      "checkingFirst": "モデルの確認中は、開始はオフです。",
+      "tell": "この映画が何かをリードに伝える",
+      "briefPlaceholder": "何が起きるか、誰が出るか、どんな見た目と音にするか、長さ。",
+      "saveBrief": "概要を保存",
+      "cancelBrief": "キャンセル",
+      "editBrief": "概要を編集"
+    },
+    "status": {
+      "setup": "設定の確認を待っています。",
+      "approval": "{n, plural, other {# 件を作るため、あなたの OK が必要です。}}",
+      "renderingEta": "{what} を作成中 · 残り約 {minutes} 分。",
+      "rendering": "{what} を作成中。",
+      "renderingPlain": "レンダリング中です。",
+      "resting": "リードは休んでいます。",
+      "thinking": "次のステップを検討中…",
+      "question": "あなたへの質問があります。",
+      "finished": "映画が完成しました。",
+      "review": "確認",
+      "answer": "回答",
+      "carryOn": "続ける",
+      "export": "書き出し",
+      "carrying": "自動で続行中 · 残り {hours} 時間 {minutes} 分。",
+      "stop": "停止",
+      "writing": "ショットを書いています…",
+      "shots": "確認してほしいショットリストがあります。"
+    },
+    "name": "リード",
+    "pause": {
+      "short": {
+        "other": "一時停止しました。",
+        "size": "一時停止: {size} は収まりません。",
+        "reload": "一時停止: チャットモデルを再読み込みできませんでした。",
+        "full": "一時停止: 会話がいっぱいです。",
+        "stopped": "一時停止: あなたが止めました。",
+        "message": "メッセージを読むため一時停止しました。",
+        "restart": "一時停止: アプリが閉じられました。",
+        "time": "一時停止: 許可した時間が終わりました。",
+        "declined": "一時停止: あなたがプランを却下しました。",
+        "unanswered": "一時停止: プランに返答がありませんでした。",
+        "long": "一時停止: 長時間作業しました。",
+        "stuck": "一時停止: リードが行き詰まっています。",
+        "owner": "一時停止: あなたの判断が必要です。",
+        "stalled": "一時停止: レンダリングが止まりました。",
+        "failed": "一時停止: チャットモデルが失敗しました。",
+        "reloaded": "一時停止: チャットモデルを再読み込みしました。"
+      },
+      "fix": {
+        "useSize": "{size} を使う",
+        "reload": "モデルを再読み込み"
+      },
+      "details": "詳細",
+      "full": {
+        "size": "{model} はこのコンピューターで {size} のクリップを作れないため、リードは停止しました。",
+        "sizePlain": "{size} のクリップはこのコンピューターに収まらないため、リードは停止しました。",
+        "reload": "レンダリング後にチャットモデルを再読み込みできませんでした。ここまでに作ったものは保存されています。",
+        "reloaded": "チャットモデルを再読み込みしました。リードは続けられます。",
+        "full": "この会話はいっぱいです。映画は保存済みで、新しいスレッドがそこから続けます。",
+        "stopped": "あなたがリードを止めました。ここまでに作ったものは保存されています。",
+        "message": "リードは、あなたのメッセージを読むため一時停止しました。",
+        "time": "許可した時間が終わりました。",
+        "declined": "プランを却下しました。リードに変更点を伝えるか、続けてください。",
+        "unanswered": "プランがあなたの返答を待っていたため、何も作られていません。",
+        "long": "リードは長時間作業しても終わっていません。映画を確認してから、続けてください。",
+        "stuck": "リードは行き詰まっています。同じことを繰り返し、何も変わりませんでした。違うやり方を伝えるか、続けてください。",
+        "owner": "リードは映画のサイズやモデルを変えようとしました。それはあなたが決めることです。映画の設定で変更するか、今のまま進めるようリードに伝えてください。",
+        "stalled": "{minutes} 分間レンダリングが進まなかったため、リードは停止しました。",
+        "failed": "チャットモデルが応答に失敗しました。ここまでに作ったものは保存されています。",
+        "other": "リードは一時停止しました。ここまでに作ったものは保存されています。"
+      }
+    },
+    "hold": {
+      "making": "リードが {what} を作っています。",
+      "rendering": "リードがレンダリングを実行中です。",
+      "waiting": "リードは概要であなたの OK を待っています。",
+      "working": "リードが作業中です。",
+      "note": "リードが作業している間は、作成、書き出し、チャットモデルの読み込みはオフです。テキスト、順序、キャストは編集できます。"
+    },
+    "work": {
+      "chooseFirst": "リードの作業方法を選んでください。",
+      "title": "リードはどう作業しますか?",
+      "auto": {
+        "name": "自動で続ける",
+        "text": "確認なしで、各ステップごとに止まらずに映画を作ります。最長 {hours, plural, other {# 時間}}。いつでも止められます。"
+      },
+      "suggested": "このコンピューターのおすすめ",
+      "suggestedWhy": "チャットモデルはレンダリングのたびにアンロードされ、終わると再読み込みされるため、毎回 OK を待つと時間がかさみます。",
+      "manual": {
+        "name": "先に確認する",
+        "text": "各ステップを見せ、あなたが OK するまで何も生成しません。"
+      },
+      "line": {
+        "autoLeft": "自動で続行中 · 残り {h, plural, =0 {} other {# 時間 }}{m, plural, =0 {} other {# 分}}",
+        "auto": "自動で続行中",
+        "manual": "先に確認します"
+      },
+      "change": "変更",
+      "use": "これを使う"
+    }
+  },
+  "format": {
+    "ask": {
+      "title": "映画の形式を変更しますか?",
+      "body": "{n, plural, other {# 件のショットが作成済みです。古い扱いになり、作り直すまで画像とクリップはそのまま残ります。}}",
+      "confirm": "変更する"
+    }
   }
 }

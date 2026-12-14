@@ -145,6 +145,8 @@ def default_session_model(state: ChaosEngineState) -> dict[str, Any]:
 
 
 def promote_session(state: ChaosEngineState, session: dict[str, Any]) -> None:
+    if not any(item is session for item in state.chat_sessions):
+        return  # deleted while its reply was being written: it stays deleted
     state.chat_sessions = [
         session,
         *[item for item in state.chat_sessions if item["id"] != session["id"]],

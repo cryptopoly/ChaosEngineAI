@@ -55,25 +55,67 @@ def image_size(path: Path) -> tuple[int, int] | None:
         return None
 
 
-def reference_image_limit(variant: dict | None) -> int:
-    """How many reference images a catalogue variant takes on its own engine: 0 when none.
+def picture_input(variant: dict | None, kind: str) -> dict:
+    """What pictures a catalogue row really takes on the engine that runs it: the one answer for every screen,
+    tool and check (``kind`` is ``image`` or ``video``).
 
-    mflux models list it per family; on stable-diffusion.cpp only the rows in its reference table take them
-    (FLUX 3 Klein, B1309; Ideogram 4.6 dev). Every other engine would drop the picture silently, so it is 0 there.
-    """
+    ``use`` says what the pictures are for:
+
+    * ``look``: reference pictures the model draws from, so a character keeps its look in a new scene (the mflux
+      edit commands, the sd.cpp ``-r`` rows);
+    * ``redraw``: one start picture the model draws over at a strength (mflux ``--image``); the result follows that
+      picture's layout, so it does not carry a character into a new scene;
+    * ``start``: a clip's first frame, with ``endFrame`` when the engine also follows a last frame and
+      ``soundGuide`` when it can lip-sync the picture to a voice clip;
+    * ``none``: words only. Every other engine would drop the picture silently.
+
+    ``count`` is how many pictures one run takes (a start and an end frame count as two)."""
+    out = {"use": "none", "count": 0, "endFrame": False, "soundGuide": False}
     if not variant:
-        return 0
-    engine = (variant.get("engine") or "").lower()
+        return out
     repo = str(variant.get("repo") or "")
-    if engine == "mflux":
-        from backend_service.image_runtime.mflux_engine import reference_image_limit as mflux_limit
+    if kind == "video":
+        from backend_service.lipsync_runtime import supports as lipsync_supports
+        from backend_service.video_runtime.repos import image_input_support
 
-        return int(mflux_limit(repo))
-    if engine == "sdcpp":
+        takes_start, takes_end = image_input_support(repo)
+        if takes_start:
+            out.update(use="start", count=2 if takes_end else 1, endFrame=bool(takes_end),
+                       soundGuide=bool(lipsync_supports(variant)))
+        return out
+    engine = (variant.get("engine") or "").lower()
+    if engine == "mflux":
+        from backend_service.image_runtime.mflux_engine import mflux_family_for_repo, reference_image_limit as mflux_limit
+
+        family = mflux_family_for_repo(repo)
+        count = int(mflux_limit(repo))
+        if family is not None and count > 0:
+            out.update(use="look" if family.edit_command else "redraw", count=count)
+    elif engine == "sdcpp":
         from backend_service.sdcpp_image_runtime import reference_image_limit as sdcpp_limit
 
-        return int(sdcpp_limit(repo))
-    return 0
+        count = int(sdcpp_limit(repo))
+        if count > 0:
+            out.update(use="look", count=count)
+    return out
+
+
+def reference_image_limit(variant: dict | None) -> int:
+    """How many pictures a catalogue image variant takes on its own engine (``picture_input``): 0 when none."""
+    return int(picture_input(variant, "image")["count"])
+
+
+def look_picture_limit(variant: dict | None) -> int:
+    """How many pictures of a character or a style a still model can draw from; 0 for a model that takes none or
+    only redraws one start picture."""
+    answer = picture_input(variant, "image")
+    return int(answer["count"]) if answer["use"] == "look" else 0
+
+
+def start_frame_support(variant: dict | None) -> tuple[bool, bool]:
+    """``(takes a start picture, also takes an end picture)`` for a video row, from ``picture_input``."""
+    answer = picture_input(variant, "video")
+    return answer["use"] == "start", bool(answer["endFrame"])
 
 
 def checked_reference_images(raw_paths: list[str] | None, variant: dict) -> list[str]:

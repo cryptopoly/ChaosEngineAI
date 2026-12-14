@@ -245,6 +245,27 @@ strong {
   display: none;
 }
 
+/* A project lead waits for the owner: a dot after the Studio Projects name. Its words are in its label. */
+.nav-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+  vertical-align: middle;
+}
+
+/* The "beta" after a beta feature's name (sidebar, page title): italic and muted, no badge shape. */
+.nav-beta {
+  color: var(--muted);
+  font-size: 0.85em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .nav-button.active {
   background: var(--panel);
 }
@@ -700,6 +721,13 @@ strong {
 }
 .debug-details > summary:hover {
   color: var(--text);
+}
+/* A raw error is one long line: it wraps inside its card instead of running off it (B1464). */
+.debug-details pre {
+  margin: 4px 0 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .debug-grid {
   display: grid;
@@ -12328,23 +12356,131 @@ button.licence-chip:focus-visible {
   height: 100%;
   background: repeating-linear-gradient(135deg, var(--surface), var(--surface) 8px, var(--panel-alt) 8px, var(--panel-alt) 16px);
 }
+/* A clip's Play: its own round button in the middle, over the poster that opens the clip large (D0230). */
 .shot-card__play {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-bg) 70%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.shot-card__play:hover,
+.shot-card__play:focus-visible {
+  background: color-mix(in srgb, var(--app-bg) 90%, transparent);
+}
+.shot-card__play:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Opens the picture or the clip's poster large (B1465): a click anywhere on it. */
+.shot-card__open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--text);
-  opacity: 0;
-  cursor: pointer;
-  transition: opacity 0.15s ease, background 0.15s ease;
+  cursor: zoom-in;
 }
-.shot-card__media:hover .shot-card__play,
-.shot-card__play:focus-visible {
-  opacity: 1;
-  background: color-mix(in srgb, var(--app-bg) 45%, transparent);
+.shot-card__open-mark {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--app-bg) 70%, transparent);
+}
+.shot-card__open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.open-large {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+}
+.open-large:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.contact-sheet__cell {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+.contact-sheet .contact-sheet__go {
+  padding: 0 2px;
+  font-size: 0.75rem;
+}
+.cast-card__picture-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+.cast-card__picture-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.modal-content.media-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(1280px, 96vw);
+  max-height: 94vh;
+}
+.media-viewer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.media-viewer__title {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.media-viewer__actions {
+  display: flex;
+  gap: 6px;
+}
+.media-viewer__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+.media-viewer__media {
+  display: block;
+  width: 100%;
+  max-height: calc(94vh - 110px);
+  object-fit: contain;
+  border-radius: 8px;
+}
+span.media-viewer__media {
+  aspect-ratio: 16 / 9;
 }
 .shot-card__info {
   display: flex;
@@ -14166,6 +14302,10 @@ select.music-library__select {
 .project-card__variant {
   color: var(--accent);
 }
+/* The status word on a project card ("Exported", "By hand"), before "edited ...". */
+.project-card__status {
+  color: var(--muted-strong);
+}
 .project-card__open {
   display: block;
   padding: 0;
@@ -14941,14 +15081,6 @@ select.music-library__select {
   color: var(--muted-strong);
 }
 
-.studio-plan-card__always {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--muted-strong);
-}
-
 .studio-plan-card__actions {
   display: flex;
   flex-wrap: wrap;
@@ -15067,206 +15199,24 @@ select.music-library__select {
   width: min(100%, 420px);
 }
 
-.composer-studio-auto {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 4px 2px 10px;
-  border: 1px solid var(--warning);
-  border-radius: 999px;
-  color: var(--warning);
-  font-size: 12px;
-}
 
-/* FU-191: Keep going (composer control, chips, panel, nudges in the thread) */
-.keep-going {
-  position: relative;
-  display: inline-flex;
-}
-
-.keep-going__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.keep-going-panel {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  /* The button is the last one in the composer's left group, so the panel opens leftwards from its right edge.
-     Opening rightwards ran past the thread panel and focusing its first field scrolled the whole thread sideways. */
-  right: 0;
-  z-index: 30;
-  width: min(360px, calc(100vw - 32px));
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+/* D0230: the note on an old Studio thread in Chat */
+.chat-studio-banner {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 80vh;
-  overflow-y: auto;
-  font-size: 13px;
-}
-
-.keep-going-panel__title {
-  font-size: 14px;
-}
-
-.keep-going-panel__hint,
-.keep-going-panel__note {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.4;
-}
-
-.keep-going-panel__note {
-  font-size: 12px;
-}
-
-.keep-going-panel__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.keep-going-panel__note--block {
-  display: block;
-  margin-top: 2px;
-}
-
-.keep-going-panel__row select {
-  flex: 0 0 auto;
-  padding: 4px 6px;
-}
-
-.keep-going-panel__row input {
-  width: 72px;
-  flex: 0 0 auto;
-  padding: 4px 6px;
-}
-
-.keep-going-panel__hours {
-  padding-left: 24px;
-}
-
-.keep-going-panel__hours.is-disabled {
-  color: var(--muted);
-}
-
-.keep-going-panel__grant {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  margin: 0;
-  padding: 8px 10px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.keep-going-panel__grant legend {
-  padding: 0 4px;
-  font-weight: 600;
-}
-
-.keep-going-panel__choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.keep-going-panel__choice input {
-  margin-top: 2px;
-}
-
-.keep-going-panel__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.keep-going-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 3px 4px 3px 10px;
-  border: 1px solid var(--accent);
-  border-radius: 14px;
-  color: var(--accent);
-  font-size: 12px;
-}
-
-.keep-going-chip--auto {
-  border-color: var(--warning);
-}
-
-.keep-going-chip--auto .keep-going-chip__grant {
-  color: var(--warning);
-}
-
-.keep-going-chip--stopped {
-  border-color: var(--border-control, var(--border));
-  color: var(--text);
-  border-radius: 12px;
-}
-
-.keep-going-chip > svg {
-  flex: 0 0 auto;
-}
-
-.keep-going-chip__text {
-  display: inline-flex;
   flex-wrap: wrap;
-  gap: 2px 8px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.keep-going-chip__text > span + span::before,
-.keep-going-chip__text > strong + span::before {
-  content: "·";
-  margin-right: 8px;
-  color: var(--muted);
-}
-
-.keep-going-chip--stopped .keep-going-chip__text {
-  display: inline;
-}
-
-.keep-going-chip__button {
-  flex: 0 0 auto;
-  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  border: none;
-  border-radius: 999px;
-  padding: 2px 8px;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
   background: var(--panel-alt);
-  color: var(--text);
-  font-size: 12px;
-  cursor: pointer;
+}
+.chat-studio-banner p {
+  margin: 0;
+  flex: 1 1 240px;
 }
 
-.keep-going-chip__button:focus-visible,
-.keep-going-panel :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.keep-going-chip__dismiss {
-  padding: 4px;
-}
-
-.keep-going-error {
-  color: var(--danger, #f87171);
-  font-size: 12px;
-}
-
+/* FU-191: Keep going (the app's own steps in a thread) */
 .message-bubble.message-bubble--keep-going {
   align-self: stretch;
   background: var(--panel-alt);
@@ -15288,25 +15238,6 @@ select.music-library__select {
   color: var(--accent);
 }
 
-@media (max-width: 640px) {
-  .keep-going-panel {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
-    width: auto;
-  }
-}
-
-.composer-studio-auto__off {
-  border: none;
-  border-radius: 999px;
-  padding: 2px 8px;
-  background: var(--panel-alt);
-  color: var(--text);
-  font-size: 12px;
-  cursor: pointer;
-}
 
 .studio-plan-card__header strong:focus-visible {
   outline: 2px solid var(--accent);

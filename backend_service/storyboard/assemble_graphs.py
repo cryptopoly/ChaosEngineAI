@@ -16,7 +16,7 @@ from typing import Callable, Sequence
 
 from backend_service.storyboard.render_plan import AudioInput, CardInput, RenderPlan, ShotInput, Transition
 
-ENGINE_VERSION = "1"
+ENGINE_VERSION = "2"  # 2: a clip near the film's shape fills the frame (FILL_TOLERANCE)
 SAMPLE_RATE = 48000
 END_FADE_SECONDS = 0.6  # the last shot's own sound fades out over this long (or its length, if shorter)
 
@@ -103,9 +103,20 @@ def _samples(frames: int, fps: int) -> int:
     return round(frames * SAMPLE_RATE / fps)
 
 
+# A source this close to the film's shape (as a share of the ratio) fills the frame and loses a few pixels at two
+# edges; any other is fitted inside it with black bars. Models make a size on their own grid (1080 x 1350 comes out
+# as 1088 x 1344), which is under 3 % off at 720p and above for every catalogue model; the nearest pair of shapes
+# on offer, 4:5 and 3:4, is 6.25 % apart and stays barred.
+FILL_TOLERANCE = 0.05
+
+
 def _scale_chain(plan: RenderPlan) -> str:
     w, h = plan.width, plan.height
-    return (f"fps={plan.fps},scale={w}:{h}:force_original_aspect_ratio=decrease,"
+    ratio = f"{w}/{h}"
+    # Fit the height when the source is wider than the film and near its shape (fill), or narrower and not near (bars).
+    by_height = f"eq(gt(a,{ratio}),lt(abs(a/({ratio})-1),{FILL_TOLERANCE}))"
+    scale = (f"scale=w='if({by_height},ceil(({h}*a-0.01)/2)*2,{w})':h='if({by_height},{h},ceil(({w}/a-0.01)/2)*2)'")
+    return (f"fps={plan.fps},{scale},crop=w='min(iw,{w})':h='min(ih,{h})',"
             f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,settb=AVTB")
 
 

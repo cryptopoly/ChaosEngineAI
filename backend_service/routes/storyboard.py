@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend_service.storyboard import store as store_module
+from backend_service.storyboard.automatic import film_model_id, has_cast
 from backend_service.storyboard.models import Line, dump
 
 router = APIRouter()
@@ -142,8 +143,8 @@ def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str
     store = get_store()
     folder = store.folder(project_id)
     project = store.load(project_id)
-    image, _ = _project_variant(request, "image", project.defaults.imageModel)
-    video, _ = _project_variant(request, "video", project.defaults.videoModel)
+    image, _ = _project_variant(request, "image", film_model_id(request, project, "image"))
+    video, _ = _project_variant(request, "video", film_model_id(request, project, "video"))
     final_image = None
     if what == "final":
         final_image, why = _project_variant(request, "image", _final_model(request, project))
@@ -236,8 +237,12 @@ def get_guide(project_id: str) -> dict[str, Any]:
 
 
 @router.delete("/api/storyboard/projects/{project_id}")
-def delete_project(project_id: str, revision: int) -> dict[str, Any]:
-    return _guard(get_store().delete, project_id, revision)
+def delete_project(request: Request, project_id: str, revision: int) -> dict[str, Any]:
+    result = _guard(get_store().delete, project_id, revision)
+    from backend_service.lead import service as lead_service
+
+    lead_service.forget(request.app.state.chaosengine, project_id)  # D0230: the lead thread goes with its project
+    return result
 
 
 @router.post("/api/storyboard/projects/{project_id}/ops")
@@ -280,12 +285,22 @@ def _project_variant(request: Request, kind: str, model: str | None) -> tuple[di
 
 
 def _final_model(request: Request, project: Any) -> str | None:
-    """The still model of the final pass: the project's own choice, else the best-quality installed one."""
+    """The still model of the final pass: the project's own choice, else the best-quality installed one. For a film
+    with a cast that is the best installed model that keeps a character's look, when there is one, so the final
+    pass does not lose the cast's pictures."""
     if project.defaults.finalImageModel:
         return project.defaults.finalImageModel
     from backend_service.mcp_bridge import models as bridge_models
 
-    picked = bridge_models.quality_model(request.app.state.chaosengine, "image")
+    state = request.app.state.chaosengine
+    if has_cast(project):
+        try:
+            look = bridge_models.film_model(state, "image", cast=True)
+        except Exception:  # noqa: BLE001 - the advice is a better default; a lookup problem keeps the usual one
+            look = None
+        if look and look.get("pictureUse") == "look":
+            return str(look["id"])
+    picked = bridge_models.quality_model(state, "image")
     return str(picked["id"]) if picked else None
 
 
@@ -295,9 +310,11 @@ def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None)
     from backend_service.helpers.time_estimate import variant_seconds
     from backend_service.mcp_bridge import models as bridge_models
 
+    from backend_service.lead.guard import LEAD_PROJECT
+
     state = request.app.state.chaosengine
-    if state is None:
-        return image
+    if state is None or LEAD_PROJECT.get() == project.id:
+        return image  # D0230: a lead's drafts are made with the project's own model (none when it is not installed)
     try:
         fast = bridge_models.default_model(state, "image")
     except Exception:  # noqa: BLE001 - the catalogue pick is a speed-up; any lookup problem keeps the project's model
@@ -307,6 +324,11 @@ def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None)
     fast_variant = _project_variant(request, "image", str(fast["id"]))[0]
     if fast_variant is None:
         return image
+    if has_cast(project) and image is not None:
+        from backend_service.storyboard.style import picture_slots
+
+        if picture_slots(image) > 0 and picture_slots(fast_variant) == 0:
+            return image  # a draft keeps the cast's pictures: the quicker model would take them as words only
     w, h = project.defaults.width, project.defaults.height
     fast_s = variant_seconds(fast_variant, "image", w, h)
     own_s = variant_seconds(image, "image", w, h) if image is not None else None
@@ -330,10 +352,14 @@ def _draft_sizes(project: Any, image: dict[str, Any] | None, video: dict[str, An
 
 @router.get("/api/storyboard/still-models")
 def still_models(request: Request, width: int = Query(1280, ge=64, le=4096),
-                 height: int = Query(720, ge=64, le=4096)) -> dict[str, Any]:
+                 height: int = Query(720, ge=64, le=4096), cast: bool = Query(False)) -> dict[str, Any]:
     """The installed still models with the catalogue time per still at this size, and which one Automatic picks
-    for Make and drafts (``fast``, the fastest) and for the final pass (``quality``). One rule with the agent."""
+    for Make and drafts (``fast``, the fastest) and for the final pass (``quality``). One rule with the agent.
+    In a film ``fast`` is the best installed model that keeps a character's look, when one is installed and
+    ranked for pictures (``fastKeepsLook``); ``cast`` asks for a film with a cast, where the final pass uses it
+    too. Each row says what pictures it takes (``pictureInput``)."""
     from backend_service.helpers.images import _find_image_variant
+    from backend_service.helpers.media_input import picture_input
     from backend_service.helpers.time_estimate import variant_seconds
     from backend_service.mcp_bridge import models as bridge_models
 
@@ -343,9 +369,20 @@ def still_models(request: Request, width: int = Query(1280, ge=64, le=4096),
         variant = _find_image_variant(str(row["id"])) or {}
         rows.append({"id": row["id"], "name": row["name"], "fit": row.get("fit"),
                      "territoryRestricted": bool(row.get("territoryRestricted")),
+                     "pictureInput": picture_input(variant, "image"),
                      "secondsPerStill": variant_seconds(variant, "image", width, height)})
     fast, quality = bridge_models.default_model(state, "image"), bridge_models.quality_model(state, "image")
+    try:
+        look = bridge_models.film_model(state, "image", cast=cast)
+    except Exception:  # noqa: BLE001 - the advice is a better default; a lookup problem keeps the usual picks
+        look = None
+    keeps = bool(look and look.get("pictureUse") == "look")
+    if keeps:
+        fast = look
+        if cast:
+            quality = look
     return {"models": rows, "fast": fast["id"] if fast else None, "quality": quality["id"] if quality else None,
+            "fastKeepsLook": keeps,
             "width": width, "height": height}
 
 
@@ -362,8 +399,8 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
     project = _guard(store.load, project_id)
     steps = plan_steps(project, body.what, body.shotIds)
     missing: list[str] = []
-    image, why_image = _project_variant(request, "image", project.defaults.imageModel)
-    video, why_video = _project_variant(request, "video", project.defaults.videoModel)
+    image, why_image = _project_variant(request, "image", film_model_id(request, project, "image"))
+    video, why_video = _project_variant(request, "video", film_model_id(request, project, "video"))
     final_image = _project_variant(request, "image", _final_model(request, project))[0]
     if any(kind == "still" for _, kind in steps):
         missing += [why_image] if why_image else []
@@ -381,6 +418,10 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
                    render_pass="draft" if draft else "final", sizes=sizes if draft else None)
     out["passes"] = passes(project, folder, shot_ids=body.shotIds if body.what in ("still", "clip", "both") else None,
                            draft_variant=draft_image, final_variant=final_image, video_variant=video, draft_sizes=sizes)
+    # B1462: "chat-unloads" when the batch fits only without the chat model, which then steps aside for it.
+    from backend_service.helpers.chat_room import verdict
+
+    out["room"] = verdict(request.app.state.chaosengine, out.get("peakGb"))
     return out
 
 
@@ -711,7 +752,7 @@ def plan_status(request: Request, project_id: str) -> dict[str, Any]:
     from backend_service.storyboard import cast, planner, style
 
     project = _guard(get_store().load, project_id)
-    variant, why = _project_variant(request, "image", project.defaults.imageModel)
+    variant, why = _project_variant(request, "image", film_model_id(request, project, "image"))
     return {
         "chatModel": planner.chat_model(request.app.state.chaosengine),
         "cast": {"mode": cast.cast_mode(project, variant)},  # B1309: how every-shot characters reach the still model
@@ -728,13 +769,15 @@ def plan_status(request: Request, project_id: str) -> dict[str, Any]:
 @router.post("/api/storyboard/projects/{project_id}/plan/propose")
 def plan_propose(request: Request, project_id: str, body: ProposeRequest) -> dict[str, Any]:
     """Shots the chat model proposes for the brief; nothing is written until the user applies them (``apply_plan``)."""
+    from backend_service.lead.ready import longest_clip
     from backend_service.storyboard import planner
 
     store = get_store()
     project = _guard(store.load, project_id)
     brief = body.brief or project.plan.brief
     return _plan_guard(planner.propose, request.app.state.chaosengine, project, store.folder(project_id), brief,
-                       body.filmSeconds if body.filmSeconds is not None else project.plan.filmSeconds, body.shots)
+                       body.filmSeconds if body.filmSeconds is not None else project.plan.filmSeconds, body.shots,
+                       longest_clip(request, project))
 
 
 @router.post("/api/storyboard/projects/{project_id}/plan/rework")

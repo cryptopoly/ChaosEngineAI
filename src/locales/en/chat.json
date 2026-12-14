@@ -17,7 +17,7 @@
     },
     "settings": {
       "title": "Settings",
-      "tooltip": "Temperature, samplers, KV cache, tools, Studio, Keep going and prompts",
+      "tooltip": "Temperature, samplers, KV cache, tools and prompts",
       "changed": "{count, plural, one {# changed} other {# changed}}",
       "dialogLabel": "Chat settings",
       "temperature": "Temperature",
@@ -74,7 +74,6 @@
   },
   "attachments": {
     "image": "Attach image",
-    "imageOrSong": "Attach image or song",
     "document": "Attach document",
     "code": "Attach code",
     "removeAttachment": "Remove attachment",
@@ -473,12 +472,6 @@
     "dismiss": "Dismiss"
   },
   "studioChat": {
-    "switch": {
-      "label": "Studio",
-      "on": "Studio ON",
-      "onTooltip": "Studio tools on: the model can plan images, video, speech and music. Nothing renders until you approve the plan.",
-      "offTooltip": "Offer the studio tools (images, video, speech, music, Storyboard) to this model"
-    },
     "plan": {
       "title": "Plan to approve",
       "subtitle": "Nothing renders until you approve. This covers these items in this turn only.",
@@ -491,12 +484,10 @@
       "approved": "Approved",
       "declined": "Declined",
       "approveThis": "Approve this",
-      "alwaysAllow": "Always allow renders in this chat",
       "qualityLabel": "Quality",
       "tierDraft": "Draft",
       "tierStandard": "Standard",
       "tierFinal": "Final",
-      "keepTier": "Use for the rest of this chat",
       "expertLabel": "Expert settings",
       "expertWidth": "Width",
       "expertHeight": "Height",
@@ -526,6 +517,7 @@
       "memoryFree": "About {gb} GB free.",
       "memoryLoadedGpu": "{model} stays loaded: about {gb} GB of GPU memory free.",
       "memoryFreeGpu": "About {gb} GB of GPU memory free.",
+      "memoryChatUnloads": "The chat model is unloaded while this renders and loaded again afterwards.",
       "approveThisLabel": "Approve only this {kind}: {prompt}",
       "perShot": "Time per shot",
       "shotNumber": "Shot {n}",
@@ -533,7 +525,15 @@
       "shotClip": "clip: {time}",
       "unknownTime": "time unknown",
       "moreShots": "and {count} more",
-      "total": "Total"
+      "total": "Total",
+      "leadSubtitle": "The lead wants to make these. Nothing renders until you approve.",
+      "approveStep": "Approve this step",
+      "approveCarryOn": "Approve and carry on without asking",
+      "decline": "Decline",
+      "carryNote": "It stops by itself when the film is done, when it needs you, or when the time runs out.",
+      "totalSome": "About {time} for the ones with a time. The others have none yet.",
+      "totalAll": "About {time} in all.",
+      "carryHoursShort": "Hours"
     },
     "job": {
       "declined": "Declined. Nothing was made.",
@@ -569,14 +569,14 @@
       "film": "Film",
       "captions": "Captions"
     },
-    "auto": {
-      "label": "Renders auto-approved",
-      "tooltip": "Renders in this chat run without a plan card. This ends after {hours} hours or when the app restarts.",
-      "off": "Turn off"
-    },
     "detached": {
       "waiting": "This reply is waiting for your answer to the plan below.",
       "running": "This reply is still being made. It shows here when it is done."
+    },
+    "moved": {
+      "text": "This chat used the Studio tools. They now work inside a project, where the project lead makes the film.",
+      "openProject": "Open its project",
+      "openProjects": "Open Projects"
     }
   },
   "skillsChat": {
@@ -605,41 +605,6 @@
     "dictate": "Dictate"
   },
   "keepGoing": {
-    "label": "Keep going",
-    "toggleTooltip": "The app sends the next step after each turn until the film is done or a stop rule applies.",
-    "counter": "nudge {n} of {cap}",
-    "stopped": "Keep going stopped:",
-    "resume": "Resume",
-    "dismiss": "Hide this note",
-    "stopButton": "Stop",
-    "phase": {
-      "armed": "send your brief",
-      "turn": "the model is working",
-      "awaitingApproval": "waiting for your approval",
-      "waitingJob": "waiting for a job to finish",
-      "nudging": "sending the next step",
-      "gpuSwap": "chat model unloaded while a render runs"
-    },
-    "grant": {
-      "legend": "How are renders approved in this run?",
-      "manual": "I approve each plan card (the run waits for me)",
-      "auto": "Approve renders automatically for this run",
-      "hours": "for up to this many hours (at most {max})",
-      "note": "Automatic approval ends when the run stops, when the hours run out (the run then pauses) or when the app restarts.",
-      "pick": "Choose how renders are approved first",
-      "manualChip": "you approve each plan",
-      "autoChip": "renders auto-approved",
-      "autoChipLeft": "renders auto-approved, {hours} h {minutes} min left"
-    },
-    "panel": {
-      "title": "Keep going",
-      "resumeTitle": "Resume Keep going",
-      "hint": "After each turn the app reads the project and sends the next step, until the film is done or a stop rule applies. Your next message is the brief.",
-      "resumeHint": "The next step is rebuilt from your brief and the saved project. Choose again how renders are approved.",
-      "cap": "Stop after at most this many nudges",
-      "cancel": "Cancel",
-      "start": "Turn on"
-    },
     "thread": {
       "label": "Keep going: app message",
       "labelCount": "Keep going: app message {n} of {cap}"
@@ -652,27 +617,20 @@
       "repeated_error": "the same error came back 3 times: {detail}",
       "calls_unreadable": "the model's tool calls could not be read 3 turns in a row, so they never ran: {detail}",
       "call_refused": "the same call was refused 3 turns in a row, so nothing changed: {detail}",
-      "context_full": "the chat is nearly out of context ({detail}). Start a new chat to go on; the project is saved.",
+      "context_full": "the conversation is nearly out of room ({detail}). Start a fresh lead thread to go on; the project is saved.",
       "plan_declined": "you declined the plan.",
       "plan_edit": "you asked to change the plan.",
       "plan_unanswered": "a plan waited without an answer, so nothing was made.",
-      "approval_expired": "approval expired. Resume to approve again.",
+      "approval_expired": "the time to carry on without asking ran out.",
       "user_stopped": "you stopped it.",
       "user_message": "you sent a message.",
       "model_unavailable": "the chat model is not loaded and could not be loaded again: {detail}",
       "turn_failed": "the chat model failed twice in a row: {detail}",
       "app_restart": "the app restarted while it ran.",
-      "studio_off": "Studio tools were turned off.",
       "gpu_reload_failed": "the chat model could not be loaded again after a render: {detail}",
-      "job_stalled": "a job has made no progress for {minutes} minutes: {detail}"
-    },
-    "gpu": {
-      "label": "Free GPU memory while rendering",
-      "hint": "Auto unloads the chat model during a render only when both do not fit, then loads it again.",
-      "auto": "Auto",
-      "always": "Always",
-      "never": "Never"
-    },
-    "waitingOn": "waiting on {label} ({minutes} min)"
+      "job_stalled": "a job has made no progress for {minutes} minutes: {detail}",
+      "asked_owner": "it has a question for you.",
+      "needs_owner": "it needs something only you can change ({detail})."
+    }
   }
 }

@@ -269,6 +269,10 @@ def openai_chat_completion(
     with state._lock:
         if not names_known_model(state, request.model):
             raise ModelNotFound(str(request.model).strip())
+        if state.runtime.loaded_model is None:
+            from backend_service.state.generation import _refuse_while_chat_model_away
+
+            _refuse_while_chat_model_away(state)
         launch_preferences = state._launch_preferences()
         if state.runtime.loaded_model is None and request.model:
             state.add_log(

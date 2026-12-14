@@ -5,6 +5,8 @@
 import { useTranslation } from "react-i18next";
 import { RunningElsewhere } from "../../components/RunningElsewhere";
 import { InputImagePicker } from "../../components/InputImagePicker";
+import { WordsOnlyNotice } from "../../components/studio/ModelAdvice";
+import { recommendedFor } from "../../components/studio/adviceText";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { ImageStudioDownloadCallout } from "./ImageStudioDownloadCallout";
 import type { ImageStudioTabProps } from "./imageStudioProps";
@@ -23,6 +25,8 @@ type InputsProps = Pick<
   | "imageReferences"
   | "onImageReferencesChange"
   | "imageOutputs"
+  | "imageCatalog"
+  | "onSelectedImageModelIdChange"
 > & {
   hasInstalledImageModels: boolean;
   selectedImageDownload: ImageStudioTabProps["activeImageDownloads"][string] | undefined;
@@ -43,8 +47,11 @@ export function ImageStudioInputs({
   imageReferences,
   onImageReferencesChange,
   imageOutputs,
+  imageCatalog,
+  onSelectedImageModelIdChange,
 }: InputsProps) {
   const { t } = useTranslation("studio");
+  const maxPictures = selectedImageVariant?.maxReferenceImages ?? 0;
   return (
     <div className="control-stack">
       <RunningElsewhere kind="image" ownRunActive={imageBusy} />
@@ -107,6 +114,25 @@ export function ImageStudioInputs({
           onChange={onImageReferencesChange}
           gallery={imageOutputs}
           disabled={imageBusy}
+        />
+      ) : null}
+      {maxPictures > 0 && imageReferences.length > maxPictures ? (
+        // Pictures added for a model that takes more stay listed; the run sends the first ones only.
+        <p className="caution-text" role="note">
+          {t("advice.extraLeftOut", {
+            max: maxPictures,
+            defaultValue: "{max, plural, one {Only the first picture is used: this model takes one.} other {Only the first # pictures are used: this model takes no more.}}",
+          })}
+        </p>
+      ) : null}
+      {maxPictures > 0 ? null : selectedImageVariant && imageReferences.length > 0 ? (
+        <WordsOnlyNotice
+          model={selectedImageVariant.name}
+          about="picture"
+          recommended={recommendedFor(imageCatalog.flatMap((family) => family.variants), "pictures-look")}
+          onSwitch={onSelectedImageModelIdChange}
+          onGet={() => onActiveTabChange(modelsPageRequest("image", "available"))}
+          onRemove={() => onImageReferencesChange([])}
         />
       ) : null}
     </div>

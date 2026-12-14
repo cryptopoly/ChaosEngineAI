@@ -6,11 +6,14 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardPlanStatus } from "../../api/storyboardPlan";
+import { useLeadHold } from "./lead/LeadHold";
 
 export interface ChatModelChoice {
   key: string;
   label: string;
   detail?: string;
+  /** The Hugging Face repository the model came from, when known: how a catalogue pick finds its installed copy. */
+  repo?: string | null;
 }
 
 export interface PlanModelBarProps {
@@ -29,6 +32,7 @@ export function PlanModelBar({ chatModel, known, choices, preferredKey, loading,
   useEffect(() => {
     if (!choices.some((c) => c.key === pick)) setPick(preferredKey && choices.some((c) => c.key === preferredKey) ? preferredKey : choices[0]?.key ?? "");
   }, [choices, pick, preferredKey]);
+  const hold = useLeadHold();
 
   if (!known) {
     return (
@@ -49,6 +53,13 @@ export function PlanModelBar({ chatModel, known, choices, preferredKey, loading,
             ? t("board.plan.model.vision", { defaultValue: "· reads your pictures" })
             : t("board.plan.model.noVision", { defaultValue: "· reads your pictures as their words and colours" })}
         </span>
+      </p>
+    );
+  }
+  if (hold) {
+    return (
+      <p className="plan-model plan-model--quiet muted-text" role="status">
+        {t("board.plan.model.leadHas", { defaultValue: "The lead has the chat model. It is free again when the lead is done." })}
       </p>
     );
   }

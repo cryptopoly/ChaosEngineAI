@@ -716,6 +716,8 @@ def phase_0(cap: Capability) -> PhaseResult:
         ("stopping a model load answers when nothing is loading (B1461)", _cancel_idle_load),
         ("installed image and video models name the folder they open from",
          lambda: _model_folders.installed_models_have_a_folder(sys.modules[__name__])),
+        ("model advice: each row says what pictures it takes, one best and one faster pick a job, Automatic keeps a cast's look",
+         lambda: _model_advice.advice_and_picture_inputs(sys.modules[__name__])),
     ]:
         phase.checks.append(_check(name, fn))
     phase.status = "fail" if any(c.status == "fail" for c in phase.checks) else "pass"
@@ -2775,7 +2777,7 @@ def phase_7(cap: Capability) -> PhaseResult:
     for name, fn in [("diagnostics-snapshot", _snapshot), ("diagnostics-log-tail", _log_tail),
                       ("no orphan workers", _no_orphans), ("runtime idle/loaded", _idle_state),
                       ("strongControlBorders round trip", _border_setting),
-                      ("Keep going run API (start, idempotent, bounds, stop, resume refused)", _keep_going),
+                      ("Project lead API (hidden thread, ready check, start refused with no model, bounds, no run from a plain chat)", _keep_going),
                       ("Chat quality tiers (draft <= standard <= final per installed model)", _studio_tiers),
             ("Chat Storyboard tools only for a turn about a film (FU-231, in process)",
              lambda: _rtx4090.studio_staging(sys.modules[__name__])),
@@ -4220,6 +4222,7 @@ from e2e_phases import new_media_rows as _new_media_rows  # noqa: E402
 from e2e_phases import rtx4090_pass as _rtx4090  # noqa: E402
 from e2e_phases import hub_search as _hub_search  # noqa: E402
 from e2e_phases import model_folders as _model_folders  # noqa: E402
+from e2e_phases import model_advice as _model_advice  # noqa: E402
 from e2e_phases import launch_settings as _launch_settings  # noqa: E402
 from e2e_phases.phase_15 import phase_15  # noqa: E402
 

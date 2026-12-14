@@ -106,8 +106,9 @@ call `storyboard_project` get and retry.
 
 - `storyboard_project`: `action`* is `create`, `list`, `get`, `edit`, `undo`, `redo`, `delete`, `export`, `import`, and the cast actions
   `add_ref`, `edit_ref`, `remove_ref`. `create` and `edit` take:
-  - the size: `size` as `WIDTHxHEIGHT` (for example `1024x576`; even, 64 to 4096; it sets the aspect too), or `aspect` (16:9, 9:16
-    or 1:1, default 16:9) with `resolution` (480p to 2160p, default 720p, which is 1280x720 at 16:9). LTX video models make clips at
+  - the size: `size` as `WIDTHxHEIGHT` (for example `1024x576`; even, 64 to 4096; it sets the aspect too), or `aspect` (16:9, 9:16,
+    1:1, or 4:5 and 3:4 for portrait posts; default 16:9) with `resolution` (480p to 2160p, default 720p, which is 1280x720 at
+    16:9 and 720x900 at 4:5). LTX video models make clips at
     multiples of 64 and fit them to the film size, so 1280x720 clips are made at 1280x704; a size such as 1024x576 needs no resize.
   - `fps`: 24 (default), 25, 30, 48, 50 or 60.
   - the models: `image_model` (stills) and `video_model` (clips), ids from `list_models`; unset picks the fastest or best-fitting

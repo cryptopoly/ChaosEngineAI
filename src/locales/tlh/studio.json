@@ -1489,6 +1489,45 @@
     "endLabel": "Qav mIllogh (wIvlaH)",
     "endHint": "mIlloghvamDaq rIn mIllogh vIH. mIlloghvam neH Dalo'chugh, mIlloghvamDaq ghoS QIn."
   },
+  "advice": {
+    "betterTight": null,
+    "wordsOnly": null,
+    "takesLook": null,
+    "takesRedraw": null,
+    "startsFromPicture": null,
+    "startsAndEnds": null,
+    "recommended": null,
+    "faster": null,
+    "recommendedOption": null,
+    "fasterOption": null,
+    "tight": null,
+    "licenceNo": null,
+    "licenceLimited": null,
+    "notInstalled": null,
+    "get": null,
+    "getSized": null,
+    "switchTo": null,
+    "removePictures": null,
+    "wordsOnlyTitle": null,
+    "castTitle": null,
+    "wordsOnlyPicture": null,
+    "wordsOnlyStart": null,
+    "wordsOnlyShot": null,
+    "installedOther": null,
+    "wordsOnlyFilm": null,
+    "filmTitle": null,
+    "shotTitle": null,
+    "wordsOnlyCast": null,
+    "recommendedIs": null,
+    "noneRuns": null,
+    "automaticClips": null,
+    "automaticPictures": null,
+    "forPictures": null,
+    "gated": null,
+    "extraLeftOut": null,
+    "endLeftOut": null,
+    "removeEndPicture": null
+  },
   "sizePresets": {
     "aspect": "chen",
     "size": "tInghach",
@@ -1496,6 +1535,13 @@
     "overLimit": "yabvam tInghach veH Dung.",
     "underLimit": null,
     "current": "DaH tInghach: {width} x {height} ({megapixels} MP)"
+  },
+  "shapeUse": {
+    "wide": null,
+    "stories": null,
+    "post": null,
+    "postTaller": null,
+    "square": null
   },
   "estimate": {
     "time": "{time} loQ",
@@ -1511,6 +1557,7 @@
     "queueRunning": "QaptaH {what}, {time} loQ ratlh. rInDI' tagh Qu'lIj.",
     "queuePosition": "latlh Qu' rInmeH loSlu' (Daq {position})",
     "dangerAck": "yIchu' 'ach. qoD pat DejlaH 'e' vIlaj.",
+    "chatUnloads": null,
     "duration": {
       "seconds": "{n} lup",
       "minutes": "{n} tup",
@@ -1805,6 +1852,7 @@
       "noVoice": "pagh",
       "modelTimed": null,
       "automaticFast": null,
+      "automaticLook": null,
       "automaticQuality": null,
       "stillTime": null,
       "finalImageModel": null,
@@ -2109,25 +2157,6 @@
         "label": null,
         "value": null
       },
-      "direct": {
-        "add": null,
-        "addFirst": null,
-        "apply": null,
-        "ask": null,
-        "changesLabel": null,
-        "changesTitle": null,
-        "clear": null,
-        "dismiss": null,
-        "edit": null,
-        "empty": null,
-        "log": null,
-        "placeholder": null,
-        "remove": null,
-        "shotTitled": null,
-        "subtitle": null,
-        "thinking": null,
-        "title": null
-      },
       "field": {
         "motion": null,
         "motionOf": null,
@@ -2160,7 +2189,8 @@
         "noneTitle": null,
         "pickLabel": null,
         "using": null,
-        "vision": null
+        "vision": null,
+        "leadHas": null
       },
       "motion": null,
       "pictures": {
@@ -2225,6 +2255,9 @@
         "title": null,
         "useLength": null,
         "overCap": null
+      },
+      "direct": {
+        "shotTitled": null
       }
     },
     "style": {
@@ -2547,7 +2580,15 @@
       "metaFormat": "{shots, plural, other {# 'ay''}} · {seconds} lup · {format}",
       "zeroShotsFormat": "0 'ay' · {format}",
       "variantOf": null,
-      "variant": null
+      "variant": null,
+      "status": {
+        "exported": null,
+        "byHand": null,
+        "working": null,
+        "needsYou": null,
+        "paused": null,
+        "ready": null
+      }
     },
     "deleteBody": "{name} 'ej nav ghomDajDaq Hoch nID, mIllogh, wab je Qaw'lu'. choHHa'laHbe'lu'.",
     "deleteFailed": "Qu' Qaw'laHbe'lu'.",
@@ -2693,13 +2734,14 @@
       "upscaleSame": "tInghachvam ghaj lut pagh tIn law' lut, vaj pagh tInmoHlu'.",
       "more": "latlh",
       "whyBusy": "chenmoHlI' latlh Qu'. rInDI' pagh DaqIlDI' tagh ngeH.",
-      "whyEmpty": "wej ngeHmeH Doch tu'lu': mIllogh vIH ghaj pagh 'ay'. lut 'echlet 'echletDaq mIllogh vIH tIchenmoH.",
+      "whyEmpty": null,
       "methodSharp": null,
       "methodStandard": null,
       "method": null,
       "methodNeedsAddon": null,
       "methodOpenUpscale": null,
-      "anyway": null
+      "anyway": null,
+      "whyLead": null
     },
     "importAudio": "wab yIqem",
     "importAudioPath": "wab nav He",
@@ -2763,9 +2805,9 @@
       "zoomOut": "yImachmoH",
       "loadingCut": null
     },
-    "emptyShots": "wej DuDmeH Doch tu'lu'. lut 'echlet 'echletDaq 'ay' tIchenmoH nung.",
-    "openInStoryboard": "lut 'echletDaq yIpoSmoH",
-    "openStoryboard": "lut 'echlet yIpoSmoH",
+    "emptyShots": null,
+    "openInStoryboard": null,
+    "openStoryboard": null,
     "source": {
       "label": null,
       "cut": null,
@@ -3017,7 +3059,7 @@
   "exportTab": {
     "bundleBody": "wa' .chaosfilm nav: 'ay', nID, ghot ghom mIllogh, wab je ngaS. Qu' qonmeH pagh latlh De'wI'Daq poSmoHmeH lo'.",
     "bundleTitle": "Qu' jo ghom",
-    "openStoryboard": "lut 'echletDaq yIpoSmoH",
+    "openStoryboard": null,
     "line": {
       "cloned": "ghogh velqa' lo'lu', vaj reH AI per ghItlhlu'.",
       "noCaptions": "ghItlh Hutlh.",
@@ -3032,7 +3074,7 @@
       "loudnessOff": "DuDlu'ta'bogh wab choHbe'lu' (wab HoS ngoQ Hutlh).",
       "upscale": "Qav {size}Daq tInmoHlu': px law', De' law'be'."
     },
-    "openMixer": "DuDwI' yIpoSmoH",
+    "openMixer": null,
     "extrasTitle": null,
     "extrasAiOn": null,
     "extrasAiOff": null,
@@ -3058,7 +3100,9 @@
       "partly": "rIn ghom Qu', {n}vo' {failed} 'ay' luj · {when}",
       "preview": "ja'chuqvamDaq legh nung chenmoHlu'ta'",
       "title": "qen Qu'"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "mIllogh chellI'…",
@@ -3114,8 +3158,6 @@
       "editor": null
     },
     "tabsLabel": "Qu'",
-    "more": null,
-    "boardHint": null,
     "settings": {
       "models": null,
       "openAll": null
@@ -3206,7 +3248,9 @@
     "musicVideoMeta": null,
     "musicVideoNote": null,
     "editorMeta": null,
-    "editorNote": null
+    "editorNote": null,
+    "musicVideo": null,
+    "editor": null
   },
   "voicePicker": {
     "automatic": "ghogh Hutlh (De'wI' wIv)",
@@ -3422,7 +3466,6 @@
   "guide": {
     "stage": {
       "song": null,
-      "look": null,
       "shots": null,
       "drafts": null,
       "final": null,
@@ -3459,9 +3502,13 @@
       "openCoverage": null,
       "openMixer": null,
       "openCheck": null,
-      "export": null
+      "export": null,
+      "noShots": null
     },
-    "label": null
+    "label": null,
+    "byHand": {
+      "addShot": null
+    }
   },
   "exportCheck": {
     "line": {
@@ -3537,6 +3584,8 @@
       "wide": null,
       "tall": null,
       "square": null,
+      "post": null,
+      "postTaller": null,
       "label": null,
       "shape": null,
       "export": null,
@@ -3574,5 +3623,243 @@
     "cancelledBody": null,
     "cancel": null,
     "madeFrom": null
+  },
+  "viewer": {
+    "open": null,
+    "openShot": null,
+    "openPicture": null,
+    "previous": null,
+    "next": null,
+    "place": null
+  },
+  "startFilm": {
+    "title": null,
+    "placeholder": null,
+    "hint": null,
+    "noChatModel": null,
+    "start": null,
+    "failed": null,
+    "byHand": null,
+    "blank": null,
+    "musicVideo": null,
+    "betaNote": null,
+    "read": {
+      "noLength": null,
+      "minutes": null,
+      "seconds": null,
+      "label": null,
+      "name": null
+    },
+    "why": {
+      "offline": null,
+      "short": null
+    }
+  },
+  "lead": {
+    "backToFilm": null,
+    "card": {
+      "idle": null,
+      "open": null,
+      "ask": null,
+      "startFirst": null,
+      "restingKept": null
+    },
+    "title": null,
+    "reply": {
+      "send": null,
+      "label": null,
+      "resting": null,
+      "answer": null,
+      "change": null,
+      "placeholder": null,
+      "pauses": null,
+      "sendShort": null
+    },
+    "thread": {
+      "needsYou": null,
+      "steps": null,
+      "you": null
+    },
+    "shots": {
+      "writing": null,
+      "intro": null,
+      "without": null
+    },
+    "idle": null,
+    "notes": {
+      "title": null,
+      "noMusic": null,
+      "castWords": null,
+      "tries": null,
+      "failed": null
+    },
+    "paused": {
+      "restart": null,
+      "fresh": null,
+      "hoursLabel": null,
+      "keepsAuto": null,
+      "keepsManual": null
+    },
+    "ready": {
+      "contextShort": null,
+      "lead": {
+        "ok": null,
+        "anyway": null,
+        "noTools": null,
+        "notLoaded": null,
+        "none": null
+      },
+      "pictures": {
+        "keeps": null,
+        "words": null,
+        "missing": null,
+        "gone": null
+      },
+      "clips": {
+        "ok": null,
+        "tight": null,
+        "wontfit": null,
+        "missing": null,
+        "gone": null,
+        "words": null
+      },
+      "music": {
+        "ok": null,
+        "missing": null
+      },
+      "rest": null,
+      "fix": {
+        "loading": null,
+        "load": null,
+        "chatModels": null,
+        "anyway": null,
+        "imageModels": null,
+        "useSize": null,
+        "keepSize": null,
+        "musicModels": null,
+        "videoModels": null,
+        "lookLabel": null
+      },
+      "level": {
+        "stop": null,
+        "warn": null
+      }
+    },
+    "setup": {
+      "brief": null,
+      "noBrief": null,
+      "size": null,
+      "sizeNote": null,
+      "before": null,
+      "checking": null,
+      "fixFirst": null,
+      "again": null,
+      "start": null,
+      "byHand": null,
+      "checkingFirst": null,
+      "tell": null,
+      "briefPlaceholder": null,
+      "saveBrief": null,
+      "cancelBrief": null,
+      "editBrief": null
+    },
+    "status": {
+      "setup": null,
+      "approval": null,
+      "renderingEta": null,
+      "rendering": null,
+      "renderingPlain": null,
+      "resting": null,
+      "thinking": null,
+      "question": null,
+      "finished": null,
+      "review": null,
+      "answer": null,
+      "carryOn": null,
+      "export": null,
+      "carrying": null,
+      "stop": null,
+      "writing": null,
+      "shots": null
+    },
+    "name": null,
+    "pause": {
+      "short": {
+        "other": null,
+        "size": null,
+        "reload": null,
+        "full": null,
+        "stopped": null,
+        "message": null,
+        "restart": null,
+        "time": null,
+        "declined": null,
+        "unanswered": null,
+        "long": null,
+        "stuck": null,
+        "owner": null,
+        "stalled": null,
+        "failed": null,
+        "reloaded": null
+      },
+      "fix": {
+        "useSize": null,
+        "reload": null
+      },
+      "details": null,
+      "full": {
+        "size": null,
+        "sizePlain": null,
+        "reload": null,
+        "reloaded": null,
+        "full": null,
+        "stopped": null,
+        "message": null,
+        "time": null,
+        "declined": null,
+        "unanswered": null,
+        "long": null,
+        "stuck": null,
+        "owner": null,
+        "stalled": null,
+        "failed": null,
+        "other": null
+      }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
+    },
+    "work": {
+      "chooseFirst": null,
+      "title": null,
+      "auto": {
+        "name": null,
+        "text": null
+      },
+      "suggested": null,
+      "suggestedWhy": null,
+      "manual": {
+        "name": null,
+        "text": null
+      },
+      "line": {
+        "autoLeft": null,
+        "auto": null,
+        "manual": null
+      },
+      "change": null,
+      "use": null
+    }
+  },
+  "format": {
+    "ask": {
+      "title": null,
+      "body": null,
+      "confirm": null
+    }
   }
 }

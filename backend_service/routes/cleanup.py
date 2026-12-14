@@ -103,7 +103,10 @@ def _project_rows(store: store_module.ProjectStore) -> dict[str, dict[str, Any]]
     return rows
 
 
-def _delete_project(store: store_module.ProjectStore, project_id: str, rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _delete_project(state: Any, store: store_module.ProjectStore, project_id: str,
+                    rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    from backend_service.lead import service as lead_service
+
     row = rows.get(project_id)
     if row is None:
         return _result("project", project_id, None, False, 0, "Not found. It may already be deleted.")
@@ -120,6 +123,7 @@ def _delete_project(store: store_module.ProjectStore, project_id: str, rows: dic
         return _result("project", project_id, name, False, 0, str(exc))
     except OSError as exc:
         return _result("project", project_id, name, False, 0, f"Could not delete the project: {exc.strerror or exc}")
+    lead_service.forget(state, project_id)  # D0230: the lead thread goes with its project
     return _result("project", project_id, name, True, row["bytes"], outcome.get("message"))
 
 
@@ -136,6 +140,8 @@ def _session_last_used(session: dict[str, Any]) -> float | None:
 
 
 def _thread_rows(state: Any) -> dict[str, dict[str, Any]]:
+    from backend_service.lead import hidden
+
     rows: dict[str, dict[str, Any]] = {}
     with state._lock:
         sessions = list(state.chat_sessions)
@@ -143,6 +149,8 @@ def _thread_rows(state: Any) -> dict[str, dict[str, Any]]:
         if not isinstance(session, dict) or not session.get("id"):
             continue
         session_id = str(session["id"])
+        if hidden(session_id):
+            continue  # D0230: a lead thread goes with its project, never from the list of chat threads
         try:
             size = len(json.dumps(session, default=str).encode("utf-8"))
         except (TypeError, ValueError):
@@ -260,7 +268,7 @@ def delete_cleanup_items(request: Request, body: DeleteRequest) -> dict[str, Any
     if projects:
         store = store_module.default_store()
         rows = _project_rows(store)
-        results += [_delete_project(store, pid, rows) for pid in projects]
+        results += [_delete_project(request.app.state.chaosengine, store, pid, rows) for pid in projects]
     if threads:
         state = request.app.state.chaosengine
         rows = _thread_rows(state)

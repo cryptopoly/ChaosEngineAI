@@ -5,11 +5,9 @@ import type { ChatSession, ChatThinkingMode, LaunchPreferences, ModelCapabilitie
 import type { KvStrategyOverride } from "./kvStrategyOverride";
 import type { SlashCommand } from "./slashCommands";
 import { ChatComposerDflashHint } from "./ChatComposerDflashHint";
-import { ChatKeepGoing } from "./ChatKeepGoing";
 import { ChatComposerSettings } from "./ChatComposerSettings";
 import { ChatComposerThinking } from "./ChatComposerThinking";
 import "./chatComposer.css";
-import { CHAT_SONG_EXTENSIONS, isChatSong } from "../../utils/chatSongs";
 import { CHAT_IMAGE_TYPES } from "../../utils/chatImageTypes";
 import { PaperclipIcon } from "../../components/icons/ActionIcons";
 
@@ -18,7 +16,7 @@ import { PaperclipIcon } from "../../components/icons/ActionIcons";
  * previews, slash-command popover, textarea, and one row of controls:
  * attach, the model (D0177: its name opens Select Model), thinking
  * level, one Settings button (temperature, samplers, KV cache, tools,
- * Studio, Keep going, prompts) and Send / Stop.
+ * prompts) and Send / Stop.
  *
  * Slash-menu state and the per-thread overrides are owned by the
  * parent (ChatTab) so the data flow stays unidirectional.
@@ -82,14 +80,6 @@ export interface ChatComposerProps {
   thinkingMode: ChatThinkingMode;
   reasoningEffort: ReasoningEffortLevel;
   enableTools: boolean;
-  /** D-60: studio tools for the chat model; renders wait for the plan card. */
-  studioTools?: boolean;
-  onToggleStudioTools?: (enabled: boolean) => void;
-  /** FU-191: this window streams the active chat's turn itself (Keep going reloads the thread otherwise). */
-  ownStreaming?: boolean;
-  onRefreshWorkspace?: (sessionId?: string) => Promise<void>;
-  /** Makes a new (draft) chat and returns its id, so Keep going can be armed before the first message. */
-  onCreateSession?: () => void | string | Promise<void | string>;
   chatBusySessionId: string | null;
   activeChat: ChatSession | undefined;
   launchSettings: LaunchPreferences;
@@ -146,11 +136,6 @@ export function ChatComposer({
   thinkingMode,
   reasoningEffort,
   enableTools,
-  studioTools = false,
-  onToggleStudioTools,
-  ownStreaming = false,
-  onRefreshWorkspace,
-  onCreateSession,
   chatBusySessionId,
   activeChat,
   launchSettings,
@@ -192,8 +177,6 @@ export function ChatComposer({
   const { t } = useTranslation("chat");
   // The dictated draft, for auto-send (the draft prop updates a render later).
   const dictatedRef = useRef("");
-  // Where Keep going's button goes while the Settings popover is open (null while it is closed).
-  const [keepGoingSlot, setKeepGoingSlot] = useState<HTMLElement | null>(null);
   // Phase 2.11: when capabilities are known, hide affordances the loaded
   // model can't honour. When capabilities are absent (unknown model or
   // freshly downloaded HF entry without a catalog mapping) all
@@ -201,9 +184,7 @@ export function ChatComposer({
   const visionBlocked = visionBlocksSend(Boolean(onReloadWithVision), pendingImages.length);
   const canSend = canSendNow(loadedModelRef, modelLoading, chatBusySessionId) && !visionBlocked;
   const showImageAttach = !loadedModelCapabilities || loadedModelCapabilities.supportsVision || Boolean(onReloadWithVision);
-  const attachLabel = studioTools
-    ? t("attachments.imageOrSong", { defaultValue: "Attach image or song" })
-    : t("attachments.image", { defaultValue: "Attach image" });
+  const attachLabel = t("attachments.image", { defaultValue: "Attach image" });
   const showToolsToggle = !loadedModelCapabilities || loadedModelCapabilities.supportsTools;
   const showThinkingControl = !loadedModelCapabilities || loadedModelCapabilities.supportsReasoning;
   return (
@@ -332,7 +313,7 @@ export function ChatComposer({
       </div>
       <div className="button-row composer-button-row">
         <div className="composer-button-group composer-button-group--left">
-          {showImageAttach || studioTools ? (
+          {showImageAttach ? (
             <label
               className="secondary-button composer-attach-btn"
               title={attachLabel}
@@ -340,19 +321,13 @@ export function ChatComposer({
               {/* Visually hidden, not `hidden`: the input stays in the Tab order and the label shows its focus. */}
               <input
                 type="file"
-                accept={[...(showImageAttach ? CHAT_IMAGE_TYPES : []), ...(studioTools ? CHAT_SONG_EXTENSIONS : [])].join(",")}
+                accept={CHAT_IMAGE_TYPES.join(",")}
                 multiple
                 className="sr-only"
                 aria-label={attachLabel}
                 onChange={(event) => {
                   const files = event.target.files;
                   if (!files) return;
-                  // Songs go the same way as dropped files: uploaded, then named in the message.
-                  if (Array.from(files).some((file) => isChatSong(file.name))) {
-                    void onChatFileDrop(files);
-                    event.target.value = "";
-                    return;
-                  }
                   for (const file of Array.from(files)) {
                     // The picker's filter is only a hint, so check the type too.
                     if (!showImageAttach || !CHAT_IMAGE_TYPES.includes(file.type)) {
@@ -392,8 +367,6 @@ export function ChatComposer({
             showTools={showToolsToggle}
             enableTools={enableTools}
             onToggleTools={onToggleTools}
-            studioTools={studioTools}
-            onToggleStudioTools={onToggleStudioTools}
             defaultTemperature={launchSettings.temperature}
             temperatureOverride={temperatureOverride}
             onTemperatureOverrideChange={onTemperatureOverrideChange}
@@ -405,13 +378,7 @@ export function ChatComposer({
             defaultCacheBits={activeChat?.cacheBits ?? launchSettings.cacheBits}
             availableCacheStrategies={availableCacheStrategies}
             loadedModelEngine={loadedModelEngine}
-            keepGoingSlotRef={setKeepGoingSlot}
           />
-          {showToolsToggle ? (
-            <ChatKeepGoing sessionId={activeChat?.id} studioTools={studioTools}
-              messageCount={activeChat?.messages?.length ?? 0} ownStreaming={ownStreaming} onRefresh={(id) => void onRefreshWorkspace?.(id)}
-              onCreateSession={onCreateSession} toggleSlot={keepGoingSlot} />
-          ) : null}
         </div>
         <div className="composer-button-group composer-button-group--right">
           <ComposerMicButton

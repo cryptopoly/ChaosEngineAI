@@ -15,7 +15,7 @@ from backend_service.keep_going.nudge import TurnOutcome
 from backend_service.keep_going.project_state import FilmState
 from backend_service.keep_going.run import TurnStartError
 
-SID = "chat-1"
+SID = "lead-p1"
 
 
 class FakeHooks:
@@ -113,7 +113,7 @@ class Base(unittest.TestCase):
 
     def begin(self, cap=20, grant="manual", hours=6, brief="Make a 2 minute ad film with music."):
         self.ctrl.start(SID, cap=cap, grant_mode=grant, hours=hours, app_request=object())
-        return self.ctrl.on_user_turn(SID, {"studioTools": True, "maxTokens": 4096, "prompt": brief}, brief, object())
+        return self.ctrl.on_user_turn(SID, {"maxTokens": 4096, "prompt": brief}, brief, object())
 
     def finish(self, text="", calls=None, plans=None, **kw):
         run = self.ctrl.get(SID)
@@ -163,7 +163,7 @@ class StartAndNudgeTests(Base):
 
     def test_a_non_studio_message_does_not_become_the_brief(self):
         self.ctrl.start(SID, app_request=object())
-        self.ctrl.on_user_turn(SID, {"studioTools": False}, "hello", object())
+        self.ctrl.on_user_turn(SID, {}, "hello", object(), plain=True)
         self.assertEqual(self.state().state, "armed")
 
     def test_cap_is_clamped(self):
@@ -309,6 +309,27 @@ class StopConditionTests(Base):
         self.stopped("approval_expired")
         self.assertTrue(self.ctrl.status(SID)["resumable"])
 
+    def test_a_stopped_run_says_how_it_worked_so_carry_on_can_keep_it(self):
+        # The grant ends with the run, but the screen's Carry on promises "as before": the status keeps the way.
+        self.begin(grant="auto", hours=3)
+        self.assertIsNone(self.ctrl.status(SID)["lastGrant"])  # only a stopped run has one
+        self.ctrl.stop(SID, "user_stopped")
+        status = self.ctrl.status(SID)
+        self.assertIsNone(status["grant"])
+        self.assertEqual(status["lastGrant"], {"mode": "auto", "hours": 3.0})
+        self.ctrl.resume(SID, grant_mode="manual", app_request=object())
+        self.ctrl.stop(SID, "user_stopped")
+        self.assertEqual(self.ctrl.status(SID)["lastGrant"], {"mode": "manual", "hours": None})
+
+    def test_the_way_a_run_worked_is_kept_when_its_time_runs_out_and_forgotten_by_a_restart(self):
+        self.begin(grant="auto", hours=1)
+        self.clock.now += 3601
+        self.finish()
+        self.stopped("approval_expired")
+        self.assertEqual(self.ctrl.status(SID)["lastGrant"], {"mode": "auto", "hours": 1.0})
+        # The app was closed: how renders are approved is asked again (the grant never survives a restart).
+        self.assertIsNone(self.make().status(SID)["lastGrant"])
+
     def test_auto_grant_reaches_the_nudge_turn_and_manual_never_does(self):
         self.begin(grant="auto", hours=2)
         self.finish()
@@ -319,6 +340,20 @@ class StopConditionTests(Base):
         self.clock.now += 99 * 3600  # manual never expires
         self.finish()
         self.assertIsNone(self.hooks.turns[0].auto_until)
+
+    def test_approve_and_carry_on_reaches_the_turn_in_progress(self):
+        # The grant was read once when the turn started: the next render of the same turn showed a card again, and
+        # with the owner gone the run stopped half an hour later with "a plan waited without an answer".
+        self.begin(grant="manual")
+        self.assertIsNone(self.ctrl.auto_until(SID))
+        self.ctrl.regrant(SID, grant_mode="auto", hours=2)
+        self.assertEqual(self.ctrl.auto_until(SID), self.clock.now + 7200)
+        self.clock.now += 7201
+        self.assertIsNone(self.ctrl.auto_until(SID))  # the hours ran out
+        self.ctrl.regrant(SID, grant_mode="auto", hours=2)
+        self.ctrl.stop(SID)
+        self.assertIsNone(self.ctrl.auto_until(SID))  # a stopped run approves nothing
+        self.assertIsNone(self.ctrl.auto_until("no-such-chat"))
 
     def test_grant_hours_are_capped_at_twelve(self):
         self.begin(grant="auto", hours=48)
@@ -347,7 +382,7 @@ class StopConditionTests(Base):
         self.begin()
         self.finish()
         nudge_abort = self.hooks.turns[0].abort
-        self.assertIsNone(self.ctrl.on_user_turn(SID, {"studioTools": True}, "actually make it blue", object()))
+        self.assertIsNone(self.ctrl.on_user_turn(SID, {}, "actually make it blue", object()))
         self.stopped("user_message")
         self.assertTrue(nudge_abort.is_set())  # the nudge turn ends through its abort event
         self.assertEqual(self.hooks.cancelled, [])  # not the chat flag: the user's own turn clears that
@@ -383,7 +418,7 @@ class StopConditionTests(Base):
         self.begin()
 
         def user_types(run):
-            self.ctrl.on_user_turn(SID, {"studioTools": True}, "stop that", object())
+            self.ctrl.on_user_turn(SID, {}, "stop that", object())
             self.hooks.start_error = TurnStartError("user_message", "")
 
         self.hooks.on_start = user_types
@@ -514,7 +549,10 @@ class PersistenceTests(Base):
         again = self.ctrl.resume(SID, app_request=object())
         self.assertIs(first, again)
         self.assertEqual(len(self.hooks.turns), 1)
-        self.ctrl.on_user_turn(SID, {"studioTools": True}, "new idea", object())
+        self.ctrl.on_user_turn(SID, {}, "new idea", object())
+        self.assertEqual(self.ctrl.get(SID).stop_code, "user_message")
+        self.assertTrue(self.ctrl.status(SID)["resumable"])  # D0230: Carry on hands the film back to the lead
+        self.ctrl._runs[SID].stop_code = "context_full"
         with self.assertRaises(ValueError):
             self.ctrl.resume(SID, app_request=object())
         with self.assertRaises(LookupError):

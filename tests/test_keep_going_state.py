@@ -17,7 +17,16 @@ from backend_service.keep_going.nudge import (
     unfixed_errors,
 )
 from backend_service.keep_going.project_state import FilmState, film_state, target_seconds, wants_captions, wants_voice
-from backend_service.storyboard.models import AudioClip, AudioSource, Caption, Project, Shot, Take
+from backend_service.storyboard.models import (
+    AudioClip,
+    AudioSource,
+    BatchRecord,
+    BatchResult,
+    Caption,
+    Project,
+    Shot,
+    Take,
+)
 from backend_service.tools.studio_gate import StudioGate
 
 
@@ -130,9 +139,62 @@ class FilmStateTests(unittest.TestCase):
         self.assertIn("storyboard_shot add", f.next_step(""))
         self.assertFalse(f.complete(""))
 
+    def test_a_film_is_finished_without_music_when_none_can_be_made(self):
+        # A missing pack made the run ask for music three times and stop one step before the final film.
+        f = FilmState(project_id="p", name="n", revision=1, shots=1, no_music_model="The music pack is not installed.")
+        self.assertEqual(f.lacks("a film with a piano score"), ["the final render"])
+        self.assertIn("storyboard_render", f.next_step("a film with a piano score"))
+        self.assertIn("No music can be made here now (The music pack is not installed.)", f.summary("a film"))
+        f.render = "done"
+        self.assertTrue(f.complete("a film with a piano score"))
+
+    def test_a_stuck_run_reads_what_the_user_said_and_what_they_answered(self):
+        from backend_service.state._helpers import _owner_only
+
+        def said(role, text, **more):
+            return {"role": role, "text": text, **more}
+
+        nudge = said("user", "Keep going (automatic message 1 of 20)", keepGoing={"nudge": 1})
+        thread = [said("user", "A film."), said("assistant", "Starting."), nudge, said("assistant", "Blue or red?"),
+                  said("user", "Blue."), said("assistant", "No pack."), nudge, said("assistant", "No pack.")]
+        self.assertEqual([(m["role"], m["text"]) for m in _owner_only(thread)], [
+            ("user", "A film."), ("assistant", "Blue or red?"), ("user", "Blue."),
+            ("assistant", "I will carry on from the project as it is now.")])
+        self.assertEqual(_owner_only([nudge, said("assistant", "No pack.")]), [])
+
+    def test_the_music_step_asks_for_a_length_make_music_takes(self):
+        # make_music takes 10 to 600 s: a 15 minute film asked for "seconds 900", which the tool refuses. The spare 10 s: FILM_SPARE_SECONDS.
+        for film_seconds, asked in ((3.0, 13), (48.0, 58), (900.0, 600)):
+            f = FilmState(project_id="p", name="n", revision=1, shots=1, seconds=film_seconds)
+            self.assertIn(f"seconds {asked})", f.next_step("a film"))
+
+    def test_a_brief_that_says_no_music_gets_none(self):
+        f = FilmState(project_id="p", name="n", revision=1, shots=1)
+        self.assertEqual(f.lacks("a film"), ["music", "the final render"])
+        self.assertEqual(f.lacks("a silent film without music"), ["the final render"])
+
+    def test_the_step_that_makes_shots_names_their_ids(self):
+        # "shots 1-2" alone made the model send "shot-1", "shot-2" as ids, which cost a step on every turn.
+        for kind in ("still", "clip"):
+            f = FilmState(project_id="p", name="n", revision=1, shots=2, shot_ids=["s_a", "s_b"], **{f"needs_{kind}": [1, 2]})
+            self.assertIn(f'what "{kind}" (shots 1-2) (shot_id 1=s_a, 2=s_b), then wait_for_job.', f.next_step("a film"))
+
     def test_batches(self):
         f = FilmState(project_id="p", name="n", revision=1, shots=2, needs_clip=[1], batch_paused="b1")
-        self.assertIn("storyboard_batch action resume", f.next_step(""))
+        step = f.next_step("")
+        for part in ("storyboard_batch action resume", "project_id p", "batch_id b1", "revision 1", "wait_for_job"):
+            self.assertIn(part, step)
+
+    def test_a_paused_batch_with_nothing_left_to_make_is_not_the_next_step(self):
+        step = BatchResult(shotId="s1", kind="still")
+        paused = BatchRecord(id="b1", what="still", state="paused", createdAt=1, results=[step])
+        made = BatchRecord(id="b2", what="still", state="done", createdAt=2, results=[step.model_copy(update={"state": "done"})])
+        p = self.project([shot("s1", 0, take("t1", clip=False))])
+        p.batches = [paused]
+        self.assertIsNone(film_state(self.project([shot("s1", 0)]), self.folder).batch_paused)
+        self.assertEqual(film_state(p.model_copy(update={"shots": [shot("s1", 0)]}), self.folder).batch_paused, "b1")
+        p.batches = [paused, made]
+        self.assertIsNone(film_state(p, self.folder).batch_paused)
 
 
 def outcome(text="", calls=None, plans=None, **kw):
@@ -240,6 +302,21 @@ class GateGrantTests(unittest.TestCase):
             self.assertEqual(self.run_review(StudioGate("s", auto_approve=True, auto_until=time.time() - 1))[0], "card")
             self.assertEqual(self.run_review(StudioGate("s", auto_approve=True))[0], "auto")
 
+    def test_a_grant_given_during_the_turn_approves_its_next_render(self):
+        from unittest import mock
+
+        with mock.patch("backend_service.tools.studio.ready_answer", return_value=None):
+            live = [None]
+            gate = StudioGate("s", grant_now=lambda: live[0])  # the turn started on "ask me first"
+            self.assertEqual(self.run_review(gate)[0], "card")
+            live[0] = time.time() + 60  # "Approve and carry on" on that card
+            self.assertEqual(self.run_review(gate)[0], "auto")
+            live[0] = time.time() - 1
+            self.assertEqual(self.run_review(gate)[0], "card")
+            # And back: a turn that started on "Keep going by itself" asks once the owner chose "Ask me first".
+            back = StudioGate("s", auto_approve=True, auto_until=time.time() + 60, grant_now=lambda: None)
+            self.assertEqual(self.run_review(back)[0], "card")
+
 
 class FilmLengthTests(unittest.TestCase):
     """The brief's length is checked against the shots (the 80 s film made for a 120 s brief, 2026-11-17)."""
@@ -250,6 +327,13 @@ class FilmLengthTests(unittest.TestCase):
         self.assertEqual(target_seconds("about 90 seconds"), 90.0)
         self.assertIsNone(target_seconds("4 s shots at 24 fps, 8 h of rendering, 1024x576"))
         self.assertIsNone(target_seconds(""))
+
+    def test_the_start_card_reads_the_same_length(self):
+        """`briefSeconds` in the app's `briefHints.ts` is held to the same cases."""
+        cases = json.loads((Path(__file__).parent / "fixtures" / "brief_length_cases.json").read_text())["cases"]
+        for case in cases:
+            with self.subTest(brief=case["brief"]):
+                self.assertEqual(target_seconds(case["brief"]), case["seconds"])
 
     def film(self, shots, seconds):
         return FilmState(project_id="p1", name="n", revision=1, shots=shots, seconds=seconds, music=True, render="done")

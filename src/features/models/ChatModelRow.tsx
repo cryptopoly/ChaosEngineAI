@@ -218,8 +218,15 @@ export function ChatModelRow(props: ChatModelRowProps) {
   // What state the row is in stays on the row; the tags above go to the expanded row.
   const showsActiveDownload = Boolean(inTransfer && download && (item || source.kind === "download"));
   const showsDownloadDetail = (status.state === "downloading" || status.state === "paused") && Boolean(download);
-  const notices = isFavorite || showsActiveDownload || showsDownloadDetail || status.state === "broken" ? (
+  const leadPick = source.variant?.advice?.find((pick) => pick.job === "film-lead" && pick.pick === "best") ?? null;
+  const notices = leadPick || isFavorite || showsActiveDownload || showsDownloadDetail || status.state === "broken" ? (
     <>
+      {/* The chat model recommended to lead a film on this computer (catalogue advice); the reason is its tooltip. */}
+      {leadPick ? (
+        <span className="badge accent" title={leadPick.reason} data-film-lead="">
+          {t("models.chat.filmLead", { defaultValue: "Recommended to lead a film" })}
+        </span>
+      ) : null}
       {isFavorite ? (
         <span className="badge muted models-favourite-chip">
           <ModelActionIcon name="star" />

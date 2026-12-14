@@ -1,8 +1,8 @@
 /**
- * One open project (D-65): the header with the back link, the one navigation row (D0178: Overview, the stages of
- * the stage rail, Cast; each stage opens its tab: Plan, Storyboard, Mixer or Export; the Board, S-M2, behind "More"
- * until it has cards), Project settings, Undo / Redo and the conflict chip, and the stage's one next step (audit
- * change 1). The shell owns the project state, so every tab works on this project only, and handles the offline,
+ * One open project (D-65): the header with the back link, the one navigation row (D0178, D0230: Overview, the Board,
+ * the stages of the stage rail, the Editor; each stage opens its tab: Cast, Plan, Storyboard, Mixer or Export),
+ * Project settings, Undo / Redo and the conflict chip, and one line under the row: the project lead's status with
+ * Stop while the lead is not idle, else the stage's one next step (audit change 1). The shell owns the project state, so every tab works on this project only, and handles the offline,
  * loading, not-found and error states once for all of them.
  */
 import { useEffect, useRef, useState } from "react";
@@ -13,16 +13,27 @@ import { BoardTab } from "./board/BoardTab";
 import { CastTab } from "./CastTab";
 import { EditorTab } from "./editor/EditorTab";
 import { ExportTab } from "./ExportTab";
-import type { VideoFitSource } from "./formatLogic";
+import { ConfirmDialog } from "./ConfirmDialog";
+import { formatPatch, type VideoFitSource } from "./formatLogic";
+import { shotsFormatOutdates } from "./storyboardLogic";
 import { MixerTab } from "./mixer/MixerTab";
 import { navItemId, navItems, selectedNavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
 import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
+import { AskLeadCard } from "./lead/AskLeadCard";
+import { isByHand, markByHand, stageButtonHidden } from "./lead/byHand";
+import { leadBefore, leadHold, leadStarted } from "./lead/leadGate";
+import { holdReason, LeadHoldNote, LeadHoldProvider } from "./lead/LeadHold";
+import { leadPause } from "./lead/leadPause";
+import { useLeadReady } from "./lead/useLeadReady";
+import { LeadStatusLine } from "./lead/LeadStatusLine";
+import { leadStatus } from "./lead/leadStatus";
+import { useLead } from "./lead/useLead";
 import { OverviewTab } from "./OverviewTab";
 import { PlanTab, type PlanChatDeps } from "./PlanTab";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
-import { isMusicVideo, setProjectName, shownTab, visibleTabs, type ProjectTabId } from "./projectRoute";
+import { isMusicVideo, setProjectName, shownTab, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
 import { ProjectShellHeader } from "./ProjectShellHeader";
 import { StoryboardTab } from "./StoryboardTab";
@@ -31,7 +42,7 @@ import { useStoryboardRender } from "./useStoryboardRender";
 import { UnsavedTextContext } from "./unsavedText";
 
 /** The app tabs a project can send the user to: model pages, Setup (in Settings) and Upscale. */
-export type ProjectAppTab = "image-models" | "video-models" | "video-upscale" | "settings";
+export type ProjectAppTab = "chat-models" | "image-models" | "video-models" | "music-models" | "video-upscale" | "settings";
 
 /** What the tabs need from the rest of the app. */
 export interface ProjectWorkspaceDeps {
@@ -45,10 +56,13 @@ export interface ProjectWorkspaceDeps {
   /** The Plan tab's chat model: what is loaded and how to load one from there (S8). */
   chat?: PlanChatDeps;
   /** Opens another tab of the app (a failed shot's "Open Image Models", the Upscale add-on). */
-  onOpenAppTab?: (tab: ProjectAppTab) => void;
+  /** Open an app page from the film; ``search`` opens Chat Models on that model. */
+  onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
 }
 
 /** A shot's editor another tab asks for, and the field to focus in it. */
+type FormatPatch = { defaults: Record<string, unknown> };
+
 export interface ShotEditRequest {
   shotId: string;
   field?: "length";
@@ -81,11 +95,11 @@ export function leaveMissingProject(state: ShellState, everLoaded: boolean): boo
 
 export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, onBack, onTab }: ProjectShellProps) {
   const { t } = useTranslation("studio");
-  const story = useStoryboard(backendOnline, projectId);
-  const { project, timeline } = story;
+  const rawStory = useStoryboard(backendOnline, projectId);
+  const { project, timeline } = rawStory;
   const tab = shownTab(project, routeTab);
   const editorProject = Boolean(project?.editor);
-  const guide = useGuide(project, backendOnline, story.guide);
+  const guide = useGuide(project, backendOnline, rawStory.guide);
   const musicVideo = isMusicVideo(projectId);
   const [focusShotId, setFocusShotId] = useState<string | null>(null);
   // The stage picked on the navigation row: its sentence and button show while its tab is open.
@@ -93,7 +107,49 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   // Bumped by Project settings' "Change models and voice": Overview opens Project defaults and focuses it.
   const [settingsRequest, setSettingsRequest] = useState(0);
   // One render tracker for the Mixer and Export tabs: the last export, a running render and its clock survive tab switches.
-  const render = useStoryboardRender(projectId, backendOnline, () => void story.reload());
+  const rawRender = useStoryboardRender(projectId, backendOnline, () => void rawStory.reload());
+  // The project lead (D0230): followed here, so its status line and Stop are on every tab.
+  const lead = useLead(projectId, backendOnline && !rawStory.notFound, () => void rawStory.reload());
+  const leadState = leadStatus(lead.lead, (project?.shots.length ?? 0) > 0);
+  // While the lead works or renders, nothing else heavy starts in this project (D0230): the buttons read the reason
+  // and turn themselves off, and a start that slips through does nothing.
+  const holdText = holdReason(t, leadHold(leadState));
+  const story = holdText ? { ...rawStory, startBatch: async () => false, resumeBatch: async () => false } : rawStory;
+  const render = holdText ? { ...rawRender, start: async () => false } : rawRender;
+  // The owner chose to make this film by hand: the stage line's own button shows on Overview again.
+  const [byHand, setByHand] = useState(() => isByHand(projectId));
+  const workByHand = () => {
+    markByHand(projectId);
+    setByHand(true);
+    onTab("storyboard");  // Drafts: where a shot is added by hand
+  };
+  // Before the lead has a run, the line under the tabs is still the lead's while it writes or offers the shot list.
+  const [leadWriting, setLeadWriting] = useState(false);
+  const before = project && !editorProject
+    ? leadBefore({ status: leadState, started: leadStarted(lead.lead), byHand, writing: leadWriting, proposal: Boolean(project.proposal), onOverview: tab === "overview" })
+    : null;
+  // The ready check (the models and what fits), read again when the format, a model or the chat model changes.
+  const d = project?.defaults;
+  const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}` : "";
+  const ready = useLeadReady(projectId, readyKey, Boolean(project) && !editorProject);
+  const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel));
+  const pauseFacts = { size: d?.resolution ?? "720p", minutes: lead.lead?.run?.stallMinutes };
+  // A change of size, shape or frame rate puts made shots out of date: asked once, with how many (D0230).
+  const [formatAsk, setFormatAsk] = useState<{ patch: FormatPatch; shots: number } | null>(null);
+  const changeFormat = (patch: FormatPatch) => {
+    const shots = project ? shotsFormatOutdates(project) : 0;
+    if (shots > 0) setFormatAsk({ patch, shots });
+    else void story.op("edit_project", patch);
+  };
+  const useSize = (resolution: string) => {
+    if (project) changeFormat(formatPatch(project.defaults, { resolution: resolution as never }));
+  };
+  const reloadChatModel = () => {
+    const chat = deps.chat;
+    const model = chat?.chatModels?.find((m) => m.key === chat.preferredChatModel) ?? chat?.chatModels?.[0];
+    if (model) void chat?.onLoadChatModel?.(model.key);
+  };
+  const leadCard = <AskLeadCard lead={lead} status={leadState} pause={pause} facts={pauseFacts} onOpenLead={() => onTab("overview")} />;
   const loadedName = project?.name ?? null;
   useEffect(() => {
     if (loadedName) setProjectName(projectId, loadedName);
@@ -120,7 +176,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
     if (leave) onBack();
   }, [leave, onBack]);
   const rail = state === "ready" && project && guide && !editorProject ? railStages(guide.stages, { musicVideo }) : null;
-  const items = navItems(rail, visibleTabs(project, tab), editorProject);
+  const items = navItems(rail, editorProject);
   const selected = selectedNavItem(items, tab, picked);
   const shown = rail ? shownStage(rail, selected?.kind === "stage" ? selected.rail.stage.id : null) : null;
   let body: React.ReactNode;
@@ -154,8 +210,8 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             <p>{story.error}</p>
           </div>
         ) : null}
-        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} /> : null}
-        {tab === "plan" ? <PlanTab story={story} project={project} imageGallery={deps.imageGallery} chat={deps.chat ?? {}} onTab={onTab} onOpenShot={openShot} /> : null}
+        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} lead={lead} leadStatus={leadState} byHand={byHand} onByHand={workByHand} leadWriting={leadWriting} onLeadWriting={setLeadWriting} ready={ready} pause={pause} onUseSize={useSize} onFormat={changeFormat} onReload={reloadChatModel} /> : null}
+        {tab === "plan" ? <PlanTab story={story} project={project} imageGallery={deps.imageGallery} chat={deps.chat ?? {}} onTab={onTab} onOpenShot={openShot} leadCard={leadCard} /> : null}
         {tab === "cast" ? <CastTab story={story} project={project} imageGallery={deps.imageGallery} /> : null}
         {tab === "storyboard" ? (
           <StoryboardTab
@@ -175,7 +231,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
         {tab === "editor" ? (
           <EditorTab story={story} project={project} timeline={timeline} render={render} dataDirectory={deps.dataDirectory} onTab={onTab} />
         ) : null}
-        {tab === "freestyle" ? <BoardTab story={story} project={project} chat={deps.chat ?? {}} onTab={onTab} /> : null}
+        {tab === "freestyle" ? <BoardTab story={story} project={project} chat={deps.chat ?? {}} onTab={onTab} leadCard={leadCard} /> : null}
         {tab === "mixer" ? (
           <MixerTab story={story} project={project} timeline={timeline} dataDirectory={deps.dataDirectory} onOpenShot={openShot} render={render} quality={guide?.quality} />
         ) : null}
@@ -198,6 +254,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
 
   return (
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
+      <LeadHoldProvider value={holdText}>
       <div className="content-grid storyboard-page">
         <section className="panel span-2 project-shell">
           <ProjectShellHeader
@@ -208,7 +265,6 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             onBack={onBack}
             onUndo={() => void story.undo()}
             onRedo={() => void story.redo()}
-            onTab={onTab}
             nav={{
               items,
               selected,
@@ -222,7 +278,6 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
                 <ProjectSettingsPopover
                   project={project}
                   busy={story.busy}
-                  op={story.op}
                   onRename={(name) => story.op("edit_project", { name })}
                   onOpenSettings={() => {
                     setSettingsRequest((n) => n + 1);
@@ -230,17 +285,44 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
                   }}
                   imageModels={deps.imageModels}
                   videoModels={deps.videoModels}
-                  videoFit={deps.videoFit}
                 />
               ) : null
             }
-            stagePanel={shown && project && guide ? <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab} /> : null}
+            stagePanel={
+              // One voice for the next step: the lead's while it is at work (also before its first run, while it
+              // writes or offers the shot list), else the stage's own sentence, for an owner who works by hand.
+              project && !editorProject && (before || (leadState.state !== "idle" && leadState.state !== "setup")) ? (
+                <LeadStatusLine status={leadState} before={before} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
+                  onOverview={tab === "overview"} onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")}
+                  onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} />
+              ) : shown && project && guide ? (
+                <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab}
+                  noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand, paused: shown.stage.action === "resume-batch" })} byHand={byHand} />
+              ) : null
+            }
           />
           <div className="project-shell__panel" role="tabpanel" id={`project-panel-${tab}`} aria-labelledby={selected ? navItemId(selected) : undefined}>
+            {tab === "overview" || !project ? null : <LeadHoldNote />}
             {body}
           </div>
         </section>
       </div>
+      {formatAsk ? (
+        <ConfirmDialog
+          title={t("format.ask.title", { defaultValue: "Change the film's format?" })}
+          body={t("format.ask.body", {
+            defaultValue: "{n, plural, one {# shot is already made. It is marked out of date and keeps its picture and clip until you make it again.} other {# shots are already made. They are marked out of date and keep their pictures and clips until you make them again.}}",
+            n: formatAsk.shots,
+          })}
+          confirmLabel={t("format.ask.confirm", { defaultValue: "Change it" })}
+          onConfirm={() => {
+            void story.op("edit_project", formatAsk.patch);
+            setFormatAsk(null);
+          }}
+          onCancel={() => setFormatAsk(null)}
+        />
+      ) : null}
+      </LeadHoldProvider>
     </UnsavedTextContext.Provider>
   );
 }

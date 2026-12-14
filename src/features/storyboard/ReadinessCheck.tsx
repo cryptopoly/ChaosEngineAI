@@ -89,21 +89,21 @@ export function ReadinessCheck({ project, groups, actions, videoToolsMissing = f
   const fixLabel = (fix: ReadinessFix): string => {
     switch (fix.kind) {
       case "plan":
-        return t("exportCheck.fix.plan", { defaultValue: "Open Plan" });
+        return t("exportCheck.fix.plan", { defaultValue: "Open Shots" });
       case "song":
         return t("exportCheck.fix.song", { defaultValue: "Open the song step" });
       case "cast":
         return t("exportCheck.fix.cast", { defaultValue: "Open Cast" });
       case "mixer":
-        return t("exportTab.openMixer", { defaultValue: "Open the Mixer" });
+        return t("exportTab.openMixer", { defaultValue: "Open Sound" });
       case "shot": {
         const index = fix.shotId ? project.shots.findIndex((shot) => shot.id === fix.shotId) : -1;
         return index >= 0
           ? t("exportCheck.fix.shot", { defaultValue: "Open shot {n}", n: index + 1 })
-          : t("exportTab.openStoryboard", { defaultValue: "Open in Storyboard" });
+          : t("exportTab.openStoryboard", { defaultValue: "Open in Drafts" });
       }
       default:
-        return t("exportTab.openStoryboard", { defaultValue: "Open in Storyboard" });
+        return t("exportTab.openStoryboard", { defaultValue: "Open in Drafts" });
     }
   };
 

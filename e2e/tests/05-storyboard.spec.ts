@@ -1,8 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { deflateSync } from "node:zlib";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { RUN_HOME, goToProjects, openProject, openProjectTab, seedProject } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, goToProjects, openNewProjectDialog, openProject, openProjectTab, projectsNavButton, seedProject } from "./helpers";
 
 // Projects (D-65): the one Projects entry, its list (search, templates), the project shell with its five
 // tabs, the Cast with up to four pictures, and the Storyboard, Mixer and Export tabs. Projects with takes
@@ -28,11 +29,7 @@ async function moreWays(page: Page) {
 
 async function newProjectDialog(page: Page) {
   await goToProjects(page);
-  // Earlier specs seeded projects in the shared backend, so the list is not empty here.
-  await main(page).getByRole("button", { name: "New project" }).first().click();
-  const dialog = page.getByRole("dialog", { name: "New project" });
-  await expect(dialog).toBeVisible();
-  return dialog;
+  return await openNewProjectDialog(page);
 }
 
 test("create a project in a portrait aspect ratio and add shots", async ({ page }) => {
@@ -120,6 +117,113 @@ test("new project: every resolution and frame rate is offered, and the dialog fi
   await dialog.getByRole("button", { name: "Cancel" }).click();
 });
 
+test("a portrait post: 4:5 at 1080p is 1080 × 1350, each shape says what it is for, and Export reframes to 3:4", async ({ page }) => {
+  const dialog = await newProjectDialog(page);
+  await dialog.getByRole("textbox").first().fill("Bakery Feed Post");
+  const shapes = dialog.getByRole("radiogroup", { name: "Aspect ratio" });
+  // Five shapes, named by their ratio, each with a few words on what it is for.
+  await expect(shapes.getByRole("radio")).toHaveText([
+    "16:9Widescreen", "9:16Stories and short videos", "1:1Square post", "4:5Portrait post", "3:4Portrait post, taller",
+  ]);
+  const resolution = dialog.getByRole("radiogroup", { name: "Resolution" });
+  await shapes.getByRole("radio", { name: /^3:4$/ }).click();
+  await expect(resolution.getByRole("radio", { name: /^1080p/ })).toContainText("1080 × 1440");
+  await shapes.getByRole("radio", { name: /^4:5$/ }).click();
+  await expect(shapes.getByRole("radio", { name: /^4:5$/ })).toHaveAttribute("aria-checked", "true");
+  for (const [name, size] of [["480p", "480 × 600"], ["720p", "720 × 900"], ["1080p", "1080 × 1350"], ["1440p", "1440 × 1800"], ["2160p", "2160 × 2700"]]) {
+    await expect(resolution.getByRole("radio", { name: new RegExp(`^${name}`) })).toContainText(size);
+  }
+  await resolution.getByRole("radio", { name: /^1080p/ }).click();
+  // 375 px: the longer row of shapes still fits the dialog.
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await dialog.evaluate((el) => el.scrollWidth > el.clientWidth || document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await dialog.getByRole("button", { name: "Create" }).click();
+
+  await expect(title(page, "Bakery Feed Post")).toBeVisible();
+  await expect(settingsButton(page)).toHaveAttribute("title", "4:5 · 1080p · 24 fps");
+
+  // Export: the film's own shape is chosen and its pixels are named; another shape keeps the resolution.
+  await openProjectTab(page, "Export");
+  const exportPanel = page.getByRole("region", { name: "Export" });
+  const exportShapes = exportPanel.getByRole("radiogroup", { name: "Aspect ratio" });
+  await expect(exportShapes.getByRole("radio", { name: /^4:5$/ })).toHaveAttribute("aria-checked", "true");
+  await expect(exportShapes.getByRole("radio", { name: /^4:5$/ })).toContainText("Portrait post");
+  await expect(exportPanel.getByText("1080 × 1350 px.")).toBeVisible();
+  await exportShapes.getByRole("radio", { name: /^3:4$/ }).click();
+  await expect(exportShapes.getByRole("radio", { name: /^3:4$/ })).toHaveAttribute("aria-checked", "true");
+  await expect(exportPanel.getByText("1080 × 1440 px.")).toBeVisible();
+  await expect(settingsButton(page)).toHaveAttribute("title", "3:4 · 1080p · 24 fps");
+
+  await shell(page).getByRole("button", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("article", { name: "Bakery Feed Post" })).toContainText("3:4 · 1080p · 24 fps");
+});
+
+/** A plain green PNG of this size, written by hand (no model, no ffmpeg). */
+function greenPng(width: number, height: number): Buffer {
+  const crc = (data: Buffer) => {
+    let c = ~0;
+    for (const byte of data) {
+      c ^= byte;
+      for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+    }
+    return ~c >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc(body), body.length + 4);
+    return out;
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(width, 0);
+  head.writeUInt32BE(height, 4);
+  head.set([8, 2, 0, 0, 0], 8); // 8 bits, RGB
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, Buffer.from([0x30, 0xc0, 0x60]))]);
+  const pixels = deflateSync(Buffer.concat(Array.from({ length: height }, () => row)));
+  return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", head), chunk("IDAT", pixels), chunk("IEND", Buffer.alloc(0))]);
+}
+
+test("the Editor: a picture on a model's grid fills a 3:4 preview, and Finish names the portrait post shapes", async ({ page, request }) => {
+  // 1088 x 1440 is what an image model makes for a 1080 x 1440 film; the export fills the frame with it (no bars).
+  mkdirSync(RUN_HOME, { recursive: true });
+  const picture = path.join(RUN_HOME, "e2e-post-1088x1440.png");
+  writeFileSync(picture, greenPng(1088, 1440));
+  const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+  const created = await request.post(`${API_BASE}/api/storyboard/projects`, {
+    headers, data: { name: "Portrait Post Cut", editor: true, defaults: { aspect: "3:4", resolution: "1080p" } },
+  });
+  expect(created.ok()).toBeTruthy();
+  const made = (await created.json()).project as { id: string; revision: number; defaults: { width: number; height: number } };
+  expect([made.defaults.width, made.defaults.height]).toEqual([1080, 1440]);
+  const added = await request.post(`${API_BASE}/api/storyboard/projects/${made.id}/ops`, {
+    headers, data: { revision: made.revision, op: "add_media", args: { paths: [picture] } },
+  });
+  expect(added.ok()).toBeTruthy();
+
+  await goToProjects(page);
+  await page.getByRole("button", { name: "Open Portrait Post Cut", exact: true }).click();
+  const finish = page.getByRole("region", { name: "Finish" });
+  await expect(finish).toBeVisible();
+  const shape = finish.getByRole("combobox").first();
+  await expect(shape.locator("option")).toHaveText(["Wide 16:9", "Tall 9:16 (phone)", "Square 1:1", "Portrait post 4:5", "Taller post 3:4"]);
+  await expect(shape).toHaveValue("3:4");
+  // The preview is the film's shape and the picture fills it, as the export will.
+  const stage = page.locator(".rough-cut__stage").first();
+  const still = stage.locator(".rough-cut__layer--still img");
+  await expect(still).toHaveCSS("object-fit", "cover");
+  const box = (await stage.boundingBox())!;
+  expect(Math.abs(box.width / box.height - 3 / 4)).toBeLessThan(0.01);
+  // 4:5 is further than 5 % from the picture's shape: it keeps its bars, in the preview as in the export.
+  await shape.selectOption("4:5");
+  await expect(still).toHaveCSS("object-fit", "contain");
+  await expect(settingsButton(page)).toHaveAttribute("title", "4:5 · 1080p · 24 fps");
+  const tall = (await stage.boundingBox())!;
+  expect(Math.abs(tall.width / tall.height - 4 / 5)).toBeLessThan(0.01);
+});
+
 test("new project from the Vertical social template at 1080p 9:16", async ({ page }) => {
   const dialog = await newProjectDialog(page);
   await dialog.getByRole("textbox").first().fill("Night Market Reel");
@@ -168,8 +272,11 @@ test("project defaults on Overview: pick 1080p and 50 fps", async ({ page, reque
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 720p · 24 fps");
   // Collapsed once the project has shots; the summary still says what is set.
   const overview = page.locator("#project-panel-overview");
-  await overview.getByText("Project defaults", { exact: true }).click();
-  await overview.getByRole("radio", { name: /^1080p/ }).click();
+  await overview.getByText("Film setup", { exact: true }).click();
+  // The size is chosen in one place, Film size; Film setup has the shape, the frame rate, the models and the voice.
+  await expect(overview.locator("#disclosure-story-settings").getByRole("radio", { name: /1080p/ })).toHaveCount(0);
+  await expect(overview.getByRole("radio", { name: /^(720p|1080p|4K)/ })).toHaveCount(3);
+  await overview.getByRole("radiogroup", { name: "Film size" }).getByRole("radio", { name: /^1080p/ }).click();
   await overview.getByRole("radio", { name: "50 fps" }).click();
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 1080p · 50 fps");
   // The voice is a picker over the real voice list, not a blank text box.
@@ -184,8 +291,8 @@ test("a project with no cast: add a shot and nothing asks for a character", asyn
   await dialog.getByRole("textbox").first().fill("Busy Street");
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(title(page, "Busy Street")).toBeVisible();
-  // The cast is optional: the rail skips its Look stage and leads with the shots, and Overview says "no cast".
-  await expect(stage(page, "Look")).toHaveAccessibleName("Look Skipped");
+  // The cast is optional: the rail skips its Cast stage and leads with the shots, and Overview says "no cast".
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast Optional");
   await expect(rail(page).getByRole("button", { name: "Plan the shots" })).toBeVisible();
   await expect(rail(page).getByRole("button", { name: "Open Cast" })).toHaveCount(0);
   await openProjectTab(page, "Storyboard");
@@ -376,11 +483,12 @@ test("tabs: arrow keys move along the navigation row and the project reopens on 
   const project = await seedProject(request, { name: "Keys Film", shots: 1 });
   await openProject(page, project.name, "Overview");
   const tabs = page.getByRole("tablist", { name: "Project" });
-  // One row (D0178): Overview, the stages (no song: Song and Lip sync hidden), then Cast. The Board sits behind More
-  // until it has cards (audit change 12, 8e7215c9).
-  await expect(tabs.getByRole("tab")).toHaveText([/^Overview/, /Look/, /Shots/, /Drafts/, /Final/, /Sound/, /Check/, /Export/, /^Cast/]);
-  await expect(shell(page).getByRole("button", { name: "More", exact: true })).toBeVisible();
+  // One row (D0178, D0230): Overview, the Board, the stages (no song: Song and Lip sync hidden), then the Editor.
+  // There is no More menu and no second Cast item.
+  await expect(tabs.getByRole("tab")).toHaveText([/^Overview/, /^Board/, /Cast/, /Shots/, /Drafts/, /Final/, /Sound/, /Check/, /Export/, /^Editor/]);
+  await expect(shell(page).getByRole("button", { name: "More", exact: true })).toHaveCount(0);
   await tabs.getByRole("tab", { name: "Overview" }).focus();
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   // Shots opens Plan.
@@ -388,13 +496,13 @@ test("tabs: arrow keys move along the navigation row and the project reopens on 
   await expect(stage(page, "Shots")).toBeFocused();
   await expect(page.locator("#project-panel-plan")).toBeVisible();
   await page.keyboard.press("End");
-  await expect(tabs.getByRole("tab", { name: /^Cast/ })).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.getByRole("tab", { name: /^Editor/ })).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowLeft");
   await expect(stage(page, "Export")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#project-panel-export")).toBeVisible();
   // Leave and come back through the sidebar: the project is still open, on Export.
   await page.getByRole("navigation", { name: "Primary" }).locator(".nav-button", { hasText: /^Dashboard/ }).click();
-  await page.getByRole("navigation", { name: "Primary" }).locator(".nav-button", { hasText: /^Projects/ }).click();
+  await projectsNavButton(page.getByRole("navigation", { name: "Primary" })).click();
   await expect(title(page, project.name)).toBeVisible();
   await expect(page.locator("#project-panel-export")).toBeVisible();
   await expect(rail(page).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Check|Export) /);
@@ -483,18 +591,53 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   await expect(films.getByRole("button")).toHaveCount(1);
 });
 
+test("Export: when the film is written, the stage line stops saying to export it", async ({ page, request }) => {
+  // The example project: its shots have clips, so Export is allowed.
+  const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+  const made = await request.post(`${API_BASE}/api/storyboard/sample`, { headers, data: { name: "Stage After Export" } });
+  expect(made.ok(), `sample -> ${made.status()}`).toBeTruthy();
+  const project = (await made.json()).project as { id: string; name: string };
+  // The render is stood in for: it runs, and its next reading is done. The film's file on disk is what marks the
+  // Export stage done, so the project's stage is given as done from the moment the stand-in finishes.
+  let job: Record<string, unknown> | null = null;
+  await page.route(`**/api/storyboard/projects/${project.id}/render`, async (route) => {
+    if (route.request().method() === "POST") job = { renderId: "r-stage", projectId: project.id, preview: false, state: "running", progress: 0.2, message: "shots" };
+    else if (job) job = { ...job, state: "done", progress: 1, file: "exports/stage-after-export.mp4" };
+    await route.fulfill({ json: { render: job, hasPreview: false } });
+  });
+  await page.route(`**/api/storyboard/projects/${project.id}`, async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const response = await route.fetch();
+    const body = await response.json();
+    if (job?.state === "done") {
+      const stage = (body.guide.stages.stages as Array<{ id: string; status: string; message: string }>).find((item) => item.id === "export");
+      if (stage) Object.assign(stage, { status: "done", message: "The film is exported." });
+    }
+    await route.fulfill({ response, json: body });
+  });
+  await openProject(page, project.name, "Export");
+  const line = page.locator(".stage-rail__panel");
+  await expect(line).toContainText("Export the film.");
+  await page.getByRole("region", { name: "Export" }).getByRole("button", { name: "Export MP4" }).click();
+  // Without leaving the tab: the project is read again when the export ends.
+  await expect(line).toContainText("The film is exported.");
+});
+
 test("first-run walk: the guide ticks as the work happens, without ever needing a character", async ({ page, request }) => {
   // A project with two shots, the first with an imported still (as a gallery send would make it).
   const project = await seedProject(request, { name: "Walk Film", shots: 2, takes: 1 });
   await openProject(page, project.name, "Overview");
   // The stage rail (Overview's checklist before 25 November): the seeded shots have no prompt yet, so Shots needs a
-  // look and opens the Storyboard; the optional cast (Look) is skipped and the drafts are under way.
+  // look and opens the Storyboard; the optional Cast stage is skipped and the drafts are under way.
   await expect(stage(page, "Shots")).toHaveAccessibleName("Shots Needs a look");
   await expect(rail(page)).toContainText("2 shots have no prompt.");
-  await expect(stage(page, "Look")).toHaveAccessibleName("Look Skipped");
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast Optional");
   await expect(stage(page, "Drafts")).not.toHaveAccessibleName(/Done$/);
   await expect(page.getByText(/^2 shots · 0 with a clip · 1 still only/)).toBeVisible();
-  await rail(page).getByRole("button", { name: "Open the Storyboard" }).click();
+  // Until the lead starts, Overview's one bright button is "Start the lead": the stage line has no button there.
+  // "Work by hand instead" goes to Drafts, where a shot is added by hand.
+  await expect(rail(page).locator(".stage-rail__button")).toHaveCount(0);
+  await page.locator(".lead-panel").getByRole("button", { name: "Work by hand instead" }).click();
   await expect(page.locator("#project-panel-storyboard")).toBeVisible();
   await expect(rail(page).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Drafts|Final) /);
 
@@ -510,5 +653,5 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await expect(page.getByRole("tab", { name: /^Cast/ })).toContainText("1");
   await openProjectTab(page, "Cast");
   await expect(page.locator(".cast-card").getByRole("button", { name: /^Remove picture/ })).toHaveCount(1);
-  await expect(stage(page, "Look")).toHaveAccessibleName("Look Done");
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast 1 Done");
 });

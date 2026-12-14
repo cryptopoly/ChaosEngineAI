@@ -8,7 +8,6 @@ import { goTo, openChatSettings, openTab } from "./helpers";
 // 1. First run (nothing loaded, no thread): no green "Ready" badge; the model picker says no model is downloaded
 //    instead of "No models match your search"; the Models header says "0 GB on disk", not "Unknown on disk".
 // 2. A long unbroken word in a reply wraps inside its bubble.
-// 3. The Keep going panel opens inside the window and does not scroll the thread sideways.
 
 const LONG = "an_unbroken_word_".repeat(14);
 const LOADED = {
@@ -80,28 +79,3 @@ test("a long unbroken word wraps inside the reply", async ({ page }) => {
   });
   expect(overflow).toBeLessThanOrEqual(1);
 });
-
-for (const width of [1280, 1100]) {
-  test(`the Keep going panel opens inside a ${width} px window`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await mockLoaded(page);
-    await goTo(page, "Chat", "Chat");
-    await openChatSettings(page);
-    await page.getByRole("switch", { name: "Studio" }).click();
-    await page.locator(".composer .keep-going__toggle").click();
-    const panel = page.locator(".keep-going-panel");
-    await expect(panel).toBeVisible();
-    const box = (await panel.boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
-    const scrolled = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>("main, main *")].filter((el) => el.scrollLeft > 0).length);
-    expect(scrolled).toBe(0);
-    // Escape closes the panel, gives focus back to its button and leaves Settings open.
-    await page.keyboard.press("Escape");
-    await expect(panel).toBeHidden();
-    await expect(page.locator(".composer .keep-going__toggle")).toBeFocused();
-    // Leave the remembered Studio switch as the other specs expect it.
-    await page.getByRole("switch", { name: "Studio ON" }).click();
-  });
-}

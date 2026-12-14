@@ -282,7 +282,8 @@ class JobStore:
         if job.kind == "voice":
             return _cancel_voice(job)
         tracker = _TRACKERS.get(job.kind)
-        return bool(tracker and tracker.request_cancel())
+        held = HEAVY_JOBS.ask_stop(job.ticket)  # a render held before its model starts (chat_room) reads this
+        return bool(tracker and tracker.request_cancel()) or (held and _held_for_chat())
 
     # -- queue view (system_status) ---------------------------------------
 
@@ -319,6 +320,14 @@ class JobStore:
             "estimateNote": "Times are estimated from the model catalogue for this machine; the first run of a model "
             "is slower (loading). A missing time means no estimate exists.",
         }
+
+
+def _held_for_chat() -> bool:
+    """A render is waiting for the chat reply to end before its model loads; its Cancel is the ticket's flag."""
+    import sys
+
+    module = sys.modules.get("backend_service.helpers.chat_room")
+    return bool(module and any(room.phase == "waiting" for room in module.ROOMS))
 
 
 def _cancel_voice(job: Job) -> bool:

@@ -1489,6 +1489,45 @@
     "endLabel": "End image (optional)",
     "endHint": "The clip ends on this image. Use it alone and the prompt moves toward this image."
   },
+  "advice": {
+    "betterTight": "Better, but tight here: {model}.",
+    "wordsOnly": "Words only: cannot use your pictures",
+    "takesLook": "Takes pictures: keeps a character's look (up to {max})",
+    "takesRedraw": "Takes one picture and redraws it: does not carry a character into a new scene",
+    "startsFromPicture": "Starts from a picture",
+    "startsAndEnds": "Starts from a picture, and can end on one",
+    "recommended": "Recommended",
+    "faster": "Faster",
+    "recommendedOption": "{name} (recommended)",
+    "fasterOption": "{name} (faster)",
+    "tight": "A tight fit on this computer: close other apps first.",
+    "licenceNo": "{licence}: no commercial use.",
+    "licenceLimited": "{licence}: limits commercial use.",
+    "notInstalled": "{model}, not installed. {reason}",
+    "get": "Get {model}",
+    "getSized": "Get {model} ({size})",
+    "switchTo": "Switch to {model}",
+    "removePictures": "Remove the pictures",
+    "wordsOnlyTitle": "{model} cannot use your pictures",
+    "castTitle": "{model} cannot keep your cast's look",
+    "wordsOnlyPicture": "It works from words only, so the picture you added is left out.",
+    "wordsOnlyStart": "It makes clips from words only, so your start picture is left out.",
+    "wordsOnlyShot": "It makes clips from words only, so a shot's clip cannot start from its picture.",
+    "installedOther": "{model}. {reason}",
+    "wordsOnlyFilm": "It makes pictures from words only, so the characters may look different in each shot.",
+    "filmTitle": "{model} cannot keep a character's look",
+    "shotTitle": "{model} cannot start a clip from a picture",
+    "wordsOnlyCast": "It works from words only, so your cast's pictures are left out and each character is only described in words.",
+    "recommendedIs": "Recommended: {model}. {reason}",
+    "noneRuns": "No model that can use pictures fits this computer.",
+    "automaticClips": "Automatic uses the best installed model that starts a clip from its picture.",
+    "automaticPictures": "Automatic uses the best installed model that keeps a character's look, or the quickest one when none is installed.",
+    "forPictures": "To use your pictures, choose {model}.",
+    "gated": "Accept its terms on Hugging Face before the download.",
+    "extraLeftOut": "{max, plural, one {Only the first picture is used: this model takes one.} other {Only the first # pictures are used: this model takes no more.}}",
+    "endLeftOut": "{model} cannot end a clip on a picture, so your end picture is left out.",
+    "removeEndPicture": "Remove the end picture"
+  },
   "sizePresets": {
     "aspect": "Aspect ratio",
     "size": "Size",
@@ -1496,6 +1535,13 @@
     "overLimit": "Above this model's size limit.",
     "underLimit": "Below this model's smallest size ({min} px).",
     "current": "Current size: {width} x {height} ({megapixels} MP)"
+  },
+  "shapeUse": {
+    "wide": "Widescreen",
+    "stories": "Stories and short videos",
+    "post": "Portrait post",
+    "postTaller": "Portrait post, taller",
+    "square": "Square post"
   },
   "estimate": {
     "time": "About {time}",
@@ -1511,6 +1557,7 @@
     "queueRunning": "{what} is running, about {time} left. Yours starts after it.",
     "queuePosition": "Waiting for another job to finish (position {position})",
     "dangerAck": "Run anyway. I accept that the backend may crash.",
+    "chatUnloads": "The chat model is unloaded while this renders and loaded again afterwards.",
     "duration": {
       "seconds": "{n} s",
       "minutes": "{n} min",
@@ -1805,6 +1852,7 @@
       "noVoice": "none",
       "modelTimed": "{name} · about {time} per still",
       "automaticFast": "Automatic: fastest ({name})",
+      "automaticLook": "Automatic: keeps a character's look ({name})",
       "automaticQuality": "Automatic: best quality ({name})",
       "stillTime": "{name}: about {time} per still at {width} x {height}",
       "finalImageModel": "Final pass image model",
@@ -1986,7 +2034,7 @@
     },
     "preview": {
       "emptyHint": "Add a shot to play the film.",
-      "buttonHint": "Play the active takes in order with the Mixer's sound, without rendering anything.",
+      "buttonHint": "Play the active takes in order with the film's sound, without rendering anything.",
       "button": "Play film",
       "shotTitled": "Shot {n} · {title}",
       "shot": "Shot {n}",
@@ -2017,7 +2065,7 @@
     },
     "captions": {
       "toggle": "Show captions (C)",
-      "none": "No captions yet. Make them from the voice lane in the Mixer.",
+      "none": "No captions yet. Make them from the voice lane on the Sound tab.",
       "short": "CC"
     },
     "compare": {
@@ -2109,25 +2157,6 @@
         "label": "Shots",
         "value": "{n} shots"
       },
-      "direct": {
-        "add": "New shot after shot {n}: {title}",
-        "addFirst": "New first shot: {title}",
-        "apply": "{n, plural, one {Apply the change} other {Apply # changes}}",
-        "ask": "Direction for the whole film",
-        "changesLabel": "Proposed changes",
-        "changesTitle": "{n, plural, one {# change proposed} other {# changes proposed}}",
-        "clear": "Clear",
-        "dismiss": "Dismiss",
-        "edit": "{shot}: new {fields}",
-        "empty": "Try \"make it feel like early morning\", \"end on the shop sign\" or \"cut it to 30 seconds\".",
-        "log": "Direction chat",
-        "placeholder": "Tell the model what to change across the film",
-        "remove": "Remove {shot}",
-        "shotTitled": "Shot {n} ({title})",
-        "subtitle": "Talk about the whole film. The model can change several shots at once; you apply them in one step.",
-        "thinking": "Thinking… {n} s",
-        "title": "Direction"
-      },
       "field": {
         "motion": "Movement",
         "motionOf": "Movement prompt of shot {n}",
@@ -2160,7 +2189,8 @@
         "noneTitle": "No chat model is loaded.",
         "pickLabel": "Chat model to load",
         "using": "Planning with {name}",
-        "vision": "· reads your pictures"
+        "vision": "· reads your pictures",
+        "leadHas": "The lead has the chat model. It is free again when the lead is done."
       },
       "motion": "Movement",
       "pictures": {
@@ -2211,9 +2241,9 @@
       "seconds": "{n} s",
       "send": "Send",
       "shots": {
-        "empty": "No shots yet. Write a brief and propose shots, or add them one by one in Storyboard.",
+        "empty": "No shots yet. Write a brief and propose shots, or add them one by one on the Drafts tab.",
         "title": "Shots",
-        "toBoard": "Make them in Storyboard"
+        "toBoard": "Make them on Drafts"
       },
       "tab": "Plan",
       "suggest": {
@@ -2224,7 +2254,10 @@
         "shotsRange": "{low} to {high} shots",
         "title": "A rule of thumb from the length: shots of 4 to 5 s. The model may choose differently.",
         "useLength": "Use {length}",
-        "overCap": "Propose writes at most {max} shots; add the rest on the Storyboard tab."
+        "overCap": "Propose writes at most {max} shots; add the rest on the Drafts tab."
+      },
+      "direct": {
+        "shotTitled": "Shot {n} ({title})"
       }
     },
     "style": {
@@ -2257,7 +2290,7 @@
       "modeWordsChosen": "The style goes into each prompt as words, as set in Cast.",
       "noLogo": "None",
       "noPalette": "Add a picture to read its colours.",
-      "none": "No style yet. Add one, or drop style pictures on the Plan tab.",
+      "none": "No style yet. Add one, or drop style pictures on the Shots tab.",
       "paletteLabel": "Colours read from the pictures",
       "pictureAlt": "{name}, picture {n}",
       "position": {
@@ -2332,9 +2365,9 @@
       "kindCharacter": "Character",
       "kindPlace": "Place",
       "kindStyle": "Style",
-      "lockedShot": "This shot is locked. Unlock it on the Storyboard tab to rework it.",
+      "lockedShot": "This shot is locked. Unlock it on the Drafts tab to rework it.",
       "noPrompt": "No picture prompt yet.",
-      "noSong": "Attach a song on the Plan tab to see its sections along the bottom.",
+      "noSong": "Attach a song on the Shots tab to see its sections along the bottom.",
       "openCast": "Edit in Cast",
       "orderAll": "Order all shots",
       "orderThese": "Order these {n}",
@@ -2395,8 +2428,8 @@
       "sectionName": "Section {label}, {from} to {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# section} other {# sections}}",
       "timeLyrics": "Time the lyrics",
-      "timedSections": "Timed from the sections. The lines are captions on the song's clip in the Mixer; Undo takes them off.",
-      "timedSpeech": "Timed by ear. The lines are captions on the song's clip in the Mixer; Undo takes them off.",
+      "timedSections": "Timed from the sections. The lines are captions on the song's clip on the Sound tab; Undo takes them off.",
+      "timedSpeech": "Timed by ear. The lines are captions on the song's clip on the Sound tab; Undo takes them off.",
       "timing": "Timing",
       "timingAuto": "Automatic",
       "timingSections": "From the sections",
@@ -2547,7 +2580,15 @@
       "metaFormat": "{shots, plural, one {# shot} other {# shots}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 shots · {format}",
       "variantOf": "Variant of {name}",
-      "variant": "Variant"
+      "variant": "Variant",
+      "status": {
+        "exported": "Exported",
+        "byHand": "By hand",
+        "working": "Lead working",
+        "needsYou": "Needs you",
+        "paused": "Lead paused",
+        "ready": "Ready to start"
+      }
     },
     "deleteBody": "{name} and every take, still and sound in its folder will be deleted. This cannot be undone.",
     "deleteFailed": "The project could not be deleted.",
@@ -2693,13 +2734,14 @@
       "upscaleSame": "The film is already this size or larger, so nothing is upscaled.",
       "more": "More",
       "whyBusy": "A render is running. Export starts once it ends or you cancel it.",
-      "whyEmpty": "Nothing to export yet: no shot has a clip. Make clips on the Storyboard tab.",
+      "whyEmpty": "Nothing to export yet: no shot has a clip. Make clips on the Drafts tab.",
       "methodSharp": "Sharper (AI, needs the Upscale add-on)",
       "methodStandard": "Standard stretch",
       "method": "How to scale up",
       "methodNeedsAddon": "The Upscale add-on is not installed, so the export will not start with this choice. Install it, or pick Standard stretch.",
       "methodOpenUpscale": "Open the Upscale tab",
-      "anyway": "Export anyway"
+      "anyway": "Export anyway",
+      "whyLead": "Export is off until the lead is done."
     },
     "importAudio": "Import audio",
     "importAudioPath": "Path of the audio file",
@@ -2763,9 +2805,9 @@
       "zoomOut": "Zoom out",
       "loadingCut": "Loading the takes to play the film…"
     },
-    "emptyShots": "Nothing to mix yet. Make shots on the Storyboard tab first.",
-    "openInStoryboard": "Open in Storyboard",
-    "openStoryboard": "Open Storyboard",
+    "emptyShots": "Nothing to mix yet. Make shots on the Drafts tab first.",
+    "openInStoryboard": "Open in Drafts",
+    "openStoryboard": "Open Drafts",
     "source": {
       "label": "What Play plays",
       "cut": "Rough cut",
@@ -3017,7 +3059,7 @@
   "exportTab": {
     "bundleBody": "One .chaosfilm file with the shots, takes, cast pictures and sound, to back up the project or open it on another computer.",
     "bundleTitle": "Project bundle",
-    "openStoryboard": "Open in Storyboard",
+    "openStoryboard": "Open in Drafts",
     "line": {
       "cloned": "A cloned voice is used, so the AI tag is always written.",
       "noCaptions": "No captions.",
@@ -3032,7 +3074,7 @@
       "loudnessOff": "The sound is left as mixed (no loudness target).",
       "upscale": "It is scaled up to {size} at the end: more pixels, not more detail."
     },
-    "openMixer": "Open the Mixer",
+    "openMixer": "Open Sound",
     "extrasTitle": "Captions and extras",
     "extrasAiOn": "AI tag",
     "extrasAiOff": "No AI tag",
@@ -3044,7 +3086,7 @@
   "overview": {
     "cast": "{n, plural, =0 {no cast} one {# in the cast} other {# in the cast}}",
     "noSound": "no sound yet",
-    "defaultsTitle": "Project defaults",
+    "defaultsTitle": "Film setup",
     "sheet": "Shots",
     "sound": "{n, plural, one {# sound clip} other {# sound clips}}",
     "staleBadge": "Stale",
@@ -3058,7 +3100,9 @@
       "partly": "Batch finished, {failed} of {n} shots failed · {when}",
       "preview": "Preview rendered in this session",
       "title": "Recent activity"
-    }
+    },
+    "goToShotLabel": "Go to shot {n}",
+    "goToShot": "Go to shot"
   },
   "picker": {
     "adding": "Adding the picture…",
@@ -3114,11 +3158,9 @@
       "editor": "Editor"
     },
     "tabsLabel": "Project",
-    "more": "More",
-    "boardHint": "Lay the shots and the cast out freely",
     "settings": {
-      "models": "Image model {imageModel} · video model {videoModel} · voice {voice}",
-      "openAll": "Change models and voice"
+      "models": "{format} · image model {imageModel} · video model {videoModel} · voice {voice}",
+      "openAll": "Change size, shape, models and voice"
     }
   },
   "templates": {
@@ -3206,7 +3248,9 @@
     "musicVideoMeta": "Starts with the song",
     "musicVideoNote": "Opens on the Song stage: add the song, then cut it into shots. Format {aspect}, {resolution}, {fps} fps; change it below.",
     "editorMeta": "Your videos, pictures and music",
-    "editorNote": "Opens on the Editor: add your own videos, pictures and music, trim them and export an MP4. Nothing is generated. Format {aspect}, {resolution}, {fps} fps; change it below."
+    "editorNote": "Opens on the Editor: add your own videos, pictures and music, trim them and export an MP4. Nothing is generated. Format {aspect}, {resolution}, {fps} fps; change it below.",
+    "musicVideo": "Music video",
+    "editor": "Edit my own files"
   },
   "voicePicker": {
     "automatic": "No voice (automatic)",
@@ -3422,7 +3466,6 @@
   "guide": {
     "stage": {
       "song": "Song",
-      "look": "Look",
       "shots": "Shots",
       "drafts": "Drafts",
       "final": "Final",
@@ -3436,7 +3479,7 @@
       "current": "Now",
       "attention": "Needs a look",
       "progress": "Under way",
-      "skipped": "Skipped",
+      "skipped": "Optional",
       "todo": "To do"
     },
     "action": {
@@ -3444,7 +3487,7 @@
       "openCast": "Open Cast",
       "cutPlan": "Cut the song into shots",
       "planShots": "Plan the shots",
-      "openStoryboard": "Open the Storyboard",
+      "openStoryboard": "Open Drafts",
       "watchBatch": "Watch the progress",
       "resumeBatch": "Resume",
       "retryFailed": "Try them again",
@@ -3457,11 +3500,15 @@
       "assignVocals": "Give each shot its vocal",
       "makeLipsync": "Make the lip-sync clips",
       "openCoverage": "See which shots sing",
-      "openMixer": "Open the Mixer",
+      "openMixer": "Open Sound",
       "openCheck": "Check before export",
-      "export": "Open Export"
+      "export": "Open Export",
+      "noShots": "There are no shots to make yet."
     },
-    "label": "Stages of the film"
+    "label": "Stages of the film",
+    "byHand": {
+      "addShot": "Add your first shot."
+    }
   },
   "exportCheck": {
     "line": {
@@ -3474,7 +3521,7 @@
     "stopsVideoTools": "The video tools are not installed yet: install them below, then the export can run.",
     "worthFixingNone": "Nothing to fix.",
     "fix": {
-      "plan": "Open Plan",
+      "plan": "Open Shots",
       "song": "Open the song step",
       "cast": "Open Cast",
       "shot": "Open shot {n}"
@@ -3532,11 +3579,13 @@
       "loop": "Repeat to fill the film",
       "remove": "Remove {name}"
     },
-    "moreSound": "More sound controls in the Mixer",
+    "moreSound": "More sound controls on the Sound tab",
     "finish": {
       "wide": "Wide 16:9",
       "tall": "Tall 9:16 (phone)",
       "square": "Square 1:1",
+      "post": "Portrait post 4:5",
+      "postTaller": "Taller post 3:4",
       "label": "Finish",
       "shape": "Shape",
       "export": "Export MP4",
@@ -3574,5 +3623,243 @@
     "cancelledBody": "You cancelled this upscale. No image was saved.",
     "cancel": "Cancel upscale",
     "madeFrom": "{scale}x of {width} x {height}"
+  },
+  "viewer": {
+    "open": "Open large",
+    "openShot": "Open shot {n} large",
+    "openPicture": "Open picture {n} large",
+    "previous": "Previous",
+    "next": "Next",
+    "place": "{n} of {count}"
+  },
+  "startFilm": {
+    "title": "What film do you want to make?",
+    "placeholder": "A one-minute trailer for a puppet fantasy film. One lead character who looks the same in every shot. A tense score. The title at the end. 1080p.",
+    "hint": "The project lead (a chat model on this computer) plans it with you. Nothing renders until you approve.",
+    "noChatModel": "No chat model is installed yet. You can still start: the next screen shows what to download.",
+    "start": "Start",
+    "failed": "The project could not be started.",
+    "byHand": "Or start by hand:",
+    "blank": "Blank or template",
+    "musicVideo": "Music video",
+    "betaNote": "Beta: the project lead is new. It can get stuck; your film is always saved and every tab works by hand.",
+    "read": {
+      "noLength": "no length said",
+      "minutes": "about {n} min",
+      "seconds": "about {n} s",
+      "label": "Read from your words:",
+      "name": "named {name}"
+    },
+    "why": {
+      "offline": "Start is off until the app's engine answers.",
+      "short": "Write a few more words to start."
+    }
+  },
+  "lead": {
+    "backToFilm": "Back to {film}",
+    "card": {
+      "idle": "The lead is idle.",
+      "open": "Open the conversation",
+      "ask": "Ask the lead",
+      "startFirst": "Start the lead on Overview first",
+      "restingKept": "The lead reads this when its render is done"
+    },
+    "title": "Project lead",
+    "reply": {
+      "send": "Send to the lead",
+      "label": "Message to the lead",
+      "resting": "The lead is resting while this renders. It reads your message when it is back.",
+      "answer": "Answer the lead…",
+      "change": "Ask for a change…",
+      "placeholder": "Tell the lead what to do or change…",
+      "pauses": "A message pauses the lead after this step. Carry on hands the film back.",
+      "sendShort": "Send"
+    },
+    "thread": {
+      "needsYou": "The lead needs you",
+      "steps": "{n, plural, one {# step} other {# steps}} · Details",
+      "you": "You"
+    },
+    "shots": {
+      "writing": "Writing the shots… {seconds} s",
+      "intro": "Here is a shot list for your brief. The lead works from these shots.",
+      "without": "Start without a shot list"
+    },
+    "idle": "The lead is idle. Start it whenever you like; it picks up from the film as it is.",
+    "notes": {
+      "title": "Notes",
+      "noMusic": "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music, then ask the lead to add music.",
+      "castWords": "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
+      "tries": "Shot {shot} took {tries} tries.",
+      "failed": "{n, plural, one {Shot {list} failed} other {Shots {list} failed}} and still {n, plural, one {needs} other {need}} a look."
+    },
+    "paused": {
+      "restart": "The app closed while the lead was working. Everything made so far is saved.",
+      "fresh": "Start a fresh lead thread",
+      "hoursLabel": "Hours",
+      "keepsAuto": "It keeps going by itself, for up to {hours, plural, one {# hour} other {# hours}}. Change is at the top.",
+      "keepsManual": "It asks you first, as before. Change is at the top."
+    },
+    "ready": {
+      "contextShort": "This chat model can keep only a short conversation in mind. A long film may need the lead to start afresh part way.",
+      "lead": {
+        "ok": "Project lead: {model}. It can use tools.",
+        "anyway": "Project lead: {model}. It is not known to use tools, so it may not get far.",
+        "noTools": "{model} is not known to use tools. The lead needs a chat model that can.",
+        "notLoaded": "No chat model is loaded. The lead is a chat model that works on this computer.",
+        "none": "No chat model is installed. The lead is a chat model that works on this computer."
+      },
+      "pictures": {
+        "keeps": "Pictures: {model}. It keeps a character's look from a cast picture.",
+        "words": "Pictures: {model}. It cannot use a cast picture, so a character is described in words and may look different from shot to shot.",
+        "missing": "No image model is installed. The film needs one for its pictures.",
+        "gone": "The film's image model ({model}) is not installed."
+      },
+      "clips": {
+        "ok": "Clips: {model} at {size}.",
+        "tight": "Clips: {model} at {size} is tight on this computer. It will be slow.",
+        "wontfit": "{model} cannot make {size} clips on this computer.",
+        "missing": "No video model is installed. The film needs one for its clips.",
+        "gone": "The film's video model ({model}) is not installed.",
+        "words": "Clips: {model} makes clips from words only, so a clip cannot start from its shot's picture."
+      },
+      "music": {
+        "ok": "Music: {model}.",
+        "missing": "No music model is ready on this computer, so the film will have no music."
+      },
+      "rest": "The lead rests while a render runs, so the render gets the memory.",
+      "fix": {
+        "loading": "Loading…",
+        "load": "Load {model}",
+        "chatModels": "Open Chat Models",
+        "anyway": "Try it anyway",
+        "imageModels": "Open Image Models",
+        "useSize": "Use {size} (fits)",
+        "keepSize": "Keep {size} anyway",
+        "musicModels": "Open Music Models",
+        "videoModels": "Open Video Models",
+        "lookLabel": "Pick a model that keeps a look"
+      },
+      "level": {
+        "stop": "Needs fixing:",
+        "warn": "Note:"
+      }
+    },
+    "setup": {
+      "brief": "Your brief",
+      "noBrief": "Without a brief the lead goes on from the film as it is: it makes what is missing.",
+      "size": "Film size",
+      "sizeNote": "Fits, Tight and Will not fit say what this computer can make with the film's clips model. Shape, frame rate and models are in Film setup.",
+      "before": "Before we start",
+      "checking": "Checking the models…",
+      "fixFirst": "Start is off until the lines marked above are fixed.",
+      "again": "Start the lead again",
+      "start": "Start the lead",
+      "byHand": "Work by hand instead",
+      "checkingFirst": "Start is off while the models are checked.",
+      "tell": "Tell the lead what this film is",
+      "briefPlaceholder": "What happens, who is in it, how it should look and sound, how long.",
+      "saveBrief": "Save the brief",
+      "cancelBrief": "Cancel",
+      "editBrief": "Edit the brief"
+    },
+    "status": {
+      "setup": "Waiting for you to check the setup.",
+      "approval": "{n, plural, one {Needs your OK to make # thing.} other {Needs your OK to make # things.}}",
+      "renderingEta": "Making {what} · about {minutes} min left.",
+      "rendering": "Making {what}.",
+      "renderingPlain": "A render is running.",
+      "resting": "The lead is resting.",
+      "thinking": "Working out the next step…",
+      "question": "Has a question for you.",
+      "finished": "The film is finished.",
+      "review": "Review",
+      "answer": "Answer",
+      "carryOn": "Carry on",
+      "export": "Export",
+      "carrying": "Keeps going by itself · {hours} h {minutes} min left.",
+      "stop": "Stop",
+      "writing": "Writing the shots…",
+      "shots": "Has a shot list for you to check."
+    },
+    "name": "Lead",
+    "pause": {
+      "short": {
+        "other": "Paused.",
+        "size": "Paused: {size} does not fit.",
+        "reload": "Paused: the chat model did not load again.",
+        "full": "Paused: the conversation is full.",
+        "stopped": "Paused: you stopped it.",
+        "message": "Paused to read your message.",
+        "restart": "Paused: the app was closed.",
+        "time": "Paused: the time you allowed ran out.",
+        "declined": "Paused: you declined the plan.",
+        "unanswered": "Paused: a plan was not answered.",
+        "long": "Paused: it has worked for a long while.",
+        "stuck": "Paused: the lead is stuck.",
+        "owner": "Paused: it needs your decision.",
+        "stalled": "Paused: a render stopped moving.",
+        "failed": "Paused: the chat model failed.",
+        "reloaded": "Paused: the chat model is loaded again."
+      },
+      "fix": {
+        "useSize": "Use {size}",
+        "reload": "Load the model again"
+      },
+      "details": "Details",
+      "full": {
+        "size": "{model} cannot make {size} clips on this computer, so the lead stopped.",
+        "sizePlain": "{size} clips do not fit on this computer, so the lead stopped.",
+        "reload": "The chat model could not be loaded again after the render. Everything made so far is saved.",
+        "reloaded": "The chat model is loaded again. The lead can carry on.",
+        "full": "This conversation is full. The film is saved, and a fresh thread goes on from it.",
+        "stopped": "You stopped the lead. Everything made so far is saved.",
+        "message": "The lead paused to read your message.",
+        "time": "The time you allowed has run out.",
+        "declined": "You declined the plan. Tell the lead what to change, or carry on.",
+        "unanswered": "A plan waited for your answer, so nothing was made.",
+        "long": "The lead has worked for a long while without finishing. Look at the film, then carry on.",
+        "stuck": "The lead is stuck: it kept trying the same thing and nothing changed. Tell it what to do differently, or carry on.",
+        "owner": "The lead wanted to change the film's size or models. Those are yours: change them in Film setup, or tell the lead to go on as it is.",
+        "stalled": "A render made no progress for {minutes} minutes, so the lead stopped.",
+        "failed": "The chat model failed to answer. Everything made so far is saved.",
+        "other": "The lead paused. Everything made so far is saved."
+      }
+    },
+    "hold": {
+      "making": "The lead is making {what}.",
+      "rendering": "The lead has a render running.",
+      "waiting": "The lead is waiting for your OK on Overview.",
+      "working": "The lead is working.",
+      "note": "While the lead works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
+    },
+    "work": {
+      "chooseFirst": "Choose how the lead should work.",
+      "title": "How should the lead work?",
+      "auto": {
+        "name": "Keep going by itself",
+        "text": "It makes the film without asking before each step, for up to {hours, plural, one {# hour} other {# hours}}. You can stop it at any time."
+      },
+      "suggested": "Suggested on this computer",
+      "suggestedWhy": "The chat model is unloaded for each render and loaded again after it, so waiting for your OK each time adds up.",
+      "manual": {
+        "name": "Ask me first",
+        "text": "It shows you each step and waits for your OK before anything renders."
+      },
+      "line": {
+        "autoLeft": "Keeps going by itself, {h, plural, =0 {} other {# h }}{m, plural, =0 {} other {# min }}left",
+        "auto": "Keeps going by itself",
+        "manual": "Asks you first"
+      },
+      "change": "Change",
+      "use": "Use this"
+    }
+  },
+  "format": {
+    "ask": {
+      "title": "Change the film's format?",
+      "body": "{n, plural, one {# shot is already made. It is marked out of date and keeps its picture and clip until you make it again.} other {# shots are already made. They are marked out of date and keep their pictures and clips until you make them again.}}",
+      "confirm": "Change it"
+    }
   }
 }

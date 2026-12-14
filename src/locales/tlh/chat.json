@@ -78,8 +78,7 @@
     "code": "ngoq yIchel",
     "removeAttachment": "nav yIteq",
     "imageTooLarge": "10MB rav mIllogh",
-    "unsupported": null,
-    "imageOrSong": null
+    "unsupported": null
   },
   "modelPicker": {
     "label": "yab",
@@ -473,12 +472,6 @@
     "dismiss": "yISo'"
   },
   "studioChat": {
-    "switch": {
-      "label": "Studio",
-      "on": "Studio chu'lu'",
-      "onTooltip": "Studio jan chu'lu'ta': mIllogh, mIllogh vIH, QIch, QoQ je nablaH yab. nab Dalajpa' pagh chenmoHlu'.",
-      "offTooltip": "yabvamvaD Studio jan tInob (mIllogh, mIllogh vIH, QIch, QoQ, lut 'echlet)"
-    },
     "plan": {
       "title": "nab lajmeH",
       "subtitle": "Dalajpa' pagh chenmoHlu'. QInvamvaD Dochmeyvam neH.",
@@ -491,12 +484,10 @@
       "approved": "lajlu'ta'",
       "declined": "lajQo'lu'ta'",
       "approveThis": "Dochvam yIlaj",
-      "alwaysAllow": "ja'chuqvamDaq reH chenmoH yIchaw'",
       "qualityLabel": null,
       "tierDraft": null,
       "tierStandard": null,
       "tierFinal": null,
-      "keepTier": null,
       "expertLabel": null,
       "expertWidth": null,
       "expertHeight": null,
@@ -526,6 +517,7 @@
       "memoryFree": "{gb} GB chIm 'e' noHlu'.",
       "memoryLoadedGpu": null,
       "memoryFreeGpu": null,
+      "memoryChatUnloads": null,
       "approveThisLabel": "{kind}vam neH yIlaj: {prompt}",
       "perShot": null,
       "shotNumber": null,
@@ -533,7 +525,15 @@
       "shotClip": null,
       "unknownTime": null,
       "moreShots": null,
-      "total": null
+      "total": null,
+      "leadSubtitle": null,
+      "approveStep": null,
+      "approveCarryOn": null,
+      "decline": null,
+      "carryNote": null,
+      "totalSome": null,
+      "totalAll": null,
+      "carryHoursShort": null
     },
     "job": {
       "declined": "lajQo'lu'ta'. pagh chenmoHlu'.",
@@ -569,14 +569,14 @@
       "film": "lut",
       "captions": "ghItlh"
     },
-    "auto": {
-      "label": "chenmoH lajlu' nIteb",
-      "tooltip": "ja'chuqvamDaq nab 'echlet Hutlh chenmoH. {hours} rep qaSpu'DI' pagh taghqa'DI' De'wI' pat rIn.",
-      "off": "yIchu'Ha'"
-    },
     "detached": {
       "waiting": null,
       "running": null
+    },
+    "moved": {
+      "text": null,
+      "openProject": null,
+      "openProjects": null
     }
   },
   "skillsChat": {
@@ -605,41 +605,6 @@
     "dictate": null
   },
   "keepGoing": {
-    "label": null,
-    "toggleTooltip": null,
-    "counter": null,
-    "stopped": null,
-    "resume": null,
-    "dismiss": null,
-    "stopButton": null,
-    "phase": {
-      "armed": null,
-      "turn": null,
-      "awaitingApproval": null,
-      "waitingJob": null,
-      "nudging": null,
-      "gpuSwap": null
-    },
-    "grant": {
-      "legend": null,
-      "manual": null,
-      "auto": null,
-      "hours": null,
-      "note": null,
-      "pick": null,
-      "manualChip": null,
-      "autoChip": null,
-      "autoChipLeft": null
-    },
-    "panel": {
-      "title": null,
-      "resumeTitle": null,
-      "hint": null,
-      "resumeHint": null,
-      "cap": null,
-      "cancel": null,
-      "start": null
-    },
     "thread": {
       "label": null,
       "labelCount": null
@@ -662,17 +627,10 @@
       "model_unavailable": null,
       "turn_failed": null,
       "app_restart": null,
-      "studio_off": null,
       "gpu_reload_failed": null,
-      "job_stalled": null
-    },
-    "gpu": {
-      "label": null,
-      "hint": null,
-      "auto": null,
-      "always": null,
-      "never": null
-    },
-    "waitingOn": null
+      "job_stalled": null,
+      "asked_owner": null,
+      "needs_owner": null
+    }
   }
 }

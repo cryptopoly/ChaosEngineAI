@@ -15,7 +15,6 @@ import {
   getTauriBackendInfo,
   restartManagedBackend,
   uploadSessionDocument,
-  uploadStoryboardMedia,
   updateSession,
 } from "../api";
 import {
@@ -29,7 +28,6 @@ import {
   loadedModelMatchesRuntimeProfile,
   resolveChatRuntimeProfile,
 } from "../utils/chatRuntime";
-import { isChatSong, songReference } from "../utils/chatSongs";
 import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
@@ -43,15 +41,7 @@ import {
 import { readReasoningEffort } from "../features/chat/reasoningEffort";
 import { readSamplerOverrides, samplerPayload } from "../features/chat/samplerOverrides";
 import { readTemperatureOverride } from "../features/chat/temperatureOverride";
-import {
-  readStudioAutoApprove,
-  readStudioToolsEnabled,
-  upsertPlan,
-  applyToolProgress,
-  upsertToolCall,
-  writeStudioAutoApprove,
-  writeStudioToolsEnabled,
-} from "../features/chat/studioChat";
+import { upsertPlan, applyToolProgress, upsertToolCall } from "../features/chat/studioChat";
 import { readChatSkillsEnabled } from "../features/chat/skillsChat";
 import { useDetachedTurn } from "../features/chat/detachedTurn";
 import type {
@@ -121,12 +111,6 @@ export function useChat(
   const [chatBusySessionId, setChatBusySessionId] = useState<string | null>(null);
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [enableTools, setEnableTools] = useState(false);
-  // D-60: the Studio tools switch, remembered across launches (off by default).
-  const [studioTools, setStudioToolsState] = useState(readStudioToolsEnabled);
-  const setStudioTools = (enabled: boolean) => {
-    writeStudioToolsEnabled(enabled);
-    setStudioToolsState(enabled);
-  };
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
   // A model load started by the message being sent: Stop has no reply to cancel yet, so it ends the load.
@@ -384,7 +368,6 @@ export function useChat(
   async function handleDeleteSession(sessionId: string) {
     try {
       await deleteSession(sessionId);
-      writeStudioAutoApprove(sessionId, false);
       setWorkspace((current) => ({
         ...current,
         chatSessions: current.chatSessions.filter((s) => s.id !== sessionId),
@@ -572,19 +555,7 @@ export function useChat(
   async function handleChatFileDrop(files: FileList) {
     if (!files?.length || !activeChat) return;
     for (const file of Array.from(files)) {
-      if (isChatSong(file.name)) {
-        if (!studioTools) {
-          setError(`Switch Studio tools on to attach a song (${file.name})`);
-          continue;
-        }
-        try {
-          const { handle } = await uploadStoryboardMedia(file);
-          const line = songReference(file.name, handle);
-          setDraftMessage((draft) => (draft.trim() ? `${draft.trimEnd()}\n${line}` : line));
-        } catch (err) {
-          setError(err instanceof Error ? err.message : "Upload failed");
-        }
-      } else if (file.type.startsWith("image/")) {
+      if (file.type.startsWith("image/")) {
         const loaded = workspace.runtime.loadedModel;
         // A GGUF loaded with Vision off keeps the image: the composer offers to reload with Vision on.
         const visionOff = Boolean(loaded?.visionAvailable && !loaded.visionEnabled);
@@ -846,8 +817,6 @@ export function useChat(
         treeBudget: activeRuntimeProfile.treeBudget,
         vision: activeRuntimeProfile.vision,
         enableTools: enableTools || undefined,
-        studioTools: studioTools || undefined,
-        studioAutoApprove: studioTools && readStudioAutoApprove(sessionId ?? sendingSessionId) ? true : undefined,
         skills: readChatSkillsEnabled(sessionId ?? sendingSessionId) || undefined,
       };
 
@@ -1205,8 +1174,6 @@ export function useChat(
     setPendingImages,
     enableTools,
     setEnableTools,
-    studioTools,
-    setStudioTools,
     chatScrollRef,
     sortedChatSessions,
     activeChat,

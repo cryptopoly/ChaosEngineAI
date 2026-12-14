@@ -397,9 +397,9 @@ def generate_video(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     if args.get("start_image") or args.get("end_image"):
         from backend_service.helpers.media_input import InputImageError, image_size, resolve_input_image
         from backend_service.mcp_bridge.storyboard_tools import _agent_source
-        from backend_service.video_runtime.repos import image_input_support
+        from backend_service.helpers.media_input import start_frame_support
 
-        takes_start, takes_end = image_input_support(str(variant.get("repo") or ""))
+        takes_start, takes_end = start_frame_support(variant)
         if not takes_start:
             raise ToolError(f"{variant.get('name')} cannot start from an image. Use a model with acceptsImageInput in list_models.")
         if args.get("end_image") and not takes_end:

@@ -49,6 +49,7 @@
 }
 .shot-card__failed .debug-details {
   align-self: stretch;
+  min-width: 0;
 }
 
 .run-bar__choice {

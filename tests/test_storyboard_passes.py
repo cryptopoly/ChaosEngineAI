@@ -286,5 +286,17 @@ class PassRouteTests(StoryboardRouteCase):
                 mock.patch("backend_service.helpers.images._find_image_variant", lambda vid: variants.get(vid)):
             out = self.get("/still-models", width=640, height=360)
         self.assertEqual((out["fast"], out["quality"]), ("iris", "qwen"))
+        self.assertFalse(out["fastKeepsLook"])
+        # A film's Automatic is the installed model that keeps a character's look, when the advice has one; the
+        # final pass follows once the film has a cast.
+        look = {"id": "klein", "name": "Klein", "pictureUse": "look"}
+        with mock.patch.object(bridge_models, "installed_models", return_value=rows), \
+                mock.patch.object(bridge_models, "default_model", lambda state, kind: rows[1]), \
+                mock.patch.object(bridge_models, "film_model", lambda state, kind, cast=False: look), \
+                mock.patch("backend_service.helpers.images._find_image_variant", lambda vid: variants.get(vid)):
+            plain = self.get("/still-models", width=640, height=360)
+            cast = self.get("/still-models", width=640, height=360, cast="true")
+        self.assertEqual((plain["fast"], plain["quality"], plain["fastKeepsLook"]), ("klein", "qwen", True))
+        self.assertEqual((cast["fast"], cast["quality"]), ("klein", "klein"))
         seconds = {m["id"]: m["secondsPerStill"] for m in out["models"]}
         self.assertLess(seconds["iris"], 10.0)  # smaller than the 1280x720 reference

@@ -1,6 +1,6 @@
-"""Keep going for Studio chats (FU-191): an opt-in, per-chat run the app drives turn after turn.
+"""Keep going (FU-191, D0230): the run the app drives turn after turn for a project lead.
 
-The controller (``controller.KeepGoing``) decides after every Studio turn whether to stop with a plain reason
+The controller (``controller.KeepGoing``) decides after every turn of a lead whether to stop with a plain reason
 or send the next nudge, a user-role message the app writes from the saved project. ``for_state`` returns the
 app's one controller; the chat path calls ``on_user_turn``, ``on_turn_finished`` and ``on_chat_cancel``.
 """
@@ -38,10 +38,10 @@ def for_state(state: Any) -> KeepGoing:
 
 
 def on_user_turn(state: Any, session_id: str | None, request_fields: dict[str, Any], prompt: str,
-                 app_request: Any = None) -> float | None:
+                 app_request: Any = None, plain: bool = False) -> float | None:
     if not session_id:
         return None
-    return for_state(state).on_user_turn(session_id, request_fields, prompt, app_request)
+    return for_state(state).on_user_turn(session_id, request_fields, prompt, app_request, plain=plain)
 
 
 def on_turn_finished(state: Any, outcome: TurnOutcome) -> None:

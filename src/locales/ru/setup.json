@@ -39,7 +39,7 @@
       "mtplx": "Установка MTPLX",
       "tensorfold": "Установка TensorFold",
       "mflux": "Установка mflux",
-      "vllm": null,
+      "vllm": "Установка vLLM",
       "vllmWsl": "Установка vLLM в WSL",
       "ltx2": "Установка движка LTX-2.3"
     },

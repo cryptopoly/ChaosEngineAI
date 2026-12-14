@@ -26,11 +26,11 @@ import {
   parseRoute,
   readRoute,
   routeWith,
-  visibleTabs,
 } from "../projectRoute";
 import { filterAndSort, isBundleName, nextTabIndex, readListSort, writeListSort } from "../projectShellLogic";
 import { navItems, selectedNavItem } from "../guide/navLogic";
 import { ProjectSettingsPopover } from "../ProjectSettingsPopover";
+import { leaveMissingProject, shellState } from "../ProjectShell";
 import { ProjectShellHeader } from "../ProjectShellHeader";
 import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../projectTemplates";
 import { ReferenceCard } from "../ReferenceCard";
@@ -280,19 +280,18 @@ describe("project shell header and cast card", () => {
   } as unknown as StoryboardProject;
 
   it("renders one navigation row with the open tab selected, counts on Cast and Storyboard, and Project settings", () => {
-    const items = navItems(null, visibleTabs(project, "cast"));
+    const items = navItems(null);
     const html = renderToStaticMarkup(
       <ProjectShellHeader project={project} busy={false} conflict
         onDismissConflict={() => undefined} onBack={() => undefined}
-        onUndo={() => undefined} onRedo={() => undefined} onTab={() => undefined}
+        onUndo={() => undefined} onRedo={() => undefined}
         nav={{ items, selected: selectedNavItem(items, "cast", null), onSelect: () => undefined }}
-        settings={<ProjectSettingsPopover project={project} busy={false} op={async () => true} onRename={() => undefined} onOpenSettings={() => undefined} />} />,
+        settings={<ProjectSettingsPopover project={project} busy={false} onRename={() => undefined} onOpenSettings={() => undefined} />} />,
     );
     expect(html.match(/role="tablist"/g)).toHaveLength(1);
-    // Audit change 12: the Board waits behind "More" until it has cards placed on it.
-    expect(html.match(/role="tab"/g)).toHaveLength(7);
-    expect(html).toContain('aria-haspopup="menu"');
-    expect(html).toContain(">More<");
+    // D0230: every tab is in the row, the Board and the Editor included; there is no More menu.
+    expect(html.match(/role="tab"/g)).toHaveLength(8);
+    expect(html).not.toContain(">More<");
     expect(html).toMatch(/aria-selected="true"[^>]*><span class="stage-rail__name">Cast/);
     expect(html).toContain("1 stale");
     // D0178: the format moved from chips into the Project settings button's popover; the button's title says it.
@@ -304,14 +303,18 @@ describe("project shell header and cast card", () => {
 
   it("opens Project settings with the name, the format and the models line", () => {
     const html = renderToStaticMarkup(
-      <ProjectSettingsPopover project={project} busy={false} op={async () => true} onRename={() => undefined} onOpenSettings={() => undefined} defaultOpen />,
+      <ProjectSettingsPopover project={project} busy={false} onRename={() => undefined} onOpenSettings={() => undefined} defaultOpen />,
     );
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain(">Project name<");
     expect(html).toContain('value="Lighthouse"');
-    expect(html).toContain(">Aspect ratio<");
-    expect(html).toContain("Change models and voice");
+    // D0230: the size, shape and frame rate are chosen in one place, on Overview: said here in one line, not repeated.
+    expect(html).not.toContain(">Aspect ratio<");
+    expect(html).not.toContain(">Resolution<");
+    expect(html).not.toContain('role="radio"');
+    expect(html).toContain("9:16 · 4K · 30 fps · image model");
+    expect(html).toContain("Change size, shape, models and voice");
   });
 
   it("shows up to four pictures and an Add picture slot only while there is room", () => {
@@ -331,8 +334,7 @@ describe("project shell header and cast card", () => {
 });
 
 describe("shell states and the picker", () => {
-  it("handles offline, not found, error and loading once for every tab", async () => {
-    const { shellState } = await import("../ProjectShell");
+  it("handles offline, not found, error and loading once for every tab", () => {
     const base = { backendOnline: true, notFound: false, loaded: false, error: null };
     expect(shellState({ ...base, backendOnline: false })).toBe("offline");
     expect(shellState({ ...base, notFound: true })).toBe("notFound"); // a stored project that was deleted
@@ -341,8 +343,7 @@ describe("shell states and the picker", () => {
     expect(shellState({ ...base, loaded: true, error: "a later op failed" })).toBe("ready");
   });
 
-  it("goes back to the list for a remembered project that never loaded, keeps the card for one deleted while open", async () => {
-    const { leaveMissingProject } = await import("../ProjectShell");
+  it("goes back to the list for a remembered project that never loaded, keeps the card for one deleted while open", () => {
     expect(leaveMissingProject("notFound", false)).toBe(true); // review F: Projects opened on a dead end after a data folder change
     expect(leaveMissingProject("notFound", true)).toBe(false);
     expect(leaveMissingProject("loading", false)).toBe(false);

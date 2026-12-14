@@ -289,7 +289,7 @@ def workspace(state: ChaosEngineState) -> dict[str, Any]:
         "library": library,
         "libraryStatus": "ready" if state._library_scan_done.is_set() else "scanning",
         "settings": state._settings_payload(library),
-        "chatSessions": state.chat_sessions,
+        "chatSessions": _visible_sessions(state.chat_sessions),  # D0230: a lead thread is its project's
         "runtime": state.runtime.status(
             active_requests=state.active_requests,
             requests_served=state.requests_served,
@@ -313,3 +313,9 @@ def workspace(state: ChaosEngineState) -> dict[str, Any]:
             "Open Logs",
         ],
     }
+
+
+def _visible_sessions(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    from backend_service.lead import visible
+
+    return visible(sessions)

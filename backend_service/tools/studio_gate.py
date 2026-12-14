@@ -41,6 +41,7 @@ _KINDS = {
     "make_music": "music",
     "make_sound": "sound",
     "storyboard_generate": "storyboard",
+    "storyboard_batch": "storyboard",
     "storyboard_render": "film",
     "storyboard_captions": "captions",
 }
@@ -128,6 +129,11 @@ def turn_running(session_id: str) -> bool:
         return _TURNS.get(session_id, 0) > 0
 
 
+def running_turns() -> list[str]:
+    with _LOCK:
+        return list(_TURNS)
+
+
 def decide(plan_id: str, decisions: dict[str, str], edit: bool = False, always_allow: bool = False,
            tier: str | None = None, keep_tier: bool = False,
            overrides: dict[str, dict[str, Any]] | None = None) -> PendingPlan | None:
@@ -152,12 +158,14 @@ def _short(text: Any, limit: int = 160) -> str:
     return value if len(value) <= limit else value[: limit - 1] + "…"
 
 
-def _model_row(state: Any, kind: str, model: str | None) -> dict[str, Any] | None:
+def _model_row(state: Any, kind: str, model: str | None, instrumental: bool = False) -> dict[str, Any] | None:
     from backend_service.mcp_bridge import models as bridge_models
 
     rows = bridge_models.installed_models(state, kind)
     if model:
         return next((r for r in rows if str(r.get("id")) == str(model)), None)
+    if kind == "music":
+        return bridge_models.music_model(state, instrumental)
     return bridge_models.default_model(state, kind)
 
 
@@ -170,6 +178,19 @@ def _file_names(args: dict[str, Any]) -> list[str]:
             text = str(value)
             names.append(text if text.startswith("upload:") else text.replace("\\", "/").rsplit("/", 1)[-1])
     return names
+
+
+def _resumed_args(args: dict[str, Any]) -> dict[str, Any]:
+    """The storyboard_generate call that makes what is left of a paused batch, for its row on the card."""
+    try:
+        from backend_service.routes.storyboard import get_store
+
+        project = get_store().load(str(args.get("project_id")))
+        record = next(b for b in project.batches if b.id == args.get("batch_id"))
+    except Exception:  # noqa: BLE001 - the plan shows without the count
+        return args
+    left = list(dict.fromkeys(r.shotId for r in record.results if r.state == "queued" and project.shot(r.shotId)))
+    return {"project_id": project.id, "what": record.what, "shot_ids": left, "force": record.force, "draft": record.draft}
 
 
 def _storyboard_shots(args: dict[str, Any], render: bool) -> int | None:
@@ -198,6 +219,7 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
     from types import SimpleNamespace
 
     from backend_service.routes.storyboard import _draft_sizes, _draft_variant, _final_model, _project_variant, get_store
+    from backend_service.storyboard.automatic import film_model_id
     from backend_service.storyboard.batch import needs_work
     from backend_service.storyboard.estimate import estimate, plan_steps
 
@@ -217,7 +239,7 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
     draft = bool(args.get("draft")) and what != "final"
     if any(kind == "still" for _, kind in steps):
         # The final pass prices the quality model; drafts and the normal run price the project's model.
-        model = _final_model(request, project) if what == "final" else project.defaults.imageModel
+        model = _final_model(request, project) if what == "final" else film_model_id(request, project, "image")
         image, why = _project_variant(request, "image", model)
         missing += [why] if why else []
         if draft:
@@ -225,7 +247,7 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
             # project's slow model, "about 114 min" for stills that take seconds).
             image = _draft_variant(request, project, image)
     if any(kind == "clip" for _, kind in steps):
-        video, why = _project_variant(request, "video", project.defaults.videoModel)
+        video, why = _project_variant(request, "video", film_model_id(request, project, "video"))
         missing += [why] if why else []
     hardware = None
     try:
@@ -308,6 +330,8 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
             item[key] = _short(args[key], 200) if key == "lyrics" else args[key]
     if args.get("instrumental"):
         item["instrumental"] = True
+    if name == "storyboard_batch":
+        name, args = "storyboard_generate", _resumed_args(args)
     if name.startswith("storyboard_"):
         item["project"] = args.get("project_id")
         if args.get("what"):
@@ -338,7 +362,7 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
     try:
         catalog_kind = {"image": "image", "video": "video", "music": "music"}.get(item["kind"])
         if catalog_kind:
-            row = _model_row(state, catalog_kind, args.get("model"))
+            row = _model_row(state, catalog_kind, args.get("model"), bool(args.get("instrumental")))
             if row:
                 item["model"] = row.get("name") or row.get("id")
                 item["peakGb"] = row.get("peakGb") or row.get("sizeGb")
@@ -360,9 +384,47 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
                         item["tierOptions"] = _tier_options(name, catalog_kind, row.get("id"), asked_args, state)
                         item["modelOptions"] = _model_options(catalog_kind, state)
                         item["modelId"] = row.get("id")
+                item.update(_gate_memory(state, catalog_kind, row.get("id"), item,
+                                         from_picture=bool(args.get("start_image") or args.get("end_image"))))
     except Exception:  # noqa: BLE001 - an estimate is a nicety; the plan shows without it
         pass
     return item
+
+
+def _gate_memory(state: Any, kind: str, model_id: Any, item: dict[str, Any], from_picture: bool = False) -> dict[str, Any]:
+    """B1462: the memory this render's own gate will ask for, at the model and size on the card. ``peakGb`` is the
+    figure shown (the model not in memory yet); ``needGb`` is what must be free now. Nothing on a host with a
+    graphics card of its own, where the card keeps the catalogue figure."""
+    from backend_service.helpers import render_need
+    from backend_service.helpers.memory_gate import cuda_free_vram_gb
+
+    if cuda_free_vram_gb() is not None:
+        return {}
+    size = str(item.get("size") or "").split(",")[0].split("x")
+    width, height = (int(size[0]), int(size[1])) if len(size) == 2 and all(p.strip().isdigit() for p in size) else (None, None)
+    if kind == "image":
+        from backend_service.helpers.images import _find_image_variant
+
+        variant = _find_image_variant(str(model_id))
+        if variant is None:
+            return {}
+        resident = variant.get("repo") == getattr(getattr(state, "image_runtime", None), "loaded_repo", None)
+        return {"peakGb": round(render_need.image_need_gb(variant, width, height), 1),
+                "needGb": round(render_need.image_need_gb(variant, width, height, resident=resident), 1)}
+    if kind == "video":
+        from backend_service.helpers.video import _find_video_variant
+
+        variant = _find_video_variant(str(model_id))
+        if variant is None:
+            return {}
+        shape = render_need.video_render_size(variant, width, height, item.get("frames")) if width and height else ()
+        return {"peakGb": round(render_need.video_need_gb(variant, *shape, from_picture=from_picture), 1)}
+    from backend_service import music_runtime
+
+    variant = music_runtime.resolve_variant(str(model_id))
+    sound = music_runtime.is_sound(variant)
+    lane = (music_runtime.music_sound_env if sound else music_runtime.music_env).lane()
+    return {"peakGb": round(render_need.music_need_gb(variant, lane=lane, sound=sound), 1)}
 
 
 EXPERT_KEYS = {"generate_image": ("width", "height", "steps", "seed", "model"),
@@ -485,12 +547,31 @@ def memory_note(items: list[dict[str, Any]], state: Any | None) -> dict[str, Any
             else DEFAULT_JOB_PEAK_GB.get(kinds.get(i["kind"], i["kind"]), 8.0)
             for i in items
         ]
-        advice = busy_advice(running_jobs_now(), max(peaks) if peaks else None, total_gb, free_gb)
         loaded = getattr(getattr(state, "runtime", None), "loaded_model", None) if state is not None else None
         chat_model = getattr(loaded, "name", None)
+        # B1462: a render that fits only without the chat model gets its memory (``chat_room``); the card then
+        # says so calmly and judges the peak without the chat model's share. A real shortfall still warns.
+        chat_gb, chat_unloads = 0.0, False
+        if loaded is not None and peaks:
+            try:
+                from backend_service.helpers.chat_room import for_state
+                from backend_service.helpers.memory_gate import comfort_gb
+                from backend_service.helpers.render_need import room_verdict
+
+                room = for_state(state)
+                chat_gb = room.held_gb() if room.applies() else 0.0
+                # ``needGb``: what the gate asks for now (a model already in memory needs less than its peak).
+                needs = [float(i["needGb"]) if isinstance(i.get("needGb"), (int, float)) else peak
+                         for i, peak in zip(items, peaks)]
+                chat_unloads = room_verdict(max(needs), free_gb, chat_gb, comfort_gb()) == "chat-unloads"
+            except Exception:  # noqa: BLE001 - the card then reads as before
+                chat_gb, chat_unloads = 0.0, False
+        advice = busy_advice(running_jobs_now(), max(peaks) if peaks else None, total_gb, free_gb,
+                             chat_gb if chat_unloads else 0.0)
         gpu_free = cuda_free_vram_gb()  # a card with its own memory: the render needs room there, not in RAM
         return {
             "chatModel": chat_model,
+            "chatUnloads": chat_unloads,
             "freeGb": round(free_gb, 1),
             "gpuFreeGb": round(gpu_free, 1) if gpu_free is not None else None,
             "totalGb": round(total_gb, 1),
@@ -531,13 +612,19 @@ class StudioGate:
         keepalive_seconds: float = KEEPALIVE_SECONDS,
         auto_until: float | None = None,
         tier: Any = "standard",
+        guard: Any = None,
+        grant_now: Callable[[], float | None] | None = None,
     ) -> None:
         self.session_id = session_id
+        # The project lead's rules (D0230): a call they refuse is answered at once and never shown on a card.
+        self.guard = guard
         # The chat's quality tier (FU-241): the card shows a single render as it will run at this tier.
         self.tier = tier
         self.auto_approve = auto_approve
         # Keep going's run grant (FU-191): auto-approval ends at this epoch time, even mid-turn. None: no end.
         self.auto_until = auto_until
+        # The run's grant as it stands now: "Approve and carry on" on a card of this turn reaches its next render.
+        self.grant_now = grant_now
         self.is_cancelled = is_cancelled
         self.state = state
         self.wait_timeout = wait_timeout
@@ -560,6 +647,9 @@ class StudioGate:
                 self.tier.exempt.add(json.dumps(merged, sort_keys=True, default=str))
 
     def _auto_now(self) -> bool:
+        if self.grant_now is not None:  # the run's grant decides, both ways: "ask me first" chosen mid-turn holds too
+            until = self.grant_now()
+            return until is not None and time.time() < until
         return self.auto_approve and (self.auto_until is None or time.time() < self.auto_until)
 
     def review(self, tool_calls: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
@@ -571,8 +661,14 @@ class StudioGate:
         job; neither shows on a card. Identical storyboard renders in one reply make one row; the copies follow
         its decision and, once it runs, find its job.
         """
-        from backend_service.tools.studio import needs_approval, ready_answer, render_signature
+        from backend_service.tools.studio import guard_answer, needs_approval, ready_answer, render_signature
 
+        if self.guard is not None:  # the project's model is named before the card prices the call
+            for tc in tool_calls:
+                args = call_args(tc)
+                pinned = self.guard.pin(call_name(tc), args)
+                if pinned is not args:
+                    tc.setdefault("function", {})["arguments"] = json.dumps(pinned)
         render = [tc for tc in tool_calls if needs_approval(call_name(tc), call_args(tc))]
         if not render:
             return {}
@@ -582,7 +678,8 @@ class StudioGate:
         follows: dict[str, str] = {}
         for tc in render:
             name, args = call_name(tc), call_args(tc)
-            ready = ready_answer(name, args, check_revision=not _edited_earlier(tool_calls, tc, args))
+            ready = guard_answer(self.guard, name, args) or ready_answer(
+                name, args, check_revision=not _edited_earlier(tool_calls, tc, args))
             if ready is not None:
                 answers[str(tc.get("id"))] = ready
                 continue
@@ -597,7 +694,14 @@ class StudioGate:
             return answers
         from backend_service.tools.studio_tiers import current
 
-        items = [plan_item(tc, self.state, current(self.tier)) for tc in planned]
+        from backend_service.lead.guard import LEAD_PROJECT
+
+        # A lead's drafts are made with the project's own model, so the card prices that one (D0230).
+        lead_token = LEAD_PROJECT.set(self.guard.project_id if self.guard is not None else None)
+        try:
+            items = [plan_item(tc, self.state, current(self.tier)) for tc in planned]
+        finally:
+            LEAD_PROJECT.reset(lead_token)
         plan = PendingPlan(id=f"plan-{uuid.uuid4().hex[:10]}", session_id=self.session_id, items=items,
                            memory=memory_note(items, self.state),
                            call_args={str(tc.get("id")): dict(call_args(tc)) for tc in planned})

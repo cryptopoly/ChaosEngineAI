@@ -4,9 +4,10 @@
  * look, and the loading bar. The player hook shows, fades and steps the layers; this only draws them. Used by
  * the "Play film" dialog and the Mixer's own transport.
  */
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardCaptionLook, StoryboardSize } from "../../../types";
+import { fillsFrame } from "../formatLogic";
 import { draftTag, type TFn } from "../qualityText";
 import { logoVisibleAt, type CutPiece, type RoughCut } from "./roughCutLogic";
 import type { UseRoughCutResult } from "./useRoughCut";
@@ -57,6 +58,11 @@ export function RoughCutStage({ cut, player, width, height, caption, captionLook
     color: captionLook?.colour,
     fontFamily: fontStack(captionLook?.font),
   };
+  // As the export does: a picture near the film's shape fills the stage, any other keeps its bars.
+  const [natural, setNatural] = useState<Record<string, StoryboardSize>>({});
+  const measured = (shotId: string, w: number, h: number) => setNatural((was) => ({ ...was, [shotId]: { width: w, height: h } }));
+  const fit = (shotId: string): CSSProperties | undefined =>
+    natural[shotId] && fillsFrame(natural[shotId], { width, height }) ? { objectFit: "cover" } : undefined;
   return (
     <div className={`rough-cut__stage${className ? ` ${className}` : ""}`} style={stageStyle}>
       {cut.pieces.map((piece) => {
@@ -87,6 +93,8 @@ export function RoughCutStage({ cut, player, width, height, caption, captionLook
               playsInline
               preload="auto"
               aria-hidden="true"
+              style={fit(piece.shotId)}
+              onLoadedMetadata={(event) => measured(piece.shotId, event.currentTarget.videoWidth, event.currentTarget.videoHeight)}
             />
           );
         }
@@ -94,7 +102,7 @@ export function RoughCutStage({ cut, player, width, height, caption, captionLook
           const url = player.urlOf(piece.media.still);
           return (
             <div key={piece.shotId} ref={(el) => player.registerLayer(piece.shotId, el)} className="rough-cut__layer rough-cut__layer--still">
-              {url ? <img src={url} alt="" /> : null}
+              {url ? <img src={url} alt="" style={fit(piece.shotId)} onLoad={(event) => measured(piece.shotId, event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} /> : null}
               {piece.media.held ? null : (
                 <span className="rough-cut__hold">
                   {t("board.preview.heldStill", { defaultValue: "No clip yet · still held for {seconds} s", seconds: Math.round(piece.duration * 10) / 10 })}

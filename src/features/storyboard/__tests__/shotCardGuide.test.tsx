@@ -87,6 +87,21 @@ describe("quality tag on the shot card (change 2)", () => {
   });
 });
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+declare function require(id: string): any;
+
+describe("a long raw error stays inside its card (B1464)", () => {
+  it("wraps the Details text instead of running off the card", () => {
+    const { readFileSync } = require("node:fs") as { readFileSync: (p: URL, enc: string) => string };
+    const styles = readFileSync(new URL("../../../styles.css", import.meta.url), "utf8");
+    const rule = /\.debug-details pre \{([^}]*)\}/.exec(styles)?.[1] ?? "";
+    expect(rule).toContain("white-space: pre-wrap");
+    expect(rule).toContain("overflow-wrap: anywhere");
+    const html = card({ failure: failure("out-of-memory", "smaller-size") }, { status: "failed", failure: "needs about 18 GB of free memory", onFailureAction: noop });
+    expect(html).toContain('<details class="debug-details"><summary>Details</summary><pre>needs about 18 GB of free memory</pre>');
+  });
+});
+
 describe("failures on the shot card (change 5)", () => {
   it("shows the plain sentence and the one action, with the raw text behind Details", () => {
     const html = card({ failure: failure("out-of-memory", "smaller-size"), draftSize: { width: 640, height: 384 } }, {

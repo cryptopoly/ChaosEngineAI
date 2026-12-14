@@ -402,9 +402,9 @@ def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[
             MEASURED_FOOTPRINTS.get(variant_id) == key or variant.get("footprintBasis") == "measured"
         )
         if measured:
-            return value, f"Peak memory {value:.1f} GB, measured on an Apple Silicon Mac", "measured"
+            return value, f"Peak memory {value:.1f} GB (measured)", "measured"
         if hardware.kind == "cuda" and variant.get("footprintBasis") == "measured" and variant.get("footprintMeasuredOn") == "cuda":
-            return value, f"Peak memory {value:.1f} GB, measured on a 24 GB NVIDIA card", "measured"
+            return value, f"Peak memory {value:.1f} GB (measured)", "measured"
         return value, f"Peak memory about {value:.1f} GB (catalog estimate)", "estimated"
     size = _positive(variant.get("sizeGb"))
     if size is None:
@@ -468,7 +468,14 @@ def variant_fit(
     if gap:
         return _unknown(hardware, gap)
     if variant.get("accessBlockedReason"):  # a gated row nobody can download yet is never recommended
-        return _unknown(hardware, str(variant["accessBlockedReason"]))
+        blocked = _unknown(hardware, str(variant["accessBlockedReason"]))
+        # What the machine itself says, for the model advice: its pick must not move with a saved token or with
+        # whether Hugging Face answered in time (the advice names the terms to accept instead).
+        blocked["machineStatus"] = variant_fit(
+            {**variant, "accessBlockedReason": None}, kind, hardware,
+            arch=arch, explicit_memory_gb=explicit_memory_gb, context_tokens=context_tokens, layout=layout,
+        )["status"]
+        return blocked
     usable = hardware.usable_gb
     if usable <= 0:
         return _unknown(hardware, "This machine's usable memory could not be read.")

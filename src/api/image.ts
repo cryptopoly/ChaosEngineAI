@@ -39,6 +39,12 @@ export async function getImageOutputs(): Promise<ImageOutputArtifact[]> {
   return result.outputs;
 }
 
+/** How many heavy jobs have finished since the backend started: an open gallery reads its list again when it moves. */
+export async function getFinishedJobCount(): Promise<number> {
+  const result = await fetchJson<{ finished: number }>("/api/jobs/finished", 5000);
+  return result.finished;
+}
+
 export async function getImageRuntime(): Promise<ImageRuntimeStatus> {
   const result = await fetchJson<{ runtime: ImageRuntimeStatus }>("/api/images/runtime");
   return result.runtime;

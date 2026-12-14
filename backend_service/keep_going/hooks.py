@@ -26,13 +26,13 @@ class AppHooks:
             raise TurnStartError("user_message", "")
         if run.app_request is None:
             raise TurnStartError("turn_failed", "the run has no request context; press Resume")
-        fields = {**run.template, "prompt": prompt, "sessionId": run.session_id, "studioTools": True,
-                  "studioAutoApprove": auto_until is not None}
+        fields = {**run.template, "prompt": prompt, "sessionId": run.session_id}
         try:
             request = GenerateRequest(**fields)
         except Exception as exc:  # noqa: BLE001 - a saved template the model no longer accepts
             raise TurnStartError("turn_failed", f"the saved chat settings are not valid any more: {exc}") from exc
-        turn = {"runId": run.id, "nudge": run.nudges, "cap": run.cap, "abort": run.abort, "autoUntil": auto_until}
+        turn = {"runId": run.id, "nudge": run.nudges, "cap": run.cap, "abort": run.abort, "autoUntil": auto_until,
+                "why": run.nudge_why, "afresh": run.afresh}
         try:
             self.state.generate_stream(request, app_request=run.app_request, keep_going=turn, background=True)
         except HTTPException as exc:
@@ -58,13 +58,19 @@ class AppHooks:
 
         return [j for j in STORE.list(None, MAX_KEPT) if j.owner == CHAT_OWNER]
 
+    def chat_away(self) -> bool:
+        """The chat model stepped aside for a render and is not back yet (``helpers.chat_room``)."""
+        from backend_service.helpers.chat_room import away
+
+        return away(self.state)
+
     def _session(self, session_id: str) -> dict[str, Any] | None:
         return next((s for s in self.state.chat_sessions if s.get("id") == session_id), None)
 
     def goal_in_history(self, run: Run) -> bool:
         """Whether the next turn's history window still holds the brief (else the nudge repeats it)."""
         from backend_service.state._helpers import _build_history_with_reasoning, _history_token_budget
-        from backend_service.tools.studio import STUDIO_HINT
+        from backend_service.lead import LEAD_TEXT
 
         with self.state._lock:
             session = self._session(run.session_id)
@@ -74,7 +80,7 @@ class AppHooks:
                        or self.state._launch_preferences().get("contextTokens") or 32768)
         budget = _history_token_budget(
             context_tokens=int(context), max_tokens=int(run.template.get("maxTokens") or 4096),
-            system_prompt=f"{run.template.get('systemPrompt') or ''}\n\n{STUDIO_HINT}", prompt="x" * _NUDGE_CHARS)
+            system_prompt=f"{run.template.get('systemPrompt') or ''}\n\n{LEAD_TEXT}", prompt="x" * _NUDGE_CHARS)
         history = _build_history_with_reasoning(messages, preserve_reasoning=False, token_budget=budget)
         goal = run.goal.strip()
         return any(str(m.get("text") or "").strip() == goal for m in history if m.get("role") == "user")

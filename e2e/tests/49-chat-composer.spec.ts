@@ -72,7 +72,6 @@ test.describe("1400 x 920", () => {
     const dialog = settingsDialog(page);
     await expectInWindow(page, dialog, "Settings popover");
     await expect(dialog.getByRole("button", { name: "Tools", exact: true })).toBeVisible();
-    await expect(dialog.getByRole("switch", { name: "Studio" })).toBeVisible();
     await expect(dialog.locator(".chat-prompts__trigger")).toBeVisible();
     for (const id of ["chat-temperature", "chat-samplers", "chat-kv"]) {
       await expect(dialog.locator(`#disclosure-${id}`)).not.toHaveAttribute("open", "");
@@ -85,32 +84,26 @@ test.describe("1400 x 920", () => {
     await expect(dialog).toHaveCount(0);
     await expect(button).toBeFocused();
 
-    // Tools on, Studio on and a temperature of its own: three changed.
+    // Tools on and a temperature of its own: two changed. Studio and Keep going are not in Chat (D0230).
     await page.keyboard.press("Enter");
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Tools", exact: true }).click();
-    await dialog.getByRole("switch", { name: "Studio" }).click();
-    // Keep going is offered once Studio is on; its panel opens over the popover and Escape closes only the panel.
-    await dialog.locator(".keep-going__toggle").click();
-    await expectInWindow(page, page.locator(".keep-going-panel"), "Keep going panel");
-    await page.keyboard.press("Escape");
-    await expect(page.locator(".keep-going-panel")).toHaveCount(0);
-    await expect(dialog.locator(".keep-going__toggle")).toBeFocused();
+    await expect(dialog.getByRole("switch", { name: /Studio/ })).toHaveCount(0);
+    await expect(dialog.locator(".keep-going__toggle")).toHaveCount(0);
     await dialog.locator("#disclosure-chat-temperature > summary").click();
     await dialog.locator("#disclosure-chat-temperature input[type=range]").fill("0.2");
     await expect(dialog.locator("#disclosure-chat-temperature .disclosure__changed")).toHaveText("1 changed");
-    await expect(button.locator(".chat-settings__changed")).toHaveText("3 changed");
+    await expect(button.locator(".chat-settings__changed")).toHaveText("2 changed");
     await expectInWindow(page, dialog, "Settings popover with a group open");
     // A click outside closes it; the mark stays on the button.
     await page.locator(".thread-title-field input").click();
     await expect(dialog).toHaveCount(0);
-    await expect(button.locator(".chat-settings__changed")).toHaveText("3 changed");
+    await expect(button.locator(".chat-settings__changed")).toHaveText("2 changed");
 
     // Reset puts the temperature back; the switches go off again (they are remembered across specs).
     await openChatSettings(page);
     await dialog.locator(".disclosure-group:has(#disclosure-chat-temperature)").getByRole("button", { name: "Reset temperature to the launch setting" }).click();
-    await expect(button.locator(".chat-settings__changed")).toHaveText("2 changed");
-    await dialog.getByRole("switch", { name: "Studio ON" }).click();
+    await expect(button.locator(".chat-settings__changed")).toHaveText("1 changed");
     await dialog.getByRole("button", { name: "Tools ON" }).click();
     await expect(button.locator(".chat-settings__changed")).toHaveCount(0);
   });

@@ -55,7 +55,7 @@ describe("sidebarGroups", () => {
     expect(tabs.filter((t) => t.group === "music").map((t) => t.id)).toEqual(["music-models", "music-studio", "music-library"]);
     expect(sidebarGroups.map((g) => g.id as string)).not.toContain("storyboard");
     const projects = tabs.find((t) => t.id === "storyboard");
-    expect(projects).toMatchObject({ label: "Projects", section: "make" });
+    expect(projects).toMatchObject({ label: "Studio Projects", section: "make", beta: true });
     expect(projects?.group).toBeUndefined();
   });
 

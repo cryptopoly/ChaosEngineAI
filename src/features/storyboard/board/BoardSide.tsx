@@ -7,7 +7,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject } from "../../../types";
-import { PlanDirection } from "../PlanDirection";
 import { PlanModelBar } from "../PlanModelBar";
 import type { PlanChatDeps } from "../PlanTab";
 import type { ProjectTabId } from "../projectRoute";
@@ -22,9 +21,11 @@ export interface BoardSideProps {
   chat: PlanChatDeps;
   onTab: (tab: ProjectTabId) => void;
   onClearSelection: () => void;
+  /** The small Project lead card (D0230), shown when no shot is picked. */
+  leadCard?: React.ReactNode;
 }
 
-export function BoardSide({ story, project, selected, chat, onTab, onClearSelection }: BoardSideProps) {
+export function BoardSide({ story, project, selected, chat, onTab, onClearSelection, leadCard }: BoardSideProps) {
   const { t } = useTranslation("studio");
   const { status, reload } = usePlanStatus(project.id, `${chat.loadedChatModel ?? ""}`);
   const [loading, setLoading] = useState(false);
@@ -88,7 +89,7 @@ export function BoardSide({ story, project, selected, chat, onTab, onClearSelect
               </button>
             </div>
           ) : null}
-          <PlanDirection story={story} project={project} canAsk={canAsk} onModelMissing={showModelMissing} />
+          {leadCard}
         </>
       )}
     </aside>

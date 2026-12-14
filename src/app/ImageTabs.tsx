@@ -1,6 +1,7 @@
 import { ImageModelsPage } from "../features/images/ImageModelsPage";
 import { ImageStudioTab } from "../features/images/ImageStudioTab";
 import { ImageGalleryTab } from "../features/images/ImageGalleryTab";
+import { useRefreshWhileOpen } from "../hooks/useRefreshWhileOpen";
 import type { AppTabContext } from "./context";
 
 export function ImageModelsView({ ctx }: { ctx: AppTabContext }) {
@@ -165,7 +166,9 @@ export function ImageGalleryView({ ctx }: { ctx: AppTabContext }) {
     setActiveTab,
     handleOpenExternalUrl,
     handleRevealPath,
+    backendOnline,
   } = ctx;
+  useRefreshWhileOpen(backendOnline, imgState.refreshImageOutputs);
   return (
     <ImageGalleryTab
       imageOutputs={imgState.imageOutputs}

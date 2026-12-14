@@ -639,7 +639,7 @@
       "confirmSharedMore": "и ещё {count}",
       "confirmTarget": "Это удалит {target} с диска. Отменить это действие нельзя.",
       "confirmTitle": "Удалить файлы «{name}»?",
-      "confirmDialogTitle": null
+      "confirmDialogTitle": "Удалить файлы модели"
     },
     "detail": {
       "engine": "Движок",
@@ -721,6 +721,7 @@
       "newThread": "Чат в новом потоке",
       "useInThisChat": "Использовать в этом чате",
       "bestFitTitle": "Лучший выбор в этом семействе для этого компьютера: самая новая версия, которая комфортно помещается; среди размеров, выпущенных одновременно, — самый большой из тех, что помещаются.",
+      "filmLead": "Рекомендуется для руководства фильмом",
       "closestMatch": "Ближайшая запись каталога: {name}",
       "sourceDownload": "Скачивание",
       "sizeTitle": "{onDisk} на диске; в каталоге указано {catalog}",
@@ -766,110 +767,110 @@
         "already": "Уже в общей папке моделей ({where})."
       },
       "favourite": "Избранное",
-      "searchPlaceholderHub": null
+      "searchPlaceholderHub": "Ищите модели здесь и на Hugging Face или вставьте owner/repo или ссылку huggingface.co..."
     },
     "hub": {
       "readme": {
-        "loading": null,
-        "none": null,
-        "truncated": null
+        "loading": "Загрузка карточки модели...",
+        "none": "У этого репозитория нет карточки модели.",
+        "truncated": "Карточка модели длиннее; остальное на Hugging Face."
       },
-      "retry": null,
+      "retry": "Повторить",
       "note": {
-        "projector": null,
-        "drafters": null,
-        "partsAndExtras": null,
-        "parts": null
+        "projector": "один проектор Vision",
+        "drafters": "{count, plural, one {# файл спекулятивного черновика} few {# файла спекулятивного черновика} many {# файлов спекулятивного черновика} other {# файла спекулятивного черновика}}",
+        "partsAndExtras": "Скачивает только файлы {quant}, плюс {extras} ({size} всего), а не весь репозиторий.",
+        "parts": "Скачивает только файлы {quant} ({size}), а не весь репозиторий."
       },
-      "pickSize": null,
+      "pickSize": "Выберите размер",
       "column": {
-        "quant": null,
-        "fileSize": null,
-        "memory": null,
-        "fit": null,
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "updated": null
+        "quant": "Квант",
+        "fileSize": "Размер файла",
+        "memory": "Нужно памяти",
+        "fit": "На этом ПК",
+        "best": "Лучший размер для этого ПК",
+        "downloads": "Загрузки",
+        "likes": "Лайки",
+        "updated": "Обновлено"
       },
-      "onDisk": null,
-      "noDetails": null,
+      "onDisk": "на диске",
+      "noDetails": "Подробностей пока нет.",
       "detail": {
-        "base": null,
-        "license": null,
-        "architecture": null,
-        "parameters": null,
-        "context": null,
-        "task": null,
-        "downloads": null,
-        "likes": null,
-        "created": null,
-        "updated": null,
-        "tags": null
+        "base": "Базовая модель",
+        "license": "Лицензия",
+        "architecture": "Архитектура",
+        "parameters": "Параметры",
+        "context": "Длина контекста",
+        "task": "Задача",
+        "downloads": "Загрузки за последние 30 дней",
+        "likes": "Лайки",
+        "created": "Создано",
+        "updated": "Обновлено",
+        "tags": "Теги"
       },
-      "noFiles": null,
-      "inDownload": null,
-      "loadingSizes": null,
-      "usableMark": null,
-      "quantOnDisk": null,
-      "downloadingQuant": null,
-      "resumeQuant": null,
-      "downloadQuant": null,
-      "wholeRepo": null,
-      "noSizes": null,
-      "downloadWhole": null,
+      "noFiles": "Список файлов сейчас недоступен.",
+      "inDownload": "в загрузке",
+      "loadingSizes": "Чтение файлов репозитория...",
+      "usableMark": "метка показывает {usable} ГБ, которые этот компьютер может отдать модели",
+      "quantOnDisk": "{quant} уже на диске",
+      "downloadingQuant": "Загрузка {quant}...",
+      "resumeQuant": "Продолжить {quant}",
+      "downloadQuant": "Скачать {quant} · {size}",
+      "wholeRepo": "Скачивается целиком",
+      "noSizes": "Ни один размер этого репозитория нельзя скачать отдельно. Смотрите «Файлы» или откройте его на Hugging Face.",
+      "downloadWhole": "Скачать · {size}",
       "tab": {
-        "card": null,
-        "files": null,
-        "details": null
+        "card": "Карточка модели",
+        "files": "Файлы",
+        "details": "Подробности"
       },
-      "seeFiles": null,
-      "sizeCount": null,
-      "gated": null,
+      "seeFiles": "Смотреть файлы",
+      "sizeCount": "{count, plural, one {# размер} few {# размера} many {# размеров} other {# размера}}",
+      "gated": "Закрытая",
       "kind": {
-        "quantized": null,
-        "uncensored": null,
-        "finetune": null,
-        "original": null,
-        "adapter": null
+        "quantized": "Квантованная",
+        "uncensored": "Без цензуры",
+        "finetune": "Дообученная",
+        "original": "Оригинал",
+        "adapter": "Адаптеры и черновики"
       },
-      "source": null,
-      "downloadQuantAria": null,
+      "source": "Hugging Face",
+      "downloadQuantAria": "Скачать {quant}",
       "load": {
-        "failed": null,
-        "context": null,
-        "hint": null,
-        "notRunnable": null,
-        "loading": null,
-        "action": null,
-        "done": null
+        "failed": "Не удалось загрузить.",
+        "context": "Контекст {count}",
+        "hint": "Движок сам берёт нужные файлы и загружает их; размер он выбирает сам.",
+        "notRunnable": "Этот репозиторий нельзя запустить напрямую на этом компьютере.",
+        "loading": "Загрузка...",
+        "action": "Загрузить без предварительного скачивания",
+        "done": "Загружено: {label}."
       },
       "sort": {
-        "best": null,
-        "downloads": null,
-        "likes": null,
-        "trending": null,
-        "updated": null,
-        "newest": null,
-        "smallest": null
+        "best": "Лучшее совпадение",
+        "downloads": "Больше всего загрузок",
+        "likes": "Больше всего лайков",
+        "trending": "В тренде",
+        "updated": "Недавно обновлённые",
+        "newest": "Новейшие",
+        "smallest": "Самая маленькая из подходящих"
       },
       "filter": {
-        "kind": null,
-        "runs": null,
-        "anyHardware": null,
-        "runsHere": null
+        "kind": "Тип",
+        "runs": "Оборудование",
+        "anyHardware": "Любое",
+        "runsHere": "Работает на этом ПК"
       },
       "section": {
-        "local": null,
-        "hub": null
+        "local": "На этом ПК и в каталоге",
+        "hub": "Hugging Face"
       },
-      "searching": null,
-      "catalogueOnly": null,
-      "repoCount": null,
-      "localStill": null,
-      "nothingLeft": null,
-      "nothing": null,
-      "more": null
+      "searching": "Поиск...",
+      "catalogueOnly": "Скрыто, пока включён фильтр по возможностям, бэкенду или ускорению: Hugging Face не сообщает, у каких репозиториев они есть.",
+      "repoCount": "{count, plural, one {# репозиторий} few {# репозитория} many {# репозиториев} other {# репозитория}}",
+      "localStill": "Установленные модели и модели каталога по-прежнему показаны выше.",
+      "nothingLeft": "Ни один другой результат Hugging Face не проходит текущие фильтры.",
+      "nothing": "На Hugging Face нет языковой модели для этого поиска.",
+      "more": "Показать ещё с Hugging Face"
     }
   }
 }

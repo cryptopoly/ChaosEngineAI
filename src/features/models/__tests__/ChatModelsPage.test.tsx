@@ -184,6 +184,17 @@ describe("ChatModelsPage: fit verdict (R14)", () => {
     expect(row).toContain("best-fit-ribbon");
     expect(row).toContain("among sizes released together, the largest that fits");
   });
+
+  it("marks the chat model recommended to lead a film on its collapsed row, with the reason as its tooltip", () => {
+    const pick = {
+      job: "film-lead" as const, pick: "best" as const, id: "x", name: "X", reason: "It led a whole test film by itself here.",
+      thin: false, tight: false, installed: false, sizeGb: 20, gated: false, seconds: null, licence: null,
+    };
+    const variant = { ...coderVariant(), advice: [pick] } as ModelVariant;
+    const row = rowMarkup(render({ families: [coderFamily(variant)] }), `catalog:${variant.id}`);
+    expect(row).toMatch(/<span class="badge accent" title="It led a whole test film by itself here\." data-film-lead="">Recommended to lead a film<\/span>/);
+    expect(rowMarkup(render({ families: [coderFamily(coderVariant())] }), `catalog:${variant.id}`)).not.toContain("data-film-lead");
+  });
 });
 
 describe("ChatModelsPage: Hugging Face in the same table", () => {

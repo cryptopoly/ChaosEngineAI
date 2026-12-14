@@ -88,7 +88,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://github.com/filipstrand/mflux",
                 "runtime": "mflux (MLX native)",
                 "styleTags": ["photoreal", "general", "fast", "apple-silicon"],
-                "taskSupport": ["txt2img"],
+                "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 23.7,
                 "recommendedResolution": "1024x1024",
                 "note": "Apple Silicon only — native MLX runtime, 2-3x faster than diffusers+MPS.",
@@ -320,7 +320,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://github.com/filipstrand/mflux",
                 "runtime": "mflux (MLX native)",
                 "styleTags": ["general", "detailed", "apple-silicon"],
-                "taskSupport": ["txt2img"],
+                "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 23.8,
                 "recommendedResolution": "1024x1024",
                 "note": "Apple Silicon only — native MLX runtime, 2-3x faster than diffusers+MPS.",
@@ -521,7 +521,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
         "id": "qwen-image",
         "name": "Qwen-Image",
         "provider": "Alibaba Qwen",
-        "headline": "Best-in-class text rendering and precise editing — native 2K, day-0 diffusers.",
+        "headline": "Best-in-class text rendering — native 2K, day-0 diffusers.",
         "summary": "Qwen-Image — Alibaba's 20B MMDiT foundation model. Professional typography, 1k-token prompt instructions, native 2K resolution.",
         "updatedLabel": "Diffusers QwenImagePipeline",
         "badges": ["Typography", "2K", "Detailed"],
@@ -576,7 +576,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://huggingface.co/Qwen/Qwen-Image-2.1",
                 "runtime": "mflux (MLX native)",
                 "styleTags": ["photoreal", "typography", "detailed", "apple-silicon"],
-                "taskSupport": ["txt2img"],
+                "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 33.1,
                 "runtimeFootprintMpsGb": 50.0,  # measured 2026-10-29: 46-50 GB peak at 1024² / 40 steps on an M4 Max (the earlier 28.7-29.9 GB reading missed the load-time peak, FU-096, FU-133)
                 "defaultSteps": 40,
@@ -607,7 +607,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://huggingface.co/Qwen/Qwen-Image-2.1",
                 "runtime": "mflux (MLX native)",
                 "styleTags": ["photoreal", "typography", "detailed", "apple-silicon"],
-                "taskSupport": ["txt2img"],
+                "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 33.1,  # same download as the bf16 row: mflux quantizes while loading
                 # Not measured: the bf16 row's measured 30 GB peak less the ~7 GB an 8-bit
                 # 7B transformer saves.
@@ -635,7 +635,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo",
                 "runtime": "mflux (MLX native)",
                 "styleTags": ["photoreal", "typography", "fast", "apple-silicon"],
-                "taskSupport": ["txt2img"],
+                "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 32.4,
                 # Same 7B architecture as Qwen-Image-2.1 (measured 30 GB peak there).
                 "runtimeFootprintMpsGb": 50.0,  # measured 2026-10-29: 46-50 GB peak at 1024² / 8 steps
@@ -843,10 +843,10 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
         "id": "flux-2",
         "name": "FLUX.2",
         "provider": "Black Forest Labs",
-        "headline": "Production-grade FLUX successor — up to 10 reference images, strong identity preservation.",
-        "summary": "FLUX.2 — Black Forest Labs' next-gen flow-matching model. Multi-reference (up to 10 images), character/product/style consistency.",
+        "headline": "Production-grade FLUX successor for photoreal, detailed pictures from words.",
+        "summary": "FLUX.2 — Black Forest Labs' next-gen flow-matching model. Here it works from words; the Mac (MLX) row can also redraw one start picture. For a character that stays the same across pictures, use FLUX 3 Image Klein.",
         "updatedLabel": "Diffusers Flux2Pipeline",
-        "badges": ["Photoreal", "Multi-reference", "Detailed"],
+        "badges": ["Photoreal", "Detailed"],
         "defaultVariantId": "black-forest-labs/FLUX.2-klein-4B",
         "variants": [
             {
@@ -881,7 +881,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://github.com/filipstrand/mflux",
                 "runtime": "mflux (MLX native)",
                 "styleTags": ["photoreal", "general", "fast", "apple-silicon"],
-                "taskSupport": ["txt2img"],
+                "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 16.0,
                 "defaultSteps": 4,
                 "recommendedResolution": "1024x1024",
@@ -902,14 +902,14 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "repo": "black-forest-labs/FLUX.2-dev",
                 "link": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
                 "runtime": "diffusers Flux2Pipeline",
-                "styleTags": ["photoreal", "detailed", "multi-reference"],
+                "styleTags": ["photoreal", "detailed"],
                 "taskSupport": ["txt2img"],
                 # The diffusers folders the app fetches: transformer 64.45 + text encoder 48.02 + VAE 0.34 GB
                 # (Hub file list, 2026-11-13). The repo is 177.6 GB because it also ships the single-file
                 # flux2-dev.safetensors (64.45 GB), which the allow patterns skip.
                 "sizeGb": 112.8,
                 "recommendedResolution": "1024x1024",
-                "note": "Full 32B FLUX.2 (gated — accept BFL's licence on HF). Up to 10 reference images for character/product/style consistency.",
+                "note": "Full 32B FLUX.2 (gated — accept BFL's licence on HF). Words only here: reference pictures are not wired on this engine.",
                 "estimatedGenerationSeconds": 22.0,
                 "releaseDate": "2025-11",
             },
@@ -969,7 +969,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
         "id": "flux-3",
         "name": "FLUX 3 Image Klein",
         "provider": "Black Forest Labs",
-        "headline": "Black Forest Labs' third-generation compact image model: text-to-image and editing with up to ten references.",
+        "headline": "Black Forest Labs' third-generation compact image model: text-to-image, and editing from up to four reference pictures on the Mac (MLX) and stable-diffusion.cpp rows.",
         "summary": (
             "FLUX 3 Image Klein (released 2026-10-13): a distilled checkpoint for fast generation and an "
             "undistilled Base for guided generation and fine-tuning. Gated on Hugging Face under the FLUX "
@@ -990,7 +990,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://huggingface.co/black-forest-labs/flux-3-image-klein",
                 "runtime": "mflux (MLX native)",
                 "styleTags": ["photoreal", "general", "fast", "apple-silicon"],
-                "taskSupport": ["txt2img"],
+                "taskSupport": ["txt2img", "img2img"],
                 # transformer 11.1 + text encoder 8.9 + VAE 0.3 GB: the folders mflux loads.
                 "sizeGb": 20.3,
                 # The maker's default is 16; 8 looked the same on three prompts and took 40 s against
@@ -1022,7 +1022,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://huggingface.co/black-forest-labs/flux-3-image-klein-base",
                 "runtime": "mflux (MLX native)",
                 "styleTags": ["photoreal", "detailed", "apple-silicon"],
-                "taskSupport": ["txt2img"],
+                "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 20.3,
                 "defaultSteps": 50,
                 "cfgOverride": 3.5,
@@ -1105,7 +1105,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://huggingface.co/leejet/flux-3-image-klein-GGUF",
                 "runtime": "stable-diffusion.cpp (subprocess)",
                 "styleTags": ["photoreal", "general", "gguf", "cross-platform"],
-                "taskSupport": ["txt2img"],
+                "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 6.2,
                 # RTX 4090, 2026-11-19: 11.1 GB above the idle card at 1024 px, 15.3 GB at 1536 px.
                 "runtimeFootprintCudaGb": 11.5,
@@ -1197,7 +1197,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "name": "FLUX.2 Dev",
         "provider": "Black Forest Labs",
         "styleTags": ["general", "detailed", "flux"],
-        "taskSupport": ["txt2img", "img2img"],
+        "taskSupport": ["txt2img"],
         "sizeGb": 112.8,  # diffusers folders only; see the curated FLUX.2 Dev row
         "runtimeFootprintGb": 65.0,
         "runtimeFootprintMpsGb": 78.0,
@@ -1215,7 +1215,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "name": "FLUX.2 Klein 9B",
         "provider": "Black Forest Labs",
         "styleTags": ["general", "flux", "fast"],
-        "taskSupport": ["txt2img", "img2img"],
+        "taskSupport": ["txt2img"],
         "sizeGb": 49.23,
         "runtimeFootprintGb": 49.0,
         "runtimeFootprintMpsGb": 55.0,
@@ -1240,7 +1240,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "name": "FLUX.2 Klein 4B",
         "provider": "Black Forest Labs",
         "styleTags": ["general", "flux", "fast", "small"],
-        "taskSupport": ["txt2img", "img2img"],
+        "taskSupport": ["txt2img"],
         "sizeGb": 14.5,
         "runtimeFootprintGb": 13.0,
         "runtimeFootprintMpsGb": 16.0,
@@ -1262,7 +1262,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "name": "FLUX.2 Dev · Turbo",
         "provider": "Black Forest Labs · fal",
         "styleTags": ["general", "fast", "flux"],
-        "taskSupport": ["txt2img", "img2img"],
+        "taskSupport": ["txt2img"],
         "sizeGb": 49.5,
         "runtimeFootprintGb": 50.0,
         "runtimeFootprintMpsGb": 60.0,
@@ -1426,7 +1426,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "name": "GLM-Image",
         "provider": "Z.ai",
         "styleTags": ["general", "edit", "detailed"],
-        "taskSupport": ["txt2img", "img2img"],
+        "taskSupport": ["txt2img"],
         "sizeGb": 35.8,
         "runtimeFootprintGb": 40.0,
         "runtimeFootprintMpsGb": 45.0,

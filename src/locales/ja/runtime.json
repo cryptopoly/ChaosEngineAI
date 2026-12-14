@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "最高品質",
-      "hint": null
+      "hint": "長いコンテキスト、f16 キャッシュ"
     },
     "balanced": {
       "label": "バランス",
-      "hint": null
+      "hint": "一般的なチャット、q8_0 キャッシュ"
     },
     "speed": {
       "label": "最高速度",
-      "hint": null
+      "hint": "32K、投機的、ビジョンなし"
     },
     "memory": {
       "label": "最小メモリ",
-      "hint": null
+      "hint": "小さな q4_0 キャッシュ"
     }
   },
   "sliders": {
@@ -146,7 +146,7 @@
     "contextMayNotFit": "完全なコンテキストは収まらない可能性",
     "vramWontFit": "キャッシュが GPU に収まらない",
     "cardWontFit": "カードに収まりません",
-    "notFreeNow": null
+    "notFreeNow": "今は空きメモリに収まりません"
   },
   "cacheAdvice": {
     "modelExceedsRam": "モデルの重みだけで推定使用可能 RAM を超えています。より小さなモデルまたはより積極的な量子化を選択してください。",
@@ -155,17 +155,17 @@
     "vramNativeF16": "このコンテキストでの完全なネイティブ f16 KV キャッシュは約 {cacheGb} GB で、利用可能な GPU VRAM の {vramGb} GB を超えています。llama.cpp はシステム RAM にあふれ出す（トークンごとに低速な PCIe 転送が発生）か、割り当てに失敗します。コンテキストを下げる、FP16 レイヤーを減らす、または TurboQuant のメモリ節約を選んで、キャッシュを VRAM に収めてください。",
     "vramSelected": "選択した KV キャッシュはこのコンテキストで約 {cacheGb} GB あり、利用可能な GPU VRAM の {vramGb} GB を超えています。llama.cpp はシステム RAM にあふれ出す（トークンごとに低速な PCIe 転送が発生）か、割り当てに失敗します。コンテキストを下げる、FP16 レイヤーを減らす、または TurboQuant のメモリ節約を選んで、キャッシュを VRAM に収めてください。",
     "cardWontFit": "この起動には {vramGb} GB のカード上で約 {needGb} GB が必要です。コンテキストを減らすか、圧縮キャッシュかより小さい量子化を選んでください。",
-    "notFreeNow": null
+    "notFreeNow": "この起動にはカード上に約 {needGb} GB が必要ですが、今使えるのは {usableGb} GB です(空きメモリから llama.cpp が予備に残す {marginGb} GB を引いた量)。メモリに収める設定がオンなら、モデルの一部をシステム RAM に置いて読み込めます。コンテキストを減らす、小さいキャッシュタイプを選ぶ、投機的デコーディングをオフにする、GPU を使うプログラムを閉じる、のいずれかを試してください。"
   },
   "splash": {
-    "tooltip": null,
-    "label": null,
-    "installing": null,
-    "installButton": null,
-    "aboutTitle": null,
-    "body": null,
-    "requiresLabel": null,
-    "requiresBody": null
+    "tooltip": "Splash: DFlash 2 のドラフトと独自の Metal カーネルを備えた Mac 用エンジン。投機的デコーディングがオンのとき、この GGUF は llama.cpp ではなく Splash で読み込まれます。",
+    "label": "Splash (DFlash 2)",
+    "installing": "インストール中...",
+    "installButton": "Splash をインストール",
+    "aboutTitle": "Splash について",
+    "body": "Splash は {family} を、DFlash 2 のドラフトモデルと専用に書かれた Metal カーネルで動かします。このモデルでは llama.cpp の 2〜3 倍の速さになることも多くあります。モデルの隣にダウンロード済みのドラフトモデルがあればそれを使い、なければ 1 回だけダウンロードします。返信は llama.cpp と少し違うことがあります。llama.cpp で読み込むにはチェックを外してください。Splash が起動できない場合は、モデルは llama.cpp でも読み込まれます。",
+    "requiresLabel": "必要なもの:",
+    "requiresBody": "macOS 26.4 以降の Apple M3 以降。1 回限りのダウンロード(約 120 MB、Splash {version})。"
   },
   "tensorfold": {
     "tooltip": "TensorFold: 厳密な投機的デコーディング。モデルの MTP ヘッドやドラフトモデルが生成したドラフトはターゲットモデルで検証されるため、返信は逐次デコーディングと同一で、速度だけが向上します。",
@@ -238,9 +238,9 @@
       "requires": "組み込み"
     },
     "triattention": {
-      "description": null,
-      "requires": null,
-      "installHint": null
+      "description": "長い返信向けの KV キャッシュ圧縮。バックエンド自身の Python 内の vLLM 0.18 以前にパッチを当てます(NVIDIA GPU の Linux)。そのため、セットアップがインストールする新しい vLLM(別サーバーとして動作)とは併用できません。macOS では未対応です。",
+      "requires": "別の環境にある vLLM 0.18 以前と、モデル用の統計ファイル。",
+      "installHint": "アプリとは別の専用の Python 環境で実行し、そこからバックエンドを起動してください。"
     },
     "turboquant": {
       "description": "メモリ節約。KV キャッシュを 1〜4 ビットで保存し（3 ビットで約 4〜5 倍小さくなります）、長い会話をはるかに少ない RAM に収めます。代償は速度です。ネイティブより生成が遅くなり、MLX ではチャット履歴のキャッシュ再利用がオフになり、投機的デコーディングとは併用できません。長いコンテキストがメモリに収まらないときに選び、それ以外はネイティブのままにしてください。MLX ではアダマール回転 + Lloyd-Max コードブックを使用し、GGUF では llama-server-turbo を使用します。",
@@ -258,8 +258,8 @@
     "startedAt": "開始: {time}",
     "collapsedHint": "デフォルトでは折りたたまれています。インストールを試みた後に開くと、失敗の内容を確認できます。",
     "finishedAt": "終了: {time}",
-    "waitingForOutput": null,
-    "currentStep": null
+    "waitingForOutput": "(出力を待機中)",
+    "currentStep": "いま: {step}"
   },
   "strategyCard": {
     "turboMissingTooltip": "llama-server-turbo バイナリが必要ですが、インストールされていません。",
@@ -273,9 +273,9 @@
     "runInTerminal": "ターミナルで実行し、その後 ChaosEngineAI を再起動してください。",
     "updating": "アップデート中...",
     "updateAvailable": "アップデートあり",
-    "badgeCpuOnly": null,
-    "cpuOnlyNote": null,
-    "rebuildWithCuda": null
+    "badgeCpuOnly": "CPU 専用ビルド",
+    "cpuOnlyNote": "llama-server-turbo は CUDA なしでビルドされているため、GPU が一覧に出ず、すべてのトークンが CPU で処理されます。NVIDIA GPU を使うには、CUDA ツールキットをインストールして再ビルドしてください。",
+    "rebuildWithCuda": "CUDA で再ビルド"
   },
   "moeOffload": {
     "label": "システム RAM 上のエキスパート",
@@ -288,19 +288,19 @@
     "autoNow": "現在の自動設定: GPU に約 {gpu} GB、システム RAM に {ram} GB。",
     "autoNoFit": "現在の自動設定: すべてのエキスパートをシステム RAM に置いてもカードに収まりません。コンテキストを減らすか、より小さい量子化を選んでください。",
     "aboutTitle": "システム RAM 上のエキスパートについて",
-    "body": null,
-    "noneMoved": null,
-    "layersMoved": null,
-    "noneMayFail": null,
-    "layersMayFail": null
+    "body": "自動では、収まるときはすべてを GPU に置きます。収まらず、メモリに収める設定がオンのときは、エンジンが収まるまで 1 層ずつエキスパートをシステム RAM に移します。メモリに収める設定がオフのときは、GPU の空きメモリから ChaosEngineAI が数を決めます。エキスパートをシステム RAM に置く層が増えるほど、返信は遅くなります。",
+    "noneMoved": "指定なし: llama.cpp が {total} 層のうち約 {count} 層を移します",
+    "layersMoved": "{asked} 層を指定: llama.cpp が {total} 層のうち約 {count} 層を移します",
+    "noneMayFail": "なし、すべて GPU(今は収まらない可能性あり)",
+    "layersMayFail": "{total} 層のうち {count} 層(今は収まらない可能性あり)"
   },
   "incompat": {
     "triattention": "TriAttention には vLLM バックエンド(Linux + CUDA)が必要です。",
     "backend": "{engine} バックエンドとは互換性がありません。"
   },
   "vision": {
-    "label": null,
-    "aboutTitle": null,
-    "body": null
+    "label": "ビジョン(画像入力)",
+    "aboutTitle": "ビジョンについて",
+    "body": "モデルのビジョンプロジェクターを読み込み、添付した画像を読めるようにします。テキストのチャットではオフにしてください。プロジェクターが GPU メモリを使うため、大きなモデルの多くの部分が CPU で動くことがあり、読み込んだ状態では返信が 10〜30 % 遅くなりました。"
   }
 }

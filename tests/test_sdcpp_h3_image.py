@@ -99,7 +99,8 @@ class CatalogRowTests(unittest.TestCase):
 
         self.assertEqual(
             _image_variant_inputs(_row()),
-            {"acceptsGuidance": False, "acceptsNegativePrompt": False, "maxReferenceImages": 0},
+            {"acceptsGuidance": False, "acceptsNegativePrompt": False, "maxReferenceImages": 0,
+             "pictureInput": {"use": "none", "count": 0, "endFrame": False, "soundGuide": False}},
         )
 
 

@@ -130,6 +130,18 @@ class RenderPlanTests(unittest.TestCase):
         for leak in ("SECRET PROMPT", "My Film", str(self.folder)):
             self.assertNotIn(leak, meta)
 
+    def test_music_that_runs_past_the_last_shot_plays_on_over_the_end_card(self):
+        def lengths(preview=False, **audio):
+            p = project([shot("a"), shot("b")], [AudioClip(id="m", kind="music", start=0.0, source=AudioSource(
+                path="media/v.wav", measuredSeconds=audio.pop("seconds", 18.0)), **audio)])
+            p.export.endCard = True
+            return build_render_plan(self._files(p), preview, self.folder)["audio"][0]["duration"]
+
+        self.assertEqual(lengths(), 10.0)  # 8 s of shots and the 2 s card; the fade-out sits at its end
+        self.assertEqual(lengths(preview=True), 8.0)  # a preview has no cards
+        self.assertEqual(lengths(trimOut=9.0), 9.0)  # cut by hand: no further than the cut
+        self.assertEqual(lengths(seconds=5.0), 5.0)  # ends before the last shot does: untouched
+
     def test_ai_label_switch_and_cloned_voice_rule(self):
         p = self._files(project([shot("a")]))
         p.export.aiLabel.embedTag = False

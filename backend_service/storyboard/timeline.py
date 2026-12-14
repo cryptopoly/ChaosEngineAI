@@ -13,6 +13,7 @@ with absolute paths and prompt-free provenance metadata (D-34 rules).
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 import time
 from dataclasses import asdict, dataclass, field
@@ -162,15 +163,9 @@ def compute_timeline(project: Project, ready_only: bool = False) -> Timeline:
 
 def output_size(project: Project, preview: bool) -> tuple[int, int]:
     """Frame size for the export preset (a preset change reframes, it does not regenerate)."""
-    w, h = project.defaults.width, project.defaults.height
-    long_side, short_side = max(w, h), min(w, h)
-    preset = project.defaults.exportPreset
-    if preset == "16:9":
-        width, height = long_side, long_side * 9 / 16
-    elif preset == "9:16":
-        width, height = long_side * 9 / 16, long_side
-    else:
-        width = height = short_side
+    from backend_service.storyboard.formats import reframe
+
+    width, height = reframe(project.defaults.exportPreset, project.defaults.width, project.defaults.height)
     if preview:
         scale = PREVIEW_SHORT_SIDE / min(width, height)
         if scale < 1:
@@ -271,6 +266,12 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
     brand = plan_entries(project, folder)
     if preview:  # the Mixer plays a preview against its own timeline, which has no cards; the logo stays
         brand["title_card"] = brand["end_card"] = None
+    if brand["end_card"]:  # music that runs past the last shot plays on over the card, and fades out there
+        for entry, span in zip(audio, timeline.audio):
+            clip = project.clip(span.id)
+            if clip.kind == "music" and span.start + span.duration >= timeline.total - 0.01:  # type: ignore[union-attr]
+                cut = clip.trimOut - span.trim_in if clip.trimOut is not None and not clip.loop else math.inf  # type: ignore[union-attr]
+                entry["duration"] = round(min(span.duration + brand["end_card"]["seconds"], max(cut, span.duration)), 4)
     # The title card goes in front of the film, so the captions start that much later (whole frames, like the card).
     lead = round(brand["title_card"]["seconds"] * project.defaults.fps) / project.defaults.fps if brand["title_card"] else 0.0
     cue_list = captions_module.cues(project, compute_timeline(project, ready_only=True))

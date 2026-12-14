@@ -3,7 +3,7 @@
 import type { JobProgress } from "./chat";
 
 /** The aspect ratio (called the export preset in the stored project). */
-export type StoryboardExportPreset = "16:9" | "9:16" | "1:1";
+export type StoryboardExportPreset = "16:9" | "9:16" | "1:1" | "4:5" | "3:4";
 export type StoryboardResolution = "480p" | "720p" | "1080p" | "1440p" | "2160p";
 /** What a project's size reads as: a preset, another short side ("576p" for 1024x576) or "custom" (FU-213). */
 export type StoryboardResolutionLabel = StoryboardResolution | `${number}p` | "custom";
@@ -505,6 +505,8 @@ export interface StoryboardProject {
   plan?: StoryboardPlan;
   brand?: StoryboardBrand;
   planChat?: StoryboardPlanMessage[];
+  /** The lead's shot list before it is used or discarded: kept with the project, so a reload does not lose it. */
+  proposal?: StoryboardKeptProposal | null;
   /** S-M1: the song the film is cut to; absent or null when none. */
   song?: StoryboardSong | null;
   /** S-M2: the freestyle board's card positions (shot or reference id to board pixels); absent in older projects. */
@@ -691,6 +693,11 @@ export interface StoryboardOpArgs {
   plan_changes: StoryboardPlanChanges;
   add_plan_message: { role: "user" | "assistant"; text: string };
   clear_plan_chat: Record<string, never>;
+  /** The lead's shot list, kept with the project until it is used (`apply_plan`) or discarded. Not in Undo. */
+  keep_proposal: { proposal: StoryboardKeptProposal };
+  drop_proposal: Record<string, never>;
+  /** The last step of making a project: Undo never goes back past it. */
+  start_undo_here: Record<string, never>;
   /** S15: the brand kit; `logo` is a path, an `upload:` handle or a project `media/` path. */
   set_brand: {
     logo?: string;
@@ -702,6 +709,14 @@ export interface StoryboardOpArgs {
 }
 
 /** A shot the chat model proposed (S8). */
+export interface StoryboardKeptProposal {
+  shots: StoryboardPlannedShot[];
+  note: string;
+  model: string;
+  seconds: number;
+  sawPictures: boolean;
+}
+
 export interface StoryboardPlannedShot {
   title: string;
   stillPrompt: string;

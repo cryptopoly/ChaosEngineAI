@@ -507,7 +507,7 @@ NATIVE_MODELS: tuple[NativeModel, ...] = (
         kv_gb_per_ref=0.16,
         measured=True,
         note=(
-            "Measured on a 24 GB card with the model's own MTP head: 186 tok/s plain, about 420 on code; 20.1 GB "
+            "Measured figures (24 GB card, the model's own MTP head): 186 tok/s plain, about 420 on code; 20.1 GB "
             "at an 8,192-token window, 20.6 GB at 32,768 (the full 32K prompt ran at 156 tok/s)."
         ),
     ),
@@ -525,7 +525,7 @@ NATIVE_MODELS: tuple[NativeModel, ...] = (
         kv_gb_per_ref=0.65,
         measured=True,
         note=(
-            "Measured on a 24 GB card: 42 tok/s plain, 21.8 GB at an 8,192-token window, 22.1 GB at 12,288. "
+            "Measured figures (24 GB card): 42 tok/s plain, 21.8 GB at an 8,192-token window, 22.1 GB at 12,288. "
             "A 16,384-token window is refused (the KV pages need 1.27 GiB, 0.95 GiB are left), so keep the "
             "window at 12K or less on 24 GB. Images go through --vision."
         ),

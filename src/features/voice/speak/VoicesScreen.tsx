@@ -50,7 +50,7 @@ export function ChatCost({ cost }: { cost?: VoiceChatCost | null }) {
   const { t } = useTranslation("studio");
   if (!cost) return null;
   return (
-    <span className="muted-text voice-chat-cost" title={cost.measuredOn ?? undefined}>
+    <span className="muted-text voice-chat-cost">
       {t("voice.chatCalls.cost", {
         defaultValue: "first audio {warm} s ({cold} s cold), {memory} GB",
         warm: cost.firstAudioS,

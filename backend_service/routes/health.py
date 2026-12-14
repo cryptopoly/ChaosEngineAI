@@ -28,6 +28,15 @@ def health(request: Request) -> dict[str, Any]:
     }
 
 
+@router.get("/api/jobs/finished")
+def jobs_finished() -> dict[str, int]:
+    """How many heavy jobs (image, video, music, speech) have run and ended since the backend started, whoever
+    started them. An open gallery or library polls this small figure and reads its list again when it moves."""
+    from backend_service.helpers.job_queue import HEAVY_JOBS
+
+    return {"finished": HEAVY_JOBS.finished}
+
+
 @router.get("/api/workspace")
 def workspace(request: Request) -> dict[str, Any]:
     state = request.app.state.chaosengine

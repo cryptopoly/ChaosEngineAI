@@ -62,6 +62,7 @@ VIDEO_MODEL_HEADROOM = 1.0
 # so every megapixel above that resolution is charged this share of the model's footprint.
 # `scripts/measure-image-ceiling.py` measures the real figure on a machine.
 EXTRA_SHARE_PER_MEGAPIXEL = 0.15
+COMFORT_SHARE, COMFORT_MAX_GB = 1 / 8, 8.0  # of the machine's memory, left free when two big models share it
 # Stand-in footprint for a variant that has none, so its size still counts.
 UNKNOWN_FOOTPRINT_GB = 10.0
 _MEGAPIXEL = 1024 * 1024
@@ -628,6 +629,29 @@ def adjust_for_resident(
         "size_available_gb": vram,
         "reuse": reuse,
     }
+
+
+def comfort_gb() -> float:
+    """Memory that must stay free when two big models are in memory together. With less, the system swaps
+    and the render loses more time than an unload and a reload cost."""
+    import psutil
+
+    return min(COMFORT_MAX_GB, psutil.virtual_memory().total / 1024 ** 3 * COMFORT_SHARE)
+
+
+def credited(available_gb: float, pressure_percent: float, credit_gb: float) -> tuple[float, float]:
+    """The signals as they would read with ``credit_gb`` more free (a model that is about to be unloaded), or less
+    when it is negative (room that should be left over)."""
+    if not credit_gb:
+        return available_gb, pressure_percent
+    try:
+        import psutil
+
+        total_gb = psutil.virtual_memory().total / (1024 ** 3)
+    except Exception:
+        return available_gb + credit_gb, pressure_percent
+    available = max(0.0, min(total_gb, available_gb + credit_gb))
+    return available, pressure_percent_from_available(total_gb, available)
 
 
 def snapshot_memory_signals() -> tuple[float, float]:

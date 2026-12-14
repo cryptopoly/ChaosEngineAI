@@ -11,7 +11,7 @@ import { useChatSkillsEnabled, useEnabledSkillSummary } from "./skillsChat";
 
 /**
  * D0177: the composer's one Settings button. Its popover holds what used to sit under the message box as separate
- * chips: the Tools, Studio and Skills switches, Keep going and Prompts (their own buttons and panels, unchanged),
+ * chips: the Tools and Skills switches and Prompts (their own buttons and panels, unchanged),
  * and Temperature, Samplers and KV cache as closed groups with a summary, a changed mark and Reset. The button
  * says how many values differ from the default.
  */
@@ -23,8 +23,6 @@ export interface ChatComposerSettingsProps {
   showTools: boolean;
   enableTools: boolean;
   onToggleTools: (enabled: boolean) => void;
-  studioTools: boolean;
-  onToggleStudioTools?: (enabled: boolean) => void;
   defaultTemperature: number;
   temperatureOverride: number | null;
   onTemperatureOverrideChange: (value: number | null) => void;
@@ -36,8 +34,6 @@ export interface ChatComposerSettingsProps {
   defaultCacheBits: number;
   availableCacheStrategies: SystemStats["availableCacheStrategies"];
   loadedModelEngine?: string | null;
-  /** Where ChatKeepGoing puts its button and start panel while the popover is open (it stays mounted outside). */
-  keepGoingSlotRef?: (element: HTMLElement | null) => void;
   /** Starts open (unit tests render it once, without a click). */
   defaultOpen?: boolean;
 }
@@ -45,7 +41,6 @@ export interface ChatComposerSettingsProps {
 /** How many of the values in the Settings popover differ from the default: the number on the button. */
 export function chatSettingsChanged(values: {
   enableTools: boolean;
-  studioTools: boolean;
   skillsOn: boolean;
   temperatureOverride: number | null;
   samplerOverrides: SamplerOverrides;
@@ -53,7 +48,6 @@ export function chatSettingsChanged(values: {
 }): number {
   return (
     Number(values.enableTools)
-    + Number(values.studioTools)
     + Number(values.skillsOn)
     + Number(values.temperatureOverride != null)
     + samplerOverrideCount(values.samplerOverrides)
@@ -67,8 +61,6 @@ export function ChatComposerSettings({
   showTools,
   enableTools,
   onToggleTools,
-  studioTools,
-  onToggleStudioTools,
   defaultTemperature,
   temperatureOverride,
   onTemperatureOverrideChange,
@@ -80,7 +72,6 @@ export function ChatComposerSettings({
   defaultCacheBits,
   availableCacheStrategies,
   loadedModelEngine,
-  keepGoingSlotRef,
   defaultOpen = false,
 }: ChatComposerSettingsProps) {
   const { t } = useTranslation("chat");
@@ -91,7 +82,6 @@ export function ChatComposerSettings({
   const samplerCount = samplerOverrideCount(samplerOverrides);
   const changed = chatSettingsChanged({
     enableTools: enableTools && showTools,
-    studioTools: studioTools && showTools && Boolean(onToggleStudioTools),
     skillsOn,
     temperatureOverride,
     samplerOverrides,
@@ -107,7 +97,7 @@ export function ChatComposerSettings({
         aria-haspopup="dialog"
         aria-expanded={popover.open}
         title={t("composer.settings.tooltip", {
-          defaultValue: "Temperature, samplers, KV cache, tools, Studio, Keep going and prompts",
+          defaultValue: "Temperature, samplers, KV cache, tools and prompts",
         })}
         onClick={() => popover.setOpen((value) => !value)}
       >
@@ -152,30 +142,7 @@ export function ChatComposerSettings({
                   : t("tools.toggleLabel", { defaultValue: "Tools" })}
               </button>
             ) : null}
-            {showTools && onToggleStudioTools ? (
-              <button
-                className={`secondary-button composer-studio-toggle${studioTools ? " active-toggle" : ""}`}
-                type="button"
-                role="switch"
-                aria-checked={studioTools}
-                onClick={() => onToggleStudioTools(!studioTools)}
-                title={
-                  studioTools
-                    ? t("studioChat.switch.onTooltip", {
-                        defaultValue: "Studio tools on: the model can plan images, video, speech and music. Nothing renders until you approve the plan.",
-                      })
-                    : t("studioChat.switch.offTooltip", {
-                        defaultValue: "Offer the studio tools (images, video, speech, music, Storyboard) to this model",
-                      })
-                }
-              >
-                {studioTools
-                  ? t("studioChat.switch.on", { defaultValue: "Studio ON" })
-                  : t("studioChat.switch.label", { defaultValue: "Studio" })}
-              </button>
-            ) : null}
             {showTools ? <ChatSkillsSwitch sessionId={sessionId} /> : null}
-            <span className="chat-settings__slot" ref={keepGoingSlotRef} />
           </div>
           <div className="chat-settings__sections">
             <Disclosure

@@ -39,7 +39,7 @@ def run_swap(ctrl: Any, session_id: str) -> None:
             if not _active(ctrl, run):
                 break
             try:
-                job_id, error = swap.start_render(app_request, name, args)
+                job_id, error = swap.start_render(app_request, name, args, run.project_id)
             except Exception as exc:  # noqa: BLE001 - a render that cannot start is reported, the model comes back
                 job_id, error = None, f"{name} failed to start: {type(exc).__name__}: {exc}"
             if job_id:
@@ -51,6 +51,8 @@ def run_swap(ctrl: Any, session_id: str) -> None:
             if all(states.get(j) in FINISHED or j not in states for j in job_ids):
                 break
             time.sleep(ctrl.poll_seconds)
+    except Exception as exc:  # noqa: BLE001 - told to the model in the next nudge; the run is never left with nothing scheduled
+        errors.append(f"{type(exc).__name__}: {exc}")
     finally:
         _phase(ctrl, run, "reloading")
         if fields is not None:

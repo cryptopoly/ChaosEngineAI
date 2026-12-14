@@ -77,8 +77,8 @@ for (const [width, height] of [[1100, 760], [1400, 920], [375, 812]] as const) {
       await openApp(page);
       await (await primaryNav(page)).locator(".nav-button", { hasText: /^Dashboard/ }).click();
       await check(page, "Dashboard");
-      await (await primaryNav(page)).locator(".nav-button", { hasText: /^Projects/ }).click();
-      await check(page, "Projects");
+      await (await primaryNav(page)).locator(".nav-button", { hasText: /^Studio Projects/ }).click();
+      await check(page, "Studio Projects");
       for (const [group, child] of TABS) {
         await openTab(page, group, child);
         await check(page, `${group} > ${child}`);

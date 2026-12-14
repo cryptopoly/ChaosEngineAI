@@ -1,6 +1,8 @@
-"""D-60: studio tools in Chat (switch, scopes, approve-the-plan gate, result trimming). No real models."""
+"""D-60, D0230: the studio tools of a project lead (who gets them, scopes, approve-the-plan gate, result trimming).
+No real models."""
 
 import json
+import os
 import tempfile
 import threading
 import time
@@ -18,7 +20,6 @@ from backend_service.tools import BaseTool, StructuredToolOutput, ToolRegistry, 
 from backend_service.tools import studio_gate
 from backend_service.tools.studio import (
     CHAT_OWNER,
-    STUDIO_HINT,
     STUDIO_TOOL_NAMES,
     needs_approval,
     studio_registry,
@@ -26,6 +27,8 @@ from backend_service.tools.studio import (
     trim_result,
 )
 from backend_service.tools.studio_gate import DECLINED_TEXT, EDIT_TEXT, NO_ANSWER_TEXT, StudioGate, decide
+from backend_service.lead import LEAD_TEXT
+from tests.lead_helpers import installed_models, lead_sid, make_project
 from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot, make_test_client
 
 APP = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=None)))
@@ -78,13 +81,17 @@ class ToolListTests(unittest.TestCase):
         """storyboard_song lets Chat build a film to a track; timing lyrics by speech runs a job with no plan card."""
         reg = studio_registry(APP, base_registry, None)
         self.assertIn("storyboard_song", reg.available_names())
-        self.assertNotIn("storyboard_batch", reg.available_names())  # the batch bar has pause and resume
         tool = next(t for t in studio_tools(APP) if t.name == "storyboard_song")
         actions = tool._schema["properties"]["action"]["enum"]
         self.assertIn("cut_plan", actions)
         self.assertNotIn("lyric_captions", actions)
         only_studio = studio_registry(APP, base_registry, [])
         self.assertNotIn("calculator", only_studio.available_names())
+
+    def test_a_paused_batch_can_be_resumed_or_dropped_but_not_paused(self):
+        """The run's next step after a restart in the middle of a batch is to resume it; the batch bar has Pause."""
+        tool = next(t for t in studio_tools(APP) if t.name == "storyboard_batch")
+        self.assertEqual(tool._schema["properties"]["action"]["enum"], ["status", "resume", "cancel"])
 
     def test_no_cloned_voice_download_or_file_tools(self):
         names = {t.name for t in studio_tools(APP)}
@@ -111,7 +118,7 @@ class ToolListTests(unittest.TestCase):
     def test_descriptions_stay_compact(self):
         for tool in studio_tools(APP):
             self.assertLess(len(tool.description), 320, tool.name)
-        self.assertLess(len(STUDIO_HINT), 1000)
+        self.assertLess(len(LEAD_TEXT), 1600)
 
 
 class ScopeTests(unittest.TestCase):
@@ -576,6 +583,8 @@ class ChatStreamTests(unittest.TestCase):
     def setUp(self):
         self.tempdir = tempfile.TemporaryDirectory()
         root = Path(self.tempdir.name)
+        self.env = mock.patch.dict(os.environ, {"CHAOSENGINE_STORYBOARDS_DIR": str(root / "boards")})
+        self.env.start()
         state = ChaosEngineState(
             system_snapshot_provider=fake_system_snapshot,
             library_provider=fake_library,
@@ -588,29 +597,45 @@ class ChatStreamTests(unittest.TestCase):
         self.client = make_test_client(state)
         self.client.post("/api/models/load", json={"modelRef": "google/gemma-4-E4B-it", "modelName": "Gemma",
                                                    "source": "catalog", "backend": "mock"})
-        self.session = self.client.post("/api/chat/sessions", json={"title": "t"}).json()["session"]
+        self.chat = self.client.post("/api/chat/sessions", json={"title": "t"}).json()["session"]
+        self.project = make_project("Film")
+        self.session = {"id": lead_sid(self.project)}  # the lead's thread: the only kind with the studio tools
+        self.models = installed_models()
+        self.models.start()
 
     def tearDown(self):
+        self.models.stop()
+        self.env.stop()
         self.tempdir.cleanup()
 
-    def stream(self, **body):
-        response = self.client.post("/api/chat/generate/stream", json={"sessionId": self.session["id"], "prompt": "go", **body})
+    def stream(self, session_id=None, **body):
+        response = self.client.post("/api/chat/generate/stream",
+                                    json={"sessionId": session_id or self.session["id"], "prompt": "go", **body})
         return [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
 
-    def test_switch_off_offers_no_studio_tools(self):
-        self.stream(enableTools=True)
+    def test_a_chat_thread_gets_no_studio_tools_whatever_the_request_asks(self):
+        self.stream(self.chat["id"], enableTools=True, studioTools=True, studioAutoApprove=True)
         self.assertNotIn("generate_image", self.runtime.tools_seen[0])
-        self.assertNotIn("Studio tools are on", self.runtime.system_prompts[0])
+        self.assertNotIn("storyboard_project", self.runtime.tools_seen[0])
+        self.assertNotIn("project lead", self.runtime.system_prompts[0])
 
-    def test_switch_on_offers_studio_tools_and_the_hint(self):
-        self.stream(studioTools=True)
+    def test_a_lead_thread_gets_the_studio_tools_and_the_lead_text(self):
+        self.stream()
         self.assertIn("generate_image", self.runtime.tools_seen[0])
+        self.assertIn("storyboard_generate", self.runtime.tools_seen[0])
         self.assertNotIn("speak_cloned", self.runtime.tools_seen[0])
         self.assertNotIn("calculator", self.runtime.tools_seen[0])  # chat tools only when Tools is on too
-        self.assertIn("Studio tools are on", self.runtime.system_prompts[0])
+        self.assertIn(f"You are the project lead for one film in this app. The project exists: id {self.project.id}",
+                      self.runtime.system_prompts[0])
         both = self.runtime.tools_seen
-        self.stream(studioTools=True, enableTools=True)
+        self.stream(enableTools=True)
         self.assertIn("calculator", both[-1])
+
+    def test_a_lead_thread_is_not_listed_with_the_chats(self):
+        self.stream()
+        listed = [s["id"] for s in self.client.get("/api/workspace").json()["chatSessions"]]
+        self.assertIn(self.chat["id"], listed)
+        self.assertNotIn(self.session["id"], listed)
 
     def test_plan_card_approve_then_job_runs(self):
         from backend_service.mcp_bridge.tools import HANDLERS
@@ -640,7 +665,7 @@ class ChatStreamTests(unittest.TestCase):
         thread = threading.Thread(target=click, daemon=True)
         thread.start()
         with mock.patch.dict(HANDLERS, {"generate_image": fake_image}):
-            events = self.stream(studioTools=True)
+            events = self.stream()
         thread.join()
         self.assertEqual(self.decision.status_code, 200)
         self.assertEqual(ran, ["rose poster"])
@@ -685,7 +710,7 @@ class ChatStreamTests(unittest.TestCase):
         captured = {}
         with mock.patch.object(generation, "StreamingResponse", lambda body, **kw: captured.setdefault("body", body)):
             self.client.app.state.chaosengine.generate_stream(
-                generation.GenerateRequest(sessionId=self.session["id"], prompt="go", studioTools=True),
+                generation.GenerateRequest(sessionId=self.session["id"], prompt="go"),
                 app_request=SimpleNamespace(app=self.client.app))
         body = captured["body"]
         for chunk in body:
@@ -697,7 +722,7 @@ class ChatStreamTests(unittest.TestCase):
         self.assertEqual([p["items"][0]["callId"] for p in turn["plans"]], ["c1"])
         self.assertFalse(self.client.app.state.chaosengine.is_chat_cancel_requested(self.session["id"]))
         # The reloaded window lists the thread with the user's message and no reply yet.
-        listed = next(s for s in self.client.get("/api/workspace").json()["chatSessions"] if s["id"] == self.session["id"])
+        listed = next(s for s in self.client.app.state.chaosengine.chat_sessions if s["id"] == self.session["id"])
         self.assertEqual(listed["messages"][-1]["role"], "user")
         answer = self.client.post(f"/api/chat/studio/plans/{turn['plans'][0]['planId']}/decision",
                                   json={"decisions": {"c1": "approve"}})
@@ -721,7 +746,7 @@ class ChatStreamTests(unittest.TestCase):
         captured = {}
         with mock.patch.object(generation, "StreamingResponse", lambda body, **kw: captured.setdefault("body", body)):
             self.client.app.state.chaosengine.generate_stream(
-                generation.GenerateRequest(sessionId=self.session["id"], prompt="go", studioTools=True),
+                generation.GenerateRequest(sessionId=self.session["id"], prompt="go"),
                 app_request=SimpleNamespace(app=self.client.app))
         body = captured["body"]
         for chunk in body:
@@ -734,13 +759,16 @@ class ChatStreamTests(unittest.TestCase):
             self.assertEqual(studio_gate._PLANS, {})
         self.assertFalse(studio_gate.turn_running(self.session["id"]))
 
-    def test_auto_approve_runs_without_a_plan(self):
+    def test_a_request_cannot_approve_its_own_renders(self):
+        """Only the run's grant, chosen by the owner at Start, lets a render go without a card."""
         from backend_service.mcp_bridge.tools import HANDLERS
 
         self.runtime.replies = [result("", [call("generate_image", {"prompt": "rose"}, "c1")]), result("ok")]
+        thread, _seen = answer_when_pending(lambda plan: {"c1": "approve"})
         with mock.patch.dict(HANDLERS, {"generate_image": lambda ctx, args: {"jobId": "job-1", "state": "queued"}}):
-            events = self.stream(studioTools=True, studioAutoApprove=True)
-        self.assertFalse(any("studioPlan" in e for e in events))
+            events = self.stream(studioAutoApprove=True)
+        thread.join()
+        self.assertTrue(any("studioPlan" in e for e in events))
         self.assertEqual(json.loads(next(e["toolCallResult"] for e in events if "toolCallResult" in e)["result"])["jobId"], "job-1")
 
     def test_job_routes_only_show_chat_jobs(self):

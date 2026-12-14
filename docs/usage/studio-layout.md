@@ -10,7 +10,7 @@ Both Studios open on the controls you use every time:
 - **Model** and **Prompt**.
 - An input-image picker where the model takes one (a reference image in Image Studio, a start image in Video
   Studio).
-- The quality preset and the standard size buttons. Image Studio has an aspect row (1:1, 3:2, 2:3, 4:3, 3:4,
+- The quality preset and the standard size buttons. Image Studio has an aspect row (1:1, 3:2, 2:3, 4:5, 4:3, 3:4,
   16:9, 9:16, 21:9) and a size row (0.5, 1, 2, 4 and 8 MP). Video Studio has an aspect row and named
   resolutions (SD 480p up to 8K). A button the model cannot take is greyed out with the reason.
 - The run estimate strip and **Generate**.

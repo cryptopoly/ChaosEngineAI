@@ -41,7 +41,7 @@
     "storyProjects": "Projets",
     "storyBoard": "Tableau",
     "storyMixer": "Mixeur",
-    "projects": "Projets",
+    "projects": "Projets du Studio",
     "videoUpscale": "Agrandir"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "Vos films, un dossier chacun",
     "storyBoard": "Plans, prises et prompts",
     "storyMixer": "Image, son et export",
-    "projects": "Films storyboard : plans, son, export",
+    "projects": "Films réalisés avec le chef de projet, ou à la main",
     "videoUpscale": "Rendre une vidéo plus nette et plus grande"
   },
   "tabShortLabels": {
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "Principale",
     "sectionMake": "Créer",
     "sectionRun": "Exécuter",
-    "menuButton": "Menu"
+    "menuButton": "Menu",
+    "leadWaiting": "{n, plural, one {Un chef de projet vous attend} other {# chefs de projet vous attendent}}"
   },
   "slashCommands": {
     "menuAriaLabel": "Commandes barre oblique"
@@ -227,8 +228,8 @@
     "startChat": "Démarrer la discussion",
     "loadForChat": "Charger pour la discussion",
     "loadForServer": "Charger pour le serveur",
-    "memoryTitle": null,
-    "loadAnywayButton": null
+    "memoryTitle": "Cela ne tient peut-être pas pour l’instant",
+    "loadAnywayButton": "Charger quand même"
   },
   "serverTab": {
     "orphans": {
@@ -783,7 +784,7 @@
     "reveal": "Afficher",
     "delete": "Supprimer",
     "more": "Plus d'actions",
-    "upscaledFrom": null
+    "upscaledFrom": "Agrandi {scale}x depuis {width} x {height}"
   },
   "benchmarkScatter": {
     "emptyState": "Lancez quelques benchmarks pour remplir le nuage de points.",
@@ -874,16 +875,16 @@
     "sourceModel": "Taille du cache calculée d'après les données du modèle lui-même ({source}).",
     "sourceHub": "Taille du cache calculée d'après la configuration du modèle sur Hugging Face.",
     "sourceEstimate": "Estimation approximative du cache d'après le nombre de paramètres ; elle devient exacte une fois le modèle téléchargé.",
-    "measuredSpeculative": null,
-    "measuredVisionOn": null,
-    "measuredVisionOff": null,
-    "measuredExperts": null,
-    "measuredAt": null,
-    "measuredAtOther": null,
-    "measuredUnknown": null,
-    "denseOffload": null,
-    "expertsOffloadWarn": null,
-    "expertsOffloadNote": null
+    "measuredSpeculative": "spéculatif",
+    "measuredVisionOn": "Vision activée",
+    "measuredVisionOff": "Vision désactivée",
+    "measuredExperts": "{count} couches d’experts en RAM",
+    "measuredAt": "mesuré avec {settings}",
+    "measuredAtOther": "mesuré avec d’autres réglages ({settings})",
+    "measuredUnknown": "mesuré, réglages inconnus",
+    "denseOffload": "Tout le modèle ne tient pas sur le GPU avec ces réglages, donc llama.cpp en exécute une partie sur le CPU. Attendez-vous à des réponses bien plus lentes.",
+    "expertsOffloadWarn": "Environ {layers} couches d’experts sur {total} tourneront sur le CPU. Attendez-vous à des réponses nettement plus lentes.",
+    "expertsOffloadNote": "Environ {layers} couches d’experts sur {total} tourneront sur le CPU, donc les réponses seront un peu plus lentes."
   },
   "reasoningPanel": {
     "label": "Réflexion",
@@ -1385,16 +1386,16 @@
     "readySummary": "WSL2 ({distro}) + le passage de CUDA sont prêts. Installez vLLM dans un venv isolé à l'emplacement ~/.chaosengine/vllm-venv (environ 9 Go à télécharger, 10-15 min)."
   },
   "vllmPanel": {
-    "installing": null,
-    "update": null,
-    "reinstall": null,
-    "install": null,
-    "title": null,
-    "description": null,
-    "installed": null,
-    "notInstalled": null,
-    "sharedUnused": null,
-    "sharedInUse": null
+    "installing": "Installation...",
+    "update": "Mettre à jour vers {version}",
+    "reinstall": "Réinstaller",
+    "install": "Installer vLLM",
+    "title": "vLLM (NVIDIA)",
+    "description": "Exécute des modèles de chat safetensors, avec des brouillons DFlash quand il en existe. Il s’installe dans son propre environnement avec son propre PyTorch, donc il ne modifie jamais le runtime GPU utilisé pour les images et la vidéo. TriAttention ne fonctionne pas avec lui.",
+    "installed": "vLLM {version} est installé dans {path}.",
+    "notInstalled": "Non installé. vLLM {version} ira dans {path} ; le téléchargement fait plusieurs Go.",
+    "sharedUnused": "Un ancien vLLM {version} se trouve encore dans le dossier de paquets partagé {path}. L’app ne l’utilise plus et n’a rien supprimé. Il a pu remplacer le PyTorch du runtime GPU : relancez Installer le runtime GPU pour remettre la version testée. Pour libérer l’espace, supprimez le dossier vllm et son dossier vllm-*.dist-info.",
+    "sharedInUse": "vLLM {version} se trouve dans le dossier de paquets partagé {path}, où il peut remplacer le PyTorch du runtime GPU. Installez vLLM ici pour le déplacer dans son propre environnement ; rien n’est supprimé de l’ancien dossier."
   },
   "acceleratorsBoostPack": {
     "installFailed": "La commande d'installation s'est terminée avec un code d'erreur.",
@@ -1524,8 +1525,8 @@
     "noticeHide": "Masquer",
     "noticeInstall": "Installer la version CUDA",
     "noticeInstalling": "Installation de la version CUDA...",
-    "noticeOutdated": null,
-    "noticeUpdate": null,
+    "noticeOutdated": "Votre build CUDA ({old}) est plus ancien que ce dont cette version de l’app a besoin ({tag}). Les modèles de chat tournent avec le build Vulkan jusqu’à la mise à jour.",
+    "noticeUpdate": "Mettre à jour le build CUDA",
     "reinstall": "Réinstaller",
     "title": "Version CUDA pour les modèles de chat (NVIDIA)"
   },
@@ -1558,17 +1559,17 @@
     "backendOffline": {
       "title": "Le backend ne répond pas.",
       "detail": "Ce que vous voyez n'est peut-être plus à jour et les actions échoueront jusqu'à son retour. L'application se reconnecte toute seule.",
-      "restartingTitle": null,
-      "gaveUpTitle": null,
-      "gaveUpDetail": null,
-      "recentExits": null,
-      "stoppedTitle": null,
-      "stoppedDetail": null,
-      "unresponsiveDetail": null,
-      "waitingDetail": null,
-      "restart": null,
-      "reason": null,
-      "logPath": null
+      "restartingTitle": "Le backend s’est arrêté et redémarre.",
+      "gaveUpTitle": "Le backend s’est arrêté et n’a pas été redémarré.",
+      "gaveUpDetail": "L’app a cessé d’essayer de le démarrer seule. Redémarrez-le pour réessayer.",
+      "recentExits": "Il s’est arrêté {count, plural, one {# fois} other {# fois}} dans la dernière minute.",
+      "stoppedTitle": "Le backend est arrêté.",
+      "stoppedDetail": "Rien ne le redémarre seul. Redémarrez-le pour continuer.",
+      "unresponsiveDetail": "Il tourne encore et est peut-être occupé. L’app se reconnecte dès qu’il répond. Redémarrez-le si cela dure.",
+      "waitingDetail": "Ce que vous voyez est peut-être périmé et les actions échoueront tant qu’il n’est pas revenu. L’app se reconnecte dès qu’il répond de nouveau.",
+      "restart": "Redémarrer le backend",
+      "reason": "Raison de l’arrêt :",
+      "logPath": "Journal complet : {path}"
     }
   },
   "secretMask": {
@@ -1588,8 +1589,8 @@
     "overFreeCard": "Plus que ce que la carte a de libre maintenant. Avec « Tenir en mémoire » activé, il démarre quand même, avec une partie du modèle dans la RAM système ou un contexte plus court, et répond plus lentement. Décharger les modèles d'image, de vidéo ou d'audio, ou fermer les apps qui utilisent le GPU, aide.",
     "inSystemRam": "{value} Go de plus restent en mémoire système.",
     "reclaim": "Libre inclut les {value} Go que le modèle de chat chargé libère au chargement de celui-ci.",
-    "embeddingsInRam": null,
-    "expertsInRam": null
+    "embeddingsInRam": "{value} Go d’embeddings restent en RAM système (llama.cpp les garde toujours sur le CPU).",
+    "expertsInRam": "{value} Go d’experts attendent en RAM système."
   },
   "updater": {
     "noUpdatesMessage": "Vous utilisez la dernière version de ChaosEngineAI.",
@@ -1604,13 +1605,14 @@
     "deleting": "Suppression du modèle…"
   },
   "appConfirm": {
-    "title": null,
-    "cancel": null,
-    "confirm": null,
-    "delete": null,
-    "remove": null,
-    "stop": null,
-    "move": null,
-    "reinstall": null
-  }
+    "title": "Veuillez confirmer",
+    "cancel": "Annuler",
+    "confirm": "OK",
+    "delete": "Supprimer",
+    "remove": "Retirer",
+    "stop": "Arrêter",
+    "move": "Déplacer",
+    "reinstall": "Réinstaller"
+  },
+  "beta": "beta"
 }

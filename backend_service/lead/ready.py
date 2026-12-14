@@ -1,0 +1,263 @@
+"""The ready check before a project lead starts (D0230), and the notes on a finished film.
+
+``check`` answers what the Film setup screen asks before Start: is there a pictures model and does it keep a
+character's look from a cast picture, is there a clips model and does it fit the film's size on this computer with
+the chat model unloaded (it steps aside for a render that needs its memory), is there a music model. Each size the
+screen offers gets the same fit mark. The line about the lead's own chat model is the screen's: it knows which
+chat models are installed and can load one. ``notes`` says what a finished film fell short on, from the saved
+takes and batches, so a shortfall is always told.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+RESOLUTIONS = ("480p", "720p", "1080p", "1440p", "2160p")
+CLIP_SECONDS = 4  # the fit is for a clip this long, as on the format picker
+CLIP_LENGTHS = (10.0, 8.0, 6.0, 5.0, 4.0, 3.0)  # the shot lengths tried, longest first
+TIGHT_GB = 3.0  # less than this to spare reads as "tight"
+
+
+def room_gb(state: Any) -> float | None:
+    """Memory a render can have here: what is free now plus what the chat model gives back when it steps aside."""
+    try:
+        from backend_service.keep_going.gpu_swap import AppSwap
+
+        swap = AppSwap(state)
+        free = swap.free_gb()
+        return None if free is None else float(free) + float(swap.chat_gb() or 0.0)
+    except Exception:  # noqa: BLE001 - an unknown figure gives "unknown" marks, never a failed screen
+        return None
+
+
+def steps_aside(state: Any, need_gb: float | None) -> bool | None:
+    """Whether the chat model is unloaded for a clip that needs this much: the same choice the run makes before a
+    render. None when a figure is unknown or no chat model is loaded."""
+    if need_gb is None:
+        return None
+    try:
+        from backend_service.keep_going.gpu_swap import AppSwap, swap_decision
+
+        swap = AppSwap(state)
+        chat = swap.chat_gb()
+        if not chat:
+            return None
+        if swap.gate_makes_room():  # no card of its own: the render's memory gate decides
+            from backend_service.helpers.chat_room import verdict
+
+            answer = verdict(state, float(need_gb))
+            return None if answer == "unknown" else answer == "chat-unloads"
+        choice = swap_decision("auto", job_gb=float(need_gb), free_gb=swap.free_gb(), chat_gb=chat)
+        return None if choice.why == "unknown" else choice.swap
+    except Exception:  # noqa: BLE001 - unknown: the screen suggests nothing
+        return None
+
+
+def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, room: float | None,
+             seconds: float = CLIP_SECONDS) -> dict[str, Any]:
+    """``level`` (safe, tight, wontfit or unknown) and ``needGb`` for a short clip of this size with this model."""
+    if variant is None or room is None:
+        return {"level": "unknown", "needGb": None}
+    try:
+        from backend_service.helpers.render_need import starts_from_picture, video_need_gb, video_render_size
+
+        render_width, render_height, frames = video_render_size(variant, width, height, max(8, round(seconds * fps)))
+        need = float(video_need_gb(variant, render_width, render_height, frames,
+                                   from_picture=starts_from_picture(variant)))
+    except Exception:  # noqa: BLE001
+        return {"level": "unknown", "needGb": None}
+    level = "wontfit" if need > room else "tight" if need > room - TIGHT_GB else "safe"
+    return {"level": level, "needGb": round(need, 1)}
+
+
+def longest_clip(app_request: Any, project: Any) -> float | None:
+    """The longest shot of the film's size this computer can render, for the shot list: a 1080p clip of 4 s can fit
+    where one of 5 s does not. None when any usual length fits, when none does (the ready check says so), or when
+    the figures are unknown."""
+    from backend_service.routes.storyboard import _project_variant
+    from backend_service.storyboard.automatic import film_model_id
+
+    try:
+        d = project.defaults
+        variant = _project_variant(app_request, "video", film_model_id(app_request, project, "video"))[0]
+        room = room_gb(app_request.app.state.chaosengine)
+        levels = {s: clip_fit(variant, d.width, d.height, d.fps, room, s)["level"] for s in CLIP_LENGTHS}
+    except Exception:  # noqa: BLE001 - the shot list is written without a limit, and the render gate still decides
+        return None
+    if levels[CLIP_LENGTHS[0]] != "wontfit":
+        return None
+    return next((s for s in CLIP_LENGTHS if levels[s] in ("safe", "tight")), None)
+
+
+def _keeps_look(variant: dict[str, Any] | None) -> bool:
+    from backend_service.storyboard.style import picture_slots
+
+    return picture_slots(variant) > 0
+
+
+def recommended(state: Any, kind: str, job: str) -> dict[str, Any] | None:
+    """The catalogue's best pick for ``job`` on this computer, installed or not (``helpers.model_advice``): ``id``,
+    ``name``, ``reason``, ``installed``, ``sizeGb`` (the download), ``gated``, ``tight``, ``thin`` and ``licence``
+    when it limits commercial use. None when no ranked model runs here."""
+    try:
+        from backend_service.mcp_bridge import models as bridge_models
+
+        for family in bridge_models._families(state, kind):
+            for variant in family.get("variants") or []:
+                for pick in variant.get("advice") or []:
+                    if pick["job"] == job and pick["pick"] == "best":
+                        return pick
+    except Exception:  # noqa: BLE001 - advice is an extra line; the check never fails for it
+        pass
+    return None
+
+
+def lead_recommended(state: Any) -> dict[str, Any] | None:
+    """The chat model recommended to lead a film on this computer, installed or not (job ``film-lead``): one that
+    uses tools, judged on its own memory since the lead steps aside for renders. None when none runs here."""
+    try:
+        from backend_service.helpers.discovery import _model_family_payloads
+
+        for family in _model_family_payloads(state._system_snapshot_provider(), state._library()):
+            for variant in family.get("variants") or []:
+                for pick in variant.get("advice") or []:
+                    if pick["job"] == "film-lead" and pick["pick"] == "best":
+                        return pick
+    except Exception:  # noqa: BLE001 - advice is an extra line; the check never fails for it
+        pass
+    return None
+
+
+def check(app_request: Any, project: Any) -> dict[str, Any]:
+    from backend_service.helpers.media_input import picture_input
+    from backend_service.mcp_bridge import models as bridge_models
+    from backend_service.routes.storyboard import _final_model, _project_variant
+    from backend_service.storyboard.automatic import film_model_id
+    from backend_service.storyboard.formats import size_for
+
+    state = app_request.app.state.chaosengine
+    d = project.defaults
+    lines: list[dict[str, Any]] = []
+
+    # Automatic follows the advice: a film with a cast gets an installed model that keeps a look, when there is one.
+    image, _why = _project_variant(app_request, "image", film_model_id(app_request, project, "image"))
+    final = _project_variant(app_request, "image", _final_model(app_request, project))[0] if image else None
+    # What to recommend on each line, installed or not: the screen offers one button to switch to it or get it.
+    # A film's shots share people and places, so its pictures job is always the one that keeps a look.
+    advice = {"recommended": recommended(state, "image", "pictures-look")}
+    if image is None:
+        lines.append({"id": "pictures", "level": "stop", "code": "missing" if d.imageModel is None else "not-installed",
+                      "model": d.imageModel, **advice})
+    else:
+        keeps = _keeps_look(image)
+        lines.append({"id": "pictures", "level": "ok" if keeps else "warn", "code": "keeps-look" if keeps else "words-only",
+                      "model": image.get("name"), "modelId": image.get("id"),
+                      "finalModel": (final or {}).get("name"), "finalModelId": (final or {}).get("id"),
+                      "cast": [r.name for r in project.references.characters if r.name.strip()][:6],
+                      "pictureInput": picture_input(image, "image"), **advice})
+
+    room = room_gb(state)
+    aside: bool | None = None
+    video, _why = _project_variant(app_request, "video", film_model_id(app_request, project, "video"))
+    advice = {"recommended": recommended(state, "video", "clip-from-picture")}
+    fits: dict[str, dict[str, Any]] = {}
+    for resolution in RESOLUTIONS:
+        try:
+            width, height = size_for(d.exportPreset, resolution)
+        except Exception:  # noqa: BLE001
+            continue
+        fits[resolution] = clip_fit(video, width, height, d.fps, room)
+    if video is None:
+        lines.append({"id": "clips", "level": "stop", "code": "missing" if d.videoModel is None else "not-installed",
+                      "model": d.videoModel, **advice})
+    else:
+        own = clip_fit(video, d.width, d.height, d.fps, room)
+        aside = steps_aside(state, own["needGb"])
+        level = {"safe": "ok", "tight": "warn", "wontfit": "stop", "unknown": "ok"}[own["level"]]
+        fallback = next((r for r in reversed(RESOLUTIONS) if fits.get(r, {}).get("level") == "safe"), None)
+        takes = picture_input(video, "video")
+        words_only = takes["use"] != "start"  # a shot's clip cannot start from its picture
+        lines.append({"id": "clips", "level": "warn" if words_only and level == "ok" else level, "code": own["level"],
+                      "model": video.get("name"), "modelId": video.get("id"), "needGb": own["needGb"],
+                      "fitsAt": fallback if level == "stop" else None, "wordsOnly": words_only,
+                      "pictureInput": takes, **advice})
+
+    try:
+        music, score = bridge_models.music_model(state, instrumental=True), bridge_models.score_advice(state)
+    except Exception:  # noqa: BLE001
+        music, score = None, None
+    lines.append({"id": "music", "level": "ok" if music else "warn", "code": "ok" if music else "missing",
+                  "model": (music or {}).get("name"), "modelId": (music or {}).get("id"),
+                  # Most films want a score, so the pick is for music without vocals.
+                  "recommended": score})
+
+    look_models = []
+    if image is not None and not _keeps_look(image):
+        for row in bridge_models.installed_models(state, "image"):
+            variant = _project_variant(app_request, "image", str(row["id"]))[0]
+            if variant is not None and _keeps_look(variant):
+                look_models.append({"id": row["id"], "name": row["name"]})
+    return {
+        "lines": lines,
+        "resolutions": fits,
+        "roomGb": round(room, 1) if room is not None else None,
+        "stepsAside": aside,
+        "lookModels": look_models[:8],
+        "leadRecommended": lead_recommended(state),
+        "canStart": not any(line["level"] == "stop" for line in lines),
+    }
+
+
+def pin_models(app_request: Any, project: Any) -> dict[str, Any]:
+    """The ``defaults`` to save when the lead starts, so the film's models are named, never "Automatic": the
+    stills model, the final-pass one (the same unless the owner chose another) and the clips model."""
+    from backend_service.routes.storyboard import _project_variant
+
+    d = project.defaults
+    out: dict[str, Any] = {}
+    from backend_service.storyboard.automatic import film_model_id
+
+    image = _project_variant(app_request, "image", film_model_id(app_request, project, "image"))[0]
+    video = _project_variant(app_request, "video", film_model_id(app_request, project, "video"))[0]
+    if d.imageModel is None and image is not None:
+        out["imageModel"] = str(image["id"])
+    if d.finalImageModel is None and image is not None:
+        out["finalImageModel"] = str(image["id"])
+    if d.videoModel is None and video is not None:
+        out["videoModel"] = str(video["id"])
+    return out
+
+
+def notes(project: Any) -> list[dict[str, Any]]:
+    """What the film fell short on, as codes the screen words: no music because nothing here can make it, pictures
+    made without the cast picture, shots that took more than one try, shots that still failed."""
+    from backend_service.keep_going.project_state import no_music_model
+
+    out: list[dict[str, Any]] = []
+    if project.song is None and not any(a.kind == "music" for a in project.audio) and no_music_model():
+        out.append({"code": "no-music"})
+    words_only = 0
+    for shot in project.shots:
+        take = shot.active()
+        if take is not None and take.settings.get("castNote"):
+            words_only += 1
+    if words_only:
+        out.append({"code": "cast-words", "shots": words_only})
+    tries: dict[str, int] = {}
+    failed: set[str] = set()
+    for batch in project.batches:
+        for result in batch.results:
+            if result.state in ("done", "failed"):
+                tries[result.shotId] = tries.get(result.shotId, 0) + (1 if result.kind == "clip" else 0)
+            if result.state == "failed":
+                failed.add(result.shotId)
+            elif result.state == "done":
+                failed.discard(result.shotId)
+    order = {shot.id: n for n, shot in enumerate(sorted(project.shots, key=lambda s: s.order), start=1)}
+    for shot_id, count in tries.items():
+        if count > 1 and shot_id in order:
+            out.append({"code": "tries", "shot": order[shot_id], "tries": count})
+    still_failed = sorted(order[s] for s in failed if s in order)
+    if still_failed:
+        out.append({"code": "failed", "shots": still_failed[:20]})
+    return out[:12]

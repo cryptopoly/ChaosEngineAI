@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from backend_service.helpers.chat_room import uses_chat_model
 from backend_service.helpers.formatting import _benchmark_label
 from backend_service.helpers.persistence import (
     MAX_BENCHMARK_RUNS,
@@ -217,6 +218,7 @@ def _cancelled_response(state: ChaosEngineState, run: _ActiveRun) -> dict[str, A
         }
 
 
+@uses_chat_model
 def _run_benchmark(state: ChaosEngineState, request: BenchmarkRunRequest, run: _ActiveRun) -> dict[str, Any]:
     from backend_service.app import compute_cache_preview
 

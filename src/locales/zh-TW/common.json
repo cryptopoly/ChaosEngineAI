@@ -41,7 +41,7 @@
     "storyProjects": "專案",
     "storyBoard": "分鏡板",
     "storyMixer": "混音台",
-    "projects": "專案",
+    "projects": "工作室專案",
     "videoUpscale": "放大"
   },
   "tabCaptions": {
@@ -78,7 +78,7 @@
     "storyProjects": "你的影片，每部一個資料夾",
     "storyBoard": "鏡頭、版本和提示詞",
     "storyMixer": "畫面、聲音和匯出",
-    "projects": "分鏡影片：鏡頭、聲音、匯出",
+    "projects": "由專案負責人製作或手動製作的影片",
     "videoUpscale": "讓影片更清晰、更大"
   },
   "tabShortLabels": {
@@ -120,7 +120,7 @@
     "music": "音樂",
     "storyboard": "分鏡"
   },
-  "tabsCount": "{count, plural, other {# 個分頁}}",
+  "tabsCount": "{count, plural, other {# 個頁籤}}",
   "sidebar": {
     "backendOnline": "後端線上",
     "backendOffline": "離線",
@@ -129,7 +129,8 @@
     "primaryNavAriaLabel": "主導覽",
     "sectionMake": "創作",
     "sectionRun": "執行",
-    "menuButton": "選單"
+    "menuButton": "選單",
+    "leadWaiting": "{n, plural, other {# 位專案負責人正在等您}}"
   },
   "slashCommands": {
     "menuAriaLabel": "斜線命令"
@@ -227,8 +228,8 @@
     "startChat": "開始對話",
     "loadForChat": "為對話載入",
     "loadForServer": "為伺服器載入",
-    "memoryTitle": null,
-    "loadAnywayButton": null
+    "memoryTitle": "現在可能放不下",
+    "loadAnywayButton": "仍然載入"
   },
   "serverTab": {
     "orphans": {
@@ -783,7 +784,7 @@
     "reveal": "顯示位置",
     "delete": "刪除",
     "more": "更多操作",
-    "upscaledFrom": null
+    "upscaledFrom": "從 {width} x {height} 放大 {scale} 倍"
   },
   "benchmarkScatter": {
     "emptyState": "執行一些基準測試以填入散布圖。",
@@ -874,16 +875,16 @@
     "sourceModel": "快取大小根據模型本身的 {source} 計算。",
     "sourceHub": "快取大小根據 Hugging Face 上的模型設定計算。",
     "sourceEstimate": "根據參數量得出的快取粗略估算；模型下載後會變得精確。",
-    "measuredSpeculative": null,
-    "measuredVisionOn": null,
-    "measuredVisionOff": null,
-    "measuredExperts": null,
-    "measuredAt": null,
-    "measuredAtOther": null,
-    "measuredUnknown": null,
-    "denseOffload": null,
-    "expertsOffloadWarn": null,
-    "expertsOffloadNote": null
+    "measuredSpeculative": "推測",
+    "measuredVisionOn": "視覺開啟",
+    "measuredVisionOff": "視覺關閉",
+    "measuredExperts": "{count} 個專家層在記憶體中",
+    "measuredAt": "在 {settings} 下測得",
+    "measuredAtOther": "在不同設定下測得（{settings}）",
+    "measuredUnknown": "已測得，設定未知",
+    "denseOffload": "在這些設定下，此模型無法完全放進 GPU，因此 llama.cpp 會把一部分放在 CPU 上執行。回覆會慢很多。",
+    "expertsOffloadWarn": "約 {total} 個專家層中有 {layers} 個將在 CPU 上執行。回覆會明顯變慢。",
+    "expertsOffloadNote": "約 {total} 個專家層中有 {layers} 個將在 CPU 上執行，因此回覆會稍慢一些。"
   },
   "reasoningPanel": {
     "label": "思考",
@@ -1385,16 +1386,16 @@
     "readySummary": "WSL2（{distro}）和 CUDA 直通已就緒。將把 vLLM 安裝到 ~/.chaosengine/vllm-venv 的獨立 venv 中（下載約 9 GB，約需 10-15 分鐘）。"
   },
   "vllmPanel": {
-    "installing": null,
-    "update": null,
-    "reinstall": null,
-    "install": null,
-    "title": null,
-    "description": null,
-    "installed": null,
-    "notInstalled": null,
-    "sharedUnused": null,
-    "sharedInUse": null
+    "installing": "正在安裝...",
+    "update": "更新到 {version}",
+    "reinstall": "重新安裝",
+    "install": "安裝 vLLM",
+    "title": "vLLM (NVIDIA)",
+    "description": "執行 safetensors 對話模型，有 DFlash 草稿時一併使用。它安裝在自己的環境中，並帶有自己的 PyTorch，因此不會更動影像與影片使用的 GPU 執行環境。TriAttention 無法與它一起執行。",
+    "installed": "vLLM {version} 已安裝在 {path}。",
+    "notInstalled": "尚未安裝。vLLM {version} 會放入 {path}，下載量為數 GB。",
+    "sharedUnused": "共用套件資料夾 {path} 中還留有舊版 vLLM {version}。應用程式不再使用它，也沒有刪除任何內容。它可能已取代那裡 GPU 執行環境的 PyTorch：請再次執行「安裝 GPU 執行環境」，還原經過測試的版本。要釋出空間，請刪除 vllm 資料夾與 vllm-*.dist-info 資料夾。",
+    "sharedInUse": "共用套件資料夾 {path} 中有 vLLM {version}，它可能取代 GPU 執行環境的 PyTorch。請在此安裝 vLLM，把它移到自己的環境；舊資料夾中不會刪除任何內容。"
   },
   "acceleratorsBoostPack": {
     "installFailed": "安裝指令以非零狀態結束。",
@@ -1524,8 +1525,8 @@
     "noticeHide": "隱藏",
     "noticeInstall": "安裝 CUDA 版本",
     "noticeInstalling": "正在安裝 CUDA 版本...",
-    "noticeOutdated": null,
-    "noticeUpdate": null,
+    "noticeOutdated": "您的 CUDA 版本（{old}）比此版應用程式需要的（{tag}）更舊。更新之前，對話模型會以 Vulkan 版本執行。",
+    "noticeUpdate": "更新 CUDA 版本",
     "reinstall": "重新安裝",
     "title": "聊天模型的 CUDA 版本（NVIDIA）"
   },
@@ -1558,17 +1559,17 @@
     "backendOffline": {
       "title": "後端沒有回應。",
       "detail": "您看到的內容可能已過時，在後端恢復之前操作會失敗。應用程式會自動重新連線。",
-      "restartingTitle": null,
-      "gaveUpTitle": null,
-      "gaveUpDetail": null,
-      "recentExits": null,
-      "stoppedTitle": null,
-      "stoppedDetail": null,
-      "unresponsiveDetail": null,
-      "waitingDetail": null,
-      "restart": null,
-      "reason": null,
-      "logPath": null
+      "restartingTitle": "後端已停止，正在重新啟動。",
+      "gaveUpTitle": "後端已停止，且沒有再次啟動。",
+      "gaveUpDetail": "應用程式已不再自動嘗試啟動它。請重新啟動後再試。",
+      "recentExits": "最近一分鐘內已停止 {count, plural, other {# 次}}。",
+      "stoppedTitle": "後端已停止。",
+      "stoppedDetail": "不會自動重新啟動。請重新啟動後繼續。",
+      "unresponsiveDetail": "它仍在執行，可能正忙。它一有回應，應用程式就會重新連線。若持續如此，請重新啟動。",
+      "waitingDetail": "您看到的內容可能已過時，在後端恢復前操作會失敗。它再次回應後，應用程式會重新連線。",
+      "restart": "重新啟動後端",
+      "reason": "停止原因：",
+      "logPath": "完整記錄：{path}"
     }
   },
   "secretMask": {
@@ -1588,8 +1589,8 @@
     "overFreeCard": "超過了顯示卡目前的可用記憶體。開啟「適配記憶體」後仍會啟動，但部分模型會放在系統記憶體中或縮短上下文，回覆也會變慢。卸載圖像、影片或音訊模型，或關閉使用 GPU 的應用程式會有幫助。",
     "inSystemRam": "另有 {value} GB 留在系統記憶體中。",
     "reclaim": "可用空間包含載入此模型時，已載入的聊天模型釋放的 {value} GB。",
-    "embeddingsInRam": null,
-    "expertsInRam": null
+    "embeddingsInRam": "{value} GB 的嵌入資料保留在系統記憶體中（llama.cpp 一律把它們放在 CPU 上）。",
+    "expertsInRam": "{value} GB 的專家資料在系統記憶體中等待。"
   },
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",
@@ -1604,13 +1605,14 @@
     "deleting": "正在刪除模型…"
   },
   "appConfirm": {
-    "title": null,
-    "cancel": null,
-    "confirm": null,
-    "delete": null,
-    "remove": null,
-    "stop": null,
-    "move": null,
-    "reinstall": null
-  }
+    "title": "請確認",
+    "cancel": "取消",
+    "confirm": "確定",
+    "delete": "刪除",
+    "remove": "移除",
+    "stop": "停止",
+    "move": "移動",
+    "reinstall": "重新安裝"
+  },
+  "beta": "beta"
 }

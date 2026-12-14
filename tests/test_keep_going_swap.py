@@ -3,6 +3,7 @@ sequence with fakes; the real CUDA path is not exercised here."""
 
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 from backend_service.keep_going.gpu_swap import launch_fields, same_model, swap_decision
 from tests.test_keep_going_controller import SID, Base, job
@@ -68,7 +69,7 @@ class FakeSwap:
         if self.reload_error:
             raise RuntimeError(self.reload_error)
 
-    def start_render(self, app_request, name, args):
+    def start_render(self, app_request, name, args, project_id=None):
         self.calls.append(("render", name, args.get("what")))
         if self.on_render:
             return self.on_render(name, args)
@@ -88,7 +89,7 @@ class SwapSequenceTests(Base):
 
     def begin_swap(self, mode="auto"):
         self.ctrl.start(SID, app_request=object(), gpu_mode=mode)
-        self.ctrl.on_user_turn(SID, {"studioTools": True}, "Make the ad.", object())
+        self.ctrl.on_user_turn(SID, {}, "Make the ad.", object())
 
     def test_a_render_that_does_not_fit_runs_after_the_turn_with_the_model_unloaded(self):
         self.begin_swap()
@@ -155,6 +156,20 @@ class SwapSequenceTests(Base):
         self.assertEqual(self.swap.calls[-1][0], "reload")
         self.assertIn("Last error (render): generate_video: No video model installed.", self.hooks.turns[0].prompt)
 
+    def test_an_unload_that_fails_is_reported_and_the_run_goes_on(self):
+        # The run was left "running" with no turn, no kept render and nothing scheduled: only Stop got it out.
+        self.begin_swap()
+
+        def unload():
+            raise RuntimeError("the engine did not stop")
+
+        self.swap.unload = unload
+        self.ctrl.defer_render(SID, "generate_video", {})
+        self.finish()
+        self.assertEqual(len(self.hooks.turns), 1)
+        self.assertIn("Last error (render): RuntimeError: the engine did not stop", self.hooks.turns[0].prompt)
+        self.assertEqual((self.state().state, self.state().swap_phase), ("running", None))
+
     def test_waits_for_the_render_jobs_before_reloading(self):
         self.begin_swap()
         polls = {"n": 0}
@@ -182,7 +197,7 @@ class SwapSequenceTests(Base):
     def test_a_stopped_run_drops_kept_renders(self):
         self.begin_swap()
         self.ctrl.defer_render(SID, "generate_video", {})
-        self.ctrl.on_user_turn(SID, {"studioTools": True}, "wait, change it", object())
+        self.ctrl.on_user_turn(SID, {}, "wait, change it", object())
         self.assertEqual(self.state().deferred, [])
         self.assertEqual(self.swap.calls, [])
 
@@ -191,6 +206,45 @@ class SwapSequenceTests(Base):
         self.state().swap_phase = "rendering"
         self.assertEqual(self.ctrl.status(SID)["phase"], "gpu_swap")
         self.assertEqual(self.ctrl.status(SID)["swapPhase"], "rendering")
+
+
+class KeptRenderRuleTests(unittest.TestCase):
+    """A render kept for after the turn starts under the same rules as one in the turn (D0230)."""
+
+    def start(self, name, handler, args, project_id="p1"):
+        from backend_service.keep_going.gpu_swap import AppSwap
+
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=None)))
+        models = mock.patch("backend_service.lead.guard.project_models", return_value=lambda kind: ["org/stills"])
+        with mock.patch.dict("backend_service.mcp_bridge.tools.HANDLERS", {name: handler}), models, \
+                mock.patch("backend_service.tools.studio.running_render", return_value=None):
+            return AppSwap(SimpleNamespace(runtime=None)).start_render(request, name, args, project_id)
+
+    def test_a_kept_draft_batch_runs_as_the_leads(self):
+        from backend_service.lead.guard import LEAD_PROJECT
+
+        seen = []
+        job_id, error = self.start("storyboard_generate", lambda ctx, args: seen.append(LEAD_PROJECT.get()) or {"jobId": "j1"},
+                                   {"project_id": "p1", "revision": 1, "draft": True})
+        self.assertEqual((job_id, error, seen), ("j1", None, ["p1"]))  # "p1" is what keeps the project's own model
+
+    def test_a_kept_single_render_gets_no_other_model(self):
+        seen = []
+        job_id, error = self.start("generate_image", lambda ctx, args: seen.append(args) or {"jobId": "j1"},
+                                   {"prompt": "x", "model": "org/other"})
+        self.assertEqual((job_id, seen), (None, []))
+        self.assertIn("org/stills", error)
+
+    def test_a_kept_single_render_keeps_the_size_it_was_approved_at(self):
+        # Final on the card is 1536 on a model that recommends 1024. The turn's tier is in the kept call already;
+        # read at Standard again after the turn, the render came out at 1024.
+        seen = []
+        with mock.patch("backend_service.tools.studio.variant_for", return_value={"recommendedResolution": "1024x1024"}), \
+                mock.patch("backend_service.mcp_bridge.tools._state", return_value=None):
+            job_id, _error = self.start("generate_image", lambda ctx, args: seen.append(args) or {"jobId": "j1"},
+                                        {"prompt": "x", "model": "org/stills", "width": 1536, "height": 1536, "steps": 40})
+        self.assertEqual(job_id, "j1")
+        self.assertEqual((seen[0]["width"], seen[0]["height"], seen[0]["steps"]), (1536, 1536, 40))
 
 
 class StudioToolDeferTests(unittest.TestCase):

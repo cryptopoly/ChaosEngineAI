@@ -32,6 +32,7 @@ import type { UpscaleMethod } from "./upscaleMethod";
 import "../exportCheck.css";
 import type { SaveResult } from "../unsavedText";
 import { ExportExtras, ExportFormatSettings } from "./ExportSettings";
+import { useLeadHold } from "../lead/LeadHold";
 
 // The AI label and the settings live in `ExportSettings.tsx`; the label is re-exported for existing imports.
 export { AiLabelNotice, type AiLabelNoticeProps } from "./ExportSettings";
@@ -155,7 +156,10 @@ export interface ExportPanelProps {
 }
 
 export function ExportPanel(props: ExportPanelProps) {
-  const { project, filmSeconds, empty, rendering, exportJob, startedAt, result, disabled } = props;
+  const { project, filmSeconds, empty, exportJob, startedAt, result, disabled } = props;
+  // The lead's render counts as a render running (D0230): Export waits, with the lead's own sentence as the reason.
+  const hold = useLeadHold();
+  const rendering = props.rendering || hold !== null;
   const { t } = useTranslation("studio");
   const running = exportJob?.state === "running";
 
@@ -192,8 +196,10 @@ export function ExportPanel(props: ExportPanelProps) {
       {!running && (empty || rendering) ? (
         <p id="export-why" className="muted-text export-panel__why">
           {empty
-            ? (props.emptyReason ?? t("mixer.export.whyEmpty", { defaultValue: "Nothing to export yet: no shot has a clip. Make clips on the Storyboard tab." }))
-            : t("mixer.export.whyBusy", { defaultValue: "A render is running. Export starts once it ends or you cancel it." })}
+            ? (props.emptyReason ?? t("mixer.export.whyEmpty", { defaultValue: "Nothing to export yet: no shot has a clip. Make clips on the Drafts tab." }))
+            : hold
+              ? t("mixer.export.whyLead", { defaultValue: "Export is off until the lead is done." })
+              : t("mixer.export.whyBusy", { defaultValue: "A render is running. Export starts once it ends or you cancel it." })}
         </p>
       ) : null}
 

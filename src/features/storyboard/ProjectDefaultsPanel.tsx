@@ -4,7 +4,7 @@
  * Each still model shows its time per still at the project size; Automatic picks the fastest for Make and
  * drafts and the best quality for the final pass (S2, S6). A slower saved still model gets "Use the fast model".
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardStillModels } from "../../api/storyboard";
 import { formatDuration } from "../../components/RunEstimateStrip";
@@ -16,6 +16,7 @@ import { stillModelPick } from "./storyboardLogic";
 import { UseFastModelButton } from "./UseFastModelButton";
 import { useStillModels } from "./useStillModels";
 import type { RunOp } from "./useStoryboard";
+import { FilmModelAdvice } from "./FilmModelAdvice";
 import { VoicePicker, voiceDisplayName } from "./VoicePicker";
 
 export interface ModelChoice {
@@ -31,10 +32,17 @@ export interface ProjectDefaultsPanelProps {
   videoModels: ModelChoice[];
   /** Installed video models and the machine, for the fit hint per resolution. */
   videoFit?: VideoFitSource;
+  /** A change of shape or frame rate goes through here when given (it asks first when shots would go out of date). */
+  onFormat?: (patch: { defaults: Record<string, unknown> }) => void;
   /** Open while the project is new; collapsed once it has shots. */
   defaultOpen?: boolean;
   /** A new value opens the settings and moves the focus there (the header's format chips). */
   openRequest?: number;
+  /** The lead has started. The settings close at that moment (their one-line summary stays): the film is the lead's
+   *  to make now, and they open by hand from then on. */
+  leadStarted?: boolean;
+  /** False while the lead's setup panel is on screen: it carries the notice for a words-only model. */
+  adviceNotice?: boolean;
 }
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -70,7 +78,7 @@ function ModelSelect({
   return (
     <label className="control-stack">
       <span className="eyebrow">{label}</span>
-      <select value={value ?? ""} disabled={disabled} onChange={(event) => onChange(event.target.value || null)}>
+      <select className="text-input" value={value ?? ""} disabled={disabled} onChange={(event) => onChange(event.target.value || null)}>
         <option value="">{automaticLabel ?? t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
         {!known && value ? <option value={value}>{value}</option> : null}
         {choices.map((choice) => (
@@ -86,7 +94,9 @@ function ModelSelect({
 function stillLabels(t: TFn, models: StoryboardStillModels | null, saved: string | null | undefined, which: "fast" | "quality") {
   const pick = stillModelPick(models?.models ?? [], saved, models?.[which] ?? null);
   const automaticLabel = models?.[which]
-    ? which === "fast"
+    ? which === "fast" && models.fastKeepsLook
+      ? t("board.defaults.automaticLook", { defaultValue: "Automatic: keeps a character's look ({name})", name: stillModelPick(models.models, null, models.fast).name })
+      : which === "fast"
       ? t("board.defaults.automaticFast", { defaultValue: "Automatic: fastest ({name})", name: stillModelPick(models.models, null, models.fast).name })
       : t("board.defaults.automaticQuality", { defaultValue: "Automatic: best quality ({name})", name: stillModelPick(models.models, null, models.quality).name })
     : undefined;
@@ -103,7 +113,7 @@ function stillLabels(t: TFn, models: StoryboardStillModels | null, saved: string
   return { automaticLabel, hint };
 }
 
-export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, defaultOpen, openRequest }: ProjectDefaultsPanelProps) {
+export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoModels, videoFit, onFormat, defaultOpen, openRequest, leadStarted = false, adviceNotice = true }: ProjectDefaultsPanelProps) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(Boolean(defaultOpen) || Boolean(openRequest));
   useEffect(() => {
@@ -115,8 +125,16 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
       summary?.scrollIntoView?.({ block: "nearest" });
     });
   }, [openRequest]);
+  // Only at the moment the lead starts: arriving with the lead already at work leaves a requested opening alone.
+  const wasStarted = useRef(leadStarted);
+  useEffect(() => {
+    if (leadStarted && !wasStarted.current) setOpen(false);
+    wasStarted.current = leadStarted;
+  }, [leadStarted]);
   const d = project.defaults;
-  const stills = useStillModels(d.width, d.height, open);
+  const format = onFormat ?? ((patch: { defaults: Record<string, unknown> }) => void op("edit_project", patch));
+  const cast = project.references.characters.length > 0;
+  const stills = useStillModels(d.width, d.height, open, cast);
   const tf = t as unknown as TFn;
   const secondsOf = (id: string) => stills?.models.find((m) => m.id === id)?.secondsPerStill ?? null;
   const fastLabels = stillLabels(tf, stills, d.imageModel, "fast");
@@ -127,7 +145,7 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
   return (
     <Disclosure
       id="story-settings"
-      title={t("overview.defaultsTitle", { defaultValue: "Project defaults" })}
+      title={t("overview.defaultsTitle", { defaultValue: "Film setup" })}
       open={open}
       onToggle={setOpen}
       summary={t("board.defaultsSummary", {
@@ -147,9 +165,9 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           fps={d.fps}
           disabled={busy}
           fit={fitContext(videoFit, d.videoModel)}
-          onAspect={(aspect) => void op("edit_project", formatPatch(d, { aspect }))}
-          onResolution={(resolution) => void op("edit_project", formatPatch(d, { resolution }))}
-          onFps={(fps) => void op("edit_project", { defaults: { fps } })}
+          noResolution
+          onAspect={(aspect) => format(formatPatch(d, { aspect }))}
+          onFps={(fps) => format({ defaults: { fps } })}
         />
         <ModelSelect
           label={t("storyProjects.dialog.imageModel", { defaultValue: "Image model" })}
@@ -161,6 +179,8 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           secondsOf={secondsOf}
           hint={fastLabels.hint}
         />
+        <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} cast={cast} notice={adviceNotice}
+          onPick={(id) => void op("edit_project", { defaults: { imageModel: id } })} />
         <UseFastModelButton
           models={stills}
           saved={d.imageModel}
@@ -177,6 +197,11 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           secondsOf={secondsOf}
           hint={qualityLabels.hint}
         />
+        {/* The same model as above is spoken for there: said once. */}
+        {d.finalImageModel && d.finalImageModel !== d.imageModel ? (
+          <FilmModelAdvice kind="image" automaticHint={false} value={d.finalImageModel} cast={cast} notice={adviceNotice}
+            onPick={(id) => void op("edit_project", { defaults: { finalImageModel: id } })} />
+        ) : null}
         <ModelSelect
           label={t("storyProjects.dialog.videoModel", { defaultValue: "Video model" })}
           value={d.videoModel}
@@ -184,6 +209,8 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
           disabled={busy}
           onChange={(id) => void op("edit_project", { defaults: { videoModel: id } })}
         />
+        <FilmModelAdvice kind="video" value={d.videoModel} notice={adviceNotice}
+          onPick={(id) => void op("edit_project", { defaults: { videoModel: id } })} />
         <VoicePicker value={d.voice} disabled={busy} onChange={(voice) => void op("edit_project", { defaults: { voice } })} />
       </div>
     </Disclosure>

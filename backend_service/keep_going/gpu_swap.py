@@ -14,6 +14,7 @@ the system's on unified memory (Apple Silicon, DGX Spark), where Auto rarely tri
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -27,8 +28,8 @@ DEFERRED_TEXT = (
 )
 # The kinds the job store uses, for the default peak when the catalogue gives none.
 _KIND_FOR_TOOL = {"generate_image": "image", "generate_video": "video", "make_music": "music", "make_sound": "music",
-                  "speak": "voice", "storyboard_generate": "video", "storyboard_render": "video",
-                  "storyboard_captions": "voice"}
+                  "speak": "voice", "storyboard_generate": "video", "storyboard_batch": "video",
+                  "storyboard_render": "video", "storyboard_captions": "voice"}
 
 
 @dataclass
@@ -52,13 +53,13 @@ def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, cha
     return SwapChoice(True, "swap")
 
 
-_PICTURE_TOOLS = frozenset({"generate_image", "generate_video", "storyboard_generate"})
+_PICTURE_TOOLS = frozenset({"generate_image", "generate_video", "storyboard_generate", "storyboard_batch"})
 
 
 def chat_fills_gpu_message(state: Any, name: str, args: dict[str, Any]) -> str | None:
     """Why an image or video cannot run beside the chat model in a plain Studio turn, or None to let it start.
 
-    Only a Keep going run can unload the chat model around a render. Without one, a chat model that fills the card
+    Only a run (the lead carrying on) can unload the chat model around a render here. Without one, a chat model that fills the card
     leaves the render to die with an out-of-memory error, so say what to switch on instead. Deliberately cautious:
     it speaks only when less than half of what the render needs is free, and would be even with every other model
     unloaded. Music checks its own memory.
@@ -83,9 +84,9 @@ def chat_fills_gpu_message(state: Any, name: str, args: dict[str, Any]) -> str |
     model = getattr(state.runtime.loaded_model, "name", None) or "The chat model"
     return (
         f"{model} fills the graphics card: {free:.1f} GB of {total:.0f} GB is free and this render needs about "
-        f"{need:.0f} GB. Nothing is missing and nothing needs downloading. Tell the user to turn on Keep going "
-        "(Settings under the message box), which unloads the chat model while a render runs and loads it again "
-        "afterwards, or to load a smaller chat model. Then end your turn."
+        f"{need:.0f} GB. Nothing is missing and nothing needs downloading. Tell the owner to press Carry on in the "
+        "project, which lets the app unload the chat model while a render runs and load it again afterwards, or "
+        "to load a smaller chat model. Then end your turn."
     )
 
 
@@ -107,8 +108,11 @@ def launch_fields(loaded: Any) -> dict[str, Any] | None:
         "fitModelInMemory": bool(loaded.fitModelInMemory),
         "contextTokens": int(getattr(loaded, "requestedContextTokens", None) or loaded.contextTokens),
         "speculativeDecoding": bool(getattr(loaded, "speculativeDecoding", False)),
-        "treeBudget": int(getattr(loaded, "treeBudget", 0) or 0),
+        # What the load asked for: the worker drops a tree budget it cannot verify, and the app compares against
+        # the request, so the reload asks for the same again.
+        "treeBudget": int(getattr(loaded, "requestedTreeBudget", None) or getattr(loaded, "treeBudget", 0) or 0),
         "vision": getattr(loaded, "vision", False) is True,
+        "moeCpuLayers": getattr(loaded, "requestedMoeCpuLayers", None),
     }
 
 
@@ -152,9 +156,30 @@ class AppSwap:
         except Exception:  # noqa: BLE001 - unknown memory: Auto does not swap
             return None
 
+    def gate_makes_room(self) -> bool:
+        """The render's own memory gate unloads the chat model when it must (``helpers.chat_room``, hosts without
+        a card of their own): this swap then stays out of it, so one render is never handled by both."""
+        try:
+            from backend_service.helpers.chat_room import for_state
+
+            return bool(for_state(self.state).applies())
+        except Exception:  # noqa: BLE001 - unknown: this swap decides as before
+            return False
+
     def chat_gb(self) -> float | None:
         loaded = self.state.runtime.loaded_model
-        return files_gb(getattr(loaded, "path", None)) if loaded is not None else None
+        if loaded is None:
+            return None
+        try:  # unified memory: what unloading really gives back, the figure the render's gate is credited with
+            from backend_service.helpers.chat_room import for_state
+
+            room = for_state(self.state)
+            held = room.held_gb() if room.applies() else 0.0
+            if held > 0:
+                return held
+        except Exception:  # noqa: BLE001
+            pass
+        return files_gb(getattr(loaded, "path", None))
 
     def job_gb(self, name: str, args: dict[str, Any]) -> float | None:
         from backend_service.helpers.busy_advice import DEFAULT_JOB_PEAK_GB
@@ -169,9 +194,14 @@ class AppSwap:
         return DEFAULT_JOB_PEAK_GB.get(_KIND_FOR_TOOL.get(name, ""), 8.0)
 
     def unload(self) -> dict[str, Any] | None:
+        from backend_service.helpers.chat_room import for_state, settle
+
         fields = launch_fields(self.state.runtime.loaded_model)
         if fields is not None:
+            before, share = self.free_gb(), for_state(self.state).held_gb()
             self.state.unload_model()
+            if before is not None:  # the memory is not back the instant the engine is told to stop (B1462)
+                settle(before, share, lambda: self.free_gb() or 0.0)
         return fields
 
     def reload(self, fields: dict[str, Any]) -> None:
@@ -184,11 +214,18 @@ class AppSwap:
         if not same_model(self.state.runtime.loaded_model, fields):
             raise RuntimeError(f"{fields.get('modelName') or fields.get('modelRef')} did not load again")
 
-    def start_render(self, app_request: Any, name: str, args: dict[str, Any]) -> tuple[str | None, str | None]:
-        """Run one kept render call as Chat would (owner chat, same scopes); returns (job id, error)."""
+    def start_render(self, app_request: Any, name: str, args: dict[str, Any],
+                     project_id: str | None = None) -> tuple[str | None, str | None]:
+        """Run one kept render call as Chat would (owner chat, same scopes), under the lead's rules for its
+        ``project_id`` (D0230); returns (job id, error)."""
+        from backend_service.lead.guard import LeadGuard, project_models
         from backend_service.tools.studio import studio_tools
+        from backend_service.tools.studio_tiers import TierHolder
 
-        tool = next((t for t in studio_tools(app_request) if t.name == name), None)
+        guard = LeadGuard(project_id, project_models(app_request, project_id)) if project_id else None
+        tier = TierHolder()  # the turn's tier is in the kept call already (Final, or sizes typed on the card)
+        tier.exempt.add(json.dumps(args, sort_keys=True, default=str))
+        tool = next((t for t in studio_tools(app_request, guard=guard, tier=tier) if t.name == name), None)
         if tool is None:
             return None, f"{name} is not a studio tool"
         if name.startswith("storyboard_") and "revision" in args:

@@ -27,13 +27,28 @@ MUSIC_TOOLS: list[dict[str, Any]] = [
                 "key": {"type": "string", "maxLength": 16, "description": "For example 'A minor' or 'F# major'."},
                 "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
                 "variations": {"type": "integer", "minimum": 1, "maximum": 4, "description": "1, 2 or 4 takes with seeds seed, seed+1, ..."},
-                "model": {"type": "string", "description": "Model id from list_models kind music. Default: ACE-Step 1.5 turbo."},
+                "model": {"type": "string", "description": "Model id from list_models kind music. Default: the best one that can run now."},
                 **_PROJECT_PROPS,
             },
             ["caption"],
         ),
     },
 ]
+
+
+def film_track_seconds(project_id: Any, seconds: float) -> float:
+    """``seconds``, or more when an instrumental of that length was meant to cover the whole film ``project_id``."""
+    if not project_id:
+        return seconds
+    from backend_service.keep_going.project_state import FILM_SPARE_SECONDS
+
+    try:
+        from backend_service.routes.storyboard import get_store
+
+        film = sum(float(shot.seconds) for shot in get_store().load(str(project_id)).shots)
+    except Exception:  # noqa: BLE001 - an unknown project: the length stays as asked
+        return seconds
+    return min(600.0, film + FILM_SPARE_SECONDS) if film * 0.8 <= seconds < film + FILM_SPARE_SECONDS else seconds
 
 
 def make_music(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
@@ -49,6 +64,8 @@ def make_music(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     model = args.get("model")
     if model and model not in installed:
         raise ToolError(f"'{model}' is not an installed music model. Installed: {', '.join(sorted(installed)) or 'none'}.")
+    if not model:  # the plan card names the same one; with none ready, the default's own reason is the error below
+        model = (bridge_models.music_model(ctx.app.state.chaosengine, bool(args.get("instrumental"))) or {}).get("id")
     try:
         variant = music_runtime.resolve_variant(model)
     except ValueError as exc:
@@ -61,6 +78,8 @@ def make_music(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
                       ("bpm", "bpm"), ("key", "key"), ("seed", "seed"), ("variations", "variations")):
         if name in args:
             fields[key] = args[name]
+    if fields.get("instrumental") and "seconds" in fields:
+        fields["seconds"] = film_track_seconds(args.get("project_id"), fields["seconds"])
     try:
         body = MusicGenerateRequest(**fields)
     except ValidationError as exc:

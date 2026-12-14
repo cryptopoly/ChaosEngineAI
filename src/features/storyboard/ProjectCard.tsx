@@ -5,7 +5,7 @@ import { ActionMenu } from "../../components/ActionMenu";
 import { resolutionText } from "./formatLogic";
 import { ProjectImage, ProjectVideo } from "./ProjectMedia";
 import { emptyThumbState, filmSeconds, relativeTime, staleCount, thumbnailOf } from "./storyboardLogic";
-import type { ProjectCardData } from "./useStoryboardProjects";
+import { cardStatus, type ProjectCardData } from "./useStoryboardProjects";
 
 export interface ProjectCardProps {
   card: ProjectCardData;
@@ -29,6 +29,8 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
   const { t, i18n } = useTranslation("studio");
   const { project, timeline } = card;
   const menuLabel = t("storyProjects.moreActionsFor", { defaultValue: "More actions for {name}", name: card.name });
+
+  const status = cardStatus(card);
 
   if (!project) {
     return (
@@ -113,6 +115,19 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
         ) : null}
       </p>
       <p className="project-card__meta project-card__edited">
+        <span className="project-card__status">
+          {status === "working"
+            ? t("storyProjects.card.status.working", { defaultValue: "Lead working" })
+            : status === "needsYou"
+              ? t("storyProjects.card.status.needsYou", { defaultValue: "Needs you" })
+              : status === "paused"
+                ? t("storyProjects.card.status.paused", { defaultValue: "Lead paused" })
+                : status === "exported"
+                  ? t("storyProjects.card.status.exported", { defaultValue: "Exported" })
+                  : status === "ready"
+                    ? t("storyProjects.card.status.ready", { defaultValue: "Ready to start" })
+                    : t("storyProjects.card.status.byHand", { defaultValue: "By hand" })}
+        </span>
         {t("storyProjects.card.edited", {
           defaultValue: "edited {when}",
           when: relativeTime(card.recency, now, i18n.language),

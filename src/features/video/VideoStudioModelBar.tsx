@@ -5,7 +5,10 @@
  */
 import { useTranslation } from "react-i18next";
 import { Ltx2EngineBanner } from "../../components/Ltx2EngineBanner";
+import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
+import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
+import type { AdviceJob } from "../../types";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { downloadProgressLabel, number, videoDownloadStatusForVariant, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../../utils";
 import { isGpuBundleActive } from "./installActions";
@@ -110,6 +113,9 @@ export function VideoStudioModelBar({
         : undefined;
   // The clip carries sound: the LTX-2 engines do, and the catalogue tags the rows that do.
   const makesSound = Boolean(variant && (m.ltx2MlxEngine || variant.styleTags?.includes("audio")));
+  // The advice is for the job in hand: a clip from the start picture once one is added, else a clip from words.
+  const jobs: AdviceJob[] = [p.videoStartImage ? "clip-from-picture" : "clip-from-words"];
+  const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
 
   return (
     <div className="video-studio__model">
@@ -117,7 +123,7 @@ export function VideoStudioModelBar({
         {t("video.modelLabel", { defaultValue: "Video Model" })}
         {m.hasAnyInstalled ? (
           <select className="text-input" value={p.selectedVideoModelId} onChange={(event) => p.onSelectedVideoModelIdChange(event.target.value)}>
-            {m.studioFamilies.flatMap((family) =>
+            {recommendedFamiliesFirst(m.studioFamilies, jobs).flatMap((family) =>
               family.variants.map((option) => {
                 const downloadState = videoDownloadStatusForVariant(p.activeVideoDownloads, option);
                 const suffix = option.availableLocally
@@ -127,7 +133,7 @@ export function VideoStudioModelBar({
                     : ` (${t("videoStudio.modelOption.incomplete", { defaultValue: "incomplete" })})`;
                 return (
                   <option key={option.id} value={option.id}>
-                    {option.name} — {family.name}
+                    {adviceOptionLabel(tf, option.name, option, jobs)} — {family.name}
                     {suffix}
                   </option>
                 );
@@ -155,6 +161,17 @@ export function VideoStudioModelBar({
         )}
       </label>
 
+      {variant && m.hasAnyInstalled ? (
+        <ModelAdviceLine
+          pictureInput={variant.pictureInput}
+          row={variant}
+          jobs={jobs}
+          suggest={recommendedFor(p.videoCatalog.flatMap((family) => family.variants), jobs[0])}
+          onGet={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}
+          forPictures={recommendedFor(p.videoCatalog.flatMap((family) => family.variants), "clip-from-picture")}
+          onSwitch={p.onSelectedVideoModelIdChange}
+        />
+      ) : null}
       {variant && m.hasAnyInstalled ? (
         <StudioStatusLine
           state={state}

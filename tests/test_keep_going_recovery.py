@@ -17,7 +17,7 @@ from backend_service import keep_going
 from backend_service.keep_going import adapters as kg_adapters
 from backend_service.keep_going.hooks import AppHooks
 from backend_service.keep_going.nudge import claims_done
-from backend_service.keep_going.project_state import FilmState, _render_state
+from backend_service.keep_going.project_state import FilmState, _render_state, wants_cards
 from backend_service.mcp_bridge import files
 from tests.storyboard_fixtures import fake_wav
 from tests.test_chat_studio_tools import call, result
@@ -122,7 +122,7 @@ class AssetTests(Base):
         self.assertNotIn("x.mp4", line)  # storyboard jobs are already in the project
         self.assertIn("do not make it again", line)
         self.assertIn(f'storyboard_audio add with project_id p1, kind "music", path "{self.music}"', prompt)
-        self.assertNotIn("make_music for the film's length", prompt)
+        self.assertNotIn("make_music once for the whole film", prompt)
 
     def test_attached_files_and_files_from_before_the_run_are_not_listed(self):
         from backend_service.storyboard.media import sha256_file
@@ -181,6 +181,39 @@ class FinishedFilmTests(unittest.TestCase):
         srt.captions, srt.captions_srt = 2, True
         self.assertTrue(srt.complete("Captions as an SRT file please."))
         self.assertFalse(srt.complete(goal))
+
+
+    def test_the_title_the_brief_asks_for_is_in_the_film(self):
+        """14 December: a brief ended "The title at the end." and the film was called finished without one."""
+        goal = "A 12 s trailer with music. The title at the end."
+        state = done_film()
+        self.assertFalse(state.complete(goal))
+        self.assertIn("the title card at the end", state.lacks(goal))
+        self.assertIn('"endCard": true', state.next_step(goal))
+        state.cards = {"endCard"}
+        self.assertTrue(state.complete(goal))
+        self.assertTrue(done_film().complete("A 12 s trailer with music."))
+
+    def test_which_card_a_brief_asks_for(self):
+        for goal, cards in {
+            "The title at the end.": ["endCard"],
+            "End with the film's title.": ["endCard"],
+            "An end card that says Open daily.": ["endCard"],
+            "The title appears on black at the very end": ["endCard"],
+            "Opens with the title, then a forest.": ["titleCard"],
+            "Opening title, closing title.": ["titleCard", "endCard"],
+            "Add a title card.": ["titleCard"],
+            "The title card comes at the end.": ["endCard"],
+            "No title card, please.": [],
+            "A film without titles.": [],
+            "The title character dies at the end.": [],
+            "The title song plays at the end.": [],
+            "A film titled Harbour. The boat leaves at the end.": [],
+            "A race to the end of the world.": [],
+            "": [],
+        }.items():
+            with self.subTest(goal=goal):
+                self.assertEqual(wants_cards(goal), cards)
 
 
 class ProjectBindingTests(Base):
@@ -273,7 +306,7 @@ class ScriptedRecoveryRuns(Harness):
         return text if fixable else text.replace('"Background score"}}', '"Background score",}}')
 
     def run_film(self, script):
-        self.state.runtime = StubModel(script)
+        self.use(script)
         real_reader = kg_adapters.read_film_state
 
         def reader(pid):  # the film counts as finished once the music is in (shots and render are out of scope)
@@ -284,15 +317,13 @@ class ScriptedRecoveryRuns(Harness):
             return state
 
         with mock.patch.object(kg_adapters, "read_film_state", reader):
-            self.client.post(f"/api/chat/keepgoing/{self.sid}/start", json={"cap": 6, "grant": "auto", "hours": 1})
-            self.send("Make a 12 second ad with music.")
+            keep_going.for_state(self.state).start(
+                self.sid, cap=6, grant_mode="auto", hours=1, app_request=self.app_request(), project_id=self.pid,
+                goal="Make a 12 second ad with music.")
             return self.wait_stopped()
 
     def brief_turn(self, model, history):
-        """The brief: make the project, make the music (a finished chat job), then stop."""
-        if not getattr(model, "created", False):
-            model.created = True
-            return result("", [call("storyboard_project", {"action": "create", "name": "Somnus"}, "c0")])
+        """The first step: make the music (a finished chat job), then stop."""
         self.jobs[:] = [made("music", self.track)]
         model.brief_done = True
         return result("The music is made.")
@@ -309,7 +340,7 @@ class ScriptedRecoveryRuns(Harness):
         run = self.run_film(script)
         self.assertEqual(run["stopCode"], "complete", run)
         self.assertEqual([a.kind for a in self.project().audio], ["music"])
-        nudge = next(m["text"] for m in self.messages() if m.get("keepGoing"))
+        nudge = [m["text"] for m in self.messages() if m.get("keepGoing")][1]
         self.assertIn(f"music {self.track}", nudge)
         self.assertIn("do not make it again", nudge)
 

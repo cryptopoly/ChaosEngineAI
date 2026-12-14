@@ -1,4 +1,7 @@
+import type { ModelAdvicePick } from "./advice";
 export interface SttModel {
+  /** The catalogue's recommendation, when this is the pick for speech to text on this computer. */
+  advice?: ModelAdvicePick[];
   /** Hugging Face repo the model loads from on this machine. */
   id: string;
   /** Catalog key, the same on every platform. */
@@ -303,6 +306,8 @@ export interface VoiceModelEstimates {
 
 /** One row of ``GET /api/voice/models``: a speech model with its install state. */
 export interface VoiceModelRow {
+  /** The catalogue's recommendation, when this is the pick for natural voices or for cloning on this computer. */
+  advice?: ModelAdvicePick[];
   key: string;
   name: string;
   summary: string;

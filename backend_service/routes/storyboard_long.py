@@ -118,7 +118,7 @@ def cut_plan(request: Request, project_id: str, max_shot_seconds: float | None =
 
     shared = _shared()
     project = shared.get_store().load(project_id)
-    variant, _ = shared._project_variant(request, "video", project.defaults.videoModel)
+    variant, _ = shared._project_variant(request, "video", shared.film_model_id(request, project, "video"))
     cap, source = cutplan.clip_seconds_for(variant, project.defaults.fps, max_shot_seconds)
     # No length asked: the film's length from the Plan tab (its Length chips), so "30 s" and a long song give a 30 s cut.
     length = length_seconds if length_seconds is not None else project.plan.filmSeconds

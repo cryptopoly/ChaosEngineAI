@@ -74,7 +74,8 @@ class CatalogRowTests(unittest.TestCase):
         self.assertIn(row["repo"], supported_repos())
         self.assertIn(row["repo"], _NO_DIFFUSERS_PIPELINE)
         self.assertEqual(_image_variant_inputs(row),
-                         {"acceptsGuidance": False, "acceptsNegativePrompt": False, "maxReferenceImages": 4})
+                         {"acceptsGuidance": False, "acceptsNegativePrompt": False, "maxReferenceImages": 4,
+                          "pictureInput": {"use": "look", "count": 4, "endFrame": False, "soundGuide": False}})
         args = SdCppImageEngine()._build_cli_args(
             binary=Path("sd"), model_path="m.gguf", output_path=Path("o.png"), seed=1, aux_paths={"--vae": "v", "--llm": "l"},
             config=ImageGenerationConfig(
@@ -155,7 +156,8 @@ class RoutingTests(unittest.TestCase):
         from backend_service.helpers.images import _image_variant_inputs
 
         inputs = _image_variant_inputs(_variant(IMAGE_MODEL_FAMILIES, FLUX3))
-        self.assertEqual(inputs, {"acceptsGuidance": False, "acceptsNegativePrompt": False, "maxReferenceImages": 0})
+        self.assertEqual(inputs, {"acceptsGuidance": False, "acceptsNegativePrompt": False, "maxReferenceImages": 0,
+                                  "pictureInput": {"use": "none", "count": 0, "endFrame": False, "soundGuide": False}})
         # B1309: the sd.cpp row edits from up to 4 reference pictures.
         self.assertEqual(_image_variant_inputs(_variant(IMAGE_MODEL_FAMILIES, FLUX3_SDCPP))["maxReferenceImages"], 4)
 

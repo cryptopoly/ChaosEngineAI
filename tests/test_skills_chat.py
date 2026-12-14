@@ -144,8 +144,11 @@ class ChatStreamSkillsTests(SkillsEnvCase):
                                                    "source": "catalog", "backend": "mock"})
         self.session = self.client.post("/api/chat/sessions", json={"title": "t"}).json()["session"]
 
-    def stream(self, **body):
-        response = self.client.post("/api/chat/generate/stream", json={"sessionId": self.session["id"], "prompt": "go", **body})
+    def stream(self, lead=False, **body):
+        from tests.lead_helpers import lead_session
+
+        sid = lead_session(self)["id"] if lead else self.session["id"]
+        response = self.client.post("/api/chat/generate/stream", json={"sessionId": sid, "prompt": "go", **body})
         return [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
 
     def test_switch_off_or_no_enabled_skill_adds_nothing(self):
@@ -169,10 +172,10 @@ class ChatStreamSkillsTests(SkillsEnvCase):
 
     def test_skills_with_studio_tools_share_one_registry(self):
         self.import_examples()
-        self.stream(skills=True, studioTools=True)
+        self.stream(lead=True, skills=True)
         self.assertIn("load_skill", self.runtime.tools_seen[0])
         self.assertIn("generate_image", self.runtime.tools_seen[0])
-        self.assertIn("Studio tools are on", self.runtime.system_prompts[0])
+        self.assertIn("You are the project lead", self.runtime.system_prompts[0])
         self.assertIn("Skills are on", self.runtime.system_prompts[0])
 
 

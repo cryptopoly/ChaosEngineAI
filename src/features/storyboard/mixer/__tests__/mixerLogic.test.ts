@@ -65,6 +65,15 @@ describe("export presets", () => {
     expect(exportSize({ width: 256, height: 144 }, "16:9", true)).toEqual({ width: 256, height: 144 });
   });
 
+  it("gives a portrait post its own frame, and reframes any project to one from its long side", () => {
+    expect(exportSize({ width: 1080, height: 1350 }, "4:5")).toEqual({ width: 1080, height: 1350 });
+    expect(exportSize({ width: 1080, height: 1440 }, "3:4")).toEqual({ width: 1080, height: 1440 });
+    expect(exportSize({ width: 1080, height: 1350 }, "4:5", true)).toEqual({ width: 360, height: 450 });
+    expect(exportSize({ width: 1280, height: 720 }, "4:5")).toEqual({ width: 1024, height: 1280 });
+    expect(exportSize({ width: 1280, height: 720 }, "3:4")).toEqual({ width: 960, height: 1280 });
+    expect(EXPORT_PRESET_ORDER).toEqual(["16:9", "9:16", "1:1", "4:5", "3:4"]);
+  });
+
   it("always gives even sizes", () => {
     for (const preset of EXPORT_PRESET_ORDER) {
       const { width, height } = exportSize({ width: 1000, height: 563 }, preset);

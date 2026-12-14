@@ -1,12 +1,12 @@
-/* The project's navigation row (D0178: Overview, the stages of the stage rail, Cast) and the Board's "More" menu
-   (audit change 12). The row wraps instead of scrolling, so every stage stays in sight; on a phone it is one line
+/* The project's navigation row (D0178, D0230: Overview, the Board, the stages of the stage rail, the Editor). The
+   row wraps instead of scrolling, so every stage stays in sight; on a phone it is one line
    that scrolls sideways instead (B1402, `projectNav.css`). */
 .stage-rail {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-/* The row: the tab list (which wraps inside itself) and "More" beside it; the stage's panel goes under it. */
+/* The row: the tab list (which wraps inside itself); the stage's panel goes under it. */
 .stage-rail__row {
   display: flex;
   align-items: flex-start;
@@ -68,7 +68,7 @@
   color: var(--muted);
   white-space: nowrap;
 }
-/* Overview, Cast, the Board and More: tabs, not stages; one line, as tall as the stage chips beside them. */
+/* Overview, the Board and the Editor: tabs, not stages; one line, as tall as the stage chips beside them. */
 .stage-rail__step.stage-rail__step--tab {
   display: inline-flex;
   align-items: center;
@@ -108,8 +108,9 @@
   border-style: dashed;
   border-color: var(--accent-storyboard);
 }
+/* An optional stage the work has moved past: quiet, not struck out, since nothing was refused. */
 .stage-rail__step--skipped .stage-rail__name {
-  text-decoration: line-through;
+  color: var(--text-muted, inherit);
 }
 .stage-rail__panel {
   display: flex;
@@ -132,49 +133,6 @@
   flex: 0 0 auto;
 }
 
-.project-shell__more {
-  position: relative;
-  display: inline-flex;
-  flex: 0 0 auto;
-}
-.project-shell__more-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  min-width: 200px;
-  margin: 0;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  list-style: none;
-}
-.project-shell__more-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.project-shell__more-item:hover,
-.project-shell__more-item:focus-visible {
-  background: color-mix(in srgb, var(--accent-storyboard) 18%, transparent);
-  outline: none;
-}
-.project-shell__more-hint {
-  color: var(--muted);
-  font-size: 0.78rem;
-}
 /* Touch screens (S-P): the row's items get a finger-sized target, as the old tabs did. */
 @media (pointer: coarse) {
   .stage-rail__step {

@@ -232,8 +232,63 @@ def run(cap: Any, suite: Any):
             return "fail", f"source files changed: {changed}", {}
         return "pass", "", {"variantId": copy["id"]}
 
+    def portrait_posts():
+        """A 4:5 and a 3:4 film, each from one green clip made on a model's grid: the export is the film's size and
+        the picture reaches every edge (no black bars)."""
+        measured: dict[str, Any] = {}
+        for aspect, film, grid in (("4:5", (1080, 1350), (1088, 1344)), ("3:4", (1080, 1440), (1088, 1440))):
+            clip = base / f"post-{aspect.replace(':', 'x')}.mp4"
+            ff("-f", "lavfi", "-i", f"color=c=0x30c060:s={grid[0]}x{grid[1]}:r=24:d=1", "-c:v", "libx264",
+               "-pix_fmt", "yuv420p", str(clip))
+            code, body = api("POST", "/projects", {"name": f"E2E post {aspect}", "editor": True,
+                                                   "defaults": {"aspect": aspect, "resolution": "1080p"}})
+            if code != 200:
+                return "fail", f"create {aspect}: HTTP {code} {str(body)[:160]}", {}
+            pid, rev, d = body["project"]["id"], body["project"]["revision"], body["project"]["defaults"]
+            made.append(pid)
+            if (d["exportPreset"], d["resolution"], d["width"], d["height"]) != (aspect, "1080p", *film):
+                return "fail", f"{aspect} at 1080p reads back as {d}", {}
+            code, body = api("POST", f"/projects/{pid}/ops", {"revision": rev, "op": "add_media", "args": {"paths": [str(clip)]}})
+            if code != 200:
+                return "fail", f"add_media {aspect}: HTTP {code} {str(body)[:160]}", {}
+            rev = body["project"]["revision"]
+            code, body = api("POST", f"/projects/{pid}/render", {"revision": rev, "preview": False, "notify": False})
+            if code != 200:
+                return "fail", f"render {aspect}: HTTP {code} {str(body)[:200]}", {}
+            deadline, job = time.time() + 300, {}
+            while time.time() < deadline:
+                _, body = api("GET", f"/projects/{pid}/render")
+                job = (body or {}).get("render") or {}
+                if job.get("state") in ("done", "failed", "cancelled", "interrupted"):
+                    break
+                time.sleep(0.5)
+            if job.get("state") != "done":
+                return "fail", f"render {aspect} {job.get('state')}: {job.get('error')}", {}
+            code, raw = suite._voice_http("GET", f"/api/storyboard/projects/{pid}/files?path="
+                                          f"{urllib.parse.quote(job['file'])}", timeout=120.0)
+            if code != 200:
+                return "fail", f"download {aspect}: HTTP {code}", {}
+            out = base / f"post-{aspect.replace(':', 'x')}-out.mp4"
+            out.write_bytes(raw)
+            info = probe(out)
+            if (info["width"], info["height"]) != film:
+                return "fail", f"{aspect} exported at {info['width']}x{info['height']}, not {film[0]}x{film[1]}", {}
+            width, height = film
+            frame = subprocess.run([exe, "-v", "error", "-nostdin", "-ss", "0.5", "-i", str(out), "-frames:v", "1",
+                                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+            if len(frame) != width * height * 3:
+                return "fail", f"{aspect}: the frame read back is {len(frame)} bytes", {}
+            dark = [(x, y) for x, y in ((0, height // 2), (width - 1, height // 2), (width // 2, 0), (width // 2, height - 1),
+                                        (0, 0), (width - 1, height - 1))
+                    if frame[(y * width + x) * 3 + 1] < 100]
+            if dark:
+                return "fail", f"{aspect}: black at the edge of the picture, at {dark}", {}
+            measured[aspect] = {"size": f"{width}x{height}", "bytes": len(raw), "seconds": info["duration"]}
+        return "pass", "", measured
+
     try:
         for name, fn in [
+            ("a 4:5 and a 3:4 film export at their own size, with no black bars (portrait posts)", portrait_posts),
             ("add three clips, a picture and a song in one op, one undo step", add_files),
             ("split, crossfade, music volume and fades", edit),
             ("a light preview copy for the portrait .mov", preview_copies),

@@ -8,13 +8,12 @@
  * A tab of its own (not a panel on the Storyboard tab) because planning is a step before the board, it needs
  * room for two conversations, and the board's shot cards stay as they are.
  */
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { proposeStoryboardPlan, type StoryboardProposal } from "../../api/storyboardPlan";
+import { proposeStoryboardPlan } from "../../api/storyboardPlan";
 import type { ImageOutputArtifact, StoryboardProject } from "../../types";
 import { plannedShotFromProposal } from "./castLock";
 import { PlanBrief } from "./PlanBrief";
-import { PlanDirection } from "./PlanDirection";
 import { planOf, stylesOf } from "./planLogic";
 import { PlanModelBar, type ChatModelChoice } from "./PlanModelBar";
 import { PlanProposal } from "./PlanProposal";
@@ -32,6 +31,9 @@ export interface PlanChatDeps {
   preferredChatModel?: string | null;
   /** The loaded chat model's name, from the workspace (changes when a load finishes). */
   loadedChatModel?: string | null;
+  /** Whether the loaded chat model calls tools (null: unknown) and its context window: the lead's ready check. */
+  loadedSupportsTools?: boolean | null;
+  loadedContextTokens?: number | null;
   onLoadChatModel?: (key: string) => Promise<void>;
 }
 
@@ -43,15 +45,21 @@ export interface PlanTabProps {
   onTab: (tab: ProjectTabId) => void;
   /** Open a shot in the shot editor (a lip-sync coverage row's Lengthen or Shorten); without it the Storyboard opens. */
   onOpenShot?: (shotId: string, field?: "length") => void;
+  /** The small Project lead card (D0230): one conversation per film, so Plan has no chat of its own. */
+  leadCard?: React.ReactNode;
 }
 
-export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot }: PlanTabProps) {
+export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot, leadCard }: PlanTabProps) {
   const { t } = useTranslation("studio");
   const plan = planOf(project);
   const styleKey = stylesOf(project).map((r) => `${r.id}:${r.images.length}:${(r.palette ?? []).join("")}:${r.description.length}`).join("|");
   const statusKey = `${chat.loadedChatModel ?? ""}|${project.defaults.imageModel ?? ""}|${project.brand?.styleUse ?? ""}|${styleKey}`;
   const { status, reload } = usePlanStatus(project.id, statusKey);
-  const [proposal, setProposal] = useState<StoryboardProposal | null>(null);
+  // The proposed shots are kept with the project until they are used or discarded: the list the lead wrote on
+  // Overview is the one shown here, and one proposed here is still there after a look at another tab.
+  const proposalKey = JSON.stringify(project.proposal ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const proposal = useMemo(() => project.proposal ?? null, [proposalKey]);
   const [proposing, setProposing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -67,7 +75,8 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot 
     setProposing(true);
     setProblem(null);
     try {
-      setProposal(await proposeStoryboardPlan(project.id, { brief, filmSeconds, shots }));
+      const next = await proposeStoryboardPlan(project.id, { brief, filmSeconds, shots });
+      await story.op("keep_proposal", { proposal: { shots: next.shots.map((shot) => plannedShotFromProposal(shot, project)), note: next.note, model: next.model, seconds: next.seconds, sawPictures: next.sawPictures } });
     } catch (err) {
       const failure = failureOf(err);
       if (failure.code === "no-model") void reload();
@@ -83,11 +92,8 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot 
       mode,
       shots: proposal.shots.map((shot) => plannedShotFromProposal(shot, project)),
     });
-    if (ok) {
-      setProposal(null);
-      // The proposal and its buttons are gone: land on the next step instead of the page.
-      requestAnimationFrame(() => toBoard.current?.focus());
-    }
+    // Applying the shots drops the kept list. Its buttons are gone: land on the next step instead of the page.
+    if (ok) requestAnimationFrame(() => toBoard.current?.focus());
   }
 
   async function load(key: string) {
@@ -158,8 +164,12 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot 
             target={plan.filmSeconds}
             busy={story.busy || proposing}
             onUse={(mode) => void use(mode)}
-            onAgain={() => lastAsk.current && void propose(lastAsk.current.brief, lastAsk.current.filmSeconds, lastAsk.current.shots)}
-            onDiscard={() => setProposal(null)}
+            onAgain={() => {
+              // A list written on Overview was asked for with the saved brief and length.
+              const ask = lastAsk.current ?? { brief: plan.brief, filmSeconds: plan.filmSeconds, shots: null };
+              void propose(ask.brief, ask.filmSeconds, ask.shots);
+            }}
+            onDiscard={() => void story.op("drop_proposal", {})}
           />
         ) : null}
 
@@ -171,13 +181,13 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot 
             </div>
             {project.shots.length > 0 ? (
               <button type="button" className="primary-button" ref={toBoard} onClick={() => onTab("storyboard")}>
-                {t("board.plan.shots.toBoard", { defaultValue: "Make them in Storyboard" })}
+                {t("board.plan.shots.toBoard", { defaultValue: "Make them on Drafts" })}
               </button>
             ) : null}
           </div>
           {project.shots.length === 0 ? (
             <p className="plan-shots__empty muted-text">
-              {t("board.plan.shots.empty", { defaultValue: "No shots yet. Write a brief and propose shots, or add them one by one in Storyboard." })}
+              {t("board.plan.shots.empty", { defaultValue: "No shots yet. Write a brief and propose shots, or add them one by one on the Drafts tab." })}
             </p>
           ) : (
             <PlanShotList story={story} project={project} canAsk={canAsk} onModelMissing={showModelMissing} />
@@ -186,7 +196,7 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot 
       </div>
 
       <aside className="plan-tab__aside">
-        <PlanDirection story={story} project={project} canAsk={canAsk} onModelMissing={showModelMissing} />
+        {leadCard}
       </aside>
     </div>
   );

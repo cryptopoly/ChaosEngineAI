@@ -1,14 +1,14 @@
 /* The project header's one row (D0178): back link, the navigation row, then Project settings, Undo and Redo. The
    navigation row takes what is left and wraps inside itself, so the buttons keep their place; when the header is
-   narrower than the row needs (a 1100 px window, a phone) it takes a line of its own under them. */
+   narrower than the row needs (a 1400 px window and below) it takes a line of its own under them. */
 .project-shell .project-shell__header {
   container: project-header / inline-size;
   /* A size container is its own stacking context: lift it so its popovers open over the tab below. */
   position: relative;
   z-index: 5;
 }
-/* While a popover or the More menu is open, above the sticky bars of the tab (the run bar, the batch bar). */
-.project-shell .project-shell__header:has(.project-settings__popover, .project-shell__more-menu) {
+/* While a popover is open, above the sticky bars of the tab (the run bar, the batch bar). */
+.project-shell .project-shell__header:has(.project-settings__popover) {
   z-index: 40;
 }
 /* A grid: back | navigation row | actions on the first line. The navigation landmark spans the row's column and the
@@ -50,9 +50,11 @@
   flex-wrap: nowrap;
   margin-left: 0;
 }
-/* Narrower than the row needs (a 1100 px window, a phone): back and the actions on the first line, the navigation row
-   and the stage's line under them at full width. */
-@container project-header (max-width: 1200px) {
+/* Narrower than the row needs: back and the actions on the first line, the navigation row and the stage's line under
+   them at full width. The row has ten items (D0230: the Board and the Editor are always in it), twelve with a song,
+   and its words are longer in other languages, so beside the buttons it wrapped onto a second line in a 1400 px
+   window; on its own line it is one line there and at 1100 px. */
+@container project-header (max-width: 1500px) {
   .project-shell .project-shell__top > .stage-rail {
     grid-column: 1 / -1;
     grid-row: 2 / 4;
@@ -120,8 +122,8 @@
 }
 
 /* A phone (B1402): the navigation row wrapped onto three lines and pushed the work about 300 px down. In a header
-   this narrow the row is one line that scrolls sideways (the open item is scrolled into view, `StageRail.tsx`);
-   "More" stays outside the scroll so its menu is not cut off. Wider headers keep the wrapping row. */
+   this narrow the row is one line that scrolls sideways (the open item is scrolled into view, `StageRail.tsx`).
+   Wider headers keep the wrapping row. */
 @container project-header (max-width: 560px) {
   .project-shell .stage-rail__row {
     align-items: stretch;

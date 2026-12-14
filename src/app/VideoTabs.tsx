@@ -3,6 +3,7 @@ import { VideoModelsPage } from "../features/video/VideoModelsPage";
 import { VideoStudioTab } from "../features/video/VideoStudioTab";
 import { VideoGalleryTab } from "../features/video/VideoGalleryTab";
 import { VideoUpscaleTab } from "../features/videoupscale/VideoUpscaleTab";
+import { useRefreshWhileOpen } from "../hooks/useRefreshWhileOpen";
 import type { AppTabContext } from "./context";
 
 export function VideoModelsView({ ctx }: { ctx: AppTabContext }) {
@@ -182,7 +183,9 @@ export function VideoGalleryView({ ctx }: { ctx: AppTabContext }) {
     videoState,
     setActiveTab,
     handleRevealPath,
+    backendOnline,
   } = ctx;
+  useRefreshWhileOpen(backendOnline, videoState.refreshVideoOutputs);
   return (
     <VideoGalleryTab
       videoOutputs={videoState.videoOutputs}

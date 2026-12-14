@@ -107,19 +107,19 @@
   "presets": {
     "quality": {
       "label": "Qualité max",
-      "hint": null
+      "hint": "Long contexte, cache f16"
     },
     "balanced": {
       "label": "Équilibré",
-      "hint": null
+      "hint": "Chat général, cache q8_0"
     },
     "speed": {
       "label": "Vitesse max",
-      "hint": null
+      "hint": "32K, spéculatif, sans vision"
     },
     "memory": {
       "label": "Mémoire min",
-      "hint": null
+      "hint": "Petit cache q4_0"
     }
   },
   "sliders": {
@@ -146,7 +146,7 @@
     "contextMayNotFit": "Le contexte complet ne tient peut-être pas",
     "vramWontFit": "Le cache ne tient pas sur le GPU",
     "cardWontFit": "Trop gros pour la carte",
-    "notFreeNow": null
+    "notFreeNow": "Ne tiendra pas dans la mémoire libre maintenant"
   },
   "cacheAdvice": {
     "modelExceedsRam": "Les poids du modèle seuls dépassent la RAM utilisable estimée. Choisissez un modèle plus petit ou une quantification plus agressive.",
@@ -155,17 +155,17 @@
     "vramNativeF16": "Un cache KV natif f16 complet pèse ~{cacheGb} Go à ce contexte, soit plus que les {vramGb} Go de VRAM GPU disponibles. llama.cpp débordera sur la RAM système (transferts PCIe lents à chaque token) ou échouera à allouer la mémoire. Réduisez le contexte, abandonnez les couches FP16 ou choisissez l'économiseur de mémoire TurboQuant pour que le cache tienne dans la VRAM.",
     "vramSelected": "Le cache KV sélectionné pèse ~{cacheGb} Go à ce contexte, soit plus que les {vramGb} Go de VRAM GPU disponibles. llama.cpp débordera sur la RAM système (transferts PCIe lents à chaque token) ou échouera à allouer la mémoire. Réduisez le contexte, abandonnez les couches FP16 ou choisissez l'économiseur de mémoire TurboQuant pour que le cache tienne dans la VRAM.",
     "cardWontFit": "Ce lancement demande environ {needGb} Go sur la carte de {vramGb} Go. Réduisez le contexte, ou choisissez un cache compressé ou une quantification plus petite.",
-    "notFreeNow": null
+    "notFreeNow": "Ce lancement demande environ {needGb} Go sur la carte, et {usableGb} Go sont utilisables maintenant (mémoire libre moins les {marginGb} Go que llama.cpp garde en réserve). Avec Tient en mémoire activé, il se charge quand même, avec une partie du modèle en RAM système. Réduisez le contexte, choisissez un type de cache plus petit, désactivez le décodage spéculatif ou fermez les programmes qui utilisent le GPU."
   },
   "splash": {
-    "tooltip": null,
-    "label": null,
-    "installing": null,
-    "installButton": null,
-    "aboutTitle": null,
-    "body": null,
-    "requiresLabel": null,
-    "requiresBody": null
+    "tooltip": "Splash : un moteur Mac avec brouillon DFlash 2 et ses propres noyaux Metal. Avec le décodage spéculatif activé, ce GGUF se charge sur Splash au lieu de llama.cpp.",
+    "label": "Splash (DFlash 2)",
+    "installing": "Installation...",
+    "installButton": "Installer Splash",
+    "aboutTitle": "À propos de Splash",
+    "body": "Splash sert {family} avec un modèle brouillon DFlash 2 et des noyaux Metal écrits pour lui, souvent deux à trois fois plus vite que llama.cpp sur ce modèle. Il utilise le modèle brouillon téléchargé à côté de vos modèles s’il y en a un, sinon il le télécharge une fois. Les réponses peuvent différer légèrement de celles de llama.cpp. Décochez pour charger sur llama.cpp. Si Splash ne démarre pas, le modèle se charge aussi sur llama.cpp.",
+    "requiresLabel": "Nécessite :",
+    "requiresBody": "Un Apple M3 ou plus récent sous macOS 26.4 ou ultérieur. Un téléchargement unique d’environ 120 Mo (Splash {version})."
   },
   "tensorfold": {
     "tooltip": "TensorFold : décodage spéculatif exact. Les brouillons issus de la tête MTP du modèle et/ou d'un modèle de brouillon sont vérifiés par le modèle cible ; les réponses sont donc identiques à un décodage séquentiel — en plus rapide.",
@@ -238,9 +238,9 @@
       "requires": "Intégré"
     },
     "triattention": {
-      "description": null,
-      "requires": null,
-      "installHint": null
+      "description": "Compression du KV cache pour les longues réponses. Elle patche vLLM 0.18 ou plus ancien dans le Python propre au backend (Linux avec GPU NVIDIA), donc elle ne fonctionne pas avec le vLLM qu’installe Configuration, plus récent et lancé comme serveur séparé. Non pris en charge sur macOS.",
+      "requires": "Un environnement séparé avec vLLM 0.18 ou plus ancien, et un fichier de statistiques pour le modèle.",
+      "installHint": "Lancez-le dans un environnement Python à part, pas celui de l’app, puis démarrez le backend depuis celui-ci."
     },
     "turboquant": {
       "description": "Économiseur de mémoire. Stocke le cache KV sur 1 à 4 bits (environ 4-5× plus petit à 3 bits) pour que les longues conversations tiennent dans beaucoup moins de RAM. Le prix à payer est la vitesse : attendez-vous à une génération plus lente qu'avec Natif ; sous MLX, il désactive aussi la réutilisation du cache de l'historique de discussion et ne peut pas être combiné avec le décodage spéculatif. Choisissez-le quand un long contexte ne tient pas en mémoire ; sinon, restez sur Natif. Sous MLX, il utilise une rotation de Hadamard + des codebooks Lloyd-Max ; sous GGUF, il utilise llama-server-turbo.",
@@ -258,8 +258,8 @@
     "startedAt": "Démarré {time}",
     "collapsedHint": "Replié par défaut. Ouvrez-le après une tentative d'installation pour examiner les échecs.",
     "finishedAt": "Terminé {time}",
-    "waitingForOutput": null,
-    "currentStep": null
+    "waitingForOutput": "(en attente de sortie)",
+    "currentStep": "en cours : {step}"
   },
   "strategyCard": {
     "turboMissingTooltip": "Nécessite le binaire llama-server-turbo, qui n'est pas installé.",
@@ -273,9 +273,9 @@
     "runInTerminal": "Exécutez dans votre terminal, puis redémarrez ChaosEngineAI.",
     "updating": "Mise à jour...",
     "updateAvailable": "Mise à jour disponible",
-    "badgeCpuOnly": null,
-    "cpuOnlyNote": null,
-    "rebuildWithCuda": null
+    "badgeCpuOnly": "Build CPU seulement",
+    "cpuOnlyNote": "llama-server-turbo a été compilé sans CUDA, il ne liste donc aucun GPU et chaque token tourne sur le CPU. Recompilez-le avec le toolkit CUDA installé pour utiliser le GPU NVIDIA.",
+    "rebuildWithCuda": "Recompiler avec CUDA"
   },
   "moeOffload": {
     "label": "Experts dans la RAM système",
@@ -288,19 +288,19 @@
     "autoNow": "Automatique actuellement : environ {gpu} Go sur le GPU, {ram} Go dans la RAM système.",
     "autoNoFit": "Automatique actuellement : ne tient pas sur la carte même avec tous les experts dans la RAM système. Réduisez le contexte ou choisissez une quantification plus petite.",
     "aboutTitle": "À propos des experts dans la RAM système",
-    "body": null,
-    "noneMoved": null,
-    "layersMoved": null,
-    "noneMayFail": null,
-    "layersMayFail": null
+    "body": "Automatique garde tout sur le GPU quand cela tient. Sinon, avec Tient en mémoire activé, le moteur déplace les experts en RAM système une couche à la fois jusqu’à ce que le modèle tienne ; avec Tient en mémoire désactivé, ChaosEngineAI choisit le nombre selon la mémoire libre du GPU. Les réponses ralentissent à mesure que plus de couches gardent leurs experts en RAM système.",
+    "noneMoved": "Aucune demandée : llama.cpp en déplacera environ {count} sur {total}",
+    "layersMoved": "{asked} demandées : llama.cpp en déplacera environ {count} sur {total}",
+    "noneMayFail": "Aucune, tout sur le GPU (peut ne pas tenir maintenant)",
+    "layersMayFail": "{count} couches sur {total} (peut ne pas tenir maintenant)"
   },
   "incompat": {
     "triattention": "TriAttention nécessite le backend vLLM (Linux + CUDA).",
     "backend": "Non compatible avec le backend {engine}."
   },
   "vision": {
-    "label": null,
-    "aboutTitle": null,
-    "body": null
+    "label": "Vision (entrée d’images)",
+    "aboutTitle": "À propos de Vision",
+    "body": "Charge le projecteur de vision du modèle pour qu’il puisse lire les images jointes. Laissez-le désactivé pour les chats texte : le projecteur prend de la mémoire GPU, donc une plus grande part d’un gros modèle peut tourner sur le CPU, et les réponses étaient 10 à 30 % plus lentes avec lui."
   }
 }

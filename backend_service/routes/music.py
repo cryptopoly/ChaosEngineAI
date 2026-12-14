@@ -14,6 +14,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from backend_service.catalog.music_models import sound_max_seconds
+from backend_service.helpers.render_need import CUDA_HOST_PEAK_GB  # noqa: F401 - kept importable from here
 from backend_service.progress import MUSIC_PROGRESS, GenerationCancelled
 
 router = APIRouter()
@@ -284,19 +285,33 @@ def generate_music(request: Request, body: MusicGenerateRequest) -> dict[str, An
         raise HTTPException(status_code=409, detail="cancelled") from None
 
 
-# Host RAM a CUDA music run needs when the row has no measured figure (the model sits in VRAM).
-CUDA_HOST_PEAK_GB = 8.0
+def _music_memory_refusal(state: Any, variant: dict[str, Any], lane: str | None,
+                          sound: bool = False) -> dict[str, Any] | None:
+    """The music gate for a song or a sound. A project's or an agent's render gets the memory the chat model
+    holds unless both fit comfortably (B1462). A broken memory read never blocks work."""
+    from backend_service import music_runtime
+    from backend_service.helpers.chat_room import make_room
+    from backend_service.helpers.memory_gate import credited, gate_music_generation, snapshot_memory_signals
+    from backend_service.helpers.render_need import music_terms
+
+    def refused(credit_gb: float = 0.0) -> dict[str, Any] | None:
+        resident = music_runtime.loaded_model(variant) == variant["engineModel"]
+        return gate_music_generation(*credited(*snapshot_memory_signals(), credit_gb),
+                                     **music_terms(variant, lane=lane, resident=resident, sound=sound))
+
+    try:
+        refusal = refused()
+    except Exception as exc:  # noqa: BLE001
+        state.add_log("music", "warning", f"Memory gate skipped: {exc}")
+        return None
+    if make_room(state, refused):
+        refusal = refused()
+    return refusal
 
 
 def generate_music_locked(request: Request, body: MusicGenerateRequest, source: str = "ui") -> dict[str, Any]:
     """The model run; the caller holds the ``HEAVY_JOBS`` slot (the Studio route or an agent job)."""
     from backend_service import music_runtime
-    from backend_service.helpers.memory_gate import (
-        MUSIC_GENERATION_GB,
-        MUSIC_IDLE_GB,
-        gate_music_generation,
-        snapshot_memory_signals,
-    )
     from backend_service.music_client import MusicCancelled
 
     state = request.app.state.chaosengine
@@ -312,29 +327,7 @@ def generate_music_locked(request: Request, body: MusicGenerateRequest, source: 
         raise HTTPException(status_code=409, detail=not_ready)
     if variant.get("unloadsOthers"):
         _unload_other_heavy(request, f"making music with {variant['name']}")
-    estimates = variant.get("estimates") or {}
-    peak_gb = max(MUSIC_GENERATION_GB, float(estimates.get("peakGb") or 0.0))
-    idle_gb = float(estimates.get("idleGb") or MUSIC_IDLE_GB)
-    if music_runtime.music_env.lane() == "cuda":
-        # FU-139: on an NVIDIA GPU the weights live in VRAM; the gate checks system RAM, so it uses the worker's
-        # measured host-RAM figures, not the Mac's unified-memory peak (47 GB for XL would refuse every PC).
-        cuda = estimates.get("cuda") or {}
-        peak_gb = float(cuda.get("hostPeakGb") or CUDA_HOST_PEAK_GB)
-        idle_gb = float(cuda.get("hostIdleGb") or min(idle_gb, peak_gb))
-    try:
-        available_gb, pressure = snapshot_memory_signals()
-        refusal = gate_music_generation(
-            available_gb,
-            pressure,
-            peak_gb=peak_gb,
-            idle_gb=idle_gb,
-            resident=music_runtime.loaded_model(variant) == variant["engineModel"],
-            model_name=variant["name"],
-            large=bool(variant.get("large")),
-        )
-    except Exception as exc:  # noqa: BLE001 - a broken memory read never blocks work
-        state.add_log("music", "warning", f"Memory gate skipped: {exc}")
-        refusal = None
+    refusal = _music_memory_refusal(state, variant, music_runtime.music_env.lane())
     if refusal is not None:
         state.add_log("music", "warning", f"Memory gate refused music: {refusal['code']}")
         raise HTTPException(status_code=503, detail=refusal["message"])
@@ -399,7 +392,6 @@ def generate_sound(request: Request, body: SoundGenerateRequest) -> dict[str, An
 def generate_sound_locked(request: Request, body: SoundGenerateRequest, source: str = "ui") -> dict[str, Any]:
     """The sound run; the caller holds the ``HEAVY_JOBS`` slot (the Studio route or an agent job)."""
     from backend_service import music_runtime
-    from backend_service.helpers.memory_gate import gate_music_generation, snapshot_memory_signals
     from backend_service.music_client import MusicCancelled
 
     state = request.app.state.chaosengine
@@ -408,28 +400,7 @@ def generate_sound_locked(request: Request, body: SoundGenerateRequest, source: 
     not_ready = music_runtime.readiness_error(variant)
     if not_ready:
         raise HTTPException(status_code=409, detail=not_ready)
-    estimates = variant.get("estimates") or {}
-    peak_gb, idle_gb = float(estimates.get("peakGb") or 6.0), float(estimates.get("idleGb") or 4.0)
-    if music_runtime.music_sound_env.lane() == "cuda":
-        # FU-274: as for music on CUDA, the weights sit in VRAM; the gate checks system RAM with the worker's
-        # measured host figures, not the Mac's unified-memory peak.
-        cuda = estimates.get("cuda") or {}
-        peak_gb = float(cuda.get("hostPeakGb") or CUDA_HOST_PEAK_GB)
-        idle_gb = float(cuda.get("hostIdleGb") or min(idle_gb, peak_gb))
-    try:
-        available_gb, pressure = snapshot_memory_signals()
-        refusal = gate_music_generation(
-            available_gb,
-            pressure,
-            peak_gb=peak_gb,
-            idle_gb=idle_gb,
-            resident=music_runtime.loaded_model(variant) == variant["engineModel"],
-            model_name=variant["name"],
-            noun="a sound",
-        )
-    except Exception as exc:  # noqa: BLE001 - a broken memory read never blocks work
-        state.add_log("music", "warning", f"Memory gate skipped: {exc}")
-        refusal = None
+    refusal = _music_memory_refusal(state, variant, music_runtime.music_sound_env.lane(), sound=True)
     if refusal is not None:
         state.add_log("music", "warning", f"Memory gate refused a sound: {refusal['code']}")
         raise HTTPException(status_code=503, detail=refusal["message"])

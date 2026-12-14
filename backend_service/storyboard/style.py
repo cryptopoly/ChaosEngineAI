@@ -1,6 +1,6 @@
 """How a project's style references (S15) reach a still: as reference pictures or as words in the prompt.
 
-A still model that takes reference pictures (mflux models, ``reference_image_limit``) gets the first picture
+A still model that draws from reference pictures (``picture_slots``) gets the first picture
 of each style in the slots the shot's own cast leaves free. Any other model, a shot whose cast fills every
 slot, or a project set to ``words``, gets the style written into the prompt instead: the style's own words
 and its palette as plain colour names. The take records which (``settings.style``), and the Plan step shows
@@ -27,13 +27,14 @@ def styles_in_use(project: Project) -> list[Reference]:
 
 
 def picture_slots(variant: dict[str, Any] | None) -> int:
-    """How many reference pictures the still model takes: the shared check in ``helpers.media_input`` (mflux models and
-    the sd.cpp rows that take reference pictures)."""
+    """How many pictures of a character or a style the still model draws from (``media_input.picture_input`` with
+    the use ``look``: the mflux edit models and the sd.cpp reference rows). A model that only redraws one start
+    picture has none: a cast portrait given to it would set the layout of every shot, not carry the character."""
     if not variant:
         return 0
-    from backend_service.helpers.media_input import reference_image_limit
+    from backend_service.helpers.media_input import look_picture_limit
 
-    return int(reference_image_limit(variant))
+    return look_picture_limit(variant)
 
 
 def style_words(project: Project, styles: list[Reference] | None = None) -> str:
@@ -76,6 +77,29 @@ def apply_to_still(project: Project, shot: Shot, folder: Path, variant: dict[str
     if not words or words in prompt:
         return paths, prompt, "words" if words else "none"
     return paths, f"{prompt.rstrip()} {words}".strip(), "words"
+
+
+# Added to every clip prompt of a project when the video model makes sound. A film has one music track under all its
+# shots; music inside the clips starts again at every cut. "No music" asks for music by name: on LTX-2.5 the same shot
+# came out with more of it, so the line only says what is heard (D0236).
+SCENE_SOUND_ONLY = "The only sound is the natural sound of the scene itself, recorded on location."
+
+
+PROMPT_MAX = 4000  # what a clip request takes (``VideoGenerationRequest.prompt``)
+
+
+def makes_sound(variant: dict[str, Any] | None) -> bool:
+    """Whether the video model makes a clip's sound together with its picture (the ``audio`` tag of its row)."""
+    return "audio" in ((variant or {}).get("styleTags") or [])
+
+
+def apply_scene_sound(shot: Shot, variant: dict[str, Any] | None, prompt: str) -> str:
+    """The clip prompt with ``SCENE_SOUND_ONLY`` at its end. A lip-synced shot is left alone: its sound is the vocal."""
+    if shot.vocalClip or not makes_sound(variant) or SCENE_SOUND_ONLY in prompt:
+        return prompt
+    said = prompt.strip()[:PROMPT_MAX - len(SCENE_SOUND_ONLY) - 2].rstrip()
+    end = "" if said.endswith((".", "!", "?")) else "."
+    return f"{said}{end} {SCENE_SOUND_ONLY}"
 
 
 def apply_to_motion(project: Project, shot: Shot, prompt: str) -> str:

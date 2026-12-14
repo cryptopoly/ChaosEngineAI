@@ -42,6 +42,7 @@ from backend_service.helpers.request_guards import (
 )
 from backend_service.model_resolution import resolve_dflash_target_ref
 from backend_service import model_event_hooks as _events
+from backend_service.helpers.chat_room import uses_chat_model
 
 from backend_service.inference._constants import (
     CAPABILITY_CACHE_TTL_SECONDS,
@@ -1591,6 +1592,7 @@ class RuntimeController:
         finally:
             self._load_lock.release()
 
+    @uses_chat_model
     @_events.traced_generation
     def generate(
         self,
@@ -1673,6 +1675,7 @@ class RuntimeController:
         result.runtimeNote = merge_notes(result.runtimeNote, notes)
         return result
 
+    @uses_chat_model
     @_events.traced_stream
     def stream_generate(
         self,

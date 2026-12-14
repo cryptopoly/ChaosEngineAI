@@ -64,7 +64,7 @@ class StoryboardAdapter:
         made = kg_assets.made_files(jobs or [], since)
         film.made = {a.kind for a in made if a.kind in ("music", "voice")}
         wanted = set()
-        if not film.music:
+        if film.wants_music(goal) and not film.music:
             wanted.add("music")
         if film.wants_voice(goal) and not film.voice:
             wanted.add("voice")

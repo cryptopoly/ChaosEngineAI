@@ -16,6 +16,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 SCHEMA_VERSION = 3
 MAX_SHOTS = 500
+MAX_PROPOSED_SHOTS = 12
 MAX_AUDIO = 500
 MAX_TAKES = 50
 MAX_CAPTIONS = 2000
@@ -110,7 +111,7 @@ class Defaults(_Model):
     finalImageModel: Line | None = None  # stills for the final pass on kept shots; None picks the best-quality one
     videoModel: Line | None = None
     voice: Line | None = None
-    exportPreset: Literal["16:9", "9:16", "1:1"] = "16:9"  # the aspect ratio (called "shape" before D-64)
+    exportPreset: Literal["16:9", "9:16", "1:1", "4:5", "3:4"] = "16:9"  # the aspect ratio (called "shape" before D-64)
     # A preset ("480p" to "2160p"), another short side ("576p" for 1024x576) or "custom": always the label of
     # width x height (formats.resolution_label), so it never contradicts the real size (FU-213).
     resolution: Annotated[str, Field(pattern=r"^([1-9][0-9]{1,3}p|custom)$")] = "720p"
@@ -174,6 +175,26 @@ class Plan(_Model):
 
     brief: Prompt = ""
     filmSeconds: float | None = Field(None, ge=5, le=600)
+
+
+class ProposedShot(_Model):
+    title: Line = ""
+    stillPrompt: Prompt = ""
+    motionPrompt: Prompt = ""
+    seconds: float = Field(4.0, ge=0.5, le=60)
+    referenceImages: list[Id] = Field(default_factory=list, max_length=8)
+    castOut: list[Id] = Field(default_factory=list, max_length=50)
+
+
+class Proposal(_Model):
+    """Shots the planner wrote for the lead's Start, kept with the project until they are used or discarded, so a
+    reload or another window still shows them. Not part of Undo."""
+
+    shots: list[ProposedShot] = Field(min_length=1, max_length=MAX_PROPOSED_SHOTS)
+    note: Prompt = ""
+    model: Line = ""
+    seconds: float = Field(0.0, ge=0)
+    sawPictures: bool = False
 
 
 class PlanMessage(_Model):
@@ -360,6 +381,20 @@ class BatchResult(_Model):
     # codes were stored, and on steps that did not fail.
     code: Code | None = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def _readable_error(cls, data: Any) -> Any:
+        """B1464: records saved with the text of a Python dict read as its message, and a failure nothing matched
+        then is classified again from the readable text."""
+        error = data.get("error") if isinstance(data, dict) else None
+        if isinstance(error, str) and error.startswith("{"):
+            from backend_service.storyboard.failure import classify, plain_error
+
+            data = {**data, "error": plain_error(error)}
+            if data.get("state") == "failed" and data.get("code") in (None, "unknown"):
+                data["code"] = classify(data["error"])
+        return data
+
 
 class SongSection(_Model):
     """One part of the song (S-M1): seconds in the song, a short label and how loud it is within the song (0 to 1)."""
@@ -472,6 +507,7 @@ class Project(_Model):
     plan: Plan = Field(default_factory=Plan)
     brand: Brand = Field(default_factory=Brand)
     planChat: list[PlanMessage] = Field(default_factory=list, max_length=MAX_PLAN_CHAT)  # not undoable
+    proposal: Proposal | None = None  # the lead's shot list before it is used; not undoable
     song: Song | None = None  # the song a music video is cut to (S-M1)
     board: Board = Field(default_factory=Board)  # freestyle board card positions (S-M2)
     # The Editor (D0224): a project made from "Edit my own files" opens on the Editor tab. A variant is a copy of

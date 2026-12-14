@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   ChevronDownIcon,
   ChevronUpIcon,
+  ExpandIcon,
   GripIcon,
   LockIcon,
   PlayIcon,
@@ -17,6 +18,7 @@ import { failureButton, failureSentence } from "./failureText";
 import { QualityTag } from "./QualityTag";
 import { takeQualityOf, type TFn } from "./qualityText";
 import { StaleBadge, TransitionPicker } from "./ShotParts";
+import { MediaViewer, shotViewerItems } from "./MediaViewer";
 import { TakeCompare } from "./TakeCompare";
 import { TakesStrip } from "./TakesStrip";
 import { useCardTabStops } from "./useCardTabStops";
@@ -95,6 +97,8 @@ export function ShotCard(props: ShotCardProps) {
   const tf = t as unknown as TFn;
   const [playing, setPlaying] = useState(false);
   const [comparing, setComparing] = useState(false);
+  // The take shown large (B1465); null while the viewer is closed.
+  const [viewing, setViewing] = useState<string | null>(null);
   const cardRef = useRef<HTMLElement>(null);
   useCardTabStops(cardRef, tabbable);
   const take = activeTakeOf(shot);
@@ -286,6 +290,19 @@ export function ShotCard(props: ShotCardProps) {
           ) : (
             <span className="shot-card__thumb-empty" aria-hidden="true" />
           )}
+          {take && (take.still || take.clip) ? (
+            // The picture or the clip's poster opens large from anywhere on it; a clip's Play stays a button on top.
+            <button
+              type="button"
+              className="shot-card__open"
+              aria-label={t("viewer.openShot", { defaultValue: "Open shot {n} large", n: number })}
+              title={t("viewer.open", { defaultValue: "Open large" })}
+              onClick={() => setViewing(take.id)}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {take.clip ? <span className="shot-card__open-mark" aria-hidden="true"><ExpandIcon width={16} height={16} /></span> : null}
+            </button>
+          ) : null}
         </div>
         <div className="shot-card__info">
           <p id={statusId} className="shot-card__status">{statusText}</p>
@@ -420,6 +437,7 @@ export function ShotCard(props: ShotCardProps) {
         onPick={props.onPickTake}
         disabled={disabled}
         onCompare={() => setComparing(true)}
+        onOpen={setViewing}
         tabStops={tabbable}
         quality={guide?.takes}
         target={guide?.target}
@@ -473,6 +491,13 @@ export function ShotCard(props: ShotCardProps) {
           ]}
         />
       </div>
+      {viewing ? (
+        <MediaViewer
+          projectId={projectId}
+          {...shotViewerItems(shot, (n) => `${t("board.shot.untitled", { defaultValue: "Shot {n}", n: number })} · ${t("board.takes.take", { defaultValue: "Take {n}", n })}`, viewing)}
+          onClose={() => setViewing(null)}
+        />
+      ) : null}
       {comparing ? (
         <TakeCompare
           projectId={projectId}

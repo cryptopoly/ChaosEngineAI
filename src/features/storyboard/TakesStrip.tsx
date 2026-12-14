@@ -1,6 +1,6 @@
 /**
  * The takes of one shot as small thumbnails. One radio group with a roving tabindex: Tab enters on the
- * active take, arrows / Home / End move focus, Enter or Space picks it.
+ * active take, arrows / Home / End move focus, Enter or Space picks it (on the take in use: opens it large).
  */
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +16,8 @@ export interface TakesStripProps {
   activeId: string | null;
   onPick: (takeId: string) => void;
   disabled?: boolean;
+  /** A click (or Enter, Space) on the take in use opens it large; on another take it still picks that take. */
+  onOpen?: (takeId: string) => void;
   /** Opens the side-by-side compare (S10); shown from two takes up. */
   onCompare?: () => void;
   /** False while the card is not the shot list's current card: no take is a Tab stop then. */
@@ -26,7 +28,7 @@ export interface TakesStripProps {
   target?: StoryboardSize | null;
 }
 
-export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCompare, tabStops = true, quality, target }: TakesStripProps) {
+export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCompare, onOpen, tabStops = true, quality, target }: TakesStripProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -57,7 +59,7 @@ export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCom
             tabIndex={tabStops && index === tabbable ? 0 : -1}
             disabled={disabled}
             className={`takes-strip__take${active ? " takes-strip__take--active" : ""}`}
-            title={tag ? `${pick}. ${tag.title}` : pick}
+            title={[pick, active && onOpen ? t("viewer.open", { defaultValue: "Open large" }) : null, tag?.title].filter(Boolean).join(". ")}
             aria-label={`${t("board.takes.take", { defaultValue: "Take {n}", n: index + 1 })}${active ? ` · ${t("board.takes.active", { defaultValue: "Active take" })}` : ""}${tag ? ` · ${tag.label}` : ""}`}
             onFocus={() => setFocused(index)}
             onKeyDown={(event) => {
@@ -68,6 +70,7 @@ export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCom
             }}
             onClick={() => {
               if (!active) onPick(take.id);
+              else onOpen?.(take.id);
             }}
           >
             {take.still ? (

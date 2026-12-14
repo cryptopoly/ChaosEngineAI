@@ -22,13 +22,14 @@ export interface BoardCanvasProps {
   input: ReturnType<typeof useBoardInput>;
   song: StoryboardSong | null;
   onDropPictures: (files: File[], at: Pos) => void;
+  onOpenCard?: (id: string) => void;
 }
 
 function hasFiles(event: DragEvent): boolean {
   return Array.from(event.dataTransfer?.types ?? []).includes("Files");
 }
 
-export function BoardCanvas({ projectId, viewport, positions, view, selection, input, song, onDropPictures }: BoardCanvasProps) {
+export function BoardCanvas({ projectId, viewport, positions, view, selection, input, song, onDropPictures, onOpenCard }: BoardCanvasProps) {
   const { t } = useTranslation("studio");
   const [over, setOver] = useState(false);
   const { cards, pos } = positions;
@@ -77,6 +78,7 @@ export function BoardCanvas({ projectId, viewport, positions, view, selection, i
             onPointerDown={input.onCardPointerDown}
             onKeyDown={input.onCardKeyDown}
             onFocus={selection.setCurrent}
+            onOpen={onOpenCard}
           />
         ))}
       </div>

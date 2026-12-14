@@ -225,6 +225,18 @@ class PolicyTests(_WorkerCase):
             self.assertTrue(wwc.warm_workers_enabled())
 
 
+class WarmStartTests(unittest.TestCase):
+    def test_a_new_worker_leaves_memory_to_spare(self) -> None:
+        # 21 GB for the worker and 8 GB left over on a 64 GB Mac: with a chat model loaded the image runs as a CLI.
+        for free, wanted in ((24.0, False), (28.9, False), (29.5, True)):
+            with mock.patch.object(mflux_engine, "_WORKER", None), \
+                    mock.patch.object(wwc, "warm_workers_enabled", return_value=True), \
+                    mock.patch.object(wwc, "total_memory_gb", return_value=64.0), \
+                    mock.patch.object(wwc, "available_memory_gb", return_value=free), \
+                    mock.patch("backend_service.helpers.memory_gate.comfort_gb", return_value=8.0):
+                self.assertEqual(mflux_engine.warm_worker_wanted(), wanted, free)
+
+
 class EngineTests(_WorkerCase):
     """``MfluxImageEngine.generate`` through the warm worker, with the CLI path as the fallback."""
 

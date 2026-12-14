@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from
 import { useTranslation } from "react-i18next";
 import { PlusIcon, TrashIcon, CloseIcon } from "../../components/icons/ActionIcons";
 import type { StoryboardRefImage, StoryboardReference } from "../../types";
+import { MediaViewer } from "./MediaViewer";
 import { PaletteSwatches } from "./PaletteSwatches";
 import { MAX_PICTURES, isSmallPicture, picturesFrom } from "./pickerLogic";
 import { useProjectFileUrl } from "./ProjectMedia";
@@ -36,13 +37,14 @@ export interface ReferenceCardProps {
   onInEveryShot?: (on: boolean) => void;
 }
 
-function Picture({ projectId, image, index, name, disabled, onRemove }: {
+function Picture({ projectId, image, index, name, disabled, onRemove, onOpen }: {
   projectId: string;
   image: StoryboardRefImage;
   index: number;
   name: string;
   disabled: boolean;
   onRemove: () => void;
+  onOpen: () => void;
 }) {
   const { t } = useTranslation("studio");
   const url = useProjectFileUrl(projectId, image.path, image.hash, { thumb: 512 });
@@ -50,11 +52,19 @@ function Picture({ projectId, image, index, name, disabled, onRemove }: {
   return (
     <figure className="cast-card__picture">
       {url ? (
-        <img
-          src={url}
-          alt={t("cast.pictureAlt", { defaultValue: "{name}, picture {n}", name: name || t("cast.unnamed", { defaultValue: "Unnamed" }), n: index + 1 })}
-          onLoad={(event) => setSmall(isSmallPicture(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight))}
-        />
+        <button
+          type="button"
+          className="cast-card__picture-open"
+          title={t("viewer.open", { defaultValue: "Open large" })}
+          aria-label={t("viewer.openPicture", { defaultValue: "Open picture {n} large", n: index + 1 })}
+          onClick={onOpen}
+        >
+          <img
+            src={url}
+            alt={t("cast.pictureAlt", { defaultValue: "{name}, picture {n}", name: name || t("cast.unnamed", { defaultValue: "Unnamed" }), n: index + 1 })}
+            onLoad={(event) => setSmall(isSmallPicture(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight))}
+          />
+        </button>
       ) : (
         <span className="cast-card__picture-empty" aria-hidden="true" />
       )}
@@ -81,6 +91,8 @@ export function ReferenceCard({
   const [name, setName] = useState(reference.name);
   const [description, setDescription] = useState(reference.description);
   const [over, setOver] = useState(false);
+  // The picture shown large (B1465); null while the viewer is closed.
+  const [viewing, setViewing] = useState<number | null>(null);
   useEffect(() => setName(reference.name), [reference.name]);
   useEffect(() => setDescription(reference.description), [reference.description]);
   const room = MAX_PICTURES - reference.images.length;
@@ -161,6 +173,7 @@ export function ReferenceCard({
             name={name}
             disabled={disabled}
             onRemove={() => onRemovePicture(index)}
+            onOpen={() => setViewing(index)}
           />
         ))}
         {room > 0 ? (
@@ -249,6 +262,19 @@ export function ReferenceCard({
       >
         <TrashIcon />
       </button>
+      {viewing !== null ? (
+        <MediaViewer
+          projectId={projectId}
+          items={reference.images.map((image, index) => ({
+            rel: image.path,
+            version: image.hash,
+            kind: "still" as const,
+            label: t("cast.pictureAlt", { defaultValue: "{name}, picture {n}", name: label, n: index + 1 }),
+          }))}
+          start={viewing}
+          onClose={() => setViewing(null)}
+        />
+      ) : null}
     </article>
   );
 }

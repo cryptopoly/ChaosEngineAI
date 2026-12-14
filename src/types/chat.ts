@@ -81,6 +81,8 @@ export interface StudioPlan {
     peakGb?: number | null;
     level?: "ok" | "slower" | "risky";
     advice?: string | null;
+    /** The render fits only without the chat model, which the app unloads for it and loads again afterwards. */
+    chatUnloads?: boolean;
   } | null;
   status: "pending" | "decided" | "edit" | "unanswered";
   decisions?: Record<string, "approve" | "deny">;
@@ -215,7 +217,7 @@ export interface ChatMessage {
   /** D-60: plan cards shown in this turn (studio tools). */
   studioPlans?: StudioPlan[];
   /** FU-191: a message the app wrote for a Keep going run (shown apart from the user's own messages). */
-  keepGoing?: { runId?: string | null; nudge?: number | null; cap?: number | null } | null;
+  keepGoing?: { runId?: string | null; nudge?: number | null; cap?: number | null; why?: string | null } | null;
   /**
    * Live phase tracker for the streaming assistant message (Phase 2.0).
    * Cleared once the message finalises via the backend's done event. Used
@@ -372,9 +374,6 @@ export interface GeneratePayload {
   // Agent tool-use
   enableTools?: boolean;
   availableTools?: string[];
-  /** D-60: offer the studio tools; renders wait for the plan card unless studioAutoApprove. */
-  studioTools?: boolean;
-  studioAutoApprove?: boolean;
   /** D-62: offer the skills switched on in Settings (names in the prompt, load_skill for the text). */
   skills?: boolean;
   /**
@@ -505,6 +504,8 @@ export interface KeepGoingRun {
   stoppedAt: number | null;
   resumable: boolean;
   grant: { mode: "auto" | "manual"; until: number | null; secondsLeft: number | null } | null;
+  /** How a stopped run worked (its grant ends when it stops); null once the app was closed since. */
+  lastGrant?: { mode: "auto" | "manual"; hours: number | null } | null;
   gpuMode: KeepGoingGpuMode;
   /** Phase 2: the chat model is unloaded around a render (unloading, rendering, reloading). */
   swapPhase?: "unloading" | "rendering" | "reloading" | null;

@@ -1,0 +1,103 @@
+/**
+ * The project lead's client (D0230): one lead thread per project, read and driven by the project id. Every turn
+ * runs in the backend, so nothing here streams: the screen polls `fetchLead` for the thread, the turn in progress,
+ * the run and the job that is rendering.
+ */
+import type { ModelAdvicePick, PictureInput } from "../types";
+import type { ChatMessage, KeepGoingRun, StudioJob, StudioPlan, ToolCallInfo } from "../types";
+import { request } from "./storyboard";
+
+export type LeadGrant = "auto" | "manual";
+export type LeadFitLevel = "safe" | "tight" | "wontfit" | "unknown";
+
+export interface LeadNote {
+  code: "no-music" | "cast-words" | "tries" | "failed";
+  shots?: number | number[];
+  shot?: number;
+  tries?: number;
+}
+
+export interface LeadSnapshot {
+  projectId: string;
+  sessionId: string;
+  messageCount: number;
+  /** Null when the screen already has `have` messages. */
+  messages: ChatMessage[] | null;
+  /** What the owner wrote while the chat model is out for a render: the lead reads it when the model is back. */
+  kept?: ChatMessage[];
+  run: KeepGoingRun | null;
+  turn: {
+    running: boolean;
+    plans: StudioPlan[];
+    partial: { text: string; reasoning: string; toolCalls: ToolCallInfo[] } | null;
+  };
+  /** The chat model is unloaded for a render and comes back when it ends. */
+  resting: boolean;
+  job: StudioJob | null;
+  notes: LeadNote[];
+}
+
+export interface LeadReadyLine {
+  id: "pictures" | "clips" | "music";
+  level: "ok" | "warn" | "stop";
+  code: string;
+  model?: string | null;
+  modelId?: string | null;
+  finalModel?: string | null;
+  /** The catalogue's pick for this line's job on this computer, installed or not; null when nothing can do it. */
+  recommended?: ModelAdvicePick | null;
+  pictureInput?: PictureInput;
+  /** Clips: the model makes clips from words only, so a clip cannot start from its shot's picture. */
+  wordsOnly?: boolean;
+  needGb?: number | null;
+  /** The largest size that fits, when the chosen one does not. */
+  fitsAt?: string | null;
+  cast?: string[];
+}
+
+export interface LeadReady {
+  lines: LeadReadyLine[];
+  resolutions: Record<string, { level: LeadFitLevel; needGb: number | null }>;
+  roomGb: number | null;
+  /** The chat model is unloaded for each of this film's clips; null when unknown. */
+  stepsAside?: boolean | null;
+  lookModels: Array<{ id: string; name: string }>;
+  /** The chat model recommended to lead a film on this computer, installed or not; null when none runs here. */
+  leadRecommended?: ModelAdvicePick | null;
+  canStart: boolean;
+}
+
+const base = (projectId: string) => `/api/storyboard/projects/${encodeURIComponent(projectId)}/lead`;
+
+export async function fetchLead(projectId: string, have?: number): Promise<LeadSnapshot> {
+  return await request("GET", have === undefined ? base(projectId) : `${base(projectId)}?have=${have}`);
+}
+
+export async function fetchLeadReady(projectId: string): Promise<LeadReady> {
+  return await request("GET", `${base(projectId)}/ready`);
+}
+
+export async function startLead(projectId: string, grant: LeadGrant, hours: number): Promise<LeadSnapshot> {
+  return await request("POST", `${base(projectId)}/start`, { grant, hours });
+}
+
+export async function grantLead(projectId: string, grant: LeadGrant, hours: number): Promise<LeadSnapshot> {
+  return await request("POST", `${base(projectId)}/grant`, { grant, hours });
+}
+
+export async function stopLead(projectId: string): Promise<LeadSnapshot> {
+  return await request("POST", `${base(projectId)}/stop`, {});
+}
+
+export async function messageLead(projectId: string, text: string): Promise<LeadSnapshot> {
+  return await request("POST", `${base(projectId)}/message`, { text });
+}
+
+export async function freshLead(projectId: string): Promise<LeadSnapshot> {
+  return await request("POST", `${base(projectId)}/fresh`, {});
+}
+
+/** Project id to the word on its card: working, needsYou or paused. */
+export async function fetchLeadStatuses(): Promise<Record<string, "working" | "needsYou" | "paused">> {
+  return (await request<{ projects: Record<string, "working" | "needsYou" | "paused"> }>("GET", "/api/storyboard/lead-status")).projects;
+}

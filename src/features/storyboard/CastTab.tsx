@@ -146,7 +146,7 @@ export function CastTab({ story, project, imageGallery }: CastTabProps) {
           {group.items.length === 0 ? (
             <p className="muted-text">
               {group.kind === "style"
-                ? t("board.style.none", { defaultValue: "No style yet. Add one, or drop style pictures on the Plan tab." })
+                ? t("board.style.none", { defaultValue: "No style yet. Add one, or drop style pictures on the Shots tab." })
                 : t("cast.noneShort", { defaultValue: "None yet." })}
             </p>
           ) : (

@@ -1,14 +1,14 @@
 /**
- * The project's one navigation row (D0178): Overview, then the stages of the stage rail, then Cast, with the Board
- * after it while it is in use. Each stage opens its own tab (the same one whatever the stage's button does now),
- * so every tab stays one click away. Without the guide (an older backend, or while the project loads) the row
- * names the tabs instead. No React here so the rules are unit-tested directly.
+ * The project's one navigation row (D0178, D0230): Overview, the Board, the stages of the stage rail, then the
+ * Editor. Each stage opens its own tab (the same one whatever the stage's button does now), so every tab stays one
+ * click away; the cast is the first stage, so it has no item of its own. Without the guide (an older backend, or
+ * while the project loads) the row names the tabs instead. No React here so the rules are unit-tested directly.
  */
 import type { StoryboardStageId } from "../../../types";
-import type { ProjectTabId } from "../projectRoute";
+import { PROJECT_TABS, type ProjectTabId } from "../projectRoute";
 import type { RailStage } from "./stageLogic";
 
-/** The tab each stage opens. Song, Shots and Lip sync work in Plan; Look is the cast; Check and Export share Export. */
+/** The tab each stage opens. Song, Shots and Lip sync work in Plan; `look` is the Cast stage; Check and Export share Export. */
 export const STAGE_TAB: Record<StoryboardStageId, ProjectTabId> = {
   song: "plan",
   look: "cast",
@@ -25,8 +25,8 @@ export type NavItem =
   | { key: string; kind: "stage"; tab: ProjectTabId; rail: RailStage }
   | { key: string; kind: "tab"; tab: ProjectTabId };
 
-/** The tabs that keep their own item: Overview first, the Editor and Cast last, the Board after them. */
-const END_TABS: ReadonlySet<ProjectTabId> = new Set(["overview", "editor", "cast", "freestyle"]);
+/** The tabs that are places, not stages: Overview and the Board first, the Editor last. */
+const END_TABS: ReadonlySet<ProjectTabId> = new Set(["overview", "freestyle", "editor"]);
 
 function tabItem(tab: ProjectTabId): NavItem {
   return { key: tab, kind: "tab", tab };
@@ -34,22 +34,21 @@ function tabItem(tab: ProjectTabId): NavItem {
 
 /**
  * The items of the row, in order. `rail` is the stage rail (null without a guide: the middle tabs show by name);
- * `tabs` is the tab list in use (`visibleTabs`), which says whether the Board shows; `editorProject` (D0224) gives
- * the Editor project's own short row.
+ * `editorProject` (D0224) gives the Editor project's own short row.
  */
-export function navItems(rail: RailStage[] | null, tabs: readonly ProjectTabId[], editorProject = false): NavItem[] {
+export function navItems(rail: RailStage[] | null, editorProject = false): NavItem[] {
   // D0224: a project made from "Edit my own files" has no stages: the Editor, the Mixer and Export.
   if (editorProject) return (["editor", "mixer", "export"] as const).map(tabItem);
   const middle: NavItem[] = rail
     ? rail.map((item) => ({ key: `stage-${item.stage.id}`, kind: "stage", tab: STAGE_TAB[item.stage.id], rail: item }))
-    : tabs.filter((tab) => !END_TABS.has(tab)).map(tabItem);
-  return [tabItem("overview"), ...middle, tabItem("editor"), tabItem("cast"), ...(tabs.includes("freestyle") ? [tabItem("freestyle")] : [])];
+    : PROJECT_TABS.filter((tab) => !END_TABS.has(tab)).map(tabItem);
+  return [tabItem("overview"), tabItem("freestyle"), ...middle, tabItem("editor")];
 }
 
 /**
- * The item shown as selected for the open tab: the stage the user picked when it opens this tab; Overview, Cast or
- * the Board on their own tabs; otherwise the current stage when it works here, else the first stage of this tab that
- * is not done yet, else its first stage. Null when no item opens the tab.
+ * The item shown as selected for the open tab: the stage the user picked when it opens this tab; Overview, the
+ * Board or the Editor on their own tabs; otherwise the current stage when it works here, else the first stage of this
+ * tab that is not done yet, else its first stage. Null when no item opens the tab.
  */
 export function selectedNavItem(items: readonly NavItem[], tab: ProjectTabId, picked: StoryboardStageId | null): NavItem | null {
   const here = items.filter((item) => item.tab === tab);

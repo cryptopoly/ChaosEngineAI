@@ -9,8 +9,8 @@ from unittest import mock
 
 from backend_service.storyboard import palette, planner, style
 from backend_service.storyboard.models import Project
-from backend_service.storyboard.ops import OpError
-from backend_service.storyboard.store import parse_project
+from backend_service.storyboard.ops import OpError, run_op
+from backend_service.storyboard.store import StoreError, parse_project
 from tests.storyboard_fixtures import StoreCase, png
 from tests.test_storyboard_routes import H, StoryboardRouteCase
 
@@ -104,6 +104,38 @@ class PlanOpsTests(StoreCase):
         self.assertEqual(p.plan.filmSeconds, 60)
         p = self.op(p, "set_plan", clearFilmSeconds=True)
         self.assertIsNone(p.plan.filmSeconds)
+
+    def test_undo_starts_after_the_project_has_its_brief(self):
+        """The start card's brief and a template's shots are part of making the project: Undo never removes them."""
+        p = self.new()
+        p = self.op(p, "set_plan", brief="A film about a lighthouse keeper")
+        p = self.op(p, "start_undo_here")
+        self.assertEqual((p.undoStack, p.redoStack), ([], []))
+        p = self.op(p, "edit_project", defaults={"fps": 30})
+        p = self.store.undo(p.id, p.revision)
+        self.assertEqual((p.defaults.fps, p.plan.brief), (24, "A film about a lighthouse keeper"))
+        with self.assertRaises(StoreError):
+            self.store.undo(p.id, p.revision)
+        p = self.store.redo(p.id, p.revision)
+        self.assertEqual(p.defaults.fps, 30)
+
+    def test_proposal_is_kept_with_the_project_until_used_or_discarded(self):
+        p = self.new()
+        shots = [{"title": "The road", "stillPrompt": "A salt road", "motionPrompt": "walk", "seconds": 4}]
+        p = self.op(p, "keep_proposal", proposal={"shots": shots, "note": "One road.", "model": "Chat 8B", "seconds": 3.5})
+        self.assertEqual(p.undoStack, [])  # not an Undo step
+        kept = self.store.load(p.id).proposal
+        self.assertEqual((kept.note, kept.shots[0].title), ("One road.", "The road"))
+        p = self.op(p, "edit_project", defaults={"fps": 30})
+        p = self.store.undo(p.id, p.revision)
+        self.assertIsNotNone(p.proposal)  # an Undo of something else leaves it
+        p = self.op(p, "apply_plan", mode="replace", shots=shots)
+        self.assertIsNone(p.proposal)  # used
+        p = self.op(p, "keep_proposal", proposal={"shots": shots})
+        p = self.op(p, "drop_proposal")
+        self.assertIsNone(self.store.load(p.id).proposal)
+        with self.assertRaises(OpError):
+            run_op(self.store, p.id, p.revision, "keep_proposal", {"proposal": {"shots": []}})
 
     def test_apply_plan_is_one_undo_step(self):
         p = self.new(shots=2)
@@ -216,7 +248,8 @@ class PlanOpsTests(StoreCase):
         self.assertIn(p.brand.logo.path, files)
 
 
-MFLUX = {"id": "flux2", "name": "FLUX.2 Klein", "engine": "mflux", "repo": "black-forest-labs/FLUX.2-klein-4B"}
+# FLUX 3 Klein on mflux draws from reference pictures (an edit command); a model that only redraws one picture has no slots
+MFLUX = {"id": "flux3", "name": "FLUX 3 Klein", "engine": "mflux", "repo": "black-forest-labs/flux-3-image-klein"}
 SDCPP = {"id": "iris", "name": "Iris-3B Turbo", "engine": "sdcpp", "repo": "x/iris"}
 
 
@@ -262,6 +295,22 @@ class StyleUseTests(StoreCase):
         p = self.op(p, "edit_shot", shotId=p.shots[0].id, startFrom="generate")
         self.assertEqual(style.apply_to_motion(p, p.shots[0], "pan left"), "pan left")
 
+    def test_a_clip_with_its_own_sound_is_asked_for_the_scenes_sound_only(self):
+        """D0236: music inside clips starts again at every cut, so a film has one track of its own instead."""
+        p = self.new(shots=1)
+        shot, ltx = p.shots[0], {"styleTags": ["general", "audio"]}
+        line = style.SCENE_SOUND_ONLY
+        self.assertNotRegex(line.lower(), "music|score|song")  # naming it brought more of it
+        self.assertEqual(style.apply_scene_sound(shot, ltx, "Slow pan left"), f"Slow pan left. {line}")
+        self.assertEqual(style.apply_scene_sound(shot, ltx, "Rain falls. "), f"Rain falls. {line}")
+        self.assertEqual(style.apply_scene_sound(shot, ltx, f"Rain. {line}"), f"Rain. {line}")
+        long = style.apply_scene_sound(shot, ltx, "x" * 4000)  # a clip request takes 4,000 characters
+        self.assertLessEqual(len(long), 4000)
+        self.assertTrue(long.endswith(line))
+        self.assertEqual(style.apply_scene_sound(shot, {"styleTags": ["general"]}, "pan"), "pan")  # a silent model
+        sung = shot.model_copy(update={"vocalClip": "media/s1/vocal.wav"})
+        self.assertEqual(style.apply_scene_sound(sung, ltx, "a singer"), "a singer")  # its sound is the vocal
+
     def test_no_style_no_change(self):
         p = self.new(shots=1)
         self.assertEqual(style.apply_to_still(p, p.shots[0], self.folder(p), SDCPP, [], "x"), ([], "x", "none"))
@@ -269,6 +318,15 @@ class StyleUseTests(StoreCase):
 
 
 class PlannerTests(StoreCase):
+    def test_shots_stay_within_what_this_computer_renders(self):
+        p = self.op(self.new(), "set_plan", brief="A tea shop advert", filmSeconds=20)
+        runtime = FakeRuntime([json.dumps(PROPOSAL)])
+        out = planner.propose(fake_state(runtime), p, self.folder(p), p.plan.brief, 20, 4, 4.0)
+        self.assertLessEqual(max(s["seconds"] for s in out["shots"]), 4.0)
+        prompt = runtime.calls[0]["prompt"]
+        self.assertIn("exactly 5 shots", prompt)  # 20 s of film in shots of 4 s at most
+        self.assertIn("No shot is longer than 4 seconds", prompt)
+
     def test_propose_cleans_the_reply(self):
         p = self.op(self.new(), "set_plan", brief="A one-minute advert for a tea shop", filmSeconds=60)
         runtime = FakeRuntime(["<think>hmm</think>```json\n" + json.dumps(PROPOSAL) + "\n```"])

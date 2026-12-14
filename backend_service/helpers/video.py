@@ -100,11 +100,11 @@ def _video_model_payloads(
             # familyName) still win when both exist.
             enriched = {**enriched, **live_metadata, **size_limit_fields(enriched)}
             # Studio shows the start / end image pickers only for these (ltx-2-mlx, Wan 2.2 TI2V-5B on diffusers).
-            from backend_service.video_runtime.repos import image_input_support
+            from backend_service.helpers.media_input import picture_input
 
-            enriched["acceptsImageInput"], enriched["acceptsEndImage"] = image_input_support(
-                str(enriched.get("repo") or "")
-            )
+            enriched["pictureInput"] = picture_input(enriched, "video")
+            enriched["acceptsImageInput"] = enriched["pictureInput"]["use"] == "start"
+            enriched["acceptsEndImage"] = enriched["pictureInput"]["endFrame"]
             # A distilled LTX-2 on diffusers runs its own 8-step schedule at guidance 1 (the MLX rows are told apart by
             # their runtime string): the Studio hides steps, guidance and the negative prompt for it.
             from backend_service.video_runtime.repos import is_ltx2_distilled_repo
@@ -190,6 +190,9 @@ def _video_model_payloads(
     families = filter_mlx_only_families(families, on_apple_silicon=is_apple_silicon())
     # Hardware fit: ``fit`` on every variant, ``bestFitVariantId`` on every family.
     families = annotate_fit(families, "video", hardware)
+    from backend_service.helpers.model_advice import annotate_advice
+
+    annotate_advice(families, "video", hardware.kind if hardware else None)
     # Studio "Recommended for this machine" panel: ``recommendedSettings`` per variant.
     return annotate_recommendations(families, "video", hardware)
 

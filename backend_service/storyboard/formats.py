@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-ASPECTS = ("16:9", "9:16", "1:1")
+ASPECTS = ("16:9", "9:16", "1:1", "4:5", "3:4")
 RESOLUTIONS = ("480p", "720p", "1080p", "1440p", "2160p")
 FPS_CHOICES = (24, 25, 30, 48, 50, 60)
 UPSCALES = ("none", "1440p", "2160p")
@@ -34,11 +34,46 @@ def size_for(aspect: str, resolution: str) -> tuple[int, int]:
     return _frame(aspect, _SHORT_SIDE[resolution])
 
 
+# Portrait shapes for posts: (width, height) of the ratio. The long side is rounded to an even number.
+_POST_RATIOS = {"4:5": (4, 5), "3:4": (3, 4)}
+
+
 def _frame(aspect: str, short: int) -> tuple[int, int]:
     if aspect == "1:1":
         return short, short
+    if aspect in _POST_RATIOS:
+        w, h = _POST_RATIOS[aspect]
+        return short, int(short * h / (2 * w) + 0.5) * 2
     long_side = 854 if short == 480 else round(short * 16 / 9)
     return (long_side, short) if aspect == "16:9" else (short, long_side)
+
+
+def is_portrait(aspect: str) -> bool:
+    """True for the shapes that are taller than wide (9:16, 4:5, 3:4)."""
+    return aspect == "9:16" or aspect in _POST_RATIOS
+
+
+def aspect_for_size(width: int, height: int) -> str:
+    """The aspect an exact size reads as: 4:5 or 3:4 when it is that shape's frame, else 16:9 for any wider size,
+    9:16 for any taller one and 1:1 for a square."""
+    for aspect in _POST_RATIOS:
+        if _frame(aspect, width) == (width, height):
+            return aspect
+    return "16:9" if width > height else "9:16" if width < height else "1:1"
+
+
+def reframe(aspect: str, width: int, height: int) -> tuple[float, float]:
+    """A size reframed to an aspect (not rounded): the long side is kept for every shape but 1:1, which keeps
+    the short side. A size that is already the aspect's frame comes back unchanged."""
+    long_side, short_side = max(width, height), min(width, height)
+    if aspect == "16:9":
+        return long_side, long_side * 9 / 16
+    if aspect == "9:16":
+        return long_side * 9 / 16, long_side
+    if aspect in _POST_RATIOS:
+        w, h = _POST_RATIOS[aspect]
+        return long_side * w / h, long_side
+    return short_side, short_side
 
 
 def resolution_label(aspect: str, width: int, height: int) -> str:

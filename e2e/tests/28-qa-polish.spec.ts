@@ -87,6 +87,8 @@ test("Run bar: Make drafts is the primary button on a fresh film whose still mod
 test("Plan: a Length chip clicked straight after typing the brief is not lost", async ({ page, request }) => {
   const { project } = await post(request, "/api/storyboard/projects", { name: "Chip race" });
   await openProject(page, "Chip race", "Plan");
+  // The "No chat model is loaded" notice replaces this line and moves the chips down: press them where they stay.
+  await expect(page.getByText("Checking the chat model…")).toHaveCount(0);
   const brief = page.getByLabel("Brief");
   await brief.click();
   await brief.fill("A one-minute advert for a small tea shop.");

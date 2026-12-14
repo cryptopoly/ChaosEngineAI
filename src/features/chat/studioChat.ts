@@ -1,127 +1,12 @@
 /**
- * D-60: studio tools in Chat. The remembered switch, the per-chat "Always allow renders" box, the plan
- * card's decision bodies and the small helpers the job cards use. Pure functions so vitest covers them.
+ * D-60, D0230: the plan card's decision bodies and the small helpers the plan and job cards use, in a lead's
+ * thread and in an old Studio thread in Chat. Pure functions so vitest covers them.
  */
-import { useEffect, useState } from "react";
 import { decideStudioPlan, type StudioPlanDecisionBody } from "../../api";
-import type { StudioJob, StudioPlan, StudioTier, TabId, ToolCallInfo } from "../../types";
+import type { ChatMessage, StudioJob, StudioPlan, StudioTier, TabId, ToolCallInfo } from "../../types";
 
-const SWITCH_KEY = "chaosengine.chat.studioTools";
-const AUTO_KEY_PREFIX = "chaosengine.chat.studioAutoApprove.";
 /** Asks the app shell to switch tab (the job card's "Open in Library"). */
 export const OPEN_TAB_EVENT = "chaosengine:open-tab";
-
-function read(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: string | null): void {
-  try {
-    if (value === null) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, value);
-  } catch {
-    // storage blocked: the switch still works for this session
-  }
-}
-
-export function readStudioToolsEnabled(): boolean {
-  return read(SWITCH_KEY) === "1";
-}
-
-export function writeStudioToolsEnabled(enabled: boolean): void {
-  write(SWITCH_KEY, enabled ? "1" : null);
-  if (!enabled) clearAllStudioAutoApprove();
-}
-
-/**
- * "Always allow renders in this chat" lasts AUTO_APPROVE_HOURS at most and never survives an app restart:
- * it lives in sessionStorage (a new window starts empty) with the time it was turned on.
- */
-export const AUTO_APPROVE_HOURS = 2;
-/** Fired when the setting changes, so the composer chip follows a click on the plan card. */
-export const AUTO_APPROVE_EVENT = "chaosengine:studio-auto-approve";
-
-function session(): Storage | null {
-  try {
-    return window.sessionStorage ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function notifyAutoApprove(): void {
-  try {
-    window.dispatchEvent(new Event(AUTO_APPROVE_EVENT));
-  } catch {
-    // no window (tests): nothing listens
-  }
-}
-
-export function readStudioAutoApprove(sessionId: string | null | undefined, now: number = Date.now()): boolean {
-  if (!sessionId) return false;
-  const store = session();
-  let raw: string | null = null;
-  try {
-    raw = store?.getItem(AUTO_KEY_PREFIX + sessionId) ?? null;
-  } catch {
-    return false;
-  }
-  const since = Number(raw);
-  if (!raw || !Number.isFinite(since)) return false;
-  if (now - since > AUTO_APPROVE_HOURS * 3600_000) {
-    writeStudioAutoApprove(sessionId, false);
-    return false;
-  }
-  return true;
-}
-
-export function writeStudioAutoApprove(sessionId: string | null | undefined, allow: boolean, now: number = Date.now()): void {
-  if (!sessionId) return;
-  try {
-    const store = session();
-    if (allow) store?.setItem(AUTO_KEY_PREFIX + sessionId, String(now));
-    else store?.removeItem(AUTO_KEY_PREFIX + sessionId);
-  } catch {
-    // storage blocked: the card simply keeps asking
-  }
-  notifyAutoApprove();
-}
-
-export function clearAllStudioAutoApprove(): void {
-  const store = session();
-  if (!store) return;
-  try {
-    const keys: string[] = [];
-    for (let i = 0; i < store.length; i++) {
-      const key = store.key(i);
-      if (key?.startsWith(AUTO_KEY_PREFIX)) keys.push(key);
-    }
-    keys.forEach((key) => store.removeItem(key));
-  } catch {
-    // nothing stored
-  }
-  notifyAutoApprove();
-}
-
-/** Whether renders are auto-approved in this chat, following changes from the plan card and the chip. */
-export function useStudioAutoApprove(sessionId: string | null | undefined): boolean {
-  const [on, setOn] = useState(() => readStudioAutoApprove(sessionId));
-  useEffect(() => {
-    const update = () => setOn(readStudioAutoApprove(sessionId));
-    update();
-    window.addEventListener(AUTO_APPROVE_EVENT, update);
-    const timer = window.setInterval(update, 60_000);  // the expiry shows without a click
-    return () => {
-      window.removeEventListener(AUTO_APPROVE_EVENT, update);
-      window.clearInterval(timer);
-    };
-  }, [sessionId]);
-  return on;
-}
 
 export type PlanAction = { type: "approveAll" } | { type: "approveOne"; callId: string } | { type: "deny" } | { type: "edit" };
 
@@ -137,14 +22,14 @@ export function expertOverrides(fields: Record<string, string> | undefined): Rec
 }
 
 /** The decision body for a plan card button. "Approve this" runs that call only and declines the rest. */
-export function planDecision(plan: StudioPlan, action: PlanAction, alwaysAllow: boolean, quality?: { tier: StudioTier; keep: boolean }, overrides?: Record<string, Record<string, string | number>>) {
+export function planDecision(plan: StudioPlan, action: PlanAction, quality?: { tier: StudioTier; keep: boolean }, overrides?: Record<string, Record<string, string | number>>) {
   const decisions: Record<string, "approve" | "deny"> = {};
   for (const item of plan.items) {
     const approve = action.type === "approveAll" || (action.type === "approveOne" && action.callId === item.callId);
     decisions[item.callId] = approve ? "approve" : "deny";
   }
   const anyApproved = Object.values(decisions).includes("approve");
-  const body: StudioPlanDecisionBody = { decisions, edit: action.type === "edit", alwaysAllow: alwaysAllow && anyApproved };
+  const body: StudioPlanDecisionBody = { decisions, edit: action.type === "edit" };
   if (quality && anyApproved && action.type !== "edit") {
     body.tier = quality.tier;
     if (quality.keep) body.keepTier = true;
@@ -153,24 +38,18 @@ export function planDecision(plan: StudioPlan, action: PlanAction, alwaysAllow: 
     const kept = Object.fromEntries(Object.entries(overrides).filter(([id, v]) => decisions[id] === "approve" && Object.keys(v).length));
     if (Object.keys(kept).length) body.overrides = kept;
   }
-  return body as typeof body & { alwaysAllow: boolean };
+  return body;
 }
 
-/**
- * Send a plan card click to the backend, and remember "Always allow renders in this chat" once it is
- * accepted. Throws the backend's error (for example a plan that timed out).
- */
+/** Send a plan card click to the backend. Throws the backend's error (for example a plan that timed out). */
 export async function submitPlanDecision(
   plan: StudioPlan,
   action: PlanAction,
-  alwaysAllow: boolean,
-  sessionId: string | null | undefined,
   quality?: { tier: StudioTier; keep: boolean },
   overrides?: Record<string, Record<string, string | number>>,
 ): Promise<ReturnType<typeof planDecision>> {
-  const body = planDecision(plan, action, alwaysAllow, quality, overrides);
+  const body = planDecision(plan, action, quality, overrides);
   await decideStudioPlan(plan.planId, body);
-  if (body.alwaysAllow) writeStudioAutoApprove(sessionId, true);
   return body;
 }
 
@@ -254,9 +133,29 @@ export const JOB_STARTING_TOOLS = new Set([
   "make_music",
   "make_sound",
   "storyboard_generate",
+  "storyboard_batch",
   "storyboard_render",
   "storyboard_captions",
 ]);
+
+/**
+ * An old Studio thread in Chat (D0230): it has a plan card or a Studio tool call from before the tools moved to the
+ * project lead. Returns the last project it worked on (null when it made no project), or null for a plain chat.
+ */
+export function oldStudioThread(messages: Pick<ChatMessage, "toolCalls" | "studioPlans">[] | undefined): { projectId: string | null } | null {
+  let studio = false;
+  let projectId: string | null = null;
+  for (const message of messages ?? []) {
+    if (message.studioPlans?.length) studio = true;
+    for (const call of message.toolCalls ?? []) {
+      if (call.renderAs !== "studio" && !call.name.startsWith("storyboard_") && !JOB_STARTING_TOOLS.has(call.name)) continue;
+      studio = true;
+      const id = call.arguments?.project_id ?? call.data?.projectId;
+      if (typeof id === "string" && id) projectId = id;
+    }
+  }
+  return studio ? { projectId } : null;
+}
 
 /** The job id a job-starting studio tool answer carries, or null. */
 export function studioJobId(toolCall: ToolCallInfo): string | null {

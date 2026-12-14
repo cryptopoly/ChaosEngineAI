@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { LeadReady } from "../../../api/storyboardLead";
+import type { LeadGrant, LeadReady } from "../../../api/storyboardLead";
 import type { StoryboardProject } from "../../../types";
 import type { PlanChatDeps } from "../PlanTab";
 import type { ProjectAppTab } from "../ProjectShell";
@@ -13,6 +13,7 @@ import { suggestedBrief } from "./briefSuggestion";
 import { LeadBrief } from "./LeadBrief";
 import { FilmSize, sizeName } from "./FilmSize";
 import { canStart, readyRows, type ReadyRow } from "./leadReady";
+import { LeadWorkChoice } from "./LeadWork";
 
 export interface LeadSetupProps {
   project: StoryboardProject;
@@ -21,6 +22,11 @@ export interface LeadSetupProps {
   busy: boolean;
   /** The lead ran before (a stopped thread exists): the button reads Carry on. */
   again: boolean;
+  /** How the lead works, chosen before every new run: Start waits for it. */
+  work: LeadGrant | null;
+  hours: number;
+  onWork: (mode: LeadGrant) => void;
+  onHours: (hours: number) => void;
   onStart: () => void;
   onByHand: () => void;
   onOpenAppTab?: (tab: ProjectAppTab) => void;
@@ -45,7 +51,7 @@ function Mark({ level }: { level: ReadyRow["level"] }) {
   );
 }
 
-export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand, onOpenAppTab, onUseSize, onUseImageModel, onSaveBrief }: LeadSetupProps) {
+export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWork, onHours, onStart, onByHand, onOpenAppTab, onUseSize, onUseImageModel, onSaveBrief }: LeadSetupProps) {
   const { t } = useTranslation("studio");
   const [toolsAnyway, setToolsAnyway] = useState(false);
   const [keepSize, setKeepSize] = useState(false);
@@ -191,9 +197,10 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
           ))}
         </ul>
       </section>
+      <LeadWorkChoice value={work} hours={hours} suggested={ready?.stepsAside === true} busy={busy} onChange={onWork} onHours={onHours} />
       <div className="lead-setup__actions">
-        <button type="button" className="primary-button" disabled={!startable || busy} onClick={onStart}
-          aria-describedby={startable ? undefined : "lead-start-why"}>
+        <button type="button" className="primary-button" disabled={!startable || work === null || busy} onClick={onStart}
+          aria-describedby={startable && work !== null ? undefined : "lead-start-why"}>
           {again
             ? t("lead.setup.again", { defaultValue: "Start the lead again" })
             : t("lead.setup.start", { defaultValue: "Start the lead" })}
@@ -201,11 +208,13 @@ export function LeadSetup({ project, ready, chat, busy, again, onStart, onByHand
         <button type="button" className="lead-link" onClick={onByHand}>
           {t("lead.setup.byHand", { defaultValue: "Work by hand instead" })}
         </button>
-        {startable ? null : (
+        {startable && work !== null ? null : (
           <p id="lead-start-why" className="muted-text lead-setup__why">
             {ready === null
               ? t("lead.setup.checkingFirst", { defaultValue: "Start is off while the models are checked." })
-              : t("lead.setup.fixFirst", { defaultValue: "Start is off until the lines marked above are fixed." })}
+              : !startable
+                ? t("lead.setup.fixFirst", { defaultValue: "Start is off until the lines marked above are fixed." })
+                : t("lead.work.chooseFirst", { defaultValue: "Choose how the lead should work." })}
           </p>
         )}
       </div>

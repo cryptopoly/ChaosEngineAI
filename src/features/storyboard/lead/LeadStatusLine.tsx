@@ -89,11 +89,11 @@ export function LeadStatusLine({ status, run, pause, facts, busy, onOverview, on
         <strong>{t("lead.name", { defaultValue: "Lead" })}</strong>
         {" · "}
         {leadSentence(t, status, pause, facts)}
-        {left && status.active ? (
+        {left && status.active && !onOverview ? (
           <span className="lead-status__grant">
             {" "}
             {t("lead.status.carrying", {
-              defaultValue: "Carrying on without asking · {hours} h {minutes} min left.",
+              defaultValue: "Keeps going by itself · {hours} h {minutes} min left.",
               hours: left.hours,
               minutes: left.minutes,
             })}

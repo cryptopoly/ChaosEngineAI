@@ -124,9 +124,10 @@ describe("the ready list before Start", () => {
     expect(small.find((row) => row.id === "context")).toMatchObject({ level: "warn" });
   });
 
-  function setup(r: LeadReady | null, c: PlanChatDeps = chat, p = project) {
+  function setup(r: LeadReady | null, c: PlanChatDeps = chat, p = project, work: "auto" | "manual" | null = "manual") {
     return renderToStaticMarkup(
       <LeadSetup project={p} ready={r} chat={c} busy={false} again={false} onStart={vi.fn()} onByHand={vi.fn()}
+        work={work} hours={2} onWork={vi.fn()} onHours={vi.fn()}
         onOpenAppTab={vi.fn()} onUseSize={vi.fn()} onUseImageModel={vi.fn()} onSaveBrief={vi.fn(async () => true)} />,
     );
   }
@@ -147,6 +148,37 @@ describe("the ready list before Start", () => {
     expect(html).toMatch(/aria-checked="true"[^>]*data-fit="tight"[^>]*>.*?1080p.*?Tight/s);
     expect(html).toMatch(/data-fit="wontfit"[^>]*>.*?4K.*?Will not fit/s);
     expect(html).not.toContain(">1440p<");
+  });
+
+  it("asks how the lead should work, with nothing chosen at first and Start off until one is", () => {
+    const html = setup(ready(), chat, project, null);
+    expect(html).toContain("How should the lead work?");
+    expect(html).toContain("Keep going by itself");
+    expect(html).toContain("It makes the film without asking before each step, for up to 2 hours. You can stop it at any time.");
+    expect(html).toContain("Ask me first");
+    expect(html).toContain("It shows you each step and waits for your OK before anything renders.");
+    expect(html).not.toMatch(/<input type="radio"[^>]*checked/);
+    expect(startButton(html)).toContain("disabled");
+    expect(html).toContain('id="lead-start-why" class="muted-text lead-setup__why">Choose how the lead should work.</p>');
+    // The question sits directly above Start.
+    expect(html.indexOf("How should the lead work?")).toBeGreaterThan(html.indexOf("Before we start"));
+    expect(html.indexOf("How should the lead work?")).toBeLessThan(html.indexOf("lead-setup__actions"));
+    // No suggestion when everything fits side by side, or when it is not known.
+    expect(html).not.toContain("Suggested on this computer");
+    expect(setup(ready({ stepsAside: false }), chat, project, null)).not.toContain("Suggested on this computer");
+    // The chat model steps aside for each render: the first choice is suggested, still not chosen.
+    const aside = setup(ready({ stepsAside: true }), chat, project, null);
+    expect(aside).toMatch(/Keep going by itself<\/strong><span class="badge lead-work__suggested">Suggested on this computer<\/span>/);
+    expect(aside).toContain("The chat model is unloaded for each render and loaded again after it, so waiting for your OK each time adds up.");
+    expect(aside).not.toMatch(/<input type="radio"[^>]*checked/);
+    // Once chosen, Start is on and the reason goes.
+    const auto = setup(ready(), chat, project, "auto");
+    expect(auto.match(/<input type="radio"[^>]*checked=""/g)).toHaveLength(1);
+    expect(startButton(auto)).not.toContain("disabled");
+    expect(auto).not.toContain("lead-start-why");
+    // A line to fix is said before the choice.
+    const stopped = setup(ready({ lines: [{ id: "pictures", level: "stop", code: "missing" }], canStart: false }), chat, project, null);
+    expect(stopped).toContain("Start is off until the lines marked above are fixed.");
   });
 
   it("warnings: words-only pictures are said before anything renders, with a model that keeps a look on offer", () => {
@@ -336,11 +368,12 @@ describe("the one status line", () => {
     }
   });
 
-  it("carrying on without asking shows the time left", () => {
-    const html = line(snapshot({
+  it("keeping going by itself shows the time left, off Overview: there the panel's header says it", () => {
+    const going = snapshot({
       run: run({ grant: { mode: "auto", until: 9, secondsLeft: 5 * 3600 + 40 * 60 } }), turn: { running: true, plans: [], partial: null },
-    }));
-    expect(html).toContain("Carrying on without asking · 5 h 40 min left.");
+    });
+    expect(line(going)).toContain("Keeps going by itself · 5 h 40 min left.");
+    expect(line(going, true)).not.toContain("5 h 40 min left");
   });
 });
 
@@ -407,13 +440,33 @@ describe("the lead column", () => {
     expect(html).toContain("The lead is resting while this renders. It reads your message when it is back.");
   });
 
-  it("paused: one plain sentence, Carry on first, the hours beside carrying on without asking", () => {
+  it("says in the header how the lead works, with Change, and Carry on keeps the choice", () => {
+    const asking = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "manual", until: null, secondsLeft: null } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(asking).toMatch(/<span data-work="manual">Asks you first<\/span> · <button type="button" class="lead-link">Change<\/button>/);
+    const going = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "auto", until: 1, secondsLeft: 6000 } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(going).toContain('<span data-work="auto">Keeps going by itself, 1 h 40 min left</span>');
+    const minutes = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "auto", until: 1, secondsLeft: 1500 } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(minutes).toContain("Keeps going by itself, 25 min left");
+    // The time is up: the lead asks first again.
+    const over = panel(snapshot({ messageCount: 2, run: run({ grant: { mode: "auto", until: 1, secondsLeft: 0 } }), turn: { running: true, plans: [], partial: null } }), thread.slice(0, 2));
+    expect(over).toContain(">Asks you first<");
+    // Paused: one Carry on, which keeps what was chosen and says which.
+    const paused = (mode: "auto" | "manual") =>
+      panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode: "user_stopped", turnRunning: false, grant: { mode, until: null, secondsLeft: null } }) }), thread.slice(0, 2));
+    expect(paused("auto")).toContain('<small class="lead-panel__carry-note" data-work="auto">It keeps going by itself, for up to 2 hours. Change is at the top.</small>');
+    expect(paused("auto")).toContain('<span data-work="auto">Keeps going by itself</span>');
+    expect(paused("manual")).toContain('data-work="manual">It asks you first, as before. Change is at the top.</small>');
+    expect(paused("manual")).not.toContain("Carry on without asking");
+    // The setup, where the choice is asked, has no such line.
+    expect(panel(null, [])).not.toContain("lead-work-line");
+  });
+
+  it("paused: one plain sentence and Carry on first", () => {
     const stopped = (stopCode: string, stopDetail: string | null = null, r: LeadReady | null = ready()) =>
       panel(snapshot({ messageCount: 2, run: run({ state: "stopped", stopCode, stopDetail, turnRunning: false }) }), thread.slice(0, 2), project, r);
     const html = stopped("user_stopped");
     expect(html).toContain("You stopped the lead. Everything made so far is saved.");
     expect(html).toMatch(/<button[^>]*class="primary-button"[^>]*>Carry on<\/button>/);
-    expect(html).toMatch(/Carry on without asking<\/button><label class="lead-panel__hours">Hours<input[^>]*value="2"/);
     // The status line is the live region: the box is not one, so the pause is read out once.
     expect(html).not.toMatch(/class="lead-panel__paused"[^>]*role="status"/);
     expect(stopped("app_restart")).toContain("The app closed while the lead was working. Everything made so far is saved.");

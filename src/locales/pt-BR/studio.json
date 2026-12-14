@@ -3639,10 +3639,10 @@
     },
     "paused": {
       "restart": null,
-      "carryAuto": null,
       "fresh": null,
       "hoursLabel": null,
-      "carryNote": null
+      "keepsAuto": null,
+      "keepsManual": null
     },
     "ready": {
       "lead": {
@@ -3772,6 +3772,27 @@
       "waiting": null,
       "working": null,
       "note": null
+    },
+    "work": {
+      "chooseFirst": null,
+      "title": null,
+      "auto": {
+        "name": null,
+        "text": null
+      },
+      "suggested": null,
+      "suggestedWhy": null,
+      "manual": {
+        "name": null,
+        "text": null
+      },
+      "line": {
+        "autoLeft": null,
+        "auto": null,
+        "manual": null
+      },
+      "change": null,
+      "use": null
     }
   },
   "format": {

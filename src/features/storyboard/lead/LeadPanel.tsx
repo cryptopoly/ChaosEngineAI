@@ -7,11 +7,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { proposeStoryboardPlan } from "../../../api/storyboardPlan";
-import type { LeadReady } from "../../../api/storyboardLead";
+import type { LeadGrant, LeadReady } from "../../../api/storyboardLead";
 import { RichMarkdown } from "../../../components/RichMarkdown";
 import type { ChatMessage, StoryboardProject } from "../../../types";
 import { DetachedTurnBubble, ToolCallList } from "../../chat/DetachedTurnBubble";
-import { KEEP_GOING_DEFAULT_HOURS } from "../../chat/keepGoing";
+import { clampHours } from "../../chat/keepGoing";
 import { StudioPlanCard } from "../../chat/StudioPlanCard";
 import { plannedShotFromProposal } from "../castLock";
 import { planOf } from "../planLogic";
@@ -24,6 +24,7 @@ import { leadStarted, setupShown } from "./leadGate";
 import { LeadPaused } from "./LeadPaused";
 import type { LeadPause } from "./leadPause";
 import { LeadSetup } from "./LeadSetup";
+import { LeadWorkChoice, LeadWorkLine, pickFor, rememberPick, type LeadWorkPick } from "./LeadWork";
 import { QUIET_TOOLS, leadRows, type LeadStatus } from "./leadStatus";
 import { afterSend, type UseLeadResult } from "./useLead";
 import "./lead.css";
@@ -75,7 +76,10 @@ function LeadReply({ message, question }: { message: ChatMessage; question: bool
 export function LeadPanel({ project, story, lead, status, ready, pause, onUseSize, onReload, chat, onOpenAppTab, byHand, onByHand }: LeadPanelProps) {
   const { t } = useTranslation("studio");
   const [text, setText] = useState("");
-  const [hours, setHours] = useState(KEEP_GOING_DEFAULT_HOURS);
+  // How the lead works is chosen before every new run: nothing is picked until the owner picks.
+  const [pick, setPickState] = useState<LeadWorkPick>(() => pickFor(project.id));
+  const setPick = (next: LeadWorkPick) => { rememberPick(project.id, next); setPickState(next); };
+  const [needPick, setNeedPick] = useState(false);
   const [writing, setWriting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const elapsed = useElapsed(writing);
@@ -119,17 +123,27 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
     }
   }
 
+  /** The run starts, or carries on, the way the owner chose; the next new run asks again. */
+  async function begin(mode: LeadGrant, hours: number) {
+    if (await lead.start(mode, clampHours(hours))) {
+      rememberPick(project.id, null);
+      setPickState(pickFor(project.id));
+    }
+  }
+
   /** Start: a film with a brief and no shots gets its shot list first, from the same planner as the Plan tab. */
   function start() {
+    if (pick.mode === null) return setNeedPick(true);
     if (project.shots.length === 0 && plan.brief.trim() && !proposal) void writeShots();
-    else void lead.start("manual", hours);
+    else void begin(pick.mode, pick.hours);
   }
 
   async function useShots() {
     if (!proposal) return;
+    if (pick.mode === null) return setNeedPick(true);
     const ok = await story.op("apply_plan", { mode: "replace", shots: proposal.shots.map((shot) => plannedShotFromProposal(shot, project)) });
     if (!ok) return;
-    void lead.start("manual", hours);
+    void begin(pick.mode, pick.hours);
   }
 
   async function send() {
@@ -139,17 +153,36 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
   }
 
   const resting = status.state === "rendering" && status.resting;
-  const header = (
+  const suggested = ready?.stepsAside === true;
+  const active = run?.state === "running" || run?.state === "waiting";
+  // While the lead works, what the run was given; while it is paused, what Carry on will use.
+  const granted: LeadGrant = run?.grant?.mode === "auto" && (!active || (run.grant.secondsLeft ?? 1) > 0) ? "auto" : "manual";
+  const work: LeadGrant = active ? granted : pick.mode ?? granted;
+  const header = (workLine: boolean) => (
     <header className="lead-panel__header">
       <h3 ref={heading} tabIndex={-1}>{t("lead.title", { defaultValue: "Project lead" })}</h3>
       {chat.loadedChatModel ? <span className="muted-text">{chat.loadedChatModel}</span> : null}
+      {workLine && run && status.state !== "finished" && status.state !== "idle" ? (
+        <LeadWorkLine mode={work} secondsLeft={active && work === "auto" ? run.grant?.secondsLeft ?? null : null}
+          hours={pick.hours} suggested={suggested} busy={lead.busy}
+          onApply={(mode, hours) => (active ? void lead.grant(mode, hours) : setPick({ mode, hours }))} />
+      ) : null}
     </header>
+  );
+  const choice = (
+    <>
+      <LeadWorkChoice value={pick.mode} hours={pick.hours} suggested={suggested} busy={lead.busy || story.busy} name="lead-work-shots"
+        onChange={(mode) => { setNeedPick(false); setPick({ ...pick, mode }); }} onHours={(hours) => setPick({ ...pick, hours })} />
+      {needPick && pick.mode === null ? (
+        <p className="lead-setup__why" role="alert">{t("lead.work.chooseFirst", { defaultValue: "Choose how the lead should work." })}</p>
+      ) : null}
+    </>
   );
 
   if (setupShown(lead.lead, status, lead.messages.length)) {
     return (
       <section className="lead-panel" aria-label={t("lead.title", { defaultValue: "Project lead" })}>
-        {header}
+        {header(false)}
         {writing ? (
           <p className="lead-panel__writing" role="status">
             {t("lead.shots.writing", { defaultValue: "Writing the shots… {seconds} s", seconds: elapsed })}
@@ -157,6 +190,7 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
         ) : proposal ? (
           <div className="lead-panel__shots">
             <p>{t("lead.shots.intro", { defaultValue: "Here is a shot list for your brief. The lead works from these shots." })}</p>
+            {choice}
             <PlanProposal proposal={proposal} project={project} target={plan.filmSeconds} busy={story.busy || lead.busy}
               onUse={() => void useShots()} onAgain={() => void writeShots()} onDiscard={() => void story.op("drop_proposal", {})} />
           </div>
@@ -168,6 +202,7 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
               </p>
             ) : null}
             <LeadSetup project={project} ready={ready} chat={chat} busy={lead.busy || story.busy} again={false}
+              work={pick.mode} hours={pick.hours} onWork={(mode) => setPick({ ...pick, mode })} onHours={(hours) => setPick({ ...pick, hours })}
               onStart={start}
               onByHand={onByHand}
               onOpenAppTab={onOpenAppTab}
@@ -179,7 +214,8 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
         {problem ? (
           <div className="callout error" role="alert">
             <p>{problem}</p>
-            <button type="button" className="secondary-button" onClick={() => { setProblem(null); void lead.start("manual", hours); }}>
+            <button type="button" className="secondary-button" disabled={pick.mode === null}
+              onClick={() => { setProblem(null); if (pick.mode) void begin(pick.mode, pick.hours); }}>
               {t("lead.shots.without", { defaultValue: "Start without a shot list" })}
             </button>
           </div>
@@ -191,7 +227,7 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
 
   return (
     <section className="lead-panel" aria-label={t("lead.title", { defaultValue: "Project lead" })}>
-      {header}
+      {header(true)}
       <ol className="lead-thread" aria-live="polite">
         {rows.map((row) =>
           row.kind === "lead" ? (
@@ -252,8 +288,8 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
 
       {(status.state === "paused" || status.state === "blocked") && pause ? (
         <LeadPaused pause={pause} facts={{ size: project.defaults.resolution, minutes: run?.stallMinutes }} busy={lead.busy || story.busy}
-          hours={hours} onHours={setHours} onUseSize={onUseSize} onReload={onReload}
-          onCarryOn={(grant, h) => void lead.start(grant, h)} onFresh={() => void lead.fresh()} />
+          work={work} hours={pick.hours} onUseSize={onUseSize} onReload={onReload}
+          onCarryOn={(grant, h) => void begin(grant, h)} onFresh={() => void lead.fresh()} />
       ) : null}
 
       {lead.error ? <p className="callout error" role="alert">{lead.error}</p> : null}

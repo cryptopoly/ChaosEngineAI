@@ -308,3 +308,66 @@
   color: var(--muted-strong);
   font-size: 0.88rem;
 }
+/* How the lead works: two choices above Start, each a row with its radio, its words and (the first) its hours. */
+.lead-work {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lead-work legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+.lead-work__choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.lead-work__choice.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.lead-work__pick {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+.lead-work__pick input {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+.lead-work__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.lead-work__text > .muted-text {
+  flex-basis: 100%;
+  font-size: 0.88rem;
+}
+.lead-work__suggested {
+  white-space: normal;
+}
+/* The choice in the panel's header while the lead works or is paused, on its own line under the name. */
+.lead-work-line {
+  flex-basis: 100%;
+  display: grid;
+  gap: 10px;
+}
+.lead-work-line p {
+  margin: 0;
+  font-size: 0.88rem;
+}

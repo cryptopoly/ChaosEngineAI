@@ -3639,10 +3639,10 @@
     },
     "paused": {
       "restart": "The app closed while the lead was working. Everything made so far is saved.",
-      "carryAuto": "Carry on without asking",
       "fresh": "Start a fresh lead thread",
       "hoursLabel": "Hours",
-      "carryNote": "Carry on asks before each render. Without asking, it works for the hours you give and stops when it needs you."
+      "keepsAuto": "It keeps going by itself, for up to {hours, plural, one {# hour} other {# hours}}. Change is at the top.",
+      "keepsManual": "It asks you first, as before. Change is at the top."
     },
     "ready": {
       "lead": {
@@ -3719,7 +3719,7 @@
       "answer": "Answer",
       "carryOn": "Carry on",
       "export": "Export",
-      "carrying": "Carrying on without asking · {hours} h {minutes} min left.",
+      "carrying": "Keeps going by itself · {hours} h {minutes} min left.",
       "stop": "Stop"
     },
     "name": "Lead",
@@ -3772,6 +3772,27 @@
       "waiting": "The lead is waiting for your OK on Overview.",
       "working": "The lead is working.",
       "note": "While the lead works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
+    },
+    "work": {
+      "chooseFirst": "Choose how the lead should work.",
+      "title": "How should the lead work?",
+      "auto": {
+        "name": "Keep going by itself",
+        "text": "It makes the film without asking before each step, for up to {hours, plural, one {# hour} other {# hours}}. You can stop it at any time."
+      },
+      "suggested": "Suggested on this computer",
+      "suggestedWhy": "The chat model is unloaded for each render and loaded again after it, so waiting for your OK each time adds up.",
+      "manual": {
+        "name": "Ask me first",
+        "text": "It shows you each step and waits for your OK before anything renders."
+      },
+      "line": {
+        "autoLeft": "Keeps going by itself, {h, plural, =0 {} other {# h }}{m, plural, =0 {} other {# min }}left",
+        "auto": "Keeps going by itself",
+        "manual": "Asks you first"
+      },
+      "change": "Change",
+      "use": "Use this"
     }
   },
   "format": {

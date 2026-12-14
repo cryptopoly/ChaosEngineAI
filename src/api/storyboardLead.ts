@@ -52,6 +52,8 @@ export interface LeadReady {
   lines: LeadReadyLine[];
   resolutions: Record<string, { level: LeadFitLevel; needGb: number | null }>;
   roomGb: number | null;
+  /** The chat model is unloaded for each of this film's clips; null when unknown. */
+  stepsAside?: boolean | null;
   lookModels: Array<{ id: string; name: string }>;
   canStart: boolean;
 }

@@ -19,7 +19,7 @@ from backend_service.keep_going import adapters as kg_adapters
 from backend_service.keep_going.project_state import FilmState
 from backend_service.state import ChaosEngineState
 from backend_service.tools import studio_gate
-from tests.lead_helpers import lead_sid, make_project
+from tests.lead_helpers import installed_models, lead_sid, make_project
 from tests.test_backend_service import fake_library, fake_system_snapshot, make_test_client
 from tests.test_chat_studio_tools import ScriptedRuntime, call, result
 
@@ -53,6 +53,8 @@ class Harness(unittest.TestCase):
         root = Path(self.tmp.name)
         self.env = mock.patch.dict(os.environ, {"CHAOSENGINE_STORYBOARDS_DIR": str(root / "boards")})
         self.env.start()
+        self.models = installed_models()
+        self.models.start()
         self.root = root
         self.state = self.make_state()
         self.client = make_test_client(self.state)
@@ -70,6 +72,7 @@ class Harness(unittest.TestCase):
         deadline = time.monotonic() + 5
         while studio_gate.turn_running(self.sid) and time.monotonic() < deadline:
             time.sleep(0.05)
+        self.models.stop()
         self.env.stop()
         self.tmp.cleanup()
 

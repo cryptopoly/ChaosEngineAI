@@ -213,11 +213,15 @@ class AppSwap:
         if not same_model(self.state.runtime.loaded_model, fields):
             raise RuntimeError(f"{fields.get('modelName') or fields.get('modelRef')} did not load again")
 
-    def start_render(self, app_request: Any, name: str, args: dict[str, Any]) -> tuple[str | None, str | None]:
-        """Run one kept render call as Chat would (owner chat, same scopes); returns (job id, error)."""
+    def start_render(self, app_request: Any, name: str, args: dict[str, Any],
+                     project_id: str | None = None) -> tuple[str | None, str | None]:
+        """Run one kept render call as Chat would (owner chat, same scopes), under the lead's rules for its
+        ``project_id`` (D0230); returns (job id, error)."""
+        from backend_service.lead.guard import LeadGuard, project_models
         from backend_service.tools.studio import studio_tools
 
-        tool = next((t for t in studio_tools(app_request) if t.name == name), None)
+        guard = LeadGuard(project_id, project_models(app_request, project_id)) if project_id else None
+        tool = next((t for t in studio_tools(app_request, guard=guard) if t.name == name), None)
         if tool is None:
             return None, f"{name} is not a studio tool"
         if name.startswith("storyboard_") and "revision" in args:

@@ -27,6 +27,9 @@ def lead_session(case, name="Film"):
         env = mock.patch.dict(os.environ, {"CHAOSENGINE_STORYBOARDS_DIR": tmp.name})
         env.start()
         case.addCleanup(env.stop)
+        models = installed_models()
+        models.start()
+        case.addCleanup(models.stop)
         case._lead_store = tmp.name
     project = make_project(name)
     return {"id": lead_sid(project), "projectId": project.id}
@@ -35,3 +38,11 @@ def lead_session(case, name="Film"):
 def saved_sessions(client):
     """Every saved thread, the lead's too (``/api/workspace`` lists only the chats)."""
     return list(client.app.state.chaosengine.chat_sessions)
+
+
+def installed_models():
+    """A patch that gives every project its own installed models: a lead may render with no other, and a test app has
+    none."""
+    from unittest import mock
+
+    return mock.patch("backend_service.lead.guard.project_models", return_value=lambda kind: [f"org/{kind}"])

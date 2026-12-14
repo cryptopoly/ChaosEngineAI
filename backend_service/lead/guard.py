@@ -21,6 +21,9 @@ SAY_AND_STOP = "Say what does not fit in one sentence and stop: the owner decide
 ONE_PROJECT = "You lead one project, id {pid}. {what} Work on project {pid} only."
 FORMAT_REFUSED = ("The film's size, shape, frame rate and models are the owner's and you may not change them "
                   "({what}). " + SAY_AND_STOP)
+TYPE_REFUSED = "'{arg}' must be {kind}, so this was not run. Send it again in the shape the tool asks for."
+MODEL_MISSING = ("The {kind} model this film is made with is not installed, and no other may be used instead. Ask the "
+                 "owner, in one sentence, to install it or to pick another in Project settings, then stop.")
 MODEL_REFUSED = ("This film is made with {own}, the owner's choice, so '{asked}' cannot be used. Leave model out "
                  "or use {own}. If {own} does not fit, " + SAY_AND_STOP[0].lower() + SAY_AND_STOP[1:])
 UNDO_REFUSED = "Undo and Redo are the owner's. Make the edit you want with storyboard_project edit or storyboard_shot."
@@ -60,43 +63,59 @@ class LeadGuard:
 
     def check(self, name: str, args: dict[str, Any]) -> Refusal | None:
         pid = self.project_id
-        if name.startswith("storyboard_"):
-            action = str(args.get("action") or "")
-            if name == "storyboard_project" and action in ("create", "import"):
-                return Refusal(ONE_PROJECT.format(pid=pid, what="The project exists, so do not make another."))
-            if name == "storyboard_project" and action == "list":
-                return Refusal(ONE_PROJECT.format(pid=pid, what="Other projects are not yours to read."))
-            if name == "storyboard_project" and action in ("undo", "redo"):
-                return Refusal(UNDO_REFUSED)
-            asked = args.get("project_id")
-            if asked is not None and str(asked) != pid:
-                return Refusal(ONE_PROJECT.format(pid=pid, what=f"Project '{str(asked)[:70]}' is not yours."))
-            if name == "storyboard_project" and action == "edit":
-                changed = _format_changes(args)
-                if changed:
-                    return Refusal(FORMAT_REFUSED.format(what=", ".join(changed)), owner="format")
-            return None
+        wrong = _wrong_type(args)
+        if wrong is not None:
+            return Refusal(TYPE_REFUSED.format(arg=wrong[0], kind=wrong[1]))
+        action = str(args.get("action") or "") if name == "storyboard_project" else ""
+        if action in ("create", "import"):
+            return Refusal(ONE_PROJECT.format(pid=pid, what="The project exists, so do not make another."))
+        if action == "list":
+            return Refusal(ONE_PROJECT.format(pid=pid, what="Other projects are not yours to read."))
+        if action in ("undo", "redo"):
+            return Refusal(UNDO_REFUSED)
+        asked = args.get("project_id")  # on a single render it files the result under that project
+        if asked is not None and asked != pid:
+            return Refusal(ONE_PROJECT.format(pid=pid, what=f"Project '{asked[:70]}' is not yours."))
+        changed = _format_changes(args) if action == "edit" else []
+        if changed:
+            return Refusal(FORMAT_REFUSED.format(what=", ".join(changed)), owner="format")
         kind = _RENDER_KIND.get(name)
-        if kind is not None and args.get("model"):
+        if kind is not None:
             own = self._models(kind)
-            if own and str(args["model"]) not in own:
+            if not own:
+                return Refusal(MODEL_MISSING.format(kind=kind), owner="model")
+            if args.get("model") and str(args["model"]) not in own:
                 return Refusal(MODEL_REFUSED.format(own=own[0], asked=str(args["model"])[:80]), owner="model")
         return None
+
+
+def _wrong_type(args: dict[str, Any]) -> tuple[str, str] | None:
+    """(argument, what it must be) for the first argument the rules look into that is not of the type they expect.
+    It is refused, never passed on: a later step may still read it (a list of pairs becomes a dict)."""
+    for key in ("action", "project_id", "model"):
+        if args.get(key) is not None and not isinstance(args[key], str):
+            return key, "a string"
+    fields = args.get("fields")
+    if fields is not None and not isinstance(fields, dict):
+        return "fields", "an object"
+    for key in ("defaults", "export"):
+        if fields and fields.get(key) is not None and not isinstance(fields[key], dict):
+            return f"fields.{key}", "an object"
+    return None
 
 
 def _format_changes(args: dict[str, Any]) -> list[str]:
     """The format and model settings a storyboard_project edit tries to set, by the name the model used."""
     changed = [key for key in _FORMAT_ARGS if args.get(key) is not None]
-    fields = args.get("fields") if isinstance(args.get("fields"), dict) else {}
-    defaults = fields.get("defaults") if isinstance(fields.get("defaults"), dict) else {}
-    changed += [f"defaults.{key}" for key in defaults if key in _FORMAT_DEFAULTS]
-    export = fields.get("export") if isinstance(fields.get("export"), dict) else {}
-    changed += [f"export.{key}" for key in export if key in _FORMAT_EXPORT]
+    fields = args.get("fields") or {}  # objects, checked by _wrong_type
+    changed += [f"defaults.{key}" for key in fields.get("defaults") or {} if key in _FORMAT_DEFAULTS]
+    changed += [f"export.{key}" for key in fields.get("export") or {} if key in _FORMAT_EXPORT]
     return changed
 
 
 def project_models(app_request: Any, project_id: str) -> Callable[[str], list[str]]:
-    """``models(kind)`` for a project: the ids its batches render with now, read fresh on every call."""
+    """``models(kind)`` for a project: the ids its batches render with now, read fresh on every call. Empty when the
+    project's own model is not installed: the final-pass one does not stand in for it."""
 
     def models(kind: str) -> list[str]:
         from backend_service.routes.storyboard import _final_model, _project_variant, get_store
@@ -110,6 +129,8 @@ def project_models(app_request: Any, project_id: str) -> Callable[[str], list[st
         out: list[str] = []
         for model in asked[:1] + [m for m in asked[1:] if m]:
             variant = _project_variant(app_request, kind, model)[0]
+            if variant is None and model == asked[0]:
+                return []
             if variant is not None and str(variant["id"]) not in out:
                 out.append(str(variant["id"]))
         return out

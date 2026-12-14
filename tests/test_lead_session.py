@@ -10,7 +10,7 @@ from unittest import mock
 from backend_service import lead
 from backend_service.keep_going.nudge import TurnOutcome, asks_owner, owner_refusal
 from backend_service.lead import ready
-from backend_service.lead.guard import LEAD_PROJECT, LeadGuard
+from backend_service.lead.guard import LEAD_PROJECT, LeadGuard, project_models
 from backend_service.lead.service import card_word
 from backend_service.tools.studio import studio_tools
 from backend_service.tools.studio_gate import StudioGate
@@ -51,6 +51,8 @@ class GuardTests(unittest.TestCase):
         refusal = g.check("storyboard_shot", {"action": "add", "project_id": "p2", "revision": 1})
         self.assertIn("Project 'p2' is not yours", refusal.text)
         self.assertIsNone(refusal.owner)
+        self.assertIn("not yours", g.check("generate_image", {"prompt": "x", "project_id": "p2"}).text)
+        self.assertIsNone(g.check("generate_image", {"prompt": "x", "project_id": "p1"}))
         self.assertIsNone(g.check("storyboard_shot", {"action": "add", "project_id": "p1", "revision": 1}))
 
     def test_undo_is_the_owners(self):
@@ -81,6 +83,52 @@ class GuardTests(unittest.TestCase):
         refusal = g.check("generate_video", {"prompt": "x", "model": "org/faster"})
         self.assertEqual(refusal.owner, "model")
         self.assertIn("org/clips", refusal.text)
+
+    def test_an_argument_of_an_unexpected_type_is_refused_not_passed_on(self):
+        """A list of pairs reads as a dict further on, so the guard must not look past it."""
+        g = guard()
+        pairs = [["width", 640]]
+        for extra in ({"fields": {"defaults": pairs}}, {"fields": {"export": [["upscale", "2160p"]]}},
+                      {"fields": [["defaults", {"width": 640}]]}, {"fields": '{"defaults": {"width": 640}}'},
+                      {"fields": {"defaults": "width"}}, {"fields": {"defaults": 5}}):
+            with self.subTest(extra=extra):
+                args = {"action": "edit", "project_id": "p1", "revision": 1, **extra}
+                self.assertIsNotNone(g.check("storyboard_project", args))
+        self.assertIsNotNone(g.check("storyboard_project", {"action": ["undo"], "project_id": "p1"}))
+        self.assertIsNotNone(g.check("storyboard_shot", {"action": "edit", "project_id": ["p1"]}))
+        self.assertIsNotNone(g.check("generate_image", {"prompt": "x", "model": ["org/stills"]}))
+        empty = {"action": "edit", "project_id": "p1", "revision": 1, "fields": {"defaults": None, "export": {}}}
+        self.assertIsNone(g.check("storyboard_project", empty))
+
+    def test_a_size_sent_as_pairs_never_reaches_the_project(self):
+        ran = []
+        with mock.patch.dict("backend_service.mcp_bridge.tools.HANDLERS",
+                             {"storyboard_project": lambda ctx, args: ran.append(args) or {}}):
+            tools = {t.name: t for t in studio_tools(APP, guard=guard())}
+            out = tools["storyboard_project"].execute_structured(action="edit", project_id="p1", revision=1,
+                                                                 fields={"defaults": [["width", 640]]})
+        self.assertEqual(ran, [])
+        self.assertIn("defaults", out.text)
+
+    def test_no_other_model_when_the_projects_own_is_not_installed(self):
+        g = LeadGuard("p1", lambda kind: [])
+        for name in ("generate_image", "generate_video"):
+            for args in ({"prompt": "x", "model": "org/other"}, {"prompt": "x"}):
+                with self.subTest(name=name, args=args):
+                    refusal = g.check(name, g.pin(name, args))
+                    self.assertEqual(refusal.owner, "model")
+                    self.assertIn("not installed", refusal.text)
+                    self.assertIn("Ask the owner", refusal.text)
+        self.assertIsNone(g.check("make_music", {"caption": "x"}))
+
+    def test_the_final_model_does_not_stand_in_for_a_missing_stills_model(self):
+        project = SimpleNamespace(defaults=SimpleNamespace(imageModel="gone/stills", videoModel=None))
+        store = SimpleNamespace(load=lambda pid: project)
+        with mock.patch("backend_service.routes.storyboard.get_store", return_value=store), \
+                mock.patch("backend_service.routes.storyboard._final_model", return_value="org/final"), \
+                mock.patch("backend_service.routes.storyboard._project_variant",
+                           side_effect=lambda r, kind, m: ({"id": m}, None) if m == "org/final" else (None, "no")):
+            self.assertEqual(project_models(APP, "p1")("image"), [])
 
     def test_the_tool_refuses_before_it_runs_and_marks_the_owners_decision(self):
         ran = []
@@ -256,6 +304,11 @@ class DraftModelTests(unittest.TestCase):
             finally:
                 LEAD_PROJECT.reset(token)
             self.assertFalse(picker.called)  # the lead: the faster model is not even looked for
+            token = LEAD_PROJECT.set("p1")
+            try:  # the project's own model is not installed: the batch says so, it does not take another
+                self.assertIsNone(storyboard._draft_variant(request, project, None))
+            finally:
+                LEAD_PROJECT.reset(token)
             storyboard._draft_variant(request, project, own)
             self.assertTrue(picker.called)  # the owner's own batch may still take it
 

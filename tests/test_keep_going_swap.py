@@ -3,6 +3,7 @@ sequence with fakes; the real CUDA path is not exercised here."""
 
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 from backend_service.keep_going.gpu_swap import launch_fields, same_model, swap_decision
 from tests.test_keep_going_controller import SID, Base, job
@@ -68,7 +69,7 @@ class FakeSwap:
         if self.reload_error:
             raise RuntimeError(self.reload_error)
 
-    def start_render(self, app_request, name, args):
+    def start_render(self, app_request, name, args, project_id=None):
         self.calls.append(("render", name, args.get("what")))
         if self.on_render:
             return self.on_render(name, args)
@@ -191,6 +192,34 @@ class SwapSequenceTests(Base):
         self.state().swap_phase = "rendering"
         self.assertEqual(self.ctrl.status(SID)["phase"], "gpu_swap")
         self.assertEqual(self.ctrl.status(SID)["swapPhase"], "rendering")
+
+
+class KeptRenderRuleTests(unittest.TestCase):
+    """A render kept for after the turn starts under the same rules as one in the turn (D0230)."""
+
+    def start(self, name, handler, args, project_id="p1"):
+        from backend_service.keep_going.gpu_swap import AppSwap
+
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=None)))
+        models = mock.patch("backend_service.lead.guard.project_models", return_value=lambda kind: ["org/stills"])
+        with mock.patch.dict("backend_service.mcp_bridge.tools.HANDLERS", {name: handler}), models, \
+                mock.patch("backend_service.tools.studio.running_render", return_value=None):
+            return AppSwap(SimpleNamespace(runtime=None)).start_render(request, name, args, project_id)
+
+    def test_a_kept_draft_batch_runs_as_the_leads(self):
+        from backend_service.lead.guard import LEAD_PROJECT
+
+        seen = []
+        job_id, error = self.start("storyboard_generate", lambda ctx, args: seen.append(LEAD_PROJECT.get()) or {"jobId": "j1"},
+                                   {"project_id": "p1", "revision": 1, "draft": True})
+        self.assertEqual((job_id, error, seen), ("j1", None, ["p1"]))  # "p1" is what keeps the project's own model
+
+    def test_a_kept_single_render_gets_no_other_model(self):
+        seen = []
+        job_id, error = self.start("generate_image", lambda ctx, args: seen.append(args) or {"jobId": "j1"},
+                                   {"prompt": "x", "model": "org/other"})
+        self.assertEqual((job_id, seen), (None, []))
+        self.assertIn("org/stills", error)
 
 
 class StudioToolDeferTests(unittest.TestCase):

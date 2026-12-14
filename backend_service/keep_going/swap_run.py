@@ -39,7 +39,7 @@ def run_swap(ctrl: Any, session_id: str) -> None:
             if not _active(ctrl, run):
                 break
             try:
-                job_id, error = swap.start_render(app_request, name, args)
+                job_id, error = swap.start_render(app_request, name, args, run.project_id)
             except Exception as exc:  # noqa: BLE001 - a render that cannot start is reported, the model comes back
                 job_id, error = None, f"{name} failed to start: {type(exc).__name__}: {exc}"
             if job_id:

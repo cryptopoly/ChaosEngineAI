@@ -302,8 +302,8 @@ def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None)
     from backend_service.lead.guard import LEAD_PROJECT
 
     state = request.app.state.chaosengine
-    if state is None or (image is not None and LEAD_PROJECT.get() == project.id):
-        return image  # D0230: a lead's drafts are made with the project's own model, the owner's choice
+    if state is None or LEAD_PROJECT.get() == project.id:
+        return image  # D0230: a lead's drafts are made with the project's own model (none when it is not installed)
     try:
         fast = bridge_models.default_model(state, "image")
     except Exception:  # noqa: BLE001 - the catalogue pick is a speed-up; any lookup problem keeps the project's model

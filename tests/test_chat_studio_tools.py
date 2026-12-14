@@ -28,7 +28,7 @@ from backend_service.tools.studio import (
 )
 from backend_service.tools.studio_gate import DECLINED_TEXT, EDIT_TEXT, NO_ANSWER_TEXT, StudioGate, decide
 from backend_service.lead import LEAD_TEXT
-from tests.lead_helpers import lead_sid, make_project
+from tests.lead_helpers import installed_models, lead_sid, make_project
 from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot, make_test_client
 
 APP = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=None)))
@@ -596,8 +596,11 @@ class ChatStreamTests(unittest.TestCase):
         self.chat = self.client.post("/api/chat/sessions", json={"title": "t"}).json()["session"]
         self.project = make_project("Film")
         self.session = {"id": lead_sid(self.project)}  # the lead's thread: the only kind with the studio tools
+        self.models = installed_models()
+        self.models.start()
 
     def tearDown(self):
+        self.models.stop()
         self.env.stop()
         self.tempdir.cleanup()
 

@@ -16,10 +16,14 @@ export function leadStarted(lead: LeadSnapshot | null): boolean {
  */
 export interface LeadHold {
   what: string | null;
+  rendering: boolean;
+  /** The lead waits for the owner's OK on a plan. */
+  waiting: boolean;
 }
 
 export function leadHold(status: LeadStatus): LeadHold | null {
-  if (status.state === "rendering") return { what: status.jobPhase ?? null };
-  if (status.state === "thinking" || status.state === "approval") return { what: null };
+  if (status.state === "rendering") return { what: status.jobPhase ?? null, rendering: true, waiting: false };
+  if (status.state === "thinking") return { what: null, rendering: false, waiting: false };
+  if (status.state === "approval") return { what: null, rendering: false, waiting: true };
   return null;
 }

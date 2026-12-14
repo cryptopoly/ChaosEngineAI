@@ -13,6 +13,7 @@ import type { UseStoryboardResult } from "../useStoryboard";
 import { batchArgs, destinationOf, focusSongSection, opensSongSection, type RailStage } from "./stageLogic";
 import { useStageNames } from "./StageRail";
 import "./guide.css";
+import { useLeadHold } from "../lead/LeadHold";
 
 export interface StagePanelProps {
   /** The stage in view. */
@@ -37,6 +38,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
   // FU-474, as on the run bar: with no model installed for the work, Make stays off and says why.
   const estimate = useProjectEstimate(project.id, project.revision, batch?.shotIds ?? [], batch !== null && batch.what !== "final" && !running);
   const noModel = batch ? modelsMissingReason(estimate) : null;
+  const hold = useLeadHold();
 
   const buttons: Partial<Record<StoryboardGuideAction, string>> = {
     "attach-song": t("guide.action.attachSong", { defaultValue: "Add the song" }),
@@ -71,7 +73,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
 
   // A batch button waits while another batch runs or a change is saving; opening a tab never waits.
   const startsWork = destination?.kind === "batch" || destination?.kind === "resume";
-  const disabled = startsWork && (story.busy || (destination?.kind === "batch" && running) || noModel !== null);
+  const disabled = startsWork && (story.busy || (destination?.kind === "batch" && running) || noModel !== null || hold !== null);
   // Open Export on Export, Open the Storyboard on the Storyboard: nothing to do. A button that scrolls to the Song
   // section still does something on Plan.
   const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
@@ -85,7 +87,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
       </p>
       {noModel && !noButton ? <p className="muted-text stage-rail__note" role="note">{noModel}</p> : null}
       {action && !opensOpenTab && !noButton ? (
-        <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={noModel ?? undefined} onClick={act}>
+        <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>
       ) : null}

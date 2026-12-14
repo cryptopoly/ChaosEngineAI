@@ -2142,7 +2142,8 @@
         "noneTitle": "尚未加载对话模型。",
         "pickLabel": "要加载的对话模型",
         "using": "正在使用 {name} 规划",
-        "vision": "· 可读取你的图片"
+        "vision": "· 可读取你的图片",
+        "leadHas": null
       },
       "motion": "运动",
       "pictures": {
@@ -2691,7 +2692,8 @@
       "method": "放大方式",
       "methodNeedsAddon": "放大附加组件尚未安装，因此选择此项时导出无法开始。请安装它，或改选“标准拉伸”。",
       "methodOpenUpscale": "打开“放大”标签",
-      "anyway": "仍然导出"
+      "anyway": "仍然导出",
+      "whyLead": null
     },
     "importAudio": "导入音频",
     "importAudioPath": "音频文件路径",
@@ -3050,7 +3052,9 @@
       "partly": "一批已完成，{n} 个镜头中有 {failed} 个失败 · {when}",
       "preview": "本次已渲染预览",
       "title": "最近活动"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "正在添加图片…",
@@ -3748,6 +3752,13 @@
         "failed": null,
         "other": null
       }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
     }
   }
 }

@@ -6,6 +6,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import { leadStatus } from "../lead/leadStatus";
 import type { UseLeadResult } from "../lead/useLead";
+import { sheetItems } from "../overviewLogic";
 import { OverviewTab } from "../OverviewTab";
 import type { UseStoryboardResult } from "../useStoryboard";
 
@@ -46,6 +47,26 @@ describe("Overview after the stage rail (audit change 1)", () => {
     const html = render(project);
     expect(html).toContain("4 shots");
     expect(html.match(/contact-sheet__item /g)).toHaveLength(4);
+  });
+
+  it("D0230: a shot's picture opens large, a clip as a clip, and going to the shot is its own small action", () => {
+    const take = (id: string, still: string | null, clip: string | null) => ({ id, still, clip, hashes: { still: "h1", clip: clip ? "h2" : null } });
+    const shots = [
+      { ...project.shots[0], takes: [take("t1", "a.png", "a.mp4")], activeTake: "t1" },
+      { ...project.shots[1], takes: [take("t2", "b.png", null)], activeTake: "t2" },
+      project.shots[2],
+    ];
+    const made = { ...project, shots } as unknown as StoryboardProject;
+    const html = render(made);
+    expect(html).toMatch(/<button type="button" class="open-large contact-sheet__item[^"]*" aria-label="Open shot 1 large"/);
+    expect(html).toContain('aria-label="Open shot 2 large"');
+    // A shot with nothing made has nothing to open, but can still be gone to.
+    expect(html).not.toContain('aria-label="Open shot 3 large"');
+    expect(html.match(/aria-label="Go to shot \d"/g)).toHaveLength(3);
+    expect(sheetItems(made, (n) => `Shot ${n}`)).toEqual([
+      { shotId: "a", rel: "a.mp4", version: "h2", kind: "clip", label: "Shot 1" },
+      { shotId: "b", rel: "b.png", version: "h1", kind: "still", label: "Shot 2" },
+    ]);
   });
 
   it("D0230: the lead column is on the left, the film and Film setup on the right", () => {

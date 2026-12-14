@@ -270,18 +270,16 @@
   width: 100%;
   min-width: 0;
 }
-/* A phone: Start the lead stays in reach under the setup list, whatever its length. */
-@media (max-width: 700px) {
-  .lead-setup__actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    margin: 0 -16px -14px;
-    padding: 10px 16px;
-    border-top: 1px solid var(--border);
-    border-radius: 0 0 10px 10px;
-    background: var(--panel);
-  }
+/* Start the lead stays in reach under the setup list, whatever its length and the window's height. */
+.lead-setup__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 -16px -14px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 10px 10px;
+  background: var(--panel);
 }
 .lead-brief {
   display: grid;
@@ -301,4 +299,12 @@
   flex-basis: 100%;
   margin: 0;
   font-size: 0.85rem;
+}
+.lead-hold-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--panel-alt);
+  color: var(--muted-strong);
+  font-size: 0.88rem;
 }

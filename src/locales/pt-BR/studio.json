@@ -2142,7 +2142,8 @@
         "noneTitle": "Nenhum modelo de chat carregado.",
         "pickLabel": "Modelo de chat para carregar",
         "using": "Planejando com {name}",
-        "vision": "· lê suas imagens"
+        "vision": "· lê suas imagens",
+        "leadHas": null
       },
       "motion": "Movimento",
       "pictures": {
@@ -2691,7 +2692,8 @@
       "method": "Como ampliar",
       "methodNeedsAddon": "O complemento Ampliar não está instalado, então a exportação não vai iniciar com esta escolha. Instale-o ou escolha “Ampliação padrão”.",
       "methodOpenUpscale": "Abrir a aba Ampliar",
-      "anyway": "Exportar mesmo assim"
+      "anyway": "Exportar mesmo assim",
+      "whyLead": null
     },
     "importAudio": "Importar áudio",
     "importAudioPath": "Caminho do arquivo de áudio",
@@ -3050,7 +3052,9 @@
       "partly": "Lote concluído, {failed} de {n} planos falharam · {when}",
       "preview": "Prévia renderizada nesta sessão",
       "title": "Atividade recente"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "Adicionando a imagem…",
@@ -3748,6 +3752,13 @@
         "failed": null,
         "other": null
       }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
     }
   }
 }

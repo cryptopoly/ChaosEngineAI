@@ -2142,7 +2142,8 @@
         "noneTitle": "Aucun modèle de discussion n'est chargé.",
         "pickLabel": "Modèle de discussion à charger",
         "using": "Planification avec {name}",
-        "vision": "· lit vos images"
+        "vision": "· lit vos images",
+        "leadHas": null
       },
       "motion": "Mouvement",
       "pictures": {
@@ -2691,7 +2692,8 @@
       "method": "Méthode d'agrandissement",
       "methodNeedsAddon": "Le module complémentaire Agrandir n'est pas installé, l'export ne démarrera donc pas avec ce choix. Installez-le, ou choisissez Étirement standard.",
       "methodOpenUpscale": "Ouvrir l'onglet Agrandir",
-      "anyway": "Exporter quand même"
+      "anyway": "Exporter quand même",
+      "whyLead": null
     },
     "importAudio": "Importer de l'audio",
     "importAudioPath": "Chemin du fichier audio",
@@ -3050,7 +3052,9 @@
       "partly": "Lot terminé, {failed} plans sur {n} ont échoué · {when}",
       "preview": "Aperçu rendu dans cette session",
       "title": "Activité récente"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "Ajout de l'image…",
@@ -3748,6 +3752,13 @@
         "failed": null,
         "other": null
       }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
     }
   }
 }

@@ -61,7 +61,9 @@ describe("the project media viewer", () => {
 
   it("opens from the shot card's picture, a take, a cast picture and a board card without taking over their own clicks and keys", () => {
     // the shot card: its own button over the picture; Enter on it must not also open the shot editor
-    expect(shotCard).toContain("className={`shot-card__open${take.clip ? \" shot-card__open--corner\" : \"\"}`}");
+    // the whole picture or poster opens large, for a clip too (D0230): no corner-only button
+    expect(shotCard).toContain('className="shot-card__open"');
+    expect(shotCard).not.toContain("shot-card__open--corner");
     expect(shotCard).toContain("onClick={() => setPlaying(true)}"); // Play in the middle of a clip is unchanged
     expect(shotCard).toContain("onKeyDown={(event) => event.stopPropagation()}");
     // a take: a click still picks another take; on the take in use it opens it large

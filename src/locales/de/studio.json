@@ -2142,7 +2142,8 @@
         "noneTitle": "Kein Chat-Modell geladen.",
         "pickLabel": "Zu ladendes Chat-Modell",
         "using": "Planung mit {name}",
-        "vision": "· liest deine Bilder"
+        "vision": "· liest deine Bilder",
+        "leadHas": null
       },
       "motion": "Bewegung",
       "pictures": {
@@ -2691,7 +2692,8 @@
       "method": "Wie hochskaliert wird",
       "methodNeedsAddon": "Das Hochskalieren-Add-on ist nicht installiert, daher startet der Export mit dieser Auswahl nicht. Installiere es oder wähle Standarddehnung.",
       "methodOpenUpscale": "Reiter „Hochskalieren“ öffnen",
-      "anyway": "Trotzdem exportieren"
+      "anyway": "Trotzdem exportieren",
+      "whyLead": null
     },
     "importAudio": "Audio importieren",
     "importAudioPath": "Pfad der Audiodatei",
@@ -3050,7 +3052,9 @@
       "partly": "Stapel fertig, {failed} von {n} Shots fehlgeschlagen · {when}",
       "preview": "In dieser Sitzung gerenderte Vorschau",
       "title": "Letzte Aktivität"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "Bild wird hinzugefügt…",
@@ -3748,6 +3752,13 @@
         "failed": null,
         "other": null
       }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
     }
   }
 }

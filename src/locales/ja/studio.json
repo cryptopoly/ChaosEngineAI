@@ -2142,7 +2142,8 @@
         "noneTitle": "チャットモデルが読み込まれていません。",
         "pickLabel": "読み込むチャットモデル",
         "using": "{name} で計画中",
-        "vision": "· 画像を読み取ります"
+        "vision": "· 画像を読み取ります",
+        "leadHas": null
       },
       "motion": "動き",
       "pictures": {
@@ -2691,7 +2692,8 @@
       "method": "拡大の方法",
       "methodNeedsAddon": "アップスケールのアドオンがインストールされていないため、この設定では書き出しを始められません。インストールするか、「標準の拡大」を選んでください。",
       "methodOpenUpscale": "アップスケールのタブを開く",
-      "anyway": "それでも書き出す"
+      "anyway": "それでも書き出す",
+      "whyLead": null
     },
     "importAudio": "オーディオをインポート",
     "importAudioPath": "オーディオファイルのパス",
@@ -3050,7 +3052,9 @@
       "partly": "バッチ完了、{n} 件中 {failed} 件のショットが失敗 · {when}",
       "preview": "このセッションでプレビューをレンダリングしました",
       "title": "最近のアクティビティ"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "画像を追加しています…",
@@ -3748,6 +3752,13 @@
         "failed": null,
         "other": null
       }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
     }
   }
 }

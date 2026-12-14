@@ -2142,7 +2142,8 @@
         "noneTitle": "로드된 채팅 모델이 없습니다.",
         "pickLabel": "로드할 채팅 모델",
         "using": "{name}(으)로 계획 중",
-        "vision": "· 사진을 읽습니다"
+        "vision": "· 사진을 읽습니다",
+        "leadHas": null
       },
       "motion": "움직임",
       "pictures": {
@@ -2691,7 +2692,8 @@
       "method": "확대 방법",
       "methodNeedsAddon": "업스케일 추가 기능이 설치되어 있지 않아 이 선택으로는 내보내기가 시작되지 않습니다. 설치하거나 ‘표준 늘리기’를 선택하세요.",
       "methodOpenUpscale": "업스케일 탭 열기",
-      "anyway": "그래도 내보내기"
+      "anyway": "그래도 내보내기",
+      "whyLead": null
     },
     "importAudio": "오디오 가져오기",
     "importAudioPath": "오디오 파일 경로",
@@ -3050,7 +3052,9 @@
       "partly": "배치 완료, 컷 {n}개 중 {failed}개 실패 · {when}",
       "preview": "이번 세션에서 미리보기 렌더링",
       "title": "최근 활동"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "사진 추가 중…",
@@ -3748,6 +3752,13 @@
         "failed": null,
         "other": null
       }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
     }
   }
 }

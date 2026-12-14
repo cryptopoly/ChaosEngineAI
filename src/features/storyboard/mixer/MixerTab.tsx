@@ -63,6 +63,7 @@ import "./mixerCut.css";
 import { clipSoundPatches, clipSoundState, hasSong } from "./clipSound";
 import { VideoToolsPrompt } from "../../videotools/VideoToolsPrompt";
 import { useVideoTools } from "../../videotools/useVideoTools";
+import { useLeadHold } from "../lead/LeadHold";
 
 function clipById(project: StoryboardProject, id: string) {
   return project.audio.find((clip) => clip.id === id) ?? null;
@@ -154,7 +155,8 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
   };
   const total = timeline.total;
   const size = exportSize(project.defaults, project.defaults.exportPreset, true);
-  const rendering = isRenderRunning(render.job) || render.starting;
+  const hold = useLeadHold();
+  const rendering = isRenderRunning(render.job) || render.starting || hold !== null;
   const hasPreview = previewUrl !== null;
   const onCut = source === "cut" || !hasPreview;
   const isPlaying = onCut ? cutPlayer.playing : playing;
@@ -588,7 +590,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                 </div>
                 <div className="mixer__stage-actions">
                   <RoughCutButton project={project} timeline={timeline} tone="primary" quality={quality} />
-                  <button type="button" className="secondary-button" disabled={disabled || rendering || !canRender(timeline)} onClick={() => void startRender(true)}>
+                  <button type="button" className="secondary-button" disabled={disabled || rendering || !canRender(timeline)} title={hold ?? undefined} onClick={() => void startRender(true)}>
                     {t("mixer.preview.render", { defaultValue: "Render preview" })}
                   </button>
                   {previewJob?.state === "running" ? (

@@ -2142,7 +2142,8 @@
         "noneTitle": "尚未載入對話模型。",
         "pickLabel": "要載入的對話模型",
         "using": "使用 {name} 進行規劃",
-        "vision": "· 會讀取您的圖片"
+        "vision": "· 會讀取您的圖片",
+        "leadHas": null
       },
       "motion": "動態",
       "pictures": {
@@ -2691,7 +2692,8 @@
       "method": "放大方式",
       "methodNeedsAddon": "放大附加元件尚未安裝，因此選擇此項時無法開始匯出。請安裝它，或改選「標準拉伸」。",
       "methodOpenUpscale": "開啟「放大」頁籤",
-      "anyway": "仍然匯出"
+      "anyway": "仍然匯出",
+      "whyLead": null
     },
     "importAudio": "匯入音訊",
     "importAudioPath": "音訊檔案路徑",
@@ -3050,7 +3052,9 @@
       "partly": "批次已完成,{n} 個鏡頭中有 {failed} 個失敗 · {when}",
       "preview": "本次已算出預覽",
       "title": "最近活動"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "正在加入圖片…",
@@ -3748,6 +3752,13 @@
         "failed": null,
         "other": null
       }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
     }
   }
 }

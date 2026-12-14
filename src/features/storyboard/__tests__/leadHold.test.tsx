@@ -1,0 +1,73 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { StoryboardEstimate } from "../../../api/storyboard";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+
+import { holdReason, LeadHoldNote, LeadHoldProvider } from "../lead/LeadHold";
+import { leadHold } from "../lead/leadGate";
+import type { LeadStatus } from "../lead/leadStatus";
+import { PlanModelBar } from "../PlanModelBar";
+import { RunBar } from "../RunBar";
+
+// D0230: while the lead works or has a render running, nothing else heavy starts in the project, and each button
+// that would start it is off with the lead's own sentence as the reason.
+
+const t = ((_key: string, options: Record<string, unknown>) =>
+  String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name: string) => String(options[name] ?? ""))) as never;
+const status = (state: LeadStatus["state"], extra: Partial<LeadStatus> = {}): LeadStatus => ({ state, resting: false, active: true, ...extra });
+const MAKING = "The lead is making clip 2 of 4.";
+
+describe("what the lead's state holds", () => {
+  it("holds while it renders, works or waits for an OK, and not otherwise", () => {
+    expect(holdReason(t, leadHold(status("rendering", { jobPhase: "clip 2 of 4", resting: true })))).toBe(MAKING);
+    expect(holdReason(t, leadHold(status("rendering")))).toBe("The lead has a render running.");
+    expect(holdReason(t, leadHold(status("thinking")))).toBe("The lead is working.");
+    expect(holdReason(t, leadHold(status("approval")))).toBe("The lead is waiting for your OK on Overview.");
+    for (const state of ["idle", "setup", "paused", "blocked", "question", "finished"] as const) {
+      expect(leadHold(status(state, { active: false }))).toBeNull();
+    }
+  });
+});
+
+describe("buttons that start heavy work while the lead holds the project", () => {
+  const estimate: StoryboardEstimate = {
+    what: "both", shots: 3, stills: 2, clips: 3, seconds: 190, peakGb: 12, totalGb: 48, diskMb: 40, basis: "estimated",
+    missing: [], imageModel: "Img", videoModel: "Vid",
+  };
+  const bar = (hold: string | null) => renderToStaticMarkup(
+    <LeadHoldProvider value={hold}>
+      <LeadHoldNote />
+      <RunBar missing={3} stills={1} stale={0} unlocked={3} estimate={estimate} batch={null} running={false} busy={false}
+        finalShots={2} onFinalPass={vi.fn()} onMakeMissing={vi.fn()} onMakeAll={vi.fn()} onCancel={vi.fn()} />
+    </LeadHoldProvider>,
+  );
+
+  it("the run bar's buttons are off with the reason, and the reason is text on the tab", () => {
+    const held = bar(MAKING);
+    expect(held).toContain('<p class="lead-hold-note" role="note">While the lead works, making, exporting and loading a chat model are off.');
+    const buttons = held.match(/<button[^>]*>/g) ?? [];
+    expect(buttons.length).toBeGreaterThan(1);
+    for (const button of buttons) {
+      expect(button).toContain('disabled=""');
+      expect(button).toContain(`title="${MAKING}"`);
+    }
+    const free = bar(null);
+    expect(free).not.toContain("lead-hold-note");
+    expect(free).toMatch(/<button[^>]*class="primary-button"(?![^>]*disabled)[^>]*>/);
+  });
+
+  it("the chat model put down for a render is not reported as missing", () => {
+    const model = (hold: string | null) => renderToStaticMarkup(
+      <LeadHoldProvider value={hold}>
+        <PlanModelBar chatModel={null} known choices={[{ key: "a", label: "Qwen3.8-27B" }]} loading={false} onLoad={vi.fn()} />
+      </LeadHoldProvider>,
+    );
+    const held = model(MAKING);
+    expect(held).not.toContain("No chat model is loaded.");
+    expect(held).not.toContain("callout warning");
+    expect(held).not.toContain(">Load<");
+    expect(held).toContain("The lead has the chat model. It is free again when the lead is done.");
+    expect(model(null)).toContain("No chat model is loaded.");
+  });
+});

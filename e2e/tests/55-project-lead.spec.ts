@@ -67,6 +67,16 @@ const STATES: Record<string, (id: string) => Snapshot> = {
     run: run({ state: "stopped", phase: "stopped", stopCode: "asked_owner", stopReason: "The lead asked a question.", turnRunning: false }),
   }),
   paused: () => ({ messages: THREAD, run: run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", stopReason: "You stopped it.", turnRunning: false }) }),
+  sizeRefused: () => ({
+    messages: THREAD,
+    run: run({ state: "stopped", phase: "stopped", stopCode: "needs_owner", turnRunning: false, stopReason: "The lead needs you.",
+      stopDetail: "storyboard_project edit: The film's size, shape and frame rate are the owner's choice; you may not change them." }),
+  }),
+  reloadFailed: () => ({
+    messages: THREAD,
+    run: run({ state: "stopped", phase: "stopped", stopCode: "gpu_reload_failed", turnRunning: false, stopReason: "The chat model did not load again.",
+      stopDetail: "RuntimeError: [metal] Command buffer execution failed: Insufficient Memory" }),
+  }),
   finished: () => ({
     messages: [...THREAD, { role: "assistant", text: "The film is rendered: three shots, 12 seconds, with music." }],
     run: run({ state: "stopped", phase: "stopped", stopCode: "complete", stopReason: "The film looks finished.", turnRunning: false }),
@@ -105,6 +115,12 @@ const READY_WARN = {
     { id: "clips", level: "warn", code: "tight", model: "Wan 2.2" },
     { id: "music", level: "warn", code: "missing" },
   ],
+};
+
+const READY_WONTFIT = {
+  ...READY_OK,
+  lines: [READY_OK.lines[0], { id: "clips", level: "stop", code: "wontfit", model: "Wan 2.2", fitsAt: "720p" }, READY_OK.lines[2]],
+  canStart: false,
 };
 
 async function mockReady(page: Page, projectId: string, body: unknown) {
@@ -242,11 +258,19 @@ for (const size of SIZES) {
       await expect.poll(() => posts).toContain("message");
 
       current.state = "paused";
-      await expect(panel(page).locator(".lead-panel__paused")).toContainText("The lead paused: you stopped it.", { timeout: 15_000 });
-      await expect(panel(page).getByRole("button", { name: "Carry on, I approve each step" })).toBeVisible();
-      await expect(panel(page).getByRole("button", { name: "Carry on without asking" })).toBeVisible();
+      // One plain sentence, Carry on first, the hours beside carrying on without asking; nothing about counts.
+      const paused = panel(page).locator(".lead-panel__paused");
+      await expect(paused).toContainText("You stopped the lead. Everything made so far is saved.", { timeout: 15_000 });
+      await expect(statusLine(page)).toContainText("Paused: you stopped it.");
+      await expect(paused.getByRole("button").first()).toHaveText("Carry on");
+      await expect(paused.getByRole("button", { name: "Carry on without asking" })).toBeVisible();
+      await expect(paused.getByLabel("Hours")).toHaveValue("2");
+      await expect(panel(page)).not.toContainText("Carried on");
+      await expect(panel(page)).not.toContainText("1 of 20");
+      await expect(panel(page)).not.toContainText("The owner pressed Start");
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-paused`);
-      await panel(page).getByRole("button", { name: "Carry on, I approve each step" }).click();
+      await paused.getByRole("button", { name: "Carry on", exact: true }).click();
       await expect.poll(() => posts).toContain("start");
 
       current.state = "finished";
@@ -290,6 +314,101 @@ for (const size of SIZES) {
       await expect(page.locator("#project-panel-overview")).toBeVisible();
     });
 
+    test("a pause offers the button that solves it: the size that fits, or loading the model again", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Pause ${size.name}`, shots: 2, takes: 1 });
+      const set = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, {
+        headers, data: { revision: (await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json()).project.revision,
+          op: "edit_project", args: { defaults: { width: 1920, height: 1080, resolution: "1080p" } } },
+      });
+      expect(set.ok(), `edit_project -> ${set.status()}`).toBeTruthy();
+      const current: { state: keyof typeof STATES | "real" } = { state: "sizeRefused" };
+      await mockLead(page, project.id, current);
+      await mockReady(page, project.id, READY_WONTFIT);
+      await openProject(page, project.name, "Overview");
+      const paused = panel(page).locator(".lead-panel__paused");
+      await expect(paused).toContainText("Wan 2.2 cannot make 1080p clips on this computer, so the lead stopped.");
+      await expect(statusLine(page)).toContainText("Paused: 1080p does not fit.");
+      // Words written for the model are not the owner's text.
+      await expect(page.getByText("you may not change them")).toHaveCount(0);
+      await expect(paused.getByRole("button").first()).toHaveText("Use 720p");
+      await expect(paused.getByRole("button", { name: "Carry on", exact: true })).toHaveCount(0);
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-paused-size`);
+      // The same button is on the line on another tab, and it changes the film's size.
+      await openProjectTab(page, "Cast");
+      await statusLine(page).getByRole("button", { name: "Use 720p" }).click();
+      await expect.poll(async () => (await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json()).project.defaults.resolution).toBe("720p");
+
+      current.state = "reloadFailed";
+      await openProjectTab(page, "Overview");
+      await expect(paused).toContainText("The chat model could not be loaded again after the render.", { timeout: 15_000 });
+      await expect(paused.getByRole("button").first()).toHaveText("Load the model again");
+      // The raw error is only under Details.
+      const details = paused.locator("details.lead-panel__details");
+      await expect(details).not.toHaveAttribute("open", "");
+      await expect(details.locator("pre")).toBeHidden();
+      await details.locator("summary").click();
+      await expect(details.locator("pre")).toContainText("Command buffer execution failed");
+      await expect(statusLine(page)).not.toContainText("RuntimeError");
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-paused-reload`);
+    });
+
+    test("while the lead renders, nothing else heavy starts in the project and editing stays possible", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Hold ${size.name}`, shots: 3, takes: 1 });
+      const current: { state: keyof typeof STATES | "real" } = { state: "rendering" };
+      await mockLead(page, project.id, current);
+      await openProject(page, project.name, "Storyboard");
+      const note = page.locator(".lead-hold-note");
+      await expect(note).toContainText("While the lead works, making, exporting and loading a chat model are off.");
+      const runBar = page.locator(".run-bar");
+      for (const button of await runBar.getByRole("button").all()) {
+        await expect(button).toBeDisabled();
+        await expect(button).toHaveAttribute("title", "The lead is making clip 2 of 3.");
+      }
+      // Text and order can still be edited.
+      await expect(page.locator("article.shot-card").first().locator("input.shot-card__title")).toBeEnabled();
+      await expect(page.getByRole("button", { name: "Add shot" }).first()).toBeEnabled();
+      await shoot(page, `${size.name}-hold-drafts`);
+      await openProjectTab(page, "Export");
+      await expect(page.getByRole("button", { name: /^Export (MP4|anyway)/ })).toBeDisabled();
+      // The chat model is only put down for the render: no amber notice, no Load.
+      await openProjectTab(page, "Plan");
+      await expect(page.getByText("No chat model is loaded.")).toHaveCount(0);
+      await expect(page.locator(".plan-model")).toContainText("The lead has the chat model.");
+      await expect(page.getByRole("button", { name: /^Propose/ })).toBeDisabled();
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-hold-shots`);
+      // Once the lead stops, the starts are back.
+      current.state = "paused";
+      await expect(note).toHaveCount(0, { timeout: 15_000 });
+    });
+
+    test("before the lead starts: Start the lead is the only bright button, and Ask the lead waits for it", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead First ${size.name}`, shots: 2 });
+      await mockReady(page, project.id, READY_OK);
+      await mockChat(page, { host: "mac", thread: false });
+      await openProject(page, project.name, "Overview");
+      await expect(startLead(page)).toBeEnabled();
+      await expect(page.locator(".project-shell .primary-button:visible")).toHaveCount(1);
+      await expect(page.locator(".stage-rail__button")).toHaveCount(0);
+      // On a phone the button stays in reach while the setup scrolls.
+      await expect(startLead(page)).toBeInViewport();
+      // A project without a brief has a box to write one.
+      await expect(panel(page).getByRole("textbox", { name: "Tell the lead what this film is" })).toBeVisible();
+      await shoot(page, `${size.name}-before-start`);
+      await openProjectTab(page, "Plan");
+      const card = page.locator(".lead-card");
+      await expect(card.locator("#lead-card-ask")).toBeDisabled();
+      await card.getByRole("button", { name: "Start the lead on Overview first" }).click();
+      await expect(page.locator("#project-panel-overview")).toBeVisible();
+      // Working by hand brings the stage's own button back, on the tab where a shot is added.
+      await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
+      await expect(page.locator("#project-panel-storyboard")).toBeVisible();
+      await openProjectTab(page, "Overview");
+      await expect(page.locator(".stage-rail__button")).toBeVisible();
+    });
+
     test("Chat has no Studio or Keep going, and a lead's thread is not in its list", async ({ page, request }) => {
       const project = await seedProject(request, { name: `Lead Hidden ${size.name}` });
       // Reading the lead makes its thread in the backend.
@@ -331,6 +450,12 @@ for (const size of SIZES) {
       await banner.getByRole("button", { name: "Open its project" }).click();
       await expect(page.locator(".workspace-header").getByRole("heading", { name: project.name, exact: true })).toBeVisible();
       await expect(page.locator("#project-panel-overview")).toBeVisible();
+      // The chat's first message is offered as the project's brief; nothing is saved until Save.
+      const brief = panel(page).getByRole("textbox", { name: "Tell the lead what this film is" });
+      await expect(brief).toHaveValue("Make a short advert for the harbour cafe.");
+      await panel(page).getByRole("button", { name: "Save the brief" }).click();
+      await expect(panel(page).locator(".lead-setup__brief")).toHaveText("Make a short advert for the harbour cafe.");
+      await expect(panel(page).getByRole("button", { name: "Edit the brief" })).toBeVisible();
     });
   });
 }
@@ -383,6 +508,6 @@ test.describe("turns that outlive the screen", () => {
     restarted = true;
     down = false;
     await expect(panel(page).locator(".lead-panel__paused")).toContainText("The app closed while the lead was working. Everything made so far is saved.", { timeout: 20_000 });
-    await expect(panel(page).getByRole("button", { name: "Carry on, I approve each step" })).toBeVisible();
+    await expect(panel(page).getByRole("button", { name: "Carry on", exact: true })).toBeVisible();
   });
 });

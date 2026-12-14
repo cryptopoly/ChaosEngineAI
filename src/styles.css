@@ -12345,25 +12345,34 @@ button.licence-chip:focus-visible {
   height: 100%;
   background: repeating-linear-gradient(135deg, var(--surface), var(--surface) 8px, var(--panel-alt) 8px, var(--panel-alt) 16px);
 }
+/* A clip's Play: its own round button in the middle, over the poster that opens the clip large (D0230). */
 .shot-card__play {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
   border: 0;
-  background: transparent;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-bg) 70%, transparent);
   color: var(--text);
-  opacity: 0;
   cursor: pointer;
-  transition: opacity 0.15s ease, background 0.15s ease;
+  transition: background 0.15s ease;
 }
-.shot-card__media:hover .shot-card__play,
+.shot-card__play:hover,
 .shot-card__play:focus-visible {
-  opacity: 1;
-  background: color-mix(in srgb, var(--app-bg) 45%, transparent);
+  background: color-mix(in srgb, var(--app-bg) 90%, transparent);
 }
-/* Opens the picture large (B1465): the whole still, or a corner button on a shot whose clip plays from the middle. */
+.shot-card__play:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Opens the picture or the clip's poster large (B1465): a click anywhere on it. */
 .shot-card__open {
   position: absolute;
   inset: 0;
@@ -12373,8 +12382,10 @@ button.licence-chip:focus-visible {
   color: var(--text);
   cursor: zoom-in;
 }
-.shot-card__open--corner {
-  inset: 6px 6px auto auto;
+.shot-card__open-mark {
+  position: absolute;
+  top: 6px;
+  right: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -12382,15 +12393,32 @@ button.licence-chip:focus-visible {
   height: 28px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--app-bg) 70%, transparent);
-  opacity: 0;
-}
-.shot-card__media:hover .shot-card__open--corner,
-.shot-card__open--corner:focus-visible {
-  opacity: 1;
 }
 .shot-card__open:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+.open-large {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+}
+.open-large:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.contact-sheet__cell {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+.contact-sheet .contact-sheet__go {
+  padding: 0 2px;
+  font-size: 0.75rem;
 }
 .cast-card__picture-open {
   display: block;

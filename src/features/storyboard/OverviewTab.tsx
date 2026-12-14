@@ -11,9 +11,10 @@ import type { LeadStatus } from "./lead/leadStatus";
 import type { UseLeadResult } from "./lead/useLead";
 import type { LeadReady } from "../../api/storyboardLead";
 import type { LeadPause } from "./lead/leadPause";
-import { clipCount, recentActivity, stillOnlyCount, type ActivityLine } from "./overviewLogic";
+import { OpenLarge } from "./OpenLarge";
+import { clipCount, recentActivity, sheetItems, stillOnlyCount, type ActivityLine } from "./overviewLogic";
 import { ProjectDefaultsPanel } from "./ProjectDefaultsPanel";
-import { ProjectImage } from "./ProjectMedia";
+import { ProjectImage, ProjectVideo } from "./ProjectMedia";
 import { RoughCutButton } from "./preview/RoughCutButton";
 import type { ProjectWorkspaceDeps } from "./ProjectShell";
 import type { ProjectTabId } from "./projectRoute";
@@ -61,6 +62,7 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
     if (line.state === "interrupted") return t("overview.activity.interrupted", { defaultValue: "Batch interrupted (the app closed) · {when}", when });
     return t("overview.activity.failed", { defaultValue: "Batch failed · {when}", when });
   };
+  const large = sheetItems(project, (n, title) => title || t("board.shot.untitled", { defaultValue: "Shot {n}", n }));
   const clips = clipCount(project);
   const stills = stillOnlyCount(project);
   const stale = staleCount(project);
@@ -99,23 +101,37 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
             <ul className="contact-sheet" style={{ ["--sheet-ratio" as string]: project.defaults.exportPreset.replace(":", " / ") }}>
               {shots.map((shot, index) => {
                 const thumb = thumbnailOf(shot);
+                const name = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: index + 1 });
+                const inside = (
+                  <>
+                    {thumb?.kind === "still" ? (
+                      <ProjectImage projectId={project.id} rel={thumb.path} version={shot.activeTake} className="contact-sheet__thumb" thumb={256} />
+                    ) : thumb ? (
+                      <ProjectVideo projectId={project.id} rel={thumb.path} version={shot.activeTake} className="contact-sheet__thumb" />
+                    ) : (
+                      <span className="contact-sheet__thumb contact-sheet__thumb--empty" aria-hidden="true" />
+                    )}
+                    <span className="contact-sheet__number">{index + 1}</span>
+                    {shot.status === "stale" ? (
+                      <span className="badge warning contact-sheet__badge">{t("overview.staleBadge", { defaultValue: "Stale" })}</span>
+                    ) : null}
+                  </>
+                );
+                const at = large.findIndex((item) => item.shotId === shot.id);
+                // The picture opens large, where a clip plays; going to the shot is the small action under it.
                 return (
-                  <li key={shot.id}>
-                    <button
-                      type="button"
-                      className={`contact-sheet__item contact-sheet__item--${shot.status}`}
-                      onClick={() => onOpenShot(shot.id)}
-                      title={shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: index + 1 })}
-                    >
-                      {thumb?.kind === "still" ? (
-                        <ProjectImage projectId={project.id} rel={thumb.path} version={shot.activeTake} className="contact-sheet__thumb" thumb={256} />
-                      ) : (
-                        <span className="contact-sheet__thumb contact-sheet__thumb--empty" aria-hidden="true" />
-                      )}
-                      <span className="contact-sheet__number">{index + 1}</span>
-                      {shot.status === "stale" ? (
-                        <span className="badge warning contact-sheet__badge">{t("overview.staleBadge", { defaultValue: "Stale" })}</span>
-                      ) : null}
+                  <li key={shot.id} className="contact-sheet__cell">
+                    {at >= 0 ? (
+                      <OpenLarge projectId={project.id} items={large} start={at} className={`contact-sheet__item contact-sheet__item--${shot.status}`}
+                        label={t("viewer.openShot", { defaultValue: "Open shot {n} large", n: index + 1 })}>
+                        {inside}
+                      </OpenLarge>
+                    ) : (
+                      <span className={`contact-sheet__item contact-sheet__item--${shot.status}`} title={name}>{inside}</span>
+                    )}
+                    <button type="button" className="lead-link contact-sheet__go" title={name} onClick={() => onOpenShot(shot.id)}
+                      aria-label={t("overview.goToShotLabel", { defaultValue: "Go to shot {n}", n: index + 1 })}>
+                      {t("overview.goToShot", { defaultValue: "Go to shot" })}
                     </button>
                   </li>
                 );

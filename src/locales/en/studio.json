@@ -2142,7 +2142,8 @@
         "noneTitle": "No chat model is loaded.",
         "pickLabel": "Chat model to load",
         "using": "Planning with {name}",
-        "vision": "· reads your pictures"
+        "vision": "· reads your pictures",
+        "leadHas": "The lead has the chat model. It is free again when the lead is done."
       },
       "motion": "Movement",
       "pictures": {
@@ -2691,7 +2692,8 @@
       "method": "How to scale up",
       "methodNeedsAddon": "The Upscale add-on is not installed, so the export will not start with this choice. Install it, or pick Standard stretch.",
       "methodOpenUpscale": "Open the Upscale tab",
-      "anyway": "Export anyway"
+      "anyway": "Export anyway",
+      "whyLead": "Export is off until the lead is done."
     },
     "importAudio": "Import audio",
     "importAudioPath": "Path of the audio file",
@@ -3050,7 +3052,9 @@
       "partly": "Batch finished, {failed} of {n} shots failed · {when}",
       "preview": "Preview rendered in this session",
       "title": "Recent activity"
-    }
+    },
+    "goToShotLabel": "Go to shot {n}",
+    "goToShot": "Go to shot"
   },
   "picker": {
     "adding": "Adding the picture…",
@@ -3748,6 +3752,13 @@
         "failed": "The chat model failed to answer. Everything made so far is saved.",
         "other": "The lead paused. Everything made so far is saved."
       }
+    },
+    "hold": {
+      "making": "The lead is making {what}.",
+      "rendering": "The lead has a render running.",
+      "waiting": "The lead is waiting for your OK on Overview.",
+      "working": "The lead is working.",
+      "note": "While the lead works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
     }
   }
 }

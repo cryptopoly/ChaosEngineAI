@@ -2142,7 +2142,8 @@
         "noneTitle": null,
         "pickLabel": null,
         "using": null,
-        "vision": null
+        "vision": null,
+        "leadHas": null
       },
       "motion": null,
       "pictures": {
@@ -2691,7 +2692,8 @@
       "method": null,
       "methodNeedsAddon": null,
       "methodOpenUpscale": null,
-      "anyway": null
+      "anyway": null,
+      "whyLead": null
     },
     "importAudio": "wab yIqem",
     "importAudioPath": "wab nav He",
@@ -3050,7 +3052,9 @@
       "partly": "rIn ghom Qu', {n}vo' {failed} 'ay' luj · {when}",
       "preview": "ja'chuqvamDaq legh nung chenmoHlu'ta'",
       "title": "qen Qu'"
-    }
+    },
+    "goToShotLabel": null,
+    "goToShot": null
   },
   "picker": {
     "adding": "mIllogh chellI'…",
@@ -3748,6 +3752,13 @@
         "failed": null,
         "other": null
       }
+    },
+    "hold": {
+      "making": null,
+      "rendering": null,
+      "waiting": null,
+      "working": null,
+      "note": null
     }
   }
 }

@@ -14,10 +14,12 @@ import { MAX_PICTURES, picturesFrom } from "./pickerLogic";
 import { LENGTH_CHOICES, SHOT_COUNT_CHOICES, lengthLabel, planOf, projectPalette, styleWithRoom, stylesOf } from "./planLogic";
 import { PlanSuggestion } from "./PlanSuggestion";
 import { songLength } from "./song/songLogic";
+import { OpenLarge } from "./OpenLarge";
 import { ProjectImage } from "./ProjectMedia";
 import { ReferenceImagePicker } from "./ReferenceImagePicker";
 import type { UseStoryboardResult } from "./useStoryboard";
 import { useUnsavedText } from "./useUnsavedText";
+import { useLeadHold } from "./lead/LeadHold";
 
 export interface PlanBriefProps {
   story: UseStoryboardResult;
@@ -51,7 +53,14 @@ export function PlanBrief({ story, project, imageGallery, canPropose, proposing,
 
   const styles = stylesOf(project);
   const pictures = styles.flatMap((ref) => ref.images.map((image, index) => ({ ref, image, index })));
+  const largePictures = pictures.map(({ ref, image, index }) => ({
+    rel: image.path,
+    version: image.hash,
+    kind: "still" as const,
+    label: t("board.style.pictureAlt", { defaultValue: "{name}, picture {n}", name: ref.name || t("board.style.defaultName", { defaultValue: "Look" }), n: index + 1 }),
+  }));
   const palette = projectPalette(project);
+  const hold = useLeadHold();
 
   const unsaved = useUnsavedText("plan:brief", {
     text: brief,
@@ -210,16 +219,19 @@ export function PlanBrief({ story, project, imageGallery, canPropose, proposing,
           </span>
         </div>
         <ul className="plan-pictures__grid">
-          {pictures.map(({ ref, image, index }) => (
+          {pictures.map(({ ref, image, index }, at) => (
             <li key={`${ref.id}-${image.path}`}>
-              <ProjectImage
-                projectId={project.id}
-                rel={image.path}
-                version={image.hash}
-                thumb={256}
-                className="plan-pictures__thumb"
-                alt={t("board.style.pictureAlt", { defaultValue: "{name}, picture {n}", name: ref.name || t("board.style.defaultName", { defaultValue: "Look" }), n: index + 1 })}
-              />
+              <OpenLarge projectId={project.id} items={largePictures} start={at}
+                label={t("viewer.openPicture", { defaultValue: "Open picture {n} large", n: at + 1 })}>
+                <ProjectImage
+                  projectId={project.id}
+                  rel={image.path}
+                  version={image.hash}
+                  thumb={256}
+                  className="plan-pictures__thumb"
+                  alt={t("board.style.pictureAlt", { defaultValue: "{name}, picture {n}", name: ref.name || t("board.style.defaultName", { defaultValue: "Look" }), n: index + 1 })}
+                />
+              </OpenLarge>
             </li>
           ))}
           {styles.length < 20 || styleWithRoom(project) ? (
@@ -246,7 +258,8 @@ export function PlanBrief({ story, project, imageGallery, canPropose, proposing,
         <button
           type="button"
           className={hasProposal ? "secondary-button" : "primary-button"}
-          disabled={!canPropose || proposing || !trimmed}
+          disabled={!canPropose || proposing || !trimmed || hold !== null}
+          title={hold ?? undefined}
           aria-describedby="plan-propose-hint"
           onClick={() => {
             saveBrief();

@@ -21,7 +21,8 @@ import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
 import { AskLeadCard } from "./lead/AskLeadCard";
 import { isByHand, markByHand, stageButtonHidden } from "./lead/byHand";
-import { leadStarted } from "./lead/leadGate";
+import { leadHold, leadStarted } from "./lead/leadGate";
+import { holdReason, LeadHoldNote, LeadHoldProvider } from "./lead/LeadHold";
 import { leadPause } from "./lead/leadPause";
 import { useLeadReady } from "./lead/useLeadReady";
 import { LeadStatusLine } from "./lead/LeadStatusLine";
@@ -89,11 +90,11 @@ export function leaveMissingProject(state: ShellState, everLoaded: boolean): boo
 
 export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, onBack, onTab }: ProjectShellProps) {
   const { t } = useTranslation("studio");
-  const story = useStoryboard(backendOnline, projectId);
-  const { project, timeline } = story;
+  const rawStory = useStoryboard(backendOnline, projectId);
+  const { project, timeline } = rawStory;
   const tab = shownTab(project, routeTab);
   const editorProject = Boolean(project?.editor);
-  const guide = useGuide(project, backendOnline, story.guide);
+  const guide = useGuide(project, backendOnline, rawStory.guide);
   const musicVideo = isMusicVideo(projectId);
   const [focusShotId, setFocusShotId] = useState<string | null>(null);
   // The stage picked on the navigation row: its sentence and button show while its tab is open.
@@ -101,10 +102,15 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   // Bumped by Project settings' "Change models and voice": Overview opens Project defaults and focuses it.
   const [settingsRequest, setSettingsRequest] = useState(0);
   // One render tracker for the Mixer and Export tabs: the last export, a running render and its clock survive tab switches.
-  const render = useStoryboardRender(projectId, backendOnline, () => void story.reload());
+  const rawRender = useStoryboardRender(projectId, backendOnline, () => void rawStory.reload());
   // The project lead (D0230): followed here, so its status line and Stop are on every tab.
-  const lead = useLead(projectId, backendOnline && !story.notFound, () => void story.reload());
+  const lead = useLead(projectId, backendOnline && !rawStory.notFound, () => void rawStory.reload());
   const leadState = leadStatus(lead.lead, (project?.shots.length ?? 0) > 0);
+  // While the lead works or renders, nothing else heavy starts in this project (D0230): the buttons read the reason
+  // and turn themselves off, and a start that slips through does nothing.
+  const holdText = holdReason(t, leadHold(leadState));
+  const story = holdText ? { ...rawStory, startBatch: async () => false, resumeBatch: async () => false } : rawStory;
+  const render = holdText ? { ...rawRender, start: async () => false } : rawRender;
   // The owner chose to make this film by hand: the stage line's own button shows on Overview again.
   const [byHand, setByHand] = useState(() => isByHand(projectId));
   const workByHand = () => {
@@ -231,6 +237,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
 
   return (
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
+      <LeadHoldProvider value={holdText}>
       <div className="content-grid storyboard-page">
         <section className="panel span-2 project-shell">
           <ProjectShellHeader
@@ -279,10 +286,12 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             }
           />
           <div className="project-shell__panel" role="tabpanel" id={`project-panel-${tab}`} aria-labelledby={selected ? navItemId(selected) : undefined}>
+            {tab === "overview" || !project ? null : <LeadHoldNote />}
             {body}
           </div>
         </section>
       </div>
+      </LeadHoldProvider>
     </UnsavedTextContext.Provider>
   );
 }

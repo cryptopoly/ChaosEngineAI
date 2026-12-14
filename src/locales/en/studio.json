@@ -3653,6 +3653,7 @@
     }
   },
   "lead": {
+    "backToFilm": "Back to {film}",
     "card": {
       "idle": "The lead is idle.",
       "open": "Open the conversation",
@@ -3697,6 +3698,7 @@
       "keepsManual": "It asks you first, as before. Change is at the top."
     },
     "ready": {
+      "contextShort": "This chat model can keep only a short conversation in mind. A long film may need the lead to start afresh part way.",
       "lead": {
         "ok": "Project lead: {model}. It can use tools.",
         "anyway": "Project lead: {model}. It is not known to use tools, so it may not get far.",

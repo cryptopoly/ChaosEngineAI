@@ -167,6 +167,36 @@ for (const size of SIZES) {
       await shoot(page, `${size.name}-setup-nothing-installed`);
     });
 
+    test("no chat model: the lead line names the one to get, Get opens Chat Models on it, and the page leads back to the film", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Lead Pick ${size.name}` });
+      await mockReady(page, project.id, {
+        ...READY_OK,
+        leadRecommended: {
+          job: "film-lead", pick: "best", id: "ggml-org/Qwen4-35B-A3B-GGUF", name: "Qwen4 35B A3B", thin: false, tight: false,
+          reason: "It led a whole test film by itself here, from the brief to the finished film.",
+          installed: false, sizeGb: 32.9, gated: false, seconds: null, licence: null,
+        },
+      });
+      await openProject(page, project.name, "Overview");
+      const lead = panel(page).locator('[data-row="lead"]');
+      await expect(lead).toContainText("Recommended: Qwen4 35B A3B. It led a whole test film by itself here");
+      await expect(lead.getByRole("button")).toHaveCount(1);
+      // One thing at a time: how the lead works is not asked while a line keeps Start off.
+      await expect(panel(page)).not.toContainText("How should the lead work?");
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await lead.scrollIntoViewIfNeeded();
+      await shoot(page, `${size.name}-setup-lead-pick`);
+      await lead.getByRole("button", { name: "Get Qwen4 35B A3B (32.9 GB)" }).click();
+      const back = page.getByRole("button", { name: `Back to ${project.name}` });
+      await expect(back).toBeVisible();
+      await expect(page.getByRole("searchbox").or(page.getByPlaceholder(/Search/)).first()).toHaveValue("Qwen4 35B A3B");
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await shoot(page, `${size.name}-chat-models-from-film`);
+      await back.click();
+      await expect(panel(page)).toContainText("Before we start");
+      await expect(page.getByRole("button", { name: `Back to ${project.name}` })).toHaveCount(0);
+    });
+
     test("setup with warnings, then all clear", async ({ page, request }) => {
       const project = await seedProject(request, { name: `Lead Ready ${size.name}` });
       await mockReady(page, project.id, READY_WARN);

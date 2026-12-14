@@ -337,17 +337,25 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
     # (14 December 2026, brief to finished render, no help). Below it, the order of the tool-call scorecard
     # (scripts/tool-call-scorecard.py, runs of November 2026: right values in 50 of 60, 29 of 36, 21 of 36, 16 of 36
     # and 14 of 36 replies): single tool calls, not a film, so thin. Only rows the catalogue marks as using tools.
+    # ``rankFirst``: a tight fit of a better rank beats a roomy fit of a lower one, since nothing renders beside it.
     "film-lead": {
         "kind": "text",
         "standIn": False,
+        "rankFirst": True,
         "ranks": [
             {
-                "models": ["ggml-org/Qwen4-35B-A3B-GGUF", "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
-                           "Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed", "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed",
-                           "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed-FP16"],
+                "models": ["ggml-org/Qwen4-35B-A3B-GGUF"],
                 "reason": "It led a whole test film by itself here, from the brief to the finished film.",
                 "source": "our own test film, 14 December 2026 (hub: progress/studio-projects-ux-review-2.md)",
                 "checked": _CHECKED,
+            },
+            {
+                "models": ["Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed", "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed",
+                           "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed-FP16", "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"],
+                "reason": "A smaller build of the model that led a whole test film by itself here. This build was not the one tried.",
+                "source": "our own test film, 14 December 2026, with another build of the same model",
+                "checked": _CHECKED,
+                "thin": True,
             },
             {
                 "models": ["lmstudio-community/Qwen3.8-27B-GGUF", "mlx-community/Qwen3.8-27B-4bit",

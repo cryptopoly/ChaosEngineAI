@@ -12,6 +12,8 @@ export interface ChatModelChoice {
   key: string;
   label: string;
   detail?: string;
+  /** The Hugging Face repository the model came from, when known: how a catalogue pick finds its installed copy. */
+  repo?: string | null;
 }
 
 export interface PlanModelBarProps {

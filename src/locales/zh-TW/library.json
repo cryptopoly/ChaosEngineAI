@@ -721,6 +721,7 @@
       "newThread": "在新執行緒中對話",
       "useInThisChat": "在此對話中使用",
       "bestFitTitle": "本機在此系列中的首選：能舒適容納的最新版本；若同時發佈了多個尺寸，則選能容納的最大尺寸。",
+      "filmLead": null,
       "closestMatch": "最接近的目錄項目:{name}",
       "sourceDownload": "下載",
       "sizeTitle": "磁碟佔用 {onDisk}；目錄標示為 {catalog}",

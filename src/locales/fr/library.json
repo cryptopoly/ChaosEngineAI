@@ -721,6 +721,7 @@
       "newThread": "Discuter dans un nouveau fil",
       "useInThisChat": "Utiliser dans cette discussion",
       "bestFitTitle": "Le meilleur choix de cette famille pour cette machine : la version la plus récente qui tient confortablement ; parmi les tailles publiées en même temps, la plus grande qui tient.",
+      "filmLead": null,
       "closestMatch": "Entrée de catalogue la plus proche : {name}",
       "sourceDownload": "Téléchargement",
       "sizeTitle": "{onDisk} sur le disque ; le catalogue indique {catalog}",

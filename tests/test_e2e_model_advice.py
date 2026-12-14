@@ -39,6 +39,10 @@ def catalogues():
             {"key": "custom", "fit": {"status": "fits"}, "advice": [{**pick("speech"), "thin": True}]},
             {"key": "turbo", "fit": {"status": "fits"}},
         ]},
+        "/api/models/search?q=": {"results": [{"variants": [
+            {"id": "q4", "capabilities": ["tool-use"], "fit": {"status": "fits"}, "advice": [pick("film-lead")]},
+            {"id": "small", "capabilities": [], "fit": {"status": "fits"}},
+        ]}]},
         "/api/storyboard/still-models?cast=true": {"fast": "klein", "quality": "klein", "models": [
             {"id": "iris", "pictureInput": NONE}, {"id": "klein", "pictureInput": LOOK}]},
     }
@@ -115,6 +119,17 @@ class ModelAdviceCheckTests(unittest.TestCase):
         status, reason, _ = self.run_check(change)
         self.assertEqual(status, "fail")
         self.assertIn("as if a ranking covered it", reason)
+
+    def test_the_film_lead_pick_must_use_tools_and_fit(self):
+        def no_tools(payloads):
+            payloads["/api/models/search?q="]["results"][0]["variants"][0]["capabilities"] = []
+
+        def too_big(payloads):
+            payloads["/api/models/search?q="]["results"][0]["variants"][0]["fit"] = {"status": "wont-fit"}
+
+        self.assertIn("not marked as using tools", self.run_check(no_tools)[1])
+        self.assertIn("does not fit this computer", self.run_check(too_big)[1])
+        self.assertEqual(self.run_check()[2]["picks"]["film-lead/best"], "q4")
 
     def test_a_catalogue_that_does_not_answer(self):
         status, reason, _ = self.run_check(lambda p: p.pop("/api/video/catalog"))

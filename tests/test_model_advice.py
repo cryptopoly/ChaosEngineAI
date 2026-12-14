@@ -287,9 +287,16 @@ class FilmLeadTests(unittest.TestCase):
         for system in ({"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 64},
                        {"platform": "Linux", "arch": "x86_64", "totalMemoryGb": 64, "gpuVramTotalGb": 24}):
             (variant, pick), = self.picks(system)
-            self.assertIn("Qwen4-35B-A3B", variant["id"])
-            self.assertEqual((pick["pick"], pick["thin"], variant["fit"]["status"]), ("best", False, "fits"))
+            # The build that led the film, though it is only a tight fit: nothing renders beside the lead.
+            self.assertEqual(variant["id"], "ggml-org/Qwen4-35B-A3B-GGUF")
+            self.assertEqual((pick["pick"], pick["thin"], variant["fit"]["status"]), ("best", False, "tight"))
             self.assertGreater(pick["sizeGb"], 0)
+
+    def test_a_48_gb_mac_gets_a_smaller_build_of_it_marked_thin(self):
+        (variant, pick), = self.picks({"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 48})
+        self.assertIn("Qwen4-35B-A3B-MTPLX", variant["id"])
+        self.assertTrue(pick["thin"])
+        self.assertIn("not the one tried", pick["reason"])
 
     def test_a_small_computer_gets_a_smaller_model_marked_thin(self):
         (variant, pick), = self.picks({"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 16})

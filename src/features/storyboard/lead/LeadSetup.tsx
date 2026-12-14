@@ -31,7 +31,7 @@ export interface LeadSetupProps {
   onHours: (hours: number) => void;
   onStart: () => void;
   onByHand: () => void;
-  onOpenAppTab?: (tab: ProjectAppTab) => void;
+  onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
   onUseSize: (resolution: string) => void;
   onUseImageModel: (id: string) => void;
   onUseVideoModel: (id: string) => void;
@@ -70,11 +70,17 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
   const size = sizeName(project.defaults.resolution);
   const preferred = chat.chatModels?.find((m) => m.key === chat.preferredChatModel) ?? chat.chatModels?.[0];
 
-  async function load() {
-    if (!preferred || !chat.onLoadChatModel) return;
+  // The chat model recommended to lead a film, and its installed copy when there is one.
+  const leadPick = ready?.leadRecommended ?? null;
+  const leadCopy = leadPick?.installed
+    ? chat.chatModels?.find((m) => m.repo && (m.repo === leadPick.id || leadPick.id.startsWith(`${m.repo}-`) || leadPick.id.startsWith(`${m.repo}~`)))
+    : undefined;
+
+  async function load(key = preferred?.key) {
+    if (!key || !chat.onLoadChatModel) return;
     setLoading(true);
     try {
-      await chat.onLoadChatModel(preferred.key);
+      await chat.onLoadChatModel(key);
     } finally {
       setLoading(false);
     }
@@ -94,7 +100,7 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
       case "lead:none-installed":
         return t("lead.ready.lead.none", { defaultValue: "No chat model is installed. The lead is a chat model that works on this computer." });
       case "context:small":
-        return t("lead.ready.context", { defaultValue: "The lead's memory for the conversation is small ({tokens} tokens). A long film may need a fresh thread part way.", tokens: chat.loadedContextTokens });
+        return t("lead.ready.contextShort", { defaultValue: "This chat model can keep only a short conversation in mind. A long film may need the lead to start afresh part way." });
       case "pictures:keeps-look":
         return t("lead.ready.pictures.keeps", { defaultValue: "Pictures: {model}. It keeps a character's look from a cast picture.", model });
       case "pictures:words-only":
@@ -129,6 +135,7 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
   /** The model to offer on a line: the catalogue's pick for its job, when the line's own model falls short of
    * it (no model, a pictures model that cannot keep a look, a clips model that works from words only). */
   function offered(row: ReadyRow) {
+    if (row.id === "lead") return row.code === "none-installed" || row.code === "no-tools" ? leadPick : null;
     const pick = row.line?.recommended;
     if (!pick || pick.id === row.line?.modelId) return null;
     const short = row.code === "missing" || row.code === "not-installed"
@@ -179,6 +186,30 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
     const open = (tab: ProjectAppTab, label: string) => onOpenAppTab ? (
       <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab)}>{label}</button>
     ) : null;
+    const anyway = row.id === "lead" && row.code === "no-tools" ? (
+      <button type="button" className="lead-link" onClick={() => setToolsAnyway(true)}>
+        {t("lead.ready.fix.anyway", { defaultValue: "Try it anyway" })}
+      </button>
+    ) : null;
+    if (row.id === "lead" && leadPick && (row.code === "none-installed" || row.code === "no-tools")) {
+      // One button for the recommended lead: load it when it is here, else open Chat Models on its row.
+      const main = leadCopy && chat.onLoadChatModel ? (
+        <button type="button" className="secondary-button" disabled={loading} onClick={() => void load(leadCopy.key)}>
+          {loading
+            ? t("lead.ready.fix.loading", { defaultValue: "Loading…" })
+            : t("lead.ready.fix.load", { defaultValue: "Load {model}", model: leadPick.name })}
+        </button>
+      ) : onOpenAppTab ? (
+        <button type="button" className="secondary-button" onClick={() => onOpenAppTab("chat-models", leadPick.name)}>
+          {leadPick.installed
+            ? t("lead.ready.fix.chatModels", { defaultValue: "Open Chat Models" })
+            : leadPick.sizeGb
+              ? t("advice.getSized", { model: leadPick.name, size: formatGb(tf, leadPick.sizeGb), defaultValue: "Get {model} ({size})" })
+              : t("advice.get", { model: leadPick.name, defaultValue: "Get {model}" })}
+        </button>
+      ) : null;
+      return <>{main}{anyway}</>;
+    }
     const offering = offer(row);
     if (offering) return offering;
     if (row.id === "lead" && row.code === "not-loaded" && preferred && chat.onLoadChatModel) {
@@ -191,13 +222,7 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
       );
     }
     if (row.id === "lead" && row.code === "none-installed") return open("chat-models", t("lead.ready.fix.chatModels", { defaultValue: "Open Chat Models" }));
-    if (row.id === "lead" && row.code === "no-tools") {
-      return (
-        <button type="button" className="secondary-button" onClick={() => setToolsAnyway(true)}>
-          {t("lead.ready.fix.anyway", { defaultValue: "Try it anyway" })}
-        </button>
-      );
-    }
+    if (anyway) return anyway;
     if (row.id === "pictures" && row.level === "stop") return open("image-models", t("lead.ready.fix.imageModels", { defaultValue: "Open Image Models" }));
     if (row.id === "clips" && row.code === "wontfit" && !keepSize) {
       return (
@@ -256,7 +281,10 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
           ))}
         </ul>
       </section>
-      <LeadWorkChoice value={work} hours={hours} suggested={ready?.stepsAside === true} busy={busy} onChange={onWork} onHours={onHours} />
+      {/* One thing at a time: how the lead works is asked once nothing above keeps Start off. */}
+      {startable ? (
+        <LeadWorkChoice value={work} hours={hours} suggested={ready?.stepsAside === true} busy={busy} onChange={onWork} onHours={onHours} />
+      ) : null}
       <div className="lead-setup__actions">
         <button type="button" className="primary-button" disabled={!startable || work === null || busy} onClick={onStart}
           aria-describedby={startable && work !== null ? undefined : "lead-start-why"}>

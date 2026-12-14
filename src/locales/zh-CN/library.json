@@ -721,6 +721,7 @@
       "newThread": "在新线程中对话",
       "useInThisChat": "在此对话中使用",
       "bestFitTitle": "本机在此系列中的首选：能舒适放入的最新版本；若同时发布了多个尺寸，则选能放入的最大尺寸。",
+      "filmLead": null,
       "closestMatch": "最接近的目录条目:{name}",
       "sourceDownload": "下载",
       "sizeTitle": "磁盘占用 {onDisk}；目录标注为 {catalog}",

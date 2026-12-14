@@ -721,6 +721,7 @@
       "newThread": "새 스레드에서 채팅",
       "useInThisChat": "이 채팅에서 사용",
       "bestFitTitle": "이 컴퓨터에 가장 알맞은 이 계열의 모델: 여유롭게 적합한 최신 릴리스입니다. 함께 출시된 크기 중에서는 적합한 가장 큰 것을 고릅니다.",
+      "filmLead": null,
       "closestMatch": "가장 가까운 카탈로그 항목: {name}",
       "sourceDownload": "다운로드",
       "sizeTitle": "디스크 {onDisk}, 카탈로그 표기 {catalog}",

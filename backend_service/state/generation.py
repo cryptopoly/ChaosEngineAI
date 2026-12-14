@@ -224,12 +224,12 @@ def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any
         desired_speculative_decoding = (
             request.speculativeDecoding if request.speculativeDecoding is not None
             else session.get("speculativeDecoding") if session.get("speculativeDecoding") is not None
-            else launch_preferences["speculativeDecoding"]
+            else launch_preferences.get("speculativeDecoding", False)
         )
         desired_tree_budget = (
             request.treeBudget if request.treeBudget is not None
             else session.get("treeBudget") if session.get("treeBudget") is not None
-            else launch_preferences["treeBudget"]
+            else launch_preferences.get("treeBudget", 0)
         )
         requested_runtime = state._requested_runtime_metrics_fields(
             cache_strategy=str(desired_cache_strategy),
@@ -568,12 +568,12 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
         desired_speculative_decoding = (
             request.speculativeDecoding if request.speculativeDecoding is not None
             else session.get("speculativeDecoding") if session.get("speculativeDecoding") is not None
-            else launch_preferences["speculativeDecoding"]
+            else launch_preferences.get("speculativeDecoding", False)
         )
         desired_tree_budget = (
             request.treeBudget if request.treeBudget is not None
             else session.get("treeBudget") if session.get("treeBudget") is not None
-            else launch_preferences["treeBudget"]
+            else launch_preferences.get("treeBudget", 0)
         )
         requested_runtime = state._requested_runtime_metrics_fields(
             cache_strategy=str(desired_cache_strategy),

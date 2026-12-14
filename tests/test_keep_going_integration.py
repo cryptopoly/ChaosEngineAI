@@ -390,6 +390,15 @@ class ScriptedRunTests(Harness):
                 self.assertEqual(messages[index + 1]["role"], "assistant", [m["role"] for m in messages])
         self.assertEqual(messages[-1]["role"], "assistant")
 
+    def test_a_plain_message_on_a_thread_with_no_settings_yet_is_answered(self):
+        # A lead's thread starts without the chat settings a turn stores in it. The launch preferences have no
+        # speculative decoding or tree budget either, so reading them there was a KeyError (a 500).
+        from backend_service.lead import service
+
+        service.ensure(self.state, self.film)
+        reply = self.client.post("/api/chat/generate", json={"sessionId": self.sid, "prompt": "Hello"})
+        self.assertEqual(reply.status_code, 200, reply.text)
+
     def test_a_non_streaming_message_stops_a_run(self):
         # FU-194: the non-streaming route stops an active run like the streaming one does.
         self.use(slow)

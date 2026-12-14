@@ -3507,7 +3507,7 @@
     },
     "label": "Phasen des Films",
     "byHand": {
-      "addShot": null
+      "addShot": "Füge deinen ersten Shot hinzu."
     }
   },
   "exportCheck": {
@@ -3779,8 +3779,8 @@
       "export": "Export",
       "carrying": "Macht von selbst weiter · noch {hours} h {minutes} min.",
       "stop": "Stoppen",
-      "writing": null,
-      "shots": null
+      "writing": "Schreibt die Shots…",
+      "shots": "Hat eine Shotliste, die du prüfen kannst."
     },
     "name": "Leitung",
     "pause": {

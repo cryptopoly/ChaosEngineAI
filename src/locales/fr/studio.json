@@ -3507,7 +3507,7 @@
     },
     "label": "Étapes du film",
     "byHand": {
-      "addShot": null
+      "addShot": "Ajoutez votre premier plan."
     }
   },
   "exportCheck": {
@@ -3779,8 +3779,8 @@
       "export": "Export",
       "carrying": "Continue seul · {hours} h {minutes} min restantes.",
       "stop": "Arrêter",
-      "writing": null,
-      "shots": null
+      "writing": "Écriture des plans…",
+      "shots": "A une liste de plans à vous faire vérifier."
     },
     "name": "Chef",
     "pause": {

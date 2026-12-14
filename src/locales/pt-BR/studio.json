@@ -3507,7 +3507,7 @@
     },
     "label": "Etapas do filme",
     "byHand": {
-      "addShot": null
+      "addShot": "Adicione seu primeiro plano."
     }
   },
   "exportCheck": {
@@ -3779,8 +3779,8 @@
       "export": "Exportar",
       "carrying": "Continua sozinho · faltam {hours} h {minutes} min.",
       "stop": "Parar",
-      "writing": null,
-      "shots": null
+      "writing": "Escrevendo os planos…",
+      "shots": "Tem uma lista de planos para você conferir."
     },
     "name": "Líder",
     "pause": {

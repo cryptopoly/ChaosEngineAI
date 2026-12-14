@@ -3507,7 +3507,7 @@
     },
     "label": "映画のステージ",
     "byHand": {
-      "addShot": null
+      "addShot": "最初のショットを追加してください。"
     }
   },
   "exportCheck": {
@@ -3779,8 +3779,8 @@
       "export": "書き出し",
       "carrying": "自動で続行中 · 残り {hours} 時間 {minutes} 分。",
       "stop": "停止",
-      "writing": null,
-      "shots": null
+      "writing": "ショットを書いています…",
+      "shots": "確認してほしいショットリストがあります。"
     },
     "name": "リード",
     "pause": {

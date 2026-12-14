@@ -3507,7 +3507,7 @@
     },
     "label": "影片的各個階段",
     "byHand": {
-      "addShot": null
+      "addShot": "加入您的第一個鏡頭。"
     }
   },
   "exportCheck": {
@@ -3779,8 +3779,8 @@
       "export": "匯出",
       "carrying": "自行繼續 · 還剩 {hours} 小時 {minutes} 分鐘。",
       "stop": "停止",
-      "writing": null,
-      "shots": null
+      "writing": "正在編寫鏡頭…",
+      "shots": "有一份鏡頭清單等您檢查。"
     },
     "name": "負責人",
     "pause": {

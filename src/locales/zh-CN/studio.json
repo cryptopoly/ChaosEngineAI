@@ -3507,7 +3507,7 @@
     },
     "label": "影片的各个阶段",
     "byHand": {
-      "addShot": null
+      "addShot": "添加你的第一个镜头。"
     }
   },
   "exportCheck": {
@@ -3779,8 +3779,8 @@
       "export": "导出",
       "carrying": "自行继续 · 还剩 {hours} 小时 {minutes} 分钟。",
       "stop": "停止",
-      "writing": null,
-      "shots": null
+      "writing": "正在编写镜头…",
+      "shots": "有一份镜头列表等你检查。"
     },
     "name": "负责人",
     "pause": {

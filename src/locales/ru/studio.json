@@ -3507,7 +3507,7 @@
     },
     "label": "Этапы фильма",
     "byHand": {
-      "addShot": null
+      "addShot": "Добавьте первый шот."
     }
   },
   "exportCheck": {
@@ -3779,8 +3779,8 @@
       "export": "Экспорт",
       "carrying": "Продолжает сам · осталось {hours} ч {minutes} мин.",
       "stop": "Стоп",
-      "writing": null,
-      "shots": null
+      "writing": "Пишет шоты…",
+      "shots": "Подготовил список шотов для проверки."
     },
     "name": "Руководитель",
     "pause": {

@@ -15,13 +15,19 @@ from types import SimpleNamespace
 from unittest import mock
 
 from backend_service import keep_going
+from backend_service.helpers import chat_room
 from backend_service.keep_going import adapters as kg_adapters
 from backend_service.keep_going.project_state import FilmState
 from backend_service.state import ChaosEngineState
+from backend_service.storyboard.models import BatchRecord, BatchResult
+from backend_service.storyboard.ops import run_op
+from backend_service.storyboard.store import default_store
 from backend_service.tools import studio_gate
 from tests.lead_helpers import installed_models, lead_sid, make_project
 from tests.test_backend_service import fake_library, fake_system_snapshot, make_test_client
+from tests.storyboard_fixtures import FakeGenerators
 from tests.test_chat_studio_tools import ScriptedRuntime, call, result
+from tests.test_storyboard_routes import fake_wiring
 
 
 class StubModel(ScriptedRuntime):
@@ -120,8 +126,6 @@ class Harness(unittest.TestCase):
         return next(s for s in self.state.chat_sessions if s["id"] == self.sid)["messages"]
 
     def project(self):
-        from backend_service.storyboard.store import default_store
-
         return default_store().load(self.pid)
 
 
@@ -389,14 +393,7 @@ class ScriptedRunTests(Harness):
         load.assert_not_called()
 
     def test_restart_shows_carry_on_and_never_restarts_by_itself(self):
-        started = {"n": 0}
-
-        def script(model, history):
-            started["n"] += 1
-            time.sleep(0.2)
-            return result("ok")
-
-        self.use(script)
+        self.use(slow)
         self.start()
         # A second app on the same data folder (the restart): the run comes back stopped, to be carried on.
         state2 = self.make_state()
@@ -404,12 +401,11 @@ class ScriptedRunTests(Harness):
         run = client2.get(f"/api/chat/keepgoing/{self.sid}").json()["run"]
         self.assertEqual((run["state"], run["stopCode"], run["resumable"], run["grant"]), ("stopped", "app_restart", True, None))
         self.assertEqual(client2.get("/api/storyboard/lead-status").json()["projects"], {self.pid: "paused"})
-        before = started["n"]
-        time.sleep(0.3)
-        state2.runtime = StubModel(script)
+        state2.runtime = StubModel(slow)
         client2.post("/api/models/load", json={"modelRef": "google/gemma-4-E4B-it", "modelName": "Gemma",
                                                "source": "catalog", "backend": "mock"})
-        self.assertLessEqual(started["n"], before + 1)  # only the first app's turn in flight; nothing new by itself
+        time.sleep(0.3)
+        self.assertEqual(state2.runtime.steps, 0)  # nothing by itself
         resumed = client2.post(f"{self.lead}/start", json={"grant": "auto", "hours": 1}).json()["run"]
         self.assertIn(resumed["state"], ("running", "waiting", "stopped"))
         deadline = time.monotonic() + 10
@@ -424,12 +420,297 @@ class ScriptedRunTests(Harness):
         keep_going.for_state(state2).stop(self.sid)
 
 
+class PausedBatchTests(Harness):
+    """The app closed in the middle of a batch: the run's next step is to resume it, and the lead can."""
+
+    def setUp(self):
+        super().setUp()
+        (self.root / "src").mkdir()
+        wiring = mock.patch("backend_service.storyboard.generators.studio_generators",
+                            fake_wiring(FakeGenerators(self.root / "src")))
+        wiring.start()
+        self.addCleanup(wiring.stop)
+        store = default_store()
+        project = run_op(store, self.pid, self.film.revision, "add_shot",
+                         {"title": "One", "stillPrompt": "a loaf", "seconds": 3})
+        steps = [BatchResult(shotId=project.shots[0].id, kind=kind) for kind in ("still", "clip")]
+
+        def paused(p, folder):
+            p.batches = [BatchRecord(id="b1", what="both", state="paused", pauseReason="restart", createdAt=1, results=steps)]
+
+        store.mutate(self.pid, project.revision, paused, "x", reversible=False)
+
+    def test_a_run_resumes_the_batch_by_following_its_next_step(self):
+        answers = []
+
+        def script(model, history):
+            """Does what the app's message says, word for word, then waits for the job it gets."""
+            answer = last_tool(history)
+            if answer is None:
+                step = re.search(r"storyboard_batch action resume, project_id (\S+), batch_id (\S+), revision (\d+)",
+                                 model.prompts[-1])
+                if step is None:
+                    return result("Nothing to resume.")
+                return result("", [call("storyboard_batch", {"action": "resume", "project_id": step[1],
+                                                             "batch_id": step[2], "revision": int(step[3])}, "r1")])
+            answers.append(answer)
+            job = re.search(r'"jobId":"([^"]+)"', answer)
+            if job and len(answers) == 1:
+                return result("", [call("wait_for_job", {"job_id": job[1]}, "w1")])
+            return result("The shot is made.")
+
+        self.use(script)
+        self.start(grant="auto", hours=1)
+        run = self.wait_stopped()
+        self.assertNotIn("Error", answers[0] if answers else "Error: never resumed")
+        project = self.project()
+        self.assertEqual((project.batches[-1].state, project.batches[-1].resumes), ("done", 1))
+        self.assertTrue(project.shots[0].active().clip)
+        self.assertNotEqual(run["stopCode"], "repeated_error")
+
+    def test_the_plan_card_says_what_a_resume_makes(self):
+        item = studio_gate.plan_item(call("storyboard_batch", {"action": "resume", "project_id": self.pid,
+                                                               "batch_id": "b1", "revision": 3}, "r1"), self.state)
+        self.assertEqual((item["kind"], item["tool"], item["shots"]), ("storyboard", "storyboard_batch", 1))
+        self.assertEqual([row["title"] for row in item["estimate"]["shots"]], ["One"])
+
+
+class DeletedProjectTests(Harness):
+    """However a project is deleted, its lead's run and threads go with it and stay gone."""
+
+    def by_route(self):
+        return self.client.delete(f"/api/storyboard/projects/{self.pid}", params={"revision": self.project().revision})
+
+    def by_cleanup(self):
+        return self.client.post("/api/cleanup/delete", json={"projects": [self.pid]})
+
+    def by_bridge(self):
+        from backend_service.mcp_bridge.storyboard_tools import storyboard_project
+        from backend_service.mcp_bridge.tools import make_context
+
+        storyboard_project(make_context(self.app_request()),
+                           {"action": "delete", "project_id": self.pid, "revision": self.project().revision})
+
+    def gone(self):
+        return keep_going.for_state(self.state).get(self.sid) is None and not [
+            s for s in self.state.chat_sessions if self.pid in s["id"]]
+
+    def test_every_way_to_delete_it(self):
+        for delete in (self.by_route, self.by_cleanup, self.by_bridge):
+            with self.subTest(delete=delete.__name__):
+                self.film = make_project("Bakery ad")
+                self.pid, self.sid = self.film.id, lead_sid(self.film)
+                self.lead = f"/api/storyboard/projects/{self.pid}/lead"
+                self.use(slow)
+                self.start()
+                self.client.post(f"{self.lead}/stop")
+                self.wait_stopped()
+                self.assertFalse(self.gone())
+                delete()
+                self.assertTrue(self.gone())
+
+    def test_a_turn_that_ends_after_the_delete_does_not_bring_the_thread_back(self):
+        hold = threading.Event()
+        self.use(lambda model, history: hold.wait(5) and result("ok"))
+        self.start()
+        self.assertEqual(self.by_route().status_code, 200)
+        self.assertTrue(studio_gate.turn_running(self.sid))
+        hold.set()
+        deadline = time.monotonic() + 5
+        while studio_gate.turn_running(self.sid) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        time.sleep(0.2)
+        self.assertTrue(self.gone())
+
+
+class KeptMessageTests(Harness):
+    """What the owner writes while the chat model is out for a render is kept, and the lead reads it when it is back."""
+
+    def setUp(self):
+        super().setUp()
+        self.room = chat_room.for_state(self.state)
+        self.room.threaded = False
+
+    def away(self):
+        self.loaded = self.state.runtime.loaded_model
+        self.state.runtime.loaded_model = None
+        self.room.fields, self.room.phase = {"modelRef": "x"}, "away"
+
+    def back(self):
+        self.state.runtime.loaded_model = self.loaded
+        self.room.fields = self.room.phase = None
+
+    def wait_for(self, check, timeout=10.0):
+        deadline = time.monotonic() + timeout
+        while not check():
+            self.assertLess(time.monotonic(), deadline, self.status())
+            time.sleep(0.05)
+
+    def say(self, text):
+        answer = self.client.post(f"{self.lead}/message", json={"text": text})
+        self.assertEqual(answer.status_code, 200, answer.text)
+        return answer.json()
+
+    def owner_words(self):
+        return [m["text"] for m in self.messages() if m["role"] == "user" and not m.get("keepGoing")]
+
+    def ask_then_rest(self):
+        """The lead starts a render and ends on a question; the render then takes the chat model's memory."""
+        self.use(lambda model, history: result("Blue or red?" if model.steps == 1 else "Going on."))
+        self.start(grant="auto", hours=2)
+        self.assertEqual(self.wait_stopped()["stopCode"], "asked_owner")
+        self.away()
+
+    def test_an_answer_sent_while_the_model_is_away_carries_the_run_on_when_it_is_back(self):
+        self.ask_then_rest()
+        sent = self.say("Blue.")
+        self.assertEqual([m["text"] for m in sent["kept"]], ["Blue."])
+        self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {self.pid: "working"})
+        self.say("And a longer title.")
+        time.sleep(0.8)
+        run = self.status()
+        self.assertEqual((run["stopCode"], run["nudges"]), ("asked_owner", 1))  # nothing is spent while it waits
+        self.assertEqual(self.owner_words(), [])
+        self.back()
+        self.wait_for(lambda: self.status()["nudges"] >= 2)
+        self.assertEqual(self.owner_words(), ["Blue.\n\nAnd a longer title."])
+        self.assertEqual(self.client.get(self.lead).json()["kept"], [])
+        run = self.wait_stopped()
+        self.assertEqual(run["stopCode"], "no_progress")  # on the grant from Start: no card was waited for
+
+    def test_a_message_to_a_working_lead_pauses_it_when_the_model_is_back(self):
+        self.use(slow)
+        self.start(grant="auto", hours=2)
+        self.wait_for(lambda: self.status()["turnRunning"])
+        self.away()
+        self.wait_for(lambda: not self.status()["turnRunning"])
+        self.say("Make it night.")
+        self.assertIn(self.status()["state"], ("running", "waiting"))
+        self.back()
+        self.wait_for(lambda: self.status()["stopCode"] == "user_message")
+        self.wait_for(lambda: self.owner_words() == ["Make it night."])
+
+    def test_a_restart_of_the_app_keeps_it(self):
+        self.ask_then_rest()
+        self.say("Blue.")
+        state2 = self.make_state()
+        state2.runtime.loaded_model = self.loaded
+        client2 = make_test_client(state2)
+        self.assertEqual([m["text"] for m in client2.get(self.lead).json()["kept"]], ["Blue."])  # the screen is open again
+        read = lambda: [m["text"] for s in state2.chat_sessions if s["id"] == self.sid  # noqa: E731
+                        for m in s["messages"] if m["role"] == "user" and not m.get("keepGoing")]
+        self.wait_for(lambda: read() == ["Blue."])
+        keep_going.for_state(state2).stop(self.sid)
+
+    def test_a_fresh_thread_takes_it_along_and_a_deleted_project_does_not_bring_it_back(self):
+        self.ask_then_rest()
+        self.say("Blue.")
+        fresh = self.client.post(f"{self.lead}/fresh").json()
+        self.assertEqual([m["text"] for m in fresh["kept"]], ["Blue."])
+        self.client.delete(f"/api/storyboard/projects/{self.pid}", params={"revision": self.project().revision})
+        self.back()
+        time.sleep(1.0)
+        self.assertEqual([s["id"] for s in self.state.chat_sessions if "lead-" in s["id"]], [])
+
+    def test_the_owners_words_stay_when_the_turn_fails(self):
+        def script(model, history):
+            raise RuntimeError("the engine went away")
+
+        self.start()
+        self.wait_stopped()
+        self.state.chat_sessions[0]["messages"] = []
+        self.use(script)
+        self.say("Make it night.")
+        self.wait_for(lambda: not studio_gate.turn_running(self.sid))
+        thread = self.messages()
+        self.assertEqual([m["role"] for m in thread], ["user", "assistant"])  # the roles still alternate
+        self.assertEqual(thread[0]["text"], "Make it night.")
+        self.assertIn("the engine went away", thread[1]["text"])
+
+
+class NeverStartedTests(Harness):
+    def test_a_message_before_the_first_start_says_so_and_makes_no_thread(self):
+        for loaded in (self.state.runtime.loaded_model, None):
+            with self.subTest(loaded=loaded is not None):
+                self.state.runtime.loaded_model = loaded
+                answer = self.client.post(f"{self.lead}/message", json={"text": "Hello"})
+                self.assertEqual(answer.status_code, 409)
+                self.assertIn("Start the lead on Overview first", answer.text)
+                self.assertEqual(self.state.chat_sessions, [])
+
+    def test_a_started_lead_with_no_model_loaded_says_that(self):
+        self.client.post(self.lead)
+        self.state.chat_sessions[0]["messages"] = [{"role": "user", "text": "x"}]
+        self.state.runtime.loaded_model = None
+        answer = self.client.post(f"{self.lead}/message", json={"text": "Hello"})
+        self.assertEqual(answer.status_code, 409)
+        self.assertIn("No chat model is loaded", answer.text)
+
+
+class OneLeadTests(Harness):
+    def setUp(self):
+        super().setUp()
+        self.other = make_project("Second film")
+        self.controller = keep_going.for_state(self.state)
+
+    def tearDown(self):
+        self.controller.stop(lead_sid(self.other))
+        super().tearDown()
+
+    def start_other(self):
+        return self.client.post(f"/api/storyboard/projects/{self.other.id}/lead/start", json={"grant": "auto"})
+
+    def working(self):
+        return [sid for sid in (self.sid, lead_sid(self.other))
+                if (run := self.controller.get(sid)) is not None and run.state in ("running", "waiting")]
+
+    def test_an_answer_does_not_start_a_second_lead(self):
+        self.use(lambda model, history: result("Blue or red?") if model.steps == 1 else slow(model, history))
+        self.start(grant="auto", hours=2)
+        self.assertEqual(self.wait_stopped()["stopCode"], "asked_owner")
+        self.assertEqual(self.start_other().status_code, 200)
+        refused = self.client.post(f"{self.lead}/message", json={"text": "Blue."})
+        self.assertEqual(refused.status_code, 409)
+        self.assertIn("another project", refused.text)
+        self.assertEqual(self.working(), [lead_sid(self.other)])
+        self.assertEqual(self.status()["stopCode"], "asked_owner")  # it can still be answered later
+
+    def test_a_turn_without_a_run_counts_too(self):
+        hold = threading.Event()
+        self.start()
+        self.client.post(f"{self.lead}/stop")
+        self.wait_stopped()
+        self.use(lambda model, history: hold.wait(5) and result("ok"))
+        self.client.post(f"{self.lead}/message", json={"text": "What is missing?"})
+        try:
+            self.assertEqual(self.start_other().status_code, 409)
+        finally:
+            hold.set()
+
+    def test_two_starts_at_the_same_moment(self):
+        self.use(slow)
+        real = self.controller.working_lead
+
+        def late():  # both starts have looked before either one has started
+            found = real()
+            time.sleep(0.2)
+            return found
+
+        codes = []
+        with mock.patch.object(self.controller, "working_lead", late):
+            threads = [threading.Thread(target=lambda pid=pid: codes.append(
+                self.client.post(f"/api/storyboard/projects/{pid}/lead/start", json={}).status_code))
+                for pid in (self.pid, self.other.id)]
+            [t.start() for t in threads]
+            [t.join() for t in threads]
+        self.assertEqual(sorted(codes), [200, 409])
+        self.assertEqual(len(self.working()), 1)
+
+
 class AwayFrontDoorTests(Harness):
     """While the chat model is out for a render, no front door loads it beside the render (B1462)."""
 
     def test_an_api_request_is_refused_like_a_chat_message(self):
-        from backend_service.helpers import chat_room
-
         room = chat_room.for_state(self.state)
         room.threaded = False
         self.state.runtime.loaded_model = None

@@ -124,6 +124,9 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   idRef.current = projectId;
 
   const adopt = useCallback((payload: StoryboardProjectPayload) => {
+    // A read that left before a save and arrives after it is older than what is shown: the next save would be refused.
+    const shown = projectRef.current;
+    if (shown && shown.id === payload.project.id && payload.project.revision < shown.revision) return;
     projectRef.current = payload.project;
     setProject(payload.project);
     setTimeline(payload.timeline);

@@ -51,7 +51,9 @@ def lead_statuses(request: Request) -> dict[str, Any]:
 def lead_read(request: Request, project_id: str, have: int | None = None) -> dict[str, Any]:
     from backend_service.lead import service
 
-    return service.snapshot(_state(request), _project(project_id), have)
+    project = _project(project_id)
+    service.watch_kept(request, project_id)
+    return service.snapshot(_state(request), project, have)
 
 
 @router.post("/api/storyboard/projects/{project_id}/lead")

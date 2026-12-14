@@ -472,7 +472,11 @@ def storyboard_project(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
         return _summary(_run(lambda: store.undo(pid, rev)))
     if action == "redo":
         return _summary(_run(lambda: store.redo(pid, rev)))
-    return _run(lambda: store.delete(pid, rev))
+    deleted = _run(lambda: store.delete(pid, rev))
+    from backend_service.lead import service as lead_service
+
+    lead_service.forget(ctx.app.state.chaosengine, pid)  # D0230: the lead thread goes with its project
+    return deleted
 
 
 def storyboard_shot(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:

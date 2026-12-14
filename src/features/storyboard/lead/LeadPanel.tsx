@@ -25,7 +25,7 @@ import { LeadPaused } from "./LeadPaused";
 import type { LeadPause } from "./leadPause";
 import { LeadSetup } from "./LeadSetup";
 import { QUIET_TOOLS, leadRows, type LeadStatus } from "./leadStatus";
-import type { UseLeadResult } from "./useLead";
+import { afterSend, type UseLeadResult } from "./useLead";
 import "./lead.css";
 
 export interface LeadPanelProps {
@@ -135,7 +135,7 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
   async function send() {
     const message = text.trim();
     if (!message || lead.busy) return;
-    if (await lead.send(message)) setText("");
+    if (await lead.send(message)) setText((now) => afterSend(now, text));
   }
 
   const resting = status.state === "rendering" && status.resting;
@@ -203,6 +203,12 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
             </li>
           ),
         )}
+        {snapshot?.kept?.map((message, index) => (
+          <li key={`kept-${index}`} className="lead-thread__row lead-thread__row--owner">
+            <span className="eyebrow">{t("lead.thread.you", { defaultValue: "You" })}</span>
+            <p className="message-text">{message.text}</p>
+          </li>
+        ))}
         {snapshot?.turn.running ? (
           <li className="lead-thread__row lead-thread__row--lead">
             {snapshot.turn.plans.length ? (
@@ -253,7 +259,7 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
       {lead.error ? <p className="callout error" role="alert">{lead.error}</p> : null}
       <form className="lead-panel__reply" onSubmit={(event) => { event.preventDefault(); void send(); }}>
         <label className="sr-only" htmlFor="lead-reply">{t("lead.reply.label", { defaultValue: "Message to the lead" })}</label>
-        <textarea id="lead-reply" ref={box} rows={2} className="text-area" value={text} disabled={resting}
+        <textarea id="lead-reply" ref={box} rows={2} className="text-area" value={text}
           placeholder={resting
             ? t("lead.reply.resting", { defaultValue: "The lead is resting while this renders. It reads your message when it is back." })
             : status.state === "question"
@@ -268,7 +274,7 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
               void send();
             }
           }} />
-        <button type="submit" className="primary-button lead-panel__send" disabled={resting || lead.busy || !text.trim()}
+        <button type="submit" className="primary-button lead-panel__send" disabled={lead.busy || !text.trim()}
           title={t("lead.reply.send", { defaultValue: "Send to the lead" })}>
           {t("lead.reply.sendShort", { defaultValue: "Send" })}
         </button>

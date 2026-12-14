@@ -86,15 +86,17 @@ const STATES: Record<string, (id: string) => Snapshot> = {
 
 /** Serve this project's lead snapshot from a mock; `current.state` can change while the page is open. */
 async function mockLead(page: Page, projectId: string, current: { state: keyof typeof STATES | "real" }, posts: string[] = []) {
+  const kept: Snapshot[] = []; // what the owner writes while the lead rests, as the backend keeps it
   await page.route(`**/api/storyboard/projects/${projectId}/lead**`, async (route: Route) => {
     const url = new URL(route.request().url());
     if (current.state === "real" || url.pathname.endsWith("/ready")) return route.fallback();
     if (route.request().method() === "POST") posts.push(url.pathname.split("/lead/")[1] ?? "");
+    if (url.pathname.endsWith("/message") && current.state === "rendering") kept.push({ role: "user", text: route.request().postDataJSON().text });
     const body = STATES[current.state](projectId);
     const messages = (body.messages as unknown[]) ?? [];
     await route.fulfill({ json: {
       projectId, sessionId: `lead-${projectId}`, messageCount: messages.length, resting: false, job: null, notes: [],
-      turn: { running: false, plans: [], partial: null }, ...body, messages,
+      turn: { running: false, plans: [], partial: null }, kept: current.state === "rendering" ? kept : [], ...body, messages,
     } });
   });
 }
@@ -238,8 +240,12 @@ for (const size of SIZES) {
       current.state = "rendering";
       await expect(statusLine(page)).toContainText("Making clip 2 of 3 · about 6 min left. The lead is resting.", { timeout: 15_000 });
       await expect(statusLine(page)).toContainText("Carrying on without asking · 5 h 40 min left.");
-      await expect(panel(page).locator("#lead-reply")).toBeDisabled();
       await expect(panel(page).locator("#lead-reply")).toHaveAttribute("placeholder", /The lead is resting while this renders/);
+      // What the owner writes meanwhile is kept for the lead and shows in the thread.
+      await panel(page).locator("#lead-reply").fill("Make the last shot longer.");
+      await panel(page).locator("#lead-reply").press("Enter");
+      await expect(panel(page).locator(".lead-thread__row--owner").last()).toContainText("Make the last shot longer.");
+      await expect(panel(page).locator("#lead-reply")).toHaveValue("");
       await shoot(page, `${size.name}-rendering-lead-resting`);
 
       // Stop is on the line and asks the backend.

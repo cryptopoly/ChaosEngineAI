@@ -17,7 +17,16 @@ from backend_service.keep_going.nudge import (
     unfixed_errors,
 )
 from backend_service.keep_going.project_state import FilmState, film_state, target_seconds, wants_captions, wants_voice
-from backend_service.storyboard.models import AudioClip, AudioSource, Caption, Project, Shot, Take
+from backend_service.storyboard.models import (
+    AudioClip,
+    AudioSource,
+    BatchRecord,
+    BatchResult,
+    Caption,
+    Project,
+    Shot,
+    Take,
+)
 from backend_service.tools.studio_gate import StudioGate
 
 
@@ -132,7 +141,20 @@ class FilmStateTests(unittest.TestCase):
 
     def test_batches(self):
         f = FilmState(project_id="p", name="n", revision=1, shots=2, needs_clip=[1], batch_paused="b1")
-        self.assertIn("storyboard_batch action resume", f.next_step(""))
+        step = f.next_step("")
+        for part in ("storyboard_batch action resume", "project_id p", "batch_id b1", "revision 1", "wait_for_job"):
+            self.assertIn(part, step)
+
+    def test_a_paused_batch_with_nothing_left_to_make_is_not_the_next_step(self):
+        step = BatchResult(shotId="s1", kind="still")
+        paused = BatchRecord(id="b1", what="still", state="paused", createdAt=1, results=[step])
+        made = BatchRecord(id="b2", what="still", state="done", createdAt=2, results=[step.model_copy(update={"state": "done"})])
+        p = self.project([shot("s1", 0, take("t1", clip=False))])
+        p.batches = [paused]
+        self.assertIsNone(film_state(self.project([shot("s1", 0)]), self.folder).batch_paused)
+        self.assertEqual(film_state(p.model_copy(update={"shots": [shot("s1", 0)]}), self.folder).batch_paused, "b1")
+        p.batches = [paused, made]
+        self.assertIsNone(film_state(p, self.folder).batch_paused)
 
 
 def outcome(text="", calls=None, plans=None, **kw):

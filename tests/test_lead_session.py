@@ -1,9 +1,11 @@
 """The project lead's rules (D0230), enforced in the backend: one project, the owner's format and models, the
 ready check before Start, the notes on a finished film. Whole runs are in ``test_keep_going_integration.py``."""
 
+import json
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -34,6 +36,22 @@ class ThreadIdTests(unittest.TestCase):
     def test_lead_and_archived_threads_are_never_listed(self):
         rows = [{"id": "c1"}, {"id": "lead-p1"}, {"id": "archive-lead-p1-170"}, {"id": "c2"}]
         self.assertEqual([s["id"] for s in lead.visible(rows)], ["c1", "c2"])
+
+
+class SavedThreadsTests(unittest.TestCase):
+    def test_lead_threads_take_no_place_from_the_owners_chats_and_are_never_dropped(self):
+        from backend_service.helpers.persistence import MAX_CHAT_SESSIONS, _load_chat_sessions, _save_chat_sessions
+
+        def thread(sid):
+            return {"id": sid, "title": sid, "messages": [{"role": "user", "text": "x"}]}
+
+        chats = [thread(f"c{i}") for i in range(MAX_CHAT_SESSIONS + 1)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "chat-sessions.json"
+            _save_chat_sessions([thread("lead-p1"), *chats, thread("lead-p2"), thread("archive-lead-p1-170")], path)
+            saved = [s["id"] for s in json.loads(path.read_text(encoding="utf-8"))]
+            self.assertEqual(saved, ["lead-p1", *(c["id"] for c in chats[:-1]), "lead-p2", "archive-lead-p1-170"])
+            self.assertEqual([s["id"] for s in _load_chat_sessions(path)], saved)
 
 
 class GuardTests(unittest.TestCase):
@@ -152,6 +170,23 @@ class GuardTests(unittest.TestCase):
             answers = stop.value
         self.assertFalse([e for e in events if "studioPlan" in e])
         self.assertEqual(answers["c1"].data["ownerOnly"], "model")
+
+    def test_the_card_is_priced_for_the_lead_that_asks(self):
+        # A draft's price depends on it: the lead's own model, not the fastest installed one.
+        seen = []
+
+        def price(call, state, tier=None):
+            seen.append(LEAD_PROJECT.get())
+            return {"callId": call["id"], "kind": "image"}
+
+        calls = [{"id": "c1", "function": {"name": "generate_image", "arguments": '{"prompt": "x"}'}}]
+        for rules, project in ((guard(), "p1"), (None, None)):
+            gate = StudioGate("lead-p1", guard=rules, is_cancelled=lambda: True)
+            with mock.patch("backend_service.tools.studio_gate.plan_item", price), \
+                    mock.patch("backend_service.tools.studio.ready_answer", return_value=None):
+                list(gate.review(calls))
+            self.assertEqual(seen.pop(), project)
+        self.assertIsNone(LEAD_PROJECT.get())
 
     def test_the_handler_knows_which_lead_is_calling(self):
         seen = []

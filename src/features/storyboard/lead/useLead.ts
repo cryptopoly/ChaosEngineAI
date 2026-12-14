@@ -15,7 +15,12 @@ export const LEAD_IDLE_POLL_MS = 10000;
 const RETRY_MS = 5000;
 
 export function leadIsBusy(lead: LeadSnapshot | null): boolean {
-  return Boolean(lead && (lead.turn.running || (lead.run && lead.run.state !== "stopped")));
+  return Boolean(lead && (lead.turn.running || lead.kept?.length || (lead.run && lead.run.state !== "stopped")));
+}
+
+/** What stays in a reply box once `sent` has gone: whatever was typed while it was being sent. */
+export function afterSend(now: string, sent: string): string {
+  return now.startsWith(sent) ? now.slice(sent.length).trimStart() : now;
 }
 
 const defaultApi = { fetchLead, startLead, stopLead, messageLead, grantLead, freshLead };
@@ -75,7 +80,7 @@ export function useLead(projectId: string, enabled: boolean, onProjectChanged?: 
     const poll = async () => {
       let wait = RETRY_MS;
       try {
-        const next = await api.fetchLead(projectId, have.current || undefined);
+        const next = await api.fetchLead(projectId, have.current);
         if (stopped) return;
         take(next);
         wait = leadIsBusy(next) ? LEAD_ACTIVE_POLL_MS : LEAD_IDLE_POLL_MS;

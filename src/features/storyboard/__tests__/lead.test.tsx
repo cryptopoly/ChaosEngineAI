@@ -19,7 +19,7 @@ import { canStart, leadRow, readyRows, MIN_CONTEXT_TOKENS } from "../lead/leadRe
 import { LeadSetup } from "../lead/LeadSetup";
 import { lastLeadLine, leadRows, leadStatus, minutesLeft } from "../lead/leadStatus";
 import { LeadStatusLine } from "../lead/LeadStatusLine";
-import { leadIsBusy, type UseLeadResult } from "../lead/useLead";
+import { afterSend, leadIsBusy, type UseLeadResult } from "../lead/useLead";
 import type { PlanChatDeps } from "../PlanTab";
 import { cardStatus } from "../useStoryboardProjects";
 import type { UseStoryboardResult } from "../useStoryboard";
@@ -82,6 +82,8 @@ const thread: ChatMessage[] = [
   { role: "user", text: "Make the fox red." },
   { role: "assistant", text: "Should the lake be at dawn or at dusk?" },
 ] as unknown as ChatMessage[];
+
+const answer = { role: "user", text: "At dawn, please." } as ChatMessage;
 
 function lead(snap: LeadSnapshot | null, messages: ChatMessage[] = [], over: Partial<UseLeadResult> = {}): UseLeadResult {
   const ok = async () => true;
@@ -246,6 +248,19 @@ describe("the lead's state, worked out by the app", () => {
     expect(leadIsBusy(snapshot({ run: run() }))).toBe(true);
     expect(leadIsBusy(snapshot({ run: run({ state: "stopped" }) }))).toBe(false);
     expect(leadIsBusy(snapshot({ turn: { running: true, plans: [], partial: null } }))).toBe(true);
+    expect(leadIsBusy(snapshot({ kept: [answer] }))).toBe(true);
+  });
+
+  it("an answer kept while the model is away: the question is answered, the render is what goes on", () => {
+    const asked = { run: run({ state: "stopped", stopCode: "asked_owner", turnRunning: false }), resting: true };
+    expect(leadStatus(snapshot(asked), true).state).toBe("question");
+    expect(leadStatus(snapshot({ ...asked, kept: [answer] }), true)).toMatchObject({ state: "rendering", resting: true, active: false });
+  });
+
+  it("only what was sent leaves the box", () => {
+    expect(afterSend("Make it night.", "Make it night.")).toBe("");
+    expect(afterSend("Make it night. And add rain", "Make it night.")).toBe("And add rain");
+    expect(afterSend("Something else", "Make it night.")).toBe("Something else");
   });
 
   it("the thread: app steps are dividers, the owner's and the lead's words stay, the open question is marked", () => {
@@ -376,10 +391,11 @@ describe("the lead column", () => {
     expect(html).not.toContain("Edit by chat");
   });
 
-  it("while a render runs with the lead resting, the reply box is off and says why", () => {
-    const snap = snapshot({ messageCount: 2, run: run({ phase: "gpu_swap" }), resting: true, job: { id: "j", label: "render", state: "running" } as never });
+  it("while a render runs with the lead resting, a message can be written and the kept ones show", () => {
+    const snap = snapshot({ messageCount: 2, run: run({ phase: "gpu_swap" }), resting: true, job: { id: "j", label: "render", state: "running" } as never, kept: [answer] });
     const html = panel(snap, thread.slice(0, 2));
-    expect(html).toMatch(/<textarea[^>]*disabled/);
+    expect(html).not.toMatch(/<textarea[^>]*disabled/);
+    expect(html).toContain("At dawn, please.");
     expect(html).toContain("The lead is resting while this renders. It reads your message when it is back.");
   });
 

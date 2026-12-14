@@ -51,6 +51,7 @@ STUDIO_TOOL_NAMES = (
     "storyboard_shot",
     "storyboard_audio",
     "storyboard_generate",
+    "storyboard_batch",
     "storyboard_render",
     "storyboard_captions",
     "storyboard_song",
@@ -61,6 +62,7 @@ STUDIO_TOOL_NAMES = (
 # permanent, so the user does those in the app.
 _DROPPED_ACTIONS = {
     "storyboard_project": {"export", "import", "delete"},
+    "storyboard_batch": {"pause"},  # the batch bar has Pause; a lead resumes what a restart cut off, or drops it
     "storyboard_captions": {"export_srt"},
     # Timing lyrics by speech runs a job with no plan card in Chat; the user does that in the app.
     "storyboard_song": {"lyric_captions"},
@@ -120,7 +122,7 @@ def needs_approval(name: str, args: dict[str, Any] | None = None) -> bool:
     return starts_job(name, args or {})
 
 
-_STORYBOARD_RENDERS = ("storyboard_generate", "storyboard_render")
+_STORYBOARD_RENDERS = ("storyboard_generate", "storyboard_batch", "storyboard_render")
 # S1 (FU-179): the storyboard renders Chat started and that may still run, by what they make, so a repeat of the
 # same request returns that job instead of asking the user to approve the same render again.
 _ACTIVE_RENDERS: dict[tuple[Any, ...], str] = {}
@@ -128,11 +130,14 @@ _ACTIVE_LOCK = threading.Lock()
 
 
 def render_signature(name: str, args: dict[str, Any]) -> tuple[Any, ...] | None:
-    """What a storyboard render makes (project, kind, shots, force; or project and preview). None for other tools."""
+    """What a storyboard render makes (project, kind, shots, force; the batch it resumes; or project and preview).
+    None for other tools."""
     if name == "storyboard_generate":
         shots = args.get("shot_ids")
         return (name, str(args.get("project_id")), str(args.get("what") or "both"),
                 tuple(sorted(str(s) for s in shots)) if isinstance(shots, list) else None, bool(args.get("force")))
+    if name == "storyboard_batch" and args.get("action") == "resume":
+        return (name, str(args.get("project_id")), str(args.get("batch_id")))
     if name == "storyboard_render":
         return (name, str(args.get("project_id")), bool(args.get("preview", True)))
     return None
@@ -475,7 +480,7 @@ class StudioTool(BaseTool):
             kept = self._defer(self.name, args)
             if kept is not None:
                 return kept
-        full = self._gpu_full(args)
+        full = self._gpu_full(args) if needs_approval(self.name, args) else None
         if full:
             return self._error(full)
         from backend_service.lead.guard import LEAD_PROJECT

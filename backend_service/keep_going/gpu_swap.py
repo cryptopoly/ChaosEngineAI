@@ -27,8 +27,8 @@ DEFERRED_TEXT = (
 )
 # The kinds the job store uses, for the default peak when the catalogue gives none.
 _KIND_FOR_TOOL = {"generate_image": "image", "generate_video": "video", "make_music": "music", "make_sound": "music",
-                  "speak": "voice", "storyboard_generate": "video", "storyboard_render": "video",
-                  "storyboard_captions": "voice"}
+                  "speak": "voice", "storyboard_generate": "video", "storyboard_batch": "video",
+                  "storyboard_render": "video", "storyboard_captions": "voice"}
 
 
 @dataclass
@@ -52,7 +52,7 @@ def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, cha
     return SwapChoice(True, "swap")
 
 
-_PICTURE_TOOLS = frozenset({"generate_image", "generate_video", "storyboard_generate"})
+_PICTURE_TOOLS = frozenset({"generate_image", "generate_video", "storyboard_generate", "storyboard_batch"})
 
 
 def chat_fills_gpu_message(state: Any, name: str, args: dict[str, Any]) -> str | None:

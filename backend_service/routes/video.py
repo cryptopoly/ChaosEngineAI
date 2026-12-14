@@ -468,10 +468,9 @@ def _checked_input_images(body: VideoGenerationRequest, variant: dict[str, Any])
     """Resolve start / end image paths; only models with image input take them. 400 with a readable message otherwise."""
     if not (body.startImagePath or body.endImagePath):
         return body
-    from backend_service.helpers.media_input import InputImageError, resolve_input_image
-    from backend_service.video_runtime.repos import image_input_support
+    from backend_service.helpers.media_input import InputImageError, resolve_input_image, start_frame_support
 
-    takes_start, takes_end = image_input_support(str(variant.get("repo") or ""))
+    takes_start, takes_end = start_frame_support(variant)
     if not takes_start:
         raise HTTPException(
             status_code=400,

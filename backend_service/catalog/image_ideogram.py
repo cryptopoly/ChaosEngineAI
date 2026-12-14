@@ -62,7 +62,7 @@ IDEOGRAM_FAMILY: dict[str, Any] = {
             "link": "https://huggingface.co/leejet/Ideogram-4.6-dev-GGUF",
             "runtime": "stable-diffusion.cpp (subprocess)",
             "styleTags": ["typography", "photoreal", "detailed", "gguf", "cross-platform"],
-            "taskSupport": ["txt2img"],
+            "taskSupport": ["txt2img", "img2img"],
             "sizeGb": 5.8,
             # RTX 4090, 2026-12-14, above the idle card: 9.9 GB at 1024 px, 10.4 GB editing one picture, 11.3 GB at
             # 1536 px, 17.0 GB at 2048 px. Q8_0 needs 14.0 GB at 1024 px and drew text no better.

@@ -1,6 +1,6 @@
 """How a project's style references (S15) reach a still: as reference pictures or as words in the prompt.
 
-A still model that takes reference pictures (mflux models, ``reference_image_limit``) gets the first picture
+A still model that draws from reference pictures (``picture_slots``) gets the first picture
 of each style in the slots the shot's own cast leaves free. Any other model, a shot whose cast fills every
 slot, or a project set to ``words``, gets the style written into the prompt instead: the style's own words
 and its palette as plain colour names. The take records which (``settings.style``), and the Plan step shows
@@ -27,13 +27,14 @@ def styles_in_use(project: Project) -> list[Reference]:
 
 
 def picture_slots(variant: dict[str, Any] | None) -> int:
-    """How many reference pictures the still model takes: the shared check in ``helpers.media_input`` (mflux models and
-    the sd.cpp rows that take reference pictures)."""
+    """How many pictures of a character or a style the still model draws from (``media_input.picture_input`` with
+    the use ``look``: the mflux edit models and the sd.cpp reference rows). A model that only redraws one start
+    picture has none: a cast portrait given to it would set the layout of every shot, not carry the character."""
     if not variant:
         return 0
-    from backend_service.helpers.media_input import reference_image_limit
+    from backend_service.helpers.media_input import look_picture_limit
 
-    return int(reference_image_limit(variant))
+    return look_picture_limit(variant)
 
 
 def style_words(project: Project, styles: list[Reference] | None = None) -> str:

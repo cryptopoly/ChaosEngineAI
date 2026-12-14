@@ -441,7 +441,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://huggingface.co/dgrauet/ltx-2.3-mlx-q4",
                 "runtime": "ltx-2-mlx (MLX native)",
                 "styleTags": ["general", "fast", "motion", "audio", "mlx"],
-                "taskSupport": ["txt2video"],
+                "taskSupport": ["txt2video", "img2video"],
                 # The repo holds three transformers and two LoRAs (60 GB); the distilled
                 # pipeline reads 20.4 GB of it, plus the 8.1 GB Gemma 3 text encoder.
                 "sizeGb": 28.5,
@@ -496,7 +496,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "link": "https://huggingface.co/dgrauet/ltx-2.5-mlx-q4",
                 "runtime": "ltx-2-mlx (MLX native)",
                 "styleTags": ["general", "fast", "motion", "audio", "mlx"],
-                "taskSupport": ["txt2video"],
+                "taskSupport": ["txt2video", "img2video"],
                 # The repo holds the dev transformer and a distilled LoRA as well (50.7 GB);
                 # the distilled pipeline reads the distilled transformer, the Gemma 4 text
                 # encoder bundled in the pack and the small VAE / vocoder / upscaler files.

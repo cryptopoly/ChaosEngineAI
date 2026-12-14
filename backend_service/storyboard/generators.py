@@ -120,7 +120,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         from backend_service.helpers.generation_limits import shot_clip_frames
         from backend_service.mcp_bridge.tools import _recommended
         from backend_service.models import VideoGenerationRequest
-        from backend_service.video_runtime.repos import image_input_support
+        from backend_service.helpers.media_input import start_frame_support
         from backend_service.helpers.provenance import provenance
         from backend_service.routes.video import _generate_video_locked
 
@@ -140,7 +140,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         frames = shot_clip_frames(repo, shot.seconds, fps)
         fields: dict[str, Any] = {"modelId": variant["id"], "prompt": prompt, "numFrames": frames, "fps": fps,
                                   "width": project.defaults.width, "height": project.defaults.height}
-        takes_start, takes_end = image_input_support(str(variant.get("repo") or ""))
+        takes_start, takes_end = start_frame_support(variant)
         if shot.vocalClip:  # lip sync (D-103): the clip follows the shot's vocal and starts from its still
             from backend_service.lipsync_runtime import supports
 
@@ -188,13 +188,13 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         return str(art["videoPath"]), {"settings": info, "measuredSeconds": round(n / rate, 4) if rate else None}
 
     def clip_image_refusal(project: Project) -> str | None:
-        from backend_service.video_runtime.repos import image_input_support
+        from backend_service.helpers.media_input import start_frame_support
 
         try:
             variant = _variant(request, "video", project.defaults.videoModel)
         except RuntimeError:
             return None  # no model yet: the clip step fails with the readable pick error
-        return None if image_input_support(str(variant.get("repo") or ""))[0] else _no_image_input(variant)
+        return None if start_frame_support(variant)[0] else _no_image_input(variant)
 
     def unload(kind: str) -> None:
         state = request.app.state.chaosengine

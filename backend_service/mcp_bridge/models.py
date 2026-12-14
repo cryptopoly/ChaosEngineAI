@@ -98,14 +98,15 @@ def _row(family: dict[str, Any], variant: dict[str, Any], kind: str) -> dict[str
     }
     if kind == "image":
         from backend_service.helpers.time_estimate import variant_seconds
-        from backend_service.helpers.media_input import reference_image_limit
+        from backend_service.helpers.media_input import picture_input
 
         # The catalogue time for one still at the storyboard default size, the figure the default pick ranks by (S2).
         row["secondsPerStill"] = variant_seconds(variant, "image", *STILL_RANK_SIZE)
 
-        limit = reference_image_limit(variant)
-        row["acceptsImageInput"] = limit > 0
-        row["maxReferenceImages"] = limit
+        pictures = picture_input(variant, "image")
+        row["acceptsImageInput"] = pictures["count"] > 0
+        row["maxReferenceImages"] = pictures["count"]
+        row["pictureUse"] = pictures["use"]  # "look" keeps a character from pictures, "redraw" draws over one
     if kind == "video":
         from backend_service.helpers.generation_limits import align_video_frames
 
@@ -118,12 +119,11 @@ def _row(family: dict[str, Any], variant: dict[str, Any], kind: str) -> dict[str
             else "Any frame count works."
         )
         row["defaultSeconds"] = variant.get("defaultDurationSeconds")
-        from backend_service.video_runtime.repos import image_input_support
+        from backend_service.helpers.media_input import picture_input
 
-        row["acceptsImageInput"], row["acceptsEndImage"] = image_input_support(repo)
-        from backend_service.lipsync_runtime import supports as lipsync_supports
-
-        row["lipSync"] = lipsync_supports(variant)  # make_lipsync_shot takes this row
+        pictures = picture_input(variant, "video")
+        row["acceptsImageInput"], row["acceptsEndImage"] = pictures["use"] == "start", pictures["endFrame"]
+        row["lipSync"] = pictures["soundGuide"]  # make_lipsync_shot takes this row
     return row
 
 

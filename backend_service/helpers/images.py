@@ -135,24 +135,25 @@ def _image_variant_inputs(variant: dict[str, Any]) -> dict[str, Any]:
     An mflux checkpoint takes the arguments its family table lists (the distilled
     ones have no guidance, most have no negative prompt); every other engine reads both.
     """
+    from backend_service.helpers.media_input import picture_input
+
+    pictures = picture_input(variant, "image")  # the one answer on what pictures the row takes
+    takes = {"maxReferenceImages": pictures["count"], "pictureInput": pictures}
     if variant.get("engine") == "mflux":
         from backend_service.image_runtime.mflux_engine import mflux_family_for_repo
-
-        from backend_service.image_runtime.mflux_engine import reference_image_limit
 
         family = mflux_family_for_repo(str(variant.get("repo") or ""))
         if family is not None:
             return {
                 "acceptsGuidance": family.takes_guidance,
                 "acceptsNegativePrompt": family.takes_negative_prompt,
-                "maxReferenceImages": reference_image_limit(str(variant.get("repo") or "")),
+                **takes,
             }
     if variant.get("engine") == "sdcpp":
-        from backend_service.helpers.media_input import reference_image_limit
         from backend_service.sdcpp_image_runtime import takes_guidance
 
         guided = takes_guidance(str(variant.get("repo") or ""))
-        return {"acceptsGuidance": guided, "acceptsNegativePrompt": guided, "maxReferenceImages": reference_image_limit(variant)}
+        return {"acceptsGuidance": guided, "acceptsNegativePrompt": guided, **takes}
     from backend_service.image_runtime.flux3_modular import FLUX3_MODULAR_REPOS
 
     repo = str(variant.get("repo") or "")
@@ -163,9 +164,9 @@ def _image_variant_inputs(variant: dict[str, Any]) -> dict[str, Any]:
         return {
             "acceptsGuidance": not FLUX3_MODULAR_REPOS[repo],
             "acceptsNegativePrompt": False,
-            "maxReferenceImages": 0,
+            **takes,
         }
-    return {"acceptsGuidance": True, "acceptsNegativePrompt": True, "maxReferenceImages": 0}
+    return {"acceptsGuidance": True, "acceptsNegativePrompt": True, **takes}
 
 
 # FU-476: the catalogue's runtime string for the plain diffusers rows reads "Stub diffusion pipeline", which the

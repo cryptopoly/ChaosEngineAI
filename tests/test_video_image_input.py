@@ -59,7 +59,8 @@ class CapabilityTests(unittest.TestCase):
         from backend_service.helpers import video as video_helpers
 
         source = Path(video_helpers.__file__).read_text(encoding="utf-8")
-        self.assertIn('enriched["acceptsImageInput"], enriched["acceptsEndImage"] = image_input_support(', source)
+        self.assertIn('enriched["pictureInput"] = picture_input(enriched, "video")', source)
+        self.assertIn('enriched["acceptsEndImage"] = enriched["pictureInput"]["endFrame"]', source)
 
 
 class PlacementTests(unittest.TestCase):
@@ -258,7 +259,7 @@ class RouteGateTests(unittest.TestCase):
 
     def test_the_agent_bridge_lists_both_flags(self) -> None:
         source = (Path(__file__).resolve().parents[1] / "backend_service" / "mcp_bridge" / "models.py").read_text(encoding="utf-8")
-        self.assertIn('row["acceptsImageInput"], row["acceptsEndImage"] = image_input_support(repo)', source)
+        self.assertIn('row["acceptsImageInput"], row["acceptsEndImage"] = pictures["use"] == "start", pictures["endFrame"]', source)
 
 
 if __name__ == "__main__":

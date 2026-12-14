@@ -1490,6 +1490,7 @@
     "endHint": "视频片段在这张图像上结束。单独使用时，提示词会朝这张图像演变。"
   },
   "advice": {
+    "betterTight": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,

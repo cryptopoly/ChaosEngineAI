@@ -1490,6 +1490,7 @@
     "endHint": "mIlloghvamDaq rIn mIllogh vIH. mIlloghvam neH Dalo'chugh, mIlloghvamDaq ghoS QIn."
   },
   "advice": {
+    "betterTight": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,

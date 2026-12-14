@@ -89,6 +89,14 @@ describe("ModelAdviceLine", () => {
     expect(html).toContain("Community licence: limits commercial use.");
   });
 
+  it("names a better-ranked model that is only a tight fit here, under the pick that fits", () => {
+    const row = { id: "klein", advice: [pick({ better: { id: "qwen", name: "Qwen" } })] };
+    const html = renderToStaticMarkup(<ModelAdviceLine pictureInput={input("look", 4)} row={row} jobs={["pictures-look"]} />);
+    expect(html).toContain("Better, but tight here: Qwen.");
+    const plain = renderToStaticMarkup(<ModelAdviceLine pictureInput={input("look", 4)} row={klein} jobs={["pictures-look"]} />);
+    expect(plain).not.toContain("Better, but tight");
+  });
+
   it("names a recommended model that is not installed, with a button to get it", () => {
     const suggest = pick({ id: "qwen", name: "Qwen", job: "pictures", installed: false, sizeGb: 23 });
     const html = renderToStaticMarkup(

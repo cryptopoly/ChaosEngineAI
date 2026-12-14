@@ -1490,6 +1490,7 @@
     "endHint": "影片片段在這張影像上結束。單獨使用時，提示詞會朝這張影像演變。"
   },
   "advice": {
+    "betterTight": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,

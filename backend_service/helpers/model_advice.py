@@ -1,9 +1,11 @@
 """The recommended model for a job on one computer, from the catalogue's quality ranks (``catalog.advice``).
 
 The pick is the best-ranked model that fits comfortably (fit ``fits``, judged on the whole machine, so with the
-chat model unloaded). When nothing ranked fits comfortably, the best-ranked model that is a tight fit is picked and
-marked ``tight``. A ``faster`` pick is added when a lower-ranked model that fits takes a third of the time or
-less. A model limited to some territories is never picked, and a licence that limits or forbids commercial use is
+chat model unloaded). It depends on the machine only: never on what is open or free now, on a saved Hugging Face
+token, or on whether live Hub data arrived. When nothing ranked fits comfortably, the best-ranked model that is a tight fit is picked and
+marked ``tight``; when the pick fits but a better-ranked model is a tight fit, the pick names it (``better``).
+A ``faster`` pick is added when a lower-ranked model that fits takes a third of the time or
+less, by times known for this kind of computer only. A model limited to some territories is never picked, and a licence that limits or forbids commercial use is
 named with the pick. Nothing here names a model: the ranks are data.
 
 When no ranked model runs here, a model that can do the job and runs is picked instead, marked ``thin`` with a
@@ -32,6 +34,17 @@ def _installed(row: dict[str, Any]) -> bool:
     return bool(row.get("availableLocally")) and not row.get("missingRequires")
 
 
+def _timed_off_nvidia(row: dict[str, Any]) -> bool:
+    """Whether the row's catalogue time was taken on a computer without an NVIDIA card: only the engines that run
+    natively there carry such a figure (mflux and the other MLX engines, and stable-diffusion.cpp rows not marked as
+    measured on a card). A torch pipeline's figure is an NVIDIA one, so it says nothing about a Mac."""
+    engine = str(row.get("engine") or "").lower()
+    runtime = str(row.get("runtime") or "").lower()
+    if engine == "mflux" or "mlx" in runtime:
+        return True
+    return engine == "sdcpp" and row.get("footprintMeasuredOn") != "cuda"
+
+
 def _seconds(row: dict[str, Any], hardware_kind: str | None) -> float | None:
     estimates = row.get("estimates")
     if isinstance(estimates, dict):  # music and sounds: seconds of work per 10 s of audio
@@ -43,14 +56,17 @@ def _seconds(row: dict[str, Any], hardware_kind: str | None) -> float | None:
             from backend_service.helpers.hardware_class import host_hardware_class
 
             hardware_kind = host_hardware_class().kind
-        if hardware_kind != "cuda" and row.get("footprintMeasuredOn") == "cuda":
-            return None  # the row's figures come from an NVIDIA card: no time is known for this computer
+        if hardware_kind != "cuda" and not _timed_off_nvidia(row):
+            return None  # the row's figure comes from an NVIDIA card: no time is known for this computer
         value = catalog_seconds_for_host(row, hardware_kind)
     return float(value) if isinstance(value, (int, float)) and value > 0 else None
 
 
 def _status(row: dict[str, Any]) -> str:
-    return str((row.get("fit") or {}).get("status") or "")
+    """The row's fit on this machine. A row held back only until its terms are accepted (``machineStatus``) is
+    judged as the machine would run it, so the pick is the same with or without a token and whatever is open."""
+    fit = row.get("fit") or {}
+    return str(fit.get("machineStatus") or fit.get("status") or "")
 
 
 def _pick(row: dict[str, Any], rank: dict[str, Any], job: str, which: str, hardware_kind: str | None) -> dict[str, Any]:
@@ -137,6 +153,11 @@ def recommend(job: str, variants: Iterable[dict[str, Any]], *, installed_only: b
     if best_row is None or best_index is None:
         return {"best": _stand_in(job, rows, installed_only, hardware_kind), "faster": None}
     best = _pick(best_row, ranks[best_index], job, "best", hardware_kind)
+    if not best["tight"]:
+        # "Fits" comes first, but a better-ranked model that is only a tight fit here is named beside the pick.
+        tight = next((row for row in (_usable(rows, rank, "tight", installed_only) for rank in ranks[:best_index])
+                      if row is not None), None)
+        best["better"] = {"id": tight.get("id"), "name": tight.get("name")} if tight is not None else None
     faster = None
     if best["seconds"]:
         for rank in ranks[best_index + 1:]:

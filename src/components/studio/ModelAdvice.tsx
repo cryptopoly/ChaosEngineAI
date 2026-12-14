@@ -94,6 +94,11 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
           </span>
         </p>
       ) : null}
+      {pick?.pick === "best" && pick.better ? (
+        <p className="model-advice__pick model-advice__better">
+          <span>{t("advice.betterTight", { model: pick.better.name, defaultValue: "Better, but tight here: {model}." })}</span>
+        </p>
+      ) : null}
       {other ? (
         <p className="model-advice__pick">
           <span className="badge muted">{t("advice.recommended", { defaultValue: "Recommended" })}</span>

@@ -1490,6 +1490,7 @@
     "endHint": "The clip ends on this image. Use it alone and the prompt moves toward this image."
   },
   "advice": {
+    "betterTight": "Better, but tight here: {model}.",
     "wordsOnly": "Words only: cannot use your pictures",
     "takesLook": "Takes pictures: keeps a character's look (up to {max})",
     "takesRedraw": "Takes one picture and redraws it: does not carry a character into a new scene",

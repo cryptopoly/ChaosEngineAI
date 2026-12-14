@@ -1490,6 +1490,7 @@
     "endHint": "クリップはこの画像で終わります。これだけを使うと、プロンプトはこの画像に向かって動きます。"
   },
   "advice": {
+    "betterTight": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,

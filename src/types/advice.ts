@@ -40,6 +40,8 @@ export interface ModelAdvicePick {
   installed: boolean;
   sizeGb?: number | null;
   gated: boolean;
+  /** On the best pick that fits: a better-ranked model that is only a tight fit on this computer. */
+  better?: { id: string; name: string } | null;
   seconds?: number | null;
   /** Set only when the licence limits (`limited`) or forbids (`no`) commercial use. */
   licence?: { name: string; commercial: "no" | "limited" } | null;

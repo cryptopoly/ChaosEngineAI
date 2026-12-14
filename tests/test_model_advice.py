@@ -140,15 +140,56 @@ class RecommendTests(unittest.TestCase):
         self.assertEqual(self.pick(rows)["best"]["id"], KLEIN_GGUF)
 
     def test_a_faster_pick_needs_a_third_of_the_time_or_less(self):
-        self.assertEqual(self.pick([row(QWEN, seconds=300), row(KLEIN, seconds=100)])["faster"]["id"], KLEIN)
-        self.assertIsNone(self.pick([row(QWEN, seconds=300), row(KLEIN, seconds=101)])["faster"])
-        self.assertIsNone(self.pick([row(QWEN, seconds=300), row(KLEIN)])["faster"])  # no time known
-        self.assertIsNone(self.pick([row(QWEN, seconds=300), row(KLEIN, "tight", seconds=5)])["faster"])
+        def timed(model_id, status="fits", seconds=None):
+            return row(model_id, status, seconds=seconds, engine="mflux")
+
+        self.assertEqual(self.pick([timed(QWEN, seconds=300), timed(KLEIN, seconds=100)])["faster"]["id"], KLEIN)
+        self.assertIsNone(self.pick([timed(QWEN, seconds=300), timed(KLEIN, seconds=101)])["faster"])
+        self.assertIsNone(self.pick([timed(QWEN, seconds=300), timed(KLEIN)])["faster"])  # no time known
+        self.assertIsNone(self.pick([timed(QWEN, seconds=300), timed(KLEIN, "tight", seconds=5)])["faster"])
 
     def test_a_time_from_another_kind_of_machine_is_not_compared(self):
-        rows = [row(QWEN, seconds=300), row(KLEIN_GGUF, seconds=5, footprintMeasuredOn="cuda")]
-        self.assertIsNone(self.pick(rows)["faster"])
+        rows = [row(QWEN, seconds=300, engine="mflux"),
+                row(KLEIN_GGUF, seconds=5, engine="sdcpp", footprintMeasuredOn="cuda")]
+        self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="apple")["faster"])
         self.assertEqual(model_advice.recommend("pictures", rows, hardware_kind="cuda")["faster"]["id"], KLEIN_GGUF)
+
+    def test_a_torch_pipelines_time_is_an_nvidia_time_and_does_not_count_on_a_mac(self):
+        # FLUX.1 dev GGUF (a torch pipeline, 8 s on a card) was the "faster" pick on a 32 GB Mac on that figure.
+        flux1 = "black-forest-labs/FLUX.1-dev-gguf-q6k"
+        rows = [row("leejet/Qwen-Image-2.1-GGUF-q4k", seconds=520, engine="sdcpp"),
+                row(KLEIN_GGUF, seconds=5.5, engine="sdcpp", footprintMeasuredOn="cuda"),
+                row(flux1, seconds=8.4, runtime="Stub diffusion pipeline")]
+        self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="apple")["faster"])
+        self.assertEqual(model_advice.recommend("pictures", rows, hardware_kind="cuda")["faster"]["id"], KLEIN_GGUF)
+        mac_32 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 32})
+        faster = model_advice.picks_for_hardware(mac_32)["pictures"]["faster"]
+        self.assertTrue(faster is None or CATALOGUE["image"][faster["id"]].get("engine") in ("mflux", "sdcpp"), faster)
+
+    def test_a_better_ranked_model_that_is_only_tight_is_named_beside_the_pick(self):
+        best = self.pick([row(QWEN, "tight"), row(KLEIN)])["best"]
+        self.assertEqual((best["id"], best["better"]), (KLEIN, {"id": QWEN, "name": QWEN}))
+        self.assertIsNone(self.pick([row(QWEN), row(KLEIN, "tight")])["best"]["better"])
+        self.assertNotIn("better", self.pick([row(QWEN, "tight")])["best"])  # the pick itself is the tight one
+
+    def test_the_pick_does_not_move_with_a_gate_that_only_a_token_or_live_hub_data_lifts(self):
+        # LTX-2.5 is gated: with live Hub data and no token its fit read "unknown" and the pick fell to LTX-2.3,
+        # and came back when the Hub did not answer in time.
+        from unittest import mock
+
+        from backend_service.helpers import video
+
+        def picks(gated):
+            with mock.patch.object(video, "_image_repo_live_metadata", lambda repo: {"gated": gated}), \
+                    mock.patch("backend_service.helpers.huggingface._hf_token_value", lambda: ""), \
+                    mock.patch.object(video, "_video_variant_validation_error", lambda variant: "not downloaded"):
+                families = video._video_model_payloads([], MAC_64)
+            rows = _ids(families)
+            self.assertEqual(rows["dgrauet/ltx-2.5-mlx-q4"]["fit"]["status"], "unknown" if gated else "fits")
+            return {v["id"]: sorted((a["job"], a["pick"]) for a in v["advice"]) for v in rows.values() if v.get("advice")}
+
+        self.assertEqual(picks(True), picks(False))
+        self.assertIn("dgrauet/ltx-2.5-mlx-q4", picks(True))
 
     def test_a_limiting_licence_is_named(self):
         self.assertEqual(self.pick([row(QWEN, commercial="no")])["best"]["licence"],
@@ -165,7 +206,8 @@ class RecommendTests(unittest.TestCase):
         self.assertIsNone(self.pick([row(QWEN)], installed_only=True)["best"])
 
     def test_annotate_marks_the_picked_rows(self):
-        families = [{"variants": [row(QWEN, seconds=300), row(KLEIN, seconds=30), row(IRIS, seconds=5)]}]
+        families = [{"variants": [row(QWEN, seconds=300, engine="mflux"), row(KLEIN, seconds=30, engine="mflux"),
+                                  row(IRIS, seconds=5, engine="mflux")]}]
         model_advice.annotate_advice(families, "image", "apple")
         qwen, klein, iris = families[0]["variants"]
         self.assertEqual([(a["job"], a["pick"]) for a in qwen["advice"]], [("pictures", "best")])

@@ -37,7 +37,7 @@ function state(ace: MusicSoundRuntime, over: Record<string, unknown> = {}): UseM
     runtime, families: [{ id: "ace-music-v1", name: "ACE Music", provider: "ACE Music", defaultVariantId: ACE.id, variants: [ACE] }],
     variants: [ACE], downloads: {}, installJob: IDLE, aceMusicInstallJob: ace.install, catalogLoaded: true, selectedVariant: ACE,
     installedVariants: [ACE], hasInstalledModel: true, soundVariants: [], soundVariant: null, studioMode: "music",
-    studio: { running: false }, sounds: { running: false },
+    studio: { running: false, form: { mode: "song" } }, sounds: { running: false },
     library: { items: [], diskBytes: 0, loaded: true },
     ...over,
   } as unknown as UseMusicState;

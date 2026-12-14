@@ -1,0 +1,223 @@
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import type { Page, Route } from "@playwright/test";
+import { test, expect } from "./fixtures";
+import { mockMusic } from "./audioUpscaleMocks";
+import { goTo, goToProjects, openNewProjectDialog, SHOTS_DIR, showExperimentalTabs } from "./helpers";
+import { mockVideoStudio } from "./videoMocks";
+
+// Model advice: each picker says what pictures the chosen model takes and marks the recommended model for the job.
+// A model that works from words alone, chosen with a picture in play, gets a notice that names the recommended
+// model with one button to switch to it, or to get it when it is not installed. The rows are built from the
+// backend's own first row, so the result does not depend on the computer running the test. Nothing is loaded,
+// downloaded or made.
+
+const SHOTS = process.env.ADVICE_SHOTS ?? path.join(SHOTS_DIR, "model-advice");
+const PIXEL =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#7a5c8c"/></svg>');
+
+type Row = Record<string, unknown>;
+const takes = (use: string, count: number, endFrame = false) => ({ use, count, endFrame, soundGuide: false });
+const FITS = { status: "fits", needGb: 9, usableGb: 48, headroomPct: 80, reason: "About 9 GB while it runs", basis: "measured" };
+
+function pick(job: string, which: "best" | "faster", row: Row, reason: string, licence: Row | null = null) {
+  return {
+    job, pick: which, id: row.id, name: row.name, reason, thin: false, tight: false,
+    installed: Boolean(row.availableLocally), sizeGb: row.sizeGb, gated: false, seconds: 30, licence,
+  };
+}
+
+/** A copy of a catalogue row under another id and name. */
+function clone(template: Row, id: string, name: string, installed: boolean, extra: Row = {}): Row {
+  return {
+    ...template, id, repo: id, name, availableLocally: installed, hasLocalData: installed, localStatusReason: null, gated: false,
+    territoryGate: null, fit: FITS, advice: [], slowOn: [], licence: null, ...extra,
+  };
+}
+
+const NON_COMMERCIAL = { name: "Qwen Research licence", commercial: "no" };
+const KEEPS = "Keeps a character's look from up to 4 pictures, and close to the best open model for pictures from words.";
+const BEST = "The best open model for pictures from words on the public boards, strong at text in the picture.";
+
+function imageRows(template: Row, world: { kleinInstalled: boolean }) {
+  const base = { sizeGb: 6, coreWeightsGb: 6, onDiskGb: 6, repoSizeGb: 6, runtimeFootprintGb: 9, runtimeFootprintCudaGb: 9, runtimeFootprintMpsGb: 9, runtimeFootprintCpuGb: 9, maxSide: 4096, maxPixels: null, defaultSteps: null, recommendedSettings: null };
+  const iris = clone(template, "advice/iris", "Iris-3B Turbo", true, { ...base, maxReferenceImages: 0, pictureInput: takes("none", 0) });
+  const klein = clone(template, "advice/klein", "FLUX 3 Image Klein", world.kleinInstalled, { ...base, sizeGb: 8.1, maxReferenceImages: 4, pictureInput: takes("look", 4) });
+  const qwen = clone(template, "advice/qwen", "Qwen-Image-2.1", false, { ...base, sizeGb: 23, maxReferenceImages: 1, pictureInput: takes("redraw", 1), licence: NON_COMMERCIAL });
+  klein.advice = [pick("pictures-look", "best", klein, KEEPS), pick("pictures", "faster", klein, KEEPS)];
+  qwen.advice = [pick("pictures", "best", qwen, BEST, NON_COMMERCIAL)];
+  return [iris, klein, qwen];
+}
+
+async function mockImages(page: Page, world: { kleinInstalled: boolean } = { kleinInstalled: true }): Promise<void> {
+  await page.route("**/api/images/catalog", async (route: Route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const template = body.families.flatMap((family: { variants: Row[] }) => family.variants).find((row: Row) => !row.engine && !row.gated);
+    body.families = [{ ...body.families[0], id: "advice", name: "Image models", variants: imageRows(template, world), defaultVariantId: "advice/iris" }];
+    body.latest = [];
+    await route.fulfill({ response, json: body });
+  });
+  await page.route("**/api/images/runtime", (route: Route) =>
+    route.fulfill({ json: { runtime: { activeEngine: "diffusers", realGenerationAvailable: true, message: "ready", device: null, expectedDevice: "cuda", missingDependencies: [], deviceMemoryGb: 24 } } }),
+  );
+  const outputs = [{
+    artifactId: "advice-1", modelId: "advice/klein", modelName: "FLUX 3 Image Klein", prompt: "Ada, a lighthouse keeper in a yellow coat",
+    width: 1024, height: 1024, steps: 4, guidance: 1, seed: 7, createdAt: new Date(Date.UTC(2026, 11, 1)).toISOString(), durationSeconds: 6,
+    previewUrl: PIXEL, imagePath: "/pictures/ada.png",
+  }];
+  await page.route("**/api/images/outputs", (route: Route) => route.fulfill({ json: { outputs } }));
+}
+
+const START = "The best open model for clips on the public boards that this app runs, and it starts from your picture.";
+
+async function mockVideos(page: Page): Promise<void> {
+  await mockVideoStudio(page, { host: "pc", installed: [], clips: 0 });
+  // Registered after the shared mock, so this catalogue is the one served.
+  await page.route("**/api/video/catalog", async (route: Route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const template = body.families.flatMap((family: { variants: Row[] }) => family.variants).find((row: Row) => row.id === "Wan-AI/Wan2.1-T2V-1.3B-Diffusers");
+    const wan = clone(template, "advice/wan", "Wan 2.1 T2V 1.3B", true, { acceptsImageInput: false, acceptsEndImage: false, pictureInput: takes("none", 0) });
+    const ltx = clone(template, "advice/ltx", "LTX-2.5 · distilled 4-bit", true, { acceptsImageInput: true, acceptsEndImage: true, pictureInput: takes("start", 2, true) });
+    ltx.advice = [pick("clip-from-picture", "best", ltx, START), pick("clip-from-words", "best", ltx, START)];
+    body.families = [{ ...body.families[0], id: "advice", name: "Video models", variants: [wan, ltx], defaultVariantId: "advice/wan" }];
+    await route.fulfill({ response, json: body });
+  });
+}
+
+async function shot(page: Page, name: string): Promise<void> {
+  mkdirSync(SHOTS, { recursive: true });
+  const { width } = page.viewportSize()!;
+  await page.screenshot({ path: path.join(SHOTS, `${name}-${width}.png`) });
+}
+
+for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 }]) {
+  test.describe(`model advice at ${viewport.width} x ${viewport.height}`, () => {
+    test.use({ viewport });
+    test.setTimeout(120_000);
+
+    test("Image Studio: the picture line, the recommended mark, and the notice for a words-only model", async ({ page }) => {
+      await mockImages(page);
+      await goTo(page, "Images", "Studio");
+      const model = page.locator(".image-studio__model select").first();
+      await expect(model).toBeVisible({ timeout: 20_000 });
+
+      // With no picture the job is pictures from words: the faster pick is first, and the best one is named with
+      // its licence and a button that opens the Models page.
+      await expect(model.locator("option").first()).toHaveText("FLUX 3 Image Klein (faster)");
+      await model.selectOption("advice/iris");
+      const advice = page.locator(".image-studio__model .model-advice").first();
+      await expect(advice).toContainText("Words only: cannot use your pictures");
+      await expect(advice).toContainText("Qwen-Image-2.1, not installed.");
+      await expect(advice).toContainText("Qwen Research licence: no commercial use.");
+      await expect(advice.getByRole("button", { name: "Get Qwen-Image-2.1 (23 GB)" })).toBeVisible();
+      await shot(page, "image-studio-words-only");
+
+      // A model that keeps a look takes the picture.
+      await model.selectOption("advice/klein");
+      await expect(advice).toContainText("Takes pictures: keeps a character's look (up to 4)");
+      await page.getByRole("button", { name: "From gallery" }).click();
+      await page.locator(".input-image-choice").first().click();
+      await expect(page.locator(".input-image-item")).toHaveCount(1);
+      await expect(model.locator("option").first()).toHaveText("FLUX 3 Image Klein (recommended)");
+      await expect(advice.locator(".badge.accent")).toHaveText("Recommended");
+      await shot(page, "image-studio-recommended");
+
+      // Back on the words-only model the picture cannot be used: the notice says so and switches in one click.
+      await model.selectOption("advice/iris");
+      const notice = page.locator(".model-advice-notice");
+      await expect(notice).toContainText("Iris-3B Turbo cannot use your pictures");
+      await expect(notice).toContainText("Recommended: FLUX 3 Image Klein.");
+      await notice.scrollIntoViewIfNeeded();
+      await shot(page, "image-studio-notice");
+      await notice.getByRole("button", { name: "Switch to FLUX 3 Image Klein" }).click();
+      await expect(model).toHaveValue("advice/klein");
+      await expect(notice).toHaveCount(0);
+      await expect(page.locator(".input-image-item")).toHaveCount(1);
+    });
+
+    test("Image Studio: a recommended model that is not installed is offered, never downloaded", async ({ page }) => {
+      const downloads: string[] = [];
+      page.on("request", (request) => {
+        if (request.method() === "POST" && /download/.test(request.url())) downloads.push(request.url());
+      });
+      await mockImages(page, { kleinInstalled: false });
+      await goTo(page, "Images", "Studio");
+      const advice = page.locator(".image-studio__model .model-advice").first();
+      await expect(advice).toContainText("Words only: cannot use your pictures", { timeout: 20_000 });
+      await shot(page, "image-studio-not-installed");
+      await advice.getByRole("button", { name: /^Get / }).first().click();
+      await expect(page.getByRole("heading", { name: "Image Models" }).first()).toBeVisible();
+      expect(downloads).toEqual([]);
+    });
+
+    test("Video Studio: starts from a picture or words only, and the recommended model first", async ({ page }) => {
+      await mockVideos(page);
+      await showExperimentalTabs(page);
+      await goTo(page, "Video", "Studio");
+      const model = page.locator(".video-studio__picker select");
+      await expect(model).toBeVisible({ timeout: 20_000 });
+      await expect(model.locator("option").first()).toContainText("LTX-2.5 · distilled 4-bit (recommended)");
+      await model.selectOption("advice/ltx");
+      const advice = page.locator(".video-studio .model-advice").first();
+      await expect(advice).toContainText("Starts from a picture, and can end on one");
+      await expect(advice.locator(".badge.accent")).toHaveText("Recommended");
+      await shot(page, "video-studio-recommended");
+      await model.selectOption("advice/wan");
+      await expect(advice).toContainText("Words only: cannot use your pictures");
+      await expect(advice.locator(".badge.accent")).toHaveCount(0);
+      await shot(page, "video-studio-words-only");
+    });
+
+    test("Music: the recommended model for the job is marked with its reason", async ({ page }) => {
+      await mockMusic(page, { host: "pc" });
+      await page.route("**/api/music/catalog", async (route: Route) => {
+        const response = await route.fetch();
+        const body = await response.json();
+        let first = true;
+        for (const family of body.families) {
+          for (const row of family.variants as Row[]) {
+            Object.assign(row, { availableLocally: true, weightsSource: "checkpoints", packInstalled: true, ready: true, textEncoderReady: true, licenceAccepted: true, advice: [] });
+            if (row.kind !== "sound" && first) {
+              first = false;
+              row.advice = [pick("song", "best", row, "Full songs with sung vocals at 48 kHz, the newest of the open song models here."), pick("instrumental", "best", row, "Full songs with sung vocals at 48 kHz, the newest of the open song models here.")];
+            }
+          }
+        }
+        await route.fulfill({ response, json: body });
+      });
+      await goTo(page, "Music and Audio", "Studio");
+      const advice = page.locator(".music-studio__model-bar .model-advice").first();
+      await expect(advice.locator(".badge.accent")).toHaveText("Recommended", { timeout: 20_000 });
+      await expect(advice).toContainText("Full songs with sung vocals");
+      await expect(advice).not.toContainText("Words only");
+      await shot(page, "music-studio-recommended");
+    });
+
+    test("New project dialog: each model says what pictures it takes, and Automatic says how it chooses", async ({ page }) => {
+      await mockImages(page);
+      await mockVideos(page);
+      await goToProjects(page);
+      const dialog = await openNewProjectDialog(page);
+      await dialog.getByText("Models", { exact: true }).click();
+      await expect(dialog).toContainText("Automatic uses the quickest installed model, or for a film with a cast");
+      await expect(dialog).toContainText("Automatic uses the best installed model that starts a clip from its picture.");
+      const imageModel = dialog.locator("label", { hasText: "Image model" }).locator("select");
+      const videoModel = dialog.locator("label", { hasText: "Video model" }).locator("select");
+      await expect(imageModel.locator("option").nth(1)).toHaveText("FLUX 3 Image Klein (recommended)");
+      await imageModel.selectOption("advice/iris");
+      await expect(dialog).toContainText("Words only: cannot use your pictures");
+      await videoModel.selectOption("advice/wan");
+      const notice = dialog.locator(".model-advice-notice");
+      await expect(notice).toContainText("Wan 2.1 T2V 1.3B cannot use your pictures");
+      await expect(notice).toContainText("a shot's clip cannot start from its picture");
+      await notice.scrollIntoViewIfNeeded();
+      await shot(page, "new-project-models");
+      await notice.getByRole("button", { name: "Switch to LTX-2.5 · distilled 4-bit" }).click();
+      await expect(videoModel).toHaveValue("advice/ltx");
+      await expect(notice).toHaveCount(0);
+    });
+  });
+}

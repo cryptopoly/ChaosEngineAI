@@ -133,6 +133,26 @@ def _with_refusal_notes(text: str, tool_calls: Any) -> str:
     return "\n\n".join([text, *notes]) if text else "\n".join(notes)
 
 
+def _owner_only(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The thread as a stuck or resumed Keep going run shows it to the model: what the user wrote (with the reply each
+    message answers), without the app's nudges and the model's replies to them. A model that gave the same wrong
+    reply three times copied it a fourth time from its history, whatever the nudge said (2026-12-14). Nothing is
+    removed from the thread on screen."""
+    out: list[dict[str, Any]] = []
+    for index, message in enumerate(messages):
+        text = str(message.get("text") or "").strip()
+        if message.get("role") != "user" or message.get("keepGoing") or not text:
+            continue
+        before = messages[index - 1] if index else {}
+        if out and before.get("role") == "assistant" and str(before.get("text") or "").strip():
+            out.append({"role": "assistant", "text": str(before["text"])})
+        if out and out[-1]["role"] == "user":
+            out[-1]["text"] += f"\n\n{text}"
+        else:
+            out.append({"role": "user", "text": text})
+    return [*out, {"role": "assistant", "text": "I will carry on from the project as it is now."}] if out else []
+
+
 def _build_history_with_reasoning(
     messages: list[dict[str, Any]],
     *,

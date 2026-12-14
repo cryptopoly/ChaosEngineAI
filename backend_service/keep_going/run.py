@@ -147,6 +147,12 @@ class Run:
               "error_streaks", "turn_failures", "last_error", "seen_jobs", "resumes", "gpu_mode",
               "adapter", "last_reply", "stall_minutes")
 
+    @property
+    def afresh(self) -> bool:
+        """The next turn reads the brief and the project's state, not the model's own earlier replies: after a Resume,
+        and once a nudge changed nothing."""
+        return self.nudge_why == "resume" or self.no_progress > 0
+
     def record(self) -> dict[str, Any]:
         return {k: copy.deepcopy(getattr(self, k)) for k in self._SAVED}
 

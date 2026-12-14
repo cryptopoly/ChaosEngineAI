@@ -32,7 +32,7 @@ class AppHooks:
         except Exception as exc:  # noqa: BLE001 - a saved template the model no longer accepts
             raise TurnStartError("turn_failed", f"the saved chat settings are not valid any more: {exc}") from exc
         turn = {"runId": run.id, "nudge": run.nudges, "cap": run.cap, "abort": run.abort, "autoUntil": auto_until,
-                "why": run.nudge_why}
+                "why": run.nudge_why, "afresh": run.afresh}
         try:
             self.state.generate_stream(request, app_request=run.app_request, keep_going=turn, background=True)
         except HTTPException as exc:

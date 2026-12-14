@@ -208,7 +208,7 @@ class FilmState:
         lacks = self.lacks(goal)
         text = f"{head} Still missing: {'; '.join(lacks)}." if lacks else f"{head} Nothing is missing."
         if self.no_music_model and not self.music and self.shots_done:
-            text += f" No music can be made here now ({self.no_music_model}) Finish the film without it and say so."
+            text += f" No music can be made here now ({self.no_music_model}) The film goes without it: do not call make_music. The app tells the user."
         return text
 
     def snapshot(self) -> dict[str, Any]:

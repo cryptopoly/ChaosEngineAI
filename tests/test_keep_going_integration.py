@@ -277,6 +277,25 @@ class ScriptedRunTests(Harness):
         run = self.wait_stopped()
         self.assertEqual(run["stopCode"], "no_progress")
 
+    def test_a_lead_that_repeats_itself_stops_reading_its_own_replies(self):
+        """A lead copied its old "the pack is missing" reply for as long as it could see it (2026-12-14)."""
+        seen = []
+
+        def script(model, history):
+            seen.append([str(m.get("text") or "") for m in history])
+            return result("The music pack is missing.")
+
+        self.use(script)
+        self.start(grant="auto", hours=2)
+        self.assertEqual(self.wait_stopped()["stopCode"], "no_progress")
+        self.assertTrue(len(seen) >= 3 and all("The music pack is missing." not in texts for texts in seen), seen)
+        self.assertTrue(any("Bakery ad" in m["text"] for m in self.messages() if m.get("keepGoing")))
+        count = len(seen)
+        keep_going.for_state(self.state).resume(self.sid, app_request=self.app_request())
+        self.wait_stopped()
+        self.assertNotIn("The music pack is missing.", seen[count])  # nor after Carry on
+        self.assertEqual(sum(m["text"] == "The music pack is missing." for m in self.messages()), len(seen))  # on screen
+
     def test_a_question_stops_for_the_owner_and_their_answer_carries_on(self):
         asked = {"n": 0}
 

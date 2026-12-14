@@ -255,6 +255,7 @@ class KeepGoing:
             run.abort = threading.Event()
             run.turn_pending = False
             run.nudge_why = "resume"
+            run.last_error = None  # from before the pause: the project's state below says what is missing now
             run.snapshot = None
             self._save()
         self.hooks.log("info", f"Keep going resumed for chat {session_id} ({run.id}).")
@@ -642,7 +643,7 @@ class KeepGoing:
             jobs = self.hooks.chat_jobs()
             view = self.adapters(run.adapter).read(goal=goal, project_id=project_id, outcome=None,
                                                     last_reply=run.last_reply, jobs=jobs, since=run.started_at)
-            include_goal = why in ("resume", "start") or not self.hooks.goal_in_history(run)
+            include_goal = why == "start" or run.afresh or not self.hooks.goal_in_history(run)
         except Exception as exc:  # noqa: BLE001 - a failed read must not leave the run stuck in "dispatching"
             with self._lock:
                 run.dispatching = False

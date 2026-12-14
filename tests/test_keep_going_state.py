@@ -148,6 +148,20 @@ class FilmStateTests(unittest.TestCase):
         f.render = "done"
         self.assertTrue(f.complete("a film with a piano score"))
 
+    def test_a_stuck_run_reads_what_the_user_said_and_what_they_answered(self):
+        from backend_service.state._helpers import _owner_only
+
+        def said(role, text, **more):
+            return {"role": role, "text": text, **more}
+
+        nudge = said("user", "Keep going (automatic message 1 of 20)", keepGoing={"nudge": 1})
+        thread = [said("user", "A film."), said("assistant", "Starting."), nudge, said("assistant", "Blue or red?"),
+                  said("user", "Blue."), said("assistant", "No pack."), nudge, said("assistant", "No pack.")]
+        self.assertEqual([(m["role"], m["text"]) for m in _owner_only(thread)], [
+            ("user", "A film."), ("assistant", "Blue or red?"), ("user", "Blue."),
+            ("assistant", "I will carry on from the project as it is now.")])
+        self.assertEqual(_owner_only([nudge, said("assistant", "No pack.")]), [])
+
     def test_a_brief_that_says_no_music_gets_none(self):
         f = FilmState(project_id="p", name="n", revision=1, shots=1)
         self.assertEqual(f.lacks("a film"), ["music", "the final render"])

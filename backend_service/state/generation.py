@@ -38,6 +38,7 @@ from backend_service.state.metrics import speculative_profile
 from backend_service.models import GenerateRequest, LoadModelRequest
 from backend_service.state._helpers import (
     _build_history_with_reasoning,
+    _owner_only,
     _build_sampler_overrides,
     _compose_chat_system_prompt,
     _history_token_budget,
@@ -607,8 +608,9 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
 
         _apply_canonical_hint(state, effective_canonical_repo)
 
+        afresh = keep_going is not None and keep_going.get("afresh")
         history = _build_history_with_reasoning(
-            session["messages"],
+            _owner_only(session["messages"]) if afresh else session["messages"],
             # Don't replay prior <think> reasoning — upstream chat templates
             # (Qwen3 / DeepSeek-R1) strip it, and re-feeding it bloats the
             # prompt every turn. token_budget windows the oldest turns out so

@@ -376,7 +376,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                     "ISTA's mixed-precision build, where each tensor has its own precision: 15.5 GB of model, of which about 14 GB is on "
                     "the card, and a 21.8 GB n-gram table (Q8_0) that stays on the disk and is read as needed. Its authors measured it "
                     "level with the full-precision model on five benchmarks. Leaves room for a long context on a 24 GB card and suits a "
-                    "16 GB one. The MTP head for Speculative decoding is inside the file (152 to about 216 tokens/s on an RTX 4090). Needs llama.cpp b13099 or newer."
+                    "16 GB one. The MTP head for Speculative decoding is inside the file (152 to about 216 tokens/s on a 24 GB card). Needs llama.cpp b13099 or newer."
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",

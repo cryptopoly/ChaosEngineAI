@@ -353,17 +353,17 @@ MUSIC_MODEL_FAMILIES: list[dict[str, Any]] = [
                         # the same RTX 4090 with the limits it sets for such a card, so a slower card needs longer;
                         # the 600 s points continue the measured line.
                         "smallerCards": [
-                            {"belowGb": 21.0, "basis": "estimated", "source": "an RTX 4090 held to a 16 GB card's limits",
-                             "measuredOn": "an RTX 4090 held to a 16 GB card's limits",
+                            {"belowGb": 21.0, "basis": "estimated", "source": "the smaller setting it uses on a 16 GB card",
+                             "measuredOn": "the smaller setting it uses on a 16 GB card",
                              "wallSecondsAt": [[30, 10.2], [60, 18.0], [180, 49.0], [600, 170.0]],
                              "secondsPer10sAudio": 2.8, "peakGb": 13.0, "idleGb": 13.0, "diskGb": 9.2},
-                            {"belowGb": 12.5, "basis": "estimated", "source": "an RTX 4090 held to a 10 GB card's limits",
-                             "measuredOn": "an RTX 4090 held to a 10 GB card's limits",
+                            {"belowGb": 12.5, "basis": "estimated", "source": "the smaller setting it uses on a 10 GB card",
+                             "measuredOn": "the smaller setting it uses on a 10 GB card",
                              "wallSecondsAt": [[30, 12.5], [60, 17.7], [180, 46.6], [600, 160.0]],
                              "secondsPer10sAudio": 2.7, "peakGb": 7.1, "idleGb": 4.5, "diskGb": 9.2, "hostPeakGb": 9.0},
                             # Below 9 GB the models take turns on the card, so every song loads them again.
-                            {"belowGb": 9.0, "basis": "estimated", "source": "an RTX 4090 held to an 8 GB card's limits",
-                             "measuredOn": "an RTX 4090 held to an 8 GB card's limits",
+                            {"belowGb": 9.0, "basis": "estimated", "source": "the smaller setting it uses on an 8 GB card",
+                             "measuredOn": "the smaller setting it uses on an 8 GB card",
                              "wallSecondsAt": [[30, 53.5], [60, 57.1], [180, 82.8], [600, 175.0]],
                              "secondsPer10sAudio": 4.6, "peakGb": 4.2, "idleGb": 0.9, "diskGb": 8.6, "hostPeakGb": 9.0},
                         ],
@@ -373,7 +373,7 @@ MUSIC_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "defaultSettings": {"seconds": 120, "variations": 1, "vocalLanguage": "en", "format": "flac24",
                                     "sampleRate": 48000, "channels": 2, "writeScore": True},
                 "note": "Runs in its own pack. The first start on an NVIDIA GPU prepares the model for that card: about "
-                        "2 minutes on an RTX 4090, 10 to 20 minutes on slower computers by the makers' account.",
+                        "2 minutes on a fast 24 GB card, 10 to 20 minutes on slower computers by the makers' account.",
             },
         ],
     },

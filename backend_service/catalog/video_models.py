@@ -331,7 +331,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
         "headline": "LTX-2.5 with sound on Apple Silicon: a 4 s clip in about 2 minutes.",
         "summary": (
             "LTX-2.5 and LTX-2.3 q4 run on their own MLX engine (ltx-2-mlx): the fastest and cleanest video "
-            "path measured on a Mac, with stereo sound. The prince-canuma LTX-2 and LTX-2.3 rows "
+            "path on a Mac, with stereo sound. The prince-canuma LTX-2 and LTX-2.3 rows "
             "run through Blaizzy/mlx-video: distilled variants are fast iteration paths with "
             "fixed low-step sampling, 'dev' variants run CFG steps for best fidelity. Neither "
             "uses torch or MPS."

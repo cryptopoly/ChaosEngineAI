@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
 import {
   cancelVideoGeneration,
@@ -474,6 +474,15 @@ export function useVideoState(
   }, [backendOnline, gpuBundleInstallRunning]);
 
   // ── Data fetching ───────────────────────────────────────────
+  /** The outputs alone, for an open gallery (B1463): no catalogue, runtime or download requests. */
+  const refreshVideoOutputs = useCallback(async () => {
+    try {
+      setVideoOutputs(await getVideoOutputs());
+    } catch {
+      // A background read: the gallery keeps what it shows.
+    }
+  }, []);
+
   async function refreshVideoData() {
     // The outputs show as soon as they arrive, not after the slower catalog (B1394, as in the image gallery).
     const outputsRequest = getVideoOutputs().then((value) => {
@@ -892,6 +901,7 @@ export function useVideoState(
     videoDiscoverHasActiveFilters,
     // Handlers
     refreshVideoData,
+    refreshVideoOutputs,
     handleVideoDownload,
     handleCancelVideoDownload,
     handleDeleteVideoDownload,

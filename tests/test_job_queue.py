@@ -182,6 +182,39 @@ class HeavyJobQueueTests(unittest.TestCase):
 
 
 
+class FinishedCountTests(unittest.TestCase):
+    """B1463: an open gallery reads its list again when this count moves."""
+
+    def test_counts_jobs_that_ran_not_ones_cancelled_while_waiting(self):
+        queue = HeavyJobQueue()
+        self.assertEqual(queue.finished, 0)
+        with queue.slot("image", "agent", "poster"):
+            self.assertEqual(queue.finished, 0)
+        self.assertEqual(queue.finished, 1)
+        with self.assertRaises(RuntimeError):
+            with queue.slot("video", "storyboard", "clip"):
+                raise RuntimeError("failed")
+        self.assertEqual(queue.finished, 2)
+        waiting = queue.enqueue("music", "ui", "song")
+        queue.release(waiting)
+        self.assertEqual(queue.finished, 2)
+
+    def test_route(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+
+        from backend_service.helpers.job_queue import HEAVY_JOBS
+        from backend_service.routes.health import router
+
+        app = FastAPI()
+        app.include_router(router)
+        client = TestClient(app)
+        before = client.get("/api/jobs/finished").json()["finished"]
+        with HEAVY_JOBS.slot("image", "agent", "poster"):
+            pass
+        self.assertEqual(client.get("/api/jobs/finished").json()["finished"], before + 1)
+
+
 class ProgressRouteQueueTests(unittest.TestCase):
     def test_progress_routes_report_queue_state(self):
         from fastapi.testclient import TestClient

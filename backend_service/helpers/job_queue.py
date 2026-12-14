@@ -77,6 +77,7 @@ class HeavyJobQueue:
         self._running: _Ticket | None = None
         self._ids = itertools.count(1)
         self._start_listeners: list[Callable[[str], Any]] = []
+        self.finished = 0  # jobs that ran and ended, however they ended: an open gallery reads its list again (B1463)
 
     def add_start_listener(self, listener: Callable[[str], Any]) -> None:
         """Call ``listener(kind)`` when a job starts (warm workers of other kinds then free their memory)."""
@@ -162,6 +163,7 @@ class HeavyJobQueue:
         with self._cond:
             if self._running is ticket:
                 self._running = None
+                self.finished += 1
             elif ticket in self._waiting:
                 self._waiting.remove(ticket)
             self._cond.notify_all()

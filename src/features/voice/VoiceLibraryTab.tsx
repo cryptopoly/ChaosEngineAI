@@ -18,6 +18,7 @@ import { downloadBlob, formatClock } from "./audio";
 import { exportTranscript, speakerNamer, type ExportFormat } from "./studio/transcript";
 import { clearLibraryFilter, peekLibraryFilter, speechVoice } from "./libraryVoice";
 import { appConfirmAction } from "../../utils/appConfirm";
+import { useRefreshWhileOpen } from "../../hooks/useRefreshWhileOpen";
 
 export interface VoiceLibraryTabProps {
   backendOnline: boolean;
@@ -238,6 +239,8 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
     const timer = window.setTimeout(() => void load(), 200);
     return () => window.clearTimeout(timer);
   }, [backendOnline, load]);
+  // Speech an agent or the project lead made while this is open.
+  useRefreshWhileOpen(backendOnline, load, { onOpen: false });
 
   const remove = async (ids: string[]) => {
     const message =

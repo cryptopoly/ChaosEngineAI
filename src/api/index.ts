@@ -587,6 +587,7 @@ export {
   getImageDownloadStatus,
   getImageGenerationProgress,
   getImageOutputs,
+  getFinishedJobCount,
   getImageRuntime,
   preloadImageModel,
   unloadImageModel,

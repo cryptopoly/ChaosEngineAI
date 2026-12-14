@@ -4,7 +4,7 @@
  * newest, oldest or longest. Cards are draggable (`application/x-chaos-media`); the keyboard path is the
  * Send to storyboard menu.
  */
-import { useEffect, useMemo, useState, type DragEvent } from "react";
+import { useMemo, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { TabRequest } from "../../constants";
 import { AudioPlayer } from "../../components/AudioPlayer";
@@ -17,6 +17,7 @@ import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/Gal
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import type { UseMusicState } from "../../hooks/useMusicState";
+import { useRefreshWhileOpen } from "../../hooks/useRefreshWhileOpen";
 import type { MusicLibraryItem } from "../../types";
 import { ALL_PROJECTS, projectOptions, untaggedCount } from "../../utils/galleryProject";
 import { ConfirmDialog } from "../storyboard/ConfirmDialog";
@@ -164,9 +165,8 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
 
   // Opening the Library shows what the backend has now (a track made in another window, a delete).
   const { refreshLibrary } = library;
-  useEffect(() => {
-    if (backendOnline) void refreshLibrary();
-  }, [backendOnline, refreshLibrary]);
+  // It also follows the jobs that finish while it is open (a song the project lead made).
+  useRefreshWhileOpen(backendOnline, refreshLibrary);
 
   const items = useMemo(() => filterLibrary(library.items, filter), [library.items, filter]);
   const tags = useMemo(() => allTags(library.items), [library.items]);

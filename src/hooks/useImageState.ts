@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import {
   cancelImageGeneration,
   generateImage,
@@ -380,6 +380,15 @@ export function useImageState(
     }, 2000);
     return () => window.clearInterval(interval);
   }, [hasActiveImageDownloads, backendOnline]);
+
+  /** The outputs alone, for an open gallery (B1463): no catalogue, runtime or download requests. */
+  const refreshImageOutputs = useCallback(async () => {
+    try {
+      setImageOutputs(await getImageOutputs());
+    } catch {
+      // A background read: the gallery keeps what it shows.
+    }
+  }, []);
 
   async function refreshImageData() {
     // The outputs show as soon as they arrive: the catalog takes seconds on a cold start, and until it came the
@@ -873,6 +882,7 @@ export function useImageState(
     imageGalleryModelCount,
     // Handlers
     refreshImageData,
+    refreshImageOutputs,
     handleImageDownload,
     handleCancelImageDownload,
     handleDeleteImageDownload,

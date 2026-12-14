@@ -307,6 +307,9 @@ class GateGrantTests(unittest.TestCase):
             self.assertEqual(self.run_review(gate)[0], "auto")
             live[0] = time.time() - 1
             self.assertEqual(self.run_review(gate)[0], "card")
+            # And back: a turn that started on "Keep going by itself" asks once the owner chose "Ask me first".
+            back = StudioGate("s", auto_approve=True, auto_until=time.time() + 60, grant_now=lambda: None)
+            self.assertEqual(self.run_review(back)[0], "card")
 
 
 class FilmLengthTests(unittest.TestCase):

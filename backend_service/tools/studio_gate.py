@@ -647,10 +647,10 @@ class StudioGate:
                 self.tier.exempt.add(json.dumps(merged, sort_keys=True, default=str))
 
     def _auto_now(self) -> bool:
-        if self.auto_approve and (self.auto_until is None or time.time() < self.auto_until):
-            return True
-        until = self.grant_now() if self.grant_now is not None else None
-        return until is not None and time.time() < until
+        if self.grant_now is not None:  # the run's grant decides, both ways: "ask me first" chosen mid-turn holds too
+            until = self.grant_now()
+            return until is not None and time.time() < until
+        return self.auto_approve and (self.auto_until is None or time.time() < self.auto_until)
 
     def review(self, tool_calls: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
         """Generator: yields plan events while waiting; returns ``{call_id: answer}`` for calls not to run, where

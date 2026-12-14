@@ -321,4 +321,5 @@ export type {
 
 export type * from "./types/storyboard";
 
+export type * from "./types/advice";
 export type * from "./types/music";

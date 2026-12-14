@@ -1,0 +1,146 @@
+/**
+ * What a model picker says under itself: one line on what pictures the chosen model takes, and a "Recommended"
+ * mark with the catalogue's reason when it is the pick for the job on this computer. `WordsOnlyNotice` is the
+ * notice nobody can miss once a picture or a cast is in play and the chosen model works from words alone: it names
+ * the recommended model and has one button to switch to it, or to get it when it is not installed.
+ */
+import { useTranslation } from "react-i18next";
+import type { AdviceJob, ModelAdvicePick, PictureInput } from "../../types";
+import { formatGb } from "../RunEstimateStrip";
+import { adviceLicenceText, adviceOf, pictureInputText } from "./adviceText";
+import "./studio.css";
+
+type TFn = (key: string, options: Record<string, unknown>) => string;
+
+export interface ModelAdviceLineProps {
+  /** Omit for a kind of model that never takes pictures (music): the line is then left out. */
+  pictureInput?: PictureInput | null;
+  showPictureInput?: boolean;
+  row: { id: string; advice?: ModelAdvicePick[] } | null;
+  /** The jobs this picker is for; the row's recommendation for one of them is shown. */
+  jobs: readonly AdviceJob[];
+  /** The job's recommended model when it is not the chosen one and not installed: named, with a button to get it. */
+  suggest?: ModelAdvicePick | null;
+  onGet?: (pick: ModelAdvicePick) => void;
+}
+
+export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jobs, suggest, onGet }: ModelAdviceLineProps) {
+  const { t } = useTranslation("studio");
+  const tf = t as unknown as TFn;
+  if (!row) return null;
+  const pick = adviceOf(row, jobs);
+  const licence = pick ? adviceLicenceText(tf, pick) : null;
+  const wordsOnly = !pictureInput || pictureInput.use === "none";
+  const other = suggest && !suggest.installed && suggest.id !== row.id && pick?.pick !== "best" ? suggest : null;
+  const otherLicence = other ? adviceLicenceText(tf, other) : null;
+  if (!showPictureInput && !pick && !other) return null;
+  return (
+    <div className="model-advice">
+      {showPictureInput ? (
+        <p className={`model-advice__pictures${wordsOnly ? " model-advice__pictures--none" : ""}`}>{pictureInputText(tf, pictureInput)}</p>
+      ) : null}
+      {pick ? (
+        <p className="model-advice__pick">
+          <span className={`badge ${pick.pick === "best" ? "accent" : "muted"}`}>
+            {pick.pick === "best"
+              ? t("advice.recommended", { defaultValue: "Recommended" })
+              : t("advice.faster", { defaultValue: "Faster" })}
+          </span>
+          <span>
+            {pick.reason}
+            {pick.tight ? ` ${t("advice.tight", { defaultValue: "A tight fit on this computer: close other apps first." })}` : ""}
+            {licence ? ` ${licence}` : ""}
+          </span>
+        </p>
+      ) : null}
+      {other ? (
+        <p className="model-advice__pick">
+          <span className="badge muted">{t("advice.recommended", { defaultValue: "Recommended" })}</span>
+          <span>
+            {t("advice.notInstalled", { model: other.name, reason: other.reason, defaultValue: "{model}, not installed. {reason}" })}
+            {otherLicence ? ` ${otherLicence}` : ""}
+          </span>
+          {onGet ? (
+            <button type="button" className="secondary-button model-advice__get" onClick={() => onGet(other)}>
+              {other.sizeGb
+                ? t("advice.getSized", { model: other.name, size: formatGb(tf, other.sizeGb), defaultValue: "Get {model} ({size})" })
+                : t("advice.get", { model: other.name, defaultValue: "Get {model}" })}
+            </button>
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export interface WordsOnlyNoticeProps {
+  /** The chosen model's name. */
+  model: string;
+  /** What is being left out: a picture added in a Studio, a clip's start picture, or a film's cast. */
+  about: "picture" | "start" | "cast" | "shot";
+  /** The catalogue's pick for the job that uses the pictures; null when none runs on this computer. */
+  recommended: ModelAdvicePick | null;
+  /** Choose the recommended model (it is installed). */
+  onSwitch?: (id: string) => void;
+  /** Open where the recommended model is downloaded (it is not installed). Nothing downloads without a click there. */
+  onGet?: (pick: ModelAdvicePick) => void;
+  /** Take the pictures away instead (a Studio), so the notice goes. */
+  onRemove?: () => void;
+}
+
+export function WordsOnlyNotice({ model, about, recommended, onSwitch, onGet, onRemove }: WordsOnlyNoticeProps) {
+  const { t } = useTranslation("studio");
+  const tf = t as unknown as TFn;
+  const body = {
+    picture: t("advice.wordsOnlyPicture", { defaultValue: "It works from words only, so the picture you added is left out." }),
+    start: t("advice.wordsOnlyStart", { defaultValue: "It makes clips from words only, so your start picture is left out." }),
+    shot: t("advice.wordsOnlyShot", { defaultValue: "It makes clips from words only, so a shot's clip cannot start from its picture." }),
+    cast: t("advice.wordsOnlyCast", {
+      defaultValue: "It works from words only, so your cast's pictures are left out and each character is only described in words.",
+    }),
+  }[about];
+  const licence = recommended ? adviceLicenceText(tf, recommended) : null;
+  const remove = onRemove ? (
+    <button type="button" className="secondary-button" onClick={onRemove}>
+      {t("advice.removePictures", { defaultValue: "Remove the pictures" })}
+    </button>
+  ) : null;
+  return (
+    <div className="callout warning model-advice-notice" role="status">
+      <strong>
+        {about === "cast"
+          ? t("advice.castTitle", { model, defaultValue: "{model} cannot keep your cast's look" })
+          : t("advice.wordsOnlyTitle", { model, defaultValue: "{model} cannot use your pictures" })}
+      </strong>
+      <p>{body}</p>
+      {recommended ? (
+        <>
+          <p>
+            {t("advice.recommendedIs", { model: recommended.name, reason: recommended.reason, defaultValue: "Recommended: {model}. {reason}" })}
+            {licence ? ` ${licence}` : ""}
+          </p>
+          <div className="button-row">
+            {recommended.installed && onSwitch ? (
+              <button type="button" className="primary-button" onClick={() => onSwitch(recommended.id)}>
+                {t("advice.switchTo", { model: recommended.name, defaultValue: "Switch to {model}" })}
+              </button>
+            ) : null}
+            {!recommended.installed && onGet ? (
+              <button type="button" className="primary-button" onClick={() => onGet(recommended)}>
+                {recommended.sizeGb
+                  ? t("advice.getSized", { model: recommended.name, size: formatGb(tf, recommended.sizeGb), defaultValue: "Get {model} ({size})" })
+                  : t("advice.get", { model: recommended.name, defaultValue: "Get {model}" })}
+              </button>
+            ) : null}
+            {remove}
+          </div>
+        </>
+      ) : (
+        <>
+          <p>{t("advice.noneRuns", { defaultValue: "No model that can use pictures fits this computer." })}</p>
+          {remove ? <div className="button-row">{remove}</div> : null}
+        </>
+      )}
+    </div>
+  );
+}

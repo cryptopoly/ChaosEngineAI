@@ -106,7 +106,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
   }
 
   const soundsMode = (music.soundVariant ? music.studioMode : "music") === "sounds";
-  const header = <MusicStudioHeader music={music} fit={soundsMode ? music.sounds.estimate?.fit : estimate?.fit} onOpenExternalUrl={onOpenExternalUrl} />;
+  const header = <MusicStudioHeader music={music} fit={soundsMode ? music.sounds.estimate?.fit : estimate?.fit} onOpenExternalUrl={onOpenExternalUrl} onGetModel={() => onTabChange("music-models")} />;
   // Models and Library sit beside the page title, as on the other Studios.
   const headerActions = (
     <PageHeaderActions>

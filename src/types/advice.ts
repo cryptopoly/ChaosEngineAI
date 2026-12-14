@@ -1,0 +1,46 @@
+/** What pictures a model takes on the engine that runs it here (backend `media_input.picture_input`). */
+export interface PictureInput {
+  /** `look`: keeps a character's look from pictures. `redraw`: draws over one start picture. `start`: a clip's
+   * first frame. `none`: words only. */
+  use: "none" | "look" | "redraw" | "start";
+  /** How many pictures one run takes. */
+  count: number;
+  /** A clip can also end on a picture. */
+  endFrame: boolean;
+  /** A clip can follow a voice clip (lip sync). */
+  soundGuide: boolean;
+}
+
+/** A job the catalogue ranks models for (backend `catalog/advice.py`). */
+export type AdviceJob =
+  | "pictures"
+  | "pictures-look"
+  | "clip-from-picture"
+  | "clip-from-words"
+  | "song"
+  | "instrumental"
+  | "sound"
+  | "speech"
+  | "voice-clone"
+  | "picture-upscale"
+  | "video-upscale";
+
+/** One recommendation: the best model for a job on this computer, or a much faster one. */
+export interface ModelAdvicePick {
+  job: AdviceJob;
+  pick: "best" | "faster";
+  id: string;
+  name: string;
+  /** One line a person understands, from the catalogue. */
+  reason: string;
+  /** The rank rests on the maker's own figures or an older release. */
+  thin: boolean;
+  /** It runs here, with little memory to spare. */
+  tight: boolean;
+  installed: boolean;
+  sizeGb?: number | null;
+  gated: boolean;
+  seconds?: number | null;
+  /** Set only when the licence limits (`limited`) or forbids (`no`) commercial use. */
+  licence?: { name: string; commercial: "no" | "limited" } | null;
+}

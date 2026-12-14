@@ -1497,6 +1497,13 @@
     "underLimit": "이 모델의 최소 크기({min} px)보다 작습니다.",
     "current": "현재 크기: {width} x {height}({megapixels} MP)"
   },
+  "shapeUse": {
+    "wide": null,
+    "stories": null,
+    "post": null,
+    "postTaller": null,
+    "square": null
+  },
   "estimate": {
     "time": "약 {time}",
     "timeUnknown": "시간: 첫 실행 전에는 알 수 없음",
@@ -3526,6 +3533,8 @@
       "wide": null,
       "tall": null,
       "square": null,
+      "post": null,
+      "postTaller": null,
       "label": null,
       "shape": null,
       "export": null,

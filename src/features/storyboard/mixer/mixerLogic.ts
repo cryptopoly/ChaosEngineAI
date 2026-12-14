@@ -13,10 +13,11 @@ import type {
   VoiceLibrarySummary,
 } from "../../../types";
 import type { AudioLibraryChoice } from "../../../components/InputAudioPicker";
+import { POST_RATIOS } from "../formatLogic";
 import { dropToAnchor, shiftPosition, type AudioLaneId, type PositionPatch } from "./timelineGeometry";
 
 // ---- export presets ----
-export const EXPORT_PRESET_ORDER: StoryboardExportPreset[] = ["16:9", "9:16", "1:1"];
+export const EXPORT_PRESET_ORDER: StoryboardExportPreset[] = ["16:9", "9:16", "1:1", "4:5", "3:4"];
 const PREVIEW_SHORT_SIDE = 360;
 
 function even(value: number): number {
@@ -34,6 +35,7 @@ export function exportSize(
 ): { width: number; height: number } {
   const longSide = Math.max(defaults.width, defaults.height);
   const shortSide = Math.min(defaults.width, defaults.height);
+  const post = POST_RATIOS[preset];
   let width: number;
   let height: number;
   if (preset === "16:9") {
@@ -41,6 +43,9 @@ export function exportSize(
     height = (longSide * 9) / 16;
   } else if (preset === "9:16") {
     width = (longSide * 9) / 16;
+    height = longSide;
+  } else if (post) {
+    width = (longSide * post.w) / post.h;
     height = longSide;
   } else {
     width = shortSide;

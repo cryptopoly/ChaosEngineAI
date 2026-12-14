@@ -7,7 +7,7 @@
 import type { StoryboardExportPreset, StoryboardResolution, StoryboardResolutionLabel, StoryboardUpscale, VideoModelVariant } from "../../types";
 import { assessVideoGenerationSafety } from "../../utils/videos";
 
-export const ASPECTS: StoryboardExportPreset[] = ["16:9", "9:16", "1:1"];
+export const ASPECTS: StoryboardExportPreset[] = ["16:9", "9:16", "1:1", "4:5", "3:4"];
 export const RESOLUTIONS: StoryboardResolution[] = ["480p", "720p", "1080p", "1440p", "2160p"];
 export const FPS_CHOICES = [24, 25, 30, 48, 50, 60] as const;
 export const UPSCALES: StoryboardUpscale[] = ["none", "1440p", "2160p"];
@@ -15,6 +15,9 @@ export const DEFAULT_RESOLUTION: StoryboardResolution = "720p";
 export const DEFAULT_FPS = 24;
 
 const SHORT_SIDE: Record<StoryboardResolution, number> = { "480p": 480, "720p": 720, "1080p": 1080, "1440p": 1440, "2160p": 2160 };
+
+/** Portrait shapes for posts: the ratio's width and height. The long side is rounded to an even number. */
+export const POST_RATIOS: Partial<Record<StoryboardExportPreset, { w: number; h: number }>> = { "4:5": { w: 4, h: 5 }, "3:4": { w: 3, h: 4 } };
 
 /** Marketing name next to the resolution where one is in common use. */
 export const RESOLUTION_ALIAS: Partial<Record<StoryboardResolution, string>> = { "2160p": "4K" };
@@ -37,6 +40,8 @@ export function resolutionText(d: { width: number; height: number; resolution: S
 export function sizeFor(aspect: StoryboardExportPreset, resolution: StoryboardResolutionLabel): { width: number; height: number } {
   const short = shortSide(resolution) ?? SHORT_SIDE[DEFAULT_RESOLUTION];
   if (aspect === "1:1") return { width: short, height: short };
+  const post = POST_RATIOS[aspect];
+  if (post) return { width: short, height: Math.floor((short * post.h) / (2 * post.w) + 0.5) * 2 };
   const long = short === 480 ? 854 : Math.round((short * 16) / 9);
   return aspect === "16:9" ? { width: long, height: short } : { width: short, height: long };
 }
@@ -65,6 +70,15 @@ export function upscaleSize(
   if (upscale === "none") return null;
   const size = sizeFor(aspect, upscale);
   return size.width * size.height > film.width * film.height ? size : null;
+}
+
+/** Mirror of `FILL_TOLERANCE` in assemble_graphs.py: a picture this close to the film's shape fills the frame. */
+export const FILL_TOLERANCE = 0.05;
+
+/** Whether the export fills the frame with this picture (cropping a few pixels) and adds no bars. */
+export function fillsFrame(source: { width: number; height: number }, film: { width: number; height: number }): boolean {
+  if (!(source.width > 0 && source.height > 0 && film.width > 0 && film.height > 0)) return false;
+  return Math.abs(source.width / source.height / (film.width / film.height) - 1) < FILL_TOLERANCE;
 }
 
 // ---- fit hints ----

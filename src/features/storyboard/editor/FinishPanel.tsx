@@ -23,7 +23,7 @@ export interface FinishPanelProps {
   dataDirectory?: string;
 }
 
-const SHAPES: StoryboardExportPreset[] = ["16:9", "9:16", "1:1"];
+const SHAPES: StoryboardExportPreset[] = ["16:9", "9:16", "1:1", "4:5", "3:4"];
 
 export function FinishPanel({ story, project, timeline, render, dataDirectory }: FinishPanelProps) {
   const { t } = useTranslation("studio");
@@ -38,6 +38,8 @@ export function FinishPanel({ story, project, timeline, render, dataDirectory }:
     "16:9": t("editor.finish.wide", { defaultValue: "Wide 16:9" }),
     "9:16": t("editor.finish.tall", { defaultValue: "Tall 9:16 (phone)" }),
     "1:1": t("editor.finish.square", { defaultValue: "Square 1:1" }),
+    "4:5": t("editor.finish.post", { defaultValue: "Portrait post 4:5" }),
+    "3:4": t("editor.finish.postTaller", { defaultValue: "Taller post 3:4" }),
   };
 
   async function saveVariant() {

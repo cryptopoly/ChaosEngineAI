@@ -1497,6 +1497,13 @@
     "underLimit": "低于此模型的最小尺寸（{min} px）。",
     "current": "当前尺寸：{width} x {height}（{megapixels} MP）"
   },
+  "shapeUse": {
+    "wide": null,
+    "stories": null,
+    "post": null,
+    "postTaller": null,
+    "square": null
+  },
   "estimate": {
     "time": "约 {time}",
     "timeUnknown": "时间：首次运行后才能知道",
@@ -3526,6 +3533,8 @@
       "wide": null,
       "tall": null,
       "square": null,
+      "post": null,
+      "postTaller": null,
       "label": null,
       "shape": null,
       "export": null,

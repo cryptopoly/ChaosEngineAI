@@ -58,13 +58,16 @@ export function renderOf(guide: Pick<StoryboardGuide, "stages"> | null | undefin
 export type LeadCardWord = "working" | "needsYou" | "paused";
 
 /**
- * The one status word on a project's card (D0230). The run's status (working, stopped, needs you) goes first; else a
- * film is exported, ready to start (a brief and nothing made yet) or in progress.
+ * The one status word on a project's card (D0230). A run that needs the owner goes first; then a render being made or
+ * paused, as the step bar says it (run 2: a run's card read "Doing the rest" all through its pictures and clips);
+ * then the run's own word (working, stopped); else a film is exported, ready to start (a brief and nothing made yet)
+ * or in progress.
  */
 export function cardStatus(card: Pick<ProjectCardData, "exported" | "lead"> & Partial<Pick<ProjectCardData, "project" | "render">>): LeadCardWord | "exported" | "ready" | "byHand" | "render" {
-  if (card.lead) return card.lead;
+  if (card.lead === "needsYou") return card.lead;
   // A render being made or paused is never "By hand" (review M2): the card says what is being made.
   if (card.render) return "render";
+  if (card.lead) return card.lead;
   if (card.exported) return "exported";
   // Started from a brief and nothing made yet.
   const project = card.project;

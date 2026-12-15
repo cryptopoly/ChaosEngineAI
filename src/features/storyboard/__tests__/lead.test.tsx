@@ -237,6 +237,11 @@ describe("the word on a project's card", () => {
     expect(cardStatus({ exported: true, lead: "working" })).toBe("working");
     expect(cardStatus({ exported: false, lead: "needsYou" })).toBe("needsYou");
     expect(cardStatus({ lead: "paused" })).toBe("paused");
+    // Run 2: during a run's pictures and clips the card says Making or Paused, as the step bar does.
+    const making = { step: "pictures", state: "making", n: 1, total: 2 } as const;
+    expect(cardStatus({ exported: false, lead: "working", render: making })).toBe("render");
+    expect(cardStatus({ exported: false, lead: "paused", render: { ...making, step: "clips", state: "paused" } })).toBe("render");
+    expect(cardStatus({ exported: false, lead: "needsYou", render: making })).toBe("needsYou");
     expect(cardStatus({ exported: true })).toBe("exported");
     expect(cardStatus({})).toBe("byHand");
   });

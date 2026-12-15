@@ -529,7 +529,11 @@ export type StoryboardStageShortCode =
   | "stops"
   | "exported"
   /** Exported, but `n` shots had no clip and were left out (review m10). */
-  | "exported-part";
+  | "exported-part"
+  /** A batch is making this step's pictures or clips, or is paused with some left: `n` of `total` made so far
+   * (design review M2). The step is current while it is. */
+  | "making"
+  | "paused";
 
 export interface StoryboardStageShort {
   code: StoryboardStageShortCode;
@@ -837,7 +841,7 @@ export interface StoryboardOpArgs {
   /** Schema 4: many shots' lengths in one step (one Undo), 0.5 to 60 s each. */
   set_lengths: { seconds: Record<string, number> };
   /** WP3: the characters the writer suggested, in one Undo; at most one becomes in every shot. */
-  add_characters: { characters: { name: string; description?: string; inEveryShot?: boolean }[] };
+  add_characters: { characters: { name: string; description?: string; inEveryShot?: boolean }[]; tickNamed?: boolean };
   /** WP3: a picture of your own (path, `upload:` handle or `media/` path) as a candidate; not undoable. */
   add_own_candidate: { refId: string; source: string };
 }

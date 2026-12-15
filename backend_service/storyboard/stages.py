@@ -47,14 +47,27 @@ def _clock(seconds: float) -> str:
     return f"{s} s" if s < 60 else f"{s // 60}:{s % 60:02d}"
 
 
-def _batch_state(project: Project) -> str | None:
-    """The state of the newest batch that still counts: queued or running, or paused with steps nobody has made
-    since (a paused batch that a later batch or the shots' own takes cover is left behind, ``batch_queue.superseded``)."""
+def _batch_state(project: Project) -> tuple[str | None, set[str]]:
+    """The state of the newest batch that still counts (queued or running, or paused with steps nobody has made since:
+    a paused batch that a later batch or the shots' own takes cover is left behind, ``batch_queue.superseded``), and
+    the kinds of step it has left (``still``, ``clip``). A step is live for the batch while it has a step of its kind
+    left: Pictures for pictures, Clips for clips (review M2)."""
     from backend_service.storyboard.batch_queue import superseded
 
-    live = [b.state for b in project.batches if b.state in ("queued", "running")
+    live = [b for b in project.batches if b.state in ("queued", "running")
             or (b.state == "paused" and not superseded(project, b))]
-    return live[-1] if live else None
+    if not live:
+        return None, set()
+    record = live[-1]
+    kinds = {r.kind for r in record.results if r.state in ("queued", "running")}
+    if not kinds and record.state == "queued":
+        kinds = {r.kind for r in record.results} or {"clip"}
+    return record.state, kinds
+
+
+def _live(state: str | None) -> str | None:
+    """``making`` or ``paused``: the step's short line while its batch is live (review M2)."""
+    return None if state is None else "paused" if state == "paused" else "making"
 
 
 def makes_picture(shot: Any) -> bool:
@@ -110,6 +123,13 @@ def _style(project: Project) -> dict[str, Any]:
                   "open-style", _short("todo"), optional=True)
 
 
+def in_a_shot(project: Project) -> set[str]:
+    """The characters in at least one shot: ticked, or in every shot and not left out (``cast.effective_references``)."""
+    from backend_service.storyboard.cast import effective_references
+
+    return {i for shot in project.shots for i in effective_references(project, shot)}
+
+
 def _cast(project: Project) -> dict[str, Any]:
     characters = [r for r in project.references.characters if not r.is_empty()]
     if not characters:
@@ -117,12 +137,20 @@ def _cast(project: Project) -> dict[str, Any]:
             return _stage("cast", "done", "This film has no characters.", None, _short("no-cast"), optional=True)
         return _stage("cast", "not-started", "Add the characters and pick one picture of each (optional).",
                       "open-cast", _short("todo"), optional=True)
+    # Once there are shots, a character who is in none of them does not hold the film up (review M5): the Cast step
+    # names them as in no shot, with Remove.
+    if project.shots:
+        used = in_a_shot(project)
+        characters = [r for r in characters if r.id in used]
+        if not characters:
+            return _stage("cast", "done", "No character is in a shot.", None, _short("done"), optional=True)
     picked = sum(1 for r in characters if r.has_picture())
     if picked == len(characters):
         return _stage("cast", "done", "Every character has a picture.", None,
                       _short("picked", n=picked, total=len(characters)), optional=True)
     left = len(characters) - picked
-    return _stage("cast", "in-progress", f"{_n(left, 'character has', 'characters have')} no picture yet.",
+    # The step line says what to do while the step is to do, and what is once it is done (review M4).
+    return _stage("cast", "in-progress", f"Make and pick a picture for {_n(left, 'character', 'characters')}.",
                   "open-cast", _short("count", n=picked, total=len(characters)), optional=True)
 
 
@@ -146,6 +174,7 @@ def _shots(project: Project) -> dict[str, Any]:
 
 
 def _pictures(project: Project, batch: str | None) -> dict[str, Any]:
+    """``batch``: the state of a live batch with pictures left to make, else None."""
     shots = project.shots
     if not shots:
         return _stage("pictures", "not-started", "Write the shots first.", None, _short("todo"))
@@ -154,34 +183,43 @@ def _pictures(project: Project, batch: str | None) -> dict[str, Any]:
     # the owner's footage makes none, so it is not counted.
     own = [s for s in shots if makes_picture(s)]
     every = len(done) == len(shots)
-    count = (_short("count", n=sum(1 for s in own if has_picture(s)), total=len(own)) if own
-             else _short("done" if every else "todo"))
+    made = sum(1 for s in own if has_picture(s))
+    count = _short("count", n=made, total=len(own)) if own else _short("done" if every else "todo")
+    # A live batch makes its step the one under way, done or not (variations of a finished step too; review M2).
+    live = _live(batch)
+    if live == "making":
+        return _stage("pictures", "in-progress", "The pictures are being made.", "watch-batch",
+                      _short("making", n=made, total=len(own) or len(shots)))
+    if live == "paused":
+        return _stage("pictures", "in-progress", "Making the pictures is paused.", "resume-batch",
+                      _short("paused", n=made, total=len(own) or len(shots)))
     if every:
         return _stage("pictures", "done", "Every shot has a picture." if own else "No shot needs a picture of its own.",
                       None, count)
-    if batch in ("queued", "running"):
-        return _stage("pictures", "in-progress", "The pictures are being made.", "watch-batch", count)
-    if batch == "paused":
-        return _stage("pictures", "in-progress", "Making the pictures is paused.", "resume-batch", count)
     failed = [s for s in shots if s.status == "failed" and not has_picture(s)]
     if failed:
         return _stage("pictures", "needs-attention", f"{_n(len(failed), 'picture', 'pictures')} did not render.",
                       "retry-failed", count)
     left = len(shots) - len(done)
     return _stage("pictures", "in-progress" if any(has_picture(s) for s in own) else "not-started",
-                  f"{_n(left, 'shot has', 'shots have')} no picture yet.", "make-pictures", count)
+                  f"Make a picture for {_n(left, 'shot', 'shots')} and pick one for each.", "make-pictures", count)
 
 
 def _clips(project: Project, qual: dict[str, Any], timeline: Any, batch: str | None) -> dict[str, Any]:
+    """``batch``: the state of a live batch with clips left to make, else None."""
     shots = project.shots
     if not shots:
         return _stage("clips", "not-started", "Write the shots first.", None, _short("todo"))
     ready = {s.id for s in timeline.shots if s.ready}
-    count = _short("count", n=sum(1 for s in shots if s.id in ready), total=len(shots))
-    if batch in ("queued", "running"):
-        return _stage("clips", "in-progress", "The shots are being made.", "watch-batch", count)
-    if batch == "paused":
-        return _stage("clips", "in-progress", "Making the shots is paused.", "resume-batch", count)
+    made = sum(1 for s in shots if s.id in ready)
+    count = _short("count", n=made, total=len(shots))
+    live = _live(batch)
+    if live == "making":
+        return _stage("clips", "in-progress", "The clips are being made.", "watch-batch",
+                      _short("making", n=made, total=len(shots)))
+    if live == "paused":
+        return _stage("clips", "in-progress", "Making the clips is paused.", "resume-batch",
+                      _short("paused", n=made, total=len(shots)))
     failed = [s for s in shots if s.status == "failed" and has_picture(s)]
     if failed:
         return _stage("clips", "needs-attention", f"{_n(len(failed), 'clip', 'clips')} did not render.",
@@ -189,7 +227,7 @@ def _clips(project: Project, qual: dict[str, Any], timeline: Any, batch: str | N
     missing = [s for s in shots if s.id not in ready]
     if missing:
         return _stage("clips", "in-progress" if len(missing) < len(shots) else "not-started",
-                      f"{_n(len(missing), 'shot has', 'shots have')} no clip yet.", "make-clips", count)
+                      f"Make a clip for {_n(len(missing), 'shot', 'shots')} and pick one for each.", "make-clips", count)
     stale = {s.id for s in shots if s.status == "stale"} | set(qual["staleShots"])
     if stale:
         return _stage("clips", "needs-attention", _n(len(stale), "shot changed since it was made.",
@@ -272,15 +310,17 @@ def _export(ready: dict[str, Any], clips_done: bool, exported: bool, left_out: i
 def stages(project: Project, timeline: Any, cov: dict[str, Any] | None, qual: dict[str, Any],
            ready: dict[str, Any], exported: bool = False) -> dict[str, Any]:
     """``{"current": step id or None, "stages": [...]}`` in ``STAGE_IDS`` order."""
-    batch = _batch_state(project)
-    clips = _clips(project, qual, timeline, batch)
+    batch, kinds = _batch_state(project)
+    clips = _clips(project, qual, timeline, batch if "clip" in kinds else None)
     clips_done = clips["status"] == "done"
     out = [_overview(project), _song(project), _style(project), _cast(project), _shots(project),
-           _pictures(project, batch), clips, _lipsync(project, cov), _timeline(project, ready, clips_done),
+           _pictures(project, batch if "still" in kinds else None), clips, _lipsync(project, cov),
+           _timeline(project, ready, clips_done),
            _export(ready, clips_done, exported, sum(1 for s in timeline.shots if not s.ready))]
-    # Style and Cast are optional but come before the shots: they stay current until done or skipped (the flow's
-    # order, 1 to 8). Other optional steps not started yet (lip sync) are passed over.
-    current = next((s["id"] for s in out if s["applies"] and s["status"] != "done"
-                    and not (s["optional"] and s["status"] == "not-started" and s["id"] not in ("style", "cast"))),
-                   None)
+    # A batch being made or paused makes its step current (review M2): that is where the work is. Else Style and Cast,
+    # optional but before the shots, stay current until done or skipped (the flow's order, 1 to 8); other optional
+    # steps not started yet (lip sync) are passed over.
+    current = next((s["id"] for s in out if s["short"].get("code") in ("making", "paused")), None) or next(
+        (s["id"] for s in out if s["applies"] and s["status"] != "done"
+         and not (s["optional"] and s["status"] == "not-started" and s["id"] not in ("style", "cast"))), None)
     return {"current": current, "stages": out}

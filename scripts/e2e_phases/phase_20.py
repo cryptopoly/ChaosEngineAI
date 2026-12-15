@@ -1,4 +1,4 @@
-"""Phase 20: Storyboard 0.10 (plan, style and brand kit, draft and final passes, redo one half, take compare,
+"""Phase 20: Storyboard 0.10 (plan, style and how shots use it, draft and final passes, redo one half, take compare,
 sample film, rough-cut inputs, caption look, stale-state reconcile, the busy-engine field, the Open route, the
 Chat plan-card pre-check, and the long-project backend of S-M1: a batch paused by a simulated restart, its bar data,
 a resume refused when nothing can run and a cancel; a song attached from a short generated sine-and-noise WAV with its
@@ -187,20 +187,20 @@ def run(cap: Any, suite: Any):
             proj.op("add_shot", {"title": f"shot {index + 1}", "stillPrompt": "a lighthouse at dusk", "seconds": 2})
         first = proj.shot(0)["id"]
         proj.op("set_plan", {"brief": "Ein Leuchtturm bei Nacht · 夜の灯台", "filmSeconds": 30})
-        proj.op("set_brand", {"captions": {"colour": "#ff8800", "position": "top"}, "logoCorner": "top-left"})
+        proj.op("set_brand", {"styleUse": "words"})
         proj.op("set_kept", {"shotId": first, "kept": True})
         stale = proj.rev - 1
-        proj.op("set_brand", {"styleUse": "words"}, want=409, revision=stale)
-        if not (proj.p["plan"]["filmSeconds"] == 30 and proj.p["brand"]["captions"]["position"] == "top" and proj.shot(0)["kept"]):
+        proj.op("set_brand", {"styleUse": "off"}, want=409, revision=stale)
+        if not (proj.p["plan"]["filmSeconds"] == 30 and proj.p["brand"]["styleUse"] == "words" and proj.shot(0)["kept"]):
             return "fail", "an op did not change the project", {}
         proj.step("undo")
         proj.step("undo")
         proj.step("undo")
-        if proj.shot(0)["kept"] or proj.p["brand"]["captions"]["position"] != "bottom" or proj.p["plan"]["brief"]:
-            return "fail", "three undos did not restore kept, the brand kit and the brief", {"project": proj.p["plan"]}
+        if proj.shot(0)["kept"] or proj.p["brand"]["styleUse"] != "auto" or proj.p["plan"]["brief"]:
+            return "fail", "three undos did not restore kept, the style use and the brief", {"project": proj.p["plan"]}
         for _ in range(3):
             proj.step("redo")
-        if not (proj.shot(0)["kept"] and proj.p["brand"]["captions"]["colour"] == "#ff8800"
+        if not (proj.shot(0)["kept"] and proj.p["brand"]["styleUse"] == "words"
                 and proj.p["plan"]["brief"].endswith("夜の灯台")):
             return "fail", "three redos did not bring the changes back", {}
         return "pass", "", {"projectId": proj.id}
@@ -259,18 +259,15 @@ def run(cap: Any, suite: Any):
         style = proj.p["references"]["styles"][0]
         if len(style["images"]) != 2 or not style.get("palette"):
             return "fail", f"style reference: {len(style['images'])} pictures, palette {style.get('palette')}", {}
-        proj.op("set_brand", {"logo": upload(png(16, 16, [(255, 255, 255)])), "logoCorner": "bottom-left",
-                              "captions": {"font": "Helvetica", "colour": style["palette"][0], "position": "middle"}})
-        brand = proj.p["brand"]
-        if not str((brand.get("logo") or {}).get("path", "")).startswith("media/brand/"):
-            return "fail", f"logo is {brand.get('logo')}", {}
-        code, raw = suite._voice_http("GET", f"/api/storyboard/projects/{proj.id}/files?path={urllib.parse.quote(brand['logo']['path'])}")
-        if code != 200 or not raw.startswith(b"\x89PNG"):
-            return "fail", f"logo file: HTTP {code}", {}
-        code, fonts = api("GET", "/api/storyboard/fonts")
-        if code != 200 or not isinstance((fonts or {}).get("fonts"), list):
-            return "fail", f"fonts: HTTP {code}", {}
-        # the bundle carries the style pictures and the logo
+        # The brand kit is gone (review 2026-12-15): no logo or caption look is set any more, and no font list is served.
+        for args in ({"logo": upload(png(16, 16, [(255, 255, 255)]))}, {"captions": {"position": "middle"}}):
+            code, body = api("POST", f"/api/storyboard/projects/{proj.id}/ops", {"revision": proj.rev, "op": "set_brand", "args": args})
+            if code not in (400, 422):
+                return "fail", f"set_brand {sorted(args)} answered HTTP {code}, wanted a refusal", {}
+        code, _fonts = api("GET", "/api/storyboard/fonts")
+        if code != 404:
+            return "fail", f"the font list answered HTTP {code}, wanted 404", {}
+        # the bundle carries the style pictures
         code, body = api("POST", f"/api/storyboard/projects/{proj.id}/bundle")
         if code != 200:
             return "fail", f"bundle: HTTP {code}", {}
@@ -279,9 +276,9 @@ def run(cap: Any, suite: Any):
         if code != 200:
             return "fail", f"bundle import: HTTP {code} {str(copy)[:160]}", {}
         made.append(copy["project"]["id"])
-        if copy["project"]["brand"]["logo"] is None or len(copy["project"]["references"]["styles"][0]["images"]) != 2:
-            return "fail", "the imported copy lost the logo or a style picture", {}
-        return "pass", "", {"palette": style["palette"], "fonts": len(fonts["fonts"])}
+        if len(copy["project"]["references"]["styles"][0]["images"]) != 2:
+            return "fail", "the imported copy lost a style picture", {}
+        return "pass", "", {"palette": style["palette"]}
 
     def _passes_free():
         proj = state["main"]
@@ -390,7 +387,6 @@ def run(cap: Any, suite: Any):
         folder = store_folder(proj.id)
         if folder is None:
             return "skip", "the backend's project folder is not on this machine (set CHAOSENGINE_STORYBOARDS_DIR as for the backend)", {}
-        proj.op("set_brand", {"captions": {"colour": "#ffcc00", "position": "top", "font": "Helvetica"}})
         proj.op("edit_project", {"export": {"captionsBurn": True}})
         proj.op("add_caption", {"start": 0.2, "end": 1.5, "text": "灯台が光る"})
         if str(ROOT) not in sys.path:
@@ -400,8 +396,8 @@ def run(cap: Any, suite: Any):
 
         plan = build_render_plan(Project.model_validate(proj.reload()), True, folder)
         look = plan.get("captions_style") or {}
-        if (look.get("position"), look.get("colour"), look.get("font")) != ("top", "#FFCC00", "Helvetica"):
-            return "fail", f"the render plan's caption look is {look}, not the brand kit's", {}
+        if (look.get("position"), look.get("colour")) != ("bottom", "#FFFFFF") or not look.get("font"):
+            return "fail", f"the render plan's caption look is {look}, not the default", {}
         return "pass", "", {"look": look}
 
     def _reconcile():
@@ -742,16 +738,16 @@ def run(cap: Any, suite: Any):
 
     try:
         for name, fn in [
-            ("create a project; plan, brand kit and Keep for final undo and redo", _undo_chain),
+            ("create a project; plan, style use and Keep for final undo and redo", _undo_chain),
             ("plan ops: apply a plan, changes in one step, one undo each, the chat kept", _plan_ops),
             ("plan routes: status, no brief, no chat model", _plan_routes),
-            ("style pictures give a palette; logo and caption look; the bundle keeps them", _style_brand),
+            ("style pictures give a palette; no logo or caption look is set; the bundle keeps the style", _style_brand),
             ("draft and final kinds: the final pass counts kept shots; a draft final is refused", _passes_free),
             ("redo kinds: estimate, nothing to redo on an upload shot", _redo_free),
             ("take compare: Use this one picks a take, undo switches back", _compare),
             ("sample film installs as a finished project", _sample),
             ("rough-cut inputs: the timeline and every clip of the sample", _rough_cut),
-            ("the render plan burns captions in the brand kit's look", _caption_look),
+            ("the render plan burns captions in the default look", _caption_look),
             ("a project left running by a crash is reset when opened", _reconcile),
             ("a batch paused by a restart: bar data, resume refused when nothing can run, cancel", _pause_resume),
             ("a song from a generated WAV: tempo, sections, file checked by its bytes", _song),

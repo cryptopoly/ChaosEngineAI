@@ -1,5 +1,6 @@
 """Plan and brand ops (S8, S15): the brief, a planned set of shots in one step, a batch of changes from the
-direction chat, the chat log itself, and the brand kit.
+direction chat, the chat log itself, and how shots use the film's style (``set_brand``; the logo and caption
+look of the old brand kit are no longer set, and a project that has them keeps them unused).
 
 Split out of ``ops`` to keep that module small; ``ops`` imports this module at its end and registers these
 ops in ``OPS``. Every change a person can undo is one op, so a whole proposed plan, or every change the
@@ -21,19 +22,16 @@ from backend_service.storyboard.models import (
     MAX_PLAN_CHAT,
     MAX_SHOTS,
     Brand,
-    CaptionLook,
-    HexColour,
     Id,
     Line,
     PlanMessage,
     Project,
     Proposal,
     Prompt,
-    RefImage,
     Shot,
     new_id,
 )
-from backend_service.storyboard.ops import OpError, _Args, _import, _shot
+from backend_service.storyboard.ops import OpError, _Args, _shot
 
 MAX_PLANNED_SHOTS = 12
 
@@ -109,20 +107,7 @@ class StartUndoHere(_Args):
     """The last step of making a project (its brief, a template's shots): Undo never goes back past it."""
 
 
-class CaptionLookArgs(_Args):
-    font: Line | None = None
-    clearFont: bool = False
-    colour: HexColour | None = None
-    position: Literal["bottom", "middle", "top"] | None = None
-
-
 class SetBrand(_Args):
-    """``logo`` is a path, an ``upload:`` handle or a project ``media/`` path; ``clearLogo`` removes it."""
-
-    logo: str | None = Field(None, max_length=4096)
-    clearLogo: bool = False
-    logoCorner: Literal["top-left", "top-right", "bottom-left", "bottom-right"] | None = None
-    captions: CaptionLookArgs | None = None
     styleUse: Literal["auto", "words", "off"] | None = None
 
 
@@ -249,26 +234,8 @@ def start_undo_here(p: Project, folder: Path, a: StartUndoHere) -> None:
 
 def set_brand(p: Project, folder: Path, a: SetBrand) -> None:
     brand = p.brand.model_dump()
-    if a.logo:
-        rel, digest, _ = _import(folder, a.logo, {"image"}, f"media/brand/logo-{int(time.time() * 1000)}-{secrets.token_hex(3)}")
-        brand["logo"] = RefImage(path=rel, hash=digest).model_dump()
-    elif a.clearLogo:
-        brand["logo"] = None
-    if a.logoCorner is not None:
-        brand["logoCorner"] = a.logoCorner
     if a.styleUse is not None:
         brand["styleUse"] = a.styleUse
-    if a.captions is not None:
-        look = dict(brand["captions"])
-        if a.captions.font is not None:
-            look["font"] = a.captions.font or None
-        elif a.captions.clearFont:
-            look["font"] = None
-        if a.captions.colour is not None:
-            look["colour"] = a.captions.colour
-        if a.captions.position is not None:
-            look["position"] = a.captions.position
-        brand["captions"] = CaptionLook.model_validate(look).model_dump()
     p.brand = Brand.model_validate(brand)
 
 
@@ -284,4 +251,3 @@ PLAN_OPS = {
     "start_undo_here": (StartUndoHere, start_undo_here, False),
     "set_brand": (SetBrand, set_brand, True),
 }
-PLAN_FILE_ARGS = {"set_brand": (("logo", {"image"}),)}

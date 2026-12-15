@@ -830,11 +830,3 @@ def plan_direct(request: Request, project_id: str, body: DirectRequest) -> dict[
     _guard(_record_chat, project_id, "user", body.message)
     saved = _guard(_record_chat, project_id, "assistant", answer["reply"])
     return {**answer, **_payload(saved)}
-
-
-@router.get("/api/storyboard/fonts")
-def list_fonts() -> dict[str, Any]:
-    """Font families installed on this machine, for the caption look."""
-    from backend_service.storyboard.fonts import installed_fonts
-
-    return {"fonts": installed_fonts()}

@@ -59,10 +59,6 @@ class StyleStaleTests(StoreCase):
         p = self.op(self.p, "set_brand", styleUse="off")
         self.assertEqual(self.statuses(p), {self.words: "stale", self.pictures: "stale", self.plain: "done"})
 
-    def test_logo_and_caption_look_do_not(self):
-        p = self.op(self.p, "set_brand", logoCorner="top-left", captions={"colour": "#ff0000", "position": "top"})
-        self.assertEqual(set(self.statuses(p).values()), {"done"})
-
     def test_nothing_is_regenerated(self):
         before = {s.id: (s.activeTake, len(s.takes)) for s in self.p.shots}
         p = self.op(self.p, "edit_reference", refId=self.style_id, description="cold steel")

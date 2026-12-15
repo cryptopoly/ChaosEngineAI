@@ -348,36 +348,19 @@ class StoryboardToolTests(unittest.TestCase):
                                                 "kind": "style", "name": "Away", "images": [str(outside)]}, error=True)
         self.assertIn("upload: handle", text)
 
-    def test_agent_sets_the_brand_kit(self):
-        from backend_service.storyboard import fonts
-
+    def test_agent_sets_how_shots_use_the_style(self):
         info = self.project(shots=0)
         pid = info["projectId"]
-        logo = png(self.src / "logo.png", (10, 200, 10))
-        family = (fonts.installed_fonts() or [None])[0]
-        caption = {"colour": "#FFD700", "position": "top", **({"font": family} if family else {})}
         info = self.call("storyboard_project", {"action": "brand", "project_id": pid, "revision": info["revision"],
-                                                "logo": str(logo), "logo_corner": "top-left", "style_use": "words",
-                                                "caption": caption})
-        brand = self.get(pid)["brand"]
-        self.assertTrue(brand["logo"]["path"].startswith("media/brand/logo-"))
-        self.assertEqual((brand["logoCorner"], brand["styleUse"], brand["captions"]["position"]), ("top-left", "words", "top"))
-        self.assertEqual(brand["captions"]["colour"].upper(), "#FFD700")
-        self.assertEqual(brand["captions"]["font"], family)
-        for bad, needle in (({"caption": {"font": "No Such Font 123"}}, "not installed"),
-                            ({"caption": {"size": "huge"}}, "font, colour and position"),
-                            ({"logo": str(png(self.base / "elsewhere" / "l.png"))}, "upload: handle"),
-                            ({}, "brand needs")):
-            text = self.call("storyboard_project", {"action": "brand", "project_id": pid, "revision": info["revision"], **bad},
-                             error=True)
-            self.assertIn(needle, text)
-        info = self.call("storyboard_project", {"action": "brand", "project_id": pid, "revision": info["revision"], "logo": "",
-                                                "caption": {"font": ""}})
-        brand = self.get(pid)["brand"]
-        self.assertIsNone(brand["logo"])
-        self.assertIsNone(brand["captions"]["font"])
+                                                "style_use": "words"})
+        self.assertEqual(self.get(pid)["brand"]["styleUse"], "words")
+        # The brand kit is gone (review 2026-12-15): no logo or caption look; an empty call says what it needs.
+        for bad in ({"logo": str(png(self.src / "logo.png"))}, {"caption": {"position": "top"}}, {}):
+            self.call("storyboard_project", {"action": "brand", "project_id": pid, "revision": info["revision"], **bad},
+                      error=True)
+        self.assertIsNone(self.get(pid)["brand"]["logo"])
         self.call("storyboard_project", {"action": "undo", "project_id": pid, "revision": info["revision"]})
-        self.assertIsNotNone(self.get(pid)["brand"]["logo"])
+        self.assertEqual(self.get(pid)["brand"]["styleUse"], "auto")
 
     def test_plan_and_brand_need_the_generate_scope(self):
         from backend_service.mcp_bridge.scopes import required_scope

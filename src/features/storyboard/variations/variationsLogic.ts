@@ -123,10 +123,21 @@ export function takeLimitText(t: TFn, number: number, takes: number, count: numb
 
 // ---- size ----
 
-/** A recorded size is a draft when it is well under the film's (a draft is about half on each side). */
-export function isDraftSized(size: StoryboardSize | null | undefined, target: StoryboardSize | null | undefined): boolean | null {
-  if (!size || !target || target.width <= 0 || target.height <= 0) return null;
-  return size.width * size.height < 0.6 * target.width * target.height;
+/**
+ * A recorded size is a draft when its area is at most halfway between the draft's and the film's: the backend's rule
+ * (`half_is_draft` in `backend_service/storyboard/variations.py`). Null when the draft size is not known or a draft
+ * is no smaller than the film here, so the take's pass decides.
+ */
+export function isDraftSized(
+  size: StoryboardSize | null | undefined,
+  target: StoryboardSize | null | undefined,
+  draftSize: StoryboardSize | null | undefined,
+): boolean | null {
+  if (!size || !target || !draftSize) return null;
+  const full = target.width * target.height;
+  const draft = draftSize.width * draftSize.height;
+  if (draft >= full) return null;
+  return size.width * size.height <= (draft + full) / 2;
 }
 
 /**
@@ -137,13 +148,19 @@ export function isDraftSized(size: StoryboardSize | null | undefined, target: St
 export function defaultDraft(
   shot: StoryboardShot,
   action: VariationAction,
-  options: { takeId?: string | null; target?: StoryboardSize | null; quality?: Record<string, StoryboardTakeQuality> } = {},
+  options: {
+    takeId?: string | null;
+    target?: StoryboardSize | null;
+    /** The draft size (`guide.quality.draftSize`); without it the take's pass decides. */
+    draftSize?: StoryboardSize | null;
+    quality?: Record<string, StoryboardTakeQuality>;
+  } = {},
 ): boolean {
   const source = action === "more-clips" ? (clipSource(shot, options.takeId) ?? activeTakeOf(shot)) : activeTakeOf(shot);
   if (!source) return true;
   const quality = takeQualityOf(source, options.quality?.[source.id]);
   const size = action === "more-clips" && source.clip ? quality.clip : quality.still ?? quality.clip;
-  return isDraftSized(size, options.target) ?? source.renderPass === "draft";
+  return isDraftSized(size, options.target, options.draftSize) ?? source.renderPass === "draft";
 }
 
 // ---- the request ----

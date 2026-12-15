@@ -85,7 +85,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   const [popover, setPopover] = useState<{ action: VariationAction; takeId?: string } | null>(start ?? null);
   const [count, setCount] = useState<VariationCount>(() => defaultCount(start?.action ?? "more-stills"));
   const [draft, setDraft] = useState<boolean>(() =>
-    start ? defaultDraft(shot, start.action, { takeId: start.takeId, target, quality }) : true,
+    start ? defaultDraft(shot, start.action, { takeId: start.takeId, target, draftSize, quality }) : true,
   );
   const [ticked, setTicked] = useState<string[]>([]);
   const [viewing, setViewing] = useState<{ takeId: string; prefer: "clip" | "still" } | null>(null);
@@ -149,7 +149,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   function openPopover(action: VariationAction, takeId?: string) {
     setPopover({ action, takeId });
     setCount(defaultCount(action));
-    setDraft(defaultDraft(shot, action, { takeId, target, quality }));
+    setDraft(defaultDraft(shot, action, { takeId, target, draftSize, quality }));
     setFailed(null);
     setNotice(null);
   }

@@ -8,6 +8,7 @@ import {
   clipBehind,
   defaultCount,
   defaultDraft,
+  isDraftSized,
   liveVariations,
   liveVariationText,
   newTakeIds,
@@ -128,11 +129,23 @@ describe("the size a variation is made at", () => {
     stillStale: false, clipStale: false,
   });
 
+  const draftSize = { width: 640, height: 384 };
+
   it("follows the size the varied take was really made at, not only its pass", () => {
     // Marked final, but its clip came out at the draft size after the full size failed.
     const quality = { t1: sized([1280, 720], [640, 360], "final") };
-    expect(defaultDraft(four, "more-clips", { takeId: "t1", target, quality })).toBe(true);
-    expect(defaultDraft(four, "more-stills", { target, quality })).toBe(false);
+    expect(defaultDraft(four, "more-clips", { takeId: "t1", target, draftSize, quality })).toBe(true);
+    expect(defaultDraft(four, "more-stills", { target, draftSize, quality })).toBe(false);
+  });
+
+  it("calls a size a draft by the backend's rule: up to halfway between the draft and the full area", () => {
+    // 960 x 600 is 576,000 pixels: over 0.6 of the full 921,600, but under halfway (583,680) from the draft's 245,760.
+    expect(isDraftSized({ width: 960, height: 600 }, target, draftSize)).toBe(true);
+    expect(isDraftSized({ width: 1024, height: 576 }, target, draftSize)).toBe(false);
+    expect(isDraftSized({ width: 640, height: 384 }, target, draftSize)).toBe(true);
+    // No draft size known, or drafts no smaller than the film: the size says nothing (the pass decides).
+    expect(isDraftSized({ width: 640, height: 384 }, target, null)).toBeNull();
+    expect(isDraftSized({ width: 640, height: 384 }, target, target)).toBeNull();
   });
 
   it("falls back to the pass when no size was recorded, and to a draft with no take", () => {

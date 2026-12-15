@@ -18,7 +18,7 @@ import { FLOW_STEP_SCREENS } from "./flow";
 import { DoTheRest } from "./flow/rest/DoTheRest";
 import { restHours } from "./flow/rest/restLogic";
 import { pickFor } from "./lead/LeadWork";
-import { navItemId, navItems, neighbours, selectedNavItem, type NavItem } from "./guide/navLogic";
+import { firstStepNotDone, navItemId, navItems, neighbours, selectedNavItem, type NavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
 import { useStageNames } from "./guide/StageRail";
 import { railStages, shownStage } from "./guide/stageLogic";
@@ -124,7 +124,9 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   const workByHand = () => {
     markByHand(projectId);
     setByHand(true);
-    onTab("pictures");  // where a shot is added by hand
+    const step = firstStepNotDone(stageItems);  // the next step not done (Style on a new film)
+    if (step) goTo(step);
+    else onTab("pictures");
   };
   // Before the lead has a run, the line under the tabs is still the lead's while it writes or offers the shot list.
   const [leadWriting, setLeadWriting] = useState(false);
@@ -192,6 +194,21 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
     onTab(item.tab);
   };
   const stepLabel = (item: NavItem | null) => (item?.kind === "stage" ? stageNames[item.rail.stage.id] : "");
+  // The lead's sentence: while it is at work, also before its first run (it writes or offers the shot list).
+  const leadLine = project && !editorProject && (before || (leadState.state !== "idle" && leadState.state !== "setup")) ? (
+    <LeadStatusLine status={leadState} before={before} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
+      onOverview={tab === "overview"} onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")}
+      onCarryOn={lead.lead?.run?.job === "rest" ? () => void lead.doTheRest(restHours(lead.lead, pickFor(projectId).hours)) : undefined}
+      onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} />
+  ) : null;
+  // The step line: the stage's own sentence, its place (Step n of 8) and Back and Next.
+  const stepLine = shown && project && guide ? (
+    <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab}
+      noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand, paused: shown.stage.action === "resume-batch" })} byHand={byHand}
+      position={shownItem ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
+      prev={around.prev ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}
+      next={around.next ? { label: stepLabel(around.next), onClick: () => around.next && goTo(around.next) } : null} />
+  ) : null;
   let body: React.ReactNode;
   if (state === "offline") {
     body = <p className="muted-text">{t("storyboard.offline", { defaultValue: "Waiting for the backend…" })}</p>;
@@ -272,20 +289,15 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
               ) : null
             }
             stagePanel={
-              // One voice for the next step: the lead's while it is at work (also before its first run, while it
-              // writes or offers the shot list), else the stage's own sentence, for an owner who works by hand.
-              project && !editorProject && (before || (leadState.state !== "idle" && leadState.state !== "setup")) ? (
-                <LeadStatusLine status={leadState} before={before} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
-                  onOverview={tab === "overview"} onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")}
-                  onCarryOn={lead.lead?.run?.job === "rest" ? () => void lead.doTheRest(restHours(lead.lead, pickFor(projectId).hours)) : undefined}
-                  onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} />
-              ) : shown && project && guide ? (
-                <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab}
-                  noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand, paused: shown.stage.action === "resume-batch" })} byHand={byHand}
-                  position={shownItem ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
-                  prev={around.prev ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}
-                  next={around.next ? { label: stepLabel(around.next), onClick: () => around.next && goTo(around.next) } : null} />
-              ) : null
+              // On Overview the step line (Step n of 8, Back and Next) always shows, and the lead's sentence has its
+              // own card under it. Elsewhere one voice for the next step: the lead's while it is at work (also before
+              // its first run, while it writes or offers the shot list), else the stage's own sentence.
+              tab === "overview" && leadLine && stepLine ? (
+                <>
+                  {stepLine}
+                  <div className="project-shell__lead-card">{leadLine}</div>
+                </>
+              ) : leadLine ?? stepLine
             }
           />
           <div className="project-shell__panel" role="tabpanel" id={`project-panel-${tab}`} aria-labelledby={selected ? navItemId(selected) : undefined}>

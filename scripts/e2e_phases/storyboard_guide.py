@@ -223,6 +223,10 @@ def run(cap: Any, suite: Any):
         guide = body["guide"]
         if [i["code"] for i in guide["readiness"]["stops"]] != ["no-clips"] or guide["readiness"]["ready"]:
             return "fail", f"no clips: {guide['readiness']}", {}
+        if guide["stages"]["current"] != "style":  # Style and Cast stay current until done or skipped
+            return "fail", f"current {guide['stages']['current']} before the style is picked or skipped", {}
+        body = op(body, "set_flow", {"styleSkipped": True, "castSkipped": True})
+        guide = body["guide"]
         pictures = next(s for s in guide["stages"]["stages"] if s["id"] == "pictures")
         if (guide["stages"]["current"], pictures["action"], pictures["short"]) != ("pictures", "make-pictures", {"code": "count", "n": 0, "total": 1}):
             return "fail", f"current {guide['stages']['current']}, pictures {pictures}", {}

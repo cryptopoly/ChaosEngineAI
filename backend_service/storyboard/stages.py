@@ -249,6 +249,9 @@ def stages(project: Project, timeline: Any, cov: dict[str, Any] | None, qual: di
     out = [_overview(project), _song(project), _style(project), _cast(project), _shots(project),
            _pictures(project, batch), clips, _lipsync(project, cov), _timeline(project, ready, clips_done),
            _export(ready, clips_done, exported)]
+    # Style and Cast are optional but come before the shots: they stay current until done or skipped (the flow's
+    # order, 1 to 8). Other optional steps not started yet (lip sync) are passed over.
     current = next((s["id"] for s in out if s["applies"] and s["status"] != "done"
-                    and not (s["optional"] and s["status"] == "not-started")), None)
+                    and not (s["optional"] and s["status"] == "not-started" and s["id"] not in ("style", "cast"))),
+                   None)
     return {"current": current, "stages": out}

@@ -260,8 +260,17 @@ class ReadinessAndStageTests(StoreCase):
         song = g["stages"]["stages"][1]
         self.assertEqual((song["id"], song["applies"], song["action"]), ("song", False, "attach-song"))
 
+    def test_style_and_cast_stay_current_until_done_or_skipped(self):
+        # Journey review M1: the flow runs 1 to 8, so a film with shots but no style is pointed at Style first.
+        project = self.new(shots=1)
+        self.assertEqual(self.guide(project)["stages"]["current"], "style")
+        project = self.op(project, "set_flow", styleSkipped=True)
+        self.assertEqual(self.guide(project)["stages"]["current"], "cast")
+        project = self.op(project, "set_flow", castSkipped=True)
+        self.assertEqual(self.guide(project)["stages"]["current"], "pictures")
+
     def test_missing_clips_failed_shots_and_drafts_are_worth_fixing(self):
-        project = self.new(shots=3)
+        project = self.op(self.new(shots=3), "set_flow", styleSkipped=True, castSkipped=True)
         a, b, c = (s.id for s in project.shots)
         project = self.op(project, "import_take", shotId=a, clip=str(fake_mp4(self.src / "a.mp4")))
         g = self.guide(project)
@@ -317,7 +326,7 @@ class ReadinessAndStageTests(StoreCase):
         self.assertTrue(has_cast(project))
 
     def test_a_clean_film_is_ready_and_export_is_next(self):
-        project = self.new(shots=1)
+        project = self.op(self.new(shots=1), "set_flow", styleSkipped=True, castSkipped=True)
         project = self.op(project, "import_take", shotId=project.shots[0].id, clip=str(fake_mp4(self.src / "a.mp4")))
         g = self.guide(project)
         self.assertTrue(g["readiness"]["ready"])
@@ -335,7 +344,8 @@ class ReadinessAndStageTests(StoreCase):
 
         brief = ("A 1 minute trailer. A fantasy score that lasts the full minute with a tense buildup. "
                  "Only sound effects in the clips, so no background music please.")
-        project = self.op(self.new(shots=1), "set_plan", brief=brief, filmSeconds=60)
+        project = self.op(self.op(self.new(shots=1), "set_flow", styleSkipped=True, castSkipped=True),
+                          "set_plan", brief=brief, filmSeconds=60)
         project = self.op(project, "import_take", shotId=project.shots[0].id, clip=str(fake_mp4(self.src / "a.mp4")))
         g = self.guide(project)
         sound = next(s for s in g["stages"]["stages"] if s["id"] == "timeline")

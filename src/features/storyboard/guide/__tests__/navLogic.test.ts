@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StoryboardStage, StoryboardStageId, StoryboardStageStatus } from "../../../../types";
 import { PROJECT_TABS } from "../../projectRoute";
-import { navItemId, navItems, neighbours, selectedNavItem, STAGE_TAB } from "../navLogic";
+import { firstStepNotDone, navItemId, navItems, neighbours, selectedNavItem, STAGE_TAB } from "../navLogic";
 import { railStages } from "../stageLogic";
 
 function stage(id: StoryboardStageId, status: StoryboardStageStatus = "not-started", extra: Partial<StoryboardStage> = {}): StoryboardStage {
@@ -88,6 +88,13 @@ describe("the project's step bar (the step flow)", () => {
     expect(neighbours(items, at("stage-shots"))).toEqual({ prev: at("stage-cast"), next: at("stage-pictures") });
     expect(neighbours(items, at("stage-export"))).toEqual({ prev: at("stage-timeline"), next: null });
     expect(neighbours(items, at("freestyle"))).toEqual({ prev: null, next: null });
+  });
+
+  it("opens the first step not done for work by hand (Style on a new film, not Pictures)", () => {
+    expect(firstStepNotDone(navItems(rail("style", { overview: "done" })))?.key).toBe("stage-style");
+    expect(firstStepNotDone(navItems(rail("shots", { overview: "done", style: "done", cast: "done" })))?.key).toBe("stage-shots");
+    const all = Object.fromEntries(IDS.map((id) => [id, "done"])) as Record<StoryboardStageId, StoryboardStageStatus>;
+    expect(firstStepNotDone(navItems(rail(null, all)))).toBeNull();
   });
 
   it("gives each item an id for the tab panel's label", () => {

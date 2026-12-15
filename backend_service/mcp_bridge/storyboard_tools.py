@@ -119,10 +119,16 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
         "inputSchema": _obj({
             "project_id": _PID, "revision": _REV,
             "shot_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 500},
-            "what": {"type": "string", "enum": ["still", "clip", "both", "final", "redo-clip", "redo-still"],
+            "what": {"type": "string", "enum": ["still", "clip", "both", "final", "redo-clip", "redo-still",
+                                                "more-stills", "more-clips"],
                      "description": "final: redo only the shots marked Keep for final, with the quality image model. "
-                     "redo-clip: new clip from the current still; redo-still: new still, old clip kept until remade."},
+                     "redo-clip: new clip from the current still; redo-still: new still, old clip kept until remade. "
+                     "more-stills / more-clips: variations, only when the user asks: count extra takes a shot to "
+                     "pick from (storyboard_shot pick_take); the take in use stays."},
             "draft": {"type": "boolean", "description": "Make drafts: the fast image model at a smaller size."},
+            "count": {"type": "integer", "description": "Variations a shot: 1, 2 or 4."},
+            "take_id": {"type": "string", "maxLength": 64, "description": "more-clips, one shot: the take whose still "
+                        "the clips start from (default: the take in use)."},
             "force": {"type": "boolean", "description": "Also run locked shots."},
         }, ["project_id", "revision"]),
     },
@@ -565,7 +571,7 @@ def storyboard_audio(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
 def _refuse_blank_still_prompts(pid: str, what: str, shot_ids: Any) -> None:
     """A still made from a blank stillPrompt is drawn from the shot's title alone ("A 1"): ten generic pictures
     that the run then keeps. The model must write the prompts first (found by the one-go music video run, 2026-11-24)."""
-    if what not in ("still", "both", "redo-still", "final"):
+    if what not in ("still", "both", "redo-still", "final", "more-stills"):
         return
     project = _run(lambda: _store().load(pid))
     wanted = set(shot_ids) if shot_ids else None
@@ -581,11 +587,14 @@ def _refuse_blank_still_prompts(pid: str, what: str, shot_ids: Any) -> None:
 def storyboard_generate(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     from backend_service.routes.storyboard import start_batch
 
-    pid = str(args["project_id"])
-    _refuse_blank_still_prompts(pid, str(args.get("what", "both")), args.get("shot_ids"))
-    batch = _run(lambda: start_batch(ctx.request, pid, int(args["revision"]), str(args.get("what", "both")),
+    pid, what = str(args["project_id"]), str(args.get("what", "both"))
+    _refuse_blank_still_prompts(pid, what, args.get("shot_ids"))
+    # A variation without ``draft`` is made at the size of what it varies; the other kinds read it as false.
+    draft = args.get("draft") if what.startswith("more-") and isinstance(args.get("draft"), bool) else \
+        (None if what.startswith("more-") else bool(args.get("draft")))
+    batch = _run(lambda: start_batch(ctx.request, pid, int(args["revision"]), what,
                                      list(args["shot_ids"]) if "shot_ids" in args else None, bool(args.get("force")),
-                                     bool(args.get("draft"))))
+                                     draft, args.get("count"), args.get("take_id")))
 
     return _batch_job(batch, pid)
 

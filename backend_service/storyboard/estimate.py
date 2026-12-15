@@ -19,18 +19,23 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.time_estimate import variant_seconds
+from backend_service.storyboard import variations
 from backend_service.storyboard.batch import clip_outdated, needs_final, needs_work, still_only
 from backend_service.storyboard.models import Project, Shot
 
 
-def plan_steps(project: Project, what: str, shot_ids: list[str] | None) -> list[tuple[Shot, str]]:
-    """(shot, still|clip) for what a batch would make, as ``Batch.plan`` picks it (skipped steps left out)."""
+def plan_steps(project: Project, what: str, shot_ids: list[str] | None, count: int = 1,
+               take_id: str | None = None) -> list[tuple[Shot, str]]:
+    """(shot, still|clip) for what a batch would make, as ``Batch.plan`` picks it (skipped steps left out). A
+    variation batch (``count`` takes a shot, clips from ``take_id``'s picture) repeats each shot's step."""
     if shot_ids is not None:
         wanted = set(shot_ids)
         shots = [s for s in project.shots if s.id in wanted]
     else:
         shots = [s for s in project.shots if needs_work(s, what) and not s.locked]
     steps: list[tuple[Shot, str]] = []
+    if what in variations.VARIATIONS:
+        return variations.steps(project, shots, what, count, take_id)
     if what == "final":
         steps += [(shot, "still") for shot in shots if shot.startFrom == "generate"]
         return steps + [(shot, "clip") for shot in shots if shot.startFrom != "upload"]
@@ -112,13 +117,15 @@ def estimate(
     hardware: Any = None,
     render_pass: str = "final",
     sizes: dict[str, tuple[int, int]] | None = None,
+    count: int = 1,
+    take_id: str | None = None,
 ) -> dict[str, Any]:
     """The estimate for one batch. ``missing`` holds plain sentences about models that are not installed.
 
     ``render_pass`` picks which measured takes count; ``sizes`` ({"still"|"clip": (w, h)}) prices a draft size."""
     from backend_service.helpers.fit import variant_fit
 
-    steps = plan_steps(project, what, shot_ids)
+    steps = plan_steps(project, what, shot_ids, count, take_id)
     stills = [shot for shot, kind in steps if kind == "still"]
     clips = [shot for shot, kind in steps if kind == "clip"]
 

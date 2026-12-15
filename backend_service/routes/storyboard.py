@@ -48,10 +48,13 @@ class RevisionOnly(_Body):
 
 class BatchRequest(_Body):
     revision: int
-    what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still"] = "both"
+    what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still", "more-stills", "more-clips"] = "both"
     shotIds: list[str] | None = Field(None, max_length=500)
     force: bool = False
-    draft: bool = False  # Make drafts: the fast still model at a smaller size (not with final)
+    # Make drafts: the fast still model at a smaller size (not with final). Variations: None follows the size rule.
+    draft: bool | None = None
+    count: int | None = None  # variations: 1, 2 or 4 a shot (checked in ``variations.check_request``, a 400 that says so)
+    takeId: str | None = Field(None, max_length=64)  # more-clips, one shot: the take whose picture the clips start from
 
 
 class RenderRequest(_Body):
@@ -67,9 +70,11 @@ class CaptionsRequest(_Body):
 
 
 class EstimateRequest(_Body):
-    what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still"] = "both"
+    what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still", "more-stills", "more-clips"] = "both"
     shotIds: list[str] | None = Field(None, max_length=500)
-    draft: bool = False
+    draft: bool | None = None
+    count: int | None = None
+    takeId: str | None = Field(None, max_length=64)
 
 
 class ImportRequest(_Body):
@@ -126,15 +131,17 @@ def _guard(fn: Any, *args: Any, **kwargs: Any) -> Any:
 
 # ---- shared with the agent tools ----
 def start_batch(request: Request, project_id: str, revision: int | None, what: str,
-                shot_ids: list[str] | None, force: bool, draft: bool = False) -> Any:
-    batch = build_batch(request, project_id, what, shot_ids, force, draft)
+                shot_ids: list[str] | None, force: bool, draft: bool | None = False,
+                count: int | None = None, take_id: str | None = None) -> Any:
+    draft = draft if what.startswith("more-") else bool(draft)  # only a variation reads None (the size rule)
+    batch = build_batch(request, project_id, what, shot_ids, force, draft, count, take_id)
     batch.start(revision)
     batch.start_thread()
     return batch
 
 
 def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str] | None, force: bool,
-                draft: bool = False) -> Any:
+                draft: bool | None = False, count: int | None = None, take_id: str | None = None) -> Any:
     """A batch wired to the studio generators and priced for the project's models, not yet started (``start`` for a
     new batch, ``resume`` for a paused one)."""
     from backend_service.storyboard.batch import Batch
@@ -152,10 +159,10 @@ def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str
             raise store_module.StoreError(why or "No image model is installed for the final pass.")
     draft_image = _draft_variant(request, project, image)
     batch = Batch(store, project_id, what, make_still=lambda s, p: None, make_clip=lambda s, p, i: None,
-                  shot_ids=shot_ids, force=force, draft=draft,
+                  shot_ids=shot_ids, force=force, draft=draft, count=count, take_id=take_id,
                   draft_image_model=str(draft_image["id"]) if draft_image and draft_image is not image else None,
                   # A redo keeps the pass of the take it redoes, so a draft take is redone at the draft size.
-                  draft_sizes=_draft_sizes(project, draft_image, video) if draft or what.startswith("redo-") else None,
+                  draft_sizes=_draft_sizes(project, draft_image, video) if draft or what.startswith(("redo-", "more-")) else None,
                   final_image_model=str(final_image["id"]) if final_image else None)
     wiring = studio_generators(request, batch.id, folder)
     batch.make_still, batch.make_clip = wiring["make_still"], wiring["make_clip"]
@@ -265,7 +272,8 @@ def redo(project_id: str, body: RevisionOnly) -> dict[str, Any]:
 # ---- batches ----
 @router.post("/api/storyboard/projects/{project_id}/batches")
 def create_batch(request: Request, project_id: str, body: BatchRequest) -> dict[str, Any]:
-    batch = _guard(start_batch, request, project_id, body.revision, body.what, body.shotIds, body.force, body.draft)
+    batch = _guard(start_batch, request, project_id, body.revision, body.what, body.shotIds, body.force, body.draft,
+                   body.count, body.takeId)
     return {"batchId": batch.id, **_batch_info(project_id, batch.id)}
 
 
@@ -397,7 +405,8 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
 
     store = get_store()
     project = _guard(store.load, project_id)
-    steps = plan_steps(project, body.what, body.shotIds)
+    variation = body.what.startswith("more-")
+    steps = [] if variation else plan_steps(project, body.what, body.shotIds)
     missing: list[str] = []
     image, why_image = _project_variant(request, "image", film_model_id(request, project, "image"))
     video, why_video = _project_variant(request, "video", film_model_id(request, project, "video"))
@@ -412,10 +421,17 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
     # A redo is made in the pass of the takes it redoes: priced as a draft when every one of them is a draft.
     redone = [shot.active() for shot, _ in steps] if body.what.startswith("redo-") else []
     draft = body.draft or (bool(redone) and all(t is not None and t.renderPass == "draft" for t in redone))
-    out = estimate(project, folder, what=body.what, shot_ids=body.shotIds,
-                   image_variant=final_image if body.what == "final" else (draft_image if draft else image), video_variant=video,
-                   missing=missing,
-                   render_pass="draft" if draft else "final", sizes=sizes if draft else None)
+    if variation:  # priced per shot at the size the size rule picks, every step ``count`` times (variations.py)
+        from backend_service.storyboard import variations
+
+        out = _guard(variations.estimate, project, folder, what=body.what, shot_ids=body.shotIds, count=body.count,
+                     take_id=body.takeId, draft=body.draft, image=image, draft_image=draft_image, video=video,
+                     sizes=sizes, why_image=why_image, why_video=why_video)
+    else:
+        out = estimate(project, folder, what=body.what, shot_ids=body.shotIds,
+                       image_variant=final_image if body.what == "final" else (draft_image if draft else image),
+                       video_variant=video, missing=missing,
+                       render_pass="draft" if draft else "final", sizes=sizes if draft else None)
     out["passes"] = passes(project, folder, shot_ids=body.shotIds if body.what in ("still", "clip", "both") else None,
                            draft_variant=draft_image, final_variant=final_image, video_variant=video, draft_sizes=sizes)
     # B1462: "chat-unloads" when the batch fits only without the chat model, which then steps aside for it.

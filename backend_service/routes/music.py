@@ -205,14 +205,16 @@ def cancel_music(request: Request) -> dict[str, Any]:
 # Load and unload
 # ---------------------------------------------------------------------------
 
-def _unload_other_heavy(request: Request, why: str) -> list[str]:
-    """Free chat, image and video models before the XL model (it needs 47 GB on a 64 GB Mac)."""
+def _unload_other_heavy(request: Request, why: str, chat: bool = True) -> list[str]:
+    """Free chat, image and video models before the XL model (it needs 47 GB on a 64 GB Mac). With ``chat`` False
+    the chat model is left to the memory gate's chat room (``helpers/chat_room.py``), which unloads it only when the
+    music would not fit beside it, never during a reply, and loads it again afterwards."""
     state = request.app.state.chaosengine
     freed: list[str] = []
     for label, unload in (
         ("image", lambda: state.image_runtime.unload()),
         ("video", lambda: state.video_runtime.unload()),
-        ("chat", lambda: state.runtime.unload_model()),
+        *((("chat", lambda: state.runtime.unload_model()),) if chat else ()),
     ):
         try:
             unload()
@@ -286,7 +288,7 @@ def generate_music(request: Request, body: MusicGenerateRequest) -> dict[str, An
 
 
 def _music_memory_refusal(state: Any, variant: dict[str, Any], lane: str | None,
-                          sound: bool = False) -> dict[str, Any] | None:
+                          sound: bool = False, source: str | None = None) -> dict[str, Any] | None:
     """The music gate for a song or a sound. A project's or an agent's render gets the memory the chat model
     holds unless both fit comfortably (B1462). A broken memory read never blocks work."""
     from backend_service import music_runtime
@@ -304,7 +306,7 @@ def _music_memory_refusal(state: Any, variant: dict[str, Any], lane: str | None,
     except Exception as exc:  # noqa: BLE001
         state.add_log("music", "warning", f"Memory gate skipped: {exc}")
         return None
-    if make_room(state, refused):
+    if make_room(state, refused, source):
         refusal = refused()
     return refusal
 
@@ -325,9 +327,15 @@ def generate_music_locked(request: Request, body: MusicGenerateRequest, source: 
     not_ready = music_runtime.readiness_error(variant)
     if not_ready:
         raise HTTPException(status_code=409, detail=not_ready)
+    from backend_service.helpers.chat_room import SOURCES, for_state
+
+    # A project's or an agent's music leaves the chat model to the chat room, as its pictures and clips do (B1462); on
+    # a graphics card of its own the chat room does not apply, and the chat model is freed as before.
     if variant.get("unloadsOthers"):
-        _unload_other_heavy(request, f"making music with {variant['name']}")
-    refusal = _music_memory_refusal(state, variant, music_runtime.music_env.lane())
+        leave_chat = source in SOURCES and for_state(state).applies()
+        _unload_other_heavy(request, f"making music with {variant['name']}", chat=not leave_chat)
+    refusal = _music_memory_refusal(state, variant, music_runtime.music_env.lane(),
+                                    source=source if source in SOURCES else None)
     if refusal is not None:
         state.add_log("music", "warning", f"Memory gate refused music: {refusal['code']}")
         raise HTTPException(status_code=503, detail=refusal["message"])

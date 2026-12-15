@@ -149,14 +149,16 @@ class ChatRoom:
             pass
 
     # ---- stepping aside ----
-    def make(self, refuses: Callable[[float], dict[str, Any] | None]) -> bool:
+    def make(self, refuses: Callable[[float], dict[str, Any] | None], source: str | None = None) -> bool:
         """Called at a memory gate, whatever it said. True when the chat model is out of the way now: unloaded for
         this render, or ejected by its owner while the render waited (ask the gate again). ``refuses(credit_gb)`` is
-        the gate with that much more memory counted as free (less, when negative)."""
+        the gate with that much more memory counted as free (less, when negative). ``source`` names who started the
+        render when the slot's own source does not (a project's music holds a Studio slot so the Studio's Cancel
+        stops it)."""
         from backend_service.helpers.job_queue import HEAVY_JOBS
 
         ticket = HEAVY_JOBS.held()
-        if ticket is None or ticket.source not in SOURCES:
+        if ticket is None or (source or ticket.source) not in SOURCES:
             return False
         with self._gate:
             if not self.applies():
@@ -331,11 +333,11 @@ def for_state(state: Any) -> ChatRoom:
     return room
 
 
-def make_room(state: Any, refuses: Callable[[float], dict[str, Any] | None]) -> bool:
+def make_room(state: Any, refuses: Callable[[float], dict[str, Any] | None], source: str | None = None) -> bool:
     """For a memory gate: True when the chat model stepped aside and the gate should be asked again. A fault here
     never blocks a render: the gate's own answer then stands."""
     try:
-        return for_state(state).make(refuses)
+        return for_state(state).make(refuses, source)
     except GenerationCancelled:
         raise
     except Exception as exc:  # noqa: BLE001

@@ -281,6 +281,13 @@ class MakeRoomTests(Patched):
                 self.assertEqual(room_for(state).make(gate(22.0)), expected, source)
             self.assertEqual(state.unloads, 1 if expected else 0)
 
+    def test_a_project_render_in_a_studio_slot_names_itself(self):
+        # A project's music holds a Studio slot (so the Studio's Cancel stops it) and says it is a project render.
+        state = FakeState()
+        with HEAVY_JOBS.slot("music", "ui", "score"):
+            self.assertTrue(room_for(state).make(gate(22.0), source="storyboard"))
+        self.assertEqual(state.unloads, 1)
+
     def test_outside_a_heavy_job_nothing_happens(self):
         state = FakeState()
         self.assertFalse(room_for(state).make(gate(22.0)))
@@ -656,3 +663,48 @@ class CardTests(Patched):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MusicSwapTests(unittest.TestCase):
+    """Music from a project or an agent leaves the chat model to the chat room, as pictures and clips do: it is
+    unloaded only when the music would not fit beside it, and loaded again afterwards. The Music Studio's own
+    Generate still frees everything first for a model that unloads the others."""
+
+    def run_music(self, source, cuda=None):
+        from backend_service import music_runtime
+        from backend_service.routes import music
+
+        state = FakeState()
+        state.image_runtime = mock.Mock()
+        state.video_runtime = mock.Mock()
+        state.runtime.unload_model = mock.Mock()  # the Studio button's direct unload
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=state)))
+        variant = {"id": "m", "name": "Big Music", "engineModel": "m", "unloadsOthers": True}
+        body = music.MusicGenerateRequest(caption="piano", instrumental=True, seconds=30)
+        gate_calls = []
+        with mock.patch.object(music, "_variant_or_400", return_value=variant), \
+                mock.patch.object(music_runtime, "is_sound", return_value=False), \
+                mock.patch.object(music_runtime, "check_text_length", return_value=None), \
+                mock.patch.object(music_runtime, "readiness_error", return_value=None), \
+                mock.patch.object(music_runtime, "generate", return_value={"items": [], "seconds": 1}), \
+                mock.patch.object(music, "_music_memory_refusal",
+                                  side_effect=lambda *a, **kw: gate_calls.append(kw.get("source"))):
+            with mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", lambda **_: cuda):
+                music.generate_music_locked(request, body, source=source)
+        return state, gate_calls
+
+    def test_a_project_or_agent_take_leaves_the_chat_model_to_the_chat_room(self):
+        for source in ("storyboard", "agent"):
+            state, gate_calls = self.run_music(source)
+            self.assertEqual((state.unloads, state.runtime.unload_model.call_count), (0, 0), source)
+            self.assertEqual(gate_calls, [source])
+            state.image_runtime.unload.assert_called_once()
+            state.video_runtime.unload.assert_called_once()
+
+    def test_the_music_studio_button_still_frees_everything(self):
+        state, gate_calls = self.run_music("ui")
+        self.assertEqual((state.runtime.unload_model.call_count, gate_calls), (1, [None]))
+
+    def test_on_a_graphics_card_of_its_own_the_chat_model_is_freed_as_before(self):
+        state, _ = self.run_music("storyboard", cuda=20.0)
+        self.assertEqual(state.runtime.unload_model.call_count, 1)

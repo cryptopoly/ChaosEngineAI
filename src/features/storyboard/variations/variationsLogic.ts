@@ -327,8 +327,7 @@ export function variationPlaceholders(batch: StoryboardBatchRecord | null | unde
  * the take whose picture a clip starts from, and whether it is made at the draft size. Null when not recorded.
  */
 export function stepSource(result: StoryboardBatchResult): { fromTake: string | null; draft: boolean | null } {
-  const step = result as StoryboardBatchResult & { fromTake?: string | null; draft?: boolean | null };
-  return { fromTake: step.fromTake ?? null, draft: typeof step.draft === "boolean" ? step.draft : null };
+  return { fromTake: result.fromTake ?? null, draft: typeof result.draft === "boolean" ? result.draft : null };
 }
 
 /**

@@ -76,7 +76,7 @@ def resume_batch(request: Request, project_id: str, batch_id: str, revision: int
     record = next((b for b in project.batches if b.id == batch_id), None)
     if record is None:
         raise StoreError(f"Unknown batch '{batch_id}'.")
-    batch = shared.build_batch(request, project_id, record.what, None, record.force, record.draft)
+    batch = shared.build_batch(request, project_id, record.what, None, record.force, record.draft, batch_id=batch_id)
     batch.resume(batch_id, revision)
     batch.start_thread()
     return batch

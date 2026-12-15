@@ -170,6 +170,20 @@ class PlanTests(VariationCase):
         _, p = self.run_batch(p, gens, "more-stills", count=2, shot_ids=ids)  # two fit exactly
         self.assertEqual(len(p.shot(ids[0]).takes), MAX_TAKES)
 
+    def test_a_shot_another_run_filled_meanwhile_fails_before_its_render_not_after(self):
+        p = self.new(shots=1)
+        sid = p.shots[0].id
+        for index in range(MAX_TAKES - 1):
+            p = self.op(p, "import_take", shotId=sid, clip=str(fake_mp4(self.src / f"in-{index}.mp4")))
+        gens = Makers(self.src)
+        batch = self.batch(p, gens, "more-stills", count=1)
+        batch.start(p.revision)  # 49 and 1 fit; it waits behind another run, which adds a take meanwhile
+        p = self.op(self.store.load(p.id), "import_take", shotId=sid, clip=str(fake_mp4(self.src / "last.mp4")))
+        batch.run()
+        self.assertEqual(gens.calls, [])  # no minutes spent on a picture that cannot be kept
+        result = batch.record().results[0]
+        self.assertEqual((result.state, result.error), ("failed", "Shot 1 has 50 takes. A shot holds 50. Discard some first."))
+
     def test_an_ordinary_batch_skips_a_full_shot_and_is_refused_when_nothing_else_is_left(self):
         p = self.new(shots=2)
         ids = [s.id for s in p.shots]
@@ -211,6 +225,19 @@ class OutputTests(VariationCase):
         self.assertEqual(len(shot.takes), 2)
         self.assertEqual(shot.activeTake, shot.takes[0].id)
         self.assertEqual(shot.status, "done")
+
+    def test_a_shot_whose_make_failed_is_done_once_its_first_variation_is_the_take_in_use(self):
+        p = self.new(shots=1)
+
+        class Failing(Makers):
+            def make_still(self, shot, project):
+                raise RuntimeError("out of memory")
+
+        _, p = self.run_batch(p, Failing(self.src), "still")
+        self.assertEqual((p.shots[0].status, p.shots[0].activeTake), ("failed", None))
+        _, p = self.run_batch(p, Makers(self.src), "more-stills", count=2)
+        shot = p.shots[0]
+        self.assertEqual((shot.activeTake, shot.status), (shot.takes[0].id, "done"))  # not a failed shot with a picture
 
     def test_more_clips_start_from_the_named_take_even_when_it_is_not_in_use(self):
         p = self.made()
@@ -501,6 +528,55 @@ class EstimateTests(VariationCase):
         with self.assertRaises(BatchRefused):
             variations.estimate(p, folder, count=3, draft=None, **args)
 
+    def _owner_like(self, clip_seconds=(83, 83, 160, 241, 326, 414)):
+        """The owner's project: takes marked final whose clips were made at the draft size, after the full size failed,
+        each clip queued behind the one before, so its recorded time includes that wait (about 83 s is real)."""
+        p = self.made(what="still")
+        for _ in clip_seconds:
+            _, p = self.run_batch(p, Makers(self.src), "clip", shot_ids=[p.shots[0].id], draft=True, draft_sizes=DRAFT)
+
+        def times(project, folder):
+            shot = project.shots[0]
+            for take, seconds in zip(shot.takes, clip_seconds):
+                take.measuredSeconds = shot.seconds
+                take.settings = {**take.settings, "clipSeconds": float(seconds), "clipModel": VIDEO["name"]}
+                take.settings.pop("clipClock", None)
+
+        p = self.store.mutate(p.id, None, times, "test", reversible=False)
+        shot = p.shots[0]
+        self.assertEqual({(t.renderPass, t.settings["clipWidth"], t.settings["stillWidth"]) for t in shot.takes},
+                         {("final", 640, 1280)})
+        return p
+
+    def _priced(self, p, **kwargs):
+        args = dict(what="more-clips", shot_ids=None, count=1, take_id=None, draft=None, image=IMAGE, draft_image=IMAGE,
+                    video=VIDEO, sizes=DRAFT, hardware=HW)
+        return variations.estimate(p, self.folder(p), **{**args, **kwargs})
+
+    def test_the_owners_draft_size_clips_marked_final_price_more_clips_at_their_real_time(self):
+        p = self._owner_like()
+        one, four = self._priced(p), self._priced(p, count=4)
+        self.assertEqual((one["draft"], one["basis"]), (True, "measured"))  # priced from the takes, by their clip size
+        # The older times include the wait in the queue, which only adds time: the shortest is the closest to real.
+        self.assertAlmostEqual(one["seconds"], 83.0, delta=0.1)
+        self.assertAlmostEqual(four["seconds"], 4 * 83.0, delta=0.5)
+
+    def test_times_taken_once_the_slot_was_held_win_over_the_older_ones(self):
+        p = self._owner_like()
+
+        def timed(project, folder):
+            take = project.shots[0].takes[-1]
+            take.settings = {**take.settings, "clipSeconds": 90.0, "clipClock": "slot"}
+
+        p = self.store.mutate(p.id, None, timed, "test", reversible=False)
+        self.assertAlmostEqual(self._priced(p)["seconds"], 90.0, delta=0.1)
+
+    def test_draft_size_clips_do_not_price_a_full_size_clip(self):
+        p = self._owner_like()
+        full = self._priced(p, draft=False)
+        self.assertEqual((full["draft"], full["basis"]), (False, "estimated"))  # the catalogue at the full size
+        self.assertAlmostEqual(full["seconds"], 40.0 * p.shots[0].seconds / 4.0, delta=0.1)
+
     def test_an_estimate_for_a_shot_that_cannot_get_it_says_why(self):
         p = self.new(shots=1)
         out = variations.estimate(p, self.folder(p), what="more-clips", shot_ids=[p.shots[0].id], count=4, take_id=None,
@@ -650,6 +726,19 @@ class TurnTests(VariationCase):
 
 
 class ClockAndLabelTests(VariationCase):
+    def test_the_first_draft_picture_of_a_run_that_mixes_sizes_is_priced_with_the_draft_model(self):
+        """No size asked: each shot at the size of what it varies, and a draft-size picture is made with the fast
+        draft model. The bar's time left for the first one priced the project's own (slow) model."""
+        p = self.new(shots=1)  # no take yet: its variations are drafts
+        slow = {**IMAGE, "name": "Slow One", "estimatedGenerationSeconds": 600.0}
+        fast = {**IMAGE, "name": "Fast One", "estimatedGenerationSeconds": 2.0}
+        batch = self.batch(p, Makers(self.src), "more-stills", count=1, draft_sizes=DRAFT)
+        batch.start(p.revision)
+        batch.use_models(slow, VIDEO, fast)
+        info = batch.progress()
+        self.assertEqual(info["etaBasis"], "catalog")
+        self.assertLess(info["etaSeconds"], 10)
+
     def test_measured_seconds_start_when_the_heavy_slot_is_held(self):
         p = self.new(shots=1)
         gens = Makers(self.src)
@@ -664,7 +753,9 @@ class ClockAndLabelTests(VariationCase):
         batch = Batch(self.store, p.id, "still", make_still, gens.make_clip)
         batch.start(p.revision)
         batch.run()
-        took = self.store.load(p.id).shots[0].active().settings["stillSeconds"]
+        settings = self.store.load(p.id).shots[0].active().settings
+        took = settings["stillSeconds"]
+        self.assertEqual(settings["stillClock"], "slot")  # the estimate prefers times taken with this clock
         self.assertGreaterEqual(took, 0.05)
         self.assertLess(took, 0.3)
         self.assertLess(batch._finished_steps[0][1], 0.3)  # the time left of the next steps reads the same clock
@@ -674,6 +765,7 @@ class ClockAndLabelTests(VariationCase):
         gens = Makers(self.src, after=lambda n: time.sleep(0.2))
         _, p = self.run_batch(p, gens, "still")
         self.assertGreaterEqual(p.shots[0].active().settings["stillSeconds"], 0.2)
+        self.assertNotIn("stillClock", p.shots[0].active().settings)  # may include a wait: not marked
         batch_turn.slot_held()  # outside a step: nothing to time, and no error
 
     def test_the_job_queue_line_names_the_shot_by_number_and_the_variation(self):
@@ -764,6 +856,20 @@ class RouteTests(StoryboardRouteCase):
         self.assertEqual(self.project(pid)["revision"], rev)
         self.post(f"/projects/{pid}/batches", {"revision": rev, "what": "more-everything"}, code=422)
 
+    def test_a_run_with_no_size_asked_knows_the_draft_model_for_its_time_left(self):
+        pid, data = self.create(shots=1)
+        gens = FakeGenerators(self.src)
+        image, video, fast = {"id": "img"}, {"id": "vid"}, {"id": "fast"}
+        with mock.patch("backend_service.storyboard.generators.studio_generators", fake_wiring(gens)), \
+                mock.patch("backend_service.routes.storyboard._project_variant",
+                           lambda request, kind, model: ((image if kind == "image" else video), None)), \
+                mock.patch("backend_service.routes.storyboard._draft_variant", lambda request, project, img: fast), \
+                mock.patch("backend_service.storyboard.batch.Batch.use_models") as use_models:
+            bid = self.post(f"/projects/{pid}/batches", {"revision": data["project"]["revision"], "what": "more-stills",
+                                                        "count": 1})["batchId"]
+            self.finished(pid, bid)
+        use_models.assert_called_once_with(image, video, fast)
+
     def test_the_estimate_route_multiplies_by_the_count_and_answers_without_a_model(self):
         pid, _ = self._made()
         sid = self.project(pid)["shots"][0]["id"]
@@ -781,6 +887,37 @@ class RouteTests(StoryboardRouteCase):
             self.assertIn("room", four)
         bare = self.post(f"/projects/{pid}/estimate", {"what": "more-stills", "shotIds": [sid], "count": 2, "draft": True})
         self.assertEqual((bare["stills"], bare["draft"]), (2, True))
+
+    def test_a_resumed_batch_is_wired_under_its_own_id_so_cancel_reaches_its_queue_tickets(self):
+        """The makers tag their heavy-queue tickets with the id they were wired with, and Cancel looks the tickets up
+        by the batch's id. A resume used to wire them with a new batch's id before taking over the record's, so a
+        Cancel of a resumed batch missed its waiting ticket and could not stop its running one."""
+        pid, data = self.create(shots=1)
+        release, wired = threading.Event(), []
+
+        class Slow(FakeGenerators):
+            def make_still(inner, shot, project):  # noqa: N805
+                release.wait(5)
+                return super().make_still(shot, project)
+
+        gens = Slow(self.src)
+
+        def wiring(request, batch_id, folder):
+            wired.append(batch_id)
+            return fake_wiring(gens)(request, batch_id, folder)
+
+        with mock.patch("backend_service.storyboard.generators.studio_generators", wiring):
+            started = self.post(f"/projects/{pid}/batches", {"revision": data["project"]["revision"],
+                                                            "what": "more-stills", "count": 2})
+            bid = started["batchId"]
+            self.post(f"/projects/{pid}/batches/{bid}/pause")
+            release.set()
+            self.wait(lambda: self.get(f"/projects/{pid}/batches/{bid}")["batch"]["state"] == "paused")
+            resumed = self.post(f"/projects/{pid}/batches/{bid}/resume", {"revision": self.project(pid)["revision"]})
+            self.assertEqual(resumed["batchId"], bid)
+            done = self.finished(pid, bid)
+        self.assertEqual([r["state"] for r in done["batch"]["results"]], ["done", "done"])
+        self.assertEqual(wired, [bid, bid])
 
     def test_remove_takes_and_undo_through_the_ops_route(self):
         pid, _ = self._made()

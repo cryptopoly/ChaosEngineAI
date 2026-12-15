@@ -269,7 +269,7 @@ def store_output(batch: "Batch", p: Project, folder: Path, shot_id: str, kind: s
         result.state, result.takeId = "done", take.id
     if shot.activeTake is None:  # the one exception: a shot with no take in use is not left empty
         shot.activeTake = take.id
-        if shot.status == "idle":
+        if shot.status in ("idle", "failed"):  # a make that failed left no take; this one is now the shot's
             shot.status = "done"
 
 
@@ -333,9 +333,11 @@ def estimate(project: Project, folder: Path, *, what: str, shot_ids: list[str] |
         is_draft = draft if draft is not None else rule_draft(project, shot, what, source, sizes)
         groups.setdefault(bool(is_draft), []).append(shot.id)
     why = why_image if kind == "still" else why_video
+    # Measured takes count by the size each half recorded (a draft-size clip on a take marked final prices drafts).
     parts = [base.estimate(project, folder, what=what, shot_ids=ids, count=count, take_id=take_id,
                            image_variant=draft_image if is_draft else image, video_variant=video, missing=[],
-                           hardware=hardware, render_pass="draft" if is_draft else "final", sizes=sizes if is_draft else None)
+                           hardware=hardware, render_pass="draft" if is_draft else "final", sizes=sizes if is_draft else None,
+                           by_size=sizes)
              for is_draft, ids in groups.items()]
     if not parts:
         parts = [base.estimate(project, folder, what=what, shot_ids=shot_ids, count=count, take_id=take_id,

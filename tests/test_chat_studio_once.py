@@ -266,6 +266,20 @@ class PlanEstimateTests(OneApprovalTests):
         self.assertLess(board["seconds"], plain["seconds"])
         self.assertEqual(plain["imageModel"], "Iris-3B Turbo")
 
+    def test_variations_are_priced_for_the_count_asked_and_the_size_they_are_made_at(self):
+        """The lead asks for "4 more pictures": the card priced one picture a shot at the full size."""
+        fast = {"name": "Fast Draft", "estimatedGenerationSeconds": 2}
+        with mock.patch("backend_service.routes.storyboard._draft_variant", lambda request, project, image: fast):
+            one = self.item(what="more-stills", count=1)["estimate"]
+            four = self.item(what="more-stills", count=4)["estimate"]
+            full = self.item(what="more-stills", count=4, draft=False)["estimate"]
+        self.assertEqual(four["seconds"], 4 * one["seconds"])
+        self.assertEqual([r["still"] for r in four["shots"]], [4 * one["shots"][0]["still"]] * 4)
+        # A shot with no take yet gets draft-size variations, with the draft model, as the batch makes them.
+        self.assertEqual(four["imageModel"], "Fast Draft")
+        self.assertEqual((full["imageModel"], full["seconds"]), ("Iris-3B Turbo", 4 * 4 * 15))
+        self.assertNotIn("estimate", self.item(what="more-stills", count=3))  # refused by the batch: no time to show
+
     def test_a_missing_model_is_named_not_guessed(self):
         with mock.patch("backend_service.routes.storyboard._project_variant",
                         lambda request, kind, model: (None, "No video model is installed.") if kind == "video" else (IMAGE, None)):

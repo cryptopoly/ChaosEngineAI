@@ -39,7 +39,7 @@ from backend_service.progress import GenerationCancelled
 from backend_service.storyboard import batch_turn, deps, media, variations
 from backend_service.storyboard.deps import clip_outdated
 from backend_service.storyboard.failure import classify
-from backend_service.storyboard.models import BatchRecord, BatchResult, Project, Shot, Take, new_id
+from backend_service.storyboard.models import MAX_TAKES, BatchRecord, BatchResult, Project, Shot, Take, new_id
 from backend_service.storyboard.store import LIVE_BATCHES, ProjectStore, RevisionConflict, StoreError
 from backend_service.storyboard.variations import VARIATIONS
 
@@ -48,9 +48,11 @@ MakeStill = Callable[[Shot, Project], GenResult]
 MakeClip = Callable[[Shot, Project, "Path | None"], GenResult]
 # ``stillSeconds`` / ``clipSeconds``: how long making that still or clip took here (the estimate reads them).
 # ``stillWidth`` ... ``clipFps``: the size each half was made at (``quality.py``; ``width`` / ``height`` are the last half's).
+# ``stillClock`` / ``clipClock``: "slot" when that time started once the heavy slot was held (older times may include
+# the wait in the queue; the estimate prefers these).
 _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "guidance", "stillSeconds", "clipSeconds",
                  "stillModel", "clipModel", "stillSeed", "clipSeed", "style", "cast", "castNote",
-                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps")
+                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock")
 _STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight")  # what a clip-only take keeps of the still
 KEEP_BATCHES = 20
 BATCHES: dict[str, "Batch"] = {}
@@ -211,6 +213,7 @@ class Batch:
         self._processed = 0  # steps that ended, made or not
         # The models a run would use, for the catalogue price of a step no earlier step has measured (FU-153).
         self._variants: tuple[dict[str, Any] | None, dict[str, Any] | None] = (None, None)
+        self._draft_variant: dict[str, Any] | None = None  # the still model of a draft-size step when sizes mix
         self._prices: dict[tuple[str, str], tuple[float, str] | None] = {}  # (shot id, kind) -> (seconds, basis)
 
     # ---- planning ----
@@ -401,9 +404,13 @@ class Batch:
     def _last_step(self, shot_id: str, kind: str) -> bool:
         return kind == "clip" or (shot_id, "clip") not in self.steps
 
-    def use_models(self, image_variant: dict[str, Any] | None, video_variant: dict[str, Any] | None) -> None:
-        """Name the models this run uses, so a step no earlier step has measured is priced from the catalogue."""
+    def use_models(self, image_variant: dict[str, Any] | None, video_variant: dict[str, Any] | None,
+                   draft_image_variant: dict[str, Any] | None = None) -> None:
+        """Name the models this run uses, so a step no earlier step has measured is priced from the catalogue.
+        ``draft_image_variant``: the still model a draft-size step uses in a run whose shots differ in size (a
+        variation run with no size asked)."""
         self._variants = (image_variant, video_variant)
+        self._draft_variant = draft_image_variant
         self._prices.clear()
 
     def _catalog_price(self, shot_id: str, kind: str) -> tuple[float, str] | None:
@@ -412,16 +419,21 @@ class Batch:
         key = (shot_id, kind)
         if key not in self._prices:
             price = None
+            image = self._variants[0]
             variant = self._variants[0 if kind == "still" else 1]
             if variant is not None:
                 try:
                     from backend_service.storyboard.estimate import estimate
 
                     draft = self._pass(shot_id) == "draft"
+                    if draft and self._draft_variant is not None:  # a draft-size step of a run whose sizes mix
+                        image = self._draft_variant
+                        variant = image if kind == "still" else variant
                     got = estimate(
                         self.store.load(self.project_id), self.store.folder(self.project_id), what=kind,
-                        shot_ids=[shot_id], image_variant=self._variants[0], video_variant=self._variants[1], missing=[],
+                        shot_ids=[shot_id], image_variant=image, video_variant=self._variants[1], missing=[],
                         render_pass="draft" if draft else "final", sizes=self.draft_sizes if draft else None,
+                        by_size=(self.draft_sizes or None) if self.variation else None,  # as the variation estimate
                     )
                     if isinstance(got.get("seconds"), (int, float)) and got["seconds"] > 0:
                         price = (float(got["seconds"]), "clips" if got.get("basis") == "measured" else "catalog")
@@ -490,6 +502,8 @@ class Batch:
             shot = project.shot(shot_id)
             if shot is None:
                 raise StoreError("the shot was removed")
+            if self.variation and len(shot.takes) >= MAX_TAKES:  # another run filled it since the start: before the render
+                raise StoreError(variations.limit_text(project, shot))
             began = time.monotonic()
             self._current, self._held = (shot_id, kind, began), None
             # A redo or a variation asks for a new seed; the shot keeps its own (the fingerprint and the next Make use it).
@@ -509,6 +523,8 @@ class Batch:
             took = time.monotonic() - (self._held or began)
             made = dict(info.get("settings") or {})
             made[f"{kind}Seconds"] = round(took, 2)
+            if self._held is not None:
+                made[f"{kind}Clock"] = "slot"
             self._finished_steps.append((kind, took))
             if made.get("model"):
                 made[f"{kind}Model"] = made["model"]

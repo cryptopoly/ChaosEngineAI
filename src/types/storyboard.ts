@@ -227,6 +227,10 @@ export interface StoryboardBatchResult {
   code?: StoryboardFailureCode | null;
   /** 1-based number of the variation this step makes (`more-stills` / `more-clips` batches); absent otherwise. */
   variation?: number | null;
+  /** Variations: the take whose picture this clip starts from, fixed when the run started; null otherwise. */
+  fromTake?: string | null;
+  /** Variations: made at the draft size (true) or the full size (false); null otherwise. */
+  draft?: boolean | null;
 }
 
 /** A failed step's stable code. A newer backend may send a code this list lacks: treat it as "unknown". */

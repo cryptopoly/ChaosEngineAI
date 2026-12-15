@@ -141,9 +141,11 @@ def start_batch(request: Request, project_id: str, revision: int | None, what: s
 
 
 def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str] | None, force: bool,
-                draft: bool | None = False, count: int | None = None, take_id: str | None = None) -> Any:
+                draft: bool | None = False, count: int | None = None, take_id: str | None = None,
+                batch_id: str | None = None) -> Any:
     """A batch wired to the studio generators and priced for the project's models, not yet started (``start`` for a
-    new batch, ``resume`` for a paused one)."""
+    new batch, ``resume`` for a paused one: ``batch_id`` is the paused record's id, which the generators tag their
+    heavy-queue tickets with, so the batch's Cancel finds them)."""
     from backend_service.storyboard.batch import Batch
     from backend_service.storyboard.generators import studio_generators
 
@@ -164,13 +166,18 @@ def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str
                   # A redo keeps the pass of the take it redoes, so a draft take is redone at the draft size.
                   draft_sizes=_draft_sizes(project, draft_image, video) if draft or what.startswith(("redo-", "more-")) else None,
                   final_image_model=str(final_image["id"]) if final_image else None)
+    if batch_id is not None:
+        batch.id = batch_id
     wiring = studio_generators(request, batch.id, folder)
     batch.make_still, batch.make_clip = wiring["make_still"], wiring["make_clip"]
     batch.unload, batch.last_frame, batch.stop_running = wiring["unload"], wiring["last_frame"], wiring["stop_running"]
     batch.clip_image_refusal = wiring.get("clip_image_refusal")
     # Name the project's models so the first step of each kind shows a time left before any step has finished.
     # A draft batch prices its stills with the draft (fast) model, not the project's slow one (S-N).
-    batch.use_models(final_image or (draft_image if draft and draft_image else image), video)
+    models = [final_image or (draft_image if draft and draft_image else image), video]
+    if batch.variation and draft is None:  # each shot at the size of what it varies: a draft still, the draft model
+        models.append(draft_image)
+    batch.use_models(*models)
     return batch
 
 

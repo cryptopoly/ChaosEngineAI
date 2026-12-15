@@ -17,6 +17,14 @@ test("the lanes, the end title and the clips' own sound", async ({ page, request
   await expect(timeline.getByText("Title", { exact: true })).toBeVisible();
   await expect(timeline.getByText("No title.")).toBeVisible();
 
+  // Clip sound: the level and its dB reading sit above the waveform, not under it (review m11).
+  const native = timeline.locator(".timeline__clip--native").first();
+  if (await native.locator(".timeline__wave").count()) {
+    const level = (await native.locator(".timeline__level").boundingBox())!;
+    const wave = (await native.locator(".timeline__wave").boundingBox())!;
+    expect(wave.y).toBeGreaterThanOrEqual(level.y + level.height - 1);
+  }
+
   const together = page.getByRole("region", { name: "Picture and sound together" });
   // The box follows the project, so it turns on once the op has saved.
   const endTitle = together.getByRole("checkbox", { name: "Show the title at the end" });

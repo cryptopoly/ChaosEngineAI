@@ -13140,6 +13140,12 @@ span.media-viewer__media {
   font-size: 0.78rem;
   color: var(--text);
 }
+/* Where a clip's title meets its thumbnail it sits on a plate, so it stays readable (review m11). */
+.timeline__clip:has(.timeline__thumb) .timeline__clip-name {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+}
 .timeline__wave {
   position: absolute;
   inset: 4px 2px 18px;
@@ -13148,6 +13154,13 @@ span.media-viewer__media {
 .timeline__wave .waveform {
   width: 100%;
   height: 100%;
+}
+/* Clip sound: the level bar and its dB reading have their own row above the waveform (review m11). */
+.timeline__clip--native .timeline__wave {
+  top: 18px;
+}
+.timeline__clip--native .timeline__level {
+  z-index: 1;
 }
 .timeline__reading {
   position: absolute;

@@ -1,0 +1,118 @@
+/**
+ * One reference's candidate job on the Style and Cast steps: start it, follow it until it ends (the project is read
+ * again whenever a picture lands, so the tiles fill in one by one), cancel it, and pick up a job that was already
+ * running when the step opened. The price of the next go is read for the time line.
+ */
+import { useCallback, useEffect, useRef, useState } from "react";
+import { requestStoryboardCandidates } from "../../../../api";
+import type { StoryboardCandidateJob } from "../../../../types";
+import type { UseStoryboardResult } from "../../useStoryboard";
+import { cancelCandidateJob, getCandidateJob, listCandidateJobs, priceCandidates, type CandidatePrice } from "./candidatesApi";
+import { activeJobFor, jobActive } from "./flowRefsLogic";
+
+export const POLL_MS = 1500;
+
+export interface UseCandidateJob {
+  job: StoryboardCandidateJob | null;
+  active: boolean;
+  error: string | null;
+  price: CandidatePrice | null;
+  start: (count: number, prompt: string) => Promise<boolean>;
+  cancel: () => Promise<void>;
+}
+
+function message(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+export function useCandidateJob(story: UseStoryboardResult, projectId: string, refId: string | null, count: number): UseCandidateJob {
+  const [job, setJob] = useState<StoryboardCandidateJob | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [price, setPrice] = useState<CandidatePrice | null>(null);
+  const made = useRef(0);
+  const reload = useRef(story.reload);
+  reload.current = story.reload;
+
+  // A job that was running when the step opened (or before a reload) is followed again.
+  useEffect(() => {
+    if (!refId) return;
+    let live = true;
+    listCandidateJobs(projectId)
+      .then((jobs) => {
+        const running = activeJobFor(jobs, refId);
+        if (live && running) {
+          made.current = running.made.length;
+          setJob(running);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [projectId, refId]);
+
+  const active = jobActive(job);
+  const jobId = job?.id ?? null;
+  useEffect(() => {
+    if (!active || !jobId) return;
+    let live = true;
+    const timer = setInterval(() => {
+      getCandidateJob(projectId, jobId)
+        .then((next) => {
+          if (!live) return;
+          if (next.made.length !== made.current || !jobActive(next)) {
+            made.current = next.made.length;
+            void reload.current();
+          }
+          setJob(next);
+          if (next.state === "failed") setError(next.error ?? null);
+        })
+        .catch(() => undefined);
+    }, POLL_MS);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [active, jobId, projectId]);
+
+  // The price of the next go (model, size, time); read again when the count or a finished job changes it.
+  const finished = job && !active ? job.id : null;
+  useEffect(() => {
+    if (!refId) return;
+    let live = true;
+    priceCandidates(projectId, refId, count)
+      .then((answer) => live && setPrice(answer))
+      .catch(() => live && setPrice(null));
+    return () => {
+      live = false;
+    };
+  }, [projectId, refId, count, finished]);
+
+  const start = useCallback(
+    async (n: number, prompt: string) => {
+      if (!refId) return false;
+      setError(null);
+      try {
+        const answer = await requestStoryboardCandidates(projectId, { refId, count: n, prompt });
+        made.current = 0;
+        setJob(answer.job);
+        return true;
+      } catch (err) {
+        setError(message(err));
+        return false;
+      }
+    },
+    [projectId, refId],
+  );
+
+  const cancel = useCallback(async () => {
+    if (!jobId) return;
+    try {
+      await cancelCandidateJob(projectId, jobId);
+    } catch (err) {
+      setError(message(err));
+    }
+  }, [projectId, jobId]);
+
+  return { job, active, error, price, start, cancel };
+}

@@ -56,6 +56,8 @@ export interface StoryboardCandidate {
   /** How long it took to make, in seconds. */
   seconds: number | null;
   createdAt: number;
+  /** `media/` paths given to the model as reference pictures (a character's: the picked style picture). */
+  references?: string[];
 }
 
 /** A character, place or style: a name, a few words and up to four pictures (front, side, detail...). */
@@ -810,6 +812,10 @@ export interface StoryboardOpArgs {
   set_shot_cast: { shotId: string; characters: string[] };
   /** Schema 4: many shots' lengths in one step (one Undo), 0.5 to 60 s each. */
   set_lengths: { seconds: Record<string, number> };
+  /** WP3: the characters the writer suggested, in one Undo; at most one becomes in every shot. */
+  add_characters: { characters: { name: string; description?: string; inEveryShot?: boolean }[] };
+  /** WP3: a picture of your own (path, `upload:` handle or `media/` path) as a candidate; not undoable. */
+  add_own_candidate: { refId: string; source: string };
 }
 
 /** `POST .../candidates`: make `count` (1 to 10) candidate pictures of one reference. */
@@ -839,6 +845,20 @@ export interface StoryboardCandidateJob {
   error: string | null;
   createdAt: number;
   finishedAt: number | null;
+  /** WP2: the model's name, a note when the style went in as words only, the size, the price and the start. */
+  modelName?: string | null;
+  note?: string | null;
+  width?: number | null;
+  height?: number | null;
+  estimate?: StoryboardCandidateEstimate | null;
+  startedAt?: number | null;
+}
+
+/** WP2: the time a candidate job takes: this project's own times with the model, else the catalogue's. */
+export interface StoryboardCandidateEstimate {
+  seconds: number;
+  perPicture: number;
+  basis: "measured" | "estimated";
 }
 
 /** A shot the chat model proposed (S8). */

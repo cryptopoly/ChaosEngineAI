@@ -222,6 +222,9 @@ export const storyboardOps = {
   extendShot: wrap("extend_shot"),
   setShotCast: wrap("set_shot_cast"),
   setLengths: wrap("set_lengths"),
+  // WP3, the Style and Cast steps (backend_service/storyboard/cast_ops.py).
+  addCharacters: wrap("add_characters"),
+  addOwnCandidate: wrap("add_own_candidate"),
 };
 
 /**

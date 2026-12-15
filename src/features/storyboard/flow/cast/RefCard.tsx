@@ -1,0 +1,219 @@
+/**
+ * One character or place on the Cast step (WP3): its name and look (typed, or "Describe this character" by the
+ * writer), the style picture it is made with, How many and "Make N pictures" / "Make N more", the tiles to pick one
+ * from, and Remove. The picked picture becomes the reference's first picture, so every shot it is in gets it.
+ */
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { StoryboardProject, StoryboardReference } from "../../../../types";
+import { IN_EVERY_SHOT } from "../../../../types/storyboard";
+import { isInEveryShot } from "../../castLock";
+import { ProjectImage } from "../../ProjectMedia";
+import type { UseStoryboardResult } from "../../useStoryboard";
+import { describeReference } from "../style/candidatesApi";
+import { ImageIcon, UploadIcon, UserIcon, WarnIcon } from "../style/FlowIcons";
+import { Callout, CandidateTiles, TimeLine, WriterButton } from "../style/FlowParts";
+import { candidatesOf, COUNTS, DEFAULT_COUNT, pendingCount, pickedOf, roomFor, stylePicture } from "../style/flowRefsLogic";
+import { useCandidateJob } from "../style/useCandidateJob";
+import { useWriter } from "../style/useWriter";
+import { useRefWords } from "./useRefWords";
+
+export interface RefCardProps {
+  story: UseStoryboardResult;
+  project: StoryboardProject;
+  reference: StoryboardReference;
+  kind: "character" | "place";
+  onOwnPicture: (reference: StoryboardReference) => void;
+}
+
+export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCardProps) {
+  const { t } = useTranslation("studio");
+  const [count, setCount] = useState<number>(DEFAULT_COUNT);
+  const name = useRefWords(reference.name, reference.id);
+  const look = useRefWords(reference.description, reference.id);
+  const job = useCandidateJob(story, project.id, reference.id, count);
+  const writer = useWriter();
+  const candidates = candidatesOf(reference);
+  const picked = pickedOf(reference);
+  const pending = pendingCount(job.job);
+  const made = candidates.length;
+  const style = stylePicture(project);
+  const shownName = name.value.trim() || (kind === "character"
+    ? t("flow.cast.unnamed", { defaultValue: "Unnamed character" })
+    : t("flow.cast.unnamedPlace", { defaultValue: "Unnamed place" }));
+  const character = kind === "character";
+
+  async function save(field: "name" | "description", text: string) {
+    const ok = await story.op("edit_reference", { refId: reference.id, [field]: text });
+    if (ok) (field === "name" ? name : look).saved(text);
+    return ok;
+  }
+
+  async function describe() {
+    if (name.dirty) await save("name", name.value);
+    const answer = await writer.run(() => describeReference(project.id, reference.id, name.value));
+    if (answer) {
+      look.set(answer.text);
+      await save("description", answer.text);
+    }
+  }
+
+  async function make() {
+    const text = look.value.trim();
+    if (!text) return;
+    if (name.dirty) await save("name", name.value);
+    if (look.dirty) await save("description", look.value);
+    await job.start(count, text);
+  }
+
+  const full = roomFor(reference) < count;
+  return (
+    <section className="flow-refs__card" aria-label={shownName} data-ref={reference.id}>
+      <div className="flow-refs__cast-card">
+        <div className="flow-refs__col">
+          <label className="flow-refs__field">
+            <span className="flow-refs__eyebrow">{t("flow.cast.name", { defaultValue: "Name" })}</span>
+            <input
+              className="text-input"
+              value={name.value}
+              placeholder={t("flow.cast.name", { defaultValue: "Name" })}
+              onChange={(event) => name.set(event.target.value)}
+              onBlur={() => {
+                if (name.dirty) void save("name", name.value);
+              }}
+            />
+          </label>
+          <label className="flow-refs__field">
+            <span className="flow-refs__eyebrow">
+              {character ? t("flow.cast.look", { defaultValue: "How they look" }) : t("flow.cast.placeLook", { defaultValue: "What it looks like" })}
+            </span>
+            <textarea
+              className="text-area"
+              rows={4}
+              value={look.value}
+              placeholder={character
+                ? t("flow.cast.lookPlaceholder", { defaultValue: "Face, age, eyes, hair, build, clothes." })
+                : t("flow.cast.placePlaceholder", { defaultValue: "What is there, materials, light." })}
+              onChange={(event) => look.set(event.target.value)}
+              onBlur={() => {
+                if (look.dirty) void save("description", look.value);
+              }}
+            />
+          </label>
+          <div className="flow-refs__actions">
+            <WriterButton
+              label={character ? t("flow.cast.describe", { defaultValue: "Describe this character" }) : t("flow.cast.describePlace", { defaultValue: "Describe this place" })}
+              busy={writer.busy}
+              onClick={() => void describe()}
+            />
+          </div>
+          {writer.error ? <Callout tone="error">{writer.error}</Callout> : null}
+          <div className="flow-ref-strip">
+            <span className="flow-refs__eyebrow">{t("flow.cast.madeWith", { defaultValue: "Made with" })}</span>
+            {style ? (
+              <span className="flow-ref">
+                <ProjectImage projectId={project.id} rel={style.path} version={style.hash} thumb={128} />
+                {t("flow.step.style", { defaultValue: "Style" })}
+              </span>
+            ) : (
+              <span className="flow-ref flow-ref--missing">
+                <WarnIcon width={12} height={12} />
+                {t("flow.cast.noStyle", { defaultValue: "No style picked" })}
+              </span>
+            )}
+          </div>
+          {job.price?.note ? <Callout tone="warn">{job.price.note}</Callout> : null}
+          <div className="flow-refs__actions">
+            <span className="flow-refs__eyebrow">{t("flow.style.howMany", { defaultValue: "How many" })}</span>
+            <select
+              className="text-input flow-refs__count"
+              aria-label={t("flow.style.howMany", { defaultValue: "How many" })}
+              value={count}
+              onChange={(event) => setCount(Number(event.target.value))}
+            >
+              {COUNTS.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <button type="button" className="primary-button" disabled={!look.value.trim() || job.active || full} onClick={() => void make()}>
+              <ImageIcon />
+              {made
+                ? t("flow.style.makeMore", { defaultValue: "Make {count} more", count })
+                : t("flow.style.make", { defaultValue: "Make {count} pictures", count })}
+            </button>
+            {job.active ? (
+              <button type="button" className="secondary-button" onClick={() => void job.cancel()}>
+                {t("flow.style.cancel", { defaultValue: "Stop making" })}
+              </button>
+            ) : null}
+          </div>
+          <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} />
+          {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
+          {job.error ? <Callout tone="error">{job.error}</Callout> : null}
+          {character ? (
+            <label className="flow-refs__check">
+              <input
+                type="checkbox"
+                checked={isInEveryShot(reference)}
+                onChange={(event) => void story.op("edit_reference", { refId: reference.id, [IN_EVERY_SHOT]: event.target.checked })}
+              />
+              {t("flow.cast.everyShot", { defaultValue: "In every shot" })}
+            </label>
+          ) : null}
+          <div className="flow-refs__actions">
+            <button type="button" className="flow-refs__link" onClick={() => onOwnPicture(reference)}>
+              <UploadIcon />
+              {t("flow.style.own", { defaultValue: "Add a picture of your own" })}
+            </button>
+            <button type="button" className="flow-refs__link" onClick={() => void story.op("remove_reference", { refId: reference.id })}>
+              {t("flow.cast.remove", { defaultValue: "Remove {name}", name: shownName })}
+            </button>
+          </div>
+        </div>
+        <div className="flow-refs__col">
+          <div className="flow-refs__head">
+            <span className="muted-text">
+              {made
+                ? picked
+                  ? t("flow.style.madePicked", { defaultValue: "{made} made. Picked: picture {n}", made, n: candidates.indexOf(picked) + 1 })
+                  : t("flow.style.madeNone", { defaultValue: "{made} made. Click one to pick it.", made })
+                : ""}
+            </span>
+            {made > 1 && picked ? (
+              <button type="button" className="flow-refs__link" onClick={() => void story.op("discard_candidates", { refId: reference.id })}>
+                {t("flow.style.clear", { defaultValue: "Clear the others" })}
+              </button>
+            ) : null}
+          </div>
+          {made || pending ? (
+            <CandidateTiles
+              projectId={project.id}
+              candidates={candidates}
+              picked={reference.picked ?? null}
+              pending={pending}
+              portrait={character}
+              aspect={`${project.defaults.width} / ${project.defaults.height}`}
+              label={(i) => `${shownName} ${i + 1}`}
+              onPick={(candidateId) => void story.op("pick_candidate", { refId: reference.id, candidateId })}
+            />
+          ) : (
+            <div className="flow-refs__empty">
+              <UserIcon width={22} height={22} />
+              <p>
+                {look.value.trim()
+                  ? t("flow.cast.emptyReady", { defaultValue: "Make {count} pictures of {name} and pick one.", count, name: shownName })
+                  : character
+                    ? t("flow.cast.emptyNoLook", { defaultValue: "Describe the character first, or let the writer do it." })
+                    : t("flow.cast.emptyNoPlace", { defaultValue: "Describe the place first, or let the writer do it." })}
+              </p>
+            </div>
+          )}
+          {made && !picked ? <Callout tone="warn">{t("flow.cast.pickOne", { defaultValue: "Pick one. If none is right, change the words and make more." })}</Callout> : null}
+          {picked ? <Callout>{t("flow.cast.pickedNote", { defaultValue: "Picked. Every shot with {name} uses this picture.", name: shownName })}</Callout> : null}
+        </div>
+      </div>
+    </section>
+  );
+}

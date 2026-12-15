@@ -1,0 +1,120 @@
+/**
+ * The small parts the Style and Cast steps share (WP3): the writer's dashed button, the How many chips, the time
+ * line, a callout, and the candidate tiles (pick one; a running job's pictures show as "Making..." until they land).
+ */
+import type { CSSProperties, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import type { StoryboardCandidate, StoryboardCandidateEstimate } from "../../../../types";
+import { ProjectImage } from "../../ProjectMedia";
+import { ClockIcon, InfoIcon, PenIcon, WarnIcon } from "./FlowIcons";
+import { COUNTS, isOwn, timeFacts } from "./flowRefsLogic";
+import "./flowRefs.css";
+
+export function WriterButton({ label, busy, disabled, onClick }: { label: string; busy: boolean; disabled?: boolean; onClick: () => void }) {
+  const { t } = useTranslation("studio");
+  return (
+    <button type="button" className={`flow-writer-button${busy ? " is-writing" : ""}`} disabled={busy || disabled} onClick={onClick} aria-busy={busy}>
+      <PenIcon />
+      {busy ? t("flow.style.writing", { defaultValue: "Writing…" }) : label}
+    </button>
+  );
+}
+
+export function CountChips({ value, onChange, label, disabled }: { value: number; onChange: (n: number) => void; label: string; disabled?: boolean }) {
+  return (
+    <div className="flow-chips" role="radiogroup" aria-label={label}>
+      {COUNTS.map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={n === value}
+          className={`flow-chip${n === value ? " is-active" : ""}`}
+          disabled={disabled}
+          onClick={() => onChange(n)}
+        >
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function TimeLine({ estimate, count, model }: { estimate: StoryboardCandidateEstimate | null | undefined; count: number; model?: string | null }) {
+  const { t } = useTranslation("studio");
+  const facts = timeFacts(estimate);
+  return (
+    <p className="flow-time-line">
+      <ClockIcon />
+      <span>
+        {facts
+          ? facts.measured
+            ? t("flow.style.timeMeasured", { defaultValue: "About {time} for {count} pictures, measured on this film", time: facts.time, count })
+            : t("flow.style.timeEstimated", { defaultValue: "About {time} for {count} pictures, estimated", time: facts.time, count })
+          : t("flow.style.timeUnknown", { defaultValue: "{count} pictures; no time known for this model yet", count })}
+        {model ? <span className="muted-text"> · {model}</span> : null}
+      </span>
+    </p>
+  );
+}
+
+export function Callout({ tone = "info", children }: { tone?: "info" | "warn" | "error"; children: ReactNode }) {
+  return (
+    <div className={`flow-callout flow-callout--${tone}`} role={tone === "error" ? "alert" : undefined}>
+      {tone === "info" ? <InfoIcon /> : <WarnIcon />}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+export interface CandidateTilesProps {
+  projectId: string;
+  candidates: StoryboardCandidate[];
+  picked: string | null;
+  /** Pictures a running job has still to make. */
+  pending: number;
+  /** "Picture 3" or "Elara 3". */
+  label: (index: number) => string;
+  portrait?: boolean;
+  /** The film's shape for landscape tiles, "16 / 9". */
+  aspect?: string;
+  disabled?: boolean;
+  onPick: (candidateId: string | null) => void;
+}
+
+export function CandidateTiles({ projectId, candidates, picked, pending, label, portrait, aspect, disabled, onPick }: CandidateTilesProps) {
+  const { t } = useTranslation("studio");
+  const shape = aspect && !portrait ? ({ "--flow-ar": aspect } as CSSProperties) : undefined;
+  return (
+    <div className={`flow-tiles${portrait ? " flow-tiles--portrait" : ""}`} style={shape}>
+      {candidates.map((candidate, index) => {
+        const isPicked = candidate.id === picked;
+        const name = label(index);
+        return (
+          <div key={candidate.id} className={`flow-tile${isPicked ? " is-picked" : ""}`} data-candidate={candidate.id}>
+            <ProjectImage projectId={projectId} rel={candidate.path} version={candidate.hash} className="flow-tile__img" thumb={512} />
+            <button
+              type="button"
+              className="flow-tile__hit"
+              aria-pressed={isPicked}
+              aria-label={isPicked ? t("flow.style.tilePicked", { defaultValue: "{name}, picked", name }) : name}
+              title={isPicked ? t("flow.style.unpickTitle", { defaultValue: "Click again to un-pick" }) : t("flow.style.pickTitle", { defaultValue: "Pick this one" })}
+              disabled={disabled}
+              onClick={() => onPick(isPicked ? null : candidate.id)}
+            />
+            <span className="flow-tile__badges">
+              {isPicked ? <span className="flow-badge flow-badge--accent">{t("flow.style.picked", { defaultValue: "Picked" })}</span> : null}
+              {isOwn(candidate) ? <span className="flow-badge">{t("flow.style.yours", { defaultValue: "Yours" })}</span> : null}
+            </span>
+            <span className="flow-tile__label">{name}</span>
+          </div>
+        );
+      })}
+      {Array.from({ length: pending }, (_, i) => (
+        <div key={`pending-${i}`} className="flow-tile flow-tile--making" aria-label={t("flow.style.making", { defaultValue: "Making…" })}>
+          <span className="flow-tile__making">{t("flow.style.making", { defaultValue: "Making…" })}</span>
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -671,10 +671,9 @@ OPS: dict[str, tuple[type[_Args], Callable[[Project, Path, Any], None], bool]] =
 
 
 # The plan and brand ops (S8, S15) live in plan_ops; imported here, after the helpers they use, and registered.
-from backend_service.storyboard.plan_ops import PLAN_FILE_ARGS, PLAN_OPS  # noqa: E402
+from backend_service.storyboard.plan_ops import PLAN_OPS  # noqa: E402
 
 OPS.update(PLAN_OPS)
-_FILE_ARGS.update(PLAN_FILE_ARGS)
 
 # The song ops (S-M1) live in song_ops, registered the same way.
 from backend_service.storyboard.song_ops import SONG_FILE_ARGS, SONG_OPS  # noqa: E402

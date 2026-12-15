@@ -552,7 +552,10 @@ for (const size of SIZES) {
       const note = page.locator(".lead-hold-note");
       await expect(note).toContainText("While the lead works, making, exporting and loading a chat model are off.");
       const runBar = page.locator(".run-bar");
+      // "Write the prompt" only opens a shot's editor, and editing stays possible.
+      await expect(runBar.getByRole("button", { name: "Write the prompt" })).toBeEnabled();
       for (const button of await runBar.getByRole("button").all()) {
+        if ((await button.textContent()) === "Write the prompt") continue;
         await expect(button).toBeDisabled();
         await expect(button).toHaveAttribute("title", "The lead is making clip 2 of 3.");
       }

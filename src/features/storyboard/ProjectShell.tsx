@@ -48,6 +48,8 @@ export type ProjectAppTab = "chat-models" | "image-models" | "video-models" | "m
 export interface ProjectWorkspaceDeps {
   imageGallery: ImageOutputArtifact[];
   videoGallery: VideoOutputArtifact[];
+  /** Reads both galleries again (the shot editor's Import footage, when it opens). */
+  refreshGalleries?: () => void;
   imageModels: ModelChoice[];
   videoModels: ModelChoice[];
   videoFit?: VideoFitSource;
@@ -220,6 +222,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             timeline={timeline}
             imageGallery={deps.imageGallery}
             videoGallery={deps.videoGallery}
+            onRefreshGalleries={deps.refreshGalleries}
             focusShotId={focusShotId}
             onFocused={() => setFocusShotId(null)}
             editRequest={editRequest}

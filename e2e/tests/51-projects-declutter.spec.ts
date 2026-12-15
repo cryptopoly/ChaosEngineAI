@@ -173,8 +173,11 @@ test.describe("1400 x 920", () => {
     await expect(extras.locator(".disclosure__values")).toHaveText("AI tag · No captions");
     await extras.locator("summary").click();
     await expect(extras.getByRole("switch", { name: "Add a machine-readable AI tag" })).toBeVisible();
+    await expect(brand.locator("summary")).toContainText("Title and end cards");
     await brand.locator("summary").click();
-    await expect(brand.getByRole("button", { name: "Edit the brand kit" })).toHaveClass(/secondary-button/);
+    await expect(brand.getByRole("checkbox", { name: "Title card at the start" })).toBeVisible();
+    await expect(brand.getByRole("button", { name: "Edit the brand kit" })).toHaveCount(0);
+    await expect(brand.getByText(/Logo in the corner/)).toHaveCount(0);
     await shoot(page, "d-export");
   });
 });

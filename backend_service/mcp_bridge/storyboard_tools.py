@@ -44,11 +44,7 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
                         "description": "edit_ref on a style: its colours, trimmed."},
             "brief": {"type": "string", "maxLength": 4000, "description": "plan: the idea of the film."},
             "film_seconds": {"type": "number", "minimum": 0, "maximum": 600, "description": "plan: target length (5 to 600); 0 clears."},
-            "logo": {"type": "string", "maxLength": 4096, "description": "brand: logo picture (upload: handle or output file); \"\" removes."},
-            "logo_corner": {"type": "string", "enum": ["top-left", "top-right", "bottom-left", "bottom-right"]},
             "style_use": {"type": "string", "enum": ["auto", "words", "off"], "description": "brand: how shots take the style."},
-            "caption": {"type": "object", "description": "brand: caption look {font (installed family, \"\" for default), colour #RRGGBB, "
-                        "position bottom|middle|top}; also the card typeface and colour."},
             "project_id": _PID, "revision": _REV,
             "name": {"type": "string", "minLength": 1, "maxLength": 200,
                      "description": "create: the project's name. add_ref (required), edit_ref: the cast entry's name."},
@@ -355,40 +351,10 @@ def _plan_args(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _brand_args(args: dict[str, Any]) -> dict[str, Any]:
-    """set_brand arguments from the tool's: the logo is an agent input (upload handle or output file), the caption font
-    must be installed on this computer."""
-    out: dict[str, Any] = {}
-    if "logo" in args:
-        if args["logo"] is None or str(args["logo"]).strip() == "":
-            out["clearLogo"] = True
-        else:
-            out["logo"] = _cast_source(args["logo"])
-    if args.get("logo_corner") is not None:
-        out["logoCorner"] = args["logo_corner"]
-    if args.get("style_use") is not None:
-        out["styleUse"] = args["style_use"]
-    caption = args.get("caption")
-    if caption is not None:
-        if not isinstance(caption, dict) or set(caption) - {"font", "colour", "position"}:
-            raise ToolError("caption takes font, colour and position.")
-        look: dict[str, Any] = {k: caption[k] for k in ("colour", "position") if caption.get(k) is not None}
-        if isinstance(look.get("colour"), str):
-            look["colour"] = look["colour"].lower()
-        if "font" in caption:
-            font = str(caption["font"] or "").strip()
-            if not font:
-                look["clearFont"] = True
-            else:
-                from backend_service.storyboard.fonts import installed_fonts
-
-                if font not in installed_fonts():
-                    raise ToolError(f"The font '{font[:64]}' is not installed on this computer. Use an installed family "
-                                    "or \"\" for the default.")
-                look["font"] = font
-        out["captions"] = look
-    if not out:
-        raise ToolError("brand needs logo, logo_corner, style_use or caption.")
-    return out
+    """set_brand arguments from the tool's: how shots take the film's style."""
+    if args.get("style_use") is None:
+        raise ToolError("brand needs style_use.")
+    return {"styleUse": args["style_use"]}
 
 
 def storyboard_project(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:

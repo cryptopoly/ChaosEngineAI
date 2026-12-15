@@ -56,6 +56,15 @@ describe("Storyboard run bar", () => {
     expect(html).toMatch(/class="primary-button" disabled="">Make 3 missing/);
   });
 
+  it("names the shots Make leaves out for having no prompt, with a way to write it (review 2026-12-15)", () => {
+    const one = bar({ missing: 0, stills: 0, estimate: null, unwritten: [9], onWriteShot: noop });
+    expect(one).toContain("Shot 9 has no prompt yet, so Make leaves it out.");
+    expect(one).toContain(">Write the prompt<");
+    expect(one).not.toContain("Every unlocked shot has a take.");
+    expect(bar({ unwritten: [2, 9] })).toContain("Shots 2, 9 have no prompt yet, so Make leaves them out.");
+    expect(bar()).not.toContain("no prompt yet");
+  });
+
   it("says when nothing is missing, with no dead Make button or unknown estimate", () => {
     const html = bar({ missing: 0, stills: 0, estimate: null, onMakeDrafts: noop, onFinalPass: noop });
     expect(html).toContain("Every unlocked shot has a take.");

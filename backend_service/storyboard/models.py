@@ -141,6 +141,11 @@ class Reference(_Model):
     palette: list[HexColour] = Field(default_factory=list, max_length=MAX_PALETTE)
     inEveryShot: bool = False  # characters only (the ops refuse it on a place or style)
 
+    def is_empty(self) -> bool:
+        """No name, no words and no picture: a card that was added and never filled in. It is not part of the cast
+        or the look (it neither changes the still model nor marks the Look stage done)."""
+        return not (self.name.strip() or self.description.strip() or self.images)
+
 
 class References(_Model):
     characters: list[Reference] = Field(default_factory=list, max_length=50)
@@ -149,6 +154,10 @@ class References(_Model):
 
     def all(self) -> list[Reference]:
         return self.characters + self.places + self.styles
+
+    def filled(self) -> list[Reference]:
+        """Every reference that is not empty (``Reference.is_empty``)."""
+        return [r for r in self.all() if not r.is_empty()]
 
 
 class CaptionLook(_Model):

@@ -40,6 +40,7 @@ import {
   staleAfterShot,
   staleCount,
   unlockedShotIds,
+  unwrittenShotIds,
 } from "./storyboardLogic";
 import type { UseStoryboardResult } from "./useStoryboard";
 import { useLeadHold } from "./lead/LeadHold";
@@ -52,6 +53,8 @@ export interface StoryboardTabProps {
   timeline: StoryboardTimeline;
   imageGallery: ImageOutputArtifact[];
   videoGallery: VideoOutputArtifact[];
+  /** Reads the galleries again when a shot's editor opens (its Import footage). */
+  onRefreshGalleries?: () => void;
   /** A shot to focus on arrival (a picture block clicked in the Mixer, a thumbnail on Overview). */
   focusShotId?: string | null;
   onFocused?: () => void;
@@ -72,7 +75,7 @@ export function lastFailure(batches: StoryboardBatchRecord[], shotId: string): s
 }
 
 export function StoryboardTab({
-  story, project, timeline, imageGallery, videoGallery, focusShotId, onFocused, editRequest, onEditRequestHandled, guide, onOpenAppTab,
+  story, project, timeline, imageGallery, videoGallery, onRefreshGalleries, focusShotId, onFocused, editRequest, onEditRequestHandled, guide, onOpenAppTab,
 }: StoryboardTabProps) {
   const { t } = useTranslation("studio");
   const { batch, busy } = story;
@@ -100,6 +103,7 @@ export function StoryboardTab({
   const toRemove = shots.find((s) => s.id === removeId) ?? null;
   const varied = varying ? shots.find((s) => s.id === varying.shotId) ?? null : null;
   const missing = missingShotIds(shots);
+  const unwritten = unwrittenShotIds(shots);
   const unlocked = unlockedShotIds(shots);
   const stillOnly = shots.filter((shot) => missing.includes(shot.id) && isStillOnly(shot)).length;
   const finalIds = finalPassShotIds(shots);
@@ -372,6 +376,8 @@ export function StoryboardTab({
       {shots.length > 0 ? (
         <RunBar
           missing={missing.length}
+          unwritten={unwritten.map((id) => ids.indexOf(id) + 1)}
+          onWriteShot={unwritten.length > 0 ? () => openEditor(unwritten[0]) : undefined}
           stills={stillOnly}
           stale={stale}
           unlocked={unlocked.length}
@@ -412,6 +418,7 @@ export function StoryboardTab({
           onRedo={(what, shotId) => void story.startBatch(what, [shotId])}
           onClose={() => setEditingId(null)}
           focusField={editField}
+          onRefreshGalleries={onRefreshGalleries}
         />
       ) : null}
       {varied ? (

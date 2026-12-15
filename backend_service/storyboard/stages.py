@@ -117,7 +117,7 @@ def stages(project: Project, timeline: Any, cov: dict[str, Any] | None, qual: di
         _stage("song", "done", "The song is attached.", None) if song is not None
         else _stage("song", "not-started", "Add the song this film is cut to.", "attach-song", applies=False,
                     optional=True),
-        _stage("look", "done", "The cast and look are set.", None, optional=True) if project.references.all()
+        _stage("look", "done", "The cast and look are set.", None, optional=True) if project.references.filled()
         else _stage("look", "not-started", "Add the characters, places and look of the film (optional).",
                     "open-cast", optional=True),
     ]

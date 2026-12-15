@@ -1,4 +1,4 @@
-"""Film from an idea (S8) and the style and brand kit (S15): plan and brand ops with Undo and Redo, the palette
+"""Film from an idea (S8) and the style (S15): plan and style-use ops with Undo and Redo, the palette
 reader, style references as pictures or words, the planner against a fake chat model, and the plan routes."""
 
 import json
@@ -220,32 +220,30 @@ class PlanOpsTests(StoreCase):
         with self.assertRaises(OpError):
             self.op(p, "edit_reference", refId=p.references.characters[0].id, palette=["#ffffff"])
 
-    def test_brand_logo_caption_look_and_undo(self):
+    def test_the_brand_kit_is_gone_but_an_old_project_still_loads(self):
+        """Review 2026-12-15: no logo or caption look is set any more; a project saved with them loads and keeps them."""
         p = self.new()
-        p = self.op(p, "set_brand", logo=str(png(self.src / "logo.png", (1, 2, 3))), logoCorner="top-left",
-                    captions={"font": "Helvetica", "colour": "#ffcc00", "position": "top"})
-        self.assertTrue((self.folder(p) / p.brand.logo.path).is_file())
-        self.assertTrue(p.brand.logo.path.startswith("media/brand/"))
-        self.assertEqual((p.brand.captions.font, p.brand.captions.colour, p.brand.captions.position), ("Helvetica", "#ffcc00", "top"))
-        p = self.op(p, "set_brand", captions={"colour": "#000000"})
-        self.assertEqual(p.brand.captions.font, "Helvetica")  # untouched fields stay
+        for args in ({"logo": str(png(self.src / "logo.png"))}, {"logoCorner": "top-left"}, {"captions": {"colour": "#000000"}}):
+            with self.assertRaises(OpError):
+                self.op(p, "set_brand", **args)
+        p = self.op(p, "set_brand", styleUse="words")
         p = self.store.undo(p.id, p.revision)
-        self.assertEqual(p.brand.captions.colour, "#ffcc00")
-        p = self.op(p, "set_brand", clearLogo=True, captions={"clearFont": True})
-        self.assertIsNone(p.brand.logo)
-        self.assertIsNone(p.brand.captions.font)
-        with self.assertRaises(OpError):
-            self.op(p, "set_brand", captions={"colour": "red"})
+        self.assertEqual(p.brand.styleUse, "auto")
+        data = p.model_dump()
+        data["brand"].update(logo={"path": "media/brand/logo.png", "hash": None}, logoCorner="top-left",
+                             captions={"font": "Didot", "colour": "#ff8800", "position": "top"})
+        data["export"]["showLogo"] = False
+        old = Project.model_validate(data)
+        self.assertEqual((old.brand.logo.path, old.brand.captions.font, old.export.showLogo), ("media/brand/logo.png", "Didot", False))
+        self.assertEqual(Project.model_validate(old.model_dump()).brand.logoCorner, "top-left")  # kept on save
 
-    def test_bundle_carries_style_pictures_and_logo(self):
+    def test_bundle_carries_style_pictures(self):
         from backend_service.storyboard.bundle import referenced
 
         p = self.new()
         p = self.op(p, "add_reference", kind="style", images=[str(two_tone(self.src / "s.png"))])
-        p = self.op(p, "set_brand", logo=str(png(self.src / "logo.png")))
         files = referenced(p)
         self.assertIn(p.references.styles[0].images[0].path, files)
-        self.assertIn(p.brand.logo.path, files)
 
 
 # FLUX 3 Klein on mflux draws from reference pictures (an edit command); a model that only redraws one picture has no slots
@@ -429,11 +427,9 @@ class PlanRouteTests(StoryboardRouteCase):
             applied = self.op(pid, told["project"]["revision"], "plan_changes", told["changes"])
             self.assertEqual(applied["project"]["shots"][0]["seconds"], 2.0)
 
-    def test_rework_unknown_shot_and_fonts(self):
+    def test_rework_unknown_shot(self):
         pid, _ = self.create(shots=1)
         self.post(f"/projects/{pid}/plan/rework", {"shotId": "s_missing", "message": "x"}, code=404)
-        with mock.patch("backend_service.storyboard.fonts.installed_fonts", return_value=["Avenir", "Georgia"]):
-            self.assertEqual(self.get("/fonts")["fonts"], ["Avenir", "Georgia"])
 
 
 class FontTests(unittest.TestCase):

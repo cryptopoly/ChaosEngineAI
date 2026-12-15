@@ -1947,7 +1947,19 @@
       "moreMuted": "クリップの音声はミュート",
       "moreTrim": "トリム {start} 〜 {end} 秒",
       "moreTrimEnd": "{start} 秒からトリム",
-      "moreSpeed": "速度 {speed}×"
+      "moreSpeed": "速度 {speed}×",
+      "unnamedCharacter": "名前のないキャラクター",
+      "unnamedPlace": "名前のない場所",
+      "nameIt": "名前を付ける",
+      "saveName": "名前を保存",
+      "removeEmpty": "削除",
+      "emptyRef": "名前、説明、画像がまだないため、どのショットにも使われません。",
+      "fromProject": "このプロジェクトから",
+      "fromProjectNone": "このプロジェクトのほかのショットには、まだ静止画もクリップもありません。",
+      "takeBoth": "ショット {shot}、テイク {take}: 静止画とクリップ",
+      "takeStill": "ショット {shot}、テイク {take}: 静止画",
+      "takeClip": "ショット {shot}、テイク {take}: クリップ",
+      "otherProjects": "ほかのプロジェクトとギャラリー"
     },
     "estimate": {
       "need": "{n, plural, other {# 件のショットに新しいテイクが必要です}}",
@@ -2079,7 +2091,7 @@
       "noSound": "このウィンドウは音声を再生できないため、ラフカットは音声なしで再生されます。",
       "titleCard": "タイトルカード",
       "endCard": "エンドカード",
-      "legendCard": "タイトルまたはエンドカード（ブランドキット）",
+      "legendCard": "タイトルまたはエンドカード",
       "draftNoteSized": "{n, plural, other {# ショットがドラフトのテイクで再生されます。}}ドラフトは映画より小さいサイズです。最終用に選んで最終パスを実行すると、本来のサイズになります。"
     },
     "captions": {
@@ -2283,49 +2295,16 @@
     },
     "style": {
       "add": "スタイルを追加",
-      "addLogo": "ロゴを追加",
-      "captionTitle": "字幕の見た目",
-      "changeLogo": "ロゴを変更",
-      "colourChoices": "字幕の色",
-      "colourLabel": "色",
-      "corner": {
-        "bottomLeft": "左下",
-        "bottomRight": "右下",
-        "topLeft": "左上",
-        "topRight": "右上"
-      },
-      "cornerLabel": "角",
-      "customColour": "任意の色",
       "defaultName": "ルック",
       "describe": "言葉で雰囲気を表す: ムード、素材、光",
-      "fontDefault": "デフォルト",
-      "fontLabel": "フォント",
-      "fontsFailed": "このコンピューターのフォント一覧を取得できませんでした。",
-      "kitSubtitle": "任意。ロゴと字幕の見た目。書き出し時に使うため、プロジェクトに保存されます。",
-      "kitTitle": "ブランドキット",
-      "logoAlt": "プロジェクトのロゴ",
-      "logoPicker": "ロゴを選択",
-      "logoTitle": "ロゴ",
       "modePictures": "スタイルは画像として渡されます: {model} は {n, plural, other {# 枚の参照画像}} を受け取ります。",
       "modeWords": "スタイルは言葉として各プロンプトに入ります: {model} は参照画像を受け取れません。",
       "modeWordsChosen": "キャストで設定したとおり、スタイルは言葉として各プロンプトに入ります。",
-      "noLogo": "なし",
       "noPalette": "画像を追加すると、その色を読み取ります。",
       "none": "スタイルはまだありません。追加するか、ショットタブにスタイル画像をドロップしてください。",
       "paletteLabel": "画像から読み取った色",
       "pictureAlt": "{name}、画像 {n}",
-      "position": {
-        "bottom": "下",
-        "middle": "中央",
-        "top": "上"
-      },
-      "positionLabel": "配置",
-      "previewLabel": "字幕とロゴのプレビュー",
-      "previewOnStyle": "最初のスタイル画像に表示されます。",
-      "previewPlain": "字幕を確認するにはスタイル画像を追加してください。",
-      "previewText": "みずみずしい葉、ゆっくり注がれて。",
       "removeColour": "色 {colour} を削除",
-      "removeLogo": "削除",
       "subtitle": "求める雰囲気のスクリーンショットや写真（ウェブサイト、店、ムードなど）。すべてのショットがそのルックと色に従います。画像のみ。ウェブから取得することはありません。",
       "thisModel": "この静止画モデル",
       "title": "スタイル",
@@ -2345,22 +2324,17 @@
       "usedWordsHint": "静止画モデルは参照画像を受け取れないため、スタイルは言葉としてプロンプトに入りました。"
     },
     "brandFilm": {
-      "title": "映画のブランド表示",
-      "editKit": "ブランドキットを編集",
-      "noLogo": "まず、キャストタブのブランドキットにロゴを追加してください。",
-      "logo": "すべてのショットの角にロゴ",
-      "logoNone": "角にロゴ（ブランドキットにロゴがまだありません）",
       "titleCard": "冒頭のタイトルカード",
       "titleText": "タイトルカードの文字（空欄: プロジェクト名）",
       "endCard": "末尾のエンドカード",
       "endText": "エンドカードの文字（空欄: プロジェクト名）",
       "seconds": "各カードの表示時間",
       "secondsValue": "{seconds} 秒",
-      "lookNote": "書体と文字色はブランドキット、背景はスタイル画像から取得します。映画の再生でもカードが表示されます。",
-      "summaryLogo": "ロゴ",
       "summaryTitle": "タイトルカード",
       "summaryEnd": "エンドカード",
-      "summaryNone": "追加なし"
+      "summaryNone": "追加なし",
+      "cardsTitle": "タイトルカードとエンドカード",
+      "lookNoteStyle": "背景はスタイル画像から取得します。映画の再生でもカードが表示されます。"
     },
     "freestyle": {
       "add": "追加",
@@ -3080,7 +3054,8 @@
     "usedBy": "{n, plural, =0 {まだどのショットでも使われていません} other {# 件のショットで使用}}",
     "noneShort": "まだありません。",
     "inEveryShot": "すべてのショットに登場",
-    "inEveryShotHint": "このキャラクターを、今あるショットにも今後のショットにも入れます。ショットごとにエディターで外すこともできます。"
+    "inEveryShotHint": "このキャラクターを、今あるショットにも今後のショットにも入れます。ショットごとにエディターで外すこともできます。",
+    "emptyNote": "空です。名前、短い説明、画像のどれかを追加するか、削除してください。それまではどのショットにも使われません。"
   },
   "exportTab": {
     "bundleBody": "ショット、テイク、キャストの画像、音声を含む 1 つの .chaosfilm ファイル。プロジェクトのバックアップや、別のコンピューターで開くために使います。",
@@ -3190,36 +3165,11 @@
     }
   },
   "templates": {
-    "ad30": "30 秒広告",
     "blank": "空白",
     "broll": "シーン / Bロール",
     "empty": "ショットなし",
     "meta": "{aspect} · {shots, plural, other {# ショット}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "同じ作業が簡単になり、リラックスした笑顔",
-        "title": "メリット"
-      },
-      "adCall": {
-        "prompt": "メッセージ用の余白がある製品",
-        "title": "行動の呼びかけ"
-      },
-      "adHook": {
-        "prompt": "スクロールを止める印象的なクローズアップ",
-        "title": "つかみ"
-      },
-      "adProblem": {
-        "prompt": "日常の作業に苦労している人",
-        "title": "問題"
-      },
-      "adProduct": {
-        "prompt": "柔らかな光の中、きれいなテーブルの上の製品",
-        "title": "製品"
-      },
-      "adProof": {
-        "prompt": "さまざまな場所で使って満足している人たち",
-        "title": "証拠"
-      },
       "brollCrowd": {
         "prompt": "色とりどりの照明の下で動くナイトクラブの群衆",
         "title": "群衆"
@@ -3317,7 +3267,9 @@
       "final": "いきなり最終: {size}",
       "peak": "ピーク {peak} / {total}"
     },
-    "more": "ほかの作り方"
+    "more": "ほかの作り方",
+    "noPrompt": "{n, plural, other {ショット {shots} にはまだプロンプトがないため、作成の対象外です。}}",
+    "writePrompt": "プロンプトを書く"
   },
   "slowRow": {
     "reason": {

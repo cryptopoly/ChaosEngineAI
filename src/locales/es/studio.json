@@ -1947,7 +1947,19 @@
       "moreMuted": "Sonido del clip silenciado",
       "moreTrim": "Recorte de {start} a {end} s",
       "moreTrimEnd": "Recorte desde {start} s",
-      "moreSpeed": "Velocidad {speed}×"
+      "moreSpeed": "Velocidad {speed}×",
+      "unnamedCharacter": "Personaje sin nombre",
+      "unnamedPlace": "Lugar sin nombre",
+      "nameIt": "Ponerle nombre",
+      "saveName": "Guardar nombre",
+      "removeEmpty": "Quitar",
+      "emptyRef": "Aún sin nombre, descripción ni imagen, así que ningún plano lo usa.",
+      "fromProject": "De este proyecto",
+      "fromProjectNone": "Ningún otro plano de este proyecto tiene aún una imagen fija o un clip.",
+      "takeBoth": "Plano {shot}, toma {take}: imagen fija y clip",
+      "takeStill": "Plano {shot}, toma {take}: imagen fija",
+      "takeClip": "Plano {shot}, toma {take}: clip",
+      "otherProjects": "Otros proyectos y las galerías"
     },
     "estimate": {
       "need": "{n, plural, one {# plano necesita una toma nueva} other {# planos necesitan una toma nueva}}",
@@ -2079,7 +2091,7 @@
       "noSound": "Esta ventana no puede reproducir sonido, así que el montaje preliminar se reproduce sin él.",
       "titleCard": "Tarjeta de título",
       "endCard": "Tarjeta final",
-      "legendCard": "Tarjeta de título o final (kit de marca)",
+      "legendCard": "Tarjeta de título o final",
       "draftNoteSized": "{n, plural, one {# plano reproduce una toma de borrador.} other {# planos reproducen una toma de borrador.}} Los borradores son más pequeños que la película. Elígelos para el final y ejecuta la pasada final para obtener el tamaño completo."
     },
     "captions": {
@@ -2283,49 +2295,16 @@
     },
     "style": {
       "add": "Añadir estilo",
-      "addLogo": "Añadir logo",
-      "captionTitle": "Aspecto de los subtítulos",
-      "changeLogo": "Cambiar logo",
-      "colourChoices": "Colores de los subtítulos",
-      "colourLabel": "Color",
-      "corner": {
-        "bottomLeft": "Abajo a la izquierda",
-        "bottomRight": "Abajo a la derecha",
-        "topLeft": "Arriba a la izquierda",
-        "topRight": "Arriba a la derecha"
-      },
-      "cornerLabel": "Esquina",
-      "customColour": "Cualquier color",
       "defaultName": "Estilo",
       "describe": "El estilo en palabras: ambiente, materiales, luz",
-      "fontDefault": "Predeterminada",
-      "fontLabel": "Tipografía",
-      "fontsFailed": "No se pudieron listar las tipografías de este equipo.",
-      "kitSubtitle": "Opcional. Un logo y un aspecto de subtítulos, guardados con el proyecto para el paso de exportación.",
-      "kitTitle": "Kit de marca",
-      "logoAlt": "El logo del proyecto",
-      "logoPicker": "Elige un logo",
-      "logoTitle": "Logo",
       "modePictures": "El estilo entra como imágenes: {model} acepta {n, plural, one {# imagen de referencia} other {# imágenes de referencia}}.",
       "modeWords": "El estilo entra en cada prompt como palabras: {model} no admite imágenes de referencia.",
       "modeWordsChosen": "El estilo entra en cada prompt como palabras, según se haya definido en Reparto.",
-      "noLogo": "Ninguno",
       "noPalette": "Añade una imagen para leer sus colores.",
       "none": "Aún no hay estilo. Añade uno, o suelta imágenes de estilo en la pestaña Planos.",
       "paletteLabel": "Colores extraídos de las imágenes",
       "pictureAlt": "{name}, imagen {n}",
-      "position": {
-        "bottom": "Abajo",
-        "middle": "Centro",
-        "top": "Arriba"
-      },
-      "positionLabel": "Posición",
-      "previewLabel": "Vista previa del subtítulo y el logo",
-      "previewOnStyle": "Se muestra sobre tu primera imagen de estilo.",
-      "previewPlain": "Añade una imagen de estilo para ver el subtítulo encima.",
-      "previewText": "Hojas frescas, servidas despacio.",
       "removeColour": "Quitar el color {colour}",
-      "removeLogo": "Quitar",
       "subtitle": "Capturas o fotos del aspecto que quieres: una web, una tienda, un ambiente. Cada plano sigue su aspecto y sus colores. Solo imágenes; no se busca nada en la web.",
       "thisModel": "este modelo de imagen fija",
       "title": "Estilo",
@@ -2345,22 +2324,17 @@
       "usedWordsHint": "El modelo de imagen fija no admite imágenes de referencia, así que el estilo entró en el prompt como palabras."
     },
     "brandFilm": {
-      "title": "Marca en la película",
-      "editKit": "Editar el kit de marca",
-      "noLogo": "Primero añade un logo en el kit de marca, en la pestaña Reparto.",
-      "logo": "Logo en la esquina de cada plano",
-      "logoNone": "Logo en la esquina (aún no hay logo en el kit de marca)",
       "titleCard": "Tarjeta de título al inicio",
       "titleText": "Texto de la tarjeta de título (vacío: el nombre del proyecto)",
       "endCard": "Tarjeta final al final",
       "endText": "Texto de la tarjeta final (vacío: el nombre del proyecto)",
       "seconds": "Cada tarjeta dura",
       "secondsValue": "{seconds} s",
-      "lookNote": "Tipografía y color del texto del kit de marca; fondo de las imágenes de estilo. Reproducir película también muestra las tarjetas.",
-      "summaryLogo": "Logotipo",
       "summaryTitle": "Tarjeta de título",
       "summaryEnd": "Tarjeta final",
-      "summaryNone": "Nada añadido"
+      "summaryNone": "Nada añadido",
+      "cardsTitle": "Tarjetas de título y final",
+      "lookNoteStyle": "El fondo viene de las imágenes de estilo. Reproducir película también muestra las tarjetas."
     },
     "freestyle": {
       "add": "Añadir",
@@ -3080,7 +3054,8 @@
     "usedBy": "{n, plural, =0 {Aún no lo usa ningún plano} one {Lo usa # plano} other {Lo usan # planos}}",
     "noneShort": "Ninguno todavía.",
     "inEveryShot": "En todos los planos",
-    "inEveryShotHint": "Pone a este personaje en todos los planos, ahora y más adelante. Un plano puede excluirlo igualmente en su editor."
+    "inEveryShotHint": "Pone a este personaje en todos los planos, ahora y más adelante. Un plano puede excluirlo igualmente en su editor.",
+    "emptyNote": "Vacío: dale un nombre, unas palabras o una imagen, o quítalo. Hasta entonces ningún plano lo usa."
   },
   "exportTab": {
     "bundleBody": "Un archivo .chaosfilm con los planos, las tomas, las imágenes del reparto y el sonido, para hacer copia de seguridad del proyecto o abrirlo en otro equipo.",
@@ -3190,36 +3165,11 @@
     }
   },
   "templates": {
-    "ad30": "Anuncio de 30 s",
     "blank": "En blanco",
     "broll": "Escena / recursos",
     "empty": "Sin planos",
     "meta": "{aspect} · {shots, plural, one {# plano} other {# planos}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "La misma tarea hecha fácil, una sonrisa relajada",
-        "title": "El beneficio"
-      },
-      "adCall": {
-        "prompt": "El producto con espacio libre para un mensaje",
-        "title": "Llamada a la acción"
-      },
-      "adHook": {
-        "prompt": "Un primer plano llamativo que detiene el scroll",
-        "title": "Gancho"
-      },
-      "adProblem": {
-        "prompt": "Alguien que lucha con una tarea cotidiana",
-        "title": "El problema"
-      },
-      "adProduct": {
-        "prompt": "El producto sobre una mesa limpia con luz suave",
-        "title": "El producto"
-      },
-      "adProof": {
-        "prompt": "Varias personas contentas usándolo en lugares distintos",
-        "title": "Prueba"
-      },
       "brollCrowd": {
         "prompt": "Una multitud en una discoteca bajo luces de colores",
         "title": "Multitud"
@@ -3317,7 +3267,9 @@
       "final": "Directo al final: {size}",
       "peak": "pico de {peak} de {total}"
     },
-    "more": "Más formas de crear"
+    "more": "Más formas de crear",
+    "noPrompt": "{n, plural, one {El plano {shots} aún no tiene prompt, así que Crear lo omite.} other {Los planos {shots} aún no tienen prompt, así que Crear los omite.}}",
+    "writePrompt": "Escribir el prompt"
   },
   "slowRow": {
     "reason": {

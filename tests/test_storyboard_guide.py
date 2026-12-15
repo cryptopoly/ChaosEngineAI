@@ -301,6 +301,18 @@ class ReadinessAndStageTests(StoreCase):
         self.assertEqual((stages["sound"]["status"], stages["sound"]["action"]), ("needs-attention", "open-mixer"))
         self.assertEqual(stages["check"]["status"], "needs-attention")
 
+    def test_an_empty_character_does_not_set_the_look(self):
+        project = self.op(self.new(), "add_reference", kind="character")
+        look = next(s for s in self.guide(project)["stages"]["stages"] if s["id"] == "look")
+        self.assertEqual(look["status"], "not-started")
+        from backend_service.storyboard.automatic import has_cast
+
+        self.assertFalse(has_cast(project))
+        project = self.op(project, "edit_reference", refId=project.references.characters[0].id, name="Elara")
+        look = next(s for s in self.guide(project)["stages"]["stages"] if s["id"] == "look")
+        self.assertEqual(look["status"], "done")
+        self.assertTrue(has_cast(project))
+
     def test_a_clean_film_is_ready_and_export_is_next(self):
         project = self.new(shots=1)
         project = self.op(project, "import_take", shotId=project.shots[0].id, clip=str(fake_mp4(self.src / "a.mp4")))

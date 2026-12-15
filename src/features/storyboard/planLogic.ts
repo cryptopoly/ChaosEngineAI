@@ -1,7 +1,7 @@
 /**
- * Pure rules for the Plan tab and the style and brand kit (S8, S15): the length choices, how a proposal's
+ * Pure rules for the Plan tab and the style (S8, S15): the length choices, how a proposal's
  * length compares with the aim, what the direction chat's changes say in words, which fields a reworked shot
- * changes, where a brief picture goes, the brand kit with its defaults filled in for older projects, and the shot
+ * changes, where a brief picture goes, the style settings with their defaults filled in for older projects, and the shot
  * count suggested from the brief's length (`shotSuggestion`).
  * No React here so the rules are unit-tested directly.
  */

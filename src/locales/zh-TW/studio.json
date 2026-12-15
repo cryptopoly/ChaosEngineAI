@@ -1947,7 +1947,19 @@
       "moreMuted": "片段聲音已靜音",
       "moreTrim": "裁剪 {start} 至 {end} 秒",
       "moreTrimEnd": "從 {start} 秒起裁剪",
-      "moreSpeed": "速度 {speed}×"
+      "moreSpeed": "速度 {speed}×",
+      "unnamedCharacter": "未命名角色",
+      "unnamedPlace": "未命名地點",
+      "nameIt": "命名",
+      "saveName": "儲存名稱",
+      "removeEmpty": "移除",
+      "emptyRef": "還沒有名稱、描述或圖片，所以沒有鏡頭使用它。",
+      "fromProject": "來自此專案",
+      "fromProjectNone": "此專案的其他鏡頭還沒有靜態畫面或影片片段。",
+      "takeBoth": "鏡頭 {shot}，版本 {take}：靜態畫面和影片片段",
+      "takeStill": "鏡頭 {shot}，版本 {take}：靜態畫面",
+      "takeClip": "鏡頭 {shot}，版本 {take}：影片片段",
+      "otherProjects": "其他專案和圖庫"
     },
     "estimate": {
       "need": "{n, plural, other {# 個鏡頭需要新版本}}",
@@ -2079,7 +2091,7 @@
       "noSound": "此視窗無法播放聲音,因此粗剪預覽將不含聲音播放。",
       "titleCard": "片頭卡",
       "endCard": "片尾卡",
-      "legendCard": "片頭或片尾卡(品牌套件)",
+      "legendCard": "片頭或片尾卡",
       "draftNoteSized": "{n, plural, other {# 個鏡頭播放的是草稿版本。}}草稿比影片尺寸小。選入最終輸出並執行，即可得到完整尺寸。"
     },
     "captions": {
@@ -2283,49 +2295,16 @@
     },
     "style": {
       "add": "新增風格",
-      "addLogo": "新增標誌",
-      "captionTitle": "字幕樣式",
-      "changeLogo": "變更標誌",
-      "colourChoices": "字幕顏色",
-      "colourLabel": "顏色",
-      "corner": {
-        "bottomLeft": "左下",
-        "bottomRight": "右下",
-        "topLeft": "左上",
-        "topRight": "右上"
-      },
-      "cornerLabel": "角落",
-      "customColour": "任意顏色",
       "defaultName": "樣式",
       "describe": "以文字描述風格:情緒、材質、光線",
-      "fontDefault": "預設",
-      "fontLabel": "字型",
-      "fontsFailed": "無法列出此電腦上的字型。",
-      "kitSubtitle": "選用。標誌與字幕樣式,會隨專案一併保存,供匯出步驟使用。",
-      "kitTitle": "品牌套件",
-      "logoAlt": "專案的標誌",
-      "logoPicker": "選擇標誌",
-      "logoTitle": "標誌",
       "modePictures": "風格以圖片方式加入:{model} 可接受 {n, plural, one {# 張參考圖片} other {# 張參考圖片}}。",
       "modeWords": "風格會以文字形式加入每個提示詞:{model} 無法接受參考圖片。",
       "modeWordsChosen": "風格會依角色中的設定,以文字形式加入每個提示詞。",
-      "noLogo": "無",
       "noPalette": "新增一張圖片即可讀取其顏色。",
       "none": "還沒有風格。請新增一個，或把風格圖片拖到鏡頭頁籤。",
       "paletteLabel": "從圖片讀取的顏色",
       "pictureAlt": "{name},第 {n} 張圖片",
-      "position": {
-        "bottom": "下方",
-        "middle": "中間",
-        "top": "上方"
-      },
-      "positionLabel": "位置",
-      "previewLabel": "字幕與標誌的預覽",
-      "previewOnStyle": "顯示於您的第一張風格圖片上。",
-      "previewPlain": "新增一張風格圖片即可查看其上的字幕。",
-      "previewText": "新鮮葉片,緩緩注入。",
       "removeColour": "移除顏色 {colour}",
-      "removeLogo": "移除",
       "subtitle": "您想要的外觀之截圖或照片:網站、店面或某種氛圍。每個鏡頭都會遵循其樣式與顏色。僅限圖片;不會從網路擷取任何內容。",
       "thisModel": "此靜態圖模型",
       "title": "風格",
@@ -2345,22 +2324,17 @@
       "usedWordsHint": "靜態圖模型無法接受參考圖片,因此風格已以文字形式加入提示詞。"
     },
     "brandFilm": {
-      "title": "影片中的品牌",
-      "editKit": "編輯品牌套件",
-      "noLogo": "請先在角色頁籤的品牌套件中新增標誌。",
-      "logo": "每個鏡頭的角落加上標誌",
-      "logoNone": "角落加上標誌(品牌套件中尚無標誌)",
       "titleCard": "開頭加上片頭卡",
       "titleText": "片頭卡文字(留空:專案名稱)",
       "endCard": "結尾加上片尾卡",
       "endText": "片尾卡文字(留空:專案名稱)",
       "seconds": "每張卡片顯示",
       "secondsValue": "{seconds} 秒",
-      "lookNote": "字型與文字顏色取自品牌套件,背景取自風格圖片。按下「播放影片」時也會顯示這些卡片。",
-      "summaryLogo": "標誌",
       "summaryTitle": "標題卡",
       "summaryEnd": "片尾卡",
-      "summaryNone": "未新增任何內容"
+      "summaryNone": "未新增任何內容",
+      "cardsTitle": "片頭卡和片尾卡",
+      "lookNoteStyle": "背景取自風格圖片。按下「播放影片」時也會顯示這些卡片。"
     },
     "freestyle": {
       "add": "新增",
@@ -3080,7 +3054,8 @@
     "usedBy": "{n, plural, =0 {尚未被任何鏡頭使用} other {被 # 個鏡頭使用}}",
     "noneShort": "還沒有。",
     "inEveryShot": "出現在每個鏡頭",
-    "inEveryShotHint": "把這個角色放進每個鏡頭，現在和以後都是。鏡頭仍可在它的編輯器中把他去掉。"
+    "inEveryShotHint": "把這個角色放進每個鏡頭，現在和以後都是。鏡頭仍可在它的編輯器中把他去掉。",
+    "emptyNote": "空白：加上名稱、幾句描述或一張圖片，或將其移除。在此之前沒有鏡頭會使用它。"
   },
   "exportTab": {
     "bundleBody": "一個 .chaosfilm 檔案,包含鏡頭、版本、角色圖片與聲音,可用於備份專案或在另一台電腦上開啟。",
@@ -3190,36 +3165,11 @@
     }
   },
   "templates": {
-    "ad30": "30 秒廣告",
     "blank": "空白",
     "broll": "場景 / 空景",
     "empty": "沒有鏡頭",
     "meta": "{aspect} · {shots, plural, one {# 個鏡頭} other {# 個鏡頭}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "同樣的事變得輕鬆，一個放鬆的微笑",
-        "title": "好處"
-      },
-      "adCall": {
-        "prompt": "留出文字空間的產品畫面",
-        "title": "行動呼籲"
-      },
-      "adHook": {
-        "prompt": "讓人停止滑動的醒目特寫",
-        "title": "開場鉤子"
-      },
-      "adProblem": {
-        "prompt": "有人正為日常小事發愁",
-        "title": "問題"
-      },
-      "adProduct": {
-        "prompt": "柔光下乾淨桌面上的產品",
-        "title": "產品"
-      },
-      "adProof": {
-        "prompt": "不同地方的幾個人開心地使用它",
-        "title": "證明"
-      },
       "brollCrowd": {
         "prompt": "彩色燈光下湧動的夜店人群",
         "title": "人群"
@@ -3317,7 +3267,9 @@
       "final": "直接最終輸出：{size}",
       "peak": "尖峰 {peak}，共 {total}"
     },
-    "more": "更多製作方式"
+    "more": "更多製作方式",
+    "noPrompt": "{n, plural, other {鏡頭 {shots} 還沒有提示詞，所以產生時會略過。}}",
+    "writePrompt": "撰寫提示詞"
   },
   "slowRow": {
     "reason": {

@@ -204,6 +204,7 @@ describe("ShotEditorDrawer", () => {
   it("is a modal dialog, with no discard question until there are edits to lose", () => {
     const project = {
       references: { characters: [], places: [] },
+      shots: [],
     } as unknown as StoryboardProject;
     const html = renderToStaticMarkup(
       <ShotEditorDrawer
@@ -217,7 +218,7 @@ describe("ShotEditorDrawer", () => {
   });
 
   it("offers an end frame picker, and removing it only once one is set", () => {
-    const project = { id: "p_1", references: { characters: [], places: [] } } as unknown as StoryboardProject;
+    const project = { id: "p_1", references: { characters: [], places: [] }, shots: [] } as unknown as StoryboardProject;
     const render = (endImage: string | null) =>
       renderToStaticMarkup(
         <ShotEditorDrawer
@@ -233,7 +234,7 @@ describe("ShotEditorDrawer", () => {
   });
 
   it("attaches a vocal for lip sync, and removing it only once one is set", () => {
-    const project = { id: "p_1", references: { characters: [], places: [] } } as unknown as StoryboardProject;
+    const project = { id: "p_1", references: { characters: [], places: [] }, shots: [] } as unknown as StoryboardProject;
     const render = (vocalClip: string | null) =>
       renderToStaticMarkup(
         <ShotEditorDrawer
@@ -253,7 +254,7 @@ describe("ShotEditorDrawer", () => {
   });
 
   it("offers the vocal start, the sung switch and 3 default takes for a sung vocal (FU-373, D-110)", () => {
-    const project = { id: "p_1", references: { characters: [], places: [] } } as unknown as StoryboardProject;
+    const project = { id: "p_1", references: { characters: [], places: [] }, shots: [] } as unknown as StoryboardProject;
     const html = renderToStaticMarkup(
       <ShotEditorDrawer
         project={project}
@@ -266,5 +267,55 @@ describe("ShotEditorDrawer", () => {
     expect(html).toContain("Sung vocal");
     expect(html).toContain("Default (3)");
     expect(html).toContain("4 (best quality)");
+  });
+
+  it("names a character with no name as unnamed, never by its id, and offers to name or remove an empty one", () => {
+    const empty = { id: "r_afab83e9", name: "", description: "", images: [] };
+    const described = { id: "r_b", name: "", description: "an elf in a green cloak", images: [] };
+    const project = { id: "p_1", references: { characters: [empty, described], places: [] }, shots: [] } as unknown as StoryboardProject;
+    const html = renderToStaticMarkup(
+      <ShotEditorDrawer
+        project={project} shot={{ ...shot(), referenceImages: ["r_b"] }} index={0} imageGallery={[]} videoGallery={[]}
+        busy={false} batchRunning={false} op={async () => true} onMake={noop} onClose={noop}
+      />,
+    );
+    expect(html).not.toMatch(/>[^<]*r_afab83e9/); // never shown as text
+    expect(html).not.toMatch(/>[^<]*r_b</);
+    expect(html).toContain("In this shot: Unnamed character");
+    expect(html).toContain("No name, words or picture yet, so no shot uses it.");
+    expect(html.match(/>Name it</g)).toHaveLength(2);
+    expect(html.match(/>Remove</g)).toHaveLength(1); // only the empty one
+  });
+
+  it("imports footage from this project's takes first, the rest under Other projects and the galleries", () => {
+    const made = { ...take("t1"), still: "media/s_2/t1/still.png", clip: "media/s_2/t1/clip.mp4" };
+    const project = {
+      id: "p_1",
+      references: { characters: [], places: [] },
+      shots: [shot(), { ...shot(), id: "s_2", takes: [made], activeTake: "t1" }],
+    } as unknown as StoryboardProject;
+    const image = (artifactId: string, projectId: string | null, shotId: string | null, prompt: string) => ({
+      artifactId, projectId, shotId, prompt, imagePath: `/out/${artifactId}.png`, previewUrl: `/p/${artifactId}.png`,
+    });
+    const gallery = [
+      image("a", "p_1", "s_2", "already a take"),
+      image("b", "p_1", "s_gone", "from a removed shot"),
+      image("c", "p_other", "s_9", "the other film"),
+    ] as unknown as Parameters<typeof ShotEditorDrawer>[0]["imageGallery"];
+    const html = renderToStaticMarkup(
+      <ShotEditorDrawer
+        project={project} shot={shot()} index={0} imageGallery={gallery} videoGallery={[]}
+        busy={false} batchRunning={false} op={async () => true} onMake={noop} onClose={noop}
+      />,
+    );
+    const own = html.indexOf("From this project");
+    const other = html.indexOf("Other projects and the galleries");
+    expect(own).toBeGreaterThan(-1);
+    expect(other).toBeGreaterThan(own);
+    expect(html).toContain("Shot 2, take 1: still and clip");
+    expect(html).not.toContain("already a take");
+    expect(html.indexOf("from a removed shot")).toBeGreaterThan(own);
+    expect(html.indexOf("from a removed shot")).toBeLessThan(other);
+    expect(html.indexOf("the other film")).toBeGreaterThan(other);
   });
 });

@@ -179,11 +179,12 @@ interface ProjectPayload {
 
 /**
  * Seed a Storyboard project through the backend's own API (no model needed): `shots` empty shots,
- * `takes` still takes on the first shot, and optionally a cloned-voice clip on the voice lane.
+ * `takes` still takes on the first shot, optionally a still prompt on every shot (a shot with none is left out of
+ * Make), and optionally a cloned-voice clip on the voice lane.
  */
 export async function seedProject(
   request: APIRequestContext,
-  opts: { name: string; shots?: number; takes?: number; clonedVoice?: boolean },
+  opts: { name: string; shots?: number; takes?: number; clonedVoice?: boolean; prompt?: string },
 ): Promise<{ id: string; name: string }> {
   const media = writeFixtureMedia();
   const post = async (url: string, data: unknown): Promise<ProjectPayload> => {
@@ -196,7 +197,7 @@ export async function seedProject(
   const op = async (name: string, args: Record<string, unknown>) => {
     payload = await post(`/api/storyboard/projects/${id}/ops`, { revision: payload.project.revision, op: name, args });
   };
-  for (let i = 0; i < (opts.shots ?? 0); i++) await op("add_shot", {});
+  for (let i = 0; i < (opts.shots ?? 0); i++) await op("add_shot", opts.prompt ? { stillPrompt: opts.prompt } : {});
   const first = payload.project.shots[0]?.id;
   for (let i = 0; i < (opts.takes ?? 0); i++) await op("import_take", { shotId: first, still: media.still });
   if (opts.clonedVoice) await op("add_audio", { kind: "voice", path: media.tone, clonedVoice: true, label: "Narration" });

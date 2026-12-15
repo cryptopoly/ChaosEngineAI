@@ -72,7 +72,10 @@ export type StoryboardLogoCorner = "top-left" | "top-right" | "bottom-left" | "b
 /** How style references reach the still model: as pictures when it takes them (auto), as words, or not at all. */
 export type StoryboardStyleUse = "auto" | "words" | "off";
 
-/** The project's brand kit (S15). */
+/**
+ * How shots use the film's style (S15). The logo, its corner and the caption look are from the brand kit that was
+ * dropped (review 2026-12-15): an old project keeps them as saved, and nothing sets or shows them any more.
+ */
 export interface StoryboardBrand {
   logo: StoryboardRefImage | null;
   logoCorner: StoryboardLogoCorner;
@@ -193,7 +196,7 @@ export interface StoryboardExportSettings {
   /** How the film is scaled up: "fast" runs each shot through the AI upscaler (the Upscale add-on), "lanczos" is the
    * plain resize. Absent in projects saved before it, which stretch the plain way. */
   upscaleMethod?: "lanczos" | "fast";
-  /** The brand kit on the film (S15); absent in projects saved before it. Draw the brand logo in its corner. */
+  /** From the dropped brand kit: kept as an old project saved it, never set any more. */
   showLogo?: boolean;
   /** A title card before the first shot and an end card after the last, each `cardSeconds` long. */
   titleCard?: boolean;
@@ -709,12 +712,8 @@ export interface StoryboardOpArgs {
   drop_proposal: Record<string, never>;
   /** The last step of making a project: Undo never goes back past it. */
   start_undo_here: Record<string, never>;
-  /** S15: the brand kit; `logo` is a path, an `upload:` handle or a project `media/` path. */
+  /** S15: how shots use the film's style (the logo and caption look of the old brand kit are no longer set). */
   set_brand: {
-    logo?: string;
-    clearLogo?: boolean;
-    logoCorner?: StoryboardLogoCorner;
-    captions?: { font?: string; clearFont?: boolean; colour?: string; position?: StoryboardCaptionLook["position"] };
     styleUse?: StoryboardStyleUse;
   };
 }

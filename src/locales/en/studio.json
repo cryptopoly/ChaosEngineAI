@@ -1947,7 +1947,19 @@
       "moreMuted": "Clip sound muted",
       "moreTrim": "Trim {start} to {end} s",
       "moreTrimEnd": "Trim from {start} s",
-      "moreSpeed": "Speed {speed}×"
+      "moreSpeed": "Speed {speed}×",
+      "unnamedCharacter": "Unnamed character",
+      "unnamedPlace": "Unnamed place",
+      "nameIt": "Name it",
+      "saveName": "Save name",
+      "removeEmpty": "Remove",
+      "emptyRef": "No name, words or picture yet, so no shot uses it.",
+      "fromProject": "From this project",
+      "fromProjectNone": "No other shot of this project has a still or a clip yet.",
+      "takeBoth": "Shot {shot}, take {take}: still and clip",
+      "takeStill": "Shot {shot}, take {take}: still",
+      "takeClip": "Shot {shot}, take {take}: clip",
+      "otherProjects": "Other projects and the galleries"
     },
     "estimate": {
       "need": "{n, plural, one {# shot needs a new take} other {# shots need a new take}}",
@@ -2079,7 +2091,7 @@
       "noSound": "This window cannot play sound, so the rough cut plays without it.",
       "titleCard": "Title card",
       "endCard": "End card",
-      "legendCard": "Title or end card (brand kit)",
+      "legendCard": "Title or end card",
       "draftNoteSized": "{n, plural, one {# shot plays a draft take.} other {# shots play a draft take.}} Drafts are smaller than the film. Choose them for final and run the final pass for the full size."
     },
     "captions": {
@@ -2283,49 +2295,16 @@
     },
     "style": {
       "add": "Add style",
-      "addLogo": "Add logo",
-      "captionTitle": "Caption look",
-      "changeLogo": "Change logo",
-      "colourChoices": "Caption colours",
-      "colourLabel": "Colour",
-      "corner": {
-        "bottomLeft": "Bottom left",
-        "bottomRight": "Bottom right",
-        "topLeft": "Top left",
-        "topRight": "Top right"
-      },
-      "cornerLabel": "Corner",
-      "customColour": "Any colour",
       "defaultName": "Look",
       "describe": "The look in words: mood, materials, light",
-      "fontDefault": "Default",
-      "fontLabel": "Font",
-      "fontsFailed": "Could not list the fonts on this machine.",
-      "kitSubtitle": "Optional. A logo and a caption look, saved with the project for the export step.",
-      "kitTitle": "Brand kit",
-      "logoAlt": "The project's logo",
-      "logoPicker": "Choose a logo",
-      "logoTitle": "Logo",
       "modePictures": "The style goes in as pictures: {model} takes {n, plural, one {# reference picture} other {# reference pictures}}.",
       "modeWords": "The style goes into each prompt as words: {model} cannot take reference pictures.",
       "modeWordsChosen": "The style goes into each prompt as words, as set in Cast.",
-      "noLogo": "None",
       "noPalette": "Add a picture to read its colours.",
       "none": "No style yet. Add one, or drop style pictures on the Shots tab.",
       "paletteLabel": "Colours read from the pictures",
       "pictureAlt": "{name}, picture {n}",
-      "position": {
-        "bottom": "Bottom",
-        "middle": "Middle",
-        "top": "Top"
-      },
-      "positionLabel": "Place",
-      "previewLabel": "Preview of the caption and logo",
-      "previewOnStyle": "Shown on your first style picture.",
-      "previewPlain": "Add a style picture to see the caption on it.",
-      "previewText": "Fresh leaves, poured slowly.",
       "removeColour": "Remove colour {colour}",
-      "removeLogo": "Remove",
       "subtitle": "Screenshots or photos of the look you want: a website, a shop, a mood. Every shot follows its look and colours. Pictures only; nothing is fetched from the web.",
       "thisModel": "this still model",
       "title": "Style",
@@ -2345,22 +2324,17 @@
       "usedWordsHint": "The still model cannot take reference pictures, so the style went into the prompt as words."
     },
     "brandFilm": {
-      "title": "Brand on the film",
-      "editKit": "Edit the brand kit",
-      "noLogo": "Add a logo in the brand kit on the Cast tab first.",
-      "logo": "Logo in the corner of every shot",
-      "logoNone": "Logo in the corner (no logo in the brand kit yet)",
       "titleCard": "Title card at the start",
       "titleText": "Title card text (empty: the project name)",
       "endCard": "End card at the end",
       "endText": "End card text (empty: the project name)",
       "seconds": "Each card lasts",
       "secondsValue": "{seconds} s",
-      "lookNote": "Typeface and text colour from the brand kit, background from the style pictures. Play film shows the cards too.",
-      "summaryLogo": "Logo",
       "summaryTitle": "Title card",
       "summaryEnd": "End card",
-      "summaryNone": "Nothing added"
+      "summaryNone": "Nothing added",
+      "cardsTitle": "Title and end cards",
+      "lookNoteStyle": "The background comes from the style pictures. Play film shows the cards too."
     },
     "freestyle": {
       "add": "Add",
@@ -3080,7 +3054,8 @@
     "usedBy": "{n, plural, =0 {Not used by a shot yet} one {Used by # shot} other {Used by # shots}}",
     "noneShort": "None yet.",
     "inEveryShot": "In every shot",
-    "inEveryShotHint": "Puts this character in every shot, now and later. A shot can still leave them out in its editor."
+    "inEveryShotHint": "Puts this character in every shot, now and later. A shot can still leave them out in its editor.",
+    "emptyNote": "Empty: give it a name, a few words or a picture, or remove it. Until then no shot uses it."
   },
   "exportTab": {
     "bundleBody": "One .chaosfilm file with the shots, takes, cast pictures and sound, to back up the project or open it on another computer.",
@@ -3190,36 +3165,11 @@
     }
   },
   "templates": {
-    "ad30": "30 s ad",
     "blank": "Blank",
     "broll": "Scene / b-roll",
     "empty": "No shots",
     "meta": "{aspect} · {shots, plural, one {# shot} other {# shots}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "The same task made easy, a relaxed smile",
-        "title": "The benefit"
-      },
-      "adCall": {
-        "prompt": "The product with empty space for a message",
-        "title": "Call to action"
-      },
-      "adHook": {
-        "prompt": "A striking close-up that stops the scroll",
-        "title": "Hook"
-      },
-      "adProblem": {
-        "prompt": "Someone struggling with an everyday task",
-        "title": "The problem"
-      },
-      "adProduct": {
-        "prompt": "The product on a clean table in soft light",
-        "title": "The product"
-      },
-      "adProof": {
-        "prompt": "Several happy people using it in different places",
-        "title": "Proof"
-      },
       "brollCrowd": {
         "prompt": "A nightclub crowd moving under coloured lights",
         "title": "Crowd"
@@ -3317,7 +3267,9 @@
       "final": "Straight to final: {size}",
       "peak": "peak {peak} of {total}"
     },
-    "more": "More ways to make"
+    "more": "More ways to make",
+    "noPrompt": "{n, plural, one {Shot {shots} has no prompt yet, so Make leaves it out.} other {Shots {shots} have no prompt yet, so Make leaves them out.}}",
+    "writePrompt": "Write the prompt"
   },
   "slowRow": {
     "reason": {

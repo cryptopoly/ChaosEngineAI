@@ -10,6 +10,7 @@ import {
   effectiveShotStatus,
   emptyThumbState,
   fasterStillModel,
+  hasNoPrompt,
   importKindOf,
   isBareKey,
   liveShotStates,
@@ -33,6 +34,7 @@ import {
   transitionWith,
   trapTabTarget,
   unlockedShotIds,
+  unwrittenShotIds,
 } from "../storyboardLogic";
 
 function take(id: string, extra: Partial<StoryboardTake> = {}): StoryboardTake {
@@ -41,7 +43,7 @@ function take(id: string, extra: Partial<StoryboardTake> = {}): StoryboardTake {
 
 function shot(id: string, extra: Partial<StoryboardShot> = {}): StoryboardShot {
   return {
-    id, order: 0, title: "", status: "idle", stillPrompt: "", motionPrompt: "", referenceImages: [],
+    id, order: 0, title: "", status: "idle", stillPrompt: "a lighthouse", motionPrompt: "", referenceImages: [],
     startFrom: "generate", endImage: null, seconds: 4, seed: null, locked: false, trimIn: 0, trimOut: null,
     speed: 1, takes: [], activeTake: null, transition: { type: "cut", seconds: 0 }, nativeSoundDb: 0, redo: false,
     ...extra,
@@ -166,6 +168,25 @@ describe("which shots a batch makes", () => {
     // A still without a clip is missing its clip.
     const still = shot("f", { takes: [take("t1", { still: "media/f/t1/still.png" })], activeTake: "t1", status: "done" });
     expect(missingShotIds([...shots, still])).toEqual(["a", "f"]);
+  });
+
+  it("leaves shots with no prompt out of Make and names them (review 2026-12-15)", () => {
+    const blank = shot("g", { stillPrompt: "" });
+    // A still imported into an empty shot: its clip has nothing to be made from.
+    const imported = shot("h", { stillPrompt: "", takes: [take("t1", { still: "media/h/t1/still.png" })], activeTake: "t1", status: "done" });
+    const motionOnly = shot("i", { stillPrompt: "", motionPrompt: "she turns" });
+    const fromPrevious = shot("j", { stillPrompt: "", motionPrompt: "she turns", startFrom: "previous-shot" });
+    const titled = shot("k", { stillPrompt: "", title: "The bridge" });
+    for (const s of [blank, imported, motionOnly]) expect(hasNoPrompt(s)).toBe(true);
+    for (const s of [fromPrevious, titled, shot("l")]) expect(hasNoPrompt(s)).toBe(false);
+    const shots = [shot("a"), blank, imported, motionOnly, fromPrevious, titled];
+    expect(missingShotIds(shots)).toEqual(["a", "j", "k"]);
+    expect(unwrittenShotIds(shots)).toEqual(["g", "h", "i"]);
+    expect(unlockedShotIds(shots)).toEqual(["a", "j", "k"]);
+    // ... and a still with no prompt and no clip is not "done".
+    expect(effectiveShotStatus(imported, undefined)).toBe("idle");
+    expect(effectiveShotStatus(imported, "running")).toBe("running");
+    expect(effectiveShotStatus({ ...imported, stillPrompt: "x" }, undefined)).toBe("done");
   });
 
   it("makes all unlocked: every unlocked shot a batch can work on, taken or not", () => {

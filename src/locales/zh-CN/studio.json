@@ -1947,7 +1947,19 @@
       "moreMuted": "片段声音已静音",
       "moreTrim": "裁剪 {start} 至 {end} 秒",
       "moreTrimEnd": "从 {start} 秒起裁剪",
-      "moreSpeed": "速度 {speed}×"
+      "moreSpeed": "速度 {speed}×",
+      "unnamedCharacter": "未命名角色",
+      "unnamedPlace": "未命名地点",
+      "nameIt": "命名",
+      "saveName": "保存名称",
+      "removeEmpty": "移除",
+      "emptyRef": "还没有名称、描述或图片，所以没有镜头使用它。",
+      "fromProject": "来自此项目",
+      "fromProjectNone": "此项目的其他镜头还没有静帧或视频片段。",
+      "takeBoth": "镜头 {shot}，版本 {take}：静帧和视频片段",
+      "takeStill": "镜头 {shot}，版本 {take}：静帧",
+      "takeClip": "镜头 {shot}，版本 {take}：视频片段",
+      "otherProjects": "其他项目和图库"
     },
     "estimate": {
       "need": "{n, plural, other {# 个镜头需要新版本}}",
@@ -2079,7 +2091,7 @@
       "noSound": "此窗口无法播放声音，粗剪将以无声方式播放。",
       "titleCard": "片头字幕卡",
       "endCard": "片尾字幕卡",
-      "legendCard": "片头或片尾字幕卡（品牌套件）",
+      "legendCard": "片头或片尾字幕卡",
       "draftNoteSized": "{n, plural, other {# 个镜头播放的是草稿版本。}}草稿比影片尺寸小。选入定稿并运行定稿渲染，即可得到完整尺寸。"
     },
     "captions": {
@@ -2283,49 +2295,16 @@
     },
     "style": {
       "add": "添加风格",
-      "addLogo": "添加标志",
-      "captionTitle": "字幕外观",
-      "changeLogo": "更换标志",
-      "colourChoices": "字幕颜色",
-      "colourLabel": "颜色",
-      "corner": {
-        "bottomLeft": "左下",
-        "bottomRight": "右下",
-        "topLeft": "左上",
-        "topRight": "右上"
-      },
-      "cornerLabel": "角落",
-      "customColour": "任意颜色",
       "defaultName": "外观",
       "describe": "用文字描述外观：氛围、材质、光线",
-      "fontDefault": "默认",
-      "fontLabel": "字体",
-      "fontsFailed": "无法列出此电脑上的字体。",
-      "kitSubtitle": "可选。标志和字幕外观，与项目一同保存，用于导出步骤。",
-      "kitTitle": "品牌套件",
-      "logoAlt": "项目标志",
-      "logoPicker": "选择标志",
-      "logoTitle": "标志",
       "modePictures": "风格以图片形式加入：{model} 接受 {n, plural, other {# 张参考图}}。",
       "modeWords": "风格以文字形式加入每条提示词：{model} 不接受参考图。",
       "modeWordsChosen": "风格以文字形式加入每条提示词，即在角色表中所设置的方式。",
-      "noLogo": "无",
       "noPalette": "添加图片后即可读取其色彩。",
       "none": "还没有风格。请添加一个，或把风格图片拖到镜头标签页。",
       "paletteLabel": "从图片读取的颜色",
       "pictureAlt": "{name}，图片 {n}",
-      "position": {
-        "bottom": "底部",
-        "middle": "中部",
-        "top": "顶部"
-      },
-      "positionLabel": "位置",
-      "previewLabel": "字幕和标志预览",
-      "previewOnStyle": "显示在你的第一张风格图片上。",
-      "previewPlain": "添加风格图片即可在其上查看字幕。",
-      "previewText": "新鲜的叶子，慢慢冲泡。",
       "removeColour": "删除颜色 {colour}",
-      "removeLogo": "删除",
       "subtitle": "你想要的外观的截图或照片：网站、店铺、氛围。每个镜头都会遵循其外观和颜色。仅使用图片；不会从网上获取任何内容。",
       "thisModel": "此静帧模型",
       "title": "风格",
@@ -2345,22 +2324,17 @@
       "usedWordsHint": "静帧模型无法接受参考图，因此风格已以文字形式写入提示词。"
     },
     "brandFilm": {
-      "title": "影片中的品牌",
-      "editKit": "编辑品牌套件",
-      "noLogo": "请先在角色表标签中为品牌套件添加标志。",
-      "logo": "每个镜头的角落显示标志",
-      "logoNone": "角落显示标志（品牌套件中尚无标志）",
       "titleCard": "开头放置片头字幕卡",
       "titleText": "片头字幕卡文字（留空：项目名称）",
       "endCard": "结尾放置片尾字幕卡",
       "endText": "片尾字幕卡文字（留空：项目名称）",
       "seconds": "每张字幕卡持续",
       "secondsValue": "{seconds} s",
-      "lookNote": "字体和文字颜色取自品牌套件，背景取自风格图片。“播放影片”时同样会显示字幕卡。",
-      "summaryLogo": "标志",
       "summaryTitle": "标题卡",
       "summaryEnd": "片尾卡",
-      "summaryNone": "未添加任何内容"
+      "summaryNone": "未添加任何内容",
+      "cardsTitle": "片头和片尾字幕卡",
+      "lookNoteStyle": "背景取自风格图片。“播放影片”时同样会显示字幕卡。"
     },
     "freestyle": {
       "add": "添加",
@@ -3080,7 +3054,8 @@
     "usedBy": "{n, plural, =0 {尚未被任何镜头使用} other {被 # 个镜头使用}}",
     "noneShort": "还没有。",
     "inEveryShot": "出现在每个镜头",
-    "inEveryShotHint": "把这个角色放进每个镜头，现在和以后都是。镜头仍可在它的编辑器中把他去掉。"
+    "inEveryShotHint": "把这个角色放进每个镜头，现在和以后都是。镜头仍可在它的编辑器中把他去掉。",
+    "emptyNote": "空白：添加名称、几句描述或一张图片，或将其移除。在此之前没有镜头会使用它。"
   },
   "exportTab": {
     "bundleBody": "一个 .chaosfilm 文件，包含镜头、版本、角色图片和声音，用于备份项目或在另一台电脑上打开。",
@@ -3190,36 +3165,11 @@
     }
   },
   "templates": {
-    "ad30": "30 秒广告",
     "blank": "空白",
     "broll": "场景 / 空镜",
     "empty": "没有镜头",
     "meta": "{aspect} · {shots, plural, other {# 个镜头}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "同样的事变得轻松，一个放松的微笑",
-        "title": "好处"
-      },
-      "adCall": {
-        "prompt": "留出文字空间的产品画面",
-        "title": "行动号召"
-      },
-      "adHook": {
-        "prompt": "让人停止滑动的醒目特写",
-        "title": "开场钩子"
-      },
-      "adProblem": {
-        "prompt": "有人在为日常小事发愁",
-        "title": "问题"
-      },
-      "adProduct": {
-        "prompt": "柔光下干净桌面上的产品",
-        "title": "产品"
-      },
-      "adProof": {
-        "prompt": "不同地方的几个人愉快地使用它",
-        "title": "证明"
-      },
       "brollCrowd": {
         "prompt": "彩色灯光下涌动的夜店人群",
         "title": "人群"
@@ -3317,7 +3267,9 @@
       "final": "直接定稿：{size}",
       "peak": "峰值 {peak}，共 {total}"
     },
-    "more": "更多制作方式"
+    "more": "更多制作方式",
+    "noPrompt": "{n, plural, other {镜头 {shots} 还没有提示词，所以生成时会跳过。}}",
+    "writePrompt": "编写提示词"
   },
   "slowRow": {
     "reason": {

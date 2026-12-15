@@ -5,7 +5,6 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import { StoryboardApiError } from "./storyboard";
 import {
   directStoryboardPlan,
-  getStoryboardFonts,
   getStoryboardPlanStatus,
   proposeStoryboardPlan,
   reworkStoryboardShot,
@@ -45,12 +44,11 @@ describe("plan client (S8, S15)", () => {
     expect(body(fetchMock, "/api/storyboard/projects/p1/plan/direct")).toEqual({ message: "end on the sign" });
   });
 
-  it("reads the status and the fonts", async () => {
-    stubFetch((url) => ({
-      json: async () => (url.endsWith("/fonts") ? { fonts: ["Avenir"] } : { chatModel: null, style: { mode: "none", stillModel: null, pictureSlots: 0, words: "", problem: null } }),
+  it("reads the status", async () => {
+    stubFetch(() => ({
+      json: async () => ({ chatModel: null, style: { mode: "none", stillModel: null, pictureSlots: 0, words: "", problem: null } }),
     }));
     expect((await getStoryboardPlanStatus("p1")).chatModel).toBeNull();
-    expect(await getStoryboardFonts()).toEqual(["Avenir"]);
   });
 
   it("carries the no-model code so the tab can offer a load", async () => {

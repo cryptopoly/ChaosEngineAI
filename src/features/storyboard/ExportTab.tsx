@@ -187,7 +187,6 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
             project={project}
             disabled={story.busy || rendering}
             onChange={(change) => story.op("edit_project", { export: change })}
-            onOpenCast={() => onTab("cast")}
           />
         }
         project={project}

@@ -338,16 +338,29 @@ class CandidateRouteTests(unittest.TestCase):
         project = self.client.get(f"/api/storyboard/projects/{self.pid}", headers=H).json()["project"]
         return self.post(f"/api/storyboard/projects/{self.pid}/ops", {"revision": project["revision"], "op": op, "args": args})
 
-    def test_validation_and_the_job_it_would_run(self):
+    def _start(self, url, body, code=200):
+        """The job the route starts, with the model look-up and the picture maker stood in (WP2 built the generator;
+        ``tests/test_storyboard_candidates.py`` runs it)."""
+        from backend_service.storyboard import candidate_make, candidates
+
+        maker = mock.Mock(side_effect=RuntimeError("no model here"))
+        with mock.patch.object(candidate_make, "variant_for", return_value={"id": "flux3", "name": "FLUX 3 Klein",
+                                                                            "engine": "mflux", "repo": "x"}), \
+                mock.patch("backend_service.helpers.media_input.look_picture_limit", return_value=4), \
+                mock.patch.object(candidate_make, "real_maker", return_value=maker):
+            out = self.post(url, body, code=code)
+            if code == 200:
+                candidates.wait(out["job"]["id"])
+        return out
+
+    def test_validation_and_the_job_it_runs(self):
         url = f"/api/storyboard/projects/{self.pid}/candidates"
         self.post(url, {"refId": "r_nope"}, code=400)
         style = self.op("add_reference", kind="style", name="Puppets")["project"]["references"]["styles"][0]
         self.post(url, {"refId": style["id"]}, code=400)  # no words yet
         self.post(url, {"refId": style["id"], "prompt": "carved wood", "count": 11}, code=422)
         self.post(url, {"refId": style["id"], "prompt": "carved wood", "revision": 999}, code=409)
-        out = self.post(url, {"refId": style["id"], "prompt": "carved   wood"}, code=501)["detail"]
-        self.assertEqual(out["code"], "not-built")
-        job = out["job"]
+        job = self._start(url, {"refId": style["id"], "prompt": "carved   wood"})["job"]
         self.assertEqual((job["kind"], job["count"], job["prompt"], job["state"], job["references"], job["made"]),
                          ("style", 4, "carved wood", "queued", [], []))
         self.assertTrue(job["id"].startswith("cj_"))
@@ -359,10 +372,8 @@ class CandidateRouteTests(unittest.TestCase):
         project = self.op("add_reference", kind="character", name="Elara", description="A young elf")["project"]
         style_path = project["references"]["styles"][0]["images"][0]["path"]
         elara = project["references"]["characters"][0]["id"]
-        job = self.post(f"/api/storyboard/projects/{self.pid}/candidates", {"refId": elara, "count": 2},
-                        code=501)["detail"]["job"]
+        job = self._start(f"/api/storyboard/projects/{self.pid}/candidates", {"refId": elara, "count": 2})["job"]
         self.assertEqual((job["kind"], job["prompt"], job["references"]), ("character", "A young elf", [style_path]))
-
 
 if __name__ == "__main__":
     unittest.main()

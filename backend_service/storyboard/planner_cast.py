@@ -1,0 +1,166 @@
+"""The writer on the Style and Cast steps (WP3): the film's look in words, the characters a brief needs, and one
+character's look, written by the loaded chat model when the owner asks.
+
+Same call path as the shot planner (``planner.ask``'s model, its busy lock and its reply parsing) with a system
+prompt of its own. Nothing here writes the project: the routes return text, and the step applies what the owner
+keeps as an ordinary op (``edit_reference``, ``add_characters``), so Undo and the revision check hold. A look is
+written in full (face, age, eyes, skin, hair, build, clothes and colours), the same words every picture of the
+character is made from, so a seed cannot choose the eye colour.
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from pathlib import Path
+from typing import Any
+
+from backend_service.storyboard.models import Project
+from backend_service.storyboard.planner import _BUSY, _CONTROL, PlanError, chat_model, parse_reply
+
+MAX_SUGGESTED = 6
+NAME_CHARS = 60
+LOOK_CHARS = 700
+STYLE_CHARS = 700
+
+SYSTEM = (
+    "You help plan a short film in a local video app. Pictures are made by an image model from the words you "
+    "write, so write what can be seen, in plain concrete words.\n"
+    "- A style is the look of the whole film: materials, light, colours, lens and film stock, era. Not the story, "
+    "not the characters, no camera moves.\n"
+    "- A character's look is everything a picture needs to draw the same person every time: age, face shape, "
+    "skin, eye colour, hair (colour, length, style), build, clothes with their colours and materials, and one "
+    "detail that marks them out. One to three sentences. No backstory, no setting, no pose.\n"
+    "- Never put text, logos or watermarks in a picture.\n"
+    "Answer with JSON only, no other text."
+)
+
+_TEXT_SCHEMA = {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}
+_CAST_SCHEMA = {
+    "type": "object",
+    "properties": {"characters": {"type": "array", "minItems": 0, "maxItems": MAX_SUGGESTED, "items": {
+        "type": "object",
+        "properties": {"name": {"type": "string"}, "look": {"type": "string"}, "lead": {"type": "boolean"}},
+        "required": ["name", "look"]}}},
+    "required": ["characters"],
+}
+
+
+def _clean(value: Any, limit: int, one_line: bool = False) -> str:
+    text = _CONTROL.sub("", str(value or "")).strip()
+    text = re.sub(r"\s+", " ", text) if one_line else re.sub(r"[ \t]+", " ", text)
+    return text[:limit].strip().strip('"').strip()
+
+
+def _brief(project: Project, brief: str | None) -> str:
+    text = (brief if brief is not None else project.plan.brief).strip()
+    if not text:
+        raise PlanError("Write the brief on Overview first: the writer works from it.", "no-brief")
+    return text
+
+
+def _style_line(project: Project) -> str:
+    from backend_service.storyboard.style import style_words, styles_in_use
+
+    words = style_words(project, styles_in_use(project))
+    return f"The film's style: {words}" if words else ""
+
+
+def ask(state: Any, prompt: str, schema: dict[str, Any], max_tokens: int = 3000) -> tuple[dict[str, Any], dict[str, Any]]:
+    """One call to the loaded chat model; (the parsed JSON, {model, seconds})."""
+    model = chat_model(state)
+    if model is None:
+        raise PlanError("No chat model is loaded. Load one in Overview (Writer) or in Chat, then ask again.", "no-model")
+    if not _BUSY.acquire(blocking=False):
+        raise PlanError("The writer is still answering the last request.", "busy")
+    started = time.perf_counter()
+    try:
+        try:
+            result = state.runtime.generate(prompt=prompt, history=[], system_prompt=SYSTEM, max_tokens=max_tokens,
+                                            temperature=0.7, images=None, json_schema=schema)
+        except RuntimeError as exc:
+            raise PlanError(f"The chat model could not answer: {exc}", "model-error") from exc
+    finally:
+        _BUSY.release()
+    return parse_reply(result.text), {"model": model["name"], "seconds": round(time.perf_counter() - started, 1)}
+
+
+def style_words(state: Any, project: Project, folder: Path, brief: str | None = None) -> dict[str, Any]:
+    """The film's look in words, from the brief."""
+    prompt = (f"Brief: {_brief(project, brief)}\n"
+              "Write the film's style in one to three sentences for an image model: materials, light, colours, lens "
+              "and film stock, era. Answer as {\"text\": \"...\"}.")
+    reply, facts = ask(state, prompt, _TEXT_SCHEMA)
+    text = _clean(reply.get("text"), STYLE_CHARS)
+    if not text:
+        raise PlanError("The writer gave no words. Try again.", "bad-reply")
+    return {"text": text, **facts}
+
+
+def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None = None) -> dict[str, Any]:
+    """The characters the brief needs, each with a full look; names the cast already has are left out. The lead
+    (the one the brief follows) is marked in every shot."""
+    have = {r.name.strip().lower() for r in project.references.characters if r.name.strip()}
+    lines = [f"Brief: {_brief(project, brief)}"]
+    style = _style_line(project)
+    if style:
+        lines.append(style)
+    if have:
+        lines.append(f"The cast already has: {', '.join(sorted(have))}. Do not repeat them.")
+    lines.append(f"List the characters this film needs, at most {MAX_SUGGESTED}, the ones seen on screen only. For "
+                 "each: name (a short name; invent one when the brief gives none), look (as the rules say, "
+                 "fitting the style), lead (true for the one main character the film follows, else false). "
+                 "Answer as {\"characters\": [{\"name\": \"...\", \"look\": \"...\", \"lead\": true}]}.")
+    reply, facts = ask(state, "\n".join(lines), _CAST_SCHEMA)
+    raw = reply.get("characters")
+    out: list[dict[str, Any]] = []
+    seen = set(have)
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict):
+            continue
+        name = _clean(item.get("name"), NAME_CHARS, one_line=True)
+        look = _clean(item.get("look") or item.get("description"), LOOK_CHARS)
+        if not name or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        out.append({"name": name, "description": look, "inEveryShot": bool(item.get("lead"))})
+        if len(out) >= MAX_SUGGESTED:
+            break
+    if sum(1 for c in out if c["inEveryShot"]) > 1:  # one lead at most
+        first = next(i for i, c in enumerate(out) if c["inEveryShot"])
+        for i, c in enumerate(out):
+            c["inEveryShot"] = i == first
+    if not out and not have:
+        raise PlanError("The writer found no characters in the brief. Add one yourself, or go on without.", "bad-reply")
+    return {"characters": out, **facts}
+
+
+def describe(state: Any, project: Project, folder: Path, ref_id: str, name: str | None = None) -> dict[str, Any]:
+    """One character's (or place's) look in full, from the brief, the style and the words it has."""
+    ref = project.reference(ref_id)
+    if ref is None or any(r.id == ref.id for r in project.references.styles):
+        raise ValueError(f"Unknown character or place '{ref_id}'.")
+    is_place = any(r.id == ref.id for r in project.references.places)
+    who = _clean(name if name is not None else ref.name, NAME_CHARS, one_line=True) or (
+        "this place" if is_place else "this character")
+    lines = [f"Brief: {project.plan.brief.strip() or '(none)'}"]
+    style = _style_line(project)
+    if style:
+        lines.append(style)
+    others = [f"{r.name}: {r.description}" for r in project.references.characters
+              if r.id != ref.id and r.name.strip() and r.description.strip()]
+    if others and not is_place:
+        lines.append("Other characters (make this one clearly different): " + "; ".join(others)[:1500])
+    if ref.description.strip():
+        lines.append(f"What is written so far about {who}: {ref.description.strip()}")
+    if is_place:
+        lines.append(f"Describe the place {who} for an image model in one to three sentences: what is there, the "
+                     "materials, the light and the colours, fitting the style. No people. Answer as {\"text\": \"...\"}.")
+    else:
+        lines.append(f"Describe how {who} looks, as the rules say, fitting the style and keeping what is written so "
+                     "far. Answer as {\"text\": \"...\"}.")
+    reply, facts = ask(state, "\n".join(lines), _TEXT_SCHEMA)
+    text = _clean(reply.get("text"), LOOK_CHARS)
+    if not text:
+        raise PlanError("The writer gave no words. Try again.", "bad-reply")
+    return {"text": text, **facts}

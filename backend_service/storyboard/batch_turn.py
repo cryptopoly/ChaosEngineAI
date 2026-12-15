@@ -15,7 +15,7 @@ from __future__ import annotations
 import threading
 from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Iterator
+from typing import TYPE_CHECKING, Any, Callable, Iterator
 
 if TYPE_CHECKING:
     from backend_service.storyboard.batch import Batch
@@ -74,6 +74,29 @@ def leave(batch: "Batch") -> None:
             line.remove(batch.id)
         if not line:
             _LINES.pop(batch.project_id, None)
+        _COND.notify_all()
+
+
+def join(project_id: str, entry_id: str, stopped: Callable[[], bool]) -> bool:
+    """Another kind of project job (candidate pictures, ``candidates.py``) takes its turn in the same line as the
+    batches: it waits until it is first. False when ``stopped()`` turned true meanwhile. Always ``part`` after."""
+    with _COND:
+        _LINES.setdefault(project_id, []).append(entry_id)
+        while _LINES.get(project_id, [entry_id])[0] != entry_id:
+            if stopped():
+                return False
+            _COND.wait(POLL_SECONDS)
+    return not stopped()
+
+
+def part(project_id: str, entry_id: str) -> None:
+    """The job of ``join`` leaves the line (done, failed or cancelled); the next one runs."""
+    with _COND:
+        line = _LINES.get(project_id, [])
+        if entry_id in line:
+            line.remove(entry_id)
+        if not line:
+            _LINES.pop(project_id, None)
         _COND.notify_all()
 
 

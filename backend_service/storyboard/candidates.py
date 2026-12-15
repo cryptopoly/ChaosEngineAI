@@ -2,28 +2,37 @@
 
 ``POST /api/storyboard/projects/{id}/candidates`` with ``{revision, refId, count, prompt, model}`` asks for ``count``
 pictures (1 to 10) of one reference, made from ``prompt`` (else the reference's own ``prompt``, else its
-description) with ``model`` (else the project's picture model). A character or place is made with the picked style
-picture as a reference picture. ``check`` validates the request against the project and returns the job's shape
-(``CandidateJob``); ``start`` runs it. Each picture made is added to ``Reference.candidates`` with an op that is not
-undoable (like a batch's takes), under ``media/refs/<refId>/``. The generator is WP2's: until it lands, ``start``
-raises ``NotBuilt`` and the route answers 501 with the job it would have run.
+description) with ``model`` (else the film's picture model, ``candidate_make.model_id``). A character or place is
+made with the picked style picture as a reference picture when the model takes one. ``check`` validates the request
+against the project and returns the job's shape (``CandidateJob``); ``start`` runs it in a thread.
+
+The job takes its turn in the project's line with the batches (``batch_turn.join``: one storyboard job of a project at
+a time) and each picture holds the shared heavy slot (one heavy job in the app at a time), tagged with the job id, so
+``cancel`` stops the running picture and the waiting ones. Every picture gets its own seed, new for this reference,
+and is added to ``Reference.candidates`` with a change that is not undoable (like a batch's takes), its file under
+``media/refs/<refId>/``, with the model, the seed, the seconds it took once the slot was held and the reference
+pictures it was made with. ``estimate`` prices a job: this project's candidates made with the same model, else the
+catalogue time at the candidate size.
 """
 
 from __future__ import annotations
 
+import statistics
+import threading
 import time
-from typing import Any, Literal
+from pathlib import Path
+from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend_service.storyboard.models import MAX_CANDIDATES, Id, Line, Project, Prompt, new_id
+from backend_service.storyboard import batch_turn, candidate_make, media
+from backend_service.storyboard.models import MAX_CANDIDATES, Candidate, Id, Line, Project, Prompt, new_id
 
 MAX_A_GO = 10
 DEFAULT_COUNT = 4
 
 
-class NotBuilt(Exception):
-    """The candidate generator is not built yet (WP2)."""
+KEEP_JOBS = 50  # finished jobs kept for the status route
 
 
 class CandidateRequest(BaseModel):
@@ -54,6 +63,13 @@ class CandidateJob(BaseModel):
     error: str | None = None
     createdAt: float = 0.0
     finishedAt: float | None = None
+    # WP2 additions: the model's name, a note when the style went in as words only, the size, the price, the start.
+    modelName: str | None = None
+    note: str | None = None
+    width: int | None = None
+    height: int | None = None
+    estimate: dict[str, Any] | None = None  # {seconds, perPicture, basis: "measured" | "estimated"}
+    startedAt: float | None = None
 
 
 def kind_of(project: Project, ref_id: str) -> Literal["character", "place", "style"] | None:
@@ -91,6 +107,198 @@ def check(project: Project, body: CandidateRequest) -> CandidateJob:
                         references=[] if kind == "style" else style_pictures(project), createdAt=time.time())
 
 
-def start(request: Any, job: CandidateJob) -> CandidateJob:
-    """Run the job in the background and return it (state ``queued``). WP2 builds this."""
-    raise NotBuilt("Making candidate pictures is not built yet.")
+class _Run:
+    def __init__(self, job: CandidateJob, maker: candidate_make.Maker, prompt: str, store: Any) -> None:
+        self.job, self.maker, self.prompt, self.store = job, maker, prompt, store
+        self.cancel_event = threading.Event()
+        self.done = threading.Event()
+
+
+JOBS: dict[str, _Run] = {}
+_LOCK = threading.Lock()
+
+
+def estimate(project: Project, variant: dict[str, Any] | None, count: int, width: int, height: int,
+             model_name: str | None = None) -> dict[str, Any] | None:
+    """The time for ``count`` candidates: the median of this project's candidates made with this model (measured),
+    else the catalogue figure at this size (estimated); None when neither is known."""
+    name = model_name or (variant or {}).get("name")
+    times = [c.seconds for r in project.references.all() for c in r.candidates
+             if c.seconds and name and c.model == name]
+    if times:
+        per, basis = float(statistics.median(times)), "measured"
+    else:
+        from backend_service.helpers.time_estimate import variant_seconds
+
+        found = variant_seconds(variant, "image", width, height)
+        if not found:
+            return None
+        per, basis = float(found), "estimated"
+    return {"seconds": round(per * count, 1), "perPicture": round(per, 1), "basis": basis}
+
+
+def plan(request: Any, project: Project, folder: Path, job: CandidateJob) -> tuple[CandidateJob, dict[str, Any], str]:
+    """The job with its model, size, reference pictures and price filled in, the model's row and the prompt sent.
+    ``ValueError`` when no picture model can run."""
+    from backend_service.helpers.media_input import look_picture_limit
+
+    ref = project.reference(job.refId)
+    assert ref is not None
+    try:
+        variant = candidate_make.variant_for(request, candidate_make.model_id(request, project, job.model))
+    except RuntimeError as exc:
+        raise ValueError(str(exc)) from exc
+    width, height = candidate_make.size(project, job.kind)
+    refs: list[str] = []
+    note = None
+    if job.kind != "style":
+        refs = candidate_make.style_reference(project, folder, min(1, look_picture_limit(variant)))
+        if not refs and style_pictures(project):
+            note = (f"{variant.get('name') or 'This picture model'} takes no reference pictures, so the style went in "
+                    "as words only.")
+    prompt = candidate_make.prompt_for(project, ref, job.kind, job.prompt, bool(refs))
+    job = job.model_copy(update={"model": str(variant["id"]), "modelName": variant.get("name"), "references": refs,
+                                 "note": note, "width": width, "height": height,
+                                 "estimate": estimate(project, variant, job.count, width, height)})
+    return job, variant, prompt
+
+
+def price(request: Any, project: Project, ref_id: str, count: int, model: str | None = None) -> dict[str, Any]:
+    """What a job of ``count`` pictures of ``ref_id`` would use and take, before any words are written: ``{model,
+    modelName, width, height, references, note, estimate}``. ``ValueError`` for an unknown reference or no model."""
+    from backend_service.storyboard.store import default_store
+
+    kind = kind_of(project, ref_id)
+    if kind is None:
+        raise ValueError(f"Unknown reference '{ref_id}'.")
+    job = CandidateJob(id="cj_price", projectId=project.id, refId=ref_id, kind=kind, count=max(1, min(MAX_A_GO, count)),
+                       prompt="", model=model)
+    job, _, _ = plan(request, project, default_store().folder(project.id), job)
+    return job.model_dump(mode="json", include={"model", "modelName", "width", "height", "references", "note",
+                                                "estimate", "count"})
+
+
+def start(request: Any, job: CandidateJob, maker: candidate_make.Maker | None = None) -> CandidateJob:
+    """Queue the job and run it in a thread; returns it (state ``queued``). ``maker`` replaces the real picture
+    maker (tests)."""
+    from backend_service.storyboard.store import default_store
+
+    store = default_store()
+    project = store.load(job.projectId)
+    folder = store.folder(job.projectId)
+    job, variant, prompt = plan(request, project, folder, job)
+    if maker is None:
+        label = f"{project.name}: {_name(project, job)} pictures"
+        maker = candidate_make.real_maker(request, project, job.id, label, variant, folder)
+    run = _Run(job, maker, prompt, store)
+    with _LOCK:
+        finished = [k for k, r in JOBS.items() if r.done.is_set()]
+        for key in finished[:max(0, len(finished) - KEEP_JOBS)]:
+            JOBS.pop(key, None)
+        JOBS[job.id] = run
+    queued = job.model_copy(deep=True)  # as it was queued; the running job changes in its thread
+    threading.Thread(target=_run, args=(run,), name=f"candidates-{job.id}", daemon=True).start()
+    return queued
+
+
+def _name(project: Project, job: CandidateJob) -> str:
+    ref = project.reference(job.refId)
+    return (ref.name.strip() if ref is not None else "") or {"style": "style", "character": "character",
+                                                              "place": "place"}[job.kind]
+
+
+def get(job_id: str, project_id: str | None = None) -> CandidateJob | None:
+    with _LOCK:
+        run = JOBS.get(job_id)
+    if run is None or (project_id is not None and run.job.projectId != project_id):
+        return None
+    return run.job
+
+
+def of_project(project_id: str) -> list[CandidateJob]:
+    """This project's jobs, oldest first (the Style and Cast steps find a running one again after a reload)."""
+    with _LOCK:
+        return [r.job for r in JOBS.values() if r.job.projectId == project_id]
+
+
+def cancel(job_id: str, stop_running: Callable[[str], bool] | None = None) -> CandidateJob | None:
+    """Stop the job: its waiting picture leaves the queue and the running one is asked to stop. The pictures made
+    before stay. None for an unknown job."""
+    with _LOCK:
+        run = JOBS.get(job_id)
+    if run is None:
+        return None
+    if not run.done.is_set():
+        run.cancel_event.set()
+        from backend_service.helpers.job_queue import HEAVY_JOBS
+
+        HEAVY_JOBS.cancel_batch(job_id, stop_running)
+    return run.job
+
+
+def wait(job_id: str, timeout: float = 10.0) -> bool:
+    """Wait for a job to end (tests)."""
+    with _LOCK:
+        run = JOBS.get(job_id)
+    return run is not None and run.done.wait(timeout)
+
+
+def _store_picture(run: _Run, path: str, seed: int, model: str | None, seconds: float) -> str:
+    from backend_service.storyboard.store import StoreError
+
+    job, cid = run.job, new_id("c")
+
+    def change(p: Project, folder: Path) -> None:
+        ref = p.reference(job.refId)
+        if ref is None:
+            raise StoreError("The reference was removed, so its pictures were not kept.")
+        if len(ref.candidates) >= MAX_CANDIDATES:
+            raise StoreError(f"This one already has {MAX_CANDIDATES} pictures. Clear the others first.")
+        src = media.resolve_source(path, {"image"})
+        rel = f"media/refs/{ref.id}/{cid}{src.suffix.lower()}"
+        digest = media.ingest(folder, src, rel)
+        ref.candidates.append(Candidate(id=cid, path=rel, hash=digest, seed=seed, model=model,
+                                        seconds=round(min(seconds, 3600.0), 2), createdAt=time.time(),
+                                        references=list(job.references)))
+        ref.prompt = job.prompt
+
+    run.store.mutate(job.projectId, None, change, "add_candidate", reversible=False)
+    return cid
+
+
+def _run(run: _Run) -> None:
+    from backend_service.progress import GenerationCancelled
+
+    job = run.job
+    try:
+        if not batch_turn.join(job.projectId, job.id, run.cancel_event.is_set):
+            job.state = "cancelled"
+            return
+        job.state, job.startedAt = "running", time.time()
+        ref = run.store.load(job.projectId).reference(job.refId)
+        taken = {c.seed for c in (ref.candidates if ref is not None else []) if c.seed is not None}
+        for seed in candidate_make.seeds(job.count, taken):
+            if run.cancel_event.is_set():
+                job.state = "cancelled"
+                return
+            began = time.monotonic()
+            path, info = run.maker(run.prompt, list(job.references), seed, job.width or 1024, job.height or 1024)
+            took = time.monotonic() - float(info.get("held") or began)
+            used = info.get("seed")
+            job.made.append(_store_picture(run, path, int(used) if isinstance(used, int) else seed,
+                                           info.get("model") or job.modelName, took))
+        job.state = "done"
+    except GenerationCancelled:
+        job.state = "cancelled"
+    except Exception as exc:  # noqa: BLE001 - recorded on the job, the step shows it
+        if run.cancel_event.is_set():
+            job.state = "cancelled"
+        else:
+            detail = getattr(exc, "detail", None)
+            if isinstance(detail, dict):
+                detail = detail.get("message") or detail.get("localized")
+            job.state, job.error = "failed", media.scrub(str(detail or exc) or type(exc).__name__)
+    finally:
+        job.finishedAt = time.time()
+        batch_turn.part(job.projectId, job.id)
+        run.done.set()

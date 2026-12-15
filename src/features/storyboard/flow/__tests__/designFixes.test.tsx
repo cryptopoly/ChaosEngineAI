@@ -135,6 +135,15 @@ describe("the run bar and the rows while a run is live (review M2, M3)", () => {
     expect(other).not.toContain(">Resume</button>");
   });
 
+  it("keeps the full bar on the other step while a run of that step waits behind it, with its Cancel", () => {
+    const running = batch("still", [{ kind: "still", state: "running", shotId: "s1" }], { state: "running" });
+    const waiting = batch("more-clips", [{ kind: "clip", state: "queued", shotId: "s1" }], { id: "b2", state: "queued" });
+    const s = { batch: running, batchProgress: null, busy: false, cancelBatch: vi.fn(), waitingRuns: [waiting], waitingBatches: 1, cancelWaiting: vi.fn() } as unknown as UseStoryboardResult;
+    const html = renderToStaticMarkup(<RunStrip story={s} hold={null} step="clips" onTab={vi.fn()} />);
+    expect(html).toContain("1 more run waiting");
+    expect(html).not.toContain("flow-run-link");
+  });
+
   it("shows the shots a paused run will make as waiting tiles", () => {
     const slots = makingSlots([pausedClips], { id: "s2" }, "clip");
     expect(slots).toEqual([{ key: "b1:clip:1", state: "paused", variation: null }]);

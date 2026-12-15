@@ -214,7 +214,7 @@ export function MoreTile({
 /**
  * The running or paused run: where it is, Pause, Resume and Stop; nothing when no run is live. It shows in full only
  * on its own step (`batchStep`: Pictures while it has pictures to make, else Clips); on the other step it is one line
- * that names it and opens its step (review M2).
+ * that names it and opens its step (review M2), unless a run of this step waits behind it.
  */
 export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardResult; hold: string | null; step?: "pictures" | "clips"; onTab?: (tab: "pictures" | "clips") => void }) {
   const { t } = useTranslation("studio");
@@ -223,7 +223,9 @@ export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardRes
   const live = batch && (isBatchRunning(batch) || (batch.state === "paused" && story.resumeBatch));
   if (!batch || !live) return null;
   const own = batchStep(batch);
-  if (step && own !== step) {
+  // A run of this step waiting behind it keeps the full bar here: its count and its Cancel are on it.
+  const waitingHere = (story.waitingRuns ?? []).some((run) => run && batchStep(run) === step);
+  if (step && own !== step && !waitingHere) {
     const paused = batch.state === "paused";
     const { left } = pausedCounts(batch, null);
     const text = paused ? `${pausedTitle(tf, batch)}: ${t("flow.run.toMake", { defaultValue: "{n} to make", n: left })}` : batchTitle(tf, batch);

@@ -2771,6 +2771,11 @@ def phase_7(cap: Capability) -> PhaseResult:
 
         return check(sys.modules[__name__])
 
+    def _timeline_music():
+        from e2e_phases.timeline_music import check
+
+        return check(sys.modules[__name__])
+
     def _studio_tiers():
         from e2e_phases.studio_tiers import check
 
@@ -2780,6 +2785,7 @@ def phase_7(cap: Capability) -> PhaseResult:
                       ("no orphan workers", _no_orphans), ("runtime idle/loaded", _idle_state),
                       ("strongControlBorders round trip", _border_setting),
                       ("Project lead API (hidden thread, ready check, start refused with no model, bounds, no run from a plain chat)", _keep_going),
+                      ("Studio flow: timeline music", _timeline_music),
                       ("Chat quality tiers (draft <= standard <= final per installed model)", _studio_tiers),
             ("Chat Storyboard tools only for a turn about a film (FU-231, in process)",
              lambda: _rtx4090.studio_staging(sys.modules[__name__])),

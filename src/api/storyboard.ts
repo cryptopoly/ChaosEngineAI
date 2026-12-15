@@ -18,6 +18,7 @@ import type {
   StoryboardBatchWhat,
   VariationCount,
   StoryboardExportPreset,
+  StoryboardFlowStep,
   StoryboardGuide,
   StoryboardListRow,
   StoryboardOpArgs,
@@ -233,6 +234,11 @@ export const storyboardOps = {
  */
 export async function requestStoryboardCandidates(projectId: string, body: StoryboardCandidateRequest): Promise<{ job: StoryboardCandidateJob }> {
   return await request("POST", `${base(projectId)}/candidates`, body);
+}
+
+/** The step or view the owner has open (`flow.step`), so the project reopens there. Not an edit: no new revision. */
+export async function rememberStoryboardStep(projectId: string, step: StoryboardFlowStep): Promise<{ projectId: string; step: StoryboardFlowStep }> {
+  return await request("POST", `${base(projectId)}/flow/step`, { step });
 }
 
 export async function undoStoryboard(projectId: string, revision: number): Promise<StoryboardProjectPayload> {

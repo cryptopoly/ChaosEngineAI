@@ -15,6 +15,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend_service.storyboard import candidates
+from backend_service.storyboard.models import FlowStep
 
 router = APIRouter()
 
@@ -91,6 +92,20 @@ class DescribeRequest(BaseModel):
 
     refId: str = Field(..., max_length=64)
     name: str | None = Field(None, max_length=200)
+
+
+class StepRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    step: FlowStep
+
+
+@router.post("/api/storyboard/projects/{project_id}/flow/step")
+def remember_step(project_id: str, body: StepRequest) -> dict[str, Any]:
+    """The step or view the owner has open, kept so the project reopens on it (``Flow.step``). Not an edit: no new
+    revision, no Undo, never a conflict."""
+    shared = _shared()
+    shared._guard(shared.get_store().remember_step, project_id, body.step)
+    return {"projectId": project_id, "step": body.step}
 
 
 def _writer(request: Request, project_id: str, fn: Any, *args: Any) -> dict[str, Any]:

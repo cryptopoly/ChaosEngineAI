@@ -595,6 +595,23 @@ class ProjectStore:
                 entry[side] = _refs_to_lists(entry[side])
         return entry
 
+    def remember_step(self, project_id: str, step: str) -> None:
+        """Where the owner is in the step flow (``Flow.step``), so the project reopens there (review m17). Written
+        without a new revision or a history entry: it is not part of Undo, and opening a step never makes an edit made
+        at the same time (the lead's, another window's) a conflict."""
+        path = self.folder(project_id) / PROJECT_FILE
+        with self.lock(project_id):
+            if path.is_symlink() or not path.is_file():
+                raise ProjectNotFound(f"Unknown project '{project_id}'.")
+            raw = read_file(path)
+            if json.loads(raw).get("schemaVersion") != SCHEMA_VERSION:
+                return  # an older file is moved to this format by its first edit, never by opening a step
+            project = parse_project(raw)
+            if project.flow.step == step:
+                return
+            project.flow.step = step  # type: ignore[assignment] - the route checked it against FlowStep
+            atomic_write(path, _encode(Project.model_validate(dump(project))))
+
     def undo(self, project_id: str, expected_revision: int) -> Project:
         return self._replay(project_id, expected_revision, undo=True)
 

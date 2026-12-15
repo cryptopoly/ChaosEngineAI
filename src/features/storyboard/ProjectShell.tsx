@@ -6,6 +6,7 @@
  * loading, not-found and error states once for all of them.
  */
 import { useEffect, useRef, useState } from "react";
+import { rememberStoryboardStep } from "../../api/storyboard";
 import type { StoryboardStageId } from "../../types";
 import { useTranslation } from "react-i18next";
 import type { ImageOutputArtifact, VideoOutputArtifact } from "../../types";
@@ -34,7 +35,7 @@ import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
 import type { PlanChatDeps } from "./PlanTab";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
-import { isMusicVideo, setProjectName, shownTab, type ProjectTabId } from "./projectRoute";
+import { isMusicVideo, normalizeProjectTab, setProjectName, shownTab, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
 import { ProjectShellHeader } from "./ProjectShellHeader";
 import { useStoryboard } from "./useStoryboard";
@@ -74,6 +75,8 @@ export interface ShotEditRequest {
 export interface ProjectShellProps {
   projectId: string;
   tab: ProjectTabId;
+  /** `tab` is only the fallback: open the project's own `flow.step` once it loads (review m17). */
+  resume?: boolean;
   backendOnline: boolean;
   deps: ProjectWorkspaceDeps;
   onBack: () => void;
@@ -96,7 +99,7 @@ export function leaveMissingProject(state: ShellState, everLoaded: boolean): boo
   return state === "notFound" && !everLoaded;
 }
 
-export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, onBack, onTab }: ProjectShellProps) {
+export function ProjectShell({ projectId, tab: routeTab, resume = false, backendOnline, deps, onBack, onTab }: ProjectShellProps) {
   const { t } = useTranslation("studio");
   const { names: stageNames } = useStageNames();
   const rawStory = useStoryboard(backendOnline, projectId);
@@ -176,6 +179,25 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   };
 
   const state = shellState({ backendOnline, notFound: story.notFound, loaded: Boolean(project && timeline), error: story.error });
+  // Where the owner is (review m17): kept in the project's `flow.step` on every step and view opened, and read once
+  // when the project opens with no step asked for and none remembered in this window.
+  const stepKept = useRef<string | null | undefined>(undefined);
+  const loadedReady = state === "ready" && Boolean(project);
+  useEffect(() => {
+    if (!loadedReady || !project) return;
+    if (stepKept.current === undefined) {
+      stepKept.current = project.flow?.step ?? null;
+      const kept = normalizeProjectTab(stepKept.current);
+      if (resume && kept && shownTab(project, kept) !== tab) {
+        onTab(kept);
+        return;
+      }
+    }
+    if (tab !== stepKept.current) {
+      stepKept.current = tab;
+      void rememberStoryboardStep(projectId, tab).catch(() => undefined);  // only a convenience: a failure changes nothing
+    }
+  }, [loadedReady, tab]); // the project's own step is read once, on the first load
   const everLoaded = useRef(false);
   if (state === "ready") everLoaded.current = true;
   const leave = leaveMissingProject(state, everLoaded.current);

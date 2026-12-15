@@ -34,6 +34,9 @@ export interface ProjectRoute {
   tab: ProjectTabId;
   /** Last tab per project id. */
   lastTabs: Record<string, ProjectTabId>;
+  /** The tab is only the fallback (no tab asked, none remembered here): the project opens on its own `flow.step`
+   * once it loads (review m17). */
+  resume?: boolean;
 }
 
 export const ROUTE_KEY = "chaos.storyboard.route";
@@ -71,7 +74,7 @@ export function parseRoute(raw: string | null, legacyOpenId: string | null = nul
   }
   const projectId = typeof value.projectId === "string" && value.projectId ? value.projectId : null;
   const tab = normalizeProjectTab(value.tab) ?? ((projectId && lastTabs[projectId]) || "overview");
-  return { projectId, tab, lastTabs };
+  return { projectId, tab, lastTabs, ...(projectId && value.resume === true ? { resume: true } : {}) };
 }
 
 function storage(): Storage | null {
@@ -111,14 +114,15 @@ export function writeRoute(route: ProjectRoute): void {
 
 /** The route after opening `projectId` (null: the list) on `tab`, or on the project's remembered tab. */
 export function routeWith(current: ProjectRoute, projectId: string | null, tab?: ProjectTabId | LegacyProjectTabId): ProjectRoute {
-  if (!projectId) return { ...current, projectId: null };
-  const nextTab = normalizeProjectTab(tab) ?? current.lastTabs[projectId] ?? "overview";
+  if (!projectId) return { projectId: null, tab: current.tab, lastTabs: current.lastTabs };
+  const asked = normalizeProjectTab(tab) ?? current.lastTabs[projectId] ?? null;
+  const nextTab = asked ?? "overview";
   const lastTabs = { ...current.lastTabs };
   delete lastTabs[projectId];
   lastTabs[projectId] = nextTab; // most recent last
   const ids = Object.keys(lastTabs);
   for (const id of ids.slice(0, Math.max(0, ids.length - LAST_TABS_KEEP))) delete lastTabs[id];
-  return { projectId, tab: nextTab, lastTabs };
+  return { projectId, tab: nextTab, lastTabs, ...(asked ? {} : { resume: true }) };
 }
 
 /**

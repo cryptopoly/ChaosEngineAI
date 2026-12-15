@@ -116,6 +116,15 @@ describe("project route storage", () => {
     expect(routeWith(route, null)).toMatchObject({ projectId: null, lastTabs: { p1: "cast", p2: "overview" } });
   });
 
+  it("marks a project opened with no step asked and none remembered, so it opens on its own flow.step (review m17)", () => {
+    const fresh = routeWith(parseRoute(null), "p1");
+    expect(fresh).toMatchObject({ projectId: "p1", tab: "overview", resume: true });
+    expect(parseRoute(JSON.stringify(fresh)).resume).toBe(true);
+    expect(routeWith(fresh, "p1", "clips").resume).toBeUndefined();
+    expect(routeWith(routeWith(fresh, "p1", "clips"), "p1").resume).toBeUndefined(); // remembered here: no resume
+    expect(routeWith(fresh, null).resume).toBeUndefined();
+  });
+
   it("writes and announces navigations; a tab-only request keeps the open project or the list", () => {
     const heard = vi.fn();
     window.addEventListener(ROUTE_EVENT, heard);

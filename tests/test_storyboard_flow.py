@@ -419,3 +419,33 @@ class CandidateRouteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RememberStepTests(Case):
+    """Review m17: the step the owner has open is kept in ``flow.step`` without an edit, so the project reopens there."""
+
+    def test_the_step_is_kept_with_no_new_revision_or_undo(self):
+        project = self.new(shots=1)
+        self.store.remember_step(project.id, "clips")
+        again = self.store.load(project.id)
+        self.assertEqual((again.flow.step, again.revision, again.undoStack), ("clips", project.revision, project.undoStack))
+        # An edit made against the same revision is no conflict.
+        edited = self.op(project, "set_plan", brief="A trailer")
+        self.assertEqual(edited.flow.step, "clips")
+        self.store.remember_step(project.id, "clips")  # the same step again writes nothing
+        self.assertEqual(self.store.load(project.id).revision, edited.revision)
+
+    def test_the_route_takes_a_step_or_a_view_and_refuses_anything_else(self):
+        from fastapi.testclient import TestClient as Client
+
+        from backend_service.app import create_app
+
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_STORYBOARDS_DIR": str(self.store.root)}):
+            client = Client(create_app(api_token="app-token"))
+            project = self.new()
+            url = f"/api/storyboard/projects/{project.id}/flow/step"
+            response = client.post(url, json={"step": "freestyle"}, headers=H)
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(self.store.load(project.id).flow.step, "freestyle")
+            self.assertEqual(client.post(url, json={"step": "plan"}, headers=H).status_code, 422)
+            self.assertEqual(client.post("/api/storyboard/projects/0123456789abcdef/flow/step", json={"step": "shots"}, headers=H).status_code, 404)

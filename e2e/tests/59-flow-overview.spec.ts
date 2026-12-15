@@ -145,3 +145,21 @@ test("New project: music, effects and the writer are offered with the picture an
   expect(project.defaults.soundModel).toBe("none");
   expect(project.defaults.chatModel).toBeNull();
 });
+
+test("a project reopens on the step it was left at, also where this window remembers none (review m17)", async ({ page, request }) => {
+  const project = await seedProject(request, { name: "Flow Reopen Film", shots: 2, prompt: "a fox on a frozen lake" });
+  const read = async () => {
+    const response = await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers });
+    return (await response.json()).project as { flow: { step: string | null }; revision: number };
+  };
+  const revision = (await read()).revision;
+  await openProject(page, project.name, "Clips");
+  // The step is kept with the project, without an edit: the revision stays.
+  await expect.poll(async () => { const body = await read(); return [body.flow.step, body.revision]; }).toEqual(["clips", revision]);
+  // A window that remembers nothing (another computer, cleared storage) opens the project on Clips too.
+  await page.evaluate(() => window.localStorage.removeItem("chaos.storyboard.route"));
+  await goToProjects(page);
+  await page.getByRole("button", { name: `Open ${project.name}`, exact: true }).click();
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^Clips\b/);
+  await expect(page.locator("#project-panel-clips")).toBeVisible();
+});

@@ -120,6 +120,7 @@ export function StoryboardView({ ctx }: { ctx: AppTabContext }) {
         key={route.projectId}
         projectId={route.projectId}
         tab={route.tab}
+        resume={route.resume === true}
         backendOnline={ctx.backendOnline}
         deps={deps}
         onBack={() => go(null)}

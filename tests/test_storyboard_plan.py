@@ -512,7 +512,7 @@ class PlanRouteTests(StoryboardRouteCase):
         self.assertEqual((asked["modelId"], asked["instrumental"], asked["seconds"], asked["source"]), ("m1", True, 18, "storyboard"))
         self.assertEqual(asked["caption"], "A trailer with a big orchestral score")
         self.assertEqual([a["kind"] for a in out["project"]["audio"]], ["music"])
-        sound = next(s for s in out["guide"]["stages"]["stages"] if s["id"] == "sound")
+        sound = next(s for s in out["guide"]["stages"]["stages"] if s["id"] == "timeline")
         self.assertEqual(sound["status"], "done")
 
     def test_rework_unknown_shot(self):

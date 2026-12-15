@@ -5,8 +5,8 @@ character lock (a reference in every shot, a shot that leaves it out, each shot'
 ``guide.cast``); lip-sync coverage (a song made here as a short WAV, a 1.5 s and a 4 s shot, "Give each shot its
 vocal" without a stem: reason codes in the answer, the record stored with the song, the table after a reload);
 quality labels (the film's size and the draft size); export readiness (an empty project stops the export, shots
-without clips stop it with ``no-clips``); the stage rail (stage order, the current stage); and the Plan path's
-score (the Sound stage asks for it, ``GET .../score`` names the music model or the one needed), Fill to the asked
+without clips stop it with ``no-clips``); the step bar (step order, the current step, a step's short status line); and the Plan path's
+score (the Timeline step asks for it, ``GET .../score`` names the music model or the one needed), Fill to the asked
 length (``POST .../plan/fill``, lengthening only, so no chat model runs) and the estimate's ``tooLong``,
 ``fromTakes`` and ``passes.all``.
 
@@ -30,7 +30,7 @@ from typing import Any
 
 PHASE_KEY = 23
 ROOT = Path(__file__).resolve().parents[2]
-STAGES = ["song", "look", "shots", "drafts", "final", "lipsync", "sound", "check", "export"]
+STAGES = ["overview", "song", "style", "cast", "shots", "pictures", "clips", "lipsync", "timeline", "export"]
 
 
 def _in_process_store(base: Path) -> Any:
@@ -217,15 +217,15 @@ def run(cap: Any, suite: Any):
             return "fail", f"draft size {guide['quality']['draftSize']}", {}
         if [i["code"] for i in guide["readiness"]["stops"]] != ["no-shots"]:
             return "fail", f"empty project stops {guide['readiness']['stops']}", {}
-        if [s["id"] for s in guide["stages"]["stages"]] != STAGES or guide["stages"]["current"] != "shots":
+        if [s["id"] for s in guide["stages"]["stages"]] != STAGES or guide["stages"]["current"] != "overview":
             return "fail", f"stages {guide['stages']}", {}
         body = op(body, "add_shot", {"title": "one", "stillPrompt": "sea"})
         guide = body["guide"]
         if [i["code"] for i in guide["readiness"]["stops"]] != ["no-clips"] or guide["readiness"]["ready"]:
             return "fail", f"no clips: {guide['readiness']}", {}
-        drafts = next(s for s in guide["stages"]["stages"] if s["id"] == "drafts")
-        if (guide["stages"]["current"], drafts["action"]) != ("drafts", "make-drafts"):
-            return "fail", f"current {guide['stages']['current']}, drafts {drafts}", {}
+        pictures = next(s for s in guide["stages"]["stages"] if s["id"] == "pictures")
+        if (guide["stages"]["current"], pictures["action"], pictures["short"]) != ("pictures", "make-pictures", {"code": "count", "n": 0, "total": 1}):
+            return "fail", f"current {guide['stages']['current']}, pictures {pictures}", {}
         return "pass", "", {}
 
     def _score_fill_estimate():
@@ -236,9 +236,9 @@ def run(cap: Any, suite: Any):
         brief = "A 1 minute trailer with a big orchestral score. No background music in the clips, only sound effects."
         body = op(body, "set_plan", {"brief": brief, "filmSeconds": 8})
         pid = body["project"]["id"]
-        sound = next(s for s in body["guide"]["stages"]["stages"] if s["id"] == "sound")
+        sound = next(s for s in body["guide"]["stages"]["stages"] if s["id"] == "timeline")
         if (sound["optional"], sound["action"]) != (False, "make-score"):
-            return "fail", f"sound stage {sound}", {}
+            return "fail", f"timeline stage {sound}", {}
         code, info = api("GET", f"/api/storyboard/projects/{pid}/score")
         if code != 200 or not info.get("wanted") or info.get("made") or not (info.get("model") or info.get("needed") or info.get("reason")):
             return "fail", f"score status: HTTP {code} {str(info)[:200]}", {}

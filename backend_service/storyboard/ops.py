@@ -698,6 +698,11 @@ from backend_service.storyboard.variations import VARIATION_OPS  # noqa: E402
 
 OPS.update(VARIATION_OPS)
 
+# The step-flow ops (schema 4: candidates, the flow, clip sizes, Extend, a shot's cast, lengths) live in flow_ops.
+from backend_service.storyboard.flow_ops import FLOW_OPS  # noqa: E402
+
+OPS.update(FLOW_OPS)
+
 
 def parse_args(op: str, args: dict[str, Any]) -> Any:
     if op not in OPS:

@@ -1,12 +1,18 @@
-"""The guided flow (audit changes 1 and 9): the project's stages, each with a status, one sentence and one action.
+"""The step flow (schema 4; the audit's stage rail before it): the project's steps, each with a status, a short status
+line, one sentence and one action.
 
-Stages, in order: song, look, shots, drafts, final, lipsync, sound, check, export (the audit's stage rail). Each is
-``{"id", "applies", "optional", "status", "message", "action"}``: ``status`` is ``not-started``, ``in-progress``,
-``done`` or ``needs-attention``; ``action`` is a code the app maps to its one primary button (None when the stage
-has nothing to press). Song and lip sync apply only with a song attached (a Music video start shows the Song stage
-anyway; that template is the app's). ``current`` is the first stage that applies and is not done, passing over an
-optional stage nobody started. Sound is not optional while the film still needs its score (``score.py``). Built
-from the coverage, quality and readiness blocks, so the rail never disagrees with them.
+Steps, in order: overview, song, style, cast, shots, pictures, clips, lipsync, timeline, export (``STAGE_IDS``). Each
+is ``{"id", "applies", "optional", "status", "message", "action", "short"}``: ``status`` is ``not-started``,
+``in-progress``, ``done`` or ``needs-attention``; ``action`` is a code the app maps to its one primary button (None
+when the step has nothing to press); ``short`` is the step bar's short status line as a code and its numbers
+(``{"code": "count", "n": 3, "total": 8}`` reads "3 of 8"; the app words it). Song and lip sync apply only with a
+song attached (a Music video start shows them anyway; that template is the app's). ``current`` is the first step
+that applies and is not done, passing over an optional step nobody started. Built from the coverage, quality and
+readiness blocks, so the step bar never disagrees with them.
+
+One function per step (``_overview`` ... ``_export``): a work package that changes one step's rule edits only its
+function and its test, and says so (``studio-flow-contract.md``). Old stage ids map to these
+(``LEGACY_STAGE_IDS``): look to style, drafts to pictures, final to clips, sound to timeline, check to export.
 """
 
 from __future__ import annotations
@@ -15,18 +21,30 @@ from typing import Any
 
 from backend_service.storyboard.models import Project
 
-STAGE_IDS = ("song", "look", "shots", "drafts", "final", "lipsync", "sound", "check", "export")
+STAGE_IDS = ("overview", "song", "style", "cast", "shots", "pictures", "clips", "lipsync", "timeline", "export")
 STATUSES = ("not-started", "in-progress", "done", "needs-attention")
+# Stage ids before the step flow, and the step each one is now.
+LEGACY_STAGE_IDS = {"look": "style", "drafts": "pictures", "final": "clips", "sound": "timeline", "check": "export"}
+LENGTH_SLACK = 1.0  # seconds the shots may differ from the film's length and still read as matching it
 
 
-def _stage(stage_id: str, status: str, message: str, action: str | None, applies: bool = True,
+def _stage(stage_id: str, status: str, message: str, action: str | None, short: dict[str, Any], applies: bool = True,
            optional: bool = False) -> dict[str, Any]:
     return {"id": stage_id, "applies": applies, "optional": optional, "status": status, "message": message,
-            "action": action}
+            "action": action, "short": short}
+
+
+def _short(code: str, **numbers: float | int) -> dict[str, Any]:
+    return {"code": code, **{k: (round(v) if isinstance(v, float) else v) for k, v in numbers.items()}}
 
 
 def _n(count: int, one: str, many: str) -> str:
     return f"{count} {one if count == 1 else many}"
+
+
+def _clock(seconds: float) -> str:
+    s = int(round(seconds))
+    return f"{s} s" if s < 60 else f"{s // 60}:{s % 60:02d}"
 
 
 def _batch_state(project: Project) -> str | None:
@@ -39,127 +57,198 @@ def _batch_state(project: Project) -> str | None:
     return live[-1] if live else None
 
 
-def _making(project: Project, qual: dict[str, Any], timeline: Any) -> list[dict[str, Any]]:
-    """The drafts and final stages."""
-    from backend_service.storyboard.batch import needs_final
+def has_picture(shot: Any) -> bool:
+    """The Pictures step counts a shot done when it has a picture, or needs none (it starts from text or from the
+    shot before)."""
+    if shot.startFrom in ("text", "previous-shot"):
+        return True
+    take = shot.active()
+    return take is not None and bool(take.still or take.clip)
 
+
+def _overview(project: Project) -> dict[str, Any]:
+    if project.plan.brief.strip() or project.shots:
+        return _stage("overview", "done", "The film is set up.", None, _short("done"))
+    return _stage("overview", "not-started", "Say what the film is, how long and how big, and which models make it.",
+                  None, _short("todo"))
+
+
+def _song(project: Project) -> dict[str, Any]:
+    if project.song is not None:
+        return _stage("song", "done", "The song is attached.", None, _short("done"))
+    return _stage("song", "not-started", "Add the song this film is cut to.", "attach-song", _short("todo"),
+                  applies=False, optional=True)
+
+
+def _style(project: Project) -> dict[str, Any]:
+    styles = project.references.styles
+    if any(s.has_picture() for s in styles):
+        return _stage("style", "done", "The film's style is picked.", None, _short("picked"), optional=True)
+    if project.flow.styleSkipped:
+        return _stage("style", "done", "No style picture: the shots follow the words.", None, _short("skipped"),
+                      optional=True)
+    if any(s.candidates for s in styles):
+        return _stage("style", "in-progress", "Pick the picture the whole film follows.", "open-style",
+                      _short("pick-one"), optional=True)
+    return _stage("style", "not-started", "Make style pictures and pick the one the whole film follows (optional).",
+                  "open-style", _short("todo"), optional=True)
+
+
+def _cast(project: Project) -> dict[str, Any]:
+    characters = [r for r in project.references.characters if not r.is_empty()]
+    if not characters:
+        if project.flow.castSkipped:
+            return _stage("cast", "done", "This film has no characters.", None, _short("no-cast"), optional=True)
+        return _stage("cast", "not-started", "Add the characters and pick one picture of each (optional).",
+                      "open-cast", _short("todo"), optional=True)
+    picked = sum(1 for r in characters if r.has_picture())
+    if picked == len(characters):
+        return _stage("cast", "done", "Every character has a picture.", None,
+                      _short("picked", n=picked, total=len(characters)), optional=True)
+    left = len(characters) - picked
+    return _stage("cast", "in-progress", f"{_n(left, 'character has', 'characters have')} no picture yet.",
+                  "open-cast", _short("count", n=picked, total=len(characters)), optional=True)
+
+
+def _shots(project: Project) -> dict[str, Any]:
+    song = project.song
+    if not project.shots:
+        return _stage("shots", "not-started", "Cut the song into shots." if song else "Write the shots.",
+                      "cut-plan" if song else "plan-shots", _short("todo"))
+    blank = [s for s in project.shots if s.startFrom == "generate" and not (s.stillPrompt or s.title).strip()]
+    if blank:
+        return _stage("shots", "needs-attention", f"{_n(len(blank), 'shot has', 'shots have')} no prompt.",
+                      "open-shots", _short("blank", n=len(blank)))
+    total = sum(float(s.seconds) for s in project.shots)
+    target = project.plan.filmSeconds
+    if song is None and target and abs(total - target) >= LENGTH_SLACK:
+        return _stage("shots", "in-progress", f"The shots run {_clock(total)} of the film's {_clock(target)}.",
+                      "open-shots", _short("length", seconds=total, target=float(target)))
+    return _stage("shots", "done", "The shots are written.", None,
+                  _short("shots", n=len(project.shots), seconds=total))
+
+
+def _pictures(project: Project, batch: str | None) -> dict[str, Any]:
     shots = project.shots
-    batch = _batch_state(project)
-    with_take = [s for s in shots if s.active() is not None]
-    failed = [s for s in shots if s.status == "failed"]
-    ready = {s.id for s in timeline.shots if s.ready}
     if not shots:
-        drafts = _stage("drafts", "not-started", "Write the shots first.", None)
-    elif batch in ("queued", "running"):
-        drafts = _stage("drafts", "in-progress", "The shots are being made.", "watch-batch")
-    elif batch == "paused":
-        drafts = _stage("drafts", "in-progress", "Making the shots is paused.", "resume-batch")
-    elif failed:
-        drafts = _stage("drafts", "needs-attention", f"{_n(len(failed), 'shot', 'shots')} did not render.", "retry-failed")
-    elif not with_take:
-        drafts = _stage("drafts", "not-started", "Make quick drafts to choose the shots you like.", "make-drafts")
-    elif len(with_take) < len(shots):
-        left = len(shots) - len(with_take)
-        drafts = _stage("drafts", "in-progress", f"{_n(left, 'shot has', 'shots have')} no picture yet.", "make-missing")
-    else:
-        drafts = _stage("drafts", "done", "Every shot has a picture.", None)
+        return _stage("pictures", "not-started", "Write the shots first.", None, _short("todo"))
+    done = [s for s in shots if has_picture(s)]
+    count = _short("count", n=len(done), total=len(shots))
+    if len(done) == len(shots):
+        return _stage("pictures", "done", "Every shot has a picture.", None, count)
+    if batch in ("queued", "running"):
+        return _stage("pictures", "in-progress", "The pictures are being made.", "watch-batch", count)
+    if batch == "paused":
+        return _stage("pictures", "in-progress", "Making the pictures is paused.", "resume-batch", count)
+    failed = [s for s in shots if s.status == "failed" and not has_picture(s)]
+    if failed:
+        return _stage("pictures", "needs-attention", f"{_n(len(failed), 'picture', 'pictures')} did not render.",
+                      "retry-failed", count)
+    left = len(shots) - len(done)
+    return _stage("pictures", "in-progress" if done else "not-started",
+                  f"{_n(left, 'shot has', 'shots have')} no picture yet.", "make-pictures", count)
 
-    target = qual["target"]
-    size = f"{target['width']} x {target['height']}"
-    draft_ids = qual["draftShots"]
-    chosen = [s for s in shots if s.id in draft_ids and needs_final(s)]
-    missing = [s for s in with_take if s.id not in ready]
+
+def _clips(project: Project, qual: dict[str, Any], timeline: Any, batch: str | None) -> dict[str, Any]:
+    shots = project.shots
+    if not shots:
+        return _stage("clips", "not-started", "Write the shots first.", None, _short("todo"))
+    ready = {s.id for s in timeline.shots if s.ready}
+    count = _short("count", n=sum(1 for s in shots if s.id in ready), total=len(shots))
+    if batch in ("queued", "running"):
+        return _stage("clips", "in-progress", "The shots are being made.", "watch-batch", count)
+    if batch == "paused":
+        return _stage("clips", "in-progress", "Making the shots is paused.", "resume-batch", count)
+    failed = [s for s in shots if s.status == "failed" and has_picture(s)]
+    if failed:
+        return _stage("clips", "needs-attention", f"{_n(len(failed), 'clip', 'clips')} did not render.",
+                      "retry-failed", count)
+    missing = [s for s in shots if s.id not in ready]
+    if missing:
+        return _stage("clips", "in-progress" if len(missing) < len(shots) else "not-started",
+                      f"{_n(len(missing), 'shot has', 'shots have')} no clip yet.", "make-clips", count)
     stale = {s.id for s in shots if s.status == "stale"} | set(qual["staleShots"])
-    if not with_take:
-        final = _stage("final", "not-started", f"Make the shots at {size}.", "make-final")
-    elif chosen:
-        final = _stage("final", "in-progress", f"Make {_n(len(chosen), 'chosen shot', 'chosen shots')} at {size}.",
-                       "make-final")
-    elif draft_ids:
-        final = _stage("final", "not-started", f"Choose the shots to make at {size} "
-                       f"({_n(len(draft_ids), 'draft', 'drafts')}).", "choose-final")
-    elif missing:
-        final = _stage("final", "in-progress", f"{_n(len(missing), 'shot has', 'shots have')} no clip yet.", "make-clips")
-    elif stale:
-        final = _stage("final", "needs-attention", _n(len(stale), "shot changed since it was made.",
-                                                      "shots changed since they were made."), "remake-stale")
-    elif len(with_take) < len(shots):
-        final = _stage("final", "in-progress", "Some shots have no picture yet.", "make-missing")
-    else:
-        final = _stage("final", "done", f"Every shot is made at {size}.", None)
-    return [drafts, final]
+    if stale:
+        return _stage("clips", "needs-attention", _n(len(stale), "shot changed since it was made.",
+                                                     "shots changed since they were made."), "remake-stale", count)
+    return _stage("clips", "done", "Every shot has a clip.", None, count)
 
 
 def _lipsync(project: Project, cov: dict[str, Any] | None) -> dict[str, Any]:
     if project.song is None or cov is None:
-        return _stage("lipsync", "not-started", "Attach a song to lip-sync its singing.", None, applies=False,
-                      optional=True)
+        return _stage("lipsync", "not-started", "Attach a song to lip-sync its singing.", None, _short("todo"),
+                      applies=False, optional=True)
     counts = cov["counts"]
     if not counts["sings"] and cov["source"] is None:
         return _stage("lipsync", "not-started", "Lip-sync the singing (optional): give each shot its vocal.",
-                      "assign-vocals", optional=True)
+                      "assign-vocals", _short("todo"), optional=True)
     gaps = [r for r in cov["shots"] if r["state"] == "skipped" and r["fix"]]
+    short = _short("count", n=counts["synced"], total=counts["total"])
     summary = f"{counts['synced']} of {counts['total']} shots are lip-synced."
     if counts["waiting"]:
         return _stage("lipsync", "in-progress", f"{summary} {_n(counts['waiting'], 'clip', 'clips')} to make.",
-                      "make-lipsync", optional=True)
+                      "make-lipsync", short, optional=True)
     if gaps:
         return _stage("lipsync", "needs-attention", f"{summary} {_n(len(gaps), 'shot', 'shots')} can be fixed.",
-                      "open-coverage", optional=True)
-    return _stage("lipsync", "done", summary, None, optional=True)
+                      "open-coverage", short, optional=True)
+    return _stage("lipsync", "done", summary, None, short, optional=True)
+
+
+def _timeline(project: Project, ready: dict[str, Any], clips_done: bool) -> dict[str, Any]:
+    """Done once the music is in, or the film has none (no music model, or the brief says so); the clips' own sound
+    being loud under the music is worth a look."""
+    from backend_service.keep_going.project_state import says_no_music
+    from backend_service.storyboard.score import has_score, score_seconds, wants_score
+
+    loud = next((i for i in ready["worthFixing"] if i["code"] == "clip-sound-audible"), None)
+    if project.song is not None:
+        stage = _stage("timeline", "done", "The film plays the song.", None, _short("song-in"))
+    elif has_score(project):
+        stage = _stage("timeline", "done", "The music is in.", None, _short("music-in"))
+    elif project.defaults.musicModel == "none":
+        stage = _stage("timeline", "done", "This film has no music.", None, _short("no-music"))
+    elif wants_score(project):
+        # The film's score is part of a finished film unless the brief says it has none (score.py): never skipped.
+        return _stage("timeline", "needs-attention" if clips_done else "not-started",
+                      f"The film needs its score: about {score_seconds(project)} s of music under every shot.",
+                      "make-score", _short("no-music-yet"))
+    elif says_no_music(project.plan.brief):
+        stage = _stage("timeline", "done", "This film has no music.", None, _short("no-music"))
+    elif project.audio:
+        stage = _stage("timeline", "done", "The sound is in place.", None, _short("done"), optional=True)
+    else:
+        return _stage("timeline", "not-started", "Add music, voice or effects (optional).", "open-mixer",
+                      _short("todo"), optional=True)
+    if loud is not None:
+        return {**stage, "status": "needs-attention", "message": loud["message"], "action": "open-mixer"}
+    return stage
+
+
+def _export(ready: dict[str, Any], clips_done: bool, exported: bool) -> dict[str, Any]:
+    stops, worth = ready["stops"], ready["worthFixing"]
+    if stops:
+        # Something that stops the export: say so. After an export it is a new stop.
+        return _stage("export", "needs-attention" if clips_done or exported else "not-started",
+                      f"{_n(len(stops), 'point stops', 'points stop')} the export.", "open-check",
+                      _short("stops", n=len(stops)))
+    if exported:
+        return _stage("export", "done", "The film is exported.", "export", _short("exported"))
+    if worth:
+        return _stage("export", "not-started",
+                      f"{_n(len(worth), 'point is', 'points are')} worth a look before you export.", "open-check",
+                      _short("todo"))
+    return _stage("export", "not-started", "Nothing stops the export. Export the film.", "export", _short("todo"))
 
 
 def stages(project: Project, timeline: Any, cov: dict[str, Any] | None, qual: dict[str, Any],
            ready: dict[str, Any], exported: bool = False) -> dict[str, Any]:
-    """``{"current": stage id or None, "stages": [...]}`` in ``STAGE_IDS`` order."""
-    song = project.song
-    out = [
-        _stage("song", "done", "The song is attached.", None) if song is not None
-        else _stage("song", "not-started", "Add the song this film is cut to.", "attach-song", applies=False,
-                    optional=True),
-        _stage("look", "done", "The cast and look are set.", None, optional=True) if project.references.filled()
-        else _stage("look", "not-started", "Add the characters, places and look of the film (optional).",
-                    "open-cast", optional=True),
-    ]
-    if not project.shots:
-        out.append(_stage("shots", "not-started", "Cut the song into shots." if song else "Write the shots.",
-                          "cut-plan" if song else "plan-shots"))
-    else:
-        blank = [s for s in project.shots if s.startFrom == "generate" and not (s.stillPrompt or s.title).strip()]
-        out.append(_stage("shots", "needs-attention", f"{_n(len(blank), 'shot has', 'shots have')} no prompt.",
-                          "open-storyboard") if blank else _stage("shots", "done", "The shots are written.", None))
-    out += _making(project, qual, timeline)
-    out.append(_lipsync(project, cov))
-    loud = next((i for i in ready["worthFixing"] if i["code"] == "clip-sound-audible"), None)
-    from backend_service.storyboard.score import has_score, score_seconds, wants_score
-
-    if wants_score(project) and not has_score(project):
-        # The film's score is part of a finished film unless the brief says it has none (score.py): never skipped.
-        final_status = next(s for s in out if s["id"] == "final")["status"]
-        out.append(_stage("sound", "needs-attention" if final_status == "done" else "not-started",
-                          f"The film needs its score: about {score_seconds(project)} s of music under every shot.",
-                          "make-score"))
-    elif loud is not None:
-        out.append(_stage("sound", "needs-attention", loud["message"], "open-mixer", optional=True))
-    elif project.audio:
-        out.append(_stage("sound", "done", "The sound is in place.", None, optional=True))
-    else:
-        out.append(_stage("sound", "not-started", "Add voice, music or effects (optional).", "open-mixer",
-                          optional=True))
-    final_done = next(s for s in out if s["id"] == "final")["status"] == "done"
-    stops, worth = ready["stops"], ready["worthFixing"]
-    if stops:
-        # Something that stops the export is not "worth a look": say so. After an export it is a new stop.
-        out.append(_stage("check", "needs-attention" if final_done or exported else "not-started",
-                          f"{_n(len(stops), 'point stops', 'points stop')} the export.", "open-check"))
-    elif worth:
-        out.append(_stage("check", "done" if exported else "needs-attention" if final_done else "not-started",
-                          f"{_n(len(worth), 'point is', 'points are')} worth a look before you export.", "open-check"))
-    else:
-        out.append(_stage("check", "done" if final_done or exported else "not-started", "Nothing stops the export.",
-                          "open-check"))
-    out.append(_stage("export", "done" if exported else "not-started",
-                      "The film is exported." if exported else "Export the film.", "export"))
+    """``{"current": step id or None, "stages": [...]}`` in ``STAGE_IDS`` order."""
+    batch = _batch_state(project)
+    clips = _clips(project, qual, timeline, batch)
+    clips_done = clips["status"] == "done"
+    out = [_overview(project), _song(project), _style(project), _cast(project), _shots(project),
+           _pictures(project, batch), clips, _lipsync(project, cov), _timeline(project, ready, clips_done),
+           _export(ready, clips_done, exported)]
     current = next((s["id"] for s in out if s["applies"] and s["status"] != "done"
                     and not (s["optional"] and s["status"] == "not-started")), None)
     return {"current": current, "stages": out}

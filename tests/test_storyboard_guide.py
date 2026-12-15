@@ -251,14 +251,14 @@ class ReadinessAndStageTests(StoreCase):
     def guide(self, project):
         return guide.build(project, compute_timeline(project), self.folder(project))
 
-    def test_an_empty_project_stops_the_export_and_starts_at_shots(self):
+    def test_an_empty_project_stops_the_export_and_starts_at_overview(self):
         g = self.guide(self.new())
         self.assertEqual([i["code"] for i in g["readiness"]["stops"]], ["no-shots"])
         self.assertFalse(g["readiness"]["ready"])
         self.assertEqual([s["id"] for s in g["stages"]["stages"]], list(STAGE_IDS))
-        self.assertEqual(g["stages"]["current"], "shots")
-        song = g["stages"]["stages"][0]
-        self.assertEqual((song["applies"], song["action"]), (False, "attach-song"))
+        self.assertEqual(g["stages"]["current"], "overview")
+        song = g["stages"]["stages"][1]
+        self.assertEqual((song["id"], song["applies"], song["action"]), ("song", False, "attach-song"))
 
     def test_missing_clips_failed_shots_and_drafts_are_worth_fixing(self):
         project = self.new(shots=3)
@@ -271,9 +271,12 @@ class ReadinessAndStageTests(StoreCase):
         self.assertEqual(worth["missing-clips"]["action"], "make-clips")
         self.assertEqual(g["readiness"]["forInfo"][0]["code"], "format")
         stages = {s["id"]: s for s in g["stages"]["stages"]}
-        self.assertEqual((stages["drafts"]["status"], stages["drafts"]["action"]), ("in-progress", "make-missing"))
-        self.assertEqual(g["stages"]["current"], "drafts")
-        self.assertEqual(stages["check"]["status"], "not-started")  # not before the shots are made
+        # The imported clip is shot a's picture too; b and c have neither.
+        self.assertEqual((stages["pictures"]["status"], stages["pictures"]["action"]), ("in-progress", "make-pictures"))
+        self.assertEqual(stages["pictures"]["short"], {"code": "count", "n": 1, "total": 3})
+        self.assertEqual((stages["clips"]["status"], stages["clips"]["action"]), ("in-progress", "make-clips"))
+        self.assertEqual(g["stages"]["current"], "pictures")
+        self.assertEqual(stages["export"]["status"], "not-started")  # not before the shots are made
 
     def test_song_length_clip_sound_and_lip_sync_gaps(self):
         project = self.new(shots=2)
@@ -298,19 +301,19 @@ class ReadinessAndStageTests(StoreCase):
         stages = {s["id"]: s for s in g["stages"]["stages"]}
         self.assertEqual(stages["song"]["status"], "done")
         self.assertEqual((stages["lipsync"]["status"], stages["lipsync"]["action"]), ("needs-attention", "open-coverage"))
-        self.assertEqual((stages["sound"]["status"], stages["sound"]["action"]), ("needs-attention", "open-mixer"))
-        self.assertEqual(stages["check"]["status"], "needs-attention")
+        self.assertEqual((stages["timeline"]["status"], stages["timeline"]["action"]), ("needs-attention", "open-mixer"))
+        self.assertEqual(stages["export"]["status"], "not-started")  # worth a look, nothing stops it
 
-    def test_an_empty_character_does_not_set_the_look(self):
+    def test_an_empty_character_is_not_cast(self):
         project = self.op(self.new(), "add_reference", kind="character")
-        look = next(s for s in self.guide(project)["stages"]["stages"] if s["id"] == "look")
-        self.assertEqual(look["status"], "not-started")
+        cast = next(s for s in self.guide(project)["stages"]["stages"] if s["id"] == "cast")
+        self.assertEqual((cast["status"], cast["short"]), ("not-started", {"code": "todo"}))
         from backend_service.storyboard.automatic import has_cast
 
         self.assertFalse(has_cast(project))
         project = self.op(project, "edit_reference", refId=project.references.characters[0].id, name="Elara")
-        look = next(s for s in self.guide(project)["stages"]["stages"] if s["id"] == "look")
-        self.assertEqual(look["status"], "done")
+        cast = next(s for s in self.guide(project)["stages"]["stages"] if s["id"] == "cast")
+        self.assertEqual((cast["status"], cast["short"]), ("in-progress", {"code": "count", "n": 0, "total": 1}))
         self.assertTrue(has_cast(project))
 
     def test_a_clean_film_is_ready_and_export_is_next(self):
@@ -335,18 +338,20 @@ class ReadinessAndStageTests(StoreCase):
         project = self.op(self.new(shots=1), "set_plan", brief=brief, filmSeconds=60)
         project = self.op(project, "import_take", shotId=project.shots[0].id, clip=str(fake_mp4(self.src / "a.mp4")))
         g = self.guide(project)
-        sound = next(s for s in g["stages"]["stages"] if s["id"] == "sound")
+        sound = next(s for s in g["stages"]["stages"] if s["id"] == "timeline")
         self.assertEqual((sound["optional"], sound["status"], sound["action"]), (False, "needs-attention", "make-score"))
         self.assertIn(f"about {score.score_seconds(project)} s", sound["message"])
-        self.assertEqual(g["stages"]["current"], "sound")
+        self.assertEqual(g["stages"]["current"], "shots")  # one 4 s shot of a 60 s film: the length comes first
+        project = self.op(project, "set_plan", clearFilmSeconds=True)
+        self.assertEqual(self.guide(project)["stages"]["current"], "timeline")
         self.assertEqual(score.score_caption(brief), "A fantasy score that lasts the full minute with a tense buildup")
         silent = self.op(project, "set_plan", brief="A silent film. No music.")
-        sound = next(s for s in self.guide(silent)["stages"]["stages"] if s["id"] == "sound")
-        self.assertEqual((sound["optional"], sound["action"]), (True, "open-mixer"))
+        sound = next(s for s in self.guide(silent)["stages"]["stages"] if s["id"] == "timeline")
+        self.assertEqual((sound["status"], sound["short"]), ("done", {"code": "no-music"}))
         scored = self.op(self.op(silent, "set_plan", brief=brief), "add_audio", kind="music",
                          path=str(fake_wav(self.src / "score.wav")))
-        sound = next(s for s in self.guide(scored)["stages"]["stages"] if s["id"] == "sound")
-        self.assertEqual(sound["status"], "done")
+        sound = next(s for s in self.guide(scored)["stages"]["stages"] if s["id"] == "timeline")
+        self.assertEqual((sound["status"], sound["short"]), ("done", {"code": "music-in"}))
 
 
 class GuideRouteTests(unittest.TestCase):
@@ -366,7 +371,7 @@ class GuideRouteTests(unittest.TestCase):
         pid = body["project"]["id"]
         response = self.client.get(f"/api/storyboard/projects/{pid}/guide", headers=H)
         self.assertEqual(response.status_code, 200, response.text)
-        self.assertEqual(response.json()["guide"]["stages"]["current"], "shots")
+        self.assertEqual(response.json()["guide"]["stages"]["current"], "overview")
         self.assertEqual(response.json()["revision"], body["project"]["revision"])
 
 

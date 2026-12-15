@@ -313,8 +313,8 @@ class HostileInputTests(StoreCase):
         with mock.patch.object(store_module, "SCHEMA_VERSION", 2), mock.patch.dict(store_module.MIGRATIONS, {1: rename_duration}):
             migrated = migrate(dict(old))
             self.assertEqual((migrated["schemaVersion"], migrated["shots"][0]["seconds"]), (2, 3))
-        with mock.patch.object(store_module, "SCHEMA_VERSION", 4), self.assertRaises(StoreError):
-            migrate({"schemaVersion": 3})  # no step from 3 yet
+        with mock.patch.object(store_module, "SCHEMA_VERSION", SCHEMA_VERSION + 1), self.assertRaises(StoreError):
+            migrate({"schemaVersion": SCHEMA_VERSION})  # no step from the newest format yet
 
 
 class MediaTests(StoreCase):

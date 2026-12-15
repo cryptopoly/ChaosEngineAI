@@ -8,7 +8,7 @@ from pathlib import Path
 from backend_service.storyboard import bundle
 from backend_service.storyboard.deps import fingerprint
 from backend_service.storyboard.generators import reference_paths
-from backend_service.storyboard.models import Project
+from backend_service.storyboard.models import SCHEMA_VERSION, Project
 from backend_service.storyboard.ops import OpError
 from backend_service.storyboard.store import migrate, parse_project
 from tests.storyboard_fixtures import StoreCase, png
@@ -32,7 +32,7 @@ class CastPictureTests(StoreCase):
         digest = "a" * 64
         migrated = migrate(_v2_project("media/refs/r_1.png", digest))
         ref = migrated["references"]["characters"][0]
-        self.assertEqual(migrated["schemaVersion"], 3)
+        self.assertEqual(migrated["schemaVersion"], SCHEMA_VERSION)
         self.assertEqual(ref["images"], [{"path": "media/refs/r_1.png", "hash": digest}])
         self.assertNotIn("image", ref)
         empty = parse_project(json.dumps(_v2_project()).encode())

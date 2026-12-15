@@ -32,6 +32,7 @@ from backend_service.storyboard.store import (
     atomic_write,
     parse_project,
     refs_to_single,
+    to_format_3,
 )
 
 MAX_FILES = 5000
@@ -80,10 +81,14 @@ def portable(project: Project) -> dict[str, Any]:
 
 
 def bundle_json(project: Project) -> dict[str, Any]:
-    """``project.json`` for a bundle. Written in format 2 (one picture per reference) whenever no reference has
-    more than one picture, so an older app can still import it; format 3 only when a list needs it."""
+    """``project.json`` for a bundle, in the oldest format that holds it, so an older app can still import it: format
+    2 (one picture per reference) when no reference has more than one picture and nothing of the step flow was used,
+    format 3 when only a list needs it, format 4 when the step flow's fields do (``to_format_3``)."""
     data = portable(project)
-    return refs_to_single(data) or data
+    older = to_format_3(data)
+    if older is None:
+        return data
+    return refs_to_single(older) or older
 
 
 def export_bundle(store: ProjectStore, project_id: str) -> Path:

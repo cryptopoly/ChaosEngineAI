@@ -14,7 +14,7 @@ from typing import Annotated, Any, Literal, Union
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 MAX_SHOTS = 500
 MAX_PROPOSED_SHOTS = 34  # planner.PLAN_MAX_SHOTS and the few extra a reply may carry
 MAX_AUDIO = 500
@@ -22,6 +22,7 @@ MAX_TAKES = 50
 MAX_CAPTIONS = 2000
 MAX_REF_IMAGES = 4  # pictures per character or place (front, side, detail...)
 MAX_PALETTE = 8  # colours kept per style reference (S15)
+MAX_CANDIDATES = 40  # candidate pictures kept per style or character (schema 4: up to 10 a go, kept until cleared)
 MAX_PLAN_CHAT = 60  # direction chat messages kept with the project (S8)
 MAX_SONG_SECONDS = 1200.0  # a song a project can be cut to (S-M1): 20 minutes
 MAX_BEATS = 8000  # 20 minutes at 400 beats a minute
@@ -111,6 +112,11 @@ class Defaults(_Model):
     finalImageModel: Line | None = None  # stills for the final pass on kept shots; None picks the best-quality one
     videoModel: Line | None = None
     voice: Line | None = None
+    # Schema 4 (the step flow): the models of the other kinds, set on Overview. None is Automatic; "none" on music or
+    # sound means the film has none (the Timeline step reads that as done).
+    musicModel: Line | None = None
+    soundModel: Line | None = None
+    chatModel: Line | None = None  # the writer: the chat model the steps ask when the owner presses "Write for me"
     exportPreset: Literal["16:9", "9:16", "1:1", "4:5", "3:4"] = "16:9"  # the aspect ratio (called "shape" before D-64)
     # A preset ("480p" to "2160p"), another short side ("576p" for 1024x576) or "custom": always the label of
     # width x height (formats.resolution_label), so it never contradicts the real size (FU-213).
@@ -129,10 +135,25 @@ class RefImage(_Model):
     hash: Sha256 | None = None
 
 
+class Candidate(_Model):
+    """One picture made for a style or character (schema 4, Style and Cast steps), kept until it is cleared. Its file
+    lives under ``media/refs/<refId>/``. Picking one (``pick_candidate``) puts it first in ``Reference.images``."""
+
+    id: Id
+    path: RelPath
+    hash: Sha256 | None = None
+    seed: int | None = Field(None, ge=0, le=2**32 - 1)
+    model: Line | None = None
+    seconds: float | None = Field(None, ge=0, le=3600)  # how long it took to make (measured times, estimate.py)
+    createdAt: float = 0.0
+
+
 class Reference(_Model):
     """A character, place or style: a name, a few words and up to four pictures (format 3; format 2 held one
     ``image``). A style also keeps the main colours read from its pictures (``palette``, S15). A character with
-    ``inEveryShot`` is in every shot unless a shot leaves it out (``Shot.castOut``, B1309; ``cast.py``)."""
+    ``inEveryShot`` is in every shot unless a shot leaves it out (``Shot.castOut``, B1309; ``cast.py``).
+    Schema 4: ``prompt`` holds the words the candidates were made from, ``candidates`` the pictures made, and
+    ``picked`` the candidate in use, which is also ``images[0]``."""
 
     id: Id
     name: Line = ""
@@ -140,6 +161,25 @@ class Reference(_Model):
     images: list[RefImage] = Field(default_factory=list, max_length=MAX_REF_IMAGES)
     palette: list[HexColour] = Field(default_factory=list, max_length=MAX_PALETTE)
     inEveryShot: bool = False  # characters only (the ops refuse it on a place or style)
+    prompt: Prompt = ""
+    candidates: list[Candidate] = Field(default_factory=list, max_length=MAX_CANDIDATES)
+    picked: Id | None = None
+
+    @model_validator(mode="after")
+    def _picked_is_a_candidate(self) -> "Reference":
+        ids = [c.id for c in self.candidates]
+        if len(ids) != len(set(ids)):
+            raise ValueError("duplicate candidate id")
+        if self.picked is not None and self.picked not in ids:
+            raise ValueError("picked names a candidate this reference does not have")
+        return self
+
+    def candidate(self, candidate_id: str | None) -> Candidate | None:
+        return next((c for c in self.candidates if c.id == candidate_id), None) if candidate_id else None
+
+    def has_picture(self) -> bool:
+        """A picture is in use (a picked candidate, or a picture added by hand): the Style and Cast steps count it."""
+        return bool(self.images)
 
     def is_empty(self) -> bool:
         """No name, no words and no picture: a card that was added and never filled in. It is not part of the cast
@@ -278,7 +318,9 @@ class Shot(_Model):
     transition: Transition = Field(default_factory=Transition)  # how this shot comes in from the previous one
     nativeSoundDb: float = Field(0.0, ge=-60, le=12)
     redo: bool = False  # marked for the next batch
-    kept: bool = False  # chosen for the final pass (S6)
+    kept: bool = False  # chosen for the final pass (S6); read for old projects, the Clips step uses clipSize
+    # Schema 4: the size the shot's clip is made at. "draft": the clip model's quick size; "full": the film's size.
+    clipSize: Literal["draft", "full"] = "draft"
     # A picture shown for ``seconds`` in the film (the Editor's "Add files"): ready with a still and no clip, and the
     # export holds the still on screen for that long instead of leaving the shot out.
     holdStill: bool = False
@@ -513,6 +555,20 @@ class Board(_Model):
     pos: dict[Id, BoardPos] = Field(default_factory=dict, max_length=2 * MAX_SHOTS)
 
 
+# The steps of a project (schema 4), and the views outside them; ``Flow.step`` holds one, so a project reopens on it.
+FLOW_STEPS = ("overview", "style", "cast", "shots", "pictures", "clips", "timeline", "export")
+FlowStep = Literal["overview", "style", "cast", "shots", "pictures", "clips", "timeline", "export", "freestyle", "editor"]
+
+
+class Flow(_Model):
+    """Where the owner is in the step flow (schema 4): the step or view last open, and the steps they chose to skip.
+    Not part of Undo (``set_flow``)."""
+
+    step: FlowStep | None = None
+    styleSkipped: bool = False
+    castSkipped: bool = False
+
+
 class Project(_Model):
     schemaVersion: int = SCHEMA_VERSION
     revision: int = Field(1, ge=1)
@@ -527,6 +583,7 @@ class Project(_Model):
     proposal: Proposal | None = None  # the lead's shot list before it is used; not undoable
     song: Song | None = None  # the song a music video is cut to (S-M1)
     board: Board = Field(default_factory=Board)  # freestyle board card positions (S-M2)
+    flow: Flow = Field(default_factory=Flow)  # the step flow (schema 4); not undoable
     # The Editor (D0224): a project made from "Edit my own files" opens on the Editor tab. A variant is a copy of
     # another project (``variantOf``, that project's id) under a name of its own ("Fast cut"), sharing its media files.
     editor: bool = False

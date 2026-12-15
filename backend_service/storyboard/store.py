@@ -42,7 +42,27 @@ MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {
     1: lambda data: {**data, "captions": data.get("captions", [])},
     # 2 -> 3: a reference holds a list of pictures; its one ``image`` / ``hash`` becomes a list of one.
     2: lambda data: _refs_to_lists(data),
+    # 3 -> 4: the step flow. Candidates, ``picked``, ``prompt``, the new model defaults and ``flow`` start empty (their
+    # defaults); each shot's ``clipSize`` is read from what it already is (``_clip_sizes``).
+    3: lambda data: _clip_sizes(data),
 }
+
+
+def _clip_sizes(data: dict[str, Any]) -> dict[str, Any]:
+    """A shot chosen for the final pass (``kept``) or whose clip in use is a full take is "full"; the rest "draft"."""
+    shots = data.get("shots")
+    if not isinstance(shots, list):
+        return data
+    out = []
+    for shot in shots:
+        if isinstance(shot, dict) and "clipSize" not in shot:
+            takes = shot.get("takes") if isinstance(shot.get("takes"), list) else []
+            active = next((t for t in takes if isinstance(t, dict) and t.get("id") == shot.get("activeTake")), None)
+            full = bool(shot.get("kept")) or (active is not None and bool(active.get("clip"))
+                                             and active.get("renderPass", "final") == "final")
+            shot = {**shot, "clipSize": "full" if full else "draft"}
+        out.append(shot)
+    return {**data, "shots": out}
 
 
 def _ref_to_list(ref: Any) -> Any:
@@ -59,6 +79,34 @@ def _refs_to_lists(data: dict[str, Any]) -> dict[str, Any]:
         return data
     fixed = {key: [_ref_to_list(r) for r in value] if isinstance(value, list) else value for key, value in refs.items()}
     return {**data, "references": fixed}
+
+
+def to_format_3(data: dict[str, Any]) -> dict[str, Any] | None:
+    """The format 3 form of a dumped format 4 project, or None when it holds something format 3 cannot: a candidate,
+    a candidate's words or pick, a music, sound or writer model, a step or a skip in ``flow``, or a clip size other
+    than the one the 3 to 4 migration would read back (``_clip_sizes``). So a bundle stays readable by an older app
+    whenever nothing of the step flow was used."""
+    defaults = data.get("defaults") or {}
+    if any(defaults.get(k) is not None for k in ("musicModel", "soundModel", "chatModel")):
+        return None
+    if data.get("flow") not in (None, {"step": None, "styleSkipped": False, "castSkipped": False}):
+        return None
+    refs = data.get("references") or {}
+    for group in refs.values():
+        for ref in group or []:
+            if ref.get("prompt") or ref.get("candidates") or ref.get("picked"):
+                return None
+    shots = data.get("shots") or []
+    derived = _clip_sizes({"shots": [{k: v for k, v in shot.items() if k != "clipSize"} for shot in shots]})["shots"]
+    if any(shot.get("clipSize", "draft") != again["clipSize"] for shot, again in zip(shots, derived)):
+        return None
+    out = {k: v for k, v in data.items() if k != "flow"}
+    out["defaults"] = {k: v for k, v in defaults.items() if k not in ("musicModel", "soundModel", "chatModel")}
+    out["references"] = {key: [{k: v for k, v in ref.items() if k not in ("prompt", "candidates", "picked")}
+                               for ref in group or []] for key, group in refs.items()}
+    out["shots"] = [{k: v for k, v in shot.items() if k != "clipSize"} for shot in shots]
+    out["schemaVersion"] = 3
+    return out
 
 
 def refs_to_single(data: dict[str, Any]) -> dict[str, Any] | None:
@@ -309,7 +357,7 @@ def _apply_side(data: dict[str, Any], side: dict[str, Any], other: dict[str, Any
     other = other or {}
     for key in _TOP_KEYS:
         if key in side:
-            data[key] = side[key]
+            data[key] = _keep_candidates(data.get(key), side[key], other.get(key)) if key == "references" else side[key]
     for key in _LIST_KEYS:
         if key not in side:
             continue
@@ -335,6 +383,36 @@ def _apply_side(data: dict[str, Any], side: dict[str, Any], other: dict[str, Any
         if key == "shots":
             for index, shot in enumerate(data[key]):
                 shot["order"] = index
+
+
+def _keep_candidates(current: Any, target: Any, other: Any) -> Any:
+    """``references`` restored by an Undo or Redo keeps the candidates made since (a candidate batch is not undoable),
+    as a shot keeps its takes. Only a candidate this entry itself takes away in this direction (on ``other``, not on
+    ``target``: a Redo of ``discard_candidates``) stays away."""
+    if not isinstance(current, dict) or not isinstance(target, dict):
+        return target
+
+    def by_id(refs: Any) -> dict[str, dict[str, Any]]:
+        out: dict[str, dict[str, Any]] = {}
+        for group in (refs or {}).values() if isinstance(refs, dict) else ():
+            for ref in group if isinstance(group, list) else ():
+                if isinstance(ref, dict) and isinstance(ref.get("id"), str):
+                    out[ref["id"]] = ref
+        return out
+
+    now, before = by_id(current), by_id(other)
+    merged = json.loads(json.dumps(target))
+    for group in merged.values():
+        for ref in group if isinstance(group, list) else ():
+            if not isinstance(ref, dict) or ref.get("id") not in now:
+                continue
+            have = {c.get("id") for c in ref.get("candidates") or [] if isinstance(c, dict)}
+            gone = {c.get("id") for c in (before.get(ref["id"]) or {}).get("candidates") or [] if isinstance(c, dict)} - have
+            extra = [c for c in now[ref["id"]].get("candidates") or []
+                     if isinstance(c, dict) and c.get("id") not in have and c.get("id") not in gone]
+            if extra:
+                ref["candidates"] = list(ref.get("candidates") or []) + extra
+    return merged
 
 
 class ProjectStore:

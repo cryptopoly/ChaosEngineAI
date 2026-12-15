@@ -223,11 +223,12 @@ test("new project from the Vertical social template at 1080p 9:16", async ({ pag
   await expect(title(page, "Night Market Reel")).toBeVisible();
   await expect(settingsButton(page)).toHaveAttribute("title", "9:16 · 1080p · 30 fps");
   await expect(page.getByText(/^3 shots · 0 with a clip · 0 still only · 0 stale/)).toBeVisible();
-  // The next step for a template project is one obvious button: its shots are written, so the pictures are next. The
-  // run home has no model, so the button is held and says why.
+  // Its shots are written, but the flow runs in order: Style is the current step until it is picked or skipped
+  // (journey review M1). On the Pictures step the run home has no model, so its button is held and says why.
   await expect(stage(page, "Shots")).toHaveAccessibleName(/^Shots 3 shots, \d+ s$/);
   await expect(stage(page, "Shots")).toHaveClass(/stage-rail__step--done/);
-  await expect(stage(page, "Pictures")).toHaveAttribute("aria-current", "step");
+  await expect(stage(page, "Style")).toHaveAttribute("aria-current", "step");
+  await expect(stage(page, "Pictures")).not.toHaveAttribute("aria-current", "step");
   await expect(stage(page, "Pictures")).toHaveAccessibleName("Pictures 0 of 3");
   // The step line describes the step in view: Overview here, the pictures on their own step.
   await expect(rail(page)).toContainText("Step 1 of 8");
@@ -614,9 +615,11 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await openProjectTab(page, "Overview");
   await expect(page.getByText(/^2 shots · 0 with a clip · 1 still only/)).toBeVisible();
   // Until the lead starts, Overview's one bright button is "Start the lead": the stage line has no button there.
-  // "Work by hand instead" goes to Pictures.
+  // "Work by hand instead" goes to the first step not done: Style (journey review M7). The walk goes on to Pictures.
   await expect(rail(page).locator(".stage-rail__button")).toHaveCount(0);
   await page.locator(".lead-panel").getByRole("button", { name: "Work by hand instead" }).click();
+  await expect(page.locator("#project-panel-style")).toBeVisible();
+  await openProjectTab(page, "Pictures");
   await expect(page.locator("#project-panel-pictures")).toBeVisible();
   await expect(rail(page).getByRole("tab", { selected: true })).toHaveAccessibleName(/^Pictures /);
 

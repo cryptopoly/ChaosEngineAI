@@ -78,6 +78,9 @@ test("Do the rest picks the first picture of the style and the cast, marks them 
   expect(saved.references.styles[0].picked).toBe(saved.references.styles[0].candidates[0].id);
   expect(saved.references.characters[0].picked).toBe(saved.references.characters[0].candidates[0].id);
   await expect(page.getByTestId("lead-status")).toBeVisible({ timeout: 15_000 });
+  // The page has the project as the run left it (both picks) before the owner acts, so a click is not refused as
+  // changed elsewhere.
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Cast\b.*1 picked/ })).toBeVisible();
 
   await openProjectTab(page, "Style");
   const style = page.locator("[data-flow-step=style]");

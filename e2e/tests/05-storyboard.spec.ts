@@ -638,6 +638,6 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await openProjectTab(page, "Cast");
   // The still is the character's picture in use, shown first on its card.
   await expect(page.locator("[data-flow-step=cast] [data-in-use]")).toHaveCount(1);
-  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast 1 1 picked");
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast 1 picked");
   await expect(stage(page, "Cast")).toHaveClass(/stage-rail__step--done/);
 });

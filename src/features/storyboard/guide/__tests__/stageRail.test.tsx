@@ -117,16 +117,26 @@ describe("step bar for a film without a song", () => {
 });
 
 describe("the Style and Cast steps", () => {
-  it("come after Overview; Cast carries the cast count; the Board and the Editor come last, set apart", () => {
+  it("come after Overview; Cast's name carries no count (its short line has it, review m18); the Board and the Editor come last, set apart", () => {
     const rail = railStages(guideWith("shots").stages);
     const items = navItems(rail);
     const html = renderToStaticMarkup(<StageRail items={items} selected={null} onSelect={vi.fn()} castCount={3} />);
-    expect(html).toMatch(/id="project-nav-stage-cast".*?stage-rail__name">Cast <span class="project-shell__count">3<\/span>/);
-    expect(html.match(/project-shell__count/g)).toHaveLength(1);
+    expect(html).toMatch(/id="project-nav-stage-cast".*?stage-rail__name">Cast<\/span>/);
+    expect(html.match(/project-shell__count/g)).toBeNull();
     expect([...html.matchAll(/id="project-nav-([\w-]+)"/g)].map((m) => m[1])).toEqual([
       "stage-overview", "stage-style", "stage-cast", "stage-shots", "stage-pictures", "stage-clips", "stage-timeline", "stage-export", "freestyle", "editor",
     ]);
     expect(html.match(/stage-rail__step--first-view/g)).toHaveLength(1);
+  });
+
+  it("says To do on Export, not N to fix, until the clips are made (review m18)", () => {
+    const look = (status: StoryboardStageStatus) => {
+      const guide = guideWith("shots", { export: { status, short: { code: "stops", n: 1 } } });
+      const html = renderToStaticMarkup(<StageRail items={navItems(railStages(guide.stages))} selected={null} onSelect={vi.fn()} />);
+      return html.match(/id="project-nav-stage-export".*?stage-rail__look">([^<]*)</)?.[1];
+    };
+    expect(look("not-started")).toBe("To do");
+    expect(look("needs-attention")).toBe("1 to fix");
   });
 
   it("reads each step's short status line from the backend", () => {

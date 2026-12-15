@@ -6,11 +6,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { LeadReady, LeadSnapshot } from "../../../api/storyboardLead";
-import type { ChatMessage, KeepGoingRun, StudioPlan } from "../../../types";
+import type { ChatMessage, KeepGoingRun, StoryboardProject, StudioPlan } from "../../../types";
 import { leadPause } from "../lead/leadPause";
 import { pauseShort } from "../lead/leadPauseText";
 import { leadStatus, minutesLeft } from "../lead/leadStatus";
 import { LeadStatusLine } from "../lead/LeadStatusLine";
+import { readDismissed, writeDismissed, writerPicksByStep } from "../lead/runNotes";
 import { leadIsBusy } from "../lead/useLead";
 import { cardStatus } from "../useStoryboardProjects";
 
@@ -238,5 +239,60 @@ describe("the word on a project's card", () => {
     expect(cardStatus({ lead: "paused" })).toBe("paused");
     expect(cardStatus({ exported: true })).toBe("exported");
     expect(cardStatus({})).toBe("byHand");
+  });
+});
+
+describe("a stopped run's notes in its card", () => {
+  const project = {
+    flow: { writerPicks: ["c1", "k1", "k2", "t1", "t2", "m1"] },
+    references: {
+      styles: [{ candidates: [{ id: "c1" }, { id: "c2" }] }],
+      characters: [{ candidates: [{ id: "k1" }] }, { candidates: [{ id: "k2" }] }],
+      places: [],
+    },
+    shots: [{ takes: [{ id: "t1", clip: null }, { id: "t2", clip: "media/a/t2/clip.mp4" }] }],
+    audio: [{ id: "m1" }, { id: "m2" }],
+  } as unknown as StoryboardProject;
+  const names = { style: "Style", cast: "Cast", shots: "Shots", pictures: "Pictures", clips: "Clips", timeline: "Timeline" };
+
+  it("counts the Writer's picks per step, in the steps' order", () => {
+    expect(writerPicksByStep(project)).toEqual([
+      { step: "style", n: 1 }, { step: "cast", n: 2 }, { step: "pictures", n: 1 }, { step: "clips", n: 1 }, { step: "timeline", n: 1 },
+    ]);
+    expect(writerPicksByStep({ ...project, flow: { writerPicks: [] } } as unknown as StoryboardProject)).toEqual([]);
+  });
+
+  it("lists them with a link to each step, and the run's own notes, once the run has stopped", () => {
+    const onStep = vi.fn();
+    const finished = snapshot({ run: run({ state: "stopped", stopCode: "complete_rest", turnRunning: false }) });
+    const html = renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(finished, true)} run={finished.run} busy={false} pause={null} facts={{ size: "720p" }}
+        onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()}
+        picks={writerPicksByStep(project)} stepNames={names} onStep={onStep}
+        notes={[{ code: "cast-words", shots: 3 }, { code: "tries", shot: 2, tries: 3 }, { code: "failed", shots: [4] }, { code: "no-music" }]} />,
+    );
+    expect(html).toContain('<button type="button" class="lead-link">2 Writer&#x27;s picks on Cast</button>');
+    expect(html).toContain(">1 Writer&#x27;s pick on Style<");
+    expect(html).toContain("3 pictures were made without the cast picture: the pictures model cannot use one.");
+    expect(html).toContain("Shot 2 took 3 tries.");
+    expect(html).toContain("Shot 4 failed and still needs a look.");
+    expect(html).toContain("Get a music model and its pack in Music.");
+    // While the run works there is nothing to read yet.
+    const working = snapshot({ run: run() });
+    expect(renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(working, true)} run={working.run} busy={false} pause={null} facts={{ size: "720p" }}
+        onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()}
+        picks={writerPicksByStep(project)} stepNames={names} onStep={onStep} />,
+    )).not.toContain("run-notes");
+  });
+
+  it("remembers a put-away card per project, for that run", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } });
+    expect(readDismissed("p1")).toBeNull();
+    writeDismissed("p1", "kg-1@5");
+    expect(readDismissed("p1")).toBe("kg-1@5");
+    expect(readDismissed("p2")).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

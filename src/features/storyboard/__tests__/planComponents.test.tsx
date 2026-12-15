@@ -24,11 +24,8 @@ vi.mock("../variations", async () => {
 });
 
 import { StyleUseField } from "../StyleUseField";
-import { LeadHoldProvider } from "../lead/LeadHold";
 import { PlanModelBar } from "../PlanModelBar";
-import { PlanProposal } from "../PlanProposal";
 import { PlanShotRow } from "../PlanShotRow";
-import { PlanTab } from "../PlanTab";
 import type { UseStoryboardResult } from "../useStoryboard";
 
 const noop = () => undefined;
@@ -60,14 +57,6 @@ function story(p: StoryboardProject): UseStoryboardResult {
     startBatch: async () => true, cancelBatch: async () => undefined,
   } as unknown as UseStoryboardResult;
 }
-
-const proposal = {
-  model: "Qwen3.8-27B", seconds: 41.2, sawPictures: false, note: "A slow morning ritual.",
-  shots: [
-    { title: "Steam", stillPrompt: "A teapot on a counter", motionPrompt: "steam rises", seconds: 6 },
-    { title: "Pour", stillPrompt: "Tea poured into a cup", motionPrompt: "", seconds: 8 },
-  ],
-};
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -102,44 +91,6 @@ describe("Plan tab parts (S8)", () => {
     expect(html).toContain("reads your pictures");
   });
 
-  it("shows a proposal with its length against the aim and one Use button on an empty project", () => {
-    const html = renderToStaticMarkup(
-      <PlanProposal proposal={proposal} project={project()} target={15} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} />,
-    );
-    expect(html).toContain("2 shots · 14 s");
-    expect(html).toContain("About 15 s, as asked");
-    expect(html).toContain("Use these 2 shots");
-    expect(html).not.toContain("Replace the shots");
-    expect(html).toContain("Proposed by Qwen3.8-27B in 41 s");
-    expect(html).toContain("A slow morning ritual.");
-  });
-
-  it("offers Add after and Replace on a project with shots, and holds Replace while a shot is locked", () => {
-    const html = renderToStaticMarkup(
-      <PlanProposal proposal={proposal} project={project({ shots: [shot("a"), shot("b", { locked: true })] })} target={60} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} />,
-    );
-    expect(html).toContain("Add after the 2 shots");
-    expect(html).toMatch(/disabled=""[^>]*>Replace the shots/);
-    expect(html).toContain("1 shot is locked, so Replace is off.");
-    expect(html).toContain("Shorter than the 60 s asked");
-  });
-
-  it("offers Fill to the asked length when the shots are short, and says the memory cap", () => {
-    const short = { ...proposal, shotCap: 4, capReason: "memory" as const };
-    const html = renderToStaticMarkup(
-      <PlanProposal proposal={short} project={project()} target={60} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} onFill={noop} />,
-    );
-    expect(html).toContain("Fill to 60 s");
-    expect(html).toContain("Shots are up to 4 s: a longer clip does not fit this computer&#x27;s memory at the film&#x27;s size.");
-    // Within 10 % of the length, or no Fill handler (the lead's card): no button.
-    expect(renderToStaticMarkup(
-      <PlanProposal proposal={proposal} project={project()} target={15} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} onFill={noop} />,
-    )).not.toContain("Fill to");
-    expect(renderToStaticMarkup(
-      <PlanProposal proposal={short} project={project()} target={60} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} />,
-    )).not.toContain("Fill to");
-  });
-
   it("edits a shot in place and says how the style went in", () => {
     const p = project();
     const s = shot("a", {
@@ -155,33 +106,6 @@ describe("Plan tab parts (S8)", () => {
     expect(html).toContain('aria-expanded="false"');
   });
 
-  it("shows the shot list kept with the project, so the one waiting on Overview is here too", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
-    const p = project({ plan: { brief: "A tea shop advert", filmSeconds: 14 }, proposal });
-    const html = renderToStaticMarkup(<PlanTab story={story(p)} project={p} imageGallery={[]} chat={{}} onTab={noop} />);
-    expect(html).toContain("Proposed by Qwen3.8-27B in 41 s");
-    expect(html).toContain("A teapot on a counter");
-    expect(html).toContain("Use these 2 shots");
-    const none = project({ plan: { brief: "A tea shop advert", filmSeconds: 14 } });
-    expect(renderToStaticMarkup(<PlanTab story={story(none)} project={none} imageGallery={[]} chat={{}} onTab={noop} />)).not.toContain("Proposed by");
-  });
-
-  it("renders the whole tab while the status loads", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
-    const p = project({ plan: { brief: "A tea shop advert", filmSeconds: 60 }, shots: [shot("a", { title: "Steam" })] });
-    const html = renderToStaticMarkup(
-      <PlanTab story={story(p)} project={p} imageGallery={[]} chat={{}} onTab={noop} />,
-    );
-    expect(html).toContain("Checking the chat model");
-    expect(html).toContain("A tea shop advert");
-    expect(html).toMatch(/aria-pressed="true"[^>]*>1 min</);
-    expect(html).toContain("Propose new shots");
-    // D0230: one conversation per film. The Direction chat is gone, and so is the lead card (design review B2).
-    expect(html).not.toContain("plan-chat__line");
-    expect(html).not.toContain(">Direction<");
-    expect(html).not.toContain("lead-card");
-    expect(html).toContain("Make them on Pictures");
-  });
 });
 
 describe("Shots page: each shot shown with its take (shot variations)", () => {
@@ -217,23 +141,6 @@ describe("Shots page: each shot shown with its take (shot variations)", () => {
     expect(html).not.toContain("data-variations-of");
   });
 
-  it("offers Variations for every shot once a shot has a take, off with the reason while the lead holds the project", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
-    const fresh = project({ shots: [shot("a"), shot("b")] });
-    expect(renderToStaticMarkup(<PlanTab story={story(fresh)} project={fresh} imageGallery={[]} chat={{}} onTab={noop} />)).not.toContain("Variations for every shot");
-    const made = project({ shots: [shot("a", { takes: [take("t1", null)], activeTake: "t1" }), shot("b")] });
-    const html = renderToStaticMarkup(<PlanTab story={story(made)} project={made} imageGallery={[]} chat={{}} onTab={noop} />);
-    expect(html).toMatch(/<button type="button" class="secondary-button">Variations for every shot…<\/button>/);
-    // Every row has its picture column: the take in use for the first, an empty frame for the second.
-    expect(html.match(/[" ]plan-shot__picture[ "]/g)).toHaveLength(2);
-    expect(html).toContain("--plan-shot-ratio:16 / 9");
-    const held = renderToStaticMarkup(
-      <LeadHoldProvider value="The lead is working.">
-        <PlanTab story={story(made)} project={made} imageGallery={[]} chat={{}} onTab={noop} />
-      </LeadHoldProvider>,
-    );
-    expect(held).toMatch(/disabled="" title="The lead is working\.">Variations for every shot…/);
-  });
 });
 
 describe("style and brand kit (S15)", () => {

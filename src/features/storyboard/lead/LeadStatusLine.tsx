@@ -1,14 +1,18 @@
 /**
  * The run's status card (D0230, design review M6): under the step line on every project tab while "Do the rest" (or
- * an older lead run) works or has stopped. Written by the app from the run and the job queue; one button.
+ * an older lead run) works or has stopped. Written by the app from the run and the job queue; one button. Once the run
+ * has stopped or finished it lists its notes: the Writer's picks per step, each a link to its step, and what the run
+ * noticed.
  */
 import { useTranslation } from "react-i18next";
+import type { LeadNote, RestStepId } from "../../../api/storyboardLead";
 import type { KeepGoingRun } from "../../../types";
 import { formatTimeLeft } from "../../chat/keepGoing";
 import { CloseIcon } from "../../../components/icons/ActionIcons";
 import type { LeadPause } from "./leadPause";
 import { pauseShort, sizeName, type PauseFacts } from "./leadPauseText";
 import { minutesLeft, type LeadStatus } from "./leadStatus";
+import type { RunPicks } from "./runNotes";
 import "./lead.css";
 
 type T = ReturnType<typeof useTranslation>["t"];
@@ -65,13 +69,42 @@ export interface LeadStatusLineProps {
   onGet: () => void;
   /** Hides a stopped run's card until the run changes. */
   onDismiss?: () => void;
+  /** A stopped or finished run's notes: the Writer's picks per step and what the run noticed. */
+  picks?: readonly RunPicks[];
+  notes?: readonly LeadNote[];
+  stepNames?: Record<RestStepId, string>;
+  onStep?: (step: RestStepId) => void;
+}
+
+/** One of the run's own notes, in the owner's words. */
+export function noteText(t: T, note: LeadNote): string {
+  switch (note.code) {
+    case "no-music":
+      return t("lead.notes.noMusicGet", { defaultValue: "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music." });
+    case "cast-words":
+      return t("lead.notes.castWords", {
+        defaultValue: "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
+        n: Number(note.shots ?? 0),
+      });
+    case "tries":
+      return t("lead.notes.tries", { defaultValue: "Shot {shot} took {tries} tries.", shot: note.shot, tries: note.tries });
+    default:
+      return t("lead.notes.failed", {
+        defaultValue: "{n, plural, one {Shot {list} failed} other {Shots {list} failed}} and still {n, plural, one {needs} other {need}} a look.",
+        n: Array.isArray(note.shots) ? note.shots.length : 1,
+        list: Array.isArray(note.shots) ? note.shots.join(", ") : String(note.shots ?? ""),
+      });
+  }
 }
 
 /**
  * The run's own small card under the step line (design review M6): the step line and its Back and Next stay on every
  * step, and this says what "Do the rest" (or an older lead run) is doing, with one button that solves a pause.
  */
-export function LeadStatusLine({ status, run, pause, facts, busy, onStop, onCarryOn, onExport, onUseSize, onReload, onGet, onDismiss }: LeadStatusLineProps) {
+export function LeadStatusLine({
+  status, run, pause, facts, busy, onStop, onCarryOn, onExport, onUseSize, onReload, onGet, onDismiss,
+  picks = [], notes = [], stepNames, onStep,
+}: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
   const stoppable = status.active || status.state === "thinking" || status.state === "rendering";
@@ -130,6 +163,23 @@ export function LeadStatusLine({ status, run, pause, facts, busy, onStop, onCarr
           </button>
         ) : null}
       </span>
+      {stopped && (picks.length > 0 || notes.length > 0) ? (
+        <ul className="lead-status__notes" aria-label={t("lead.notes.title", { defaultValue: "Notes" })} data-testid="run-notes">
+          {picks.map((pick) => {
+            const step = stepNames?.[pick.step] ?? pick.step;
+            const text = t("lead.notes.picks", {
+              defaultValue: "{n, plural, one {# Writer's pick} other {# Writer's picks}} on {step}",
+              n: pick.n, step,
+            });
+            return (
+              <li key={pick.step}>
+                {onStep ? <button type="button" className="lead-link" onClick={() => onStep(pick.step)}>{text}</button> : text}
+              </li>
+            );
+          })}
+          {notes.map((note, index) => <li key={`note-${index}`}>{noteText(t, note)}</li>)}
+        </ul>
+      ) : null}
     </div>
   );
 }

@@ -2169,18 +2169,6 @@
       "templateNote": "Copia um filme finalizado de quatro planos (16:9, 480p, 24 fps) com suas imagens e clipes. Altere o que quiser depois de aberto."
     },
     "plan": {
-      "brief": {
-        "count": "{n} de 4000 caracteres",
-        "label": "Briefing",
-        "placeholder": "Um anúncio de um minuto para uma pequena casa de chás: manhãs tranquilas, chá em folhas soltas servido devagar, clientes que se sentem em casa. Termine na placa da loja.",
-        "subtitle": "Diga para que serve o filme e como ele deve se sentir. O modelo propõe os planos; você os edita antes de qualquer renderização.",
-        "title": "A ideia"
-      },
-      "count": {
-        "label": "Planos",
-        "value": "{n} planos",
-        "autoRange": "De {low} a {high}, o modelo escolhe"
-      },
       "field": {
         "motion": "Movimento",
         "motionOf": "Prompt de movimento do plano {n}",
@@ -2194,8 +2182,6 @@
         "titleOf": "Título do plano {n}"
       },
       "length": {
-        "any": "Qualquer",
-        "label": "Duração",
         "minutes": "{n} min",
         "minutesSeconds": "{m} min {s} s",
         "seconds": "{n} s",
@@ -2216,42 +2202,11 @@
         "vision": "· lê suas imagens",
         "leadHas": "O líder está com o modelo de chat. Ele fica livre de novo quando o líder terminar."
       },
-      "motion": "Movimento",
-      "pictures": {
-        "add": "Adicionar imagem",
-        "edit": "Editar o estilo em Elenco",
-        "hint": "Capturas de tela ou fotos do visual que você quer. Solte-as aqui; nada é buscado na web.",
-        "label": "Imagens de estilo",
-        "pickerTitle": "Adicionar uma imagem de estilo"
-      },
       "proposal": {
-        "again": "Tentar de novo",
-        "append": "Adicionar depois {n, plural, one {do # plano} other {dos # planos}}",
-        "confirmBody": "{n, plural, one {# plano tem imagens ou clipes.} other {# planos têm imagens ou clipes.}} Eles saem do Quadro; Desfazer os traz de volta com suas versões.",
         "confirmTitle": "Substituir os planos?",
-        "discard": "Descartar",
-        "eyebrow": "Proposto por {model} em {n} s",
-        "lengthLong": "Mais longo que os {target} s pedidos",
-        "lengthOk": "Cerca de {target} s, como pedido",
-        "lengthShort": "Mais curto que os {target} s pedidos",
         "lockedHint": "Destrave os planos travados para substituí-los.",
         "lockedNote": "{n, plural, one {# plano está travado, então Substituir está desligado.} other {# planos estão travados, então Substituir está desligado.}}",
-        "replace": "Substituir os planos",
-        "title": "{n, plural, one {# plano} other {# planos}} · {total} s",
-        "use": "Usar {n, plural, one {este plano} other {estes # planos}}",
-        "capMemory": "Os planos têm até {cap} s: um clipe mais longo não cabe na memória deste computador no tamanho do filme.",
-        "cannotFill": "{max} planos de até {cap} s é o máximo que uma proposta comporta aqui. Adicione mais planos na etapa Planos.",
-        "fill": "Completar até {target} s",
-        "fillTitle": "Alonga os planos até o máximo que o tamanho do filme permite e depois pede mais planos ao modelo."
-      },
-      "propose": {
-        "again": "Propor novos planos",
-        "button": "Propor planos",
-        "needBrief": "Escreva algumas palavras primeiro.",
-        "needModel": "Carregue um modelo de chat primeiro.",
-        "safe": "Nada muda até você escolher usar os planos.",
-        "wait": "{model} está escrevendo. Um modelo grande pode levar um ou dois minutos.",
-        "working": "Escrevendo planos… {n} s"
+        "replace": "Substituir os planos"
       },
       "rework": {
         "applied": "Usado. Desfazer restaura o prompt antigo.",
@@ -2268,12 +2223,6 @@
       },
       "seconds": "{n} s",
       "send": "Enviar",
-      "shots": {
-        "empty": "Ainda não há planos. Escreva um briefing e sugira planos, ou adicione-os um a um na etapa Planos.",
-        "title": "Planos",
-        "toBoard": "Criá-los em Imagens",
-        "variationsAll": "Variações para cada plano…"
-      },
       "tab": "Plano",
       "suggest": {
         "label": "Sugestão:",
@@ -2290,14 +2239,8 @@
       }
     },
     "style": {
-      "defaultName": "Visual",
-      "modePictures": "O estilo entra como imagens: {model} aceita {n, plural, one {# imagem de referência} other {# imagens de referência}}.",
-      "modeWords": "O estilo entra em cada prompt como palavras: {model} não aceita imagens de referência.",
-      "modeWordsChosen": "O estilo entra em cada prompt como palavras, como definido no Elenco.",
       "paletteLabel": "Cores lidas das imagens",
-      "pictureAlt": "{name}, imagem {n}",
       "removeColour": "Remover a cor {colour}",
-      "thisModel": "este modelo de imagem",
       "use": {
         "auto": "Automático",
         "autoBody": "Como imagens de referência quando o modelo de imagem as aceita; caso contrário, como palavras no prompt.",
@@ -3587,7 +3530,6 @@
   "viewer": {
     "open": "Abrir em tamanho grande",
     "openShot": "Abrir o plano {n} em tamanho grande",
-    "openPicture": "Abrir a imagem {n} em tamanho grande",
     "previous": "Anterior",
     "next": "Próximo",
     "place": "{n} de {count}",
@@ -3668,6 +3610,14 @@
       "waiting": "O líder está esperando seu OK na Visão geral.",
       "working": "O líder está trabalhando.",
       "note": "Enquanto o líder trabalha, criar, exportar e carregar um modelo de chat ficam desativados. Você ainda pode editar texto, ordem e elenco."
+    },
+    "notes": {
+      "title": "Notas",
+      "castWords": "{n, plural, one {# imagem foi feita} other {# imagens foram feitas}} sem a imagem do elenco: o modelo de imagens não pode usar uma.",
+      "tries": "O plano {shot} levou {tries} tentativas.",
+      "failed": "{n, plural, one {O plano {list} falhou e ainda precisa de uma olhada.} other {Os planos {list} falharam e ainda precisam de uma olhada.}}",
+      "picks": "{n, plural, one {# escolha do roteirista} other {# escolhas do roteirista}} em {step}",
+      "noMusicGet": "O filme não tem música: nada neste computador consegue fazê-la ainda. Obtenha um modelo de música e o pacote dele em Música."
     }
   },
   "format": {

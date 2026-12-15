@@ -2169,18 +2169,6 @@
       "templateNote": "复制一部完成的四镜头影片（16:9、480p、24 fps），包含静帧和片段。打开后可随意修改。"
     },
     "plan": {
-      "brief": {
-        "count": "{n} / 4000 个字符",
-        "label": "简报",
-        "placeholder": "一支一分钟的小茶馆广告：宁静的清晨，慢慢冲泡的散叶茶，常客都感到宾至如归。最后以店铺招牌收尾。",
-        "subtitle": "说明影片的用途和应有的感觉。模型会提出镜头方案；你可以在渲染前编辑。",
-        "title": "构思"
-      },
-      "count": {
-        "label": "镜头数",
-        "value": "{n} 个镜头",
-        "autoRange": "{low} 到 {high} 个，由模型决定"
-      },
       "field": {
         "motion": "运动",
         "motionOf": "镜头 {n} 的运动提示词",
@@ -2194,8 +2182,6 @@
         "titleOf": "镜头 {n} 的标题"
       },
       "length": {
-        "any": "任意",
-        "label": "时长",
         "minutes": "{n} 分钟",
         "minutesSeconds": "{m} 分 {s} 秒",
         "seconds": "{n} s",
@@ -2216,42 +2202,11 @@
         "vision": "· 可读取你的图片",
         "leadHas": "负责人正在使用对话模型。负责人完成后，它会再次空出。"
       },
-      "motion": "运动",
-      "pictures": {
-        "add": "添加图片",
-        "edit": "在角色表中编辑风格",
-        "hint": "你想要的外观的截图或照片。拖放到此处即可；不会从网上获取任何内容。",
-        "label": "风格图片",
-        "pickerTitle": "添加风格图片"
-      },
       "proposal": {
-        "again": "重试",
-        "append": "添加到 {n, plural, other {# 个镜头}}之后",
-        "confirmBody": "{n, plural, other {# 个镜头有图片或片段。}}它们将离开画板；撤销可将它们连同版本一起恢复。",
         "confirmTitle": "替换这些镜头？",
-        "discard": "放弃",
-        "eyebrow": "由 {model} 在 {n} s 内提出",
-        "lengthLong": "比要求的 {target} s 更长",
-        "lengthOk": "约 {target} s，符合要求",
-        "lengthShort": "比要求的 {target} s 更短",
         "lockedHint": "解锁已锁定的镜头后才能替换。",
         "lockedNote": "{n, plural, other {# 个镜头已锁定，因此“替换”已关闭。}}",
-        "replace": "替换镜头",
-        "title": "{n, plural, other {# 个镜头}} · {total} s",
-        "use": "使用这 {n} 个镜头",
-        "capMemory": "镜头最长 {cap} 秒：更长的片段在影片尺寸下放不进这台电脑的内存。",
-        "cannotFill": "这里一次提案最多包含 {max} 个镜头，每个最长 {cap} 秒。请在“镜头”步骤中添加更多镜头。",
-        "fill": "补足到 {target} 秒",
-        "fillTitle": "先把镜头加长到该影片尺寸允许的上限，再请模型补充镜头。"
-      },
-      "propose": {
-        "again": "提议新镜头",
-        "button": "提议镜头",
-        "needBrief": "请先写几句话。",
-        "needModel": "请先加载对话模型。",
-        "safe": "在你选择使用这些镜头之前，不会改变任何内容。",
-        "wait": "{model} 正在编写。大型模型可能需要一两分钟。",
-        "working": "正在编写镜头… {n} s"
+        "replace": "替换镜头"
       },
       "rework": {
         "applied": "已使用。撤销可恢复旧提示词。",
@@ -2268,12 +2223,6 @@
       },
       "seconds": "{n} s",
       "send": "发送",
-      "shots": {
-        "empty": "还没有镜头。写一段简介并建议镜头，或在“镜头”步骤中逐个添加。",
-        "title": "镜头",
-        "toBoard": "在“画面”中制作",
-        "variationsAll": "为每个镜头制作变体…"
-      },
       "tab": "规划",
       "suggest": {
         "label": "建议：",
@@ -2290,14 +2239,8 @@
       }
     },
     "style": {
-      "defaultName": "外观",
-      "modePictures": "风格以图片形式加入：{model} 接受 {n, plural, other {# 张参考图}}。",
-      "modeWords": "风格以文字形式加入每条提示词：{model} 不接受参考图。",
-      "modeWordsChosen": "风格以文字形式加入每条提示词，即在角色表中所设置的方式。",
       "paletteLabel": "从图片读取的颜色",
-      "pictureAlt": "{name}，图片 {n}",
       "removeColour": "删除颜色 {colour}",
-      "thisModel": "此静帧模型",
       "use": {
         "auto": "自动",
         "autoBody": "模型接受时作为参考图，否则作为提示词中的文字。",
@@ -3587,7 +3530,6 @@
   "viewer": {
     "open": "放大查看",
     "openShot": "放大查看镜头 {n}",
-    "openPicture": "放大查看图片 {n}",
     "previous": "上一个",
     "next": "下一个",
     "place": "第 {n} 个，共 {count} 个",
@@ -3668,6 +3610,14 @@
       "waiting": "负责人正在概览中等你同意。",
       "working": "负责人正在工作。",
       "note": "负责人工作期间，不能制作、导出和加载对话模型。你仍可编辑文字、顺序和角色。"
+    },
+    "notes": {
+      "title": "备注",
+      "castWords": "{n, plural, other {# 张图片}}是在没有角色图片的情况下制作的：图像模型无法使用角色图片。",
+      "tries": "镜头 {shot} 尝试了 {tries} 次。",
+      "failed": "{n, plural, other {镜头 {list} 失败}}，仍需查看。",
+      "picks": "{step}：{n, plural, other {写作助手的选择 # 项}}",
+      "noMusicGet": "影片没有音乐：这台电脑上还没有能生成音乐的模型。请在“音乐”中获取音乐模型及其资源包。"
     }
   },
   "format": {

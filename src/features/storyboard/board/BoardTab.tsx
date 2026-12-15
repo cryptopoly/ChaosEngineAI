@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
-import type { PlanChatDeps } from "../PlanTab";
+import type { PlanChatDeps } from "../planChatDeps";
 import { shotItemTakeActions } from "../PlanShotRow";
 import type { TFn } from "../qualityText";
 import type { ProjectTabId } from "../projectRoute";

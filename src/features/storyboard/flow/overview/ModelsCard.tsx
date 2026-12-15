@@ -11,7 +11,7 @@ import type { MusicModelVariant, StoryboardProject } from "../../../../types";
 import { audioChoices, isReady, useAudioModels } from "./audioModels";
 import { hasCast } from "../../castLock";
 import { FilmModelAdvice } from "../../FilmModelAdvice";
-import type { PlanChatDeps } from "../../PlanTab";
+import type { PlanChatDeps } from "../../planChatDeps";
 import { ModelSelect, stillLabels, type ModelChoice, type TFn } from "../../ProjectDefaultsPanel";
 import type { ProjectAppTab } from "../../ProjectShell";
 import { useStillModels } from "../../useStillModels";

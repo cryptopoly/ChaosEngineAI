@@ -2169,18 +2169,6 @@
       "templateNote": "Copie un film terminé de quatre plans (16:9, 480p, 24 fps) avec ses images fixes et ses clips. Modifiez ce que vous voulez une fois ouvert."
     },
     "plan": {
-      "brief": {
-        "count": "{n} caractères sur 4000",
-        "label": "Consigne",
-        "placeholder": "Une publicité d'une minute pour un petit salon de thé : matins calmes, thé en feuilles versé lentement, habitués qui se sentent chez eux. Terminer sur l'enseigne de la boutique.",
-        "subtitle": "Dites à quoi sert le film et ce qu'il doit faire ressentir. Le modèle propose les plans ; vous les modifiez avant toute génération.",
-        "title": "L'idée"
-      },
-      "count": {
-        "label": "Plans",
-        "value": "{n} plans",
-        "autoRange": "{low} à {high}, le modèle choisit"
-      },
       "field": {
         "motion": "Mouvement",
         "motionOf": "Consigne de mouvement du plan {n}",
@@ -2194,8 +2182,6 @@
         "titleOf": "Titre du plan {n}"
       },
       "length": {
-        "any": "Quelconque",
-        "label": "Durée",
         "minutes": "{n} min",
         "minutesSeconds": "{m} min {s} s",
         "seconds": "{n} s",
@@ -2216,42 +2202,11 @@
         "vision": "· lit vos images",
         "leadHas": "Le chef de projet a le modèle de chat. Il est de nouveau libre quand le chef de projet a terminé."
       },
-      "motion": "Mouvement",
-      "pictures": {
-        "add": "Ajouter une image",
-        "edit": "Modifier le style dans Distribution",
-        "hint": "Captures d'écran ou photos du rendu souhaité. Déposez-les ici ; rien n'est récupéré sur le web.",
-        "label": "Images de style",
-        "pickerTitle": "Ajouter une image de style"
-      },
       "proposal": {
-        "again": "Réessayer",
-        "append": "Ajouter après les {n, plural, one {# plan} other {# plans}}",
-        "confirmBody": "{n, plural, one {# plan a des images ou des clips.} other {# plans ont des images ou des clips.}} Ils quittent le tableau ; Annuler les rétablit avec leurs prises.",
         "confirmTitle": "Remplacer les plans ?",
-        "discard": "Abandonner",
-        "eyebrow": "Proposé par {model} en {n} s",
-        "lengthLong": "Plus long que les {target} s demandées",
-        "lengthOk": "Environ {target} s, comme demandé",
-        "lengthShort": "Plus court que les {target} s demandées",
         "lockedHint": "Déverrouillez les plans verrouillés pour les remplacer.",
         "lockedNote": "{n, plural, one {# plan est verrouillé, donc Remplacer est désactivé.} other {# plans sont verrouillés, donc Remplacer est désactivé.}}",
-        "replace": "Remplacer les plans",
-        "title": "{n, plural, one {# plan} other {# plans}} · {total} s",
-        "use": "Utiliser ces {n} plans",
-        "capMemory": "Les plans durent jusqu'à {cap} s : un clip plus long ne tient pas dans la mémoire de cet ordinateur à la taille du film.",
-        "cannotFill": "{max} plans de {cap} s au plus, c'est le maximum d'une proposition ici. Ajoutez d'autres plans à l'étape Plans.",
-        "fill": "Compléter à {target} s",
-        "fillTitle": "Allonge les plans jusqu'au maximum permis par la taille du film, puis demande d'autres plans au modèle."
-      },
-      "propose": {
-        "again": "Proposer de nouveaux plans",
-        "button": "Proposer des plans",
-        "needBrief": "Écrivez d'abord quelques mots.",
-        "needModel": "Chargez d'abord un modèle de discussion.",
-        "safe": "Rien ne change tant que vous ne choisissez pas d'utiliser les plans.",
-        "wait": "{model} écrit. Un grand modèle peut prendre une à deux minutes.",
-        "working": "Écriture des plans… {n} s"
+        "replace": "Remplacer les plans"
       },
       "rework": {
         "applied": "Utilisé. Annuler remet l'ancienne consigne.",
@@ -2268,12 +2223,6 @@
       },
       "seconds": "{n} s",
       "send": "Envoyer",
-      "shots": {
-        "empty": "Pas encore de plans. Rédigez un brief et proposez des plans, ou ajoutez-les un par un à l'étape Plans.",
-        "title": "Plans",
-        "toBoard": "Les créer dans Images",
-        "variationsAll": "Variations pour chaque plan…"
-      },
       "tab": "Plan",
       "suggest": {
         "label": "Suggestion :",
@@ -2290,14 +2239,8 @@
       }
     },
     "style": {
-      "defaultName": "Style",
-      "modePictures": "Le style est transmis sous forme d'images : {model} accepte {n, plural, one {# image de référence} other {# images de référence}}.",
-      "modeWords": "Le style est intégré à chaque consigne sous forme de mots : {model} ne peut pas accepter d'images de référence.",
-      "modeWordsChosen": "Le style est intégré à chaque consigne sous forme de mots, comme défini dans Distribution.",
       "paletteLabel": "Couleurs lues dans les images",
-      "pictureAlt": "{name}, image {n}",
       "removeColour": "Retirer la couleur {colour}",
-      "thisModel": "ce modèle d'image fixe",
       "use": {
         "auto": "Automatique",
         "autoBody": "En images de référence lorsque le modèle d'image fixe les accepte, sinon en mots dans la consigne.",
@@ -3587,7 +3530,6 @@
   "viewer": {
     "open": "Ouvrir en grand",
     "openShot": "Ouvrir le plan {n} en grand",
-    "openPicture": "Ouvrir l’image {n} en grand",
     "previous": "Précédent",
     "next": "Suivant",
     "place": "{n} sur {count}",
@@ -3668,6 +3610,14 @@
       "waiting": "Le chef de projet attend votre accord dans Vue d’ensemble.",
       "working": "Le chef de projet travaille.",
       "note": "Pendant que le chef de projet travaille, créer, exporter et charger un modèle de chat sont désactivés. Vous pouvez toujours modifier le texte, l’ordre et la distribution."
+    },
+    "notes": {
+      "title": "Notes",
+      "castWords": "{n, plural, one {# image a été créée} other {# images ont été créées}} sans l’image de distribution : le modèle d’image ne peut pas en utiliser.",
+      "tries": "Le plan {shot} a demandé {tries} essais.",
+      "failed": "{n, plural, one {Le plan {list} a échoué} other {Les plans {list} ont échoué}} et demande encore un coup d’œil.",
+      "picks": "{n, plural, one {# choix de l’auteur} other {# choix de l’auteur}} dans {step}",
+      "noMusicGet": "Le film n’a pas de musique : rien sur cet ordinateur ne peut encore en faire. Obtenez un modèle de musique et son pack dans Musique."
     }
   },
   "format": {

@@ -2169,18 +2169,6 @@
       "templateNote": "Kopiert einen fertigen Film aus vier Shots (16:9, 480p, 24 fps) mit Standbildern und Clips. Ändere nach dem Öffnen, was du willst."
     },
     "plan": {
-      "brief": {
-        "count": "{n} von 4000 Zeichen",
-        "label": "Auftrag",
-        "placeholder": "Ein einminütiger Werbespot für einen kleinen Teeladen: ruhige Morgen, loser Tee, der langsam aufgegossen wird, Stammgäste, die sich zu Hause fühlen. Ende am Ladenschild.",
-        "subtitle": "Sag, wofür der Film ist und wie er sich anfühlen soll. Das Modell schlägt die Shots vor; du bearbeitest sie, bevor etwas gerendert wird.",
-        "title": "Die Idee"
-      },
-      "count": {
-        "label": "Shots",
-        "value": "{n} Shots",
-        "autoRange": "{low} bis {high}, das Modell wählt"
-      },
       "field": {
         "motion": "Bewegung",
         "motionOf": "Bewegungs-Prompt von Shot {n}",
@@ -2194,8 +2182,6 @@
         "titleOf": "Titel von Shot {n}"
       },
       "length": {
-        "any": "Beliebig",
-        "label": "Länge",
         "minutes": "{n} Min.",
         "minutesSeconds": "{m} Min. {s} s",
         "seconds": "{n} s",
@@ -2216,42 +2202,11 @@
         "vision": "· liest deine Bilder",
         "leadHas": "Die Projektleitung hat das Chat-Modell. Es ist wieder frei, wenn sie fertig ist."
       },
-      "motion": "Bewegung",
-      "pictures": {
-        "add": "Bild hinzufügen",
-        "edit": "Den Stil unter Besetzung bearbeiten",
-        "hint": "Screenshots oder Fotos des gewünschten Looks. Hierher ziehen; es wird nichts aus dem Web geholt.",
-        "label": "Stilbilder",
-        "pickerTitle": "Ein Stilbild hinzufügen"
-      },
       "proposal": {
-        "again": "Erneut versuchen",
-        "append": "Nach {n, plural, one {# Shot} other {# Shots}} anfügen",
-        "confirmBody": "{n, plural, one {# Shot hat Bilder oder Clips.} other {# Shots haben Bilder oder Clips.}} Sie verschwinden vom Board; Rückgängig bringt sie mit ihren Takes zurück.",
         "confirmTitle": "Die Shots ersetzen?",
-        "discard": "Verwerfen",
-        "eyebrow": "Vorgeschlagen von {model} in {n} s",
-        "lengthLong": "Länger als die {target} s, die angefragt waren",
-        "lengthOk": "Etwa {target} s, wie angefragt",
-        "lengthShort": "Kürzer als die {target} s, die angefragt waren",
         "lockedHint": "Entsperre die gesperrten Shots, um sie zu ersetzen.",
         "lockedNote": "{n, plural, one {# Shot ist gesperrt, daher ist Ersetzen aus.} other {# Shots sind gesperrt, daher ist Ersetzen aus.}}",
-        "replace": "Die Shots ersetzen",
-        "title": "{n, plural, one {# Shot} other {# Shots}} · {total} s",
-        "use": "Diese {n} Shots verwenden",
-        "capMemory": "Shots dauern bis zu {cap} s: ein längerer Clip passt in der Filmgröße nicht in den Speicher dieses Computers.",
-        "cannotFill": "{max} Shots mit bis zu {cap} s sind hier das Maximum eines Vorschlags. Weitere Shots im Schritt „Shots“ hinzufügen.",
-        "fill": "Auf {target} s auffüllen",
-        "fillTitle": "Verlängert die Shots bis zum Maximum für diese Filmgröße und bittet das Modell dann um weitere Shots."
-      },
-      "propose": {
-        "again": "Neue Shots vorschlagen",
-        "button": "Shots vorschlagen",
-        "needBrief": "Schreib zuerst ein paar Worte.",
-        "needModel": "Lade zuerst ein Chat-Modell.",
-        "safe": "Nichts ändert sich, bis du dich entscheidest, die Shots zu verwenden.",
-        "wait": "{model} schreibt. Ein großes Modell kann eine oder zwei Minuten brauchen.",
-        "working": "Shots werden geschrieben … {n} s"
+        "replace": "Die Shots ersetzen"
       },
       "rework": {
         "applied": "Verwendet. Rückgängig stellt den alten Prompt wieder her.",
@@ -2268,12 +2223,6 @@
       },
       "seconds": "{n} s",
       "send": "Senden",
-      "shots": {
-        "empty": "Noch keine Shots. Schreibe ein Briefing und lass Shots vorschlagen oder füge sie einzeln im Schritt „Shots“ hinzu.",
-        "title": "Shots",
-        "toBoard": "Unter „Bilder“ erstellen",
-        "variationsAll": "Variationen für jeden Shot…"
-      },
       "tab": "Plan",
       "suggest": {
         "label": "Vorschlag:",
@@ -2290,14 +2239,8 @@
       }
     },
     "style": {
-      "defaultName": "Look",
-      "modePictures": "Der Stil geht als Bilder ein: {model} nimmt {n, plural, one {# Referenzbild} other {# Referenzbilder}} an.",
-      "modeWords": "Der Stil geht als Worte in jeden Prompt ein: {model} kann keine Referenzbilder annehmen.",
-      "modeWordsChosen": "Der Stil geht als Worte in jeden Prompt ein, wie in Besetzung eingestellt.",
       "paletteLabel": "Aus den Bildern ausgelesene Farben",
-      "pictureAlt": "{name}, Bild {n}",
       "removeColour": "Farbe {colour} entfernen",
-      "thisModel": "dieses Standbild-Modell",
       "use": {
         "auto": "Automatisch",
         "autoBody": "Als Referenzbilder, wenn das Standbild-Modell sie annimmt, sonst als Worte im Prompt.",
@@ -3587,7 +3530,6 @@
   "viewer": {
     "open": "Groß öffnen",
     "openShot": "Shot {n} groß öffnen",
-    "openPicture": "Bild {n} groß öffnen",
     "previous": "Zurück",
     "next": "Weiter",
     "place": "{n} von {count}",
@@ -3668,6 +3610,14 @@
       "waiting": "Die Projektleitung wartet in der Übersicht auf dein OK.",
       "working": "Die Projektleitung arbeitet.",
       "note": "Solange die Projektleitung arbeitet, sind Erstellen, Exportieren und das Laden eines Chat-Modells aus. Text, Reihenfolge und Besetzung kannst du weiter bearbeiten."
+    },
+    "notes": {
+      "title": "Notizen",
+      "castWords": "{n, plural, one {# Bild wurde} other {# Bilder wurden}} ohne das Besetzungsbild erstellt: Das Bildmodell kann keins nutzen.",
+      "tries": "Shot {shot} brauchte {tries} Versuche.",
+      "failed": "{n, plural, one {Shot {list} ist fehlgeschlagen} other {Shots {list} sind fehlgeschlagen}} und {n, plural, one {braucht} other {brauchen}} noch einen Blick.",
+      "picks": "{n, plural, one {# Wahl des Autors} other {# Wahlen des Autors}} bei {step}",
+      "noMusicGet": "Der Film hat keine Musik: Nichts auf diesem Computer kann sie bisher machen. Hol dir in Musik ein Musikmodell und sein Paket."
     }
   },
   "format": {

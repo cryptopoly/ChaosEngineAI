@@ -2169,18 +2169,6 @@
       "templateNote": "Copies a finished four-shot film (16:9, 480p, 24 fps) with its stills and clips. Change anything once it is open."
     },
     "plan": {
-      "brief": {
-        "count": "{n} of 4000 characters",
-        "label": "Brief",
-        "placeholder": "A one-minute advert for a small tea shop: calm mornings, loose-leaf tea poured slowly, regulars who feel at home. End on the shop sign.",
-        "subtitle": "Say what the film is for and how it should feel. The model proposes the shots; you edit them before anything renders.",
-        "title": "The idea"
-      },
-      "count": {
-        "label": "Shots",
-        "value": "{n} shots",
-        "autoRange": "{low} to {high}, the model chooses"
-      },
       "field": {
         "motion": "Movement",
         "motionOf": "Movement prompt of shot {n}",
@@ -2194,8 +2182,6 @@
         "titleOf": "Title of shot {n}"
       },
       "length": {
-        "any": "Any",
-        "label": "Length",
         "minutes": "{n} min",
         "minutesSeconds": "{m} min {s} s",
         "seconds": "{n} s",
@@ -2216,42 +2202,11 @@
         "vision": "· reads your pictures",
         "leadHas": "The lead has the chat model. It is free again when the lead is done."
       },
-      "motion": "Movement",
-      "pictures": {
-        "add": "Add picture",
-        "edit": "Edit the style in Cast",
-        "hint": "Screenshots or photos of the look you want. Drop them here; nothing is fetched from the web.",
-        "label": "Style pictures",
-        "pickerTitle": "Add a style picture"
-      },
       "proposal": {
-        "again": "Try again",
-        "append": "Add after the {n, plural, one {# shot} other {# shots}}",
-        "confirmBody": "{n, plural, one {# shot has pictures or clips.} other {# shots have pictures or clips.}} They leave the board; Undo brings them back with their takes.",
         "confirmTitle": "Replace the shots?",
-        "discard": "Discard",
-        "eyebrow": "Proposed by {model} in {n} s",
-        "lengthLong": "Longer than the {target} s asked",
-        "lengthOk": "About {target} s, as asked",
-        "lengthShort": "Shorter than the {target} s asked",
         "lockedHint": "Unlock the locked shots to replace them.",
         "lockedNote": "{n, plural, one {# shot is locked, so Replace is off.} other {# shots are locked, so Replace is off.}}",
-        "replace": "Replace the shots",
-        "title": "{n, plural, one {# shot} other {# shots}} · {total} s",
-        "use": "Use these {n} shots",
-        "capMemory": "Shots are up to {cap} s: a longer clip does not fit this computer's memory at the film's size.",
-        "cannotFill": "{max} shots of up to {cap} s is the most one proposal holds here. Add more shots on the Shots step.",
-        "fill": "Fill to {target} s",
-        "fillTitle": "Makes the shots longer, up to the longest this film's size allows, then asks the model for more shots."
-      },
-      "propose": {
-        "again": "Propose new shots",
-        "button": "Propose shots",
-        "needBrief": "Write a few words first.",
-        "needModel": "Load a chat model first.",
-        "safe": "Nothing changes until you choose to use the shots.",
-        "wait": "{model} is writing. A large model can take a minute or two.",
-        "working": "Writing shots… {n} s"
+        "replace": "Replace the shots"
       },
       "rework": {
         "applied": "Used. Undo puts the old prompt back.",
@@ -2268,12 +2223,6 @@
       },
       "seconds": "{n} s",
       "send": "Send",
-      "shots": {
-        "empty": "No shots yet. Write a brief and suggest shots, or add them one by one on the Shots step.",
-        "title": "Shots",
-        "toBoard": "Make them on Pictures",
-        "variationsAll": "Variations for every shot…"
-      },
       "tab": "Plan",
       "suggest": {
         "label": "Suggestion:",
@@ -2290,14 +2239,8 @@
       }
     },
     "style": {
-      "defaultName": "Look",
-      "modePictures": "The style goes in as pictures: {model} takes {n, plural, one {# reference picture} other {# reference pictures}}.",
-      "modeWords": "The style goes into each prompt as words: {model} cannot take reference pictures.",
-      "modeWordsChosen": "The style goes into each prompt as words, as set in Cast.",
       "paletteLabel": "Colours read from the pictures",
-      "pictureAlt": "{name}, picture {n}",
       "removeColour": "Remove colour {colour}",
-      "thisModel": "this still model",
       "use": {
         "auto": "Automatic",
         "autoBody": "As reference pictures when the still model takes them, otherwise as words in the prompt.",
@@ -3587,7 +3530,6 @@
   "viewer": {
     "open": "Open large",
     "openShot": "Open shot {n} large",
-    "openPicture": "Open picture {n} large",
     "previous": "Previous",
     "next": "Next",
     "place": "{n} of {count}",
@@ -3668,6 +3610,14 @@
       "waiting": "The lead is waiting for your OK on Overview.",
       "working": "The lead is working.",
       "note": "While the lead works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
+    },
+    "notes": {
+      "title": "Notes",
+      "castWords": "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
+      "tries": "Shot {shot} took {tries} tries.",
+      "failed": "{n, plural, one {Shot {list} failed} other {Shots {list} failed}} and still {n, plural, one {needs} other {need}} a look.",
+      "picks": "{n, plural, one {# Writer's pick} other {# Writer's picks}} on {step}",
+      "noMusicGet": "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music."
     }
   },
   "format": {

@@ -65,7 +65,7 @@ const STATES: Record<string, () => Snapshot> = {
   }),
   reloadFailed: () => stopped("gpu_reload_failed", { stopDetail: "RuntimeError: [metal] Command buffer execution failed: Insufficient Memory" }),
   noModel: () => stopped("model_unavailable", { stopDetail: "No chat model is loaded." }),
-  finished: () => ({ ...stopped("complete_rest"), rest: { current: null, steps: REST.steps.map((s) => ({ ...s, state: s.state === "todo" ? "done" : s.state })) } }),
+  finished: () => ({ ...stopped("complete_rest"), notes: [{ code: "cast-words", shots: 2 }, { code: "tries", shot: 1, tries: 3 }], rest: { current: null, steps: REST.steps.map((s) => ({ ...s, state: s.state === "todo" ? "done" : s.state })) } }),
 };
 
 /** Serve this project's lead snapshot from a mock; `current.state` can change while the page is open. */
@@ -275,15 +275,35 @@ for (const size of SIZES) {
       await expect(page.getByRole("button", { name: `Back to ${project.name}` })).toBeVisible();
     });
 
-    test("finished: the card says so with Export, and the header button is off", async ({ page, request }) => {
+    test("finished: the card says so with Export, lists the run's notes with links, and stays put away once dismissed", async ({ page, request }) => {
       const project = await seedProject(request, { name: `Rest Done ${size.name}`, shots: 2, takes: 1 });
+      // The project as the run left it: its picture marked Writer's pick.
+      await page.route(`**/api/storyboard/projects/${project.id}`, async (route: Route) => {
+        if (route.request().method() !== "GET") return route.fallback();
+        const response = await route.fetch();
+        const body = (await response.json()) as { project: { flow?: Record<string, unknown>; shots: Array<{ takes: Array<{ id: string }> }> } };
+        body.project.flow = { ...(body.project.flow ?? {}), writerPicks: [body.project.shots[0].takes[0].id] };
+        await route.fulfill({ response, json: body });
+      });
       await mockLead(page, project.id, { state: "finished" });
       await openProject(page, project.name, "Timeline");
       await expect(statusLine(page)).toContainText("Everything before Export is done.");
       await expect(doTheRest(page)).toBeDisabled();
+      const notes = card(page).getByTestId("run-notes");
+      await expect(notes).toContainText("2 pictures were made without the cast picture: the pictures model cannot use one.");
+      await expect(notes).toContainText("Shot 1 took 3 tries.");
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-card-finished`);
+      await notes.getByRole("button", { name: "1 Writer's pick on Pictures" }).click();
+      await expect(page.locator("#project-panel-pictures")).toBeVisible();
       await card(page).getByRole("button", { name: "Export" }).click();
       await expect(page.locator("#project-panel-export")).toBeVisible();
+      // Put away: it stays away for this run after a reload.
+      await card(page).getByRole("button", { name: "Dismiss" }).click();
+      await expect(card(page)).toHaveCount(0);
+      await page.reload();
+      await expect(doTheRest(page)).toBeDisabled({ timeout: 20_000 });
+      await expect(card(page)).toHaveCount(0);
     });
 
     test("while the lead renders, nothing else heavy starts in the project and editing stays possible", async ({ page, request }) => {

@@ -8,7 +8,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject } from "../../../types";
 import { PlanModelBar } from "../PlanModelBar";
-import type { PlanChatDeps } from "../PlanTab";
+import type { PlanChatDeps } from "../planChatDeps";
 import type { ProjectTabId } from "../projectRoute";
 import { usePlanStatus } from "../usePlan";
 import type { UseStoryboardResult } from "../useStoryboard";

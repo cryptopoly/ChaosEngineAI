@@ -29,9 +29,10 @@ import { holdReason, LeadHoldNote, LeadHoldProvider } from "./lead/LeadHold";
 import { leadPause } from "./lead/leadPause";
 import { useLeadReady } from "./lead/useLeadReady";
 import { LeadStatusLine } from "./lead/LeadStatusLine";
+import { readDismissed, writeDismissed, writerPicksByStep } from "./lead/runNotes";
 import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
-import type { PlanChatDeps } from "./PlanTab";
+import type { PlanChatDeps } from "./planChatDeps";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { isMusicVideo, normalizeProjectTab, setProjectName, shownTab, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
@@ -144,7 +145,9 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   };
   // A stopped run's card, hidden by the owner until the run changes.
   const runKey = lead.lead?.run ? `${lead.lead.run.runId}@${lead.lead.run.stoppedAt ?? ""}` : null;
-  const [dismissed, setDismissed] = useState<string | null>(null);
+  // A put-away card stays away for that run, across reloads; a new run or a new stop brings it back.
+  const [dismissed, setDismissed] = useState<string | null>(() => (project ? readDismissed(project.id) : null));
+  useEffect(() => setDismissed(project ? readDismissed(project.id) : null), [project?.id]);
   const loadedName = project?.name ?? null;
   useEffect(() => {
     if (loadedName) setProjectName(projectId, loadedName);
@@ -213,7 +216,11 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
         onStop={() => void lead.stop()} onCarryOn={() => void lead.doTheRest(restHours(lead.lead))}
         onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}
-        onDismiss={() => setDismissed(runKey)} />
+        onDismiss={() => {
+          setDismissed(runKey);
+          if (runKey) writeDismissed(project.id, runKey);
+        }}
+        picks={writerPicksByStep(project)} notes={lead.lead?.notes ?? []} stepNames={stageNames} onStep={(step) => onTab(step)} />
     </div>
   ) : null;
   // The step line: the stage's own sentence, its place (Step n of 8) and Back and Next.

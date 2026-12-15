@@ -36,3 +36,13 @@
   color: var(--muted-strong);
   font-size: 0.88rem;
 }
+
+.lead-status__notes {
+  flex-basis: 100%;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+  color: var(--muted-strong);
+  font-size: 0.88rem;
+}

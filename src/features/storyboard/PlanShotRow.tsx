@@ -30,7 +30,7 @@ export interface PlanShotRowProps {
   shot: StoryboardShot;
   number: number;
   canAsk: boolean;
-  /** The row that is the list's one Tab stop (PlanShotList); the others' fields leave the Tab order. Default true. */
+  /** The row that is the list's one Tab stop (the shot list); the others' fields leave the Tab order. Default true. */
   tabbable?: boolean;
   onModelMissing: () => void;
   /** Opens the shot's Variations panel (the list keeps it), with the count ready for `start`; without it the row

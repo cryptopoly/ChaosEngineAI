@@ -2169,18 +2169,6 @@
       "templateNote": null
     },
     "plan": {
-      "brief": {
-        "count": null,
-        "label": null,
-        "placeholder": null,
-        "subtitle": null,
-        "title": null
-      },
-      "count": {
-        "label": null,
-        "value": null,
-        "autoRange": null
-      },
       "field": {
         "motion": null,
         "motionOf": null,
@@ -2194,8 +2182,6 @@
         "titleOf": null
       },
       "length": {
-        "any": null,
-        "label": null,
         "minutes": null,
         "minutesSeconds": null,
         "seconds": null,
@@ -2216,42 +2202,11 @@
         "vision": null,
         "leadHas": null
       },
-      "motion": null,
-      "pictures": {
-        "add": null,
-        "edit": null,
-        "hint": null,
-        "label": null,
-        "pickerTitle": null
-      },
       "proposal": {
-        "again": null,
-        "append": null,
-        "confirmBody": null,
         "confirmTitle": null,
-        "discard": null,
-        "eyebrow": null,
-        "lengthLong": null,
-        "lengthOk": null,
-        "lengthShort": null,
         "lockedHint": null,
         "lockedNote": null,
-        "replace": null,
-        "title": null,
-        "use": null,
-        "capMemory": null,
-        "cannotFill": null,
-        "fill": null,
-        "fillTitle": null
-      },
-      "propose": {
-        "again": null,
-        "button": null,
-        "needBrief": null,
-        "needModel": null,
-        "safe": null,
-        "wait": null,
-        "working": null
+        "replace": null
       },
       "rework": {
         "applied": null,
@@ -2268,12 +2223,6 @@
       },
       "seconds": null,
       "send": null,
-      "shots": {
-        "empty": null,
-        "title": null,
-        "toBoard": null,
-        "variationsAll": null
-      },
       "tab": null,
       "suggest": {
         "label": null,
@@ -2290,14 +2239,8 @@
       }
     },
     "style": {
-      "defaultName": null,
-      "modePictures": null,
-      "modeWords": null,
-      "modeWordsChosen": null,
       "paletteLabel": null,
-      "pictureAlt": null,
       "removeColour": null,
-      "thisModel": null,
       "use": {
         "auto": null,
         "autoBody": null,
@@ -3587,7 +3530,6 @@
   "viewer": {
     "open": null,
     "openShot": null,
-    "openPicture": null,
     "previous": null,
     "next": null,
     "place": null,
@@ -3668,6 +3610,14 @@
       "waiting": null,
       "working": null,
       "note": null
+    },
+    "notes": {
+      "title": null,
+      "castWords": null,
+      "tries": null,
+      "failed": null,
+      "picks": null,
+      "noMusicGet": null
     }
   },
   "format": {

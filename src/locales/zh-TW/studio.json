@@ -2169,18 +2169,6 @@
       "templateNote": "複製一部完成的四鏡頭影片(16:9、480p、24 fps),含靜態圖與片段。開啟後可任意修改。"
     },
     "plan": {
-      "brief": {
-        "count": "{n} / 4000 字元",
-        "label": "簡介",
-        "placeholder": "一支一分鐘的小茶館廣告:寧靜的早晨、慢慢注入的散茶、熟客們在此感到自在。結尾以店招作收。",
-        "subtitle": "說明影片的用途與想呈現的感覺。模型會提出鏡頭方案;您可在任何轉譯開始前加以編輯。",
-        "title": "構想"
-      },
-      "count": {
-        "label": "鏡頭數",
-        "value": "{n} 個鏡頭",
-        "autoRange": "{low} 到 {high} 個，由模型決定"
-      },
       "field": {
         "motion": "動態",
         "motionOf": "鏡頭 {n} 的動態提示詞",
@@ -2194,8 +2182,6 @@
         "titleOf": "鏡頭 {n} 的標題"
       },
       "length": {
-        "any": "不限",
-        "label": "長度",
         "minutes": "{n} 分鐘",
         "minutesSeconds": "{m} 分 {s} 秒",
         "seconds": "{n} 秒",
@@ -2216,42 +2202,11 @@
         "vision": "· 會讀取您的圖片",
         "leadHas": "負責人正在使用對話模型。負責人完成後，它會再次空出。"
       },
-      "motion": "動態",
-      "pictures": {
-        "add": "新增圖片",
-        "edit": "在角色中編輯風格",
-        "hint": "您想要的外觀之截圖或照片。直接拖曳至此;不會從網路擷取任何內容。",
-        "label": "風格圖片",
-        "pickerTitle": "新增風格圖片"
-      },
       "proposal": {
-        "again": "再試一次",
-        "append": "加在 {n, plural, one {# 個鏡頭} other {# 個鏡頭}} 之後",
-        "confirmBody": "{n, plural, one {# 個鏡頭有圖片或片段。} other {# 個鏡頭有圖片或片段。}}它們會離開分鏡板;復原即可帶回它們與其版本。",
         "confirmTitle": "要取代鏡頭嗎?",
-        "discard": "捨棄",
-        "eyebrow": "由 {model} 於 {n} 秒內提出",
-        "lengthLong": "比要求的 {target} 秒更長",
-        "lengthOk": "約 {target} 秒,符合要求",
-        "lengthShort": "比要求的 {target} 秒更短",
         "lockedHint": "請先解除鎖定的鏡頭,才能取代它們。",
         "lockedNote": "{n, plural, one {# 個鏡頭已鎖定,因此「取代」已停用。} other {# 個鏡頭已鎖定,因此「取代」已停用。}}",
-        "replace": "取代鏡頭",
-        "title": "{n, plural, one {# 個鏡頭} other {# 個鏡頭}} · {total} 秒",
-        "use": "使用這 {n} 個鏡頭",
-        "capMemory": "鏡頭最長 {cap} 秒：更長的片段在影片尺寸下放不進這台電腦的記憶體。",
-        "cannotFill": "這裡一次提案最多包含 {max} 個鏡頭，每個最長 {cap} 秒。請在「鏡頭」步驟中新增更多鏡頭。",
-        "fill": "補足到 {target} 秒",
-        "fillTitle": "先把鏡頭加長到該影片尺寸允許的上限，再請模型補充鏡頭。"
-      },
-      "propose": {
-        "again": "提出新的鏡頭",
-        "button": "提出鏡頭",
-        "needBrief": "請先寫幾句話。",
-        "needModel": "請先載入對話模型。",
-        "safe": "在您選擇使用這些鏡頭之前,不會有任何變更。",
-        "wait": "{model} 正在撰寫。大型模型可能需要一到兩分鐘。",
-        "working": "正在撰寫鏡頭… {n} 秒"
+        "replace": "取代鏡頭"
       },
       "rework": {
         "applied": "已套用。復原即可還原舊的提示詞。",
@@ -2268,12 +2223,6 @@
       },
       "seconds": "{n} 秒",
       "send": "傳送",
-      "shots": {
-        "empty": "還沒有鏡頭。寫一段簡介並建議鏡頭，或在「鏡頭」步驟中逐一新增。",
-        "title": "鏡頭",
-        "toBoard": "在「畫面」中製作",
-        "variationsAll": "為每個鏡頭製作變體…"
-      },
       "tab": "規劃",
       "suggest": {
         "label": "建議:",
@@ -2290,14 +2239,8 @@
       }
     },
     "style": {
-      "defaultName": "樣式",
-      "modePictures": "風格以圖片方式加入:{model} 可接受 {n, plural, one {# 張參考圖片} other {# 張參考圖片}}。",
-      "modeWords": "風格會以文字形式加入每個提示詞:{model} 無法接受參考圖片。",
-      "modeWordsChosen": "風格會依角色中的設定,以文字形式加入每個提示詞。",
       "paletteLabel": "從圖片讀取的顏色",
-      "pictureAlt": "{name},第 {n} 張圖片",
       "removeColour": "移除顏色 {colour}",
-      "thisModel": "此靜態圖模型",
       "use": {
         "auto": "自動",
         "autoBody": "靜態圖模型支援時以參考圖片使用,否則以提示詞文字使用。",
@@ -3587,7 +3530,6 @@
   "viewer": {
     "open": "放大檢視",
     "openShot": "放大檢視鏡頭 {n}",
-    "openPicture": "放大檢視圖片 {n}",
     "previous": "上一個",
     "next": "下一個",
     "place": "第 {n} 個，共 {count} 個",
@@ -3668,6 +3610,14 @@
       "waiting": "負責人正在總覽中等您同意。",
       "working": "負責人正在工作。",
       "note": "負責人工作期間，無法製作、匯出與載入對話模型。您仍可編輯文字、順序與角色。"
+    },
+    "notes": {
+      "title": "備註",
+      "castWords": "{n, plural, other {# 張圖片}}是在沒有角色圖片的情況下製作的：影像模型無法使用角色圖片。",
+      "tries": "鏡頭 {shot} 嘗試了 {tries} 次。",
+      "failed": "{n, plural, other {鏡頭 {list} 失敗}}，仍需查看。",
+      "picks": "{step}：{n, plural, other {寫作助手的選擇 # 項}}",
+      "noMusicGet": "影片沒有音樂：這台電腦上還沒有能產生音樂的模型。請在「音樂」中取得音樂模型及其資源包。"
     }
   },
   "format": {

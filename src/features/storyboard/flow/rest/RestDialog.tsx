@@ -10,7 +10,7 @@ import { estimateMusicRun, estimateStoryboardBatch } from "../../../../api";
 import type { LeadReady, RestPlan, RestStepId } from "../../../../api/storyboardLead";
 import { useDialogFocus } from "../../../../hooks/useDialogFocus";
 import type { StoryboardProject } from "../../../../types";
-import type { PlanChatDeps } from "../../PlanTab";
+import type { PlanChatDeps } from "../../planChatDeps";
 import type { ProjectAppTab } from "../../ProjectShell";
 import { musicSecondsFor } from "../overview/overviewLogic";
 import { priceCandidates } from "../style/candidatesApi";

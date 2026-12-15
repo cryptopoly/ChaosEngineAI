@@ -11,7 +11,7 @@ import type { LeadReady, RestStepId } from "../../../../api/storyboardLead";
 import { CloseIcon } from "../../../../components/icons/ActionIcons";
 import type { StoryboardProject } from "../../../../types";
 import type { UseLeadResult } from "../../lead/useLead";
-import type { PlanChatDeps } from "../../PlanTab";
+import type { PlanChatDeps } from "../../planChatDeps";
 import type { ProjectAppTab } from "../../ProjectShell";
 import { PenIcon } from "../style/FlowIcons";
 import { RestDialog } from "./RestDialog";

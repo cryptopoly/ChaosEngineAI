@@ -4,7 +4,8 @@ A project with style pictures and a character's pictures, none picked: the lead'
 Style; "Do the rest" starts with no chat model (its style and cast steps are the app's own), picks the FIRST picture
 of each, marks both "Writer's pick" (``flow.writerPicks``), and stops when the shots need the writer (no chat model
 loaded); the owner's own pick takes the writer's mark off; a second press, now at Shots, is refused with no chat
-model; a film with no characters and the cast skipped has the cast skipped, and so does the style the owner skipped.
+model; a film whose cast the owner skipped keeps it skipped, and so does the style the owner skipped. A film with no
+cast (D0244) has its cast to do when a chat model is loaded (the run asks the writer for it) and skipped when none is.
 
 With a chat model loaded the run part is not started (it would send the lead a real turn): the check then reads the
 plan and the refusal-free parts only and says so.
@@ -95,7 +96,13 @@ def check(suite: Any):
             detail["picked"] = 2
 
         other.create("e2e do the rest, no cast")
-        other.op("set_flow", {"castSkipped": True, "styleSkipped": True})
+        other.op("set_flow", {"styleSkipped": True})
+        code, unskipped = other.call("GET", f"/api/storyboard/projects/{other.project['id']}/lead")
+        want = "todo" if loaded else "skipped"  # the writer suggests a cast only with a chat model to write it
+        if code != 200 or _states(unskipped).get("cast") != want:
+            return "fail", f"a film with no cast, chat model loaded {bool(loaded)}: cast should be {want}: {unskipped.get('rest')}", {}
+        detail["castWithNoCharacters"] = want
+        other.op("set_flow", {"castSkipped": True})
         code, plain = other.call("GET", f"/api/storyboard/projects/{other.project['id']}/lead")
         states = _states(plain)
         if states.get("cast") != "skipped" or states.get("style") != "skipped" or (plain.get("rest") or {}).get("current") != "shots":

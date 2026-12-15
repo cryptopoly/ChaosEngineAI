@@ -92,6 +92,12 @@ describe("DoTheRest", () => {
     expect(running).not.toContain("Do the rest for me");
   });
 
+  it("names the Cast step while the writer's cast is made (D0244)", () => {
+    const atCast = snap({ run: run(), rest: { current: "cast", steps: [{ id: "style", state: "done" }, { id: "cast", state: "todo" }] } });
+    expect(restControl(atCast)).toEqual({ kind: "running", step: "cast" });
+    expect(renderToStaticMarkup(<DoTheRest projectId="p1" lead={lead(atCast)} stepNames={names} />)).toContain("Doing the rest · Cast");
+  });
+
   it("is off with nothing left or while the lead works", () => {
     const done = renderToStaticMarkup(<DoTheRest projectId="p1" lead={lead(snap({ rest: plan(null) }))} stepNames={names} />);
     expect(done).toContain("disabled");

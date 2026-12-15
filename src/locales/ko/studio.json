@@ -4051,7 +4051,8 @@
       "timeWhat": "{n, plural, other {이미지 #장}}",
       "oneModel": "모든 이미지는 영상의 이미지 모델로 {width} × {height} 크기로 만들며, 각 행에 표시된 스타일과 출연진 이미지를 사용합니다.",
       "oneModelPlain": "모든 이미지는 영상의 이미지 모델로 영상 크기로 만들며, 각 행에 표시된 스타일과 출연진 이미지를 사용합니다.",
-      "goClips": "클립으로 이동"
+      "goClips": "클립으로 이동",
+      "leftOut": "{n, plural, other {이미지가 없는 샷 #개가 잠겨 있거나 아직 글이 없습니다.}}"
     },
     "clips": {
       "row": {
@@ -4106,7 +4107,8 @@
       "timeWhatModel": "클립 {seconds}초, {model}",
       "timeWhat": "클립 {seconds}초",
       "small": "{n, plural, other {샷 #개가 전체 크기로 설정되어 있지만 영상에는 초안이 들어 있습니다.}}",
-      "makeSmallFull": "{n, plural, other {전체 크기로 만들기}}"
+      "makeSmallFull": "{n, plural, other {전체 크기로 만들기}}",
+      "lockedOut": "{n, plural, other {클립이 없는 샷 #개가 잠겨 있습니다.}}"
     }
   }
 }

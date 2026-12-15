@@ -11,6 +11,7 @@ import type { StoryboardTooLong } from "../../../api/storyboard";
 import type { StoryboardShot, VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
 import type { TFn } from "../qualityText";
+import { modelsMissingReason } from "../storyboardLogic";
 import { ClipRow } from "./clips/ClipRow";
 import { SizeSwitch } from "./clips/SizeSwitch";
 import {
@@ -83,7 +84,10 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const overFull = tooLongAt(estimates.full?.tooLong, shots, "full");
   const overDraft = tooLongAt(estimates.draft?.tooLong, shots, "draft");
   const model = estimates.draft?.videoModel ?? estimates.full?.videoModel ?? null;
-  const off = hold;
+  const noModel = modelsMissingReason(estimates.draft ?? estimates.full);
+  const off = hold ?? noModel;
+  // Shots without a clip in the film that Make leaves out because they are locked.
+  const lockedOut = shots.filter((s) => s.locked && !hasClipInFilm(s) && s.startFrom !== "upload" && (!makesPicture(s) || pickedPicture(s))).length;
 
   async function makeMissing() {
     // One run per size; the second waits its turn behind the first.
@@ -138,15 +142,16 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
         {size === "full" ? ` ${t("flow.clips.tooLong.orDraft", { defaultValue: "Or make them at Draft size." })}` : ""}
       </span>
       {over.longest != null ? (
-        <button type="button" className="secondary-button" disabled={story.busy || off !== null} title={off ?? undefined} onClick={() => shorten(over)}>
+        <button type="button" className="secondary-button" disabled={story.busy || hold !== null} title={hold ?? undefined} onClick={() => shorten(over)}>
           {t("flow.clips.tooLong.shorten", { defaultValue: "Shorten to {longest} s", longest: over.longest })}
         </button>
       ) : null}
     </div>
   );
 
-  const makeAll = missing.length > 0
-    ? t("flow.clips.makeMissing", { defaultValue: "{n, plural, one {Make a clip for the # shot without one} other {Make a clip for the # shots without one}}", n: missing.length })
+  const makeAll = t("flow.clips.makeMissing", { defaultValue: "{n, plural, one {Make a clip for the # shot without one} other {Make a clip for the # shots without one}}", n: missing.length });
+  const nothing = lockedOut > 0
+    ? t("flow.clips.lockedOut", { defaultValue: "{n, plural, one {# shot without a clip is locked.} other {# shots without a clip are locked.}}", n: lockedOut })
     : t("flow.clips.allHave", { defaultValue: "Every shot with a picture has a clip" });
   const seconds = missing.reduce((sum, id) => sum + (shots.find((s) => s.id === id)?.seconds ?? 0), 0);
 
@@ -156,8 +161,8 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
       <section className="flow-make__card" aria-label={t("flow.clips.title", { defaultValue: "Clips" })}>
         <ProgressLine text={t("flow.clips.progress", { defaultValue: "{n} of {total} shots have a clip in the film.", n: inFilm, total: shots.length })} done={inFilm} total={shots.length}>
           <span className="flow-make__eyebrow" id="flow-clips-all-size">{t("flow.clips.size.all", { defaultValue: "Size for every shot" })}</span>
-          <SizeSwitch value={allSize(shots)} label={t("flow.clips.size.all", { defaultValue: "Size for every shot" })} disabled={story.busy || off !== null}
-            title={off ?? undefined} onChange={(size) => void story.op("set_clip_size", { size, shotIds: null })} />
+          <SizeSwitch value={allSize(shots)} label={t("flow.clips.size.all", { defaultValue: "Size for every shot" })} disabled={story.busy || hold !== null}
+            title={hold ?? undefined} onChange={(size) => void story.op("set_clip_size", { size, shotIds: null })} />
         </ProgressLine>
         {target && draftSize ? (
           <p className="muted-text">
@@ -168,9 +173,11 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           </p>
         ) : null}
         <div className="flow-make__actions">
-          <button type="button" className="primary-button" disabled={missing.length === 0 || off !== null || story.busy} title={off ?? undefined} onClick={() => void makeMissing()}>
-            {makeAll}
-          </button>
+          {missing.length > 0 ? (
+            <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void makeMissing()}>
+              {makeAll}
+            </button>
+          ) : <span className="muted-text">{nothing}</span>}
           {noPicture > 0 ? (
             <>
               <span className="muted-text">{t("flow.clips.noPicture", { defaultValue: "{n, plural, one {# shot has no picked picture yet.} other {# shots have no picked picture yet.}}", n: noPicture })}</span>
@@ -178,6 +185,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
             </>
           ) : null}
         </div>
+        {noModel ? <p className="callout warning" role="note">{noModel}</p> : null}
         {missing.length > 0 ? (
           <TimeLine figure={missingTime} basis={basisText(tf, missingTime)}
             what={model
@@ -205,7 +213,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           <ClipRow key={shot.id} project={project} shot={shot} number={index + 1} quality={quality}
             slots={makingSlots(runs, shot, "clip")} failure={failure}
             count={counts[shot.id] ?? 2} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
-            perClip={own(shot)} perFullClip={perFull.get(shot.id) ?? null} hold={off} busy={story.busy}
+            perClip={own(shot)} perFullClip={perFull.get(shot.id) ?? null} hold={hold} makeOff={off} busy={story.busy}
             notice={notice ? <p className="muted-text" role="status">{notice}</p> : null}
             onSize={(next) => void story.op("set_clip_size", { size: next, shotIds: [shot.id] })}
             onPick={(clip) => void pick(shot, clip)}

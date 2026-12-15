@@ -4051,7 +4051,8 @@
       "timeWhat": "{n, plural, other {画像 # 枚}}",
       "oneModel": "すべての画像は映画の画像モデルで {width} × {height} で作られ、各行に表示されたスタイルとキャストの画像を使います。",
       "oneModelPlain": "すべての画像は映画の画像モデルで映画のサイズで作られ、各行に表示されたスタイルとキャストの画像を使います。",
-      "goClips": "クリップへ"
+      "goClips": "クリップへ",
+      "leftOut": "{n, plural, other {画像のない # 件のショットはロック中か、まだ文章がありません。}}"
     },
     "clips": {
       "row": {
@@ -4106,7 +4107,8 @@
       "timeWhatModel": "{seconds} 秒分のクリップ（{model}）",
       "timeWhat": "{seconds} 秒分のクリップ",
       "small": "{n, plural, other {# 件のショットがフルサイズ設定なのに、映画では下書きを使っています。}}",
-      "makeSmallFull": "{n, plural, other {フルサイズで作る}}"
+      "makeSmallFull": "{n, plural, other {フルサイズで作る}}",
+      "lockedOut": "{n, plural, other {クリップのない # 件のショットはロック中です。}}"
     }
   }
 }

@@ -4051,7 +4051,8 @@
       "timeWhat": "{n, plural, other {# 张图片}}",
       "oneModel": "每张图片都用影片的图片模型以 {width} × {height} 制作，并使用该行显示的风格和角色图片。",
       "oneModelPlain": "每张图片都用影片的图片模型以影片尺寸制作，并使用该行显示的风格和角色图片。",
-      "goClips": "前往片段"
+      "goClips": "前往片段",
+      "leftOut": "{n, plural, other {# 个没有图片的镜头已锁定或还没有文字。}}"
     },
     "clips": {
       "row": {
@@ -4106,7 +4107,8 @@
       "timeWhatModel": "{seconds} 秒片段，使用 {model}",
       "timeWhat": "{seconds} 秒片段",
       "small": "{n, plural, other {# 个镜头设为完整尺寸，但影片中用的是草稿。}}",
-      "makeSmallFull": "{n, plural, other {以完整尺寸制作}}"
+      "makeSmallFull": "{n, plural, other {以完整尺寸制作}}",
+      "lockedOut": "{n, plural, other {# 个没有片段的镜头已锁定。}}"
     }
   }
 }

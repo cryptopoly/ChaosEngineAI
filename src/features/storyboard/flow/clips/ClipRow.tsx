@@ -36,7 +36,10 @@ export interface ClipRowProps {
   /** The time of one clip of this shot at its own size, and at the full size. */
   perClip: TimeFigure | null;
   perFullClip: TimeFigure | null;
+  /** Why picking and the size switch are off (the lead holds the project), or null. */
   hold: string | null;
+  /** Why making is off (the lead holds the project, or no video model is installed), or null. */
+  makeOff: string | null;
   busy: boolean;
   notice?: React.ReactNode;
   onSize: (size: SizeKind) => void;
@@ -50,7 +53,7 @@ export interface ClipRowProps {
 }
 
 export function ClipRow(props: ClipRowProps) {
-  const { project, shot, number, quality, slots, failure, count, perClip, perFullClip, hold, busy } = props;
+  const { project, shot, number, quality, slots, failure, count, perClip, perFullClip, hold, makeOff, busy } = props;
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const title = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
@@ -59,7 +62,8 @@ export function ClipRow(props: ClipRowProps) {
   const sourceNumber = source ? pictureChoices(shot, quality).find((p) => p.picked)?.number ?? null : null;
   const size = shotSize(shot);
   const locked = shot.locked ? t("flow.clips.row.locked", { defaultValue: "Shot {n} is locked. Unlock it in Shots to make clips.", n: number }) : null;
-  const off = hold ?? locked;
+  const off = makeOff ?? locked;
+  const sizeOff = hold ?? locked;
   const can = canMakeClip(shot);
   const needsPicture = makesPicture(shot) && !source;
 
@@ -134,8 +138,8 @@ export function ClipRow(props: ClipRowProps) {
         </div>
         {from}
         {shot.startFrom !== "upload" ? (
-          <SizeSwitch value={size} label={t("flow.clips.size.ofShot", { defaultValue: "Size of shot {n}", n: number })} disabled={busy || off !== null}
-            title={off ?? undefined} onChange={props.onSize} />
+          <SizeSwitch value={size} label={t("flow.clips.size.ofShot", { defaultValue: "Size of shot {n}", n: number })} disabled={busy || sizeOff !== null}
+            title={sizeOff ?? undefined} onChange={props.onSize} />
         ) : null}
         {shot.takes.length > 1 ? (
           <div className="flow-make__meta-tools">

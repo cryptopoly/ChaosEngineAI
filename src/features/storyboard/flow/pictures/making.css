@@ -42,6 +42,7 @@
 .flow-tile__hit:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .flow-tile__hit:disabled { cursor: not-allowed; }
 .flow-tile__badges { position: absolute; top: 6px; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; z-index: 2; pointer-events: none; }
+.flow-tile__badges .badge { background: rgba(15, 18, 21, 0.85); }
 .flow-tile__label { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; font-size: 0.75rem; background: linear-gradient(transparent, rgba(10, 12, 14, 0.85)); z-index: 2; pointer-events: none; }
 .flow-tile__tools { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 4px; z-index: 3; }
 .flow-tile__tools .secondary-button { background: rgba(15, 18, 21, 0.85); padding: 3px 8px; font-size: 0.78rem; }

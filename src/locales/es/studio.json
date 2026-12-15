@@ -4051,7 +4051,8 @@
       "timeWhat": "{n, plural, one {# imagen} other {# imágenes}}",
       "oneModel": "Cada imagen se crea con el modelo de imagen de la película a {width} × {height} y usa las imágenes de estilo y reparto de su fila.",
       "oneModelPlain": "Cada imagen se crea con el modelo de imagen de la película a su tamaño y usa las imágenes de estilo y reparto de su fila.",
-      "goClips": "Ir a Clips"
+      "goClips": "Ir a Clips",
+      "leftOut": "{n, plural, one {# plano sin imagen está bloqueado o aún no tiene texto.} other {# planos sin imagen están bloqueados o aún no tienen texto.}}"
     },
     "clips": {
       "row": {
@@ -4106,7 +4107,8 @@
       "timeWhatModel": "{seconds} s de clips con {model}",
       "timeWhat": "{seconds} s de clips",
       "small": "{n, plural, one {# plano está a tamaño completo y tiene un borrador en la película.} other {# planos están a tamaño completo y tienen un borrador en la película.}}",
-      "makeSmallFull": "{n, plural, one {Crearlo a tamaño completo} other {Crearlos a tamaño completo}}"
+      "makeSmallFull": "{n, plural, one {Crearlo a tamaño completo} other {Crearlos a tamaño completo}}",
+      "lockedOut": "{n, plural, one {# plano sin clip está bloqueado.} other {# planos sin clip están bloqueados.}}"
     }
   }
 }

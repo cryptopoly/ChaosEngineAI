@@ -4051,7 +4051,8 @@
       "timeWhat": "{n, plural, one {# Bild} other {# Bilder}}",
       "oneModel": "Jedes Bild entsteht mit dem Bildmodell des Films in {width} × {height} und nutzt die Stil- und Besetzungsbilder in seiner Zeile.",
       "oneModelPlain": "Jedes Bild entsteht mit dem Bildmodell des Films in der Größe des Films und nutzt die Stil- und Besetzungsbilder in seiner Zeile.",
-      "goClips": "Zu den Clips"
+      "goClips": "Zu den Clips",
+      "leftOut": "{n, plural, one {# Shot ohne Bild ist gesperrt oder hat noch keinen Text.} other {# Shots ohne Bild sind gesperrt oder haben noch keinen Text.}}"
     },
     "clips": {
       "row": {
@@ -4106,7 +4107,8 @@
       "timeWhatModel": "{seconds} s Clips mit {model}",
       "timeWhat": "{seconds} s Clips",
       "small": "{n, plural, one {# Shot steht auf voller Größe und hat einen Entwurf im Film.} other {# Shots stehen auf voller Größe und haben einen Entwurf im Film.}}",
-      "makeSmallFull": "{n, plural, one {In voller Größe erzeugen} other {Alle in voller Größe erzeugen}}"
+      "makeSmallFull": "{n, plural, one {In voller Größe erzeugen} other {Alle in voller Größe erzeugen}}",
+      "lockedOut": "{n, plural, one {# Shot ohne Clip ist gesperrt.} other {# Shots ohne Clip sind gesperrt.}}"
     }
   }
 }

@@ -3,7 +3,7 @@ import path from "node:path";
 import { deflateSync } from "node:zlib";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { API_BASE, RUN_HOME, TOKEN, goToProjects, openNewProjectDialog, openProject, openProjectTab, projectsNavButton, seedProject } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, goToProjects, writeFixtureMedia, openNewProjectDialog, openProject, openProjectTab, projectsNavButton, seedProject } from "./helpers";
 
 // Projects (D-65): the one Projects entry, its list (search, templates), the project shell with its five
 // tabs, the Cast with up to four pictures, and the Storyboard, Mixer and Export tabs. Projects with takes
@@ -20,12 +20,6 @@ const stage = (page: Page, name: string) => rail(page).getByRole("tab", { name: 
 const title = (page: Page, name: string) => page.locator(".workspace-header").getByRole("heading", { name });
 /** The format moved from the header chips into the Project settings button (D0178); its title says it. */
 const settingsButton = (page: Page) => shell(page).locator(".project-settings__button");
-
-/** "Make all unlocked" and the other batches sit under the run bar's closed "More ways to make". */
-async function moreWays(page: Page) {
-  const more = page.locator(".run-bar__more");
-  if ((await more.getAttribute("open")) === null) await more.locator("summary").click();
-}
 
 async function newProjectDialog(page: Page) {
   await goToProjects(page);
@@ -57,31 +51,15 @@ test("create a project in a portrait aspect ratio and add shots", async ({ page 
   await expect(stage(page, "Shots")).toHaveAttribute("aria-selected", "true");
   await expect(rail(page)).toContainText("Shots · Write the shots.");
   await expect(page.locator("#project-panel-shots")).toBeVisible();
+  // Pictures has no shots to show yet: it says to write them first, on Shots (where shots are added).
   await openProjectTab(page, "Pictures");
-  await expect(page.getByText("0 shots · 0 s · 0 stale")).toBeVisible();
-  await expect(page.getByText(/No shots yet\. Add a shot and describe it/)).toBeVisible();
-
-  await page.getByRole("button", { name: "Add shot" }).first().click();
-  await expect(page.getByText("1 shot · 4 s · 0 stale")).toBeVisible();
-  await page.getByRole("button", { name: "Add shot" }).first().click();
-  await expect(page.getByText("2 shots · 8 s · 0 stale")).toBeVisible();
-  await expect(page.getByText("Not made yet")).toHaveCount(2);
-
-  // New shots have no prompt yet, so Make leaves them out and says so, with a way to write the first.
-  const unwritten = page.locator(".run-bar__unwritten");
-  await expect(unwritten).toContainText("Shots 1, 2 have no prompt yet, so Make leaves them out.");
-  await expect(page.getByRole("button", { name: /^Make \d+ missing/ })).toHaveCount(0);
-  await unwritten.getByRole("button", { name: "Write the prompt" }).click();
-  await expect(page.locator(".shot-editor h3")).toHaveText("Shot 1");
-  await page.locator(".shot-editor").getByRole("button", { name: "Close" }).click();
-
-  // Undo, in the project header, takes the last shot back out.
-  await shell(page).getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByText("1 shot · 4 s · 0 stale")).toBeVisible();
+  const pictures = page.locator("#project-panel-pictures");
+  await expect(pictures.getByText("No shots yet. Write them first.")).toBeVisible();
+  await pictures.getByRole("button", { name: "Go to Shots" }).click();
+  await expect(stage(page, "Shots")).toHaveAttribute("aria-selected", "true");
 
   // The back link returns to the list, where the new card is listed with its format.
   await shell(page).getByRole("button", { name: "Projects", exact: true }).click();
-  await expect(page.getByRole("article", { name: "Dawn Patrol" })).toContainText("1 shot");
   await expect(page.getByRole("article", { name: "Dawn Patrol" })).toContainText("9:16 · 720p · 24 fps");
 });
 
@@ -258,7 +236,7 @@ test("new project from the Vertical social template at 1080p 9:16", async ({ pag
   await expect(rail(page).getByRole("button", { name: "Make the pictures" })).toBeDisabled();
   await expect(rail(page).getByRole("note")).toContainText(/No (image|video) model is installed\./);
   await openProjectTab(page, "Pictures");
-  await expect(page.getByRole("textbox", { name: /title/i }).first()).toHaveValue("Hook");
+  await expect(page.locator("[data-shot-row]").first()).toContainText("Hook");
 });
 
 test("project list: search by name, and nothing found", async ({ page, request }) => {
@@ -298,7 +276,7 @@ test("project defaults on Overview: pick 1080p and 50 fps", async ({ page, reque
   await expect(page.getByRole("radio", { name: "No voice (automatic)" })).toBeChecked();
 });
 
-test("a project with no cast: add a shot and nothing asks for a character", async ({ page }) => {
+test("a project with no cast: a shot with no words, and nothing asks for a character", async ({ page, request }) => {
   const dialog = await newProjectDialog(page);
   await dialog.getByRole("textbox").first().fill("Busy Street");
   await dialog.getByRole("button", { name: "Create" }).click();
@@ -307,10 +285,19 @@ test("a project with no cast: add a shot and nothing asks for a character", asyn
   await expect(stage(page, "Cast")).toHaveAccessibleName("Cast To do");
   await expect(stage(page, "Cast")).not.toHaveAttribute("aria-current", "step");
   await expect(rail(page).getByRole("button", { name: "Open Cast" })).toHaveCount(0);
+  const listed = await request.get(`${API_BASE}/api/storyboard/projects`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+  const id = ((await listed.json()) as { projects: Array<{ id: string; name: string }> }).projects.find((p) => p.name === "Busy Street")!.id;
+  const fresh = await request.get(`${API_BASE}/api/storyboard/projects/${id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+  const revision = ((await fresh.json()) as { project: { revision: number } }).project.revision;
+  await request.post(`${API_BASE}/api/storyboard/projects/${id}/ops`, {
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" }, data: { revision, op: "add_shot", args: {} },
+  });
+  await page.reload();
   await openProjectTab(page, "Pictures");
-  await page.getByRole("button", { name: "Add shot" }).first().click();
-  await expect(page.getByText("1 shot · 4 s · 0 stale")).toBeVisible();
-  await expect(page.locator(".run-bar__unwritten")).toContainText("Shot 1 has no prompt yet"); // and no character asked for
+  const row = page.locator("[data-shot-row]").first();
+  await expect(row).toContainText("Write what we see in this shot first."); // and no character asked for
+  await expect(row).toContainText("No style or cast yet: the words alone make the picture.");
+  await expect(page.getByText("1 shot without a picture is locked or has no words yet.")).toBeVisible();
   await openProjectTab(page, "Cast");
   await expect(page.getByText(/^Optional\. A name, a few words/)).toBeVisible();
   await expect(page.getByText(/None yet\./)).toHaveCount(2);
@@ -419,68 +406,54 @@ test("cast: pictures from a chosen file, a paste and a drop on the tab", async (
   await expect(page.getByRole("article", { name: "old lighthouse keeper" }).getByRole("button", { name: /^Remove picture/ })).toHaveCount(1);
 });
 
-test("takes: pick another take, then lock the shot and the strip follows", async ({ page, request }) => {
+test("takes: a shot's picture is in the film, its clip is missing; locking it leaves it out of Make", async ({ page, request }) => {
   const project = await seedProject(request, { name: "Takes Film", shots: 1, takes: 2, prompt: "a lighthouse at dawn" });
   // The run home has no video model, which holds Make (FU-474, its own test below): answer as with one installed.
   await page.route("**/api/storyboard/projects/*/estimate", (route) =>
     route.fulfill({
       json: {
-        what: "both", shots: 1, stills: 0, clips: 1, seconds: 60, peakGb: 12, totalGb: 64, diskMb: 20,
+        what: "both", shots: 1, stills: 1, clips: 1, seconds: 60, stillSeconds: 20, peakGb: 12, totalGb: 64, diskMb: 20,
         basis: "estimated", missing: [], imageModel: "Img", videoModel: "Vid",
       },
     }),
   );
   await openProject(page, project.name, "Pictures");
 
-  await expect(page.getByText("1 shot · 4 s · 0 stale")).toBeVisible();
-  const takes = page.getByRole("radiogroup", { name: "Takes" });
-  await expect(takes.getByRole("radio")).toHaveCount(2);
-  // The takes go by their Variations panel names: both hold the same picture with no clip, so the second is a copy.
-  await expect(takes.getByRole("radio", { name: "Picture 1, copy 2 · Active take" })).toBeChecked();
-  await takes.getByRole("radio", { name: "Picture 1", exact: true }).click();
-  await expect(takes.getByRole("radio", { name: "Picture 1 · Active take" })).toBeChecked();
-  await expect(takes.getByRole("radio", { name: "Picture 1, copy 2", exact: true })).not.toBeChecked();
+  // Both takes hold the same picture with no clip: one picture, in the film; both takes are in the shot's takes.
+  await expect(page.getByText("1 of 1 shots have a picked picture.")).toBeVisible();
+  const row = page.locator("[data-shot-row]").first();
+  await expect(row.getByRole("button", { name: "Picture 1, in the film" })).toHaveAttribute("aria-pressed", "true");
+  await expect(row.getByRole("button", { name: "All 2 takes" })).toBeVisible();
 
-  // The takes are stills with no clip, so the shot still needs its clip: Make missing counts it (P1-1), and the
-  // card offers Make clip.
-  await expect(page.getByText("1 shot needs work: 1 has a still and needs its clip")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Make 1 missing/ })).toBeEnabled();
-  await expect(page.locator(".shot-card").getByRole("button", { name: "Make clip" })).toBeVisible();
-  await moreWays(page);
-  await expect(page.getByRole("button", { name: "Make all unlocked" })).toBeEnabled();
+  // The shot still needs its clip: Clips counts it and offers to make it from the picked picture.
+  await openProjectTab(page, "Clips");
+  await expect(page.getByText("0 of 1 shots have a clip in the film.")).toBeVisible();
+  await expect(page.locator("[data-shot-row]").first()).toContainText("Starts from picture 1.");
+  await expect(page.getByRole("button", { name: "Make a clip for the 1 shot without one" })).toBeEnabled();
 
-  const lock = page.getByRole("button", { name: "Lock this shot" });
-  await expect(lock).toHaveAttribute("aria-pressed", "false");
-  await lock.click();
-  const unlock = page.getByRole("button", { name: "Unlock this shot" });
-  await expect(unlock).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Locked", { exact: true })).toBeVisible();
-  // A locked shot is skipped, so there is nothing left for either Make button.
-  await expect(page.getByRole("button", { name: "Make all unlocked" })).toBeDisabled();
-  // With nothing to make, the run bar shows no dead Make missing button.
-  await expect(page.getByRole("button", { name: "Make missing", exact: true })).toHaveCount(0);
-  await unlock.click();
-  await expect(page.getByRole("button", { name: "Make all unlocked" })).toBeEnabled();
-
-  // A new take is asked for from the shot menu, beside the other remakes; the card then says so.
-  await page.locator(".shot-card").getByRole("button", { name: /^More actions for shot/ }).click();
-  await page.getByRole("menuitem", { name: "Make a new take next run" }).click();
-  await expect(page.getByText("New take next run")).toBeVisible();
-  // These takes are stills without a clip: they say so instead of "Done".
-  await expect(page.locator(".shot-card__status")).toHaveText("Still only");
+  // Locked, the shot is left out of Make, and its row says how to change that.
+  const latest = await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+  const film = ((await latest.json()) as { project: { revision: number; shots: Array<{ id: string }> } }).project;
+  await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, {
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    data: { revision: film.revision, op: "lock", args: { shotId: film.shots[0].id, locked: true } },
+  });
+  await page.reload();
+  await expect(page.getByText("1 shot without a clip is locked.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Make a clip for/ })).toHaveCount(0);
+  await expect(page.locator("[data-shot-row]").first()).toContainText("Shot 1 is locked. Unlock it in Shots to make clips.");
 });
 
 test("no video model installed: Make is held and says why (FU-474)", async ({ page, request }) => {
   // The run home has no image or video model; the backend's own estimate names what is missing.
   const project = await seedProject(request, { name: "No Model Film", shots: 1, takes: 1, prompt: "a lighthouse at dawn" });
-  await openProject(page, project.name, "Pictures");
-  const runBar = page.getByRole("region", { name: "Make shots" });
-  await expect(runBar).toContainText("No video model is installed.");
-  const make = runBar.getByRole("button", { name: /^Make 1 missing/ });
+  await openProject(page, project.name, "Clips");
+  const clips = page.locator("#project-panel-clips");
+  await expect(clips.getByRole("note").first()).toContainText("No video model is installed.");
+  const make = clips.getByRole("button", { name: "Make a clip for the 1 shot without one" });
   await expect(make).toBeDisabled();
   await expect(make).toHaveAttribute("title", /No video model is installed\./);
-  await moreWays(page);
-  await expect(runBar.getByRole("button", { name: "Make all unlocked" })).toBeDisabled();
+  await expect(clips.getByRole("button", { name: "More clips" }).or(clips.getByRole("button", { name: "Make clips" }))).toBeDisabled();
 
   // The rail's batch button (Overview's next-step card before 25 November) is held for the same reason.
   await openProjectTab(page, "Overview");
@@ -651,21 +624,26 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await openProjectTab(page, "Overview");
   await expect(page.getByText(/^2 shots · 0 with a clip · 1 still only/)).toBeVisible();
   // Until the lead starts, Overview's one bright button is "Start the lead": the stage line has no button there.
-  // "Work by hand instead" goes to Pictures, where a shot is added by hand.
+  // "Work by hand instead" goes to Pictures.
   await expect(rail(page).locator(".stage-rail__button")).toHaveCount(0);
   await page.locator(".lead-panel").getByRole("button", { name: "Work by hand instead" }).click();
   await expect(page.locator("#project-panel-pictures")).toBeVisible();
   await expect(rail(page).getByRole("tab", { selected: true })).toHaveAccessibleName(/^Pictures /);
 
-  // The Storyboard run bar: neither shot has a prompt, so Make leaves both out and says so (review 2026-12-15).
-  const runBar = page.getByRole("region", { name: "Make shots" });
-  await expect(runBar.getByRole("button", { name: /^Make \d+ missing/ })).toHaveCount(0);
-  await expect(runBar).toContainText("Shots 1, 2 have no prompt yet, so Make leaves them out.");
-  await expect(page.getByRole("group", { name: "Shot lengths" }).getByRole("button")).toHaveCount(2);
+  // Pictures: shot 1 has its imported picture; shot 2 has no words yet, so Make leaves it out and says so.
+  await expect(page.getByText("1 of 2 shots have a picked picture.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Make a picture for/ })).toHaveCount(0);
+  await expect(page.getByText("1 shot without a picture is locked or has no words yet.")).toBeVisible();
+  await expect(page.locator("[data-shot-row]").nth(1)).toContainText("Write what we see in this shot first.");
 
-  // Use the still as a reference: the Cast gets an entry with that picture and the guide ticks Cast.
-  await page.getByRole("button", { name: "More actions for shot 1" }).click();
-  await page.getByRole("menuitem", { name: "Use still as reference" }).click();
+  // A character with a picture: the Cast gets an entry and the guide ticks Cast.
+  const latest = await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+  const revision = ((await latest.json()) as { project: { revision: number } }).project.revision;
+  await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, {
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    data: { revision, op: "add_reference", args: { kind: "character", name: "Mara", image: writeFixtureMedia().still } },
+  });
+  await page.reload();
   await expect(page.getByRole("tab", { name: /^Cast/ })).toContainText("1");
   await openProjectTab(page, "Cast");
   await expect(page.locator(".cast-card").getByRole("button", { name: /^Remove picture/ })).toHaveCount(1);

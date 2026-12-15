@@ -4051,7 +4051,8 @@
       "timeWhat": "{n, plural, one {# image} other {# images}}",
       "oneModel": "Chaque image est créée avec le modèle d’image du film en {width} × {height} et utilise les images de style et de distribution de sa ligne.",
       "oneModelPlain": "Chaque image est créée avec le modèle d’image du film à sa taille et utilise les images de style et de distribution de sa ligne.",
-      "goClips": "Aller à Clips"
+      "goClips": "Aller à Clips",
+      "leftOut": "{n, plural, one {# plan sans image est verrouillé ou n’a pas encore de texte.} other {# plans sans image sont verrouillés ou n’ont pas encore de texte.}}"
     },
     "clips": {
       "row": {
@@ -4106,7 +4107,8 @@
       "timeWhatModel": "{seconds} s de clips avec {model}",
       "timeWhat": "{seconds} s de clips",
       "small": "{n, plural, one {# plan est réglé en taille réelle et a un brouillon dans le film.} other {# plans sont réglés en taille réelle et ont un brouillon dans le film.}}",
-      "makeSmallFull": "{n, plural, one {Le créer en taille réelle} other {Les créer en taille réelle}}"
+      "makeSmallFull": "{n, plural, one {Le créer en taille réelle} other {Les créer en taille réelle}}",
+      "lockedOut": "{n, plural, one {# plan sans clip est verrouillé.} other {# plans sans clip sont verrouillés.}}"
     }
   }
 }

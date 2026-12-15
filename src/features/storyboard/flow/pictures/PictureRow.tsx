@@ -21,8 +21,10 @@ export interface PictureRowProps {
   onCount: (count: VariationCount) => void;
   /** The time of one picture. */
   perPicture: TimeFigure | null;
-  /** Why making and picking are off (the lead holds the project), or null. */
+  /** Why picking is off (the lead holds the project), or null. */
   hold: string | null;
+  /** Why making is off (the lead holds the project, or no picture model is installed), or null. */
+  makeOff: string | null;
   busy: boolean;
   /** A note under the row ("Picture 2 is in the film…"), with its buttons. */
   notice?: React.ReactNode;
@@ -36,13 +38,13 @@ export interface PictureRowProps {
 }
 
 export function PictureRow(props: PictureRowProps) {
-  const { project, shot, number, quality, slots, failure, count, perPicture, hold, busy } = props;
+  const { project, shot, number, quality, slots, failure, count, perPicture, hold, makeOff, busy } = props;
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const title = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
   const choices = pictureChoices(shot, quality);
   const locked = shot.locked ? t("flow.pictures.row.locked", { defaultValue: "Shot {n} is locked. Unlock it in Shots to make pictures.", n: number }) : null;
-  const off = hold ?? locked;
+  const off = makeOff ?? locked;
   const ownPicture = makesPicture(shot);
   const words = hasWords(shot);
   const made = choices.length > 0;

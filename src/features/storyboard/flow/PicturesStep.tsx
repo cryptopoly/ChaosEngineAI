@@ -10,8 +10,10 @@ import { useTranslation } from "react-i18next";
 import type { VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
 import type { TFn } from "../qualityText";
+import { modelsMissingReason } from "../storyboardLogic";
 import { canMoreStills } from "../variations/variationsLogic";
 import {
+  hasAnyPicture,
   hasClipInFilm,
   hasPictureInFilm,
   makingSlots,
@@ -48,7 +50,10 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab }: Flow
   const each = perPicture(estimates.picture);
   const model = estimates.picture?.imageModel ?? null;
   const runs = [story.batch, ...(story.waitingRuns ?? [])];
-  const off = hold;
+  const noModel = modelsMissingReason(estimates.picture);
+  const off = hold ?? noModel;
+  // Shots that still need a picture but that Make leaves out: locked, or no words yet.
+  const leftOut = shots.filter((s) => s.startFrom === "generate" && s.status !== "missing" && !hasAnyPicture(s)).length - missing.length;
   const target = quality?.target;
   const shape = (target ? { "--flow-ratio": `${target.width} / ${target.height}` } : {}) as CSSProperties;
 
@@ -79,8 +84,9 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab }: Flow
     );
   }
 
-  const makeAll = missing.length > 0
-    ? t("flow.pictures.makeMissing", { defaultValue: "{n, plural, one {Make a picture for the # shot without one} other {Make a picture for the # shots without one}}", n: missing.length })
+  const makeAll = t("flow.pictures.makeMissing", { defaultValue: "{n, plural, one {Make a picture for the # shot without one} other {Make a picture for the # shots without one}}", n: missing.length });
+  const nothing = leftOut > 0
+    ? t("flow.pictures.leftOut", { defaultValue: "{n, plural, one {# shot without a picture is locked or has no words yet.} other {# shots without a picture are locked or have no words yet.}}", n: leftOut })
     : t("flow.pictures.allHave", { defaultValue: "Every shot has a picture" });
   const allTime = timesN(each, missing.length);
 
@@ -89,11 +95,14 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab }: Flow
       <RunStrip story={story} hold={hold} />
       <section className="flow-make__card" aria-label={t("flow.pictures.title", { defaultValue: "Pictures" })}>
         <ProgressLine text={t("flow.pictures.progress", { defaultValue: "{n} of {total} shots have a picked picture.", n: done, total: shots.length })} done={done} total={shots.length}>
-          <button type="button" className="primary-button" disabled={missing.length === 0 || off !== null || story.busy} title={off ?? undefined}
-            onClick={() => void story.startBatch("still", missing, false, false)}>
-            {makeAll}
-          </button>
+          {missing.length > 0 ? (
+            <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
+              onClick={() => void story.startBatch("still", missing, false, false)}>
+              {makeAll}
+            </button>
+          ) : <span className="muted-text">{nothing}</span>}
         </ProgressLine>
+        {noModel ? <p className="callout warning" role="note">{noModel}</p> : null}
         {missing.length > 0 ? (
           <TimeLine figure={allTime} basis={basisText(tf, allTime)}
             what={model
@@ -113,7 +122,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab }: Flow
           <PictureRow key={shot.id} project={project} shot={shot} number={index + 1} quality={quality}
             slots={makingSlots(runs, shot, "still")} failure={failure}
             count={counts[shot.id] ?? 4} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
-            perPicture={each} hold={off} busy={story.busy}
+            perPicture={each} hold={hold} makeOff={off} busy={story.busy}
             notice={notice ? (
               <div className="flow-make__notice" role="status">
                 <span className="muted-text">{notice.text}</span>

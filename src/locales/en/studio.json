@@ -4051,7 +4051,8 @@
       "timeWhat": "{n, plural, one {# picture} other {# pictures}}",
       "oneModel": "Every picture is made with the film's picture model at {width} × {height}, and uses the style and cast pictures shown on its row.",
       "oneModelPlain": "Every picture is made with the film's picture model at the film's size, and uses the style and cast pictures shown on its row.",
-      "goClips": "Go to Clips"
+      "goClips": "Go to Clips",
+      "leftOut": "{n, plural, one {# shot without a picture is locked or has no words yet.} other {# shots without a picture are locked or have no words yet.}}"
     },
     "clips": {
       "row": {
@@ -4106,7 +4107,8 @@
       "timeWhatModel": "{seconds} s of clips with {model}",
       "timeWhat": "{seconds} s of clips",
       "small": "{n, plural, one {# shot is set to full size and has a draft in the film.} other {# shots are set to full size and have a draft in the film.}}",
-      "makeSmallFull": "{n, plural, one {Make it at full size} other {Make them at full size}}"
+      "makeSmallFull": "{n, plural, one {Make it at full size} other {Make them at full size}}",
+      "lockedOut": "{n, plural, one {# shot without a clip is locked.} other {# shots without a clip are locked.}}"
     }
   }
 }

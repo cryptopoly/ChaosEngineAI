@@ -148,4 +148,23 @@ test.describe("Pictures and Clips steps", () => {
       expect(await sideways(page)).toBeLessThanOrEqual(0);
     });
   });
+
+  test("Pictures: Edit the words opens the shot on Shots with its words focused; More settings uses the step words and has no Make (review M6)", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Flow words");
+    await mockVariationRuns(page, film);
+    await openProject(page, film.name, "Pictures");
+    await row(page, 2).getByRole("button", { name: "Edit the words" }).click();
+    await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Shots\b/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(".flow-shot").nth(1).locator("textarea:not([disabled])").first()).toBeFocused();
+
+    await openProjectTab(page, "Pictures");
+    await row(page, 1).getByRole("button", { name: "More settings" }).click();
+    const editor = page.locator(".shot-editor");
+    const title = film.shots[0].title?.trim();
+    await expect(editor.getByRole("heading", { level: 3 }).first()).toHaveText(title ? `Shot 1: ${title}` : "Shot 1");
+    await expect(editor.getByLabel("What we see")).toBeVisible();
+    await expect(editor.getByLabel("What moves")).toBeVisible();
+    await expect(editor).not.toContainText("Still prompt");
+    await expect(editor.getByRole("button", { name: "Make this shot" })).toHaveCount(0);
+  });
 });

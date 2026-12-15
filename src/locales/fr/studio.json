@@ -1886,7 +1886,7 @@
       "importHint": "Ajoute une nouvelle prise depuis un fichier ou vos galeries. Rien n'est écrasé.",
       "importKind": "Choisissez une image (png, jpg, webp) ou une vidéo (mp4, mov, webm).",
       "length": "Durée (s)",
-      "motionPrompt": "Prompt de mouvement",
+      "motionPrompt": "Ce qui bouge",
       "nativeSound": "Niveau sonore du plan (dB)",
       "references": "Références",
       "relinkHint": "Associez la prise manquante à un nouveau fichier.",
@@ -1897,11 +1897,11 @@
       "seedRandom": "Aléatoire",
       "speed": "Vitesse",
       "startFrom": "Partir de",
-      "startFromGenerate": "Une nouvelle image fixe",
+      "startFromGenerate": "Une nouvelle image",
       "startFromPrevious": "Dernière image du plan précédent",
       "startFromText": "Texte seul (sans image)",
       "startFromUpload": "Mon image",
-      "stillPrompt": "Prompt de l'image fixe",
+      "stillPrompt": "Ce que l’on voit",
       "title": "Plan {n}",
       "trimIn": "Début du rognage (s)",
       "trimOut": "Fin du rognage (s)",
@@ -1955,7 +1955,8 @@
       "takeBoth": "Plan {shot}, prise {take} : image fixe et clip",
       "takeStill": "Plan {shot}, prise {take} : image fixe",
       "takeClip": "Plan {shot}, prise {take} : clip",
-      "otherProjects": "Autres projets et galeries"
+      "otherProjects": "Autres projets et galeries",
+      "titleNamed": "Plan {n} : {title}"
     },
     "estimate": {
       "need": "{n, plural, one {# plan nécessite une nouvelle prise} other {# plans nécessitent une nouvelle prise}}",
@@ -2143,16 +2144,16 @@
       "noClipYet": "Pas encore de clip dans cette prise."
     },
     "remake": {
-      "clip": "Refaire seulement le clip",
-      "still": "Refaire seulement l'image fixe",
+      "clip": "Refaire le clip",
+      "still": "Refaire l'image",
       "outdatedStatus": "Nouvelle image fixe · clip pas encore refait",
       "outdatedTitle": "Cette prise a une nouvelle image fixe ; son clip a été fait à partir de l'ancienne. Refaites le clip pour correspondre.",
       "outdatedAction": "Refaire le clip",
       "timed": "{action} · environ {time}",
       "untimed": "{action} · durée inconnue",
       "label": "Refaire une moitié de la prise",
-      "clipTitle": "Une nouvelle prise qui garde cette image fixe et fait un nouveau clip avec une nouvelle graine.",
-      "stillTitle": "Une nouvelle image fixe avec une nouvelle graine. Le clip reste jusqu'à ce que vous le refassiez, et le plan indique qu'il est en retard.",
+      "clipTitle": "Une nouvelle prise qui garde cette image et crée un nouveau clip avec une nouvelle graine.",
+      "stillTitle": "Une nouvelle image avec une nouvelle graine. Le clip reste jusqu'à ce que vous le refassiez, et le plan indique qu'il est en retard.",
       "outdatedBadge": "Clip en retard"
     },
     "sample": {
@@ -4292,9 +4293,10 @@
         "noWords": "Décrivez d’abord ce qu’on voit dans ce plan.",
         "label": "Plan {n} : {title}",
         "seconds": "{n} s",
-        "edit": "Modifier le plan",
+        "edit": "Plus de réglages",
         "takes": "Les {n} prises",
-        "retry": "Réessayer"
+        "retry": "Réessayer",
+        "words": "Modifier les mots"
       },
       "goShots": "Aller à Plans",
       "tile": {

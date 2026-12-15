@@ -64,7 +64,8 @@ type FormatPatch = { defaults: Record<string, unknown> };
 
 export interface ShotEditRequest {
   shotId: string;
-  field?: "length";
+  /** "length": the shot's editor on its length (Pictures); "words": the shot on Shots with its words focused. */
+  field?: "length" | "words";
 }
 
 export interface ProjectShellProps {
@@ -158,14 +159,15 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   // Set by a fix that wants one field of a shot (Lengthen, Shorten): Pictures opens that shot's editor on it.
   const [editRequest, setEditRequest] = useState<ShotEditRequest | null>(null);
 
-  const openShot = (shotId: string | null, field?: "length") => {
+  const openShot = (shotId: string | null, field?: "length" | "words") => {
     if (shotId && field) {
       setEditRequest({ shotId, field });
       setFocusShotId(null);
     } else {
       setFocusShotId(shotId);
     }
-    onTab("pictures");
+    // A shot's words are edited on Shots; everything else about it on Pictures.
+    onTab(field === "words" ? "shots" : "pictures");
   };
 
   const state = shellState({ backendOnline, notFound: story.notFound, loaded: Boolean(project && timeline), error: story.error });

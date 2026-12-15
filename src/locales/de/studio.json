@@ -1886,7 +1886,7 @@
       "importHint": "Fügt einen neuen Take aus einer Datei oder deinen Galerien hinzu. Nichts wird überschrieben.",
       "importKind": "Wähle ein Bild (png, jpg, webp) oder ein Video (mp4, mov, webm).",
       "length": "Länge (s)",
-      "motionPrompt": "Bewegungs-Prompt",
+      "motionPrompt": "Was sich bewegt",
       "nativeSound": "Shot-Tonpegel (dB)",
       "references": "Referenzen",
       "relinkHint": "Verweise den fehlenden Take auf eine neue Datei.",
@@ -1897,11 +1897,11 @@
       "seedRandom": "Zufällig",
       "speed": "Geschwindigkeit",
       "startFrom": "Start mit",
-      "startFromGenerate": "Neues Standbild",
+      "startFromGenerate": "Ein neues Bild",
       "startFromPrevious": "Letztes Bild des vorherigen Shots",
       "startFromText": "Nur Text (kein Bild)",
       "startFromUpload": "Mein Bild",
-      "stillPrompt": "Standbild-Prompt",
+      "stillPrompt": "Was wir sehen",
       "title": "Shot {n}",
       "trimIn": "Anfang kürzen (s)",
       "trimOut": "Ende kürzen (s)",
@@ -1955,7 +1955,8 @@
       "takeBoth": "Shot {shot}, Take {take}: Standbild und Clip",
       "takeStill": "Shot {shot}, Take {take}: Standbild",
       "takeClip": "Shot {shot}, Take {take}: Clip",
-      "otherProjects": "Andere Projekte und die Galerien"
+      "otherProjects": "Andere Projekte und die Galerien",
+      "titleNamed": "Shot {n}: {title}"
     },
     "estimate": {
       "need": "{n, plural, one {# Shot braucht einen neuen Take} other {# Shots brauchen einen neuen Take}}",
@@ -2143,16 +2144,16 @@
       "noClipYet": "In diesem Take ist noch kein Clip."
     },
     "remake": {
-      "clip": "Nur Clip neu machen",
-      "still": "Nur Standbild neu machen",
+      "clip": "Clip neu erstellen",
+      "still": "Bild neu erstellen",
       "outdatedStatus": "Neues Standbild · Clip noch nicht neu gemacht",
       "outdatedTitle": "Dieser Take hat ein neues Standbild; sein Clip wurde aus dem alten gemacht. Mach den Clip neu, damit er passt.",
       "outdatedAction": "Clip neu machen",
       "timed": "{action} · etwa {time}",
       "untimed": "{action} · Zeit unbekannt",
       "label": "Eine Hälfte des Takes neu machen",
-      "clipTitle": "Ein neuer Take, der dieses Standbild behält und mit einem neuen Seed einen neuen Clip erzeugt.",
-      "stillTitle": "Ein neues Standbild mit einem neuen Seed. Der Clip bleibt, bis du ihn neu machst, und der Shot zeigt an, dass er hinterherhinkt.",
+      "clipTitle": "Ein neuer Take, der dieses Bild behält und mit einem neuen Seed einen neuen Clip erstellt.",
+      "stillTitle": "Ein neues Bild mit einem neuen Seed. Der Clip bleibt, bis du ihn neu erstellst, und der Shot zeigt, dass er veraltet ist.",
       "outdatedBadge": "Clip hinkt hinterher"
     },
     "sample": {
@@ -4292,9 +4293,10 @@
         "noWords": "Beschreibe zuerst, was man in diesem Shot sieht.",
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
-        "edit": "Shot bearbeiten",
+        "edit": "Weitere Einstellungen",
         "takes": "Alle {n} Takes",
-        "retry": "Erneut versuchen"
+        "retry": "Erneut versuchen",
+        "words": "Worte bearbeiten"
       },
       "goShots": "Zu den Einstellungen",
       "tile": {

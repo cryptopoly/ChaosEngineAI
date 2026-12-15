@@ -1955,7 +1955,8 @@
       "takeBoth": null,
       "takeStill": null,
       "takeClip": null,
-      "otherProjects": null
+      "otherProjects": null,
+      "titleNamed": null
     },
     "estimate": {
       "need": "{n, plural, other {nID chu' poQ # 'ay''}}",
@@ -4294,7 +4295,8 @@
         "seconds": null,
         "edit": null,
         "takes": null,
-        "retry": null
+        "retry": null,
+        "words": null
       },
       "goShots": null,
       "tile": {

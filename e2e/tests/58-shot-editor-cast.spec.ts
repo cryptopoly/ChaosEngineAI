@@ -45,7 +45,7 @@ async function seed(request: APIRequestContext, name: string) {
 test("Import footage: this project's takes first, a take imports as a new take", async ({ page, request }) => {
   const project = await seed(request, "Import Footage Film");
   await openProject(page, "Import Footage Film", "Pictures");
-  await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
+  await page.locator("[data-shot-row]").first().getByRole("button", { name: "More settings" }).click();
   const editor = page.locator(".shot-editor");
   const own = editor.getByTestId("import-this-project");
   await expect(own.getByText("From this project")).toBeVisible();
@@ -64,7 +64,7 @@ test("Import footage: this project's takes first, a take imports as a new take",
 test("an unnamed character: never its id, and Name it saves a name", async ({ page, request }) => {
   const project = await seed(request, "Unnamed Cast Film");
   await openProject(page, "Unnamed Cast Film", "Pictures");
-  await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
+  await page.locator("[data-shot-row]").first().getByRole("button", { name: "More settings" }).click();
   const editor = page.locator(".shot-editor");
   const refs = editor.locator("fieldset.shot-editor__refs").first();
   await expect(refs.getByText("No name, words or picture yet, so no shot uses it.")).toBeVisible();
@@ -82,7 +82,7 @@ test("an empty character can be removed from the shot editor, and its Cast card 
   await openProject(page, "Empty Cast Film", "Cast");
   await expect(page.getByText("Empty: give it a name, a few words or a picture, or remove it.")).toBeVisible();
   await openProject(page, "Empty Cast Film", "Pictures");
-  await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
+  await page.locator("[data-shot-row]").first().getByRole("button", { name: "More settings" }).click();
   const refs = page.locator(".shot-editor fieldset.shot-editor__refs").first();
   await refs.getByRole("button", { name: "Remove" }).click();
   await expect(refs).not.toContainText("Unnamed character");

@@ -1886,7 +1886,7 @@
       "importHint": "Adiciona um novo take a partir de um arquivo ou das suas galerias. Nada é sobrescrito.",
       "importKind": "Escolha uma imagem (png, jpg, webp) ou um vídeo (mp4, mov, webm).",
       "length": "Duração (s)",
-      "motionPrompt": "Prompt de movimento",
+      "motionPrompt": "O que se move",
       "nativeSound": "Nível de som do plano (dB)",
       "references": "Referências",
       "relinkHint": "Aponte o take ausente para um novo arquivo.",
@@ -1897,11 +1897,11 @@
       "seedRandom": "Aleatório",
       "speed": "Velocidade",
       "startFrom": "Começar de",
-      "startFromGenerate": "Uma nova imagem estática",
+      "startFromGenerate": "Uma nova imagem",
       "startFromPrevious": "Último quadro do plano anterior",
       "startFromText": "Somente texto (sem imagem)",
       "startFromUpload": "Minha imagem",
-      "stillPrompt": "Prompt da imagem estática",
+      "stillPrompt": "O que vemos",
       "title": "Plano {n}",
       "trimIn": "Corte do início (s)",
       "trimOut": "Corte do fim (s)",
@@ -1955,7 +1955,8 @@
       "takeBoth": "Plano {shot}, take {take}: imagem e clipe",
       "takeStill": "Plano {shot}, take {take}: imagem",
       "takeClip": "Plano {shot}, take {take}: clipe",
-      "otherProjects": "Outros projetos e as galerias"
+      "otherProjects": "Outros projetos e as galerias",
+      "titleNamed": "Plano {n}: {title}"
     },
     "estimate": {
       "need": "{n, plural, one {# plano precisa de um novo take} other {# planos precisam de um novo take}}",
@@ -2143,16 +2144,16 @@
       "noClipYet": "Esta versão ainda não tem clipe."
     },
     "remake": {
-      "clip": "Refazer só o clipe",
-      "still": "Refazer só a imagem",
+      "clip": "Refazer o clipe",
+      "still": "Refazer a imagem",
       "outdatedStatus": "Nova imagem · clipe ainda não refeito",
       "outdatedTitle": "Esta versão tem uma nova imagem; o clipe foi feito a partir da antiga. Refaça o clipe para combinar.",
       "outdatedAction": "Refazer clipe",
       "timed": "{action} · cerca de {time}",
       "untimed": "{action} · tempo desconhecido",
       "label": "Refazer uma metade da versão",
-      "clipTitle": "Uma nova versão que mantém esta imagem e cria um novo clipe com um novo seed.",
-      "stillTitle": "Uma nova imagem com um novo seed. O clipe permanece até você refazê-lo, e o plano indica que ele está defasado.",
+      "clipTitle": "Uma nova tomada que mantém esta imagem e cria um novo clipe com uma nova seed.",
+      "stillTitle": "Uma nova imagem com uma nova seed. O clipe fica até você refazê-lo, e o plano mostra que está desatualizado.",
       "outdatedBadge": "Clipe defasado"
     },
     "sample": {
@@ -4292,9 +4293,10 @@
         "noWords": "Escreva primeiro o que se vê neste plano.",
         "label": "Plano {n}: {title}",
         "seconds": "{n} s",
-        "edit": "Editar plano",
+        "edit": "Mais ajustes",
         "takes": "Todas as {n} tomadas",
-        "retry": "Tentar novamente"
+        "retry": "Tentar novamente",
+        "words": "Editar as palavras"
       },
       "goShots": "Ir para Planos",
       "tile": {

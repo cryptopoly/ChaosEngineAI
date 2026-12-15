@@ -1886,7 +1886,7 @@
       "importHint": "ファイルまたはギャラリーから新しいテイクを追加します。何も上書きされません。",
       "importKind": "画像（png、jpg、webp）または動画（mp4、mov、webm）を選んでください。",
       "length": "長さ（秒）",
-      "motionPrompt": "モーションプロンプト",
+      "motionPrompt": "動くもの",
       "nativeSound": "ショットの音量（dB）",
       "references": "参照",
       "relinkHint": "見つからないテイクを新しいファイルに関連付けます。",
@@ -1897,11 +1897,11 @@
       "seedRandom": "ランダム",
       "speed": "速度",
       "startFrom": "開始方法",
-      "startFromGenerate": "新しい静止画",
+      "startFromGenerate": "新しい画像",
       "startFromPrevious": "前のショットの最後のフレーム",
       "startFromText": "テキストのみ（画像なし）",
       "startFromUpload": "自分の画像",
-      "stillPrompt": "静止画プロンプト",
+      "stillPrompt": "見えるもの",
       "title": "ショット {n}",
       "trimIn": "イン点（秒）",
       "trimOut": "アウト点（秒）",
@@ -1955,7 +1955,8 @@
       "takeBoth": "ショット {shot}、テイク {take}: 静止画とクリップ",
       "takeStill": "ショット {shot}、テイク {take}: 静止画",
       "takeClip": "ショット {shot}、テイク {take}: クリップ",
-      "otherProjects": "ほかのプロジェクトとギャラリー"
+      "otherProjects": "ほかのプロジェクトとギャラリー",
+      "titleNamed": "ショット {n}: {title}"
     },
     "estimate": {
       "need": "{n, plural, other {# 件のショットに新しいテイクが必要です}}",
@@ -2143,16 +2144,16 @@
       "noClipYet": "このテイクにはまだクリップがありません。"
     },
     "remake": {
-      "clip": "クリップのみやり直し",
-      "still": "静止画のみやり直し",
+      "clip": "クリップを作り直す",
+      "still": "画像を作り直す",
       "outdatedStatus": "新しい静止画 · クリップは未更新",
       "outdatedTitle": "このテイクは新しい静止画を持っていますが、クリップは古い静止画から作られています。やり直して合わせてください。",
       "outdatedAction": "クリップをやり直し",
       "timed": "{action} · 約 {time}",
       "untimed": "{action} · 時間不明",
       "label": "テイクの片方をやり直す",
-      "clipTitle": "この静止画を保ち、新しいシードで新しいクリップを作る新しいテイク。",
-      "stillTitle": "新しいシードで新しい静止画を作ります。クリップはやり直すまでそのままで、ショットには遅れていることが表示されます。",
+      "clipTitle": "この画像はそのままに、新しいシードで新しいクリップを作るテイクです。",
+      "stillTitle": "新しいシードで新しい画像を作ります。クリップは作り直すまで残り、ショットには古いことが表示されます。",
       "outdatedBadge": "クリップが遅れています"
     },
     "sample": {
@@ -4292,9 +4293,10 @@
         "noWords": "まず、このショットで何が見えるかを書いてください。",
         "label": "ショット {n}: {title}",
         "seconds": "{n} 秒",
-        "edit": "ショットを編集",
+        "edit": "その他の設定",
         "takes": "全 {n} テイク",
-        "retry": "再試行"
+        "retry": "再試行",
+        "words": "言葉を編集"
       },
       "goShots": "ショットへ",
       "tile": {

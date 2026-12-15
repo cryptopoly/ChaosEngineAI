@@ -1886,7 +1886,7 @@
       "importHint": "Adds a new take from a file or from your galleries. Nothing is overwritten.",
       "importKind": "Pick an image (png, jpg, webp) or a video (mp4, mov, webm).",
       "length": "Length (s)",
-      "motionPrompt": "Motion prompt",
+      "motionPrompt": "What moves",
       "nativeSound": "Shot sound level (dB)",
       "references": "References",
       "relinkHint": "Point the missing take at a new file.",
@@ -1897,11 +1897,11 @@
       "seedRandom": "Random",
       "speed": "Speed",
       "startFrom": "Start from",
-      "startFromGenerate": "A new still",
+      "startFromGenerate": "A new picture",
       "startFromPrevious": "Last frame of the previous shot",
       "startFromText": "Text only (no picture)",
       "startFromUpload": "My image",
-      "stillPrompt": "Still prompt",
+      "stillPrompt": "What we see",
       "title": "Shot {n}",
       "trimIn": "Trim in (s)",
       "trimOut": "Trim out (s)",
@@ -1955,7 +1955,8 @@
       "takeBoth": "Shot {shot}, take {take}: still and clip",
       "takeStill": "Shot {shot}, take {take}: still",
       "takeClip": "Shot {shot}, take {take}: clip",
-      "otherProjects": "Other projects and the galleries"
+      "otherProjects": "Other projects and the galleries",
+      "titleNamed": "Shot {n}: {title}"
     },
     "estimate": {
       "need": "{n, plural, one {# shot needs a new take} other {# shots need a new take}}",
@@ -2143,16 +2144,16 @@
       "noClipYet": "No clip in this take yet."
     },
     "remake": {
-      "clip": "Redo clip only",
-      "still": "Redo still only",
+      "clip": "Make the clip again",
+      "still": "Make the picture again",
       "outdatedStatus": "New still · clip not remade yet",
       "outdatedTitle": "This take has a new still; its clip was made from the old one. Redo the clip to match.",
       "outdatedAction": "Redo clip",
       "timed": "{action} · about {time}",
       "untimed": "{action} · time unknown",
       "label": "Redo one half of the take",
-      "clipTitle": "A new take that keeps this still and makes a new clip with a new seed.",
-      "stillTitle": "A new still with a new seed. The clip stays until you redo it, and the shot shows it is behind.",
+      "clipTitle": "A new take that keeps this picture and makes a new clip with a new seed.",
+      "stillTitle": "A new picture with a new seed. The clip stays until you make it again, and the shot shows it is behind.",
       "outdatedBadge": "Clip is behind"
     },
     "sample": {
@@ -4292,9 +4293,10 @@
         "noWords": "Write what we see in this shot first.",
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
-        "edit": "Edit shot",
+        "edit": "More settings",
         "takes": "All {n} takes",
-        "retry": "Try again"
+        "retry": "Try again",
+        "words": "Edit the words"
       },
       "goShots": "Go to Shots",
       "tile": {

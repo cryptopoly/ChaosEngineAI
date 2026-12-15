@@ -1886,7 +1886,7 @@
       "importHint": "从文件或你的图库中添加一个新版本。不会覆盖任何内容。",
       "importKind": "选择图像（png、jpg、webp）或视频（mp4、mov、webm）。",
       "length": "时长（秒）",
-      "motionPrompt": "动作提示词",
+      "motionPrompt": "在动的",
       "nativeSound": "镜头声音电平（dB）",
       "references": "参考",
       "relinkHint": "将缺失的版本指向新文件。",
@@ -1897,11 +1897,11 @@
       "seedRandom": "随机",
       "speed": "速度",
       "startFrom": "起始方式",
-      "startFromGenerate": "新的静态图",
+      "startFromGenerate": "新的画面",
       "startFromPrevious": "上一个镜头的最后一帧",
       "startFromText": "仅文字（无图片）",
       "startFromUpload": "我的图像",
-      "stillPrompt": "静态图提示词",
+      "stillPrompt": "我们看到的",
       "title": "镜头 {n}",
       "trimIn": "入点（秒）",
       "trimOut": "出点（秒）",
@@ -1955,7 +1955,8 @@
       "takeBoth": "镜头 {shot}，版本 {take}：静帧和视频片段",
       "takeStill": "镜头 {shot}，版本 {take}：静帧",
       "takeClip": "镜头 {shot}，版本 {take}：视频片段",
-      "otherProjects": "其他项目和图库"
+      "otherProjects": "其他项目和图库",
+      "titleNamed": "镜头 {n}：{title}"
     },
     "estimate": {
       "need": "{n, plural, other {# 个镜头需要新版本}}",
@@ -2143,16 +2144,16 @@
       "noClipYet": "此版本还没有片段。"
     },
     "remake": {
-      "clip": "仅重做片段",
-      "still": "仅重做静帧",
+      "clip": "重新制作片段",
+      "still": "重新制作画面",
       "outdatedStatus": "新静帧 · 片段尚未重做",
       "outdatedTitle": "此版本有新静帧；其片段是根据旧静帧生成的。请重做片段以匹配。",
       "outdatedAction": "重做片段",
       "timed": "{action} · 约 {time}",
       "untimed": "{action} · 时间未知",
       "label": "重做此版本的一半",
-      "clipTitle": "使用新种子重新生成片段，并保留此静帧，得到一个新版本。",
-      "stillTitle": "使用新种子生成新静帧。片段保持不变，直到你重做它；镜头会显示片段落后。",
+      "clipTitle": "新的版本：保留这张画面，用新的种子制作新片段。",
+      "stillTitle": "用新的种子制作新画面。片段会保留，直到你重新制作它，镜头会显示它已过时。",
       "outdatedBadge": "片段已落后"
     },
     "sample": {
@@ -4292,9 +4293,10 @@
         "noWords": "请先写下这个镜头里能看到什么。",
         "label": "镜头 {n}：{title}",
         "seconds": "{n} 秒",
-        "edit": "编辑镜头",
+        "edit": "更多设置",
         "takes": "全部 {n} 个镜次",
-        "retry": "重试"
+        "retry": "重试",
+        "words": "编辑文字"
       },
       "goShots": "前往镜头",
       "tile": {

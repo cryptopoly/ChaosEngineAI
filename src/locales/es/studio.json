@@ -1886,7 +1886,7 @@
       "importHint": "Añade una toma nueva desde un archivo o tus galerías. No se sobrescribe nada.",
       "importKind": "Elige una imagen (png, jpg, webp) o un video (mp4, mov, webm).",
       "length": "Duración (s)",
-      "motionPrompt": "Prompt de movimiento",
+      "motionPrompt": "Lo que se mueve",
       "nativeSound": "Nivel de sonido del plano (dB)",
       "references": "Referencias",
       "relinkHint": "Apunta la toma que falta a un archivo nuevo.",
@@ -1897,11 +1897,11 @@
       "seedRandom": "Aleatorio",
       "speed": "Velocidad",
       "startFrom": "Empezar desde",
-      "startFromGenerate": "Una imagen fija nueva",
+      "startFromGenerate": "Una imagen nueva",
       "startFromPrevious": "Último fotograma del plano anterior",
       "startFromText": "Solo texto (sin imagen)",
       "startFromUpload": "Mi imagen",
-      "stillPrompt": "Prompt de la imagen fija",
+      "stillPrompt": "Lo que vemos",
       "title": "Plano {n}",
       "trimIn": "Recorte de inicio (s)",
       "trimOut": "Recorte del final (s)",
@@ -1955,7 +1955,8 @@
       "takeBoth": "Plano {shot}, toma {take}: imagen fija y clip",
       "takeStill": "Plano {shot}, toma {take}: imagen fija",
       "takeClip": "Plano {shot}, toma {take}: clip",
-      "otherProjects": "Otros proyectos y las galerías"
+      "otherProjects": "Otros proyectos y las galerías",
+      "titleNamed": "Plano {n}: {title}"
     },
     "estimate": {
       "need": "{n, plural, one {# plano necesita una toma nueva} other {# planos necesitan una toma nueva}}",
@@ -2143,16 +2144,16 @@
       "noClipYet": "Aún no hay clip en esta toma."
     },
     "remake": {
-      "clip": "Rehacer solo el clip",
-      "still": "Rehacer solo la imagen fija",
+      "clip": "Rehacer el clip",
+      "still": "Rehacer la imagen",
       "outdatedStatus": "Nueva imagen fija · clip aún no rehecho",
       "outdatedTitle": "Esta toma tiene una imagen fija nueva; su clip se hizo con la anterior. Rehaz el clip para que coincida.",
       "outdatedAction": "Rehacer clip",
       "timed": "{action} · unos {time}",
       "untimed": "{action} · tiempo desconocido",
       "label": "Rehacer una mitad de la toma",
-      "clipTitle": "Una toma nueva que conserva esta imagen fija y genera un clip nuevo con una semilla nueva.",
-      "stillTitle": "Una imagen fija nueva con una semilla nueva. El clip se mantiene hasta que lo rehagas, y el plano indica que va por detrás.",
+      "clipTitle": "Una toma nueva que conserva esta imagen y crea un clip nuevo con una semilla nueva.",
+      "stillTitle": "Una imagen nueva con una semilla nueva. El clip se queda hasta que lo rehagas, y el plano muestra que está desfasado.",
       "outdatedBadge": "El clip va por detrás"
     },
     "sample": {
@@ -4292,9 +4293,10 @@
         "noWords": "Escribe primero lo que se ve en este plano.",
         "label": "Plano {n}: {title}",
         "seconds": "{n} s",
-        "edit": "Editar plano",
+        "edit": "Más ajustes",
         "takes": "Las {n} tomas",
-        "retry": "Reintentar"
+        "retry": "Reintentar",
+        "words": "Editar las palabras"
       },
       "goShots": "Ir a Planos",
       "tile": {

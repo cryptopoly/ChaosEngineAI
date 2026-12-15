@@ -1886,7 +1886,7 @@
       "importHint": "從檔案或你的圖庫中新增一個新版本。不會覆蓋任何內容。",
       "importKind": "選擇影像（png、jpg、webp）或影片（mp4、mov、webm）。",
       "length": "長度（秒）",
-      "motionPrompt": "動作提示詞",
+      "motionPrompt": "在動的",
       "nativeSound": "鏡頭聲音位準（dB）",
       "references": "參考",
       "relinkHint": "將遺失的版本指向新檔案。",
@@ -1897,11 +1897,11 @@
       "seedRandom": "隨機",
       "speed": "速度",
       "startFrom": "起始方式",
-      "startFromGenerate": "新的靜態圖",
+      "startFromGenerate": "新的畫面",
       "startFromPrevious": "上一個鏡頭的最後一幀",
       "startFromText": "僅文字（無圖片）",
       "startFromUpload": "我的影像",
-      "stillPrompt": "靜態圖提示詞",
+      "stillPrompt": "我們看到的",
       "title": "鏡頭 {n}",
       "trimIn": "入點（秒）",
       "trimOut": "出點（秒）",
@@ -1955,7 +1955,8 @@
       "takeBoth": "鏡頭 {shot}，版本 {take}：靜態畫面和影片片段",
       "takeStill": "鏡頭 {shot}，版本 {take}：靜態畫面",
       "takeClip": "鏡頭 {shot}，版本 {take}：影片片段",
-      "otherProjects": "其他專案和圖庫"
+      "otherProjects": "其他專案和圖庫",
+      "titleNamed": "鏡頭 {n}：{title}"
     },
     "estimate": {
       "need": "{n, plural, other {# 個鏡頭需要新版本}}",
@@ -2143,16 +2144,16 @@
       "noClipYet": "此版本還沒有片段。"
     },
     "remake": {
-      "clip": "僅重做片段",
-      "still": "僅重做靜態圖",
+      "clip": "重新製作片段",
+      "still": "重新製作畫面",
       "outdatedStatus": "新靜態圖 · 片段尚未重做",
       "outdatedTitle": "此版本有新的靜態圖,但其片段是由舊的靜態圖製作。請重做片段以配合。",
       "outdatedAction": "重做片段",
       "timed": "{action} · 約 {time}",
       "untimed": "{action} · 時間未知",
       "label": "重做此版本的其中一半",
-      "clipTitle": "新增一個保留此靜態圖、並以新種子碼製作新片段的版本。",
-      "stillTitle": "以新種子碼製作新的靜態圖。片段會保留,直到您重做它;鏡頭會標示片段已落後。",
+      "clipTitle": "新的版本：保留這張畫面，用新的種子製作新片段。",
+      "stillTitle": "用新的種子製作新畫面。片段會保留，直到你重新製作它，鏡頭會顯示它已過時。",
       "outdatedBadge": "片段已落後"
     },
     "sample": {
@@ -4292,9 +4293,10 @@
         "noWords": "請先寫下這個鏡頭裡能看到什麼。",
         "label": "鏡頭 {n}：{title}",
         "seconds": "{n} 秒",
-        "edit": "編輯鏡頭",
+        "edit": "更多設定",
         "takes": "全部 {n} 個鏡次",
-        "retry": "重試"
+        "retry": "重試",
+        "words": "編輯文字"
       },
       "goShots": "前往鏡頭",
       "tile": {

@@ -29,7 +29,7 @@ import { ShotOverlays, useShotRequests, type Overlay } from "./pictures/ShotOver
 import { useFlowEstimates } from "./pictures/useFlowEstimates";
 import type { FlowStepProps } from "./stepProps";
 
-export function PicturesStep({ story, project, guide, deps, focus, onTab }: FlowStepProps) {
+export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpenShot }: FlowStepProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const hold = useLeadHold();
@@ -114,7 +114,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab }: Flow
                 n: noWords.length, shots: noWords.map((s) => numberOf(s.id)).join(", "),
               })}
             </span>
-            <button type="button" className="secondary-button" onClick={() => setOverlay({ kind: "edit", shotId: noWords[0].id })}>
+            <button type="button" className="secondary-button" onClick={() => onOpenShot(noWords[0].id, "words")}>
               {t("flow.pictures.writeWords", { defaultValue: "Write the words" })}
             </button>
           </div>
@@ -156,6 +156,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab }: Flow
             onMore={() => void story.startBatch("more-stills", [shot.id], false, false, { count: counts[shot.id] ?? 4 })}
             onRetry={() => void story.startBatch("still", [shot.id], false, false)}
             onOpen={(takeId) => setOverlay({ kind: "view", shotId: shot.id, takeId, prefer: "still" })}
+            onWords={() => onOpenShot(shot.id, "words")}
             onEdit={() => setOverlay({ kind: "edit", shotId: shot.id })}
             onTakes={() => setOverlay({ kind: "takes", shotId: shot.id })}
             onGoShots={() => onTab("shots")} />

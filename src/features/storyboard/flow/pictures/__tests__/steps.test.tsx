@@ -78,13 +78,14 @@ function mount(Step: typeof PicturesStep, shots: StoryboardShot[], guide: Partia
     busy: false,
   } as unknown as FlowStepProps["story"];
   const onTab = vi.fn();
+  const onOpenShot = vi.fn();
   const props = {
     story, project: p, guide: { quality, failures: [], ...guide } as unknown as StoryboardGuide, deps: {} as FlowStepProps["deps"],
-    onTab, focus: { shotId: null, onFocused: vi.fn(), editRequest: null, onEditRequestHandled: vi.fn() },
+    onTab, onOpenShot, focus: { shotId: null, onFocused: vi.fn(), editRequest: null, onEditRequestHandled: vi.fn() },
   } as unknown as FlowStepProps;
   answers.asked = [];
   const mounted = mountHook(() => Step(props) as El);
-  return { story: story as unknown as { op: ReturnType<typeof vi.fn>; startBatch: ReturnType<typeof vi.fn> }, onTab, tree: () => mounted.now };
+  return { story: story as unknown as { op: ReturnType<typeof vi.fn>; startBatch: ReturnType<typeof vi.fn> }, onTab, onOpenShot, tree: () => mounted.now };
 }
 
 describe("the Pictures step", () => {
@@ -159,12 +160,18 @@ describe("the Pictures step", () => {
     }
   });
 
+  it("Write the words goes to the shot on Shots with its words focused (review M6)", () => {
+    const m = mount(PicturesStep, [shot([], { id: "a", stillPrompt: "" }), shot([], { id: "b" })]);
+    button(m.tree(), "Write the words").props.onClick();
+    expect(m.onOpenShot).toHaveBeenLastCalledWith("a", "words");
+  });
+
   it("a row shows its references, its pictures with the one in the film, and why a shot needs no picture", () => {
     const base: PictureRowProps = {
       project: { id: "p", references: { styles: [], characters: [{ id: "c1", name: "Ada", description: "", images: [], inEveryShot: true }], places: [] } } as never,
       shot: shot([take("t1", 1, "p", null), take("t2", 2, "q", null)], { activeTake: "t2", referenceImages: [] }), number: 1, quality,
       slots: [{ key: "k", state: "running", variation: { n: 1, total: 2 } }], failure: null, count: 4, onCount: vi.fn(), perPicture: { seconds: 30, measured: true },
-      hold: null, makeOff: null, busy: false, onPick: vi.fn(), onMore: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onEdit: vi.fn(), onTakes: vi.fn(), onGoShots: vi.fn(),
+      hold: null, makeOff: null, busy: false, onPick: vi.fn(), onMore: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onWords: vi.fn(), onEdit: vi.fn(), onTakes: vi.fn(), onGoShots: vi.fn(),
     };
     const html = renderToStaticMarkup(<PictureRow {...base} />);
     expect(html).toContain("Ada: words only, no picture picked");
@@ -172,6 +179,10 @@ describe("the Pictures step", () => {
     expect(html).toContain('aria-pressed="false" aria-label="Pick Picture 1"');
     expect(html).toContain("Picture 1 of 2");
     expect(html).toContain("All 2 takes");
+    // Review M6: the words are edited on Shots; the shot editor keeps the other settings.
+    expect(html).toContain(">Edit the words</button>");
+    expect(html).toContain(">More settings</button>");
+    expect(html).not.toContain("Edit shot");
     const text2 = renderToStaticMarkup(<PictureRow {...base} shot={shot([], { startFrom: "previous-shot" })} />);
     expect(text2).toContain("carries on from the end of the shot before");
   });

@@ -132,10 +132,10 @@ test.describe("1400 x 920", () => {
   test("shot editor: prompts and length on top, the rest under More with a summary and Reset", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Editor Film", shots: 2, takes: 1 });
     await openProject(page, project.name, "Pictures");
-    await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
+    await page.locator("[data-shot-row]").first().getByRole("button", { name: "More settings" }).click();
     const editor = page.locator(".shot-editor");
-    await expect(editor.getByLabel("Still prompt")).toBeVisible();
-    await expect(editor.getByLabel("Motion prompt")).toBeVisible();
+    await expect(editor.getByLabel("What we see")).toBeVisible();
+    await expect(editor.getByLabel("What moves")).toBeVisible();
     await expect(editor.getByLabel("Length (s)")).toBeVisible();
     const more = editor.locator("#disclosure-shot-more");
     await expect(more).not.toHaveAttribute("open", "");

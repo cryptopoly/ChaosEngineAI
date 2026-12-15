@@ -84,6 +84,18 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
     focus.onFocused();
   }, [focus]);
 
+  // Pictures or Clips asked for a shot's words ("Edit the words", "Write the words"): the row, its first field focused.
+  const wordsOf = focus.editRequest?.field === "words" ? focus.editRequest.shotId : null;
+  useEffect(() => {
+    if (!wordsOf) return;
+    requestAnimationFrame(() => {
+      const row = list.current?.querySelector<HTMLElement>(`[data-shot-id="${wordsOf}"]`);
+      row?.scrollIntoView?.({ block: "center" });
+      row?.querySelector<HTMLTextAreaElement>("textarea:not([disabled])")?.focus();
+    });
+    focus.onEditRequestHandled();
+  }, [wordsOf]); // once per request: the callbacks are not dependencies
+
   const showModelMissing = () => {
     void reload();
     modelBar.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });

@@ -32,6 +32,9 @@ export interface PictureRowProps {
   onMore: () => void;
   onRetry: () => void;
   onOpen: (takeId: string) => void;
+  /** The shot's words, on Shots. */
+  onWords: () => void;
+  /** The shot's other settings (start, end frame, vocal, footage, seed) in the shot editor. */
   onEdit: () => void;
   onTakes: () => void;
   onGoShots: () => void;
@@ -109,7 +112,8 @@ export function PictureRow(props: PictureRowProps) {
           </>
         ) : null}
         <div className="flow-make__meta-tools">
-          <button type="button" className="secondary-button" onClick={props.onEdit}>{t("flow.pictures.row.edit", { defaultValue: "Edit shot" })}</button>
+          <button type="button" className="secondary-button" onClick={props.onWords}>{t("flow.pictures.row.words", { defaultValue: "Edit the words" })}</button>
+          <button type="button" className="secondary-button" onClick={props.onEdit}>{t("flow.pictures.row.edit", { defaultValue: "More settings" })}</button>
           {shot.takes.length > 1 ? (
             <button type="button" className="secondary-button" onClick={props.onTakes}>
               {t("flow.pictures.row.takes", { defaultValue: "All {n} takes", n: shot.takes.length })}

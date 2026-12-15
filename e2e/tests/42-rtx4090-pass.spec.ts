@@ -228,7 +228,7 @@ test("Storyboard shot editor: attach a vocal for lip sync, see its player, remov
   const project = await seedProject(request, { name: "Lip-sync vocal", shots: 1 });
   const { tone } = writeFixtureMedia();
   await openProject(page, project.name, "Pictures");
-  await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
+  await page.locator("[data-shot-row]").first().getByRole("button", { name: "More settings" }).click();
   const editor = page.locator(".shot-editor");
   await expect(editor).toBeVisible();
   const vocal = editor.locator("fieldset.shot-editor__vocal");

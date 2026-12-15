@@ -42,7 +42,7 @@ test.describe("shot variations", () => {
     const dialog = panel(page, 1);
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: /^More clips/ }).first().click();
-    await dialog.getByRole("radio", { name: "4" }).click();
+    await dialog.getByRole("radio", { name: "4", exact: true }).click();
     await expect(dialog.getByText(/About .+ for 4\./)).toBeVisible();
     await expect(dialog.getByText("Each variation adds the same time again.")).toBeVisible();
     await expect.poll(() => runs.estimates.some((body) => body.what === "more-clips" && body.count === 4)).toBe(true);
@@ -80,10 +80,11 @@ test.describe("shot variations", () => {
     const film = await sampleFilm(request, "Variations viewer");
     const runs = await mockVariationRuns(page, film);
     await openProject(page, film.name, "Storyboard");
-    await page.locator("article.shot-card").first().getByRole("button", { name: "Open shot 1 large" }).click();
+    // The sample's take has a clip, so Play sits on the picture's middle: the corner opens it large.
+    await page.locator("article.shot-card").first().getByRole("button", { name: "Open shot 1 large" }).click({ position: { x: 12, y: 12 } });
     await expect(viewer(page)).toBeVisible();
     await viewer(page).getByRole("button", { name: /^More pictures/ }).click();
-    await page.getByRole("radio", { name: "2" }).click();
+    await page.getByRole("radio", { name: "2", exact: true }).click();
     await page.getByRole("button", { name: "Start" }).click();
     await expect.poll(() => runs.starts.length).toBe(1);
     expect(runs.starts[0]).toMatchObject({ what: "more-stills", count: 2, shotIds: [film.shots[0].id] });

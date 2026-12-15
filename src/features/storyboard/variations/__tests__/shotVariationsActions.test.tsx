@@ -123,6 +123,9 @@ describe("the panel's edits", () => {
     panel.button("Compare the two ticked")!.onClick();
     await flush();
     expect(panel.find(TakeCompare)[0].props.pair).toEqual(["t2", "t3"]);
+    // Compare calls them what the panel calls them, not "Take 2" and "Take 3".
+    const nameOf = panel.find(TakeCompare)[0].props.nameOf as (takeId: string) => string;
+    expect([nameOf("t2"), nameOf("t3"), nameOf("t4")]).toEqual(["Picture 2, clip 1", "Picture 1, clip 2", "Picture 3"]);
   });
 
   it("opens a take large with its own footer: Use this and Discard act on that take", async () => {

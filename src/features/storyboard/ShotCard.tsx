@@ -109,6 +109,7 @@ export function ShotCard(props: ShotCardProps) {
   // The take shown large (B1465); null while the viewer is closed.
   const [viewing, setViewing] = useState<string | null>(null);
   const cardRef = useRef<HTMLElement>(null);
+  const focusVariations = () => cardRef.current?.querySelector<HTMLElement>(".variations-button")?.focus();
   useCardTabStops(cardRef, tabbable);
   const take = activeTakeOf(shot);
   const thumb = thumbnailOf(shot);
@@ -532,8 +533,11 @@ export function ShotCard(props: ShotCardProps) {
           takeActions={{
             activeTake: shot.activeTake,
             onUse: (takeId) => props.onPickTake(takeId),
+            // The panel opens where the viewer was: focus moves to the card's Variations first, so the panel gives it
+            // back there when it closes (the viewer's own button is gone by then).
             onMoreClips: props.onVariations && canMoreClips(shot)
               ? (takeId) => {
+                  focusVariations();
                   setViewing(null);
                   props.onVariations?.({ action: "more-clips", ...(fromPicture ? { takeId } : {}) });
                 }
@@ -541,6 +545,7 @@ export function ShotCard(props: ShotCardProps) {
             fromPicture,
             onMorePictures: moreStills
               ? () => {
+                  focusVariations();
                   setViewing(null);
                   props.onVariations?.({ action: "more-stills" });
                 }

@@ -1,6 +1,6 @@
 /**
- * One shot on the Plan tab (S8): its picture or clip once it has a take (the take in use, opening large, with the
- * take count and Variations), its title, length and prompts, editable in place (each saves when it loses focus, as
+ * One shot on the Plan tab (S8): its picture or clip once it has a take (the take in use, opening large with Use this,
+ * More clips from this picture and More pictures under it, with the take count and Variations), its title, length and prompts, editable in place (each saves when it loses focus, as
  * an ordinary edit), and "Rework with the model": a short chat about this shot. The model answers with a new prompt
  * and why; "Use this" applies only the fields it changed, as one edit (Undo works), and the chat can go on from there.
  */
@@ -8,11 +8,12 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PlayIcon } from "../../components/icons/ActionIcons";
 import type { StoryboardShot } from "../../types";
-import { shotViewerItems } from "./MediaViewer";
+import { shotViewerItems, type ViewerTakeActions } from "./MediaViewer";
 import { OpenLarge } from "./OpenLarge";
 import { ProjectImage, ProjectVideo } from "./ProjectMedia";
 import { activeTakeOf } from "./storyboardLogic";
-import { VariationsButton } from "./variations";
+import { VariationsButton, type VariationAction } from "./variations";
+import { canMoreClips, canMoreStills, clipsFromPicture } from "./variations/variationsLogic";
 import { takeStyle } from "./planLogic";
 import { PlanReworkChat } from "./PlanReworkChat";
 import { roundSeconds, shotSeconds } from "./planLogic";
@@ -31,12 +32,37 @@ export interface PlanShotRowProps {
   /** The row that is the list's one Tab stop (PlanShotList); the others' fields leave the Tab order. Default true. */
   tabbable?: boolean;
   onModelMissing: () => void;
-  /** Opens the shot's Variations panel (the list keeps it); without it the row offers no Variations button. */
-  onVariations?: () => void;
+  /** Opens the shot's Variations panel (the list keeps it), with the count ready for `start`; without it the row
+   *  offers no Variations button and its picture opens large with no actions. */
+  onVariations?: (start?: { action: VariationAction; takeId?: string }) => void;
+}
+
+/**
+ * The footer under the row's picture shown large, as the shot card's: Use this and Discard act on the take shown;
+ * More clips from this picture and More pictures open the Variations panel with the count ready. `makeOff` is why
+ * making is off (the lead holds the project, the shot is locked), or null.
+ */
+export function planTakeActions(
+  shot: StoryboardShot,
+  story: Pick<UseStoryboardResult, "op" | "busy">,
+  onVariations: (start: { action: VariationAction; takeId?: string }) => void,
+  makeOff: string | null,
+): ViewerTakeActions {
+  const fromPicture = clipsFromPicture(shot);
+  return {
+    activeTake: shot.activeTake,
+    onUse: (takeId) => void story.op("pick_take", { shotId: shot.id, takeId }),
+    onMoreClips: canMoreClips(shot) ? (takeId) => onVariations({ action: "more-clips", ...(fromPicture ? { takeId } : {}) }) : undefined,
+    fromPicture,
+    onMorePictures: canMoreStills(shot) ? () => onVariations({ action: "more-stills" }) : undefined,
+    onDiscard: (takeId) => void story.op("remove_takes", { shotId: shot.id, takeIds: [takeId] }),
+    makeOff,
+    disabled: story.busy,
+  };
 }
 
 /** The shot's take in use as the row's picture (its still, else its clip) and what opening it large steps through. */
-function PlanShotPicture({ projectId, shot, number }: { projectId: string; shot: StoryboardShot; number: number }) {
+function PlanShotPicture({ projectId, shot, number, takeActions }: { projectId: string; shot: StoryboardShot; number: number; takeActions?: ViewerTakeActions }) {
   const { t } = useTranslation("studio");
   const take = activeTakeOf(shot);
   const shotName = t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
@@ -45,7 +71,7 @@ function PlanShotPicture({ projectId, shot, number }: { projectId: string; shot:
     return <span className="plan-shot__picture plan-shot__picture--empty" aria-hidden="true" />;
   }
   return (
-    <OpenLarge projectId={projectId} items={viewer.items} start={viewer.start} className="plan-shot__picture"
+    <OpenLarge projectId={projectId} items={viewer.items} start={viewer.start} className="plan-shot__picture" takeActions={takeActions}
       label={t("viewer.openShot", { defaultValue: "Open shot {n} large", n: number })}>
       {take.still ? (
         <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="plan-shot__thumb" thumb={256} />
@@ -119,6 +145,9 @@ export function PlanShotRow({ story, projectId, shot, number, canAsk, tabbable =
   }
   const style = takeStyle(shot);
   const rowId = `plan-shot-${shot.id}`;
+  const takeActions = onVariations
+    ? planTakeActions(shot, story, onVariations, hold ?? (shot.locked ? t("variations.locked", { defaultValue: "Shot {n} is locked. Unlock it to make variations.", n: number }) : null))
+    : undefined;
   const lastSuggestion = rework.waiting;
 
   return (
@@ -132,11 +161,12 @@ export function PlanShotRow({ story, projectId, shot, number, canAsk, tabbable =
     >
       <span className="plan-number" aria-hidden="true">{number}</span>
       <div className="plan-shot__media">
-        <PlanShotPicture projectId={projectId} shot={shot} number={number} />
+        <PlanShotPicture projectId={projectId} shot={shot} number={number} takeActions={takeActions} />
         {shot.takes.length > 0 ? (
           <div className="plan-shot__takes">
             <span className="muted-text">{t("board.takes.count", { defaultValue: "{n, plural, one {# take} other {# takes}}", n: shot.takes.length })}</span>
-            {onVariations ? <VariationsButton shot={shot} onOpen={onVariations} /> : null}
+            {/* The count is beside it already. */}
+            {onVariations ? <VariationsButton shot={shot} onOpen={() => onVariations()} showCount={false} /> : null}
           </div>
         ) : null}
       </div>

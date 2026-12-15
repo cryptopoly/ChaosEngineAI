@@ -39,6 +39,8 @@ export interface TakeCompareProps {
   target?: StoryboardSize | null;
   /** Open on these two takes (the two ticked in the Variations panel); left out, the take in use and the newest other. */
   pair?: [string, string] | null;
+  /** The name a take goes by where Compare was opened from ("Picture 2, clip 1" in the Variations panel); "Take 3" when left out. */
+  nameOf?: (takeId: string) => string;
 }
 
 function aspectOf(take: StoryboardTake | undefined): string {
@@ -75,7 +77,7 @@ function CompareVideo({ projectId, take, videoRef, muted, label, onMeta }: {
   );
 }
 
-export function TakeCompare({ projectId, shot, number, disabled, onPick, onClose, quality, target, pair: asked }: TakeCompareProps) {
+export function TakeCompare({ projectId, shot, number, disabled, onPick, onClose, quality, target, pair: asked, nameOf }: TakeCompareProps) {
   const { t } = useTranslation("studio");
   const dialog = useRef<HTMLDivElement>(null);
   useDialogFocus(dialog, { onEscape: onClose });
@@ -202,7 +204,7 @@ export function TakeCompare({ projectId, shot, number, disabled, onPick, onClose
     identical: t("board.compare.summary.identical", { defaultValue: "These takes hold the same still and clip." }),
     different: t("board.compare.summary.different", { defaultValue: "A different still and clip." }),
   }[summary];
-  const takeName = (take: StoryboardTake) => t("board.takes.take", { defaultValue: "Take {n}", n: numberOf(take.id) });
+  const takeName = (take: StoryboardTake) => nameOf?.(take.id) ?? t("board.takes.take", { defaultValue: "Take {n}", n: numberOf(take.id) });
 
   async function use(take: StoryboardTake) {
     setPicking(take.id);
@@ -236,12 +238,19 @@ export function TakeCompare({ projectId, shot, number, disabled, onPick, onClose
           >
             {shot.takes.map((item, index) => (
               <option key={item.id} value={item.id} disabled={item.id === other.id}>
-                {t("board.compare.option", {
-                  defaultValue: "Take {n} · {pass}{active, select, yes { · in use} other {}}",
-                  n: index + 1,
-                  pass: passLabel(item),
-                  active: item.id === shot.activeTake ? "yes" : "no",
-                })}
+                {nameOf
+                  ? t("board.compare.optionNamed", {
+                      defaultValue: "{name} · {pass}{active, select, yes { · in use} other {}}",
+                      name: nameOf(item.id),
+                      pass: passLabel(item),
+                      active: item.id === shot.activeTake ? "yes" : "no",
+                    })
+                  : t("board.compare.option", {
+                      defaultValue: "Take {n} · {pass}{active, select, yes { · in use} other {}}",
+                      n: index + 1,
+                      pass: passLabel(item),
+                      active: item.id === shot.activeTake ? "yes" : "no",
+                    })}
               </option>
             ))}
           </select>

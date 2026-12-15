@@ -489,6 +489,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
           onClose={() => setComparing(false)}
           quality={quality}
           target={target}
+          nameOf={takeName}
         />
       ) : null}
     </>

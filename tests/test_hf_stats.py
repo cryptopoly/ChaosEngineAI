@@ -55,6 +55,85 @@ class StatsFileTests(unittest.TestCase):
         self.assertFalse(hf_stats.refresh_in_background(["org/a"], self.path))
 
 
+class FetchAndRefreshTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = Path(self.dir.name) / "hf-stats.json"
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_fetch_reads_release_date_likes_and_both_download_counts_through_the_hub_client(self):
+        from unittest import mock
+
+        body = json.dumps({"likes": 7, "downloads": 30, "downloadsAllTime": 900,
+                           "createdAt": "2025-03-04T05:06:07.000Z"}).encode()
+        with mock.patch("backend_service.helpers.hub_api.hub_get", return_value=(body, "")) as get:
+            stats = hf_stats.fetch_repo_stats("org/a")
+        self.assertEqual(stats, {"likes": 7, "downloads": 30, "downloadsAllTime": 900,
+                                 "createdAt": "2025-03-04T05:06:07.000Z"})
+        url = get.call_args.args[0]
+        self.assertIn("expand[]=createdAt", url)
+        self.assertIn("expand[]=downloadsAllTime", url)
+
+    def test_a_hub_error_is_no_stats(self):
+        from unittest import mock
+
+        from backend_service.helpers.hub_api import HubError
+
+        with mock.patch("backend_service.helpers.hub_api.hub_get", side_effect=HubError("offline", "x")):
+            self.assertIsNone(hf_stats.fetch_repo_stats("org/a"))
+
+    def test_refresh_stops_after_three_failures_in_a_row(self):
+        calls = []
+
+        def fetch(repo):
+            calls.append(repo)
+            return None
+
+        repos = [f"o/r{i}" for i in range(10)]
+        self.assertFalse(hf_stats.refresh_stats(repos, self.path, fetch=fetch))
+        self.assertEqual(len(calls), 3)
+
+    def test_refresh_stops_while_the_hub_asks_for_a_pause(self):
+        from unittest import mock
+
+        calls = []
+
+        def fetch(repo):
+            calls.append(repo)
+            return {"likes": 1, "downloads": 1, "downloadsAllTime": 1}
+
+        with mock.patch("backend_service.helpers.hub_api.blocked_seconds", return_value=30.0):
+            self.assertFalse(hf_stats.refresh_stats(["o/a", "o/b"], self.path, fetch=fetch))
+        self.assertEqual(calls, [])
+
+    def test_catalogue_repos_cover_every_area_once(self):
+        repos = hf_stats.catalog_repos()
+        self.assertEqual(len(repos), len(set(repos)))
+        self.assertIn("ACE-Music/ACE-Music-V1-Flash", repos)
+        self.assertTrue(all("/" in repo for repo in repos))
+
+
+class RouteTests(unittest.TestCase):
+    def test_route_returns_the_cached_numbers_without_waiting_on_the_hub(self):
+        from unittest import mock
+
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+
+        from backend_service.routes.model_hub import router
+
+        app = FastAPI()
+        app.include_router(router)
+        cached = {"fetchedAt": "2026-12-14T00:00:00+00:00", "repos": {"o/a": {"likes": 3}}, "unavailable": []}
+        with mock.patch.object(hf_stats, "load_stats", return_value=cached), \
+             mock.patch.object(hf_stats, "refresh_in_background", return_value=False) as refresh:
+            body = TestClient(app).get("/api/hf-stats").json()
+        self.assertEqual(body, {"fetchedAt": cached["fetchedAt"], "repos": cached["repos"]})
+        refresh.assert_called_once()
+
+
 class PicksCarryStatsTests(unittest.TestCase):
     families = [_family("a", _variant("a"), best="a"), _family("b", _variant("b"), best="b")]
 

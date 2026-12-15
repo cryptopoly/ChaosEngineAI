@@ -595,7 +595,11 @@ test("Export: when the film is written, the stage line stops saying to export it
   });
   await openProject(page, project.name, "Export");
   const line = page.locator(".stage-rail__panel");
-  await expect(line).toContainText("Export the film.");
+  // Before: the line counts the check's own points worth a look (review m9), as many as the check lists.
+  await expect(page.locator(".flow-check").first()).toBeVisible();
+  const worth = await page.locator(".flow-check--warn").count();
+  await expect(line).toContainText(worth === 0 ? "Export the film." : worth === 1 ? "1 point is worth a look before you export."
+    : `${worth} points are worth a look before you export.`);
   await page.getByRole("region", { name: "Export" }).getByRole("button", { name: "Export MP4" }).click();
   // Without leaving the tab: the project is read again when the export ends.
   await expect(line).toContainText("The film is exported.");

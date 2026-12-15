@@ -62,9 +62,10 @@ test("Pictures: a paused batch shows Resume, never a new Make; Resume carries on
   await expect.poll(async () => (await load(request, project.id)).batches.at(-1)?.state).not.toBe("paused");
 });
 
-test("Plan: a Length chip clicked straight after typing the brief is not lost", async ({ page, request }) => {
+test("Overview: a Length chip clicked straight after typing the brief is not lost", async ({ page, request }) => {
   const { project } = await post(request, "/api/storyboard/projects", { name: "Chip race" });
-  await openProject(page, "Chip race", "Shots");
+  // The brief and the Length live on Overview since the step flow.
+  await openProject(page, "Chip race", "Overview");
   // The "No chat model is loaded" notice replaces this line and moves the chips down: press them where they stay.
   await expect(page.getByText("Checking the chat model…")).toHaveCount(0);
   const brief = page.getByLabel("Brief");

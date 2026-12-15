@@ -133,6 +133,9 @@ test("Song: attach a WAV, rename a section, review and apply a cut plan; the boa
   test.setTimeout(90_000);
   const { project } = await post(request, "/api/storyboard/projects", { name: "Song film" });
   const song = writeSong(path.join(RUN_HOME, "fixtures", "song-27.wav"));
+  // A project made as a Music video: since the step flow only such a project (or one with a song) shows the Song
+  // section on Shots. The Music video start marks the project in this browser; the mark is set the same way here.
+  await page.addInitScript((id) => window.localStorage.setItem("chaos.storyboard.musicVideos", JSON.stringify([id])), project.id);
   await openProject(page, "Song film", "Shots");
   const panel = page.locator(".song-panel");
   await panel.getByRole("textbox", { name: /Or an audio file/ }).fill(song);

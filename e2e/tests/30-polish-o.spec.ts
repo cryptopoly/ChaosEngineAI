@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { APIRequestContext, Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { API_BASE, RUN_HOME, TOKEN, openProject } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, openProject, openProjectTab } from "./helpers";
 
 // S-O items 2 to 6, no model needed: the Plan tab's shot rows as one Tab stop, a song longer than the film, the
 // Length chip against the song, the run bar's Make drafts tooltip, and no preview probe on a project never rendered.
@@ -57,42 +57,24 @@ function writeSong(file: string): string {
   return file;
 }
 
-const row = (page: Page, n: number) => page.locator("li.plan-shot").nth(n - 1);
+const row = (page: Page, n: number) => page.locator("li.flow-shot").nth(n - 1);
 
-test("Plan: the shot rows are one Tab stop; arrows move between rows, Enter goes into the title", async ({ page, request }) => {
+// The Plan tab's one-Tab-stop shot list went with the Plan tab: the Shots step shows every shot's fields open, so
+// each field is its own Tab stop. What stays: every row is named by its number and title, and Tab walks a row's
+// fields in reading order.
+test("Shots: 19 shots are 19 named rows; Tab goes from a shot's title to its length, then to what we see", async ({ page, request }) => {
   test.setTimeout(60_000);
   await planned(request, "Plan keys", 19);
   await openProject(page, "Plan keys", "Shots");
-  await expect(page.locator("li.plan-shot")).toHaveCount(19);
-  await expect(page.locator("li.plan-shot[tabindex='0']")).toHaveCount(1);
-  const thirdTabbable = await row(page, 3).evaluate((li) =>
-    Array.from(li.querySelectorAll<HTMLElement>("button, input, textarea, select, [tabindex]")).filter((el) => el.tabIndex >= 0).length,
-  );
-  expect(thirdTabbable).toBe(0);
-
-  // From the first row to the first stop past the list: the row and its five controls, not 5 stops per shot.
-  await row(page, 1).focus();
-  let stops = 1;
-  for (; stops < 120; stops++) {
-    await page.keyboard.press("Tab");
-    const inList = await page.evaluate(() => Boolean(document.activeElement?.closest(".plan-shots__list")));
-    if (!inList) break;
-  }
-  expect(stops).toBeLessThanOrEqual(8);
-
-  await row(page, 1).focus();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
-  await expect(row(page, 3)).toBeFocused();
+  await expect(page.locator("li.flow-shot")).toHaveCount(19);
   await expect(row(page, 3)).toHaveAttribute("aria-label", "Shot 3 · Shot 3");
-  await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Title of shot 3")).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(row(page, 3)).toBeFocused();
-  await page.keyboard.press("End");
-  await expect(row(page, 19)).toBeFocused();
-  await page.keyboard.press("Home");
-  await expect(row(page, 1)).toBeFocused();
+  await page.getByLabel("Title of shot 3").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("group", { name: "Length of shot 3" }).locator(":focus")).toHaveCount(1);
+  for (let i = 0; i < 4 && !(await page.getByLabel("What we see in shot 3").evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(page.getByLabel("What we see in shot 3")).toBeFocused();
 });
 
 test("Song longer than the film: the note and Cut the song into shots beside Time the lyrics; Use the song's length", async ({ page, request }) => {
@@ -113,7 +95,8 @@ test("Song longer than the film: the note and Cut the song into shots beside Tim
   await longer.getByRole("button", { name: "Cut the song into shots" }).click();
   await expect(page.locator("#cut-plan-title")).toBeVisible({ timeout: 30_000 });
 
-  // The Length chip says 15 s, the song 30 s.
+  // The Length chip says 15 s, the song 30 s: Overview offers the song's length (the Plan tab did before the step flow).
+  await openProjectTab(page, "Overview");
   await expect(page.getByText("The song runs 30 s.")).toBeVisible();
   await page.getByRole("button", { name: "Use the song's length" }).click();
   await expect(page.getByRole("group", { name: "Length" }).getByRole("button", { name: "30 s", exact: true })).toHaveAttribute("aria-pressed", "true");

@@ -14,6 +14,7 @@ import { fitContext, formatPatch, type VideoFitSource } from "../../formatLogic"
 import { suggestedBrief } from "../../lead/briefSuggestion";
 import { LENGTH_CHOICES, planOf } from "../../planLogic";
 import { PlanSuggestion } from "../../PlanSuggestion";
+import { songLength } from "../../song/songLogic";
 import { failureOf, useElapsed } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { useUnsavedText } from "../../useUnsavedText";
@@ -107,6 +108,9 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
 
   const [otherOpen, setOtherOpen] = useState(false);
   const custom = otherLength(plan.filmSeconds);
+  // An attached song and the Length disagree (15 s chosen, a 30 s song): offer the song's length.
+  const songSeconds = songLength(project.song?.seconds);
+  const songDiffers = songSeconds !== null && plan.filmSeconds !== null && Math.abs(plan.filmSeconds - songSeconds) >= 1;
   const showOther = otherOpen || custom !== null;
   const [otherText, setOtherText] = useState(custom !== null ? String(custom) : "");
   useEffect(() => {
@@ -206,6 +210,14 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
           </div>
           {!otherValid ? (
             <span className="error-text" role="alert">{t("flow.overview.film.otherRange", { defaultValue: "A film is 5 to 600 seconds long." })}</span>
+          ) : null}
+          {songDiffers && songSeconds !== null ? (
+            <p className="plan-brief__song-length muted-text">
+              {t("board.plan.length.songDiffers", { defaultValue: "The song runs {length}.", length: lengthText(t, songSeconds) })}{" "}
+              <button type="button" className="plan-link" onClick={() => setLength(songSeconds)}>
+                {t("board.plan.length.useSong", { defaultValue: "Use the song's length" })}
+              </button>
+            </p>
           ) : null}
           {/* How many shots a film of this length takes, from the brief or the length (the Shots step writes them). */}
           <PlanSuggestion brief={brief} target={plan.filmSeconds} lengthText={(seconds) => lengthText(t, seconds)} onUseLength={setLength} />

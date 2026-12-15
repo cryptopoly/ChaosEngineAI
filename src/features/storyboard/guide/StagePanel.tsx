@@ -115,7 +115,8 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
   const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "pictures" && currentTab === "pictures";
   // Export before it is made, with nothing that stops it: the sentence counts Export's own check list (review m9).
   const exportShort = shown.stage.short?.code;
-  const worth = shown.stage.id === "export" && timeline && guide.readiness.stops.length === 0 && exportShort !== "exported" && exportShort !== "exported-part"
+  const worth = shown.stage.id === "export" && timeline && shown.stage.status !== "done" && guide.readiness.stops.length === 0
+    && exportShort !== "exported" && exportShort !== "exported-part"
     ? worthALook(project, timeline, guide)
     : null;
   const message = addFirst

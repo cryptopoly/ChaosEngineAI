@@ -351,6 +351,15 @@ describe("the step line", () => {
     // The style not picked and the music not made: two lines of the check are worth a look.
     expect(html).toContain("2 points are worth a look before you export.");
     expect(html).not.toContain("1 point is worth a look");
+
+    // Once the film is written, the backend's own line stands (the check's points no longer lead).
+    const done = guideWith("export", { export: { status: "done", action: null, message: "The film is exported.", short: { code: "todo" } } });
+    (done as unknown as { quality: unknown }).quality = (guide as unknown as { quality: unknown }).quality;
+    const after = renderToStaticMarkup(
+      <StagePanel shown={shownStage(railStages(done.stages), "export")!} guide={done} project={film} timeline={timeline} story={story} onTab={vi.fn()} currentTab="export" />,
+    );
+    expect(after).toContain("The film is exported.");
+    expect(after).not.toContain("worth a look");
   });
 });
 

@@ -132,6 +132,16 @@ describe("Your film", () => {
     expect(html).toMatch(/aria-pressed="true"[^>]*>Other</);
     expect(html).toContain('value="75"');
   });
+
+  it("offers the song's length when an attached song and the Length disagree", () => {
+    const withSong = { ...project, song: { seconds: 64 } } as unknown as StoryboardProject;
+    const html = renderToStaticMarkup(<FilmCard story={story} project={withSong} ready={null} onUseSize={vi.fn()} onFormat={vi.fn()} />);
+    expect(html).toContain("The song runs 1 min 4 s.");
+    expect(html).toContain("Use the song&#x27;s length");
+    const same = { ...project, song: { seconds: 30 } } as unknown as StoryboardProject;
+    expect(renderToStaticMarkup(<FilmCard story={story} project={same} ready={null} onUseSize={vi.fn()} onFormat={vi.fn()} />))
+      .not.toContain("Use the song");
+  });
 });
 
 describe("Models", () => {

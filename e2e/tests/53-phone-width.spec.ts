@@ -85,7 +85,7 @@ test("a project's header stays under 160 px: the navigation row is one line with
   await page.getByRole("button", { name: `Open ${project.name}`, exact: true }).click();
   await expect(page.locator(".workspace-header").getByRole("heading", { name: project.name })).toBeVisible();
   const list = page.getByRole("tablist", { name: "Project" });
-  for (const tab of ["Overview", "Storyboard", "Export"] as const) {
+  for (const tab of ["Overview", "Board", "Export"] as const) {
     await openProjectTab(page, tab);
     const header = await page.locator(".project-shell__header").boundingBox();
     const row = await page.locator(".stage-rail__row").boundingBox();

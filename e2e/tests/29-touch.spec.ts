@@ -78,6 +78,8 @@ test.describe("touch screen", () => {
       );
       expect(small, tab).toEqual([]);
     }
+    // The brief is on Overview since the step flow.
+    await openProjectTab(page, "Overview");
     const brief = page.getByLabel("Brief");
     expect(parseFloat(await brief.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("-webkit-text-size-adjust"))).toBe("100%");

@@ -28,8 +28,9 @@ async function load(request: APIRequestContext, id: string): Promise<Project> {
 test("Two windows: the refused brief stays with Put it back, and Put it back saves it", async ({ page, request }) => {
   const project = await create(request, "Two windows");
   const other = await page.context().newPage();
-  await openProject(page, "Two windows", "Shots");
-  await openProject(other, "Two windows", "Shots");
+  // The brief is on Overview since the step flow.
+  await openProject(page, "Two windows", "Overview");
+  await openProject(other, "Two windows", "Overview");
 
   // Window B starts typing first; window A saves its brief meanwhile, so B's copy of the project is stale.
   const briefB = other.getByLabel("Brief");
@@ -63,7 +64,8 @@ test("Backend gone mid-edit: the typed prompt comes back with Retry once the bac
   });
   expect(applied.ok()).toBeTruthy();
   await openProject(page, "Backend gone", "Shots");
-  const prompt = page.getByLabel("Picture prompt of shot 1");
+  // The Shots step's picture field is "What we see" since the step flow.
+  const prompt = page.getByLabel("What we see in shot 1");
   await prompt.fill("a harbour at dawn, gulls over the boats");
 
   // The backend stops answering (every request to it fails) before the field is left.
@@ -81,6 +83,6 @@ test("Backend gone mid-edit: the typed prompt comes back with Retry once the bac
 
   await notice.getByRole("button", { name: "Retry" }).click();
   await expect(notice).toHaveCount(0);
-  await expect(page.getByLabel("Picture prompt of shot 1")).toHaveValue("a harbour at dawn, gulls over the boats");
+  await expect(page.getByLabel("What we see in shot 1")).toHaveValue("a harbour at dawn, gulls over the boats");
   await expect.poll(async () => (await load(request, created.id)).shots[0].stillPrompt).toBe("a harbour at dawn, gulls over the boats");
 });

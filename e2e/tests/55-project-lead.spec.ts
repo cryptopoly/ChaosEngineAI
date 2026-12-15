@@ -594,10 +594,10 @@ for (const size of SIZES) {
       await expect(card.locator("#lead-card-ask")).toBeDisabled();
       await card.getByRole("button", { name: "Start the lead on Overview first" }).click();
       await expect(page.locator("#project-panel-overview")).toBeVisible();
-      // Working by hand brings the step line back, on the step where a shot is added.
+      // Working by hand brings the step line back, on the first step not done (Style: journey review M7).
       await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
-      await expect(page.locator("#project-panel-pictures")).toBeVisible();
-      await expect(page.locator(".stage-rail__panel")).toContainText("Step 5 of 8");
+      await expect(page.locator("#project-panel-style")).toBeVisible();
+      await expect(page.locator(".stage-rail__panel")).toContainText("Step 2 of 8");
       await openProjectTab(page, "Overview");
       await expect(page.locator(".stage-rail__next")).toBeVisible();
     });
@@ -609,13 +609,18 @@ for (const size of SIZES) {
       await mockChat(page, { host: "mac", thread: false });
       await openProject(page, project.name, "Overview");
       await expect(statusLine(page)).toContainText("Lead · Waiting for you to check the setup.");
+      // The step line stays on Overview, the lead's sentence in its own card under it (journey review M7).
+      await expect(page.locator(".project-shell__lead-card").getByTestId("lead-status")).toBeVisible();
+      await expect(page.locator(".stage-rail__next")).toHaveText("Next: Style");
       // On a tab where the owner prepares something by hand, the stage's own sentence stays.
       await openProjectTab(page, "Cast");
       await expect(statusLine(page)).toHaveCount(0);
       await expect(page.locator(".stage-rail__panel")).toContainText("Cast · Add the characters and pick one picture of each (optional).");
       await openProjectTab(page, "Overview");
       await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
-      await expect(page.locator("#project-panel-pictures")).toBeVisible();
+      // The first step not done: Style, not Pictures (journey review M7).
+      await expect(page.locator("#project-panel-style")).toBeVisible();
+      await openProjectTab(page, "Pictures");
       await expect(page.locator(".stage-rail__panel")).toContainText("Pictures · Add your first shot.");
       await expect(page.locator("#project-panel-pictures").getByRole("button", { name: "Go to Shots" })).toBeVisible();
       expect(await sideways(page)).toBeLessThanOrEqual(0);

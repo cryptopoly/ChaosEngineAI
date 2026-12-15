@@ -5,7 +5,7 @@ import { test, expect } from "./fixtures";
 import type { APIRequestContext } from "@playwright/test";
 import { API_BASE, RUN_HOME, TOKEN, goToProjects, openNewProjectDialog, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
 
-// Storyboard 0.10 screens that need no model: the Plan tab with no chat model, the sample film (template and
+// Storyboard 0.10 screens that need no model: the Shots step with no chat model, the sample film (template and
 // API), the take Compare dialog (from a shot's takes on Pictures), the Play film (rough cut) dialog and its keys, and the
 // Cast tab's style card and how shots use it (the brand kit is gone). The run's backend has a fresh HOME, so no chat, image or video model is
 // installed; the sample film brings its own stills and clips.
@@ -68,17 +68,23 @@ function bandsPng(): string {
   return file;
 }
 
-test("Plan tab with no chat model installed: the callout, and Propose waits for a brief and a model", async ({ page, request }) => {
+test("Shots step with no chat model installed: the callout, and the writer waits for a brief and a model", async ({ page, request }) => {
   const created = await api(request, "/api/storyboard/projects", { name: "Plan without a model" });
   expect(created.project.shots).toHaveLength(0);
   await openProject(page, "Plan without a model", "Shots");
-  await expect(page.getByText(/No chat model is installed yet/)).toBeVisible();
-  await expect(page.getByText(/No shots yet\. Write a brief and propose shots/)).toBeVisible();
-  const propose = page.getByRole("button", { name: /^Propose/ });
-  await expect(propose).toBeDisabled();
-  await page.getByRole("textbox", { name: "Brief" }).fill("A calm advert for a tea shop · 京都の茶屋");
-  await expect(propose).toBeDisabled(); // still no model
-  await expect(page.getByText("Load a chat model first.")).toBeVisible();
+  const step = page.locator(".flow-shots");
+  await expect(step.getByText(/No chat model is installed yet/)).toBeVisible();
+  await expect(step.getByText(/No shots yet\. The writer can suggest them/)).toBeVisible();
+  const suggest = step.getByRole("button", { name: /^Suggest shots/ });
+  await expect(suggest).toBeDisabled(); // no brief yet
+  await expect(step.getByText("Write a few words about the film on Overview first.")).toBeVisible();
+  // A brief alone is not enough: the chat model is still missing, and the step still says so.
+  await api(request, `/api/storyboard/projects/${created.project.id}/ops`, {
+    revision: created.project.revision, op: "set_plan", args: { brief: "A calm advert for a tea shop · 京都の茶屋" },
+  });
+  await page.reload();
+  await expect(page.locator(".flow-shots").getByText(/No chat model is installed yet/)).toBeVisible();
+  await expect(page.locator(".flow-shots").getByText("Write a few words about the film on Overview first.")).toHaveCount(0);
 });
 
 test("the Sample film template copies a finished four-shot project", async ({ page }) => {

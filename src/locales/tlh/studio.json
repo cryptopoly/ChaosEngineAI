@@ -2185,9 +2185,9 @@
         "title": null
       },
       "count": {
-        "auto": null,
         "label": null,
-        "value": null
+        "value": null,
+        "autoRange": null
       },
       "field": {
         "motion": null,
@@ -2246,7 +2246,11 @@
         "lockedNote": null,
         "replace": null,
         "title": null,
-        "use": null
+        "use": null,
+        "capMemory": null,
+        "cannotFill": null,
+        "fill": null,
+        "fillTitle": null
       },
       "propose": {
         "again": null,
@@ -3269,7 +3273,19 @@
     },
     "more": null,
     "noPrompt": null,
-    "writePrompt": null
+    "writePrompt": null,
+    "what": {
+      "noModel": null,
+      "stills": null,
+      "clips": null,
+      "time": null,
+      "noTime": null
+    },
+    "tooLong": {
+      "some": null,
+      "none": null,
+      "shorten": null
+    }
   },
   "slowRow": {
     "reason": {
@@ -3481,11 +3497,19 @@
       "openMixer": null,
       "openCheck": null,
       "export": null,
-      "noShots": null
+      "noShots": null,
+      "makeScore": null
     },
     "label": null,
     "byHand": {
       "addShot": null
+    },
+    "score": {
+      "with": null,
+      "needs": null,
+      "none": null,
+      "making": null,
+      "batch": null
     }
   },
   "exportCheck": {

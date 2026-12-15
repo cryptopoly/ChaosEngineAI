@@ -260,6 +260,7 @@ class ReadyTests(unittest.TestCase):
             mock.patch("backend_service.helpers.render_need.video_need_gb",
                        lambda v, w, h, f, from_picture: self.need * (w * h) / (1280 * 720)),
             mock.patch("backend_service.lead.ready.room_gb", lambda state: 24.0),
+            mock.patch("backend_service.lead.ready.film_memory_gb", lambda hardware=None: 24.0),
             mock.patch("backend_service.mcp_bridge.models.music_model", lambda state, instrumental=False: self.music),
             mock.patch("backend_service.mcp_bridge.models.score_advice", lambda state: {"id": "best-score"}),
             mock.patch("backend_service.mcp_bridge.models.installed_models",

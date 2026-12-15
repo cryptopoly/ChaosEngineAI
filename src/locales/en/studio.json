@@ -2185,9 +2185,9 @@
         "title": "The idea"
       },
       "count": {
-        "auto": "4 to 8, the model chooses",
         "label": "Shots",
-        "value": "{n} shots"
+        "value": "{n} shots",
+        "autoRange": "{low} to {high}, the model chooses"
       },
       "field": {
         "motion": "Movement",
@@ -2246,7 +2246,11 @@
         "lockedNote": "{n, plural, one {# shot is locked, so Replace is off.} other {# shots are locked, so Replace is off.}}",
         "replace": "Replace the shots",
         "title": "{n, plural, one {# shot} other {# shots}} · {total} s",
-        "use": "Use these {n} shots"
+        "use": "Use these {n} shots",
+        "capMemory": "Shots are up to {cap} s: a longer clip does not fit this computer's memory at the film's size.",
+        "cannotFill": "{max} shots of up to {cap} s is the most one proposal holds here. Add more shots on the Drafts tab.",
+        "fill": "Fill to {target} s",
+        "fillTitle": "Makes the shots longer, up to the longest this film's size allows, then asks the model for more shots."
       },
       "propose": {
         "again": "Propose new shots",
@@ -3269,7 +3273,19 @@
     },
     "more": "More ways to make",
     "noPrompt": "{n, plural, one {Shot {shots} has no prompt yet, so Make leaves it out.} other {Shots {shots} have no prompt yet, so Make leaves them out.}}",
-    "writePrompt": "Write the prompt"
+    "writePrompt": "Write the prompt",
+    "what": {
+      "noModel": "no model installed",
+      "stills": "{n, plural, one {# still} other {# stills}} with {model} at {size}",
+      "clips": "{n, plural, one {# clip} other {# clips}} with {model} at {size}",
+      "time": "about {time}",
+      "noTime": "time not known yet"
+    },
+    "tooLong": {
+      "some": "{n, plural, one {Shot {shots} is too long} other {Shots {shots} are too long}} to make at {size} on this computer: the longest clip that fits is {longest} s.",
+      "none": "{n, plural, one {Shot {shots} does not fit} other {Shots {shots} do not fit}} at {size} on this computer at any length: choose a smaller size in the project's settings.",
+      "shorten": "Shorten {n, plural, one {it} other {them}} to {longest} s"
+    }
   },
   "slowRow": {
     "reason": {
@@ -3481,11 +3497,19 @@
       "openMixer": "Open Sound",
       "openCheck": "Check before export",
       "export": "Open Export",
-      "noShots": "There are no shots to make yet."
+      "noShots": "There are no shots to make yet.",
+      "makeScore": "Make the score"
     },
     "label": "Stages of the film",
     "byHand": {
       "addShot": "Add your first shot."
+    },
+    "score": {
+      "with": "Makes {seconds} s of music from the brief with {model}, on the music lane.",
+      "needs": "No music model can run here. The score needs {model}: get it under Music > Models.",
+      "none": "No music model can run here: install one under Music > Models.",
+      "making": "Making the score…",
+      "batch": "Wait for the shots being made."
     }
   },
   "exportCheck": {

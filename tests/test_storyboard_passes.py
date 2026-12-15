@@ -275,6 +275,10 @@ class PassRouteTests(StoryboardRouteCase):
             self.assertIn(key, out)
         self.assertEqual(out["passes"]["final"]["assumedAllKept"], True)
         self.assertEqual(out["passes"]["draft"]["stills"], 2)
+        # "Make all unlocked" says what it makes: every unlocked shot at the film's size, with its time.
+        every = out["passes"]["all"]
+        self.assertEqual((every["shots"], every["stills"], every["clips"]), (2, 2, 2))
+        self.assertIn("clipWidth", out["passes"]["draft"])
 
     def test_still_models_names_the_fast_and_the_quality_pick(self):
         from backend_service.mcp_bridge import models as bridge_models

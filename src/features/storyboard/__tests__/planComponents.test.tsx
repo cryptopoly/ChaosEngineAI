@@ -125,6 +125,22 @@ describe("Plan tab parts (S8)", () => {
     expect(html).toContain("Shorter than the 60 s asked");
   });
 
+  it("offers Fill to the asked length when the shots are short, and says the memory cap", () => {
+    const short = { ...proposal, shotCap: 4, capReason: "memory" as const };
+    const html = renderToStaticMarkup(
+      <PlanProposal proposal={short} project={project()} target={60} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} onFill={noop} />,
+    );
+    expect(html).toContain("Fill to 60 s");
+    expect(html).toContain("Shots are up to 4 s: a longer clip does not fit this computer&#x27;s memory at the film&#x27;s size.");
+    // Within 10 % of the length, or no Fill handler (the lead's card): no button.
+    expect(renderToStaticMarkup(
+      <PlanProposal proposal={proposal} project={project()} target={15} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} onFill={noop} />,
+    )).not.toContain("Fill to");
+    expect(renderToStaticMarkup(
+      <PlanProposal proposal={short} project={project()} target={60} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} />,
+    )).not.toContain("Fill to");
+  });
+
   it("edits a shot in place and says how the style went in", () => {
     const p = project();
     const s = shot("a", {

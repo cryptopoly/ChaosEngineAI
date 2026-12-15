@@ -14,13 +14,14 @@ import { batchArgs, destinationOf, focusSongSection, opensSongSection, type Rail
 import { useStageNames } from "./StageRail";
 import "./guide.css";
 import { useLeadHold } from "../lead/LeadHold";
+import { ScoreAction } from "./ScoreAction";
 
 export interface StagePanelProps {
   /** The stage in view. */
   shown: RailStage;
   guide: StoryboardGuide;
   project: StoryboardProject;
-  story: Pick<UseStoryboardResult, "busy" | "batch" | "startBatch" | "resumeBatch">;
+  story: Pick<UseStoryboardResult, "busy" | "batch" | "startBatch" | "resumeBatch"> & { reload?: () => Promise<void> };
   onTab: (tab: ProjectTabId) => void;
   /** The tab on screen: a button that would only open it again is not shown. */
   currentTab?: ProjectTabId;
@@ -61,6 +62,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
     "make-lipsync": t("guide.action.makeLipsync", { defaultValue: "Make the lip-sync clips" }),
     "open-coverage": t("guide.action.openCoverage", { defaultValue: "See which shots sing" }),
     "open-mixer": t("guide.action.openMixer", { defaultValue: "Open Sound" }),
+    "make-score": t("guide.action.makeScore", { defaultValue: "Make the score" }),
     "open-check": t("guide.action.openCheck", { defaultValue: "Check before export" }),
     export: t("guide.action.export", { defaultValue: "Open Export" }),
   };
@@ -95,7 +97,9 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
         {addFirst ? t("guide.byHand.addShot", { defaultValue: "Add your first shot." }) : shown.stage.message}
       </p>
       {(nothing ?? noModel) && !noButton ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
-      {action && !opensOpenTab && !noButton ? (
+      {action === "make-score" && !noButton ? (
+        <ScoreAction projectId={project.id} revision={project.revision} heldBy={hold ?? (running ? t("guide.score.batch", { defaultValue: "Wait for the shots being made." }) : null)} onMade={() => story.reload?.()} />
+      ) : action && !opensOpenTab && !noButton ? (
         <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>

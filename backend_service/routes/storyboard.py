@@ -441,6 +441,14 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
                        render_pass="draft" if draft else "final", sizes=sizes if draft else None)
     out["passes"] = passes(project, folder, shot_ids=body.shotIds if body.what in ("still", "clip", "both") else None,
                            draft_variant=draft_image, final_variant=final_image, video_variant=video, draft_sizes=sizes)
+    # "Make all unlocked" (a new take of every unlocked shot at the film's size), so its button can say its time.
+    unlocked = [shot.id for shot in project.shots if not shot.locked]
+    every = estimate(project, folder, what="both", shot_ids=unlocked, image_variant=image, video_variant=video,
+                     missing=[], hardware=None) if unlocked and not variation else None
+    if every is not None:
+        every.pop("missing", None)
+        every["width"], every["height"] = project.defaults.width, project.defaults.height
+        out["passes"]["all"] = every
     # B1462: "chat-unloads" when the batch fits only without the chat model, which then steps aside for it.
     from backend_service.helpers.chat_room import verdict
 
@@ -725,7 +733,14 @@ class _Turn(_Body):
 class ProposeRequest(_Body):
     brief: str = Field("", max_length=4000)
     filmSeconds: float | None = Field(None, ge=5, le=600)
-    shots: int | None = Field(None, ge=4, le=8)
+    shots: int | None = Field(None, ge=4, le=30)  # planner.PLAN_MAX_SHOTS
+
+
+class FillRequest(_Body):
+    """The proposed shots as the card shows them, to be filled to the asked length (``planner.fill``)."""
+
+    shots: list[dict[str, Any]] = Field(min_length=1, max_length=34)  # models.MAX_PROPOSED_SHOTS
+    filmSeconds: float | None = Field(None, ge=5, le=600)
 
 
 class ReworkRequest(_Body):
@@ -801,6 +816,34 @@ def plan_propose(request: Request, project_id: str, body: ProposeRequest) -> dic
     return _plan_guard(planner.propose, request.app.state.chaosengine, project, store.folder(project_id), brief,
                        body.filmSeconds if body.filmSeconds is not None else project.plan.filmSeconds, body.shots,
                        longest_clip(request, project))
+
+
+@router.post("/api/storyboard/projects/{project_id}/plan/fill")
+def plan_fill(request: Request, project_id: str, body: FillRequest) -> dict[str, Any]:
+    """The proposed shots lengthened within the shot cap, then more shots from the chat model, until they reach the
+    asked length (or the most one proposal holds). Nothing is written: the card keeps the new list."""
+    from backend_service.lead.ready import longest_clip
+    from backend_service.storyboard import planner
+    from backend_service.storyboard.plan_ops import PlannedShot
+
+    store = get_store()
+    project = _guard(store.load, project_id)
+    target = body.filmSeconds or project.plan.filmSeconds
+    if not target:
+        raise HTTPException(status_code=400, detail={"code": "no-length", "message": "Choose a length for the film first."})
+    try:
+        shots = [PlannedShot.model_validate(shot).model_dump(exclude_none=True) for shot in body.shots]
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    longest = longest_clip(request, project)
+    cap = min(longest, planner.CLIP_MAX_SECONDS) if longest else planner.CLIP_MAX_SECONDS
+    shots = [{**shot, "seconds": min(float(shot["seconds"]), cap)} for shot in shots]
+    filled, done = _plan_guard(planner.fill, request.app.state.chaosengine, project, store.folder(project_id), shots,
+                               float(target), cap)
+    request.app.state.chaosengine.add_log("storyboard", "info", f"Plan for {project.name} filled to {done['total']:g} "
+                                          f"of {round(target)} s, shots up to {cap:g} s")
+    return {"shots": filled, "filled": done, "shotCap": cap, "capReason": "memory" if longest else "model",
+            "maxShots": planner.PLAN_MAX_SHOTS}
 
 
 @router.post("/api/storyboard/projects/{project_id}/plan/rework")

@@ -6,22 +6,23 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { StoryboardProposal } from "../../api/storyboardPlan";
-import type { StoryboardProject } from "../../types";
+import type { StoryboardKeptProposal, StoryboardProject } from "../../types";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { lengthVerdict, lockedCount, replaceLosesTakes, shotSeconds, totalSeconds } from "./planLogic";
+import { MAX_PROPOSE_SHOTS, canFill, lengthVerdict, lockedCount, replaceLosesTakes, shotSeconds, totalSeconds } from "./planLogic";
 
 export interface PlanProposalProps {
-  proposal: StoryboardProposal;
+  proposal: StoryboardKeptProposal;
   project: StoryboardProject;
   target: number | null;
   busy: boolean;
   onUse: (mode: "append" | "replace") => void;
   onAgain: () => void;
   onDiscard: () => void;
+  /** Lengthen the shots, then ask the model for more, until they reach the asked length (`plan/fill`). */
+  onFill?: () => void;
 }
 
-export function PlanProposal({ proposal, project, target, busy, onUse, onAgain, onDiscard }: PlanProposalProps) {
+export function PlanProposal({ proposal, project, target, busy, onUse, onAgain, onDiscard, onFill }: PlanProposalProps) {
   const { t } = useTranslation("studio");
   const [confirm, setConfirm] = useState(false);
   const total = totalSeconds(proposal.shots);
@@ -29,6 +30,10 @@ export function PlanProposal({ proposal, project, target, busy, onUse, onAgain, 
   const existing = project.shots.length;
   const withTakes = replaceLosesTakes(project);
   const locked = lockedCount(project);
+  const cap = proposal.shotCap ?? null;
+  // Short, and nothing left to fill with: every shot at the cap and as many shots as one proposal holds.
+  const full = cap !== null && proposal.shots.length >= MAX_PROPOSE_SHOTS && proposal.shots.every((shot) => shot.seconds >= cap);
+  const fillable = canFill(total, target) && Boolean(onFill) && !full;
   const heading = useRef<HTMLHeadingElement>(null);
   // A proposal lands below the brief, often off screen: bring it into view and put focus on its heading so a
   // screen reader reads it and Tab goes on to "Use these shots".
@@ -49,6 +54,16 @@ export function PlanProposal({ proposal, project, target, busy, onUse, onAgain, 
             {t("board.plan.proposal.title", { defaultValue: "{n, plural, one {# shot} other {# shots}} · {total} s", n: proposal.shots.length, total })}
           </h3>
           {proposal.note ? <p className="plan-proposal__note">{proposal.note}</p> : null}
+          {cap !== null && proposal.capReason === "memory" ? (
+            <p className="muted-text plan-proposal__cap">
+              {t("board.plan.proposal.capMemory", { defaultValue: "Shots are up to {cap} s: a longer clip does not fit this computer's memory at the film's size.", cap })}
+            </p>
+          ) : null}
+          {canFill(total, target) && full ? (
+            <p className="muted-text plan-proposal__cap">
+              {t("board.plan.proposal.cannotFill", { defaultValue: "{max} shots of up to {cap} s is the most one proposal holds here. Add more shots on the Drafts tab.", max: MAX_PROPOSE_SHOTS, cap })}
+            </p>
+          ) : null}
         </div>
         {verdict !== "none" ? (
           <span className={`badge ${verdict === "match" ? "success" : "warning"}`}>
@@ -102,6 +117,12 @@ export function PlanProposal({ proposal, project, target, busy, onUse, onAgain, 
             </button>
           </>
         )}
+        {fillable ? (
+          <button type="button" className="secondary-button" disabled={busy} onClick={onFill}
+            title={t("board.plan.proposal.fillTitle", { defaultValue: "Makes the shots longer, up to the longest this film's size allows, then asks the model for more shots." })}>
+            {t("board.plan.proposal.fill", { defaultValue: "Fill to {target} s", target })}
+          </button>
+        ) : null}
         <button type="button" className="secondary-button" disabled={busy} onClick={onAgain}>
           {t("board.plan.proposal.again", { defaultValue: "Try again" })}
         </button>

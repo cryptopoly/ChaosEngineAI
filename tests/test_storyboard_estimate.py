@@ -62,6 +62,52 @@ class EstimateTests(StoreCase):
         longer = estimate(p, self.folder(p), image_variant=image, video_variant=video, missing=[], hardware=HW)
         self.assertGreater(longer["seconds"], at_ref["seconds"])
 
+    def test_the_final_pass_is_priced_from_the_drafts_scaled_by_the_rows_curve(self):
+        """2026-12-15: drafts at 960x512 ran 21 % over the catalog; the final pass at 1080p ignored them and scaled the
+        catalog linearly. Now the draft takes set the level and the row's curve (not linear) does the scaling."""
+        from backend_service.helpers.time_estimate import variant_seconds
+
+        ref = {"width": 768, "height": 512, "frames": 97, "steps": 8, "fixed": 0.15, "quad": 240000, "ignoresSteps": True}
+        video = {**VIDEO, "repo": "dgrauet/ltx-2.5-mlx-q4", "estimatedGenerationSeconds": 136.0, "estimateRef": ref}
+        p = self.new(shots=2)
+        p.defaults.width, p.defaults.height, p.defaults.fps = 1920, 1080, 30
+        a = p.shots[0].id
+        p = self.op(p, "import_take", shotId=a, still=str(png(self.src / "s.png")), clip=str(fake_mp4(self.src / "c.mp4")))
+        project = self.store.load(p.id)
+        project.defaults.width, project.defaults.height, project.defaults.fps = 1920, 1080, 30
+        take = project.shot(a).active()
+        take.renderPass = "draft"
+        took = 1.2 * variant_seconds(video, "video", 960, 512, 185)  # this computer: 20 % slower than the curve
+        take.settings = {"clipSeconds": took, "clipModel": "Vid One", "clipWidth": 960, "clipHeight": 512, "frames": 185,
+                         "clipClock": "slot"}
+        take.measuredSeconds = 6.1667
+        for shot in project.shots:
+            shot.seconds = 6.0
+        out = estimate(project, self.folder(p), what="clip", shot_ids=[s.id for s in project.shots], image_variant=None,
+                       video_variant=video, missing=[], hardware=HW)
+        full = variant_seconds(video, "video", 1920, 1088, 185)
+        self.assertAlmostEqual(out["seconds"], round(2 * 1.2 * full, 1), delta=1.0)
+        self.assertTrue(out["fromTakes"])
+        self.assertEqual(out["basis"], "estimated")
+        linear = 2 * took * (1920 * 1088) / (960 * 512)
+        self.assertGreater(out["seconds"], linear * 1.5)  # the curve is steeper than size x frames up here
+
+    def test_clips_too_long_for_memory_are_named_with_the_longest_that_fits(self):
+        from unittest import mock
+
+        p = self.new(shots=3)
+        p = self.op(p, "edit_shot", shotId=p.shots[0].id, seconds=6)
+        p = self.op(p, "edit_shot", shotId=p.shots[2].id, seconds=3)
+        # 12 GB per second of clip against 48 GB: 4 s fits, 6 s does not.
+        with mock.patch("backend_service.helpers.render_need.video_need_gb",
+                        lambda v, w, h, f, from_picture=False: 12.0 * f / p.defaults.fps), \
+                mock.patch("backend_service.helpers.render_need.video_render_size", lambda v, w, h, f: (w, h, f)):
+            out = estimate(p, self.folder(p), what="clip", shot_ids=[s.id for s in p.shots], image_variant=None,
+                           video_variant=VIDEO, missing=[], hardware=HW)
+        self.assertEqual(out["tooLong"]["shots"], [1])
+        self.assertEqual(out["tooLong"]["shotIds"], [p.shots[0].id])
+        self.assertEqual(out["tooLong"]["longest"], 4.0)
+
     def test_nothing_to_make(self):
         p = self.new()
         out = estimate(p, self.folder(p), image_variant=IMAGE, video_variant=VIDEO, missing=[], hardware=HW)

@@ -400,6 +400,10 @@ export function StoryboardTab({
           quality={guide?.quality}
           waiting={story.waitingBatches ?? 0}
           onCancelWaiting={story.cancelWaiting ? () => void story.cancelWaiting?.() : undefined}
+          onShorten={(ids, seconds) => {
+            const edits = ids.filter((id) => shots.some((s) => s.id === id && !s.locked)).map((shotId) => ({ shotId, seconds }));
+            if (edits.length > 0) void story.op("plan_changes", { edits, add: [], remove: [] });
+          }}
         />
       ) : null}
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>

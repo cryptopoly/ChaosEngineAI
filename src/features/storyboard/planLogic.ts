@@ -18,10 +18,39 @@ import { MAX_PICTURES } from "./pickerLogic";
 
 /** Film lengths offered next to the brief, in seconds. */
 export const LENGTH_CHOICES = [15, 30, 60, 90, 120] as const;
-/** Shot counts the model may be asked for; null lets it choose between 4 and 8. */
+/** Shot counts offered for a film with no length (`shotCountChoices` adds more for a long one). */
 export const SHOT_COUNT_CHOICES = [4, 5, 6, 7, 8] as const;
-/** The most shots one proposal writes (mirrors MAX_SHOTS in planner.py). */
-export const MAX_PROPOSE_SHOTS = 8;
+/**
+ * The most shots one proposal writes (mirrors PLAN_MAX_SHOTS in planner.py): 30 shots' prompts fit one reply of the
+ * chat model, and 30 shots of 4 s (the shortest cap a film's size sets) is the longest Length offered, 2 minutes.
+ */
+export const MAX_PROPOSE_SHOTS = 30;
+/** The longest clip a clip model makes (planner.CLIP_MAX_SECONDS); the film's size can cap a shot lower. */
+export const CLIP_MAX_SECONDS = 10;
+/** A proposal more than 10 % under the asked length offers Fill (planner.FILL_RATIO). */
+export const FILL_RATIO = 0.9;
+
+/** The counts the Shots picker offers: 4 to 8, and up to the shots of about 4 s the length holds (at most 30). */
+export function shotCountChoices(target: number | null | undefined): number[] {
+  const top = Math.min(MAX_PROPOSE_SHOTS, Math.max(8, target ? Math.ceil(target / 4) : 8));
+  return Array.from({ length: top - 3 }, (_, i) => i + 4);
+}
+
+/**
+ * The range the model chooses from when no count is picked (planner.shot_range at the clip model's own limit; a
+ * film size that caps shots lower raises it on the backend): the fewest 10 s shots that fill the length (at least
+ * 4) to the most shots of about 5 s it holds (at least 8). 60 s is 6 to 12.
+ */
+export function autoShotRange(target: number | null | undefined): { low: number; high: number } {
+  const low = Math.min(MAX_PROPOSE_SHOTS, Math.max(4, target ? Math.ceil(target / CLIP_MAX_SECONDS) : 0));
+  const high = Math.min(MAX_PROPOSE_SHOTS, Math.max(low, 8, target ? Math.ceil(target / 5) : 0));
+  return { low, high };
+}
+
+/** Whether the card offers Fill: a length was asked and the shots fall more than 10 % short of it. */
+export function canFill(total: number, target: number | null | undefined): boolean {
+  return Boolean(target) && total < (target as number) * FILL_RATIO;
+}
 /** Style references a project keeps (mirrors References.styles in models.py). */
 export const MAX_STYLES = 20;
 /** Colours kept per style (mirrors MAX_PALETTE in models.py). */

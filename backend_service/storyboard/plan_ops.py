@@ -148,7 +148,24 @@ def set_plan(p: Project, folder: Path, a: SetPlan) -> None:
         p.plan = p.plan.model_copy(update=changes)
 
 
+def _brief_cards(p: Project) -> None:
+    """Turn on the title cards the brief asks for ("climax at the end with the title", "an end card"), with the
+    brief's quoted title when it is not the project's name. The shot list never draws a title (its stills hold no
+    text), so without this a planned film lost the end title its brief asked for (2026-12-15). Never turns one off."""
+    from backend_service.keep_going.project_state import brief_title, wants_cards
+
+    cards = wants_cards(p.plan.brief)
+    title = brief_title(p.plan.brief)
+    named = title if title and title.casefold() != p.name.strip().casefold() else None
+    for card, text in (("titleCard", "titleText"), ("endCard", "endText")):
+        if card in cards and not getattr(p.export, card):
+            setattr(p.export, card, True)
+            if named and not getattr(p.export, text):
+                setattr(p.export, text, named[:200])
+
+
 def apply_plan(p: Project, folder: Path, a: ApplyPlan) -> None:
+    _brief_cards(p)
     fresh = [_new_shot(p, planned) for planned in a.shots]
     if a.mode == "replace":
         locked = [i + 1 for i, s in enumerate(p.shots) if s.locked]

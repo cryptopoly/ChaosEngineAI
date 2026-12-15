@@ -59,9 +59,12 @@ def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, 
     if variant is None or room is None:
         return {"level": "unknown", "needGb": None}
     try:
+        from backend_service.helpers.generation_limits import shot_clip_frames
         from backend_service.helpers.render_need import starts_from_picture, video_need_gb, video_render_size
 
-        render_width, render_height, frames = video_render_size(variant, width, height, max(8, round(seconds * fps)))
+        # The frames a shot of this length is made with (rounded up, then trimmed), as the batch asks for them.
+        frames = shot_clip_frames(str(variant.get("repo") or ""), seconds, fps)
+        render_width, render_height, frames = video_render_size(variant, width, height, frames)
         need = float(video_need_gb(variant, render_width, render_height, frames,
                                    from_picture=starts_from_picture(variant)))
     except Exception:  # noqa: BLE001
@@ -70,23 +73,49 @@ def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, 
     return {"level": level, "needGb": round(need, 1)}
 
 
+def film_memory_gb(hardware: Any = None) -> float | None:
+    """The one memory figure a film is planned and priced against: what a model can occupy on this computer
+    (``hardware_class.usable_gb``, the total the project estimate shows). The shot list's length cap
+    (``longest_clip``) and the estimate's fit (``storyboard.estimate``) both read it, so a plan never proposes a shot
+    the estimate then calls too big for the film's size. The render's own gate still checks what is free when it runs
+    (the chat model steps aside for it). None when unknown."""
+    try:
+        from backend_service.helpers.hardware_class import host_hardware_class
+
+        hw = hardware or host_hardware_class()
+        return round(float(hw.usable_gb), 1) if hw.usable_gb > 0 else None
+    except Exception:  # noqa: BLE001 - unknown: no cap, no fit mark
+        return None
+
+
+def longest_fitting(variant: dict[str, Any] | None, width: int, height: int, fps: int, room: float | None) -> float | None:
+    """The longest of ``CLIP_LENGTHS`` whose clip of this size fits in ``room`` GB; None when none does or a figure
+    is unknown."""
+    for seconds in CLIP_LENGTHS:
+        level = clip_fit(variant, width, height, fps, room, seconds)["level"]
+        if level == "unknown":
+            return None
+        if level in ("safe", "tight"):
+            return seconds
+    return None
+
+
 def longest_clip(app_request: Any, project: Any) -> float | None:
     """The longest shot of the film's size this computer can render, for the shot list: a 1080p clip of 4 s can fit
     where one of 5 s does not. None when any usual length fits, when none does (the ready check says so), or when
-    the figures are unknown."""
+    the figures are unknown. Judged against ``film_memory_gb``, the estimate's own figure."""
     from backend_service.routes.storyboard import _project_variant
     from backend_service.storyboard.automatic import film_model_id
 
     try:
         d = project.defaults
         variant = _project_variant(app_request, "video", film_model_id(app_request, project, "video"))[0]
-        room = room_gb(app_request.app.state.chaosengine)
-        levels = {s: clip_fit(variant, d.width, d.height, d.fps, room, s)["level"] for s in CLIP_LENGTHS}
+        room = film_memory_gb()
+        if clip_fit(variant, d.width, d.height, d.fps, room, CLIP_LENGTHS[0])["level"] != "wontfit":
+            return None
+        return longest_fitting(variant, d.width, d.height, d.fps, room)
     except Exception:  # noqa: BLE001 - the shot list is written without a limit, and the render gate still decides
         return None
-    if levels[CLIP_LENGTHS[0]] != "wontfit":
-        return None
-    return next((s for s in CLIP_LENGTHS if levels[s] in ("safe", "tight")), None)
 
 
 def _keeps_look(variant: dict[str, Any] | None) -> bool:

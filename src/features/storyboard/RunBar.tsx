@@ -16,6 +16,7 @@ import { BatchBar } from "./BatchBar";
 import { PausedBatchBar } from "./PausedBatchBar";
 import { draftChoiceText, finalChoiceText, sizeText, startChoice } from "./qualityText";
 import { modelsMissingReason, type PrimaryPass } from "./storyboardLogic";
+import { passWhat, tooLongText } from "./runBarText";
 import "./quality.css";
 import { useLeadHold } from "./lead/LeadHold";
 
@@ -52,6 +53,8 @@ export interface RunBarProps {
   /** Runs waiting for the running one to end ("1 more run waiting"), and how to cancel them. */
   waiting?: number;
   onCancelWaiting?: () => void;
+  /** Shorten these shots to the longest clip that fits this computer's memory at the film's size (one Undo step). */
+  onShorten?: (shotIds: string[], seconds: number) => void;
 }
 
 export type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -229,11 +232,28 @@ export function RunBar(props: RunBarProps) {
         })
       : null;
 
+  // Each way to make says what it makes: how many stills and clips, with which model, at what size, and how long.
+  const target = quality?.target ?? null;
+  const every = estimate?.passes?.all;
+  const what = {
+    missing: estimate ? passWhat(tf, { stills: estimate.stills, clips: estimate.clips, imageModel: estimate.imageModel, videoModel: estimate.videoModel, stillSize: target, clipSize: target, seconds }) : null,
+    drafts: draft ? passWhat(tf, { stills: draft.stills, clips: withClips ? draft.clips : 0, imageModel: draft.imageModel, videoModel: draft.videoModel, stillSize: draft, clipSize: draft.clipWidth && draft.clipHeight ? { width: draft.clipWidth, height: draft.clipHeight } : draft, seconds: draftSeconds }) : null,
+    all: every ? passWhat(tf, { stills: every.stills, clips: every.clips, imageModel: every.imageModel, videoModel: every.videoModel, stillSize: every, clipSize: every, seconds: every.seconds }) : null,
+    final: final ? passWhat(tf, { stills: final.stills, clips: final.clips, imageModel: final.imageModel, videoModel: final.videoModel, stillSize: final, clipSize: final, seconds: final.seconds }) : null,
+  };
+  const row = (key: string, nodes: ReactNode, line: string | null) => (
+    <div key={key} className="run-bar__more-row">
+      {nodes}
+      {line ? <span className="run-bar__more-what muted-text">{line}</span> : null}
+    </div>
+  );
   const more: ReactNode[] = [];
-  if (missing > 0 && !makePrimary) more.push(makeMissingBtn(false));
-  if (canDrafts && !draftsPrimary) more.push(clipsToggle, draftsBtn(false));
-  more.push(makeAllBtn);
-  if (props.onFinalPass && !finalPrimary) more.push(finalBtn(false));
+  if (missing > 0 && !makePrimary) more.push(row("missing", makeMissingBtn(false), what.missing));
+  if (canDrafts && !draftsPrimary) more.push(row("drafts", <>{clipsToggle}{draftsBtn(false)}</>, what.drafts));
+  more.push(row("all", makeAllBtn, what.all));
+  if (props.onFinalPass && !finalPrimary) more.push(row("final", finalBtn(false), what.final));
+  const tooLong = estimate?.tooLong ?? final?.tooLong ?? null;
+  const shortenable = tooLong?.longest != null ? tooLong.shotIds : [];
   if (props.onFinalPass && kept === 0) {
     more.push(
       <span key="hint" className="muted-text">
@@ -287,6 +307,17 @@ export function RunBar(props: RunBarProps) {
             <li key={line} className="muted-text">{line}</li>
           ))}
         </ul>
+      ) : null}
+      {tooLong ? (
+        <div className="callout warning run-bar__too-long" role="note">
+          <p>{tooLongText(tf, tooLong)}</p>
+          {props.onShorten && tooLong.longest != null && shortenable.length > 0 ? (
+            <button type="button" className="secondary-button" disabled={busy || hold !== null} title={hold ?? undefined}
+              onClick={() => props.onShorten?.(shortenable, tooLong.longest as number)}>
+              {t("runBar.tooLong.shorten", { defaultValue: "Shorten {n, plural, one {it} other {them}} to {longest} s", n: shortenable.length, longest: tooLong.longest })}
+            </button>
+          ) : null}
+        </div>
       ) : null}
       {choice && (choice.draft || choice.final) ? (
         <ul className="run-bar__choice" aria-label={t("runBar.choice.label", { defaultValue: "Drafts or final" })}>

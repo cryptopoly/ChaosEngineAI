@@ -2185,9 +2185,9 @@
         "title": "아이디어"
       },
       "count": {
-        "auto": "4~8개, 모델이 선택",
         "label": "컷",
-        "value": "컷 {n}개"
+        "value": "컷 {n}개",
+        "autoRange": "{low}~{high}개, 모델이 선택"
       },
       "field": {
         "motion": "움직임",
@@ -2246,7 +2246,11 @@
         "lockedNote": "{n, plural, other {컷 #개가 잠겨 있어 교체를 사용할 수 없습니다.}}",
         "replace": "컷 교체",
         "title": "{n, plural, other {컷 #개}} · 총 {total}초",
-        "use": "이 컷 {n}개 사용"
+        "use": "이 컷 {n}개 사용",
+        "capMemory": "컷은 최대 {cap}초입니다. 더 긴 클립은 이 영화 크기에서 이 컴퓨터의 메모리에 맞지 않습니다.",
+        "cannotFill": "여기서 한 제안에 담을 수 있는 최대치는 최대 {cap}초 컷 {max}개입니다. 초안 탭에서 컷을 더 추가하세요.",
+        "fill": "{target}초까지 채우기",
+        "fillTitle": "이 영화 크기에서 허용되는 최대 길이까지 컷을 늘린 다음 모델에 컷을 더 요청합니다."
       },
       "propose": {
         "again": "새 컷 제안",
@@ -3269,7 +3273,19 @@
     },
     "more": "다른 만들기 방법",
     "noPrompt": "{n, plural, other {샷 {shots}에는 아직 프롬프트가 없어 만들기에서 제외됩니다.}}",
-    "writePrompt": "프롬프트 쓰기"
+    "writePrompt": "프롬프트 쓰기",
+    "what": {
+      "noModel": "설치된 모델 없음",
+      "stills": "{model}로 정지 이미지 {n}장({size})",
+      "clips": "{model}로 클립 {n}개({size})",
+      "time": "약 {time}",
+      "noTime": "시간은 아직 알 수 없음"
+    },
+    "tooLong": {
+      "some": "컷 {shots}은(는) 너무 길어 이 컴퓨터에서 {size}(으)로 만들 수 없습니다. 맞는 가장 긴 클립은 {longest}초입니다.",
+      "none": "컷 {shots}은(는) 이 컴퓨터에서 {size}(으)로는 어떤 길이로도 맞지 않습니다. 프로젝트 설정에서 더 작은 크기를 선택하세요.",
+      "shorten": "{longest}초로 줄이기"
+    }
   },
   "slowRow": {
     "reason": {
@@ -3481,11 +3497,19 @@
       "openMixer": "사운드 열기",
       "openCheck": "내보내기 전 점검",
       "export": "내보내기 열기",
-      "noShots": "아직 만들 컷이 없습니다."
+      "noShots": "아직 만들 컷이 없습니다.",
+      "makeScore": "영화 음악 만들기"
     },
     "label": "영상 단계",
     "byHand": {
       "addShot": "첫 번째 컷을 추가하세요."
+    },
+    "score": {
+      "with": "브리프로 {model}에서 {seconds}초 음악을 만들어 음악 트랙에 넣습니다.",
+      "needs": "여기서 실행할 수 있는 음악 모델이 없습니다. 영화 음악에는 {model}이(가) 필요합니다. 음악 > 모델에서 받으세요.",
+      "none": "여기서 실행할 수 있는 음악 모델이 없습니다. 음악 > 모델에서 설치하세요.",
+      "making": "영화 음악을 만드는 중…",
+      "batch": "만드는 중인 컷을 기다리세요."
     }
   },
   "exportCheck": {

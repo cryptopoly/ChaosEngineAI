@@ -325,6 +325,29 @@ class ReadinessAndStageTests(StoreCase):
         (exports / "Lighthouse.mp4").write_bytes(b"x")
         self.assertIsNone(self.guide(project)["stages"]["current"])
 
+    def test_a_planned_film_needs_its_score_unless_the_brief_says_no_music(self):
+        """2026-12-15: the Plan path promised "one score under all its shots" and never made it; the rail skipped
+        Sound as optional. "No background music" in the clips is not "no music" for the film."""
+        from backend_service.storyboard import score
+
+        brief = ("A 1 minute trailer. A fantasy score that lasts the full minute with a tense buildup. "
+                 "Only sound effects in the clips, so no background music please.")
+        project = self.op(self.new(shots=1), "set_plan", brief=brief, filmSeconds=60)
+        project = self.op(project, "import_take", shotId=project.shots[0].id, clip=str(fake_mp4(self.src / "a.mp4")))
+        g = self.guide(project)
+        sound = next(s for s in g["stages"]["stages"] if s["id"] == "sound")
+        self.assertEqual((sound["optional"], sound["status"], sound["action"]), (False, "needs-attention", "make-score"))
+        self.assertIn(f"about {score.score_seconds(project)} s", sound["message"])
+        self.assertEqual(g["stages"]["current"], "sound")
+        self.assertEqual(score.score_caption(brief), "A fantasy score that lasts the full minute with a tense buildup")
+        silent = self.op(project, "set_plan", brief="A silent film. No music.")
+        sound = next(s for s in self.guide(silent)["stages"]["stages"] if s["id"] == "sound")
+        self.assertEqual((sound["optional"], sound["action"]), (True, "open-mixer"))
+        scored = self.op(self.op(silent, "set_plan", brief=brief), "add_audio", kind="music",
+                         path=str(fake_wav(self.src / "score.wav")))
+        sound = next(s for s in self.guide(scored)["stages"]["stages"] if s["id"] == "sound")
+        self.assertEqual(sound["status"], "done")
+
 
 class GuideRouteTests(unittest.TestCase):
     def setUp(self):

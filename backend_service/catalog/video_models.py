@@ -472,7 +472,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "estimatedGenerationSeconds": 155.0,
                 # FU-165: measured at 768x512, 97 frames; fixed / quad are the LTX-2.5 q4 fit on the same engine
                 # (ltx-2-mlx, model load in every run), not fitted on this row.
-                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 8, "fixed": 0.1, "quad": 1000000000, "ignoresSteps": True},
+                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 8, "fixed": 0.15, "quad": 240000, "ignoresSteps": True},
                 "downloadFiles": [
                     "transformer-distilled-1.1.safetensors",
                     "connector.safetensors",
@@ -527,11 +527,14 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 ),
                 # 2026-11-14, M4 Max, each run loads the model: 128.9 and 142.8 s at 768x512 x 97 frames (128 s on
                 # 2026-10-29). Size and length: 77.7 s at 49 frames, 62.7 s at 512x320 x 97, 109.7 / 210.7 s at
-                # 1024x576 x 49 / 97: time grows about linearly with size x frames (quad 1e9 switches the square
-                # term off), fixed 0.1, within 7 % of the six runs and 9 / 14 % of the older LTX-2.3 runs at 257
-                # frames and 1280x704 (FU-165, ProjectHub research/time-estimate-fit-2026-11.md). Set 8 + 3 schedule.
+                # 1024x576 x 49 / 97. Refit 2026-12-15 on 110 runs of this row at 28 sizes on the same Mac (256x256 x 41
+                # to 1280x704 x 113 and 960x512 x 185, from the Video and Studio outputs' own timings): fixed 0.15 and
+                # quad 240,000 are within 9 % rms (19 % at worst), where the earlier linear fit (fixed 0.1, quad 1e9)
+                # was 11 % rms and 21 % low on the longest clips: time grows faster than size x frames once a clip is
+                # larger than about 960x512 x 121. A full-size clip is past every run (1920x1088 x 121 is 2.5 times
+                # the largest), so its time is an estimate. Set 8 + 3 schedule.
                 "estimatedGenerationSeconds": 136.0,
-                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 8, "fixed": 0.1, "quad": 1000000000, "ignoresSteps": True},
+                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 8, "fixed": 0.15, "quad": 240000, "ignoresSteps": True},
                 "downloadFiles": [
                     "transformer-distilled.safetensors",
                     "connector.safetensors",

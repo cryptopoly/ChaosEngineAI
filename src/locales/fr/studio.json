@@ -3973,7 +3973,7 @@
       "unnamed": "Personnage sans nom",
       "unnamedPlace": "Lieu sans nom",
       "when": "Décidée avant l'écriture des plans, pour que les plans puissent l'utiliser.",
-      "inUseNote": "Utilisée : chaque plan avec {name} utilise cette image. Choisissez une image créée pour utiliser celle-ci à la place."
+      "inUseNote": "Dans le film : chaque plan avec {name} utilise cette image. Choisissez une image créée pour utiliser celle-ci à la place."
     },
     "style": {
       "cancel": "Arrêter",
@@ -4008,10 +4008,10 @@
       "write": "L'écrire à partir du brief",
       "writing": "Écriture…",
       "yours": "À vous",
-      "inUse": "Utilisée",
+      "inUse": "Dans le film",
       "openLarge": "Ouvrir {name} en grand",
       "dropHint": "Déposez ou collez une image ici pour l'ajouter comme la vôtre.",
-      "inUseNote": "Utilisée : chaque image de personnage et chaque image de plan l'utilise comme référence. Choisissez une image créée pour utiliser celle-ci à la place."
+      "inUseNote": "Dans le film : chaque image de personnage et chaque image de plan l'utilise comme référence. Choisissez une image créée pour utiliser celle-ci à la place."
     },
     "shots": {
       "shotN": "Plan {n}",

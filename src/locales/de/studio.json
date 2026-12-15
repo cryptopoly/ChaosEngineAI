@@ -3973,7 +3973,7 @@
       "unnamed": "Unbenannte Figur",
       "unnamedPlace": "Unbenannter Ort",
       "when": "Wird vor den Einstellungen festgelegt, damit die Einstellungen sie nutzen können.",
-      "inUseNote": "In Verwendung: Jede Einstellung mit {name} nutzt dieses Bild. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen."
+      "inUseNote": "Im Film: Jede Einstellung mit {name} nutzt dieses Bild. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen."
     },
     "style": {
       "cancel": "Erstellen stoppen",
@@ -4008,10 +4008,10 @@
       "write": "Aus dem Briefing schreiben",
       "writing": "Schreibt…",
       "yours": "Deins",
-      "inUse": "In Verwendung",
+      "inUse": "Im Film",
       "openLarge": "{name} groß öffnen",
       "dropHint": "Lege ein Bild hier ab oder füge es ein, um es als eigenes hinzuzufügen.",
-      "inUseNote": "In Verwendung: Jedes Figurenbild und jedes Einstellungsbild nutzt dieses als Referenz. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen."
+      "inUseNote": "Im Film: Jedes Figurenbild und jedes Einstellungsbild nutzt dieses als Referenz. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen."
     },
     "shots": {
       "shotN": "Shot {n}",

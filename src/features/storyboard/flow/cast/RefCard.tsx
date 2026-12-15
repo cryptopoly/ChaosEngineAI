@@ -13,8 +13,8 @@ import { ProjectImage } from "../../ProjectMedia";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { describeReference } from "../style/candidatesApi";
 import { ImageIcon, UploadIcon, UserIcon, WarnIcon } from "../style/FlowIcons";
-import { Callout, CandidateTiles, TimeLine, WriterButton } from "../style/FlowParts";
-import { candidatesOf, COUNTS, DEFAULT_COUNT, inUseImage, pendingCount, pickedOf, roomFor, stylePicture } from "../style/flowRefsLogic";
+import { Callout, CandidateTiles, CountChips, TimeLine, WriterButton } from "../style/FlowParts";
+import { candidatesOf, DEFAULT_COUNT, inUseImage, pendingCount, pickedOf, roomFor, stylePicture } from "../style/flowRefsLogic";
 import { useCandidateJob } from "../style/useCandidateJob";
 import { usePictureDrop } from "../style/usePictureDrop";
 import { useWriter } from "../style/useWriter";
@@ -139,19 +139,8 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
           </div>
           {job.price?.note ? <Callout tone="warn">{job.price.note}</Callout> : null}
           <div className="flow-refs__actions">
-            <span className="flow-refs__eyebrow">{t("flow.style.howMany", { defaultValue: "How many" })}</span>
-            <select
-              className="text-input flow-refs__count"
-              aria-label={t("flow.style.howMany", { defaultValue: "How many" })}
-              value={count}
-              onChange={(event) => setCount(Number(event.target.value))}
-            >
-              {COUNTS.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
+            {/* The same How many control as Style's (review m13). */}
+            <CountChips value={count} onChange={setCount} label={t("flow.style.howMany", { defaultValue: "How many" })} />
             <button type="button" className="primary-button" disabled={!look.value.trim() || job.active || full} onClick={() => void make()}>
               <ImageIcon />
               {made
@@ -229,7 +218,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
           )}
           {made && !picked ? <Callout tone="warn">{t("flow.cast.pickOne", { defaultValue: "Pick one. If none is right, change the words and make more." })}</Callout> : null}
           {picked ? <Callout>{t("flow.cast.pickedNote", { defaultValue: "Picked. Every shot with {name} uses this picture.", name: shownName })}</Callout> : null}
-          {inUse && !picked ? <Callout>{t("flow.cast.inUseNote", { defaultValue: "In use: every shot with {name} uses this picture. Pick a made picture to use that one instead.", name: shownName })}</Callout> : null}
+          {inUse && !picked ? <Callout>{t("flow.cast.inUseNote", { defaultValue: "In the film: every shot with {name} uses this picture. Pick a made picture to use that one instead.", name: shownName })}</Callout> : null}
           <p className="muted-text">{t("flow.style.dropHint", { defaultValue: "Drop or paste a picture here to add it as your own." })}</p>
         </div>
       </div>

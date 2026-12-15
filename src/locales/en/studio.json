@@ -3973,7 +3973,7 @@
       "unnamed": "Unnamed character",
       "unnamedPlace": "Unnamed place",
       "when": "Decided before the shots are written, so the shots can use them.",
-      "inUseNote": "In use: every shot with {name} uses this picture. Pick a made picture to use that one instead."
+      "inUseNote": "In the film: every shot with {name} uses this picture. Pick a made picture to use that one instead."
     },
     "style": {
       "cancel": "Stop making",
@@ -4008,10 +4008,10 @@
       "write": "Write it from the brief",
       "writing": "Writing…",
       "yours": "Yours",
-      "inUse": "In use",
+      "inUse": "In the film",
       "openLarge": "Open {name} large",
       "dropHint": "Drop or paste a picture here to add it as your own.",
-      "inUseNote": "In use: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead."
+      "inUseNote": "In the film: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead."
     },
     "shots": {
       "shotN": "Shot {n}",

@@ -196,7 +196,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
             {t("flow.style.pickedNote", { defaultValue: "Picked. Every character picture and every shot picture uses this one as a reference. Edit the words and make more at any time; changing the pick marks made pictures out of date." })}
           </Callout>
         ) : inUse ? (
-          <Callout>{t("flow.style.inUseNote", { defaultValue: "In use: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead." })}</Callout>
+          <Callout>{t("flow.style.inUseNote", { defaultValue: "In the film: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead." })}</Callout>
         ) : made ? (
           <Callout tone="warn">{t("flow.style.noneYet", { defaultValue: "None picked yet. If none is right, change the words and make more." })}</Callout>
         ) : skipped ? (

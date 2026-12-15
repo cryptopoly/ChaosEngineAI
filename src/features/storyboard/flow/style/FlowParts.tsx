@@ -97,7 +97,7 @@ export function CandidateTiles({ projectId, candidates, picked, pending, label, 
   const { t } = useTranslation("studio");
   const [viewing, setViewing] = useState<number | null>(null);
   const shape = aspect && !portrait ? ({ "--flow-ar": aspect } as CSSProperties) : undefined;
-  const inUseName = t("flow.style.inUse", { defaultValue: "In use" });
+  const inUseName = t("flow.style.inUse", { defaultValue: "In the film" });
   const shown = [
     ...(inUse ? [{ rel: inUse.path, version: inUse.hash, label: inUseName }] : []),
     ...candidates.map((candidate, index) => ({ rel: candidate.path, version: candidate.hash, label: label(index) })),

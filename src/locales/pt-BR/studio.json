@@ -3973,7 +3973,7 @@
       "unnamed": "Personagem sem nome",
       "unnamedPlace": "Lugar sem nome",
       "when": "Definido antes de escrever as cenas, para que as cenas possam usá-lo.",
-      "inUseNote": "Em uso: todas as cenas com {name} usam esta imagem. Escolha uma imagem criada para usar essa no lugar."
+      "inUseNote": "No filme: todas as cenas com {name} usam esta imagem. Escolha uma imagem criada para usar essa no lugar."
     },
     "style": {
       "cancel": "Parar de criar",
@@ -4008,10 +4008,10 @@
       "write": "Escrever a partir do briefing",
       "writing": "Escrevendo…",
       "yours": "Sua",
-      "inUse": "Em uso",
+      "inUse": "No filme",
       "openLarge": "Abrir {name} em tamanho grande",
       "dropHint": "Solte ou cole uma imagem aqui para adicioná-la como sua.",
-      "inUseNote": "Em uso: cada imagem de personagem e cada imagem de cena a usa como referência. Escolha uma imagem criada para usar essa no lugar."
+      "inUseNote": "No filme: cada imagem de personagem e cada imagem de cena a usa como referência. Escolha uma imagem criada para usar essa no lugar."
     },
     "shots": {
       "shotN": "Plano {n}",

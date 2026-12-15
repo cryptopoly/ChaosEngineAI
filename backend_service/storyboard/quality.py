@@ -25,7 +25,7 @@ from typing import Any
 
 from backend_service.storyboard.models import Project, Take
 
-SHAPE_TOLERANCE = 0.1  # a draft is half size in multiples of 64: 1280 x 720 gives 640 x 384, 6 % off in shape
+SHAPE_TOLERANCE = 0.1  # a draft is half size on the model's grid (``batch.draft_size``); older drafts were 640 x 384
 
 
 GRID = 64  # the coarsest size grid of a video model; with no known model, this far off a side is still the right size
@@ -77,26 +77,30 @@ def model_sizes(project: Project) -> dict[str, tuple[int, int] | None]:
 
 
 def draft_sizes(project: Project) -> dict[str, tuple[int, int]]:
-    """The draft size of stills and clips for the project's size, each kept at or above its model's smallest side
-    (the sizes a draft batch is made at, ``routes.storyboard._draft_sizes``)."""
+    """The draft size of stills and clips for the project's size, each kept at or above its model's smallest side and
+    on its size grid (the sizes a draft batch is made at, ``routes.storyboard._draft_sizes``)."""
     from backend_service.storyboard.batch import draft_size
 
     d = project.defaults
-    sides = _min_sides(project)
-    return {kind: draft_size(d.width, d.height, sides[kind]) for kind in ("still", "clip")}
+    rules = _size_rules(project)
+    return {kind: draft_size(d.width, d.height, *rules[kind]) for kind in ("still", "clip")}
 
 
-def _min_sides(project: Project) -> dict[str, int | None]:
-    out: dict[str, int | None] = {"still": None, "clip": None}
+def _size_rules(project: Project) -> dict[str, tuple[int | None, int]]:
+    """``(minimum side, size grid)`` of the project's still and clip models."""
+    from backend_service.helpers.generation_limits import video_size_multiple
+
+    out: dict[str, tuple[int | None, int]] = {"still": (None, 16), "clip": (None, 16)}
     try:
         if project.defaults.imageModel:
             from backend_service.helpers.images import _find_image_variant
 
-            out["still"] = _num((_find_image_variant(project.defaults.imageModel) or {}).get("minSide"))
+            out["still"] = (_num((_find_image_variant(project.defaults.imageModel) or {}).get("minSide")), 16)
         if project.defaults.videoModel:
             from backend_service.helpers.video import _find_video_variant
 
-            out["clip"] = _num((_find_video_variant(project.defaults.videoModel) or {}).get("minSide"))
+            variant = _find_video_variant(project.defaults.videoModel) or {}
+            out["clip"] = (_num(variant.get("minSide")), video_size_multiple(str(variant.get("repo") or "")))
     except Exception:  # noqa: BLE001 - a catalog problem keeps the plain half size
         pass
     return out

@@ -83,7 +83,7 @@ class ClipSizeTests(ClipSizeCase):
         self.assertEqual(label["clip"], {"width": 640, "height": 384, "fps": 24})
         q = quality.quality(project)
         self.assertEqual(q["clipSizes"], {sid: "draft"})
-        self.assertEqual(q["draftClipSize"], {"width": 640, "height": 384})
+        self.assertEqual(q["draftClipSize"], {"width": 640, "height": 368})  # no video model: the 16 grid
         self.assertEqual(q["smallClips"], [])  # the shot asks for a draft
 
     def test_make_at_full_size_gives_a_full_take_in_the_film(self):

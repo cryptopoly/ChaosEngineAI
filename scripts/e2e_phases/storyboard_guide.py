@@ -213,7 +213,7 @@ def run(cap: Any, suite: Any):
         guide = body["guide"]
         if guide["quality"]["target"] != {"width": 1280, "height": 720, "fps": 24}:
             return "fail", f"quality target {guide['quality']['target']}", {}
-        if guide["quality"]["draftSize"] != {"width": 640, "height": 384}:
+        if guide["quality"]["draftSize"] != {"width": 640, "height": 368}:
             return "fail", f"draft size {guide['quality']['draftSize']}", {}
         if [i["code"] for i in guide["readiness"]["stops"]] != ["no-shots"]:
             return "fail", f"empty project stops {guide['readiness']['stops']}", {}

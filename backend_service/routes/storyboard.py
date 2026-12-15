@@ -358,11 +358,13 @@ def _min_side(variant: dict[str, Any] | None) -> int | None:
 
 
 def _draft_sizes(project: Any, image: dict[str, Any] | None, video: dict[str, Any] | None) -> dict[str, tuple[int, int]]:
-    """The draft size of stills and clips, each kept at or above its model's smallest usable side."""
+    """The draft size of stills and clips, each kept at or above its model's smallest usable side and on its grid."""
+    from backend_service.helpers.generation_limits import video_size_multiple
     from backend_service.storyboard.batch import draft_size
 
     w, h = project.defaults.width, project.defaults.height
-    return {"still": draft_size(w, h, _min_side(image)), "clip": draft_size(w, h, _min_side(video))}
+    grid = video_size_multiple(str((video or {}).get("repo") or ""))
+    return {"still": draft_size(w, h, _min_side(image)), "clip": draft_size(w, h, _min_side(video), grid)}
 
 
 @router.get("/api/storyboard/still-models")

@@ -43,14 +43,26 @@ class ModelTests(StoreCase):
             shot.pop("kept")
         self.assertFalse(Project.model_validate(raw).shots[0].kept)
 
-    def test_draft_size_halves_rounds_to_64_and_respects_a_minimum_side(self):
-        self.assertEqual(draft_size(1280, 720), (640, 384))
-        self.assertEqual(draft_size(720, 1280), (384, 640))
-        self.assertEqual(draft_size(1024, 1024), (512, 512))
+    def test_draft_size_halves_on_the_model_grid_and_respects_a_minimum_side(self):
+        self.assertEqual(draft_size(1280, 720), (640, 368))  # pictures: multiples of 16
+        self.assertEqual(draft_size(720, 1280), (368, 640))
+        self.assertEqual(draft_size(1280, 720, multiple=32), (640, 352))  # LTX
+        self.assertEqual(draft_size(1280, 720, multiple=64), (576, 320))  # ltx-2-mlx rounds to 64 itself
+        self.assertEqual(draft_size(1024, 1024, multiple=64), (512, 512))
         self.assertEqual(draft_size(854, 480), (448, 256))  # never under 256
         # A model that needs 768 px on the short side: a draft never goes below it, nor above the project size.
         self.assertEqual(draft_size(1280, 720, 768), (1280, 720))
-        self.assertEqual(draft_size(2560, 1440, 768), (1344, 768))
+        self.assertEqual(draft_size(2560, 1440, 768, 64), (1344, 768))
+
+    def test_a_draft_keeps_the_film_shape_within_the_export_fill_tolerance(self):
+        """A draft clip fills the film's frame in the preview and the export (no black bars at the sides)."""
+        from backend_service.storyboard.assemble_graphs import FILL_TOLERANCE
+
+        for width, height in ((1280, 720), (720, 1280), (1920, 1080), (1080, 1350), (1440, 1080), (1024, 1024)):
+            for grid in (16, 32, 64):
+                w, h = draft_size(width, height, multiple=grid)
+                self.assertEqual((w % grid, h % grid), (0, 0), (width, height, grid))
+                self.assertLess(abs((w / h) / (width / height) - 1), FILL_TOLERANCE, (width, height, grid, w, h))
 
 
 class KeptOpTests(StoreCase):
@@ -239,7 +251,7 @@ class PassRouteTests(StoryboardRouteCase):
                                                          "draft": True})["batchId"]
             done = self.wait(lambda: (b := self.get(f"/projects/{pid}/batches/{bid}"))["batch"]["state"] == "done" and b)
             self.assertTrue(done["batch"]["draft"])
-            self.assertEqual({s[3:] for s in gens.seen}, {(640, 384)})
+            self.assertEqual({s[3:] for s in gens.seen}, {(640, 368)})
             project = self.get(f"/projects/{pid}")["project"]
             self.assertEqual({s["takes"][0]["renderPass"] for s in project["shots"]}, {"draft"})
             shot = project["shots"][0]["id"]

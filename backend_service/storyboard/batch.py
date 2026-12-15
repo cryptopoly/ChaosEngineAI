@@ -71,15 +71,22 @@ _CLIP_WHATS = ("clip", "both", "final", "redo-clip", "more-clips")  # a clip may
 __all__ = ["clip_outdated"]
 
 
-def draft_size(width: int, height: int, min_side: int | None = None) -> tuple[int, int]:
-    """The size of a draft: half the project size in multiples of 64 (at least 256 a side), never below the
-    model's minimum short side and never above the project size."""
-    factor = 0.5
-    if min_side:
-        factor = min(1.0, max(factor, min_side / min(width, height)))
+def draft_size(width: int, height: int, min_side: int | None = None, multiple: int = 16) -> tuple[int, int]:
+    """The size of a draft: half the project size on the model's size grid (``multiple``: 16 for pictures, the video
+    model's own for clips) with the film's shape kept, at least 256 a side, never below the model's minimum short side
+    and never above the project size. A 1280 x 720 film drafts at 640 x 368 on 16, 640 x 352 on 32 and 576 x 320 on
+    64, each within the export's fill tolerance, where the old 640 x 384 (5:3) was shown with black bars."""
+    from backend_service.helpers.generation_limits import _keep_shape, snap_to_multiple
+
+    lo = max(256, multiple)
+    factor = max(0.5, lo / min(width, height), (min_side or 0) / min(width, height))
     if factor >= 1.0:
         return width, height
-    return max(256, round(width * factor / 64) * 64), max(256, round(height * factor / 64) * 64)
+    want_w, want_h = round(width * factor), round(height * factor)
+    hi = max(width, height)
+    snapped = (snap_to_multiple(want_w, multiple, lo=lo, hi=hi), snap_to_multiple(want_h, multiple, lo=lo, hi=hi))
+    size = _keep_shape(want_w, want_h, snapped, multiple, lo, hi)
+    return (width, height) if size[0] > width or size[1] > height else size
 
 
 def needs_final(shot: Shot) -> bool:

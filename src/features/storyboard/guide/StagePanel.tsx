@@ -45,7 +45,9 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
   const batch = destination?.kind === "batch" ? batchArgs(destination.batch, project, guide) : null;
   const running = story.batch?.state === "queued" || story.batch?.state === "running" || story.batch?.state === "paused";
   // FU-474, as on the run bar: with no model installed for the work, Make stays off and says why.
-  const estimate = useProjectEstimate(project.id, project.revision, batch?.shotIds ?? [], batch !== null && batch.what !== "final" && !running);
+  // Priced as the batch it starts (m1): Make the pictures names the picture model only, never the clip model.
+  const estimate = useProjectEstimate(project.id, project.revision, batch?.shotIds ?? [], batch !== null && batch.what !== "final" && !running,
+    batch && batch.what !== "final" ? batch.what : "both", batch?.draft);
   const noModel = batch ? modelsMissingReason(estimate) : null;
   const hold = useLeadHold();
 
@@ -53,8 +55,8 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
     "attach-song": t("guide.action.attachSong", { defaultValue: "Add the song" }),
     "open-cast": t("guide.action.openCast", { defaultValue: "Open Cast" }),
     "cut-plan": t("guide.action.cutPlan", { defaultValue: "Cut the song into shots" }),
-    "plan-shots": t("guide.action.planShots", { defaultValue: "Plan the shots" }),
-    "open-storyboard": t("guide.action.openStoryboard", { defaultValue: "Open Drafts" }),
+    "plan-shots": t("guide.action.planShots", { defaultValue: "Suggest shots" }),
+    "open-storyboard": t("guide.action.openStoryboard", { defaultValue: "Open Pictures" }),
     "open-style": t("flow.action.openStyle", { defaultValue: "Open Style" }),
     "open-shots": t("flow.action.openShots", { defaultValue: "Open Shots" }),
     "make-pictures": t("flow.action.makePictures", { defaultValue: "Make the pictures" }),
@@ -70,9 +72,9 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
     "assign-vocals": t("guide.action.assignVocals", { defaultValue: "Give each shot its vocal" }),
     "make-lipsync": t("guide.action.makeLipsync", { defaultValue: "Make the lip-sync clips" }),
     "open-coverage": t("guide.action.openCoverage", { defaultValue: "See which shots sing" }),
-    "open-mixer": t("guide.action.openMixer", { defaultValue: "Open Sound" }),
+    "open-mixer": t("guide.action.openMixer", { defaultValue: "Open Timeline" }),
     "make-score": t("guide.action.makeScore", { defaultValue: "Make the score" }),
-    "open-check": t("guide.action.openCheck", { defaultValue: "Check before export" }),
+    "open-check": t("guide.action.openCheck", { defaultValue: "Open Export" }),
     export: t("guide.action.export", { defaultValue: "Open Export" }),
   };
 
@@ -99,6 +101,9 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
   // Open Export on Export, Open the Storyboard on the Storyboard: nothing to do. A button that scrolls to the Song
   // section still does something on Plan.
   const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
+  // On Pictures the step's own card has the same Make (m14): the step line keeps its sentence only. On Clips the step
+  // line's Make does more than the card's (pictures first for shots without one), so it stays.
+  const sameMake = destination?.kind === "batch" && destination.tab === currentTab && action === "make-pictures";
   // By hand with no shot yet, on the tab where a shot is added: the line says that. The stage's own sentence
   // ("Write the shots first.") would send the owner away from the Add shot button under it.
   const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "pictures" && currentTab === "pictures";
@@ -132,7 +137,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
       ) : null}
       {action === "make-score" && !noButton ? (
         <ScoreAction projectId={project.id} revision={project.revision} heldBy={hold ?? (running ? t("guide.score.batch", { defaultValue: "Wait for the shots being made." }) : null)} onMade={() => story.reload?.()} />
-      ) : action && !opensOpenTab && !noButton ? (
+      ) : action && !opensOpenTab && !sameMake && !noButton ? (
         <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>

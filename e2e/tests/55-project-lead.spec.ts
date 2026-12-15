@@ -558,7 +558,7 @@ for (const size of SIZES) {
       const more = pictures.getByRole("button", { name: "More pictures" }).first();
       await expect(more).toBeDisabled();
       await expect(more).toHaveAttribute("title", "The lead is making clip 2 of 3.");
-      await expect(pictures.getByRole("button", { name: "Edit shot" }).first()).toBeEnabled();
+      await expect(pictures.getByRole("button", { name: "More settings" }).first()).toBeEnabled();
       await expect(pictures.getByRole("button", { name: "Write the words" })).toBeEnabled();
       await shoot(page, `${size.name}-hold-drafts`);
       await openProjectTab(page, "Export");

@@ -13,10 +13,18 @@ import { COUNTS, isOwn, timeFacts } from "./flowRefsLogic";
 import "./flowRefs.css";
 import { WriterPick } from "../rest/DoTheRest";
 
-export function WriterButton({ label, busy, disabled, onClick }: { label: string; busy: boolean; disabled?: boolean; onClick: () => void }) {
+export function WriterButton({ label, busy, disabled, off, onClick }: {
+  label: string;
+  busy: boolean;
+  disabled?: boolean;
+  /** Why the writer cannot write (no chat model): the button is off and says so on hover. */
+  off?: string | null;
+  onClick: () => void;
+}) {
   const { t } = useTranslation("studio");
   return (
-    <button type="button" className={`flow-writer-button${busy ? " is-writing" : ""}`} disabled={busy || disabled} onClick={onClick} aria-busy={busy}>
+    <button type="button" className={`flow-writer-button${busy ? " is-writing" : ""}`} disabled={busy || disabled || Boolean(off)}
+      title={off ?? undefined} onClick={onClick} aria-busy={busy}>
       <PenIcon />
       {busy ? t("flow.style.writing", { defaultValue: "Writing…" }) : label}
     </button>
@@ -43,9 +51,16 @@ export function CountChips({ value, onChange, label, disabled }: { value: number
   );
 }
 
-export function TimeLine({ estimate, count, model }: { estimate: StoryboardCandidateEstimate | null | undefined; count: number; model?: string | null }) {
+export function TimeLine({ estimate, count, model, missing }: {
+  estimate: StoryboardCandidateEstimate | null | undefined;
+  count: number;
+  model?: string | null;
+  /** The price's sentences when no picture model can run: said instead of a time. */
+  missing?: string[];
+}) {
   const { t } = useTranslation("studio");
   const facts = timeFacts(estimate);
+  if (missing && missing.length > 0) return <Callout tone="warn">{missing.join(" ")}</Callout>;
   return (
     <p className="flow-time-line">
       <ClockIcon />
@@ -93,7 +108,7 @@ export function CandidateTiles({ projectId, candidates, picked, pending, label, 
   const { t } = useTranslation("studio");
   const [viewing, setViewing] = useState<number | null>(null);
   const shape = aspect && !portrait ? ({ "--flow-ar": aspect } as CSSProperties) : undefined;
-  const inUseName = t("flow.style.inUse", { defaultValue: "In use" });
+  const inUseName = t("flow.style.inUse", { defaultValue: "In the film" });
   const shown = [
     ...(inUse ? [{ rel: inUse.path, version: inUse.hash, label: inUseName }] : []),
     ...candidates.map((candidate, index) => ({ rel: candidate.path, version: candidate.hash, label: label(index) })),

@@ -162,10 +162,10 @@ export function ShotCard(props: ShotCardProps) {
       disabled,
     },
     ...(props.onRedoClip && canRedoClip(shot)
-      ? [{ id: "redo-clip", label: t("board.remake.clip", { defaultValue: "Redo clip only" }), onSelect: props.onRedoClip, disabled }]
+      ? [{ id: "redo-clip", label: t("board.remake.clip", { defaultValue: "Make the clip again" }), onSelect: props.onRedoClip, disabled }]
       : []),
     ...(props.onRedoStill && canRedoStill(shot)
-      ? [{ id: "redo-still", label: t("board.remake.still", { defaultValue: "Redo still only" }), onSelect: props.onRedoStill, disabled }]
+      ? [{ id: "redo-still", label: t("board.remake.still", { defaultValue: "Make the picture again" }), onSelect: props.onRedoStill, disabled }]
       : []),
   ];
 

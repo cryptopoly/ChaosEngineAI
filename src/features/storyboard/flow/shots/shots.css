@@ -58,9 +58,17 @@
 .flow-suggestion { border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .flow-suggestion p { margin: 0; }
 
+/* An icon and its words never touch (review m20). */
+.flow-shot__tools > .secondary-button { display: inline-flex; align-items: center; gap: 6px; }
+
 @media (max-width: 900px) {
   .flow-shots { grid-template-columns: minmax(0, 1fr); }
+  /* A small picture stays beside the words at 900 px (review m20); a phone drops it. */
+  .flow-shot { grid-template-columns: 34px 96px minmax(0, 1fr); }
+  .flow-shot__fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
   .flow-shot { grid-template-columns: 34px minmax(0, 1fr); }
   .flow-shot__thumb { display: none; }
-  .flow-shot__fields { grid-template-columns: minmax(0, 1fr); }
 }

@@ -23,6 +23,8 @@ export interface TimelineCardsProps {
   story: UseStoryboardResult;
   project: StoryboardProject;
   ctx: MixerFlowContext;
+  /** Opens Music > Models from the Music card when no music model can run. */
+  onOpenMusicModels?: () => void;
 }
 
 /** Opens a site in the browser (the ACE Music licence line). */
@@ -32,7 +34,7 @@ function openUrl(url: string) {
     .catch(() => window.open(url, "_blank", "noopener"));
 }
 
-export function TimelineCards({ story, project, ctx }: TimelineCardsProps) {
+export function TimelineCards({ story, project, ctx, onOpenMusicModels }: TimelineCardsProps) {
   const { t } = useTranslation("studio");
   const [info, setInfo] = useState<ScoreInfo | null>(null);
   const [infoError, setInfoError] = useState<string | null>(null);
@@ -81,6 +83,7 @@ export function TimelineCards({ story, project, ctx }: TimelineCardsProps) {
         onChooseModel={(choice) => void story.op("edit_project", { defaults: { musicModel: choice } })}
         onChanged={changed}
         onOpenUrl={openUrl}
+        onOpenModels={onOpenMusicModels}
       />
       <VoiceCard playheadS={ctx.playheadS} disabled={ctx.disabled} lines={voiceLines} onAdd={() => ctx.openAdd("voice")} />
       <EffectsCard

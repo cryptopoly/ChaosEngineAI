@@ -6,11 +6,11 @@
 import { setupShown } from "../lead/leadGate";
 import { LeadPanel } from "../lead/LeadPanel";
 import { planOf } from "../planLogic";
-import { filmSeconds } from "../storyboardLogic";
 import { FilmCard } from "./overview/FilmCard";
 import { FilmSoFar } from "./overview/FilmSoFar";
 import { ModelsCard } from "./overview/ModelsCard";
-import { MUSIC_TAIL_SECONDS, timeRows } from "./overview/overviewLogic";
+import { useAudioModels } from "./overview/audioModels";
+import { musicModelReady, musicSecondsFor, timeRows } from "./overview/overviewLogic";
 import { TimeTable } from "./overview/TimeTable";
 import { useFilmTimes } from "./overview/useFilmTimes";
 import type { FlowStepProps } from "./stepProps";
@@ -19,11 +19,13 @@ import "./overview/overview.css";
 export function OverviewStep({ story, project, timeline, deps, render, onOpenShot, guide, overview }: FlowStepProps) {
   const { lead, leadStatus, byHand, onByHand, leadWriting, onLeadWriting, ready, pause, onUseSize, onFormat, onReload, settingsRequest } = overview;
   const d = project.defaults;
-  const made = filmSeconds(timeline);
   const asked = planOf(project).filmSeconds ?? 0;
   const seconds = project.shots.length ? project.shots.reduce((sum, shot) => sum + shot.seconds, 0) : asked;
-  const musicSeconds = Math.round((asked || made || seconds) + MUSIC_TAIL_SECONDS);
-  const wantsMusic = d.musicModel !== "none" && (asked || made || seconds) > 0;
+  // One rule for the music's length on every screen (`score.score_seconds`), and no price for a model not installed.
+  const musicSeconds = musicSecondsFor(project.shots.map((shot) => shot.seconds), asked);
+  const audio = useAudioModels();
+  const musicReady = musicModelReady(audio?.music ?? null, d.musicModel);
+  const wantsMusic = d.musicModel !== "none" && seconds > 0 && musicReady === true;
   const times = useFilmTimes(project.id, project.revision, project.shots.map((shot) => shot.id),
     wantsMusic ? { model: d.musicModel ?? null, seconds: musicSeconds } : null);
   const rows = timeRows({
@@ -32,7 +34,7 @@ export function OverviewStep({ story, project, timeline, deps, render, onOpenSho
     pictures: times.pictures,
     draftClips: times.draftClips,
     fullClips: times.fullClips,
-    music: d.musicModel === "none" ? "none" : times.music != null ? { seconds: times.music } : null,
+    music: d.musicModel === "none" ? "none" : musicReady === false ? "no-model" : times.music != null ? { seconds: times.music } : null,
     musicSeconds,
   });
 

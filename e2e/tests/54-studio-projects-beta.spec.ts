@@ -66,7 +66,7 @@ test.describe("1400 x 920", () => {
       await expect(mark).toHaveCSS("text-transform", "none");
     }
     await expect(page.locator(".workspace-header p")).toHaveText("Films made with the project lead, or by hand");
-    await expect(page.getByText("Beta: the project lead is new. It can get stuck; your film is always saved and every tab works by hand.")).toBeVisible();
+    await expect(page.getByText("Beta: the project lead is new. It can get stuck; your film is always saved and every step works by hand.")).toBeVisible();
   });
 
   test("the start card: focus in the brief, Start waits for a few words, and the by-hand ways in follow", async ({ page }) => {
@@ -164,11 +164,11 @@ test.describe("1400 x 920", () => {
     await row(page).getByRole("tab", { name: /^Cast / }).click();
     await expect(page.locator("#project-panel-cast")).toBeVisible();
     await expect(row(page).getByRole("tab", { name: /^Cast / })).toHaveAttribute("aria-selected", "true");
-    // The cast count sits on the Cast stage.
+    // The cast's count is in the Cast step's short line, not repeated by its name (review m18).
     await page.getByRole("button", { name: "Add a character" }).first().click();
-    await expect(row(page).getByRole("tab", { name: /^Cast 1 / })).toBeVisible();
-    await expect(row(page).locator(".project-shell__count")).toHaveCount(1);
-    expect(await rowLines(page), "one line at 1400 px, with the count").toHaveLength(1);
+    await expect(row(page).getByRole("tab", { name: /^Cast To do$/ })).toBeVisible();
+    await expect(row(page).locator(".project-shell__count")).toHaveCount(0);
+    expect(await rowLines(page), "one line at 1400 px, with the short line").toHaveLength(1);
     await shoot(page, "1400-row-cast");
   });
 

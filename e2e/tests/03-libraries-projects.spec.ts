@@ -4,7 +4,7 @@ import { goTo, seedProject } from "./helpers";
 import { mockVoiceApi } from "./voiceMocks";
 
 // Video, Music and Voice libraries with Storyboard projects: the Project dropdown, filtering, the
-// "From project X" badge, the project header and "Open in Storyboard". Library data is mocked at the
+// "From project X" badge, the project header and "Open the project". Library data is mocked at the
 // API edge (nothing is generated); the Storyboard project itself is seeded through the backend.
 
 const PROJECT = "Harbour Film";
@@ -64,7 +64,7 @@ async function pickProject(page: Page, name: string | RegExp) {
   await page.getByRole("listbox", { name: "Project" }).getByRole("option", { name }).click();
 }
 
-test("Video gallery: project filter, badge, header counts and Open in Storyboard", async ({ page }) => {
+test("Video gallery: project filter, badge, header counts and Open the project", async ({ page }) => {
   await page.route("**/api/video/outputs", (route) =>
     route.fulfill({ json: { outputs: [clip(1, true), clip(2, true), clip(3, false)] } }),
   );
@@ -94,7 +94,7 @@ test("Video gallery: project filter, badge, header counts and Open in Storyboard
   await expect(cards).toHaveCount(3);
 
   await pickProject(page, new RegExp(PROJECT));
-  await header.getByRole("button", { name: "Open in Storyboard" }).click();
+  await header.getByRole("button", { name: "Open the project" }).click();
   // The workspace header names the project (D0176); the Storyboard tab is open, its stage marked on the row (D0178).
   await expect(page.locator(".workspace-header").getByRole("heading", { name: PROJECT })).toBeVisible();
   await expect(page.locator("#project-panel-storyboard")).toBeVisible();
@@ -121,7 +121,7 @@ function track(i: number, kind: "track" | "sound", tagged: boolean) {
   };
 }
 
-test("Music library: project filter, badge, counts and Open in Storyboard", async ({ page }) => {
+test("Music library: project filter, badge, counts and Open the project", async ({ page }) => {
   const items = [track(1, "track", true), track(2, "sound", true), track(3, "track", false)];
   await page.route(/\/api\/music\/library(\?.*)?$/, (route) =>
     route.fulfill({ json: { items, count: items.length, diskBytes: 3_000_000 } }),
@@ -144,7 +144,7 @@ test("Music library: project filter, badge, counts and Open in Storyboard", asyn
   await expect(page.getByText("From project")).toHaveCount(0);
 
   await pickProject(page, new RegExp(PROJECT));
-  await header.getByRole("button", { name: "Open in Storyboard" }).click();
+  await header.getByRole("button", { name: "Open the project" }).click();
   // The workspace header names the project (D0176); the Storyboard tab is open, its stage marked on the row (D0178).
   await expect(page.locator(".workspace-header").getByRole("heading", { name: PROJECT })).toBeVisible();
   await expect(page.locator("#project-panel-storyboard")).toBeVisible();
@@ -197,7 +197,7 @@ function speech(i: number, kind: "speech" | "transcript", tagged: boolean) {
   };
 }
 
-test("Voice library: project filter, badge, counts and Open in Storyboard", async ({ page }) => {
+test("Voice library: project filter, badge, counts and Open the project", async ({ page }) => {
   const items = [speech(1, "speech", true), speech(2, "transcript", true), speech(3, "speech", false)];
   await page.route(/\/api\/voice\/library(\?.*)?$/, (route) => route.fulfill({ json: { items } }));
   await goTo(page, "Voice", "Library");
@@ -215,7 +215,7 @@ test("Voice library: project filter, badge, counts and Open in Storyboard", asyn
   await expect(page.getByText("preview 1")).toHaveCount(0);
 
   await pickProject(page, new RegExp(PROJECT));
-  await header.getByRole("button", { name: "Open in Storyboard" }).click();
+  await header.getByRole("button", { name: "Open the project" }).click();
   // The workspace header names the project (D0176); the Storyboard tab is open, its stage marked on the row (D0178).
   await expect(page.locator(".workspace-header").getByRole("heading", { name: PROJECT })).toBeVisible();
   await expect(page.locator("#project-panel-storyboard")).toBeVisible();

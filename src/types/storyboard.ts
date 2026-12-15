@@ -569,6 +569,17 @@ export interface StoryboardGuide {
   stages: StoryboardStages;
   /** Each shot's effective cast (reference ids: its ticked ones, then the in-every-shot characters it keeps). */
   cast: Record<string, string[]>;
+  /** The film's length three ways (`guide.film_length`); optional only so older fixtures type-check. */
+  length?: StoryboardFilmLength;
+}
+
+/** What an export writes now (ready shots plus the title and end cards), the shots' own seconds, and the length asked. */
+export interface StoryboardFilmLength {
+  made: number;
+  planned: number;
+  asked: number | null;
+  /** The shots the export leaves out: no playable clip yet. */
+  leftOut: string[];
 }
 
 /** Where one card sits on the freestyle board, in board pixels at zoom 1 (S-M2). */

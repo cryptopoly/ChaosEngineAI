@@ -25,8 +25,8 @@ export interface FlowStepProps {
   render: UseStoryboardRenderResult;
   /** Open another step or view. */
   onTab: (tab: ProjectTabId) => void;
-  /** Open a shot (its editor on Pictures, on one field when given). */
-  onOpenShot: (shotId: string | null, field?: "length") => void;
+  /** Open a shot (its editor on Pictures, on its length when asked; on Shots with its words focused for "words"). */
+  onOpenShot: (shotId: string | null, field?: "length" | "words") => void;
   /** A shot to bring into view on arrival, and one whose editor another step asked for. */
   focus: {
     shotId: string | null;

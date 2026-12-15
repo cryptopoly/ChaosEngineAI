@@ -70,7 +70,7 @@ def ask(state: Any, prompt: str, schema: dict[str, Any], max_tokens: int = 3000)
     """One call to the loaded chat model; (the parsed JSON, {model, seconds})."""
     model = chat_model(state)
     if model is None:
-        raise PlanError("No chat model is loaded. Load one in Overview (Writer) or in Chat, then ask again.", "no-model")
+        raise PlanError("No chat model is loaded. Load one under Writer on Overview, or in Chat (get one under Chat > Models if none is installed), then ask again.", "no-model")
     if not _BUSY.acquire(blocking=False):
         raise PlanError("The writer is still answering the last request.", "busy")
     started = time.perf_counter()

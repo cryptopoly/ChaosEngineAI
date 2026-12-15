@@ -415,6 +415,17 @@ class RouteTests(unittest.TestCase):
         self.post(f"{self.url}/cj_nope/cancel", {}, code=404)
         self.get(f"/api/storyboard/projects/{self.pid}/candidates/estimate?refId=r_nope", code=400)
 
+    def test_price_with_no_picture_model_answers_200_with_a_plain_sentence(self):
+        """Review m16: no picture model is not a 400, and the agent's text never reaches the screen."""
+        style = self.op("add_reference", kind="style", description="puppets")["project"]["references"]["styles"][0]["id"]
+        with mock.patch.object(candidate_make, "variant_for",
+                               side_effect=RuntimeError("Call recommend_models with kind 'image' and tell the user")):
+            price = self.get(f"{self.url}/estimate?refId={style}&count=4")
+        self.assertEqual(price["missing"], ["No image model is installed. Install one under Images > Models to make pictures."])
+        self.assertIsNone(price["model"])
+        self.assertNotIn("recommend_models", str(price))
+        self.assertEqual(self.get(f"{self.url}/estimate?refId={style}&count=4")["missing"], [])
+
     def test_cancel_route(self):
         style = self.op("add_reference", kind="style", description="puppets")["project"]["references"]["styles"][0]["id"]
         self.hold.clear()

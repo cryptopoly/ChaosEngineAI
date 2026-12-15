@@ -255,6 +255,9 @@ describe("a character card", () => {
     const card = mountCard(project({ styles: [style], characters: [elara] }), elara);
     expect(card.text()).toContain("Made with");
     expect(card.text()).not.toContain("No style picked");
+    // How many is the same chips as on Style (review m13).
+    expect(card.find(CountChips)).toHaveLength(1);
+    expect(card.find("select")).toHaveLength(0);
     card.button("Make 4 pictures").onClick();
     await flush();
     await flush();
@@ -293,12 +296,12 @@ describe("pictures large, in use, dropped and pasted; the palette", () => {
       inUse: { path: "media/shots/s1/still.png", hash: "h" }, label: (i) => `Elara ${i + 1}`, onPick: vi.fn(),
     }) as El);
     const opens = all(mounted.now, (el) => el.props.className === "flow-tile__open");
-    expect(opens.map((el) => el.props["aria-label"])).toEqual(["Open In use large", "Open Elara 1 large", "Open Elara 2 large"]);
+    expect(opens.map((el) => el.props["aria-label"])).toEqual(["Open In the film large", "Open Elara 1 large", "Open Elara 2 large"]);
     (opens[2].props as { onClick: () => void }).onClick();
     await flush();
     const viewer = all(mounted.now, (el) => el.type === MediaViewer)[0].props as { start: number; items: { rel: string; label: string }[] };
     expect(viewer.start).toBe(2);
-    expect(viewer.items.map((item) => item.label)).toEqual(["In use", "Elara 1", "Elara 2"]);
+    expect(viewer.items.map((item) => item.label)).toEqual(["In the film", "Elara 1", "Elara 2"]);
     expect(inUseImage(ref("r", { images: [{ path: "media/refs/r/c1.png", hash: "h" }], candidates: [candidate("c1", { path: "media/refs/r/c1.png" })] }))).toBeNull();
   });
 
@@ -330,6 +333,15 @@ describe("pictures large, in use, dropped and pasted; the palette", () => {
     swatches.onRemove(0);
     expect(step.story.op).toHaveBeenCalledWith("edit_reference", { refId: "r_style", palette: ["#445566"] });
     expect(step.find(StyleUseField)).toHaveLength(1);
+  });
+});
+
+describe("the time line with no picture model (review m16)", () => {
+  it("says the price's plain sentence instead of a time", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const html = renderToStaticMarkup(<TimeLine estimate={null} count={4} missing={["No image model is installed. Install one under Images > Models to make pictures."]} />);
+    expect(html).toContain("No image model is installed. Install one under Images &gt; Models to make pictures.");
+    expect(html).not.toContain("no time known");
   });
 });
 

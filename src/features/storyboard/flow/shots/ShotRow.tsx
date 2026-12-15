@@ -28,12 +28,14 @@ export interface ShotRowProps {
   canAsk: boolean;
   /** Why the writer is not free (the lead holds the chat model), or null. */
   hold: string | null;
+  /** Why the writer cannot write (no chat model loaded or installed), or null. */
+  noWriter?: string | null;
   onModelMissing: () => void;
 }
 
 type TextKey = "title" | "stillPrompt" | "motionPrompt";
 
-export function ShotRow({ story, project, shot, number, cap, canAsk, hold, onModelMissing }: ShotRowProps) {
+export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWriter = null, onModelMissing }: ShotRowProps) {
   const { t } = useTranslation("studio");
   const [fields, setFields] = useState({ title: shot.title, stillPrompt: shot.stillPrompt, motionPrompt: shot.motionPrompt });
   const saved = useRef({ title: shot.title, stillPrompt: shot.stillPrompt, motionPrompt: shot.motionPrompt });
@@ -226,8 +228,8 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, onMod
         ) : null}
         {problem ? <p className="callout error" role="alert">{problem}</p> : null}
         <div className="flow-shot__tools">
-          <button type="button" className={`flow-writer-button${writing ? " is-writing" : ""}`} disabled={writing || locked || hold !== null}
-            title={hold ?? undefined} onClick={() => void rewrite()}>
+          <button type="button" className={`flow-writer-button${writing ? " is-writing" : ""}`} disabled={writing || locked || hold !== null || noWriter !== null}
+            title={hold ?? noWriter ?? undefined} onClick={() => void rewrite()}>
             <PenIcon />
             {writing ? t("flow.shots.writing", { defaultValue: "Writing…" }) : t("flow.shots.rewrite", { defaultValue: "Rewrite" })}
           </button>

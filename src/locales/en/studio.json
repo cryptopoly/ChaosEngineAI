@@ -1886,7 +1886,7 @@
       "importHint": "Adds a new take from a file or from your galleries. Nothing is overwritten.",
       "importKind": "Pick an image (png, jpg, webp) or a video (mp4, mov, webm).",
       "length": "Length (s)",
-      "motionPrompt": "Motion prompt",
+      "motionPrompt": "What moves",
       "nativeSound": "Shot sound level (dB)",
       "references": "References",
       "relinkHint": "Point the missing take at a new file.",
@@ -1897,17 +1897,17 @@
       "seedRandom": "Random",
       "speed": "Speed",
       "startFrom": "Start from",
-      "startFromGenerate": "A new still",
+      "startFromGenerate": "A new picture",
       "startFromPrevious": "Last frame of the previous shot",
       "startFromText": "Text only (no picture)",
       "startFromUpload": "My image",
-      "stillPrompt": "Still prompt",
+      "stillPrompt": "What we see",
       "title": "Shot {n}",
       "trimIn": "Trim in (s)",
       "trimOut": "Trim out (s)",
       "trimOutEnd": "End of take",
       "useClip": "Use as clip",
-      "noCast": "No cast in this project. That is fine: a shot can stand alone. Add characters or places on the Cast tab to keep a look.",
+      "noCast": "No cast in this project. That is fine: a shot can stand alone. Add characters or places on the Cast step to keep a look.",
       "vocal": "Vocal for lip sync",
       "vocalFile": "Vocal file (WAV or FLAC)",
       "vocalChange": "Change vocal",
@@ -1955,7 +1955,8 @@
       "takeBoth": "Shot {shot}, take {take}: still and clip",
       "takeStill": "Shot {shot}, take {take}: still",
       "takeClip": "Shot {shot}, take {take}: clip",
-      "otherProjects": "Other projects and the galleries"
+      "otherProjects": "Other projects and the galleries",
+      "titleNamed": "Shot {n}: {title}"
     },
     "estimate": {
       "need": "{n, plural, one {# shot needs a new take} other {# shots need a new take}}",
@@ -2087,7 +2088,7 @@
     },
     "captions": {
       "toggle": "Show captions (C)",
-      "none": "No captions yet. Make them from the voice lane on the Sound tab.",
+      "none": "No captions yet. Make them from the voice lane on the Timeline.",
       "short": "CC"
     },
     "compare": {
@@ -2143,16 +2144,16 @@
       "noClipYet": "No clip in this take yet."
     },
     "remake": {
-      "clip": "Redo clip only",
-      "still": "Redo still only",
+      "clip": "Make the clip again",
+      "still": "Make the picture again",
       "outdatedStatus": "New still · clip not remade yet",
       "outdatedTitle": "This take has a new still; its clip was made from the old one. Redo the clip to match.",
       "outdatedAction": "Redo clip",
       "timed": "{action} · about {time}",
       "untimed": "{action} · time unknown",
       "label": "Redo one half of the take",
-      "clipTitle": "A new take that keeps this still and makes a new clip with a new seed.",
-      "stillTitle": "A new still with a new seed. The clip stays until you redo it, and the shot shows it is behind.",
+      "clipTitle": "A new take that keeps this picture and makes a new clip with a new seed.",
+      "stillTitle": "A new picture with a new seed. The clip stays until you make it again, and the shot shows it is behind.",
       "outdatedBadge": "Clip is behind"
     },
     "sample": {
@@ -2207,11 +2208,11 @@
         "load": "Load",
         "loading": "Loading…",
         "noVision": "· reads your pictures as their words and colours",
-        "noneBody": "Planning asks a chat model to write the shots. Load one to start; nothing renders until you say so.",
+        "noneBody": "The writer is a chat model: it writes the shots when you ask. Load one to start; nothing renders until you say so.",
         "noneInstalled": "No chat model is installed yet. Download one under Chat > Models, then come back.",
         "noneTitle": "No chat model is loaded.",
         "pickLabel": "Chat model to load",
-        "using": "Planning with {name}",
+        "using": "The writer: {name}",
         "vision": "· reads your pictures",
         "leadHas": "The lead has the chat model. It is free again when the lead is done."
       },
@@ -2239,7 +2240,7 @@
         "title": "{n, plural, one {# shot} other {# shots}} · {total} s",
         "use": "Use these {n} shots",
         "capMemory": "Shots are up to {cap} s: a longer clip does not fit this computer's memory at the film's size.",
-        "cannotFill": "{max} shots of up to {cap} s is the most one proposal holds here. Add more shots on the Drafts tab.",
+        "cannotFill": "{max} shots of up to {cap} s is the most one proposal holds here. Add more shots on the Shots step.",
         "fill": "Fill to {target} s",
         "fillTitle": "Makes the shots longer, up to the longest this film's size allows, then asks the model for more shots."
       },
@@ -2268,9 +2269,9 @@
       "seconds": "{n} s",
       "send": "Send",
       "shots": {
-        "empty": "No shots yet. Write a brief and propose shots, or add them one by one on the Drafts tab.",
+        "empty": "No shots yet. Write a brief and suggest shots, or add them one by one on the Shots step.",
         "title": "Shots",
-        "toBoard": "Make them on Drafts",
+        "toBoard": "Make them on Pictures",
         "variationsAll": "Variations for every shot…"
       },
       "tab": "Plan",
@@ -2282,7 +2283,7 @@
         "shotsRange": "{low} to {high} shots",
         "title": "A rule of thumb from the length: shots of 4 to 5 s. The model may choose differently.",
         "useLength": "Use {length}",
-        "overCap": "Propose writes at most {max} shots; add the rest on the Drafts tab."
+        "overCap": "The writer writes at most {max} shots; add the rest on the Shots step."
       },
       "direct": {
         "shotTitled": "Shot {n} ({title})"
@@ -2342,16 +2343,16 @@
       "canvasRole": "board",
       "clear": "Clear",
       "dropHere": "Drop to add the pictures here",
-      "empty": "No pictures yet. Drop pictures here, or add shots and cast in the other tabs.",
+      "empty": "No pictures yet. Drop pictures here, or add shots and cast in the steps.",
       "fit": "Fit",
       "fitTitle": "Show every card",
       "keysHint": "Drag cards anywhere. Keys: arrows go to the next card; Space selects; arrows move selected cards (Shift for a bigger step, Alt goes to the next card instead); Escape clears.",
       "kindCharacter": "Character",
       "kindPlace": "Place",
       "kindStyle": "Style",
-      "lockedShot": "This shot is locked. Unlock it on the Drafts tab to rework it.",
+      "lockedShot": "This shot is locked. Unlock it on the Shots step to rework it.",
       "noPrompt": "No picture prompt yet.",
-      "noSong": "Attach a song on the Shots tab to see its sections along the bottom.",
+      "noSong": "Attach a song on the Shots step to see its sections along the bottom.",
       "openCast": "Edit in Cast",
       "orderAll": "Order all shots",
       "orderThese": "Order these {n}",
@@ -2416,8 +2417,8 @@
       "sectionName": "Section {label}, {from} to {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# section} other {# sections}}",
       "timeLyrics": "Time the lyrics",
-      "timedSections": "Timed from the sections. The lines are captions on the song's clip on the Sound tab; Undo takes them off.",
-      "timedSpeech": "Timed by ear. The lines are captions on the song's clip on the Sound tab; Undo takes them off.",
+      "timedSections": "Timed from the sections. The lines are captions on the song's clip on the Timeline; Undo takes them off.",
+      "timedSpeech": "Timed by ear. The lines are captions on the song's clip on the Timeline; Undo takes them off.",
       "timing": "Timing",
       "timingAuto": "Automatic",
       "timingSections": "From the sections",
@@ -2585,11 +2586,9 @@
       "aspect": "Aspect ratio",
       "create": "Create",
       "fps": "Frame rate",
-      "imageModel": "Image model",
       "name": "Name",
       "resolution": "Resolution",
       "save": "Save",
-      "videoModel": "Video model",
       "voice": "Voice",
       "models": "Models"
     },
@@ -2722,7 +2721,7 @@
       "upscaleSame": "The film is already this size or larger, so nothing is upscaled.",
       "more": "More",
       "whyBusy": "A render is running. Export starts once it ends or you cancel it.",
-      "whyEmpty": "Nothing to export yet: no shot has a clip. Make clips on the Drafts tab.",
+      "whyEmpty": "Nothing to export yet: no shot has a clip. Make clips on the Clips step.",
       "methodSharp": "Sharper (AI, needs the Upscale add-on)",
       "methodStandard": "Standard stretch",
       "method": "How to scale up",
@@ -2765,7 +2764,7 @@
       "sfx": "Effects",
       "voice": "Voice"
     },
-    "leftOut": "{n, plural, one {# shot has no clip yet and is left out of the preview and the export.} other {# shots have no clip yet and are left out of the preview and the export.}}",
+    "leftOut": "{n, plural, one {# shot has no clip yet. The monitor holds its picture in its place; the rendered preview and the export leave it out.} other {# shots have no clip yet. The monitor holds their pictures in their place; the rendered preview and the export leave them out.}}",
     "noLibraryYet": "The Music and Audio Library is not available yet. Choose a file or type its path.",
     "preview": {
       "cancel": "Cancel",
@@ -2793,9 +2792,9 @@
       "zoomOut": "Zoom out",
       "loadingCut": "Loading the takes to play the film…"
     },
-    "emptyShots": "Nothing to mix yet. Make shots on the Drafts tab first.",
-    "openInStoryboard": "Open in Drafts",
-    "openStoryboard": "Open Drafts",
+    "emptyShots": "Nothing to mix yet. Make clips on the Clips step first.",
+    "openInStoryboard": "Open the shot",
+    "openStoryboard": "Open Clips",
     "source": {
       "label": "What Play plays",
       "cut": "Rough cut",
@@ -3009,7 +3008,7 @@
     "none": "No project",
     "search": "Search projects",
     "noMatch": "No project matches.",
-    "open": "Open in Storyboard",
+    "open": "Open the project",
     "stills": "{count, plural, one {# still} other {# stills}}",
     "clips": "{count, plural, one {# clip} other {# clips}}",
     "tracks": "{count, plural, one {# track} other {# tracks}}",
@@ -3290,7 +3289,7 @@
     "video": "A video",
     "step": "step {step} of {total}",
     "elapsed": "{minutes} min {seconds} s elapsed",
-    "hint": "Started from another screen, such as a Storyboard batch. Wait for it to finish before starting another."
+    "hint": "Started from another screen, such as a film's batch. Wait for it to finish before starting another."
   },
   "videoUpscale": {
     "statusFailed": "Could not read the upscaler status: {error}",
@@ -3447,8 +3446,8 @@
       "attachSong": "Add the song",
       "openCast": "Open Cast",
       "cutPlan": "Cut the song into shots",
-      "planShots": "Plan the shots",
-      "openStoryboard": "Open Drafts",
+      "planShots": "Suggest shots",
+      "openStoryboard": "Open Pictures",
       "watchBatch": "Watch the progress",
       "resumeBatch": "Resume",
       "retryFailed": "Try them again",
@@ -3461,8 +3460,8 @@
       "assignVocals": "Give each shot its vocal",
       "makeLipsync": "Make the lip-sync clips",
       "openCoverage": "See which shots sing",
-      "openMixer": "Open Sound",
-      "openCheck": "Check before export",
+      "openMixer": "Open Timeline",
+      "openCheck": "Open Export",
       "export": "Open Export",
       "noShots": "There are no shots to make yet.",
       "makeScore": "Make the score"
@@ -3540,7 +3539,7 @@
       "loop": "Repeat to fill the film",
       "remove": "Remove {name}"
     },
-    "moreSound": "More sound controls on the Sound tab",
+    "moreSound": "More sound controls on the Timeline",
     "finish": {
       "wide": "Wide 16:9",
       "tall": "Tall 9:16 (phone)",
@@ -3604,7 +3603,7 @@
     "byHand": "Or start by hand:",
     "blank": "Blank or template",
     "musicVideo": "Music video",
-    "betaNote": "Beta: the project lead is new. It can get stuck; your film is always saved and every tab works by hand.",
+    "betaNote": "Beta: the project lead is new. It can get stuck; your film is always saved and every step works by hand.",
     "read": {
       "noLength": "no length said",
       "minutes": "about {n} min",
@@ -3974,7 +3973,7 @@
       "unnamed": "Unnamed character",
       "unnamedPlace": "Unnamed place",
       "when": "Decided before the shots are written, so the shots can use them.",
-      "inUseNote": "In use: every shot with {name} uses this picture. Pick a made picture to use that one instead."
+      "inUseNote": "In the film: every shot with {name} uses this picture. Pick a made picture to use that one instead."
     },
     "style": {
       "cancel": "Stop making",
@@ -4009,10 +4008,11 @@
       "write": "Write it from the brief",
       "writing": "Writing…",
       "yours": "Yours",
-      "inUse": "In use",
+      "inUse": "In the film",
       "openLarge": "Open {name} large",
       "dropHint": "Drop or paste a picture here to add it as your own.",
-      "inUseNote": "In use: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead."
+      "inUseNote": "In the film: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead.",
+      "noWriterLoaded": "No chat model is loaded. Load one under Writer on Overview, or in Chat, and the writer can write."
     },
     "shots": {
       "shotN": "Shot {n}",
@@ -4061,7 +4061,9 @@
         "long": "{n} s too long.",
         "spread": "Spread {n} s over the shots",
         "takeOff": "Take {n} s off the shots",
-        "segment": "Shot {n}: {seconds} s"
+        "segment": "Shot {n}: {seconds} s",
+        "stuckShort": "Every shot is at its longest ({cap} s). Add a shot or extend one to make the film longer.",
+        "clipsChange": "{n, plural, one {Spreading changes the length of # shot that has a clip: make its clip again afterwards.} other {Spreading changes the length of # shots that have a clip: make their clips again afterwards.}}"
       },
       "needBrief": "Write a few words about the film on Overview first.",
       "writingShots": "Writing the shots…",
@@ -4078,7 +4080,9 @@
       "addByHand": "Add a shot by hand",
       "toOverview": "Go to Overview",
       "noCastYet": "There is no cast yet. Shots written now cannot use character pictures.",
-      "redo": "Redo all shots"
+      "redo": "Redo all shots",
+      "noWriterLoaded": "No chat model is loaded. Load one at the top of this step and the writer can write.",
+      "noWriterInstalled": "No chat model is installed. Get one under Chat > Models and the writer can write."
     },
     "timeline": {
       "automatic": "Automatic",
@@ -4116,8 +4120,8 @@
         "makeMore": "{n, plural, one {Make # more take} other {Make # more takes}}",
         "makingTakes": "{n, plural, one {Making # take…} other {Making # takes…}}",
         "model": "Model",
-        "needs": "No music model can run here ({reason}). Get {model} under Music > Models.",
-        "noModel": "No music model can run here ({reason}). Install one under Music > Models.",
+        "needs": "No music model is installed yet. Get {model} under Music > Models.",
+        "noModel": "No music model can run here. {reason}",
         "none": "No music",
         "noneLine": "No music in this film.",
         "pause": "Pause {take}",
@@ -4265,7 +4269,8 @@
         "musicIn": "The music is in.",
         "songIn": "The song is in.",
         "noMusic": "No music, as chosen.",
-        "noMusicYet": "No music yet."
+        "noMusicYet": "No music yet.",
+        "lengthPart": "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}"
       },
       "level": {
         "stop": "Stops the export:",
@@ -4289,9 +4294,10 @@
         "noWords": "Write what we see in this shot first.",
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
-        "edit": "Edit shot",
+        "edit": "More settings",
         "takes": "All {n} takes",
-        "retry": "Try again"
+        "retry": "Try again",
+        "words": "Edit the words"
       },
       "goShots": "Go to Shots",
       "tile": {

@@ -19,6 +19,8 @@ export interface CandidatePrice {
   references: string[];
   note: string | null;
   estimate: StoryboardCandidateEstimate | null;
+  /** Plain sentences naming a picture model to install when none can run (empty when one can). */
+  missing?: string[];
 }
 
 export interface WriterText {

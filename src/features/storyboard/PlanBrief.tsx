@@ -29,7 +29,7 @@ export interface PlanBriefProps {
   proposing: boolean;
   elapsed: number;
   modelName: string | null;
-  /** A proposal waits below, or shots exist: "Use these shots" or "Make them on Drafts" is the main action then, so Propose steps back. */
+  /** A proposal waits below, or shots exist: "Use these shots" or "Make them on Pictures" is the main action then, so Propose steps back. */
   hasProposal?: boolean;
   onPropose: (brief: string, filmSeconds: number | null, shots: number | null) => void;
   onOpenCast: () => void;

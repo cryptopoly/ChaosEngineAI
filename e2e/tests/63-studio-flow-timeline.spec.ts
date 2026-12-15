@@ -17,6 +17,14 @@ test("the lanes, the end title and the clips' own sound", async ({ page, request
   await expect(timeline.getByText("Title", { exact: true })).toBeVisible();
   await expect(timeline.getByText("No title.")).toBeVisible();
 
+  // Clip sound: the level and its dB reading sit above the waveform, not under it (review m11).
+  const native = timeline.locator(".timeline__clip--native").first();
+  if (await native.locator(".timeline__wave").count()) {
+    const level = (await native.locator(".timeline__level").boundingBox())!;
+    const wave = (await native.locator(".timeline__wave").boundingBox())!;
+    expect(wave.y).toBeGreaterThanOrEqual(level.y + level.height - 1);
+  }
+
   const together = page.getByRole("region", { name: "Picture and sound together" });
   // The box follows the project, so it turns on once the op has saved.
   const endTitle = together.getByRole("checkbox", { name: "Show the title at the end" });
@@ -48,7 +56,11 @@ test("music: the model it needs, the takes, and Use this", async ({ page, reques
   // A fresh run has no music model that can run: the card says so and names what to get, never a blank card.
   await openProject(page, film.name, "Timeline");
   const card = page.locator("#flow-music-card");
-  if (!info.model) await expect(card.getByText(/No music model can run here/)).toBeVisible();
+  if (!info.model) {
+    // One sentence and a way to get a model (review m12).
+    await expect(card.getByText(/^No music model (is installed yet\. Get .+ under Music > Models\.|can run here\. .+)$/)).toBeVisible();
+    await expect(card.getByRole("button", { name: "Open Music Models" })).toBeVisible();
+  }
 
   const take = (id: string, onLane: boolean, createdAt: number) => ({
     id, title: "Timeline Music Film score", caption: "Low strings under fog", seconds: 15, jobSeconds: 21, model: "m1",

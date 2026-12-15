@@ -33,11 +33,13 @@ export interface MusicCardProps {
   onOpenUrl: (url: string) => void;
   /** The music in the film was placed by "Do the rest for me": its take is marked "Writer's pick". */
   writerPick?: boolean;
+  /** Opens Music > Models, where a music model is got (m12). */
+  onOpenModels?: () => void;
 }
 
 const PROGRESS_POLL_MS = 1500;
 
-export function MusicCard({ projectId, revision, info, infoError, heldBy, disabled, onChooseModel, onChanged, onOpenUrl, writerPick = false }: MusicCardProps) {
+export function MusicCard({ projectId, revision, info, infoError, heldBy, disabled, onChooseModel, onChanged, onOpenUrl, writerPick = false, onOpenModels }: MusicCardProps) {
   const { t } = useTranslation("studio");
   const [words, setWords] = useState("");
   const edited = useRef(false);
@@ -162,11 +164,18 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
       ) : info ? (
         <>
           {!model ? (
-            <p className="callout warning" role="note">
-              {info.needed
-                ? t("flow.timeline.music.needs", { defaultValue: "No music model can run here ({reason}). Get {model} under Music > Models.", reason: info.reason ?? "", model: info.needed.name })
-                : t("flow.timeline.music.noModel", { defaultValue: "No music model can run here ({reason}). Install one under Music > Models.", reason: info.reason ?? "" })}
-            </p>
+            <div className="callout warning" role="note">
+              <p>
+                {info.needed
+                  ? t("flow.timeline.music.needs", { defaultValue: "No music model is installed yet. Get {model} under Music > Models.", model: info.needed.name })
+                  : t("flow.timeline.music.noModel", { defaultValue: "No music model can run here. {reason}", reason: info.reason ?? "" })}
+              </p>
+              {onOpenModels ? (
+                <button type="button" className="secondary-button" onClick={onOpenModels}>
+                  {t("flow.overview.models.openMusic", { defaultValue: "Open Music Models" })}
+                </button>
+              ) : null}
+            </div>
           ) : null}
           <label className="flow-timeline__field">
             <span className="eyebrow">{t("flow.timeline.music.words", { defaultValue: "The music in words" })}</span>

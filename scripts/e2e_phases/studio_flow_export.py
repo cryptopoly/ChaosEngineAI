@@ -1,7 +1,9 @@
 """Studio flow, Export (WP7) against a live backend, with no model and nothing rendered: an empty project's check
 stops the export with "no shots", the sample film's check answers its three groups and its quality block (the
 draft-size shots behind "Make N at full size"), Make N at full size's first step (``set_clip_size`` to full for those
-shots) saves and Undo puts the sizes back, and the full-size estimate for those shots answers with a basis.
+shots) saves and Undo puts the sizes back, the full-size estimate for those shots answers with a basis, and the
+film's length (``guide.length``) counts only what the export writes: a shot added with no clip is left out of
+``made`` but counted in ``planned``.
 
 Called from phase 7 of ``scripts/e2e_test_suite.py`` as ``check(suite)``; returns ``(status, reason, detail)``.
 """
@@ -60,7 +62,16 @@ def check(suite: Any):
         code, est = api("POST", f"{base}/estimate", {"what": "clip", "shotIds": ids, "draft": False})
         if code != 200 or (est or {}).get("basis") not in ("measured", "estimated", None):
             return "fail", f"full-size estimate: HTTP {code} {est}", {}
-        return "pass", "", {"drafts": len(quality.get("draftShots") or []), "stops": readiness.get("stops")}
+        code, added = api("POST", f"{base}/ops", {"revision": back["project"]["revision"], "op": "add_shot",
+                                                  "args": {"stillPrompt": "a shot with no clip", "seconds": 6}})
+        if code != 200:
+            return "fail", f"add_shot: HTTP {code}", {}
+        length = (added.get("guide") or {}).get("length") or {}
+        new_id = added["project"]["shots"][-1]["id"]
+        planned = round(sum(float(shot["seconds"]) for shot in added["project"]["shots"]), 1)
+        if new_id not in (length.get("leftOut") or []) or length.get("planned") != planned or not length.get("made", 0) < planned:
+            return "fail", f"the film's length does not count only what the export writes: {length}", {}
+        return "pass", "", {"drafts": len(quality.get("draftShots") or []), "stops": readiness.get("stops"), "length": length}
     finally:
         for pid in made:
             api("DELETE", f"/api/storyboard/projects/{pid}")

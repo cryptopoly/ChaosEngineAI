@@ -242,8 +242,8 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await dialog.getByText("Models", { exact: true }).click();
       await expect(dialog).toContainText("Automatic uses the best installed model that keeps a character's look, or the quickest one when none is installed.");
       await expect(dialog).toContainText("Automatic uses the best installed model that starts a clip from its picture.");
-      const imageModel = dialog.locator("label", { hasText: "Image model" }).locator("select");
-      const videoModel = dialog.locator("label", { hasText: "Video model" }).locator("select");
+      const imageModel = dialog.locator("label", { hasText: "Pictures" }).locator("select");
+      const videoModel = dialog.locator("label", { hasText: "Clips" }).locator("select");
       await expect(imageModel.locator("option").nth(1)).toHaveText("FLUX 3 Image Klein (recommended)");
       await imageModel.selectOption("advice/iris");
       // A film's pictures job is the one that keeps a look: the notice names that model, never the best model

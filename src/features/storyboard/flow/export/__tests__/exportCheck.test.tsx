@@ -115,3 +115,29 @@ describe("the Check card", () => {
     expect(html).toContain("no-shots sentence");
   });
 });
+
+describe("the film's length (review M3)", () => {
+  it("says what the export writes, the planned seconds and the length asked, and sends the fix to Clips", () => {
+    const g = { ...guide(), length: { made: 10, planned: 26, asked: 60, leftOut: ["b", "c", "d"] } } as StoryboardGuide;
+    const p = { ...project, plan: { brief: "", filmSeconds: 60 } } as unknown as StoryboardProject;
+    const lines = checkList(g.readiness, flowLines(p, { ...timeline, total: 25 }, g), []);
+    const length = lines.find((line) => line.source === "flow" && line.line.id === "length")!;
+    expect(length.source === "flow" && length.line).toEqual({ id: "length", seconds: 10, planned: 26, target: 60, leftOut: 3 });
+    expect(length.level).toBe("warn");
+    expect(length.fix).toEqual({ kind: "clips", tab: "clips", shotId: null });
+  });
+
+  it("without the backend's figure counts only the shots marked ready", () => {
+    const g = guide();
+    const spans = { total: 12, shots: [{ id: "a", ready: true, duration: 4 }, { id: "b", ready: false, duration: 4 }, { id: "c", ready: true, duration: 4 }] };
+    const lines = flowLines(project, spans as unknown as StoryboardTimeline, g);
+    expect(lines.find((line) => line.id === "length")).toEqual({ id: "length", seconds: 8, planned: 0, target: 12, leftOut: 1 });
+  });
+
+  it("the card names the made, planned and asked lengths", () => {
+    const g = { ...guide(), length: { made: 10, planned: 26, asked: 60, leftOut: ["b", "c", "d"] } } as StoryboardGuide;
+    const p = { ...project, plan: { brief: "", filmSeconds: 60 } } as unknown as StoryboardProject;
+    const html = renderToStaticMarkup(<ExportCheck project={p} lines={checkList(g.readiness, flowLines(p, timeline, g), [])} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("The film runs 10 s of the 26 s planned; 1 min was asked. 3 shots have no clip yet and are left out.");
+  });
+});

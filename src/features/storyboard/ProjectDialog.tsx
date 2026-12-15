@@ -99,6 +99,11 @@ export function ProjectDialog({
         });
   const automatic = t("board.defaults.automaticName", { defaultValue: "Automatic" });
   const nameOf = (choices: ModelChoice[], id: string | null) => (id ? (choices.find((c) => c.id === id)?.name ?? id) : automatic);
+  /** "Automatic (an installed model)", or "Automatic (none installed yet)" when nothing of that kind is installed (m3). */
+  const automaticOf = (choices: readonly unknown[]) => choices.length > 0
+    ? t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })
+    : t("flow.overview.models.automaticNone", { defaultValue: "Automatic (none installed yet)" });
+  const writerName = chatModel ? (chatModels.find((c) => c.key === chatModel)?.label ?? chatModel) : t("flow.overview.models.writerAny", { defaultValue: "The loaded chat model" });
   const notInstalled = (model: string) => t("flow.overview.models.notInstalled", { defaultValue: "{name} (not installed)", name: model });
   const musicChoices = audioChoices(audio?.music ?? [], musicModel, notInstalled);
   const soundChoices = audioChoices(audio?.sound ?? [], soundModel, notInstalled);
@@ -208,20 +213,21 @@ export function ProjectDialog({
                         nameOf(videoModels, videoModel),
                         musicModel === "none" ? noMusic : nameOf(musicChoices, musicModel),
                         soundModel === "none" ? clipSoundOnly : nameOf(soundChoices, soundModel),
+                        writerName,
                       ].join(" · ")}
                     >
                       <label className="control-stack">
-                        <span className="eyebrow">{t("storyProjects.dialog.imageModel", { defaultValue: "Image model" })}</span>
+                        <span className="eyebrow">{t("flow.overview.models.pictures", { defaultValue: "Pictures" })}</span>
                         <select className="text-input" value={imageModel ?? ""} onChange={(event) => setImageModel(event.target.value || null)}>
-                          <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
+                          <option value="">{automaticOf(imageModels)}</option>
                           {imageModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                         </select>
                       </label>
                       <FilmModelAdvice kind="image" value={imageModel} onPick={setImageModel} />
                       <label className="control-stack">
-                        <span className="eyebrow">{t("storyProjects.dialog.videoModel", { defaultValue: "Video model" })}</span>
+                        <span className="eyebrow">{t("flow.overview.models.clips", { defaultValue: "Clips" })}</span>
                         <select className="text-input" value={videoModel ?? ""} onChange={(event) => setVideoModel(event.target.value || null)}>
-                          <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
+                          <option value="">{automaticOf(videoModels)}</option>
                           {videoModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                         </select>
                       </label>
@@ -229,7 +235,7 @@ export function ProjectDialog({
                       <label className="control-stack">
                         <span className="eyebrow">{t("flow.overview.models.music", { defaultValue: "Music" })}</span>
                         <select className="text-input" value={musicModel ?? ""} onChange={(event) => setMusicModel(event.target.value || null)}>
-                          <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
+                          <option value="">{automaticOf(musicChoices)}</option>
                           {musicChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                           <option value="none">{noMusic}</option>
                         </select>
@@ -237,7 +243,7 @@ export function ProjectDialog({
                       <label className="control-stack">
                         <span className="eyebrow">{t("flow.overview.models.effects", { defaultValue: "Effects" })}</span>
                         <select className="text-input" value={soundModel ?? ""} onChange={(event) => setSoundModel(event.target.value || null)}>
-                          <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
+                          <option value="">{automaticOf(soundChoices)}</option>
                           {soundChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                           <option value="none">{clipSoundOnly}</option>
                         </select>

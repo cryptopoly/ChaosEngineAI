@@ -13,7 +13,7 @@ import { audioChoices, audioModelsOf } from "../audioModels";
 import { FilmCard } from "../FilmCard";
 import { FilmSoFar } from "../FilmSoFar";
 import { ModelsCard } from "../ModelsCard";
-import { lengthText, otherLength, sumFigures, timeRows, timeTotals } from "../overviewLogic";
+import { lengthText, musicModelReady, musicSecondsFor, otherLength, sumFigures, timeRows, timeTotals } from "../overviewLogic";
 import { TimeTable } from "../TimeTable";
 
 const t = (_key: string, options: Record<string, unknown>) =>
@@ -121,6 +121,8 @@ describe("Your film", () => {
     expect(html).toMatch(/aria-pressed="true"[^>]*>30 s</);
     expect(html).toMatch(/data-fit="safe"[^>]*>.*?720p.*?Fits/s);
     expect(html).toMatch(/data-fit="wontfit"[^>]*>.*?4K.*?Will not fit/s);
+    // The same five sizes New project offers (review m4).
+    expect([...html.matchAll(/class="preset-pill-label">([^<]+)</g)].map((m) => m[1]).slice(0, 5)).toEqual(["480p", "720p", "1080p", "1440p", "4K"]);
     expect(html).toContain("Frame rate");
   });
 
@@ -197,5 +199,32 @@ describe("The film so far", () => {
     const html = renderToStaticMarkup(<FilmSoFar story={story} project={{ ...project, shots: [] } as StoryboardProject} timeline={timeline} onOpenShot={vi.fn()} />);
     expect(html).toContain("The shots show here once they are written.");
     expect(html).not.toContain("contact-sheet__item");
+  });
+});
+
+describe("the music's length and model (review M4)", () => {
+  it("uses the shots' total, else the length asked, plus 10 s, as the Timeline and the step line do", () => {
+    expect(musicSecondsFor([6, 5, 5, 5, 5], 60)).toBe(36);
+    expect(musicSecondsFor([], 30)).toBe(40);
+    expect(musicSecondsFor([4, 4, 5], 45)).toBe(23);
+    expect(musicSecondsFor([], null)).toBe(10);
+    expect(musicSecondsFor([400, 400], 60)).toBe(600);
+  });
+
+  it("knows whether the film's music model can run here", () => {
+    const rows = [{ id: "ace", ready: false }, { id: "flash", ready: true }];
+    expect(musicModelReady(null, null)).toBeNull();
+    expect(musicModelReady(rows, null)).toBe(true);
+    expect(musicModelReady([{ id: "ace", ready: false }], null)).toBe(false);
+    expect(musicModelReady(rows, "ace")).toBe(false);
+    expect(musicModelReady(rows, "flash")).toBe(true);
+  });
+
+  it("with no music model the music line says Not known instead of a time", () => {
+    const rows = timeRows({ shots: 2, seconds: 26, musicSeconds: 36, music: "no-model", pictures: null, draftClips: null, fullClips: null });
+    expect(rows.find((row) => row.id === "music")!.figure).toEqual({ seconds: null, measured: false, why: "no-model" });
+    const html = renderToStaticMarkup(<TimeTable rows={rows} draftSize={null} fullSize={{ width: 1920, height: 1080 }} musicModel={null} />);
+    expect(html).toMatch(/data-row="music">.*36 s of music.*Not known: no model installed/);
+    expect(html).not.toMatch(/data-row="music">((?!<\/tr>).)*Estimated/);
   });
 });

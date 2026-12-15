@@ -50,7 +50,7 @@ describe("PlanSuggestion", () => {
     expect(html).not.toContain("Use ");
     // Propose writes as many shots as the length needs now (up to 30): a minute needs no note.
     expect(html).not.toContain("Propose writes at most");
-    expect(render("A ten minute film", null)).toContain("Propose writes at most 30 shots; add the rest on the Drafts tab.");
+    expect(render("A ten minute film", null)).toContain("The writer writes at most 30 shots; add the rest on the Shots step.");
   });
 
   it("says the usual length when the brief states none, and stays away with no brief", () => {

@@ -59,7 +59,8 @@ test.describe("Overview", () => {
     await other.press("Enter");
     await expect.poll(async () => (await saved(request, project.id)).plan.filmSeconds).toBe(75);
 
-    await expect(card.getByRole("radiogroup", { name: "Size" }).getByRole("radio")).toHaveCount(3);
+    // The same five sizes New project offers (review m4).
+    await expect(card.getByRole("radiogroup", { name: "Size" }).getByRole("radio")).toHaveCount(5);
     await expect(card.getByRole("radiogroup", { name: "Aspect ratio" })).toBeVisible();
     await card.getByRole("radiogroup", { name: "Frame rate" }).getByRole("radio", { name: "30 fps" }).click();
     await expect(page.locator(".project-shell")).toBeVisible();
@@ -116,6 +117,9 @@ test.describe("Overview", () => {
     for (const row of ["pictures", "draftClips", "fullClips"]) {
       await expect(time.locator(`[data-row="${row}"]`)).toContainText(/Measured|Estimated|Not known/);
     }
+    // No music model is installed in this run: the music line says so instead of pricing one (review M4).
+    await expect(time.locator('[data-row="music"]')).toContainText("Not known: no model installed");
+    await expect(time.locator('[data-row="music"]')).not.toContainText("Estimated");
     const empty = await seedProject(request, { name: "Flow Times Empty" });
     await openProject(page, empty.name, "Overview");
     await expect(page.getByRole("region", { name: "What it takes" }).locator('[data-row="pictures"]')).toContainText("Once the shots are written");

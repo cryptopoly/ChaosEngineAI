@@ -1955,7 +1955,8 @@
       "takeBoth": null,
       "takeStill": null,
       "takeClip": null,
-      "otherProjects": null
+      "otherProjects": null,
+      "titleNamed": null
     },
     "estimate": {
       "need": "{n, plural, other {nID chu' poQ # 'ay''}}",
@@ -2585,11 +2586,9 @@
       "aspect": "chen",
       "create": "yIchenmoH",
       "fps": "fps",
-      "imageModel": "mIllogh yab",
       "name": "pong",
       "resolution": "Resolution",
       "save": "yIpol",
-      "videoModel": "mIllogh vIH yab",
       "voice": "ghogh",
       "models": "yab"
     },
@@ -4012,7 +4011,8 @@
       "inUse": null,
       "openLarge": null,
       "dropHint": null,
-      "inUseNote": null
+      "inUseNote": null,
+      "noWriterLoaded": null
     },
     "shots": {
       "shotN": null,
@@ -4061,7 +4061,9 @@
         "long": null,
         "spread": null,
         "takeOff": null,
-        "segment": null
+        "segment": null,
+        "stuckShort": null,
+        "clipsChange": null
       },
       "needBrief": null,
       "writingShots": null,
@@ -4078,7 +4080,9 @@
       "addByHand": null,
       "toOverview": null,
       "noCastYet": null,
-      "redo": null
+      "redo": null,
+      "noWriterLoaded": null,
+      "noWriterInstalled": null
     },
     "timeline": {
       "automatic": null,
@@ -4265,7 +4269,8 @@
         "musicIn": null,
         "songIn": null,
         "noMusic": null,
-        "noMusicYet": null
+        "noMusicYet": null,
+        "lengthPart": null
       },
       "level": {
         "stop": null,
@@ -4291,7 +4296,8 @@
         "seconds": null,
         "edit": null,
         "takes": null,
-        "retry": null
+        "retry": null,
+        "words": null
       },
       "goShots": null,
       "tile": {

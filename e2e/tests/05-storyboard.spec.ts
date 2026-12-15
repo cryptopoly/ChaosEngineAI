@@ -234,7 +234,8 @@ test("new project from the Vertical social template at 1080p 9:16", async ({ pag
   await expect(rail(page)).toContainText("Step 1 of 8");
   await stage(page, "Pictures").click();
   await expect(rail(page)).toContainText("Step 5 of 8");
-  await expect(rail(page).getByRole("button", { name: "Make the pictures" })).toBeDisabled();
+  // On its own step the step line keeps the reason but leaves Make to the step's card (review m14).
+  await expect(rail(page).getByRole("button", { name: "Make the pictures" })).toHaveCount(0);
   await expect(rail(page).getByRole("note")).toContainText(/No (image|video) model is installed\./);
   await openProjectTab(page, "Pictures");
   await expect(page.locator("[data-shot-row]").first()).toContainText("Hook");
@@ -641,6 +642,6 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await openProjectTab(page, "Cast");
   // The still is the character's picture in use, shown first on its card.
   await expect(page.locator("[data-flow-step=cast] [data-in-use]")).toHaveCount(1);
-  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast 1 1 picked");
+  await expect(stage(page, "Cast")).toHaveAccessibleName("Cast 1 picked");
   await expect(stage(page, "Cast")).toHaveClass(/stage-rail__step--done/);
 });

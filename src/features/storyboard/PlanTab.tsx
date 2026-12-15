@@ -209,14 +209,14 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
                   </button>
                 ) : null}
                 <button type="button" className="primary-button" ref={toBoard} onClick={() => onTab("pictures")}>
-                  {t("board.plan.shots.toBoard", { defaultValue: "Make them on Drafts" })}
+                  {t("board.plan.shots.toBoard", { defaultValue: "Make them on Pictures" })}
                 </button>
               </div>
             ) : null}
           </div>
           {project.shots.length === 0 ? (
             <p className="plan-shots__empty muted-text">
-              {t("board.plan.shots.empty", { defaultValue: "No shots yet. Write a brief and propose shots, or add them one by one on the Drafts tab." })}
+              {t("board.plan.shots.empty", { defaultValue: "No shots yet. Write a brief and suggest shots, or add them one by one on the Shots step." })}
             </p>
           ) : (
             <PlanShotList story={story} project={project} canAsk={canAsk} onModelMissing={showModelMissing} />

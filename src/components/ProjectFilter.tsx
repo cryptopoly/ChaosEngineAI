@@ -316,7 +316,7 @@ export function ProjectHeader({
       </div>
       {onOpen ? (
         <button type="button" className="secondary-button" onClick={onOpen}>
-          {t("galleryProject.open", { defaultValue: "Open in Storyboard" })}
+          {t("galleryProject.open", { defaultValue: "Open the project" })}
         </button>
       ) : null}
     </div>

@@ -45,7 +45,6 @@ export function ShotOverlays({ overlay, onClose, story, project, guide, deps }: 
     return (
       <ShotEditorDrawer key={shot.id} project={project} shot={shot} index={index} imageGallery={deps.imageGallery} videoGallery={deps.videoGallery}
         busy={story.busy} batchRunning={isBatchRunning(story.batch)} op={story.op}
-        onMake={(shotId) => void story.startBatch(shot.startFrom === "generate" ? "still" : "clip", [shotId], false, false)}
         onRedo={(what, shotId) => void story.startBatch(what, [shotId])}
         onClose={onClose} focusField={overlay.field} onRefreshGalleries={deps.refreshGalleries} />
     );
@@ -71,7 +70,8 @@ export function useShotRequests(focus: FlowStepProps["focus"], list: RefObject<H
     focus.onFocused();
   }, [focus.shotId]); // once per request: the callbacks are not dependencies
   useEffect(() => {
-    if (!focus.editRequest) return;
+    // "words" asks for the shot on Shots, where its words are edited; only a length opens the editor here.
+    if (!focus.editRequest || focus.editRequest.field === "words") return;
     setOverlay({ kind: "edit", shotId: focus.editRequest.shotId, field: focus.editRequest.field });
     show(focus.editRequest.shotId);
     focus.onEditRequestHandled();

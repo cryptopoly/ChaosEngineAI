@@ -28,7 +28,7 @@ export function RunningElsewhere({ kind, ownRunActive, className = "" }: { kind:
       </span>
       {hasSteps ? <progress max={snapshot.totalSteps} value={snapshot.step} aria-hidden="true" /> : null}
       <span className="running-elsewhere__hint">
-        {t("runningElsewhere.hint", { defaultValue: "Started from another screen, such as a Storyboard batch. Wait for it to finish before starting another." })}
+        {t("runningElsewhere.hint", { defaultValue: "Started from another screen, such as a film's batch. Wait for it to finish before starting another." })}
       </span>
     </div>
   );

@@ -1886,7 +1886,7 @@
       "importHint": "Añade una toma nueva desde un archivo o tus galerías. No se sobrescribe nada.",
       "importKind": "Elige una imagen (png, jpg, webp) o un video (mp4, mov, webm).",
       "length": "Duración (s)",
-      "motionPrompt": "Prompt de movimiento",
+      "motionPrompt": "Lo que se mueve",
       "nativeSound": "Nivel de sonido del plano (dB)",
       "references": "Referencias",
       "relinkHint": "Apunta la toma que falta a un archivo nuevo.",
@@ -1897,17 +1897,17 @@
       "seedRandom": "Aleatorio",
       "speed": "Velocidad",
       "startFrom": "Empezar desde",
-      "startFromGenerate": "Una imagen fija nueva",
+      "startFromGenerate": "Una imagen nueva",
       "startFromPrevious": "Último fotograma del plano anterior",
       "startFromText": "Solo texto (sin imagen)",
       "startFromUpload": "Mi imagen",
-      "stillPrompt": "Prompt de la imagen fija",
+      "stillPrompt": "Lo que vemos",
       "title": "Plano {n}",
       "trimIn": "Recorte de inicio (s)",
       "trimOut": "Recorte del final (s)",
       "trimOutEnd": "Final de la toma",
       "useClip": "Usar como clip",
-      "noCast": "No hay reparto en este proyecto. No pasa nada: un plano puede ir solo. Añade personajes o lugares en la pestaña Reparto para mantener un mismo aspecto.",
+      "noCast": "No hay reparto en este proyecto. No pasa nada: un plano puede sostenerse solo. Añade personajes o lugares en el paso Reparto para mantener un aspecto.",
       "vocal": "Voz para sincronía labial",
       "vocalFile": "Archivo de voz (WAV o FLAC)",
       "vocalChange": "Cambiar voz",
@@ -1955,7 +1955,8 @@
       "takeBoth": "Plano {shot}, toma {take}: imagen fija y clip",
       "takeStill": "Plano {shot}, toma {take}: imagen fija",
       "takeClip": "Plano {shot}, toma {take}: clip",
-      "otherProjects": "Otros proyectos y las galerías"
+      "otherProjects": "Otros proyectos y las galerías",
+      "titleNamed": "Plano {n}: {title}"
     },
     "estimate": {
       "need": "{n, plural, one {# plano necesita una toma nueva} other {# planos necesitan una toma nueva}}",
@@ -2087,7 +2088,7 @@
     },
     "captions": {
       "toggle": "Mostrar subtítulos (C)",
-      "none": "Aún no hay subtítulos. Créalos desde la pista de voz en la pestaña Sonido.",
+      "none": "Aún no hay subtítulos. Créalos desde la pista de voz de la línea de tiempo.",
       "short": "CC"
     },
     "compare": {
@@ -2143,16 +2144,16 @@
       "noClipYet": "Aún no hay clip en esta toma."
     },
     "remake": {
-      "clip": "Rehacer solo el clip",
-      "still": "Rehacer solo la imagen fija",
+      "clip": "Rehacer el clip",
+      "still": "Rehacer la imagen",
       "outdatedStatus": "Nueva imagen fija · clip aún no rehecho",
       "outdatedTitle": "Esta toma tiene una imagen fija nueva; su clip se hizo con la anterior. Rehaz el clip para que coincida.",
       "outdatedAction": "Rehacer clip",
       "timed": "{action} · unos {time}",
       "untimed": "{action} · tiempo desconocido",
       "label": "Rehacer una mitad de la toma",
-      "clipTitle": "Una toma nueva que conserva esta imagen fija y genera un clip nuevo con una semilla nueva.",
-      "stillTitle": "Una imagen fija nueva con una semilla nueva. El clip se mantiene hasta que lo rehagas, y el plano indica que va por detrás.",
+      "clipTitle": "Una toma nueva que conserva esta imagen y crea un clip nuevo con una semilla nueva.",
+      "stillTitle": "Una imagen nueva con una semilla nueva. El clip se queda hasta que lo rehagas, y el plano muestra que está desfasado.",
       "outdatedBadge": "El clip va por detrás"
     },
     "sample": {
@@ -2207,11 +2208,11 @@
         "load": "Cargar",
         "loading": "Cargando…",
         "noVision": "· lee tus imágenes como palabras y colores",
-        "noneBody": "Planificar pide a un modelo de chat que escriba los planos. Carga uno para empezar; no se genera nada hasta que lo digas.",
+        "noneBody": "El guionista es un modelo de chat: escribe las tomas cuando se lo pides. Carga uno para empezar; nada se renderiza hasta que lo digas.",
         "noneInstalled": "Aún no hay ningún modelo de chat instalado. Descarga uno en Chat > Modelos y vuelve aquí.",
         "noneTitle": "No hay ningún modelo de chat cargado.",
         "pickLabel": "Modelo de chat que cargar",
-        "using": "Planificando con {name}",
+        "using": "El guionista: {name}",
         "vision": "· lee tus imágenes",
         "leadHas": "El líder tiene el modelo de chat. Queda libre otra vez cuando el líder termina."
       },
@@ -2239,7 +2240,7 @@
         "title": "{n, plural, one {# plano} other {# planos}} · {total} s",
         "use": "Usar estos {n} planos",
         "capMemory": "Los planos duran hasta {cap} s: un clip más largo no cabe en la memoria de este ordenador al tamaño de la película.",
-        "cannotFill": "{max} planos de hasta {cap} s es lo máximo que admite una propuesta aquí. Añade más planos en la pestaña Borradores.",
+        "cannotFill": "{max} planos de hasta {cap} s es lo máximo que admite una propuesta aquí. Añade más planos en el paso Planos.",
         "fill": "Completar hasta {target} s",
         "fillTitle": "Alarga los planos hasta lo máximo que permite el tamaño de la película y luego pide más planos al modelo."
       },
@@ -2268,9 +2269,9 @@
       "seconds": "{n} s",
       "send": "Enviar",
       "shots": {
-        "empty": "Aún no hay planos. Escribe un guion y propón planos, o añádelos uno a uno en la pestaña Borradores.",
+        "empty": "Aún no hay planos. Escribe un resumen y sugiere planos, o añádelos uno a uno en el paso Planos.",
         "title": "Planos",
-        "toBoard": "Hacerlos en Borradores",
+        "toBoard": "Crearlos en Imágenes",
         "variationsAll": "Variaciones para cada plano…"
       },
       "tab": "Plan",
@@ -2282,7 +2283,7 @@
         "shotsRange": "de {low} a {high} planos",
         "title": "Una regla práctica según la duración: planos de 4 a 5 s. El modelo puede elegir de otra forma.",
         "useLength": "Usar {length}",
-        "overCap": "Proponer escribe como máximo {max} planos; añade el resto en la pestaña Borradores."
+        "overCap": "El guionista escribe como máximo {max} planos; añade el resto en el paso Planos."
       },
       "direct": {
         "shotTitled": "Plano {n} ({title})"
@@ -2342,16 +2343,16 @@
       "canvasRole": "tablero",
       "clear": "Borrar",
       "dropHere": "Suelta aquí para añadir las imágenes",
-      "empty": "Aún no hay imágenes. Suéltalas aquí, o añade planos y reparto en las otras pestañas.",
+      "empty": "Aún no hay imágenes. Suelta imágenes aquí o añade planos y reparto en los pasos.",
       "fit": "Ajustar",
       "fitTitle": "Mostrar todas las tarjetas",
       "keysHint": "Arrastra las tarjetas a cualquier sitio. Teclas: las flechas van a la siguiente tarjeta; Espacio selecciona; las flechas mueven las tarjetas seleccionadas (Mayús para un paso mayor, Alt va a la siguiente tarjeta en su lugar); Escape borra la selección.",
       "kindCharacter": "Personaje",
       "kindPlace": "Lugar",
       "kindStyle": "Estilo",
-      "lockedShot": "Este plano está bloqueado. Desbloquéalo en la pestaña Borradores para retocarlo.",
+      "lockedShot": "Este plano está bloqueado. Desbloquéalo en el paso Planos para rehacerlo.",
       "noPrompt": "Aún no hay prompt de imagen.",
-      "noSong": "Adjunta una canción en la pestaña Planos para ver sus secciones abajo.",
+      "noSong": "Adjunta una canción en el paso Planos para ver sus secciones abajo.",
       "openCast": "Editar en Reparto",
       "orderAll": "Ordenar todos los planos",
       "orderThese": "Ordenar estos {n}",
@@ -2416,8 +2417,8 @@
       "sectionName": "Sección {label}, de {from} a {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# sección} other {# secciones}}",
       "timeLyrics": "Sincronizar la letra",
-      "timedSections": "Sincronizado con las secciones. Las líneas son subtítulos del clip de la canción en la pestaña Sonido; Deshacer los quita.",
-      "timedSpeech": "Sincronizado de oído. Las líneas son subtítulos del clip de la canción en la pestaña Sonido; Deshacer los quita.",
+      "timedSections": "Sincronizado por secciones. Las líneas son subtítulos en el clip de la canción en la línea de tiempo; Deshacer las quita.",
+      "timedSpeech": "Sincronizado de oído. Las líneas son subtítulos en el clip de la canción en la línea de tiempo; Deshacer las quita.",
       "timing": "Sincronización",
       "timingAuto": "Automática",
       "timingSections": "Según las secciones",
@@ -2585,11 +2586,9 @@
       "aspect": "Relación de aspecto",
       "create": "Crear",
       "fps": "Velocidad de fotogramas",
-      "imageModel": "Modelo de imagen",
       "name": "Nombre",
       "resolution": "Resolución",
       "save": "Guardar",
-      "videoModel": "Modelo de video",
       "voice": "Voz",
       "models": "Modelos"
     },
@@ -2722,7 +2721,7 @@
       "upscaleSame": "La película ya tiene este tamaño o uno mayor, así que no se amplía nada.",
       "more": "Más",
       "whyBusy": "Hay una generación en marcha. La exportación empieza cuando termine o cancelas.",
-      "whyEmpty": "Aún no hay nada que exportar: ningún plano tiene clip. Crea clips en la pestaña Borradores.",
+      "whyEmpty": "Aún no hay nada que exportar: ningún plano tiene clip. Crea clips en el paso Clips.",
       "methodSharp": "Más nítido (IA, requiere el complemento Escalar)",
       "methodStandard": "Estiramiento estándar",
       "method": "Cómo escalar",
@@ -2765,7 +2764,7 @@
       "sfx": "Efectos",
       "voice": "Voz"
     },
-    "leftOut": "{n, plural, one {# plano aún no tiene clip y se deja fuera de la vista previa y de la exportación.} other {# planos aún no tienen clip y se dejan fuera de la vista previa y de la exportación.}}",
+    "leftOut": "{n, plural, one {# plano aún no tiene clip. El monitor muestra su imagen en su lugar; la vista previa renderizada y la exportación lo dejan fuera.} other {# planos aún no tienen clip. El monitor muestra sus imágenes en su lugar; la vista previa renderizada y la exportación los dejan fuera.}}",
     "noLibraryYet": "La biblioteca de música aún no está disponible. Elige un archivo o escribe su ruta.",
     "preview": {
       "cancel": "Cancelar",
@@ -2793,9 +2792,9 @@
       "zoomOut": "Alejar",
       "loadingCut": "Cargando las tomas para reproducir la película…"
     },
-    "emptyShots": "Aún no hay nada que mezclar. Crea primero planos en la pestaña Borradores.",
-    "openInStoryboard": "Abrir en Borradores",
-    "openStoryboard": "Abrir Borradores",
+    "emptyShots": "Aún no hay nada que mezclar. Crea primero clips en el paso Clips.",
+    "openInStoryboard": "Abrir el plano",
+    "openStoryboard": "Abrir Clips",
     "source": {
       "label": "Qué reproduce Reproducir",
       "cut": "Montaje preliminar",
@@ -3009,7 +3008,7 @@
     "none": "Sin proyecto",
     "search": "Buscar proyectos",
     "noMatch": "Ningún proyecto coincide.",
-    "open": "Abrir en el storyboard",
+    "open": "Abrir el proyecto",
     "stills": "{count, plural, one {# imagen fija} other {# imágenes fijas}}",
     "clips": "{count, plural, one {# clip} other {# clips}}",
     "tracks": "{count, plural, one {# pista} other {# pistas}}",
@@ -3290,7 +3289,7 @@
     "video": "Un video",
     "step": "paso {step} de {total}",
     "elapsed": "{minutes} min {seconds} s transcurridos",
-    "hint": "Iniciado desde otra pantalla, como un lote del Tablero. Espera a que termine antes de iniciar otro."
+    "hint": "Iniciado desde otra pantalla, como el lote de una película. Espera a que termine antes de iniciar otro."
   },
   "videoUpscale": {
     "statusFailed": "No se pudo leer el estado del escalador: {error}",
@@ -3447,8 +3446,8 @@
       "attachSong": "Añadir la canción",
       "openCast": "Abrir Reparto",
       "cutPlan": "Cortar la canción en planos",
-      "planShots": "Planificar los planos",
-      "openStoryboard": "Abrir Borradores",
+      "planShots": "Sugerir planos",
+      "openStoryboard": "Abrir Imágenes",
       "watchBatch": "Ver el progreso",
       "resumeBatch": "Reanudar",
       "retryFailed": "Volver a intentarlos",
@@ -3461,8 +3460,8 @@
       "assignVocals": "Dar a cada plano su voz",
       "makeLipsync": "Crear los clips con sincronía labial",
       "openCoverage": "Ver qué planos cantan",
-      "openMixer": "Abrir Sonido",
-      "openCheck": "Revisar antes de exportar",
+      "openMixer": "Abrir Línea de tiempo",
+      "openCheck": "Abrir Exportar",
       "export": "Abrir Exportar",
       "noShots": "Aún no hay planos que hacer.",
       "makeScore": "Crear la banda sonora"
@@ -3540,7 +3539,7 @@
       "loop": "Repetir para llenar la película",
       "remove": "Quitar {name}"
     },
-    "moreSound": "Más controles de sonido en la pestaña Sonido",
+    "moreSound": "Más controles de sonido en la línea de tiempo",
     "finish": {
       "wide": "Ancho 16:9",
       "tall": "Alto 9:16 (móvil)",
@@ -3604,7 +3603,7 @@
     "byHand": "O empieza a mano:",
     "blank": "En blanco o plantilla",
     "musicVideo": "Videoclip musical",
-    "betaNote": "Beta: el líder del proyecto es nuevo. Puede atascarse; tu película siempre se guarda y todas las pestañas funcionan a mano.",
+    "betaNote": "Beta: el director del proyecto es nuevo. Puede atascarse; tu película siempre se guarda y cada paso funciona a mano.",
     "read": {
       "noLength": "sin duración indicada",
       "minutes": "unos {n} min",
@@ -3974,7 +3973,7 @@
       "unnamed": "Personaje sin nombre",
       "unnamedPlace": "Lugar sin nombre",
       "when": "Se decide antes de escribir los planos, para que los planos puedan usarlo.",
-      "inUseNote": "En uso: todos los planos con {name} usan esta imagen. Elige una imagen creada para usar esa en su lugar."
+      "inUseNote": "En la película: todos los planos con {name} usan esta imagen. Elige una imagen creada para usar esa en su lugar."
     },
     "style": {
       "cancel": "Dejar de crear",
@@ -4009,10 +4008,11 @@
       "write": "Escribirlo a partir del encargo",
       "writing": "Escribiendo…",
       "yours": "Tuya",
-      "inUse": "En uso",
+      "inUse": "En la película",
       "openLarge": "Abrir {name} en grande",
       "dropHint": "Suelta o pega una imagen aquí para añadirla como tuya.",
-      "inUseNote": "En uso: cada imagen de personaje y cada imagen de plano la usa como referencia. Elige una imagen creada para usar esa en su lugar."
+      "inUseNote": "En la película: cada imagen de personaje y cada imagen de plano la usa como referencia. Elige una imagen creada para usar esa en su lugar.",
+      "noWriterLoaded": "No hay ningún modelo de chat cargado. Carga uno en Redactor, en Resumen, o en Chat, y el redactor podrá escribir."
     },
     "shots": {
       "shotN": "Plano {n}",
@@ -4061,7 +4061,9 @@
         "long": "Sobran {n} s.",
         "spread": "Repartir {n} s entre los planos",
         "takeOff": "Quitar {n} s a los planos",
-        "segment": "Plano {n}: {seconds} s"
+        "segment": "Plano {n}: {seconds} s",
+        "stuckShort": "Cada plano ya está en su duración máxima ({cap} s). Añade un plano o alarga uno para hacer la película más larga.",
+        "clipsChange": "{n, plural, one {Repartir cambia la duración de # plano que tiene clip: rehaz su clip después.} other {Repartir cambia la duración de # planos que tienen clip: rehaz sus clips después.}}"
       },
       "needBrief": "Primero escribe unas palabras sobre la película en Resumen.",
       "writingShots": "Escribiendo los planos…",
@@ -4078,7 +4080,9 @@
       "addByHand": "Añadir un plano a mano",
       "toOverview": "Ir a Resumen",
       "noCastYet": "Aún no hay reparto. Los planos escritos ahora no pueden usar imágenes de personajes.",
-      "redo": "Rehacer todos los planos"
+      "redo": "Rehacer todos los planos",
+      "noWriterLoaded": "No hay ningún modelo de chat cargado. Carga uno arriba en este paso y el guionista podrá escribir.",
+      "noWriterInstalled": "No hay ningún modelo de chat instalado. Consigue uno en Chat > Modelos y el guionista podrá escribir."
     },
     "timeline": {
       "automatic": "Automático",
@@ -4116,8 +4120,8 @@
         "makeMore": "{n, plural, one {Hacer # toma más} other {Hacer # tomas más}}",
         "makingTakes": "{n, plural, one {Haciendo # toma…} other {Haciendo # tomas…}}",
         "model": "Modelo",
-        "needs": "Aquí no puede ejecutarse ningún modelo de música ({reason}). Consigue {model} en Música > Modelos.",
-        "noModel": "Aquí no puede ejecutarse ningún modelo de música ({reason}). Instala uno en Música > Modelos.",
+        "needs": "Aún no hay ningún modelo de música instalado. Consigue {model} en Música > Modelos.",
+        "noModel": "Aquí no puede funcionar ningún modelo de música. {reason}",
         "none": "Sin música",
         "noneLine": "Esta película no tiene música.",
         "pause": "Pausar {take}",
@@ -4265,7 +4269,8 @@
         "musicIn": "La música está puesta.",
         "songIn": "La canción está puesta.",
         "noMusic": "Sin música, como elegiste.",
-        "noMusicYet": "Todavía no hay música."
+        "noMusicYet": "Todavía no hay música.",
+        "lengthPart": "La película dura {length} de los {planned} previstos; se pidió {target}. {n, plural, one {# plano aún no tiene clip y queda fuera.} other {# planos aún no tienen clip y quedan fuera.}}"
       },
       "level": {
         "stop": "Impide la exportación:",
@@ -4289,9 +4294,10 @@
         "noWords": "Escribe primero lo que se ve en este plano.",
         "label": "Plano {n}: {title}",
         "seconds": "{n} s",
-        "edit": "Editar plano",
+        "edit": "Más ajustes",
         "takes": "Las {n} tomas",
-        "retry": "Reintentar"
+        "retry": "Reintentar",
+        "words": "Editar las palabras"
       },
       "goShots": "Ir a Planos",
       "tile": {

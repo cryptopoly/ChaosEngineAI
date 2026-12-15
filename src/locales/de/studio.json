@@ -1886,7 +1886,7 @@
       "importHint": "Fügt einen neuen Take aus einer Datei oder deinen Galerien hinzu. Nichts wird überschrieben.",
       "importKind": "Wähle ein Bild (png, jpg, webp) oder ein Video (mp4, mov, webm).",
       "length": "Länge (s)",
-      "motionPrompt": "Bewegungs-Prompt",
+      "motionPrompt": "Was sich bewegt",
       "nativeSound": "Shot-Tonpegel (dB)",
       "references": "Referenzen",
       "relinkHint": "Verweise den fehlenden Take auf eine neue Datei.",
@@ -1897,17 +1897,17 @@
       "seedRandom": "Zufällig",
       "speed": "Geschwindigkeit",
       "startFrom": "Start mit",
-      "startFromGenerate": "Neues Standbild",
+      "startFromGenerate": "Ein neues Bild",
       "startFromPrevious": "Letztes Bild des vorherigen Shots",
       "startFromText": "Nur Text (kein Bild)",
       "startFromUpload": "Mein Bild",
-      "stillPrompt": "Standbild-Prompt",
+      "stillPrompt": "Was wir sehen",
       "title": "Shot {n}",
       "trimIn": "Anfang kürzen (s)",
       "trimOut": "Ende kürzen (s)",
       "trimOutEnd": "Ende des Takes",
       "useClip": "Als Clip verwenden",
-      "noCast": "Keine Besetzung in diesem Projekt. Das ist in Ordnung: Ein Shot kann allein stehen. Füge auf dem Reiter „Besetzung“ Figuren oder Orte hinzu, um einen Look beizubehalten.",
+      "noCast": "Keine Besetzung in diesem Projekt. Das ist in Ordnung: Ein Shot kann allein stehen. Füge im Schritt „Besetzung“ Figuren oder Orte hinzu, um einen Look beizubehalten.",
       "vocal": "Gesang für Lippensynchronisation",
       "vocalFile": "Gesangsdatei (WAV oder FLAC)",
       "vocalChange": "Gesang ändern",
@@ -1955,7 +1955,8 @@
       "takeBoth": "Shot {shot}, Take {take}: Standbild und Clip",
       "takeStill": "Shot {shot}, Take {take}: Standbild",
       "takeClip": "Shot {shot}, Take {take}: Clip",
-      "otherProjects": "Andere Projekte und die Galerien"
+      "otherProjects": "Andere Projekte und die Galerien",
+      "titleNamed": "Shot {n}: {title}"
     },
     "estimate": {
       "need": "{n, plural, one {# Shot braucht einen neuen Take} other {# Shots brauchen einen neuen Take}}",
@@ -2087,7 +2088,7 @@
     },
     "captions": {
       "toggle": "Untertitel anzeigen (C)",
-      "none": "Noch keine Untertitel. Erstelle sie aus der Stimmspur im Tab Sound.",
+      "none": "Noch keine Untertitel. Erstelle sie aus der Stimmspur in der Zeitleiste.",
       "short": "UT"
     },
     "compare": {
@@ -2143,16 +2144,16 @@
       "noClipYet": "In diesem Take ist noch kein Clip."
     },
     "remake": {
-      "clip": "Nur Clip neu machen",
-      "still": "Nur Standbild neu machen",
+      "clip": "Clip neu erstellen",
+      "still": "Bild neu erstellen",
       "outdatedStatus": "Neues Standbild · Clip noch nicht neu gemacht",
       "outdatedTitle": "Dieser Take hat ein neues Standbild; sein Clip wurde aus dem alten gemacht. Mach den Clip neu, damit er passt.",
       "outdatedAction": "Clip neu machen",
       "timed": "{action} · etwa {time}",
       "untimed": "{action} · Zeit unbekannt",
       "label": "Eine Hälfte des Takes neu machen",
-      "clipTitle": "Ein neuer Take, der dieses Standbild behält und mit einem neuen Seed einen neuen Clip erzeugt.",
-      "stillTitle": "Ein neues Standbild mit einem neuen Seed. Der Clip bleibt, bis du ihn neu machst, und der Shot zeigt an, dass er hinterherhinkt.",
+      "clipTitle": "Ein neuer Take, der dieses Bild behält und mit einem neuen Seed einen neuen Clip erstellt.",
+      "stillTitle": "Ein neues Bild mit einem neuen Seed. Der Clip bleibt, bis du ihn neu erstellst, und der Shot zeigt, dass er veraltet ist.",
       "outdatedBadge": "Clip hinkt hinterher"
     },
     "sample": {
@@ -2207,11 +2208,11 @@
         "load": "Laden",
         "loading": "Wird geladen …",
         "noVision": "· liest deine Bilder als Worte und Farben",
-        "noneBody": "Die Planung lässt ein Chat-Modell die Shots schreiben. Lade eins, um zu starten; nichts wird gerendert, bis du es sagst.",
+        "noneBody": "Der Autor ist ein Chatmodell: Er schreibt die Einstellungen, wenn du ihn bittest. Lade eines, um zu beginnen; nichts wird gerendert, bevor du es sagst.",
         "noneInstalled": "Noch kein Chat-Modell installiert. Lade eins unter Chat > Modelle herunter und komm dann zurück.",
         "noneTitle": "Kein Chat-Modell geladen.",
         "pickLabel": "Zu ladendes Chat-Modell",
-        "using": "Planung mit {name}",
+        "using": "Der Autor: {name}",
         "vision": "· liest deine Bilder",
         "leadHas": "Die Projektleitung hat das Chat-Modell. Es ist wieder frei, wenn sie fertig ist."
       },
@@ -2239,7 +2240,7 @@
         "title": "{n, plural, one {# Shot} other {# Shots}} · {total} s",
         "use": "Diese {n} Shots verwenden",
         "capMemory": "Shots dauern bis zu {cap} s: ein längerer Clip passt in der Filmgröße nicht in den Speicher dieses Computers.",
-        "cannotFill": "{max} Shots mit bis zu {cap} s sind hier das Maximum eines Vorschlags. Weitere Shots im Tab Entwürfe hinzufügen.",
+        "cannotFill": "{max} Shots mit bis zu {cap} s sind hier das Maximum eines Vorschlags. Weitere Shots im Schritt „Shots“ hinzufügen.",
         "fill": "Auf {target} s auffüllen",
         "fillTitle": "Verlängert die Shots bis zum Maximum für diese Filmgröße und bittet das Modell dann um weitere Shots."
       },
@@ -2268,9 +2269,9 @@
       "seconds": "{n} s",
       "send": "Senden",
       "shots": {
-        "empty": "Noch keine Shots. Schreibe ein Briefing und lass Shots vorschlagen oder füge sie einzeln im Tab Entwürfe hinzu.",
+        "empty": "Noch keine Shots. Schreibe ein Briefing und lass Shots vorschlagen oder füge sie einzeln im Schritt „Shots“ hinzu.",
         "title": "Shots",
-        "toBoard": "Im Tab Entwürfe erstellen",
+        "toBoard": "Unter „Bilder“ erstellen",
         "variationsAll": "Variationen für jeden Shot…"
       },
       "tab": "Plan",
@@ -2282,7 +2283,7 @@
         "shotsRange": "{low} bis {high} Shots",
         "title": "Eine Faustregel aus der Länge: Shots von 4 bis 5 s. Das Modell kann anders wählen.",
         "useLength": "{length} verwenden",
-        "overCap": "Vorschlagen schreibt höchstens {max} Shots; füge den Rest im Tab Entwürfe hinzu."
+        "overCap": "Der Autor schreibt höchstens {max} Shots; füge den Rest im Schritt „Shots“ hinzu."
       },
       "direct": {
         "shotTitled": "Shot {n} ({title})"
@@ -2342,16 +2343,16 @@
       "canvasRole": "Board",
       "clear": "Leeren",
       "dropHere": "Zum Hinzufügen der Bilder hier ablegen",
-      "empty": "Noch keine Bilder. Lege Bilder hier ab oder füge Shots und Besetzung auf den anderen Reitern hinzu.",
+      "empty": "Noch keine Bilder. Lege Bilder hier ab oder füge in den Schritten Shots und Besetzung hinzu.",
       "fit": "Einpassen",
       "fitTitle": "Jede Karte anzeigen",
       "keysHint": "Ziehe Karten, wohin du willst. Tasten: Pfeile springen zur nächsten Karte; Leertaste wählt aus; Pfeile verschieben ausgewählte Karten (Umschalt für einen größeren Schritt, Alt springt stattdessen zur nächsten Karte); Esc leert die Auswahl.",
       "kindCharacter": "Figur",
       "kindPlace": "Ort",
       "kindStyle": "Stil",
-      "lockedShot": "Dieser Shot ist gesperrt. Entsperre ihn im Tab Entwürfe, um ihn zu überarbeiten.",
+      "lockedShot": "Dieser Shot ist gesperrt. Entsperre ihn im Schritt „Shots“, um ihn zu überarbeiten.",
       "noPrompt": "Noch kein Bild-Prompt.",
-      "noSong": "Hänge im Tab Shots einen Song an, um seine Abschnitte unten zu sehen.",
+      "noSong": "Hänge im Schritt „Shots“ einen Song an, um seine Abschnitte unten zu sehen.",
       "openCast": "In Besetzung bearbeiten",
       "orderAll": "Alle Shots ordnen",
       "orderThese": "Diese {n} ordnen",
@@ -2416,8 +2417,8 @@
       "sectionName": "Abschnitt {label}, von {from} bis {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# Abschnitt} other {# Abschnitte}}",
       "timeLyrics": "Liedtext zeitlich setzen",
-      "timedSections": "Nach den Abschnitten getaktet. Die Zeilen sind Untertitel am Clip des Songs im Tab Sound; Rückgängig nimmt sie weg.",
-      "timedSpeech": "Nach Gehör getaktet. Die Zeilen sind Untertitel am Clip des Songs im Tab Sound; Rückgängig nimmt sie weg.",
+      "timedSections": "Nach den Abschnitten getaktet. Die Zeilen sind Untertitel am Clip des Songs in der Zeitleiste; Rückgängig nimmt sie weg.",
+      "timedSpeech": "Nach Gehör getaktet. Die Zeilen sind Untertitel am Clip des Songs in der Zeitleiste; Rückgängig nimmt sie weg.",
       "timing": "Zeitsetzung",
       "timingAuto": "Automatisch",
       "timingSections": "Anhand der Abschnitte",
@@ -2585,11 +2586,9 @@
       "aspect": "Seitenverhältnis",
       "create": "Erstellen",
       "fps": "Bildrate",
-      "imageModel": "Bildmodell",
       "name": "Name",
       "resolution": "Auflösung",
       "save": "Speichern",
-      "videoModel": "Videomodell",
       "voice": "Stimme",
       "models": "Modelle"
     },
@@ -2722,7 +2721,7 @@
       "upscaleSame": "Der Film hat schon diese Größe oder ist größer, daher wird nichts hochskaliert.",
       "more": "Mehr",
       "whyBusy": "Ein Rendering läuft. Der Export startet, sobald es endet oder du abbrichst.",
-      "whyEmpty": "Noch nichts zu exportieren: Kein Shot hat einen Clip. Erstelle Clips im Tab Entwürfe.",
+      "whyEmpty": "Noch nichts zu exportieren: Kein Shot hat einen Clip. Erstelle Clips im Schritt „Clips“.",
       "methodSharp": "Schärfer (KI, braucht das Hochskalieren-Add-on)",
       "methodStandard": "Standarddehnung",
       "method": "Wie hochskaliert wird",
@@ -2765,7 +2764,7 @@
       "sfx": "Effekte",
       "voice": "Stimme"
     },
-    "leftOut": "{n, plural, one {# Shot hat noch keinen Clip und wird in Vorschau und Export ausgelassen.} other {# Shots haben noch keinen Clip und werden in Vorschau und Export ausgelassen.}}",
+    "leftOut": "{n, plural, one {# Shot hat noch keinen Clip. Der Monitor zeigt an seiner Stelle sein Bild; die gerenderte Vorschau und der Export lassen ihn aus.} other {# Shots haben noch keinen Clip. Der Monitor zeigt an ihrer Stelle ihre Bilder; die gerenderte Vorschau und der Export lassen sie aus.}}",
     "noLibraryYet": "Die Musikbibliothek ist noch nicht verfügbar. Wähle eine Datei oder gib ihren Pfad ein.",
     "preview": {
       "cancel": "Abbrechen",
@@ -2793,9 +2792,9 @@
       "zoomOut": "Verkleinern",
       "loadingCut": "Takes werden geladen, um den Film abzuspielen …"
     },
-    "emptyShots": "Noch nichts zu mischen. Erstelle zuerst Shots im Tab Entwürfe.",
-    "openInStoryboard": "In Entwürfen öffnen",
-    "openStoryboard": "Entwürfe öffnen",
+    "emptyShots": "Noch nichts zu mischen. Erstelle zuerst Clips im Schritt „Clips“.",
+    "openInStoryboard": "Shot öffnen",
+    "openStoryboard": "Clips öffnen",
     "source": {
       "label": "Was Abspielen abspielt",
       "cut": "Grobschnitt",
@@ -3009,7 +3008,7 @@
     "none": "Kein Projekt",
     "search": "Projekte durchsuchen",
     "noMatch": "Kein Projekt passt.",
-    "open": "Im Storyboard öffnen",
+    "open": "Projekt öffnen",
     "stills": "{count, plural, one {# Standbild} other {# Standbilder}}",
     "clips": "{count, plural, one {# Clip} other {# Clips}}",
     "tracks": "{count, plural, one {# Track} other {# Tracks}}",
@@ -3290,7 +3289,7 @@
     "video": "Ein Video",
     "step": "Schritt {step} von {total}",
     "elapsed": "{minutes} min {seconds} s vergangen",
-    "hint": "Von einem anderen Bildschirm gestartet, etwa einem Storyboard-Stapel. Warte, bis er fertig ist, bevor du einen weiteren startest."
+    "hint": "Von einem anderen Bildschirm gestartet, etwa dem Stapel eines Films. Warte, bis er fertig ist, bevor du einen weiteren startest."
   },
   "videoUpscale": {
     "statusFailed": "Der Status des Hochskalierers konnte nicht gelesen werden: {error}",
@@ -3447,8 +3446,8 @@
       "attachSong": "Song hinzufügen",
       "openCast": "Besetzung öffnen",
       "cutPlan": "Den Song in Shots schneiden",
-      "planShots": "Shots planen",
-      "openStoryboard": "Entwürfe öffnen",
+      "planShots": "Shots vorschlagen",
+      "openStoryboard": "Bilder öffnen",
       "watchBatch": "Fortschritt ansehen",
       "resumeBatch": "Fortsetzen",
       "retryFailed": "Erneut versuchen",
@@ -3461,8 +3460,8 @@
       "assignVocals": "Jedem Shot seinen Gesang zuweisen",
       "makeLipsync": "Clips mit Lippensynchronisation erstellen",
       "openCoverage": "Ansehen, welche Shots singen",
-      "openMixer": "Sound öffnen",
-      "openCheck": "Vor dem Export prüfen",
+      "openMixer": "Zeitleiste öffnen",
+      "openCheck": "Export öffnen",
       "export": "Export öffnen",
       "noShots": "Es gibt noch keine Shots zum Erstellen.",
       "makeScore": "Filmmusik erstellen"
@@ -3540,7 +3539,7 @@
       "loop": "Wiederholen, bis der Film gefüllt ist",
       "remove": "{name} entfernen"
     },
-    "moreSound": "Weitere Sound-Regler im Tab Sound",
+    "moreSound": "Weitere Sound-Regler in der Zeitleiste",
     "finish": {
       "wide": "Breit 16:9",
       "tall": "Hoch 9:16 (Handy)",
@@ -3604,7 +3603,7 @@
     "byHand": "Oder von Hand beginnen:",
     "blank": "Leer oder Vorlage",
     "musicVideo": "Musikvideo",
-    "betaNote": "Beta: Die Projektleitung ist neu. Sie kann hängen bleiben; dein Film ist immer gespeichert und jeder Tab funktioniert von Hand.",
+    "betaNote": "Beta: Die Projektleitung ist neu. Sie kann hängen bleiben; dein Film ist immer gespeichert und jeder Schritt funktioniert von Hand.",
     "read": {
       "noLength": "keine Länge genannt",
       "minutes": "etwa {n} min",
@@ -3974,7 +3973,7 @@
       "unnamed": "Unbenannte Figur",
       "unnamedPlace": "Unbenannter Ort",
       "when": "Wird vor den Einstellungen festgelegt, damit die Einstellungen sie nutzen können.",
-      "inUseNote": "In Verwendung: Jede Einstellung mit {name} nutzt dieses Bild. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen."
+      "inUseNote": "Im Film: Jede Einstellung mit {name} nutzt dieses Bild. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen."
     },
     "style": {
       "cancel": "Erstellen stoppen",
@@ -4009,10 +4008,11 @@
       "write": "Aus dem Briefing schreiben",
       "writing": "Schreibt…",
       "yours": "Deins",
-      "inUse": "In Verwendung",
+      "inUse": "Im Film",
       "openLarge": "{name} groß öffnen",
       "dropHint": "Lege ein Bild hier ab oder füge es ein, um es als eigenes hinzuzufügen.",
-      "inUseNote": "In Verwendung: Jedes Figurenbild und jedes Einstellungsbild nutzt dieses als Referenz. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen."
+      "inUseNote": "Im Film: Jedes Figurenbild und jedes Einstellungsbild nutzt dieses als Referenz. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen.",
+      "noWriterLoaded": "Es ist kein Chatmodell geladen. Lade eines unter Autor in der Übersicht oder im Chat, dann kann der Autor schreiben."
     },
     "shots": {
       "shotN": "Shot {n}",
@@ -4061,7 +4061,9 @@
         "long": "{n} s zu lang.",
         "spread": "{n} s auf die Shots verteilen",
         "takeOff": "{n} s von den Shots abziehen",
-        "segment": "Shot {n}: {seconds} s"
+        "segment": "Shot {n}: {seconds} s",
+        "stuckShort": "Jeder Shot ist schon am längsten ({cap} s). Füge einen Shot hinzu oder verlängere einen, um den Film länger zu machen.",
+        "clipsChange": "{n, plural, one {Das Verteilen ändert die Länge von # Shot mit Clip: Erstelle seinen Clip danach neu.} other {Das Verteilen ändert die Länge von # Shots mit Clip: Erstelle ihre Clips danach neu.}}"
       },
       "needBrief": "Schreibe zuerst unter Überblick ein paar Worte zum Film.",
       "writingShots": "Die Shots werden geschrieben…",
@@ -4078,7 +4080,9 @@
       "addByHand": "Shot von Hand hinzufügen",
       "toOverview": "Zum Überblick",
       "noCastYet": "Es gibt noch keine Besetzung. Jetzt geschriebene Shots können keine Figurenbilder verwenden.",
-      "redo": "Alle Shots neu schreiben"
+      "redo": "Alle Shots neu schreiben",
+      "noWriterLoaded": "Es ist kein Chatmodell geladen. Lade oben in diesem Schritt eines, dann kann der Autor schreiben.",
+      "noWriterInstalled": "Es ist kein Chatmodell installiert. Hol dir eines unter Chat > Modelle, dann kann der Autor schreiben."
     },
     "timeline": {
       "automatic": "Automatisch",
@@ -4116,8 +4120,8 @@
         "makeMore": "{n, plural, one {# weitere Version erzeugen} other {# weitere Versionen erzeugen}}",
         "makingTakes": "{n, plural, one {# Version wird erzeugt…} other {# Versionen werden erzeugt…}}",
         "model": "Modell",
-        "needs": "Hier kann kein Musikmodell laufen ({reason}). Hol dir {model} unter Musik > Modelle.",
-        "noModel": "Hier kann kein Musikmodell laufen ({reason}). Installiere eines unter Musik > Modelle.",
+        "needs": "Es ist noch kein Musikmodell installiert. Hol dir {model} unter Musik > Modelle.",
+        "noModel": "Hier kann kein Musikmodell laufen. {reason}",
         "none": "Keine Musik",
         "noneLine": "In diesem Film gibt es keine Musik.",
         "pause": "{take} pausieren",
@@ -4265,7 +4269,8 @@
         "musicIn": "Die Musik ist drin.",
         "songIn": "Der Song ist drin.",
         "noMusic": "Keine Musik, wie gewählt.",
-        "noMusicYet": "Noch keine Musik."
+        "noMusicYet": "Noch keine Musik.",
+        "lengthPart": "Der Film läuft {length} von {planned} geplanten; {target} war gewünscht. {n, plural, one {# Shot hat noch keinen Clip und wird ausgelassen.} other {# Shots haben noch keinen Clip und werden ausgelassen.}}"
       },
       "level": {
         "stop": "Hält den Export auf:",
@@ -4289,9 +4294,10 @@
         "noWords": "Beschreibe zuerst, was man in diesem Shot sieht.",
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
-        "edit": "Shot bearbeiten",
+        "edit": "Weitere Einstellungen",
         "takes": "Alle {n} Takes",
-        "retry": "Erneut versuchen"
+        "retry": "Erneut versuchen",
+        "words": "Worte bearbeiten"
       },
       "goShots": "Zu den Einstellungen",
       "tile": {

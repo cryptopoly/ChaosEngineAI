@@ -17,12 +17,13 @@ import { PlusIcon } from "../../../components/icons/ActionIcons";
 import { UserIcon } from "./style/FlowIcons";
 import { Callout, WriterButton } from "./style/FlowParts";
 import { roomFor } from "./style/flowRefsLogic";
-import { useWriter } from "./style/useWriter";
+import { useWriter, useWriterOff } from "./style/useWriter";
 import "./style/flowRefs.css";
 
 export function CastStep({ story, project, deps }: FlowStepProps) {
   const { t } = useTranslation("studio");
   const writer = useWriter();
+  const noWriter = useWriterOff(project.id, deps.chat);
   const [ownFor, setOwnFor] = useState<StoryboardReference | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const { characters, places } = project.references;
@@ -57,7 +58,8 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
           {t("flow.cast.lead", { defaultValue: "Each character gets one picture. Every shot they are in uses it, so the face, the eyes and the clothes stay the same." })}
         </p>
         <div className="flow-refs__actions">
-          <WriterButton label={t("flow.cast.suggest", { defaultValue: "Suggest characters from the brief" })} busy={writer.busy} onClick={() => void suggest()} />
+          <WriterButton label={t("flow.cast.suggest", { defaultValue: "Suggest characters from the brief" })} busy={writer.busy} off={noWriter} onClick={() => void suggest()} />
+          {noWriter ? <span className="muted-text">{noWriter}</span> : null}
           <button type="button" className="secondary-button" onClick={() => void addCharacter()}>
             <PlusIcon /> {t("flow.cast.add", { defaultValue: "Add a character" })}
           </button>
@@ -81,7 +83,7 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
         </div>
       ) : (
         characters.map((reference) => (
-          <RefCard key={reference.id} story={story} project={project} reference={reference} kind="character" onOwnPicture={setOwnFor} />
+          <RefCard key={reference.id} story={story} project={project} reference={reference} kind="character" onOwnPicture={setOwnFor} noWriter={noWriter} />
         ))
       )}
       <section className="flow-refs__card" aria-labelledby="flow-places-h">
@@ -96,7 +98,7 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
         </p>
       </section>
       {places.map((reference) => (
-        <RefCard key={reference.id} story={story} project={project} reference={reference} kind="place" onOwnPicture={setOwnFor} />
+        <RefCard key={reference.id} story={story} project={project} reference={reference} kind="place" onOwnPicture={setOwnFor} noWriter={noWriter} />
       ))}
       {owning ? (
         <ReferenceImagePicker

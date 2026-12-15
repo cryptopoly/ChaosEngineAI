@@ -13,7 +13,7 @@ import { ReferenceImagePicker } from "../ReferenceImagePicker";
 import { StyleUseField } from "../StyleUseField";
 import { useRefWords } from "./cast/useRefWords";
 import type { FlowStepProps } from "./stepProps";
-import { describeError, useWriter } from "./style/useWriter";
+import { describeError, useWriter, useWriterOff } from "./style/useWriter";
 import { writeStyleWords } from "./style/candidatesApi";
 import { ImageIcon, UploadIcon } from "./style/FlowIcons";
 import { Callout, CandidateTiles, CountChips, TimeLine, WriterButton } from "./style/FlowParts";
@@ -30,6 +30,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const words = useRefWords(style?.description ?? "", style?.id ?? null);
   const job = useCandidateJob(story, project.id, style?.id ?? null, count);
   const writer = useWriter();
+  const noWriter = useWriterOff(project.id, deps.chat);
   const candidates = candidatesOf(style);
   const picked = pickedOf(style);
   const pending = pendingCount(job.job);
@@ -116,7 +117,8 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
           />
         </label>
         <div className="flow-refs__actions">
-          <WriterButton label={t("flow.style.write", { defaultValue: "Write it from the brief" })} busy={writer.busy} onClick={() => void write()} />
+          <WriterButton label={t("flow.style.write", { defaultValue: "Write it from the brief" })} busy={writer.busy} off={noWriter} onClick={() => void write()} />
+          {noWriter ? <span className="muted-text">{noWriter}</span> : null}
         </div>
         {writer.error ? <Callout tone="error">{writer.error}</Callout> : null}
         <div className="flow-refs__field">
@@ -140,7 +142,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
         </div>
         {noWords ? <p className="muted-text">{t("flow.style.wordsFirst", { defaultValue: "Write the style first, or let the writer do it." })}</p> : null}
         {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
-        <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} />
+        <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} />
         {job.error ? <Callout tone="error">{job.error}</Callout> : null}
         {problem ? <Callout tone="error">{problem}</Callout> : null}
         {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}
@@ -197,7 +199,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
             {t("flow.style.pickedNote", { defaultValue: "Picked. Every character picture and every shot picture uses this one as a reference. Edit the words and make more at any time; changing the pick marks made pictures out of date." })}
           </Callout>
         ) : inUse ? (
-          <Callout>{t("flow.style.inUseNote", { defaultValue: "In use: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead." })}</Callout>
+          <Callout>{t("flow.style.inUseNote", { defaultValue: "In the film: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead." })}</Callout>
         ) : made ? (
           <Callout tone="warn">{t("flow.style.noneYet", { defaultValue: "None picked yet. If none is right, change the words and make more." })}</Callout>
         ) : skipped ? (

@@ -132,10 +132,10 @@ test.describe("1400 x 920", () => {
   test("shot editor: prompts and length on top, the rest under More with a summary and Reset", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Editor Film", shots: 2, takes: 1 });
     await openProject(page, project.name, "Pictures");
-    await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
+    await page.locator("[data-shot-row]").first().getByRole("button", { name: "More settings" }).click();
     const editor = page.locator(".shot-editor");
-    await expect(editor.getByLabel("Still prompt")).toBeVisible();
-    await expect(editor.getByLabel("Motion prompt")).toBeVisible();
+    await expect(editor.getByLabel("What we see")).toBeVisible();
+    await expect(editor.getByLabel("What moves")).toBeVisible();
     await expect(editor.getByLabel("Length (s)")).toBeVisible();
     const more = editor.locator("#disclosure-shot-more");
     await expect(more).not.toHaveAttribute("open", "");
@@ -188,7 +188,8 @@ test.describe("1100 x 760", () => {
 
   test("the row takes its own line and the stage's button still ends at the header's right edge", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Narrow Row", shots: 2 });
-    await openProject(page, project.name, "Pictures");
+    // Clips: Pictures leaves its Make to the step's card (review m14), Clips keeps the step line's.
+    await openProject(page, project.name, "Clips");
     const back = (await header(page).getByRole("button", { name: "Projects" }).boundingBox())!;
     const first = (await row(page).getByRole("tab").first().boundingBox())!;
     expect(first.y).toBeGreaterThan(back.y + back.height - 1);

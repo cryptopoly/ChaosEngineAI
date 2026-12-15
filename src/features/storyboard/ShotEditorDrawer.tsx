@@ -41,7 +41,8 @@ export interface ShotEditorDrawerProps {
   busy: boolean;
   batchRunning: boolean;
   op: RunOp;
-  onMake: (shotId: string) => void;
+  /** "Make this shot" in the foot; left out on the flow's Pictures and Clips steps, which have their own Make. */
+  onMake?: (shotId: string) => void;
   /** Redo clip only / Redo still only (S11). */
   onRedo?: (what: "redo-clip" | "redo-still", shotId: string) => void;
   onClose: () => void;
@@ -140,7 +141,7 @@ export function ShotEditorDrawer({
   const number = index + 1;
   const redoClip = Boolean(onRedo) && canRedoClip(shot);
   const redoStill = Boolean(onRedo) && canRedoStill(shot);
-  const kinds: StoryboardBatchWhat[] = ["both", ...(redoClip ? ["redo-clip" as const] : []), ...(redoStill ? ["redo-still" as const] : [])];
+  const kinds: StoryboardBatchWhat[] = [...(onMake ? ["both" as const] : []), ...(redoClip ? ["redo-clip" as const] : []), ...(redoStill ? ["redo-still" as const] : [])];
   const estimates = useShotEstimates(project.id, project.revision, shot.id, kinds, !batchRunning && !shot.locked);
   const make = estimates.both ?? null;
   // FU-474: no image or video model installed for this shot's work: Make this shot stays off and says why.
@@ -156,8 +157,8 @@ export function ShotEditorDrawer({
   /** "Redo clip only · about 1 min 8 s", or the plain words when the time is not known. */
   function redoLabel(what: "redo-clip" | "redo-still") {
     const name = what === "redo-clip"
-      ? t("board.remake.clip", { defaultValue: "Redo clip only" })
-      : t("board.remake.still", { defaultValue: "Redo still only" });
+      ? t("board.remake.clip", { defaultValue: "Make the clip again" })
+      : t("board.remake.still", { defaultValue: "Make the picture again" });
     const seconds = estimates[what]?.seconds;
     if (estimates[what] === undefined) return name;
     return seconds != null
@@ -230,7 +231,11 @@ export function ShotEditorDrawer({
       onKeyDown={trapTab}
     >
       <div className="drawer__head">
-        <h3 id="shot-editor-title">{t("board.editor.title", { defaultValue: "Shot {n}", n: number })}</h3>
+        <h3 id="shot-editor-title">
+          {shot.title.trim()
+            ? t("board.editor.titleNamed", { defaultValue: "Shot {n}: {title}", n: number, title: shot.title.trim() })
+            : t("board.editor.title", { defaultValue: "Shot {n}", n: number })}
+        </h3>
         <button
           type="button"
           className="secondary-button icon-button"
@@ -244,11 +249,11 @@ export function ShotEditorDrawer({
 
       <div className="drawer__body">
         <label className="control-stack">
-          <span className="eyebrow">{t("board.editor.stillPrompt", { defaultValue: "Still prompt" })}</span>
+          <span className="eyebrow">{t("board.editor.stillPrompt", { defaultValue: "What we see" })}</span>
           <textarea className="text-area" rows={4} maxLength={4000} value={draft.stillPrompt} onChange={(e) => set("stillPrompt", e.target.value)} />
         </label>
         <label className="control-stack">
-          <span className="eyebrow">{t("board.editor.motionPrompt", { defaultValue: "Motion prompt" })}</span>
+          <span className="eyebrow">{t("board.editor.motionPrompt", { defaultValue: "What moves" })}</span>
           <textarea className="text-area" rows={3} maxLength={4000} value={draft.motionPrompt} onChange={(e) => set("motionPrompt", e.target.value)} />
         </label>
 
@@ -256,7 +261,7 @@ export function ShotEditorDrawer({
           <label className="control-stack">
             <span className="eyebrow">{t("board.editor.startFrom", { defaultValue: "Start from" })}</span>
             <select className="text-input" value={draft.startFrom} onChange={(e) => set("startFrom", e.target.value as ShotDraft["startFrom"])}>
-              <option value="generate">{t("board.editor.startFromGenerate", { defaultValue: "A new still" })}</option>
+              <option value="generate">{t("board.editor.startFromGenerate", { defaultValue: "A new picture" })}</option>
               <option value="upload">{t("board.editor.startFromUpload", { defaultValue: "My image" })}</option>
               <option value="previous-shot">{t("board.editor.startFromPrevious", { defaultValue: "Last frame of the previous shot" })}</option>
               <option value="text">{t("board.editor.startFromText", { defaultValue: "Text only (no picture)" })}</option>
@@ -273,7 +278,7 @@ export function ShotEditorDrawer({
           <legend className="eyebrow">{t("board.editor.references", { defaultValue: "References" })}</legend>
           {references.length === 0 ? (
             <p className="muted-text">
-              {t("board.editor.noCast", { defaultValue: "No cast in this project. That is fine: a shot can stand alone. Add characters or places on the Cast tab to keep a look." })}
+              {t("board.editor.noCast", { defaultValue: "No cast in this project. That is fine: a shot can stand alone. Add characters or places on the Cast step to keep a look." })}
             </p>
           ) : (
             <>
@@ -368,7 +373,7 @@ export function ShotEditorDrawer({
                 type="button"
                 className="secondary-button"
                 disabled={blocked || modelsMissingReason(estimates["redo-clip"]) !== null}
-                title={blockedTitle ?? modelsMissingReason(estimates["redo-clip"]) ?? t("board.remake.clipTitle", { defaultValue: "A new take that keeps this still and makes a new clip with a new seed." })}
+                title={blockedTitle ?? modelsMissingReason(estimates["redo-clip"]) ?? t("board.remake.clipTitle", { defaultValue: "A new take that keeps this picture and makes a new clip with a new seed." })}
                 onClick={() => onRedo?.("redo-clip", shot.id)}
               >
                 {redoLabel("redo-clip")}
@@ -379,7 +384,7 @@ export function ShotEditorDrawer({
                 type="button"
                 className="secondary-button"
                 disabled={blocked || modelsMissingReason(estimates["redo-still"]) !== null}
-                title={blockedTitle ?? modelsMissingReason(estimates["redo-still"]) ?? t("board.remake.stillTitle", { defaultValue: "A new still with a new seed. The clip stays until you redo it, and the shot shows it is behind." })}
+                title={blockedTitle ?? modelsMissingReason(estimates["redo-still"]) ?? t("board.remake.stillTitle", { defaultValue: "A new picture with a new seed. The clip stays until you make it again, and the shot shows it is behind." })}
                 onClick={() => onRedo?.("redo-still", shot.id)}
               >
                 {redoLabel("redo-still")}
@@ -387,6 +392,7 @@ export function ShotEditorDrawer({
             ) : null}
           </div>
         ) : null}
+        {onMake ? (
         <RunEstimateStrip
           compactUnknown
           seconds={make?.seconds ?? null}
@@ -402,13 +408,14 @@ export function ShotEditorDrawer({
               className="primary-button"
               disabled={blocked || makeNoModel !== null}
               title={blockedTitle ?? makeNoModel ?? undefined}
-              onClick={() => onMake(shot.id)}
+              onClick={() => onMake?.(shot.id)}
             >
               {t("board.makeOne", { defaultValue: "Make this shot" })}
             </button>
           }
         />
-        {makeNoModel ? <p className="muted-text" role="note">{makeNoModel}</p> : null}
+        ) : null}
+        {onMake && makeNoModel ? <p className="muted-text" role="note">{makeNoModel}</p> : null}
       </div>
     </aside>
     {confirming ? (

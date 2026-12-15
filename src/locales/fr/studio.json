@@ -1886,7 +1886,7 @@
       "importHint": "Ajoute une nouvelle prise depuis un fichier ou vos galeries. Rien n'est écrasé.",
       "importKind": "Choisissez une image (png, jpg, webp) ou une vidéo (mp4, mov, webm).",
       "length": "Durée (s)",
-      "motionPrompt": "Prompt de mouvement",
+      "motionPrompt": "Ce qui bouge",
       "nativeSound": "Niveau sonore du plan (dB)",
       "references": "Références",
       "relinkHint": "Associez la prise manquante à un nouveau fichier.",
@@ -1897,17 +1897,17 @@
       "seedRandom": "Aléatoire",
       "speed": "Vitesse",
       "startFrom": "Partir de",
-      "startFromGenerate": "Une nouvelle image fixe",
+      "startFromGenerate": "Une nouvelle image",
       "startFromPrevious": "Dernière image du plan précédent",
       "startFromText": "Texte seul (sans image)",
       "startFromUpload": "Mon image",
-      "stillPrompt": "Prompt de l'image fixe",
+      "stillPrompt": "Ce que l’on voit",
       "title": "Plan {n}",
       "trimIn": "Début du rognage (s)",
       "trimOut": "Fin du rognage (s)",
       "trimOutEnd": "Fin de la prise",
       "useClip": "Utiliser comme clip",
-      "noCast": "Aucun personnage dans ce projet. Ce n'est pas un problème : un plan peut exister seul. Ajoutez des personnages ou des lieux dans l'onglet Distribution pour conserver un style.",
+      "noCast": "Aucune distribution dans ce projet. Ce n'est pas grave : un plan peut se suffire à lui-même. Ajoutez des personnages ou des lieux à l'étape Distribution pour garder un look.",
       "vocal": "Voix pour la synchro labiale",
       "vocalFile": "Fichier vocal (WAV ou FLAC)",
       "vocalChange": "Changer la voix",
@@ -1955,7 +1955,8 @@
       "takeBoth": "Plan {shot}, prise {take} : image fixe et clip",
       "takeStill": "Plan {shot}, prise {take} : image fixe",
       "takeClip": "Plan {shot}, prise {take} : clip",
-      "otherProjects": "Autres projets et galeries"
+      "otherProjects": "Autres projets et galeries",
+      "titleNamed": "Plan {n} : {title}"
     },
     "estimate": {
       "need": "{n, plural, one {# plan nécessite une nouvelle prise} other {# plans nécessitent une nouvelle prise}}",
@@ -2087,7 +2088,7 @@
     },
     "captions": {
       "toggle": "Afficher les sous-titres (C)",
-      "none": "Pas encore de sous-titres. Créez-les depuis la piste voix de l’onglet Son.",
+      "none": "Pas encore de sous-titres. Créez-les depuis la piste de voix de la Timeline.",
       "short": "CC"
     },
     "compare": {
@@ -2143,16 +2144,16 @@
       "noClipYet": "Pas encore de clip dans cette prise."
     },
     "remake": {
-      "clip": "Refaire seulement le clip",
-      "still": "Refaire seulement l'image fixe",
+      "clip": "Refaire le clip",
+      "still": "Refaire l'image",
       "outdatedStatus": "Nouvelle image fixe · clip pas encore refait",
       "outdatedTitle": "Cette prise a une nouvelle image fixe ; son clip a été fait à partir de l'ancienne. Refaites le clip pour correspondre.",
       "outdatedAction": "Refaire le clip",
       "timed": "{action} · environ {time}",
       "untimed": "{action} · durée inconnue",
       "label": "Refaire une moitié de la prise",
-      "clipTitle": "Une nouvelle prise qui garde cette image fixe et fait un nouveau clip avec une nouvelle graine.",
-      "stillTitle": "Une nouvelle image fixe avec une nouvelle graine. Le clip reste jusqu'à ce que vous le refassiez, et le plan indique qu'il est en retard.",
+      "clipTitle": "Une nouvelle prise qui garde cette image et crée un nouveau clip avec une nouvelle graine.",
+      "stillTitle": "Une nouvelle image avec une nouvelle graine. Le clip reste jusqu'à ce que vous le refassiez, et le plan indique qu'il est en retard.",
       "outdatedBadge": "Clip en retard"
     },
     "sample": {
@@ -2207,11 +2208,11 @@
         "load": "Charger",
         "loading": "Chargement…",
         "noVision": "· lit vos images en mots et en couleurs",
-        "noneBody": "La planification demande à un modèle de discussion d'écrire les plans. Chargez-en un pour commencer ; rien n'est généré tant que vous ne l'avez pas dit.",
+        "noneBody": "Le scénariste est un modèle de chat : il écrit les plans quand vous le demandez. Chargez-en un pour commencer ; rien n'est rendu tant que vous ne le dites pas.",
         "noneInstalled": "Aucun modèle de discussion n'est encore installé. Téléchargez-en un dans Discussion > Modèles, puis revenez.",
         "noneTitle": "Aucun modèle de discussion n'est chargé.",
         "pickLabel": "Modèle de discussion à charger",
-        "using": "Planification avec {name}",
+        "using": "Le scénariste : {name}",
         "vision": "· lit vos images",
         "leadHas": "Le chef de projet a le modèle de chat. Il est de nouveau libre quand le chef de projet a terminé."
       },
@@ -2239,7 +2240,7 @@
         "title": "{n, plural, one {# plan} other {# plans}} · {total} s",
         "use": "Utiliser ces {n} plans",
         "capMemory": "Les plans durent jusqu'à {cap} s : un clip plus long ne tient pas dans la mémoire de cet ordinateur à la taille du film.",
-        "cannotFill": "{max} plans de {cap} s au plus, c'est le maximum d'une proposition ici. Ajoutez d'autres plans dans l'onglet Brouillons.",
+        "cannotFill": "{max} plans de {cap} s au plus, c'est le maximum d'une proposition ici. Ajoutez d'autres plans à l'étape Plans.",
         "fill": "Compléter à {target} s",
         "fillTitle": "Allonge les plans jusqu'au maximum permis par la taille du film, puis demande d'autres plans au modèle."
       },
@@ -2268,9 +2269,9 @@
       "seconds": "{n} s",
       "send": "Envoyer",
       "shots": {
-        "empty": "Pas encore de plans. Rédigez un brief et proposez des plans, ou ajoutez-les un par un dans l’onglet Brouillons.",
+        "empty": "Pas encore de plans. Rédigez un brief et proposez des plans, ou ajoutez-les un par un à l'étape Plans.",
         "title": "Plans",
-        "toBoard": "Les créer dans Brouillons",
+        "toBoard": "Les créer dans Images",
         "variationsAll": "Variations pour chaque plan…"
       },
       "tab": "Plan",
@@ -2282,7 +2283,7 @@
         "shotsRange": "de {low} à {high} plans",
         "title": "Une règle empirique selon la durée : des plans de 4 à 5 s. Le modèle peut choisir autrement.",
         "useLength": "Utiliser {length}",
-        "overCap": "Proposer écrit au plus {max} plans ; ajoutez le reste dans l’onglet Brouillons."
+        "overCap": "Le scénariste écrit au plus {max} plans ; ajoutez le reste à l'étape Plans."
       },
       "direct": {
         "shotTitled": "Plan {n} ({title})"
@@ -2342,16 +2343,16 @@
       "canvasRole": "tableau",
       "clear": "Effacer",
       "dropHere": "Relâchez pour ajouter les images ici",
-      "empty": "Aucune image pour l'instant. Déposez des images ici, ou ajoutez des plans et une distribution dans les autres onglets.",
+      "empty": "Pas encore d'images. Déposez des images ici, ou ajoutez des plans et la distribution dans les étapes.",
       "fit": "Ajuster",
       "fitTitle": "Afficher chaque carte",
       "keysHint": "Faites glisser les cartes où vous voulez. Touches : les flèches vont à la carte suivante ; Space sélectionne ; les flèches déplacent les cartes sélectionnées (Shift pour un pas plus grand, Alt passe à la carte suivante à la place) ; Esc efface.",
       "kindCharacter": "Personnage",
       "kindPlace": "Lieu",
       "kindStyle": "Style",
-      "lockedShot": "Ce plan est verrouillé. Déverrouillez-le dans l’onglet Brouillons pour le retravailler.",
+      "lockedShot": "Ce plan est verrouillé. Déverrouillez-le à l'étape Plans pour le retravailler.",
       "noPrompt": "Pas encore de consigne d'image.",
-      "noSong": "Joignez une chanson dans l’onglet Plans pour voir ses sections en bas.",
+      "noSong": "Joignez une chanson à l'étape Plans pour voir ses sections en bas.",
       "openCast": "Modifier dans Distribution",
       "orderAll": "Ordonner tous les plans",
       "orderThese": "Ordonner ces {n}",
@@ -2416,8 +2417,8 @@
       "sectionName": "Section {label}, de {from} à {to}",
       "summary": "{title} : {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# section} other {# sections}}",
       "timeLyrics": "Caler les paroles",
-      "timedSections": "Calé sur les sections. Les lignes sont des sous-titres sur le clip de la chanson dans l’onglet Son ; Annuler les retire.",
-      "timedSpeech": "Calé à l’oreille. Les lignes sont des sous-titres sur le clip de la chanson dans l’onglet Son ; Annuler les retire.",
+      "timedSections": "Calé sur les sections. Les lignes sont des sous-titres sur le clip de la chanson dans la Timeline ; Annuler les retire.",
+      "timedSpeech": "Calé à l'oreille. Les lignes sont des sous-titres sur le clip de la chanson dans la Timeline ; Annuler les retire.",
       "timing": "Calage",
       "timingAuto": "Automatique",
       "timingSections": "D'après les sections",
@@ -2585,11 +2586,9 @@
       "aspect": "Format d'image",
       "create": "Créer",
       "fps": "Fréquence d'images",
-      "imageModel": "Modèle d'image",
       "name": "Nom",
       "resolution": "Résolution",
       "save": "Enregistrer",
-      "videoModel": "Modèle vidéo",
       "voice": "Voix",
       "models": "Modèles"
     },
@@ -2722,7 +2721,7 @@
       "upscaleSame": "Le film a déjà cette taille ou plus, rien n'est agrandi.",
       "more": "Plus",
       "whyBusy": "Un rendu est en cours. L'export démarre à sa fin ou si vous l'annulez.",
-      "whyEmpty": "Rien à exporter pour l’instant : aucun plan n’a de clip. Créez des clips dans l’onglet Brouillons.",
+      "whyEmpty": "Rien à exporter pour l'instant : aucun plan n'a de clip. Créez des clips à l'étape Clips.",
       "methodSharp": "Plus net (IA, nécessite le module complémentaire Agrandir)",
       "methodStandard": "Étirement standard",
       "method": "Méthode d'agrandissement",
@@ -2765,7 +2764,7 @@
       "sfx": "Effets",
       "voice": "Voix"
     },
-    "leftOut": "{n, plural, one {# plan n'a pas encore de clip et est exclu de l'aperçu et de l'exportation.} other {# plans n'ont pas encore de clip et sont exclus de l'aperçu et de l'exportation.}}",
+    "leftOut": "{n, plural, one {# plan n'a pas encore de clip. Le moniteur montre son image à sa place ; l'aperçu rendu et l'export le laissent de côté.} other {# plans n'ont pas encore de clip. Le moniteur montre leurs images à leur place ; l'aperçu rendu et l'export les laissent de côté.}}",
     "noLibraryYet": "La bibliothèque musique n'est pas encore disponible. Choisissez un fichier ou saisissez son chemin.",
     "preview": {
       "cancel": "Annuler",
@@ -2793,9 +2792,9 @@
       "zoomOut": "Zoom arrière",
       "loadingCut": "Chargement des prises pour lire le film…"
     },
-    "emptyShots": "Rien à mixer pour l’instant. Créez d’abord des plans dans l’onglet Brouillons.",
-    "openInStoryboard": "Ouvrir dans Brouillons",
-    "openStoryboard": "Ouvrir Brouillons",
+    "emptyShots": "Rien à mixer pour l'instant. Créez d'abord des clips à l'étape Clips.",
+    "openInStoryboard": "Ouvrir le plan",
+    "openStoryboard": "Ouvrir Clips",
     "source": {
       "label": "Ce que lit Lire",
       "cut": "Montage provisoire",
@@ -3009,7 +3008,7 @@
     "none": "Aucun projet",
     "search": "Rechercher des projets",
     "noMatch": "Aucun projet ne correspond.",
-    "open": "Ouvrir dans le storyboard",
+    "open": "Ouvrir le projet",
     "stills": "{count, plural, one {# image fixe} other {# images fixes}}",
     "clips": "{count, plural, one {# clip} other {# clips}}",
     "tracks": "{count, plural, one {# morceau} other {# morceaux}}",
@@ -3290,7 +3289,7 @@
     "video": "Une vidéo",
     "step": "étape {step} sur {total}",
     "elapsed": "{minutes} min {seconds} s écoulées",
-    "hint": "Lancé depuis un autre écran, comme un lot de Storyboard. Attendez sa fin avant d'en lancer un autre."
+    "hint": "Lancé depuis un autre écran, comme le lot d'un film. Attendez qu'il se termine avant d'en lancer un autre."
   },
   "videoUpscale": {
     "statusFailed": "Impossible de lire l'état de l'outil d'agrandissement : {error}",
@@ -3447,8 +3446,8 @@
       "attachSong": "Ajouter la chanson",
       "openCast": "Ouvrir Distribution",
       "cutPlan": "Découper la chanson en plans",
-      "planShots": "Planifier les plans",
-      "openStoryboard": "Ouvrir Brouillons",
+      "planShots": "Proposer des plans",
+      "openStoryboard": "Ouvrir Images",
       "watchBatch": "Suivre la progression",
       "resumeBatch": "Reprendre",
       "retryFailed": "Les réessayer",
@@ -3461,8 +3460,8 @@
       "assignVocals": "Donner à chaque plan sa voix",
       "makeLipsync": "Créer les clips avec synchro labiale",
       "openCoverage": "Voir quels plans chantent",
-      "openMixer": "Ouvrir Son",
-      "openCheck": "Vérifier avant l'export",
+      "openMixer": "Ouvrir Timeline",
+      "openCheck": "Ouvrir Export",
       "export": "Ouvrir Export",
       "noShots": "Il n’y a pas encore de plans à créer.",
       "makeScore": "Créer la musique du film"
@@ -3540,7 +3539,7 @@
       "loop": "Répéter pour remplir le film",
       "remove": "Retirer {name}"
     },
-    "moreSound": "Plus de réglages de son dans l’onglet Son",
+    "moreSound": "Plus de réglages du son dans la Timeline",
     "finish": {
       "wide": "Large 16:9",
       "tall": "Haut 9:16 (téléphone)",
@@ -3604,7 +3603,7 @@
     "byHand": "Ou démarrez à la main :",
     "blank": "Vide ou modèle",
     "musicVideo": "Clip musical",
-    "betaNote": "Bêta : le chef de projet est nouveau. Il peut se bloquer ; votre film est toujours enregistré et chaque onglet fonctionne à la main.",
+    "betaNote": "Bêta : le chef de projet est nouveau. Il peut se bloquer ; votre film est toujours enregistré et chaque étape se fait à la main.",
     "read": {
       "noLength": "aucune durée indiquée",
       "minutes": "environ {n} min",
@@ -3974,7 +3973,7 @@
       "unnamed": "Personnage sans nom",
       "unnamedPlace": "Lieu sans nom",
       "when": "Décidée avant l'écriture des plans, pour que les plans puissent l'utiliser.",
-      "inUseNote": "Utilisée : chaque plan avec {name} utilise cette image. Choisissez une image créée pour utiliser celle-ci à la place."
+      "inUseNote": "Dans le film : chaque plan avec {name} utilise cette image. Choisissez une image créée pour utiliser celle-ci à la place."
     },
     "style": {
       "cancel": "Arrêter",
@@ -4009,10 +4008,11 @@
       "write": "L'écrire à partir du brief",
       "writing": "Écriture…",
       "yours": "À vous",
-      "inUse": "Utilisée",
+      "inUse": "Dans le film",
       "openLarge": "Ouvrir {name} en grand",
       "dropHint": "Déposez ou collez une image ici pour l'ajouter comme la vôtre.",
-      "inUseNote": "Utilisée : chaque image de personnage et chaque image de plan l'utilise comme référence. Choisissez une image créée pour utiliser celle-ci à la place."
+      "inUseNote": "Dans le film : chaque image de personnage et chaque image de plan l'utilise comme référence. Choisissez une image créée pour utiliser celle-ci à la place.",
+      "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un sous Rédacteur dans Vue d'ensemble, ou dans Chat, et le rédacteur pourra écrire."
     },
     "shots": {
       "shotN": "Plan {n}",
@@ -4061,7 +4061,9 @@
         "long": "{n} s de trop.",
         "spread": "Répartir {n} s sur les plans",
         "takeOff": "Retirer {n} s aux plans",
-        "segment": "Plan {n} : {seconds} s"
+        "segment": "Plan {n} : {seconds} s",
+        "stuckShort": "Chaque plan est à sa durée maximale ({cap} s). Ajoutez un plan ou prolongez-en un pour allonger le film.",
+        "clipsChange": "{n, plural, one {Répartir change la durée de # plan qui a un clip : refaites son clip ensuite.} other {Répartir change la durée de # plans qui ont un clip : refaites leurs clips ensuite.}}"
       },
       "needBrief": "Écrivez d’abord quelques mots sur le film dans Aperçu.",
       "writingShots": "Écriture des plans…",
@@ -4078,7 +4080,9 @@
       "addByHand": "Ajouter un plan à la main",
       "toOverview": "Aller à Aperçu",
       "noCastYet": "Pas encore de distribution. Les plans écrits maintenant ne pourront pas utiliser d’images de personnages.",
-      "redo": "Réécrire tous les plans"
+      "redo": "Réécrire tous les plans",
+      "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un en haut de cette étape et le scénariste pourra écrire.",
+      "noWriterInstalled": "Aucun modèle de chat n'est installé. Obtenez-en un dans Chat > Modèles et le scénariste pourra écrire."
     },
     "timeline": {
       "automatic": "Automatique",
@@ -4116,8 +4120,8 @@
         "makeMore": "{n, plural, one {Faire # prise de plus} other {Faire # prises de plus}}",
         "makingTakes": "{n, plural, one {Création de # prise…} other {Création de # prises…}}",
         "model": "Modèle",
-        "needs": "Aucun modèle de musique ne peut tourner ici ({reason}). Obtenez {model} dans Musique > Modèles.",
-        "noModel": "Aucun modèle de musique ne peut tourner ici ({reason}). Installez-en un dans Musique > Modèles.",
+        "needs": "Aucun modèle de musique n'est encore installé. Obtenez {model} dans Musique > Modèles.",
+        "noModel": "Aucun modèle de musique ne peut tourner ici. {reason}",
         "none": "Pas de musique",
         "noneLine": "Pas de musique dans ce film.",
         "pause": "Mettre {take} en pause",
@@ -4265,7 +4269,8 @@
         "musicIn": "La musique est en place.",
         "songIn": "La chanson est en place.",
         "noMusic": "Pas de musique, comme choisi.",
-        "noMusicYet": "Pas encore de musique."
+        "noMusicYet": "Pas encore de musique.",
+        "lengthPart": "Le film dure {length} sur les {planned} prévus ; {target} était demandé. {n, plural, one {# plan n'a pas encore de clip et est laissé de côté.} other {# plans n'ont pas encore de clip et sont laissés de côté.}}"
       },
       "level": {
         "stop": "Bloque l’export :",
@@ -4289,9 +4294,10 @@
         "noWords": "Décrivez d’abord ce qu’on voit dans ce plan.",
         "label": "Plan {n} : {title}",
         "seconds": "{n} s",
-        "edit": "Modifier le plan",
+        "edit": "Plus de réglages",
         "takes": "Les {n} prises",
-        "retry": "Réessayer"
+        "retry": "Réessayer",
+        "words": "Modifier les mots"
       },
       "goShots": "Aller à Plans",
       "tile": {

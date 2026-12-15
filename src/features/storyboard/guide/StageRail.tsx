@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { StoryboardStageId, StoryboardStageShort } from "../../../types";
+import type { StoryboardStage, StoryboardStageId, StoryboardStageShort } from "../../../types";
 import type { ProjectTabId } from "../projectRoute";
 import { nextTabIndex } from "../projectShellLogic";
 import { navItemId, VIEW_TABS, type NavItem } from "./navLogic";
@@ -95,6 +95,13 @@ export function useStageNames() {
   return { names, looks, shortLine };
 }
 
+/** The short line a step shows (m18): Export says To do, not "N to fix", until the clips are made; the step's own
+ * line names the cast's count, so the name carries no count of its own. */
+function railShort(stage: StoryboardStage): StoryboardStageShort | undefined {
+  if (stage.id === "export" && stage.short?.code === "stops" && stage.status === "not-started") return { code: "todo" };
+  return stage.short;
+}
+
 function CheckMark() {
   return (
     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -176,10 +183,9 @@ export function StageRail({ items, selected, onSelect, castCount = 0, staleCount
                   </span>
                   <span className="stage-rail__name">
                     {names[stage.id]}
-                    {stage.id === "cast" && castCount > 0 ? <> <span className="project-shell__count">{castCount}</span></> : null}
                     {stage.id === "clips" ? staleBadge : null}
                   </span>
-                  <span className="stage-rail__look">{shortLine(stage.short, look)}</span>
+                  <span className="stage-rail__look">{shortLine(railShort(stage), look)}</span>
                 </button>
               );
             }

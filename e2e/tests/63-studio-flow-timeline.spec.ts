@@ -48,7 +48,11 @@ test("music: the model it needs, the takes, and Use this", async ({ page, reques
   // A fresh run has no music model that can run: the card says so and names what to get, never a blank card.
   await openProject(page, film.name, "Timeline");
   const card = page.locator("#flow-music-card");
-  if (!info.model) await expect(card.getByText(/No music model can run here/)).toBeVisible();
+  if (!info.model) {
+    // One sentence and a way to get a model (review m12).
+    await expect(card.getByText(/^No music model (is installed yet\. Get .+ under Music > Models\.|can run here\. .+)$/)).toBeVisible();
+    await expect(card.getByRole("button", { name: "Open Music Models" })).toBeVisible();
+  }
 
   const take = (id: string, onLane: boolean, createdAt: number) => ({
     id, title: "Timeline Music Film score", caption: "Low strings under fog", seconds: 15, jobSeconds: 21, model: "m1",

@@ -168,8 +168,15 @@ describe("MusicCard", () => {
 
   it("names the model the film needs when none can run", () => {
     const html = music({ info: info({ model: null, needed: { id: "m2", name: "Big Score", installed: false }, reason: "Not downloaded.", estimate: null }) });
-    expect(html).toContain("No music model can run here (Not downloaded.). Get Big Score under Music &gt; Models.");
+    // One sentence, the reason not nested in it (review m12).
+    expect(html).toContain("No music model is installed yet. Get Big Score under Music &gt; Models.");
+    expect(html).not.toContain("Not downloaded.");
     expect(html).not.toContain("about");
+  });
+
+  it("with no model the film needs, gives the reason as its own sentence", () => {
+    const html = music({ info: info({ model: null, needed: null, reason: "The music pack is not installed.", estimate: null }) });
+    expect(html).toContain("No music model can run here. The music pack is not installed.");
   });
 
   it("says the film has no music when it is set to none", () => {

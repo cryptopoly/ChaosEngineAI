@@ -31,7 +31,8 @@ export function TimelineStep({ story, project, timeline, deps, render, guide, on
         emptyText: t("flow.timeline.empty", { defaultValue: "Nothing to put together yet. Make the clips first." }),
         emptyButtonLabel: t("flow.timeline.openClips", { defaultValue: "Open Clips" }),
         openShotsLabel: t("flow.timeline.openShots", { defaultValue: "Open the shots" }),
-        below: (ctx) => <TimelineCards story={story} project={project} ctx={ctx} />,
+        below: (ctx) => <TimelineCards story={story} project={project} ctx={ctx}
+          onOpenMusicModels={deps.onOpenAppTab ? () => deps.onOpenAppTab?.("music-models") : undefined} />,
       }}
     />
   );

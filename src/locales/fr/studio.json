@@ -2392,6 +2392,7 @@
       "zoomIn": "Zoom avant",
       "zoomOut": "Zoom arrière",
       "variations": "Variations",
+      "variationsHint": "Variations affiche les prises de ce plan.",
       "morePictures": "Plus d’images…",
       "moreClips": "Plus de clips…"
     },

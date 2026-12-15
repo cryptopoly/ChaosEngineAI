@@ -2392,6 +2392,7 @@
       "zoomIn": "放大",
       "zoomOut": "缩小",
       "variations": "变体",
+      "variationsHint": "“变体”会显示这个镜头的所有版本。",
       "morePictures": "更多图片…",
       "moreClips": "更多片段…"
     },

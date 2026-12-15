@@ -107,6 +107,8 @@ test.describe("shot variations", () => {
     const toolbar = page.getByRole("toolbar", { name: "Board tools" });
     await first.click();
     await expect(toolbar.getByRole("button", { name: "Variations", exact: true })).toBeVisible();
+    // The side column with the shot's takes is beside the board here: no line points to them.
+    await expect(toolbar.getByText("Variations shows this shot's takes.")).toBeHidden();
     await expect(toolbar.getByRole("button", { name: "More pictures…" })).toHaveCount(0);
     await page.locator(`[data-card-id="${film.shots[1].id}"]`).click({ modifiers: ["Shift"] });
     await expect(page.locator(".board-card[aria-pressed='true']")).toHaveCount(2);
@@ -271,6 +273,26 @@ test.describe("shot variations", () => {
       expect(pic!.y + pic!.height).toBeLessThanOrEqual(title!.y);
       expect(pic!.x).toBeGreaterThanOrEqual(0);
       expect(pic!.x + pic!.width).toBeLessThanOrEqual(375);
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+    });
+
+    test("7. Board: selecting a shot says Variations shows its takes, and Variations opens them as a sheet", async ({ page, request }) => {
+      const film = await sampleFilm(request, "Variations phone board");
+      await addVariations(request, film, 0, 2, true);
+      await openProject(page, film.name, "Board");
+      await page.locator(`[data-card-id="${film.shots[0].id}"]`).click();
+      const toolbar = page.getByRole("toolbar", { name: "Board tools" });
+      await expect(toolbar.getByText("Variations shows this shot's takes.")).toBeInViewport();
+      const button = toolbar.getByRole("button", { name: "Variations", exact: true });
+      await expect(button).toBeInViewport();
+      await button.click();
+      const dialog = panel(page, 1);
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole("button", { name: "Use this" }).first()).toBeInViewport();
+      const box = await dialog.boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+      expect(Math.round(box!.y + box!.height)).toBeGreaterThanOrEqual(812 - 2);
       expect(await sideways(page)).toBeLessThanOrEqual(0);
     });
 

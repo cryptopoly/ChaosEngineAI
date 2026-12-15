@@ -2392,6 +2392,7 @@
       "zoomIn": "放大",
       "zoomOut": "縮小",
       "variations": "變體",
+      "variationsHint": "「變體」會顯示這個鏡頭的所有版本。",
       "morePictures": "更多圖片…",
       "moreClips": "更多片段…"
     },

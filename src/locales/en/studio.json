@@ -2392,6 +2392,7 @@
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "variations": "Variations",
+      "variationsHint": "Variations shows this shot's takes.",
       "morePictures": "More pictures…",
       "moreClips": "More clips…"
     },

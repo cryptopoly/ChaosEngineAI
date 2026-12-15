@@ -1,8 +1,9 @@
 /**
  * The freestyle board's toolbar (S-M2): zoom out, the zoom level, zoom in, Fit; "Select several" for touch (each tap
  * adds or removes a card); Add pictures from files; how many cards are selected with Clear; shot variations (one shot
- * selected: Variations opens its panel; several: More pictures… and More clips… for them, off while the lead holds the
- * project); and "Order these", which writes the film's shot order from where the cards sit (left to right, then top
+ * selected: Variations opens its panel, a sheet on a narrow screen, where a line says so since the side column with the
+ * takes is below the board; several: More pictures… and More clips… for them, off while the lead holds the project);
+ * and "Order these", which writes the film's shot order from where the cards sit (left to right, then top
  * to bottom) with one `reorder` op.
  */
 import { useRef } from "react";
@@ -88,6 +89,12 @@ export function BoardToolbar(props: BoardToolbarProps) {
             <span className="muted-text" role="status">
               {t("board.freestyle.selected", { defaultValue: "{n, plural, one {# card selected} other {# cards selected}}", n: selectedCount })}
             </span>
+            {/* On a narrow screen the side column with the shot's takes is below the board: say the way to them. */}
+            {props.onVariations ? (
+              <span className="muted-text board-toolbar__takes-hint">
+                {t("board.freestyle.variationsHint", { defaultValue: "Variations shows this shot's takes." })}
+              </span>
+            ) : null}
             {props.onOpenLarge ? (
               <button type="button" className="secondary-button plan-quiet-button" onClick={props.onOpenLarge}>
                 {t("viewer.open", { defaultValue: "Open large" })}

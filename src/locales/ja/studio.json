@@ -2392,6 +2392,7 @@
       "zoomIn": "拡大",
       "zoomOut": "縮小",
       "variations": "バリエーション",
+      "variationsHint": "「バリエーション」でこのショットのテイクを表示します。",
       "morePictures": "画像をさらに作る…",
       "moreClips": "クリップをさらに作る…"
     },

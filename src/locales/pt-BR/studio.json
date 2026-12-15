@@ -2392,6 +2392,7 @@
       "zoomIn": "Aproximar",
       "zoomOut": "Afastar",
       "variations": "Variações",
+      "variationsHint": "Variações mostra os takes deste plano.",
       "morePictures": "Mais imagens…",
       "moreClips": "Mais clipes…"
     },

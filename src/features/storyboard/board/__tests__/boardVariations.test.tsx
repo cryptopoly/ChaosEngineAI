@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { StoryboardProject, StoryboardShot } from "../../../../types";
@@ -103,6 +104,16 @@ describe("Board: shot variations", () => {
       expect(several).toMatch(/<button type="button" class="secondary-button">More pictures…<\/button>/);
       expect(several).toMatch(/<button type="button" class="secondary-button">More clips…<\/button>/);
       expect(renderToStaticMarkup(<BoardToolbar {...base} />)).not.toContain("Variations");
+    });
+
+    it("says where the selected shot's takes are while the side column sits below the board (a narrow screen)", () => {
+      const one = renderToStaticMarkup(<BoardToolbar {...base} selectedCount={1} selectedShots={1} onVariations={noop} />);
+      expect(one).toContain('<span class="muted-text board-toolbar__takes-hint">Variations shows this shot&#x27;s takes.</span>');
+      expect(renderToStaticMarkup(<BoardToolbar {...base} selectedCount={2} selectedShots={2} onMorePictures={noop} />)).not.toContain("board-toolbar__takes-hint");
+      // Shown only where the side column is not beside the board.
+      const boardCss = readFileSync(new URL("../board.css", import.meta.url), "utf8");
+      expect(boardCss).toMatch(/\.board-toolbar__takes-hint \{\s*display: none;/);
+      expect(boardCss).toMatch(/@media \(max-width: 1099px\) \{\s*\.board-toolbar__takes-hint \{\s*display: inline;/);
     });
 
     it("turns More pictures… and More clips… off with the reason while the lead holds the project; Variations stays", () => {

@@ -261,6 +261,15 @@
   gap: 8px;
 }
 
+/* Where the side column (the selected shot's takes) sits below the board, the toolbar says Variations shows them. */
+.board-toolbar__takes-hint {
+  display: none;
+}
+@media (max-width: 1099px) {
+  .board-toolbar__takes-hint {
+    display: inline;
+  }
+}
 @media (max-width: 640px) {
   .board-viewport {
     height: 60vh;

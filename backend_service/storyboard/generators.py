@@ -21,6 +21,10 @@ from backend_service.storyboard.models import Project, Shot
 
 
 MAX_REFERENCE_PATHS = 4  # what the image request takes
+# With reference pictures, a still copied a cast picture's standing pose and the style picture's border (run of
+# 2026-12-15): the pictures are for who and what look, the words for the pose and the frame.
+REFERENCE_NOTE = ("The reference pictures show only how the people and the look appear: pose them as written here, "
+                  "not as in their pictures, and draw no border.")
 
 
 def reference_paths(project: Project, shot: Shot, folder: Path, limit: int = MAX_REFERENCE_PATHS) -> list[str]:
@@ -52,6 +56,8 @@ def still_references(project: Project, shot: Shot, folder: Path, variant: dict[s
     paths, prompt, cast_mode, cast_note = cast.apply_to_still(project, shot, reference_paths(project, shot, folder, slots),
                                                               slots, prompt)
     paths, prompt, style_mode = apply_to_still(project, shot, folder, variant, paths, prompt)
+    if paths and REFERENCE_NOTE not in prompt:
+        prompt = f"{prompt.rstrip()} {REFERENCE_NOTE}".strip()
     return paths, prompt, cast_mode, cast_note, style_mode
 
 

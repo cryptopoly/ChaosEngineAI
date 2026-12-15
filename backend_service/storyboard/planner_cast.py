@@ -30,7 +30,7 @@ SYSTEM = (
     "You help plan a short film in a local video app. Pictures are made by an image model from the words you "
     "write, so write what can be seen, in plain concrete words.\n"
     "- A style is the look of the whole film: materials, light, colours, lens and film stock, era. Not the story, "
-    "not the characters, no camera moves.\n"
+    "not the characters, no camera moves, no borders or frames.\n"
     "- A character's look is everything a picture needs to draw the same person every time: their apparent age and "
     "gender in plain words (for example \"a woman in her seventies\", \"a boy of ten\"), face shape, skin, eye "
     "colour, hair (colour, length, style), build, clothes with their colours and materials, and one detail that "

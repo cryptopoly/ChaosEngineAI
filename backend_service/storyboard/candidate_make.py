@@ -1,8 +1,9 @@
 """How one candidate picture of a style, character or place is made (WP2): the prompt, the size, the model and the
 reference pictures, and the real maker that calls the shared image route inside a heavy-queue slot.
 
-A style candidate is a frame of the film in that look, at the film's shape. A character is a full-length neutral
-reference (3:4: standing, plain background) and a place an empty view (the film's shape); both are made with the picked style picture as a reference picture when the
+A style candidate is a still of the film in that look, at the film's shape, full bleed (a border drawn into it was
+copied into every picture made from it). A character is a full-length neutral reference (a tall 9:16 portrait, so the
+whole standing figure fits: 3:4 cut it at the thighs) and a place an empty view (the film's shape); both are made with the picked style picture as a reference picture when the
 picture model draws from reference pictures (``media_input.look_picture_limit``), and with the style's words always.
 The model is the film's picture model: the project's own, else the Automatic pick for a film with a cast (a model
 that keeps a look from pictures), since every candidate picked becomes a reference picture for the shots.
@@ -18,20 +19,23 @@ from backend_service.storyboard import media
 from backend_service.storyboard.models import Project, Reference
 
 LONG_SIDE = 1024  # candidates are reference pictures: big enough to read a face, quick to make
+CHARACTER_SIZE = (640, 1152)  # 9:16 on the 64 grid, about the area of the 768 x 1024 it replaced
 MAX_SEED = 2_147_483_647  # what the image request takes
 PROMPT_MAX = 4000
 
 # (prompt, reference paths, seed, width, height) -> (made file, info with "model", "seed")
 Maker = Callable[[str, list[str], int, int, int], tuple[str, dict[str, Any]]]
 
-STYLE_TAIL = "One frame of the film in this look. No text, no logos, no borders."
+STYLE_TAIL = ("One still from the film in this look, filling the whole picture to its edges. No border, no frame, "
+              "no rounded corners, no film edges, no text, no logos.")
 # A neutral reference: the whole figure, standing still, on a plain background, so the shots take the face, build and
-# clothes from it and their own pose from their words.
-CHARACTER_TAIL = ("A full-length reference picture of this one figure alone, head to feet, standing upright in a "
-                  "neutral pose with arms relaxed at the sides, facing the camera, on a plain light grey background, "
-                  "even light. No text, no logos.")
+# clothes from it and their own pose from their words. The framing goes first: the end of a long prompt weighs least.
+CHARACTER_HEAD = "Full-length picture of one person, the whole body from head to feet in the frame, shoes visible"
+CHARACTER_TAIL = ("Standing upright in a neutral pose, arms relaxed at the sides, facing the camera, space above the "
+                  "head and below the feet, on a plain light grey background, even light. No border, no text, no logos.")
 PLACE_TAIL = "An establishing view of this place, empty of people. No text, no logos."
-FOLLOW_PICTURE = "Made in the look of the reference picture: the same materials, light, colours and film grain."
+FOLLOW_PICTURE = ("Made in the look of the reference picture: the same materials, light, colours and film grain, "
+                  "but not its framing or border.")
 
 
 def seeds(count: int, taken: set[int] | None = None) -> list[int]:
@@ -47,9 +51,10 @@ def seeds(count: int, taken: set[int] | None = None) -> list[int]:
 
 
 def size(project: Project, kind: str) -> tuple[int, int]:
-    """A 3:4 portrait for a character; the film's shape otherwise, the long side ``LONG_SIDE``, multiples of 64."""
+    """A tall 9:16 portrait for a character (``CHARACTER_SIZE``); the film's shape otherwise, the long side
+    ``LONG_SIDE``, multiples of 64."""
     if kind == "character":
-        return 768, LONG_SIDE
+        return CHARACTER_SIZE
     w, h = max(1, project.defaults.width), max(1, project.defaults.height)
     scale = LONG_SIDE / max(w, h)
     return max(256, round(w * scale / 64) * 64), max(256, round(h * scale / 64) * 64)
@@ -64,7 +69,7 @@ def prompt_for(project: Project, ref: Reference, kind: str, words: str, with_pic
         return f"{words}. {STYLE_TAIL}"[:PROMPT_MAX]
     name = ref.name.strip()
     head = f"{name}: {words}" if name and not words.lower().startswith(name.lower()) else words
-    parts = [f"{head}.", CHARACTER_TAIL if kind == "character" else PLACE_TAIL]
+    parts = [f"{CHARACTER_HEAD}. {head}.", CHARACTER_TAIL] if kind == "character" else [f"{head}.", PLACE_TAIL]
     if with_picture:
         parts.append(FOLLOW_PICTURE)
     style = style_words(project, styles_in_use(project))
@@ -146,9 +151,20 @@ def real_maker(request: Any, project: Project, job_id: str, label: str, variant:
             name = variant.get("name") or variant.get("id")
             raise RuntimeError(f"{name} could not run here, so no picture was made.")
         return str(art["imagePath"]), {"model": art.get("modelName") or variant.get("name"),
-                                       "seed": art.get("seed", seed), "held": held}
+                                       "seed": art.get("seed", seed), "held": held, "seconds": work_seconds(art)}
 
     return make
+
+
+def work_seconds(artifact: dict[str, Any]) -> float | None:
+    """The time the picture itself took, without loading the model (``timings``: total less load): a first picture's
+    clock also ran through the model load and the chat model stepping aside, which priced the next ones 2x over."""
+    timings = artifact.get("timings") or {}
+    total, load = timings.get("totalSeconds"), timings.get("loadSeconds") or 0.0
+    if not isinstance(total, (int, float)) or not isinstance(load, (int, float)) or total <= 0:
+        return None
+    work = float(total) - float(load)
+    return round(work, 2) if work > 0 else None
 
 
 def _clock() -> float:

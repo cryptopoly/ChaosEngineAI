@@ -322,7 +322,7 @@ def _run(run: _Run) -> None:
                 return
             began = time.monotonic()
             path, info = run.maker(run.prompt, list(job.references), seed, job.width or 1024, job.height or 1024)
-            took = time.monotonic() - float(info.get("held") or began)
+            took = info.get("seconds") or time.monotonic() - float(info.get("held") or began)  # without a model load
             used = info.get("seed")
             job.made.append(_store_picture(run, path, int(used) if isinstance(used, int) else seed,
                                            info.get("model") or job.modelName, took))

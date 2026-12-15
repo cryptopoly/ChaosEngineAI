@@ -320,11 +320,12 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
               // On Overview the step line (Step n of 8, Back and Next) always shows, and the lead's sentence has its
               // own card under it. Elsewhere one voice for the next step: the lead's while it is at work (also before
               // its first run, while it writes or offers the shot list), else the stage's own sentence.
+              // Both in one box on the panel's row of the header grid, so the card sits under the step line.
               tab === "overview" && leadLine && stepLine ? (
-                <>
+                <div className="project-shell__overview-lines">
                   {stepLine}
                   <div className="project-shell__lead-card">{leadLine}</div>
-                </>
+                </div>
               ) : leadLine ?? stepLine
             }
           />

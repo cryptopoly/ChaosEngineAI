@@ -150,6 +150,16 @@ test("a new film starts at Style: the step line stays on Overview beside the lea
   await expect(rail.getByRole("button", { name: "Next: Style" })).toBeVisible();
   // The lead's sentence (waiting for the setup to be checked) has its own card under the step line.
   await expect(rail.locator(".project-shell__lead-card").getByTestId("lead-status")).toBeVisible();
+  // The card sits under the step line, never on top of it, at a wide and a narrow window.
+  for (const width of [1400, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    const step = await rail.locator(".stage-rail__panel").first().boundingBox();
+    const card = await rail.locator(".project-shell__lead-card").boundingBox();
+    expect(step && card, `both boxes at ${width} px`).toBeTruthy();
+    const overlap = Math.min(step!.y + step!.height, card!.y + card!.height) - Math.max(step!.y, card!.y);
+    expect(overlap, `step line and lead card overlap at ${width} px`).toBeLessThanOrEqual(0);
+    expect(card!.y).toBeGreaterThanOrEqual(step!.y + step!.height);
+  }
   await page.locator(".lead-panel").getByRole("button", { name: "Work by hand instead" }).click();
   await expect(tabs.getByRole("tab", { name: /^Style\b/ })).toHaveAttribute("aria-selected", "true");
 });

@@ -95,10 +95,10 @@ test("Video gallery: project filter, badge, header counts and Open the project",
 
   await pickProject(page, new RegExp(PROJECT));
   await header.getByRole("button", { name: "Open the project" }).click();
-  // The workspace header names the project (D0176); the Storyboard tab is open, its stage marked on the row (D0178).
+  // The workspace header names the project (D0176); the Pictures step (the old Storyboard tab) is open and marked on the bar.
   await expect(page.locator(".workspace-header").getByRole("heading", { name: PROJECT })).toBeVisible();
-  await expect(page.locator("#project-panel-storyboard")).toBeVisible();
-  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Drafts|Final|Storyboard)\b/);
+  await expect(page.locator("#project-panel-pictures")).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^Pictures\b/);
 });
 
 function track(i: number, kind: "track" | "sound", tagged: boolean) {
@@ -145,10 +145,10 @@ test("Music library: project filter, badge, counts and Open the project", async 
 
   await pickProject(page, new RegExp(PROJECT));
   await header.getByRole("button", { name: "Open the project" }).click();
-  // The workspace header names the project (D0176); the Storyboard tab is open, its stage marked on the row (D0178).
+  // The workspace header names the project (D0176); the Pictures step (the old Storyboard tab) is open and marked on the bar.
   await expect(page.locator(".workspace-header").getByRole("heading", { name: PROJECT })).toBeVisible();
-  await expect(page.locator("#project-panel-storyboard")).toBeVisible();
-  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Drafts|Final|Storyboard)\b/);
+  await expect(page.locator("#project-panel-pictures")).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^Pictures\b/);
 });
 
 test("Music and Audio library: All / Music / Sound effects filter, counts and selection", async ({ page }) => {
@@ -216,10 +216,10 @@ test("Voice library: project filter, badge, counts and Open the project", async 
 
   await pickProject(page, new RegExp(PROJECT));
   await header.getByRole("button", { name: "Open the project" }).click();
-  // The workspace header names the project (D0176); the Storyboard tab is open, its stage marked on the row (D0178).
+  // The workspace header names the project (D0176); the Pictures step (the old Storyboard tab) is open and marked on the bar.
   await expect(page.locator(".workspace-header").getByRole("heading", { name: PROJECT })).toBeVisible();
-  await expect(page.locator("#project-panel-storyboard")).toBeVisible();
-  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Drafts|Final|Storyboard)\b/);
+  await expect(page.locator("#project-panel-pictures")).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true })).toHaveAccessibleName(/^Pictures\b/);
 });
 
 test("Voice library: Open Studio goes to Voice Studio", async ({ page }) => {

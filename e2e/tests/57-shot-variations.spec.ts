@@ -14,8 +14,9 @@ import { STILL_SECONDS, addVariations, loadFilm, mockVariationRuns, sampleFilm }
 //   4. The large viewer's footer starts More pictures (Overview's contact sheet).
 //   5. Board: the stack mark with the count; select the shot; pick from the side column. The Board's and the
 //      Overview's pictures shown large have the take footer, as the Drafts card's and the Shots page's do.
-//   6. Shots page: every row shows its picture; Variations for every shot… shows the total time.
-//   7. 375 px wide: the Shots rows put the picture above; the panel is a sheet; nothing is cut off.
+//   6. Pictures: a row's picture opens large with the shot's takes; the Board's More pictures… for many shots shows
+//      the total time (the step flow moved both off the Shots page, which is the words now).
+//   7. 375 px wide: the Shots rows keep their words in view; the panel is a sheet; nothing is cut off.
 //   8. A run started while another runs waits its turn: the panel shows its steps; the run bar cancels it.
 // The Variations panel's own names (its dialog "Shot 1 · Variations", "More clips", the 1 / 2 / 4 radios, Start,
 // "Use this", "Discard the others", "New", "In the film") are the plan's words (section 2.4 and 2.5).
@@ -173,39 +174,42 @@ test.describe("shot variations", () => {
     await expect(open).toBeFocused();
   });
 
-  test("6. Shots page: every row shows its picture, which opens large, with the take count", async ({ page, request }) => {
+  test("6. Pictures: a row's picture opens large and steps through the shot's takes; All 3 takes opens its Variations", async ({ page, request }) => {
+    // The step flow moved pictures and takes from the Shots page (now words only) to the Pictures step.
     const film = await sampleFilm(request, "Variations shots");
     await addVariations(request, film, 0, 2, false);
-    await openProject(page, film.name, "Shots");
-    const rows = page.locator("li.plan-shot");
+    await openProject(page, film.name, "Pictures");
+    const rows = page.locator("[data-shot-row]");
     await expect(rows).toHaveCount(4);
-    for (let n = 1; n <= 4; n++) await expect(rows.nth(n - 1).getByRole("button", { name: `Open shot ${n} large` })).toBeVisible();
-    await expect(rows.nth(0).locator(".plan-shot__takes")).toContainText("3 takes");
-    await expect(rows.nth(1).locator(".plan-shot__takes")).toContainText("1 take");
-    // The picture is the take in use (the first, kept by the variations); the viewer steps through the shot's takes
-    // and names them as the Variations panel does.
-    await rows.nth(0).getByRole("button", { name: "Open shot 1 large" }).click();
-    await expect(viewer(page)).toContainText("Shot 1 · Picture 1, clip 1");
-    await expect(viewer(page)).toContainText("1 of 3");
+    await expect(rows.nth(0).getByRole("button", { name: "All 3 takes" })).toBeVisible();
+    await expect(rows.nth(1).getByRole("button", { name: /^All \d+ takes$/ })).toHaveCount(0);
+    // The three takes share one picture, so the row shows Picture 1 once; large, it opens on a take of that picture
+    // with no clip (Pictures shows pictures), and the viewer steps through the shot's three takes.
+    const open = rows.nth(0).getByRole("button", { name: "Open Picture 1 large" });
+    await open.click();
+    await expect(viewer(page)).toHaveAttribute("aria-label", "Shot 1 · Picture 1");
+    await expect(viewer(page)).toContainText(/\d of 3/);
     await page.keyboard.press("Escape");
     await expect(viewer(page)).toHaveCount(0);
-    await expect(rows.nth(0).getByRole("button", { name: "Open shot 1 large" })).toBeFocused();
-    await expect(page.getByRole("button", { name: "Variations for every shot…" })).toBeEnabled();
+    await expect(open).toBeFocused();
+    await rows.nth(0).getByRole("button", { name: "All 3 takes" }).click();
+    await expect(panel(page, 1)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel(page, 1)).toHaveCount(0);
   });
 
-  test("6. Shots page: a row's Variations opens its panel; Variations for every shot… shows the total time", async ({ page, request }) => {
+  test("6. Board: More pictures… for the selected shots shows the total time and starts one run", async ({ page, request }) => {
+    // "Variations for every shot…" left with the old Plan page; the Board's selection asks for many shots at once.
     const film = await sampleFilm(request, "Variations every shot");
     const runs = await mockVariationRuns(page, film);
-    await openProject(page, film.name, "Shots");
-    await page.locator("li.plan-shot").nth(1).getByRole("button", { name: /^Variations/ }).click();
-    await expect(panel(page, 2)).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(panel(page, 2)).toHaveCount(0);
-
-    await page.getByRole("button", { name: "Variations for every shot…" }).click();
-    const dialog = page.getByRole("dialog", { name: /Variations for every shot/ });
+    await openProject(page, film.name, "Board");
+    for (const [i, shot] of film.shots.entries()) {
+      await page.locator(`[data-card-id="${shot.id}"]`).click(i === 0 ? undefined : { modifiers: ["Shift"] });
+    }
+    await expect(page.locator(".board-card[aria-pressed='true']")).toHaveCount(4);
+    await page.getByRole("toolbar", { name: "Board tools" }).getByRole("button", { name: "More pictures…" }).click();
+    const dialog = page.getByRole("dialog", { name: "Variations for 4 shots" });
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("radio", { name: /Pictures/ }).click();
     await dialog.getByRole("radio", { name: "4" }).click();
     // Four shots, four pictures each, at the stand-in's time per picture.
     await expect(dialog.getByText(new RegExp(`About ${Math.round((4 * 4 * STILL_SECONDS) / 60)} min`))).toBeVisible();
@@ -244,19 +248,19 @@ test.describe("shot variations", () => {
   test.describe("at 375 px wide", () => {
     test.use({ viewport: { width: 375, height: 812 } });
 
-    test("7. Shots rows put the picture above the text; nothing scrolls sideways", async ({ page, request }) => {
+    test("7. Shots rows keep their words in view; a phone leaves the picture out; nothing scrolls sideways", async ({ page, request }) => {
+      // The Shots step is the words; its small picture is dropped on a phone (review m20), the pictures are on Pictures.
       const film = await sampleFilm(request, "Variations phone");
       await addVariations(request, film, 0, 1, false);
       await openProject(page, film.name, "Shots");
-      const row = page.locator("li.plan-shot").first();
-      const picture = row.getByRole("button", { name: "Open shot 1 large" });
-      await picture.scrollIntoViewIfNeeded();
-      const pic = await picture.boundingBox();
-      const title = await row.getByRole("textbox", { name: "Title of shot 1" }).boundingBox();
-      expect(pic && title).toBeTruthy();
-      expect(pic!.y + pic!.height).toBeLessThanOrEqual(title!.y);
-      expect(pic!.x).toBeGreaterThanOrEqual(0);
-      expect(pic!.x + pic!.width).toBeLessThanOrEqual(375);
+      const row = page.locator("li.flow-shot").first();
+      const title = row.getByRole("textbox", { name: "Title of shot 1" });
+      await title.scrollIntoViewIfNeeded();
+      const box = await title.boundingBox();
+      expect(box).toBeTruthy();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+      await expect(row.locator(".flow-shot__thumb")).toBeHidden();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
     });
 

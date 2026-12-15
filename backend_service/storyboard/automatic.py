@@ -13,7 +13,8 @@ from typing import Any
 
 
 def has_cast(project: Any) -> bool:
-    return bool(project.references.characters)
+    """A film has a cast once a character has a name, a few words or a picture; an empty card does not count."""
+    return any(not r.is_empty() for r in project.references.characters)
 
 
 def film_model_id(request: Any, project: Any, kind: str) -> str | None:

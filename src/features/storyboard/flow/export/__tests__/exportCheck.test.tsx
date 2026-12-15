@@ -5,7 +5,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import type { StoryboardGuide, StoryboardProject, StoryboardReadiness, StoryboardReadinessItem, StoryboardTimeline } from "../../../../../types";
 import { ExportCheck } from "../ExportCheck";
-import { checkList, flowLines } from "../exportCheckLogic";
+import { checkList, flowLines, worthALook } from "../exportCheckLogic";
 
 const shot = (id: string, over: Record<string, unknown> = {}) => ({ id, nativeSoundDb: 0, ...over });
 const project = {
@@ -42,6 +42,34 @@ function item(code: StoryboardReadinessItem["code"], action: StoryboardReadiness
 }
 const ids = (lines: ReturnType<typeof checkList>) =>
   lines.map((line) => `${line.level}:${line.source === "guide" ? line.code : line.source === "flow" ? line.line.id : line.local.id}`);
+
+describe("Export's count and its style line (review m9, m10)", () => {
+  it("counts the lines worth a look, the step line's number", () => {
+    const g = guide({ stages: [stage("style", "todo"), stage("timeline", "no-music-yet")] });
+    // The unpicked style, Owl with no picture and the missing music: three, though the backend's readiness has none.
+    expect(worthALook(project, timeline, g)).toBe(3);
+    expect(worthALook({ ...project, references: { characters: [], places: [], styles: [] } } as unknown as StoryboardProject, timeline, guide())).toBe(0);
+  });
+
+  it("claims the picked style only for the pictures made here, not for the owner's own", () => {
+    const take = (origin: string) => ({ id: "t", still: "s.png", clip: null, origin });
+    const own = {
+      ...project,
+      shots: [
+        shot("a", { startFrom: "generate", takes: [take("upload")], activeTake: "t" }),
+        shot("b", { startFrom: "generate", takes: [take("batch")], activeTake: "t" }),
+        shot("c", { startFrom: "generate", takes: [], activeTake: null }),
+      ],
+    } as unknown as StoryboardProject;
+    const g = guide();
+    const style = flowLines(own, timeline, g).find((line) => line.id === "style");
+    expect(style).toEqual({ id: "style", state: "picked", uploaded: 1 });
+    const lines = checkList(g.readiness, flowLines(own, timeline, g), []);
+    const html = renderToStaticMarkup(<ExportCheck project={own} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("The pictures made here use the picked style picture; 1 picture of your own keeps its own look.");
+    expect(html).not.toContain("Every picture uses the picked style picture.");
+  });
+});
 
 describe("Export's one check list", () => {
   it("lists every clip, the size, the length, the style, each character, the music, the end title and the clip sound", () => {

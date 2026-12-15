@@ -3915,7 +3915,9 @@
     "line": {
       "position": "{count}단계 중 {n}단계",
       "back": "뒤로: {step}",
-      "next": "다음: {step}"
+      "next": "다음: {step}",
+      "current": "현재 단계",
+      "open": "{step} 열기"
     },
     "action": {
       "openStyle": "스타일 열기",
@@ -4272,7 +4274,8 @@
         "songIn": "노래가 들어가 있습니다.",
         "noMusic": "선택한 대로 음악 없음.",
         "noMusicYet": "아직 음악이 없습니다.",
-        "lengthPart": "영상 길이는 계획한 {planned} 중 {length}입니다. 요청한 길이는 {target}입니다. {n, plural, other {#개 샷에 아직 클립이 없어 빠졌습니다.}}"
+        "lengthPart": "영상 길이는 계획한 {planned} 중 {length}입니다. 요청한 길이는 {target}입니다. {n, plural, other {#개 샷에 아직 클립이 없어 빠졌습니다.}}",
+        "stylePickedUploads": "여기서 만든 이미지는 고른 스타일 이미지를 사용합니다. {n, plural, other {직접 넣은 이미지 #개는 원래 모습을 유지합니다.}}"
       },
       "level": {
         "stop": "내보내기를 막음:",
@@ -4285,7 +4288,9 @@
         "title": "확인",
         "stops": "먼저 내보내기를 막는 줄을 고치세요."
       },
-      "makeFull": "{n}개를 전체 크기로 만들기"
+      "makeFull": "{n}개를 전체 크기로 만들기",
+      "worthALook": "{n, plural, other {내보내기 전에 살펴볼 점이 #개 있습니다.}}",
+      "nothingStops": "내보내기를 막는 것이 없습니다. 영상을 내보내세요."
     },
     "pictures": {
       "row": {

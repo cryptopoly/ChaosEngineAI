@@ -3915,7 +3915,9 @@
     "line": {
       "position": "第 {n} 步，共 {count} 步",
       "back": "返回：{step}",
-      "next": "下一步：{step}"
+      "next": "下一步：{step}",
+      "current": "当前步骤",
+      "open": "打开{step}"
     },
     "action": {
       "openStyle": "打开风格",
@@ -4272,7 +4274,8 @@
         "songIn": "歌曲已加入。",
         "noMusic": "按你的选择，不加音乐。",
         "noMusicYet": "还没有音乐。",
-        "lengthPart": "影片时长 {length}，计划为 {planned}；要求为 {target}。{n, plural, other {# 个镜头还没有片段，已被略过。}}"
+        "lengthPart": "影片时长 {length}，计划为 {planned}；要求为 {target}。{n, plural, other {# 个镜头还没有片段，已被略过。}}",
+        "stylePickedUploads": "这里制作的画面使用了选定的风格图；{n, plural, other {# 张你自己的画面保持各自的样子。}}"
       },
       "level": {
         "stop": "会阻止导出：",
@@ -4285,7 +4288,9 @@
         "title": "检查",
         "stops": "请先修正会阻止导出的项。"
       },
-      "makeFull": "按完整尺寸重做 {n} 个"
+      "makeFull": "按完整尺寸重做 {n} 个",
+      "worthALook": "{n, plural, other {导出前有 # 处值得看一看。}}",
+      "nothingStops": "没有任何问题会阻止导出。导出影片吧。"
     },
     "pictures": {
       "row": {

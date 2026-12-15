@@ -115,7 +115,12 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
     case "style":
       return (
         <>
-          {line.state === "picked"
+          {line.state === "picked" && line.uploaded > 0
+            ? t("flow.export.line.stylePickedUploads", {
+              defaultValue: "The pictures made here use the picked style picture; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}",
+              n: line.uploaded,
+            })
+            : line.state === "picked"
             ? t("flow.export.line.stylePicked", { defaultValue: "Every picture uses the picked style picture." })
             : line.state === "skipped"
               ? t("flow.export.line.styleSkipped", { defaultValue: "No style picture, as chosen." })

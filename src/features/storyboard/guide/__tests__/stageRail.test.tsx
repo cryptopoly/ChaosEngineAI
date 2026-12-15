@@ -8,6 +8,7 @@ import type {
   StoryboardStage,
   StoryboardStageId,
   StoryboardStageStatus,
+  StoryboardTimeline,
 } from "../../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
@@ -317,6 +318,39 @@ describe("the step line", () => {
     expect(html).toContain("Step 4 of 8");
     expect(html).toContain(">Back: Cast<");
     expect(html).toContain(">Next: Pictures<");
+  });
+
+  it("on the Board or the Editor names the current step and opens it, with no Back, Next or step button (review m19)", () => {
+    const guide = guideWith("cast", { cast: { action: "open-cast" } });
+    const shown = shownStage(railStages(guide.stages), null)!;
+    const story = { busy: false, batch: null, startBatch: vi.fn(), resumeBatch: vi.fn() };
+    const open = vi.fn();
+    const html = renderToStaticMarkup(
+      <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={vi.fn()} currentTab="freestyle" view={{ label: "Cast", onClick: open }} />,
+    );
+    expect(html).toContain("Current step");
+    expect(html).toContain(">Open Cast<");
+    expect(html).not.toContain("Step ");
+    expect(html).not.toContain("Back:");
+    expect(html).not.toContain("Next:");
+    expect(html.match(/<button/g)).toHaveLength(1);
+  });
+
+  it("on Export counts the check's own list, not the backend's alone (review m9)", () => {
+    const guide = guideWith("export", {
+      export: { status: "not-started", action: "open-check", message: "1 point is worth a look before you export.", short: { code: "todo" } },
+      style: { short: { code: "todo" } },
+      timeline: { short: { code: "no-music-yet" } },
+    });
+    (guide as unknown as { quality: unknown }).quality = { staleShots: [], draftShots: [], target: { width: 1280, height: 720 }, draftSize: { width: 640, height: 384 }, takes: {} };
+    const film = { ...project, name: "Film", plan: { brief: "", filmSeconds: 8 }, song: null, references: { characters: [], places: [], styles: [] }, export: { endCard: false } } as unknown as StoryboardProject;
+    const timeline = { total: 8, shots: [{ id: "a", ready: true }, { id: "b", ready: true }] } as unknown as StoryboardTimeline;
+    const shown = shownStage(railStages(guide.stages), "export")!;
+    const story = { busy: false, batch: null, startBatch: vi.fn(), resumeBatch: vi.fn() };
+    const html = renderToStaticMarkup(<StagePanel shown={shown} guide={guide} project={film} timeline={timeline} story={story} onTab={vi.fn()} currentTab="export" />);
+    // The style not picked and the music not made: two lines of the check are worth a look.
+    expect(html).toContain("2 points are worth a look before you export.");
+    expect(html).not.toContain("1 point is worth a look");
   });
 });
 

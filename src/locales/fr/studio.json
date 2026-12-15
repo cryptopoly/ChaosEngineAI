@@ -3915,7 +3915,9 @@
     "line": {
       "position": "Étape {n} sur {count}",
       "back": "Retour : {step}",
-      "next": "Suivant : {step}"
+      "next": "Suivant : {step}",
+      "current": "Étape en cours",
+      "open": "Ouvrir {step}"
     },
     "action": {
       "openStyle": "Ouvrir Style",
@@ -4272,7 +4274,8 @@
         "songIn": "La chanson est en place.",
         "noMusic": "Pas de musique, comme choisi.",
         "noMusicYet": "Pas encore de musique.",
-        "lengthPart": "Le film dure {length} sur les {planned} prévus ; {target} était demandé. {n, plural, one {# plan n'a pas encore de clip et est laissé de côté.} other {# plans n'ont pas encore de clip et sont laissés de côté.}}"
+        "lengthPart": "Le film dure {length} sur les {planned} prévus ; {target} était demandé. {n, plural, one {# plan n'a pas encore de clip et est laissé de côté.} other {# plans n'ont pas encore de clip et sont laissés de côté.}}",
+        "stylePickedUploads": "Les images faites ici utilisent l’image de style choisie ; {n, plural, one {# image à vous garde son propre aspect.} other {# images à vous gardent leur propre aspect.}}"
       },
       "level": {
         "stop": "Bloque l’export :",
@@ -4285,7 +4288,9 @@
         "title": "Vérifier",
         "stops": "Corrigez d’abord les lignes qui bloquent l’export."
       },
-      "makeFull": "Refaire {n} en taille finale"
+      "makeFull": "Refaire {n} en taille finale",
+      "worthALook": "{n, plural, one {# point mérite un coup d’œil avant l’export.} other {# points méritent un coup d’œil avant l’export.}}",
+      "nothingStops": "Rien n’empêche l’export. Exportez le film."
     },
     "pictures": {
       "row": {

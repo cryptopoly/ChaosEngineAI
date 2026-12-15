@@ -3915,7 +3915,9 @@
     "line": {
       "position": null,
       "back": null,
-      "next": null
+      "next": null,
+      "current": null,
+      "open": null
     },
     "action": {
       "openStyle": null,
@@ -4272,7 +4274,8 @@
         "songIn": null,
         "noMusic": null,
         "noMusicYet": null,
-        "lengthPart": null
+        "lengthPart": null,
+        "stylePickedUploads": null
       },
       "level": {
         "stop": null,
@@ -4285,7 +4288,9 @@
         "title": null,
         "stops": null
       },
-      "makeFull": null
+      "makeFull": null,
+      "worthALook": null,
+      "nothingStops": null
     },
     "pictures": {
       "row": {

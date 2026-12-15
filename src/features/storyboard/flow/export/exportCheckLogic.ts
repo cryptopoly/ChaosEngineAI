@@ -19,7 +19,8 @@ export type FlowLine =
   | { id: "drafts"; shotIds: string[]; width: number; height: number }
   /** `seconds` is what the export writes now, `planned` the shots' own seconds, `target` the length asked. */
   | { id: "length"; seconds: number; planned: number; target: number; leftOut: number }
-  | { id: "style"; state: "picked" | "skipped" | "missing" }
+  /** `uploaded`: shots whose picture in the film is the owner's own, which no style picture made (review m10). */
+  | { id: "style"; state: "picked" | "skipped" | "missing"; uploaded: number }
   | { id: "cast"; refId: string; name: string; picked: boolean }
   | { id: "music"; state: "music-in" | "song-in" | "no-music" | "no-music-yet" }
   | { id: "endTitle"; text: string | null }
@@ -80,7 +81,13 @@ export function flowLines(
   const target = project.plan?.filmSeconds ?? null;
   if (shots > 0 && target && !project.song) lines.push({ id: "length", target, ...filmLength(project, timeline, guide) });
   const style = stage(guide, "style")?.short?.code;
-  if (shots > 0 && style) lines.push({ id: "style", state: style === "picked" ? "picked" : style === "skipped" ? "skipped" : "missing" });
+  if (shots > 0 && style) {
+    const uploaded = project.shots.filter((shot) => {
+      const take = shot.takes?.find((item) => item.id === shot.activeTake);
+      return shot.startFrom === "generate" && take?.origin === "upload" && Boolean(take.still || take.clip);
+    }).length;
+    lines.push({ id: "style", state: style === "picked" ? "picked" : style === "skipped" ? "skipped" : "missing", uploaded });
+  }
   if (shots > 0) {
     // The stages' rule (`stages._cast`): a card with no name, no words and no picture is not part of the cast.
     for (const ref of project.references.characters) {
@@ -166,4 +173,16 @@ export function checkList(
     .map((line, index) => ({ line, index }))
     .sort((a, b) => ORDER.indexOf(a.line.level) - ORDER.indexOf(b.line.level) || a.index - b.index)
     .map(({ line }) => line);
+}
+
+/**
+ * How many lines of Export's check are worth a look (review m9): the step line's "N points are worth a look" counts
+ * this list, not the backend's readiness alone, so the two never disagree.
+ */
+export function worthALook(
+  project: Parameters<typeof flowLines>[0],
+  timeline: Parameters<typeof flowLines>[1],
+  guide: StoryboardGuide,
+): number {
+  return checkList(guide.readiness, flowLines(project, timeline, guide), []).filter((line) => line.level === "warn").length;
 }

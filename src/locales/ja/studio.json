@@ -3915,7 +3915,9 @@
     "line": {
       "position": "ステップ {n}/{count}",
       "back": "戻る: {step}",
-      "next": "次へ: {step}"
+      "next": "次へ: {step}",
+      "current": "現在のステップ",
+      "open": "{step}を開く"
     },
     "action": {
       "openStyle": "スタイルを開く",
@@ -4272,7 +4274,8 @@
         "songIn": "曲が入っています。",
         "noMusic": "音楽なし（選択どおり）。",
         "noMusicYet": "まだ音楽がありません。",
-        "lengthPart": "映像の長さは計画 {planned} のうち {length} です。求められた長さは {target} です。{n, plural, other {# 件のショットにまだクリップがなく、省かれます。}}"
+        "lengthPart": "映像の長さは計画 {planned} のうち {length} です。求められた長さは {target} です。{n, plural, other {# 件のショットにまだクリップがなく、省かれます。}}",
+        "stylePickedUploads": "ここで作った画像は選んだスタイル画像を使っています。{n, plural, other {あなた自身の画像 # 件は元の見た目のままです。}}"
       },
       "level": {
         "stop": "書き出しを止める：",
@@ -4285,7 +4288,9 @@
         "title": "チェック",
         "stops": "まず書き出しを止めている行を直してください。"
       },
-      "makeFull": "{n} 本をフルサイズで作る"
+      "makeFull": "{n} 本をフルサイズで作る",
+      "worthALook": "{n, plural, other {書き出す前に確認したい点が # 件あります。}}",
+      "nothingStops": "書き出しを止めるものはありません。映像を書き出しましょう。"
     },
     "pictures": {
       "row": {

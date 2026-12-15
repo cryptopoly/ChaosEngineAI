@@ -18,7 +18,7 @@ import { FLOW_STEP_SCREENS } from "./flow";
 import { DoTheRest } from "./flow/rest/DoTheRest";
 import { restHours } from "./flow/rest/restLogic";
 import { pickFor } from "./lead/LeadWork";
-import { firstStepNotDone, navItemId, navItems, neighbours, selectedNavItem, type NavItem } from "./guide/navLogic";
+import { firstStepNotDone, navItemId, navItems, neighbours, selectedNavItem, VIEW_TABS, type NavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
 import { useStageNames } from "./guide/StageRail";
 import { railStages, shownStage } from "./guide/stageLogic";
@@ -191,6 +191,9 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   const stageItems = items.filter((item): item is Extract<NavItem, { kind: "stage" }> => item.kind === "stage");
   const shownItem = shown ? stageItems.find((item) => item.rail.stage.id === shown.stage.id) ?? null : null;
   const around = neighbours(stageItems, shownItem);
+  // On the Board or the Editor the step line names the current step and opens it; Back and Next belong to the steps
+  // (review m19).
+  const onView = VIEW_TABS.has(tab);
   const goTo = (item: NavItem) => {
     setPicked(item.kind === "stage" ? item.rail.stage.id : null);
     onTab(item.tab);
@@ -205,11 +208,12 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   ) : null;
   // The step line: the stage's own sentence, its place (Step n of 8) and Back and Next.
   const stepLine = shown && project && guide ? (
-    <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab}
+    <StagePanel shown={shown} guide={guide} project={project} timeline={timeline} story={story} onTab={onTab} currentTab={tab}
       noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand, paused: shown.stage.action === "resume-batch" })} byHand={byHand}
-      position={shownItem ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
-      prev={around.prev ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}
-      next={around.next ? { label: stepLabel(around.next), onClick: () => around.next && goTo(around.next) } : null} />
+      position={shownItem && !onView ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
+      prev={around.prev && !onView ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}
+      next={around.next && !onView ? { label: stepLabel(around.next), onClick: () => around.next && goTo(around.next) } : null}
+      view={onView && shownItem ? { label: stepLabel(shownItem), onClick: () => goTo(shownItem) } : null} />
   ) : null;
   let body: React.ReactNode;
   if (state === "offline") {

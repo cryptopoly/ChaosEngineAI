@@ -6,7 +6,8 @@
  * screen already open is left out (B1400); the sentence stays.
  */
 import { useTranslation } from "react-i18next";
-import type { StoryboardGuide, StoryboardGuideAction, StoryboardProject } from "../../../types";
+import type { StoryboardGuide, StoryboardGuideAction, StoryboardProject, StoryboardTimeline } from "../../../types";
+import { worthALook } from "../flow/export/exportCheckLogic";
 import type { ProjectTabId } from "../projectRoute";
 import { modelsMissingReason } from "../storyboardLogic";
 import { useProjectEstimate } from "../useProjectEstimate";
@@ -22,6 +23,8 @@ export interface StagePanelProps {
   shown: RailStage;
   guide: StoryboardGuide;
   project: StoryboardProject;
+  /** The project's timeline: Export's sentence counts the check's own list with it (review m9). */
+  timeline?: StoryboardTimeline | null;
   story: Pick<UseStoryboardResult, "busy" | "batch" | "startBatch" | "resumeBatch"> & { reload?: () => Promise<void> };
   onTab: (tab: ProjectTabId) => void;
   /** The tab on screen: a button that would only open it again is not shown. */
@@ -35,9 +38,12 @@ export interface StagePanelProps {
   /** The steps either side, for Back and Next (null at the ends). */
   prev?: { label: string; onClick: () => void } | null;
   next?: { label: string; onClick: () => void } | null;
+  /** On a view (the Board, the Editor; review m19): the line names the current step with one button that opens it,
+   * and has no Back, Next or the step's own button, which would act from a screen that is not the step. */
+  view?: { label: string; onClick: () => void } | null;
 }
 
-export function StagePanel({ shown, guide, project, story, onTab, currentTab, noButton, byHand, position, prev, next }: StagePanelProps) {
+export function StagePanel({ shown, guide, project, timeline, story, onTab, currentTab, noButton, byHand, position, prev, next, view }: StagePanelProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
@@ -107,21 +113,39 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
   // By hand with no shot yet, on the tab where a shot is added: the line says that. The stage's own sentence
   // ("Write the shots first.") would send the owner away from the Add shot button under it.
   const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "pictures" && currentTab === "pictures";
+  // Export before it is made, with nothing that stops it: the sentence counts Export's own check list (review m9).
+  const exportShort = shown.stage.short?.code;
+  const worth = shown.stage.id === "export" && timeline && guide.readiness.stops.length === 0 && exportShort !== "exported" && exportShort !== "exported-part"
+    ? worthALook(project, timeline, guide)
+    : null;
+  const message = addFirst
+    ? t("guide.byHand.addShot", { defaultValue: "Add your first shot." })
+    : worth === null
+      ? shown.stage.message
+      : worth > 0
+        ? t("flow.export.worthALook", { defaultValue: "{n, plural, one {# point is worth a look before you export.} other {# points are worth a look before you export.}}", n: worth })
+        : t("flow.export.nothingStops", { defaultValue: "Nothing stops the export. Export the film." });
 
   return (
     <div className={`stage-rail__panel stage-rail__panel--${shown.look}`} aria-live="polite">
       <p className="stage-rail__message">
-        {position ? (
+        {view ? (
+          <span className="stage-rail__eyebrow">{t("flow.line.current", { defaultValue: "Current step" })}</span>
+        ) : position ? (
           <span className="stage-rail__eyebrow">
             {t("flow.line.position", { defaultValue: "Step {n} of {count}", n: position.number, count: position.count })}
           </span>
         ) : null}
         <strong>{names[shown.stage.id]}</strong>
         {" · "}
-        {addFirst ? t("guide.byHand.addShot", { defaultValue: "Add your first shot." }) : shown.stage.message}
+        {message}
       </p>
-      {(nothing ?? noModel) && !noButton ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
-      {prev || next ? (
+      {(nothing ?? noModel) && !noButton && !view ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
+      {view ? (
+        <button type="button" className="primary-button stage-rail__button stage-rail__open" onClick={view.onClick}>
+          {t("flow.line.open", { defaultValue: "Open {step}", step: view.label })}
+        </button>
+      ) : prev || next ? (
         <span className="stage-rail__nav">
           {prev ? (
             <button type="button" className="secondary-button stage-rail__back" onClick={prev.onClick}>
@@ -135,7 +159,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
           ) : null}
         </span>
       ) : null}
-      {action === "make-score" && !noButton ? (
+      {view ? null : action === "make-score" && !noButton ? (
         <ScoreAction projectId={project.id} revision={project.revision} heldBy={hold ?? (running ? t("guide.score.batch", { defaultValue: "Wait for the shots being made." }) : null)} onMade={() => story.reload?.()} />
       ) : action && !opensOpenTab && !sameMake && !noButton ? (
         <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>

@@ -3915,7 +3915,9 @@
     "line": {
       "position": "第 {n} 步，共 {count} 步",
       "back": "返回：{step}",
-      "next": "下一步：{step}"
+      "next": "下一步：{step}",
+      "current": "目前步驟",
+      "open": "開啟{step}"
     },
     "action": {
       "openStyle": "開啟風格",
@@ -4272,7 +4274,8 @@
         "songIn": "歌曲已加入。",
         "noMusic": "依你的選擇，不加音樂。",
         "noMusicYet": "還沒有音樂。",
-        "lengthPart": "影片長度 {length}，計畫為 {planned}；要求為 {target}。{n, plural, other {# 個鏡頭還沒有片段，已被略過。}}"
+        "lengthPart": "影片長度 {length}，計畫為 {planned}；要求為 {target}。{n, plural, other {# 個鏡頭還沒有片段，已被略過。}}",
+        "stylePickedUploads": "這裡製作的畫面使用了選定的風格圖；{n, plural, other {# 張你自己的畫面保持各自的樣子。}}"
       },
       "level": {
         "stop": "會阻止匯出：",
@@ -4285,7 +4288,9 @@
         "title": "檢查",
         "stops": "請先修正會阻止匯出的項目。"
       },
-      "makeFull": "按完整尺寸重做 {n} 個"
+      "makeFull": "按完整尺寸重做 {n} 個",
+      "worthALook": "{n, plural, other {匯出前有 # 處值得看一看。}}",
+      "nothingStops": "沒有任何問題會阻止匯出。匯出影片吧。"
     },
     "pictures": {
       "row": {

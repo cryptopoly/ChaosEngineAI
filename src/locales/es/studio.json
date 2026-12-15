@@ -3915,7 +3915,9 @@
     "line": {
       "position": "Paso {n} de {count}",
       "back": "Atrás: {step}",
-      "next": "Siguiente: {step}"
+      "next": "Siguiente: {step}",
+      "current": "Paso actual",
+      "open": "Abrir {step}"
     },
     "action": {
       "openStyle": "Abrir Estilo",
@@ -4272,7 +4274,8 @@
         "songIn": "La canción está puesta.",
         "noMusic": "Sin música, como elegiste.",
         "noMusicYet": "Todavía no hay música.",
-        "lengthPart": "La película dura {length} de los {planned} previstos; se pidió {target}. {n, plural, one {# plano aún no tiene clip y queda fuera.} other {# planos aún no tienen clip y quedan fuera.}}"
+        "lengthPart": "La película dura {length} de los {planned} previstos; se pidió {target}. {n, plural, one {# plano aún no tiene clip y queda fuera.} other {# planos aún no tienen clip y quedan fuera.}}",
+        "stylePickedUploads": "Las imágenes hechas aquí usan la imagen de estilo elegida; {n, plural, one {# imagen tuya conserva su propio aspecto.} other {# imágenes tuyas conservan su propio aspecto.}}"
       },
       "level": {
         "stop": "Impide la exportación:",
@@ -4285,7 +4288,9 @@
         "title": "Comprobar",
         "stops": "Corrige primero las líneas que impiden la exportación."
       },
-      "makeFull": "Hacer {n} a tamaño completo"
+      "makeFull": "Hacer {n} a tamaño completo",
+      "worthALook": "{n, plural, one {# punto merece una revisión antes de exportar.} other {# puntos merecen una revisión antes de exportar.}}",
+      "nothingStops": "Nada impide la exportación. Exporta la película."
     },
     "pictures": {
       "row": {

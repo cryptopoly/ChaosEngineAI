@@ -2586,11 +2586,9 @@
       "aspect": "Proporção",
       "create": "Criar",
       "fps": "Taxa de quadros",
-      "imageModel": "Modelo de imagem",
       "name": "Nome",
       "resolution": "Resolução",
       "save": "Salvar",
-      "videoModel": "Modelo de vídeo",
       "voice": "Voz",
       "models": "Modelos"
     },

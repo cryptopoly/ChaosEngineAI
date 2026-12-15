@@ -2586,11 +2586,9 @@
       "aspect": "アスペクト比",
       "create": "作成",
       "fps": "フレームレート",
-      "imageModel": "画像モデル",
       "name": "名前",
       "resolution": "解像度",
       "save": "保存",
-      "videoModel": "動画モデル",
       "voice": "ボイス",
       "models": "モデル"
     },

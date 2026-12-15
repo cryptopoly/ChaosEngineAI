@@ -2586,11 +2586,9 @@
       "aspect": "Seitenverhältnis",
       "create": "Erstellen",
       "fps": "Bildrate",
-      "imageModel": "Bildmodell",
       "name": "Name",
       "resolution": "Auflösung",
       "save": "Speichern",
-      "videoModel": "Videomodell",
       "voice": "Stimme",
       "models": "Modelle"
     },

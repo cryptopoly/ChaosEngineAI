@@ -2586,11 +2586,9 @@
       "aspect": "畫面比例",
       "create": "建立",
       "fps": "幀率",
-      "imageModel": "影像模型",
       "name": "名稱",
       "resolution": "解析度",
       "save": "儲存",
-      "videoModel": "影片模型",
       "voice": "聲音",
       "models": "模型"
     },

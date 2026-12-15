@@ -2586,11 +2586,9 @@
       "aspect": "Aspect ratio",
       "create": "Create",
       "fps": "Frame rate",
-      "imageModel": "Image model",
       "name": "Name",
       "resolution": "Resolution",
       "save": "Save",
-      "videoModel": "Video model",
       "voice": "Voice",
       "models": "Models"
     },

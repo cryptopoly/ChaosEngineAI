@@ -2586,11 +2586,9 @@
       "aspect": "Relación de aspecto",
       "create": "Crear",
       "fps": "Velocidad de fotogramas",
-      "imageModel": "Modelo de imagen",
       "name": "Nombre",
       "resolution": "Resolución",
       "save": "Guardar",
-      "videoModel": "Modelo de video",
       "voice": "Voz",
       "models": "Modelos"
     },

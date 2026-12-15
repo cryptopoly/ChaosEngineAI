@@ -2586,11 +2586,9 @@
       "aspect": "画面比例",
       "create": "创建",
       "fps": "帧率",
-      "imageModel": "图像模型",
       "name": "名称",
       "resolution": "分辨率",
       "save": "保存",
-      "videoModel": "视频模型",
       "voice": "声音",
       "models": "模型"
     },

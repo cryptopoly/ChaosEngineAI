@@ -20,6 +20,20 @@ describe("New project", () => {
     expect(html).toContain("FLUX 3 Image Klein");
   });
 
+  it("names the kinds with the step words, says when none is installed, and sums up every kind (review m3)", () => {
+    const html = renderToStaticMarkup(
+      <ProjectDialog mode="create" busy={false} error={null} imageModels={[{ id: "klein", name: "FLUX 3 Image Klein" }]} videoModels={[]}
+        chatModels={[]} onSubmit={vi.fn()} onCancel={vi.fn()} />,
+    );
+    for (const label of ["Pictures", "Clips"]) expect(html).toContain(`<span class="eyebrow">${label}</span>`);
+    expect(html).not.toContain("Image model");
+    expect(html).not.toContain("Video model");
+    // Pictures has an installed model; clips, music and effects have none.
+    expect(html.match(/>Automatic \(an installed model\)</g)).toHaveLength(1);
+    expect(html.match(/>Automatic \(none installed yet\)</g)).toHaveLength(3);
+    expect(html).toContain("Automatic · Automatic · Automatic · Automatic · The loaded chat model");
+  });
+
   it("asks only for the name on Rename", () => {
     const html = renderToStaticMarkup(<ProjectDialog mode="rename" initialName="Fox" busy={false} error={null} onSubmit={vi.fn()} onCancel={vi.fn()} />);
     expect(html).not.toContain(">No music</option>");

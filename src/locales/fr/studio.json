@@ -2586,11 +2586,9 @@
       "aspect": "Format d'image",
       "create": "Créer",
       "fps": "Fréquence d'images",
-      "imageModel": "Modèle d'image",
       "name": "Nom",
       "resolution": "Résolution",
       "save": "Enregistrer",
-      "videoModel": "Modèle vidéo",
       "voice": "Voix",
       "models": "Modèles"
     },

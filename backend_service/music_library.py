@@ -9,6 +9,7 @@ inside the library folder. List, get, rename, tag and delete, like the Voice Lib
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import threading
@@ -98,8 +99,67 @@ def create(fields: dict[str, Any], audio_file: Path, audio_ext: str = ".flac") -
         target = library_dir() / f"{item['id']}{ext}"
         shutil.move(str(audio_file), str(target))
         item["sizeBytes"] = target.stat().st_size
+        export_dir = str(fields.get("exportDir") or "").strip()
+        if export_dir:
+            try:
+                item["exportPath"] = str(export_copy(target, export_dir, item["title"], ext))
+            except (OSError, ValueError) as exc:
+                item["exportError"] = str(exc)
         _write(item)
     return item
+
+
+_RESERVED_NAMES = {"con", "prn", "aux", "nul", *(f"com{n}" for n in range(1, 10)), *(f"lpt{n}" for n in range(1, 10))}
+
+
+def safe_file_stem(title: str, fallback: str = "track") -> str:
+    """A file name (without extension) made from a title: no separators or control characters, no leading
+    dots, at most 80 characters, never a Windows device name."""
+    stem = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", " ".join(str(title).split()))
+    stem = re.sub(r"_+", "_", stem).strip(" ._")[:80].strip(" ._")
+    if not stem or stem.lower() in _RESERVED_NAMES:
+        return fallback
+    return stem
+
+
+def validate_output_dir(raw: str) -> Path:
+    """The folder a person chose to save tracks into: absolute, made if missing, a folder, writable.
+    Raises ``ValueError`` with a sentence for the person."""
+    text = str(raw).strip()
+    if not text or "\x00" in text:
+        raise ValueError("Choose a folder.")
+    try:
+        path = Path(text).expanduser()
+        if not path.is_absolute():
+            raise ValueError("The folder must be a full path.")
+        path = path.resolve()
+        if path.parent == path:
+            raise ValueError("Choose a folder, not the top of a drive.")
+        if path.exists() and not path.is_dir():
+            raise ValueError("That path is a file, not a folder.")
+        path.mkdir(parents=True, exist_ok=True)
+    except (OSError, RuntimeError) as exc:
+        raise ValueError(f"The folder cannot be used: {exc}") from exc
+    if not os.access(path, os.W_OK):
+        raise ValueError("The app cannot write to that folder.")
+    return path
+
+
+def export_copy(source: Path, export_dir: str, title: str, ext: str) -> Path:
+    """Copy ``source`` into ``export_dir`` as ``<safe title><ext>`` (``(2)``, ``(3)`` ... when taken)."""
+    folder = validate_output_dir(export_dir)
+    stem = safe_file_stem(title)
+    for n in range(1, 1000):
+        target = folder / f"{stem}{'' if n == 1 else f' ({n})'}{ext}"
+        if target.resolve().parent != folder:
+            raise ValueError("Invalid file name.")
+        try:
+            with open(target, "xb") as out, open(source, "rb") as src:
+                shutil.copyfileobj(src, out)
+            return target
+        except FileExistsError:
+            continue
+    raise ValueError("Too many files with that name.")
 
 
 def get(item_id: str) -> dict[str, Any] | None:

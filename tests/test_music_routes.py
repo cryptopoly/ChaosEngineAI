@@ -74,6 +74,37 @@ class MusicRouteTests(_RouteBox):
         self.assertTrue(item["tagged"])
         self.assertFalse(list((self.box.data / "tmp").iterdir()))  # the job folder is cleaned up
 
+    def test_title_names_the_tag_and_the_copy_in_the_chosen_folder(self) -> None:
+        from backend_service.helpers.audio_metadata import read_flac_tags
+
+        out = self.box.data / "chosen"
+        saved = self.client.post("/api/music/settings", json={"outputDirectory": str(out)})
+        self.assertEqual(saved.status_code, 200, saved.text)
+        self.assertEqual(self.client.get("/api/music/settings").json()["outputDirectory"], str(out.resolve()))
+        item = self.client.post("/api/music/generate", json={**INSTRUMENTAL, "title": "Night: Drive"}).json()["items"][0]
+        self.assertEqual(item["title"], "Night: Drive")
+        copy = out.resolve() / "Night_ Drive.flac"
+        self.assertEqual(item["exportPath"], str(copy))
+        self.assertEqual(read_flac_tags(copy)["TITLE"], "Night: Drive")
+        self.assertEqual(read_flac_tags(music_env.library_dir() / f"{item['id']}.flac")["TITLE"], "Night: Drive")
+        # Clearing the folder stops the copies; the library keeps working.
+        self.client.post("/api/music/settings", json={"outputDirectory": ""})
+        again = self.client.post("/api/music/generate", json=INSTRUMENTAL).json()["items"][0]
+        self.assertNotIn("exportPath", again)
+
+    def test_a_bad_output_folder_is_refused_and_not_remembered(self) -> None:
+        for bad in ("relative/path", "/"):
+            self.assertEqual(self.client.post("/api/music/settings", json={"outputDirectory": bad}).status_code, 400, bad)
+        self.assertEqual(self.client.get("/api/music/settings").json()["outputDirectory"], "")
+
+    def test_title_alone_is_tagged_when_the_machine_tag_is_off(self) -> None:
+        from backend_service.helpers.audio_metadata import read_flac_tags
+
+        with mock.patch.object(music_runtime, "embed_tag_enabled", lambda: False):
+            item = self.client.post("/api/music/generate", json={**INSTRUMENTAL, "title": "Quiet"}).json()["items"][0]
+        self.assertFalse(item["tagged"])
+        self.assertEqual(read_flac_tags(music_env.library_dir() / f"{item['id']}.flac"), {"TITLE": "Quiet"})
+
     def test_the_tag_switch_off_leaves_files_untagged(self) -> None:
         with mock.patch.object(music_runtime, "embed_tag_enabled", lambda: False):
             item = self.client.post("/api/music/generate", json=INSTRUMENTAL).json()["items"][0]

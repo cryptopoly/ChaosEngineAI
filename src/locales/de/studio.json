@@ -3990,6 +3990,123 @@
       "songIn": "Song drin",
       "stops": "{n} zu beheben",
       "exported": "Exportiert"
+    },
+    "pictures": {
+      "row": {
+        "locked": "Shot {n} ist gesperrt. Entsperre ihn unter Einstellungen, um Bilder zu erzeugen.",
+        "upload": "Dieser Shot ist dein eigenes Material: Er braucht kein Bild.",
+        "previous": "Dieser Shot setzt das Ende des vorigen fort: Er braucht kein eigenes Bild.",
+        "text": "Dieser Shot beginnt mit seinem Text: Er braucht kein Bild.",
+        "noWords": "Beschreibe zuerst, was man in diesem Shot sieht.",
+        "label": "Shot {n}: {title}",
+        "seconds": "{n} s",
+        "edit": "Shot bearbeiten",
+        "takes": "Alle {n} Takes",
+        "retry": "Erneut versuchen"
+      },
+      "goShots": "Zu den Einstellungen",
+      "tile": {
+        "name": "Bild {n}",
+        "draft": "Kleiner Entwurf",
+        "picked": "{name}, im Film",
+        "pick": "{name} wählen",
+        "inFilm": "Im Film",
+        "open": "{name} groß öffnen"
+      },
+      "more": {
+        "again": "Mehr Bilder",
+        "first": "Bilder erzeugen",
+        "title": "Varianten",
+        "howMany": "Wie viele"
+      },
+      "refs": {
+        "title": "Referenzen",
+        "label": "Referenzen von Shot {n}",
+        "none": "Noch kein Stil und keine Besetzung: Nur der Text erzeugt das Bild.",
+        "style": "Stil",
+        "wordsOnly": "{name}: nur Text, kein Bild gewählt"
+      },
+      "time": {
+        "unknown": "Dauer noch unbekannt",
+        "about": "etwa {time}",
+        "measured": "Gemessen",
+        "estimated": "Geschätzt",
+        "measuredBasis": "Gemessen an den Takes, die dieses Projekt auf diesem Computer erzeugt hat.",
+        "estimatedBasis": "Aus den Angaben des Modells berechnet, auf diesem Computer noch nicht gemessen."
+      },
+      "making": {
+        "now": "Wird erstellt…",
+        "waiting": "Wartet, bis es dran ist"
+      },
+      "picked": {
+        "clipBehind": "{name} ist im Film. Der Clip im Film stammt aus einem anderen Bild: Erzeuge unter Clips einen aus diesem Bild.",
+        "plain": "{name} ist im Film."
+      },
+      "noShots": "Noch keine Shots. Schreibe sie zuerst.",
+      "makeMissing": "{n, plural, one {Bild für den # Shot ohne Bild erzeugen} other {Bilder für die # Shots ohne Bild erzeugen}}",
+      "allHave": "Jeder Shot hat ein Bild",
+      "title": "Bilder",
+      "progress": "{n} von {total} Shots haben ein gewähltes Bild.",
+      "timeWhatModel": "{n, plural, one {# Bild} other {# Bilder}} mit {model}",
+      "timeWhat": "{n, plural, one {# Bild} other {# Bilder}}",
+      "oneModel": "Jedes Bild entsteht mit dem Bildmodell des Films in {width} × {height} und nutzt die Stil- und Besetzungsbilder in seiner Zeile.",
+      "oneModelPlain": "Jedes Bild entsteht mit dem Bildmodell des Films in der Größe des Films und nutzt die Stil- und Besetzungsbilder in seiner Zeile.",
+      "goClips": "Zu den Clips"
+    },
+    "clips": {
+      "row": {
+        "locked": "Shot {n} ist gesperrt. Entsperre ihn unter Einstellungen, um Clips zu erzeugen.",
+        "upload": "Dein eigenes Material.",
+        "previous": "Beginnt am Ende des vorigen Shots.",
+        "text": "Beginnt mit seinem Text.",
+        "sourceAlt": "Das gewählte Bild",
+        "startsFrom": "Beginnt mit Bild {n}.",
+        "noPicture": "Noch kein Bild gewählt.",
+        "uploadEmpty": "Importiere sein Material im Editor des Shots.",
+        "pickFirst": "Wähle zuerst ein Bild für diesen Shot.",
+        "label": "Shot {n}: {title}",
+        "seconds": "{n} s",
+        "takes": "Alle {n} Takes",
+        "retry": "Erneut versuchen"
+      },
+      "tile": {
+        "nameFrom": "Clip {n} · aus Bild {picture}",
+        "name": "Clip {n}",
+        "makeFull": "In voller Größe erzeugen"
+      },
+      "goPictures": "Zu den Bildern",
+      "size": {
+        "draft": "Entwurf",
+        "full": "Volle Größe",
+        "ofShot": "Größe von Shot {n}",
+        "all": "Größe für jeden Shot"
+      },
+      "more": {
+        "again": "Mehr Clips",
+        "first": "Clips erzeugen"
+      },
+      "picked": {
+        "plain": "{name} ist im Film.",
+        "withPicture": "{name} ist im Film, und Bild {picture} mit ihm."
+      },
+      "noShots": "Noch keine Shots. Schreibe sie zuerst.",
+      "goShots": "Zu den Einstellungen",
+      "tooLong": {
+        "some": "{n, plural, one {Shot {shots} passt in {width} × {height} nicht in den Speicher dieses Computers.} other {Die Shots {shots} passen in {width} × {height} nicht in den Speicher dieses Computers.}} Der längste Clip, der passt, hat {longest} s.",
+        "none": "{n, plural, one {Shot {shots} passt in {width} × {height} bei keiner Länge in den Speicher dieses Computers.} other {Die Shots {shots} passen in {width} × {height} bei keiner Länge in den Speicher dieses Computers.}}",
+        "orDraft": "Oder erzeuge sie als Entwurf.",
+        "shorten": "Auf {longest} s kürzen"
+      },
+      "makeMissing": "{n, plural, one {Clip für den # Shot ohne Clip erzeugen} other {Clips für die # Shots ohne Clip erzeugen}}",
+      "allHave": "Jeder Shot mit Bild hat einen Clip",
+      "title": "Clips",
+      "progress": "{n} von {total} Shots haben einen Clip im Film.",
+      "sizes": "Entwurf, {dw} × {dh}: schnell, um die Bewegung zu prüfen. Volle Größe, {fw} × {fh}: für den Film. Stelle unten einen Shot um oder hier alle.",
+      "noPicture": "{n, plural, one {# Shot hat noch kein gewähltes Bild.} other {# Shots haben noch kein gewähltes Bild.}}",
+      "timeWhatModel": "{seconds} s Clips mit {model}",
+      "timeWhat": "{seconds} s Clips",
+      "small": "{n, plural, one {# Shot steht auf voller Größe und hat einen Entwurf im Film.} other {# Shots stehen auf voller Größe und haben einen Entwurf im Film.}}",
+      "makeSmallFull": "{n, plural, one {In voller Größe erzeugen} other {Alle in voller Größe erzeugen}}"
     }
   }
 }

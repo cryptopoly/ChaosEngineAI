@@ -1,0 +1,133 @@
+/**
+ * One shot on the Pictures step: its number, title, length and words, the references its picture uses, its pictures
+ * (a click picks one for the film), the ones on their way, and Variations: 1, 2 or 4 more with the film's picture
+ * model, with what they take.
+ */
+import { useTranslation } from "react-i18next";
+import type { StoryboardFailure, StoryboardProject, StoryboardQuality, StoryboardShot, VariationCount } from "../../../../types";
+import { failureSentence } from "../../failureText";
+import type { TFn } from "../../qualityText";
+import { hasWords, makesPicture, pictureChoices, shotReferences, timesN, type MakingSlot, type PictureChoice, type TimeFigure } from "./makingLogic";
+import { FlowTile, MakingTile, MoreTile, RefStrip, timeText } from "./parts";
+
+export interface PictureRowProps {
+  project: StoryboardProject;
+  shot: StoryboardShot;
+  number: number;
+  quality: StoryboardQuality | null;
+  slots: MakingSlot[];
+  failure: StoryboardFailure | null;
+  count: VariationCount;
+  onCount: (count: VariationCount) => void;
+  /** The time of one picture. */
+  perPicture: TimeFigure | null;
+  /** Why making and picking are off (the lead holds the project), or null. */
+  hold: string | null;
+  busy: boolean;
+  /** A note under the row ("Picture 2 is in the film…"), with its buttons. */
+  notice?: React.ReactNode;
+  onPick: (choice: PictureChoice) => void;
+  onMore: () => void;
+  onRetry: () => void;
+  onOpen: (takeId: string) => void;
+  onEdit: () => void;
+  onTakes: () => void;
+  onGoShots: () => void;
+}
+
+export function PictureRow(props: PictureRowProps) {
+  const { project, shot, number, quality, slots, failure, count, perPicture, hold, busy } = props;
+  const { t } = useTranslation("studio");
+  const tf = t as unknown as TFn;
+  const title = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
+  const choices = pictureChoices(shot, quality);
+  const locked = shot.locked ? t("flow.pictures.row.locked", { defaultValue: "Shot {n} is locked. Unlock it in Shots to make pictures.", n: number }) : null;
+  const off = hold ?? locked;
+  const ownPicture = makesPicture(shot);
+  const words = hasWords(shot);
+  const made = choices.length > 0;
+  const refs = shotReferences(project, shot);
+
+  let body: React.ReactNode;
+  if (shot.startFrom === "upload") {
+    body = <div className="flow-make__empty"><p>{t("flow.pictures.row.upload", { defaultValue: "This shot is your own footage: it needs no picture." })}</p></div>;
+  } else if (!ownPicture) {
+    body = (
+      <div className="flow-make__empty">
+        <p>{shot.startFrom === "previous-shot"
+          ? t("flow.pictures.row.previous", { defaultValue: "This shot carries on from the end of the shot before: it needs no picture of its own." })
+          : t("flow.pictures.row.text", { defaultValue: "This shot starts from its words: it needs no picture." })}</p>
+      </div>
+    );
+  } else if (!words && !made) {
+    body = (
+      <div className="flow-make__empty">
+        <p>{t("flow.pictures.row.noWords", { defaultValue: "Write what we see in this shot first." })}</p>
+        <button type="button" className="secondary-button" onClick={props.onGoShots}>{t("flow.pictures.goShots", { defaultValue: "Go to Shots" })}</button>
+      </div>
+    );
+  } else {
+    body = (
+      <div className="flow-make__tiles">
+        {choices.map((choice) => {
+          const name = t("flow.pictures.tile.name", { defaultValue: "Picture {n}", n: choice.number });
+          return (
+            <FlowTile key={choice.key} projectId={project.id} take={choice.take} kind="picture" name={name} picked={choice.picked}
+              disabled={busy || hold !== null} disabledTitle={hold ?? undefined}
+              badges={choice.draft ? <span className="badge warning">{t("flow.pictures.tile.draft", { defaultValue: "Small draft" })}</span> : null}
+              onPick={() => props.onPick(choice)} onOpen={() => props.onOpen(choice.take.id)} />
+          );
+        })}
+        {slots.map((slot, i) => (
+          <MakingTile key={slot.key} slot={slot}
+            name={slot.variation
+              ? t("board.batch.pictureOf", { defaultValue: "Picture {n} of {total}", n: slot.variation.n, total: slot.variation.total })
+              : t("flow.pictures.tile.name", { defaultValue: "Picture {n}", n: choices.length + i + 1 })} />
+        ))}
+        <MoreTile idBase={`pictures-${shot.id}`} count={count} onCount={props.onCount}
+          label={made ? t("flow.pictures.more.again", { defaultValue: "More pictures" }) : t("flow.pictures.more.first", { defaultValue: "Make pictures" })}
+          time={timeText(tf, timesN(perPicture, count))} disabled={off !== null || !words} title={off ?? undefined} onMake={props.onMore} />
+      </div>
+    );
+  }
+
+  return (
+    <section className="flow-make__row" data-shot-row={shot.id} tabIndex={-1} aria-label={t("flow.pictures.row.label", { defaultValue: "Shot {n}: {title}", n: number, title })}>
+      <div className="flow-make__meta">
+        <div className="flow-make__title">
+          <span className="flow-make__n" aria-hidden="true">{number}</span>
+          <strong>{title}</strong>
+          <span className="muted-text">{t("flow.pictures.row.seconds", { defaultValue: "{n} s", n: shot.seconds })}</span>
+        </div>
+        {shot.stillPrompt.trim() ? <p className="flow-make__words">{shot.stillPrompt}</p> : null}
+        {ownPicture ? (
+          <>
+            <span className="flow-make__eyebrow">{t("flow.pictures.refs.title", { defaultValue: "References" })}</span>
+            <RefStrip projectId={project.id} refs={refs} label={t("flow.pictures.refs.label", { defaultValue: "References of shot {n}", n: number })} />
+          </>
+        ) : null}
+        <div className="flow-make__meta-tools">
+          <button type="button" className="secondary-button" onClick={props.onEdit}>{t("flow.pictures.row.edit", { defaultValue: "Edit shot" })}</button>
+          {shot.takes.length > 1 ? (
+            <button type="button" className="secondary-button" onClick={props.onTakes}>
+              {t("flow.pictures.row.takes", { defaultValue: "All {n} takes", n: shot.takes.length })}
+            </button>
+          ) : null}
+        </div>
+      </div>
+      <div className="flow-make__meta">
+        {body}
+        {failure ? (
+          <div className="callout warning flow-make__notice" role="note">
+            <span>{failureSentence(tf, failure)}</span>
+            <button type="button" className="secondary-button" disabled={off !== null} title={off ?? undefined} onClick={props.onRetry}>
+              {t("flow.pictures.row.retry", { defaultValue: "Try again" })}
+            </button>
+          </div>
+        ) : null}
+        {locked && ownPicture ? <p className="muted-text">{locked}</p> : null}
+        {props.notice}
+      </div>
+    </section>
+  );
+}

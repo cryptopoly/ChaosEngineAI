@@ -3990,6 +3990,123 @@
       "songIn": "Canção incluída",
       "stops": "{n} para corrigir",
       "exported": "Exportado"
+    },
+    "pictures": {
+      "row": {
+        "locked": "O plano {n} está bloqueado. Desbloqueie-o em Planos para criar imagens.",
+        "upload": "Este plano é uma filmagem sua: não precisa de imagem.",
+        "previous": "Este plano continua do fim do anterior: não precisa de imagem própria.",
+        "text": "Este plano começa pelo texto: não precisa de imagem.",
+        "noWords": "Escreva primeiro o que se vê neste plano.",
+        "label": "Plano {n}: {title}",
+        "seconds": "{n} s",
+        "edit": "Editar plano",
+        "takes": "Todas as {n} tomadas",
+        "retry": "Tentar novamente"
+      },
+      "goShots": "Ir para Planos",
+      "tile": {
+        "name": "Imagem {n}",
+        "draft": "Rascunho pequeno",
+        "picked": "{name}, no filme",
+        "pick": "Escolher {name}",
+        "inFilm": "No filme",
+        "open": "Abrir {name} em tamanho grande"
+      },
+      "more": {
+        "again": "Mais imagens",
+        "first": "Criar imagens",
+        "title": "Variações",
+        "howMany": "Quantas"
+      },
+      "refs": {
+        "title": "Referências",
+        "label": "Referências do plano {n}",
+        "none": "Ainda sem estilo nem elenco: só o texto cria a imagem.",
+        "style": "Estilo",
+        "wordsOnly": "{name}: só texto, nenhuma imagem escolhida"
+      },
+      "time": {
+        "unknown": "tempo ainda desconhecido",
+        "about": "cerca de {time}",
+        "measured": "Medido",
+        "estimated": "Estimado",
+        "measuredBasis": "Medido com as tomadas que este projeto fez neste computador.",
+        "estimatedBasis": "Calculado com os dados do modelo, ainda não medido neste computador."
+      },
+      "making": {
+        "now": "Gerando…",
+        "waiting": "Aguardando a vez"
+      },
+      "picked": {
+        "clipBehind": "{name} está no filme. O clipe do filme foi feito com outra imagem: crie um com esta imagem em Clipes.",
+        "plain": "{name} está no filme."
+      },
+      "noShots": "Ainda não há planos. Escreva-os primeiro.",
+      "makeMissing": "{n, plural, one {Criar uma imagem para o # plano sem imagem} other {Criar uma imagem para os # planos sem imagem}}",
+      "allHave": "Todos os planos têm imagem",
+      "title": "Imagens",
+      "progress": "{n} de {total} planos têm uma imagem escolhida.",
+      "timeWhatModel": "{n, plural, one {# imagem} other {# imagens}} com {model}",
+      "timeWhat": "{n, plural, one {# imagem} other {# imagens}}",
+      "oneModel": "Cada imagem é criada com o modelo de imagem do filme em {width} × {height} e usa as imagens de estilo e elenco da sua linha.",
+      "oneModelPlain": "Cada imagem é criada com o modelo de imagem do filme no tamanho do filme e usa as imagens de estilo e elenco da sua linha.",
+      "goClips": "Ir para Clipes"
+    },
+    "clips": {
+      "row": {
+        "locked": "O plano {n} está bloqueado. Desbloqueie-o em Planos para criar clipes.",
+        "upload": "Filmagem sua.",
+        "previous": "Começa do fim do plano anterior.",
+        "text": "Começa pelo texto.",
+        "sourceAlt": "A imagem escolhida",
+        "startsFrom": "Começa da imagem {n}.",
+        "noPicture": "Ainda sem imagem escolhida.",
+        "uploadEmpty": "Importe a filmagem no editor do plano.",
+        "pickFirst": "Escolha primeiro uma imagem para este plano.",
+        "label": "Plano {n}: {title}",
+        "seconds": "{n} s",
+        "takes": "Todas as {n} tomadas",
+        "retry": "Tentar novamente"
+      },
+      "tile": {
+        "nameFrom": "Clipe {n} · da imagem {picture}",
+        "name": "Clipe {n}",
+        "makeFull": "Criar em tamanho completo"
+      },
+      "goPictures": "Ir para Imagens",
+      "size": {
+        "draft": "Rascunho",
+        "full": "Tamanho completo",
+        "ofShot": "Tamanho do plano {n}",
+        "all": "Tamanho de todos os planos"
+      },
+      "more": {
+        "again": "Mais clipes",
+        "first": "Criar clipes"
+      },
+      "picked": {
+        "plain": "{name} está no filme.",
+        "withPicture": "{name} está no filme, e a imagem {picture} junto."
+      },
+      "noShots": "Ainda não há planos. Escreva-os primeiro.",
+      "goShots": "Ir para Planos",
+      "tooLong": {
+        "some": "{n, plural, one {O plano {shots} não cabe na memória deste computador em {width} × {height}.} other {Os planos {shots} não cabem na memória deste computador em {width} × {height}.}} O clipe mais longo que cabe tem {longest} s.",
+        "none": "{n, plural, one {O plano {shots} não cabe na memória deste computador em {width} × {height}, em nenhuma duração.} other {Os planos {shots} não cabem na memória deste computador em {width} × {height}, em nenhuma duração.}}",
+        "orDraft": "Ou crie-os como rascunho.",
+        "shorten": "Encurtar para {longest} s"
+      },
+      "makeMissing": "{n, plural, one {Criar um clipe para o # plano sem clipe} other {Criar um clipe para os # planos sem clipe}}",
+      "allHave": "Todos os planos com imagem têm clipe",
+      "title": "Clipes",
+      "progress": "{n} de {total} planos têm um clipe no filme.",
+      "sizes": "Rascunho, {dw} × {dh}: rápido, para conferir o movimento. Tamanho completo, {fw} × {fh}: para o filme. Troque um plano abaixo, ou todos aqui.",
+      "noPicture": "{n, plural, one {# plano ainda não tem imagem escolhida.} other {# planos ainda não têm imagem escolhida.}}",
+      "timeWhatModel": "{seconds} s de clipes com {model}",
+      "timeWhat": "{seconds} s de clipes",
+      "small": "{n, plural, one {# plano está em tamanho completo e tem um rascunho no filme.} other {# planos estão em tamanho completo e têm um rascunho no filme.}}",
+      "makeSmallFull": "{n, plural, one {Criá-lo em tamanho completo} other {Criá-los em tamanho completo}}"
     }
   }
 }

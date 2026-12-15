@@ -3990,6 +3990,123 @@
       "songIn": "已有歌曲",
       "stops": "{n} 项待修复",
       "exported": "已导出"
+    },
+    "pictures": {
+      "row": {
+        "locked": "镜头 {n} 已锁定。请在“镜头”中解锁后再制作图片。",
+        "upload": "这个镜头是你自己的素材，不需要图片。",
+        "previous": "这个镜头接着上一个镜头的结尾，不需要自己的图片。",
+        "text": "这个镜头从文字开始，不需要图片。",
+        "noWords": "请先写下这个镜头里能看到什么。",
+        "label": "镜头 {n}：{title}",
+        "seconds": "{n} 秒",
+        "edit": "编辑镜头",
+        "takes": "全部 {n} 个镜次",
+        "retry": "重试"
+      },
+      "goShots": "前往镜头",
+      "tile": {
+        "name": "图片 {n}",
+        "draft": "小草稿",
+        "picked": "{name}，用在影片中",
+        "pick": "选择{name}",
+        "inFilm": "用在影片中",
+        "open": "放大查看{name}"
+      },
+      "more": {
+        "again": "更多图片",
+        "first": "制作图片",
+        "title": "变体",
+        "howMany": "数量"
+      },
+      "refs": {
+        "title": "参考",
+        "label": "镜头 {n} 的参考",
+        "none": "还没有风格和角色：只用文字制作图片。",
+        "style": "风格",
+        "wordsOnly": "{name}：只有文字，未选图片"
+      },
+      "time": {
+        "unknown": "时间暂不清楚",
+        "about": "约 {time}",
+        "measured": "实测",
+        "estimated": "估算",
+        "measuredBasis": "根据本项目在这台电脑上制作的镜次实测。",
+        "estimatedBasis": "根据模型数据计算，尚未在这台电脑上计时。"
+      },
+      "making": {
+        "now": "制作中…",
+        "waiting": "排队等待"
+      },
+      "picked": {
+        "clipBehind": "{name}已用在影片中。影片中的片段是用另一张图片做的：请在“片段”中用这张图片做一个。",
+        "plain": "{name}已用在影片中。"
+      },
+      "noShots": "还没有镜头。请先写镜头。",
+      "makeMissing": "{n, plural, other {为没有图片的 # 个镜头制作图片}}",
+      "allHave": "每个镜头都有图片",
+      "title": "画面",
+      "progress": "{total} 个镜头中有 {n} 个已选好图片。",
+      "timeWhatModel": "{n, plural, other {# 张图片}}，使用 {model}",
+      "timeWhat": "{n, plural, other {# 张图片}}",
+      "oneModel": "每张图片都用影片的图片模型以 {width} × {height} 制作，并使用该行显示的风格和角色图片。",
+      "oneModelPlain": "每张图片都用影片的图片模型以影片尺寸制作，并使用该行显示的风格和角色图片。",
+      "goClips": "前往片段"
+    },
+    "clips": {
+      "row": {
+        "locked": "镜头 {n} 已锁定。请在“镜头”中解锁后再制作片段。",
+        "upload": "你自己的素材。",
+        "previous": "从上一个镜头的结尾开始。",
+        "text": "从文字开始。",
+        "sourceAlt": "选中的图片",
+        "startsFrom": "从图片 {n} 开始。",
+        "noPicture": "还没有选中的图片。",
+        "uploadEmpty": "请在镜头编辑器中导入素材。",
+        "pickFirst": "请先为这个镜头选一张图片。",
+        "label": "镜头 {n}：{title}",
+        "seconds": "{n} 秒",
+        "takes": "全部 {n} 个镜次",
+        "retry": "重试"
+      },
+      "tile": {
+        "nameFrom": "片段 {n} · 来自图片 {picture}",
+        "name": "片段 {n}",
+        "makeFull": "以完整尺寸制作"
+      },
+      "goPictures": "前往图片",
+      "size": {
+        "draft": "草稿",
+        "full": "完整尺寸",
+        "ofShot": "镜头 {n} 的尺寸",
+        "all": "所有镜头的尺寸"
+      },
+      "more": {
+        "again": "更多片段",
+        "first": "制作片段"
+      },
+      "picked": {
+        "plain": "{name}已用在影片中。",
+        "withPicture": "{name}已用在影片中，图片 {picture} 也一起使用。"
+      },
+      "noShots": "还没有镜头。请先写镜头。",
+      "goShots": "前往镜头",
+      "tooLong": {
+        "some": "{n, plural, other {镜头 {shots} 在 {width} × {height} 下超出这台电脑的内存。}}能放下的最长片段为 {longest} 秒。",
+        "none": "{n, plural, other {镜头 {shots} 在 {width} × {height} 下无论多长都超出这台电脑的内存。}}",
+        "orDraft": "或者以草稿尺寸制作。",
+        "shorten": "缩短到 {longest} 秒"
+      },
+      "makeMissing": "{n, plural, other {为没有片段的 # 个镜头制作片段}}",
+      "allHave": "每个有图片的镜头都有片段",
+      "title": "片段",
+      "progress": "{total} 个镜头中有 {n} 个的片段已用在影片中。",
+      "sizes": "草稿 {dw} × {dh}：速度快，用来检查动作。完整尺寸 {fw} × {fh}：用于影片。在下方逐个切换，或在这里全部切换。",
+      "noPicture": "{n, plural, other {# 个镜头还没有选中的图片。}}",
+      "timeWhatModel": "{seconds} 秒片段，使用 {model}",
+      "timeWhat": "{seconds} 秒片段",
+      "small": "{n, plural, other {# 个镜头设为完整尺寸，但影片中用的是草稿。}}",
+      "makeSmallFull": "{n, plural, other {以完整尺寸制作}}"
     }
   }
 }

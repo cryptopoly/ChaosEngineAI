@@ -3990,6 +3990,123 @@
       "songIn": "Song in",
       "stops": "{n} to fix",
       "exported": "Exported"
+    },
+    "pictures": {
+      "row": {
+        "locked": "Shot {n} is locked. Unlock it in Shots to make pictures.",
+        "upload": "This shot is your own footage: it needs no picture.",
+        "previous": "This shot carries on from the end of the shot before: it needs no picture of its own.",
+        "text": "This shot starts from its words: it needs no picture.",
+        "noWords": "Write what we see in this shot first.",
+        "label": "Shot {n}: {title}",
+        "seconds": "{n} s",
+        "edit": "Edit shot",
+        "takes": "All {n} takes",
+        "retry": "Try again"
+      },
+      "goShots": "Go to Shots",
+      "tile": {
+        "name": "Picture {n}",
+        "draft": "Small draft",
+        "picked": "{name}, in the film",
+        "pick": "Pick {name}",
+        "inFilm": "In the film",
+        "open": "Open {name} large"
+      },
+      "more": {
+        "again": "More pictures",
+        "first": "Make pictures",
+        "title": "Variations",
+        "howMany": "How many"
+      },
+      "refs": {
+        "title": "References",
+        "label": "References of shot {n}",
+        "none": "No style or cast yet: the words alone make the picture.",
+        "style": "Style",
+        "wordsOnly": "{name}: words only, no picture picked"
+      },
+      "time": {
+        "unknown": "time not known yet",
+        "about": "about {time}",
+        "measured": "Measured",
+        "estimated": "Estimated",
+        "measuredBasis": "Measured from the takes this project made on this computer.",
+        "estimatedBasis": "Worked out from the model's figures, not yet timed on this computer."
+      },
+      "making": {
+        "now": "Making…",
+        "waiting": "Waiting its turn"
+      },
+      "picked": {
+        "clipBehind": "{name} is in the film. The clip in the film was made from another picture: make one from this picture in Clips.",
+        "plain": "{name} is in the film."
+      },
+      "noShots": "No shots yet. Write them first.",
+      "makeMissing": "{n, plural, one {Make a picture for the # shot without one} other {Make a picture for the # shots without one}}",
+      "allHave": "Every shot has a picture",
+      "title": "Pictures",
+      "progress": "{n} of {total} shots have a picked picture.",
+      "timeWhatModel": "{n, plural, one {# picture} other {# pictures}} with {model}",
+      "timeWhat": "{n, plural, one {# picture} other {# pictures}}",
+      "oneModel": "Every picture is made with the film's picture model at {width} × {height}, and uses the style and cast pictures shown on its row.",
+      "oneModelPlain": "Every picture is made with the film's picture model at the film's size, and uses the style and cast pictures shown on its row.",
+      "goClips": "Go to Clips"
+    },
+    "clips": {
+      "row": {
+        "locked": "Shot {n} is locked. Unlock it in Shots to make clips.",
+        "upload": "Your own footage.",
+        "previous": "Starts from the end of the shot before.",
+        "text": "Starts from its words.",
+        "sourceAlt": "The picked picture",
+        "startsFrom": "Starts from picture {n}.",
+        "noPicture": "No picked picture yet.",
+        "uploadEmpty": "Import its footage in the shot's editor.",
+        "pickFirst": "Pick a picture for this shot first.",
+        "label": "Shot {n}: {title}",
+        "seconds": "{n} s",
+        "takes": "All {n} takes",
+        "retry": "Try again"
+      },
+      "tile": {
+        "nameFrom": "Clip {n} · from picture {picture}",
+        "name": "Clip {n}",
+        "makeFull": "Make at full size"
+      },
+      "goPictures": "Go to Pictures",
+      "size": {
+        "draft": "Draft",
+        "full": "Full size",
+        "ofShot": "Size of shot {n}",
+        "all": "Size for every shot"
+      },
+      "more": {
+        "again": "More clips",
+        "first": "Make clips"
+      },
+      "picked": {
+        "plain": "{name} is in the film.",
+        "withPicture": "{name} is in the film, and picture {picture} with it."
+      },
+      "noShots": "No shots yet. Write them first.",
+      "goShots": "Go to Shots",
+      "tooLong": {
+        "some": "{n, plural, one {Shot {shots} does not fit this computer's memory at {width} × {height}.} other {Shots {shots} do not fit this computer's memory at {width} × {height}.}} The longest clip that fits is {longest} s.",
+        "none": "{n, plural, one {Shot {shots} does not fit this computer's memory at {width} × {height}, at any length.} other {Shots {shots} do not fit this computer's memory at {width} × {height}, at any length.}}",
+        "orDraft": "Or make them at Draft size.",
+        "shorten": "Shorten to {longest} s"
+      },
+      "makeMissing": "{n, plural, one {Make a clip for the # shot without one} other {Make a clip for the # shots without one}}",
+      "allHave": "Every shot with a picture has a clip",
+      "title": "Clips",
+      "progress": "{n} of {total} shots have a clip in the film.",
+      "sizes": "Draft, {dw} × {dh}: quick, to check the motion. Full size, {fw} × {fh}: for the film. Switch one shot below, or all of them here.",
+      "noPicture": "{n, plural, one {# shot has no picked picture yet.} other {# shots have no picked picture yet.}}",
+      "timeWhatModel": "{seconds} s of clips with {model}",
+      "timeWhat": "{seconds} s of clips",
+      "small": "{n, plural, one {# shot is set to full size and has a draft in the film.} other {# shots are set to full size and have a draft in the film.}}",
+      "makeSmallFull": "{n, plural, one {Make it at full size} other {Make them at full size}}"
     }
   }
 }

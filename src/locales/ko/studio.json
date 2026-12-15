@@ -1843,7 +1843,12 @@
       "title": "샷 만드는 중",
       "titleDraft": "초안 만들기",
       "titleFinal": "최종 패스",
-      "failedSoFar": "{n, plural, other {컷 #개를 만들지 못했습니다. 각 카드에 이유와 해결 방법이 나와 있습니다.}}"
+      "failedSoFar": "{n, plural, other {컷 #개를 만들지 못했습니다. 각 카드에 이유와 해결 방법이 나와 있습니다.}}",
+      "titleVariations": "변형 만드는 중",
+      "pictureOf": "이미지 {n} / {total}",
+      "clipOf": "클립 {n} / {total}",
+      "waiting": "{n, plural, other {실행 #개 더 대기 중}}",
+      "failedVariations": "{n, plural, other {변형 #개를 만들지 못했습니다. 각 샷의 변형 패널에 이유가 나와 있습니다.}}"
     },
     "conflictNotice": "다른 곳에서 변경됨. 최신 내용을 표시합니다",
     "defaults": {
@@ -3630,7 +3635,8 @@
     "openPicture": "이미지 {n} 크게 열기",
     "previous": "이전",
     "next": "다음",
-    "place": "{count}개 중 {n}번째"
+    "place": "{count}개 중 {n}번째",
+    "footer": "이 테이크"
   },
   "startFilm": {
     "title": "어떤 영상을 만들고 싶으신가요?",
@@ -3860,6 +3866,92 @@
       "title": "영상 형식을 바꿀까요?",
       "body": "{n, plural, other {컷 #개가 이미 만들어져 있습니다. 오래된 것으로 표시되며, 다시 만들 때까지 이미지와 클립을 유지합니다.}}",
       "confirm": "변경"
+    }
+  },
+  "variations": {
+    "title": "{shot} · 변형",
+    "summary": "{n, plural, other {테이크 #개}}. 이것 사용을 누르면 영상에 들어갑니다.",
+    "none": "아직 테이크가 없습니다.",
+    "button": "변형 · {n}",
+    "buttonTitle": "이 샷의 모든 이미지와 클립입니다. 영상에 쓸 것을 고를 수 있습니다.",
+    "morePictures": "이미지 더 만들기",
+    "moreClips": "클립 더 만들기",
+    "moreClipsFrom": "이 이미지로 클립 더 만들기",
+    "moreClipsFromNamed": "{name}(으)로 클립 더 만들기",
+    "from": "출처: {name}",
+    "picture": "이미지 {n}",
+    "noPicture": "이미지 없음",
+    "clip": "클립 {n}",
+    "clipOf": "{picture}, 클립 {n}",
+    "noClipYet": "아직 클립 없음",
+    "coming": "준비 중",
+    "howMany": "몇 개 만들까요?",
+    "size": "크기",
+    "sizeDraft": "초안",
+    "sizeFull": "전체 크기",
+    "draftNote": "초안은 스케치입니다. 최종 패스에서 전체 크기로 다시 만듭니다.",
+    "eachSize": "각 변형은 바탕이 되는 테이크와 같은 크기로 만들어집니다.",
+    "timeLoading": "시간 계산 중…",
+    "timeFor": "{n}개에 약 {time}.",
+    "timeEach": "변형이 하나 늘 때마다 같은 시간이 더 걸립니다.",
+    "timeUnknown": "하나를 만들어 보기 전에는 시간을 알 수 없습니다.",
+    "memory": "실행 중에 약 {size}이(가) 필요합니다.",
+    "memoryShort": "지금 남은 메모리에 들어가지 않을 수 있습니다.",
+    "start": "시작",
+    "cancel": "취소",
+    "notStarted": "시작하지 못했습니다. 잠시 후 다시 시도하세요.",
+    "started": "시작했습니다. 새 변형은 만들어지는 대로 여기에 나타납니다.",
+    "locked": "샷 {n}이(가) 잠겨 있습니다. 변형을 만들려면 잠금을 해제하세요.",
+    "limit": "샷 {n}에 테이크가 {takes}개 있습니다. 샷 하나에는 {max}개까지 들어갑니다. 먼저 몇 개를 버리세요.",
+    "noSource": "이 샷에는 클립을 시작할 이미지가 없습니다. 먼저 이미지를 만드세요.",
+    "use": "이것 사용",
+    "used": "{name}이(가) 이제 영상에 들어갑니다.",
+    "stillOnly": "이 이미지에는 아직 클립이 없습니다. 클립이 만들어질 때까지 영상에서 이 샷이 빠집니다.",
+    "makeItsClip": "클립 만들기",
+    "discard": "버리기",
+    "discardOne": "{name} 버리기",
+    "discarded": "{name}을(를) 버렸습니다.",
+    "discardedMany": "{n, plural, other {테이크 #개를 버렸습니다.}}",
+    "discardOthers": "나머지 버리기",
+    "discardOthersTitle": "영상에 쓰인 테이크만 남기고 모두 뺍니다. 실행 취소로 되돌릴 수 있습니다.",
+    "undone": "되돌렸습니다.",
+    "compare": "체크한 두 개 비교",
+    "compareTitle": "테이크 두 개를 체크한 뒤 나란히 비교하세요.",
+    "compareShort": "비교",
+    "compareTwo": "한 번에 두 개까지입니다. 먼저 하나를 체크 해제하세요.",
+    "tick": "{name} 비교",
+    "mark": {
+      "inFilm": "영상에 사용 중",
+      "new": "신규"
+    },
+    "tile": {
+      "open": "{name}: 크게 열기"
+    },
+    "placeholder": {
+      "waiting": "대기 중",
+      "making": "만드는 중…",
+      "makingStep": "만드는 중… 단계 {step} / {total}",
+      "failed": "만들지 못함"
+    },
+    "tryAgain": "재시도",
+    "live": {
+      "making": "변형 {n} / {total} 만드는 중",
+      "waiting": "{n, plural, other {변형 #개가 차례를 기다리는 중}}"
+    },
+    "menu": {
+      "morePictures": "이미지 더 만들기…",
+      "moreClips": "클립 더 만들기…",
+      "moreClipsFrom": "이 이미지로 클립 더 만들기…"
+    },
+    "many": {
+      "title": "모든 샷의 변형",
+      "titleSome": "샷 {n, plural, other {#개}}의 변형",
+      "covers": "{total, plural, other {샷 #개}} 중 {n}개. 잠긴 샷과 이 작업이 맞지 않는 샷은 제외됩니다.",
+      "what": "더 만들 것",
+      "pictures": "이미지",
+      "clips": "클립 (각 샷이 쓰는 이미지에서)",
+      "nonePictures": "여기서 이미지를 더 만들 수 있는 샷이 없습니다. 잠긴 샷, 업로드한 것, 이미지로 시작하지 않는 샷은 제외됩니다.",
+      "noneClips": "여기서 아직 클립을 더 만들 수 있는 샷이 없습니다. 샷에는 먼저 이미지가 필요하며, 잠긴 샷과 업로드한 것은 제외됩니다."
     }
   }
 }

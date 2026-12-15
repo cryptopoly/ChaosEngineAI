@@ -37,6 +37,8 @@ export interface TakeCompareProps {
   quality?: Record<string, StoryboardTakeQuality>;
   /** The film's size, named in the Draft tag's explanation. */
   target?: StoryboardSize | null;
+  /** Open on these two takes (the two ticked in the Variations panel); left out, the take in use and the newest other. */
+  pair?: [string, string] | null;
 }
 
 function aspectOf(take: StoryboardTake | undefined): string {
@@ -73,11 +75,12 @@ function CompareVideo({ projectId, take, videoRef, muted, label, onMeta }: {
   );
 }
 
-export function TakeCompare({ projectId, shot, number, disabled, onPick, onClose, quality, target }: TakeCompareProps) {
+export function TakeCompare({ projectId, shot, number, disabled, onPick, onClose, quality, target, pair: asked }: TakeCompareProps) {
   const { t } = useTranslation("studio");
   const dialog = useRef<HTMLDivElement>(null);
   useDialogFocus(dialog, { onEscape: onClose });
-  const pair = defaultComparePair(shot);
+  const known = (id: string) => shot.takes.some((take) => take.id === id);
+  const pair = asked && asked[0] !== asked[1] && known(asked[0]) && known(asked[1]) ? asked : defaultComparePair(shot);
   const [ids, setIds] = useState<Record<Side, string>>(() => ({ left: pair?.[0] ?? "", right: pair?.[1] ?? "" }));
   const left = shot.takes.find((take) => take.id === ids.left);
   const right = shot.takes.find((take) => take.id === ids.right);

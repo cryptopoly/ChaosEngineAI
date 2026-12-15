@@ -1843,7 +1843,12 @@
       "title": "Creando planos",
       "titleDraft": "Generando borradores",
       "titleFinal": "Pasada final",
-      "failedSoFar": "{n, plural, one {# plano no se generó. Su tarjeta explica por qué y qué hacer.} other {# planos no se generaron. Sus tarjetas explican por qué y qué hacer.}}"
+      "failedSoFar": "{n, plural, one {# plano no se generó. Su tarjeta explica por qué y qué hacer.} other {# planos no se generaron. Sus tarjetas explican por qué y qué hacer.}}",
+      "titleVariations": "Generando variaciones",
+      "pictureOf": "imagen {n} de {total}",
+      "clipOf": "clip {n} de {total}",
+      "waiting": "{n, plural, one {# ejecución más en espera} other {# ejecuciones más en espera}}",
+      "failedVariations": "{n, plural, one {# variación no se generó. El panel Variaciones del plano explica por qué.} other {# variaciones no se generaron. El panel Variaciones de cada plano explica por qué.}}"
     },
     "conflictNotice": "Cambiado en otro lugar; se muestra la última versión",
     "defaults": {
@@ -3630,7 +3635,8 @@
     "openPicture": "Abrir la imagen {n} en grande",
     "previous": "Anterior",
     "next": "Siguiente",
-    "place": "{n} de {count}"
+    "place": "{n} de {count}",
+    "footer": "Esta toma"
   },
   "startFilm": {
     "title": "¿Qué película quieres hacer?",
@@ -3860,6 +3866,92 @@
       "title": "¿Cambiar el formato de la película?",
       "body": "{n, plural, one {# plano ya está hecho. Se marca como desactualizado y conserva su imagen y su clip hasta que lo hagas de nuevo.} other {# planos ya están hechos. Se marcan como desactualizados y conservan sus imágenes y clips hasta que los hagas de nuevo.}}",
       "confirm": "Cambiar"
+    }
+  },
+  "variations": {
+    "title": "{shot} · Variaciones",
+    "summary": "{n, plural, one {# toma} other {# tomas}}. Usar esta pone una en la película.",
+    "none": "Aún no hay tomas.",
+    "button": "Variaciones · {n}",
+    "buttonTitle": "Todas las imágenes y clips de este plano, para elegir el que usa la película.",
+    "morePictures": "Más imágenes",
+    "moreClips": "Más clips",
+    "moreClipsFrom": "Más clips de esta imagen",
+    "moreClipsFromNamed": "Más clips de {name}",
+    "from": "De {name}",
+    "picture": "Imagen {n}",
+    "noPicture": "Sin imagen",
+    "clip": "Clip {n}",
+    "clipOf": "{picture}, clip {n}",
+    "noClipYet": "Aún sin clip",
+    "coming": "En camino",
+    "howMany": "¿Cuántas?",
+    "size": "Tamaño",
+    "sizeDraft": "Borrador",
+    "sizeFull": "Tamaño completo",
+    "draftNote": "Un borrador es un boceto. La pasada final lo vuelve a generar a tamaño completo.",
+    "eachSize": "Cada variación se genera al tamaño de la toma que varía.",
+    "timeLoading": "Calculando el tiempo…",
+    "timeFor": "Unos {time} para {n}.",
+    "timeEach": "Cada variación añade el mismo tiempo otra vez.",
+    "timeUnknown": "El tiempo no se sabe hasta que se genera una.",
+    "memory": "Necesita unos {size} mientras se ejecuta.",
+    "memoryShort": "Puede que no quepa en la memoria libre ahora.",
+    "start": "Empezar",
+    "cancel": "Cancelar",
+    "notStarted": "No se inició. Vuelve a intentarlo en un momento.",
+    "started": "Iniciado. Las nuevas variaciones aparecen aquí a medida que se generan.",
+    "locked": "El plano {n} está bloqueado. Desbloquéalo para generar variaciones.",
+    "limit": "El plano {n} tiene {takes} tomas. Un plano admite {max}. Descarta algunas primero.",
+    "noSource": "Este plano no tiene una imagen de la que partir para los clips. Genera una imagen primero.",
+    "use": "Usar esta",
+    "used": "{name} está ahora en la película.",
+    "stillOnly": "Esta imagen aún no tiene clip. La película deja fuera este plano hasta que se genere uno.",
+    "makeItsClip": "Generar su clip",
+    "discard": "Descartar",
+    "discardOne": "Descartar {name}",
+    "discarded": "Se descartó {name}.",
+    "discardedMany": "{n, plural, one {# toma descartada.} other {# tomas descartadas.}}",
+    "discardOthers": "Descartar las demás",
+    "discardOthersTitle": "Quita todas las tomas excepto la que está en la película. Deshacer las devuelve.",
+    "undone": "Deshecho.",
+    "compare": "Comparar las dos marcadas",
+    "compareTitle": "Marca dos tomas y compáralas lado a lado.",
+    "compareShort": "Comparar",
+    "compareTwo": "Dos a la vez. Desmarca una primero.",
+    "tick": "Comparar {name}",
+    "mark": {
+      "inFilm": "En la película",
+      "new": "Nueva"
+    },
+    "tile": {
+      "open": "{name}: abrir en grande"
+    },
+    "placeholder": {
+      "waiting": "En espera",
+      "making": "Generando…",
+      "makingStep": "Generando… paso {step} de {total}",
+      "failed": "No se generó"
+    },
+    "tryAgain": "Reintentar",
+    "live": {
+      "making": "Se está generando la variación {n} de {total}",
+      "waiting": "{n, plural, one {# variación espera su turno} other {# variaciones esperan su turno}}"
+    },
+    "menu": {
+      "morePictures": "Más imágenes…",
+      "moreClips": "Más clips…",
+      "moreClipsFrom": "Más clips de esta imagen…"
+    },
+    "many": {
+      "title": "Variaciones para cada plano",
+      "titleSome": "Variaciones para {n, plural, one {# plano} other {# planos}}",
+      "covers": "{n} de {total, plural, one {# plano} other {# planos}}. Se omiten los planos bloqueados y los planos en los que esto no funciona.",
+      "what": "Generar más",
+      "pictures": "Imágenes",
+      "clips": "Clips, de la imagen que usa cada plano",
+      "nonePictures": "Ningún plano aquí puede generar más imágenes. Se omiten los planos bloqueados, las subidas y los planos que no parten de una imagen.",
+      "noneClips": "Ningún plano aquí puede generar más clips todavía. Un plano necesita primero una imagen; se omiten los planos bloqueados y las subidas."
     }
   }
 }

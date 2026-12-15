@@ -52,11 +52,14 @@ class LeadGuard:
     model and the final-pass one; video: the clips model), resolved by the same picker a batch uses."""
 
     def __init__(self, project_id: str, models: Callable[[str], list[str]] | None = None,
-                 before_export: Callable[[], bool] | None = None) -> None:
+                 before_export: Callable[[], bool] | None = None,
+                 rest_step: Callable[[], str | None] | None = None) -> None:
         self.project_id = project_id
         self._models = models or (lambda kind: [])
         # True while "Do the rest for me" drives this thread: it stops before Export, so the film is not rendered.
         self._before_export = before_export or (lambda: False)
+        # The step "Do the rest for me" is on (None when it does not drive this thread): it keeps the flow's order.
+        self._rest_step = rest_step or (lambda: None)
 
     def pin(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         """``args`` with the project's model named when a single render leaves it out."""
@@ -83,6 +86,12 @@ class LeadGuard:
         asked = args.get("project_id")  # on a single render it files the result under that project
         if asked is not None and asked != pid:
             return Refusal(ONE_PROJECT.format(pid=pid, what=f"Project '{asked[:70]}' is not yours."))
+        if name in ("storyboard_generate", "storyboard_shot"):
+            from backend_service.keep_going.rest import order_refusal
+
+            out_of_order = order_refusal(self._rest_step(), name, args)
+            if out_of_order:
+                return Refusal(out_of_order)
         changed = _format_changes(args) if action == "edit" else []
         if changed:
             return Refusal(FORMAT_REFUSED.format(what=", ".join(changed)), owner="format")

@@ -66,6 +66,53 @@ def _pictures_left(project: Any) -> list[int]:
     return [n for n, shot in enumerate(shots, start=1) if not has_picture(shot)]
 
 
+def _untied(project: Any) -> dict[str, list[str]]:
+    """Per shot id, the cast characters its words name that are not in the shot (not ticked, not in every shot, and
+    not left out on purpose): the shot's picture would not use their picture."""
+    from backend_service.storyboard.cast import effective_references
+    from backend_service.storyboard.planner import mentioned
+
+    out: dict[str, list[str]] = {}
+    for shot in project.shots:
+        raw = {"title": shot.title, "stillPrompt": shot.stillPrompt, "motionPrompt": shot.motionPrompt}
+        have = set(effective_references(project, shot)) | set(shot.castOut)
+        missing = [i for i in mentioned(project, raw) if i not in have]
+        room = 8 - len(shot.referenceImages)
+        if missing and room > 0:
+            out[shot.id] = missing[:room]
+    return out
+
+
+def tie_cast(store: Any, project_id: str) -> None:
+    """Tick in each shot the cast characters its words name (one Undo), so its picture uses theirs."""
+
+    def change(p: Any, folder: Any) -> None:
+        untied = _untied(p)
+        for shot in p.shots:
+            shot.referenceImages = [*shot.referenceImages, *untied.get(shot.id, [])]
+
+    store.mutate(project_id, None, change, "tie_cast")
+
+
+# What the lead may not do yet while the run is on a step (the flow's order): no shot before the style and cast
+# pictures are picked, and no shot picture or clip before the shots, so every shot's picture can use the cast.
+_BEFORE_SHOTS = ("style", "cast")
+ORDER_REFUSED = ("Not yet: this run goes in order, and it is on the {step} step. The app makes and picks the style "
+                 "and cast pictures first, then the shots are written with their cast, then the shot pictures are "
+                 "made with those pictures. Do only the step you were sent, or end your turn.")
+
+
+def order_refusal(step: str | None, name: str, args: dict[str, Any]) -> str | None:
+    """Why the lead may not make this call on ``step`` of the run (None: it may, or no run is on)."""
+    if step is None:
+        return None
+    if name == "storyboard_generate" and step in (*_BEFORE_SHOTS, "shots"):
+        return ORDER_REFUSED.format(step=step)
+    if name == "storyboard_shot" and str(args.get("action") or "") in ("add", "import") and step in _BEFORE_SHOTS:
+        return ORDER_REFUSED.format(step=step)
+    return None
+
+
 def _clips_left(film: FilmState) -> list[int]:
     return sorted(set(film.needs_clip) | set(film.needs_redo) | set(film.missing_files))
 
@@ -104,7 +151,8 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
         states["cast"] = "todo" if _cast_left(project) else "done"
     else:
         states["cast"] = "todo" if cast_to_write(project, can_write) else "skipped"
-    states["shots"] = "done" if _shots(project)["status"] == "done" and not film.no_prompt else "todo"
+    states["shots"] = ("done" if _shots(project)["status"] == "done" and not film.no_prompt and not _untied(project)
+                       else "todo")
     states["pictures"] = "done" if project.shots and not _pictures_left(project) else "todo"
     states["clips"] = "done" if project.shots and not _clips_left(film) else "todo"
     music = film.music or project.defaults.musicModel == "none" or says_no_music(project.plan.brief)
@@ -301,6 +349,8 @@ class RestAdapter:
             own = self._reference_step(project, current)
             if own is not None:
                 return View(**base, **own)
+        if current == "shots" and _untied(project):
+            return View(**base, act=lambda _req: tie_cast(self.store(), project.id))
         summary = self._summary(project, steps)
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
 

@@ -120,6 +120,66 @@ class PlanTests(RestCase):
         self.assertEqual(self.plan(project)["current"], "pictures")
 
 
+class OrderTests(RestCase):
+    """Run 2, film B: the lead wrote the shots and queued their pictures before any style or cast picture existed, so
+    no shot used the cast. The run now keeps the flow's order: style picked, cast made and picked, shots with their
+    cast, then the shot pictures with those pictures."""
+
+    def guard(self, project_id):
+        def step():
+            project = self.store.load(project_id)
+            return self.plan(project)["current"]
+        return LeadGuard(project_id, lambda kind: ["m"], rest_step=step)
+
+    def pick(self, project, ref_id):
+        project = self.candidate(project, ref_id, 1)
+        return self.op(project, "pick_candidate", refId=ref_id, candidateId=project.reference(ref_id).candidates[0].id)
+
+    def test_no_shot_and_no_shot_picture_before_the_style_and_cast_pictures(self):
+        project = self.new()
+        project, style = self.ref(project, "style", "Look", "warm orchard light")
+        project, ada = self.ref(project, "character", "Ada", "a young beekeeper")
+        guard = self.guard(project.id)
+        add = {"action": "add", "project_id": project.id, "revision": project.revision}
+        make = {"project_id": project.id, "revision": project.revision, "what": "still"}
+        for call, args in (("storyboard_shot", add), ("storyboard_generate", make)):
+            refusal = guard.check(call, args)
+            self.assertIsNotNone(refusal, call)
+            self.assertIn("style step", refusal.text)
+        project = self.pick(project, style)
+        self.assertIn("cast step", guard.check("storyboard_generate", make).text)
+        self.assertIsNotNone(guard.check("storyboard_shot", add))
+        self.assertIsNone(guard.check("storyboard_shot", {**add, "action": "edit"}))  # an owner's shot may be edited
+        project = self.pick(project, ada)
+        self.assertIsNone(guard.check("storyboard_shot", add))  # the shots now
+        self.assertIn("shots step", guard.check("storyboard_generate", make).text)
+        project = self.op(project, "add_shot", title="The swarm", stillPrompt="Ada lifts the swarm from the branch",
+                          motionPrompt="bees drift", referenceImages=[ada])
+        self.assertIsNone(guard.check("storyboard_generate", make))
+
+    def test_no_run_holds_nothing_back(self):
+        guard = LeadGuard("p1", lambda kind: ["m"])
+        self.assertIsNone(guard.check("storyboard_generate", {"project_id": "p1", "what": "still"}))
+
+    def test_a_shot_that_names_a_cast_member_gets_their_picture_before_its_own(self):
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        project, ada = self.ref(project, "character", "Ada", "a young beekeeper")
+        project, felix = self.ref(project, "character", "Felix", "her old neighbour")
+        project = self.pick(self.pick(project, ada), felix)
+        project = self.op(project, "add_shot", title="The swarm", stillPrompt="Ada holds the box while felix watches",
+                          motionPrompt="bees drift")
+        project = self.op(project, "add_shot", title="The tree", stillPrompt="An apple tree at dusk", motionPrompt="")
+        steps = self.plan(project)
+        self.assertEqual(steps["current"], "shots")
+        view = self.adapter().read(goal="x", project_id=project.id)
+        self.assertIsNotNone(view.act)
+        self.assertFalse(view.next_step)  # the app ties the cast itself; no turn for the writer
+        view.act(None)
+        project = self.store.load(project.id)
+        self.assertEqual([s.referenceImages for s in project.shots], [[ada, felix], []])
+        self.assertEqual(self.plan(project)["current"], "pictures")
+
+
 class WriterCastTests(RestCase):
     """D0244: a film with no cast and a chat model loaded gets the writer's cast; one picture each, the first picked."""
 

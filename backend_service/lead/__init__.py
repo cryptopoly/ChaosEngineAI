@@ -64,8 +64,10 @@ def visible(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 # Added to the lead's text while "Do the rest for me" drives the thread (``keep_going/rest.py``).
-REST_TEXT = ("This run is \"Do the rest for me\": the app sends you the steps that are not done, one at a time. The "
-             "owner checks the film and exports it, so never call storyboard_render in this run.")
+REST_TEXT = ("This run is \"Do the rest for me\": the app sends you the steps that are not done, one at a time. Do "
+             "only the step you are sent: the style and cast pictures come before the shots, and the shots before "
+             "their pictures, so each shot's picture can use the cast. The owner checks the film and exports it, so "
+             "never call storyboard_render in this run.")
 
 
 def lead_text(project: Any, rest: bool = False) -> str:
@@ -81,3 +83,18 @@ def rest_run(state: Any, session_id: str) -> bool:
 
     run = keep_going.for_state(state).get(session_id)
     return run is not None and run.state in ("running", "waiting") and is_rest(run)
+
+
+def rest_step(state: Any, session_id: str, project_id: str) -> str | None:
+    """The step "Do the rest for me" is on while it drives this lead thread (``rest.plan``'s current), else None."""
+    if not rest_run(state, session_id):
+        return None
+    from backend_service.keep_going.rest import plan_for
+    from backend_service.routes.storyboard import get_store
+
+    store = get_store()
+    try:
+        project = store.load(project_id)
+    except Exception:  # noqa: BLE001 - a project that cannot be read holds nothing back; the tool reports it
+        return None
+    return plan_for(project, store.folder(project.id), state)["current"]

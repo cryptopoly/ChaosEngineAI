@@ -740,7 +740,8 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
         from backend_service.tools.studio import studio_registry as _studio_registry
 
         lead_guard = LeadGuard(lead_project.id, project_models(app_request, lead_project.id),
-                               before_export=lambda: _lead.rest_run(chaosengine, session_id_for_cancel))
+                               before_export=lambda: _lead.rest_run(chaosengine, session_id_for_cancel),
+                               rest_step=lambda: _lead.rest_step(chaosengine, session_id_for_cancel, lead_project.id))
         from backend_service.tools.studio_tiers import DEFAULT_TIER, tier_from_text
         from backend_service.tools.studio_gate import StudioGate
 

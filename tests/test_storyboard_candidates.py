@@ -130,7 +130,7 @@ class JobTests(CandidateCase):
         job, maker = self.run_job(p, elara, count=2)
         self.assertTrue(candidates.wait(job.id))
         self.assertEqual((job.state, job.references, job.note), ("done", [style_path], None))
-        self.assertEqual((job.width, job.height), (768, 1024))
+        self.assertEqual((job.width, job.height), (640, 1152))
         self.assertEqual([call["refs"] for call in maker.calls], [[style_path], [style_path]])
         prompt = maker.calls[0]["prompt"]
         for words in ("Elara: a young elf, green eyes", candidate_make.FOLLOW_PICTURE, "carved wood puppets"):
@@ -220,6 +220,13 @@ class JobTests(CandidateCase):
         with self.assertRaises(ValueError):
             candidates.price(SimpleNamespace(), p, "r_nope", 4)
 
+    def test_a_candidate_keeps_the_makers_time_without_the_load(self):
+        p, style, _ = self.styled(picked=False)
+        maker = FakeMaker(self.src)
+        timed = lambda *args: (*maker(*args)[:1], {"model": "FLUX 3 Klein", "seed": args[2], "seconds": 12.5})  # noqa: E731
+        p, _ = self.made(p, style, maker=timed)
+        self.assertEqual(p.reference(style).candidates[0].seconds, 12.5)
+
     def test_the_price_counts_the_reference_pictures(self):
         """A cast picture made with the style picture takes about twice one made without (2026-12-15 run)."""
         p, style, elara = self.styled()  # the style picture is picked: Elara is made with it
@@ -245,7 +252,8 @@ class RealMakerTests(StoreCase):
 
         def fake_generate(request, body):
             sent["body"] = body
-            return {"artifacts": [{"imagePath": str(png(self.src / "out.png")), "modelName": "FLUX 3 Klein", "seed": 77}]}
+            return {"artifacts": [{"imagePath": str(png(self.src / "out.png")), "modelName": "FLUX 3 Klein", "seed": 77,
+                                   "timings": {"loadSeconds": 30.0, "totalSeconds": 50.0}}]}
 
         with mock.patch("backend_service.mcp_bridge.tools._recommended", return_value={"steps": 4}), \
                 mock.patch("backend_service.helpers.job_queue.HEAVY_JOBS.slot", return_value=nullcontext()) as slot, \
@@ -256,7 +264,7 @@ class RealMakerTests(StoreCase):
         self.assertEqual(body.referenceImagePaths, [str((self.folder(p) / rel).resolve())])
         self.assertEqual((body.seed, body.width, body.height, body.steps, body.modelId), (77, 768, 1024, 4, "flux3"))
         slot.assert_called_once_with("image", "storyboard", "Film: Elara pictures", batch="cj_1")
-        self.assertEqual((info["model"], info["seed"]), ("FLUX 3 Klein", 77))
+        self.assertEqual((info["model"], info["seed"], info["seconds"]), ("FLUX 3 Klein", 77, 20.0))  # no load
         self.assertTrue(Path(path).is_file())
 
 
@@ -415,16 +423,56 @@ class CastPromptTests(StoreCase):
     def test_a_cast_picture_is_a_neutral_full_length_reference(self):
         p = self.op(self.new(), "add_reference", kind="character", name="Mara", description="a woman in her seventies")
         ref = p.references.characters[0]
-        prompt = candidate_make.prompt_for(p, ref, "character", ref.description, with_picture=False)
-        self.assertTrue(prompt.startswith("Mara: a woman in her seventies."))
-        for words in ("full-length", "head to feet", "neutral pose", "plain light grey background"):
+        prompt = candidate_make.prompt_for(p, ref, "character", ref.description, with_picture=True)
+        # The framing comes first (run 2: Mara was cut at mid-thigh), then who, then the neutral pose.
+        self.assertTrue(prompt.startswith("Full-length picture of one person, the whole body from head to feet"))
+        self.assertIn("Mara: a woman in her seventies.", prompt)
+        for words in ("shoes visible", "neutral pose", "below the feet", "plain light grey background", "No border",
+                      "not its framing or border"):
             self.assertIn(words, prompt)
         self.assertNotIn("head to waist", prompt)
+        w, h = candidate_make.size(p, "character")  # a tall portrait the standing figure fits in
+        self.assertEqual((w % 64, h % 64), (0, 0))
+        self.assertLessEqual(w / h, 9 / 16 + 1e-6)
+
+    def test_a_style_picture_fills_the_frame_with_no_border(self):
+        """Run 2: the style picture's rounded film-gate border was copied into cast and shot pictures."""
+        p = self.op(self.new(), "add_reference", kind="style", description="35 mm film look")
+        ref = p.references.styles[0]
+        prompt = candidate_make.prompt_for(p, ref, "style", ref.description, with_picture=False)
+        for words in ("filling the whole picture", "No border", "no rounded corners", "no film edges"):
+            self.assertIn(words, prompt)
+        self.assertNotIn("One frame of the film", prompt)
+        self.assertIn("no borders or frames", planner_cast.SYSTEM)
+
+    def test_a_still_with_reference_pictures_takes_only_the_look_from_them(self):
+        from backend_service.storyboard import generators
+
+        p = self.op(self.new(shots=1), "add_reference", kind="character", name="Theo", description="a boy of ten")
+        shot = p.shots[0]
+        with mock.patch.object(generators, "reference_paths", return_value=["/m/theo.png"]):
+            paths, prompt, *_ = generators.still_references(p, shot, self.folder(p), MFLUX, "Theo looks down the stairs.")
+        self.assertEqual(paths, ["/m/theo.png"])
+        self.assertTrue(prompt.endswith(generators.REFERENCE_NOTE))
+        for words in ("pose them as written here", "no border"):
+            self.assertIn(words, generators.REFERENCE_NOTE)
+        with mock.patch.object(generators, "reference_paths", return_value=[]):
+            _, plain, *_ = generators.still_references(p, shot, self.folder(p), MFLUX, "An empty stair.")
+        self.assertNotIn(generators.REFERENCE_NOTE, plain)  # no picture in: nothing to say about pictures
+
+    def test_a_candidate_is_timed_without_the_model_load(self):
+        """Run 2: the first style pictures' clock ran through the model load and the writer stepping aside, so the
+        cast price read 1.7 to 2.7x over."""
+        art = {"timings": {"loadSeconds": 31.0, "totalSeconds": 52.5, "warm": False}}
+        self.assertEqual(candidate_make.work_seconds(art), 21.5)
+        self.assertEqual(candidate_make.work_seconds({"timings": {"totalSeconds": 18.0, "loadSeconds": 0.0}}), 18.0)
+        self.assertIsNone(candidate_make.work_seconds({}))
+        self.assertIsNone(candidate_make.work_seconds({"timings": {"totalSeconds": 5.0, "loadSeconds": 6.0}}))
 
     def test_shot_prompts_say_each_characters_pose(self):
         from backend_service.storyboard import planner
 
-        self.assertIn("their pose, action and where they face", planner.SYSTEM)
+        self.assertIn("their pose, action and where they face, never just standing facing us", planner.SYSTEM)
         self.assertLess(len(planner.SYSTEM), 2600)  # small enough for a local writer
 
 

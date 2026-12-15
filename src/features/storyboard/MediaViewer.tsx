@@ -20,8 +20,10 @@ export interface ViewerItem {
   version?: string | null;
   kind: "still" | "clip";
   label: string;
-  /** The shot take this item shows: the footer's actions work on it. Absent for a cast picture or a board card. */
+  /** The shot take this item shows: the footer's actions work on it. Absent for a cast picture. */
   takeId?: string;
+  /** The shot the take belongs to, in a viewer that steps through several shots (the Board, the Overview's sheet). */
+  shotId?: string;
   /** The take holds a still, so More clips from this picture can start from it. */
   hasStill?: boolean;
 }
@@ -80,8 +82,11 @@ export interface MediaViewerProps {
   items: ViewerItem[];
   start?: number;
   onClose: () => void;
-  /** A footer of actions under an item that is a shot's take (`item.takeId`). */
-  takeActions?: ViewerTakeActions;
+  /**
+   * A footer of actions under an item that is a shot's take (`item.takeId`). A viewer of several shots gives each item
+   * its own shot's actions (a function of the item on screen).
+   */
+  takeActions?: ViewerTakeActions | ((item: ViewerItem) => ViewerTakeActions | undefined);
 }
 
 /** The footer's buttons for one item, in order; none for an item that is not a take. Pure so it is tested. */
@@ -117,9 +122,10 @@ export function MediaViewer({ projectId, items, start = 0, onClose, takeActions 
   }, [empty]);
   if (!item) return null;
   const several = items.length > 1;
-  const footer = viewerFooterActions(item, takeActions);
-  const makeOff = takeActions?.makeOff ?? null;
-  const busy = Boolean(takeActions?.disabled);
+  const actions = typeof takeActions === "function" ? takeActions(item) : takeActions;
+  const footer = viewerFooterActions(item, actions);
+  const makeOff = actions?.makeOff ?? null;
+  const busy = Boolean(actions?.disabled);
   return (
     <div className="modal-overlay picker-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div
@@ -195,15 +201,15 @@ export function MediaViewer({ projectId, items, start = 0, onClose, takeActions 
                   return <span key={action} className="badge accent">{t("variations.mark.inFilm", { defaultValue: "In the film" })}</span>;
                 case "use":
                   return (
-                    <button key={action} type="button" className="primary-button" disabled={busy} onClick={() => takeActions?.onUse?.(id)}>
+                    <button key={action} type="button" className="primary-button" disabled={busy} onClick={() => actions?.onUse?.(id)}>
                       {t("variations.use", { defaultValue: "Use this" })}
                     </button>
                   );
                 case "more-clips":
                   return (
                     <button key={action} type="button" className="secondary-button" disabled={busy || makeOff !== null} title={makeOff ?? undefined}
-                      onClick={() => takeActions?.onMoreClips?.(id)}>
-                      {takeActions?.fromPicture
+                      onClick={() => actions?.onMoreClips?.(id)}>
+                      {actions?.fromPicture
                         ? t("variations.moreClipsFrom", { defaultValue: "More clips from this picture" })
                         : t("variations.moreClips", { defaultValue: "More clips" })}
                     </button>
@@ -211,13 +217,13 @@ export function MediaViewer({ projectId, items, start = 0, onClose, takeActions 
                 case "more-pictures":
                   return (
                     <button key={action} type="button" className="secondary-button" disabled={busy || makeOff !== null} title={makeOff ?? undefined}
-                      onClick={() => takeActions?.onMorePictures?.()}>
+                      onClick={() => actions?.onMorePictures?.()}>
                       {t("variations.morePictures", { defaultValue: "More pictures" })}
                     </button>
                   );
                 default:
                   return (
-                    <button key={action} type="button" className="secondary-button" disabled={busy} onClick={() => takeActions?.onDiscard?.(id)}>
+                    <button key={action} type="button" className="secondary-button" disabled={busy} onClick={() => actions?.onDiscard?.(id)}>
                       {t("variations.discard", { defaultValue: "Discard" })}
                     </button>
                   );

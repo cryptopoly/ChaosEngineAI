@@ -6,21 +6,25 @@
  * Rework flow) and the board has one chat (the project's direction chat). With a song attached, its sections run along
  * the bottom as a ruler. Card positions are saved with the project (`place_cards`), so they survive a reload and Undo
  * moves a card back. A shot's variations (its takes) show as a count on its card and as the compact Variations panel
- * in the side column; the toolbar opens the full panel for one shot, or asks for more of several at once.
+ * in the side column; the toolbar opens the full panel for one shot, or asks for more of several at once. A shot's
+ * picture shown large has the take footer, acting on that shot (More pictures and More clips open its panel ready).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject } from "../../../types";
+import { useLeadHold } from "../lead/LeadHold";
 import type { PlanChatDeps } from "../PlanTab";
+import { shotItemTakeActions } from "../PlanShotRow";
+import type { TFn } from "../qualityText";
 import type { ProjectTabId } from "../projectRoute";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { BoardAddPictures } from "./BoardAddPictures";
 import { BoardCanvas } from "./BoardCanvas";
-import { orderShots, sameOrder, type Pos } from "./boardLogic";
+import { boardViewerItems, orderShots, sameOrder, type Pos } from "./boardLogic";
 import { BoardSide } from "./BoardSide";
 import { BoardToolbar } from "./BoardToolbar";
 import { MediaViewer } from "../MediaViewer";
-import { MoreVariationsDialog, ShotVariations } from "../variations";
+import { MoreVariationsDialog, ShotVariations, type VariationAction } from "../variations";
 import { useBoardInput } from "./useBoardInput";
 import { useBoardPositions } from "./useBoardPositions";
 import { useBoardView } from "./useBoardView";
@@ -48,8 +52,13 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
   const [notice, setNotice] = useState<string | null>(null);
   // The card whose picture is shown large (B1465); null while the viewer is closed.
   const [viewing, setViewing] = useState<string | null>(null);
-  // The shot whose Variations panel is open, and the shots a "More pictures… / More clips…" dialog is for.
-  const [variationsOf, setVariationsOf] = useState<string | null>(null);
+  // What had focus when the viewer opened (a card, Open large): More pictures or More clips under it give focus back
+  // there before the viewer closes, so the Variations panel they open gives it back there too.
+  const viewerOpener = useRef<HTMLElement | null>(null);
+  // The shot whose Variations panel is open (with the count ready for `start`), and the shots a "More pictures… /
+  // More clips…" dialog is for.
+  const [variationsOf, setVariationsOf] = useState<{ shotId: string; start?: { action: VariationAction; takeId?: string } } | null>(null);
+  const hold = useLeadHold();
   const [moreFor, setMoreFor] = useState<{ shotIds: string[]; action: "more-stills" | "more-clips" } | null>(null);
   const { cards, pos } = positions;
 
@@ -72,10 +81,20 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
     c.kind === "shot"
       ? `${t("board.shot.untitled", { defaultValue: "Shot {n}", n: c.number ?? 0 })}${c.title ? ` · ${c.title}` : ""}`
       : c.title || t("board.freestyle.unnamed", { defaultValue: "Unnamed" });
+  const openViewer = (id: string) => {
+    if (!viewable.some((c) => c.id === id)) return;
+    viewerOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setViewing(id);
+  };
+  const viewerActions = shotItemTakeActions(project, story, hold, t as unknown as TFn, (shotId, start) => {
+    viewerOpener.current?.focus();
+    setViewing(null);
+    setVariationsOf({ shotId, start });
+  });
   const shotIds = project.shots.map((s) => s.id);
   const selectedShotIds = selection.filter((id) => shotIds.includes(id));
   const selectedShots = selectedShotIds.length;
-  const variationsIndex = variationsOf ? shotIds.indexOf(variationsOf) : -1;
+  const variationsIndex = variationsOf ? shotIds.indexOf(variationsOf.shotId) : -1;
   const variationsShot = variationsIndex >= 0 ? project.shots[variationsIndex] : null;
   const nextOrder = orderShots(shotIds, selection, pos);
   const canOrder = shotIds.length > 1 && !sameOrder(nextOrder, shotIds);
@@ -110,8 +129,8 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
           onClear={() => setSelected([])}
           onOrder={() => void order()}
           onAddFiles={(files) => setAdding({ files, at: centre() })}
-          onOpenLarge={selection.length === 1 && viewable.some((c) => c.id === selection[0]) ? () => setViewing(selection[0]) : undefined}
-          onVariations={selectedShots === 1 ? () => setVariationsOf(selectedShotIds[0]) : undefined}
+          onOpenLarge={selection.length === 1 && viewable.some((c) => c.id === selection[0]) ? () => openViewer(selection[0]) : undefined}
+          onVariations={selectedShots === 1 ? () => setVariationsOf({ shotId: selectedShotIds[0] }) : undefined}
           onMorePictures={selectedShots >= 2 ? () => setMoreFor({ shotIds: selectedShotIds, action: "more-stills" }) : undefined}
           onMoreClips={selectedShots >= 2 ? () => setMoreFor({ shotIds: selectedShotIds, action: "more-clips" }) : undefined}
         />
@@ -127,7 +146,7 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
           input={input}
           song={project.song ?? null}
           onDropPictures={(files, at) => setAdding({ files, at })}
-          onOpenCard={(id) => viewable.some((c) => c.id === id) && setViewing(id)}
+          onOpenCard={openViewer}
         />
         {project.song ? null : (
           <p className="muted-text board-tab__hint">
@@ -140,13 +159,15 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
       {viewing && viewable.some((c) => c.id === viewing) ? (
         <MediaViewer
           projectId={project.id}
-          items={viewable.map((c) => ({ rel: c.image as string, kind: c.imageIsClip ? ("clip" as const) : ("still" as const), label: cardName(c) }))}
+          items={boardViewerItems(cards, project, cardName)}
           start={viewable.findIndex((c) => c.id === viewing)}
+          takeActions={viewerActions}
           onClose={() => setViewing(null)}
         />
       ) : null}
       {variationsShot ? (
         <ShotVariations
+          key={`${variationsShot.id}:${variationsOf?.start?.action ?? ""}:${variationsOf?.start?.takeId ?? ""}`}
           projectId={project.id}
           project={project}
           shot={variationsShot}
@@ -155,6 +176,7 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
           quality={story.guide?.quality.takes[variationsShot.id]}
           target={story.guide?.quality.target}
           draftSize={story.guide?.quality.draftSize}
+          start={variationsOf?.start}
           onClose={() => setVariationsOf(null)}
         />
       ) : null}

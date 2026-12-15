@@ -5,7 +5,28 @@
  */
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { MediaViewer, type ViewerItem, type ViewerTakeActions } from "./MediaViewer";
+import { MediaViewer, type MediaViewerProps, type ViewerItem, type ViewerTakeActions } from "./MediaViewer";
+
+/** The footer with More clips and More pictures giving focus back (`handOff`) before they go on. */
+function handingOff(actions: ViewerTakeActions | undefined, handOff: () => void): ViewerTakeActions | undefined {
+  if (!actions) return undefined;
+  const { onMoreClips, onMorePictures } = actions;
+  return {
+    ...actions,
+    onMoreClips: onMoreClips
+      ? (takeId) => {
+          handOff();
+          onMoreClips(takeId);
+        }
+      : undefined,
+    onMorePictures: onMorePictures
+      ? () => {
+          handOff();
+          onMorePictures();
+        }
+      : undefined,
+  };
+}
 
 export interface OpenLargeProps {
   projectId: string;
@@ -15,8 +36,8 @@ export interface OpenLargeProps {
   label: string;
   className?: string;
   children: ReactNode;
-  /** The footer under a shot's take (Use this, More clips from this picture, More pictures, Discard). */
-  takeActions?: ViewerTakeActions;
+  /** The footer under a shot's take (Use this, More clips from this picture, More pictures, Discard), or each item's. */
+  takeActions?: MediaViewerProps["takeActions"];
 }
 
 export function OpenLarge({ projectId, items, start = 0, label, className, children, takeActions }: OpenLargeProps) {
@@ -29,24 +50,7 @@ export function OpenLarge({ projectId, items, start = 0, label, className, child
     button.current?.focus();
     setOpen(false);
   };
-  const { onMoreClips, onMorePictures } = takeActions ?? {};
-  const footer: ViewerTakeActions | undefined = takeActions
-    ? {
-        ...takeActions,
-        onMoreClips: onMoreClips
-          ? (takeId) => {
-              handOff();
-              onMoreClips(takeId);
-            }
-          : undefined,
-        onMorePictures: onMorePictures
-          ? () => {
-              handOff();
-              onMorePictures();
-            }
-          : undefined,
-      }
-    : undefined;
+  const footer = typeof takeActions === "function" ? (item: ViewerItem) => handingOff(takeActions(item), handOff) : handingOff(takeActions, handOff);
   return (
     <>
       <button ref={button} type="button" className={`open-large ${className ?? ""}`.trim()} aria-label={label}

@@ -12,9 +12,11 @@ import { STILL_SECONDS, addVariations, loadFilm, mockVariationRuns, sampleFilm }
 //   2. The four takes arrive grouped under their picture, marked New; the film's take is unchanged.
 //   3. Use this on clip 3; Discard the others; Undo brings them back.
 //   4. The large viewer's footer starts More pictures.
-//   5. Board: the stack mark with the count; select the shot; pick from the side column.
+//   5. Board: the stack mark with the count; select the shot; pick from the side column. The Board's and the
+//      Overview's pictures shown large have the take footer, as the Drafts card's and the Shots page's do.
 //   6. Shots page: every row shows its picture; Variations for every shot… shows the total time.
 //   7. 375 px wide: the Shots rows put the picture above; the panel is a sheet; nothing is cut off.
+//   8. A run started while another runs waits its turn: the panel shows its steps; the run bar cancels it.
 // The Variations panel's own names (its dialog "Shot 1 · Variations", "More clips", the 1 / 2 / 4 radios, Start,
 // "Use this", "Discard the others", "New", "In the film") are the plan's words (section 2.4 and 2.5).
 
@@ -129,6 +131,50 @@ test.describe("shot variations", () => {
     // The toolbar's Variations opens the whole panel.
     await page.getByRole("toolbar", { name: "Board tools" }).getByRole("button", { name: "Variations", exact: true }).click();
     await expect(panel(page, 1)).toBeVisible();
+  });
+
+  test("5. Board: a shot's picture shown large has the take footer; More pictures opens its panel ready, and focus comes back", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Variations board large");
+    const runs = await mockVariationRuns(page, film);
+    await openProject(page, film.name, "Board");
+    const card = page.locator(`[data-card-id="${film.shots[1].id}"]`);
+    await card.dblclick();
+    await expect(viewer(page)).toBeVisible();
+    const footer = viewer(page).getByRole("group", { name: "This take" });
+    await expect(footer).toContainText("In the film");
+    await footer.getByRole("button", { name: "More pictures" }).click();
+    await expect(viewer(page)).toHaveCount(0);
+    const dialog = panel(page, 2);
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("radio", { name: "2", exact: true }).click();
+    await dialog.getByRole("button", { name: "Start" }).click();
+    await expect.poll(() => runs.starts.length).toBe(1);
+    expect(runs.starts[0]).toMatchObject({ what: "more-stills", count: 2, shotIds: [film.shots[1].id] });
+    await expect(dialog.getByText(/^Started\./)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(card).toBeFocused();
+  });
+
+  test("5. Overview: a shot's picture shown large has the take footer; More clips opens its panel ready, and focus comes back", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Variations overview large");
+    const runs = await mockVariationRuns(page, film);
+    await openProject(page, film.name, "Overview");
+    const open = page.getByRole("button", { name: "Open shot 2 large" });
+    await open.click();
+    const footer = viewer(page).getByRole("group", { name: "This take" });
+    await expect(footer).toContainText("In the film");
+    await footer.getByRole("button", { name: "More clips from this picture" }).click();
+    await expect(viewer(page)).toHaveCount(0);
+    const dialog = panel(page, 2);
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Start" }).click();
+    await expect.poll(() => runs.starts.length).toBe(1);
+    expect(runs.starts[0]).toMatchObject({ what: "more-clips", count: 2, takeId: film.shots[1].activeTake, shotIds: [film.shots[1].id] });
+    await expect(dialog.getByText(/^Started\./)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
   });
 
   test("6. Shots page: every row shows its picture, which opens large, with the take count", async ({ page, request }) => {

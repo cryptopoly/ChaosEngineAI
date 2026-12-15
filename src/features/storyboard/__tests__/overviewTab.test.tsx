@@ -66,8 +66,8 @@ describe("Overview after the stage rail (audit change 1)", () => {
     expect(html).not.toContain('aria-label="Open shot 3 large"');
     expect(html.match(/aria-label="Go to shot \d"/g)).toHaveLength(3);
     expect(sheetItems(made, (n) => `Shot ${n}`)).toEqual([
-      { shotId: "a", rel: "a.mp4", version: "h2", kind: "clip", label: "Shot 1" },
-      { shotId: "b", rel: "b.png", version: "h1", kind: "still", label: "Shot 2" },
+      { shotId: "a", takeId: "t1", hasStill: true, rel: "a.mp4", version: "h2", kind: "clip", label: "Shot 1" },
+      { shotId: "b", takeId: "t2", hasStill: true, rel: "b.png", version: "h1", kind: "still", label: "Shot 2" },
     ]);
   });
 

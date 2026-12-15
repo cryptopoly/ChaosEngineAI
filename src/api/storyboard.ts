@@ -394,6 +394,15 @@ export interface StoryboardEstimate {
   room?: "fits" | "chat-unloads" | "short" | "unknown";
   /** Both passes for the same shots: drafts and the final pass on the kept shots. */
   passes?: { draft: StoryboardPassEstimate; final: StoryboardPassEstimate };
+  /** Variations (`more-stills` / `more-clips`) only: how many a shot. */
+  count?: number;
+  /** Variations only: every shot priced at the draft size (true) or the full size (false); null when they differ. */
+  draft?: boolean | null;
+  /** Variations only: the size they are priced at; null when the shots differ. */
+  width?: number | null;
+  height?: number | null;
+  /** Variations only: the sentence a batch with this request would be refused with before it starts; null when it would start. */
+  refusal?: string | null;
 }
 
 export async function estimateStoryboardBatch(

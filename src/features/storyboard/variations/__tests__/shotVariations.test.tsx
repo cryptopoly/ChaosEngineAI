@@ -147,6 +147,14 @@ describe("the How many popover", () => {
     expect(html).toContain("Install a picture model in Image Studio first.");
   });
 
+  it("keeps Start off with the sentence the backend would refuse the request with", () => {
+    const refusal = "Shot 1 has no picture yet. Make its picture first, then ask for more clips.";
+    estimated.value = estimate({ what: "more-clips", refusal });
+    const html = render({ start: { action: "more-clips" } });
+    expect(html.match(startButton)?.[1]).toBe(' disabled=""');
+    expect(html).toContain(`<p class="variations-popover__reason" role="note">${refusal}</p>`);
+  });
+
   it("keeps Start and More pictures off while the lead holds the project", () => {
     estimated.value = estimate();
     const reason = "The lead is working on this project.";

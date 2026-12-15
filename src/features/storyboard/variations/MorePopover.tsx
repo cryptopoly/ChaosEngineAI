@@ -57,7 +57,8 @@ export function MorePopover(props: MorePopoverProps) {
   }, []);
 
   const missing = modelsMissingReason(estimate);
-  const reason = blocked ?? missing;
+  // The backend's own refusal of this request (a shot with no picture, the take limit), once its answer is in.
+  const reason = blocked ?? missing ?? (loading ? null : estimate?.refusal ?? null);
   const off = reason !== null || Boolean(props.starting);
   const title =
     props.title !== undefined

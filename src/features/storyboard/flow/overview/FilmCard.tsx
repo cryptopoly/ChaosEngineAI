@@ -13,6 +13,7 @@ import { FormatFields } from "../../FormatFields";
 import { fitContext, formatPatch, type VideoFitSource } from "../../formatLogic";
 import { suggestedBrief } from "../../lead/briefSuggestion";
 import { LENGTH_CHOICES, planOf } from "../../planLogic";
+import { PlanSuggestion } from "../../PlanSuggestion";
 import { failureOf, useElapsed } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { useUnsavedText } from "../../useUnsavedText";
@@ -206,6 +207,8 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
           {!otherValid ? (
             <span className="error-text" role="alert">{t("flow.overview.film.otherRange", { defaultValue: "A film is 5 to 600 seconds long." })}</span>
           ) : null}
+          {/* How many shots a film of this length takes, from the brief or the length (the Shots step writes them). */}
+          <PlanSuggestion brief={brief} target={plan.filmSeconds} lengthText={(seconds) => lengthText(t, seconds)} onUseLength={setLength} />
         </div>
       </div>
 

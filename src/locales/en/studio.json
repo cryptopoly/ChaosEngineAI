@@ -4048,7 +4048,7 @@
       "skipped": "Skipped: the shots get the style in words only. Make or add a picture at any time.",
       "tilePicked": "{name}, picked",
       "timeEstimated": "About {time} for {count} pictures, estimated",
-      "timeMeasured": "About {time} for {count} pictures, measured on this film",
+      "timeMeasured": "About {time} for {count} pictures, timed from this film's earlier pictures",
       "timeUnknown": "{count} pictures; no time known for this model yet",
       "unpickTitle": "Click again to un-pick",
       "wordsFirst": "Write the style first, or let the writer do it.",

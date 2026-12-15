@@ -49,7 +49,7 @@ export function TimeLine({ estimate, count, model }: { estimate: StoryboardCandi
       <span>
         {facts
           ? facts.measured
-            ? t("flow.style.timeMeasured", { defaultValue: "About {time} for {count} pictures, measured on this film", time: facts.time, count })
+            ? t("flow.style.timeMeasured", { defaultValue: "About {time} for {count} pictures, timed from this film's earlier pictures", time: facts.time, count })
             : t("flow.style.timeEstimated", { defaultValue: "About {time} for {count} pictures, estimated", time: facts.time, count })
           : t("flow.style.timeUnknown", { defaultValue: "{count} pictures; no time known for this model yet", count })}
         {model ? <span className="muted-text"> · {model}</span> : null}

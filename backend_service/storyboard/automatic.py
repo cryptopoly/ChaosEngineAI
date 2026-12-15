@@ -20,7 +20,7 @@ def has_cast(project: Any) -> bool:
 def has_look_pictures(project: Any) -> bool:
     """A cast, or a style with a picture: either is carried into every still by reference pictures, so Automatic
     takes a model that keeps a look from pictures (the Style step's picked picture, WP3)."""
-    return has_cast(project) or any(r.images for r in project.references.styles)
+    return has_cast(project) or any(r.images for r in getattr(project.references, "styles", ()))
 
 
 def film_model_id(request: Any, project: Any, kind: str) -> str | None:

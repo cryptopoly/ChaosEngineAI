@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject, StoryboardReference } from "../../../../types";
 import { IN_EVERY_SHOT } from "../../../../types/storyboard";
-import { isInEveryShot } from "../../castLock";
+import { isEmptyReference, isInEveryShot } from "../../castLock";
 import { ProjectImage } from "../../ProjectMedia";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { describeReference } from "../style/candidatesApi";
@@ -108,6 +108,11 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
             />
           </div>
           {writer.error ? <Callout tone="error">{writer.error}</Callout> : null}
+          {isEmptyReference(reference) ? (
+            <p className="muted-text" role="note">
+              {t("cast.emptyNote", { defaultValue: "Empty: give it a name, a few words or a picture, or remove it. Until then no shot uses it." })}
+            </p>
+          ) : null}
           <div className="flow-ref-strip">
             <span className="flow-refs__eyebrow">{t("flow.cast.madeWith", { defaultValue: "Made with" })}</span>
             {style ? (

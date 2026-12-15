@@ -76,8 +76,10 @@ def music_tag_settings(fields: dict[str, Any]) -> dict[str, Any]:
     return settings
 
 
-def embed_flac_tags(path: Path, settings: dict[str, Any], encoder: str) -> bool:
-    """Replace the file's Vorbis comment block with ``ENCODER`` and the ``COMMENT`` JSON. False on failure."""
+def embed_flac_tags(path: Path, settings: dict[str, Any] | None, encoder: str, title: str | None = None) -> bool:
+    """Replace the file's Vorbis comment block with ``TITLE`` (when given), ``ENCODER`` and the ``COMMENT`` JSON.
+
+    ``settings=None`` writes the title alone (the machine-generated tag is switched off). False on failure."""
     try:
         data = path.read_bytes()
         blocks, audio_at = _blocks(data)
@@ -85,9 +87,14 @@ def embed_flac_tags(path: Path, settings: dict[str, Any], encoder: str) -> bool:
         return False
     if not blocks or blocks[0][0] != _STREAMINFO:
         return False
-    comment = COMMENT_PREFIX + json.dumps(music_tag_settings(settings), ensure_ascii=False, separators=(",", ":"))
+    comments: list[tuple[str, str]] = []
+    if title:
+        comments.append(("TITLE", title))
+    if settings is not None:
+        comment = COMMENT_PREFIX + json.dumps(music_tag_settings(settings), ensure_ascii=False, separators=(",", ":"))
+        comments += [("ENCODER", encoder), ("COMMENT", comment)]
     kept = [(kind, body) for kind, body in blocks if kind not in (_PADDING, _VORBIS_COMMENT)]
-    kept.append((_VORBIS_COMMENT, _vorbis_body("ChaosEngineAI", [("ENCODER", encoder), ("COMMENT", comment)])))
+    kept.append((_VORBIS_COMMENT, _vorbis_body("ChaosEngineAI", comments)))
     kept.append((_PADDING, b"\x00" * _PADDING_BYTES))
     out = bytearray(_FLAC_MAGIC)
     for index, (kind, body) in enumerate(kept):

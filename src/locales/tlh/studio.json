@@ -1660,7 +1660,9 @@
       "varyTitle": "wIv rap, seed veb ({seed}).",
       "latestTrack": null,
       "latestSound": null,
-      "emptyRunning": null
+      "emptyRunning": null,
+      "revealFile": null,
+      "copyFailed": null
     },
     "options": {
       "reference": "Hal wab",
@@ -1817,7 +1819,16 @@
       "done": null
     },
     "modelPicker": null,
-    "aceMusicPackMissing": null
+    "aceMusicPackMissing": null,
+    "save": {
+      "titleLabel": null,
+      "titlePlaceholder": null,
+      "folderLabel": null,
+      "libraryDefault": null,
+      "choose": null,
+      "useDefault": null,
+      "note": null
+    }
   },
   "audioPlayer": {
     "timeOf": "{total}vo' {current}"
@@ -2908,7 +2919,8 @@
       "newest": "chu' wa'DIch",
       "oldest": "ngo' wa'DIch"
     },
-    "subtitle": "{tracks, plural, other {# bom}} · {sounds, plural, other {# wab}} · {size} pollu'"
+    "subtitle": "{tracks, plural, other {# bom}} · {sounds, plural, other {# wab}} · {size} pollu'",
+    "revealFile": null
   },
   "musicModels": {
     "action": {

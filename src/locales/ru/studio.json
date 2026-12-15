@@ -1660,7 +1660,9 @@
       "varyTitle": "Те же настройки, следующий сид ({seed}).",
       "latestTrack": "Последний трек",
       "latestSound": "Последний звук",
-      "emptyRunning": "Ваш трек появится здесь, когда будет готов."
+      "emptyRunning": "Ваш трек появится здесь, когда будет готов.",
+      "revealFile": "Показать файл",
+      "copyFailed": "Не удалось сохранить копию в вашей папке: {reason}"
     },
     "options": {
       "reference": "Референсное аудио",
@@ -1817,7 +1819,16 @@
       "done": "Готово, загрузка…"
     },
     "modelPicker": "Модель музыки",
-    "aceMusicPackMissing": "Пакет ACE Music ещё не установлен. Установите его на странице моделей музыки и аудио (около {size} ГБ)."
+    "aceMusicPackMissing": "Пакет ACE Music ещё не установлен. Установите его на странице моделей музыки и аудио (около {size} ГБ).",
+    "save": {
+      "titleLabel": "Название (необязательно)",
+      "titlePlaceholder": "Название файла и тегов",
+      "folderLabel": "Папка сохранения",
+      "libraryDefault": "Только медиатека музыки (по умолчанию)",
+      "choose": "Выбрать папку…",
+      "useDefault": "Использовать по умолчанию",
+      "note": "Копия с названием трека также сохраняется в этой папке."
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} из {total}"
@@ -2908,7 +2919,8 @@
       "newest": "Сначала новые",
       "oldest": "Сначала старые"
     },
-    "subtitle": "{tracks, plural, one {# трек} few {# трека} many {# треков} other {# трека}} · {sounds, plural, one {# звук} few {# звука} many {# звуков} other {# звука}} · {size} на диске"
+    "subtitle": "{tracks, plural, one {# трек} few {# трека} many {# треков} other {# трека}} · {sounds, plural, one {# звук} few {# звука} many {# звуков} other {# звука}} · {size} на диске",
+    "revealFile": "Показать файл"
   },
   "musicModels": {
     "action": {

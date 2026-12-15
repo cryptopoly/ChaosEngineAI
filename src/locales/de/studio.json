@@ -1660,7 +1660,9 @@
       "varyTitle": "Gleiche Einstellungen, nächster Seed ({seed}).",
       "latestTrack": "Letzter Track",
       "latestSound": "Letzter Sound",
-      "emptyRunning": "Dein Track erscheint hier, sobald er fertig ist."
+      "emptyRunning": "Dein Track erscheint hier, sobald er fertig ist.",
+      "revealFile": "Datei anzeigen",
+      "copyFailed": "Die Kopie in Ihrem Ordner konnte nicht gespeichert werden: {reason}"
     },
     "options": {
       "reference": "Referenzaudio",
@@ -1817,7 +1819,16 @@
       "done": "Fertig, wird geladen…"
     },
     "modelPicker": "Musikmodell",
-    "aceMusicPackMissing": "Das ACE-Music-Paket ist noch nicht installiert. Installiere es unter Musik- und Audiomodelle (etwa {size} GB)."
+    "aceMusicPackMissing": "Das ACE-Music-Paket ist noch nicht installiert. Installiere es unter Musik- und Audiomodelle (etwa {size} GB).",
+    "save": {
+      "titleLabel": "Titel (optional)",
+      "titlePlaceholder": "Benennt die Datei und ihre Tags",
+      "folderLabel": "Speichern in",
+      "libraryDefault": "Nur Musikbibliothek (Standard)",
+      "choose": "Ordner wählen…",
+      "useDefault": "Standard verwenden",
+      "note": "Eine nach dem Titel benannte Kopie wird auch in diesem Ordner gespeichert."
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} von {total}"
@@ -2908,7 +2919,8 @@
       "newest": "Neueste zuerst",
       "oldest": "Älteste zuerst"
     },
-    "subtitle": "{tracks, plural, one {# Track} other {# Tracks}} · {sounds, plural, one {# Sound} other {# Sounds}} · {size} auf der Festplatte"
+    "subtitle": "{tracks, plural, one {# Track} other {# Tracks}} · {sounds, plural, one {# Sound} other {# Sounds}} · {size} auf der Festplatte",
+    "revealFile": "Datei anzeigen"
   },
   "musicModels": {
     "action": {

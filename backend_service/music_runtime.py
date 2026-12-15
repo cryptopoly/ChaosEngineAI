@@ -35,7 +35,7 @@ LOAD_TIMEOUT_S = 300.0
 ACEMUSIC_LOAD_MESSAGE = "Loading the model. The first start prepares it for this GPU, which takes 2 to 20 minutes."
 MAX_SEED = 2**31 - 1
 
-DEFAULT_SETTINGS: dict[str, Any] = {"idleUnloadMinutes": 10}
+DEFAULT_SETTINGS: dict[str, Any] = {"idleUnloadMinutes": 10, "outputDirectory": ""}
 _SETTINGS_LOCK = threading.Lock()
 
 
@@ -411,6 +411,14 @@ def _encoder_label(variant: dict[str, Any]) -> str:
     return f"ChaosEngineAI {_resolve_app_version()} / ACE-Step 1.5 ({music_env.ENGINE_VERSION}, {variant['engineModel']})"
 
 
+def _item_title(request: dict[str, Any], index: int) -> str | None:
+    """The person's title for a track or sound ("(2)" and so on when several variations are made), or None."""
+    title = " ".join(str(request.get("title") or "").split()) or None
+    if title and int(request.get("variations") or 1) > 1:
+        title = f"{title} ({index + 1})"
+    return title
+
+
 def _save_track(track: dict[str, Any], index: int, variant: dict[str, Any], request: dict[str, Any],
                 reply: dict[str, Any], tag: bool) -> dict[str, Any]:
     from backend_service import music_library
@@ -418,9 +426,10 @@ def _save_track(track: dict[str, Any], index: int, variant: dict[str, Any], requ
     from backend_service.helpers.system_hardware import _resolve_app_version
 
     path = Path(str(track["path"]))
+    title = _item_title(request, index)
     tagged = False
-    if tag:
-        tagged = embed_flac_tags(path, {
+    if tag or title:
+        tagged = embed_flac_tags(path, None if not tag else {
             "appVersion": _resolve_app_version(),
             "model": variant["id"],
             "modelName": variant["name"],
@@ -432,11 +441,9 @@ def _save_track(track: dict[str, Any], index: int, variant: dict[str, Any], requ
             "prompt": request.get("caption"),
             "instrumental": bool(request.get("instrumental")),
             "variation": index + 1 if int(request.get("variations") or 1) > 1 else None,
-        }, _encoder_label(variant))
-    title = request.get("title") or None
-    if title and int(request.get("variations") or 1) > 1:
-        title = f"{title} ({index + 1})"
+        }, _encoder_label(variant), title) and tag
     return music_library.create({
+        "exportDir": load_settings().get("outputDirectory"),
         "title": title,
         "caption": request.get("caption"),
         "lyrics": "" if request.get("instrumental") else request.get("lyrics"),
@@ -582,9 +589,10 @@ def _save_sound(track: dict[str, Any], index: int, variant: dict[str, Any], requ
     path = Path(str(track["path"]))
     count = int(request.get("variations") or 1)
     reply_steps = request.get("steps") or default_steps(variant)
+    title = _item_title(request, index)
     tagged = False
-    if tag:
-        tagged = embed_flac_tags(path, {
+    if tag or title:
+        tagged = embed_flac_tags(path, None if not tag else {
             "appVersion": _resolve_app_version(),
             "kind": "sound",
             "model": variant["id"],
@@ -597,11 +605,9 @@ def _save_sound(track: dict[str, Any], index: int, variant: dict[str, Any], requ
             "loop": bool(request.get("loop")),
             "licence": licence_note(variant),
             "variation": index + 1 if count > 1 else None,
-        }, _encoder_label(variant))
-    title = request.get("title") or None
-    if title and count > 1:
-        title = f"{title} ({index + 1})"
+        }, _encoder_label(variant), title) and tag
     return music_library.create({
+        "exportDir": load_settings().get("outputDirectory"),
         "kind": "sound",
         "title": title,
         "caption": request.get("caption"),

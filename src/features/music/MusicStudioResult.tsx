@@ -12,7 +12,7 @@ import type { MusicResult } from "../../types";
 import type { UseSendToStoryboard } from "../storyboard/useSendToStoryboard";
 import { MusicWeightCopyPanel } from "./MusicWeightCopyPanel";
 import { MusicResultCard } from "./MusicResultCard";
-import { clock, type MusicErrorInfo } from "./musicLogic";
+import { clock, itemRevealPath, type MusicErrorInfo } from "./musicLogic";
 
 export interface MusicStudioResultProps {
   /** "track" or "sound": the area's name and the empty sentence follow it. */
@@ -21,6 +21,8 @@ export interface MusicStudioResultProps {
   running: boolean;
   libraryDir: string | null;
   storyboard: UseSendToStoryboard;
+  /** Shows the finished file in the file manager; the button is hidden without it. */
+  onRevealPath?: (path: string) => void;
   /** The run in flight or the failed run, shown above the result. */
   status?: ReactNode;
   emptyText: string;
@@ -30,7 +32,7 @@ export interface MusicStudioResultProps {
 }
 
 export function MusicStudioResult({
-  kind, results, running, libraryDir, storyboard, status, emptyText, onAgain, onVary, onOpenLibrary,
+  kind, results, running, libraryDir, storyboard, onRevealPath, status, emptyText, onAgain, onVary, onOpenLibrary,
 }: MusicStudioResultProps) {
   const { t } = useTranslation("studio");
   const [picked, setPicked] = useState<string | null>(null);
@@ -38,6 +40,7 @@ export function MusicStudioResult({
   // A new item takes the large slot, whatever was picked before.
   useEffect(() => setPicked(null), [newestId]);
   const shown = results.find((result) => result.item.id === picked) ?? results[0] ?? null;
+  const revealPath = shown && onRevealPath ? itemRevealPath(libraryDir, shown.item) : undefined;
 
   return (
     <StudioResultArea
@@ -66,6 +69,9 @@ export function MusicStudioResult({
                 disabled: running,
                 onSelect: () => onVary(shown),
               },
+              ...(revealPath
+                ? [{ id: "reveal", label: t("musicStudio.result.revealFile", { defaultValue: "Reveal File" }), onSelect: () => onRevealPath?.(revealPath) }]
+                : []),
             ]
           : undefined
       }

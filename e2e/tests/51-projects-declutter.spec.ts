@@ -45,8 +45,9 @@ test.describe("1400 x 920", () => {
     // Not on Overview before the lead starts, where "Start the lead" is the one bright button; on the tabs, yes.
     const primary = header(page).locator(".stage-rail__button");
     await expect(primary).toHaveCount(0);
-    // Clips: its step line starts the clips (the seeded shots have no words yet, so Shots only points at its own screen).
-    await items.filter({ hasText: "Clips" }).click();
+    // The Board: its step line opens the current step. Pictures and Clips leave their Make to the step's card (review
+    // M4), and the seeded shots have no words yet, so Shots only points at its own screen.
+    await items.filter({ hasText: "Board" }).click();
     await expect(primary).toHaveCount(1);
     await expect(primary).toBeInViewport();
     // On the sentence's line, its right edge lined up with Redo's.
@@ -188,8 +189,8 @@ test.describe("1100 x 760", () => {
 
   test("the row takes its own line and the stage's button still ends at the header's right edge", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Narrow Row", shots: 2 });
-    // Clips: Pictures leaves its Make to the step's card (review m14), Clips keeps the step line's.
-    await openProject(page, project.name, "Clips");
+    // The Board: its step line opens the current step (Pictures and Clips leave their Make to the step's card, M4).
+    await openProject(page, project.name, "Board");
     const back = (await header(page).getByRole("button", { name: "Projects" }).boundingBox())!;
     const first = (await row(page).getByRole("tab").first().boundingBox())!;
     expect(first.y).toBeGreaterThan(back.y + back.height - 1);

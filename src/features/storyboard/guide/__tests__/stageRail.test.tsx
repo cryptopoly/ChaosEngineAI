@@ -400,6 +400,10 @@ describe("one bright button a step, and a render you left (design review M2, M4)
     expect(todo).toMatch(/class="primary-button stage-rail__button"[^>]*>Suggest shots</);
   });
 
+  it("leaves Overview's own start as its one bright button: Next stays quiet there", () => {
+    expect(line(guideWith(null), "overview", { currentTab: "overview" })).toMatch(/class="secondary-button stage-rail__next"/);
+  });
+
   it("leaves Resume to the run's own bar on its step, and keeps it elsewhere", () => {
     const guide = guideWith("clips", { clips: { status: "in-progress", action: "resume-batch", short: { code: "paused", n: 2, total: 5 } } });
     expect(line(guide, "clips", { currentTab: "clips" })).not.toContain(">Resume<");

@@ -157,8 +157,9 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
             </button>
           ) : null}
           {next ? (
-            // One bright button a step (review M4): Next once the step is done, else the step's own action.
-            <button type="button" className={`${shown.stage.status === "done" ? "primary-button" : "secondary-button"} stage-rail__next`} onClick={next.onClick}>
+            // One bright button a step (review M4): Next once the step is done, else the step's own action. Overview
+            // keeps its own start as its one bright button.
+            <button type="button" className={`${shown.stage.status === "done" && shown.stage.id !== "overview" ? "primary-button" : "secondary-button"} stage-rail__next`} onClick={next.onClick}>
               {t("flow.line.next", { defaultValue: "Next: {step}", step: next.label })}
             </button>
           ) : null}

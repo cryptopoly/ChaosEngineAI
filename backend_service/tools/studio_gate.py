@@ -220,6 +220,7 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
 
     from backend_service.routes.storyboard import _draft_sizes, _draft_variant, _final_model, _project_variant, get_store
     from backend_service.storyboard.automatic import film_model_id
+    from backend_service.storyboard import variations
     from backend_service.storyboard.batch import needs_work
     from backend_service.storyboard.estimate import estimate, plan_steps
 
@@ -230,7 +231,10 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
     shot_ids = [str(i) for i in args["shot_ids"]] if args.get("shot_ids") else None
     if shot_ids is None and args.get("force"):  # a forced batch also runs locked shots; the estimate skips them
         shot_ids = [s.id for s in project.shots if needs_work(s, what)]
-    steps = plan_steps(project, what, shot_ids)
+    # Variations: ``count`` takes a shot, from ``take_id``'s picture; a request the batch would refuse raises here.
+    take_id = str(args["take_id"]) if args.get("take_id") else None
+    count = variations.check_request(what, args.get("count"), take_id, shot_ids)
+    steps = plan_steps(project, what, shot_ids, count, take_id)
     if not steps:
         return None
     request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=state)))
@@ -260,6 +264,13 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
     sizes = _draft_sizes(project, image, video) if draft else None
 
     def run(kind: str, ids: list[str] | None) -> dict[str, Any]:
+        if what in variations.VARIATIONS:  # each shot at the size of what it varies, as the batch makes it
+            full = image if what == "more-stills" else None
+            fast = _draft_variant(request, project, full) if full is not None else None
+            return variations.estimate(project, folder, what=what, shot_ids=ids, count=count, take_id=take_id,
+                                       draft=args["draft"] if isinstance(args.get("draft"), bool) else None,
+                                       image=full, draft_image=fast, video=video, sizes=_draft_sizes(project, fast, video),
+                                       hardware=hardware)
         return estimate(project, folder, what=kind, shot_ids=ids, image_variant=image, video_variant=video,
                         missing=missing, hardware=hardware, render_pass="draft" if draft else "final", sizes=sizes)
 

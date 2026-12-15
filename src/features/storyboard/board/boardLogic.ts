@@ -13,7 +13,8 @@
  * - View: screen = board * zoom + offset; zoom stays within ZOOM_MIN and ZOOM_MAX and zooms about a point.
  */
 import type { StoryboardBoardPos, StoryboardProject, StoryboardReferenceKind } from "../../../types";
-import { thumbnailOf } from "../storyboardLogic";
+import type { ViewerItem } from "../MediaViewer";
+import { activeTakeOf, thumbnailOf } from "../storyboardLogic";
 
 export const CARD_W = 176;
 export const CARD_H = 140;
@@ -39,6 +40,25 @@ export interface BoardCardModel {
   locked: boolean;
   /** How many takes the shot holds (its variations); 0 for a character, place or style. */
   takes: number;
+}
+
+/**
+ * The board's pictures as viewer items, in card order: a shot card's is its take in use (named with its shot), so the
+ * viewer's footer acts on that shot; a character, place or style shows its first picture, with no footer.
+ */
+export function boardViewerItems(
+  cards: BoardCardModel[],
+  project: Pick<StoryboardProject, "shots">,
+  name: (card: BoardCardModel) => string,
+): ViewerItem[] {
+  return cards
+    .filter((card) => card.image)
+    .map((card) => {
+      const item: ViewerItem = { rel: card.image as string, kind: card.imageIsClip ? "clip" : "still", label: name(card) };
+      const shot = card.kind === "shot" ? project.shots.find((one) => one.id === card.id) : undefined;
+      const take = shot ? activeTakeOf(shot) : null;
+      return shot && take ? { ...item, shotId: shot.id, takeId: take.id, hasStill: Boolean(take.still) } : item;
+    });
 }
 
 export function boardCards(project: StoryboardProject): BoardCardModel[] {

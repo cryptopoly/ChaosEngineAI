@@ -72,6 +72,8 @@ export async function addVariations(request: APIRequestContext, film: Film, inde
 export interface VariationRuns {
   /** Bodies of every batch start, in order. */
   starts: Array<Record<string, unknown>>;
+  /** Ids of the runs asked to cancel, in order. */
+  cancels: string[];
   /** Bodies of every estimate asked for. */
   estimates: Array<Record<string, unknown>>;
   /** Ends the running stand-in batch; its record names `takeIds` as the takes it made (the panel's New marks). */
@@ -82,9 +84,15 @@ export interface VariationRuns {
 export const STILL_SECONDS = 20;
 export const CLIP_SECONDS = 90;
 
-/** Answer the estimate and the batch routes of project `film` (and add the finished stand-in batch to its record). */
+/**
+ * Answer the estimate and the batch routes of project `film` (and add the finished stand-in batch to its record). A run
+ * started while the first one runs waits its turn (`queued`), as the backend's turns make it, until it is cancelled.
+ */
 export async function mockVariationRuns(page: Page, film: Film): Promise<VariationRuns> {
-  const runs: VariationRuns & { record: Record<string, unknown> | null } = { starts: [], estimates: [], record: null, finish: () => undefined };
+  type Run = Record<string, unknown> & { id: string; state: string; results: Array<Record<string, unknown>> };
+  const runs: VariationRuns & { record: Run | null; waiting: Run[] } = {
+    starts: [], cancels: [], estimates: [], record: null, waiting: [], finish: () => undefined,
+  };
   const base = `**/api/storyboard/projects/${film.id}`;
 
   await page.route(`${base}/estimate`, async (route: Route) => {
@@ -103,39 +111,62 @@ export async function mockVariationRuns(page: Page, film: Film): Promise<Variati
     });
   });
 
-  const record = (body: Record<string, unknown>, state: string, takeIds: string[]) => {
+  const record = (body: Record<string, unknown>, state: string, takeIds: string[], id = "b-variations"): Run => {
     const what = String(body.what);
     const kind = what === "more-stills" ? "still" : "clip";
     const shotIds = (body.shotIds as string[] | null) ?? [film.shots[0].id];
     const count = Number(body.count ?? 1);
     const results = shotIds.flatMap((shotId) =>
       Array.from({ length: count }, (_, i) => ({
-        shotId, kind, variation: i + 1, state: state === "done" ? "done" : i === 0 ? "running" : "queued",
+        shotId, kind, variation: i + 1, state: state === "done" ? "done" : i === 0 && state === "running" ? "running" : "queued",
         takeId: state === "done" ? takeIds[i] ?? null : null, error: null,
       })),
     );
-    return { id: "b-variations", what, force: false, draft: false, state, createdAt: Date.now() / 1000, finishedAt: state === "done" ? Date.now() / 1000 : null, results };
+    return { id, what, force: false, draft: false, state, createdAt: Date.now() / 1000, finishedAt: state === "done" ? Date.now() / 1000 : null, results };
   };
 
   await page.route(`${base}/batches`, async (route: Route) => {
     if (route.request().method() !== "POST") return route.fallback();
     const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
     runs.starts.push(body);
-    runs.record = record(body, "running", []);
+    let made: Run;
+    if (runs.record?.state === "running") {
+      made = record(body, "queued", [], `b-waiting-${runs.waiting.length + 1}`);
+      runs.waiting.push(made);
+    } else {
+      made = runs.record = record(body, "running", []);
+    }
     const latest = await loadFilm(page.request, film.id);
-    await route.fulfill({ json: { batch: runs.record, revision: latest.revision, batchId: "b-variations" } });
+    await route.fulfill({ json: { batch: made, revision: latest.revision, batchId: made.id } });
   });
 
-  await page.route(`${base}/batches/b-variations`, async (route: Route) => {
-    const latest = await loadFilm(page.request, film.id);
-    await route.fulfill({ json: { batch: runs.record, revision: latest.revision, progress: null } });
+  const byId = (id: string) => (runs.record?.id === id ? runs.record : runs.waiting.find((run) => run.id === id) ?? null);
+
+  await page.route(new RegExp(`/api/storyboard/projects/${film.id}/batches/([^/]+)/cancel$`), async (route: Route) => {
+    const id = decodeURIComponent(/batches\/([^/]+)\/cancel$/.exec(route.request().url())![1]);
+    runs.cancels.push(id);
+    const run = byId(id);
+    if (run) {
+      run.state = "cancelled";
+      run.results = run.results.map((r) => (r.state === "queued" ? { ...r, state: "skipped" } : r));
+    }
+    await route.fulfill({ json: { cancelled: Boolean(run) } });
   });
 
-  // Every project payload of this film carries the finished stand-in batch, as the real record would.
+  await page.route(new RegExp(`/api/storyboard/projects/${film.id}/batches/([^/]+)$`), async (route: Route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const id = decodeURIComponent(/batches\/([^/]+)$/.exec(route.request().url())![1]);
+    const latest = await loadFilm(page.request, film.id);
+    await route.fulfill({ json: { batch: byId(id), revision: latest.revision, progress: null } });
+  });
+
+  // Every project payload of this film carries the stand-in batches that are not running (the finished one, those
+  // waiting their turn or cancelled), as the real record would.
   await page.route(new RegExp(`/api/storyboard/projects/${film.id}(/ops|/undo|/redo)?$`), async (route: Route) => {
     const response = await route.fetch();
     const body = (await response.json()) as { project?: { batches: unknown[] } };
-    if (body.project && runs.record && runs.record.state === "done") body.project.batches = [...body.project.batches, runs.record];
+    const shown = [runs.record, ...runs.waiting].filter((run): run is Run => run !== null && run.state !== "running");
+    if (body.project) body.project.batches = [...body.project.batches, ...shown];
     await route.fulfill({ response, json: body });
   });
 

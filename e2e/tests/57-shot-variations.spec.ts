@@ -12,9 +12,11 @@ import { STILL_SECONDS, addVariations, loadFilm, mockVariationRuns, sampleFilm }
 //   2. The four takes arrive grouped under their picture, marked New; the film's take is unchanged.
 //   3. Use this on clip 3; Discard the others; Undo brings them back.
 //   4. The large viewer's footer starts More pictures.
-//   5. Board: the stack mark with the count; select the shot; pick from the side column.
+//   5. Board: the stack mark with the count; select the shot; pick from the side column. The Board's and the
+//      Overview's pictures shown large have the take footer, as the Drafts card's and the Shots page's do.
 //   6. Shots page: every row shows its picture; Variations for every shot… shows the total time.
 //   7. 375 px wide: the Shots rows put the picture above; the panel is a sheet; nothing is cut off.
+//   8. A run started while another runs waits its turn: the panel shows its steps; the run bar cancels it.
 // The Variations panel's own names (its dialog "Shot 1 · Variations", "More clips", the 1 / 2 / 4 radios, Start,
 // "Use this", "Discard the others", "New", "In the film") are the plan's words (section 2.4 and 2.5).
 
@@ -105,6 +107,8 @@ test.describe("shot variations", () => {
     const toolbar = page.getByRole("toolbar", { name: "Board tools" });
     await first.click();
     await expect(toolbar.getByRole("button", { name: "Variations", exact: true })).toBeVisible();
+    // The side column with the shot's takes is beside the board here: no line points to them.
+    await expect(toolbar.getByText("Variations shows this shot's takes.")).toBeHidden();
     await expect(toolbar.getByRole("button", { name: "More pictures…" })).toHaveCount(0);
     await page.locator(`[data-card-id="${film.shots[1].id}"]`).click({ modifiers: ["Shift"] });
     await expect(page.locator(".board-card[aria-pressed='true']")).toHaveCount(2);
@@ -131,6 +135,50 @@ test.describe("shot variations", () => {
     await expect(panel(page, 1)).toBeVisible();
   });
 
+  test("5. Board: a shot's picture shown large has the take footer; More pictures opens its panel ready, and focus comes back", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Variations board large");
+    const runs = await mockVariationRuns(page, film);
+    await openProject(page, film.name, "Board");
+    const card = page.locator(`[data-card-id="${film.shots[1].id}"]`);
+    await card.dblclick();
+    await expect(viewer(page)).toBeVisible();
+    const footer = viewer(page).getByRole("group", { name: "This take" });
+    await expect(footer).toContainText("In the film");
+    await footer.getByRole("button", { name: "More pictures" }).click();
+    await expect(viewer(page)).toHaveCount(0);
+    const dialog = panel(page, 2);
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("radio", { name: "2", exact: true }).click();
+    await dialog.getByRole("button", { name: "Start" }).click();
+    await expect.poll(() => runs.starts.length).toBe(1);
+    expect(runs.starts[0]).toMatchObject({ what: "more-stills", count: 2, shotIds: [film.shots[1].id] });
+    await expect(dialog.getByText(/^Started\./)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(card).toBeFocused();
+  });
+
+  test("5. Overview: a shot's picture shown large has the take footer; More clips opens its panel ready, and focus comes back", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Variations overview large");
+    const runs = await mockVariationRuns(page, film);
+    await openProject(page, film.name, "Overview");
+    const open = page.getByRole("button", { name: "Open shot 2 large" });
+    await open.click();
+    const footer = viewer(page).getByRole("group", { name: "This take" });
+    await expect(footer).toContainText("In the film");
+    await footer.getByRole("button", { name: "More clips from this picture" }).click();
+    await expect(viewer(page)).toHaveCount(0);
+    const dialog = panel(page, 2);
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Start" }).click();
+    await expect.poll(() => runs.starts.length).toBe(1);
+    expect(runs.starts[0]).toMatchObject({ what: "more-clips", count: 2, takeId: film.shots[1].activeTake, shotIds: [film.shots[1].id] });
+    await expect(dialog.getByText(/^Started\./)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+  });
+
   test("6. Shots page: every row shows its picture, which opens large, with the take count", async ({ page, request }) => {
     const film = await sampleFilm(request, "Variations shots");
     await addVariations(request, film, 0, 2, false);
@@ -140,9 +188,10 @@ test.describe("shot variations", () => {
     for (let n = 1; n <= 4; n++) await expect(rows.nth(n - 1).getByRole("button", { name: `Open shot ${n} large` })).toBeVisible();
     await expect(rows.nth(0).locator(".plan-shot__takes")).toContainText("3 takes");
     await expect(rows.nth(1).locator(".plan-shot__takes")).toContainText("1 take");
-    // The picture is the take in use (take 1, kept by the variations); the viewer steps through the shot's takes.
+    // The picture is the take in use (the first, kept by the variations); the viewer steps through the shot's takes
+    // and names them as the Variations panel does.
     await rows.nth(0).getByRole("button", { name: "Open shot 1 large" }).click();
-    await expect(viewer(page)).toContainText("Shot 1 · Take 1");
+    await expect(viewer(page)).toContainText("Shot 1 · Picture 1, clip 1");
     await expect(viewer(page)).toContainText("1 of 3");
     await page.keyboard.press("Escape");
     await expect(viewer(page)).toHaveCount(0);
@@ -171,6 +220,43 @@ test.describe("shot variations", () => {
     expect(runs.starts[0]).toMatchObject({ what: "more-stills", count: 4 });
   });
 
+  test("8. A run started while another runs waits its turn: its steps show in the panel, and the bar cancels it", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Variations waiting");
+    const runs = await mockVariationRuns(page, film);
+    await openProject(page, film.name, "Storyboard");
+    const cards = page.locator("article.shot-card");
+
+    // Shot 2: more pictures, which run now.
+    await cards.nth(1).getByRole("button", { name: /^Variations/ }).click();
+    await panel(page, 2).getByRole("button", { name: "More pictures", exact: true }).click();
+    await panel(page, 2).getByRole("button", { name: "Start" }).click();
+    await expect.poll(() => runs.starts.length).toBe(1);
+    await expect(panel(page, 2).getByText(/^Started\./)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel(page, 2)).toHaveCount(0);
+
+    // Shot 1: two more clips, which wait for that run to end.
+    await cards.nth(0).getByRole("button", { name: /^Variations/ }).click();
+    const dialog = panel(page, 1);
+    await dialog.getByRole("button", { name: /^More clips/ }).first().click();
+    await dialog.getByRole("button", { name: "Start" }).click();
+    await expect.poll(() => runs.starts.length).toBe(2);
+    await expect(dialog.getByRole("group", { name: "Clip 1 of 2" })).toContainText("Waiting");
+    await expect(dialog.getByRole("group", { name: "Clip 2 of 2" })).toContainText("Waiting");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+
+    const bar = page.locator(".batch-bar");
+    await expect(bar).toContainText("1 more run waiting");
+    await bar.getByRole("button", { name: "Cancel the waiting run" }).click();
+    await expect.poll(() => runs.cancels).toEqual(["b-waiting-1"]);
+    await expect(bar).not.toContainText("waiting");
+    // The run being made goes on.
+    await expect(bar.getByRole("button", { name: "Cancel batch" })).toBeVisible();
+    await cards.nth(0).getByRole("button", { name: /^Variations/ }).click();
+    await expect(panel(page, 1).getByRole("group", { name: /^Clip \d of 2$/ })).toHaveCount(0);
+  });
+
   test.describe("at 375 px wide", () => {
     test.use({ viewport: { width: 375, height: 812 } });
 
@@ -187,6 +273,26 @@ test.describe("shot variations", () => {
       expect(pic!.y + pic!.height).toBeLessThanOrEqual(title!.y);
       expect(pic!.x).toBeGreaterThanOrEqual(0);
       expect(pic!.x + pic!.width).toBeLessThanOrEqual(375);
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+    });
+
+    test("7. Board: selecting a shot says Variations shows its takes, and Variations opens them as a sheet", async ({ page, request }) => {
+      const film = await sampleFilm(request, "Variations phone board");
+      await addVariations(request, film, 0, 2, true);
+      await openProject(page, film.name, "Board");
+      await page.locator(`[data-card-id="${film.shots[0].id}"]`).click();
+      const toolbar = page.getByRole("toolbar", { name: "Board tools" });
+      await expect(toolbar.getByText("Variations shows this shot's takes.")).toBeInViewport();
+      const button = toolbar.getByRole("button", { name: "Variations", exact: true });
+      await expect(button).toBeInViewport();
+      await button.click();
+      const dialog = panel(page, 1);
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole("button", { name: "Use this" }).first()).toBeInViewport();
+      const box = await dialog.boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+      expect(Math.round(box!.y + box!.height)).toBeGreaterThanOrEqual(812 - 2);
       expect(await sideways(page)).toBeLessThanOrEqual(0);
     });
 

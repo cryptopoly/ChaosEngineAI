@@ -1,11 +1,17 @@
 /**
  * The Overview tab of a project (D-65, D0230): the project lead on the left; on the right the shots at a glance (with
- * the take count of a shot that has variations), recent activity and Film setup (open while the project is new, collapsed once it has shots). The next step and the order of the work are the stage
+ * the take count of a shot that has variations; a picture shown large has the take footer, whose More pictures and More
+ * clips open that shot's Variations panel ready), recent activity and Film setup (open while the project is new, collapsed once it has shots). The next step and the order of the work are the stage
  * rail's (audit change 1, `guide/StageRail.tsx`), which sits above every tab, so this tab no longer keeps its own
  * next-step card or checklist.
  */
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject, StoryboardQuality, StoryboardTimeline } from "../../types";
+import { useLeadHold } from "./lead/LeadHold";
+import { shotItemTakeActions } from "./PlanShotRow";
+import type { TFn } from "./qualityText";
+import { ShotVariations, type VariationAction } from "./variations";
 import { FilmSize } from "./lead/FilmSize";
 import { setupShown } from "./lead/leadGate";
 import { LeadPanel } from "./lead/LeadPanel";
@@ -70,6 +76,12 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
     return t("overview.activity.failed", { defaultValue: "Batch failed · {when}", when });
   };
   const large = sheetItems(project, (n, title) => title || t("board.shot.untitled", { defaultValue: "Shot {n}", n }));
+  // The shot whose Variations panel the footer under a picture shown large opened, with the count ready.
+  const [variationsOf, setVariationsOf] = useState<{ shotId: string; start: { action: VariationAction; takeId?: string } } | null>(null);
+  const hold = useLeadHold();
+  const largeActions = shotItemTakeActions(project, story, hold, t as unknown as TFn, (shotId, start) => setVariationsOf({ shotId, start }));
+  const variationsIndex = variationsOf ? shots.findIndex((shot) => shot.id === variationsOf.shotId) : -1;
+  const variationsShot = variationsIndex >= 0 ? shots[variationsIndex] : null;
   const clips = clipCount(project);
   const stills = stillOnlyCount(project);
   const stale = staleCount(project);
@@ -129,7 +141,7 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
                 return (
                   <li key={shot.id} className="contact-sheet__cell">
                     {at >= 0 ? (
-                      <OpenLarge projectId={project.id} items={large} start={at} className={`contact-sheet__item contact-sheet__item--${shot.status}`}
+                      <OpenLarge projectId={project.id} items={large} start={at} takeActions={largeActions} className={`contact-sheet__item contact-sheet__item--${shot.status}`}
                         label={t("viewer.openShot", { defaultValue: "Open shot {n} large", n: index + 1 })}>
                         {inside}
                       </OpenLarge>
@@ -183,6 +195,21 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
         adviceNotice={!setupShown(lead.lead, leadStatus, lead.messages.length)}
       />
       </div>
+      {variationsShot && variationsOf ? (
+        <ShotVariations
+          key={`${variationsShot.id}:${variationsOf.start.action}:${variationsOf.start.takeId ?? ""}`}
+          projectId={project.id}
+          project={project}
+          shot={variationsShot}
+          number={variationsIndex + 1}
+          story={story}
+          quality={story.guide?.quality.takes[variationsShot.id]}
+          target={story.guide?.quality.target}
+          draftSize={story.guide?.quality.draftSize}
+          start={variationsOf.start}
+          onClose={() => setVariationsOf(null)}
+        />
+      ) : null}
     </div>
   );
 }

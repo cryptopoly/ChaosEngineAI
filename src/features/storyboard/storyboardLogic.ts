@@ -138,8 +138,11 @@ export interface BatchProgress {
   shotCount: number;
   /** True when clips follow the stills. */
   thenClips: boolean;
-  /** A variations run: its steps are pictures or clips of the same shots, counted as "picture 3 of 8". */
+  /** A variations run: its steps are pictures or clips of the same shots, counted per shot ("Picture 2 of 4"). */
   variation?: boolean;
+  /** A variations run: the variation of the current shot being made (or next), and how many that shot gets. */
+  variationNumber?: number;
+  variationTotal?: number;
 }
 
 const FINISHED = new Set(["done", "failed", "skipped", "cancelled"]);
@@ -180,6 +183,15 @@ export function waitingBatchCount(batches: readonly StoryboardBatchRecord[] | nu
   return (batches ?? []).filter((b) => isBatchRunning(b) && b.id !== followedId).length;
 }
 
+/** The runs waiting behind the followed one, less those already asked to cancel (`dropped`). */
+export function waitingRuns(
+  batches: readonly StoryboardBatchRecord[] | null | undefined,
+  followedId: string | null | undefined,
+  dropped: ReadonlySet<string> = new Set(),
+): StoryboardBatchRecord[] {
+  return (batches ?? []).filter((b) => isBatchRunning(b) && b.id !== followedId && !dropped.has(b.id));
+}
+
 /** Progress of a batch for the sticky bar: stills first, then clips. Null for an empty batch. */
 export function batchProgress(batch: StoryboardBatchRecord): BatchProgress | null {
   const stills = batch.results.filter((r) => r.kind === "still");
@@ -195,7 +207,12 @@ export function batchProgress(batch: StoryboardBatchRecord): BatchProgress | nul
   const current = group.find((r) => !FINISHED.has(r.state));
   const shotNumber = Math.min(shotCount, current ? ids.indexOf(current.shotId) + 1 : ids.indexOf(group[group.length - 1].shotId) + 1);
   const progress: BatchProgress = { kind, done, total: group.length, shotNumber, shotCount, thenClips: stills.length > 0 && clips.length > 0 };
-  return isVariationBatch(batch) ? { ...progress, variation: true } : progress;
+  if (!isVariationBatch(batch)) return progress;
+  const step = current ?? group[group.length - 1];
+  const mine = group.filter((r) => r.shotId === step.shotId);
+  const variationTotal = Math.max(mine.length, ...mine.map((r) => r.variation ?? 0));
+  const variationNumber = step.variation ?? Math.max(1, mine.indexOf(step) + 1);
+  return { ...progress, variation: true, variationNumber, variationTotal };
 }
 
 export function batchFailures(batch: StoryboardBatchRecord | null): { shotId: string; error: string | null }[] {

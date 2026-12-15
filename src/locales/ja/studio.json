@@ -1832,6 +1832,8 @@
     "addShot": "ショットを追加",
     "batch": {
       "cancel": "バッチをキャンセル",
+      "cancelWaiting": "{n, plural, other {待機中の実行 # 件をキャンセル}}",
+      "cancelWaitingTitle": "作成中の実行はそのまま続きます。その後ろで待っている実行は取りやめます。",
       "count": "{done} / {total} 完了",
       "kind": {
         "clips": "クリップ",
@@ -2390,6 +2392,7 @@
       "zoomIn": "拡大",
       "zoomOut": "縮小",
       "variations": "バリエーション",
+      "variationsHint": "「バリエーション」でこのショットのテイクを表示します。",
       "morePictures": "画像をさらに作る…",
       "moreClips": "クリップをさらに作る…"
     },
@@ -3890,6 +3893,8 @@
     "noPicture": "画像なし",
     "clip": "クリップ {n}",
     "clipOf": "{picture}、クリップ {n}",
+    "pictureCopy": "{picture}、コピー {n}",
+    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "クリップはまだありません",
     "coming": "作成待ち",
     "howMany": "いくつ作りますか？",
@@ -3942,7 +3947,7 @@
     },
     "tryAgain": "再試行",
     "live": {
-      "making": "バリエーション {n} / {total} を作成中",
+      "makingNamed": "{name} を作成中",
       "waiting": "{n, plural, other {# 件のバリエーションが順番待ち}}"
     },
     "menu": {

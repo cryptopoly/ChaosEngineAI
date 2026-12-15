@@ -1,25 +1,27 @@
 /**
  * The sticky bar while a batch runs: where it is, Pause (stops after the step in progress and keeps the rest, S-M2)
- * and one Cancel for the whole batch. A variations run counts its pictures or clips ("picture 3 of 8"), and runs
- * waiting their turn behind it are counted ("1 more run waiting").
+ * and one Cancel for the whole batch. A variations run counts its pictures or clips ("Picture 2 of 4"), and runs
+ * waiting their turn behind it are counted ("1 more run waiting"), with a button that cancels them.
  */
 import { useTranslation } from "react-i18next";
 import { JobProgressLine } from "../../components/JobProgressLine";
 import type { JobProgress, StoryboardBatchRecord } from "../../types";
 import { batchProgress, isVariationBatch, type BatchProgress } from "./storyboardLogic";
+import { variationStepName } from "./variations/variationsLogic";
 import "./pause.css";
 import "./quality.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
-/** "Shot 3 of 8 · stills, then clips"; a variations run: "Shot 2 of 3 · Picture 3 of 8". Pure so the wording is tested. */
+/**
+ * "Shot 3 of 8 · stills, then clips"; a variations run: "Shot 2 of 3 · Picture 2 of 4", each shot's variations
+ * counted on their own, as its card and its Variations panel count them. Pure so the wording is tested.
+ */
 export function batchProgressText(t: TFn, progress: BatchProgress): string {
   if (progress.variation) {
-    const n = Math.min(progress.total, progress.done + 1);
-    const step =
-      progress.kind === "stills"
-        ? t("board.batch.pictureOf", { defaultValue: "Picture {n} of {total}", n, total: progress.total })
-        : t("board.batch.clipOf", { defaultValue: "Clip {n} of {total}", n, total: progress.total });
+    const n = progress.variationNumber ?? Math.min(progress.total, progress.done + 1);
+    const total = progress.variationTotal ?? progress.total;
+    const step = variationStepName(t, progress.kind === "stills" ? "still" : "clip", n, total);
     if (progress.shotCount < 2) return step;
     return `${t("board.batch.shotOf", { defaultValue: "Shot {n} of {total}", n: progress.shotNumber, total: progress.shotCount })} · ${step}`;
   }
@@ -46,6 +48,7 @@ export function BatchBar({
   onPause,
   pausing = false,
   waiting = 0,
+  onCancelWaiting,
 }: {
   batch: StoryboardBatchRecord;
   /** Live progress from the backend: "clip 2 of 4", elapsed, time left timed on this machine. */
@@ -57,6 +60,8 @@ export function BatchBar({
   pausing?: boolean;
   /** Runs waiting for this one to end. */
   waiting?: number;
+  /** Cancel the runs waiting behind this one; left out, there is no button for it. */
+  onCancelWaiting?: () => void;
 }) {
   const { t } = useTranslation("studio");
   const progress = batchProgress(batch);
@@ -123,6 +128,19 @@ export function BatchBar({
         <button type="button" className="secondary-button" onClick={onCancel}>
           {t("board.batch.cancel", { defaultValue: "Cancel batch" })}
         </button>
+        {waiting > 0 && onCancelWaiting ? (
+          <button
+            type="button"
+            className="secondary-button"
+            title={t("board.batch.cancelWaitingTitle", { defaultValue: "The run being made goes on. The runs waiting behind it are dropped." })}
+            onClick={onCancelWaiting}
+          >
+            {t("board.batch.cancelWaiting", {
+              defaultValue: "{n, plural, one {Cancel the waiting run} other {Cancel the # waiting runs}}",
+              n: waiting,
+            })}
+          </button>
+        ) : null}
       </div>
     </div>
   );

@@ -393,6 +393,7 @@ export function StoryboardTab({
           primary={primaryPass(shots, missing.length, estimate)}
           quality={guide?.quality}
           waiting={story.waitingBatches ?? 0}
+          onCancelWaiting={story.cancelWaiting ? () => void story.cancelWaiting?.() : undefined}
         />
       ) : null}
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>

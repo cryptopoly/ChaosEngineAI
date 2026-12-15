@@ -58,7 +58,7 @@ function oldestFirst(takes: readonly StoryboardTake[]): StoryboardTake[] {
 }
 
 /** A shot's takes grouped by picture, oldest picture first. Clips with no picture form one group of their own. */
-export function takeGroups(shot: StoryboardShot): TakeGroup[] {
+export function takeGroups(shot: Pick<StoryboardShot, "takes">): TakeGroup[] {
   const groups = new Map<string, Required<Omit<TakeGroup, "noPicture">>>();
   const loose: StoryboardTake[] = [];
   for (const take of oldestFirst(shot.takes)) {
@@ -74,6 +74,67 @@ export function takeGroups(shot: StoryboardShot): TakeGroup[] {
   const out: TakeGroup[] = [...groups.values()];
   if (loose.length > 0) out.push({ picture: loose[0], clips: loose, stillOnly: [], noPicture: true });
   return out.sort((a, b) => a.picture.createdAt - b.picture.createdAt);
+}
+
+// ---- names ----
+
+/**
+ * Where a take sits in the Variations panel: its picture's number (0 for a clip with no picture), the number of its
+ * clip in that picture's row (null for the picture on its own) and, for a picture on its own, which copy it is (a
+ * picture with no clip held by two takes).
+ */
+export interface TakePlace {
+  picture: number;
+  clip: number | null;
+  copy: number;
+}
+
+/** Every take's place, numbered as the panel numbers its rows and tiles. A take with no still and no clip has none. */
+export function takePlaces(shot: Pick<StoryboardShot, "takes">): Map<string, TakePlace> {
+  const out = new Map<string, TakePlace>();
+  let pictures = 0;
+  for (const group of takeGroups(shot)) {
+    const picture = group.noPicture ? 0 : (pictures += 1);
+    group.clips.forEach((take, i) => out.set(take.id, { picture, clip: i + 1, copy: 1 }));
+    (group.stillOnly ?? []).forEach((take, i) => out.set(take.id, { picture, clip: null, copy: i + 1 }));
+  }
+  return out;
+}
+
+/** "Picture 2, clip 1", "Picture 3", "Picture 3, copy 2" or "Clip 2" (a shot whose clips start from no picture). */
+export function takeNameText(t: TFn, place: TakePlace): string {
+  const picture = t("variations.picture", { defaultValue: "Picture {n}", n: place.picture });
+  if (place.clip !== null) {
+    return place.picture > 0
+      ? t("variations.clipOf", { defaultValue: "{picture}, clip {n}", picture, n: place.clip })
+      : t("variations.clip", { defaultValue: "Clip {n}", n: place.clip });
+  }
+  return place.copy > 1 ? t("variations.pictureCopy", { defaultValue: "{picture}, copy {n}", picture, n: place.copy }) : picture;
+}
+
+/** The short mark on a small thumbnail: "2·1" for picture 2, clip 1; "3" for picture 3; "2" for clip 2 with no picture. */
+export function takeShortName(t: TFn, place: TakePlace): string {
+  if (place.clip !== null && place.picture > 0) {
+    return t("variations.shortClipOf", { defaultValue: "{picture}·{clip}", picture: place.picture, clip: place.clip });
+  }
+  return String(place.clip ?? place.picture);
+}
+
+/** Every take's name, the same wherever a take is shown (the panel, the takes strip, the viewers, Compare). */
+export function takeNames(t: TFn, shot: Pick<StoryboardShot, "takes">): (takeId: string) => string {
+  const places = takePlaces(shot);
+  return (takeId) => {
+    const place = places.get(takeId);
+    if (place) return takeNameText(t, place);
+    return t("board.takes.take", { defaultValue: "Take {n}", n: shot.takes.findIndex((take) => take.id === takeId) + 1 });
+  };
+}
+
+/** A variation a run is making, counted within the run for its shot: "Picture 2 of 4", "Clip 1 of 2". */
+export function variationStepName(t: TFn, kind: "still" | "clip", n: number, total: number): string {
+  return kind === "still"
+    ? t("board.batch.pictureOf", { defaultValue: "Picture {n} of {total}", n, total })
+    : t("board.batch.clipOf", { defaultValue: "Clip {n} of {total}", n, total });
 }
 
 /** Every take of a shot but the one in use: what "Discard the others" takes out. */
@@ -123,10 +184,21 @@ export function takeLimitText(t: TFn, number: number, takes: number, count: numb
 
 // ---- size ----
 
-/** A recorded size is a draft when it is well under the film's (a draft is about half on each side). */
-export function isDraftSized(size: StoryboardSize | null | undefined, target: StoryboardSize | null | undefined): boolean | null {
-  if (!size || !target || target.width <= 0 || target.height <= 0) return null;
-  return size.width * size.height < 0.6 * target.width * target.height;
+/**
+ * A recorded size is a draft when its area is at most halfway between the draft's and the film's: the backend's rule
+ * (`half_is_draft` in `backend_service/storyboard/variations.py`). Null when the draft size is not known or a draft
+ * is no smaller than the film here, so the take's pass decides.
+ */
+export function isDraftSized(
+  size: StoryboardSize | null | undefined,
+  target: StoryboardSize | null | undefined,
+  draftSize: StoryboardSize | null | undefined,
+): boolean | null {
+  if (!size || !target || !draftSize) return null;
+  const full = target.width * target.height;
+  const draft = draftSize.width * draftSize.height;
+  if (draft >= full) return null;
+  return size.width * size.height <= (draft + full) / 2;
 }
 
 /**
@@ -137,13 +209,19 @@ export function isDraftSized(size: StoryboardSize | null | undefined, target: St
 export function defaultDraft(
   shot: StoryboardShot,
   action: VariationAction,
-  options: { takeId?: string | null; target?: StoryboardSize | null; quality?: Record<string, StoryboardTakeQuality> } = {},
+  options: {
+    takeId?: string | null;
+    target?: StoryboardSize | null;
+    /** The draft size (`guide.quality.draftSize`); without it the take's pass decides. */
+    draftSize?: StoryboardSize | null;
+    quality?: Record<string, StoryboardTakeQuality>;
+  } = {},
 ): boolean {
   const source = action === "more-clips" ? (clipSource(shot, options.takeId) ?? activeTakeOf(shot)) : activeTakeOf(shot);
   if (!source) return true;
   const quality = takeQualityOf(source, options.quality?.[source.id]);
   const size = action === "more-clips" && source.clip ? quality.clip : quality.still ?? quality.clip;
-  return isDraftSized(size, options.target) ?? source.renderPass === "draft";
+  return isDraftSized(size, options.target, options.draftSize) ?? source.renderPass === "draft";
 }
 
 // ---- the request ----
@@ -297,28 +375,31 @@ export function variationRows(shot: StoryboardShot, fresh: ReadonlySet<string>):
 export interface VariationPlaceholder {
   key: string;
   kind: "still" | "clip";
-  /** 1-based variation number. */
+  /** 1-based variation number, of `total` this run makes of the shot. */
   variation: number;
+  total: number;
   state: "queued" | "running" | "failed";
   result: StoryboardBatchResult;
+  /** The run the step belongs to (the running one, or one waiting its turn). */
+  batch: StoryboardBatchRecord;
 }
 
-/** The steps of the followed variations run for this shot that have no take yet: waiting, making, or failed. */
+/** The steps of a variations run for this shot that have no take yet: waiting, making, or failed. */
 export function variationPlaceholders(batch: StoryboardBatchRecord | null | undefined, shot: StoryboardShot): VariationPlaceholder[] {
   if (!batch || !isVariationBatch(batch)) return [];
   const takes = new Set(shot.takes.map((take) => take.id));
+  // Counted as the run bar and the job queue count them: every step this run has for the shot.
+  const mine = batch.results.filter((result) => result.shotId === shot.id);
+  const total = Math.max(mine.length, ...mine.map((result) => result.variation ?? 0));
   const out: VariationPlaceholder[] = [];
-  let index = 0;
-  for (const result of batch.results) {
-    if (result.shotId !== shot.id) continue;
-    index += 1;
-    const variation = result.variation ?? index;
+  mine.forEach((result, index) => {
+    const variation = result.variation ?? index + 1;
     const open = result.state === "queued" || result.state === "running";
     // A failure stays on show until the run is read again; a done step shows as its take once the take is here.
-    if (!open && result.state !== "failed") continue;
-    if (result.takeId && takes.has(result.takeId)) continue;
-    out.push({ key: `${batch.id}:${result.kind}:${variation}`, kind: result.kind, variation, state: result.state as VariationPlaceholder["state"], result });
-  }
+    if (!open && result.state !== "failed") return;
+    if (result.takeId && takes.has(result.takeId)) return;
+    out.push({ key: `${batch.id}:${result.kind}:${variation}`, kind: result.kind, variation, total, state: result.state as VariationPlaceholder["state"], result, batch });
+  });
   return out;
 }
 
@@ -346,6 +427,8 @@ export function placeholderRowKey(shot: StoryboardShot, batch: StoryboardBatchRe
 }
 
 export interface ShotVariationLive {
+  /** Pictures or clips: a run makes one kind. */
+  kind: "still" | "clip";
   /** The variation being made now, or null while this shot's steps wait. */
   making: number | null;
   total: number;
@@ -353,16 +436,15 @@ export interface ShotVariationLive {
   waiting: number;
 }
 
-/** Per shot, where a running variations run is: "Variation 2 of 4 is being made". */
+/** Per shot, where a running variations run is: "Clip 2 of 4 is being made". */
 export function liveVariations(batch: StoryboardBatchRecord | null | undefined): Map<string, ShotVariationLive> {
   const live = new Map<string, ShotVariationLive>();
   if (!batch || !isVariationBatch(batch) || (batch.state !== "running" && batch.state !== "queued")) return live;
   const counts = new Map<string, number>();
   for (const result of batch.results) {
-    if (result.state === "skipped") continue;
     const index = (counts.get(result.shotId) ?? 0) + 1;
     counts.set(result.shotId, index);
-    const entry = live.get(result.shotId) ?? { making: null, total: 0, waiting: 0 };
+    const entry = live.get(result.shotId) ?? { kind: result.kind, making: null, total: 0, waiting: 0 };
     entry.total += 1;
     if (result.state === "running") entry.making = result.variation ?? index;
     if (result.state === "queued") entry.waiting += 1;
@@ -372,11 +454,15 @@ export function liveVariations(batch: StoryboardBatchRecord | null | undefined):
   return live;
 }
 
-/** The card's line for a running variations run, or null. */
+/** The card's line for a running variations run, or null: "Clip 2 of 4 is being made", counted as the run bar and
+ *  the panel count it. */
 export function liveVariationText(t: TFn, live: ShotVariationLive | null | undefined): string | null {
   if (!live) return null;
   if (live.making !== null) {
-    return t("variations.live.making", { defaultValue: "Variation {n} of {total} is being made", n: live.making, total: live.total });
+    return t("variations.live.makingNamed", {
+      defaultValue: "{name} is being made",
+      name: variationStepName(t, live.kind, live.making, live.total),
+    });
   }
   return t("variations.live.waiting", {
     defaultValue: "{n, plural, one {# variation waits its turn} other {# variations wait their turn}}",

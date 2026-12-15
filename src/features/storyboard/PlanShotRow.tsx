@@ -7,13 +7,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PlayIcon } from "../../components/icons/ActionIcons";
-import type { StoryboardShot } from "../../types";
-import { shotViewerItems, type ViewerTakeActions } from "./MediaViewer";
+import type { StoryboardProject, StoryboardShot } from "../../types";
+import { shotViewerItems, type ViewerItem, type ViewerTakeActions } from "./MediaViewer";
 import { OpenLarge } from "./OpenLarge";
 import { ProjectImage, ProjectVideo } from "./ProjectMedia";
 import { activeTakeOf } from "./storyboardLogic";
 import { VariationsButton, type VariationAction } from "./variations";
-import { canMoreClips, canMoreStills, clipsFromPicture } from "./variations/variationsLogic";
+import { canMoreClips, canMoreStills, clipsFromPicture, takeNames } from "./variations/variationsLogic";
+import type { TFn } from "./qualityText";
 import { takeStyle } from "./planLogic";
 import { PlanReworkChat } from "./PlanReworkChat";
 import { roundSeconds, shotSeconds } from "./planLogic";
@@ -61,12 +62,34 @@ export function planTakeActions(
   };
 }
 
+/**
+ * For a viewer that steps through several shots (the Board, the Overview's sheet): the footer for the item on screen,
+ * acting on that item's shot as `planTakeActions` does. Making is off while the lead holds the project (`hold`) or the
+ * shot is locked. No footer for an item that is not a shot's take (a cast picture).
+ */
+export function shotItemTakeActions(
+  project: Pick<StoryboardProject, "shots">,
+  story: Pick<UseStoryboardResult, "op" | "busy">,
+  hold: string | null,
+  t: TFn,
+  onVariations: (shotId: string, start: { action: VariationAction; takeId?: string }) => void,
+): (item: ViewerItem) => ViewerTakeActions | undefined {
+  return (item) => {
+    const index = project.shots.findIndex((shot) => shot.id === item.shotId);
+    if (index < 0 || !item.takeId) return undefined;
+    const shot = project.shots[index];
+    const locked = shot.locked ? t("variations.locked", { defaultValue: "Shot {n} is locked. Unlock it to make variations.", n: index + 1 }) : null;
+    return planTakeActions(shot, story, (start) => onVariations(shot.id, start), hold ?? locked);
+  };
+}
+
 /** The shot's take in use as the row's picture (its still, else its clip) and what opening it large steps through. */
 function PlanShotPicture({ projectId, shot, number, takeActions }: { projectId: string; shot: StoryboardShot; number: number; takeActions?: ViewerTakeActions }) {
   const { t } = useTranslation("studio");
   const take = activeTakeOf(shot);
   const shotName = t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
-  const viewer = shotViewerItems(shot, (n) => `${shotName} · ${t("board.takes.take", { defaultValue: "Take {n}", n })}`);
+  const takeName = takeNames(t as unknown as TFn, shot);
+  const viewer = shotViewerItems(shot, (_n, item) => `${shotName} · ${takeName(item.id)}`);
   if (!take || (!take.still && !take.clip)) {
     return <span className="plan-shot__picture plan-shot__picture--empty" aria-hidden="true" />;
   }

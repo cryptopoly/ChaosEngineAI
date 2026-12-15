@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoryboardProject, StoryboardShot } from "../../../types";
-import { clipCount, recentActivity, stillOnlyCount } from "../overviewLogic";
+import { clipCount, recentActivity, sheetItems, stillOnlyCount } from "../overviewLogic";
 
 function shot(id: string, take?: { still?: string; clip?: string }): StoryboardShot {
   const takes = take ? [{ id: `${id}-t`, still: take.still ?? null, clip: take.clip ?? null, hashes: {}, settings: {}, measuredSeconds: 4, createdAt: 0, origin: "upload" as const, basis: null }] : [];
@@ -41,5 +41,21 @@ describe("Overview counts", () => {
     const p = project([shot("a", { still: "s.png" }), shot("b", { still: "s.png", clip: "c.mp4" }), shot("c")]);
     expect(stillOnlyCount(p)).toBe(1);
     expect(clipCount(p)).toBe(1);
+  });
+});
+
+describe("the contact sheet shown large", () => {
+  it("names each shot's take in use, so the viewer's footer acts on it", () => {
+    const film = {
+      shots: [
+        { id: "s1", title: "Dawn", activeTake: "t1", takes: [{ id: "t1", still: "media/s1/t1/still.png", clip: "media/s1/t1/clip.mp4", hashes: { still: "a", clip: "b" } }] },
+        { id: "s2", title: "", activeTake: null, takes: [] },
+        { id: "s3", title: "", activeTake: "t3", takes: [{ id: "t3", still: null, clip: "media/s3/t3/clip.mp4", hashes: { clip: "c" } }] },
+      ],
+    } as unknown as StoryboardProject;
+    expect(sheetItems(film, (n, title) => title || `Shot ${n}`)).toEqual([
+      { shotId: "s1", takeId: "t1", hasStill: true, rel: "media/s1/t1/clip.mp4", version: "b", kind: "clip", label: "Dawn" },
+      { shotId: "s3", takeId: "t3", hasStill: false, rel: "media/s3/t3/clip.mp4", version: "c", kind: "clip", label: "Shot 3" },
+    ]);
   });
 });

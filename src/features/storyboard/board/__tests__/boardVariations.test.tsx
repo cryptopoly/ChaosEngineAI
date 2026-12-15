@@ -30,6 +30,8 @@ import { BoardSide } from "../BoardSide";
 import { BoardToolbar } from "../BoardToolbar";
 
 const noop = () => undefined;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+declare function require(id: string): any;
 
 function take(id: string) {
   return { id, still: `media/${id}.png`, clip: null, hashes: { still: id }, settings: {}, measuredSeconds: null, createdAt: 0, origin: "batch", basis: null };
@@ -103,6 +105,17 @@ describe("Board: shot variations", () => {
       expect(several).toMatch(/<button type="button" class="secondary-button">More pictures…<\/button>/);
       expect(several).toMatch(/<button type="button" class="secondary-button">More clips…<\/button>/);
       expect(renderToStaticMarkup(<BoardToolbar {...base} />)).not.toContain("Variations");
+    });
+
+    it("says where the selected shot's takes are while the side column sits below the board (a narrow screen)", () => {
+      const one = renderToStaticMarkup(<BoardToolbar {...base} selectedCount={1} selectedShots={1} onVariations={noop} />);
+      expect(one).toContain('<span class="muted-text board-toolbar__takes-hint">Variations shows this shot&#x27;s takes.</span>');
+      expect(renderToStaticMarkup(<BoardToolbar {...base} selectedCount={2} selectedShots={2} onMorePictures={noop} />)).not.toContain("board-toolbar__takes-hint");
+      // Shown only where the side column is not beside the board.
+      const { readFileSync } = require("node:fs") as { readFileSync: (p: URL, enc: string) => string };
+      const boardCss = readFileSync(new URL("../board.css", import.meta.url), "utf8");
+      expect(boardCss).toMatch(/\.board-toolbar__takes-hint \{\s*display: none;/);
+      expect(boardCss).toMatch(/@media \(max-width: 1099px\) \{\s*\.board-toolbar__takes-hint \{\s*display: inline;/);
     });
 
     it("turns More pictures… and More clips… off with the reason while the lead holds the project; Variations stays", () => {

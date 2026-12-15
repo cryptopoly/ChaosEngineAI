@@ -14,7 +14,7 @@ vi.mock("react-i18next", () => ({
 
 import { MediaViewer, viewerFooterActions, type ViewerTakeActions } from "../MediaViewer";
 import { OpenLarge } from "../OpenLarge";
-import { planTakeActions } from "../PlanShotRow";
+import { planTakeActions, shotItemTakeActions } from "../PlanShotRow";
 import { mountHook } from "./hookRunner";
 
 type El = ReactElement<Record<string, unknown>>;
@@ -95,6 +95,42 @@ describe("the Shots page's picture shown large", () => {
     (find(mounted.now, "button")!.props.onClick as () => void)();
     await flush();
     (find(mounted.now, MediaViewer)!.props.takeActions as ViewerTakeActions).onMorePictures?.();
+    await flush();
+    expect(onMorePictures).toHaveBeenCalledTimes(1);
+    expect(find(mounted.now, MediaViewer)).toBeNull();
+  });
+});
+
+describe("a viewer that steps through several shots (the Board, the Overview's sheet)", () => {
+  const t = (_key: string, options: Record<string, unknown>) => String(options.defaultValue).replace("{n}", String(options.n));
+
+  it("acts on the shot of the item on screen, says why a locked shot makes nothing, and has no footer for a cast picture", () => {
+    const story = { op: vi.fn(async () => true), busy: false };
+    const onVariations = vi.fn();
+    const project = { shots: [shot(), shot({ id: "s2", locked: true, takes: [take("u1", true, true)], activeTake: "u1" })] };
+    const actionsOf = shotItemTakeActions(project, story, null, t, onVariations);
+    const second = actionsOf({ rel: "media/s/u1/clip.mp4", kind: "clip", label: "Shot 2", shotId: "s2", takeId: "u1", hasStill: true })!;
+    expect(viewerFooterActions({ takeId: "u1", hasStill: true }, second)).toEqual(["in-film", "more-clips", "more-pictures"]);
+    expect(second.makeOff).toBe("Shot 2 is locked. Unlock it to make variations.");
+    second.onMorePictures?.();
+    expect(onVariations).toHaveBeenLastCalledWith("s2", { action: "more-stills" });
+    second.onMoreClips?.("u1");
+    expect(onVariations).toHaveBeenLastCalledWith("s2", { action: "more-clips", takeId: "u1" });
+    const first = actionsOf({ rel: "media/s/t1/clip.mp4", kind: "clip", label: "Shot 1", shotId: "s1", takeId: "t1", hasStill: true })!;
+    expect(first.makeOff).toBeNull();
+    expect(shotItemTakeActions(project, story, "The lead is working.", t, onVariations)({ rel: "x", kind: "still", label: "", shotId: "s1", takeId: "t1" })!.makeOff).toBe("The lead is working.");
+    expect(actionsOf({ rel: "media/refs/c1.png", kind: "still", label: "Mara" })).toBeUndefined();
+  });
+
+  it("closes the viewer before More pictures opens the panel, with a footer per item", async () => {
+    const onMorePictures = vi.fn();
+    const takeActions = (item: { shotId?: string }) => (item.shotId ? ({ activeTake: "t1", onMorePictures } as ViewerTakeActions) : undefined);
+    const items = [{ rel: "media/s/t1/still.png", kind: "still" as const, label: "Shot 1", shotId: "s1", takeId: "t1", hasStill: true }];
+    const mounted = mountHook(() => OpenLarge({ projectId: "p", items, label: "Open shot 1 large", takeActions, children: null }) as El);
+    (find(mounted.now, "button")!.props.onClick as () => void)();
+    await flush();
+    const footer = find(mounted.now, MediaViewer)!.props.takeActions as (item: unknown) => ViewerTakeActions;
+    footer(items[0]).onMorePictures?.();
     await flush();
     expect(onMorePictures).toHaveBeenCalledTimes(1);
     expect(find(mounted.now, MediaViewer)).toBeNull();

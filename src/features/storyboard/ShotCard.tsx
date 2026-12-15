@@ -29,7 +29,7 @@ import { canRedoClip, canRedoStill, clipOutdated } from "./remakeLogic";
 import { activeTakeOf, shotCardClassName, thumbnailOf } from "./storyboardLogic";
 import { useLeadHold } from "./lead/LeadHold";
 import { VariationsButton } from "./variations/VariationsButton";
-import { canMoreClips, canMoreStills, clipsFromPicture, liveVariationText, type ShotVariationLive, type VariationAction } from "./variations/variationsLogic";
+import { canMoreClips, canMoreStills, clipsFromPicture, liveVariationText, takeNames, type ShotVariationLive, type VariationAction } from "./variations/variationsLogic";
 
 export const SHOT_DRAG_TYPE = "application/x-chaos-shot";
 
@@ -124,6 +124,8 @@ export function ShotCard(props: ShotCardProps) {
   const rawFailure = failure || guide?.failure?.error || null;
   const hold = useLeadHold();
   const variationLine = liveVariationText(tf, props.variation);
+  // A take goes by its name in the Variations panel ("Picture 2, clip 1") here too: the viewer and Compare.
+  const takeName = takeNames(tf, shot);
   // More pictures / More clips open the Variations panel with the count ready; off while the lead holds the project.
   const fromPicture = clipsFromPicture(shot);
   const moreClips = Boolean(props.onVariations) && canMoreClips(shot) && (!fromPicture || Boolean(take?.still));
@@ -528,7 +530,7 @@ export function ShotCard(props: ShotCardProps) {
       {viewing ? (
         <MediaViewer
           projectId={projectId}
-          {...shotViewerItems(shot, (n) => `${t("board.shot.untitled", { defaultValue: "Shot {n}", n: number })} · ${t("board.takes.take", { defaultValue: "Take {n}", n })}`, viewing)}
+          {...shotViewerItems(shot, (_n, item) => `${t("board.shot.untitled", { defaultValue: "Shot {n}", n: number })} · ${takeName(item.id)}`, viewing)}
           onClose={() => setViewing(null)}
           takeActions={{
             activeTake: shot.activeTake,
@@ -566,6 +568,7 @@ export function ShotCard(props: ShotCardProps) {
           onClose={() => setComparing(false)}
           quality={guide?.takes}
           target={guide?.target}
+          nameOf={takeName}
         />
       ) : null}
     </article>

@@ -342,6 +342,19 @@ def estimate(project: Project, folder: Path, *, what: str, shot_ids: list[str] |
     if not parts:
         parts = [base.estimate(project, folder, what=what, shot_ids=shot_ids, count=count, take_id=take_id,
                                image_variant=image, video_variant=video, missing=[], hardware=hardware)]
+    out = merge(parts)
+    out["missing"] = [why] if planned and why else []
+    out["count"] = count
+    out["draft"] = next(iter(groups)) if len(groups) == 1 else (draft if not groups else None)
+    size = None if out["draft"] is None else (sizes.get(kind) if out["draft"] else None) or (project.defaults.width, project.defaults.height)
+    out["width"], out["height"] = size if size else (None, None)
+    out["refusal"] = refusal(project, what, shot_ids, count, take_id)
+    return out
+
+
+def merge(parts: list[dict[str, Any]]) -> dict[str, Any]:
+    """Estimates of different shots or sizes as one: counts, time and disk add up (time and disk are unknown when
+    one part's is), the larger peak, and ``measured`` only when every part was."""
     out = dict(parts[0])
     for part in parts[1:]:
         for key in ("shots", "stills", "clips"):
@@ -352,12 +365,17 @@ def estimate(project: Project, folder: Path, *, what: str, shot_ids: list[str] |
         peaks = [p for p in (out["peakGb"], part["peakGb"]) if p is not None]
         out["peakGb"] = max(peaks) if peaks else None
         out["basis"] = "measured" if out["basis"] == part["basis"] == "measured" else "estimated"
-    out["missing"] = [why] if planned and why else []
-    out["count"] = count
-    out["draft"] = next(iter(groups)) if len(groups) == 1 else (draft if not groups else None)
-    size = None if out["draft"] is None else (sizes.get(kind) if out["draft"] else None) or (project.defaults.width, project.defaults.height)
-    out["width"], out["height"] = size if size else (None, None)
-    out["refusal"] = refusal(project, what, shot_ids, count, take_id)
+    return out
+
+
+def times(part: dict[str, Any], n: int) -> dict[str, Any]:
+    """One shot's estimate for one variation, made ``n`` times: the steps, the time and the disk grow ``n`` times."""
+    out = dict(part)
+    for key in ("stills", "clips"):
+        out[key] = part[key] * n
+    for key in ("seconds", "diskMb", "stillSeconds", "clipSeconds"):
+        if part[key] is not None:
+            out[key] = round(part[key] * n, 2)
     return out
 
 

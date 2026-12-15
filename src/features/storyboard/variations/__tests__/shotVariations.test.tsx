@@ -89,8 +89,9 @@ describe("the Variations panel", () => {
   it("shows the steps of a running run where they will land", () => {
     const run = batch("more-stills", [{ state: "running", variation: 1 }, { state: "queued", variation: 2 }]);
     const html = render({ story: story({ batch: run }) });
-    expect(html).toMatch(/<li class="variations__row" aria-label="Picture 4">/);
-    expect(html).toContain('role="group" aria-label="Picture 5"');
+    // Counted within the run, as the run bar and the card count it.
+    expect(html).toMatch(/<li class="variations__row" aria-label="Picture 1 of 2">/);
+    expect(html).toContain('role="group" aria-label="Picture 2 of 2"');
     expect(html).toContain("Making…");
     expect(html).toContain("Waiting");
   });

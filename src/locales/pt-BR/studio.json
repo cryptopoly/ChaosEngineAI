@@ -1832,6 +1832,8 @@
     "addShot": "Adicionar plano",
     "batch": {
       "cancel": "Cancelar o lote",
+      "cancelWaiting": "{n, plural, one {Cancelar a execução em espera} other {Cancelar as # execuções em espera}}",
+      "cancelWaitingTitle": "A execução em andamento continua. As execuções que aguardam atrás dela são descartadas.",
       "count": "{done} de {total} concluídos",
       "kind": {
         "clips": "clipes",
@@ -2390,6 +2392,7 @@
       "zoomIn": "Aproximar",
       "zoomOut": "Afastar",
       "variations": "Variações",
+      "variationsHint": "Variações mostra os takes deste plano.",
       "morePictures": "Mais imagens…",
       "moreClips": "Mais clipes…"
     },
@@ -3890,6 +3893,8 @@
     "noPicture": "Sem imagem",
     "clip": "Clipe {n}",
     "clipOf": "{picture}, clipe {n}",
+    "pictureCopy": "{picture}, cópia {n}",
+    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "Ainda sem clipe",
     "coming": "A caminho",
     "howMany": "Quantas?",
@@ -3942,7 +3947,7 @@
     },
     "tryAgain": "Tentar novamente",
     "live": {
-      "making": "Gerando a variação {n} de {total}",
+      "makingNamed": "Gerando {name}",
       "waiting": "{n, plural, one {# variação aguarda a vez} other {# variações aguardam a vez}}"
     },
     "menu": {

@@ -1832,6 +1832,8 @@
     "addShot": "新增鏡頭",
     "batch": {
       "cancel": "取消批次作業",
+      "cancelWaiting": "{n, plural, other {取消 # 個等待中的工作}}",
+      "cancelWaitingTitle": "正在製作的工作會繼續。排在它後面等待的工作將被取消。",
       "count": "已完成 {done} / {total}",
       "kind": {
         "clips": "影片片段",
@@ -2390,6 +2392,7 @@
       "zoomIn": "放大",
       "zoomOut": "縮小",
       "variations": "變體",
+      "variationsHint": "「變體」會顯示這個鏡頭的所有版本。",
       "morePictures": "更多圖片…",
       "moreClips": "更多片段…"
     },
@@ -3890,6 +3893,8 @@
     "noPicture": "無圖片",
     "clip": "片段 {n}",
     "clipOf": "{picture}，片段 {n}",
+    "pictureCopy": "{picture}，副本 {n}",
+    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "還沒有片段",
     "coming": "製作中",
     "howMany": "要幾個？",
@@ -3942,7 +3947,7 @@
     },
     "tryAgain": "重試",
     "live": {
-      "making": "正在製作變體 {n} / {total}",
+      "makingNamed": "正在製作{name}",
       "waiting": "{n, plural, other {# 個變體在排隊}}"
     },
     "menu": {

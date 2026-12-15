@@ -8,12 +8,13 @@
  * A modal dialog (a sheet from the bottom on a narrow screen), or with `compact` a plain section for the Board's side
  * column.
  */
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { CloseIcon, PlusIcon } from "../../../components/icons/ActionIcons";
 import { useDialogFocus } from "../../../hooks/useDialogFocus";
 import type {
   JobProgress,
+  StoryboardBatchRecord,
   StoryboardProject,
   StoryboardShot,
   StoryboardSize,
@@ -42,9 +43,11 @@ import {
   startArgs,
   stepSource,
   takeLimitText,
+  takeNames,
   variationPlaceholders,
   variationRequest,
   variationRows,
+  variationStepName,
   type VariationAction,
   type VariationPlaceholder,
   type VariationRow,
@@ -58,9 +61,9 @@ export interface ShotVariationsProps {
   shot: StoryboardShot;
   /** The shot's number in the film, from 1. */
   number: number;
-  /** `undo` (optional) puts an Undo beside "discarded"; `waitingBatches` (optional) is unused here. */
+  /** `undo` (optional) puts an Undo beside "discarded"; `waitingRuns` (optional) adds the steps of runs waiting their turn. */
   story: Pick<UseStoryboardResult, "op" | "startBatch" | "batch" | "batchProgress" | "busy"> &
-    Partial<Pick<UseStoryboardResult, "undo" | "waitingBatches">>;
+    Partial<Pick<UseStoryboardResult, "undo" | "waitingRuns">>;
   quality?: Record<string, StoryboardTakeQuality>;
   target?: StoryboardSize | null;
   /** The size a draft is made at (`guide.quality.draftSize`), named on the Draft choice. */
@@ -75,6 +78,8 @@ export interface ShotVariationsProps {
 interface Notice {
   text: string;
   undo: boolean;
+  /** "Started…": cleared once the shot has nothing left on the way. */
+  started?: boolean;
 }
 
 export function ShotVariations({ projectId, project, shot, number, story, quality, target, draftSize, compact, start, onClose }: ShotVariationsProps) {
@@ -85,7 +90,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   const [popover, setPopover] = useState<{ action: VariationAction; takeId?: string } | null>(start ?? null);
   const [count, setCount] = useState<VariationCount>(() => defaultCount(start?.action ?? "more-stills"));
   const [draft, setDraft] = useState<boolean>(() =>
-    start ? defaultDraft(shot, start.action, { takeId: start.takeId, target, quality }) : true,
+    start ? defaultDraft(shot, start.action, { takeId: start.takeId, target, draftSize, quality }) : true,
   );
   const [ticked, setTicked] = useState<string[]>([]);
   const [viewing, setViewing] = useState<{ takeId: string; prefer: "clip" | "still" } | null>(null);
@@ -101,10 +106,19 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   const shotName = t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
   const fresh = newTakeIds(project, shot, seenTakes(projectId));
   const rows = variationRows(shot, fresh);
-  const batch = story.batch && isVariationBatch(story.batch) ? story.batch : null;
-  const placeholders = variationPlaceholders(batch, shot);
-  const clipRowKey = placeholderRowKey(shot, batch, rememberedClipSource(projectId, shot.id));
+  // The running run's steps, then those of runs waiting their turn behind it.
+  const runs = [story.batch, ...(story.waitingRuns ?? [])].filter((run): run is StoryboardBatchRecord => Boolean(run) && isVariationBatch(run!));
+  const placeholders = runs.flatMap((run) => variationPlaceholders(run, shot));
+  const startedFrom = rememberedClipSource(projectId, shot.id);
+  const rowKeyOf = (placeholder: VariationPlaceholder) => placeholderRowKey(shot, placeholder.batch, startedFrom);
   const pending = placeholders.filter((p) => p.state !== "failed").length;
+  // "Started…" stays until nothing is on the way for this shot any more.
+  const onTheWay = pending > 0;
+  const wasOnTheWay = useRef(onTheWay);
+  useEffect(() => {
+    if (wasOnTheWay.current && !onTheWay) setNotice((current) => (current?.started ? null : current));
+    wasOnTheWay.current = onTheWay;
+  }, [onTheWay]);
   const progress = (story.batchProgress ?? null) as JobProgress | null;
   const live = progress && !("paused" in progress) && typeof progress.innerStep === "number" && typeof progress.innerTotal === "number" && progress.innerTotal > 0
     ? { step: progress.innerStep, total: progress.innerTotal }
@@ -121,17 +135,10 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   const pictureName = (row: VariationRow) =>
     row.number > 0 ? t("variations.picture", { defaultValue: "Picture {n}", n: row.number }) : t("variations.noPicture", { defaultValue: "No picture" });
   const clipName = (n: number) => t("variations.clip", { defaultValue: "Clip {n}", n });
-  const nameOf = new Map<string, string>();
-  for (const row of rows) {
-    if (row.picture?.own) nameOf.set(row.picture.take.id, pictureName(row));
-    row.clips.forEach((tile, i) =>
-      nameOf.set(
-        tile.take.id,
-        row.number > 0 ? t("variations.clipOf", { defaultValue: "{picture}, clip {n}", picture: pictureName(row), n: i + 1 }) : clipName(i + 1),
-      ),
-    );
-  }
-  const takeName = (takeId: string) => nameOf.get(takeId) ?? t("board.takes.take", { defaultValue: "Take {n}", n: shot.takes.findIndex((take) => take.id === takeId) + 1 });
+  // The same names the takes strip, the viewers and Compare use.
+  const takeName = takeNames(tf, shot);
+  // A step on its way, counted within its run as the run bar and the card count it: "Clip 1 of 4".
+  const stepName = (placeholder: VariationPlaceholder) => variationStepName(tf, placeholder.kind, placeholder.variation, placeholder.total);
 
   // ---- the request ----
   const source = popover?.action === "more-clips" ? clipSource(shot, popover.takeId) : null;
@@ -149,7 +156,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   function openPopover(action: VariationAction, takeId?: string) {
     setPopover({ action, takeId });
     setCount(defaultCount(action));
-    setDraft(defaultDraft(shot, action, { takeId, target, quality }));
+    setDraft(defaultDraft(shot, action, { takeId, target, draftSize, quality }));
     setFailed(null);
     setNotice(null);
   }
@@ -166,7 +173,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
     }
     if (request.what === "more-clips" && request.takeId) rememberClipSource(projectId, shot.id, request.takeId);
     setPopover(null);
-    setNotice({ text: t("variations.started", { defaultValue: "Started. The new variations show here as they are made." }), undo: false });
+    setNotice({ text: t("variations.started", { defaultValue: "Started. The new variations show here as they are made." }), undo: false, started: true });
   }
 
   async function use(takeId: string) {
@@ -201,18 +208,18 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
 
   /** Try again: one more of the same kind, at the size and from the picture the failed step used. */
   function retry(placeholder: VariationPlaceholder) {
-    if (!batch) return;
+    const batch = placeholder.batch;
     const step = stepSource(placeholder.result);
     const takeId = batch.what === "more-clips" ? step.fromTake ?? rememberedClipSource(projectId, shot.id) ?? undefined : undefined;
     void story.startBatch(batch.what, [shot.id], false, step.draft ?? batch.draft ?? null, { count: 1, ...(takeId ? { takeId } : {}) });
   }
 
-  const placeholderTile = (placeholder: VariationPlaceholder, name: string) => (
+  const placeholderTile = (placeholder: VariationPlaceholder) => (
     <PlaceholderTile
       key={placeholder.key}
       placeholder={placeholder}
-      name={name}
-      step={placeholder.state === "running" ? live : null}
+      name={stepName(placeholder)}
+      step={placeholder.state === "running" && placeholder.batch.id === story.batch?.id ? live : null}
       blocked={hold ?? locked}
       onRetry={() => retry(placeholder)}
     />
@@ -222,7 +229,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   const stillPlaceholders = placeholders.filter((p) => p.kind === "still");
   const rowKeys = new Set(rows.map((row) => row.key));
   // Clips on their way for a picture that has no row yet (a shot with no take): a row of their own.
-  const strayClips = clipPlaceholders.length > 0 && !rowKeys.has(clipRowKey ?? "") ? clipPlaceholders : [];
+  const strayClips = clipPlaceholders.filter((p) => !rowKeys.has(rowKeyOf(p) ?? ""));
   const morePicturesTitle = hold ?? locked ?? undefined;
 
   /** The take More clips on a row starts from: the take in use when it holds this picture, else the picture's first. */
@@ -233,7 +240,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
 
   function renderRow(row: VariationRow) {
     const label = pictureName(row);
-    const here = clipPlaceholders.length > 0 && row.key === clipRowKey ? clipPlaceholders : [];
+    const here = clipPlaceholders.filter((p) => rowKeyOf(p) === row.key);
     return (
       <li key={row.key} className="variations__row" aria-label={label}>
         <div className="variations__picture">
@@ -276,7 +283,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
               onTick={(on) => setTicked((current) => (on ? [...current, tile.take.id].slice(-2) : current.filter((id) => id !== tile.take.id)))}
             />
           ))}
-          {here.map((p, i) => placeholderTile(p, clipName(row.clips.length + i + 1)))}
+          {here.map(placeholderTile)}
           {row.clips.length === 0 && here.length === 0 ? (
             <p className="variations__empty muted-text">{t("variations.noClipYet", { defaultValue: "No clip yet" })}</p>
           ) : null}
@@ -311,7 +318,6 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
     );
   }
 
-  const pictureCount = rows.filter((row) => row.number > 0).length;
   const popoverSource = popover?.action === "more-clips" && sourceRow && sourceRow.number > 0
     ? t("variations.from", { defaultValue: "From {name}", name: pictureName(sourceRow) })
     : null;
@@ -369,18 +375,15 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
         {strayClips.length > 0 ? (
           <li className="variations__row" aria-label={t("variations.coming", { defaultValue: "On the way" })}>
             <div className="variations__picture" />
-            <div className="variations__clips">{strayClips.map((p, i) => placeholderTile(p, clipName(i + 1)))}</div>
+            <div className="variations__clips">{strayClips.map(placeholderTile)}</div>
           </li>
         ) : null}
-        {stillPlaceholders.map((p, i) => {
-          const name = t("variations.picture", { defaultValue: "Picture {n}", n: pictureCount + i + 1 });
-          return (
-            <li key={p.key} className="variations__row" aria-label={name}>
-              <div className="variations__picture">{placeholderTile(p, name)}</div>
-              <div className="variations__clips" />
-            </li>
-          );
-        })}
+        {stillPlaceholders.map((p) => (
+          <li key={p.key} className="variations__row" aria-label={stepName(p)}>
+            <div className="variations__picture">{placeholderTile(p)}</div>
+            <div className="variations__clips" />
+          </li>
+        ))}
       </ul>
 
       <div className="variations__foot">
@@ -473,7 +476,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
       {viewing ? (
         <MediaViewer
           projectId={projectId}
-          {...shotViewerItems(shot, (n) => `${shotName} · ${takeName(shot.takes[n - 1]?.id ?? "")}`, viewing.takeId, viewing.prefer)}
+          {...shotViewerItems(shot, (_n, item) => `${shotName} · ${takeName(item.id)}`, viewing.takeId, viewing.prefer)}
           takeActions={viewerActions}
           onClose={() => setViewing(null)}
         />

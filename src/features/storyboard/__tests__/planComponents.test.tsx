@@ -171,7 +171,7 @@ describe("Plan tab parts (S8)", () => {
 
 describe("Shots page: each shot shown with its take (shot variations)", () => {
   const take = (id: string, clip: string | null) => ({
-    id, still: `media/a/${id}/still.png`, clip, hashes: { still: `${id}s`, clip: clip ? `${id}c` : null }, settings: {},
+    id, still: `media/a/${id}/still.png`, clip, hashes: { still: `${id}s`, ...(clip ? { clip: `${id}c` } : {}) }, settings: {},
     measuredSeconds: null, createdAt: 0, origin: "batch" as const, basis: null,
   });
 

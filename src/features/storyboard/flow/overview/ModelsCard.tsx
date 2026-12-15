@@ -28,9 +28,11 @@ export interface ModelsCardProps {
   onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
   /** Changes when the header's Project settings asks for the models: the card comes into view. */
   openRequest?: number;
+  /** False while the lead's "Before we start" list is on screen: it carries the words-only notice already. */
+  adviceNotice?: boolean;
 }
 
-export function ModelsCard({ story, project, imageModels, videoModels, chat, onOpenAppTab, openRequest }: ModelsCardProps) {
+export function ModelsCard({ story, project, imageModels, videoModels, chat, onOpenAppTab, openRequest, adviceNotice = true }: ModelsCardProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const d = project.defaults;
@@ -113,14 +115,14 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
           value={d.imageModel} choices={imageModels} disabled={busy}
           onChange={(id) => set({ imageModel: id, finalImageModel: id })}
           automaticLabel={pictures.automaticLabel} secondsOf={secondsOf} hint={pictures.hint} />
-        <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} cast={cast}
+        <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} cast={cast} notice={adviceNotice}
           onPick={(id) => set({ imageModel: id, finalImageModel: id })} />
       </div>
 
       <div className="flow-model-row" data-kind="clips">
         <ModelSelect icon={<Icon name="video" />} label={t("flow.overview.models.clips", { defaultValue: "Clips" })}
           value={d.videoModel} choices={videoModels} disabled={busy} onChange={(id) => set({ videoModel: id })} />
-        <FilmModelAdvice kind="video" value={d.videoModel} onPick={(id) => set({ videoModel: id })} />
+        <FilmModelAdvice kind="video" value={d.videoModel} notice={adviceNotice} onPick={(id) => set({ videoModel: id })} />
       </div>
 
       <div className="flow-model-row" data-kind="music">

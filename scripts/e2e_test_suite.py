@@ -2780,6 +2780,8 @@ def phase_7(cap: Capability) -> PhaseResult:
                       ("no orphan workers", _no_orphans), ("runtime idle/loaded", _idle_state),
                       ("strongControlBorders round trip", _border_setting),
                       ("Project lead API (hidden thread, ready check, start refused with no model, bounds, no run from a plain chat)", _keep_going),
+                      ("Studio flow: Overview models and length", lambda: __import__("e2e_phases.studio_flow_overview", fromlist=["check"]).check(sys.modules[__name__])),
+                      ("Studio flow: export check", lambda: __import__("e2e_phases.studio_flow_export", fromlist=["check"]).check(sys.modules[__name__])),
                       ("Chat quality tiers (draft <= standard <= final per installed model)", _studio_tiers),
             ("Chat Storyboard tools only for a turn about a film (FU-231, in process)",
              lambda: _rtx4090.studio_staging(sys.modules[__name__])),

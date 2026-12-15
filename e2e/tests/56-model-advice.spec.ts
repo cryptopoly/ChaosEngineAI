@@ -269,7 +269,7 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
 }
 
 // A film's own screens: the lead's "Before we start" list has the notice (what falls short, the recommended model,
-// one button), and Film setup beside it carries the line and the same button without saying it twice.
+// one button), and the Models card beside it carries the line and the same button without saying it twice.
 const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
 const klein = { id: "advice/klein", name: "FLUX 3 Image Klein", availableLocally: true, sizeGb: 8.1 };
 const ltx = { id: "advice/ltx", name: "LTX-2.5 · distilled 4-bit", availableLocally: true, sizeGb: 16 };
@@ -289,7 +289,7 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 1100, height: 760
     test.use({ viewport });
     test.setTimeout(120_000);
 
-    test("the lead's list names the recommended model with one button; Film setup does not repeat the notice", async ({ page, request }) => {
+    test("the lead's list names the recommended model with one button; the Models card does not repeat the notice", async ({ page, request }) => {
       const project = await seedProject(request, { name: `Advice Film ${viewport.width}` });
       const loaded = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
       const saved = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, {
@@ -319,8 +319,8 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 1100, height: 760
       await pictures.scrollIntoViewIfNeeded();
       await shot(page, "lead-setup-advice");
 
-      // Film setup: the line and the button, and no second notice while the list above has it.
-      const setup = page.locator("#disclosure-story-settings");
+      // The Models card: the line and the button, and no second notice while the lead's list has it.
+      const setup = page.getByRole("region", { name: "Models" });
       await expect(setup).toContainText("Words only: cannot use your pictures");
       await expect(setup.getByRole("button", { name: "Switch to FLUX 3 Image Klein" }).first()).toBeVisible();
       await expect(page.locator(".model-advice-notice")).toHaveCount(0);

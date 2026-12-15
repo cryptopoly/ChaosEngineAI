@@ -12,6 +12,8 @@ import { useStageNames } from "../../guide/StageRail";
 import { Icon, type IconName } from "../overview/icons";
 import { lengthText } from "../overview/overviewLogic";
 import type { CheckLevel, CheckLine, FlowLine } from "./exportCheckLogic";
+import "../overview/overview.css";
+import "./export.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
 

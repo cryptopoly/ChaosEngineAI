@@ -25,7 +25,6 @@ export function useFullSizeTime(projectId: string, revision: number, shotIds: st
       live = false;
       clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key holds the shot ids and the revision
   }, [projectId, key]);
   return shotIds.length && time?.key === key ? time.value : null;
 }

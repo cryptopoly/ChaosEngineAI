@@ -3,6 +3,7 @@
  * "Models" (writer, pictures, clips, music, effects, voice); on the right "What it takes" (every line Measured or
  * Estimated), the project lead with its ready rows and their fixes, and the film so far.
  */
+import { setupShown } from "../lead/leadGate";
 import { LeadPanel } from "../lead/LeadPanel";
 import { planOf } from "../planLogic";
 import { filmSeconds } from "../storyboardLogic";
@@ -40,7 +41,8 @@ export function OverviewStep({ story, project, timeline, deps, render, onOpenSho
       <div className="flow-overview__column">
         <FilmCard story={story} project={project} ready={ready} videoFit={deps.videoFit} onUseSize={onUseSize} onFormat={onFormat} />
         <ModelsCard story={story} project={project} imageModels={deps.imageModels} videoModels={deps.videoModels} chat={deps.chat ?? {}}
-          onOpenAppTab={deps.onOpenAppTab} openRequest={settingsRequest} />
+          onOpenAppTab={deps.onOpenAppTab} openRequest={settingsRequest}
+          adviceNotice={!setupShown(lead.lead, leadStatus, lead.messages.length)} />
       </div>
       <div className="flow-overview__column">
         <TimeTable rows={rows} draftSize={guide?.quality.draftSize ?? null} fullSize={{ width: d.width, height: d.height }} musicModel={d.musicModel ?? null} />

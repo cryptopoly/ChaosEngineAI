@@ -1845,8 +1845,8 @@
       "titleFinal": "Final pass",
       "failedSoFar": "{n, plural, one {# shot did not render. Its card says why and what to do.} other {# shots did not render. Their cards say why and what to do.}}",
       "titleVariations": "Making variations",
-      "pictureOf": "picture {n} of {total}",
-      "clipOf": "clip {n} of {total}",
+      "pictureOf": "Picture {n} of {total}",
+      "clipOf": "Clip {n} of {total}",
       "waiting": "{n, plural, one {# more run waiting} other {# more runs waiting}}",
       "failedVariations": "{n, plural, one {# variation did not render. The shot's Variations panel says why.} other {# variations did not render. The Variations panel of each shot says why.}}"
     },

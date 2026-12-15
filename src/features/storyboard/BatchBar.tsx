@@ -12,14 +12,14 @@ import "./quality.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
-/** "Shot 3 of 8 · stills, then clips"; a variations run: "Shot 2 of 3 · picture 3 of 8". Pure so the wording is tested. */
+/** "Shot 3 of 8 · stills, then clips"; a variations run: "Shot 2 of 3 · Picture 3 of 8". Pure so the wording is tested. */
 export function batchProgressText(t: TFn, progress: BatchProgress): string {
   if (progress.variation) {
     const n = Math.min(progress.total, progress.done + 1);
     const step =
       progress.kind === "stills"
-        ? t("board.batch.pictureOf", { defaultValue: "picture {n} of {total}", n, total: progress.total })
-        : t("board.batch.clipOf", { defaultValue: "clip {n} of {total}", n, total: progress.total });
+        ? t("board.batch.pictureOf", { defaultValue: "Picture {n} of {total}", n, total: progress.total })
+        : t("board.batch.clipOf", { defaultValue: "Clip {n} of {total}", n, total: progress.total });
     if (progress.shotCount < 2) return step;
     return `${t("board.batch.shotOf", { defaultValue: "Shot {n} of {total}", n: progress.shotNumber, total: progress.shotCount })} · ${step}`;
   }

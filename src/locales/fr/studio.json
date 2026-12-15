@@ -1845,8 +1845,8 @@
       "titleFinal": "Passe finale",
       "failedSoFar": "{n, plural, one {# plan n'a pas été généré. Sa carte indique pourquoi et que faire.} other {# plans n'ont pas été générés. Leurs cartes indiquent pourquoi et que faire.}}",
       "titleVariations": "Création des variations",
-      "pictureOf": "image {n} sur {total}",
-      "clipOf": "clip {n} sur {total}",
+      "pictureOf": "Image {n} sur {total}",
+      "clipOf": "Clip {n} sur {total}",
       "waiting": "{n, plural, one {# autre exécution en attente} other {# autres exécutions en attente}}",
       "failedVariations": "{n, plural, one {# variation n’a pas été générée. Le panneau Variations du plan indique pourquoi.} other {# variations n’ont pas été générées. Le panneau Variations de chaque plan indique pourquoi.}}"
     },

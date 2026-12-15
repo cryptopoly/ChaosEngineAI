@@ -1845,8 +1845,8 @@
       "titleFinal": "Passagem final",
       "failedSoFar": "{n, plural, one {# plano não foi criado. O cartão dele explica o motivo e o que fazer.} other {# planos não foram criados. Os cartões deles explicam o motivo e o que fazer.}}",
       "titleVariations": "Gerando variações",
-      "pictureOf": "imagem {n} de {total}",
-      "clipOf": "clipe {n} de {total}",
+      "pictureOf": "Imagem {n} de {total}",
+      "clipOf": "Clipe {n} de {total}",
       "waiting": "{n, plural, one {mais # execução aguardando} other {mais # execuções aguardando}}",
       "failedVariations": "{n, plural, one {# variação não foi gerada. O painel Variações do plano explica o motivo.} other {# variações não foram geradas. O painel Variações de cada plano explica o motivo.}}"
     },

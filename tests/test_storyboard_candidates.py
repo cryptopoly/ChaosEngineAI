@@ -220,6 +220,21 @@ class JobTests(CandidateCase):
         with self.assertRaises(ValueError):
             candidates.price(SimpleNamespace(), p, "r_nope", 4)
 
+    def test_the_price_counts_the_reference_pictures(self):
+        """A cast picture made with the style picture takes about twice one made without (2026-12-15 run)."""
+        p, style, elara = self.styled()  # the style picture is picked: Elara is made with it
+        p, _ = self.made(p, elara)
+        made_style, made_elara = p.reference(style).candidates[0], p.reference(elara).candidates[0]
+        self.assertEqual(len(made_elara.references), 1)
+        made_style.seconds = made_elara.seconds = None  # no time yet: the catalogue's 15 s, twice with one reference
+        self.assertEqual(candidates.price(SimpleNamespace(), p, elara, 2)["estimate"],
+                         {"seconds": 60.0, "perPicture": 30.0, "basis": "estimated"})
+        made_style.seconds = 20.0  # made with no reference picture
+        self.assertEqual(candidates.price(SimpleNamespace(), p, elara, 2)["estimate"],
+                         {"seconds": 80.0, "perPicture": 40.0, "basis": "measured"})
+        made_elara.seconds = 60.0  # with one: 30 s a picture without; the median of 20 and 30 is 25
+        self.assertEqual(candidates.price(SimpleNamespace(), p, style, 1)["estimate"]["perPicture"], 25.0)
+
 
 class RealMakerTests(StoreCase):
     def test_the_image_request_gets_the_reference_pictures_and_the_jobs_slot(self):
@@ -270,6 +285,11 @@ class ShotStillTests(CandidateCase):
                     str((folder / p.reference(style).images[0].path).resolve())]
         self.assertEqual(sent["body"].referenceImagePaths, expected)
         self.assertEqual((info["settings"]["cast"], info["settings"]["style"]), ("pictures", "pictures"))
+        # The take records how many pictures went in, and the estimate counts the same ones before the still is made.
+        from backend_service.storyboard.estimate import still_refs
+
+        self.assertEqual(info["settings"]["stillRefs"], 2)
+        self.assertEqual(still_refs(p, p.shots[0], folder, MFLUX), 2)
 
     def test_automatic_takes_a_look_model_once_a_style_has_a_picture(self):
         p, style, _ = self.styled(picked=False)
@@ -353,6 +373,59 @@ class WriterTests(StoreCase):
             self.assertIn(words, prompt)
         with self.assertRaises(ValueError):
             planner_cast.describe(fake_state(FakeRuntime([])), p, self.folder(p), p.references.styles[0].id)
+
+
+class CastPromptTests(StoreCase):
+    """The writer's cast words and the cast picture's prompt (the 2026-12-15 film run): a look says the apparent age
+    and gender first, a cast picture is a neutral full-length reference, and a shot says each character's pose."""
+
+    def test_a_look_starts_with_the_apparent_age_and_gender(self):
+        self.assertEqual(planner_cast.look_with_who("a woman in her seventies", "gaunt angular face, white hair"),
+                         "a woman in her seventies. gaunt angular face, white hair")
+        self.assertEqual(planner_cast.look_with_who("A boy of ten.", "A boy of ten with dark curls"),
+                         "A boy of ten with dark curls")  # said already
+        self.assertEqual(planner_cast.look_with_who("", "an owl"), "an owl")
+        self.assertEqual(planner_cast.look_with_who("an old man", ""), "an old man.")
+        self.assertIn("apparent age and gender", planner_cast.SYSTEM)
+
+    def test_suggested_characters_must_say_who_they_are(self):
+        p = self.new()
+        p = p.model_copy(update={"plan": p.plan.model_copy(update={"brief": "Mara, an elderly lighthouse keeper"})})
+        reply = '{"characters": [{"name": "Mara", "who": "a woman in her seventies", "look": "white hair cropped short", "lead": true}]}'
+        runtime = FakeRuntime([reply])
+        out = planner_cast.suggest_cast(fake_state(runtime), p, self.folder(p))
+        self.assertEqual(out["characters"][0]["description"], "a woman in her seventies. white hair cropped short")
+        call = runtime.calls[0]
+        self.assertIn("who", call["json_schema"]["properties"]["characters"]["items"]["required"])
+        self.assertIn("apparent age and gender", call["prompt"])
+
+    def test_describe_asks_who_for_a_character_and_not_for_a_place(self):
+        p = self.new()
+        p = self.op(p, "add_reference", kind="character", name="Theo", description="dark curls")
+        p = self.op(p, "add_reference", kind="place", name="Lamp room", description="")
+        theo, lamp = p.references.characters[0].id, p.references.places[0].id
+        runtime = FakeRuntime(['{"who": "a boy of ten", "text": "dark curls, rust jumper"}',
+                               '{"text": "brass lamp, rain on glass"}'])
+        self.assertEqual(planner_cast.describe(fake_state(runtime), p, self.folder(p), theo)["text"],
+                         "a boy of ten. dark curls, rust jumper")
+        self.assertEqual(planner_cast.describe(fake_state(runtime), p, self.folder(p), lamp)["text"],
+                         "brass lamp, rain on glass")
+        self.assertEqual([c["json_schema"]["required"] for c in runtime.calls], [["who", "text"], ["text"]])
+
+    def test_a_cast_picture_is_a_neutral_full_length_reference(self):
+        p = self.op(self.new(), "add_reference", kind="character", name="Mara", description="a woman in her seventies")
+        ref = p.references.characters[0]
+        prompt = candidate_make.prompt_for(p, ref, "character", ref.description, with_picture=False)
+        self.assertTrue(prompt.startswith("Mara: a woman in her seventies."))
+        for words in ("full-length", "head to feet", "neutral pose", "plain light grey background"):
+            self.assertIn(words, prompt)
+        self.assertNotIn("head to waist", prompt)
+
+    def test_shot_prompts_say_each_characters_pose(self):
+        from backend_service.storyboard import planner
+
+        self.assertIn("their pose, action and where they face", planner.SYSTEM)
+        self.assertLess(len(planner.SYSTEM), 2600)  # small enough for a local writer
 
 
 class RouteTests(unittest.TestCase):

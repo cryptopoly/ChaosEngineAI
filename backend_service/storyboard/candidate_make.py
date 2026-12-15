@@ -1,8 +1,8 @@
 """How one candidate picture of a style, character or place is made (WP2): the prompt, the size, the model and the
 reference pictures, and the real maker that calls the shared image route inside a heavy-queue slot.
 
-A style candidate is a frame of the film in that look, at the film's shape. A character is a portrait (3:4) and a
-place an empty view (the film's shape); both are made with the picked style picture as a reference picture when the
+A style candidate is a frame of the film in that look, at the film's shape. A character is a full-length neutral
+reference (3:4: standing, plain background) and a place an empty view (the film's shape); both are made with the picked style picture as a reference picture when the
 picture model draws from reference pictures (``media_input.look_picture_limit``), and with the style's words always.
 The model is the film's picture model: the project's own, else the Automatic pick for a film with a cast (a model
 that keeps a look from pictures), since every candidate picked becomes a reference picture for the shots.
@@ -25,7 +25,10 @@ PROMPT_MAX = 4000
 Maker = Callable[[str, list[str], int, int, int], tuple[str, dict[str, Any]]]
 
 STYLE_TAIL = "One frame of the film in this look. No text, no logos, no borders."
-CHARACTER_TAIL = ("A character portrait of this one figure alone, head to waist, facing the camera, plain backdrop, "
+# A neutral reference: the whole figure, standing still, on a plain background, so the shots take the face, build and
+# clothes from it and their own pose from their words.
+CHARACTER_TAIL = ("A full-length reference picture of this one figure alone, head to feet, standing upright in a "
+                  "neutral pose with arms relaxed at the sides, facing the camera, on a plain light grey background, "
                   "even light. No text, no logos.")
 PLACE_TAIL = "An establishing view of this place, empty of people. No text, no logos."
 FOLLOW_PICTURE = "Made in the look of the reference picture: the same materials, light, colours and film grain."

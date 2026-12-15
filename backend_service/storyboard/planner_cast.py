@@ -5,7 +5,9 @@ Same call path as the shot planner (``planner.ask``'s model, its busy lock and i
 prompt of its own. Nothing here writes the project: the routes return text, and the step applies what the owner
 keeps as an ordinary op (``edit_reference``, ``add_characters``), so Undo and the revision check hold. A look is
 written in full (face, age, eyes, skin, hair, build, clothes and colours), the same words every picture of the
-character is made from, so a seed cannot choose the eye colour.
+character is made from, so a seed cannot choose the eye colour. It starts with who the character is in plain words,
+their apparent age and gender (``who``, a field the reply must fill), so a picture model never guesses either: a look
+that said only "white hair cropped short" made an elderly woman an old man.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from backend_service.storyboard.planner import _BUSY, _CONTROL, PlanError, chat_
 
 MAX_SUGGESTED = 6
 NAME_CHARS = 60
+WHO_CHARS = 80
 LOOK_CHARS = 700
 STYLE_CHARS = 700
 
@@ -28,28 +31,43 @@ SYSTEM = (
     "write, so write what can be seen, in plain concrete words.\n"
     "- A style is the look of the whole film: materials, light, colours, lens and film stock, era. Not the story, "
     "not the characters, no camera moves.\n"
-    "- A character's look is everything a picture needs to draw the same person every time: age, face shape, "
-    "skin, eye colour, hair (colour, length, style), build, clothes with their colours and materials, and one "
-    "detail that marks them out. One to three sentences. No backstory, no setting, no pose.\n"
+    "- A character's look is everything a picture needs to draw the same person every time: their apparent age and "
+    "gender in plain words (for example \"a woman in her seventies\", \"a boy of ten\"), face shape, skin, eye "
+    "colour, hair (colour, length, style), build, clothes with their colours and materials, and one detail that "
+    "marks them out. One to three sentences. No backstory, no setting, no pose.\n"
     "- Never put text, logos or watermarks in a picture.\n"
     "Answer with JSON only, no other text."
 )
 
 _TEXT_SCHEMA = {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}
+_LOOK_SCHEMA = {"type": "object", "properties": {"who": {"type": "string"}, "text": {"type": "string"}},
+                "required": ["who", "text"]}
 _CAST_SCHEMA = {
     "type": "object",
     "properties": {"characters": {"type": "array", "minItems": 0, "maxItems": MAX_SUGGESTED, "items": {
         "type": "object",
-        "properties": {"name": {"type": "string"}, "look": {"type": "string"}, "lead": {"type": "boolean"}},
-        "required": ["name", "look"]}}},
+        "properties": {"name": {"type": "string"}, "who": {"type": "string"}, "look": {"type": "string"},
+                       "lead": {"type": "boolean"}},
+        "required": ["name", "who", "look"]}}},
     "required": ["characters"],
 }
+WHO_ASK = "who (their apparent age and gender in a few plain words, for example \"a woman in her seventies\")"
 
 
 def _clean(value: Any, limit: int, one_line: bool = False) -> str:
     text = _CONTROL.sub("", str(value or "")).strip()
     text = re.sub(r"\s+", " ", text) if one_line else re.sub(r"[ \t]+", " ", text)
     return text[:limit].strip().strip('"').strip()
+
+
+def look_with_who(who: Any, look: Any) -> str:
+    """The look with who the character is in front ("a woman in her seventies. Gaunt face, ..."), so the age and the
+    gender come first in every picture's words; the look as it is when it already starts with them or none is given."""
+    who = _clean(who, WHO_CHARS, one_line=True).rstrip(".").strip()
+    look = _clean(look, LOOK_CHARS)
+    if not who or look.lower().startswith(who.lower()):
+        return look
+    return f"{who}. {look}"[:LOOK_CHARS].strip() if look else f"{who}."
 
 
 def _brief(project: Project, brief: str | None) -> str:
@@ -108,9 +126,10 @@ def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None =
     if have:
         lines.append(f"The cast already has: {', '.join(sorted(have))}. Do not repeat them.")
     lines.append(f"List the characters this film needs, at most {MAX_SUGGESTED}, the ones seen on screen only. For "
-                 "each: name (a short name; invent one when the brief gives none), look (as the rules say, "
-                 "fitting the style), lead (true for the one main character the film follows, else false). "
-                 "Answer as {\"characters\": [{\"name\": \"...\", \"look\": \"...\", \"lead\": true}]}.")
+                 f"each: name (a short name; invent one when the brief gives none), {WHO_ASK}, look (as the rules "
+                 "say, fitting the style), lead (true for the one main character the film follows, else false). "
+                 "Answer as {\"characters\": [{\"name\": \"...\", \"who\": \"...\", \"look\": \"...\", "
+                 "\"lead\": true}]}.")
     reply, facts = ask(state, "\n".join(lines), _CAST_SCHEMA)
     raw = reply.get("characters")
     out: list[dict[str, Any]] = []
@@ -119,7 +138,7 @@ def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None =
         if not isinstance(item, dict):
             continue
         name = _clean(item.get("name"), NAME_CHARS, one_line=True)
-        look = _clean(item.get("look") or item.get("description"), LOOK_CHARS)
+        look = look_with_who(item.get("who"), item.get("look") or item.get("description"))
         if not name or name.lower() in seen:
             continue
         seen.add(name.lower())
@@ -158,9 +177,9 @@ def describe(state: Any, project: Project, folder: Path, ref_id: str, name: str 
                      "materials, the light and the colours, fitting the style. No people. Answer as {\"text\": \"...\"}.")
     else:
         lines.append(f"Describe how {who} looks, as the rules say, fitting the style and keeping what is written so "
-                     "far. Answer as {\"text\": \"...\"}.")
-    reply, facts = ask(state, "\n".join(lines), _TEXT_SCHEMA)
-    text = _clean(reply.get("text"), LOOK_CHARS)
+                     f"far. Give {WHO_ASK} and the look as text. Answer as {{\"who\": \"...\", \"text\": \"...\"}}.")
+    reply, facts = ask(state, "\n".join(lines), _TEXT_SCHEMA if is_place else _LOOK_SCHEMA)
+    text = _clean(reply.get("text"), LOOK_CHARS) if is_place else look_with_who(reply.get("who"), reply.get("text"))
     if not text:
         raise PlanError("The writer gave no words. Try again.", "bad-reply")
     return {"text": text, **facts}

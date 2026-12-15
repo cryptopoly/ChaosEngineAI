@@ -15,6 +15,11 @@ With no take of the same pass, the project's takes with the same model at anothe
 are scaled to the size asked by the row's own curve (``_scaled_takes``), not by the catalog figure alone. ``tooLong``
 names the clips that do not fit the computer's memory at that size (``lead.ready.film_memory_gb``, the figure the
 shot list's length cap reads) and the longest length that does.
+
+Reference pictures (the cast and the style a still is made with, ``generators.still_references``) each add about one
+picture's time (``reference_factor``): measured times are brought back to a picture with none by the number the take
+recorded (``stillRefs``; an older take counts its shot's pictures now), and each still is priced with its own. With no
+still of this model yet, this project's candidate pictures (the Style and Cast steps) price the stills by the curve.
 """
 
 from __future__ import annotations
@@ -27,6 +32,35 @@ from backend_service.helpers.time_estimate import variant_seconds
 from backend_service.storyboard import variations
 from backend_service.storyboard.batch import clip_outdated, needs_final, needs_work, still_only
 from backend_service.storyboard.models import Project, Shot
+
+
+# Each reference picture a still model draws from adds about one picture's time: the model reads it as picture tokens
+# beside the ones it makes. Measured with FLUX 3 Image Klein (mflux) on a Mac on 2026-12-15: at 1280 x 720 a still with
+# 3 reference pictures took 120 to 135 s and one with 1 about 50 s, against a catalogue 30 s with none; 768 x 1024 cast
+# pictures with 1 took 50 to 60 s, about twice the style pictures with none.
+REFERENCE_SHARE = 1.0
+
+
+def reference_factor(refs: int) -> float:
+    """How many times longer a picture made with ``refs`` reference pictures takes than one made with none."""
+    return 1.0 + REFERENCE_SHARE * max(0, int(refs))
+
+
+def still_refs(project: Project, shot: Shot, folder: Path, variant: dict[str, Any] | None) -> int:
+    """How many reference pictures this shot's still would be made with now (0 when they cannot be read)."""
+    try:
+        from backend_service.storyboard.generators import still_references
+
+        return len(still_references(project, shot, folder, variant, "")[0])
+    except Exception:  # noqa: BLE001 - a missing picture file fails the still itself, not its price
+        return 0
+
+
+def _take_refs(settings: dict[str, Any], shot: Shot, refs: dict[str, int] | None) -> int:
+    recorded = settings.get("stillRefs")
+    if isinstance(recorded, int) and not isinstance(recorded, bool) and recorded >= 0:
+        return recorded
+    return (refs or {}).get(shot.id, 0)
 
 
 def plan_steps(project: Project, what: str, shot_ids: list[str] | None, count: int = 1,
@@ -78,8 +112,9 @@ def _clip_seconds(variant: dict[str, Any], shot: Shot, width: int, height: int, 
 
 
 def _measured(project: Project, kind: str, model_name: str | None, render_pass: str = "final",
-              by_size: dict[str, tuple[int, int]] | None = None) -> list[float]:
-    """Seconds per still, or per second of clip, from takes of this pass this project made with ``model_name``.
+              by_size: dict[str, tuple[int, int]] | None = None, refs: dict[str, int] | None = None) -> list[float]:
+    """Seconds per still with no reference picture, or per second of clip, from takes of this pass this project made
+    with ``model_name`` (``refs``: each shot's reference pictures now, for a take that recorded none).
 
     With ``by_size`` (the draft sizes) a take counts by the size it recorded for that half, draft or full, not by the
     pass it is marked (a clip made at the draft size on a full still is marked final); one that recorded no size
@@ -99,20 +134,22 @@ def _measured(project: Project, kind: str, model_name: str | None, render_pass: 
                 continue
             if kind == "clip" and not take.measuredSeconds:
                 continue
-            rate = float(took) / float(take.measuredSeconds) if kind == "clip" else float(took)  # type: ignore[arg-type]
+            rate = (float(took) / float(take.measuredSeconds) if kind == "clip"  # type: ignore[arg-type]
+                    else float(took) / reference_factor(_take_refs(settings, shot, refs)))
             (timed if settings.get(f"{kind}Clock") == "slot" else older).append(rate)
     return clock_rule(timed, older)
 
 
 def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: list[Shot], size: tuple[int, int],
-                  fps: int) -> float | None:
+                  fps: int, refs: dict[str, int] | None = None) -> float | None:
     """Seconds for ``shots`` from this project's takes with this model at the size each recorded, scaled to ``size``.
 
     Each take gives how this computer compares with the catalog curve at the size it was made (its time over the
     curve's time there); the median of those, times the curve's time for each shot here, is the price. So the curve's
     shape (``helpers.time_estimate``, fitted per row: time grows faster than size x frames on large clips) does the
     scaling and the level comes from this machine. A final pass priced this way from its drafts (2026-12-15: drafts at
-    960x512 ran 21 % over the catalog) is never priced linearly. None without such takes or a curve."""
+    960x512 ran 21 % over the catalog) is never priced linearly. Stills count their reference pictures (``refs``), and
+    with no still of this model yet the project's candidate pictures give the level. None without either or a curve."""
     from backend_service.helpers.time_estimate import variant_seconds as curve
 
     media = "image" if kind == "still" else "video"
@@ -128,8 +165,14 @@ def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: l
             if not all(isinstance(v, int) and v > 0 for v in (width, height, frames)):
                 continue
             there = curve(variant, media, width, height, frames)
+            if kind == "still" and there:
+                there *= reference_factor(_take_refs(settings, shot, refs))
             if there:
                 (timed if settings.get(f"{kind}Clock") == "slot" else older).append(float(took) / there)
+    if kind == "still" and not timed and not older:
+        from backend_service.storyboard.candidates import measured_ratios
+
+        timed = measured_ratios(project, variant)  # timed from when the slot was held
     ratios = clock_rule(timed, older)
     if not ratios:
         return None
@@ -137,7 +180,7 @@ def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: l
     width, height = size
     if kind == "still":
         here = curve(variant, "image", width, height)
-        return ratio * here * len(shots) if here else None
+        return ratio * here * _weight(shots, refs) if here else None
     from backend_service.helpers.render_need import video_render_size
 
     total = 0.0
@@ -155,6 +198,11 @@ def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: l
             return None
         total += ratio * here
     return total
+
+
+def _weight(shots: list[Shot], refs: dict[str, int] | None) -> float:
+    """The stills ``shots`` stand for in pictures with no reference picture."""
+    return sum(reference_factor((refs or {}).get(shot.id, 0)) for shot in shots)
 
 
 def _too_long(project: Project, variant: dict[str, Any], size: tuple[int, int], shots: list[Shot], fps: int,
@@ -228,12 +276,13 @@ def estimate(
         if variant is None:
             seconds, measured_all, parts[kind] = None, False, None
             continue
-        rates = _measured(project, kind, variant.get("name"), render_pass, by_size)
+        refs = {s.id: still_refs(project, s, folder, variant) for s in project.shots} if kind == "still" else None
+        rates = _measured(project, kind, variant.get("name"), render_pass, by_size, refs)
         size = (sizes or {}).get(kind) or (project.defaults.width, project.defaults.height)
-        scaled = None if rates or by_size else _scaled_takes(project, kind, variant, shots, size, project.defaults.fps)
+        scaled = None if rates or by_size else _scaled_takes(project, kind, variant, shots, size, project.defaults.fps, refs)
         if rates:
             rate = statistics.median(rates)
-            part = rate * len(shots) if kind == "still" else sum(rate * shot.seconds for shot in shots)
+            part = rate * _weight(shots, refs) if kind == "still" else sum(rate * shot.seconds for shot in shots)
         elif scaled is not None:
             measured_all, from_takes = False, True
             part = scaled
@@ -245,7 +294,7 @@ def estimate(
                 continue
             width, height = (sizes or {}).get(kind) or (project.defaults.width, project.defaults.height)
             if kind == "still":
-                part = (variant_seconds(variant, "image", width, height) or float(catalog)) * len(shots)
+                part = (variant_seconds(variant, "image", width, height) or float(catalog)) * _weight(shots, refs)
             elif variant.get("estimateRef"):
                 part = sum(_clip_seconds(variant, shot, width, height, project.defaults.fps) or float(catalog) for shot in shots)
             else:

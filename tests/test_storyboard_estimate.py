@@ -114,6 +114,56 @@ class EstimateTests(StoreCase):
         self.assertEqual((out["shots"], out["seconds"], out["basis"]), (0, None, None))
 
 
+class ReferencePictureTests(StoreCase):
+    """2026-12-15 film run: 7 stills, 6 of them with 3 reference pictures, were priced at 3 min 28 s and took 14 min.
+    Each reference picture now adds about one picture's time, measured or not, and candidates price the first stills."""
+
+    def refs(self, counts):
+        from unittest import mock
+
+        return mock.patch("backend_service.storyboard.estimate.still_refs",
+                          side_effect=lambda project, shot, folder, variant: counts.get(shot.id, 0))
+
+    def test_each_reference_picture_adds_about_a_pictures_time(self):
+        from backend_service.storyboard.estimate import reference_factor
+
+        self.assertEqual([reference_factor(n) for n in (0, 1, 3)], [1.0, 2.0, 4.0])
+        p = self.new(shots=2)
+        with self.refs({p.shots[0].id: 3}):
+            out = estimate(p, self.folder(p), what="still", image_variant=IMAGE, video_variant=None, missing=[], hardware=HW)
+        self.assertEqual(out["seconds"], 5.0 * 4 + 5.0)
+
+    def test_a_measured_still_is_brought_back_to_no_reference_picture(self):
+        p = self.new(shots=2)
+        a, b = p.shots[0].id, p.shots[1].id
+        p = self.op(p, "import_take", shotId=a, still=str(png(self.src / "s.png")))
+        project = self.store.load(p.id)
+        project.shot(a).active().settings = {"stillSeconds": 40.0, "stillModel": "Img One", "stillRefs": 3}
+        with self.refs({b: 1}):
+            out = estimate(project, self.folder(p), what="still", shot_ids=[b], image_variant=IMAGE,
+                           video_variant=None, missing=[], hardware=HW)
+        self.assertEqual((out["seconds"], out["basis"]), (20.0, "measured"))  # 40 / 4 x 2
+        project.shot(a).active().settings.pop("stillRefs")  # an older take: its shot's pictures now (none) count
+        with self.refs({b: 1}):
+            out = estimate(project, self.folder(p), what="still", shot_ids=[b], image_variant=IMAGE,
+                           video_variant=None, missing=[], hardware=HW)
+        self.assertEqual(out["seconds"], 80.0)
+
+    def test_candidates_price_the_first_stills(self):
+        p = self.new(shots=1)
+        p = self.op(p, "add_reference", kind="character", name="Mara")
+        project = self.store.load(p.id)
+        from backend_service.storyboard.models import Candidate
+
+        project.references.characters[0].candidates.append(
+            Candidate(id="c1", path="media/refs/x/c1.png", model="Img One", seconds=20.0, references=["media/a.png"]))
+        with self.refs({project.shots[0].id: 3}):
+            out = estimate(project, self.folder(p), what="still", image_variant=IMAGE, video_variant=None,
+                           missing=[], hardware=HW)
+        # 20 s with one reference is 2x the catalogue's 5 s; with three references the still is 2 x 5 x 4.
+        self.assertEqual((out["seconds"], out["fromTakes"], out["basis"]), (40.0, True, "estimated"))
+
+
 class EstimateRouteTests(StoryboardRouteCase):
     def test_no_model_installed_answers_with_what_is_missing(self):
         from unittest import mock

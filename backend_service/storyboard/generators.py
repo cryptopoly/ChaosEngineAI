@@ -40,6 +40,21 @@ def reference_paths(project: Project, shot: Shot, folder: Path, limit: int = MAX
     return paths
 
 
+def still_references(project: Project, shot: Shot, folder: Path, variant: dict[str, Any] | None,
+                     prompt: str) -> tuple[list[str], str, str, str, str]:
+    """(reference paths, prompt, cast mode, cast note, style mode) for one still: the shot's effective cast goes in as
+    words always and as pictures when the still model takes them (B1309), then the project's style (S15). The batch
+    and its estimate (``estimate.still_refs``) read the same pictures."""
+    from backend_service.storyboard import cast
+    from backend_service.storyboard.style import apply_to_still, picture_slots
+
+    slots = picture_slots(variant)
+    paths, prompt, cast_mode, cast_note = cast.apply_to_still(project, shot, reference_paths(project, shot, folder, slots),
+                                                              slots, prompt)
+    paths, prompt, style_mode = apply_to_still(project, shot, folder, variant, paths, prompt)
+    return paths, prompt, cast_mode, cast_note, style_mode
+
+
 def _variant(request: Any, kind: str, model: str | None) -> dict[str, Any]:
     from backend_service.mcp_bridge.tools import ToolError, _pick_variant, make_context
 
@@ -80,14 +95,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         for key in ("steps", "guidance"):
             if settings.get(key) is not None:
                 fields[key] = settings[key]
-        from backend_service.storyboard import cast
-        from backend_service.storyboard.style import apply_to_still, picture_slots
-
-        # B1309: the shot's effective cast goes in as words always, and as pictures when the still model takes them.
-        slots = picture_slots(variant)
-        paths, prompt, cast_mode, cast_note = cast.apply_to_still(project, shot, reference_paths(project, shot, folder, slots),
-                                                                  slots, prompt)
-        paths, prompt, style_mode = apply_to_still(project, shot, folder, variant, paths, prompt)
+        paths, prompt, cast_mode, cast_note, style_mode = still_references(project, shot, folder, variant, prompt)
         fields["prompt"] = prompt[:4000]  # the request's limit: a long shot prompt plus the cast and style words
         if paths:
             fields["referenceImagePaths"] = paths
@@ -107,7 +115,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
             name = variant.get("name") or variant.get("id")
             raise RuntimeError(f"{name} could not run here, so no still was made." + (f" {note}" if note else ""))
         info = {"model": art.get("modelName") or variant.get("name"), "seed": art.get("seed"),
-                "steps": body.steps, "width": art.get("width"), "height": art.get("height")}
+                "steps": body.steps, "width": art.get("width"), "height": art.get("height"), "stillRefs": len(paths)}
         if style_mode != "none":
             info["style"] = style_mode  # S15: the project's style went in as reference pictures or as words
         if cast_mode != "none":

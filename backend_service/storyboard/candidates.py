@@ -12,7 +12,7 @@ a time) and each picture holds the shared heavy slot (one heavy job in the app a
 and is added to ``Reference.candidates`` with a change that is not undoable (like a batch's takes), its file under
 ``media/refs/<refId>/``, with the model, the seed, the seconds it took once the slot was held and the reference
 pictures it was made with. ``estimate`` prices a job: this project's candidates made with the same model, else the
-catalogue time at the candidate size.
+catalogue time at the candidate size, each with its reference pictures counted.
 """
 
 from __future__ import annotations
@@ -118,22 +118,48 @@ JOBS: dict[str, _Run] = {}
 _LOCK = threading.Lock()
 
 
-def estimate(project: Project, variant: dict[str, Any] | None, count: int, width: int, height: int,
-             model_name: str | None = None) -> dict[str, Any] | None:
-    """The time for ``count`` candidates: the median of this project's candidates made with this model (measured),
-    else the catalogue figure at this size (estimated); None when neither is known."""
-    name = model_name or (variant or {}).get("name")
-    times = [c.seconds for r in project.references.all() for c in r.candidates
-             if c.seconds and name and c.model == name]
-    if times:
-        per, basis = float(statistics.median(times)), "measured"
-    else:
-        from backend_service.helpers.time_estimate import variant_seconds
+def measured_ratios(project: Project, variant: dict[str, Any] | None, name: str | None = None) -> list[float]:
+    """For each of this project's candidates made with this model: its seconds over the catalogue's time at its size
+    with its reference pictures counted (``estimate.reference_factor``), so a figure for any size and any number of
+    references is that time there times the median. Empty when the row has no catalogue time."""
+    from backend_service.helpers.time_estimate import variant_seconds
+    from backend_service.storyboard.estimate import reference_factor
 
-        found = variant_seconds(variant, "image", width, height)
-        if not found:
-            return None
-        per, basis = float(found), "estimated"
+    name = name or (variant or {}).get("name")
+    out: list[float] = []
+    for ref in project.references.all():
+        kind = kind_of(project, ref.id)
+        for c in ref.candidates:
+            if not (c.seconds and name and c.model == name and kind):
+                continue
+            there = variant_seconds(variant, "image", *candidate_make.size(project, kind))
+            if there:
+                out.append(float(c.seconds) / (there * reference_factor(len(c.references))))
+    return out
+
+
+def estimate(project: Project, variant: dict[str, Any] | None, count: int, width: int, height: int,
+             model_name: str | None = None, refs: int = 0) -> dict[str, Any] | None:
+    """The time for ``count`` candidates made with ``refs`` reference pictures: this project's candidates made with
+    this model (measured), scaled to this size and number of references, else the catalogue figure at this size
+    (estimated); None when neither is known. A reference picture adds about a picture's time (``reference_factor``)."""
+    from backend_service.helpers.time_estimate import variant_seconds
+    from backend_service.storyboard.estimate import reference_factor
+
+    name = model_name or (variant or {}).get("name")
+    here = variant_seconds(variant, "image", width, height)
+    ratios = measured_ratios(project, variant, name) if here else []
+    times = [c.seconds / reference_factor(len(c.references)) for r in project.references.all() for c in r.candidates
+             if c.seconds and name and c.model == name]
+    if ratios and here:
+        per, basis = float(statistics.median(ratios)) * here, "measured"
+    elif times:
+        per, basis = float(statistics.median(times)), "measured"
+    elif here:
+        per, basis = float(here), "estimated"
+    else:
+        return None
+    per *= reference_factor(refs)
     return {"seconds": round(per * count, 1), "perPicture": round(per, 1), "basis": basis}
 
 
@@ -166,7 +192,7 @@ def plan(request: Any, project: Project, folder: Path, job: CandidateJob) -> tup
     prompt = candidate_make.prompt_for(project, ref, job.kind, job.prompt, bool(refs))
     job = job.model_copy(update={"model": str(variant["id"]), "modelName": variant.get("name"), "references": refs,
                                  "note": note, "width": width, "height": height,
-                                 "estimate": estimate(project, variant, job.count, width, height)})
+                                 "estimate": estimate(project, variant, job.count, width, height, refs=len(refs))})
     return job, variant, prompt
 
 

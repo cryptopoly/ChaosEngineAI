@@ -49,11 +49,11 @@ MakeClip = Callable[[Shot, Project, "Path | None"], GenResult]
 # ``stillSeconds`` / ``clipSeconds``: how long making that still or clip took here (the estimate reads them).
 # ``stillWidth`` ... ``clipFps``: the size each half was made at (``quality.py``; ``width`` / ``height`` are the last half's).
 # ``stillClock`` / ``clipClock``: "slot" when that time started once the heavy slot was held (older times may include
-# the wait in the queue; the estimate prefers these).
+# the wait in the queue; the estimate prefers these). ``stillRefs``: how many reference pictures the still was made with.
 _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "guidance", "stillSeconds", "clipSeconds",
                  "stillModel", "clipModel", "stillSeed", "clipSeed", "style", "cast", "castNote",
-                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock")
-_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight")  # what a clip-only take keeps of the still
+                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs")
+_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs")  # what a clip-only take keeps of the still
 KEEP_BATCHES = 20
 BATCHES: dict[str, "Batch"] = {}
 _BATCHES_LOCK = threading.Lock()

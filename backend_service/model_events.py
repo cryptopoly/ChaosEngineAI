@@ -36,8 +36,9 @@ EVENT_KINDS = (
     "idle",
     "unloaded",
 )
-# ``idle`` is reserved: nothing unloads an idle model on its own today.
-UNLOAD_REASONS = ("user", "swap", "memory", "idle", "error")
+# ``idle`` is reserved: nothing unloads an idle model on its own today. ``render``: the chat model stepped aside for a
+# picture, clip or music render and is loaded again afterwards (``helpers/chat_room.py``, Keep going's GPU swap).
+UNLOAD_REASONS = ("user", "swap", "memory", "idle", "error", "render")
 
 DEFAULT_CAPACITY = 1000
 DEFAULT_MAX_BYTES = 1_000_000

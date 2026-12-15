@@ -216,7 +216,7 @@ def _unload_other_heavy(request: Request, why: str, chat: bool = True) -> list[s
     for label, unload in (
         ("image", lambda: state.image_runtime.unload()),
         ("video", lambda: state.video_runtime.unload()),
-        *((("chat", lambda: state.runtime.unload_model()),) if chat else ()),
+        *((("chat", lambda: state.runtime.unload_model("render")),) if chat else ()),
     ):
         try:
             unload()

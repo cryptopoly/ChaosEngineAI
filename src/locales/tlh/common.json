@@ -336,7 +336,8 @@
       "swap": null,
       "memory": null,
       "idle": null,
-      "error": null
+      "error": null,
+      "render": null
     },
     "kind": {
       "requested": null,

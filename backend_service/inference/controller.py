@@ -1577,14 +1577,15 @@ class RuntimeController:
     def loading_progress(self) -> tuple[dict[str, Any] | None, list[str]]:
         return self._loading_progress, list(self._loading_log_tail)
 
-    def unload_model(self) -> None:
+    def unload_model(self, reason: str = "user") -> None:
+        """``reason`` goes to the model events log (``model_events.UNLOAD_REASONS``)."""
         self._latest_load_key = None  # queued loads give up instead of reloading
         if not self._load_lock.acquire(timeout=0.2):
             self._abort_inflight_load()
             self._load_lock.acquire()
         try:
             self.engine.unload_model()
-            _events.emit_unloaded(self.events, self.loaded_model, "user")
+            _events.emit_unloaded(self.events, self.loaded_model, reason)
             self.loaded_model = None
             self._loaded_key = None
             self.runtime_note = None

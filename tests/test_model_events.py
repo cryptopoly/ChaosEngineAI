@@ -275,6 +275,19 @@ class ControllerEventTests(unittest.TestCase):
         last = log.events(kind="unloaded")[-1]
         self.assertEqual((last["model"], last["data"]["reason"]), ("model-b", "user"))
 
+    def test_a_render_swap_is_logged_as_one_not_as_the_user(self):
+        """Run 2, item 12: the chat model stepping aside for a render read "Unloaded (user)"."""
+        log = ModelEventLog()
+        controller = _controller(log)
+        controller._select_engine = mock.Mock(return_value=_Engine())
+        _load(controller, "model-a")
+        controller.unload_model("render")
+        last = log.events(kind="unloaded")[-1]
+        self.assertEqual((last["model"], last["data"]["reason"], last["message"]), ("model-a", "render", "Unloaded (render)."))
+        from backend_service.model_events import UNLOAD_REASONS
+
+        self.assertIn("render", UNLOAD_REASONS)
+
     def test_parking_a_model_warm_is_an_event(self):
         log = ModelEventLog()
         controller = _controller(log)

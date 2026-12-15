@@ -336,7 +336,8 @@
       "swap": "otro modelo",
       "memory": "para liberar memoria",
       "idle": "inactivo",
-      "error": "error"
+      "error": "error",
+      "render": "para un renderizado"
     },
     "kind": {
       "requested": "Solicitado",

@@ -448,7 +448,7 @@ def load_model(
         return state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served)
 
 
-def unload_model(state: ChaosEngineState, ref: str | None = None) -> dict[str, Any]:
+def unload_model(state: ChaosEngineState, ref: str | None = None, reason: str = "user") -> dict[str, Any]:
     with state._lock:
         if ref:
             if state.runtime.loaded_model and ref in {
@@ -470,7 +470,10 @@ def unload_model(state: ChaosEngineState, ref: str | None = None) -> dict[str, A
                     state.add_log("runtime", "info", f"Unload no-op: {ref} not found.")
         else:
             name = state.runtime.loaded_model.name if state.runtime.loaded_model else "No model"
-            state.runtime.unload_model()
+            if reason == "user":
+                state.runtime.unload_model()
+            else:
+                state.runtime.unload_model(reason)
             state.add_log("runtime", "info", f"Model unloaded: {name}.")
             state.add_activity("Model unloaded", name)
         return state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served)

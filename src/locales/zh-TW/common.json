@@ -336,7 +336,8 @@
       "swap": "改用其他模型",
       "memory": "為釋放記憶體",
       "idle": "閒置",
-      "error": "錯誤"
+      "error": "錯誤",
+      "render": "為渲染讓出記憶體"
     },
     "kind": {
       "requested": "已要求",

@@ -121,7 +121,9 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
                      "redo-clip: new clip from the current still; redo-still: new still, old clip kept until remade. "
                      "more-stills / more-clips: count extra takes to pick from, only when the user asks; "
                      "the take in use stays."},
-            "draft": {"type": "boolean", "description": "Make drafts: the fast image model at a smaller size."},
+            "draft": {"type": "boolean", "description": "Make drafts: the fast image model at a smaller size. Not for "
+                      "clip or both: each shot's clip size (Draft or Full size, set on Clips) decides its clip, and "
+                      "pictures are made at full size."},
             "count": {"type": "integer", "description": "Variations a shot: 1, 2 or 4."},
             "take_id": {"type": "string", "maxLength": 64, "description": "more-clips, one shot: the take whose still "
                         "the clips start from (default: the take in use)."},
@@ -555,14 +557,81 @@ def storyboard_generate(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
 
     pid, what = str(args["project_id"]), str(args.get("what", "both"))
     _refuse_blank_still_prompts(pid, what, args.get("shot_ids"))
+    shot_ids = list(args["shot_ids"]) if "shot_ids" in args else None
+    force = bool(args.get("force"))
+    # count and take_id belong to variations: a call with them goes to the batch as it is, which refuses it.
+    runs = None if "count" in args or "take_id" in args else _clip_size_runs(pid, what, shot_ids, force)
+    if runs is not None:
+        batches: list[Any] = []
+        for n, (run_what, ids, draft) in enumerate(runs):
+            # The first run is checked against the lead's revision; the next ones wait their turn behind it.
+            revision = int(args["revision"]) if n == 0 else None
+            batches.append(_run(lambda w=run_what, i=ids, d=draft, r=revision: start_batch(ctx.request, pid, r, w, i, force, d)))
+        return _batch_job(batches[0], pid) if len(batches) == 1 else _batches_job(batches, pid)
     # A variation without ``draft`` is made at the size of what it varies; the other kinds read it as false.
     draft = args.get("draft") if what.startswith("more-") and isinstance(args.get("draft"), bool) else \
         (None if what.startswith("more-") else bool(args.get("draft")))
-    batch = _run(lambda: start_batch(ctx.request, pid, int(args["revision"]), what,
-                                     list(args["shot_ids"]) if "shot_ids" in args else None, bool(args.get("force")),
+    batch = _run(lambda: start_batch(ctx.request, pid, int(args["revision"]), what, shot_ids, force,
                                      draft, args.get("count"), args.get("take_id")))
 
     return _batch_job(batch, pid)
+
+
+def _clip_size_runs(pid: str, what: str, shot_ids: list[str] | None,
+                    force: bool) -> list[tuple[str, list[str] | None, bool]] | None:
+    """The runs a clip or both call starts so each shot's clip size (``Shot.clipSize``, Draft or Full size on Clips)
+    is kept, as the step bar's ``batchRuns`` does: the draft-size shots get the pictures they lack (full size), then
+    their clips at the draft size; the full-size shots one run at full size. ``(what, shot ids, draft)`` in order;
+    None for the other kinds (their ``draft`` is the call's own)."""
+    if what not in ("clip", "both"):
+        return None
+    from backend_service.storyboard.batch import needs_work
+
+    project = _store().load(pid)
+    if shot_ids is not None:
+        wanted = set(shot_ids)
+        shots = [s for s in project.shots if s.id in wanted]
+    else:
+        shots = [s for s in project.shots if needs_work(s, what) and (force or not s.locked)]
+    small = [s for s in shots if s.clipSize == "draft"]
+    full = [s.id for s in shots if s.clipSize != "draft"]
+    if not small:
+        return [(what, shot_ids, False)]
+    if not full and what == "clip":
+        return [("clip", shot_ids, True)]
+    runs: list[tuple[str, list[str] | None, bool]] = []
+    lacking = [s.id for s in small if s.startFrom == "generate" and not (s.active() is not None and s.active().still)]
+    if what == "both" and lacking:
+        runs.append(("still", lacking, False))
+    runs.append(("clip", [s.id for s in small], True))
+    if full:
+        runs.append((what, full, False))
+    return runs
+
+
+def _batches_job(batches: list[Any], pid: str) -> dict[str, Any]:
+    """One job for ``wait_for_job`` over the runs of one call, in order: it ends when the last one ends."""
+
+    def run() -> tuple[dict[str, Any], list[str]]:
+        notes: list[str] = []
+        states: list[str] = []
+        for batch in batches:
+            batch.done.wait()
+            record = batch.record()
+            states.append(record.state)
+            notes += [_result_note(r) for r in sorted(record.results, key=lambda r: r.state == "done")]
+        worst = next((s for s in ("failed", "cancelled", "paused") if s in states), states[-1] if states else "done")
+        return {"batchIds": [b.id for b in batches], "batchId": batches[0].id, "state": worst, "projectId": pid}, \
+            sorted(notes, key=lambda n: ": done" in n)
+
+    def cancel() -> bool:
+        return any([b.cancel() for b in batches])
+
+    def progress() -> dict[str, Any]:
+        live = next((b for b in batches if not b.done.is_set()), batches[-1])
+        return live.progress()
+
+    return _submitted(STORE.submit("storyboard", f"storyboard {batches[0].id}", run, cancel=cancel, progress=progress))
 
 
 def _result_note(result: Any) -> str:

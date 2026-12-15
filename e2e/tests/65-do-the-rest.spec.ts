@@ -94,16 +94,40 @@ test("Do the rest picks the first picture of the style and the cast, marks them 
   await expect.poll(async () => (await load(request, film.id)).flow?.writerPicks?.length ?? 0).toBe(1);
 });
 
+test("with no chat model a film with no cast gets none: the style is picked and the cast stays empty, not skipped", async ({ page, request }) => {
+  let film = await post(request, "/api/storyboard/projects", { name: "Rest No Cast Film", defaults: {} });
+  const op = async (opName: string, args: Record<string, unknown>) => {
+    film = await post(request, `/api/storyboard/projects/${film.id}/ops`, { revision: film.revision, op: opName, args });
+  };
+  await op("set_plan", { brief: "A lighthouse keeper keeps the light on through a storm." });
+  await op("add_reference", { kind: "style", name: "", description: "foggy blue dawn" });
+  const upload = await request.post(`${API_BASE}/api/storyboard/uploads`, {
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/octet-stream" }, data: readFileSync(writeFixtureMedia().still),
+  });
+  await op("add_own_candidate", { refId: film.references.styles[0].id, source: ((await upload.json()) as { handle: string }).handle });
+  // The plan the header reads: with no chat model to write a cast (D0244), the cast is skipped for this run.
+  const lead = await request.get(`${API_BASE}/api/storyboard/projects/${film.id}/lead`, { headers });
+  const rest = ((await lead.json()) as { rest: { steps: Array<{ id: string; state: string }> } }).rest;
+  expect(rest.steps.find((s) => s.id === "cast")?.state).toBe("skipped");
+  await openProject(page, "Rest No Cast Film", "Overview");
+  await doTheRest(page).click();
+  await expect.poll(async () => (await load(request, film.id)).flow?.writerPicks?.length ?? 0, { timeout: 15_000 }).toBe(1);
+  const saved = await load(request, film.id) as Film & { flow?: { castSkipped?: boolean } };
+  expect(saved.references.characters).toHaveLength(0);
+  expect(saved.flow?.castSkipped ?? false).toBe(false);
+});
+
 test("while it runs, the header names the step with Stop; with nothing left the button is off", async ({ page, request }) => {
   const film = await post(request, "/api/storyboard/projects", { name: "Rest Mock Film", defaults: {} });
   const posts: string[] = [];
   const state = { now: "running" as "running" | "done" };
   await mockLead(page, film.id, () => state.now === "running"
-    ? { run: restRun({ projectId: film.id }), rest: { current: "pictures", steps: [{ id: "pictures", state: "todo" }] } }
+    ? { run: restRun({ projectId: film.id }), rest: { current: "cast", steps: [{ id: "style", state: "done" }, { id: "cast", state: "todo" }] } }
     : { run: restRun({ projectId: film.id, state: "stopped", phase: "stopped", stopCode: "complete_rest", turnRunning: false, grant: null }),
         rest: { current: null, steps: [{ id: "pictures", state: "done" }] } }, posts);
   await openProject(page, "Rest Mock Film", "Overview");
-  await expect(header(page).getByText("Doing the rest · Pictures")).toBeVisible();
+  // The writer's cast (D0244) is being made: the header names the Cast step.
+  await expect(header(page).getByText("Doing the rest · Cast")).toBeVisible();
   await header(page).getByRole("button", { name: "Stop", exact: true }).click();
   await expect.poll(() => posts).toContain("stop");
   state.now = "done";
@@ -126,6 +150,16 @@ test("a new film starts at Style: the step line stays on Overview beside the lea
   await expect(rail.getByRole("button", { name: "Next: Style" })).toBeVisible();
   // The lead's sentence (waiting for the setup to be checked) has its own card under the step line.
   await expect(rail.locator(".project-shell__lead-card").getByTestId("lead-status")).toBeVisible();
+  // The card sits under the step line, never on top of it, at a wide and a narrow window.
+  for (const width of [1400, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    const step = await rail.locator(".stage-rail__panel").first().boundingBox();
+    const card = await rail.locator(".project-shell__lead-card").boundingBox();
+    expect(step && card, `both boxes at ${width} px`).toBeTruthy();
+    const overlap = Math.min(step!.y + step!.height, card!.y + card!.height) - Math.max(step!.y, card!.y);
+    expect(overlap, `step line and lead card overlap at ${width} px`).toBeLessThanOrEqual(0);
+    expect(card!.y).toBeGreaterThanOrEqual(step!.y + step!.height);
+  }
   await page.locator(".lead-panel").getByRole("button", { name: "Work by hand instead" }).click();
   await expect(tabs.getByRole("tab", { name: /^Style\b/ })).toHaveAttribute("aria-selected", "true");
 });

@@ -8,6 +8,9 @@
 .flow-rest__problem { position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; max-width: 320px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--danger, #d66); background: var(--panel, #15181c); font-size: 0.8rem; }
 .flow-rest__dismiss { background: none; border: 0; color: inherit; cursor: pointer; padding: 0 2px; }
 .flow-writer-pick { display: inline-flex; align-items: center; gap: 4px; }
-/* Overview: the lead's sentence in its own card under the step line (journey review M7). */
-.project-shell .project-shell__top > .stage-rail > .project-shell__lead-card { grid-column: 1 / -1; grid-row: 3; margin-top: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2, transparent); }
+/* Overview: the lead's sentence in its own card under the step line (journey review M7). Both sit in one box on the
+   stage panel's row: the header's rail is a subgrid of two rows, so a third row would land on top of the step line. */
+.project-shell .project-shell__top > .stage-rail > .project-shell__overview-lines { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.project-shell__overview-lines > .stage-rail__panel { margin-top: 0; }
+.project-shell__lead-card { padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2, transparent); }
 .project-shell__lead-card > .stage-rail__panel { margin-top: 0; }

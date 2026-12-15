@@ -38,7 +38,7 @@ class StudioFlowRestCheckTests(unittest.TestCase):
             module = importlib.import_module("e2e_phases.studio_flow_rest")
             status, reason, detail = module.check(SimpleNamespace(_voice_http=http))
         self.assertEqual((status, reason), ("pass", ""))
-        self.assertEqual(detail, {"chatModelLoaded": False, "picked": 2})
+        self.assertEqual(detail, {"chatModelLoaded": False, "picked": 2, "castWithNoCharacters": "skipped"})
         left = [p for p in root.iterdir() if p.is_dir()] if root.exists() else []
         self.assertEqual(left, [])
 

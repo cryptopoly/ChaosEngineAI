@@ -101,16 +101,16 @@ def snapshot(state: Any, project: Any, have: int | None = None) -> dict[str, Any
         "resting": chat_room.away(state),
         "job": _running_job(),
         "notes": notes(project) if str((run or {}).get("stopCode") or "").startswith("complete") else [],
-        "rest": _rest_plan(project),  # "Do the rest for me": the steps left, for the header
+        "rest": _rest_plan(project, state),  # "Do the rest for me": the steps left, for the header
     }
 
 
-def _rest_plan(project: Any) -> dict[str, Any] | None:
+def _rest_plan(project: Any, state: Any = None) -> dict[str, Any] | None:
     from backend_service.keep_going.rest import plan_for
     from backend_service.storyboard.store import default_store
 
     try:
-        return plan_for(project, default_store().folder(project.id))
+        return plan_for(project, default_store().folder(project.id), state)
     except Exception:  # noqa: BLE001 - the header then shows the button without the step
         return None
 
@@ -143,7 +143,7 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
     controller = _controller(state)
     _refuse_second_lead(controller, sid)
     adapter = "rest" if job == "rest" else "storyboard"
-    rest = _rest_plan(project) if adapter == "rest" else None
+    rest = _rest_plan(project, state) if adapter == "rest" else None
     if rest is not None and rest["current"] is None:
         raise LeadError(NOTHING_LEFT)
     # The rest's style and cast are the app's own steps: they need no chat model; the writing after them does.

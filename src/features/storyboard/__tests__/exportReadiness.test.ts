@@ -5,7 +5,6 @@ import {
   exportAnyway,
   fixForAction,
   localLines,
-  readinessGroups,
   stopReason,
 } from "../exportReadiness";
 
@@ -19,8 +18,11 @@ function readiness(parts: Partial<StoryboardReadiness> = {}): StoryboardReadines
 
 describe("fixForAction", () => {
   it("sends the make, remake and choose actions to the Storyboard", () => {
-    for (const action of ["open-storyboard", "retry-failed", "make-drafts", "make-missing", "make-final", "choose-final", "make-clips", "remake-stale", "watch-batch", "resume-batch"] as StoryboardGuideAction[]) {
+    for (const action of ["open-storyboard", "retry-failed", "make-drafts", "make-pictures", "make-missing", "watch-batch", "resume-batch"] as StoryboardGuideAction[]) {
       expect(fixForAction(action, ["s1", "s2"])).toEqual({ kind: "storyboard", tab: "pictures", shotId: null });
+    }
+    for (const action of ["make-final", "choose-final", "make-clips", "remake-stale"] as StoryboardGuideAction[]) {
+      expect(fixForAction(action, ["s1", "s2"])).toEqual({ kind: "clips", tab: "clips", shotId: null });
     }
   });
 
@@ -45,53 +47,6 @@ describe("fixForAction", () => {
     expect(fixForAction(null)).toBeNull();
     expect(fixForAction("open-check")).toBeNull();
     expect(fixForAction("export")).toBeNull();
-  });
-});
-
-describe("readinessGroups", () => {
-  it("puts each backend item in its own group, in the order stops, worth fixing, for information", () => {
-    const groups = readinessGroups(
-      readiness({
-        ready: false,
-        stops: [item("no-clips", "make-clips")],
-        worthFixing: [item("drafts", "choose-final", ["s1", "s2"]), item("song-length", "open-mixer")],
-        forInfo: [item("format", null)],
-      }),
-      [],
-    );
-    expect(groups.map((g) => g.id)).toEqual(["stops", "worthFixing", "forInfo"]);
-    expect(groups[0].lines).toHaveLength(1);
-    expect(groups[1].lines.map((l) => (l.source === "guide" ? l.code : ""))).toEqual(["drafts", "song-length"]);
-    expect(groups[2].lines).toHaveLength(1);
-  });
-
-  it("carries the sentence, the shots and the mapped fix of each line", () => {
-    const [, worth] = readinessGroups(readiness({ worthFixing: [item("lipsync-gap", "lengthen", ["s4"], "Shot 4 is too short. It is not lip-synced.")] }), []);
-    expect(worth.lines[0]).toEqual({
-      source: "guide",
-      code: "lipsync-gap",
-      message: "Shot 4 is too short. It is not lip-synced.",
-      shotIds: ["s4"],
-      fix: { kind: "shot", tab: "pictures", shotId: "s4" },
-    });
-  });
-
-  it("adds the app's own lines to the information group only", () => {
-    const local = localLines(
-      { export: { aiLabel: { embedTag: false }, loudnessLufs: -14, captionsSrt: true, captionsBurn: false, stems: false, upscale: "none" } },
-      { upscaledTo: null, method: "lanczos", previewStale: true, clonedVoice: false, captions: 3 },
-    );
-    const groups = readinessGroups(readiness({ forInfo: [item("format", null)] }), local);
-    expect(groups[2].lines.map((l) => (l.source === "guide" ? l.code : l.local.id))).toEqual(["format", "loudness", "captions", "aiTag", "preview"]);
-    expect(groups[0].lines).toHaveLength(0);
-    expect(groups[1].lines).toHaveLength(0);
-  });
-
-  it("shows only the local lines when the guide is not there (an older payload)", () => {
-    const groups = readinessGroups(null, [{ id: "preview" }]);
-    expect(groups[0].lines).toHaveLength(0);
-    expect(groups[1].lines).toHaveLength(0);
-    expect(groups[2].lines).toHaveLength(1);
   });
 });
 

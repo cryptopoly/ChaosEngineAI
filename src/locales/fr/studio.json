@@ -1872,12 +1872,8 @@
       "automaticFast": "Automatique : le plus rapide ({name})",
       "automaticLook": "Automatique : garde l’aspect d’un personnage ({name})",
       "automaticQuality": "Automatique : meilleure qualité ({name})",
-      "stillTime": "{name} : environ {time} par image fixe en {width} x {height}",
-      "finalImageModel": "Modèle d'image de la passe finale",
-      "useFast": "Utiliser le modèle rapide",
-      "useFastHint": "{name}, environ {time} par image fixe"
+      "stillTime": "{name} : environ {time} par image fixe en {width} x {height}"
     },
-    "defaultsSummary": "{aspect} · {resolution} · {fps} fps · {imageModel} · {videoModel} · voix {voice}",
     "editor": {
       "discard": "Abandonner les modifications",
       "discardBody": "Ce plan contient des modifications non enregistrées. Fermer maintenant les supprime.",
@@ -3064,7 +3060,6 @@
   "exportTab": {
     "bundleBody": "Un fichier .chaosfilm avec les plans, les prises, les images de distribution et le son, pour sauvegarder le projet ou l'ouvrir sur un autre ordinateur.",
     "bundleTitle": "Paquet du projet",
-    "openStoryboard": "Ouvrir dans Brouillons",
     "line": {
       "cloned": "Une voix clonée est utilisée, le tag IA est donc toujours écrit.",
       "noCaptions": "Pas de sous-titres.",
@@ -3079,7 +3074,6 @@
       "loudnessOff": "Le son reste tel que mixé (pas de cible de volume).",
       "upscale": "Il est agrandi en {size} à la fin : plus de pixels, pas plus de détails."
     },
-    "openMixer": "Ouvrir Son",
     "extrasTitle": "Sous-titres et extras",
     "extrasAiOn": "Balise IA",
     "extrasAiOff": "Sans balise IA",
@@ -3091,7 +3085,6 @@
   "overview": {
     "cast": "{n, plural, =0 {aucune distribution} one {# dans la distribution} other {# dans la distribution}}",
     "noSound": "pas encore de son",
-    "defaultsTitle": "Réglages du film",
     "sheet": "Plans",
     "sound": "{n, plural, one {# clip sonore} other {# clips sonores}}",
     "staleBadge": "Périmé",
@@ -3516,19 +3509,11 @@
     "line": {
       "upscaleSharp": "Il est agrandi en {size} à la fin avec l'agrandisseur IA."
     },
-    "stops": "Bloque l'export",
-    "worthFixing": "À corriger",
-    "forInfo": "Pour information",
     "stopsNone": "Rien ne bloque l'export.",
     "stopsVideoTools": "Les outils vidéo ne sont pas encore installés : installez-les ci-dessous, puis l'export pourra s'exécuter.",
-    "worthFixingNone": "Rien à corriger.",
     "fix": {
-      "plan": "Ouvrir Plans",
-      "song": "Ouvrir l'étape de la chanson",
-      "cast": "Ouvrir Distribution",
       "shot": "Ouvrir le plan {n}"
-    },
-    "title": "Prêt pour l'export ?"
+    }
   },
   "editor": {
     "clip": {
@@ -3749,22 +3734,14 @@
       }
     },
     "setup": {
-      "brief": "Votre brief",
       "noBrief": "Sans brief, le chef de projet reprend le film tel qu’il est : il crée ce qui manque.",
-      "size": "Taille du film",
-      "sizeNote": "Convient, Juste et Ne passe pas indiquent ce que cet ordinateur peut créer avec le modèle de clips du film. Le format, la cadence et les modèles sont dans Réglages du film.",
       "before": "Avant de commencer",
       "checking": "Vérification des modèles…",
       "fixFirst": "Démarrer est désactivé tant que les lignes marquées ci-dessus ne sont pas corrigées.",
       "again": "Redémarrer le chef de projet",
       "start": "Démarrer le chef de projet",
       "byHand": "Travailler à la main plutôt",
-      "checkingFirst": "Démarrer est désactivé pendant la vérification des modèles.",
-      "tell": "Dites au chef de projet ce qu’est ce film",
-      "briefPlaceholder": "Ce qui se passe, qui y joue, quel aspect et quel son il doit avoir, quelle durée.",
-      "saveBrief": "Enregistrer le brief",
-      "cancelBrief": "Annuler",
-      "editBrief": "Modifier le brief"
+      "checkingFirst": "Démarrer est désactivé pendant la vérification des modèles."
     },
     "status": {
       "setup": "Attend que vous vérifiiez la configuration.",
@@ -3990,6 +3967,120 @@
       "songIn": "Chanson ajoutée",
       "stops": "{n} à corriger",
       "exported": "Exporté"
+    },
+    "overview": {
+      "models": {
+        "notInstalled": "{name} (non installé)",
+        "noMusic": "Pas de musique",
+        "clipSoundOnly": "Son des clips uniquement",
+        "music": "Musique",
+        "effects": "Effets",
+        "writer": "Rédacteur",
+        "writerAny": "Le modèle de chat chargé",
+        "automaticNamed": "Automatique ({name})",
+        "automaticNone": "Automatique (aucun installé pour l’instant)",
+        "title": "Modèles",
+        "subtitle": "Un seul endroit pour chaque modèle du film.",
+        "writerLoaded": "Le modèle de chat chargé ({name})",
+        "writerNone": "Le modèle de chat chargé (aucun chargé)",
+        "writerNote": "Écrit quand vous le demandez : le brief, le style, la distribution, les plans, la musique.",
+        "loading": "Chargement…",
+        "load": "Charger {model}",
+        "openChat": "Ouvrir les modèles de chat",
+        "pictures": "Images",
+        "clips": "Clips",
+        "noMusicNote": "Le film n’a pas de musique.",
+        "musicNote": "Une musique à partir de quelques mots, faite à l’étape Timeline, aussi longue que le film et en fondu à la fin.",
+        "openMusic": "Ouvrir les modèles de musique",
+        "clipSoundOnlyNote": "Seulement le son fourni avec les clips.",
+        "effectsNote": "Des effets sonores que vous décrivez, placés sur la timeline."
+      },
+      "time": {
+        "picturesWhat": "{n, plural, one {# image} other {# images}}, une par plan",
+        "draftWhat": "{length} de clips brouillons, {width} × {height}",
+        "draftWhatPlain": "{length} de clips brouillons",
+        "fullWhat": "{length} de clips en taille finale, {width} × {height}",
+        "noMusic": "Pas de musique, comme choisi",
+        "musicWhat": "{length} de musique, en fondu à la fin",
+        "pictures": "Images",
+        "draftClips": "Clips brouillons",
+        "fullClips": "Clips en taille finale",
+        "music": "Musique",
+        "noShots": "Dès que les plans sont écrits",
+        "noModel": "Inconnu : aucun modèle installé",
+        "unknown": "Pas encore connu",
+        "measured": "Mesuré",
+        "estimated": "Estimé",
+        "title": "Ce que ça prend",
+        "all": "Le tout",
+        "withDrafts": "Avec des clips brouillons",
+        "allFull": "En taille finale",
+        "withFull": "Avec des clips en taille finale à la place",
+        "note": "Mesuré : d’après les prises que ce projet a déjà faites sur cet ordinateur. Estimé : calculé, pas encore chronométré ici.",
+        "musicNote": "Les durées de la musique viennent des chiffres du modèle."
+      },
+      "glance": {
+        "title": "Le film jusqu’ici",
+        "empty": "Les plans s’affichent ici une fois écrits."
+      },
+      "film": {
+        "title": "Votre film",
+        "later": "Tout ici peut changer plus tard.",
+        "name": "Nom",
+        "brief": "Brief",
+        "briefPlaceholder": "De quoi parle le film, l’ambiance voulue, qui y figure et comment il se termine.",
+        "writing": "Rédaction… {seconds} s",
+        "tidy": "Le mettre au propre",
+        "tidyNote": "Le rédacteur ne change le brief que si vous choisissez Utiliser ceci.",
+        "suggests": "Le rédacteur propose",
+        "fromChat": "Depuis votre chat Studio",
+        "useThis": "Utiliser ceci",
+        "keepMine": "Garder le mien",
+        "length": "Durée",
+        "other": "Autre",
+        "otherLabel": "Durée en secondes, de 5 à 600",
+        "seconds": "secondes",
+        "otherRange": "Un film dure de 5 à 600 secondes.",
+        "size": "Taille",
+        "sizeNote": "Ce que cet ordinateur peut faire avec le modèle de clips. {width} × {height}."
+      }
+    },
+    "export": {
+      "line": {
+        "clipsOk": "{n, plural, one {Le plan a un clip.} other {Les # plans ont tous un clip.}}",
+        "fullSize": "Tous les clips sont en taille finale, {width} × {height}.",
+        "drafts": "{n, plural, one {# plan est un brouillon} other {# plans sont des brouillons}} ({width} × {height}). Refaites-les en taille finale, ou exportez-les tels quels.",
+        "fullTimeMeasured": "La taille finale prend environ {time} (mesuré).",
+        "fullTimeEstimated": "La taille finale prend environ {time} (estimé).",
+        "lengthOk": "Le film dure {length}, comme demandé.",
+        "lengthOff": "Le film dure {length} ; {target} était demandé.",
+        "stylePicked": "Chaque image utilise l’image de style choisie.",
+        "styleSkipped": "Pas d’image de style, comme choisi.",
+        "styleMissing": "Aucune image de style n’est choisie : les plans risquent de ne pas former un seul film.",
+        "unnamed": "Personnage sans nom",
+        "castOk": "{name} : une image choisie, l’apparence reste la même dans chaque plan.",
+        "castMissing": "{name} : aucune image choisie, l’apparence peut changer d’un plan à l’autre.",
+        "endTitle": "Le titre s’affiche à la fin : {text}.",
+        "noEndTitle": "Pas de titre à la fin.",
+        "clipSoundOn": "Les clips gardent leur propre son.",
+        "clipSoundOff": "Le son propre des clips est coupé.",
+        "musicIn": "La musique est en place.",
+        "songIn": "La chanson est en place.",
+        "noMusic": "Pas de musique, comme choisi.",
+        "noMusicYet": "Pas encore de musique."
+      },
+      "level": {
+        "stop": "Bloque l’export :",
+        "warn": "À corriger :",
+        "ok": "Bon :",
+        "info": "Pour information :"
+      },
+      "goTo": "Aller à {step}",
+      "check": {
+        "title": "Vérifier",
+        "stops": "Corrigez d’abord les lignes qui bloquent l’export."
+      },
+      "makeFull": "Refaire {n} en taille finale"
     }
   }
 }

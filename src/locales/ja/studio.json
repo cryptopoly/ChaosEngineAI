@@ -1872,12 +1872,8 @@
       "automaticFast": "自動: 最速（{name}）",
       "automaticLook": "自動: キャラクターの見た目を保つ({name})",
       "automaticQuality": "自動: 最高品質（{name}）",
-      "stillTime": "{name}: {width} x {height} で静止画 1 枚あたり約 {time}",
-      "finalImageModel": "最終パスの画像モデル",
-      "useFast": "高速モデルを使う",
-      "useFastHint": "{name}、静止画 1 枚あたり約 {time}"
+      "stillTime": "{name}: {width} x {height} で静止画 1 枚あたり約 {time}"
     },
-    "defaultsSummary": "{aspect} · {resolution} · {fps} fps · {imageModel} · {videoModel} · ボイス {voice}",
     "editor": {
       "discard": "変更を破棄",
       "discardBody": "このショットには保存されていない変更があります。今閉じると破棄されます。",
@@ -3064,7 +3060,6 @@
   "exportTab": {
     "bundleBody": "ショット、テイク、キャストの画像、音声を含む 1 つの .chaosfilm ファイル。プロジェクトのバックアップや、別のコンピューターで開くために使います。",
     "bundleTitle": "プロジェクトバンドル",
-    "openStoryboard": "ドラフトで開く",
     "line": {
       "cloned": "クローン音声を使っているため、AI タグは常に書き込まれます。",
       "noCaptions": "字幕なし。",
@@ -3079,7 +3074,6 @@
       "loudnessOff": "音声はミックスのままです (ラウドネス目標なし)。",
       "upscale": "最後に {size} へ拡大します。画素は増えますが、細部は増えません。"
     },
-    "openMixer": "サウンドを開く",
     "extrasTitle": "字幕とその他",
     "extrasAiOn": "AI タグあり",
     "extrasAiOff": "AI タグなし",
@@ -3091,7 +3085,6 @@
   "overview": {
     "cast": "{n, plural, =0 {キャストなし} other {キャスト # 件}}",
     "noSound": "まだ音声なし",
-    "defaultsTitle": "映画の設定",
     "sheet": "ショット",
     "sound": "{n, plural, other {# 件の効果音クリップ}}",
     "staleBadge": "古い",
@@ -3516,19 +3509,11 @@
     "line": {
       "upscaleSharp": "最後に AI アップスケーラーで {size} に拡大されます。"
     },
-    "stops": "書き出しを止めるもの",
-    "worthFixing": "直しておきたいもの",
-    "forInfo": "参考情報",
     "stopsNone": "書き出しを止めるものはありません。",
     "stopsVideoTools": "動画ツールがまだインストールされていません。下でインストールすると、エクスポートを実行できます。",
-    "worthFixingNone": "直すものはありません。",
     "fix": {
-      "plan": "ショットを開く",
-      "song": "曲のステップを開く",
-      "cast": "キャストを開く",
       "shot": "ショット {n} を開く"
-    },
-    "title": "書き出しの準備はできましたか？"
+    }
   },
   "editor": {
     "clip": {
@@ -3749,22 +3734,14 @@
       }
     },
     "setup": {
-      "brief": "あなたの概要",
       "noBrief": "概要がない場合、リードは映画の今の状態から続け、足りないものを作ります。",
-      "size": "映画のサイズ",
-      "sizeNote": "「収まる」「ぎりぎり」「収まらない」は、映画のクリップモデルでこのコンピューターが作れるかを示します。形、フレームレート、モデルは映画の設定にあります。",
       "before": "開始前の確認",
       "checking": "モデルを確認中…",
       "fixFirst": "上でマークされた項目を直すまで、開始はオフです。",
       "again": "リードをもう一度開始",
       "start": "リードを開始",
       "byHand": "代わりに手作業で進める",
-      "checkingFirst": "モデルの確認中は、開始はオフです。",
-      "tell": "この映画が何かをリードに伝える",
-      "briefPlaceholder": "何が起きるか、誰が出るか、どんな見た目と音にするか、長さ。",
-      "saveBrief": "概要を保存",
-      "cancelBrief": "キャンセル",
-      "editBrief": "概要を編集"
+      "checkingFirst": "モデルの確認中は、開始はオフです。"
     },
     "status": {
       "setup": "設定の確認を待っています。",
@@ -3990,6 +3967,120 @@
       "songIn": "曲あり",
       "stops": "{n} 件を修正",
       "exported": "書き出し済み"
+    },
+    "overview": {
+      "models": {
+        "notInstalled": "{name}（未インストール）",
+        "noMusic": "音楽なし",
+        "clipSoundOnly": "クリップの音のみ",
+        "music": "音楽",
+        "effects": "効果音",
+        "writer": "ライター",
+        "writerAny": "読み込み済みのチャットモデル",
+        "automaticNamed": "自動（{name}）",
+        "automaticNone": "自動（まだインストールなし）",
+        "title": "モデル",
+        "subtitle": "映画で使うすべてのモデルをここで選びます。",
+        "writerLoaded": "読み込み済みのチャットモデル（{name}）",
+        "writerNone": "読み込み済みのチャットモデル（未読み込み）",
+        "writerNote": "頼んだときに書きます：概要、スタイル、キャスト、ショット、音楽。",
+        "loading": "読み込み中…",
+        "load": "{model} を読み込む",
+        "openChat": "チャットモデルを開く",
+        "pictures": "画像",
+        "clips": "クリップ",
+        "noMusicNote": "この映画には音楽がありません。",
+        "musicNote": "数語から作る音楽。タイムラインのステップで作り、映画と同じ長さで最後はフェードアウトします。",
+        "openMusic": "音楽モデルを開く",
+        "clipSoundOnlyNote": "クリップに元からある音だけ。",
+        "effectsNote": "説明した効果音をタイムラインに置きます。"
+      },
+      "time": {
+        "picturesWhat": "{n, plural, other {画像 # 枚}}（1 ショットに 1 枚）",
+        "draftWhat": "下書きクリップ {length}（{width} × {height}）",
+        "draftWhatPlain": "下書きクリップ {length}",
+        "fullWhat": "フルサイズのクリップ {length}（{width} × {height}）",
+        "noMusic": "音楽なし（選択どおり）",
+        "musicWhat": "音楽 {length}（最後はフェードアウト）",
+        "pictures": "画像",
+        "draftClips": "下書きクリップ",
+        "fullClips": "フルサイズのクリップ",
+        "music": "音楽",
+        "noShots": "ショットが書かれたら",
+        "noModel": "不明：モデルが未インストール",
+        "unknown": "まだ不明",
+        "measured": "実測",
+        "estimated": "推定",
+        "title": "かかる時間",
+        "all": "全部",
+        "withDrafts": "下書きクリップの場合",
+        "allFull": "フルサイズ",
+        "withFull": "代わりにフルサイズのクリップの場合",
+        "note": "実測：このプロジェクトがこのコンピューターで作ったテイクから。推定：計算した値で、ここではまだ測っていません。",
+        "musicNote": "音楽の時間はモデル自体の数値によるものです。"
+      },
+      "glance": {
+        "title": "ここまでの映画",
+        "empty": "ショットが書かれると、ここに表示されます。"
+      },
+      "film": {
+        "title": "あなたの映画",
+        "later": "ここはすべて後で変えられます。",
+        "name": "名前",
+        "brief": "概要",
+        "briefPlaceholder": "映画の内容、雰囲気、登場人物、結末。",
+        "writing": "書いています… {seconds} 秒",
+        "tidy": "整えてもらう",
+        "tidyNote": "「これを使う」を選んだときだけ、ライターが概要を変えます。",
+        "suggests": "ライターの提案",
+        "fromChat": "Studio のチャットから",
+        "useThis": "これを使う",
+        "keepMine": "自分のを残す",
+        "length": "長さ",
+        "other": "その他",
+        "otherLabel": "長さ（秒、5〜600）",
+        "seconds": "秒",
+        "otherRange": "映画の長さは 5〜600 秒です。",
+        "size": "サイズ",
+        "sizeNote": "このコンピューターがクリップモデルで作れるもの。{width} × {height}。"
+      }
+    },
+    "export": {
+      "line": {
+        "clipsOk": "{n, plural, other {# ショットすべてにクリップがあります。}}",
+        "fullSize": "すべてのクリップがフルサイズ（{width} × {height}）です。",
+        "drafts": "{n, plural, other {# ショットが下書きです}}（{width} × {height}）。フルサイズで作り直すか、このまま書き出せます。",
+        "fullTimeMeasured": "フルサイズは約 {time} かかります（実測）。",
+        "fullTimeEstimated": "フルサイズは約 {time} かかります（推定）。",
+        "lengthOk": "映画の長さは {length} で、指定どおりです。",
+        "lengthOff": "映画の長さは {length} です。指定は {target} でした。",
+        "stylePicked": "すべての画像が選んだスタイル画像を使っています。",
+        "styleSkipped": "スタイル画像なし（選択どおり）。",
+        "styleMissing": "スタイル画像が選ばれていないため、ショットが一つの映画に見えないかもしれません。",
+        "unnamed": "名前のないキャラクター",
+        "castOk": "{name}：画像が選ばれているので、どのショットでも見た目が保たれます。",
+        "castMissing": "{name}：画像が選ばれていないため、ショットごとに見た目が変わることがあります。",
+        "endTitle": "最後にタイトルが出ます：{text}。",
+        "noEndTitle": "最後のタイトルなし。",
+        "clipSoundOn": "クリップは自分の音を保ちます。",
+        "clipSoundOff": "クリップ自体の音はオフです。",
+        "musicIn": "音楽が入っています。",
+        "songIn": "曲が入っています。",
+        "noMusic": "音楽なし（選択どおり）。",
+        "noMusicYet": "まだ音楽がありません。"
+      },
+      "level": {
+        "stop": "書き出しを止める：",
+        "warn": "直すとよい：",
+        "ok": "問題なし：",
+        "info": "参考："
+      },
+      "goTo": "{step} へ",
+      "check": {
+        "title": "チェック",
+        "stops": "まず書き出しを止めている行を直してください。"
+      },
+      "makeFull": "{n} 本をフルサイズで作る"
     }
   }
 }

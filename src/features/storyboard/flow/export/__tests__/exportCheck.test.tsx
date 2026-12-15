@@ -1,0 +1,117 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+
+import type { StoryboardGuide, StoryboardProject, StoryboardReadiness, StoryboardReadinessItem, StoryboardTimeline } from "../../../../../types";
+import { ExportCheck } from "../ExportCheck";
+import { checkList, flowLines } from "../exportCheckLogic";
+
+const shot = (id: string, over: Record<string, unknown> = {}) => ({ id, nativeSoundDb: 0, ...over });
+const project = {
+  name: "Fox film",
+  shots: [shot("a"), shot("b"), shot("c")],
+  plan: { brief: "", filmSeconds: 12 },
+  song: null,
+  references: {
+    characters: [
+      { id: "fox", name: "Fox", description: "", images: [{ path: "f.png" }] },
+      { id: "owl", name: "Owl", description: "a grey owl", images: [] },
+      { id: "empty", name: "", description: "", images: [] },
+    ],
+    places: [], styles: [],
+  },
+  export: { endCard: true, endText: "" },
+} as unknown as StoryboardProject;
+
+const span = (id: string, ready = true) => ({ id, ready });
+const timeline = { total: 12, shots: [span("a"), span("b"), span("c")] } as unknown as StoryboardTimeline;
+
+function stage(id: string, code: string) {
+  return { id, applies: true, short: { code } };
+}
+function guide(over: { readiness?: Partial<StoryboardReadiness>; drafts?: string[]; stages?: ReturnType<typeof stage>[] } = {}) {
+  return {
+    readiness: { ready: true, stops: [], worthFixing: [], forInfo: [], ...over.readiness },
+    quality: { target: { width: 1920, height: 1080, fps: 24 }, draftSize: { width: 960, height: 544 }, draftShots: over.drafts ?? [], staleShots: [], takes: {} },
+    stages: { stages: over.stages ?? [stage("style", "picked"), stage("timeline", "music-in")] },
+  } as unknown as StoryboardGuide;
+}
+function item(code: StoryboardReadinessItem["code"], action: StoryboardReadinessItem["action"], shotIds: string[] = []): StoryboardReadinessItem {
+  return { code, message: `${code} sentence`, shotIds, action, data: {} };
+}
+const ids = (lines: ReturnType<typeof checkList>) =>
+  lines.map((line) => `${line.level}:${line.source === "guide" ? line.code : line.source === "flow" ? line.line.id : line.local.id}`);
+
+describe("Export's one check list", () => {
+  it("lists every clip, the size, the length, the style, each character, the music, the end title and the clip sound", () => {
+    const g = guide();
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), [{ id: "loudness", lufs: -16 }]);
+    expect(ids(lines)).toEqual([
+      "warn:cast",
+      "ok:clips-ok", "ok:full-size", "ok:length", "ok:style", "ok:cast", "ok:music",
+      "info:endTitle", "info:clipSound", "info:loudness",
+    ]);
+  });
+
+  it("puts stops first and replaces the backend's drafts item with its own line and fix", () => {
+    const g = guide({
+      readiness: { ready: false, stops: [item("failed-shots", "retry-failed", ["c"])], worthFixing: [item("drafts", "choose-final", ["a", "b"])] },
+      drafts: ["a", "b"],
+      stages: [stage("style", "todo"), stage("timeline", "no-music")],
+    });
+    const lines = checkList(g.readiness, flowLines({ ...project, references: { characters: [], places: [], styles: [] } } as unknown as StoryboardProject, timeline, g), []);
+    expect(ids(lines)).toEqual(["stop:failed-shots", "warn:drafts", "warn:style", "ok:clips-ok", "ok:length", "info:music", "info:endTitle", "info:clipSound"]);
+    const drafts = lines[1];
+    expect(drafts.source === "flow" && drafts.line).toEqual({ id: "drafts", shotIds: ["a", "b"], width: 960, height: 544 });
+    expect(lines[0].fix).toEqual({ kind: "storyboard", tab: "pictures", shotId: null });
+    expect(lines[2].fix).toEqual({ kind: "style", tab: "style", shotId: null });
+  });
+
+  it("warns when the film's length is off the asked length, and sends the fix to Shots", () => {
+    const g = guide();
+    const lines = checkList(g.readiness, flowLines(project, { ...timeline, total: 20 }, g), []);
+    const length = lines.find((line) => line.source === "flow" && line.line.id === "length")!;
+    expect(length.level).toBe("warn");
+    expect(length.fix).toEqual({ kind: "plan", tab: "shots", shotId: null });
+  });
+
+  it("has no clip lines while no shot has a clip", () => {
+    const g = guide({ readiness: { ready: false, stops: [item("no-clips", "make-clips")] } });
+    const none = { ...timeline, shots: [span("a", false)] } as unknown as StoryboardTimeline;
+    const lines = checkList(g.readiness, flowLines(project, none, g), []);
+    expect(ids(lines).filter((id) => /clips-ok|full-size|drafts/.test(id))).toEqual([]);
+    expect(lines[0].fix).toEqual({ kind: "clips", tab: "clips", shotId: null });
+  });
+});
+
+describe("the Check card", () => {
+  it("marks each line, offers Make N at full size with its estimate, and names the step a fix goes to", () => {
+    const g = guide({ drafts: ["a", "b"], stages: [stage("style", "todo"), stage("timeline", "music-in")] });
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), []);
+    const html = renderToStaticMarkup(
+      <ExportCheck project={project} lines={lines} fullTime={{ seconds: 600, measured: false }} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />,
+    );
+    expect(html).toContain(">Check<");
+    expect(html).toContain("2 shots are drafts (960 × 544). Make them at full size, or export as they are.");
+    expect(html).toContain("(estimated)");
+    expect(html).toContain(">Make 2 at full size</button>");
+    expect(html).toContain(">Go to Style</button>");
+    expect(html).toContain(">Go to Cast</button>");
+    expect(html).toContain("Owl: no picture picked, so the look can change between shots.");
+    expect(html).toContain("Fox: a picked picture, so the look holds in every shot.");
+    expect(html).toContain("The title shows at the end: Fox film.");
+    expect(html).toContain("Nothing stops the export.");
+    expect(html).toContain('data-level="warn"');
+    expect(html).toContain("Worth fixing:");
+  });
+
+  it("says to fix the stops first when one is there", () => {
+    const g = guide({ readiness: { ready: false, stops: [item("no-shots", "plan-shots")] } });
+    const html = renderToStaticMarkup(
+      <ExportCheck project={project} lines={checkList(g.readiness, [], [])} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />,
+    );
+    expect(html).toContain("Fix the lines marked Stops the export first.");
+    expect(html).toContain("no-shots sentence");
+  });
+});

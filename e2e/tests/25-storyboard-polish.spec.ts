@@ -102,7 +102,7 @@ test("the Sample film template copies a finished four-shot project", async ({ pa
 test("Compare takes: side by side, Use this one switches the take, Escape closes", async ({ page, request }) => {
   await sampleWithTwoTakes(request, "Compare check");
   await openProject(page, "Compare check", "Pictures");
-  await page.locator("[data-shot-row]").first().getByRole("button", { name: "All 2 takes" }).click();
+  await page.locator("[data-shot-row]").first().getByRole("button", { name: "All pictures and clips (2)" }).click();
   const takes = page.getByRole("dialog", { name: /^Shot 1 · Variations/ });
   for (const tick of await takes.getByRole("checkbox").all()) await tick.check();
   await takes.getByRole("button", { name: "Compare the two ticked" }).click();

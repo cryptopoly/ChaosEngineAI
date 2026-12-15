@@ -62,7 +62,7 @@ test.describe("shot variations", () => {
     const film = await sampleFilm(request, "Variations pick");
     const made = await addVariations(request, film, 0, 4, true);
     await openProject(page, film.name, "Pictures");
-    await page.locator("[data-shot-row]").first().getByRole("button", { name: "All 5 takes" }).click();
+    await page.locator("[data-shot-row]").first().getByRole("button", { name: "All pictures and clips (5)" }).click();
     const dialog = panel(page, 1);
     await dialog.getByRole("group", { name: /Clip 3\b/ }).getByRole("button", { name: "Use this" }).click();
     await expect.poll(async () => (await loadFilm(request, film.id)).shots[0].activeTake).toBe(made[1]);
@@ -174,14 +174,14 @@ test.describe("shot variations", () => {
     await expect(open).toBeFocused();
   });
 
-  test("6. Pictures: a row's picture opens large and steps through the shot's takes; All 3 takes opens its Variations", async ({ page, request }) => {
+  test("6. Pictures: a row's picture opens large and steps through the shot's takes; All pictures and clips opens its Variations", async ({ page, request }) => {
     // The step flow moved pictures and takes from the Shots page (now words only) to the Pictures step.
     const film = await sampleFilm(request, "Variations shots");
     await addVariations(request, film, 0, 2, false);
     await openProject(page, film.name, "Pictures");
     const rows = page.locator("[data-shot-row]");
     await expect(rows).toHaveCount(4);
-    await expect(rows.nth(0).getByRole("button", { name: "All 3 takes" })).toBeVisible();
+    await expect(rows.nth(0).getByRole("button", { name: "All pictures and clips (3)" })).toBeVisible();
     await expect(rows.nth(1).getByRole("button", { name: /^All \d+ takes$/ })).toHaveCount(0);
     // The three takes share one picture, so the row shows Picture 1 once; large, it opens on a take of that picture
     // with no clip (Pictures shows pictures), and the viewer steps through the shot's three takes.
@@ -192,7 +192,7 @@ test.describe("shot variations", () => {
     await page.keyboard.press("Escape");
     await expect(viewer(page)).toHaveCount(0);
     await expect(open).toBeFocused();
-    await rows.nth(0).getByRole("button", { name: "All 3 takes" }).click();
+    await rows.nth(0).getByRole("button", { name: "All pictures and clips (3)" }).click();
     await expect(panel(page, 1)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(panel(page, 1)).toHaveCount(0);
@@ -241,7 +241,7 @@ test.describe("shot variations", () => {
     await expect.poll(() => runs.cancels).toEqual(["b-waiting-1"]);
     await expect(bar).not.toContainText("waiting");
     // The run being made goes on.
-    await expect(bar.getByRole("button", { name: "Cancel batch" })).toBeVisible();
+    await expect(bar.getByRole("button", { name: "Stop the rest" })).toBeVisible();
     await expect(row.getByRole("group", { name: /^Clip \d of 2$/ })).toHaveCount(0);
   });
 
@@ -288,7 +288,7 @@ test.describe("shot variations", () => {
       const film = await sampleFilm(request, "Variations sheet");
       await addVariations(request, film, 0, 2, true);
       await openProject(page, film.name, "Pictures");
-      await page.locator("[data-shot-row]").first().getByRole("button", { name: "All 3 takes" }).click();
+      await page.locator("[data-shot-row]").first().getByRole("button", { name: "All pictures and clips (3)" }).click();
       const dialog = panel(page, 1);
       await expect(dialog).toBeVisible();
       const box = await dialog.boundingBox();

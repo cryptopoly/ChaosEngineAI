@@ -179,9 +179,10 @@ test("Paused batch: the reason after a restart, steps left, and Cancel", async (
   await openProject(page, "Paused film", "Pictures");
   const bar = page.locator(".batch-bar--paused");
   await expect(bar).toContainText("Paused when the app closed; Resume carries on.");
-  await expect(bar).toContainText("0 of 3 steps done, 3 left");
+  await expect(bar).toContainText("Pictures paused");
+  await expect(bar).toContainText("0 of 3 pictures made, 3 to make");
   await expect(bar.getByRole("button", { name: "Resume" })).toBeEnabled();
-  await bar.getByRole("button", { name: "Cancel batch" }).click();
+  await bar.getByRole("button", { name: "Stop the rest" }).click();
   await expect(bar).toHaveCount(0);
   await expect.poll(async () => (await load(request, project.id)).batches.at(-1)?.state).toBe("cancelled");
 });

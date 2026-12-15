@@ -111,7 +111,7 @@ test.describe("Pictures and Clips steps", () => {
     );
   });
 
-  test("the step bar's Make the clips honours each shot's size: pictures first, then draft clips, full-size shots in their own run", async ({ page, request }) => {
+  test("Clips: the card's Make is the step's one Make and honours each shot's size; a shot with no picture is sent to Pictures (design review M4)", async ({ page, request }) => {
     const film = await sampleFilm(request, "Flow step sizes");
     // Shots 1 and 2 get a picture with no clip (an imported still becomes the take in use); a fifth shot has nothing.
     let latest = await op(request, film, "import_take", { shotId: film.shots[0].id, still: film.shots[2].takes[0].still });
@@ -123,15 +123,17 @@ test.describe("Pictures and Clips steps", () => {
     const runs = await mockVariationRuns(page, latest);
     await openProject(page, film.name, "Clips");
 
-    const make = page.locator(".stage-rail__panel").getByRole("button", { name: "Make the clips" });
-    await expect(make).toBeEnabled();
+    // The step line has no second Make on Clips.
+    await expect(page.locator(".stage-rail__panel").getByRole("button", { name: "Make the clips" })).toHaveCount(0);
+    await expect(page.getByText("1 shot has no picked picture yet.")).toBeVisible();
+    await expect(page.locator(".flow-make__actions").getByRole("button", { name: "Go to Pictures" })).toBeVisible();
+    const make = page.getByRole("button", { name: "Make a clip for the 2 shots without one" });
+    await expect(make).toHaveClass(/primary-button/);
     await make.click();
-    await expect.poll(() => runs.starts.length).toBe(3);
-    expect(runs.starts[0]).toMatchObject({ what: "still", shotIds: [fifth] });
-    expect(runs.starts[0].draft ?? false).toBe(false); // the picture: the film's picture model at full size
-    expect(runs.starts[1]).toMatchObject({ what: "clip", shotIds: [film.shots[0].id, fifth], draft: true });
-    expect(runs.starts[2]).toMatchObject({ what: "both", shotIds: [film.shots[1].id] });
-    expect(runs.starts[2].draft ?? false).toBe(false);
+    await expect.poll(() => runs.starts.length).toBe(2);
+    expect(runs.starts[0]).toMatchObject({ what: "clip", shotIds: [film.shots[0].id], draft: true });
+    expect(runs.starts[1]).toMatchObject({ what: "clip", shotIds: [film.shots[1].id] });
+    expect(runs.starts[1].draft ?? false).toBe(false);
   });
 
   test.describe("at 375 px wide", () => {
@@ -173,7 +175,7 @@ test.describe("Pictures and Clips steps", () => {
     await op(request, film, "import_take", { shotId: film.shots[0].id, still: film.shots[1].takes[0].still });
     await mockVariationRuns(page, film);
     await openProject(page, film.name, "Pictures");
-    await row(page, 1).getByRole("button", { name: "All 2 takes" }).click();
+    await row(page, 1).getByRole("button", { name: "All pictures and clips (2)" }).click();
     const dialog = page.locator(".modal-content.variations");
     const callout = dialog.locator(".variations__still-only");
     await expect(callout).toBeVisible();

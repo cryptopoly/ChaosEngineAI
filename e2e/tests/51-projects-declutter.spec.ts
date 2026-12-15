@@ -131,8 +131,7 @@ test.describe("1400 x 920", () => {
   test("shot editor: prompts and length on top, the rest under More with a summary and Reset", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Editor Film", shots: 2, takes: 1 });
     await openProject(page, project.name, "Pictures");
-    await page.locator(".shot-card").first().focus();
-    await page.keyboard.press("Enter");
+    await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
     const editor = page.locator(".shot-editor");
     await expect(editor.getByLabel("Still prompt")).toBeVisible();
     await expect(editor.getByLabel("Motion prompt")).toBeVisible();

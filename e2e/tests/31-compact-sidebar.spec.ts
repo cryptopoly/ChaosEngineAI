@@ -92,8 +92,7 @@ for (const width of [375, 768, 1024]) {
       const project = await seedProject(request, { name: `Narrow ${width}`, shots: 3, takes: 1 });
       await openProject(page, project.name, "Pictures");
       await shoot(page, `${width}-storyboard`);
-      await page.locator(".shot-card").first().focus();
-      await page.keyboard.press("Enter");
+      await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
       await expect(page.locator(".shot-editor")).toBeVisible();
       await shoot(page, `${width}-shot-editor`);
       await page.keyboard.press("Escape");

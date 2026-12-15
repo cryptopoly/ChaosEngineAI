@@ -146,7 +146,7 @@ describe("the Pictures step", () => {
   it("with nothing to make, says why instead of offering a dead button", () => {
     const m = mount(PicturesStep, [shot([], { id: "a", locked: true }), shot([take("t", 1, "p", null)], { id: "b", activeTake: "t" })]);
     expect(all(m.tree(), (el) => el.type === "button" && text(el.props.children as ReactNode).startsWith("Make a picture"))).toHaveLength(0);
-    expect(text(m.tree().props.children as ReactNode)).toContain("1 shot without a picture is locked or has no words yet.");
+    expect(text(m.tree().props.children as ReactNode)).toContain("1 locked shot has no picture: Make leaves it out.");
   });
 
   it("does nothing while the lead holds the project", () => {

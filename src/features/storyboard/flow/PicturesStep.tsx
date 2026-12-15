@@ -14,6 +14,7 @@ import { modelsMissingReason } from "../storyboardLogic";
 import { canMoreStills } from "../variations/variationsLogic";
 import {
   hasAnyPicture,
+  hasWords,
   hasClipInFilm,
   hasPictureInFilm,
   makingSlots,
@@ -52,8 +53,11 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab }: Flow
   const runs = [story.batch, ...(story.waitingRuns ?? [])];
   const noModel = modelsMissingReason(estimates.picture);
   const off = hold ?? noModel;
-  // Shots that still need a picture but that Make leaves out: locked, or no words yet.
-  const leftOut = shots.filter((s) => s.startFrom === "generate" && s.status !== "missing" && !hasAnyPicture(s)).length - missing.length;
+  // Shots that still need a picture but that Make leaves out: no words yet, or locked.
+  const needing = shots.filter((s) => s.startFrom === "generate" && s.status !== "missing" && !hasAnyPicture(s));
+  const noWords = needing.filter((s) => !s.locked && !hasWords(s));
+  const lockedOut = needing.filter((s) => s.locked).length;
+  const numberOf = (id: string) => shots.findIndex((s) => s.id === id) + 1;
   const target = quality?.target;
   const shape = (target ? { "--flow-ratio": `${target.width} / ${target.height}` } : {}) as CSSProperties;
 
@@ -85,9 +89,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab }: Flow
   }
 
   const makeAll = t("flow.pictures.makeMissing", { defaultValue: "{n, plural, one {Make a picture for the # shot without one} other {Make a picture for the # shots without one}}", n: missing.length });
-  const nothing = leftOut > 0
-    ? t("flow.pictures.leftOut", { defaultValue: "{n, plural, one {# shot without a picture is locked or has no words yet.} other {# shots without a picture are locked or have no words yet.}}", n: leftOut })
-    : t("flow.pictures.allHave", { defaultValue: "Every shot has a picture" });
+  const nothing = needing.length === 0 ? t("flow.pictures.allHave", { defaultValue: "Every shot has a picture" }) : null;
   const allTime = timesN(each, missing.length);
 
   return (
@@ -95,14 +97,33 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab }: Flow
       <RunStrip story={story} hold={hold} />
       <section className="flow-make__card" aria-label={t("flow.pictures.title", { defaultValue: "Pictures" })}>
         <ProgressLine text={t("flow.pictures.progress", { defaultValue: "{n} of {total} shots have a picked picture.", n: done, total: shots.length })} done={done} total={shots.length}>
-          {missing.length > 0 ? (
+          {/* A paused run is carried on from its own bar (Resume), never by a second Make. */}
+          {missing.length > 0 && story.batch?.state !== "paused" ? (
             <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
               onClick={() => void story.startBatch("still", missing, false, false)}>
               {makeAll}
             </button>
-          ) : <span className="muted-text">{nothing}</span>}
+          ) : nothing ? <span className="muted-text">{nothing}</span> : null}
         </ProgressLine>
         {noModel ? <p className="callout warning" role="note">{noModel}</p> : null}
+        {noWords.length > 0 ? (
+          <div className="flow-make__notice" role="note">
+            <span>
+              {t("flow.pictures.noWordsNote", {
+                defaultValue: "{n, plural, one {Shot {shots} has no words yet, so Make leaves it out.} other {Shots {shots} have no words yet, so Make leaves them out.}}",
+                n: noWords.length, shots: noWords.map((s) => numberOf(s.id)).join(", "),
+              })}
+            </span>
+            <button type="button" className="secondary-button" onClick={() => setOverlay({ kind: "edit", shotId: noWords[0].id })}>
+              {t("flow.pictures.writeWords", { defaultValue: "Write the words" })}
+            </button>
+          </div>
+        ) : null}
+        {lockedOut > 0 ? (
+          <p className="muted-text">
+            {t("flow.pictures.lockedNote", { defaultValue: "{n, plural, one {# locked shot has no picture: Make leaves it out.} other {# locked shots have no picture: Make leaves them out.}}", n: lockedOut })}
+          </p>
+        ) : null}
         {missing.length > 0 ? (
           <TimeLine figure={allTime} basis={basisText(tf, allTime)}
             what={model

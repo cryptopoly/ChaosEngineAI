@@ -68,7 +68,7 @@ test.describe("touch screen", () => {
     await sample(request, "Touch targets");
     await openProject(page, "Touch targets", "Pictures");
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
-    for (const tab of ["Storyboard", "Board", "Plan"] as const) {
+    for (const tab of ["Pictures", "Clips", "Shots"] as const) {
       await openProjectTab(page, tab);
       const small = await page.evaluate(() =>
         [...document.querySelectorAll(".project-shell :is(.primary-button, .secondary-button, .icon-button, .stage-rail__step)")]

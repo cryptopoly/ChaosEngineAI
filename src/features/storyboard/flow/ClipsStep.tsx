@@ -173,11 +173,12 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           </p>
         ) : null}
         <div className="flow-make__actions">
-          {missing.length > 0 ? (
+          {/* A paused run is carried on from its own bar (Resume), never by a second Make. */}
+          {missing.length > 0 ? (story.batch?.state === "paused" ? null : (
             <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void makeMissing()}>
               {makeAll}
             </button>
-          ) : <span className="muted-text">{nothing}</span>}
+          )) : <span className="muted-text">{nothing}</span>}
           {noPicture > 0 ? (
             <>
               <span className="muted-text">{t("flow.clips.noPicture", { defaultValue: "{n, plural, one {# shot has no picked picture yet.} other {# shots have no picked picture yet.}}", n: noPicture })}</span>

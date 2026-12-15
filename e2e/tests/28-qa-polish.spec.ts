@@ -5,7 +5,7 @@ import { test, expect } from "./fixtures";
 import { API_BASE, RUN_HOME, TOKEN, openApp, openProject, openProjectTab } from "./helpers";
 
 // S-N (v0.10.0 QA pass), no model needed: the next step for a paused batch (the stage rail, which replaced the
-// Overview's next-step card on 25 November, 8e7215c9) and Make drafts first on a slow fresh film (the run bar), a Length chip clicked straight after typing the brief, a long project name in the page header, and the
+// Overview's next-step card on 25 November, 8e7215c9), a Length chip clicked straight after typing the brief, a long project name in the page header, and the
 // Settings > Disk clean-up rows.
 
 const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
@@ -44,7 +44,7 @@ async function planned(request: APIRequestContext, name: string, shots: number):
   return applied.project;
 }
 
-test("Stage rail: a paused batch shows Resume, never a new Make; Resume carries on", async ({ page, request }) => {
+test("Pictures: a paused batch shows Resume, never a new Make; Resume carries on", async ({ page, request }) => {
   const project = await planned(request, "Paused overview", 3);
   const file = projectFile(project.id);
   const data = JSON.parse(readFileSync(file, "utf8"));
@@ -53,35 +53,13 @@ test("Stage rail: a paused batch shows Resume, never a new Make; Resume carries 
     results: data.shots.map((s: { id: string }, i: number) => ({ shotId: s.id, kind: "still", state: i === 0 ? "running" : "queued", takeId: null, error: null })),
   });
   writeFileSync(file, JSON.stringify(data));
-  await openProject(page, "Paused overview", "Overview");
-  const next = page.getByRole("navigation", { name: "Stages of the film" });
-  await expect(next.getByRole("button", { name: /^Make/ })).toHaveCount(0);
-  await next.getByRole("button", { name: "Resume" }).click();
-  // Resume opens the Storyboard, where the paused bar says why and what is left (spec 27 checks its texts).
+  // The step bar shows each step's own line; the paused run's bar is on Pictures, where its pictures are made.
+  await openProject(page, "Paused overview", "Pictures");
+  const pictures = page.locator("#project-panel-pictures");
+  await expect(pictures.getByRole("button", { name: /^Make a picture for/ })).toHaveCount(0);
+  await pictures.getByRole("button", { name: "Resume" }).click();
   // No still model in the run home: the resumed steps fail at once, so the record leaves "paused".
   await expect.poll(async () => (await load(request, project.id)).batches.at(-1)?.state).not.toBe("paused");
-});
-
-// The Overview card's "The still model is slow." sentence went with the card (8e7215c9); the run bar keeps the rule.
-test("Run bar: Make drafts is the primary button on a fresh film whose still model is slow", async ({ page, request }) => {
-  await planned(request, "Slow overview", 4);
-  // The run home has no still model; the estimate is answered as for a 10-minute still.
-  await page.route("**/api/storyboard/projects/*/estimate", (route) =>
-    route.fulfill({
-      json: {
-        what: "both", shots: 4, stills: 4, clips: 4, seconds: 2600, stillSeconds: 2400, clipSeconds: 200, peakGb: 12, totalGb: 64,
-        diskMb: null, basis: "estimated", missing: [], imageModel: "Slow One", videoModel: "Vid",
-      },
-    }),
-  );
-  await openProject(page, "Slow overview", "Pictures");
-  const next = page.getByRole("region", { name: "Make shots" });
-  await expect(next.getByRole("button", { name: /^Make drafts/ })).toHaveClass(/primary-button/);
-  await next.locator(".run-bar__more summary").click();
-  await expect(next.getByRole("button", { name: /^Make 4 missing/ })).toHaveClass(/secondary-button/);
-  await expect(next.locator(".primary-button")).toHaveCount(1);
-  // The stage rail's one step is the same: drafts.
-  await expect(page.getByRole("navigation", { name: "Stages of the film" }).getByRole("button", { name: "Make drafts" })).toBeVisible();
 });
 
 test("Plan: a Length chip clicked straight after typing the brief is not lost", async ({ page, request }) => {
@@ -154,24 +132,4 @@ test("Board: Alt+arrow reaches a second card while one is selected", async ({ pa
   await expect(page.locator(".board-card[aria-pressed='true']")).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Order these 2" })).toBeVisible();
   await openProjectTab(page, "Overview");
-});
-
-test("Storyboard run bar: the Make buttons stay inside the estimate box in the side column", async ({ page, request }) => {
-  await planned(request, "Run bar fit", 19);
-  await page.route("**/api/storyboard/projects/*/estimate", (route) =>
-    route.fulfill({
-      json: {
-        what: "both", shots: 19, stills: 19, clips: 19, seconds: 13920, stillSeconds: 9000, clipSeconds: 4920, peakGb: 17, totalGb: 51.8,
-        diskMb: null, basis: "estimated", missing: [], imageModel: "Slow One", videoModel: "Vid",
-      },
-    }),
-  );
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await openProject(page, "Run bar fit", "Pictures");
-  const box = page.locator(".run-bar .run-estimate");
-  const make = page.locator(".run-bar").getByRole("button", { name: /^Make 19 missing/ });
-  await expect(make).toBeVisible();
-  const outer = await box.boundingBox();
-  const inner = await make.boundingBox();
-  expect(inner!.x + inner!.width).toBeLessThanOrEqual(outer!.x + outer!.width + 0.5);
 });

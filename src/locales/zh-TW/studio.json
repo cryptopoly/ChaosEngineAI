@@ -4052,7 +4052,9 @@
       "oneModel": "每張圖片都用影片的圖片模型以 {width} × {height} 製作，並使用該列顯示的風格和角色圖片。",
       "oneModelPlain": "每張圖片都用影片的圖片模型以影片尺寸製作，並使用該列顯示的風格和角色圖片。",
       "goClips": "前往片段",
-      "leftOut": "{n, plural, other {# 個沒有圖片的鏡頭已鎖定或還沒有文字。}}"
+      "noWordsNote": "{n, plural, other {鏡頭 {shots} 還沒有文字，所以製作時會略過。}}",
+      "lockedNote": "{n, plural, other {# 個已鎖定的鏡頭沒有圖片，製作時會略過。}}",
+      "writeWords": "寫文字"
     },
     "clips": {
       "row": {

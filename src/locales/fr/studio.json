@@ -4052,7 +4052,9 @@
       "oneModel": "Chaque image est créée avec le modèle d’image du film en {width} × {height} et utilise les images de style et de distribution de sa ligne.",
       "oneModelPlain": "Chaque image est créée avec le modèle d’image du film à sa taille et utilise les images de style et de distribution de sa ligne.",
       "goClips": "Aller à Clips",
-      "leftOut": "{n, plural, one {# plan sans image est verrouillé ou n’a pas encore de texte.} other {# plans sans image sont verrouillés ou n’ont pas encore de texte.}}"
+      "noWordsNote": "{n, plural, one {Le plan {shots} n’a pas encore de texte : Créer le laisse de côté.} other {Les plans {shots} n’ont pas encore de texte : Créer les laisse de côté.}}",
+      "lockedNote": "{n, plural, one {# plan verrouillé n’a pas d’image : Créer le laisse de côté.} other {# plans verrouillés n’ont pas d’image : Créer les laisse de côté.}}",
+      "writeWords": "Écrire le texte"
     },
     "clips": {
       "row": {

@@ -4052,7 +4052,9 @@
       "oneModel": "Every picture is made with the film's picture model at {width} × {height}, and uses the style and cast pictures shown on its row.",
       "oneModelPlain": "Every picture is made with the film's picture model at the film's size, and uses the style and cast pictures shown on its row.",
       "goClips": "Go to Clips",
-      "leftOut": "{n, plural, one {# shot without a picture is locked or has no words yet.} other {# shots without a picture are locked or have no words yet.}}"
+      "noWordsNote": "{n, plural, one {Shot {shots} has no words yet, so Make leaves it out.} other {Shots {shots} have no words yet, so Make leaves them out.}}",
+      "lockedNote": "{n, plural, one {# locked shot has no picture: Make leaves it out.} other {# locked shots have no picture: Make leaves them out.}}",
+      "writeWords": "Write the words"
     },
     "clips": {
       "row": {

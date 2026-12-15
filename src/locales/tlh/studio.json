@@ -4052,7 +4052,9 @@
       "oneModel": null,
       "oneModelPlain": null,
       "goClips": null,
-      "leftOut": null
+      "noWordsNote": null,
+      "lockedNote": null,
+      "writeWords": null
     },
     "clips": {
       "row": {

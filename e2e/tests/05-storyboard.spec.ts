@@ -297,7 +297,7 @@ test("a project with no cast: a shot with no words, and nothing asks for a chara
   const row = page.locator("[data-shot-row]").first();
   await expect(row).toContainText("Write what we see in this shot first."); // and no character asked for
   await expect(row).toContainText("No style or cast yet: the words alone make the picture.");
-  await expect(page.getByText("1 shot without a picture is locked or has no words yet.")).toBeVisible();
+  await expect(page.getByText("Shot 1 has no words yet, so Make leaves it out.")).toBeVisible();
   await openProjectTab(page, "Cast");
   await expect(page.getByText(/^Optional\. A name, a few words/)).toBeVisible();
   await expect(page.getByText(/None yet\./)).toHaveCount(2);
@@ -633,7 +633,7 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   // Pictures: shot 1 has its imported picture; shot 2 has no words yet, so Make leaves it out and says so.
   await expect(page.getByText("1 of 2 shots have a picked picture.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Make a picture for/ })).toHaveCount(0);
-  await expect(page.getByText("1 shot without a picture is locked or has no words yet.")).toBeVisible();
+  await expect(page.getByText("Shot 2 has no words yet, so Make leaves it out.")).toBeVisible();
   await expect(page.locator("[data-shot-row]").nth(1)).toContainText("Write what we see in this shot first.");
 
   // A character with a picture: the Cast gets an entry and the guide ticks Cast.

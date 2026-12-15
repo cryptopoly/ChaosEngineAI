@@ -4052,7 +4052,9 @@
       "oneModel": "Jedes Bild entsteht mit dem Bildmodell des Films in {width} × {height} und nutzt die Stil- und Besetzungsbilder in seiner Zeile.",
       "oneModelPlain": "Jedes Bild entsteht mit dem Bildmodell des Films in der Größe des Films und nutzt die Stil- und Besetzungsbilder in seiner Zeile.",
       "goClips": "Zu den Clips",
-      "leftOut": "{n, plural, one {# Shot ohne Bild ist gesperrt oder hat noch keinen Text.} other {# Shots ohne Bild sind gesperrt oder haben noch keinen Text.}}"
+      "noWordsNote": "{n, plural, one {Shot {shots} hat noch keinen Text, daher lässt Erzeugen ihn aus.} other {Die Shots {shots} haben noch keinen Text, daher lässt Erzeugen sie aus.}}",
+      "lockedNote": "{n, plural, one {# gesperrter Shot hat kein Bild: Erzeugen lässt ihn aus.} other {# gesperrte Shots haben kein Bild: Erzeugen lässt sie aus.}}",
+      "writeWords": "Text schreiben"
     },
     "clips": {
       "row": {

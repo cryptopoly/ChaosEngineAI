@@ -4052,7 +4052,9 @@
       "oneModel": "Cada imagen se crea con el modelo de imagen de la película a {width} × {height} y usa las imágenes de estilo y reparto de su fila.",
       "oneModelPlain": "Cada imagen se crea con el modelo de imagen de la película a su tamaño y usa las imágenes de estilo y reparto de su fila.",
       "goClips": "Ir a Clips",
-      "leftOut": "{n, plural, one {# plano sin imagen está bloqueado o aún no tiene texto.} other {# planos sin imagen están bloqueados o aún no tienen texto.}}"
+      "noWordsNote": "{n, plural, one {El plano {shots} aún no tiene texto, así que Crear lo omite.} other {Los planos {shots} aún no tienen texto, así que Crear los omite.}}",
+      "lockedNote": "{n, plural, one {# plano bloqueado no tiene imagen: Crear lo omite.} other {# planos bloqueados no tienen imagen: Crear los omite.}}",
+      "writeWords": "Escribir el texto"
     },
     "clips": {
       "row": {

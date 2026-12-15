@@ -101,8 +101,9 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
   // Open Export on Export, Open the Storyboard on the Storyboard: nothing to do. A button that scrolls to the Song
   // section still does something on Plan.
   const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
-  // On Pictures and Clips the step's own card has the same Make (m14): the step line keeps its sentence only.
-  const sameMake = destination?.kind === "batch" && destination.tab === currentTab && (action === "make-pictures" || action === "make-clips" || action === "make-missing");
+  // On Pictures the step's own card has the same Make (m14): the step line keeps its sentence only. On Clips the step
+  // line's Make does more than the card's (pictures first for shots without one), so it stays.
+  const sameMake = destination?.kind === "batch" && destination.tab === currentTab && action === "make-pictures";
   // By hand with no shot yet, on the tab where a shot is added: the line says that. The stage's own sentence
   // ("Write the shots first.") would send the owner away from the Add shot button under it.
   const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "pictures" && currentTab === "pictures";

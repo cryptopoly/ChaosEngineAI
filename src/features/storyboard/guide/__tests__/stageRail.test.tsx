@@ -249,14 +249,14 @@ describe("the step line's Make on its own step (review m1, m14)", () => {
     expect(estimateArgs[5]).toBe(false);
   });
 
-  it("leaves the Make out on Pictures and Clips, where the step's own card has it, and keeps it elsewhere", () => {
+  it("leaves Make the pictures out on Pictures, where the step's own card has it, and keeps it elsewhere", () => {
     const pictures = guideWith("pictures", { pictures: { action: "make-pictures" } });
     expect(panel(render(pictures, { currentTab: "pictures" }))).not.toContain(">Make the pictures<");
     expect(panel(render(pictures, { currentTab: "pictures" }))).toContain("Write the shots first.");
     expect(panel(render(pictures, { currentTab: "overview" }))).toContain(">Make the pictures<");
+    // On Clips the step line's Make also makes the missing pictures first, so it stays.
     const clips = guideWith("clips", { clips: { action: "make-clips" } });
-    expect(panel(render(clips, { currentTab: "clips" }))).not.toContain(">Make the clips<");
-    expect(panel(render(clips, { currentTab: "shots" }))).toContain(">Make the clips<");
+    expect(panel(render(clips, { currentTab: "clips" }))).toContain(">Make the clips<");
   });
 });
 

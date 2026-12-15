@@ -130,7 +130,7 @@ describe("the ready list before Start", () => {
     return renderToStaticMarkup(
       <LeadSetup project={p} ready={r} chat={c} busy={false} again={false} onStart={vi.fn()} onByHand={vi.fn()}
         work={work} hours={2} onWork={vi.fn()} onHours={vi.fn()}
-        onOpenAppTab={vi.fn()} onUseSize={vi.fn()} onUseImageModel={vi.fn()} onUseVideoModel={vi.fn()} onSaveBrief={vi.fn(async () => true)} />,
+        onOpenAppTab={vi.fn()} onUseSize={vi.fn()} onUseImageModel={vi.fn()} onUseVideoModel={vi.fn()} />,
     );
   }
 
@@ -230,9 +230,9 @@ describe("the ready list before Start", () => {
   });
   const startButton = (html: string) => /<button[^>]*class="primary-button"[^>]*>Start the lead<\/button>/.exec(html)?.[0] ?? "";
 
-  it("all clear: the brief, every line fine, the three sizes with their fit, Start on", () => {
+  it("all clear: every line fine, Start on; the brief and the size are in Your film, not here", () => {
     const html = setup(ready());
-    expect(html).toContain("A fox crosses a frozen lake at dawn.");
+    expect(html).not.toContain("A fox crosses a frozen lake at dawn.");
     expect(html).toContain("Project lead: Qwen 9B. It can use tools.");
     expect(html).toContain("Pictures: Iris. It keeps a character&#x27;s look from a cast picture.");
     expect(html).toContain("Clips: Wan at 1080p.");
@@ -240,11 +240,7 @@ describe("the ready list before Start", () => {
     expect(html).not.toContain('data-level="stop"');
     expect(startButton(html)).not.toContain("disabled");
     expect(html).toContain("Work by hand instead");
-    // 720p, 1080p and 4K are in view with their fit; the film's size is the chosen one.
-    expect(html).toMatch(/aria-checked="false"[^>]*data-fit="safe"[^>]*>.*?720p.*?Fits/s);
-    expect(html).toMatch(/aria-checked="true"[^>]*data-fit="tight"[^>]*>.*?1080p.*?Tight/s);
-    expect(html).toMatch(/data-fit="wontfit"[^>]*>.*?4K.*?Will not fit/s);
-    expect(html).not.toContain(">1440p<");
+    expect(html).not.toContain("preset-pill");
   });
 
   it("asks how the lead should work, with nothing chosen at first and Start off until one is", () => {
@@ -318,19 +314,6 @@ describe("the ready list before Start", () => {
     expect(startButton(html)).toContain("disabled");
   });
 
-  it("an older project with no brief has a box to write one, and says what the lead does without it", () => {
-    const old = { ...project, plan: { brief: "" } } as unknown as StoryboardProject;
-    const html = setup(ready(), chat, old);
-    expect(html).toContain("Tell the lead what this film is");
-    expect(html).toMatch(/<textarea[^>]*class="text-area"/);
-    expect(html).toContain("Save the brief");
-    expect(html).toContain("Without a brief the lead goes on from the film as it is");
-    // A saved brief shows as text with a way to edit it.
-    const saved = setup(ready());
-    expect(saved).toContain("Edit the brief");
-    expect(saved).not.toContain("<textarea");
-  });
-
   it("when Start is off the reason is text on the screen, tied to the button", () => {
     const off = setup(ready({ lines: [{ id: "clips", level: "stop", code: "missing" }] }));
     expect(off).toMatch(/<button[^>]*disabled=""[^>]*aria-describedby="lead-start-why"[^>]*>Start the lead/);
@@ -342,7 +325,7 @@ describe("the ready list before Start", () => {
   it("uses plain words about the fit and the app's own select style", () => {
     const html = setup(ready({ lines: [{ id: "pictures", level: "warn", code: "words-only", model: "Flux" }] }));
     expect(html).not.toContain("gives back");
-    expect(html).toContain("say what this computer can make");
+    expect(html).not.toContain("say what this computer can make"); // the size and its note are in Your film
     expect(html).toMatch(/<select class="text-input"/);
   });
 });

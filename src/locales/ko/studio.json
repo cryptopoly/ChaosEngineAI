@@ -1872,12 +1872,8 @@
       "automaticFast": "자동: 가장 빠름 ({name})",
       "automaticLook": "자동: 캐릭터의 모습을 유지({name})",
       "automaticQuality": "자동: 최고 품질 ({name})",
-      "stillTime": "{name}: {width} x {height}에서 정지 이미지 1장당 약 {time}",
-      "finalImageModel": "최종 패스 이미지 모델",
-      "useFast": "빠른 모델 사용",
-      "useFastHint": "{name}, 정지 이미지 1장당 약 {time}"
+      "stillTime": "{name}: {width} x {height}에서 정지 이미지 1장당 약 {time}"
     },
-    "defaultsSummary": "{aspect} · {resolution} · {fps} fps · {imageModel} · {videoModel} · 음성 {voice}",
     "editor": {
       "discard": "변경 내용 버리기",
       "discardBody": "이 샷에 저장되지 않은 편집 내용이 있습니다. 지금 닫으면 모두 사라집니다.",
@@ -3064,7 +3060,6 @@
   "exportTab": {
     "bundleBody": "컷, 테이크, 출연진 사진, 소리가 들어 있는 .chaosfilm 파일 하나입니다. 프로젝트를 백업하거나 다른 컴퓨터에서 열 때 사용합니다.",
     "bundleTitle": "프로젝트 번들",
-    "openStoryboard": "초안에서 열기",
     "line": {
       "cloned": "복제된 음성을 사용하므로 AI 태그가 항상 기록됩니다.",
       "noCaptions": "자막 없음.",
@@ -3079,7 +3074,6 @@
       "loudnessOff": "소리는 믹스한 그대로입니다(목표 음량 없음).",
       "upscale": "마지막에 {size}로 확대합니다. 픽셀은 늘지만 디테일은 늘지 않습니다."
     },
-    "openMixer": "사운드 열기",
     "extrasTitle": "자막 및 추가 항목",
     "extrasAiOn": "AI 태그",
     "extrasAiOff": "AI 태그 없음",
@@ -3091,7 +3085,6 @@
   "overview": {
     "cast": "{n, plural, =0 {출연진 없음} other {출연진 #명}}",
     "noSound": "아직 소리 없음",
-    "defaultsTitle": "영상 설정",
     "sheet": "샷",
     "sound": "{n, plural, other {효과음 클립 #개}}",
     "staleBadge": "오래됨",
@@ -3516,19 +3509,11 @@
     "line": {
       "upscaleSharp": "마지막에 AI 업스케일러로 {size}까지 확대됩니다."
     },
-    "stops": "내보내기를 막음",
-    "worthFixing": "고치는 것이 좋음",
-    "forInfo": "참고 사항",
     "stopsNone": "내보내기를 막는 항목이 없습니다.",
     "stopsVideoTools": "비디오 도구가 아직 설치되어 있지 않습니다. 아래에서 설치하면 내보내기를 실행할 수 있습니다.",
-    "worthFixingNone": "고칠 항목이 없습니다.",
     "fix": {
-      "plan": "컷 열기",
-      "song": "노래 단계 열기",
-      "cast": "등장인물 열기",
       "shot": "컷 {n} 열기"
-    },
-    "title": "내보낼 준비가 되었나요?"
+    }
   },
   "editor": {
     "clip": {
@@ -3749,22 +3734,14 @@
       }
     },
     "setup": {
-      "brief": "브리프",
       "noBrief": "브리프가 없으면 리더는 영상의 현재 상태에서 이어서 진행하며 빠진 것을 만듭니다.",
-      "size": "영상 크기",
-      "sizeNote": "충분함, 빠듯함, 부족함은 영상의 클립 모델로 이 컴퓨터에서 무엇을 만들 수 있는지 알려 줍니다. 형태, 프레임 속도, 모델은 영상 설정에 있습니다.",
       "before": "시작하기 전에",
       "checking": "모델을 확인하는 중…",
       "fixFirst": "위에 표시된 항목을 고칠 때까지 시작을 사용할 수 없습니다.",
       "again": "리더 다시 시작",
       "start": "리더 시작",
       "byHand": "대신 직접 작업",
-      "checkingFirst": "모델을 확인하는 동안 시작을 사용할 수 없습니다.",
-      "tell": "이 영상이 어떤 것인지 리더에게 알려 주세요",
-      "briefPlaceholder": "무슨 일이 일어나는지, 누가 나오는지, 어떤 모습과 소리여야 하는지, 길이는 얼마인지.",
-      "saveBrief": "브리프 저장",
-      "cancelBrief": "취소",
-      "editBrief": "브리프 편집"
+      "checkingFirst": "모델을 확인하는 동안 시작을 사용할 수 없습니다."
     },
     "status": {
       "setup": "설정 확인을 기다리는 중입니다.",
@@ -4142,6 +4119,120 @@
         "count": "{n, plural, =0 {아직 음성 대사가 없습니다.} other {영화에 음성 대사 #개.}}",
         "title": "음성"
       }
+    },
+    "overview": {
+      "models": {
+        "notInstalled": "{name} (설치 안 됨)",
+        "noMusic": "음악 없음",
+        "clipSoundOnly": "클립 소리만",
+        "music": "음악",
+        "effects": "효과음",
+        "writer": "작성 모델",
+        "writerAny": "불러온 채팅 모델",
+        "automaticNamed": "자동({name})",
+        "automaticNone": "자동(아직 설치된 모델 없음)",
+        "title": "모델",
+        "subtitle": "영상에 쓰는 모든 모델을 한곳에서.",
+        "writerLoaded": "불러온 채팅 모델({name})",
+        "writerNone": "불러온 채팅 모델(불러온 모델 없음)",
+        "writerNote": "요청할 때 작성합니다: 브리프, 스타일, 캐스트, 컷, 음악.",
+        "loading": "불러오는 중…",
+        "load": "{model} 불러오기",
+        "openChat": "채팅 모델 열기",
+        "pictures": "이미지",
+        "clips": "클립",
+        "noMusicNote": "이 영상에는 음악이 없습니다.",
+        "musicNote": "몇 단어로 만드는 음악. 타임라인 단계에서 만들며, 영상 길이에 맞추고 끝에서 페이드아웃합니다.",
+        "openMusic": "음악 모델 열기",
+        "clipSoundOnlyNote": "클립에 원래 있는 소리만.",
+        "effectsNote": "설명한 효과음을 타임라인에 배치합니다."
+      },
+      "time": {
+        "picturesWhat": "{n, plural, other {이미지 #장}}, 컷마다 1장",
+        "draftWhat": "초안 클립 {length}, {width} × {height}",
+        "draftWhatPlain": "초안 클립 {length}",
+        "fullWhat": "전체 크기 클립 {length}, {width} × {height}",
+        "noMusic": "선택한 대로 음악 없음",
+        "musicWhat": "음악 {length}, 끝에서 페이드아웃",
+        "pictures": "이미지",
+        "draftClips": "초안 클립",
+        "fullClips": "전체 크기 클립",
+        "music": "음악",
+        "noShots": "컷이 작성되면",
+        "noModel": "알 수 없음: 설치된 모델 없음",
+        "unknown": "아직 알 수 없음",
+        "measured": "측정값",
+        "estimated": "추정값",
+        "title": "걸리는 시간",
+        "all": "전체",
+        "withDrafts": "초안 클립으로",
+        "allFull": "전체 크기",
+        "withFull": "대신 전체 크기 클립으로",
+        "note": "측정값: 이 프로젝트가 이 컴퓨터에서 이미 만든 테이크 기준. 추정값: 계산한 값으로, 여기서 아직 재지 않았습니다.",
+        "musicNote": "음악 시간은 모델 자체 수치를 기준으로 합니다."
+      },
+      "glance": {
+        "title": "지금까지의 영상",
+        "empty": "컷이 작성되면 여기에 표시됩니다."
+      },
+      "film": {
+        "title": "내 영상",
+        "later": "여기 있는 것은 모두 나중에 바꿀 수 있습니다.",
+        "name": "이름",
+        "brief": "브리프",
+        "briefPlaceholder": "영상의 내용, 분위기, 등장인물, 결말.",
+        "writing": "작성 중… {seconds}초",
+        "tidy": "다듬어 주세요",
+        "tidyNote": "'이것 사용'을 고를 때만 작성 모델이 브리프를 바꿉니다.",
+        "suggests": "작성 모델의 제안",
+        "fromChat": "Studio 채팅에서",
+        "useThis": "이것 사용",
+        "keepMine": "내 것 유지",
+        "length": "길이",
+        "other": "직접 입력",
+        "otherLabel": "길이(초, 5~600)",
+        "seconds": "초",
+        "otherRange": "영상 길이는 5~600초입니다.",
+        "size": "크기",
+        "sizeNote": "이 컴퓨터가 클립 모델로 만들 수 있는 크기. {width} × {height}."
+      }
+    },
+    "export": {
+      "line": {
+        "clipsOk": "{n, plural, other {컷 #개 모두 클립이 있습니다.}}",
+        "fullSize": "모든 클립이 전체 크기({width} × {height})입니다.",
+        "drafts": "{n, plural, other {컷 #개가 초안입니다}}({width} × {height}). 전체 크기로 만들거나 지금 그대로 내보낼 수 있습니다.",
+        "fullTimeMeasured": "전체 크기는 약 {time} 걸립니다(측정값).",
+        "fullTimeEstimated": "전체 크기는 약 {time} 걸립니다(추정값).",
+        "lengthOk": "영상 길이는 요청대로 {length}입니다.",
+        "lengthOff": "영상 길이는 {length}입니다. 요청한 길이는 {target}였습니다.",
+        "stylePicked": "모든 이미지가 고른 스타일 이미지를 사용합니다.",
+        "styleSkipped": "선택한 대로 스타일 이미지 없음.",
+        "styleMissing": "스타일 이미지를 고르지 않아 컷들이 하나의 영상처럼 보이지 않을 수 있습니다.",
+        "unnamed": "이름 없는 캐릭터",
+        "castOk": "{name}: 고른 이미지가 있어 모든 컷에서 모습이 유지됩니다.",
+        "castMissing": "{name}: 고른 이미지가 없어 컷마다 모습이 달라질 수 있습니다.",
+        "endTitle": "마지막에 제목이 나옵니다: {text}.",
+        "noEndTitle": "마지막 제목 없음.",
+        "clipSoundOn": "클립은 자체 소리를 유지합니다.",
+        "clipSoundOff": "클립 자체 소리가 꺼져 있습니다.",
+        "musicIn": "음악이 들어가 있습니다.",
+        "songIn": "노래가 들어가 있습니다.",
+        "noMusic": "선택한 대로 음악 없음.",
+        "noMusicYet": "아직 음악이 없습니다."
+      },
+      "level": {
+        "stop": "내보내기를 막음:",
+        "warn": "고치면 좋음:",
+        "ok": "괜찮음:",
+        "info": "참고:"
+      },
+      "goTo": "{step}(으)로 이동",
+      "check": {
+        "title": "확인",
+        "stops": "먼저 내보내기를 막는 줄을 고치세요."
+      },
+      "makeFull": "{n}개를 전체 크기로 만들기"
     }
   }
 }

@@ -1,6 +1,6 @@
 /**
- * The Export tab of a project (D-65): "Ready to export?" first (audit change 6: the guide's three groups, from
- * `exportReadiness.ts`), then the panel (D0178): the Export button, the render and its result, the settings, the
+ * The Export step of a project (D-65, studio flow WP7): "Check" first (one list with its fixes, from
+ * `flow/export/exportCheckLogic.ts`), then the panel (D0178): the Export button, the render and its result, the settings, the
  * brand cards and "Captions and extras" as closed groups, the export for an editor and the films list; last the
  * project bundle. The panel itself is the one the Mixer used to hold.
  */
@@ -24,21 +24,17 @@ import {
   readRenderedRevision,
 } from "./mixer/mixerLogic";
 import { upscaleSize } from "./formatLogic";
-import {
-  exportAllowed,
-  exportAnyway,
-  localLines,
-  readinessGroups,
-  stopReason,
-  type ReadinessFix,
-} from "./exportReadiness";
-import { ReadinessCheck } from "./ReadinessCheck";
+import { exportAllowed, exportAnyway, localLines, stopReason, type ReadinessFix } from "./exportReadiness";
+import { ExportCheck } from "./flow/export/ExportCheck";
+import { checkList, flowLines } from "./flow/export/exportCheckLogic";
+import { useFullSizeTime } from "./flow/export/useFullSizeTime";
 import { useExportGuide, useUpscaleAddon } from "./useExportChecks";
 import { upscaleMethodOf, upscaleMethodPatch } from "./mixer/upscaleMethod";
 import { copyProjectFilePath, downloadProjectBundle, formatBundleBytes, revealProjectFile } from "./projectFiles";
 import type { ProjectTabId } from "./projectRoute";
 import type { UseStoryboardResult } from "./useStoryboard";
 import { useStoryboardRender, type UseStoryboardRenderResult } from "./useStoryboardRender";
+import { isBatchRunning } from "./storyboardLogic";
 import { RoughCutButton } from "./preview/RoughCutButton";
 import { BrandCardsPanel } from "./BrandCardsPanel";
 import { brandSeconds } from "./preview/brandCards";
@@ -137,8 +133,9 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
   const readiness = guide?.readiness ?? null;
   const method = upscaleMethodOf(project);
   const addonInstalled = useUpscaleAddon(project.export.upscale !== "none");
-  const groups = readinessGroups(
+  const lines = checkList(
     readiness,
+    flowLines(project, timeline, guide),
     localLines(project, {
       upscaledTo: scaled ? `${scaled.width} × ${scaled.height}` : null,
       method,
@@ -148,6 +145,13 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
     }),
   );
   const allowed = exportAllowed(readiness, canRender(timeline));
+  const drafts = lines.flatMap((line) => (line.source === "flow" && line.line.id === "drafts" ? line.line.shotIds : []));
+  const fullTime = useFullSizeTime(project.id, project.revision, drafts);
+  async function makeFull(shotIds: string[]) {
+    // The shots' clip size becomes full (Undo puts it back), then their clips are made again at the film's size.
+    await story.op("set_clip_size", { size: "full", shotIds });
+    await story.startBatch("clip", shotIds, false, false);
+  }
   function openFix(fix: ReadinessFix) {
     if (fix.kind === "shot" && fix.shotId && onOpenShot) onOpenShot(fix.shotId);
     else onTab(fix.tab);
@@ -156,12 +160,15 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
 
   return (
     <div className="export-tab">
-      <ReadinessCheck
+      <ExportCheck
         project={project}
-        groups={groups}
+        lines={lines}
         actions={<RoughCutButton project={project} timeline={timeline} quality={guide?.quality} />}
         videoToolsMissing={videoTools.status?.installed === false}
+        fullTime={fullTime}
+        busy={story.busy || isBatchRunning(story.batch) || rendering}
         onFix={openFix}
+        onMakeFull={(shotIds) => void makeFull(shotIds)}
       />
       <VideoToolsPrompt
         status={videoTools.status}

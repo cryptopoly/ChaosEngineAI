@@ -1,0 +1,148 @@
+/**
+ * Export's one check list (studio flow, WP7): the backend's readiness items (`guide.readiness`, sentences and action
+ * codes), the steps' own state (`guide.stages`: the style, the cast, the music), the film's length against the length
+ * asked, the clip sizes, and the facts only the app knows (`exportReadiness.localLines`), as one list in the order
+ * stops, worth fixing, fine, for your information. Draft-size clips are one line with "Make N at full size": the
+ * shots whose active clip is a draft (`guide.quality.draftShots`, the size the clip really is), whatever their
+ * `clipSize` says.
+ */
+import type { StoryboardGuide, StoryboardProject, StoryboardStage, StoryboardTimeline } from "../../../../types";
+import { fixForAction, type LocalLine, type ReadinessFix } from "../../exportReadiness";
+
+export type CheckLevel = "stop" | "warn" | "ok" | "info";
+
+/** A line the step adds from the project and the guide. */
+export type FlowLine =
+  | { id: "clips-ok"; n: number }
+  | { id: "full-size"; width: number; height: number }
+  | { id: "drafts"; shotIds: string[]; width: number; height: number }
+  | { id: "length"; seconds: number; target: number }
+  | { id: "style"; state: "picked" | "skipped" | "missing" }
+  | { id: "cast"; refId: string; name: string; picked: boolean }
+  | { id: "music"; state: "music-in" | "song-in" | "no-music" | "no-music-yet" }
+  | { id: "endTitle"; text: string | null }
+  | { id: "clipSound"; on: boolean };
+
+export type CheckLine =
+  | { level: CheckLevel; source: "guide"; code: string; message: string; shotIds: string[]; fix: ReadinessFix | null }
+  | { level: CheckLevel; source: "flow"; line: FlowLine; fix: ReadinessFix | null }
+  | { level: CheckLevel; source: "local"; local: LocalLine; fix: ReadinessFix | null };
+
+const ORDER: CheckLevel[] = ["stop", "warn", "ok", "info"];
+
+/** A clip's own sound at or above this is heard (`readiness.AUDIBLE_DB`). */
+export const AUDIBLE_DB = -40;
+
+/** The film's length is as asked when it is within a second of it (the Shots step's rule). */
+export const LENGTH_SLACK_SECONDS = 1;
+
+function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStage["id"]): StoryboardStage | null {
+  const found = guide?.stages.stages.find((s) => s.id === id);
+  return found && found.applies ? found : null;
+}
+
+/** The lines the step adds, from the project, its timeline and the guide. */
+export function flowLines(
+  project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export">,
+  timeline: Pick<StoryboardTimeline, "total" | "shots">,
+  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages"> | null,
+): FlowLine[] {
+  const lines: FlowLine[] = [];
+  const shots = project.shots.length;
+  const ready = new Set(timeline.shots.filter((span) => span.ready).map((span) => span.id));
+  const codes = new Set([...(guide?.readiness.stops ?? []), ...(guide?.readiness.worthFixing ?? [])].map((item) => item.code));
+  if (shots > 0 && ready.size > 0 && !codes.has("missing-clips") && !codes.has("no-clips")) lines.push({ id: "clips-ok", n: shots });
+  if (guide && ready.size > 0) {
+    const drafts = project.shots.filter((shot) => ready.has(shot.id) && guide.quality.draftShots.includes(shot.id)).map((shot) => shot.id);
+    if (drafts.length) lines.push({ id: "drafts", shotIds: drafts, ...guide.quality.draftSize });
+    else lines.push({ id: "full-size", width: guide.quality.target.width, height: guide.quality.target.height });
+  }
+  const target = project.plan?.filmSeconds ?? null;
+  if (shots > 0 && target && !project.song) lines.push({ id: "length", seconds: Math.round(timeline.total * 10) / 10, target });
+  const style = stage(guide, "style")?.short?.code;
+  if (shots > 0 && style) lines.push({ id: "style", state: style === "picked" ? "picked" : style === "skipped" ? "skipped" : "missing" });
+  if (shots > 0) {
+    // The stages' rule (`stages._cast`): a card with no name, no words and no picture is not part of the cast.
+    for (const ref of project.references.characters) {
+      if (!ref.name.trim() && !ref.description.trim() && ref.images.length === 0) continue;
+      lines.push({ id: "cast", refId: ref.id, name: ref.name.trim(), picked: ref.images.length > 0 });
+    }
+  }
+  const music = stage(guide, "timeline")?.short?.code;
+  if (shots > 0 && (music === "music-in" || music === "song-in" || music === "no-music" || music === "no-music-yet")) lines.push({ id: "music", state: music });
+  if (shots > 0) {
+    const ending = project.export.endCard ? (project.export.endText?.trim() || project.name) : null;
+    lines.push({ id: "endTitle", text: ending });
+    // With a song the backend's readiness says which clips are heard over it (`clip-sound-audible` / `-muted`).
+    if (!project.song) lines.push({ id: "clipSound", on: project.shots.some((shot) => shot.nativeSoundDb > AUDIBLE_DB) });
+  }
+  return lines;
+}
+
+function flowLevel(line: FlowLine): CheckLevel {
+  switch (line.id) {
+    case "clips-ok":
+    case "full-size":
+      return "ok";
+    case "drafts":
+      return "warn";
+    case "length":
+      return Math.abs(line.seconds - line.target) <= LENGTH_SLACK_SECONDS ? "ok" : "warn";
+    case "style":
+      return line.state === "picked" ? "ok" : line.state === "skipped" ? "info" : "warn";
+    case "cast":
+      return line.picked ? "ok" : "warn";
+    case "music":
+      return line.state === "no-music" ? "info" : line.state === "no-music-yet" ? "warn" : "ok";
+    case "endTitle":
+    case "clipSound":
+      return "info";
+  }
+}
+
+function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
+  if (level === "ok" || level === "info") return null;
+  switch (line.id) {
+    case "length":
+      return { kind: "plan", tab: "shots", shotId: null };
+    case "style":
+      return { kind: "style", tab: "style", shotId: null };
+    case "cast":
+      return { kind: "cast", tab: "cast", shotId: null };
+    case "music":
+      return { kind: "mixer", tab: "timeline", shotId: null };
+    default:
+      return null; // drafts: the line has its own "Make N at full size"
+  }
+}
+
+/** The one list, stops first. The backend's draft item is left out: the step's own drafts line replaces it. */
+export function checkList(
+  readiness: StoryboardGuide["readiness"] | null,
+  flow: FlowLine[],
+  local: LocalLine[],
+): CheckLine[] {
+  const lines: CheckLine[] = [];
+  const add = (level: CheckLevel, items: StoryboardGuide["readiness"]["stops"]) => {
+    for (const item of items) {
+      if (item.code === "drafts") continue;
+      lines.push({ level, source: "guide", code: item.code, message: item.message, shotIds: item.shotIds, fix: fixForAction(item.action, item.shotIds) });
+    }
+  };
+  if (readiness) {
+    add("stop", readiness.stops);
+    add("warn", readiness.worthFixing);
+    add("info", readiness.forInfo);
+  }
+  for (const line of flow) {
+    const level = flowLevel(line);
+    lines.push({ level, source: "flow", line, fix: flowFix(line, level) });
+  }
+  for (const line of local) {
+    lines.push({ level: "info", source: "local", local: line, fix: line.id === "preview" ? { kind: "mixer", tab: "timeline", shotId: null } : null });
+  }
+  return lines
+    .map((line, index) => ({ line, index }))
+    .sort((a, b) => ORDER.indexOf(a.line.level) - ORDER.indexOf(b.line.level) || a.index - b.index)
+    .map(({ line }) => line);
+}

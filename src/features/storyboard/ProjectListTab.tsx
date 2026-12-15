@@ -9,6 +9,7 @@ import { createStoryboardProject, deleteStoryboardProject, importStoryboardBundl
 import { Panel } from "../../components/Panel";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ProjectCard } from "./ProjectCard";
+import type { ChatModelChoice } from "./PlanModelBar";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { ProjectDialog, type ProjectDialogResult } from "./ProjectDialog";
 import { SampleProjectCard } from "./SampleProjectCard";
@@ -30,11 +31,13 @@ export interface ProjectListTabProps {
   videoFit?: VideoFitSource;
   imageModels?: ModelChoice[];
   videoModels?: ModelChoice[];
+  /** Installed chat models, for the writer in the New project dialog. */
+  chatModels?: ChatModelChoice[];
   /** False when no chat model is installed: the start card says the next screen handles it. */
   chatModelInstalled?: boolean;
 }
 
-export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageModels, videoModels, chatModelInstalled }: ProjectListTabProps) {
+export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageModels, videoModels, chatModels, chatModelInstalled }: ProjectListTabProps) {
   const { t, i18n } = useTranslation("studio");
   const { cards, loading, error, refresh } = useStoryboardProjects(backendOnline);
   const [dialog, setDialog] = useState<{ mode: "create"; template?: "musicVideo" | "editor" } | { mode: "rename"; card: ProjectCardData } | null>(null);
@@ -75,7 +78,8 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
 
   async function createProject(result: ProjectDialogResult) {
     if (templateById(result.template).sample) return (await installStoryboardSample(result.name)).project.id;
-    const defaults = { ...newProjectDefaults(result.aspect, result.resolution, result.fps), imageModel: result.imageModel, videoModel: result.videoModel };
+    const defaults = { ...newProjectDefaults(result.aspect, result.resolution, result.fps), imageModel: result.imageModel, videoModel: result.videoModel,
+    musicModel: result.musicModel, soundModel: result.soundModel, chatModel: result.chatModel };
     let payload = await createStoryboardProject(result.name, defaults, Boolean(templateById(result.template).editor));
     const shots = templateShotArgs(templateById(result.template), (shot) => ({
       title: t(`templates.shots.${shot.key}.title`, { defaultValue: shot.title }),
@@ -367,6 +371,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
           fitSource={videoFit}
           imageModels={imageModels}
           videoModels={videoModels}
+          chatModels={chatModels}
           onSubmit={(result) => void submitDialog(result)}
           onCancel={() => setDialog(null)}
         />

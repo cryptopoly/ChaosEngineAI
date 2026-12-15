@@ -1,67 +1,35 @@
 /**
- * The Overview tab of a project (D-65, D0230): the project lead on the left; on the right the shots at a glance (with
- * the take count of a shot that has variations; a picture shown large has the take footer, whose More pictures and More
- * clips open that shot's Variations panel ready), recent activity and Film setup (open while the project is new, collapsed once it has shots). The next step and the order of the work are the stage
- * rail's (audit change 1, `guide/StageRail.tsx`), which sits above every tab, so this tab no longer keeps its own
- * next-step card or checklist.
+ * "The film so far" on Overview: the shots at a glance (with the take count of a shot that has variations; a picture
+ * shown large has the take footer, whose More pictures and More clips open that shot's Variations panel ready), the
+ * film's progress in one line with the rough cut, and recent activity. Moved from the old Overview tab (D-65, D0230).
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { StoryboardProject, StoryboardQuality, StoryboardTimeline } from "../../types";
-import { useLeadHold } from "./lead/LeadHold";
-import { shotItemTakeActions } from "./PlanShotRow";
-import type { TFn } from "./qualityText";
-import { ShotVariations, type VariationAction } from "./variations";
-import { FilmSize } from "./lead/FilmSize";
-import { setupShown } from "./lead/leadGate";
-import { LeadPanel } from "./lead/LeadPanel";
-import type { LeadStatus } from "./lead/leadStatus";
-import type { UseLeadResult } from "./lead/useLead";
-import type { LeadReady } from "../../api/storyboardLead";
-import type { LeadPause } from "./lead/leadPause";
-import { OpenLarge } from "./OpenLarge";
-import { clipCount, recentActivity, sheetItems, stillOnlyCount, type ActivityLine } from "./overviewLogic";
-import { ProjectDefaultsPanel } from "./ProjectDefaultsPanel";
-import { ProjectImage, ProjectVideo } from "./ProjectMedia";
-import { RoughCutButton } from "./preview/RoughCutButton";
-import type { ProjectWorkspaceDeps } from "./ProjectShell";
-import type { ProjectTabId } from "./projectRoute";
-import { filmSeconds, relativeTime, staleCount, thumbnailOf } from "./storyboardLogic";
-import type { UseStoryboardResult } from "./useStoryboard";
-import type { UseStoryboardRenderResult } from "./useStoryboardRender";
-import "./plan.css";
+import type { StoryboardProject, StoryboardQuality, StoryboardTimeline } from "../../../../types";
+import { useLeadHold } from "../../lead/LeadHold";
+import { OpenLarge } from "../../OpenLarge";
+import { clipCount, recentActivity, sheetItems, stillOnlyCount, type ActivityLine } from "../../overviewLogic";
+import { shotItemTakeActions } from "../../PlanShotRow";
+import { RoughCutButton } from "../../preview/RoughCutButton";
+import { ProjectImage, ProjectVideo } from "../../ProjectMedia";
+import type { TFn } from "../../qualityText";
+import { filmSeconds, relativeTime, staleCount, thumbnailOf } from "../../storyboardLogic";
+import type { UseStoryboardResult } from "../../useStoryboard";
+import type { UseStoryboardRenderResult } from "../../useStoryboardRender";
+import { ShotVariations, type VariationAction } from "../../variations";
+import "../../plan.css";
 
-export interface OverviewTabProps {
+export interface FilmSoFarProps {
   story: UseStoryboardResult;
   project: StoryboardProject;
   timeline: StoryboardTimeline;
-  deps: ProjectWorkspaceDeps;
   render?: UseStoryboardRenderResult;
-  onTab: (tab: ProjectTabId) => void;
   onOpenShot: (shotId: string) => void;
-  /** Changes when the header asks to open Project defaults. */
-  settingsRequest?: number;
   /** `guide.quality`, for the Draft tag in the film player. */
   quality?: StoryboardQuality | null;
-  /** The project lead (D0230): its column on the left, the film on the right. */
-  lead: UseLeadResult;
-  leadStatus: LeadStatus;
-  /** The owner works by hand: the lead column says the lead is idle. */
-  byHand: boolean;
-  onByHand: () => void;
-  /** The lead's Start is writing the shot list (kept by the shell). */
-  leadWriting: boolean;
-  onLeadWriting: (writing: boolean) => void;
-  /** The ready check (the shell reads it, for the status line too), and the lead's pause with its fixes. */
-  ready: LeadReady | null;
-  pause: LeadPause | null;
-  onUseSize: (resolution: string) => void;
-  /** A change of shape or frame rate (asks first when shots would go out of date). */
-  onFormat: (patch: { defaults: Record<string, unknown> }) => void;
-  onReload: () => void;
 }
 
-export function OverviewTab({ story, project, timeline, deps, render, onTab, onOpenShot, settingsRequest, quality, lead, leadStatus, byHand, onByHand, leadWriting, onLeadWriting, ready, pause, onUseSize, onFormat, onReload }: OverviewTabProps) {
+export function FilmSoFar({ story, project, timeline, render, onOpenShot, quality }: FilmSoFarProps) {
   const { t, i18n } = useTranslation("studio");
   const shots = project.shots;
   const activity = recentActivity(project);
@@ -88,10 +56,14 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
   const cast = project.references.characters.length + project.references.places.length + (project.references.styles?.length ?? 0);
 
   return (
-    <div className="overview-tab overview-tab--lead">
-      <LeadPanel project={project} story={story} lead={lead} status={leadStatus} ready={ready} pause={pause} onUseSize={onUseSize} onReload={onReload} chat={deps.chat ?? {}}
-        onOpenAppTab={deps.onOpenAppTab} byHand={byHand} onByHand={onByHand} writing={leadWriting} onWriting={onLeadWriting} />
-      <div className="overview-tab__film">
+    <>
+    <section className="flow-card overview-tab__film" aria-labelledby="flow-overview-glance">
+      <div className="flow-card__head">
+        <h3 id="flow-overview-glance">{t("flow.overview.glance.title", { defaultValue: "The film so far" })}</h3>
+      </div>
+      {shots.length === 0 ? (
+        <p className="muted-text">{t("flow.overview.glance.empty", { defaultValue: "The shots show here once they are written." })}</p>
+      ) : null}
       {shots.length > 0 ? (
         <>
           <p className="overview-tab__progress">
@@ -178,23 +150,7 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
         </section>
       ) : null}
 
-      {setupShown(lead.lead, leadStatus, lead.messages.length) ? null : (
-        <FilmSize project={project} ready={ready} busy={story.busy} onUseSize={onUseSize} />
-      )}
-      <ProjectDefaultsPanel
-        project={project}
-        busy={story.busy}
-        op={story.op}
-        imageModels={deps.imageModels}
-        videoModels={deps.videoModels}
-        videoFit={deps.videoFit}
-        onFormat={onFormat}
-        defaultOpen={shots.length === 0 && setupShown(lead.lead, leadStatus, lead.messages.length)}
-        openRequest={settingsRequest}
-        leadStarted={!setupShown(lead.lead, leadStatus, lead.messages.length)}
-        adviceNotice={!setupShown(lead.lead, leadStatus, lead.messages.length)}
-      />
-      </div>
+      </section>
       {variationsShot && variationsOf ? (
         <ShotVariations
           key={`${variationsShot.id}:${variationsOf.start.action}:${variationsOf.start.takeId ?? ""}`}
@@ -210,6 +166,6 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
           onClose={() => setVariationsOf(null)}
         />
       ) : null}
-    </div>
+    </>
   );
 }

@@ -6,14 +6,13 @@
  */
 import type { ReactNode } from "react";
 import type { StoryboardGuide, StoryboardProject, StoryboardTimeline } from "../../../types";
-import type { OverviewTabProps } from "../OverviewTab";
+import type { OverviewExtras } from "./overview/extras";
 import type { ProjectWorkspaceDeps, ShotEditRequest } from "../ProjectShell";
 import type { ProjectTabId } from "../projectRoute";
 import type { UseStoryboardResult } from "../useStoryboard";
 import type { UseStoryboardRenderResult } from "../useStoryboardRender";
 
-/** The parts of Overview that only the shell keeps (the lead, the ready check, the format questions). */
-export type OverviewExtras = Omit<OverviewTabProps, "story" | "project" | "timeline" | "deps" | "render" | "onTab" | "onOpenShot" | "quality">;
+export type { OverviewExtras } from "./overview/extras";
 
 export interface FlowStepProps {
   story: UseStoryboardResult;

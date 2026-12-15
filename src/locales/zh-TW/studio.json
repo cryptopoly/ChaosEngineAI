@@ -1872,12 +1872,8 @@
       "automaticFast": "自動:最快({name})",
       "automaticLook": "自動：維持角色外觀（{name}）",
       "automaticQuality": "自動:最佳品質({name})",
-      "stillTime": "{name}:{width} x {height} 下每張靜態圖約 {time}",
-      "finalImageModel": "最終輸出圖像模型",
-      "useFast": "使用快速模型",
-      "useFastHint": "{name},每張靜態圖約 {time}"
+      "stillTime": "{name}:{width} x {height} 下每張靜態圖約 {time}"
     },
-    "defaultsSummary": "{aspect} · {resolution} · {fps} fps · {imageModel} · {videoModel} · 語音 {voice}",
     "editor": {
       "discard": "捨棄變更",
       "discardBody": "此鏡頭有未儲存的修改。現在關閉會捨棄這些修改。",
@@ -3064,7 +3060,6 @@
   "exportTab": {
     "bundleBody": "一個 .chaosfilm 檔案,包含鏡頭、版本、角色圖片與聲音,可用於備份專案或在另一台電腦上開啟。",
     "bundleTitle": "專案封裝檔",
-    "openStoryboard": "在草稿中開啟",
     "line": {
       "cloned": "使用了複製的聲音，因此一律寫入 AI 標記。",
       "noCaptions": "沒有字幕。",
@@ -3079,7 +3074,6 @@
       "loudnessOff": "聲音保持混音原樣（無響度目標）。",
       "upscale": "最後放大到 {size}：像素更多，細節不會增加。"
     },
-    "openMixer": "開啟聲音",
     "extrasTitle": "字幕與其他",
     "extrasAiOn": "含 AI 標籤",
     "extrasAiOff": "無 AI 標籤",
@@ -3091,7 +3085,6 @@
   "overview": {
     "cast": "{n, plural, =0 {沒有角色} other {角色 # 個}}",
     "noSound": "還沒有聲音",
-    "defaultsTitle": "影片設定",
     "sheet": "鏡頭",
     "sound": "{n, plural, one {# 個音效片段} other {# 個音效片段}}",
     "staleBadge": "已過時",
@@ -3516,19 +3509,11 @@
     "line": {
       "upscaleSharp": "最後會用 AI 放大器放大到 {size}。"
     },
-    "stops": "會阻止匯出",
-    "worthFixing": "值得修正",
-    "forInfo": "僅供參考",
     "stopsNone": "沒有會阻止匯出的問題。",
     "stopsVideoTools": "尚未安裝影片工具：請在下方安裝，之後即可匯出。",
-    "worthFixingNone": "沒有需要修正的。",
     "fix": {
-      "plan": "開啟鏡頭",
-      "song": "開啟歌曲步驟",
-      "cast": "開啟角色",
       "shot": "開啟鏡頭 {n}"
-    },
-    "title": "可以匯出了嗎？"
+    }
   },
   "editor": {
     "clip": {
@@ -3749,22 +3734,14 @@
       }
     },
     "setup": {
-      "brief": "您的簡介",
       "noBrief": "沒有簡介時，負責人會從影片目前的狀態接著做：補上缺少的部分。",
-      "size": "影片尺寸",
-      "sizeNote": "「放得下」「偏緊」與「放不下」說明這台電腦能用影片的片段模型製作什麼。形狀、影格率與模型在影片設定中。",
       "before": "開始之前",
       "checking": "正在檢查模型…",
       "fixFirst": "上面標記的項目修正前，無法開始。",
       "again": "模型檢查期間，無法開始。",
       "start": "再次啟動負責人",
       "byHand": "啟動負責人",
-      "checkingFirst": "改為手動製作",
-      "tell": "告訴負責人這部影片是什麼",
-      "briefPlaceholder": "會發生什麼、有誰出場、看起來與聽起來如何、多長。",
-      "saveBrief": "儲存簡介",
-      "cancelBrief": "取消",
-      "editBrief": "編輯簡介"
+      "checkingFirst": "改為手動製作"
     },
     "status": {
       "setup": "正在等您檢查設定。",
@@ -4142,6 +4119,120 @@
         "count": "{n, plural, =0 {還沒有人聲台詞。} other {影片中有 # 句人聲台詞。}}",
         "title": "人聲"
       }
+    },
+    "overview": {
+      "models": {
+        "notInstalled": "{name}（未安裝）",
+        "noMusic": "不要音樂",
+        "clipSoundOnly": "僅片段自帶聲音",
+        "music": "音樂",
+        "effects": "音效",
+        "writer": "寫作模型",
+        "writerAny": "已載入的聊天模型",
+        "automaticNamed": "自動（{name}）",
+        "automaticNone": "自動（尚未安裝）",
+        "title": "模型",
+        "subtitle": "影片用到的每個模型都在這裡。",
+        "writerLoaded": "已載入的聊天模型（{name}）",
+        "writerNone": "已載入的聊天模型（未載入）",
+        "writerNote": "在你需要時寫作：簡介、風格、角色、鏡頭、音樂。",
+        "loading": "正在載入…",
+        "load": "載入 {model}",
+        "openChat": "開啟聊天模型",
+        "pictures": "畫面",
+        "clips": "片段",
+        "noMusicNote": "這部影片沒有音樂。",
+        "musicNote": "用幾句話產生配樂，在時間軸步驟裡製作，長度與影片相同，結尾淡出。",
+        "openMusic": "開啟音樂模型",
+        "clipSoundOnlyNote": "只用片段自帶的聲音。",
+        "effectsNote": "你描述的音效，放在時間軸上。"
+      },
+      "time": {
+        "picturesWhat": "{n, plural, other {# 張畫面}}，每個鏡頭一張",
+        "draftWhat": "{length} 草稿片段，{width} × {height}",
+        "draftWhatPlain": "{length} 草稿片段",
+        "fullWhat": "{length} 完整尺寸片段，{width} × {height}",
+        "noMusic": "依你的選擇，不加音樂",
+        "musicWhat": "{length} 音樂，結尾淡出",
+        "pictures": "畫面",
+        "draftClips": "草稿片段",
+        "fullClips": "完整尺寸片段",
+        "music": "音樂",
+        "noShots": "鏡頭寫好後",
+        "noModel": "未知：沒有安裝模型",
+        "unknown": "暫時未知",
+        "measured": "實測",
+        "estimated": "估算",
+        "title": "需要多久",
+        "all": "全部",
+        "withDrafts": "使用草稿片段",
+        "allFull": "完整尺寸",
+        "withFull": "改用完整尺寸片段",
+        "note": "實測：來自本專案在這台電腦上已產生的鏡次。估算：推算得出，尚未在這裡計時。",
+        "musicNote": "音樂的時間來自模型本身的數據。"
+      },
+      "glance": {
+        "title": "影片目前的樣子",
+        "empty": "鏡頭寫好後會顯示在這裡。"
+      },
+      "film": {
+        "title": "你的影片",
+        "later": "這裡的一切以後都能改。",
+        "name": "名稱",
+        "brief": "簡介",
+        "briefPlaceholder": "影片講什麼、想要什麼感覺、有誰出場、怎樣結尾。",
+        "writing": "正在寫… {seconds} 秒",
+        "tidy": "幫我整理一下",
+        "tidyNote": "只有你選「用這個」時，寫作模型才會改簡介。",
+        "suggests": "寫作模型的建議",
+        "fromChat": "來自你的 Studio 聊天",
+        "useThis": "用這個",
+        "keepMine": "保留我的",
+        "length": "長度",
+        "other": "其他",
+        "otherLabel": "長度（秒，5 到 600）",
+        "seconds": "秒",
+        "otherRange": "影片長度為 5 到 600 秒。",
+        "size": "尺寸",
+        "sizeNote": "這台電腦用片段模型能做的尺寸。{width} × {height}。"
+      }
+    },
+    "export": {
+      "line": {
+        "clipsOk": "{n, plural, other {全部 # 個鏡頭都有片段。}}",
+        "fullSize": "所有片段都是完整尺寸，{width} × {height}。",
+        "drafts": "{n, plural, other {# 個鏡頭是草稿}}（{width} × {height}）。可以按完整尺寸重做，也可以按原樣匯出。",
+        "fullTimeMeasured": "完整尺寸約需 {time}（實測）。",
+        "fullTimeEstimated": "完整尺寸約需 {time}（估算）。",
+        "lengthOk": "影片長度 {length}，與要求一致。",
+        "lengthOff": "影片長度 {length}；要求的是 {target}。",
+        "stylePicked": "每張畫面都使用了選定的風格圖。",
+        "styleSkipped": "依你的選擇，不用風格圖。",
+        "styleMissing": "還沒有選風格圖，鏡頭看起來可能不像同一部影片。",
+        "unnamed": "未命名角色",
+        "castOk": "{name}：已選定圖片，每個鏡頭裡的樣子都保持一致。",
+        "castMissing": "{name}：還沒有選定圖片，不同鏡頭裡的樣子可能會變。",
+        "endTitle": "結尾顯示標題：{text}。",
+        "noEndTitle": "結尾沒有標題。",
+        "clipSoundOn": "片段保留自帶的聲音。",
+        "clipSoundOff": "片段自帶的聲音已關閉。",
+        "musicIn": "音樂已加入。",
+        "songIn": "歌曲已加入。",
+        "noMusic": "依你的選擇，不加音樂。",
+        "noMusicYet": "還沒有音樂。"
+      },
+      "level": {
+        "stop": "會阻止匯出：",
+        "warn": "值得修正：",
+        "ok": "沒問題：",
+        "info": "供參考："
+      },
+      "goTo": "前往{step}",
+      "check": {
+        "title": "檢查",
+        "stops": "請先修正會阻止匯出的項目。"
+      },
+      "makeFull": "按完整尺寸重做 {n} 個"
     }
   }
 }

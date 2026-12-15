@@ -17,7 +17,7 @@ import type {
 import { MAX_PICTURES } from "./pickerLogic";
 
 /** Film lengths offered next to the brief, in seconds. */
-export const LENGTH_CHOICES = [15, 30, 60, 90, 120] as const;
+export const LENGTH_CHOICES = [15, 30, 45, 60, 90, 120, 180, 300] as const;
 /** Shot counts offered for a film with no length (`shotCountChoices` adds more for a long one). */
 export const SHOT_COUNT_CHOICES = [4, 5, 6, 7, 8] as const;
 /**

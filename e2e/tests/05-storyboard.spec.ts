@@ -282,13 +282,10 @@ test("project defaults on Overview: pick 1080p and 50 fps", async ({ page, reque
   const project = await seedProject(request, { name: "Format Film", shots: 1 });
   await openProject(page, project.name, "Overview");
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 720p · 24 fps");
-  // Collapsed once the project has shots; the summary still says what is set.
-  const overview = page.locator("#project-panel-overview");
-  await overview.getByText("Film setup", { exact: true }).click();
-  // The size is chosen in one place, Film size; Film setup has the shape, the frame rate, the models and the voice.
-  await expect(overview.locator("#disclosure-story-settings").getByRole("radio", { name: /1080p/ })).toHaveCount(0);
+  // Your film (studio flow, WP1): the size with its fit, the shape and the frame rate are always in view.
+  const overview = page.getByRole("region", { name: "Your film" });
   await expect(overview.getByRole("radio", { name: /^(720p|1080p|4K)/ })).toHaveCount(3);
-  await overview.getByRole("radiogroup", { name: "Film size" }).getByRole("radio", { name: /^1080p/ }).click();
+  await overview.getByRole("radiogroup", { name: "Size" }).getByRole("radio", { name: /^1080p/ }).click();
   await overview.getByRole("radio", { name: "50 fps" }).click();
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 1080p · 50 fps");
   // The voice is a picker over the real voice list, not a blank text box.
@@ -590,9 +587,9 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   await upscale.getByRole("radio", { name: "Same size" }).click();
   await expect(panel.getByText(/Upscaled from/)).toHaveCount(0);
   await expect(panel.getByText("Estimate: unknown until the first run")).toBeVisible();
-  // "Before you export" became the "Ready to export?" check in three groups (4c96498b, 25 November).
-  const ready = page.getByRole("region", { name: "Ready to export?" });
-  await expect(ready.getByRole("heading", { name: "Ready to export?" })).toBeVisible();
+  // "Ready to export?" became Export's one check list, "Check" (studio flow, WP7).
+  const ready = page.getByRole("region", { name: "Check" });
+  await expect(ready.getByRole("heading", { name: "Check" })).toBeVisible();
   await expect(ready.getByText("A cloned voice is used, so the AI tag is always written.")).toBeVisible();
   await expect(panel.getByRole("button", { name: "Export MP4" })).toBeVisible();
   await expect(panel.getByRole("button", { name: /Export for an editor/ })).toBeVisible();

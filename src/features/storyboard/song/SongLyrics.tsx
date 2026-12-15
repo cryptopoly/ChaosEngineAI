@@ -136,8 +136,8 @@ export function SongLyrics({ story, song, projectId, filmSeconds, onCutPlan, cut
         <div className="song-lyrics__done" role="status">
           <p>
             {result.used === "speech"
-              ? t("board.song.timedSpeech", { defaultValue: "Timed by ear. The lines are captions on the song's clip on the Sound tab; Undo takes them off." })
-              : t("board.song.timedSections", { defaultValue: "Timed from the sections. The lines are captions on the song's clip on the Sound tab; Undo takes them off." })}
+              ? t("board.song.timedSpeech", { defaultValue: "Timed by ear. The lines are captions on the song's clip on the Timeline; Undo takes them off." })
+              : t("board.song.timedSections", { defaultValue: "Timed from the sections. The lines are captions on the song's clip on the Timeline; Undo takes them off." })}
           </p>
           {result.notes.map((note) => (
             <p key={note} className="muted-text">{note}</p>

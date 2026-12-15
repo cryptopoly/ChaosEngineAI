@@ -336,7 +336,7 @@ export function ShotInspector({ shot, index, span, disabled, op, onOpenBoard, on
         onCommit={(nativeSoundDb) => void op("edit_shot", { shotId: shot.id, nativeSoundDb })}
       />
       <button type="button" className="secondary-button" onClick={onOpenBoard}>
-        {t("mixer.openInStoryboard", { defaultValue: "Open in Drafts" })}
+        {t("mixer.openInStoryboard", { defaultValue: "Open the shot" })}
       </button>
     </section>
   );

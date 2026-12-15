@@ -104,7 +104,7 @@ describe("step bar for a film without a song", () => {
     expect(html).not.toContain(">Lip sync<");
     expect(currentName(html)).toBe("Shots");
     expect(panel(html)).toContain("Write the shots.");
-    expect(panel(html)).toMatch(/class="primary-button stage-rail__button">Plan the shots</);
+    expect(panel(html)).toMatch(/class="primary-button stage-rail__button">Suggest shots</);
     expect(panel(html).match(/<button/g)).toHaveLength(1);
   });
 });

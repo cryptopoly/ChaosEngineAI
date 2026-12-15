@@ -273,7 +273,7 @@ export function ShotEditorDrawer({
           <legend className="eyebrow">{t("board.editor.references", { defaultValue: "References" })}</legend>
           {references.length === 0 ? (
             <p className="muted-text">
-              {t("board.editor.noCast", { defaultValue: "No cast in this project. That is fine: a shot can stand alone. Add characters or places on the Cast tab to keep a look." })}
+              {t("board.editor.noCast", { defaultValue: "No cast in this project. That is fine: a shot can stand alone. Add characters or places on the Cast step to keep a look." })}
             </p>
           ) : (
             <>

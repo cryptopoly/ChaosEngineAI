@@ -561,9 +561,9 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
 
         {empty ? (
           <div className="empty-state">
-            <p className="muted-text">{flow?.emptyText ?? t("mixer.emptyShots", { defaultValue: "Nothing to mix yet. Make shots on the Drafts tab first." })}</p>
+            <p className="muted-text">{flow?.emptyText ?? t("mixer.emptyShots", { defaultValue: "Nothing to mix yet. Make clips on the Clips step first." })}</p>
             <button type="button" className="primary-button" onClick={() => onOpenShot(null)}>
-              {flow?.emptyButtonLabel ?? t("mixer.openStoryboard", { defaultValue: "Open Drafts" })}
+              {flow?.emptyButtonLabel ?? t("mixer.openStoryboard", { defaultValue: "Open Clips" })}
             </button>
           </div>
         ) : (
@@ -759,7 +759,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
             />
             <div className="mixer__links">
               <button type="button" className="mixer__link" onClick={() => onOpenShot(selectedShot?.id ?? null)}>
-                {flow?.openShotsLabel ?? t("mixer.openInStoryboard", { defaultValue: "Open in Drafts" })}
+                {flow?.openShotsLabel ?? t("mixer.openInStoryboard", { defaultValue: "Open the shot" })}
               </button>
               <span className="muted-text">{t("mixer.transitionsNote", { defaultValue: "Transitions shorten the film by their length; the ruler shows the real total." })}</span>
             </div>

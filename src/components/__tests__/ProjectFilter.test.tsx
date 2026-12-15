@@ -97,12 +97,12 @@ describe("ProjectFilter and ProjectChip", () => {
     expect(withLink).toContain("Harbour");
     expect(withLink).toContain("3 stills");
     expect(withLink).toContain("1 clip");
-    expect(withLink).toContain("Open in Storyboard");
+    expect(withLink).toContain("Open the project");
     const without = renderToStaticMarkup(<ProjectHeader name="Harbour" counts={{ stills: 0, tracks: 2, transcripts: 1 }} />);
     expect(without).toContain("2 tracks");
     expect(without).toContain("1 transcript");
     expect(without).not.toContain("still");
-    expect(without).not.toContain("Open in Storyboard");
+    expect(without).not.toContain("Open the project");
   });
 
   it("shows the From project chip only when named", () => {

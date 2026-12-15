@@ -1907,7 +1907,7 @@
       "trimOut": "出点（秒）",
       "trimOutEnd": "版本结尾",
       "useClip": "用作视频片段",
-      "noCast": "此项目中没有角色。没关系：镜头可以独立存在。在“角色表”标签中添加人物或场景，即可保持统一风格。",
+      "noCast": "此项目没有角色。这没关系：镜头可以独立存在。在“角色”步骤中添加角色或地点，以保持一致的外观。",
       "vocal": "用于口型同步的人声",
       "vocalFile": "人声文件（WAV 或 FLAC）",
       "vocalChange": "更换人声",
@@ -2087,7 +2087,7 @@
     },
     "captions": {
       "toggle": "显示字幕（C）",
-      "none": "还没有字幕。请在声音标签页的语音轨道生成。",
+      "none": "还没有字幕。可在时间线的人声轨道中生成。",
       "short": "CC"
     },
     "compare": {
@@ -2239,7 +2239,7 @@
         "title": "{n, plural, other {# 个镜头}} · {total} s",
         "use": "使用这 {n} 个镜头",
         "capMemory": "镜头最长 {cap} 秒：更长的片段在影片尺寸下放不进这台电脑的内存。",
-        "cannotFill": "这里一次提案最多 {max} 个、每个最长 {cap} 秒的镜头。请在“草稿”标签中添加更多镜头。",
+        "cannotFill": "这里一次提案最多包含 {max} 个镜头，每个最长 {cap} 秒。请在“镜头”步骤中添加更多镜头。",
         "fill": "补足到 {target} 秒",
         "fillTitle": "先把镜头加长到该影片尺寸允许的上限，再请模型补充镜头。"
       },
@@ -2268,9 +2268,9 @@
       "seconds": "{n} s",
       "send": "发送",
       "shots": {
-        "empty": "还没有镜头。请写一份简介并提议镜头，或在草稿标签页逐个添加。",
+        "empty": "还没有镜头。写一段简介并建议镜头，或在“镜头”步骤中逐个添加。",
         "title": "镜头",
-        "toBoard": "在草稿中制作",
+        "toBoard": "在“画面”中制作",
         "variationsAll": "为每个镜头制作变体…"
       },
       "tab": "规划",
@@ -2282,7 +2282,7 @@
         "shotsRange": "{low} 到 {high} 个镜头",
         "title": "依据时长的经验法则：每个镜头 4 到 5 s。模型的选择可能不同。",
         "useLength": "使用 {length}",
-        "overCap": "“提议”最多写 {max} 个镜头；其余请在草稿标签页添加。"
+        "overCap": "编剧最多写 {max} 个镜头；其余请在“镜头”步骤中添加。"
       },
       "direct": {
         "shotTitled": "镜头 {n}（{title}）"
@@ -2342,16 +2342,16 @@
       "canvasRole": "画板",
       "clear": "清除",
       "dropHere": "松开即可将图片添加到这里",
-      "empty": "还没有图片。将图片拖到这里，或在其他标签中添加镜头和角色。",
+      "empty": "还没有图片。把图片拖到这里，或在各个步骤中添加镜头和角色。",
       "fit": "适应",
       "fitTitle": "显示所有卡片",
       "keysHint": "可将卡片拖到任意位置。快捷键：方向键移到下一张卡片；空格选择；方向键移动已选卡片（按 Shift 移动更大距离，按 Alt 则改为切换到下一张卡片）；Escape 清除选择。",
       "kindCharacter": "角色",
       "kindPlace": "场景",
       "kindStyle": "风格",
-      "lockedShot": "此镜头已锁定。请在草稿标签页解锁后再修改。",
+      "lockedShot": "此镜头已锁定。请在“镜头”步骤中解锁后再修改。",
       "noPrompt": "还没有图片提示词。",
-      "noSong": "在镜头标签页附加一首歌，即可在底部看到它的段落。",
+      "noSong": "在“镜头”步骤中添加一首歌曲，即可在底部看到它的段落。",
       "openCast": "在角色表中编辑",
       "orderAll": "为所有镜头排序",
       "orderThese": "为这 {n} 个排序",
@@ -2416,8 +2416,8 @@
       "sectionName": "段落 {label}，从 {from} 到 {to}",
       "summary": "{title}：{time}{bpm, select, none {} other {，{bpm} BPM}}，{n, plural, other {# 个段落}}",
       "timeLyrics": "为歌词计时",
-      "timedSections": "按段落计时。这些歌词是声音标签页中歌曲片段的字幕；撤销可移除它们。",
-      "timedSpeech": "按听感计时。这些歌词是声音标签页中歌曲片段的字幕；撤销可移除它们。",
+      "timedSections": "按段落定时。这些歌词是时间线上歌曲片段的字幕；撤销即可移除。",
+      "timedSpeech": "按听写定时。这些歌词是时间线上歌曲片段的字幕；撤销即可移除。",
       "timing": "计时",
       "timingAuto": "自动",
       "timingSections": "根据段落",
@@ -2722,7 +2722,7 @@
       "upscaleSame": "影片已达到此尺寸或更大，因此不进行放大。",
       "more": "更多",
       "whyBusy": "正在渲染。导出将在渲染结束或你取消后开始。",
-      "whyEmpty": "暂时没有可导出的内容：没有镜头有片段。请在草稿标签页制作片段。",
+      "whyEmpty": "还没有可导出的内容：没有镜头有片段。请在“片段”步骤中制作片段。",
       "methodSharp": "更锐利（AI，需要放大附加组件）",
       "methodStandard": "标准拉伸",
       "method": "放大方式",
@@ -2793,9 +2793,9 @@
       "zoomOut": "缩小",
       "loadingCut": "正在加载版本以播放影片…"
     },
-    "emptyShots": "暂时没有可混音的内容。请先在草稿标签页制作镜头。",
-    "openInStoryboard": "在草稿中打开",
-    "openStoryboard": "打开草稿",
+    "emptyShots": "还没有可混音的内容。请先在“片段”步骤中制作片段。",
+    "openInStoryboard": "打开镜头",
+    "openStoryboard": "打开片段",
     "source": {
       "label": "播放的内容",
       "cut": "粗剪",
@@ -3009,7 +3009,7 @@
     "none": "无项目",
     "search": "搜索项目",
     "noMatch": "没有匹配的项目。",
-    "open": "在分镜中打开",
+    "open": "打开项目",
     "stills": "{count, plural, other {# 张静态图}}",
     "clips": "{count, plural, other {# 个视频片段}}",
     "tracks": "{count, plural, other {# 首曲目}}",
@@ -3290,7 +3290,7 @@
     "video": "一段视频",
     "step": "第 {step} 步，共 {total} 步",
     "elapsed": "已用时 {minutes} 分 {seconds} 秒",
-    "hint": "由其他页面启动，例如分镜板的批量任务。请等待其完成后再启动另一项任务。"
+    "hint": "由另一个界面启动，例如某部影片的批量任务。请等它完成后再开始新的任务。"
   },
   "videoUpscale": {
     "statusFailed": "无法读取放大器状态：{error}",
@@ -3447,8 +3447,8 @@
       "attachSong": "添加歌曲",
       "openCast": "打开角色",
       "cutPlan": "把歌曲剪成镜头",
-      "planShots": "规划镜头",
-      "openStoryboard": "打开草稿",
+      "planShots": "建议镜头",
+      "openStoryboard": "打开画面",
       "watchBatch": "查看进度",
       "resumeBatch": "继续",
       "retryFailed": "重新制作它们",
@@ -3461,8 +3461,8 @@
       "assignVocals": "为每个镜头分配人声",
       "makeLipsync": "制作口型同步片段",
       "openCoverage": "查看哪些镜头在唱",
-      "openMixer": "打开声音",
-      "openCheck": "导出前检查",
+      "openMixer": "打开时间线",
+      "openCheck": "打开导出",
       "export": "打开导出",
       "noShots": "暂时没有要制作的镜头。",
       "makeScore": "生成配乐"
@@ -3540,7 +3540,7 @@
       "loop": "重复以填满影片",
       "remove": "移除 {name}"
     },
-    "moreSound": "更多声音控制在声音标签页",
+    "moreSound": "更多声音控制在时间线中",
     "finish": {
       "wide": "宽屏 16:9",
       "tall": "竖屏 9:16（手机）",
@@ -3604,7 +3604,7 @@
     "byHand": "或手动开始：",
     "blank": "空白或模板",
     "musicVideo": "音乐视频",
-    "betaNote": "beta：项目负责人是新功能。它可能卡住；你的影片始终会保存，每个标签页也都能手动使用。",
+    "betaNote": "测试版：项目负责人功能是新功能，可能会卡住；你的影片始终会保存，每个步骤都可以手动完成。",
     "read": {
       "noLength": "未说明时长",
       "minutes": "约 {n} 分钟",

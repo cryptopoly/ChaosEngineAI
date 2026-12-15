@@ -1907,7 +1907,7 @@
       "trimOut": "Recorte del final (s)",
       "trimOutEnd": "Final de la toma",
       "useClip": "Usar como clip",
-      "noCast": "No hay reparto en este proyecto. No pasa nada: un plano puede ir solo. Añade personajes o lugares en la pestaña Reparto para mantener un mismo aspecto.",
+      "noCast": "No hay reparto en este proyecto. No pasa nada: un plano puede sostenerse solo. Añade personajes o lugares en el paso Reparto para mantener un aspecto.",
       "vocal": "Voz para sincronía labial",
       "vocalFile": "Archivo de voz (WAV o FLAC)",
       "vocalChange": "Cambiar voz",
@@ -2087,7 +2087,7 @@
     },
     "captions": {
       "toggle": "Mostrar subtítulos (C)",
-      "none": "Aún no hay subtítulos. Créalos desde la pista de voz en la pestaña Sonido.",
+      "none": "Aún no hay subtítulos. Créalos desde la pista de voz de la línea de tiempo.",
       "short": "CC"
     },
     "compare": {
@@ -2239,7 +2239,7 @@
         "title": "{n, plural, one {# plano} other {# planos}} · {total} s",
         "use": "Usar estos {n} planos",
         "capMemory": "Los planos duran hasta {cap} s: un clip más largo no cabe en la memoria de este ordenador al tamaño de la película.",
-        "cannotFill": "{max} planos de hasta {cap} s es lo máximo que admite una propuesta aquí. Añade más planos en la pestaña Borradores.",
+        "cannotFill": "{max} planos de hasta {cap} s es lo máximo que admite una propuesta aquí. Añade más planos en el paso Planos.",
         "fill": "Completar hasta {target} s",
         "fillTitle": "Alarga los planos hasta lo máximo que permite el tamaño de la película y luego pide más planos al modelo."
       },
@@ -2268,9 +2268,9 @@
       "seconds": "{n} s",
       "send": "Enviar",
       "shots": {
-        "empty": "Aún no hay planos. Escribe un guion y propón planos, o añádelos uno a uno en la pestaña Borradores.",
+        "empty": "Aún no hay planos. Escribe un resumen y sugiere planos, o añádelos uno a uno en el paso Planos.",
         "title": "Planos",
-        "toBoard": "Hacerlos en Borradores",
+        "toBoard": "Crearlos en Imágenes",
         "variationsAll": "Variaciones para cada plano…"
       },
       "tab": "Plan",
@@ -2282,7 +2282,7 @@
         "shotsRange": "de {low} a {high} planos",
         "title": "Una regla práctica según la duración: planos de 4 a 5 s. El modelo puede elegir de otra forma.",
         "useLength": "Usar {length}",
-        "overCap": "Proponer escribe como máximo {max} planos; añade el resto en la pestaña Borradores."
+        "overCap": "El guionista escribe como máximo {max} planos; añade el resto en el paso Planos."
       },
       "direct": {
         "shotTitled": "Plano {n} ({title})"
@@ -2342,16 +2342,16 @@
       "canvasRole": "tablero",
       "clear": "Borrar",
       "dropHere": "Suelta aquí para añadir las imágenes",
-      "empty": "Aún no hay imágenes. Suéltalas aquí, o añade planos y reparto en las otras pestañas.",
+      "empty": "Aún no hay imágenes. Suelta imágenes aquí o añade planos y reparto en los pasos.",
       "fit": "Ajustar",
       "fitTitle": "Mostrar todas las tarjetas",
       "keysHint": "Arrastra las tarjetas a cualquier sitio. Teclas: las flechas van a la siguiente tarjeta; Espacio selecciona; las flechas mueven las tarjetas seleccionadas (Mayús para un paso mayor, Alt va a la siguiente tarjeta en su lugar); Escape borra la selección.",
       "kindCharacter": "Personaje",
       "kindPlace": "Lugar",
       "kindStyle": "Estilo",
-      "lockedShot": "Este plano está bloqueado. Desbloquéalo en la pestaña Borradores para retocarlo.",
+      "lockedShot": "Este plano está bloqueado. Desbloquéalo en el paso Planos para rehacerlo.",
       "noPrompt": "Aún no hay prompt de imagen.",
-      "noSong": "Adjunta una canción en la pestaña Planos para ver sus secciones abajo.",
+      "noSong": "Adjunta una canción en el paso Planos para ver sus secciones abajo.",
       "openCast": "Editar en Reparto",
       "orderAll": "Ordenar todos los planos",
       "orderThese": "Ordenar estos {n}",
@@ -2416,8 +2416,8 @@
       "sectionName": "Sección {label}, de {from} a {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# sección} other {# secciones}}",
       "timeLyrics": "Sincronizar la letra",
-      "timedSections": "Sincronizado con las secciones. Las líneas son subtítulos del clip de la canción en la pestaña Sonido; Deshacer los quita.",
-      "timedSpeech": "Sincronizado de oído. Las líneas son subtítulos del clip de la canción en la pestaña Sonido; Deshacer los quita.",
+      "timedSections": "Sincronizado por secciones. Las líneas son subtítulos en el clip de la canción en la línea de tiempo; Deshacer las quita.",
+      "timedSpeech": "Sincronizado de oído. Las líneas son subtítulos en el clip de la canción en la línea de tiempo; Deshacer las quita.",
       "timing": "Sincronización",
       "timingAuto": "Automática",
       "timingSections": "Según las secciones",
@@ -2722,7 +2722,7 @@
       "upscaleSame": "La película ya tiene este tamaño o uno mayor, así que no se amplía nada.",
       "more": "Más",
       "whyBusy": "Hay una generación en marcha. La exportación empieza cuando termine o cancelas.",
-      "whyEmpty": "Aún no hay nada que exportar: ningún plano tiene clip. Crea clips en la pestaña Borradores.",
+      "whyEmpty": "Aún no hay nada que exportar: ningún plano tiene clip. Crea clips en el paso Clips.",
       "methodSharp": "Más nítido (IA, requiere el complemento Escalar)",
       "methodStandard": "Estiramiento estándar",
       "method": "Cómo escalar",
@@ -2793,9 +2793,9 @@
       "zoomOut": "Alejar",
       "loadingCut": "Cargando las tomas para reproducir la película…"
     },
-    "emptyShots": "Aún no hay nada que mezclar. Crea primero planos en la pestaña Borradores.",
-    "openInStoryboard": "Abrir en Borradores",
-    "openStoryboard": "Abrir Borradores",
+    "emptyShots": "Aún no hay nada que mezclar. Crea primero clips en el paso Clips.",
+    "openInStoryboard": "Abrir el plano",
+    "openStoryboard": "Abrir Clips",
     "source": {
       "label": "Qué reproduce Reproducir",
       "cut": "Montaje preliminar",
@@ -3009,7 +3009,7 @@
     "none": "Sin proyecto",
     "search": "Buscar proyectos",
     "noMatch": "Ningún proyecto coincide.",
-    "open": "Abrir en el storyboard",
+    "open": "Abrir el proyecto",
     "stills": "{count, plural, one {# imagen fija} other {# imágenes fijas}}",
     "clips": "{count, plural, one {# clip} other {# clips}}",
     "tracks": "{count, plural, one {# pista} other {# pistas}}",
@@ -3290,7 +3290,7 @@
     "video": "Un video",
     "step": "paso {step} de {total}",
     "elapsed": "{minutes} min {seconds} s transcurridos",
-    "hint": "Iniciado desde otra pantalla, como un lote del Tablero. Espera a que termine antes de iniciar otro."
+    "hint": "Iniciado desde otra pantalla, como el lote de una película. Espera a que termine antes de iniciar otro."
   },
   "videoUpscale": {
     "statusFailed": "No se pudo leer el estado del escalador: {error}",
@@ -3447,8 +3447,8 @@
       "attachSong": "Añadir la canción",
       "openCast": "Abrir Reparto",
       "cutPlan": "Cortar la canción en planos",
-      "planShots": "Planificar los planos",
-      "openStoryboard": "Abrir Borradores",
+      "planShots": "Sugerir planos",
+      "openStoryboard": "Abrir Imágenes",
       "watchBatch": "Ver el progreso",
       "resumeBatch": "Reanudar",
       "retryFailed": "Volver a intentarlos",
@@ -3461,8 +3461,8 @@
       "assignVocals": "Dar a cada plano su voz",
       "makeLipsync": "Crear los clips con sincronía labial",
       "openCoverage": "Ver qué planos cantan",
-      "openMixer": "Abrir Sonido",
-      "openCheck": "Revisar antes de exportar",
+      "openMixer": "Abrir Línea de tiempo",
+      "openCheck": "Abrir Exportar",
       "export": "Abrir Exportar",
       "noShots": "Aún no hay planos que hacer.",
       "makeScore": "Crear la banda sonora"
@@ -3540,7 +3540,7 @@
       "loop": "Repetir para llenar la película",
       "remove": "Quitar {name}"
     },
-    "moreSound": "Más controles de sonido en la pestaña Sonido",
+    "moreSound": "Más controles de sonido en la línea de tiempo",
     "finish": {
       "wide": "Ancho 16:9",
       "tall": "Alto 9:16 (móvil)",
@@ -3604,7 +3604,7 @@
     "byHand": "O empieza a mano:",
     "blank": "En blanco o plantilla",
     "musicVideo": "Videoclip musical",
-    "betaNote": "Beta: el líder del proyecto es nuevo. Puede atascarse; tu película siempre se guarda y todas las pestañas funcionan a mano.",
+    "betaNote": "Beta: el director del proyecto es nuevo. Puede atascarse; tu película siempre se guarda y cada paso funciona a mano.",
     "read": {
       "noLength": "sin duración indicada",
       "minutes": "unos {n} min",

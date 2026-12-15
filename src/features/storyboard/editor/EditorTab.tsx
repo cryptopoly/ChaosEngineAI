@@ -253,7 +253,7 @@ export function EditorTab({ story, project, timeline, render, dataDirectory, onT
         <h3 className="eyebrow">{t("editor.music.title", { defaultValue: "Music" })}</h3>
         <MusicPanel project={project} disabled={busy} op={story.op} />
         <button type="button" className="secondary-button small-button editor__more" onClick={() => onTab("timeline")}>
-          {t("editor.moreSound", { defaultValue: "More sound controls on the Sound tab" })}
+          {t("editor.moreSound", { defaultValue: "More sound controls on the Timeline" })}
         </button>
       </div>
       <FinishPanel story={story} project={project} timeline={timeline} render={render} dataDirectory={dataDirectory} />

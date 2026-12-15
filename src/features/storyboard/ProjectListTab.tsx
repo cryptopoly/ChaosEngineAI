@@ -238,7 +238,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     <div className="content-grid storyboard-page">
       <p className="muted-text span-2 studio-beta-note">
         {t("startFilm.betaNote", {
-          defaultValue: "Beta: the project lead is new. It can get stuck; your film is always saved and every tab works by hand.",
+          defaultValue: "Beta: the project lead is new. It can get stuck; your film is always saved and every step works by hand.",
         })}
       </p>
       <StartFilmCard

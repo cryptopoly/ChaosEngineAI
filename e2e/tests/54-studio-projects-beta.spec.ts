@@ -66,7 +66,7 @@ test.describe("1400 x 920", () => {
       await expect(mark).toHaveCSS("text-transform", "none");
     }
     await expect(page.locator(".workspace-header p")).toHaveText("Films made with the project lead, or by hand");
-    await expect(page.getByText("Beta: the project lead is new. It can get stuck; your film is always saved and every tab works by hand.")).toBeVisible();
+    await expect(page.getByText("Beta: the project lead is new. It can get stuck; your film is always saved and every step works by hand.")).toBeVisible();
   });
 
   test("the start card: focus in the brief, Start waits for a few words, and the by-hand ways in follow", async ({ page }) => {

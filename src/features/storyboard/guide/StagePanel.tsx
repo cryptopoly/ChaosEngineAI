@@ -53,8 +53,8 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
     "attach-song": t("guide.action.attachSong", { defaultValue: "Add the song" }),
     "open-cast": t("guide.action.openCast", { defaultValue: "Open Cast" }),
     "cut-plan": t("guide.action.cutPlan", { defaultValue: "Cut the song into shots" }),
-    "plan-shots": t("guide.action.planShots", { defaultValue: "Plan the shots" }),
-    "open-storyboard": t("guide.action.openStoryboard", { defaultValue: "Open Drafts" }),
+    "plan-shots": t("guide.action.planShots", { defaultValue: "Suggest shots" }),
+    "open-storyboard": t("guide.action.openStoryboard", { defaultValue: "Open Pictures" }),
     "open-style": t("flow.action.openStyle", { defaultValue: "Open Style" }),
     "open-shots": t("flow.action.openShots", { defaultValue: "Open Shots" }),
     "make-pictures": t("flow.action.makePictures", { defaultValue: "Make the pictures" }),
@@ -70,9 +70,9 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
     "assign-vocals": t("guide.action.assignVocals", { defaultValue: "Give each shot its vocal" }),
     "make-lipsync": t("guide.action.makeLipsync", { defaultValue: "Make the lip-sync clips" }),
     "open-coverage": t("guide.action.openCoverage", { defaultValue: "See which shots sing" }),
-    "open-mixer": t("guide.action.openMixer", { defaultValue: "Open Sound" }),
+    "open-mixer": t("guide.action.openMixer", { defaultValue: "Open Timeline" }),
     "make-score": t("guide.action.makeScore", { defaultValue: "Make the score" }),
-    "open-check": t("guide.action.openCheck", { defaultValue: "Check before export" }),
+    "open-check": t("guide.action.openCheck", { defaultValue: "Open Export" }),
     export: t("guide.action.export", { defaultValue: "Open Export" }),
   };
 

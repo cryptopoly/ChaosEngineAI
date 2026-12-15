@@ -84,7 +84,7 @@ export function BoardCanvas({ projectId, viewport, positions, view, selection, i
       </div>
       {cards.length === 0 ? (
         <p className="board-viewport__empty muted-text">
-          {t("board.freestyle.empty", { defaultValue: "No pictures yet. Drop pictures here, or add shots and cast in the other tabs." })}
+          {t("board.freestyle.empty", { defaultValue: "No pictures yet. Drop pictures here, or add shots and cast in the steps." })}
         </p>
       ) : null}
       {over ? <p className="board-viewport__drop" aria-hidden="true">{t("board.freestyle.dropHere", { defaultValue: "Drop to add the pictures here" })}</p> : null}

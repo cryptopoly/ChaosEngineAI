@@ -61,7 +61,7 @@ export function PlanProposal({ proposal, project, target, busy, onUse, onAgain, 
           ) : null}
           {canFill(total, target) && full ? (
             <p className="muted-text plan-proposal__cap">
-              {t("board.plan.proposal.cannotFill", { defaultValue: "{max} shots of up to {cap} s is the most one proposal holds here. Add more shots on the Drafts tab.", max: MAX_PROPOSE_SHOTS, cap })}
+              {t("board.plan.proposal.cannotFill", { defaultValue: "{max} shots of up to {cap} s is the most one proposal holds here. Add more shots on the Shots step.", max: MAX_PROPOSE_SHOTS, cap })}
             </p>
           ) : null}
         </div>

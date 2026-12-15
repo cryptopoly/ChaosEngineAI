@@ -1907,7 +1907,7 @@
       "trimOut": "Corte do fim (s)",
       "trimOutEnd": "Fim do take",
       "useClip": "Usar como clipe",
-      "noCast": "Nenhum elenco neste projeto. Tudo bem: um plano pode existir sozinho. Adicione personagens ou lugares na aba Elenco para manter um visual.",
+      "noCast": "Não há elenco neste projeto. Tudo bem: um plano pode existir sozinho. Adicione personagens ou lugares na etapa Elenco para manter um visual.",
       "vocal": "Vocal para sincronia labial",
       "vocalFile": "Arquivo de vocal (WAV ou FLAC)",
       "vocalChange": "Trocar vocal",
@@ -2087,7 +2087,7 @@
     },
     "captions": {
       "toggle": "Mostrar legendas (C)",
-      "none": "Ainda sem legendas. Crie-as a partir da faixa de voz na aba Som.",
+      "none": "Ainda não há legendas. Crie-as a partir da faixa de voz na linha do tempo.",
       "short": "CC"
     },
     "compare": {
@@ -2239,7 +2239,7 @@
         "title": "{n, plural, one {# plano} other {# planos}} · {total} s",
         "use": "Usar {n, plural, one {este plano} other {estes # planos}}",
         "capMemory": "Os planos têm até {cap} s: um clipe mais longo não cabe na memória deste computador no tamanho do filme.",
-        "cannotFill": "{max} planos de até {cap} s é o máximo de uma proposta aqui. Adicione mais planos na aba Rascunhos.",
+        "cannotFill": "{max} planos de até {cap} s é o máximo que uma proposta comporta aqui. Adicione mais planos na etapa Planos.",
         "fill": "Completar até {target} s",
         "fillTitle": "Alonga os planos até o máximo que o tamanho do filme permite e depois pede mais planos ao modelo."
       },
@@ -2268,9 +2268,9 @@
       "seconds": "{n} s",
       "send": "Enviar",
       "shots": {
-        "empty": "Ainda sem planos. Escreva um briefing e proponha planos, ou adicione-os um a um na aba Rascunhos.",
+        "empty": "Ainda não há planos. Escreva um briefing e sugira planos, ou adicione-os um a um na etapa Planos.",
         "title": "Planos",
-        "toBoard": "Criá-los em Rascunhos",
+        "toBoard": "Criá-los em Imagens",
         "variationsAll": "Variações para cada plano…"
       },
       "tab": "Plano",
@@ -2282,7 +2282,7 @@
         "shotsRange": "de {low} a {high} planos",
         "title": "Uma regra prática pela duração: planos de 4 a 5 s. O modelo pode escolher de outra forma.",
         "useLength": "Usar {length}",
-        "overCap": "Propor escreve no máximo {max} planos; adicione o resto na aba Rascunhos."
+        "overCap": "O roteirista escreve no máximo {max} planos; adicione o resto na etapa Planos."
       },
       "direct": {
         "shotTitled": "Plano {n} ({title})"
@@ -2342,16 +2342,16 @@
       "canvasRole": "quadro",
       "clear": "Limpar",
       "dropHere": "Solte para adicionar as imagens aqui",
-      "empty": "Nenhuma imagem ainda. Solte imagens aqui, ou adicione planos e elenco nas outras abas.",
+      "empty": "Ainda não há imagens. Solte imagens aqui ou adicione planos e elenco nas etapas.",
       "fit": "Ajustar",
       "fitTitle": "Mostrar todos os cartões",
       "keysHint": "Arraste os cartões para qualquer lugar. Teclas: as setas vão para o próximo cartão; Espaço seleciona; as setas movem os cartões selecionados (Shift para um passo maior; Alt vai para o próximo cartão); Esc limpa.",
       "kindCharacter": "Personagem",
       "kindPlace": "Lugar",
       "kindStyle": "Estilo",
-      "lockedShot": "Este plano está travado. Destrave-o na aba Rascunhos para refazê-lo.",
+      "lockedShot": "Este plano está bloqueado. Desbloqueie-o na etapa Planos para refazê-lo.",
       "noPrompt": "Nenhum prompt de imagem ainda.",
-      "noSong": "Anexe uma música na aba Planos para ver as seções dela na parte de baixo.",
+      "noSong": "Anexe uma música na etapa Planos para ver as seções na parte de baixo.",
       "openCast": "Editar em Elenco",
       "orderAll": "Ordenar todos os planos",
       "orderThese": "Ordenar estes {n}",
@@ -2416,8 +2416,8 @@
       "sectionName": "Seção {label}, de {from} a {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# seção} other {# seções}}",
       "timeLyrics": "Cronometrar a letra",
-      "timedSections": "Sincronizado pelas seções. As linhas são legendas no clipe da música na aba Som; Desfazer as remove.",
-      "timedSpeech": "Sincronizado de ouvido. As linhas são legendas no clipe da música na aba Som; Desfazer as remove.",
+      "timedSections": "Sincronizado pelas seções. As linhas são legendas no clipe da música na linha do tempo; Desfazer as remove.",
+      "timedSpeech": "Sincronizado de ouvido. As linhas são legendas no clipe da música na linha do tempo; Desfazer as remove.",
       "timing": "Cronometragem",
       "timingAuto": "Automática",
       "timingSections": "Pelas seções",
@@ -2722,7 +2722,7 @@
       "upscaleSame": "O filme já tem este tamanho ou maior, então nada é ampliado.",
       "more": "Mais",
       "whyBusy": "Uma renderização está em andamento. A exportação começa quando ela terminar ou você cancelá-la.",
-      "whyEmpty": "Nada para exportar ainda: nenhum plano tem clipe. Crie clipes na aba Rascunhos.",
+      "whyEmpty": "Ainda não há nada para exportar: nenhum plano tem clipe. Crie clipes na etapa Clipes.",
       "methodSharp": "Mais nítido (IA, exige o complemento Ampliar)",
       "methodStandard": "Ampliação padrão",
       "method": "Como ampliar",
@@ -2793,9 +2793,9 @@
       "zoomOut": "Reduzir",
       "loadingCut": "Carregando as versões para reproduzir o filme…"
     },
-    "emptyShots": "Nada para mixar ainda. Crie planos primeiro na aba Rascunhos.",
-    "openInStoryboard": "Abrir em Rascunhos",
-    "openStoryboard": "Abrir Rascunhos",
+    "emptyShots": "Ainda não há nada para mixar. Crie clipes primeiro na etapa Clipes.",
+    "openInStoryboard": "Abrir o plano",
+    "openStoryboard": "Abrir Clipes",
     "source": {
       "label": "O que Reproduzir toca",
       "cut": "Corte bruto",
@@ -3009,7 +3009,7 @@
     "none": "Sem projeto",
     "search": "Pesquisar projetos",
     "noMatch": "Nenhum projeto corresponde.",
-    "open": "Abrir no storyboard",
+    "open": "Abrir o projeto",
     "stills": "{count, plural, one {# imagem estática} other {# imagens estáticas}}",
     "clips": "{count, plural, one {# clipe} other {# clipes}}",
     "tracks": "{count, plural, one {# faixa} other {# faixas}}",
@@ -3290,7 +3290,7 @@
     "video": "Um vídeo",
     "step": "passo {step} de {total}",
     "elapsed": "{minutes} min {seconds} s decorridos",
-    "hint": "Iniciado em outra tela, como um lote do Quadro. Aguarde terminar antes de iniciar outro."
+    "hint": "Iniciado em outra tela, como o lote de um filme. Aguarde terminar antes de iniciar outro."
   },
   "videoUpscale": {
     "statusFailed": "Não foi possível ler o estado do ampliador: {error}",
@@ -3447,8 +3447,8 @@
       "attachSong": "Adicionar a música",
       "openCast": "Abrir Elenco",
       "cutPlan": "Cortar a música em planos",
-      "planShots": "Planejar os planos",
-      "openStoryboard": "Abrir Rascunhos",
+      "planShots": "Sugerir planos",
+      "openStoryboard": "Abrir Imagens",
       "watchBatch": "Acompanhar o progresso",
       "resumeBatch": "Retomar",
       "retryFailed": "Tentar de novo",
@@ -3461,8 +3461,8 @@
       "assignVocals": "Dar a cada plano o seu vocal",
       "makeLipsync": "Criar os clipes com sincronia labial",
       "openCoverage": "Ver quais planos cantam",
-      "openMixer": "Abrir Som",
-      "openCheck": "Revisar antes de exportar",
+      "openMixer": "Abrir Linha do tempo",
+      "openCheck": "Abrir Exportar",
       "export": "Abrir Exportar",
       "noShots": "Ainda não há planos para criar.",
       "makeScore": "Criar a trilha sonora"
@@ -3540,7 +3540,7 @@
       "loop": "Repetir para preencher o filme",
       "remove": "Remover {name}"
     },
-    "moreSound": "Mais controles de som na aba Som",
+    "moreSound": "Mais controles de som na linha do tempo",
     "finish": {
       "wide": "Largo 16:9",
       "tall": "Alto 9:16 (celular)",
@@ -3604,7 +3604,7 @@
     "byHand": "Ou comece à mão:",
     "blank": "Em branco ou modelo",
     "musicVideo": "Videoclipe",
-    "betaNote": "Beta: o líder do projeto é novo. Ele pode travar; seu filme é sempre salvo e todas as abas funcionam à mão.",
+    "betaNote": "Beta: o líder do projeto é novo. Ele pode travar; seu filme é sempre salvo e cada etapa funciona à mão.",
     "read": {
       "noLength": "sem duração informada",
       "minutes": "cerca de {n} min",

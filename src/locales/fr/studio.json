@@ -1907,7 +1907,7 @@
       "trimOut": "Fin du rognage (s)",
       "trimOutEnd": "Fin de la prise",
       "useClip": "Utiliser comme clip",
-      "noCast": "Aucun personnage dans ce projet. Ce n'est pas un problème : un plan peut exister seul. Ajoutez des personnages ou des lieux dans l'onglet Distribution pour conserver un style.",
+      "noCast": "Aucune distribution dans ce projet. Ce n'est pas grave : un plan peut se suffire à lui-même. Ajoutez des personnages ou des lieux à l'étape Distribution pour garder un look.",
       "vocal": "Voix pour la synchro labiale",
       "vocalFile": "Fichier vocal (WAV ou FLAC)",
       "vocalChange": "Changer la voix",
@@ -2087,7 +2087,7 @@
     },
     "captions": {
       "toggle": "Afficher les sous-titres (C)",
-      "none": "Pas encore de sous-titres. Créez-les depuis la piste voix de l’onglet Son.",
+      "none": "Pas encore de sous-titres. Créez-les depuis la piste de voix de la Timeline.",
       "short": "CC"
     },
     "compare": {
@@ -2239,7 +2239,7 @@
         "title": "{n, plural, one {# plan} other {# plans}} · {total} s",
         "use": "Utiliser ces {n} plans",
         "capMemory": "Les plans durent jusqu'à {cap} s : un clip plus long ne tient pas dans la mémoire de cet ordinateur à la taille du film.",
-        "cannotFill": "{max} plans de {cap} s au plus, c'est le maximum d'une proposition ici. Ajoutez d'autres plans dans l'onglet Brouillons.",
+        "cannotFill": "{max} plans de {cap} s au plus, c'est le maximum d'une proposition ici. Ajoutez d'autres plans à l'étape Plans.",
         "fill": "Compléter à {target} s",
         "fillTitle": "Allonge les plans jusqu'au maximum permis par la taille du film, puis demande d'autres plans au modèle."
       },
@@ -2268,9 +2268,9 @@
       "seconds": "{n} s",
       "send": "Envoyer",
       "shots": {
-        "empty": "Pas encore de plans. Rédigez un brief et proposez des plans, ou ajoutez-les un par un dans l’onglet Brouillons.",
+        "empty": "Pas encore de plans. Rédigez un brief et proposez des plans, ou ajoutez-les un par un à l'étape Plans.",
         "title": "Plans",
-        "toBoard": "Les créer dans Brouillons",
+        "toBoard": "Les créer dans Images",
         "variationsAll": "Variations pour chaque plan…"
       },
       "tab": "Plan",
@@ -2282,7 +2282,7 @@
         "shotsRange": "de {low} à {high} plans",
         "title": "Une règle empirique selon la durée : des plans de 4 à 5 s. Le modèle peut choisir autrement.",
         "useLength": "Utiliser {length}",
-        "overCap": "Proposer écrit au plus {max} plans ; ajoutez le reste dans l’onglet Brouillons."
+        "overCap": "Le scénariste écrit au plus {max} plans ; ajoutez le reste à l'étape Plans."
       },
       "direct": {
         "shotTitled": "Plan {n} ({title})"
@@ -2342,16 +2342,16 @@
       "canvasRole": "tableau",
       "clear": "Effacer",
       "dropHere": "Relâchez pour ajouter les images ici",
-      "empty": "Aucune image pour l'instant. Déposez des images ici, ou ajoutez des plans et une distribution dans les autres onglets.",
+      "empty": "Pas encore d'images. Déposez des images ici, ou ajoutez des plans et la distribution dans les étapes.",
       "fit": "Ajuster",
       "fitTitle": "Afficher chaque carte",
       "keysHint": "Faites glisser les cartes où vous voulez. Touches : les flèches vont à la carte suivante ; Space sélectionne ; les flèches déplacent les cartes sélectionnées (Shift pour un pas plus grand, Alt passe à la carte suivante à la place) ; Esc efface.",
       "kindCharacter": "Personnage",
       "kindPlace": "Lieu",
       "kindStyle": "Style",
-      "lockedShot": "Ce plan est verrouillé. Déverrouillez-le dans l’onglet Brouillons pour le retravailler.",
+      "lockedShot": "Ce plan est verrouillé. Déverrouillez-le à l'étape Plans pour le retravailler.",
       "noPrompt": "Pas encore de consigne d'image.",
-      "noSong": "Joignez une chanson dans l’onglet Plans pour voir ses sections en bas.",
+      "noSong": "Joignez une chanson à l'étape Plans pour voir ses sections en bas.",
       "openCast": "Modifier dans Distribution",
       "orderAll": "Ordonner tous les plans",
       "orderThese": "Ordonner ces {n}",
@@ -2416,8 +2416,8 @@
       "sectionName": "Section {label}, de {from} à {to}",
       "summary": "{title} : {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# section} other {# sections}}",
       "timeLyrics": "Caler les paroles",
-      "timedSections": "Calé sur les sections. Les lignes sont des sous-titres sur le clip de la chanson dans l’onglet Son ; Annuler les retire.",
-      "timedSpeech": "Calé à l’oreille. Les lignes sont des sous-titres sur le clip de la chanson dans l’onglet Son ; Annuler les retire.",
+      "timedSections": "Calé sur les sections. Les lignes sont des sous-titres sur le clip de la chanson dans la Timeline ; Annuler les retire.",
+      "timedSpeech": "Calé à l'oreille. Les lignes sont des sous-titres sur le clip de la chanson dans la Timeline ; Annuler les retire.",
       "timing": "Calage",
       "timingAuto": "Automatique",
       "timingSections": "D'après les sections",
@@ -2722,7 +2722,7 @@
       "upscaleSame": "Le film a déjà cette taille ou plus, rien n'est agrandi.",
       "more": "Plus",
       "whyBusy": "Un rendu est en cours. L'export démarre à sa fin ou si vous l'annulez.",
-      "whyEmpty": "Rien à exporter pour l’instant : aucun plan n’a de clip. Créez des clips dans l’onglet Brouillons.",
+      "whyEmpty": "Rien à exporter pour l'instant : aucun plan n'a de clip. Créez des clips à l'étape Clips.",
       "methodSharp": "Plus net (IA, nécessite le module complémentaire Agrandir)",
       "methodStandard": "Étirement standard",
       "method": "Méthode d'agrandissement",
@@ -2793,9 +2793,9 @@
       "zoomOut": "Zoom arrière",
       "loadingCut": "Chargement des prises pour lire le film…"
     },
-    "emptyShots": "Rien à mixer pour l’instant. Créez d’abord des plans dans l’onglet Brouillons.",
-    "openInStoryboard": "Ouvrir dans Brouillons",
-    "openStoryboard": "Ouvrir Brouillons",
+    "emptyShots": "Rien à mixer pour l'instant. Créez d'abord des clips à l'étape Clips.",
+    "openInStoryboard": "Ouvrir le plan",
+    "openStoryboard": "Ouvrir Clips",
     "source": {
       "label": "Ce que lit Lire",
       "cut": "Montage provisoire",
@@ -3009,7 +3009,7 @@
     "none": "Aucun projet",
     "search": "Rechercher des projets",
     "noMatch": "Aucun projet ne correspond.",
-    "open": "Ouvrir dans le storyboard",
+    "open": "Ouvrir le projet",
     "stills": "{count, plural, one {# image fixe} other {# images fixes}}",
     "clips": "{count, plural, one {# clip} other {# clips}}",
     "tracks": "{count, plural, one {# morceau} other {# morceaux}}",
@@ -3290,7 +3290,7 @@
     "video": "Une vidéo",
     "step": "étape {step} sur {total}",
     "elapsed": "{minutes} min {seconds} s écoulées",
-    "hint": "Lancé depuis un autre écran, comme un lot de Storyboard. Attendez sa fin avant d'en lancer un autre."
+    "hint": "Lancé depuis un autre écran, comme le lot d'un film. Attendez qu'il se termine avant d'en lancer un autre."
   },
   "videoUpscale": {
     "statusFailed": "Impossible de lire l'état de l'outil d'agrandissement : {error}",
@@ -3447,8 +3447,8 @@
       "attachSong": "Ajouter la chanson",
       "openCast": "Ouvrir Distribution",
       "cutPlan": "Découper la chanson en plans",
-      "planShots": "Planifier les plans",
-      "openStoryboard": "Ouvrir Brouillons",
+      "planShots": "Proposer des plans",
+      "openStoryboard": "Ouvrir Images",
       "watchBatch": "Suivre la progression",
       "resumeBatch": "Reprendre",
       "retryFailed": "Les réessayer",
@@ -3461,8 +3461,8 @@
       "assignVocals": "Donner à chaque plan sa voix",
       "makeLipsync": "Créer les clips avec synchro labiale",
       "openCoverage": "Voir quels plans chantent",
-      "openMixer": "Ouvrir Son",
-      "openCheck": "Vérifier avant l'export",
+      "openMixer": "Ouvrir Timeline",
+      "openCheck": "Ouvrir Export",
       "export": "Ouvrir Export",
       "noShots": "Il n’y a pas encore de plans à créer.",
       "makeScore": "Créer la musique du film"
@@ -3540,7 +3540,7 @@
       "loop": "Répéter pour remplir le film",
       "remove": "Retirer {name}"
     },
-    "moreSound": "Plus de réglages de son dans l’onglet Son",
+    "moreSound": "Plus de réglages du son dans la Timeline",
     "finish": {
       "wide": "Large 16:9",
       "tall": "Haut 9:16 (téléphone)",
@@ -3604,7 +3604,7 @@
     "byHand": "Ou démarrez à la main :",
     "blank": "Vide ou modèle",
     "musicVideo": "Clip musical",
-    "betaNote": "Bêta : le chef de projet est nouveau. Il peut se bloquer ; votre film est toujours enregistré et chaque onglet fonctionne à la main.",
+    "betaNote": "Bêta : le chef de projet est nouveau. Il peut se bloquer ; votre film est toujours enregistré et chaque étape se fait à la main.",
     "read": {
       "noLength": "aucune durée indiquée",
       "minutes": "environ {n} min",

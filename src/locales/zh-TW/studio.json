@@ -1907,7 +1907,7 @@
       "trimOut": "出點（秒）",
       "trimOutEnd": "版本結尾",
       "useClip": "用作影片片段",
-      "noCast": "此專案沒有角色。沒關係:單一鏡頭可以獨立存在。若要保持風格一致,請在角色頁籤中新增人物或場景。",
+      "noCast": "此專案沒有角色。這沒關係：鏡頭可以獨立存在。在「角色」步驟中新增角色或地點，以保持一致的外觀。",
       "vocal": "對嘴人聲",
       "vocalFile": "人聲檔案(WAV 或 FLAC)",
       "vocalChange": "更換人聲",
@@ -2087,7 +2087,7 @@
     },
     "captions": {
       "toggle": "顯示字幕(C)",
-      "none": "還沒有字幕。請在聲音頁籤的語音軌產生。",
+      "none": "還沒有字幕。可在時間軸的人聲軌道中產生。",
       "short": "CC"
     },
     "compare": {
@@ -2239,7 +2239,7 @@
         "title": "{n, plural, one {# 個鏡頭} other {# 個鏡頭}} · {total} 秒",
         "use": "使用這 {n} 個鏡頭",
         "capMemory": "鏡頭最長 {cap} 秒：更長的片段在影片尺寸下放不進這台電腦的記憶體。",
-        "cannotFill": "這裡一次提案最多 {max} 個、每個最長 {cap} 秒的鏡頭。請在「草稿」分頁中加入更多鏡頭。",
+        "cannotFill": "這裡一次提案最多包含 {max} 個鏡頭，每個最長 {cap} 秒。請在「鏡頭」步驟中新增更多鏡頭。",
         "fill": "補足到 {target} 秒",
         "fillTitle": "先把鏡頭加長到該影片尺寸允許的上限，再請模型補充鏡頭。"
       },
@@ -2268,9 +2268,9 @@
       "seconds": "{n} 秒",
       "send": "傳送",
       "shots": {
-        "empty": "還沒有鏡頭。請寫一份簡介並提議鏡頭，或在草稿頁籤逐一新增。",
+        "empty": "還沒有鏡頭。寫一段簡介並建議鏡頭，或在「鏡頭」步驟中逐一新增。",
         "title": "鏡頭",
-        "toBoard": "在草稿中製作",
+        "toBoard": "在「畫面」中製作",
         "variationsAll": "為每個鏡頭製作變體…"
       },
       "tab": "規劃",
@@ -2282,7 +2282,7 @@
         "shotsRange": "{low} 至 {high} 個鏡頭",
         "title": "依長度的經驗法則:每個鏡頭 4 至 5 秒。模型的選擇可能不同。",
         "useLength": "使用 {length}",
-        "overCap": "「提議」最多寫 {max} 個鏡頭；其餘請在草稿頁籤新增。"
+        "overCap": "編劇最多寫 {max} 個鏡頭；其餘請在「鏡頭」步驟中新增。"
       },
       "direct": {
         "shotTitled": "鏡頭 {n}({title})"
@@ -2342,16 +2342,16 @@
       "canvasRole": "分鏡板",
       "clear": "清除",
       "dropHere": "放開即可將圖片加入此處",
-      "empty": "尚無圖片。請將圖片拖曳至此,或在其他頁籤中新增鏡頭與角色。",
+      "empty": "還沒有圖片。把圖片拖到這裡，或在各個步驟中新增鏡頭和角色。",
       "fit": "符合畫面",
       "fitTitle": "顯示所有卡片",
       "keysHint": "可將卡片拖曳至任何位置。按鍵:方向鍵移至下一張卡片;空白鍵選取;選取後方向鍵可移動卡片(按住 Shift 移動更多,按住 Alt 則改為移至下一張卡片);Escape 清除選取。",
       "kindCharacter": "角色",
       "kindPlace": "場景",
       "kindStyle": "風格",
-      "lockedShot": "此鏡頭已鎖定。請在草稿頁籤解鎖後再修改。",
+      "lockedShot": "此鏡頭已鎖定。請在「鏡頭」步驟中解鎖後再修改。",
       "noPrompt": "尚無畫面提示詞。",
-      "noSong": "在鏡頭頁籤附加一首歌，即可在底部看到它的段落。",
+      "noSong": "在「鏡頭」步驟中加入一首歌曲，即可在底部看到它的段落。",
       "openCast": "在角色中編輯",
       "orderAll": "排序所有鏡頭",
       "orderThese": "排序這 {n} 張",
@@ -2416,8 +2416,8 @@
       "sectionName": "段落 {label},{from} 至 {to}",
       "summary": "{title}:{time}{bpm, select, none {} other {、{bpm} BPM}},{n, plural, one {# 個段落} other {# 個段落}}",
       "timeLyrics": "為歌詞計時",
-      "timedSections": "依段落計時。這些歌詞是聲音頁籤中歌曲片段的字幕；復原可移除它們。",
-      "timedSpeech": "依聽感計時。這些歌詞是聲音頁籤中歌曲片段的字幕；復原可移除它們。",
+      "timedSections": "依段落定時。這些歌詞是時間軸上歌曲片段的字幕；復原即可移除。",
+      "timedSpeech": "依聽寫定時。這些歌詞是時間軸上歌曲片段的字幕；復原即可移除。",
       "timing": "計時",
       "timingAuto": "自動",
       "timingSections": "依段落",
@@ -2722,7 +2722,7 @@
       "upscaleSame": "影片已達此尺寸或更大,因此不會放大。",
       "more": "更多",
       "whyBusy": "轉譯正在進行中。待其結束或您取消後,匯出即會開始。",
-      "whyEmpty": "暫時沒有可匯出的內容：沒有鏡頭有片段。請在草稿頁籤製作片段。",
+      "whyEmpty": "還沒有可匯出的內容：沒有鏡頭有片段。請在「片段」步驟中製作片段。",
       "methodSharp": "更銳利（AI，需要放大附加元件）",
       "methodStandard": "標準拉伸",
       "method": "放大方式",
@@ -2793,9 +2793,9 @@
       "zoomOut": "縮小",
       "loadingCut": "正在載入版本以播放影片…"
     },
-    "emptyShots": "暫時沒有可混音的內容。請先在草稿頁籤製作鏡頭。",
-    "openInStoryboard": "在草稿中開啟",
-    "openStoryboard": "開啟草稿",
+    "emptyShots": "還沒有可混音的內容。請先在「片段」步驟中製作片段。",
+    "openInStoryboard": "開啟鏡頭",
+    "openStoryboard": "開啟片段",
     "source": {
       "label": "播放來源",
       "cut": "粗剪預覽",
@@ -3009,7 +3009,7 @@
     "none": "無專案",
     "search": "搜尋專案",
     "noMatch": "沒有符合的專案。",
-    "open": "在分鏡中開啟",
+    "open": "開啟專案",
     "stills": "{count, plural, other {# 張靜態圖}}",
     "clips": "{count, plural, other {# 個影片片段}}",
     "tracks": "{count, plural, other {# 首曲目}}",
@@ -3290,7 +3290,7 @@
     "video": "一段影片",
     "step": "第 {step} 步,共 {total} 步",
     "elapsed": "已耗時 {minutes} 分 {seconds} 秒",
-    "hint": "從其他畫面開始,例如分鏡批次。請等待其完成後再開始另一項。"
+    "hint": "由另一個畫面啟動，例如某部影片的批次工作。請等它完成後再開始新的工作。"
   },
   "videoUpscale": {
     "statusFailed": "無法讀取放大器狀態：{error}",
@@ -3447,8 +3447,8 @@
       "attachSong": "新增歌曲",
       "openCast": "開啟角色",
       "cutPlan": "把歌曲剪成鏡頭",
-      "planShots": "規劃鏡頭",
-      "openStoryboard": "開啟草稿",
+      "planShots": "建議鏡頭",
+      "openStoryboard": "開啟畫面",
       "watchBatch": "查看進度",
       "resumeBatch": "繼續",
       "retryFailed": "重新製作它們",
@@ -3461,8 +3461,8 @@
       "assignVocals": "為每個鏡頭配上人聲",
       "makeLipsync": "製作嘴型同步片段",
       "openCoverage": "查看哪些鏡頭在唱",
-      "openMixer": "開啟聲音",
-      "openCheck": "匯出前檢查",
+      "openMixer": "開啟時間軸",
+      "openCheck": "開啟匯出",
       "export": "開啟匯出",
       "noShots": "暫時沒有要製作的鏡頭。",
       "makeScore": "生成配樂"
@@ -3540,7 +3540,7 @@
       "loop": "重複以填滿影片",
       "remove": "移除 {name}"
     },
-    "moreSound": "更多聲音控制在聲音頁籤",
+    "moreSound": "更多聲音控制在時間軸中",
     "finish": {
       "wide": "寬螢幕 16:9",
       "tall": "直式 9:16（手機）",
@@ -3604,7 +3604,7 @@
     "byHand": "或手動開始：",
     "blank": "空白或範本",
     "musicVideo": "音樂影片",
-    "betaNote": "beta：專案負責人是新功能。它可能卡住；您的影片一律會儲存，每個頁籤也都能手動使用。",
+    "betaNote": "測試版：專案負責人功能是新功能，可能會卡住；你的影片始終會儲存，每個步驟都可以手動完成。",
     "read": {
       "noLength": "未說明長度",
       "minutes": "約 {n} 分鐘",

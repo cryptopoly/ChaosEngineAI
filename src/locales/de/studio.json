@@ -1907,7 +1907,7 @@
       "trimOut": "Ende kürzen (s)",
       "trimOutEnd": "Ende des Takes",
       "useClip": "Als Clip verwenden",
-      "noCast": "Keine Besetzung in diesem Projekt. Das ist in Ordnung: Ein Shot kann allein stehen. Füge auf dem Reiter „Besetzung“ Figuren oder Orte hinzu, um einen Look beizubehalten.",
+      "noCast": "Keine Besetzung in diesem Projekt. Das ist in Ordnung: Ein Shot kann allein stehen. Füge im Schritt „Besetzung“ Figuren oder Orte hinzu, um einen Look beizubehalten.",
       "vocal": "Gesang für Lippensynchronisation",
       "vocalFile": "Gesangsdatei (WAV oder FLAC)",
       "vocalChange": "Gesang ändern",
@@ -2087,7 +2087,7 @@
     },
     "captions": {
       "toggle": "Untertitel anzeigen (C)",
-      "none": "Noch keine Untertitel. Erstelle sie aus der Stimmspur im Tab Sound.",
+      "none": "Noch keine Untertitel. Erstelle sie aus der Stimmspur in der Zeitleiste.",
       "short": "UT"
     },
     "compare": {
@@ -2239,7 +2239,7 @@
         "title": "{n, plural, one {# Shot} other {# Shots}} · {total} s",
         "use": "Diese {n} Shots verwenden",
         "capMemory": "Shots dauern bis zu {cap} s: ein längerer Clip passt in der Filmgröße nicht in den Speicher dieses Computers.",
-        "cannotFill": "{max} Shots mit bis zu {cap} s sind hier das Maximum eines Vorschlags. Weitere Shots im Tab Entwürfe hinzufügen.",
+        "cannotFill": "{max} Shots mit bis zu {cap} s sind hier das Maximum eines Vorschlags. Weitere Shots im Schritt „Shots“ hinzufügen.",
         "fill": "Auf {target} s auffüllen",
         "fillTitle": "Verlängert die Shots bis zum Maximum für diese Filmgröße und bittet das Modell dann um weitere Shots."
       },
@@ -2268,9 +2268,9 @@
       "seconds": "{n} s",
       "send": "Senden",
       "shots": {
-        "empty": "Noch keine Shots. Schreibe ein Briefing und lass Shots vorschlagen oder füge sie einzeln im Tab Entwürfe hinzu.",
+        "empty": "Noch keine Shots. Schreibe ein Briefing und lass Shots vorschlagen oder füge sie einzeln im Schritt „Shots“ hinzu.",
         "title": "Shots",
-        "toBoard": "Im Tab Entwürfe erstellen",
+        "toBoard": "Unter „Bilder“ erstellen",
         "variationsAll": "Variationen für jeden Shot…"
       },
       "tab": "Plan",
@@ -2282,7 +2282,7 @@
         "shotsRange": "{low} bis {high} Shots",
         "title": "Eine Faustregel aus der Länge: Shots von 4 bis 5 s. Das Modell kann anders wählen.",
         "useLength": "{length} verwenden",
-        "overCap": "Vorschlagen schreibt höchstens {max} Shots; füge den Rest im Tab Entwürfe hinzu."
+        "overCap": "Der Autor schreibt höchstens {max} Shots; füge den Rest im Schritt „Shots“ hinzu."
       },
       "direct": {
         "shotTitled": "Shot {n} ({title})"
@@ -2342,16 +2342,16 @@
       "canvasRole": "Board",
       "clear": "Leeren",
       "dropHere": "Zum Hinzufügen der Bilder hier ablegen",
-      "empty": "Noch keine Bilder. Lege Bilder hier ab oder füge Shots und Besetzung auf den anderen Reitern hinzu.",
+      "empty": "Noch keine Bilder. Lege Bilder hier ab oder füge in den Schritten Shots und Besetzung hinzu.",
       "fit": "Einpassen",
       "fitTitle": "Jede Karte anzeigen",
       "keysHint": "Ziehe Karten, wohin du willst. Tasten: Pfeile springen zur nächsten Karte; Leertaste wählt aus; Pfeile verschieben ausgewählte Karten (Umschalt für einen größeren Schritt, Alt springt stattdessen zur nächsten Karte); Esc leert die Auswahl.",
       "kindCharacter": "Figur",
       "kindPlace": "Ort",
       "kindStyle": "Stil",
-      "lockedShot": "Dieser Shot ist gesperrt. Entsperre ihn im Tab Entwürfe, um ihn zu überarbeiten.",
+      "lockedShot": "Dieser Shot ist gesperrt. Entsperre ihn im Schritt „Shots“, um ihn zu überarbeiten.",
       "noPrompt": "Noch kein Bild-Prompt.",
-      "noSong": "Hänge im Tab Shots einen Song an, um seine Abschnitte unten zu sehen.",
+      "noSong": "Hänge im Schritt „Shots“ einen Song an, um seine Abschnitte unten zu sehen.",
       "openCast": "In Besetzung bearbeiten",
       "orderAll": "Alle Shots ordnen",
       "orderThese": "Diese {n} ordnen",
@@ -2416,8 +2416,8 @@
       "sectionName": "Abschnitt {label}, von {from} bis {to}",
       "summary": "{title}: {time}{bpm, select, none {} other {, {bpm} BPM}}, {n, plural, one {# Abschnitt} other {# Abschnitte}}",
       "timeLyrics": "Liedtext zeitlich setzen",
-      "timedSections": "Nach den Abschnitten getaktet. Die Zeilen sind Untertitel am Clip des Songs im Tab Sound; Rückgängig nimmt sie weg.",
-      "timedSpeech": "Nach Gehör getaktet. Die Zeilen sind Untertitel am Clip des Songs im Tab Sound; Rückgängig nimmt sie weg.",
+      "timedSections": "Nach den Abschnitten getaktet. Die Zeilen sind Untertitel am Clip des Songs in der Zeitleiste; Rückgängig nimmt sie weg.",
+      "timedSpeech": "Nach Gehör getaktet. Die Zeilen sind Untertitel am Clip des Songs in der Zeitleiste; Rückgängig nimmt sie weg.",
       "timing": "Zeitsetzung",
       "timingAuto": "Automatisch",
       "timingSections": "Anhand der Abschnitte",
@@ -2722,7 +2722,7 @@
       "upscaleSame": "Der Film hat schon diese Größe oder ist größer, daher wird nichts hochskaliert.",
       "more": "Mehr",
       "whyBusy": "Ein Rendering läuft. Der Export startet, sobald es endet oder du abbrichst.",
-      "whyEmpty": "Noch nichts zu exportieren: Kein Shot hat einen Clip. Erstelle Clips im Tab Entwürfe.",
+      "whyEmpty": "Noch nichts zu exportieren: Kein Shot hat einen Clip. Erstelle Clips im Schritt „Clips“.",
       "methodSharp": "Schärfer (KI, braucht das Hochskalieren-Add-on)",
       "methodStandard": "Standarddehnung",
       "method": "Wie hochskaliert wird",
@@ -2793,9 +2793,9 @@
       "zoomOut": "Verkleinern",
       "loadingCut": "Takes werden geladen, um den Film abzuspielen …"
     },
-    "emptyShots": "Noch nichts zu mischen. Erstelle zuerst Shots im Tab Entwürfe.",
-    "openInStoryboard": "In Entwürfen öffnen",
-    "openStoryboard": "Entwürfe öffnen",
+    "emptyShots": "Noch nichts zu mischen. Erstelle zuerst Clips im Schritt „Clips“.",
+    "openInStoryboard": "Shot öffnen",
+    "openStoryboard": "Clips öffnen",
     "source": {
       "label": "Was Abspielen abspielt",
       "cut": "Grobschnitt",
@@ -3009,7 +3009,7 @@
     "none": "Kein Projekt",
     "search": "Projekte durchsuchen",
     "noMatch": "Kein Projekt passt.",
-    "open": "Im Storyboard öffnen",
+    "open": "Projekt öffnen",
     "stills": "{count, plural, one {# Standbild} other {# Standbilder}}",
     "clips": "{count, plural, one {# Clip} other {# Clips}}",
     "tracks": "{count, plural, one {# Track} other {# Tracks}}",
@@ -3290,7 +3290,7 @@
     "video": "Ein Video",
     "step": "Schritt {step} von {total}",
     "elapsed": "{minutes} min {seconds} s vergangen",
-    "hint": "Von einem anderen Bildschirm gestartet, etwa einem Storyboard-Stapel. Warte, bis er fertig ist, bevor du einen weiteren startest."
+    "hint": "Von einem anderen Bildschirm gestartet, etwa dem Stapel eines Films. Warte, bis er fertig ist, bevor du einen weiteren startest."
   },
   "videoUpscale": {
     "statusFailed": "Der Status des Hochskalierers konnte nicht gelesen werden: {error}",
@@ -3447,8 +3447,8 @@
       "attachSong": "Song hinzufügen",
       "openCast": "Besetzung öffnen",
       "cutPlan": "Den Song in Shots schneiden",
-      "planShots": "Shots planen",
-      "openStoryboard": "Entwürfe öffnen",
+      "planShots": "Shots vorschlagen",
+      "openStoryboard": "Bilder öffnen",
       "watchBatch": "Fortschritt ansehen",
       "resumeBatch": "Fortsetzen",
       "retryFailed": "Erneut versuchen",
@@ -3461,8 +3461,8 @@
       "assignVocals": "Jedem Shot seinen Gesang zuweisen",
       "makeLipsync": "Clips mit Lippensynchronisation erstellen",
       "openCoverage": "Ansehen, welche Shots singen",
-      "openMixer": "Sound öffnen",
-      "openCheck": "Vor dem Export prüfen",
+      "openMixer": "Zeitleiste öffnen",
+      "openCheck": "Export öffnen",
       "export": "Export öffnen",
       "noShots": "Es gibt noch keine Shots zum Erstellen.",
       "makeScore": "Filmmusik erstellen"
@@ -3540,7 +3540,7 @@
       "loop": "Wiederholen, bis der Film gefüllt ist",
       "remove": "{name} entfernen"
     },
-    "moreSound": "Weitere Sound-Regler im Tab Sound",
+    "moreSound": "Weitere Sound-Regler in der Zeitleiste",
     "finish": {
       "wide": "Breit 16:9",
       "tall": "Hoch 9:16 (Handy)",
@@ -3604,7 +3604,7 @@
     "byHand": "Oder von Hand beginnen:",
     "blank": "Leer oder Vorlage",
     "musicVideo": "Musikvideo",
-    "betaNote": "Beta: Die Projektleitung ist neu. Sie kann hängen bleiben; dein Film ist immer gespeichert und jeder Tab funktioniert von Hand.",
+    "betaNote": "Beta: Die Projektleitung ist neu. Sie kann hängen bleiben; dein Film ist immer gespeichert und jeder Schritt funktioniert von Hand.",
     "read": {
       "noLength": "keine Länge genannt",
       "minutes": "etwa {n} min",

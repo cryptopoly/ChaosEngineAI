@@ -59,7 +59,7 @@ export function PlanSuggestion({ brief, target, lengthText, onUseLength }: PlanS
         <>
           {" "}
           {t("board.plan.suggest.overCap", {
-            defaultValue: "Propose writes at most {max} shots; add the rest on the Drafts tab.",
+            defaultValue: "The writer writes at most {max} shots; add the rest on the Shots step.",
             max: MAX_PROPOSE_SHOTS,
           })}
         </>

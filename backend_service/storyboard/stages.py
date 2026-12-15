@@ -47,27 +47,33 @@ def _clock(seconds: float) -> str:
     return f"{s} s" if s < 60 else f"{s // 60}:{s % 60:02d}"
 
 
-def _batch_state(project: Project) -> tuple[str | None, set[str]]:
+def _batch_state(project: Project) -> tuple[str | None, set[str], Any]:
     """The state of the newest batch that still counts (queued or running, or paused with steps nobody has made since:
     a paused batch that a later batch or the shots' own takes cover is left behind, ``batch_queue.superseded``), and
-    the kinds of step it has left (``still``, ``clip``). A step is live for the batch while it has a step of its kind
-    left: Pictures for pictures, Clips for clips (review M2)."""
+    the kinds of step it has left (``still``, ``clip``), and the batch. A step is live for the batch while it has a step
+    of its kind left: Pictures for pictures, Clips for clips (review M2)."""
     from backend_service.storyboard.batch_queue import superseded
 
     live = [b for b in project.batches if b.state in ("queued", "running")
             or (b.state == "paused" and not superseded(project, b))]
     if not live:
-        return None, set()
+        return None, set(), None
     record = live[-1]
     kinds = {r.kind for r in record.results if r.state in ("queued", "running")}
     if not kinds and record.state == "queued":
         kinds = {r.kind for r in record.results} or {"clip"}
-    return record.state, kinds
+    return record.state, kinds, record
 
 
 def _live(state: str | None) -> str | None:
     """``making`` or ``paused``: the step's short line while its batch is live (review M2)."""
     return None if state is None else "paused" if state == "paused" else "making"
+
+
+def _run_short(code: str, record: Any, kind: str) -> dict[str, Any]:
+    """The live batch's own count for its step: the pictures (or clips) it has made of the ones it makes."""
+    of_kind = [r for r in record.results if r.kind == kind]
+    return _short(code, n=sum(1 for r in of_kind if r.state == "done"), total=len(of_kind))
 
 
 def makes_picture(shot: Any) -> bool:
@@ -171,8 +177,8 @@ def _shots(project: Project) -> dict[str, Any]:
                   _short("shots", n=len(project.shots), seconds=total))
 
 
-def _pictures(project: Project, batch: str | None) -> dict[str, Any]:
-    """``batch``: the state of a live batch with pictures left to make, else None."""
+def _pictures(project: Project, batch: str | None, record: Any = None) -> dict[str, Any]:
+    """``batch``: the state of a live batch with pictures left to make (``record``), else None."""
     shots = project.shots
     if not shots:
         return _stage("pictures", "not-started", "Write the shots first.", None, _short("todo"))
@@ -187,10 +193,10 @@ def _pictures(project: Project, batch: str | None) -> dict[str, Any]:
     live = _live(batch)
     if live == "making":
         return _stage("pictures", "in-progress", "The pictures are being made.", "watch-batch",
-                      _short("making", n=made, total=len(own) or len(shots)))
+                      _run_short("making", record, "still"))
     if live == "paused":
         return _stage("pictures", "in-progress", "Making the pictures is paused.", "resume-batch",
-                      _short("paused", n=made, total=len(own) or len(shots)))
+                      _run_short("paused", record, "still"))
     if every:
         return _stage("pictures", "done", "Every shot has a picture." if own else "No shot needs a picture of its own.",
                       None, count)
@@ -203,8 +209,8 @@ def _pictures(project: Project, batch: str | None) -> dict[str, Any]:
                   f"Make a picture for {_n(left, 'shot', 'shots')} and pick one for each.", "make-pictures", count)
 
 
-def _clips(project: Project, qual: dict[str, Any], timeline: Any, batch: str | None) -> dict[str, Any]:
-    """``batch``: the state of a live batch with clips left to make, else None."""
+def _clips(project: Project, qual: dict[str, Any], timeline: Any, batch: str | None, record: Any = None) -> dict[str, Any]:
+    """``batch``: the state of a live batch with clips left to make (``record``), else None."""
     shots = project.shots
     if not shots:
         return _stage("clips", "not-started", "Write the shots first.", None, _short("todo"))
@@ -214,10 +220,10 @@ def _clips(project: Project, qual: dict[str, Any], timeline: Any, batch: str | N
     live = _live(batch)
     if live == "making":
         return _stage("clips", "in-progress", "The clips are being made.", "watch-batch",
-                      _short("making", n=made, total=len(shots)))
+                      _run_short("making", record, "clip"))
     if live == "paused":
         return _stage("clips", "in-progress", "Making the clips is paused.", "resume-batch",
-                      _short("paused", n=made, total=len(shots)))
+                      _run_short("paused", record, "clip"))
     failed = [s for s in shots if s.status == "failed" and has_picture(s)]
     if failed:
         return _stage("clips", "needs-attention", f"{_n(len(failed), 'clip', 'clips')} did not render.",
@@ -308,11 +314,11 @@ def _export(ready: dict[str, Any], clips_done: bool, exported: bool, left_out: i
 def stages(project: Project, timeline: Any, cov: dict[str, Any] | None, qual: dict[str, Any],
            ready: dict[str, Any], exported: bool = False) -> dict[str, Any]:
     """``{"current": step id or None, "stages": [...]}`` in ``STAGE_IDS`` order."""
-    batch, kinds = _batch_state(project)
-    clips = _clips(project, qual, timeline, batch if "clip" in kinds else None)
+    batch, kinds, record = _batch_state(project)
+    clips = _clips(project, qual, timeline, batch if "clip" in kinds else None, record)
     clips_done = clips["status"] == "done"
     out = [_overview(project), _song(project), _style(project), _cast(project), _shots(project),
-           _pictures(project, batch if "still" in kinds else None), clips, _lipsync(project, cov),
+           _pictures(project, batch if "still" in kinds else None, record), clips, _lipsync(project, cov),
            _timeline(project, ready, clips_done),
            _export(ready, clips_done, exported, sum(1 for s in timeline.shots if not s.ready))]
     # A batch being made or paused makes its step current (review M2): that is where the work is. Else Style and Cast,

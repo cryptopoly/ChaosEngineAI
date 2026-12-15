@@ -54,7 +54,8 @@ class LiveBatchTests(Case):
         record.run()
         project = self.store.load(project.id)
         self.assertEqual(self.stages(project)["current"], "pictures")
-        self.assertEqual(self.stage(project, "pictures")["short"], {"code": "paused", "n": 0, "total": 2})
+        # The run's own count: 1 of its 2 pictures made, not the shots with a picture.
+        self.assertEqual(self.stage(project, "pictures")["short"], {"code": "paused", "n": 1, "total": 2})
 
     def test_a_finished_batch_leaves_the_short_line_as_a_count(self):
         project = self.new(shots=2)

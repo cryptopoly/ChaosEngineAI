@@ -171,3 +171,16 @@ test("with no chat model the writer's buttons are off and say why (review M2)", 
   await expect(first.getByRole("button", { name: "Rewrite" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Redo all shots" })).toBeDisabled();
 });
+
+test.describe("at 900 px wide", () => {
+  test.use({ viewport: { width: 900, height: 900 } });
+
+  test("each row keeps a small picture, and Extend's icon does not touch its word (review m20)", async ({ page, request }) => {
+    await seed(request, "Shots 900 Film", { seconds: [4, 5] });
+    await openProject(page, "Shots 900 Film", "Shots");
+    const first = page.locator(".flow-shot").first();
+    await expect(first.locator(".flow-shot__thumb")).toBeVisible();
+    const extend = first.getByRole("button", { name: "Extend" });
+    expect(await extend.evaluate((el) => getComputedStyle(el).columnGap)).toBe("6px");
+  });
+});

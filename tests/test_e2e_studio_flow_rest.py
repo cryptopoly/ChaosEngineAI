@@ -38,13 +38,13 @@ class StudioFlowRestCheckTests(unittest.TestCase):
             module = importlib.import_module("e2e_phases.studio_flow_rest")
             status, reason, detail = module.check(SimpleNamespace(_voice_http=http))
         self.assertEqual((status, reason), ("pass", ""))
-        self.assertEqual(detail, {"chatModelLoaded": False, "picked": 2})
+        self.assertEqual(detail, {"chatModelLoaded": False, "refusedBeforePicks": True, "castWithNoCharacters": "skipped"})
         left = [p for p in root.iterdir() if p.is_dir()] if root.exists() else []
         self.assertEqual(left, [])
 
     def test_the_suite_lists_the_check_in_phase_7(self):
         text = (SCRIPTS / "e2e_test_suite.py").read_text(encoding="utf-8")
-        self.assertIn('("Studio flow: do the rest", _flow_rest)', text)
+        self.assertIn('("Studio flow: do the rest (refused before any pick with no chat model, no cast written without one)", _flow_rest)', text)
 
 
 if __name__ == "__main__":

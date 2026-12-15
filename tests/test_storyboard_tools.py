@@ -225,6 +225,46 @@ class StoryboardToolTests(unittest.TestCase):
             self.assertEqual(self.call("wait_for_job", {"job_id": job["jobId"], "timeout_seconds": 10})["state"], "done")
         self.assertEqual(len(self.call("storyboard_project", {"action": "get", "project_id": pid})["project"]["shots"][0]["takes"]), 2)
 
+    def test_generate_keeps_each_shots_clip_size(self):
+        """The lead's Make (and Do the rest's) keeps each shot's clip size, as the step bar does: the draft-size
+        shots get their pictures, then draft clips; the full-size shots one full-size run."""
+        from backend_service.routes.storyboard import get_store
+        from backend_service.storyboard.ops import run_op
+
+        info = self.project(shots=3)
+        pid = info["projectId"]
+        store = get_store()
+        full_id = store.load(pid).shots[2].id
+        run_op(store, pid, store.load(pid).revision, "set_clip_size", {"size": "full", "shotIds": [full_id]})
+        gens = FakeGenerators(self.src)
+        with mock.patch("backend_service.storyboard.generators.studio_generators", fake_wiring(gens)):
+            job = self.call("storyboard_generate", {"project_id": pid, "revision": store.load(pid).revision, "what": "both"})
+            done = self.call("wait_for_job", {"job_id": job["jobId"], "timeout_seconds": 20})
+        self.assertEqual(done["state"], "done", done)
+        self.assertEqual(len(done["output"]["batchIds"]), 3)
+        project = store.load(pid)
+        draft_ids = {s.id for s in project.shots[:2]}
+        runs = [(b.what, b.draft, {r.shotId for r in b.results}) for b in project.batches]
+        self.assertEqual(runs, [("still", False, draft_ids), ("clip", True, draft_ids), ("both", False, {full_id})])
+        for shot in project.shots:
+            self.assertTrue(shot.active() and shot.active().clip, shot.id)
+
+    def test_clip_size_runs(self):
+        from backend_service.mcp_bridge.storyboard_tools import _clip_size_runs
+        from backend_service.routes.storyboard import get_store
+        from backend_service.storyboard.ops import run_op
+
+        pid = self.project(shots=2)["projectId"]
+        store = get_store()
+        ids = [s.id for s in store.load(pid).shots]
+        self.assertIsNone(_clip_size_runs(pid, "still", None, False))
+        # Every shot at the draft size (the default): pictures first, then draft clips.
+        self.assertEqual(_clip_size_runs(pid, "both", None, False), [("still", ids, False), ("clip", ids, True)])
+        self.assertEqual(_clip_size_runs(pid, "clip", None, False), [("clip", None, True)])
+        run_op(store, pid, store.load(pid).revision, "set_clip_size", {"size": "full"})
+        self.assertEqual(_clip_size_runs(pid, "both", None, False), [("both", None, False)])
+        self.assertEqual(_clip_size_runs(pid, "clip", [ids[0]], False), [("clip", [ids[0]], False)])
+
     def test_render_job_output_carries_a_download(self):
         info = self.project(shots=1)
         pid = info["projectId"]

@@ -1,0 +1,232 @@
+/**
+ * The confirm dialog of "Do the rest for me" (design review B1): before anything runs, the steps left with what each
+ * makes and its time (from the estimate routes: the candidates', the batch's and the music's), the models, the total,
+ * how long renders are approved for, and Start and Cancel. A model a step left needs that is not installed (or a
+ * writer not loaded) is said with its fix, and Start stays off.
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { estimateMusicRun, estimateStoryboardBatch } from "../../../../api";
+import type { LeadReady, RestPlan, RestStepId } from "../../../../api/storyboardLead";
+import { useDialogFocus } from "../../../../hooks/useDialogFocus";
+import type { StoryboardProject } from "../../../../types";
+import type { PlanChatDeps } from "../../planChatDeps";
+import type { ProjectAppTab } from "../../ProjectShell";
+import { musicSecondsFor } from "../overview/overviewLogic";
+import { priceCandidates } from "../style/candidatesApi";
+import { formatSeconds } from "../style/flowRefsLogic";
+import { restProblems, restRows, type RestProblem, type RestRow } from "./restLogic";
+
+/** A step's time: seconds, measured or estimated; null when not known (the writer's own time is never priced). */
+export interface RestTime {
+  seconds: number;
+  measured: boolean;
+}
+
+export interface RestDialogProps {
+  project: StoryboardProject;
+  rest: RestPlan | null | undefined;
+  stepNames: Record<RestStepId, string>;
+  ready: LeadReady | null;
+  chat: PlanChatDeps;
+  /** Hours the run's renders are approved for. */
+  hours: number;
+  busy?: boolean;
+  onOpenAppTab?: (tab: ProjectAppTab) => void;
+  onStart: () => void;
+  onCancel: () => void;
+  /** The estimate routes (tests). */
+  price?: (row: RestRow, project: StoryboardProject) => Promise<RestTime | null>;
+}
+
+const quiet = <T,>(promise: Promise<T>) => promise.catch(() => null);
+
+/** A row's time from the existing estimate routes; null when it has none (writing) or a route has no figure. */
+export async function priceRow(row: RestRow, project: StoryboardProject): Promise<RestTime | null> {
+  const work = row.work;
+  const add = (parts: Array<{ seconds: number | null | undefined; measured: boolean } | null>) => {
+    const known = parts.filter((p): p is { seconds: number; measured: boolean } => Boolean(p && p.seconds && p.seconds > 0));
+    return known.length ? { seconds: known.reduce((sum, p) => sum + p.seconds, 0), measured: known.every((p) => p.measured) } : null;
+  };
+  if (work.kind === "make") {
+    const prices = await Promise.all(work.refIds.map((refId) => quiet(priceCandidates(project.id, refId, 1))));
+    return add(prices.map((p) => (p?.estimate ? { seconds: p.estimate.seconds, measured: p.estimate.basis === "measured" } : null)));
+  }
+  if (work.kind === "pictures" && work.shotIds?.length) {
+    const got = await quiet(estimateStoryboardBatch(project.id, { what: "still", shotIds: work.shotIds, draft: false }));
+    return add([got ? { seconds: got.seconds, measured: got.basis === "measured" } : null]);
+  }
+  if (work.kind === "clips" && (work.draftIds?.length || work.fullIds?.length)) {
+    const [draft, full] = await Promise.all([
+      work.draftIds?.length ? quiet(estimateStoryboardBatch(project.id, { what: "clip", shotIds: work.draftIds, draft: true })) : null,
+      work.fullIds?.length ? quiet(estimateStoryboardBatch(project.id, { what: "clip", shotIds: work.fullIds, draft: false })) : null,
+    ]);
+    return add([draft, full].map((got) => (got ? { seconds: got.seconds, measured: got.basis === "measured" } : null)));
+  }
+  if (work.kind === "music" && project.defaults.musicModel !== "none") {
+    const got = await quiet(estimateMusicRun(project.defaults.musicModel ?? null, Math.round(work.seconds), 1));
+    return add([got ? { seconds: got.estimate.seconds, measured: false } : null]);
+  }
+  return null;
+}
+
+export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy = false, onOpenAppTab, onStart, onCancel, price = priceRow }: RestDialogProps) {
+  const { t } = useTranslation("studio");
+  const dialog = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialog, { onEscape: onCancel });
+  const musicSeconds = musicSecondsFor(project.shots.map((shot) => shot.seconds), project.plan?.filmSeconds ?? null);
+  const rows = useMemo(() => restRows(rest, project, musicSeconds), [rest, project, musicSeconds]);
+  const [times, setTimes] = useState<Array<RestTime | null> | null>(null);
+  useEffect(() => {
+    let live = true;
+    void Promise.all(rows.map((row) => price(row, project).catch(() => null))).then((got) => {
+      if (live) setTimes(got);
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- priced once a project revision
+  }, [project.id, project.revision, rows.length]);
+
+  const chatModels = chat.chatModels ?? [];
+  const writerKey = project.defaults.chatModel ?? chat.preferredChatModel ?? null;
+  const writerChoice = chatModels.find((m) => m.key === writerKey) ?? chatModels[0] ?? null;
+  const problems = restProblems(rows, {
+    chatLoaded: Boolean(chat.loadedChatModel), chatInstalled: chatModels.length, preferredChat: writerChoice?.label ?? null, ready,
+  });
+  const line = (id: "pictures" | "clips" | "music") => ready?.lines.find((l) => l.id === id)?.model ?? null;
+  const none = t("flow.rest.dialog.none", { defaultValue: "none" });
+  const models = [
+    [t("flow.rest.dialog.writer", { defaultValue: "Writer" }), chat.loadedChatModel ?? none],
+    [t("flow.rest.dialog.picturesModel", { defaultValue: "Pictures" }), line("pictures") ?? none],
+    [t("flow.rest.dialog.clipsModel", { defaultValue: "Clips" }), line("clips") ?? none],
+    [t("flow.rest.dialog.musicModel", { defaultValue: "Music" }), project.defaults.musicModel === "none" ? none : line("music") ?? none],
+  ];
+  const known = (times ?? []).filter((time): time is RestTime => time !== null);
+  const total = known.reduce((sum, time) => sum + time.seconds, 0);
+  const unpriced = times !== null && rows.some((_, i) => times[i] === null);
+
+  function what(row: RestRow): string {
+    const work = row.work;
+    switch (work.kind) {
+      case "pick": return t("flow.rest.dialog.pick", { defaultValue: "{n, plural, one {picks the first picture made} other {picks the first picture of each of #}}", n: work.n });
+      case "make": return t("flow.rest.dialog.make", { defaultValue: "{n, plural, one {makes 1 picture and picks it} other {makes 1 picture of each of # and picks it}}", n: work.n });
+      case "describeStyle": return t("flow.rest.dialog.describeStyle", { defaultValue: "the writer describes the look, then 1 picture is made and picked" });
+      case "writeCast": return t("flow.rest.dialog.writeCast", { defaultValue: "the writer suggests the cast from the brief, then 1 picture of each is made and picked" });
+      case "writeShots": return work.shots
+        ? t("flow.rest.dialog.finishShots", { defaultValue: "the writer finishes the shots" })
+        : work.filmSeconds
+          ? t("flow.rest.dialog.writeShots", { defaultValue: "the writer writes the shots to fill {time}", time: formatSeconds(work.filmSeconds) })
+          : t("flow.rest.dialog.writeShotsPlain", { defaultValue: "the writer writes the shots" });
+      case "pictures": return work.shotIds === null
+        ? t("flow.rest.dialog.picturesEach", { defaultValue: "1 picture for each shot" })
+        : t("flow.rest.dialog.picturesWork", { defaultValue: "{n, plural, one {# picture} other {# pictures}}, one a shot", n: work.shotIds.length });
+      case "clips": return work.draftIds === null
+        ? t("flow.rest.dialog.clipsEach", { defaultValue: "1 clip for each shot, at its clip size" })
+        : t("flow.rest.dialog.clipsWork", {
+          defaultValue: "{n, plural, one {# clip} other {# clips}} ({draft} draft size, {full} full size)",
+          n: (work.draftIds?.length ?? 0) + (work.fullIds?.length ?? 0), draft: work.draftIds?.length ?? 0, full: work.fullIds?.length ?? 0,
+        });
+      case "music": return t("flow.rest.dialog.musicWork", { defaultValue: "makes {time} of music and places it", time: formatSeconds(work.seconds) });
+    }
+  }
+
+  function timeOf(i: number): string {
+    if (times === null) return t("flow.rest.dialog.pricing", { defaultValue: "working it out…" });
+    const time = times[i];
+    if (!time) return rows[i].work.kind === "pick" ? t("flow.rest.dialog.instant", { defaultValue: "a moment" }) : t("flow.rest.dialog.unknown", { defaultValue: "time not known" });
+    return time.measured
+      ? t("flow.rest.dialog.measured", { defaultValue: "about {time}, measured", time: formatSeconds(time.seconds) })
+      : t("flow.rest.dialog.estimated", { defaultValue: "about {time}, estimated", time: formatSeconds(time.seconds) });
+  }
+
+  function problem(p: RestProblem) {
+    const get = (tab: ProjectAppTab, label: string) => onOpenAppTab ? (
+      <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab)}>{label}</button>
+    ) : null;
+    switch (p.kind) {
+      case "noWriter":
+        return <>{t("flow.rest.dialog.noWriter", { defaultValue: "No chat model is installed. The writer needs one." })} {get("chat-models", t("flow.rest.dialog.getWriter", { defaultValue: "Get a chat model" }))}</>;
+      case "writerNotLoaded":
+        return (
+          <>
+            {t("flow.rest.dialog.writerNotLoaded", { defaultValue: "The writer is not loaded." })}{" "}
+            {writerChoice && chat.onLoadChatModel ? (
+              <button type="button" className="secondary-button" onClick={() => void chat.onLoadChatModel?.(writerChoice.key)}>
+                {t("flow.rest.dialog.load", { defaultValue: "Load {model}", model: writerChoice.label })}
+              </button>
+            ) : null}
+          </>
+        );
+      case "noPictures":
+        return <>{t("flow.rest.dialog.noPictures", { defaultValue: "No picture model is installed." })} {get("image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" }))}</>;
+      case "noClips":
+        return <>{t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." })} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
+    }
+  }
+
+  const title = t("flow.doTheRest", { defaultValue: "Do the rest for me" });
+  return (
+    <div className="modal-overlay" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
+      <div ref={dialog} className="modal-content flow-rest-dialog" role="dialog" aria-modal="true" aria-labelledby="flow-rest-dialog-title" data-testid="rest-dialog">
+        <div className="modal-header">
+          <h3 id="flow-rest-dialog-title">{title}</h3>
+        </div>
+        <div className="modal-body">
+          {rows.length === 0 ? (
+            <p>{t("flow.rest.nothingLeft", { defaultValue: "Every step before Export is done." })}</p>
+          ) : (
+            <>
+              <p>{t("flow.rest.dialog.intro", { defaultValue: "These steps are not done yet. They run in order, with the models below:" })}</p>
+              <ul className="flow-rest-dialog__steps">
+                {rows.map((row, i) => (
+                  <li key={row.step} data-step={row.step}>
+                    <span><strong>{stepNames[row.step]}</strong>: {what(row)}</span>
+                    <span className="muted-text">{timeOf(i)}</span>
+                  </li>
+                ))}
+              </ul>
+              <dl className="flow-rest-dialog__models">
+                {models.map(([label, name]) => (
+                  <div key={label}><dt>{label}</dt><dd>{name}</dd></div>
+                ))}
+              </dl>
+              <p className="flow-rest-dialog__total">
+                <strong>{t("flow.rest.dialog.total", { defaultValue: "All of it" })}</strong>{" "}
+                {times === null
+                  ? t("flow.rest.dialog.pricing", { defaultValue: "working it out…" })
+                  : known.length
+                    ? unpriced
+                      ? t("flow.rest.dialog.totalPlus", { defaultValue: "about {time}, plus the writing", time: formatSeconds(total) })
+                      : t("flow.rest.dialog.totalAbout", { defaultValue: "about {time}", time: formatSeconds(total) })
+                    : t("flow.rest.dialog.unknown", { defaultValue: "time not known" })}
+              </p>
+              <p className="muted-text">
+                {t("flow.rest.dialog.grant", {
+                  defaultValue: "{hours, plural, one {Renders are approved for up to # hour.} other {Renders are approved for up to # hours.}} It takes the first picture of each and marks it Writer's pick, and stops before Export. You can stop it at any time.",
+                  hours,
+                })}
+              </p>
+              {problems.length ? (
+                <ul className="flow-rest-dialog__problems" role="alert">
+                  {problems.map((p) => <li key={p.kind}>{problem(p)}</li>)}
+                </ul>
+              ) : null}
+            </>
+          )}
+        </div>
+        <div className="modal-footer">
+          <button type="button" className="secondary-button" onClick={onCancel} data-autofocus={problems.length || !rows.length ? "" : undefined}>
+            {t("storyboard.cancel", { defaultValue: "Cancel" })}
+          </button>
+          {rows.length ? (
+            <button type="button" className="primary-button" disabled={busy || problems.length > 0} onClick={onStart}
+              data-autofocus={problems.length ? undefined : ""}>
+              {t("flow.rest.dialog.start", { defaultValue: "Start" })}
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -5,7 +5,6 @@ import type { StoryboardProject, StoryboardShot } from "../../../types";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { CaptionsPanel } from "../mixer/CaptionsPanel";
-import { PlanBrief } from "../PlanBrief";
 import { PlanShotRow } from "../PlanShotRow";
 import { SongRuler } from "../song/SongRuler";
 import { createUnsavedTextStore, trackSave, UnsavedTextContext, type UnsavedTextStore } from "../unsavedText";
@@ -104,21 +103,13 @@ describe("Your text was not saved", () => {
     expect(failed).not.toContain("Put it back");
   });
 
-  it("shows under the brief, the shot row's fields, a cast card, a caption and a section label when the project kept text", () => {
+  it("shows under the shot row's fields, a cast card, a caption and a section label when the project kept text", () => {
     const store = createUnsavedTextStore();
     const p = project({ shots: [shot("s1")] });
     store.set("plan:brief", { text: "My own brief", kind: "conflict" });
     store.set("plan:s1:stillPrompt", { text: "My picture prompt", kind: "failed" });
     store.set("caption:cap1", { text: "Hello there", kind: "failed" });
     store.set("song:section:1", { text: "Chorus", kind: "conflict" });
-
-    const brief = within(store, (
-      <PlanBrief story={story(p)} project={p} imageGallery={[]} canPropose proposing={false} elapsed={0} modelName={null} onPropose={noop} onOpenCast={noop} />
-    ));
-    expect(brief).toContain("My own brief");
-    expect(brief).toContain(">Put it back</button>");
-    // The notice sits outside the label, so the brief's name stays "Brief".
-    expect(brief.indexOf("unsaved-text")).toBeGreaterThan(brief.indexOf("</label>"));
 
     const row = within(store, <PlanShotRow story={story(p)} projectId={p.id} shot={p.shots[0]} number={1} canAsk={false} onModelMissing={noop} />);
     expect(row).toContain("My picture prompt");

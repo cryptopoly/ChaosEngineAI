@@ -120,6 +120,98 @@ class PlanTests(RestCase):
         self.assertEqual(self.plan(project)["current"], "pictures")
 
 
+class WriterCastTests(RestCase):
+    """D0244: a film with no cast and a chat model loaded gets the writer's cast; one picture each, the first picked."""
+
+    def setUp(self):
+        super().setUp()
+        rest._CAST_ASKED.clear()  # noqa: SLF001
+        self.addCleanup(rest._CAST_ASKED.clear)  # noqa: SLF001
+        self.asked: list[str] = []
+
+    def writer(self, characters):
+        def write(req, project, folder):
+            self.asked.append(project.id)
+            return characters
+        return write
+
+    def cast_adapter(self, characters, loaded=True):
+        return RestAdapter(jobs=lambda pid: [j for j in self.jobs if j.projectId == pid],
+                           starter=lambda req, project, ref_id: self.started.append(ref_id), can_make=can_make,
+                           store=self.store, can_write=lambda: loaded, writer=self.writer(characters))
+
+    def cast_state(self, project, loaded=True):
+        return {s["id"]: s["state"] for s in plan(project, self.film(project), can_make, lambda: loaded)["steps"]}["cast"]
+
+    def test_no_chat_model_or_a_cast_the_owner_skipped_stays_skipped(self):
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        self.assertEqual(self.cast_state(project, loaded=False), "skipped")
+        self.assertEqual(self.cast_state(project), "todo")
+        project = self.op(project, "set_flow", castSkipped=True)
+        self.assertEqual(self.cast_state(project), "skipped")
+        view = self.cast_adapter([{"name": "Elara", "description": "a keeper"}]).read(goal="", project_id=project.id)
+        self.assertIsNone(view.act)
+        self.assertEqual(self.asked, [])
+
+    def test_the_writer_cast_is_added_then_each_gets_one_picture_and_the_first_is_picked(self):
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        adapter = self.cast_adapter([{"name": "Elara", "description": "a keeper in a yellow coat", "inEveryShot": True},
+                                     {"name": "Tomas", "description": "a fisherman"}])
+        adapter.read(goal="", project_id=project.id).act(None)
+        project = self.store.load(project.id)
+        names = [r.name for r in project.references.characters]
+        self.assertEqual(names, ["Elara", "Tomas"])
+        self.assertEqual(self.asked, [project.id])
+        self.assertTrue(project.undoStack)  # one Undo, as the Cast step's suggestion
+        # Next: one picture of the first character, made by the app.
+        adapter.read(goal="", project_id=project.id).act(None)
+        self.assertEqual(self.started, [project.references.characters[0].id])
+        cid = project.references.characters[0].id
+        project = self.candidate(project, cid, 1)
+        adapter.read(goal="", project_id=project.id).act(None)
+        project = self.store.load(project.id)
+        picked = project.reference(cid).picked
+        self.assertIn(picked, project.flow.writerPicks)
+        # The writer is asked once only.
+        self.assertEqual(self.asked, [project.id])
+
+    def test_a_writer_that_finds_no_one_leaves_the_cast_skipped(self):
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        adapter = self.cast_adapter([])
+        adapter.read(goal="", project_id=project.id).act(None)
+        project = self.store.load(project.id)
+        self.assertEqual(project.references.characters, [])
+        self.assertEqual(self.cast_state(project), "skipped")
+        self.assertEqual(plan(project, self.film(project), can_make, lambda: True)["current"], "shots")
+
+    def test_the_app_adapter_reads_the_loaded_chat_model(self):
+        from backend_service.keep_going.adapters import adapter_for
+
+        state = SimpleNamespace(runtime=SimpleNamespace(loaded_model=None))
+        adapter = adapter_for("rest", state)
+        self.assertFalse(adapter._can_write())  # noqa: SLF001
+        state.runtime.loaded_model = SimpleNamespace(name="chat")
+        self.assertTrue(adapter._can_write())  # noqa: SLF001
+        self.assertIsNone(adapter_for("rest")._can_write)  # noqa: SLF001 - no app state: no writer
+
+    def test_the_real_writer_route_is_the_cast_steps_suggestion(self):
+        from unittest import mock
+
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        reply = {"characters": [{"name": "Elara", "description": "a keeper", "inEveryShot": True}], "model": "m", "seconds": 1}
+        req = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+        with mock.patch("backend_service.storyboard.planner_cast.suggest_cast", return_value=reply) as suggest:
+            self.assertEqual(rest.suggest_cast(req, project, self.folder(project)), reply["characters"])
+        suggest.assert_called_once()
+        from backend_service.storyboard.planner import PlanError
+
+        with mock.patch("backend_service.storyboard.planner_cast.suggest_cast", side_effect=PlanError("none", "bad-reply")):
+            self.assertEqual(rest.suggest_cast(req, project, self.folder(project)), [])
+        with mock.patch("backend_service.storyboard.planner_cast.suggest_cast", side_effect=PlanError("busy", "busy")):
+            with self.assertRaises(PlanError):
+                rest.suggest_cast(req, project, self.folder(project))
+
+
 class AdapterTests(RestCase):
     def test_first_candidate_is_picked_and_marked_then_the_owner_pick_clears_the_mark(self):
         project, sid = self.ref(self.new(), "style", "Look", "foggy blue dawn")
@@ -332,7 +424,7 @@ class ServiceTests(RestCase):
         state = SimpleNamespace(runtime=SimpleNamespace(loaded_model=loaded))
         return SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=state))), state
 
-    def test_nothing_left_and_no_model_for_the_writer_are_refused_but_picks_need_no_model(self):
+    def test_nothing_left_and_no_model_for_the_writer_are_refused_before_any_pick_but_picks_alone_need_no_model(self):
         from backend_service.lead import service
 
         request, state = self._request()
@@ -351,9 +443,27 @@ class ServiceTests(RestCase):
             with self.assertRaises(service.LeadError) as no_model:
                 service._start(request, done, "auto", 2, "rest")  # noqa: SLF001 - shots: the writer's
             self.assertEqual(str(no_model.exception), service.NO_MODEL)
+            # A style to pick, then the writer's steps: refused before anything is picked (design review B1).
             project, sid = self.ref(self.new(), "style", "Look", "fog")
-            service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            with self.assertRaises(service.LeadError):
+                service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            ctrl.start.assert_not_called()
+            # Only picks left (the style and the cast): they need no chat model.
+            picks_only = {"current": "style", "steps": [{"id": "style", "state": "todo"}, {"id": "cast", "state": "todo"},
+                                                        {"id": "shots", "state": "done"}, {"id": "timeline", "state": "skipped"}]}
+            with mock.patch.object(service, "_rest_plan", return_value=picks_only):
+                service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
             self.assertEqual(ctrl.start.call_args.kwargs["adapter"], "rest")
+            # A run stopped on a full thread: Carry on starts a fresh thread, then a new run.
+            full = SimpleNamespace(state="stopped", stop_code="context_full", adapter="rest")
+            ctrl.get.return_value = full
+            ctrl.start.reset_mock()
+            with mock.patch.object(service, "_rest_plan", return_value=picks_only), \
+                    mock.patch.object(service, "fresh") as fresh:
+                service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            fresh.assert_called_once_with(state, project)
+            ctrl.resume.assert_not_called()
+            ctrl.start.assert_called_once()
 
 
 if __name__ == "__main__":

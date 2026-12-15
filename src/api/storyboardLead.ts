@@ -91,21 +91,10 @@ export async function startLead(projectId: string, grant: LeadGrant, hours: numb
   return await request("POST", `${base(projectId)}/start`, job === "rest" ? { grant, hours, job } : { grant, hours });
 }
 
-export async function grantLead(projectId: string, grant: LeadGrant, hours: number): Promise<LeadSnapshot> {
-  return await request("POST", `${base(projectId)}/grant`, { grant, hours });
-}
-
 export async function stopLead(projectId: string): Promise<LeadSnapshot> {
   return await request("POST", `${base(projectId)}/stop`, {});
 }
 
-export async function messageLead(projectId: string, text: string): Promise<LeadSnapshot> {
-  return await request("POST", `${base(projectId)}/message`, { text });
-}
-
-export async function freshLead(projectId: string): Promise<LeadSnapshot> {
-  return await request("POST", `${base(projectId)}/fresh`, {});
-}
 
 /** Project id to the word on its card: working, needsYou or paused. */
 export async function fetchLeadStatuses(): Promise<Record<string, "working" | "needsYou" | "paused">> {

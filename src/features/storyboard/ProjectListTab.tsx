@@ -15,7 +15,6 @@ import { ProjectDialog, type ProjectDialogResult } from "./ProjectDialog";
 import { SampleProjectCard } from "./SampleProjectCard";
 import { StartFilmCard } from "./StartFilmCard";
 import { startProject } from "./briefHints";
-import { markByHand } from "./lead/byHand";
 import { newProjectDefaults, type VideoFitSource } from "./formatLogic";
 import { downloadProjectBundle, formatBundleBytes } from "./projectFiles";
 import { markMusicVideo } from "./projectRoute";
@@ -92,8 +91,6 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     if (shots.length > 0) await runStoryboardOp(payload.project.id, payload.project.revision, "start_undo_here", {}).catch(() => undefined);
     // Audit change 9: a music video opens with the stage rail on its Song stage.
     if (templateById(result.template).musicVideo) markMusicVideo(payload.project.id);
-    // Made from the by-hand ways in: the stage line keeps its own button on Overview.
-    markByHand(payload.project.id);
     return payload.project.id;
   }
 
@@ -238,7 +235,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     <div className="content-grid storyboard-page">
       <p className="muted-text span-2 studio-beta-note">
         {t("startFilm.betaNote", {
-          defaultValue: "Beta: the project lead is new. It can get stuck; your film is always saved and every step works by hand.",
+          defaultValue: "Beta: Do the rest for me is new. It can get stuck; your film is always saved and every step works by hand.",
         })}
       </p>
       <StartFilmCard

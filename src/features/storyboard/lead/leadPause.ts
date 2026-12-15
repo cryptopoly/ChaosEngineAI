@@ -9,8 +9,8 @@ import type { KeepGoingRun } from "../../../types";
 
 export type PauseKind =
   | "size" | "reload" | "full" | "stopped" | "message" | "restart" | "time" | "declined" | "unanswered"
-  | "long" | "stuck" | "owner" | "stalled" | "failed" | "step" | "other";
-export type PauseFix = "useSize" | "reload" | "fresh" | "carryOn";
+  | "long" | "stuck" | "owner" | "stalled" | "failed" | "step" | "noModel" | "notLoaded" | "other";
+export type PauseFix = "useSize" | "reload" | "fresh" | "carryOn" | "get";
 
 export interface LeadPause {
   kind: PauseKind;
@@ -25,7 +25,7 @@ export interface LeadPause {
 const KINDS: Record<string, PauseKind> = {
   context_full: "full",
   gpu_reload_failed: "reload",
-  model_unavailable: "reload",
+  model_unavailable: "notLoaded",  // no render unloaded it: never "after the render" (design review B1)
   user_stopped: "stopped",
   user_message: "message",
   app_restart: "restart",
@@ -48,7 +48,7 @@ const SIZE_KINDS = new Set<PauseKind>(["owner", "stuck", "long"]);
 /** Stops whose detail is an error of the app or the model's runtime, not words for the model. */
 const RAW_DETAIL = new Set(["gpu_reload_failed", "model_unavailable", "turn_failed", "repeated_error", "calls_unreadable", "context_full", "job_stalled", "step_failed"]);
 
-export function leadPause(run: KeepGoingRun | null, ready: LeadReady | null, modelLoaded: boolean): LeadPause | null {
+export function leadPause(run: KeepGoingRun | null, ready: LeadReady | null, modelLoaded: boolean, chatInstalled = 1): LeadPause | null {
   if (!run || run.state !== "stopped") return null;
   const code = run.stopCode ?? "";
   const kind = KINDS[code] ?? "other";
@@ -59,5 +59,9 @@ export function leadPause(run: KeepGoingRun | null, ready: LeadReady | null, mod
   }
   if (kind === "full") return { kind, fix: "fresh", details };
   if (kind === "reload") return { kind, fix: modelLoaded ? "carryOn" : "reload", details };
+  if (kind === "notLoaded") {
+    if (modelLoaded) return { kind: "reload", fix: "carryOn", details };
+    return chatInstalled > 0 ? { kind, fix: "reload", details } : { kind: "noModel", fix: "get", details };
+  }
   return { kind, fix: "carryOn", details };
 }

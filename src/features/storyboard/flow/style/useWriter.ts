@@ -1,7 +1,7 @@
 /** One request to the writer (the loaded chat model) at a time from a button: busy while it answers, its error. */
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { PlanChatDeps } from "../../PlanTab";
+import type { PlanChatDeps } from "../../planChatDeps";
 import { usePlanStatus } from "../../usePlan";
 
 export function describeError(err: unknown): string {

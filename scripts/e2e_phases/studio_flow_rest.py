@@ -1,10 +1,11 @@
 """Do the rest for me (WP9) against a live backend, with nothing rendered and no turn of a model.
 
 A project with style pictures and a character's pictures, none picked: the lead's snapshot says the rest starts at
-Style; "Do the rest" starts with no chat model (its style and cast steps are the app's own), picks the FIRST picture
-of each, marks both "Writer's pick" (``flow.writerPicks``), and stops when the shots need the writer (no chat model
-loaded); the owner's own pick takes the writer's mark off; a second press, now at Shots, is refused with no chat
-model; a film with no characters and the cast skipped has the cast skipped, and so does the style the owner skipped.
+Style. With no chat model loaded, "Do the rest" is refused before it picks anything, since the shots after the picks
+need the writer (design review B1): nothing is picked and no run starts. A film whose cast the owner skipped keeps it
+skipped, and so does the style the owner skipped. A film with no cast (D0244) has its cast to do when a chat model is
+loaded (the run asks the writer for it) and skipped when none is. The picks themselves ("Writer's pick", the owner's
+own pick taking the mark off) need a run that goes on, so they are checked in pytest and spec 65.
 
 With a chat model loaded the run part is not started (it would send the lead a real turn): the check then reads the
 plan and the refusal-free parts only and says so.
@@ -14,13 +15,9 @@ Called from phase 7 of ``scripts/e2e_test_suite.py`` as ``check(suite)``; return
 
 from __future__ import annotations
 
-import time
 from typing import Any
 
 from e2e_phases.studio_flow import _Api, _own_pictures
-
-RUN_WAIT_SECONDS = 30.0
-
 
 def _states(lead: dict[str, Any]) -> dict[str, str]:
     return {s["id"]: s["state"] for s in ((lead or {}).get("rest") or {}).get("steps") or []}
@@ -48,8 +45,8 @@ def check(suite: Any):
         style_id = api.project["references"]["styles"][-1]["id"]
         api.op("add_reference", {"kind": "character", "name": "Elara", "description": "a keeper in a yellow coat"})
         char_id = api.project["references"]["characters"][-1]["id"]
-        style_pics = _own_pictures(api, "styles", style_id, 2)
-        char_pics = _own_pictures(api, "characters", char_id, 2)
+        _own_pictures(api, "styles", style_id, 2)
+        _own_pictures(api, "characters", char_id, 2)
 
         code, lead = api.call("GET", base)
         if code != 200 or (lead or {}).get("rest", {}).get("current") != "style":
@@ -61,41 +58,28 @@ def check(suite: Any):
         loaded = ((workspace or {}).get("runtime") or {}).get("loadedModel")
         detail: dict[str, Any] = {"chatModelLoaded": bool(loaded)}
         if not loaded:
-            code, started = api.call("POST", f"{base}/start", {"grant": "manual", "hours": 1, "job": "rest"})
-            if code != 200 or ((started or {}).get("run") or {}).get("job") != "rest":
-                return "fail", f"Do the rest with style and cast to pick should start with no chat model: HTTP {code} {started}", {}
-            deadline = time.time() + RUN_WAIT_SECONDS
-            run: dict[str, Any] = {}
-            while time.time() < deadline:
-                code, lead = api.call("GET", base)
-                run = (lead or {}).get("run") or {}
-                if run.get("state") == "stopped":
-                    break
-                time.sleep(0.5)
-            if run.get("state") != "stopped":
-                return "fail", f"the run did not stop at Shots: {run}", {}
-            if run.get("stopCode") != "model_unavailable" or not run.get("resumable"):
-                return "fail", f"the shots need the writer: expected model_unavailable, got {run.get('stopCode')} {run.get('stopDetail')}", {}
+            code, refused = api.call("POST", f"{base}/start", {"grant": "auto", "hours": 1, "job": "rest"})
+            if code != 409:
+                return "fail", f"Do the rest with the writer's steps ahead and no chat model should be refused: HTTP {code} {refused}", {}
+            code, lead = api.call("GET", base)
+            if (lead or {}).get("run") is not None:
+                return "fail", f"a refused start should leave no run: {(lead or {}).get('run')}", {}
             code, body = api.call("GET", f"/api/storyboard/projects/{pid}")
             api.project = (body or {}).get("project") or api.project
             style, char = api.ref("styles", style_id), api.ref("characters", char_id)
             picks = (api.project.get("flow") or {}).get("writerPicks") or []
-            if style.get("picked") != style_pics[0] or char.get("picked") != char_pics[0]:
-                return "fail", f"the first picture of each should be picked: style {style.get('picked')}, cast {char.get('picked')}", {}
-            if set(picks) != {style_pics[0], char_pics[0]}:
-                return "fail", f"both picks should be marked Writer's pick: {picks}", {}
-            if (lead.get("rest") or {}).get("current") != "shots":
-                return "fail", f"after the picks the rest is at Shots: {lead.get('rest')}", {}
-            api.op("pick_candidate", {"refId": style_id, "candidateId": style_pics[1]})
-            if style_pics[0] in ((api.project.get("flow") or {}).get("writerPicks") or []):
-                return "fail", "the owner's own pick should take the writer's mark off", {}
-            code, refused = api.call("POST", f"{base}/start", {"grant": "manual", "hours": 1, "job": "rest"})
-            if code != 409:
-                return "fail", f"Do the rest at Shots with no chat model should be refused: HTTP {code}", {}
-            detail["picked"] = 2
+            if style.get("picked") or char.get("picked") or picks:
+                return "fail", f"a refused start should pick nothing: style {style.get('picked')}, cast {char.get('picked')}, marks {picks}", {}
+            detail["refusedBeforePicks"] = True
 
         other.create("e2e do the rest, no cast")
-        other.op("set_flow", {"castSkipped": True, "styleSkipped": True})
+        other.op("set_flow", {"styleSkipped": True})
+        code, unskipped = other.call("GET", f"/api/storyboard/projects/{other.project['id']}/lead")
+        want = "todo" if loaded else "skipped"  # the writer suggests a cast only with a chat model to write it
+        if code != 200 or _states(unskipped).get("cast") != want:
+            return "fail", f"a film with no cast, chat model loaded {bool(loaded)}: cast should be {want}: {unskipped.get('rest')}", {}
+        detail["castWithNoCharacters"] = want
+        other.op("set_flow", {"castSkipped": True})
         code, plain = other.call("GET", f"/api/storyboard/projects/{other.project['id']}/lead")
         states = _states(plain)
         if states.get("cast") != "skipped" or states.get("style") != "skipped" or (plain.get("rest") or {}).get("current") != "shots":

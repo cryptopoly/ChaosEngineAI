@@ -19,7 +19,7 @@ describe("the start card (D0230)", () => {
     expect(html).toMatch(/<textarea[^>]*aria-labelledby="start-film-title"/);
     expect(html).toMatch(/<textarea[^>]*maxLength="4000"/);
     expect(html).toContain("A one-minute trailer for a puppet fantasy film.");
-    expect(html).toContain("The project lead (a chat model on this computer) plans it with you. Nothing renders until you approve.");
+    expect(html).toContain("Opens the film&#x27;s Overview with your words as its brief. Nothing renders until you ask.");
     expect(html).toMatch(/<button type="button" class="primary-button start-film__start" disabled=""[^>]*>Start</);
     expect(html.match(/primary-button/g)).toHaveLength(1);
   });
@@ -76,19 +76,19 @@ describe("the status word on a project card (D0230)", () => {
       <ProjectCard card={{ ...data, ...extra }} now={0} onOpen={() => undefined} onExport={() => undefined} onRename={() => undefined} onDelete={() => undefined} />,
     );
 
-  it("reads Exported once the film is exported, else By hand", () => {
+  it("reads Exported once the film is exported, else In progress", () => {
     expect(cardStatus({ exported: true })).toBe("exported");
     expect(cardStatus({ exported: false })).toBe("byHand");
     expect(cardStatus({})).toBe("byHand");
     expect(render({ exported: true })).toContain('<span class="project-card__status">Exported</span>');
-    expect(render({})).toContain('<span class="project-card__status">By hand</span>');
+    expect(render({})).toContain('<span class="project-card__status">In progress</span>');
     // A film started from a brief, with nothing made yet, is not "by hand".
     const briefed = { ...project, plan: { brief: "A tea shop advert" } } as unknown as StoryboardProject;
     expect(render({ project: briefed })).toContain('<span class="project-card__status">Ready to start</span>');
     expect(cardStatus({ project: { ...briefed, shots: [{ id: "s1" }] } as unknown as StoryboardProject })).toBe("byHand");
-    // The lead's word goes first.
-    expect(render({ exported: true, lead: "working" })).toContain('<span class="project-card__status">Lead working</span>');
+    // The run's word goes first: Do the rest at work, a question, a stop (design review B2).
+    expect(render({ exported: true, lead: "working" })).toContain('<span class="project-card__status">Doing the rest</span>');
     expect(render({ lead: "needsYou" })).toContain('<span class="project-card__status">Needs you</span>');
-    expect(render({ lead: "paused" })).toContain('<span class="project-card__status">Lead paused</span>');
+    expect(render({ lead: "paused" })).toContain('<span class="project-card__status">Stopped</span>');
   });
 });

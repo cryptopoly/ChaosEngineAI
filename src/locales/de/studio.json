@@ -2169,18 +2169,6 @@
       "templateNote": "Kopiert einen fertigen Film aus vier Shots (16:9, 480p, 24 fps) mit Standbildern und Clips. Ändere nach dem Öffnen, was du willst."
     },
     "plan": {
-      "brief": {
-        "count": "{n} von 4000 Zeichen",
-        "label": "Auftrag",
-        "placeholder": "Ein einminütiger Werbespot für einen kleinen Teeladen: ruhige Morgen, loser Tee, der langsam aufgegossen wird, Stammgäste, die sich zu Hause fühlen. Ende am Ladenschild.",
-        "subtitle": "Sag, wofür der Film ist und wie er sich anfühlen soll. Das Modell schlägt die Shots vor; du bearbeitest sie, bevor etwas gerendert wird.",
-        "title": "Die Idee"
-      },
-      "count": {
-        "label": "Shots",
-        "value": "{n} Shots",
-        "autoRange": "{low} bis {high}, das Modell wählt"
-      },
       "field": {
         "motion": "Bewegung",
         "motionOf": "Bewegungs-Prompt von Shot {n}",
@@ -2194,8 +2182,6 @@
         "titleOf": "Titel von Shot {n}"
       },
       "length": {
-        "any": "Beliebig",
-        "label": "Länge",
         "minutes": "{n} Min.",
         "minutesSeconds": "{m} Min. {s} s",
         "seconds": "{n} s",
@@ -2216,42 +2202,11 @@
         "vision": "· liest deine Bilder",
         "leadHas": "Die Projektleitung hat das Chat-Modell. Es ist wieder frei, wenn sie fertig ist."
       },
-      "motion": "Bewegung",
-      "pictures": {
-        "add": "Bild hinzufügen",
-        "edit": "Den Stil unter Besetzung bearbeiten",
-        "hint": "Screenshots oder Fotos des gewünschten Looks. Hierher ziehen; es wird nichts aus dem Web geholt.",
-        "label": "Stilbilder",
-        "pickerTitle": "Ein Stilbild hinzufügen"
-      },
       "proposal": {
-        "again": "Erneut versuchen",
-        "append": "Nach {n, plural, one {# Shot} other {# Shots}} anfügen",
-        "confirmBody": "{n, plural, one {# Shot hat Bilder oder Clips.} other {# Shots haben Bilder oder Clips.}} Sie verschwinden vom Board; Rückgängig bringt sie mit ihren Takes zurück.",
         "confirmTitle": "Die Shots ersetzen?",
-        "discard": "Verwerfen",
-        "eyebrow": "Vorgeschlagen von {model} in {n} s",
-        "lengthLong": "Länger als die {target} s, die angefragt waren",
-        "lengthOk": "Etwa {target} s, wie angefragt",
-        "lengthShort": "Kürzer als die {target} s, die angefragt waren",
         "lockedHint": "Entsperre die gesperrten Shots, um sie zu ersetzen.",
         "lockedNote": "{n, plural, one {# Shot ist gesperrt, daher ist Ersetzen aus.} other {# Shots sind gesperrt, daher ist Ersetzen aus.}}",
-        "replace": "Die Shots ersetzen",
-        "title": "{n, plural, one {# Shot} other {# Shots}} · {total} s",
-        "use": "Diese {n} Shots verwenden",
-        "capMemory": "Shots dauern bis zu {cap} s: ein längerer Clip passt in der Filmgröße nicht in den Speicher dieses Computers.",
-        "cannotFill": "{max} Shots mit bis zu {cap} s sind hier das Maximum eines Vorschlags. Weitere Shots im Schritt „Shots“ hinzufügen.",
-        "fill": "Auf {target} s auffüllen",
-        "fillTitle": "Verlängert die Shots bis zum Maximum für diese Filmgröße und bittet das Modell dann um weitere Shots."
-      },
-      "propose": {
-        "again": "Neue Shots vorschlagen",
-        "button": "Shots vorschlagen",
-        "needBrief": "Schreib zuerst ein paar Worte.",
-        "needModel": "Lade zuerst ein Chat-Modell.",
-        "safe": "Nichts ändert sich, bis du dich entscheidest, die Shots zu verwenden.",
-        "wait": "{model} schreibt. Ein großes Modell kann eine oder zwei Minuten brauchen.",
-        "working": "Shots werden geschrieben … {n} s"
+        "replace": "Die Shots ersetzen"
       },
       "rework": {
         "applied": "Verwendet. Rückgängig stellt den alten Prompt wieder her.",
@@ -2268,12 +2223,6 @@
       },
       "seconds": "{n} s",
       "send": "Senden",
-      "shots": {
-        "empty": "Noch keine Shots. Schreibe ein Briefing und lass Shots vorschlagen oder füge sie einzeln im Schritt „Shots“ hinzu.",
-        "title": "Shots",
-        "toBoard": "Unter „Bilder“ erstellen",
-        "variationsAll": "Variationen für jeden Shot…"
-      },
       "tab": "Plan",
       "suggest": {
         "label": "Vorschlag:",
@@ -2290,14 +2239,8 @@
       }
     },
     "style": {
-      "defaultName": "Look",
-      "modePictures": "Der Stil geht als Bilder ein: {model} nimmt {n, plural, one {# Referenzbild} other {# Referenzbilder}} an.",
-      "modeWords": "Der Stil geht als Worte in jeden Prompt ein: {model} kann keine Referenzbilder annehmen.",
-      "modeWordsChosen": "Der Stil geht als Worte in jeden Prompt ein, wie in Besetzung eingestellt.",
       "paletteLabel": "Aus den Bildern ausgelesene Farben",
-      "pictureAlt": "{name}, Bild {n}",
       "removeColour": "Farbe {colour} entfernen",
-      "thisModel": "dieses Standbild-Modell",
       "use": {
         "auto": "Automatisch",
         "autoBody": "Als Referenzbilder, wenn das Standbild-Modell sie annimmt, sonst als Worte im Prompt.",
@@ -2572,15 +2515,15 @@
       "variant": "Variante",
       "status": {
         "exported": "Exportiert",
-        "byHand": "Von Hand",
-        "working": "Projektleitung arbeitet",
         "needsYou": "Braucht dich",
-        "paused": "Projektleitung pausiert",
         "ready": "Bereit zum Start",
         "makingPictures": "Bilder werden erstellt, {n} von {total}",
         "picturesPaused": "Bilder pausiert, {n} von {total} fertig",
         "makingClips": "Clips werden erstellt, {n} von {total}",
-        "clipsPaused": "Clips pausiert, {n} von {total} fertig"
+        "clipsPaused": "Clips pausiert, {n} von {total} fertig",
+        "rest": "Erledigt den Rest",
+        "stopped": "Angehalten",
+        "inProgress": "In Arbeit"
       }
     },
     "deleteBody": "{name} und alle Takes, Standbilder und Sounds in seinem Ordner werden gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -3591,7 +3534,6 @@
   "viewer": {
     "open": "Groß öffnen",
     "openShot": "Shot {n} groß öffnen",
-    "openPicture": "Bild {n} groß öffnen",
     "previous": "Zurück",
     "next": "Weiter",
     "place": "{n} von {count}",
@@ -3600,14 +3542,13 @@
   "startFilm": {
     "title": "Welchen Film möchtest du machen?",
     "placeholder": "Ein einminütiger Trailer für einen Puppen-Fantasyfilm. Eine Hauptfigur, die in jedem Shot gleich aussieht. Eine spannungsvolle Filmmusik. Der Titel am Ende. 1080p.",
-    "hint": "Die Projektleitung (ein Chat-Modell auf diesem Computer) plant ihn mit dir. Nichts wird gerendert, bis du zustimmst.",
     "noChatModel": "Noch kein Chat-Modell installiert. Du kannst trotzdem starten: Der nächste Bildschirm zeigt, was du herunterladen musst.",
     "start": "Start",
     "failed": "Das Projekt konnte nicht gestartet werden.",
     "byHand": "Oder von Hand beginnen:",
     "blank": "Leer oder Vorlage",
     "musicVideo": "Musikvideo",
-    "betaNote": "Beta: Die Projektleitung ist neu. Sie kann hängen bleiben; dein Film ist immer gespeichert und jeder Schritt funktioniert von Hand.",
+    "betaNote": "Beta: „Mach den Rest für mich“ ist neu. Es kann hängen bleiben; dein Film ist immer gespeichert und jeder Schritt funktioniert von Hand.",
     "read": {
       "noLength": "keine Länge genannt",
       "minutes": "etwa {n} min",
@@ -3618,107 +3559,18 @@
     "why": {
       "offline": "Start ist aus, bis die Engine der App antwortet.",
       "short": "Schreibe noch ein paar Worte, um zu starten."
-    }
+    },
+    "openHint": "Öffnet die Übersicht des Films mit deinem Text als Briefing. Nichts wird gerendert, bis du es willst."
   },
   "lead": {
     "backToFilm": "Zurück zu {film}",
-    "card": {
-      "idle": "Die Projektleitung ist untätig.",
-      "open": "Unterhaltung öffnen",
-      "ask": "Projektleitung fragen",
-      "startFirst": "Starte die Projektleitung zuerst in der Übersicht",
-      "restingKept": "Die Projektleitung liest das, wenn ihr Render fertig ist"
-    },
-    "title": "Projektleitung",
-    "reply": {
-      "send": "An die Projektleitung senden",
-      "label": "Nachricht an die Projektleitung",
-      "resting": "Die Projektleitung ruht, während das rendert. Sie liest deine Nachricht, wenn sie zurück ist.",
-      "answer": "Der Projektleitung antworten…",
-      "change": "Änderung wünschen…",
-      "placeholder": "Sag der Projektleitung, was sie tun oder ändern soll…",
-      "pauses": "Eine Nachricht pausiert die Projektleitung nach diesem Schritt. Weitermachen gibt ihr den Film zurück.",
-      "sendShort": "Senden"
-    },
-    "thread": {
-      "needsYou": "Die Projektleitung braucht dich",
-      "steps": "{n, plural, one {# Schritt} other {# Schritte}} · Details",
-      "you": "Du"
-    },
-    "shots": {
-      "writing": "Die Shots werden geschrieben… {seconds} s",
-      "intro": "Hier ist eine Shot-Liste für dein Briefing. Die Projektleitung arbeitet nach diesen Shots.",
-      "without": "Ohne Shot-Liste starten"
-    },
-    "idle": "Die Projektleitung ist untätig. Starte sie, wann du willst; sie macht mit dem Film weiter, wie er ist.",
     "notes": {
       "title": "Notizen",
-      "noMusic": "Der Film hat keine Musik: Nichts auf diesem Computer kann sie bisher erzeugen. Hole dir unter Musik ein Musikmodell samt Paket und bitte die Projektleitung dann, Musik hinzuzufügen.",
       "castWords": "{n, plural, one {# Bild wurde} other {# Bilder wurden}} ohne das Besetzungsbild erstellt: Das Bildmodell kann keins nutzen.",
       "tries": "Shot {shot} brauchte {tries} Versuche.",
-      "failed": "{n, plural, one {Shot {list} ist fehlgeschlagen} other {Shots {list} sind fehlgeschlagen}} und {n, plural, one {braucht} other {brauchen}} noch einen Blick."
-    },
-    "paused": {
-      "restart": "Die App wurde geschlossen, während die Projektleitung arbeitete. Alles bisher Erstellte ist gespeichert.",
-      "fresh": "Neuen Thread mit der Projektleitung starten",
-      "hoursLabel": "Stunden",
-      "keepsAuto": "Sie macht von selbst weiter, bis zu {hours, plural, one {# Stunde} other {# Stunden}}. Ändern steht oben.",
-      "keepsManual": "Sie fragt zuerst nach, wie bisher. Ändern steht oben."
-    },
-    "ready": {
-      "contextShort": "Dieses Chatmodell kann sich nur eine kurze Unterhaltung merken. Bei einem langen Film muss die Projektleitung vielleicht zwischendurch neu ansetzen.",
-      "lead": {
-        "ok": "Projektleitung: {model}. Es kann Werkzeuge nutzen.",
-        "anyway": "Projektleitung: {model}. Es ist nicht als werkzeugfähig bekannt, daher kommt es vielleicht nicht weit.",
-        "noTools": "{model} ist nicht als werkzeugfähig bekannt. Die Projektleitung braucht ein Chat-Modell, das es ist.",
-        "notLoaded": "Kein Chat-Modell geladen. Die Projektleitung ist ein Chat-Modell, das auf diesem Computer läuft.",
-        "none": "Kein Chat-Modell installiert. Die Projektleitung ist ein Chat-Modell, das auf diesem Computer läuft."
-      },
-      "pictures": {
-        "keeps": "Bilder: {model}. Es behält das Aussehen einer Figur anhand eines Besetzungsbilds.",
-        "words": "Bilder: {model}. Es kann kein Besetzungsbild nutzen, daher wird eine Figur in Worten beschrieben und sieht von Shot zu Shot vielleicht anders aus.",
-        "missing": "Kein Bildmodell installiert. Der Film braucht eins für seine Bilder.",
-        "gone": "Das Bildmodell des Films ({model}) ist nicht installiert."
-      },
-      "clips": {
-        "ok": "Clips: {model} mit {size}.",
-        "tight": "Clips: {model} mit {size} ist auf diesem Computer knapp. Es wird langsam sein.",
-        "wontfit": "{model} kann auf diesem Computer keine Clips mit {size} erstellen.",
-        "missing": "Kein Videomodell installiert. Der Film braucht eins für seine Clips.",
-        "gone": "Das Videomodell des Films ({model}) ist nicht installiert.",
-        "words": "Clips: {model} macht Clips nur aus Worten, daher kann ein Clip nicht vom Bild seines Shots starten."
-      },
-      "music": {
-        "ok": "Musik: {model}.",
-        "missing": "Auf diesem Computer ist kein Musikmodell bereit, daher hat der Film keine Musik."
-      },
-      "rest": "Die Projektleitung ruht, während ein Render läuft, damit der Render den Speicher bekommt.",
-      "fix": {
-        "loading": "Wird geladen…",
-        "load": "{model} laden",
-        "chatModels": "Chat-Modelle öffnen",
-        "anyway": "Trotzdem versuchen",
-        "imageModels": "Bildmodelle öffnen",
-        "useSize": "{size} verwenden (passt)",
-        "keepSize": "{size} trotzdem behalten",
-        "musicModels": "Musikmodelle öffnen",
-        "videoModels": "Videomodelle öffnen",
-        "lookLabel": "Modell wählen, das ein Aussehen behält"
-      },
-      "level": {
-        "stop": "Muss behoben werden:",
-        "warn": "Hinweis:"
-      }
-    },
-    "setup": {
-      "noBrief": "Ohne Briefing macht die Projektleitung mit dem Film weiter, wie er ist: Sie erstellt, was fehlt.",
-      "before": "Bevor wir starten",
-      "checking": "Die Modelle werden geprüft…",
-      "fixFirst": "Start ist aus, bis die oben markierten Zeilen behoben sind.",
-      "again": "Projektleitung erneut starten",
-      "start": "Projektleitung starten",
-      "byHand": "Stattdessen von Hand arbeiten",
-      "checkingFirst": "Start ist aus, solange die Modelle geprüft werden."
+      "failed": "{n, plural, one {Shot {list} ist fehlgeschlagen} other {Shots {list} sind fehlgeschlagen}} und {n, plural, one {braucht} other {brauchen}} noch einen Blick.",
+      "picks": "{n, plural, one {# Wahl des Autors} other {# Wahlen des Autors}} bei {step}",
+      "noMusicGet": "Der Film hat keine Musik: Nichts auf diesem Computer kann sie bisher machen. Hol dir in Musik ein Musikmodell und sein Paket."
     },
     "status": {
       "setup": "Wartet darauf, dass du die Einrichtung prüfst.",
@@ -3730,14 +3582,10 @@
       "thinking": "Nächster Schritt wird ausgearbeitet…",
       "question": "Hat eine Frage an dich.",
       "finished": "Der Film ist fertig.",
-      "review": "Prüfen",
-      "answer": "Antworten",
       "carryOn": "Weitermachen",
       "export": "Export",
       "carrying": "Macht von selbst weiter · noch {hours} h {minutes} min.",
-      "stop": "Stoppen",
-      "writing": "Schreibt die Shots…",
-      "shots": "Hat eine Shotliste, die du prüfen kannst."
+      "stop": "Stoppen"
     },
     "name": "Leitung",
     "pause": {
@@ -3757,30 +3605,15 @@
         "owner": "Pausiert: Es braucht deine Entscheidung.",
         "stalled": "Pausiert: Ein Render bewegt sich nicht mehr.",
         "failed": "Pausiert: Das Chat-Modell ist fehlgeschlagen.",
-        "reloaded": "Pausiert: Das Chat-Modell ist wieder geladen."
+        "reloaded": "Pausiert: Das Chat-Modell ist wieder geladen.",
+        "notLoaded": "Pausiert: Das Chat-Modell ist nicht geladen.",
+        "noModel": "Pausiert: Kein Chat-Modell ist installiert."
       },
       "fix": {
         "useSize": "{size} verwenden",
-        "reload": "Modell erneut laden"
-      },
-      "details": "Details",
-      "full": {
-        "size": "{model} kann auf diesem Computer keine Clips mit {size} erstellen, daher hat die Projektleitung gestoppt.",
-        "sizePlain": "Clips mit {size} passen nicht auf diesen Computer, daher hat die Projektleitung gestoppt.",
-        "reload": "Das Chat-Modell konnte nach dem Render nicht wieder geladen werden. Alles bisher Erstellte ist gespeichert.",
-        "reloaded": "Das Chat-Modell ist wieder geladen. Die Projektleitung kann weitermachen.",
-        "full": "Diese Unterhaltung ist voll. Der Film ist gespeichert, und ein neuer Thread macht von dort weiter.",
-        "stopped": "Du hast die Projektleitung gestoppt. Alles bisher Erstellte ist gespeichert.",
-        "message": "Die Projektleitung hat pausiert, um deine Nachricht zu lesen.",
-        "time": "Die erlaubte Zeit ist abgelaufen.",
-        "declined": "Du hast den Plan abgelehnt. Sag der Projektleitung, was sie ändern soll, oder mach weiter.",
-        "unanswered": "Ein Plan wartete auf deine Antwort, daher wurde nichts erstellt.",
-        "long": "Die Projektleitung hat lange gearbeitet, ohne fertig zu werden. Sieh dir den Film an und mach dann weiter.",
-        "stuck": "Die Projektleitung hängt fest: Sie hat immer wieder dasselbe versucht, und nichts hat sich geändert. Sag ihr, was sie anders machen soll, oder mach weiter.",
-        "owner": "Die Projektleitung wollte die Größe oder die Modelle des Films ändern. Die gehören dir: Ändere sie in der Filmeinrichtung oder sag der Projektleitung, sie soll so weitermachen.",
-        "stalled": "Ein Render hat {minutes} Minuten lang keinen Fortschritt gemacht, daher hat die Projektleitung gestoppt.",
-        "failed": "Das Chat-Modell hat nicht geantwortet. Alles bisher Erstellte ist gespeichert.",
-        "other": "Die Projektleitung hat pausiert. Alles bisher Erstellte ist gespeichert."
+        "reload": "Modell erneut laden",
+        "get": "Chat-Modell holen",
+        "load": "Chat-Modell laden"
       }
     },
     "hold": {
@@ -3789,27 +3622,6 @@
       "waiting": "Die Projektleitung wartet in der Übersicht auf dein OK.",
       "working": "Die Projektleitung arbeitet.",
       "note": "Solange die Projektleitung arbeitet, sind Erstellen, Exportieren und das Laden eines Chat-Modells aus. Text, Reihenfolge und Besetzung kannst du weiter bearbeiten."
-    },
-    "work": {
-      "chooseFirst": "Wähle, wie die Projektleitung arbeiten soll.",
-      "title": "Wie soll die Projektleitung arbeiten?",
-      "auto": {
-        "name": "Von selbst weitermachen",
-        "text": "Sie macht den Film ohne Nachfrage vor jedem Schritt, bis zu {hours, plural, one {# Stunde} other {# Stunden}}. Du kannst sie jederzeit stoppen."
-      },
-      "suggested": "Empfohlen auf diesem Computer",
-      "suggestedWhy": "Das Chat-Modell wird für jeden Render entladen und danach wieder geladen, daher summiert sich das Warten auf dein OK jedes Mal.",
-      "manual": {
-        "name": "Erst fragen",
-        "text": "Sie zeigt dir jeden Schritt und wartet auf dein OK, bevor etwas gerendert wird."
-      },
-      "line": {
-        "autoLeft": "Macht von selbst weiter, noch {h, plural, =0 {} other {# h }}{m, plural, =0 {} other {# min }}",
-        "auto": "Macht von selbst weiter",
-        "manual": "Fragt zuerst"
-      },
-      "change": "Ändern",
-      "use": "Dies verwenden"
     }
   },
   "format": {
@@ -4431,7 +4243,6 @@
     "rest": {
       "finished": "Alles vor dem Export ist erledigt. Sieh dir den Film an und exportiere ihn.",
       "pauseShort": "Pausiert: ein Schritt ließ sich nicht erledigen.",
-      "pauseFull": "Ein Schritt ließ sich nicht erledigen, daher hat „Mach den Rest für mich“ angehalten. Alles bisher Gemachte ist gespeichert.",
       "doing": "Erledige den Rest · {step}",
       "doingPlain": "Erledige den Rest",
       "stop": "Stoppen",
@@ -4439,7 +4250,49 @@
       "leadAtWork": "Die Leitung arbeitet gerade an diesem Film.",
       "title": "Erledigt die noch offenen Schritte der Reihe nach und nimmt jeweils das erste Bild. Hält vor dem Export an.",
       "writerPick": "Wahl des Autors",
-      "writerPickTitle": "Gewählt von „Mach den Rest für mich“. Wähle ein anderes, um es zu ändern."
+      "writerPickTitle": "Gewählt von „Mach den Rest für mich“. Wähle ein anderes, um es zu ändern.",
+      "writerChipTitle": "Das Chat-Modell, das als Autor arbeitet, wenn du darum bittest.",
+      "writerChip": "Autor: {model}",
+      "noWriter": "Kein Autor",
+      "dialog": {
+        "none": "keins",
+        "writer": "Autor",
+        "picturesModel": "Bilder",
+        "clipsModel": "Clips",
+        "musicModel": "Musik",
+        "pick": "{n, plural, one {nimmt das erste gemachte Bild} other {nimmt jeweils das erste Bild von #}}",
+        "make": "{n, plural, one {macht 1 Bild und nimmt es} other {macht je 1 Bild von # und nimmt es}}",
+        "describeStyle": "der Autor beschreibt den Look, dann wird 1 Bild gemacht und genommen",
+        "writeCast": "der Autor schlägt die Besetzung aus dem Briefing vor, dann wird je 1 Bild gemacht und genommen",
+        "finishShots": "der Autor stellt die Einstellungen fertig",
+        "writeShots": "der Autor schreibt die Einstellungen für {time}",
+        "writeShotsPlain": "der Autor schreibt die Einstellungen",
+        "picturesEach": "1 Bild für jede Einstellung",
+        "picturesWork": "{n, plural, one {# Bild} other {# Bilder}}, eins pro Einstellung",
+        "clipsEach": "1 Clip für jede Einstellung, in ihrer Clipgröße",
+        "clipsWork": "{n, plural, one {# Clip} other {# Clips}} ({draft} in Entwurfsgröße, {full} in voller Größe)",
+        "musicWork": "macht {time} Musik und legt sie an",
+        "pricing": "wird berechnet…",
+        "instant": "einen Moment",
+        "unknown": "Dauer unbekannt",
+        "measured": "etwa {time}, gemessen",
+        "estimated": "etwa {time}, geschätzt",
+        "noWriter": "Kein Chat-Modell ist installiert. Der Autor braucht eins.",
+        "getWriter": "Chat-Modell holen",
+        "writerNotLoaded": "Der Autor ist nicht geladen.",
+        "load": "{model} laden",
+        "noPictures": "Kein Bildmodell ist installiert.",
+        "getPictures": "Bildmodell holen",
+        "noClips": "Kein Clipmodell ist installiert.",
+        "getClips": "Clipmodell holen",
+        "intro": "Diese Schritte sind noch offen. Sie laufen der Reihe nach, mit diesen Modellen:",
+        "total": "Alles zusammen",
+        "totalPlus": "etwa {time}, dazu das Schreiben",
+        "totalAbout": "etwa {time}",
+        "grant": "{hours, plural, one {Renders sind für bis zu # Stunde freigegeben.} other {Renders sind für bis zu # Stunden freigegeben.}} Es nimmt jeweils das erste Bild, markiert es als Wahl des Autors und hält vor dem Export an. Du kannst es jederzeit stoppen.",
+        "start": "Starten"
+      },
+      "name": "Den Rest erledigen"
     },
     "run": {
       "makingPictures": "Bilder werden erstellt",

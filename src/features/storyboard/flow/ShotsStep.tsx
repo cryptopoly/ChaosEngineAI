@@ -48,7 +48,7 @@ function songShown(project: StoryboardProject, guide: FlowStepProps["guide"]): b
   return Boolean(guide?.stages.stages.some((stage) => (stage.id === "song" || stage.id === "lipsync") && stage.applies));
 }
 
-export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focus, leadCard }: FlowStepProps) {
+export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focus }: FlowStepProps) {
   const { t, i18n } = useTranslation("studio");
   const chat = deps.chat ?? {};
   const plan = planOf(project);
@@ -273,7 +273,6 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
           </>
         )}
       </div>
-      <aside className="flow-shots__aside">{leadCard}</aside>
     </div>
   );
 }

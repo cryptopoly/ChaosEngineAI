@@ -525,15 +525,7 @@
       "shotClip": "片段:{time}",
       "unknownTime": "時間未知",
       "moreShots": "另外 {count} 個鏡頭",
-      "total": "總計",
-      "leadSubtitle": "負責人想製作這些內容。在您核准前不會轉譯任何內容。",
-      "approveStep": "核准此步驟",
-      "approveCarryOn": "核准並繼續，不再詢問",
-      "decline": "拒絕",
-      "carryNote": "影片完成、需要您處理或時間用完時，它會自行停止。",
-      "totalSome": "有時間的部分共約 {time}，其餘的暫時沒有時間。",
-      "totalAll": "共約 {time}。",
-      "carryHoursShort": "小時"
+      "total": "總計"
     },
     "job": {
       "declined": "已拒絕。未產生任何內容。",

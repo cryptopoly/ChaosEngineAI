@@ -120,14 +120,17 @@ class GenericAdapter:
                     summary="", next_step=step, complete=done, project_id=project_id)
 
 
-def _rest() -> Any:
-    from backend_service.keep_going.rest import RestAdapter
+def _rest(state: Any = None) -> Any:
+    from backend_service.keep_going.rest import RestAdapter, chat_loaded
 
-    return RestAdapter()
+    return RestAdapter(can_write=chat_loaded(state))
 
 
 ADAPTERS: dict[str, Callable[[], Any]] = {"storyboard": StoryboardAdapter, "generic": GenericAdapter, "rest": _rest}
 
 
-def adapter_for(name: str | None) -> Any:
+def adapter_for(name: str | None, state: Any = None) -> Any:
+    """The adapter for a run; the app's state lets "Do the rest" see whether a chat model can write a cast."""
+    if name == "rest":
+        return _rest(state)
     return ADAPTERS.get(name or "storyboard", StoryboardAdapter)()

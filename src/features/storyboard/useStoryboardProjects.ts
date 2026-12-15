@@ -34,7 +34,7 @@ export interface ProjectCardData {
   seconds: number;
   /** The film has been exported since its last change (the guide's Export stage is done). */
   exported?: boolean;
-  /** What the project's lead is doing, when it has one that is not idle. */
+  /** What the project's run ("Do the rest for me") is doing, when it has one that is not idle. */
   lead?: LeadCardWord;
   /** A render being made or paused (design review M2): its step and how far it is. */
   render?: CardRender | null;
@@ -58,15 +58,15 @@ export function renderOf(guide: Pick<StoryboardGuide, "stages"> | null | undefin
 export type LeadCardWord = "working" | "needsYou" | "paused";
 
 /**
- * The one status word on a project's card (D0230). The project lead's status (working, paused, needs you) goes first
- * here once a project has a lead; until then a film is exported or made by hand.
+ * The one status word on a project's card (D0230). The run's status (working, stopped, needs you) goes first; else a
+ * film is exported, ready to start (a brief and nothing made yet) or in progress.
  */
 export function cardStatus(card: Pick<ProjectCardData, "exported" | "lead"> & Partial<Pick<ProjectCardData, "project" | "render">>): LeadCardWord | "exported" | "ready" | "byHand" | "render" {
   if (card.lead) return card.lead;
   // A render being made or paused is never "By hand" (review M2): the card says what is being made.
   if (card.render) return "render";
   if (card.exported) return "exported";
-  // Started from a brief and nothing made yet: the lead is waiting to be started, the film is not being made by hand.
+  // Started from a brief and nothing made yet.
   const project = card.project;
   return project?.plan?.brief?.trim() && project.shots.length === 0 ? "ready" : "byHand";
 }

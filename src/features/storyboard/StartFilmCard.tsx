@@ -88,8 +88,8 @@ export function StartFilmCard({ offline = false, working = false, error = null, 
       <div className="start-film__go">
         <div className="start-film__notes" id="start-film-hint">
           <p className="muted-text">
-            {t("startFilm.hint", {
-              defaultValue: "The project lead (a chat model on this computer) plans it with you. Nothing renders until you approve.",
+            {t("startFilm.openHint", {
+              defaultValue: "Opens the film's Overview with your words as its brief. Nothing renders until you ask.",
             })}
           </p>
           {chatModelInstalled ? null : (

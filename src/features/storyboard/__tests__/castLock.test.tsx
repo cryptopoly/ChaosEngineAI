@@ -103,7 +103,7 @@ describe("character lock: leaving a character out of one shot", () => {
   });
 });
 
-describe("character lock: applying a plan proposal (PlanTab.use)", () => {
+describe("character lock: applying a plan proposal (the Shots step)", () => {
   const p = project({ references: { characters: [ref("c1"), ref("c2")], places: [ref("p1")], styles: [] } });
 
   it("carries each proposed shot's characters onto the shot as its references", () => {

@@ -57,7 +57,7 @@ export const tabs: TabConfig[] = [
   { id: "music-library", label: "Music and Audio Library", labelKey: "tabs.musicLibrary", caption: "Tracks and sounds you made", captionKey: "tabCaptions.musicLibrary", group: "music", shortLabel: "Library", shortLabelKey: "tabShortLabels.musicLibrary" },
   // One entry for the film projects (D-65): the list, then a project's own tabs. The old Projects,
   // Board and Mixer ids redirect through ``tabRedirects.ts``.
-  { id: "storyboard", label: "Studio Projects", labelKey: "tabs.projects", caption: "Films made with the project lead, or by hand", captionKey: "tabCaptions.projects", section: "make", beta: true },
+  { id: "storyboard", label: "Studio Projects", labelKey: "tabs.projects", caption: "Films made step by step, or with Do the rest for me", captionKey: "tabCaptions.projects", section: "make", beta: true },
   { id: "server", label: "Server", labelKey: "tabs.server", caption: "OpenAI-compatible local API", captionKey: "tabCaptions.server" },
   { id: "benchmarks", label: "Benchmarks", labelKey: "tabs.benchmarks", caption: "Run a new benchmark", captionKey: "tabCaptions.benchmarks", group: "benchmarks", shortLabel: "Run", shortLabelKey: "tabShortLabels.benchmarks" },
   { id: "benchmark-history", label: "Benchmark History", labelKey: "tabs.benchmarkHistory", caption: "Compare saved runs", captionKey: "tabCaptions.benchmarkHistory", group: "benchmarks", shortLabel: "History", shortLabelKey: "tabShortLabels.benchmarkHistory" },

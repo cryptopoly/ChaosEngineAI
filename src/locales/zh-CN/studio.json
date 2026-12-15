@@ -2169,18 +2169,6 @@
       "templateNote": "复制一部完成的四镜头影片（16:9、480p、24 fps），包含静帧和片段。打开后可随意修改。"
     },
     "plan": {
-      "brief": {
-        "count": "{n} / 4000 个字符",
-        "label": "简报",
-        "placeholder": "一支一分钟的小茶馆广告：宁静的清晨，慢慢冲泡的散叶茶，常客都感到宾至如归。最后以店铺招牌收尾。",
-        "subtitle": "说明影片的用途和应有的感觉。模型会提出镜头方案；你可以在渲染前编辑。",
-        "title": "构思"
-      },
-      "count": {
-        "label": "镜头数",
-        "value": "{n} 个镜头",
-        "autoRange": "{low} 到 {high} 个，由模型决定"
-      },
       "field": {
         "motion": "运动",
         "motionOf": "镜头 {n} 的运动提示词",
@@ -2194,8 +2182,6 @@
         "titleOf": "镜头 {n} 的标题"
       },
       "length": {
-        "any": "任意",
-        "label": "时长",
         "minutes": "{n} 分钟",
         "minutesSeconds": "{m} 分 {s} 秒",
         "seconds": "{n} s",
@@ -2216,42 +2202,11 @@
         "vision": "· 可读取你的图片",
         "leadHas": "负责人正在使用对话模型。负责人完成后，它会再次空出。"
       },
-      "motion": "运动",
-      "pictures": {
-        "add": "添加图片",
-        "edit": "在角色表中编辑风格",
-        "hint": "你想要的外观的截图或照片。拖放到此处即可；不会从网上获取任何内容。",
-        "label": "风格图片",
-        "pickerTitle": "添加风格图片"
-      },
       "proposal": {
-        "again": "重试",
-        "append": "添加到 {n, plural, other {# 个镜头}}之后",
-        "confirmBody": "{n, plural, other {# 个镜头有图片或片段。}}它们将离开画板；撤销可将它们连同版本一起恢复。",
         "confirmTitle": "替换这些镜头？",
-        "discard": "放弃",
-        "eyebrow": "由 {model} 在 {n} s 内提出",
-        "lengthLong": "比要求的 {target} s 更长",
-        "lengthOk": "约 {target} s，符合要求",
-        "lengthShort": "比要求的 {target} s 更短",
         "lockedHint": "解锁已锁定的镜头后才能替换。",
         "lockedNote": "{n, plural, other {# 个镜头已锁定，因此“替换”已关闭。}}",
-        "replace": "替换镜头",
-        "title": "{n, plural, other {# 个镜头}} · {total} s",
-        "use": "使用这 {n} 个镜头",
-        "capMemory": "镜头最长 {cap} 秒：更长的片段在影片尺寸下放不进这台电脑的内存。",
-        "cannotFill": "这里一次提案最多包含 {max} 个镜头，每个最长 {cap} 秒。请在“镜头”步骤中添加更多镜头。",
-        "fill": "补足到 {target} 秒",
-        "fillTitle": "先把镜头加长到该影片尺寸允许的上限，再请模型补充镜头。"
-      },
-      "propose": {
-        "again": "提议新镜头",
-        "button": "提议镜头",
-        "needBrief": "请先写几句话。",
-        "needModel": "请先加载对话模型。",
-        "safe": "在你选择使用这些镜头之前，不会改变任何内容。",
-        "wait": "{model} 正在编写。大型模型可能需要一两分钟。",
-        "working": "正在编写镜头… {n} s"
+        "replace": "替换镜头"
       },
       "rework": {
         "applied": "已使用。撤销可恢复旧提示词。",
@@ -2268,12 +2223,6 @@
       },
       "seconds": "{n} s",
       "send": "发送",
-      "shots": {
-        "empty": "还没有镜头。写一段简介并建议镜头，或在“镜头”步骤中逐个添加。",
-        "title": "镜头",
-        "toBoard": "在“画面”中制作",
-        "variationsAll": "为每个镜头制作变体…"
-      },
       "tab": "规划",
       "suggest": {
         "label": "建议：",
@@ -2290,14 +2239,8 @@
       }
     },
     "style": {
-      "defaultName": "外观",
-      "modePictures": "风格以图片形式加入：{model} 接受 {n, plural, other {# 张参考图}}。",
-      "modeWords": "风格以文字形式加入每条提示词：{model} 不接受参考图。",
-      "modeWordsChosen": "风格以文字形式加入每条提示词，即在角色表中所设置的方式。",
       "paletteLabel": "从图片读取的颜色",
-      "pictureAlt": "{name}，图片 {n}",
       "removeColour": "删除颜色 {colour}",
-      "thisModel": "此静帧模型",
       "use": {
         "auto": "自动",
         "autoBody": "模型接受时作为参考图，否则作为提示词中的文字。",
@@ -2572,15 +2515,15 @@
       "variant": "变体",
       "status": {
         "exported": "已导出",
-        "byHand": "手动",
-        "working": "负责人工作中",
         "needsYou": "需要你处理",
-        "paused": "负责人已暂停",
         "ready": "可以开始",
         "makingPictures": "正在制作画面，{n} / {total}",
         "picturesPaused": "画面已暂停，已完成 {n} / {total}",
         "makingClips": "正在制作片段，{n} / {total}",
-        "clipsPaused": "片段已暂停，已完成 {n} / {total}"
+        "clipsPaused": "片段已暂停，已完成 {n} / {total}",
+        "rest": "正在完成剩下的",
+        "stopped": "已停止",
+        "inProgress": "进行中"
       }
     },
     "deleteBody": "{name} 以及其文件夹中的所有版本、静态图和声音都将被删除。此操作无法撤销。",
@@ -3591,7 +3534,6 @@
   "viewer": {
     "open": "放大查看",
     "openShot": "放大查看镜头 {n}",
-    "openPicture": "放大查看图片 {n}",
     "previous": "上一个",
     "next": "下一个",
     "place": "第 {n} 个，共 {count} 个",
@@ -3600,14 +3542,13 @@
   "startFilm": {
     "title": "你想制作什么影片？",
     "placeholder": "一部木偶奇幻电影的一分钟预告片。一个在每个镜头中外观相同的主角。紧张的配乐。结尾有片名。1080p。",
-    "hint": "项目负责人（这台电脑上的对话模型）会和你一起规划。在你批准之前不会渲染任何内容。",
     "noChatModel": "尚未安装对话模型。你仍可开始：下一个界面会告诉你要下载什么。",
     "start": "开始",
     "failed": "无法开始项目。",
     "byHand": "或手动开始：",
     "blank": "空白或模板",
     "musicVideo": "音乐视频",
-    "betaNote": "测试版：项目负责人功能是新功能，可能会卡住；你的影片始终会保存，每个步骤都可以手动完成。",
+    "betaNote": "测试版：“剩下的交给我”是新功能，可能会卡住；你的影片始终会保存，每个步骤都可以手动完成。",
     "read": {
       "noLength": "未说明时长",
       "minutes": "约 {n} 分钟",
@@ -3618,107 +3559,18 @@
     "why": {
       "offline": "应用的引擎响应前，无法开始。",
       "short": "请再多写几个字再开始。"
-    }
+    },
+    "openHint": "以你写的内容作为简介，打开影片的概览。你要求之前不会渲染任何内容。"
   },
   "lead": {
     "backToFilm": "返回 {film}",
-    "card": {
-      "idle": "负责人空闲。",
-      "open": "打开对话",
-      "ask": "询问负责人",
-      "startFirst": "请先在概览中启动负责人",
-      "restingKept": "负责人会在渲染完成后读取这些内容"
-    },
-    "title": "项目负责人",
-    "reply": {
-      "send": "发送给负责人",
-      "label": "给负责人的消息",
-      "resting": "渲染期间负责人在休息。它回来后会读取你的消息。",
-      "answer": "回答负责人…",
-      "change": "请求更改…",
-      "placeholder": "告诉负责人要做什么或更改什么…",
-      "pauses": "发消息会让负责人在这一步之后暂停。点“继续”可把影片交还给它。",
-      "sendShort": "发送"
-    },
-    "thread": {
-      "needsYou": "负责人需要你",
-      "steps": "{n, plural, other {# 步}} · 详情",
-      "you": "你"
-    },
-    "shots": {
-      "writing": "正在写镜头… {seconds} 秒",
-      "intro": "这是根据你的简介列出的镜头清单。负责人会按这些镜头工作。",
-      "without": "不用镜头清单，直接开始"
-    },
-    "idle": "负责人空闲。你随时可以启动它；它会从影片当前的状态接着做。",
     "notes": {
       "title": "备注",
-      "noMusic": "影片没有音乐：这台电脑上暂时没有能制作音乐的内容。请在音乐中获取音乐模型和它的包，然后让负责人添加音乐。",
       "castWords": "{n, plural, other {# 张图片}}是在没有角色图片的情况下制作的：图像模型无法使用角色图片。",
       "tries": "镜头 {shot} 尝试了 {tries} 次。",
-      "failed": "{n, plural, other {镜头 {list} 失败}}，仍需查看。"
-    },
-    "paused": {
-      "restart": "负责人工作时应用被关闭了。到目前为止制作的内容都已保存。",
-      "fresh": "新建负责人对话串",
-      "hoursLabel": "小时",
-      "keepsAuto": "它会自行继续，最多 {hours, plural, other {# 小时}}。更改在顶部。",
-      "keepsManual": "它会像以前一样先问你。更改在顶部。"
-    },
-    "ready": {
-      "contextShort": "这个对话模型只能记住较短的对话。制作较长的影片时，负责人可能需要中途重新开始。",
-      "lead": {
-        "ok": "项目负责人：{model}。它可以使用工具。",
-        "anyway": "项目负责人：{model}。它不一定能使用工具，所以可能走不远。",
-        "noTools": "{model} 不一定能使用工具。负责人需要能使用工具的对话模型。",
-        "notLoaded": "没有加载对话模型。负责人是在这台电脑上运行的对话模型。",
-        "none": "没有安装对话模型。负责人是在这台电脑上运行的对话模型。"
-      },
-      "pictures": {
-        "keeps": "图片：{model}。它能根据角色图片保持角色外观。",
-        "words": "图片：{model}。它无法使用角色图片，因此角色只用文字描述，每个镜头中可能看起来不同。",
-        "missing": "没有安装图像模型。影片的图片需要一个。",
-        "gone": "影片的图像模型（{model}）未安装。"
-      },
-      "clips": {
-        "ok": "片段：{model}，{size}。",
-        "tight": "片段：在这台电脑上，{model} 的 {size} 偏紧，会很慢。",
-        "wontfit": "{model} 无法在这台电脑上制作 {size} 的片段。",
-        "missing": "没有安装视频模型。影片的片段需要一个。",
-        "gone": "影片的视频模型（{model}）未安装。",
-        "words": "片段：{model} 只根据文字制作片段，因此片段无法从镜头的图片开始。"
-      },
-      "music": {
-        "ok": "音乐：{model}。",
-        "missing": "这台电脑上没有可用的音乐模型，所以影片不会有音乐。"
-      },
-      "rest": "渲染运行时负责人会休息，让渲染使用内存。",
-      "fix": {
-        "loading": "正在加载…",
-        "load": "加载 {model}",
-        "chatModels": "打开对话模型",
-        "anyway": "仍然尝试",
-        "imageModels": "打开图像模型",
-        "useSize": "使用 {size}（放得下）",
-        "keepSize": "仍保持 {size}",
-        "musicModels": "打开音乐模型",
-        "videoModels": "打开视频模型",
-        "lookLabel": "选择能保持外观的模型"
-      },
-      "level": {
-        "stop": "需要修复：",
-        "warn": "注意："
-      }
-    },
-    "setup": {
-      "noBrief": "没有简介时，负责人会从影片当前的状态接着做：补上缺少的部分。",
-      "before": "开始之前",
-      "checking": "正在检查模型…",
-      "fixFirst": "上面标记的项目修复前，无法开始。",
-      "again": "模型检查期间，无法开始。",
-      "start": "再次启动负责人",
-      "byHand": "启动负责人",
-      "checkingFirst": "改为手动制作"
+      "failed": "{n, plural, other {镜头 {list} 失败}}，仍需查看。",
+      "picks": "{step}：{n, plural, other {写作助手的选择 # 项}}",
+      "noMusicGet": "影片没有音乐：这台电脑上还没有能生成音乐的模型。请在“音乐”中获取音乐模型及其资源包。"
     },
     "status": {
       "setup": "正在等你检查设置。",
@@ -3730,14 +3582,10 @@
       "thinking": "正在想下一步…",
       "question": "有一个问题要问你。",
       "finished": "影片已完成。",
-      "review": "查看",
-      "answer": "回答",
       "carryOn": "继续",
       "export": "导出",
       "carrying": "自行继续 · 还剩 {hours} 小时 {minutes} 分钟。",
-      "stop": "停止",
-      "writing": "正在编写镜头…",
-      "shots": "有一份镜头列表等你检查。"
+      "stop": "停止"
     },
     "name": "负责人",
     "pause": {
@@ -3757,30 +3605,15 @@
         "owner": "已暂停：需要你来决定。",
         "stalled": "已暂停：渲染停止了。",
         "failed": "已暂停：对话模型失败了。",
-        "reloaded": "已暂停：对话模型已重新加载。"
+        "reloaded": "已暂停：对话模型已重新加载。",
+        "notLoaded": "已暂停：对话模型没有加载。",
+        "noModel": "已暂停：没有安装对话模型。"
       },
       "fix": {
         "useSize": "使用 {size}",
-        "reload": "重新加载模型"
-      },
-      "details": "详情",
-      "full": {
-        "size": "{model} 无法在这台电脑上制作 {size} 的片段，所以负责人停止了。",
-        "sizePlain": "{size} 的片段在这台电脑上放不下，所以负责人停止了。",
-        "reload": "渲染后无法重新加载对话模型。到目前为止制作的内容都已保存。",
-        "reloaded": "对话模型已重新加载。负责人可以继续。",
-        "full": "此对话已满。影片已保存，新的对话串会从这里接着做。",
-        "stopped": "你停止了负责人。到目前为止制作的内容都已保存。",
-        "message": "负责人为读取你的消息而暂停。",
-        "time": "你允许的时间已用完。",
-        "declined": "你拒绝了计划。请告诉负责人要改什么，或点继续。",
-        "unanswered": "有计划在等你回答，所以什么都没有制作。",
-        "long": "负责人已工作很长时间仍未完成。请看看影片，然后继续。",
-        "stuck": "负责人卡住了：它一直重复同样的事，没有任何变化。请告诉它换个做法，或点继续。",
-        "owner": "负责人想更改影片的尺寸或模型。这些由你决定：请在影片设置中更改，或让负责人照现状继续。",
-        "stalled": "渲染 {minutes} 分钟没有进展，所以负责人停止了。",
-        "failed": "对话模型没能回答。到目前为止制作的内容都已保存。",
-        "other": "负责人已暂停。到目前为止制作的内容都已保存。"
+        "reload": "重新加载模型",
+        "get": "获取对话模型",
+        "load": "加载对话模型"
       }
     },
     "hold": {
@@ -3789,27 +3622,6 @@
       "waiting": "负责人正在概览中等你同意。",
       "working": "负责人正在工作。",
       "note": "负责人工作期间，不能制作、导出和加载对话模型。你仍可编辑文字、顺序和角色。"
-    },
-    "work": {
-      "chooseFirst": "请选择负责人的工作方式。",
-      "title": "负责人该如何工作？",
-      "auto": {
-        "name": "自行继续推进",
-        "text": "它会直接制作影片，不必每一步都先询问，最多 {hours, plural, other {# 小时}}。你可以随时停止。"
-      },
-      "suggested": "建议在这台电脑上使用",
-      "suggestedWhy": "每次渲染时对话模型都会卸载，渲染后再加载，所以每次都等你同意会累积很多时间。",
-      "manual": {
-        "name": "先问我",
-        "text": "它会向你展示每一步，等你同意后才渲染任何内容。"
-      },
-      "line": {
-        "autoLeft": "自行继续推进，还剩 {h, plural, =0 {} other {# 小时 }}{m, plural, =0 {} other {# 分钟 }}",
-        "auto": "自行继续推进",
-        "manual": "先问你"
-      },
-      "change": "更改",
-      "use": "使用此项"
     }
   },
   "format": {
@@ -4431,7 +4243,6 @@
     "rest": {
       "finished": "导出之前的步骤都已完成。请检查影片并导出。",
       "pauseShort": "已暂停：有一个步骤无法完成。",
-      "pauseFull": "有一个步骤无法完成，所以“剩下的交给我”已停止。目前做好的内容都已保存。",
       "doing": "正在完成剩下的 · {step}",
       "doingPlain": "正在完成剩下的",
       "stop": "停止",
@@ -4439,7 +4250,49 @@
       "leadAtWork": "负责人正在制作这部影片。",
       "title": "按顺序完成尚未完成的步骤，每一步选第一张图。在导出前停下。",
       "writerPick": "写作助手的选择",
-      "writerPickTitle": "由“剩下的交给我”选定。选择另一个即可更改。"
+      "writerPickTitle": "由“剩下的交给我”选定。选择另一个即可更改。",
+      "writerChipTitle": "对话模型，你需要时它充当写作助手。",
+      "writerChip": "写作助手：{model}",
+      "noWriter": "没有写作助手",
+      "dialog": {
+        "none": "无",
+        "writer": "写作助手",
+        "picturesModel": "图片",
+        "clipsModel": "片段",
+        "musicModel": "音乐",
+        "pick": "{n, plural, other {为每一项选用第一张生成的图（共 # 项）}}",
+        "make": "{n, plural, other {为 # 项各生成 1 张图并选用}}",
+        "describeStyle": "写作助手描述画面风格，然后生成并选用 1 张图",
+        "writeCast": "写作助手根据简介建议角色，然后为每位生成并选用 1 张图",
+        "finishShots": "写作助手完成镜头",
+        "writeShots": "写作助手写出填满 {time} 的镜头",
+        "writeShotsPlain": "写作助手写出镜头",
+        "picturesEach": "每个镜头 1 张图",
+        "picturesWork": "{n, plural, other {# 张图}}，每个镜头 1 张",
+        "clipsEach": "每个镜头 1 个片段，按其片段尺寸",
+        "clipsWork": "{n, plural, other {# 个片段}}（草稿尺寸 {draft} 个，完整尺寸 {full} 个）",
+        "musicWork": "生成 {time} 的音乐并放好",
+        "pricing": "正在计算…",
+        "instant": "片刻",
+        "unknown": "时间未知",
+        "measured": "约 {time}，实测",
+        "estimated": "约 {time}，估计",
+        "noWriter": "没有安装对话模型。写作助手需要一个。",
+        "getWriter": "获取对话模型",
+        "writerNotLoaded": "写作助手没有加载。",
+        "load": "加载 {model}",
+        "noPictures": "没有安装图片模型。",
+        "getPictures": "获取图片模型",
+        "noClips": "没有安装片段模型。",
+        "getClips": "获取片段模型",
+        "intro": "这些步骤尚未完成。它们会按顺序运行，使用下面的模型：",
+        "total": "全部",
+        "totalPlus": "约 {time}，另加写作时间",
+        "totalAbout": "约 {time}",
+        "grant": "{hours, plural, other {渲染最多批准 # 小时。}}每一项选用第一张图并标为写作助手的选择，在导出前停下。你可以随时停止。",
+        "start": "开始"
+      },
+      "name": "完成剩下的"
     },
     "run": {
       "makingPictures": "正在制作画面",

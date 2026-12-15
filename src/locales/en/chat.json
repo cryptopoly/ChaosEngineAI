@@ -525,15 +525,7 @@
       "shotClip": "clip: {time}",
       "unknownTime": "time unknown",
       "moreShots": "and {count} more",
-      "total": "Total",
-      "leadSubtitle": "The lead wants to make these. Nothing renders until you approve.",
-      "approveStep": "Approve this step",
-      "approveCarryOn": "Approve and carry on without asking",
-      "decline": "Decline",
-      "carryNote": "It stops by itself when the film is done, when it needs you, or when the time runs out.",
-      "totalSome": "About {time} for the ones with a time. The others have none yet.",
-      "totalAll": "About {time} in all.",
-      "carryHoursShort": "Hours"
+      "total": "Total"
     },
     "job": {
       "declined": "Declined. Nothing was made.",

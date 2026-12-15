@@ -1,192 +1,11 @@
-/* The project lead (D0230): the lead column of the Overview, the status line and the small card on Plan and the Board. */
-.overview-tab.overview-tab--lead {
-  display: grid;
-  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
-  gap: 20px;
-  align-items: start;
-}
+/* The run's status card (D0230, design review M6), the hold note, and two shared bits of Overview. */
 .overview-tab__film {
   display: grid;
   gap: 16px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-@media (max-width: 1000px) {
-  .overview-tab.overview-tab--lead {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.lead-panel {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-  /* A long word with no space (a model's file name, a compound word in another language) wraps instead of
-     pushing the column past the edge of a narrow window. */
-  overflow-wrap: anywhere;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-.lead-panel__header {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.lead-panel__header h3,
-.lead-card__header h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-/* Focus is put on the heading after Start so Tab goes on from the lead; a heading needs no ring. */
-.lead-panel__header h3:focus {
-  outline: none;
-}
-.lead-setup {
-  display: grid;
-  gap: 14px;
-}
-.lead-setup h4 {
-  margin: 0 0 6px;
-}
-.lead-setup__brief {
-  margin: 0;
-  white-space: pre-wrap;
-  max-height: 9em;
-  overflow: auto;
-}
-.lead-setup__actions,
-.lead-panel__carry {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-.lead-ready {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.lead-ready__row {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 4px 8px;
-  align-items: start;
-}
-.lead-ready__mark {
-  margin-top: 2px;
-}
-.lead-ready__mark--ok {
-  color: var(--success);
-}
-.lead-ready__mark--warn {
-  color: var(--warning);
-}
-.lead-ready__mark--stop {
-  color: var(--danger);
-}
-.lead-ready__mark--info {
-  opacity: 0.7;
-}
-.lead-ready__fix {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.lead-ready__fix:empty {
-  display: none;
-}
-.lead-ready__pick select {
-  max-width: 100%;
-}
-.lead-thread {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-  max-height: min(62vh, 720px);
-  overflow-y: auto;
-}
-.lead-thread__row {
-  min-width: 0;
-}
-.lead-thread__row .message-text,
-.lead-thread__row .markdown-content {
-  overflow-wrap: anywhere;
-}
-.lead-thread__row--owner {
-  justify-self: end;
-  max-width: 85%;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--panel-alt);
-}
-.lead-thread__row--owner .message-text {
-  margin: 2px 0 0;
-}
-.lead-thread__row--question {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--accent);
-}
-.lead-thread__needs {
-  color: var(--accent);
-}
-.lead-thread__steps summary,
-.lead-panel__details summary {
-  cursor: pointer;
-  font-size: 0.82rem;
-  opacity: 0.7;
-}
-.lead-panel__details pre {
-  margin: 6px 0 0;
-  max-height: 12em;
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 0.8rem;
-}
-.lead-panel__auto {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.lead-panel__hours,
-.studio-plan-card__hours {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.88rem;
-}
-.lead-panel__carry-note {
-  flex-basis: 100%;
-  opacity: 0.75;
-}
-.lead-panel__paused,
-.lead-panel__notes {
-  display: grid;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--panel-alt);
-}
-.lead-panel__paused p,
-.lead-panel__notes ul {
-  margin: 0;
-}
-.lead-panel__notes ul {
-  padding-left: 18px;
-}
-.lead-panel__hours input.text-input,
-.studio-plan-card__hours input.text-input {
-  width: 4.5em;
-  padding: 4px 8px;
-}
+
 .lead-link {
   padding: 4px 2px;
   border: 0;
@@ -199,43 +18,7 @@
 .lead-link:hover {
   color: var(--accent-strong);
 }
-.studio-plan-card__carry {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.studio-plan-card__carry-note {
-  display: block;
-  margin-top: 6px;
-}
-/* A lead's card: each row is its words, then its facts on a line of their own, so the rows line up. */
-.studio-plan-card--lead .studio-plan-card__item-main,
-.studio-plan-card--lead .studio-plan-card__meta {
-  flex: 1 1 100%;
-}
-.studio-plan-card__total {
-  margin: 0;
-  font-weight: 600;
-}
-.lead-panel__reply,
-.lead-card__ask {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: end;
-}
-.lead-panel__reply textarea {
-  width: 100%;
-  resize: vertical;
-}
-.lead-panel__send {
-  min-height: 44px;
-}
-.lead-panel__hint {
-  margin: 0;
-  font-size: 0.82rem;
-}
+
 .lead-status__buttons {
   display: inline-flex;
   flex-wrap: wrap;
@@ -244,68 +27,7 @@
 .lead-status__grant {
   opacity: 0.75;
 }
-.lead-card {
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-.lead-card__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.lead-card__status,
-.lead-card__last {
-  margin: 0;
-}
-.lead-card__last {
-  opacity: 0.8;
-  font-size: 0.9rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.lead-card__ask input {
-  width: 100%;
-  min-width: 0;
-}
-/* Start the lead stays in reach under the setup list, whatever its length and the window's height. */
-.lead-setup__actions {
-  position: sticky;
-  /* Down to the page's edge: the scrolling page keeps 20px of padding under its content, where rows would show
-     through below the bar. */
-  bottom: -20px;
-  z-index: 2;
-  margin: 0 -16px -14px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--border);
-  border-radius: 0 0 10px 10px;
-  background: var(--panel);
-}
-.lead-brief {
-  display: grid;
-  gap: 8px;
-}
-.lead-brief textarea {
-  width: 100%;
-  resize: vertical;
-}
-.lead-brief__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-.lead-setup__why {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: 0.85rem;
-}
+
 .lead-hold-note {
   margin: 0;
   padding: 8px 12px;
@@ -314,71 +36,13 @@
   color: var(--muted-strong);
   font-size: 0.88rem;
 }
-/* How the lead works: two choices above Start, each a row with its radio, its words and (the first) its hours. */
-.lead-work {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.lead-work legend {
-  margin-bottom: 6px;
-  padding: 0;
-}
-.lead-work__choice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-.lead-work__choice.active {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-}
-.lead-work__pick {
-  display: flex;
-  flex: 1 1 260px;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-  cursor: pointer;
-}
-.lead-work__pick input {
-  flex: 0 0 auto;
-  margin-top: 3px;
-}
-.lead-work__text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  min-width: 0;
-}
-.lead-work__text > .muted-text {
+
+.lead-status__notes {
   flex-basis: 100%;
-  font-size: 0.88rem;
-}
-.lead-work__suggested {
-  white-space: normal;
-}
-/* The choice in the panel's header while the lead works or is paused, on its own line under the name. */
-.lead-work-line {
-  flex-basis: 100%;
+  margin: 6px 0 0;
+  padding-left: 18px;
   display: grid;
-  gap: 10px;
-}
-.lead-work-line p {
-  margin: 0;
-  font-size: 0.88rem;
-}
-.lead-ready__advice {
-  display: block;
-  margin-top: 2px;
+  gap: 2px;
   color: var(--muted-strong);
+  font-size: 0.88rem;
 }

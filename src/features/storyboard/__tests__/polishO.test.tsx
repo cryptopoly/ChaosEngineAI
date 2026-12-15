@@ -5,8 +5,6 @@ import type { StoryboardProject, StoryboardShot, StoryboardSong } from "../../..
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
-import { PlanBrief } from "../PlanBrief";
-import { PlanShotList } from "../PlanShotList";
 import { RunBar, draftPassTitle, type TFn } from "../RunBar";
 import { SongPanel } from "../song/SongPanel";
 import { songLength, songLonger } from "../song/songLogic";
@@ -50,23 +48,6 @@ function story(p: StoryboardProject): UseStoryboardResult {
   } as unknown as UseStoryboardResult;
 }
 
-const brief = (p: StoryboardProject) =>
-  renderToStaticMarkup(<PlanBrief story={story(p)} project={p} imageGallery={[]} canPropose proposing={false} elapsed={0} modelName={null} onPropose={noop} onOpenCast={noop} />);
-
-describe("Plan shot rows: one roving Tab stop (S-O item 2)", () => {
-  it("makes only the first row a Tab stop and names every row by number and title", () => {
-    const p = project({ shots: [shot("s1", { title: "Steam" }), shot("s2"), shot("s3")] });
-    const html = renderToStaticMarkup(<PlanShotList story={story(p)} project={p} canAsk={false} onModelMissing={noop} />);
-    const rows = html.match(/<li[^>]*class="plan-shot[^"]*"[^>]*>/g) ?? [];
-    expect(rows).toHaveLength(3);
-    expect(rows[0]).toContain('tabindex="0"');
-    expect(rows[0]).toContain('aria-label="Shot 1 · Steam"');
-    expect(rows[1]).toContain('tabindex="-1"');
-    expect(rows[2]).toContain('aria-label="Shot 3"');
-    expect(rows[1]).toContain('data-plan-shot-id="s2"');
-  });
-});
-
 describe("A song longer than the film (S-O item 3)", () => {
   it("says so beside Time the lyrics and offers the cut plan there", () => {
     const p = project({ shots: [shot("s1"), shot("s2")], song: song(64) });
@@ -86,18 +67,7 @@ describe("A song longer than the film (S-O item 3)", () => {
 });
 
 describe("Length and an attached song (S-O item 4)", () => {
-  it("offers the song's length when the Length chip says otherwise", () => {
-    const html = brief(project({ song: song(64), plan: { brief: "", filmSeconds: 15 } } as Partial<StoryboardProject>));
-    expect(html).toContain("The song runs 1 min 4 s.");
-    expect(html).toMatch(/<button[^>]*>Use the song&#x27;s length<\/button>/);
-  });
-
-  it("stays quiet on Any, on the same length, and without a song; a song length shows as its own chip", () => {
-    expect(brief(project({ song: song(64), plan: { brief: "", filmSeconds: null } } as Partial<StoryboardProject>))).not.toContain("Use the song");
-    const same = brief(project({ song: song(64.2), plan: { brief: "", filmSeconds: 64 } } as Partial<StoryboardProject>));
-    expect(same).not.toContain("Use the song");
-    expect(same).toMatch(/<span class="plan-chip is-active">1 min 4 s<\/span>/);
-    expect(brief(project({ plan: { brief: "", filmSeconds: 15 } } as Partial<StoryboardProject>))).not.toContain("Use the song");
+  it("a song's length is offered only within the film's limits", () => {
     expect(songLength(900)).toBe(600);
     expect(songLength(3)).toBeNull();
   });

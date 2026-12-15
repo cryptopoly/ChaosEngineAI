@@ -1,8 +1,9 @@
 /**
  * One open project (D-65): the header with the back link, the one navigation row (D0178, D0230: Overview, the Board,
  * the stages of the stage rail, the Editor; each stage opens its tab: Cast, Plan, Storyboard, Mixer or Export),
- * Project settings, Undo / Redo and the conflict chip, and one line under the row: the project lead's status with
- * Stop while the lead is not idle, else the stage's one next step (audit change 1). The shell owns the project state, so every tab works on this project only, and handles the offline,
+ * Project settings, Undo / Redo, the conflict chip, the writer's chip and "Do the rest for me", and under the row the
+ * step line (its sentence, its place, Back and Next) on every step, with the run's own small status card under it
+ * while "Do the rest" works or has stopped (design review M6). The shell owns the project state, so every tab works on this project only, and handles the offline,
  * loading, not-found and error states once for all of them.
  */
 import { useEffect, useRef, useState } from "react";
@@ -16,24 +17,22 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { formatPatch, type VideoFitSource } from "./formatLogic";
 import { shotsFormatOutdates } from "./storyboardLogic";
 import { FLOW_STEP_SCREENS } from "./flow";
-import { DoTheRest } from "./flow/rest/DoTheRest";
+import { DoTheRest, WriterChip } from "./flow/rest/DoTheRest";
 import { restHours } from "./flow/rest/restLogic";
-import { pickFor } from "./lead/LeadWork";
-import { firstStepNotDone, navItemId, navItems, neighbours, selectedNavItem, VIEW_TABS, type NavItem } from "./guide/navLogic";
+import { navItemId, navItems, neighbours, selectedNavItem, VIEW_TABS, type NavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
 import { useStageNames } from "./guide/StageRail";
 import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
-import { AskLeadCard } from "./lead/AskLeadCard";
-import { isByHand, markByHand, stageButtonHidden } from "./lead/byHand";
-import { leadBefore, leadHold, leadStarted } from "./lead/leadGate";
+import { leadHold } from "./lead/leadGate";
 import { holdReason, LeadHoldNote, LeadHoldProvider } from "./lead/LeadHold";
 import { leadPause } from "./lead/leadPause";
 import { useLeadReady } from "./lead/useLeadReady";
 import { LeadStatusLine } from "./lead/LeadStatusLine";
+import { readDismissed, writeDismissed, writerPicksByStep } from "./lead/runNotes";
 import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
-import type { PlanChatDeps } from "./PlanTab";
+import type { PlanChatDeps } from "./planChatDeps";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { isMusicVideo, normalizeProjectTab, setProjectName, shownTab, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
@@ -115,7 +114,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const [settingsRequest, setSettingsRequest] = useState(0);
   // One render tracker for the Mixer and Export tabs: the last export, a running render and its clock survive tab switches.
   const rawRender = useStoryboardRender(projectId, backendOnline, () => void rawStory.reload());
-  // The project lead (D0230): followed here, so its status line and Stop are on every tab.
+  // The lead's engine runs "Do the rest for me": followed here, so its status card and Stop are on every tab.
   const lead = useLead(projectId, backendOnline && !rawStory.notFound, () => void rawStory.reload());
   const leadState = leadStatus(lead.lead, (project?.shots.length ?? 0) > 0);
   // While the lead works or renders, nothing else heavy starts in this project (D0230): the buttons read the reason
@@ -123,25 +122,11 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const holdText = holdReason(t, leadHold(leadState));
   const story = holdText ? { ...rawStory, startBatch: async () => false, resumeBatch: async () => false } : rawStory;
   const render = holdText ? { ...rawRender, start: async () => false } : rawRender;
-  // The owner chose to make this film by hand: the stage line's own button shows on Overview again.
-  const [byHand, setByHand] = useState(() => isByHand(projectId));
-  const workByHand = () => {
-    markByHand(projectId);
-    setByHand(true);
-    const step = firstStepNotDone(stageItems);  // the next step not done (Style on a new film)
-    if (step) goTo(step);
-    else onTab("pictures");
-  };
-  // Before the lead has a run, the line under the tabs is still the lead's while it writes or offers the shot list.
-  const [leadWriting, setLeadWriting] = useState(false);
-  const before = project && !editorProject
-    ? leadBefore({ status: leadState, started: leadStarted(lead.lead), byHand, writing: leadWriting, proposal: Boolean(project.proposal), onOverview: tab === "overview" })
-    : null;
   // The ready check (the models and what fits), read again when the format, a model or the chat model changes.
   const d = project?.defaults;
   const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}` : "";
   const ready = useLeadReady(projectId, readyKey, Boolean(project) && !editorProject);
-  const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel));
+  const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel), deps.chat?.chatModels?.length ?? 0);
   const pauseFacts = { size: d?.resolution ?? "720p", minutes: lead.lead?.run?.stallMinutes };
   // A change of size, shape or frame rate puts made shots out of date: asked once, with how many (D0230).
   const [formatAsk, setFormatAsk] = useState<{ patch: FormatPatch; shots: number } | null>(null);
@@ -158,7 +143,11 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
     const model = chat?.chatModels?.find((m) => m.key === chat.preferredChatModel) ?? chat?.chatModels?.[0];
     if (model) void chat?.onLoadChatModel?.(model.key);
   };
-  const leadCard = <AskLeadCard lead={lead} status={leadState} pause={pause} facts={pauseFacts} onOpenLead={() => onTab("overview")} />;
+  // A stopped run's card, hidden by the owner until the run changes.
+  const runKey = lead.lead?.run ? `${lead.lead.run.runId}@${lead.lead.run.stoppedAt ?? ""}` : null;
+  // A put-away card stays away for that run, across reloads; a new run or a new stop brings it back.
+  const [dismissed, setDismissed] = useState<string | null>(() => (project ? readDismissed(project.id) : null));
+  useEffect(() => setDismissed(project ? readDismissed(project.id) : null), [project?.id]);
   const loadedName = project?.name ?? null;
   useEffect(() => {
     if (loadedName) setProjectName(projectId, loadedName);
@@ -221,17 +210,22 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
     onTab(item.tab);
   };
   const stepLabel = (item: NavItem | null) => (item?.kind === "stage" ? stageNames[item.rail.stage.id] : "");
-  // The lead's sentence: while it is at work, also before its first run (it writes or offers the shot list).
-  const leadLine = project && !editorProject && (before || (leadState.state !== "idle" && leadState.state !== "setup")) ? (
-    <LeadStatusLine status={leadState} before={before} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
-      onOverview={tab === "overview"} onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")}
-      onCarryOn={lead.lead?.run?.job === "rest" ? () => void lead.doTheRest(restHours(lead.lead, pickFor(projectId).hours)) : undefined}
-      onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} />
+  // The run's card: while "Do the rest" (or an older lead run) works or has stopped, under the step line.
+  const runCard = project && !editorProject && leadState.state !== "idle" && leadState.state !== "setup" && runKey !== dismissed ? (
+    <div className="project-shell__run-card">
+      <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
+        onStop={() => void lead.stop()} onCarryOn={() => void lead.doTheRest(restHours(lead.lead))}
+        onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}
+        onDismiss={() => {
+          setDismissed(runKey);
+          if (runKey) writeDismissed(project.id, runKey);
+        }}
+        picks={writerPicksByStep(project)} notes={lead.lead?.notes ?? []} stepNames={stageNames} onStep={(step) => onTab(step)} />
+    </div>
   ) : null;
   // The step line: the stage's own sentence, its place (Step n of 8) and Back and Next.
   const stepLine = shown && project && guide ? (
     <StagePanel shown={shown} guide={guide} project={project} timeline={timeline} story={story} onTab={onTab} currentTab={tab}
-      noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand, paused: shown.stage.action === "resume-batch" })} byHand={byHand}
       position={shownItem && !onView ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
       prev={around.prev && !onView ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}
       next={around.next && !onView ? { label: stepLabel(around.next), onClick: () => around.next && goTo(around.next) } : null}
@@ -270,14 +264,14 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
         ) : null}
         {Screen ? (
           <Screen story={story} project={project} timeline={timeline} guide={guide} deps={deps} render={render} onTab={onTab}
-            onOpenShot={openShot} leadCard={leadCard}
+            onOpenShot={openShot}
             focus={{ shotId: focusShotId, onFocused: () => setFocusShotId(null), editRequest, onEditRequestHandled: () => setEditRequest(null) }}
-            overview={{ settingsRequest, lead, leadStatus: leadState, byHand, onByHand: workByHand, leadWriting, onLeadWriting: setLeadWriting, ready, pause, onUseSize: useSize, onFormat: changeFormat, onReload: reloadChatModel }} />
+            overview={{ settingsRequest, ready, onUseSize: useSize, onFormat: changeFormat }} />
         ) : null}
         {tab === "editor" ? (
           <EditorTab story={story} project={project} timeline={timeline} render={render} dataDirectory={deps.dataDirectory} onTab={onTab} />
         ) : null}
-        {tab === "freestyle" ? <BoardTab story={story} project={project} chat={deps.chat ?? {}} onTab={onTab} leadCard={leadCard} /> : null}
+        {tab === "freestyle" ? <BoardTab story={story} project={project} chat={deps.chat ?? {}} onTab={onTab} /> : null}
       </>
     );
   }
@@ -300,7 +294,13 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
               selected,
               onSelect: goTo,
             }}
-            doTheRest={editorProject ? undefined : <DoTheRest projectId={projectId} lead={lead} stepNames={stageNames} busy={story.busy} />}
+            doTheRest={editorProject ? undefined : (
+              <>
+                <WriterChip model={deps.chat?.loadedChatModel} />
+                <DoTheRest lead={lead} stepNames={stageNames} busy={story.busy} project={project} ready={ready} chat={deps.chat ?? {}}
+                  onOpenAppTab={deps.onOpenAppTab} />
+              </>
+            )}
             settings={
               project ? (
                 <ProjectSettingsPopover
@@ -317,15 +317,14 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
               ) : null
             }
             stagePanel={
-              // On Overview the step line (Step n of 8, Back and Next) always shows, and the lead's sentence has its
-              // own card under it. Elsewhere one voice for the next step: the lead's while it is at work (also before
-              // its first run, while it writes or offers the shot list), else the stage's own sentence.
-              tab === "overview" && leadLine && stepLine ? (
-                <>
+              // The step line (Step n of 8, Back and Next) on every step, and the run's card under it in one box on
+              // the panel's row of the header grid (design review M6).
+              runCard ? (
+                <div className="project-shell__step-lines">
                   {stepLine}
-                  <div className="project-shell__lead-card">{leadLine}</div>
-                </>
-              ) : leadLine ?? stepLine
+                  {runCard}
+                </div>
+              ) : stepLine
             }
           />
           <div className="project-shell__panel" role="tabpanel" id={`project-panel-${tab}`} aria-labelledby={selected ? navItemId(selected) : undefined}>

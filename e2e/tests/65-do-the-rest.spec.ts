@@ -1,11 +1,13 @@
 import { test, expect } from "./fixtures";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { mockChat } from "./chatMocks";
 import { API_BASE, TOKEN, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
 
-// "Do the rest for me" (D0242, WP9) and the journey review's M1 and M7. The run home has no chat model, so a real run
-// does the app's own steps (the first picture of the style and of each character, marked "Writer's pick") and stops
-// at Shots, which need the writer. The running and finished states are served by a mock of the lead's snapshot.
+// "Do the rest for me" (D0242, WP9; D0245) and the journey review's M1 and M7. The run home has no chat model: a run
+// that needs the writer later (here, for the shots) is refused before it picks anything (design review B1), even when
+// the screen was told a writer is loaded. The "Writer's pick" mark is read from the project as a run leaves it; the
+// running and finished states are served by a mock of the lead's snapshot.
 
 const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
 
@@ -67,31 +69,76 @@ async function mockLead(page: Page, projectId: string, body: () => Record<string
   });
 }
 
-test("Do the rest picks the first picture of the style and the cast, marks them Writer's pick, and stops at Shots", async ({ page, request }) => {
+test("a run that needs the writer is refused before any pick when no chat model is loaded", async ({ page, request }) => {
   const film = await seed(request, "Rest Real Film");
+  // The screen is told a writer is loaded and every model is in, so the dialog lets Start through; the backend has none.
+  await mockChat(page, { host: "mac", thread: false });
+  await page.route(`**/api/storyboard/projects/${film.id}/lead/ready`, (route) => route.fulfill({ json: {
+    lines: [{ id: "pictures", level: "ok", code: "keeps-look", model: "Iris-3B" }, { id: "clips", level: "ok", code: "safe", model: "Wan 2.2" },
+      { id: "music", level: "ok", code: "ok", model: "ACE-Step 1.5" }],
+    resolutions: {}, roomGb: 24, lookModels: [], canStart: true,
+  } }));
   await openProject(page, "Rest Real Film", "Overview");
-  await expect(doTheRest(page)).toBeEnabled();
   await doTheRest(page).click();
-  // No chat model: the picks are the app's own, then the shots need the writer, so the run pauses there.
-  await expect.poll(async () => (await load(request, film.id)).flow?.writerPicks?.length ?? 0, { timeout: 15_000 }).toBe(2);
+  const dialog = page.getByTestId("rest-dialog");
+  await expect(dialog.locator('[data-step="style"]')).toContainText("picks the first picture made");
+  await expect(dialog.locator('[data-step="cast"]')).toContainText("picks the first picture made");
+  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(header(page).getByRole("alert")).toContainText("No chat model is loaded. Load one first: it is the writer.");
+  await page.waitForTimeout(1500);
   const saved = await load(request, film.id);
-  expect(saved.references.styles[0].picked).toBe(saved.references.styles[0].candidates[0].id);
-  expect(saved.references.characters[0].picked).toBe(saved.references.characters[0].candidates[0].id);
-  await expect(page.getByTestId("lead-status")).toBeVisible({ timeout: 15_000 });
-  // The page has the project as the run left it (both picks) before the owner acts, so a click is not refused as
-  // changed elsewhere.
-  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Cast\b.*1 picked/ })).toBeVisible();
+  expect(saved.flow?.writerPicks ?? []).toHaveLength(0);
+  expect(saved.references.styles[0].picked).toBeNull();
+  expect(saved.references.characters[0].picked).toBeNull();
+  await expect(page.getByTestId("lead-status")).toHaveCount(0);
+});
 
-  await openProjectTab(page, "Style");
-  const style = page.locator("[data-flow-step=style]");
-  const first = style.locator(".flow-tile.is-picked");
-  await expect(first.getByTestId("writer-pick")).toHaveText("Writer's pick");
-  await expect(style.getByTestId("writer-pick")).toHaveCount(1);
-  // The owner's own pick takes the mark off.
-  await style.getByRole("button", { name: "Picture 2", exact: true }).click();
-  await expect(style.getByRole("button", { name: "Picture 2, picked" })).toBeVisible();
-  await expect(style.getByTestId("writer-pick")).toHaveCount(0);
-  await expect.poll(async () => (await load(request, film.id)).flow?.writerPicks?.length ?? 0).toBe(1);
+test("the Writer's pick mark: on the picture the run picked, and gone once the owner picks another", async ({ page, request }) => {
+  const film = await seed(request, "Rest Mark Film");
+  const style = film.references.styles[0];
+  // The project as a run leaves it: the first picture picked and marked.
+  const picked = await post(request, `/api/storyboard/projects/${film.id}/ops`, {
+    revision: film.revision, op: "pick_candidate", args: { refId: style.id, candidateId: style.candidates[0].id },
+  });
+  let marked = true;
+  await page.route(`**/api/storyboard/projects/${film.id}`, async (route: Route) => {
+    if (route.request().method() !== "GET" || !marked) return route.fallback();
+    const response = await route.fetch();
+    const body = (await response.json()) as { project: Film };
+    body.project.flow = { ...(body.project.flow ?? {}), writerPicks: [style.candidates[0].id] };
+    await route.fulfill({ response, json: body });
+  });
+  expect(picked.references.styles[0].picked).toBe(style.candidates[0].id);
+  await openProject(page, "Rest Mark Film", "Style");
+  const step = page.locator("[data-flow-step=style]");
+  await expect(step.locator(".flow-tile.is-picked").getByTestId("writer-pick")).toHaveText("Writer's pick");
+  await expect(step.getByTestId("writer-pick")).toHaveCount(1);
+  marked = false;
+  await step.getByRole("button", { name: "Picture 2", exact: true }).click();
+  await expect(step.getByRole("button", { name: "Picture 2, picked" })).toBeVisible();
+  await expect(step.getByTestId("writer-pick")).toHaveCount(0);
+});
+
+test("with no chat model a film with no cast has its cast skipped in the plan, not written", async ({ page, request }) => {
+  let film = await post(request, "/api/storyboard/projects", { name: "Rest No Cast Film", defaults: {} });
+  const op = async (opName: string, args: Record<string, unknown>) => {
+    film = await post(request, `/api/storyboard/projects/${film.id}/ops`, { revision: film.revision, op: opName, args });
+  };
+  await op("set_plan", { brief: "A lighthouse keeper keeps the light on through a storm." });
+  await op("add_reference", { kind: "style", name: "", description: "foggy blue dawn" });
+  // The plan the header reads: with no chat model to write a cast (D0244), the cast is skipped for this run.
+  const lead = await request.get(`${API_BASE}/api/storyboard/projects/${film.id}/lead`, { headers });
+  const rest = ((await lead.json()) as { rest: { steps: Array<{ id: string; state: string }> } }).rest;
+  expect(rest.steps.find((s) => s.id === "cast")?.state).toBe("skipped");
+  await openProject(page, "Rest No Cast Film", "Overview");
+  await doTheRest(page).click();
+  const dialog = page.getByTestId("rest-dialog");
+  await expect(dialog.locator('[data-step="cast"]')).toHaveCount(0);
+  await expect(dialog.locator('[data-step="style"]')).toContainText("makes 1 picture and picks it");
+  await expect(dialog.getByRole("button", { name: "Start", exact: true })).toBeDisabled();
+  const saved = await load(request, film.id) as Film & { flow?: { castSkipped?: boolean } };
+  expect(saved.references.characters).toHaveLength(0);
+  expect(saved.flow?.castSkipped ?? false).toBe(false);
 });
 
 test("while it runs, the header names the step with Stop; with nothing left the button is off", async ({ page, request }) => {
@@ -99,11 +146,12 @@ test("while it runs, the header names the step with Stop; with nothing left the 
   const posts: string[] = [];
   const state = { now: "running" as "running" | "done" };
   await mockLead(page, film.id, () => state.now === "running"
-    ? { run: restRun({ projectId: film.id }), rest: { current: "pictures", steps: [{ id: "pictures", state: "todo" }] } }
+    ? { run: restRun({ projectId: film.id }), rest: { current: "cast", steps: [{ id: "style", state: "done" }, { id: "cast", state: "todo" }] } }
     : { run: restRun({ projectId: film.id, state: "stopped", phase: "stopped", stopCode: "complete_rest", turnRunning: false, grant: null }),
         rest: { current: null, steps: [{ id: "pictures", state: "done" }] } }, posts);
   await openProject(page, "Rest Mock Film", "Overview");
-  await expect(header(page).getByText("Doing the rest · Pictures")).toBeVisible();
+  // The writer's cast (D0244) is being made: the header names the Cast step.
+  await expect(header(page).getByText("Doing the rest · Cast")).toBeVisible();
   await header(page).getByRole("button", { name: "Stop", exact: true }).click();
   await expect.poll(() => posts).toContain("stop");
   state.now = "done";
@@ -113,19 +161,40 @@ test("while it runs, the header names the step with Stop; with nothing left the 
   await expect(page.getByTestId("lead-status")).toContainText("Everything before Export is done.");
 });
 
-test("a new film starts at Style: the step line stays on Overview beside the lead's card, and Work by hand opens Style", async ({ page, request }) => {
+test("a new film starts at Style: the step line keeps Back and Next on Overview, and a stopped run's card sits under it", async ({ page, request }) => {
   const film = await post(request, "/api/storyboard/projects", { name: "Rest Order Film", defaults: {} });
   await post(request, `/api/storyboard/projects/${film.id}/ops`, {
     revision: film.revision, op: "set_plan", args: { brief: "A tea shop at dawn." },
   });
+  const posts: string[] = [];
+  const state = { stopped: false };
+  await mockLead(page, film.id, () => state.stopped
+    ? { run: restRun({ projectId: film.id, state: "stopped", phase: "stopped", stopCode: "user_stopped", turnRunning: false, grant: null }),
+        rest: { current: "style", steps: [{ id: "style", state: "todo" }] } }
+    : { rest: { current: "style", steps: [{ id: "style", state: "todo" }] } }, posts);
   await openProject(page, "Rest Order Film", "Overview");
   const tabs = page.getByRole("tablist", { name: "Project" });
   await expect(tabs.locator(".stage-rail__step.is-current")).toContainText("Style");
   const rail = page.locator(".project-shell__top > .stage-rail");
   await expect(rail.locator(".stage-rail__panel").first()).toContainText("Step 1 of 8");
   await expect(rail.getByRole("button", { name: "Next: Style" })).toBeVisible();
-  // The lead's sentence (waiting for the setup to be checked) has its own card under the step line.
-  await expect(rail.locator(".project-shell__lead-card").getByTestId("lead-status")).toBeVisible();
-  await page.locator(".lead-panel").getByRole("button", { name: "Work by hand instead" }).click();
+  // No run yet: no card, and nothing of the retired lead column.
+  await expect(page.getByTestId("lead-status")).toHaveCount(0);
+  await expect(page.locator(".lead-panel")).toHaveCount(0);
+  state.stopped = true;
+  await expect(rail.locator(".project-shell__run-card").getByTestId("lead-status")).toContainText("Paused: you stopped it.", { timeout: 15_000 });
+  // The card sits under the step line, never on top of it, at a wide and a narrow window, and Next stays.
+  for (const width of [1400, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    const step = await rail.locator(".stage-rail__panel").first().boundingBox();
+    const card = await rail.locator(".project-shell__run-card").boundingBox();
+    expect(step && card, `both boxes at ${width} px`).toBeTruthy();
+    const overlap = Math.min(step!.y + step!.height, card!.y + card!.height) - Math.max(step!.y, card!.y);
+    expect(overlap, `step line and run card overlap at ${width} px`).toBeLessThanOrEqual(0);
+    expect(card!.y).toBeGreaterThanOrEqual(step!.y + step!.height);
+    await expect(rail.getByRole("button", { name: "Next: Style" })).toBeVisible();
+  }
+  await rail.getByRole("button", { name: "Next: Style" }).click();
   await expect(tabs.getByRole("tab", { name: /^Style\b/ })).toHaveAttribute("aria-selected", "true");
+  await expect(rail.locator(".project-shell__run-card")).toBeVisible();
 });

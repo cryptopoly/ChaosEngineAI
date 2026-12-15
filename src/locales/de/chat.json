@@ -525,15 +525,7 @@
       "shotClip": "Clip: {time}",
       "unknownTime": "Zeit unbekannt",
       "moreShots": "und {count} weitere",
-      "total": "Gesamt",
-      "leadSubtitle": "Die Projektleitung möchte diese erstellen. Nichts wird gerendert, bis du zustimmst.",
-      "approveStep": "Diesen Schritt genehmigen",
-      "approveCarryOn": "Genehmigen und ohne Nachfrage weitermachen",
-      "decline": "Ablehnen",
-      "carryNote": "Sie hört von selbst auf, wenn der Film fertig ist, wenn sie dich braucht oder wenn die Zeit abläuft.",
-      "totalSome": "Etwa {time} für die mit einer Zeitangabe. Die anderen haben noch keine.",
-      "totalAll": "Etwa {time} insgesamt.",
-      "carryHoursShort": "Stunden"
+      "total": "Gesamt"
     },
     "job": {
       "declined": "Abgelehnt. Nichts wurde erstellt.",

@@ -3,8 +3,9 @@
  * run, and the backend's own reading of the steps left, `rest`), the hours its renders are approved for, and whether
  * a pick is the writer's ("Writer's pick", `flow.writerPicks`).
  */
-import type { LeadSnapshot, RestStepId } from "../../../../api/storyboardLead";
-import type { StoryboardProject } from "../../../../types";
+import type { LeadReady, LeadSnapshot, RestPlan, RestStepId } from "../../../../api/storyboardLead";
+import type { StoryboardProject, StoryboardReference } from "../../../../types";
+import { hasClipInFilm, makesPicture, pickedPicture, shotSize } from "../pictures/makingLogic";
 import { KEEP_GOING_DEFAULT_HOURS, clampHours } from "../../../chat/keepGoing";
 
 export type RestControl =
@@ -27,14 +28,112 @@ export function restControl(lead: LeadSnapshot | null): RestControl {
   return { kind: "start", step };
 }
 
-/** The hours the rest's renders are approved for: how the last run worked, else the owner's last choice for the
- * lead, else the lead's default. The same limit as the lead's (`clampHours`). */
-export function restHours(lead: LeadSnapshot | null, remembered: number | null | undefined): number {
+/** The hours the rest's renders are approved for: how the last run worked, else the default. The same limit as the
+ * lead's (`clampHours`). */
+export function restHours(lead: LeadSnapshot | null): number {
   const last = lead?.run?.lastGrant?.mode === "auto" ? lead.run.lastGrant.hours : null;
-  return clampHours(last ?? remembered ?? KEEP_GOING_DEFAULT_HOURS);
+  return clampHours(last ?? KEEP_GOING_DEFAULT_HOURS);
 }
 
 /** The run picked this candidate, take or music clip by itself. */
 export function isWriterPick(project: Pick<StoryboardProject, "flow"> | null | undefined, id: string | null | undefined): boolean {
   return Boolean(id && project?.flow?.writerPicks?.includes(id));
+}
+
+// ---- the confirm dialog (design review B1) ----
+
+/** What one step left does, with the counts the dialog says. `seconds` is filled in from the estimate routes. */
+export type RestWork =
+  | { kind: "pick"; step: "style" | "cast"; n: number }
+  | { kind: "make"; step: "style" | "cast"; n: number; refIds: string[]; picks: number }
+  | { kind: "writeCast" }
+  | { kind: "describeStyle" }
+  | { kind: "writeShots"; filmSeconds: number | null; shots: number }
+  | { kind: "pictures"; shotIds: string[] | null }
+  | { kind: "clips"; draftIds: string[] | null; fullIds: string[] | null }
+  | { kind: "music"; seconds: number };
+
+export interface RestRow {
+  step: RestStepId;
+  work: RestWork;
+}
+
+type RefLike = Pick<StoryboardReference, "id" | "name" | "description" | "images" | "candidates">;
+
+const filled = (ref: RefLike) => Boolean(ref.name.trim() || ref.description.trim() || ref.images.length);
+
+/** The steps left, in order, with what each makes (`keep_going/rest.py` does the same reading). */
+export function restRows(rest: RestPlan | null | undefined, project: StoryboardProject, musicSeconds: number): RestRow[] {
+  const rows: RestRow[] = [];
+  // The backend counts a shot's clip as left only once the shot has its picture: while the shots or the pictures are
+  // still to make, the clips after them are listed too.
+  const before = (rest?.steps ?? []).some((step) => (step.id === "shots" || step.id === "pictures") && step.state === "todo");
+  for (const step of rest?.steps ?? []) {
+    if (step.state !== "todo" && !(step.id === "clips" && step.state === "done" && before)) continue;
+    const id = step.id;
+    if (id === "style" || id === "cast") {
+      const refs = id === "style"
+        ? (project.references.styles ?? []).slice(0, 1)
+        : project.references.characters.filter((ref) => filled(ref) && ref.images.length === 0);
+      if (refs.length === 0) {
+        rows.push({ step: id, work: id === "style" ? { kind: "describeStyle" } : { kind: "writeCast" } });
+        continue;
+      }
+      const toMake = refs.filter((ref) => !(ref.candidates?.length));
+      const picks = refs.length - toMake.length;
+      rows.push({ step: id, work: toMake.length
+        ? { kind: "make", step: id, n: toMake.length, refIds: toMake.map((ref) => ref.id), picks }
+        : { kind: "pick", step: id, n: picks } });
+    } else if (id === "shots") {
+      rows.push({ step: id, work: { kind: "writeShots", filmSeconds: project.plan?.filmSeconds ?? null, shots: project.shots.length } });
+    } else if (id === "pictures") {
+      const ids = project.shots.filter((shot) => makesPicture(shot) && !pickedPicture(shot)).map((shot) => shot.id);
+      rows.push({ step: id, work: { kind: "pictures", shotIds: project.shots.length ? ids : null } });
+    } else if (id === "clips") {
+      // Every shot that can have a clip and has none (its picture may be made first by this run).
+      const left = project.shots.filter((shot) => shot.startFrom !== "upload" && shot.status !== "missing" && !shot.locked && !hasClipInFilm(shot));
+      if (step.state !== "todo" && project.shots.length && !left.length) continue;
+      rows.push({ step: id, work: project.shots.length
+        ? { kind: "clips", draftIds: left.filter((s) => shotSize(s) === "draft").map((s) => s.id), fullIds: left.filter((s) => shotSize(s) === "full").map((s) => s.id) }
+        : { kind: "clips", draftIds: null, fullIds: null } });
+    } else {
+      rows.push({ step: id, work: { kind: "music", seconds: musicSeconds } });
+    }
+  }
+  return rows;
+}
+
+/** The kinds of model the steps left need: the writer for everything the app does not do itself. */
+export function restNeeds(rows: readonly RestRow[]): { writer: boolean; pictures: boolean; clips: boolean } {
+  const kinds = rows.map((row) => row.work.kind);
+  return {
+    writer: kinds.some((kind) => kind !== "pick" && kind !== "make"),
+    pictures: kinds.some((kind) => kind === "make" || kind === "describeStyle" || kind === "writeCast" || kind === "pictures"),
+    clips: kinds.includes("clips"),
+  };
+}
+
+export type RestProblem =
+  | { kind: "noWriter" }
+  | { kind: "writerNotLoaded"; model: string | null }
+  | { kind: "noPictures" }
+  | { kind: "noClips" };
+
+/** What stops the run before it starts: a model a step left needs is not installed (or the writer not loaded). */
+export function restProblems(
+  rows: readonly RestRow[],
+  facts: { chatLoaded: boolean; chatInstalled: number; preferredChat: string | null; ready: LeadReady | null },
+): RestProblem[] {
+  const needs = restNeeds(rows);
+  const out: RestProblem[] = [];
+  if (needs.writer && !facts.chatLoaded) {
+    out.push(facts.chatInstalled > 0 ? { kind: "writerNotLoaded", model: facts.preferredChat } : { kind: "noWriter" });
+  }
+  const missing = (id: "pictures" | "clips") => {
+    const line = facts.ready?.lines.find((l) => l.id === id);
+    return line?.level === "stop" && (line.code === "missing" || line.code === "not-installed");
+  };
+  if (needs.pictures && missing("pictures")) out.push({ kind: "noPictures" });
+  if (needs.clips && missing("clips")) out.push({ kind: "noClips" });
+  return out;
 }

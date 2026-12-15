@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
-import type { PlanChatDeps } from "../PlanTab";
+import type { PlanChatDeps } from "../planChatDeps";
 import { shotItemTakeActions } from "../PlanShotRow";
 import type { TFn } from "../qualityText";
 import type { ProjectTabId } from "../projectRoute";
@@ -37,10 +37,9 @@ export interface BoardTabProps {
   project: StoryboardProject;
   chat: PlanChatDeps;
   onTab: (tab: ProjectTabId) => void;
-  leadCard?: React.ReactNode;
 }
 
-export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProps) {
+export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
   const { t } = useTranslation("studio");
   const viewport = useRef<HTMLDivElement>(null);
   const positions = useBoardPositions(story, project);
@@ -155,7 +154,7 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
         )}
         <p className="muted-text board-tab__notice" role="status" aria-live="polite">{notice ?? ""}</p>
       </div>
-      <BoardSide story={story} project={project} selected={selection} chat={chat} onTab={onTab} onClearSelection={() => setSelected([])} leadCard={leadCard} />
+      <BoardSide story={story} project={project} selected={selection} chat={chat} onTab={onTab} onClearSelection={() => setSelected([])} />
       {viewing && viewable.some((c) => c.id === viewing) ? (
         <MediaViewer
           projectId={project.id}

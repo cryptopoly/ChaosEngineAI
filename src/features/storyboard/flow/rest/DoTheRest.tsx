@@ -1,38 +1,64 @@
 /**
- * "Do the rest for me" in the project header (WP9): one press starts the rest's run (the lead's run with a narrower
- * job: the steps not done, in order, the first picture of each, a stop before Export). While it runs the control shows
- * the step it is at and Stop; the line under the steps says more (`lead/LeadStatusLine.tsx`). A stopped run carries on
- * from the same button.
+ * "Do the rest for me" in the project header (WP9): a press opens the confirm dialog (design review B1: the steps
+ * left, their models and times, the hours renders are approved for), and its Start begins the rest's run (the lead's
+ * run with a narrower job: the steps not done, in order, the first picture of each, a stop before Export). While it
+ * runs the control shows the step it is at and Stop; the card under the step line says more
+ * (`lead/LeadStatusLine.tsx`). Beside it, the writer's chip: the chat model that writes, or "No writer".
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { RestStepId } from "../../../../api/storyboardLead";
+import type { LeadReady, RestStepId } from "../../../../api/storyboardLead";
 import { CloseIcon } from "../../../../components/icons/ActionIcons";
-import { pickFor } from "../../lead/LeadWork";
+import type { StoryboardProject } from "../../../../types";
 import type { UseLeadResult } from "../../lead/useLead";
+import type { PlanChatDeps } from "../../planChatDeps";
+import type { ProjectAppTab } from "../../ProjectShell";
 import { PenIcon } from "../style/FlowIcons";
+import { RestDialog } from "./RestDialog";
 import { restControl, restHours } from "./restLogic";
 import "./rest.css";
 
 export interface DoTheRestProps {
-  projectId: string;
   lead: UseLeadResult;
   /** The steps' names, as on the step bar. */
   stepNames: Record<RestStepId, string>;
   /** Another job holds the project (a save in flight). */
   busy?: boolean;
+  project: StoryboardProject | null;
+  ready: LeadReady | null;
+  chat: PlanChatDeps;
+  onOpenAppTab?: (tab: ProjectAppTab) => void;
 }
 
-export function DoTheRest({ projectId, lead, stepNames, busy = false }: DoTheRestProps) {
+/** The writer's state in the header: the loaded chat model, or "No writer". */
+export function WriterChip({ model }: { model: string | null | undefined }) {
   const { t } = useTranslation("studio");
-  // The refusal of the last press (the backend's sentence: no chat model, the lead at work), shown here.
+  return (
+    <span className={`flow-writer-chip${model ? "" : " flow-writer-chip--none"}`} data-testid="writer-chip"
+      title={t("flow.rest.writerChipTitle", { defaultValue: "The chat model, used as a writer when you ask." })}>
+      <span className="flow-writer-chip__dot" aria-hidden="true" />
+      <span className="flow-writer-chip__label">
+        {model
+          ? t("flow.rest.writerChip", { defaultValue: "Writer: {model}", model })
+          : t("flow.rest.noWriter", { defaultValue: "No writer" })}
+      </span>
+    </span>
+  );
+}
+
+export function DoTheRest({ lead, stepNames, busy = false, project, ready, chat, onOpenAppTab }: DoTheRestProps) {
+  const { t } = useTranslation("studio");
+  // The refusal of the last start (the backend's sentence: no chat model, the lead at work), shown here.
   const [tried, setTried] = useState(false);
+  const [asking, setAsking] = useState(false);
   const problem = tried ? lead.error : null;
   const control = restControl(lead.lead);
+  const hours = restHours(lead.lead);
 
   async function begin() {
+    setAsking(false);
     lead.clearError();
-    setTried(!(await lead.doTheRest(restHours(lead.lead, pickFor(projectId).hours))));
+    setTried(!(await lead.doTheRest(hours)));
   }
 
   if (control.kind === "running") {
@@ -59,7 +85,8 @@ export function DoTheRest({ projectId, lead, stepNames, busy = false }: DoTheRes
       : t("flow.rest.title", { defaultValue: "Runs the steps that are not done yet, in order, and takes the first picture of each. Stops before Export." });
   return (
     <span className="flow-rest" data-testid="do-the-rest">
-      <button type="button" className="secondary-button project-shell__do-rest" disabled={off} title={title} onClick={() => void begin()}>
+      <button type="button" className="secondary-button project-shell__do-rest" disabled={off} title={title}
+        onClick={() => { setTried(false); setAsking(true); }}>
         <PenIcon />
         {t("flow.doTheRest", { defaultValue: "Do the rest for me" })}
       </button>
@@ -71,6 +98,10 @@ export function DoTheRest({ projectId, lead, stepNames, busy = false }: DoTheRes
             <CloseIcon aria-hidden="true" />
           </button>
         </span>
+      ) : null}
+      {asking && project ? (
+        <RestDialog project={project} rest={lead.lead?.rest} stepNames={stepNames} ready={ready} chat={chat} hours={hours}
+          busy={lead.busy} onOpenAppTab={onOpenAppTab} onStart={() => void begin()} onCancel={() => setAsking(false)} />
       ) : null}
     </span>
   );

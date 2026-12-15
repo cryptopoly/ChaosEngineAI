@@ -10,8 +10,11 @@ character that has words but none, and picks the FIRST candidate of each one wit
 the chat's own tools (pictures, clips, music: approvals and the GPU swap stay the lead's) is a nudge to the lead.
 The takes and the music the run made are marked "Writer's pick" too.
 
-Skipped: a style the owner skipped, the cast when the owner skipped it or the film has no characters (the run does
-not invent a cast), the music when the film has none (No music, a brief that says so, or no music model here).
+A film with no cast (D0244): with a chat model loaded, the run asks the writer for the cast from the brief (the Cast
+step's own suggestion, ``planner_cast.suggest_cast``), adds it in one op, then makes and picks one picture of each as
+above (made with the picked style picture as reference). Asked once per project: a writer that finds no one leaves
+the cast skipped. Skipped: a style the owner skipped, the cast the owner skipped (``flow.castSkipped``) or that no
+chat model can write, the music when the film has none (No music, a brief that says so, or no music model here).
 ``plan`` is the same reading as plain data, for the header's progress and the phase 7 check.
 """
 
@@ -39,6 +42,8 @@ FAILED = "step_failed"
 
 # Candidate jobs this adapter started, per (project, reference): a failure of one of them stops the run once.
 _STARTED: dict[tuple[str, str], str] = {}
+# Projects whose cast the writer was asked for (D0244): asked once, so a writer that finds no one is not asked again.
+_CAST_ASKED: set[str] = set()
 _LOCK = threading.Lock()
 
 
@@ -73,9 +78,21 @@ def music_wanted(project: Any, film: FilmState, can_make: Callable[[], str | Non
     return (can_make or no_music_model)() is None
 
 
-def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None) -> dict[str, Any]:
+def cast_to_write(project: Any, can_write: Callable[[], bool] | None) -> bool:
+    """The film has no cast and the writer can suggest one (D0244): the owner did not skip the cast, a chat model is
+    loaded (``can_write``), and the writer was not asked yet for this project."""
+    if project.flow.castSkipped or any(not r.is_empty() for r in project.references.characters):
+        return False
+    with _LOCK:
+        asked = project.id in _CAST_ASKED
+    return not asked and can_write is not None and can_write()
+
+
+def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None,
+         can_write: Callable[[], bool] | None = None) -> dict[str, Any]:
     """``{"steps": [{"id", "state"}], "current": step id or None}``; ``state`` is ``done``, ``skipped`` or ``todo``.
-    ``current`` is the first ``todo``: where the run is, or starts."""
+    ``current`` is the first ``todo``: where the run is, or starts. ``can_write``: a chat model is loaded to write a
+    cast for a film with none (absent: none is)."""
     from backend_service.storyboard.stages import _shots
 
     states: dict[str, str] = {}
@@ -83,7 +100,10 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
     states["style"] = ("done" if any(s.has_picture() for s in styles)
                        else "skipped" if project.flow.styleSkipped else "todo")
     filled = [r for r in project.references.characters if not r.is_empty()]
-    states["cast"] = "skipped" if not filled else ("todo" if _cast_left(project) else "done")
+    if filled:
+        states["cast"] = "todo" if _cast_left(project) else "done"
+    else:
+        states["cast"] = "todo" if cast_to_write(project, can_write) else "skipped"
     states["shots"] = "done" if _shots(project)["status"] == "done" and not film.no_prompt else "todo"
     states["pictures"] = "done" if project.shots and not _pictures_left(project) else "todo"
     states["clips"] = "done" if project.shots and not _clips_left(film) else "todo"
@@ -108,9 +128,16 @@ def _cached_no_music() -> str | None:
     return _MUSIC_CHECK[1]
 
 
-def plan_for(project: Any, folder: Any) -> dict[str, Any]:
+def chat_loaded(state: Any) -> Callable[[], bool] | None:
+    """Whether the app's chat model is loaded (the writer), read when asked; None without an app state."""
+    if state is None:
+        return None
+    return lambda: getattr(getattr(state, "runtime", None), "loaded_model", None) is not None
+
+
+def plan_for(project: Any, folder: Any, state: Any = None) -> dict[str, Any]:
     """``plan`` for a loaded project and its folder (the lead's snapshot)."""
-    return plan(project, film_state(project, folder), _cached_no_music)
+    return plan(project, film_state(project, folder), _cached_no_music, chat_loaded(state))
 
 
 # -- what the app does itself ---------------------------------------------------------------------------------------
@@ -150,6 +177,27 @@ def pick_first(store: Any, project_id: str, ref_id: str) -> None:
             writer_pick(p, folder, ref_id, ref.candidates[0].id)
 
     store.mutate(project_id, None, change, "pick_candidate")
+
+
+def suggest_cast(app_request: Any, project: Any, folder: Any) -> list[dict[str, Any]]:
+    """The writer's cast from the brief, as the Cast step asks for it. A writer that finds no one gives []."""
+    from backend_service.storyboard import planner_cast
+    from backend_service.storyboard.planner import PlanError
+
+    try:
+        return list(planner_cast.suggest_cast(app_request.app.state.chaosengine, project, folder)["characters"])
+    except PlanError as exc:
+        if exc.code == "bad-reply":
+            return []
+        raise
+
+
+def add_cast(store: Any, project_id: str, characters: list[dict[str, Any]]) -> None:
+    """Add the writer's characters in one op (one Undo), as the Cast step's suggestion does."""
+    from backend_service.storyboard.ops import run_op
+
+    if characters:
+        run_op(store, project_id, store.load(project_id).revision, "add_characters", {"characters": characters[:12]})
 
 
 def start_candidates(app_request: Any, project: Any, ref_id: str) -> None:
@@ -195,12 +243,16 @@ class RestAdapter:
     def __init__(self, loader: Callable[[str], tuple[Any, Any]] | None = None,
                  jobs: Callable[[str], list[Any]] | None = None,
                  starter: Callable[[Any, Any, str], None] | None = None,
-                 can_make: Callable[[], str | None] | None = None, store: Any = None) -> None:
+                 can_make: Callable[[], str | None] | None = None, store: Any = None,
+                 can_write: Callable[[], bool] | None = None,
+                 writer: Callable[[Any, Any, Any], list[dict[str, Any]]] | None = None) -> None:
         self._loader = loader
         self._jobs = jobs or _project_jobs
         self._starter = starter or start_candidates
         self._can_make = can_make
         self._store = store
+        self._can_write = can_write
+        self._writer = writer or suggest_cast
 
     def store(self) -> Any:
         if self._store is None:
@@ -236,7 +288,7 @@ class RestAdapter:
         except Exception as exc:  # noqa: BLE001 - the project is gone or broken: the run stops and says so
             return View(project_id=project_id, before_nudge=(FAILED, f"The project could not be read: {exc}"))
         store_ids = _marks(project, since, jobs or [])
-        steps = plan(project, film, self._can_make)
+        steps = plan(project, film, self._can_make, self._can_write)
         current = steps["current"]
         signature = {**film.snapshot(), "refs": [(r.id, len(r.candidates), r.picked) for r in project.references.all()],
                      "marks": len(project.flow.writerPicks)}
@@ -256,8 +308,10 @@ class RestAdapter:
 
     def _reference_step(self, project: Any, step: str) -> dict[str, Any] | None:
         """The app's own move for the style or the cast, or None when the lead must write first."""
-        refs = _unpicked_styles(project) if step == "style" else _cast_left(project)
         pid = project.id
+        if step == "cast" and cast_to_write(project, self._can_write):
+            return {"act": lambda req: self._write_cast(req, pid)}
+        refs = _unpicked_styles(project) if step == "style" else _cast_left(project)
         for ref in refs:
             error = _failed(pid, ref.id, self._jobs)
             if error:
@@ -269,6 +323,16 @@ class RestAdapter:
             if _words(ref):
                 return {"act": lambda req, rid=ref.id: self._starter(req, project, rid)}
         return None
+
+    def _write_cast(self, app_request: Any, project_id: str) -> None:
+        """Ask the writer for the cast once (D0244) and add it. A writer that finds no one leaves the cast skipped;
+        a writer that cannot answer stops the run with its reason (Carry on asks again)."""
+        store = self.store()
+        project = store.load(project_id)
+        characters = self._writer(app_request, project, store.folder(project_id))
+        with _LOCK:
+            _CAST_ASKED.add(project_id)
+        add_cast(store, project_id, characters)
 
     # -- the lead's part ---------------------------------------------------------------------------------------
 

@@ -32,7 +32,10 @@ def for_state(state: Any) -> KeepGoing:
             from backend_service.keep_going.gpu_swap import AppSwap
 
             path = Path(state._chat_sessions_path).parent / RUNS_FILE
-            controller = KeepGoing(path, AppHooks(state), swap=AppSwap(state))
+            from backend_service.keep_going.adapters import adapter_for
+
+            controller = KeepGoing(path, AppHooks(state), swap=AppSwap(state),
+                                   adapters=lambda name: adapter_for(name, state))
             state._keep_going = controller
     return controller
 

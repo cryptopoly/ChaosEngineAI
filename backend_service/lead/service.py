@@ -24,7 +24,7 @@ from backend_service.keep_going.run import TurnStartError
 _ONE_LEAD = threading.Lock()
 _WATCHED: set[tuple[int, str]] = set()  # (app state, thread) with a thread waiting to send what was kept
 KEPT_POLL_SECONDS = 0.5
-NO_MODEL = "No chat model is loaded. Load one first: it is the project lead."
+NO_MODEL = "No chat model is loaded. Load one first: it is the writer."
 NOT_STARTED = "Start the lead on Overview first."
 
 
@@ -101,16 +101,16 @@ def snapshot(state: Any, project: Any, have: int | None = None) -> dict[str, Any
         "resting": chat_room.away(state),
         "job": _running_job(),
         "notes": notes(project) if str((run or {}).get("stopCode") or "").startswith("complete") else [],
-        "rest": _rest_plan(project),  # "Do the rest for me": the steps left, for the header
+        "rest": _rest_plan(project, state),  # "Do the rest for me": the steps left, for the header
     }
 
 
-def _rest_plan(project: Any) -> dict[str, Any] | None:
+def _rest_plan(project: Any, state: Any = None) -> dict[str, Any] | None:
     from backend_service.keep_going.rest import plan_for
     from backend_service.storyboard.store import default_store
 
     try:
-        return plan_for(project, default_store().folder(project.id))
+        return plan_for(project, default_store().folder(project.id), state)
     except Exception:  # noqa: BLE001 - the header then shows the button without the step
         return None
 
@@ -143,15 +143,19 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
     controller = _controller(state)
     _refuse_second_lead(controller, sid)
     adapter = "rest" if job == "rest" else "storyboard"
-    rest = _rest_plan(project) if adapter == "rest" else None
+    rest = _rest_plan(project, state) if adapter == "rest" else None
     if rest is not None and rest["current"] is None:
         raise LeadError(NOTHING_LEFT)
-    # The rest's style and cast are the app's own steps: they need no chat model; the writing after them does.
-    own_steps = rest is not None and rest["current"] in ("style", "cast")
+    # The rest's style and cast picks are the app's own steps and need no chat model; the writing after them does. A
+    # run that will need the writer later is refused now, before it picks anything (design review B1).
+    own_steps = rest is not None and all(s["state"] != "todo" or s["id"] in ("style", "cast") for s in rest["steps"])
     if state.runtime.loaded_model is None and not chat_room.away(state) and not own_steps:
         raise LeadError(NO_MODEL)
-    ensure(state, project)
     run = controller.get(sid)
+    if run is not None and run.state == "stopped" and run.stop_code == "context_full":
+        fresh(state, project)  # the thread is full: Carry on starts a new one, the film is kept (no lead panel offers it now)
+        run = None
+    ensure(state, project)
     if run is not None and run.state in ("running", "waiting", "armed") and run.adapter != adapter:
         raise LeadError("The lead is at work on this film. Stop it first.")
     if run is not None and run.state == "stopped" and run.adapter != adapter:

@@ -174,7 +174,10 @@ def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str
     batch.clip_image_refusal = wiring.get("clip_image_refusal")
     # Name the project's models so the first step of each kind shows a time left before any step has finished.
     # A draft batch prices its stills with the draft (fast) model, not the project's slow one (S-N).
-    batch.use_models(final_image or (draft_image if draft and draft_image else image), video)
+    models = [final_image or (draft_image if draft and draft_image else image), video]
+    if batch.variation and draft is None:  # each shot at the size of what it varies: a draft still, the draft model
+        models.append(draft_image)
+    batch.use_models(*models)
     return batch
 
 

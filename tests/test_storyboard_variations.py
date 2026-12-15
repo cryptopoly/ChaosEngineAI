@@ -726,6 +726,19 @@ class TurnTests(VariationCase):
 
 
 class ClockAndLabelTests(VariationCase):
+    def test_the_first_draft_picture_of_a_run_that_mixes_sizes_is_priced_with_the_draft_model(self):
+        """No size asked: each shot at the size of what it varies, and a draft-size picture is made with the fast
+        draft model. The bar's time left for the first one priced the project's own (slow) model."""
+        p = self.new(shots=1)  # no take yet: its variations are drafts
+        slow = {**IMAGE, "name": "Slow One", "estimatedGenerationSeconds": 600.0}
+        fast = {**IMAGE, "name": "Fast One", "estimatedGenerationSeconds": 2.0}
+        batch = self.batch(p, Makers(self.src), "more-stills", count=1, draft_sizes=DRAFT)
+        batch.start(p.revision)
+        batch.use_models(slow, VIDEO, fast)
+        info = batch.progress()
+        self.assertEqual(info["etaBasis"], "catalog")
+        self.assertLess(info["etaSeconds"], 10)
+
     def test_measured_seconds_start_when_the_heavy_slot_is_held(self):
         p = self.new(shots=1)
         gens = Makers(self.src)
@@ -842,6 +855,20 @@ class RouteTests(StoryboardRouteCase):
                 self.assertIn(text, answer.json()["detail"])
         self.assertEqual(self.project(pid)["revision"], rev)
         self.post(f"/projects/{pid}/batches", {"revision": rev, "what": "more-everything"}, code=422)
+
+    def test_a_run_with_no_size_asked_knows_the_draft_model_for_its_time_left(self):
+        pid, data = self.create(shots=1)
+        gens = FakeGenerators(self.src)
+        image, video, fast = {"id": "img"}, {"id": "vid"}, {"id": "fast"}
+        with mock.patch("backend_service.storyboard.generators.studio_generators", fake_wiring(gens)), \
+                mock.patch("backend_service.routes.storyboard._project_variant",
+                           lambda request, kind, model: ((image if kind == "image" else video), None)), \
+                mock.patch("backend_service.routes.storyboard._draft_variant", lambda request, project, img: fast), \
+                mock.patch("backend_service.storyboard.batch.Batch.use_models") as use_models:
+            bid = self.post(f"/projects/{pid}/batches", {"revision": data["project"]["revision"], "what": "more-stills",
+                                                        "count": 1})["batchId"]
+            self.finished(pid, bid)
+        use_models.assert_called_once_with(image, video, fast)
 
     def test_the_estimate_route_multiplies_by_the_count_and_answers_without_a_model(self):
         pid, _ = self._made()

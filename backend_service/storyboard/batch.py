@@ -213,6 +213,7 @@ class Batch:
         self._processed = 0  # steps that ended, made or not
         # The models a run would use, for the catalogue price of a step no earlier step has measured (FU-153).
         self._variants: tuple[dict[str, Any] | None, dict[str, Any] | None] = (None, None)
+        self._draft_variant: dict[str, Any] | None = None  # the still model of a draft-size step when sizes mix
         self._prices: dict[tuple[str, str], tuple[float, str] | None] = {}  # (shot id, kind) -> (seconds, basis)
 
     # ---- planning ----
@@ -403,9 +404,13 @@ class Batch:
     def _last_step(self, shot_id: str, kind: str) -> bool:
         return kind == "clip" or (shot_id, "clip") not in self.steps
 
-    def use_models(self, image_variant: dict[str, Any] | None, video_variant: dict[str, Any] | None) -> None:
-        """Name the models this run uses, so a step no earlier step has measured is priced from the catalogue."""
+    def use_models(self, image_variant: dict[str, Any] | None, video_variant: dict[str, Any] | None,
+                   draft_image_variant: dict[str, Any] | None = None) -> None:
+        """Name the models this run uses, so a step no earlier step has measured is priced from the catalogue.
+        ``draft_image_variant``: the still model a draft-size step uses in a run whose shots differ in size (a
+        variation run with no size asked)."""
         self._variants = (image_variant, video_variant)
+        self._draft_variant = draft_image_variant
         self._prices.clear()
 
     def _catalog_price(self, shot_id: str, kind: str) -> tuple[float, str] | None:
@@ -414,15 +419,16 @@ class Batch:
         key = (shot_id, kind)
         if key not in self._prices:
             price = None
-            variant = self._variants[0 if kind == "still" else 1]
+            draft = self._pass(shot_id) == "draft"
+            image = self._draft_variant if draft and self._draft_variant is not None else self._variants[0]
+            variant = image if kind == "still" else self._variants[1]
             if variant is not None:
                 try:
                     from backend_service.storyboard.estimate import estimate
 
-                    draft = self._pass(shot_id) == "draft"
                     got = estimate(
                         self.store.load(self.project_id), self.store.folder(self.project_id), what=kind,
-                        shot_ids=[shot_id], image_variant=self._variants[0], video_variant=self._variants[1], missing=[],
+                        shot_ids=[shot_id], image_variant=image, video_variant=self._variants[1], missing=[],
                         render_pass="draft" if draft else "final", sizes=self.draft_sizes if draft else None,
                         by_size=(self.draft_sizes or None) if self.variation else None,  # as the variation estimate
                     )

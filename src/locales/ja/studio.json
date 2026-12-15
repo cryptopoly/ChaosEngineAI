@@ -1660,7 +1660,9 @@
       "varyTitle": "同じ設定で、次のシード（{seed}）を使います。",
       "latestTrack": "最新のトラック",
       "latestSound": "最新のサウンド",
-      "emptyRunning": "トラックが完成すると、ここに表示されます。"
+      "emptyRunning": "トラックが完成すると、ここに表示されます。",
+      "revealFile": "ファイルを表示",
+      "copyFailed": "フォルダへのコピーを保存できませんでした: {reason}"
     },
     "options": {
       "reference": "参照オーディオ",
@@ -1817,7 +1819,16 @@
       "done": "完了、読み込み中…"
     },
     "modelPicker": "音楽モデル",
-    "aceMusicPackMissing": "ACE Music パックはまだインストールされていません。ミュージックモデルからインストールしてください(約 {size} GB)。"
+    "aceMusicPackMissing": "ACE Music パックはまだインストールされていません。ミュージックモデルからインストールしてください(約 {size} GB)。",
+    "save": {
+      "titleLabel": "タイトル(任意)",
+      "titlePlaceholder": "ファイル名とタグに使われます",
+      "folderLabel": "保存先",
+      "libraryDefault": "音楽ライブラリのみ(既定)",
+      "choose": "フォルダを選択…",
+      "useDefault": "既定に戻す",
+      "note": "タイトル名のコピーもこのフォルダに保存されます。"
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -2908,7 +2919,8 @@
       "newest": "新しい順",
       "oldest": "古い順"
     },
-    "subtitle": "{tracks, plural, other {# 曲}} · {sounds, plural, other {# 個のサウンド}} · ディスク使用量 {size}"
+    "subtitle": "{tracks, plural, other {# 曲}} · {sounds, plural, other {# 個のサウンド}} · ディスク使用量 {size}",
+    "revealFile": "ファイルを表示"
   },
   "musicModels": {
     "action": {

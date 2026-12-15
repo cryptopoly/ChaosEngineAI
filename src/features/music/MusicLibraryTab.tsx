@@ -30,6 +30,7 @@ import {
   diskLabel,
   filterLibrary,
   itemFilePath,
+  itemRevealPath,
   libraryCounts,
   megabytes,
   withTag,
@@ -46,6 +47,8 @@ export interface MusicLibraryTabProps {
   onTabChange: (request: TabRequest) => void;
   /** Opens the attribution link shown while the library holds a track of a model whose licence asks for one. */
   onOpenExternalUrl?: (url: string) => void;
+  /** Shows a track's file in the file manager (the Reveal File button). */
+  onRevealPath?: (path: string) => void;
 }
 
 /**
@@ -152,7 +155,7 @@ function RenameField({ item, onRename, onDone }: { item: MusicLibraryItem; onRen
   );
 }
 
-export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExternalUrl }: MusicLibraryTabProps) {
+export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExternalUrl, onRevealPath }: MusicLibraryTabProps) {
   const { t } = useTranslation("studio");
   const { library, runtime } = music;
   const storyboard = useSendToStoryboard((tab) => onTabChange(tab));
@@ -267,6 +270,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
             label: item.title,
             seconds: item.durationS ?? null,
           };
+          const revealPath = itemRevealPath(runtime?.libraryDir, item);
           const size = megabytes(item.sizeBytes);
           const date = new Date(item.createdAt * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short" });
           const meta = [clock(item.durationS), item.modelName, size, date, item.seed != null ? t("musicStudio.result.seed", { defaultValue: "seed {seed}", seed: item.seed }) : null, item.projectName ? t("galleryProject.chip", { defaultValue: "From project {name}", name: item.projectName }) : null]
@@ -299,6 +303,9 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
                     onClick: () => music.makeAnotherLike(item),
                   },
                   { id: "rename", label: t("musicLibrary.rename", { defaultValue: "Rename" }), onClick: () => setRenaming(item.id) },
+                  ...(onRevealPath && revealPath
+                    ? [{ id: "reveal", label: t("musicLibrary.revealFile", { defaultValue: "Reveal File" }), onClick: () => onRevealPath(revealPath) }]
+                    : []),
                 ]}
                 menu={[
                   ...send.menuItem(item.id, sendItem),

@@ -154,6 +154,9 @@ describe("music api client", () => {
     expect((await startMusicInstall()).running).toBe(true);
     await saveMusicSettings({ idleUnloadMinutes: 5 });
     expect(JSON.parse(String(requestTo(fetchMock, "/api/music/settings").body))).toEqual({ idleUnloadMinutes: 5 });
+    await saveMusicSettings({ outputDirectory: "/Users/x/Songs" });
+    const bodies = fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/api/music/settings")).map(([, init]) => JSON.parse(String((init as RequestInit).body)));
+    expect(bodies[bodies.length - 1]).toEqual({ outputDirectory: "/Users/x/Songs" });
     await saveMusicEmbedTag(false);
     const init = requestTo(fetchMock, "/api/settings");
     expect(init.method).toBe("PATCH");

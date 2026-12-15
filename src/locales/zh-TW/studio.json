@@ -1660,7 +1660,9 @@
       "varyTitle": "相同設定，使用下一個種子（{seed}）。",
       "latestTrack": "最新曲目",
       "latestSound": "最新音效",
-      "emptyRunning": "曲目完成後會顯示在這裡。"
+      "emptyRunning": "曲目完成後會顯示在這裡。",
+      "revealFile": "顯示檔案",
+      "copyFailed": "無法在您的資料夾中儲存副本:{reason}"
     },
     "options": {
       "reference": "參考音訊",
@@ -1817,7 +1819,16 @@
       "done": "完成,載入中…"
     },
     "modelPicker": "音樂模型",
-    "aceMusicPackMissing": "尚未安裝 ACE Music 套件。請在音樂模型中安裝（約 {size} GB）。"
+    "aceMusicPackMissing": "尚未安裝 ACE Music 套件。請在音樂模型中安裝（約 {size} GB）。",
+    "save": {
+      "titleLabel": "標題(選填)",
+      "titlePlaceholder": "用作檔案名稱和標籤",
+      "folderLabel": "儲存到",
+      "libraryDefault": "僅音樂庫(預設)",
+      "choose": "選擇資料夾…",
+      "useDefault": "使用預設值",
+      "note": "同時會在此資料夾儲存一份以標題命名的副本。"
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -2908,7 +2919,8 @@
       "newest": "最新優先",
       "oldest": "最舊優先"
     },
-    "subtitle": "{tracks, plural, other {# 首曲目}} · {sounds, plural, other {# 個音效}} · 磁碟佔用 {size}"
+    "subtitle": "{tracks, plural, other {# 首曲目}} · {sounds, plural, other {# 個音效}} · 磁碟佔用 {size}",
+    "revealFile": "顯示檔案"
   },
   "musicModels": {
     "action": {

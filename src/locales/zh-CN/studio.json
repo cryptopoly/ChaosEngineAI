@@ -1660,7 +1660,9 @@
       "varyTitle": "相同设置，使用下一个种子（{seed}）。",
       "latestTrack": "最新曲目",
       "latestSound": "最新音效",
-      "emptyRunning": "曲目完成后会显示在这里。"
+      "emptyRunning": "曲目完成后会显示在这里。",
+      "revealFile": "显示文件",
+      "copyFailed": "无法在您的文件夹中保存副本:{reason}"
     },
     "options": {
       "reference": "参考音频",
@@ -1817,7 +1819,16 @@
       "done": "完成，正在加载…"
     },
     "modelPicker": "音乐模型",
-    "aceMusicPackMissing": "尚未安装 ACE Music 包。请在音乐模型中安装（约 {size} GB）。"
+    "aceMusicPackMissing": "尚未安装 ACE Music 包。请在音乐模型中安装（约 {size} GB）。",
+    "save": {
+      "titleLabel": "标题(可选)",
+      "titlePlaceholder": "用作文件名和标签",
+      "folderLabel": "保存到",
+      "libraryDefault": "仅音乐库(默认)",
+      "choose": "选择文件夹…",
+      "useDefault": "使用默认值",
+      "note": "同时会在此文件夹保存一份以标题命名的副本。"
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -2908,7 +2919,8 @@
       "newest": "最新优先",
       "oldest": "最旧优先"
     },
-    "subtitle": "{tracks, plural, other {# 首曲目}} · {sounds, plural, other {# 个音效}} · 磁盘占用 {size}"
+    "subtitle": "{tracks, plural, other {# 首曲目}} · {sounds, plural, other {# 个音效}} · 磁盘占用 {size}",
+    "revealFile": "显示文件"
   },
   "musicModels": {
     "action": {

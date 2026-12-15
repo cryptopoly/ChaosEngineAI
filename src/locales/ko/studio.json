@@ -1660,7 +1660,9 @@
       "varyTitle": "같은 설정에 다음 시드({seed})를 사용합니다.",
       "latestTrack": "최근 트랙",
       "latestSound": "최근 사운드",
-      "emptyRunning": "트랙이 완성되면 여기에 표시됩니다."
+      "emptyRunning": "트랙이 완성되면 여기에 표시됩니다.",
+      "revealFile": "파일 위치 보기",
+      "copyFailed": "폴더에 사본을 저장하지 못했습니다: {reason}"
     },
     "options": {
       "reference": "참조 오디오",
@@ -1817,7 +1819,16 @@
       "done": "완료, 로드 중…"
     },
     "modelPicker": "음악 모델",
-    "aceMusicPackMissing": "ACE Music 팩이 아직 설치되지 않았습니다. 음악 및 오디오 모델에서 설치하세요(약 {size} GB)."
+    "aceMusicPackMissing": "ACE Music 팩이 아직 설치되지 않았습니다. 음악 및 오디오 모델에서 설치하세요(약 {size} GB).",
+    "save": {
+      "titleLabel": "제목(선택)",
+      "titlePlaceholder": "파일 이름과 태그에 사용됩니다",
+      "folderLabel": "저장 위치",
+      "libraryDefault": "음악 라이브러리만(기본값)",
+      "choose": "폴더 선택…",
+      "useDefault": "기본값 사용",
+      "note": "제목으로 이름 붙인 사본이 이 폴더에도 저장됩니다."
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -2908,7 +2919,8 @@
       "newest": "최신순",
       "oldest": "오래된 순"
     },
-    "subtitle": "{tracks, plural, other {트랙 #개}} · {sounds, plural, other {사운드 #개}} · 디스크 {size}"
+    "subtitle": "{tracks, plural, other {트랙 #개}} · {sounds, plural, other {사운드 #개}} · 디스크 {size}",
+    "revealFile": "파일 위치 보기"
   },
   "musicModels": {
     "action": {

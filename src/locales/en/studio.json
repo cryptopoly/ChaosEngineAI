@@ -1660,7 +1660,9 @@
       "varyTitle": "Same settings, the next seed ({seed}).",
       "latestTrack": "Latest track",
       "latestSound": "Latest sound",
-      "emptyRunning": "Your track shows here when it is done."
+      "emptyRunning": "Your track shows here when it is done.",
+      "revealFile": "Reveal File",
+      "copyFailed": "The copy in your folder could not be saved: {reason}"
     },
     "options": {
       "reference": "Reference audio",
@@ -1817,7 +1819,16 @@
       "done": "Done, loading…"
     },
     "modelPicker": "Music model",
-    "aceMusicPackMissing": "The ACE Music pack is not installed yet. Install it from Music and Audio Models (about {size} GB)."
+    "aceMusicPackMissing": "The ACE Music pack is not installed yet. Install it from Music and Audio Models (about {size} GB).",
+    "save": {
+      "titleLabel": "Title (optional)",
+      "titlePlaceholder": "Names the file and its tags",
+      "folderLabel": "Save to",
+      "libraryDefault": "Music Library only (default)",
+      "choose": "Choose folder…",
+      "useDefault": "Use the default",
+      "note": "A copy named after the title is saved in this folder too."
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} of {total}"
@@ -2908,7 +2919,8 @@
       "newest": "Newest first",
       "oldest": "Oldest first"
     },
-    "subtitle": "{tracks, plural, one {# track} other {# tracks}} · {sounds, plural, one {# sound} other {# sounds}} · {size} on disk"
+    "subtitle": "{tracks, plural, one {# track} other {# tracks}} · {sounds, plural, one {# sound} other {# sounds}} · {size} on disk",
+    "revealFile": "Reveal File"
   },
   "musicModels": {
     "action": {

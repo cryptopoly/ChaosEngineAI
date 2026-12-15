@@ -22,6 +22,7 @@ import { isQueued, stripFromEstimate, type TFn } from "./musicLogic";
 import { unsupportedText } from "./musicUnsupported";
 import { currentSoundBlocker } from "./MusicStudioHeader";
 import { MusicRunError, MusicStudioResult } from "./MusicStudioResult";
+import { MusicSaveFields } from "./MusicSaveFields";
 import {
   SOUND_CAPTION_MAX,
   againSoundForm,
@@ -42,6 +43,8 @@ export interface SoundsStudioProps {
   onTabChange: (request: TabRequest) => void;
   /** The Studio header (title, Music | Sounds switch, links), owned by `MusicStudioTab`. */
   header: ReactNode;
+  onRevealPath?: (path: string) => void;
+  onPickDirectory?: (current?: string) => Promise<string | null>;
 }
 
 const SOUND_PHASE_IDS = ["load", "encode", "compose", "decode", "save"] as const;
@@ -49,7 +52,7 @@ const SOUND_PHASE_SECONDS: Record<(typeof SOUND_PHASE_IDS)[number], number> = { 
 /** Rough seconds per phase; the compose step takes as long as the model's run estimate says (minutes for the full model). */
 const COMPOSE_MIN_SECONDS = 3;
 
-export function SoundsStudio({ music, backendOnline, onTabChange, header }: SoundsStudioProps) {
+export function SoundsStudio({ music, backendOnline, onTabChange, header, onRevealPath, onPickDirectory }: SoundsStudioProps) {
   const { t } = useTranslation("studio");
   const { sounds: studio, runtime, soundVariant } = music;
   const { form, run, running, progress, estimate } = studio;
@@ -173,6 +176,14 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header }: Soun
         />
         <small className="muted-text">{t("musicStudio.sounds.english", { defaultValue: "English works best. Effects and loops, not songs or speech." })}</small>
       </label>
+      <MusicSaveFields
+        title={form.title}
+        onTitle={(title) => studio.setForm({ title })}
+        folder={runtime?.settings?.outputDirectory}
+        onFolder={(path) => void music.setOutputDirectory(path)}
+        onPickFolder={onPickDirectory}
+        disabled={running}
+      />
     </>
   );
 
@@ -308,6 +319,7 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header }: Soun
       running={running}
       libraryDir={runtime?.libraryDir ?? null}
       storyboard={storyboard}
+      onRevealPath={onRevealPath}
       status={status}
       emptyText={
         running

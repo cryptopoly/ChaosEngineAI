@@ -228,7 +228,7 @@ export async function getMusicSettings(): Promise<MusicSettings> {
   return await request<MusicSettings>("GET", "/api/music/settings");
 }
 
-export async function saveMusicSettings(patch: { idleUnloadMinutes?: number }): Promise<MusicSettings> {
+export async function saveMusicSettings(patch: { idleUnloadMinutes?: number; outputDirectory?: string }): Promise<MusicSettings> {
   return await request<MusicSettings>("POST", "/api/music/settings", patch);
 }
 

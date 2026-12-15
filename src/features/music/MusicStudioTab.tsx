@@ -55,6 +55,7 @@ import {
   optionsSummary,
 } from "./MusicStudioOptions";
 import { MusicRunError, MusicStudioResult } from "./MusicStudioResult";
+import { MusicSaveFields } from "./MusicSaveFields";
 import { SoundsStudio } from "./SoundsStudio";
 import "./musicStudio.css";
 
@@ -64,11 +65,15 @@ export interface MusicStudioTabProps {
   onTabChange: (request: TabRequest) => void;
   /** Opens the attribution link of a model whose licence asks for one. */
   onOpenExternalUrl?: (url: string) => void;
+  /** Shows a finished file in the file manager (the Reveal File button). */
+  onRevealPath?: (path: string) => void;
+  /** The system folder picker, for "Save to". */
+  onPickDirectory?: (current?: string) => Promise<string | null>;
 }
 
 const MODES: MusicMode[] = ["song", "instrumental"];
 
-export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExternalUrl }: MusicStudioTabProps) {
+export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExternalUrl, onRevealPath, onPickDirectory }: MusicStudioTabProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const { studio, runtime, selectedVariant } = music;
@@ -140,7 +145,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
     return (
       <>
         {headerActions}
-        <SoundsStudio music={music} backendOnline={backendOnline} onTabChange={onTabChange} header={header} />
+        <SoundsStudio music={music} backendOnline={backendOnline} onTabChange={onTabChange} header={header} onRevealPath={onRevealPath} onPickDirectory={onPickDirectory} />
       </>
     );
   }
@@ -250,6 +255,14 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
           placeholder={t("musicStudio.prompt.placeholder", { defaultValue: "warm lo-fi hip hop, vinyl crackle, mellow piano, 85 bpm" })}
         />
       </label>
+      <MusicSaveFields
+        title={form.title}
+        onTitle={(title) => studio.setForm({ title })}
+        folder={runtime?.settings?.outputDirectory}
+        onFolder={(path) => void music.setOutputDirectory(path)}
+        onPickFolder={onPickDirectory}
+        disabled={running}
+      />
       {artist ? (
         <div className="callout warning music-studio__artist" role="status">
           <p>{t("musicStudio.artistWarning", { defaultValue: "Naming an artist can produce a copy of their style. Describe the sound instead." })}</p>
@@ -454,6 +467,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
       running={running}
       libraryDir={runtime?.libraryDir ?? null}
       storyboard={storyboard}
+      onRevealPath={onRevealPath}
       status={status}
       emptyText={
         running

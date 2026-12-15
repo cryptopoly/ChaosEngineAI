@@ -55,6 +55,8 @@ export type MusicMode = "song" | "instrumental";
 export interface MusicForm {
   mode: MusicMode;
   caption: string;
+  /** Optional; names the file and its tags. */
+  title: string;
   lyrics: string;
   seconds: number;
   /** The Custom pill is on: the length is a typed number. */
@@ -73,6 +75,7 @@ export function defaultForm(variant?: Pick<MusicModelVariant, "defaultSettings" 
   return {
     mode: "song",
     caption: "",
+    title: "",
     lyrics: "",
     seconds,
     customLength: !(LENGTH_PRESETS as readonly number[]).includes(seconds),
@@ -128,6 +131,7 @@ export function buildPayload(form: MusicForm, modelId: string | null): MusicGene
     variations: form.variations,
   };
   if (!instrumental) payload.lyrics = form.lyrics;
+  if (form.title.trim()) payload.title = form.title.trim();
   if (form.bpm !== null) payload.bpm = form.bpm;
   if (form.key) payload.key = form.key;
   if (form.seed !== null) payload.seed = form.seed;
@@ -150,6 +154,7 @@ export function formFromItem(item: MusicLibraryItem, limits?: Partial<Pick<Music
   return {
     mode: item.instrumental ? "instrumental" : "song",
     caption: item.caption ?? "",
+    title: "",
     lyrics: item.lyrics ?? "",
     seconds,
     customLength: !(LENGTH_PRESETS as readonly number[]).includes(seconds),
@@ -486,6 +491,11 @@ export function withTag(tags: string[], raw: string): string[] {
 export function libraryCounts(items: MusicLibraryItem[]): { tracks: number; sounds: number } {
   const sounds = items.filter((item) => item.kind === "sound").length;
   return { tracks: items.length - sounds, sounds };
+}
+
+/** The file to show in the file manager: the copy in the chosen folder when there is one, else the Library file. */
+export function itemRevealPath(libraryDir: string | null | undefined, item: Pick<MusicLibraryItem, "id" | "audio" | "exportPath">): string | undefined {
+  return item.exportPath || itemFilePath(libraryDir, item);
 }
 
 /** Where a Library item's audio file is on this machine, for "Send to storyboard". */

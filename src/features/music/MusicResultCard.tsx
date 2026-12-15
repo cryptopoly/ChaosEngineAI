@@ -65,6 +65,11 @@ export function MusicResultCard({ result, libraryDir, storyboard }: MusicResultC
         </p>
       )}
       <p className="muted-text music-result__line">{line}</p>
+      {item.exportError ? (
+        <p className="muted-text music-result__line" role="status">
+          {t("musicStudio.result.copyFailed", { defaultValue: "The copy in your folder could not be saved: {reason}", reason: item.exportError })}
+        </p>
+      ) : null}
     </article>
   );
 }

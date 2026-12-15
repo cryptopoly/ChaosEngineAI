@@ -72,6 +72,8 @@ export function soundsPackGb(lane: string | null | undefined): number {
 
 export interface SoundForm {
   caption: string;
+  /** Optional; names the file and its tags. */
+  title: string;
   seconds: number;
   loop: boolean;
   variations: 1 | 2 | 4;
@@ -88,6 +90,7 @@ export function defaultSoundForm(variant?: (Pick<MusicModelVariant, "defaultSett
   const { min, max } = soundLimits(variant);
   return {
     caption: "",
+    title: "",
     seconds: Number.isFinite(seconds) && seconds >= min && seconds <= max ? seconds : Math.min(5, max),
     loop: Boolean(variant?.defaultSettings?.loop),
     variations: 1,
@@ -117,6 +120,7 @@ export function buildSoundPayload(form: SoundForm, modelId: string | null): Musi
     loop: form.loop,
     variations: form.variations,
   };
+  if (form.title.trim()) payload.title = form.title.trim();
   if (form.seed !== null) payload.seed = form.seed;
   if (form.steps !== null) payload.steps = form.steps;
   return payload;
@@ -128,6 +132,7 @@ export function soundFormFromItem(item: MusicLibraryItem, variant?: SoundRange &
   const steps = clampSoundSteps(item.steps, variant);
   return {
     caption: item.caption ?? "",
+    title: "",
     seconds,
     loop: Boolean(item.loop),
     variations: 1,

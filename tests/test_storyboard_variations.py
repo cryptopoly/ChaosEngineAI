@@ -782,6 +782,37 @@ class RouteTests(StoryboardRouteCase):
         bare = self.post(f"/projects/{pid}/estimate", {"what": "more-stills", "shotIds": [sid], "count": 2, "draft": True})
         self.assertEqual((bare["stills"], bare["draft"]), (2, True))
 
+    def test_a_resumed_batch_is_wired_under_its_own_id_so_cancel_reaches_its_queue_tickets(self):
+        """The makers tag their heavy-queue tickets with the id they were wired with, and Cancel looks the tickets up
+        by the batch's id. A resume used to wire them with a new batch's id before taking over the record's, so a
+        Cancel of a resumed batch missed its waiting ticket and could not stop its running one."""
+        pid, data = self.create(shots=1)
+        release, wired = threading.Event(), []
+
+        class Slow(FakeGenerators):
+            def make_still(inner, shot, project):  # noqa: N805
+                release.wait(5)
+                return super().make_still(shot, project)
+
+        gens = Slow(self.src)
+
+        def wiring(request, batch_id, folder):
+            wired.append(batch_id)
+            return fake_wiring(gens)(request, batch_id, folder)
+
+        with mock.patch("backend_service.storyboard.generators.studio_generators", wiring):
+            started = self.post(f"/projects/{pid}/batches", {"revision": data["project"]["revision"],
+                                                            "what": "more-stills", "count": 2})
+            bid = started["batchId"]
+            self.post(f"/projects/{pid}/batches/{bid}/pause")
+            release.set()
+            self.wait(lambda: self.get(f"/projects/{pid}/batches/{bid}")["batch"]["state"] == "paused")
+            resumed = self.post(f"/projects/{pid}/batches/{bid}/resume", {"revision": self.project(pid)["revision"]})
+            self.assertEqual(resumed["batchId"], bid)
+            done = self.finished(pid, bid)
+        self.assertEqual([r["state"] for r in done["batch"]["results"]], ["done", "done"])
+        self.assertEqual(wired, [bid, bid])
+
     def test_remove_takes_and_undo_through_the_ops_route(self):
         pid, _ = self._made()
         project = self.project(pid)

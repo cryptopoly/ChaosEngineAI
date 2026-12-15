@@ -39,7 +39,7 @@ from backend_service.progress import GenerationCancelled
 from backend_service.storyboard import batch_turn, deps, media, variations
 from backend_service.storyboard.deps import clip_outdated
 from backend_service.storyboard.failure import classify
-from backend_service.storyboard.models import BatchRecord, BatchResult, Project, Shot, Take, new_id
+from backend_service.storyboard.models import MAX_TAKES, BatchRecord, BatchResult, Project, Shot, Take, new_id
 from backend_service.storyboard.store import LIVE_BATCHES, ProjectStore, RevisionConflict, StoreError
 from backend_service.storyboard.variations import VARIATIONS
 
@@ -493,6 +493,8 @@ class Batch:
             shot = project.shot(shot_id)
             if shot is None:
                 raise StoreError("the shot was removed")
+            if self.variation and len(shot.takes) >= MAX_TAKES:  # another run filled it since the start: before the render
+                raise StoreError(variations.limit_text(project, shot))
             began = time.monotonic()
             self._current, self._held = (shot_id, kind, began), None
             # A redo or a variation asks for a new seed; the shot keeps its own (the fingerprint and the next Make use it).

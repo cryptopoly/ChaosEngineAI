@@ -170,6 +170,20 @@ class PlanTests(VariationCase):
         _, p = self.run_batch(p, gens, "more-stills", count=2, shot_ids=ids)  # two fit exactly
         self.assertEqual(len(p.shot(ids[0]).takes), MAX_TAKES)
 
+    def test_a_shot_another_run_filled_meanwhile_fails_before_its_render_not_after(self):
+        p = self.new(shots=1)
+        sid = p.shots[0].id
+        for index in range(MAX_TAKES - 1):
+            p = self.op(p, "import_take", shotId=sid, clip=str(fake_mp4(self.src / f"in-{index}.mp4")))
+        gens = Makers(self.src)
+        batch = self.batch(p, gens, "more-stills", count=1)
+        batch.start(p.revision)  # 49 and 1 fit; it waits behind another run, which adds a take meanwhile
+        p = self.op(self.store.load(p.id), "import_take", shotId=sid, clip=str(fake_mp4(self.src / "last.mp4")))
+        batch.run()
+        self.assertEqual(gens.calls, [])  # no minutes spent on a picture that cannot be kept
+        result = batch.record().results[0]
+        self.assertEqual((result.state, result.error), ("failed", "Shot 1 has 50 takes. A shot holds 50. Discard some first."))
+
     def test_an_ordinary_batch_skips_a_full_shot_and_is_refused_when_nothing_else_is_left(self):
         p = self.new(shots=2)
         ids = [s.id for s in p.shots]

@@ -2572,11 +2572,11 @@
       "variant": "Variante",
       "status": {
         "exported": "Exporté",
-        "byHand": "À la main",
-        "working": "Chef de projet au travail",
         "needsYou": "Besoin de vous",
-        "paused": "Chef de projet en pause",
-        "ready": "Prêt à démarrer"
+        "ready": "Prêt à démarrer",
+        "rest": "Fait le reste",
+        "stopped": "Arrêté",
+        "inProgress": "En cours"
       }
     },
     "deleteBody": "{name} et toutes les prises, images fixes et sons de son dossier seront supprimés. Cette action est irréversible.",
@@ -3596,7 +3596,6 @@
   "startFilm": {
     "title": "Quel film voulez-vous faire ?",
     "placeholder": "Une bande-annonce d’une minute pour un film fantastique de marionnettes. Un personnage principal qui a le même aspect dans chaque plan. Une musique tendue. Le titre à la fin. 1080p.",
-    "hint": "Le chef de projet (un modèle de chat sur cet ordinateur) le planifie avec vous. Rien n’est rendu avant votre accord.",
     "noChatModel": "Aucun modèle de chat n’est encore installé. Vous pouvez quand même démarrer : l’écran suivant montre quoi télécharger.",
     "start": "Démarrer",
     "failed": "Le projet n’a pas pu être démarré.",
@@ -3614,108 +3613,11 @@
     "why": {
       "offline": "Démarrer est désactivé tant que le moteur de l’app ne répond pas.",
       "short": "Écrivez encore quelques mots pour démarrer."
-    }
+    },
+    "openHint": "Ouvre la Vue d’ensemble du film avec vos mots comme brief. Rien n’est rendu tant que vous ne le demandez pas."
   },
   "lead": {
     "backToFilm": "Retour à {film}",
-    "card": {
-      "idle": "Le chef de projet est inactif.",
-      "open": "Ouvrir la conversation",
-      "ask": "Demander au chef de projet",
-      "startFirst": "Démarrez d’abord le chef de projet dans Vue d’ensemble",
-      "restingKept": "Le chef de projet le lit quand son rendu est terminé"
-    },
-    "title": "Chef de projet",
-    "reply": {
-      "send": "Envoyer au chef de projet",
-      "label": "Message au chef de projet",
-      "resting": "Le chef de projet se repose pendant ce rendu. Il lit votre message à son retour.",
-      "answer": "Répondre au chef de projet…",
-      "change": "Demander un changement…",
-      "placeholder": "Dites au chef de projet quoi faire ou changer…",
-      "pauses": "Un message met le chef de projet en pause après cette étape. Continuer lui rend le film.",
-      "sendShort": "Envoyer"
-    },
-    "thread": {
-      "needsYou": "Le chef de projet a besoin de vous",
-      "steps": "{n, plural, one {# étape} other {# étapes}} · Détails",
-      "you": "Vous"
-    },
-    "shots": {
-      "writing": "Écriture des plans… {seconds} s",
-      "intro": "Voici une liste de plans pour votre brief. Le chef de projet travaille à partir de ces plans.",
-      "without": "Démarrer sans liste de plans"
-    },
-    "idle": "Le chef de projet est inactif. Démarrez-le quand vous voulez ; il reprend le film tel qu’il est.",
-    "notes": {
-      "title": "Notes",
-      "noMusic": "Le film n’a pas de musique : rien sur cet ordinateur ne peut encore en créer. Obtenez un modèle de musique et son pack dans Musique, puis demandez au chef de projet d’ajouter de la musique.",
-      "castWords": "{n, plural, one {# image a été créée} other {# images ont été créées}} sans l’image de distribution : le modèle d’image ne peut pas en utiliser.",
-      "tries": "Le plan {shot} a demandé {tries} essais.",
-      "failed": "{n, plural, one {Le plan {list} a échoué} other {Les plans {list} ont échoué}} et demande encore un coup d’œil."
-    },
-    "paused": {
-      "restart": "L’app s’est fermée pendant que le chef de projet travaillait. Tout ce qui a été fait est enregistré.",
-      "fresh": "Démarrer un nouveau fil avec le chef de projet",
-      "hoursLabel": "Heures",
-      "keepsAuto": "Il continue seul, jusqu’à {hours, plural, one {# heure} other {# heures}}. Changer est en haut.",
-      "keepsManual": "Il demande d’abord, comme avant. Changer est en haut."
-    },
-    "ready": {
-      "contextShort": "Ce modèle de chat ne peut garder en tête qu’une courte conversation. Pour un long film, le chef de projet devra peut-être repartir à neuf en cours de route.",
-      "lead": {
-        "ok": "Chef de projet : {model}. Il peut utiliser des outils.",
-        "anyway": "Chef de projet : {model}. Il n’est pas connu pour utiliser des outils, il peut donc ne pas aller loin.",
-        "noTools": "{model} n’est pas connu pour utiliser des outils. Le chef de projet a besoin d’un modèle de chat qui le peut.",
-        "notLoaded": "Aucun modèle de chat n’est chargé. Le chef de projet est un modèle de chat qui tourne sur cet ordinateur.",
-        "none": "Aucun modèle de chat n’est installé. Le chef de projet est un modèle de chat qui tourne sur cet ordinateur."
-      },
-      "pictures": {
-        "keeps": "Images : {model}. Il garde l’aspect d’un personnage à partir d’une image de distribution.",
-        "words": "Images : {model}. Il ne peut pas utiliser d’image de distribution, un personnage est donc décrit en mots et peut changer d’aspect d’un plan à l’autre.",
-        "missing": "Aucun modèle d’image n’est installé. Le film en a besoin pour ses images.",
-        "gone": "Le modèle d’image du film ({model}) n’est pas installé."
-      },
-      "clips": {
-        "ok": "Clips : {model} en {size}.",
-        "tight": "Clips : {model} en {size} est juste sur cet ordinateur. Ce sera lent.",
-        "wontfit": "{model} ne peut pas créer de clips en {size} sur cet ordinateur.",
-        "missing": "Aucun modèle vidéo n’est installé. Le film en a besoin pour ses clips.",
-        "gone": "Le modèle vidéo du film ({model}) n’est pas installé.",
-        "words": "Clips : {model} crée des clips à partir de mots seulement, un clip ne peut donc pas partir de l’image de son plan."
-      },
-      "music": {
-        "ok": "Musique : {model}.",
-        "missing": "Aucun modèle de musique n’est prêt sur cet ordinateur, le film n’aura donc pas de musique."
-      },
-      "rest": "Le chef de projet se repose pendant un rendu, pour que le rendu ait la mémoire.",
-      "fix": {
-        "loading": "Chargement…",
-        "load": "Charger {model}",
-        "chatModels": "Ouvrir Modèles de chat",
-        "anyway": "Essayer quand même",
-        "imageModels": "Ouvrir Modèles d’image",
-        "useSize": "Utiliser {size} (convient)",
-        "keepSize": "Garder {size} quand même",
-        "musicModels": "Ouvrir Modèles de musique",
-        "videoModels": "Ouvrir Modèles vidéo",
-        "lookLabel": "Choisir un modèle qui garde un aspect"
-      },
-      "level": {
-        "stop": "À corriger :",
-        "warn": "Remarque :"
-      }
-    },
-    "setup": {
-      "noBrief": "Sans brief, le chef de projet reprend le film tel qu’il est : il crée ce qui manque.",
-      "before": "Avant de commencer",
-      "checking": "Vérification des modèles…",
-      "fixFirst": "Démarrer est désactivé tant que les lignes marquées ci-dessus ne sont pas corrigées.",
-      "again": "Redémarrer le chef de projet",
-      "start": "Démarrer le chef de projet",
-      "byHand": "Travailler à la main plutôt",
-      "checkingFirst": "Démarrer est désactivé pendant la vérification des modèles."
-    },
     "status": {
       "setup": "Attend que vous vérifiiez la configuration.",
       "approval": "{n, plural, one {Demande votre accord pour créer # élément.} other {Demande votre accord pour créer # éléments.}}",
@@ -3726,14 +3628,10 @@
       "thinking": "Détermine la prochaine étape…",
       "question": "A une question pour vous.",
       "finished": "Le film est terminé.",
-      "review": "Vérifier",
-      "answer": "Répondre",
       "carryOn": "Continuer",
       "export": "Export",
       "carrying": "Continue seul · {hours} h {minutes} min restantes.",
-      "stop": "Arrêter",
-      "writing": "Écriture des plans…",
-      "shots": "A une liste de plans à vous faire vérifier."
+      "stop": "Arrêter"
     },
     "name": "Chef",
     "pause": {
@@ -3753,30 +3651,15 @@
         "owner": "En pause : il a besoin de votre décision.",
         "stalled": "En pause : un rendu ne progresse plus.",
         "failed": "En pause : le modèle de chat a échoué.",
-        "reloaded": "En pause : le modèle de chat est rechargé."
+        "reloaded": "En pause : le modèle de chat est rechargé.",
+        "notLoaded": "En pause : le modèle de chat n’est pas chargé.",
+        "noModel": "En pause : aucun modèle de chat n’est installé."
       },
       "fix": {
         "useSize": "Utiliser {size}",
-        "reload": "Recharger le modèle"
-      },
-      "details": "Détails",
-      "full": {
-        "size": "{model} ne peut pas créer de clips en {size} sur cet ordinateur, le chef de projet s’est donc arrêté.",
-        "sizePlain": "Les clips en {size} ne tiennent pas sur cet ordinateur, le chef de projet s’est donc arrêté.",
-        "reload": "Le modèle de chat n’a pas pu être rechargé après le rendu. Tout ce qui a été fait est enregistré.",
-        "reloaded": "Le modèle de chat est rechargé. Le chef de projet peut continuer.",
-        "full": "Cette conversation est pleine. Le film est enregistré, et un nouveau fil reprend à partir de là.",
-        "stopped": "Vous avez arrêté le chef de projet. Tout ce qui a été fait est enregistré.",
-        "message": "Le chef de projet s’est mis en pause pour lire votre message.",
-        "time": "Le temps accordé est écoulé.",
-        "declined": "Vous avez refusé le plan. Dites au chef de projet quoi changer, ou continuez.",
-        "unanswered": "Un plan attendait votre réponse, donc rien n’a été créé.",
-        "long": "Le chef de projet travaille depuis longtemps sans finir. Regardez le film, puis continuez.",
-        "stuck": "Le chef de projet est bloqué : il a essayé la même chose en boucle et rien n’a changé. Dites-lui quoi faire autrement, ou continuez.",
-        "owner": "Le chef de projet voulait changer la taille ou les modèles du film. Cela vous appartient : changez-les dans Réglages du film, ou dites-lui de continuer tel quel.",
-        "stalled": "Un rendu n’a pas progressé pendant {minutes} minutes, le chef de projet s’est donc arrêté.",
-        "failed": "Le modèle de chat n’a pas répondu. Tout ce qui a été fait est enregistré.",
-        "other": "Le chef de projet s’est mis en pause. Tout ce qui a été fait est enregistré."
+        "reload": "Recharger le modèle",
+        "get": "Obtenir un modèle de chat",
+        "load": "Charger le modèle de chat"
       }
     },
     "hold": {
@@ -3785,27 +3668,6 @@
       "waiting": "Le chef de projet attend votre accord dans Vue d’ensemble.",
       "working": "Le chef de projet travaille.",
       "note": "Pendant que le chef de projet travaille, créer, exporter et charger un modèle de chat sont désactivés. Vous pouvez toujours modifier le texte, l’ordre et la distribution."
-    },
-    "work": {
-      "chooseFirst": "Choisissez comment le chef de projet doit travailler.",
-      "title": "Comment le chef de projet doit-il travailler ?",
-      "auto": {
-        "name": "Continuer seul",
-        "text": "Il réalise le film sans demander avant chaque étape, jusqu’à {hours, plural, one {# heure} other {# heures}}. Vous pouvez l’arrêter à tout moment."
-      },
-      "suggested": "Suggéré sur cet ordinateur",
-      "suggestedWhy": "Le modèle de chat est déchargé à chaque rendu et rechargé ensuite, attendre votre accord à chaque fois s’additionne donc.",
-      "manual": {
-        "name": "Demandez-moi d’abord",
-        "text": "Il vous montre chaque étape et attend votre accord avant tout rendu."
-      },
-      "line": {
-        "autoLeft": "Continue seul, il reste {h, plural, =0 {} other {# h }}{m, plural, =0 {} other {# min }}",
-        "auto": "Continue seul",
-        "manual": "Demande d’abord"
-      },
-      "change": "Changer",
-      "use": "Utiliser ceci"
     }
   },
   "format": {
@@ -4418,7 +4280,6 @@
     "rest": {
       "finished": "Tout ce qui précède l’export est fait. Vérifiez le film puis exportez-le.",
       "pauseShort": "En pause : une étape n’a pas pu être faite.",
-      "pauseFull": "Une étape n’a pas pu être faite, donc « Fais le reste pour moi » s’est arrêté. Tout ce qui a été fait est enregistré.",
       "doing": "Fait le reste · {step}",
       "doingPlain": "Fait le reste",
       "stop": "Arrêter",
@@ -4426,7 +4287,49 @@
       "leadAtWork": "Le chef travaille sur ce film.",
       "title": "Fait les étapes pas encore faites, dans l’ordre, et prend la première image de chacune. S’arrête avant l’export.",
       "writerPick": "Choix de l’auteur",
-      "writerPickTitle": "Choisi par « Fais le reste pour moi ». Choisissez-en un autre pour le changer."
+      "writerPickTitle": "Choisi par « Fais le reste pour moi ». Choisissez-en un autre pour le changer.",
+      "writerChipTitle": "Le modèle de chat, qui sert d’auteur quand vous le demandez.",
+      "writerChip": "Auteur : {model}",
+      "noWriter": "Pas d’auteur",
+      "dialog": {
+        "none": "aucun",
+        "writer": "Auteur",
+        "picturesModel": "Images",
+        "clipsModel": "Clips",
+        "musicModel": "Musique",
+        "pick": "{n, plural, one {prend la première image faite} other {prend la première image de chacun des #}}",
+        "make": "{n, plural, one {fait 1 image et la prend} other {fait 1 image de chacun des # et la prend}}",
+        "describeStyle": "l’auteur décrit le style, puis 1 image est faite et prise",
+        "writeCast": "l’auteur propose la distribution à partir du brief, puis 1 image de chacun est faite et prise",
+        "finishShots": "l’auteur termine les plans",
+        "writeShots": "l’auteur écrit les plans pour remplir {time}",
+        "writeShotsPlain": "l’auteur écrit les plans",
+        "picturesEach": "1 image pour chaque plan",
+        "picturesWork": "{n, plural, one {# image} other {# images}}, une par plan",
+        "clipsEach": "1 clip pour chaque plan, à sa taille de clip",
+        "clipsWork": "{n, plural, one {# clip} other {# clips}} ({draft} en taille brouillon, {full} en pleine taille)",
+        "musicWork": "fait {time} de musique et la place",
+        "pricing": "calcul en cours…",
+        "instant": "un instant",
+        "unknown": "durée inconnue",
+        "measured": "environ {time}, mesuré",
+        "estimated": "environ {time}, estimé",
+        "noWriter": "Aucun modèle de chat n’est installé. L’auteur en a besoin.",
+        "getWriter": "Obtenir un modèle de chat",
+        "writerNotLoaded": "L’auteur n’est pas chargé.",
+        "load": "Charger {model}",
+        "noPictures": "Aucun modèle d’image n’est installé.",
+        "getPictures": "Obtenir un modèle d’image",
+        "noClips": "Aucun modèle de clip n’est installé.",
+        "getClips": "Obtenir un modèle de clip",
+        "intro": "Ces étapes ne sont pas encore faites. Elles s’enchaînent dans l’ordre, avec les modèles ci-dessous :",
+        "total": "Le tout",
+        "totalPlus": "environ {time}, plus l’écriture",
+        "totalAbout": "environ {time}",
+        "grant": "{hours, plural, one {Les rendus sont approuvés pour # heure au plus.} other {Les rendus sont approuvés pour # heures au plus.}} Il prend la première image de chacun, la marque Choix de l’auteur et s’arrête avant l’export. Vous pouvez l’arrêter à tout moment.",
+        "start": "Démarrer"
+      },
+      "name": "Faire le reste"
     }
   }
 }

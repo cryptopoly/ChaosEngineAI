@@ -117,16 +117,16 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
       <p className="project-card__meta project-card__edited">
         <span className="project-card__status">
           {status === "working"
-            ? t("storyProjects.card.status.working", { defaultValue: "Lead working" })
+            ? t("storyProjects.card.status.rest", { defaultValue: "Doing the rest" })
             : status === "needsYou"
               ? t("storyProjects.card.status.needsYou", { defaultValue: "Needs you" })
               : status === "paused"
-                ? t("storyProjects.card.status.paused", { defaultValue: "Lead paused" })
+                ? t("storyProjects.card.status.stopped", { defaultValue: "Stopped" })
                 : status === "exported"
                   ? t("storyProjects.card.status.exported", { defaultValue: "Exported" })
                   : status === "ready"
                     ? t("storyProjects.card.status.ready", { defaultValue: "Ready to start" })
-                    : t("storyProjects.card.status.byHand", { defaultValue: "By hand" })}
+                    : t("storyProjects.card.status.inProgress", { defaultValue: "In progress" })}
         </span>
         {t("storyProjects.card.edited", {
           defaultValue: "edited {when}",

@@ -525,15 +525,7 @@
       "shotClip": null,
       "unknownTime": null,
       "moreShots": null,
-      "total": null,
-      "leadSubtitle": null,
-      "approveStep": null,
-      "approveCarryOn": null,
-      "decline": null,
-      "carryNote": null,
-      "totalSome": null,
-      "totalAll": null,
-      "carryHoursShort": null
+      "total": null
     },
     "job": {
       "declined": "lajQo'lu'ta'. pagh chenmoHlu'.",

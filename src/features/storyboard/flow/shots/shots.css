@@ -1,8 +1,7 @@
 /* The Shots step (WP4), after the step-flow prototype: a length card with the bar against the film's length, then one
    row per shot with its picture, title and length, the two prompts, who is in it, and its tools. */
-.flow-shots { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.flow-shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 .flow-shots__main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.flow-shots__aside:empty { display: none; }
 .flow-shots__card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
 .flow-shots__empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--muted-strong); }
 .flow-shots__empty p { margin: 0; }

@@ -48,11 +48,9 @@ export interface PlanTabProps {
   onTab: (tab: ProjectTabId) => void;
   /** Open a shot in the shot editor (a lip-sync coverage row's Lengthen or Shorten); without it the Storyboard opens. */
   onOpenShot?: (shotId: string, field?: "length") => void;
-  /** The small Project lead card (D0230): one conversation per film, so Plan has no chat of its own. */
-  leadCard?: React.ReactNode;
 }
 
-export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot, leadCard }: PlanTabProps) {
+export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot }: PlanTabProps) {
   const { t } = useTranslation("studio");
   const plan = planOf(project);
   const styleKey = stylesOf(project).map((r) => `${r.id}:${r.images.length}:${(r.palette ?? []).join("")}:${r.description.length}`).join("|");
@@ -224,10 +222,6 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
           {moreAll ? <MoreVariationsDialog project={project} shotIds={[]} story={story} onClose={() => setMoreAll(false)} /> : null}
         </section>
       </div>
-
-      <aside className="plan-tab__aside">
-        {leadCard}
-      </aside>
     </div>
   );
 }

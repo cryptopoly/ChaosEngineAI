@@ -170,16 +170,16 @@ describe("Plan tab parts (S8)", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
     const p = project({ plan: { brief: "A tea shop advert", filmSeconds: 60 }, shots: [shot("a", { title: "Steam" })] });
     const html = renderToStaticMarkup(
-      <PlanTab story={story(p)} project={p} imageGallery={[]} chat={{}} onTab={noop} leadCard={<section className="lead-card">Project lead</section>} />,
+      <PlanTab story={story(p)} project={p} imageGallery={[]} chat={{}} onTab={noop} />,
     );
     expect(html).toContain("Checking the chat model");
     expect(html).toContain("A tea shop advert");
     expect(html).toMatch(/aria-pressed="true"[^>]*>1 min</);
     expect(html).toContain("Propose new shots");
-    // D0230: one conversation per film. The Direction chat is gone; the small lead card is in its place.
+    // D0230: one conversation per film. The Direction chat is gone, and so is the lead card (design review B2).
     expect(html).not.toContain("plan-chat__line");
     expect(html).not.toContain(">Direction<");
-    expect(html).toContain("lead-card");
+    expect(html).not.toContain("lead-card");
     expect(html).toContain("Make them on Pictures");
   });
 });

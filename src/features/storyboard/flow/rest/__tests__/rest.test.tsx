@@ -1,12 +1,13 @@
 /**
  * "Do the rest for me" (WP9) on the screen: what the header control shows from the lead's snapshot (start, the step it
- * is at with Stop, nothing left, the lead at work), what a press sends (the rest's job, renders approved for the lead's
- * hours), the "Writer's pick" mark on a picked candidate, and the lead's line once the rest is done or a step failed.
+ * is at with Stop, nothing left, the lead at work), that a press opens the confirm dialog and sends nothing (design
+ * review B1), the dialog's steps, models, times, grant and the models it needs, the writer's chip, the "Writer's
+ * pick" mark on a picked candidate, and the run's line once the rest is done or a step failed.
  * Mounted without a DOM; the translations are stand-ins.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { LeadSnapshot, RestPlan } from "../../../../../api/storyboardLead";
+import type { LeadReady, LeadSnapshot, RestPlan } from "../../../../../api/storyboardLead";
 import type { KeepGoingRun, StoryboardCandidate, StoryboardProject } from "../../../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
@@ -22,8 +23,9 @@ import { leadPause } from "../../../lead/leadPause";
 import { leadSentence } from "../../../lead/LeadStatusLine";
 import { leadStatus } from "../../../lead/leadStatus";
 import type { UseLeadResult } from "../../../lead/useLead";
-import { DoTheRest } from "../DoTheRest";
-import { isWriterPick, restControl, restHours } from "../restLogic";
+import { DoTheRest, WriterChip } from "../DoTheRest";
+import { priceRow, RestDialog } from "../RestDialog";
+import { isWriterPick, restControl, restHours, restNeeds, restProblems, restRows } from "../restLogic";
 
 const t = ((key: string, options: Record<string, unknown> = {}) =>
   String(options.defaultValue ?? key).replace(/\{(\w+)\}/g, (m, name: string) => (name in options ? String(options[name]) : m))) as never;
@@ -51,10 +53,38 @@ function snap(over: Partial<LeadSnapshot> = {}): LeadSnapshot {
 
 function lead(s: LeadSnapshot | null, over: Partial<UseLeadResult> = {}): UseLeadResult {
   const ok = vi.fn(async () => true);
-  return { lead: s, messages: [], busy: false, error: null, start: ok, doTheRest: ok, stop: ok, send: ok, grant: ok, fresh: ok, clearError: vi.fn(), ...over };
+  return { lead: s, messages: [], busy: false, error: null, doTheRest: ok, stop: ok, clearError: vi.fn(), ...over };
 }
 
 const names = { style: "Style", cast: "Cast", shots: "Shots", pictures: "Pictures", clips: "Clips", timeline: "Timeline" };
+
+const film = {
+  id: "p1", name: "Film", revision: 3, audio: [], captions: [], batches: [],
+  plan: { brief: "A keeper keeps the light on.", filmSeconds: 30 },
+  defaults: { exportPreset: "16:9", resolution: "720p", width: 1280, height: 720, fps: 24, imageModel: "img", videoModel: "vid", musicModel: "ace" },
+  references: {
+    styles: [{ id: "s1", name: "Look", description: "fog", images: [], candidates: [{ id: "c1", path: "a.png" }], picked: null }],
+    characters: [
+      { id: "k1", name: "Elara", description: "a keeper", images: [], candidates: [] },
+      { id: "k2", name: "Tomas", description: "a fisherman", images: [], candidates: [] },
+      { id: "k3", name: "", description: "", images: [], candidates: [] },
+    ],
+    places: [],
+  },
+  shots: [
+    { id: "a", startFrom: "generate", seconds: 4, clipSize: "draft", takes: [], activeTake: null, status: "idle" },
+    { id: "b", startFrom: "generate", seconds: 4, clipSize: "full", takes: [], activeTake: null, status: "idle" },
+  ],
+} as unknown as StoryboardProject;
+
+const readyOk: LeadReady = {
+  lines: [{ id: "pictures", level: "ok", code: "keeps-look", model: "Iris" }, { id: "clips", level: "ok", code: "safe", model: "Wan" },
+    { id: "music", level: "ok", code: "ok", model: "ACE" }],
+  resolutions: {}, roomGb: 24, lookModels: [], canStart: true,
+};
+const chatLoaded = { chatModels: [{ key: "q", label: "Qwen" }], preferredChatModel: "q", loadedChatModel: "Qwen", onLoadChatModel: vi.fn() } as never;
+const shell = { stepNames: names, project: film, ready: readyOk, chat: chatLoaded };
+const allTodo: RestPlan = { current: "style", steps: (["style", "cast", "shots", "pictures", "clips", "timeline"] as const).map((id) => ({ id, state: "todo" as const })) };
 
 describe("restControl", () => {
   it("starts, runs at a step, has nothing left, or waits for the lead", () => {
@@ -68,10 +98,9 @@ describe("restControl", () => {
   });
 
   it("keeps the lead's hours limit", () => {
-    expect(restHours(null, null)).toBe(2);
-    expect(restHours(null, 5)).toBe(5);
-    expect(restHours(snap({ run: run({ state: "stopped", lastGrant: { mode: "auto", hours: 7 } }) }), 5)).toBe(7);
-    expect(restHours(null, 40)).toBe(12);
+    expect(restHours(null)).toBe(2);
+    expect(restHours(snap({ run: run({ state: "stopped", lastGrant: { mode: "auto", hours: 7 } }) }))).toBe(7);
+    expect(restHours(snap({ run: run({ state: "stopped", lastGrant: { mode: "auto", hours: 40 } }) }))).toBe(12);
   });
 
   it("knows the writer's picks", () => {
@@ -83,10 +112,10 @@ describe("restControl", () => {
 
 describe("DoTheRest", () => {
   it("shows the button, and the step with Stop while it runs", () => {
-    const idle = renderToStaticMarkup(<DoTheRest projectId="p1" lead={lead(snap())} stepNames={names} />);
+    const idle = renderToStaticMarkup(<DoTheRest {...shell} lead={lead(snap())} stepNames={names} />);
     expect(idle).toContain("Do the rest for me");
     expect(idle).not.toContain("disabled");
-    const running = renderToStaticMarkup(<DoTheRest projectId="p1" lead={lead(snap({ run: run() }))} stepNames={names} />);
+    const running = renderToStaticMarkup(<DoTheRest {...shell} lead={lead(snap({ run: run() }))} stepNames={names} />);
     expect(running).toContain("Doing the rest · Shots");
     expect(running).toContain("Stop");
     expect(running).not.toContain("Do the rest for me");
@@ -95,31 +124,110 @@ describe("DoTheRest", () => {
   it("names the Cast step while the writer's cast is made (D0244)", () => {
     const atCast = snap({ run: run(), rest: { current: "cast", steps: [{ id: "style", state: "done" }, { id: "cast", state: "todo" }] } });
     expect(restControl(atCast)).toEqual({ kind: "running", step: "cast" });
-    expect(renderToStaticMarkup(<DoTheRest projectId="p1" lead={lead(atCast)} stepNames={names} />)).toContain("Doing the rest · Cast");
+    expect(renderToStaticMarkup(<DoTheRest {...shell} lead={lead(atCast)} stepNames={names} />)).toContain("Doing the rest · Cast");
   });
 
   it("is off with nothing left or while the lead works", () => {
-    const done = renderToStaticMarkup(<DoTheRest projectId="p1" lead={lead(snap({ rest: plan(null) }))} stepNames={names} />);
+    const done = renderToStaticMarkup(<DoTheRest {...shell} lead={lead(snap({ rest: plan(null) }))} stepNames={names} />);
     expect(done).toContain("disabled");
     expect(done).toContain("Every step before Export is done.");
-    const busy = renderToStaticMarkup(<DoTheRest projectId="p1" lead={lead(snap({ run: run({ job: "lead" }) }))} stepNames={names} />);
+    const busy = renderToStaticMarkup(<DoTheRest {...shell} lead={lead(snap({ run: run({ job: "lead" }) }))} stepNames={names} />);
     expect(busy).toContain("The lead is at work on this film.");
   });
 
-  it("starts the rest's job with the lead's hours", async () => {
+  it("a press opens the confirm dialog and starts nothing (design review B1)", async () => {
     const doTheRest = vi.fn(async () => true);
     const l = lead(snap(), { doTheRest });
-    const element = DoTheRest({ projectId: "p1", lead: l, stepNames: names }) as React.ReactElement<{ children: React.ReactNode[] }>;
+    stateSets.length = 0;
+    const element = DoTheRest({ ...shell, lead: l }) as React.ReactElement<{ children: React.ReactNode[] }>;
     const button = (element.props.children as React.ReactElement<{ onClick: () => void }>[])[0];
     button.props.onClick();
     await Promise.resolve();
-    expect(doTheRest).toHaveBeenCalledWith(2);
+    expect(doTheRest).not.toHaveBeenCalled();
+    expect(stateSets).toContainEqual(true);  // asking: the dialog shows
+  });
+
+  it("the writer's chip names the loaded chat model, or says there is none", () => {
+    expect(renderToStaticMarkup(<WriterChip model="Qwen 9B" />)).toContain("Writer: Qwen 9B");
+    expect(renderToStaticMarkup(<WriterChip model={null} />)).toContain("No writer");
   });
 });
 
+const stateSets: unknown[] = [];
 vi.mock("react", async (original) => {
   const real = await original<typeof import("react")>();
-  return { ...real, useState: <S,>(init: S | (() => S)) => [typeof init === "function" ? (init as () => S)() : init, vi.fn()] };
+  return { ...real, useState: <S,>(init: S | (() => S)) => [typeof init === "function" ? (init as () => S)() : init, (next: unknown) => stateSets.push(next)] };
+});
+
+describe("the confirm dialog", () => {
+  it("lists the steps left with what each makes, in order", () => {
+    const rows = restRows(allTodo, film, 40);
+    expect(rows.map((row) => row.step)).toEqual(["style", "cast", "shots", "pictures", "clips", "timeline"]);
+    expect(rows[0].work).toEqual({ kind: "pick", step: "style", n: 1 });
+    expect(rows[1].work).toMatchObject({ kind: "make", n: 2, refIds: ["k1", "k2"] });
+    expect(rows[2].work).toMatchObject({ kind: "writeShots", shots: 2 });
+    expect(rows[3].work).toEqual({ kind: "pictures", shotIds: ["a", "b"] });
+    expect(rows[4].work).toEqual({ kind: "clips", draftIds: ["a"], fullIds: ["b"] });
+    expect(rows[5].work).toEqual({ kind: "music", seconds: 40 });
+    // A film with no cast: the writer suggests it (D0244). Done and skipped steps are not listed.
+    const noCast = { ...film, references: { ...film.references, characters: [] } } as StoryboardProject;
+    expect(restRows({ current: "cast", steps: [{ id: "style", state: "done" }, { id: "cast", state: "todo" }] }, noCast, 40))
+      .toEqual([{ step: "cast", work: { kind: "writeCast" } }]);
+  });
+
+  it("needs the writer for everything but the picks, and says which model is missing", () => {
+    const picksOnly = restRows({ current: "style", steps: [{ id: "style", state: "todo" }] }, film, 40);
+    expect(restNeeds(picksOnly)).toEqual({ writer: false, pictures: false, clips: false });
+    const all = restRows(allTodo, film, 40);
+    expect(restNeeds(all)).toEqual({ writer: true, pictures: true, clips: true });
+    const none = { chatLoaded: false, chatInstalled: 0, preferredChat: null, ready: { ...readyOk, lines: [
+      { id: "pictures", level: "stop", code: "not-installed" }, { id: "clips", level: "stop", code: "missing" }] } as LeadReady };
+    expect(restProblems(all, none).map((p) => p.kind)).toEqual(["noWriter", "noPictures", "noClips"]);
+    expect(restProblems(all, { ...none, chatInstalled: 1, preferredChat: "Qwen" })[0]).toEqual({ kind: "writerNotLoaded", model: "Qwen" });
+    expect(restProblems(picksOnly, none)).toEqual([]);
+    // A size that does not fit is not a missing model.
+    const tight = { ...readyOk, lines: [{ id: "clips", level: "stop", code: "wontfit", fitsAt: "480p" }] } as LeadReady;
+    expect(restProblems(all, { chatLoaded: true, chatInstalled: 1, preferredChat: null, ready: tight })).toEqual([]);
+  });
+
+  it("shows the steps, the models, the grant and Start; a missing model turns Start off with its fix", () => {
+    const html = renderToStaticMarkup(
+      <RestDialog project={film} rest={allTodo} stepNames={names} ready={readyOk} chat={chatLoaded} hours={2} onStart={vi.fn()} onCancel={vi.fn()} />,
+    );
+    // The stand-in translations leave the plural forms as they are; the counts are what is checked.
+    expect(html).toContain("<strong>Style</strong>: {n, plural, one {picks the first picture made}");
+    expect(html).toContain("<strong>Cast</strong>: {n, plural, one {makes 1 picture and picks it} other {makes 1 picture of each of # and picks it}}");
+    expect(html).toContain("(1 draft size, 1 full size)");
+    expect(html).toContain("<strong>Shots</strong>: the writer finishes the shots");
+    expect(html).toContain("<dt>Writer</dt><dd>Qwen</dd>");
+    expect(html).toContain("<dt>Clips</dt><dd>Wan</dd>");
+    expect(html).toContain("Renders are approved for up to # hours.");
+    expect(html).toMatch(/<button[^>]*class="primary-button"[^>]*>Start<\/button>/);
+    expect(html).not.toMatch(/<button[^>]*disabled[^>]*>Start</);
+    const off = renderToStaticMarkup(
+      <RestDialog project={film} rest={allTodo} stepNames={names} chat={{ chatModels: [] }} hours={2} onStart={vi.fn()} onCancel={vi.fn()}
+        ready={{ ...readyOk, lines: [{ id: "pictures", level: "stop", code: "not-installed" }] } as LeadReady} onOpenAppTab={vi.fn()} />,
+    );
+    expect(off).toContain("No chat model is installed. The writer needs one.");
+    expect(off).toContain(">Get a chat model<");
+    expect(off).toContain("No picture model is installed.");
+    expect(off).toMatch(/<button[^>]*disabled=""[^>]*>Start<\/button>/);
+  });
+
+  it("prices each step with the estimate routes; the writing has no price", async () => {
+    const api = await import("../../../../../api");
+    const lib = await import("../../style/candidatesApi");
+    const batch = vi.spyOn(api, "estimateStoryboardBatch").mockResolvedValue({ seconds: 60, basis: "measured" } as never);
+    const music = vi.spyOn(api, "estimateMusicRun").mockResolvedValue({ estimate: { seconds: 30 } } as never);
+    const candidate = vi.spyOn(lib, "priceCandidates").mockResolvedValue({ estimate: { seconds: 20, perPicture: 20, basis: "estimated" } } as never);
+    const rows = restRows(allTodo, film, 40);
+    const times = await Promise.all(rows.map((row) => priceRow(row, film)));
+    expect(times).toEqual([null, { seconds: 40, measured: false }, null, { seconds: 60, measured: true }, { seconds: 120, measured: true }, { seconds: 30, measured: false }]);
+    expect(candidate).toHaveBeenCalledWith("p1", "k1", 1);
+    expect(batch).toHaveBeenCalledWith("p1", { what: "clip", shotIds: ["a"], draft: true });
+    expect(batch).toHaveBeenCalledWith("p1", { what: "clip", shotIds: ["b"], draft: false });
+    expect(music).toHaveBeenCalledWith("ace", 40, 1);
+  });
 });
 
 describe("Writer's pick on the steps", () => {

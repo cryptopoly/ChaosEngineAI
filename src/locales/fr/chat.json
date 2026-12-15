@@ -525,15 +525,7 @@
       "shotClip": "clip : {time}",
       "unknownTime": "durée inconnue",
       "moreShots": "et {count} de plus",
-      "total": "Total",
-      "leadSubtitle": "Le chef de projet veut créer ceci. Rien n’est rendu avant votre accord.",
-      "approveStep": "Approuver cette étape",
-      "approveCarryOn": "Approuver et continuer sans demander",
-      "decline": "Refuser",
-      "carryNote": "Il s’arrête de lui-même quand le film est terminé, quand il a besoin de vous ou quand le temps est écoulé.",
-      "totalSome": "Environ {time} pour ceux qui ont une durée. Les autres n’en ont pas encore.",
-      "totalAll": "Environ {time} au total.",
-      "carryHoursShort": "Heures"
+      "total": "Total"
     },
     "job": {
       "declined": "Refusé. Rien n'a été généré.",

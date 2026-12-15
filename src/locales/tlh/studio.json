@@ -2572,11 +2572,11 @@
       "variant": null,
       "status": {
         "exported": null,
-        "byHand": null,
-        "working": null,
         "needsYou": null,
-        "paused": null,
-        "ready": null
+        "ready": null,
+        "rest": null,
+        "stopped": null,
+        "inProgress": null
       }
     },
     "deleteBody": "{name} 'ej nav ghomDajDaq Hoch nID, mIllogh, wab je Qaw'lu'. choHHa'laHbe'lu'.",
@@ -3596,7 +3596,6 @@
   "startFilm": {
     "title": null,
     "placeholder": null,
-    "hint": null,
     "noChatModel": null,
     "start": null,
     "failed": null,
@@ -3614,108 +3613,11 @@
     "why": {
       "offline": null,
       "short": null
-    }
+    },
+    "openHint": null
   },
   "lead": {
     "backToFilm": null,
-    "card": {
-      "idle": null,
-      "open": null,
-      "ask": null,
-      "startFirst": null,
-      "restingKept": null
-    },
-    "title": null,
-    "reply": {
-      "send": null,
-      "label": null,
-      "resting": null,
-      "answer": null,
-      "change": null,
-      "placeholder": null,
-      "pauses": null,
-      "sendShort": null
-    },
-    "thread": {
-      "needsYou": null,
-      "steps": null,
-      "you": null
-    },
-    "shots": {
-      "writing": null,
-      "intro": null,
-      "without": null
-    },
-    "idle": null,
-    "notes": {
-      "title": null,
-      "noMusic": null,
-      "castWords": null,
-      "tries": null,
-      "failed": null
-    },
-    "paused": {
-      "restart": null,
-      "fresh": null,
-      "hoursLabel": null,
-      "keepsAuto": null,
-      "keepsManual": null
-    },
-    "ready": {
-      "contextShort": null,
-      "lead": {
-        "ok": null,
-        "anyway": null,
-        "noTools": null,
-        "notLoaded": null,
-        "none": null
-      },
-      "pictures": {
-        "keeps": null,
-        "words": null,
-        "missing": null,
-        "gone": null
-      },
-      "clips": {
-        "ok": null,
-        "tight": null,
-        "wontfit": null,
-        "missing": null,
-        "gone": null,
-        "words": null
-      },
-      "music": {
-        "ok": null,
-        "missing": null
-      },
-      "rest": null,
-      "fix": {
-        "loading": null,
-        "load": null,
-        "chatModels": null,
-        "anyway": null,
-        "imageModels": null,
-        "useSize": null,
-        "keepSize": null,
-        "musicModels": null,
-        "videoModels": null,
-        "lookLabel": null
-      },
-      "level": {
-        "stop": null,
-        "warn": null
-      }
-    },
-    "setup": {
-      "noBrief": null,
-      "before": null,
-      "checking": null,
-      "fixFirst": null,
-      "again": null,
-      "start": null,
-      "byHand": null,
-      "checkingFirst": null
-    },
     "status": {
       "setup": null,
       "approval": null,
@@ -3726,14 +3628,10 @@
       "thinking": null,
       "question": null,
       "finished": null,
-      "review": null,
-      "answer": null,
       "carryOn": null,
       "export": null,
       "carrying": null,
-      "stop": null,
-      "writing": null,
-      "shots": null
+      "stop": null
     },
     "name": null,
     "pause": {
@@ -3753,30 +3651,15 @@
         "owner": null,
         "stalled": null,
         "failed": null,
-        "reloaded": null
+        "reloaded": null,
+        "notLoaded": null,
+        "noModel": null
       },
       "fix": {
         "useSize": null,
-        "reload": null
-      },
-      "details": null,
-      "full": {
-        "size": null,
-        "sizePlain": null,
         "reload": null,
-        "reloaded": null,
-        "full": null,
-        "stopped": null,
-        "message": null,
-        "time": null,
-        "declined": null,
-        "unanswered": null,
-        "long": null,
-        "stuck": null,
-        "owner": null,
-        "stalled": null,
-        "failed": null,
-        "other": null
+        "get": null,
+        "load": null
       }
     },
     "hold": {
@@ -3785,27 +3668,6 @@
       "waiting": null,
       "working": null,
       "note": null
-    },
-    "work": {
-      "chooseFirst": null,
-      "title": null,
-      "auto": {
-        "name": null,
-        "text": null
-      },
-      "suggested": null,
-      "suggestedWhy": null,
-      "manual": {
-        "name": null,
-        "text": null
-      },
-      "line": {
-        "autoLeft": null,
-        "auto": null,
-        "manual": null
-      },
-      "change": null,
-      "use": null
     }
   },
   "format": {
@@ -4418,7 +4280,6 @@
     "rest": {
       "finished": null,
       "pauseShort": null,
-      "pauseFull": null,
       "doing": null,
       "doingPlain": null,
       "stop": null,
@@ -4426,7 +4287,49 @@
       "leadAtWork": null,
       "title": null,
       "writerPick": null,
-      "writerPickTitle": null
+      "writerPickTitle": null,
+      "writerChipTitle": null,
+      "writerChip": null,
+      "noWriter": null,
+      "dialog": {
+        "none": null,
+        "writer": null,
+        "picturesModel": null,
+        "clipsModel": null,
+        "musicModel": null,
+        "pick": null,
+        "make": null,
+        "describeStyle": null,
+        "writeCast": null,
+        "finishShots": null,
+        "writeShots": null,
+        "writeShotsPlain": null,
+        "picturesEach": null,
+        "picturesWork": null,
+        "clipsEach": null,
+        "clipsWork": null,
+        "musicWork": null,
+        "pricing": null,
+        "instant": null,
+        "unknown": null,
+        "measured": null,
+        "estimated": null,
+        "noWriter": null,
+        "getWriter": null,
+        "writerNotLoaded": null,
+        "load": null,
+        "noPictures": null,
+        "getPictures": null,
+        "noClips": null,
+        "getClips": null,
+        "intro": null,
+        "total": null,
+        "totalPlus": null,
+        "totalAbout": null,
+        "grant": null,
+        "start": null
+      },
+      "name": null
     }
   }
 }

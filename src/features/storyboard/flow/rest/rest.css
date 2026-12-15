@@ -8,9 +8,26 @@
 .flow-rest__problem { position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; max-width: 320px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--danger, #d66); background: var(--panel, #15181c); font-size: 0.8rem; }
 .flow-rest__dismiss { background: none; border: 0; color: inherit; cursor: pointer; padding: 0 2px; }
 .flow-writer-pick { display: inline-flex; align-items: center; gap: 4px; }
-/* Overview: the lead's sentence in its own card under the step line (journey review M7). Both sit in one box on the
-   stage panel's row: the header's rail is a subgrid of two rows, so a third row would land on top of the step line. */
-.project-shell .project-shell__top > .stage-rail > .project-shell__overview-lines { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.project-shell__overview-lines > .stage-rail__panel { margin-top: 0; }
-.project-shell__lead-card { padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2, transparent); }
-.project-shell__lead-card > .stage-rail__panel { margin-top: 0; }
+/* The step line and, under it, the run's own card in one box on the stage panel's row: the header's rail is a subgrid
+   of two rows, so a third row would land on top of the step line (design review M6). */
+.project-shell .project-shell__top > .stage-rail > .project-shell__step-lines { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.project-shell__step-lines > .stage-rail__panel { margin-top: 0; }
+.project-shell__run-card { padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2, transparent); }
+.project-shell__run-card > .stage-rail__panel { margin-top: 0; }
+.lead-status__dismiss { display: inline-flex; align-items: center; justify-content: center; padding: 4px; background: none; border: 0; color: var(--muted-strong); cursor: pointer; }
+/* The writer's chip in the header (design review B2). */
+.flow-writer-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.82rem; color: var(--muted-strong); white-space: nowrap; }
+.flow-writer-chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success, #4caf50); }
+.flow-writer-chip--none .flow-writer-chip__dot { background: var(--muted, #888); }
+/* The confirm dialog (design review B1). */
+.flow-rest-dialog { max-width: 560px; }
+.flow-rest-dialog__steps { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.flow-rest-dialog__steps li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.flow-rest-dialog__steps li > span:last-child { white-space: nowrap; }
+.flow-rest-dialog__models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; margin: 8px 0; }
+.flow-rest-dialog__models div { display: flex; gap: 6px; min-width: 0; }
+.flow-rest-dialog__models dt { color: var(--muted-strong); }
+.flow-rest-dialog__models dd { margin: 0; overflow-wrap: anywhere; }
+.flow-rest-dialog__total { margin: 8px 0; }
+.flow-rest-dialog__problems { margin: 8px 0 0; padding: 8px 12px; list-style: none; border: 1px solid var(--danger, #d66); border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
+.flow-rest-dialog__problems li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

@@ -7,22 +7,10 @@
   gap: var(--panel-gap);
   align-items: start;
 }
-@media (min-width: 1100px) {
-  .plan-tab {
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
-  }
-  .plan-tab__aside {
-    position: sticky;
-    top: 0;
-  }
-}
 .plan-tab__main {
   display: flex;
   flex-direction: column;
   gap: var(--panel-gap);
-  min-width: 0;
-}
-.plan-tab__aside {
   min-width: 0;
 }
 

@@ -29,10 +29,6 @@ export interface StagePanelProps {
   onTab: (tab: ProjectTabId) => void;
   /** The tab on screen: a button that would only open it again is not shown. */
   currentTab?: ProjectTabId;
-  /** The sentence alone: on Overview the lead's Start is the one bright button until the lead starts (D0230). */
-  noButton?: boolean;
-  /** The owner makes this film by hand (`lead/byHand.ts`). */
-  byHand?: boolean;
   /** "Step 3 of 8": the step's place among the steps on the bar. */
   position?: { number: number; count: number } | null;
   /** The steps either side, for Back and Next (null at the ends). */
@@ -43,7 +39,7 @@ export interface StagePanelProps {
   view?: { label: string; onClick: () => void } | null;
 }
 
-export function StagePanel({ shown, guide, project, timeline, story, onTab, currentTab, noButton, byHand, position, prev, next, view }: StagePanelProps) {
+export function StagePanel({ shown, guide, project, timeline, story, onTab, currentTab, position, prev, next, view }: StagePanelProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
@@ -110,9 +106,9 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
   // On Pictures the step's own card has the same Make (m14): the step line keeps its sentence only. On Clips the step
   // line's Make does more than the card's (pictures first for shots without one), so it stays.
   const sameMake = destination?.kind === "batch" && destination.tab === currentTab && action === "make-pictures";
-  // By hand with no shot yet, on the tab where a shot is added: the line says that. The stage's own sentence
+  // No shot yet, on the tab where a shot is added: the line says that. The stage's own sentence
   // ("Write the shots first.") would send the owner away from the Add shot button under it.
-  const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "pictures" && currentTab === "pictures";
+  const addFirst = project.shots.length === 0 && shown.stage.id === "pictures" && currentTab === "pictures";
   // Export before it is made, with nothing that stops it: the sentence counts Export's own check list (review m9).
   const exportShort = shown.stage.short?.code;
   const worth = shown.stage.id === "export" && timeline && shown.stage.status !== "done" && guide.readiness.stops.length === 0
@@ -141,7 +137,7 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
         {" · "}
         {message}
       </p>
-      {(nothing ?? noModel) && !noButton && !view ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
+      {(nothing ?? noModel) && !view ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
       {view ? (
         <button type="button" className="primary-button stage-rail__button stage-rail__open" onClick={view.onClick}>
           {t("flow.line.open", { defaultValue: "Open {step}", step: view.label })}
@@ -160,9 +156,9 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
           ) : null}
         </span>
       ) : null}
-      {view ? null : action === "make-score" && !noButton ? (
+      {view ? null : action === "make-score" ? (
         <ScoreAction projectId={project.id} revision={project.revision} heldBy={hold ?? (running ? t("guide.score.batch", { defaultValue: "Wait for the shots being made." }) : null)} onMade={() => story.reload?.()} />
-      ) : action && !opensOpenTab && !sameMake && !noButton ? (
+      ) : action && !opensOpenTab && !sameMake ? (
         <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>

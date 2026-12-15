@@ -2572,11 +2572,11 @@
       "variant": "變體",
       "status": {
         "exported": "已匯出",
-        "byHand": "手動",
-        "working": "負責人工作中",
         "needsYou": "需要您處理",
-        "paused": "負責人已暫停",
-        "ready": "可以開始"
+        "ready": "可以開始",
+        "rest": "正在完成剩下的",
+        "stopped": "已停止",
+        "inProgress": "進行中"
       }
     },
     "deleteBody": "{name} 以及其資料夾中的所有版本、靜態圖和聲音都將被刪除。此操作無法復原。",
@@ -3596,7 +3596,6 @@
   "startFilm": {
     "title": "您想製作什麼影片？",
     "placeholder": "一部木偶奇幻電影的一分鐘預告片。一個在每個鏡頭中外觀相同的主角。緊張的配樂。結尾有片名。1080p。",
-    "hint": "專案負責人（這台電腦上的對話模型）會和您一起規劃。在您核准前不會轉譯任何內容。",
     "noChatModel": "尚未安裝對話模型。您仍可開始：下一個畫面會告訴您要下載什麼。",
     "start": "開始",
     "failed": "無法開始專案。",
@@ -3614,108 +3613,11 @@
     "why": {
       "offline": "應用程式的引擎回應前，無法開始。",
       "short": "請再多寫幾個字再開始。"
-    }
+    },
+    "openHint": "以您寫的內容作為簡介，開啟影片的概覽。您要求之前不會轉譯任何內容。"
   },
   "lead": {
     "backToFilm": "返回 {film}",
-    "card": {
-      "idle": "負責人閒置中。",
-      "open": "開啟對話",
-      "ask": "詢問負責人",
-      "startFirst": "請先在總覽中啟動負責人",
-      "restingKept": "負責人會在轉譯完成後讀取這些內容"
-    },
-    "title": "專案負責人",
-    "reply": {
-      "send": "傳送給負責人",
-      "label": "給負責人的訊息",
-      "resting": "轉譯期間負責人在休息。它回來後會讀取您的訊息。",
-      "answer": "回答負責人…",
-      "change": "要求變更…",
-      "placeholder": "告訴負責人要做什麼或變更什麼…",
-      "pauses": "傳送訊息會讓負責人在這一步之後暫停。按「繼續」可把影片交還給它。",
-      "sendShort": "傳送"
-    },
-    "thread": {
-      "needsYou": "負責人需要您",
-      "steps": "{n, plural, other {# 步}} · 詳細資料",
-      "you": "您"
-    },
-    "shots": {
-      "writing": "正在寫鏡頭… {seconds} 秒",
-      "intro": "這是依據您的簡介列出的鏡頭清單。負責人會依這些鏡頭工作。",
-      "without": "不用鏡頭清單，直接開始"
-    },
-    "idle": "負責人閒置中。您隨時可以啟動它；它會從影片目前的狀態接著做。",
-    "notes": {
-      "title": "備註",
-      "noMusic": "影片沒有音樂：這台電腦上暫時沒有能製作音樂的內容。請在音樂中取得音樂模型與它的套件，然後請負責人加入音樂。",
-      "castWords": "{n, plural, other {# 張圖片}}是在沒有角色圖片的情況下製作的：影像模型無法使用角色圖片。",
-      "tries": "鏡頭 {shot} 嘗試了 {tries} 次。",
-      "failed": "{n, plural, other {鏡頭 {list} 失敗}}，仍需查看。"
-    },
-    "paused": {
-      "restart": "負責人工作時應用程式被關閉了。到目前為止製作的內容都已儲存。",
-      "fresh": "開新的負責人對話串",
-      "hoursLabel": "小時",
-      "keepsAuto": "它會自行繼續，最多 {hours, plural, other {# 小時}}。變更在頂端。",
-      "keepsManual": "它會像以前一樣先問您。變更在頂端。"
-    },
-    "ready": {
-      "contextShort": "這個對話模型只能記住較短的對話。製作較長的影片時，負責人可能需要中途重新開始。",
-      "lead": {
-        "ok": "專案負責人：{model}。它可以使用工具。",
-        "anyway": "專案負責人：{model}。它不一定能使用工具，所以可能走不遠。",
-        "noTools": "{model} 不一定能使用工具。負責人需要能使用工具的對話模型。",
-        "notLoaded": "沒有載入對話模型。負責人是在這台電腦上執行的對話模型。",
-        "none": "沒有安裝對話模型。負責人是在這台電腦上執行的對話模型。"
-      },
-      "pictures": {
-        "keeps": "圖片：{model}。它能依角色圖片維持角色外觀。",
-        "words": "圖片：{model}。它無法使用角色圖片，因此角色只用文字描述，每個鏡頭中可能看起來不同。",
-        "missing": "沒有安裝影像模型。影片的圖片需要一個。",
-        "gone": "影片的影像模型（{model}）未安裝。"
-      },
-      "clips": {
-        "ok": "片段：{model}，{size}。",
-        "tight": "片段：在這台電腦上，{model} 的 {size} 偏緊，會很慢。",
-        "wontfit": "{model} 無法在這台電腦上製作 {size} 的片段。",
-        "missing": "沒有安裝影片模型。影片的片段需要一個。",
-        "gone": "影片的影片模型（{model}）未安裝。",
-        "words": "片段：{model} 只依據文字製作片段，因此片段無法從鏡頭的圖片開始。"
-      },
-      "music": {
-        "ok": "音樂：{model}。",
-        "missing": "這台電腦上沒有可用的音樂模型，所以影片不會有音樂。"
-      },
-      "rest": "轉譯執行時負責人會休息，讓轉譯使用記憶體。",
-      "fix": {
-        "loading": "正在載入…",
-        "load": "載入 {model}",
-        "chatModels": "開啟對話模型",
-        "anyway": "仍然嘗試",
-        "imageModels": "開啟影像模型",
-        "useSize": "使用 {size}（放得下）",
-        "keepSize": "仍保持 {size}",
-        "musicModels": "開啟音樂模型",
-        "videoModels": "開啟影片模型",
-        "lookLabel": "選擇能維持外觀的模型"
-      },
-      "level": {
-        "stop": "需要修正：",
-        "warn": "注意："
-      }
-    },
-    "setup": {
-      "noBrief": "沒有簡介時，負責人會從影片目前的狀態接著做：補上缺少的部分。",
-      "before": "開始之前",
-      "checking": "正在檢查模型…",
-      "fixFirst": "上面標記的項目修正前，無法開始。",
-      "again": "模型檢查期間，無法開始。",
-      "start": "再次啟動負責人",
-      "byHand": "啟動負責人",
-      "checkingFirst": "改為手動製作"
-    },
     "status": {
       "setup": "正在等您檢查設定。",
       "approval": "{n, plural, other {需要您同意後製作 # 個內容。}}",
@@ -3726,14 +3628,10 @@
       "thinking": "正在想下一步…",
       "question": "有一個問題要問您。",
       "finished": "影片已完成。",
-      "review": "檢視",
-      "answer": "回答",
       "carryOn": "繼續",
       "export": "匯出",
       "carrying": "自行繼續 · 還剩 {hours} 小時 {minutes} 分鐘。",
-      "stop": "停止",
-      "writing": "正在編寫鏡頭…",
-      "shots": "有一份鏡頭清單等您檢查。"
+      "stop": "停止"
     },
     "name": "負責人",
     "pause": {
@@ -3753,30 +3651,15 @@
         "owner": "已暫停：需要您來決定。",
         "stalled": "已暫停：轉譯停止了。",
         "failed": "已暫停：對話模型失敗了。",
-        "reloaded": "已暫停：對話模型已重新載入。"
+        "reloaded": "已暫停：對話模型已重新載入。",
+        "notLoaded": "已暫停：對話模型沒有載入。",
+        "noModel": "已暫停：沒有安裝對話模型。"
       },
       "fix": {
         "useSize": "使用 {size}",
-        "reload": "重新載入模型"
-      },
-      "details": "詳細資料",
-      "full": {
-        "size": "{model} 無法在這台電腦上製作 {size} 的片段，所以負責人停止了。",
-        "sizePlain": "{size} 的片段在這台電腦上放不下，所以負責人停止了。",
-        "reload": "轉譯後無法重新載入對話模型。到目前為止製作的內容都已儲存。",
-        "reloaded": "對話模型已重新載入。負責人可以繼續。",
-        "full": "此對話已滿。影片已儲存，新的對話串會從這裡接著做。",
-        "stopped": "您停止了負責人。到目前為止製作的內容都已儲存。",
-        "message": "負責人為讀取您的訊息而暫停。",
-        "time": "您允許的時間已用完。",
-        "declined": "您拒絕了計畫。請告訴負責人要改什麼，或按繼續。",
-        "unanswered": "有計畫在等您回答，所以什麼都沒有製作。",
-        "long": "負責人已工作很長時間仍未完成。請看看影片，然後繼續。",
-        "stuck": "負責人卡住了：它一直重複同樣的事，沒有任何變化。請告訴它換個做法，或按繼續。",
-        "owner": "負責人想變更影片的尺寸或模型。這些由您決定：請在影片設定中變更，或讓負責人照現狀繼續。",
-        "stalled": "轉譯 {minutes} 分鐘沒有進展，所以負責人停止了。",
-        "failed": "對話模型沒能回答。到目前為止製作的內容都已儲存。",
-        "other": "負責人已暫停。到目前為止製作的內容都已儲存。"
+        "reload": "重新載入模型",
+        "get": "取得對話模型",
+        "load": "載入對話模型"
       }
     },
     "hold": {
@@ -3785,27 +3668,6 @@
       "waiting": "負責人正在總覽中等您同意。",
       "working": "負責人正在工作。",
       "note": "負責人工作期間，無法製作、匯出與載入對話模型。您仍可編輯文字、順序與角色。"
-    },
-    "work": {
-      "chooseFirst": "請選擇負責人的工作方式。",
-      "title": "負責人該如何工作？",
-      "auto": {
-        "name": "自行持續進行",
-        "text": "它會直接製作影片，不必每一步都先詢問，最多 {hours, plural, other {# 小時}}。您可以隨時停止。"
-      },
-      "suggested": "建議在這台電腦上使用",
-      "suggestedWhy": "每次轉譯時對話模型都會卸載，轉譯後再載入，所以每次都等您同意會累積很多時間。",
-      "manual": {
-        "name": "先問我",
-        "text": "它會向您展示每一步，等您同意後才轉譯任何內容。"
-      },
-      "line": {
-        "autoLeft": "自行持續進行，還剩 {h, plural, =0 {} other {# 小時 }}{m, plural, =0 {} other {# 分鐘 }}",
-        "auto": "自行持續進行",
-        "manual": "先問您"
-      },
-      "change": "變更",
-      "use": "使用此項"
     }
   },
   "format": {
@@ -4418,7 +4280,6 @@
     "rest": {
       "finished": "匯出之前的步驟都已完成。請檢查影片並匯出。",
       "pauseShort": "已暫停：有一個步驟無法完成。",
-      "pauseFull": "有一個步驟無法完成，所以「剩下的交給我」已停止。目前做好的內容都已儲存。",
       "doing": "正在完成剩下的 · {step}",
       "doingPlain": "正在完成剩下的",
       "stop": "停止",
@@ -4426,7 +4287,49 @@
       "leadAtWork": "負責人正在製作這部影片。",
       "title": "依序完成尚未完成的步驟，每一步選第一張圖。在匯出前停下。",
       "writerPick": "寫作助手的選擇",
-      "writerPickTitle": "由「剩下的交給我」選定。選擇另一個即可變更。"
+      "writerPickTitle": "由「剩下的交給我」選定。選擇另一個即可變更。",
+      "writerChipTitle": "對話模型，您需要時它擔任寫作助手。",
+      "writerChip": "寫作助手：{model}",
+      "noWriter": "沒有寫作助手",
+      "dialog": {
+        "none": "無",
+        "writer": "寫作助手",
+        "picturesModel": "圖片",
+        "clipsModel": "片段",
+        "musicModel": "音樂",
+        "pick": "{n, plural, other {為每一項選用第一張產生的圖（共 # 項）}}",
+        "make": "{n, plural, other {為 # 項各產生 1 張圖並選用}}",
+        "describeStyle": "寫作助手描述畫面風格，然後產生並選用 1 張圖",
+        "writeCast": "寫作助手根據簡介建議角色，然後為每位產生並選用 1 張圖",
+        "finishShots": "寫作助手完成鏡頭",
+        "writeShots": "寫作助手寫出填滿 {time} 的鏡頭",
+        "writeShotsPlain": "寫作助手寫出鏡頭",
+        "picturesEach": "每個鏡頭 1 張圖",
+        "picturesWork": "{n, plural, other {# 張圖}}，每個鏡頭 1 張",
+        "clipsEach": "每個鏡頭 1 個片段，依其片段尺寸",
+        "clipsWork": "{n, plural, other {# 個片段}}（草稿尺寸 {draft} 個，完整尺寸 {full} 個）",
+        "musicWork": "產生 {time} 的音樂並放好",
+        "pricing": "正在計算…",
+        "instant": "片刻",
+        "unknown": "時間未知",
+        "measured": "約 {time}，實測",
+        "estimated": "約 {time}，估計",
+        "noWriter": "沒有安裝對話模型。寫作助手需要一個。",
+        "getWriter": "取得對話模型",
+        "writerNotLoaded": "寫作助手沒有載入。",
+        "load": "載入 {model}",
+        "noPictures": "沒有安裝圖片模型。",
+        "getPictures": "取得圖片模型",
+        "noClips": "沒有安裝片段模型。",
+        "getClips": "取得片段模型",
+        "intro": "這些步驟尚未完成。它們會依序執行，使用下面的模型：",
+        "total": "全部",
+        "totalPlus": "約 {time}，另加寫作時間",
+        "totalAbout": "約 {time}",
+        "grant": "{hours, plural, other {轉譯最多核准 # 小時。}}每一項選用第一張圖並標為寫作助手的選擇，在匯出前停下。您可以隨時停止。",
+        "start": "開始"
+      },
+      "name": "完成剩下的"
     }
   }
 }

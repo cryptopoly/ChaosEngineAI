@@ -424,7 +424,7 @@ class ServiceTests(RestCase):
         state = SimpleNamespace(runtime=SimpleNamespace(loaded_model=loaded))
         return SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=state))), state
 
-    def test_nothing_left_and_no_model_for_the_writer_are_refused_but_picks_need_no_model(self):
+    def test_nothing_left_and_no_model_for_the_writer_are_refused_before_any_pick_but_picks_alone_need_no_model(self):
         from backend_service.lead import service
 
         request, state = self._request()
@@ -443,9 +443,27 @@ class ServiceTests(RestCase):
             with self.assertRaises(service.LeadError) as no_model:
                 service._start(request, done, "auto", 2, "rest")  # noqa: SLF001 - shots: the writer's
             self.assertEqual(str(no_model.exception), service.NO_MODEL)
+            # A style to pick, then the writer's steps: refused before anything is picked (design review B1).
             project, sid = self.ref(self.new(), "style", "Look", "fog")
-            service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            with self.assertRaises(service.LeadError):
+                service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            ctrl.start.assert_not_called()
+            # Only picks left (the style and the cast): they need no chat model.
+            picks_only = {"current": "style", "steps": [{"id": "style", "state": "todo"}, {"id": "cast", "state": "todo"},
+                                                        {"id": "shots", "state": "done"}, {"id": "timeline", "state": "skipped"}]}
+            with mock.patch.object(service, "_rest_plan", return_value=picks_only):
+                service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
             self.assertEqual(ctrl.start.call_args.kwargs["adapter"], "rest")
+            # A run stopped on a full thread: Carry on starts a fresh thread, then a new run.
+            full = SimpleNamespace(state="stopped", stop_code="context_full", adapter="rest")
+            ctrl.get.return_value = full
+            ctrl.start.reset_mock()
+            with mock.patch.object(service, "_rest_plan", return_value=picks_only), \
+                    mock.patch.object(service, "fresh") as fresh:
+                service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            fresh.assert_called_once_with(state, project)
+            ctrl.resume.assert_not_called()
+            ctrl.start.assert_called_once()
 
 
 if __name__ == "__main__":

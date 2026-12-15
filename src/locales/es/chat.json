@@ -525,15 +525,7 @@
       "shotClip": "clip: {time}",
       "unknownTime": "tiempo desconocido",
       "moreShots": "y {count} más",
-      "total": "Total",
-      "leadSubtitle": "El líder quiere hacer esto. No se renderiza nada hasta que lo apruebes.",
-      "approveStep": "Aprobar este paso",
-      "approveCarryOn": "Aprobar y seguir sin preguntar",
-      "decline": "Rechazar",
-      "carryNote": "Se detiene solo cuando termina la película, cuando te necesita o cuando se acaba el tiempo.",
-      "totalSome": "Unos {time} para los que tienen tiempo. Los demás aún no lo tienen.",
-      "totalAll": "Unos {time} en total.",
-      "carryHoursShort": "Horas"
+      "total": "Total"
     },
     "job": {
       "declined": "Rechazado. No se generó nada.",

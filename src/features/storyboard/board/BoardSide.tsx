@@ -23,10 +23,9 @@ export interface BoardSideProps {
   onTab: (tab: ProjectTabId) => void;
   onClearSelection: () => void;
   /** The small Project lead card (D0230), shown when no shot is picked. */
-  leadCard?: React.ReactNode;
 }
 
-export function BoardSide({ story, project, selected, chat, onTab, onClearSelection, leadCard }: BoardSideProps) {
+export function BoardSide({ story, project, selected, chat, onTab, onClearSelection }: BoardSideProps) {
   const { t } = useTranslation("studio");
   const { status, reload } = usePlanStatus(project.id, `${chat.loadedChatModel ?? ""}`);
   const [loading, setLoading] = useState(false);
@@ -104,7 +103,6 @@ export function BoardSide({ story, project, selected, chat, onTab, onClearSelect
               </button>
             </div>
           ) : null}
-          {leadCard}
         </>
       )}
     </aside>

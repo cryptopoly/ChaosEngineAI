@@ -4,7 +4,6 @@
  * package: add a field here only when a step needs something the shell does not give yet, and say so
  * (`studio-flow-contract.md`, "Shared files").
  */
-import type { ReactNode } from "react";
 import type { StoryboardGuide, StoryboardProject, StoryboardTimeline } from "../../../types";
 import type { OverviewExtras } from "./overview/extras";
 import type { ProjectWorkspaceDeps, ShotEditRequest } from "../ProjectShell";
@@ -34,7 +33,5 @@ export interface FlowStepProps {
     editRequest: ShotEditRequest | null;
     onEditRequestHandled: () => void;
   };
-  /** The small Project lead card, for the steps that show it. */
-  leadCard: ReactNode;
   overview: OverviewExtras;
 }

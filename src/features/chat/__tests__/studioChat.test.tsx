@@ -342,20 +342,6 @@ describe("job cards", () => {
     expect(html).toContain('role="progressbar"');
   });
 
-  it("D0230: a lead's card offers this step, carrying on for some hours, or declining, and nothing else", () => {
-    const clip = plan({ items: [{ ...plan().items[0], tool: "generate_video", kind: "video", tier: "standard",
-      tierOptions: { draft: { size: "384x256", estimatedSeconds: 12 }, standard: { size: "768x512", estimatedSeconds: 55 }, final: { size: "1152x768", estimatedSeconds: 179 } } }] });
-    const html = renderToStaticMarkup(<StudioPlanCard plan={clip} lead={{ onCarryOn: () => undefined }} />);
-    for (const label of ["Approve this step", "Approve and carry on without asking", "Decline"]) {
-      expect(html).toContain(label);
-    }
-    // The hours sit beside the button they belong to and start at 2; the step's total time is said once.
-    expect(html).toMatch(/Approve and carry on without asking<\/button><label class="studio-plan-card__hours">Hours<input[^>]*value="2"/);
-    expect(html).toMatch(/About \d+ (s|min) in all\./);
-    for (const gone of ["Edit by chat", "Expert settings", "radiogroup", "Always allow", "Approve all"]) expect(html).not.toContain(gone);
-    expect(html).toContain('value="2"');
-  });
-
   it("media kind, library tab, percent, finished", () => {
     expect(mediaKind({ kind: "image", output: { path: "/a.png" } })).toBe("image");
     expect(mediaKind({ kind: "voice", output: { path: "/a.wav" } })).toBe("audio");

@@ -3,7 +3,6 @@
  * model. Pure: `leadStatus` gives the state, and the screens word it.
  */
 import type { LeadSnapshot } from "../../../api/storyboardLead";
-import type { ChatMessage } from "../../../types";
 
 export type LeadState =
   | "idle"        // no lead at work: the stage's own sentence and button show
@@ -64,40 +63,4 @@ export function leadStatus(lead: LeadSnapshot | null, hasShots: boolean): LeadSt
 export function minutesLeft(seconds: number | null | undefined): number | null {
   if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) return null;
   return Math.max(1, Math.round(seconds / 60));
-}
-
-/** Calls that only read or keep the books: folded into one closed line per reply. */
-export const QUIET_TOOLS = new Set([
-  "list_models", "list_voices", "list_jobs", "job_status", "system_status", "wait_for_job", "storyboard_project",
-  "storyboard_shot", "storyboard_references", "music_library",
-]);
-
-/** The lead's last words, for the small card on Plan and the Board: the newest reply that says something. */
-export function lastLeadLine(messages: ChatMessage[]): string | null {
-  for (let i = messages.length - 1; i >= 0; i -= 1) {
-    const message = messages[i];
-    if (message.role === "assistant" && message.text.trim()) {
-      const text = message.text.trim().replace(/\s+/g, " ");
-      return text.length > 220 ? `${text.slice(0, 217)}…` : text;
-    }
-  }
-  return null;
-}
-
-/** The thread as the lead column shows it: app steps become thin dividers, the owner's and the lead's words stay. */
-export type LeadRow =
-  | { kind: "owner"; message: ChatMessage; index: number }
-  | { kind: "lead"; message: ChatMessage; index: number; question: boolean }
-  | { kind: "step"; message: ChatMessage; index: number };
-
-export function leadRows(messages: ChatMessage[], questionOpen: boolean): LeadRow[] {
-  const rows: LeadRow[] = messages.map((message, index) =>
-    message.role === "assistant"
-      ? { kind: "lead", message, index, question: false }
-      : message.keepGoing
-        ? { kind: "step", message, index }
-        : { kind: "owner", message, index });
-  const last = rows[rows.length - 1];
-  if (questionOpen && last?.kind === "lead") last.question = true;
-  return rows;
 }

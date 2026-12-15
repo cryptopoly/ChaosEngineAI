@@ -282,27 +282,26 @@ describe("the step line's Make on its own step (review m1, m14)", () => {
   });
 });
 
-describe("the stage's sentence for an owner who works by hand", () => {
+describe("the stage's sentence with no shot yet", () => {
   const empty = { id: "p2", revision: 1, shots: [] } as unknown as StoryboardProject;
   const story = { busy: false, batch: null, startBatch: vi.fn(), resumeBatch: vi.fn() };
-  function drafts(extra: { byHand?: boolean; currentTab?: ProjectTabId; project?: StoryboardProject }) {
+  function drafts(extra: { currentTab?: ProjectTabId; project?: StoryboardProject }) {
     const guide = guideWith("shots");
     const shown = shownStage(railStages(guide.stages), "pictures")!;
     return renderToStaticMarkup(
-      <StagePanel shown={shown} guide={guide} project={extra.project ?? empty} story={story} onTab={vi.fn()} currentTab={extra.currentTab ?? "pictures"} byHand={extra.byHand} />,
+      <StagePanel shown={shown} guide={guide} project={extra.project ?? empty} story={story} onTab={vi.fn()} currentTab={extra.currentTab ?? "pictures"} />,
     );
   }
 
   it("with no shot yet, on the tab where a shot is added, it says to add one instead of sending the owner away", () => {
-    const html = drafts({ byHand: true });
+    const html = drafts({});
     expect(html).toContain("<strong>Pictures</strong> · Add your first shot.");
     expect(html).not.toContain("Write the shots first.");
   });
 
-  it("keeps the stage's own sentence when the lead is to write the shots, on another tab, and once a shot exists", () => {
-    expect(drafts({ byHand: false })).toContain("Write the shots first.");
-    expect(drafts({ byHand: true, currentTab: "overview" })).toContain("Write the shots first.");
-    expect(drafts({ byHand: true, project })).toContain("Write the shots first.");
+  it("keeps the stage's own sentence on another tab, and once a shot exists", () => {
+    expect(drafts({ currentTab: "overview" })).toContain("Write the shots first.");
+    expect(drafts({ project })).toContain("Write the shots first.");
   });
 });
 

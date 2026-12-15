@@ -525,15 +525,7 @@
       "shotClip": "クリップ: {time}",
       "unknownTime": "時間不明",
       "moreShots": "ほか {count} 件",
-      "total": "合計",
-      "leadSubtitle": "リードがこれらを作りたがっています。承認するまで何も生成されません。",
-      "approveStep": "このステップを承認",
-      "approveCarryOn": "承認して、確認なしで続ける",
-      "decline": "却下",
-      "carryNote": "映画が完成したとき、あなたの操作が必要なとき、または時間切れになると、自動で止まります。",
-      "totalSome": "時間のあるものは合計で約 {time} です。ほかはまだ時間がありません。",
-      "totalAll": "合計で約 {time} です。",
-      "carryHoursShort": "時間"
+      "total": "合計"
     },
     "job": {
       "declined": "却下しました。何も生成されませんでした。",

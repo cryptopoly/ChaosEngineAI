@@ -1,12 +1,12 @@
 /**
- * Follow one project's lead (D0230) and act on it. The lead's turns run in the backend, so this hook only polls:
+ * Follow one project's lead (D0230) and act on it: "Do the rest for me" runs on the lead's engine. The lead's turns run in the backend, so this hook only polls:
  * every 2 s while the lead works, every 10 s otherwise, 5 s after a failed read (the backend restarting). Leaving
  * the project, opening Chat or reloading the window therefore cannot cut a turn: the next read shows where it is.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  fetchLead, freshLead, grantLead, messageLead, startLead, stopLead,
-  type LeadGrant, type LeadSnapshot,
+  fetchLead, startLead, stopLead,
+  type LeadSnapshot,
 } from "../../../api/storyboardLead";
 import type { ChatMessage } from "../../../types";
 
@@ -18,25 +18,16 @@ export function leadIsBusy(lead: LeadSnapshot | null): boolean {
   return Boolean(lead && (lead.turn.running || lead.kept?.length || (lead.run && lead.run.state !== "stopped")));
 }
 
-/** What stays in a reply box once `sent` has gone: whatever was typed while it was being sent. */
-export function afterSend(now: string, sent: string): string {
-  return now.startsWith(sent) ? now.slice(sent.length).trimStart() : now;
-}
-
-const defaultApi = { fetchLead, startLead, stopLead, messageLead, grantLead, freshLead };
+const defaultApi = { fetchLead, startLead, stopLead };
 
 export interface UseLeadResult {
   lead: LeadSnapshot | null;
   messages: ChatMessage[];
   busy: boolean;
   error: string | null;
-  start: (grant: LeadGrant, hours: number) => Promise<boolean>;
   /** "Do the rest for me": the rest's run, renders approved for `hours` (a stopped one carries on). */
   doTheRest: (hours: number) => Promise<boolean>;
   stop: () => Promise<boolean>;
-  send: (text: string) => Promise<boolean>;
-  grant: (grant: LeadGrant, hours: number) => Promise<boolean>;
-  fresh: () => Promise<boolean>;
   clearError: () => void;
 }
 
@@ -120,15 +111,8 @@ export function useLead(projectId: string, enabled: boolean, onProjectChanged?: 
     messages,
     busy,
     error,
-    start: (grant, hours) => act(() => api.startLead(projectId, grant, hours)),
     doTheRest: (hours) => act(() => api.startLead(projectId, "auto", hours, "rest")),
     stop: () => act(() => api.stopLead(projectId)),
-    send: (text) => act(() => api.messageLead(projectId, text)),
-    grant: (grant, hours) => act(() => api.grantLead(projectId, grant, hours)),
-    fresh: () => act(async () => {
-      have.current = 0;
-      return api.freshLead(projectId);
-    }),
     clearError: () => setError(null),
   };
 }

@@ -28,13 +28,13 @@ test.describe("1400 x 920", () => {
   test("one navigation row, the project named once, and the stage's button in view", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Declutter Harbour", shots: 3, takes: 1 });
     await openProject(page, project.name, "Overview");
-    // One tab list in the header: Overview first, the Board, the stages, the Editor last; no second row of tabs.
+    // One tab list in the header: the steps from Overview, then the Board and the Editor last; no second row of tabs.
     await expect(page.locator(".project-shell [role=tablist]")).toHaveCount(1);
     const items = row(page).getByRole("tab");
-    await expect(items.first()).toHaveAccessibleName("Overview");
+    await expect(items.first()).toHaveAccessibleName(/^Overview /);
     await expect(items.last()).toHaveAccessibleName("Editor");
     await expect(items).toHaveCount(10);
-    expect(await row(page).locator(".stage-rail__step--done, .stage-rail__step--current, .stage-rail__step--todo, .stage-rail__step--attention, .stage-rail__step--progress, .stage-rail__step--skipped").count()).toBeGreaterThanOrEqual(7);
+    expect(await row(page).locator(".stage-rail__step--done, .stage-rail__step--current, .stage-rail__step--todo, .stage-rail__step--attention, .stage-rail__step--progress, .stage-rail__step--skipped").count()).toBeGreaterThanOrEqual(8);
     // At this width the row is one line: every item shares the first item's top.
     const tops = await items.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
     expect(new Set(tops).size).toBe(1);
@@ -45,7 +45,8 @@ test.describe("1400 x 920", () => {
     // Not on Overview before the lead starts, where "Start the lead" is the one bright button; on the tabs, yes.
     const primary = header(page).locator(".stage-rail__button");
     await expect(primary).toHaveCount(0);
-    await items.filter({ hasText: "Shots" }).click();
+    // Clips: its step line starts the clips (the seeded shots have no words yet, so Shots only points at its own screen).
+    await items.filter({ hasText: "Clips" }).click();
     await expect(primary).toHaveCount(1);
     await expect(primary).toBeInViewport();
     // On the sentence's line, its right edge lined up with Redo's.
@@ -64,11 +65,11 @@ test.describe("1400 x 920", () => {
     await shoot(page, "d-overview");
   });
 
-  test("each stage opens its tab; Overview, the Board and the Editor keep their own; arrow keys move along the row", async ({ page, request }) => {
+  test("each step opens its screen; the Board and the Editor keep their own; arrow keys move along the row", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Row Film", shots: 2 });
     await openProject(page, project.name, "Overview");
     const stage = (name: string) => row(page).getByRole("tab", { name: new RegExp(`^${name} `) });
-    for (const [name, tab] of [["Cast", "cast"], ["Shots", "plan"], ["Drafts", "storyboard"], ["Final", "storyboard"], ["Sound", "mixer"], ["Check", "export"], ["Export", "export"]] as const) {
+    for (const [name, tab] of [["Overview", "overview"], ["Style", "style"], ["Cast", "cast"], ["Shots", "shots"], ["Pictures", "pictures"], ["Clips", "clips"], ["Timeline", "timeline"], ["Export", "export"]] as const) {
       await stage(name).click();
       await expect(stage(name)).toHaveAttribute("aria-selected", "true");
       await expect(page.locator(`#project-panel-${tab}`)).toBeVisible();
@@ -86,7 +87,7 @@ test.describe("1400 x 920", () => {
 
   test("Project settings: the name and what is set, in a popover inside the window", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Settings Film", shots: 1 });
-    await openProject(page, project.name, "Storyboard");
+    await openProject(page, project.name, "Pictures");
     const button = header(page).getByRole("button", { name: "Project settings" });
     await expect(button).toHaveAttribute("title", "16:9 · 720p · 24 fps");
     await button.click();
@@ -129,7 +130,7 @@ test.describe("1400 x 920", () => {
 
   test("shot editor: prompts and length on top, the rest under More with a summary and Reset", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Editor Film", shots: 2, takes: 1 });
-    await openProject(page, project.name, "Storyboard");
+    await openProject(page, project.name, "Pictures");
     await page.locator(".shot-card").first().focus();
     await page.keyboard.press("Enter");
     const editor = page.locator(".shot-editor");
@@ -187,7 +188,7 @@ test.describe("1100 x 760", () => {
 
   test("the row takes its own line and the stage's button still ends at the header's right edge", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Narrow Row", shots: 2 });
-    await openProject(page, project.name, "Storyboard");
+    await openProject(page, project.name, "Pictures");
     const back = (await header(page).getByRole("button", { name: "Projects" }).boundingBox())!;
     const first = (await row(page).getByRole("tab").first().boundingBox())!;
     expect(first.y).toBeGreaterThan(back.y + back.height - 1);

@@ -85,7 +85,7 @@ function markFirstTakeDraft(id: string): void {
 test("Plan tab with no chat model installed: the callout, and Propose waits for a brief and a model", async ({ page, request }) => {
   const created = await api(request, "/api/storyboard/projects", { name: "Plan without a model" });
   expect(created.project.shots).toHaveLength(0);
-  await openProject(page, "Plan without a model", "Plan");
+  await openProject(page, "Plan without a model", "Shots");
   await expect(page.getByText(/No chat model is installed yet/)).toBeVisible();
   await expect(page.getByText(/No shots yet\. Write a brief and propose shots/)).toBeVisible();
   const propose = page.getByRole("button", { name: /^Propose/ });
@@ -102,7 +102,7 @@ test("the Sample film template copies a finished four-shot project", async ({ pa
   await dialog.getByRole("radio", { name: /^Sample film/ }).click({ timeout: 5000 });
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(page.locator(".workspace-header").getByRole("heading", { name: "Sample from template" })).toBeVisible();
-  await openProjectTab(page, "Storyboard");
+  await openProjectTab(page, "Pictures");
   await expect(page.locator("article.shot-card")).toHaveCount(4);
   await expect(page.getByText(/^4 shots · /)).toBeVisible();
 });
@@ -112,7 +112,7 @@ test("Choose for final, and Undo takes it back", async ({ page, request }) => {
   // take is marked as a draft, as a draft pass would save it.
   const sample = await sampleWithTwoTakes(request, "Keep check");
   markFirstTakeDraft(sample.project.id);
-  await openProject(page, "Keep check", "Storyboard");
+  await openProject(page, "Keep check", "Pictures");
   const keep = shotCard(page, 1).getByRole("button", { name: "Choose for final" });
   await expect(keep).toHaveAttribute("aria-pressed", "false");
   await keep.click();
@@ -123,7 +123,7 @@ test("Choose for final, and Undo takes it back", async ({ page, request }) => {
 
 test("Compare takes: side by side, Use this one switches the take, Escape closes", async ({ page, request }) => {
   await sampleWithTwoTakes(request, "Compare check");
-  await openProject(page, "Compare check", "Storyboard");
+  await openProject(page, "Compare check", "Pictures");
   await shotCard(page, 1).getByRole("button", { name: "Compare", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: /Compare takes · Shot 1/ });
   await expect(dialog).toBeVisible();
@@ -141,7 +141,7 @@ test("Play film opens the rough cut; its keys work and Escape closes it", async 
   await api(request, `/api/storyboard/projects/${sample.project.id}/ops`, {
     revision: sample.project.revision, op: "add_caption", args: { start: 0.2, end: 1.6, text: "灯台が光る" },
   });
-  await openProject(page, "Rough cut check", "Storyboard");
+  await openProject(page, "Rough cut check", "Pictures");
   const open = page.getByRole("button", { name: "Play film" }).first();
   await open.click();
   const dialog = page.getByRole("dialog", { name: "Rough cut" });
@@ -162,13 +162,13 @@ test("Play film opens the rough cut; its keys work and Escape closes it", async 
   await expect(open).toBeFocused();
 });
 
-test("Cast: a style card with its palette and how shots use it, and no brand kit", async ({ page, request }) => {
+test("Style: a style card with its palette and how shots use it, and no brand kit", async ({ page, request }) => {
   let payload = await api(request, "/api/storyboard/projects", { name: "Brand check" });
   writeFixtureMedia();
   payload = await api(request, `/api/storyboard/projects/${payload.project.id}/ops`, {
     revision: payload.project.revision, op: "add_reference", args: { kind: "style", name: "House look", images: [bandsPng()] },
   });
-  await openProject(page, "Brand check", "Cast");
+  await openProject(page, "Brand check", "Style");
   await expect(page.getByRole("article", { name: "House look" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Colours read from the pictures" }).first().getByRole("button", { name: /^Remove colour #/ })).toHaveCount(3);
   await expect(page.getByRole("region", { name: "Brand kit" })).toHaveCount(0);

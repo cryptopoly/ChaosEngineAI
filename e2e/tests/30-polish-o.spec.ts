@@ -62,7 +62,7 @@ const row = (page: Page, n: number) => page.locator("li.plan-shot").nth(n - 1);
 test("Plan: the shot rows are one Tab stop; arrows move between rows, Enter goes into the title", async ({ page, request }) => {
   test.setTimeout(60_000);
   await planned(request, "Plan keys", 19);
-  await openProject(page, "Plan keys", "Plan");
+  await openProject(page, "Plan keys", "Shots");
   await expect(page.locator("li.plan-shot")).toHaveCount(19);
   await expect(page.locator("li.plan-shot[tabindex='0']")).toHaveCount(1);
   const thirdTabbable = await row(page, 3).evaluate((li) =>
@@ -101,7 +101,7 @@ test("Song longer than the film: the note and Cut the song into shots beside Tim
   const length = await post(request, `/api/storyboard/projects/${film.id}/ops`, { revision: film.revision, op: "set_plan", args: { filmSeconds: 15 } });
   const song = writeSong(path.join(RUN_HOME, "fixtures", "song-30.wav"));
   await post(request, `/api/storyboard/projects/${film.id}/song`, { revision: length.project.revision, path: song });
-  await openProject(page, "Song longer", "Plan");
+  await openProject(page, "Song longer", "Shots");
 
   const longer = page.locator(".song-lyrics__longer");
   await expect(longer).toContainText("The song runs 0:30; the shots add up to 0:08.");
@@ -135,7 +135,7 @@ test("Run bar: the Make drafts tooltip names the draft model and the time per dr
   );
   // The Overview's next-step card that also had this button was replaced by the stage rail (8e7215c9); the run bar
   // keeps the tooltip, now with "Choose for final" in place of Keep.
-  await openProject(page, "Draft tooltip", "Storyboard");
+  await openProject(page, "Draft tooltip", "Pictures");
   const make = page.getByRole("region", { name: "Make shots" }).getByRole("button", { name: /^Make drafts/ });
   await expect(make).toHaveAttribute("title", "Quick stills with Iris-3B Turbo at 640 x 360. Choose the shots you like for final, then run the final pass. About 9 s per draft.");
 });
@@ -150,7 +150,7 @@ test("Mixer: a project never rendered asks for no preview file", async ({ page, 
   page.on("response", (res) => {
     if (res.url().includes("/api/storyboard/") && res.status() === 404) failed.push(res.status());
   });
-  await openProject(page, "No preview", "Mixer");
+  await openProject(page, "No preview", "Timeline");
   await expect(page.locator(".mixer-tab, .mixer").first()).toBeVisible();
   await page.waitForTimeout(1500);
   expect(asked).toEqual([]);

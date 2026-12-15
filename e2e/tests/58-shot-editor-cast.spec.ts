@@ -44,7 +44,7 @@ async function seed(request: APIRequestContext, name: string) {
 
 test("Import footage: this project's takes first, a take imports as a new take", async ({ page, request }) => {
   const project = await seed(request, "Import Footage Film");
-  await openProject(page, "Import Footage Film", "Storyboard");
+  await openProject(page, "Import Footage Film", "Pictures");
   await page.locator(".shot-card").first().focus();
   await page.keyboard.press("Enter");
   const editor = page.locator(".shot-editor");
@@ -64,7 +64,7 @@ test("Import footage: this project's takes first, a take imports as a new take",
 
 test("an unnamed character: never its id, and Name it saves a name", async ({ page, request }) => {
   const project = await seed(request, "Unnamed Cast Film");
-  await openProject(page, "Unnamed Cast Film", "Storyboard");
+  await openProject(page, "Unnamed Cast Film", "Pictures");
   await page.locator(".shot-card").first().focus();
   await page.keyboard.press("Enter");
   const editor = page.locator(".shot-editor");
@@ -83,7 +83,7 @@ test("an empty character can be removed from the shot editor, and its Cast card 
   await seed(request, "Empty Cast Film");
   await openProject(page, "Empty Cast Film", "Cast");
   await expect(page.getByText("Empty: give it a name, a few words or a picture, or remove it.")).toBeVisible();
-  await openProject(page, "Empty Cast Film", "Storyboard");
+  await openProject(page, "Empty Cast Film", "Pictures");
   await page.locator(".shot-card").first().focus();
   await page.keyboard.press("Enter");
   const refs = page.locator(".shot-editor fieldset.shot-editor__refs").first();
@@ -93,7 +93,7 @@ test("an empty character can be removed from the shot editor, and its Cast card 
 
 test("Make leaves out shots with no prompt, names them and opens the first; an imported still with no prompt is not done", async ({ page, request }) => {
   await seed(request, "No Prompt Film");
-  await openProject(page, "No Prompt Film", "Storyboard");
+  await openProject(page, "No Prompt Film", "Pictures");
   const note = page.locator(".run-bar__unwritten");
   await expect(note).toContainText("Shots 2, 3 have no prompt yet, so Make leaves them out.");
   await expect(page.locator(".run-bar").getByRole("button", { name: /^Make 1 missing/ })).toBeVisible();

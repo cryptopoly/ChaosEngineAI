@@ -7,7 +7,7 @@ import { API_BASE, SHOTS_DIR, TOKEN, goToProjects, openApp, openProject, primary
 // Studio Projects beta (D0230), the entry: the sidebar and the page title read "Studio Projects" with an italic
 // "beta"; the list leads with the start card (one brief box and Start, then the by-hand ways in); Start makes a
 // project named and sized from the brief, saves the brief as the plan's brief and opens Overview; a project's
-// navigation row is Overview, Board, Cast (with the cast count), Shots, Drafts, Final, Sound, Check, Export, Editor,
+// step bar is Overview, Style, Cast (with the cast count), Shots, Pictures, Clips, Timeline, Export, then Board and Editor,
 // with no More menu, on one line at 1400 px, on its own line at 1100 px and as one scrolling line at 375 px, in
 // English and in German. No model is installed in the run's backend and nothing is rendered.
 
@@ -117,9 +117,9 @@ test.describe("1400 x 920", () => {
     expect(saved.plan).toMatchObject({ brief: text, filmSeconds: 90 });
     expect(saved.defaults).toMatchObject({ exportPreset: "9:16", resolution: "2160p", width: 2160, height: 3840, fps: 24 });
     expect(saved.shots).toHaveLength(0);
-    // Plan shows the same brief: there is one brief.
+    // Shots shows the same brief: there is one brief.
     await row(page).getByRole("tab", { name: /^Shots / }).click();
-    await expect(page.locator("#project-panel-plan .plan-brief textarea")).toHaveValue(text);
+    await expect(page.locator("#project-panel-shots .plan-brief textarea")).toHaveValue(text);
     await shoot(page, "1400-started-plan");
   });
 
@@ -147,15 +147,15 @@ test.describe("1400 x 920", () => {
     await shoot(page, "1400-list-with-projects");
   });
 
-  test("the navigation row: Overview, Board, the stages from Cast, then Editor, on one line, with no More menu", async ({ page, request }) => {
+  test("the step bar: the eight steps, then the Board and the Editor, on one line, with no More menu", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Row Fifty Four", shots: 3, takes: 1 });
     await openProject(page, project.name, "Overview");
     const items = row(page).getByRole("tab");
-    await expect(items).toHaveText([/^Overview$/, /^Board$/, /Cast/, /Shots/, /Drafts/, /Final/, /Sound/, /Check/, /Export/, /^Editor$/]);
+    await expect(items).toHaveText([/Overview/, /Style/, /Cast/, /Shots/, /Pictures/, /Clips/, /Timeline/, /Export/, /^Board$/, /^Editor$/]);
     await expect(page.locator(".project-shell").getByRole("button", { name: "More", exact: true })).toHaveCount(0);
     await expect(items.filter({ hasText: "Cast" })).toHaveCount(1);
     expect(await rowLines(page), "one line at 1400 px").toHaveLength(1);
-    // Board and Editor open from the row; Cast is the first stage and opens the Cast tab.
+    // Board and Editor open from the row; the Cast step opens the Cast screen.
     await items.filter({ hasText: /^Board$/ }).click();
     await expect(page.locator("#project-panel-freestyle")).toBeVisible();
     await items.filter({ hasText: /^Editor$/ }).click();
@@ -188,7 +188,7 @@ test.describe("1400 x 920", () => {
     const response = await request.post(`${API_BASE}/api/storyboard/projects`, { headers, data: { name: "Own Files Fifty Four", editor: true } });
     expect(response.ok()).toBeTruthy();
     await openProject(page, "Own Files Fifty Four");
-    await expect(row(page).getByRole("tab")).toHaveText(["Editor", "Mixer", "Export"]);
+    await expect(row(page).getByRole("tab")).toHaveText(["Editor", "Timeline", "Export"]);
   });
 
   test("German: the row stays on one line", async ({ page, request }) => {
@@ -208,7 +208,7 @@ test.describe("1400 x 920", () => {
 test.describe("1100 x 760", () => {
   test.use({ viewport: { width: 1100, height: 760 } });
 
-  test("the start card fits and the row takes one line of its own under the back link", async ({ page, request }) => {
+  test("the start card fits and the step bar sits under the back link, on two lines at most", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Narrow Fifty Four", shots: 3, takes: 1 });
     await goToProjects(page);
     await expect(start(page)).toBeVisible();
@@ -216,7 +216,8 @@ test.describe("1100 x 760", () => {
     await shoot(page, "1100-list");
     await page.getByRole("button", { name: `Open ${project.name}`, exact: true }).click();
     await expect(row(page).getByRole("tab")).toHaveCount(10);
-    expect(await rowLines(page), "one line at 1100 px").toHaveLength(1);
+    // The step bar wraps as the design does (each step carries its status line), onto two lines at most.
+    expect((await rowLines(page)).length, "at most two lines at 1100 px").toBeLessThanOrEqual(2);
     const back = (await page.locator(".project-shell__back").boundingBox())!;
     const list = (await row(page).boundingBox())!;
     expect(list.y, "the row sits under the back link").toBeGreaterThanOrEqual(back.y + back.height - 1);

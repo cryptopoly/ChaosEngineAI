@@ -76,7 +76,7 @@ export function ProjectShellHeader({
             </span>
           ) : null}
           {onDoTheRest && project ? (
-            <button type="button" className="primary-button project-shell__do-rest" onClick={onDoTheRest}>
+            <button type="button" className="secondary-button project-shell__do-rest" onClick={onDoTheRest}>
               {t("flow.doTheRest", { defaultValue: "Do the rest for me" })}
             </button>
           ) : null}

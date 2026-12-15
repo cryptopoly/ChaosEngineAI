@@ -28,8 +28,8 @@ async function load(request: APIRequestContext, id: string): Promise<Project> {
 test("Two windows: the refused brief stays with Put it back, and Put it back saves it", async ({ page, request }) => {
   const project = await create(request, "Two windows");
   const other = await page.context().newPage();
-  await openProject(page, "Two windows", "Plan");
-  await openProject(other, "Two windows", "Plan");
+  await openProject(page, "Two windows", "Shots");
+  await openProject(other, "Two windows", "Shots");
 
   // Window B starts typing first; window A saves its brief meanwhile, so B's copy of the project is stale.
   const briefB = other.getByLabel("Brief");
@@ -62,7 +62,7 @@ test("Backend gone mid-edit: the typed prompt comes back with Retry once the bac
     data: { revision: created.revision, op: "apply_plan", args: { mode: "replace", shots: [{ title: "Harbour", stillPrompt: "a harbour", motionPrompt: "", seconds: 4 }] } },
   });
   expect(applied.ok()).toBeTruthy();
-  await openProject(page, "Backend gone", "Plan");
+  await openProject(page, "Backend gone", "Shots");
   const prompt = page.getByLabel("Picture prompt of shot 1");
   await prompt.fill("a harbour at dawn, gulls over the boats");
 

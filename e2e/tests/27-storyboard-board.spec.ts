@@ -133,7 +133,7 @@ test("Song: attach a WAV, rename a section, review and apply a cut plan; the boa
   test.setTimeout(90_000);
   const { project } = await post(request, "/api/storyboard/projects", { name: "Song film" });
   const song = writeSong(path.join(RUN_HOME, "fixtures", "song-27.wav"));
-  await openProject(page, "Song film", "Plan");
+  await openProject(page, "Song film", "Shots");
   const panel = page.locator(".song-panel");
   await panel.getByRole("textbox", { name: /Or an audio file/ }).fill(song);
   await panel.getByRole("button", { name: "Attach" }).last().click();
@@ -173,7 +173,7 @@ test("Paused batch: the reason after a restart, steps left, and Cancel", async (
     results: data.shots.slice(0, 3).map((s: { id: string }, i: number) => ({ shotId: s.id, kind: "still", state: i === 0 ? "running" : "queued", takeId: null, error: null })),
   });
   writeFileSync(file, JSON.stringify(data));
-  await openProject(page, "Paused film", "Storyboard");
+  await openProject(page, "Paused film", "Pictures");
   const bar = page.locator(".batch-bar--paused");
   await expect(bar).toContainText("Paused when the app closed; Resume carries on.");
   await expect(bar).toContainText("0 of 3 steps done, 3 left");

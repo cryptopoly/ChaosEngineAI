@@ -469,7 +469,7 @@ for (const size of SIZES) {
       const current: { state: keyof typeof STATES | "real" } = { state: "rendering" };
       const posts: string[] = [];
       await mockLead(page, project.id, current, posts);
-      await openProject(page, project.name, "Storyboard");
+      await openProject(page, project.name, "Pictures");
       await expect(statusLine(page)).toContainText("The lead is resting.");
       await expect(statusLine(page)).toContainText("Keeps going by itself · 5 h 40 min left.");
       await expect(statusLine(page).getByRole("button", { name: "Stop" })).toBeVisible();
@@ -480,13 +480,13 @@ for (const size of SIZES) {
       await expect(said.getByRole("button")).toHaveCount(0);
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-status-line-storyboard`);
-      for (const tab of ["Cast", "Mixer", "Export"] as const) {
+      for (const tab of ["Cast", "Timeline", "Export"] as const) {
         await openProjectTab(page, tab);
         await expect(statusLine(page).getByRole("button", { name: "Stop" })).toBeVisible();
       }
       // Plan: no Direction chat, one small lead card with the lead's last line.
       current.state = "question";
-      await openProjectTab(page, "Plan");
+      await openProjectTab(page, "Shots");
       const leadCard = page.locator(".lead-card");
       await expect(leadCard).toContainText("Has a question for you.", { timeout: 15_000 });
       await expect(leadCard).toContainText("Should the lake be at dawn or at dusk?");
@@ -548,7 +548,7 @@ for (const size of SIZES) {
       const project = await seedProject(request, { name: `Lead Hold ${size.name}`, shots: 3, takes: 1 });
       const current: { state: keyof typeof STATES | "real" } = { state: "rendering" };
       await mockLead(page, project.id, current);
-      await openProject(page, project.name, "Storyboard");
+      await openProject(page, project.name, "Pictures");
       const note = page.locator(".lead-hold-note");
       await expect(note).toContainText("While the lead works, making, exporting and loading a chat model are off.");
       const runBar = page.locator(".run-bar");
@@ -566,7 +566,7 @@ for (const size of SIZES) {
       await openProjectTab(page, "Export");
       await expect(page.getByRole("button", { name: /^Export (MP4|anyway)/ })).toBeDisabled();
       // The chat model is only put down for the render: no amber notice, no Load.
-      await openProjectTab(page, "Plan");
+      await openProjectTab(page, "Shots");
       await expect(page.getByText("No chat model is loaded.")).toHaveCount(0);
       await expect(page.locator(".plan-model")).toContainText("The lead has the chat model.");
       await expect(page.getByRole("button", { name: /^Propose/ })).toBeDisabled();
@@ -591,16 +591,17 @@ for (const size of SIZES) {
       // A project without a brief has a box to write one.
       await expect(panel(page).getByRole("textbox", { name: "Tell the lead what this film is" })).toBeVisible();
       await shoot(page, `${size.name}-before-start`);
-      await openProjectTab(page, "Plan");
+      await openProjectTab(page, "Shots");
       const card = page.locator(".lead-card");
       await expect(card.locator("#lead-card-ask")).toBeDisabled();
       await card.getByRole("button", { name: "Start the lead on Overview first" }).click();
       await expect(page.locator("#project-panel-overview")).toBeVisible();
-      // Working by hand brings the stage's own button back, on the tab where a shot is added.
+      // Working by hand brings the step line back, on the step where a shot is added.
       await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
-      await expect(page.locator("#project-panel-storyboard")).toBeVisible();
+      await expect(page.locator("#project-panel-pictures")).toBeVisible();
+      await expect(page.locator(".stage-rail__panel")).toContainText("Step 5 of 8");
       await openProjectTab(page, "Overview");
-      await expect(page.locator(".stage-rail__button")).toBeVisible();
+      await expect(page.locator(".stage-rail__next")).toBeVisible();
     });
 
     test("working by hand on a new film: the line under the tabs speaks to the owner, on the tab where a shot is added too", async ({ page, request }) => {
@@ -613,18 +614,19 @@ for (const size of SIZES) {
       // On a tab where the owner prepares something by hand, the stage's own sentence stays.
       await openProjectTab(page, "Cast");
       await expect(statusLine(page)).toHaveCount(0);
-      await expect(page.locator(".stage-rail__panel")).toContainText("Add the characters, places and look of the film (optional).");
+      await expect(page.locator(".stage-rail__panel")).toContainText("Cast · Add the characters and pick one picture of each (optional).");
       await openProjectTab(page, "Overview");
       await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
-      await expect(page.locator("#project-panel-storyboard")).toBeVisible();
-      await expect(page.locator(".stage-rail__panel")).toContainText("Drafts · Add your first shot.");
+      await expect(page.locator("#project-panel-pictures")).toBeVisible();
+      await expect(page.locator(".stage-rail__panel")).toContainText("Pictures · Add your first shot.");
       await expect(page.getByRole("button", { name: "Add shot" }).first()).toBeVisible();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-voice-by-hand`);
       await openProjectTab(page, "Overview");
       await expect(statusLine(page)).toHaveCount(0);
-      await expect(page.locator(".stage-rail__panel")).toContainText("Shots · Write the shots.");
-      await expect(page.locator(".stage-rail__button")).toBeVisible();
+      // On Overview the step line is Overview's own, with Next to the step after it.
+      await expect(page.locator(".stage-rail__panel")).toContainText("Overview · Say what the film is");
+      await expect(page.locator(".stage-rail__next")).toHaveText("Next: Style");
     });
 
     test("Chat has no Studio or Keep going, and a lead's thread is not in its list", async ({ page, request }) => {

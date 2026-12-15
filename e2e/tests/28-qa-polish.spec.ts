@@ -74,7 +74,7 @@ test("Run bar: Make drafts is the primary button on a fresh film whose still mod
       },
     }),
   );
-  await openProject(page, "Slow overview", "Storyboard");
+  await openProject(page, "Slow overview", "Pictures");
   const next = page.getByRole("region", { name: "Make shots" });
   await expect(next.getByRole("button", { name: /^Make drafts/ })).toHaveClass(/primary-button/);
   await next.locator(".run-bar__more summary").click();
@@ -86,7 +86,7 @@ test("Run bar: Make drafts is the primary button on a fresh film whose still mod
 
 test("Plan: a Length chip clicked straight after typing the brief is not lost", async ({ page, request }) => {
   const { project } = await post(request, "/api/storyboard/projects", { name: "Chip race" });
-  await openProject(page, "Chip race", "Plan");
+  await openProject(page, "Chip race", "Shots");
   // The "No chat model is loaded" notice replaces this line and moves the chips down: press them where they stay.
   await expect(page.getByText("Checking the chat model…")).toHaveCount(0);
   const brief = page.getByLabel("Brief");
@@ -167,7 +167,7 @@ test("Storyboard run bar: the Make buttons stay inside the estimate box in the s
     }),
   );
   await page.setViewportSize({ width: 1280, height: 720 });
-  await openProject(page, "Run bar fit", "Storyboard");
+  await openProject(page, "Run bar fit", "Pictures");
   const box = page.locator(".run-bar .run-estimate");
   const make = page.locator(".run-bar").getByRole("button", { name: /^Make 19 missing/ });
   await expect(make).toBeVisible();

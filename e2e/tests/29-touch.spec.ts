@@ -66,7 +66,7 @@ test.describe("touch screen", () => {
 
   test("a project's tap targets are 44 px and fields 16 px; no iOS text inflation", async ({ page, request }) => {
     await sample(request, "Touch targets");
-    await openProject(page, "Touch targets", "Storyboard");
+    await openProject(page, "Touch targets", "Pictures");
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     for (const tab of ["Storyboard", "Board", "Plan"] as const) {
       await openProjectTab(page, tab);

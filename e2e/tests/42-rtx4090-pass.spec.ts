@@ -227,7 +227,7 @@ test("Voice > Models on a PC: the Word timings card downloads the aligner with a
 test("Storyboard shot editor: attach a vocal for lip sync, see its player, remove it", async ({ page, request }) => {
   const project = await seedProject(request, { name: "Lip-sync vocal", shots: 1 });
   const { tone } = writeFixtureMedia();
-  await openProject(page, project.name, "Storyboard");
+  await openProject(page, project.name, "Pictures");
   await page.locator(".shot-card").first().focus();
   await page.keyboard.press("Enter");
   const editor = page.locator(".shot-editor");

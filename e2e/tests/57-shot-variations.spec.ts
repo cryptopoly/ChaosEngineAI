@@ -37,7 +37,7 @@ test.describe("shot variations", () => {
     const film = await sampleFilm(request, "Variations drafts");
     const runs = await mockVariationRuns(page, film);
     const first = film.shots[0];
-    await openProject(page, film.name, "Storyboard");
+    await openProject(page, film.name, "Pictures");
 
     const card = page.locator("article.shot-card").first();
     await card.getByRole("button", { name: /^Variations/ }).click();
@@ -65,7 +65,7 @@ test.describe("shot variations", () => {
   test("3. Use this on clip 3, Discard the others, and Undo brings them back", async ({ page, request }) => {
     const film = await sampleFilm(request, "Variations pick");
     const made = await addVariations(request, film, 0, 4, true);
-    await openProject(page, film.name, "Storyboard");
+    await openProject(page, film.name, "Pictures");
     await page.locator("article.shot-card").first().getByRole("button", { name: /^Variations/ }).click();
     const dialog = panel(page, 1);
     await dialog.getByRole("group", { name: /Clip 3\b/ }).getByRole("button", { name: "Use this" }).click();
@@ -81,7 +81,7 @@ test.describe("shot variations", () => {
   test("4. The large viewer's footer asks for more pictures", async ({ page, request }) => {
     const film = await sampleFilm(request, "Variations viewer");
     const runs = await mockVariationRuns(page, film);
-    await openProject(page, film.name, "Storyboard");
+    await openProject(page, film.name, "Pictures");
     // The sample's take has a clip, so Play sits on the picture's middle: the corner opens it large.
     await page.locator("article.shot-card").first().getByRole("button", { name: "Open shot 1 large" }).click({ position: { x: 12, y: 12 } });
     await expect(viewer(page)).toBeVisible();
@@ -182,7 +182,7 @@ test.describe("shot variations", () => {
   test("6. Shots page: every row shows its picture, which opens large, with the take count", async ({ page, request }) => {
     const film = await sampleFilm(request, "Variations shots");
     await addVariations(request, film, 0, 2, false);
-    await openProject(page, film.name, "Plan");
+    await openProject(page, film.name, "Shots");
     const rows = page.locator("li.plan-shot");
     await expect(rows).toHaveCount(4);
     for (let n = 1; n <= 4; n++) await expect(rows.nth(n - 1).getByRole("button", { name: `Open shot ${n} large` })).toBeVisible();
@@ -202,7 +202,7 @@ test.describe("shot variations", () => {
   test("6. Shots page: a row's Variations opens its panel; Variations for every shot… shows the total time", async ({ page, request }) => {
     const film = await sampleFilm(request, "Variations every shot");
     const runs = await mockVariationRuns(page, film);
-    await openProject(page, film.name, "Plan");
+    await openProject(page, film.name, "Shots");
     await page.locator("li.plan-shot").nth(1).getByRole("button", { name: /^Variations/ }).click();
     await expect(panel(page, 2)).toBeVisible();
     await page.keyboard.press("Escape");
@@ -223,7 +223,7 @@ test.describe("shot variations", () => {
   test("8. A run started while another runs waits its turn: its steps show in the panel, and the bar cancels it", async ({ page, request }) => {
     const film = await sampleFilm(request, "Variations waiting");
     const runs = await mockVariationRuns(page, film);
-    await openProject(page, film.name, "Storyboard");
+    await openProject(page, film.name, "Pictures");
     const cards = page.locator("article.shot-card");
 
     // Shot 2: more pictures, which run now.
@@ -263,7 +263,7 @@ test.describe("shot variations", () => {
     test("7. Shots rows put the picture above the text; nothing scrolls sideways", async ({ page, request }) => {
       const film = await sampleFilm(request, "Variations phone");
       await addVariations(request, film, 0, 1, false);
-      await openProject(page, film.name, "Plan");
+      await openProject(page, film.name, "Shots");
       const row = page.locator("li.plan-shot").first();
       const picture = row.getByRole("button", { name: "Open shot 1 large" });
       await picture.scrollIntoViewIfNeeded();
@@ -299,7 +299,7 @@ test.describe("shot variations", () => {
     test("7. The Variations panel is a sheet from the bottom; nothing is cut off", async ({ page, request }) => {
       const film = await sampleFilm(request, "Variations sheet");
       await addVariations(request, film, 0, 2, true);
-      await openProject(page, film.name, "Storyboard");
+      await openProject(page, film.name, "Pictures");
       await page.locator("article.shot-card").first().getByRole("button", { name: /^Variations/ }).click();
       const dialog = panel(page, 1);
       await expect(dialog).toBeVisible();

@@ -37,7 +37,7 @@ const focusInList = (page: Page) => page.evaluate(() => Boolean(document.activeE
 test("30 shots are about 10 Tab stops; arrows move between cards, Tab enters the current card, Enter opens it", async ({ page, request }) => {
   test.setTimeout(90_000);
   const film = await longFilm(request, "Keyboard check", 30);
-  await openProject(page, "Keyboard check", "Storyboard");
+  await openProject(page, "Keyboard check", "Pictures");
   await expect(page.locator("article.shot-card")).toHaveCount(30);
 
   // One card is a Tab stop, and only its controls; every other card's controls are out of the Tab order.
@@ -79,7 +79,7 @@ test("30 shots are about 10 Tab stops; arrows move between cards, Tab enters the
 
 test("the Plan tab suggests a shot count from the brief's length", async ({ page, request }) => {
   await api(request, "/api/storyboard/projects", { name: "Suggestion check" });
-  await openProject(page, "Suggestion check", "Plan");
+  await openProject(page, "Suggestion check", "Shots");
   await page.getByRole("textbox", { name: "Brief" }).fill("A 30 s ad for a small tea shop");
   await expect(page.getByText("An ad of 30 s is about 6 to 8 shots.")).toBeVisible();
   await expect(page.getByText("Suggestion:")).toBeVisible();

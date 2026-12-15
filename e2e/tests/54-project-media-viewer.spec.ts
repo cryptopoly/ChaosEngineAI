@@ -26,7 +26,7 @@ test("Shot card and takes: the picture opens large, keys step and close, focus g
   payload = await post(request, `/api/storyboard/projects/${payload.project.id}/ops`, {
     revision: payload.project.revision, op: "import_take", args: { shotId: payload.project.shots[0].id, still },
   });
-  await openProject(page, "Viewer film", "Storyboard");
+  await openProject(page, "Viewer film", "Pictures");
   const card = page.locator("article.shot-card").first();
   const open = card.getByRole("button", { name: "Open shot 1 large" });
 
@@ -69,7 +69,7 @@ test("Shot card and takes: the picture opens large, keys step and close, focus g
 
 test("D0230: a clip's poster and an Overview thumbnail open large; going to the shot is its own action", async ({ page, request }) => {
   await post(request, "/api/storyboard/sample", { name: "Poster film" });
-  await openProject(page, "Poster film", "Storyboard");
+  await openProject(page, "Poster film", "Pictures");
   const card = page.locator("article.shot-card").first();
   // The sample's shots have clips: a click anywhere on the poster opens the viewer, where the clip plays.
   await card.locator(".shot-card__media").click({ position: { x: 12, y: 40 } });
@@ -95,7 +95,7 @@ test("D0230: a clip's poster and an Overview thumbnail open large; going to the 
   // Still on Overview: opening large did not jump to the shot.
   await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Overview/ })).toHaveAttribute("aria-selected", "true");
   await sheet.getByRole("button", { name: "Go to shot 2" }).click();
-  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^(Drafts|Final|Storyboard)/ }).first()).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Pictures/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("article.shot-card").nth(1)).toBeVisible();
 });
 

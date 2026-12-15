@@ -8,7 +8,8 @@ its default clip length to the shot's length. Peak memory is the model's catalog
 (``helpers.fit``), the larger of the image and the video model, since a batch unloads one before the other. Disk
 is the average size of this project's own stills and clips times the count; without any yet it is unknown.
 ``basis`` is ``measured`` only when every time came from this machine; a missing model is named, never guessed.
-Measured times count only for takes of the same pass (S6): a small draft never prices a full still. ``passes``
+Measured times count only for takes of the same pass (S6): a small draft never prices a full still. Times taken
+once the heavy slot was held are preferred; of older ones, which may include a wait in the queue, the shortest. ``passes``
 prices both passes at once, drafts (fast model, draft size) and the final pass on the kept shots (quality model).
 """
 
@@ -19,18 +20,23 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.time_estimate import variant_seconds
+from backend_service.storyboard import variations
 from backend_service.storyboard.batch import clip_outdated, needs_final, needs_work, still_only
 from backend_service.storyboard.models import Project, Shot
 
 
-def plan_steps(project: Project, what: str, shot_ids: list[str] | None) -> list[tuple[Shot, str]]:
-    """(shot, still|clip) for what a batch would make, as ``Batch.plan`` picks it (skipped steps left out)."""
+def plan_steps(project: Project, what: str, shot_ids: list[str] | None, count: int = 1,
+               take_id: str | None = None) -> list[tuple[Shot, str]]:
+    """(shot, still|clip) for what a batch would make, as ``Batch.plan`` picks it (skipped steps left out). A
+    variation batch (``count`` takes a shot, clips from ``take_id``'s picture) repeats each shot's step."""
     if shot_ids is not None:
         wanted = set(shot_ids)
         shots = [s for s in project.shots if s.id in wanted]
     else:
         shots = [s for s in project.shots if needs_work(s, what) and not s.locked]
     steps: list[tuple[Shot, str]] = []
+    if what in variations.VARIATIONS:
+        return variations.steps(project, shots, what, count, take_id)
     if what == "final":
         steps += [(shot, "still") for shot in shots if shot.startFrom == "generate"]
         return steps + [(shot, "clip") for shot in shots if shot.startFrom != "upload"]
@@ -67,23 +73,37 @@ def _clip_seconds(variant: dict[str, Any], shot: Shot, width: int, height: int, 
     return variant_seconds(variant, "video", width, height, frames)
 
 
-def _measured(project: Project, kind: str, model_name: str | None, render_pass: str = "final") -> list[float]:
-    """Seconds per still, or per second of clip, from takes of this pass this project made with ``model_name``."""
-    rates: list[float] = []
+def _measured(project: Project, kind: str, model_name: str | None, render_pass: str = "final",
+              by_size: dict[str, tuple[int, int]] | None = None) -> list[float]:
+    """Seconds per still, or per second of clip, from takes of this pass this project made with ``model_name``.
+
+    With ``by_size`` (the draft sizes) a take counts by the size it recorded for that half, draft or full, not by the
+    pass it is marked (a clip made at the draft size on a full still is marked final); one that recorded no size
+    counts by its pass. Times taken from when the heavy slot was held (``{kind}Clock`` "slot") are used when there
+    are any. Older times may include the wait behind other jobs in the queue, which only ever adds time, so of those
+    only the shortest is used."""
+    timed: list[float] = []
+    older: list[float] = []
     for shot in project.shots:
         for take in shot.takes:
-            if take.renderPass != render_pass:
+            made_draft = variations.half_is_draft(project, take, kind, by_size) if by_size else None
+            if (take.renderPass == "draft" if made_draft is None else made_draft) != (render_pass == "draft"):
                 continue
             settings = take.settings or {}
             took = settings.get(f"{kind}Seconds")
             if not isinstance(took, (int, float)) or took <= 0 or settings.get(f"{kind}Model") != model_name:
                 continue
-            if kind == "clip":
-                if take.measuredSeconds:
-                    rates.append(float(took) / float(take.measuredSeconds))
-            else:
-                rates.append(float(took))
-    return rates
+            if kind == "clip" and not take.measuredSeconds:
+                continue
+            rate = float(took) / float(take.measuredSeconds) if kind == "clip" else float(took)  # type: ignore[arg-type]
+            (timed if settings.get(f"{kind}Clock") == "slot" else older).append(rate)
+    return clock_rule(timed, older)
+
+
+def clock_rule(timed: list[float], older: list[float]) -> list[float]:
+    """The times to price from: those taken once the heavy slot was held, when there are any; else only the shortest
+    older one, since an older time may include a wait in the queue, which only ever adds time."""
+    return timed or ([min(older)] if older else [])
 
 
 def _average_size(folder: Path, project: Project, kind: str) -> float | None:
@@ -112,13 +132,17 @@ def estimate(
     hardware: Any = None,
     render_pass: str = "final",
     sizes: dict[str, tuple[int, int]] | None = None,
+    count: int = 1,
+    take_id: str | None = None,
+    by_size: dict[str, tuple[int, int]] | None = None,
 ) -> dict[str, Any]:
     """The estimate for one batch. ``missing`` holds plain sentences about models that are not installed.
 
-    ``render_pass`` picks which measured takes count; ``sizes`` ({"still"|"clip": (w, h)}) prices a draft size."""
+    ``render_pass`` picks which measured takes count; ``sizes`` ({"still"|"clip": (w, h)}) prices a draft size;
+    ``by_size`` (the draft sizes) counts a measured take by the size its half was made at, not its pass (variations)."""
     from backend_service.helpers.fit import variant_fit
 
-    steps = plan_steps(project, what, shot_ids)
+    steps = plan_steps(project, what, shot_ids, count, take_id)
     stills = [shot for shot, kind in steps if kind == "still"]
     clips = [shot for shot, kind in steps if kind == "clip"]
 
@@ -131,7 +155,7 @@ def estimate(
         if variant is None:
             seconds, measured_all, parts[kind] = None, False, None
             continue
-        rates = _measured(project, kind, variant.get("name"), render_pass)
+        rates = _measured(project, kind, variant.get("name"), render_pass, by_size)
         if rates:
             rate = statistics.median(rates)
             part = rate * len(shots) if kind == "still" else sum(rate * shot.seconds for shot in shots)

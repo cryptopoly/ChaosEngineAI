@@ -246,6 +246,8 @@ def notes(project: Any) -> list[dict[str, Any]]:
     tries: dict[str, int] = {}
     failed: set[str] = set()
     for batch in project.batches:
+        if batch.what.startswith("more-"):
+            continue  # variations are extra takes to pick from, not tries at the shot's take in use
         for result in batch.results:
             if result.state in ("done", "failed"):
                 tries[result.shotId] = tries.get(result.shotId, 0) + (1 if result.kind == "clip" else 0)

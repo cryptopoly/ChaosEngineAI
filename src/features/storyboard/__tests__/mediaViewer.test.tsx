@@ -16,6 +16,23 @@ const items: ViewerItem[] = [
 ];
 const view = (list: ViewerItem[], start = 0) => renderToStaticMarkup(<MediaViewer projectId="p" items={list} start={start} onClose={noop} />);
 
+// A viewer that steps through several shots (the Board, the Overview's sheet) acts on the shot of the item on screen.
+describe("a viewer of several shots' takes", () => {
+  const several: ViewerItem[] = [
+    { rel: "media/s1/t1/still.png", kind: "still", label: "Shot 1", shotId: "s1", takeId: "t1", hasStill: true },
+    { rel: "media/refs/c1.png", kind: "still", label: "Mara" },
+  ];
+  const actionsOf = (item: ViewerItem) => (item.shotId ? { activeTake: "t1", onMorePictures: noop } : undefined);
+
+  it("gives the item on screen its own shot's footer, and none to a picture that is not a take", () => {
+    const first = renderToStaticMarkup(<MediaViewer projectId="p" items={several} start={0} onClose={noop} takeActions={actionsOf} />);
+    expect(first).toContain(">In the film</span>");
+    expect(first).toContain(">More pictures</button>");
+    const cast = renderToStaticMarkup(<MediaViewer projectId="p" items={several} start={1} onClose={noop} takeActions={actionsOf} />);
+    expect(cast).not.toContain("media-viewer__footer");
+  });
+});
+
 // B1465: a picture or clip in a project could not be looked at large.
 describe("the project media viewer", () => {
   it("is a modal dialog named after what it shows, with its place among several", () => {

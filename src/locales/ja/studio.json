@@ -1832,6 +1832,8 @@
     "addShot": "ショットを追加",
     "batch": {
       "cancel": "バッチをキャンセル",
+      "cancelWaiting": "{n, plural, other {待機中の実行 # 件をキャンセル}}",
+      "cancelWaitingTitle": "作成中の実行はそのまま続きます。その後ろで待っている実行は取りやめます。",
       "count": "{done} / {total} 完了",
       "kind": {
         "clips": "クリップ",
@@ -1843,7 +1845,12 @@
       "title": "ショットを作成中",
       "titleDraft": "ドラフトを作成中",
       "titleFinal": "最終パス",
-      "failedSoFar": "{n, plural, other {# ショットが生成できませんでした。各カードに理由と対処法が表示されています。}}"
+      "failedSoFar": "{n, plural, other {# ショットが生成できませんでした。各カードに理由と対処法が表示されています。}}",
+      "titleVariations": "バリエーションを作成中",
+      "pictureOf": "画像 {n} / {total}",
+      "clipOf": "クリップ {n} / {total}",
+      "waiting": "{n, plural, other {あと # 件の実行が待機中}}",
+      "failedVariations": "{n, plural, other {# 件のバリエーションが生成できませんでした。理由は各ショットのバリエーションパネルに表示されています。}}"
     },
     "conflictNotice": "他の場所で変更されました。最新の内容を表示しています",
     "defaults": {
@@ -2014,7 +2021,8 @@
       "active": "現在のテイク",
       "label": "テイク",
       "pick": "このテイクを使う",
-      "take": "テイク {n}"
+      "take": "テイク {n}",
+      "count": "{n, plural, other {# テイク}}"
     },
     "undo": "元に戻す",
     "emptyNoCast": "まだショットがありません。ショットを追加して説明を入力するか、映像を取り込んでください。ショットにキャラクターは不要です。通りや群衆だけでも成立します。",
@@ -2092,6 +2100,7 @@
       "right": "右",
       "pickSide": "{side} のテイク",
       "option": "テイク {n} · {pass}{active, select, yes { · 使用中} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · 使用中} other {}}",
       "inUse": "使用中",
       "clipOf": "{take} のクリップ",
       "stillOf": "{take} の静止画",
@@ -2243,7 +2252,8 @@
       "shots": {
         "empty": "ショットはまだありません。概要を書いてショットを提案してもらうか、ドラフトタブで 1 つずつ追加してください。",
         "title": "ショット",
-        "toBoard": "ドラフトで作る"
+        "toBoard": "ドラフトで作る",
+        "variationsAll": "すべてのショットのバリエーション…"
       },
       "tab": "計画",
       "suggest": {
@@ -2380,7 +2390,11 @@
       "toolbar": "ボードツール",
       "unnamed": "名称未設定",
       "zoomIn": "拡大",
-      "zoomOut": "縮小"
+      "zoomOut": "縮小",
+      "variations": "バリエーション",
+      "variationsHint": "「バリエーション」でこのショットのテイクを表示します。",
+      "morePictures": "画像をさらに作る…",
+      "moreClips": "クリップをさらに作る…"
     },
     "pause": {
       "pause": "一時停止",
@@ -3630,7 +3644,8 @@
     "openPicture": "画像 {n} を拡大して開く",
     "previous": "前へ",
     "next": "次へ",
-    "place": "{n} / {count}"
+    "place": "{n} / {count}",
+    "footer": "このテイク"
   },
   "startFilm": {
     "title": "どんな映画を作りますか?",
@@ -3860,6 +3875,95 @@
       "title": "映画の形式を変更しますか?",
       "body": "{n, plural, other {# 件のショットが作成済みです。古い扱いになり、作り直すまで画像とクリップはそのまま残ります。}}",
       "confirm": "変更する"
+    }
+  },
+  "variations": {
+    "title": "{shot} · バリエーション",
+    "summary": "{n, plural, other {# テイク}}。「これを使う」で 1 つを映画に使います。",
+    "none": "まだテイクがありません。",
+    "button": "バリエーション · {n}",
+    "buttonPlain": "バリエーション",
+    "buttonTitle": "このショットのすべての画像とクリップです。映画で使うものを選べます。",
+    "morePictures": "画像をさらに作る",
+    "moreClips": "クリップをさらに作る",
+    "moreClipsFrom": "この画像からクリップをさらに作る",
+    "moreClipsFromNamed": "{name} からクリップをさらに作る",
+    "from": "{name} から",
+    "picture": "画像 {n}",
+    "noPicture": "画像なし",
+    "clip": "クリップ {n}",
+    "clipOf": "{picture}、クリップ {n}",
+    "pictureCopy": "{picture}、コピー {n}",
+    "shortClipOf": "{picture}·{clip}",
+    "noClipYet": "クリップはまだありません",
+    "coming": "作成待ち",
+    "howMany": "いくつ作りますか？",
+    "size": "サイズ",
+    "sizeDraft": "ドラフト",
+    "sizeFull": "フルサイズ",
+    "draftNote": "ドラフトは下書きです。最終パスでフルサイズに作り直します。",
+    "eachSize": "各バリエーションは、元にするテイクと同じサイズで作られます。",
+    "timeLoading": "時間を計算中…",
+    "timeFor": "{n} 件で約 {time}。",
+    "timeEach": "バリエーションを1つ増やすごとに、同じだけ時間がかかります。",
+    "timeUnknown": "1 つ作るまで時間はわかりません。",
+    "memory": "実行中は約 {size} が必要です。",
+    "memoryShort": "今の空きメモリには収まらないかもしれません。",
+    "start": "開始",
+    "cancel": "キャンセル",
+    "notStarted": "開始できませんでした。少ししてからもう一度お試しください。",
+    "started": "開始しました。新しいバリエーションはできしだいここに表示されます。",
+    "locked": "ショット {n} はロックされています。バリエーションを作るにはロックを解除してください。",
+    "limit": "ショット {n} には {takes} 個のテイクがあります。1 ショットに入るのは {max} 個までです。先にいくつか破棄してください。",
+    "noSource": "このショットにはクリップの元になる画像がありません。先に画像を作ってください。",
+    "use": "これを使う",
+    "used": "{name} が映画で使われるようになりました。",
+    "stillOnly": "この画像にはまだクリップがありません。クリップができるまで、このショットは映画から外れます。",
+    "makeItsClip": "クリップを作る",
+    "discard": "破棄",
+    "discardOne": "{name} を破棄",
+    "discarded": "{name} を破棄しました。",
+    "discardedMany": "{n, plural, other {# 個のテイクを破棄しました。}}",
+    "discardOthers": "ほかを破棄",
+    "discardOthersTitle": "映画で使っているテイク以外をすべて取り除きます。元に戻すと復元できます。",
+    "undone": "元に戻しました。",
+    "compare": "チェックした 2 つを比較",
+    "compareTitle": "テイクを 2 つチェックして、並べて比較します。",
+    "compareShort": "比較",
+    "compareTwo": "比較できるのは 2 つまでです。先に 1 つのチェックを外してください。",
+    "tick": "{name} を比較",
+    "mark": {
+      "inFilm": "映画で使用中",
+      "new": "新規"
+    },
+    "tile": {
+      "open": "{name}：拡大して開く"
+    },
+    "placeholder": {
+      "waiting": "待機中",
+      "making": "作成中…",
+      "makingStep": "作成中… ステップ {step} / {total}",
+      "failed": "生成できませんでした"
+    },
+    "tryAgain": "再試行",
+    "live": {
+      "makingNamed": "{name} を作成中",
+      "waiting": "{n, plural, other {# 件のバリエーションが順番待ち}}"
+    },
+    "menu": {
+      "morePictures": "画像をさらに作る…",
+      "moreClips": "クリップをさらに作る…",
+      "moreClipsFrom": "この画像からクリップをさらに作る…"
+    },
+    "many": {
+      "title": "すべてのショットのバリエーション",
+      "titleSome": "{n, plural, other {# ショット}}のバリエーション",
+      "covers": "{total, plural, other {# ショット}}中 {n}。ロックされたショットと、これが使えないショットは除外されます。",
+      "what": "作るもの",
+      "pictures": "画像",
+      "clips": "クリップ（各ショットが使っている画像から）",
+      "nonePictures": "ここには画像をさらに作れるショットがありません。ロックされたショット、アップロードしたもの、画像から始まらないショットは除外されます。",
+      "noneClips": "ここにはまだクリップをさらに作れるショットがありません。ショットには先に画像が必要です。ロックされたショットとアップロードしたものは除外されます。"
     }
   }
 }

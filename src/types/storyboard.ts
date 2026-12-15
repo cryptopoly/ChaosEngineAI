@@ -225,6 +225,12 @@ export interface StoryboardBatchResult {
   error: string | null;
   /** Why a failed step failed (`backend_service/storyboard/failure.py`); absent or null before codes were stored. */
   code?: StoryboardFailureCode | null;
+  /** 1-based number of the variation this step makes (`more-stills` / `more-clips` batches); absent otherwise. */
+  variation?: number | null;
+  /** Variations: the take whose picture this clip starts from, fixed when the run started; null otherwise. */
+  fromTake?: string | null;
+  /** Variations: made at the draft size (true) or the full size (false); null otherwise. */
+  draft?: boolean | null;
 }
 
 /** A failed step's stable code. A newer backend may send a code this list lacks: treat it as "unknown". */
@@ -564,7 +570,10 @@ export type StoryboardListRow =
   | { id: string; error: string; name?: undefined; revision?: undefined; shots?: undefined; createdAt?: undefined };
 
 /** `final`: the kept shots again with the quality model, then their clips. */
-export type StoryboardBatchWhat = "still" | "clip" | "both" | "final" | "redo-clip" | "redo-still";
+export type StoryboardBatchWhat = "still" | "clip" | "both" | "final" | "redo-clip" | "redo-still" | "more-stills" | "more-clips";
+
+/** How many variations one request makes per shot (`more-stills` / `more-clips`). */
+export type VariationCount = 1 | 2 | 4;
 
 export interface StoryboardBatchStatus {
   batch: StoryboardBatchRecord;
@@ -654,6 +663,8 @@ export interface StoryboardOpArgs {
   reorder: { order: string[] };
   lock: { shotId: string; locked?: boolean };
   pick_take: { shotId: string; takeId: string };
+  /** Take these takes out of the shot (never the take in use); one Undo brings them back. */
+  remove_takes: { shotId: string; takeIds: string[] };
   mark_redo: { shotId: string; redo?: boolean };
   set_kept: { shotId: string; kept?: boolean };
   import_take: { shotId: string; clip?: string; still?: string };

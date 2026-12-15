@@ -42,18 +42,21 @@ export function recentActivity(project: Pick<StoryboardProject, "batches">, limi
     }));
 }
 
-/** The film's shots as viewer items, in order: each shot's clip when it has one (it plays there), else its still. */
+/**
+ * The film's shots as viewer items, in order: each shot's clip when it has one (it plays there), else its still. Each
+ * names its shot and take in use, so the viewer's footer acts on that shot.
+ */
 export function sheetItems(
   project: StoryboardProject,
   name: (n: number, title: string) => string,
-): Array<{ shotId: string; rel: string; version: string | null; kind: "still" | "clip"; label: string }> {
+): Array<{ shotId: string; takeId: string; hasStill: boolean; rel: string; version: string | null; kind: "still" | "clip"; label: string }> {
   const items = [];
   for (const [index, shot] of project.shots.entries()) {
     const take = shot.takes.find((one) => one.id === shot.activeTake) ?? null;
     const rel = take?.clip || take?.still;
     if (!take || !rel) continue;
     const clip = Boolean(take.clip);
-    items.push({ shotId: shot.id, rel, version: (clip ? take.hashes.clip : take.hashes.still) ?? null, kind: clip ? ("clip" as const) : ("still" as const), label: name(index + 1, shot.title) });
+    items.push({ shotId: shot.id, takeId: take.id, hasStill: Boolean(take.still), rel, version: (clip ? take.hashes.clip : take.hashes.still) ?? null, kind: clip ? ("clip" as const) : ("still" as const), label: name(index + 1, shot.title) });
   }
   return items;
 }

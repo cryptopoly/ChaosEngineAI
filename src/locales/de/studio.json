@@ -1832,6 +1832,8 @@
     "addShot": "Shot hinzufügen",
     "batch": {
       "cancel": "Stapel abbrechen",
+      "cancelWaiting": "{n, plural, one {Wartenden Lauf abbrechen} other {Die # wartenden Läufe abbrechen}}",
+      "cancelWaitingTitle": "Der laufende Lauf geht weiter. Die Läufe, die dahinter warten, entfallen.",
       "count": "{done} von {total} fertig",
       "kind": {
         "clips": "Clips",
@@ -1843,7 +1845,12 @@
       "title": "Shots werden erstellt",
       "titleDraft": "Entwürfe werden erstellt",
       "titleFinal": "Finaler Durchlauf",
-      "failedSoFar": "{n, plural, one {# Shot wurde nicht erstellt. Auf seiner Karte steht, warum und was zu tun ist.} other {# Shots wurden nicht erstellt. Auf ihren Karten steht, warum und was zu tun ist.}}"
+      "failedSoFar": "{n, plural, one {# Shot wurde nicht erstellt. Auf seiner Karte steht, warum und was zu tun ist.} other {# Shots wurden nicht erstellt. Auf ihren Karten steht, warum und was zu tun ist.}}",
+      "titleVariations": "Variationen werden erstellt",
+      "pictureOf": "Bild {n} von {total}",
+      "clipOf": "Clip {n} von {total}",
+      "waiting": "{n, plural, one {# weiterer Lauf wartet} other {# weitere Läufe warten}}",
+      "failedVariations": "{n, plural, one {# Variation wurde nicht erstellt. Das Variationen-Fenster des Shots sagt, warum.} other {# Variationen wurden nicht erstellt. Das Variationen-Fenster jedes Shots sagt, warum.}}"
     },
     "conflictNotice": "Anderswo geändert; die neueste Version wird angezeigt",
     "defaults": {
@@ -2014,7 +2021,8 @@
       "active": "Aktiver Take",
       "label": "Takes",
       "pick": "Diesen Take verwenden",
-      "take": "Take {n}"
+      "take": "Take {n}",
+      "count": "{n, plural, one {# Take} other {# Takes}}"
     },
     "undo": "Rückgängig",
     "emptyNoCast": "Noch keine Shots. Füge einen Shot hinzu und beschreibe ihn oder importiere Material. Ein Shot braucht keine Figur: Eine Straße oder eine Menschenmenge funktioniert allein.",
@@ -2092,6 +2100,7 @@
       "right": "Rechts",
       "pickSide": "Take: {side}",
       "option": "Take {n} · {pass}{active, select, yes { · in Gebrauch} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · in Gebrauch} other {}}",
       "inUse": "In Gebrauch",
       "clipOf": "Clip von {take}",
       "stillOf": "Standbild von {take}",
@@ -2243,7 +2252,8 @@
       "shots": {
         "empty": "Noch keine Shots. Schreibe ein Briefing und lass Shots vorschlagen oder füge sie einzeln im Tab Entwürfe hinzu.",
         "title": "Shots",
-        "toBoard": "Im Tab Entwürfe erstellen"
+        "toBoard": "Im Tab Entwürfe erstellen",
+        "variationsAll": "Variationen für jeden Shot…"
       },
       "tab": "Plan",
       "suggest": {
@@ -2380,7 +2390,11 @@
       "toolbar": "Board-Werkzeuge",
       "unnamed": "Ohne Namen",
       "zoomIn": "Vergrößern",
-      "zoomOut": "Verkleinern"
+      "zoomOut": "Verkleinern",
+      "variations": "Variationen",
+      "variationsHint": "Variationen zeigt die Takes dieses Shots.",
+      "morePictures": "Mehr Bilder…",
+      "moreClips": "Mehr Clips…"
     },
     "pause": {
       "pause": "Pausieren",
@@ -3630,7 +3644,8 @@
     "openPicture": "Bild {n} groß öffnen",
     "previous": "Zurück",
     "next": "Weiter",
-    "place": "{n} von {count}"
+    "place": "{n} von {count}",
+    "footer": "Dieser Take"
   },
   "startFilm": {
     "title": "Welchen Film möchtest du machen?",
@@ -3860,6 +3875,95 @@
       "title": "Das Format des Films ändern?",
       "body": "{n, plural, one {# Shot ist schon erstellt. Er wird als veraltet markiert und behält sein Bild und seinen Clip, bis du ihn neu erstellst.} other {# Shots sind schon erstellt. Sie werden als veraltet markiert und behalten ihre Bilder und Clips, bis du sie neu erstellst.}}",
       "confirm": "Ändern"
+    }
+  },
+  "variations": {
+    "title": "{shot} · Variationen",
+    "summary": "{n, plural, one {# Take} other {# Takes}}. Mit „Diesen verwenden“ kommt einer in den Film.",
+    "none": "Noch keine Takes.",
+    "button": "Variationen · {n}",
+    "buttonPlain": "Variationen",
+    "buttonTitle": "Alle Bilder und Clips dieses Shots, um den zu wählen, den der Film nutzt.",
+    "morePictures": "Mehr Bilder",
+    "moreClips": "Mehr Clips",
+    "moreClipsFrom": "Mehr Clips aus diesem Bild",
+    "moreClipsFromNamed": "Mehr Clips aus {name}",
+    "from": "Aus {name}",
+    "picture": "Bild {n}",
+    "noPicture": "Kein Bild",
+    "clip": "Clip {n}",
+    "clipOf": "{picture}, Clip {n}",
+    "pictureCopy": "{picture}, Kopie {n}",
+    "shortClipOf": "{picture}·{clip}",
+    "noClipYet": "Noch kein Clip",
+    "coming": "Unterwegs",
+    "howMany": "Wie viele?",
+    "size": "Größe",
+    "sizeDraft": "Entwurf",
+    "sizeFull": "Volle Größe",
+    "draftNote": "Ein Entwurf ist eine Skizze. Der finale Durchlauf erstellt ihn noch einmal in voller Größe.",
+    "eachSize": "Jede Variation wird in der Größe des Takes erstellt, den sie variiert.",
+    "timeLoading": "Zeit wird berechnet…",
+    "timeFor": "Etwa {time} für {n}.",
+    "timeEach": "Jede Variation braucht noch einmal dieselbe Zeit.",
+    "timeUnknown": "Die Zeit ist erst bekannt, wenn eine erstellt wurde.",
+    "memory": "Braucht während der Arbeit etwa {size}.",
+    "memoryShort": "Das passt jetzt vielleicht nicht in den freien Speicher.",
+    "start": "Starten",
+    "cancel": "Abbrechen",
+    "notStarted": "Es ist nicht gestartet. Versuch es gleich noch einmal.",
+    "started": "Gestartet. Die neuen Variationen erscheinen hier, sobald sie fertig sind.",
+    "locked": "Shot {n} ist gesperrt. Entsperre ihn, um Variationen zu erstellen.",
+    "limit": "Shot {n} hat {takes} Takes. Ein Shot fasst {max}. Verwirf zuerst einige.",
+    "noSource": "Dieser Shot hat kein Bild, aus dem Clips entstehen können. Erstelle zuerst ein Bild.",
+    "use": "Diesen verwenden",
+    "used": "{name} ist jetzt im Film.",
+    "stillOnly": "Dieses Bild hat noch keinen Clip. Der Film lässt diesen Shot weg, bis einer erstellt ist.",
+    "makeItsClip": "Clip dazu erstellen",
+    "discard": "Verwerfen",
+    "discardOne": "{name} verwerfen",
+    "discarded": "{name} verworfen.",
+    "discardedMany": "{n, plural, one {# Take verworfen.} other {# Takes verworfen.}}",
+    "discardOthers": "Die anderen verwerfen",
+    "discardOthersTitle": "Entfernt alle Takes außer dem im Film. „Rückgängig“ holt sie zurück.",
+    "undone": "Rückgängig gemacht.",
+    "compare": "Die zwei markierten vergleichen",
+    "compareTitle": "Markiere zwei Takes und vergleiche sie nebeneinander.",
+    "compareShort": "Vergleichen",
+    "compareTwo": "Zwei auf einmal. Entferne zuerst eine Markierung.",
+    "tick": "{name} vergleichen",
+    "mark": {
+      "inFilm": "Im Film",
+      "new": "Neu"
+    },
+    "tile": {
+      "open": "{name}: groß öffnen"
+    },
+    "placeholder": {
+      "waiting": "Wartet",
+      "making": "Wird erstellt…",
+      "makingStep": "Wird erstellt… Schritt {step} von {total}",
+      "failed": "Nicht erstellt"
+    },
+    "tryAgain": "Erneut versuchen",
+    "live": {
+      "makingNamed": "{name} wird erstellt",
+      "waiting": "{n, plural, one {# Variation wartet} other {# Variationen warten}}"
+    },
+    "menu": {
+      "morePictures": "Mehr Bilder…",
+      "moreClips": "Mehr Clips…",
+      "moreClipsFrom": "Mehr Clips aus diesem Bild…"
+    },
+    "many": {
+      "title": "Variationen für jeden Shot",
+      "titleSome": "Variationen für {n, plural, one {# Shot} other {# Shots}}",
+      "covers": "{n} von {total, plural, one {# Shot} other {# Shots}}. Gesperrte Shots und Shots, für die das nicht geht, werden ausgelassen.",
+      "what": "Mehr erstellen",
+      "pictures": "Bilder",
+      "clips": "Clips aus dem Bild, das jeder Shot nutzt",
+      "nonePictures": "Kein Shot hier kann mehr Bilder erstellen. Gesperrte Shots, Uploads und Shots, die nicht mit einem Bild beginnen, werden ausgelassen.",
+      "noneClips": "Kein Shot hier kann schon mehr Clips erstellen. Ein Shot braucht zuerst ein Bild; gesperrte Shots und Uploads werden ausgelassen."
     }
   }
 }

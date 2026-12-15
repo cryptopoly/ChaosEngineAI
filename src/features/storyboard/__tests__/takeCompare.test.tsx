@@ -70,6 +70,17 @@ describe("TakeCompare", () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>In use<\/button>/);
   });
 
+  it("names the takes as the place it was opened from does, in the pickers and the facts", () => {
+    const names: Record<string, string> = { t1: "Picture 1, clip 1", t2: "Picture 1, clip 2" };
+    const named = renderToStaticMarkup(
+      <TakeCompare projectId="p" shot={shot({ takes, activeTake: "t1" })} number={1} onPick={noop} onClose={noop} nameOf={(id) => names[id]} />,
+    );
+    expect(named).toContain("Picture 1, clip 2 · Draft");
+    expect(named).toContain("Picture 1, clip 1 · Final · in use");
+    expect(named).toContain('<th scope="col">Picture 1, clip 2</th>');
+    expect(named).not.toContain("Take 2");
+  });
+
   it("names how the takes relate and marks the setting that differs", () => {
     expect(html).toContain("Same still, a different clip.");
     expect(html).toMatch(/take-compare__differs"><th scope="row">Clip seed/);

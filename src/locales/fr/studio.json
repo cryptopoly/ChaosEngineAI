@@ -1832,6 +1832,8 @@
     "addShot": "Ajouter un plan",
     "batch": {
       "cancel": "Annuler le lot",
+      "cancelWaiting": "{n, plural, one {Annuler l'exécution en attente} other {Annuler les # exécutions en attente}}",
+      "cancelWaitingTitle": "L'exécution en cours continue. Les exécutions qui attendent derrière elle sont abandonnées.",
       "count": "{done} sur {total} terminés",
       "kind": {
         "clips": "clips",
@@ -1843,7 +1845,12 @@
       "title": "Création des plans",
       "titleDraft": "Création des brouillons",
       "titleFinal": "Passe finale",
-      "failedSoFar": "{n, plural, one {# plan n'a pas été généré. Sa carte indique pourquoi et que faire.} other {# plans n'ont pas été générés. Leurs cartes indiquent pourquoi et que faire.}}"
+      "failedSoFar": "{n, plural, one {# plan n'a pas été généré. Sa carte indique pourquoi et que faire.} other {# plans n'ont pas été générés. Leurs cartes indiquent pourquoi et que faire.}}",
+      "titleVariations": "Création des variations",
+      "pictureOf": "Image {n} sur {total}",
+      "clipOf": "Clip {n} sur {total}",
+      "waiting": "{n, plural, one {# autre exécution en attente} other {# autres exécutions en attente}}",
+      "failedVariations": "{n, plural, one {# variation n’a pas été générée. Le panneau Variations du plan indique pourquoi.} other {# variations n’ont pas été générées. Le panneau Variations de chaque plan indique pourquoi.}}"
     },
     "conflictNotice": "Modifié ailleurs ; affichage de la dernière version",
     "defaults": {
@@ -2014,7 +2021,8 @@
       "active": "Prise active",
       "label": "Prises",
       "pick": "Utiliser cette prise",
-      "take": "Prise {n}"
+      "take": "Prise {n}",
+      "count": "{n, plural, one {# prise} other {# prises}}"
     },
     "undo": "Annuler",
     "emptyNoCast": "Aucun plan pour l'instant. Ajoutez un plan et décrivez-le, ou importez des images. Un plan n'a pas besoin de personnage : une rue ou une foule suffit seule.",
@@ -2092,6 +2100,7 @@
       "right": "Droite",
       "pickSide": "Prise : {side}",
       "option": "Prise {n} · {pass}{active, select, yes { · en usage} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · en usage} other {}}",
       "inUse": "En usage",
       "clipOf": "Clip de {take}",
       "stillOf": "Image fixe de {take}",
@@ -2243,7 +2252,8 @@
       "shots": {
         "empty": "Pas encore de plans. Rédigez un brief et proposez des plans, ou ajoutez-les un par un dans l’onglet Brouillons.",
         "title": "Plans",
-        "toBoard": "Les créer dans Brouillons"
+        "toBoard": "Les créer dans Brouillons",
+        "variationsAll": "Variations pour chaque plan…"
       },
       "tab": "Plan",
       "suggest": {
@@ -2380,7 +2390,11 @@
       "toolbar": "Outils du tableau",
       "unnamed": "Sans nom",
       "zoomIn": "Zoom avant",
-      "zoomOut": "Zoom arrière"
+      "zoomOut": "Zoom arrière",
+      "variations": "Variations",
+      "variationsHint": "Variations affiche les prises de ce plan.",
+      "morePictures": "Plus d’images…",
+      "moreClips": "Plus de clips…"
     },
     "pause": {
       "pause": "Pause",
@@ -3630,7 +3644,8 @@
     "openPicture": "Ouvrir l’image {n} en grand",
     "previous": "Précédent",
     "next": "Suivant",
-    "place": "{n} sur {count}"
+    "place": "{n} sur {count}",
+    "footer": "Cette prise"
   },
   "startFilm": {
     "title": "Quel film voulez-vous faire ?",
@@ -3860,6 +3875,95 @@
       "title": "Changer le format du film ?",
       "body": "{n, plural, one {# plan est déjà créé. Il est marqué périmé et garde son image et son clip jusqu’à ce que vous le recréiez.} other {# plans sont déjà créés. Ils sont marqués périmés et gardent leurs images et leurs clips jusqu’à ce que vous les recréiez.}}",
       "confirm": "Changer"
+    }
+  },
+  "variations": {
+    "title": "{shot} · Variations",
+    "summary": "{n, plural, one {# prise} other {# prises}}. « Utiliser celle-ci » en met une dans le film.",
+    "none": "Aucune prise pour l’instant.",
+    "button": "Variations · {n}",
+    "buttonPlain": "Variations",
+    "buttonTitle": "Toutes les images et tous les clips de ce plan, pour choisir celui que le film utilise.",
+    "morePictures": "Plus d’images",
+    "moreClips": "Plus de clips",
+    "moreClipsFrom": "Plus de clips à partir de cette image",
+    "moreClipsFromNamed": "Plus de clips à partir de {name}",
+    "from": "À partir de {name}",
+    "picture": "Image {n}",
+    "noPicture": "Aucune image",
+    "clip": "Clip {n}",
+    "clipOf": "{picture}, clip {n}",
+    "pictureCopy": "{picture}, copie {n}",
+    "shortClipOf": "{picture}·{clip}",
+    "noClipYet": "Pas encore de clip",
+    "coming": "À venir",
+    "howMany": "Combien ?",
+    "size": "Taille",
+    "sizeDraft": "Brouillon",
+    "sizeFull": "Taille réelle",
+    "draftNote": "Un brouillon est une esquisse. La passe finale le refait à la taille réelle.",
+    "eachSize": "Chaque variation est créée à la taille de la prise qu’elle fait varier.",
+    "timeLoading": "Calcul du temps…",
+    "timeFor": "Environ {time} pour {n}.",
+    "timeEach": "Chaque variation ajoute le même temps.",
+    "timeUnknown": "Le temps n’est connu qu’une fois la première créée.",
+    "memory": "Demande environ {size} pendant le calcul.",
+    "memoryShort": "Cela risque de ne pas tenir dans la mémoire libre actuellement.",
+    "start": "Démarrer",
+    "cancel": "Annuler",
+    "notStarted": "Le lancement a échoué. Réessayez dans un instant.",
+    "started": "C’est parti. Les nouvelles variations apparaissent ici au fur et à mesure.",
+    "locked": "Le plan {n} est verrouillé. Déverrouillez-le pour créer des variations.",
+    "limit": "Le plan {n} a {takes} prises. Un plan en contient {max} au plus. Écartez-en d’abord quelques-unes.",
+    "noSource": "Ce plan n’a aucune image d’où partir pour les clips. Créez d’abord une image.",
+    "use": "Utiliser celle-ci",
+    "used": "{name} est maintenant dans le film.",
+    "stillOnly": "Cette image n’a pas encore de clip. Le film laisse ce plan de côté jusqu’à ce qu’un clip soit créé.",
+    "makeItsClip": "Créer son clip",
+    "discard": "Écarter",
+    "discardOne": "Écarter {name}",
+    "discarded": "Écarté : {name}.",
+    "discardedMany": "{n, plural, one {# prise écartée.} other {# prises écartées.}}",
+    "discardOthers": "Écarter les autres",
+    "discardOthersTitle": "Retire toutes les prises sauf celle du film. Annuler les ramène.",
+    "undone": "Annulé.",
+    "compare": "Comparer les deux cochées",
+    "compareTitle": "Cochez deux prises, puis comparez-les côte à côte.",
+    "compareShort": "Comparer",
+    "compareTwo": "Deux à la fois. Décochez-en une d’abord.",
+    "tick": "Comparer {name}",
+    "mark": {
+      "inFilm": "Dans le film",
+      "new": "Nouvelle"
+    },
+    "tile": {
+      "open": "{name} : ouvrir en grand"
+    },
+    "placeholder": {
+      "waiting": "En attente",
+      "making": "Création…",
+      "makingStep": "Création… étape {step} sur {total}",
+      "failed": "Non générée"
+    },
+    "tryAgain": "Réessayer",
+    "live": {
+      "makingNamed": "{name} en cours de création",
+      "waiting": "{n, plural, one {# variation attend son tour} other {# variations attendent leur tour}}"
+    },
+    "menu": {
+      "morePictures": "Plus d’images…",
+      "moreClips": "Plus de clips…",
+      "moreClipsFrom": "Plus de clips à partir de cette image…"
+    },
+    "many": {
+      "title": "Variations pour chaque plan",
+      "titleSome": "Variations pour {n, plural, one {# plan} other {# plans}}",
+      "covers": "{n} sur {total, plural, one {# plan} other {# plans}}. Les plans verrouillés et ceux où cela ne s’applique pas sont laissés de côté.",
+      "what": "En créer plus",
+      "pictures": "Images",
+      "clips": "Clips, à partir de l’image utilisée par chaque plan",
+      "nonePictures": "Aucun plan ici ne peut créer plus d’images. Les plans verrouillés, les fichiers importés et les plans qui ne partent pas d’une image sont laissés de côté.",
+      "noneClips": "Aucun plan ici ne peut encore créer plus de clips. Un plan a d’abord besoin d’une image ; les plans verrouillés et les fichiers importés sont laissés de côté."
     }
   }
 }

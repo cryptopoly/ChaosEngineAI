@@ -10,6 +10,7 @@ import {
   ZOOM_MAX,
   arrowDelta,
   boardCards,
+  boardViewerItems,
   clampPos,
   fitView,
   layout,
@@ -35,6 +36,20 @@ function project(shots: StoryboardShot[], board?: StoryboardProject["board"]): S
   } as unknown as StoryboardProject;
 }
 
+describe("the board's pictures shown large", () => {
+  it("are each shot's take in use, so the viewer's footer acts on it, and the cast's first pictures", () => {
+    const withTake = shot("b", { takes: [{ id: "t1", still: "media/b/t1/still.png", clip: null, hashes: { still: "h1" } }] as never, activeTake: "t1" });
+    const clipOnly = shot("c", { takes: [{ id: "t2", still: null, clip: "media/c/t2/clip.mp4", hashes: { clip: "h2" } }] as never, activeTake: "t2" });
+    const film = project([shot("a"), withTake, clipOnly]);
+    const items = boardViewerItems(boardCards(film), film, (card) => card.title);
+    expect(items).toEqual([
+      { rel: "media/b/t1/still.png", kind: "still", label: "B", shotId: "b", takeId: "t1", hasStill: true },
+      { rel: "media/c/t2/clip.mp4", kind: "clip", label: "C", shotId: "c", takeId: "t2", hasStill: false },
+      { rel: "media/refs/c1.png", kind: "still", label: "Mara" },
+    ]);
+  });
+});
+
 describe("board cards and layout", () => {
   it("makes one card per shot (film number, still) and per reference (first picture)", () => {
     const withTake = shot("b", { takes: [{ id: "t1", still: "media/b/t1/still.png", clip: null }] as never, activeTake: "t1" });
@@ -44,6 +59,14 @@ describe("board cards and layout", () => {
       ["b", "shot", 2, "media/b/t1/still.png"],
       ["c1", "character", null, "media/refs/c1.png"],
     ]);
+  });
+
+  it("counts each shot's takes (its variations) on the card; a reference has none", () => {
+    const takes = [{ id: "t1", still: "a1.png", clip: null }, { id: "t2", still: "a2.png", clip: "a2.mp4" }, { id: "t3", still: "a1.png", clip: "a3.mp4" }];
+    const cards = boardCards(project([shot("a", { takes: takes as never, activeTake: "t1" }), shot("b")]));
+    expect(cards.map((c) => [c.id, c.takes])).toEqual([["a", 3], ["b", 0], ["c1", 0]]);
+    // The picture stays the take in use, whatever the count.
+    expect(cards[0].image).toBe("a1.png");
   });
 
   it("keeps saved positions and lays out the rest: shots in a grid, references a row below", () => {

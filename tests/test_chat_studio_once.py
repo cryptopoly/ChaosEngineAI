@@ -266,6 +266,43 @@ class PlanEstimateTests(OneApprovalTests):
         self.assertLess(board["seconds"], plain["seconds"])
         self.assertEqual(plain["imageModel"], "Iris-3B Turbo")
 
+    def test_variations_are_priced_for_the_count_asked_and_the_size_they_are_made_at(self):
+        """The lead asks for "4 more pictures": the card priced one picture a shot at the full size."""
+        fast = {"name": "Fast Draft", "estimatedGenerationSeconds": 2}
+        with mock.patch("backend_service.routes.storyboard._draft_variant", lambda request, project, image: fast):
+            one = self.item(what="more-stills", count=1)["estimate"]
+            four = self.item(what="more-stills", count=4)["estimate"]
+            full = self.item(what="more-stills", count=4, draft=False)["estimate"]
+        self.assertEqual(four["seconds"], 4 * one["seconds"])
+        self.assertEqual([r["still"] for r in four["shots"]], [4 * one["shots"][0]["still"]] * 4)
+        # A shot with no take yet gets draft-size variations, with the draft model, as the batch makes them.
+        self.assertEqual(four["imageModel"], "Fast Draft")
+        self.assertEqual((full["imageModel"], full["seconds"]), ("Iris-3B Turbo", 4 * 4 * 15))
+        self.assertNotIn("estimate", self.item(what="more-stills", count=3))  # refused by the batch: no time to show
+
+    def test_a_paused_variation_batch_is_priced_for_the_steps_it_has_left(self):
+        """Resuming four pictures of two shots, one made: the card priced one picture a shot."""
+        from backend_service.routes.storyboard import get_store
+        from backend_service.storyboard.models import BatchRecord, BatchResult
+
+        a, b = (s.id for s in get_store().load(self.pid).shots[:2])
+
+        def paused(p, folder):
+            results = [BatchResult(shotId=a, kind="still", state="done", variation=1, draft=False)]
+            results += [BatchResult(shotId=a, kind="still", variation=n, draft=False) for n in (2, 3, 4)]
+            results += [BatchResult(shotId=b, kind="still", variation=n, draft=False) for n in (1, 2, 3, 4)]
+            p.batches.append(BatchRecord(id="b_paused01", what="more-stills", state="paused", pauseReason="user", results=results))
+
+        revision = get_store().mutate(self.pid, None, paused, "test", reversible=False).revision
+        item = studio_gate.plan_item(call("storyboard_batch", {"action": "resume", "project_id": self.pid,
+                                                               "batch_id": "b_paused01", "revision": revision}, "r1"),
+                                     SimpleNamespace(runtime=None))
+        one = self.item(what="more-stills", count=1, draft=False, shot_ids=[a])["estimate"]["seconds"]
+        board = item["estimate"]
+        self.assertEqual(item["shots"], 2)
+        self.assertEqual(board["seconds"], 7 * one)
+        self.assertEqual([row["still"] for row in board["shots"]], [3 * one, 4 * one])
+
     def test_a_missing_model_is_named_not_guessed(self):
         with mock.patch("backend_service.routes.storyboard._project_variant",
                         lambda request, kind, model: (None, "No video model is installed.") if kind == "video" else (IMAGE, None)):

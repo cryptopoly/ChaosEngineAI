@@ -66,9 +66,21 @@ describe("Overview after the stage rail (audit change 1)", () => {
     expect(html).not.toContain('aria-label="Open shot 3 large"');
     expect(html.match(/aria-label="Go to shot \d"/g)).toHaveLength(3);
     expect(sheetItems(made, (n) => `Shot ${n}`)).toEqual([
-      { shotId: "a", rel: "a.mp4", version: "h2", kind: "clip", label: "Shot 1" },
-      { shotId: "b", rel: "b.png", version: "h1", kind: "still", label: "Shot 2" },
+      { shotId: "a", takeId: "t1", hasStill: true, rel: "a.mp4", version: "h2", kind: "clip", label: "Shot 1" },
+      { shotId: "b", takeId: "t2", hasStill: true, rel: "b.png", version: "h1", kind: "still", label: "Shot 2" },
     ]);
+  });
+
+  it("shows the take count under a shot that has variations, and none under a shot with one take", () => {
+    const take = (id: string) => ({ id, still: `${id}.png`, clip: null, hashes: { still: id } });
+    const shots = [
+      { ...project.shots[0], takes: [take("t1"), take("t2"), take("t3")], activeTake: "t1" },
+      { ...project.shots[1], takes: [take("t4")], activeTake: "t4" },
+      project.shots[2],
+    ];
+    const html = render({ ...project, shots } as unknown as StoryboardProject);
+    expect(html.match(/contact-sheet__takes/g)).toHaveLength(1);
+    expect(html).toMatch(/<span class="muted-text contact-sheet__takes">3 takes<\/span>/);
   });
 
   it("D0230: Film setup has no size row; the size is one control, Film size", () => {

@@ -4,11 +4,15 @@ A 4K still is tens of MB as a PNG; a grid of 24 of them would hold hundreds of M
 is the picture scaled so its short side is at most ``size`` pixels (never scaled up, so a small picture keeps
 its real size and the "small picture" note stays true), saved as JPEG under the project's ``cache/thumbs/``
 and named from the source path, its size and its modification time, so a changed file gets a new one.
+
+Two requests can make the same new thumbnail at once (a grid and the viewer opened over it). Each writes its own
+temporary file and moves it into place; one that cannot move it because the other finished first keeps that one.
 """
 
 from __future__ import annotations
 
 import hashlib
+import uuid
 from pathlib import Path
 
 THUMB_SIZES = (128, 256, 512)
@@ -25,6 +29,7 @@ def thumbnail(folder: Path, real: Path, size: int) -> Path:
     if out.is_file():
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(f"{out.stem}.{uuid.uuid4().hex[:12]}.part")  # this writer's own
     try:
         with Image.open(real) as img:
             img = ImageOps.exif_transpose(img)
@@ -32,9 +37,14 @@ def thumbnail(folder: Path, real: Path, size: int) -> Path:
             if short > size:
                 scale = size / short
                 img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
-            tmp = out.with_suffix(".part")
             img.convert("RGB").save(tmp, "JPEG", quality=82)
+        try:
             tmp.replace(out)
+        except OSError:
+            if not out.is_file():  # not another writer's finished thumbnail (Windows refuses to replace a served file)
+                raise
     except OSError as exc:
         raise ValueError(f"Not a readable picture: {real.name}") from exc
+    finally:
+        tmp.unlink(missing_ok=True)
     return out

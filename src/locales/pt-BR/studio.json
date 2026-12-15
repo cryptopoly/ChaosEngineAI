@@ -1832,6 +1832,8 @@
     "addShot": "Adicionar plano",
     "batch": {
       "cancel": "Cancelar o lote",
+      "cancelWaiting": "{n, plural, one {Cancelar a execução em espera} other {Cancelar as # execuções em espera}}",
+      "cancelWaitingTitle": "A execução em andamento continua. As execuções que aguardam atrás dela são descartadas.",
       "count": "{done} de {total} concluídos",
       "kind": {
         "clips": "clipes",
@@ -1843,7 +1845,12 @@
       "title": "Criando planos",
       "titleDraft": "Gerando rascunhos",
       "titleFinal": "Passagem final",
-      "failedSoFar": "{n, plural, one {# plano não foi criado. O cartão dele explica o motivo e o que fazer.} other {# planos não foram criados. Os cartões deles explicam o motivo e o que fazer.}}"
+      "failedSoFar": "{n, plural, one {# plano não foi criado. O cartão dele explica o motivo e o que fazer.} other {# planos não foram criados. Os cartões deles explicam o motivo e o que fazer.}}",
+      "titleVariations": "Gerando variações",
+      "pictureOf": "Imagem {n} de {total}",
+      "clipOf": "Clipe {n} de {total}",
+      "waiting": "{n, plural, one {mais # execução aguardando} other {mais # execuções aguardando}}",
+      "failedVariations": "{n, plural, one {# variação não foi gerada. O painel Variações do plano explica o motivo.} other {# variações não foram geradas. O painel Variações de cada plano explica o motivo.}}"
     },
     "conflictNotice": "Alterado em outro lugar; mostrando a versão mais recente",
     "defaults": {
@@ -2014,7 +2021,8 @@
       "active": "Take ativo",
       "label": "Takes",
       "pick": "Usar este take",
-      "take": "Take {n}"
+      "take": "Take {n}",
+      "count": "{n, plural, one {# take} other {# takes}}"
     },
     "undo": "Desfazer",
     "emptyNoCast": "Nenhum plano ainda. Adicione um plano e descreva-o, ou importe imagens. Um plano não precisa de um personagem: uma rua ou uma multidão funciona sozinha.",
@@ -2092,6 +2100,7 @@
       "right": "Direita",
       "pickSide": "Versão {side}",
       "option": "Versão {n} · {pass}{active, select, yes { · em uso} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · em uso} other {}}",
       "inUse": "Em uso",
       "clipOf": "Clipe de {take}",
       "stillOf": "Imagem de {take}",
@@ -2243,7 +2252,8 @@
       "shots": {
         "empty": "Ainda sem planos. Escreva um briefing e proponha planos, ou adicione-os um a um na aba Rascunhos.",
         "title": "Planos",
-        "toBoard": "Criá-los em Rascunhos"
+        "toBoard": "Criá-los em Rascunhos",
+        "variationsAll": "Variações para cada plano…"
       },
       "tab": "Plano",
       "suggest": {
@@ -2380,7 +2390,11 @@
       "toolbar": "Ferramentas do quadro",
       "unnamed": "Sem nome",
       "zoomIn": "Aproximar",
-      "zoomOut": "Afastar"
+      "zoomOut": "Afastar",
+      "variations": "Variações",
+      "variationsHint": "Variações mostra os takes deste plano.",
+      "morePictures": "Mais imagens…",
+      "moreClips": "Mais clipes…"
     },
     "pause": {
       "pause": "Pausar",
@@ -3630,7 +3644,8 @@
     "openPicture": "Abrir a imagem {n} em tamanho grande",
     "previous": "Anterior",
     "next": "Próximo",
-    "place": "{n} de {count}"
+    "place": "{n} de {count}",
+    "footer": "Este take"
   },
   "startFilm": {
     "title": "Que filme você quer fazer?",
@@ -3860,6 +3875,95 @@
       "title": "Mudar o formato do filme?",
       "body": "{n, plural, one {# plano já foi feito. Ele é marcado como desatualizado e mantém a imagem e o clipe até você refazê-lo.} other {# planos já foram feitos. Eles são marcados como desatualizados e mantêm as imagens e os clipes até você refazê-los.}}",
       "confirm": "Mudar"
+    }
+  },
+  "variations": {
+    "title": "{shot} · Variações",
+    "summary": "{n, plural, one {# take} other {# takes}}. Usar este coloca um no filme.",
+    "none": "Ainda não há takes.",
+    "button": "Variações · {n}",
+    "buttonPlain": "Variações",
+    "buttonTitle": "Todas as imagens e clipes deste plano, para escolher o que o filme usa.",
+    "morePictures": "Mais imagens",
+    "moreClips": "Mais clipes",
+    "moreClipsFrom": "Mais clipes desta imagem",
+    "moreClipsFromNamed": "Mais clipes de {name}",
+    "from": "De {name}",
+    "picture": "Imagem {n}",
+    "noPicture": "Sem imagem",
+    "clip": "Clipe {n}",
+    "clipOf": "{picture}, clipe {n}",
+    "pictureCopy": "{picture}, cópia {n}",
+    "shortClipOf": "{picture}·{clip}",
+    "noClipYet": "Ainda sem clipe",
+    "coming": "A caminho",
+    "howMany": "Quantas?",
+    "size": "Tamanho",
+    "sizeDraft": "Rascunho",
+    "sizeFull": "Tamanho total",
+    "draftNote": "Um rascunho é um esboço. A passagem final o refaz em tamanho total.",
+    "eachSize": "Cada variação é feita no tamanho do take que ela varia.",
+    "timeLoading": "Calculando o tempo…",
+    "timeFor": "Cerca de {time} para {n}.",
+    "timeEach": "Cada variação acrescenta o mesmo tempo novamente.",
+    "timeUnknown": "O tempo só é conhecido depois que uma for feita.",
+    "memory": "Precisa de cerca de {size} enquanto roda.",
+    "memoryShort": "Talvez não caiba na memória livre agora.",
+    "start": "Iniciar",
+    "cancel": "Cancelar",
+    "notStarted": "Não começou. Tente de novo em instantes.",
+    "started": "Iniciado. As novas variações aparecem aqui conforme são feitas.",
+    "locked": "O plano {n} está bloqueado. Desbloqueie-o para fazer variações.",
+    "limit": "O plano {n} tem {takes} takes. Um plano comporta {max}. Descarte alguns primeiro.",
+    "noSource": "Este plano não tem uma imagem para iniciar clipes. Faça uma imagem primeiro.",
+    "use": "Usar este",
+    "used": "{name} agora está no filme.",
+    "stillOnly": "Esta imagem ainda não tem clipe. O filme deixa este plano de fora até que um seja feito.",
+    "makeItsClip": "Fazer o clipe dela",
+    "discard": "Descartar",
+    "discardOne": "Descartar {name}",
+    "discarded": "Descartado: {name}.",
+    "discardedMany": "{n, plural, one {# take descartado.} other {# takes descartados.}}",
+    "discardOthers": "Descartar os outros",
+    "discardOthersTitle": "Remove todos os takes, menos o que está no filme. Desfazer os traz de volta.",
+    "undone": "Desfeito.",
+    "compare": "Comparar os dois marcados",
+    "compareTitle": "Marque dois takes e compare-os lado a lado.",
+    "compareShort": "Comparar",
+    "compareTwo": "Dois de cada vez. Desmarque um primeiro.",
+    "tick": "Comparar {name}",
+    "mark": {
+      "inFilm": "No filme",
+      "new": "Novo"
+    },
+    "tile": {
+      "open": "{name}: abrir em tamanho grande"
+    },
+    "placeholder": {
+      "waiting": "Aguardando",
+      "making": "Gerando…",
+      "makingStep": "Gerando… etapa {step} de {total}",
+      "failed": "Não foi gerado"
+    },
+    "tryAgain": "Tentar novamente",
+    "live": {
+      "makingNamed": "Gerando {name}",
+      "waiting": "{n, plural, one {# variação aguarda a vez} other {# variações aguardam a vez}}"
+    },
+    "menu": {
+      "morePictures": "Mais imagens…",
+      "moreClips": "Mais clipes…",
+      "moreClipsFrom": "Mais clipes desta imagem…"
+    },
+    "many": {
+      "title": "Variações para cada plano",
+      "titleSome": "Variações para {n, plural, one {# plano} other {# planos}}",
+      "covers": "{n} de {total, plural, one {# plano} other {# planos}}. Planos bloqueados e planos em que isto não funciona ficam de fora.",
+      "what": "Fazer mais",
+      "pictures": "Imagens",
+      "clips": "Clipes, da imagem que cada plano usa",
+      "nonePictures": "Nenhum plano aqui pode fazer mais imagens. Planos bloqueados, envios e planos que não começam de uma imagem ficam de fora.",
+      "noneClips": "Nenhum plano aqui pode fazer mais clipes ainda. Um plano precisa primeiro de uma imagem; planos bloqueados e envios ficam de fora."
     }
   }
 }

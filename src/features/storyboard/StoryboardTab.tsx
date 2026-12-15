@@ -43,6 +43,8 @@ import {
 } from "./storyboardLogic";
 import type { UseStoryboardResult } from "./useStoryboard";
 import { useLeadHold } from "./lead/LeadHold";
+import { ShotVariations } from "./variations/ShotVariations";
+import { liveVariations, type VariationAction } from "./variations/variationsLogic";
 
 export interface StoryboardTabProps {
   story: UseStoryboardResult;
@@ -77,6 +79,8 @@ export function StoryboardTab({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editField, setEditField] = useState<"length" | undefined>(undefined);
   const [removeId, setRemoveId] = useState<string | null>(null);
+  // The shot whose Variations panel is open, and the action its popover opens ready for.
+  const [varying, setVarying] = useState<{ shotId: string; start?: { action: VariationAction; takeId?: string } } | null>(null);
   const [kept, setKept] = useState<Set<string>>(() => new Set());
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -85,6 +89,7 @@ export function StoryboardTab({
   const list = useRef<HTMLDivElement>(null);
 
   const live = useMemo(() => liveShotStates(batch), [batch]);
+  const liveVariation = useMemo(() => liveVariations(batch), [batch]);
   const queuedOrder = useMemo(() => project.shots.filter((s) => live.get(s.id) === "queued").map((s) => s.id), [project, live]);
   const hold = useLeadHold();
   const running = isBatchRunning(batch);
@@ -93,6 +98,7 @@ export function StoryboardTab({
   const ids = shots.map((s) => s.id);
   const editing = shots.find((s) => s.id === editingId) ?? null;
   const toRemove = shots.find((s) => s.id === removeId) ?? null;
+  const varied = varying ? shots.find((s) => s.id === varying.shotId) ?? null : null;
   const missing = missingShotIds(shots);
   const unlocked = unlockedShotIds(shots);
   const stillOnly = shots.filter((shot) => missing.includes(shot.id) && isStillOnly(shot)).length;
@@ -339,6 +345,9 @@ export function StoryboardTab({
                 onRedoClip={running || hold ? undefined : () => void story.startBatch("redo-clip", [shot.id])}
                 onRedoStill={running || hold ? undefined : () => void story.startBatch("redo-still", [shot.id])}
                 onUseAsReference={() => void useAsReference(shot, index)}
+                onVariations={(start) => setVarying({ shotId: shot.id, start })}
+                onDiscardTake={(takeId) => void story.op("remove_takes", { shotId: shot.id, takeIds: [takeId] })}
+                variation={liveVariation.get(shot.id) ?? null}
                 onRemove={() => setRemoveId(shot.id)}
                 onDragStart={setDragId}
                 onDragEnd={() => {
@@ -383,6 +392,8 @@ export function StoryboardTab({
           onFinalPass={() => void story.startBatch("final", finalIds)}
           primary={primaryPass(shots, missing.length, estimate)}
           quality={guide?.quality}
+          waiting={story.waitingBatches ?? 0}
+          onCancelWaiting={story.cancelWaiting ? () => void story.cancelWaiting?.() : undefined}
         />
       ) : null}
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
@@ -401,6 +412,21 @@ export function StoryboardTab({
           onRedo={(what, shotId) => void story.startBatch(what, [shotId])}
           onClose={() => setEditingId(null)}
           focusField={editField}
+        />
+      ) : null}
+      {varied ? (
+        <ShotVariations
+          key={`${varied.id}:${varying?.start?.action ?? ""}:${varying?.start?.takeId ?? ""}`}
+          projectId={project.id}
+          project={project}
+          shot={varied}
+          number={ids.indexOf(varied.id) + 1}
+          story={story}
+          quality={guide?.quality?.takes?.[varied.id]}
+          target={guide?.quality?.target ?? null}
+          draftSize={guide?.quality?.draftSize ?? null}
+          start={varying?.start}
+          onClose={() => setVarying(null)}
         />
       ) : null}
       {toRemove ? (

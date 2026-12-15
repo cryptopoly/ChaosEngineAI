@@ -14,6 +14,7 @@ import type {
   StoryboardSongAnalysis,
   StoryboardSongVocals,
   StoryboardBatchWhat,
+  VariationCount,
   StoryboardExportPreset,
   StoryboardGuide,
   StoryboardListRow,
@@ -224,10 +225,22 @@ export async function redoStoryboard(projectId: string, revision: number): Promi
 // ---- batches ----
 export async function startStoryboardBatch(
   projectId: string,
-  options: { revision: number; what?: StoryboardBatchWhat; shotIds?: string[]; force?: boolean; draft?: boolean },
+  options: {
+    revision: number; what?: StoryboardBatchWhat; shotIds?: string[]; force?: boolean;
+    /** Variations: null or absent makes them at the size of what they vary; true / false asks for draft / full size. */
+    draft?: boolean | null;
+    /** Variations only: how many per shot. */
+    count?: VariationCount;
+    /** `more-clips` on one shot: the take whose picture the clips start from (default: the take in use). */
+    takeId?: string;
+  },
 ): Promise<StoryboardBatchStatus & { batchId: string }> {
-  const { revision, what = "both", shotIds, force = false, draft = false } = options;
-  return await request("POST", `${base(projectId)}/batches`, { revision, what, shotIds: shotIds ?? null, force, ...(draft ? { draft } : {}) });
+  const { revision, what = "both", shotIds, force = false, draft = false, count, takeId } = options;
+  const variation = what === "more-stills" || what === "more-clips";
+  const size = variation ? (typeof draft === "boolean" ? { draft } : {}) : draft ? { draft } : {};
+  return await request("POST", `${base(projectId)}/batches`, {
+    revision, what, shotIds: shotIds ?? null, force, ...size, ...(count ? { count } : {}), ...(takeId ? { takeId } : {}),
+  });
 }
 
 export async function getStoryboardBatch(projectId: string, batchId: string): Promise<StoryboardBatchStatus> {
@@ -381,11 +394,20 @@ export interface StoryboardEstimate {
   room?: "fits" | "chat-unloads" | "short" | "unknown";
   /** Both passes for the same shots: drafts and the final pass on the kept shots. */
   passes?: { draft: StoryboardPassEstimate; final: StoryboardPassEstimate };
+  /** Variations (`more-stills` / `more-clips`) only: how many a shot. */
+  count?: number;
+  /** Variations only: every shot priced at the draft size (true) or the full size (false); null when they differ. */
+  draft?: boolean | null;
+  /** Variations only: the size they are priced at; null when the shots differ. */
+  width?: number | null;
+  height?: number | null;
+  /** Variations only: the sentence a batch with this request would be refused with before it starts; null when it would start. */
+  refusal?: string | null;
 }
 
 export async function estimateStoryboardBatch(
   projectId: string,
-  body: { what: StoryboardBatchWhat; shotIds?: string[]; draft?: boolean },
+  body: { what: StoryboardBatchWhat; shotIds?: string[]; draft?: boolean | null; count?: VariationCount; takeId?: string },
 ): Promise<StoryboardEstimate> {
   return await request("POST", `${base(projectId)}/estimate`, body, 30000);
 }

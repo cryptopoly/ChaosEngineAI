@@ -694,6 +694,11 @@ from backend_service.storyboard.edit_ops import EDIT_FILE_ARGS, EDIT_OPS  # noqa
 OPS.update(EDIT_OPS)
 _FILE_ARGS.update(EDIT_FILE_ARGS)
 
+# Discard (``remove_takes``, shot variations) lives in variations, registered the same way.
+from backend_service.storyboard.variations import VARIATION_OPS  # noqa: E402
+
+OPS.update(VARIATION_OPS)
+
 
 def parse_args(op: str, args: dict[str, Any]) -> Any:
     if op not in OPS:

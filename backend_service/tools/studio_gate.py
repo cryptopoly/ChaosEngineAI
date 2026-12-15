@@ -180,17 +180,28 @@ def _file_names(args: dict[str, Any]) -> list[str]:
     return names
 
 
-def _resumed_args(args: dict[str, Any]) -> dict[str, Any]:
-    """The storyboard_generate call that makes what is left of a paused batch, for its row on the card."""
+def _resumed_args(args: dict[str, Any]) -> tuple[dict[str, Any], dict[str, dict[str, Any]] | None]:
+    """The storyboard_generate call that makes what is left of a paused batch, for its row on the card. A variation
+    batch also gives its steps left per shot (``{shot id: {"count", "take_id", "draft"}}``), each with the picture
+    and size its waiting steps recorded, so the card prices those steps and not one variation a shot."""
     try:
         from backend_service.routes.storyboard import get_store
+        from backend_service.storyboard.variations import VARIATIONS
 
         project = get_store().load(str(args.get("project_id")))
         record = next(b for b in project.batches if b.id == args.get("batch_id"))
     except Exception:  # noqa: BLE001 - the plan shows without the count
-        return args
-    left = list(dict.fromkeys(r.shotId for r in record.results if r.state == "queued" and project.shot(r.shotId)))
-    return {"project_id": project.id, "what": record.what, "shot_ids": left, "force": record.force, "draft": record.draft}
+        return args, None
+    waiting = [r for r in record.results if r.state == "queued" and project.shot(r.shotId)]
+    shot_ids = list(dict.fromkeys(r.shotId for r in waiting))
+    resumed = {"project_id": project.id, "what": record.what, "shot_ids": shot_ids, "force": record.force, "draft": record.draft}
+    if record.what not in VARIATIONS:
+        return resumed, None
+    left: dict[str, dict[str, Any]] = {}
+    for result in waiting:
+        entry = left.setdefault(result.shotId, {"count": 0, "take_id": result.fromTake, "draft": result.draft})
+        entry["count"] += 1
+    return resumed, left
 
 
 def _storyboard_shots(args: dict[str, Any], render: bool) -> int | None:
@@ -212,14 +223,17 @@ def _storyboard_shots(args: dict[str, Any], render: bool) -> int | None:
 MAX_ESTIMATE_SHOTS = 24
 
 
-def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, Any] | None:
+def storyboard_estimate(args: dict[str, Any], state: Any | None,
+                        left: dict[str, dict[str, Any]] | None = None) -> dict[str, Any] | None:
     """S7: time per shot (still and clip) and in total for a ``storyboard_generate``, from the same estimate the
     Storyboard run bar shows (``storyboard.estimate``: this project's measured takes, else the catalogue). None
-    when the project cannot be read; a missing model is named in ``missing``, never guessed."""
+    when the project cannot be read; a missing model is named in ``missing``, never guessed. ``left``: the steps a
+    paused variation batch has left per shot (``_resumed_args``), priced instead of ``count`` a shot."""
     from types import SimpleNamespace
 
     from backend_service.routes.storyboard import _draft_sizes, _draft_variant, _final_model, _project_variant, get_store
     from backend_service.storyboard.automatic import film_model_id
+    from backend_service.storyboard import variations
     from backend_service.storyboard.batch import needs_work
     from backend_service.storyboard.estimate import estimate, plan_steps
 
@@ -230,7 +244,15 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
     shot_ids = [str(i) for i in args["shot_ids"]] if args.get("shot_ids") else None
     if shot_ids is None and args.get("force"):  # a forced batch also runs locked shots; the estimate skips them
         shot_ids = [s.id for s in project.shots if needs_work(s, what)]
-    steps = plan_steps(project, what, shot_ids)
+    # Variations: ``count`` takes a shot, from ``take_id``'s picture; a request the batch would refuse raises here.
+    take_id = str(args["take_id"]) if args.get("take_id") else None
+    count = variations.check_request(what, args.get("count"), take_id, shot_ids)
+    if left is not None and what in variations.VARIATIONS:
+        kind = "still" if what == "more-stills" else "clip"
+        steps = [(shot, kind) for shot_id, step in left.items() if (shot := project.shot(shot_id)) for _ in range(step["count"])]
+    else:
+        left = None
+        steps = plan_steps(project, what, shot_ids, count, take_id)
     if not steps:
         return None
     request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=state)))
@@ -259,7 +281,20 @@ def storyboard_estimate(args: dict[str, Any], state: Any | None) -> dict[str, An
 
     sizes = _draft_sizes(project, image, video) if draft else None
 
+    def vary(ids: list[str] | None, n: int, source: str | None, size: Any) -> dict[str, Any]:
+        # Each shot at the size of what it varies, as the batch makes it.
+        full = image if what == "more-stills" else None
+        fast = _draft_variant(request, project, full) if full is not None else None
+        return variations.estimate(project, folder, what=what, shot_ids=ids, count=n, take_id=source,
+                                   draft=size if isinstance(size, bool) else None, image=full, draft_image=fast,
+                                   video=video, sizes=_draft_sizes(project, fast, video), hardware=hardware)
+
     def run(kind: str, ids: list[str] | None) -> dict[str, Any]:
+        if left is not None:  # a paused variation batch: one variation of each shot, times the steps it has left
+            return variations.merge([variations.times(vary([i], 1, left[i]["take_id"], left[i]["draft"]), left[i]["count"])
+                                     for i in (ids or list(left)) if i in left])
+        if what in variations.VARIATIONS:
+            return vary(ids, count, take_id, args.get("draft"))
         return estimate(project, folder, what=kind, shot_ids=ids, image_variant=image, video_variant=video,
                         missing=missing, hardware=hardware, render_pass="draft" if draft else "final", sizes=sizes)
 
@@ -330,8 +365,9 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
             item[key] = _short(args[key], 200) if key == "lyrics" else args[key]
     if args.get("instrumental"):
         item["instrumental"] = True
+    left = None
     if name == "storyboard_batch":
-        name, args = "storyboard_generate", _resumed_args(args)
+        name, (args, left) = "storyboard_generate", _resumed_args(args)
     if name.startswith("storyboard_"):
         item["project"] = args.get("project_id")
         if args.get("what"):
@@ -344,7 +380,7 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
             item["shots"] = _storyboard_shots(args, render=name == "storyboard_render")
         if name == "storyboard_generate":
             try:
-                board = storyboard_estimate(args, state)
+                board = storyboard_estimate(args, state, left)
             except Exception:  # noqa: BLE001 - the card shows without the times
                 board = None
             if board is not None:

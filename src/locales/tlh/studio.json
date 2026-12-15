@@ -1832,6 +1832,8 @@
     "addShot": "'ay' yIchel",
     "batch": {
       "cancel": "ghom Qu' yIqIl",
+      "cancelWaiting": null,
+      "cancelWaitingTitle": null,
       "count": "{total}vo' {done} rIn",
       "kind": {
         "clips": "mIllogh vIH",
@@ -1843,7 +1845,12 @@
       "title": "'ay' chenmoHlI'",
       "titleDraft": null,
       "titleFinal": null,
-      "failedSoFar": null
+      "failedSoFar": null,
+      "titleVariations": null,
+      "pictureOf": null,
+      "clipOf": null,
+      "waiting": null,
+      "failedVariations": null
     },
     "conflictNotice": "latlh DaqDaq choHlu'ta'; Qav cha'lu'",
     "defaults": {
@@ -2014,7 +2021,8 @@
       "active": "nID lo'lu'bogh",
       "label": "nID",
       "pick": "nIDvam yIlo'",
-      "take": "nID {n}"
+      "take": "nID {n}",
+      "count": null
     },
     "undo": "yIchoHHa'",
     "emptyNoCast": "wej 'ay' tu'lu'. 'ay' yIchel 'ej yIDel, pagh mIllogh vIH yIqem. ghot poQbe' 'ay': He pagh ghom nIteb QaplaH.",
@@ -2092,6 +2100,7 @@
       "right": null,
       "pickSide": null,
       "option": null,
+      "optionNamed": null,
       "inUse": null,
       "clipOf": null,
       "stillOf": null,
@@ -2243,7 +2252,8 @@
       "shots": {
         "empty": null,
         "title": null,
-        "toBoard": null
+        "toBoard": null,
+        "variationsAll": null
       },
       "tab": null,
       "suggest": {
@@ -2380,7 +2390,11 @@
       "toolbar": null,
       "unnamed": null,
       "zoomIn": null,
-      "zoomOut": null
+      "zoomOut": null,
+      "variations": null,
+      "variationsHint": null,
+      "morePictures": null,
+      "moreClips": null
     },
     "pause": {
       "pause": null,
@@ -3630,7 +3644,8 @@
     "openPicture": null,
     "previous": null,
     "next": null,
-    "place": null
+    "place": null,
+    "footer": null
   },
   "startFilm": {
     "title": null,
@@ -3860,6 +3875,95 @@
       "title": null,
       "body": null,
       "confirm": null
+    }
+  },
+  "variations": {
+    "title": null,
+    "summary": null,
+    "none": null,
+    "button": null,
+    "buttonPlain": null,
+    "buttonTitle": null,
+    "morePictures": null,
+    "moreClips": null,
+    "moreClipsFrom": null,
+    "moreClipsFromNamed": null,
+    "from": null,
+    "picture": null,
+    "noPicture": null,
+    "clip": null,
+    "clipOf": null,
+    "pictureCopy": null,
+    "shortClipOf": null,
+    "noClipYet": null,
+    "coming": null,
+    "howMany": null,
+    "size": null,
+    "sizeDraft": null,
+    "sizeFull": null,
+    "draftNote": null,
+    "eachSize": null,
+    "timeLoading": null,
+    "timeFor": null,
+    "timeEach": null,
+    "timeUnknown": null,
+    "memory": null,
+    "memoryShort": null,
+    "start": null,
+    "cancel": null,
+    "notStarted": null,
+    "started": null,
+    "locked": null,
+    "limit": null,
+    "noSource": null,
+    "use": null,
+    "used": null,
+    "stillOnly": null,
+    "makeItsClip": null,
+    "discard": null,
+    "discardOne": null,
+    "discarded": null,
+    "discardedMany": null,
+    "discardOthers": null,
+    "discardOthersTitle": null,
+    "undone": null,
+    "compare": null,
+    "compareTitle": null,
+    "compareShort": null,
+    "compareTwo": null,
+    "tick": null,
+    "mark": {
+      "inFilm": null,
+      "new": null
+    },
+    "tile": {
+      "open": null
+    },
+    "placeholder": {
+      "waiting": null,
+      "making": null,
+      "makingStep": null,
+      "failed": null
+    },
+    "tryAgain": null,
+    "live": {
+      "makingNamed": null,
+      "waiting": null
+    },
+    "menu": {
+      "morePictures": null,
+      "moreClips": null,
+      "moreClipsFrom": null
+    },
+    "many": {
+      "title": null,
+      "titleSome": null,
+      "covers": null,
+      "what": null,
+      "pictures": null,
+      "clips": null,
+      "nonePictures": null,
+      "noneClips": null
     }
   }
 }

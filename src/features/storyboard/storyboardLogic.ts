@@ -43,10 +43,18 @@ export function classifyFailure(err: unknown): FailureOutcome {
 // ---- shot card state ----
 export type ShotLiveState = "queued" | "running";
 
-/** Live batch state per shot id: the furthest-along unfinished result wins ("running" over "queued"). */
+/** A run that makes more pictures or more clips of shots: its takes never replace the ones the film uses. */
+export function isVariationBatch(batch: Pick<StoryboardBatchRecord, "what"> | null | undefined): boolean {
+  return batch?.what === "more-stills" || batch?.what === "more-clips";
+}
+
+/**
+ * Live batch state per shot id: the furthest-along unfinished result wins ("running" over "queued"). A variations
+ * run leaves the shots' own status alone (their take in use does not change): its progress is `liveVariations`.
+ */
 export function liveShotStates(batch: StoryboardBatchRecord | null): Map<string, ShotLiveState> {
   const live = new Map<string, ShotLiveState>();
-  if (!batch || (batch.state !== "queued" && batch.state !== "running")) return live;
+  if (!batch || (batch.state !== "queued" && batch.state !== "running") || isVariationBatch(batch)) return live;
   for (const result of batch.results) {
     if (result.state === "running") live.set(result.shotId, "running");
     else if (result.state === "queued" && live.get(result.shotId) !== "running") live.set(result.shotId, "queued");
@@ -130,6 +138,11 @@ export interface BatchProgress {
   shotCount: number;
   /** True when clips follow the stills. */
   thenClips: boolean;
+  /** A variations run: its steps are pictures or clips of the same shots, counted per shot ("Picture 2 of 4"). */
+  variation?: boolean;
+  /** A variations run: the variation of the current shot being made (or next), and how many that shot gets. */
+  variationNumber?: number;
+  variationTotal?: number;
 }
 
 const FINISHED = new Set(["done", "failed", "skipped", "cancelled"]);
@@ -141,6 +154,42 @@ export function isBatchRunning(batch: StoryboardBatchRecord | null | undefined):
 /** A batch stopped between steps (Pause, or the app closed while it ran) that can carry on (S-M1). */
 export function isBatchPaused(batch: StoryboardBatchRecord | null | undefined): boolean {
   return !!batch && batch.state === "paused";
+}
+
+/**
+ * The run the page follows among a project's runs. Several can be live: a second request waits as `queued` until the
+ * first ends. The one making steps wins (the one shown keeps its place while it runs), then the next in turn, then a
+ * paused run that can carry on; otherwise the one shown stays, read fresh from the list.
+ */
+export function followedBatch(
+  batches: readonly StoryboardBatchRecord[],
+  current: StoryboardBatchRecord | null,
+): StoryboardBatchRecord | null {
+  const same = current ? batches.find((b) => b.id === current.id) : undefined;
+  if (same?.state === "running") return same;
+  // Not in the list yet (a read that left before the start): keep following it.
+  if (current && !same && isBatchRunning(current)) return current;
+  const running = batches.filter((b) => b.state === "running");
+  if (running.length > 0) return running.find((b) => b.results.some((r) => r.state === "running")) ?? running[0];
+  const waiting = batches.find((b) => b.state === "queued");
+  if (waiting) return waiting;
+  const latest = batches[batches.length - 1] ?? null;
+  if (isBatchPaused(latest)) return latest;
+  return same ?? current;
+}
+
+/** Live runs of the project other than the one followed: they wait their turn ("1 more run waiting"). */
+export function waitingBatchCount(batches: readonly StoryboardBatchRecord[] | null | undefined, followedId: string | null | undefined): number {
+  return (batches ?? []).filter((b) => isBatchRunning(b) && b.id !== followedId).length;
+}
+
+/** The runs waiting behind the followed one, less those already asked to cancel (`dropped`). */
+export function waitingRuns(
+  batches: readonly StoryboardBatchRecord[] | null | undefined,
+  followedId: string | null | undefined,
+  dropped: ReadonlySet<string> = new Set(),
+): StoryboardBatchRecord[] {
+  return (batches ?? []).filter((b) => isBatchRunning(b) && b.id !== followedId && !dropped.has(b.id));
 }
 
 /** Progress of a batch for the sticky bar: stills first, then clips. Null for an empty batch. */
@@ -157,7 +206,13 @@ export function batchProgress(batch: StoryboardBatchRecord): BatchProgress | nul
   for (const r of batch.results) if (!ids.includes(r.shotId)) ids.push(r.shotId);
   const current = group.find((r) => !FINISHED.has(r.state));
   const shotNumber = Math.min(shotCount, current ? ids.indexOf(current.shotId) + 1 : ids.indexOf(group[group.length - 1].shotId) + 1);
-  return { kind, done, total: group.length, shotNumber, shotCount, thenClips: stills.length > 0 && clips.length > 0 };
+  const progress: BatchProgress = { kind, done, total: group.length, shotNumber, shotCount, thenClips: stills.length > 0 && clips.length > 0 };
+  if (!isVariationBatch(batch)) return progress;
+  const step = current ?? group[group.length - 1];
+  const mine = group.filter((r) => r.shotId === step.shotId);
+  const variationTotal = Math.max(mine.length, ...mine.map((r) => r.variation ?? 0));
+  const variationNumber = step.variation ?? Math.max(1, mine.indexOf(step) + 1);
+  return { ...progress, variation: true, variationNumber, variationTotal };
 }
 
 export function batchFailures(batch: StoryboardBatchRecord | null): { shotId: string; error: string | null }[] {

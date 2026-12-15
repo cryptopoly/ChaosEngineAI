@@ -3899,6 +3899,12 @@ def phase_10(cap: Capability) -> PhaseResult:
             return "fail", "no time and nothing named as missing", {}
         return "pass", "", {"seconds": body["seconds"], "basis": body["basis"]}
 
+    def _variations():
+        # Shot variations: count and take rules, the estimate times the count, Discard and Undo (no model runs).
+        from e2e_phases.shot_variations import check
+
+        return check(_call, Path(tmp.name))
+
     def _bundle():
         code, body = _call("POST", f"/projects/{state['id']}/bundle")
         if code != 200:
@@ -3945,6 +3951,7 @@ def phase_10(cap: Capability) -> PhaseResult:
             ("a text-only shot is accepted, needs no still and a bad start mode is refused", _text_only),
             ("a shot takes an end frame and loses it again", _end_frame),
             ("the batch estimate answers, naming any missing model", _estimate),
+            ("Storyboard: shot variations", _variations),
             ("export a .chaosfilm bundle and import it again", _bundle),
             ("a hostile project.json or bundle is refused", _hostile),
         ]:

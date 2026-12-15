@@ -1,7 +1,8 @@
 /**
  * Pure rules of the freestyle board (S-M2), kept here so they are tested without a screen:
  *
- * - Cards: one per shot (its active take's still) and one per character, place or style (its first picture).
+ * - Cards: one per shot (its active take's still, and how many takes it has: a card with more than one shows a
+ *   stack mark, shot variations) and one per character, place or style (its first picture).
  * - Layout: a card with a saved position sits there; one without is laid out in a grid, shots first in film order,
  *   references in a row below them.
  * - "Order these": reading order, left to right then top to bottom (cards whose tops are within half a card of each
@@ -12,7 +13,8 @@
  * - View: screen = board * zoom + offset; zoom stays within ZOOM_MIN and ZOOM_MAX and zooms about a point.
  */
 import type { StoryboardBoardPos, StoryboardProject, StoryboardReferenceKind } from "../../../types";
-import { thumbnailOf } from "../storyboardLogic";
+import type { ViewerItem } from "../MediaViewer";
+import { activeTakeOf, thumbnailOf } from "../storyboardLogic";
 
 export const CARD_W = 176;
 export const CARD_H = 140;
@@ -36,6 +38,27 @@ export interface BoardCardModel {
   /** The picture is a clip (a shot with no still). */
   imageIsClip: boolean;
   locked: boolean;
+  /** How many takes the shot holds (its variations); 0 for a character, place or style. */
+  takes: number;
+}
+
+/**
+ * The board's pictures as viewer items, in card order: a shot card's is its take in use (named with its shot), so the
+ * viewer's footer acts on that shot; a character, place or style shows its first picture, with no footer.
+ */
+export function boardViewerItems(
+  cards: BoardCardModel[],
+  project: Pick<StoryboardProject, "shots">,
+  name: (card: BoardCardModel) => string,
+): ViewerItem[] {
+  return cards
+    .filter((card) => card.image)
+    .map((card) => {
+      const item: ViewerItem = { rel: card.image as string, kind: card.imageIsClip ? "clip" : "still", label: name(card) };
+      const shot = card.kind === "shot" ? project.shots.find((one) => one.id === card.id) : undefined;
+      const take = shot ? activeTakeOf(shot) : null;
+      return shot && take ? { ...item, shotId: shot.id, takeId: take.id, hasStill: Boolean(take.still) } : item;
+    });
 }
 
 export function boardCards(project: StoryboardProject): BoardCardModel[] {
@@ -49,6 +72,7 @@ export function boardCards(project: StoryboardProject): BoardCardModel[] {
       image: thumb?.path ?? null,
       imageIsClip: thumb?.kind === "clip",
       locked: shot.locked,
+      takes: shot.takes.length,
     };
   });
   const refs = project.references;
@@ -58,7 +82,7 @@ export function boardCards(project: StoryboardProject): BoardCardModel[] {
     ["style", refs.styles ?? []],
   ];
   const others = groups.flatMap(([kind, list]) =>
-    list.map((ref) => ({ id: ref.id, kind, number: null, title: ref.name, image: ref.images[0]?.path ?? null, imageIsClip: false, locked: false })),
+    list.map((ref) => ({ id: ref.id, kind, number: null, title: ref.name, image: ref.images[0]?.path ?? null, imageIsClip: false, locked: false, takes: 0 })),
   );
   return [...shots, ...others];
 }

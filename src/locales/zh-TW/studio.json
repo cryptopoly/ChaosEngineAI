@@ -1832,6 +1832,8 @@
     "addShot": "新增鏡頭",
     "batch": {
       "cancel": "取消批次作業",
+      "cancelWaiting": "{n, plural, other {取消 # 個等待中的工作}}",
+      "cancelWaitingTitle": "正在製作的工作會繼續。排在它後面等待的工作將被取消。",
       "count": "已完成 {done} / {total}",
       "kind": {
         "clips": "影片片段",
@@ -1843,7 +1845,12 @@
       "title": "正在製作鏡頭",
       "titleDraft": "製作草稿",
       "titleFinal": "最終輸出",
-      "failedSoFar": "{n, plural, other {# 個鏡頭未能產生。它們的卡片會說明原因和處理方式。}}"
+      "failedSoFar": "{n, plural, other {# 個鏡頭未能產生。它們的卡片會說明原因和處理方式。}}",
+      "titleVariations": "正在製作變體",
+      "pictureOf": "圖片 {n} / {total}",
+      "clipOf": "片段 {n} / {total}",
+      "waiting": "{n, plural, other {還有 # 個工作在等待}}",
+      "failedVariations": "{n, plural, other {# 個變體未能產生。各鏡頭的變體面板會說明原因。}}"
     },
     "conflictNotice": "已在別處變更；顯示的是最新版本",
     "defaults": {
@@ -2014,7 +2021,8 @@
       "active": "目前版本",
       "label": "版本",
       "pick": "使用此版本",
-      "take": "版本 {n}"
+      "take": "版本 {n}",
+      "count": "{n, plural, other {# 個版本}}"
     },
     "undo": "復原",
     "emptyNoCast": "尚無鏡頭。請新增鏡頭並加以描述,或匯入影像素材。鏡頭不一定需要角色:一條街道或一群人即可獨立成立。",
@@ -2092,6 +2100,7 @@
       "right": "右",
       "pickSide": "{side}版本",
       "option": "版本 {n} · {pass}{active, select, yes { · 使用中} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · 使用中} other {}}",
       "inUse": "使用中",
       "clipOf": "{take} 的片段",
       "stillOf": "{take} 的靜態圖",
@@ -2243,7 +2252,8 @@
       "shots": {
         "empty": "還沒有鏡頭。請寫一份簡介並提議鏡頭，或在草稿頁籤逐一新增。",
         "title": "鏡頭",
-        "toBoard": "在草稿中製作"
+        "toBoard": "在草稿中製作",
+        "variationsAll": "為每個鏡頭製作變體…"
       },
       "tab": "規劃",
       "suggest": {
@@ -2380,7 +2390,11 @@
       "toolbar": "分鏡板工具",
       "unnamed": "未命名",
       "zoomIn": "放大",
-      "zoomOut": "縮小"
+      "zoomOut": "縮小",
+      "variations": "變體",
+      "variationsHint": "「變體」會顯示這個鏡頭的所有版本。",
+      "morePictures": "更多圖片…",
+      "moreClips": "更多片段…"
     },
     "pause": {
       "pause": "暫停",
@@ -3630,7 +3644,8 @@
     "openPicture": "放大檢視圖片 {n}",
     "previous": "上一個",
     "next": "下一個",
-    "place": "第 {n} 個，共 {count} 個"
+    "place": "第 {n} 個，共 {count} 個",
+    "footer": "此版本"
   },
   "startFilm": {
     "title": "您想製作什麼影片？",
@@ -3860,6 +3875,95 @@
       "title": "變更影片的格式？",
       "body": "{n, plural, other {已製作 # 個鏡頭。它們會被標為已過時，在您重新製作之前保留原來的圖片與片段。}}",
       "confirm": "變更"
+    }
+  },
+  "variations": {
+    "title": "{shot} · 變體",
+    "summary": "{n, plural, other {# 個版本}}。按「使用此版本」即可放進影片。",
+    "none": "還沒有版本。",
+    "button": "變體 · {n}",
+    "buttonPlain": "變體",
+    "buttonTitle": "此鏡頭的所有圖片和片段，從中挑選影片要用的那個。",
+    "morePictures": "更多圖片",
+    "moreClips": "更多片段",
+    "moreClipsFrom": "用這張圖片做更多片段",
+    "moreClipsFromNamed": "用{name}做更多片段",
+    "from": "來自{name}",
+    "picture": "圖片 {n}",
+    "noPicture": "無圖片",
+    "clip": "片段 {n}",
+    "clipOf": "{picture}，片段 {n}",
+    "pictureCopy": "{picture}，副本 {n}",
+    "shortClipOf": "{picture}·{clip}",
+    "noClipYet": "還沒有片段",
+    "coming": "製作中",
+    "howMany": "要幾個？",
+    "size": "尺寸",
+    "sizeDraft": "草稿",
+    "sizeFull": "完整尺寸",
+    "draftNote": "草稿只是草圖。最終輸出會以完整尺寸重新製作。",
+    "eachSize": "每個變體都按其所依據版本的尺寸製作。",
+    "timeLoading": "正在估算時間…",
+    "timeFor": "{n} 個約需 {time}。",
+    "timeEach": "每多一個變體，就會再多花一次同樣的時間。",
+    "timeUnknown": "做出第一個之前無法得知時間。",
+    "memory": "執行時約需 {size}。",
+    "memoryShort": "目前的可用記憶體可能放不下。",
+    "start": "開始",
+    "cancel": "取消",
+    "notStarted": "沒能開始。請稍後再試。",
+    "started": "已開始。新的變體做好後會顯示在這裡。",
+    "locked": "鏡頭 {n} 已鎖定。解鎖後才能製作變體。",
+    "limit": "鏡頭 {n} 有 {takes} 個版本。一個鏡頭最多 {max} 個。請先捨棄一些。",
+    "noSource": "此鏡頭沒有可用來製作片段的圖片。請先製作一張圖片。",
+    "use": "使用此版本",
+    "used": "{name} 現在用在影片中。",
+    "stillOnly": "這張圖片還沒有片段。在做出片段之前，影片會略過這個鏡頭。",
+    "makeItsClip": "製作它的片段",
+    "discard": "捨棄",
+    "discardOne": "捨棄{name}",
+    "discarded": "已捨棄{name}。",
+    "discardedMany": "{n, plural, other {已捨棄 # 個版本。}}",
+    "discardOthers": "捨棄其他版本",
+    "discardOthersTitle": "移除影片所用版本以外的所有版本。復原即可還原。",
+    "undone": "已復原。",
+    "compare": "比較勾選的兩個",
+    "compareTitle": "勾選兩個版本，並排比較。",
+    "compareShort": "比較",
+    "compareTwo": "一次只能兩個。請先取消勾選一個。",
+    "tick": "比較{name}",
+    "mark": {
+      "inFilm": "用在影片中",
+      "new": "新"
+    },
+    "tile": {
+      "open": "{name}：放大檢視"
+    },
+    "placeholder": {
+      "waiting": "等待中",
+      "making": "製作中…",
+      "makingStep": "製作中… 第 {step} / {total} 步",
+      "failed": "未能產生"
+    },
+    "tryAgain": "重試",
+    "live": {
+      "makingNamed": "正在製作{name}",
+      "waiting": "{n, plural, other {# 個變體在排隊}}"
+    },
+    "menu": {
+      "morePictures": "更多圖片…",
+      "moreClips": "更多片段…",
+      "moreClipsFrom": "用這張圖片做更多片段…"
+    },
+    "many": {
+      "title": "為每個鏡頭製作變體",
+      "titleSome": "為 {n, plural, other {# 個鏡頭}}製作變體",
+      "covers": "{total, plural, other {# 個鏡頭}}中的 {n} 個。已鎖定的鏡頭和不適用的鏡頭會被略過。",
+      "what": "再做",
+      "pictures": "圖片",
+      "clips": "片段（來自每個鏡頭所用的圖片）",
+      "nonePictures": "這裡沒有能再做圖片的鏡頭。已鎖定的鏡頭、上傳的內容和不從圖片開始的鏡頭都會被略過。",
+      "noneClips": "這裡還沒有能再做片段的鏡頭。鏡頭需要先有圖片；已鎖定的鏡頭和上傳的內容會被略過。"
     }
   }
 }

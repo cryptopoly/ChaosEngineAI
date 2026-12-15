@@ -27,6 +27,9 @@ import { useUnsavedText } from "./useUnsavedText";
 import { shotSeconds } from "./planLogic";
 import { canRedoClip, canRedoStill, clipOutdated } from "./remakeLogic";
 import { activeTakeOf, shotCardClassName, thumbnailOf } from "./storyboardLogic";
+import { useLeadHold } from "./lead/LeadHold";
+import { VariationsButton } from "./variations/VariationsButton";
+import { canMoreClips, canMoreStills, clipsFromPicture, liveVariationText, takeNames, type ShotVariationLive, type VariationAction } from "./variations/variationsLogic";
 
 export const SHOT_DRAG_TYPE = "application/x-chaos-shot";
 
@@ -75,6 +78,12 @@ export interface ShotCardProps {
   onRedoStill?: () => void;
   /** Adds a cast entry whose picture is this shot's active still. */
   onUseAsReference?: () => void;
+  /** Opens the shot's Variations panel, with the count-and-time popover ready for `start` when given. */
+  onVariations?: (start?: { action: VariationAction; takeId?: string }) => void;
+  /** Takes a take out of the shot (the large viewer's Discard); Undo brings it back. */
+  onDiscardTake?: (takeId: string) => void;
+  /** Where a running variations run is for this shot ("Variation 2 of 4 is being made"). */
+  variation?: ShotVariationLive | null;
   onRemove: () => void;
   onDragStart: (shotId: string) => void;
   onDragEnd: () => void;
@@ -100,6 +109,7 @@ export function ShotCard(props: ShotCardProps) {
   // The take shown large (B1465); null while the viewer is closed.
   const [viewing, setViewing] = useState<string | null>(null);
   const cardRef = useRef<HTMLElement>(null);
+  const focusVariations = () => cardRef.current?.querySelector<HTMLElement>(".variations-button")?.focus();
   useCardTabStops(cardRef, tabbable);
   const take = activeTakeOf(shot);
   const thumb = thumbnailOf(shot);
@@ -112,6 +122,29 @@ export function ShotCard(props: ShotCardProps) {
     canHandle: () => Boolean(props.onFailureAction),
   });
   const rawFailure = failure || guide?.failure?.error || null;
+  const hold = useLeadHold();
+  const variationLine = liveVariationText(tf, props.variation);
+  // A take goes by its name in the Variations panel ("Picture 2, clip 1") here too: the viewer and Compare.
+  const takeName = takeNames(tf, shot);
+  // More pictures / More clips open the Variations panel with the count ready; off while the lead holds the project.
+  const fromPicture = clipsFromPicture(shot);
+  const moreClips = Boolean(props.onVariations) && canMoreClips(shot) && (!fromPicture || Boolean(take?.still));
+  const moreStills = Boolean(props.onVariations) && canMoreStills(shot);
+  const variationItems = [
+    ...(moreStills
+      ? [{ id: "more-pictures", label: t("variations.menu.morePictures", { defaultValue: "More pictures…" }), onSelect: () => props.onVariations?.({ action: "more-stills" }), disabled: disabled || hold !== null }]
+      : []),
+    ...(moreClips
+      ? [{
+          id: "more-clips",
+          label: fromPicture
+            ? t("variations.menu.moreClipsFrom", { defaultValue: "More clips from this picture…" })
+            : t("variations.menu.moreClips", { defaultValue: "More clips…" }),
+          onSelect: () => props.onVariations?.({ action: "more-clips", ...(fromPicture && take ? { takeId: take.id } : {}) }),
+          disabled: disabled || hold !== null,
+        }]
+      : []),
+  ];
   const showStale = status === "stale" && !kept;
   const outdated = status === "stale" && clipOutdated(shot);
   // Every way to make this shot again lives in the menu, next to each other (S6, S11): the card keeps one
@@ -306,6 +339,7 @@ export function ShotCard(props: ShotCardProps) {
         </div>
         <div className="shot-card__info">
           <p id={statusId} className="shot-card__status">{statusText}</p>
+          {variationLine ? <p className="shot-card__meta shot-card__variation">{variationLine}</p> : null}
           <p className={`shot-card__prompt${shot.stillPrompt ? "" : " shot-card__prompt--empty"}`} title={shot.stillPrompt || undefined}>
             {shot.stillPrompt || t("board.shot.noPrompt", { defaultValue: "No prompt yet. Press Enter or Edit prompts." })}
           </p>
@@ -441,6 +475,7 @@ export function ShotCard(props: ShotCardProps) {
         tabStops={tabbable}
         quality={guide?.takes}
         target={guide?.target}
+        after={props.onVariations ? <VariationsButton shot={shot} onOpen={() => props.onVariations?.()} /> : undefined}
       />
 
       <div className="shot-card__actions">
@@ -482,6 +517,7 @@ export function ShotCard(props: ShotCardProps) {
             { id: "edit", label: t("board.shot.menu.edit", { defaultValue: "Edit prompts" }), onSelect: props.onEdit },
             { id: "import", label: t("board.shot.menu.import", { defaultValue: "Import footage" }), onSelect: props.onEdit },
             ...redoItems,
+            ...variationItems,
             ...(props.onUseAsReference && take?.still
               ? [{ id: "reference", label: t("board.shot.menu.useAsReference", { defaultValue: "Use still as reference" }), onSelect: props.onUseAsReference }]
               : []),
@@ -494,8 +530,32 @@ export function ShotCard(props: ShotCardProps) {
       {viewing ? (
         <MediaViewer
           projectId={projectId}
-          {...shotViewerItems(shot, (n) => `${t("board.shot.untitled", { defaultValue: "Shot {n}", n: number })} · ${t("board.takes.take", { defaultValue: "Take {n}", n })}`, viewing)}
+          {...shotViewerItems(shot, (_n, item) => `${t("board.shot.untitled", { defaultValue: "Shot {n}", n: number })} · ${takeName(item.id)}`, viewing)}
           onClose={() => setViewing(null)}
+          takeActions={{
+            activeTake: shot.activeTake,
+            onUse: (takeId) => props.onPickTake(takeId),
+            // The panel opens where the viewer was: focus moves to the card's Variations first, so the panel gives it
+            // back there when it closes (the viewer's own button is gone by then).
+            onMoreClips: props.onVariations && canMoreClips(shot)
+              ? (takeId) => {
+                  focusVariations();
+                  setViewing(null);
+                  props.onVariations?.({ action: "more-clips", ...(fromPicture ? { takeId } : {}) });
+                }
+              : undefined,
+            fromPicture,
+            onMorePictures: moreStills
+              ? () => {
+                  focusVariations();
+                  setViewing(null);
+                  props.onVariations?.({ action: "more-stills" });
+                }
+              : undefined,
+            onDiscard: props.onDiscardTake,
+            makeOff: hold,
+            disabled,
+          }}
         />
       ) : null}
       {comparing ? (
@@ -508,6 +568,7 @@ export function ShotCard(props: ShotCardProps) {
           onClose={() => setComparing(false)}
           quality={guide?.takes}
           target={guide?.target}
+          nameOf={takeName}
         />
       ) : null}
     </article>

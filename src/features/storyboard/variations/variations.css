@@ -1,0 +1,297 @@
+/* Shot variations: the panel and its rows, the tiles, the count-and-time popover, the several-shots dialog, the
+   viewer's footer. A sheet from the bottom on a narrow screen; rows wrap, nothing scrolls sideways. Tokens only. */
+.modal-content.variations {
+  width: min(1120px, 96vw);
+  max-height: 92vh;
+  gap: 12px;
+}
+.modal-content.variations--many {
+  width: min(560px, 96vw);
+}
+.variations--compact {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.variations__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* The dialog scrolls; its head (with Close) stays in view. A sticky top counts from inside the dialog's 20 px
+   padding, so `top: 0` pushed the head 20 px down over the first row (and showed rows scrolling past above it). */
+.modal-content.variations > .variations__head {
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  margin: -20px -20px 0;
+  padding: 20px 20px 8px;
+  background: var(--panel);
+}
+.variations__heading {
+  min-width: 0;
+}
+.variations__heading h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.variations__heading p {
+  margin: 2px 0 0;
+}
+.variations__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.variations__row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.variations__picture,
+.variations__clips {
+  min-width: 0;
+}
+.variations__clips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.variations__more {
+  align-self: center;
+  justify-self: start;
+}
+.variations__empty,
+.variations__no-picture {
+  margin: 0;
+  align-self: center;
+  font-size: 0.85rem;
+}
+.variations__still-only {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.variations__still-only p {
+  flex: 1 1 240px;
+  margin: 0;
+}
+.variations__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.variations__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.variation-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.variation-tile__open {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--variation-ratio, 16 / 9);
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: #000;
+  cursor: zoom-in;
+}
+.variation-tile--in-film .variation-tile__open {
+  border-color: var(--accent);
+}
+.variation-tile--ticked .variation-tile__open {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+.variation-tile__open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.variation-tile__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.variation-tile__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+.variation-tile__name {
+  margin-right: 2px;
+  font-weight: 600;
+}
+.variation-tile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.variation-tile__actions .secondary-button {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+.variation-tile__tick {
+  gap: 4px;
+  font-size: 0.8rem;
+}
+.variation-tile__frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: var(--variation-ratio, 16 / 9);
+  padding: 6px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+.variation-tile--running .variation-tile__frame {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--text);
+}
+.variation-tile--failed .variation-tile__frame {
+  border-style: solid;
+  border-color: var(--danger);
+}
+.variation-tile__error {
+  margin: 0;
+  color: var(--muted-strong);
+  font-size: 0.8rem;
+}
+
+.variations-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--panel-alt);
+}
+.modal-content.variations--many .variations-popover {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.variations-popover p,
+.variations-popover__title {
+  margin: 0;
+}
+.variations-popover__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.variations-popover__field .preset-row {
+  margin: 0;
+}
+.variations-popover__field legend {
+  padding: 0;
+}
+.variations-popover__pill {
+  position: relative;
+}
+/* The radio covers its pill, unseen: the pill is what shows, the radio is what is clicked and focused. */
+.variations-popover__radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.variations-popover__pill:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.variations-popover__note {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+}
+.variations-popover__reason {
+  color: var(--muted-strong);
+  font-size: 0.88rem;
+}
+.variations-popover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The run bar's "1 more run waiting" (BatchBar). */
+.batch-bar__waiting {
+  margin: 0;
+}
+.variations-button {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+.media-viewer__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.variations--compact .variations__row {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px;
+}
+.variations--compact .variations__clips {
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
+
+@media (max-width: 820px) {
+  .modal-content.variations {
+    width: 100%;
+    max-height: 92vh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .variations__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .variations__clips {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+}

@@ -1,8 +1,8 @@
 /**
- * The freestyle board's side column (S-M2): the chat model line when none is loaded, then the chat that fits the
- * selection. One shot selected: that card's chat (the Plan tab's Rework flow for the shot). A character, place or
- * style: its name and a way to Cast. Otherwise: the board chat, which is the project's direction chat (kept with the
- * project, changes applied in one step).
+ * The freestyle board's side column (S-M2): the chat model line when none is loaded, then what fits the selection.
+ * One shot selected: its variations (the compact Variations panel, to pick the take the film uses) above that card's
+ * chat (the Plan tab's Rework flow for the shot). A character, place or style: its name and a way to Cast. Otherwise:
+ * the board chat, which is the project's direction chat (kept with the project, changes applied in one step).
  */
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import type { PlanChatDeps } from "../PlanTab";
 import type { ProjectTabId } from "../projectRoute";
 import { usePlanStatus } from "../usePlan";
 import type { UseStoryboardResult } from "../useStoryboard";
+import { ShotVariations } from "../variations";
 import { BoardCardChat } from "./BoardCardChat";
 
 export interface BoardSideProps {
@@ -66,16 +67,30 @@ export function BoardSide({ story, project, selected, chat, onTab, onClearSelect
         />
       </div>
       {shot ? (
-        <BoardCardChat
-          key={shot.id}
-          story={story}
-          projectId={project.id}
-          shot={shot}
-          number={shotIndex + 1}
-          canAsk={canAsk}
-          onModelMissing={showModelMissing}
-          onBoardChat={onClearSelection}
-        />
+        <>
+          <ShotVariations
+            key={`variations-${shot.id}`}
+            projectId={project.id}
+            project={project}
+            shot={shot}
+            number={shotIndex + 1}
+            story={story}
+            quality={story.guide?.quality.takes[shot.id]}
+            target={story.guide?.quality.target}
+            draftSize={story.guide?.quality.draftSize}
+            compact
+          />
+          <BoardCardChat
+            key={shot.id}
+            story={story}
+            projectId={project.id}
+            shot={shot}
+            number={shotIndex + 1}
+            canAsk={canAsk}
+            onModelMissing={showModelMissing}
+            onBoardChat={onClearSelection}
+          />
+        </>
       ) : (
         <>
           {ref ? (

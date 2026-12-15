@@ -3,7 +3,7 @@
  * server returns (no optimistic updates), undo / redo, and batch polling. A 409 from a stale revision
  * adopts the project the server sent and raises a short notice instead of an error.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   StoryboardApiError,
   cancelStoryboardBatch,
@@ -20,6 +20,7 @@ import type {
   JobProgress,
   StoryboardBatchRecord,
   StoryboardBatchWhat,
+  VariationCount,
   StoryboardGuide,
   StoryboardOpArgs,
   StoryboardOpName,
@@ -29,7 +30,7 @@ import type {
   StoryboardTimeline,
 } from "../../types";
 import { createBusyGate, type BusyGate } from "./busyGate";
-import { classifyFailure, isBatchPaused, isBatchRunning } from "./storyboardLogic";
+import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingRuns } from "./storyboardLogic";
 import { createUnsavedTextStore, type UnsavedTextStore } from "./unsavedText";
 
 export const BATCH_POLL_MS = 1500;
@@ -73,8 +74,18 @@ export interface UseStoryboardResult {
   undo: () => Promise<void>;
   redo: () => Promise<void>;
   /** `draft`: Make drafts (the fast still model at a smaller size); `what: "final"` redoes the kept shots. */
-  startBatch: (what: StoryboardBatchWhat, shotIds?: string[], force?: boolean, draft?: boolean) => Promise<boolean>;
+  startBatch: (
+    what: StoryboardBatchWhat, shotIds?: string[], force?: boolean, draft?: boolean | null,
+    /** Variations (`more-stills` / `more-clips`): how many per shot, and the take whose picture clips start from. */
+    extra?: { count?: VariationCount; takeId?: string },
+  ) => Promise<boolean>;
+  /** Storyboard runs of this project waiting for the running one to end (variations queue as whole runs). */
+  waitingBatches?: number;
+  /** Those runs: the Variations panel shows their steps as placeholders. */
+  waitingRuns?: StoryboardBatchRecord[];
   cancelBatch: () => Promise<void>;
+  /** Cancel every run waiting behind the running one; the running one goes on. */
+  cancelWaiting?: () => Promise<void>;
   /** Stop the running batch after the step in progress; it keeps its remaining steps (S-M1 route). */
   pauseBatch?: () => Promise<void>;
   /** Carry on with the paused batch from its remaining steps. */
@@ -114,6 +125,8 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     };
   }, []);
   const [batch, setBatch] = useState<StoryboardBatchRecord | null>(null);
+  const batchRef = useRef<StoryboardBatchRecord | null>(null);
+  batchRef.current = batch;
   const [batchProgress, setBatchProgress] = useState<JobProgress | StoryboardPausedProgress | null>(null);
   const [pausing, setPausing] = useState(false);
   const [unsaved] = useState(createUnsavedTextStore);
@@ -131,12 +144,9 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     setProject(payload.project);
     setTimeline(payload.timeline);
     setGuide(payload.guide ?? null);
-    const latest = payload.project.batches[payload.project.batches.length - 1] ?? null;
-    setBatch((current) => {
-      // A running batch, or one paused (by Pause or a restart) that can still carry on: the bar shows it.
-      if (isBatchRunning(latest) || isBatchPaused(latest)) return latest;
-      return current && latest && current.id === latest.id ? latest : current;
-    });
+    // The running batch, else the next in turn, else one paused (by Pause or a restart) that can still carry on:
+    // the bar shows it. A second run waits behind the first, so the newest is not always the one running.
+    setBatch((current) => followedBatch(payload.project.batches, current));
   }, []);
 
   const reload = useCallback(async () => {
@@ -247,23 +257,43 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev))), [mutate]);
 
   const startBatch = useCallback(
-    async (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft = false) => {
+    async (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
       const id = idRef.current;
       const current = projectRef.current;
       if (!id || !current) return false;
       try {
-        const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft });
-        setBatch(started.batch);
+        const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft, ...extra });
+        // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
+        // the project is read again so it counts the run waiting.
+        const shown = batchRef.current;
+        const behind = isBatchRunning(shown) && shown?.id !== started.batch.id && started.batch.state === "queued";
+        if (!behind) setBatch(started.batch);
         projectRef.current = { ...current, revision: started.revision };
         setError(null);
+        if (behind) void reload();
         return true;
       } catch (err) {
         await handleFailure(err);
         return false;
       }
     },
-    [handleFailure],
+    [handleFailure, reload],
   );
+
+  // Runs asked to cancel while they wait: off the bar at once, before the next read shows them cancelled.
+  const [dropped, setDropped] = useState<ReadonlySet<string>>(() => new Set());
+  const waiting = useMemo(() => waitingRuns(project?.batches, batch?.id, dropped), [project, batch?.id, dropped]);
+  const cancelWaiting = useCallback(async () => {
+    const id = idRef.current;
+    if (!id || waiting.length === 0) return;
+    setDropped((current) => new Set([...current, ...waiting.map((b) => b.id)]));
+    try {
+      await Promise.all(waiting.map((b) => cancelStoryboardBatch(id, b.id)));
+      await reload();
+    } catch (err) {
+      setError(message(err));
+    }
+  }, [waiting, reload]);
 
   const cancelBatch = useCallback(async () => {
     const id = idRef.current;
@@ -380,7 +410,10 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     undo,
     redo,
     startBatch,
+    waitingBatches: waiting.length,
+    waitingRuns: waiting,
     cancelBatch,
+    cancelWaiting,
     pauseBatch,
     resumeBatch,
     call,

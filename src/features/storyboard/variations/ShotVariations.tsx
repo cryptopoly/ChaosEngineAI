@@ -40,6 +40,7 @@ import {
   otherTakeIds,
   placeholderRowKey,
   startArgs,
+  stepSource,
   takeLimitText,
   variationPlaceholders,
   variationRequest,
@@ -198,11 +199,12 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
     setViewing({ takeId, prefer });
   }
 
-  /** Try again: one more of the same kind, at the size and from the picture the run used. */
-  function retry() {
+  /** Try again: one more of the same kind, at the size and from the picture the failed step used. */
+  function retry(placeholder: VariationPlaceholder) {
     if (!batch) return;
-    const takeId = batch.what === "more-clips" ? rememberedClipSource(projectId, shot.id) ?? undefined : undefined;
-    void story.startBatch(batch.what, [shot.id], false, batch.draft ?? null, { count: 1, ...(takeId ? { takeId } : {}) });
+    const step = stepSource(placeholder.result);
+    const takeId = batch.what === "more-clips" ? step.fromTake ?? rememberedClipSource(projectId, shot.id) ?? undefined : undefined;
+    void story.startBatch(batch.what, [shot.id], false, step.draft ?? batch.draft ?? null, { count: 1, ...(takeId ? { takeId } : {}) });
   }
 
   const placeholderTile = (placeholder: VariationPlaceholder, name: string) => (
@@ -212,7 +214,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
       name={name}
       step={placeholder.state === "running" ? live : null}
       blocked={hold ?? locked}
-      onRetry={retry}
+      onRetry={() => retry(placeholder)}
     />
   );
 
@@ -222,6 +224,12 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   // Clips on their way for a picture that has no row yet (a shot with no take): a row of their own.
   const strayClips = clipPlaceholders.length > 0 && !rowKeys.has(clipRowKey ?? "") ? clipPlaceholders : [];
   const morePicturesTitle = hold ?? locked ?? undefined;
+
+  /** The take More clips on a row starts from: the take in use when it holds this picture, else the picture's first. */
+  const rowSource = (row: VariationRow) =>
+    [row.group.picture, ...row.group.clips, ...(row.group.stillOnly ?? [])].find((take) => take.id === shot.activeTake) ??
+    row.group.stillOnly?.[0] ??
+    row.group.picture;
 
   function renderRow(row: VariationRow) {
     const label = pictureName(row);
@@ -279,7 +287,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
               disabled={hold !== null || Boolean(locked)}
               title={morePicturesTitle}
               aria-label={t("variations.moreClipsFromNamed", { defaultValue: "More clips from {name}", name: label })}
-              onClick={() => openPopover("more-clips", (row.group.stillOnly?.[0] ?? row.group.picture).id)}
+              onClick={() => openPopover("more-clips", rowSource(row).id)}
             >
               <PlusIcon aria-hidden="true" /> {t("variations.moreClips", { defaultValue: "More clips" })}
             </button>
@@ -423,11 +431,6 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
             {t("variations.discardOthers", { defaultValue: "Discard the others" })}
           </button>
         ) : null}
-        {compact ? null : (
-          <button type="button" className="secondary-button variations__close" onClick={closeAll}>
-            {t("storyboard.close", { defaultValue: "Close" })}
-          </button>
-        )}
       </div>
       <div className="variations__notice" role="status" aria-live="polite">
         {notice ? (

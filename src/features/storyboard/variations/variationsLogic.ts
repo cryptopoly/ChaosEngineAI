@@ -323,14 +323,26 @@ export function variationPlaceholders(batch: StoryboardBatchRecord | null | unde
 }
 
 /**
- * The row whose clips a "more clips" run is making: the picture of a clip it already made, else the take it was
- * started from (remembered this session), else the take in use. Null for a "more pictures" run (each makes a row).
+ * What a variations step records besides the shared fields (`BatchResult` in `backend_service/storyboard/models.py`):
+ * the take whose picture a clip starts from, and whether it is made at the draft size. Null when not recorded.
+ */
+export function stepSource(result: StoryboardBatchResult): { fromTake: string | null; draft: boolean | null } {
+  const step = result as StoryboardBatchResult & { fromTake?: string | null; draft?: boolean | null };
+  return { fromTake: step.fromTake ?? null, draft: typeof step.draft === "boolean" ? step.draft : null };
+}
+
+/**
+ * The row whose clips a "more clips" run is making: the picture of a clip it already made, else the take its steps
+ * start from, else the take it was started from (remembered this session), else the take in use. Null for a "more
+ * pictures" run (each makes a row).
  */
 export function placeholderRowKey(shot: StoryboardShot, batch: StoryboardBatchRecord | null | undefined, startedFrom: string | null): string | null {
   if (!batch || batch.what !== "more-clips") return null;
   const byId = (id: string | null | undefined) => (id ? shot.takes.find((take) => take.id === id) ?? null : null);
-  const made = batch.results.find((r) => r.shotId === shot.id && r.state === "done" && byId(r.takeId));
-  const take = byId(made?.takeId) ?? byId(startedFrom) ?? activeTakeOf(shot);
+  const mine = batch.results.filter((r) => r.shotId === shot.id);
+  const made = mine.find((r) => r.state === "done" && byId(r.takeId));
+  const named = mine.map((r) => byId(stepSource(r).fromTake)).find((take) => take !== null);
+  const take = byId(made?.takeId) ?? named ?? byId(startedFrom) ?? activeTakeOf(shot);
   return (take && pictureKey(take)) ?? "no-picture";
 }
 

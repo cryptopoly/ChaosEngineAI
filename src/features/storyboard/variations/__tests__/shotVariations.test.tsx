@@ -49,6 +49,8 @@ describe("the Variations panel", () => {
     expect(html).toMatch(/aria-labelledby="variations-s1-title"/);
     expect(html).toContain('<h3 id="variations-s1-title">Shot 1 · Variations</h3>');
     expect(html).toContain("4 takes. Use this puts one in the film.");
+    // One Close, in the head that stays in view while the dialog scrolls.
+    expect(html.match(/aria-label="Close"|>Close<\/button>/g)).toEqual(['aria-label="Close"']);
   });
 
   it("shows one row per picture with the clips made from it", () => {
@@ -113,7 +115,7 @@ describe("the How many popover", () => {
     estimated.value = estimate();
     const html = render({ start: { action: "more-stills" } });
     expect(html).toContain("<legend class=\"preset-row-label\">How many?</legend>");
-    expect(html.match(/type="radio" class="sr-only"/g)?.length).toBe(3);
+    expect(html.match(/type="radio" class="variations-popover__radio"/g)?.length).toBe(3);
     expect(html).toMatch(/checked="" value="4"/);
     expect(html).toContain("About 6 min for 4. Each variation adds the same time again.");
     expect(html).toMatch(/Needs about 21(\.0)? GB while it runs\./);

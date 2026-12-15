@@ -185,6 +185,9 @@ describe("a running variations run", () => {
     const landed = batch("more-clips", [{ state: "done", takeId: "t3" }, { state: "queued" }]);
     expect(placeholderRowKey(four, landed, "t2")).toBe(hash("a"));
     expect(placeholderRowKey(four, batch("more-stills", []), null)).toBeNull();
+    // The backend names the take each step starts from: that wins over what this session remembers.
+    const named = batch("more-clips", [{ state: "queued", fromTake: "t2" } as never]);
+    expect(placeholderRowKey(four, named, "t1")).toBe(hash("b"));
   });
 
   it("tells each card which variation is being made and how many wait", () => {

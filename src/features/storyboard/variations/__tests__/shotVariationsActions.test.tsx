@@ -153,6 +153,14 @@ describe("asking for more", () => {
     expect(last()).toEqual({ what: "more-stills", shotIds: ["s1"], count: 4, draft: false });
   });
 
+  it("More clips on the row of the picture in use starts from the take in use", async () => {
+    // t3 holds picture 1 too, newer than t1.
+    const panel = mount({ shot: fourTakes({ activeTake: "t3" }) });
+    panel.button("More clips from Picture 1")!.onClick();
+    await flush();
+    expect(last()).toMatchObject({ what: "more-clips", takeId: "t3" });
+  });
+
   it("More clips on a picture's row starts from that picture", async () => {
     const panel = mount();
     panel.button("More clips from Picture 2")!.onClick();
@@ -202,6 +210,14 @@ describe("asking for more", () => {
     const place = panel.find(PlaceholderTile)[0].props as unknown as PlaceholderTileProps;
     place.onRetry!();
     expect(panel.story.startBatch).toHaveBeenCalledWith("more-clips", ["s1"], false, true, { count: 1 });
+  });
+
+  it("Try again starts from the picture and at the size the failed step recorded", () => {
+    const step = { state: "failed" as const, variation: 2, code: "out-of-memory" as const, fromTake: "t2", draft: false };
+    const run = batch("more-clips", [step], { draft: true });
+    const panel = mount({ story: { batch: run } as unknown as ShotVariationsProps["story"] });
+    (panel.find(PlaceholderTile)[0].props as unknown as PlaceholderTileProps).onRetry!();
+    expect(panel.story.startBatch).toHaveBeenCalledWith("more-clips", ["s1"], false, false, { count: 1, takeId: "t2" });
   });
 });
 

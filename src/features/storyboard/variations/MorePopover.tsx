@@ -94,7 +94,7 @@ export function MorePopover(props: MorePopoverProps) {
             <label key={choice} className={`preset-pill variations-popover__pill${count === choice ? " active" : ""}`}>
               <input
                 type="radio"
-                className="sr-only"
+                className="variations-popover__radio"
                 name={`${idBase}-count`}
                 value={choice}
                 checked={count === choice}

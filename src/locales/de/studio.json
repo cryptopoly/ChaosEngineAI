@@ -4060,7 +4060,9 @@
         "long": "{n} s zu lang.",
         "spread": "{n} s auf die Shots verteilen",
         "takeOff": "{n} s von den Shots abziehen",
-        "segment": "Shot {n}: {seconds} s"
+        "segment": "Shot {n}: {seconds} s",
+        "stuckShort": "Jeder Shot ist schon am längsten ({cap} s). Füge einen Shot hinzu oder verlängere einen, um den Film länger zu machen.",
+        "clipsChange": "{n, plural, one {Das Verteilen ändert die Länge von # Shot mit Clip: Erstelle seinen Clip danach neu.} other {Das Verteilen ändert die Länge von # Shots mit Clip: Erstelle ihre Clips danach neu.}}"
       },
       "needBrief": "Schreibe zuerst unter Überblick ein paar Worte zum Film.",
       "writingShots": "Die Shots werden geschrieben…",

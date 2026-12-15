@@ -4060,7 +4060,9 @@
         "long": "Sobran {n} s.",
         "spread": "Repartir {n} s entre los planos",
         "takeOff": "Quitar {n} s a los planos",
-        "segment": "Plano {n}: {seconds} s"
+        "segment": "Plano {n}: {seconds} s",
+        "stuckShort": "Cada plano ya está en su duración máxima ({cap} s). Añade un plano o alarga uno para hacer la película más larga.",
+        "clipsChange": "{n, plural, one {Repartir cambia la duración de # plano que tiene clip: rehaz su clip después.} other {Repartir cambia la duración de # planos que tienen clip: rehaz sus clips después.}}"
       },
       "needBrief": "Primero escribe unas palabras sobre la película en Resumen.",
       "writingShots": "Escribiendo los planos…",

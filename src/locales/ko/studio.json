@@ -4060,7 +4060,9 @@
         "long": "{n}초 깁니다.",
         "spread": "{n}초를 샷에 나누기",
         "takeOff": "샷에서 {n}초 빼기",
-        "segment": "샷 {n}: {seconds}초"
+        "segment": "샷 {n}: {seconds}초",
+        "stuckShort": "모든 샷이 이미 가장 깁니다({cap}초). 영상을 늘리려면 샷을 추가하거나 하나를 연장하세요.",
+        "clipsChange": "{n, plural, other {나누면 클립이 있는 샷 #개의 길이가 바뀝니다. 그 뒤에 클립을 다시 만드세요.}}"
       },
       "needBrief": "먼저 개요에서 영화에 대해 몇 마디 적어 주세요.",
       "writingShots": "샷을 쓰는 중…",

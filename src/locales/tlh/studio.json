@@ -4060,7 +4060,9 @@
         "long": null,
         "spread": null,
         "takeOff": null,
-        "segment": null
+        "segment": null,
+        "stuckShort": null,
+        "clipsChange": null
       },
       "needBrief": null,
       "writingShots": null,

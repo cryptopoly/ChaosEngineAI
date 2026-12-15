@@ -4060,7 +4060,9 @@
         "long": "多 {n} 秒。",
         "spread": "把 {n} 秒分配到各镜头",
         "takeOff": "从各镜头减去 {n} 秒",
-        "segment": "镜头 {n}：{seconds} 秒"
+        "segment": "镜头 {n}：{seconds} 秒",
+        "stuckShort": "每个镜头都已是最长（{cap} 秒）。添加或延长一个镜头，让影片更长。",
+        "clipsChange": "{n, plural, other {分配会改变 # 个已有片段的镜头的时长：之后请重新制作它们的片段。}}"
       },
       "needBrief": "请先在概览中写几句关于影片的话。",
       "writingShots": "正在写镜头…",

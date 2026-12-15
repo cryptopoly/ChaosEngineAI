@@ -4060,7 +4060,9 @@
         "long": "{n} s too long.",
         "spread": "Spread {n} s over the shots",
         "takeOff": "Take {n} s off the shots",
-        "segment": "Shot {n}: {seconds} s"
+        "segment": "Shot {n}: {seconds} s",
+        "stuckShort": "Every shot is at its longest ({cap} s). Add a shot or extend one to make the film longer.",
+        "clipsChange": "{n, plural, one {Spreading changes the length of # shot that has a clip: make its clip again afterwards.} other {Spreading changes the length of # shots that have a clip: make their clips again afterwards.}}"
       },
       "needBrief": "Write a few words about the film on Overview first.",
       "writingShots": "Writing the shots…",

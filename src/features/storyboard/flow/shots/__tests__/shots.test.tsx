@@ -13,6 +13,7 @@ import { LeadHoldProvider } from "../../../lead/LeadHold";
 import type { UseStoryboardResult } from "../../../useStoryboard";
 import { ShotsStep } from "../../ShotsStep";
 import type { FlowStepProps } from "../../stepProps";
+import { LengthCard } from "../LengthCard";
 import { ShotRow } from "../ShotRow";
 import {
   castIdsOf,
@@ -201,5 +202,24 @@ describe("Shots step screen", () => {
     );
     expect(html).toContain("No cast. Add characters in Cast to choose them here.");
     expect(html).toContain("4 s");
+  });
+});
+
+describe("Spread on the length card (review m8)", () => {
+  const card = (shots: StoryboardShot[], target: number, cap: number) =>
+    renderToStaticMarkup(<LengthCard story={story(project({ shots }))} shots={shots} target={target} cap={cap} actions={null} />);
+
+  it("is not offered when every shot is at its longest, and says what to do instead", () => {
+    const html = card([shot("a", { seconds: 10 }), shot("b", { seconds: 10 })], 30, 10);
+    expect(html).not.toContain("Spread");
+    expect(html).toContain("Every shot is at its longest (10 s). Add a shot or extend one to make the film longer.");
+  });
+
+  it("names the shots with a clip it would stretch", () => {
+    const made = shot("a", { seconds: 4, takes: [{ id: "t1", clip: "media/a.mp4" } as StoryboardShot["takes"][number]], activeTake: "t1" });
+    const html = card([made, shot("b", { seconds: 4 })], 30, 10);
+    expect(html).toContain("Spread 22 s over the shots");
+    expect(html).toContain("Spreading changes the length of 1 shot that has a clip: make its clip again afterwards.");
+    expect(card([shot("a", { seconds: 4 }), shot("b", { seconds: 4 })], 30, 10)).not.toContain("Spreading changes");
   });
 });

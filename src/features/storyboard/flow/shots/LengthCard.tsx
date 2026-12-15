@@ -27,6 +27,12 @@ export function LengthCard({ story, shots, target, cap, actions }: LengthCardPro
   const state = lengthState(shots, target);
   const scale = Math.max(state.total, target ?? 0, 1);
   const amount = Math.abs(state.diff);
+  // What Spread would do (m8): nothing to move hides the button and says why; shots with a clip that would change
+  // length are named before they are stretched.
+  const plan = target && state.verdict !== "none" && state.verdict !== "match" ? spreadLengths(shots, target, cap) : null;
+  const moves = plan ? Object.keys(plan.seconds) : [];
+  const withClip = shots.filter((shot) => moves.includes(shot.id) && shot.takes.some((take) => take.id === shot.activeTake && take.clip)).length;
+  const stuck = plan !== null && moves.length === 0;
 
   async function spread() {
     if (!target) return;
@@ -65,11 +71,13 @@ export function LengthCard({ story, shots, target, cap, actions }: LengthCardPro
                 ? t("flow.shots.length.short", { defaultValue: "{n} s short.", n: amount })
                 : t("flow.shots.length.long", { defaultValue: "{n} s too long.", n: amount })}
             </span>
-            <button type="button" className="secondary-button small-button" disabled={story.busy} onClick={() => void spread()}>
-              {state.verdict === "short"
-                ? t("flow.shots.length.spread", { defaultValue: "Spread {n} s over the shots", n: amount })
-                : t("flow.shots.length.takeOff", { defaultValue: "Take {n} s off the shots", n: amount })}
-            </button>
+            {stuck ? null : (
+              <button type="button" className="secondary-button small-button" disabled={story.busy} onClick={() => void spread()}>
+                {state.verdict === "short"
+                  ? t("flow.shots.length.spread", { defaultValue: "Spread {n} s over the shots", n: amount })
+                  : t("flow.shots.length.takeOff", { defaultValue: "Take {n} s off the shots", n: amount })}
+              </button>
+            )}
           </>
         )}
         <span className="flow-len__spacer" />
@@ -85,7 +93,21 @@ export function LengthCard({ story, shots, target, cap, actions }: LengthCardPro
         ))}
         {target ? <span className="flow-len__target" style={{ left: `calc(${((target / scale) * 100).toFixed(3)}% - 1px)` }} /> : null}
       </div>
-      {note ? <p className="muted-text" role="status">{note}</p> : null}
+      {stuck ? (
+        <p className="muted-text">
+          {state.verdict === "short"
+            ? t("flow.shots.length.stuckShort", { defaultValue: "Every shot is at its longest ({cap} s). Add a shot or extend one to make the film longer.", cap })
+            : t("flow.shots.length.stillLong", { defaultValue: "Every shot is at {min} s. Remove a shot to make the film shorter.", min: MIN_SHOT_SECONDS })}
+        </p>
+      ) : withClip > 0 ? (
+        <p className="muted-text">
+          {t("flow.shots.length.clipsChange", {
+            defaultValue: "{n, plural, one {Spreading changes the length of # shot that has a clip: make its clip again afterwards.} other {Spreading changes the length of # shots that have a clip: make their clips again afterwards.}}",
+            n: withClip,
+          })}
+        </p>
+      ) : null}
+      {note && !stuck ? <p className="muted-text" role="status">{note}</p> : null}
     </section>
   );
 }

@@ -30,7 +30,7 @@ import type {
   StoryboardTimeline,
 } from "../../types";
 import { createBusyGate, type BusyGate } from "./busyGate";
-import { classifyFailure, isBatchPaused, isBatchRunning } from "./storyboardLogic";
+import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingBatchCount } from "./storyboardLogic";
 import { createUnsavedTextStore, type UnsavedTextStore } from "./unsavedText";
 
 export const BATCH_POLL_MS = 1500;
@@ -121,6 +121,8 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     };
   }, []);
   const [batch, setBatch] = useState<StoryboardBatchRecord | null>(null);
+  const batchRef = useRef<StoryboardBatchRecord | null>(null);
+  batchRef.current = batch;
   const [batchProgress, setBatchProgress] = useState<JobProgress | StoryboardPausedProgress | null>(null);
   const [pausing, setPausing] = useState(false);
   const [unsaved] = useState(createUnsavedTextStore);
@@ -138,12 +140,9 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     setProject(payload.project);
     setTimeline(payload.timeline);
     setGuide(payload.guide ?? null);
-    const latest = payload.project.batches[payload.project.batches.length - 1] ?? null;
-    setBatch((current) => {
-      // A running batch, or one paused (by Pause or a restart) that can still carry on: the bar shows it.
-      if (isBatchRunning(latest) || isBatchPaused(latest)) return latest;
-      return current && latest && current.id === latest.id ? latest : current;
-    });
+    // The running batch, else the next in turn, else one paused (by Pause or a restart) that can still carry on:
+    // the bar shows it. A second run waits behind the first, so the newest is not always the one running.
+    setBatch((current) => followedBatch(payload.project.batches, current));
   }, []);
 
   const reload = useCallback(async () => {
@@ -260,16 +259,21 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       if (!id || !current) return false;
       try {
         const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft, ...extra });
-        setBatch(started.batch);
+        // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
+        // the project is read again so it counts the run waiting.
+        const shown = batchRef.current;
+        const behind = isBatchRunning(shown) && shown?.id !== started.batch.id && started.batch.state === "queued";
+        if (!behind) setBatch(started.batch);
         projectRef.current = { ...current, revision: started.revision };
         setError(null);
+        if (behind) void reload();
         return true;
       } catch (err) {
         await handleFailure(err);
         return false;
       }
     },
-    [handleFailure],
+    [handleFailure, reload],
   );
 
   const cancelBatch = useCallback(async () => {
@@ -387,6 +391,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     undo,
     redo,
     startBatch,
+    waitingBatches: waitingBatchCount(project?.batches, batch?.id),
     cancelBatch,
     pauseBatch,
     resumeBatch,

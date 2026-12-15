@@ -1,11 +1,14 @@
 /**
  * The freestyle board's toolbar (S-M2): zoom out, the zoom level, zoom in, Fit; "Select several" for touch (each tap
- * adds or removes a card); Add pictures from files; how many cards are selected with Clear; and "Order these", which
- * writes the film's shot order from where the cards sit (left to right, then top to bottom) with one `reorder` op.
+ * adds or removes a card); Add pictures from files; how many cards are selected with Clear; shot variations (one shot
+ * selected: Variations opens its panel; several: More pictures… and More clips… for them, off while the lead holds the
+ * project); and "Order these", which writes the film's shot order from where the cards sit (left to right, then top
+ * to bottom) with one `reorder` op.
  */
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { MinusIcon, PlusIcon } from "../../../components/icons/ActionIcons";
+import { useLeadHold } from "../lead/LeadHold";
 
 export interface BoardToolbarProps {
   zoom: number;
@@ -24,6 +27,11 @@ export interface BoardToolbarProps {
   onAddFiles: (files: File[]) => void;
   /** Opens the one selected card's picture large; absent when the selection is not one card with a picture. */
   onOpenLarge?: () => void;
+  /** Opens the Variations panel of the one selected shot; absent unless exactly one shot is selected. */
+  onVariations?: () => void;
+  /** Variations for the selected shots (two or more); absent otherwise. */
+  onMorePictures?: () => void;
+  onMoreClips?: () => void;
 }
 
 function FitIcon() {
@@ -37,6 +45,8 @@ function FitIcon() {
 export function BoardToolbar(props: BoardToolbarProps) {
   const { t } = useTranslation("studio");
   const files = useRef<HTMLInputElement>(null);
+  // While the lead works, nothing else is made in the project (D0230): the Make buttons say why they are off.
+  const hold = useLeadHold();
   const { zoom, multi, selectedCount, selectedShots, canOrder, busy } = props;
   return (
     <div className="board-toolbar" role="toolbar" aria-label={t("board.freestyle.toolbar", { defaultValue: "Board tools" })}>
@@ -81,6 +91,21 @@ export function BoardToolbar(props: BoardToolbarProps) {
             {props.onOpenLarge ? (
               <button type="button" className="secondary-button plan-quiet-button" onClick={props.onOpenLarge}>
                 {t("viewer.open", { defaultValue: "Open large" })}
+              </button>
+            ) : null}
+            {props.onVariations ? (
+              <button type="button" className="secondary-button" onClick={props.onVariations}>
+                {t("board.freestyle.variations", { defaultValue: "Variations" })}
+              </button>
+            ) : null}
+            {props.onMorePictures ? (
+              <button type="button" className="secondary-button" disabled={hold !== null} title={hold ?? undefined} onClick={props.onMorePictures}>
+                {t("board.freestyle.morePictures", { defaultValue: "More pictures…" })}
+              </button>
+            ) : null}
+            {props.onMoreClips ? (
+              <button type="button" className="secondary-button" disabled={hold !== null} title={hold ?? undefined} onClick={props.onMoreClips}>
+                {t("board.freestyle.moreClips", { defaultValue: "More clips…" })}
               </button>
             ) : null}
             <button type="button" className="secondary-button plan-quiet-button" onClick={props.onClear}>

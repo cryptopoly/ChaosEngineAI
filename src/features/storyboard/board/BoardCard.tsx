@@ -1,7 +1,8 @@
 /**
  * One picture card on the freestyle board (S-M2): a shot's still (with its place in the film) or a character, place or
  * style picture. The card is one focusable button (roving tab stop: only the current card is in the Tab order);
- * selection shows as a ring and `aria-pressed`. Pointer, pen and touch go to the board's drag handlers.
+ * selection shows as a ring and `aria-pressed`. Pointer, pen and touch go to the board's drag handlers. A shot with
+ * more than one take (its variations) shows a stack mark with the count, which its name also says.
  */
 import { memo, useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,6 +32,15 @@ function FilmIcon() {
   );
 }
 
+function StackIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="8" y="3" width="13" height="13" rx="2" />
+      <path d="M16 20H6a2 2 0 0 1-2-2V8" />
+    </svg>
+  );
+}
+
 function PictureIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -53,7 +63,9 @@ export const BoardCard = memo(function BoardCard({ projectId, card, pos, selecte
         : card.kind === "place"
           ? t("board.freestyle.kindPlace", { defaultValue: "Place" })
           : t("board.freestyle.kindStyle", { defaultValue: "Style" });
-  const name = card.title ? `${kindLabel} · ${card.title}` : kindLabel;
+  const takes = card.takes > 1 ? t("board.takes.count", { defaultValue: "{n, plural, one {# take} other {# takes}}", n: card.takes }) : null;
+  const title = card.title ? `${kindLabel} · ${card.title}` : kindLabel;
+  const name = takes ? `${title} · ${takes}` : title;
   return (
     <div
       ref={ref}
@@ -72,6 +84,12 @@ export const BoardCard = memo(function BoardCard({ projectId, card, pos, selecte
       <div className="board-card__picture">
         {url ? <img src={url} alt="" draggable={false} /> : <span className="board-card__empty">{card.imageIsClip ? <FilmIcon /> : <PictureIcon />}</span>}
         {card.number != null ? <span className="board-card__number" aria-hidden="true">{card.number}</span> : null}
+        {takes ? (
+          <span className="board-card__takes" aria-hidden="true" title={takes}>
+            <StackIcon />
+            {card.takes}
+          </span>
+        ) : null}
       </div>
       <div className="board-card__label">
         <span className="board-card__kind">{card.kind === "shot" ? null : kindLabel}</span>

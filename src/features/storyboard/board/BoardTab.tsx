@@ -5,7 +5,8 @@
  * board, or added from files, become new shots or reference pictures. Each shot card has its own chat (the Plan tab's
  * Rework flow) and the board has one chat (the project's direction chat). With a song attached, its sections run along
  * the bottom as a ruler. Card positions are saved with the project (`place_cards`), so they survive a reload and Undo
- * moves a card back.
+ * moves a card back. A shot's variations (its takes) show as a count on its card and as the compact Variations panel
+ * in the side column; the toolbar opens the full panel for one shot, or asks for more of several at once.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +20,7 @@ import { orderShots, sameOrder, type Pos } from "./boardLogic";
 import { BoardSide } from "./BoardSide";
 import { BoardToolbar } from "./BoardToolbar";
 import { MediaViewer } from "../MediaViewer";
+import { MoreVariationsDialog, ShotVariations } from "../variations";
 import { useBoardInput } from "./useBoardInput";
 import { useBoardPositions } from "./useBoardPositions";
 import { useBoardView } from "./useBoardView";
@@ -46,6 +48,9 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
   const [notice, setNotice] = useState<string | null>(null);
   // The card whose picture is shown large (B1465); null while the viewer is closed.
   const [viewing, setViewing] = useState<string | null>(null);
+  // The shot whose Variations panel is open, and the shots a "More pictures… / More clips…" dialog is for.
+  const [variationsOf, setVariationsOf] = useState<string | null>(null);
+  const [moreFor, setMoreFor] = useState<string[] | null>(null);
   const { cards, pos } = positions;
 
   // Cards that left the project (Undo, another tab, the agent) leave the selection too.
@@ -68,7 +73,10 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
       ? `${t("board.shot.untitled", { defaultValue: "Shot {n}", n: c.number ?? 0 })}${c.title ? ` · ${c.title}` : ""}`
       : c.title || t("board.freestyle.unnamed", { defaultValue: "Unnamed" });
   const shotIds = project.shots.map((s) => s.id);
-  const selectedShots = selection.filter((id) => shotIds.includes(id)).length;
+  const selectedShotIds = selection.filter((id) => shotIds.includes(id));
+  const selectedShots = selectedShotIds.length;
+  const variationsIndex = variationsOf ? shotIds.indexOf(variationsOf) : -1;
+  const variationsShot = variationsIndex >= 0 ? project.shots[variationsIndex] : null;
   const nextOrder = orderShots(shotIds, selection, pos);
   const canOrder = shotIds.length > 1 && !sameOrder(nextOrder, shotIds);
 
@@ -103,6 +111,9 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
           onOrder={() => void order()}
           onAddFiles={(files) => setAdding({ files, at: centre() })}
           onOpenLarge={selection.length === 1 && viewable.some((c) => c.id === selection[0]) ? () => setViewing(selection[0]) : undefined}
+          onVariations={selectedShots === 1 ? () => setVariationsOf(selectedShotIds[0]) : undefined}
+          onMorePictures={selectedShots >= 2 ? () => setMoreFor(selectedShotIds) : undefined}
+          onMoreClips={selectedShots >= 2 ? () => setMoreFor(selectedShotIds) : undefined}
         />
         <p id="board-keys-hint" className="muted-text board-tab__hint">
           {t("board.freestyle.keysHint", { defaultValue: "Drag cards anywhere. Keys: arrows go to the next card; Space selects; arrows move selected cards (Shift for a bigger step, Alt goes to the next card instead); Escape clears." })}
@@ -134,6 +145,19 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
           onClose={() => setViewing(null)}
         />
       ) : null}
+      {variationsShot ? (
+        <ShotVariations
+          projectId={project.id}
+          project={project}
+          shot={variationsShot}
+          number={variationsIndex + 1}
+          story={story}
+          quality={story.guide?.quality.takes[variationsShot.id]}
+          target={story.guide?.quality.target}
+          onClose={() => setVariationsOf(null)}
+        />
+      ) : null}
+      {moreFor ? <MoreVariationsDialog project={project} shotIds={moreFor} story={story} onClose={() => setMoreFor(null)} /> : null}
       {adding ? (
         <BoardAddPictures
           story={story}

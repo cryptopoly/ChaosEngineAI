@@ -11,7 +11,20 @@ vi.mock("../lead/LeadHold", async (original) => {
   return { ...real, useLeadHold: () => { leadHoldCalls.n += 1; return real.useLeadHold(); } };
 });
 
+// The Variations panel is its own work package: stand-ins show what the Shots page hands it.
+vi.mock("../variations", async () => {
+  const { createElement } = await import("react");
+  return {
+    ShotVariations: () => null,
+    VariationsButton: (props: { shot: StoryboardShot; onOpen: () => void }) =>
+      createElement("button", { type: "button", "data-variations-of": props.shot.id }, "Variations"),
+    MoreVariationsDialog: () => null,
+    takeGroups: () => [],
+  };
+});
+
 import { BrandKitPanel } from "../BrandKitPanel";
+import { LeadHoldProvider } from "../lead/LeadHold";
 import { PlanModelBar } from "../PlanModelBar";
 import { PlanProposal } from "../PlanProposal";
 import { PlanShotRow } from "../PlanShotRow";
@@ -153,6 +166,58 @@ describe("Plan tab parts (S8)", () => {
     expect(html).not.toContain(">Direction<");
     expect(html).toContain("lead-card");
     expect(html).toContain("Make them on Drafts");
+  });
+});
+
+describe("Shots page: each shot shown with its take (shot variations)", () => {
+  const take = (id: string, clip: string | null) => ({
+    id, still: `media/a/${id}/still.png`, clip, hashes: { still: `${id}s`, ...(clip ? { clip: `${id}c` } : {}) }, settings: {},
+    measuredSeconds: null, createdAt: 0, origin: "batch" as const, basis: null,
+  });
+
+  it("shows the take in use (opening large), the take count and Variations once the shot has a take", () => {
+    const p = project();
+    const s = shot("a", { title: "Steam", takes: [take("t1", "media/a/t1/clip.mp4"), take("t2", null)], activeTake: "t1" });
+    const html = renderToStaticMarkup(<PlanShotRow story={story(p)} projectId={p.id} shot={s} number={3} canAsk onModelMissing={noop} onVariations={noop} />);
+    expect(html).toMatch(/<button type="button" class="open-large plan-shot__picture" aria-label="Open shot 3 large"/);
+    // The take in use has a clip: its picture shows with a play mark, and opening it plays the clip.
+    expect(html).toContain("plan-shot__play");
+    expect(html).toContain("2 takes");
+    expect(html).toContain('data-variations-of="a"');
+    // The picture column comes before the text, so a phone puts it above.
+    expect(html.indexOf("plan-shot__media")).toBeLessThan(html.indexOf("plan-shot__main"));
+    const still = renderToStaticMarkup(
+      <PlanShotRow story={story(p)} projectId={p.id} shot={{ ...s, activeTake: "t2" }} number={3} canAsk onModelMissing={noop} onVariations={noop} />,
+    );
+    expect(still).toContain('aria-label="Open shot 3 large"');
+    expect(still).not.toContain("plan-shot__play");
+  });
+
+  it("shows an empty frame and nothing else before the shot has a take", () => {
+    const p = project();
+    const html = renderToStaticMarkup(<PlanShotRow story={story(p)} projectId={p.id} shot={shot("a")} number={1} canAsk onModelMissing={noop} onVariations={noop} />);
+    expect(html).toContain('class="plan-shot__picture plan-shot__picture--empty" aria-hidden="true"');
+    expect(html).not.toContain("Open shot 1 large");
+    expect(html).not.toContain("plan-shot__takes");
+    expect(html).not.toContain("data-variations-of");
+  });
+
+  it("offers Variations for every shot once a shot has a take, off with the reason while the lead holds the project", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
+    const fresh = project({ shots: [shot("a"), shot("b")] });
+    expect(renderToStaticMarkup(<PlanTab story={story(fresh)} project={fresh} imageGallery={[]} chat={{}} onTab={noop} />)).not.toContain("Variations for every shot");
+    const made = project({ shots: [shot("a", { takes: [take("t1", null)], activeTake: "t1" }), shot("b")] });
+    const html = renderToStaticMarkup(<PlanTab story={story(made)} project={made} imageGallery={[]} chat={{}} onTab={noop} />);
+    expect(html).toMatch(/<button type="button" class="secondary-button">Variations for every shot…<\/button>/);
+    // Every row has its picture column: the take in use for the first, an empty frame for the second.
+    expect(html.match(/[" ]plan-shot__picture[ "]/g)).toHaveLength(2);
+    expect(html).toContain("--plan-shot-ratio:16 / 9");
+    const held = renderToStaticMarkup(
+      <LeadHoldProvider value="The lead is working.">
+        <PlanTab story={story(made)} project={made} imageGallery={[]} chat={{}} onTab={noop} />
+      </LeadHoldProvider>,
+    );
+    expect(held).toMatch(/disabled="" title="The lead is working\.">Variations for every shot…/);
   });
 });
 

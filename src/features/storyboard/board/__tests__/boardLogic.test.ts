@@ -46,6 +46,14 @@ describe("board cards and layout", () => {
     ]);
   });
 
+  it("counts each shot's takes (its variations) on the card; a reference has none", () => {
+    const takes = [{ id: "t1", still: "a1.png", clip: null }, { id: "t2", still: "a2.png", clip: "a2.mp4" }, { id: "t3", still: "a1.png", clip: "a3.mp4" }];
+    const cards = boardCards(project([shot("a", { takes: takes as never, activeTake: "t1" }), shot("b")]));
+    expect(cards.map((c) => [c.id, c.takes])).toEqual([["a", 3], ["b", 0], ["c1", 0]]);
+    // The picture stays the take in use, whatever the count.
+    expect(cards[0].image).toBe("a1.png");
+  });
+
   it("keeps saved positions and lays out the rest: shots in a grid, references a row below", () => {
     const shots = Array.from({ length: COLUMNS + 1 }, (_, i) => shot(`s${i}`));
     const cards = boardCards(project(shots));

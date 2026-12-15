@@ -1,12 +1,18 @@
 /**
- * One shot on the Plan tab (S8): its title, length and prompts, editable in place (each saves when it loses
- * focus, as an ordinary edit), and "Rework with the model": a short chat about this shot. The model answers
- * with a new prompt and why; "Use this" applies only the fields it changed, as one edit (Undo works), and the
- * chat can go on from there.
+ * One shot on the Plan tab (S8): its picture or clip once it has a take (the take in use, opening large, with the
+ * take count and Variations), its title, length and prompts, editable in place (each saves when it loses focus, as
+ * an ordinary edit), and "Rework with the model": a short chat about this shot. The model answers with a new prompt
+ * and why; "Use this" applies only the fields it changed, as one edit (Undo works), and the chat can go on from there.
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PlayIcon } from "../../components/icons/ActionIcons";
 import type { StoryboardShot } from "../../types";
+import { shotViewerItems } from "./MediaViewer";
+import { OpenLarge } from "./OpenLarge";
+import { ProjectImage, ProjectVideo } from "./ProjectMedia";
+import { activeTakeOf } from "./storyboardLogic";
+import { VariationsButton } from "./variations";
 import { takeStyle } from "./planLogic";
 import { PlanReworkChat } from "./PlanReworkChat";
 import { roundSeconds, shotSeconds } from "./planLogic";
@@ -25,9 +31,33 @@ export interface PlanShotRowProps {
   /** The row that is the list's one Tab stop (PlanShotList); the others' fields leave the Tab order. Default true. */
   tabbable?: boolean;
   onModelMissing: () => void;
+  /** Opens the shot's Variations panel (the list keeps it); without it the row offers no Variations button. */
+  onVariations?: () => void;
 }
 
-export function PlanShotRow({ story, projectId, shot, number, canAsk, tabbable = true, onModelMissing }: PlanShotRowProps) {
+/** The shot's take in use as the row's picture (its still, else its clip) and what opening it large steps through. */
+function PlanShotPicture({ projectId, shot, number }: { projectId: string; shot: StoryboardShot; number: number }) {
+  const { t } = useTranslation("studio");
+  const take = activeTakeOf(shot);
+  const shotName = t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
+  const viewer = shotViewerItems(shot, (n) => `${shotName} · ${t("board.takes.take", { defaultValue: "Take {n}", n })}`);
+  if (!take || (!take.still && !take.clip)) {
+    return <span className="plan-shot__picture plan-shot__picture--empty" aria-hidden="true" />;
+  }
+  return (
+    <OpenLarge projectId={projectId} items={viewer.items} start={viewer.start} className="plan-shot__picture"
+      label={t("viewer.openShot", { defaultValue: "Open shot {n} large", n: number })}>
+      {take.still ? (
+        <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="plan-shot__thumb" thumb={256} />
+      ) : (
+        <ProjectVideo projectId={projectId} rel={take.clip} version={take.hashes.clip} className="plan-shot__thumb" />
+      )}
+      {take.clip ? <span className="plan-shot__play" aria-hidden="true"><PlayIcon width={14} height={14} /></span> : null}
+    </OpenLarge>
+  );
+}
+
+export function PlanShotRow({ story, projectId, shot, number, canAsk, tabbable = true, onModelMissing, onVariations }: PlanShotRowProps) {
   const { t } = useTranslation("studio");
   const rowRef = useRef<HTMLLIElement>(null);
   useCardTabStops(rowRef, tabbable);
@@ -101,6 +131,15 @@ export function PlanShotRow({ story, projectId, shot, number, canAsk, tabbable =
       aria-label={shot.title ? `${t("board.shot.untitled", { defaultValue: "Shot {n}", n: number })} · ${shot.title}` : t("board.shot.untitled", { defaultValue: "Shot {n}", n: number })}
     >
       <span className="plan-number" aria-hidden="true">{number}</span>
+      <div className="plan-shot__media">
+        <PlanShotPicture projectId={projectId} shot={shot} number={number} />
+        {shot.takes.length > 0 ? (
+          <div className="plan-shot__takes">
+            <span className="muted-text">{t("board.takes.count", { defaultValue: "{n, plural, one {# take} other {# takes}}", n: shot.takes.length })}</span>
+            {onVariations ? <VariationsButton shot={shot} onOpen={onVariations} /> : null}
+          </div>
+        ) : null}
+      </div>
       <div className="plan-shot__main">
         <div className="plan-shot__top">
           <input

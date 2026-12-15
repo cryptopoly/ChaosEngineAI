@@ -4233,6 +4233,127 @@
         "stops": "まず書き出しを止めている行を直してください。"
       },
       "makeFull": "{n} 本をフルサイズで作る"
+    },
+    "pictures": {
+      "row": {
+        "locked": "ショット {n} はロックされています。画像を作るには「ショット」でロックを解除してください。",
+        "upload": "このショットは自分の映像です。画像は必要ありません。",
+        "previous": "このショットは前のショットの終わりから続きます。専用の画像は必要ありません。",
+        "text": "このショットは文章から始まります。画像は必要ありません。",
+        "noWords": "まず、このショットで何が見えるかを書いてください。",
+        "label": "ショット {n}: {title}",
+        "seconds": "{n} 秒",
+        "edit": "ショットを編集",
+        "takes": "全 {n} テイク",
+        "retry": "再試行"
+      },
+      "goShots": "ショットへ",
+      "tile": {
+        "name": "画像 {n}",
+        "draft": "小さい下書き",
+        "picked": "{name}、映画で使用中",
+        "pick": "{name} を選ぶ",
+        "inFilm": "映画で使用中",
+        "open": "{name} を拡大して開く"
+      },
+      "more": {
+        "again": "画像をさらに作る",
+        "first": "画像を作る",
+        "title": "バリエーション",
+        "howMany": "枚数"
+      },
+      "refs": {
+        "title": "参照",
+        "label": "ショット {n} の参照",
+        "none": "スタイルもキャストもまだありません。文章だけで画像を作ります。",
+        "style": "スタイル",
+        "wordsOnly": "{name}: 文章のみ、画像は未選択"
+      },
+      "time": {
+        "unknown": "時間はまだ不明",
+        "about": "約 {time}",
+        "measured": "実測",
+        "estimated": "推定",
+        "measuredBasis": "このプロジェクトがこのコンピューターで作ったテイクから実測しました。",
+        "estimatedBasis": "モデルの数値から算出しました。このコンピューターではまだ計測していません。"
+      },
+      "making": {
+        "now": "作成中…",
+        "waiting": "順番待ち"
+      },
+      "picked": {
+        "clipBehind": "{name} を映画で使用します。映画のクリップは別の画像から作られたものです。「クリップ」でこの画像から作ってください。",
+        "plain": "{name} を映画で使用します。"
+      },
+      "noShots": "ショットがまだありません。先に書いてください。",
+      "makeMissing": "{n, plural, other {画像のない # 件のショットの画像を作る}}",
+      "allHave": "すべてのショットに画像があります",
+      "title": "画像",
+      "progress": "{total} 件中 {n} 件のショットで画像が選ばれています。",
+      "timeWhatModel": "{n, plural, other {画像 # 枚}}（{model}）",
+      "timeWhat": "{n, plural, other {画像 # 枚}}",
+      "oneModel": "すべての画像は映画の画像モデルで {width} × {height} で作られ、各行に表示されたスタイルとキャストの画像を使います。",
+      "oneModelPlain": "すべての画像は映画の画像モデルで映画のサイズで作られ、各行に表示されたスタイルとキャストの画像を使います。",
+      "goClips": "クリップへ",
+      "noWordsNote": "{n, plural, other {ショット {shots} にはまだ文章がないため、作成の対象外です。}}",
+      "lockedNote": "{n, plural, other {ロック中の # 件のショットに画像がありません。作成の対象外です。}}",
+      "writeWords": "文章を書く"
+    },
+    "clips": {
+      "row": {
+        "locked": "ショット {n} はロックされています。クリップを作るには「ショット」でロックを解除してください。",
+        "upload": "自分の映像です。",
+        "previous": "前のショットの終わりから始まります。",
+        "text": "文章から始まります。",
+        "sourceAlt": "選んだ画像",
+        "startsFrom": "画像 {n} から始まります。",
+        "noPicture": "まだ画像が選ばれていません。",
+        "uploadEmpty": "ショットのエディターで映像を読み込んでください。",
+        "pickFirst": "まず、このショットの画像を選んでください。",
+        "label": "ショット {n}: {title}",
+        "seconds": "{n} 秒",
+        "takes": "全 {n} テイク",
+        "retry": "再試行"
+      },
+      "tile": {
+        "nameFrom": "クリップ {n} · 画像 {picture} から",
+        "name": "クリップ {n}",
+        "makeFull": "フルサイズで作る"
+      },
+      "goPictures": "画像へ",
+      "size": {
+        "draft": "下書き",
+        "full": "フルサイズ",
+        "ofShot": "ショット {n} のサイズ",
+        "all": "すべてのショットのサイズ"
+      },
+      "more": {
+        "again": "クリップをさらに作る",
+        "first": "クリップを作る"
+      },
+      "picked": {
+        "plain": "{name} を映画で使用します。",
+        "withPicture": "{name} を映画で使用します。画像 {picture} も一緒に使います。"
+      },
+      "noShots": "ショットがまだありません。先に書いてください。",
+      "goShots": "ショットへ",
+      "tooLong": {
+        "some": "{n, plural, other {ショット {shots} は {width} × {height} ではこのコンピューターのメモリに収まりません。}}収まる最長のクリップは {longest} 秒です。",
+        "none": "{n, plural, other {ショット {shots} は {width} × {height} では、どの長さでもこのコンピューターのメモリに収まりません。}}",
+        "orDraft": "または下書きサイズで作ってください。",
+        "shorten": "{longest} 秒に短くする"
+      },
+      "makeMissing": "{n, plural, other {クリップのない # 件のショットのクリップを作る}}",
+      "allHave": "画像のあるすべてのショットにクリップがあります",
+      "title": "クリップ",
+      "progress": "{total} 件中 {n} 件のショットのクリップが映画で使われています。",
+      "sizes": "下書き {dw} × {dh}: 動きを確かめるための素早いサイズ。フルサイズ {fw} × {fh}: 映画用。下で 1 件ずつ、またはここですべて切り替えます。",
+      "noPicture": "{n, plural, other {# 件のショットにまだ画像が選ばれていません。}}",
+      "timeWhatModel": "{seconds} 秒分のクリップ（{model}）",
+      "timeWhat": "{seconds} 秒分のクリップ",
+      "small": "{n, plural, other {# 件のショットがフルサイズ設定なのに、映画では下書きを使っています。}}",
+      "makeSmallFull": "{n, plural, other {フルサイズで作る}}",
+      "lockedOut": "{n, plural, other {クリップのない # 件のショットはロック中です。}}"
     }
   }
 }

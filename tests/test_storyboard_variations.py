@@ -337,9 +337,13 @@ class OutputTests(VariationCase):
 
 class SizeRuleTests(VariationCase):
     def _final_still_with_a_draft_size_clip(self):
-        """The owner's case: a full-size still whose clip was made at the draft size; the take reads ``final``."""
+        """The owner's case: a full-size still whose clip was made at the draft size; the take reads ``final``.
+
+        A clip made at the draft size now makes its take a draft (WP5), so the older record is set by hand."""
         p = self.made(what="still")
         _, p = self.run_batch(p, Makers(self.src), "clip", draft=True, draft_sizes=DRAFT)
+        self.assertEqual(p.shots[0].active().renderPass, "draft")
+        p = self.store.mutate(p.id, None, lambda q, f: setattr(q.shots[0].active(), "renderPass", "final"), "older record")
         take = p.shots[0].active()
         self.assertEqual((take.renderPass, take.settings["stillWidth"], take.settings["clipWidth"]), ("final", 1280, 640))
         return p
@@ -530,7 +534,8 @@ class EstimateTests(VariationCase):
 
     def _owner_like(self, clip_seconds=(83, 83, 160, 241, 326, 414)):
         """The owner's project: takes marked final whose clips were made at the draft size, after the full size failed,
-        each clip queued behind the one before, so its recorded time includes that wait (about 83 s is real)."""
+        each clip queued behind the one before, so its recorded time includes that wait (about 83 s is real). A clip made
+        at the draft size now makes its take a draft (WP5), so the older ``final`` record is set by hand."""
         p = self.made(what="still")
         for _ in clip_seconds:
             _, p = self.run_batch(p, Makers(self.src), "clip", shot_ids=[p.shots[0].id], draft=True, draft_sizes=DRAFT)
@@ -538,6 +543,7 @@ class EstimateTests(VariationCase):
         def times(project, folder):
             shot = project.shots[0]
             for take, seconds in zip(shot.takes, clip_seconds):
+                take.renderPass = "final"
                 take.measuredSeconds = shot.seconds
                 take.settings = {**take.settings, "clipSeconds": float(seconds), "clipModel": VIDEO["name"]}
                 take.settings.pop("clipClock", None)

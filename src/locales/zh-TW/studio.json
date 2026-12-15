@@ -4233,6 +4233,127 @@
         "stops": "請先修正會阻止匯出的項目。"
       },
       "makeFull": "按完整尺寸重做 {n} 個"
+    },
+    "pictures": {
+      "row": {
+        "locked": "鏡頭 {n} 已鎖定。請在「鏡頭」中解鎖後再製作圖片。",
+        "upload": "這個鏡頭是你自己的素材，不需要圖片。",
+        "previous": "這個鏡頭接著上一個鏡頭的結尾，不需要自己的圖片。",
+        "text": "這個鏡頭從文字開始，不需要圖片。",
+        "noWords": "請先寫下這個鏡頭裡能看到什麼。",
+        "label": "鏡頭 {n}：{title}",
+        "seconds": "{n} 秒",
+        "edit": "編輯鏡頭",
+        "takes": "全部 {n} 個鏡次",
+        "retry": "重試"
+      },
+      "goShots": "前往鏡頭",
+      "tile": {
+        "name": "圖片 {n}",
+        "draft": "小草稿",
+        "picked": "{name}，用在影片中",
+        "pick": "選擇{name}",
+        "inFilm": "用在影片中",
+        "open": "放大檢視{name}"
+      },
+      "more": {
+        "again": "更多圖片",
+        "first": "製作圖片",
+        "title": "變體",
+        "howMany": "數量"
+      },
+      "refs": {
+        "title": "參考",
+        "label": "鏡頭 {n} 的參考",
+        "none": "還沒有風格和角色：只用文字製作圖片。",
+        "style": "風格",
+        "wordsOnly": "{name}：只有文字，未選圖片"
+      },
+      "time": {
+        "unknown": "時間暫不清楚",
+        "about": "約 {time}",
+        "measured": "實測",
+        "estimated": "估算",
+        "measuredBasis": "根據本專案在這台電腦上製作的鏡次實測。",
+        "estimatedBasis": "根據模型資料計算，尚未在這台電腦上計時。"
+      },
+      "making": {
+        "now": "製作中…",
+        "waiting": "排隊等待"
+      },
+      "picked": {
+        "clipBehind": "{name}已用在影片中。影片中的片段是用另一張圖片做的：請在「片段」中用這張圖片做一個。",
+        "plain": "{name}已用在影片中。"
+      },
+      "noShots": "還沒有鏡頭。請先寫鏡頭。",
+      "makeMissing": "{n, plural, other {為沒有圖片的 # 個鏡頭製作圖片}}",
+      "allHave": "每個鏡頭都有圖片",
+      "title": "畫面",
+      "progress": "{total} 個鏡頭中有 {n} 個已選好圖片。",
+      "timeWhatModel": "{n, plural, other {# 張圖片}}，使用 {model}",
+      "timeWhat": "{n, plural, other {# 張圖片}}",
+      "oneModel": "每張圖片都用影片的圖片模型以 {width} × {height} 製作，並使用該列顯示的風格和角色圖片。",
+      "oneModelPlain": "每張圖片都用影片的圖片模型以影片尺寸製作，並使用該列顯示的風格和角色圖片。",
+      "goClips": "前往片段",
+      "noWordsNote": "{n, plural, other {鏡頭 {shots} 還沒有文字，所以製作時會略過。}}",
+      "lockedNote": "{n, plural, other {# 個已鎖定的鏡頭沒有圖片，製作時會略過。}}",
+      "writeWords": "寫文字"
+    },
+    "clips": {
+      "row": {
+        "locked": "鏡頭 {n} 已鎖定。請在「鏡頭」中解鎖後再製作片段。",
+        "upload": "你自己的素材。",
+        "previous": "從上一個鏡頭的結尾開始。",
+        "text": "從文字開始。",
+        "sourceAlt": "選中的圖片",
+        "startsFrom": "從圖片 {n} 開始。",
+        "noPicture": "還沒有選中的圖片。",
+        "uploadEmpty": "請在鏡頭編輯器中匯入素材。",
+        "pickFirst": "請先為這個鏡頭選一張圖片。",
+        "label": "鏡頭 {n}：{title}",
+        "seconds": "{n} 秒",
+        "takes": "全部 {n} 個鏡次",
+        "retry": "重試"
+      },
+      "tile": {
+        "nameFrom": "片段 {n} · 來自圖片 {picture}",
+        "name": "片段 {n}",
+        "makeFull": "以完整尺寸製作"
+      },
+      "goPictures": "前往圖片",
+      "size": {
+        "draft": "草稿",
+        "full": "完整尺寸",
+        "ofShot": "鏡頭 {n} 的尺寸",
+        "all": "所有鏡頭的尺寸"
+      },
+      "more": {
+        "again": "更多片段",
+        "first": "製作片段"
+      },
+      "picked": {
+        "plain": "{name}已用在影片中。",
+        "withPicture": "{name}已用在影片中，圖片 {picture} 也一起使用。"
+      },
+      "noShots": "還沒有鏡頭。請先寫鏡頭。",
+      "goShots": "前往鏡頭",
+      "tooLong": {
+        "some": "{n, plural, other {鏡頭 {shots} 在 {width} × {height} 下超出這台電腦的記憶體。}}能放下的最長片段為 {longest} 秒。",
+        "none": "{n, plural, other {鏡頭 {shots} 在 {width} × {height} 下無論多長都超出這台電腦的記憶體。}}",
+        "orDraft": "或者以草稿尺寸製作。",
+        "shorten": "縮短到 {longest} 秒"
+      },
+      "makeMissing": "{n, plural, other {為沒有片段的 # 個鏡頭製作片段}}",
+      "allHave": "每個有圖片的鏡頭都有片段",
+      "title": "片段",
+      "progress": "{total} 個鏡頭中有 {n} 個的片段已用在影片中。",
+      "sizes": "草稿 {dw} × {dh}：速度快，用來檢查動作。完整尺寸 {fw} × {fh}：用於影片。在下方逐個切換，或在這裡全部切換。",
+      "noPicture": "{n, plural, other {# 個鏡頭還沒有選中的圖片。}}",
+      "timeWhatModel": "{seconds} 秒片段，使用 {model}",
+      "timeWhat": "{seconds} 秒片段",
+      "small": "{n, plural, other {# 個鏡頭設為完整尺寸，但影片中用的是草稿。}}",
+      "makeSmallFull": "{n, plural, other {以完整尺寸製作}}",
+      "lockedOut": "{n, plural, other {# 個沒有片段的鏡頭已鎖定。}}"
     }
   }
 }

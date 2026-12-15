@@ -5,7 +5,7 @@ import { API_BASE, TOKEN, openProject, writeFixtureMedia } from "./helpers";
 // Shot editor, cast and Make fixes from the 2026-12-15 review: Import footage offers this project's own takes
 // first and keeps the rest under "Other projects and the galleries"; a character with no name reads "Unnamed
 // character" (never its id) with Name it and Remove; an empty character is not a cast; Make leaves out a shot with
-// no prompt and says so, with a button that opens it; a picture imported into a shot with no prompt is not "done".
+// no prompt and says so, with a button that opens it.
 // Seeded through the backend's own API; nothing is rendered.
 
 const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
@@ -45,8 +45,7 @@ async function seed(request: APIRequestContext, name: string) {
 test("Import footage: this project's takes first, a take imports as a new take", async ({ page, request }) => {
   const project = await seed(request, "Import Footage Film");
   await openProject(page, "Import Footage Film", "Pictures");
-  await page.locator(".shot-card").first().focus();
-  await page.keyboard.press("Enter");
+  await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
   const editor = page.locator(".shot-editor");
   const own = editor.getByTestId("import-this-project");
   await expect(own.getByText("From this project")).toBeVisible();
@@ -65,8 +64,7 @@ test("Import footage: this project's takes first, a take imports as a new take",
 test("an unnamed character: never its id, and Name it saves a name", async ({ page, request }) => {
   const project = await seed(request, "Unnamed Cast Film");
   await openProject(page, "Unnamed Cast Film", "Pictures");
-  await page.locator(".shot-card").first().focus();
-  await page.keyboard.press("Enter");
+  await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
   const editor = page.locator(".shot-editor");
   const refs = editor.locator("fieldset.shot-editor__refs").first();
   await expect(refs.getByText("No name, words or picture yet, so no shot uses it.")).toBeVisible();
@@ -84,21 +82,20 @@ test("an empty character can be removed from the shot editor, and its Cast card 
   await openProject(page, "Empty Cast Film", "Cast");
   await expect(page.getByText("Empty: give it a name, a few words or a picture, or remove it.")).toBeVisible();
   await openProject(page, "Empty Cast Film", "Pictures");
-  await page.locator(".shot-card").first().focus();
-  await page.keyboard.press("Enter");
+  await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
   const refs = page.locator(".shot-editor fieldset.shot-editor__refs").first();
   await refs.getByRole("button", { name: "Remove" }).click();
   await expect(refs).not.toContainText("Unnamed character");
 });
 
-test("Make leaves out shots with no prompt, names them and opens the first; an imported still with no prompt is not done", async ({ page, request }) => {
+test("Make leaves out shots with no prompt, names them and opens the first", async ({ page, request }) => {
   await seed(request, "No Prompt Film");
   await openProject(page, "No Prompt Film", "Pictures");
-  const note = page.locator(".run-bar__unwritten");
-  await expect(note).toContainText("Shots 2, 3 have no prompt yet, so Make leaves them out.");
-  await expect(page.locator(".run-bar").getByRole("button", { name: /^Make 1 missing/ })).toBeVisible();
-  await expect(page.locator(".shot-card").nth(1)).not.toHaveClass(/shot-card--done/);
-  await note.getByRole("button", { name: "Write the prompt" }).click();
+  // Shot 1 has words and no picture; shot 2 has an imported picture and no words; shot 3 has neither.
+  const note = page.getByRole("note").filter({ hasText: "no words yet" });
+  await expect(note).toContainText("Shot 3 has no words yet, so Make leaves it out.");
+  await expect(page.getByRole("button", { name: "Make a picture for the 1 shot without one" })).toBeVisible();
+  await note.getByRole("button", { name: "Write the words" }).click();
   await expect(page.locator(".shot-editor")).toBeVisible();
-  await expect(page.locator(".shot-editor h3")).toHaveText("Shot 2");
+  await expect(page.locator(".shot-editor h3")).toHaveText("Shot 3");
 });

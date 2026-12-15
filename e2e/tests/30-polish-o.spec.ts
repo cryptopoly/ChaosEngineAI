@@ -121,25 +121,6 @@ test("Song longer than the film: the note and Cut the song into shots beside Tim
   await expect(page.getByRole("button", { name: "Use the song's length" })).toHaveCount(0);
 });
 
-test("Run bar: the Make drafts tooltip names the draft model and the time per draft", async ({ page, request }) => {
-  await planned(request, "Draft tooltip", 4);
-  const draft = { shots: 4, stills: 4, clips: 4, seconds: 36, stillSeconds: 36, clipSeconds: 200, basis: "estimated", imageModel: "Iris-3B Turbo", videoModel: "Vid", width: 640, height: 360 };
-  await page.route("**/api/storyboard/projects/*/estimate", (route) =>
-    route.fulfill({
-      json: {
-        what: "both", shots: 4, stills: 4, clips: 4, seconds: 2600, stillSeconds: 2400, clipSeconds: 200, peakGb: 12, totalGb: 64,
-        diskMb: null, basis: "estimated", missing: [], imageModel: "Slow One", videoModel: "Vid",
-        passes: { draft, final: { ...draft, imageModel: "Slow One", width: 1280, height: 720, seconds: 2600, stillSeconds: 2400 } },
-      },
-    }),
-  );
-  // The Overview's next-step card that also had this button was replaced by the stage rail (8e7215c9); the run bar
-  // keeps the tooltip, now with "Choose for final" in place of Keep.
-  await openProject(page, "Draft tooltip", "Pictures");
-  const make = page.getByRole("region", { name: "Make shots" }).getByRole("button", { name: /^Make drafts/ });
-  await expect(make).toHaveAttribute("title", "Quick stills with Iris-3B Turbo at 640 x 360. Choose the shots you like for final, then run the final pass. About 9 s per draft.");
-});
-
 test("Mixer: a project never rendered asks for no preview file", async ({ page, request }) => {
   await planned(request, "No preview", 2);
   const asked: string[] = [];

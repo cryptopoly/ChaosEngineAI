@@ -1,0 +1,230 @@
+/**
+ * Small parts the Pictures and Clips steps share (WP5): the time line (a plain figure, marked Measured or Estimated),
+ * the references strip, one picture or clip tile that is picked with a click, a tile for a step on its way, the
+ * Variations tile (how many, then make them, with the time), the run strip (the running or paused run, with Pause,
+ * Resume and Cancel), and the progress line with its meter.
+ */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { ExpandIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
+import { formatDuration } from "../../../../components/RunEstimateStrip";
+import type { JobProgress, StoryboardTake, VariationCount } from "../../../../types";
+import { BatchBar } from "../../BatchBar";
+import { PausedBatchBar } from "../../PausedBatchBar";
+import { ProjectImage, useProjectFileUrl } from "../../ProjectMedia";
+import type { TFn } from "../../qualityText";
+import { isBatchRunning } from "../../storyboardLogic";
+import type { UseStoryboardResult } from "../../useStoryboard";
+import { motionAllowed } from "../../variations/VariationTile";
+import { VARIATION_CHOICES, type MakingSlot, type RefChip, type TimeFigure } from "./makingLogic";
+import "./making.css";
+
+export function timeText(t: TFn, figure: TimeFigure | null | undefined): string {
+  if (!figure) return t("flow.pictures.time.unknown", { defaultValue: "time not known yet" });
+  return t("flow.pictures.time.about", { defaultValue: "about {time}", time: formatDuration(t, figure.seconds) });
+}
+
+/** "4 pictures: about 1 min 12 s" with Measured or Estimated beside it. */
+export function TimeLine({ what, figure, basis }: { what?: string; figure: TimeFigure | null | undefined; basis?: string | null }) {
+  const { t } = useTranslation("studio");
+  const tf = t as unknown as TFn;
+  return (
+    <p className="flow-make__time">
+      <span>
+        {what ? `${what}: ` : ""}
+        <strong>{timeText(tf, figure)}</strong>
+      </span>
+      {figure ? (
+        <span className={`badge ${figure.measured ? "success" : "muted"}`}>
+          {figure.measured ? t("flow.pictures.time.measured", { defaultValue: "Measured" }) : t("flow.pictures.time.estimated", { defaultValue: "Estimated" })}
+        </span>
+      ) : null}
+      {basis ? <span className="flow-make__basis muted-text">{basis}</span> : null}
+    </p>
+  );
+}
+
+/** The sentence under a time: where its figure comes from. */
+export function basisText(t: TFn, figure: TimeFigure | null | undefined): string | null {
+  if (!figure) return null;
+  return figure.measured
+    ? t("flow.pictures.time.measuredBasis", { defaultValue: "Measured from the takes this project made on this computer." })
+    : t("flow.pictures.time.estimatedBasis", { defaultValue: "Worked out from the model's figures, not yet timed on this computer." });
+}
+
+export function ProgressLine({ text, done, total, children }: { text: string; done: number; total: number; children?: ReactNode }) {
+  const share = total > 0 ? Math.min(100, (done / total) * 100) : 0;
+  return (
+    <div className="flow-make__progress">
+      <strong>{text}</strong>
+      <span className="flow-make__meter" aria-hidden="true">
+        <span style={{ width: `${share.toFixed(1)}%` }} />
+      </span>
+      <span className="flow-make__spacer" />
+      {children}
+    </div>
+  );
+}
+
+/** The style and the cast a shot's picture uses, each with its picture, or marked when it has none. */
+export function RefStrip({ projectId, refs, label }: { projectId: string; refs: RefChip[]; label: string }) {
+  const { t } = useTranslation("studio");
+  if (refs.length === 0) {
+    return <p className="muted-text flow-make__refs-none">{t("flow.pictures.refs.none", { defaultValue: "No style or cast yet: the words alone make the picture." })}</p>;
+  }
+  return (
+    <ul className="flow-make__refs" aria-label={label}>
+      {refs.map((ref) => {
+        const name = ref.kind === "style" ? (ref.name || t("flow.pictures.refs.style", { defaultValue: "Style" })) : ref.name || t("cast.unnamed", { defaultValue: "Unnamed" });
+        return (
+          <li key={ref.id} className={`flow-make__ref${ref.image ? "" : " flow-make__ref--words"}`}>
+            {ref.image ? <ProjectImage projectId={projectId} rel={ref.image.rel} version={ref.image.hash} className="flow-make__ref-img" thumb={256} /> : <span className="flow-make__ref-img" aria-hidden="true" />}
+            <span>{ref.image ? name : t("flow.pictures.refs.wordsOnly", { defaultValue: "{name}: words only, no picture picked", name })}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function HoverClip({ projectId, take, playing }: { projectId: string; take: StoryboardTake; playing: boolean }) {
+  const url = useProjectFileUrl(projectId, take.clip, take.hashes.clip);
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const node = video.current;
+    if (!node) return;
+    if (playing) void node.play().catch(() => undefined);
+    else {
+      node.pause();
+      node.currentTime = 0.1;
+    }
+  }, [playing, url]);
+  if (!url) return <span className="project-media-empty flow-tile__media" aria-hidden="true" />;
+  return <video ref={video} className="flow-tile__media" src={`${url}#t=0.1`} muted loop playsInline preload="metadata" aria-hidden="true" />;
+}
+
+export interface FlowTileProps {
+  projectId: string;
+  take: StoryboardTake;
+  kind: "picture" | "clip";
+  /** "Picture 2", "Clip 1 · from picture 2". */
+  name: string;
+  picked: boolean;
+  badges?: ReactNode;
+  disabled?: boolean;
+  /** Why picking is off (the lead holds the project). */
+  disabledTitle?: string;
+  onPick: () => void;
+  onOpen: () => void;
+  /** More buttons in the tile's corner ("Make at full size"). */
+  tools?: ReactNode;
+}
+
+/** A picture or a clip: a click picks it for the film; the corner opens it large. A clip plays muted on hover. */
+export function FlowTile({ projectId, take, kind, name, picked, badges, disabled, disabledTitle, onPick, onOpen, tools }: FlowTileProps) {
+  const { t } = useTranslation("studio");
+  const [playing, setPlaying] = useState(false);
+  const play = (on: boolean) => setPlaying(on && kind === "clip" && motionAllowed());
+  return (
+    <div
+      className={`flow-tile flow-tile--${kind}${picked ? " is-picked" : ""}`}
+      data-take-id={take.id}
+      onMouseEnter={() => play(true)}
+      onMouseLeave={() => play(false)}
+      onFocus={() => play(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) play(false);
+      }}
+    >
+      {kind === "clip" ? <HoverClip projectId={projectId} take={take} playing={playing} /> : <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="flow-tile__media" thumb={256} />}
+      <button
+        type="button"
+        className="flow-tile__hit"
+        aria-pressed={picked}
+        aria-label={picked ? t("flow.pictures.tile.picked", { defaultValue: "{name}, in the film", name }) : t("flow.pictures.tile.pick", { defaultValue: "Pick {name}", name })}
+        title={disabled ? disabledTitle : undefined}
+        disabled={disabled}
+        onClick={onPick}
+      />
+      <span className="flow-tile__badges">
+        {picked ? <span className="badge accent">{t("flow.pictures.tile.inFilm", { defaultValue: "In the film" })}</span> : null}
+        {badges}
+      </span>
+      <span className="flow-tile__label">{name}</span>
+      <span className="flow-tile__tools">
+        {tools}
+        <button type="button" className="secondary-button icon-button" aria-label={t("flow.pictures.tile.open", { defaultValue: "Open {name} large", name })}
+          title={t("viewer.open", { defaultValue: "Open large" })} onClick={onOpen}>
+          <ExpandIcon />
+        </button>
+      </span>
+    </div>
+  );
+}
+
+/** A picture or clip on its way: waiting its turn, or being made. */
+export function MakingTile({ slot, name }: { slot: MakingSlot; name: string }) {
+  const { t } = useTranslation("studio");
+  return (
+    <div className={`flow-tile flow-tile--making flow-tile--${slot.state}`} role="group" aria-label={name}>
+      <span className="flow-tile__making">
+        {slot.state === "running" ? t("flow.pictures.making.now", { defaultValue: "Making…" }) : t("flow.pictures.making.waiting", { defaultValue: "Waiting its turn" })}
+      </span>
+      <span className="flow-tile__label">{name}</span>
+    </div>
+  );
+}
+
+/** The Variations tile: how many (1, 2 or 4), the button, and what they take. */
+export function MoreTile({
+  idBase, count, onCount, label, time, disabled, title, onMake,
+}: {
+  idBase: string;
+  count: VariationCount;
+  onCount: (count: VariationCount) => void;
+  label: string;
+  time: string;
+  disabled?: boolean;
+  title?: string;
+  onMake: () => void;
+}) {
+  const { t } = useTranslation("studio");
+  return (
+    <div className="flow-tile flow-tile--add">
+      <span className="muted-text" id={`${idBase}-label`}>{t("flow.pictures.more.title", { defaultValue: "Variations" })}</span>
+      <div className="flow-make__actions">
+        <select className="text-input" aria-label={t("flow.pictures.more.howMany", { defaultValue: "How many" })} value={count}
+          onChange={(event) => onCount(Number(event.target.value) as VariationCount)}>
+          {VARIATION_CHOICES.map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+        <button type="button" className="secondary-button" disabled={disabled} title={title} onClick={onMake}>
+          <PlusIcon aria-hidden="true" /> {label}
+        </button>
+      </div>
+      <span className="muted-text">{time}</span>
+    </div>
+  );
+}
+
+/** The running or paused run: where it is, Pause, Resume and Cancel; nothing when no run is live. */
+export function RunStrip({ story, hold }: { story: UseStoryboardResult; hold: string | null }) {
+  const batch = story.batch;
+  if (batch && isBatchRunning(batch)) {
+    return (
+      <div className="run-bar run-bar--running">
+        <BatchBar batch={batch} progress={(story.batchProgress as JobProgress | null) ?? null} onCancel={() => void story.cancelBatch()}
+          onPause={story.pauseBatch ? () => void story.pauseBatch?.() : undefined} pausing={story.pausing}
+          waiting={story.waitingBatches ?? 0} onCancelWaiting={story.cancelWaiting ? () => void story.cancelWaiting?.() : undefined} />
+      </div>
+    );
+  }
+  if (batch?.state === "paused" && story.resumeBatch) {
+    return (
+      <div className="run-bar run-bar--running">
+        <PausedBatchBar batch={batch} progress={story.batchProgress ?? null} busy={story.busy} hold={hold}
+          onResume={() => void story.resumeBatch?.()} onCancel={() => void story.cancelBatch()} />
+      </div>
+    );
+  }
+  return null;
+}

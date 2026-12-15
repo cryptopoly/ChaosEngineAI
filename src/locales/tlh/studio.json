@@ -4233,6 +4233,127 @@
         "stops": null
       },
       "makeFull": null
+    },
+    "pictures": {
+      "row": {
+        "locked": null,
+        "upload": null,
+        "previous": null,
+        "text": null,
+        "noWords": null,
+        "label": null,
+        "seconds": null,
+        "edit": null,
+        "takes": null,
+        "retry": null
+      },
+      "goShots": null,
+      "tile": {
+        "name": null,
+        "draft": null,
+        "picked": null,
+        "pick": null,
+        "inFilm": null,
+        "open": null
+      },
+      "more": {
+        "again": null,
+        "first": null,
+        "title": null,
+        "howMany": null
+      },
+      "refs": {
+        "title": null,
+        "label": null,
+        "none": null,
+        "style": null,
+        "wordsOnly": null
+      },
+      "time": {
+        "unknown": null,
+        "about": null,
+        "measured": null,
+        "estimated": null,
+        "measuredBasis": null,
+        "estimatedBasis": null
+      },
+      "making": {
+        "now": null,
+        "waiting": null
+      },
+      "picked": {
+        "clipBehind": null,
+        "plain": null
+      },
+      "noShots": null,
+      "makeMissing": null,
+      "allHave": null,
+      "title": null,
+      "progress": null,
+      "timeWhatModel": null,
+      "timeWhat": null,
+      "oneModel": null,
+      "oneModelPlain": null,
+      "goClips": null,
+      "noWordsNote": null,
+      "lockedNote": null,
+      "writeWords": null
+    },
+    "clips": {
+      "row": {
+        "locked": null,
+        "upload": null,
+        "previous": null,
+        "text": null,
+        "sourceAlt": null,
+        "startsFrom": null,
+        "noPicture": null,
+        "uploadEmpty": null,
+        "pickFirst": null,
+        "label": null,
+        "seconds": null,
+        "takes": null,
+        "retry": null
+      },
+      "tile": {
+        "nameFrom": null,
+        "name": null,
+        "makeFull": null
+      },
+      "goPictures": null,
+      "size": {
+        "draft": null,
+        "full": null,
+        "ofShot": null,
+        "all": null
+      },
+      "more": {
+        "again": null,
+        "first": null
+      },
+      "picked": {
+        "plain": null,
+        "withPicture": null
+      },
+      "noShots": null,
+      "goShots": null,
+      "tooLong": {
+        "some": null,
+        "none": null,
+        "orDraft": null,
+        "shorten": null
+      },
+      "makeMissing": null,
+      "allHave": null,
+      "title": null,
+      "progress": null,
+      "sizes": null,
+      "noPicture": null,
+      "timeWhatModel": null,
+      "timeWhat": null,
+      "small": null,
+      "makeSmallFull": null,
+      "lockedOut": null
     }
   }
 }

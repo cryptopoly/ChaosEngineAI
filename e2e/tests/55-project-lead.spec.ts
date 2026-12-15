@@ -553,17 +553,13 @@ for (const size of SIZES) {
       await openProject(page, project.name, "Pictures");
       const note = page.locator(".lead-hold-note");
       await expect(note).toContainText("While the lead works, making, exporting and loading a chat model are off.");
-      const runBar = page.locator(".run-bar");
-      // "Write the prompt" only opens a shot's editor, and editing stays possible.
-      await expect(runBar.getByRole("button", { name: "Write the prompt" })).toBeEnabled();
-      for (const button of await runBar.getByRole("button").all()) {
-        if ((await button.textContent()) === "Write the prompt") continue;
-        await expect(button).toBeDisabled();
-        await expect(button).toHaveAttribute("title", "The lead is making clip 2 of 3.");
-      }
-      // Text and order can still be edited.
-      await expect(page.locator("article.shot-card").first().locator("input.shot-card__title")).toBeEnabled();
-      await expect(page.getByRole("button", { name: "Add shot" }).first()).toBeEnabled();
+      const pictures = page.locator("#project-panel-pictures");
+      // Making is off, with the lead's reason as the title; a shot's editor still opens, so editing stays possible.
+      const more = pictures.getByRole("button", { name: "More pictures" }).first();
+      await expect(more).toBeDisabled();
+      await expect(more).toHaveAttribute("title", "The lead is making clip 2 of 3.");
+      await expect(pictures.getByRole("button", { name: "Edit shot" }).first()).toBeEnabled();
+      await expect(pictures.getByRole("button", { name: "Write the words" })).toBeEnabled();
       await shoot(page, `${size.name}-hold-drafts`);
       await openProjectTab(page, "Export");
       await expect(page.getByRole("button", { name: /^Export (MP4|anyway)/ })).toBeDisabled();
@@ -621,7 +617,7 @@ for (const size of SIZES) {
       await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
       await expect(page.locator("#project-panel-pictures")).toBeVisible();
       await expect(page.locator(".stage-rail__panel")).toContainText("Pictures · Add your first shot.");
-      await expect(page.getByRole("button", { name: "Add shot" }).first()).toBeVisible();
+      await expect(page.locator("#project-panel-pictures").getByRole("button", { name: "Go to Shots" })).toBeVisible();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-voice-by-hand`);
       await openProjectTab(page, "Overview");

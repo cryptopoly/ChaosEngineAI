@@ -7,6 +7,7 @@ import type { LeadReady, LeadSnapshot, RestPlan, RestStepId } from "../../../../
 import type { StoryboardProject, StoryboardReference } from "../../../../types";
 import { hasClipInFilm, makesPicture, pickedPicture, shotSize } from "../pictures/makingLogic";
 import { KEEP_GOING_DEFAULT_HOURS, clampHours } from "../../../chat/keepGoing";
+import { jobWhat } from "../../lead/jobWhat";
 
 export type RestControl =
   /** Nothing read yet: the button shows and starts. */
@@ -22,7 +23,8 @@ export function restControl(lead: LeadSnapshot | null): RestControl {
   const run = lead?.run ?? null;
   const step = lead?.rest?.current ?? null;
   const going = Boolean(run && run.state !== "stopped");
-  if (going && run?.job === "rest") return { kind: "running", step };
+  // The step a render is making goes first (run 2: the header read "Style" while the pictures were being made).
+  if (going && run?.job === "rest") return { kind: "running", step: (lead?.job ? jobWhat(lead)?.step : null) ?? step };
   if (going || lead?.turn.running) return { kind: "lead" };
   if (lead?.rest && lead.rest.current === null) return { kind: "done" };
   return { kind: "start", step };

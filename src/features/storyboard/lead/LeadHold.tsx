@@ -7,6 +7,7 @@
 import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { jobWhatText } from "./jobWhat";
 import type { LeadHold } from "./leadGate";
 
 const LeadHoldContext = createContext<string | null>(null);
@@ -19,7 +20,8 @@ export function useLeadHold(): string | null {
 
 export function holdReason(t: TFunction<"studio">, hold: LeadHold | null): string | null {
   if (!hold) return null;
-  if (hold.what) return t("lead.hold.making", { defaultValue: "The lead is making {what}.", what: hold.what });
+  const what = jobWhatText(t as never, hold.what);
+  if (what) return t("lead.hold.making", { defaultValue: "The lead is making {what}.", what });
   if (hold.rendering) return t("lead.hold.rendering", { defaultValue: "The lead has a render running." });
   if (hold.waiting) return t("lead.hold.waiting", { defaultValue: "The lead is waiting for your OK on Overview." });
   return t("lead.hold.working", { defaultValue: "The lead is working." });

@@ -15,6 +15,8 @@ export interface LeadNote {
   shots?: number | number[];
   shot?: number;
   tries?: number;
+  /** cast-words: the cast picture was not made yet, or the pictures model takes none. */
+  why?: "not-made" | "model";
 }
 
 export interface LeadSnapshot {

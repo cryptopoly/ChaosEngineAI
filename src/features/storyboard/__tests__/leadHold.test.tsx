@@ -20,7 +20,7 @@ const MAKING = "The lead is making clip 2 of 4.";
 
 describe("what the lead's state holds", () => {
   it("holds while it renders, works or waits for an OK, and not otherwise", () => {
-    expect(holdReason(t, leadHold(status("rendering", { jobPhase: "clip 2 of 4", resting: true })))).toBe(MAKING);
+    expect(holdReason(t, leadHold(status("rendering", { jobWhat: { step: "clips", n: 2, total: 4 }, resting: true })))).toBe(MAKING);
     expect(holdReason(t, leadHold(status("rendering")))).toBe("The lead has a render running.");
     expect(holdReason(t, leadHold(status("thinking")))).toBe("The lead is working.");
     expect(holdReason(t, leadHold(status("approval")))).toBe("The lead is waiting for your OK on Overview.");

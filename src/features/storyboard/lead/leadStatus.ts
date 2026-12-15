@@ -3,6 +3,7 @@
  * model. Pure: `leadStatus` gives the state, and the screens word it.
  */
 import type { LeadSnapshot } from "../../../api/storyboardLead";
+import { jobWhat, type JobWhat } from "./jobWhat";
 
 export type LeadState =
   | "idle"        // no lead at work: the stage's own sentence and button show
@@ -17,8 +18,8 @@ export type LeadState =
 
 export interface LeadStatus {
   state: LeadState;
-  /** rendering: the job's own words for where it is ("clip 2 of 4"), and the time left when it is known. */
-  jobPhase?: string | null;
+  /** rendering: what the job makes, in the step's words ("clip 2 of 4"), and the time left when it is known. */
+  jobWhat?: JobWhat | null;
   etaSeconds?: number | null;
   /** The chat model is unloaded while the render runs. */
   resting: boolean;
@@ -44,7 +45,7 @@ export function leadStatus(lead: LeadSnapshot | null, hasShots: boolean): LeadSt
   if (working && (lead.job || resting || run?.phase === "waiting_job")) {
     return {
       state: "rendering", resting, active,
-      jobPhase: lead.job?.progress?.phase ?? lead.job?.label ?? run?.waitingOn?.label ?? null,
+      jobWhat: jobWhat(lead),
       etaSeconds: lead.job?.progress?.etaSeconds ?? null,
     };
   }

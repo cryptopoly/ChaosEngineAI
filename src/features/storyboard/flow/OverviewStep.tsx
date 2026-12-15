@@ -8,7 +8,7 @@ import { FilmCard } from "./overview/FilmCard";
 import { FilmSoFar } from "./overview/FilmSoFar";
 import { ModelsCard } from "./overview/ModelsCard";
 import { useAudioModels } from "./overview/audioModels";
-import { musicModelReady, musicSecondsFor, timeRows } from "./overview/overviewLogic";
+import { draftClipSize, musicModelReady, musicSecondsFor, timeRows } from "./overview/overviewLogic";
 import { TimeTable } from "./overview/TimeTable";
 import { useFilmTimes } from "./overview/useFilmTimes";
 import type { FlowStepProps } from "./stepProps";
@@ -44,7 +44,7 @@ export function OverviewStep({ story, project, timeline, deps, render, onOpenSho
           onOpenAppTab={deps.onOpenAppTab} openRequest={settingsRequest} adviceNotice />
       </div>
       <div className="flow-overview__column">
-        <TimeTable rows={rows} draftSize={guide?.quality.draftSize ?? null} fullSize={{ width: d.width, height: d.height }} musicModel={d.musicModel ?? null} />
+        <TimeTable rows={rows} draftSize={draftClipSize(times.draftClips, guide?.quality)} fullSize={{ width: d.width, height: d.height }} musicModel={d.musicModel ?? null} />
         <FilmSoFar story={story} project={project} timeline={timeline} render={render} onOpenShot={(shotId) => onOpenShot(shotId)} quality={guide?.quality} />
       </div>
     </div>

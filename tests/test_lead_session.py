@@ -384,13 +384,17 @@ class ReadyTests(unittest.TestCase):
     def test_notes_say_what_fell_short(self):
         from backend_service.storyboard.models import BatchRecord, BatchResult, Shot, Take
 
-        shots = [Shot(id=f"s{n}", order=n, takes=[Take(id=f"t{n}", settings={"castNote": "words"} if n == 1 else {})],
-                      activeTake=f"t{n}") for n in (1, 2, 3)]
+        # Run 2, film B: a picture made before the cast picture existed is not blamed on the pictures model.
+        cast_notes = {1: "No pictures of Ada yet, so they went in as words only.",
+                      4: "The still model takes no reference pictures, so Ada went in as words only."}
+        shots = [Shot(id=f"s{n}", order=n, takes=[Take(id=f"t{n}", settings={"castNote": cast_notes[n]} if n in cast_notes else {})],
+                      activeTake=f"t{n}") for n in (1, 2, 3, 4)]
         results = [BatchResult(shotId="s2", kind="clip", state="failed"), BatchResult(shotId="s2", kind="clip", state="done"),
                    BatchResult(shotId="s3", kind="clip", state="failed")]
         project = self.project.model_copy(update={"shots": shots, "batches": [BatchRecord(id="b1", what="clip", results=results)]})
         notes = ready.notes(project)
-        self.assertIn({"code": "cast-words", "shots": 1}, notes)
+        self.assertIn({"code": "cast-words", "shots": 1, "why": "not-made"}, notes)
+        self.assertIn({"code": "cast-words", "shots": 1, "why": "model"}, notes)
         self.assertIn({"code": "tries", "shot": 2, "tries": 2}, notes)
         self.assertIn({"code": "failed", "shots": [3]}, notes)
         with mock.patch("backend_service.keep_going.project_state.no_music_model", return_value=None):

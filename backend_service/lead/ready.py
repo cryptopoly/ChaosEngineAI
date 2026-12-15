@@ -265,13 +265,18 @@ def notes(project: Any) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     if project.song is None and not any(a.kind == "music" for a in project.audio) and no_music_model():
         out.append({"code": "no-music"})
-    words_only = 0
+    from backend_service.storyboard.cast import note_reason
+
+    words_only: dict[str, int] = {}  # why: the cast picture was not made yet, or the model takes none
     for shot in project.shots:
         take = shot.active()
-        if take is not None and take.settings.get("castNote"):
-            words_only += 1
-    if words_only:
-        out.append({"code": "cast-words", "shots": words_only})
+        note = str(take.settings.get("castNote") or "") if take is not None else ""
+        if note:
+            why = note_reason(note)
+            words_only[why] = words_only.get(why, 0) + 1
+    for why in ("not-made", "model"):
+        if words_only.get(why):
+            out.append({"code": "cast-words", "shots": words_only[why], "why": why})
     tries: dict[str, int] = {}
     failed: set[str] = set()
     for batch in project.batches:

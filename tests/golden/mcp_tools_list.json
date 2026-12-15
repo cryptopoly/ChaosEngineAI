@@ -859,7 +859,7 @@
           "type": "integer"
         },
         "draft": {
-          "description": "Make drafts: the fast image model at a smaller size.",
+          "description": "Make drafts: the fast image model at a smaller size. Not for clip or both: each shot's clip size (Draft or Full size, set on Clips) decides its clip, and pictures are made at full size.",
           "type": "boolean"
         },
         "force": {

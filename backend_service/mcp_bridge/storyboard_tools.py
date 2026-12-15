@@ -559,7 +559,8 @@ def storyboard_generate(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     _refuse_blank_still_prompts(pid, what, args.get("shot_ids"))
     shot_ids = list(args["shot_ids"]) if "shot_ids" in args else None
     force = bool(args.get("force"))
-    runs = _clip_size_runs(pid, what, shot_ids, force)
+    # count and take_id belong to variations: a call with them goes to the batch as it is, which refuses it.
+    runs = None if "count" in args or "take_id" in args else _clip_size_runs(pid, what, shot_ids, force)
     if runs is not None:
         batches: list[Any] = []
         for n, (run_what, ids, draft) in enumerate(runs):

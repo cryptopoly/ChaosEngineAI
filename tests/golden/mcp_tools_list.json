@@ -872,6 +872,10 @@
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
+        "count": {
+          "description": "Variations a shot: 1, 2 or 4.",
+          "type": "integer"
+        },
         "draft": {
           "description": "Make drafts: the fast image model at a smaller size.",
           "type": "boolean"
@@ -896,15 +900,22 @@
           "maxItems": 500,
           "type": "array"
         },
+        "take_id": {
+          "description": "more-clips, one shot: the take whose still the clips start from (default: the take in use).",
+          "maxLength": 64,
+          "type": "string"
+        },
         "what": {
-          "description": "final: redo only the shots marked Keep for final, with the quality image model. redo-clip: new clip from the current still; redo-still: new still, old clip kept until remade.",
+          "description": "final: redo only the shots marked Keep for final, with the quality image model. redo-clip: new clip from the current still; redo-still: new still, old clip kept until remade. more-stills / more-clips: count extra takes to pick from, only when the user asks; the take in use stays.",
           "enum": [
             "still",
             "clip",
             "both",
             "final",
             "redo-clip",
-            "redo-still"
+            "redo-still",
+            "more-stills",
+            "more-clips"
           ],
           "type": "string"
         }

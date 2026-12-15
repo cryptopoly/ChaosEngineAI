@@ -123,8 +123,8 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
                                                 "more-stills", "more-clips"],
                      "description": "final: redo only the shots marked Keep for final, with the quality image model. "
                      "redo-clip: new clip from the current still; redo-still: new still, old clip kept until remade. "
-                     "more-stills / more-clips: variations, only when the user asks: count extra takes a shot to "
-                     "pick from (storyboard_shot pick_take); the take in use stays."},
+                     "more-stills / more-clips: count extra takes to pick from, only when the user asks; "
+                     "the take in use stays."},
             "draft": {"type": "boolean", "description": "Make drafts: the fast image model at a smaller size."},
             "count": {"type": "integer", "description": "Variations a shot: 1, 2 or 4."},
             "take_id": {"type": "string", "maxLength": 64, "description": "more-clips, one shot: the take whose still "

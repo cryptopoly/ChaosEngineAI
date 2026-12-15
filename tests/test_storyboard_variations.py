@@ -272,6 +272,11 @@ class OutputTests(VariationCase):
         self.assertEqual(record.state, "failed")
         self.assertEqual((p.shots[0].activeTake, p.shots[0].status), before)
         self.assertEqual(len(p.shots[0].takes), 4)
+        # The lead's notes count tries at the take in use: four variations are not "four tries", nor a failed shot.
+        from backend_service.lead import ready
+
+        with mock.patch("backend_service.keep_going.project_state.no_music_model", lambda: False):
+            self.assertEqual([n for n in ready.notes(p) if n["code"] in ("tries", "failed")], [])
 
     def test_a_stale_shot_stays_stale_through_a_cancelled_variation_batch(self):
         p = self.made()

@@ -3879,6 +3879,7 @@
     "summary": "{n, plural, one {# prise} other {# prises}}. « Utiliser celle-ci » en met une dans le film.",
     "none": "Aucune prise pour l’instant.",
     "button": "Variations · {n}",
+    "buttonPlain": "Variations",
     "buttonTitle": "Toutes les images et tous les clips de ce plan, pour choisir celui que le film utilise.",
     "morePictures": "Plus d’images",
     "moreClips": "Plus de clips",

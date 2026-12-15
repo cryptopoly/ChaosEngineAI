@@ -3879,6 +3879,7 @@
     "summary": "{n, plural, one {# take} other {# takes}}. Use this puts one in the film.",
     "none": "No takes yet.",
     "button": "Variations · {n}",
+    "buttonPlain": "Variations",
     "buttonTitle": "Every picture and clip of this shot, to pick the one the film uses.",
     "morePictures": "More pictures",
     "moreClips": "More clips",

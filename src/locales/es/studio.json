@@ -3879,6 +3879,7 @@
     "summary": "{n, plural, one {# toma} other {# tomas}}. Usar esta pone una en la película.",
     "none": "Aún no hay tomas.",
     "button": "Variaciones · {n}",
+    "buttonPlain": "Variaciones",
     "buttonTitle": "Todas las imágenes y clips de este plano, para elegir el que usa la película.",
     "morePictures": "Más imágenes",
     "moreClips": "Más clips",

@@ -3879,6 +3879,7 @@
     "summary": "{n, plural, one {# Take} other {# Takes}}. Mit „Diesen verwenden“ kommt einer in den Film.",
     "none": "Noch keine Takes.",
     "button": "Variationen · {n}",
+    "buttonPlain": "Variationen",
     "buttonTitle": "Alle Bilder und Clips dieses Shots, um den zu wählen, den der Film nutzt.",
     "morePictures": "Mehr Bilder",
     "moreClips": "Mehr Clips",

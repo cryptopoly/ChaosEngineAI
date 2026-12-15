@@ -3879,6 +3879,7 @@
     "summary": "{n, plural, other {테이크 #개}}. 이것 사용을 누르면 영상에 들어갑니다.",
     "none": "아직 테이크가 없습니다.",
     "button": "변형 · {n}",
+    "buttonPlain": "변형",
     "buttonTitle": "이 샷의 모든 이미지와 클립입니다. 영상에 쓸 것을 고를 수 있습니다.",
     "morePictures": "이미지 더 만들기",
     "moreClips": "클립 더 만들기",

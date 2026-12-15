@@ -3879,6 +3879,7 @@
     "summary": "{n, plural, other {# 個版本}}。按「使用此版本」即可放進影片。",
     "none": "還沒有版本。",
     "button": "變體 · {n}",
+    "buttonPlain": "變體",
     "buttonTitle": "此鏡頭的所有圖片和片段，從中挑選影片要用的那個。",
     "morePictures": "更多圖片",
     "moreClips": "更多片段",

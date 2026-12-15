@@ -245,3 +245,22 @@ def lyric_captions(project_id: str, body: LyricCaptionsRequest) -> dict[str, Any
             raise HTTPException(status_code=409, detail={"code": cause.code, "message": str(cause)}) from cause
         raise
     return {**shared._payload(project), "timing": used, "notes": notes}
+
+
+@router.get("/api/storyboard/projects/{project_id}/score")
+def score_status(request: Request, project_id: str) -> dict[str, Any]:
+    """What "Make the score" would make: the music model that can run now (or the one needed), length and words."""
+    from backend_service.storyboard import score
+
+    shared = _shared()
+    project = shared._guard(shared.get_store().load, project_id)
+    return score.status(request.app.state.chaosengine, project)
+
+
+@router.post("/api/storyboard/projects/{project_id}/score")
+def make_score(request: Request, project_id: str) -> dict[str, Any]:
+    """Make the film's score from the brief and put it on the music lane (one Undo step). Waits for the music."""
+    from backend_service.storyboard import score
+
+    shared = _shared()
+    return shared._payload(shared._guard(score.make, request, project_id))

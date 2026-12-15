@@ -486,6 +486,37 @@ class PlanRouteTests(StoryboardRouteCase):
             self.assertEqual((out["filled"]["added"], out["filled"]["short"], out["shotCap"]), (2, False, 10.0))
             self.post(f"/projects/{pid}/plan/fill", {"shots": shots}, code=400)  # no length to fill to
 
+    def test_make_the_score_names_the_model_and_puts_it_on_the_music_lane(self):
+        from tests.storyboard_fixtures import fake_wav
+
+        pid, data = self.create(shots=2)
+        self.op(pid, data["project"]["revision"], "set_plan", {"brief": "A trailer with a big orchestral score.", "filmSeconds": 30})
+        wav = fake_wav(self.base / "score.wav")
+        asked = {}
+
+        def made(request, body, source="ui"):
+            asked.update(body.model_dump(), source=source)
+            return {"items": [{"id": "trk1"}], "seconds": 1.0}
+
+        with mock.patch("backend_service.mcp_bridge.models.music_model", lambda state, instrumental=False: None), \
+                mock.patch("backend_service.mcp_bridge.models.score_advice", lambda state: {"id": "ace", "name": "ACE Music", "installed": False}), \
+                mock.patch("backend_service.keep_going.project_state.no_music_model", return_value="Not installed."):
+            info = self.get(f"/projects/{pid}/score")
+            self.assertEqual((info["model"], info["needed"]["name"], info["wanted"]), (None, "ACE Music", True))
+            out = self.post(f"/projects/{pid}/score", {}, code=409)
+            self.assertIn("Get ACE Music", out["detail"]["message"])
+        with mock.patch("backend_service.mcp_bridge.models.music_model", lambda state, instrumental=False: {"id": "m1", "name": "Score Maker"}), \
+                mock.patch("backend_service.routes.music.generate_music_locked", made), \
+                mock.patch("backend_service.music_library.audio_path", lambda track_id: wav):
+            info = self.get(f"/projects/{pid}/score")
+            self.assertEqual((info["model"]["name"], info["seconds"]), ("Score Maker", 18))  # 2 shots of 4 s + 10 s spare
+            out = self.post(f"/projects/{pid}/score", {})
+        self.assertEqual((asked["modelId"], asked["instrumental"], asked["seconds"], asked["source"]), ("m1", True, 18, "storyboard"))
+        self.assertEqual(asked["caption"], "A trailer with a big orchestral score")
+        self.assertEqual([a["kind"] for a in out["project"]["audio"]], ["music"])
+        sound = next(s for s in out["guide"]["stages"]["stages"] if s["id"] == "sound")
+        self.assertEqual(sound["status"], "done")
+
     def test_rework_unknown_shot_and_fonts(self):
         pid, _ = self.create(shots=1)
         self.post(f"/projects/{pid}/plan/rework", {"shotId": "s_missing", "message": "x"}, code=404)

@@ -2,7 +2,7 @@
  * The takes of one shot as small thumbnails. One radio group with a roving tabindex: Tab enters on the
  * active take, arrows / Home / End move focus, Enter or Space picks it (on the take in use: opens it large).
  */
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardSize, StoryboardTake, StoryboardTakeQuality } from "../../types";
 import { ProjectImage, ProjectVideo } from "./ProjectMedia";
@@ -26,9 +26,11 @@ export interface TakesStripProps {
   quality?: Record<string, StoryboardTakeQuality>;
   /** The film's size, named in a draft's explanation. */
   target?: StoryboardSize | null;
+  /** Shown at the end of the row, after Compare (the shot card's Variations button). */
+  after?: ReactNode;
 }
 
-export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCompare, onOpen, tabStops = true, quality, target }: TakesStripProps) {
+export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCompare, onOpen, tabStops = true, quality, target, after }: TakesStripProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -87,18 +89,22 @@ export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCom
       })}
     </div>
   );
-  if (!onCompare || takes.length < 2) return strip;
+  const compare = onCompare && takes.length >= 2;
+  if (!compare && !after) return strip;
   return (
     <div className="takes-strip__row">
       {strip}
-      <button
-        type="button"
-        className="secondary-button takes-strip__compare"
-        title={t("board.compare.openTitle", { defaultValue: "Two takes side by side, with what made each one." })}
-        onClick={onCompare}
-      >
-        {t("board.compare.short", { defaultValue: "Compare" })}
-      </button>
+      {compare ? (
+        <button
+          type="button"
+          className="secondary-button takes-strip__compare"
+          title={t("board.compare.openTitle", { defaultValue: "Two takes side by side, with what made each one." })}
+          onClick={onCompare}
+        >
+          {t("board.compare.short", { defaultValue: "Compare" })}
+        </button>
+      ) : null}
+      {after}
     </div>
   );
 }

@@ -44,6 +44,8 @@ export interface RunBarProps {
   pausing?: boolean;
   /** `guide.quality`: the film's size and the draft size, so the bar says what each choice makes. */
   quality?: StoryboardQuality | null;
+  /** Runs waiting for the running one to end ("1 more run waiting"). */
+  waiting?: number;
 }
 
 export type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -79,7 +81,7 @@ export function RunBar(props: RunBarProps) {
   if (running && batch) {
     return (
       <div className="run-bar run-bar--running">
-        <BatchBar batch={batch} progress={(batchProgress as JobProgress | null) ?? null} onCancel={onCancel} onPause={props.onPause} pausing={props.pausing} />
+        <BatchBar batch={batch} progress={(batchProgress as JobProgress | null) ?? null} onCancel={onCancel} onPause={props.onPause} pausing={props.pausing} waiting={props.waiting} />
       </div>
     );
   }

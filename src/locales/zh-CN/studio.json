@@ -1843,7 +1843,12 @@
       "title": "正在制作镜头",
       "titleDraft": "制作草稿",
       "titleFinal": "定稿渲染",
-      "failedSoFar": "{n, plural, other {# 个镜头未能生成。它们的卡片会说明原因和处理方法。}}"
+      "failedSoFar": "{n, plural, other {# 个镜头未能生成。它们的卡片会说明原因和处理方法。}}",
+      "titleVariations": "正在制作变体",
+      "pictureOf": "图片 {n} / {total}",
+      "clipOf": "片段 {n} / {total}",
+      "waiting": "{n, plural, other {还有 # 个任务在等待}}",
+      "failedVariations": "{n, plural, other {# 个变体未能生成。各镜头的变体面板会说明原因。}}"
     },
     "conflictNotice": "已在别处更改；显示的是最新版本",
     "defaults": {
@@ -3630,7 +3635,8 @@
     "openPicture": "放大查看图片 {n}",
     "previous": "上一个",
     "next": "下一个",
-    "place": "第 {n} 个，共 {count} 个"
+    "place": "第 {n} 个，共 {count} 个",
+    "footer": "此版本"
   },
   "startFilm": {
     "title": "你想制作什么影片？",
@@ -3860,6 +3866,92 @@
       "title": "更改影片的格式？",
       "body": "{n, plural, other {已制作 # 个镜头。它们会被标为已过期，在你重新制作之前保留原来的图片和片段。}}",
       "confirm": "更改"
+    }
+  },
+  "variations": {
+    "title": "{shot} · 变体",
+    "summary": "{n, plural, other {# 个版本}}。点“使用此版本”即可放进影片。",
+    "none": "还没有版本。",
+    "button": "变体 · {n}",
+    "buttonTitle": "此镜头的所有图片和片段，从中挑选影片要用的那个。",
+    "morePictures": "更多图片",
+    "moreClips": "更多片段",
+    "moreClipsFrom": "用这张图片做更多片段",
+    "moreClipsFromNamed": "用{name}做更多片段",
+    "from": "来自{name}",
+    "picture": "图片 {n}",
+    "noPicture": "无图片",
+    "clip": "片段 {n}",
+    "clipOf": "{picture}，片段 {n}",
+    "noClipYet": "还没有片段",
+    "coming": "制作中",
+    "howMany": "要几个？",
+    "size": "尺寸",
+    "sizeDraft": "草稿",
+    "sizeFull": "完整尺寸",
+    "draftNote": "草稿只是草图。定稿渲染会以完整尺寸重新制作。",
+    "eachSize": "每个变体都按其所依据版本的尺寸制作。",
+    "timeLoading": "正在估算时间…",
+    "timeFor": "{n} 个约需 {time}。",
+    "timeEach": "每多一个变体，就会再多花一次同样的时间。",
+    "timeUnknown": "做出第一个之前无法得知时间。",
+    "memory": "运行时约需 {size}。",
+    "memoryShort": "当前的空闲内存可能放不下。",
+    "start": "开始",
+    "cancel": "取消",
+    "notStarted": "没能开始。请稍后再试。",
+    "started": "已开始。新的变体做好后会显示在这里。",
+    "locked": "镜头 {n} 已锁定。解锁后才能制作变体。",
+    "limit": "镜头 {n} 有 {takes} 个版本。一个镜头最多 {max} 个。请先丢弃一些。",
+    "noSource": "此镜头没有可用来制作片段的图片。请先制作一张图片。",
+    "use": "使用此版本",
+    "used": "{name} 现在用在影片中。",
+    "stillOnly": "这张图片还没有片段。在做出片段之前，影片会略过这个镜头。",
+    "makeItsClip": "制作它的片段",
+    "discard": "丢弃",
+    "discardOne": "丢弃{name}",
+    "discarded": "已丢弃{name}。",
+    "discardedMany": "{n, plural, other {已丢弃 # 个版本。}}",
+    "discardOthers": "丢弃其他版本",
+    "discardOthersTitle": "移除影片所用版本以外的所有版本。撤销即可恢复。",
+    "undone": "已撤销。",
+    "compare": "比较勾选的两个",
+    "compareTitle": "勾选两个版本，并排比较。",
+    "compareShort": "比较",
+    "compareTwo": "一次只能两个。请先取消勾选一个。",
+    "tick": "比较{name}",
+    "mark": {
+      "inFilm": "用在影片中",
+      "new": "新"
+    },
+    "tile": {
+      "open": "{name}：放大查看"
+    },
+    "placeholder": {
+      "waiting": "等待中",
+      "making": "制作中…",
+      "makingStep": "制作中… 第 {step} / {total} 步",
+      "failed": "未能生成"
+    },
+    "tryAgain": "重试",
+    "live": {
+      "making": "正在制作变体 {n} / {total}",
+      "waiting": "{n, plural, other {# 个变体在排队}}"
+    },
+    "menu": {
+      "morePictures": "更多图片…",
+      "moreClips": "更多片段…",
+      "moreClipsFrom": "用这张图片做更多片段…"
+    },
+    "many": {
+      "title": "为每个镜头制作变体",
+      "titleSome": "为 {n, plural, other {# 个镜头}}制作变体",
+      "covers": "{total, plural, other {# 个镜头}}中的 {n} 个。已锁定的镜头和不适用的镜头会被略过。",
+      "what": "再做",
+      "pictures": "图片",
+      "clips": "片段（来自每个镜头所用的图片）",
+      "nonePictures": "这里没有能再做图片的镜头。已锁定的镜头、上传的内容和不从图片开始的镜头都会被略过。",
+      "noneClips": "这里还没有能再做片段的镜头。镜头需要先有图片；已锁定的镜头和上传的内容会被略过。"
     }
   }
 }

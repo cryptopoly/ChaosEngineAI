@@ -1,18 +1,28 @@
 /**
  * The sticky bar while a batch runs: where it is, Pause (stops after the step in progress and keeps the rest, S-M2)
- * and one Cancel for the whole batch.
+ * and one Cancel for the whole batch. A variations run counts its pictures or clips ("picture 3 of 8"), and runs
+ * waiting their turn behind it are counted ("1 more run waiting").
  */
 import { useTranslation } from "react-i18next";
 import { JobProgressLine } from "../../components/JobProgressLine";
 import type { JobProgress, StoryboardBatchRecord } from "../../types";
-import { batchProgress, type BatchProgress } from "./storyboardLogic";
+import { batchProgress, isVariationBatch, type BatchProgress } from "./storyboardLogic";
 import "./pause.css";
 import "./quality.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
-/** "Shot 3 of 8 · stills, then clips". Pure so the wording is tested. */
+/** "Shot 3 of 8 · stills, then clips"; a variations run: "Shot 2 of 3 · Picture 3 of 8". Pure so the wording is tested. */
 export function batchProgressText(t: TFn, progress: BatchProgress): string {
+  if (progress.variation) {
+    const n = Math.min(progress.total, progress.done + 1);
+    const step =
+      progress.kind === "stills"
+        ? t("board.batch.pictureOf", { defaultValue: "Picture {n} of {total}", n, total: progress.total })
+        : t("board.batch.clipOf", { defaultValue: "Clip {n} of {total}", n, total: progress.total });
+    if (progress.shotCount < 2) return step;
+    return `${t("board.batch.shotOf", { defaultValue: "Shot {n} of {total}", n: progress.shotNumber, total: progress.shotCount })} · ${step}`;
+  }
   const kind =
     progress.kind === "stills"
       ? t("board.batch.kind.stills", { defaultValue: "stills" })
@@ -35,6 +45,7 @@ export function BatchBar({
   onCancel,
   onPause,
   pausing = false,
+  waiting = 0,
 }: {
   batch: StoryboardBatchRecord;
   /** Live progress from the backend: "clip 2 of 4", elapsed, time left timed on this machine. */
@@ -44,6 +55,8 @@ export function BatchBar({
   onPause?: () => void;
   /** Pause was pressed: the step in progress finishes first. */
   pausing?: boolean;
+  /** Runs waiting for this one to end. */
+  waiting?: number;
 }) {
   const { t } = useTranslation("studio");
   const progress = batchProgress(batch);
@@ -55,7 +68,9 @@ export function BatchBar({
     <div className="batch-bar" role="status" aria-live="polite">
       <div className="batch-bar__text">
         <strong>
-          {batch.draft
+          {isVariationBatch(batch)
+            ? t("board.batch.titleVariations", { defaultValue: "Making variations" })
+            : batch.draft
             ? t("board.batch.titleDraft", { defaultValue: "Making drafts" })
             : batch.what === "final"
               ? t("board.batch.titleFinal", { defaultValue: "Final pass" })
@@ -70,7 +85,22 @@ export function BatchBar({
       </div>
       <JobProgressLine progress={live} running startedAt={batch.createdAt ? batch.createdAt * 1000 : null} />
       <progress className="batch-bar__meter" max={Math.max(1, total)} value={done} aria-hidden="true" />
-      {failedShots > 0 ? (
+      {waiting > 0 ? (
+        <p className="batch-bar__count batch-bar__waiting">
+          {t("board.batch.waiting", {
+            defaultValue: "{n, plural, one {# more run waiting} other {# more runs waiting}}",
+            n: waiting,
+          })}
+        </p>
+      ) : null}
+      {failedShots > 0 && isVariationBatch(batch) ? (
+        <p className="batch-bar__failed">
+          {t("board.batch.failedVariations", {
+            defaultValue: "{n, plural, one {# variation did not render. The shot's Variations panel says why.} other {# variations did not render. The Variations panel of each shot says why.}}",
+            n: batch.results.filter((r) => r.state === "failed").length,
+          })}
+        </p>
+      ) : failedShots > 0 ? (
         <p className="batch-bar__failed">
           {t("board.batch.failedSoFar", {
             defaultValue: "{n, plural, one {# shot did not render. Its card says why and what to do.} other {# shots did not render. Their cards say why and what to do.}}",

@@ -1843,7 +1843,12 @@
       "title": "Making shots",
       "titleDraft": "Making drafts",
       "titleFinal": "Final pass",
-      "failedSoFar": "{n, plural, one {# shot did not render. Its card says why and what to do.} other {# shots did not render. Their cards say why and what to do.}}"
+      "failedSoFar": "{n, plural, one {# shot did not render. Its card says why and what to do.} other {# shots did not render. Their cards say why and what to do.}}",
+      "titleVariations": "Making variations",
+      "pictureOf": "Picture {n} of {total}",
+      "clipOf": "Clip {n} of {total}",
+      "waiting": "{n, plural, one {# more run waiting} other {# more runs waiting}}",
+      "failedVariations": "{n, plural, one {# variation did not render. The shot's Variations panel says why.} other {# variations did not render. The Variations panel of each shot says why.}}"
     },
     "conflictNotice": "Changed elsewhere; showing the latest",
     "defaults": {
@@ -3630,7 +3635,8 @@
     "openPicture": "Open picture {n} large",
     "previous": "Previous",
     "next": "Next",
-    "place": "{n} of {count}"
+    "place": "{n} of {count}",
+    "footer": "This take"
   },
   "startFilm": {
     "title": "What film do you want to make?",
@@ -3860,6 +3866,92 @@
       "title": "Change the film's format?",
       "body": "{n, plural, one {# shot is already made. It is marked out of date and keeps its picture and clip until you make it again.} other {# shots are already made. They are marked out of date and keep their pictures and clips until you make them again.}}",
       "confirm": "Change it"
+    }
+  },
+  "variations": {
+    "title": "{shot} · Variations",
+    "summary": "{n, plural, one {# take} other {# takes}}. Use this puts one in the film.",
+    "none": "No takes yet.",
+    "button": "Variations · {n}",
+    "buttonTitle": "Every picture and clip of this shot, to pick the one the film uses.",
+    "morePictures": "More pictures",
+    "moreClips": "More clips",
+    "moreClipsFrom": "More clips from this picture",
+    "moreClipsFromNamed": "More clips from {name}",
+    "from": "From {name}",
+    "picture": "Picture {n}",
+    "noPicture": "No picture",
+    "clip": "Clip {n}",
+    "clipOf": "{picture}, clip {n}",
+    "noClipYet": "No clip yet",
+    "coming": "On the way",
+    "howMany": "How many?",
+    "size": "Size",
+    "sizeDraft": "Draft",
+    "sizeFull": "Full size",
+    "draftNote": "A draft is a sketch. The final pass makes it again at full size.",
+    "eachSize": "Each variation is made at the size of the take it varies.",
+    "timeLoading": "Working out the time…",
+    "timeFor": "About {time} for {n}.",
+    "timeEach": "Each variation adds the same time again.",
+    "timeUnknown": "The time is not known until one is made.",
+    "memory": "Needs about {size} while it runs.",
+    "memoryShort": "That may not fit in the free memory now.",
+    "start": "Start",
+    "cancel": "Cancel",
+    "notStarted": "It did not start. Try again in a moment.",
+    "started": "Started. The new variations show here as they are made.",
+    "locked": "Shot {n} is locked. Unlock it to make variations.",
+    "limit": "Shot {n} has {takes} takes. A shot holds {max}. Discard some first.",
+    "noSource": "This shot has no picture to start clips from. Make a picture first.",
+    "use": "Use this",
+    "used": "{name} is in the film now.",
+    "stillOnly": "This picture has no clip yet. The film leaves this shot out until one is made.",
+    "makeItsClip": "Make its clip",
+    "discard": "Discard",
+    "discardOne": "Discard {name}",
+    "discarded": "{name} discarded.",
+    "discardedMany": "{n, plural, one {# take discarded.} other {# takes discarded.}}",
+    "discardOthers": "Discard the others",
+    "discardOthersTitle": "Takes out every take but the one in the film. Undo brings them back.",
+    "undone": "Undone.",
+    "compare": "Compare the two ticked",
+    "compareTitle": "Tick two takes, then compare them side by side.",
+    "compareShort": "Compare",
+    "compareTwo": "Two at a time. Untick one first.",
+    "tick": "Compare {name}",
+    "mark": {
+      "inFilm": "In the film",
+      "new": "New"
+    },
+    "tile": {
+      "open": "{name}: open large"
+    },
+    "placeholder": {
+      "waiting": "Waiting",
+      "making": "Making…",
+      "makingStep": "Making… step {step} of {total}",
+      "failed": "Did not render"
+    },
+    "tryAgain": "Try again",
+    "live": {
+      "making": "Variation {n} of {total} is being made",
+      "waiting": "{n, plural, one {# variation waits its turn} other {# variations wait their turn}}"
+    },
+    "menu": {
+      "morePictures": "More pictures…",
+      "moreClips": "More clips…",
+      "moreClipsFrom": "More clips from this picture…"
+    },
+    "many": {
+      "title": "Variations for every shot",
+      "titleSome": "Variations for {n, plural, one {# shot} other {# shots}}",
+      "covers": "{n} of {total, plural, one {# shot} other {# shots}}. Locked shots and shots this does not work on are left out.",
+      "what": "Make more",
+      "pictures": "Pictures",
+      "clips": "Clips, from the picture each shot uses",
+      "nonePictures": "No shot here can make more pictures. Locked shots, uploads and shots that do not start from a picture are left out.",
+      "noneClips": "No shot here can make more clips yet. A shot needs a picture first, and locked shots and uploads are left out."
     }
   }
 }

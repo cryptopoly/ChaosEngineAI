@@ -209,9 +209,16 @@ def start_download(
     if music_patterns:
         from backend_service.helpers.text_gguf import matched_size_bytes
 
-        music_bytes = matched_size_bytes(_hub_repo_files(repo).get("files") or [], music_patterns)
+        # The patterns name folders (``dit/*``), so sum the recursive listing: the top-level one holds only
+        # LICENSE and README, which made the ACE Music total read 0.0 GB and the bar jump to 99 %.
+        listing = _hub_repo_files(repo)
+        music_bytes = matched_size_bytes(listing.get("allFiles") or listing.get("files") or [], music_patterns)
         if music_bytes > 0:
             total_gb = _bytes_to_gb(music_bytes)
+        elif any("/" in pattern for pattern in music_patterns):
+            # The listing could not be read: the row's own size beats the whole-repo total of other precisions.
+            catalog_gb = _known_repo_size_gb(repo, catalog_only=True)
+            total_gb = round(float(catalog_gb) * 1e9 / 1024 ** 3, 2) if catalog_gb else None
     # A caller that names its files (GPU dictation rows skip the .nemo archive and pictures) sizes the bar with
     # those files, not the whole repo. The Hub listing is top level only, so a pattern with a folder is left alone.
     if selection is not None:

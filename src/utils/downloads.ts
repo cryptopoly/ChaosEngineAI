@@ -28,13 +28,26 @@ export function failedDownloadStatus(repo: string, error: string): DownloadStatu
   };
 }
 
+/**
+ * The total size to show, or `null` when it is not real: missing, zero, one that reads as 0.0 GB, or smaller than
+ * what has already arrived (a wrong total). With `null` only what is known is shown (the bytes so far).
+ */
+export function knownDownloadTotalGb(download?: DownloadStatus | null): number | null {
+  if (!download) return null;
+  const totalGb = typeof download.totalGb === "number" && Number.isFinite(download.totalGb) ? download.totalGb : 0;
+  if (totalGb < 0.05) return null;
+  const downloadedGb = Math.max(0, download.downloadedGb ?? 0);
+  if (downloadedGb > totalGb * 1.05 && download.state !== "completed") return null;
+  return totalGb;
+}
+
 export function downloadProgressLabel(download?: DownloadStatus | null): string {
   const preparing = () => i18next.t("library:download.preparing", { defaultValue: "Preparing download..." });
   const pausedLabel = () => i18next.t("library:download.paused", { defaultValue: "Paused" });
   if (!download) return preparing();
   const paused = download.state === "cancelled";
   if (!paused && download.state !== "downloading") return "";
-  const totalGb = typeof download.totalGb === "number" && download.totalGb > 0 ? download.totalGb : null;
+  const totalGb = knownDownloadTotalGb(download);
   const downloadedGb = Math.max(0, download.downloadedGb ?? 0);
   if (downloadedGb <= 0 && (download.progress ?? 0) <= 0) {
     return paused ? pausedLabel() : preparing();
@@ -56,7 +69,7 @@ export function downloadProgressLabel(download?: DownloadStatus | null): string 
 export function downloadSizeTooltip(download?: DownloadStatus | null): string {
   if (!download) return "";
   const downloadedGb = Math.max(0, download.downloadedGb ?? 0);
-  const totalGb = typeof download.totalGb === "number" && download.totalGb > 0 ? download.totalGb : null;
+  const totalGb = knownDownloadTotalGb(download);
   if (totalGb !== null && downloadedGb > 0) return `${number(downloadedGb)} / ${number(totalGb)} GB`;
   if (totalGb !== null) return i18next.t("library:download.sizeTotalGb", { size: number(totalGb), defaultValue: "{size} GB total" });
   if (downloadedGb > 0) return i18next.t("library:download.sizeDownloadedGb", { size: number(downloadedGb), defaultValue: "{size} GB downloaded" });
@@ -66,7 +79,7 @@ export function downloadSizeTooltip(download?: DownloadStatus | null): string {
 /** The row progress bar: a filled share (0 to 100) when the total size is known, else `null` (an indeterminate bar). */
 export function downloadProgressPercent(download?: DownloadStatus | null): number | null {
   if (!download) return null;
-  const totalGb = typeof download.totalGb === "number" && download.totalGb > 0 ? download.totalGb : null;
+  const totalGb = knownDownloadTotalGb(download);
   if (totalGb === null) return null;
   const downloadedGb = Math.max(0, download.downloadedGb ?? 0);
   const raw = Number.isFinite(download.progress) ? download.progress : downloadedGb / totalGb;

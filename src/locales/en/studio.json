@@ -1872,12 +1872,8 @@
       "automaticFast": "Automatic: fastest ({name})",
       "automaticLook": "Automatic: keeps a character's look ({name})",
       "automaticQuality": "Automatic: best quality ({name})",
-      "stillTime": "{name}: about {time} per still at {width} x {height}",
-      "finalImageModel": "Final pass image model",
-      "useFast": "Use the fast model",
-      "useFastHint": "{name}, about {time} per still"
+      "stillTime": "{name}: about {time} per still at {width} x {height}"
     },
-    "defaultsSummary": "{aspect} · {resolution} · {fps} fps · {imageModel} · {videoModel} · voice {voice}",
     "editor": {
       "discard": "Discard changes",
       "discardBody": "This shot has edits that were not saved. Closing now throws them away.",
@@ -3038,7 +3034,6 @@
   "exportTab": {
     "bundleBody": "One .chaosfilm file with the shots, takes, cast pictures and sound, to back up the project or open it on another computer.",
     "bundleTitle": "Project bundle",
-    "openStoryboard": "Open in Drafts",
     "line": {
       "cloned": "A cloned voice is used, so the AI tag is always written.",
       "noCaptions": "No captions.",
@@ -3053,7 +3048,6 @@
       "loudnessOff": "The sound is left as mixed (no loudness target).",
       "upscale": "It is scaled up to {size} at the end: more pixels, not more detail."
     },
-    "openMixer": "Open Sound",
     "extrasTitle": "Captions and extras",
     "extrasAiOn": "AI tag",
     "extrasAiOff": "No AI tag",
@@ -3065,7 +3059,6 @@
   "overview": {
     "cast": "{n, plural, =0 {no cast} one {# in the cast} other {# in the cast}}",
     "noSound": "no sound yet",
-    "defaultsTitle": "Film setup",
     "sheet": "Shots",
     "sound": "{n, plural, one {# sound clip} other {# sound clips}}",
     "staleBadge": "Stale",
@@ -3490,19 +3483,11 @@
     "line": {
       "upscaleSharp": "It is scaled up to {size} at the end with the AI upscaler."
     },
-    "stops": "Stops the export",
-    "worthFixing": "Worth fixing",
-    "forInfo": "For your information",
     "stopsNone": "Nothing stops the export.",
     "stopsVideoTools": "The video tools are not installed yet: install them below, then the export can run.",
-    "worthFixingNone": "Nothing to fix.",
     "fix": {
-      "plan": "Open Shots",
-      "song": "Open the song step",
-      "cast": "Open Cast",
       "shot": "Open shot {n}"
-    },
-    "title": "Ready to export?"
+    }
   },
   "editor": {
     "clip": {
@@ -3723,22 +3708,14 @@
       }
     },
     "setup": {
-      "brief": "Your brief",
       "noBrief": "Without a brief the lead goes on from the film as it is: it makes what is missing.",
-      "size": "Film size",
-      "sizeNote": "Fits, Tight and Will not fit say what this computer can make with the film's clips model. Shape, frame rate and models are in Film setup.",
       "before": "Before we start",
       "checking": "Checking the models…",
       "fixFirst": "Start is off until the lines marked above are fixed.",
       "again": "Start the lead again",
       "start": "Start the lead",
       "byHand": "Work by hand instead",
-      "checkingFirst": "Start is off while the models are checked.",
-      "tell": "Tell the lead what this film is",
-      "briefPlaceholder": "What happens, who is in it, how it should look and sound, how long.",
-      "saveBrief": "Save the brief",
-      "cancelBrief": "Cancel",
-      "editBrief": "Edit the brief"
+      "checkingFirst": "Start is off while the models are checked."
     },
     "status": {
       "setup": "Waiting for you to check the setup.",
@@ -4036,6 +4013,393 @@
       "openLarge": "Open {name} large",
       "dropHint": "Drop or paste a picture here to add it as your own.",
       "inUseNote": "In use: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead."
+    },
+    "shots": {
+      "shotN": "Shot {n}",
+      "noPicture": "No picture yet",
+      "titleOf": "Title of shot {n}",
+      "lengthOf": "Length of shot {n}",
+      "shorter": "Shorter",
+      "seconds": "{n} s",
+      "longer": "Longer",
+      "locked": "Locked",
+      "blank": "No words yet, so this shot cannot be made. Write what we see.",
+      "carries": "Carries on from the end of shot {n}.",
+      "carryPicture": "Its picture is the last frame of shot {n}.",
+      "see": "What we see",
+      "seePlaceholder": "Who, where, light, framing",
+      "seeOf": "What we see in shot {n}",
+      "moves": "What moves",
+      "movesPlaceholder": "What moves, and how the camera moves",
+      "movesOf": "What moves in shot {n}",
+      "castOf": "Who is in shot {n}",
+      "inShot": "In this shot",
+      "unnamed": "Unnamed",
+      "noCast": "No cast. Add characters in Cast to choose them here.",
+      "atCap": "{n} s is the longest clip at this film's size. Extend adds a shot that carries on from this one.",
+      "suggests": "The writer suggests",
+      "useThis": "Use this",
+      "keepMine": "Keep mine",
+      "writing": "Writing…",
+      "rewrite": "Rewrite",
+      "extend": "Extend",
+      "up": "Move shot {n} up",
+      "upShort": "Move up",
+      "down": "Move shot {n} down",
+      "downShort": "Move down",
+      "remove": "Remove shot {n}",
+      "removeShort": "Remove",
+      "length": {
+        "stillShort": "Every shot is at its longest ({cap} s), and {n} s are still missing. Add a shot or extend one.",
+        "stillLong": "Every shot is at {min} s. Remove a shot to make the film shorter.",
+        "label": "Length",
+        "total": "{n, plural, one {# shot} other {# shots}}, {seconds} s",
+        "seconds": "{n} s",
+        "asAsked": "as asked.",
+        "of": "{total} s of {target} s",
+        "short": "{n} s short.",
+        "long": "{n} s too long.",
+        "spread": "Spread {n} s over the shots",
+        "takeOff": "Take {n} s off the shots",
+        "segment": "Shot {n}: {seconds} s"
+      },
+      "needBrief": "Write a few words about the film on Overview first.",
+      "writingShots": "Writing the shots…",
+      "add": "Add a shot",
+      "kept": "The project lead wrote {n, plural, one {# shot} other {# shots}} for this film.",
+      "keptUse": "Use them",
+      "keptDrop": "Discard",
+      "landedRedo": "New shots: {n, plural, one {# shot} other {# shots}}, {seconds} s. Change any of them; Undo brings the old ones back.",
+      "landed": "The writer wrote {n, plural, one {# shot} other {# shots}}, {seconds} s. Change any of them; Undo takes them away.",
+      "undo": "Undo",
+      "emptyLength": "No shots yet. The writer can suggest them from the brief, the length ({seconds} s), the style and the cast. You can change every one.",
+      "empty": "No shots yet. The writer can suggest them from the brief, the style and the cast. You can change every one.",
+      "suggest": "Suggest shots",
+      "addByHand": "Add a shot by hand",
+      "toOverview": "Go to Overview",
+      "noCastYet": "There is no cast yet. Shots written now cannot use character pictures.",
+      "redo": "Redo all shots"
+    },
+    "timeline": {
+      "automatic": "Automatic",
+      "automaticWith": "Automatic ({model})",
+      "effects": {
+        "cancelled": "Stopped. No sound was made.",
+        "describe": "Describe a sound",
+        "hint": "Stone grinding as a gate opens",
+        "make": "Make it at {time}",
+        "making": "Making the sound for {time}…",
+        "model": "Model",
+        "needs": "No sound model can run here ({reason}). Get {model} under Music > Models.",
+        "noModel": "No sound model can run here. Install one under Music > Models.",
+        "none": "No effects",
+        "noneLine": "No effects made in this film. The clips keep their own sound when it is on.",
+        "one": "One effect with {model}",
+        "seconds": "Seconds",
+        "title": "Effects"
+      },
+      "empty": "Nothing to put together yet. Make the clips first.",
+      "heldByBatch": "Wait for the shots being made.",
+      "lane": {
+        "clipSound": "Clip sound",
+        "clips": "Clips",
+        "noTitle": "No title.",
+        "title": "Title"
+      },
+      "loading": "Reading…",
+      "music": {
+        "cancelled": "Stopped. No take was made.",
+        "count": "Takes",
+        "inFilm": "In the film",
+        "length": "{seconds} s: the film's {film} s and {spare} s more, faded out at the end, so the music never stops before the film does.",
+        "make": "{n, plural, one {Make # take} other {Make # takes}}",
+        "makeMore": "{n, plural, one {Make # more take} other {Make # more takes}}",
+        "makingTakes": "{n, plural, one {Making # take…} other {Making # takes…}}",
+        "model": "Model",
+        "needs": "No music model can run here ({reason}). Get {model} under Music > Models.",
+        "noModel": "No music model can run here ({reason}). Install one under Music > Models.",
+        "none": "No music",
+        "noneLine": "No music in this film.",
+        "pause": "Pause {take}",
+        "play": "Play {take}",
+        "take": "Take {n}",
+        "takeOut": "Take the music out of the film",
+        "takes": "{n, plural, one {# take} other {# takes}}",
+        "takesList": "Music takes",
+        "title": "Music",
+        "use": "Use this",
+        "words": "The music in words",
+        "wordsHint": "Instruments, mood, tempo, where it builds and how it ends.",
+        "write": "Write it from the brief",
+        "writing": "Writing…",
+        "written": "Written by {model} in {seconds} s. Change anything before you make the takes."
+      },
+      "notReady": "{model} (not ready)",
+      "openClips": "Open Clips",
+      "openShots": "Open the shots",
+      "stop": "Stop",
+      "time": {
+        "estimated": "Estimated",
+        "estimatedBasis": "Worked out from the model's figures, not yet timed on this computer.",
+        "line": "{what}: about {time}",
+        "measured": "Measured",
+        "measuredBasis": "{n, plural, one {From # run of this model on this computer.} other {From # runs of this model on this computer.}}",
+        "unknown": "{what}: no time known for this model yet."
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}, {name}, from {start} to {end} seconds"
+      },
+      "together": {
+        "body": "Every lane in one place: the clips in their order, the music under them, voice lines, effects and the title. Drag a sound to move it, or its edges to trim it.",
+        "clipSound": "The clips keep their own sound",
+        "clipSoundMixed": "Some shots play their own sound and some do not. Each shot's level is in its inspector.",
+        "endText": "Title",
+        "endTitle": "Show the title at the end",
+        "endTitleNote": "Shown for {seconds} s after the last shot, in the exported film and in the full-film player. The music plays on under it and fades out.",
+        "seconds": "Seconds",
+        "title": "Picture and sound together"
+      },
+      "voice": {
+        "add": "Add a line at {time}",
+        "body": "Add a spoken line from the Voice Library or a file. Make lines in Voice Studio first.",
+        "count": "{n, plural, =0 {No voice lines yet.} one {# voice line in the film.} other {# voice lines in the film.}}",
+        "title": "Voice"
+      }
+    },
+    "overview": {
+      "models": {
+        "notInstalled": "{name} (not installed)",
+        "noMusic": "No music",
+        "clipSoundOnly": "Clip sound only",
+        "music": "Music",
+        "effects": "Effects",
+        "writer": "Writer",
+        "writerAny": "The loaded chat model",
+        "automaticNamed": "Automatic ({name})",
+        "automaticNone": "Automatic (none installed yet)",
+        "title": "Models",
+        "subtitle": "One place for every model the film uses.",
+        "writerLoaded": "The loaded chat model ({name})",
+        "writerNone": "The loaded chat model (none loaded)",
+        "writerNote": "Writes when you ask: the brief, the style, the cast, the shots, the music.",
+        "loading": "Loading…",
+        "load": "Load {model}",
+        "openChat": "Open Chat Models",
+        "pictures": "Pictures",
+        "clips": "Clips",
+        "noMusicNote": "The film has no music.",
+        "musicNote": "A score from a few words, made on the Timeline step, as long as the film and faded out at the end.",
+        "openMusic": "Open Music Models",
+        "clipSoundOnlyNote": "Only the sound the clips come with.",
+        "effectsNote": "Sound effects you describe, placed on the timeline."
+      },
+      "time": {
+        "picturesWhat": "{n, plural, one {# picture} other {# pictures}}, one a shot",
+        "draftWhat": "{length} of draft clips, {width} × {height}",
+        "draftWhatPlain": "{length} of draft clips",
+        "fullWhat": "{length} of clips at full size, {width} × {height}",
+        "noMusic": "No music, as chosen",
+        "musicWhat": "{length} of music, faded out at the end",
+        "pictures": "Pictures",
+        "draftClips": "Draft clips",
+        "fullClips": "Full-size clips",
+        "music": "Music",
+        "noShots": "Once the shots are written",
+        "noModel": "Not known: no model installed",
+        "unknown": "Not known yet",
+        "measured": "Measured",
+        "estimated": "Estimated",
+        "title": "What it takes",
+        "all": "All of it",
+        "withDrafts": "With draft clips",
+        "allFull": "At full size",
+        "withFull": "With full-size clips instead",
+        "note": "Measured: from the takes this project already made on this computer. Estimated: worked out, not yet timed here.",
+        "musicNote": "Music times come from the model's own figures."
+      },
+      "glance": {
+        "title": "The film so far",
+        "empty": "The shots show here once they are written."
+      },
+      "film": {
+        "title": "Your film",
+        "later": "Everything here can change later.",
+        "name": "Name",
+        "brief": "Brief",
+        "briefPlaceholder": "What the film is about, how it should feel, who is in it, and how it ends.",
+        "writing": "Writing… {seconds} s",
+        "tidy": "Tidy it up for me",
+        "tidyNote": "The writer only changes the brief if you say Use this.",
+        "suggests": "The writer suggests",
+        "fromChat": "From your Studio chat",
+        "useThis": "Use this",
+        "keepMine": "Keep mine",
+        "length": "Length",
+        "other": "Other",
+        "otherLabel": "Length in seconds, 5 to 600",
+        "seconds": "seconds",
+        "otherRange": "A film is 5 to 600 seconds long.",
+        "size": "Size",
+        "sizeNote": "What this computer can make with the clips model. {width} × {height}."
+      }
+    },
+    "export": {
+      "line": {
+        "clipsOk": "{n, plural, one {The shot has a clip.} other {All # shots have a clip.}}",
+        "fullSize": "Every clip is full size, {width} × {height}.",
+        "drafts": "{n, plural, one {# shot is a draft} other {# shots are drafts}} ({width} × {height}). Make them at full size, or export as they are.",
+        "fullTimeMeasured": "Full size takes about {time} (measured).",
+        "fullTimeEstimated": "Full size takes about {time} (estimated).",
+        "lengthOk": "The film runs {length}, as asked.",
+        "lengthOff": "The film runs {length}; {target} was asked.",
+        "stylePicked": "Every picture uses the picked style picture.",
+        "styleSkipped": "No style picture, as chosen.",
+        "styleMissing": "No style picture is picked, so the shots may not look like one film.",
+        "unnamed": "Unnamed character",
+        "castOk": "{name}: a picked picture, so the look holds in every shot.",
+        "castMissing": "{name}: no picture picked, so the look can change between shots.",
+        "endTitle": "The title shows at the end: {text}.",
+        "noEndTitle": "No title at the end.",
+        "clipSoundOn": "The clips keep their own sound.",
+        "clipSoundOff": "The clips' own sound is off.",
+        "musicIn": "The music is in.",
+        "songIn": "The song is in.",
+        "noMusic": "No music, as chosen.",
+        "noMusicYet": "No music yet."
+      },
+      "level": {
+        "stop": "Stops the export:",
+        "warn": "Worth fixing:",
+        "ok": "Fine:",
+        "info": "For your information:"
+      },
+      "goTo": "Go to {step}",
+      "check": {
+        "title": "Check",
+        "stops": "Fix the lines marked Stops the export first."
+      },
+      "makeFull": "Make {n} at full size"
+    },
+    "pictures": {
+      "row": {
+        "locked": "Shot {n} is locked. Unlock it in Shots to make pictures.",
+        "upload": "This shot is your own footage: it needs no picture.",
+        "previous": "This shot carries on from the end of the shot before: it needs no picture of its own.",
+        "text": "This shot starts from its words: it needs no picture.",
+        "noWords": "Write what we see in this shot first.",
+        "label": "Shot {n}: {title}",
+        "seconds": "{n} s",
+        "edit": "Edit shot",
+        "takes": "All {n} takes",
+        "retry": "Try again"
+      },
+      "goShots": "Go to Shots",
+      "tile": {
+        "name": "Picture {n}",
+        "draft": "Small draft",
+        "picked": "{name}, in the film",
+        "pick": "Pick {name}",
+        "inFilm": "In the film",
+        "open": "Open {name} large"
+      },
+      "more": {
+        "again": "More pictures",
+        "first": "Make pictures",
+        "title": "Variations",
+        "howMany": "How many"
+      },
+      "refs": {
+        "title": "References",
+        "label": "References of shot {n}",
+        "none": "No style or cast yet: the words alone make the picture.",
+        "style": "Style",
+        "wordsOnly": "{name}: words only, no picture picked"
+      },
+      "time": {
+        "unknown": "time not known yet",
+        "about": "about {time}",
+        "measured": "Measured",
+        "estimated": "Estimated",
+        "measuredBasis": "Measured from the takes this project made on this computer.",
+        "estimatedBasis": "Worked out from the model's figures, not yet timed on this computer."
+      },
+      "making": {
+        "now": "Making…",
+        "waiting": "Waiting its turn"
+      },
+      "picked": {
+        "clipBehind": "{name} is in the film. The clip in the film was made from another picture: make one from this picture in Clips.",
+        "plain": "{name} is in the film."
+      },
+      "noShots": "No shots yet. Write them first.",
+      "makeMissing": "{n, plural, one {Make a picture for the # shot without one} other {Make a picture for the # shots without one}}",
+      "allHave": "Every shot has a picture",
+      "title": "Pictures",
+      "progress": "{n} of {total} shots have a picked picture.",
+      "timeWhatModel": "{n, plural, one {# picture} other {# pictures}} with {model}",
+      "timeWhat": "{n, plural, one {# picture} other {# pictures}}",
+      "oneModel": "Every picture is made with the film's picture model at {width} × {height}, and uses the style and cast pictures shown on its row.",
+      "oneModelPlain": "Every picture is made with the film's picture model at the film's size, and uses the style and cast pictures shown on its row.",
+      "goClips": "Go to Clips",
+      "noWordsNote": "{n, plural, one {Shot {shots} has no words yet, so Make leaves it out.} other {Shots {shots} have no words yet, so Make leaves them out.}}",
+      "lockedNote": "{n, plural, one {# locked shot has no picture: Make leaves it out.} other {# locked shots have no picture: Make leaves them out.}}",
+      "writeWords": "Write the words"
+    },
+    "clips": {
+      "row": {
+        "locked": "Shot {n} is locked. Unlock it in Shots to make clips.",
+        "upload": "Your own footage.",
+        "previous": "Starts from the end of the shot before.",
+        "text": "Starts from its words.",
+        "sourceAlt": "The picked picture",
+        "startsFrom": "Starts from picture {n}.",
+        "noPicture": "No picked picture yet.",
+        "uploadEmpty": "Import its footage in the shot's editor.",
+        "pickFirst": "Pick a picture for this shot first.",
+        "label": "Shot {n}: {title}",
+        "seconds": "{n} s",
+        "takes": "All {n} takes",
+        "retry": "Try again"
+      },
+      "tile": {
+        "nameFrom": "Clip {n} · from picture {picture}",
+        "name": "Clip {n}",
+        "makeFull": "Make at full size"
+      },
+      "goPictures": "Go to Pictures",
+      "size": {
+        "draft": "Draft",
+        "full": "Full size",
+        "ofShot": "Size of shot {n}",
+        "all": "Size for every shot"
+      },
+      "more": {
+        "again": "More clips",
+        "first": "Make clips"
+      },
+      "picked": {
+        "plain": "{name} is in the film.",
+        "withPicture": "{name} is in the film, and picture {picture} with it."
+      },
+      "noShots": "No shots yet. Write them first.",
+      "goShots": "Go to Shots",
+      "tooLong": {
+        "some": "{n, plural, one {Shot {shots} does not fit this computer's memory at {width} × {height}.} other {Shots {shots} do not fit this computer's memory at {width} × {height}.}} The longest clip that fits is {longest} s.",
+        "none": "{n, plural, one {Shot {shots} does not fit this computer's memory at {width} × {height}, at any length.} other {Shots {shots} do not fit this computer's memory at {width} × {height}, at any length.}}",
+        "orDraft": "Or make them at Draft size.",
+        "shorten": "Shorten to {longest} s"
+      },
+      "makeMissing": "{n, plural, one {Make a clip for the # shot without one} other {Make a clip for the # shots without one}}",
+      "allHave": "Every shot with a picture has a clip",
+      "title": "Clips",
+      "progress": "{n} of {total} shots have a clip in the film.",
+      "sizes": "Draft, {dw} × {dh}: quick, to check the motion. Full size, {fw} × {fh}: for the film. Switch one shot below, or all of them here.",
+      "noPicture": "{n, plural, one {# shot has no picked picture yet.} other {# shots have no picked picture yet.}}",
+      "timeWhatModel": "{seconds} s of clips with {model}",
+      "timeWhat": "{seconds} s of clips",
+      "small": "{n, plural, one {# shot is set to full size and has a draft in the film.} other {# shots are set to full size and have a draft in the film.}}",
+      "makeSmallFull": "{n, plural, one {Make it at full size} other {Make them at full size}}",
+      "lockedOut": "{n, plural, one {# shot without a clip is locked.} other {# shots without a clip are locked.}}"
     }
   }
 }

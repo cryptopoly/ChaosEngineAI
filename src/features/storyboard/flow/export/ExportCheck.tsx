@@ -1,0 +1,206 @@
+/**
+ * "Check" on the Export step (studio flow, WP7): one list, each line marked Stops the export, Worth fixing, Fine or For
+ * your information, with at most one fix on the line ("Go to Shots", "Open shot 3", "Make 5 at full size"). Built by
+ * `exportCheckLogic.checkList`.
+ */
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { formatDuration } from "../../../../components/RunEstimateStrip";
+import type { StoryboardProject } from "../../../../types";
+import type { LocalLine, ReadinessFix } from "../../exportReadiness";
+import { useStageNames } from "../../guide/StageRail";
+import { Icon, type IconName } from "../overview/icons";
+import { lengthText } from "../overview/overviewLogic";
+import type { CheckLevel, CheckLine, FlowLine } from "./exportCheckLogic";
+import "../overview/overview.css";
+import "./export.css";
+
+type TFn = (key: string, options: Record<string, unknown>) => string;
+
+export interface ExportCheckProps {
+  project: Pick<StoryboardProject, "shots">;
+  lines: CheckLine[];
+  /** The Rough cut button, beside the title. */
+  actions?: ReactNode;
+  /** FFmpeg is not installed: the export cannot run until it is. */
+  videoToolsMissing?: boolean;
+  /** The time to make the draft-size clips again at full size; null while not known. */
+  fullTime: { seconds: number; measured: boolean } | null;
+  busy: boolean;
+  onFix: (fix: ReadinessFix) => void;
+  onMakeFull: (shotIds: string[]) => void;
+}
+
+const MARK: Record<CheckLevel, IconName> = { stop: "stop", warn: "warn", ok: "ok", info: "info" };
+
+function LocalText({ line }: { line: LocalLine }) {
+  const { t } = useTranslation("studio");
+  switch (line.id) {
+    case "upscale":
+      return (
+        <>
+          {line.method === "fast"
+            ? t("exportCheck.line.upscaleSharp", { defaultValue: "It is scaled up to {size} at the end with the AI upscaler.", size: line.size })
+            : t("exportTab.line.upscale", { defaultValue: "It is scaled up to {size} at the end: more pixels, not more detail.", size: line.size })}
+        </>
+      );
+    case "loudness":
+      return (
+        <>
+          {line.lufs != null
+            ? t("exportTab.line.loudness", { defaultValue: "The sound is levelled to {lufs} LUFS.", lufs: line.lufs })
+            : t("exportTab.line.loudnessOff", { defaultValue: "The sound is left as mixed (no loudness target)." })}
+        </>
+      );
+    case "captions":
+      if (line.count === 0) return <>{t("exportTab.line.noCaptions", { defaultValue: "No captions." })}</>;
+      return (
+        <>
+          {line.how === "srt+burn"
+            ? t("exportTab.line.captionsBoth", { defaultValue: "{n, plural, one {# caption} other {# captions}}, burnt in and written as an SRT file.", n: line.count })
+            : line.how === "srt"
+              ? t("exportTab.line.captionsSrt", { defaultValue: "{n, plural, one {# caption} other {# captions}}, written as an SRT file.", n: line.count })
+              : line.how === "burn"
+                ? t("exportTab.line.captionsBurn", { defaultValue: "{n, plural, one {# caption} other {# captions}}, burnt into the picture.", n: line.count })
+                : t("exportTab.line.captionsUnused", { defaultValue: "{n, plural, one {# caption} other {# captions}} not exported: tick SRT file or Burn in below.", n: line.count })}
+        </>
+      );
+    case "aiTag":
+      return (
+        <>
+          {line.cloned
+            ? t("exportTab.line.cloned", { defaultValue: "A cloned voice is used, so the AI tag is always written." })
+            : line.on
+              ? t("exportTab.line.aiTagOn", { defaultValue: "A machine-readable AI tag is written into the file." })
+              : t("exportTab.line.aiTagOff", { defaultValue: "No AI tag is written." })}
+        </>
+      );
+    default:
+      return <>{t("exportTab.line.preview", { defaultValue: "The preview is out of date (that does not stop an export)." })}</>;
+  }
+}
+
+function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckProps["fullTime"] }) {
+  const { t } = useTranslation("studio");
+  const tf = t as unknown as TFn;
+  switch (line.id) {
+    case "clips-ok":
+      return <>{t("flow.export.line.clipsOk", { defaultValue: "{n, plural, one {The shot has a clip.} other {All # shots have a clip.}}", n: line.n })}</>;
+    case "full-size":
+      return <>{t("flow.export.line.fullSize", { defaultValue: "Every clip is full size, {width} × {height}.", width: line.width, height: line.height })}</>;
+    case "drafts":
+      return (
+        <>
+          {t("flow.export.line.drafts", {
+            defaultValue: "{n, plural, one {# shot is a draft} other {# shots are drafts}} ({width} × {height}). Make them at full size, or export as they are.",
+            n: line.shotIds.length,
+            width: line.width,
+            height: line.height,
+          })}
+          {fullTime ? ` ${fullTime.measured
+            ? t("flow.export.line.fullTimeMeasured", { defaultValue: "Full size takes about {time} (measured).", time: formatDuration(tf, fullTime.seconds) })
+            : t("flow.export.line.fullTimeEstimated", { defaultValue: "Full size takes about {time} (estimated).", time: formatDuration(tf, fullTime.seconds) })}` : ""}
+        </>
+      );
+    case "length":
+      return Math.abs(line.seconds - line.target) <= 1
+        ? <>{t("flow.export.line.lengthOk", { defaultValue: "The film runs {length}, as asked.", length: lengthText(tf, line.seconds) })}</>
+        : <>{t("flow.export.line.lengthOff", { defaultValue: "The film runs {length}; {target} was asked.", length: lengthText(tf, line.seconds), target: lengthText(tf, line.target) })}</>;
+    case "style":
+      return (
+        <>
+          {line.state === "picked"
+            ? t("flow.export.line.stylePicked", { defaultValue: "Every picture uses the picked style picture." })
+            : line.state === "skipped"
+              ? t("flow.export.line.styleSkipped", { defaultValue: "No style picture, as chosen." })
+              : t("flow.export.line.styleMissing", { defaultValue: "No style picture is picked, so the shots may not look like one film." })}
+        </>
+      );
+    case "cast": {
+      const name = line.name || t("flow.export.line.unnamed", { defaultValue: "Unnamed character" });
+      return line.picked
+        ? <>{t("flow.export.line.castOk", { defaultValue: "{name}: a picked picture, so the look holds in every shot.", name })}</>
+        : <>{t("flow.export.line.castMissing", { defaultValue: "{name}: no picture picked, so the look can change between shots.", name })}</>;
+    }
+    case "endTitle":
+      return line.text
+        ? <>{t("flow.export.line.endTitle", { defaultValue: "The title shows at the end: {text}.", text: line.text })}</>
+        : <>{t("flow.export.line.noEndTitle", { defaultValue: "No title at the end." })}</>;
+    case "clipSound":
+      return line.on
+        ? <>{t("flow.export.line.clipSoundOn", { defaultValue: "The clips keep their own sound." })}</>
+        : <>{t("flow.export.line.clipSoundOff", { defaultValue: "The clips' own sound is off." })}</>;
+    default:
+      return (
+        <>
+          {line.state === "music-in"
+            ? t("flow.export.line.musicIn", { defaultValue: "The music is in." })
+            : line.state === "song-in"
+              ? t("flow.export.line.songIn", { defaultValue: "The song is in." })
+              : line.state === "no-music"
+                ? t("flow.export.line.noMusic", { defaultValue: "No music, as chosen." })
+                : t("flow.export.line.noMusicYet", { defaultValue: "No music yet." })}
+        </>
+      );
+  }
+}
+
+export function ExportCheck({ project, lines, actions, videoToolsMissing = false, fullTime, busy, onFix, onMakeFull }: ExportCheckProps) {
+  const { t } = useTranslation("studio");
+  const { names } = useStageNames();
+  const stops = lines.some((line) => line.level === "stop");
+  const levelWord: Record<CheckLevel, string> = {
+    stop: t("flow.export.level.stop", { defaultValue: "Stops the export:" }),
+    warn: t("flow.export.level.warn", { defaultValue: "Worth fixing:" }),
+    ok: t("flow.export.level.ok", { defaultValue: "Fine:" }),
+    info: t("flow.export.level.info", { defaultValue: "For your information:" }),
+  };
+
+  const fixLabel = (fix: ReadinessFix): string => {
+    if (fix.kind === "shot" && fix.shotId) {
+      const index = project.shots.findIndex((shot) => shot.id === fix.shotId);
+      if (index >= 0) return t("exportCheck.fix.shot", { defaultValue: "Open shot {n}", n: index + 1 });
+    }
+    return t("flow.export.goTo", { defaultValue: "Go to {step}", step: names[fix.tab as keyof typeof names] ?? fix.tab });
+  };
+
+  return (
+    <section className="flow-card export-check" aria-labelledby="flow-export-check">
+      <div className="flow-card__head">
+        <h3 id="flow-export-check">{t("flow.export.check.title", { defaultValue: "Check" })}</h3>
+        <span className="muted-text" role="status">
+          {stops
+            ? t("flow.export.check.stops", { defaultValue: "Fix the lines marked Stops the export first." })
+            : videoToolsMissing
+              ? t("exportCheck.stopsVideoTools", { defaultValue: "The video tools are not installed yet: install them below, then the export can run." })
+              : t("exportCheck.stopsNone", { defaultValue: "Nothing stops the export." })}
+        </span>
+        {actions}
+      </div>
+      <ul className="flow-check-list">
+        {lines.map((line, index) => {
+          const key = line.source === "guide" ? `g-${line.code}-${index}` : line.source === "flow" ? `f-${line.line.id}-${index}` : `l-${line.local.id}`;
+          const code = line.source === "guide" ? line.code : line.source === "flow" ? line.line.id : line.local.id;
+          return (
+            <li key={key} className={`flow-check flow-check--${line.level}`} data-level={line.level} data-code={code}>
+              <Icon name={MARK[line.level]} />
+              <span className="flow-check__text">
+                <span className="sr-only">{levelWord[line.level]} </span>
+                {line.source === "guide" ? line.message : line.source === "flow" ? <FlowText line={line.line} fullTime={fullTime} /> : <LocalText line={line.local} />}
+              </span>
+              <span className="flow-check__fix">
+                {line.source === "flow" && line.line.id === "drafts" ? (
+                  <button type="button" className="secondary-button" disabled={busy} onClick={() => line.line.id === "drafts" && onMakeFull(line.line.shotIds)}>
+                    {t("flow.export.makeFull", { defaultValue: "Make {n} at full size", n: line.line.shotIds.length })}
+                  </button>
+                ) : line.fix ? (
+                  <button type="button" className="secondary-button" onClick={() => line.fix && onFix(line.fix)}>{fixLabel(line.fix)}</button>
+                ) : null}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

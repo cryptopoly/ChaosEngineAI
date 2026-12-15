@@ -1,6 +1,7 @@
 /**
- * New project (name, start-from template, aspect ratio, resolution, frame rate with fit hints, models) and
- * Rename (name only), on the shared modal classes. Every size and rate stays selectable; the hint is advice.
+ * New project (name, start-from template, aspect ratio, resolution, frame rate with fit hints, and every model kind:
+ * pictures, clips, music, effects and the writer) and Rename (name only), on the shared modal classes. Every size and
+ * rate stays selectable; the hint is advice.
  */
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,8 @@ import type { StoryboardExportPreset, StoryboardResolution } from "../../types";
 import { FormatFields } from "./FormatFields";
 import { DEFAULT_FPS, DEFAULT_RESOLUTION, RESOLUTION_ALIAS, fitContext, type VideoFitSource } from "./formatLogic";
 import { FilmModelAdvice } from "./FilmModelAdvice";
+import { audioChoices, useAudioModels } from "./flow/overview/audioModels";
+import type { ChatModelChoice } from "./PlanModelBar";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { PROJECT_TEMPLATES, templateById, type ProjectTemplate } from "./projectTemplates";
 
@@ -21,6 +24,11 @@ export interface ProjectDialogResult {
   template: ProjectTemplate["id"];
   imageModel: string | null;
   videoModel: string | null;
+  /** Schema 4: null is Automatic; "none" on music or effects means the film has none. */
+  musicModel: string | null;
+  soundModel: string | null;
+  /** The writer; null is the loaded chat model. */
+  chatModel: string | null;
 }
 
 export interface ProjectDialogProps {
@@ -32,6 +40,8 @@ export interface ProjectDialogProps {
   fitSource?: VideoFitSource;
   imageModels?: ModelChoice[];
   videoModels?: ModelChoice[];
+  /** Installed chat models, for the writer. */
+  chatModels?: ChatModelChoice[];
   onSubmit: (result: ProjectDialogResult) => void;
   onCancel: () => void;
   /** The template picked when the dialog opens (default Blank). */
@@ -39,7 +49,7 @@ export interface ProjectDialogProps {
 }
 
 export function ProjectDialog({
-  mode, initialName = "", busy, error, fitSource, imageModels = [], videoModels = [], onSubmit, onCancel, initialTemplate = "blank",
+  mode, initialName = "", busy, error, fitSource, imageModels = [], videoModels = [], chatModels = [], onSubmit, onCancel, initialTemplate = "blank",
 }: ProjectDialogProps) {
   const { t } = useTranslation("studio");
   const [name, setName] = useState(initialName);
@@ -50,6 +60,10 @@ export function ProjectDialog({
   const [fps, setFps] = useState<number>(start.id === "blank" ? DEFAULT_FPS : start.fps);
   const [imageModel, setImageModel] = useState<string | null>(null);
   const [videoModel, setVideoModel] = useState<string | null>(null);
+  const [musicModel, setMusicModel] = useState<string | null>(null);
+  const [soundModel, setSoundModel] = useState<string | null>(null);
+  const [chatModel, setChatModel] = useState<string | null>(null);
+  const audio = useAudioModels(mode === "create");
   const trimmed = name.trim();
 
   const dialog = useRef<HTMLFormElement>(null);
@@ -85,6 +99,11 @@ export function ProjectDialog({
         });
   const automatic = t("board.defaults.automaticName", { defaultValue: "Automatic" });
   const nameOf = (choices: ModelChoice[], id: string | null) => (id ? (choices.find((c) => c.id === id)?.name ?? id) : automatic);
+  const notInstalled = (model: string) => t("flow.overview.models.notInstalled", { defaultValue: "{name} (not installed)", name: model });
+  const musicChoices = audioChoices(audio?.music ?? [], musicModel, notInstalled);
+  const soundChoices = audioChoices(audio?.sound ?? [], soundModel, notInstalled);
+  const noMusic = t("flow.overview.models.noMusic", { defaultValue: "No music" });
+  const clipSoundOnly = t("flow.overview.models.clipSoundOnly", { defaultValue: "Clip sound only" });
 
   return (
     <div className="modal-overlay" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
@@ -96,7 +115,7 @@ export function ProjectDialog({
         aria-label={title}
         onSubmit={(event) => {
           event.preventDefault();
-          if (trimmed) onSubmit({ name: trimmed, aspect, resolution, fps, template, imageModel, videoModel });
+          if (trimmed) onSubmit({ name: trimmed, aspect, resolution, fps, template, imageModel, videoModel, musicModel, soundModel, chatModel });
         }}
       >
         <div className="modal-header">
@@ -184,7 +203,12 @@ export function ProjectDialog({
                     <Disclosure
                       id="new-project-models"
                       title={t("storyProjects.dialog.models", { defaultValue: "Models" })}
-                      summary={`${nameOf(imageModels, imageModel)} · ${nameOf(videoModels, videoModel)}`}
+                      summary={[
+                        nameOf(imageModels, imageModel),
+                        nameOf(videoModels, videoModel),
+                        musicModel === "none" ? noMusic : nameOf(musicChoices, musicModel),
+                        soundModel === "none" ? clipSoundOnly : nameOf(soundChoices, soundModel),
+                      ].join(" · ")}
                     >
                       <label className="control-stack">
                         <span className="eyebrow">{t("storyProjects.dialog.imageModel", { defaultValue: "Image model" })}</span>
@@ -202,6 +226,29 @@ export function ProjectDialog({
                         </select>
                       </label>
                       <FilmModelAdvice kind="video" value={videoModel} onPick={setVideoModel} />
+                      <label className="control-stack">
+                        <span className="eyebrow">{t("flow.overview.models.music", { defaultValue: "Music" })}</span>
+                        <select className="text-input" value={musicModel ?? ""} onChange={(event) => setMusicModel(event.target.value || null)}>
+                          <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
+                          {musicChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
+                          <option value="none">{noMusic}</option>
+                        </select>
+                      </label>
+                      <label className="control-stack">
+                        <span className="eyebrow">{t("flow.overview.models.effects", { defaultValue: "Effects" })}</span>
+                        <select className="text-input" value={soundModel ?? ""} onChange={(event) => setSoundModel(event.target.value || null)}>
+                          <option value="">{t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
+                          {soundChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
+                          <option value="none">{clipSoundOnly}</option>
+                        </select>
+                      </label>
+                      <label className="control-stack">
+                        <span className="eyebrow">{t("flow.overview.models.writer", { defaultValue: "Writer" })}</span>
+                        <select className="text-input" value={chatModel ?? ""} onChange={(event) => setChatModel(event.target.value || null)}>
+                          <option value="">{t("flow.overview.models.writerAny", { defaultValue: "The loaded chat model" })}</option>
+                          {chatModels.map((choice) => <option key={choice.key} value={choice.key}>{choice.label}</option>)}
+                        </select>
+                      </label>
                     </Disclosure>
                   )}
                 </>

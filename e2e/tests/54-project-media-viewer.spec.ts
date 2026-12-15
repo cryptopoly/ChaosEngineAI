@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import type { APIRequestContext, Page } from "@playwright/test";
 import { API_BASE, TOKEN, goTo, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
 
-// B1465: a project picture or clip opens large from a shot card, a take, a cast picture and a board card, without
+// B1465: a project picture or clip opens large from a Pictures or Clips tile, a take, a cast picture and a board card, without
 // taking over what those already do on a click, a drag or a key. B1463: an open gallery shows what a job that just
 // finished made, without reading the catalogue again. No model is needed: the sample film brings stills and clips.
 
@@ -20,17 +20,17 @@ async function post(request: APIRequestContext, url: string, data: unknown): Pro
 
 const viewer = (page: Page) => page.locator(".media-viewer[role='dialog']");
 
-test("Shot card and takes: the picture opens large, keys step and close, focus goes back", async ({ page, request }) => {
+test("Pictures and Clips: a picture or clip opens large from its corner, keys step and close, focus goes back; a click picks", async ({ page, request }) => {
   let payload = await post(request, "/api/storyboard/sample", { name: "Viewer film" });
   const { still } = writeFixtureMedia();
   payload = await post(request, `/api/storyboard/projects/${payload.project.id}/ops`, {
     revision: payload.project.revision, op: "import_take", args: { shotId: payload.project.shots[0].id, still },
   });
   await openProject(page, "Viewer film", "Pictures");
-  const card = page.locator("article.shot-card").first();
-  const open = card.getByRole("button", { name: "Open shot 1 large" });
+  const row = page.locator("[data-shot-row]").first();
+  const open = row.getByRole("button", { name: "Open Picture 2 large" });
 
-  // Keyboard: Enter on the picture's button opens the viewer, not the shot editor.
+  // Keyboard: Enter on the corner button opens the viewer, not the shot editor.
   await open.focus();
   await page.keyboard.press("Enter");
   await expect(viewer(page)).toBeVisible();
@@ -39,48 +39,34 @@ test("Shot card and takes: the picture opens large, keys step and close, focus g
   await expect(viewer(page)).toContainText("Shot 1 · Picture 2");
   await expect(viewer(page)).toContainText("2 of 2");
   await expect(viewer(page).locator("img.media-viewer__media")).toBeVisible();
+  // On Pictures the takes show as pictures, the one with a clip too.
   await page.keyboard.press("ArrowLeft");
   await expect(viewer(page)).toContainText("1 of 2");
-  // The first take of the sample's first shot has a clip: it plays with controls.
-  await expect(viewer(page).locator("video.media-viewer__media[controls]")).toBeVisible();
+  await expect(viewer(page).locator("img.media-viewer__media")).toBeVisible();
   await viewer(page).getByRole("button", { name: "Next" }).click();
   await expect(viewer(page)).toContainText("2 of 2");
   await page.keyboard.press("Escape");
   await expect(viewer(page)).toHaveCount(0);
   await expect(open).toBeFocused();
 
-  // A take: a click on another take still picks it (and opens nothing); a click on the take in use opens it large.
-  const takes = card.getByRole("radiogroup", { name: "Takes" }).getByRole("radio");
-  await expect(takes.nth(1)).toHaveAttribute("aria-checked", "true");
-  await takes.nth(0).click();
-  await expect(takes.nth(0)).toHaveAttribute("aria-checked", "true");
+  // A click on another picture picks it (and opens nothing).
+  await row.getByRole("button", { name: "Pick Picture 1" }).click();
+  await expect(row.getByRole("button", { name: "Picture 1, in the film" })).toHaveAttribute("aria-pressed", "true");
   await expect(viewer(page)).toHaveCount(0);
-  await takes.nth(0).click();
-  await expect(viewer(page)).toContainText("Shot 1 · Picture 1, clip 1");
+
+  // On Clips the same corner plays the clip with controls.
+  await openProjectTab(page, "Clips");
+  const clip = page.locator("[data-shot-row]").first().getByRole("button", { name: "Open Clip 1 · from picture 1 large" });
+  await clip.click();
+  await expect(viewer(page).locator("video.media-viewer__media[controls]")).toBeVisible();
   await viewer(page).getByRole("button", { name: "Close" }).click();
   await expect(viewer(page)).toHaveCount(0);
-  await expect(takes.nth(0)).toBeFocused();
-
-  // A clip's Play in the middle of the card still plays it in the card.
-  await card.getByRole("button", { name: "Play clip" }).click();
-  await expect(card.locator("video.shot-card__video")).toBeVisible();
-  await expect(viewer(page)).toHaveCount(0);
+  await expect(clip).toBeFocused();
 });
 
-test("D0230: a clip's poster and an Overview thumbnail open large; going to the shot is its own action", async ({ page, request }) => {
+test("D0230: an Overview thumbnail opens large; going to the shot is its own action", async ({ page, request }) => {
   await post(request, "/api/storyboard/sample", { name: "Poster film" });
-  await openProject(page, "Poster film", "Pictures");
-  const card = page.locator("article.shot-card").first();
-  // The sample's shots have clips: a click anywhere on the poster opens the viewer, where the clip plays.
-  await card.locator(".shot-card__media").click({ position: { x: 12, y: 40 } });
-  await expect(viewer(page).locator("video.media-viewer__media[controls]")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(viewer(page)).toHaveCount(0);
-  await expect(card.getByRole("button", { name: "Open shot 1 large" })).toBeFocused();
-  // Play in the middle is still its own button.
-  await expect(card.getByRole("button", { name: "Play clip" })).toBeVisible();
-
-  await openProjectTab(page, "Overview");
+  await openProject(page, "Poster film", "Overview");
   const sheet = page.locator(".contact-sheet");
   await expect(sheet.locator(".contact-sheet__thumb").first()).toBeVisible();
   const second = sheet.getByRole("button", { name: "Open shot 2 large" });
@@ -96,7 +82,7 @@ test("D0230: a clip's poster and an Overview thumbnail open large; going to the 
   await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Overview/ })).toHaveAttribute("aria-selected", "true");
   await sheet.getByRole("button", { name: "Go to shot 2" }).click();
   await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Pictures/ })).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("article.shot-card").nth(1)).toBeVisible();
+  await expect(page.locator("[data-shot-row]").nth(1)).toBeFocused();
 });
 
 test("Cast and Board: a cast picture and a board card open large; selecting and dragging are unchanged", async ({ page, request }) => {

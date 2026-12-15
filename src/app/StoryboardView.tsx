@@ -86,6 +86,7 @@ export function StoryboardView({ ctx }: { ctx: AppTabContext }) {
           videoFit={videoFit}
           imageModels={imageModels}
           videoModels={videoModels}
+          chatModels={planChat(ctx).chatModels}
           chatModelInstalled={ctx.libraryChatOptions.length > 0}
           onOpenProject={(id, created) => go(id, created ? "overview" : undefined)}
         />

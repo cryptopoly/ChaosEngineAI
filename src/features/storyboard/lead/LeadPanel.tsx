@@ -222,8 +222,7 @@ export function LeadPanel({ project, story, lead, status, ready, pause, onUseSiz
               onOpenAppTab={onOpenAppTab}
               onUseSize={onUseSize}
               onUseImageModel={(id) => void story.op("edit_project", { defaults: { imageModel: id, finalImageModel: id } })}
-              onUseVideoModel={(id) => void story.op("edit_project", { defaults: { videoModel: id } })}
-              onSaveBrief={(brief) => story.op("set_plan", { brief })} />
+              onUseVideoModel={(id) => void story.op("edit_project", { defaults: { videoModel: id } })} />
           </>
         )}
         {problem ? (

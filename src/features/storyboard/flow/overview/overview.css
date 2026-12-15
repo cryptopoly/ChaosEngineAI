@@ -1,0 +1,139 @@
+/* Overview (studio flow, WP1): "Your film" and "Models" on the left, "What it takes", the lead and the film so far on
+   the right. The card look is shared with Export (flow/export). */
+.flow-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .flow-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.flow-overview__column,
+.flow-overview__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.flow-overview__stack {
+  gap: 6px;
+}
+.flow-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.flow-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.flow-card__head h3 {
+  margin: 0 auto 0 0;
+  font-size: 1rem;
+}
+.flow-overview__row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: start;
+}
+.flow-overview__row > .eyebrow {
+  padding-top: 8px;
+}
+@media (max-width: 640px) {
+  .flow-overview__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.flow-overview__format {
+  display: grid;
+  gap: 12px;
+}
+.flow-overview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.flow-overview__actions .secondary-button,
+.flow-overview__actions .primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flow-overview__other {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flow-overview__other .text-input {
+  width: 6.5em;
+}
+.flow-suggestion {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+}
+.flow-suggestion p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.flow-model-row {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.flow-card__head + .flow-model-row {
+  border-top: 0;
+  padding-top: 0;
+}
+.flow-model-row .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.flow-model-row p {
+  margin: 0;
+}
+.flow-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -3px;
+}
+.flow-time-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.flow-time-table th,
+.flow-time-table td {
+  text-align: left;
+  padding: 6px 4px;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+}
+.flow-time-table th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.flow-time-table__t {
+  white-space: nowrap;
+}
+.flow-time-table tr.flow-time-table__total th,
+.flow-time-table tr.flow-time-table__total td {
+  border-top-color: var(--border-control, var(--border));
+  font-weight: 600;
+}

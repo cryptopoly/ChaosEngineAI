@@ -651,13 +651,8 @@ button.palette-swatch {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
-.cast-card__palette {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 
-/* ---- how shots use the style (Cast tab, Style group) ---- */
+/* ---- how shots use the style (the Style step) ---- */
 .style-use {
   display: flex;
   flex-direction: column;

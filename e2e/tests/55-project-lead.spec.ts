@@ -159,8 +159,9 @@ for (const size of SIZES) {
       await expect(panel(page).locator('[data-row="clips"]')).toHaveAttribute("data-level", "stop");
       await expect(startLead(page)).toBeDisabled();
       await expect(panel(page).getByRole("button", { name: "Work by hand instead" })).toBeVisible();
-      // 720p, 1080p and 4K are in view.
-      for (const name of ["720p", "1080p", "4K"]) await expect(panel(page).getByRole("radio", { name: new RegExp(`^${name}`) })).toBeVisible();
+      // 720p, 1080p and 4K are in view, in Your film beside the lead (studio flow, WP1).
+      const sizes = page.getByRole("region", { name: "Your film" }).getByRole("radiogroup", { name: "Size" });
+      for (const name of ["720p", "1080p", "4K"]) await expect(sizes.getByRole("radio", { name: new RegExp(`^${name}`) })).toBeVisible();
       // No chat box before the lead has started, and no status line promising work.
       await expect(panel(page).locator(".lead-panel__reply")).toHaveCount(0);
       expect(await sideways(page)).toBeLessThanOrEqual(0);
@@ -214,8 +215,9 @@ for (const size of SIZES) {
       await expect(panel(page)).toContainText("Project lead: Mock Chat 8B. It can use tools.");
       await expect(panel(page).locator('[data-row="clips"]')).toHaveAttribute("data-level", "ok");
       await expect(panel(page).locator('[data-level="stop"]')).toHaveCount(0);
-      await expect(panel(page).getByRole("radio", { name: /^1080p/ })).toContainText("Tight");
-      await expect(panel(page).getByRole("radio", { name: /^4K/ })).toContainText("Will not fit");
+      const sizes = page.getByRole("region", { name: "Your film" }).getByRole("radiogroup", { name: "Size" });
+      await expect(sizes.getByRole("radio", { name: /^1080p/ })).toContainText("Tight");
+      await expect(sizes.getByRole("radio", { name: /^4K/ })).toContainText("Will not fit");
       // Everything is fine, and Start still waits: the owner chooses how the lead works, with nothing chosen at first.
       await expect(panel(page)).toContainText("How should the lead work?");
       await expect(keepGoing(page)).not.toBeChecked();
@@ -348,13 +350,13 @@ for (const size of SIZES) {
         } });
       });
       await openProject(page, project.name, "Overview");
-      await expect(panel(page)).toContainText("A red fox crosses a frozen lake at dawn.");
+      // The brief is in Your film beside the lead (studio flow, WP1), not in the lead's column.
+      const filmCard = page.getByRole("region", { name: "Your film" });
+      await expect(filmCard.getByRole("textbox", { name: "Brief" })).toHaveValue(/^A red fox crosses a frozen lake at dawn\./);
       // One voice for the next step: on a new film's Overview the line under the tabs is the lead's, not "Write the
-      // shots." A new film has Film setup open.
-      const filmSetup = page.locator("#disclosure-story-settings");
+      // shots."
       await expect(statusLine(page)).toContainText("Lead · Waiting for you to check the setup.");
       await expect(statusLine(page).getByRole("button")).toHaveCount(0);
-      await expect(filmSetup).toHaveAttribute("open", "");
       await shoot(page, `${size.name}-voice-setup`);
       await askFirst(page).check();
       await startLead(page).click();
@@ -374,8 +376,8 @@ for (const size of SIZES) {
       await shoot(page, `${size.name}-shot-list`);
       // The same list waits on the Shots tab (it is kept with the project), and it is still on Overview afterwards.
       await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /Shots/ }).click();
-      await expect(page.locator(".plan-proposal")).toContainText("The crossing");
-      await expect(page.locator(".plan-proposal").getByRole("button", { name: /^Use these 3 shots/ })).toBeVisible();
+      await expect(page.locator(".flow-shots__kept")).toContainText("The project lead wrote 3 shots for this film.");
+      await expect(page.locator(".flow-shots__kept").getByRole("button", { name: "Use them" })).toBeVisible();
       // Away from Overview the line still speaks for the lead, with the way back to it.
       await expect(statusLine(page)).toContainText("Lead · Has a shot list for you to check.");
       await shoot(page, `${size.name}-voice-shots`);
@@ -385,10 +387,10 @@ for (const size of SIZES) {
       await panel(page).getByRole("button", { name: /^Use these/ }).click();
       await expect.poll(() => starts.length).toBe(1);
       expect(starts[0]).toMatchObject({ grant: "manual" });
-      // The lead has started: Film setup closes, its one-line summary stays.
-      await expect(filmSetup).not.toHaveAttribute("open", "");
-      await expect(filmSetup.locator("summary")).toContainText("Film setup");
-      await shoot(page, `${size.name}-film-setup-closed`);
+      // The lead has started: Your film and Models stay on Overview beside it.
+      await expect(filmCard).toBeVisible();
+      await expect(page.getByRole("region", { name: "Models" })).toBeVisible();
+      await shoot(page, `${size.name}-film-setup-after-start`);
       const saved = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
       expect(saved.project.shots).toHaveLength(3);
     });
@@ -551,17 +553,13 @@ for (const size of SIZES) {
       await openProject(page, project.name, "Pictures");
       const note = page.locator(".lead-hold-note");
       await expect(note).toContainText("While the lead works, making, exporting and loading a chat model are off.");
-      const runBar = page.locator(".run-bar");
-      // "Write the prompt" only opens a shot's editor, and editing stays possible.
-      await expect(runBar.getByRole("button", { name: "Write the prompt" })).toBeEnabled();
-      for (const button of await runBar.getByRole("button").all()) {
-        if ((await button.textContent()) === "Write the prompt") continue;
-        await expect(button).toBeDisabled();
-        await expect(button).toHaveAttribute("title", "The lead is making clip 2 of 3.");
-      }
-      // Text and order can still be edited.
-      await expect(page.locator("article.shot-card").first().locator("input.shot-card__title")).toBeEnabled();
-      await expect(page.getByRole("button", { name: "Add shot" }).first()).toBeEnabled();
+      const pictures = page.locator("#project-panel-pictures");
+      // Making is off, with the lead's reason as the title; a shot's editor still opens, so editing stays possible.
+      const more = pictures.getByRole("button", { name: "More pictures" }).first();
+      await expect(more).toBeDisabled();
+      await expect(more).toHaveAttribute("title", "The lead is making clip 2 of 3.");
+      await expect(pictures.getByRole("button", { name: "Edit shot" }).first()).toBeEnabled();
+      await expect(pictures.getByRole("button", { name: "Write the words" })).toBeEnabled();
       await shoot(page, `${size.name}-hold-drafts`);
       await openProjectTab(page, "Export");
       await expect(page.getByRole("button", { name: /^Export (MP4|anyway)/ })).toBeDisabled();
@@ -569,7 +567,7 @@ for (const size of SIZES) {
       await openProjectTab(page, "Shots");
       await expect(page.getByText("No chat model is loaded.")).toHaveCount(0);
       await expect(page.locator(".plan-model")).toContainText("The lead has the chat model.");
-      await expect(page.getByRole("button", { name: /^Propose/ })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Redo all shots" })).toBeDisabled();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-hold-shots`);
       // Once the lead stops, the starts are back.
@@ -588,8 +586,8 @@ for (const size of SIZES) {
       await expect(page.locator(".stage-rail__button")).toHaveCount(0);
       // On a phone the button stays in reach while the setup scrolls.
       await expect(startLead(page)).toBeInViewport();
-      // A project without a brief has a box to write one.
-      await expect(panel(page).getByRole("textbox", { name: "Tell the lead what this film is" })).toBeVisible();
+      // A project without a brief has a box to write one, in Your film beside the lead.
+      await expect(page.getByRole("region", { name: "Your film" }).getByRole("textbox", { name: "Brief" })).toHaveValue("");
       await shoot(page, `${size.name}-before-start`);
       await openProjectTab(page, "Shots");
       const card = page.locator(".lead-card");
@@ -619,7 +617,7 @@ for (const size of SIZES) {
       await panel(page).getByRole("button", { name: "Work by hand instead" }).click();
       await expect(page.locator("#project-panel-pictures")).toBeVisible();
       await expect(page.locator(".stage-rail__panel")).toContainText("Pictures · Add your first shot.");
-      await expect(page.getByRole("button", { name: "Add shot" }).first()).toBeVisible();
+      await expect(page.locator("#project-panel-pictures").getByRole("button", { name: "Go to Shots" })).toBeVisible();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-voice-by-hand`);
       await openProjectTab(page, "Overview");
@@ -670,12 +668,14 @@ for (const size of SIZES) {
       await banner.getByRole("button", { name: "Open its project" }).click();
       await expect(page.locator(".workspace-header").getByRole("heading", { name: project.name, exact: true })).toBeVisible();
       await expect(page.locator("#project-panel-overview")).toBeVisible();
-      // The chat's first message is offered as the project's brief; nothing is saved until Save.
-      const brief = panel(page).getByRole("textbox", { name: "Tell the lead what this film is" });
-      await expect(brief).toHaveValue("Make a short advert for the harbour cafe.");
-      await panel(page).getByRole("button", { name: "Save the brief" }).click();
-      await expect(panel(page).locator(".lead-setup__brief")).toHaveText("Make a short advert for the harbour cafe.");
-      await expect(panel(page).getByRole("button", { name: "Edit the brief" })).toBeVisible();
+      // The chat's first message is offered as the project's brief in Your film; nothing is saved until Use this.
+      const film = page.getByRole("region", { name: "Your film" });
+      const offer = film.getByRole("region", { name: "From your Studio chat" });
+      await expect(offer).toContainText("Make a short advert for the harbour cafe.");
+      await expect(film.getByRole("textbox", { name: "Brief" })).toHaveValue("");
+      await offer.getByRole("button", { name: "Use this" }).click();
+      await expect(film.getByRole("textbox", { name: "Brief" })).toHaveValue("Make a short advert for the harbour cafe.");
+      await expect(offer).toHaveCount(0);
     });
   });
 }

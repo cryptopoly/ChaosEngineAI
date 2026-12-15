@@ -1,0 +1,41 @@
+/* Export's check list (studio flow, WP7): one line a check, its mark, its words and at most one fix. */
+.flow-check-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-check {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.flow-check:first-child {
+  border-top: 0;
+}
+.flow-check .flow-icon {
+  margin-top: 2px;
+}
+.flow-check--ok .flow-icon {
+  color: var(--success);
+}
+.flow-check--warn .flow-icon {
+  color: var(--warning);
+}
+.flow-check--stop .flow-icon {
+  color: var(--danger);
+}
+.flow-check--info .flow-icon {
+  color: var(--muted);
+}
+.flow-check__fix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}

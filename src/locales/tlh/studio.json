@@ -1872,12 +1872,8 @@
       "automaticFast": null,
       "automaticLook": null,
       "automaticQuality": null,
-      "stillTime": null,
-      "finalImageModel": null,
-      "useFast": null,
-      "useFastHint": null
+      "stillTime": null
     },
-    "defaultsSummary": "{aspect} · {resolution} · {fps} fps · {imageModel} · {videoModel} · ghogh {voice}",
     "editor": {
       "discard": "choH tIwoD",
       "discardBody": "'ay'vam choH pollu'be'. DaH DaSoQmoHchugh, choH woDlu'.",
@@ -3038,7 +3034,6 @@
   "exportTab": {
     "bundleBody": "wa' .chaosfilm nav: 'ay', nID, ghot ghom mIllogh, wab je ngaS. Qu' qonmeH pagh latlh De'wI'Daq poSmoHmeH lo'.",
     "bundleTitle": "Qu' jo ghom",
-    "openStoryboard": null,
     "line": {
       "cloned": "ghogh velqa' lo'lu', vaj reH AI per ghItlhlu'.",
       "noCaptions": "ghItlh Hutlh.",
@@ -3053,7 +3048,6 @@
       "loudnessOff": "DuDlu'ta'bogh wab choHbe'lu' (wab HoS ngoQ Hutlh).",
       "upscale": "Qav {size}Daq tInmoHlu': px law', De' law'be'."
     },
-    "openMixer": null,
     "extrasTitle": null,
     "extrasAiOn": null,
     "extrasAiOff": null,
@@ -3065,7 +3059,6 @@
   "overview": {
     "cast": "{n, plural, =0 {ghot ghom Hutlh} other {ghot ghomDaq #}}",
     "noSound": "wej wab",
-    "defaultsTitle": null,
     "sheet": "'ay'",
     "sound": "{n, plural, other {# wab}}",
     "staleBadge": "ngo'",
@@ -3490,19 +3483,11 @@
     "line": {
       "upscaleSharp": null
     },
-    "stops": null,
-    "worthFixing": null,
-    "forInfo": null,
     "stopsNone": null,
     "stopsVideoTools": null,
-    "worthFixingNone": null,
     "fix": {
-      "plan": null,
-      "song": null,
-      "cast": null,
       "shot": null
-    },
-    "title": null
+    }
   },
   "editor": {
     "clip": {
@@ -3723,22 +3708,14 @@
       }
     },
     "setup": {
-      "brief": null,
       "noBrief": null,
-      "size": null,
-      "sizeNote": null,
       "before": null,
       "checking": null,
       "fixFirst": null,
       "again": null,
       "start": null,
       "byHand": null,
-      "checkingFirst": null,
-      "tell": null,
-      "briefPlaceholder": null,
-      "saveBrief": null,
-      "cancelBrief": null,
-      "editBrief": null
+      "checkingFirst": null
     },
     "status": {
       "setup": null,
@@ -4036,6 +4013,393 @@
       "openLarge": null,
       "dropHint": null,
       "inUseNote": null
+    },
+    "shots": {
+      "shotN": null,
+      "noPicture": null,
+      "titleOf": null,
+      "lengthOf": null,
+      "shorter": null,
+      "seconds": null,
+      "longer": null,
+      "locked": null,
+      "blank": null,
+      "carries": null,
+      "carryPicture": null,
+      "see": null,
+      "seePlaceholder": null,
+      "seeOf": null,
+      "moves": null,
+      "movesPlaceholder": null,
+      "movesOf": null,
+      "castOf": null,
+      "inShot": null,
+      "unnamed": null,
+      "noCast": null,
+      "atCap": null,
+      "suggests": null,
+      "useThis": null,
+      "keepMine": null,
+      "writing": null,
+      "rewrite": null,
+      "extend": null,
+      "up": null,
+      "upShort": null,
+      "down": null,
+      "downShort": null,
+      "remove": null,
+      "removeShort": null,
+      "length": {
+        "stillShort": null,
+        "stillLong": null,
+        "label": null,
+        "total": null,
+        "seconds": null,
+        "asAsked": null,
+        "of": null,
+        "short": null,
+        "long": null,
+        "spread": null,
+        "takeOff": null,
+        "segment": null
+      },
+      "needBrief": null,
+      "writingShots": null,
+      "add": null,
+      "kept": null,
+      "keptUse": null,
+      "keptDrop": null,
+      "landedRedo": null,
+      "landed": null,
+      "undo": null,
+      "emptyLength": null,
+      "empty": null,
+      "suggest": null,
+      "addByHand": null,
+      "toOverview": null,
+      "noCastYet": null,
+      "redo": null
+    },
+    "timeline": {
+      "automatic": null,
+      "automaticWith": null,
+      "effects": {
+        "cancelled": null,
+        "describe": null,
+        "hint": null,
+        "make": null,
+        "making": null,
+        "model": null,
+        "needs": null,
+        "noModel": null,
+        "none": null,
+        "noneLine": null,
+        "one": null,
+        "seconds": null,
+        "title": null
+      },
+      "empty": null,
+      "heldByBatch": null,
+      "lane": {
+        "clipSound": null,
+        "clips": null,
+        "noTitle": null,
+        "title": null
+      },
+      "loading": null,
+      "music": {
+        "cancelled": null,
+        "count": null,
+        "inFilm": null,
+        "length": null,
+        "make": null,
+        "makeMore": null,
+        "makingTakes": null,
+        "model": null,
+        "needs": null,
+        "noModel": null,
+        "none": null,
+        "noneLine": null,
+        "pause": null,
+        "play": null,
+        "take": null,
+        "takeOut": null,
+        "takes": null,
+        "takesList": null,
+        "title": null,
+        "use": null,
+        "words": null,
+        "wordsHint": null,
+        "write": null,
+        "writing": null,
+        "written": null
+      },
+      "notReady": null,
+      "openClips": null,
+      "openShots": null,
+      "stop": null,
+      "time": {
+        "estimated": null,
+        "estimatedBasis": null,
+        "line": null,
+        "measured": null,
+        "measuredBasis": null,
+        "unknown": null
+      },
+      "titleLane": {
+        "ariaLabel": null
+      },
+      "together": {
+        "body": null,
+        "clipSound": null,
+        "clipSoundMixed": null,
+        "endText": null,
+        "endTitle": null,
+        "endTitleNote": null,
+        "seconds": null,
+        "title": null
+      },
+      "voice": {
+        "add": null,
+        "body": null,
+        "count": null,
+        "title": null
+      }
+    },
+    "overview": {
+      "models": {
+        "notInstalled": null,
+        "noMusic": null,
+        "clipSoundOnly": null,
+        "music": null,
+        "effects": null,
+        "writer": null,
+        "writerAny": null,
+        "automaticNamed": null,
+        "automaticNone": null,
+        "title": null,
+        "subtitle": null,
+        "writerLoaded": null,
+        "writerNone": null,
+        "writerNote": null,
+        "loading": null,
+        "load": null,
+        "openChat": null,
+        "pictures": null,
+        "clips": null,
+        "noMusicNote": null,
+        "musicNote": null,
+        "openMusic": null,
+        "clipSoundOnlyNote": null,
+        "effectsNote": null
+      },
+      "time": {
+        "picturesWhat": null,
+        "draftWhat": null,
+        "draftWhatPlain": null,
+        "fullWhat": null,
+        "noMusic": null,
+        "musicWhat": null,
+        "pictures": null,
+        "draftClips": null,
+        "fullClips": null,
+        "music": null,
+        "noShots": null,
+        "noModel": null,
+        "unknown": null,
+        "measured": null,
+        "estimated": null,
+        "title": null,
+        "all": null,
+        "withDrafts": null,
+        "allFull": null,
+        "withFull": null,
+        "note": null,
+        "musicNote": null
+      },
+      "glance": {
+        "title": null,
+        "empty": null
+      },
+      "film": {
+        "title": null,
+        "later": null,
+        "name": null,
+        "brief": null,
+        "briefPlaceholder": null,
+        "writing": null,
+        "tidy": null,
+        "tidyNote": null,
+        "suggests": null,
+        "fromChat": null,
+        "useThis": null,
+        "keepMine": null,
+        "length": null,
+        "other": null,
+        "otherLabel": null,
+        "seconds": null,
+        "otherRange": null,
+        "size": null,
+        "sizeNote": null
+      }
+    },
+    "export": {
+      "line": {
+        "clipsOk": null,
+        "fullSize": null,
+        "drafts": null,
+        "fullTimeMeasured": null,
+        "fullTimeEstimated": null,
+        "lengthOk": null,
+        "lengthOff": null,
+        "stylePicked": null,
+        "styleSkipped": null,
+        "styleMissing": null,
+        "unnamed": null,
+        "castOk": null,
+        "castMissing": null,
+        "endTitle": null,
+        "noEndTitle": null,
+        "clipSoundOn": null,
+        "clipSoundOff": null,
+        "musicIn": null,
+        "songIn": null,
+        "noMusic": null,
+        "noMusicYet": null
+      },
+      "level": {
+        "stop": null,
+        "warn": null,
+        "ok": null,
+        "info": null
+      },
+      "goTo": null,
+      "check": {
+        "title": null,
+        "stops": null
+      },
+      "makeFull": null
+    },
+    "pictures": {
+      "row": {
+        "locked": null,
+        "upload": null,
+        "previous": null,
+        "text": null,
+        "noWords": null,
+        "label": null,
+        "seconds": null,
+        "edit": null,
+        "takes": null,
+        "retry": null
+      },
+      "goShots": null,
+      "tile": {
+        "name": null,
+        "draft": null,
+        "picked": null,
+        "pick": null,
+        "inFilm": null,
+        "open": null
+      },
+      "more": {
+        "again": null,
+        "first": null,
+        "title": null,
+        "howMany": null
+      },
+      "refs": {
+        "title": null,
+        "label": null,
+        "none": null,
+        "style": null,
+        "wordsOnly": null
+      },
+      "time": {
+        "unknown": null,
+        "about": null,
+        "measured": null,
+        "estimated": null,
+        "measuredBasis": null,
+        "estimatedBasis": null
+      },
+      "making": {
+        "now": null,
+        "waiting": null
+      },
+      "picked": {
+        "clipBehind": null,
+        "plain": null
+      },
+      "noShots": null,
+      "makeMissing": null,
+      "allHave": null,
+      "title": null,
+      "progress": null,
+      "timeWhatModel": null,
+      "timeWhat": null,
+      "oneModel": null,
+      "oneModelPlain": null,
+      "goClips": null,
+      "noWordsNote": null,
+      "lockedNote": null,
+      "writeWords": null
+    },
+    "clips": {
+      "row": {
+        "locked": null,
+        "upload": null,
+        "previous": null,
+        "text": null,
+        "sourceAlt": null,
+        "startsFrom": null,
+        "noPicture": null,
+        "uploadEmpty": null,
+        "pickFirst": null,
+        "label": null,
+        "seconds": null,
+        "takes": null,
+        "retry": null
+      },
+      "tile": {
+        "nameFrom": null,
+        "name": null,
+        "makeFull": null
+      },
+      "goPictures": null,
+      "size": {
+        "draft": null,
+        "full": null,
+        "ofShot": null,
+        "all": null
+      },
+      "more": {
+        "again": null,
+        "first": null
+      },
+      "picked": {
+        "plain": null,
+        "withPicture": null
+      },
+      "noShots": null,
+      "goShots": null,
+      "tooLong": {
+        "some": null,
+        "none": null,
+        "orDraft": null,
+        "shorten": null
+      },
+      "makeMissing": null,
+      "allHave": null,
+      "title": null,
+      "progress": null,
+      "sizes": null,
+      "noPicture": null,
+      "timeWhatModel": null,
+      "timeWhat": null,
+      "small": null,
+      "makeSmallFull": null,
+      "lockedOut": null
     }
   }
 }

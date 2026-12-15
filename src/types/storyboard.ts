@@ -419,6 +419,9 @@ export interface StoryboardTakeQuality {
   /** The half no longer matches the project's format (a final at another size or rate, a draft at another shape). */
   stillStale: boolean;
   clipStale: boolean;
+  /** Schema 4 (WP5): each half called a draft or full size by the size it recorded; null for a half the take lacks. */
+  stillSize?: StoryboardClipSize | null;
+  clipSize?: StoryboardClipSize | null;
 }
 
 export interface StoryboardQuality {
@@ -432,6 +435,12 @@ export interface StoryboardQuality {
   staleShots: string[];
   /** takes[shotId][takeId]. */
   takes: Record<string, Record<string, StoryboardTakeQuality>>;
+  /** Schema 4 (WP5): the size a draft clip is made at (the clip model's quick size). */
+  draftClipSize?: StoryboardSize;
+  /** Schema 4 (WP5): the size of each shot's clip in use, by shot id; null with no clip in the film. */
+  clipSizes?: Record<string, StoryboardClipSize | null>;
+  /** Schema 4 (WP5): shots set to Full size whose clip in the film is a draft. */
+  smallClips?: string[];
 }
 
 export type StoryboardReadinessCode =

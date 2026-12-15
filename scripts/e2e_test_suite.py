@@ -2771,6 +2771,16 @@ def phase_7(cap: Capability) -> PhaseResult:
 
         return check(sys.modules[__name__])
 
+    def _studio_flow_shots():
+        from e2e_phases.studio_flow_shots import check
+
+        return check(sys.modules[__name__])
+
+    def _timeline_music():
+        from e2e_phases.timeline_music import check
+
+        return check(sys.modules[__name__])
+
     def _studio_tiers():
         from e2e_phases.studio_tiers import check
 
@@ -2786,10 +2796,20 @@ def phase_7(cap: Capability) -> PhaseResult:
 
         return picks(sys.modules[__name__])
 
+    def _studio_clip_sizes():
+        from e2e_phases.studio_clip_sizes import check
+
+        return check(sys.modules[__name__])
+
     for name, fn in [("diagnostics-snapshot", _snapshot), ("diagnostics-log-tail", _log_tail),
                       ("no orphan workers", _no_orphans), ("runtime idle/loaded", _idle_state),
                       ("strongControlBorders round trip", _border_setting),
                       ("Project lead API (hidden thread, ready check, start refused with no model, bounds, no run from a plain chat)", _keep_going),
+                      ("Studio flow: shots extend, cast and lengths", _studio_flow_shots),
+                      ("Studio flow: timeline music", _timeline_music),
+                      ("Studio flow: Overview models and length", lambda: __import__("e2e_phases.studio_flow_overview", fromlist=["check"]).check(sys.modules[__name__])),
+                      ("Studio flow: export check", lambda: __import__("e2e_phases.studio_flow_export", fromlist=["check"]).check(sys.modules[__name__])),
+                      ("Studio flow: clip sizes", _studio_clip_sizes),
                       ("Chat quality tiers (draft <= standard <= final per installed model)", _studio_tiers),
                       ("Studio flow: candidate pictures queue, pick and clear", _flow_candidates),
                       ("Studio flow: style and cast picks", _flow_picks),

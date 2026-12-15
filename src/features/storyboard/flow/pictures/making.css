@@ -1,0 +1,66 @@
+/* The Pictures and Clips steps (WP5): one row per shot, its pictures or clips as tiles, picked with a click. */
+
+.flow-make { display: flex; flex-direction: column; gap: 12px; }
+.flow-make__card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel); }
+.flow-make__progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.flow-make__meter { flex: 0 0 160px; height: 6px; border-radius: 999px; background: var(--panel-alt); overflow: hidden; }
+.flow-make__meter span { display: block; height: 100%; background: var(--accent-storyboard); }
+.flow-make__spacer { flex: 1; }
+.flow-make__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.flow-make__time { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: 0.88rem; }
+.flow-make__basis { font-size: 0.8rem; }
+.flow-make__notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.flow-make__row { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.flow-make__row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.flow-make__meta { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.flow-make__title { display: flex; gap: 8px; align-items: baseline; }
+.flow-make__title strong { overflow-wrap: anywhere; }
+.flow-make__n { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); font-size: 0.82rem; }
+.flow-make__words { margin: 0; font-size: 0.84rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.flow-make__eyebrow { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.flow-make__source { width: 100%; aspect-ratio: var(--flow-ratio, 16 / 9); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--panel-alt); }
+.flow-make__source img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.flow-make__meta-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.flow-make__refs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.flow-make__ref { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem; color: var(--muted-strong); }
+.flow-make__ref-img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: var(--panel-alt); display: inline-block; }
+.flow-make__ref--words { padding: 4px 8px; color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+.flow-make__ref--words .flow-make__ref-img { display: none; }
+.flow-make__refs-none { margin: 0; font-size: 0.8rem; }
+
+.flow-make__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; align-content: start; }
+.flow-make__empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); }
+.flow-make__empty p { margin: 0; }
+
+.flow-tile { position: relative; aspect-ratio: var(--flow-ratio, 16 / 9); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel-alt); }
+.flow-tile.is-picked { border-color: var(--accent-storyboard); box-shadow: 0 0 0 2px var(--accent-storyboard); }
+.flow-tile__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.flow-tile__hit { position: absolute; inset: 0; border: 0; background: transparent; z-index: 1; cursor: pointer; }
+.flow-tile__hit:hover:not(:disabled) { background: rgba(255, 255, 255, 0.05); }
+.flow-tile__hit:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.flow-tile__hit:disabled { cursor: not-allowed; }
+.flow-tile__badges { position: absolute; top: 6px; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; z-index: 2; pointer-events: none; }
+.flow-tile__badges .badge { background: rgba(15, 18, 21, 0.85); }
+.flow-tile__label { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; font-size: 0.75rem; background: linear-gradient(transparent, rgba(10, 12, 14, 0.85)); z-index: 2; pointer-events: none; }
+.flow-tile__tools { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 4px; z-index: 3; }
+.flow-tile__tools .secondary-button { background: rgba(15, 18, 21, 0.85); padding: 3px 8px; font-size: 0.78rem; }
+.flow-tile__making { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--muted-strong);
+  background: linear-gradient(100deg, var(--panel-alt) 30%, var(--panel) 50%, var(--panel-alt) 70%); background-size: 300% 100%; animation: flow-shimmer 1.2s linear infinite; }
+.flow-tile--queued .flow-tile__making { animation: none; }
+@keyframes flow-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .flow-tile__making { animation: none; } }
+.flow-tile--add { aspect-ratio: auto; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-style: dashed; background: transparent; text-align: center; }
+.flow-tile--add select { width: auto; padding: 4px 8px; }
+
+.flow-size { display: inline-flex; align-self: flex-start; border: 1px solid var(--border-control); border-radius: var(--radius-sm); overflow: hidden; }
+.flow-size button { padding: 5px 10px; border: 0; background: transparent; color: var(--muted-strong); font-size: 0.84rem; }
+.flow-size button + button { border-left: 1px solid var(--border-control); }
+.flow-size button[aria-checked="true"] { background: color-mix(in srgb, var(--accent-storyboard) 30%, transparent); color: var(--text); font-weight: 600; }
+.flow-size button:disabled { opacity: 0.6; }
+
+@media (max-width: 720px) {
+  .flow-make__row { grid-template-columns: minmax(0, 1fr); }
+  .flow-make__tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}

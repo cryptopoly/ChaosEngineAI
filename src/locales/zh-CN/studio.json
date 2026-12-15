@@ -1872,12 +1872,8 @@
       "automaticFast": "自动：最快（{name}）",
       "automaticLook": "自动：保持角色外观（{name}）",
       "automaticQuality": "自动：最佳质量（{name}）",
-      "stillTime": "{name}：{width} x {height} 下每张静帧约 {time}",
-      "finalImageModel": "定稿图像模型",
-      "useFast": "使用快速模型",
-      "useFastHint": "{name}，每张静帧约 {time}"
+      "stillTime": "{name}：{width} x {height} 下每张静帧约 {time}"
     },
-    "defaultsSummary": "{aspect} · {resolution} · {fps} fps · {imageModel} · {videoModel} · 语音 {voice}",
     "editor": {
       "discard": "放弃更改",
       "discardBody": "此镜头有未保存的修改。现在关闭会丢弃这些修改。",
@@ -3038,7 +3034,6 @@
   "exportTab": {
     "bundleBody": "一个 .chaosfilm 文件，包含镜头、版本、角色图片和声音，用于备份项目或在另一台电脑上打开。",
     "bundleTitle": "项目包",
-    "openStoryboard": "在草稿中打开",
     "line": {
       "cloned": "使用了克隆声音，因此始终写入 AI 标记。",
       "noCaptions": "没有字幕。",
@@ -3053,7 +3048,6 @@
       "loudnessOff": "声音保持混音原样（无响度目标）。",
       "upscale": "最后放大到 {size}：像素更多，细节不会增加。"
     },
-    "openMixer": "打开声音",
     "extrasTitle": "字幕和其他",
     "extrasAiOn": "带 AI 标签",
     "extrasAiOff": "无 AI 标签",
@@ -3065,7 +3059,6 @@
   "overview": {
     "cast": "{n, plural, =0 {没有角色} other {角色表中有 # 个}}",
     "noSound": "还没有声音",
-    "defaultsTitle": "影片设置",
     "sheet": "镜头",
     "sound": "{n, plural, other {# 个音效片段}}",
     "staleBadge": "已过时",
@@ -3490,19 +3483,11 @@
     "line": {
       "upscaleSharp": "最后会用 AI 放大器放大到 {size}。"
     },
-    "stops": "会阻止导出",
-    "worthFixing": "值得修正",
-    "forInfo": "供参考",
     "stopsNone": "没有会阻止导出的问题。",
     "stopsVideoTools": "视频工具尚未安装:请在下方安装,然后即可导出。",
-    "worthFixingNone": "没有需要修正的。",
     "fix": {
-      "plan": "打开镜头",
-      "song": "打开歌曲步骤",
-      "cast": "打开角色",
       "shot": "打开镜头 {n}"
-    },
-    "title": "可以导出了吗？"
+    }
   },
   "editor": {
     "clip": {
@@ -3723,22 +3708,14 @@
       }
     },
     "setup": {
-      "brief": "你的简介",
       "noBrief": "没有简介时，负责人会从影片当前的状态接着做：补上缺少的部分。",
-      "size": "影片尺寸",
-      "sizeNote": "“放得下”“偏紧”和“放不下”说明这台电脑能用影片的片段模型制作什么。形状、帧率和模型在影片设置中。",
       "before": "开始之前",
       "checking": "正在检查模型…",
       "fixFirst": "上面标记的项目修复前，无法开始。",
       "again": "模型检查期间，无法开始。",
       "start": "再次启动负责人",
       "byHand": "启动负责人",
-      "checkingFirst": "改为手动制作",
-      "tell": "告诉负责人这部影片是什么",
-      "briefPlaceholder": "会发生什么、有谁出场、看起来和听起来如何、多长。",
-      "saveBrief": "保存简介",
-      "cancelBrief": "取消",
-      "editBrief": "编辑简介"
+      "checkingFirst": "改为手动制作"
     },
     "status": {
       "setup": "正在等你检查设置。",
@@ -4036,6 +4013,393 @@
       "openLarge": "放大查看 {name}",
       "dropHint": "把图片拖到这里或粘贴到这里，即可作为自己的图片添加。",
       "inUseNote": "使用中：每张角色图片和镜头图片都以它为参考。选一张生成的图片即可改用那一张。"
+    },
+    "shots": {
+      "shotN": "镜头 {n}",
+      "noPicture": "还没有画面",
+      "titleOf": "镜头 {n} 的标题",
+      "lengthOf": "镜头 {n} 的时长",
+      "shorter": "更短",
+      "seconds": "{n} 秒",
+      "longer": "更长",
+      "locked": "已锁定",
+      "blank": "还没有文字，所以这个镜头无法制作。请写下我们看到的内容。",
+      "carries": "接着镜头 {n} 的结尾。",
+      "carryPicture": "它的画面是镜头 {n} 的最后一帧。",
+      "see": "我们看到的",
+      "seePlaceholder": "谁、在哪、光线、构图",
+      "seeOf": "镜头 {n} 中我们看到的",
+      "moves": "在动的",
+      "movesPlaceholder": "什么在动，镜头如何运动",
+      "movesOf": "镜头 {n} 中在动的",
+      "castOf": "镜头 {n} 中的人物",
+      "inShot": "本镜头中",
+      "unnamed": "未命名",
+      "noCast": "没有角色。在角色中添加后即可在此选择。",
+      "atCap": "{n} 秒是此影片尺寸下最长的片段。延长会添加一个接着本镜头的镜头。",
+      "suggests": "编剧的建议",
+      "useThis": "用这个",
+      "keepMine": "保留我的",
+      "writing": "正在写…",
+      "rewrite": "重写",
+      "extend": "延长",
+      "up": "将镜头 {n} 上移",
+      "upShort": "上移",
+      "down": "将镜头 {n} 下移",
+      "downShort": "下移",
+      "remove": "删除镜头 {n}",
+      "removeShort": "删除",
+      "length": {
+        "stillShort": "每个镜头都已是最长（{cap} 秒），仍差 {n} 秒。请添加或延长一个镜头。",
+        "stillLong": "每个镜头都是 {min} 秒。删除一个镜头可缩短影片。",
+        "label": "时长",
+        "total": "{n} 个镜头，{seconds} 秒",
+        "seconds": "{n} 秒",
+        "asAsked": "符合要求。",
+        "of": "{total} 秒 / {target} 秒",
+        "short": "差 {n} 秒。",
+        "long": "多 {n} 秒。",
+        "spread": "把 {n} 秒分配到各镜头",
+        "takeOff": "从各镜头减去 {n} 秒",
+        "segment": "镜头 {n}：{seconds} 秒"
+      },
+      "needBrief": "请先在概览中写几句关于影片的话。",
+      "writingShots": "正在写镜头…",
+      "add": "添加镜头",
+      "kept": "项目主导为这部影片写了 {n} 个镜头。",
+      "keptUse": "使用",
+      "keptDrop": "丢弃",
+      "landedRedo": "新镜头：{n} 个，{seconds} 秒。可随意修改；撤销会恢复原来的镜头。",
+      "landed": "编剧写了 {n} 个镜头，{seconds} 秒。可随意修改；撤销会移除它们。",
+      "undo": "撤销",
+      "emptyLength": "还没有镜头。编剧可以根据简介、时长（{seconds} 秒）、风格和角色来建议。每个都可以修改。",
+      "empty": "还没有镜头。编剧可以根据简介、风格和角色来建议。每个都可以修改。",
+      "suggest": "建议镜头",
+      "addByHand": "手动添加镜头",
+      "toOverview": "前往概览",
+      "noCastYet": "还没有角色。现在写的镜头无法使用角色图片。",
+      "redo": "重写所有镜头"
+    },
+    "timeline": {
+      "automatic": "自动",
+      "automaticWith": "自动（{model}）",
+      "effects": {
+        "cancelled": "已停止。没有生成声音。",
+        "describe": "描述一个声音",
+        "hint": "大门打开时石头摩擦的声音",
+        "make": "在 {time} 生成",
+        "making": "正在为 {time} 生成声音…",
+        "model": "模型",
+        "needs": "这里没有可运行的音效模型（{reason}）。在 音乐 > 模型 中获取 {model}。",
+        "noModel": "这里没有可运行的音效模型。在 音乐 > 模型 中安装一个。",
+        "none": "无音效",
+        "noneLine": "这部影片不生成音效。开启时，片段保留自己的声音。",
+        "one": "用 {model} 生成一个音效",
+        "seconds": "秒",
+        "title": "音效"
+      },
+      "empty": "还没有可以组合的内容。请先生成片段。",
+      "heldByBatch": "请等待正在生成的镜头完成。",
+      "lane": {
+        "clipSound": "片段声音",
+        "clips": "片段",
+        "noTitle": "无标题。",
+        "title": "标题"
+      },
+      "loading": "正在读取…",
+      "music": {
+        "cancelled": "已停止。没有生成任何版本。",
+        "count": "版本数",
+        "inFilm": "已用于影片",
+        "length": "{seconds} 秒：影片的 {film} 秒再加 {spare} 秒，结尾淡出，音乐不会在影片结束前停下。",
+        "make": "{n, plural, other {生成 # 个版本}}",
+        "makeMore": "{n, plural, other {再生成 # 个版本}}",
+        "makingTakes": "{n, plural, other {正在生成 # 个版本…}}",
+        "model": "模型",
+        "needs": "这里没有可运行的音乐模型（{reason}）。在 音乐 > 模型 中获取 {model}。",
+        "noModel": "这里没有可运行的音乐模型（{reason}）。在 音乐 > 模型 中安装一个。",
+        "none": "无音乐",
+        "noneLine": "这部影片没有音乐。",
+        "pause": "暂停{take}",
+        "play": "播放{take}",
+        "take": "版本 {n}",
+        "takeOut": "从影片中移除音乐",
+        "takes": "{n, plural, other {# 个版本}}",
+        "takesList": "音乐版本",
+        "title": "音乐",
+        "use": "使用这个",
+        "words": "用文字描述音乐",
+        "wordsHint": "乐器、氛围、节奏、在哪里推向高潮以及如何结束。",
+        "write": "根据简介撰写",
+        "writing": "正在撰写…",
+        "written": "由 {model} 在 {seconds} 秒内写成。生成版本之前可以随意修改。"
+      },
+      "notReady": "{model}（未就绪）",
+      "openClips": "打开片段",
+      "openShots": "打开镜头",
+      "stop": "停止",
+      "time": {
+        "estimated": "估算",
+        "estimatedBasis": "根据模型的数据计算，尚未在这台电脑上计时。",
+        "line": "{what}：约 {time}",
+        "measured": "实测",
+        "measuredBasis": "{n, plural, other {来自这台电脑上此模型的 # 次运行。}}",
+        "unknown": "{what}：此模型的用时尚不清楚。"
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}，{name}，从 {start} 秒到 {end} 秒"
+      },
+      "together": {
+        "body": "所有轨道集中在一处：按顺序排列的片段、下方的音乐、人声台词、音效和标题。拖动声音可移动它，拖动边缘可裁剪。",
+        "clipSound": "片段保留自己的声音",
+        "clipSoundMixed": "有些镜头播放自己的声音，有些不播放。每个镜头的音量在其检查器中。",
+        "endText": "标题",
+        "endTitle": "在结尾显示标题",
+        "endTitleNote": "在最后一个镜头之后显示 {seconds} 秒，出现在导出的影片和完整影片播放器中。音乐在其下继续并淡出。",
+        "seconds": "秒",
+        "title": "画面与声音"
+      },
+      "voice": {
+        "add": "在 {time} 添加台词",
+        "body": "从声音库或文件添加一句台词。请先在 Voice Studio 中制作台词。",
+        "count": "{n, plural, =0 {还没有人声台词。} other {影片中有 # 句人声台词。}}",
+        "title": "人声"
+      }
+    },
+    "overview": {
+      "models": {
+        "notInstalled": "{name}（未安装）",
+        "noMusic": "不要音乐",
+        "clipSoundOnly": "仅片段自带声音",
+        "music": "音乐",
+        "effects": "音效",
+        "writer": "写作模型",
+        "writerAny": "已加载的聊天模型",
+        "automaticNamed": "自动（{name}）",
+        "automaticNone": "自动（尚未安装）",
+        "title": "模型",
+        "subtitle": "影片用到的每个模型都在这里。",
+        "writerLoaded": "已加载的聊天模型（{name}）",
+        "writerNone": "已加载的聊天模型（未加载）",
+        "writerNote": "在你需要时写作：简介、风格、角色、镜头、音乐。",
+        "loading": "正在加载…",
+        "load": "加载 {model}",
+        "openChat": "打开聊天模型",
+        "pictures": "画面",
+        "clips": "片段",
+        "noMusicNote": "这部影片没有音乐。",
+        "musicNote": "用几句话生成配乐，在时间线步骤里制作，长度与影片相同，结尾淡出。",
+        "openMusic": "打开音乐模型",
+        "clipSoundOnlyNote": "只用片段自带的声音。",
+        "effectsNote": "你描述的音效，放在时间线上。"
+      },
+      "time": {
+        "picturesWhat": "{n, plural, other {# 张画面}}，每个镜头一张",
+        "draftWhat": "{length} 草稿片段，{width} × {height}",
+        "draftWhatPlain": "{length} 草稿片段",
+        "fullWhat": "{length} 完整尺寸片段，{width} × {height}",
+        "noMusic": "按你的选择，不加音乐",
+        "musicWhat": "{length} 音乐，结尾淡出",
+        "pictures": "画面",
+        "draftClips": "草稿片段",
+        "fullClips": "完整尺寸片段",
+        "music": "音乐",
+        "noShots": "镜头写好后",
+        "noModel": "未知：没有安装模型",
+        "unknown": "暂时未知",
+        "measured": "实测",
+        "estimated": "估算",
+        "title": "需要多久",
+        "all": "全部",
+        "withDrafts": "使用草稿片段",
+        "allFull": "完整尺寸",
+        "withFull": "改用完整尺寸片段",
+        "note": "实测：来自本项目在这台电脑上已生成的镜次。估算：推算得出，尚未在这里计时。",
+        "musicNote": "音乐的时间来自模型自身的数据。"
+      },
+      "glance": {
+        "title": "影片目前的样子",
+        "empty": "镜头写好后会显示在这里。"
+      },
+      "film": {
+        "title": "你的影片",
+        "later": "这里的一切以后都能改。",
+        "name": "名称",
+        "brief": "简介",
+        "briefPlaceholder": "影片讲什么、想要什么感觉、有谁出场、怎样结尾。",
+        "writing": "正在写… {seconds} 秒",
+        "tidy": "帮我整理一下",
+        "tidyNote": "只有你选“用这个”时，写作模型才会改简介。",
+        "suggests": "写作模型的建议",
+        "fromChat": "来自你的 Studio 聊天",
+        "useThis": "用这个",
+        "keepMine": "保留我的",
+        "length": "时长",
+        "other": "其他",
+        "otherLabel": "时长（秒，5 到 600）",
+        "seconds": "秒",
+        "otherRange": "影片时长为 5 到 600 秒。",
+        "size": "尺寸",
+        "sizeNote": "这台电脑用片段模型能做的尺寸。{width} × {height}。"
+      }
+    },
+    "export": {
+      "line": {
+        "clipsOk": "{n, plural, other {全部 # 个镜头都有片段。}}",
+        "fullSize": "所有片段都是完整尺寸，{width} × {height}。",
+        "drafts": "{n, plural, other {# 个镜头是草稿}}（{width} × {height}）。可以按完整尺寸重做，也可以按原样导出。",
+        "fullTimeMeasured": "完整尺寸约需 {time}（实测）。",
+        "fullTimeEstimated": "完整尺寸约需 {time}（估算）。",
+        "lengthOk": "影片时长 {length}，与要求一致。",
+        "lengthOff": "影片时长 {length}；要求的是 {target}。",
+        "stylePicked": "每张画面都使用了选定的风格图。",
+        "styleSkipped": "按你的选择，不用风格图。",
+        "styleMissing": "还没有选风格图，镜头看起来可能不像同一部影片。",
+        "unnamed": "未命名角色",
+        "castOk": "{name}：已选定图片，每个镜头里的样子都保持一致。",
+        "castMissing": "{name}：还没有选定图片，不同镜头里的样子可能会变。",
+        "endTitle": "结尾显示标题：{text}。",
+        "noEndTitle": "结尾没有标题。",
+        "clipSoundOn": "片段保留自带的声音。",
+        "clipSoundOff": "片段自带的声音已关闭。",
+        "musicIn": "音乐已加入。",
+        "songIn": "歌曲已加入。",
+        "noMusic": "按你的选择，不加音乐。",
+        "noMusicYet": "还没有音乐。"
+      },
+      "level": {
+        "stop": "会阻止导出：",
+        "warn": "值得修正：",
+        "ok": "没问题：",
+        "info": "供参考："
+      },
+      "goTo": "前往{step}",
+      "check": {
+        "title": "检查",
+        "stops": "请先修正会阻止导出的项。"
+      },
+      "makeFull": "按完整尺寸重做 {n} 个"
+    },
+    "pictures": {
+      "row": {
+        "locked": "镜头 {n} 已锁定。请在“镜头”中解锁后再制作图片。",
+        "upload": "这个镜头是你自己的素材，不需要图片。",
+        "previous": "这个镜头接着上一个镜头的结尾，不需要自己的图片。",
+        "text": "这个镜头从文字开始，不需要图片。",
+        "noWords": "请先写下这个镜头里能看到什么。",
+        "label": "镜头 {n}：{title}",
+        "seconds": "{n} 秒",
+        "edit": "编辑镜头",
+        "takes": "全部 {n} 个镜次",
+        "retry": "重试"
+      },
+      "goShots": "前往镜头",
+      "tile": {
+        "name": "图片 {n}",
+        "draft": "小草稿",
+        "picked": "{name}，用在影片中",
+        "pick": "选择{name}",
+        "inFilm": "用在影片中",
+        "open": "放大查看{name}"
+      },
+      "more": {
+        "again": "更多图片",
+        "first": "制作图片",
+        "title": "变体",
+        "howMany": "数量"
+      },
+      "refs": {
+        "title": "参考",
+        "label": "镜头 {n} 的参考",
+        "none": "还没有风格和角色：只用文字制作图片。",
+        "style": "风格",
+        "wordsOnly": "{name}：只有文字，未选图片"
+      },
+      "time": {
+        "unknown": "时间暂不清楚",
+        "about": "约 {time}",
+        "measured": "实测",
+        "estimated": "估算",
+        "measuredBasis": "根据本项目在这台电脑上制作的镜次实测。",
+        "estimatedBasis": "根据模型数据计算，尚未在这台电脑上计时。"
+      },
+      "making": {
+        "now": "制作中…",
+        "waiting": "排队等待"
+      },
+      "picked": {
+        "clipBehind": "{name}已用在影片中。影片中的片段是用另一张图片做的：请在“片段”中用这张图片做一个。",
+        "plain": "{name}已用在影片中。"
+      },
+      "noShots": "还没有镜头。请先写镜头。",
+      "makeMissing": "{n, plural, other {为没有图片的 # 个镜头制作图片}}",
+      "allHave": "每个镜头都有图片",
+      "title": "画面",
+      "progress": "{total} 个镜头中有 {n} 个已选好图片。",
+      "timeWhatModel": "{n, plural, other {# 张图片}}，使用 {model}",
+      "timeWhat": "{n, plural, other {# 张图片}}",
+      "oneModel": "每张图片都用影片的图片模型以 {width} × {height} 制作，并使用该行显示的风格和角色图片。",
+      "oneModelPlain": "每张图片都用影片的图片模型以影片尺寸制作，并使用该行显示的风格和角色图片。",
+      "goClips": "前往片段",
+      "noWordsNote": "{n, plural, other {镜头 {shots} 还没有文字，所以制作时会跳过。}}",
+      "lockedNote": "{n, plural, other {# 个已锁定的镜头没有图片，制作时会跳过。}}",
+      "writeWords": "写文字"
+    },
+    "clips": {
+      "row": {
+        "locked": "镜头 {n} 已锁定。请在“镜头”中解锁后再制作片段。",
+        "upload": "你自己的素材。",
+        "previous": "从上一个镜头的结尾开始。",
+        "text": "从文字开始。",
+        "sourceAlt": "选中的图片",
+        "startsFrom": "从图片 {n} 开始。",
+        "noPicture": "还没有选中的图片。",
+        "uploadEmpty": "请在镜头编辑器中导入素材。",
+        "pickFirst": "请先为这个镜头选一张图片。",
+        "label": "镜头 {n}：{title}",
+        "seconds": "{n} 秒",
+        "takes": "全部 {n} 个镜次",
+        "retry": "重试"
+      },
+      "tile": {
+        "nameFrom": "片段 {n} · 来自图片 {picture}",
+        "name": "片段 {n}",
+        "makeFull": "以完整尺寸制作"
+      },
+      "goPictures": "前往图片",
+      "size": {
+        "draft": "草稿",
+        "full": "完整尺寸",
+        "ofShot": "镜头 {n} 的尺寸",
+        "all": "所有镜头的尺寸"
+      },
+      "more": {
+        "again": "更多片段",
+        "first": "制作片段"
+      },
+      "picked": {
+        "plain": "{name}已用在影片中。",
+        "withPicture": "{name}已用在影片中，图片 {picture} 也一起使用。"
+      },
+      "noShots": "还没有镜头。请先写镜头。",
+      "goShots": "前往镜头",
+      "tooLong": {
+        "some": "{n, plural, other {镜头 {shots} 在 {width} × {height} 下超出这台电脑的内存。}}能放下的最长片段为 {longest} 秒。",
+        "none": "{n, plural, other {镜头 {shots} 在 {width} × {height} 下无论多长都超出这台电脑的内存。}}",
+        "orDraft": "或者以草稿尺寸制作。",
+        "shorten": "缩短到 {longest} 秒"
+      },
+      "makeMissing": "{n, plural, other {为没有片段的 # 个镜头制作片段}}",
+      "allHave": "每个有图片的镜头都有片段",
+      "title": "片段",
+      "progress": "{total} 个镜头中有 {n} 个的片段已用在影片中。",
+      "sizes": "草稿 {dw} × {dh}：速度快，用来检查动作。完整尺寸 {fw} × {fh}：用于影片。在下方逐个切换，或在这里全部切换。",
+      "noPicture": "{n, plural, other {# 个镜头还没有选中的图片。}}",
+      "timeWhatModel": "{seconds} 秒片段，使用 {model}",
+      "timeWhat": "{seconds} 秒片段",
+      "small": "{n, plural, other {# 个镜头设为完整尺寸，但影片中用的是草稿。}}",
+      "makeSmallFull": "{n, plural, other {以完整尺寸制作}}",
+      "lockedOut": "{n, plural, other {# 个没有片段的镜头已锁定。}}"
     }
   }
 }

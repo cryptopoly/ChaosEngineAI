@@ -5,8 +5,11 @@ second client), with a JSON schema where the engine takes one. Nothing here writ
 return proposals, and the user applies them as ordinary ops (``apply_plan``, ``edit_shot``,
 ``plan_changes``), so Undo, Redo and the revision check hold. The model sees the brief, the format, the cast
 and the style (words and palette; the pictures themselves only when the loaded model reads images) and the
-shots so far, by number, with each shot's characters. Each shot's ``characters`` names become ``referenceImages`` and
-``castOut`` ids (``cast_fields``, B1309; unknown names are dropped and named in the note). Its reply is cleaned before anyone sees it: lengths cut to the project limits, one
+shots so far, by number, with each shot's characters. A cast member is named in a prompt, not described: the still
+adds their look and picture (``cast.apply_to_still``). Each shot's ``characters`` names, and the cast names its words
+use, become ``referenceImages`` and ``castOut`` ids (``cast_fields``, B1309; unknown names are dropped and named in the
+note). A proposal is fitted to the asked length within the shot cap (``fit``), and shots written as the title or end
+card the brief asks for are left out (the app makes those cards). Its reply is cleaned before anyone sees it: lengths cut to the project limits, one
 line titles, seconds in range, shot numbers that do not exist dropped.
 """
 
@@ -60,10 +63,13 @@ SYSTEM = (
     "- seconds: between 2 and 10 (a clip is at most about 10 seconds; a longer film needs more shots).\n"
     "- characters: the names of the characters seen in the shot, exactly as the cast lists them; [] when none. A "
     "character marked (in every shot) belongs in every shot's list unless that shot is meant to be without them.\n"
-    "- Describe each character in the same words in every stillPrompt they appear in, so their face, hair and clothes "
-    "look identical from shot to shot; describe a place the same way in every shot it appears in. Do the same for an "
-    "animal, a toy, a vehicle or any object the story returns to: its size, material, colours, hair or markings and "
-    "clothes in the same full words each time, never only its name (each picture is made without seeing the others).\n"
+    "- A character the cast lists: call them by their name in the stillPrompt (for example \"Mia kneels by the fire\") "
+    "and do not describe their face, hair, body or clothes there: the app adds each cast member's look, and their "
+    "picture, to every shot they are in. Only a cast member marked (no look yet) is described, in the same words in "
+    "every shot.\n"
+    "- Anyone or anything else the story returns to (a person not in the cast, an animal, a toy, a vehicle, a place): "
+    "describe it in the same full words in every shot it appears in, its size, material, colours, hair or markings and "
+    "clothes, never only its name (each picture is made without seeing the others).\n"
     "- Follow the visual style and palette when one is given.\n"
     "Answer with JSON only, no other text."
 )
@@ -156,13 +162,34 @@ def clean_shot(raw: Any) -> dict[str, Any] | None:
     return shot if shot["stillPrompt"] or shot["title"] else None
 
 
+def mentioned(project: Project, raw: Any) -> list[str]:
+    """The cast characters a shot's own words name (title, stillPrompt, motionPrompt; whole words, any case), in cast
+    order. The planner tells the model to call a cast member by name, so a shot that names one has them in it even
+    when the model left its ``characters`` list short."""
+    if not isinstance(raw, dict):
+        return []
+    text = " ".join(str(raw.get(key) or "") for key in ("title", "stillPrompt", "motionPrompt"))
+    out = []
+    for ref in project.references.characters:
+        name = " ".join(ref.name.split())
+        if name and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.I):
+            out.append(ref.id)
+    return out
+
+
 def cast_fields(project: Project, raw: Any, keep: list[str] | None = None) -> tuple[dict[str, Any], list[str]]:
-    """The shot's cast from the model's ``characters`` names (B1309): ``referenceImages`` (the shot's places and styles
-    in ``keep``, then the named characters) and ``castOut`` (every-shot characters it left out), plus the names that
-    match no character, which are dropped. No ``characters`` list, or no cast: no change ({})."""
+    """The shot's cast from the model's ``characters`` names (B1309) and the cast names its words use (``mentioned``):
+    ``referenceImages`` (the shot's places and styles in ``keep``, then the characters) and ``castOut`` (every-shot
+    characters it left out), plus the listed names that match no character, which are dropped. No cast, or neither a
+    ``characters`` list nor a cast name in the words: no change ({})."""
     names = raw.get("characters") if isinstance(raw, dict) else None
-    if not isinstance(names, list) or not project.references.characters:
+    if not project.references.characters:
         return {}, []
+    named_in_words = mentioned(project, raw)
+    if not isinstance(names, list):
+        if not named_in_words:
+            return {}, []
+        names = []
     by_key: dict[str, str] = {}
     for ref in project.references.characters:
         by_key[ref.id.lower()] = ref.id
@@ -178,6 +205,7 @@ def cast_fields(project: Project, raw: Any, keep: list[str] | None = None) -> tu
                 unknown.append(text)
         elif ref_id not in named:
             named.append(ref_id)
+    named.extend(i for i in named_in_words if i not in named)
     characters = {r.id for r in project.references.characters}
     others = [i for i in keep or [] if i not in characters and project.reference(i) is not None]
     refs = (others + named)[:8]
@@ -221,8 +249,10 @@ def _refs_lines(project: Project) -> list[str]:
     for label, refs in (("Character", project.references.characters), ("Place", project.references.places)):
         for ref in refs:
             every = " (in every shot)" if label == "Character" and ref.inEveryShot else ""
+            bare = " (no look yet)" if label == "Character" and not ref.description.strip() and not ref.images else ""
             if ref.name or ref.description or every:
-                lines.append(f"{label}: {ref.name or 'unnamed'}{every}{': ' + ref.description if ref.description else ''}")
+                lines.append(f"{label}: {ref.name or 'unnamed'}{every}{bare}"
+                             f"{': ' + ref.description if ref.description else ''}")
     from backend_service.storyboard.style import styles_in_use
 
     for ref in styles_in_use(project):
@@ -314,6 +344,14 @@ def ask(state: Any, project: Project, folder: Path, prompt: str, schema: dict[st
     return parse_reply(result.text), facts
 
 
+def shot_cap(longest: float | None) -> dict[str, Any]:
+    """The longest shot to plan with: what fits in memory at the film's size (``lead.ready.longest_clip``) when that is
+    below the clip model's limit, else the limit. ``reason``: "memory" or "model"."""
+    if longest:
+        return {"seconds": min(float(longest), CLIP_MAX_SECONDS), "reason": "memory"}
+    return {"seconds": CLIP_MAX_SECONDS, "reason": "model"}
+
+
 def shot_range(film_seconds: float | None, count: int | None, cap: float) -> tuple[int, int]:
     """How many shots to ask for: a count the person picked, raised to the fewest that can fill the length at shots
     of ``cap`` seconds; else from that fewest (at least 4) to the most shots of about 5 s the length holds (at least
@@ -349,6 +387,41 @@ def stretch(shots: list[dict[str, Any]], target: float, cap: float) -> int:
         total += 0.5
         changed.add(i)
     return len(changed)
+
+
+MIN_FIT_SECONDS = 2.0  # fitting a plan to the length never makes a shot shorter than this
+
+
+def fit(shots: list[dict[str, Any]], target: float, cap: float) -> int:
+    """Make the shots add up to ``target`` (to the half second), as far as the limits allow: the shortest get longer,
+    none past ``cap``, when the film is short; the longest get shorter, none under ``MIN_FIT_SECONDS``, when it is long.
+    Changes ``shots`` in place; returns how many shots changed length."""
+    longer = stretch(shots, target, cap)
+    shorter: set[int] = set()
+    total = _total(shots)
+    while total > target + 0.25:
+        room = [i for i, s in enumerate(shots) if float(s["seconds"]) - 0.5 >= MIN_FIT_SECONDS]
+        if not room:
+            break
+        i = max(room, key=lambda n: (float(shots[n]["seconds"]), -n))
+        shots[i]["seconds"] = float(shots[i]["seconds"]) - 0.5
+        total -= 0.5
+        shorter.add(i)
+    return longer + len(shorter)
+
+
+_CARD_SHOT = re.compile(r"\b(?:title|end|opening|closing)[\s-]+(?:card|title|screen)\b|\bend credits\b|\btitle sequence\b", re.I)
+
+
+def drop_card_shots(shots: list[dict[str, Any]]) -> int:
+    """Take out shots the model wrote as the title or end card (the app makes those cards itself, from the export
+    settings ``apply_plan`` turns on). Only a shot whose title names such a card goes. Returns how many went."""
+    keep = [s for s in shots if not _CARD_SHOT.search(str(s.get("title") or ""))]
+    gone = len(shots) - len(keep)
+    if keep and gone:
+        shots[:] = keep
+        return gone
+    return 0
 
 
 def _listing(shots: list[dict[str, Any]]) -> str:
@@ -446,13 +519,20 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
         shots.append({**shot, **cast})
     if not shots:
         raise PlanError("The model answered without any shots. Try again, or say more in the brief.", "bad-reply")
+    cards_dropped = drop_card_shots(shots) if cards else 0
     filled = None
     if film_seconds and _total(shots) < film_seconds * FILL_RATIO:
         shots, filled = fill(state, project, folder, shots, film_seconds, cap)
         state.add_log("storyboard", "info", f"Plan for {project.name} filled to {filled['total']:g} s: "
                       f"{filled['stretched']} shots longer, {filled['added']} added")
+    # The Shots step lands the reply as the film's shots: they add up to the asked length when the limits allow.
+    fitted = fit(shots, float(film_seconds), cap) if film_seconds else 0
+    if fitted or cards_dropped:
+        state.add_log("storyboard", "info", f"Plan for {project.name}: {fitted} shot lengths fitted to "
+                      f"{_total(shots):g} of {round(film_seconds or 0)} s, {cards_dropped} title card shots left out")
     return {"shots": shots, "note": (_text(reply.get("note"), 400) + _unknown_note(unknown)).strip(), **facts,
-            "shotCap": cap, "capReason": reason, "maxShots": PLAN_MAX_SHOTS, "filled": filled}
+            "shotCap": cap, "capReason": reason, "maxShots": PLAN_MAX_SHOTS, "filled": filled,
+            "fitted": fitted, "total": _total(shots)}
 
 
 def _history(raw: list[dict[str, str]], limit: int = 12) -> list[dict[str, str]]:
@@ -460,11 +540,17 @@ def _history(raw: list[dict[str, str]], limit: int = 12) -> list[dict[str, str]]
             if m.get("role") in ("user", "assistant") and m.get("text")]
 
 
+# The Shots step's Rewrite (an empty message): the same moment, written again, at the same length.
+REWRITE_ASK = ("write this shot again: the same moment in the story, told a fresh way (another framing, angle or "
+               "light), with the same characters and the same length")
+
+
 def rework(state: Any, project: Project, folder: Path, shot: Shot, message: str,
            history: list[dict[str, str]]) -> dict[str, Any]:
     number = next(i for i, s in enumerate(project.shots, 1) if s.id == shot.id)
+    ask_for = message.strip() or REWRITE_ASK
     prompt = (f"{context(project)}\n\n{shots_text(project)}\n\nRework shot {number} only. The person asks: "
-              f"{message.strip() or 'make it better'}\n"
+              f"{ask_for}\n"
               'Answer as {"title": ..., "stillPrompt": ..., "motionPrompt": ..., "seconds": ..., "characters": [names], '
               '"why": "one or two sentences on what you changed and why"}.')
     reply, facts = ask(state, project, folder, prompt, REWORK_SCHEMA, _history(history), max_tokens=4000)

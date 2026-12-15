@@ -1,7 +1,7 @@
 /**
- * Film setup's left side (D0230): the brief and the "Before we start" list. Each line is fine, a warning or a
- * stop; a stop keeps Start off and offers its fix on the line. Start is the main button; "Work by hand instead"
- * leaves the lead idle.
+ * The lead's setup on Overview (D0230): the "Before we start" list. Each line is fine, a warning or a stop; a stop
+ * keeps Start off and offers its fix on the line. Start is the main button; "Work by hand instead" leaves the lead
+ * idle. The brief and the size are in "Your film" beside it.
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,9 +11,7 @@ import { adviceLicenceText } from "../../../components/studio/adviceText";
 import type { StoryboardProject } from "../../../types";
 import type { PlanChatDeps } from "../PlanTab";
 import type { ProjectAppTab } from "../ProjectShell";
-import { suggestedBrief } from "./briefSuggestion";
-import { LeadBrief } from "./LeadBrief";
-import { FilmSize, sizeName } from "./FilmSize";
+import { sizeName } from "./leadPauseText";
 import { canStart, readyRows, type ReadyRow } from "./leadReady";
 import { LeadWorkChoice } from "./LeadWork";
 
@@ -35,7 +33,6 @@ export interface LeadSetupProps {
   onUseSize: (resolution: string) => void;
   onUseImageModel: (id: string) => void;
   onUseVideoModel: (id: string) => void;
-  onSaveBrief: (brief: string) => Promise<boolean>;
 }
 
 function Mark({ level }: { level: ReadyRow["level"] }) {
@@ -54,7 +51,7 @@ function Mark({ level }: { level: ReadyRow["level"] }) {
   );
 }
 
-export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWork, onHours, onStart, onByHand, onOpenAppTab, onUseSize, onUseImageModel, onUseVideoModel, onSaveBrief }: LeadSetupProps) {
+export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWork, onHours, onStart, onByHand, onOpenAppTab, onUseSize, onUseImageModel, onUseVideoModel }: LeadSetupProps) {
   const { t } = useTranslation("studio");
   const [toolsAnyway, setToolsAnyway] = useState(false);
   const [keepSize, setKeepSize] = useState(false);
@@ -66,7 +63,6 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
     installed: chat.chatModels?.length ?? 0,
   }, toolsAnyway).map((row) => (row.id === "clips" && row.code === "wontfit" && keepSize ? { ...row, level: "warn" as const } : row));
   const startable = canStart(rows, ready);
-  const brief = project.plan?.brief?.trim() ?? "";
   const size = sizeName(project.defaults.resolution);
   const preferred = chat.chatModels?.find((m) => m.key === chat.preferredChatModel) ?? chat.chatModels?.[0];
 
@@ -256,8 +252,11 @@ export function LeadSetup({ project, ready, chat, busy, again, work, hours, onWo
 
   return (
     <div className="lead-setup">
-      <LeadBrief key={brief} brief={brief} suggestion={suggestedBrief(project.id)} busy={busy} onSave={onSaveBrief} />
-      <FilmSize project={project} ready={ready} busy={busy} onUseSize={onUseSize} />
+      {project.plan?.brief?.trim() ? null : (
+        <p className="muted-text">
+          {t("lead.setup.noBrief", { defaultValue: "Without a brief the lead goes on from the film as it is: it makes what is missing." })}
+        </p>
+      )}
       <section aria-labelledby="lead-ready-title">
         <h4 id="lead-ready-title" className="eyebrow">{t("lead.setup.before", { defaultValue: "Before we start" })}</h4>
         {ready === null ? <p className="muted-text" role="status">{t("lead.setup.checking", { defaultValue: "Checking the models…" })}</p> : null}

@@ -1872,12 +1872,8 @@
       "automaticFast": "Automatique : le plus rapide ({name})",
       "automaticLook": "Automatique : garde l’aspect d’un personnage ({name})",
       "automaticQuality": "Automatique : meilleure qualité ({name})",
-      "stillTime": "{name} : environ {time} par image fixe en {width} x {height}",
-      "finalImageModel": "Modèle d'image de la passe finale",
-      "useFast": "Utiliser le modèle rapide",
-      "useFastHint": "{name}, environ {time} par image fixe"
+      "stillTime": "{name} : environ {time} par image fixe en {width} x {height}"
     },
-    "defaultsSummary": "{aspect} · {resolution} · {fps} fps · {imageModel} · {videoModel} · voix {voice}",
     "editor": {
       "discard": "Abandonner les modifications",
       "discardBody": "Ce plan contient des modifications non enregistrées. Fermer maintenant les supprime.",
@@ -3038,7 +3034,6 @@
   "exportTab": {
     "bundleBody": "Un fichier .chaosfilm avec les plans, les prises, les images de distribution et le son, pour sauvegarder le projet ou l'ouvrir sur un autre ordinateur.",
     "bundleTitle": "Paquet du projet",
-    "openStoryboard": "Ouvrir dans Brouillons",
     "line": {
       "cloned": "Une voix clonée est utilisée, le tag IA est donc toujours écrit.",
       "noCaptions": "Pas de sous-titres.",
@@ -3053,7 +3048,6 @@
       "loudnessOff": "Le son reste tel que mixé (pas de cible de volume).",
       "upscale": "Il est agrandi en {size} à la fin : plus de pixels, pas plus de détails."
     },
-    "openMixer": "Ouvrir Son",
     "extrasTitle": "Sous-titres et extras",
     "extrasAiOn": "Balise IA",
     "extrasAiOff": "Sans balise IA",
@@ -3065,7 +3059,6 @@
   "overview": {
     "cast": "{n, plural, =0 {aucune distribution} one {# dans la distribution} other {# dans la distribution}}",
     "noSound": "pas encore de son",
-    "defaultsTitle": "Réglages du film",
     "sheet": "Plans",
     "sound": "{n, plural, one {# clip sonore} other {# clips sonores}}",
     "staleBadge": "Périmé",
@@ -3490,19 +3483,11 @@
     "line": {
       "upscaleSharp": "Il est agrandi en {size} à la fin avec l'agrandisseur IA."
     },
-    "stops": "Bloque l'export",
-    "worthFixing": "À corriger",
-    "forInfo": "Pour information",
     "stopsNone": "Rien ne bloque l'export.",
     "stopsVideoTools": "Les outils vidéo ne sont pas encore installés : installez-les ci-dessous, puis l'export pourra s'exécuter.",
-    "worthFixingNone": "Rien à corriger.",
     "fix": {
-      "plan": "Ouvrir Plans",
-      "song": "Ouvrir l'étape de la chanson",
-      "cast": "Ouvrir Distribution",
       "shot": "Ouvrir le plan {n}"
-    },
-    "title": "Prêt pour l'export ?"
+    }
   },
   "editor": {
     "clip": {
@@ -3723,22 +3708,14 @@
       }
     },
     "setup": {
-      "brief": "Votre brief",
       "noBrief": "Sans brief, le chef de projet reprend le film tel qu’il est : il crée ce qui manque.",
-      "size": "Taille du film",
-      "sizeNote": "Convient, Juste et Ne passe pas indiquent ce que cet ordinateur peut créer avec le modèle de clips du film. Le format, la cadence et les modèles sont dans Réglages du film.",
       "before": "Avant de commencer",
       "checking": "Vérification des modèles…",
       "fixFirst": "Démarrer est désactivé tant que les lignes marquées ci-dessus ne sont pas corrigées.",
       "again": "Redémarrer le chef de projet",
       "start": "Démarrer le chef de projet",
       "byHand": "Travailler à la main plutôt",
-      "checkingFirst": "Démarrer est désactivé pendant la vérification des modèles.",
-      "tell": "Dites au chef de projet ce qu’est ce film",
-      "briefPlaceholder": "Ce qui se passe, qui y joue, quel aspect et quel son il doit avoir, quelle durée.",
-      "saveBrief": "Enregistrer le brief",
-      "cancelBrief": "Annuler",
-      "editBrief": "Modifier le brief"
+      "checkingFirst": "Démarrer est désactivé pendant la vérification des modèles."
     },
     "status": {
       "setup": "Attend que vous vérifiiez la configuration.",
@@ -4036,6 +4013,393 @@
       "openLarge": "Ouvrir {name} en grand",
       "dropHint": "Déposez ou collez une image ici pour l'ajouter comme la vôtre.",
       "inUseNote": "Utilisée : chaque image de personnage et chaque image de plan l'utilise comme référence. Choisissez une image créée pour utiliser celle-ci à la place."
+    },
+    "shots": {
+      "shotN": "Plan {n}",
+      "noPicture": "Pas encore d’image",
+      "titleOf": "Titre du plan {n}",
+      "lengthOf": "Durée du plan {n}",
+      "shorter": "Plus court",
+      "seconds": "{n} s",
+      "longer": "Plus long",
+      "locked": "Verrouillé",
+      "blank": "Pas encore de texte : ce plan ne peut pas être créé. Écrivez ce que l’on voit.",
+      "carries": "Prolonge la fin du plan {n}.",
+      "carryPicture": "Son image est la dernière image du plan {n}.",
+      "see": "Ce que l’on voit",
+      "seePlaceholder": "Qui, où, lumière, cadrage",
+      "seeOf": "Ce que l’on voit dans le plan {n}",
+      "moves": "Ce qui bouge",
+      "movesPlaceholder": "Ce qui bouge, et comment la caméra bouge",
+      "movesOf": "Ce qui bouge dans le plan {n}",
+      "castOf": "Qui est dans le plan {n}",
+      "inShot": "Dans ce plan",
+      "unnamed": "Sans nom",
+      "noCast": "Pas de distribution. Ajoutez des personnages dans Distribution pour les choisir ici.",
+      "atCap": "{n} s est le clip le plus long à la taille de ce film. Prolonger ajoute un plan qui continue celui-ci.",
+      "suggests": "Le scénariste propose",
+      "useThis": "Utiliser ceci",
+      "keepMine": "Garder le mien",
+      "writing": "Écriture…",
+      "rewrite": "Réécrire",
+      "extend": "Prolonger",
+      "up": "Monter le plan {n}",
+      "upShort": "Monter",
+      "down": "Descendre le plan {n}",
+      "downShort": "Descendre",
+      "remove": "Retirer le plan {n}",
+      "removeShort": "Retirer",
+      "length": {
+        "stillShort": "Chaque plan est à sa durée maximale ({cap} s) et il manque encore {n} s. Ajoutez un plan ou prolongez-en un.",
+        "stillLong": "Chaque plan est à {min} s. Retirez un plan pour raccourcir le film.",
+        "label": "Durée",
+        "total": "{n, plural, one {# plan} other {# plans}}, {seconds} s",
+        "seconds": "{n} s",
+        "asAsked": "comme demandé.",
+        "of": "{total} s sur {target} s",
+        "short": "Il manque {n} s.",
+        "long": "{n} s de trop.",
+        "spread": "Répartir {n} s sur les plans",
+        "takeOff": "Retirer {n} s aux plans",
+        "segment": "Plan {n} : {seconds} s"
+      },
+      "needBrief": "Écrivez d’abord quelques mots sur le film dans Aperçu.",
+      "writingShots": "Écriture des plans…",
+      "add": "Ajouter un plan",
+      "kept": "Le responsable du projet a écrit {n, plural, one {# plan} other {# plans}} pour ce film.",
+      "keptUse": "Les utiliser",
+      "keptDrop": "Abandonner",
+      "landedRedo": "Nouveaux plans : {n, plural, one {# plan} other {# plans}}, {seconds} s. Modifiez-les à votre guise ; Annuler ramène les anciens.",
+      "landed": "Le scénariste a écrit {n, plural, one {# plan} other {# plans}}, {seconds} s. Modifiez-les à votre guise ; Annuler les retire.",
+      "undo": "Annuler",
+      "emptyLength": "Pas encore de plans. Le scénariste peut les proposer à partir du résumé, de la durée ({seconds} s), du style et de la distribution. Vous pouvez tous les modifier.",
+      "empty": "Pas encore de plans. Le scénariste peut les proposer à partir du résumé, du style et de la distribution. Vous pouvez tous les modifier.",
+      "suggest": "Proposer des plans",
+      "addByHand": "Ajouter un plan à la main",
+      "toOverview": "Aller à Aperçu",
+      "noCastYet": "Pas encore de distribution. Les plans écrits maintenant ne pourront pas utiliser d’images de personnages.",
+      "redo": "Réécrire tous les plans"
+    },
+    "timeline": {
+      "automatic": "Automatique",
+      "automaticWith": "Automatique ({model})",
+      "effects": {
+        "cancelled": "Arrêté. Aucun son n'a été fait.",
+        "describe": "Décrire un son",
+        "hint": "Pierre qui grince à l'ouverture d'une porte",
+        "make": "Le faire à {time}",
+        "making": "Création du son pour {time}…",
+        "model": "Modèle",
+        "needs": "Aucun modèle de son ne peut tourner ici ({reason}). Obtenez {model} dans Musique > Modèles.",
+        "noModel": "Aucun modèle de son ne peut tourner ici. Installez-en un dans Musique > Modèles.",
+        "none": "Pas d'effets",
+        "noneLine": "Aucun effet n'est fait pour ce film. Les clips gardent leur propre son quand il est activé.",
+        "one": "Un effet avec {model}",
+        "seconds": "Secondes",
+        "title": "Effets"
+      },
+      "empty": "Rien à assembler pour l'instant. Faites d'abord les clips.",
+      "heldByBatch": "Attendez la fin des plans en cours.",
+      "lane": {
+        "clipSound": "Son des clips",
+        "clips": "Clips",
+        "noTitle": "Pas de titre.",
+        "title": "Titre"
+      },
+      "loading": "Lecture…",
+      "music": {
+        "cancelled": "Arrêté. Aucune prise n'a été faite.",
+        "count": "Prises",
+        "inFilm": "Dans le film",
+        "length": "{seconds} s : les {film} s du film et {spare} s de plus, en fondu à la fin, pour que la musique ne s'arrête jamais avant le film.",
+        "make": "{n, plural, one {Faire # prise} other {Faire # prises}}",
+        "makeMore": "{n, plural, one {Faire # prise de plus} other {Faire # prises de plus}}",
+        "makingTakes": "{n, plural, one {Création de # prise…} other {Création de # prises…}}",
+        "model": "Modèle",
+        "needs": "Aucun modèle de musique ne peut tourner ici ({reason}). Obtenez {model} dans Musique > Modèles.",
+        "noModel": "Aucun modèle de musique ne peut tourner ici ({reason}). Installez-en un dans Musique > Modèles.",
+        "none": "Pas de musique",
+        "noneLine": "Pas de musique dans ce film.",
+        "pause": "Mettre {take} en pause",
+        "play": "Écouter {take}",
+        "take": "Prise {n}",
+        "takeOut": "Retirer la musique du film",
+        "takes": "{n, plural, one {# prise} other {# prises}}",
+        "takesList": "Prises de musique",
+        "title": "Musique",
+        "use": "Utiliser celle-ci",
+        "words": "La musique en mots",
+        "wordsHint": "Instruments, ambiance, tempo, où elle monte et comment elle finit.",
+        "write": "L'écrire depuis le brief",
+        "writing": "Écriture…",
+        "written": "Écrit par {model} en {seconds} s. Modifiez ce que vous voulez avant de faire les prises."
+      },
+      "notReady": "{model} (pas prêt)",
+      "openClips": "Ouvrir Clips",
+      "openShots": "Ouvrir les plans",
+      "stop": "Arrêter",
+      "time": {
+        "estimated": "Estimé",
+        "estimatedBasis": "Calculé à partir des chiffres du modèle, pas encore mesuré sur cet ordinateur.",
+        "line": "{what} : environ {time}",
+        "measured": "Mesuré",
+        "measuredBasis": "{n, plural, one {D'après # exécution de ce modèle sur cet ordinateur.} other {D'après # exécutions de ce modèle sur cet ordinateur.}}",
+        "unknown": "{what} : aucune durée connue pour ce modèle."
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}, {name}, de {start} à {end} secondes"
+      },
+      "together": {
+        "body": "Toutes les pistes au même endroit : les clips dans l'ordre, la musique dessous, les répliques, les effets et le titre. Faites glisser un son pour le déplacer, ou ses bords pour le couper.",
+        "clipSound": "Les clips gardent leur propre son",
+        "clipSoundMixed": "Certains plans jouent leur propre son, d'autres non. Le niveau de chaque plan est dans son inspecteur.",
+        "endText": "Titre",
+        "endTitle": "Afficher le titre à la fin",
+        "endTitleNote": "Affiché {seconds} s après le dernier plan, dans le film exporté et dans le lecteur du film entier. La musique continue dessous et s'efface.",
+        "seconds": "Secondes",
+        "title": "Image et son ensemble"
+      },
+      "voice": {
+        "add": "Ajouter une réplique à {time}",
+        "body": "Ajoutez une réplique parlée depuis la bibliothèque de voix ou un fichier. Créez d'abord les répliques dans Voice Studio.",
+        "count": "{n, plural, =0 {Pas encore de réplique.} one {# réplique dans le film.} other {# répliques dans le film.}}",
+        "title": "Voix"
+      }
+    },
+    "overview": {
+      "models": {
+        "notInstalled": "{name} (non installé)",
+        "noMusic": "Pas de musique",
+        "clipSoundOnly": "Son des clips uniquement",
+        "music": "Musique",
+        "effects": "Effets",
+        "writer": "Rédacteur",
+        "writerAny": "Le modèle de chat chargé",
+        "automaticNamed": "Automatique ({name})",
+        "automaticNone": "Automatique (aucun installé pour l’instant)",
+        "title": "Modèles",
+        "subtitle": "Un seul endroit pour chaque modèle du film.",
+        "writerLoaded": "Le modèle de chat chargé ({name})",
+        "writerNone": "Le modèle de chat chargé (aucun chargé)",
+        "writerNote": "Écrit quand vous le demandez : le brief, le style, la distribution, les plans, la musique.",
+        "loading": "Chargement…",
+        "load": "Charger {model}",
+        "openChat": "Ouvrir les modèles de chat",
+        "pictures": "Images",
+        "clips": "Clips",
+        "noMusicNote": "Le film n’a pas de musique.",
+        "musicNote": "Une musique à partir de quelques mots, faite à l’étape Timeline, aussi longue que le film et en fondu à la fin.",
+        "openMusic": "Ouvrir les modèles de musique",
+        "clipSoundOnlyNote": "Seulement le son fourni avec les clips.",
+        "effectsNote": "Des effets sonores que vous décrivez, placés sur la timeline."
+      },
+      "time": {
+        "picturesWhat": "{n, plural, one {# image} other {# images}}, une par plan",
+        "draftWhat": "{length} de clips brouillons, {width} × {height}",
+        "draftWhatPlain": "{length} de clips brouillons",
+        "fullWhat": "{length} de clips en taille finale, {width} × {height}",
+        "noMusic": "Pas de musique, comme choisi",
+        "musicWhat": "{length} de musique, en fondu à la fin",
+        "pictures": "Images",
+        "draftClips": "Clips brouillons",
+        "fullClips": "Clips en taille finale",
+        "music": "Musique",
+        "noShots": "Dès que les plans sont écrits",
+        "noModel": "Inconnu : aucun modèle installé",
+        "unknown": "Pas encore connu",
+        "measured": "Mesuré",
+        "estimated": "Estimé",
+        "title": "Ce que ça prend",
+        "all": "Le tout",
+        "withDrafts": "Avec des clips brouillons",
+        "allFull": "En taille finale",
+        "withFull": "Avec des clips en taille finale à la place",
+        "note": "Mesuré : d’après les prises que ce projet a déjà faites sur cet ordinateur. Estimé : calculé, pas encore chronométré ici.",
+        "musicNote": "Les durées de la musique viennent des chiffres du modèle."
+      },
+      "glance": {
+        "title": "Le film jusqu’ici",
+        "empty": "Les plans s’affichent ici une fois écrits."
+      },
+      "film": {
+        "title": "Votre film",
+        "later": "Tout ici peut changer plus tard.",
+        "name": "Nom",
+        "brief": "Brief",
+        "briefPlaceholder": "De quoi parle le film, l’ambiance voulue, qui y figure et comment il se termine.",
+        "writing": "Rédaction… {seconds} s",
+        "tidy": "Le mettre au propre",
+        "tidyNote": "Le rédacteur ne change le brief que si vous choisissez Utiliser ceci.",
+        "suggests": "Le rédacteur propose",
+        "fromChat": "Depuis votre chat Studio",
+        "useThis": "Utiliser ceci",
+        "keepMine": "Garder le mien",
+        "length": "Durée",
+        "other": "Autre",
+        "otherLabel": "Durée en secondes, de 5 à 600",
+        "seconds": "secondes",
+        "otherRange": "Un film dure de 5 à 600 secondes.",
+        "size": "Taille",
+        "sizeNote": "Ce que cet ordinateur peut faire avec le modèle de clips. {width} × {height}."
+      }
+    },
+    "export": {
+      "line": {
+        "clipsOk": "{n, plural, one {Le plan a un clip.} other {Les # plans ont tous un clip.}}",
+        "fullSize": "Tous les clips sont en taille finale, {width} × {height}.",
+        "drafts": "{n, plural, one {# plan est un brouillon} other {# plans sont des brouillons}} ({width} × {height}). Refaites-les en taille finale, ou exportez-les tels quels.",
+        "fullTimeMeasured": "La taille finale prend environ {time} (mesuré).",
+        "fullTimeEstimated": "La taille finale prend environ {time} (estimé).",
+        "lengthOk": "Le film dure {length}, comme demandé.",
+        "lengthOff": "Le film dure {length} ; {target} était demandé.",
+        "stylePicked": "Chaque image utilise l’image de style choisie.",
+        "styleSkipped": "Pas d’image de style, comme choisi.",
+        "styleMissing": "Aucune image de style n’est choisie : les plans risquent de ne pas former un seul film.",
+        "unnamed": "Personnage sans nom",
+        "castOk": "{name} : une image choisie, l’apparence reste la même dans chaque plan.",
+        "castMissing": "{name} : aucune image choisie, l’apparence peut changer d’un plan à l’autre.",
+        "endTitle": "Le titre s’affiche à la fin : {text}.",
+        "noEndTitle": "Pas de titre à la fin.",
+        "clipSoundOn": "Les clips gardent leur propre son.",
+        "clipSoundOff": "Le son propre des clips est coupé.",
+        "musicIn": "La musique est en place.",
+        "songIn": "La chanson est en place.",
+        "noMusic": "Pas de musique, comme choisi.",
+        "noMusicYet": "Pas encore de musique."
+      },
+      "level": {
+        "stop": "Bloque l’export :",
+        "warn": "À corriger :",
+        "ok": "Bon :",
+        "info": "Pour information :"
+      },
+      "goTo": "Aller à {step}",
+      "check": {
+        "title": "Vérifier",
+        "stops": "Corrigez d’abord les lignes qui bloquent l’export."
+      },
+      "makeFull": "Refaire {n} en taille finale"
+    },
+    "pictures": {
+      "row": {
+        "locked": "Le plan {n} est verrouillé. Déverrouillez-le dans Plans pour créer des images.",
+        "upload": "Ce plan est votre propre séquence : il n’a pas besoin d’image.",
+        "previous": "Ce plan prolonge la fin du précédent : il n’a pas besoin d’image propre.",
+        "text": "Ce plan part de son texte : il n’a pas besoin d’image.",
+        "noWords": "Décrivez d’abord ce qu’on voit dans ce plan.",
+        "label": "Plan {n} : {title}",
+        "seconds": "{n} s",
+        "edit": "Modifier le plan",
+        "takes": "Les {n} prises",
+        "retry": "Réessayer"
+      },
+      "goShots": "Aller à Plans",
+      "tile": {
+        "name": "Image {n}",
+        "draft": "Petit brouillon",
+        "picked": "{name}, dans le film",
+        "pick": "Choisir {name}",
+        "inFilm": "Dans le film",
+        "open": "Ouvrir {name} en grand"
+      },
+      "more": {
+        "again": "Plus d’images",
+        "first": "Créer des images",
+        "title": "Variantes",
+        "howMany": "Combien"
+      },
+      "refs": {
+        "title": "Références",
+        "label": "Références du plan {n}",
+        "none": "Pas encore de style ni de distribution : seul le texte crée l’image.",
+        "style": "Style",
+        "wordsOnly": "{name} : texte seul, aucune image choisie"
+      },
+      "time": {
+        "unknown": "durée encore inconnue",
+        "about": "environ {time}",
+        "measured": "Mesuré",
+        "estimated": "Estimé",
+        "measuredBasis": "Mesuré sur les prises que ce projet a faites sur cet ordinateur.",
+        "estimatedBasis": "Calculé à partir des données du modèle, pas encore mesuré sur cet ordinateur."
+      },
+      "making": {
+        "now": "Création…",
+        "waiting": "Attend son tour"
+      },
+      "picked": {
+        "clipBehind": "{name} est dans le film. Le clip du film vient d’une autre image : créez-en un à partir de celle-ci dans Clips.",
+        "plain": "{name} est dans le film."
+      },
+      "noShots": "Pas encore de plans. Écrivez-les d’abord.",
+      "makeMissing": "{n, plural, one {Créer une image pour le # plan qui n’en a pas} other {Créer une image pour les # plans qui n’en ont pas}}",
+      "allHave": "Chaque plan a une image",
+      "title": "Images",
+      "progress": "{n} plans sur {total} ont une image choisie.",
+      "timeWhatModel": "{n, plural, one {# image} other {# images}} avec {model}",
+      "timeWhat": "{n, plural, one {# image} other {# images}}",
+      "oneModel": "Chaque image est créée avec le modèle d’image du film en {width} × {height} et utilise les images de style et de distribution de sa ligne.",
+      "oneModelPlain": "Chaque image est créée avec le modèle d’image du film à sa taille et utilise les images de style et de distribution de sa ligne.",
+      "goClips": "Aller à Clips",
+      "noWordsNote": "{n, plural, one {Le plan {shots} n’a pas encore de texte : Créer le laisse de côté.} other {Les plans {shots} n’ont pas encore de texte : Créer les laisse de côté.}}",
+      "lockedNote": "{n, plural, one {# plan verrouillé n’a pas d’image : Créer le laisse de côté.} other {# plans verrouillés n’ont pas d’image : Créer les laisse de côté.}}",
+      "writeWords": "Écrire le texte"
+    },
+    "clips": {
+      "row": {
+        "locked": "Le plan {n} est verrouillé. Déverrouillez-le dans Plans pour créer des clips.",
+        "upload": "Votre propre séquence.",
+        "previous": "Part de la fin du plan précédent.",
+        "text": "Part de son texte.",
+        "sourceAlt": "L’image choisie",
+        "startsFrom": "Part de l’image {n}.",
+        "noPicture": "Pas encore d’image choisie.",
+        "uploadEmpty": "Importez sa séquence dans l’éditeur du plan.",
+        "pickFirst": "Choisissez d’abord une image pour ce plan.",
+        "label": "Plan {n} : {title}",
+        "seconds": "{n} s",
+        "takes": "Les {n} prises",
+        "retry": "Réessayer"
+      },
+      "tile": {
+        "nameFrom": "Clip {n} · de l’image {picture}",
+        "name": "Clip {n}",
+        "makeFull": "Créer en taille réelle"
+      },
+      "goPictures": "Aller à Images",
+      "size": {
+        "draft": "Brouillon",
+        "full": "Taille réelle",
+        "ofShot": "Taille du plan {n}",
+        "all": "Taille de tous les plans"
+      },
+      "more": {
+        "again": "Plus de clips",
+        "first": "Créer des clips"
+      },
+      "picked": {
+        "plain": "{name} est dans le film.",
+        "withPicture": "{name} est dans le film, avec l’image {picture}."
+      },
+      "noShots": "Pas encore de plans. Écrivez-les d’abord.",
+      "goShots": "Aller à Plans",
+      "tooLong": {
+        "some": "{n, plural, one {Le plan {shots} ne tient pas dans la mémoire de cet ordinateur en {width} × {height}.} other {Les plans {shots} ne tiennent pas dans la mémoire de cet ordinateur en {width} × {height}.}} Le plus long clip qui tient dure {longest} s.",
+        "none": "{n, plural, one {Le plan {shots} ne tient pas dans la mémoire de cet ordinateur en {width} × {height}, quelle que soit sa durée.} other {Les plans {shots} ne tiennent pas dans la mémoire de cet ordinateur en {width} × {height}, quelle que soit leur durée.}}",
+        "orDraft": "Ou créez-les en brouillon.",
+        "shorten": "Raccourcir à {longest} s"
+      },
+      "makeMissing": "{n, plural, one {Créer un clip pour le # plan qui n’en a pas} other {Créer un clip pour les # plans qui n’en ont pas}}",
+      "allHave": "Chaque plan avec une image a un clip",
+      "title": "Clips",
+      "progress": "{n} plans sur {total} ont un clip dans le film.",
+      "sizes": "Brouillon, {dw} × {dh} : rapide, pour vérifier le mouvement. Taille réelle, {fw} × {fh} : pour le film. Changez un plan ci-dessous, ou tous ici.",
+      "noPicture": "{n, plural, one {# plan n’a pas encore d’image choisie.} other {# plans n’ont pas encore d’image choisie.}}",
+      "timeWhatModel": "{seconds} s de clips avec {model}",
+      "timeWhat": "{seconds} s de clips",
+      "small": "{n, plural, one {# plan est réglé en taille réelle et a un brouillon dans le film.} other {# plans sont réglés en taille réelle et ont un brouillon dans le film.}}",
+      "makeSmallFull": "{n, plural, one {Le créer en taille réelle} other {Les créer en taille réelle}}",
+      "lockedOut": "{n, plural, one {# plan sans clip est verrouillé.} other {# plans sans clip sont verrouillés.}}"
     }
   }
 }

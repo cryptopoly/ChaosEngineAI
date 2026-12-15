@@ -786,13 +786,16 @@ def _record_chat(project_id: str, role: str, text: str) -> Any:
 
 @router.get("/api/storyboard/projects/{project_id}/plan/status")
 def plan_status(request: Request, project_id: str) -> dict[str, Any]:
-    """The loaded chat model (or null), and how the project's style reaches its still model."""
+    """The loaded chat model (or null), how the project's style reaches its still model, and the longest shot this
+    computer renders at the film's size (``shotCap``: the Shots step's length fit)."""
+    from backend_service.lead.ready import longest_clip
     from backend_service.storyboard import cast, planner, style
 
     project = _guard(get_store().load, project_id)
     variant, why = _project_variant(request, "image", film_model_id(request, project, "image"))
     return {
         "chatModel": planner.chat_model(request.app.state.chaosengine),
+        "shotCap": planner.shot_cap(longest_clip(request, project)),
         "cast": {"mode": cast.cast_mode(project, variant)},  # B1309: how every-shot characters reach the still model
         "style": {
             "mode": style.style_mode(project, variant),

@@ -56,10 +56,10 @@ test.describe("1400 x 920", () => {
     expect(Math.abs(button.x + button.width - (redo.x + redo.width))).toBeLessThanOrEqual(2);
     expect(button.y).toBeLessThan(sentence.y + sentence.height);
     expect(button.y + button.height).toBeGreaterThan(sentence.y);
-    // One name, one place: Project settings is the header's popover; the group on Overview is Film setup.
+    // One name, one place: Project settings is the header's popover; on Overview the film is Your film and Models.
     await expect(page.getByText("Project settings", { exact: true })).toHaveCount(1);
     await items.first().click();
-    await expect(page.locator("#project-panel-overview").getByText("Film setup", { exact: true })).toBeVisible();
+    await expect(page.locator("#project-panel-overview").getByRole("region", { name: "Your film" })).toBeVisible();
     const content = await page.locator(".project-shell__panel").boundingBox();
     expect(content!.y).toBeLessThan(300);
     await shoot(page, "d-overview");
@@ -118,21 +118,21 @@ test.describe("1400 x 920", () => {
     await page.keyboard.press("Escape");
     await expect(popover).toHaveCount(0);
     await expect(button).toBeFocused();
-    // Size, shape, models and voice are one click on: Overview with Film setup open and Film size beside it.
+    // Size, shape, models and voice are one click on: Overview, with the Models card brought into view and Your film
+    // (the size, the shape) beside it.
     await button.click();
     await popover.getByRole("button", { name: "Change size, shape, models and voice" }).click();
     const overview = page.locator("#project-panel-overview");
     await expect(overview).toBeVisible();
-    await expect(page.locator("#disclosure-story-settings")).toHaveAttribute("open", "");
-    await overview.getByRole("radiogroup", { name: "Film size" }).getByRole("radio", { name: /^1080p/ }).click();
+    await expect(overview.getByRole("heading", { name: "Models" })).toBeFocused();
+    await overview.getByRole("region", { name: "Your film" }).getByRole("radiogroup", { name: "Size" }).getByRole("radio", { name: /^1080p/ }).click();
     await expect(button).toHaveAttribute("title", "16:9 · 1080p · 24 fps");
   });
 
   test("shot editor: prompts and length on top, the rest under More with a summary and Reset", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Editor Film", shots: 2, takes: 1 });
     await openProject(page, project.name, "Pictures");
-    await page.locator(".shot-card").first().focus();
-    await page.keyboard.press("Enter");
+    await page.locator("[data-shot-row]").first().getByRole("button", { name: "Edit shot" }).click();
     const editor = page.locator(".shot-editor");
     await expect(editor.getByLabel("Still prompt")).toBeVisible();
     await expect(editor.getByLabel("Motion prompt")).toBeVisible();
@@ -158,7 +158,7 @@ test.describe("1400 x 920", () => {
   test("Export: the check first, the Export button second, brand and captions under closed groups", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Export Film", shots: 1, takes: 1 });
     await openProject(page, project.name, "Export");
-    const check = page.getByRole("region", { name: "Ready to export?" });
+    const check = page.getByRole("region", { name: "Check" });
     const exportButton = page.getByRole("button", { name: /^Export (MP4|anyway)$/ });
     const shape = page.getByRole("radiogroup", { name: "Aspect ratio" });
     const brand = page.locator("#disclosure-export-brand");

@@ -1,0 +1,165 @@
+/**
+ * One shot on the Clips step: its picked picture (what its clips start from), its Draft or Full size switch, its clips
+ * (a click picks one for the film), the ones on their way, "Make at full size" on a draft, and Variations: 1, 2 or 4
+ * more clips from the picked picture at the shot's size, with what they take.
+ */
+import { useTranslation } from "react-i18next";
+import type { StoryboardFailure, StoryboardProject, StoryboardQuality, StoryboardShot, VariationCount } from "../../../../types";
+import { failureSentence } from "../../failureText";
+import { ProjectImage } from "../../ProjectMedia";
+import type { TFn } from "../../qualityText";
+import {
+  canMakeClip,
+  clipChoices,
+  makesPicture,
+  pickedPicture,
+  pictureChoices,
+  shotSize,
+  timesN,
+  type ClipChoice,
+  type MakingSlot,
+  type SizeKind,
+  type TimeFigure,
+} from "../pictures/makingLogic";
+import { FlowTile, MakingTile, MoreTile, timeText } from "../pictures/parts";
+import { SizeSwitch } from "./SizeSwitch";
+
+export interface ClipRowProps {
+  project: StoryboardProject;
+  shot: StoryboardShot;
+  number: number;
+  quality: StoryboardQuality | null;
+  slots: MakingSlot[];
+  failure: StoryboardFailure | null;
+  count: VariationCount;
+  onCount: (count: VariationCount) => void;
+  /** The time of one clip of this shot at its own size, and at the full size. */
+  perClip: TimeFigure | null;
+  perFullClip: TimeFigure | null;
+  /** Why picking and the size switch are off (the lead holds the project), or null. */
+  hold: string | null;
+  /** Why making is off (the lead holds the project, or no video model is installed), or null. */
+  makeOff: string | null;
+  busy: boolean;
+  notice?: React.ReactNode;
+  onSize: (size: SizeKind) => void;
+  onPick: (clip: ClipChoice) => void;
+  onMore: () => void;
+  onFull: (clip: ClipChoice) => void;
+  onRetry: () => void;
+  onOpen: (takeId: string) => void;
+  onTakes: () => void;
+  onGoPictures: () => void;
+}
+
+export function ClipRow(props: ClipRowProps) {
+  const { project, shot, number, quality, slots, failure, count, perClip, perFullClip, hold, makeOff, busy } = props;
+  const { t } = useTranslation("studio");
+  const tf = t as unknown as TFn;
+  const title = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
+  const clips = clipChoices(shot, quality);
+  const source = pickedPicture(shot);
+  const sourceNumber = source ? pictureChoices(shot, quality).find((p) => p.picked)?.number ?? null : null;
+  const size = shotSize(shot);
+  const locked = shot.locked ? t("flow.clips.row.locked", { defaultValue: "Shot {n} is locked. Unlock it in Shots to make clips.", n: number }) : null;
+  const off = makeOff ?? locked;
+  const sizeOff = hold ?? locked;
+  const can = canMakeClip(shot);
+  const needsPicture = makesPicture(shot) && !source;
+
+  let from: React.ReactNode;
+  if (shot.startFrom === "upload") from = <span className="muted-text">{t("flow.clips.row.upload", { defaultValue: "Your own footage." })}</span>;
+  else if (shot.startFrom === "previous-shot") from = <span className="muted-text">{t("flow.clips.row.previous", { defaultValue: "Starts from the end of the shot before." })}</span>;
+  else if (shot.startFrom === "text") from = <span className="muted-text">{t("flow.clips.row.text", { defaultValue: "Starts from its words." })}</span>;
+  else if (source) {
+    from = (
+      <>
+        <span className="flow-make__source">
+          <ProjectImage projectId={project.id} rel={source.still} version={source.hashes.still} thumb={256} alt={t("flow.clips.row.sourceAlt", { defaultValue: "The picked picture" })} />
+        </span>
+        <span className="muted-text">{t("flow.clips.row.startsFrom", { defaultValue: "Starts from picture {n}.", n: sourceNumber ?? 1 })}</span>
+      </>
+    );
+  } else from = <span className="muted-text">{t("flow.clips.row.noPicture", { defaultValue: "No picked picture yet." })}</span>;
+
+  const clipName = (clip: ClipChoice) =>
+    clip.picture > 0
+      ? t("flow.clips.tile.nameFrom", { defaultValue: "Clip {n} · from picture {picture}", n: clip.number, picture: clip.picture })
+      : t("flow.clips.tile.name", { defaultValue: "Clip {n}", n: clip.number });
+
+  let body: React.ReactNode;
+  if (shot.startFrom === "upload" && clips.length === 0) {
+    body = <div className="flow-make__empty"><p>{t("flow.clips.row.uploadEmpty", { defaultValue: "Import its footage in the shot's editor." })}</p></div>;
+  } else if (needsPicture && clips.length === 0) {
+    body = (
+      <div className="flow-make__empty">
+        <p>{t("flow.clips.row.pickFirst", { defaultValue: "Pick a picture for this shot first." })}</p>
+        <button type="button" className="secondary-button" onClick={props.onGoPictures}>{t("flow.clips.goPictures", { defaultValue: "Go to Pictures" })}</button>
+      </div>
+    );
+  } else {
+    body = (
+      <div className="flow-make__tiles">
+        {clips.map((clip) => (
+          <FlowTile key={clip.take.id} projectId={project.id} take={clip.take} kind="clip" name={clipName(clip)} picked={clip.picked}
+            disabled={busy || hold !== null} disabledTitle={hold ?? undefined}
+            badges={clip.size === "draft"
+              ? <span className="badge warning">{t("flow.clips.size.draft", { defaultValue: "Draft" })}</span>
+              : <span className="badge success">{t("flow.clips.size.full", { defaultValue: "Full size" })}</span>}
+            tools={clip.size === "draft" && shot.startFrom !== "upload" ? (
+              <button type="button" className="secondary-button" disabled={off !== null} title={off ?? timeText(tf, perFullClip)} onClick={() => props.onFull(clip)}>
+                {t("flow.clips.tile.makeFull", { defaultValue: "Make at full size" })}
+              </button>
+            ) : null}
+            onPick={() => props.onPick(clip)} onOpen={() => props.onOpen(clip.take.id)} />
+        ))}
+        {slots.map((slot, i) => (
+          <MakingTile key={slot.key} slot={slot}
+            name={slot.variation
+              ? t("board.batch.clipOf", { defaultValue: "Clip {n} of {total}", n: slot.variation.n, total: slot.variation.total })
+              : t("flow.clips.tile.name", { defaultValue: "Clip {n}", n: clips.length + i + 1 })} />
+        ))}
+        {can ? (
+          <MoreTile idBase={`clips-${shot.id}`} count={count} onCount={props.onCount}
+            label={clips.some((c) => c.fromPicked) || (!makesPicture(shot) && clips.length > 0) ? t("flow.clips.more.again", { defaultValue: "More clips" }) : t("flow.clips.more.first", { defaultValue: "Make clips" })}
+            time={timeText(tf, timesN(perClip, count))} disabled={off !== null} title={off ?? undefined} onMake={props.onMore} />
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <section className="flow-make__row" data-shot-row={shot.id} tabIndex={-1} aria-label={t("flow.clips.row.label", { defaultValue: "Shot {n}: {title}", n: number, title })}>
+      <div className="flow-make__meta">
+        <div className="flow-make__title">
+          <span className="flow-make__n" aria-hidden="true">{number}</span>
+          <strong>{title}</strong>
+          <span className="muted-text">{t("flow.clips.row.seconds", { defaultValue: "{n} s", n: shot.seconds })}</span>
+        </div>
+        {from}
+        {shot.startFrom !== "upload" ? (
+          <SizeSwitch value={size} label={t("flow.clips.size.ofShot", { defaultValue: "Size of shot {n}", n: number })} disabled={busy || sizeOff !== null}
+            title={sizeOff ?? undefined} onChange={props.onSize} />
+        ) : null}
+        {shot.takes.length > 1 ? (
+          <div className="flow-make__meta-tools">
+            <button type="button" className="secondary-button" onClick={props.onTakes}>{t("flow.clips.row.takes", { defaultValue: "All {n} takes", n: shot.takes.length })}</button>
+          </div>
+        ) : null}
+      </div>
+      <div className="flow-make__meta">
+        {body}
+        {failure ? (
+          <div className="callout warning flow-make__notice" role="note">
+            <span>{failureSentence(tf, failure)}</span>
+            <button type="button" className="secondary-button" disabled={off !== null || !can} title={off ?? undefined} onClick={props.onRetry}>
+              {t("flow.clips.row.retry", { defaultValue: "Try again" })}
+            </button>
+          </div>
+        ) : null}
+        {locked ? <p className="muted-text">{locked}</p> : null}
+        {props.notice}
+      </div>
+    </section>
+  );
+}

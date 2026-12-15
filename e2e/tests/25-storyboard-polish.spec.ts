@@ -1,12 +1,12 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
 import { test, expect } from "./fixtures";
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { API_BASE, RUN_HOME, TOKEN, goToProjects, openNewProjectDialog, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
 
 // Storyboard 0.10 screens that need no model: the Plan tab with no chat model, the sample film (template and
-// API), Choose for final (Keep for final before f9c32b19) with Undo, the take Compare dialog, the Play film (rough cut) dialog and its keys, and the
+// API), the take Compare dialog (from a shot's takes on Pictures), the Play film (rough cut) dialog and its keys, and the
 // Cast tab's style card and how shots use it (the brand kit is gone). The run's backend has a fresh HOME, so no chat, image or video model is
 // installed; the sample film brings its own stills and clips.
 
@@ -68,20 +68,6 @@ function bandsPng(): string {
   return file;
 }
 
-const shotCard = (page: Page, n: number) => page.locator("article.shot-card").nth(n - 1);
-
-/** Mark the active take of the first shot as a draft in the project file, as a draft pass would have saved it. */
-function markFirstTakeDraft(id: string): void {
-  const rel = (readdirSync(RUN_HOME, { recursive: true }) as string[]).find((p) => p.endsWith(path.join(id, "project.json")));
-  if (!rel) throw new Error(`project.json of ${id} not found under the run home`);
-  const file = path.join(RUN_HOME, rel);
-  const data = JSON.parse(readFileSync(file, "utf8"));
-  const shot = data.shots[0];
-  const take = shot.takes.find((t: { id: string }) => t.id === shot.activeTake);
-  take.renderPass = "draft";
-  writeFileSync(file, JSON.stringify(data));
-}
-
 test("Plan tab with no chat model installed: the callout, and Propose waits for a brief and a model", async ({ page, request }) => {
   const created = await api(request, "/api/storyboard/projects", { name: "Plan without a model" });
   expect(created.project.shots).toHaveLength(0);
@@ -103,28 +89,17 @@ test("the Sample film template copies a finished four-shot project", async ({ pa
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(page.locator(".workspace-header").getByRole("heading", { name: "Sample from template" })).toBeVisible();
   await openProjectTab(page, "Pictures");
-  await expect(page.locator("article.shot-card")).toHaveCount(4);
-  await expect(page.getByText(/^4 shots · /)).toBeVisible();
-});
-
-test("Choose for final, and Undo takes it back", async ({ page, request }) => {
-  // Choose for final is offered on a draft take only (f9c32b19): the sample's takes are final ones, so the imported
-  // take is marked as a draft, as a draft pass would save it.
-  const sample = await sampleWithTwoTakes(request, "Keep check");
-  markFirstTakeDraft(sample.project.id);
-  await openProject(page, "Keep check", "Pictures");
-  const keep = shotCard(page, 1).getByRole("button", { name: "Choose for final" });
-  await expect(keep).toHaveAttribute("aria-pressed", "false");
-  await keep.click();
-  await expect(keep).toHaveAttribute("aria-pressed", "true");
-  await page.locator(".project-shell").getByRole("button", { name: "Undo" }).click();
-  await expect(keep).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("[data-shot-row]")).toHaveCount(4);
+  await expect(page.getByText("4 of 4 shots have a picked picture.")).toBeVisible();
 });
 
 test("Compare takes: side by side, Use this one switches the take, Escape closes", async ({ page, request }) => {
   await sampleWithTwoTakes(request, "Compare check");
   await openProject(page, "Compare check", "Pictures");
-  await shotCard(page, 1).getByRole("button", { name: "Compare", exact: true }).click();
+  await page.locator("[data-shot-row]").first().getByRole("button", { name: "All 2 takes" }).click();
+  const takes = page.getByRole("dialog", { name: /^Shot 1 · Variations/ });
+  for (const tick of await takes.getByRole("checkbox").all()) await tick.check();
+  await takes.getByRole("button", { name: "Compare the two ticked" }).click();
   const dialog = page.getByRole("dialog", { name: /Compare takes · Shot 1/ });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("table")).toBeVisible();
@@ -141,7 +116,7 @@ test("Play film opens the rough cut; its keys work and Escape closes it", async 
   await api(request, `/api/storyboard/projects/${sample.project.id}/ops`, {
     revision: sample.project.revision, op: "add_caption", args: { start: 0.2, end: 1.6, text: "灯台が光る" },
   });
-  await openProject(page, "Rough cut check", "Pictures");
+  await openProject(page, "Rough cut check", "Overview");
   const open = page.getByRole("button", { name: "Play film" }).first();
   await open.click();
   const dialog = page.getByRole("dialog", { name: "Rough cut" });

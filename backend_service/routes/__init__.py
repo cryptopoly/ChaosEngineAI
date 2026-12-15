@@ -36,6 +36,7 @@ def register_routes(app: FastAPI) -> None:
     from .storyboard_editor import router as storyboard_editor_router
     from .storyboard_long import router as storyboard_long_router
     from .storyboard_flow import router as storyboard_flow_router
+    from .storyboard_overview import router as storyboard_overview_router
     from .storyboard_lead import router as storyboard_lead_router
     from .music import router as music_router
     from .music_library import router as music_library_router
@@ -74,6 +75,7 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(storyboard_editor_router)
     app.include_router(storyboard_long_router)
     app.include_router(storyboard_flow_router)
+    app.include_router(storyboard_overview_router)
     app.include_router(storyboard_lead_router)
     app.include_router(music_router)
     app.include_router(music_library_router)

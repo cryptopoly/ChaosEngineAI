@@ -740,3 +740,9 @@ def run_op(store: ProjectStore, project_id: str, revision: int, op: str, args: d
         _STAGING.current = None
     staging.drop_unused()
     return project
+
+# The Timeline step's music take op (pick_score) lives in score_ops, registered the same way.
+from backend_service.storyboard.score_ops import SCORE_FILE_ARGS, SCORE_OPS  # noqa: E402
+
+OPS.update(SCORE_OPS)
+_FILE_ARGS.update(SCORE_FILE_ARGS)

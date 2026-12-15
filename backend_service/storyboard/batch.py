@@ -22,6 +22,10 @@ Pause and resume (S-M1): ``pause`` stops the run after the step in progress; the
 ``queued`` results are the steps left. A record a dead process left running is made ``paused`` by the store's
 reconcile. ``resume`` continues a paused record under its own id from those steps; a still made before the pause
 still gets its clip in the same take (the done result keeps its ``takeId``). Progress counts the whole batch.
+
+Variations (``variations.py``): ``what="more-stills"`` / ``"more-clips"`` make ``count`` new takes per shot that are
+never made the take in use and leave the shot's status alone. Turns (``batch_turn.py``): a second batch of the same
+project waits as ``queued`` until the first has ended. A step's measured seconds start when the heavy slot is held.
 """
 
 from __future__ import annotations
@@ -32,11 +36,12 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.progress import GenerationCancelled
-from backend_service.storyboard import deps, media
+from backend_service.storyboard import batch_turn, deps, media, variations
 from backend_service.storyboard.deps import clip_outdated
 from backend_service.storyboard.failure import classify
 from backend_service.storyboard.models import BatchRecord, BatchResult, Project, Shot, Take, new_id
 from backend_service.storyboard.store import LIVE_BATCHES, ProjectStore, RevisionConflict, StoreError
+from backend_service.storyboard.variations import VARIATIONS
 
 GenResult = Any  # str | Path | tuple[str | Path, dict]
 MakeStill = Callable[[Shot, Project], GenResult]
@@ -59,7 +64,8 @@ class BatchRefused(StoreError):
 REDO = ("redo-clip", "redo-still")
 NOTHING_TO_REDO = ("Nothing to redo: no unlocked shot has a take with that half yet (or it is an upload). "
                    "To make shots that have no take, use what: still, clip or both.")
-WHATS = ("still", "clip", "both", "final", *REDO)
+WHATS = ("still", "clip", "both", "final", *REDO, *VARIATIONS)
+_CLIP_WHATS = ("clip", "both", "final", "redo-clip", "more-clips")  # a clip may start from a picture
 __all__ = ["clip_outdated"]
 
 
@@ -87,6 +93,8 @@ def needs_work(shot: Shot, what: str = "both") -> bool:
     """A shot a batch works on when no shot ids are given. A still-only take needs its clip (not for a stills batch)."""
     if what == "final":
         return needs_final(shot)
+    if what in VARIATIONS:
+        return variations.can_vary(shot, what)
     if shot.startFrom == "upload" or shot.status == "missing":
         return False
     if what in REDO:  # a take to redo half of; a new still needs a shot that makes one
@@ -130,6 +138,23 @@ def _remove_frame(frame: Path) -> None:
         pass
 
 
+def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info: dict[str, Any]) -> None:
+    """Copy a made still or clip into ``take`` with its hash, its settings and, for a clip, its length and the
+    still it started from (``deps.clip_outdated``)."""
+    src = media.resolve_source(str(path), {"image"} if kind == "still" else {"video"})
+    rel = f"media/{shot.id}/{take.id}/{kind}{src.suffix.lower()}"
+    digest = media.ingest(folder, src, rel)
+    settings = {**take.settings, **_clean_settings(info.get("settings") or {})}
+    if kind == "still":
+        take.still, take.hashes = rel, {**take.hashes, "still": digest}
+    else:
+        measured = info.get("measuredSeconds") or media.probe_seconds(media.inside(folder, rel))
+        take.clip, take.hashes, take.measuredSeconds = rel, {**take.hashes, "clip": digest}, measured
+        if take.still and "still" in take.hashes and shot.startFrom == "generate":
+            settings["clipStill"] = take.hashes["still"]  # the still this clip started from (deps.clip_outdated)
+    take.settings = settings
+
+
 class Batch:
     def __init__(
         self,
@@ -144,13 +169,21 @@ class Batch:
         shot_ids: list[str] | None = None,
         force: bool = False,
         clip_image_refusal: Callable[[Project], str | None] | None = None,
-        draft: bool = False,
+        draft: bool | None = None,  # a variation reads None as "the size of what it varies"
         draft_sizes: dict[str, tuple[int, int]] | None = None,
         final_image_model: str | None = None,
         draft_image_model: str | None = None,
+        count: int | None = None,
+        take_id: str | None = None,
     ) -> None:
         if what not in WHATS:
             raise BatchRefused("what must be still, clip, both or final.")
+        # Variations: ``count`` takes per shot, clips from ``take_id``'s picture; ``draft`` None follows the size rule.
+        self.count, self.take_id, self.variation = variations.check_request(what, count, take_id, shot_ids), take_id, what in VARIATIONS
+        self._sources: dict[str, str | None] = {}  # variations: shot id -> the take whose picture its clips start from
+        self.numbering: tuple[int, int] | None = None  # variations: (this one, of how many) of the running step
+        self.waiting = False  # in line behind another batch of this project (batch_turn)
+        self._held: float | None = None  # monotonic time the running step got the heavy slot
         if draft and what in ("final", *REDO):
             raise BatchRefused("A final pass or a redo is not a draft (a redo keeps the pass of the take it redoes).")
         self.id = new_id("b")
@@ -194,6 +227,9 @@ class Batch:
             shots = [s for s in project.shots if s.id in set(self.shot_ids)]
         else:
             shots = [s for s in project.shots if needs_work(s, self.what) and (self.force or not s.locked)]
+        if self.variation:
+            refusal = self._image_refusal(project) if self.what == "more-clips" else None
+            return variations.plan(project, shots, self.what, self.count, self.take_id, refusal)
         if self.what == "final":
             return self._plan_final(project, shots)
         if self.what in REDO:
@@ -279,26 +315,33 @@ class Batch:
         def change(p: Project, folder: Path) -> None:
             steps = self.plan(p)
             if not any(reason is None for _, _, reason in steps):
-                refusal = self._image_refusal(p) if self.what in ("clip", "both", "final", "redo-clip") else None
+                refusal = self._image_refusal(p) if self.what in _CLIP_WHATS else None
                 if refusal and any(reason == refusal for _, _, reason in steps):
                     raise BatchRefused(refusal)
+                if self.variation:
+                    raise BatchRefused(variations.nothing(self.what, steps))
                 if self.what == "final":
                     raise BatchRefused("Nothing for a final pass: mark the shots to keep first (or every kept shot already has a final take).")
                 if self.what in REDO:
                     raise BatchRefused(NOTHING_TO_REDO)
                 raise BatchRefused("Nothing to generate: every shot is done, locked or an upload.")
+            steps = variations.room(p, steps, self.variation)  # the 50 take limit, before anything is made
             results = [BatchResult(shotId=s, kind=k, state="skipped" if r else "queued", error=r) for s, k, r in steps]  # type: ignore[arg-type]
             self.steps = [(s, k) for s, k, r in steps if r is None]
-            for shot_id in {s for s, _ in self.steps}:
+            if self.variation:
+                variations.prepare(self, p, results)
+            for shot_id in {s for s, _ in self.steps} if not self.variation else ():
                 shot = p.shot(shot_id)
                 shot.status = "queued"  # type: ignore[union-attr]
                 if self.what in REDO and shot.active() is not None:  # type: ignore[union-attr]
                     self._shot_pass[shot_id] = shot.active().renderPass  # type: ignore[union-attr]
-            record = BatchRecord(id=self.id, what=self.what, force=self.force, draft=self.draft,  # type: ignore[arg-type]
-                                 state="running", createdAt=time.time(), results=results)
+            draft = all(r.draft for r in results if r.state == "queued") if self.variation else bool(self.draft)
+            record = BatchRecord(id=self.id, what=self.what, force=self.force, draft=draft,  # type: ignore[arg-type]
+                                 state="queued" if batch_turn.busy(self.project_id) else "running",
+                                 createdAt=time.time(), results=results)
             p.batches = (p.batches + [record])[-KEEP_BATCHES:]
 
-        if self.what in ("clip", "both", "final", "redo-clip"):
+        if self.what in _CLIP_WHATS:
             self._image_refusal(self.store.load(self.project_id))  # look the model up before taking the lock
         LIVE_BATCHES.add(self.id)
         try:
@@ -345,7 +388,15 @@ class Batch:
         record = next((b for b in p.batches if b.id == self.id), None)
         if record is None:
             return None
+        if self.variation:  # several steps share a shot and a kind: the running one, else the next one waiting
+            return variations.result_for(record, shot_id, kind)
         return next((r for r in record.results if r.shotId == shot_id and r.kind == kind and r.state != "skipped"), None)
+
+    def slot_held(self) -> None:
+        """The running step holds the heavy slot: its clock starts now, not while it waited in the queue."""
+        self._held = time.monotonic()
+        if self._current is not None:
+            self._current = (self._current[0], self._current[1], self._held)
 
     def _last_step(self, shot_id: str, kind: str) -> bool:
         return kind == "clip" or (shot_id, "clip") not in self.steps
@@ -380,67 +431,19 @@ class Batch:
         return self._prices[key]
 
     def progress(self) -> dict[str, Any]:
-        """Where the run is, for ``job_status`` and the UI: "clip 2 of 4", elapsed, and time left.
+        """Where the run is, for ``job_status`` and the UI: "clip 2 of 4", elapsed, and time left
+        (``batch_queue.live_progress``)."""
+        from backend_service.storyboard.batch_queue import live_progress
 
-        Each remaining step is priced at the average of the finished steps of the same kind in this run
-        (basis ``clips``). A kind with no finished step yet (the first clip of a batch) is priced from the
-        catalogue figure for that shot (basis ``catalog``) when the models are known (``use_models``); with
-        neither there is no ``etaSeconds``, elapsed time only. The basis is ``catalog`` if any price used it.
-        """
-        steps, now = list(self.steps), time.monotonic()
-        current = self._current
-        finished = list(self._finished_steps)
-        prior = dict(self._prior)
-        info: dict[str, Any] = {"totalSteps": len(steps) + sum(prior.values())}
-        if self._began is not None:
-            info["elapsedSeconds"] = round(now - self._began, 1)
-        done_by_kind = {k: sum(1 for kk, _ in finished if kk == k) for k in ("still", "clip")}
-        total_by_kind = {k: sum(1 for _, kk in steps if kk == k) + prior[k] for k in ("still", "clip")}
-        processed = min(self._processed, len(steps))
-        info["step"] = min(len(steps), processed + (1 if current else 0)) + sum(prior.values())
-        if current is not None:
-            kind = current[1]
-            index = sum(1 for _, kk in steps[:processed] if kk == kind) + 1 + prior[kind]
-            info["phase"] = f"{kind} {index} of {total_by_kind[kind]}"
-            info["kind"], info["kindIndex"], info["kindTotal"], info["shotId"] = kind, index, total_by_kind[kind], current[0]
-            info["stepElapsedSeconds"] = round(now - current[2], 1)
-            inner = _inner_step(kind)
-            if inner is not None:
-                info["innerStep"], info["innerTotal"] = inner
-        mean = {k: sum(sec for kk, sec in finished if kk == k) / done_by_kind[k] for k in ("still", "clip") if done_by_kind[k]}
-        if mean:
-            info["finishedSeconds"] = {k: round(v, 1) for k, v in mean.items()}
-        remaining = steps[processed + (1 if current else 0):]
-        left: float | None = 0.0
-        basis = "clips"
-
-        def price(shot_id: str, kind: str) -> float | None:
-            nonlocal basis
-            if kind in mean:
-                return mean[kind]
-            got = self._catalog_price(shot_id, kind)
-            if got is None:
-                return None
-            basis = "catalog" if got[1] == "catalog" or basis == "catalog" else "clips"
-            return got[0]
-
-        if current is not None:
-            each = price(current[0], current[1])
-            left = None if each is None else max(0.0, each - (now - current[2]))
-        for shot_id, kind in remaining:
-            each = price(shot_id, kind)
-            if left is None or each is None:
-                left = None
-                break
-            left += each
-        if left is not None and (remaining or current is not None):
-            info["etaSeconds"], info["etaBasis"] = round(left), basis
-        return info
+        return live_progress(self)
 
     def run(self) -> None:
         state = "done"
-        self._began = time.monotonic()
         try:
+            if not batch_turn.take(self):  # waits for the project's other batch; cancelled or paused meanwhile
+                state = "cancelled" if self.cancel_event.is_set() else "paused"
+                return
+            self._began = time.monotonic()
             ran_still = False
             for shot_id, kind in self.steps:
                 if self.cancel_event.is_set():
@@ -476,10 +479,11 @@ class Batch:
 
         def running(p: Project, folder: Path) -> None:
             shot, result = p.shot(shot_id), self._result(p, shot_id, kind)
-            if shot is not None:
+            if shot is not None and not self.variation:
                 shot.status = "running"
             if result is not None:
                 result.state = "running"
+            self.numbering = variations.numbering(next((b for b in p.batches if b.id == self.id), None), result)
 
         try:
             project = self._update(running)
@@ -487,22 +491,25 @@ class Batch:
             if shot is None:
                 raise StoreError("the shot was removed")
             began = time.monotonic()
-            self._current = (shot_id, kind, began)
-            # A redo asks for a new seed; the shot keeps its own (the fingerprint and the next Make still use it).
-            made_shot = shot.model_copy(update={"seed": None}) if self.what in REDO else shot
-            if kind == "still":
-                path, info = _split(self.make_still(made_shot, self.run_project(project, kind, shot_id)))
-            else:
-                start = self._start_image(project, shot)
-                try:
-                    path, info = _split(self.make_clip(made_shot, self.run_project(project, kind, shot_id), start))
-                finally:
-                    if start is not None and shot.startFrom == "previous-shot":
-                        _remove_frame(start)
+            self._current, self._held = (shot_id, kind, began), None
+            # A redo or a variation asks for a new seed; the shot keeps its own (the fingerprint and the next Make use it).
+            made_shot = shot.model_copy(update={"seed": None}) if self.what in REDO or self.variation else shot
+            with batch_turn.step(self):
+                if kind == "still":
+                    path, info = _split(self.make_still(made_shot, self.run_project(project, kind, shot_id)))
+                else:
+                    start = self._start_image(project, shot)
+                    try:
+                        path, info = _split(self.make_clip(made_shot, self.run_project(project, kind, shot_id), start))
+                    finally:
+                        if start is not None and shot.startFrom == "previous-shot":
+                            _remove_frame(start)
             # The measured time of this step rides with the take; the estimate uses it for this model next time.
+            # It starts when the heavy slot was held: the wait behind other jobs is not making time.
+            took = time.monotonic() - (self._held or began)
             made = dict(info.get("settings") or {})
-            made[f"{kind}Seconds"] = round(time.monotonic() - began, 2)
-            self._finished_steps.append((kind, time.monotonic() - began))
+            made[f"{kind}Seconds"] = round(took, 2)
+            self._finished_steps.append((kind, took))
             if made.get("model"):
                 made[f"{kind}Model"] = made["model"]
             if made.get("seed") is not None:
@@ -544,12 +551,14 @@ class Batch:
             if self.last_frame is None:
                 raise StoreError("no last-frame extractor is set up")
             return self.last_frame(media.inside(folder, take.clip))
-        take = shot.take(self._takes.get(shot.id)) or shot.active()
+        take = variations.start_take(self, shot) if self.variation else shot.take(self._takes.get(shot.id)) or shot.active()
         if take is not None and take.still:
             return media.inside(folder, take.still)
         return None
 
     def _store_output(self, p: Project, folder: Path, shot_id: str, kind: str, path: Path, info: dict[str, Any]) -> None:
+        if self.variation:
+            return variations.store_output(self, p, folder, shot_id, kind, path, info)
         shot = p.shot(shot_id)
         if shot is None:
             return
@@ -575,18 +584,7 @@ class Batch:
                 take.hashes = {"clip": active.hashes["clip"]} if "clip" in active.hashes else {}
             shot.takes.append(take)
             self._takes[shot_id] = take.id
-        src = media.resolve_source(str(path), {"image"} if kind == "still" else {"video"})
-        rel = f"media/{shot.id}/{take.id}/{kind}{src.suffix.lower()}"
-        digest = media.ingest(folder, src, rel)
-        settings = {**take.settings, **_clean_settings(info.get("settings") or {})}
-        if kind == "still":
-            take.still, take.hashes = rel, {**take.hashes, "still": digest}
-        else:
-            measured = info.get("measuredSeconds") or media.probe_seconds(media.inside(folder, rel))
-            take.clip, take.hashes, take.measuredSeconds = rel, {**take.hashes, "clip": digest}, measured
-            if take.still and "still" in take.hashes and shot.startFrom == "generate":
-                settings["clipStill"] = take.hashes["still"]  # the still this clip started from (deps.clip_outdated)
-        take.settings = settings
+        put_media(folder, shot, take, kind, path, info)
         result = self._result(p, shot_id, kind)
         if result is not None:
             result.state, result.takeId = "done", take.id
@@ -601,7 +599,7 @@ class Batch:
         shot, result = p.shot(shot_id), self._result(p, shot_id, kind)
         if result is not None:
             result.state, result.error, result.code = state, error, code  # type: ignore[assignment]
-        if shot is not None:
+        if shot is not None and not self.variation:
             shot.status = "failed" if state == "failed" else ("done" if shot.active() else "idle")
 
     def _finish(self, state: str) -> None:
@@ -617,7 +615,7 @@ class Batch:
                 for result in record.results:
                     if result.state in ("queued", "running"):
                         result.state = "cancelled"
-            for shot_id in {s for s, _ in self.steps}:
+            for shot_id in {s for s, _ in self.steps} if not self.variation else ():
                 shot = p.shot(shot_id)
                 if shot is not None and shot.status in ("queued", "running"):
                     shot.status = "done" if shot.active() else "idle"
@@ -625,24 +623,9 @@ class Batch:
         try:
             self._update(change, "batch end")
         finally:
+            batch_turn.leave(self)
             LIVE_BATCHES.discard(self.id)
             self.done.set()
-
-
-def _inner_step(kind: str) -> tuple[int, int] | None:
-    """(step, total) of the denoise loop the running still or clip is in, from the shared progress tracker, else None.
-
-    A still takes minutes on a big model and its batch step only moves when it ends; this is the part in between."""
-    from backend_service.progress import IMAGE_PROGRESS, VIDEO_PROGRESS
-
-    try:
-        snap = (IMAGE_PROGRESS if kind == "still" else VIDEO_PROGRESS).snapshot()
-    except Exception:  # noqa: BLE001 - a missing figure is fine, the bar then shows elapsed time only
-        return None
-    step, total = snap.get("step"), snap.get("totalSteps")
-    if snap.get("active") and snap.get("phase") in ("diffusing", "compose") and isinstance(step, int) and isinstance(total, int) and total > 0:
-        return min(step, total), total
-    return None
 
 
 def get_batch(batch_id: str) -> Batch | None:

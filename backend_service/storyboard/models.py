@@ -380,6 +380,11 @@ class BatchResult(_Model):
     # Why a failed step failed, as a stable code (``failure.py``: out-of-memory, model-missing, ...); None before
     # codes were stored, and on steps that did not fail.
     code: Code | None = None
+    # Variation batches (``variations.py``): which of the shot's variations this step makes (1-based), the take whose
+    # picture a clip starts from, and whether it is made at the draft size. All None on the other batches.
+    variation: int | None = Field(None, ge=1, le=4)
+    fromTake: Id | None = None
+    draft: bool | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -467,7 +472,8 @@ BatchState = Literal["queued", "running", "paused", "done", "failed", "cancelled
 class BatchRecord(_Model):
     id: Id
     # final: kept shots again with the quality model, then clips; redo-clip / redo-still: one half again, new seed (S11)
-    what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still"]
+    # more-stills / more-clips: variations, new takes that never replace the take in use (``variations.py``)
+    what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still", "more-stills", "more-clips"]
     force: bool = False
     draft: bool = False  # a "Make drafts" run: the fast model at a smaller size
     # paused: stopped between two steps (Pause, or the app stopped while it ran); its queued results are the
@@ -475,7 +481,7 @@ class BatchRecord(_Model):
     state: BatchState = "queued"
     createdAt: float = 0.0
     finishedAt: float | None = None
-    results: list[BatchResult] = Field(default_factory=list, max_length=2 * MAX_SHOTS)
+    results: list[BatchResult] = Field(default_factory=list, max_length=4 * MAX_SHOTS)  # four variations a shot
     pausedAt: float | None = None
     pauseReason: Literal["user", "restart"] | None = None
     resumedAt: float | None = None

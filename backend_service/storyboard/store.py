@@ -537,6 +537,10 @@ class ProjectStore:
             data = dump(project)
             side, other = (entry["before"], entry["after"]) if undo else (entry["after"], entry["before"])
             _apply_side(data, side, other, None if undo else self._removed_by_undo(folder, project.revision, target))
+            if entry.get("op") == "remove_takes":
+                from backend_service.storyboard.variations import replay_discard
+
+                replay_discard(data, entry, undo)  # the replay above never drops a take and brings one back last
             try:
                 replayed = Project.model_validate(data)
             except ValidationError as exc:

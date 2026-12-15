@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
-from backend_service.storyboard import media
+from backend_service.storyboard import batch_turn, media
 from backend_service.storyboard.automatic import film_model_id
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import Project, Shot
@@ -93,8 +93,9 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
             fields["referenceImagePaths"] = paths
         body = ImageGenerationRequest(**fields)
         try:
-            with HEAVY_JOBS.slot("image", "storyboard", f"{project.name}: {shot.id} still", batch=batch_id), \
+            with HEAVY_JOBS.slot("image", "storyboard", batch_turn.job_label(project, shot, "still"), batch=batch_id), \
                     provenance(project.id, project.name, shot.id):
+                batch_turn.slot_held()  # the step's measured time starts here, not while it waited in the queue
                 result = _generate_image_locked(request, body)
         except HTTPException as exc:
             raise _readable(exc) from exc
@@ -178,8 +179,9 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
                 fields[key] = settings[key]
         body = VideoGenerationRequest(**fields)
         try:
-            with HEAVY_JOBS.slot("video", "storyboard", f"{project.name}: {shot.id} clip", batch=batch_id), \
+            with HEAVY_JOBS.slot("video", "storyboard", batch_turn.job_label(project, shot, "clip"), batch=batch_id), \
                     provenance(project.id, project.name, shot.id):
+                batch_turn.slot_held()
                 result = _generate_video_locked(request, body)
         except HTTPException as exc:
             raise _readable(exc) from exc

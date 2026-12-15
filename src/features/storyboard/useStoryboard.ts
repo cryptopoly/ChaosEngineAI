@@ -20,6 +20,7 @@ import type {
   JobProgress,
   StoryboardBatchRecord,
   StoryboardBatchWhat,
+  VariationCount,
   StoryboardGuide,
   StoryboardOpArgs,
   StoryboardOpName,
@@ -73,7 +74,13 @@ export interface UseStoryboardResult {
   undo: () => Promise<void>;
   redo: () => Promise<void>;
   /** `draft`: Make drafts (the fast still model at a smaller size); `what: "final"` redoes the kept shots. */
-  startBatch: (what: StoryboardBatchWhat, shotIds?: string[], force?: boolean, draft?: boolean) => Promise<boolean>;
+  startBatch: (
+    what: StoryboardBatchWhat, shotIds?: string[], force?: boolean, draft?: boolean | null,
+    /** Variations (`more-stills` / `more-clips`): how many per shot, and the take whose picture clips start from. */
+    extra?: { count?: VariationCount; takeId?: string },
+  ) => Promise<boolean>;
+  /** Storyboard runs of this project waiting for the running one to end (variations queue as whole runs). */
+  waitingBatches?: number;
   cancelBatch: () => Promise<void>;
   /** Stop the running batch after the step in progress; it keeps its remaining steps (S-M1 route). */
   pauseBatch?: () => Promise<void>;
@@ -247,12 +254,12 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev))), [mutate]);
 
   const startBatch = useCallback(
-    async (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft = false) => {
+    async (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
       const id = idRef.current;
       const current = projectRef.current;
       if (!id || !current) return false;
       try {
-        const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft });
+        const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft, ...extra });
         setBatch(started.batch);
         projectRef.current = { ...current, revision: started.revision };
         setError(null);

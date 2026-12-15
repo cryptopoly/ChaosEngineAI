@@ -246,6 +246,25 @@ class ControllerTests(RestCase):
         self.assertEqual(self.ctrl.status(sess)["stopCode"], "user_stopped")
         self.assertTrue(self.ctrl.status(sess)["resumable"])
 
+    def test_threaded_app_steps_in_a_row_keep_the_run_going(self):
+        # Two picks in a row from the wait thread: the second leaves the run waiting again, and the same thread must
+        # read once more (it used to return there, leaving the run waiting for ever).
+        project, sid = self.ref(self.new(), "style", "Look", "foggy")
+        project = self.candidate(project, sid, 2)
+        project, cid = self.ref(project, "character", "Elara", "a keeper")
+        project = self.candidate(project, cid, 2)
+        sess = f"lead-{project.id}"
+        ctrl = KeepGoing(Path(self.tmp2.name) / "runs-threaded.json", self.hooks, threaded=True, poll_seconds=0.01,
+                         adapters=lambda name: self.adapt if name == "rest" else None)
+        ctrl.start(sess, grant_mode="auto", hours=2, app_request=object(), project_id=project.id,
+                   goal="A keeper.", template={}, adapter="rest")
+        deadline = time.time() + 5
+        while time.time() < deadline and not self.hooks.turns:
+            time.sleep(0.02)
+        self.assertEqual(len(self.store.load(project.id).flow.writerPicks), 2)
+        self.assertEqual(len(self.hooks.turns), 1)
+        ctrl.stop(sess, "user_stopped")
+
     def test_candidates_in_progress_hold_the_run_without_a_turn(self):
         project, sid = self.ref(self.new(), "style", "Look", "foggy")
         sess = f"lead-{project.id}"

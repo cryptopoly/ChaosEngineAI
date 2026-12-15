@@ -2796,6 +2796,11 @@ def phase_7(cap: Capability) -> PhaseResult:
 
         return picks(sys.modules[__name__])
 
+    def _flow_rest():
+        from e2e_phases.studio_flow_rest import check
+
+        return check(sys.modules[__name__])
+
     def _studio_clip_sizes():
         from e2e_phases.studio_clip_sizes import check
 
@@ -2813,6 +2818,7 @@ def phase_7(cap: Capability) -> PhaseResult:
                       ("Chat quality tiers (draft <= standard <= final per installed model)", _studio_tiers),
                       ("Studio flow: candidate pictures queue, pick and clear", _flow_candidates),
                       ("Studio flow: style and cast picks", _flow_picks),
+                      ("Studio flow: do the rest", _flow_rest),
             ("Chat Storyboard tools only for a turn about a film (FU-231, in process)",
              lambda: _rtx4090.studio_staging(sys.modules[__name__])),
             ("plan card price route prices a render as typed (FU-240)", lambda: _rtx4090.studio_price(sys.modules[__name__]))]:

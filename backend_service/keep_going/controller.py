@@ -660,7 +660,7 @@ class KeepGoing:
                         return
                 if self._blocked(session_id) is None:
                     self._next(session_id)
-                    return
+                    continue  # a nudge leaves the run running (the loop ends); an app step leaves it waiting again
                 if self._waiting_stalled(session_id):
                     return
         finally:

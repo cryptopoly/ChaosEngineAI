@@ -2098,6 +2098,7 @@
       "right": "右",
       "pickSide": "{side} のテイク",
       "option": "テイク {n} · {pass}{active, select, yes { · 使用中} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · 使用中} other {}}",
       "inUse": "使用中",
       "clipOf": "{take} のクリップ",
       "stillOf": "{take} の静止画",

@@ -2098,6 +2098,7 @@
       "right": "Справа",
       "pickSide": "Дубль: {side}",
       "option": "Дубль {n} · {pass}{active, select, yes { · в использовании} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · в использовании} other {}}",
       "inUse": "В использовании",
       "clipOf": "Клип дубля: {take}",
       "stillOf": "Стоп-кадр дубля: {take}",

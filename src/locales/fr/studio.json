@@ -2098,6 +2098,7 @@
       "right": "Droite",
       "pickSide": "Prise : {side}",
       "option": "Prise {n} · {pass}{active, select, yes { · en usage} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · en usage} other {}}",
       "inUse": "En usage",
       "clipOf": "Clip de {take}",
       "stillOf": "Image fixe de {take}",

@@ -2098,6 +2098,7 @@
       "right": "右",
       "pickSide": "{side}版本",
       "option": "版本 {n} · {pass}{active, select, yes { · 使用中} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · 使用中} other {}}",
       "inUse": "使用中",
       "clipOf": "{take} 的片段",
       "stillOf": "{take} 的靜態圖",

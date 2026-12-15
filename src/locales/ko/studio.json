@@ -2098,6 +2098,7 @@
       "right": "오른쪽",
       "pickSide": "{side} 테이크",
       "option": "테이크 {n} · {pass}{active, select, yes { · 사용 중} other {}}",
+      "optionNamed": "{name} · {pass}{active, select, yes { · 사용 중} other {}}",
       "inUse": "사용 중",
       "clipOf": "{take}의 클립",
       "stillOf": "{take}의 정지 이미지",

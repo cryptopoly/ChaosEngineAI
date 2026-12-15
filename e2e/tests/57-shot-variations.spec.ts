@@ -239,9 +239,13 @@ test.describe("shot variations", () => {
     await expect(bar).toContainText("1 more run waiting");
     await bar.getByRole("button", { name: "Cancel the waiting run" }).click();
     await expect.poll(() => runs.cancels).toEqual(["b-waiting-1"]);
-    await expect(bar).not.toContainText("waiting");
-    // The run being made goes on.
+    // The run being made goes on: on Clips it is one line that opens Pictures, where its bar is (design review M2).
+    await expect(bar).toHaveCount(0);
+    const link = page.locator(".flow-run-link");
+    await expect(link).toContainText("Making variations");
+    await link.getByRole("button", { name: "Go to Pictures" }).click();
     await expect(bar.getByRole("button", { name: "Stop the rest" })).toBeVisible();
+    await openProjectTab(page, "Clips");
     await expect(row.getByRole("group", { name: /^Clip \d of 2$/ })).toHaveCount(0);
   });
 

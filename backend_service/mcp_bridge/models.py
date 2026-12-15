@@ -10,17 +10,18 @@ _TEXT_TASK = {"image": "txt2img", "video": "txt2video", "music": "txt2music"}
 
 
 def _families(state: Any, kind: str) -> list[dict[str, Any]]:
-    """Catalog families of a generating kind with ``fit``; any other kind is an error, never video."""
+    """Catalog families of a generating kind with ``fit``; any other kind is an error, never video. No live Hub
+    metadata: nothing here reads it, and on a cold start its requests held the lead's ready check for seconds."""
     from backend_service.helpers.fit import annotate_fit
 
     if kind == "image":
         from backend_service.helpers.images import _image_model_payloads
 
-        return annotate_fit(_image_model_payloads(state._library()), kind)
+        return annotate_fit(_image_model_payloads(state._library(), live=False), kind)
     if kind == "video":
         from backend_service.helpers.video import _video_model_payloads
 
-        return annotate_fit(_video_model_payloads(state._library()), kind)
+        return annotate_fit(_video_model_payloads(state._library(), live=False), kind)
     if kind == "music":
         from backend_service.helpers.music import music_model_payloads
 

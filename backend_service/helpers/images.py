@@ -186,7 +186,11 @@ def image_runtime_label(variant: dict[str, Any]) -> str | None:
 def _image_model_payloads(
     library: list[dict[str, Any]],
     hardware: HardwareClass | None = None,
+    *,
+    live: bool = True,
 ) -> list[dict[str, Any]]:
+    """The image catalog with per-variant availability and fit, plus live Hugging Face metadata unless ``live`` is
+    False (what is installed, runnable and fits needs no Hub request)."""
     from backend_service import licence_gate
 
     # Territory-limited rows (D-76) are left out of every list until the user confirms.
@@ -197,7 +201,7 @@ def _image_model_payloads(
         for family in source_families
         for variant in family["variants"]
         if str(variant.get("repo") or "")
-    })
+    }) if live else []
     if repos:
         with ThreadPoolExecutor(max_workers=min(4, len(repos))) as executor:
             future_map = {

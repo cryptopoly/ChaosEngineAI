@@ -47,6 +47,8 @@ if TYPE_CHECKING:
 def _video_model_payloads(
     library: list[dict[str, Any]],
     hardware: HardwareClass | None = None,
+    *,
+    live: bool = True,
 ) -> list[dict[str, Any]]:
     """Return the catalog families enriched with per-variant availability
     plus live Hugging Face metadata (downloads, likes, lastModified).
@@ -57,7 +59,8 @@ def _video_model_payloads(
     an 8-second wall-clock budget; repos whose fetch times out fall back
     to the curated defaults on the variant dict.
 
-    ``hardware`` (default: this machine) decides each variant's ``fit``.
+    ``hardware`` (default: this machine) decides each variant's ``fit``. ``live`` False skips the Hub requests
+    (what is installed, runnable and fits needs none of them).
     """
     from backend_service import licence_gate
 
@@ -69,7 +72,7 @@ def _video_model_payloads(
         for family in source_families
         for variant in family["variants"]
         if str(variant.get("repo") or "")
-    })
+    }) if live else []
     if repos:
         with ThreadPoolExecutor(max_workers=min(4, len(repos))) as executor:
             future_map = {

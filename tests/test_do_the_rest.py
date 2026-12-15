@@ -358,3 +358,21 @@ class ServiceTests(RestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReadyCheckNoHubTests(unittest.TestCase):
+    """The lead's ready check reads the installed models through the bridge, which needs no live Hub metadata: on a
+    cold start those requests held the first Overview's "Before we start" list for seconds (spec 55's first test)."""
+
+    def test_the_bridge_families_make_no_hub_request(self):
+        from unittest import mock
+
+        from backend_service.mcp_bridge import models as bridge_models
+
+        state = SimpleNamespace(_library=lambda: [])
+        with mock.patch("backend_service.helpers.images._image_repo_live_metadata") as images_hub, \
+                mock.patch("backend_service.helpers.video._image_repo_live_metadata") as video_hub:
+            self.assertTrue(bridge_models._families(state, "image"))
+            self.assertTrue(bridge_models._families(state, "video"))
+        images_hub.assert_not_called()
+        video_hub.assert_not_called()

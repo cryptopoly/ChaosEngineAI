@@ -11,6 +11,10 @@ is the average size of this project's own stills and clips times the count; with
 Measured times count only for takes of the same pass (S6): a small draft never prices a full still. Times taken
 once the heavy slot was held are preferred; of older ones, which may include a wait in the queue, the shortest. ``passes``
 prices both passes at once, drafts (fast model, draft size) and the final pass on the kept shots (quality model).
+With no take of the same pass, the project's takes with the same model at another size (a final pass after drafts)
+are scaled to the size asked by the row's own curve (``_scaled_takes``), not by the catalog figure alone. ``tooLong``
+names the clips that do not fit the computer's memory at that size (``lead.ready.film_memory_gb``, the figure the
+shot list's length cap reads) and the longest length that does.
 """
 
 from __future__ import annotations
@@ -100,6 +104,74 @@ def _measured(project: Project, kind: str, model_name: str | None, render_pass: 
     return clock_rule(timed, older)
 
 
+def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: list[Shot], size: tuple[int, int],
+                  fps: int) -> float | None:
+    """Seconds for ``shots`` from this project's takes with this model at the size each recorded, scaled to ``size``.
+
+    Each take gives how this computer compares with the catalog curve at the size it was made (its time over the
+    curve's time there); the median of those, times the curve's time for each shot here, is the price. So the curve's
+    shape (``helpers.time_estimate``, fitted per row: time grows faster than size x frames on large clips) does the
+    scaling and the level comes from this machine. A final pass priced this way from its drafts (2026-12-15: drafts at
+    960x512 ran 21 % over the catalog) is never priced linearly. None without such takes or a curve."""
+    from backend_service.helpers.time_estimate import variant_seconds as curve
+
+    media = "image" if kind == "still" else "video"
+    timed: list[float] = []
+    older: list[float] = []
+    for shot in project.shots:
+        for take in shot.takes:
+            settings = take.settings or {}
+            took, width, height = settings.get(f"{kind}Seconds"), settings.get(f"{kind}Width"), settings.get(f"{kind}Height")
+            frames = settings.get("frames") if kind == "clip" else 1
+            if settings.get(f"{kind}Model") != variant.get("name") or not isinstance(took, (int, float)) or took <= 0:
+                continue
+            if not all(isinstance(v, int) and v > 0 for v in (width, height, frames)):
+                continue
+            there = curve(variant, media, width, height, frames)
+            if there:
+                (timed if settings.get(f"{kind}Clock") == "slot" else older).append(float(took) / there)
+    ratios = clock_rule(timed, older)
+    if not ratios:
+        return None
+    ratio = statistics.median(ratios)
+    width, height = size
+    if kind == "still":
+        here = curve(variant, "image", width, height)
+        return ratio * here * len(shots) if here else None
+    from backend_service.helpers.render_need import video_render_size
+
+    total = 0.0
+    for shot in shots:
+        frames = _clip_frames(variant, shot, fps)
+        if shot.vocalClip:  # a lip-sync run has its own measured figures
+            total += _clip_seconds(variant, shot, width, height, fps) or 0.0
+            continue
+        try:
+            w, h, f = video_render_size(variant, width, height, frames)
+        except Exception:  # noqa: BLE001 - the size as asked
+            w, h, f = width, height, frames
+        here = curve(variant, "video", w, h, f or frames)
+        if not here:
+            return None
+        total += ratio * here
+    return total
+
+
+def _too_long(project: Project, variant: dict[str, Any], size: tuple[int, int], shots: list[Shot], fps: int,
+              room: float | None) -> dict[str, Any] | None:
+    """The clips that do not fit ``room`` GB at this size, by shot number, and the longest length that does."""
+    if room is None:
+        return None
+    from backend_service.lead.ready import longest_fitting
+
+    numbers = {shot.id: n for n, shot in enumerate(project.shots, start=1)}
+    over = [shot for shot in shots if _gate_need(variant, "video", size, [shot], fps) > room]
+    if not over:
+        return None
+    return {"shots": sorted(numbers[s.id] for s in over), "shotIds": [s.id for s in over],
+            "longest": longest_fitting(variant, size[0], size[1], fps, room), "width": size[0], "height": size[1]}
+
+
 def clock_rule(timed: list[float], older: list[float]) -> list[float]:
     """The times to price from: those taken once the heavy slot was held, when there are any; else only the shortest
     older one, since an older time may include a wait in the queue, which only ever adds time."""
@@ -149,6 +221,7 @@ def estimate(
     seconds: float | None = 0.0
     parts: dict[str, float | None] = {}
     measured_all = bool(steps)
+    from_takes = False
     for kind, shots, variant in (("still", stills, image_variant), ("clip", clips, video_variant)):
         if not shots:
             continue
@@ -156,9 +229,14 @@ def estimate(
             seconds, measured_all, parts[kind] = None, False, None
             continue
         rates = _measured(project, kind, variant.get("name"), render_pass, by_size)
+        size = (sizes or {}).get(kind) or (project.defaults.width, project.defaults.height)
+        scaled = None if rates or by_size else _scaled_takes(project, kind, variant, shots, size, project.defaults.fps)
         if rates:
             rate = statistics.median(rates)
             part = rate * len(shots) if kind == "still" else sum(rate * shot.seconds for shot in shots)
+        elif scaled is not None:
+            measured_all, from_takes = False, True
+            part = scaled
         else:
             measured_all = False
             catalog = variant.get("estimatedGenerationSeconds")
@@ -179,11 +257,13 @@ def estimate(
 
     peak: float | None = None
     total: float | None = None
+    too_long: dict[str, Any] | None = None
     try:
         from backend_service.helpers.hardware_class import host_hardware_class
+        from backend_service.lead.ready import film_memory_gb
 
         hw = hardware or host_hardware_class()
-        total = round(hw.usable_gb, 1) if hw.usable_gb > 0 else None
+        total = film_memory_gb(hw)
         for kind, shots, variant in (("image", stills, image_variant), ("video", clips, video_variant)):
             if shots and variant is not None:
                 need = variant_fit(dict(variant), kind, hw).get("needGb")
@@ -194,6 +274,8 @@ def estimate(
                     part = "still" if kind == "image" else "clip"
                     size = (sizes or {}).get(part) or (project.defaults.width, project.defaults.height)
                     peak = max(peak or 0.0, _gate_need(variant, kind, size, shots, project.defaults.fps))
+                    if kind == "video":
+                        too_long = _too_long(project, variant, size, shots, project.defaults.fps, total)
     except Exception:  # noqa: BLE001 - an estimate never fails the screen
         peak = None
 
@@ -217,6 +299,8 @@ def estimate(
         "totalGb": total,
         "diskMb": round(disk, 2) if disk is not None and steps else None,
         "basis": ("measured" if measured_all else "estimated") if steps else None,
+        "fromTakes": from_takes,  # priced from this project's takes at another size, scaled by the row's curve
+        "tooLong": too_long,
         "missing": missing,
         "imageModel": image_variant.get("name") if image_variant else None,
         "videoModel": video_variant.get("name") if video_variant else None,

@@ -2576,7 +2576,11 @@
         "working": "Projektleitung arbeitet",
         "needsYou": "Braucht dich",
         "paused": "Projektleitung pausiert",
-        "ready": "Bereit zum Start"
+        "ready": "Bereit zum Start",
+        "makingPictures": "Bilder werden erstellt, {n} von {total}",
+        "picturesPaused": "Bilder pausiert, {n} von {total} fertig",
+        "makingClips": "Clips werden erstellt, {n} von {total}",
+        "clipsPaused": "Clips pausiert, {n} von {total} fertig"
       }
     },
     "deleteBody": "{name} und alle Takes, Standbilder und Sounds in seinem Ordner werden gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -3942,7 +3946,9 @@
       "songIn": "Song drin",
       "stops": "{n} zu beheben",
       "exported": "Exportiert",
-      "exportedPart": "Exportiert, {n} ausgelassen"
+      "exportedPart": "Exportiert, {n} ausgelassen",
+      "making": "Läuft",
+      "paused": "Pausiert"
     },
     "cast": {
       "add": "Figur hinzufügen",
@@ -3976,7 +3982,8 @@
       "unnamed": "Unbenannte Figur",
       "unnamedPlace": "Unbenannter Ort",
       "when": "Wird vor den Einstellungen festgelegt, damit die Einstellungen sie nutzen können.",
-      "inUseNote": "Im Film: Jede Einstellung mit {name} nutzt dieses Bild. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen."
+      "inUseNote": "Im Film: Jede Einstellung mit {name} nutzt dieses Bild. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen.",
+      "inNoShot": "{name} ist in keinem Shot, daher wartet der Film nicht auf dieses Bild. Hake {name} unter Shots in einem Shot an oder entferne diese Karte."
     },
     "style": {
       "cancel": "Erstellen stoppen",
@@ -4086,7 +4093,9 @@
       "redo": "Alle Shots neu schreiben",
       "noWriterLoaded": "Es ist kein Chatmodell geladen. Lade oben in diesem Schritt eines, dann kann der Autor schreiben.",
       "noWriterInstalled": "Es ist kein Chatmodell installiert. Hol dir eines unter Chat > Modelle, dann kann der Autor schreiben.",
-      "fromShot": "Aus Shot {n}"
+      "fromShot": "Aus Shot {n}",
+      "uncast": "{names} {count, plural, one {wird in {n, plural, one {# Shot} other {# Shots}} genannt und ist nicht in der Besetzung} other {werden in {n, plural, one {# Shot} other {# Shots}} genannt und sind nicht in der Besetzung}}, daher kann sich ein Gesicht von Shot zu Shot ändern.",
+      "uncastAdd": "{count, plural, one {{names} zur Besetzung hinzufügen} other {Zur Besetzung hinzufügen}}"
     },
     "timeline": {
       "automatic": "Automatisch",
@@ -4275,7 +4284,9 @@
         "noMusic": "Keine Musik, wie gewählt.",
         "noMusicYet": "Noch keine Musik.",
         "lengthPart": "Der Film läuft {length} von {planned} geplanten; {target} war gewünscht. {n, plural, one {# Shot hat noch keinen Clip und wird ausgelassen.} other {# Shots haben noch keinen Clip und werden ausgelassen.}}",
-        "stylePickedUploads": "Die hier erstellten Bilder nutzen das gewählte Stilbild; {n, plural, one {# eigenes Bild behält seinen eigenen Look.} other {# eigene Bilder behalten ihren eigenen Look.}}"
+        "stylePickedUploads": "Die hier erstellten Bilder nutzen das gewählte Stilbild; {n, plural, one {# eigenes Bild behält seinen eigenen Look.} other {# eigene Bilder behalten ihren eigenen Look.}}",
+        "uncast": "{names} {count, plural, one {wird in {n, plural, one {# Shot} other {# Shots}} genannt und ist nicht in der Besetzung} other {werden in {n, plural, one {# Shot} other {# Shots}} genannt und sind nicht in der Besetzung}}, daher kann sich ein Gesicht von Shot zu Shot ändern.",
+        "castInNoShot": "{name} ist in keinem Shot."
       },
       "level": {
         "stop": "Hält den Export auf:",
@@ -4304,7 +4315,8 @@
         "edit": "Weitere Einstellungen",
         "takes": "Alle {n} Takes",
         "retry": "Erneut versuchen",
-        "words": "Worte bearbeiten"
+        "words": "Worte bearbeiten",
+        "allTakes": "Alle Bilder und Clips ({n})"
       },
       "goShots": "Zu den Einstellungen",
       "tile": {
@@ -4338,7 +4350,8 @@
       },
       "making": {
         "now": "Wird erstellt…",
-        "waiting": "Wartet, bis es dran ist"
+        "waiting": "Wartet, bis es dran ist",
+        "paused": "Wartet: pausiert"
       },
       "picked": {
         "clipBehind": "{name} ist im Film. Der Clip im Film stammt aus einem anderen Bild: Erzeuge unter Clips einen aus diesem Bild.",
@@ -4427,6 +4440,24 @@
       "title": "Erledigt die noch offenen Schritte der Reihe nach und nimmt jeweils das erste Bild. Hält vor dem Export an.",
       "writerPick": "Wahl des Autors",
       "writerPickTitle": "Gewählt von „Mach den Rest für mich“. Wähle ein anderes, um es zu ändern."
+    },
+    "run": {
+      "makingPictures": "Bilder werden erstellt",
+      "makingClips": "Clips werden erstellt",
+      "makingBoth": "Bilder und Clips werden erstellt",
+      "kind": {
+        "pictures": "Bilder"
+      },
+      "picturesThenClips": "Bilder, dann Clips",
+      "stop": "Den Rest stoppen",
+      "stopTitle": "Stoppt den Lauf. Was fertig ist, bleibt; der Rest wird nicht erstellt.",
+      "pausedVariations": "Variationen pausiert",
+      "pausedPictures": "Bilder pausiert",
+      "pausedClips": "Clips pausiert",
+      "pausedBoth": "Bilder und Clips pausiert",
+      "pausedPicturesCount": "{done} von {total} Bildern fertig, {left} offen",
+      "pausedClipsCount": "{done} von {total} Clips fertig, {left} offen",
+      "toMake": "{n} offen"
     }
   }
 }

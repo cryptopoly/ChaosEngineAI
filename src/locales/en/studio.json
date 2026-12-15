@@ -2576,7 +2576,11 @@
         "working": "Lead working",
         "needsYou": "Needs you",
         "paused": "Lead paused",
-        "ready": "Ready to start"
+        "ready": "Ready to start",
+        "makingPictures": "Making pictures, {n} of {total}",
+        "picturesPaused": "Pictures paused, {n} of {total} made",
+        "makingClips": "Making clips, {n} of {total}",
+        "clipsPaused": "Clips paused, {n} of {total} made"
       }
     },
     "deleteBody": "{name} and every take, still and sound in its folder will be deleted. This cannot be undone.",
@@ -3942,7 +3946,9 @@
       "songIn": "Song in",
       "stops": "{n} to fix",
       "exported": "Exported",
-      "exportedPart": "Exported, {n} left out"
+      "exportedPart": "Exported, {n} left out",
+      "making": "Making",
+      "paused": "Paused"
     },
     "cast": {
       "add": "Add a character",
@@ -3976,7 +3982,8 @@
       "unnamed": "Unnamed character",
       "unnamedPlace": "Unnamed place",
       "when": "Decided before the shots are written, so the shots can use them.",
-      "inUseNote": "In the film: every shot with {name} uses this picture. Pick a made picture to use that one instead."
+      "inUseNote": "In the film: every shot with {name} uses this picture. Pick a made picture to use that one instead.",
+      "inNoShot": "{name} is in none of the shots, so the film does not wait for this picture. Tick {name} in a shot on Shots, or remove this card."
     },
     "style": {
       "cancel": "Stop making",
@@ -4086,7 +4093,9 @@
       "redo": "Redo all shots",
       "noWriterLoaded": "No chat model is loaded. Load one at the top of this step and the writer can write.",
       "noWriterInstalled": "No chat model is installed. Get one under Chat > Models and the writer can write.",
-      "fromShot": "From shot {n}"
+      "fromShot": "From shot {n}",
+      "uncast": "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
+      "uncastAdd": "{count, plural, one {Add {names} to the cast} other {Add them to the cast}}"
     },
     "timeline": {
       "automatic": "Automatic",
@@ -4275,7 +4284,9 @@
         "noMusic": "No music, as chosen.",
         "noMusicYet": "No music yet.",
         "lengthPart": "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}",
-        "stylePickedUploads": "The pictures made here use the picked style picture; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}"
+        "stylePickedUploads": "The pictures made here use the picked style picture; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}",
+        "uncast": "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
+        "castInNoShot": "{name} is in none of the shots."
       },
       "level": {
         "stop": "Stops the export:",
@@ -4304,7 +4315,8 @@
         "edit": "More settings",
         "takes": "All {n} takes",
         "retry": "Try again",
-        "words": "Edit the words"
+        "words": "Edit the words",
+        "allTakes": "All pictures and clips ({n})"
       },
       "goShots": "Go to Shots",
       "tile": {
@@ -4338,7 +4350,8 @@
       },
       "making": {
         "now": "Making…",
-        "waiting": "Waiting its turn"
+        "waiting": "Waiting its turn",
+        "paused": "Waiting: paused"
       },
       "picked": {
         "clipBehind": "{name} is in the film. The clip in the film was made from another picture: make one from this picture in Clips.",
@@ -4427,6 +4440,24 @@
       "title": "Runs the steps that are not done yet, in order, and takes the first picture of each. Stops before Export.",
       "writerPick": "Writer's pick",
       "writerPickTitle": "Picked by Do the rest for me. Pick another to change it."
+    },
+    "run": {
+      "makingPictures": "Making pictures",
+      "makingClips": "Making clips",
+      "makingBoth": "Making pictures and clips",
+      "kind": {
+        "pictures": "pictures"
+      },
+      "picturesThenClips": "pictures, then clips",
+      "stop": "Stop the rest",
+      "stopTitle": "Stops the run. What is made stays; the rest is not made.",
+      "pausedVariations": "Variations paused",
+      "pausedPictures": "Pictures paused",
+      "pausedClips": "Clips paused",
+      "pausedBoth": "Pictures and clips paused",
+      "pausedPicturesCount": "{done} of {total} pictures made, {left} to make",
+      "pausedClipsCount": "{done} of {total} clips made, {left} to make",
+      "toMake": "{n} to make"
     }
   }
 }

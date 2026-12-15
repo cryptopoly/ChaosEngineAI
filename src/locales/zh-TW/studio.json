@@ -2576,7 +2576,11 @@
         "working": "負責人工作中",
         "needsYou": "需要您處理",
         "paused": "負責人已暫停",
-        "ready": "可以開始"
+        "ready": "可以開始",
+        "makingPictures": "正在製作畫面，{n} / {total}",
+        "picturesPaused": "畫面已暫停，已完成 {n} / {total}",
+        "makingClips": "正在製作片段，{n} / {total}",
+        "clipsPaused": "片段已暫停，已完成 {n} / {total}"
       }
     },
     "deleteBody": "{name} 以及其資料夾中的所有版本、靜態圖和聲音都將被刪除。此操作無法復原。",
@@ -3942,7 +3946,9 @@
       "songIn": "已有歌曲",
       "stops": "{n} 項待修正",
       "exported": "已匯出",
-      "exportedPart": "已匯出，缺少 {n} 個"
+      "exportedPart": "已匯出，缺少 {n} 個",
+      "making": "製作中",
+      "paused": "已暫停"
     },
     "cast": {
       "add": "新增角色",
@@ -3976,7 +3982,8 @@
       "unnamed": "未命名角色",
       "unnamedPlace": "未命名地點",
       "when": "在寫鏡頭之前確定，鏡頭才能使用它們。",
-      "inUseNote": "用在影片中：有 {name} 的每個鏡頭都使用這張圖片。選一張產生的圖片即可改用那一張。"
+      "inUseNote": "用在影片中：有 {name} 的每個鏡頭都使用這張圖片。選一張產生的圖片即可改用那一張。",
+      "inNoShot": "{name} 不在任何鏡頭裡，所以影片不會等這張圖片。在「鏡頭」裡給某個鏡頭勾選 {name}，或刪除這張卡片。"
     },
     "style": {
       "cancel": "停止產生",
@@ -4086,7 +4093,9 @@
       "redo": "重寫所有鏡頭",
       "noWriterLoaded": "尚未載入聊天模型。在此步驟頂端載入一個，編劇即可開始寫。",
       "noWriterInstalled": "尚未安裝聊天模型。在「聊天 > 模型」中取得一個，編劇即可開始寫。",
-      "fromShot": "接續鏡頭 {n}"
+      "fromShot": "接續鏡頭 {n}",
+      "uncast": "{names} 出現在 {n} 個鏡頭裡，但不在角色裡，所以不同鏡頭裡的臉可能會變。",
+      "uncastAdd": "{count, plural, other {加入角色}}"
     },
     "timeline": {
       "automatic": "自動",
@@ -4275,7 +4284,9 @@
         "noMusic": "依你的選擇，不加音樂。",
         "noMusicYet": "還沒有音樂。",
         "lengthPart": "影片長度 {length}，計畫為 {planned}；要求為 {target}。{n, plural, other {# 個鏡頭還沒有片段，已被略過。}}",
-        "stylePickedUploads": "這裡製作的畫面使用了選定的風格圖；{n, plural, other {# 張你自己的畫面保持各自的樣子。}}"
+        "stylePickedUploads": "這裡製作的畫面使用了選定的風格圖；{n, plural, other {# 張你自己的畫面保持各自的樣子。}}",
+        "uncast": "{names} 出現在 {n} 個鏡頭裡，但不在角色裡，所以不同鏡頭裡的臉可能會變。",
+        "castInNoShot": "{name} 不在任何鏡頭裡。"
       },
       "level": {
         "stop": "會阻止匯出：",
@@ -4304,7 +4315,8 @@
         "edit": "更多設定",
         "takes": "全部 {n} 個鏡次",
         "retry": "重試",
-        "words": "編輯文字"
+        "words": "編輯文字",
+        "allTakes": "全部畫面和片段（{n}）"
       },
       "goShots": "前往鏡頭",
       "tile": {
@@ -4338,7 +4350,8 @@
       },
       "making": {
         "now": "製作中…",
-        "waiting": "排隊等待"
+        "waiting": "排隊等待",
+        "paused": "等待中：已暫停"
       },
       "picked": {
         "clipBehind": "{name}已用在影片中。影片中的片段是用另一張圖片做的：請在「片段」中用這張圖片做一個。",
@@ -4427,6 +4440,24 @@
       "title": "依序完成尚未完成的步驟，每一步選第一張圖。在匯出前停下。",
       "writerPick": "寫作助手的選擇",
       "writerPickTitle": "由「剩下的交給我」選定。選擇另一個即可變更。"
+    },
+    "run": {
+      "makingPictures": "正在製作畫面",
+      "makingClips": "正在製作片段",
+      "makingBoth": "正在製作畫面和片段",
+      "kind": {
+        "pictures": "畫面"
+      },
+      "picturesThenClips": "先畫面，後片段",
+      "stop": "停止其餘",
+      "stopTitle": "停止這次執行。已做好的保留，其餘不再製作。",
+      "pausedVariations": "變體已暫停",
+      "pausedPictures": "畫面已暫停",
+      "pausedClips": "片段已暫停",
+      "pausedBoth": "畫面和片段已暫停",
+      "pausedPicturesCount": "已完成 {done} / {total} 張畫面，還要做 {left} 張",
+      "pausedClipsCount": "已完成 {done} / {total} 個片段，還要做 {left} 個",
+      "toMake": "還要做 {n} 個"
     }
   }
 }

@@ -2576,7 +2576,11 @@
         "working": "リード作業中",
         "needsYou": "要対応",
         "paused": "リード一時停止",
-        "ready": "開始できます"
+        "ready": "開始できます",
+        "makingPictures": "画像を作成中、{n}/{total}",
+        "picturesPaused": "画像は一時停止中、{n}/{total} 作成済み",
+        "makingClips": "クリップを作成中、{n}/{total}",
+        "clipsPaused": "クリップは一時停止中、{n}/{total} 作成済み"
       }
     },
     "deleteBody": "{name} と、そのフォルダ内のすべてのテイク、静止画、サウンドが削除されます。この操作は取り消せません。",
@@ -3942,7 +3946,9 @@
       "songIn": "曲あり",
       "stops": "{n} 件を修正",
       "exported": "書き出し済み",
-      "exportedPart": "書き出し済み、{n} 件を除外"
+      "exportedPart": "書き出し済み、{n} 件を除外",
+      "making": "作成中",
+      "paused": "一時停止中"
     },
     "cast": {
       "add": "キャラクターを追加",
@@ -3976,7 +3982,8 @@
       "unnamed": "名前のないキャラクター",
       "unnamedPlace": "名前のない場所",
       "when": "ショットを書く前に決めるので、ショットで使えます。",
-      "inUseNote": "映画で使用中: {name} が登場するショットはすべてこの画像を使います。作成した画像を選ぶと、そちらに切り替わります。"
+      "inUseNote": "映画で使用中: {name} が登場するショットはすべてこの画像を使います。作成した画像を選ぶと、そちらに切り替わります。",
+      "inNoShot": "{name} はどのショットにも入っていないため、映画はこの画像を待ちません。ショットで {name} にチェックを入れるか、このカードを削除してください。"
     },
     "style": {
       "cancel": "作成を止める",
@@ -4086,7 +4093,9 @@
       "redo": "すべてのショットを書き直す",
       "noWriterLoaded": "チャットモデルが読み込まれていません。このステップの上部で読み込むと、ライターが書けるようになります。",
       "noWriterInstalled": "チャットモデルがインストールされていません。チャット > モデル で入手すると、ライターが書けるようになります。",
-      "fromShot": "ショット {n} の続き"
+      "fromShot": "ショット {n} の続き",
+      "uncast": "{names} は {n} 件のショットに名前が出ていますが、キャストにいません。ショットごとに顔が変わることがあります。",
+      "uncastAdd": "{count, plural, other {キャストに追加}}"
     },
     "timeline": {
       "automatic": "自動",
@@ -4275,7 +4284,9 @@
         "noMusic": "音楽なし（選択どおり）。",
         "noMusicYet": "まだ音楽がありません。",
         "lengthPart": "映像の長さは計画 {planned} のうち {length} です。求められた長さは {target} です。{n, plural, other {# 件のショットにまだクリップがなく、省かれます。}}",
-        "stylePickedUploads": "ここで作った画像は選んだスタイル画像を使っています。{n, plural, other {あなた自身の画像 # 件は元の見た目のままです。}}"
+        "stylePickedUploads": "ここで作った画像は選んだスタイル画像を使っています。{n, plural, other {あなた自身の画像 # 件は元の見た目のままです。}}",
+        "uncast": "{names} は {n} 件のショットに名前が出ていますが、キャストにいません。ショットごとに顔が変わることがあります。",
+        "castInNoShot": "{name} はどのショットにも入っていません。"
       },
       "level": {
         "stop": "書き出しを止める：",
@@ -4304,7 +4315,8 @@
         "edit": "その他の設定",
         "takes": "全 {n} テイク",
         "retry": "再試行",
-        "words": "言葉を編集"
+        "words": "言葉を編集",
+        "allTakes": "すべての画像とクリップ（{n}）"
       },
       "goShots": "ショットへ",
       "tile": {
@@ -4338,7 +4350,8 @@
       },
       "making": {
         "now": "作成中…",
-        "waiting": "順番待ち"
+        "waiting": "順番待ち",
+        "paused": "待機中：一時停止"
       },
       "picked": {
         "clipBehind": "{name} を映画で使用します。映画のクリップは別の画像から作られたものです。「クリップ」でこの画像から作ってください。",
@@ -4427,6 +4440,24 @@
       "title": "まだ終わっていない手順を順番に実行し、それぞれ最初の画像を使います。書き出しの前で止まります。",
       "writerPick": "ライターの選択",
       "writerPickTitle": "「残りは任せる」が選びました。別のものを選ぶと変更できます。"
+    },
+    "run": {
+      "makingPictures": "画像を作成中",
+      "makingClips": "クリップを作成中",
+      "makingBoth": "画像とクリップを作成中",
+      "kind": {
+        "pictures": "画像"
+      },
+      "picturesThenClips": "画像、次にクリップ",
+      "stop": "残りを止める",
+      "stopTitle": "実行を止めます。できたものは残り、残りは作られません。",
+      "pausedVariations": "バリエーションは一時停止中",
+      "pausedPictures": "画像は一時停止中",
+      "pausedClips": "クリップは一時停止中",
+      "pausedBoth": "画像とクリップは一時停止中",
+      "pausedPicturesCount": "{total} 枚中 {done} 枚作成済み、残り {left} 枚",
+      "pausedClipsCount": "{total} 本中 {done} 本作成済み、残り {left} 本",
+      "toMake": "残り {n}"
     }
   }
 }

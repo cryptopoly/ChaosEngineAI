@@ -2576,7 +2576,11 @@
         "working": "리더 작업 중",
         "needsYou": "사용자 필요",
         "paused": "리더 일시 중지",
-        "ready": "시작 준비 완료"
+        "ready": "시작 준비 완료",
+        "makingPictures": "이미지 만드는 중, {n}/{total}",
+        "picturesPaused": "이미지 일시 정지됨, {n}/{total} 완료",
+        "makingClips": "클립 만드는 중, {n}/{total}",
+        "clipsPaused": "클립 일시 정지됨, {n}/{total} 완료"
       }
     },
     "deleteBody": "{name}과(와) 그 폴더에 있는 모든 테이크, 정지 이미지, 사운드가 삭제됩니다. 되돌릴 수 없습니다.",
@@ -3942,7 +3946,9 @@
       "songIn": "노래 있음",
       "stops": "{n}개 수정 필요",
       "exported": "내보냄",
-      "exportedPart": "내보냄, {n}개 빠짐"
+      "exportedPart": "내보냄, {n}개 빠짐",
+      "making": "만드는 중",
+      "paused": "일시 정지됨"
     },
     "cast": {
       "add": "캐릭터 추가",
@@ -3976,7 +3982,8 @@
       "unnamed": "이름 없는 캐릭터",
       "unnamedPlace": "이름 없는 장소",
       "when": "샷을 쓰기 전에 정하므로 샷에서 사용할 수 있습니다.",
-      "inUseNote": "영상에 사용 중: {name}이(가) 나오는 모든 샷이 이 이미지를 씁니다. 만든 이미지를 고르면 그 이미지로 바뀝니다."
+      "inUseNote": "영상에 사용 중: {name}이(가) 나오는 모든 샷이 이 이미지를 씁니다. 만든 이미지를 고르면 그 이미지로 바뀝니다.",
+      "inNoShot": "{name}은(는) 어느 샷에도 없어서 영화가 이 이미지를 기다리지 않습니다. 샷에서 {name}을(를) 선택하거나 이 카드를 지우세요."
     },
     "style": {
       "cancel": "만들기 중지",
@@ -4086,7 +4093,9 @@
       "redo": "모든 샷 다시 쓰기",
       "noWriterLoaded": "채팅 모델이 로드되지 않았습니다. 이 단계 위쪽에서 하나를 로드하면 작가가 쓸 수 있습니다.",
       "noWriterInstalled": "채팅 모델이 설치되지 않았습니다. 채팅 > 모델에서 하나를 받으면 작가가 쓸 수 있습니다.",
-      "fromShot": "샷 {n}에서 이어짐"
+      "fromShot": "샷 {n}에서 이어짐",
+      "uncast": "{names}은(는) 샷 {n}개에 이름이 나오지만 등장인물에 없습니다. 샷마다 얼굴이 달라질 수 있습니다.",
+      "uncastAdd": "{count, plural, other {등장인물에 추가}}"
     },
     "timeline": {
       "automatic": "자동",
@@ -4275,7 +4284,9 @@
         "noMusic": "선택한 대로 음악 없음.",
         "noMusicYet": "아직 음악이 없습니다.",
         "lengthPart": "영상 길이는 계획한 {planned} 중 {length}입니다. 요청한 길이는 {target}입니다. {n, plural, other {#개 샷에 아직 클립이 없어 빠졌습니다.}}",
-        "stylePickedUploads": "여기서 만든 이미지는 고른 스타일 이미지를 사용합니다. {n, plural, other {직접 넣은 이미지 #개는 원래 모습을 유지합니다.}}"
+        "stylePickedUploads": "여기서 만든 이미지는 고른 스타일 이미지를 사용합니다. {n, plural, other {직접 넣은 이미지 #개는 원래 모습을 유지합니다.}}",
+        "uncast": "{names}은(는) 샷 {n}개에 이름이 나오지만 등장인물에 없습니다. 샷마다 얼굴이 달라질 수 있습니다.",
+        "castInNoShot": "{name}은(는) 어느 샷에도 없습니다."
       },
       "level": {
         "stop": "내보내기를 막음:",
@@ -4304,7 +4315,8 @@
         "edit": "추가 설정",
         "takes": "테이크 {n}개 모두",
         "retry": "재시도",
-        "words": "글 편집"
+        "words": "글 편집",
+        "allTakes": "모든 이미지와 클립 ({n})"
       },
       "goShots": "샷으로 이동",
       "tile": {
@@ -4338,7 +4350,8 @@
       },
       "making": {
         "now": "만드는 중…",
-        "waiting": "차례 대기 중"
+        "waiting": "차례 대기 중",
+        "paused": "대기 중: 일시 정지됨"
       },
       "picked": {
         "clipBehind": "{name}을(를) 영상에 사용합니다. 영상의 클립은 다른 이미지로 만든 것입니다. 클립에서 이 이미지로 하나 만드세요.",
@@ -4427,6 +4440,24 @@
       "title": "아직 끝나지 않은 단계를 순서대로 진행하고 각 단계의 첫 번째 그림을 고릅니다. 내보내기 전에 멈춥니다.",
       "writerPick": "작가의 선택",
       "writerPickTitle": "“나머지는 맡길게요”가 골랐습니다. 다른 것을 고르면 바뀝니다."
+    },
+    "run": {
+      "makingPictures": "이미지 만드는 중",
+      "makingClips": "클립 만드는 중",
+      "makingBoth": "이미지와 클립 만드는 중",
+      "kind": {
+        "pictures": "이미지"
+      },
+      "picturesThenClips": "이미지, 그다음 클립",
+      "stop": "나머지 중지",
+      "stopTitle": "실행을 멈춥니다. 만든 것은 남고, 나머지는 만들지 않습니다.",
+      "pausedVariations": "변형 일시 정지됨",
+      "pausedPictures": "이미지 일시 정지됨",
+      "pausedClips": "클립 일시 정지됨",
+      "pausedBoth": "이미지와 클립 일시 정지됨",
+      "pausedPicturesCount": "이미지 {total}개 중 {done}개 완료, {left}개 남음",
+      "pausedClipsCount": "클립 {total}개 중 {done}개 완료, {left}개 남음",
+      "toMake": "{n}개 남음"
     }
   }
 }

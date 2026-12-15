@@ -2576,7 +2576,11 @@
         "working": "Líder trabajando",
         "needsYou": "Te necesita",
         "paused": "Líder en pausa",
-        "ready": "Listo para empezar"
+        "ready": "Listo para empezar",
+        "makingPictures": "Generando imágenes, {n} de {total}",
+        "picturesPaused": "Imágenes en pausa, {n} de {total} hechas",
+        "makingClips": "Generando clips, {n} de {total}",
+        "clipsPaused": "Clips en pausa, {n} de {total} hechos"
       }
     },
     "deleteBody": "Se eliminarán {name} y todas las tomas, imágenes fijas y sonidos de su carpeta. No se puede deshacer.",
@@ -3942,7 +3946,9 @@
       "songIn": "Canción puesta",
       "stops": "{n} por corregir",
       "exported": "Exportado",
-      "exportedPart": "Exportado, {n} omitidos"
+      "exportedPart": "Exportado, {n} omitidos",
+      "making": "Generando",
+      "paused": "En pausa"
     },
     "cast": {
       "add": "Añadir un personaje",
@@ -3976,7 +3982,8 @@
       "unnamed": "Personaje sin nombre",
       "unnamedPlace": "Lugar sin nombre",
       "when": "Se decide antes de escribir los planos, para que los planos puedan usarlo.",
-      "inUseNote": "En la película: todos los planos con {name} usan esta imagen. Elige una imagen creada para usar esa en su lugar."
+      "inUseNote": "En la película: todos los planos con {name} usan esta imagen. Elige una imagen creada para usar esa en su lugar.",
+      "inNoShot": "{name} no está en ningún plano, así que la película no espera esta imagen. Marca a {name} en un plano en Planos, o quita esta tarjeta."
     },
     "style": {
       "cancel": "Dejar de crear",
@@ -4086,7 +4093,9 @@
       "redo": "Rehacer todos los planos",
       "noWriterLoaded": "No hay ningún modelo de chat cargado. Carga uno arriba en este paso y el guionista podrá escribir.",
       "noWriterInstalled": "No hay ningún modelo de chat instalado. Consigue uno en Chat > Modelos y el guionista podrá escribir.",
-      "fromShot": "Desde el plano {n}"
+      "fromShot": "Desde el plano {n}",
+      "uncast": "{names} {count, plural, one {aparece en {n, plural, one {# plano} other {# planos}} y no está en el reparto} other {aparecen en {n, plural, one {# plano} other {# planos}} y no están en el reparto}}, así que una cara puede cambiar de un plano a otro.",
+      "uncastAdd": "{count, plural, one {Añadir a {names} al reparto} other {Añadirlos al reparto}}"
     },
     "timeline": {
       "automatic": "Automático",
@@ -4275,7 +4284,9 @@
         "noMusic": "Sin música, como elegiste.",
         "noMusicYet": "Todavía no hay música.",
         "lengthPart": "La película dura {length} de los {planned} previstos; se pidió {target}. {n, plural, one {# plano aún no tiene clip y queda fuera.} other {# planos aún no tienen clip y quedan fuera.}}",
-        "stylePickedUploads": "Las imágenes hechas aquí usan la imagen de estilo elegida; {n, plural, one {# imagen tuya conserva su propio aspecto.} other {# imágenes tuyas conservan su propio aspecto.}}"
+        "stylePickedUploads": "Las imágenes hechas aquí usan la imagen de estilo elegida; {n, plural, one {# imagen tuya conserva su propio aspecto.} other {# imágenes tuyas conservan su propio aspecto.}}",
+        "uncast": "{names} {count, plural, one {aparece en {n, plural, one {# plano} other {# planos}} y no está en el reparto} other {aparecen en {n, plural, one {# plano} other {# planos}} y no están en el reparto}}, así que una cara puede cambiar de un plano a otro.",
+        "castInNoShot": "{name} no está en ningún plano."
       },
       "level": {
         "stop": "Impide la exportación:",
@@ -4304,7 +4315,8 @@
         "edit": "Más ajustes",
         "takes": "Las {n} tomas",
         "retry": "Reintentar",
-        "words": "Editar las palabras"
+        "words": "Editar las palabras",
+        "allTakes": "Todas las imágenes y clips ({n})"
       },
       "goShots": "Ir a Planos",
       "tile": {
@@ -4338,7 +4350,8 @@
       },
       "making": {
         "now": "Generando…",
-        "waiting": "Esperando su turno"
+        "waiting": "Esperando su turno",
+        "paused": "En espera: en pausa"
       },
       "picked": {
         "clipBehind": "{name} está en la película. El clip de la película se hizo con otra imagen: crea uno con esta imagen en Clips.",
@@ -4427,6 +4440,24 @@
       "title": "Hace los pasos que faltan, en orden, y toma la primera imagen de cada uno. Se detiene antes de Exportar.",
       "writerPick": "Elección del escritor",
       "writerPickTitle": "Elegido por «Haz el resto por mí». Elige otro para cambiarlo."
+    },
+    "run": {
+      "makingPictures": "Generando imágenes",
+      "makingClips": "Generando clips",
+      "makingBoth": "Generando imágenes y clips",
+      "kind": {
+        "pictures": "imágenes"
+      },
+      "picturesThenClips": "imágenes, luego clips",
+      "stop": "Detener el resto",
+      "stopTitle": "Detiene la tanda. Lo hecho se queda; el resto no se hace.",
+      "pausedVariations": "Variaciones en pausa",
+      "pausedPictures": "Imágenes en pausa",
+      "pausedClips": "Clips en pausa",
+      "pausedBoth": "Imágenes y clips en pausa",
+      "pausedPicturesCount": "{done} de {total} imágenes hechas, faltan {left}",
+      "pausedClipsCount": "{done} de {total} clips hechos, faltan {left}",
+      "toMake": "faltan {n}"
     }
   }
 }

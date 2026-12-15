@@ -2576,7 +2576,11 @@
         "working": null,
         "needsYou": null,
         "paused": null,
-        "ready": null
+        "ready": null,
+        "makingPictures": null,
+        "picturesPaused": null,
+        "makingClips": null,
+        "clipsPaused": null
       }
     },
     "deleteBody": "{name} 'ej nav ghomDajDaq Hoch nID, mIllogh, wab je Qaw'lu'. choHHa'laHbe'lu'.",
@@ -3942,7 +3946,9 @@
       "songIn": null,
       "stops": null,
       "exported": null,
-      "exportedPart": null
+      "exportedPart": null,
+      "making": null,
+      "paused": null
     },
     "cast": {
       "add": null,
@@ -3976,7 +3982,8 @@
       "unnamed": null,
       "unnamedPlace": null,
       "when": null,
-      "inUseNote": null
+      "inUseNote": null,
+      "inNoShot": null
     },
     "style": {
       "cancel": null,
@@ -4086,7 +4093,9 @@
       "redo": null,
       "noWriterLoaded": null,
       "noWriterInstalled": null,
-      "fromShot": null
+      "fromShot": null,
+      "uncast": null,
+      "uncastAdd": null
     },
     "timeline": {
       "automatic": null,
@@ -4275,7 +4284,9 @@
         "noMusic": null,
         "noMusicYet": null,
         "lengthPart": null,
-        "stylePickedUploads": null
+        "stylePickedUploads": null,
+        "uncast": null,
+        "castInNoShot": null
       },
       "level": {
         "stop": null,
@@ -4304,7 +4315,8 @@
         "edit": null,
         "takes": null,
         "retry": null,
-        "words": null
+        "words": null,
+        "allTakes": null
       },
       "goShots": null,
       "tile": {
@@ -4338,7 +4350,8 @@
       },
       "making": {
         "now": null,
-        "waiting": null
+        "waiting": null,
+        "paused": null
       },
       "picked": {
         "clipBehind": null,
@@ -4427,6 +4440,24 @@
       "title": null,
       "writerPick": null,
       "writerPickTitle": null
+    },
+    "run": {
+      "makingPictures": null,
+      "makingClips": null,
+      "makingBoth": null,
+      "kind": {
+        "pictures": null
+      },
+      "picturesThenClips": null,
+      "stop": null,
+      "stopTitle": null,
+      "pausedVariations": null,
+      "pausedPictures": null,
+      "pausedClips": null,
+      "pausedBoth": null,
+      "pausedPicturesCount": null,
+      "pausedClipsCount": null,
+      "toMake": null
     }
   }
 }

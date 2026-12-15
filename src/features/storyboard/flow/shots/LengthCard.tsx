@@ -93,7 +93,7 @@ export function LengthCard({ story, shots, target, cap, actions }: LengthCardPro
         ))}
         {target ? <span className="flow-len__target" style={{ left: `calc(${((target / scale) * 100).toFixed(3)}% - 1px)` }} /> : null}
       </div>
-      {stuck ? (
+      {note ? <p className="muted-text" role="status">{note}</p> : stuck ? (
         <p className="muted-text">
           {state.verdict === "short"
             ? t("flow.shots.length.stuckShort", { defaultValue: "Every shot is at its longest ({cap} s). Add a shot or extend one to make the film longer.", cap })
@@ -107,7 +107,6 @@ export function LengthCard({ story, shots, target, cap, actions }: LengthCardPro
           })}
         </p>
       ) : null}
-      {note && !stuck ? <p className="muted-text" role="status">{note}</p> : null}
     </section>
   );
 }

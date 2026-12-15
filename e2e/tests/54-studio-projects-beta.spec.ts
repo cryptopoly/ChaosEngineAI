@@ -166,7 +166,7 @@ test.describe("1400 x 920", () => {
     await expect(row(page).getByRole("tab", { name: /^Cast / })).toHaveAttribute("aria-selected", "true");
     // The cast's count is in the Cast step's short line, not repeated by its name (review m18).
     await page.getByRole("button", { name: "Add a character" }).first().click();
-    await expect(row(page).getByRole("tab", { name: /^Cast .*\b1\b/ })).toBeVisible();
+    await expect(row(page).getByRole("tab", { name: /^Cast To do$/ })).toBeVisible();
     await expect(row(page).locator(".project-shell__count")).toHaveCount(0);
     expect(await rowLines(page), "one line at 1400 px, with the short line").toHaveLength(1);
     await shoot(page, "1400-row-cast");

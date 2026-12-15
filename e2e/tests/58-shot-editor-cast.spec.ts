@@ -95,7 +95,8 @@ test("Make leaves out shots with no prompt, names them and opens the first", asy
   const note = page.getByRole("note").filter({ hasText: "no words yet" });
   await expect(note).toContainText("Shot 3 has no words yet, so Make leaves it out.");
   await expect(page.getByRole("button", { name: "Make a picture for the 1 shot without one" })).toBeVisible();
+  // The words are written on Shots: the shot opens there with its words focused (review M6).
   await note.getByRole("button", { name: "Write the words" }).click();
-  await expect(page.locator(".shot-editor")).toBeVisible();
-  await expect(page.locator(".shot-editor h3")).toHaveText("Shot 3");
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Shots\b/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".flow-shot").nth(2).locator("textarea:not([disabled])").first()).toBeFocused();
 });

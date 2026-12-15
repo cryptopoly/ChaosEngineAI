@@ -120,7 +120,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
         {" · "}
         {addFirst ? t("guide.byHand.addShot", { defaultValue: "Add your first shot." }) : shown.stage.message}
       </p>
-      {(nothing ?? noModel) && !noButton && !sameMake ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
+      {(nothing ?? noModel) && !noButton ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
       {prev || next ? (
         <span className="stage-rail__nav">
           {prev ? (

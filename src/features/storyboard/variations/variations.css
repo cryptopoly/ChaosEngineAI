@@ -83,7 +83,8 @@
   align-self: center;
   font-size: 0.85rem;
 }
-.variations__still-only {
+/* `.callout` (a column) is in the app stylesheet, which can load after this file: two classes win either way. */
+.callout.variations__still-only {
   grid-column: 1 / -1;
   display: flex;
   /* A row, not the callout's column: in a column the text's 240 px basis became its height (review m15). */

@@ -349,6 +349,7 @@ def passes(
     draft["seconds"] = draft["stillSeconds"] if draft["stills"] else None
     still = draft_sizes.get("still") or (project.defaults.width, project.defaults.height)
     draft["width"], draft["height"] = still
+    draft["clipWidth"], draft["clipHeight"] = draft_sizes.get("clip") or still  # draft clips have their own shape
     kept = [s.id for s in project.shots if s.kept]
     assumed = not kept
     if assumed:  # every shot the drafts cover, or every unlocked one that is not an upload

@@ -2162,9 +2162,9 @@
         "title": "构思"
       },
       "count": {
-        "auto": "4 到 8 个，由模型决定",
         "label": "镜头数",
-        "value": "{n} 个镜头"
+        "value": "{n} 个镜头",
+        "autoRange": "{low} 到 {high} 个，由模型决定"
       },
       "field": {
         "motion": "运动",
@@ -2223,7 +2223,11 @@
         "lockedNote": "{n, plural, other {# 个镜头已锁定，因此“替换”已关闭。}}",
         "replace": "替换镜头",
         "title": "{n, plural, other {# 个镜头}} · {total} s",
-        "use": "使用这 {n} 个镜头"
+        "use": "使用这 {n} 个镜头",
+        "capMemory": "镜头最长 {cap} 秒：更长的片段在影片尺寸下放不进这台电脑的内存。",
+        "cannotFill": "这里一次提案最多 {max} 个、每个最长 {cap} 秒的镜头。请在“草稿”标签中添加更多镜头。",
+        "fill": "补足到 {target} 秒",
+        "fillTitle": "先把镜头加长到该影片尺寸允许的上限，再请模型补充镜头。"
       },
       "propose": {
         "again": "提议新镜头",
@@ -3305,7 +3309,19 @@
       "final": "直接定稿：{size}",
       "peak": "峰值 {peak}，共 {total}"
     },
-    "more": "更多制作方式"
+    "more": "更多制作方式",
+    "what": {
+      "noModel": "未安装模型",
+      "stills": "用 {model} 生成 {n} 张静帧（{size}）",
+      "clips": "用 {model} 生成 {n} 个片段（{size}）",
+      "time": "约 {time}",
+      "noTime": "时间暂不可知"
+    },
+    "tooLong": {
+      "some": "镜头 {shots} 太长，无法在这台电脑上以 {size} 生成：能放下的最长片段是 {longest} 秒。",
+      "none": "镜头 {shots} 在这台电脑上以 {size} 任何长度都放不下：请在项目设置中选择更小的尺寸。",
+      "shorten": "缩短到 {longest} 秒"
+    }
   },
   "slowRow": {
     "reason": {
@@ -3517,11 +3533,19 @@
       "openMixer": "打开声音",
       "openCheck": "导出前检查",
       "export": "打开导出",
-      "noShots": "暂时没有要制作的镜头。"
+      "noShots": "暂时没有要制作的镜头。",
+      "makeScore": "生成配乐"
     },
     "label": "影片的各个阶段",
     "byHand": {
       "addShot": "添加你的第一个镜头。"
+    },
+    "score": {
+      "with": "用 {model} 根据简介生成 {seconds} 秒音乐，放在音乐轨道上。",
+      "needs": "这里没有可运行的音乐模型。配乐需要 {model}：在 音乐 > 模型 中获取。",
+      "none": "这里没有可运行的音乐模型：请在 音乐 > 模型 中安装一个。",
+      "making": "正在生成配乐…",
+      "batch": "请等待正在生成的镜头。"
     }
   },
   "exportCheck": {

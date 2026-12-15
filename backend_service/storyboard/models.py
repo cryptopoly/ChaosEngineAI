@@ -195,6 +195,8 @@ class Proposal(_Model):
     model: Line = ""
     seconds: float = Field(0.0, ge=0)
     sawPictures: bool = False
+    shotCap: float | None = Field(None, ge=0.5, le=60)  # the longest shot it was written with (planner.propose)
+    capReason: Literal["memory", "model"] | None = None
 
 
 class PlanMessage(_Model):

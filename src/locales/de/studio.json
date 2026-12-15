@@ -2162,9 +2162,9 @@
         "title": "Die Idee"
       },
       "count": {
-        "auto": "4 bis 8, das Modell wählt",
         "label": "Shots",
-        "value": "{n} Shots"
+        "value": "{n} Shots",
+        "autoRange": "{low} bis {high}, das Modell wählt"
       },
       "field": {
         "motion": "Bewegung",
@@ -2223,7 +2223,11 @@
         "lockedNote": "{n, plural, one {# Shot ist gesperrt, daher ist Ersetzen aus.} other {# Shots sind gesperrt, daher ist Ersetzen aus.}}",
         "replace": "Die Shots ersetzen",
         "title": "{n, plural, one {# Shot} other {# Shots}} · {total} s",
-        "use": "Diese {n} Shots verwenden"
+        "use": "Diese {n} Shots verwenden",
+        "capMemory": "Shots dauern bis zu {cap} s: ein längerer Clip passt in der Filmgröße nicht in den Speicher dieses Computers.",
+        "cannotFill": "{max} Shots mit bis zu {cap} s sind hier das Maximum eines Vorschlags. Weitere Shots im Tab Entwürfe hinzufügen.",
+        "fill": "Auf {target} s auffüllen",
+        "fillTitle": "Verlängert die Shots bis zum Maximum für diese Filmgröße und bittet das Modell dann um weitere Shots."
       },
       "propose": {
         "again": "Neue Shots vorschlagen",
@@ -3305,7 +3309,19 @@
       "final": "Direkt auf Final: {size}",
       "peak": "Spitze {peak} von {total}"
     },
-    "more": "Weitere Wege zum Erstellen"
+    "more": "Weitere Wege zum Erstellen",
+    "what": {
+      "noModel": "kein Modell installiert",
+      "stills": "{n, plural, one {# Standbild} other {# Standbilder}} mit {model} in {size}",
+      "clips": "{n, plural, one {# Clip} other {# Clips}} mit {model} in {size}",
+      "time": "etwa {time}",
+      "noTime": "Dauer noch unbekannt"
+    },
+    "tooLong": {
+      "some": "{n, plural, one {Shot {shots} ist zu lang} other {Shots {shots} sind zu lang}}, um sie auf diesem Computer in {size} zu erstellen: der längste passende Clip hat {longest} s.",
+      "none": "{n, plural, one {Shot {shots} passt} other {Shots {shots} passen}} auf diesem Computer in {size} bei keiner Länge: wähle in den Projekteinstellungen eine kleinere Größe.",
+      "shorten": "Auf {longest} s kürzen"
+    }
   },
   "slowRow": {
     "reason": {
@@ -3517,11 +3533,19 @@
       "openMixer": "Sound öffnen",
       "openCheck": "Vor dem Export prüfen",
       "export": "Export öffnen",
-      "noShots": "Es gibt noch keine Shots zum Erstellen."
+      "noShots": "Es gibt noch keine Shots zum Erstellen.",
+      "makeScore": "Filmmusik erstellen"
     },
     "label": "Phasen des Films",
     "byHand": {
       "addShot": "Füge deinen ersten Shot hinzu."
+    },
+    "score": {
+      "with": "Erstellt {seconds} s Musik aus dem Briefing mit {model}, auf der Musikspur.",
+      "needs": "Hier kann kein Musikmodell laufen. Die Filmmusik braucht {model}: unter Musik > Modelle holen.",
+      "none": "Hier kann kein Musikmodell laufen: eines unter Musik > Modelle installieren.",
+      "making": "Filmmusik wird erstellt…",
+      "batch": "Warte, bis die Shots fertig sind."
     }
   },
   "exportCheck": {

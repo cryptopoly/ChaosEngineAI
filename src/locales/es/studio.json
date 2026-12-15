@@ -2162,9 +2162,9 @@
         "title": "La idea"
       },
       "count": {
-        "auto": "De 4 a 8, lo elige el modelo",
         "label": "Planos",
-        "value": "{n} planos"
+        "value": "{n} planos",
+        "autoRange": "De {low} a {high}, elige el modelo"
       },
       "field": {
         "motion": "Movimiento",
@@ -2223,7 +2223,11 @@
         "lockedNote": "{n, plural, one {# plano está bloqueado, así que Reemplazar está desactivado.} other {# planos están bloqueados, así que Reemplazar está desactivado.}}",
         "replace": "Reemplazar los planos",
         "title": "{n, plural, one {# plano} other {# planos}} · {total} s",
-        "use": "Usar estos {n} planos"
+        "use": "Usar estos {n} planos",
+        "capMemory": "Los planos duran hasta {cap} s: un clip más largo no cabe en la memoria de este ordenador al tamaño de la película.",
+        "cannotFill": "{max} planos de hasta {cap} s es lo máximo que admite una propuesta aquí. Añade más planos en la pestaña Borradores.",
+        "fill": "Completar hasta {target} s",
+        "fillTitle": "Alarga los planos hasta lo máximo que permite el tamaño de la película y luego pide más planos al modelo."
       },
       "propose": {
         "again": "Proponer planos nuevos",
@@ -3305,7 +3309,19 @@
       "final": "Directo al final: {size}",
       "peak": "pico de {peak} de {total}"
     },
-    "more": "Más formas de crear"
+    "more": "Más formas de crear",
+    "what": {
+      "noModel": "ningún modelo instalado",
+      "stills": "{n, plural, one {# imagen} other {# imágenes}} con {model} a {size}",
+      "clips": "{n, plural, one {# clip} other {# clips}} con {model} a {size}",
+      "time": "unos {time}",
+      "noTime": "tiempo aún desconocido"
+    },
+    "tooLong": {
+      "some": "{n, plural, one {El plano {shots} es demasiado largo} other {Los planos {shots} son demasiado largos}} para crearse a {size} en este ordenador: el clip más largo que cabe dura {longest} s.",
+      "none": "{n, plural, one {El plano {shots} no cabe} other {Los planos {shots} no caben}} a {size} en este ordenador con ninguna duración: elige un tamaño menor en los ajustes del proyecto.",
+      "shorten": "Acortar a {longest} s"
+    }
   },
   "slowRow": {
     "reason": {
@@ -3517,11 +3533,19 @@
       "openMixer": "Abrir Sonido",
       "openCheck": "Revisar antes de exportar",
       "export": "Abrir Exportar",
-      "noShots": "Aún no hay planos que hacer."
+      "noShots": "Aún no hay planos que hacer.",
+      "makeScore": "Crear la banda sonora"
     },
     "label": "Etapas de la película",
     "byHand": {
       "addShot": "Añade tu primer plano."
+    },
+    "score": {
+      "with": "Crea {seconds} s de música a partir del brief con {model}, en la pista de música.",
+      "needs": "Aquí no puede ejecutarse ningún modelo de música. La banda sonora necesita {model}: consíguelo en Música > Modelos.",
+      "none": "Aquí no puede ejecutarse ningún modelo de música: instala uno en Música > Modelos.",
+      "making": "Creando la banda sonora…",
+      "batch": "Espera a que terminen los planos en curso."
     }
   },
   "exportCheck": {

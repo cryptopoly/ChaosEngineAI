@@ -105,3 +105,35 @@ describe("Storyboard run bar: draft and final passes", () => {
     expect(bar()).not.toContain("Make drafts");
   });
 });
+
+describe("Run bar: what each way to make makes (review 2026-12-15)", () => {
+  const quality = { target: { width: 1920, height: 1080, fps: 30 }, draftSize: { width: 960, height: 540 }, draftShots: [], staleShots: [], takes: {} };
+  const pass = (extra: Record<string, unknown>) => ({
+    shots: 8, stills: 8, clips: 8, seconds: 600, stillSeconds: 100, clipSeconds: 500, basis: "estimated" as const,
+    imageModel: "Img", videoModel: "Vid", width: 1920, height: 1080, ...extra,
+  });
+
+  it("states size, model and time on every button under More ways to make", () => {
+    const html = bar({
+      primary: "drafts", onMakeDrafts: noop, onFinalPass: noop, kept: 2, finalShots: 2, quality,
+      estimate: estimate({ passes: {
+        draft: pass({ imageModel: "Fast", width: 1344, height: 768, clipWidth: 960, clipHeight: 512, seconds: 120 }),
+        final: pass({ imageModel: "Best", stills: 2, clips: 2, seconds: 3600 }),
+        all: pass({ stills: 3, clips: 3, seconds: 900 }),
+      } }),
+    });
+    expect(html).toContain("2 stills with Img at 1920 x 1080; 3 clips with Vid at 1920 x 1080 · about 3 min 10 s");
+    expect(html).toContain("3 stills with Img at 1920 x 1080; 3 clips with Vid at 1920 x 1080 · about 15 min");
+    expect(html).toContain("2 stills with Best at 1920 x 1080; 2 clips with Vid at 1920 x 1080 · about 60 min");
+  });
+
+  it("names the shots too long for memory and offers the longest length that fits", () => {
+    const tooLong = { shots: [1, 2], shotIds: ["a", "b"], longest: 4, width: 1920, height: 1080 };
+    const html = bar({ estimate: estimate({ tooLong }), onShorten: noop });
+    expect(html).toContain("Shots 1, 2 are too long to make at 1920 x 1080 on this computer: the longest clip that fits is 4 s.");
+    expect(html).toContain("Shorten them to 4 s");
+    const none = bar({ estimate: estimate({ tooLong: { ...tooLong, shots: [3], shotIds: ["c"], longest: null } }), onShorten: noop });
+    expect(none).toContain("Shot 3 does not fit at 1920 x 1080 on this computer at any length");
+    expect(none).not.toContain("Shorten");
+  });
+});

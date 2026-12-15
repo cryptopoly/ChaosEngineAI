@@ -2162,9 +2162,9 @@
         "title": "構想"
       },
       "count": {
-        "auto": "4 至 8 個,由模型決定",
         "label": "鏡頭數",
-        "value": "{n} 個鏡頭"
+        "value": "{n} 個鏡頭",
+        "autoRange": "{low} 到 {high} 個，由模型決定"
       },
       "field": {
         "motion": "動態",
@@ -2223,7 +2223,11 @@
         "lockedNote": "{n, plural, one {# 個鏡頭已鎖定,因此「取代」已停用。} other {# 個鏡頭已鎖定,因此「取代」已停用。}}",
         "replace": "取代鏡頭",
         "title": "{n, plural, one {# 個鏡頭} other {# 個鏡頭}} · {total} 秒",
-        "use": "使用這 {n} 個鏡頭"
+        "use": "使用這 {n} 個鏡頭",
+        "capMemory": "鏡頭最長 {cap} 秒：更長的片段在影片尺寸下放不進這台電腦的記憶體。",
+        "cannotFill": "這裡一次提案最多 {max} 個、每個最長 {cap} 秒的鏡頭。請在「草稿」分頁中加入更多鏡頭。",
+        "fill": "補足到 {target} 秒",
+        "fillTitle": "先把鏡頭加長到該影片尺寸允許的上限，再請模型補充鏡頭。"
       },
       "propose": {
         "again": "提出新的鏡頭",
@@ -3305,7 +3309,19 @@
       "final": "直接最終輸出：{size}",
       "peak": "尖峰 {peak}，共 {total}"
     },
-    "more": "更多製作方式"
+    "more": "更多製作方式",
+    "what": {
+      "noModel": "未安裝模型",
+      "stills": "用 {model} 生成 {n} 張靜態畫面（{size}）",
+      "clips": "用 {model} 生成 {n} 個片段（{size}）",
+      "time": "約 {time}",
+      "noTime": "時間暫不可知"
+    },
+    "tooLong": {
+      "some": "鏡頭 {shots} 太長，無法在這台電腦上以 {size} 生成：能放下的最長片段是 {longest} 秒。",
+      "none": "鏡頭 {shots} 在這台電腦上以 {size} 任何長度都放不下：請在專案設定中選擇更小的尺寸。",
+      "shorten": "縮短到 {longest} 秒"
+    }
   },
   "slowRow": {
     "reason": {
@@ -3517,11 +3533,19 @@
       "openMixer": "開啟聲音",
       "openCheck": "匯出前檢查",
       "export": "開啟匯出",
-      "noShots": "暫時沒有要製作的鏡頭。"
+      "noShots": "暫時沒有要製作的鏡頭。",
+      "makeScore": "生成配樂"
     },
     "label": "影片的各個階段",
     "byHand": {
       "addShot": "加入您的第一個鏡頭。"
+    },
+    "score": {
+      "with": "用 {model} 根據簡介生成 {seconds} 秒音樂，放在音樂軌道上。",
+      "needs": "這裡沒有可執行的音樂模型。配樂需要 {model}：在 音樂 > 模型 中取得。",
+      "none": "這裡沒有可執行的音樂模型：請在 音樂 > 模型 中安裝一個。",
+      "making": "正在生成配樂…",
+      "batch": "請等待正在生成的鏡頭。"
     }
   },
   "exportCheck": {

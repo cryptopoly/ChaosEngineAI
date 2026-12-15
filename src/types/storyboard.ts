@@ -437,6 +437,7 @@ export type StoryboardGuideAction =
   | "make-lipsync"
   | "open-coverage"
   | "open-mixer"
+  | "make-score"
   | "open-check"
   | "export"
   | StoryboardLipSyncFix;
@@ -726,6 +727,9 @@ export interface StoryboardKeptProposal {
   model: string;
   seconds: number;
   sawPictures: boolean;
+  /** The longest shot it was written with, and why: memory at the film's size, or the clip model's limit. */
+  shotCap?: number | null;
+  capReason?: "memory" | "model" | null;
 }
 
 export interface StoryboardPlannedShot {

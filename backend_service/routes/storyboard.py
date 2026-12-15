@@ -441,6 +441,14 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
                        render_pass="draft" if draft else "final", sizes=sizes if draft else None)
     out["passes"] = passes(project, folder, shot_ids=body.shotIds if body.what in ("still", "clip", "both") else None,
                            draft_variant=draft_image, final_variant=final_image, video_variant=video, draft_sizes=sizes)
+    # "Make all unlocked" (a new take of every unlocked shot at the film's size), so its button can say its time.
+    unlocked = [shot.id for shot in project.shots if not shot.locked]
+    every = estimate(project, folder, what="both", shot_ids=unlocked, image_variant=image, video_variant=video,
+                     missing=[], hardware=None) if unlocked and not variation else None
+    if every is not None:
+        every.pop("missing", None)
+        every["width"], every["height"] = project.defaults.width, project.defaults.height
+        out["passes"]["all"] = every
     # B1462: "chat-unloads" when the batch fits only without the chat model, which then steps aside for it.
     from backend_service.helpers.chat_room import verdict
 

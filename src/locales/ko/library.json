@@ -872,5 +872,11 @@
       "nothing": "이 검색에 맞는 Hugging Face 언어 모델이 없습니다.",
       "more": "Hugging Face에서 더 보기"
     }
+  },
+  "hubStats": {
+    "created": "Hugging Face 게시일",
+    "likes": "좋아요",
+    "downloadsAllTime": "다운로드 수(전체)",
+    "downloads30": "다운로드 수(최근 30일)"
   }
 }

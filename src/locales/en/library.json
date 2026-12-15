@@ -872,5 +872,11 @@
       "nothing": "Hugging Face has no language model for this search.",
       "more": "Show more from Hugging Face"
     }
+  },
+  "hubStats": {
+    "created": "On Hugging Face since",
+    "likes": "Likes",
+    "downloadsAllTime": "Downloads, all time",
+    "downloads30": "Downloads, last 30 days"
   }
 }

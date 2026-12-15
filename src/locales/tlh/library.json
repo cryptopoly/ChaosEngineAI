@@ -872,5 +872,11 @@
       "nothing": null,
       "more": null
     }
+  },
+  "hubStats": {
+    "created": null,
+    "likes": null,
+    "downloadsAllTime": null,
+    "downloads30": null
   }
 }

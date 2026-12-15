@@ -6,6 +6,7 @@
  */
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHubStatsItems } from "../../hooks/useHubStatsItems";
 import { LicenceChip, type ModelLicence } from "../../components/LicenceChip";
 import { LicenceScreen } from "../../components/LicenceScreen";
 import { MakesChips } from "../../components/MakesChips";
@@ -93,6 +94,7 @@ export function musicSortOptions(t: (key: string, options?: Record<string, unkno
 
 export function MusicModelsPage({ music, backendOnline, availability, onAvailabilityChange, onOpenExternalUrl }: MusicModelsPageProps) {
   const { t } = useTranslation("studio");
+  const hubStatsItems = useHubStatsItems();
   const [search, setSearch] = useState("");
   const [makesFilter, setMakesFilter] = useState("all");
   const [licenceFilter, setLicenceFilter] = useState("all");
@@ -272,6 +274,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
         {entry.note ? <p className="models-card__note">{entry.note}</p> : null}
         <ModelDetailList
           items={[
+            ...hubStatsItems(entry.repo),
             {
               label: t("musicModels.detail.speed", { defaultValue: "Speed" }),
               value: speed.measured

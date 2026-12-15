@@ -713,6 +713,8 @@ def phase_0(cap: Capability) -> PhaseResult:
          lambda: _hub_search.search_and_sizes(sys.modules[__name__])),
         ("Hugging Face search: sizes that share one n-gram table download it too",
          lambda: _hub_search.shared_table(sys.modules[__name__])),
+        ("model rows: Hugging Face release date, likes and downloads come from the daily cache",
+         lambda: _hub_search.row_stats(sys.modules[__name__])),
         ("stopping a model load answers when nothing is loading (B1461)", _cancel_idle_load),
         ("installed image and video models name the folder they open from",
          lambda: _model_folders.installed_models_have_a_folder(sys.modules[__name__])),

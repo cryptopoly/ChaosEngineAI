@@ -872,5 +872,11 @@
       "nothing": "Hugging Face n’a aucun modèle de langage pour cette recherche.",
       "more": "Afficher plus de Hugging Face"
     }
+  },
+  "hubStats": {
+    "created": "Sur Hugging Face depuis",
+    "likes": "J'aime",
+    "downloadsAllTime": "Téléchargements, total",
+    "downloads30": "Téléchargements, 30 derniers jours"
   }
 }

@@ -7,6 +7,7 @@
  */
 import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHubStatsItems } from "../../../hooks/useHubStatsItems";
 import {
   MODELS_ROW_GRID,
   ModelCard,
@@ -155,6 +156,7 @@ const KOKORO_DOWNLOAD_GB = 0.33;
 
 export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabilityChange, onOpenStudio, onOpenExternalUrl }: SpeechModelsPanelProps) {
   const { t, i18n } = useTranslation("studio");
+  const hubStatsItems = useHubStatsItems();
   const costs = useCostText();
   const [search, setSearch] = useState("");
   const [makesFilter, setMakesFilter] = useState("all");
@@ -407,6 +409,7 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
               : null,
             row.licence ? { label: t("voice.models.detail.licence", { defaultValue: "Licence" }), value: row.licence.name } : null,
             { label: t("voice.models.detail.repo", { defaultValue: "Repository" }), value: <code>{row.repo}</code> },
+            ...hubStatsItems(row.repo),
           ]}
         />
       </>

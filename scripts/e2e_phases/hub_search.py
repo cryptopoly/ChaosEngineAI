@@ -92,3 +92,19 @@ def shared_table_loads(h: Any, cap: Any) -> tuple[str, str, dict[str, Any]]:
                 ref, path=path, backend="llama.cpp", spec=False, context=8192, max_tokens=24, load_timeout=900.0,
             )
     return "skip", "no GGUF with a shared n-gram table on disk", {}
+
+
+def row_stats(h: Any) -> tuple[str, str, dict[str, Any]]:
+    """``GET /api/hf-stats`` answers from its cache without waiting on the Hub, with the fields the model rows show
+    (release date, likes, downloads). A fresh machine has no numbers yet: that is an empty answer, not a failure."""
+    code, body = _call(h, "GET", "/api/hf-stats", timeout=20.0)
+    if code != 200 or not isinstance(body, dict) or not isinstance(body.get("repos"), dict):
+        return "fail", f"/api/hf-stats HTTP {code}", {}
+    repos = body["repos"]
+    if not repos:
+        return "skip", "no cached Hugging Face numbers yet (the first call starts the daily refresh)", {}
+    bad = [repo for repo, row in repos.items() if not isinstance(row, dict) or not isinstance(row.get("likes"), int)]
+    if bad:
+        return "fail", f"rows without a likes count: {bad[:3]}", {}
+    dated = sum(1 for row in repos.values() if row.get("createdAt"))
+    return "pass", f"{len(repos)} repositories, {dated} with a release date", {}

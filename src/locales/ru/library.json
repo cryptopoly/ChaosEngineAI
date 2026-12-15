@@ -872,5 +872,11 @@
       "nothing": "На Hugging Face нет языковой модели для этого поиска.",
       "more": "Показать ещё с Hugging Face"
     }
+  },
+  "hubStats": {
+    "created": "На Hugging Face с",
+    "likes": "Лайки",
+    "downloadsAllTime": "Загрузки за всё время",
+    "downloads30": "Загрузки за последние 30 дней"
   }
 }

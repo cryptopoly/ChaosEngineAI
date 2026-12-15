@@ -19,6 +19,7 @@ import { sttLanguageMode, sttLanguageModeText } from "../voiceLanguages";
 import { VoiceErrorLine } from "./VoiceErrorLine";
 import { gpuDefaultPending, licenceLabel, licenceUrl, recommendedSttModel, sttDeleteConfirmText, sttFitText, sttGuideText } from "./voiceModelsLogic";
 import { appConfirmAction } from "../../../utils/appConfirm";
+import { knownDownloadTotalGb } from "../../../utils/downloads";
 
 type TF = (key: string, options?: Record<string, unknown>) => string;
 

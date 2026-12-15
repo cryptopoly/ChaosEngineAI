@@ -226,6 +226,19 @@ class OutputTests(VariationCase):
         self.assertEqual(shot.activeTake, shot.takes[0].id)
         self.assertEqual(shot.status, "done")
 
+    def test_a_shot_whose_make_failed_is_done_once_its_first_variation_is_the_take_in_use(self):
+        p = self.new(shots=1)
+
+        class Failing(Makers):
+            def make_still(self, shot, project):
+                raise RuntimeError("out of memory")
+
+        _, p = self.run_batch(p, Failing(self.src), "still")
+        self.assertEqual((p.shots[0].status, p.shots[0].activeTake), ("failed", None))
+        _, p = self.run_batch(p, Makers(self.src), "more-stills", count=2)
+        shot = p.shots[0]
+        self.assertEqual((shot.activeTake, shot.status), (shot.takes[0].id, "done"))  # not a failed shot with a picture
+
     def test_more_clips_start_from_the_named_take_even_when_it_is_not_in_use(self):
         p = self.made()
         sid = p.shots[0].id

@@ -269,7 +269,7 @@ def store_output(batch: "Batch", p: Project, folder: Path, shot_id: str, kind: s
         result.state, result.takeId = "done", take.id
     if shot.activeTake is None:  # the one exception: a shot with no take in use is not left empty
         shot.activeTake = take.id
-        if shot.status == "idle":
+        if shot.status in ("idle", "failed"):  # a make that failed left no take; this one is now the shot's
             shot.status = "done"
 
 

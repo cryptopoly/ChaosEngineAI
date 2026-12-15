@@ -229,7 +229,7 @@ class QualityTests(StoreCase):
         project = self.store.load(project.id)
         q = quality.quality(project)
         self.assertEqual(q["target"], {"width": 1280, "height": 720, "fps": 24})
-        self.assertEqual(q["draftSize"], {"width": 640, "height": 384})
+        self.assertEqual(q["draftSize"], {"width": 640, "height": 368})
         self.assertEqual(q["draftShots"], [a])
         label = q["takes"][a][project.shot(a).activeTake]
         self.assertEqual((label["pass"], label["draft"], label["still"], label["clip"]),

@@ -16,6 +16,7 @@ import { makeScoreTakes, pickScoreTake, TAKE_COUNTS, writeScoreWords, type Score
 import { AUTOMATIC, NO_MODEL, choiceOf, pickerValue, rowOf, runSeconds, startingWords } from "./timelineLogic";
 import { RunTime } from "./RunTime";
 import { useTakePlayer } from "./useTakePlayer";
+import { WriterPick } from "../rest/DoTheRest";
 
 export interface MusicCardProps {
   projectId: string;
@@ -30,11 +31,13 @@ export interface MusicCardProps {
   /** The project and the music were changed by the backend: read both again. */
   onChanged: () => Promise<void> | void;
   onOpenUrl: (url: string) => void;
+  /** The music in the film was placed by "Do the rest for me": its take is marked "Writer's pick". */
+  writerPick?: boolean;
 }
 
 const PROGRESS_POLL_MS = 1500;
 
-export function MusicCard({ projectId, revision, info, infoError, heldBy, disabled, onChooseModel, onChanged, onOpenUrl }: MusicCardProps) {
+export function MusicCard({ projectId, revision, info, infoError, heldBy, disabled, onChooseModel, onChanged, onOpenUrl, writerPick = false }: MusicCardProps) {
   const { t } = useTranslation("studio");
   const [words, setWords] = useState("");
   const edited = useRef(false);
@@ -249,6 +252,7 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
                       <span className="muted-text">
                         {[take.seconds ? `${Math.round(take.seconds)} s` : null, take.modelName].filter(Boolean).join(" · ")}
                       </span>
+                      {take.onLane && writerPick ? <WriterPick /> : null}
                     </span>
                     <button
                       type="button"

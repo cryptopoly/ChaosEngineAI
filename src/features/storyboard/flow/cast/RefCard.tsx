@@ -213,6 +213,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
               portrait={character}
               aspect={`${project.defaults.width} / ${project.defaults.height}`}
               label={(i) => `${shownName} ${i + 1}`}
+              writerPicks={project.flow?.writerPicks}
               onPick={(candidateId) => void story.op("pick_candidate", { refId: reference.id, candidateId })}
             />
           ) : (

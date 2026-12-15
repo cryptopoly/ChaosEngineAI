@@ -35,6 +35,15 @@ export interface LeadSnapshot {
   resting: boolean;
   job: StudioJob | null;
   notes: LeadNote[];
+  /** "Do the rest for me": the steps it goes through, and the first one not done (null: all done or skipped). */
+  rest?: RestPlan | null;
+}
+
+export type RestStepId = "style" | "cast" | "shots" | "pictures" | "clips" | "timeline";
+
+export interface RestPlan {
+  steps: Array<{ id: RestStepId; state: "done" | "skipped" | "todo" }>;
+  current: RestStepId | null;
 }
 
 export interface LeadReadyLine {
@@ -77,8 +86,9 @@ export async function fetchLeadReady(projectId: string): Promise<LeadReady> {
   return await request("GET", `${base(projectId)}/ready`);
 }
 
-export async function startLead(projectId: string, grant: LeadGrant, hours: number): Promise<LeadSnapshot> {
-  return await request("POST", `${base(projectId)}/start`, { grant, hours });
+/** Start the lead or carry it on; `job` "rest" is "Do the rest for me" in the project header. */
+export async function startLead(projectId: string, grant: LeadGrant, hours: number, job: "lead" | "rest" = "lead"): Promise<LeadSnapshot> {
+  return await request("POST", `${base(projectId)}/start`, job === "rest" ? { grant, hours, job } : { grant, hours });
 }
 
 export async function grantLead(projectId: string, grant: LeadGrant, hours: number): Promise<LeadSnapshot> {

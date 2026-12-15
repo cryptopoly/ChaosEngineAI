@@ -23,6 +23,8 @@ import {
 } from "../pictures/makingLogic";
 import { FlowTile, MakingTile, MoreTile, timeText } from "../pictures/parts";
 import { SizeSwitch } from "./SizeSwitch";
+import { WriterPick } from "../rest/DoTheRest";
+import { isWriterPick } from "../rest/restLogic";
 
 export interface ClipRowProps {
   project: StoryboardProject;
@@ -103,9 +105,12 @@ export function ClipRow(props: ClipRowProps) {
         {clips.map((clip) => (
           <FlowTile key={clip.take.id} projectId={project.id} take={clip.take} kind="clip" name={clipName(clip)} picked={clip.picked}
             disabled={busy || hold !== null} disabledTitle={hold ?? undefined}
-            badges={clip.size === "draft"
-              ? <span className="badge warning">{t("flow.clips.size.draft", { defaultValue: "Draft" })}</span>
-              : <span className="badge success">{t("flow.clips.size.full", { defaultValue: "Full size" })}</span>}
+            badges={<>
+              {clip.size === "draft"
+                ? <span className="badge warning">{t("flow.clips.size.draft", { defaultValue: "Draft" })}</span>
+                : <span className="badge success">{t("flow.clips.size.full", { defaultValue: "Full size" })}</span>}
+              {clip.picked && isWriterPick(project, clip.take.id) ? <WriterPick /> : null}
+            </>}
             tools={clip.size === "draft" && shot.startFrom !== "upload" ? (
               <button type="button" className="secondary-button" disabled={off !== null} title={off ?? timeText(tf, perFullClip)} onClick={() => props.onFull(clip)}>
                 {t("flow.clips.tile.makeFull", { defaultValue: "Make at full size" })}

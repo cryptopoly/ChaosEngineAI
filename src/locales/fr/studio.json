@@ -4400,6 +4400,19 @@
       "small": "{n, plural, one {# plan est réglé en taille réelle et a un brouillon dans le film.} other {# plans sont réglés en taille réelle et ont un brouillon dans le film.}}",
       "makeSmallFull": "{n, plural, one {Le créer en taille réelle} other {Les créer en taille réelle}}",
       "lockedOut": "{n, plural, one {# plan sans clip est verrouillé.} other {# plans sans clip sont verrouillés.}}"
+    },
+    "rest": {
+      "finished": "Tout ce qui précède l’export est fait. Vérifiez le film puis exportez-le.",
+      "pauseShort": "En pause : une étape n’a pas pu être faite.",
+      "pauseFull": "Une étape n’a pas pu être faite, donc « Fais le reste pour moi » s’est arrêté. Tout ce qui a été fait est enregistré.",
+      "doing": "Fait le reste · {step}",
+      "doingPlain": "Fait le reste",
+      "stop": "Arrêter",
+      "nothingLeft": "Toutes les étapes avant l’export sont faites.",
+      "leadAtWork": "Le chef travaille sur ce film.",
+      "title": "Fait les étapes pas encore faites, dans l’ordre, et prend la première image de chacune. S’arrête avant l’export.",
+      "writerPick": "Choix de l’auteur",
+      "writerPickTitle": "Choisi par « Fais le reste pour moi ». Choisissez-en un autre pour le changer."
     }
   }
 }

@@ -1,7 +1,7 @@
 /**
  * The project shell's header (D-65, D0178; the step flow, schema 4): one row with the back link to the list, the
- * step bar (the steps, then the Board and the Editor; `guide/StageRail.tsx`), "Do the rest for me" (the project lead,
- * for now), Project settings (name and format, in a popover), Undo and Redo and the "Changed elsewhere" chip; under
+ * step bar (the steps, then the Board and the Editor; `guide/StageRail.tsx`), "Do the rest for me" (`flow/rest/`: the
+ * project lead's run for the steps not done, with its progress and Stop), Project settings (name and format, in a popover), Undo and Redo and the "Changed elsewhere" chip; under
  * it the step line. The workspace header above names the project, so this one does not repeat it.
  */
 import "./guide/guide.css";
@@ -34,8 +34,8 @@ export interface ProjectShellHeaderProps {
   settings?: ReactNode;
   /** The stage's sentence and button, shown under the navigation row. */
   stagePanel?: ReactNode;
-  /** "Do the rest for me": hands the film to the project lead (absent: no button, e.g. an Editor project). */
-  onDoTheRest?: () => void;
+  /** "Do the rest for me" (`flow/rest/DoTheRest.tsx`; absent: none, e.g. an Editor project). */
+  doTheRest?: ReactNode;
 }
 
 function ChevronLeft() {
@@ -47,7 +47,7 @@ function ChevronLeft() {
 }
 
 export function ProjectShellHeader({
-  project, busy, conflict, onDismissConflict, onBack, onUndo, onRedo, nav, settings, stagePanel, onDoTheRest,
+  project, busy, conflict, onDismissConflict, onBack, onUndo, onRedo, nav, settings, stagePanel, doTheRest,
 }: ProjectShellHeaderProps) {
   const { t } = useTranslation("studio");
   const castCount = project ? project.references.characters.length + project.references.places.length : 0;
@@ -75,11 +75,7 @@ export function ProjectShellHeader({
               </button>
             </span>
           ) : null}
-          {onDoTheRest && project ? (
-            <button type="button" className="secondary-button project-shell__do-rest" onClick={onDoTheRest}>
-              {t("flow.doTheRest", { defaultValue: "Do the rest for me" })}
-            </button>
-          ) : null}
+          {project ? doTheRest : null}
           {settings}
           <button type="button" className="secondary-button" disabled={busy || !project || project.undoStack.length === 0} onClick={onUndo}>
             <UndoIcon /> {t("board.undo", { defaultValue: "Undo" })}

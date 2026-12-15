@@ -9,6 +9,8 @@ import { failureSentence } from "../../failureText";
 import type { TFn } from "../../qualityText";
 import { hasWords, makesPicture, pictureChoices, shotReferences, timesN, type MakingSlot, type PictureChoice, type TimeFigure } from "./makingLogic";
 import { FlowTile, MakingTile, MoreTile, RefStrip, timeText } from "./parts";
+import { WriterPick } from "../rest/DoTheRest";
+import { isWriterPick } from "../rest/restLogic";
 
 export interface PictureRowProps {
   project: StoryboardProject;
@@ -76,7 +78,10 @@ export function PictureRow(props: PictureRowProps) {
           return (
             <FlowTile key={choice.key} projectId={project.id} take={choice.take} kind="picture" name={name} picked={choice.picked}
               disabled={busy || hold !== null} disabledTitle={hold ?? undefined}
-              badges={choice.draft ? <span className="badge warning">{t("flow.pictures.tile.draft", { defaultValue: "Small draft" })}</span> : null}
+              badges={<>
+                {choice.draft ? <span className="badge warning">{t("flow.pictures.tile.draft", { defaultValue: "Small draft" })}</span> : null}
+                {choice.picked && isWriterPick(project, shot.activeTake) ? <WriterPick /> : null}
+              </>}
               onPick={() => props.onPick(choice)} onOpen={() => props.onOpen(choice.take.id)} />
           );
         })}

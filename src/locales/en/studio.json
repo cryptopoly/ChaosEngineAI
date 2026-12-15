@@ -4400,6 +4400,19 @@
       "small": "{n, plural, one {# shot is set to full size and has a draft in the film.} other {# shots are set to full size and have a draft in the film.}}",
       "makeSmallFull": "{n, plural, one {Make it at full size} other {Make them at full size}}",
       "lockedOut": "{n, plural, one {# shot without a clip is locked.} other {# shots without a clip are locked.}}"
+    },
+    "rest": {
+      "finished": "Everything before Export is done. Check the film and export it.",
+      "pauseShort": "Paused: a step could not be done.",
+      "pauseFull": "A step could not be done, so Do the rest stopped. Everything made so far is saved.",
+      "doing": "Doing the rest · {step}",
+      "doingPlain": "Doing the rest",
+      "stop": "Stop",
+      "nothingLeft": "Every step before Export is done.",
+      "leadAtWork": "The lead is at work on this film.",
+      "title": "Runs the steps that are not done yet, in order, and takes the first picture of each. Stops before Export.",
+      "writerPick": "Writer's pick",
+      "writerPickTitle": "Picked by Do the rest for me. Pick another to change it."
     }
   }
 }

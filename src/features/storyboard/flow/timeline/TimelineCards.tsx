@@ -16,6 +16,7 @@ import { MusicCard } from "./MusicCard";
 import { PictureSoundCard } from "./PictureSoundCard";
 import { getScoreInfo, type ScoreInfo } from "./timelineApi";
 import { VoiceCard } from "./VoiceCard";
+import { isWriterPick } from "../rest/restLogic";
 import "./timeline.css";
 
 export interface TimelineCardsProps {
@@ -76,6 +77,7 @@ export function TimelineCards({ story, project, ctx }: TimelineCardsProps) {
         infoError={infoError}
         heldBy={heldBy}
         disabled={ctx.disabled}
+        writerPick={project.audio.some((clip) => clip.kind === "music" && isWriterPick(project, clip.id))}
         onChooseModel={(choice) => void story.op("edit_project", { defaults: { musicModel: choice } })}
         onChanged={changed}
         onOpenUrl={openUrl}

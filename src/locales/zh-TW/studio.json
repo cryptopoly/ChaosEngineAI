@@ -4400,6 +4400,19 @@
       "small": "{n, plural, other {# 個鏡頭設為完整尺寸，但影片中用的是草稿。}}",
       "makeSmallFull": "{n, plural, other {以完整尺寸製作}}",
       "lockedOut": "{n, plural, other {# 個沒有片段的鏡頭已鎖定。}}"
+    },
+    "rest": {
+      "finished": "匯出之前的步驟都已完成。請檢查影片並匯出。",
+      "pauseShort": "已暫停：有一個步驟無法完成。",
+      "pauseFull": "有一個步驟無法完成，所以「剩下的交給我」已停止。目前做好的內容都已儲存。",
+      "doing": "正在完成剩下的 · {step}",
+      "doingPlain": "正在完成剩下的",
+      "stop": "停止",
+      "nothingLeft": "匯出之前的每個步驟都已完成。",
+      "leadAtWork": "負責人正在製作這部影片。",
+      "title": "依序完成尚未完成的步驟，每一步選第一張圖。在匯出前停下。",
+      "writerPick": "寫作助手的選擇",
+      "writerPickTitle": "由「剩下的交給我」選定。選擇另一個即可變更。"
     }
   }
 }

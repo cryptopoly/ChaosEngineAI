@@ -4400,6 +4400,19 @@
       "small": "{n, plural, one {# Shot steht auf voller Größe und hat einen Entwurf im Film.} other {# Shots stehen auf voller Größe und haben einen Entwurf im Film.}}",
       "makeSmallFull": "{n, plural, one {In voller Größe erzeugen} other {Alle in voller Größe erzeugen}}",
       "lockedOut": "{n, plural, one {# Shot ohne Clip ist gesperrt.} other {# Shots ohne Clip sind gesperrt.}}"
+    },
+    "rest": {
+      "finished": "Alles vor dem Export ist erledigt. Sieh dir den Film an und exportiere ihn.",
+      "pauseShort": "Pausiert: ein Schritt ließ sich nicht erledigen.",
+      "pauseFull": "Ein Schritt ließ sich nicht erledigen, daher hat „Mach den Rest für mich“ angehalten. Alles bisher Gemachte ist gespeichert.",
+      "doing": "Erledige den Rest · {step}",
+      "doingPlain": "Erledige den Rest",
+      "stop": "Stoppen",
+      "nothingLeft": "Jeder Schritt vor dem Export ist erledigt.",
+      "leadAtWork": "Die Leitung arbeitet gerade an diesem Film.",
+      "title": "Erledigt die noch offenen Schritte der Reihe nach und nimmt jeweils das erste Bild. Hält vor dem Export an.",
+      "writerPick": "Wahl des Autors",
+      "writerPickTitle": "Gewählt von „Mach den Rest für mich“. Wähle ein anderes, um es zu ändern."
     }
   }
 }

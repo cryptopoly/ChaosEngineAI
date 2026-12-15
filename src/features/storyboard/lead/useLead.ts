@@ -31,6 +31,8 @@ export interface UseLeadResult {
   busy: boolean;
   error: string | null;
   start: (grant: LeadGrant, hours: number) => Promise<boolean>;
+  /** "Do the rest for me": the rest's run, renders approved for `hours` (a stopped one carries on). */
+  doTheRest: (hours: number) => Promise<boolean>;
   stop: () => Promise<boolean>;
   send: (text: string) => Promise<boolean>;
   grant: (grant: LeadGrant, hours: number) => Promise<boolean>;
@@ -119,6 +121,7 @@ export function useLead(projectId: string, enabled: boolean, onProjectChanged?: 
     busy,
     error,
     start: (grant, hours) => act(() => api.startLead(projectId, grant, hours)),
+    doTheRest: (hours) => act(() => api.startLead(projectId, "auto", hours, "rest")),
     stop: () => act(() => api.stopLead(projectId)),
     send: (text) => act(() => api.messageLead(projectId, text)),
     grant: (grant, hours) => act(() => api.grantLead(projectId, grant, hours)),

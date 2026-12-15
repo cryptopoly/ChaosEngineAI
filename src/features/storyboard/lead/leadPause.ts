@@ -9,7 +9,7 @@ import type { KeepGoingRun } from "../../../types";
 
 export type PauseKind =
   | "size" | "reload" | "full" | "stopped" | "message" | "restart" | "time" | "declined" | "unanswered"
-  | "long" | "stuck" | "owner" | "stalled" | "failed" | "other";
+  | "long" | "stuck" | "owner" | "stalled" | "failed" | "step" | "other";
 export type PauseFix = "useSize" | "reload" | "fresh" | "carryOn";
 
 export interface LeadPause {
@@ -41,11 +41,12 @@ const KINDS: Record<string, PauseKind> = {
   needs_owner: "owner",
   job_stalled: "stalled",
   turn_failed: "failed",
+  step_failed: "step",  // "Do the rest for me": a step the app does itself (candidate pictures) could not be done
 };
 /** Stops that a size that does not fit can be behind: Carry on would only repeat them. */
 const SIZE_KINDS = new Set<PauseKind>(["owner", "stuck", "long"]);
 /** Stops whose detail is an error of the app or the model's runtime, not words for the model. */
-const RAW_DETAIL = new Set(["gpu_reload_failed", "model_unavailable", "turn_failed", "repeated_error", "calls_unreadable", "context_full", "job_stalled"]);
+const RAW_DETAIL = new Set(["gpu_reload_failed", "model_unavailable", "turn_failed", "repeated_error", "calls_unreadable", "context_full", "job_stalled", "step_failed"]);
 
 export function leadPause(run: KeepGoingRun | null, ready: LeadReady | null, modelLoaded: boolean): LeadPause | null {
   if (!run || run.state !== "stopped") return null;

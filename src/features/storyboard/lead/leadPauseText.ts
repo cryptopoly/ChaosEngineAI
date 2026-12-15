@@ -38,6 +38,7 @@ export function pauseShort(t: T, pause: LeadPause, facts: PauseFacts): string {
     case "owner": return t("lead.pause.short.owner", { defaultValue: "Paused: it needs your decision." });
     case "stalled": return t("lead.pause.short.stalled", { defaultValue: "Paused: a render stopped moving." });
     case "failed": return t("lead.pause.short.failed", { defaultValue: "Paused: the chat model failed." });
+    case "step": return t("flow.rest.pauseShort", { defaultValue: "Paused: a step could not be done." });
     default: return t("lead.pause.short.other", { defaultValue: "Paused." });
   }
 }
@@ -66,6 +67,7 @@ export function pauseFull(t: T, pause: LeadPause, facts: PauseFacts): string {
     case "owner": return t("lead.pause.full.owner", { defaultValue: "The lead wanted to change the film's size or models. Those are yours: change them in Film setup, or tell the lead to go on as it is." });
     case "stalled": return t("lead.pause.full.stalled", { defaultValue: "A render made no progress for {minutes} minutes, so the lead stopped.", minutes: facts.minutes ?? 20 });
     case "failed": return t("lead.pause.full.failed", { defaultValue: "The chat model failed to answer. Everything made so far is saved." });
+    case "step": return t("flow.rest.pauseFull", { defaultValue: "A step could not be done, so Do the rest stopped. Everything made so far is saved." });
     default: return t("lead.pause.full.other", { defaultValue: "The lead paused. Everything made so far is saved." });
   }
 }

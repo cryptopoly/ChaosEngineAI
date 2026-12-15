@@ -4400,6 +4400,19 @@
       "small": null,
       "makeSmallFull": null,
       "lockedOut": null
+    },
+    "rest": {
+      "finished": null,
+      "pauseShort": null,
+      "pauseFull": null,
+      "doing": null,
+      "doingPlain": null,
+      "stop": null,
+      "nothingLeft": null,
+      "leadAtWork": null,
+      "title": null,
+      "writerPick": null,
+      "writerPickTitle": null
     }
   }
 }

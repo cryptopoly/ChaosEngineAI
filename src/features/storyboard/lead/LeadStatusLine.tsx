@@ -36,7 +36,9 @@ export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, 
     case "question":
       return t("lead.status.question", { defaultValue: "Has a question for you." });
     case "finished":
-      return t("lead.status.finished", { defaultValue: "The film is finished." });
+      return status.stopCode === "complete_rest"
+        ? t("flow.rest.finished", { defaultValue: "Everything before Export is done. Check the film and export it." })
+        : t("lead.status.finished", { defaultValue: "The film is finished." });
     case "paused":
     case "blocked":
       return pause ? pauseShort(t, pause, facts) : t("lead.pause.short.other", { defaultValue: "Paused." });
@@ -65,13 +67,15 @@ export interface LeadStatusLineProps {
   onOverview: boolean;
   onStop: () => void;
   onOpenLead: () => void;
+  /** Carry on from the line itself ("Do the rest for me" carries on where it stopped); absent: it opens the lead. */
+  onCarryOn?: () => void;
   onExport: () => void;
   /** A pause's own fix, done from the line: the size that fits, the chat model loaded again. */
   onUseSize: (resolution: string) => void;
   onReload: () => void;
 }
 
-export function LeadStatusLine({ status, before = null, run, pause, facts, busy, onOverview, onStop, onOpenLead, onExport, onUseSize, onReload }: LeadStatusLineProps) {
+export function LeadStatusLine({ status, before = null, run, pause, facts, busy, onOverview, onStop, onOpenLead, onCarryOn, onExport, onUseSize, onReload }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
   const stoppable = status.active || status.state === "thinking" || status.state === "rendering";
@@ -95,7 +99,7 @@ export function LeadStatusLine({ status, before = null, run, pause, facts, busy,
         ? { label: t("lead.pause.fix.reload", { defaultValue: "Load the model again" }), onClick: onReload, primary: true }
         : pause?.fix === "fresh"
           ? { label: t("lead.paused.fresh", { defaultValue: "Start a fresh lead thread" }), onClick: onOpenLead, primary: true }
-          : { label: t("lead.status.carryOn", { defaultValue: "Carry on" }), onClick: onOpenLead, primary: true };
+          : { label: t("lead.status.carryOn", { defaultValue: "Carry on" }), onClick: onCarryOn ?? onOpenLead, primary: true };
   } else if (status.state === "finished") {
     button = { label: t("lead.status.export", { defaultValue: "Export" }), onClick: onExport, primary: true };
   }

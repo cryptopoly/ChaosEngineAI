@@ -11,6 +11,7 @@ import { ProjectImage } from "../../ProjectMedia";
 import { ClockIcon, ExpandIcon, InfoIcon, PenIcon, WarnIcon } from "./FlowIcons";
 import { COUNTS, isOwn, timeFacts } from "./flowRefsLogic";
 import "./flowRefs.css";
+import { WriterPick } from "../rest/DoTheRest";
 
 export function WriterButton({ label, busy, disabled, onClick }: { label: string; busy: boolean; disabled?: boolean; onClick: () => void }) {
   const { t } = useTranslation("studio");
@@ -83,10 +84,12 @@ export interface CandidateTilesProps {
   /** The film's shape for landscape tiles, "16 / 9". */
   aspect?: string;
   disabled?: boolean;
+  /** The candidates "Do the rest for me" picked (`flow.writerPicks`): the picked one is marked "Writer's pick". */
+  writerPicks?: string[];
   onPick: (candidateId: string | null) => void;
 }
 
-export function CandidateTiles({ projectId, candidates, picked, pending, label, inUse, portrait, aspect, disabled, onPick }: CandidateTilesProps) {
+export function CandidateTiles({ projectId, candidates, picked, pending, label, inUse, portrait, aspect, disabled, writerPicks, onPick }: CandidateTilesProps) {
   const { t } = useTranslation("studio");
   const [viewing, setViewing] = useState<number | null>(null);
   const shape = aspect && !portrait ? ({ "--flow-ar": aspect } as CSSProperties) : undefined;
@@ -135,6 +138,7 @@ export function CandidateTiles({ projectId, candidates, picked, pending, label, 
             />
             <span className="flow-tile__badges">
               {isPicked ? <span className="flow-badge flow-badge--accent">{t("flow.style.picked", { defaultValue: "Picked" })}</span> : null}
+              {isPicked && writerPicks?.includes(candidate.id) ? <WriterPick /> : null}
               {isOwn(candidate) ? <span className="flow-badge">{t("flow.style.yours", { defaultValue: "Yours" })}</span> : null}
             </span>
             {open(index + offset, name)}

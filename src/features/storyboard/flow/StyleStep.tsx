@@ -183,6 +183,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
             inUse={inUse}
             aspect={aspect}
             label={(i) => t("flow.style.pictureN", { defaultValue: "Picture {n}", n: i + 1 })}
+            writerPicks={project.flow?.writerPicks}
             onPick={(candidateId) => void story.op("pick_candidate", { refId: style!.id, candidateId })}
           />
         ) : (

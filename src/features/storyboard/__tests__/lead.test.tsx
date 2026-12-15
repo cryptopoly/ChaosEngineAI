@@ -88,7 +88,7 @@ const answer = { role: "user", text: "At dawn, please." } as ChatMessage;
 
 function lead(snap: LeadSnapshot | null, messages: ChatMessage[] = [], over: Partial<UseLeadResult> = {}): UseLeadResult {
   const ok = async () => true;
-  return { lead: snap, messages, busy: false, error: null, start: ok, stop: ok, send: ok, grant: ok, fresh: ok, clearError: () => undefined, ...over };
+  return { lead: snap, messages, busy: false, error: null, start: ok, doTheRest: ok, stop: ok, send: ok, grant: ok, fresh: ok, clearError: () => undefined, ...over };
 }
 
 const story = { busy: false, op: vi.fn(async () => true), reload: vi.fn() } as unknown as UseStoryboardResult;

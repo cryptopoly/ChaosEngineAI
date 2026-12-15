@@ -52,7 +52,7 @@ export function leadStatus(lead: LeadSnapshot | null, hasShots: boolean): LeadSt
   if (working) return { state: "thinking", resting, active };
   if (run?.state === "stopped") {
     const code = run.stopCode;
-    if (code === "complete" || code === "complete_no_project") return { state: "finished", resting: false, active: false, stopCode: code };
+    if (code === "complete" || code === "complete_no_project" || code === "complete_rest") return { state: "finished", resting: false, active: false, stopCode: code };
     if (code === "asked_owner") return { state: "question", resting: false, active: false, stopCode: code };
     return { state: NOT_RESUMABLE.has(code ?? "") ? "blocked" : "paused", resting: false, active: false, stopCode: code };
   }

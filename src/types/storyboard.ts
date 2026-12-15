@@ -589,6 +589,8 @@ export interface StoryboardFlow {
   step: StoryboardFlowStep | null;
   styleSkipped: boolean;
   castSkipped: boolean;
+  /** "Do the rest for me": the candidate, take and music clip ids the run picked by itself ("Writer's pick"). */
+  writerPicks?: string[];
 }
 
 export interface StoryboardProject {

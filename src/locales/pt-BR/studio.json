@@ -4400,6 +4400,19 @@
       "small": "{n, plural, one {# plano está em tamanho completo e tem um rascunho no filme.} other {# planos estão em tamanho completo e têm um rascunho no filme.}}",
       "makeSmallFull": "{n, plural, one {Criá-lo em tamanho completo} other {Criá-los em tamanho completo}}",
       "lockedOut": "{n, plural, one {# plano sem clipe está bloqueado.} other {# planos sem clipe estão bloqueados.}}"
+    },
+    "rest": {
+      "finished": "Tudo antes de Exportar está feito. Confira o filme e exporte-o.",
+      "pauseShort": "Em pausa: uma etapa não pôde ser feita.",
+      "pauseFull": "Uma etapa não pôde ser feita, então “Faça o resto por mim” parou. Tudo o que foi feito até agora está salvo.",
+      "doing": "Fazendo o resto · {step}",
+      "doingPlain": "Fazendo o resto",
+      "stop": "Parar",
+      "nothingLeft": "Todas as etapas antes de Exportar estão feitas.",
+      "leadAtWork": "O líder está trabalhando neste filme.",
+      "title": "Faz as etapas que faltam, em ordem, e usa a primeira imagem de cada uma. Para antes de Exportar.",
+      "writerPick": "Escolha do roteirista",
+      "writerPickTitle": "Escolhido por “Faça o resto por mim”. Escolha outro para mudar."
     }
   }
 }

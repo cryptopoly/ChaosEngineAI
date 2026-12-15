@@ -15,6 +15,9 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { formatPatch, type VideoFitSource } from "./formatLogic";
 import { shotsFormatOutdates } from "./storyboardLogic";
 import { FLOW_STEP_SCREENS } from "./flow";
+import { DoTheRest } from "./flow/rest/DoTheRest";
+import { restHours } from "./flow/rest/restLogic";
+import { pickFor } from "./lead/LeadWork";
 import { navItemId, navItems, neighbours, selectedNavItem, type NavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
 import { useStageNames } from "./guide/StageRail";
@@ -252,7 +255,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
               selected,
               onSelect: goTo,
             }}
-            onDoTheRest={editorProject ? undefined : () => onTab("overview")}
+            doTheRest={editorProject ? undefined : <DoTheRest projectId={projectId} lead={lead} stepNames={stageNames} busy={story.busy} />}
             settings={
               project ? (
                 <ProjectSettingsPopover
@@ -274,6 +277,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
               project && !editorProject && (before || (leadState.state !== "idle" && leadState.state !== "setup")) ? (
                 <LeadStatusLine status={leadState} before={before} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
                   onOverview={tab === "overview"} onStop={() => void lead.stop()} onOpenLead={() => onTab("overview")}
+                  onCarryOn={lead.lead?.run?.job === "rest" ? () => void lead.doTheRest(restHours(lead.lead, pickFor(projectId).hours)) : undefined}
                   onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} />
               ) : shown && project && guide ? (
                 <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab}

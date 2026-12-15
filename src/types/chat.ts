@@ -507,6 +507,8 @@ export interface KeepGoingRun {
   /** How a stopped run worked (its grant ends when it stops); null once the app was closed since. */
   lastGrant?: { mode: "auto" | "manual"; hours: number | null } | null;
   gpuMode: KeepGoingGpuMode;
+  /** The run's job: the lead's whole film, or "Do the rest for me" (the steps not done, a stop before Export). */
+  job?: "lead" | "rest";
   /** Phase 2: the chat model is unloaded around a render (unloading, rendering, reloading). */
   swapPhase?: "unloading" | "rendering" | "reloading" | null;
   /** FU-207: a waited job with no progress for this many minutes stops the run (job_stalled). */

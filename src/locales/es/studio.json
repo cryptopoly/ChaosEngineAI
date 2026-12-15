@@ -4011,7 +4011,8 @@
       "inUse": "En la película",
       "openLarge": "Abrir {name} en grande",
       "dropHint": "Suelta o pega una imagen aquí para añadirla como tuya.",
-      "inUseNote": "En la película: cada imagen de personaje y cada imagen de plano la usa como referencia. Elige una imagen creada para usar esa en su lugar."
+      "inUseNote": "En la película: cada imagen de personaje y cada imagen de plano la usa como referencia. Elige una imagen creada para usar esa en su lugar.",
+      "noWriterLoaded": "No hay ningún modelo de chat cargado. Carga uno en Redactor, en Resumen, o en Chat, y el redactor podrá escribir."
     },
     "shots": {
       "shotN": "Plano {n}",

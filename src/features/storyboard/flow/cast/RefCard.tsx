@@ -26,9 +26,11 @@ export interface RefCardProps {
   reference: StoryboardReference;
   kind: "character" | "place";
   onOwnPicture: (reference: StoryboardReference) => void;
+  /** Why the writer cannot describe it (no chat model), from the Cast step. */
+  noWriter?: string | null;
 }
 
-export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCardProps) {
+export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null }: RefCardProps) {
   const { t } = useTranslation("studio");
   const [count, setCount] = useState<number>(DEFAULT_COUNT);
   const name = useRefWords(reference.name, reference.id);
@@ -114,6 +116,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
             <WriterButton
               label={character ? t("flow.cast.describe", { defaultValue: "Describe this character" }) : t("flow.cast.describePlace", { defaultValue: "Describe this place" })}
               busy={writer.busy}
+              off={noWriter}
               onClick={() => void describe()}
             />
           </div>

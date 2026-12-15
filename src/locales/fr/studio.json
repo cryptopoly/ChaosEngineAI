@@ -4011,7 +4011,8 @@
       "inUse": "Dans le film",
       "openLarge": "Ouvrir {name} en grand",
       "dropHint": "Déposez ou collez une image ici pour l'ajouter comme la vôtre.",
-      "inUseNote": "Dans le film : chaque image de personnage et chaque image de plan l'utilise comme référence. Choisissez une image créée pour utiliser celle-ci à la place."
+      "inUseNote": "Dans le film : chaque image de personnage et chaque image de plan l'utilise comme référence. Choisissez une image créée pour utiliser celle-ci à la place.",
+      "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un sous Rédacteur dans Vue d'ensemble, ou dans Chat, et le rédacteur pourra écrire."
     },
     "shots": {
       "shotN": "Plan {n}",

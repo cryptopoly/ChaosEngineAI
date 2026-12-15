@@ -4011,7 +4011,8 @@
       "inUse": "In the film",
       "openLarge": "Open {name} large",
       "dropHint": "Drop or paste a picture here to add it as your own.",
-      "inUseNote": "In the film: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead."
+      "inUseNote": "In the film: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead.",
+      "noWriterLoaded": "No chat model is loaded. Load one under Writer on Overview, or in Chat, and the writer can write."
     },
     "shots": {
       "shotN": "Shot {n}",

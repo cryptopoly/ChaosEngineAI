@@ -4011,7 +4011,8 @@
       "inUse": null,
       "openLarge": null,
       "dropHint": null,
-      "inUseNote": null
+      "inUseNote": null,
+      "noWriterLoaded": null
     },
     "shots": {
       "shotN": null,

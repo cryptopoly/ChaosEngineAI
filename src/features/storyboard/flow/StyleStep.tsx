@@ -13,7 +13,7 @@ import { ReferenceImagePicker } from "../ReferenceImagePicker";
 import { StyleUseField } from "../StyleUseField";
 import { useRefWords } from "./cast/useRefWords";
 import type { FlowStepProps } from "./stepProps";
-import { describeError, useWriter } from "./style/useWriter";
+import { describeError, useWriter, useWriterOff } from "./style/useWriter";
 import { writeStyleWords } from "./style/candidatesApi";
 import { ImageIcon, UploadIcon } from "./style/FlowIcons";
 import { Callout, CandidateTiles, CountChips, TimeLine, WriterButton } from "./style/FlowParts";
@@ -30,6 +30,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const words = useRefWords(style?.description ?? "", style?.id ?? null);
   const job = useCandidateJob(story, project.id, style?.id ?? null, count);
   const writer = useWriter();
+  const noWriter = useWriterOff(project.id, deps.chat);
   const candidates = candidatesOf(style);
   const picked = pickedOf(style);
   const pending = pendingCount(job.job);
@@ -116,7 +117,8 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
           />
         </label>
         <div className="flow-refs__actions">
-          <WriterButton label={t("flow.style.write", { defaultValue: "Write it from the brief" })} busy={writer.busy} onClick={() => void write()} />
+          <WriterButton label={t("flow.style.write", { defaultValue: "Write it from the brief" })} busy={writer.busy} off={noWriter} onClick={() => void write()} />
+          {noWriter ? <span className="muted-text">{noWriter}</span> : null}
         </div>
         {writer.error ? <Callout tone="error">{writer.error}</Callout> : null}
         <div className="flow-refs__field">

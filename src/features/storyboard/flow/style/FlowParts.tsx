@@ -12,10 +12,18 @@ import { ClockIcon, ExpandIcon, InfoIcon, PenIcon, WarnIcon } from "./FlowIcons"
 import { COUNTS, isOwn, timeFacts } from "./flowRefsLogic";
 import "./flowRefs.css";
 
-export function WriterButton({ label, busy, disabled, onClick }: { label: string; busy: boolean; disabled?: boolean; onClick: () => void }) {
+export function WriterButton({ label, busy, disabled, off, onClick }: {
+  label: string;
+  busy: boolean;
+  disabled?: boolean;
+  /** Why the writer cannot write (no chat model): the button is off and says so on hover. */
+  off?: string | null;
+  onClick: () => void;
+}) {
   const { t } = useTranslation("studio");
   return (
-    <button type="button" className={`flow-writer-button${busy ? " is-writing" : ""}`} disabled={busy || disabled} onClick={onClick} aria-busy={busy}>
+    <button type="button" className={`flow-writer-button${busy ? " is-writing" : ""}`} disabled={busy || disabled || Boolean(off)}
+      title={off ?? undefined} onClick={onClick} aria-busy={busy}>
       <PenIcon />
       {busy ? t("flow.style.writing", { defaultValue: "Writing…" }) : label}
     </button>

@@ -72,7 +72,7 @@ test("375 px: the project list and every tab of a project", async ({ page, reque
   await look(page, "storyboard-projects");
   await page.getByRole("button", { name: `Open ${project.name}`, exact: true }).click();
   await expect(page.locator(".workspace-header").getByRole("heading", { name: project.name })).toBeVisible();
-  for (const [tab, shot] of [["Overview", "storyboard-overview"], ["Cast", "storyboard-cast"], ["Storyboard", "storyboard-shots"], ["Mixer", "storyboard-mixer"], ["Export", "storyboard-export"]] as const) {
+  for (const [tab, shot] of [["Overview", "storyboard-overview"], ["Style", "storyboard-style"], ["Cast", "storyboard-cast"], ["Shots", "storyboard-plan"], ["Pictures", "storyboard-shots"], ["Clips", "storyboard-clips"], ["Timeline", "storyboard-mixer"], ["Export", "storyboard-export"]] as const) {
     await openProjectTab(page, tab);
     // Moving along the navigation row with the keyboard must not pan the shell either.
     await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { selected: true }).focus();
@@ -80,8 +80,8 @@ test("375 px: the project list and every tab of a project", async ({ page, reque
   }
   // The picture picker opens as a sheet that fits the width.
   await openProjectTab(page, "Cast");
-  await page.getByRole("button", { name: "Add character" }).click();
-  await page.locator(".cast-card__add-picture").first().click();
+  await page.getByRole("button", { name: "Add a character" }).click();
+  await page.locator("[data-flow-step=cast] section[data-ref]").first().getByRole("button", { name: "Add a picture of your own" }).click();
   const picker = page.getByRole("dialog", { name: /^Add a picture of/ });
   await expect(picker).toBeVisible();
   const box = await picker.boundingBox();

@@ -28,10 +28,12 @@ const api = vi.hoisted(() => ({
   suggest: vi.fn(),
   describe: vi.fn(),
   addReference: vi.fn(),
+  upload: vi.fn(),
 }));
 vi.mock("../../../../api", async (original) => ({
   ...(await original<object>()),
   requestStoryboardCandidates: api.request,
+  uploadStoryboardPicture: api.upload,
   storyboardOps: { addReference: api.addReference },
 }));
 vi.mock("../style/candidatesApi", () => ({
@@ -50,8 +52,12 @@ import { CastStep } from "../CastStep";
 import { RefCard } from "../cast/RefCard";
 import type { FlowStepProps } from "../stepProps";
 import { StyleStep } from "../StyleStep";
+import { MediaViewer } from "../../MediaViewer";
+import { PaletteSwatches } from "../../PaletteSwatches";
+import { StyleUseField } from "../../StyleUseField";
 import { CandidateTiles, CountChips, TimeLine, WriterButton } from "../style/FlowParts";
-import { activeJobFor, formatSeconds, pendingCount, pickedOf, roomFor, stylePicture, timeFacts } from "../style/flowRefsLogic";
+import { activeJobFor, formatSeconds, inUseImage, pendingCount, pickedOf, roomFor, stylePicture, timeFacts } from "../style/flowRefsLogic";
+import { usePictureDrop } from "../style/usePictureDrop";
 
 type El = ReactElement<Record<string, unknown>>;
 
@@ -130,7 +136,7 @@ function mountStep(Step: (props: FlowStepProps) => ReactNode, p: StoryboardProje
 }
 
 beforeEach(() => {
-  for (const fn of [api.request, api.list, api.get, api.cancel, api.price, api.style, api.suggest, api.describe, api.addReference]) fn.mockReset();
+  for (const fn of [api.request, api.list, api.get, api.cancel, api.price, api.style, api.suggest, api.describe, api.addReference, api.upload]) fn.mockReset();
   api.list.mockResolvedValue([]);
   api.price.mockResolvedValue({ count: 4, model: "klein", modelName: "FLUX 3 Klein", width: 1024, height: 576, references: [], note: null,
     estimate: { seconds: 60, perPicture: 15, basis: "estimated" } });
@@ -277,6 +283,53 @@ describe("a character card", () => {
     tiles.onPick("c1");
     expect(card.story.op).toHaveBeenCalledWith("pick_candidate", { refId: "r_e", candidateId: "c1" });
     expect(card.text()).toContain("Pick one. If none is right, change the words and make more.");
+  });
+});
+
+describe("pictures large, in use, dropped and pasted; the palette", () => {
+  it("opens any tile large, with an in-use picture that is no candidate first", async () => {
+    const mounted = mountHook(() => CandidateTiles({
+      projectId: "0123456789abcdef", candidates: [candidate("c1"), candidate("c2")], picked: null, pending: 0,
+      inUse: { path: "media/shots/s1/still.png", hash: "h" }, label: (i) => `Elara ${i + 1}`, onPick: vi.fn(),
+    }) as El);
+    const opens = all(mounted.now, (el) => el.props.className === "flow-tile__open");
+    expect(opens.map((el) => el.props["aria-label"])).toEqual(["Open In use large", "Open Elara 1 large", "Open Elara 2 large"]);
+    (opens[2].props as { onClick: () => void }).onClick();
+    await flush();
+    const viewer = all(mounted.now, (el) => el.type === MediaViewer)[0].props as { start: number; items: { rel: string; label: string }[] };
+    expect(viewer.start).toBe(2);
+    expect(viewer.items.map((item) => item.label)).toEqual(["In use", "Elara 1", "Elara 2"]);
+    expect(inUseImage(ref("r", { images: [{ path: "media/refs/r/c1.png", hash: "h" }], candidates: [candidate("c1", { path: "media/refs/r/c1.png" })] }))).toBeNull();
+  });
+
+  it("adds a dropped or pasted picture as your own, and leaves text pasted into a field alone", async () => {
+    api.upload.mockResolvedValue({ handle: "upload:abc", bytes: 10 });
+    const add = vi.fn(async () => true);
+    const drop = mountHook(() => usePictureDrop(2, add));
+    const png = new File([new Uint8Array([1])], "front.png", { type: "image/png" });
+    const event = (extra: Record<string, unknown>) => ({ preventDefault: vi.fn(), stopPropagation: vi.fn(), target: { matches: () => false }, ...extra });
+    drop.now.props.onDrop(event({ dataTransfer: { files: [png, new File(["x"], "notes.txt", { type: "text/plain" })] } }) as never);
+    await flush();
+    expect(api.upload).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledWith("upload:abc");
+    const inField = event({ target: { matches: () => true }, clipboardData: { files: [png] } });
+    drop.now.props.onPaste(inField as never);
+    expect(inField.preventDefault).not.toHaveBeenCalled();
+    drop.now.props.onPaste(event({ clipboardData: { files: [png] } }) as never);
+    await flush();
+    expect(add).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the picked style's colours, each removable, and how shots use the style", async () => {
+    const style = ref("r_style", { description: "wood", candidates: [candidate("c1")], picked: "c1", palette: ["#112233", "#445566"],
+      images: [{ path: "media/refs/r/c1.png", hash: "a".repeat(64) }] });
+    const step = mountStep(StyleStep, project({ styles: [style] }));
+    await flush();
+    const swatches = step.find(PaletteSwatches)[0].props as { colours: string[]; onRemove: (i: number) => void };
+    expect(swatches.colours).toEqual(["#112233", "#445566"]);
+    swatches.onRemove(0);
+    expect(step.story.op).toHaveBeenCalledWith("edit_reference", { refId: "r_style", palette: ["#445566"] });
+    expect(step.find(StyleUseField)).toHaveLength(1);
   });
 });
 

@@ -29,7 +29,6 @@ import { PlanModelBar } from "../PlanModelBar";
 import { PlanProposal } from "../PlanProposal";
 import { PlanShotRow } from "../PlanShotRow";
 import { PlanTab } from "../PlanTab";
-import { ReferenceCard } from "../ReferenceCard";
 import type { UseStoryboardResult } from "../useStoryboard";
 
 const noop = () => undefined;
@@ -238,17 +237,6 @@ describe("Shots page: each shot shown with its take (shot variations)", () => {
 });
 
 describe("style and brand kit (S15)", () => {
-  it("shows a style's colours with a way to take one out", () => {
-    const reference = { id: "r1", name: "Look", description: "", images: [], palette: ["#0a3d1a", "#f0e6c8"] };
-    const html = renderToStaticMarkup(
-      <ReferenceCard projectId="0123456789abcdef" reference={reference} usedBy={0} disabled={false} onEdit={noop} onRemove={noop}
-        onRemovePicture={noop} onOpenPicker={noop} onFiles={noop} palette={reference.palette} onRemoveColour={noop}
-        descriptionPlaceholder="The look in words: mood, materials, light" />,
-    );
-    expect(html).toContain("Remove colour #0a3d1a");
-    expect(html).toContain("The look in words");
-    expect(html).not.toContain("Not used by a shot yet");
-  });
 
   it("renders how shots use the style, and no logo or caption look", () => {
     const p = project({

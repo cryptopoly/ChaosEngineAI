@@ -7,6 +7,7 @@ import type {
   StoryboardCandidateEstimate,
   StoryboardCandidateJob,
   StoryboardProject,
+  StoryboardRefImage,
   StoryboardReference,
 } from "../../../../types";
 
@@ -78,4 +79,12 @@ export function timeFacts(estimate: StoryboardCandidateEstimate | null | undefin
 export function activeJobFor(jobs: StoryboardCandidateJob[], refId: string): StoryboardCandidateJob | null {
   const mine = jobs.filter((job) => job.refId === refId && jobActive(job));
   return mine.length ? mine[mine.length - 1] : null;
+}
+
+/** The reference's first picture when it is not one of its candidates (a shot still used as the reference, or a
+ * picture from before the step flow): later stills take it, so the card shows it first, in use. */
+export function inUseImage(ref: StoryboardReference | null | undefined): StoryboardRefImage | null {
+  const first = ref?.images[0];
+  if (!first) return null;
+  return candidatesOf(ref).some((c) => c.path === first.path) ? null : first;
 }

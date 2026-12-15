@@ -2,20 +2,24 @@
  * Step 2, Style (WP3): the film's look in words ("Write it from the brief"), 4 to 10 pictures a go made from them
  * ("Make N pictures", then "Make N more"), a picture of your own, and one picked: the picked picture becomes the
  * style's first picture, so every character picture and every shot picture gets it as a reference. "Clear the
- * others" drops the rest. The step may be skipped.
+ * others" drops the rest. A picture dropped or pasted on the step is added as your own; each picture opens large.
+ * Under the pictures: the colours read from the picked one, and how shots use the style. The step may be skipped.
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { storyboardOps } from "../../../api";
+import { PaletteSwatches } from "../PaletteSwatches";
 import { ReferenceImagePicker } from "../ReferenceImagePicker";
+import { StyleUseField } from "../StyleUseField";
 import { useRefWords } from "./cast/useRefWords";
 import type { FlowStepProps } from "./stepProps";
 import { describeError, useWriter } from "./style/useWriter";
 import { writeStyleWords } from "./style/candidatesApi";
 import { ImageIcon, UploadIcon } from "./style/FlowIcons";
 import { Callout, CandidateTiles, CountChips, TimeLine, WriterButton } from "./style/FlowParts";
-import { candidatesOf, DEFAULT_COUNT, filmStyle, pendingCount, pickedOf, roomFor } from "./style/flowRefsLogic";
+import { candidatesOf, DEFAULT_COUNT, filmStyle, inUseImage, pendingCount, pickedOf, roomFor } from "./style/flowRefsLogic";
 import { useCandidateJob } from "./style/useCandidateJob";
+import { usePictureDrop } from "./style/usePictureDrop";
 
 export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const { t } = useTranslation("studio");
@@ -32,6 +36,8 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const made = candidates.length;
   const skipped = project.flow?.styleSkipped === true;
   const aspect = `${project.defaults.width} / ${project.defaults.height}`;
+  const inUse = inUseImage(style);
+  const palette = style?.palette ?? [];
 
   /** The style reference, made with the words when the film has none yet; its id, or null when that failed. */
   async function ensureStyle(text: string): Promise<string | null> {
@@ -79,6 +85,8 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
     return id ? await story.op("add_own_candidate", { refId: id, source }) : false;
   }
 
+  const drop = usePictureDrop(roomFor(style), addOwn);
+
   const makeLabel = made
     ? t("flow.style.makeMore", { defaultValue: "Make {count} more", count })
     : t("flow.style.make", { defaultValue: "Make {count} pictures", count });
@@ -86,7 +94,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const full = style !== null && roomFor(style) < count;
 
   return (
-    <div className="flow-refs flow-refs__two-col" data-flow-step="style">
+    <div className={`flow-refs flow-refs__two-col flow-drop${drop.over ? " is-over" : ""}`} data-flow-step="style" tabIndex={-1} {...drop.props}>
       <section className="flow-refs__card" aria-labelledby="flow-style-h">
         <div className="flow-refs__head">
           <h3 id="flow-style-h">{t("flow.step.style", { defaultValue: "Style" })}</h3>
@@ -135,7 +143,8 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
         <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} />
         {job.error ? <Callout tone="error">{job.error}</Callout> : null}
         {problem ? <Callout tone="error">{problem}</Callout> : null}
-        {!picked && !skipped ? (
+        {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}
+        {!picked && !inUse && !skipped ? (
           <div>
             <button
               type="button"
@@ -165,12 +174,13 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
             </button>
           ) : null}
         </div>
-        {made || pending ? (
+        {made || pending || inUse ? (
           <CandidateTiles
             projectId={project.id}
             candidates={candidates}
             picked={style?.picked ?? null}
             pending={pending}
+            inUse={inUse}
             aspect={aspect}
             label={(i) => t("flow.style.pictureN", { defaultValue: "Picture {n}", n: i + 1 })}
             onPick={(candidateId) => void story.op("pick_candidate", { refId: style!.id, candidateId })}
@@ -185,11 +195,26 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
           <Callout>
             {t("flow.style.pickedNote", { defaultValue: "Picked. Every character picture and every shot picture uses this one as a reference. Edit the words and make more at any time; changing the pick marks made pictures out of date." })}
           </Callout>
+        ) : inUse ? (
+          <Callout>{t("flow.style.inUseNote", { defaultValue: "In use: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead." })}</Callout>
         ) : made ? (
           <Callout tone="warn">{t("flow.style.noneYet", { defaultValue: "None picked yet. If none is right, change the words and make more." })}</Callout>
         ) : skipped ? (
           <Callout>{t("flow.style.skipped", { defaultValue: "Skipped: the shots get the style in words only. Make or add a picture at any time." })}</Callout>
         ) : null}
+        <p className="muted-text">{t("flow.style.dropHint", { defaultValue: "Drop or paste a picture here to add it as your own." })}</p>
+        {palette.length > 0 ? (
+          <div className="flow-refs__field">
+            <span className="flow-refs__eyebrow">{t("board.style.paletteLabel", { defaultValue: "Colours read from the pictures" })}</span>
+            <PaletteSwatches
+              colours={palette}
+              label={t("board.style.paletteLabel", { defaultValue: "Colours read from the pictures" })}
+              disabled={story.busy}
+              onRemove={(index) => void story.op("edit_reference", { refId: style!.id, palette: palette.filter((_, i) => i !== index) })}
+            />
+          </div>
+        ) : null}
+        {style ? <StyleUseField story={story} project={project} /> : null}
       </section>
       {pickerOpen ? (
         <ReferenceImagePicker

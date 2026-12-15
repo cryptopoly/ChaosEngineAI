@@ -312,11 +312,11 @@ test("a project with no cast: add a shot and nothing asks for a character", asyn
   await expect(page.getByText("1 shot · 4 s · 0 stale")).toBeVisible();
   await expect(page.locator(".run-bar__unwritten")).toContainText("Shot 1 has no prompt yet"); // and no character asked for
   await openProjectTab(page, "Cast");
-  await expect(page.getByText(/^Optional\. A name, a few words/)).toBeVisible();
-  await expect(page.getByText(/None yet\./)).toHaveCount(2);
+  await expect(page.getByText(/^No characters yet\. Ask the writer, or add one yourself\./)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Go on without characters" })).toBeVisible();
 });
 
-test("cast: a character with two pictures from the Image gallery and one from a shot still", async ({ page, request }) => {
+test("cast: a character's own pictures from the Image gallery and a shot still; one is picked", async ({ page, request }) => {
   // Two saved images with real files, served as the Image gallery.
   const dir = path.join(RUN_HOME, "gallery");
   mkdirSync(dir, { recursive: true });
@@ -338,85 +338,78 @@ test("cast: a character with two pictures from the Image gallery and one from a 
 
   const project = await seedProject(request, { name: "Cast Film", shots: 1, takes: 1 });
   await openProject(page, project.name, "Cast");
-  await page.getByRole("button", { name: "Add character" }).click();
-  const card = page.locator(".cast-card").first();
-  // A new card takes the focus on its name. Type the name, Tab, type the look, then go straight to Add picture:
-  // nothing typed is lost (P0-1).
-  await expect(card.getByRole("textbox", { name: "Name" })).toBeFocused();
-  await page.keyboard.type("Keeper");
-  await page.keyboard.press("Tab");
-  await page.keyboard.type("Old man, wool hat");
-  await card.getByRole("button", { name: "Add a picture of Keeper" }).click();
+  await page.getByRole("button", { name: "Add a character" }).click();
+  const card = page.locator("[data-flow-step=cast] section[data-ref]").first();
+  await card.getByRole("textbox", { name: "Name" }).fill("Keeper");
+  await card.getByRole("textbox", { name: "How they look" }).fill("Old man, wool hat");
+  // Typing then going straight to the picker loses nothing.
+  await card.getByRole("button", { name: "Add a picture of your own" }).click();
   await page.getByRole("dialog", { name: "Add a picture of Keeper" }).getByRole("button", { name: "Cancel" }).click();
-  await expect(card.getByRole("textbox", { name: "What it looks like" })).toHaveValue("Old man, wool hat");
   await openProjectTab(page, "Overview");
   await openProjectTab(page, "Cast");
-  await expect(card.getByRole("textbox", { name: "What it looks like" })).toHaveValue("Old man, wool hat");
+  await expect(card.getByRole("textbox", { name: "How they look" })).toHaveValue("Old man, wool hat");
   await expect(card.getByRole("textbox", { name: "Name" })).toHaveValue("Keeper");
 
   const addPicture = async (source: "Image gallery" | "From a shot", pick: string | RegExp) => {
-    await card.getByRole("button", { name: "Add a picture of Keeper" }).click();
+    await card.getByRole("button", { name: "Add a picture of your own" }).click();
     const picker = page.getByRole("dialog", { name: "Add a picture of Keeper" });
     await picker.getByRole("tab", { name: source }).click();
     await picker.getByRole("button", { name: pick }).click();
     await expect(picker).toBeHidden();
   };
   await addPicture("Image gallery", "Use keeper front");
-  await addPicture("Image gallery", "Use keeper side");
   await addPicture("From a shot", "Use Shot 1 · take 1");
 
-  await expect(card.getByRole("button", { name: /^Remove picture/ })).toHaveCount(3);
-  await expect(card.getByText("3 of 4")).toBeVisible();
+  await expect(card.locator(".flow-tile[data-candidate]")).toHaveCount(2);
+  await expect(card.getByText("Yours")).toHaveCount(2);
+  await expect(card.getByText("2 made. Click one to pick it.")).toBeVisible();
+  // One picture is picked; Undo takes the pick back.
+  await card.getByRole("button", { name: "Keeper 2", exact: true }).click();
+  await expect(card.getByRole("button", { name: "Keeper 2, picked" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("tab", { name: /^Cast/ })).toContainText("1");
-  // A picture comes off again, and Undo puts it back.
-  await card.getByRole("button", { name: "Remove picture 2" }).click();
-  await expect(card.getByRole("button", { name: /^Remove picture/ })).toHaveCount(2);
   await shell(page).getByRole("button", { name: "Undo" }).click();
-  await expect(card.getByRole("button", { name: /^Remove picture/ })).toHaveCount(3);
+  await expect(card.getByRole("button", { name: "Keeper 2", exact: true })).toHaveAttribute("aria-pressed", "false");
 });
 
-test("cast: pictures from a chosen file, a paste and a drop on the tab", async ({ page, request }) => {
+test("cast: pictures from a chosen file, a paste and a drop on the card", async ({ page, request }) => {
   const png = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
     "base64",
   );
   const project = await seedProject(request, { name: "Files Film" });
   await openProject(page, project.name, "Cast");
-  await page.getByRole("button", { name: "Add place" }).click();
-  const card = page.locator(".cast-card").first();
-  await expect(card.getByRole("textbox", { name: "Name" })).toBeFocused();
-  await page.keyboard.type("Harbour");
+  await page.getByRole("button", { name: "Add a place" }).click();
+  const card = page.locator("[data-flow-step=cast] section[data-ref]").first();
+  await card.getByRole("textbox", { name: "Name" }).fill("Harbour");
+  await card.getByRole("textbox", { name: "Name" }).blur();
   const picker = page.getByRole("dialog", { name: "Add a picture of Harbour" });
+  const tiles = card.locator(".flow-tile[data-candidate]");
 
   // Choose file: the native chooser's input, as the user's pick would fill it.
-  await card.getByRole("button", { name: "Add a picture of Harbour" }).click();
+  await card.getByRole("button", { name: "Add a picture of your own" }).click();
   await expect(picker.getByRole("tab", { name: "This computer" })).toHaveAttribute("aria-selected", "true");
   await picker.locator('input[type="file"]').setInputFiles({ name: "harbour-front.png", mimeType: "image/png", buffer: png });
   await expect(picker).toBeHidden();
-  await expect(card.getByRole("button", { name: /^Remove picture/ })).toHaveCount(1);
+  await expect(tiles).toHaveCount(1);
 
-  // Paste: a picture pasted into the paste box.
-  await card.getByRole("button", { name: "Add a picture of Harbour" }).click();
-  const box = picker.getByRole("textbox", { name: "Paste a picture here" });
-  await box.focus();
-  await box.evaluate((el, b64) => {
+  // Paste: a picture pasted on the card.
+  await card.evaluate((el, b64) => {
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const data = new DataTransfer();
     data.items.add(new File([bytes], "pasted.png", { type: "image/png" }));
     el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
   }, png.toString("base64"));
-  await expect(picker).toBeHidden();
-  await expect(card.getByRole("button", { name: /^Remove picture/ })).toHaveCount(2);
+  await expect(tiles).toHaveCount(2);
 
-  // Drop on the tab's empty space: a new character named after the file.
-  await page.locator(".cast-tab__drop").evaluate((el, b64) => {
+  // Drop on the card: one more of its own pictures.
+  await card.evaluate((el, b64) => {
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const data = new DataTransfer();
-    data.items.add(new File([bytes], "old_lighthouse-keeper.png", { type: "image/png" }));
+    data.items.add(new File([bytes], "harbour-side.png", { type: "image/png" }));
     for (const type of ["dragover", "drop"]) el.dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true }));
   }, png.toString("base64"));
-  await expect(page.getByRole("article", { name: "old lighthouse keeper" })).toBeVisible();
-  await expect(page.getByRole("article", { name: "old lighthouse keeper" }).getByRole("button", { name: /^Remove picture/ })).toHaveCount(1);
+  await expect(tiles).toHaveCount(3);
+  await expect(card.getByText("Yours")).toHaveCount(3);
 });
 
 test("takes: pick another take, then lock the shot and the strip follows", async ({ page, request }) => {
@@ -668,7 +661,8 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await page.getByRole("menuitem", { name: "Use still as reference" }).click();
   await expect(page.getByRole("tab", { name: /^Cast/ })).toContainText("1");
   await openProjectTab(page, "Cast");
-  await expect(page.locator(".cast-card").getByRole("button", { name: /^Remove picture/ })).toHaveCount(1);
+  // The still is the character's picture in use, shown first on its card.
+  await expect(page.locator("[data-flow-step=cast] [data-in-use]")).toHaveCount(1);
   await expect(stage(page, "Cast")).toHaveAccessibleName("Cast 1 1 picked");
   await expect(stage(page, "Cast")).toHaveClass(/stage-rail__step--done/);
 });

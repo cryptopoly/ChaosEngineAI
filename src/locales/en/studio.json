@@ -1971,12 +1971,7 @@
     "makeOne": "Make this shot",
     "redo": "Redo",
     "references": {
-      "addCharacter": "Add character",
-      "addPlace": "Add place",
-      "characters": "Characters",
-      "description": "What it looks like",
-      "name": "Name",
-      "places": "Places"
+      "name": "Name"
     },
     "reload": "Reload",
     "removeBody": "{name} leaves the film. Its takes stay in the project folder, and Undo brings it back.",
@@ -2298,20 +2293,14 @@
       }
     },
     "style": {
-      "add": "Add style",
       "defaultName": "Look",
-      "describe": "The look in words: mood, materials, light",
       "modePictures": "The style goes in as pictures: {model} takes {n, plural, one {# reference picture} other {# reference pictures}}.",
       "modeWords": "The style goes into each prompt as words: {model} cannot take reference pictures.",
       "modeWordsChosen": "The style goes into each prompt as words, as set in Cast.",
-      "noPalette": "Add a picture to read its colours.",
-      "none": "No style yet. Add one, or drop style pictures on the Shots tab.",
       "paletteLabel": "Colours read from the pictures",
       "pictureAlt": "{name}, picture {n}",
       "removeColour": "Remove colour {colour}",
-      "subtitle": "Screenshots or photos of the look you want: a website, a shop, a mood. Every shot follows its look and colours. Pictures only; nothing is fetched from the web.",
       "thisModel": "this still model",
-      "title": "Style",
       "use": {
         "auto": "Automatic",
         "autoBody": "As reference pictures when the still model takes them, otherwise as words in the prompt.",
@@ -3043,22 +3032,7 @@
     }
   },
   "cast": {
-    "addPicture": "Add picture",
-    "addPictureFor": "Add a picture of {name}",
-    "dropHint": "Drop pictures anywhere on this tab to add a character named after each file.",
-    "pickerTitle": "Add a picture of {name}",
-    "pictureAlt": "{name}, picture {n}",
-    "remove": "Remove {name}",
-    "removePicture": "Remove picture {n}",
-    "room": "{n} of {max}",
-    "small": "Small picture; results may drift.",
-    "subtitle": "Optional. A name, a few words and up to {max} pictures; shots that use it keep the same look. A film without characters works too.",
-    "title": "Cast and places",
     "unnamed": "Unnamed",
-    "usedBy": "{n, plural, =0 {Not used by a shot yet} one {Used by # shot} other {Used by # shots}}",
-    "noneShort": "None yet.",
-    "inEveryShot": "In every shot",
-    "inEveryShotHint": "Puts this character in every shot, now and later. A shot can still leave them out in its editor.",
     "emptyNote": "Empty: give it a name, a few words or a picture, or remove it. Until then no shot uses it."
   },
   "exportTab": {
@@ -4022,7 +3996,8 @@
       "title": "Cast",
       "unnamed": "Unnamed character",
       "unnamedPlace": "Unnamed place",
-      "when": "Decided before the shots are written, so the shots can use them."
+      "when": "Decided before the shots are written, so the shots can use them.",
+      "inUseNote": "In use: every shot with {name} uses this picture. Pick a made picture to use that one instead."
     },
     "style": {
       "cancel": "Stop making",
@@ -4056,7 +4031,11 @@
       "wordsPlaceholder": "Materials, light, colours, film stock, era.",
       "write": "Write it from the brief",
       "writing": "Writing…",
-      "yours": "Yours"
+      "yours": "Yours",
+      "inUse": "In use",
+      "openLarge": "Open {name} large",
+      "dropHint": "Drop or paste a picture here to add it as your own.",
+      "inUseNote": "In use: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead."
     }
   }
 }

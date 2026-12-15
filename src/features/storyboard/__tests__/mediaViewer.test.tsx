@@ -4,7 +4,7 @@ import type { StoryboardShot, StoryboardTake } from "../../../types";
 import { MediaViewer, shotViewerItems, viewerStep, type ViewerItem } from "../MediaViewer";
 import shotCard from "../ShotCard.tsx?raw";
 import takesStrip from "../TakesStrip.tsx?raw";
-import referenceCard from "../ReferenceCard.tsx?raw";
+import candidateTiles from "../flow/style/FlowParts.tsx?raw";
 import boardTab from "../board/BoardTab.tsx?raw";
 import boardCard from "../board/BoardCard.tsx?raw";
 
@@ -85,8 +85,9 @@ describe("the project media viewer", () => {
     expect(shotCard).toContain("onKeyDown={(event) => event.stopPropagation()}");
     // a take: a click still picks another take; on the take in use it opens it large
     expect(takesStrip).toContain("if (!active) onPick(take.id);\n              else onOpen?.(take.id);");
-    // a cast picture: a button around the picture, beside Remove
-    expect(referenceCard).toContain('className="cast-card__picture-open"');
+    // a style or cast picture: its own Open large button beside the tile that picks it
+    expect(candidateTiles).toContain('className="flow-tile__open"');
+    expect(candidateTiles).toContain("<MediaViewer");
     // the board: a double click, and a toolbar button for the keyboard; dragging and selecting are the board's own
     expect(boardCard).toContain("onDoubleClick={() => onOpen?.(card.id)}");
     expect(boardTab).toContain("<MediaViewer");

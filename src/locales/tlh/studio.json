@@ -1971,12 +1971,7 @@
     "makeOne": "'ay'vam yIchenmoH",
     "redo": "yIchenmoHqa'",
     "references": {
-      "addCharacter": "ghot yIchel",
-      "addPlace": "Daq yIchel",
-      "characters": "ghot",
-      "description": "chen Del",
-      "name": "pong",
-      "places": "Daq"
+      "name": "pong"
     },
     "reload": "yIqemqa'",
     "removeBody": "lutvo' mej {name}. Qu' nav ghomDaq ratlh nIDmey, 'ej choHHa' leQ cheghmoH.",
@@ -2298,20 +2293,14 @@
       }
     },
     "style": {
-      "add": null,
       "defaultName": null,
-      "describe": null,
       "modePictures": null,
       "modeWords": null,
       "modeWordsChosen": null,
-      "noPalette": null,
-      "none": null,
       "paletteLabel": null,
       "pictureAlt": null,
       "removeColour": null,
-      "subtitle": null,
       "thisModel": null,
-      "title": null,
       "use": {
         "auto": null,
         "autoBody": null,
@@ -3043,22 +3032,7 @@
     }
   },
   "cast": {
-    "addPicture": "mIllogh yIchel",
-    "addPictureFor": "{name} mIllogh yIchel",
-    "dropHint": "'echletvamDaq mIllogh tIlan; Hoch nav pongmo' ghot chu' chenmoHlu'.",
-    "pickerTitle": "{name} mIllogh yIchel",
-    "pictureAlt": "{name}, mIllogh {n}",
-    "remove": "{name} yIteq",
-    "removePicture": "mIllogh {n} yIteq",
-    "room": "{max}vo' {n}",
-    "small": "mach mIllogh; pImlaH chen.",
-    "subtitle": "wIvlaH. pong, mu' puS, {max} mIllogh 'aqroS je; chen rap pol lo'bogh 'ay'. ghot Hutlhbogh lut Qap je.",
-    "title": "ghot ghom Daq je",
     "unnamed": "pongbe'",
-    "usedBy": "{n, plural, =0 {wej 'ay' lo''} other {# 'ay' lo''}}",
-    "noneShort": "wej pagh.",
-    "inEveryShot": null,
-    "inEveryShotHint": null,
     "emptyNote": null
   },
   "exportTab": {
@@ -4022,7 +3996,8 @@
       "title": null,
       "unnamed": null,
       "unnamedPlace": null,
-      "when": null
+      "when": null,
+      "inUseNote": null
     },
     "style": {
       "cancel": null,
@@ -4056,7 +4031,11 @@
       "wordsPlaceholder": null,
       "write": null,
       "writing": null,
-      "yours": null
+      "yours": null,
+      "inUse": null,
+      "openLarge": null,
+      "dropHint": null,
+      "inUseNote": null
     }
   }
 }

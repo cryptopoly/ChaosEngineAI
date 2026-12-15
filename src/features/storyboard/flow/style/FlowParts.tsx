@@ -1,12 +1,14 @@
 /**
  * The small parts the Style and Cast steps share (WP3): the writer's dashed button, the How many chips, the time
- * line, a callout, and the candidate tiles (pick one; a running job's pictures show as "Making..." until they land).
+ * line, a callout, and the candidate tiles (pick one; a running job's pictures show as "Making..." until they land;
+ * each opens large; a picture in use that is no candidate, such as a shot still used as the reference, comes first).
  */
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { StoryboardCandidate, StoryboardCandidateEstimate } from "../../../../types";
+import type { StoryboardCandidate, StoryboardCandidateEstimate, StoryboardRefImage } from "../../../../types";
+import { MediaViewer } from "../../MediaViewer";
 import { ProjectImage } from "../../ProjectMedia";
-import { ClockIcon, InfoIcon, PenIcon, WarnIcon } from "./FlowIcons";
+import { ClockIcon, ExpandIcon, InfoIcon, PenIcon, WarnIcon } from "./FlowIcons";
 import { COUNTS, isOwn, timeFacts } from "./flowRefsLogic";
 import "./flowRefs.css";
 
@@ -75,6 +77,8 @@ export interface CandidateTilesProps {
   pending: number;
   /** "Picture 3" or "Elara 3". */
   label: (index: number) => string;
+  /** The reference's first picture when it is no candidate (a shot still or an older picture): shown first, in use. */
+  inUse?: StoryboardRefImage | null;
   portrait?: boolean;
   /** The film's shape for landscape tiles, "16 / 9". */
   aspect?: string;
@@ -82,11 +86,38 @@ export interface CandidateTilesProps {
   onPick: (candidateId: string | null) => void;
 }
 
-export function CandidateTiles({ projectId, candidates, picked, pending, label, portrait, aspect, disabled, onPick }: CandidateTilesProps) {
+export function CandidateTiles({ projectId, candidates, picked, pending, label, inUse, portrait, aspect, disabled, onPick }: CandidateTilesProps) {
   const { t } = useTranslation("studio");
+  const [viewing, setViewing] = useState<number | null>(null);
   const shape = aspect && !portrait ? ({ "--flow-ar": aspect } as CSSProperties) : undefined;
+  const inUseName = t("flow.style.inUse", { defaultValue: "In use" });
+  const shown = [
+    ...(inUse ? [{ rel: inUse.path, version: inUse.hash, label: inUseName }] : []),
+    ...candidates.map((candidate, index) => ({ rel: candidate.path, version: candidate.hash, label: label(index) })),
+  ];
+  const offset = inUse ? 1 : 0;
+  const open = (index: number, name: string) => (
+    <button
+      type="button"
+      className="flow-tile__open"
+      aria-label={t("flow.style.openLarge", { defaultValue: "Open {name} large", name })}
+      title={t("flow.style.openLarge", { defaultValue: "Open {name} large", name })}
+      onClick={() => setViewing(index)}
+    >
+      <ExpandIcon />
+    </button>
+  );
   return (
     <div className={`flow-tiles${portrait ? " flow-tiles--portrait" : ""}`} style={shape}>
+      {inUse ? (
+        <div className="flow-tile is-picked" data-in-use="true">
+          <ProjectImage projectId={projectId} rel={inUse.path} version={inUse.hash} className="flow-tile__img" thumb={512} />
+          <span className="flow-tile__badges">
+            <span className="flow-badge flow-badge--accent">{inUseName}</span>
+          </span>
+          {open(0, inUseName)}
+        </div>
+      ) : null}
       {candidates.map((candidate, index) => {
         const isPicked = candidate.id === picked;
         const name = label(index);
@@ -106,6 +137,7 @@ export function CandidateTiles({ projectId, candidates, picked, pending, label, 
               {isPicked ? <span className="flow-badge flow-badge--accent">{t("flow.style.picked", { defaultValue: "Picked" })}</span> : null}
               {isOwn(candidate) ? <span className="flow-badge">{t("flow.style.yours", { defaultValue: "Yours" })}</span> : null}
             </span>
+            {open(index + offset, name)}
             <span className="flow-tile__label">{name}</span>
           </div>
         );
@@ -115,6 +147,14 @@ export function CandidateTiles({ projectId, candidates, picked, pending, label, 
           <span className="flow-tile__making">{t("flow.style.making", { defaultValue: "Making…" })}</span>
         </div>
       ))}
+      {viewing !== null && shown[viewing] ? (
+        <MediaViewer
+          projectId={projectId}
+          items={shown.map((item) => ({ ...item, kind: "still" as const }))}
+          start={viewing}
+          onClose={() => setViewing(null)}
+        />
+      ) : null}
     </div>
   );
 }

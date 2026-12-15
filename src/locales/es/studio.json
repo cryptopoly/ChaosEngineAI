@@ -1971,12 +1971,7 @@
     "makeOne": "Crear este plano",
     "redo": "Rehacer",
     "references": {
-      "addCharacter": "Añadir personaje",
-      "addPlace": "Añadir lugar",
-      "characters": "Personajes",
-      "description": "Cómo se ve",
-      "name": "Nombre",
-      "places": "Lugares"
+      "name": "Nombre"
     },
     "reload": "Recargar",
     "removeBody": "{name} sale de la película. Sus tomas se quedan en la carpeta del proyecto y Deshacer lo devuelve.",
@@ -2298,20 +2293,14 @@
       }
     },
     "style": {
-      "add": "Añadir estilo",
       "defaultName": "Estilo",
-      "describe": "El estilo en palabras: ambiente, materiales, luz",
       "modePictures": "El estilo entra como imágenes: {model} acepta {n, plural, one {# imagen de referencia} other {# imágenes de referencia}}.",
       "modeWords": "El estilo entra en cada prompt como palabras: {model} no admite imágenes de referencia.",
       "modeWordsChosen": "El estilo entra en cada prompt como palabras, según se haya definido en Reparto.",
-      "noPalette": "Añade una imagen para leer sus colores.",
-      "none": "Aún no hay estilo. Añade uno, o suelta imágenes de estilo en la pestaña Planos.",
       "paletteLabel": "Colores extraídos de las imágenes",
       "pictureAlt": "{name}, imagen {n}",
       "removeColour": "Quitar el color {colour}",
-      "subtitle": "Capturas o fotos del aspecto que quieres: una web, una tienda, un ambiente. Cada plano sigue su aspecto y sus colores. Solo imágenes; no se busca nada en la web.",
       "thisModel": "este modelo de imagen fija",
-      "title": "Estilo",
       "use": {
         "auto": "Automático",
         "autoBody": "Como imágenes de referencia cuando el modelo de imagen fija las admite; si no, como palabras en el prompt.",
@@ -3043,22 +3032,7 @@
     }
   },
   "cast": {
-    "addPicture": "Añadir imagen",
-    "addPictureFor": "Añadir una imagen de {name}",
-    "dropHint": "Suelta imágenes en cualquier parte de esta pestaña para añadir un personaje con el nombre de cada archivo.",
-    "pickerTitle": "Añadir una imagen de {name}",
-    "pictureAlt": "{name}, imagen {n}",
-    "remove": "Quitar {name}",
-    "removePicture": "Quitar la imagen {n}",
-    "room": "{n} de {max}",
-    "small": "Imagen pequeña; el resultado puede variar.",
-    "subtitle": "Opcional. Un nombre, unas palabras y hasta {max} imágenes; los planos que lo usan mantienen el mismo aspecto. Una película sin personajes también funciona.",
-    "title": "Personajes y lugares",
     "unnamed": "Sin nombre",
-    "usedBy": "{n, plural, =0 {Aún no lo usa ningún plano} one {Lo usa # plano} other {Lo usan # planos}}",
-    "noneShort": "Ninguno todavía.",
-    "inEveryShot": "En todos los planos",
-    "inEveryShotHint": "Pone a este personaje en todos los planos, ahora y más adelante. Un plano puede excluirlo igualmente en su editor.",
     "emptyNote": "Vacío: dale un nombre, unas palabras o una imagen, o quítalo. Hasta entonces ningún plano lo usa."
   },
   "exportTab": {
@@ -4022,7 +3996,8 @@
       "title": "Reparto",
       "unnamed": "Personaje sin nombre",
       "unnamedPlace": "Lugar sin nombre",
-      "when": "Se decide antes de escribir los planos, para que los planos puedan usarlo."
+      "when": "Se decide antes de escribir los planos, para que los planos puedan usarlo.",
+      "inUseNote": "En uso: todos los planos con {name} usan esta imagen. Elige una imagen creada para usar esa en su lugar."
     },
     "style": {
       "cancel": "Dejar de crear",
@@ -4056,7 +4031,11 @@
       "wordsPlaceholder": "Materiales, luz, colores, película, época.",
       "write": "Escribirlo a partir del encargo",
       "writing": "Escribiendo…",
-      "yours": "Tuya"
+      "yours": "Tuya",
+      "inUse": "En uso",
+      "openLarge": "Abrir {name} en grande",
+      "dropHint": "Suelta o pega una imagen aquí para añadirla como tuya.",
+      "inUseNote": "En uso: cada imagen de personaje y cada imagen de plano la usa como referencia. Elige una imagen creada para usar esa en su lugar."
     }
   }
 }

@@ -10,12 +10,9 @@ import {
   canAddPicture,
   galleryChoices,
   isPictureFile,
-  isSmallPicture,
   MAX_PICTURES,
-  nameFromFile,
   picturesFrom,
   shotStillChoices,
-  usedByCount,
 } from "../pickerLogic";
 import {
   LEGACY_OPEN_KEY,
@@ -33,7 +30,6 @@ import { ProjectSettingsPopover } from "../ProjectSettingsPopover";
 import { leaveMissingProject, shellState } from "../ProjectShell";
 import { ProjectShellHeader } from "../ProjectShellHeader";
 import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../projectTemplates";
-import { ReferenceCard } from "../ReferenceCard";
 import { canPlaySample, groupVoices, voiceLabel } from "../voicePickerLogic";
 
 function memoryStorage(): Storage {
@@ -218,15 +214,11 @@ describe("picture picker sources", () => {
     expect(picturesFrom(files, 0)).toEqual([]);
   });
 
-  it("holds four pictures, notes a small one, names a dropped file and counts users", () => {
+  it("holds four pictures", () => {
     const ref = (n: number) => ({ images: Array.from({ length: n }, (_, i) => ({ path: `media/refs/${i}.png`, hash: null })) });
     expect(MAX_PICTURES).toBe(4);
     expect(canAddPicture(ref(3))).toBe(true);
     expect(canAddPicture(ref(4))).toBe(false);
-    expect(isSmallPicture(400, 900)).toBe(true);
-    expect(isSmallPicture(512, 512)).toBe(false);
-    expect(nameFromFile("old_man-front.PNG")).toBe("old man front");
-    expect(usedByCount({ shots: [shot("a", { referenceImages: ["r1"] }), shot("b")] }, "r1")).toBe(1);
   });
 });
 
@@ -326,20 +318,6 @@ describe("project shell header and cast card", () => {
     expect(html).toContain("Change size, shape, models and voice");
   });
 
-  it("shows up to four pictures and an Add picture slot only while there is room", () => {
-    const ref = (n: number): StoryboardReference => ({
-      id: "r1", name: "Mia", description: "", images: Array.from({ length: n }, (_, i) => ({ path: `media/refs/${i}.png`, hash: null })),
-    });
-    const props = { projectId: "p1", usedBy: 2, disabled: false, onEdit: () => undefined, onRemove: () => undefined,
-      onRemovePicture: () => undefined, onOpenPicker: () => undefined, onFiles: () => undefined };
-    const two = renderToStaticMarkup(<ReferenceCard {...props} reference={ref(2)} />);
-    expect(two).toContain("Add a picture of Mia");
-    expect(two).toContain("2 of 4");
-    expect(two.match(/Remove picture/g)?.length).toBe(4); // label and title of two buttons
-    expect(two).toContain("Used by 2 shots");
-    const full = renderToStaticMarkup(<ReferenceCard {...props} reference={ref(4)} />);
-    expect(full).not.toContain("Add a picture of Mia");
-  });
 });
 
 describe("shell states and the picker", () => {

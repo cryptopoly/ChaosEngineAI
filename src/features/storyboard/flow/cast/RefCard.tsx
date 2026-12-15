@@ -1,7 +1,8 @@
 /**
  * One character or place on the Cast step (WP3): its name and look (typed, or "Describe this character" by the
  * writer), the style picture it is made with, How many and "Make N pictures" / "Make N more", the tiles to pick one
- * from, and Remove. The picked picture becomes the reference's first picture, so every shot it is in gets it.
+ * from, and Remove. The picked picture becomes the reference's first picture, so every shot it is in gets it. A
+ * picture dropped or pasted on the card is added as your own; each picture opens large.
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,8 +14,9 @@ import type { UseStoryboardResult } from "../../useStoryboard";
 import { describeReference } from "../style/candidatesApi";
 import { ImageIcon, UploadIcon, UserIcon, WarnIcon } from "../style/FlowIcons";
 import { Callout, CandidateTiles, TimeLine, WriterButton } from "../style/FlowParts";
-import { candidatesOf, COUNTS, DEFAULT_COUNT, pendingCount, pickedOf, roomFor, stylePicture } from "../style/flowRefsLogic";
+import { candidatesOf, COUNTS, DEFAULT_COUNT, inUseImage, pendingCount, pickedOf, roomFor, stylePicture } from "../style/flowRefsLogic";
 import { useCandidateJob } from "../style/useCandidateJob";
+import { usePictureDrop } from "../style/usePictureDrop";
 import { useWriter } from "../style/useWriter";
 import { useRefWords } from "./useRefWords";
 
@@ -38,6 +40,8 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
   const pending = pendingCount(job.job);
   const made = candidates.length;
   const style = stylePicture(project);
+  const inUse = inUseImage(reference);
+  const drop = usePictureDrop(roomFor(reference), (source) => story.op("add_own_candidate", { refId: reference.id, source }));
   const shownName = name.value.trim() || (kind === "character"
     ? t("flow.cast.unnamed", { defaultValue: "Unnamed character" })
     : t("flow.cast.unnamedPlace", { defaultValue: "Unnamed place" }));
@@ -68,7 +72,13 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
 
   const full = roomFor(reference) < count;
   return (
-    <section className="flow-refs__card" aria-label={shownName} data-ref={reference.id}>
+    <section
+      className={`flow-refs__card flow-drop${drop.over ? " is-over" : ""}`}
+      aria-label={shownName}
+      data-ref={reference.id}
+      tabIndex={-1}
+      {...drop.props}
+    >
       <div className="flow-refs__cast-card">
         <div className="flow-refs__col">
           <label className="flow-refs__field">
@@ -157,6 +167,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
           <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} />
           {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
           {job.error ? <Callout tone="error">{job.error}</Callout> : null}
+          {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}
           {character ? (
             <label className="flow-refs__check">
               <input
@@ -192,12 +203,13 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
               </button>
             ) : null}
           </div>
-          {made || pending ? (
+          {made || pending || inUse ? (
             <CandidateTiles
               projectId={project.id}
               candidates={candidates}
               picked={reference.picked ?? null}
               pending={pending}
+              inUse={inUse}
               portrait={character}
               aspect={`${project.defaults.width} / ${project.defaults.height}`}
               label={(i) => `${shownName} ${i + 1}`}
@@ -217,6 +229,8 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
           )}
           {made && !picked ? <Callout tone="warn">{t("flow.cast.pickOne", { defaultValue: "Pick one. If none is right, change the words and make more." })}</Callout> : null}
           {picked ? <Callout>{t("flow.cast.pickedNote", { defaultValue: "Picked. Every shot with {name} uses this picture.", name: shownName })}</Callout> : null}
+          {inUse && !picked ? <Callout>{t("flow.cast.inUseNote", { defaultValue: "In use: every shot with {name} uses this picture. Pick a made picture to use that one instead.", name: shownName })}</Callout> : null}
+          <p className="muted-text">{t("flow.style.dropHint", { defaultValue: "Drop or paste a picture here to add it as your own." })}</p>
         </div>
       </div>
     </section>

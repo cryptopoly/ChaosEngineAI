@@ -1971,12 +1971,7 @@
     "makeOne": "制作此镜头",
     "redo": "重做",
     "references": {
-      "addCharacter": "添加角色",
-      "addPlace": "添加场景",
-      "characters": "角色",
-      "description": "外观描述",
-      "name": "名称",
-      "places": "场景"
+      "name": "名称"
     },
     "reload": "重新加载",
     "removeBody": "{name} 将从影片中移除。它的版本会保留在项目文件夹中，撤销即可恢复。",
@@ -2298,20 +2293,14 @@
       }
     },
     "style": {
-      "add": "添加风格",
       "defaultName": "外观",
-      "describe": "用文字描述外观：氛围、材质、光线",
       "modePictures": "风格以图片形式加入：{model} 接受 {n, plural, other {# 张参考图}}。",
       "modeWords": "风格以文字形式加入每条提示词：{model} 不接受参考图。",
       "modeWordsChosen": "风格以文字形式加入每条提示词，即在角色表中所设置的方式。",
-      "noPalette": "添加图片后即可读取其色彩。",
-      "none": "还没有风格。请添加一个，或把风格图片拖到镜头标签页。",
       "paletteLabel": "从图片读取的颜色",
       "pictureAlt": "{name}，图片 {n}",
       "removeColour": "删除颜色 {colour}",
-      "subtitle": "你想要的外观的截图或照片：网站、店铺、氛围。每个镜头都会遵循其外观和颜色。仅使用图片；不会从网上获取任何内容。",
       "thisModel": "此静帧模型",
-      "title": "风格",
       "use": {
         "auto": "自动",
         "autoBody": "模型接受时作为参考图，否则作为提示词中的文字。",
@@ -3043,22 +3032,7 @@
     }
   },
   "cast": {
-    "addPicture": "添加图片",
-    "addPictureFor": "添加 {name} 的图片",
-    "dropHint": "将图片拖到此标签的任意位置，即可添加以各文件名命名的角色。",
-    "pickerTitle": "添加 {name} 的图片",
-    "pictureAlt": "{name}，图片 {n}",
-    "remove": "移除 {name}",
-    "removePicture": "移除图片 {n}",
-    "room": "{n} / {max}",
-    "small": "图片较小，结果可能有偏差。",
-    "subtitle": "可选。一个名称、几句描述和最多 {max} 张图片；使用它的镜头会保持相同的外观。没有角色的影片同样可以。",
-    "title": "角色和地点",
     "unnamed": "未命名",
-    "usedBy": "{n, plural, =0 {尚未被任何镜头使用} other {被 # 个镜头使用}}",
-    "noneShort": "还没有。",
-    "inEveryShot": "出现在每个镜头",
-    "inEveryShotHint": "把这个角色放进每个镜头，现在和以后都是。镜头仍可在它的编辑器中把他去掉。",
     "emptyNote": "空白：添加名称、几句描述或一张图片，或将其移除。在此之前没有镜头会使用它。"
   },
   "exportTab": {
@@ -4022,7 +3996,8 @@
       "title": "演员表",
       "unnamed": "未命名角色",
       "unnamedPlace": "未命名地点",
-      "when": "在写镜头之前确定，镜头才能使用它们。"
+      "when": "在写镜头之前确定，镜头才能使用它们。",
+      "inUseNote": "使用中：有 {name} 的每个镜头都使用这张图片。选一张生成的图片即可改用那一张。"
     },
     "style": {
       "cancel": "停止生成",
@@ -4056,7 +4031,11 @@
       "wordsPlaceholder": "材质、光线、色彩、胶片、年代。",
       "write": "根据简介写",
       "writing": "写作中…",
-      "yours": "我的"
+      "yours": "我的",
+      "inUse": "使用中",
+      "openLarge": "放大查看 {name}",
+      "dropHint": "把图片拖到这里或粘贴到这里，即可作为自己的图片添加。",
+      "inUseNote": "使用中：每张角色图片和镜头图片都以它为参考。选一张生成的图片即可改用那一张。"
     }
   }
 }

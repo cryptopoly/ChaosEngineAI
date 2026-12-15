@@ -1971,12 +1971,7 @@
     "makeOne": "Criar este plano",
     "redo": "Refazer",
     "references": {
-      "addCharacter": "Adicionar personagem",
-      "addPlace": "Adicionar local",
-      "characters": "Personagens",
-      "description": "Como é a aparência",
-      "name": "Nome",
-      "places": "Locais"
+      "name": "Nome"
     },
     "reload": "Recarregar",
     "removeBody": "{name} sai do filme. Os takes continuam na pasta do projeto, e Desfazer o traz de volta.",
@@ -2298,20 +2293,14 @@
       }
     },
     "style": {
-      "add": "Adicionar estilo",
       "defaultName": "Visual",
-      "describe": "O visual em palavras: clima, materiais, luz",
       "modePictures": "O estilo entra como imagens: {model} aceita {n, plural, one {# imagem de referência} other {# imagens de referência}}.",
       "modeWords": "O estilo entra em cada prompt como palavras: {model} não aceita imagens de referência.",
       "modeWordsChosen": "O estilo entra em cada prompt como palavras, como definido no Elenco.",
-      "noPalette": "Adicione uma imagem para ler as cores dela.",
-      "none": "Ainda sem estilo. Adicione um, ou solte imagens de estilo na aba Planos.",
       "paletteLabel": "Cores lidas das imagens",
       "pictureAlt": "{name}, imagem {n}",
       "removeColour": "Remover a cor {colour}",
-      "subtitle": "Capturas de tela ou fotos do visual que você quer: um site, uma loja, um clima. Cada plano segue o visual e as cores dele. Somente imagens; nada é buscado na web.",
       "thisModel": "este modelo de imagem",
-      "title": "Estilo",
       "use": {
         "auto": "Automático",
         "autoBody": "Como imagens de referência quando o modelo de imagem as aceita; caso contrário, como palavras no prompt.",
@@ -3043,22 +3032,7 @@
     }
   },
   "cast": {
-    "addPicture": "Adicionar imagem",
-    "addPictureFor": "Adicionar uma imagem de {name}",
-    "dropHint": "Solte imagens em qualquer lugar desta aba para adicionar um personagem com o nome de cada arquivo.",
-    "pickerTitle": "Adicionar uma imagem de {name}",
-    "pictureAlt": "{name}, imagem {n}",
-    "remove": "Remover {name}",
-    "removePicture": "Remover a imagem {n}",
-    "room": "{n} de {max}",
-    "small": "Imagem pequena; o resultado pode variar.",
-    "subtitle": "Opcional. Um nome, algumas palavras e até {max} imagens; os planos que o usam mantêm o mesmo visual. Um filme sem personagens também funciona.",
-    "title": "Personagens e lugares",
     "unnamed": "Sem nome",
-    "usedBy": "{n, plural, =0 {Ainda não usado por nenhum plano} one {Usado por # plano} other {Usado por # planos}}",
-    "noneShort": "Nenhum ainda.",
-    "inEveryShot": "Em todos os planos",
-    "inEveryShotHint": "Coloca este personagem em todos os planos, agora e depois. Um plano ainda pode deixá-lo de fora no próprio editor.",
     "emptyNote": "Vazio: dê um nome, algumas palavras ou uma imagem, ou remova. Até lá nenhum plano o usa."
   },
   "exportTab": {
@@ -4022,7 +3996,8 @@
       "title": "Elenco",
       "unnamed": "Personagem sem nome",
       "unnamedPlace": "Lugar sem nome",
-      "when": "Definido antes de escrever as cenas, para que as cenas possam usá-lo."
+      "when": "Definido antes de escrever as cenas, para que as cenas possam usá-lo.",
+      "inUseNote": "Em uso: todas as cenas com {name} usam esta imagem. Escolha uma imagem criada para usar essa no lugar."
     },
     "style": {
       "cancel": "Parar de criar",
@@ -4056,7 +4031,11 @@
       "wordsPlaceholder": "Materiais, luz, cores, película, época.",
       "write": "Escrever a partir do briefing",
       "writing": "Escrevendo…",
-      "yours": "Sua"
+      "yours": "Sua",
+      "inUse": "Em uso",
+      "openLarge": "Abrir {name} em tamanho grande",
+      "dropHint": "Solte ou cole uma imagem aqui para adicioná-la como sua.",
+      "inUseNote": "Em uso: cada imagem de personagem e cada imagem de cena a usa como referência. Escolha uma imagem criada para usar essa no lugar."
     }
   }
 }

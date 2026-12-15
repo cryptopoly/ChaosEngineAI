@@ -1971,12 +1971,7 @@
     "makeOne": "Créer ce plan",
     "redo": "Rétablir",
     "references": {
-      "addCharacter": "Ajouter un personnage",
-      "addPlace": "Ajouter un lieu",
-      "characters": "Personnages",
-      "description": "À quoi cela ressemble",
-      "name": "Nom",
-      "places": "Lieux"
+      "name": "Nom"
     },
     "reload": "Recharger",
     "removeBody": "{name} quitte le film. Ses prises restent dans le dossier du projet, et Annuler le ramène.",
@@ -2298,20 +2293,14 @@
       }
     },
     "style": {
-      "add": "Ajouter un style",
       "defaultName": "Style",
-      "describe": "Le style en mots : ambiance, matières, lumière",
       "modePictures": "Le style est transmis sous forme d'images : {model} accepte {n, plural, one {# image de référence} other {# images de référence}}.",
       "modeWords": "Le style est intégré à chaque consigne sous forme de mots : {model} ne peut pas accepter d'images de référence.",
       "modeWordsChosen": "Le style est intégré à chaque consigne sous forme de mots, comme défini dans Distribution.",
-      "noPalette": "Ajoutez une image pour lire ses couleurs.",
-      "none": "Pas encore de style. Ajoutez-en un, ou déposez des images de style dans l’onglet Plans.",
       "paletteLabel": "Couleurs lues dans les images",
       "pictureAlt": "{name}, image {n}",
       "removeColour": "Retirer la couleur {colour}",
-      "subtitle": "Captures d'écran ou photos du rendu souhaité : un site, une boutique, une ambiance. Chaque plan suit son style et ses couleurs. Images uniquement ; rien n'est récupéré sur le web.",
       "thisModel": "ce modèle d'image fixe",
-      "title": "Style",
       "use": {
         "auto": "Automatique",
         "autoBody": "En images de référence lorsque le modèle d'image fixe les accepte, sinon en mots dans la consigne.",
@@ -3043,22 +3032,7 @@
     }
   },
   "cast": {
-    "addPicture": "Ajouter une image",
-    "addPictureFor": "Ajouter une image de {name}",
-    "dropHint": "Déposez des images n'importe où dans cet onglet pour ajouter un personnage nommé d'après chaque fichier.",
-    "pickerTitle": "Ajouter une image de {name}",
-    "pictureAlt": "{name}, image {n}",
-    "remove": "Retirer {name}",
-    "removePicture": "Retirer l'image {n}",
-    "room": "{n} sur {max}",
-    "small": "Petite image ; le résultat peut dériver.",
-    "subtitle": "Facultatif. Un nom, quelques mots et jusqu'à {max} images ; les plans qui l'utilisent gardent le même rendu. Un film sans personnage fonctionne aussi.",
-    "title": "Personnages et lieux",
     "unnamed": "Sans nom",
-    "usedBy": "{n, plural, =0 {Pas encore utilisé par un plan} one {Utilisé par # plan} other {Utilisé par # plans}}",
-    "noneShort": "Aucun pour l'instant.",
-    "inEveryShot": "Dans tous les plans",
-    "inEveryShotHint": "Place ce personnage dans tous les plans, maintenant et plus tard. Un plan peut quand même l'exclure dans son éditeur.",
     "emptyNote": "Vide : donnez-lui un nom, quelques mots ou une image, ou retirez-le. D'ici là, aucun plan ne l'utilise."
   },
   "exportTab": {
@@ -4022,7 +3996,8 @@
       "title": "Distribution",
       "unnamed": "Personnage sans nom",
       "unnamedPlace": "Lieu sans nom",
-      "when": "Décidée avant l'écriture des plans, pour que les plans puissent l'utiliser."
+      "when": "Décidée avant l'écriture des plans, pour que les plans puissent l'utiliser.",
+      "inUseNote": "Utilisée : chaque plan avec {name} utilise cette image. Choisissez une image créée pour utiliser celle-ci à la place."
     },
     "style": {
       "cancel": "Arrêter",
@@ -4056,7 +4031,11 @@
       "wordsPlaceholder": "Matières, lumière, couleurs, pellicule, époque.",
       "write": "L'écrire à partir du brief",
       "writing": "Écriture…",
-      "yours": "À vous"
+      "yours": "À vous",
+      "inUse": "Utilisée",
+      "openLarge": "Ouvrir {name} en grand",
+      "dropHint": "Déposez ou collez une image ici pour l'ajouter comme la vôtre.",
+      "inUseNote": "Utilisée : chaque image de personnage et chaque image de plan l'utilise comme référence. Choisissez une image créée pour utiliser celle-ci à la place."
     }
   }
 }

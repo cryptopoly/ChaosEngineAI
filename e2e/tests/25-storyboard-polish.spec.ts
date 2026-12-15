@@ -169,7 +169,8 @@ test("Style: a style card with its palette and how shots use it, and no brand ki
     revision: payload.project.revision, op: "add_reference", args: { kind: "style", name: "House look", images: [bandsPng()] },
   });
   await openProject(page, "Brand check", "Style");
-  await expect(page.getByRole("article", { name: "House look" })).toBeVisible();
+  // The style's picture is in use (added before the step flow, so no made picture), with its colours under it.
+  await expect(page.locator("[data-flow-step=style] [data-in-use]")).toBeVisible();
   await expect(page.getByRole("list", { name: "Colours read from the pictures" }).first().getByRole("button", { name: /^Remove colour #/ })).toHaveCount(3);
   await expect(page.getByRole("region", { name: "Brand kit" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /logo/i })).toHaveCount(0);

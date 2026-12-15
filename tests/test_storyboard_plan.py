@@ -351,6 +351,23 @@ class PlannerTests(StoreCase):
         self.assertLessEqual(max(s["seconds"] for s in out["shots"]), 10.0)
         self.assertEqual((out["filled"]["stretched"], out["filled"]["added"], out["filled"]["short"]), (8, 0, False))
 
+    def test_a_short_film_and_a_count_in_the_brief_get_their_shots(self):
+        """Run 2 bug 9: "in three shots" came back as 5 shots for 15 s, and plan/propose refused fewer than 4."""
+        self.assertEqual(planner.shot_range(10, None, 10.0), (2, 5))
+        self.assertEqual(planner.shot_range(5, None, 10.0), (1, 3))
+        self.assertEqual(planner.shot_range(15, 3, 10.0), (3, 3))
+        asked = planner.shots_asked
+        self.assertEqual([asked("Fix the lamp in a storm, in three shots."), asked("A 2-shot film of a swarm"),
+                          asked("One take: a single shot of the sea"), asked("Told in 4 short shots")], [3, 2, 1, 4])
+        # Some of the shots, no count, or two different counts: none is read.
+        self.assertEqual([asked("The first two shots are at night."), asked("A tea advert"),
+                          asked("three shots of tea, then two shots of cake")], [None, None, None])
+        p = self.op(self.new(), "set_plan", brief="Mara and Theo fix the lamp in a storm, in three shots.", filmSeconds=15)
+        runtime = FakeRuntime([PROPOSAL, RuntimeError("down")])
+        planner.propose(fake_state(runtime), p, self.folder(p), p.plan.brief, 15, None)
+        self.assertIn("exactly 3 shots", runtime.calls[0]["prompt"])
+        self.assertEqual(runtime.calls[0]["json_schema"], planner.propose_schema(3, 3))
+
     def test_the_end_title_the_brief_asks_for_is_kept(self):
         """2026-12-15: "a tense buildup and climax at the end with title ..." gave a film with no end card: the shot
         list bans text in pictures, and nothing else read the brief's cards on the Plan path."""
@@ -469,6 +486,14 @@ class PlanRouteTests(StoryboardRouteCase):
             self.assertEqual(told["changes"]["edits"], [{"shotId": first, "seconds": 2.0}])
             applied = self.op(pid, told["project"]["revision"], "plan_changes", told["changes"])
             self.assertEqual(applied["project"]["shots"][0]["seconds"], 2.0)
+
+    def test_propose_takes_fewer_than_four_shots(self):
+        pid, _ = self.create(shots=0)
+        runtime = FakeRuntime([PROPOSAL, RuntimeError("down")])
+        with mock.patch.object(self.state(), "runtime", runtime), \
+                mock.patch("backend_service.lead.ready.longest_clip", return_value=None):
+            self.post(f"/projects/{pid}/plan/propose", {"brief": "a swarm in an apple tree", "filmSeconds": 10, "shots": 2})
+        self.assertIn("exactly 2 shots", runtime.calls[0]["prompt"])
 
     def test_fill_to_the_asked_length(self):
         pid, _ = self.create(shots=0)

@@ -762,7 +762,7 @@ class _Turn(_Body):
 class ProposeRequest(_Body):
     brief: str = Field("", max_length=4000)
     filmSeconds: float | None = Field(None, ge=5, le=600)
-    shots: int | None = Field(None, ge=4, le=30)  # planner.PLAN_MAX_SHOTS
+    shots: int | None = Field(None, ge=1, le=30)  # planner.PLAN_MAX_SHOTS; a short film may have 1 to 3
 
 
 class FillRequest(_Body):

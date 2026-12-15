@@ -111,6 +111,16 @@ class PlanTests(RestCase):
         project = self.op(project, "edit_project", defaults={"musicModel": "none"})
         self.assertEqual(timeline(project), "skipped")
 
+    def test_clips_are_not_done_while_no_shot_has_its_picture(self):
+        """Run 2 bug 6: the steps read Clips "done" while no shot had a picture yet."""
+        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True)
+        states = {s["id"]: s["state"] for s in self.plan(project)["steps"]}
+        self.assertEqual((states["pictures"], states["clips"]), ("todo", "todo"))
+        project, _tid = self.take(project, 0)
+        project, _tid = self.take(project, 1)
+        states = {s["id"]: s["state"] for s in self.plan(project)["steps"]}
+        self.assertEqual((states["pictures"], states["clips"]), ("done", "todo"))
+
     def test_shots_must_match_the_film_length(self):
         project = self.op(self.new(shots=2), "set_flow", styleSkipped=True)
         project = self.op(project, "set_plan", filmSeconds=30)
@@ -178,6 +188,14 @@ class OrderTests(RestCase):
         project = self.store.load(project.id)
         self.assertEqual([s.referenceImages for s in project.shots], [[ada, felix], []])
         self.assertEqual(self.plan(project)["current"], "pictures")
+
+
+class ShotCountTests(RestCase):
+    def test_the_shots_nudge_gives_the_count_the_brief_asks_for(self):
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        project = self.op(project, "set_plan", brief="Ada takes a swarm, in two shots.", filmSeconds=10)
+        nudge = self.adapter().read(goal="x", project_id=project.id).next_step
+        self.assertIn("The brief asks for 2 shots: write exactly 2.", nudge)
 
 
 class WriterCastTests(RestCase):

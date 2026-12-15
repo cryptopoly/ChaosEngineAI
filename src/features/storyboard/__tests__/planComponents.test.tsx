@@ -98,7 +98,7 @@ describe("Plan tab parts (S8)", () => {
     const html = renderToStaticMarkup(
       <PlanModelBar chatModel={{ name: "Gemma 4", ref: "g", vision: true }} known choices={[]} loading={false} />,
     );
-    expect(html).toContain("Planning with Gemma 4");
+    expect(html).toContain("The writer: Gemma 4");
     expect(html).toContain("reads your pictures");
   });
 

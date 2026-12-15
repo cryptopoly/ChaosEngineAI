@@ -2207,11 +2207,11 @@
         "load": "Load",
         "loading": "Loading…",
         "noVision": "· reads your pictures as their words and colours",
-        "noneBody": "Planning asks a chat model to write the shots. Load one to start; nothing renders until you say so.",
+        "noneBody": "The writer is a chat model: it writes the shots when you ask. Load one to start; nothing renders until you say so.",
         "noneInstalled": "No chat model is installed yet. Download one under Chat > Models, then come back.",
         "noneTitle": "No chat model is loaded.",
         "pickLabel": "Chat model to load",
-        "using": "Planning with {name}",
+        "using": "The writer: {name}",
         "vision": "· reads your pictures",
         "leadHas": "The lead has the chat model. It is free again when the lead is done."
       },
@@ -4078,7 +4078,9 @@
       "addByHand": "Add a shot by hand",
       "toOverview": "Go to Overview",
       "noCastYet": "There is no cast yet. Shots written now cannot use character pictures.",
-      "redo": "Redo all shots"
+      "redo": "Redo all shots",
+      "noWriterLoaded": "No chat model is loaded. Load one at the top of this step and the writer can write.",
+      "noWriterInstalled": "No chat model is installed. Get one under Chat > Models and the writer can write."
     },
     "timeline": {
       "automatic": "Automatic",

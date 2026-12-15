@@ -63,7 +63,7 @@ test("Suggest shots lands the writer's shots as editable shots, and one Undo tak
   const film = await seed(request, "Shots Suggest Film");
   await mockWriter(page, film.mia);
   await openProject(page, "Shots Suggest Film", "Shots");
-  await expect(page.getByText("Planning with Mock Writer 8B")).toBeVisible({ timeout: 20_000 });  // a cold backend reads the hardware first
+  await expect(page.getByText("The writer: Mock Writer 8B")).toBeVisible({ timeout: 20_000 });  // a cold backend reads the hardware first
   await expect(page.getByText("No shots yet. The writer can suggest them from the brief, the length (30 s)")).toBeVisible();
   await page.getByRole("button", { name: "Suggest shots" }).click();
   await expect(page.locator(".flow-shot")).toHaveCount(3);
@@ -136,7 +136,7 @@ test("Rewrite is offered as Use this or Keep mine", async ({ page, request }) =>
   const film = await seed(request, "Shots Rewrite Film", { seconds: [4, 4] });
   await mockWriter(page, film.mia);
   await openProject(page, "Shots Rewrite Film", "Shots");
-  await expect(page.getByText("Planning with Mock Writer 8B")).toBeVisible({ timeout: 20_000 });  // a cold backend reads the hardware first
+  await expect(page.getByText("The writer: Mock Writer 8B")).toBeVisible({ timeout: 20_000 });  // a cold backend reads the hardware first
   const first = page.locator(".flow-shot").first();
   await first.getByRole("button", { name: "Rewrite" }).click();
   const suggestion = first.locator(".flow-suggestion");
@@ -158,4 +158,16 @@ test("a shot with no words is marked and counted on the bar", async ({ page, req
   await expect(page.locator(".flow-shot").nth(1)).toContainText("No words yet, so this shot cannot be made.");
   await expect(page.locator(".flow-len__seg.is-blank")).toHaveCount(1);
   await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Shots\b/ })).toContainText("1 without words");
+});
+
+test("with no chat model the writer's buttons are off and say why (review M2)", async ({ page, request }) => {
+  await seed(request, "Shots No Writer Film");
+  await openProject(page, "Shots No Writer Film", "Shots");
+  const suggest = page.getByRole("button", { name: "Suggest shots" });
+  await expect(suggest).toBeDisabled({ timeout: 20_000 });  // a cold backend reads the hardware first
+  await expect(suggest).toHaveAttribute("title", /^No chat model is (loaded|installed)\./);
+  await page.getByRole("button", { name: "Add a shot by hand" }).click();
+  const first = page.locator(".flow-shot").first();
+  await expect(first.getByRole("button", { name: "Rewrite" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Redo all shots" })).toBeDisabled();
 });

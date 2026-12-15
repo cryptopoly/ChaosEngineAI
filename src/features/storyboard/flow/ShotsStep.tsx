@@ -32,6 +32,16 @@ interface Landed {
   revision: number | null;
 }
 
+type WriterT = (key: string, options: { defaultValue: string }) => string;
+
+/** Why the writer's buttons are off: no chat model loaded (or none installed); null while unknown or loaded. */
+export function writerMissing(known: boolean, loaded: boolean, installed: boolean, t: WriterT): string | null {
+  if (!known || loaded) return null;
+  return installed
+    ? t("flow.shots.noWriterLoaded", { defaultValue: "No chat model is loaded. Load one at the top of this step and the writer can write." })
+    : t("flow.shots.noWriterInstalled", { defaultValue: "No chat model is installed. Get one under Chat > Models and the writer can write." });
+}
+
 function songShown(project: StoryboardProject, guide: FlowStepProps["guide"]): boolean {
   if (project.song || isMusicVideo(project.id)) return true;
   return Boolean(guide?.stages.stages.some((stage) => (stage.id === "song" || stage.id === "lipsync") && stage.applies));
@@ -46,8 +56,10 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
   const { status, reload } = usePlanStatus(project.id, statusKey);
   const hold = useLeadHold();
   const chatModel = status?.chatModel ?? null;
-  // Before the status arrives, ask anyway: the backend says when no chat model is loaded.
-  const canAsk = (status === null || Boolean(chatModel)) && hold === null;
+  // With no chat model loaded the writer's buttons are off and say why (the bar at the top offers a load); before
+  // the status arrives they ask anyway, and the backend says when none is loaded.
+  const noWriter = writerMissing(status !== null, chatModel !== null, (chat.chatModels ?? []).length > 0, t);
+  const canAsk = noWriter === null && hold === null;
   const cap = shotCapOf(status?.shotCap);
   const withSong = songShown(project, guide);
   const target = project.song ? null : plan.filmSeconds;
@@ -114,7 +126,8 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
   const kept = project.proposal ?? null;
   const writerButton = (label: string, redo: boolean, primary = false) => (
     <button type="button" className={primary && !writing ? "primary-button" : `flow-writer-button${writing ? " is-writing" : ""}`}
-      disabled={writing || noBrief || hold !== null || story.busy} title={hold ?? (noBrief ? t("flow.shots.needBrief", { defaultValue: "Write a few words about the film on Overview first." }) : undefined)}
+      disabled={writing || noBrief || hold !== null || noWriter !== null || story.busy}
+      title={hold ?? noWriter ?? (noBrief ? t("flow.shots.needBrief", { defaultValue: "Write a few words about the film on Overview first." }) : undefined)}
       onClick={() => void write(redo)}>
       <PenIcon />
       {writing ? t("flow.shots.writingShots", { defaultValue: "Writing the shots…" }) : label}
@@ -131,7 +144,8 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
       <div className="flow-shots__main">
         <div ref={modelBar}>
           <PlanModelBar chatModel={chatModel} known={status !== null} choices={chat.chatModels ?? []} preferredKey={chat.preferredChatModel}
-            loading={loading} onLoad={chat.onLoadChatModel ? (key) => void load(key) : undefined} />
+            loading={loading} onLoad={chat.onLoadChatModel ? (key) => void load(key) : undefined}
+            onOpenChatModels={deps.onOpenAppTab ? () => deps.onOpenAppTab?.("chat-models") : undefined} />
         </div>
 
         {withSong ? <SongPanel story={story} project={project} onOpenShot={(shotId, field) => onOpenShot(shotId, field)} /> : null}
@@ -214,7 +228,7 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
               style={{ "--flow-shot-ratio": d.exportPreset.replace(":", " / ") } as CSSProperties}>
               {project.shots.map((shot, index) => (
                 <ShotRow key={shot.id} story={story} project={project} shot={shot} number={index + 1} cap={cap}
-                  canAsk={canAsk} hold={hold} onModelMissing={showModelMissing} />
+                  canAsk={canAsk} hold={hold} noWriter={noWriter} onModelMissing={showModelMissing} />
               ))}
             </ol>
             <div className="flow-shots__actions">{addShot}</div>

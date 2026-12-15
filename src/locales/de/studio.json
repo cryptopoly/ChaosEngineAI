@@ -2207,11 +2207,11 @@
         "load": "Laden",
         "loading": "Wird geladen …",
         "noVision": "· liest deine Bilder als Worte und Farben",
-        "noneBody": "Die Planung lässt ein Chat-Modell die Shots schreiben. Lade eins, um zu starten; nichts wird gerendert, bis du es sagst.",
+        "noneBody": "Der Autor ist ein Chatmodell: Er schreibt die Einstellungen, wenn du ihn bittest. Lade eines, um zu beginnen; nichts wird gerendert, bevor du es sagst.",
         "noneInstalled": "Noch kein Chat-Modell installiert. Lade eins unter Chat > Modelle herunter und komm dann zurück.",
         "noneTitle": "Kein Chat-Modell geladen.",
         "pickLabel": "Zu ladendes Chat-Modell",
-        "using": "Planung mit {name}",
+        "using": "Der Autor: {name}",
         "vision": "· liest deine Bilder",
         "leadHas": "Die Projektleitung hat das Chat-Modell. Es ist wieder frei, wenn sie fertig ist."
       },
@@ -4078,7 +4078,9 @@
       "addByHand": "Shot von Hand hinzufügen",
       "toOverview": "Zum Überblick",
       "noCastYet": "Es gibt noch keine Besetzung. Jetzt geschriebene Shots können keine Figurenbilder verwenden.",
-      "redo": "Alle Shots neu schreiben"
+      "redo": "Alle Shots neu schreiben",
+      "noWriterLoaded": "Es ist kein Chatmodell geladen. Lade oben in diesem Schritt eines, dann kann der Autor schreiben.",
+      "noWriterInstalled": "Es ist kein Chatmodell installiert. Hol dir eines unter Chat > Modelle, dann kann der Autor schreiben."
     },
     "timeline": {
       "automatic": "Automatisch",

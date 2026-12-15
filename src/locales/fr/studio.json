@@ -2207,11 +2207,11 @@
         "load": "Charger",
         "loading": "Chargement…",
         "noVision": "· lit vos images en mots et en couleurs",
-        "noneBody": "La planification demande à un modèle de discussion d'écrire les plans. Chargez-en un pour commencer ; rien n'est généré tant que vous ne l'avez pas dit.",
+        "noneBody": "Le scénariste est un modèle de chat : il écrit les plans quand vous le demandez. Chargez-en un pour commencer ; rien n'est rendu tant que vous ne le dites pas.",
         "noneInstalled": "Aucun modèle de discussion n'est encore installé. Téléchargez-en un dans Discussion > Modèles, puis revenez.",
         "noneTitle": "Aucun modèle de discussion n'est chargé.",
         "pickLabel": "Modèle de discussion à charger",
-        "using": "Planification avec {name}",
+        "using": "Le scénariste : {name}",
         "vision": "· lit vos images",
         "leadHas": "Le chef de projet a le modèle de chat. Il est de nouveau libre quand le chef de projet a terminé."
       },
@@ -4078,7 +4078,9 @@
       "addByHand": "Ajouter un plan à la main",
       "toOverview": "Aller à Aperçu",
       "noCastYet": "Pas encore de distribution. Les plans écrits maintenant ne pourront pas utiliser d’images de personnages.",
-      "redo": "Réécrire tous les plans"
+      "redo": "Réécrire tous les plans",
+      "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un en haut de cette étape et le scénariste pourra écrire.",
+      "noWriterInstalled": "Aucun modèle de chat n'est installé. Obtenez-en un dans Chat > Modèles et le scénariste pourra écrire."
     },
     "timeline": {
       "automatic": "Automatique",

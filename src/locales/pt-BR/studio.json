@@ -2207,11 +2207,11 @@
         "load": "Carregar",
         "loading": "Carregando…",
         "noVision": "· lê suas imagens como palavras e cores",
-        "noneBody": "O planejamento pede a um modelo de chat que escreva os planos. Carregue um para começar; nada é renderizado até você dizer.",
+        "noneBody": "O roteirista é um modelo de chat: ele escreve as tomadas quando você pede. Carregue um para começar; nada é renderizado até você mandar.",
         "noneInstalled": "Nenhum modelo de chat instalado ainda. Baixe um em Chat > Modelos e volte depois.",
         "noneTitle": "Nenhum modelo de chat carregado.",
         "pickLabel": "Modelo de chat para carregar",
-        "using": "Planejando com {name}",
+        "using": "O roteirista: {name}",
         "vision": "· lê suas imagens",
         "leadHas": "O líder está com o modelo de chat. Ele fica livre de novo quando o líder terminar."
       },
@@ -4078,7 +4078,9 @@
       "addByHand": "Adicionar um plano à mão",
       "toOverview": "Ir para Visão geral",
       "noCastYet": "Ainda não há elenco. Planos escritos agora não podem usar imagens de personagens.",
-      "redo": "Refazer todos os planos"
+      "redo": "Refazer todos os planos",
+      "noWriterLoaded": "Nenhum modelo de chat está carregado. Carregue um no topo desta etapa e o roteirista poderá escrever.",
+      "noWriterInstalled": "Nenhum modelo de chat está instalado. Obtenha um em Chat > Modelos e o roteirista poderá escrever."
     },
     "timeline": {
       "automatic": "Automático",

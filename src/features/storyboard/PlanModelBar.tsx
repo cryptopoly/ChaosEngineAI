@@ -1,5 +1,5 @@
 /**
- * The chat model line at the top of the Plan tab (S8). With a model loaded: its name, and whether it reads the
+ * The chat model line at the top of the Shots step (S8). With a model loaded: its name, and whether it reads the
  * style pictures or only their words. Without one: a plain sentence and a way to load one of the installed
  * chat models right here (the app stays on this tab while it loads).
  */
@@ -24,9 +24,11 @@ export interface PlanModelBarProps {
   preferredKey?: string | null;
   loading: boolean;
   onLoad?: (key: string) => void;
+  /** Opens Chat > Models, offered when no chat model is installed. */
+  onOpenChatModels?: () => void;
 }
 
-export function PlanModelBar({ chatModel, known, choices, preferredKey, loading, onLoad }: PlanModelBarProps) {
+export function PlanModelBar({ chatModel, known, choices, preferredKey, loading, onLoad, onOpenChatModels }: PlanModelBarProps) {
   const { t } = useTranslation("studio");
   const [pick, setPick] = useState<string>(preferredKey && choices.some((c) => c.key === preferredKey) ? preferredKey : choices[0]?.key ?? "");
   useEffect(() => {
@@ -46,7 +48,7 @@ export function PlanModelBar({ chatModel, known, choices, preferredKey, loading,
       <p className="plan-model" role="status">
         <span className="plan-model__dot" aria-hidden="true" />
         <span>
-          {t("board.plan.model.using", { defaultValue: "Planning with {name}", name: chatModel.name })}
+          {t("board.plan.model.using", { defaultValue: "The writer: {name}", name: chatModel.name })}
         </span>
         <span className="muted-text">
           {chatModel.vision
@@ -67,7 +69,7 @@ export function PlanModelBar({ chatModel, known, choices, preferredKey, loading,
     <div className="callout warning plan-model-missing" role="status">
       <p>
         <strong>{t("board.plan.model.noneTitle", { defaultValue: "No chat model is loaded." })}</strong>{" "}
-        {t("board.plan.model.noneBody", { defaultValue: "Planning asks a chat model to write the shots. Load one to start; nothing renders until you say so." })}
+        {t("board.plan.model.noneBody", { defaultValue: "The writer is a chat model: it writes the shots when you ask. Load one to start; nothing renders until you say so." })}
       </p>
       {choices.length > 0 && onLoad ? (
         <div className="plan-model-missing__load">
@@ -92,9 +94,16 @@ export function PlanModelBar({ chatModel, known, choices, preferredKey, loading,
           </button>
         </div>
       ) : (
-        <p className="muted-text">
-          {t("board.plan.model.noneInstalled", { defaultValue: "No chat model is installed yet. Download one under Chat > Models, then come back." })}
-        </p>
+        <div className="plan-model-missing__load">
+          <p className="muted-text">
+            {t("board.plan.model.noneInstalled", { defaultValue: "No chat model is installed yet. Download one under Chat > Models, then come back." })}
+          </p>
+          {onOpenChatModels ? (
+            <button type="button" className="secondary-button" onClick={onOpenChatModels}>
+              {t("flow.overview.models.openChat", { defaultValue: "Open Chat Models" })}
+            </button>
+          ) : null}
+        </div>
       )}
     </div>
   );

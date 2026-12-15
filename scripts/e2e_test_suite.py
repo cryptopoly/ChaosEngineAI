@@ -2776,10 +2776,16 @@ def phase_7(cap: Capability) -> PhaseResult:
 
         return check(sys.modules[__name__])
 
+    def _studio_clip_sizes():
+        from e2e_phases.studio_clip_sizes import check
+
+        return check(sys.modules[__name__])
+
     for name, fn in [("diagnostics-snapshot", _snapshot), ("diagnostics-log-tail", _log_tail),
                       ("no orphan workers", _no_orphans), ("runtime idle/loaded", _idle_state),
                       ("strongControlBorders round trip", _border_setting),
                       ("Project lead API (hidden thread, ready check, start refused with no model, bounds, no run from a plain chat)", _keep_going),
+                      ("Studio flow: clip sizes", _studio_clip_sizes),
                       ("Chat quality tiers (draft <= standard <= final per installed model)", _studio_tiers),
             ("Chat Storyboard tools only for a turn about a film (FU-231, in process)",
              lambda: _rtx4090.studio_staging(sys.modules[__name__])),

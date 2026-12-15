@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { PlusIcon } from "../../../components/icons/ActionIcons";
 import { WaveformCanvas } from "../../../components/WaveformCanvas";
 import { ProjectImage } from "../ProjectMedia";
-import { thumbnailOf } from "../storyboardLogic";
+import { activeTakeOf, thumbnailOf } from "../storyboardLogic";
 import { usePeaks } from "./usePeaks";
 import { ClipSoundSwitch, type ClipSoundSwitchProps } from "./ClipSoundSwitch";
 import {
@@ -205,9 +205,12 @@ export function TimelineClip(props: TimelineClipProps) {
         end: Math.round(model.end * 10) / 10,
       });
 
+  // A shot with no clip yet holds its picture: hatched and labelled, so it never reads as a clip (design review m16).
+  const held = model.laneId === "picture" && !model.missing && model.shot ? !activeTakeOf(model.shot)?.clip : false;
   const classes = [
     "timeline__clip",
     `timeline__clip--${model.laneId}`,
+    held ? "timeline__clip--held" : "",
     selected ? "timeline__clip--selected" : "",
     model.missing ? "timeline__clip--missing" : "",
     model.clip?.duck ? "timeline__clip--ducked" : "",
@@ -256,6 +259,7 @@ export function TimelineClip(props: TimelineClipProps) {
         />
       ))}
       <span className="timeline__clip-name">{model.label}</span>
+      {held ? <span className="timeline__held">{t("board.compare.noClip", { defaultValue: "No clip" })}</span> : null}
       {model.laneId === "native" && model.shot ? (
         <span className="timeline__level" title={`${model.shot.nativeSoundDb} dB`}>
           <span

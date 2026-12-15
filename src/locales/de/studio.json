@@ -4107,13 +4107,13 @@
         "make": "Bei {time} erzeugen",
         "making": "Der Klang für {time} wird erzeugt…",
         "model": "Modell",
-        "needs": "Hier kann kein Klangmodell laufen ({reason}). Hol dir {model} unter Musik > Modelle.",
         "noModel": "Hier kann kein Klangmodell laufen. Installiere eines unter Musik > Modelle.",
         "none": "Keine Effekte",
         "noneLine": "In diesem Film werden keine Effekte erzeugt. Die Clips behalten ihren eigenen Ton, wenn er an ist.",
         "one": "Ein Effekt mit {model}",
         "seconds": "Sekunden",
-        "title": "Effekte"
+        "title": "Effekte",
+        "needsGet": "Es ist noch kein Klangmodell installiert. Hol dir {model} unter Musik > Modelle."
       },
       "empty": "Noch nichts zusammenzustellen. Erzeuge zuerst die Clips.",
       "heldByBatch": "Warte, bis die Shots fertig sind.",

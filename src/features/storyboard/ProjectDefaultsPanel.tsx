@@ -3,10 +3,11 @@
  * each still model with its time per still at the project size, and the words of Automatic for a still model (the
  * model that keeps a character's look when one is installed).
  */
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardStillModels } from "../../api/storyboard";
 import { formatDuration } from "../../components/RunEstimateStrip";
+import { FilmAdviceContext } from "./FilmModelAdvice";
 import { stillModelPick } from "./storyboardLogic";
 
 export interface ModelChoice {
@@ -41,6 +42,9 @@ export function ModelSelect({
 }) {
   const { t } = useTranslation("studio");
   const known = value == null || choices.some((choice) => choice.id === value);
+  // A chosen model that is not installed: its catalogue name, never its repo id (design review m6).
+  const advice = useContext(FilmAdviceContext);
+  const missingName = !known && value ? [...advice.image, ...advice.video].find((row) => row.id === value)?.name : undefined;
   const timed = (choice: ModelChoice) => {
     const seconds = secondsOf?.(choice.id);
     return seconds != null
@@ -52,7 +56,11 @@ export function ModelSelect({
       <span className="eyebrow">{icon}{label}</span>
       <select className="text-input" value={value ?? ""} disabled={disabled} onChange={(event) => onChange(event.target.value || null)}>
         <option value="">{automaticLabel ?? t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
-        {!known && value ? <option value={value}>{value}</option> : null}
+        {!known && value ? (
+          <option value={value}>
+            {missingName ? t("flow.overview.models.notInstalled", { defaultValue: "{name} (not installed)", name: missingName }) : value}
+          </option>
+        ) : null}
         {choices.map((choice) => (
           <option key={choice.id} value={choice.id}>{timed(choice)}</option>
         ))}

@@ -94,6 +94,7 @@ export function TimelineCards({ story, project, ctx, onOpenMusicModels }: Timeli
         disabled={ctx.disabled}
         onChooseModel={(choice) => void story.op("edit_project", { defaults: { soundModel: choice } })}
         onChanged={changed}
+        onOpenModels={onOpenMusicModels}
       />
     </div>
   );

@@ -53,7 +53,8 @@ export function FilmSoFar({ story, project, timeline, render, onOpenShot, qualit
   const clips = clipCount(project);
   const stills = stillOnlyCount(project);
   const stale = staleCount(project);
-  const cast = project.references.characters.length + project.references.places.length + (project.references.styles?.length ?? 0);
+  // The cast is the characters; the style and the places are not people in the film (design review m7).
+  const cast = project.references.characters.filter((ref) => ref.name.trim() || ref.description.trim() || ref.images.length > 0).length;
 
   return (
     <>

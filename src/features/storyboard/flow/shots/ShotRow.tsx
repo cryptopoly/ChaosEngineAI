@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { reworkStoryboardShot, type StoryboardRework } from "../../../../api/storyboardPlan";
-import { ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardShot } from "../../../../types";
 import { ProjectImage } from "../../ProjectMedia";
 import { activeTakeOf } from "../../storyboardLogic";
@@ -195,12 +195,14 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
               return (
                 <button key={reference.id} type="button" className="flow-cast-toggle" aria-pressed={on} disabled={locked}
                   onClick={() => void story.op("set_shot_cast", { shotId: shot.id, characters: toggledCast(inShot, reference.id) })}>
+                  {/* In: a tick and a solid fill; out: a dashed outline; no picture: the initial (design review m2). */}
                   {reference.images[0] ? (
                     <ProjectImage projectId={project.id} rel={reference.images[0].path} version={reference.images[0].hash} thumb={128} />
                   ) : (
-                    <span className="flow-cast-toggle__blank" aria-hidden="true" />
+                    <span className="flow-cast-toggle__blank" aria-hidden="true">{label.slice(0, 1).toUpperCase()}</span>
                   )}
                   {label}
+                  {on ? <CheckIcon className="flow-cast-toggle__tick" width={14} height={14} aria-hidden="true" /> : null}
                 </button>
               );
             })

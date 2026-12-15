@@ -241,6 +241,18 @@ describe("the lanes and the step on the mixer", () => {
     expect(renderToStaticMarkup(<Timeline {...base} />)).not.toContain("timeline__lane--title");
   });
 
+  it("hatches and labels a shot with no clip yet, which holds its picture (design review m16)", () => {
+    const still = { id: "t", still: "media/s2/t/still.png", clip: null, hashes: { still: "hs" }, settings: {}, measuredSeconds: null, createdAt: 0, origin: "batch", basis: null };
+    const p = project({ shots: [shot("s1"), shot("s2", { takes: [still as never] })] });
+    const lanes = buildLanes(p, timeline(), "Shot {n}");
+    const html = renderToStaticMarkup(
+      <Timeline projectId="abc" durationS={8} pxPerSecond={10} playheadS={0} lanes={lanes} laneLabels={{ picture: "Clips", native: "Clip sound", voice: "Voice", sfx: "Effects", music: "Music" }} selectedId={null} selectedType={null}
+        onSelect={noop} onCommit={noop} onRelink={noop} onKeyDown={noop} onAdd={noop} onSeek={noop} onClearSelection={noop} />,
+    );
+    expect(html.match(/timeline__clip--held/g)).toHaveLength(1);
+    expect(html).toMatch(/data-clip-id="s2"[^]*?class="timeline__held">No clip</);
+  });
+
   it("puts the step's cards under the lanes with the playhead", () => {
     const story = { busy: false, op: async () => true, opFrom: async () => true, reload: async () => undefined, undo: async () => undefined, redo: async () => undefined } as unknown as UseStoryboardResult;
     const seen: number[] = [];

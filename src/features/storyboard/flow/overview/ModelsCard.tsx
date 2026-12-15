@@ -77,6 +77,8 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
       : t("flow.overview.models.automaticNone", { defaultValue: "Automatic (none installed yet)" });
   };
   const noneInstalled = (rows: MusicModelVariant[]) => audio !== null && !rows.some(isReady);
+  // Pictures and Clips with nothing installed say so, as Music and Effects do (design review m5).
+  const noneYet = t("flow.overview.models.automaticNone", { defaultValue: "Automatic (none installed yet)" });
 
   return (
     <section className="flow-card" aria-labelledby="flow-overview-models">
@@ -114,14 +116,15 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
         <ModelSelect icon={<Icon name="image" />} label={t("flow.overview.models.pictures", { defaultValue: "Pictures" })}
           value={d.imageModel} choices={imageModels} disabled={busy}
           onChange={(id) => set({ imageModel: id, finalImageModel: id })}
-          automaticLabel={pictures.automaticLabel} secondsOf={secondsOf} hint={pictures.hint} />
+          automaticLabel={pictures.automaticLabel ?? (imageModels.length === 0 ? noneYet : undefined)} secondsOf={secondsOf} hint={pictures.hint} />
         <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} cast={cast} notice={adviceNotice}
           onPick={(id) => set({ imageModel: id, finalImageModel: id })} />
       </div>
 
       <div className="flow-model-row" data-kind="clips">
         <ModelSelect icon={<Icon name="video" />} label={t("flow.overview.models.clips", { defaultValue: "Clips" })}
-          value={d.videoModel} choices={videoModels} disabled={busy} onChange={(id) => set({ videoModel: id })} />
+          value={d.videoModel} choices={videoModels} disabled={busy} onChange={(id) => set({ videoModel: id })}
+          automaticLabel={videoModels.length === 0 ? noneYet : undefined} />
         <FilmModelAdvice kind="video" value={d.videoModel} notice={adviceNotice} onPick={(id) => set({ videoModel: id })} />
       </div>
 

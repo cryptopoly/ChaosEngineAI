@@ -4107,13 +4107,13 @@
         "make": "Le faire à {time}",
         "making": "Création du son pour {time}…",
         "model": "Modèle",
-        "needs": "Aucun modèle de son ne peut tourner ici ({reason}). Obtenez {model} dans Musique > Modèles.",
         "noModel": "Aucun modèle de son ne peut tourner ici. Installez-en un dans Musique > Modèles.",
         "none": "Pas d'effets",
         "noneLine": "Aucun effet n'est fait pour ce film. Les clips gardent leur propre son quand il est activé.",
         "one": "Un effet avec {model}",
         "seconds": "Secondes",
-        "title": "Effets"
+        "title": "Effets",
+        "needsGet": "Aucun modèle de son n’est encore installé. Obtenez {model} dans Musique > Modèles."
       },
       "empty": "Rien à assembler pour l'instant. Faites d'abord les clips.",
       "heldByBatch": "Attendez la fin des plans en cours.",

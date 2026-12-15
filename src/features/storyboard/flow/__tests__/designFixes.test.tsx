@@ -8,15 +8,35 @@ import { describe, expect, it, vi } from "vitest";
 import type { StoryboardGuide, StoryboardProject } from "../../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    i18n: { language: "en" },
+    t: (key: string, options: Record<string, unknown> = {}) =>
+      String(options.defaultValue ?? key)
+        .replace(/\{(\w+), plural, (?:=0 \{[^}]*\} )?one \{([^}]*)\} other \{([^}]*)\}\}/g, (_m, name: string, one: string, other: string) => (options[name] === 1 ? one : other).replace("#", String(options[name])))
+        .replace(/\{(\w+)\}/g, (match, name: string) => (name in options ? String(options[name]) : match)),
+  }),
+}));
+const effects = vi.hoisted(() => ({ info: null as unknown }));
+vi.mock("../timeline/timelineApi", async (original) => ({
+  ...(await original<object>()),
+  getEffectsInfo: vi.fn(async () => effects.info),
+}));
 
+import { mountHook } from "../../__tests__/hookRunner";
+import { FilmAdviceContext } from "../../FilmModelAdvice";
 import { PausedBatchBar } from "../../PausedBatchBar";
+import { ModelSelect } from "../../ProjectDefaultsPanel";
 import { renderText } from "../../ProjectCard";
 import { cardStatus, renderOf } from "../../useStoryboardProjects";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { batch, shot, take } from "../../variations/__tests__/fixtures";
 import { defaultPictureCount, makingSlots } from "../pictures/makingLogic";
 import { FlowTile, MakingTile, RunStrip } from "../pictures/parts";
+import { FilmSoFar } from "../overview/FilmSoFar";
+import { ShotRow } from "../shots/ShotRow";
 import { nameList, uncastNames, uncastShotIds } from "../shots/uncastLogic";
+import { EffectsCard } from "../timeline/EffectsCard";
 
 const t = ((key: string, options: Record<string, unknown> = {}) =>
   String(options.defaultValue ?? key).replace(/\{(\w+)\}/g, (match, name: string) => (name in options ? String(options[name]) : match))) as never;
@@ -137,5 +157,58 @@ describe("tiles and counts (review m1, m10)", () => {
     const withRef = { references: { characters: [{ id: "r1", name: "Mara", description: "", images: [{ path: "m.png", hash: "h" }] }], places: [], styles: [] } } as unknown as StoryboardProject;
     expect(defaultPictureCount(withRef, shot([], { referenceImages: ["r1"] }))).toBe(2);
     expect(defaultPictureCount(withRef, shot([], { referenceImages: [] }))).toBe(4);
+  });
+});
+
+describe("smaller fixes (review m2, m4, m6, m7)", () => {
+  it("Effects with no sound model: one sentence and the way to Music > Models, as on the Music card", async () => {
+    effects.info = {
+      choice: null, models: [], seconds: 4, model: null, estimate: null,
+      needed: { id: "sa3", name: "Stable Audio 3 Small SFX", installed: false },
+      reason: "The sounds pack is not installed. Install it from Music > Models.",
+    };
+    const open = vi.fn();
+    const mounted = mountHook(() => EffectsCard({ projectId: "p", revision: 1, playheadS: 0, heldBy: null, disabled: false, onChooseModel: vi.fn(), onChanged: vi.fn(), onOpenModels: open }));
+    await new Promise((r) => setTimeout(r, 0));
+    const html = renderToStaticMarkup(mounted.now);
+    expect(html).toContain("No sound model is installed yet. Get Stable Audio 3 Small SFX under Music &gt; Models.");
+    expect(html).not.toContain("The sounds pack is not installed");
+    expect(html).toContain(">Open Music Models</button>");
+  });
+
+  it("a chosen model that is not installed shows its catalogue name, not its repo id", () => {
+    const html = renderToStaticMarkup(
+      <FilmAdviceContext.Provider value={{ image: [], video: [{ id: "dgrauet/ltx-2.5-mlx-q4", name: "LTX-2.5" }] }}>
+        <ModelSelect label="Clips" value="dgrauet/ltx-2.5-mlx-q4" choices={[]} disabled={false} onChange={vi.fn()} />
+      </FilmAdviceContext.Provider>,
+    );
+    expect(html).toContain(">LTX-2.5 (not installed)</option>");
+    expect(html).not.toContain(">dgrauet/ltx-2.5-mlx-q4<");
+  });
+
+  it("The film so far counts the characters only, not the style and the places", () => {
+    const p = {
+      id: "p", revision: 1, shots: [shot([], { id: "s1" })], audio: [], batches: [], defaults: { exportPreset: "16:9", width: 1280, height: 720 },
+      references: {
+        characters: [{ id: "m", name: "Mara", description: "", images: [] }, { id: "t", name: "Theo", description: "", images: [] }],
+        places: [{ id: "h", name: "Harbour", description: "", images: [] }],
+        styles: [{ id: "st", name: "", description: "warm film", images: [] }],
+      },
+    } as unknown as StoryboardProject;
+    const story = { batch: null, batchProgress: null, busy: false, op: vi.fn() } as unknown as UseStoryboardResult;
+    const html = renderToStaticMarkup(<FilmSoFar story={story} project={p} timeline={{ shots: [], audio: [], total: 4, problems: [] } as never} onOpenShot={vi.fn()} />);
+    expect(html).toContain("2 in the cast");
+  });
+
+  it("a shot's cast chips: a tick for in, a dashed chip for out, the initial when there is no picture", () => {
+    const p = {
+      id: "p", revision: 1, defaults: { width: 1280, height: 720 }, batches: [],
+      references: { characters: [{ id: "m", name: "Mara", description: "", images: [] }, { id: "k", name: "skipper", description: "", images: [] }], places: [], styles: [] },
+      shots: [shot([], { id: "s1", referenceImages: ["m"] })],
+    } as unknown as StoryboardProject;
+    const story = { busy: false, op: vi.fn() } as unknown as UseStoryboardResult;
+    const html = renderToStaticMarkup(<ShotRow story={story} project={p} shot={p.shots[0]} number={1} cap={10} canAsk={false} hold={null} onModelMissing={vi.fn()} />);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*>M<\/span>Mara<svg[^>]*class="flow-cast-toggle__tick"/);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>(?:(?!<\/button>).)*>S<\/span>skipper<\/button>/);
   });
 });

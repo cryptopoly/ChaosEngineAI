@@ -56,7 +56,10 @@
 .flow-stepper output { min-width: 3.2em; text-align: center; font-weight: 600; }
 .flow-cast-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border: 1px solid var(--border-control); border-radius: 999px; background: transparent; color: var(--muted-strong); font-size: 0.82rem; cursor: pointer; }
 .flow-cast-toggle img, .flow-cast-toggle .flow-cast-toggle__blank { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: var(--panel-alt); display: inline-block; }
-.flow-cast-toggle[aria-pressed="true"] { border-color: var(--accent-storyboard); background: color-mix(in srgb, var(--accent-storyboard) 22%, transparent); color: var(--text); }
+.flow-cast-toggle[aria-pressed="false"] { border-style: dashed; }
+.flow-cast-toggle .flow-cast-toggle__blank { display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 600; color: var(--muted-strong); }
+.flow-cast-toggle[aria-pressed="true"] { border-color: var(--accent-storyboard); background: color-mix(in srgb, var(--accent-storyboard) 34%, transparent); color: var(--text); font-weight: 600; }
+.flow-cast-toggle__tick { flex: none; color: var(--accent-storyboard); }
 .flow-suggestion { border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .flow-suggestion p { margin: 0; }
 

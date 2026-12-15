@@ -4056,6 +4056,92 @@
       "toOverview": "Aller à Aperçu",
       "noCastYet": "Pas encore de distribution. Les plans écrits maintenant ne pourront pas utiliser d’images de personnages.",
       "redo": "Réécrire tous les plans"
+    },
+    "timeline": {
+      "automatic": "Automatique",
+      "automaticWith": "Automatique ({model})",
+      "effects": {
+        "cancelled": "Arrêté. Aucun son n'a été fait.",
+        "describe": "Décrire un son",
+        "hint": "Pierre qui grince à l'ouverture d'une porte",
+        "make": "Le faire à {time}",
+        "making": "Création du son pour {time}…",
+        "model": "Modèle",
+        "needs": "Aucun modèle de son ne peut tourner ici ({reason}). Obtenez {model} dans Musique > Modèles.",
+        "noModel": "Aucun modèle de son ne peut tourner ici. Installez-en un dans Musique > Modèles.",
+        "none": "Pas d'effets",
+        "noneLine": "Aucun effet n'est fait pour ce film. Les clips gardent leur propre son quand il est activé.",
+        "one": "Un effet avec {model}",
+        "seconds": "Secondes",
+        "title": "Effets"
+      },
+      "empty": "Rien à assembler pour l'instant. Faites d'abord les clips.",
+      "heldByBatch": "Attendez la fin des plans en cours.",
+      "lane": {
+        "clipSound": "Son des clips",
+        "clips": "Clips",
+        "noTitle": "Pas de titre.",
+        "title": "Titre"
+      },
+      "loading": "Lecture…",
+      "music": {
+        "cancelled": "Arrêté. Aucune prise n'a été faite.",
+        "count": "Prises",
+        "inFilm": "Dans le film",
+        "length": "{seconds} s : les {film} s du film et {spare} s de plus, en fondu à la fin, pour que la musique ne s'arrête jamais avant le film.",
+        "make": "{n, plural, one {Faire # prise} other {Faire # prises}}",
+        "makeMore": "{n, plural, one {Faire # prise de plus} other {Faire # prises de plus}}",
+        "makingTakes": "{n, plural, one {Création de # prise…} other {Création de # prises…}}",
+        "model": "Modèle",
+        "needs": "Aucun modèle de musique ne peut tourner ici ({reason}). Obtenez {model} dans Musique > Modèles.",
+        "noModel": "Aucun modèle de musique ne peut tourner ici ({reason}). Installez-en un dans Musique > Modèles.",
+        "none": "Pas de musique",
+        "noneLine": "Pas de musique dans ce film.",
+        "pause": "Mettre {take} en pause",
+        "play": "Écouter {take}",
+        "take": "Prise {n}",
+        "takeOut": "Retirer la musique du film",
+        "takes": "{n, plural, one {# prise} other {# prises}}",
+        "takesList": "Prises de musique",
+        "title": "Musique",
+        "use": "Utiliser celle-ci",
+        "words": "La musique en mots",
+        "wordsHint": "Instruments, ambiance, tempo, où elle monte et comment elle finit.",
+        "write": "L'écrire depuis le brief",
+        "writing": "Écriture…",
+        "written": "Écrit par {model} en {seconds} s. Modifiez ce que vous voulez avant de faire les prises."
+      },
+      "notReady": "{model} (pas prêt)",
+      "openClips": "Ouvrir Clips",
+      "openShots": "Ouvrir les plans",
+      "stop": "Arrêter",
+      "time": {
+        "estimated": "Estimé",
+        "estimatedBasis": "Calculé à partir des chiffres du modèle, pas encore mesuré sur cet ordinateur.",
+        "line": "{what} : environ {time}",
+        "measured": "Mesuré",
+        "measuredBasis": "{n, plural, one {D'après # exécution de ce modèle sur cet ordinateur.} other {D'après # exécutions de ce modèle sur cet ordinateur.}}",
+        "unknown": "{what} : aucune durée connue pour ce modèle."
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}, {name}, de {start} à {end} secondes"
+      },
+      "together": {
+        "body": "Toutes les pistes au même endroit : les clips dans l'ordre, la musique dessous, les répliques, les effets et le titre. Faites glisser un son pour le déplacer, ou ses bords pour le couper.",
+        "clipSound": "Les clips gardent leur propre son",
+        "clipSoundMixed": "Certains plans jouent leur propre son, d'autres non. Le niveau de chaque plan est dans son inspecteur.",
+        "endText": "Titre",
+        "endTitle": "Afficher le titre à la fin",
+        "endTitleNote": "Affiché {seconds} s après le dernier plan, dans le film exporté et dans le lecteur du film entier. La musique continue dessous et s'efface.",
+        "seconds": "Secondes",
+        "title": "Image et son ensemble"
+      },
+      "voice": {
+        "add": "Ajouter une réplique à {time}",
+        "body": "Ajoutez une réplique parlée depuis la bibliothèque de voix ou un fichier. Créez d'abord les répliques dans Voice Studio.",
+        "count": "{n, plural, =0 {Pas encore de réplique.} one {# réplique dans le film.} other {# répliques dans le film.}}",
+        "title": "Voix"
+      }
     }
   }
 }

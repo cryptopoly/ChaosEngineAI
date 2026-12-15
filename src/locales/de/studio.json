@@ -4056,6 +4056,92 @@
       "toOverview": "Zum Überblick",
       "noCastYet": "Es gibt noch keine Besetzung. Jetzt geschriebene Shots können keine Figurenbilder verwenden.",
       "redo": "Alle Shots neu schreiben"
+    },
+    "timeline": {
+      "automatic": "Automatisch",
+      "automaticWith": "Automatisch ({model})",
+      "effects": {
+        "cancelled": "Gestoppt. Es wurde kein Klang erzeugt.",
+        "describe": "Einen Klang beschreiben",
+        "hint": "Stein knirscht, während sich ein Tor öffnet",
+        "make": "Bei {time} erzeugen",
+        "making": "Der Klang für {time} wird erzeugt…",
+        "model": "Modell",
+        "needs": "Hier kann kein Klangmodell laufen ({reason}). Hol dir {model} unter Musik > Modelle.",
+        "noModel": "Hier kann kein Klangmodell laufen. Installiere eines unter Musik > Modelle.",
+        "none": "Keine Effekte",
+        "noneLine": "In diesem Film werden keine Effekte erzeugt. Die Clips behalten ihren eigenen Ton, wenn er an ist.",
+        "one": "Ein Effekt mit {model}",
+        "seconds": "Sekunden",
+        "title": "Effekte"
+      },
+      "empty": "Noch nichts zusammenzustellen. Erzeuge zuerst die Clips.",
+      "heldByBatch": "Warte, bis die Shots fertig sind.",
+      "lane": {
+        "clipSound": "Clip-Ton",
+        "clips": "Clips",
+        "noTitle": "Kein Titel.",
+        "title": "Titel"
+      },
+      "loading": "Wird gelesen…",
+      "music": {
+        "cancelled": "Gestoppt. Es wurde keine Version erzeugt.",
+        "count": "Versionen",
+        "inFilm": "Im Film",
+        "length": "{seconds} s: die {film} s des Films und {spare} s mehr, am Ende ausgeblendet, damit die Musik nie vor dem Film endet.",
+        "make": "{n, plural, one {# Version erzeugen} other {# Versionen erzeugen}}",
+        "makeMore": "{n, plural, one {# weitere Version erzeugen} other {# weitere Versionen erzeugen}}",
+        "makingTakes": "{n, plural, one {# Version wird erzeugt…} other {# Versionen werden erzeugt…}}",
+        "model": "Modell",
+        "needs": "Hier kann kein Musikmodell laufen ({reason}). Hol dir {model} unter Musik > Modelle.",
+        "noModel": "Hier kann kein Musikmodell laufen ({reason}). Installiere eines unter Musik > Modelle.",
+        "none": "Keine Musik",
+        "noneLine": "In diesem Film gibt es keine Musik.",
+        "pause": "{take} pausieren",
+        "play": "{take} abspielen",
+        "take": "Version {n}",
+        "takeOut": "Die Musik aus dem Film nehmen",
+        "takes": "{n, plural, one {# Version} other {# Versionen}}",
+        "takesList": "Musikversionen",
+        "title": "Musik",
+        "use": "Diese verwenden",
+        "words": "Die Musik in Worten",
+        "wordsHint": "Instrumente, Stimmung, Tempo, wo sie sich steigert und wie sie endet.",
+        "write": "Aus dem Briefing schreiben",
+        "writing": "Wird geschrieben…",
+        "written": "Geschrieben von {model} in {seconds} s. Ändere, was du willst, bevor du die Versionen erzeugst."
+      },
+      "notReady": "{model} (nicht bereit)",
+      "openClips": "Clips öffnen",
+      "openShots": "Die Shots öffnen",
+      "stop": "Stoppen",
+      "time": {
+        "estimated": "Geschätzt",
+        "estimatedBasis": "Aus den Angaben des Modells berechnet, auf diesem Computer noch nicht gemessen.",
+        "line": "{what}: etwa {time}",
+        "measured": "Gemessen",
+        "measuredBasis": "{n, plural, one {Aus # Lauf dieses Modells auf diesem Computer.} other {Aus # Läufen dieses Modells auf diesem Computer.}}",
+        "unknown": "{what}: für dieses Modell ist noch keine Zeit bekannt."
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}, {name}, von {start} bis {end} Sekunden"
+      },
+      "together": {
+        "body": "Alle Spuren an einem Ort: die Clips in ihrer Reihenfolge, die Musik darunter, Sprechzeilen, Effekte und der Titel. Zieh einen Klang, um ihn zu verschieben, oder seine Ränder, um ihn zu kürzen.",
+        "clipSound": "Die Clips behalten ihren eigenen Ton",
+        "clipSoundMixed": "Manche Shots spielen ihren eigenen Ton, andere nicht. Die Lautstärke jedes Shots steht in seinem Inspektor.",
+        "endText": "Titel",
+        "endTitle": "Den Titel am Ende zeigen",
+        "endTitleNote": "{seconds} s nach dem letzten Shot zu sehen, im exportierten Film und im Player für den ganzen Film. Die Musik läuft darunter weiter und wird ausgeblendet.",
+        "seconds": "Sekunden",
+        "title": "Bild und Ton zusammen"
+      },
+      "voice": {
+        "add": "Eine Zeile bei {time} hinzufügen",
+        "body": "Füge eine gesprochene Zeile aus der Stimmbibliothek oder aus einer Datei hinzu. Erzeuge Zeilen zuerst im Voice Studio.",
+        "count": "{n, plural, =0 {Noch keine Sprechzeilen.} one {# Sprechzeile im Film.} other {# Sprechzeilen im Film.}}",
+        "title": "Stimme"
+      }
     }
   }
 }

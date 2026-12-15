@@ -4056,6 +4056,92 @@
       "toOverview": "Ir a Resumen",
       "noCastYet": "Aún no hay reparto. Los planos escritos ahora no pueden usar imágenes de personajes.",
       "redo": "Rehacer todos los planos"
+    },
+    "timeline": {
+      "automatic": "Automático",
+      "automaticWith": "Automático ({model})",
+      "effects": {
+        "cancelled": "Detenido. No se hizo ningún sonido.",
+        "describe": "Describe un sonido",
+        "hint": "Piedra que cruje al abrirse una puerta",
+        "make": "Hacerlo en {time}",
+        "making": "Haciendo el sonido para {time}…",
+        "model": "Modelo",
+        "needs": "Aquí no puede ejecutarse ningún modelo de sonido ({reason}). Consigue {model} en Música > Modelos.",
+        "noModel": "Aquí no puede ejecutarse ningún modelo de sonido. Instala uno en Música > Modelos.",
+        "none": "Sin efectos",
+        "noneLine": "En esta película no se hacen efectos. Los clips conservan su propio sonido cuando está activado.",
+        "one": "Un efecto con {model}",
+        "seconds": "Segundos",
+        "title": "Efectos"
+      },
+      "empty": "Aún no hay nada que montar. Haz primero los clips.",
+      "heldByBatch": "Espera a que terminen los planos en curso.",
+      "lane": {
+        "clipSound": "Sonido de los clips",
+        "clips": "Clips",
+        "noTitle": "Sin título.",
+        "title": "Título"
+      },
+      "loading": "Leyendo…",
+      "music": {
+        "cancelled": "Detenido. No se hizo ninguna toma.",
+        "count": "Tomas",
+        "inFilm": "En la película",
+        "length": "{seconds} s: los {film} s de la película y {spare} s más, con fundido al final, para que la música nunca termine antes que la película.",
+        "make": "{n, plural, one {Hacer # toma} other {Hacer # tomas}}",
+        "makeMore": "{n, plural, one {Hacer # toma más} other {Hacer # tomas más}}",
+        "makingTakes": "{n, plural, one {Haciendo # toma…} other {Haciendo # tomas…}}",
+        "model": "Modelo",
+        "needs": "Aquí no puede ejecutarse ningún modelo de música ({reason}). Consigue {model} en Música > Modelos.",
+        "noModel": "Aquí no puede ejecutarse ningún modelo de música ({reason}). Instala uno en Música > Modelos.",
+        "none": "Sin música",
+        "noneLine": "Esta película no tiene música.",
+        "pause": "Pausar {take}",
+        "play": "Reproducir {take}",
+        "take": "Toma {n}",
+        "takeOut": "Quitar la música de la película",
+        "takes": "{n, plural, one {# toma} other {# tomas}}",
+        "takesList": "Tomas de música",
+        "title": "Música",
+        "use": "Usar esta",
+        "words": "La música en palabras",
+        "wordsHint": "Instrumentos, ambiente, tempo, dónde crece y cómo termina.",
+        "write": "Escribirla desde el brief",
+        "writing": "Escribiendo…",
+        "written": "Escrito por {model} en {seconds} s. Cambia lo que quieras antes de hacer las tomas."
+      },
+      "notReady": "{model} (no está listo)",
+      "openClips": "Abrir Clips",
+      "openShots": "Abrir los planos",
+      "stop": "Detener",
+      "time": {
+        "estimated": "Estimado",
+        "estimatedBasis": "Calculado con las cifras del modelo, aún no medido en este ordenador.",
+        "line": "{what}: unos {time}",
+        "measured": "Medido",
+        "measuredBasis": "{n, plural, one {Según # ejecución de este modelo en este ordenador.} other {Según # ejecuciones de este modelo en este ordenador.}}",
+        "unknown": "{what}: aún no se conoce el tiempo de este modelo."
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}, {name}, de {start} a {end} segundos"
+      },
+      "together": {
+        "body": "Todas las pistas en un solo lugar: los clips en orden, la música debajo, las frases de voz, los efectos y el título. Arrastra un sonido para moverlo, o sus bordes para recortarlo.",
+        "clipSound": "Los clips conservan su propio sonido",
+        "clipSoundMixed": "Algunos planos reproducen su propio sonido y otros no. El nivel de cada plano está en su inspector.",
+        "endText": "Título",
+        "endTitle": "Mostrar el título al final",
+        "endTitleNote": "Se muestra {seconds} s después del último plano, en la película exportada y en el reproductor de la película completa. La música sigue debajo y se desvanece.",
+        "seconds": "Segundos",
+        "title": "Imagen y sonido juntos"
+      },
+      "voice": {
+        "add": "Añadir una frase en {time}",
+        "body": "Añade una frase hablada desde la biblioteca de voces o un archivo. Crea primero las frases en Voice Studio.",
+        "count": "{n, plural, =0 {Aún no hay frases de voz.} one {# frase de voz en la película.} other {# frases de voz en la película.}}",
+        "title": "Voz"
+      }
     }
   }
 }

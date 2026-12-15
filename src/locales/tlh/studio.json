@@ -4056,6 +4056,92 @@
       "toOverview": null,
       "noCastYet": null,
       "redo": null
+    },
+    "timeline": {
+      "automatic": null,
+      "automaticWith": null,
+      "effects": {
+        "cancelled": null,
+        "describe": null,
+        "hint": null,
+        "make": null,
+        "making": null,
+        "model": null,
+        "needs": null,
+        "noModel": null,
+        "none": null,
+        "noneLine": null,
+        "one": null,
+        "seconds": null,
+        "title": null
+      },
+      "empty": null,
+      "heldByBatch": null,
+      "lane": {
+        "clipSound": null,
+        "clips": null,
+        "noTitle": null,
+        "title": null
+      },
+      "loading": null,
+      "music": {
+        "cancelled": null,
+        "count": null,
+        "inFilm": null,
+        "length": null,
+        "make": null,
+        "makeMore": null,
+        "makingTakes": null,
+        "model": null,
+        "needs": null,
+        "noModel": null,
+        "none": null,
+        "noneLine": null,
+        "pause": null,
+        "play": null,
+        "take": null,
+        "takeOut": null,
+        "takes": null,
+        "takesList": null,
+        "title": null,
+        "use": null,
+        "words": null,
+        "wordsHint": null,
+        "write": null,
+        "writing": null,
+        "written": null
+      },
+      "notReady": null,
+      "openClips": null,
+      "openShots": null,
+      "stop": null,
+      "time": {
+        "estimated": null,
+        "estimatedBasis": null,
+        "line": null,
+        "measured": null,
+        "measuredBasis": null,
+        "unknown": null
+      },
+      "titleLane": {
+        "ariaLabel": null
+      },
+      "together": {
+        "body": null,
+        "clipSound": null,
+        "clipSoundMixed": null,
+        "endText": null,
+        "endTitle": null,
+        "endTitleNote": null,
+        "seconds": null,
+        "title": null
+      },
+      "voice": {
+        "add": null,
+        "body": null,
+        "count": null,
+        "title": null
+      }
     }
   }
 }

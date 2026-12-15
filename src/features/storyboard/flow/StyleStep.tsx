@@ -140,7 +140,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
         </div>
         {noWords ? <p className="muted-text">{t("flow.style.wordsFirst", { defaultValue: "Write the style first, or let the writer do it." })}</p> : null}
         {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
-        <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} />
+        <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} />
         {job.error ? <Callout tone="error">{job.error}</Callout> : null}
         {problem ? <Callout tone="error">{problem}</Callout> : null}
         {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}

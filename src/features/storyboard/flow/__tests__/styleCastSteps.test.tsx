@@ -333,6 +333,15 @@ describe("pictures large, in use, dropped and pasted; the palette", () => {
   });
 });
 
+describe("the time line with no picture model (review m16)", () => {
+  it("says the price's plain sentence instead of a time", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const html = renderToStaticMarkup(<TimeLine estimate={null} count={4} missing={["No image model is installed. Install one under Images > Models to make pictures."]} />);
+    expect(html).toContain("No image model is installed. Install one under Images &gt; Models to make pictures.");
+    expect(html).not.toContain("no time known");
+  });
+});
+
 describe("the rules", () => {
   it("reads picks, room, pending tiles, the style picture and times", () => {
     const style = ref("r_s", { candidates: [candidate("c1")], picked: "c1", images: [{ path: "media/refs/r_s/c1.png", hash: "h" }] });

@@ -164,7 +164,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture }: RefCa
               </button>
             ) : null}
           </div>
-          <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} />
+          <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} />
           {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
           {job.error ? <Callout tone="error">{job.error}</Callout> : null}
           {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}

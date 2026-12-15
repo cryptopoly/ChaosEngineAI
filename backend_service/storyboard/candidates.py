@@ -137,6 +137,13 @@ def estimate(project: Project, variant: dict[str, Any] | None, count: int, width
     return {"seconds": round(per * count, 1), "perPicture": round(per, 1), "basis": basis}
 
 
+class NoPictureModel(ValueError):
+    """No picture model can run for the job (``plan``); its text is meant for an agent, never shown as it is."""
+
+
+NO_MODEL_SENTENCE = "No image model is installed. Install one under Images > Models to make pictures."
+
+
 def plan(request: Any, project: Project, folder: Path, job: CandidateJob) -> tuple[CandidateJob, dict[str, Any], str]:
     """The job with its model, size, reference pictures and price filled in, the model's row and the prompt sent.
     ``ValueError`` when no picture model can run."""
@@ -147,7 +154,7 @@ def plan(request: Any, project: Project, folder: Path, job: CandidateJob) -> tup
     try:
         variant = candidate_make.variant_for(request, candidate_make.model_id(request, project, job.model))
     except RuntimeError as exc:
-        raise ValueError(str(exc)) from exc
+        raise NoPictureModel(str(exc)) from exc
     width, height = candidate_make.size(project, job.kind)
     refs: list[str] = []
     note = None
@@ -165,7 +172,8 @@ def plan(request: Any, project: Project, folder: Path, job: CandidateJob) -> tup
 
 def price(request: Any, project: Project, ref_id: str, count: int, model: str | None = None) -> dict[str, Any]:
     """What a job of ``count`` pictures of ``ref_id`` would use and take, before any words are written: ``{model,
-    modelName, width, height, references, note, estimate}``. ``ValueError`` for an unknown reference or no model."""
+    modelName, width, height, references, note, estimate, missing}``; ``missing`` names a picture model to install
+    when none can run. ``ValueError`` for an unknown reference."""
     from backend_service.storyboard.store import default_store
 
     kind = kind_of(project, ref_id)
@@ -173,9 +181,14 @@ def price(request: Any, project: Project, ref_id: str, count: int, model: str | 
         raise ValueError(f"Unknown reference '{ref_id}'.")
     job = CandidateJob(id="cj_price", projectId=project.id, refId=ref_id, kind=kind, count=max(1, min(MAX_A_GO, count)),
                        prompt="", model=model)
-    job, _, _ = plan(request, project, default_store().folder(project.id), job)
-    return job.model_dump(mode="json", include={"model", "modelName", "width", "height", "references", "note",
-                                                "estimate", "count"})
+    try:
+        job, _, _ = plan(request, project, default_store().folder(project.id), job)
+    except NoPictureModel:
+        # Like the batch estimate: no picture model is an answer, not an error (a plain sentence in ``missing``).
+        return {"count": job.count, "model": None, "modelName": None, "width": None, "height": None, "references": [],
+                "note": None, "estimate": None, "missing": [NO_MODEL_SENTENCE]}
+    return {**job.model_dump(mode="json", include={"model", "modelName", "width", "height", "references", "note",
+                                                   "estimate", "count"}), "missing": []}
 
 
 def start(request: Any, job: CandidateJob, maker: candidate_make.Maker | None = None) -> CandidateJob:

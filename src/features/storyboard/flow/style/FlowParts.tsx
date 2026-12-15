@@ -42,9 +42,16 @@ export function CountChips({ value, onChange, label, disabled }: { value: number
   );
 }
 
-export function TimeLine({ estimate, count, model }: { estimate: StoryboardCandidateEstimate | null | undefined; count: number; model?: string | null }) {
+export function TimeLine({ estimate, count, model, missing }: {
+  estimate: StoryboardCandidateEstimate | null | undefined;
+  count: number;
+  model?: string | null;
+  /** The price's sentences when no picture model can run: said instead of a time. */
+  missing?: string[];
+}) {
   const { t } = useTranslation("studio");
   const facts = timeFacts(estimate);
+  if (missing && missing.length > 0) return <Callout tone="warn">{missing.join(" ")}</Callout>;
   return (
     <p className="flow-time-line">
       <ClockIcon />

@@ -92,9 +92,9 @@ test("Cast and Board: a cast picture and a board card open large; selecting and 
     revision: payload.project.revision, op: "add_reference", args: { kind: "character", name: "Mara", image: still },
   });
   await openProject(page, "Viewer cast", "Cast");
-  const picture = page.locator(".cast-card", { has: page.locator("input[value='Mara']") }).getByRole("button", { name: "Open picture 1 large" });
+  const picture = page.getByRole("region", { name: "Mara" }).getByRole("button", { name: "Open In use large" });
   await picture.click();
-  await expect(viewer(page)).toContainText("Mara, picture 1");
+  await expect(viewer(page)).toContainText("In use");
   await expect(viewer(page).getByRole("button", { name: "Next" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(viewer(page)).toHaveCount(0);

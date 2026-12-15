@@ -7,7 +7,6 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import { CaptionsPanel } from "../mixer/CaptionsPanel";
 import { PlanBrief } from "../PlanBrief";
 import { PlanShotRow } from "../PlanShotRow";
-import { ReferenceCard } from "../ReferenceCard";
 import { SongRuler } from "../song/SongRuler";
 import { createUnsavedTextStore, trackSave, UnsavedTextContext, type UnsavedTextStore } from "../unsavedText";
 import { UnsavedTextNotice } from "../useUnsavedText";
@@ -110,7 +109,6 @@ describe("Your text was not saved", () => {
     const p = project({ shots: [shot("s1")] });
     store.set("plan:brief", { text: "My own brief", kind: "conflict" });
     store.set("plan:s1:stillPrompt", { text: "My picture prompt", kind: "failed" });
-    store.set("ref:c1:description", { text: "Red coat", kind: "conflict" });
     store.set("caption:cap1", { text: "Hello there", kind: "failed" });
     store.set("song:section:1", { text: "Chorus", kind: "conflict" });
 
@@ -126,20 +124,6 @@ describe("Your text was not saved", () => {
     expect(row).toContain("My picture prompt");
     expect(row).toContain(">Retry</button>");
 
-    const card = within(store, (
-      <ReferenceCard
-        projectId={p.id}
-        reference={{ id: "c1", kind: "character", name: "Mara", description: "Blue coat", images: [] } as never}
-        usedBy={0}
-        disabled={false}
-        onEdit={() => Promise.resolve(true)}
-        onRemove={noop}
-        onRemovePicture={noop}
-        onOpenPicker={noop}
-        onFiles={noop}
-      />
-    ));
-    expect(card).toContain("Red coat");
 
     const ruler = within(store, (
       <SongRuler seconds={60} sections={[{ start: 0, end: 30, label: "A", energy: 0.4 }, { start: 30, end: 60, label: "B", energy: 0.8 }] as never} onRename={() => Promise.resolve(true)} />

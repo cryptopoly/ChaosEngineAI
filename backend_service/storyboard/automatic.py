@@ -17,6 +17,12 @@ def has_cast(project: Any) -> bool:
     return any(not r.is_empty() for r in project.references.characters)
 
 
+def has_look_pictures(project: Any) -> bool:
+    """A cast, or a style with a picture: either is carried into every still by reference pictures, so Automatic
+    takes a model that keeps a look from pictures (the Style step's picked picture, WP3)."""
+    return has_cast(project) or any(r.images for r in getattr(project.references, "styles", ()))
+
+
 def film_model_id(request: Any, project: Any, kind: str) -> str | None:
     """The model id to resolve for ``kind`` (``image`` or ``video``): the film's own, else Automatic's pick, else
     None (the caller's default applies, as before)."""
@@ -26,7 +32,7 @@ def film_model_id(request: Any, project: Any, kind: str) -> str | None:
     try:
         from backend_service.mcp_bridge import models as bridge_models
 
-        picked = bridge_models.film_model(request.app.state.chaosengine, kind, cast=has_cast(project))
+        picked = bridge_models.film_model(request.app.state.chaosengine, kind, cast=has_look_pictures(project))
     except Exception:  # noqa: BLE001 - the advice is a better default; any lookup problem keeps the usual one
         return None
     return str(picked["id"]) if picked else None

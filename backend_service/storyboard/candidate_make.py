@@ -1,0 +1,154 @@
+"""How one candidate picture of a style, character or place is made (WP2): the prompt, the size, the model and the
+reference pictures, and the real maker that calls the shared image route inside a heavy-queue slot.
+
+A style candidate is a frame of the film in that look, at the film's shape. A character is a portrait (3:4) and a
+place an empty view (the film's shape); both are made with the picked style picture as a reference picture when the
+picture model draws from reference pictures (``media_input.look_picture_limit``), and with the style's words always.
+The model is the film's picture model: the project's own, else the Automatic pick for a film with a cast (a model
+that keeps a look from pictures), since every candidate picked becomes a reference picture for the shots.
+"""
+
+from __future__ import annotations
+
+import secrets
+from pathlib import Path
+from typing import Any, Callable
+
+from backend_service.storyboard import media
+from backend_service.storyboard.models import Project, Reference
+
+LONG_SIDE = 1024  # candidates are reference pictures: big enough to read a face, quick to make
+MAX_SEED = 2_147_483_647  # what the image request takes
+PROMPT_MAX = 4000
+
+# (prompt, reference paths, seed, width, height) -> (made file, info with "model", "seed")
+Maker = Callable[[str, list[str], int, int, int], tuple[str, dict[str, Any]]]
+
+STYLE_TAIL = "One frame of the film in this look. No text, no logos, no borders."
+CHARACTER_TAIL = ("A character portrait of this one figure alone, head to waist, facing the camera, plain backdrop, "
+                  "even light. No text, no logos.")
+PLACE_TAIL = "An establishing view of this place, empty of people. No text, no logos."
+FOLLOW_PICTURE = "Made in the look of the reference picture: the same materials, light, colours and film grain."
+
+
+def seeds(count: int, taken: set[int] | None = None) -> list[int]:
+    """``count`` different seeds, none already used by this reference's candidates."""
+    taken = set(taken or ())
+    out: list[int] = []
+    while len(out) < count:
+        seed = secrets.randbelow(MAX_SEED) + 1
+        if seed not in taken:
+            taken.add(seed)
+            out.append(seed)
+    return out
+
+
+def size(project: Project, kind: str) -> tuple[int, int]:
+    """A 3:4 portrait for a character; the film's shape otherwise, the long side ``LONG_SIDE``, multiples of 64."""
+    if kind == "character":
+        return 768, LONG_SIDE
+    w, h = max(1, project.defaults.width), max(1, project.defaults.height)
+    scale = LONG_SIDE / max(w, h)
+    return max(256, round(w * scale / 64) * 64), max(256, round(h * scale / 64) * 64)
+
+
+def prompt_for(project: Project, ref: Reference, kind: str, words: str, with_picture: bool) -> str:
+    """What the picture model is asked for: the reference's words, what kind of picture, and the style."""
+    from backend_service.storyboard.style import style_words, styles_in_use
+
+    words = " ".join(words.split()).rstrip(".")
+    if kind == "style":
+        return f"{words}. {STYLE_TAIL}"[:PROMPT_MAX]
+    name = ref.name.strip()
+    head = f"{name}: {words}" if name and not words.lower().startswith(name.lower()) else words
+    parts = [f"{head}.", CHARACTER_TAIL if kind == "character" else PLACE_TAIL]
+    if with_picture:
+        parts.append(FOLLOW_PICTURE)
+    style = style_words(project, styles_in_use(project))
+    if style:
+        parts.append(style)
+    return " ".join(parts)[:PROMPT_MAX]
+
+
+def style_reference(project: Project, folder: Path, slots: int) -> list[str]:
+    """The picked style picture (``media/`` path) a character or place is made with, when the model takes one and the
+    file is there. The first style with a picture, as ``candidates.style_pictures`` reads it."""
+    from backend_service.storyboard.candidates import style_pictures
+
+    if slots <= 0:
+        return []
+    out = []
+    for rel in style_pictures(project)[:slots]:
+        try:
+            media.inside(folder, rel)
+        except media.MediaError:
+            continue
+        out.append(rel)
+    return out
+
+
+def model_id(request: Any, project: Project, asked: str | None) -> str | None:
+    """The model asked for, else the film's own picture model, else Automatic's pick for a film with a cast."""
+    if asked:
+        return asked
+    if project.defaults.imageModel:
+        return project.defaults.imageModel
+    try:
+        from backend_service.mcp_bridge import models as bridge_models
+
+        picked = bridge_models.film_model(request.app.state.chaosengine, "image", cast=True)
+    except Exception:  # noqa: BLE001 - no advice: the usual default applies
+        return None
+    return str(picked["id"]) if picked else None
+
+
+def variant_for(request: Any, model: str | None) -> dict[str, Any]:
+    from backend_service.storyboard.generators import _variant
+
+    return _variant(request, "image", model)
+
+
+def real_maker(request: Any, project: Project, job_id: str, label: str, variant: dict[str, Any],
+               folder: Path) -> Maker:
+    """The maker a job uses: one picture through ``_generate_image_locked``, in a heavy slot named after the job, so
+    the job's Cancel reaches it (``HEAVY_JOBS.cancel_batch``) and one heavy job runs at a time."""
+
+    def make(prompt: str, refs: list[str], seed: int, width: int, height: int) -> tuple[str, dict[str, Any]]:
+        from fastapi import HTTPException
+
+        from backend_service.helpers.job_queue import HEAVY_JOBS
+        from backend_service.helpers.provenance import provenance
+        from backend_service.mcp_bridge.tools import _recommended
+        from backend_service.models import ImageGenerationRequest
+        from backend_service.routes.images import _generate_image_locked
+        from backend_service.storyboard.generators import _readable
+
+        settings = _recommended(variant)
+        fields: dict[str, Any] = {"modelId": variant["id"], "prompt": prompt, "width": width, "height": height,
+                                  "seed": seed}
+        for key in ("steps", "guidance"):
+            if settings.get(key) is not None:
+                fields[key] = settings[key]
+        if refs:
+            fields["referenceImagePaths"] = [str(media.inside(folder, rel)) for rel in refs]
+        body = ImageGenerationRequest(**fields)
+        try:
+            with HEAVY_JOBS.slot("image", "storyboard", label, batch=job_id), provenance(project.id, project.name):
+                held = _clock()
+                result = _generate_image_locked(request, body)
+        except HTTPException as exc:
+            raise _readable(exc) from exc
+        art = result["artifacts"][0]
+        if str(art.get("imagePath") or "").lower().endswith(".svg"):
+            name = variant.get("name") or variant.get("id")
+            raise RuntimeError(f"{name} could not run here, so no picture was made.")
+        return str(art["imagePath"]), {"model": art.get("modelName") or variant.get("name"),
+                                       "seed": art.get("seed", seed), "held": held}
+
+    return make
+
+
+def _clock() -> float:
+    import time
+
+    return time.monotonic()

@@ -703,6 +703,12 @@ from backend_service.storyboard.flow_ops import FLOW_OPS  # noqa: E402
 
 OPS.update(FLOW_OPS)
 
+# The Style and Cast step ops (WP3: suggested characters, a picture of your own as a candidate) live in cast_ops.
+from backend_service.storyboard.cast_ops import CAST_FILE_ARGS, CAST_OPS  # noqa: E402
+
+OPS.update(CAST_OPS)
+_FILE_ARGS.update(CAST_FILE_ARGS)
+
 
 def parse_args(op: str, args: dict[str, Any]) -> Any:
     if op not in OPS:

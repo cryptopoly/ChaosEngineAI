@@ -146,6 +146,7 @@ class Candidate(_Model):
     model: Line | None = None
     seconds: float | None = Field(None, ge=0, le=3600)  # how long it took to make (measured times, estimate.py)
     createdAt: float = 0.0
+    references: list[RelPath] = Field(default_factory=list, max_length=MAX_REF_IMAGES)  # pictures it was made with
 
 
 class Reference(_Model):

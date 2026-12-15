@@ -165,7 +165,7 @@ test.describe("1400 x 920", () => {
     await expect(page.locator("#project-panel-cast")).toBeVisible();
     await expect(row(page).getByRole("tab", { name: /^Cast / })).toHaveAttribute("aria-selected", "true");
     // The cast count sits on the Cast stage.
-    await page.getByRole("button", { name: "Add character" }).first().click();
+    await page.getByRole("button", { name: "Add a character" }).first().click();
     await expect(row(page).getByRole("tab", { name: /^Cast 1 / })).toBeVisible();
     await expect(row(page).locator(".project-shell__count")).toHaveCount(1);
     expect(await rowLines(page), "one line at 1400 px, with the count").toHaveLength(1);

@@ -17,6 +17,7 @@ import {
   hasWords,
   hasClipInFilm,
   hasPictureInFilm,
+  makesPicture,
   makingSlots,
   missingPictureIds,
   perPicture,
@@ -42,7 +43,9 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
   const shots = project.shots;
   const quality = guide?.quality ?? null;
   const missing = missingPictureIds(shots);
-  const done = shots.filter(hasPictureInFilm).length;
+  // Counted as the step bar counts (review m6): the shots that make a picture of their own.
+  const own = shots.filter(makesPicture);
+  const done = own.filter(hasPictureInFilm).length;
   const varied = shots.filter((s) => canMoreStills(s)).map((s) => s.id);
   // One request prices a picture: the film's picture model at the film's size, as every picture here is made.
   const estimates = useFlowEstimates(project.id, project.revision, {
@@ -96,7 +99,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
     <div className="flow-make" style={shape} ref={list}>
       <RunStrip story={story} hold={hold} />
       <section className="flow-make__card" aria-label={t("flow.pictures.title", { defaultValue: "Pictures" })}>
-        <ProgressLine text={t("flow.pictures.progress", { defaultValue: "{n} of {total} shots have a picked picture.", n: done, total: shots.length })} done={done} total={shots.length}>
+        <ProgressLine text={t("flow.pictures.progress", { defaultValue: "{n} of {total} shots have a picked picture.", n: done, total: own.length })} done={done} total={own.length}>
           {/* A paused run is carried on from its own bar (Resume), never by a second Make. */}
           {missing.length > 0 && story.batch?.state !== "paused" ? (
             <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}

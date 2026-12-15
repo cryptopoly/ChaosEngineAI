@@ -3933,13 +3933,14 @@
       "count": "{n} of {total}",
       "shots": "{n, plural, one {# shot} other {# shots}}, {seconds} s",
       "length": "{seconds} s of {target} s",
-      "blank": "{n} without words",
+      "blank": "{n} with no words",
       "noMusic": "No music",
       "noMusicYet": "No music yet",
       "musicIn": "Music in",
       "songIn": "Song in",
       "stops": "{n} to fix",
-      "exported": "Exported"
+      "exported": "Exported",
+      "exportedPart": "Exported, {n} left out"
     },
     "cast": {
       "add": "Add a character",
@@ -4082,7 +4083,8 @@
       "noCastYet": "There is no cast yet. Shots written now cannot use character pictures.",
       "redo": "Redo all shots",
       "noWriterLoaded": "No chat model is loaded. Load one at the top of this step and the writer can write.",
-      "noWriterInstalled": "No chat model is installed. Get one under Chat > Models and the writer can write."
+      "noWriterInstalled": "No chat model is installed. Get one under Chat > Models and the writer can write.",
+      "fromShot": "From shot {n}"
     },
     "timeline": {
       "automatic": "Automatic",

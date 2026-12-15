@@ -136,4 +136,8 @@ class CheckStageTests(Case):
         g = self.guide(project)
         self.assertEqual(g["readiness"]["stops"], [])
         check = next(s for s in g["stages"]["stages"] if s["id"] == "export")
+        # The export left the shot with no clip out: not the finished film yet (review m10).
+        self.assertEqual((check["status"], check["short"]), ("needs-attention", {"code": "exported-part", "n": 1}))
+        project = self.op(project, "import_take", shotId=project.shots[1].id, clip=str(fake_mp4(self.src / "b.mp4")))
+        check = self.stage(project, "export")
         self.assertEqual((check["status"], check["short"]), ("done", {"code": "exported"}))

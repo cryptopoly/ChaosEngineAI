@@ -160,6 +160,13 @@ describe("the Pictures step", () => {
     }
   });
 
+  it("counts the pictures made among the shots that make one, as the step bar does (review m6)", () => {
+    const m = mount(PicturesStep, shots());
+    const progress = all(m.tree(), (el) => typeof el.props.text === "string" && (el.props.text as string).includes("picked picture"))[0].props as { text: string; total: number };
+    expect(progress.text).toBe("1 of 2 shots have a picked picture.");
+    expect(progress.total).toBe(2);
+  });
+
   it("Write the words goes to the shot on Shots with its words focused (review M6)", () => {
     const m = mount(PicturesStep, [shot([], { id: "a", stillPrompt: "" }), shot([], { id: "b" })]);
     (button(m.tree(), "Write the words").props.onClick as () => void)();

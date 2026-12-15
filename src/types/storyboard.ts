@@ -527,11 +527,13 @@ export type StoryboardStageShortCode =
   | "music-in"
   | "song-in"
   | "stops"
-  | "exported";
+  | "exported"
+  /** Exported, but `n` shots had no clip and were left out (review m10). */
+  | "exported-part";
 
 export interface StoryboardStageShort {
   code: StoryboardStageShortCode;
-  /** count, picked: done so far; shots: how many shots; blank, stops: how many. */
+  /** count, picked: done so far; shots: how many shots; blank, stops, exported-part: how many. */
   n?: number;
   /** count, picked: out of how many. */
   total?: number;

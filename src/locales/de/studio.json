@@ -3939,7 +3939,8 @@
       "musicIn": "Musik drin",
       "songIn": "Song drin",
       "stops": "{n} zu beheben",
-      "exported": "Exportiert"
+      "exported": "Exportiert",
+      "exportedPart": "Exportiert, {n} ausgelassen"
     },
     "cast": {
       "add": "Figur hinzufügen",
@@ -4082,7 +4083,8 @@
       "noCastYet": "Es gibt noch keine Besetzung. Jetzt geschriebene Shots können keine Figurenbilder verwenden.",
       "redo": "Alle Shots neu schreiben",
       "noWriterLoaded": "Es ist kein Chatmodell geladen. Lade oben in diesem Schritt eines, dann kann der Autor schreiben.",
-      "noWriterInstalled": "Es ist kein Chatmodell installiert. Hol dir eines unter Chat > Modelle, dann kann der Autor schreiben."
+      "noWriterInstalled": "Es ist kein Chatmodell installiert. Hol dir eines unter Chat > Modelle, dann kann der Autor schreiben.",
+      "fromShot": "Aus Shot {n}"
     },
     "timeline": {
       "automatic": "Automatisch",

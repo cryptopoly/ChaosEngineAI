@@ -3939,7 +3939,8 @@
       "musicIn": "Música puesta",
       "songIn": "Canción puesta",
       "stops": "{n} por corregir",
-      "exported": "Exportado"
+      "exported": "Exportado",
+      "exportedPart": "Exportado, {n} omitidos"
     },
     "cast": {
       "add": "Añadir un personaje",
@@ -4082,7 +4083,8 @@
       "noCastYet": "Aún no hay reparto. Los planos escritos ahora no pueden usar imágenes de personajes.",
       "redo": "Rehacer todos los planos",
       "noWriterLoaded": "No hay ningún modelo de chat cargado. Carga uno arriba en este paso y el guionista podrá escribir.",
-      "noWriterInstalled": "No hay ningún modelo de chat instalado. Consigue uno en Chat > Modelos y el guionista podrá escribir."
+      "noWriterInstalled": "No hay ningún modelo de chat instalado. Consigue uno en Chat > Modelos y el guionista podrá escribir.",
+      "fromShot": "Desde el plano {n}"
     },
     "timeline": {
       "automatic": "Automático",

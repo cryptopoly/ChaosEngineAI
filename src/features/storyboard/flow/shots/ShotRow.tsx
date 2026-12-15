@@ -10,12 +10,12 @@ import { reworkStoryboardShot, type StoryboardRework } from "../../../../api/sto
 import { ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardShot } from "../../../../types";
 import { ProjectImage } from "../../ProjectMedia";
-import { activeTakeOf, hasNoPrompt } from "../../storyboardLogic";
+import { activeTakeOf } from "../../storyboardLogic";
 import { failureOf } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { useUnsavedText } from "../../useUnsavedText";
 import { ExtendIcon, PenIcon, WarnIcon } from "./ShotsIcons";
-import { castChoices, castIdsOf, movedOrder, rewriteEdit, toggledCast } from "./shotsLogic";
+import { castChoices, castIdsOf, movedOrder, noWordsYet, rewriteEdit, toggledCast } from "./shotsLogic";
 
 export interface ShotRowProps {
   story: UseStoryboardResult;
@@ -102,7 +102,7 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
   const previous = shot.startFrom === "previous-shot" && index > 0 ? index : null;
   const cast = castChoices(project);
   const inShot = castIdsOf(project, shot);
-  const blank = hasNoPrompt(shot);
+  const blank = noWordsYet(shot);
   const take = activeTakeOf(shot);
   const name = t("flow.shots.shotN", { defaultValue: "Shot {n}", n: number });
   const locked = shot.locked;
@@ -114,6 +114,9 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
       <div className="flow-shot__thumb">
         {take?.still ? (
           <ProjectImage projectId={project.id} rel={take.still} version={take.hashes.still} thumb={256} />
+        ) : previous ? (
+          // An Extend shot makes no picture of its own (review m6): it starts from the end of the shot before.
+          t("flow.shots.fromShot", { defaultValue: "From shot {n}", n: previous })
         ) : (
           t("flow.shots.noPicture", { defaultValue: "No picture yet" })
         )}

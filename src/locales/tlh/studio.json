@@ -3939,7 +3939,8 @@
       "musicIn": null,
       "songIn": null,
       "stops": null,
-      "exported": null
+      "exported": null,
+      "exportedPart": null
     },
     "cast": {
       "add": null,
@@ -4082,7 +4083,8 @@
       "noCastYet": null,
       "redo": null,
       "noWriterLoaded": null,
-      "noWriterInstalled": null
+      "noWriterInstalled": null,
+      "fromShot": null
     },
     "timeline": {
       "automatic": null,

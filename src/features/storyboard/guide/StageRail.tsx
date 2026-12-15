@@ -75,7 +75,7 @@ export function useStageNames() {
       case "length":
         return t("flow.short.length", { defaultValue: "{seconds} s of {target} s", seconds: short.seconds ?? 0, target: short.target ?? 0 });
       case "blank":
-        return t("flow.short.blank", { defaultValue: "{n} without words", n });
+        return t("flow.short.blank", { defaultValue: "{n} with no words", n });
       case "no-music":
         return t("flow.short.noMusic", { defaultValue: "No music" });
       case "no-music-yet":
@@ -88,6 +88,8 @@ export function useStageNames() {
         return t("flow.short.stops", { defaultValue: "{n} to fix", n });
       case "exported":
         return t("flow.short.exported", { defaultValue: "Exported" });
+      case "exported-part":
+        return t("flow.short.exportedPart", { defaultValue: "Exported, {n} left out", n });
       default:
         return looks[look];
     }

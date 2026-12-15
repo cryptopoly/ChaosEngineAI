@@ -159,6 +159,17 @@ describe("the Style and Cast steps", () => {
     expect(line("export")).toBe("To do");
   });
 
+  it("says how many shots an export left out, and one phrase for shots with no words (review m7, m10)", () => {
+    const guide = guideWith("clips", {
+      shots: { status: "needs-attention", short: { code: "blank", n: 2 } },
+      export: { status: "needs-attention", short: { code: "exported-part", n: 3 } },
+    });
+    const html = renderToStaticMarkup(<StageRail items={navItems(railStages(guide.stages))} selected={null} onSelect={vi.fn()} />);
+    const line = (id: string) => html.split("<button").find((part) => part.includes(`project-nav-stage-${id}"`))?.match(/stage-rail__look">([^<]+)</)?.[1];
+    expect(line("shots")).toBe("2 with no words");
+    expect(line("export")).toBe("Exported, 3 left out");
+  });
+
   it("shows the step in view by its number, not a tick", () => {
     const rail = railStages(guideWith("pictures", { shots: { status: "done" } }).stages);
     const items = navItems(rail);

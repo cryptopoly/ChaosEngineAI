@@ -7,9 +7,8 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardShot } from "../../../../types";
-import { hasNoPrompt } from "../../storyboardLogic";
 import type { UseStoryboardResult } from "../../useStoryboard";
-import { lengthState, MIN_SHOT_SECONDS, spreadLengths } from "./shotsLogic";
+import { lengthState, MIN_SHOT_SECONDS, noWordsYet, spreadLengths } from "./shotsLogic";
 
 export interface LengthCardProps {
   story: UseStoryboardResult;
@@ -85,7 +84,7 @@ export function LengthCard({ story, shots, target, cap, actions }: LengthCardPro
       </div>
       <div className="flow-len__bar" aria-hidden="true">
         {shots.map((shot, index) => (
-          <span key={shot.id} className={`flow-len__seg${hasNoPrompt(shot) ? " is-blank" : ""}`}
+          <span key={shot.id} className={`flow-len__seg${noWordsYet(shot) ? " is-blank" : ""}`}
             style={{ width: `${((shot.seconds / scale) * 100).toFixed(3)}%` }}
             title={t("flow.shots.length.segment", { defaultValue: "Shot {n}: {seconds} s", n: index + 1, seconds: shot.seconds })}>
             {shot.seconds / scale >= 0.04 ? index + 1 : ""}

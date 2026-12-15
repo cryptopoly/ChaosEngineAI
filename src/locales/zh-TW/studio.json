@@ -3939,7 +3939,8 @@
       "musicIn": "已有音樂",
       "songIn": "已有歌曲",
       "stops": "{n} 項待修正",
-      "exported": "已匯出"
+      "exported": "已匯出",
+      "exportedPart": "已匯出，缺少 {n} 個"
     },
     "cast": {
       "add": "新增角色",
@@ -4082,7 +4083,8 @@
       "noCastYet": "還沒有角色。現在寫的鏡頭無法使用角色圖片。",
       "redo": "重寫所有鏡頭",
       "noWriterLoaded": "尚未載入聊天模型。在此步驟頂端載入一個，編劇即可開始寫。",
-      "noWriterInstalled": "尚未安裝聊天模型。在「聊天 > 模型」中取得一個，編劇即可開始寫。"
+      "noWriterInstalled": "尚未安裝聊天模型。在「聊天 > 模型」中取得一個，編劇即可開始寫。",
+      "fromShot": "接續鏡頭 {n}"
     },
     "timeline": {
       "automatic": "自動",

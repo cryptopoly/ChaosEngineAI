@@ -6,6 +6,7 @@
 import type { StoryboardPlannedShot, StoryboardProject, StoryboardReference, StoryboardShot } from "../../../../types";
 import { castInShot, castOutOf, isEmptyReference } from "../../castLock";
 import { CLIP_MAX_SECONDS, reworkEdit } from "../../planLogic";
+import { hasNoPrompt } from "../../storyboardLogic";
 
 /** Spreading never makes a shot shorter than this (planner.MIN_FIT_SECONDS). */
 export const MIN_SHOT_SECONDS = 2;
@@ -15,6 +16,12 @@ export const LENGTH_SLACK = 1;
 export const STEP_SECONDS = 0.5;
 
 const tenth = (value: number) => Math.round(value * 10) / 10;
+
+/** A shot with no words yet, as the step bar counts them (`stages.has_no_words`, review m7): the owner's own footage
+ * needs none. */
+export function noWordsYet(shot: StoryboardShot): boolean {
+  return shot.startFrom !== "upload" && hasNoPrompt(shot);
+}
 
 export function filmTotal(shots: readonly Pick<StoryboardShot, "seconds">[]): number {
   return tenth(shots.reduce((sum, shot) => sum + (Number.isFinite(shot.seconds) ? shot.seconds : 0), 0));

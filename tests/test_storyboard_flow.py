@@ -294,11 +294,53 @@ class StepRuleTests(Case):
         project = self.op(project, "import_take", shotId=b, still=str(png(self.src / "b.png")),
                           clip=str(fake_mp4(self.src / "b.mp4")))
         project = self.op(project, "edit_shot", shotId=c, startFrom="previous-shot")
-        self.assertEqual(self.stage(project, "pictures")["short"], {"code": "count", "n": 3, "total": 3})
+        # The shot that carries on from the one before makes no picture: it is not counted (review m6).
+        self.assertEqual(self.stage(project, "pictures")["short"], {"code": "count", "n": 2, "total": 2})
         self.assertEqual(self.stage(project, "pictures")["status"], "done")
         clips = self.stage(project, "clips")
         self.assertEqual((clips["status"], clips["short"], clips["action"]),
                          ("in-progress", {"code": "count", "n": 1, "total": 3}, "make-clips"))
+
+    def test_an_extend_shot_counts_no_picture_made(self):
+        """Review m6: a film with no picture at all reads 0 of 1, not 1 of 2, when its second shot extends the first."""
+        project = self.new(shots=1)
+        project = self.op(project, "extend_shot", shotId=project.shots[0].id)
+        stage = self.stage(project, "pictures")
+        self.assertEqual((stage["status"], stage["short"]), ("not-started", {"code": "count", "n": 0, "total": 1}))
+        text = self.new(shots=1)
+        text = self.op(text, "edit_shot", shotId=text.shots[0].id, startFrom="text")
+        stage = self.stage(text, "pictures")
+        self.assertEqual((stage["status"], stage["short"], stage["message"]),
+                         ("done", {"code": "done"}, "No shot needs a picture of its own."))
+
+    def test_no_words_is_one_count_with_the_rows(self):
+        """Review m7: an Extend shot with no words counts, as its row says "No words yet"; one phrase, "no words"."""
+        project = self.store.create("Lighthouse", None)
+        project = self.op(project, "add_shot", motionPrompt="waves")  # nothing to see, no picture
+        project = self.op(project, "extend_shot", shotId=project.shots[0].id)  # no title, no motion words
+        stage = self.stage(project, "shots")
+        self.assertEqual((stage["status"], stage["short"], stage["message"]),
+                         ("needs-attention", {"code": "blank", "n": 2}, "2 shots have no words yet."))
+        project = self.op(project, "edit_shot", shotId=project.shots[1].id, motionPrompt="the boat drifts")
+        self.assertEqual(self.stage(project, "shots")["message"], "1 shot has no words yet.")
+        footage = self.op(self.store.create("Footage", None), "add_shot")
+        footage = self.op(footage, "edit_shot", shotId=footage.shots[0].id, startFrom="upload")
+        self.assertNotEqual(self.stage(footage, "shots")["short"]["code"], "blank")
+
+    def test_an_export_that_left_shots_out_is_not_done(self):
+        """Review m10: an export with shots left out says how many and is not the finished film."""
+        project = self.new(shots=3)
+        project = self.op(project, "import_take", shotId=project.shots[0].id, clip=str(fake_mp4(self.src / "a.mp4")))
+        exports = self.folder(project) / "exports"
+        exports.mkdir(exist_ok=True)
+        (exports / "Film.mp4").write_bytes(b"x")
+        stage = self.stage(project, "export")
+        self.assertEqual((stage["status"], stage["short"]), ("needs-attention", {"code": "exported-part", "n": 2}))
+        self.assertEqual(stage["message"], "The film was exported without 2 shots that had no clip.")
+        for shot in project.shots[1:]:
+            project = self.op(project, "import_take", shotId=shot.id, clip=str(fake_mp4(self.src / f"{shot.id}.mp4")))
+        stage = self.stage(project, "export")
+        self.assertEqual((stage["status"], stage["short"]), ("done", {"code": "exported"}))
 
     def test_timeline_with_no_music_model_and_export_once_exported(self):
         project = self.new(shots=1)

@@ -20,6 +20,7 @@ import {
   filmTotal,
   lengthState,
   movedOrder,
+  noWordsYet,
   rewriteEdit,
   shotCapOf,
   spreadLengths,
@@ -221,5 +222,23 @@ describe("Spread on the length card (review m8)", () => {
     expect(html).toContain("Spread 22 s over the shots");
     expect(html).toContain("Spreading changes the length of 1 shot that has a clip: make its clip again afterwards.");
     expect(card([shot("a", { seconds: 4 }), shot("b", { seconds: 4 })], 30, 10)).not.toContain("Spreading changes");
+  });
+});
+
+describe("one count of shots with no words, and Extend shots (review m6, m7)", () => {
+  it("counts an Extend shot with no words, as the step bar does, and never the owner's footage", () => {
+    expect(noWordsYet(shot("a", { startFrom: "previous-shot" }))).toBe(true);
+    expect(noWordsYet(shot("b", { startFrom: "previous-shot", motionPrompt: "the boat drifts" }))).toBe(false);
+    expect(noWordsYet(shot("c", { startFrom: "upload" }))).toBe(false);
+  });
+
+  it("an Extend shot's row says which shot it starts from, not that it has no picture yet", () => {
+    const p = project({
+      shots: [shot("a", { stillPrompt: "a harbour", motionPrompt: "waves" }), shot("b", { startFrom: "previous-shot", motionPrompt: "the boat drifts" })],
+    });
+    const html = step(p);
+    expect(html).toContain("From shot 1");
+    expect(html.match(/No picture yet/g)).toHaveLength(1);
+    expect(html).not.toContain("No words yet");
   });
 });

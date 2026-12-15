@@ -605,14 +605,14 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   // A project with two shots, the first with an imported still (as a gallery send would make it).
   const project = await seedProject(request, { name: "Walk Film", shots: 2, takes: 1 });
   await openProject(page, project.name, "Overview");
-  // The step bar: the seeded shots have no prompt yet, so Shots needs a look; the optional Cast step is to do and
+  // The step bar: the seeded shots have no words yet, so Shots needs a look; the optional Cast step is to do and
   // the pictures are under way (one of two).
-  await expect(stage(page, "Shots")).toHaveAccessibleName("Shots 2 without words");
+  await expect(stage(page, "Shots")).toHaveAccessibleName("Shots 2 with no words");
   await expect(stage(page, "Shots")).toHaveClass(/stage-rail__step--attention/);
   await expect(stage(page, "Cast")).toHaveAccessibleName("Cast To do");
   await expect(stage(page, "Pictures")).toHaveAccessibleName("Pictures 1 of 2");
   await stage(page, "Shots").click();
-  await expect(rail(page)).toContainText("Shots · 2 shots have no prompt.");
+  await expect(rail(page)).toContainText("Shots · 2 shots have no words yet.");
   await openProjectTab(page, "Overview");
   await expect(page.getByText(/^2 shots · 0 with a clip · 1 still only/)).toBeVisible();
   // Until the lead starts, Overview's one bright button is "Start the lead": the stage line has no button there.

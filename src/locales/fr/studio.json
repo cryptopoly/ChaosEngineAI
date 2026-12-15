@@ -3939,7 +3939,8 @@
       "musicIn": "Musique ajoutée",
       "songIn": "Chanson ajoutée",
       "stops": "{n} à corriger",
-      "exported": "Exporté"
+      "exported": "Exporté",
+      "exportedPart": "Exporté, {n} omis"
     },
     "cast": {
       "add": "Ajouter un personnage",
@@ -4082,7 +4083,8 @@
       "noCastYet": "Pas encore de distribution. Les plans écrits maintenant ne pourront pas utiliser d’images de personnages.",
       "redo": "Réécrire tous les plans",
       "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un en haut de cette étape et le scénariste pourra écrire.",
-      "noWriterInstalled": "Aucun modèle de chat n'est installé. Obtenez-en un dans Chat > Modèles et le scénariste pourra écrire."
+      "noWriterInstalled": "Aucun modèle de chat n'est installé. Obtenez-en un dans Chat > Modèles et le scénariste pourra écrire.",
+      "fromShot": "Suite du plan {n}"
     },
     "timeline": {
       "automatic": "Automatique",

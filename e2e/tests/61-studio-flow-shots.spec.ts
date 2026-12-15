@@ -157,7 +157,7 @@ test("a shot with no words is marked and counted on the bar", async ({ page, req
   await expect(page.locator(".flow-shot.is-blank")).toHaveCount(1);
   await expect(page.locator(".flow-shot").nth(1)).toContainText("No words yet, so this shot cannot be made.");
   await expect(page.locator(".flow-len__seg.is-blank")).toHaveCount(1);
-  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Shots\b/ })).toContainText("1 without words");
+  await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Shots\b/ })).toContainText("1 with no words");
 });
 
 test("with no chat model the writer's buttons are off and say why (review M2)", async ({ page, request }) => {

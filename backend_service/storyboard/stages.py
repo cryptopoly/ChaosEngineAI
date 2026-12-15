@@ -57,6 +57,22 @@ def _batch_state(project: Project) -> str | None:
     return live[-1] if live else None
 
 
+def makes_picture(shot: Any) -> bool:
+    """The shot makes a picture of its own (the app's ``makesPicture``): not one that starts from its words, carries
+    on from the shot before or is the owner's own footage."""
+    return shot.startFrom == "generate"
+
+
+def has_no_words(shot: Any) -> bool:
+    """The Shots step's "no words" (the app's ``hasNoPrompt``): nothing to see and nothing that moves, or a shot that
+    makes its own picture with no picture yet and no words for one."""
+    see = bool(shot.stillPrompt.strip() or shot.title.strip())
+    if not see and not shot.motionPrompt.strip():
+        return True
+    take = shot.active()
+    return shot.startFrom == "generate" and not (take is not None and take.still) and not see
+
+
 def has_picture(shot: Any) -> bool:
     """The Pictures step counts a shot done when it has a picture, or needs none (it starts from text or from the
     shot before)."""
@@ -115,9 +131,10 @@ def _shots(project: Project) -> dict[str, Any]:
     if not project.shots:
         return _stage("shots", "not-started", "Cut the song into shots." if song else "Write the shots.",
                       "cut-plan" if song else "plan-shots", _short("todo"))
-    blank = [s for s in project.shots if s.startFrom == "generate" and not (s.stillPrompt or s.title).strip()]
+    # One count with the rows' own "No words yet" (m7): an Extend shot with no words counts too.
+    blank = [s for s in project.shots if s.startFrom != "upload" and has_no_words(s)]
     if blank:
-        return _stage("shots", "needs-attention", f"{_n(len(blank), 'shot has', 'shots have')} no prompt.",
+        return _stage("shots", "needs-attention", f"{_n(len(blank), 'shot has', 'shots have')} no words yet.",
                       "open-shots", _short("blank", n=len(blank)))
     total = sum(float(s.seconds) for s in project.shots)
     target = project.plan.filmSeconds
@@ -133,9 +150,15 @@ def _pictures(project: Project, batch: str | None) -> dict[str, Any]:
     if not shots:
         return _stage("pictures", "not-started", "Write the shots first.", None, _short("todo"))
     done = [s for s in shots if has_picture(s)]
-    count = _short("count", n=len(done), total=len(shots))
-    if len(done) == len(shots):
-        return _stage("pictures", "done", "Every shot has a picture.", None, count)
+    # The count is of the pictures made (m6): a shot that starts from its words, carries on from the shot before or is
+    # the owner's footage makes none, so it is not counted.
+    own = [s for s in shots if makes_picture(s)]
+    every = len(done) == len(shots)
+    count = (_short("count", n=sum(1 for s in own if has_picture(s)), total=len(own)) if own
+             else _short("done" if every else "todo"))
+    if every:
+        return _stage("pictures", "done", "Every shot has a picture." if own else "No shot needs a picture of its own.",
+                      None, count)
     if batch in ("queued", "running"):
         return _stage("pictures", "in-progress", "The pictures are being made.", "watch-batch", count)
     if batch == "paused":
@@ -145,7 +168,7 @@ def _pictures(project: Project, batch: str | None) -> dict[str, Any]:
         return _stage("pictures", "needs-attention", f"{_n(len(failed), 'picture', 'pictures')} did not render.",
                       "retry-failed", count)
     left = len(shots) - len(done)
-    return _stage("pictures", "in-progress" if done else "not-started",
+    return _stage("pictures", "in-progress" if any(has_picture(s) for s in own) else "not-started",
                   f"{_n(left, 'shot has', 'shots have')} no picture yet.", "make-pictures", count)
 
 
@@ -224,13 +247,19 @@ def _timeline(project: Project, ready: dict[str, Any], clips_done: bool) -> dict
     return stage
 
 
-def _export(ready: dict[str, Any], clips_done: bool, exported: bool) -> dict[str, Any]:
+def _export(ready: dict[str, Any], clips_done: bool, exported: bool, left_out: int = 0) -> dict[str, Any]:
+    """``left_out``: the shots with no clip, which an export leaves out."""
     stops, worth = ready["stops"], ready["worthFixing"]
     if stops:
         # Something that stops the export: say so. After an export it is a new stop.
         return _stage("export", "needs-attention" if clips_done or exported else "not-started",
                       f"{_n(len(stops), 'point stops', 'points stop')} the export.", "open-check",
                       _short("stops", n=len(stops)))
+    if exported and left_out:
+        # An export that left shots out is not the finished film (m10): it says how many, and is not done.
+        return _stage("export", "needs-attention",
+                      f"The film was exported without {_n(left_out, 'shot', 'shots')} that had no clip.", "open-check",
+                      _short("exported-part", n=left_out))
     if exported:
         return _stage("export", "done", "The film is exported.", "export", _short("exported"))
     if worth:
@@ -248,7 +277,7 @@ def stages(project: Project, timeline: Any, cov: dict[str, Any] | None, qual: di
     clips_done = clips["status"] == "done"
     out = [_overview(project), _song(project), _style(project), _cast(project), _shots(project),
            _pictures(project, batch), clips, _lipsync(project, cov), _timeline(project, ready, clips_done),
-           _export(ready, clips_done, exported)]
+           _export(ready, clips_done, exported, sum(1 for s in timeline.shots if not s.ready))]
     # Style and Cast are optional but come before the shots: they stay current until done or skipped (the flow's
     # order, 1 to 8). Other optional steps not started yet (lip sync) are passed over.
     current = next((s["id"] for s in out if s["applies"] and s["status"] != "done"

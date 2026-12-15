@@ -11,7 +11,7 @@ import type { ProjectTabId } from "../projectRoute";
 import { modelsMissingReason } from "../storyboardLogic";
 import { useProjectEstimate } from "../useProjectEstimate";
 import type { UseStoryboardResult } from "../useStoryboard";
-import { batchArgs, destinationOf, focusSongSection, opensSongSection, type RailStage } from "./stageLogic";
+import { batchArgs, batchRuns, destinationOf, focusSongSection, opensSongSection, type RailStage } from "./stageLogic";
 import { useStageNames } from "./StageRail";
 import "./guide.css";
 import { useLeadHold } from "../lead/LeadHold";
@@ -76,10 +76,15 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
     export: t("guide.action.export", { defaultValue: "Open Export" }),
   };
 
+  // One run after another: each waits its turn behind the one before (a clip run starts from the pictures made first).
+  async function startRuns(runs: ReturnType<typeof batchRuns>) {
+    for (const run of runs) await story.startBatch(run.what, run.shotIds, run.force, run.draft);
+  }
+
   function act() {
     if (!destination) return;
     if (destination.kind === "resume") void story.resumeBatch?.();
-    else if (destination.kind === "batch" && batch) void story.startBatch(batch.what, batch.shotIds, batch.force, batch.draft);
+    else if (destination.kind === "batch" && batch) void startRuns(batchRuns(destination.batch, project, guide));
     onTab(destination.tab);
     if (action && opensSongSection(action)) focusSongSection();
   }

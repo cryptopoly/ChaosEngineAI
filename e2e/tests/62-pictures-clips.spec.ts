@@ -111,6 +111,29 @@ test.describe("Pictures and Clips steps", () => {
     );
   });
 
+  test("the step bar's Make the clips honours each shot's size: pictures first, then draft clips, full-size shots in their own run", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Flow step sizes");
+    // Shots 1 and 2 get a picture with no clip (an imported still becomes the take in use); a fifth shot has nothing.
+    let latest = await op(request, film, "import_take", { shotId: film.shots[0].id, still: film.shots[2].takes[0].still });
+    latest = await op(request, latest, "import_take", { shotId: film.shots[1].id, still: film.shots[2].takes[0].still });
+    latest = await op(request, latest, "add_shot", { stillPrompt: "a gull over the harbour", motionPrompt: "it glides" });
+    const fifth = latest.shots.at(-1)!.id;
+    latest = await op(request, latest, "set_clip_size", { size: "draft", shotIds: [film.shots[0].id, fifth] });
+    latest = await op(request, latest, "set_clip_size", { size: "full", shotIds: [film.shots[1].id] });
+    const runs = await mockVariationRuns(page, latest);
+    await openProject(page, film.name, "Clips");
+
+    const make = page.locator(".stage-rail__panel").getByRole("button", { name: "Make the clips" });
+    await expect(make).toBeEnabled();
+    await make.click();
+    await expect.poll(() => runs.starts.length).toBe(3);
+    expect(runs.starts[0]).toMatchObject({ what: "still", shotIds: [fifth] });
+    expect(runs.starts[0].draft ?? false).toBe(false); // the picture: the film's picture model at full size
+    expect(runs.starts[1]).toMatchObject({ what: "clip", shotIds: [film.shots[0].id, fifth], draft: true });
+    expect(runs.starts[2]).toMatchObject({ what: "both", shotIds: [film.shots[1].id] });
+    expect(runs.starts[2].draft ?? false).toBe(false);
+  });
+
   test.describe("at 375 px wide", () => {
     test.use({ viewport: { width: 375, height: 812 } });
 

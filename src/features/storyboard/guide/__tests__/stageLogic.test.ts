@@ -11,7 +11,7 @@ import type {
 import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS } from "../../projectRoute";
 import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../../projectTemplates";
 import { scoreLine } from "../ScoreAction";
-import { batchArgs, currentStage, destinationOf, focusSongSection, normalizeStageId, opensSongSection, railStages, shownStage, STAGE_IDS, visibleStages } from "../stageLogic";
+import { batchArgs, batchRuns, currentStage, destinationOf, focusSongSection, normalizeStageId, opensSongSection, railStages, shownStage, STAGE_IDS, visibleStages } from "../stageLogic";
 
 /** Every action code the backend sends (`StoryboardGuideAction`). */
 const ACTIONS: StoryboardGuideAction[] = [
@@ -122,6 +122,24 @@ describe("batch arguments", () => {
   it("makes the missing shots, or nothing when none is missing", () => {
     expect(batchArgs("missing", project([shot("a"), shot("b", { locked: true })]), null)).toEqual({ what: "both", shotIds: ["a"], force: false, draft: false });
     expect(batchArgs("missing", project([made("a", "final")]), null)).toBeNull();
+  });
+
+  it("Make the clips honours each shot's clip size: full-size shots in one run, draft-size clips after their pictures", () => {
+    const shots = [
+      shot("a", { clipSize: "draft" }), // no picture yet, draft-size clip
+      shot("b", { clipSize: "full" }), // no picture yet, full-size clip
+      made("c", "final", { clipSize: "draft", takes: [{ id: "c-t", still: "s.png", clip: null, hashes: {}, settings: {}, measuredSeconds: 4, createdAt: 0, origin: "generate", basis: null, renderPass: "final" }] as unknown as StoryboardShot["takes"], status: "idle" }),
+    ];
+    expect(batchRuns("missing", project(shots), null)).toEqual([
+      { what: "still", shotIds: ["a"], force: false, draft: false },
+      { what: "clip", shotIds: ["a", "c"], force: false, draft: true },
+      { what: "both", shotIds: ["b"], force: false, draft: false },
+    ]);
+    // Every shot at full size: one run, as before.
+    expect(batchRuns("missing", project([shot("a", { clipSize: "full" })]), null)).toEqual([{ what: "both", shotIds: ["a"], force: false, draft: false }]);
+    // Other batches are one run; nothing to make is no run.
+    expect(batchRuns("pictures", project([shot("a")]), null)).toEqual([batchArgs("pictures", project([shot("a")]), null)]);
+    expect(batchRuns("missing", project([made("a", "final")]), null)).toEqual([]);
   });
 
   it("runs the final pass on the kept drafts, else makes the missing shots at full size", () => {

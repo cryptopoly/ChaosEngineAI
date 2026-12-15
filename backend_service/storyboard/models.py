@@ -16,7 +16,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 SCHEMA_VERSION = 3
 MAX_SHOTS = 500
-MAX_PROPOSED_SHOTS = 12
+MAX_PROPOSED_SHOTS = 34  # planner.PLAN_MAX_SHOTS and the few extra a reply may carry
 MAX_AUDIO = 500
 MAX_TAKES = 50
 MAX_CAPTIONS = 2000

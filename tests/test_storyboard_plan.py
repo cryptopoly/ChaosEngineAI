@@ -320,26 +320,69 @@ class StyleUseTests(StoreCase):
 class PlannerTests(StoreCase):
     def test_shots_stay_within_what_this_computer_renders(self):
         p = self.op(self.new(), "set_plan", brief="A tea shop advert", filmSeconds=20)
-        runtime = FakeRuntime([json.dumps(PROPOSAL)])
+        more = {"add": [{"after": 4, "title": "Close", "stillPrompt": "The sign at dusk", "motionPrompt": "", "seconds": 6}]}
+        runtime = FakeRuntime([json.dumps(PROPOSAL), more])
         out = planner.propose(fake_state(runtime), p, self.folder(p), p.plan.brief, 20, 4, 4.0)
         self.assertLessEqual(max(s["seconds"] for s in out["shots"]), 4.0)
         prompt = runtime.calls[0]["prompt"]
         self.assertIn("exactly 5 shots", prompt)  # 20 s of film in shots of 4 s at most
         self.assertIn("No shot is longer than 4 seconds", prompt)
+        # Four shots of 4 s are 16 s of 20: one more shot fills it, at the cap.
+        self.assertEqual((len(out["shots"]), out["shots"][-1]["title"]), (5, "Close"))
+        self.assertEqual((out["shotCap"], out["capReason"], out["filled"]["added"], out["filled"]["short"]), (4.0, "memory", 1, False))
+        self.assertIn("each up to 4 seconds", runtime.calls[1]["prompt"])
+
+    def test_a_long_film_asks_for_enough_shots_and_fills_a_short_reply(self):
+        """2026-12-15: a 60 s brief came back as 8 shots of 46 s (the planner allowed 8 at most), nothing checked."""
+        self.assertEqual(planner.shot_range(60, None, 10.0), (6, 12))
+        self.assertEqual(planner.shot_range(60, None, 4.0), (15, 15))
+        self.assertEqual(planner.shot_range(30, None, 10.0), (4, 8))
+        self.assertEqual(planner.shot_range(None, None, 10.0), (4, 8))
+        self.assertEqual(planner.shot_range(60, 4, 10.0), (6, 6))  # a picked count too small to fill is raised
+        self.assertEqual(planner.shot_range(600, None, 3.0), (planner.PLAN_MAX_SHOTS, planner.PLAN_MAX_SHOTS))
+        p = self.op(self.new(), "set_plan", brief="A one-minute trailer", filmSeconds=60)
+        eight = {"shots": [{"title": f"S{n}", "stillPrompt": f"picture {n}", "motionPrompt": "pan", "seconds": 6 if n % 2 else 5}
+                           for n in range(8)], "note": "x"}
+        runtime = FakeRuntime([eight])
+        out = planner.propose(fake_state(runtime), p, self.folder(p), p.plan.brief, 60, None, None)
+        self.assertIn("6 to 12 shots", runtime.calls[0]["prompt"])
+        self.assertEqual(runtime.calls[0]["json_schema"], planner.propose_schema(6, 12))
+        # 44 s of 60 is more than 10 % short: the shots are lengthened within the 10 s clip limit, no call needed.
+        self.assertEqual(len(runtime.calls), 1)
+        self.assertEqual(sum(s["seconds"] for s in out["shots"]), 60.0)
+        self.assertLessEqual(max(s["seconds"] for s in out["shots"]), 10.0)
+        self.assertEqual((out["filled"]["stretched"], out["filled"]["added"], out["filled"]["short"]), (8, 0, False))
+
+    def test_the_end_title_the_brief_asks_for_is_kept(self):
+        """2026-12-15: "a tense buildup and climax at the end with title ..." gave a film with no end card: the shot
+        list bans text in pictures, and nothing else read the brief's cards on the Plan path."""
+        brief = ("A 1 minute trailer. The title is “The Last Light”. Music that builds to a climax at the end with "
+                 "title “The Last Light”. Only sound effects in the clips, so no background music please.")
+        p = self.op(self.new(), "set_plan", brief=brief, filmSeconds=60)
+        runtime = FakeRuntime([PROPOSAL, RuntimeError("down")])
+        out = planner.propose(fake_state(runtime), p, self.folder(p), brief, None, None)
+        self.assertIn("title on its own card after the last shot", runtime.calls[0]["prompt"])
+        applied = self.op(p, "apply_plan", mode="append", shots=out["shots"])
+        self.assertTrue(applied.export.endCard)
+        self.assertFalse(applied.export.titleCard)
+        self.assertEqual(applied.export.endText, "The Last Light")  # the project has another name
+        plain = self.op(self.op(self.new(), "set_plan", brief="A tea advert"), "apply_plan", mode="append", shots=out["shots"])
+        self.assertFalse(plain.export.endCard or plain.export.titleCard)
 
     def test_propose_cleans_the_reply(self):
         p = self.op(self.new(), "set_plan", brief="A one-minute advert for a tea shop", filmSeconds=60)
-        runtime = FakeRuntime(["<think>hmm</think>```json\n" + json.dumps(PROPOSAL) + "\n```"])
+        runtime = FakeRuntime(["<think>hmm</think>```json\n" + json.dumps(PROPOSAL) + "\n```", RuntimeError("down")])
         out = planner.propose(fake_state(runtime), p, self.folder(p), p.plan.brief, 60, None)
         self.assertEqual(len(out["shots"]), 4)
         self.assertEqual(out["shots"][2]["seconds"], 10.0)  # 99 clamped to what a clip model makes
-        self.assertEqual(out["shots"][3]["seconds"], 4.0)  # unreadable: the default
-        self.assertEqual(out["shots"][1]["seconds"], 6.0)
         self.assertEqual(out["model"], "Tiny Chat 1B")
+        # 24 s of 60: every shot is lengthened to the 10 s clip limit; the call for more shots failed, so it says short.
+        self.assertEqual([s["seconds"] for s in out["shots"]], [10.0, 10.0, 10.0, 10.0])
+        self.assertEqual((out["filled"]["total"], out["filled"]["short"]), (40.0, True))
         call = runtime.calls[0]
         self.assertIn("tea shop", call["prompt"])
         self.assertIn("about 60", call["prompt"])
-        self.assertEqual(call["json_schema"], planner.PROPOSE_SCHEMA)
+        self.assertEqual(call["json_schema"], planner.propose_schema(6, 12))
         self.assertIsNone(call["images"])
 
     def test_pictures_go_to_a_vision_model(self):
@@ -428,6 +471,20 @@ class PlanRouteTests(StoryboardRouteCase):
             self.assertEqual(told["changes"]["edits"], [{"shotId": first, "seconds": 2.0}])
             applied = self.op(pid, told["project"]["revision"], "plan_changes", told["changes"])
             self.assertEqual(applied["project"]["shots"][0]["seconds"], 2.0)
+
+    def test_fill_to_the_asked_length(self):
+        pid, _ = self.create(shots=0)
+        shots = [{"title": f"S{n}", "stillPrompt": f"picture {n}", "motionPrompt": "", "seconds": 10} for n in range(4)]
+        more = {"add": [{"after": 4, "title": "End", "stillPrompt": "the end", "motionPrompt": "", "seconds": 12},
+                        {"after": 0, "title": "Open", "stillPrompt": "dawn", "motionPrompt": "", "seconds": 9}]}
+        runtime = FakeRuntime([more])
+        with mock.patch.object(self.state(), "runtime", runtime), \
+                mock.patch("backend_service.lead.ready.longest_clip", return_value=None):
+            out = self.post(f"/projects/{pid}/plan/fill", {"shots": shots, "filmSeconds": 60})
+            self.assertEqual([s["title"] for s in out["shots"]], ["Open", "S0", "S1", "S2", "S3", "End"])
+            self.assertEqual(sum(s["seconds"] for s in out["shots"]), 60.0)
+            self.assertEqual((out["filled"]["added"], out["filled"]["short"], out["shotCap"]), (2, False, 10.0))
+            self.post(f"/projects/{pid}/plan/fill", {"shots": shots}, code=400)  # no length to fill to
 
     def test_rework_unknown_shot_and_fonts(self):
         pid, _ = self.create(shots=1)

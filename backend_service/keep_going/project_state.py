@@ -93,6 +93,15 @@ def wants_cards(goal: str) -> list[str]:
     return cards or (["titleCard"] if re.search(r"\btitle[\s-]+card\b", text, re.I) else [])
 
 
+_QUOTED_TITLE = re.compile(r"\btitled?\b[^\"\u201c\u201d.!?\n]{0,20}[\"\u201c]([^\"\u201c\u201d\n]{2,80})[\"\u201d]", re.I)
+
+
+def brief_title(goal: str) -> str | None:
+    """The film's title when the brief quotes it ('title is "The Last Light"'), else None."""
+    match = _QUOTED_TITLE.search(goal or "")
+    return match.group(1).strip() if match else None
+
+
 @dataclass
 class FilmState:
     project_id: str

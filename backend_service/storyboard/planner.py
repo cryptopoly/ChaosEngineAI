@@ -26,7 +26,13 @@ from backend_service.storyboard import media
 from backend_service.storyboard.models import Project, Shot
 from backend_service.storyboard.palette import palette_words
 
-MIN_SHOTS, MAX_SHOTS = 4, 8
+MIN_SHOTS, MAX_SHOTS = 4, 8  # the range the model chooses from when the length asks for no more
+# The most shots one proposal writes. A shot's prompts are 150 to 250 tokens of JSON, so 30 shots fit one reply of
+# the chat model (``_reply_tokens``), and 30 shots of 4 s (the shortest cap a film's size sets, ``lead.ready``) is
+# the longest Length offered, 2 minutes. A longer film is planned in parts: Fill or the direction chat adds shots.
+PLAN_MAX_SHOTS = 30
+CLIP_MAX_SECONDS = 10.0  # a clip model makes about 10 s at most
+FILL_RATIO = 0.9  # a proposal more than 10 % under the asked length is filled (longer shots, then more shots)
 MAX_IMAGES = 4
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 _BUSY = threading.Lock()
@@ -71,15 +77,29 @@ _SHOT_FIELDS = {
 }
 _REQUIRED = ["title", "stillPrompt", "motionPrompt", "seconds"]
 
-PROPOSE_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "shots": {"type": "array", "minItems": MIN_SHOTS, "maxItems": MAX_SHOTS,
-                  "items": {"type": "object", "properties": _SHOT_FIELDS, "required": _REQUIRED}},
-        "note": {"type": "string"},
-    },
-    "required": ["shots"],
-}
+def propose_schema(low: int = MIN_SHOTS, high: int = MAX_SHOTS) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "shots": {"type": "array", "minItems": low, "maxItems": high,
+                      "items": {"type": "object", "properties": _SHOT_FIELDS, "required": _REQUIRED}},
+            "note": {"type": "string"},
+        },
+        "required": ["shots"],
+    }
+
+
+PROPOSE_SCHEMA = propose_schema()
+
+
+def _more_schema(count: int) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {"add": {"type": "array", "minItems": 1, "maxItems": count + 2, "items": {
+            "type": "object", "properties": {"after": {"type": "integer"}, **_SHOT_FIELDS},
+            "required": ["after", *_REQUIRED]}}},
+        "required": ["add"],
+    }
 
 REWORK_SCHEMA = {
     "type": "object",
@@ -294,35 +314,145 @@ def ask(state: Any, project: Project, folder: Path, prompt: str, schema: dict[st
     return parse_reply(result.text), facts
 
 
+def shot_range(film_seconds: float | None, count: int | None, cap: float) -> tuple[int, int]:
+    """How many shots to ask for: a count the person picked, raised to the fewest that can fill the length at shots
+    of ``cap`` seconds; else from that fewest (at least 4) to the most shots of about 5 s the length holds (at least
+    8). Never more than ``PLAN_MAX_SHOTS``. A 60 s film with 10 s clips is 6 to 12 shots; with a 4 s cap, 15."""
+    fewest = math.ceil(film_seconds / cap) if film_seconds else 0
+    if count:
+        exact = min(PLAN_MAX_SHOTS, max(count, fewest))
+        return exact, exact
+    low = min(PLAN_MAX_SHOTS, max(MIN_SHOTS, fewest))
+    high = min(PLAN_MAX_SHOTS, max(low, MAX_SHOTS, math.ceil(film_seconds / 5) if film_seconds else 0))
+    return low, high
+
+
+def _reply_tokens(high: int) -> int:
+    return max(6000, 400 * high)
+
+
+def _total(shots: list[dict[str, Any]]) -> float:
+    return round(sum(float(s.get("seconds") or 0) for s in shots), 1)
+
+
+def stretch(shots: list[dict[str, Any]], target: float, cap: float) -> int:
+    """Lengthen the shortest shots half a second at a time, none past ``cap``, until the shots add up to ``target``
+    or every one is at the cap. Changes ``shots`` in place; returns how many shots got longer."""
+    changed: set[int] = set()
+    total = _total(shots)
+    while total < target - 0.25:
+        room = [i for i, s in enumerate(shots) if float(s["seconds"]) + 0.5 <= cap]
+        if not room:
+            break
+        i = min(room, key=lambda n: (float(shots[n]["seconds"]), n))
+        shots[i]["seconds"] = float(shots[i]["seconds"]) + 0.5
+        total += 0.5
+        changed.add(i)
+    return len(changed)
+
+
+def _listing(shots: list[dict[str, Any]]) -> str:
+    return "\n".join(f"Shot {n}: {s.get('title') or 'untitled'} ({float(s['seconds']):g} s)\n  still: "
+                     f"{s.get('stillPrompt') or '-'}\n  motion: {s.get('motionPrompt') or '-'}"
+                     for n, s in enumerate(shots, 1))
+
+
+def _ask_more(state: Any, project: Project, folder: Path, shots: list[dict[str, Any]], target: float,
+              cap: float, count: int) -> list[dict[str, Any]]:
+    """``shots`` with up to ``count`` more the model writes where they belong in the story (a new list)."""
+    prompt = (f"{context(project)}\n\nThe shots so far ({len(shots)}, {_total(shots):g} s in all):\n{_listing(shots)}\n\n"
+              f"The film must run about {round(target)} seconds, so it is {target - _total(shots):g} s short. Write "
+              f"{count} more shots that belong in this story, each up to {cap:g} seconds, and say where each goes. "
+              'Answer as {"add": [{"after": number of the shot it follows, 0 for the start, "title": ..., '
+              '"stillPrompt": ..., "motionPrompt": ..., "seconds": ..., "characters": [names]}]}.')
+    reply, _facts = ask(state, project, folder, prompt, _more_schema(count), max_tokens=_reply_tokens(count))
+    out = [dict(s) for s in shots]
+    added: list[tuple[int, dict[str, Any]]] = []
+    for raw in _items(reply.get("add"))[:count]:
+        shot = clean_shot(raw)
+        if shot is None:
+            continue
+        try:
+            after = max(0, min(len(shots), int(raw.get("after"))))
+        except (TypeError, ValueError, OverflowError):
+            after = len(shots)
+        shot["seconds"] = min(shot["seconds"], cap)
+        added.append((after, {**shot, **cast_fields(project, raw)[0]}))
+    for after, shot in sorted(added, key=lambda pair: pair[0], reverse=True):  # from the end: earlier places hold
+        out.insert(after, shot)
+    return out
+
+
+def fill(state: Any, project: Project, folder: Path, shots: list[dict[str, Any]], target: float,
+         cap: float) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Shots that reach ``target`` within ``cap`` a shot when they can: longer shots first, then, still more than
+    10 % short, more shots from the model (once). Returns the shots and what was done: ``stretched`` and ``added``
+    shots, the ``total``, and ``short`` when the film is still under 90 % of the target."""
+    shots = [dict(s) for s in shots]
+    done = {"stretched": 0, "added": 0}
+    if _total(shots) < target * FILL_RATIO:
+        done["stretched"] = stretch(shots, target, cap)
+    if _total(shots) < target * FILL_RATIO and len(shots) < PLAN_MAX_SHOTS:
+        need = min(PLAN_MAX_SHOTS - len(shots), math.ceil((target - _total(shots)) / cap))
+        try:
+            more = _ask_more(state, project, folder, shots, target, cap, need)
+        except PlanError as exc:  # the stretched shots stay; the card says the film is still short
+            state.add_log("storyboard", "warning", f"Could not add shots to fill {round(target)} s: {exc}")
+        else:
+            done["added"] = len(more) - len(shots)
+            shots = more[:PLAN_MAX_SHOTS]
+            stretch(shots, target, cap)
+    total = _total(shots)
+    return shots, {**done, "total": total, "short": total < target * FILL_RATIO}
+
+
 def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds: float | None,
             count: int | None, longest: float | None = None) -> dict[str, Any]:
-    """``longest``: the longest shot this computer can render at the film's size, when that is below the usual 10 s."""
+    """``longest``: the longest shot this computer can render at the film's size, when that is below the usual 10 s.
+    Asks for as many shots as the length needs at that cap (``shot_range``), then fills the reply when it falls more
+    than 10 % short (``fill``). The cap used is logged and returned (``shotCap``, ``capReason``)."""
     if not brief.strip() and not project.plan.brief.strip():
         raise PlanError("Write a few words about the film first.", "no-brief")
-    if count and longest and film_seconds:  # shorter shots: more of them fill the same film
-        count = min(MAX_SHOTS, max(count, math.ceil(film_seconds / longest)))
-    want = f"exactly {count}" if count else f"{MIN_SHOTS} to {MAX_SHOTS}"
+    cap = min(longest, CLIP_MAX_SECONDS) if longest else CLIP_MAX_SECONDS
+    low, high = shot_range(film_seconds, count, cap)
+    want = f"exactly {low}" if low == high else f"{low} to {high}"
     length = f" whose seconds add up to about {round(film_seconds)}" if film_seconds else ""
     limit = f" No shot is longer than {longest:g} seconds: this computer cannot render a longer one at this size." if longest else ""
+    reason = "memory" if longest else "model"
+    state.add_log("storyboard", "info",
+                  f"Plan for {project.name}: {f'{round(film_seconds)} s asked' if film_seconds else 'no length asked'}, "
+                  f"shots up to {cap:g} s ({'what fits in memory at the film size' if longest else 'the clip model limit'}), "
+                  f"{want} shots")
+    from backend_service.keep_going.project_state import wants_cards
+
+    where = {"titleCard": "before the first shot", "endCard": "after the last shot"}
+    cards = [where[c] for c in wants_cards(brief or project.plan.brief)]
+    card = (f" The app shows the film's title on its own card {' and '.join(cards)}: write no shot for the title and no "
+            "text in any shot.") if cards else ""
     prompt = (f"{context(project, brief, film_seconds)}\n\nWrite {want} shots{length} that tell this film from start to "
-              f"finish.{limit} "
+              f"finish.{limit}{card} "
               'Answer as {"shots": [{"title": ..., "stillPrompt": ..., "motionPrompt": ..., "seconds": ..., '
               '"characters": [names]}], "note": "one sentence on the idea"}.')
-    reply, facts = ask(state, project, folder, prompt, PROPOSE_SCHEMA)
+    reply, facts = ask(state, project, folder, prompt, propose_schema(low, high), max_tokens=_reply_tokens(high))
     shots: list[dict[str, Any]] = []
     unknown: list[str] = []
     for raw in _items(reply.get("shots")):
         shot = clean_shot(raw)
-        if shot is None or len(shots) >= MAX_SHOTS + 4:
+        if shot is None or len(shots) >= high + 4:
             continue
         cast, missing = cast_fields(project, raw)
         unknown.extend(n for n in missing if n not in unknown)
-        if longest:
-            shot["seconds"] = min(shot["seconds"], longest)
+        shot["seconds"] = min(shot["seconds"], cap)
         shots.append({**shot, **cast})
     if not shots:
         raise PlanError("The model answered without any shots. Try again, or say more in the brief.", "bad-reply")
-    return {"shots": shots, "note": (_text(reply.get("note"), 400) + _unknown_note(unknown)).strip(), **facts}
+    filled = None
+    if film_seconds and _total(shots) < film_seconds * FILL_RATIO:
+        shots, filled = fill(state, project, folder, shots, film_seconds, cap)
+        state.add_log("storyboard", "info", f"Plan for {project.name} filled to {filled['total']:g} s: "
+                      f"{filled['stretched']} shots longer, {filled['added']} added")
+    return {"shots": shots, "note": (_text(reply.get("note"), 400) + _unknown_note(unknown)).strip(), **facts,
+            "shotCap": cap, "capReason": reason, "maxShots": PLAN_MAX_SHOTS, "filled": filled}
 
 
 def _history(raw: list[dict[str, str]], limit: int = 12) -> list[dict[str, str]]:

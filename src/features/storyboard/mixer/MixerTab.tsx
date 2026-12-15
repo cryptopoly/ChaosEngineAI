@@ -666,7 +666,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                 {leftOut > 0 ? (
                   <p className="muted-text mixer__note">
                     {t("mixer.leftOut", {
-                      defaultValue: "{n, plural, one {# shot has no clip yet and is left out of the preview and the export.} other {# shots have no clip yet and are left out of the preview and the export.}}",
+                      defaultValue: "{n, plural, one {# shot has no clip yet. The monitor holds its picture in its place; the rendered preview and the export leave it out.} other {# shots have no clip yet. The monitor holds their pictures in their place; the rendered preview and the export leave them out.}}",
                       n: leftOut,
                     })}
                   </p>

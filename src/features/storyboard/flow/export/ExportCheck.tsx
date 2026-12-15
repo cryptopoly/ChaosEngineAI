@@ -103,6 +103,12 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
         </>
       );
     case "length":
+      if (line.leftOut > 0) {
+        return <>{t("flow.export.line.lengthPart", {
+          defaultValue: "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}",
+          length: lengthText(tf, line.seconds), planned: lengthText(tf, line.planned), target: lengthText(tf, line.target), n: line.leftOut,
+        })}</>;
+      }
       return Math.abs(line.seconds - line.target) <= 1
         ? <>{t("flow.export.line.lengthOk", { defaultValue: "The film runs {length}, as asked.", length: lengthText(tf, line.seconds) })}</>
         : <>{t("flow.export.line.lengthOff", { defaultValue: "The film runs {length}; {target} was asked.", length: lengthText(tf, line.seconds), target: lengthText(tf, line.target) })}</>;

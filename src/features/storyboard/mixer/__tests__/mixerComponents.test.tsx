@@ -365,7 +365,7 @@ describe("MixerTab (a tab of the project shell)", () => {
   it("tells the user how many shots the preview and export leave out", () => {
     const tl = timeline();
     tl.shots[1].ready = false;
-    expect(render(story({ timeline: tl }))).toContain("1 shot has no clip yet and is left out of the preview and the export.");
+    expect(render(story({ timeline: tl }))).toContain("1 shot has no clip yet. The monitor holds its picture in its place; the rendered preview and the export leave it out.");
   });
 });
 

@@ -2765,7 +2765,7 @@
       "sfx": "Effects",
       "voice": "Voice"
     },
-    "leftOut": "{n, plural, one {# shot has no clip yet and is left out of the preview and the export.} other {# shots have no clip yet and are left out of the preview and the export.}}",
+    "leftOut": "{n, plural, one {# shot has no clip yet. The monitor holds its picture in its place; the rendered preview and the export leave it out.} other {# shots have no clip yet. The monitor holds their pictures in their place; the rendered preview and the export leave them out.}}",
     "noLibraryYet": "The Music and Audio Library is not available yet. Choose a file or type its path.",
     "preview": {
       "cancel": "Cancel",
@@ -4267,7 +4267,8 @@
         "musicIn": "The music is in.",
         "songIn": "The song is in.",
         "noMusic": "No music, as chosen.",
-        "noMusicYet": "No music yet."
+        "noMusicYet": "No music yet.",
+        "lengthPart": "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}"
       },
       "level": {
         "stop": "Stops the export:",

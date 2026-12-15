@@ -110,4 +110,23 @@ test.describe("Export's check", () => {
     await stop.getByRole("button", { name: "Go to Shots" }).click();
     await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Shots\b/ })).toHaveAttribute("aria-selected", "true");
   });
+
+  test("the film's length is what the export writes, with the planned and asked lengths (review M3)", async ({ page, request }) => {
+    const project = await sample(request, "Flow Export Length");
+    const post = async (url: string, data: unknown) => {
+      const response = await request.post(`${API_BASE}${url}`, { headers, data });
+      expect(response.ok(), `${url} -> ${response.status()}`).toBeTruthy();
+      return (await response.json()) as Payload & { guide: { length: { made: number; planned: number; leftOut: string[] } } };
+    };
+    let body = await post(`/api/storyboard/projects/${project.id}/ops`, { revision: project.revision, op: "set_plan", args: { brief: "A short film.", filmSeconds: 300 } });
+    body = await post(`/api/storyboard/projects/${project.id}/ops`, { revision: body.project.revision, op: "add_shot", args: { stillPrompt: "a shot with no clip", seconds: 6 } });
+    const length = body.guide.length;
+    expect(length.leftOut).toHaveLength(1);
+    expect(length.made).toBeLessThan(length.planned);
+    await openProject(page, project.name, "Export");
+    const line = check(page).locator('[data-code="length"]');
+    await expect(line).toHaveAttribute("data-level", "warn");
+    await expect(line).toContainText("planned; 5 min was asked. 1 shot has no clip yet and is left out.");
+    await expect(line.getByRole("button", { name: "Go to Clips" })).toBeVisible();
+  });
 });

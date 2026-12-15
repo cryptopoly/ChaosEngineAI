@@ -2765,7 +2765,7 @@
       "sfx": "效果",
       "voice": "聲音"
     },
-    "leftOut": "{n, plural, other {# 個鏡頭還沒有片段，預覽和匯出時會被略過。}}",
+    "leftOut": "{n, plural, other {# 個鏡頭還沒有片段。監看器在其位置顯示它們的圖片；算圖的預覽和匯出會略過它們。}}",
     "noLibraryYet": "音樂庫暫不可用。請選擇檔案或輸入其路徑。",
     "preview": {
       "cancel": "取消",
@@ -4267,7 +4267,8 @@
         "musicIn": "音樂已加入。",
         "songIn": "歌曲已加入。",
         "noMusic": "依你的選擇，不加音樂。",
-        "noMusicYet": "還沒有音樂。"
+        "noMusicYet": "還沒有音樂。",
+        "lengthPart": "影片長度 {length}，計畫為 {planned}；要求為 {target}。{n, plural, other {# 個鏡頭還沒有片段，已被略過。}}"
       },
       "level": {
         "stop": "會阻止匯出：",

@@ -2765,7 +2765,7 @@
       "sfx": "Effekte",
       "voice": "Stimme"
     },
-    "leftOut": "{n, plural, one {# Shot hat noch keinen Clip und wird in Vorschau und Export ausgelassen.} other {# Shots haben noch keinen Clip und werden in Vorschau und Export ausgelassen.}}",
+    "leftOut": "{n, plural, one {# Shot hat noch keinen Clip. Der Monitor zeigt an seiner Stelle sein Bild; die gerenderte Vorschau und der Export lassen ihn aus.} other {# Shots haben noch keinen Clip. Der Monitor zeigt an ihrer Stelle ihre Bilder; die gerenderte Vorschau und der Export lassen sie aus.}}",
     "noLibraryYet": "Die Musikbibliothek ist noch nicht verfügbar. Wähle eine Datei oder gib ihren Pfad ein.",
     "preview": {
       "cancel": "Abbrechen",
@@ -4267,7 +4267,8 @@
         "musicIn": "Die Musik ist drin.",
         "songIn": "Der Song ist drin.",
         "noMusic": "Keine Musik, wie gewählt.",
-        "noMusicYet": "Noch keine Musik."
+        "noMusicYet": "Noch keine Musik.",
+        "lengthPart": "Der Film läuft {length} von {planned} geplanten; {target} war gewünscht. {n, plural, one {# Shot hat noch keinen Clip und wird ausgelassen.} other {# Shots haben noch keinen Clip und werden ausgelassen.}}"
       },
       "level": {
         "stop": "Hält den Export auf:",

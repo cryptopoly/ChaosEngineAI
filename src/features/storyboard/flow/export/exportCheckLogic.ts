@@ -8,6 +8,7 @@
  */
 import type { StoryboardGuide, StoryboardProject, StoryboardStage, StoryboardTimeline } from "../../../../types";
 import { fixForAction, type LocalLine, type ReadinessFix } from "../../exportReadiness";
+import { exportedSeconds } from "../../mixer/mixerLogic";
 
 export type CheckLevel = "stop" | "warn" | "ok" | "info";
 
@@ -16,7 +17,8 @@ export type FlowLine =
   | { id: "clips-ok"; n: number }
   | { id: "full-size"; width: number; height: number }
   | { id: "drafts"; shotIds: string[]; width: number; height: number }
-  | { id: "length"; seconds: number; target: number }
+  /** `seconds` is what the export writes now, `planned` the shots' own seconds, `target` the length asked. */
+  | { id: "length"; seconds: number; planned: number; target: number; leftOut: number }
   | { id: "style"; state: "picked" | "skipped" | "missing" }
   | { id: "cast"; refId: string; name: string; picked: boolean }
   | { id: "music"; state: "music-in" | "song-in" | "no-music" | "no-music-yet" }
@@ -36,6 +38,24 @@ export const AUDIBLE_DB = -40;
 /** The film's length is as asked when it is within a second of it (the Shots step's rule). */
 export const LENGTH_SLACK_SECONDS = 1;
 
+const tenth = (n: number) => Math.round(n * 10) / 10;
+
+/**
+ * The film's length as the export writes it (`guide.length.made`: the shots with a clip, plus the cards), the shots'
+ * own seconds as planned on Shots, and how many shots the export leaves out. Without the backend's figure (an older
+ * fixture) the shots the timeline marks ready stand in.
+ */
+export function filmLength(
+  project: Pick<StoryboardProject, "shots">,
+  timeline: Pick<StoryboardTimeline, "total" | "shots">,
+  guide: Pick<StoryboardGuide, "length"> | null,
+): { seconds: number; planned: number; leftOut: number } {
+  const planned = tenth(project.shots.reduce((sum, shot) => sum + (Number.isFinite(shot.seconds) ? shot.seconds : 0), 0));
+  if (guide?.length) return { seconds: tenth(guide.length.made), planned: tenth(guide.length.planned), leftOut: guide.length.leftOut.length };
+  const left = timeline.shots.filter((span) => !span.ready).length;
+  return { seconds: tenth(left > 0 ? exportedSeconds(timeline as StoryboardTimeline) : timeline.total), planned, leftOut: left };
+}
+
 function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStage["id"]): StoryboardStage | null {
   const found = guide?.stages.stages.find((s) => s.id === id);
   return found && found.applies ? found : null;
@@ -45,7 +65,7 @@ function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStag
 export function flowLines(
   project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
-  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages"> | null,
+  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length"> | null,
 ): FlowLine[] {
   const lines: FlowLine[] = [];
   const shots = project.shots.length;
@@ -58,7 +78,7 @@ export function flowLines(
     else lines.push({ id: "full-size", width: guide.quality.target.width, height: guide.quality.target.height });
   }
   const target = project.plan?.filmSeconds ?? null;
-  if (shots > 0 && target && !project.song) lines.push({ id: "length", seconds: Math.round(timeline.total * 10) / 10, target });
+  if (shots > 0 && target && !project.song) lines.push({ id: "length", target, ...filmLength(project, timeline, guide) });
   const style = stage(guide, "style")?.short?.code;
   if (shots > 0 && style) lines.push({ id: "style", state: style === "picked" ? "picked" : style === "skipped" ? "skipped" : "missing" });
   if (shots > 0) {
@@ -104,7 +124,8 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
   if (level === "ok" || level === "info") return null;
   switch (line.id) {
     case "length":
-      return { kind: "plan", tab: "shots", shotId: null };
+      // Shots left out for want of a clip are made on Clips; a film written too long or short is fixed on Shots.
+      return line.leftOut > 0 ? { kind: "clips", tab: "clips", shotId: null } : { kind: "plan", tab: "shots", shotId: null };
     case "style":
       return { kind: "style", tab: "style", shotId: null };
     case "cast":

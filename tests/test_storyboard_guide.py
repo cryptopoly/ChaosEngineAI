@@ -354,6 +354,39 @@ class ReadinessAndStageTests(StoreCase):
         self.assertEqual((sound["status"], sound["short"]), ("done", {"code": "music-in"}))
 
 
+class FilmLengthTests(unittest.TestCase):
+    """Journey review M3: "The film runs" is what the export writes (the shots with a clip, plus the cards), said next
+    to the shots' own seconds and the length asked."""
+
+    def project(self, **export):
+        from backend_service.storyboard.models import Defaults, Plan, Project, Shot, Take
+
+        def made(sid, seconds):
+            take = Take(id=f"t{sid}", clip=f"media/{sid}.mp4", measuredSeconds=seconds, hashes={"clip": sid * 64}, origin="upload")
+            return Shot(id=sid, seconds=seconds, takes=[take], activeTake=take.id, status="done")
+
+        shots = [made("a", 4.0), Shot(id="b", seconds=6.0, stillPrompt="x"), made("c", 6.0), Shot(id="d", seconds=10.0)]
+        project = Project(id="0123456789abcdef", name="Film", defaults=Defaults(width=160, height=90, fps=24), shots=shots,
+                          plan=Plan(brief="A film", filmSeconds=60))
+        return project.model_copy(update={"export": project.export.model_copy(update=export)})
+
+    def test_made_counts_only_the_shots_the_export_writes(self):
+        length = guide.film_length(self.project())
+        self.assertEqual(length, {"made": 10.0, "planned": 26.0, "asked": 60, "leftOut": ["b", "d"]})
+        self.assertEqual(compute_timeline(self.project()).total, 26.0)  # the timeline still counts every shot
+
+    def test_the_title_and_end_cards_are_part_of_the_film(self):
+        length = guide.film_length(self.project(titleCard=True, endCard=True, cardSeconds=2.0))
+        self.assertEqual(length["made"], 14.0)
+
+    def test_with_no_clip_nothing_is_made_and_no_card_is_counted(self):
+        from backend_service.storyboard.models import Project, Shot
+
+        project = Project(id="0123456789abcdef", name="Film", shots=[Shot(id="a", seconds=5.0)])
+        project = project.model_copy(update={"export": project.export.model_copy(update={"endCard": True})})
+        self.assertEqual(guide.film_length(project), {"made": 0.0, "planned": 5.0, "asked": None, "leftOut": ["a"]})
+
+
 class GuideRouteTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -367,7 +400,7 @@ class GuideRouteTests(unittest.TestCase):
         response = self.client.post("/api/storyboard/projects", json={"name": "Night"}, headers=H)
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
-        self.assertEqual(set(body["guide"]), {"quality", "coverage", "failures", "readiness", "stages", "cast"})
+        self.assertEqual(set(body["guide"]), {"quality", "coverage", "failures", "readiness", "stages", "cast", "length"})
         pid = body["project"]["id"]
         response = self.client.get(f"/api/storyboard/projects/{pid}/guide", headers=H)
         self.assertEqual(response.status_code, 200, response.text)

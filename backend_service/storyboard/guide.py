@@ -3,8 +3,9 @@
 One place that builds, from the project and its timeline: ``quality`` (draft or final, sizes, stale for the format;
 ``quality.py``), ``coverage`` (lip sync per shot, None without a song; ``coverage.py``), ``failures`` (each failed
 shot's latest failure as a code, sentence and action; ``failure.py``), ``readiness`` (the three export groups;
-``readiness.py``), ``stages`` (the stage rail; ``stages.py``) and ``cast`` (each shot's effective reference ids,
-``cast.effective_references``). All read-only and model-free.
+``readiness.py``), ``stages`` (the stage rail; ``stages.py``), ``cast`` (each shot's effective reference ids,
+``cast.effective_references``) and ``length`` (what the export writes against the shots planned and the length
+asked; ``film_length``). All read-only and model-free.
 """
 
 from __future__ import annotations
@@ -40,6 +41,21 @@ def exported(folder: Path | None) -> bool:
         return False
 
 
+def film_length(project: Project) -> dict[str, Any]:
+    """The film's length three ways: ``made`` is what an export writes now (the shots with a playable clip or a held
+    picture, joined as the render joins them, plus the title and end cards), ``planned`` the shots' own seconds (the
+    Shots step's total), ``asked`` the length on Overview (None with no length). ``leftOut`` lists the shots the
+    export leaves out for want of a clip."""
+    from backend_service.storyboard.timeline import compute_timeline, shot_ready
+
+    made = compute_timeline(project, ready_only=True)
+    cards = 0.0
+    if made.shots:
+        cards = project.export.cardSeconds * (int(project.export.titleCard) + int(project.export.endCard))
+    return {"made": round(made.total + cards, 1), "planned": round(sum(float(s.seconds) for s in project.shots), 1),
+            "asked": project.plan.filmSeconds, "leftOut": [s.id for s in project.shots if not shot_ready(s)]}
+
+
 def build(project: Project, timeline: Any = None, folder: Path | None = None) -> dict[str, Any]:
     from backend_service.storyboard.coverage import coverage
     from backend_service.storyboard.quality import quality
@@ -56,4 +72,5 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
     return {"quality": qual, "coverage": cov, "failures": failures(project), "readiness": ready,
             "stages": stages(project, timeline, cov, qual, ready, exported(folder)),
             # B1309: each shot's effective cast (ticked references, then the in-every-shot characters it keeps)
-            "cast": {shot.id: effective_references(project, shot) for shot in project.shots}}
+            "cast": {shot.id: effective_references(project, shot) for shot in project.shots},
+            "length": film_length(project)}

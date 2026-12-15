@@ -117,9 +117,10 @@ test.describe("1400 x 920", () => {
     expect(saved.plan).toMatchObject({ brief: text, filmSeconds: 90 });
     expect(saved.defaults).toMatchObject({ exportPreset: "9:16", resolution: "2160p", width: 2160, height: 3840, fps: 24 });
     expect(saved.shots).toHaveLength(0);
-    // Shots shows the same brief: there is one brief.
+    // There is one brief, on Overview: Shots offers to suggest shots from it.
     await row(page).getByRole("tab", { name: /^Shots / }).click();
-    await expect(page.locator("#project-panel-shots .plan-brief textarea")).toHaveValue(text);
+    await expect(page.locator("#project-panel-shots").getByRole("button", { name: "Suggest shots" })).toBeVisible();
+    await expect(page.locator("#project-panel-shots textarea")).toHaveCount(0);
     await shoot(page, "1400-started-plan");
   });
 

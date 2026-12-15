@@ -143,7 +143,7 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
         ) : null}
 
         {kept && kept.shots.length > 0 ? (
-          <div className="flow-shots__callout" role="status">
+          <div className="flow-shots__callout flow-shots__kept" role="status">
             <p>{t("flow.shots.kept", { defaultValue: "The project lead wrote {n, plural, one {# shot} other {# shots}} for this film.", n: kept.shots.length })}</p>
             <div className="flow-shots__actions">
               <button type="button" className="primary-button small-button" disabled={story.busy}

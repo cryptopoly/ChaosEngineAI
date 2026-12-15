@@ -374,8 +374,8 @@ for (const size of SIZES) {
       await shoot(page, `${size.name}-shot-list`);
       // The same list waits on the Shots tab (it is kept with the project), and it is still on Overview afterwards.
       await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /Shots/ }).click();
-      await expect(page.locator(".plan-proposal")).toContainText("The crossing");
-      await expect(page.locator(".plan-proposal").getByRole("button", { name: /^Use these 3 shots/ })).toBeVisible();
+      await expect(page.locator(".flow-shots__kept")).toContainText("The project lead wrote 3 shots for this film.");
+      await expect(page.locator(".flow-shots__kept").getByRole("button", { name: "Use them" })).toBeVisible();
       // Away from Overview the line still speaks for the lead, with the way back to it.
       await expect(statusLine(page)).toContainText("Lead · Has a shot list for you to check.");
       await shoot(page, `${size.name}-voice-shots`);
@@ -569,7 +569,7 @@ for (const size of SIZES) {
       await openProjectTab(page, "Shots");
       await expect(page.getByText("No chat model is loaded.")).toHaveCount(0);
       await expect(page.locator(".plan-model")).toContainText("The lead has the chat model.");
-      await expect(page.getByRole("button", { name: /^Propose/ })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Redo all shots" })).toBeDisabled();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-hold-shots`);
       // Once the lead stops, the starts are back.

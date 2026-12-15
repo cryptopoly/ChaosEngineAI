@@ -106,7 +106,7 @@ class MusicDownloadProgressTests(unittest.TestCase):
              mock.patch("backend_service.state.downloads.music_repo_allow_patterns", return_value=patterns, create=True), \
              mock.patch("backend_service.state.downloads.threading.Thread", side_effect=NoThread):
             row = dict(self.state.start_download(repo))
-        self.assertAlmostEqual(row["totalGb"], 9.2 * 1e9 / GB, delta=0.3)
+        self.assertAlmostEqual(row["totalGb"], 9.2, delta=0.1)
 
     def test_a_row_without_companions_sizes_as_before(self) -> None:
         row = self._start(TURBO, {}, lambda repo, patterns=None: 0)

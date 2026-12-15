@@ -3,6 +3,7 @@ older apps can still read, shot stills as pictures, the picture upload route and
 
 import json
 import zipfile
+from pathlib import Path
 
 from backend_service.storyboard import bundle
 from backend_service.storyboard.deps import fingerprint
@@ -197,6 +198,71 @@ class PictureUploadRouteTests(StoryboardRouteCase):
         self.assertEqual(sizes, [(455, 256), (16, 16)])
         bad = self.client.get(f"/api/storyboard/projects/{pid}/files", params={"path": paths[0], "thumb": 300}, headers=H)
         self.assertEqual(bad.status_code, 400)
+
+
+class ThumbnailRaceTests(unittest.TestCase):
+    """Two requests for the same new thumbnail at once (a grid and the viewer behind it): each writes its own
+    temporary file, and the one that finds the thumbnail already made by the other takes it. One request used to
+    move the other's half-written file away, which answered 400 "Not a readable picture" and left a blank tile."""
+
+    def setUp(self):
+        import tempfile
+
+        from PIL import Image
+
+        self.folder = Path(tempfile.mkdtemp()).resolve()
+        self.pic = self.folder / "media" / "a.png"
+        self.pic.parent.mkdir(parents=True)
+        Image.new("RGB", (800, 450), (40, 80, 120)).save(self.pic)
+
+    def tearDown(self):
+        import shutil
+
+        shutil.rmtree(self.folder, ignore_errors=True)
+
+    def left_over(self):
+        return [p.name for p in (self.folder / "cache" / "thumbs").iterdir() if not p.name.endswith(".jpg")]
+
+    def test_a_second_writer_that_finishes_first_does_not_break_the_first(self):
+        from unittest import mock
+
+        from backend_service.storyboard import thumbs
+
+        real_replace = Path.replace
+        raced: list[bool] = []
+
+        def racing_replace(path, target):
+            if not raced:
+                raced.append(True)
+                thumbs.thumbnail(self.folder, self.pic, 256)  # the other request writes and moves its file first
+            return real_replace(path, target)
+
+        with mock.patch.object(Path, "replace", racing_replace):
+            out = thumbs.thumbnail(self.folder, self.pic, 256)
+        self.assertTrue(raced)
+        self.assertTrue(out.is_file())
+        self.assertEqual(self.left_over(), [])
+
+    def test_a_thumbnail_another_writer_made_counts_when_the_move_is_refused(self):
+        """On Windows a file being served cannot be replaced: the thumbnail is there, so that is a success."""
+        from unittest import mock
+
+        from backend_service.storyboard import thumbs
+
+        made: list[bool] = []
+
+        def refused_replace(path, target):
+            if not made:
+                made.append(True)
+                with mock.patch.object(Path, "replace", real_replace):
+                    thumbs.thumbnail(self.folder, self.pic, 256)
+            raise PermissionError("in use")
+
+        real_replace = Path.replace
+        with mock.patch.object(Path, "replace", refused_replace):
+            out = thumbs.thumbnail(self.folder, self.pic, 256)
+        self.assertTrue(out.is_file())
+        self.assertEqual(self.left_over(), [])
 
 
 class StillOnlyBatchTests(StoreCase):

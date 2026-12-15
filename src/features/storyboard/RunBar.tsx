@@ -4,7 +4,8 @@
  * Estimated until a run here measures it), a red state with an acknowledgement when it will not fit, and the batch
  * progress with Cancel while a batch runs. There is one primary action at a time (audit change 11): Make missing,
  * Make drafts (`primaryPass` in storyboardLogic decides) or, when nothing is missing, the final pass on the chosen
- * shots. Every other way to make shots sits under "More ways to make".
+ * shots. Every other way to make shots sits under "More ways to make". Shots with no prompt yet are left out of
+ * Make; the bar names them and opens the first one to write it.
  */
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +21,10 @@ import { useLeadHold } from "./lead/LeadHold";
 
 export interface RunBarProps {
   missing: number;
+  /** Numbers (1-based) of the shots Make leaves out because they have no prompt yet. */
+  unwritten?: number[];
+  /** Opens the first of those shots' editor. */
+  onWriteShot?: () => void;
   stills: number;
   stale: number;
   unlocked: number;
@@ -73,7 +78,7 @@ export function draftPassTitle(t: TFn, draft: StoryboardPassEstimate | null | un
 
 export function RunBar(props: RunBarProps) {
   const { missing, stills, stale, unlocked, estimate, batch, batchProgress, running, busy, onMakeMissing, onMakeAll, onCancel } = props;
-  const { kept = 0, finalShots = 0, quality } = props;
+  const { kept = 0, finalShots = 0, quality, unwritten = [] } = props;
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const [ack, setAck] = useState(false);
@@ -119,7 +124,9 @@ export function RunBar(props: RunBarProps) {
         : t("runBar.make", { defaultValue: "Make {n} missing", n: missing });
   const need =
     missing === 0
-      ? t("board.estimate.none", { defaultValue: "Every unlocked shot has a take." })
+      ? unwritten.length > 0
+        ? null
+        : t("board.estimate.none", { defaultValue: "Every unlocked shot has a take." })
       : stills > 0
         ? t("runBar.needStills", {
             defaultValue: "{n, plural, one {# shot needs work} other {# shots need work}}: {stills, plural, one {# has a still and needs its clip} other {# have a still and need their clip}}",
@@ -254,10 +261,26 @@ export function RunBar(props: RunBarProps) {
 
   return (
     <div className={`run-bar${stripRisk === "danger" ? " run-bar--danger" : ""}`} role="region" aria-label={t("runBar.label", { defaultValue: "Make shots" })}>
-      <p className="run-bar__need">
-        {need}
-        {stale > 0 ? ` · ${t("runBar.stale", { defaultValue: "{n} stale", n: stale })}` : ""}
-      </p>
+      {need !== null || stale > 0 ? (
+        <p className="run-bar__need">
+          {need}
+          {stale > 0 ? `${need !== null ? " · " : ""}${t("runBar.stale", { defaultValue: "{n} stale", n: stale })}` : ""}
+        </p>
+      ) : null}
+      {unwritten.length > 0 ? (
+        <p className="run-bar__unwritten" role="note">
+          {t("runBar.noPrompt", {
+            defaultValue: "{n, plural, one {Shot {shots} has no prompt yet, so Make leaves it out.} other {Shots {shots} have no prompt yet, so Make leaves them out.}}",
+            n: unwritten.length,
+            shots: unwritten.join(", "),
+          })}{" "}
+          {props.onWriteShot ? (
+            <button type="button" className="secondary-button" onClick={props.onWriteShot}>
+              {t("runBar.writePrompt", { defaultValue: "Write the prompt" })}
+            </button>
+          ) : null}
+        </p>
+      ) : null}
       {estimate?.missing.length ? (
         <ul className="run-bar__missing">
           {estimate.missing.map((line) => (

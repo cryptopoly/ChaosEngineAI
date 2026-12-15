@@ -1936,7 +1936,19 @@
       "moreMuted": "Som do clipe silenciado",
       "moreTrim": "Corte de {start} a {end} s",
       "moreTrimEnd": "Corte a partir de {start} s",
-      "moreSpeed": "Velocidade {speed}×"
+      "moreSpeed": "Velocidade {speed}×",
+      "unnamedCharacter": "Personagem sem nome",
+      "unnamedPlace": "Lugar sem nome",
+      "nameIt": "Dar um nome",
+      "saveName": "Salvar nome",
+      "removeEmpty": "Remover",
+      "emptyRef": "Ainda sem nome, descrição ou imagem, então nenhum plano o usa.",
+      "fromProject": "Deste projeto",
+      "fromProjectNone": "Nenhum outro plano deste projeto tem ainda uma imagem ou um clipe.",
+      "takeBoth": "Plano {shot}, take {take}: imagem e clipe",
+      "takeStill": "Plano {shot}, take {take}: imagem",
+      "takeClip": "Plano {shot}, take {take}: clipe",
+      "otherProjects": "Outros projetos e as galerias"
     },
     "estimate": {
       "need": "{n, plural, one {# plano precisa de um novo take} other {# planos precisam de um novo take}}",
@@ -2272,49 +2284,16 @@
     },
     "style": {
       "add": "Adicionar estilo",
-      "addLogo": "Adicionar logo",
-      "captionTitle": "Visual da legenda",
-      "changeLogo": "Trocar logo",
-      "colourChoices": "Cores da legenda",
-      "colourLabel": "Cor",
-      "corner": {
-        "bottomLeft": "Inferior esquerdo",
-        "bottomRight": "Inferior direito",
-        "topLeft": "Superior esquerdo",
-        "topRight": "Superior direito"
-      },
-      "cornerLabel": "Canto",
-      "customColour": "Qualquer cor",
       "defaultName": "Visual",
       "describe": "O visual em palavras: clima, materiais, luz",
-      "fontDefault": "Padrão",
-      "fontLabel": "Fonte",
-      "fontsFailed": "Não foi possível listar as fontes deste computador.",
-      "kitSubtitle": "Opcional. Um logo e um visual de legenda, salvos com o projeto para a etapa de exportação.",
-      "kitTitle": "Kit de marca",
-      "logoAlt": "Logo do projeto",
-      "logoPicker": "Escolha um logo",
-      "logoTitle": "Logo",
       "modePictures": "O estilo entra como imagens: {model} aceita {n, plural, one {# imagem de referência} other {# imagens de referência}}.",
       "modeWords": "O estilo entra em cada prompt como palavras: {model} não aceita imagens de referência.",
       "modeWordsChosen": "O estilo entra em cada prompt como palavras, como definido no Elenco.",
-      "noLogo": "Nenhum",
       "noPalette": "Adicione uma imagem para ler as cores dela.",
       "none": "Ainda sem estilo. Adicione um, ou solte imagens de estilo na aba Planos.",
       "paletteLabel": "Cores lidas das imagens",
       "pictureAlt": "{name}, imagem {n}",
-      "position": {
-        "bottom": "Embaixo",
-        "middle": "Meio",
-        "top": "Em cima"
-      },
-      "positionLabel": "Posição",
-      "previewLabel": "Prévia da legenda e do logo",
-      "previewOnStyle": "Mostrado na sua primeira imagem de estilo.",
-      "previewPlain": "Adicione uma imagem de estilo para ver a legenda nela.",
-      "previewText": "Folhas frescas, servidas devagar.",
       "removeColour": "Remover a cor {colour}",
-      "removeLogo": "Remover",
       "subtitle": "Capturas de tela ou fotos do visual que você quer: um site, uma loja, um clima. Cada plano segue o visual e as cores dele. Somente imagens; nada é buscado na web.",
       "thisModel": "este modelo de imagem",
       "title": "Estilo",
@@ -2334,22 +2313,17 @@
       "usedWordsHint": "O modelo de imagem não aceita imagens de referência, então o estilo entrou no prompt como palavras."
     },
     "brandFilm": {
-      "title": "Marca no filme",
-      "editKit": "Editar o kit de marca",
-      "noLogo": "Primeiro adicione um logo no kit de marca na aba Elenco.",
-      "logo": "Logo no canto de cada plano",
-      "logoNone": "Logo no canto (ainda não há logo no kit de marca)",
       "titleCard": "Cartão de título no início",
       "titleText": "Texto do cartão de título (vazio: o nome do projeto)",
       "endCard": "Cartão final no fim",
       "endText": "Texto do cartão final (vazio: o nome do projeto)",
       "seconds": "Cada cartão dura",
       "secondsValue": "{seconds} s",
-      "lookNote": "Tipografia e cor do texto vêm do kit de marca; o fundo vem das imagens de estilo. Reproduzir filme mostra os cartões também.",
-      "summaryLogo": "Logo",
       "summaryTitle": "Cartela de título",
       "summaryEnd": "Cartela final",
-      "summaryNone": "Nada adicionado"
+      "summaryNone": "Nada adicionado",
+      "cardsTitle": "Cartões de título e final",
+      "lookNoteStyle": "O fundo vem das imagens de estilo. Reproduzir filme mostra os cartões também."
     },
     "freestyle": {
       "add": "Adicionar",
@@ -3068,7 +3042,8 @@
     "usedBy": "{n, plural, =0 {Ainda não usado por nenhum plano} one {Usado por # plano} other {Usado por # planos}}",
     "noneShort": "Nenhum ainda.",
     "inEveryShot": "Em todos os planos",
-    "inEveryShotHint": "Coloca este personagem em todos os planos, agora e depois. Um plano ainda pode deixá-lo de fora no próprio editor."
+    "inEveryShotHint": "Coloca este personagem em todos os planos, agora e depois. Um plano ainda pode deixá-lo de fora no próprio editor.",
+    "emptyNote": "Vazio: dê um nome, algumas palavras ou uma imagem, ou remova. Até lá nenhum plano o usa."
   },
   "exportTab": {
     "bundleBody": "Um arquivo .chaosfilm com os planos, versões, imagens do elenco e som, para fazer backup do projeto ou abri-lo em outro computador.",
@@ -3178,36 +3153,11 @@
     }
   },
   "templates": {
-    "ad30": "Anúncio de 30 s",
     "blank": "Em branco",
     "broll": "Cena / imagens de apoio",
     "empty": "Sem cenas",
     "meta": "{aspect} · {shots, plural, one {# plano} other {# planos}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "A mesma tarefa ficou fácil, um sorriso tranquilo",
-        "title": "O benefício"
-      },
-      "adCall": {
-        "prompt": "O produto com espaço livre para uma mensagem",
-        "title": "Chamada para ação"
-      },
-      "adHook": {
-        "prompt": "Um close marcante que faz parar a rolagem",
-        "title": "Gancho"
-      },
-      "adProblem": {
-        "prompt": "Alguém lutando com uma tarefa do dia a dia",
-        "title": "O problema"
-      },
-      "adProduct": {
-        "prompt": "O produto numa mesa limpa com luz suave",
-        "title": "O produto"
-      },
-      "adProof": {
-        "prompt": "Várias pessoas felizes usando em lugares diferentes",
-        "title": "Prova"
-      },
       "brollCrowd": {
         "prompt": "Uma multidão numa balada sob luzes coloridas",
         "title": "Multidão"
@@ -3305,7 +3255,9 @@
       "final": "Direto para o final: {size}",
       "peak": "pico de {peak} de {total}"
     },
-    "more": "Outras formas de criar"
+    "more": "Outras formas de criar",
+    "noPrompt": "{n, plural, one {O plano {shots} ainda não tem prompt, então Criar o deixa de fora.} other {Os planos {shots} ainda não têm prompt, então Criar os deixa de fora.}}",
+    "writePrompt": "Escrever o prompt"
   },
   "slowRow": {
     "reason": {

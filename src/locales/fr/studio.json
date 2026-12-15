@@ -1936,7 +1936,19 @@
       "moreMuted": "Son du clip coupé",
       "moreTrim": "Découpe de {start} à {end} s",
       "moreTrimEnd": "Découpe à partir de {start} s",
-      "moreSpeed": "Vitesse {speed}×"
+      "moreSpeed": "Vitesse {speed}×",
+      "unnamedCharacter": "Personnage sans nom",
+      "unnamedPlace": "Lieu sans nom",
+      "nameIt": "Le nommer",
+      "saveName": "Enregistrer le nom",
+      "removeEmpty": "Retirer",
+      "emptyRef": "Pas encore de nom, de description ni d'image : aucun plan ne l'utilise.",
+      "fromProject": "De ce projet",
+      "fromProjectNone": "Aucun autre plan de ce projet n'a encore d'image fixe ni de clip.",
+      "takeBoth": "Plan {shot}, prise {take} : image fixe et clip",
+      "takeStill": "Plan {shot}, prise {take} : image fixe",
+      "takeClip": "Plan {shot}, prise {take} : clip",
+      "otherProjects": "Autres projets et galeries"
     },
     "estimate": {
       "need": "{n, plural, one {# plan nécessite une nouvelle prise} other {# plans nécessitent une nouvelle prise}}",
@@ -2272,49 +2284,16 @@
     },
     "style": {
       "add": "Ajouter un style",
-      "addLogo": "Ajouter un logo",
-      "captionTitle": "Apparence des sous-titres",
-      "changeLogo": "Changer le logo",
-      "colourChoices": "Couleurs des sous-titres",
-      "colourLabel": "Couleur",
-      "corner": {
-        "bottomLeft": "En bas à gauche",
-        "bottomRight": "En bas à droite",
-        "topLeft": "En haut à gauche",
-        "topRight": "En haut à droite"
-      },
-      "cornerLabel": "Coin",
-      "customColour": "Couleur quelconque",
       "defaultName": "Style",
       "describe": "Le style en mots : ambiance, matières, lumière",
-      "fontDefault": "Par défaut",
-      "fontLabel": "Police",
-      "fontsFailed": "Impossible de lister les polices de cet ordinateur.",
-      "kitSubtitle": "Facultatif. Un logo et une apparence de sous-titres, enregistrés avec le projet pour l'étape d'export.",
-      "kitTitle": "Kit de marque",
-      "logoAlt": "Logo du projet",
-      "logoPicker": "Choisir un logo",
-      "logoTitle": "Logo",
       "modePictures": "Le style est transmis sous forme d'images : {model} accepte {n, plural, one {# image de référence} other {# images de référence}}.",
       "modeWords": "Le style est intégré à chaque consigne sous forme de mots : {model} ne peut pas accepter d'images de référence.",
       "modeWordsChosen": "Le style est intégré à chaque consigne sous forme de mots, comme défini dans Distribution.",
-      "noLogo": "Aucun",
       "noPalette": "Ajoutez une image pour lire ses couleurs.",
       "none": "Pas encore de style. Ajoutez-en un, ou déposez des images de style dans l’onglet Plans.",
       "paletteLabel": "Couleurs lues dans les images",
       "pictureAlt": "{name}, image {n}",
-      "position": {
-        "bottom": "Bas",
-        "middle": "Milieu",
-        "top": "Haut"
-      },
-      "positionLabel": "Emplacement",
-      "previewLabel": "Aperçu du sous-titre et du logo",
-      "previewOnStyle": "Affiché sur votre première image de style.",
-      "previewPlain": "Ajoutez une image de style pour voir le sous-titre dessus.",
-      "previewText": "Feuilles fraîches, versées lentement.",
       "removeColour": "Retirer la couleur {colour}",
-      "removeLogo": "Retirer",
       "subtitle": "Captures d'écran ou photos du rendu souhaité : un site, une boutique, une ambiance. Chaque plan suit son style et ses couleurs. Images uniquement ; rien n'est récupéré sur le web.",
       "thisModel": "ce modèle d'image fixe",
       "title": "Style",
@@ -2334,22 +2313,17 @@
       "usedWordsHint": "Le modèle d'image fixe ne peut pas accepter d'images de référence, donc le style est allé dans la consigne en mots."
     },
     "brandFilm": {
-      "title": "La marque dans le film",
-      "editKit": "Modifier le kit de marque",
-      "noLogo": "Ajoutez d'abord un logo dans le kit de marque, dans l'onglet Distribution.",
-      "logo": "Logo dans le coin de chaque plan",
-      "logoNone": "Logo dans le coin (aucun logo dans le kit de marque pour l'instant)",
       "titleCard": "Carton de titre au début",
       "titleText": "Texte du carton de titre (vide : nom du projet)",
       "endCard": "Carton de fin à la fin",
       "endText": "Texte du carton de fin (vide : nom du projet)",
       "seconds": "Durée de chaque carton",
       "secondsValue": "{seconds} s",
-      "lookNote": "Police et couleur du texte depuis le kit de marque, fond depuis les images de style. Lire le film affiche aussi les cartons.",
-      "summaryLogo": "Logo",
       "summaryTitle": "Carton de titre",
       "summaryEnd": "Carton de fin",
-      "summaryNone": "Rien d'ajouté"
+      "summaryNone": "Rien d'ajouté",
+      "cardsTitle": "Cartons de titre et de fin",
+      "lookNoteStyle": "Le fond vient des images de style. Lire le film affiche aussi les cartons."
     },
     "freestyle": {
       "add": "Ajouter",
@@ -3068,7 +3042,8 @@
     "usedBy": "{n, plural, =0 {Pas encore utilisé par un plan} one {Utilisé par # plan} other {Utilisé par # plans}}",
     "noneShort": "Aucun pour l'instant.",
     "inEveryShot": "Dans tous les plans",
-    "inEveryShotHint": "Place ce personnage dans tous les plans, maintenant et plus tard. Un plan peut quand même l'exclure dans son éditeur."
+    "inEveryShotHint": "Place ce personnage dans tous les plans, maintenant et plus tard. Un plan peut quand même l'exclure dans son éditeur.",
+    "emptyNote": "Vide : donnez-lui un nom, quelques mots ou une image, ou retirez-le. D'ici là, aucun plan ne l'utilise."
   },
   "exportTab": {
     "bundleBody": "Un fichier .chaosfilm avec les plans, les prises, les images de distribution et le son, pour sauvegarder le projet ou l'ouvrir sur un autre ordinateur.",
@@ -3178,36 +3153,11 @@
     }
   },
   "templates": {
-    "ad30": "Pub de 30 s",
     "blank": "Vide",
     "broll": "Scène / plans de coupe",
     "empty": "Aucun plan",
     "meta": "{aspect} · {shots, plural, one {# plan} other {# plans}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "La même tâche devenue facile, un sourire détendu",
-        "title": "Le bénéfice"
-      },
-      "adCall": {
-        "prompt": "Le produit avec de la place pour un message",
-        "title": "Appel à l'action"
-      },
-      "adHook": {
-        "prompt": "Un gros plan frappant qui arrête le défilement",
-        "title": "Accroche"
-      },
-      "adProblem": {
-        "prompt": "Quelqu'un qui peine sur une tâche quotidienne",
-        "title": "Le problème"
-      },
-      "adProduct": {
-        "prompt": "Le produit sur une table propre, lumière douce",
-        "title": "Le produit"
-      },
-      "adProof": {
-        "prompt": "Plusieurs personnes ravies l'utilisent dans différents lieux",
-        "title": "Preuve"
-      },
       "brollCrowd": {
         "prompt": "Une foule en boîte de nuit sous des lumières colorées",
         "title": "Foule"
@@ -3305,7 +3255,9 @@
       "final": "Directement en final : {size}",
       "peak": "pic de {peak} sur {total}"
     },
-    "more": "Autres façons de créer"
+    "more": "Autres façons de créer",
+    "noPrompt": "{n, plural, one {Le plan {shots} n'a pas encore de prompt : Créer le laisse de côté.} other {Les plans {shots} n'ont pas encore de prompt : Créer les laisse de côté.}}",
+    "writePrompt": "Écrire le prompt"
   },
   "slowRow": {
     "reason": {

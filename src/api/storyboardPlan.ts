@@ -82,7 +82,3 @@ export async function reworkStoryboardShot(
 export async function directStoryboardPlan(projectId: string, message: string): Promise<StoryboardDirection> {
   return await request("POST", `${base(projectId)}/direct`, { message }, PLAN_TIMEOUT_MS);
 }
-
-export async function getStoryboardFonts(): Promise<string[]> {
-  return (await request<{ fonts: string[] }>("GET", "/api/storyboard/fonts")).fonts;
-}

@@ -59,17 +59,10 @@
   border-radius: 0;
 }
 
-/* Export tab: the brand on the film, inside its "Brand on the film" group (D0178). */
+/* Export tab: the title and end cards, inside their own group (D0178). */
 .brand-cards {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.brand-cards__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
   gap: 8px;
 }
 .brand-cards__options {

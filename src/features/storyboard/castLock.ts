@@ -8,6 +8,19 @@ import { CAST_OUT, IN_EVERY_SHOT, PLANNED_CHARACTERS } from "../../types/storybo
 /** A shot uses at most this many references (the backend's limit). */
 const MAX_REFS = 8;
 
+/**
+ * No name, no words and no picture: a card that was added and never filled in. It is not part of the cast (it
+ * does not change the still model or mark the Look stage done). Mirrors `Reference.is_empty` in models.py.
+ */
+export function isEmptyReference(reference: Pick<StoryboardReference, "name" | "description" | "images">): boolean {
+  return !reference.name.trim() && !reference.description.trim() && reference.images.length === 0;
+}
+
+/** The film has a cast: a character that is not empty. Mirrors `has_cast` in automatic.py. */
+export function hasCast(project: Pick<StoryboardProject, "references">): boolean {
+  return project.references.characters.some((reference) => !isEmptyReference(reference));
+}
+
 export function isInEveryShot(reference: StoryboardReference): boolean {
   return reference[IN_EVERY_SHOT] === true;
 }

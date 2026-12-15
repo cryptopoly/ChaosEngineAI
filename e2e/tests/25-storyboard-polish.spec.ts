@@ -7,7 +7,7 @@ import { API_BASE, RUN_HOME, TOKEN, goToProjects, openNewProjectDialog, openProj
 
 // Storyboard 0.10 screens that need no model: the Plan tab with no chat model, the sample film (template and
 // API), Choose for final (Keep for final before f9c32b19) with Undo, the take Compare dialog, the Play film (rough cut) dialog and its keys, and the
-// Cast tab's style card and brand kit. The run's backend has a fresh HOME, so no chat, image or video model is
+// Cast tab's style card and how shots use it (the brand kit is gone). The run's backend has a fresh HOME, so no chat, image or video model is
 // installed; the sample film brings its own stills and clips.
 
 const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
@@ -162,7 +162,7 @@ test("Play film opens the rough cut; its keys work and Escape closes it", async 
   await expect(open).toBeFocused();
 });
 
-test("Cast: a style card with its palette, and the brand kit's caption place", async ({ page, request }) => {
+test("Cast: a style card with its palette and how shots use it, and no brand kit", async ({ page, request }) => {
   let payload = await api(request, "/api/storyboard/projects", { name: "Brand check" });
   writeFixtureMedia();
   payload = await api(request, `/api/storyboard/projects/${payload.project.id}/ops`, {
@@ -171,12 +171,12 @@ test("Cast: a style card with its palette, and the brand kit's caption place", a
   await openProject(page, "Brand check", "Cast");
   await expect(page.getByRole("article", { name: "House look" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Colours read from the pictures" }).first().getByRole("button", { name: /^Remove colour #/ })).toHaveCount(3);
-  const kit = page.getByRole("region", { name: "Brand kit" });
-  await expect(kit).toBeVisible();
-  const top = kit.getByRole("button", { name: "Top", exact: true });
-  await top.click();
-  await expect(top).toHaveAttribute("aria-pressed", "true");
-  await expect(kit.getByRole("button", { name: "Bottom", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("region", { name: "Brand kit" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /logo/i })).toHaveCount(0);
+  const use = page.getByRole("group", { name: "How shots use the style" });
+  const words = use.getByRole("radio", { name: /Always as words/ });
+  await words.click();
+  await expect(words).toBeChecked();
   await page.locator(".project-shell").getByRole("button", { name: "Undo" }).click();
-  await expect(kit.getByRole("button", { name: "Bottom", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(use.getByRole("radio", { name: /Automatic/ })).toBeChecked();
 });

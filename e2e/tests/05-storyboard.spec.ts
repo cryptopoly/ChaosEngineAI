@@ -95,9 +95,10 @@ test("new project: every resolution and frame rate is offered, and the dialog fi
   await expect(dialog.getByText(/Install a video model to see whether each size fits/)).toBeVisible();
   // Templates, including one without any character.
   const start = dialog.getByRole("radiogroup", { name: "Start from" });
-  for (const name of ["Blank", "30 s ad", "Vertical social", "Short story", "Scene / b-roll"]) {
+  for (const name of ["Blank", "Vertical social", "Short story", "Scene / b-roll"]) {
     await expect(start.getByRole("radio", { name: new RegExp(`^${name.replace("/", "\\/")}`) })).toBeVisible();
   }
+  await expect(start.getByRole("radio", { name: /^30 s ad/ })).toHaveCount(0);
 
   // Aspect ratio changes the pixel sizes shown.
   await dialog.getByRole("radio", { name: /^9:16$/ }).click();

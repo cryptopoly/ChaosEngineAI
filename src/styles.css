@@ -12724,6 +12724,30 @@ span.media-viewer__media {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.shot-editor__other summary {
+  cursor: pointer;
+}
+.shot-editor__other[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.shot-editor__take-text {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  font-size: 0.8rem;
+}
+.shot-editor__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.shot-editor__name-row .text-input {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
 .path-field {
   display: flex;
   flex-direction: column;
@@ -15439,6 +15463,14 @@ select.music-library__select {
 .run-bar__need {
   margin: 0;
   color: var(--muted-strong);
+  font-size: 0.88rem;
+}
+.run-bar__unwritten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
   font-size: 0.88rem;
 }
 .run-bar__missing {

@@ -437,16 +437,49 @@ class RestoreTests(Patched):
         state.load_errors = [RuntimeError("not enough memory")]
         with mock.patch.object(room, "_free_idle_media") as free_media:
             self.assertTrue(room.restore())
-        free_media.assert_called_once()
+        self.assertEqual(free_media.call_count, 2)  # before the load, and again before the second try
         self.assertEqual(len(state.loads), 2)
         self.assertIsNotNone(state.runtime.loaded_model)
 
-    def test_media_engines_are_stopped_first_when_the_model_would_not_fit_beside_them(self):
+    def test_the_render_model_is_released_before_the_reload_even_when_memory_looks_free(self):
+        """Final run: the writer started loading while the warm picture model was still in (60.5 GB on 64 GB)."""
+        state, room = self.away()
+        order, load = [], state.load_model
+
+        def load_after(request):
+            order.append("load")
+            load(request)
+
+        state.load_model = load_after
+        with mock.patch.object(room, "_free_idle_media", side_effect=lambda name: order.append("release")):
+            self.assertTrue(room.restore())
+        self.assertEqual(order, ["release", "load"])
+
+    def test_an_idle_picture_pipeline_in_this_process_is_released_too(self):
+        state, room = self.away()
+        state._image_runtime = mock.Mock(_diffusers=SimpleNamespace(_loaded_repo="black-forest-labs/FLUX.2-klein-4B"))
+        state._video_runtime = mock.Mock(_engine=SimpleNamespace(_loaded_repo=None))
+        self.assertTrue(room.restore())
+        state._image_runtime.unload.assert_called_once_with()
+        state._video_runtime.unload.assert_not_called()
+        self.assertEqual(len(state.loads), 1)
+
+    def test_short_of_the_margin_after_the_release_the_reload_waits_then_gives_up(self):
         state, room = self.away()
         self.free = 36.0  # the 33 GB the model held, but not the 6 GB to leave over
         with mock.patch.object(room, "_free_idle_media") as free_media:
-            room.restore()
-        free_media.assert_called_once()
+            self.assertFalse(room.restore())  # tried again later by the watcher
+            free_media.assert_called_once()
+            self.assertEqual((state.loads, room.phase), ([], "away"))
+            self.free = 40.0  # the margin came back
+            self.assertTrue(room.restore())
+        self.assertEqual(len(state.loads), 1)
+        state, room = self.away()
+        self.free, room.reload_wait_seconds = 36.0, 0.0
+        with mock.patch.object(room, "_free_idle_media"):
+            self.assertTrue(room.restore())
+        self.assertEqual((state.loads, room.fields), ([], None))
+        self.assertTrue(any(level == "error" and "too little free memory" in text for level, text in state.logs))
 
     def test_a_model_that_will_not_come_back_is_reported_once(self):
         state, room = self.away()
@@ -464,6 +497,7 @@ class RestoreTests(Patched):
         room.poll_seconds, room.quiet_seconds = 0.01, 0.03
         with HEAVY_JOBS.slot("video", "storyboard", "clip"):
             self.assertTrue(room.make(gate(25.0)))
+            self.free = 50.0
             time.sleep(0.15)
             self.assertEqual(state.loads, [])  # the render still holds the queue
         deadline = time.time() + 2

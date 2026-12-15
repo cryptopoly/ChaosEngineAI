@@ -31,6 +31,7 @@ SOURCES = ("storyboard", "agent")
 IDLE_WAIT_SECONDS = 30 * 60.0  # how long a render waits for the replies in progress to end
 SETTLE_SECONDS = 20.0  # how long the free figure gets to come back after an unload
 QUIET_SECONDS = 3.0  # nothing heavy running or waiting for this long: the chat model comes back
+RELOAD_WAIT_SECONDS = 120.0  # how long the reload waits for the margin to come back once the render models are out
 POLL_SECONDS = 0.5
 WAIT_TEXT = (
     "This render starts when your reply ends: the app unloads the chat model to make room for it and loads it "
@@ -129,6 +130,8 @@ class ChatRoom:
         self.idle_wait_seconds = IDLE_WAIT_SECONDS
         self.poll_seconds = POLL_SECONDS
         self.threaded = True
+        self.reload_wait_seconds = RELOAD_WAIT_SECONDS
+        self._short_since: float | None = None  # when the reload first found too little free memory
 
     # ---- reading the app ----
     def held_gb(self) -> float:
@@ -294,12 +297,27 @@ class ChatRoom:
             if state.runtime.loaded_model is not None:  # the user, or a turn, loaded a model meanwhile
                 self.fields, self.phase = None, None
                 return True
+            # The render's model goes first, every time: the writer used to start loading beside a still warm picture
+            # model (60.5 GB in use on a 64 GB Mac). Then the margin is read again; short of it, the watcher tries
+            # later, and after ``reload_wait_seconds`` the model is left for its owner to load.
+            self._free_idle_media(name)
+            if free_gb() < self.share_gb + comfort_gb():
+                now = time.monotonic()
+                self._short_since = self._short_since if self._short_since is not None else now
+                if now - self._short_since < self.reload_wait_seconds:
+                    return False
+                self._short_since = None
+                self.fields, self.phase = None, None
+                self._log("error", f"Did not load {name} again after the render: too little free memory. "
+                                   "Load it from the chat's model menu.")
+                return True
+            self._short_since = None
             self.phase = "reloading"
             error: Exception | None = None
             try:
                 for attempt in (1, 2):
                     try:
-                        if attempt == 2 or free_gb() < self.share_gb + comfort_gb():
+                        if attempt == 2:
                             self._free_idle_media(name)
                         state.load_model(LoadModelRequest(**fields))
                         if not same_model(state.runtime.loaded_model, fields):
@@ -321,7 +339,8 @@ class ChatRoom:
             return True
 
     def _free_idle_media(self, name: Any) -> None:
-        """Stop idle image, video and music engines so the chat model fits again (a busy one is never touched)."""
+        """Stop idle image, video and music engines so the chat model fits again (a busy one is never touched; restore
+        calls this only when nothing heavy runs or waits)."""
         before = free_gb()
         stopped = False
         try:
@@ -338,6 +357,16 @@ class ChatRoom:
             stopped = free_idle_worker(self.state, f"loading {name} again") or stopped
         except Exception:  # noqa: BLE001
             pass
+        # A picture or clip pipeline held in this process (never created here: only one a render made).
+        for runtime, engine in ((getattr(self.state, "_image_runtime", None), "_diffusers"),
+                                (getattr(self.state, "_video_runtime", None), "_engine")):
+            try:
+                held = getattr(getattr(runtime, engine, None), "_loaded_repo", None)
+                if held:
+                    runtime.unload()
+                    stopped = True
+            except Exception:  # noqa: BLE001
+                pass
         if stopped:
             settle(before, max(0.0, self.share_gb - before), free_gb)
 

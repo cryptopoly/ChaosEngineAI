@@ -65,15 +65,15 @@ test.describe("1400 x 920", () => {
       await expect(mark).toHaveCSS("font-style", "italic");
       await expect(mark).toHaveCSS("text-transform", "none");
     }
-    await expect(page.locator(".workspace-header p")).toHaveText("Films made with the project lead, or by hand");
-    await expect(page.getByText("Beta: the project lead is new. It can get stuck; your film is always saved and every step works by hand.")).toBeVisible();
+    await expect(page.locator(".workspace-header p")).toHaveText("Films made step by step, or with Do the rest for me");
+    await expect(page.getByText("Beta: Do the rest for me is new. It can get stuck; your film is always saved and every step works by hand.")).toBeVisible();
   });
 
   test("the start card: focus in the brief, Start waits for a few words, and the by-hand ways in follow", async ({ page }) => {
     await goToProjects(page);
     await expect(brief(page)).toBeFocused();
     await expect(start(page)).toBeDisabled();
-    await expect(card(page)).toContainText("The project lead (a chat model on this computer) plans it with you. Nothing renders until you approve.");
+    await expect(card(page)).toContainText("Opens the film's Overview with your words as its brief. Nothing renders until you ask.");
     // The run's backend has no chat model: the card still starts and says where that is handled.
     await expect(card(page)).toContainText("No chat model is installed yet. You can still start: the next screen shows what to download.");
     await brief(page).fill("A trailer");

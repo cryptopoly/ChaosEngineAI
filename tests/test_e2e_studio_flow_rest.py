@@ -44,7 +44,7 @@ class StudioFlowRestCheckTests(unittest.TestCase):
 
     def test_the_suite_lists_the_check_in_phase_7(self):
         text = (SCRIPTS / "e2e_test_suite.py").read_text(encoding="utf-8")
-        self.assertIn('("Studio flow: do the rest", _flow_rest)', text)
+        self.assertIn('("Studio flow: do the rest (refused before any pick with no chat model, no cast written without one)", _flow_rest)', text)
 
 
 if __name__ == "__main__":

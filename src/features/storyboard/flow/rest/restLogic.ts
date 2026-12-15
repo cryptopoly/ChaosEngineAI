@@ -65,8 +65,11 @@ const filled = (ref: RefLike) => Boolean(ref.name.trim() || ref.description.trim
 /** The steps left, in order, with what each makes (`keep_going/rest.py` does the same reading). */
 export function restRows(rest: RestPlan | null | undefined, project: StoryboardProject, musicSeconds: number): RestRow[] {
   const rows: RestRow[] = [];
+  // The backend counts a shot's clip as left only once the shot has its picture: while the shots or the pictures are
+  // still to make, the clips after them are listed too.
+  const before = (rest?.steps ?? []).some((step) => (step.id === "shots" || step.id === "pictures") && step.state === "todo");
   for (const step of rest?.steps ?? []) {
-    if (step.state !== "todo") continue;
+    if (step.state !== "todo" && !(step.id === "clips" && step.state === "done" && before)) continue;
     const id = step.id;
     if (id === "style" || id === "cast") {
       const refs = id === "style"
@@ -89,6 +92,7 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
     } else if (id === "clips") {
       // Every shot that can have a clip and has none (its picture may be made first by this run).
       const left = project.shots.filter((shot) => shot.startFrom !== "upload" && shot.status !== "missing" && !shot.locked && !hasClipInFilm(shot));
+      if (step.state !== "todo" && project.shots.length && !left.length) continue;
       rows.push({ step: id, work: project.shots.length
         ? { kind: "clips", draftIds: left.filter((s) => shotSize(s) === "draft").map((s) => s.id), fullIds: left.filter((s) => shotSize(s) === "full").map((s) => s.id) }
         : { kind: "clips", draftIds: null, fullIds: null } });

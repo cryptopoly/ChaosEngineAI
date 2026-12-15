@@ -37,9 +37,11 @@ export function WriterChip({ model }: { model: string | null | undefined }) {
     <span className={`flow-writer-chip${model ? "" : " flow-writer-chip--none"}`} data-testid="writer-chip"
       title={t("flow.rest.writerChipTitle", { defaultValue: "The chat model, used as a writer when you ask." })}>
       <span className="flow-writer-chip__dot" aria-hidden="true" />
-      {model
-        ? t("flow.rest.writerChip", { defaultValue: "Writer: {model}", model })
-        : t("flow.rest.noWriter", { defaultValue: "No writer" })}
+      <span className="flow-writer-chip__label">
+        {model
+          ? t("flow.rest.writerChip", { defaultValue: "Writer: {model}", model })
+          : t("flow.rest.noWriter", { defaultValue: "No writer" })}
+      </span>
     </span>
   );
 }

@@ -169,6 +169,9 @@ describe("the confirm dialog", () => {
     expect(rows[3].work).toEqual({ kind: "pictures", shotIds: ["a", "b"] });
     expect(rows[4].work).toEqual({ kind: "clips", draftIds: ["a"], fullIds: ["b"] });
     expect(rows[5].work).toEqual({ kind: "music", seconds: 40 });
+    // The clips come after pictures still to make, though the backend has none left yet.
+    const picturesFirst: RestPlan = { current: "pictures", steps: [{ id: "pictures", state: "todo" }, { id: "clips", state: "done" }] };
+    expect(restRows(picturesFirst, film, 40).map((row) => row.step)).toEqual(["pictures", "clips"]);
     // A film with no cast: the writer suggests it (D0244). Done and skipped steps are not listed.
     const noCast = { ...film, references: { ...film.references, characters: [] } } as StoryboardProject;
     expect(restRows({ current: "cast", steps: [{ id: "style", state: "done" }, { id: "cast", state: "todo" }] }, noCast, 40))

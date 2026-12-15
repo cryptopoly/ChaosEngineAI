@@ -42,7 +42,7 @@ test.describe("1400 x 920", () => {
     await expect(page.locator(".workspace-header").getByRole("heading", { name: project.name })).toBeVisible();
     await expect(header(page)).not.toContainText(project.name);
     // The stage's sentence and its one primary button sit under the row, in view without scrolling.
-    // Not on Overview before the lead starts, where "Start the lead" is the one bright button; on the tabs, yes.
+    // Not on Overview, whose step line has Next only; on the steps that make something, yes.
     const primary = header(page).locator(".stage-rail__button");
     await expect(primary).toHaveCount(0);
     // Clips: its step line starts the clips (the seeded shots have no words yet, so Shots only points at its own screen).

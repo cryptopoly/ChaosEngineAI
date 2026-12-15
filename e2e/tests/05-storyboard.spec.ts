@@ -619,10 +619,10 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await expect(rail(page)).toContainText("Shots · 2 shots have no words yet.");
   await openProjectTab(page, "Overview");
   await expect(page.getByText(/^2 shots · 0 with a clip · 1 still only/)).toBeVisible();
-  // Until the lead starts, Overview's one bright button is "Start the lead": the stage line has no button there.
-  // "Work by hand instead" goes to the first step not done: Style (journey review M7). The walk goes on to Pictures.
-  await expect(rail(page).locator(".stage-rail__button")).toHaveCount(0);
-  await page.locator(".lead-panel").getByRole("button", { name: "Work by hand instead" }).click();
+  // Overview's step line keeps Next (design review M6), to Style; there is no lead column (B2). The walk goes on to
+  // Pictures.
+  await expect(page.locator(".lead-panel")).toHaveCount(0);
+  await rail(page).getByRole("button", { name: "Next: Style" }).click();
   await expect(page.locator("#project-panel-style")).toBeVisible();
   await openProjectTab(page, "Pictures");
   await expect(page.locator("#project-panel-pictures")).toBeVisible();

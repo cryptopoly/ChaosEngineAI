@@ -122,11 +122,11 @@ test("Board: cards, drag, keyboard moves and Order these with Undo", async ({ pa
   expect((await load(request, project.id)).board?.pos[focusedId!]).toEqual(moved);
   await page.keyboard.press("Escape");
 
-  // One shot selected: its card chat; none: the small Project lead card (D0230: one conversation per film).
+  // One shot selected: its card chat; none: no Project lead card any more (design review B2).
   await card(page, project.shots[1].title).click();
   await expect(page.locator(".board-card-chat")).toBeVisible();
   await page.getByRole("button", { name: "Board chat" }).click();
-  await expect(page.locator(".board-side .lead-card").getByRole("heading", { name: "Project lead" })).toBeVisible();
+  await expect(page.locator(".board-side .lead-card")).toHaveCount(0);
 });
 
 test("Song: attach a WAV, rename a section, review and apply a cut plan; the board shows the ruler", async ({ page, request }) => {

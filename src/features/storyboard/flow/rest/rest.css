@@ -19,6 +19,12 @@
 .flow-writer-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.82rem; color: var(--muted-strong); white-space: nowrap; }
 .flow-writer-chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success, #4caf50); }
 .flow-writer-chip--none .flow-writer-chip__dot { background: var(--muted, #888); }
+.flow-writer-chip__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; max-width: 22ch; }
+/* A narrow header (a phone): the chip makes way for the header's buttons, which keep one row; the dialog names the
+   writer too. */
+@container project-header (max-width: 480px) {
+  .flow-writer-chip { display: none; }
+}
 /* The confirm dialog (design review B1). */
 .flow-rest-dialog { max-width: 560px; }
 .flow-rest-dialog__steps { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }

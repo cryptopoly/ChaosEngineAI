@@ -2809,7 +2809,7 @@ def phase_7(cap: Capability) -> PhaseResult:
     for name, fn in [("diagnostics-snapshot", _snapshot), ("diagnostics-log-tail", _log_tail),
                       ("no orphan workers", _no_orphans), ("runtime idle/loaded", _idle_state),
                       ("strongControlBorders round trip", _border_setting),
-                      ("Project lead API (hidden thread, ready check, start refused with no model, bounds, no run from a plain chat)", _keep_going),
+                      ("Project lead API behind Do the rest (hidden thread, ready check, start refused with no model, bounds, no run from a plain chat)", _keep_going),
                       ("Studio flow: shots extend, cast and lengths", _studio_flow_shots),
                       ("Studio flow: timeline music", _timeline_music),
                       ("Studio flow: Overview models and length", lambda: __import__("e2e_phases.studio_flow_overview", fromlist=["check"]).check(sys.modules[__name__])),
@@ -2818,7 +2818,7 @@ def phase_7(cap: Capability) -> PhaseResult:
                       ("Chat quality tiers (draft <= standard <= final per installed model)", _studio_tiers),
                       ("Studio flow: candidate pictures queue, pick and clear", _flow_candidates),
                       ("Studio flow: style and cast picks", _flow_picks),
-                      ("Studio flow: do the rest", _flow_rest),
+                      ("Studio flow: do the rest (refused before any pick with no chat model, no cast written without one)", _flow_rest),
             ("Chat Storyboard tools only for a turn about a film (FU-231, in process)",
              lambda: _rtx4090.studio_staging(sys.modules[__name__])),
             ("plan card price route prices a render as typed (FU-240)", lambda: _rtx4090.studio_price(sys.modules[__name__]))]:

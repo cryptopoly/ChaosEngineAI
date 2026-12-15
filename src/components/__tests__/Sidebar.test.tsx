@@ -48,7 +48,7 @@ describe("home studio visibility", () => {
     expect(html).toContain("Music and Audio");
     // D0230: the entry reads "Studio Projects beta", with the beta in italics and "(beta)" for screen readers.
     expect(html).toContain('Studio Projects <em class="nav-beta" aria-hidden="true">beta</em><span class="sr-only">(beta)</span>');
-    expect(html).toContain("Films made with the project lead, or by hand");
+    expect(html).toContain("Films made step by step, or with Do the rest for me");
     expect(html.match(/nav-beta/g)).toHaveLength(1);
   });
 

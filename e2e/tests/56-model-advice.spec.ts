@@ -289,7 +289,7 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 1100, height: 760
     test.use({ viewport });
     test.setTimeout(120_000);
 
-    test("the lead's list names the recommended model with one button; the Models card does not repeat the notice", async ({ page, request }) => {
+    test("the Models card names the recommended model with one button, and its notice: the lead's list is gone (B2)", async ({ page, request }) => {
       const project = await seedProject(request, { name: `Advice Film ${viewport.width}` });
       const loaded = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
       const saved = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, {
@@ -305,30 +305,18 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 1100, height: 760
       });
       await openProject(page, project.name, "Overview");
 
-      const list = page.locator(".lead-panel .lead-ready");
-      const pictures = list.locator('[data-row="pictures"]');
-      await expect(pictures).toContainText("may look different from shot to shot");
-      await expect(pictures).toContainText("Recommended: FLUX 3 Image Klein.");
-      await expect(pictures.getByRole("button")).toHaveCount(1);
-      const clips = list.locator('[data-row="clips"]');
-      await expect(clips).toContainText("Wan 2.1 T2V 1.3B makes clips from words only, so a clip cannot start from its shot's picture.");
-      await expect(clips.getByRole("button", { name: "Switch to LTX-2.5 · distilled 4-bit" })).toBeVisible();
-      const music = list.locator('[data-row="music"]');
-      await expect(music).toContainText("Recommended: ACE Music V1 Flash. Makes music without vocals too.");
-      await expect(music.getByRole("button", { name: "Get ACE Music V1 Flash (10 GB)" })).toBeVisible();
-      await pictures.scrollIntoViewIfNeeded();
-      await shot(page, "lead-setup-advice");
-
-      // The Models card: the line and the button, and no second notice while the lead's list has it.
+      await expect(page.locator(".lead-panel, .lead-ready")).toHaveCount(0);
+      // The Models card: the line, the button and, with the lead's list gone, the notice.
       const setup = page.getByRole("region", { name: "Models" });
       await expect(setup).toContainText("Words only: cannot use your pictures");
-      await expect(setup.getByRole("button", { name: "Switch to FLUX 3 Image Klein" }).first()).toBeVisible();
-      await expect(page.locator(".model-advice-notice")).toHaveCount(0);
+      const switchPictures = setup.getByRole("button", { name: "Switch to FLUX 3 Image Klein" }).first();
+      await expect(switchPictures).toBeVisible();
+      await expect(page.locator(".model-advice-notice").first()).toBeVisible();
       await setup.locator(".model-advice").first().scrollIntoViewIfNeeded();
       await shot(page, "film-setup-advice");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 
-      await pictures.getByRole("button", { name: "Switch to FLUX 3 Image Klein" }).click();
+      await switchPictures.click();
       await expect.poll(() => edits.some((d) => d.imageModel === "advice/klein")).toBe(true);
     });
   });

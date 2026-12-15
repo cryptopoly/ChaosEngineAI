@@ -1660,7 +1660,9 @@
       "varyTitle": "같은 설정에 다음 시드({seed})를 사용합니다.",
       "latestTrack": "최근 트랙",
       "latestSound": "최근 사운드",
-      "emptyRunning": "트랙이 완성되면 여기에 표시됩니다."
+      "emptyRunning": "트랙이 완성되면 여기에 표시됩니다.",
+      "revealFile": "파일 위치 보기",
+      "copyFailed": "폴더에 사본을 저장하지 못했습니다: {reason}"
     },
     "options": {
       "reference": "참조 오디오",
@@ -1817,7 +1819,16 @@
       "done": "완료, 로드 중…"
     },
     "modelPicker": "음악 모델",
-    "aceMusicPackMissing": "ACE Music 팩이 아직 설치되지 않았습니다. 음악 및 오디오 모델에서 설치하세요(약 {size} GB)."
+    "aceMusicPackMissing": "ACE Music 팩이 아직 설치되지 않았습니다. 음악 및 오디오 모델에서 설치하세요(약 {size} GB).",
+    "save": {
+      "titleLabel": "제목(선택)",
+      "titlePlaceholder": "파일 이름과 태그에 사용됩니다",
+      "folderLabel": "저장 위치",
+      "libraryDefault": "음악 라이브러리만(기본값)",
+      "choose": "폴더 선택…",
+      "useDefault": "기본값 사용",
+      "note": "제목으로 이름 붙인 사본이 이 폴더에도 저장됩니다."
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -1936,7 +1947,19 @@
       "moreMuted": "클립 소리 꺼짐",
       "moreTrim": "트림 {start}~{end}초",
       "moreTrimEnd": "트림 {start}초부터",
-      "moreSpeed": "속도 {speed}×"
+      "moreSpeed": "속도 {speed}×",
+      "unnamedCharacter": "이름 없는 캐릭터",
+      "unnamedPlace": "이름 없는 장소",
+      "nameIt": "이름 붙이기",
+      "saveName": "이름 저장",
+      "removeEmpty": "제거",
+      "emptyRef": "아직 이름, 설명, 그림이 없어 어떤 샷에도 쓰이지 않습니다.",
+      "fromProject": "이 프로젝트에서",
+      "fromProjectNone": "이 프로젝트의 다른 샷에는 아직 스틸이나 클립이 없습니다.",
+      "takeBoth": "샷 {shot}, 테이크 {take}: 스틸과 클립",
+      "takeStill": "샷 {shot}, 테이크 {take}: 스틸",
+      "takeClip": "샷 {shot}, 테이크 {take}: 클립",
+      "otherProjects": "다른 프로젝트와 갤러리"
     },
     "estimate": {
       "need": "{n, plural, other {샷 #개에 새 테이크가 필요합니다}}",
@@ -2068,7 +2091,7 @@
       "noSound": "이 창에서는 소리를 재생할 수 없어 러프 컷은 소리 없이 재생됩니다.",
       "titleCard": "타이틀 카드",
       "endCard": "엔드 카드",
-      "legendCard": "타이틀 또는 엔드 카드 (브랜드 킷)",
+      "legendCard": "타이틀 또는 엔드 카드",
       "draftNoteSized": "{n, plural, other {컷 #개가 초안 테이크를 재생합니다.}} 초안은 영상보다 작습니다. 전체 크기가 필요하면 최종용으로 선택하고 최종 패스를 실행하세요."
     },
     "captions": {
@@ -2162,9 +2185,9 @@
         "title": "아이디어"
       },
       "count": {
-        "auto": "4~8개, 모델이 선택",
         "label": "컷",
-        "value": "컷 {n}개"
+        "value": "컷 {n}개",
+        "autoRange": "{low}~{high}개, 모델이 선택"
       },
       "field": {
         "motion": "움직임",
@@ -2223,7 +2246,11 @@
         "lockedNote": "{n, plural, other {컷 #개가 잠겨 있어 교체를 사용할 수 없습니다.}}",
         "replace": "컷 교체",
         "title": "{n, plural, other {컷 #개}} · 총 {total}초",
-        "use": "이 컷 {n}개 사용"
+        "use": "이 컷 {n}개 사용",
+        "capMemory": "컷은 최대 {cap}초입니다. 더 긴 클립은 이 영화 크기에서 이 컴퓨터의 메모리에 맞지 않습니다.",
+        "cannotFill": "여기서 한 제안에 담을 수 있는 최대치는 최대 {cap}초 컷 {max}개입니다. 초안 탭에서 컷을 더 추가하세요.",
+        "fill": "{target}초까지 채우기",
+        "fillTitle": "이 영화 크기에서 허용되는 최대 길이까지 컷을 늘린 다음 모델에 컷을 더 요청합니다."
       },
       "propose": {
         "again": "새 컷 제안",
@@ -2272,49 +2299,16 @@
     },
     "style": {
       "add": "스타일 추가",
-      "addLogo": "로고 추가",
-      "captionTitle": "자막 스타일",
-      "changeLogo": "로고 변경",
-      "colourChoices": "자막 색상",
-      "colourLabel": "색상",
-      "corner": {
-        "bottomLeft": "왼쪽 아래",
-        "bottomRight": "오른쪽 아래",
-        "topLeft": "왼쪽 위",
-        "topRight": "오른쪽 위"
-      },
-      "cornerLabel": "모서리",
-      "customColour": "임의 색상",
       "defaultName": "스타일",
       "describe": "말로 설명하는 스타일: 분위기, 질감, 빛",
-      "fontDefault": "기본",
-      "fontLabel": "글꼴",
-      "fontsFailed": "이 컴퓨터의 글꼴 목록을 가져올 수 없습니다.",
-      "kitSubtitle": "선택 사항입니다. 로고와 자막 스타일을 프로젝트에 저장해 내보내기 단계에서 사용합니다.",
-      "kitTitle": "브랜드 킷",
-      "logoAlt": "프로젝트 로고",
-      "logoPicker": "로고 선택",
-      "logoTitle": "로고",
       "modePictures": "스타일은 사진으로 들어갑니다. {model}은(는) 참조 사진 {n}장을 받습니다.",
       "modeWords": "스타일은 각 프롬프트에 말로 들어갑니다. {model}은(는) 참조 사진을 받을 수 없습니다.",
       "modeWordsChosen": "출연진에서 설정한 대로 스타일이 각 프롬프트에 말로 들어갑니다.",
-      "noLogo": "없음",
       "noPalette": "사진을 추가하면 색상을 읽어 옵니다.",
       "none": "아직 스타일이 없습니다. 스타일을 추가하거나 컷 탭에 스타일 이미지를 놓으세요.",
       "paletteLabel": "사진에서 읽은 색상",
       "pictureAlt": "{name}, 사진 {n}",
-      "position": {
-        "bottom": "아래",
-        "middle": "가운데",
-        "top": "위"
-      },
-      "positionLabel": "위치",
-      "previewLabel": "자막과 로고 미리보기",
-      "previewOnStyle": "첫 번째 스타일 사진에 표시됩니다.",
-      "previewPlain": "스타일 사진을 추가하면 그 위의 자막을 볼 수 있습니다.",
-      "previewText": "갓 딴 잎, 천천히 따릅니다.",
       "removeColour": "색상 {colour} 삭제",
-      "removeLogo": "삭제",
       "subtitle": "원하는 분위기의 스크린샷이나 사진을 넣으세요. 웹사이트, 가게, 무드 등이 가능합니다. 모든 컷은 이 스타일과 색상을 따릅니다. 사진만 사용하며 웹에서 가져오지 않습니다.",
       "thisModel": "이 정지 이미지 모델",
       "title": "스타일",
@@ -2334,22 +2328,17 @@
       "usedWordsHint": "정지 이미지 모델은 참조 사진을 받을 수 없어서 스타일을 말로 프롬프트에 넣었습니다."
     },
     "brandFilm": {
-      "title": "영상의 브랜드",
-      "editKit": "브랜드 킷 편집",
-      "noLogo": "먼저 출연진 탭의 브랜드 킷에 로고를 추가하세요.",
-      "logo": "모든 컷의 모서리에 로고 표시",
-      "logoNone": "모서리에 로고 표시 (브랜드 킷에 아직 로고 없음)",
       "titleCard": "시작 부분에 타이틀 카드",
       "titleText": "타이틀 카드 문구 (비우면 프로젝트 이름)",
       "endCard": "끝 부분에 엔드 카드",
       "endText": "엔드 카드 문구 (비우면 프로젝트 이름)",
       "seconds": "각 카드 표시 시간",
       "secondsValue": "{seconds}초",
-      "lookNote": "서체와 글자 색은 브랜드 킷에서, 배경은 스타일 사진에서 가져옵니다. 영상 재생에서 카드도 함께 보입니다.",
-      "summaryLogo": "로고",
       "summaryTitle": "타이틀 카드",
       "summaryEnd": "엔드 카드",
-      "summaryNone": "추가된 항목 없음"
+      "summaryNone": "추가된 항목 없음",
+      "cardsTitle": "타이틀 카드와 엔드 카드",
+      "lookNoteStyle": "배경은 스타일 사진에서 가져옵니다. 영상 재생에서 카드도 함께 보입니다."
     },
     "freestyle": {
       "add": "추가",
@@ -2908,7 +2897,8 @@
       "newest": "최신순",
       "oldest": "오래된 순"
     },
-    "subtitle": "{tracks, plural, other {트랙 #개}} · {sounds, plural, other {사운드 #개}} · 디스크 {size}"
+    "subtitle": "{tracks, plural, other {트랙 #개}} · {sounds, plural, other {사운드 #개}} · 디스크 {size}",
+    "revealFile": "파일 위치 보기"
   },
   "musicModels": {
     "action": {
@@ -3068,7 +3058,8 @@
     "usedBy": "{n, plural, =0 {아직 어떤 컷에서도 사용하지 않음} other {컷 #개에서 사용 중}}",
     "noneShort": "아직 없습니다.",
     "inEveryShot": "모든 컷에 출연",
-    "inEveryShotHint": "이 인물을 지금과 앞으로의 모든 컷에 넣습니다. 컷 편집기에서 특정 컷만 제외할 수 있습니다."
+    "inEveryShotHint": "이 인물을 지금과 앞으로의 모든 컷에 넣습니다. 컷 편집기에서 특정 컷만 제외할 수 있습니다.",
+    "emptyNote": "비어 있음: 이름, 짧은 설명, 그림 중 하나를 넣거나 제거하세요. 그 전까지는 어떤 샷에도 쓰이지 않습니다."
   },
   "exportTab": {
     "bundleBody": "컷, 테이크, 출연진 사진, 소리가 들어 있는 .chaosfilm 파일 하나입니다. 프로젝트를 백업하거나 다른 컴퓨터에서 열 때 사용합니다.",
@@ -3178,36 +3169,11 @@
     }
   },
   "templates": {
-    "ad30": "30초 광고",
     "blank": "빈 프로젝트",
     "broll": "장면 / B롤",
     "empty": "샷 없음",
     "meta": "{aspect} · {shots, plural, other {컷 #개}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "같은 일이 쉬워지고 편안한 미소",
-        "title": "장점"
-      },
-      "adCall": {
-        "prompt": "메시지를 넣을 빈 공간이 있는 제품",
-        "title": "행동 유도"
-      },
-      "adHook": {
-        "prompt": "스크롤을 멈추게 하는 강렬한 클로즈업",
-        "title": "후킹"
-      },
-      "adProblem": {
-        "prompt": "일상적인 일로 애쓰는 사람",
-        "title": "문제"
-      },
-      "adProduct": {
-        "prompt": "부드러운 빛 아래 깨끗한 테이블 위의 제품",
-        "title": "제품"
-      },
-      "adProof": {
-        "prompt": "여러 곳에서 제품을 쓰며 만족하는 사람들",
-        "title": "증거"
-      },
       "brollCrowd": {
         "prompt": "화려한 조명 아래 움직이는 나이트클럽 인파",
         "title": "인파"
@@ -3305,7 +3271,21 @@
       "final": "바로 최종: {size}",
       "peak": "최대 {peak} / {total}"
     },
-    "more": "다른 만들기 방법"
+    "more": "다른 만들기 방법",
+    "noPrompt": "{n, plural, other {샷 {shots}에는 아직 프롬프트가 없어 만들기에서 제외됩니다.}}",
+    "writePrompt": "프롬프트 쓰기",
+    "what": {
+      "noModel": "설치된 모델 없음",
+      "stills": "{model}로 정지 이미지 {n}장({size})",
+      "clips": "{model}로 클립 {n}개({size})",
+      "time": "약 {time}",
+      "noTime": "시간은 아직 알 수 없음"
+    },
+    "tooLong": {
+      "some": "컷 {shots}은(는) 너무 길어 이 컴퓨터에서 {size}(으)로 만들 수 없습니다. 맞는 가장 긴 클립은 {longest}초입니다.",
+      "none": "컷 {shots}은(는) 이 컴퓨터에서 {size}(으)로는 어떤 길이로도 맞지 않습니다. 프로젝트 설정에서 더 작은 크기를 선택하세요.",
+      "shorten": "{longest}초로 줄이기"
+    }
   },
   "slowRow": {
     "reason": {
@@ -3517,11 +3497,19 @@
       "openMixer": "사운드 열기",
       "openCheck": "내보내기 전 점검",
       "export": "내보내기 열기",
-      "noShots": "아직 만들 컷이 없습니다."
+      "noShots": "아직 만들 컷이 없습니다.",
+      "makeScore": "영화 음악 만들기"
     },
     "label": "영상 단계",
     "byHand": {
       "addShot": "첫 번째 컷을 추가하세요."
+    },
+    "score": {
+      "with": "브리프로 {model}에서 {seconds}초 음악을 만들어 음악 트랙에 넣습니다.",
+      "needs": "여기서 실행할 수 있는 음악 모델이 없습니다. 영화 음악에는 {model}이(가) 필요합니다. 음악 > 모델에서 받으세요.",
+      "none": "여기서 실행할 수 있는 음악 모델이 없습니다. 음악 > 모델에서 설치하세요.",
+      "making": "영화 음악을 만드는 중…",
+      "batch": "만드는 중인 컷을 기다리세요."
     }
   },
   "exportCheck": {

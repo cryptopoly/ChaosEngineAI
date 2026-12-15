@@ -17,7 +17,7 @@ export interface TemplateShot {
 }
 
 export interface ProjectTemplate {
-  id: "blank" | "editor" | "musicVideo" | "ad30" | "vertical" | "story" | "broll" | "sample";
+  id: "blank" | "editor" | "musicVideo" | "vertical" | "story" | "broll" | "sample";
   label: string;
   aspect: StoryboardExportPreset;
   resolution: StoryboardResolution;
@@ -35,21 +35,6 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
   { id: "blank", label: "Blank", aspect: "16:9", resolution: "720p", fps: 24, shots: [] },
   { id: "musicVideo", label: "Music video", aspect: "16:9", resolution: "720p", fps: 24, shots: [], musicVideo: true },
   { id: "editor", label: "Edit my own files", aspect: "16:9", resolution: "1080p", fps: 30, shots: [], editor: true },
-  {
-    id: "ad30",
-    label: "30 s ad",
-    aspect: "16:9",
-    resolution: "1080p",
-    fps: 30,
-    shots: [
-      { key: "adHook", title: "Hook", stillPrompt: "A striking close-up that stops the scroll", seconds: 5 },
-      { key: "adProblem", title: "The problem", stillPrompt: "Someone struggling with an everyday task", seconds: 5 },
-      { key: "adProduct", title: "The product", stillPrompt: "The product on a clean table in soft light", seconds: 5 },
-      { key: "adBenefit", title: "The benefit", stillPrompt: "The same task made easy, a relaxed smile", seconds: 5 },
-      { key: "adProof", title: "Proof", stillPrompt: "Several happy people using it in different places", seconds: 5 },
-      { key: "adCall", title: "Call to action", stillPrompt: "The product with empty space for a message", seconds: 5 },
-    ],
-  },
   {
     id: "vertical",
     label: "Vertical social",

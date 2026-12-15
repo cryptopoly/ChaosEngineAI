@@ -1660,7 +1660,9 @@
       "varyTitle": "Gleiche Einstellungen, nächster Seed ({seed}).",
       "latestTrack": "Letzter Track",
       "latestSound": "Letzter Sound",
-      "emptyRunning": "Dein Track erscheint hier, sobald er fertig ist."
+      "emptyRunning": "Dein Track erscheint hier, sobald er fertig ist.",
+      "revealFile": "Datei anzeigen",
+      "copyFailed": "Die Kopie in Ihrem Ordner konnte nicht gespeichert werden: {reason}"
     },
     "options": {
       "reference": "Referenzaudio",
@@ -1817,7 +1819,16 @@
       "done": "Fertig, wird geladen…"
     },
     "modelPicker": "Musikmodell",
-    "aceMusicPackMissing": "Das ACE-Music-Paket ist noch nicht installiert. Installiere es unter Musik- und Audiomodelle (etwa {size} GB)."
+    "aceMusicPackMissing": "Das ACE-Music-Paket ist noch nicht installiert. Installiere es unter Musik- und Audiomodelle (etwa {size} GB).",
+    "save": {
+      "titleLabel": "Titel (optional)",
+      "titlePlaceholder": "Benennt die Datei und ihre Tags",
+      "folderLabel": "Speichern in",
+      "libraryDefault": "Nur Musikbibliothek (Standard)",
+      "choose": "Ordner wählen…",
+      "useDefault": "Standard verwenden",
+      "note": "Eine nach dem Titel benannte Kopie wird auch in diesem Ordner gespeichert."
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} von {total}"
@@ -1936,7 +1947,19 @@
       "moreMuted": "Clip-Ton stumm",
       "moreTrim": "Kürzen {start} bis {end} s",
       "moreTrimEnd": "Kürzen ab {start} s",
-      "moreSpeed": "Tempo {speed}×"
+      "moreSpeed": "Tempo {speed}×",
+      "unnamedCharacter": "Figur ohne Namen",
+      "unnamedPlace": "Ort ohne Namen",
+      "nameIt": "Benennen",
+      "saveName": "Namen speichern",
+      "removeEmpty": "Entfernen",
+      "emptyRef": "Noch kein Name, keine Beschreibung und kein Bild, daher nutzt ihn kein Shot.",
+      "fromProject": "Aus diesem Projekt",
+      "fromProjectNone": "Noch hat kein anderer Shot dieses Projekts ein Standbild oder einen Clip.",
+      "takeBoth": "Shot {shot}, Take {take}: Standbild und Clip",
+      "takeStill": "Shot {shot}, Take {take}: Standbild",
+      "takeClip": "Shot {shot}, Take {take}: Clip",
+      "otherProjects": "Andere Projekte und die Galerien"
     },
     "estimate": {
       "need": "{n, plural, one {# Shot braucht einen neuen Take} other {# Shots brauchen einen neuen Take}}",
@@ -2068,7 +2091,7 @@
       "noSound": "Dieses Fenster kann keinen Ton abspielen, daher läuft der Grobschnitt ohne Ton.",
       "titleCard": "Titelkarte",
       "endCard": "Endkarte",
-      "legendCard": "Titel- oder Endkarte (Markenkit)",
+      "legendCard": "Titel- oder Endkarte",
       "draftNoteSized": "{n, plural, one {# Shot spielt einen Entwurfs-Take ab.} other {# Shots spielen einen Entwurfs-Take ab.}} Entwürfe sind kleiner als der Film. Wähle sie für Final aus und starte den finalen Durchlauf für die volle Größe."
     },
     "captions": {
@@ -2162,9 +2185,9 @@
         "title": "Die Idee"
       },
       "count": {
-        "auto": "4 bis 8, das Modell wählt",
         "label": "Shots",
-        "value": "{n} Shots"
+        "value": "{n} Shots",
+        "autoRange": "{low} bis {high}, das Modell wählt"
       },
       "field": {
         "motion": "Bewegung",
@@ -2223,7 +2246,11 @@
         "lockedNote": "{n, plural, one {# Shot ist gesperrt, daher ist Ersetzen aus.} other {# Shots sind gesperrt, daher ist Ersetzen aus.}}",
         "replace": "Die Shots ersetzen",
         "title": "{n, plural, one {# Shot} other {# Shots}} · {total} s",
-        "use": "Diese {n} Shots verwenden"
+        "use": "Diese {n} Shots verwenden",
+        "capMemory": "Shots dauern bis zu {cap} s: ein längerer Clip passt in der Filmgröße nicht in den Speicher dieses Computers.",
+        "cannotFill": "{max} Shots mit bis zu {cap} s sind hier das Maximum eines Vorschlags. Weitere Shots im Tab Entwürfe hinzufügen.",
+        "fill": "Auf {target} s auffüllen",
+        "fillTitle": "Verlängert die Shots bis zum Maximum für diese Filmgröße und bittet das Modell dann um weitere Shots."
       },
       "propose": {
         "again": "Neue Shots vorschlagen",
@@ -2272,49 +2299,16 @@
     },
     "style": {
       "add": "Stil hinzufügen",
-      "addLogo": "Logo hinzufügen",
-      "captionTitle": "Untertitel-Look",
-      "changeLogo": "Logo ändern",
-      "colourChoices": "Untertitelfarben",
-      "colourLabel": "Farbe",
-      "corner": {
-        "bottomLeft": "Unten links",
-        "bottomRight": "Unten rechts",
-        "topLeft": "Oben links",
-        "topRight": "Oben rechts"
-      },
-      "cornerLabel": "Ecke",
-      "customColour": "Beliebige Farbe",
       "defaultName": "Look",
       "describe": "Der Look in Worten: Stimmung, Materialien, Licht",
-      "fontDefault": "Standard",
-      "fontLabel": "Schrift",
-      "fontsFailed": "Die Schriften auf diesem Rechner konnten nicht aufgelistet werden.",
-      "kitSubtitle": "Optional. Ein Logo und ein Untertitel-Look, mit dem Projekt für den Exportschritt gespeichert.",
-      "kitTitle": "Markenkit",
-      "logoAlt": "Das Logo des Projekts",
-      "logoPicker": "Ein Logo wählen",
-      "logoTitle": "Logo",
       "modePictures": "Der Stil geht als Bilder ein: {model} nimmt {n, plural, one {# Referenzbild} other {# Referenzbilder}} an.",
       "modeWords": "Der Stil geht als Worte in jeden Prompt ein: {model} kann keine Referenzbilder annehmen.",
       "modeWordsChosen": "Der Stil geht als Worte in jeden Prompt ein, wie in Besetzung eingestellt.",
-      "noLogo": "Keins",
       "noPalette": "Füge ein Bild hinzu, um seine Farben auszulesen.",
       "none": "Noch kein Stil. Füge einen hinzu oder ziehe Stilbilder in den Tab Shots.",
       "paletteLabel": "Aus den Bildern ausgelesene Farben",
       "pictureAlt": "{name}, Bild {n}",
-      "position": {
-        "bottom": "Unten",
-        "middle": "Mitte",
-        "top": "Oben"
-      },
-      "positionLabel": "Platzierung",
-      "previewLabel": "Vorschau von Untertitel und Logo",
-      "previewOnStyle": "Auf deinem ersten Stilbild zu sehen.",
-      "previewPlain": "Füge ein Stilbild hinzu, um den Untertitel darauf zu sehen.",
-      "previewText": "Frische Blätter, langsam aufgegossen.",
       "removeColour": "Farbe {colour} entfernen",
-      "removeLogo": "Entfernen",
       "subtitle": "Screenshots oder Fotos des gewünschten Looks: eine Website, ein Laden, eine Stimmung. Jeder Shot folgt seinem Look und seinen Farben. Nur Bilder; es wird nichts aus dem Web geholt.",
       "thisModel": "dieses Standbild-Modell",
       "title": "Stil",
@@ -2334,22 +2328,17 @@
       "usedWordsHint": "Das Standbild-Modell kann keine Referenzbilder annehmen, daher ging der Stil als Worte in den Prompt."
     },
     "brandFilm": {
-      "title": "Marke im Film",
-      "editKit": "Markenkit bearbeiten",
-      "noLogo": "Füge zuerst auf dem Reiter Besetzung ein Logo im Markenkit hinzu.",
-      "logo": "Logo in der Ecke jedes Shots",
-      "logoNone": "Logo in der Ecke (noch kein Logo im Markenkit)",
       "titleCard": "Titelkarte am Anfang",
       "titleText": "Text der Titelkarte (leer: der Projektname)",
       "endCard": "Endkarte am Ende",
       "endText": "Text der Endkarte (leer: der Projektname)",
       "seconds": "Jede Karte dauert",
       "secondsValue": "{seconds} s",
-      "lookNote": "Schrift und Textfarbe aus dem Markenkit, Hintergrund aus den Stilbildern. Film abspielen zeigt die Karten ebenfalls.",
-      "summaryLogo": "Logo",
       "summaryTitle": "Titelkarte",
       "summaryEnd": "Endkarte",
-      "summaryNone": "Nichts hinzugefügt"
+      "summaryNone": "Nichts hinzugefügt",
+      "cardsTitle": "Titel- und Endkarte",
+      "lookNoteStyle": "Der Hintergrund kommt aus den Stilbildern. Film abspielen zeigt die Karten ebenfalls."
     },
     "freestyle": {
       "add": "Hinzufügen",
@@ -2908,7 +2897,8 @@
       "newest": "Neueste zuerst",
       "oldest": "Älteste zuerst"
     },
-    "subtitle": "{tracks, plural, one {# Track} other {# Tracks}} · {sounds, plural, one {# Sound} other {# Sounds}} · {size} auf der Festplatte"
+    "subtitle": "{tracks, plural, one {# Track} other {# Tracks}} · {sounds, plural, one {# Sound} other {# Sounds}} · {size} auf der Festplatte",
+    "revealFile": "Datei anzeigen"
   },
   "musicModels": {
     "action": {
@@ -3068,7 +3058,8 @@
     "usedBy": "{n, plural, =0 {Von keinem Shot verwendet} one {Von # Shot verwendet} other {Von # Shots verwendet}}",
     "noneShort": "Noch keine.",
     "inEveryShot": "In jedem Shot",
-    "inEveryShotHint": "Setzt diese Figur in jeden Shot, jetzt und später. Ein Shot kann sie in seinem Editor trotzdem weglassen."
+    "inEveryShotHint": "Setzt diese Figur in jeden Shot, jetzt und später. Ein Shot kann sie in seinem Editor trotzdem weglassen.",
+    "emptyNote": "Leer: Gib einen Namen, ein paar Worte oder ein Bild an, oder entferne die Karte. Bis dahin nutzt sie kein Shot."
   },
   "exportTab": {
     "bundleBody": "Eine .chaosfilm-Datei mit den Shots, Takes, Besetzungsbildern und dem Ton, um das Projekt zu sichern oder auf einem anderen Computer zu öffnen.",
@@ -3178,36 +3169,11 @@
     }
   },
   "templates": {
-    "ad30": "30-s-Spot",
     "blank": "Leer",
     "broll": "Szene / B-Roll",
     "empty": "Keine Shots",
     "meta": "{aspect} · {shots, plural, one {# Shot} other {# Shots}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "Dieselbe Aufgabe ganz leicht, ein entspanntes Lächeln",
-        "title": "Der Nutzen"
-      },
-      "adCall": {
-        "prompt": "Das Produkt mit freiem Platz für eine Botschaft",
-        "title": "Aufruf zum Handeln"
-      },
-      "adHook": {
-        "prompt": "Eine auffällige Nahaufnahme, die beim Scrollen innehalten lässt",
-        "title": "Aufhänger"
-      },
-      "adProblem": {
-        "prompt": "Jemand kämpft mit einer alltäglichen Aufgabe",
-        "title": "Das Problem"
-      },
-      "adProduct": {
-        "prompt": "Das Produkt auf einem sauberen Tisch in weichem Licht",
-        "title": "Das Produkt"
-      },
-      "adProof": {
-        "prompt": "Mehrere zufriedene Menschen nutzen es an verschiedenen Orten",
-        "title": "Beweis"
-      },
       "brollCrowd": {
         "prompt": "Eine Clubmenge in bunten Lichtern",
         "title": "Menge"
@@ -3305,7 +3271,21 @@
       "final": "Direkt auf Final: {size}",
       "peak": "Spitze {peak} von {total}"
     },
-    "more": "Weitere Wege zum Erstellen"
+    "more": "Weitere Wege zum Erstellen",
+    "noPrompt": "{n, plural, one {Shot {shots} hat noch keinen Prompt, daher lässt Erstellen ihn aus.} other {Shots {shots} haben noch keinen Prompt, daher lässt Erstellen sie aus.}}",
+    "writePrompt": "Prompt schreiben",
+    "what": {
+      "noModel": "kein Modell installiert",
+      "stills": "{n, plural, one {# Standbild} other {# Standbilder}} mit {model} in {size}",
+      "clips": "{n, plural, one {# Clip} other {# Clips}} mit {model} in {size}",
+      "time": "etwa {time}",
+      "noTime": "Dauer noch unbekannt"
+    },
+    "tooLong": {
+      "some": "{n, plural, one {Shot {shots} ist zu lang} other {Shots {shots} sind zu lang}}, um sie auf diesem Computer in {size} zu erstellen: der längste passende Clip hat {longest} s.",
+      "none": "{n, plural, one {Shot {shots} passt} other {Shots {shots} passen}} auf diesem Computer in {size} bei keiner Länge: wähle in den Projekteinstellungen eine kleinere Größe.",
+      "shorten": "Auf {longest} s kürzen"
+    }
   },
   "slowRow": {
     "reason": {
@@ -3517,11 +3497,19 @@
       "openMixer": "Sound öffnen",
       "openCheck": "Vor dem Export prüfen",
       "export": "Export öffnen",
-      "noShots": "Es gibt noch keine Shots zum Erstellen."
+      "noShots": "Es gibt noch keine Shots zum Erstellen.",
+      "makeScore": "Filmmusik erstellen"
     },
     "label": "Phasen des Films",
     "byHand": {
       "addShot": "Füge deinen ersten Shot hinzu."
+    },
+    "score": {
+      "with": "Erstellt {seconds} s Musik aus dem Briefing mit {model}, auf der Musikspur.",
+      "needs": "Hier kann kein Musikmodell laufen. Die Filmmusik braucht {model}: unter Musik > Modelle holen.",
+      "none": "Hier kann kein Musikmodell laufen: eines unter Musik > Modelle installieren.",
+      "making": "Filmmusik wird erstellt…",
+      "batch": "Warte, bis die Shots fertig sind."
     }
   },
   "exportCheck": {

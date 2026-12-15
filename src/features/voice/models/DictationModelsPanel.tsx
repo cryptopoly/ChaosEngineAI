@@ -19,6 +19,7 @@ import { sttLanguageMode, sttLanguageModeText } from "../voiceLanguages";
 import { VoiceErrorLine } from "./VoiceErrorLine";
 import { gpuDefaultPending, licenceLabel, licenceUrl, recommendedSttModel, sttDeleteConfirmText, sttFitText, sttGuideText } from "./voiceModelsLogic";
 import { appConfirmAction } from "../../../utils/appConfirm";
+import { knownDownloadTotalGb } from "../../../utils/downloads";
 
 type TF = (key: string, options?: Record<string, unknown>) => string;
 
@@ -89,7 +90,7 @@ function useRepoDownload(repo: string, onChanged: () => void) {
 export function SttDownloadProgress({ name, status, sizeGb, onCancel }: { name: string; status: DownloadStatus; sizeGb: number; onCancel: () => void }) {
   const { t } = useTranslation("studio");
   const percent = Math.round((status.progress ?? 0) * 100);
-  const total = status.totalGb ?? sizeGb;
+  const total = knownDownloadTotalGb(status) ?? sizeGb;
   return (
     <div className="voice-model-card__progress">
       <div className="progress-meta">

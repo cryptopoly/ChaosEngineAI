@@ -5,7 +5,10 @@ character lock (a reference in every shot, a shot that leaves it out, each shot'
 ``guide.cast``); lip-sync coverage (a song made here as a short WAV, a 1.5 s and a 4 s shot, "Give each shot its
 vocal" without a stem: reason codes in the answer, the record stored with the song, the table after a reload);
 quality labels (the film's size and the draft size); export readiness (an empty project stops the export, shots
-without clips stop it with ``no-clips``); and the stage rail (stage order, the current stage).
+without clips stop it with ``no-clips``); the stage rail (stage order, the current stage); and the Plan path's
+score (the Sound stage asks for it, ``GET .../score`` names the music model or the one needed), Fill to the asked
+length (``POST .../plan/fill``, lengthening only, so no chat model runs) and the estimate's ``tooLong``,
+``fromTakes`` and ``passes.all``.
 
 Two checks run in this process against a temporary project store, because they need a finished or failed step and
 this phase never generates: a still made by a stand-in still maker that puts the cast in the way the studio's does
@@ -225,6 +228,37 @@ def run(cap: Any, suite: Any):
             return "fail", f"current {guide['stages']['current']}, drafts {drafts}", {}
         return "pass", "", {}
 
+    def _score_fill_estimate():
+        """Review 2026-12-15: the Plan path's score, Fill to the asked length, and the estimate's new fields."""
+        body = create("E2E score and fill")
+        body = op(body, "add_shot", {"title": "one", "stillPrompt": "sea", "seconds": 3})
+        body = op(body, "add_shot", {"title": "two", "stillPrompt": "shore", "seconds": 3})
+        brief = "A 1 minute trailer with a big orchestral score. No background music in the clips, only sound effects."
+        body = op(body, "set_plan", {"brief": brief, "filmSeconds": 8})
+        pid = body["project"]["id"]
+        sound = next(s for s in body["guide"]["stages"]["stages"] if s["id"] == "sound")
+        if (sound["optional"], sound["action"]) != (False, "make-score"):
+            return "fail", f"sound stage {sound}", {}
+        code, info = api("GET", f"/api/storyboard/projects/{pid}/score")
+        if code != 200 or not info.get("wanted") or info.get("made") or not (info.get("model") or info.get("needed") or info.get("reason")):
+            return "fail", f"score status: HTTP {code} {str(info)[:200]}", {}
+        shots = [{"title": s["title"], "stillPrompt": s["stillPrompt"], "motionPrompt": "", "seconds": 3}
+                 for s in body["project"]["shots"]]
+        code, filled = api("POST", f"/api/storyboard/projects/{pid}/plan/fill", {"shots": shots, "filmSeconds": 8})
+        if code != 200 or not {"shots", "filled", "shotCap", "capReason", "maxShots"} <= set(filled):
+            return "fail", f"fill: HTTP {code} {str(filled)[:200]}", {}
+        total = sum(s["seconds"] for s in filled["shots"])
+        if filled["shotCap"] >= 4 and total != 8:
+            return "fail", f"fill stretched to {total} s with a {filled['shotCap']} s cap", {}
+        code, again = api("POST", f"/api/storyboard/projects/{pid}/plan/fill", {"shots": shots})
+        if code != 200 or sum(s["seconds"] for s in again["shots"]) != total:
+            return "fail", f"fill with the plan's own length: HTTP {code} {str(again)[:160]}", {}
+        code, est = api("POST", f"/api/storyboard/projects/{pid}/estimate", {"what": "both"})
+        if code != 200 or "tooLong" not in est or "fromTakes" not in est or "all" not in (est.get("passes") or {}):
+            return "fail", f"estimate keys {sorted(est) if isinstance(est, dict) else est}", {}
+        return "pass", "", {"score": info.get("model") or info.get("needed"), "fill": filled["filled"],
+                            "cap": filled["shotCap"], "tooLong": est["tooLong"]}
+
     try:
         for name, fn in [
             ("every project payload and GET .../guide carry the guide block", _guide_on_payloads),
@@ -233,6 +267,7 @@ def run(cap: Any, suite: Any):
             ("a failed step stores its failure code beside the raw text (in process)", _failure_code),
             ("lip-sync coverage: reason codes, stored with the song, live table with fixes", _coverage),
             ("quality target, export readiness groups and the stage rail", _quality_readiness_stages),
+            ("the Plan path's score, Fill to the asked length, and the estimate's memory and take fields", _score_fill_estimate),
         ]:
             phase.checks.append(suite._check(name, fn))
     finally:

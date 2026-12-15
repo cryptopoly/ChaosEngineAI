@@ -70,6 +70,48 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(music_library.list_items(), [])
 
 
+class TitleAndFolderTests(LibraryTests):
+    def test_file_stem_is_made_safe(self) -> None:
+        self.assertEqual(music_library.safe_file_stem("My/Song: v2?"), "My_Song_ v2")
+        for bad in ("", "..", "CON", "///"):
+            self.assertEqual(music_library.safe_file_stem(bad), "track", bad)
+        self.assertLessEqual(len(music_library.safe_file_stem("x" * 300)), 80)
+        self.assertNotIn("/", music_library.safe_file_stem("../../etc/passwd"))
+
+    def test_output_folder_is_validated(self) -> None:
+        folder = self.root / "out" / "songs"
+        self.assertEqual(music_library.validate_output_dir(str(folder)), folder.resolve())
+        self.assertTrue(folder.is_dir())
+        for bad in ("", "relative/dir", "/"):
+            with self.assertRaises(ValueError, msg=bad):
+                music_library.validate_output_dir(bad)
+        file_path = self.root / "f.txt"
+        file_path.write_text("x")
+        with self.assertRaises(ValueError):
+            music_library.validate_output_dir(str(file_path))
+
+    def test_create_copies_to_the_chosen_folder_named_by_title(self) -> None:
+        out = self.root / "out"
+        first = music_library.create({"caption": "x", "title": "Rain/Song", "exportDir": str(out)}, self._audio())
+        second = music_library.create({"caption": "x", "title": "Rain/Song", "exportDir": str(out)}, self._audio("b.flac"))
+        self.assertEqual(Path(first["exportPath"]), (out / "Rain_Song.flac").resolve())
+        self.assertEqual(Path(second["exportPath"]).name, "Rain_Song (2).flac")
+        self.assertTrue(Path(second["exportPath"]).is_file())
+        self.assertEqual(music_library.audio_path(first["id"]).parent, music_library.library_dir())  # library copy stays
+        self.assertEqual(music_library.get(first["id"])["exportPath"], first["exportPath"])
+
+    def test_a_bad_folder_does_not_lose_the_track(self) -> None:
+        blocker = self.root / "blocked"
+        blocker.write_text("file")
+        item = music_library.create({"caption": "x", "exportDir": str(blocker)}, self._audio())
+        self.assertNotIn("exportPath", item)
+        self.assertIn("exportError", item)
+        self.assertIsNotNone(music_library.audio_path(item["id"]))
+
+    def test_no_folder_means_no_copy(self) -> None:
+        self.assertNotIn("exportPath", music_library.create({"caption": "x"}, self._audio()))
+
+
 class FlacTagTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -115,6 +157,15 @@ class FlacTagTests(unittest.TestCase):
         self.assertFalse(embed_flac_tags(Path(self.tmp.name) / "missing.flac", {}, "e"))
         self.assertEqual(read_flac_tags(other), {})
         self.assertIsNone(read_audio_settings(other))
+
+    def test_title_tag_with_and_without_the_machine_tag(self) -> None:
+        self.assertTrue(embed_flac_tags(self.flac, {"seed": 1}, "enc", "Rainy day"))
+        tags = read_flac_tags(self.flac)
+        self.assertEqual((tags["TITLE"], tags["ENCODER"]), ("Rainy day", "enc"))
+        self.assertTrue(embed_flac_tags(self.flac, None, "enc", "Only title"))
+        tags = read_flac_tags(self.flac)
+        self.assertEqual(tags, {"TITLE": "Only title"})
+        self.assertIsNone(read_audio_settings(self.flac))
 
     def test_tag_settings_whitelist(self) -> None:
         self.assertEqual(music_tag_settings({"seed": 1, "lyrics": "x", "bpm": None}), {"seed": 1, "machine_generated": True})

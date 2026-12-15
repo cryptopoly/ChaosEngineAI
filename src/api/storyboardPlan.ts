@@ -39,7 +39,43 @@ export interface StoryboardModelFacts {
 export interface StoryboardProposal extends StoryboardModelFacts {
   shots: StoryboardPlannedShot[];
   note: string;
+  /** The longest shot asked for, and why: what fits in memory at the film's size, or the clip model's limit. */
+  shotCap?: number;
+  capReason?: "memory" | "model";
+  maxShots?: number;
+  /** What filling a short reply did, or null when it was long enough. */
+  filled?: StoryboardFill | null;
 }
+
+export interface StoryboardFill {
+  stretched: number;
+  added: number;
+  total: number;
+  /** Still more than 10 % under the asked length. */
+  short: boolean;
+}
+
+export interface StoryboardFilled {
+  shots: StoryboardPlannedShot[];
+  filled: StoryboardFill;
+  shotCap: number;
+  capReason: "memory" | "model";
+  maxShots: number;
+}
+
+/** What "Make the score" would make: the music model that can run now, or the one the film needs. */
+export interface StoryboardScoreStatus {
+  wanted: boolean;
+  made: boolean;
+  seconds: number;
+  caption: string;
+  model: { id: string; name: string } | null;
+  needed: { id: string; name: string; installed: boolean } | null;
+  reason: string | null;
+}
+
+/** Making the score waits for the music model: up to fifteen minutes. */
+export const SCORE_TIMEOUT_MS = 900000;
 
 export interface StoryboardRework extends StoryboardModelFacts {
   shot: StoryboardPlannedShot;
@@ -70,6 +106,26 @@ export async function proposeStoryboardPlan(
   return await request("POST", `${base(projectId)}/propose`, payload, PLAN_TIMEOUT_MS);
 }
 
+/** The proposed shots lengthened, then added to by the model, until they reach the asked length. */
+export async function fillStoryboardPlan(
+  projectId: string,
+  shots: StoryboardPlannedShot[],
+  filmSeconds: number | null,
+): Promise<StoryboardFilled> {
+  const payload: Record<string, unknown> = { shots };
+  if (filmSeconds) payload.filmSeconds = filmSeconds;
+  return await request("POST", `${base(projectId)}/fill`, payload, PLAN_TIMEOUT_MS);
+}
+
+export async function getStoryboardScore(projectId: string): Promise<StoryboardScoreStatus> {
+  return await request("GET", `/api/storyboard/projects/${encodeURIComponent(projectId)}/score`);
+}
+
+/** Makes the film's score and puts it on the music lane; the saved project comes back. */
+export async function makeStoryboardScore(projectId: string): Promise<StoryboardProjectPayload> {
+  return await request("POST", `/api/storyboard/projects/${encodeURIComponent(projectId)}/score`, {}, SCORE_TIMEOUT_MS);
+}
+
 export async function reworkStoryboardShot(
   projectId: string,
   shotId: string,
@@ -81,8 +137,4 @@ export async function reworkStoryboardShot(
 
 export async function directStoryboardPlan(projectId: string, message: string): Promise<StoryboardDirection> {
   return await request("POST", `${base(projectId)}/direct`, { message }, PLAN_TIMEOUT_MS);
-}
-
-export async function getStoryboardFonts(): Promise<string[]> {
-  return (await request<{ fonts: string[] }>("GET", "/api/storyboard/fonts")).fonts;
 }

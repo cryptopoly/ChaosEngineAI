@@ -5,8 +5,8 @@ Stages, in order: song, look, shots, drafts, final, lipsync, sound, check, expor
 ``done`` or ``needs-attention``; ``action`` is a code the app maps to its one primary button (None when the stage
 has nothing to press). Song and lip sync apply only with a song attached (a Music video start shows the Song stage
 anyway; that template is the app's). ``current`` is the first stage that applies and is not done, passing over an
-optional stage nobody started. Built from the coverage, quality and readiness blocks, so the rail never disagrees
-with them.
+optional stage nobody started. Sound is not optional while the film still needs its score (``score.py``). Built
+from the coverage, quality and readiness blocks, so the rail never disagrees with them.
 """
 
 from __future__ import annotations
@@ -117,7 +117,7 @@ def stages(project: Project, timeline: Any, cov: dict[str, Any] | None, qual: di
         _stage("song", "done", "The song is attached.", None) if song is not None
         else _stage("song", "not-started", "Add the song this film is cut to.", "attach-song", applies=False,
                     optional=True),
-        _stage("look", "done", "The cast and look are set.", None, optional=True) if project.references.all()
+        _stage("look", "done", "The cast and look are set.", None, optional=True) if project.references.filled()
         else _stage("look", "not-started", "Add the characters, places and look of the film (optional).",
                     "open-cast", optional=True),
     ]
@@ -131,7 +131,15 @@ def stages(project: Project, timeline: Any, cov: dict[str, Any] | None, qual: di
     out += _making(project, qual, timeline)
     out.append(_lipsync(project, cov))
     loud = next((i for i in ready["worthFixing"] if i["code"] == "clip-sound-audible"), None)
-    if loud is not None:
+    from backend_service.storyboard.score import has_score, score_seconds, wants_score
+
+    if wants_score(project) and not has_score(project):
+        # The film's score is part of a finished film unless the brief says it has none (score.py): never skipped.
+        final_status = next(s for s in out if s["id"] == "final")["status"]
+        out.append(_stage("sound", "needs-attention" if final_status == "done" else "not-started",
+                          f"The film needs its score: about {score_seconds(project)} s of music under every shot.",
+                          "make-score"))
+    elif loud is not None:
         out.append(_stage("sound", "needs-attention", loud["message"], "open-mixer", optional=True))
     elif project.audio:
         out.append(_stage("sound", "done", "The sound is in place.", None, optional=True))

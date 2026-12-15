@@ -5,7 +5,7 @@ import { CAST_OUT, IN_EVERY_SHOT, PLANNED_CHARACTERS } from "../../../types/stor
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
-import { castInShot, plannedShotFromProposal, startsInEveryShot, toggleCastOut } from "../castLock";
+import { castInShot, hasCast, isEmptyReference, plannedShotFromProposal, startsInEveryShot, toggleCastOut } from "../castLock";
 import { usedByCount } from "../pickerLogic";
 import { ReferenceCard } from "../ReferenceCard";
 import { ShotEditorDrawer } from "../ShotEditorDrawer";
@@ -77,6 +77,25 @@ describe("character lock: the switch default", () => {
     const shots = [shot("a"), shot("b", { [CAST_OUT]: ["c1"] }), shot("c", { referenceImages: ["c1"] })];
     expect(usedByCount({ shots }, "c1", true)).toBe(2);
     expect(usedByCount({ shots }, "c1")).toBe(1);
+  });
+});
+
+describe("an empty character (review 2026-12-15)", () => {
+  it("is not a cast until it has a name, words or a picture, and its card says so", () => {
+    const empty = ref("r_e", { name: "" });
+    expect(isEmptyReference(empty)).toBe(true);
+    expect(isEmptyReference({ ...empty, name: "  " })).toBe(true);
+    expect(isEmptyReference({ ...empty, description: "an elf" })).toBe(false);
+    expect(isEmptyReference({ ...empty, images: [{ path: "media/refs/a.png", hash: null }] })).toBe(false);
+    expect(hasCast(project({ references: { characters: [empty], places: [], styles: [] } }))).toBe(false);
+    expect(hasCast(project({ references: { characters: [empty, ref("mia")], places: [], styles: [] } }))).toBe(true);
+    const card = (reference: StoryboardReference) =>
+      renderToStaticMarkup(
+        <ReferenceCard projectId="0123456789abcdef" reference={reference} usedBy={0} disabled={false} onEdit={async () => true} onRemove={noop}
+          onRemovePicture={noop} onOpenPicker={noop} onFiles={noop} />,
+      );
+    expect(card(empty)).toContain("Until then no shot uses it.");
+    expect(card(ref("mia"))).not.toContain("Until then no shot uses it.");
   });
 });
 

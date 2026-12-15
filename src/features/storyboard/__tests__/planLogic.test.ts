@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { StoryboardProject, StoryboardShot } from "../../../types";
 import {
   DEFAULT_BRAND,
+  autoShotRange,
+  canFill,
+  shotCountChoices,
   brandOf,
   changeCount,
   changeRows,
@@ -126,5 +129,23 @@ describe("style logic (S15)", () => {
     expect(takeStyle(shot("a"))).toBeNull();
     expect(takeStyle(shot("a", { takes: [{ ...t, settings: { style: "words" } }], activeTake: "t" }))).toBe("words");
     expect(takeStyle(shot("a", { takes: [{ ...t, settings: { style: "pictures" } }], activeTake: "t" }))).toBe("pictures");
+  });
+});
+
+describe("shot count for the asked length (review 2026-12-15: 8 shots at most left a 60 s film at 46 s)", () => {
+  it("offers more shots when the length needs them, never past 30", () => {
+    expect(shotCountChoices(null)).toEqual([4, 5, 6, 7, 8]);
+    expect(shotCountChoices(30)).toEqual([4, 5, 6, 7, 8]);
+    expect(Math.max(...shotCountChoices(60))).toBe(15);
+    expect(Math.max(...shotCountChoices(600))).toBe(30);
+  });
+
+  it("mirrors the planner's range and fills when more than 10 % short", () => {
+    expect(autoShotRange(60)).toEqual({ low: 6, high: 12 });
+    expect(autoShotRange(30)).toEqual({ low: 4, high: 8 });
+    expect(autoShotRange(null)).toEqual({ low: 4, high: 8 });
+    expect(canFill(46, 60)).toBe(true);
+    expect(canFill(55, 60)).toBe(false);
+    expect(canFill(10, null)).toBe(false);
   });
 });

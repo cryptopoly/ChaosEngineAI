@@ -10,6 +10,7 @@ import type { StoryboardStillModels } from "../../api/storyboard";
 import { formatDuration } from "../../components/RunEstimateStrip";
 import { Disclosure } from "../../components/Disclosure";
 import type { StoryboardProject } from "../../types";
+import { hasCast } from "./castLock";
 import { FormatFields } from "./FormatFields";
 import { fitContext, formatPatch, resolutionText, type VideoFitSource } from "./formatLogic";
 import { stillModelPick } from "./storyboardLogic";
@@ -133,7 +134,7 @@ export function ProjectDefaultsPanel({ project, busy, op, imageModels, videoMode
   }, [leadStarted]);
   const d = project.defaults;
   const format = onFormat ?? ((patch: { defaults: Record<string, unknown> }) => void op("edit_project", patch));
-  const cast = project.references.characters.length > 0;
+  const cast = hasCast(project);
   const stills = useStillModels(d.width, d.height, open, cast);
   const tf = t as unknown as TFn;
   const secondsOf = (id: string) => stills?.models.find((m) => m.id === id)?.secondsPerStill ?? null;

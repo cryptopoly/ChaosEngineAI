@@ -1660,7 +1660,9 @@
       "varyTitle": "Mêmes réglages, graine suivante ({seed}).",
       "latestTrack": "Dernier morceau",
       "latestSound": "Dernier son",
-      "emptyRunning": "Votre morceau s'affichera ici quand il sera terminé."
+      "emptyRunning": "Votre morceau s'affichera ici quand il sera terminé.",
+      "revealFile": "Afficher le fichier",
+      "copyFailed": "La copie dans votre dossier n'a pas pu être enregistrée : {reason}"
     },
     "options": {
       "reference": "Audio de référence",
@@ -1817,7 +1819,16 @@
       "done": "Terminé, chargement…"
     },
     "modelPicker": "Modèle de musique",
-    "aceMusicPackMissing": "Le pack ACE Music n’est pas encore installé. Installez-le depuis Modèles de musique et d’audio (environ {size} Go)."
+    "aceMusicPackMissing": "Le pack ACE Music n’est pas encore installé. Installez-le depuis Modèles de musique et d’audio (environ {size} Go).",
+    "save": {
+      "titleLabel": "Titre (facultatif)",
+      "titlePlaceholder": "Nomme le fichier et ses balises",
+      "folderLabel": "Enregistrer dans",
+      "libraryDefault": "Bibliothèque musicale seulement (par défaut)",
+      "choose": "Choisir un dossier…",
+      "useDefault": "Utiliser la valeur par défaut",
+      "note": "Une copie portant le nom du titre est aussi enregistrée dans ce dossier."
+    }
   },
   "audioPlayer": {
     "timeOf": "{current} sur {total}"
@@ -1936,7 +1947,19 @@
       "moreMuted": "Son du clip coupé",
       "moreTrim": "Découpe de {start} à {end} s",
       "moreTrimEnd": "Découpe à partir de {start} s",
-      "moreSpeed": "Vitesse {speed}×"
+      "moreSpeed": "Vitesse {speed}×",
+      "unnamedCharacter": "Personnage sans nom",
+      "unnamedPlace": "Lieu sans nom",
+      "nameIt": "Le nommer",
+      "saveName": "Enregistrer le nom",
+      "removeEmpty": "Retirer",
+      "emptyRef": "Pas encore de nom, de description ni d'image : aucun plan ne l'utilise.",
+      "fromProject": "De ce projet",
+      "fromProjectNone": "Aucun autre plan de ce projet n'a encore d'image fixe ni de clip.",
+      "takeBoth": "Plan {shot}, prise {take} : image fixe et clip",
+      "takeStill": "Plan {shot}, prise {take} : image fixe",
+      "takeClip": "Plan {shot}, prise {take} : clip",
+      "otherProjects": "Autres projets et galeries"
     },
     "estimate": {
       "need": "{n, plural, one {# plan nécessite une nouvelle prise} other {# plans nécessitent une nouvelle prise}}",
@@ -2068,7 +2091,7 @@
       "noSound": "Cette fenêtre ne peut pas lire le son : le montage provisoire est joué sans son.",
       "titleCard": "Carton de titre",
       "endCard": "Carton de fin",
-      "legendCard": "Carton de titre ou de fin (kit de marque)",
+      "legendCard": "Carton de titre ou de fin",
       "draftNoteSized": "{n, plural, one {# plan joue une prise brouillon.} other {# plans jouent une prise brouillon.}} Les brouillons sont plus petits que le film. Choisissez-les pour le final et lancez la passe finale pour obtenir la taille réelle."
     },
     "captions": {
@@ -2162,9 +2185,9 @@
         "title": "L'idée"
       },
       "count": {
-        "auto": "De 4 à 8, au choix du modèle",
         "label": "Plans",
-        "value": "{n} plans"
+        "value": "{n} plans",
+        "autoRange": "{low} à {high}, le modèle choisit"
       },
       "field": {
         "motion": "Mouvement",
@@ -2223,7 +2246,11 @@
         "lockedNote": "{n, plural, one {# plan est verrouillé, donc Remplacer est désactivé.} other {# plans sont verrouillés, donc Remplacer est désactivé.}}",
         "replace": "Remplacer les plans",
         "title": "{n, plural, one {# plan} other {# plans}} · {total} s",
-        "use": "Utiliser ces {n} plans"
+        "use": "Utiliser ces {n} plans",
+        "capMemory": "Les plans durent jusqu'à {cap} s : un clip plus long ne tient pas dans la mémoire de cet ordinateur à la taille du film.",
+        "cannotFill": "{max} plans de {cap} s au plus, c'est le maximum d'une proposition ici. Ajoutez d'autres plans dans l'onglet Brouillons.",
+        "fill": "Compléter à {target} s",
+        "fillTitle": "Allonge les plans jusqu'au maximum permis par la taille du film, puis demande d'autres plans au modèle."
       },
       "propose": {
         "again": "Proposer de nouveaux plans",
@@ -2272,49 +2299,16 @@
     },
     "style": {
       "add": "Ajouter un style",
-      "addLogo": "Ajouter un logo",
-      "captionTitle": "Apparence des sous-titres",
-      "changeLogo": "Changer le logo",
-      "colourChoices": "Couleurs des sous-titres",
-      "colourLabel": "Couleur",
-      "corner": {
-        "bottomLeft": "En bas à gauche",
-        "bottomRight": "En bas à droite",
-        "topLeft": "En haut à gauche",
-        "topRight": "En haut à droite"
-      },
-      "cornerLabel": "Coin",
-      "customColour": "Couleur quelconque",
       "defaultName": "Style",
       "describe": "Le style en mots : ambiance, matières, lumière",
-      "fontDefault": "Par défaut",
-      "fontLabel": "Police",
-      "fontsFailed": "Impossible de lister les polices de cet ordinateur.",
-      "kitSubtitle": "Facultatif. Un logo et une apparence de sous-titres, enregistrés avec le projet pour l'étape d'export.",
-      "kitTitle": "Kit de marque",
-      "logoAlt": "Logo du projet",
-      "logoPicker": "Choisir un logo",
-      "logoTitle": "Logo",
       "modePictures": "Le style est transmis sous forme d'images : {model} accepte {n, plural, one {# image de référence} other {# images de référence}}.",
       "modeWords": "Le style est intégré à chaque consigne sous forme de mots : {model} ne peut pas accepter d'images de référence.",
       "modeWordsChosen": "Le style est intégré à chaque consigne sous forme de mots, comme défini dans Distribution.",
-      "noLogo": "Aucun",
       "noPalette": "Ajoutez une image pour lire ses couleurs.",
       "none": "Pas encore de style. Ajoutez-en un, ou déposez des images de style dans l’onglet Plans.",
       "paletteLabel": "Couleurs lues dans les images",
       "pictureAlt": "{name}, image {n}",
-      "position": {
-        "bottom": "Bas",
-        "middle": "Milieu",
-        "top": "Haut"
-      },
-      "positionLabel": "Emplacement",
-      "previewLabel": "Aperçu du sous-titre et du logo",
-      "previewOnStyle": "Affiché sur votre première image de style.",
-      "previewPlain": "Ajoutez une image de style pour voir le sous-titre dessus.",
-      "previewText": "Feuilles fraîches, versées lentement.",
       "removeColour": "Retirer la couleur {colour}",
-      "removeLogo": "Retirer",
       "subtitle": "Captures d'écran ou photos du rendu souhaité : un site, une boutique, une ambiance. Chaque plan suit son style et ses couleurs. Images uniquement ; rien n'est récupéré sur le web.",
       "thisModel": "ce modèle d'image fixe",
       "title": "Style",
@@ -2334,22 +2328,17 @@
       "usedWordsHint": "Le modèle d'image fixe ne peut pas accepter d'images de référence, donc le style est allé dans la consigne en mots."
     },
     "brandFilm": {
-      "title": "La marque dans le film",
-      "editKit": "Modifier le kit de marque",
-      "noLogo": "Ajoutez d'abord un logo dans le kit de marque, dans l'onglet Distribution.",
-      "logo": "Logo dans le coin de chaque plan",
-      "logoNone": "Logo dans le coin (aucun logo dans le kit de marque pour l'instant)",
       "titleCard": "Carton de titre au début",
       "titleText": "Texte du carton de titre (vide : nom du projet)",
       "endCard": "Carton de fin à la fin",
       "endText": "Texte du carton de fin (vide : nom du projet)",
       "seconds": "Durée de chaque carton",
       "secondsValue": "{seconds} s",
-      "lookNote": "Police et couleur du texte depuis le kit de marque, fond depuis les images de style. Lire le film affiche aussi les cartons.",
-      "summaryLogo": "Logo",
       "summaryTitle": "Carton de titre",
       "summaryEnd": "Carton de fin",
-      "summaryNone": "Rien d'ajouté"
+      "summaryNone": "Rien d'ajouté",
+      "cardsTitle": "Cartons de titre et de fin",
+      "lookNoteStyle": "Le fond vient des images de style. Lire le film affiche aussi les cartons."
     },
     "freestyle": {
       "add": "Ajouter",
@@ -2908,7 +2897,8 @@
       "newest": "Plus récents d'abord",
       "oldest": "Plus anciens d'abord"
     },
-    "subtitle": "{tracks, plural, one {# morceau} other {# morceaux}} · {sounds, plural, one {# son} other {# sons}} · {size} sur le disque"
+    "subtitle": "{tracks, plural, one {# morceau} other {# morceaux}} · {sounds, plural, one {# son} other {# sons}} · {size} sur le disque",
+    "revealFile": "Afficher le fichier"
   },
   "musicModels": {
     "action": {
@@ -3068,7 +3058,8 @@
     "usedBy": "{n, plural, =0 {Pas encore utilisé par un plan} one {Utilisé par # plan} other {Utilisé par # plans}}",
     "noneShort": "Aucun pour l'instant.",
     "inEveryShot": "Dans tous les plans",
-    "inEveryShotHint": "Place ce personnage dans tous les plans, maintenant et plus tard. Un plan peut quand même l'exclure dans son éditeur."
+    "inEveryShotHint": "Place ce personnage dans tous les plans, maintenant et plus tard. Un plan peut quand même l'exclure dans son éditeur.",
+    "emptyNote": "Vide : donnez-lui un nom, quelques mots ou une image, ou retirez-le. D'ici là, aucun plan ne l'utilise."
   },
   "exportTab": {
     "bundleBody": "Un fichier .chaosfilm avec les plans, les prises, les images de distribution et le son, pour sauvegarder le projet ou l'ouvrir sur un autre ordinateur.",
@@ -3178,36 +3169,11 @@
     }
   },
   "templates": {
-    "ad30": "Pub de 30 s",
     "blank": "Vide",
     "broll": "Scène / plans de coupe",
     "empty": "Aucun plan",
     "meta": "{aspect} · {shots, plural, one {# plan} other {# plans}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "La même tâche devenue facile, un sourire détendu",
-        "title": "Le bénéfice"
-      },
-      "adCall": {
-        "prompt": "Le produit avec de la place pour un message",
-        "title": "Appel à l'action"
-      },
-      "adHook": {
-        "prompt": "Un gros plan frappant qui arrête le défilement",
-        "title": "Accroche"
-      },
-      "adProblem": {
-        "prompt": "Quelqu'un qui peine sur une tâche quotidienne",
-        "title": "Le problème"
-      },
-      "adProduct": {
-        "prompt": "Le produit sur une table propre, lumière douce",
-        "title": "Le produit"
-      },
-      "adProof": {
-        "prompt": "Plusieurs personnes ravies l'utilisent dans différents lieux",
-        "title": "Preuve"
-      },
       "brollCrowd": {
         "prompt": "Une foule en boîte de nuit sous des lumières colorées",
         "title": "Foule"
@@ -3305,7 +3271,21 @@
       "final": "Directement en final : {size}",
       "peak": "pic de {peak} sur {total}"
     },
-    "more": "Autres façons de créer"
+    "more": "Autres façons de créer",
+    "noPrompt": "{n, plural, one {Le plan {shots} n'a pas encore de prompt : Créer le laisse de côté.} other {Les plans {shots} n'ont pas encore de prompt : Créer les laisse de côté.}}",
+    "writePrompt": "Écrire le prompt",
+    "what": {
+      "noModel": "aucun modèle installé",
+      "stills": "{n, plural, one {# image} other {# images}} avec {model} en {size}",
+      "clips": "{n, plural, one {# clip} other {# clips}} avec {model} en {size}",
+      "time": "environ {time}",
+      "noTime": "durée encore inconnue"
+    },
+    "tooLong": {
+      "some": "{n, plural, one {Le plan {shots} est trop long} other {Les plans {shots} sont trop longs}} pour être créés en {size} sur cet ordinateur : le clip le plus long qui tient dure {longest} s.",
+      "none": "{n, plural, one {Le plan {shots} ne tient} other {Les plans {shots} ne tiennent}} en {size} sur cet ordinateur à aucune durée : choisissez une taille plus petite dans les réglages du projet.",
+      "shorten": "Raccourcir à {longest} s"
+    }
   },
   "slowRow": {
     "reason": {
@@ -3517,11 +3497,19 @@
       "openMixer": "Ouvrir Son",
       "openCheck": "Vérifier avant l'export",
       "export": "Ouvrir Export",
-      "noShots": "Il n’y a pas encore de plans à créer."
+      "noShots": "Il n’y a pas encore de plans à créer.",
+      "makeScore": "Créer la musique du film"
     },
     "label": "Étapes du film",
     "byHand": {
       "addShot": "Ajoutez votre premier plan."
+    },
+    "score": {
+      "with": "Crée {seconds} s de musique à partir du brief avec {model}, sur la piste musique.",
+      "needs": "Aucun modèle de musique ne peut tourner ici. La musique du film a besoin de {model} : obtenez-le dans Musique > Modèles.",
+      "none": "Aucun modèle de musique ne peut tourner ici : installez-en un dans Musique > Modèles.",
+      "making": "Création de la musique…",
+      "batch": "Attendez la fin des plans en cours."
     }
   },
   "exportCheck": {

@@ -1660,7 +1660,9 @@
       "varyTitle": "wIv rap, seed veb ({seed}).",
       "latestTrack": null,
       "latestSound": null,
-      "emptyRunning": null
+      "emptyRunning": null,
+      "revealFile": null,
+      "copyFailed": null
     },
     "options": {
       "reference": "Hal wab",
@@ -1817,7 +1819,16 @@
       "done": null
     },
     "modelPicker": null,
-    "aceMusicPackMissing": null
+    "aceMusicPackMissing": null,
+    "save": {
+      "titleLabel": null,
+      "titlePlaceholder": null,
+      "folderLabel": null,
+      "libraryDefault": null,
+      "choose": null,
+      "useDefault": null,
+      "note": null
+    }
   },
   "audioPlayer": {
     "timeOf": "{total}vo' {current}"
@@ -1936,7 +1947,19 @@
       "moreMuted": null,
       "moreTrim": null,
       "moreTrimEnd": null,
-      "moreSpeed": null
+      "moreSpeed": null,
+      "unnamedCharacter": null,
+      "unnamedPlace": null,
+      "nameIt": null,
+      "saveName": null,
+      "removeEmpty": null,
+      "emptyRef": null,
+      "fromProject": null,
+      "fromProjectNone": null,
+      "takeBoth": null,
+      "takeStill": null,
+      "takeClip": null,
+      "otherProjects": null
     },
     "estimate": {
       "need": "{n, plural, other {nID chu' poQ # 'ay''}}",
@@ -2162,9 +2185,9 @@
         "title": null
       },
       "count": {
-        "auto": null,
         "label": null,
-        "value": null
+        "value": null,
+        "autoRange": null
       },
       "field": {
         "motion": null,
@@ -2223,7 +2246,11 @@
         "lockedNote": null,
         "replace": null,
         "title": null,
-        "use": null
+        "use": null,
+        "capMemory": null,
+        "cannotFill": null,
+        "fill": null,
+        "fillTitle": null
       },
       "propose": {
         "again": null,
@@ -2272,49 +2299,16 @@
     },
     "style": {
       "add": null,
-      "addLogo": null,
-      "captionTitle": null,
-      "changeLogo": null,
-      "colourChoices": null,
-      "colourLabel": null,
-      "corner": {
-        "bottomLeft": null,
-        "bottomRight": null,
-        "topLeft": null,
-        "topRight": null
-      },
-      "cornerLabel": null,
-      "customColour": null,
       "defaultName": null,
       "describe": null,
-      "fontDefault": null,
-      "fontLabel": null,
-      "fontsFailed": null,
-      "kitSubtitle": null,
-      "kitTitle": null,
-      "logoAlt": null,
-      "logoPicker": null,
-      "logoTitle": null,
       "modePictures": null,
       "modeWords": null,
       "modeWordsChosen": null,
-      "noLogo": null,
       "noPalette": null,
       "none": null,
       "paletteLabel": null,
       "pictureAlt": null,
-      "position": {
-        "bottom": null,
-        "middle": null,
-        "top": null
-      },
-      "positionLabel": null,
-      "previewLabel": null,
-      "previewOnStyle": null,
-      "previewPlain": null,
-      "previewText": null,
       "removeColour": null,
-      "removeLogo": null,
       "subtitle": null,
       "thisModel": null,
       "title": null,
@@ -2334,22 +2328,17 @@
       "usedWordsHint": null
     },
     "brandFilm": {
-      "title": null,
-      "editKit": null,
-      "noLogo": null,
-      "logo": null,
-      "logoNone": null,
       "titleCard": null,
       "titleText": null,
       "endCard": null,
       "endText": null,
       "seconds": null,
       "secondsValue": null,
-      "lookNote": null,
-      "summaryLogo": null,
       "summaryTitle": null,
       "summaryEnd": null,
-      "summaryNone": null
+      "summaryNone": null,
+      "cardsTitle": null,
+      "lookNoteStyle": null
     },
     "freestyle": {
       "add": null,
@@ -2908,7 +2897,8 @@
       "newest": "chu' wa'DIch",
       "oldest": "ngo' wa'DIch"
     },
-    "subtitle": "{tracks, plural, other {# bom}} · {sounds, plural, other {# wab}} · {size} pollu'"
+    "subtitle": "{tracks, plural, other {# bom}} · {sounds, plural, other {# wab}} · {size} pollu'",
+    "revealFile": null
   },
   "musicModels": {
     "action": {
@@ -3068,7 +3058,8 @@
     "usedBy": "{n, plural, =0 {wej 'ay' lo''} other {# 'ay' lo''}}",
     "noneShort": "wej pagh.",
     "inEveryShot": null,
-    "inEveryShotHint": null
+    "inEveryShotHint": null,
+    "emptyNote": null
   },
   "exportTab": {
     "bundleBody": "wa' .chaosfilm nav: 'ay', nID, ghot ghom mIllogh, wab je ngaS. Qu' qonmeH pagh latlh De'wI'Daq poSmoHmeH lo'.",
@@ -3178,36 +3169,11 @@
     }
   },
   "templates": {
-    "ad30": "30 lup mech QIn",
     "blank": "chIm",
     "broll": "Daq / b-roll",
     "empty": "'ay' Hutlh",
     "meta": "{aspect} · {shots, plural, other {# 'ay''}}",
     "shots": {
-      "adBenefit": {
-        "prompt": "Qu' rap, 'ach ngeD; mon jot",
-        "title": "QaQ"
-      },
-      "adCall": {
-        "prompt": "Doch 'ej QInvaD Daq chIm",
-        "title": "ra'"
-      },
-      "adHook": {
-        "prompt": "Sum mIllogh Dun; mevmoH",
-        "title": "chu'wI'"
-      },
-      "adProblem": {
-        "prompt": "Hoch jaj Qu'mo' Qu'vatlh vay'",
-        "title": "qay'"
-      },
-      "adProduct": {
-        "prompt": "raS Say'Daq Doch, wov tam",
-        "title": "Doch"
-      },
-      "adProof": {
-        "prompt": "Daq pImDaq lo' ghot Quch law'",
-        "title": "'ol"
-      },
       "brollCrowd": {
         "prompt": "ram Quj pa' ghom, wov nguv bIngDaq vIH",
         "title": "ghom"
@@ -3305,7 +3271,21 @@
       "final": null,
       "peak": null
     },
-    "more": null
+    "more": null,
+    "noPrompt": null,
+    "writePrompt": null,
+    "what": {
+      "noModel": null,
+      "stills": null,
+      "clips": null,
+      "time": null,
+      "noTime": null
+    },
+    "tooLong": {
+      "some": null,
+      "none": null,
+      "shorten": null
+    }
   },
   "slowRow": {
     "reason": {
@@ -3517,11 +3497,19 @@
       "openMixer": null,
       "openCheck": null,
       "export": null,
-      "noShots": null
+      "noShots": null,
+      "makeScore": null
     },
     "label": null,
     "byHand": {
       "addShot": null
+    },
+    "score": {
+      "with": null,
+      "needs": null,
+      "none": null,
+      "making": null,
+      "batch": null
     }
   },
   "exportCheck": {

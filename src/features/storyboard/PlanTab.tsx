@@ -11,7 +11,7 @@
  */
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { proposeStoryboardPlan } from "../../api/storyboardPlan";
+import { fillStoryboardPlan, proposeStoryboardPlan } from "../../api/storyboardPlan";
 import type { ImageOutputArtifact, StoryboardProject } from "../../types";
 import { plannedShotFromProposal } from "./castLock";
 import { PlanBrief } from "./PlanBrief";
@@ -81,7 +81,23 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
     setProblem(null);
     try {
       const next = await proposeStoryboardPlan(project.id, { brief, filmSeconds, shots });
-      await story.op("keep_proposal", { proposal: { shots: next.shots.map((shot) => plannedShotFromProposal(shot, project)), note: next.note, model: next.model, seconds: next.seconds, sawPictures: next.sawPictures } });
+      await story.op("keep_proposal", { proposal: { shots: next.shots.map((shot) => plannedShotFromProposal(shot, project)), note: next.note, model: next.model, seconds: next.seconds, sawPictures: next.sawPictures, shotCap: next.shotCap ?? null, capReason: next.capReason ?? null } });
+    } catch (err) {
+      const failure = failureOf(err);
+      if (failure.code === "no-model") void reload();
+      setProblem(failure.message);
+    } finally {
+      setProposing(false);
+    }
+  }
+
+  async function fillUp() {
+    if (!proposal) return;
+    setProposing(true);
+    setProblem(null);
+    try {
+      const next = await fillStoryboardPlan(project.id, proposal.shots, plan.filmSeconds);
+      await story.op("keep_proposal", { proposal: { ...proposal, shots: next.shots.map((shot) => plannedShotFromProposal(shot, project)), shotCap: next.shotCap, capReason: next.capReason } });
     } catch (err) {
       const failure = failureOf(err);
       if (failure.code === "no-model") void reload();
@@ -175,6 +191,7 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
               void propose(ask.brief, ask.filmSeconds, ask.shots);
             }}
             onDiscard={() => void story.op("drop_proposal", {})}
+            onFill={() => void fillUp()}
           />
         ) : null}
 

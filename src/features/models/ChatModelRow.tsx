@@ -5,6 +5,7 @@
  */
 
 import { useTranslation } from "react-i18next";
+import { useHubStatsItems } from "../../hooks/useHubStatsItems";
 import type { TFunction } from "i18next";
 import type { DownloadStatus } from "../../api";
 import type { LibraryItem, ModelVariant } from "../../types";
@@ -142,6 +143,7 @@ export function ChatModelRow(props: ChatModelRowProps) {
     onRevealPath,
   } = props;
   const { t, i18n } = useTranslation("library");
+  const hubStatsItems = useHubStatsItems();
   function downloadDetail(download: DownloadStatus): string {
     const size = downloadSizeTooltip(download);
     if (download.state === "cancelled") {
@@ -381,6 +383,7 @@ export function ChatModelRow(props: ChatModelRowProps) {
       <ModelDetailList
         items={[
           entry.repo ? { label: t("models.detail.repo", { defaultValue: "Repository" }), value: <code>{entry.repo}</code> } : null,
+          ...hubStatsItems(entry.repo),
           entry.releaseLabel ? { label: t("models.chat.detail.released", { defaultValue: "Released" }), value: entry.releaseLabel } : null,
           item ? { label: t("models.detail.localPath", { defaultValue: "On disk" }), value: <code>{item.path}</code> } : null,
           item?.directoryLabel

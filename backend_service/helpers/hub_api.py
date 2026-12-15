@@ -42,6 +42,12 @@ def clear_cache() -> None:
         _blocked_until = 0.0
 
 
+def blocked_seconds() -> float:
+    """Seconds the Hub has asked this app to wait (a 429 or an exhausted ``ratelimit`` header); 0 when free."""
+    with _lock:
+        return max(0.0, _blocked_until - time.monotonic())
+
+
 def _rate_limited(seconds: float) -> HubError:
     wait = max(1, int(round(seconds)))
     return HubError(

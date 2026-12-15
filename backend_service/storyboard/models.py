@@ -16,7 +16,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 SCHEMA_VERSION = 3
 MAX_SHOTS = 500
-MAX_PROPOSED_SHOTS = 12
+MAX_PROPOSED_SHOTS = 34  # planner.PLAN_MAX_SHOTS and the few extra a reply may carry
 MAX_AUDIO = 500
 MAX_TAKES = 50
 MAX_CAPTIONS = 2000
@@ -141,6 +141,11 @@ class Reference(_Model):
     palette: list[HexColour] = Field(default_factory=list, max_length=MAX_PALETTE)
     inEveryShot: bool = False  # characters only (the ops refuse it on a place or style)
 
+    def is_empty(self) -> bool:
+        """No name, no words and no picture: a card that was added and never filled in. It is not part of the cast
+        or the look (it neither changes the still model nor marks the Look stage done)."""
+        return not (self.name.strip() or self.description.strip() or self.images)
+
 
 class References(_Model):
     characters: list[Reference] = Field(default_factory=list, max_length=50)
@@ -149,6 +154,10 @@ class References(_Model):
 
     def all(self) -> list[Reference]:
         return self.characters + self.places + self.styles
+
+    def filled(self) -> list[Reference]:
+        """Every reference that is not empty (``Reference.is_empty``)."""
+        return [r for r in self.all() if not r.is_empty()]
 
 
 class CaptionLook(_Model):
@@ -195,6 +204,8 @@ class Proposal(_Model):
     model: Line = ""
     seconds: float = Field(0.0, ge=0)
     sawPictures: bool = False
+    shotCap: float | None = Field(None, ge=0.5, le=60)  # the longest shot it was written with (planner.propose)
+    capReason: Literal["memory", "model"] | None = None
 
 
 class PlanMessage(_Model):

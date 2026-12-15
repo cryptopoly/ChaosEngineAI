@@ -69,7 +69,7 @@ export function RoughCutPlayer({ project, timeline, quality, onClose }: RoughCut
         : state === "none"
           ? t("board.preview.legendNone", { defaultValue: "No picture yet" })
           : state === "card"
-            ? t("board.preview.legendCard", { defaultValue: "Title or end card (brand kit)" })
+            ? t("board.preview.legendCard", { defaultValue: "Title or end card" })
           : t("board.preview.legendClip", { defaultValue: "Clip" });
   const states = [...new Set(markers.map((m) => m.state))];
   const target = quality?.target ?? null;

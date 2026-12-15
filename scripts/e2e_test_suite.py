@@ -713,6 +713,8 @@ def phase_0(cap: Capability) -> PhaseResult:
          lambda: _hub_search.search_and_sizes(sys.modules[__name__])),
         ("Hugging Face search: sizes that share one n-gram table download it too",
          lambda: _hub_search.shared_table(sys.modules[__name__])),
+        ("model rows: Hugging Face release date, likes and downloads come from the daily cache",
+         lambda: _hub_search.row_stats(sys.modules[__name__])),
         ("stopping a model load answers when nothing is loading (B1461)", _cancel_idle_load),
         ("installed image and video models name the folder they open from",
          lambda: _model_folders.installed_models_have_a_folder(sys.modules[__name__])),
@@ -4095,6 +4097,12 @@ def phase_11(cap: Capability) -> PhaseResult:
         state["cleanup"].remove(item_id)
         return "pass", "", {}
 
+    def _title_and_folder():
+        """B1522: a title names the file and its tags, a chosen folder gets the copy (e2e_phases/music_title_folder.py)."""
+        from e2e_phases.music_title_folder import check
+
+        return check(_call)
+
     def _real_generation():
         turbo = state.get("turbo") or {}
         if not runtime.get("installed") or not turbo.get("availableLocally"):
@@ -4151,6 +4159,8 @@ def phase_11(cap: Capability) -> PhaseResult:
             ("estimate answers; out-of-range requests are refused", _estimate_and_validation),
             ("sound steps: range in the catalog, scaled estimate, out-of-range refused", _sound_steps),
             ("library list, rename, tag, Range audio and delete on a synthetic item", _library_crud),
+            ("a title names the file and the FLAC tags, a chosen folder gets the copy; a bad folder is refused (B1522)",
+             _title_and_folder),
             ("Copy now: weight-copy status fields, Cancel with nothing running (D-100)",
              lambda: _rtx4090.weight_copy_status(sys.modules[__name__])),
             ("a real 20 s instrumental on MLX or CUDA (skips without the music pack or weights)", _real_generation),

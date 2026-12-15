@@ -96,6 +96,10 @@ export function StoryboardView({ ctx }: { ctx: AppTabContext }) {
   const deps: ProjectWorkspaceDeps = {
     imageGallery: ctx.imgState.imageOutputs,
     videoGallery: ctx.videoState.videoOutputs,
+    refreshGalleries: () => {
+      void ctx.imgState.refreshImageOutputs();
+      void ctx.videoState.refreshVideoOutputs();
+    },
     imageModels,
     videoModels,
     videoFit,

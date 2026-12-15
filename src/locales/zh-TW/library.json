@@ -872,5 +872,11 @@
       "nothing": "Hugging Face 上沒有符合此搜尋的語言模型。",
       "more": "顯示更多 Hugging Face 結果"
     }
+  },
+  "hubStats": {
+    "created": "發布於 Hugging Face",
+    "likes": "按讚",
+    "downloadsAllTime": "總下載量",
+    "downloads30": "近 30 天下載量"
   }
 }

@@ -143,3 +143,18 @@ def hub_readme(repo: str = Query(min_length=3, max_length=200)) -> dict[str, Any
         "truncated": len(body) > _README_MAX_BYTES,
         "error": None,
     }
+
+
+@router.get("/api/hf-stats")
+def hf_stats_for_rows() -> dict[str, Any]:
+    """Release date, likes and downloads of every catalogue repo, from the daily cache; never waits on the Hub.
+
+    A stale or missing cache starts a background refresh (which stops at the Hub's rate limit) and the next
+    call carries the new numbers. ``repos`` maps ``owner/name`` to ``likes``, ``downloads`` (last 30 days),
+    ``downloadsAllTime`` and ``createdAt`` (ISO date).
+    """
+    from backend_service.helpers import hf_stats
+
+    hf_stats.refresh_in_background(hf_stats.catalog_repos())
+    stats = hf_stats.load_stats()
+    return {"fetchedAt": stats["fetchedAt"], "repos": stats["repos"]}

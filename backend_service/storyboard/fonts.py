@@ -1,4 +1,4 @@
-"""The font families installed on this machine, for the caption look of the brand kit (S15).
+"""The font families installed on this machine: the files burnt-in captions and the title and end cards use.
 
 Reads the family name of every TrueType / OpenType file in the usual font folders of macOS, Windows and Linux
 with Pillow (no network, nothing installed). The list is read once per process; a font installed while the

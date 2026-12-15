@@ -397,9 +397,12 @@ class FilmAutomaticTests(unittest.TestCase):
     def test_the_films_own_choice_wins_and_a_failed_lookup_keeps_the_default(self):
         from backend_service.storyboard.automatic import film_model_id
 
+        from backend_service.storyboard.models import Reference
+
         def project(image=None, cast=()):
             return SimpleNamespace(defaults=SimpleNamespace(imageModel=image, videoModel=None),
-                                   references=SimpleNamespace(characters=list(cast)))
+                                   references=SimpleNamespace(characters=[Reference(id=f"r_{i}", name=name)
+                                                                          for i, name in enumerate(cast)]))
 
         request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
         self.assertEqual(film_model_id(request, project(image="own"), "image"), "own")
@@ -409,6 +412,9 @@ class FilmAutomaticTests(unittest.TestCase):
         with mock.patch.object(bridge_models, "film_model", return_value={"id": KLEIN}) as film:
             self.assertEqual(film_model_id(request, project(cast=["Mia"]), "image"), KLEIN)
             film.assert_called_once_with(request.app.state.chaosengine, "image", cast=True)
+        with mock.patch.object(bridge_models, "film_model", return_value={"id": KLEIN}) as film:
+            film_model_id(request, project(cast=[""]), "image")  # an empty card is not a cast
+            film.assert_called_once_with(request.app.state.chaosengine, "image", cast=False)
         with mock.patch.object(bridge_models, "film_model", side_effect=RuntimeError("no catalogue")):
             self.assertIsNone(film_model_id(request, project(cast=["Mia"]), "image"))
 

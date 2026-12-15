@@ -1,12 +1,14 @@
 /**
  * One character, place or style on the Cast tab: up to four pictures (each removable), the name, "What it looks
  * like", how many shots use it, and Remove. A picture is added through the picker, or by dropping or pasting
- * an image on the card. Fields save when they lose focus.
+ * an image on the card. Fields save when they lose focus. An empty card (no name, words or picture) says that no
+ * shot uses it until it is filled in.
  */
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { PlusIcon, TrashIcon, CloseIcon } from "../../components/icons/ActionIcons";
 import type { StoryboardRefImage, StoryboardReference } from "../../types";
+import { isEmptyReference } from "./castLock";
 import { MediaViewer } from "./MediaViewer";
 import { PaletteSwatches } from "./PaletteSwatches";
 import { MAX_PICTURES, isSmallPicture, picturesFrom } from "./pickerLogic";
@@ -234,6 +236,11 @@ export function ReferenceCard({
             {t("cast.usedBy", { defaultValue: "{n, plural, =0 {Not used by a shot yet} one {Used by # shot} other {Used by # shots}}", n: usedBy })}
           </p>
         )}
+        {isEmptyReference(reference) ? (
+          <p className="muted-text cast-card__empty" role="note">
+            {t("cast.emptyNote", { defaultValue: "Empty: give it a name, a few words or a picture, or remove it. Until then no shot uses it." })}
+          </p>
+        ) : null}
         {onInEveryShot ? (
           <div className="cast-card__every">
             <label className="check-row">

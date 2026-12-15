@@ -164,6 +164,8 @@ export interface MusicWeightCopyStatus {
 
 export interface MusicSettings {
   idleUnloadMinutes: number;
+  /** A folder every finished track is also copied into, named by its title; "" = the Library only. */
+  outputDirectory?: string;
 }
 
 /** A second pack and its worker (the sounds pack, or ACE Music), reported next to the music ones. */
@@ -297,6 +299,10 @@ export interface MusicLibraryItem {
   /** The Storyboard project it was made for (set by the backend, absent otherwise). */
   projectId?: string | null;
   projectName?: string | null;
+  /** The copy named by the title in the chosen folder (absent when no folder was chosen). */
+  exportPath?: string;
+  /** Why that copy could not be made. */
+  exportError?: string;
 }
 
 export interface MusicGenerateResponse {

@@ -872,5 +872,11 @@
       "nothing": "この検索に該当する言語モデルは Hugging Face にありません。",
       "more": "Hugging Face の結果をさらに表示"
     }
+  },
+  "hubStats": {
+    "created": "Hugging Face 公開日",
+    "likes": "いいね",
+    "downloadsAllTime": "ダウンロード数（累計）",
+    "downloads30": "ダウンロード数（過去30日）"
   }
 }

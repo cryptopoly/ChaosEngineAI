@@ -11,7 +11,7 @@ import { PlusIcon } from "../../components/icons/ActionIcons";
 import type { ImageOutputArtifact, StoryboardProject } from "../../types";
 import { PaletteSwatches } from "./PaletteSwatches";
 import { MAX_PICTURES, picturesFrom } from "./pickerLogic";
-import { LENGTH_CHOICES, SHOT_COUNT_CHOICES, lengthLabel, planOf, projectPalette, styleWithRoom, stylesOf } from "./planLogic";
+import { LENGTH_CHOICES, autoShotRange, lengthLabel, shotCountChoices, planOf, projectPalette, styleWithRoom, stylesOf } from "./planLogic";
 import { PlanSuggestion } from "./PlanSuggestion";
 import { songLength } from "./song/songLogic";
 import { OpenLarge } from "./OpenLarge";
@@ -189,8 +189,8 @@ export function PlanBrief({ story, project, imageGallery, canPropose, proposing,
         <label className="plan-brief__option">
           <span className="plan-brief__option-label">{t("board.plan.count.label", { defaultValue: "Shots" })}</span>
           <select className="text-input plan-brief__count-select" value={count ?? ""} onChange={(event) => setCount(event.target.value ? Number(event.target.value) : null)}>
-            <option value="">{t("board.plan.count.auto", { defaultValue: "4 to 8, the model chooses" })}</option>
-            {SHOT_COUNT_CHOICES.map((n) => (
+            <option value="">{t("board.plan.count.autoRange", { defaultValue: "{low} to {high}, the model chooses", ...autoShotRange(plan.filmSeconds) })}</option>
+            {shotCountChoices(plan.filmSeconds).map((n) => (
               <option key={n} value={n}>
                 {t("board.plan.count.value", { defaultValue: "{n} shots", n })}
               </option>

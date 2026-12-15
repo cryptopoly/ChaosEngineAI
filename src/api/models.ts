@@ -260,3 +260,25 @@ export async function importModel(payload: {
 }): Promise<{ imported: { importedPath: string; alreadyImported: boolean }; repo: string; name: string; source: string }> {
   return await postJson("/api/models/import", payload, 30000);
 }
+
+// ---------------------------------------------------------------------------
+// Hugging Face release date, likes and downloads of the catalogue rows (daily cache on the backend)
+// ---------------------------------------------------------------------------
+
+export interface HfRepoStats {
+  likes?: number | null;
+  /** Downloads in the last 30 days. */
+  downloads?: number | null;
+  downloadsAllTime?: number | null;
+  /** ISO date the repository was created on Hugging Face. */
+  createdAt?: string | null;
+}
+
+export interface HfStatsResponse {
+  fetchedAt: string | null;
+  repos: Record<string, HfRepoStats>;
+}
+
+export async function getHfStats(): Promise<HfStatsResponse> {
+  return await fetchJson<HfStatsResponse>("/api/hf-stats", 10000);
+}

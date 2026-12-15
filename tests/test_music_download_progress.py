@@ -75,6 +75,39 @@ class MusicDownloadProgressTests(unittest.TestCase):
         self.assertAlmostEqual(row["downloadedGb"], 1.5, places=1)
         self.assertAlmostEqual(row["progress"], 1.5 / 2.6, places=1)
 
+    def test_acemusic_total_counts_the_folders_this_computer_loads(self) -> None:
+        # The patterns name folders (dit/*), so the top-level listing summed to the LICENSE and README only:
+        # the row read "0.1 / 0.0 GB" and 99 %.
+        repo = "ACE-Music/ACE-Music-V1-Flash"
+        all_files = [
+            {"path": "LICENSE", "sizeBytes": 5000},
+            {"path": "README.md", "sizeBytes": 5000},
+            {"path": "dit/model.safetensors", "sizeBytes": int(5.9 * GB)},
+            {"path": "decoder/model.safetensors", "sizeBytes": int(0.7 * GB)},
+            {"path": "lm/model.safetensors", "sizeBytes": int(3.9 * GB)},
+            {"path": "lm-int8/model.safetensors", "sizeBytes": int(2.6 * GB)},
+            {"path": "lm-int4/model.safetensors", "sizeBytes": 2 * GB},
+            {"path": "drafter/model.safetensors", "sizeBytes": int(3.1 * GB)},
+        ]
+        top = [f for f in all_files if "/" not in f["path"]]
+
+        class NoThread:
+            def __init__(self, *, target=None, daemon=None):
+                pass
+
+            def start(self):
+                pass
+
+        patterns = ["dit/*", "decoder/*", "lm-int8/*", "LICENSE", "README.md"]
+        with mock.patch("backend_service.helpers.huggingface._hf_repo_downloaded_bytes", return_value=0), \
+             mock.patch("backend_service.helpers.huggingface._hf_repo_preflight_size_gb", return_value=22.0), \
+             mock.patch("backend_service.helpers.huggingface._hub_repo_files", return_value={"files": top, "allFiles": all_files}), \
+             mock.patch("backend_service.helpers.music.music_repo_allow_patterns", return_value=patterns), \
+             mock.patch("backend_service.state.downloads.music_repo_allow_patterns", return_value=patterns, create=True), \
+             mock.patch("backend_service.state.downloads.threading.Thread", side_effect=NoThread):
+            row = dict(self.state.start_download(repo))
+        self.assertAlmostEqual(row["totalGb"], 9.2, delta=0.1)
+
     def test_a_row_without_companions_sizes_as_before(self) -> None:
         row = self._start(TURBO, {}, lambda repo, patterns=None: 0)
         self.assertEqual(row["totalGb"], 6.0)

@@ -62,9 +62,14 @@ export function liveShotStates(batch: StoryboardBatchRecord | null): Map<string,
   return live;
 }
 
-/** What the card shows: the batch's live state wins over the stored status. */
+/**
+ * What the card shows: the batch's live state wins over the stored status. A shot with no prompt and no clip
+ * (a picture imported into an empty shot) is not done: its clip cannot be made until the prompt is written.
+ */
 export function effectiveShotStatus(shot: StoryboardShot, live: ShotLiveState | undefined): StoryboardShotStatus {
-  return live ?? shot.status;
+  if (live) return live;
+  if (shot.status === "done" && !activeTakeOf(shot)?.clip && hasNoPrompt(shot)) return "idle";
+  return shot.status;
 }
 
 /** `shot-card shot-card--<status>` plus `shot-card--locked` for a locked shot. */
@@ -233,18 +238,35 @@ export function shotNeedsWork(shot: StoryboardShot): boolean {
 }
 
 /**
- * "Make missing": unlocked shots a batch can make that have no take, or a still with no clip (the batch then
- * makes only the clip, from that still).
+ * The shot has nothing to make what it still needs from: no words at all, or a new still to make and no still
+ * prompt or title. Mirrors the "has no still prompt" / "has no motion prompt" checks in generators.py.
  */
-export function missingShotIds(shots: StoryboardShot[]): string[] {
-  return shots
-    .filter((s) => !s.locked && s.startFrom !== "upload" && s.status !== "missing" && (activeTakeOf(s) === null || isStillOnly(s)))
-    .map((s) => s.id);
+export function hasNoPrompt(shot: StoryboardShot): boolean {
+  const still = Boolean(shot.stillPrompt.trim() || shot.title.trim());
+  if (!still && !shot.motionPrompt.trim()) return true;
+  return shot.startFrom === "generate" && !activeTakeOf(shot)?.still && !still;
 }
 
-/** "Make all unlocked": every unlocked shot a batch can work on. */
+function needsTake(s: StoryboardShot): boolean {
+  return !s.locked && s.startFrom !== "upload" && s.status !== "missing" && (activeTakeOf(s) === null || isStillOnly(s));
+}
+
+/**
+ * "Make missing": unlocked shots a batch can make that have no take, or a still with no clip (the batch then
+ * makes only the clip, from that still). A shot with no prompt is left out: its batch could only fail.
+ */
+export function missingShotIds(shots: StoryboardShot[]): string[] {
+  return shots.filter((s) => needsTake(s) && !hasNoPrompt(s)).map((s) => s.id);
+}
+
+/** Shots Make missing leaves out because they have no prompt yet: the run bar names them. */
+export function unwrittenShotIds(shots: StoryboardShot[]): string[] {
+  return shots.filter((s) => needsTake(s) && hasNoPrompt(s)).map((s) => s.id);
+}
+
+/** "Make all unlocked": every unlocked shot a batch can work on (one with no prompt could only fail). */
 export function unlockedShotIds(shots: StoryboardShot[]): string[] {
-  return shots.filter((s) => !s.locked && s.startFrom !== "upload" && s.status !== "missing").map((s) => s.id);
+  return shots.filter((s) => !s.locked && s.startFrom !== "upload" && s.status !== "missing" && !hasNoPrompt(s)).map((s) => s.id);
 }
 
 // ---- draft and final passes (S6) ----

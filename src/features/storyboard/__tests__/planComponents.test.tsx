@@ -23,7 +23,7 @@ vi.mock("../variations", async () => {
   };
 });
 
-import { BrandKitPanel } from "../BrandKitPanel";
+import { StyleUseField } from "../StyleUseField";
 import { LeadHoldProvider } from "../lead/LeadHold";
 import { PlanModelBar } from "../PlanModelBar";
 import { PlanProposal } from "../PlanProposal";
@@ -123,6 +123,22 @@ describe("Plan tab parts (S8)", () => {
     expect(html).toMatch(/disabled=""[^>]*>Replace the shots/);
     expect(html).toContain("1 shot is locked, so Replace is off.");
     expect(html).toContain("Shorter than the 60 s asked");
+  });
+
+  it("offers Fill to the asked length when the shots are short, and says the memory cap", () => {
+    const short = { ...proposal, shotCap: 4, capReason: "memory" as const };
+    const html = renderToStaticMarkup(
+      <PlanProposal proposal={short} project={project()} target={60} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} onFill={noop} />,
+    );
+    expect(html).toContain("Fill to 60 s");
+    expect(html).toContain("Shots are up to 4 s: a longer clip does not fit this computer&#x27;s memory at the film&#x27;s size.");
+    // Within 10 % of the length, or no Fill handler (the lead's card): no button.
+    expect(renderToStaticMarkup(
+      <PlanProposal proposal={proposal} project={project()} target={15} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} onFill={noop} />,
+    )).not.toContain("Fill to");
+    expect(renderToStaticMarkup(
+      <PlanProposal proposal={short} project={project()} target={60} busy={false} onUse={noop} onAgain={noop} onDiscard={noop} />,
+    )).not.toContain("Fill to");
   });
 
   it("edits a shot in place and says how the style went in", () => {
@@ -234,20 +250,15 @@ describe("style and brand kit (S15)", () => {
     expect(html).not.toContain("Not used by a shot yet");
   });
 
-  it("renders the brand kit with the style use, logo, caption look and preview", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
+  it("renders how shots use the style, and no logo or caption look", () => {
     const p = project({
       references: { characters: [], places: [], styles: [{ id: "r1", name: "Look", description: "", images: [], palette: ["#0a3d1a"] }] },
       brand: { logo: null, logoCorner: "bottom-right", captions: { font: "Avenir", colour: "#0a3d1a", position: "top" }, styleUse: "words" },
     });
-    const html = renderToStaticMarkup(<BrandKitPanel story={story(p)} project={p} imageGallery={[]} />);
+    const html = renderToStaticMarkup(<StyleUseField story={story(p)} project={p} />);
     expect(html).toContain("How shots use the style");
     expect(html).toMatch(/checked=""[^>]*value="words"|value="words"[^>]*checked=""/);
-    expect(html).toContain("Add logo");
-    expect(html).toContain('<option value="Avenir" selected="">Avenir</option>');
-    expect(html).toMatch(/aria-pressed="true"[^>]*>Top</);
-    expect(html).toContain("brand-kit__frame-caption--top");
-    expect(html).toContain("Fresh leaves, poured slowly.");
-    expect(html).toContain("Add a style picture to see the caption on it.");
+    expect(html).not.toContain("logo");
+    expect(html).not.toContain("Avenir");
   });
 });

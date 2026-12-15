@@ -80,6 +80,25 @@
   gap: 8px;
   padding-top: 8px;
 }
+.run-bar__more-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+}
+.run-bar__more-what {
+  font-size: 0.8rem;
+}
+.run-bar__too-long {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.run-bar__too-long p {
+  margin: 0;
+}
 .run-bar__primary {
   display: flex;
   justify-content: flex-end;

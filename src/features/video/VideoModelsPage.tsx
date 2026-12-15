@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHubStatsItems } from "../../hooks/useHubStatsItems";
 import type { TFunction } from "i18next";
 import type { DownloadStatus, InstallResult, LongLiveJobState } from "../../api";
 import type { VideoModelFamily, VideoModelVariant, VideoRuntimeStatus } from "../../types";
@@ -256,6 +257,7 @@ export function VideoModelsPage({
   onTerritoryGateChanged,
 }: VideoModelsPageProps) {
   const { t } = useTranslation("library");
+  const hubStatsItems = useHubStatsItems();
   const [sortDir, setSortDir] = useState<SortDir>(() => defaultDirFor(sort));
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const longLiveReady = longLiveStatus?.realGenerationAvailable ?? false;
@@ -524,6 +526,7 @@ export function VideoModelsPage({
         <ModelDetailList
           items={[
             { label: t("models.detail.repo", { defaultValue: "Repository" }), value: <code>{entry.repo}</code> },
+            ...hubStatsItems(entry.repo),
             variant.ggufRepo && variant.ggufFile
               ? {
                   label: t("models.detail.ggufFile", { defaultValue: "GGUF file" }),

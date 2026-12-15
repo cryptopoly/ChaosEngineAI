@@ -10,13 +10,14 @@ import type {
 } from "../../../../types";
 import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS } from "../../projectRoute";
 import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../../projectTemplates";
+import { scoreLine } from "../ScoreAction";
 import { batchArgs, currentStage, destinationOf, focusSongSection, opensSongSection, railStages, shownStage, visibleStages } from "../stageLogic";
 
 /** Every action code the backend sends (`StoryboardGuideAction`). */
 const ACTIONS: StoryboardGuideAction[] = [
   "attach-song", "open-cast", "cut-plan", "plan-shots", "open-storyboard", "watch-batch", "resume-batch", "retry-failed",
   "make-drafts", "make-missing", "make-final", "choose-final", "make-clips", "remake-stale", "assign-vocals",
-  "make-lipsync", "open-coverage", "open-mixer", "open-check", "export", "real-speed", "unlock", "lengthen", "shorten",
+  "make-lipsync", "open-coverage", "open-mixer", "make-score", "open-check", "export", "real-speed", "unlock", "lengthen", "shorten",
 ];
 
 function stage(id: StoryboardStageId, status: StoryboardStageStatus, extra: Partial<StoryboardStage> = {}): StoryboardStage {
@@ -247,5 +248,23 @@ describe("the Song section (audit item: Add the song lands at the top of Plan)",
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("the film's score on the Sound stage (review 2026-12-15, item 4)", () => {
+  const t = (_key: string, options: Record<string, unknown>) =>
+    String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name: string) => String(options[name]));
+  const base = { wanted: true, made: false, seconds: 64, caption: "", reason: null };
+
+  it("says what it makes, or which music model is needed", () => {
+    expect(scoreLine(t, { ...base, model: { id: "ace", name: "ACE-Step 1.5" }, needed: null }))
+      .toBe("Makes 64 s of music from the brief with ACE-Step 1.5, on the music lane.");
+    expect(scoreLine(t, { ...base, model: null, needed: { id: "ace", name: "ACE-Step 1.5", installed: false } }))
+      .toBe("No music model can run here. The score needs ACE-Step 1.5: get it under Music > Models.");
+    expect(scoreLine(t, { ...base, model: null, needed: null })).toContain("install one under Music > Models");
+  });
+
+  it("opens Sound when the button is not drawn in place", () => {
+    expect(destinationOf("make-score")).toEqual({ kind: "tab", tab: "mixer" });
   });
 });

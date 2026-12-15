@@ -9,6 +9,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHubStatsItems } from "../../hooks/useHubStatsItems";
 import type { TFunction } from "i18next";
 import type { DownloadStatus } from "../../api";
 import type { ImageModelFamily, ImageModelVariant } from "../../types";
@@ -215,6 +216,7 @@ export function ImageModelsPage({
   onTerritoryGateChanged,
 }: ImageModelsPageProps) {
   const { t } = useTranslation("library");
+  const hubStatsItems = useHubStatsItems();
   const [sortDir, setSortDir] = useState<SortDir>(() => defaultDirFor(sort));
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
@@ -409,6 +411,7 @@ export function ImageModelsPage({
         <ModelDetailList
           items={[
             { label: t("models.detail.repo", { defaultValue: "Repository" }), value: <code>{entry.repo}</code> },
+            ...hubStatsItems(entry.repo),
             variant.runtime ? { label: t("models.detail.engine", { defaultValue: "Engine" }), value: variant.runtimeLabel || variant.runtime } : null,
             variant.recommendedResolution
               ? { label: t("models.detail.resolution", { defaultValue: "Recommended size" }), value: variant.recommendedResolution }

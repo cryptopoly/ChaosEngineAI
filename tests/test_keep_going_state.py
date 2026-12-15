@@ -173,6 +173,29 @@ class FilmStateTests(unittest.TestCase):
         self.assertEqual(f.lacks("a film"), ["music", "the final render"])
         self.assertEqual(f.lacks("a silent film without music"), ["the final render"])
 
+    # The owner's brief of 2026-12-15 (project 332682d924c9683c): a full-minute score, and only effects in the clips.
+    OWNER_BRIEF = (
+        "I'd like to make a 1 minute movie trailer. It's for a movie that never existed - title is \"The Greatest Movie "
+        "Never Made\". It's in the style of an 80's historic fantasy movie with puppets only like those in Labrynth, The "
+        "Dark Crystal etc. One initial main/lead character that's consistent throughout the trailer, a young mystical "
+        "female elf. Accompanying fantasy style music score that lasts the full minute with a tense buildup and climax "
+        "at the end with title “The Greatest Movie Never Made\". 1080p please. Only sound effects in the clips, so no "
+        "background music please.")
+
+    def test_no_music_in_the_clips_still_gets_a_score(self):
+        from backend_service.keep_going.project_state import says_no_music
+
+        f = FilmState(project_id="p", name="n", revision=1, shots=1)
+        self.assertIn("music", f.lacks(self.OWNER_BRIEF))
+        for brief in (self.OWNER_BRIEF, "A trailer. No background music in the clips.", "Sound effects only in clips.",
+                      "No music in the shots, just their own sound.", "A score that builds. No background music please.",
+                      "Keep the footage free of music: no music in the scenes.", "A cat advert", ""):
+            self.assertFalse(says_no_music(brief), brief)
+        for brief in ("No music.", "A silent film without music.", "The film has no score.", "no music, only sound effects",
+                      "Narration only, no background music.", "A music-free advert.", "Without any soundtrack, please."):
+            self.assertTrue(says_no_music(brief), brief)
+            self.assertNotIn("music", f.lacks(brief))
+
     def test_the_step_that_makes_shots_names_their_ids(self):
         # "shots 1-2" alone made the model send "shot-1", "shot-2" as ids, which cost a step on every turn.
         for kind in ("still", "clip"):

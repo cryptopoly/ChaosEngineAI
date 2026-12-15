@@ -264,6 +264,19 @@ export function useMusicRuntime(backendOnline: boolean, setErrorProp: (message: 
     [setError, refreshRuntime],
   );
 
+  /** The folder finished tracks are also copied into ("" = the Library only); the backend checks it. */
+  const setOutputDirectory = useCallback(
+    async (path: string) => {
+      try {
+        await saveMusicSettings({ outputDirectory: path });
+        await refreshRuntime();
+      } catch (err) {
+        setError(message(err));
+      }
+    },
+    [setError, refreshRuntime],
+  );
+
   const setIdleMinutes = useCallback(
     async (minutes: number) => {
       try {
@@ -347,6 +360,7 @@ export function useMusicRuntime(backendOnline: boolean, setErrorProp: (message: 
     cancelInstall,
     setEmbedTag,
     setIdleMinutes,
+    setOutputDirectory,
     startDownload,
     pauseDownload,
     deleteDownload,

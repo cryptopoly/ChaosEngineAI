@@ -30,6 +30,8 @@ class LibraryDeleteRequest(BaseModel):
 
 class MusicSettingsRequest(BaseModel):
     idleUnloadMinutes: int | None = Field(default=None, ge=0, le=240)
+    # Where finished tracks are also saved by title; "" = nowhere but the library.
+    outputDirectory: str | None = Field(default=None, max_length=4096)
 
 
 class MusicDownloadRequest(BaseModel):
@@ -213,7 +215,15 @@ def get_settings(request: Request) -> dict[str, Any]:
 def put_settings(request: Request, body: MusicSettingsRequest) -> dict[str, Any]:
     from backend_service.music_runtime import save_settings
 
-    return save_settings(body.model_dump())
+    patch = body.model_dump()
+    if patch.get("outputDirectory"):
+        from backend_service import music_library
+
+        try:
+            patch["outputDirectory"] = str(music_library.validate_output_dir(patch["outputDirectory"]))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return save_settings(patch)
 
 
 # ---------------------------------------------------------------------------

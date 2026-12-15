@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DownloadStatus } from "../../api";
-import { downloadProgressPercent } from "../downloads";
+import { downloadProgressLabel, downloadProgressPercent, downloadSizeTooltip, knownDownloadTotalGb } from "../downloads";
 
 function row(partial: Partial<DownloadStatus>): DownloadStatus {
   return { repo: "a/b", state: "downloading", progress: 0, downloadedGb: 0, totalGb: 10, error: null, ...partial };
@@ -24,5 +24,21 @@ describe("downloadProgressPercent()", () => {
   it("is indeterminate without a known total or a record", () => {
     expect(downloadProgressPercent(row({ totalGb: null, downloadedGb: 2 }))).toBeNull();
     expect(downloadProgressPercent(null)).toBeNull();
+  });
+});
+
+describe("a total that is not real", () => {
+  const bad = row({ totalGb: 0.004, downloadedGb: 1.1, progress: 0.99 });
+  it("is treated as unknown", () => {
+    expect(knownDownloadTotalGb(bad)).toBeNull();
+    expect(knownDownloadTotalGb(row({ totalGb: 0 }))).toBeNull();
+    expect(knownDownloadTotalGb(row({ totalGb: 5, downloadedGb: 9 }))).toBeNull();
+    expect(knownDownloadTotalGb(row({ totalGb: 10.6, downloadedGb: 1 }))).toBe(10.6);
+  });
+  it("shows no x / 0.0 GB and no percent, only the bytes so far", () => {
+    expect(downloadSizeTooltip(bad)).not.toContain("/");
+    expect(downloadSizeTooltip(bad)).toContain("1.1");
+    expect(downloadProgressLabel(bad)).not.toContain("%");
+    expect(downloadProgressPercent(bad)).toBeNull();
   });
 });

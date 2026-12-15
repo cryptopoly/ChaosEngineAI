@@ -373,6 +373,11 @@ export interface StoryboardPassEstimate {
   height: number;
   /** Final only: no shot is kept yet, so every shot is priced. */
   assumedAllKept?: boolean;
+  /** Draft only: draft clips have their own size (the clip model's shape). */
+  clipWidth?: number;
+  clipHeight?: number;
+  fromTakes?: boolean;
+  tooLong?: StoryboardTooLong | null;
 }
 
 export interface StoryboardEstimate {
@@ -393,7 +398,7 @@ export interface StoryboardEstimate {
   /** Whether the batch fits in free memory now; "chat-unloads": only without the chat model, which steps aside for it. */
   room?: "fits" | "chat-unloads" | "short" | "unknown";
   /** Both passes for the same shots: drafts and the final pass on the kept shots. */
-  passes?: { draft: StoryboardPassEstimate; final: StoryboardPassEstimate };
+  passes?: { draft: StoryboardPassEstimate; final: StoryboardPassEstimate; all?: StoryboardPassEstimate };
   /** Variations (`more-stills` / `more-clips`) only: how many a shot. */
   count?: number;
   /** Variations only: every shot priced at the draft size (true) or the full size (false); null when they differ. */
@@ -403,6 +408,18 @@ export interface StoryboardEstimate {
   height?: number | null;
   /** Variations only: the sentence a batch with this request would be refused with before it starts; null when it would start. */
   refusal?: string | null;
+  /** Priced from this project's takes at another size (drafts), scaled by the model's curve. */
+  fromTakes?: boolean;
+  /** Clips too long to fit this computer's memory at this size (shot numbers and ids) and the longest length that fits. */
+  tooLong?: StoryboardTooLong | null;
+}
+
+export interface StoryboardTooLong {
+  shots: number[];
+  shotIds: string[];
+  longest: number | null;
+  width: number;
+  height: number;
 }
 
 export async function estimateStoryboardBatch(

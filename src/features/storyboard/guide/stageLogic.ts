@@ -63,6 +63,7 @@ export function destinationOf(action: StoryboardGuideAction): StageDestination {
     case "remake-stale":
       return { kind: "batch", batch: "stale", tab: "storyboard" };
     case "open-mixer":
+    case "make-score": // the button makes it in place (ScoreAction); the music lane is in Sound
       return { kind: "tab", tab: "mixer" };
     case "open-check":
     case "export":

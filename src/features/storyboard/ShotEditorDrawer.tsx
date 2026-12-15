@@ -1,25 +1,26 @@
 /**
  * The side drawer for one shot: prompts, where it starts and its length on top; seed, sound level, trims and speed
- * under "More" (`ShotMoreFields`, D0178); references, the end frame, the vocal, and importing footage.
+ * under "More" (`ShotMoreFields`, D0178); references, the end frame, the vocal, and importing footage
+ * (`ShotImportFootage`). A character or place with no name says so and offers to name it, or to remove it when it
+ * is empty.
  */
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CloseIcon } from "../../components/icons/ActionIcons";
 import { RunEstimateStrip, formatDuration, memoryRisk } from "../../components/RunEstimateStrip";
 import { ConfirmDialog } from "./ConfirmDialog";
-import type { ImageOutputArtifact, StoryboardBatchWhat, StoryboardProject, StoryboardShot, VideoOutputArtifact } from "../../types";
-import { PathField } from "./PathField";
+import type { ImageOutputArtifact, StoryboardBatchWhat, StoryboardProject, StoryboardReference, StoryboardShot, VideoOutputArtifact } from "../../types";
 import { ShotEndFrame } from "./ShotEndFrame";
+import { ShotImportFootage } from "./ShotImportFootage";
 import { ShotMoreFields } from "./ShotMoreFields";
 import { ShotVocalFields } from "./ShotVocalFields";
 import type { RunOp } from "./useStoryboard";
 import { canRedoClip, canRedoStill } from "./remakeLogic";
-import { castInShot, isInEveryShot, toggleCastOut } from "./castLock";
+import { castInShot, isEmptyReference, isInEveryShot, toggleCastOut } from "./castLock";
 import { useShotEstimates } from "./useShotEstimates";
 import {
   draftFromShot,
   drawerEscapeAction,
-  importKindOf,
   modelsMissingReason,
   shotPatchFromDraft,
   toggleReference,
@@ -28,7 +29,6 @@ import {
 } from "./storyboardLogic";
 import { useLeadHold } from "./lead/LeadHold";
 
-const GALLERY_LIMIT = 8;
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -47,20 +47,93 @@ export interface ShotEditorDrawerProps {
   onClose: () => void;
   /** A field to put the cursor in when the drawer opens (a Lengthen or Shorten fix); otherwise the drawer itself. */
   focusField?: "length";
+  /** Reads the Image and Video galleries again, so Import footage lists what was made since they were read. */
+  onRefreshGalleries?: () => void;
+}
+
+/** "Name it" for a character or place with no name, and "Remove" when it is empty too. */
+function UnnamedActions({ reference, empty, busy, op, onRemoved }: {
+  reference: StoryboardReference;
+  empty: boolean;
+  busy: boolean;
+  op: RunOp;
+  onRemoved: (refId: string) => void;
+}) {
+  const { t } = useTranslation("studio");
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState("");
+  async function save() {
+    if (!name.trim()) return;
+    if (await op("edit_reference", { refId: reference.id, name: name.trim() })) setNaming(false);
+  }
+  if (naming) {
+    return (
+      <span className="shot-editor__name-row">
+        <input
+          className="text-input"
+          value={name}
+          maxLength={200}
+          autoFocus
+          aria-label={t("board.references.name", { defaultValue: "Name" })}
+          placeholder={t("board.references.name", { defaultValue: "Name" })}
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") void save();
+          }}
+        />
+        <button type="button" className="primary-button" disabled={busy || !name.trim()} onClick={() => void save()}>
+          {t("board.editor.saveName", { defaultValue: "Save name" })}
+        </button>
+        <button type="button" className="secondary-button" onClick={() => setNaming(false)}>
+          {t("storyboard.cancel", { defaultValue: "Cancel" })}
+        </button>
+      </span>
+    );
+  }
+  return (
+    <span className="shot-editor__name-row">
+      <button type="button" className="secondary-button" disabled={busy} onClick={() => setNaming(true)}>
+        {t("board.editor.nameIt", { defaultValue: "Name it" })}
+      </button>
+      {empty ? (
+        <button
+          type="button"
+          className="secondary-button"
+          disabled={busy}
+          onClick={() => void op("remove_reference", { refId: reference.id }).then((ok) => ok && onRemoved(reference.id))}
+        >
+          {t("board.editor.removeEmpty", { defaultValue: "Remove" })}
+        </button>
+      ) : null}
+    </span>
+  );
 }
 
 export function ShotEditorDrawer({
-  project, shot, index, imageGallery, videoGallery, busy, batchRunning, op, onMake, onRedo, onClose, focusField,
+  project, shot, index, imageGallery, videoGallery, busy, batchRunning, op, onMake, onRedo, onClose, focusField, onRefreshGalleries,
 }: ShotEditorDrawerProps) {
   const { t } = useTranslation("studio");
   const [draft, setDraft] = useState<ShotDraft>(() => draftFromShot(shot));
-  const [importError, setImportError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const root = useRef<HTMLElement>(null);
   const lengthInput = useRef<HTMLInputElement>(null);
   const characters = project.references.characters;
   const references = [...characters, ...project.references.places];
+  const isCharacter = (reference: StoryboardReference) => characters.some((c) => c.id === reference.id);
+  /** The name, or "Unnamed character" / "Unnamed place": never the id. */
+  const labelOf = (reference: StoryboardReference) =>
+    reference.name.trim() ||
+    (isCharacter(reference)
+      ? t("board.editor.unnamedCharacter", { defaultValue: "Unnamed character" })
+      : t("board.editor.unnamedPlace", { defaultValue: "Unnamed place" }));
+  /** A removed reference leaves the draft too, so Save does not send an id that is gone. */
+  const forget = (refId: string) =>
+    setDraft((current) => ({
+      ...current,
+      referenceImages: current.referenceImages.filter((id) => id !== refId),
+      leftOut: current.leftOut.filter((id) => id !== refId),
+    }));
   const inShot = castInShot(characters, draft);
   const patch = shotPatchFromDraft(shot, draft);
   const dirty = Object.keys(patch).length > 0;
@@ -92,8 +165,10 @@ export function ShotEditorDrawer({
       : t("board.remake.untimed", { defaultValue: "{action} · time unknown", action: name });
   }
 
-  // Focus goes into the drawer, and back to the card that opened it when it closes.
+  // Focus goes into the drawer, and back to the card that opened it when it closes. The galleries are read again
+  // so Import footage is not a list from when a studio tab was last open.
   useEffect(() => {
+    onRefreshGalleries?.();
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (focusField === "length" && lengthInput.current) {
       lengthInput.current.focus();
@@ -142,31 +217,6 @@ export function ShotEditorDrawer({
     if (!dirty) return;
     await op("edit_shot", { shotId: shot.id, ...patch });
   }
-
-  async function importFootage(args: { still?: string; clip?: string }) {
-    setImportError(null);
-    const ok = await op("import_take", { shotId: shot.id, ...args });
-    if (!ok) setImportError(t("board.editor.importFailed", { defaultValue: "That file could not be imported." }));
-    // The button that ran the import may be gone now: keep the focus (and Escape) in the drawer.
-    if (!root.current?.contains(document.activeElement)) root.current?.focus();
-  }
-
-  async function importPath(path: string) {
-    const kind = importKindOf(path);
-    if (!kind) {
-      setImportError(t("board.editor.importKind", { defaultValue: "Pick an image (png, jpg, webp) or a video (mp4, mov, webm)." }));
-      return;
-    }
-    if (shot.status === "missing") {
-      setImportError(null);
-      await op("relink", { id: shot.id, path });
-      return;
-    }
-    await importFootage(kind === "still" ? { still: path } : { clip: path });
-  }
-
-  const stillGallery = imageGallery.filter((item) => item.imagePath).slice(0, GALLERY_LIMIT);
-  const clipGallery = videoGallery.filter((item) => item.videoPath).slice(0, GALLERY_LIMIT);
 
   return (
     <>
@@ -230,17 +280,28 @@ export function ShotEditorDrawer({
               {characters.length > 0 ? (
                 <p className="muted-text">
                   {inShot.length > 0
-                    ? t("board.editor.castInShot", { defaultValue: "In this shot: {names}", names: inShot.map((c) => c.name || c.id).join(", ") })
+                    ? t("board.editor.castInShot", { defaultValue: "In this shot: {names}", names: inShot.map(labelOf).join(", ") })
                     : t("board.editor.castNone", { defaultValue: "No character in this shot." })}
                 </p>
               ) : null}
               {references.map((reference) =>
-                isInEveryShot(reference) ? (
+                isEmptyReference(reference) ? (
+                  <div key={reference.id} className="shot-editor__every shot-editor__empty-ref" data-ref-id={reference.id}>
+                    <span>
+                      {labelOf(reference)}{" "}
+                      <span className="muted-text">
+                        {t("board.editor.emptyRef", { defaultValue: "No name, words or picture yet, so no shot uses it." })}
+                      </span>
+                    </span>
+                    <UnnamedActions reference={reference} empty busy={busy} op={op} onRemoved={forget} />
+                  </div>
+                ) : isInEveryShot(reference) ? (
                   <div key={reference.id} className="shot-editor__every">
                     <span>
-                      {reference.name || reference.id}{" "}
+                      {labelOf(reference)}{" "}
                       <span className="badge subtle">{t("board.editor.castEveryShot", { defaultValue: "In every shot" })}</span>
                     </span>
+                    {reference.name.trim() ? null : <UnnamedActions reference={reference} empty={false} busy={busy} op={op} onRemoved={forget} />}
                     <label className="check-row">
                       <input
                         type="checkbox"
@@ -251,14 +312,17 @@ export function ShotEditorDrawer({
                     </label>
                   </div>
                 ) : (
-                  <label key={reference.id} className="check-row">
-                    <input
-                      type="checkbox"
-                      checked={draft.referenceImages.includes(reference.id)}
-                      onChange={() => set("referenceImages", toggleReference(draft.referenceImages, reference.id))}
-                    />
-                    {reference.name || reference.id}
-                  </label>
+                  <div key={reference.id} className="shot-editor__every">
+                    <label className="check-row">
+                      <input
+                        type="checkbox"
+                        checked={draft.referenceImages.includes(reference.id)}
+                        onChange={() => set("referenceImages", toggleReference(draft.referenceImages, reference.id))}
+                      />
+                      {labelOf(reference)}
+                    </label>
+                    {reference.name.trim() ? null : <UnnamedActions reference={reference} empty={false} busy={busy} op={op} onRemoved={forget} />}
+                  </div>
                 ),
               )}
               {characters.length > 0 ? (
@@ -283,65 +347,17 @@ export function ShotEditorDrawer({
           </button>
         </div>
 
-        <section className="shot-editor__import">
-          <h4>{t("board.shot.menu.import", { defaultValue: "Import footage" })}</h4>
-          <p className="muted-text">
-            {shot.status === "missing"
-              ? t("board.editor.relinkHint", { defaultValue: "Point the missing take at a new file." })
-              : t("board.editor.importHint", { defaultValue: "Adds a new take from a file or from your galleries. Nothing is overwritten." })}
-          </p>
-          <PathField
-            label={t("board.editor.importFile", { defaultValue: "Image or video file" })}
-            buttonLabel={
-              shot.status === "missing"
-                ? t("board.shot.relink", { defaultValue: "Relink" })
-                : t("board.editor.import", { defaultValue: "Import" })
-            }
-            extensions={["png", "jpg", "jpeg", "webp", "mp4", "mov", "m4v", "webm"]}
-            disabled={busy}
-            onSubmit={(path) => void importPath(path)}
-          />
-          {stillGallery.length > 0 ? (
-            <div className="shot-editor__gallery">
-              <span className="eyebrow">{t("board.editor.fromImageGallery", { defaultValue: "From the Image Gallery" })}</span>
-              <div className="input-image-gallery">
-                {stillGallery.map((item) => (
-                  <button
-                    key={item.artifactId}
-                    type="button"
-                    className="input-image-choice"
-                    title={item.prompt}
-                    disabled={busy}
-                    onClick={() => void importFootage({ still: item.imagePath as string })}
-                  >
-                    <img src={item.previewUrl} alt={item.prompt} className="input-image-thumb" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          {clipGallery.length > 0 ? (
-            <div className="shot-editor__gallery">
-              <span className="eyebrow">{t("board.editor.fromVideoGallery", { defaultValue: "From the Video Gallery" })}</span>
-              <ul className="shot-editor__clips">
-                {clipGallery.map((item) => (
-                  <li key={item.artifactId}>
-                    <span className="shot-editor__clip-name" title={item.prompt}>{item.prompt || item.modelName}</span>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      disabled={busy}
-                      onClick={() => void importFootage({ clip: item.videoPath as string })}
-                    >
-                      {t("board.editor.useClip", { defaultValue: "Use as clip" })}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {importError ? <p className="error-text">{importError}</p> : null}
-        </section>
+        <ShotImportFootage
+          project={project}
+          shot={shot}
+          imageGallery={imageGallery}
+          videoGallery={videoGallery}
+          busy={busy}
+          op={op}
+          onImported={() => {
+            if (!root.current?.contains(document.activeElement)) root.current?.focus();
+          }}
+        />
       </div>
 
       <div className="drawer__foot">

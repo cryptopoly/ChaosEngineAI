@@ -2,7 +2,7 @@
  * The Cast tab of a project (D-65): characters and places, each a name, a few words and up to four pictures.
  * Set once, used by shots to keep a look. Optional: a project with no cast works (a street, a crowd), and
  * nothing elsewhere waits for one. Dropping pictures on empty space adds a character named after the file.
- * Below them, the film's style (S15): pictures whose look and colours every shot follows, and the brand kit.
+ * Below them, the film's style (S15): pictures whose look and colours every shot follows, and how shots use them.
  */
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,11 +11,11 @@ import { PlusIcon } from "../../components/icons/ActionIcons";
 import type { ImageOutputArtifact, StoryboardProject, StoryboardReference } from "../../types";
 import { MAX_PICTURES, nameFromFile, picturesFrom, usedByCount } from "./pickerLogic";
 import { IN_EVERY_SHOT } from "../../types/storyboard";
-import { BrandKitPanel } from "./BrandKitPanel";
 import { isInEveryShot, startsInEveryShot } from "./castLock";
 import { stylesOf } from "./planLogic";
 import { ReferenceCard } from "./ReferenceCard";
 import { ReferenceImagePicker } from "./ReferenceImagePicker";
+import { StyleUseField } from "./StyleUseField";
 import type { UseStoryboardResult } from "./useStoryboard";
 
 export interface CastTabProps {
@@ -182,9 +182,9 @@ export function CastTab({ story, project, imageGallery }: CastTabProps) {
               ))}
             </div>
           )}
+          {group.kind === "style" && group.items.length > 0 ? <StyleUseField story={story} project={project} /> : null}
         </section>
       ))}
-      <BrandKitPanel story={story} project={project} imageGallery={imageGallery} />
       <p className="cast-tab__drop muted-text">
         {t("cast.dropHint", { defaultValue: "Drop pictures anywhere on this tab to add a character named after each file." })}
       </p>

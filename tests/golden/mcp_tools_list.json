@@ -548,10 +548,6 @@
           "maxLength": 4000,
           "type": "string"
         },
-        "caption": {
-          "description": "brand: caption look {font (installed family, \"\" for default), colour #RRGGBB, position bottom|middle|top}; also the card typeface and colour.",
-          "type": "object"
-        },
         "description": {
           "description": "add_ref, edit_ref: what it looks like.",
           "maxLength": 4000,
@@ -601,20 +597,6 @@
             "character",
             "place",
             "style"
-          ],
-          "type": "string"
-        },
-        "logo": {
-          "description": "brand: logo picture (upload: handle or output file); \"\" removes.",
-          "maxLength": 4096,
-          "type": "string"
-        },
-        "logo_corner": {
-          "enum": [
-            "top-left",
-            "top-right",
-            "bottom-left",
-            "bottom-right"
           ],
           "type": "string"
         },

@@ -1,0 +1,341 @@
+"""Do the rest for me (WP9): the lead's Keep going run with the rest's job (``keep_going/rest.py``).
+
+The steps not done, in order, the first candidate picked and marked "Writer's pick", the takes and music the run made
+marked too, the owner's skips kept, a stop before Export, and the same controller (Stop, Carry on, the nudge cap).
+No model runs: the controller gets fake hooks and the candidate maker is stood in.
+"""
+
+from __future__ import annotations
+
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from backend_service.keep_going.controller import KeepGoing
+from backend_service.keep_going.nudge import TurnOutcome
+from backend_service.keep_going import rest
+from backend_service.keep_going.rest import RestAdapter, plan
+from backend_service.keep_going.project_state import film_state
+from backend_service.lead.guard import LeadGuard
+from backend_service.storyboard.models import Take, new_id
+from backend_service.storyboard.store import to_format_3
+from backend_service.storyboard.models import dump
+from tests.storyboard_fixtures import StoreCase, png
+from tests.test_keep_going_controller import FakeHooks
+
+
+def can_make():
+    return None  # a music model can run here
+
+
+def no_music():
+    return "no music model is installed"
+
+
+class RestCase(StoreCase):
+    def setUp(self):
+        super().setUp()
+        self.jobs: list = []
+        self.started: list[str] = []
+
+    def adapter(self, music=can_make):
+        return RestAdapter(jobs=lambda pid: [j for j in self.jobs if j.projectId == pid],
+                           starter=lambda req, project, ref_id: self.started.append(ref_id), can_make=music,
+                           store=self.store)
+
+    def film(self, project):
+        return film_state(project, self.folder(project))
+
+    def plan(self, project, music=can_make):
+        return plan(project, self.film(project), music)
+
+    def candidate(self, project, ref_id, n=2):
+        for i in range(n):
+            path = png(self.src / f"c-{ref_id}-{i}-{time.time_ns()}.png", (20 * i, 40, 60))
+            project = self.op(project, "add_own_candidate", refId=ref_id, source=str(path))
+        return project
+
+    def ref(self, project, kind, name="", description=""):
+        project = self.op(project, "add_reference", kind=kind, name=name, description=description)
+        group = {"style": "styles", "character": "characters", "place": "places"}[kind]
+        return project, getattr(project.references, group)[-1].id
+
+    def take(self, project, shot_index=0, clip=False, created=None):
+        """A take made by a batch: a still (and a clip), active."""
+        shot = project.shots[shot_index]
+        tid = new_id("t")
+        rel_still = f"media/{shot.id}/{tid}/still.png"
+        png(self.folder(project) / rel_still, (5, 5, 5))
+
+        def change(p, folder):
+            s = p.shot(shot.id) if hasattr(p, "shot") else next(x for x in p.shots if x.id == shot.id)
+            s.takes.append(Take(id=tid, still=rel_still, createdAt=created or time.time(), origin="batch"))
+            s.activeTake = tid
+            s.status = "done"
+
+        return self.store.mutate(project.id, None, change, "test_take", reversible=False), tid
+
+
+class PlanTests(RestCase):
+    def test_order_and_skips(self):
+        project = self.new()
+        steps = self.plan(project)
+        self.assertEqual([s["id"] for s in steps["steps"]], ["style", "cast", "shots", "pictures", "clips", "timeline"])
+        states = {s["id"]: s["state"] for s in steps["steps"]}
+        # No style picked: to do; no characters: the run invents no cast.
+        self.assertEqual((states["style"], states["cast"], steps["current"]), ("todo", "skipped", "style"))
+        project = self.op(project, "set_flow", styleSkipped=True)
+        self.assertEqual(self.plan(project)["current"], "shots")
+
+    def test_cast_skipped_by_the_owner_stays_skipped_and_an_empty_card_is_not_cast(self):
+        project = self.op(self.new(), "set_flow", castSkipped=True, styleSkipped=True)
+        project, _empty = self.ref(project, "character")
+        self.assertEqual({s["id"]: s["state"] for s in self.plan(project)["steps"]}["cast"], "skipped")
+
+    def test_a_character_without_a_picture_is_to_do_and_done_once_picked(self):
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        project, cid = self.ref(project, "character", "Elara", "a lighthouse keeper")
+        self.assertEqual(self.plan(project)["current"], "cast")
+        project = self.candidate(project, cid, 1)
+        project = self.op(project, "pick_candidate", refId=cid, candidateId=project.reference(cid).candidates[0].id)
+        self.assertEqual({s["id"]: s["state"] for s in self.plan(project)["steps"]}["cast"], "done")
+
+    def test_music_skipped_when_the_film_has_none_or_none_can_be_made(self):
+        project = self.new(shots=1)
+        timeline = lambda p, m=can_make: {s["id"]: s["state"] for s in self.plan(p, m)["steps"]}["timeline"]  # noqa: E731
+        self.assertEqual(timeline(project), "todo")
+        self.assertEqual(timeline(project, no_music), "skipped")
+        project = self.op(project, "edit_project", defaults={"musicModel": "none"})
+        self.assertEqual(timeline(project), "skipped")
+
+    def test_shots_must_match_the_film_length(self):
+        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True)
+        project = self.op(project, "set_plan", filmSeconds=30)
+        self.assertEqual(self.plan(project)["current"], "shots")
+        ids = [s.id for s in project.shots]
+        project = self.op(project, "set_lengths", seconds={ids[0]: 15, ids[1]: 15})
+        self.assertEqual(self.plan(project)["current"], "pictures")
+
+
+class AdapterTests(RestCase):
+    def test_first_candidate_is_picked_and_marked_then_the_owner_pick_clears_the_mark(self):
+        project, sid = self.ref(self.new(), "style", "Look", "foggy blue dawn")
+        project = self.candidate(project, sid, 3)
+        first, second = [c.id for c in project.reference(sid).candidates[:2]]
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertIsNotNone(view.act)
+        view.act(None)
+        project = self.store.load(project.id)
+        ref = project.reference(sid)
+        self.assertEqual((ref.picked, ref.images[0].path), (first, ref.candidates[0].path))
+        self.assertIn(first, project.flow.writerPicks)
+        self.assertEqual(self.plan(project)["current"], "shots")
+        # The owner picks another: the writer's mark goes.
+        project = self.op(project, "pick_candidate", refId=sid, candidateId=second)
+        self.assertNotIn(first, project.flow.writerPicks)
+        # Undo of the writer's pick is the owner's: it is one undo entry like their own.
+        self.assertTrue(project.undoStack)
+
+    def test_words_and_no_candidates_start_pictures_and_wait_while_they_are_made(self):
+        project, sid = self.ref(self.new(), "style", "Look", "foggy blue dawn")
+        adapter = self.adapter()
+        view = adapter.read(goal="", project_id=project.id)
+        view.act(None)
+        self.assertEqual(self.started, [sid])
+        self.jobs.append(SimpleNamespace(id="cj_1", projectId=project.id, refId=sid, state="running", error=None))
+        self.assertTrue(adapter.busy(project.id))
+        view = adapter.read(goal="", project_id=project.id)
+        self.assertTrue(view.wait)
+        self.assertIsNone(view.act)
+
+    def test_a_failed_job_of_this_run_stops_once_and_carry_on_tries_again(self):
+        project, sid = self.ref(self.new(), "style", "Look", "foggy blue dawn")
+        rest._STARTED[(project.id, sid)] = "cj_9"  # noqa: SLF001 - as start_candidates records it
+        self.jobs.append(SimpleNamespace(id="cj_9", projectId=project.id, refId=sid, state="failed",
+                                         error="No picture model is installed."))
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertEqual(view.before_nudge, ("step_failed", "No picture model is installed."))
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertIsNotNone(view.act)  # Carry on: a new try
+
+    def test_a_style_with_no_words_is_the_writers_and_a_named_only_character_too(self):
+        project = self.new()
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertIsNone(view.act)
+        self.assertIn('add_ref', view.next_step)
+        self.assertIn('"style"', view.next_step)
+        self.assertIn("Never render or export", view.summary)
+        project = self.op(project, "set_flow", styleSkipped=True)
+        project, cid = self.ref(project, "character", "Elara")
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertIn(f"ref_id {cid}", view.next_step)
+
+    def test_shots_step_names_the_length_and_the_cast(self):
+        project = self.op(self.new(), "set_plan", brief="A keeper and her light.", filmSeconds=60)
+        project, cid = self.ref(project, "character", "Elara", "a keeper")
+        project = self.candidate(project, cid, 1)
+        project = self.op(project, "pick_candidate", refId=cid, candidateId=project.reference(cid).candidates[0].id)
+        project = self.op(project, "set_flow", styleSkipped=True)
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertIn("storyboard_shot add", view.next_step)
+        self.assertIn("60 s", view.next_step)
+        self.assertIn(f"Elara = {cid}", view.next_step)
+
+    def test_pictures_then_clips_then_music_are_the_leads(self):
+        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True)
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertIn('what "still"', view.next_step)
+        project, _ = self.take(project, 0)
+        project, _ = self.take(project, 1)
+        view = self.adapter().read(goal="", project_id=project.id, since=time.time() + 60)
+        self.assertIn('what "clip"', view.next_step)
+
+    def test_takes_made_by_the_run_are_marked_and_the_owner_pick_clears_them(self):
+        project = self.op(self.new(shots=1), "set_flow", styleSkipped=True)
+        since = time.time() - 1
+        project, old = self.take(project, 0, created=since - 100)  # made before the run: never marked
+        project, tid = self.take(project, 0)
+        view = self.adapter().read(goal="", project_id=project.id, since=since)
+        view.act(None)
+        project = self.store.load(project.id)
+        self.assertEqual(project.flow.writerPicks, [tid])
+        project = self.op(project, "pick_take", shotId=project.shots[0].id, takeId=old)
+        self.assertEqual(project.flow.writerPicks, [])
+
+    def test_everything_before_export_done_stops_the_run(self):
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        project = self.op(project, "edit_project", defaults={"musicModel": "none"})
+        with mock.patch.object(rest, "_clips_left", return_value=[]), \
+                mock.patch.object(rest, "_pictures_left", return_value=[]), \
+                mock.patch("backend_service.storyboard.stages._shots", return_value={"status": "done"}):
+            project = self.op(project, "add_shot", title="one", stillPrompt="sea")
+            view = self.adapter().read(goal="", project_id=project.id)
+        self.assertEqual((view.complete, view.before_nudge), ("complete_rest", ("complete_rest", None)))
+
+
+class ControllerTests(RestCase):
+    def setUp(self):
+        super().setUp()
+        self.tmp2 = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp2.cleanup)
+        self.hooks = FakeHooks()
+        self.adapt = self.adapter()
+        self.ctrl = KeepGoing(Path(self.tmp2.name) / "runs.json", self.hooks, threaded=False,
+                              adapters=lambda name: self.adapt if name == "rest" else None)
+
+    def test_picks_need_no_turn_then_the_writer_is_nudged_and_stop_ends_it(self):
+        project, sid = self.ref(self.new(), "style", "Look", "foggy")
+        project = self.candidate(project, sid, 2)
+        project, cid = self.ref(project, "character", "Elara", "a keeper")
+        project = self.candidate(project, cid, 2)
+        sess = f"lead-{project.id}"
+        self.ctrl.start(sess, grant_mode="auto", hours=2, app_request=object(), project_id=project.id,
+                        goal="A keeper.", template={}, adapter="rest")
+        project = self.store.load(project.id)
+        self.assertTrue(project.reference(sid).picked and project.reference(cid).picked)
+        self.assertEqual(len(project.flow.writerPicks), 2)
+        # One turn: the shots, written by the lead. Picks were not nudges.
+        self.assertEqual(len(self.hooks.turns), 1)
+        self.assertIn("storyboard_shot add", self.hooks.turns[0].prompt)
+        status = self.ctrl.status(sess)
+        self.assertEqual((status["job"], status["nudges"], status["state"]), ("rest", 1, "running"))
+        self.ctrl.stop(sess, "user_stopped")
+        self.assertEqual(self.ctrl.status(sess)["stopCode"], "user_stopped")
+        self.assertTrue(self.ctrl.status(sess)["resumable"])
+
+    def test_candidates_in_progress_hold_the_run_without_a_turn(self):
+        project, sid = self.ref(self.new(), "style", "Look", "foggy")
+        sess = f"lead-{project.id}"
+
+        def starter(req, p, ref_id):
+            self.jobs.append(SimpleNamespace(id="cj_1", projectId=p.id, refId=ref_id, state="running", error=None))
+
+        self.adapt._starter = starter  # noqa: SLF001
+        self.ctrl.start(sess, grant_mode="auto", hours=2, app_request=object(), project_id=project.id,
+                        goal="x", template={}, adapter="rest")
+        self.assertEqual((self.ctrl.get(sess).state, len(self.hooks.turns)), ("waiting", 0))
+
+    def test_a_step_that_cannot_start_stops_with_its_reason(self):
+        project, sid = self.ref(self.new(), "style", "Look", "foggy")
+        sess = f"lead-{project.id}"
+
+        def starter(req, p, ref_id):
+            raise ValueError("No picture model is installed.")
+
+        self.adapt._starter = starter  # noqa: SLF001
+        self.ctrl.start(sess, grant_mode="auto", hours=2, app_request=object(), project_id=project.id,
+                        goal="x", template={}, adapter="rest")
+        status = self.ctrl.status(sess)
+        self.assertEqual((status["stopCode"], status["stopDetail"]), ("step_failed", "No picture model is installed."))
+
+    def test_finished_after_a_turn_is_complete_rest_and_cannot_be_carried_on(self):
+        project = self.op(self.new(shots=1), "set_flow", styleSkipped=True)
+        project = self.op(project, "edit_project", defaults={"musicModel": "none"})
+        sess = f"lead-{project.id}"
+        self.ctrl.start(sess, grant_mode="auto", hours=2, app_request=object(), project_id=project.id,
+                        goal="x", template={}, adapter="rest")
+        self.assertEqual(len(self.hooks.turns), 1)  # the pictures
+        with mock.patch.object(rest, "_clips_left", return_value=[]), \
+                mock.patch.object(rest, "_pictures_left", return_value=[]):
+            self.ctrl.on_turn_finished(TurnOutcome(session_id=sess, assistant={"text": "Done.", "toolCalls": []},
+                                                   extra={"runId": self.ctrl.get(sess).id}))
+        status = self.ctrl.status(sess)
+        self.assertEqual((status["stopCode"], status["resumable"]), ("complete_rest", False))
+
+
+class GuardAndTextTests(unittest.TestCase):
+    def test_render_refused_only_while_the_rest_runs(self):
+        on = [True]
+        guard = LeadGuard("p1", lambda kind: ["m"], before_export=lambda: on[0])
+        self.assertIsNotNone(guard.check("storyboard_render", {"project_id": "p1"}))
+        on[0] = False
+        self.assertIsNone(guard.check("storyboard_render", {"project_id": "p1"}))
+
+    def test_the_leads_text_says_so(self):
+        from backend_service.lead import lead_text
+
+        project = SimpleNamespace(id="p1", defaults=SimpleNamespace(width=1280, height=720, fps=24))
+        self.assertNotIn("Do the rest", lead_text(project))
+        self.assertIn("never call storyboard_render", lead_text(project, rest=True))
+
+
+class BundleTests(StoreCase):
+    def test_no_writer_picks_keep_a_bundle_in_the_older_format(self):
+        project = self.new(shots=1)
+        self.assertIsNotNone(to_format_3(dump(project)))
+
+
+class ServiceTests(RestCase):
+    def _request(self, loaded=None):
+        state = SimpleNamespace(runtime=SimpleNamespace(loaded_model=loaded))
+        return SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=state))), state
+
+    def test_nothing_left_and_no_model_for_the_writer_are_refused_but_picks_need_no_model(self):
+        from backend_service.lead import service
+
+        request, state = self._request()
+        ctrl = mock.MagicMock()
+        ctrl.get.return_value = None
+        ctrl.working_lead.return_value = None
+        with mock.patch.object(service, "_controller", return_value=ctrl), \
+                mock.patch.object(service, "ensure"), \
+                mock.patch("backend_service.helpers.chat_room.away", return_value=False), \
+                mock.patch("backend_service.tools.studio_gate.running_turns", return_value=[]), \
+                mock.patch("backend_service.storyboard.store.default_store", return_value=self.store):
+            done = self.op(self.new(), "set_flow", styleSkipped=True)
+            with mock.patch.object(service, "_rest_plan", return_value={"current": None, "steps": []}):
+                with self.assertRaises(service.LeadError):
+                    service._start(request, done, "auto", 2, "rest")  # noqa: SLF001
+            with self.assertRaises(service.LeadError) as no_model:
+                service._start(request, done, "auto", 2, "rest")  # noqa: SLF001 - shots: the writer's
+            self.assertEqual(str(no_model.exception), service.NO_MODEL)
+            project, sid = self.ref(self.new(), "style", "Look", "fog")
+            service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            self.assertEqual(ctrl.start.call_args.kwargs["adapter"], "rest")
+
+
+if __name__ == "__main__":
+    unittest.main()

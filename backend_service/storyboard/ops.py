@@ -449,6 +449,9 @@ def pick_take(p: Project, folder: Path, a: PickTake) -> None:
         raise OpError(f"Shot {a.shotId} has no take '{a.takeId}'." + (f" Its takes: {takes}." if takes else " It has no takes."))
     shot.activeTake = a.takeId
     shot.status = "done"
+    owned = {t.id for t in shot.takes}  # the owner's own pick: the writer's mark on this shot goes
+    if any(i in owned for i in p.flow.writerPicks):
+        p.flow.writerPicks = [i for i in p.flow.writerPicks if i not in owned]
 
 
 def mark_redo(p: Project, folder: Path, a: MarkRedo) -> None:

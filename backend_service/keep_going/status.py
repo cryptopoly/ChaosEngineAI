@@ -58,6 +58,7 @@ def run_status(controller: Any, session_id: str) -> dict[str, Any] | None:
         # How a stopped run worked, kept in memory only: None after a restart, and then Carry on asks.
         "lastGrant": None if last is None else {"mode": last.mode, "hours": last.hours},
         "gpuMode": view["gpu_mode"],
+        "job": "rest" if view["adapter"] == "rest" else "lead",  # "Do the rest for me", or the lead's whole film
         "swapPhase": swap_phase,
         "stallMinutes": view["stall_minutes"],
         "waitingOn": waiting_on,

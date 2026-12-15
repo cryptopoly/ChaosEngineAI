@@ -101,7 +101,18 @@ def snapshot(state: Any, project: Any, have: int | None = None) -> dict[str, Any
         "resting": chat_room.away(state),
         "job": _running_job(),
         "notes": notes(project) if str((run or {}).get("stopCode") or "").startswith("complete") else [],
+        "rest": _rest_plan(project),  # "Do the rest for me": the steps left, for the header
     }
+
+
+def _rest_plan(project: Any) -> dict[str, Any] | None:
+    from backend_service.keep_going.rest import plan_for
+    from backend_service.storyboard.store import default_store
+
+    try:
+        return plan_for(project, default_store().folder(project.id))
+    except Exception:  # noqa: BLE001 - the header then shows the button without the step
+        return None
 
 
 def _refuse_second_lead(controller: Any, sid: str) -> None:
@@ -113,24 +124,40 @@ def _refuse_second_lead(controller: Any, sid: str) -> None:
             raise LeadError("The lead of another project is working. Stop it there first: one lead works at a time.")
 
 
-def start(app_request: Any, project: Any, *, grant: str, hours: float) -> None:
-    """Start the lead, or carry on a run that stopped. The run is bound to the project and its brief at once."""
+def start(app_request: Any, project: Any, *, grant: str, hours: float, job: str = "lead") -> None:
+    """Start the lead, or carry on a run that stopped. The run is bound to the project and its brief at once.
+    ``job`` "rest" is "Do the rest for me" (``keep_going/rest.py``): the steps not done, then a stop before Export."""
     with _ONE_LEAD:
-        _start(app_request, project, grant, hours)
+        _start(app_request, project, grant, hours, job)
 
 
-def _start(app_request: Any, project: Any, grant: str, hours: float) -> None:
+NOTHING_LEFT = "Every step before Export is done. Check the film and export it."
+FINISHED = ("complete", "complete_no_project", "complete_rest")
+
+
+def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = "lead") -> None:
     from backend_service.helpers import chat_room
 
     state = app_request.app.state.chaosengine
     sid = lead.session_id_for(project.id)
     controller = _controller(state)
     _refuse_second_lead(controller, sid)
-    if state.runtime.loaded_model is None and not chat_room.away(state):
+    adapter = "rest" if job == "rest" else "storyboard"
+    rest = _rest_plan(project) if adapter == "rest" else None
+    if rest is not None and rest["current"] is None:
+        raise LeadError(NOTHING_LEFT)
+    # The rest's style and cast are the app's own steps: they need no chat model; the writing after them does.
+    own_steps = rest is not None and rest["current"] in ("style", "cast")
+    if state.runtime.loaded_model is None and not chat_room.away(state) and not own_steps:
         raise LeadError(NO_MODEL)
     ensure(state, project)
     run = controller.get(sid)
-    if run is not None and run.state == "stopped" and run.stop_code not in ("complete", "complete_no_project"):
+    if run is not None and run.state in ("running", "waiting", "armed") and run.adapter != adapter:
+        raise LeadError("The lead is at work on this film. Stop it first.")
+    if run is not None and run.state == "stopped" and run.adapter != adapter:
+        controller.forget(sid)  # the other job's run: this one starts afresh on the same thread
+        run = None
+    if run is not None and run.state == "stopped" and run.stop_code not in FINISHED:
         try:
             run.goal, run.project_id = goal_for(project), project.id
             controller.resume(sid, grant_mode=grant, hours=hours, app_request=app_request)
@@ -139,7 +166,7 @@ def _start(app_request: Any, project: Any, grant: str, hours: float) -> None:
             pass  # a stop that cannot be carried on (the thread is full): a new run below
     controller.forget(sid) if run is not None and run.state == "stopped" else None
     controller.start(sid, grant_mode=grant, hours=hours, app_request=app_request, project_id=project.id,
-                     goal=goal_for(project), template={})
+                     goal=goal_for(project), template={}, adapter=adapter)
 
 
 def stop(state: Any, project_id: str) -> None:
@@ -288,7 +315,7 @@ def card_word(status: dict[str, Any] | None) -> str | None:
         return None
     if status["state"] in ("running", "waiting"):
         return "needsYou" if status.get("pendingPlans") else "working"
-    if status["stopCode"] in ("complete", "complete_no_project"):
+    if status["stopCode"] in FINISHED:
         return None
     return "needsYou" if status["stopCode"] in NEEDS_YOU else "paused"
 

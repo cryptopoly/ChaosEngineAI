@@ -739,7 +739,8 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
         from backend_service.tools import registry as _base_registry
         from backend_service.tools.studio import studio_registry as _studio_registry
 
-        lead_guard = LeadGuard(lead_project.id, project_models(app_request, lead_project.id))
+        lead_guard = LeadGuard(lead_project.id, project_models(app_request, lead_project.id),
+                               before_export=lambda: _lead.rest_run(chaosengine, session_id_for_cancel))
         from backend_service.tools.studio_tiers import DEFAULT_TIER, tier_from_text
         from backend_service.tools.studio_gate import StudioGate
 
@@ -772,7 +773,7 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
             state=chaosengine,
             guard=lead_guard,
         )
-        lead_hint = _lead.lead_text(lead_project)
+        lead_hint = _lead.lead_text(lead_project, rest=_lead.rest_run(chaosengine, session_id_for_cancel))
         effective_system_prompt = f"{effective_system_prompt}\n\n{lead_hint}" if effective_system_prompt else lead_hint
         enable_tools = True
         available_tools = None

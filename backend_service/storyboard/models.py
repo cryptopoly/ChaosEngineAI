@@ -562,12 +562,16 @@ FlowStep = Literal["overview", "style", "cast", "shots", "pictures", "clips", "t
 
 
 class Flow(_Model):
-    """Where the owner is in the step flow (schema 4): the step or view last open, and the steps they chose to skip.
-    Not part of Undo (``set_flow``)."""
+    """Where the owner is in the step flow (schema 4): the step or view last open, the steps they chose to skip, and
+    the picks "Do the rest for me" made. Not part of Undo (``set_flow``)."""
 
     step: FlowStep | None = None
     styleSkipped: bool = False
     castSkipped: bool = False
+    # "Do the rest for me" (WP9): what the run picked by itself, the "Writer's pick" badge: candidate ids (style and
+    # cast), take ids (a shot's picture or clip) and audio clip ids (the music). The owner's own pick of a reference or
+    # a shot takes that one's ids out again.
+    writerPicks: list[Id] = Field(default_factory=list, max_length=2000)
 
 
 class Project(_Model):

@@ -27,6 +27,8 @@ MODEL_MISSING = ("The {kind} model this film is made with is not installed, and 
 MODEL_REFUSED = ("This film is made with {own}, the owner's choice, so '{asked}' cannot be used. Leave model out "
                  "or use {own}. If {own} does not fit, " + SAY_AND_STOP[0].lower() + SAY_AND_STOP[1:])
 UNDO_REFUSED = "Undo and Redo are the owner's. Make the edit you want with storyboard_project edit or storyboard_shot."
+REST_RENDER_REFUSED = ("Do the rest stops before Export: the owner checks the film and renders it. Do not render; do the "
+                       "next step that is missing, or say in one line that the steps are done.")
 
 # storyboard_project actions a lead never gets (on top of the ones no chat gets).
 DROPPED_ACTIONS = frozenset({"create", "list", "import", "undo", "redo"})
@@ -49,9 +51,12 @@ class LeadGuard:
     """The rules for one lead thread. ``models(kind)`` gives the ids the project renders with (image: the stills
     model and the final-pass one; video: the clips model), resolved by the same picker a batch uses."""
 
-    def __init__(self, project_id: str, models: Callable[[str], list[str]] | None = None) -> None:
+    def __init__(self, project_id: str, models: Callable[[str], list[str]] | None = None,
+                 before_export: Callable[[], bool] | None = None) -> None:
         self.project_id = project_id
         self._models = models or (lambda kind: [])
+        # True while "Do the rest for me" drives this thread: it stops before Export, so the film is not rendered.
+        self._before_export = before_export or (lambda: False)
 
     def pin(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         """``args`` with the project's model named when a single render leaves it out."""
@@ -73,6 +78,8 @@ class LeadGuard:
             return Refusal(ONE_PROJECT.format(pid=pid, what="Other projects are not yours to read."))
         if action in ("undo", "redo"):
             return Refusal(UNDO_REFUSED)
+        if name == "storyboard_render" and self._before_export():
+            return Refusal(REST_RENDER_REFUSED)
         asked = args.get("project_id")  # on a single render it files the result under that project
         if asked is not None and asked != pid:
             return Refusal(ONE_PROJECT.format(pid=pid, what=f"Project '{asked[:70]}' is not yours."))

@@ -165,10 +165,11 @@ class KeepGoing:
     def start(self, session_id: str, *, cap: Any = DEFAULT_CAP, grant_mode: str = "manual",
               hours: Any = DEFAULT_GRANT_HOURS, app_request: Any = None, gpu_mode: str = "auto",
               stall_minutes: Any = DEFAULT_STALL_MINUTES, project_id: str | None = None,
-              goal: str | None = None, template: dict[str, Any] | None = None) -> Run:
+              goal: str | None = None, template: dict[str, Any] | None = None, adapter: str = "storyboard") -> Run:
         """Start a run. Idempotent: an active run is returned unchanged (a reloaded page or a double click never
         starts a second one). With ``project_id`` and ``goal`` (a project lead, D0230) the run is bound to its
-        project and running at once, and its first step is sent now: nothing waits for a brief."""
+        project and running at once, and its first step is sent now: nothing waits for a brief. ``adapter`` is the
+        run's job ("rest": "Do the rest for me", ``rest.py``)."""
         turn = self.hooks.turn_running(session_id)
         last_user = self.hooks.last_user_text(session_id) if turn else None
         jobs = self.hooks.chat_jobs()
@@ -179,7 +180,7 @@ class KeepGoing:
             now = self.clock()
             run = Run(id=f"kg-{uuid.uuid4().hex[:10]}", session_id=session_id, cap=clamp_cap(cap),
                       started_at=now, updated_at=now, gpu_mode=_gpu_mode(gpu_mode),
-                      stall_minutes=clamp_stall(stall_minutes))
+                      stall_minutes=clamp_stall(stall_minutes), adapter=adapter)
             run.grant = _grant(grant_mode, hours, now)
             run.app_request = app_request
             run.seen_jobs = _finished_ids(jobs)
@@ -470,6 +471,8 @@ class KeepGoing:
         running_job = any(getattr(j, "state", "") in ("queued", "running") for j in jobs)
         if view.complete and not running_job and last is None and bad is None:
             return view.complete, None
+        if view.before_nudge is not None and view.before_nudge[0] != view.complete and not running_job:
+            return view.before_nudge  # the adapter's own stop: a step of the app's that failed
         if run.nudges >= run.cap:
             return "cap_reached", None
         if run.grant is not None and run.grant.mode == "auto" and not run.grant.live(self.clock()):
@@ -525,12 +528,17 @@ class KeepGoing:
             self._dispatch(session_id)
 
     def _blocked(self, session_id: str) -> str | None:
-        """Why a nudge must wait now: a chat turn, a plan card or a chat job is in flight."""
+        """Why a nudge must wait now: a chat turn, a plan card or a chat job is in flight, or the app's own work of
+        the run's adapter (candidate pictures for "Do the rest for me")."""
         if self.hooks.turn_running(session_id):
             return "turn"
         if self.hooks.pending_plans(session_id):
             return "plan"
         if any(getattr(j, "state", "") in ("queued", "running") for j in self.hooks.chat_jobs()):
+            return "job"
+        run = self.get(session_id)
+        busy = getattr(self.adapters(run.adapter), "busy", None) if run is not None else None
+        if busy is not None and busy(run.project_id):
             return "job"
         away = getattr(self.hooks, "chat_away", None)
         if away is not None and away():  # B1462: the chat model is out for a render; it is back in a moment
@@ -570,6 +578,37 @@ class KeepGoing:
             run_swap(self, session_id)
         else:
             self._send_nudge(session_id)
+
+    def _app_step(self, session_id: str, run: Run, view: View) -> None:
+        """Instead of a nudge: stop where the adapter says, or do the app's own step (``view.act``) and wait, as for a
+        job, before the next read. Called with ``run.dispatching`` set."""
+        error = None
+        if view.before_nudge is None and view.act is not None:
+            try:
+                view.act(run.app_request)
+            except Exception as exc:  # noqa: BLE001 - a step that cannot be done stops the run and says why
+                error = str(getattr(exc, "detail", None) or exc) or type(exc).__name__
+        with self._lock:
+            run.dispatching = False
+            if run.state not in ("running", "waiting") or self._runs.get(session_id) is not run:
+                return
+            if view.before_nudge is not None:
+                self._stop_locked(run, view.before_nudge[0], view.before_nudge[1])
+                return
+            if error is not None:
+                self._stop_locked(run, "step_failed", error)
+                return
+            run.state = "waiting"
+            run.updated_at = self.clock()
+            start_watch = self.threaded and not run.waiting_thread
+            if start_watch:
+                run.waiting_thread = True
+            self._save()
+        if start_watch:
+            threading.Thread(target=self._watch, args=(session_id,), name=f"keep-going-wait-{session_id}",
+                             daemon=True).start()
+        elif not self.threaded:
+            self._dispatch(session_id)
 
     def defer_render(self, session_id: str, name: str, args: dict[str, Any]) -> bool:
         """Called in a run's turn for an approved render: True keeps it for after the turn, when the chat model is
@@ -657,6 +696,9 @@ class KeepGoing:
             with self._lock:
                 run.dispatching = False
                 self._stop_locked(run, "turn_failed", f"could not read the run state: {exc}")
+            return
+        if view.before_nudge is not None or view.act is not None or view.wait:
+            self._app_step(session_id, run, view)
             return
         finished = [j for j in jobs if getattr(j, "state", "") in _FINISHED and str(getattr(j, "id", "")) not in seen]
         with self._lock:

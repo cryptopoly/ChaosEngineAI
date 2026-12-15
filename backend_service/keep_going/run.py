@@ -32,6 +32,9 @@ ACTIVE = ("armed", "running", "waiting")
 STOP_CODES: dict[str, str] = {
     "complete": "The film looks finished: every shot has a clip, the audio is in and the final film is rendered.",
     "complete_no_project": "The model says it is finished and no job is running.",
+    # "Do the rest for me" (WP9): every step before Export is done; or a step the app does itself could not be done.
+    "complete_rest": "Everything before Export is done. The picks the lead made are marked Writer's pick: check the film and export it.",
+    "step_failed": "A step could not be done: {detail}",
     "cap_reached": "Reached the limit of {cap} nudges.",
     "no_progress": "Nothing changed after {limit} nudges in a row (no project edit, finished job or new file).",
     "repeated_error": "The same error came back {limit} times: {detail}",
@@ -56,7 +59,8 @@ STOP_CODES: dict[str, str] = {
     "needs_owner": "The lead needs a decision from you: {detail}",
 }
 # Stops a Resume can pick up from (the others need a new brief or a new chat).
-RESUMABLE = frozenset(STOP_CODES) - {"complete", "complete_no_project", "user_message", "context_full", "studio_off"}
+RESUMABLE = frozenset(STOP_CODES) - {"complete", "complete_no_project", "complete_rest", "user_message", "context_full",
+                                     "studio_off"}
 # A project lead's run also goes on after the owner's own message (D0230: Carry on hands the film back).
 LEAD_RESUMABLE = RESUMABLE | {"user_message"}
 

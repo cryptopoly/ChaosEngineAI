@@ -31,6 +31,12 @@ class View:
     project_id: str | None = None
     assets: str = ""  # files the chat already made that the work lacks, as a line for the nudge
     extra: dict[str, Any] = field(default_factory=dict)
+    # Work the app does itself before the next turn (``act(app_request)``, "Do the rest for me": pick a candidate,
+    # start candidate pictures), a stop decided before any nudge (``before_nudge``: code, detail), and ``wait``: the
+    # app's own work is in progress, so no nudge now. The Storyboard adapter uses none of them.
+    act: Callable[[Any], Any] | None = None
+    before_nudge: tuple[str, str | None] | None = None
+    wait: bool = False
 
 
 class Adapter(Protocol):
@@ -114,7 +120,13 @@ class GenericAdapter:
                     summary="", next_step=step, complete=done, project_id=project_id)
 
 
-ADAPTERS: dict[str, Callable[[], Any]] = {"storyboard": StoryboardAdapter, "generic": GenericAdapter}
+def _rest() -> Any:
+    from backend_service.keep_going.rest import RestAdapter
+
+    return RestAdapter()
+
+
+ADAPTERS: dict[str, Callable[[], Any]] = {"storyboard": StoryboardAdapter, "generic": GenericAdapter, "rest": _rest}
 
 
 def adapter_for(name: str | None) -> Any:

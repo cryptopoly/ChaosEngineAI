@@ -1,0 +1,348 @@
+"""Do the rest for me (WP9, D0243 default 10): the project lead's run with a narrower job.
+
+The run is the same Keep going run as the lead's (the hours limit, Stop, Carry on, the nudge cap, the GPU swap), with
+this adapter (``Run.adapter == "rest"``) in place of the Storyboard one. It goes through the steps that are not done,
+in the flow's order: style, cast, shots, pictures, clips, music. It stops before Export.
+
+What needs no writing the app does itself, between turns (``View.act``): it makes candidate pictures for a style or
+character that has words but none, and picks the FIRST candidate of each one with none picked, marked "Writer's pick"
+(``Flow.writerPicks``). What needs the writer (a style or a character in words, the shots) and what renders through
+the chat's own tools (pictures, clips, music: approvals and the GPU swap stay the lead's) is a nudge to the lead.
+The takes and the music the run made are marked "Writer's pick" too.
+
+Skipped: a style the owner skipped, the cast when the owner skipped it or the film has no characters (the run does
+not invent a cast), the music when the film has none (No music, a brief that says so, or no music model here).
+``plan`` is the same reading as plain data, for the header's progress and the phase 7 check.
+"""
+
+from __future__ import annotations
+
+import threading
+from pathlib import Path
+from typing import Any, Callable
+
+from backend_service.keep_going.adapters import View
+from backend_service.keep_going.project_state import (
+    FILM_SPARE_SECONDS,
+    FilmState,
+    _numbers,
+    film_state,
+    no_music_model,
+    says_no_music,
+)
+
+ADAPTER = "rest"
+ORDER = ("style", "cast", "shots", "pictures", "clips", "timeline")
+CANDIDATES_A_GO = 1  # the run takes the first one; the owner makes more on the step when they want a choice
+COMPLETE = "complete_rest"
+FAILED = "step_failed"
+
+# Candidate jobs this adapter started, per (project, reference): a failure of one of them stops the run once.
+_STARTED: dict[tuple[str, str], str] = {}
+_LOCK = threading.Lock()
+
+
+def _words(ref: Any) -> str:
+    return " ".join(str(ref.prompt or ref.description or "").split())
+
+
+def _unpicked_styles(project: Any) -> list[Any]:
+    return [] if any(s.has_picture() for s in project.references.styles) else list(project.references.styles)
+
+
+def _cast_left(project: Any) -> list[Any]:
+    return [r for r in project.references.characters if not r.is_empty() and not r.has_picture()]
+
+
+def _pictures_left(project: Any) -> list[int]:
+    from backend_service.storyboard.stages import has_picture
+
+    shots = sorted(project.shots, key=lambda s: s.order)
+    return [n for n, shot in enumerate(shots, start=1) if not has_picture(shot)]
+
+
+def _clips_left(film: FilmState) -> list[int]:
+    return sorted(set(film.needs_clip) | set(film.needs_redo) | set(film.missing_files))
+
+
+def music_wanted(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None) -> bool:
+    """The film still needs its music: none in (a song, a music clip), the owner did not choose No music, the brief
+    does not say none, and a music model can run here (``can_make`` gives why not, None when it can)."""
+    if film.music or project.defaults.musicModel == "none" or says_no_music(project.plan.brief):
+        return False
+    return (can_make or no_music_model)() is None
+
+
+def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None) -> dict[str, Any]:
+    """``{"steps": [{"id", "state"}], "current": step id or None}``; ``state`` is ``done``, ``skipped`` or ``todo``.
+    ``current`` is the first ``todo``: where the run is, or starts."""
+    from backend_service.storyboard.stages import _shots
+
+    states: dict[str, str] = {}
+    styles = project.references.styles
+    states["style"] = ("done" if any(s.has_picture() for s in styles)
+                       else "skipped" if project.flow.styleSkipped else "todo")
+    filled = [r for r in project.references.characters if not r.is_empty()]
+    states["cast"] = "skipped" if not filled else ("todo" if _cast_left(project) else "done")
+    states["shots"] = "done" if _shots(project)["status"] == "done" and not film.no_prompt else "todo"
+    states["pictures"] = "done" if project.shots and not _pictures_left(project) else "todo"
+    states["clips"] = "done" if project.shots and not _clips_left(film) else "todo"
+    music = film.music or project.defaults.musicModel == "none" or says_no_music(project.plan.brief)
+    states["timeline"] = ("done" if film.music else "skipped" if music
+                          else "todo" if music_wanted(project, film, can_make) else "skipped")
+    steps = [{"id": step, "state": states[step]} for step in ORDER]
+    return {"steps": steps, "current": next((s["id"] for s in steps if s["state"] == "todo"), None)}
+
+
+_MUSIC_CHECK: list[Any] = [0.0, None]  # when, and why no music can be made (None: it can)
+MUSIC_CHECK_SECONDS = 30.0
+
+
+def _cached_no_music() -> str | None:
+    """``no_music_model`` read at most every 30 s: the lead's snapshot is read every two seconds."""
+    import time
+
+    now = time.monotonic()
+    if now - _MUSIC_CHECK[0] > MUSIC_CHECK_SECONDS:
+        _MUSIC_CHECK[:] = [now, no_music_model()]
+    return _MUSIC_CHECK[1]
+
+
+def plan_for(project: Any, folder: Any) -> dict[str, Any]:
+    """``plan`` for a loaded project and its folder (the lead's snapshot)."""
+    return plan(project, film_state(project, folder), _cached_no_music)
+
+
+# -- what the app does itself ---------------------------------------------------------------------------------------
+
+
+def _marks(project: Any, since: float, jobs: list[Any]) -> list[str]:
+    """Takes and music this run made that are in use and not marked yet."""
+    from backend_service.keep_going import assets as kg_assets
+
+    have = set(project.flow.writerPicks)
+    out: list[str] = []
+    for shot in project.shots:
+        take = shot.active()
+        if take is not None and take.createdAt >= since and take.id not in have:
+            out.append(take.id)
+    made = [a for a in kg_assets.made_files(jobs, since) if a.kind == "music"]
+    if made:
+        hashes = {kg_assets._hash(Path(a.path)) for a in made}  # noqa: SLF001
+        out += [a.id for a in project.audio if a.kind == "music" and a.id not in have and a.source.hash in hashes]
+    return out
+
+
+def mark(store: Any, project_id: str, ids: list[str]) -> None:
+    def change(p: Any, folder: Any) -> None:
+        p.flow.writerPicks = [*p.flow.writerPicks, *(i for i in ids if i not in p.flow.writerPicks)][-2000:]
+
+    store.mutate(project_id, None, change, "writer_pick", reversible=False)
+
+
+def pick_first(store: Any, project_id: str, ref_id: str) -> None:
+    """Pick the reference's first candidate, marked as the writer's (one Undo, like the owner's own pick)."""
+    from backend_service.storyboard.flow_ops import writer_pick
+
+    def change(p: Any, folder: Any) -> None:
+        ref = p.reference(ref_id)
+        if ref is not None and ref.candidates and not ref.has_picture():
+            writer_pick(p, folder, ref_id, ref.candidates[0].id)
+
+    store.mutate(project_id, None, change, "pick_candidate")
+
+
+def start_candidates(app_request: Any, project: Any, ref_id: str) -> None:
+    """Queue ``CANDIDATES_A_GO`` pictures of the reference from its own words. ``ValueError`` says why it cannot."""
+    from backend_service.storyboard import candidates
+
+    job = candidates.check(project, candidates.CandidateRequest(refId=ref_id, count=CANDIDATES_A_GO))
+    started = candidates.start(app_request, job)
+    with _LOCK:
+        _STARTED[(project.id, ref_id)] = started.id
+
+
+def _failed(project_id: str, ref_id: str, jobs: Callable[[str], list[Any]]) -> str | None:
+    """The error of the last candidate job this run started for the reference, once, when it failed or was
+    cancelled; None otherwise (also when it was not this run's)."""
+    with _LOCK:
+        mine = _STARTED.get((project_id, ref_id))
+    if mine is None:
+        return None
+    job = next((j for j in jobs(project_id) if j.id == mine), None)
+    if job is None or job.state not in ("failed", "cancelled"):
+        return None
+    with _LOCK:
+        _STARTED.pop((project_id, ref_id), None)  # Carry on tries again
+    if job.state == "cancelled":
+        return f"The pictures of '{job.refId}' were stopped."
+    return job.error or "The pictures could not be made."
+
+
+def _project_jobs(project_id: str) -> list[Any]:
+    from backend_service.storyboard import candidates
+
+    return candidates.of_project(project_id)
+
+
+class RestAdapter:
+    """``read`` returns the app's own next move (``act``), a stop before any nudge (``before_nudge``: done, or a step
+    that failed), or the nudge for the lead. ``busy`` holds the run while candidate pictures or a batch the owner
+    started are being made."""
+
+    name = ADAPTER
+
+    def __init__(self, loader: Callable[[str], tuple[Any, Any]] | None = None,
+                 jobs: Callable[[str], list[Any]] | None = None,
+                 starter: Callable[[Any, Any, str], None] | None = None,
+                 can_make: Callable[[], str | None] | None = None, store: Any = None) -> None:
+        self._loader = loader
+        self._jobs = jobs or _project_jobs
+        self._starter = starter or start_candidates
+        self._can_make = can_make
+        self._store = store
+
+    def store(self) -> Any:
+        if self._store is None:
+            from backend_service.storyboard.store import default_store
+
+            self._store = default_store()
+        return self._store
+
+    def load(self, project_id: str) -> tuple[Any, Any]:
+        if self._loader is not None:
+            return self._loader(project_id)
+        store = self.store()
+        project = store.load(project_id)
+        return project, film_state(project, store.folder(project.id))
+
+    def busy(self, project_id: str | None) -> bool:
+        if not project_id:
+            return False
+        if any(j.state in ("queued", "running") for j in self._jobs(project_id)):
+            return True
+        try:
+            project, _film = self.load(project_id)
+        except Exception:  # noqa: BLE001 - an unreadable project is not busy; the read says what is wrong
+            return False
+        return any(b.state in ("queued", "running") for b in project.batches)
+
+    def read(self, *, goal: str, project_id: str | None, outcome: Any = None, last_reply: str = "",
+             jobs: list[Any] | None = None, since: float = 0.0) -> View:
+        if not project_id:
+            return View(before_nudge=(FAILED, "This run has no project."))
+        try:
+            project, film = self.load(project_id)
+        except Exception as exc:  # noqa: BLE001 - the project is gone or broken: the run stops and says so
+            return View(project_id=project_id, before_nudge=(FAILED, f"The project could not be read: {exc}"))
+        store_ids = _marks(project, since, jobs or [])
+        steps = plan(project, film, self._can_make)
+        current = steps["current"]
+        signature = {**film.snapshot(), "refs": [(r.id, len(r.candidates), r.picked) for r in project.references.all()],
+                     "marks": len(project.flow.writerPicks)}
+        base = {"signature": signature, "project_id": project.id, "extra": {"film": film, "rest": steps}}
+        if store_ids:
+            return View(**base, act=lambda _req: mark(self.store(), project.id, store_ids))
+        if current is None:
+            return View(**base, summary=self._summary(project, steps), complete=COMPLETE, before_nudge=(COMPLETE, None))
+        if current in ("style", "cast"):
+            own = self._reference_step(project, current)
+            if own is not None:
+                return View(**base, **own)
+        summary = self._summary(project, steps)
+        return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
+
+    # -- style and cast ------------------------------------------------------------------------------------------
+
+    def _reference_step(self, project: Any, step: str) -> dict[str, Any] | None:
+        """The app's own move for the style or the cast, or None when the lead must write first."""
+        refs = _unpicked_styles(project) if step == "style" else _cast_left(project)
+        pid = project.id
+        for ref in refs:
+            error = _failed(pid, ref.id, self._jobs)
+            if error:
+                return {"before_nudge": (FAILED, error)}
+            if any(j.refId == ref.id and j.state in ("queued", "running") for j in self._jobs(pid)):
+                return {"summary": "Pictures are being made.", "wait": True}
+            if ref.candidates:
+                return {"act": lambda _req, rid=ref.id: pick_first(self.store(), pid, rid)}
+            if _words(ref):
+                return {"act": lambda req, rid=ref.id: self._starter(req, project, rid)}
+        return None
+
+    # -- the lead's part ---------------------------------------------------------------------------------------
+
+    @staticmethod
+    def _summary(project: Any, steps: dict[str, Any]) -> str:
+        done = [s["id"] for s in steps["steps"] if s["state"] != "todo"]
+        names = {"timeline": "music"}
+        left = [names.get(s["id"], s["id"]) for s in steps["steps"] if s["state"] == "todo"]
+        head = (f'Do the rest for the owner of "{project.name}" (id {project.id}, revision {project.revision}): the '
+                "steps that are not done, in order, then stop. Never render or export the film: the owner checks it "
+                "and exports it.")
+        return (f"{head} Done or skipped: {', '.join(names.get(d, d) for d in done) or 'nothing yet'}. "
+                f"Still to do: {', '.join(left) or 'nothing'}.")
+
+    def _next_step(self, project: Any, film: FilmState, step: str, jobs: list[Any], since: float) -> str:
+        pid = project.id
+        if film.batch_paused:
+            return (f"Resume the paused batch: storyboard_batch action resume, project_id {pid}, batch_id "
+                    f"{film.batch_paused}, revision {project.revision}, then wait_for_job.")
+        if step == "style":
+            return (f'The film needs its look in words: storyboard_project add_ref with project_id {pid}, kind "style", '
+                    'name "Look", and a description of one or two sentences from the brief (light, colour, lens, '
+                    "texture). No images: the app makes the pictures from the words.")
+        if step == "cast":
+            ref = _cast_left(project)[0]
+            return (f"Describe the character \"{ref.name or ref.id}\" in one or two sentences from the brief (face, "
+                    f"age, hair, clothes): storyboard_project edit_ref with project_id {pid}, ref_id {ref.id} and "
+                    "description. The app makes the picture from the words.")
+        if step == "shots":
+            return self._shots_step(project, film)
+        if step == "pictures":
+            numbers = _pictures_left(project)
+            return (f'storyboard_generate with project_id {pid}, what "still" (shots {_numbers(numbers)})'
+                    f"{film._ids(numbers)}, then wait_for_job.")  # noqa: SLF001
+        if step == "clips":
+            numbers = _clips_left(film)
+            return (f'storyboard_generate with project_id {pid}, what "clip" (shots {_numbers(numbers)})'
+                    f"{film._ids(numbers)}, then wait_for_job.")  # noqa: SLF001
+        from backend_service.keep_going import assets as kg_assets
+
+        made = [a for a in kg_assets.loose(kg_assets.made_files(jobs, since), film.hashes, {"music"})]
+        if made:
+            return (f'storyboard_audio add with project_id {pid}, kind "music", path "{made[0].path}" (the track this '
+                    "run already made; do not make new music).")
+        model = f", model {project.defaults.musicModel}" if project.defaults.musicModel else ""
+        return (f"make_music once for the whole film (instrumental true unless the brief asks for singing, seconds "
+                f"{min(600, round(film.seconds) + FILM_SPARE_SECONDS)}{model}), wait_for_job, then storyboard_audio add "
+                f'kind "music" with the track\'s path (project_id {pid}).')
+
+    @staticmethod
+    def _shots_step(project: Any, film: FilmState) -> str:
+        pid = project.id
+        target = project.plan.filmSeconds
+        cast = [r for r in project.references.characters if not r.is_empty()]
+        names = (" Name the characters in the prompts and list their ids in fields.referenceImages: "
+                 + ", ".join(f"{r.name or r.id} = {r.id}" for r in cast) + ".") if cast else ""
+        if not project.shots:
+            length = f" The shots add up to {round(target)} s, each 2 to 10 s." if target else ""
+            return (f"Write the film's shots from the brief: storyboard_shot add with project_id {pid}, one per shot, "
+                    "fields {title, stillPrompt (what we see), motionPrompt (what moves, the camera, the sounds heard; "
+                    f"never music), seconds}}.{length}{names}")
+        if film.no_prompt:
+            return (f"Write the picture for shot {_numbers(film.no_prompt)}{film._ids(film.no_prompt)}: storyboard_shot "  # noqa: SLF001
+                    f"edit with project_id {pid}, the shot_id and fields {{stillPrompt, motionPrompt}}, in the story "
+                    "of the brief.")
+        blank = [n for n, s in enumerate(sorted(project.shots, key=lambda s: s.order), start=1)
+                 if s.startFrom == "generate" and not (s.stillPrompt or s.title).strip()]
+        if blank:
+            return (f"Write the picture for shot {_numbers(blank)}{film._ids(blank)}: storyboard_shot edit with "  # noqa: SLF001
+                    f"project_id {pid} and fields {{stillPrompt, motionPrompt}}.")
+        return (f"The shots run {film.seconds:.0f} s and the film is {round(target or 0)} s: make them add up within "
+                f"a second, with storyboard_shot edit fields.seconds (0.5 to 60 s, a clip is at most about 10 s) or "
+                f"storyboard_shot add for more of the story (project_id {pid}).{names}")
+
+
+def is_rest(run: Any) -> bool:
+    return getattr(run, "adapter", None) == ADAPTER

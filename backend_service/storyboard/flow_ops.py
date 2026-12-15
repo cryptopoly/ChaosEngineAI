@@ -121,6 +121,15 @@ def pick_candidate(p: Project, folder: Path, a: PickCandidate) -> None:
     ref.picked = new.id if new is not None else None
     if _is_style(p, ref):
         ref.palette = read_palette(folder, ref)
+    owned = {c.id for c in ref.candidates}  # the owner's own pick: the writer's mark on this reference goes
+    if any(i in owned for i in p.flow.writerPicks):
+        p.flow.writerPicks = [i for i in p.flow.writerPicks if i not in owned]
+
+
+def writer_pick(p: Project, folder: Path, ref_id: str, candidate_id: str) -> None:
+    """"Do the rest for me" picks this candidate (the first one) and marks it "Writer's pick" (``flow.writerPicks``)."""
+    pick_candidate(p, folder, PickCandidate(refId=ref_id, candidateId=candidate_id))
+    p.flow.writerPicks = [*p.flow.writerPicks, candidate_id][-2000:]
 
 
 def discard_candidates(p: Project, folder: Path, a: DiscardCandidates) -> None:

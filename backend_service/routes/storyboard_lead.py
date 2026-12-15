@@ -21,6 +21,8 @@ router = APIRouter()
 class LeadStart(BaseModel):
     grant: Literal["auto", "manual"] = "manual"
     hours: float = Field(6, ge=0.25, le=12)
+    # "rest": "Do the rest for me" in the project header (the steps not done, first picks, a stop before Export).
+    job: Literal["lead", "rest"] = "lead"
 
 
 class LeadMessage(BaseModel):
@@ -92,7 +94,7 @@ def lead_start(request: Request, project_id: str, body: LeadStart) -> dict[str, 
         except store_module.RevisionConflict as exc:
             project = exc.current
     try:
-        service.start(request, project, grant=body.grant, hours=body.hours)
+        service.start(request, project, grant=body.grant, hours=body.hours, job=body.job)
     except service.LeadError as exc:
         raise _refused(request, exc) from exc
     return service.snapshot(_state(request), project)

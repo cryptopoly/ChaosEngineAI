@@ -63,6 +63,21 @@ def visible(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [s for s in sessions if not hidden(s.get("id"))]
 
 
-def lead_text(project: Any) -> str:
+# Added to the lead's text while "Do the rest for me" drives the thread (``keep_going/rest.py``).
+REST_TEXT = ("This run is \"Do the rest for me\": the app sends you the steps that are not done, one at a time. The "
+             "owner checks the film and exports it, so never call storyboard_render in this run.")
+
+
+def lead_text(project: Any, rest: bool = False) -> str:
     d = project.defaults
-    return LEAD_TEXT.format(id=project.id, width=d.width, height=d.height, fps=d.fps)
+    text = LEAD_TEXT.format(id=project.id, width=d.width, height=d.height, fps=d.fps)
+    return f"{text}\n{REST_TEXT}" if rest else text
+
+
+def rest_run(state: Any, session_id: str) -> bool:
+    """"Do the rest for me" drives this lead thread now (its run is going on with the rest's job)."""
+    from backend_service import keep_going
+    from backend_service.keep_going.rest import is_rest
+
+    run = keep_going.for_state(state).get(session_id)
+    return run is not None and run.state in ("running", "waiting") and is_rest(run)

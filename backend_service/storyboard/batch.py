@@ -419,13 +419,16 @@ class Batch:
         key = (shot_id, kind)
         if key not in self._prices:
             price = None
-            draft = self._pass(shot_id) == "draft"
-            image = self._draft_variant if draft and self._draft_variant is not None else self._variants[0]
-            variant = image if kind == "still" else self._variants[1]
+            image = self._variants[0]
+            variant = self._variants[0 if kind == "still" else 1]
             if variant is not None:
                 try:
                     from backend_service.storyboard.estimate import estimate
 
+                    draft = self._pass(shot_id) == "draft"
+                    if draft and self._draft_variant is not None:  # a draft-size step of a run whose sizes mix
+                        image = self._draft_variant
+                        variant = image if kind == "still" else variant
                     got = estimate(
                         self.store.load(self.project_id), self.store.folder(self.project_id), what=kind,
                         shot_ids=[shot_id], image_variant=image, video_variant=self._variants[1], missing=[],

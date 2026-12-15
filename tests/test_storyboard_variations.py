@@ -501,6 +501,55 @@ class EstimateTests(VariationCase):
         with self.assertRaises(BatchRefused):
             variations.estimate(p, folder, count=3, draft=None, **args)
 
+    def _owner_like(self, clip_seconds=(83, 83, 160, 241, 326, 414)):
+        """The owner's project: takes marked final whose clips were made at the draft size, after the full size failed,
+        each clip queued behind the one before, so its recorded time includes that wait (about 83 s is real)."""
+        p = self.made(what="still")
+        for _ in clip_seconds:
+            _, p = self.run_batch(p, Makers(self.src), "clip", shot_ids=[p.shots[0].id], draft=True, draft_sizes=DRAFT)
+
+        def times(project, folder):
+            shot = project.shots[0]
+            for take, seconds in zip(shot.takes, clip_seconds):
+                take.measuredSeconds = shot.seconds
+                take.settings = {**take.settings, "clipSeconds": float(seconds), "clipModel": VIDEO["name"]}
+                take.settings.pop("clipClock", None)
+
+        p = self.store.mutate(p.id, None, times, "test", reversible=False)
+        shot = p.shots[0]
+        self.assertEqual({(t.renderPass, t.settings["clipWidth"], t.settings["stillWidth"]) for t in shot.takes},
+                         {("final", 640, 1280)})
+        return p
+
+    def _priced(self, p, **kwargs):
+        args = dict(what="more-clips", shot_ids=None, count=1, take_id=None, draft=None, image=IMAGE, draft_image=IMAGE,
+                    video=VIDEO, sizes=DRAFT, hardware=HW)
+        return variations.estimate(p, self.folder(p), **{**args, **kwargs})
+
+    def test_the_owners_draft_size_clips_marked_final_price_more_clips_at_their_real_time(self):
+        p = self._owner_like()
+        one, four = self._priced(p), self._priced(p, count=4)
+        self.assertEqual((one["draft"], one["basis"]), (True, "measured"))  # priced from the takes, by their clip size
+        # The older times include the wait in the queue, which only adds time: the shortest is the closest to real.
+        self.assertAlmostEqual(one["seconds"], 83.0, delta=0.1)
+        self.assertAlmostEqual(four["seconds"], 4 * 83.0, delta=0.5)
+
+    def test_times_taken_once_the_slot_was_held_win_over_the_older_ones(self):
+        p = self._owner_like()
+
+        def timed(project, folder):
+            take = project.shots[0].takes[-1]
+            take.settings = {**take.settings, "clipSeconds": 90.0, "clipClock": "slot"}
+
+        p = self.store.mutate(p.id, None, timed, "test", reversible=False)
+        self.assertAlmostEqual(self._priced(p)["seconds"], 90.0, delta=0.1)
+
+    def test_draft_size_clips_do_not_price_a_full_size_clip(self):
+        p = self._owner_like()
+        full = self._priced(p, draft=False)
+        self.assertEqual((full["draft"], full["basis"]), (False, "estimated"))  # the catalogue at the full size
+        self.assertAlmostEqual(full["seconds"], 40.0 * p.shots[0].seconds / 4.0, delta=0.1)
+
     def test_an_estimate_for_a_shot_that_cannot_get_it_says_why(self):
         p = self.new(shots=1)
         out = variations.estimate(p, self.folder(p), what="more-clips", shot_ids=[p.shots[0].id], count=4, take_id=None,
@@ -664,7 +713,9 @@ class ClockAndLabelTests(VariationCase):
         batch = Batch(self.store, p.id, "still", make_still, gens.make_clip)
         batch.start(p.revision)
         batch.run()
-        took = self.store.load(p.id).shots[0].active().settings["stillSeconds"]
+        settings = self.store.load(p.id).shots[0].active().settings
+        took = settings["stillSeconds"]
+        self.assertEqual(settings["stillClock"], "slot")  # the estimate prefers times taken with this clock
         self.assertGreaterEqual(took, 0.05)
         self.assertLess(took, 0.3)
         self.assertLess(batch._finished_steps[0][1], 0.3)  # the time left of the next steps reads the same clock
@@ -674,6 +725,7 @@ class ClockAndLabelTests(VariationCase):
         gens = Makers(self.src, after=lambda n: time.sleep(0.2))
         _, p = self.run_batch(p, gens, "still")
         self.assertGreaterEqual(p.shots[0].active().settings["stillSeconds"], 0.2)
+        self.assertNotIn("stillClock", p.shots[0].active().settings)  # may include a wait: not marked
         batch_turn.slot_held()  # outside a step: nothing to time, and no error
 
     def test_the_job_queue_line_names_the_shot_by_number_and_the_variation(self):

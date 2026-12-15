@@ -48,9 +48,11 @@ MakeStill = Callable[[Shot, Project], GenResult]
 MakeClip = Callable[[Shot, Project, "Path | None"], GenResult]
 # ``stillSeconds`` / ``clipSeconds``: how long making that still or clip took here (the estimate reads them).
 # ``stillWidth`` ... ``clipFps``: the size each half was made at (``quality.py``; ``width`` / ``height`` are the last half's).
+# ``stillClock`` / ``clipClock``: "slot" when that time started once the heavy slot was held (older times may include
+# the wait in the queue; the estimate prefers these).
 _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "guidance", "stillSeconds", "clipSeconds",
                  "stillModel", "clipModel", "stillSeed", "clipSeed", "style", "cast", "castNote",
-                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps")
+                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock")
 _STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight")  # what a clip-only take keeps of the still
 KEEP_BATCHES = 20
 BATCHES: dict[str, "Batch"] = {}
@@ -422,6 +424,7 @@ class Batch:
                         self.store.load(self.project_id), self.store.folder(self.project_id), what=kind,
                         shot_ids=[shot_id], image_variant=self._variants[0], video_variant=self._variants[1], missing=[],
                         render_pass="draft" if draft else "final", sizes=self.draft_sizes if draft else None,
+                        by_size=(self.draft_sizes or None) if self.variation else None,  # as the variation estimate
                     )
                     if isinstance(got.get("seconds"), (int, float)) and got["seconds"] > 0:
                         price = (float(got["seconds"]), "clips" if got.get("basis") == "measured" else "catalog")
@@ -509,6 +512,8 @@ class Batch:
             took = time.monotonic() - (self._held or began)
             made = dict(info.get("settings") or {})
             made[f"{kind}Seconds"] = round(took, 2)
+            if self._held is not None:
+                made[f"{kind}Clock"] = "slot"
             self._finished_steps.append((kind, took))
             if made.get("model"):
                 made[f"{kind}Model"] = made["model"]

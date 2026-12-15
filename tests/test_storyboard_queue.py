@@ -142,6 +142,25 @@ class PauseTests(QueueCase):
         self.assertEqual(info["etaSeconds"], 10 + 60 + 60)
         self.assertEqual(info["etaBasis"], "project")  # the clips are priced from the project's other take
 
+    def test_paused_bar_data_prices_by_the_estimate_rule_not_the_mean(self):
+        """Times taken once the heavy slot was held count, by median; of older times, which may hold a wait in the
+        queue, only the shortest. The bar averaged them all, so a resume showed far more time left than it took."""
+        from backend_service.storyboard.models import Take
+
+        project, first, _ = self.paused_after(shots=3, after=2)
+        record = project.batches[-1]
+        done = [r for r in record.results if r.state == "done"]
+        self.assertEqual([r.kind for r in done], ["still", "still"])
+        for result, seconds in zip(done, (90.0, 30.0)):  # this batch's own stills, timed before the slot clock
+            take = project.shot(result.shotId).take(result.takeId)
+            take.settings = {**take.settings, "stillSeconds": seconds}
+            take.settings.pop("stillClock", None)
+        others = [({"clipSeconds": s, "clipClock": "slot"}) for s in (20.0, 40.0, 90.0)] + [{"clipSeconds": 300.0}]
+        project.shots[2].takes += [Take(id=f"t_0000009{i}", settings=s) for i, s in enumerate(others)]
+        info = paused_progress(project, record)
+        self.assertEqual(info["remaining"], {"still": 1, "clip": 3})
+        self.assertEqual(info["etaSeconds"], 30 + 3 * 40)
+
 
 class RestartTests(QueueCase):
     def test_a_batch_cut_off_by_a_restart_is_paused_then_resumes_where_it_stopped(self):

@@ -13,6 +13,7 @@ nothing here reads "this shot already has that half" for it: its waiting steps a
 
 from __future__ import annotations
 
+import statistics
 import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -31,8 +32,16 @@ def step_seconds(project: Project, result: BatchResult) -> float | None:
     """How long a finished step took, from the seconds its take recorded (``stillSeconds`` / ``clipSeconds``)."""
     shot = project.shot(result.shotId)
     take = shot.take(result.takeId) if shot is not None else None
-    value = (take.settings or {}).get(f"{result.kind}Seconds") if take is not None else None
-    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0 else None
+    timed = _timed(take.settings or {}, result.kind) if take is not None else None
+    return timed[0] if timed else None
+
+
+def _timed(settings: dict[str, Any], kind: str) -> tuple[float, bool] | None:
+    """(seconds, taken once the heavy slot was held) of one half of a take, or None when it recorded no time."""
+    value = settings.get(f"{kind}Seconds")
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
+        return None
+    return float(value), settings.get(f"{kind}Clock") == "slot"
 
 
 def resume_record(batch: "Batch", batch_id: str, expected_revision: int | None) -> Project:
@@ -147,8 +156,11 @@ def superseded(project: Project, record: BatchRecord) -> bool:
 def paused_progress(project: Project, record: BatchRecord) -> dict[str, Any]:
     """The batch bar data of a paused batch: steps finished and left, and the time left when there is a basis.
 
-    Each remaining step is priced at the mean measured seconds of this batch's finished steps of its kind (basis
-    ``clips``), else of this project's other takes of that kind (basis ``project``); with neither, no ``etaSeconds``."""
+    Each remaining step is priced from the measured seconds of this batch's finished steps of its kind (basis
+    ``clips``), else of this project's other takes of that kind (basis ``project``); with neither, no ``etaSeconds``.
+    The times are picked as the estimate picks them (``estimate.clock_rule``): those taken once the heavy slot was
+    held, by median; else only the shortest older one, which may include a wait in the queue."""
+    from backend_service.storyboard.estimate import clock_rule
     counted = [r for r in record.results if r.state != "skipped"]
     finished = [r for r in counted if r.state in ("done", "failed")]
     left = [r for r in counted if r.state in ("queued", "running")]
@@ -157,26 +169,29 @@ def paused_progress(project: Project, record: BatchRecord) -> dict[str, Any]:
         "step": len(finished), "remainingSteps": len(left),
         "remaining": {k: sum(1 for r in left if r.kind == k) for k in ("still", "clip")},
     }
-    own: dict[str, list[float]] = {"still": [], "clip": []}
+    # kind -> (times taken with the slot held, older times)
+    own: dict[str, tuple[list[float], list[float]]] = {"still": ([], []), "clip": ([], [])}
     for result in finished:
-        seconds = step_seconds(project, result)
-        if seconds is not None:
-            own[result.kind].append(seconds)
-    other: dict[str, list[float]] = {"still": [], "clip": []}
+        shot = project.shot(result.shotId)
+        take = shot.take(result.takeId) if shot is not None else None
+        timed = _timed(take.settings or {}, result.kind) if take is not None else None
+        if timed is not None:
+            own[result.kind][0 if timed[1] else 1].append(timed[0])
+    other: dict[str, tuple[list[float], list[float]]] = {"still": ([], []), "clip": ([], [])}
     for shot in project.shots:
         for take in shot.takes:
             for kind in ("still", "clip"):
-                value = (take.settings or {}).get(f"{kind}Seconds")
-                if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
-                    other[kind].append(float(value))
+                timed = _timed(take.settings or {}, kind)
+                if timed is not None:
+                    other[kind][0 if timed[1] else 1].append(timed[0])
     total, basis = 0.0, "clips"
     for result in left:
-        rates = own[result.kind] or other[result.kind]
+        rates = clock_rule(*own[result.kind]) or clock_rule(*other[result.kind])
         if not rates:
             return info  # no basis for this kind: steps only, no time left
-        if not own[result.kind]:
+        if not clock_rule(*own[result.kind]):
             basis = "project"
-        total += sum(rates) / len(rates)
+        total += statistics.median(rates)
     if left:
         info["etaSeconds"], info["etaBasis"] = round(total), basis
     return info

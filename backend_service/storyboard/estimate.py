@@ -97,6 +97,12 @@ def _measured(project: Project, kind: str, model_name: str | None, render_pass: 
                 continue
             rate = float(took) / float(take.measuredSeconds) if kind == "clip" else float(took)  # type: ignore[arg-type]
             (timed if settings.get(f"{kind}Clock") == "slot" else older).append(rate)
+    return clock_rule(timed, older)
+
+
+def clock_rule(timed: list[float], older: list[float]) -> list[float]:
+    """The times to price from: those taken once the heavy slot was held, when there are any; else only the shortest
+    older one, since an older time may include a wait in the queue, which only ever adds time."""
     return timed or ([min(older)] if older else [])
 
 

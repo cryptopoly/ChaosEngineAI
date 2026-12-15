@@ -20,10 +20,11 @@
   justify-content: space-between;
   gap: 12px;
 }
-/* The dialog scrolls; its head (with Close) stays in view. */
+/* The dialog scrolls; its head (with Close) stays in view. A sticky top counts from inside the dialog's 20 px
+   padding, so `top: 0` pushed the head 20 px down over the first row (and showed rows scrolling past above it). */
 .modal-content.variations > .variations__head {
   position: sticky;
-  top: 0;
+  top: -20px;
   z-index: 2;
   margin: -20px -20px 0;
   padding: 20px 20px 8px;

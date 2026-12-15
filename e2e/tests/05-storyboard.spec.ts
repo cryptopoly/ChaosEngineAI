@@ -65,10 +65,13 @@ test("create a project in a portrait aspect ratio and add shots", async ({ page 
   await expect(page.getByText("2 shots · 8 s · 0 stale")).toBeVisible();
   await expect(page.getByText("Not made yet")).toHaveCount(2);
 
-  // The run estimate: no run yet, so one chip says it is not known.
-  await expect(page.getByText("2 shots need a new take")).toBeVisible();
-  await expect(page.getByText("Estimate: unknown until the first run")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Make \d+ missing/ })).toBeVisible(); // held until a model is installed (FU-474, its own test below)
+  // New shots have no prompt yet, so Make leaves them out and says so, with a way to write the first.
+  const unwritten = page.locator(".run-bar__unwritten");
+  await expect(unwritten).toContainText("Shots 1, 2 have no prompt yet, so Make leaves them out.");
+  await expect(page.getByRole("button", { name: /^Make \d+ missing/ })).toHaveCount(0);
+  await unwritten.getByRole("button", { name: "Write the prompt" }).click();
+  await expect(page.locator(".shot-editor h3")).toHaveText("Shot 1");
+  await page.locator(".shot-editor").getByRole("button", { name: "Close" }).click();
 
   // Undo, in the project header, takes the last shot back out.
   await shell(page).getByRole("button", { name: "Undo" }).click();
@@ -299,7 +302,7 @@ test("a project with no cast: add a shot and nothing asks for a character", asyn
   await openProjectTab(page, "Storyboard");
   await page.getByRole("button", { name: "Add shot" }).first().click();
   await expect(page.getByText("1 shot · 4 s · 0 stale")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Make \d+ missing/ })).toBeVisible(); // held until a model is installed (FU-474)
+  await expect(page.locator(".run-bar__unwritten")).toContainText("Shot 1 has no prompt yet"); // and no character asked for
   await openProjectTab(page, "Cast");
   await expect(page.getByText(/^Optional\. A name, a few words/)).toBeVisible();
   await expect(page.getByText(/None yet\./)).toHaveCount(2);
@@ -409,7 +412,7 @@ test("cast: pictures from a chosen file, a paste and a drop on the tab", async (
 });
 
 test("takes: pick another take, then lock the shot and the strip follows", async ({ page, request }) => {
-  const project = await seedProject(request, { name: "Takes Film", shots: 1, takes: 2 });
+  const project = await seedProject(request, { name: "Takes Film", shots: 1, takes: 2, prompt: "a lighthouse at dawn" });
   // The run home has no video model, which holds Make (FU-474, its own test below): answer as with one installed.
   await page.route("**/api/storyboard/projects/*/estimate", (route) =>
     route.fulfill({
@@ -461,7 +464,7 @@ test("takes: pick another take, then lock the shot and the strip follows", async
 
 test("no video model installed: Make is held and says why (FU-474)", async ({ page, request }) => {
   // The run home has no image or video model; the backend's own estimate names what is missing.
-  const project = await seedProject(request, { name: "No Model Film", shots: 1, takes: 1 });
+  const project = await seedProject(request, { name: "No Model Film", shots: 1, takes: 1, prompt: "a lighthouse at dawn" });
   await openProject(page, project.name, "Storyboard");
   const runBar = page.getByRole("region", { name: "Make shots" });
   await expect(runBar).toContainText("No video model is installed.");
@@ -643,10 +646,10 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await expect(page.locator("#project-panel-storyboard")).toBeVisible();
   await expect(rail(page).getByRole("tab", { selected: true })).toHaveAccessibleName(/^(Drafts|Final) /);
 
-  // The Storyboard run bar counts both: one shot has no take, one has a still but no clip.
+  // The Storyboard run bar: neither shot has a prompt, so Make leaves both out and says so (review 2026-12-15).
   const runBar = page.getByRole("region", { name: "Make shots" });
-  await expect(runBar.getByRole("button", { name: /^Make 2 missing/ })).toBeVisible();
-  await expect(runBar).toContainText("2 shots need work: 1 has a still and needs its clip");
+  await expect(runBar.getByRole("button", { name: /^Make \d+ missing/ })).toHaveCount(0);
+  await expect(runBar).toContainText("Shots 1, 2 have no prompt yet, so Make leaves them out.");
   await expect(page.getByRole("group", { name: "Shot lengths" }).getByRole("button")).toHaveCount(2);
 
   // Use the still as a reference: the Cast gets an entry with that picture and the guide ticks Cast.

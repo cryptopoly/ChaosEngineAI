@@ -2080,7 +2080,7 @@
       "noSound": "Esta ventana no puede reproducir sonido, así que el montaje preliminar se reproduce sin él.",
       "titleCard": "Tarjeta de título",
       "endCard": "Tarjeta final",
-      "legendCard": "Tarjeta de título o final (kit de marca)",
+      "legendCard": "Tarjeta de título o final",
       "draftNoteSized": "{n, plural, one {# plano reproduce una toma de borrador.} other {# planos reproducen una toma de borrador.}} Los borradores son más pequeños que la película. Elígelos para el final y ejecuta la pasada final para obtener el tamaño completo."
     },
     "captions": {

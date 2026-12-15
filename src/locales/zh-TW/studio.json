@@ -2080,7 +2080,7 @@
       "noSound": "此視窗無法播放聲音,因此粗剪預覽將不含聲音播放。",
       "titleCard": "片頭卡",
       "endCard": "片尾卡",
-      "legendCard": "片頭或片尾卡(品牌套件)",
+      "legendCard": "片頭或片尾卡",
       "draftNoteSized": "{n, plural, other {# 個鏡頭播放的是草稿版本。}}草稿比影片尺寸小。選入最終輸出並執行，即可得到完整尺寸。"
     },
     "captions": {

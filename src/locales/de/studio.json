@@ -2080,7 +2080,7 @@
       "noSound": "Dieses Fenster kann keinen Ton abspielen, daher läuft der Grobschnitt ohne Ton.",
       "titleCard": "Titelkarte",
       "endCard": "Endkarte",
-      "legendCard": "Titel- oder Endkarte (Markenkit)",
+      "legendCard": "Titel- oder Endkarte",
       "draftNoteSized": "{n, plural, one {# Shot spielt einen Entwurfs-Take ab.} other {# Shots spielen einen Entwurfs-Take ab.}} Entwürfe sind kleiner als der Film. Wähle sie für Final aus und starte den finalen Durchlauf für die volle Größe."
     },
     "captions": {

@@ -2080,7 +2080,7 @@
       "noSound": "Cette fenêtre ne peut pas lire le son : le montage provisoire est joué sans son.",
       "titleCard": "Carton de titre",
       "endCard": "Carton de fin",
-      "legendCard": "Carton de titre ou de fin (kit de marque)",
+      "legendCard": "Carton de titre ou de fin",
       "draftNoteSized": "{n, plural, one {# plan joue une prise brouillon.} other {# plans jouent une prise brouillon.}} Les brouillons sont plus petits que le film. Choisissez-les pour le final et lancez la passe finale pour obtenir la taille réelle."
     },
     "captions": {

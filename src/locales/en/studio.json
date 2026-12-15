@@ -2080,7 +2080,7 @@
       "noSound": "This window cannot play sound, so the rough cut plays without it.",
       "titleCard": "Title card",
       "endCard": "End card",
-      "legendCard": "Title or end card (brand kit)",
+      "legendCard": "Title or end card",
       "draftNoteSized": "{n, plural, one {# shot plays a draft take.} other {# shots play a draft take.}} Drafts are smaller than the film. Choose them for final and run the final pass for the full size."
     },
     "captions": {

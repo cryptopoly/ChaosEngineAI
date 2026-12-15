@@ -2080,7 +2080,7 @@
       "noSound": "Esta janela não pode reproduzir som, então o corte bruto roda sem ele.",
       "titleCard": "Cartão de título",
       "endCard": "Cartão final",
-      "legendCard": "Cartão de título ou final (kit de marca)",
+      "legendCard": "Cartão de título ou final",
       "draftNoteSized": "{n, plural, one {# plano toca uma versão de rascunho.} other {# planos tocam uma versão de rascunho.}} Os rascunhos são menores que o filme. Escolha-os para o final e rode a passagem final para obter o tamanho total."
     },
     "captions": {

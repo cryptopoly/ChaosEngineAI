@@ -368,6 +368,47 @@ export function TimelineLane(props: TimelineLaneProps) {
   );
 }
 
+// ---- the end title (the Timeline step) ----
+export interface TitleLaneProps {
+  label: string;
+  /** Shown in the lane when there is no end title. */
+  emptyText: string;
+  /** The end title after the last shot, or null when it is off. */
+  card: { text: string; start: number; seconds: number } | null;
+}
+
+function TitleLane({ title, pxPerSecond }: { title: TitleLaneProps; pxPerSecond: number }) {
+  const { t } = useTranslation("studio");
+  const card = title.card;
+  return (
+    <div className="timeline__lane timeline__lane--title">
+      <div className="timeline__lane-label">
+        <span className="timeline__lane-name">{title.label}</span>
+      </div>
+      <div className="timeline__track" role="list" aria-label={title.label}>
+        {card ? (
+          <div
+            role="listitem"
+            className="timeline__clip timeline__clip--title"
+            aria-label={t("flow.timeline.titleLane.ariaLabel", {
+              defaultValue: "{lane}, {name}, from {start} to {end} seconds",
+              lane: title.label,
+              name: card.text,
+              start: Math.round(card.start * 10) / 10,
+              end: Math.round((card.start + card.seconds) * 10) / 10,
+            })}
+            style={{ "--clip-x": card.start * pxPerSecond, "--clip-w": Math.max(MIN_BLOCK_PX, card.seconds * pxPerSecond) } as CSSProperties /* card position: computed from time and zoom */}
+          >
+            <span className="timeline__clip-name">{card.text}</span>
+          </div>
+        ) : (
+          <span className="timeline__lane-empty muted-text">{title.emptyText}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ---- the whole timeline ----
 export interface TimelineProps {
   projectId: string;
@@ -390,12 +431,18 @@ export interface TimelineProps {
   scrollRef?: Ref<HTMLDivElement>;
   /** The element that carries `--playhead-x`, so the playing screen can move the line without a render. */
   innerRef?: Ref<HTMLDivElement>;
+  /** The Timeline step's Title lane (the end title after the last shot); absent on the old Mixer. */
+  titleLane?: TitleLaneProps;
 }
 
 export function Timeline(props: TimelineProps) {
   const { durationS, pxPerSecond, playheadS, lanes, laneLabels } = props;
   const { t } = useTranslation("studio");
-  const farthest = lanes.reduce((max, lane) => lane.clips.reduce((m, c) => Math.max(m, c.end), max), durationS);
+  const card = props.titleLane?.card;
+  const farthest = lanes.reduce(
+    (max, lane) => lane.clips.reduce((m, c) => Math.max(m, c.end), max),
+    card ? Math.max(durationS, card.start + card.seconds) : durationS,
+  );
   const widthPx = Math.ceil(farthest * pxPerSecond) + TRACK_PAD_PX;
   const picture = lanes.find((lane) => lane.id === "picture");
   const overlaps = (picture?.clips ?? [])
@@ -441,6 +488,7 @@ export function Timeline(props: TimelineProps) {
               clipSound={props.clipSound}
             />
           ))}
+          {props.titleLane ? <TitleLane title={props.titleLane} pxPerSecond={pxPerSecond} /> : null}
           <div className="timeline__playhead" aria-hidden="true" />
         </div>
       </div>

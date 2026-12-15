@@ -145,7 +145,7 @@ class ScoreTakeTests(_MusicCase):
     def test_times_are_measured_from_runs_here_else_estimated(self):
         pid, _ = self.film()
         info = self.get(f"/projects/{pid}/score")
-        self.assertEqual(info["estimate"], {"seconds": 33.0, "basis": "estimated", "runs": 0})
+        self.assertEqual(info["estimate"], {"seconds": 33.0, "coldSeconds": 0.0, "basis": "estimated", "runs": 0})
         self.make(pid, {"count": 2, "place": False})  # 24 s for 2 takes of 18 s: 0.667 s a second of music
         info = self.get(f"/projects/{pid}/score")
         self.assertEqual((info["estimate"]["basis"], info["estimate"]["runs"]), ("measured", 1))

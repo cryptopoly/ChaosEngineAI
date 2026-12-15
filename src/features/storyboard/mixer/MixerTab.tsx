@@ -1,6 +1,6 @@
 /** The Mixer tab of a project: hear and see the film, place sound, captions (UX spec D.6; export is its own tab, D-65). */
 import { isTauri } from "@tauri-apps/api/core";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   exportStoryboardCaptions,
@@ -35,7 +35,7 @@ import {
   type PendingNudge,
   type TargetKind,
 } from "./mixerLogic";
-import { Timeline, type ClipCommit } from "./Timeline";
+import { Timeline, type ClipCommit, type TitleLaneProps } from "./Timeline";
 import {
   DEFAULT_ZOOM_INDEX,
   ZOOM_LEVELS,
@@ -85,6 +85,26 @@ export interface MixerTabProps {
   render?: UseStoryboardRenderResult;
   /** `guide.quality`, for the Draft tag in the film player. */
   quality?: StoryboardQuality | null;
+  /** The Timeline step's additions (WP6); absent on the old Mixer. */
+  flow?: MixerFlowProps;
+}
+
+/** What the Timeline step adds to the mixer: its lane names, the Title lane, its words, and its cards. */
+export interface MixerFlowProps {
+  laneLabels?: Partial<Record<LaneId, string>>;
+  titleLane?: TitleLaneProps;
+  /** The empty screen's sentence and its button, and the link under the lanes that opens the shots. */
+  emptyText?: string;
+  emptyButtonLabel?: string;
+  openShotsLabel?: string;
+  /** The step's cards under the timeline: they add sound at the playhead and open a lane's Add audio panel. */
+  below?: (ctx: MixerFlowContext) => ReactNode;
+}
+
+export interface MixerFlowContext {
+  playheadS: number;
+  disabled: boolean;
+  openAdd: (lane: AudioLaneId) => void;
 }
 
 type Selection = { type: "clip" | "shot"; id: string } | null;
@@ -104,7 +124,7 @@ function targetKindOf(target: EventTarget | null): TargetKind {
   return "other";
 }
 
-export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, render: shared, quality }: MixerTabProps) {
+export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, render: shared, quality, flow }: MixerTabProps) {
   const { t } = useTranslation("studio");
   const { busy } = story;
   const own = useStoryboardRender(project.id, !shared, () => void story.reload());
@@ -152,6 +172,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
     voice: t("mixer.lane.voice", { defaultValue: "Voice" }),
     sfx: t("mixer.lane.sfx", { defaultValue: "Effects" }),
     music: t("mixer.lane.music", { defaultValue: "Music" }),
+    ...flow?.laneLabels,
   };
   const total = timeline.total;
   const size = exportSize(project.defaults, project.defaults.exportPreset, true);
@@ -499,6 +520,12 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
     else selectNew.current = null;
   }
 
+  /** A card under the timeline opens a lane's Add audio panel, which comes into view above the cards. */
+  function openAddFromCard(lane: AudioLaneId) {
+    setAddLane(lane);
+    requestAnimationFrame(() => root.current?.querySelector(".add-audio")?.scrollIntoView?.({ block: "nearest" }));
+  }
+
   async function relinkClip(path: string) {
     if (!relinkId) return;
     const ok = await story.op("relink", { id: relinkId, path });
@@ -534,9 +561,9 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
 
         {empty ? (
           <div className="empty-state">
-            <p className="muted-text">{t("mixer.emptyShots", { defaultValue: "Nothing to mix yet. Make shots on the Drafts tab first." })}</p>
+            <p className="muted-text">{flow?.emptyText ?? t("mixer.emptyShots", { defaultValue: "Nothing to mix yet. Make shots on the Drafts tab first." })}</p>
             <button type="button" className="primary-button" onClick={() => onOpenShot(null)}>
-              {t("mixer.openStoryboard", { defaultValue: "Open Drafts" })}
+              {flow?.emptyButtonLabel ?? t("mixer.openStoryboard", { defaultValue: "Open Drafts" })}
             </button>
           </div>
         ) : (
@@ -728,10 +755,11 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
               }
               scrollRef={scroller}
               innerRef={timelineInner}
+              titleLane={flow?.titleLane}
             />
             <div className="mixer__links">
               <button type="button" className="mixer__link" onClick={() => onOpenShot(selectedShot?.id ?? null)}>
-                {t("mixer.openInStoryboard", { defaultValue: "Open in Drafts" })}
+                {flow?.openShotsLabel ?? t("mixer.openInStoryboard", { defaultValue: "Open in Drafts" })}
               </button>
               <span className="muted-text">{t("mixer.transitionsNote", { defaultValue: "Transitions shorten the film by their length; the ruler shows the real total." })}</span>
             </div>
@@ -760,6 +788,8 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                 </button>
               </div>
             ) : null}
+
+            {flow?.below ? flow.below({ playheadS, disabled, openAdd: openAddFromCard }) : null}
 
             <CaptionsPanel
               project={project}

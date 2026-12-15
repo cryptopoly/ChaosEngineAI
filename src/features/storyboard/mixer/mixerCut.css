@@ -8,3 +8,19 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* The Timeline step's Title lane: the end title after the last shot (not dragged; set in the step's card). */
+.timeline__clip--title {
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  cursor: default;
+}
+.timeline__lane-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}

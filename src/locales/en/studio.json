@@ -3990,6 +3990,92 @@
       "songIn": "Song in",
       "stops": "{n} to fix",
       "exported": "Exported"
+    },
+    "timeline": {
+      "automatic": "Automatic",
+      "automaticWith": "Automatic ({model})",
+      "effects": {
+        "cancelled": "Stopped. No sound was made.",
+        "describe": "Describe a sound",
+        "hint": "Stone grinding as a gate opens",
+        "make": "Make it at {time}",
+        "making": "Making the sound for {time}…",
+        "model": "Model",
+        "needs": "No sound model can run here ({reason}). Get {model} under Music > Models.",
+        "noModel": "No sound model can run here. Install one under Music > Models.",
+        "none": "No effects",
+        "noneLine": "No effects made in this film. The clips keep their own sound when it is on.",
+        "one": "One effect with {model}",
+        "seconds": "Seconds",
+        "title": "Effects"
+      },
+      "empty": "Nothing to put together yet. Make the clips first.",
+      "heldByBatch": "Wait for the shots being made.",
+      "lane": {
+        "clipSound": "Clip sound",
+        "clips": "Clips",
+        "noTitle": "No title.",
+        "title": "Title"
+      },
+      "loading": "Reading…",
+      "music": {
+        "cancelled": "Stopped. No take was made.",
+        "count": "Takes",
+        "inFilm": "In the film",
+        "length": "{seconds} s: the film's {film} s and {spare} s more, faded out at the end, so the music never stops before the film does.",
+        "make": "{n, plural, one {Make # take} other {Make # takes}}",
+        "makeMore": "{n, plural, one {Make # more take} other {Make # more takes}}",
+        "makingTakes": "{n, plural, one {Making # take…} other {Making # takes…}}",
+        "model": "Model",
+        "needs": "No music model can run here ({reason}). Get {model} under Music > Models.",
+        "noModel": "No music model can run here ({reason}). Install one under Music > Models.",
+        "none": "No music",
+        "noneLine": "No music in this film.",
+        "pause": "Pause {take}",
+        "play": "Play {take}",
+        "take": "Take {n}",
+        "takeOut": "Take the music out of the film",
+        "takes": "{n, plural, one {# take} other {# takes}}",
+        "takesList": "Music takes",
+        "title": "Music",
+        "use": "Use this",
+        "words": "The music in words",
+        "wordsHint": "Instruments, mood, tempo, where it builds and how it ends.",
+        "write": "Write it from the brief",
+        "writing": "Writing…",
+        "written": "Written by {model} in {seconds} s. Change anything before you make the takes."
+      },
+      "notReady": "{model} (not ready)",
+      "openClips": "Open Clips",
+      "openShots": "Open the shots",
+      "stop": "Stop",
+      "time": {
+        "estimated": "Estimated",
+        "estimatedBasis": "Worked out from the model's figures, not yet timed on this computer.",
+        "line": "{what}: about {time}",
+        "measured": "Measured",
+        "measuredBasis": "{n, plural, one {From # run of this model on this computer.} other {From # runs of this model on this computer.}}",
+        "unknown": "{what}: no time known for this model yet."
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}, {name}, from {start} to {end} seconds"
+      },
+      "together": {
+        "body": "Every lane in one place: the clips in their order, the music under them, voice lines, effects and the title. Drag a sound to move it, or its edges to trim it.",
+        "clipSound": "The clips keep their own sound",
+        "clipSoundMixed": "Some shots play their own sound and some do not. Each shot's level is in its inspector.",
+        "endText": "Title",
+        "endTitle": "Show the title at the end",
+        "endTitleNote": "Shown for {seconds} s after the last shot, in the exported film and in the full-film player. The music plays on under it and fades out.",
+        "seconds": "Seconds",
+        "title": "Picture and sound together"
+      },
+      "voice": {
+        "add": "Add a line at {time}",
+        "body": "Add a spoken line from the Voice Library or a file. Make lines in Voice Studio first.",
+        "count": "{n, plural, =0 {No voice lines yet.} one {# voice line in the film.} other {# voice lines in the film.}}",
+        "title": "Voice"
+      }
     }
   }
 }

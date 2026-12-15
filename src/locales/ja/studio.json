@@ -3990,6 +3990,92 @@
       "songIn": "曲あり",
       "stops": "{n} 件を修正",
       "exported": "書き出し済み"
+    },
+    "timeline": {
+      "automatic": "自動",
+      "automaticWith": "自動（{model}）",
+      "effects": {
+        "cancelled": "停止しました。音は作られていません。",
+        "describe": "音を説明",
+        "hint": "門が開くときに石がきしむ音",
+        "make": "{time} に作成",
+        "making": "{time} の音を作成中…",
+        "model": "モデル",
+        "needs": "ここで動くサウンドモデルがありません（{reason}）。音楽 > モデルで {model} を入手してください。",
+        "noModel": "ここで動くサウンドモデルがありません。音楽 > モデルでインストールしてください。",
+        "none": "効果音なし",
+        "noneLine": "この映画では効果音を作りません。オンのとき、クリップは自分の音を保ちます。",
+        "one": "{model} で効果音を 1 つ",
+        "seconds": "秒",
+        "title": "効果音"
+      },
+      "empty": "まだまとめるものがありません。先にクリップを作ってください。",
+      "heldByBatch": "作成中のショットが終わるまでお待ちください。",
+      "lane": {
+        "clipSound": "クリップの音",
+        "clips": "クリップ",
+        "noTitle": "タイトルなし。",
+        "title": "タイトル"
+      },
+      "loading": "読み込み中…",
+      "music": {
+        "cancelled": "停止しました。テイクは作られていません。",
+        "count": "テイク数",
+        "inFilm": "映画で使用中",
+        "length": "{seconds} 秒：映画の {film} 秒と、さらに {spare} 秒。最後はフェードアウトするので、音楽が映画より先に止まることはありません。",
+        "make": "{n, plural, other {テイクを # 個作成}}",
+        "makeMore": "{n, plural, other {テイクをさらに # 個作成}}",
+        "makingTakes": "{n, plural, other {テイクを # 個作成中…}}",
+        "model": "モデル",
+        "needs": "ここで動く音楽モデルがありません（{reason}）。音楽 > モデルで {model} を入手してください。",
+        "noModel": "ここで動く音楽モデルがありません（{reason}）。音楽 > モデルでインストールしてください。",
+        "none": "音楽なし",
+        "noneLine": "この映画には音楽がありません。",
+        "pause": "{take} を一時停止",
+        "play": "{take} を再生",
+        "take": "テイク {n}",
+        "takeOut": "映画から音楽を外す",
+        "takes": "{n, plural, other {# テイク}}",
+        "takesList": "音楽のテイク",
+        "title": "音楽",
+        "use": "これを使う",
+        "words": "音楽を言葉で",
+        "wordsHint": "楽器、雰囲気、テンポ、盛り上がる場所と終わり方。",
+        "write": "ブリーフから書く",
+        "writing": "書いています…",
+        "written": "{model} が {seconds} 秒で書きました。テイクを作る前に自由に変更してください。"
+      },
+      "notReady": "{model}（準備未完了）",
+      "openClips": "クリップを開く",
+      "openShots": "ショットを開く",
+      "stop": "停止",
+      "time": {
+        "estimated": "推定",
+        "estimatedBasis": "モデルの数値から計算。このコンピューターではまだ計測していません。",
+        "line": "{what}：約 {time}",
+        "measured": "計測値",
+        "measuredBasis": "{n, plural, other {このコンピューターでのこのモデルの # 回の実行から。}}",
+        "unknown": "{what}：このモデルの所要時間はまだわかりません。"
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}、{name}、{start} 秒から {end} 秒"
+      },
+      "together": {
+        "body": "すべてのレーンを 1 か所に：順番に並んだクリップ、その下の音楽、ボイスのセリフ、効果音、タイトル。音をドラッグして移動し、端をドラッグしてトリミングします。",
+        "clipSound": "クリップは自分の音を保つ",
+        "clipSoundMixed": "自分の音を鳴らすショットとそうでないショットがあります。各ショットのレベルはインスペクターにあります。",
+        "endText": "タイトル",
+        "endTitle": "最後にタイトルを表示",
+        "endTitleNote": "最後のショットの後に {seconds} 秒表示されます（書き出した映画と映画全体のプレーヤーで）。音楽はその下で続き、フェードアウトします。",
+        "seconds": "秒",
+        "title": "映像と音をまとめて"
+      },
+      "voice": {
+        "add": "{time} にセリフを追加",
+        "body": "ボイスライブラリまたはファイルから話し言葉のセリフを追加します。セリフは先に Voice Studio で作ってください。",
+        "count": "{n, plural, =0 {まだボイスのセリフはありません。} other {映画にボイスのセリフが # 個あります。}}",
+        "title": "ボイス"
+      }
     }
   }
 }

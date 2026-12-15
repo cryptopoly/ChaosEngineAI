@@ -3990,6 +3990,92 @@
       "songIn": "已有歌曲",
       "stops": "{n} 项待修复",
       "exported": "已导出"
+    },
+    "timeline": {
+      "automatic": "自动",
+      "automaticWith": "自动（{model}）",
+      "effects": {
+        "cancelled": "已停止。没有生成声音。",
+        "describe": "描述一个声音",
+        "hint": "大门打开时石头摩擦的声音",
+        "make": "在 {time} 生成",
+        "making": "正在为 {time} 生成声音…",
+        "model": "模型",
+        "needs": "这里没有可运行的音效模型（{reason}）。在 音乐 > 模型 中获取 {model}。",
+        "noModel": "这里没有可运行的音效模型。在 音乐 > 模型 中安装一个。",
+        "none": "无音效",
+        "noneLine": "这部影片不生成音效。开启时，片段保留自己的声音。",
+        "one": "用 {model} 生成一个音效",
+        "seconds": "秒",
+        "title": "音效"
+      },
+      "empty": "还没有可以组合的内容。请先生成片段。",
+      "heldByBatch": "请等待正在生成的镜头完成。",
+      "lane": {
+        "clipSound": "片段声音",
+        "clips": "片段",
+        "noTitle": "无标题。",
+        "title": "标题"
+      },
+      "loading": "正在读取…",
+      "music": {
+        "cancelled": "已停止。没有生成任何版本。",
+        "count": "版本数",
+        "inFilm": "已用于影片",
+        "length": "{seconds} 秒：影片的 {film} 秒再加 {spare} 秒，结尾淡出，音乐不会在影片结束前停下。",
+        "make": "{n, plural, other {生成 # 个版本}}",
+        "makeMore": "{n, plural, other {再生成 # 个版本}}",
+        "makingTakes": "{n, plural, other {正在生成 # 个版本…}}",
+        "model": "模型",
+        "needs": "这里没有可运行的音乐模型（{reason}）。在 音乐 > 模型 中获取 {model}。",
+        "noModel": "这里没有可运行的音乐模型（{reason}）。在 音乐 > 模型 中安装一个。",
+        "none": "无音乐",
+        "noneLine": "这部影片没有音乐。",
+        "pause": "暂停{take}",
+        "play": "播放{take}",
+        "take": "版本 {n}",
+        "takeOut": "从影片中移除音乐",
+        "takes": "{n, plural, other {# 个版本}}",
+        "takesList": "音乐版本",
+        "title": "音乐",
+        "use": "使用这个",
+        "words": "用文字描述音乐",
+        "wordsHint": "乐器、氛围、节奏、在哪里推向高潮以及如何结束。",
+        "write": "根据简介撰写",
+        "writing": "正在撰写…",
+        "written": "由 {model} 在 {seconds} 秒内写成。生成版本之前可以随意修改。"
+      },
+      "notReady": "{model}（未就绪）",
+      "openClips": "打开片段",
+      "openShots": "打开镜头",
+      "stop": "停止",
+      "time": {
+        "estimated": "估算",
+        "estimatedBasis": "根据模型的数据计算，尚未在这台电脑上计时。",
+        "line": "{what}：约 {time}",
+        "measured": "实测",
+        "measuredBasis": "{n, plural, other {来自这台电脑上此模型的 # 次运行。}}",
+        "unknown": "{what}：此模型的用时尚不清楚。"
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}，{name}，从 {start} 秒到 {end} 秒"
+      },
+      "together": {
+        "body": "所有轨道集中在一处：按顺序排列的片段、下方的音乐、人声台词、音效和标题。拖动声音可移动它，拖动边缘可裁剪。",
+        "clipSound": "片段保留自己的声音",
+        "clipSoundMixed": "有些镜头播放自己的声音，有些不播放。每个镜头的音量在其检查器中。",
+        "endText": "标题",
+        "endTitle": "在结尾显示标题",
+        "endTitleNote": "在最后一个镜头之后显示 {seconds} 秒，出现在导出的影片和完整影片播放器中。音乐在其下继续并淡出。",
+        "seconds": "秒",
+        "title": "画面与声音"
+      },
+      "voice": {
+        "add": "在 {time} 添加台词",
+        "body": "从声音库或文件添加一句台词。请先在 Voice Studio 中制作台词。",
+        "count": "{n, plural, =0 {还没有人声台词。} other {影片中有 # 句人声台词。}}",
+        "title": "人声"
+      }
     }
   }
 }

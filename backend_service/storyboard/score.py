@@ -72,8 +72,11 @@ def model_rows(sound: bool) -> list[dict[str, Any]]:
             reason = readiness_error(variant)
         except Exception as exc:  # noqa: BLE001 - an unreadable pack reads as not ready, with the reason
             reason = str(exc)
+        licence = variant.get("licence") or {}
         rows.append({"id": str(variant["id"]), "name": variant.get("name"), "ready": reason is None, "reason": reason,
-                     "minSeconds": variant.get("minSeconds"), "maxSeconds": variant.get("maxSeconds")})
+                     "minSeconds": variant.get("minSeconds"), "maxSeconds": variant.get("maxSeconds"),
+                     # a licence that asks for its name on the screen where its music is made (ACE Music)
+                     "attribution": licence.get("attribution"), "attributionUrl": licence.get("attributionUrl")})
     return rows
 
 
@@ -188,9 +191,9 @@ def measured_runs(model_id: str, kind: str) -> list[tuple[float, float, int]]:
 
 
 def estimate(model_id: str, seconds: float, count: int, sound: bool) -> dict[str, Any]:
-    """How long ``count`` takes of ``seconds`` will take: ``{seconds, basis: measured|estimated, runs}``. Measured
-    from this computer's runs of the same model; the catalogue's figure otherwise (made elsewhere, so estimated).
-    The model's load time is added when it is not loaded."""
+    """How long ``count`` takes of ``seconds`` will take: ``{seconds, coldSeconds, basis: measured|estimated, runs}``.
+    Measured from this computer's runs of the same model; the catalogue's figure otherwise (made elsewhere, so
+    estimated). ``coldSeconds`` is the model's load time, included once in ``seconds`` when it is not loaded."""
     from backend_service import music_runtime
     from backend_service.helpers.music import find_music_variant
 
@@ -203,12 +206,13 @@ def estimate(model_id: str, seconds: float, count: int, sound: bool) -> dict[str
         catalogue = music_runtime.estimate_run(model_id, seconds, count, warm=warm)
     except Exception:  # noqa: BLE001 - a row with no figures: no time to show
         catalogue = {"seconds": None, "coldStartSeconds": 0.0}
+    cold = round(float(catalogue.get("coldStartSeconds") or 0.0), 1)
     runs = measured_runs(model_id, "sound" if sound else "track")
     if runs:
         per = statistics.median(job / n for job, _, n in runs) if sound else statistics.median(job / made for job, made, _ in runs)
         total = per * count if sound else per * seconds * count
-        return {"seconds": round(total + float(catalogue.get("coldStartSeconds") or 0.0), 1), "basis": "measured", "runs": len(runs)}
-    return {"seconds": catalogue.get("seconds"), "basis": "estimated", "runs": 0}
+        return {"seconds": round(total + cold, 1), "coldSeconds": cold, "basis": "measured", "runs": len(runs)}
+    return {"seconds": catalogue.get("seconds"), "coldSeconds": cold, "basis": "estimated", "runs": 0}
 
 
 # ---- the status the step shows ----

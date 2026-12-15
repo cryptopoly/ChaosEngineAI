@@ -3990,6 +3990,92 @@
       "songIn": "Canção incluída",
       "stops": "{n} para corrigir",
       "exported": "Exportado"
+    },
+    "timeline": {
+      "automatic": "Automático",
+      "automaticWith": "Automático ({model})",
+      "effects": {
+        "cancelled": "Parado. Nenhum som foi feito.",
+        "describe": "Descreva um som",
+        "hint": "Pedra rangendo enquanto um portão se abre",
+        "make": "Fazer em {time}",
+        "making": "Fazendo o som para {time}…",
+        "model": "Modelo",
+        "needs": "Nenhum modelo de som pode ser executado aqui ({reason}). Obtenha {model} em Música > Modelos.",
+        "noModel": "Nenhum modelo de som pode ser executado aqui. Instale um em Música > Modelos.",
+        "none": "Sem efeitos",
+        "noneLine": "Nenhum efeito é feito neste filme. Os clipes mantêm o próprio som quando ele está ativado.",
+        "one": "Um efeito com {model}",
+        "seconds": "Segundos",
+        "title": "Efeitos"
+      },
+      "empty": "Ainda não há nada para montar. Faça os clipes primeiro.",
+      "heldByBatch": "Aguarde os planos que estão sendo feitos.",
+      "lane": {
+        "clipSound": "Som dos clipes",
+        "clips": "Clipes",
+        "noTitle": "Sem título.",
+        "title": "Título"
+      },
+      "loading": "Lendo…",
+      "music": {
+        "cancelled": "Parado. Nenhuma versão foi feita.",
+        "count": "Versões",
+        "inFilm": "No filme",
+        "length": "{seconds} s: os {film} s do filme e mais {spare} s, com fade no final, para que a música nunca pare antes do filme.",
+        "make": "{n, plural, one {Fazer # versão} other {Fazer # versões}}",
+        "makeMore": "{n, plural, one {Fazer mais # versão} other {Fazer mais # versões}}",
+        "makingTakes": "{n, plural, one {Fazendo # versão…} other {Fazendo # versões…}}",
+        "model": "Modelo",
+        "needs": "Nenhum modelo de música pode ser executado aqui ({reason}). Obtenha {model} em Música > Modelos.",
+        "noModel": "Nenhum modelo de música pode ser executado aqui ({reason}). Instale um em Música > Modelos.",
+        "none": "Sem música",
+        "noneLine": "Este filme não tem música.",
+        "pause": "Pausar {take}",
+        "play": "Tocar {take}",
+        "take": "Versão {n}",
+        "takeOut": "Tirar a música do filme",
+        "takes": "{n, plural, one {# versão} other {# versões}}",
+        "takesList": "Versões da música",
+        "title": "Música",
+        "use": "Usar esta",
+        "words": "A música em palavras",
+        "wordsHint": "Instrumentos, clima, andamento, onde cresce e como termina.",
+        "write": "Escrever a partir do briefing",
+        "writing": "Escrevendo…",
+        "written": "Escrito por {model} em {seconds} s. Mude o que quiser antes de fazer as versões."
+      },
+      "notReady": "{model} (não está pronto)",
+      "openClips": "Abrir Clipes",
+      "openShots": "Abrir os planos",
+      "stop": "Parar",
+      "time": {
+        "estimated": "Estimado",
+        "estimatedBasis": "Calculado a partir dos números do modelo, ainda não medido neste computador.",
+        "line": "{what}: cerca de {time}",
+        "measured": "Medido",
+        "measuredBasis": "{n, plural, one {De # execução deste modelo neste computador.} other {De # execuções deste modelo neste computador.}}",
+        "unknown": "{what}: ainda não há tempo conhecido para este modelo."
+      },
+      "titleLane": {
+        "ariaLabel": "{lane}, {name}, de {start} a {end} segundos"
+      },
+      "together": {
+        "body": "Todas as faixas em um só lugar: os clipes em ordem, a música embaixo, as falas, os efeitos e o título. Arraste um som para movê-lo, ou as bordas para cortá-lo.",
+        "clipSound": "Os clipes mantêm o próprio som",
+        "clipSoundMixed": "Alguns planos tocam o próprio som e outros não. O nível de cada plano fica no inspetor dele.",
+        "endText": "Título",
+        "endTitle": "Mostrar o título no final",
+        "endTitleNote": "Aparece por {seconds} s depois do último plano, no filme exportado e no player do filme inteiro. A música continua por baixo e some aos poucos.",
+        "seconds": "Segundos",
+        "title": "Imagem e som juntos"
+      },
+      "voice": {
+        "add": "Adicionar uma fala em {time}",
+        "body": "Adicione uma fala da Biblioteca de vozes ou de um arquivo. Crie as falas primeiro no Voice Studio.",
+        "count": "{n, plural, =0 {Nenhuma fala ainda.} one {# fala no filme.} other {# falas no filme.}}",
+        "title": "Voz"
+      }
     }
   }
 }

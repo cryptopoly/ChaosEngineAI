@@ -15,7 +15,15 @@ from typing import Any
 
 # Words in the brief that ask for a voice lane or captions. Music is always expected (an ad film has a bed).
 _VOICE_WORDS = re.compile(r"\b(voice|voiceover|voice-over|narrat\w*|speech|spoken|speak\w*|dialogue|presenter)\b", re.I)
-_NO_MUSIC_WORDS = re.compile(r"\b(no|without( any)?) (background )?(music|score|soundtrack)\b", re.I)
+# "No music" for the FILM, not "no background music in the clips": a brief that wants a score and wants the clips
+# to carry only their own sound says both (2026-12-15: "Only sound effects in the clips, so no background music
+# please" read as "no score", and a film that asked for a full-minute score would have finished without one).
+_NO_MUSIC_WORDS = re.compile(r"\b(?:no|without(?: any)?|zero|not? any)\s+(?:background\s+|backing\s+)?(?:music|score|soundtrack)\b"
+                             r"|\b(?:music|score|soundtrack)[\s-]free\b|\bsilent (?:film|movie)\b", re.I)
+_MUSIC_WORDS = re.compile(r"\b(?:music\w*|score|soundtrack|orchestral|instrumental|theme tune|anthem)\b", re.I)
+# A sentence about the clips or shots is about the sound inside each clip, never about the film's score.
+_IN_CLIPS = re.compile(r"\b(?:clips?|shots?|scenes?|footage|video model)\b", re.I)
+_SENTENCES = re.compile(r"[^.!?;\n]+")
 _CAPTION_WORDS = re.compile(r"\b(caption\w*|subtitle\w*)\b", re.I)
 # A brief that asks for a subtitle file accepts captions written as an .srt instead of drawn into the picture.
 _SRT_WORDS = re.compile(r"\b(srt|subtitle file|caption file)\b", re.I)
@@ -52,6 +60,19 @@ def target_seconds(goal: str) -> float | None:
         if seconds >= _MIN_FILM_SECONDS and (best is None or seconds > best):
             best = float(seconds)
     return best
+
+
+def says_no_music(goal: str) -> bool:
+    """The brief says the film has no music: "no music", "without a score", "a silent film". Not when the words are
+    about the clips ("no background music in the clips", "only sound effects in the clips, so no background music"),
+    and not when another sentence asks for music ("a fantasy score that builds"): asking wins over a vague "no"."""
+    film_no = asks = False
+    for sentence in _SENTENCES.findall(goal or ""):
+        if _NO_MUSIC_WORDS.search(sentence):
+            film_no = film_no or not _IN_CLIPS.search(sentence)
+        elif _MUSIC_WORDS.search(sentence):
+            asks = True
+    return film_no and not asks
 
 
 def wants_voice(goal: str) -> bool:
@@ -117,7 +138,7 @@ class FilmState:
     def wants_music(self, goal: str) -> bool:
         """Every film gets music unless the brief says none, or no music model can run here: a film without music is
         worth more than a run that asks for a missing model until it gives up."""
-        return "music" in self.made or not (self.no_music_model or _NO_MUSIC_WORDS.search(goal or ""))
+        return "music" in self.made or not (self.no_music_model or says_no_music(goal))
 
     def wants_voice(self, goal: str) -> bool:
         return wants_voice(goal) or "voice" in self.made

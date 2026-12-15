@@ -55,7 +55,7 @@ class StoryboardGuidePhaseTests(unittest.TestCase):
         phase = self.phase_mod.run(SimpleNamespace(backend_reachable=True), self.suite)
         report = [(c.name, c.status, c.reason) for c in phase.checks]
         self.assertEqual(phase.status, "pass", report)
-        self.assertEqual(len(phase.checks), 6)
+        self.assertEqual(len(phase.checks), 7)
         self.assertEqual([c.status for c in phase.checks].count("fail"), 0, report)
         left = [p for p in self.root.iterdir() if p.is_dir()] if self.root.exists() else []
         self.assertEqual(left, [])

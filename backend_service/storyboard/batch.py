@@ -590,8 +590,12 @@ class Batch:
         if take is None:
             take = Take(id=new_id("t"), createdAt=time.time(), origin="batch", renderPass=render_pass)  # type: ignore[arg-type]
             if from_still:
-                take.renderPass = shot.active().renderPass  # type: ignore[union-attr]
                 old = shot.active()
+                # The new clip goes with the still's size, not the pass of the old clip (a full still whose draft
+                # clip made the take a draft gives a full take when its clip is made at the full size).
+                from backend_service.storyboard.quality import half_size
+
+                take.renderPass = "draft" if half_size(p, old, "still") == "draft" else "final"  # type: ignore[arg-type]
                 take.still, take.hashes = old.still, {"still": old.hashes["still"]} if "still" in old.hashes else {}  # type: ignore[union-attr]
                 take.settings = {k: v for k, v in old.settings.items() if k in _STILL_KEYS}  # type: ignore[union-attr]
             elif kind == "still" and self.what == "redo-still" and active is not None and active.clip:
@@ -600,6 +604,8 @@ class Batch:
                 take.hashes = {"clip": active.hashes["clip"]} if "clip" in active.hashes else {}
             shot.takes.append(take)
             self._takes[shot_id] = take.id
+        if kind == "clip" and render_pass == "draft":
+            take.renderPass = "draft"  # either half at the draft size makes the take a draft (as a variation's)
         put_media(folder, shot, take, kind, path, info)
         result = self._result(p, shot_id, kind)
         if result is not None:

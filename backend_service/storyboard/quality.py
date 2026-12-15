@@ -10,6 +10,13 @@ A model makes a project's size on its own grid (LTX-2.3 makes 1280 x 720 as 1248
 the right size when it matches either the project's size or the size the project's model makes for it (the helper
 the generators use, ``normalize_video_size`` / ``normalize_image_size``). With no known model, a half within one
 grid step (``GRID``) of the project's size on each side counts as right.
+
+Sizes (the step flow, schema 4): each half is also called ``draft`` or ``full`` by the size it recorded, not by the
+take's pass, since a take keeps the pass of its still when a clip at another size completes it. A half counts as a
+draft when its area is at most halfway between the draft size and the film's (the rule of
+``variations.half_is_draft``); a half with no recorded size, or a film whose draft is no smaller, falls back to the
+pass. ``clipSizes`` says it for each shot's clip in use, and ``smallClips`` lists the shots that ask for the full size
+(``Shot.clipSize``) while the clip in use is a draft.
 """
 
 from __future__ import annotations
@@ -69,6 +76,49 @@ def model_sizes(project: Project) -> dict[str, tuple[int, int] | None]:
     return out
 
 
+def draft_sizes(project: Project) -> dict[str, tuple[int, int]]:
+    """The draft size of stills and clips for the project's size, each kept at or above its model's smallest side
+    (the sizes a draft batch is made at, ``routes.storyboard._draft_sizes``)."""
+    from backend_service.storyboard.batch import draft_size
+
+    d = project.defaults
+    sides = _min_sides(project)
+    return {kind: draft_size(d.width, d.height, sides[kind]) for kind in ("still", "clip")}
+
+
+def _min_sides(project: Project) -> dict[str, int | None]:
+    out: dict[str, int | None] = {"still": None, "clip": None}
+    try:
+        if project.defaults.imageModel:
+            from backend_service.helpers.images import _find_image_variant
+
+            out["still"] = _num((_find_image_variant(project.defaults.imageModel) or {}).get("minSide"))
+        if project.defaults.videoModel:
+            from backend_service.helpers.video import _find_video_variant
+
+            out["clip"] = _num((_find_video_variant(project.defaults.videoModel) or {}).get("minSide"))
+    except Exception:  # noqa: BLE001 - a catalog problem keeps the plain half size
+        pass
+    return out
+
+
+def size_of(project: Project, size: dict[str, int] | None, draft: tuple[int, int], render_pass: str) -> str:
+    """``draft`` or ``full`` for a half of this recorded size; the pass decides when the size is not known."""
+    full = project.defaults.width * project.defaults.height
+    if size is None or draft[0] * draft[1] >= full:
+        return "draft" if render_pass == "draft" else "full"
+    return "draft" if size["width"] * size["height"] <= (draft[0] * draft[1] + full) / 2 else "full"
+
+
+def half_size(project: Project, take: Take, kind: str, sizes: dict[str, tuple[int, int]] | None = None) -> str | None:
+    """``draft`` or ``full`` for one half of a take by the size it recorded; None when the take has no such half."""
+    if not getattr(take, kind):
+        return None
+    sizes = draft_sizes(project) if sizes is None else sizes
+    half = _half(take.settings or {}, kind, last=kind == "clip" or not take.clip)
+    return size_of(project, half, sizes[kind], take.renderPass)
+
+
 def _stale(size: dict[str, int] | None, draft: bool, project: Project,
            aligned: tuple[int, int] | None = None, known: bool = False) -> bool:
     """``aligned`` is the size the half's model makes for the project's size; ``known`` says it is the model's own."""
@@ -86,31 +136,41 @@ def _stale(size: dict[str, int] | None, draft: bool, project: Project,
 
 
 def take_quality(project: Project, take: Take,
-                 aligned: dict[str, tuple[int, int] | None] | None = None) -> dict[str, Any]:
-    """``{"pass", "draft", "still", "clip", "stillStale", "clipStale"}`` for one take (sizes None when unknown)."""
+                 aligned: dict[str, tuple[int, int] | None] | None = None,
+                 sizes: dict[str, tuple[int, int]] | None = None) -> dict[str, Any]:
+    """``{"pass", "draft", "still", "clip", "stillStale", "clipStale", "stillSize", "clipSize"}`` for one take (sizes
+    None when unknown; ``stillSize`` / ``clipSize`` ``draft`` or ``full``, None for a half the take does not have)."""
     settings = take.settings or {}
     aligned = model_sizes(project) if aligned is None else aligned
+    sizes = draft_sizes(project) if sizes is None else sizes
     draft = take.renderPass == "draft"
     still = _half(settings, "still", last=not take.clip) if take.still else None
     clip = _half(settings, "clip", last=True) if take.clip else None
     return {"pass": take.renderPass, "draft": draft, "still": still, "clip": clip,
             "stillStale": _stale(still, draft, project, aligned["still"], aligned["still"] is not None),
-            "clipStale": _stale(clip, draft, project, aligned["clip"], aligned["clip"] is not None)}
+            "clipStale": _stale(clip, draft, project, aligned["clip"], aligned["clip"] is not None),
+            "stillSize": size_of(project, still, sizes["still"], take.renderPass) if take.still else None,
+            "clipSize": size_of(project, clip, sizes["clip"], take.renderPass) if take.clip else None}
 
 
 def quality(project: Project) -> dict[str, Any]:
     """The project's quality block: the film's size and rate, every take's label (``takes[shotId][takeId]``), the
     shots whose active take is a draft, and those whose active take no longer matches the format."""
     takes: dict[str, dict[str, Any]] = {}
-    drafts, stale = [], []
+    drafts, stale, small = [], [], []
+    clip_sizes: dict[str, str | None] = {}
     aligned = model_sizes(project)
+    sizes = draft_sizes(project)
     for shot in project.shots:
-        labels = {take.id: take_quality(project, take, aligned) for take in shot.takes}
+        labels = {take.id: take_quality(project, take, aligned, sizes) for take in shot.takes}
         if labels:
             takes[shot.id] = labels
         active = labels.get(shot.activeTake or "")
+        clip_sizes[shot.id] = active["clipSize"] if active is not None else None
         if active is None:
             continue
+        if active["clipSize"] == "draft" and shot.clipSize == "full":
+            small.append(shot.id)
         if active["draft"]:
             drafts.append(shot.id)
         if active["stillStale"] or active["clipStale"]:
@@ -119,6 +179,8 @@ def quality(project: Project) -> dict[str, Any]:
 
     d = project.defaults
     draft_w, draft_h = draft_size(d.width, d.height)  # before a model's minimum side; a take records its real size
+    clip_w, clip_h = sizes["clip"]
     return {"target": {"width": d.width, "height": d.height, "fps": d.fps},
             "draftSize": {"width": draft_w, "height": draft_h}, "draftShots": drafts, "staleShots": stale,
-            "takes": takes}
+            "takes": takes, "draftClipSize": {"width": clip_w, "height": clip_h}, "clipSizes": clip_sizes,
+            "smallClips": small}

@@ -68,6 +68,36 @@
   color: var(--muted);
   white-space: nowrap;
 }
+/* A render being made or paused on the step (review M2): a dot before its short line. */
+.stage-rail__look--making,
+.stage-rail__look--paused {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.stage-rail__look--making::before,
+.stage-rail__look--paused::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent-storyboard);
+}
+.stage-rail__look--making::before {
+  animation: stage-rail-pulse 1.4s ease-in-out infinite;
+}
+.stage-rail__look--paused {
+  color: var(--warning);
+}
+.stage-rail__look--paused::before {
+  background: var(--warning);
+}
+@keyframes stage-rail-pulse {
+  50% { opacity: 0.3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-rail__look--making::before { animation: none; }
+}
 /* Overview, the Board and the Editor: tabs, not stages; one line, as tall as the stage chips beside them. */
 .stage-rail__step.stage-rail__step--tab {
   display: inline-flex;

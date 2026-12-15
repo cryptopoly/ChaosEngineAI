@@ -5,6 +5,7 @@
  * and the picture picker's focus hook are stand-ins.
  */
 import { isValidElement, type ReactElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { StoryboardCandidate, StoryboardCandidateJob, StoryboardProject, StoryboardReference } from "../../../../types";
 
@@ -229,6 +230,31 @@ describe("the Cast step", () => {
     expect(step.story.op).toHaveBeenCalledWith("set_flow", { castSkipped: true });
     step.button("Add a place")!.onClick();
     expect(step.story.op).toHaveBeenCalledWith("add_reference", { kind: "place", name: "" });
+  });
+
+  it("gives the one bright Make to the first character the film waits for, and names one in no shot (review M4, M5)", () => {
+    const shotWith = (id: string, refs: string[]) => ({ id, title: "", stillPrompt: "", motionPrompt: "", referenceImages: refs, castOut: [], takes: [] });
+    const withShots = {
+      ...project({ characters: [ref("r_a", { name: "Mara", images: [{ path: "m.png", hash: "h" }] }), ref("r_b", { name: "Theo" }), ref("r_c", { name: "Skipper" })] }),
+      shots: [shotWith("s1", ["r_a", "r_b"])],
+    } as unknown as StoryboardProject;
+    const cards = mountStep(CastStep, withShots).find(RefCard).map((el) => el.props as { primary: boolean; inNoShot: boolean });
+    expect(cards.map((c) => c.primary)).toEqual([false, true, false]);
+    expect(cards.map((c) => c.inNoShot)).toEqual([false, false, true]);
+    // Before the shots are written, every character counts: the first without a picture has the bright Make.
+    const before = mountStep(CastStep, project({ characters: [ref("r_b", { name: "Theo" }), ref("r_c", { name: "Skipper" })] })).find(RefCard);
+    expect(before.map((el) => (el.props as { primary: boolean; inNoShot: boolean }).primary)).toEqual([true, false]);
+    expect(before.map((el) => (el.props as { inNoShot: boolean }).inNoShot)).toEqual([false, false]);
+  });
+
+  it("a card in no shot says so beside Remove; a card that is not the first keeps a quiet Make", () => {
+    const skipper = ref("r_c", { name: "Skipper", description: "an old sailor" });
+    const html = renderToStaticMarkup(mountHook(() => RefCard({ story: story() as unknown as UseStoryboardResult, project: project({ characters: [skipper] }), reference: skipper, kind: "character", onOwnPicture: vi.fn(), inNoShot: true }) as El).now);
+    expect(html).toContain("Skipper is in none of the shots, so the film does not wait for this picture.");
+    expect(html).toMatch(/class="secondary-button"[^>]*><svg[^]*?Make 4 pictures/);
+    const first = renderToStaticMarkup(mountHook(() => RefCard({ story: story() as unknown as UseStoryboardResult, project: project({ characters: [skipper] }), reference: skipper, kind: "character", onOwnPicture: vi.fn(), primary: true }) as El).now);
+    expect(first).toMatch(/class="primary-button"[^>]*><svg/);
+    expect(first).not.toContain("in none of the shots");
   });
 
   it("shows one card per character and place", () => {

@@ -9,8 +9,8 @@ import { useTranslation } from "react-i18next";
 import { ExpandIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
 import { formatDuration } from "../../../../components/RunEstimateStrip";
 import type { JobProgress, StoryboardTake, VariationCount } from "../../../../types";
-import { BatchBar } from "../../BatchBar";
-import { PausedBatchBar } from "../../PausedBatchBar";
+import { BatchBar, batchStep, batchTitle } from "../../BatchBar";
+import { PausedBatchBar, pausedCounts, pausedTitle } from "../../PausedBatchBar";
 import { ProjectImage, useProjectFileUrl } from "../../ProjectMedia";
 import type { TFn } from "../../qualityText";
 import { isBatchRunning } from "../../storyboardLogic";
@@ -151,8 +151,9 @@ export function FlowTile({ projectId, take, kind, name, picked, badges, disabled
         {badges}
       </span>
       <span className="flow-tile__label">{name}</span>
+      {/* Above the name, never on it (review m1): the name keeps the bottom line, the open button its corner. */}
+      {tools ? <span className="flow-tile__extra">{tools}</span> : null}
       <span className="flow-tile__tools">
-        {tools}
         <button type="button" className="secondary-button icon-button" aria-label={t("flow.pictures.tile.open", { defaultValue: "Open {name} large", name })}
           title={t("viewer.open", { defaultValue: "Open large" })} onClick={onOpen}>
           <ExpandIcon />
@@ -162,13 +163,17 @@ export function FlowTile({ projectId, take, kind, name, picked, badges, disabled
   );
 }
 
-/** A picture or clip on its way: waiting its turn, or being made. */
+/** A picture or clip on its way: waiting its turn, being made, or waiting in a paused run (review M3). */
 export function MakingTile({ slot, name }: { slot: MakingSlot; name: string }) {
   const { t } = useTranslation("studio");
   return (
     <div className={`flow-tile flow-tile--making flow-tile--${slot.state}`} role="group" aria-label={name}>
       <span className="flow-tile__making">
-        {slot.state === "running" ? t("flow.pictures.making.now", { defaultValue: "Making…" }) : t("flow.pictures.making.waiting", { defaultValue: "Waiting its turn" })}
+        {slot.state === "running"
+          ? t("flow.pictures.making.now", { defaultValue: "Making…" })
+          : slot.state === "paused"
+            ? t("flow.pictures.making.paused", { defaultValue: "Waiting: paused" })
+            : t("flow.pictures.making.waiting", { defaultValue: "Waiting its turn" })}
       </span>
       <span className="flow-tile__label">{name}</span>
     </div>
@@ -201,15 +206,40 @@ export function MoreTile({
           <PlusIcon aria-hidden="true" /> {label}
         </button>
       </div>
-      <span className="muted-text">{time}</span>
+      {time ? <span className="muted-text">{time}</span> : null}
     </div>
   );
 }
 
-/** The running or paused run: where it is, Pause, Resume and Cancel; nothing when no run is live. */
-export function RunStrip({ story, hold }: { story: UseStoryboardResult; hold: string | null }) {
+/**
+ * The running or paused run: where it is, Pause, Resume and Stop; nothing when no run is live. It shows in full only
+ * on its own step (`batchStep`: Pictures while it has pictures to make, else Clips); on the other step it is one line
+ * that names it and opens its step (review M2).
+ */
+export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardResult; hold: string | null; step?: "pictures" | "clips"; onTab?: (tab: "pictures" | "clips") => void }) {
+  const { t } = useTranslation("studio");
+  const tf = t as unknown as TFn;
   const batch = story.batch;
-  if (batch && isBatchRunning(batch)) {
+  const live = batch && (isBatchRunning(batch) || (batch.state === "paused" && story.resumeBatch));
+  if (!batch || !live) return null;
+  const own = batchStep(batch);
+  if (step && own !== step) {
+    const paused = batch.state === "paused";
+    const { left } = pausedCounts(batch, null);
+    const text = paused ? `${pausedTitle(tf, batch)}: ${t("flow.run.toMake", { defaultValue: "{n} to make", n: left })}` : batchTitle(tf, batch);
+    const names = { pictures: t("flow.step.pictures", { defaultValue: "Pictures" }), clips: t("flow.step.clips", { defaultValue: "Clips" }) };
+    return (
+      <p className={`flow-run-link${paused ? " flow-run-link--paused" : ""}`} role="status">
+        <span>{text}</span>
+        {onTab ? (
+          <button type="button" className="flow-run-link__go" onClick={() => onTab(own)}>
+            {t("flow.export.goTo", { defaultValue: "Go to {step}", step: names[own] })}
+          </button>
+        ) : null}
+      </p>
+    );
+  }
+  if (isBatchRunning(batch)) {
     return (
       <div className="run-bar run-bar--running">
         <BatchBar batch={batch} progress={(story.batchProgress as JobProgress | null) ?? null} onCancel={() => void story.cancelBatch()}
@@ -218,13 +248,10 @@ export function RunStrip({ story, hold }: { story: UseStoryboardResult; hold: st
       </div>
     );
   }
-  if (batch?.state === "paused" && story.resumeBatch) {
-    return (
-      <div className="run-bar run-bar--running">
-        <PausedBatchBar batch={batch} progress={story.batchProgress ?? null} busy={story.busy} hold={hold}
-          onResume={() => void story.resumeBatch?.()} onCancel={() => void story.cancelBatch()} />
-      </div>
-    );
-  }
-  return null;
+  return (
+    <div className="run-bar run-bar--running">
+      <PausedBatchBar batch={batch} progress={story.batchProgress ?? null} busy={story.busy} hold={hold}
+        onResume={() => void story.resumeBatch?.()} onCancel={() => void story.cancelBatch()} />
+    </div>
+  );
 }

@@ -36,7 +36,7 @@ describe("pause and resume in the batch bar", () => {
     expect(html).toContain("5 of 12 steps done, 7 left");
     expect(html).toContain("about 14 min left");
     expect(html).toMatch(/class="primary-button"[^>]*>Resume</);
-    expect(html).toContain("Cancel batch");
+    expect(html).toContain(">Stop the rest</button>");
   });
 
   it("counts from the record before the bar data comes, and says when the user paused", () => {

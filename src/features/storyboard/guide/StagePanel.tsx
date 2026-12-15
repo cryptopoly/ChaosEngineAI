@@ -107,9 +107,11 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
   // Open Export on Export, Open the Storyboard on the Storyboard: nothing to do. A button that scrolls to the Song
   // section still does something on Plan.
   const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
-  // On Pictures the step's own card has the same Make (m14): the step line keeps its sentence only. On Clips the step
-  // line's Make does more than the card's (pictures first for shots without one), so it stays.
-  const sameMake = destination?.kind === "batch" && destination.tab === currentTab && action === "make-pictures";
+  // On Pictures and Clips the step's own card has the Make (m14, review M4): the step line keeps its sentence only, so
+  // the step has one bright button. A shot with no picture yet is sent to Pictures from the Clips card. A paused run
+  // is resumed from its own bar on its step, never from a second Resume here.
+  const sameMake = destination?.tab === currentTab
+    && ((destination?.kind === "batch" && (action === "make-pictures" || action === "make-clips")) || destination?.kind === "resume");
   // By hand with no shot yet, on the tab where a shot is added: the line says that. The stage's own sentence
   // ("Write the shots first.") would send the owner away from the Add shot button under it.
   const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "pictures" && currentTab === "pictures";
@@ -143,7 +145,8 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
       </p>
       {(nothing ?? noModel) && !noButton && !view ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
       {view ? (
-        <button type="button" className="primary-button stage-rail__button stage-rail__open" onClick={view.onClick}>
+        // A way back to the steps, not the view's own work (the Board's Order, review M4): not the bright button.
+        <button type="button" className="secondary-button stage-rail__button stage-rail__open" onClick={view.onClick}>
           {t("flow.line.open", { defaultValue: "Open {step}", step: view.label })}
         </button>
       ) : prev || next ? (
@@ -154,7 +157,8 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
             </button>
           ) : null}
           {next ? (
-            <button type="button" className="secondary-button stage-rail__next" onClick={next.onClick}>
+            // One bright button a step (review M4): Next once the step is done, else the step's own action.
+            <button type="button" className={`${shown.stage.status === "done" ? "primary-button" : "secondary-button"} stage-rail__next`} onClick={next.onClick}>
               {t("flow.line.next", { defaultValue: "Next: {step}", step: next.label })}
             </button>
           ) : null}

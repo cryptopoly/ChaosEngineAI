@@ -93,7 +93,7 @@ describe("the run bar of a variations run", () => {
     const run = batch("more-stills", [{ state: "running" }]);
     const one = renderToStaticMarkup(<BatchBar batch={run} onCancel={noop} waiting={1} onCancelWaiting={noop} />);
     expect(one).toContain(">Cancel the waiting run</button>");
-    expect(one).toContain(">Cancel batch</button>");
+    expect(one).toContain(">Stop the rest</button>");
     expect(renderToStaticMarkup(<BatchBar batch={run} onCancel={noop} waiting={2} onCancelWaiting={noop} />)).toContain(">Cancel the 2 waiting runs</button>");
     expect(renderToStaticMarkup(<BatchBar batch={run} onCancel={noop} waiting={0} onCancelWaiting={noop} />)).not.toContain("waiting run");
   });

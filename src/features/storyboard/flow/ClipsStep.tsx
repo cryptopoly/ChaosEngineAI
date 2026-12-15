@@ -11,7 +11,7 @@ import type { StoryboardTooLong } from "../../../api/storyboard";
 import type { StoryboardShot, VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
 import type { TFn } from "../qualityText";
-import { modelsMissingReason } from "../storyboardLogic";
+import { isBatchRunning, modelsMissingReason } from "../storyboardLogic";
 import { ClipRow } from "./clips/ClipRow";
 import { SizeSwitch } from "./clips/SizeSwitch";
 import {
@@ -78,6 +78,8 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const inFilm = shots.filter(hasClipInFilm).length;
   const noPicture = shots.filter((s) => makesPicture(s) && s.startFrom !== "upload" && s.status !== "missing" && !pickedPicture(s)).length;
   const runs = [story.batch, ...(story.waitingRuns ?? [])];
+  // A live run has the one clock: its bar's time left. The card and the rows show none while it is (review M3).
+  const clockInBar = isBatchRunning(story.batch) || story.batch?.state === "paused";
   const target = quality?.target;
   const draftSize = quality?.draftClipSize ?? quality?.draftSize;
   const shape = (target ? { "--flow-ratio": `${target.width} / ${target.height}` } : {}) as CSSProperties;
@@ -157,7 +159,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
 
   return (
     <div className="flow-make" style={shape} ref={list}>
-      <RunStrip story={story} hold={hold} />
+      <RunStrip story={story} hold={hold} step="clips" onTab={onTab} />
       <section className="flow-make__card" aria-label={t("flow.clips.title", { defaultValue: "Clips" })}>
         <ProgressLine text={t("flow.clips.progress", { defaultValue: "{n} of {total} shots have a clip in the film.", n: inFilm, total: shots.length })} done={inFilm} total={shots.length}>
           <span className="flow-make__eyebrow" id="flow-clips-all-size">{t("flow.clips.size.all", { defaultValue: "New clips, every shot" })}</span>
@@ -187,7 +189,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           ) : null}
         </div>
         {noModel ? <p className="callout warning" role="note">{noModel}</p> : null}
-        {missing.length > 0 ? (
+        {missing.length > 0 && !clockInBar ? (
           <TimeLine figure={missingTime} basis={basisText(tf, missingTime)}
             what={model
               ? t("flow.clips.timeWhatModel", { defaultValue: "{seconds} s of clips with {model}", seconds: Math.round(seconds * 10) / 10, model })
@@ -214,7 +216,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           <ClipRow key={shot.id} project={project} shot={shot} number={index + 1} quality={quality}
             slots={makingSlots(runs, shot, "clip")} failure={failure}
             count={counts[shot.id] ?? 2} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
-            perClip={own(shot)} perFullClip={perFull.get(shot.id) ?? null} hold={hold} makeOff={off} busy={story.busy}
+            perClip={own(shot)} perFullClip={perFull.get(shot.id) ?? null} hold={hold} makeOff={off} busy={story.busy} noClock={clockInBar}
             notice={notice ? <p className="muted-text" role="status">{notice}</p> : null}
             onSize={(next) => void story.op("set_clip_size", { size: next, shotIds: [shot.id] })}
             onPick={(clip) => void pick(shot, clip)}

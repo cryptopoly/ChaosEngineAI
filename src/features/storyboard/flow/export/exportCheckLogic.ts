@@ -9,6 +9,8 @@
 import type { StoryboardGuide, StoryboardProject, StoryboardStage, StoryboardTimeline } from "../../../../types";
 import { fixForAction, type LocalLine, type ReadinessFix } from "../../exportReadiness";
 import { exportedSeconds } from "../../mixer/mixerLogic";
+import { inAnyShot } from "../shots/shotsLogic";
+import { uncastNames, uncastShotIds } from "../shots/uncastLogic";
 
 export type CheckLevel = "stop" | "warn" | "ok" | "info";
 
@@ -21,7 +23,10 @@ export type FlowLine =
   | { id: "length"; seconds: number; planned: number; target: number; leftOut: number }
   /** `uploaded`: shots whose picture in the film is the owner's own, which no style picture made (review m10). */
   | { id: "style"; state: "picked" | "skipped" | "missing"; uploaded: number }
-  | { id: "cast"; refId: string; name: string; picked: boolean }
+  /** `inShots` false: the character is in none of the shots, so its picture does not matter to the film (review M5). */
+  | { id: "cast"; refId: string; name: string; picked: boolean; inShots: boolean }
+  /** People the shots name who are not in the cast (review M1). */
+  | { id: "uncast"; names: string[]; shotIds: string[] }
   | { id: "music"; state: "music-in" | "song-in" | "no-music" | "no-music-yet" }
   | { id: "endTitle"; text: string | null }
   | { id: "clipSound"; on: boolean };
@@ -89,11 +94,14 @@ export function flowLines(
     lines.push({ id: "style", state: style === "picked" ? "picked" : style === "skipped" ? "skipped" : "missing", uploaded });
   }
   if (shots > 0) {
-    // The stages' rule (`stages._cast`): a card with no name, no words and no picture is not part of the cast.
+    // The stages' rule (`stages._cast`): a card with no name, no words and no picture is not part of the cast, and a
+    // character in none of the shots does not hold the film up (review M5).
     for (const ref of project.references.characters) {
       if (!ref.name.trim() && !ref.description.trim() && ref.images.length === 0) continue;
-      lines.push({ id: "cast", refId: ref.id, name: ref.name.trim(), picked: ref.images.length > 0 });
+      lines.push({ id: "cast", refId: ref.id, name: ref.name.trim(), picked: ref.images.length > 0, inShots: inAnyShot(project, ref.id) });
     }
+    const uncast = uncastNames(project);
+    if (uncast.length > 0) lines.push({ id: "uncast", names: uncast.map((u) => u.name), shotIds: uncastShotIds(project, uncast) });
   }
   const music = stage(guide, "timeline")?.short?.code;
   if (shots > 0 && (music === "music-in" || music === "song-in" || music === "no-music" || music === "no-music-yet")) lines.push({ id: "music", state: music });
@@ -118,7 +126,9 @@ function flowLevel(line: FlowLine): CheckLevel {
     case "style":
       return line.state === "picked" ? "ok" : line.state === "skipped" ? "info" : "warn";
     case "cast":
-      return line.picked ? "ok" : "warn";
+      return !line.inShots ? "info" : line.picked ? "ok" : "warn";
+    case "uncast":
+      return "warn";
     case "music":
       return line.state === "no-music" ? "info" : line.state === "no-music-yet" ? "warn" : "ok";
     case "endTitle":
@@ -136,6 +146,7 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
     case "style":
       return { kind: "style", tab: "style", shotId: null };
     case "cast":
+    case "uncast":
       return { kind: "cast", tab: "cast", shotId: null };
     case "music":
       return { kind: "mixer", tab: "timeline", shotId: null };

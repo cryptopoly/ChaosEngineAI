@@ -10,6 +10,8 @@
 .flow-shots__callout { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-alt); font-size: 0.88rem; }
 .flow-shots__callout p { margin: 0; }
 .flow-shots__callout--warn { border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+.flow-shots__callout[data-uncast] { flex-wrap: wrap; align-items: center; }
+.flow-shots__callout[data-uncast] p { flex: 1 1 280px; }
 .flow-shots__callout--warn > svg { color: var(--warning); margin-top: 2px; flex: none; }
 .flow-shots__landed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 

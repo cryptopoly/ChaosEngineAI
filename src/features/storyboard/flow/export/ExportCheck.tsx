@@ -11,6 +11,7 @@ import type { LocalLine, ReadinessFix } from "../../exportReadiness";
 import { useStageNames } from "../../guide/StageRail";
 import { Icon, type IconName } from "../overview/icons";
 import { lengthText } from "../overview/overviewLogic";
+import { nameList } from "../shots/uncastLogic";
 import type { CheckLevel, CheckLine, FlowLine } from "./exportCheckLogic";
 import "../overview/overview.css";
 import "./export.css";
@@ -81,7 +82,7 @@ function LocalText({ line }: { line: LocalLine }) {
 }
 
 function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckProps["fullTime"] }) {
-  const { t } = useTranslation("studio");
+  const { t, i18n } = useTranslation("studio");
   const tf = t as unknown as TFn;
   switch (line.id) {
     case "clips-ok":
@@ -127,8 +128,20 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
               : t("flow.export.line.styleMissing", { defaultValue: "No style picture is picked, so the shots may not look like one film." })}
         </>
       );
+    case "uncast":
+      return (
+        <>
+          {t("flow.export.line.uncast", {
+            defaultValue: "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
+            names: nameList(line.names, i18n.language),
+            count: line.names.length,
+            n: line.shotIds.length,
+          })}
+        </>
+      );
     case "cast": {
       const name = line.name || t("flow.export.line.unnamed", { defaultValue: "Unnamed character" });
+      if (!line.inShots) return <>{t("flow.export.line.castInNoShot", { defaultValue: "{name} is in none of the shots.", name })}</>;
       return line.picked
         ? <>{t("flow.export.line.castOk", { defaultValue: "{name}: a picked picture, so the look holds in every shot.", name })}</>
         : <>{t("flow.export.line.castMissing", { defaultValue: "{name}: no picture picked, so the look can change between shots.", name })}</>;

@@ -13,8 +13,33 @@ import "./quality.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
+/** What a run makes: pictures, clips, or both (pictures first). Its bar and its strip are named by it (review M3). */
+export function batchKinds(batch: Pick<StoryboardBatchRecord, "results">): "pictures" | "clips" | "both" {
+  const stills = batch.results.some((r) => r.kind === "still");
+  const clips = batch.results.some((r) => r.kind === "clip");
+  return stills && clips ? "both" : stills ? "pictures" : "clips";
+}
+
+/** The step a run belongs to: Pictures while it has pictures left to make, else Clips (as `stages.py`). */
+export function batchStep(batch: Pick<StoryboardBatchRecord, "results">): "pictures" | "clips" {
+  const open = batch.results.filter((r) => r.state === "queued" || r.state === "running");
+  const kinds = open.length > 0 ? open : batch.results;
+  return kinds.some((r) => r.kind === "still") ? "pictures" : "clips";
+}
+
+/** The run's title in the steps' words (review M3): Making pictures, Making clips, Making variations. */
+export function batchTitle(t: TFn, batch: StoryboardBatchRecord): string {
+  if (isVariationBatch(batch)) return t("board.batch.titleVariations", { defaultValue: "Making variations" });
+  const kinds = batchKinds(batch);
+  return kinds === "pictures"
+    ? t("flow.run.makingPictures", { defaultValue: "Making pictures" })
+    : kinds === "clips"
+      ? t("flow.run.makingClips", { defaultValue: "Making clips" })
+      : t("flow.run.makingBoth", { defaultValue: "Making pictures and clips" });
+}
+
 /**
- * "Shot 3 of 8 · stills, then clips"; a variations run: "Shot 2 of 3 · Picture 2 of 4", each shot's variations
+ * "Shot 3 of 8 · pictures, then clips"; a variations run: "Shot 2 of 3 · Picture 2 of 4", each shot's variations
  * counted on their own, as its card and its Variations panel count them. Pure so the wording is tested.
  */
 export function batchProgressText(t: TFn, progress: BatchProgress): string {
@@ -27,7 +52,7 @@ export function batchProgressText(t: TFn, progress: BatchProgress): string {
   }
   const kind =
     progress.kind === "stills"
-      ? t("board.batch.kind.stills", { defaultValue: "stills" })
+      ? t("flow.run.kind.pictures", { defaultValue: "pictures" })
       : t("board.batch.kind.clips", { defaultValue: "clips" });
   const head = t("board.batch.shotOf", {
     defaultValue: "Shot {n} of {total}",
@@ -36,7 +61,7 @@ export function batchProgressText(t: TFn, progress: BatchProgress): string {
   });
   const phase =
     progress.kind === "stills" && progress.thenClips
-      ? t("board.batch.stillsThenClips", { defaultValue: "{kind}, then clips", kind })
+      ? t("flow.run.picturesThenClips", { defaultValue: "pictures, then clips" })
       : kind;
   return `${head} · ${phase}`;
 }
@@ -72,15 +97,7 @@ export function BatchBar({
   return (
     <div className="batch-bar" role="status" aria-live="polite">
       <div className="batch-bar__text">
-        <strong>
-          {isVariationBatch(batch)
-            ? t("board.batch.titleVariations", { defaultValue: "Making variations" })
-            : batch.draft
-            ? t("board.batch.titleDraft", { defaultValue: "Making drafts" })
-            : batch.what === "final"
-              ? t("board.batch.titleFinal", { defaultValue: "Final pass" })
-              : t("board.batch.title", { defaultValue: "Making shots" })}
-        </strong>
+        <strong>{batchTitle(t as unknown as TFn, batch)}</strong>
         <span>{progress ? batchProgressText(t as unknown as TFn, progress) : t("board.batch.starting", { defaultValue: "Starting…" })}</span>
         {progress ? (
           <span className="batch-bar__count">
@@ -125,8 +142,8 @@ export function BatchBar({
             {pausing ? t("board.pause.pausing", { defaultValue: "Pausing after this step…" }) : t("board.pause.pause", { defaultValue: "Pause" })}
           </button>
         ) : null}
-        <button type="button" className="secondary-button" onClick={onCancel}>
-          {t("board.batch.cancel", { defaultValue: "Cancel batch" })}
+        <button type="button" className="secondary-button" title={t("flow.run.stopTitle", { defaultValue: "Stops the run. What is made stays; the rest is not made." })} onClick={onCancel}>
+          {t("flow.run.stop", { defaultValue: "Stop the rest" })}
         </button>
         {waiting > 0 && onCancelWaiting ? (
           <button

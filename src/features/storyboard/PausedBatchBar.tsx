@@ -6,6 +6,8 @@
 import { useTranslation } from "react-i18next";
 import { formatDuration } from "../../components/RunEstimateStrip";
 import type { JobProgress, StoryboardBatchRecord, StoryboardPausedProgress } from "../../types";
+import { batchKinds } from "./BatchBar";
+import { isVariationBatch } from "./storyboardLogic";
 import "./pause.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -29,6 +31,26 @@ export function pausedReasonText(t: TFn, reason: StoryboardBatchRecord["pauseRea
   return reason === "restart"
     ? t("board.pause.reasonRestart", { defaultValue: "Paused when the app closed; Resume carries on." })
     : t("board.pause.reasonUser", { defaultValue: "Paused after a finished step; Resume carries on with the next one." });
+}
+
+/** "Clips paused", "Pictures paused", "Variations paused": the bar names what it makes (review M2, M3). */
+export function pausedTitle(t: TFn, batch: StoryboardBatchRecord): string {
+  if (isVariationBatch(batch)) return t("flow.run.pausedVariations", { defaultValue: "Variations paused" });
+  const kinds = batchKinds(batch);
+  return kinds === "pictures"
+    ? t("flow.run.pausedPictures", { defaultValue: "Pictures paused" })
+    : kinds === "clips"
+      ? t("flow.run.pausedClips", { defaultValue: "Clips paused" })
+      : t("flow.run.pausedBoth", { defaultValue: "Pictures and clips paused" });
+}
+
+/** "3 of 7 clips made, 4 to make": in the run's own words when it makes one kind, else in steps. */
+export function pausedCountText(t: TFn, batch: StoryboardBatchRecord, counts: { done: number; left: number; total: number }): string {
+  const { done, left, total } = counts;
+  const kinds = batchKinds(batch);
+  if (kinds === "pictures") return t("flow.run.pausedPicturesCount", { defaultValue: "{done} of {total} pictures made, {left} to make", done, total, left });
+  if (kinds === "clips") return t("flow.run.pausedClipsCount", { defaultValue: "{done} of {total} clips made, {left} to make", done, total, left });
+  return t("board.pause.steps", { defaultValue: "{done} of {total} steps done, {left, plural, one {# left} other {# left}}", done, total, left });
 }
 
 export function PausedBatchBar({
@@ -56,15 +78,10 @@ export function PausedBatchBar({
   return (
     <div className="batch-bar batch-bar--paused" role="status" aria-live="polite">
       <div className="batch-bar__text">
-        <strong>{t("board.pause.title", { defaultValue: "Paused" })}</strong>
+        <strong>{pausedTitle(tf, batch)}</strong>
         <span>{pausedReasonText(tf, reason)}</span>
         <span className="batch-bar__count">
-          {t("board.pause.steps", {
-            defaultValue: "{done} of {total} steps done, {left, plural, one {# left} other {# left}}",
-            done,
-            total,
-            left,
-          })}
+          {pausedCountText(tf, batch, { done, left, total })}
           {eta != null
             ? ` · ${t("board.pause.timeLeft", { defaultValue: "about {time} left", time: formatDuration(tf, eta) })}`
             : ""}
@@ -75,8 +92,8 @@ export function PausedBatchBar({
         <button type="button" className="primary-button" disabled={busy || left === 0 || hold !== null} title={hold ?? undefined} onClick={onResume}>
           {t("board.pause.resume", { defaultValue: "Resume" })}
         </button>
-        <button type="button" className="secondary-button" disabled={busy} onClick={onCancel}>
-          {t("board.batch.cancel", { defaultValue: "Cancel batch" })}
+        <button type="button" className="secondary-button" disabled={busy} title={t("flow.run.stopTitle", { defaultValue: "Stops the run. What is made stays; the rest is not made." })} onClick={onCancel}>
+          {t("flow.run.stop", { defaultValue: "Stop the rest" })}
         </button>
       </div>
     </div>

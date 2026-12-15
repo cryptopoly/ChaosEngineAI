@@ -215,7 +215,8 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
                 ))}
               </select>
             </label>
-            <button type="button" className="primary-button" disabled={off || !model || !words.trim()} title={heldBy ?? undefined} onClick={() => void make()}>
+            {/* Bright until a take is in the film; then Next is the step's one bright button (review M4). */}
+            <button type="button" className={takes.some((take) => take.onLane) ? "secondary-button" : "primary-button"} disabled={off || !model || !words.trim()} title={heldBy ?? undefined} onClick={() => void make()}>
               <MusicIcon width={14} height={14} aria-hidden="true" />
               {takes.length
                 ? t("flow.timeline.music.makeMore", { defaultValue: "{n, plural, one {Make # more take} other {Make # more takes}}", n: count })

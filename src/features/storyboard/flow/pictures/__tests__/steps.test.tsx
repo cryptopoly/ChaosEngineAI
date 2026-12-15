@@ -185,7 +185,7 @@ describe("the Pictures step", () => {
     expect(html).toContain('aria-pressed="true" aria-label="Picture 2, in the film"');
     expect(html).toContain('aria-pressed="false" aria-label="Pick Picture 1"');
     expect(html).toContain("Picture 1 of 2");
-    expect(html).toContain("All 2 takes");
+    expect(html).toContain("All pictures and clips (2)");
     // Review M6: the words are edited on Shots; the shot editor keeps the other settings.
     expect(html).toContain(">Edit the words</button>");
     expect(html).toContain(">More settings</button>");

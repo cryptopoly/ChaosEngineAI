@@ -90,6 +90,10 @@ export function useStageNames() {
         return t("flow.short.exported", { defaultValue: "Exported" });
       case "exported-part":
         return t("flow.short.exportedPart", { defaultValue: "Exported, {n} left out", n });
+      case "making":
+        return t("flow.short.making", { defaultValue: "Making" });
+      case "paused":
+        return t("flow.short.paused", { defaultValue: "Paused" });
       default:
         return looks[look];
     }
@@ -172,6 +176,8 @@ export function StageRail({ items, selected, onSelect, castCount = 0, staleCount
             };
             if (item.kind === "stage") {
               const { stage, look, current, number } = item.rail;
+              // A render being made or paused on this step (review M2): a dot beside its short line.
+              const live = stage.short?.code === "making" || stage.short?.code === "paused" ? stage.short.code : null;
               return (
                 <button
                   key={item.key}
@@ -187,7 +193,7 @@ export function StageRail({ items, selected, onSelect, castCount = 0, staleCount
                     {names[stage.id]}
                     {stage.id === "clips" ? staleBadge : null}
                   </span>
-                  <span className="stage-rail__look">{shortLine(railShort(stage), look)}</span>
+                  <span className={`stage-rail__look${live ? ` stage-rail__look--${live}` : ""}`}>{shortLine(railShort(stage), look)}</span>
                 </button>
               );
             }

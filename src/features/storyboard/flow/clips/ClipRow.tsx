@@ -52,6 +52,8 @@ export interface ClipRowProps {
   onOpen: (takeId: string) => void;
   onTakes: () => void;
   onGoPictures: () => void;
+  /** A run is live: its bar has the one clock, so the row shows no time of its own (review M3). */
+  noClock?: boolean;
 }
 
 export function ClipRow(props: ClipRowProps) {
@@ -127,7 +129,7 @@ export function ClipRow(props: ClipRowProps) {
         {can ? (
           <MoreTile idBase={`clips-${shot.id}`} count={count} onCount={props.onCount}
             label={clips.some((c) => c.fromPicked) || (!makesPicture(shot) && clips.length > 0) ? t("flow.clips.more.again", { defaultValue: "More clips" }) : t("flow.clips.more.first", { defaultValue: "Make clips" })}
-            time={timeText(tf, timesN(perClip, count))} disabled={off !== null} title={off ?? undefined} onMake={props.onMore} />
+            time={props.noClock ? "" : timeText(tf, timesN(perClip, count))} disabled={off !== null} title={off ?? undefined} onMake={props.onMore} />
         ) : null}
       </div>
     );
@@ -152,7 +154,7 @@ export function ClipRow(props: ClipRowProps) {
         ) : null}
         {shot.takes.length > 1 ? (
           <div className="flow-make__meta-tools">
-            <button type="button" className="secondary-button" onClick={props.onTakes}>{t("flow.clips.row.takes", { defaultValue: "All {n} takes", n: shot.takes.length })}</button>
+            <button type="button" className="secondary-button" onClick={props.onTakes}>{t("flow.pictures.row.allTakes", { defaultValue: "All pictures and clips ({n})", n: shot.takes.length })}</button>
           </div>
         ) : null}
       </div>

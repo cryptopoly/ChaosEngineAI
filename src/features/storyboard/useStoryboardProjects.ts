@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getStoryboardProject, listStoryboardProjects } from "../../api";
 import { fetchLeadStatuses } from "../../api/storyboardLead";
-import type { StoryboardProject, StoryboardTimeline } from "../../types";
+import type { StoryboardGuide, StoryboardProject, StoryboardTimeline } from "../../types";
 import { mapWithLimit, projectRecency, sortByRecent } from "./storyboardLogic";
 
 /** How many project files are read at once when the list opens. */
@@ -36,6 +36,23 @@ export interface ProjectCardData {
   exported?: boolean;
   /** What the project's lead is doing, when it has one that is not idle. */
   lead?: LeadCardWord;
+  /** A render being made or paused (design review M2): its step and how far it is. */
+  render?: CardRender | null;
+}
+
+/** A render on a project card: pictures or clips, being made or paused, `n` of `total` made. */
+export interface CardRender {
+  step: "pictures" | "clips";
+  state: "making" | "paused";
+  n: number;
+  total: number;
+}
+
+/** The render the guide's step bar marks as being made or paused, if any (`stages.py`, short `making` / `paused`). */
+export function renderOf(guide: Pick<StoryboardGuide, "stages"> | null | undefined): CardRender | null {
+  const stage = guide?.stages.stages.find((s) => (s.id === "pictures" || s.id === "clips") && (s.short?.code === "making" || s.short?.code === "paused"));
+  if (!stage || !stage.short) return null;
+  return { step: stage.id as CardRender["step"], state: stage.short.code as CardRender["state"], n: stage.short.n ?? 0, total: stage.short.total ?? 0 };
 }
 
 export type LeadCardWord = "working" | "needsYou" | "paused";
@@ -44,8 +61,10 @@ export type LeadCardWord = "working" | "needsYou" | "paused";
  * The one status word on a project's card (D0230). The project lead's status (working, paused, needs you) goes first
  * here once a project has a lead; until then a film is exported or made by hand.
  */
-export function cardStatus(card: Pick<ProjectCardData, "exported" | "lead"> & Partial<Pick<ProjectCardData, "project">>): LeadCardWord | "exported" | "ready" | "byHand" {
+export function cardStatus(card: Pick<ProjectCardData, "exported" | "lead"> & Partial<Pick<ProjectCardData, "project" | "render">>): LeadCardWord | "exported" | "ready" | "byHand" | "render" {
   if (card.lead) return card.lead;
+  // A render being made or paused is never "By hand" (review M2): the card says what is being made.
+  if (card.render) return "render";
   if (card.exported) return "exported";
   // Started from a brief and nothing made yet: the lead is waiting to be started, the film is not being made by hand.
   const project = card.project;
@@ -87,6 +106,7 @@ export function useStoryboardProjects(enabled: boolean) {
               createdAt: payload.project.createdAt,
               seconds: payload.timeline?.total ?? 0,
               exported: payload.guide?.stages.stages.some((stage) => stage.id === "export" && stage.status === "done") ?? false,
+              render: renderOf(payload.guide),
             };
             readCards.set(row.id, { revision: payload.project.revision, card });
             return card;

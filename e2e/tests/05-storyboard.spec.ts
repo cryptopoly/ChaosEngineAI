@@ -415,7 +415,7 @@ test("takes: a shot's picture is in the film, its clip is missing; locking it le
   await expect(page.getByText("1 of 1 shots have a picked picture.")).toBeVisible();
   const row = page.locator("[data-shot-row]").first();
   await expect(row.getByRole("button", { name: "Picture 1, in the film" })).toHaveAttribute("aria-pressed", "true");
-  await expect(row.getByRole("button", { name: "All 2 takes" })).toBeVisible();
+  await expect(row.getByRole("button", { name: "All pictures and clips (2)" })).toBeVisible();
 
   // The shot still needs its clip: Clips counts it and offers to make it from the picked picture.
   await openProjectTab(page, "Clips");
@@ -447,14 +447,13 @@ test("no video model installed: Make is held and says why (FU-474)", async ({ pa
   await expect(make).toHaveAttribute("title", /No video model is installed\./);
   await expect(clips.getByRole("button", { name: "More clips" }).or(clips.getByRole("button", { name: "Make clips" }))).toBeDisabled();
 
-  // The rail's batch button (Overview's next-step card before 25 November) is held for the same reason.
+  // The step line says what to do; on Clips the card holds the step's one Make (design review M4), held above.
   await openProjectTab(page, "Overview");
   // The shot has a still, so its Clips step asks for the clip.
   await stage(page, "Clips").click();
-  await expect(rail(page)).toContainText("1 shot has no clip yet.");
-  const step = rail(page).getByRole("button", { name: "Make the clips" });
-  await expect(step).toBeDisabled();
-  await expect(rail(page).getByRole("note")).toContainText("No video model is installed.");
+  await expect(rail(page)).toContainText("Make a clip for 1 shot and pick one for each.");
+  await expect(rail(page).getByRole("button", { name: "Make the clips" })).toHaveCount(0);
+  await expect(make).toBeDisabled();
 });
 
 test("tabs: arrow keys move along the navigation row and the project reopens on its last tab", async ({ page, request }) => {

@@ -20,6 +20,7 @@ import { LengthCard } from "./shots/LengthCard";
 import { ShotRow } from "./shots/ShotRow";
 import { PenIcon, WarnIcon } from "./shots/ShotsIcons";
 import { filmTotal, shotCapOf } from "./shots/shotsLogic";
+import { nameList, uncastNames, uncastShotIds } from "./shots/uncastLogic";
 import type { FlowStepProps } from "./stepProps";
 import "../plan.css";
 import "./shots/shots.css";
@@ -48,7 +49,7 @@ function songShown(project: StoryboardProject, guide: FlowStepProps["guide"]): b
 }
 
 export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focus, leadCard }: FlowStepProps) {
-  const { t } = useTranslation("studio");
+  const { t, i18n } = useTranslation("studio");
   const chat = deps.chat ?? {};
   const plan = planOf(project);
   const d = project.defaults;
@@ -121,6 +122,13 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
     } finally {
       setWriting(false);
     }
+  }
+
+  const uncast = uncastNames(project);
+
+  async function addUncast() {
+    const characters = uncast.slice(0, 12).map((u) => ({ name: u.name }));
+    if (await story.op("add_characters", { characters, tickNamed: true })) onTab("cast");
   }
 
   async function load(key: string) {
@@ -234,6 +242,24 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
           </div>
         ) : (
           <>
+            {uncast.length > 0 ? (
+              // People the shots name who are not in the cast (design review M1): their faces would change from shot
+              // to shot. Add makes them characters, ticked in the shots that name them, then opens Cast.
+              <div className="flow-shots__callout flow-shots__callout--warn" role="note" data-uncast="">
+                <WarnIcon />
+                <p>
+                  {t("flow.shots.uncast", {
+                    defaultValue: "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
+                    names: nameList(uncast.map((u) => u.name), i18n.language),
+                    count: uncast.length,
+                    n: uncastShotIds(project, uncast).length,
+                  })}
+                </p>
+                <button type="button" className="secondary-button small-button" disabled={story.busy || hold !== null} title={hold ?? undefined} onClick={() => void addUncast()}>
+                  {t("flow.shots.uncastAdd", { defaultValue: "{count, plural, one {Add {names} to the cast} other {Add them to the cast}}", count: uncast.length, names: uncast[0]?.name ?? "" })}
+                </button>
+              </div>
+            ) : null}
             <LengthCard story={story} shots={project.shots} target={target} cap={cap}
               actions={<>{writerButton(t("flow.shots.redo", { defaultValue: "Redo all shots" }), true)}{addShot}</>} />
             <ol className="flow-shots__list" ref={list}

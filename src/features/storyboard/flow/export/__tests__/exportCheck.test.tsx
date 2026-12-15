@@ -7,7 +7,7 @@ import type { StoryboardGuide, StoryboardProject, StoryboardReadiness, Storyboar
 import { ExportCheck } from "../ExportCheck";
 import { checkList, flowLines, worthALook } from "../exportCheckLogic";
 
-const shot = (id: string, over: Record<string, unknown> = {}) => ({ id, nativeSoundDb: 0, ...over });
+const shot = (id: string, over: Record<string, unknown> = {}) => ({ id, nativeSoundDb: 0, referenceImages: ["fox", "owl"], ...over });
 const project = {
   name: "Fox film",
   shots: [shot("a"), shot("b"), shot("c")],
@@ -167,5 +167,35 @@ describe("the film's length (review M3)", () => {
     const p = { ...project, plan: { brief: "", filmSeconds: 60 } } as unknown as StoryboardProject;
     const html = renderToStaticMarkup(<ExportCheck project={p} lines={checkList(g.readiness, flowLines(p, timeline, g), [])} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
     expect(html).toContain("The film runs 10 s of the 26 s planned; 1 min was asked. 3 shots have no clip yet and are left out.");
+  });
+});
+
+describe("the cast in the check (design review M1, M5)", () => {
+  it("names people the shots use who are not in the cast, worth fixing, with Go to Cast", () => {
+    const named = {
+      ...project,
+      plan: { brief: "Ada, a beekeeper, and Felix take a swarm.", filmSeconds: 12 },
+      shots: [shot("a", { stillPrompt: "Ada's hands lift the frame." }), shot("b", { stillPrompt: "Felix watches." }), shot("c")],
+    } as unknown as StoryboardProject;
+    const g = guide();
+    const line = flowLines(named, timeline, g).find((l) => l.id === "uncast");
+    expect(line).toEqual({ id: "uncast", names: ["Ada", "Felix"], shotIds: ["a", "b"] });
+    const lines = checkList(g.readiness, flowLines(named, timeline, g), []);
+    expect(ids(lines)).toContain("warn:uncast");
+    const html = renderToStaticMarkup(<ExportCheck project={named} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("Ada and Felix are named in 2 shots and are not in the cast, so a face can change from shot to shot.");
+    expect(html).toMatch(/data-code="uncast"[^]*?Go to Cast/);
+    expect(worthALook(named, timeline, g)).toBe(2); // Owl without a picture, and the people not in the cast
+  });
+
+  it("a character in none of the shots is for your information, not worth fixing", () => {
+    const owlOut = { ...project, shots: [shot("a", { referenceImages: ["fox"] }), shot("b", { referenceImages: ["fox"] }), shot("c", { referenceImages: ["fox"] })] } as unknown as StoryboardProject;
+    const g = guide();
+    const lines = checkList(g.readiness, flowLines(owlOut, timeline, g), []);
+    expect(ids(lines)).not.toContain("warn:cast");
+    expect(ids(lines)).toContain("info:cast");
+    const html = renderToStaticMarkup(<ExportCheck project={owlOut} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("Owl is in none of the shots.");
+    expect(worthALook(owlOut, timeline, g)).toBe(0);
   });
 });

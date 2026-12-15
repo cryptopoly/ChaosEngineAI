@@ -8,7 +8,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardReference } from "../../../types";
 import { IN_EVERY_SHOT } from "../../../types/storyboard";
-import { startsInEveryShot } from "../castLock";
+import { isEmptyReference, startsInEveryShot } from "../castLock";
+import { inAnyShot } from "./shots/shotsLogic";
 import { ReferenceImagePicker } from "../ReferenceImagePicker";
 import { RefCard } from "./cast/RefCard";
 import type { FlowStepProps } from "./stepProps";
@@ -44,6 +45,11 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
     const lock = startsInEveryShot(project) ? { [IN_EVERY_SHOT]: true } : {};
     await story.op("add_reference", { kind: "character", name: "", ...lock });
   }
+
+  // Once there are shots, a character in none of them does not hold the film up (review M5): its card says so.
+  const outOfShots = new Set(project.shots.length > 0 ? characters.filter((r) => !isEmptyReference(r) && !inAnyShot(project, r.id)).map((r) => r.id) : []);
+  // One bright Make on the step (review M4): the first character the film still waits for.
+  const firstToMake = characters.find((r) => r.images.length === 0 && !isEmptyReference(r) && !outOfShots.has(r.id))?.id ?? null;
 
   const owning = ownFor ? [...characters, ...places].find((r) => r.id === ownFor.id) ?? ownFor : null;
 
@@ -83,7 +89,8 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
         </div>
       ) : (
         characters.map((reference) => (
-          <RefCard key={reference.id} story={story} project={project} reference={reference} kind="character" onOwnPicture={setOwnFor} noWriter={noWriter} />
+          <RefCard key={reference.id} story={story} project={project} reference={reference} kind="character" onOwnPicture={setOwnFor} noWriter={noWriter}
+            primary={reference.id === firstToMake} inNoShot={outOfShots.has(reference.id)} />
         ))
       )}
       <section className="flow-refs__card" aria-labelledby="flow-places-h">

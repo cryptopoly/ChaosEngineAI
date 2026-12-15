@@ -45,10 +45,20 @@
 .flow-tile__badges .badge { background: rgba(15, 18, 21, 0.85); }
 .flow-tile__label { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; font-size: 0.75rem; background: linear-gradient(transparent, rgba(10, 12, 14, 0.85)); z-index: 2; pointer-events: none; }
 .flow-tile__tools { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 4px; z-index: 3; }
-.flow-tile__tools .secondary-button { background: rgba(15, 18, 21, 0.85); padding: 3px 8px; font-size: 0.78rem; }
+.flow-tile__tools .secondary-button, .flow-tile__extra .secondary-button { background: rgba(15, 18, 21, 0.85); padding: 3px 8px; font-size: 0.78rem; }
+/* "Make at full size": above the tile's name, so the two never overlap (review m1). */
+.flow-tile__extra { position: absolute; left: 6px; bottom: 28px; display: flex; gap: 4px; z-index: 3; max-width: calc(100% - 12px); }
+.flow-tile__label { padding-right: 40px; }
 .flow-tile__making { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--muted-strong);
   background: linear-gradient(100deg, var(--panel-alt) 30%, var(--panel) 50%, var(--panel-alt) 70%); background-size: 300% 100%; animation: flow-shimmer 1.2s linear infinite; }
-.flow-tile--queued .flow-tile__making { animation: none; }
+.flow-tile--queued .flow-tile__making, .flow-tile--paused .flow-tile__making { animation: none; }
+/* A step waiting in a paused run (review M3): dashed, so it reads as waiting, not as being made. */
+.flow-tile--paused { border-style: dashed; }
+/* A run that belongs to the other step: one line that opens it (review M2). */
+.flow-run-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel-alt); font-size: 0.9rem; }
+.flow-run-link__go { padding: 2px; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.flow-run-link__go:hover { color: var(--accent-strong); }
+.flow-run-link--paused { border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); }
 @keyframes flow-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .flow-tile__making { animation: none; } }
 .flow-tile--add { aspect-ratio: auto; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-style: dashed; background: transparent; text-align: center; }

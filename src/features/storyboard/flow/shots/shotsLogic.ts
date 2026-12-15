@@ -129,3 +129,8 @@ export function rewriteEdit(
   if (suggestion.castOut && !same(suggestion.castOut, castOutOf(shot))) args.castOut = suggestion.castOut;
   return Object.keys(args).length > 1 ? args : null;
 }
+
+/** The character is in at least one shot: ticked, or in every shot and not left out (`stages.in_a_shot`). */
+export function inAnyShot(project: Pick<StoryboardProject, "references" | "shots">, refId: string): boolean {
+  return project.shots.some((shot) => castIdsOf(project, { referenceImages: shot.referenceImages ?? [], castOut: shot.castOut }).includes(refId));
+}

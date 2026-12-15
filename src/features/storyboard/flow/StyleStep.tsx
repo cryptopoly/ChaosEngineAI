@@ -126,7 +126,8 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
           <CountChips value={count} onChange={setCount} label={t("flow.style.howMany", { defaultValue: "How many" })} />
         </div>
         <div className="flow-refs__actions">
-          <button type="button" className="primary-button" disabled={noWords || job.active || full} onClick={() => void make()}>
+          {/* Bright until a picture is picked; then Next is the step's one bright button (review M4). */}
+          <button type="button" className={picked || inUse ? "secondary-button" : "primary-button"} disabled={noWords || job.active || full} onClick={() => void make()}>
             <ImageIcon />
             {makeLabel}
           </button>

@@ -10,9 +10,10 @@ import { useTranslation } from "react-i18next";
 import type { VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
 import type { TFn } from "../qualityText";
-import { modelsMissingReason } from "../storyboardLogic";
+import { isBatchRunning, modelsMissingReason } from "../storyboardLogic";
 import { canMoreStills } from "../variations/variationsLogic";
 import {
+  defaultPictureCount,
   hasAnyPicture,
   hasWords,
   hasClipInFilm,
@@ -54,6 +55,8 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
   const each = perPicture(estimates.picture);
   const model = estimates.picture?.imageModel ?? null;
   const runs = [story.batch, ...(story.waitingRuns ?? [])];
+  // A live run has the one clock: its bar's time left. The card and the rows show none while it is (review M3).
+  const clockInBar = isBatchRunning(story.batch) || story.batch?.state === "paused";
   const noModel = modelsMissingReason(estimates.picture);
   const off = hold ?? noModel;
   // Shots that still need a picture but that Make leaves out: no words yet, or locked.
@@ -97,7 +100,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
 
   return (
     <div className="flow-make" style={shape} ref={list}>
-      <RunStrip story={story} hold={hold} />
+      <RunStrip story={story} hold={hold} step="pictures" onTab={onTab} />
       <section className="flow-make__card" aria-label={t("flow.pictures.title", { defaultValue: "Pictures" })}>
         <ProgressLine text={t("flow.pictures.progress", { defaultValue: "{n} of {total} shots have a picked picture.", n: done, total: own.length })} done={done} total={own.length}>
           {/* A paused run is carried on from its own bar (Resume), never by a second Make. */}
@@ -127,7 +130,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
             {t("flow.pictures.lockedNote", { defaultValue: "{n, plural, one {# locked shot has no picture: Make leaves it out.} other {# locked shots have no picture: Make leaves them out.}}", n: lockedOut })}
           </p>
         ) : null}
-        {missing.length > 0 ? (
+        {missing.length > 0 && !clockInBar ? (
           <TimeLine figure={allTime} basis={basisText(tf, allTime)}
             what={model
               ? t("flow.pictures.timeWhatModel", { defaultValue: "{n, plural, one {# picture} other {# pictures}} with {model}", n: missing.length, model })
@@ -145,8 +148,8 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
         return (
           <PictureRow key={shot.id} project={project} shot={shot} number={index + 1} quality={quality}
             slots={makingSlots(runs, shot, "still")} failure={failure}
-            count={counts[shot.id] ?? 4} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
-            perPicture={each} hold={hold} makeOff={off} busy={story.busy}
+            count={counts[shot.id] ?? defaultPictureCount(project, shot)} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
+            perPicture={each} hold={hold} makeOff={off} busy={story.busy} noClock={clockInBar}
             notice={notice ? (
               <div className="flow-make__notice" role="status">
                 <span className="muted-text">{notice.text}</span>
@@ -156,7 +159,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
               </div>
             ) : null}
             onPick={(choice) => void pick(shot.id, choice)}
-            onMore={() => void story.startBatch("more-stills", [shot.id], false, false, { count: counts[shot.id] ?? 4 })}
+            onMore={() => void story.startBatch("more-stills", [shot.id], false, false, { count: counts[shot.id] ?? defaultPictureCount(project, shot) })}
             onRetry={() => void story.startBatch("still", [shot.id], false, false)}
             onOpen={(takeId) => setOverlay({ kind: "view", shotId: shot.id, takeId, prefer: "still" })}
             onWords={() => onOpenShot(shot.id, "words")}

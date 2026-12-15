@@ -276,9 +276,10 @@ describe("the step line's Make on its own step (review m1, m14)", () => {
     expect(panel(render(pictures, { currentTab: "pictures" }))).not.toContain(">Make the pictures<");
     expect(panel(render(pictures, { currentTab: "pictures" }))).toContain("Write the shots first.");
     expect(panel(render(pictures, { currentTab: "overview" }))).toContain(">Make the pictures<");
-    // On Clips the step line's Make also makes the missing pictures first, so it stays.
+    // On Clips too (review M4): the card has the step's one Make; elsewhere the step line keeps it.
     const clips = guideWith("clips", { clips: { action: "make-clips" } });
-    expect(panel(render(clips, { currentTab: "clips" }))).toContain(">Make the clips<");
+    expect(panel(render(clips, { currentTab: "clips" }))).not.toContain(">Make the clips<");
+    expect(panel(render(clips, { currentTab: "overview" }))).toContain(">Make the clips<");
   });
 });
 
@@ -375,5 +376,45 @@ describe("step bar for a music video", () => {
   it("moves on once the song is attached", () => {
     const html = render(guideWith("shots", { song: { applies: true, status: "done", action: null }, lipsync: { applies: true } }), { musicVideo: true });
     expect(currentName(html)).toBe("Shots");
+  });
+});
+
+describe("one bright button a step, and a render you left (design review M2, M4)", () => {
+  const story = { busy: false, batch: null, startBatch: vi.fn(), resumeBatch: vi.fn() };
+  function line(guide: StoryboardGuide, id: StoryboardStageId, extra: { currentTab?: ProjectTabId; view?: boolean } = {}) {
+    const shown = shownStage(railStages(guide.stages), id)!;
+    return renderToStaticMarkup(
+      <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={vi.fn()} currentTab={extra.currentTab}
+        prev={{ label: "Back", onClick: vi.fn() }} next={{ label: "On", onClick: vi.fn() }}
+        view={extra.view ? { label: "Clips", onClick: vi.fn() } : null} />,
+    );
+  }
+
+  it("makes Next the bright button once the step is done, and a quiet one before", () => {
+    const done = line(guideWith(null, { shots: { status: "done", action: null } }), "shots", { currentTab: "shots" });
+    expect(done).toMatch(/class="primary-button stage-rail__next"[^>]*>Next: On</);
+    expect(done).toMatch(/class="secondary-button stage-rail__back"/);
+    const todo = line(guideWith("shots"), "shots", { currentTab: "overview" });
+    expect(todo).toMatch(/class="secondary-button stage-rail__next"/);
+    expect((todo.match(/primary-button/g) ?? []).length).toBe(1); // the step's own Suggest shots
+    expect(todo).toMatch(/class="primary-button stage-rail__button"[^>]*>Suggest shots</);
+  });
+
+  it("leaves Resume to the run's own bar on its step, and keeps it elsewhere", () => {
+    const guide = guideWith("clips", { clips: { status: "in-progress", action: "resume-batch", short: { code: "paused", n: 2, total: 5 } } });
+    expect(line(guide, "clips", { currentTab: "clips" })).not.toContain(">Resume<");
+    expect(line(guide, "clips", { currentTab: "overview" })).toContain(">Resume<");
+  });
+
+  it("on a view, Open the current step is a quiet button: the view keeps its own bright one", () => {
+    expect(line(guideWith("clips"), "clips", { view: true })).toMatch(/class="secondary-button stage-rail__button stage-rail__open"/);
+  });
+
+  it("marks the step with a render being made or paused, and says so on the bar", () => {
+    const paused = render(guideWith("clips", { clips: { status: "in-progress", short: { code: "paused", n: 2, total: 5 } } }));
+    expect(paused).toContain('class="stage-rail__look stage-rail__look--paused">Paused<');
+    expect(currentName(paused)).toBe("Clips");
+    const making = render(guideWith("pictures", { pictures: { status: "in-progress", short: { code: "making", n: 1, total: 5 } } }));
+    expect(making).toContain('class="stage-rail__look stage-rail__look--making">Making<');
   });
 });

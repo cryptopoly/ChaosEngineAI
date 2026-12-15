@@ -28,9 +28,13 @@ export interface RefCardProps {
   onOwnPicture: (reference: StoryboardReference) => void;
   /** Why the writer cannot describe it (no chat model), from the Cast step. */
   noWriter?: string | null;
+  /** Its Make is the step's one bright button: the first character with no picture picked (review M4). */
+  primary?: boolean;
+  /** Characters only: it is in none of the shots (review M5); the card says so, beside Remove. */
+  inNoShot?: boolean;
 }
 
-export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null }: RefCardProps) {
+export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null, primary = false, inNoShot = false }: RefCardProps) {
   const { t } = useTranslation("studio");
   const [count, setCount] = useState<number>(DEFAULT_COUNT);
   const name = useRefWords(reference.name, reference.id);
@@ -144,7 +148,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
           <div className="flow-refs__actions">
             {/* The same How many control as Style's (review m13). */}
             <CountChips value={count} onChange={setCount} label={t("flow.style.howMany", { defaultValue: "How many" })} />
-            <button type="button" className="primary-button" disabled={!look.value.trim() || job.active || full} onClick={() => void make()}>
+            <button type="button" className={primary ? "primary-button" : "secondary-button"} disabled={!look.value.trim() || job.active || full} onClick={() => void make()}>
               <ImageIcon />
               {made
                 ? t("flow.style.makeMore", { defaultValue: "Make {count} more", count })
@@ -169,6 +173,9 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
               />
               {t("flow.cast.everyShot", { defaultValue: "In every shot" })}
             </label>
+          ) : null}
+          {inNoShot ? (
+            <Callout>{t("flow.cast.inNoShot", { defaultValue: "{name} is in none of the shots, so the film does not wait for this picture. Tick {name} in a shot on Shots, or remove this card.", name: shownName })}</Callout>
           ) : null}
           <div className="flow-refs__actions">
             <button type="button" className="flow-refs__link" onClick={() => onOwnPicture(reference)}>

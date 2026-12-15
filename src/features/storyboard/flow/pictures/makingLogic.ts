@@ -246,27 +246,40 @@ export function shotReferences(project: Pick<StoryboardProject, "references" | "
   return [...styles.map(chip("style")), ...ids.map((id) => byId.get(id)!)];
 }
 
+/**
+ * How many more pictures a row offers first (review m10): 2 when its picture uses a reference picture (each one adds
+ * about a picture's time), else 4.
+ */
+export function defaultPictureCount(project: Pick<StoryboardProject, "references" | "brand">, shot: Pick<StoryboardShot, "referenceImages"> & { castOut?: string[] }): VariationCount {
+  return shotReferences(project, shot).some((ref) => ref.image !== null) ? 2 : 4;
+}
+
 // ---- runs on their way ----
 
 export interface MakingSlot {
   key: string;
-  state: "queued" | "running";
+  /** paused: a step a paused run makes when it is resumed (review M3). */
+  state: "queued" | "running" | "paused";
   /** A variations run's step (its placeholder can be named "Picture 2 of 4"); null for a plain run. */
   variation: { n: number; total: number } | null;
 }
 
-/** The steps of this kind on their way for a shot, in every live run (the running one and those waiting). */
+/**
+ * The steps of this kind on their way for a shot, in every live run (the running one and those waiting), and those a
+ * paused run makes when it is resumed (state `paused`), so the rows show what Resume will make.
+ */
 export function makingSlots(runs: readonly (StoryboardBatchRecord | null | undefined)[], shot: Pick<StoryboardShot, "id">, kind: "still" | "clip"): MakingSlot[] {
   const out: MakingSlot[] = [];
   for (const run of runs) {
-    if (!run || (run.state !== "queued" && run.state !== "running")) continue;
+    if (!run || (run.state !== "queued" && run.state !== "running" && run.state !== "paused")) continue;
+    const paused = run.state === "paused";
     const mine = run.results.filter((r: StoryboardBatchResult) => r.shotId === shot.id && r.kind === kind);
     const total = Math.max(mine.length, ...mine.map((r) => r.variation ?? 0));
     mine.forEach((r, index) => {
       if (r.state !== "queued" && r.state !== "running") return;
       out.push({
         key: `${run.id}:${kind}:${r.variation ?? index + 1}`,
-        state: r.state,
+        state: paused ? "paused" : r.state,
         variation: isVariationBatch(run) ? { n: r.variation ?? index + 1, total } : null,
       });
     });

@@ -40,6 +40,8 @@ export interface PictureRowProps {
   onEdit: () => void;
   onTakes: () => void;
   onGoShots: () => void;
+  /** A run is live: its bar has the one clock, so the row shows no time of its own (review M3). */
+  noClock?: boolean;
 }
 
 export function PictureRow(props: PictureRowProps) {
@@ -96,7 +98,7 @@ export function PictureRow(props: PictureRowProps) {
         ))}
         <MoreTile idBase={`pictures-${shot.id}`} count={count} onCount={props.onCount}
           label={made ? t("flow.pictures.more.again", { defaultValue: "More pictures" }) : t("flow.pictures.more.first", { defaultValue: "Make pictures" })}
-          time={timeText(tf, timesN(perPicture, count))} disabled={off !== null || !words} title={off ?? undefined} onMake={props.onMore} />
+          time={props.noClock ? "" : timeText(tf, timesN(perPicture, count))} disabled={off !== null || !words} title={off ?? undefined} onMake={props.onMore} />
       </div>
     );
   }
@@ -121,7 +123,7 @@ export function PictureRow(props: PictureRowProps) {
           <button type="button" className="secondary-button" onClick={props.onEdit}>{t("flow.pictures.row.edit", { defaultValue: "More settings" })}</button>
           {shot.takes.length > 1 ? (
             <button type="button" className="secondary-button" onClick={props.onTakes}>
-              {t("flow.pictures.row.takes", { defaultValue: "All {n} takes", n: shot.takes.length })}
+              {t("flow.pictures.row.allTakes", { defaultValue: "All pictures and clips ({n})", n: shot.takes.length })}
             </button>
           ) : null}
         </div>

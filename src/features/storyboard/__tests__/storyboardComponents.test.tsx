@@ -160,21 +160,28 @@ describe("BatchBar", () => {
   const r = (shotId: string, kind: "still" | "clip", state: StoryboardBatchRecord["results"][number]["state"]) =>
     ({ shotId, kind, state, takeId: null, error: null });
 
-  it("reads 'Shot 3 of 8 · stills, then clips' while stills come first", () => {
+  it("reads 'Shot 3 of 8 · pictures, then clips' while pictures come first, in the steps' words (review M3)", () => {
     const results = [];
     for (let i = 1; i <= 8; i++) results.push(r(`s${i}`, "still", i < 3 ? "done" : i === 3 ? "running" : "queued"));
     for (let i = 1; i <= 8; i++) results.push(r(`s${i}`, "clip", "queued"));
     const html = renderToStaticMarkup(<BatchBar batch={record(results)} onCancel={noop} />);
-    expect(html).toContain("Shot 3 of 8 · stills, then clips");
-    expect(html).toContain("Cancel batch");
+    expect(html).toContain("Shot 3 of 8 · pictures, then clips");
+    expect(html).toContain("<strong>Making pictures and clips</strong>");
+    expect(html).toContain(">Stop the rest</button>");
+    expect(html).not.toContain("Cancel batch");
     expect(html).toContain("2 of 8 done");
   });
 
-  it("names the pass it runs: drafts, the final pass, or plain shots", () => {
-    const results = [r("s1", "still", "running")];
-    expect(renderToStaticMarkup(<BatchBar batch={{ ...record(results), what: "still", draft: true }} onCancel={noop} />)).toContain("Making drafts");
-    expect(renderToStaticMarkup(<BatchBar batch={{ ...record(results), what: "final" }} onCancel={noop} />)).toContain("Final pass");
-    expect(renderToStaticMarkup(<BatchBar batch={record(results)} onCancel={noop} />)).toContain("Making shots");
+  it("names what it makes in the steps' words, never drafts, the final pass or shots (review M3)", () => {
+    const stills = [r("s1", "still", "running")];
+    const clips = [r("s1", "clip", "running")];
+    const draft = renderToStaticMarkup(<BatchBar batch={{ ...record(stills), what: "still", draft: true }} onCancel={noop} />);
+    expect(draft).toContain("<strong>Making pictures</strong>");
+    expect(draft).not.toContain("drafts");
+    const final = renderToStaticMarkup(<BatchBar batch={{ ...record(clips), what: "final" }} onCancel={noop} />);
+    expect(final).toContain("<strong>Making clips</strong>");
+    expect(final).not.toContain("Final pass");
+    expect(renderToStaticMarkup(<BatchBar batch={record(stills)} onCancel={noop} />)).not.toContain("Making shots");
   });
 
   it("drops 'then clips' once clips are being made", () => {

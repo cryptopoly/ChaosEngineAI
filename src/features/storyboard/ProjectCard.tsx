@@ -5,7 +5,7 @@ import { ActionMenu } from "../../components/ActionMenu";
 import { resolutionText } from "./formatLogic";
 import { ProjectImage, ProjectVideo } from "./ProjectMedia";
 import { emptyThumbState, filmSeconds, relativeTime, staleCount, thumbnailOf } from "./storyboardLogic";
-import { cardStatus, type ProjectCardData } from "./useStoryboardProjects";
+import { cardStatus, type CardRender, type ProjectCardData } from "./useStoryboardProjects";
 
 export interface ProjectCardProps {
   card: ProjectCardData;
@@ -23,6 +23,19 @@ function emptyThumbText(t: TFunction<"studio">, state: ReturnType<typeof emptyTh
   if (state === "noShots") return t("storyProjects.card.noShots", { defaultValue: "no shots yet" });
   if (state === "noTakes") return t("storyProjects.card.noTakes", { defaultValue: "no pictures yet" });
   return t("storyProjects.card.noPreview", { defaultValue: "no preview" });
+}
+
+/** "Making clips, 3 of 7" or "Clips paused, 3 of 7 made" (design review M2). */
+export function renderText(t: TFunction<"studio">, render: CardRender): string {
+  const { n, total } = render;
+  if (render.step === "pictures") {
+    return render.state === "paused"
+      ? t("storyProjects.card.status.picturesPaused", { defaultValue: "Pictures paused, {n} of {total} made", n, total })
+      : t("storyProjects.card.status.makingPictures", { defaultValue: "Making pictures, {n} of {total}", n, total });
+  }
+  return render.state === "paused"
+    ? t("storyProjects.card.status.clipsPaused", { defaultValue: "Clips paused, {n} of {total} made", n, total })
+    : t("storyProjects.card.status.makingClips", { defaultValue: "Making clips, {n} of {total}", n, total });
 }
 
 export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, exporting, variantOfName }: ProjectCardProps) {
@@ -116,7 +129,9 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
       </p>
       <p className="project-card__meta project-card__edited">
         <span className="project-card__status">
-          {status === "working"
+          {status === "render" && card.render
+            ? renderText(t, card.render)
+            : status === "working"
             ? t("storyProjects.card.status.working", { defaultValue: "Lead working" })
             : status === "needsYou"
               ? t("storyProjects.card.status.needsYou", { defaultValue: "Needs you" })

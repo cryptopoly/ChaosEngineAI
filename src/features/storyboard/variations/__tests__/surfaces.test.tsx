@@ -11,7 +11,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import i18n from "i18next";
 import { BatchBar, batchProgressText } from "../../BatchBar";
 import { MediaViewer, shotViewerItems, viewerFooterActions, type ViewerTakeActions } from "../../MediaViewer";
-import { batchProgress, followedBatch, liveShotStates, waitingBatchCount } from "../../storyboardLogic";
+import { batchProgress, followedBatch, liveShotStates, waitingBatchCount, waitingRuns } from "../../storyboardLogic";
 import { TakeCompare } from "../../TakeCompare";
 import { batch, fourTakes } from "./fixtures";
 
@@ -75,7 +75,8 @@ describe("the run bar of a variations run", () => {
     const one = batch("more-stills", [{ state: "done", takeId: "a" }, { state: "running" }, { state: "queued" }, { state: "queued" }]);
     expect(batchProgressText(t, batchProgress(one)!)).toBe("Picture 2 of 4");
     const two = batch("more-clips", [{ state: "done", takeId: "a" }, { state: "done", takeId: "b" }, { shotId: "s2", state: "running" }, { shotId: "s2", state: "queued" }]);
-    expect(batchProgressText(t, batchProgress(two)!)).toBe("Shot 2 of 2 · Clip 3 of 4");
+    // Each shot's variations are counted on their own, as its card and its panel count them.
+    expect(batchProgressText(t, batchProgress(two)!)).toBe("Shot 2 of 2 · Clip 1 of 2");
   });
 
   it("is titled Making variations, says how many runs wait, and sends failures to the panel", () => {
@@ -86,6 +87,15 @@ describe("the run bar of a variations run", () => {
     expect(html).toContain("1 variation did not render. The shot&#x27;s Variations panel says why.");
     expect(renderToStaticMarkup(<BatchBar batch={run} onCancel={noop} waiting={1} />)).toContain("1 more run waiting");
     expect(renderToStaticMarkup(<BatchBar batch={run} onCancel={noop} />)).not.toContain("waiting");
+  });
+
+  it("can cancel the runs waiting behind it", () => {
+    const run = batch("more-stills", [{ state: "running" }]);
+    const one = renderToStaticMarkup(<BatchBar batch={run} onCancel={noop} waiting={1} onCancelWaiting={noop} />);
+    expect(one).toContain(">Cancel the waiting run</button>");
+    expect(one).toContain(">Cancel batch</button>");
+    expect(renderToStaticMarkup(<BatchBar batch={run} onCancel={noop} waiting={2} onCancelWaiting={noop} />)).toContain(">Cancel the 2 waiting runs</button>");
+    expect(renderToStaticMarkup(<BatchBar batch={run} onCancel={noop} waiting={0} onCancelWaiting={noop} />)).not.toContain("waiting run");
   });
 });
 
@@ -100,6 +110,8 @@ describe("following the running run when another waits behind it", () => {
     expect(waitingBatchCount([making, behind], "b1")).toBe(1);
     expect(waitingBatchCount([making], "b1")).toBe(0);
     expect(waitingBatchCount(undefined, null)).toBe(0);
+    expect(waitingRuns([making, behind], "b1").map((b) => b.id)).toEqual(["b2"]);
+    expect(waitingRuns([making, behind, { ...behind, id: "b3", state: "cancelled" as const }], "b1", new Set(["b2"]))).toEqual([]);
   });
 
   it("moves to the next in turn when the running one ends, and keeps a finished one shown when none is left", () => {

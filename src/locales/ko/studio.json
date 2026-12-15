@@ -1832,6 +1832,8 @@
     "addShot": "샷 추가",
     "batch": {
       "cancel": "일괄 작업 취소",
+      "cancelWaiting": "{n, plural, other {대기 중인 실행 #개 취소}}",
+      "cancelWaitingTitle": "만들고 있는 실행은 계속됩니다. 그 뒤에서 기다리는 실행은 취소됩니다.",
       "count": "{done} / {total} 완료",
       "kind": {
         "clips": "클립",
@@ -3890,6 +3892,8 @@
     "noPicture": "이미지 없음",
     "clip": "클립 {n}",
     "clipOf": "{picture}, 클립 {n}",
+    "pictureCopy": "{picture}, 사본 {n}",
+    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "아직 클립 없음",
     "coming": "준비 중",
     "howMany": "몇 개 만들까요?",
@@ -3942,7 +3946,7 @@
     },
     "tryAgain": "재시도",
     "live": {
-      "making": "변형 {n} / {total} 만드는 중",
+      "makingNamed": "{name} 만드는 중",
       "waiting": "{n, plural, other {변형 #개가 차례를 기다리는 중}}"
     },
     "menu": {

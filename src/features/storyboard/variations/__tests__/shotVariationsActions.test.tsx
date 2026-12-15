@@ -76,6 +76,7 @@ function mount(extra: Partial<ShotVariationsProps> = {}) {
   const tree = () => mounted.now;
   return {
     story,
+    rerender: () => mounted.rerender(),
     tile: (takeId: string) => all(tree(), (el) => el.type === VariationTile).find((el) => (el.props as unknown as VariationTileProps).tile.take.id === takeId)!.props as unknown as VariationTileProps,
     popover: () => all(tree(), (el) => el.type === MorePopover)[0]?.props as unknown as MorePopoverProps | undefined,
     button: (label: string) =>
@@ -187,6 +188,19 @@ describe("asking for more", () => {
     expect(panel.notice()).toBe("Started. The new variations show here as they are made.");
   });
 
+  it("clears Started once the run has made them", async () => {
+    const run = batch("more-stills", [{ state: "queued", variation: 1 }]);
+    const panel = mount({ start: { action: "more-stills" }, story: { batch: run } as unknown as ShotVariationsProps["story"] });
+    panel.popover()!.onStart();
+    await flush();
+    await flush();
+    expect(panel.notice()).toBe("Started. The new variations show here as they are made.");
+    (panel.story as { batch: unknown }).batch = { ...run, state: "done", results: [{ ...run.results[0], state: "done", takeId: "t9" }] };
+    panel.rerender();
+    await flush();
+    expect(panel.notice()).toBe("");
+  });
+
   it("says so when Start did not take, and keeps the popover", async () => {
     const panel = mount({ start: { action: "more-stills" }, story: { startBatch: vi.fn(async () => false) } as unknown as ShotVariationsProps["story"] });
     panel.popover()!.onStart();
@@ -221,6 +235,16 @@ describe("asking for more", () => {
     const panel = mount({ story: { batch: run } as unknown as ShotVariationsProps["story"] });
     (panel.find(PlaceholderTile)[0].props as unknown as PlaceholderTileProps).onRetry!();
     expect(panel.story.startBatch).toHaveBeenCalledWith("more-clips", ["s1"], false, false, { count: 1, takeId: "t2" });
+  });
+});
+
+describe("runs waiting their turn", () => {
+  it("show their steps as placeholders too, named as the run bar counts them", () => {
+    const making = batch("more-stills", [{ shotId: "s2", state: "running", variation: 1 }]);
+    const behind = batch("more-clips", [{ state: "queued", variation: 1 }, { state: "queued", variation: 2 }], { id: "b2", state: "queued" });
+    const panel = mount({ story: { batch: making, waitingRuns: [behind] } as unknown as ShotVariationsProps["story"] });
+    const places = panel.find(PlaceholderTile).map((el) => el.props as unknown as PlaceholderTileProps);
+    expect(places.map((p) => [p.name, p.placeholder.state])).toEqual([["Clip 1 of 2", "queued"], ["Clip 2 of 2", "queued"]]);
   });
 });
 

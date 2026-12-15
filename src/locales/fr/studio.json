@@ -1832,6 +1832,8 @@
     "addShot": "Ajouter un plan",
     "batch": {
       "cancel": "Annuler le lot",
+      "cancelWaiting": "{n, plural, one {Annuler l'exécution en attente} other {Annuler les # exécutions en attente}}",
+      "cancelWaitingTitle": "L'exécution en cours continue. Les exécutions qui attendent derrière elle sont abandonnées.",
       "count": "{done} sur {total} terminés",
       "kind": {
         "clips": "clips",
@@ -3890,6 +3892,8 @@
     "noPicture": "Aucune image",
     "clip": "Clip {n}",
     "clipOf": "{picture}, clip {n}",
+    "pictureCopy": "{picture}, copie {n}",
+    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "Pas encore de clip",
     "coming": "À venir",
     "howMany": "Combien ?",
@@ -3942,7 +3946,7 @@
     },
     "tryAgain": "Réessayer",
     "live": {
-      "making": "Variation {n} sur {total} en cours de création",
+      "makingNamed": "{name} en cours de création",
       "waiting": "{n, plural, one {# variation attend son tour} other {# variations attendent leur tour}}"
     },
     "menu": {

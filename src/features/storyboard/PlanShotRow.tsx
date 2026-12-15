@@ -13,7 +13,8 @@ import { OpenLarge } from "./OpenLarge";
 import { ProjectImage, ProjectVideo } from "./ProjectMedia";
 import { activeTakeOf } from "./storyboardLogic";
 import { VariationsButton, type VariationAction } from "./variations";
-import { canMoreClips, canMoreStills, clipsFromPicture } from "./variations/variationsLogic";
+import { canMoreClips, canMoreStills, clipsFromPicture, takeNames } from "./variations/variationsLogic";
+import type { TFn } from "./qualityText";
 import { takeStyle } from "./planLogic";
 import { PlanReworkChat } from "./PlanReworkChat";
 import { roundSeconds, shotSeconds } from "./planLogic";
@@ -66,7 +67,8 @@ function PlanShotPicture({ projectId, shot, number, takeActions }: { projectId: 
   const { t } = useTranslation("studio");
   const take = activeTakeOf(shot);
   const shotName = t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
-  const viewer = shotViewerItems(shot, (n) => `${shotName} · ${t("board.takes.take", { defaultValue: "Take {n}", n })}`);
+  const takeName = takeNames(t as unknown as TFn, shot);
+  const viewer = shotViewerItems(shot, (_n, item) => `${shotName} · ${takeName(item.id)}`);
   if (!take || (!take.still && !take.clip)) {
     return <span className="plan-shot__picture plan-shot__picture--empty" aria-hidden="true" />;
   }

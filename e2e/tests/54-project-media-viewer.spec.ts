@@ -35,7 +35,8 @@ test("Shot card and takes: the picture opens large, keys step and close, focus g
   await page.keyboard.press("Enter");
   await expect(viewer(page)).toBeVisible();
   await expect(page.locator(".shot-editor, .drawer[role='dialog']")).toHaveCount(0);
-  await expect(viewer(page)).toContainText("Shot 1 · Take 2");
+  // Takes go by their Variations panel names: the imported picture is picture 2.
+  await expect(viewer(page)).toContainText("Shot 1 · Picture 2");
   await expect(viewer(page)).toContainText("2 of 2");
   await expect(viewer(page).locator("img.media-viewer__media")).toBeVisible();
   await page.keyboard.press("ArrowLeft");
@@ -55,7 +56,7 @@ test("Shot card and takes: the picture opens large, keys step and close, focus g
   await expect(takes.nth(0)).toHaveAttribute("aria-checked", "true");
   await expect(viewer(page)).toHaveCount(0);
   await takes.nth(0).click();
-  await expect(viewer(page)).toContainText("Shot 1 · Take 1");
+  await expect(viewer(page)).toContainText("Shot 1 · Picture 1, clip 1");
   await viewer(page).getByRole("button", { name: "Close" }).click();
   await expect(viewer(page)).toHaveCount(0);
   await expect(takes.nth(0)).toBeFocused();

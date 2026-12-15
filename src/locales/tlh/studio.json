@@ -1832,6 +1832,8 @@
     "addShot": "'ay' yIchel",
     "batch": {
       "cancel": "ghom Qu' yIqIl",
+      "cancelWaiting": null,
+      "cancelWaitingTitle": null,
       "count": "{total}vo' {done} rIn",
       "kind": {
         "clips": "mIllogh vIH",
@@ -3890,6 +3892,8 @@
     "noPicture": null,
     "clip": null,
     "clipOf": null,
+    "pictureCopy": null,
+    "shortClipOf": null,
     "noClipYet": null,
     "coming": null,
     "howMany": null,
@@ -3942,7 +3946,7 @@
     },
     "tryAgain": null,
     "live": {
-      "making": null,
+      "makingNamed": null,
       "waiting": null
     },
     "menu": {

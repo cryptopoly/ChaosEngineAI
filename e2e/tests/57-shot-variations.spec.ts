@@ -140,9 +140,10 @@ test.describe("shot variations", () => {
     for (let n = 1; n <= 4; n++) await expect(rows.nth(n - 1).getByRole("button", { name: `Open shot ${n} large` })).toBeVisible();
     await expect(rows.nth(0).locator(".plan-shot__takes")).toContainText("3 takes");
     await expect(rows.nth(1).locator(".plan-shot__takes")).toContainText("1 take");
-    // The picture is the take in use (take 1, kept by the variations); the viewer steps through the shot's takes.
+    // The picture is the take in use (the first, kept by the variations); the viewer steps through the shot's takes
+    // and names them as the Variations panel does.
     await rows.nth(0).getByRole("button", { name: "Open shot 1 large" }).click();
-    await expect(viewer(page)).toContainText("Shot 1 · Take 1");
+    await expect(viewer(page)).toContainText("Shot 1 · Picture 1, clip 1");
     await expect(viewer(page)).toContainText("1 of 3");
     await page.keyboard.press("Escape");
     await expect(viewer(page)).toHaveCount(0);
@@ -169,6 +170,43 @@ test.describe("shot variations", () => {
     await dialog.getByRole("button", { name: "Start" }).click();
     await expect.poll(() => runs.starts.length).toBe(1);
     expect(runs.starts[0]).toMatchObject({ what: "more-stills", count: 4 });
+  });
+
+  test("8. A run started while another runs waits its turn: its steps show in the panel, and the bar cancels it", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Variations waiting");
+    const runs = await mockVariationRuns(page, film);
+    await openProject(page, film.name, "Storyboard");
+    const cards = page.locator("article.shot-card");
+
+    // Shot 2: more pictures, which run now.
+    await cards.nth(1).getByRole("button", { name: /^Variations/ }).click();
+    await panel(page, 2).getByRole("button", { name: "More pictures", exact: true }).click();
+    await panel(page, 2).getByRole("button", { name: "Start" }).click();
+    await expect.poll(() => runs.starts.length).toBe(1);
+    await expect(panel(page, 2).getByText(/^Started\./)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel(page, 2)).toHaveCount(0);
+
+    // Shot 1: two more clips, which wait for that run to end.
+    await cards.nth(0).getByRole("button", { name: /^Variations/ }).click();
+    const dialog = panel(page, 1);
+    await dialog.getByRole("button", { name: /^More clips/ }).first().click();
+    await dialog.getByRole("button", { name: "Start" }).click();
+    await expect.poll(() => runs.starts.length).toBe(2);
+    await expect(dialog.getByRole("group", { name: "Clip 1 of 2" })).toContainText("Waiting");
+    await expect(dialog.getByRole("group", { name: "Clip 2 of 2" })).toContainText("Waiting");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+
+    const bar = page.locator(".batch-bar");
+    await expect(bar).toContainText("1 more run waiting");
+    await bar.getByRole("button", { name: "Cancel the waiting run" }).click();
+    await expect.poll(() => runs.cancels).toEqual(["b-waiting-1"]);
+    await expect(bar).not.toContainText("waiting");
+    // The run being made goes on.
+    await expect(bar.getByRole("button", { name: "Cancel batch" })).toBeVisible();
+    await cards.nth(0).getByRole("button", { name: /^Variations/ }).click();
+    await expect(panel(page, 1).getByRole("group", { name: /^Clip \d of 2$/ })).toHaveCount(0);
   });
 
   test.describe("at 375 px wide", () => {

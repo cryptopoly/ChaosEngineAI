@@ -1,6 +1,7 @@
 /**
  * The takes of one shot as small thumbnails. One radio group with a roving tabindex: Tab enters on the
  * active take, arrows / Home / End move focus, Enter or Space picks it (on the take in use: opens it large).
+ * Each take goes by its name in the Variations panel ("Picture 2, clip 1"), with a short mark ("2·1") on it.
  */
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,6 +10,7 @@ import { ProjectImage, ProjectVideo } from "./ProjectMedia";
 import { QualityTag } from "./QualityTag";
 import { draftTag, takeQualityOf, type TFn } from "./qualityText";
 import { nextTakeIndex, rovingTakeIndex } from "./storyboardLogic";
+import { takeNames, takePlaces, takeShortName } from "./variations/variationsLogic";
 
 export interface TakesStripProps {
   projectId: string;
@@ -37,6 +39,8 @@ export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCom
   const [focused, setFocused] = useState<number | null>(null);
   if (takes.length === 0) return null;
   const tabbable = rovingTakeIndex(takes.map((take) => take.id), activeId, focused);
+  const nameOf = takeNames(tf, { takes });
+  const places = takePlaces({ takes });
 
   const strip = (
     <div
@@ -61,8 +65,8 @@ export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCom
             tabIndex={tabStops && index === tabbable ? 0 : -1}
             disabled={disabled}
             className={`takes-strip__take${active ? " takes-strip__take--active" : ""}`}
-            title={[pick, active && onOpen ? t("viewer.open", { defaultValue: "Open large" }) : null, tag?.title].filter(Boolean).join(". ")}
-            aria-label={`${t("board.takes.take", { defaultValue: "Take {n}", n: index + 1 })}${active ? ` · ${t("board.takes.active", { defaultValue: "Active take" })}` : ""}${tag ? ` · ${tag.label}` : ""}`}
+            title={[nameOf(take.id), pick, active && onOpen ? t("viewer.open", { defaultValue: "Open large" }) : null, tag?.title].filter(Boolean).join(". ")}
+            aria-label={`${nameOf(take.id)}${active ? ` · ${t("board.takes.active", { defaultValue: "Active take" })}` : ""}${tag ? ` · ${tag.label}` : ""}`}
             onFocus={() => setFocused(index)}
             onKeyDown={(event) => {
               const next = nextTakeIndex(index, takes.length, event.key);
@@ -83,7 +87,7 @@ export function TakesStrip({ projectId, takes, activeId, onPick, disabled, onCom
               <span className="takes-strip__thumb project-media-empty" />
             )}
             <QualityTag quality={takeQuality} target={target} variant="mini" />
-            <span className="takes-strip__index">{index + 1}</span>
+            <span className="takes-strip__index">{places.has(take.id) ? takeShortName(tf, places.get(take.id)!) : index + 1}</span>
           </button>
         );
       })}

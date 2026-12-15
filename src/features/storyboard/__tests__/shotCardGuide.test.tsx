@@ -82,7 +82,7 @@ describe("quality tag on the shot card (change 2)", () => {
       <TakesStrip projectId="abc" takes={[draftTake, take("t2")]} activeId="t2" onPick={noop} target={{ width: 1280, height: 720 }} />,
     );
     expect(html.match(/quality-tag--mini/g)).toHaveLength(1);
-    expect(html).toContain("Take 1 · Draft 640 x 384");
+    expect(html).toContain("Picture 1, clip 1 · Draft 640 x 384");
     expect(html).toContain("made at 640 x 384");
   });
 });

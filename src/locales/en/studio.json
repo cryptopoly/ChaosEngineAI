@@ -1832,6 +1832,8 @@
     "addShot": "Add shot",
     "batch": {
       "cancel": "Cancel batch",
+      "cancelWaiting": "{n, plural, one {Cancel the waiting run} other {Cancel the # waiting runs}}",
+      "cancelWaitingTitle": "The run being made goes on. The runs waiting behind it are dropped.",
       "count": "{done} of {total} done",
       "kind": {
         "clips": "clips",
@@ -3890,6 +3892,8 @@
     "noPicture": "No picture",
     "clip": "Clip {n}",
     "clipOf": "{picture}, clip {n}",
+    "pictureCopy": "{picture}, copy {n}",
+    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "No clip yet",
     "coming": "On the way",
     "howMany": "How many?",
@@ -3942,7 +3946,7 @@
     },
     "tryAgain": "Try again",
     "live": {
-      "making": "Variation {n} of {total} is being made",
+      "makingNamed": "{name} is being made",
       "waiting": "{n, plural, one {# variation waits its turn} other {# variations wait their turn}}"
     },
     "menu": {

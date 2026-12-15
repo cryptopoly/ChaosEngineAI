@@ -26,6 +26,7 @@ vi.mock("../../useUnsavedText", async (original) => ({
 import { ActionMenu } from "../../../../components/ActionMenu";
 import { MediaViewer, type ViewerTakeActions } from "../../MediaViewer";
 import { ShotCard, type ShotCardProps } from "../../ShotCard";
+import { TakeCompare } from "../../TakeCompare";
 import { TakesStrip } from "../../TakesStrip";
 import { mountHook } from "../../__tests__/hookRunner";
 import { VariationsButton } from "../VariationsButton";
@@ -112,8 +113,21 @@ describe("variations on the shot card", () => {
   it("says which variation is being made while a run makes them", () => {
     const line = (variation: ShotCardProps["variation"]) =>
       all(card({ variation }).mounted.now, (el) => typeof el.props.className === "string" && el.props.className.includes("shot-card__variation"))[0]?.props.children;
-    expect(line({ making: 2, total: 4, waiting: 2 })).toBe("Variation 2 of 4 is being made");
+    expect(line({ kind: "clip", making: 2, total: 4, waiting: 2 })).toBe("Clip 2 of 4 is being made");
     expect(line(null)).toBeUndefined();
+  });
+
+  it("names the takes in its viewer and in Compare as the Variations panel does", async () => {
+    const view = card();
+    (all(view.mounted.now, (el) => el.type === TakesStrip)[0].props.onOpen as (id: string) => void)("t1");
+    await flush();
+    const items = all(view.mounted.now, (el) => el.type === MediaViewer)[0].props.items as { label: string }[];
+    expect(items.map((item) => item.label)).toEqual(["Shot 1 · Picture 1, clip 1", "Shot 1 · Picture 2, clip 1", "Shot 1 · Picture 1, clip 2", "Shot 1 · Picture 3"]);
+    const compare = (all(view.mounted.now, (el) => el.type === ActionMenu)[0].props.items as Item[]).find((item) => item.id === "compare")!;
+    compare.onSelect();
+    await flush();
+    const nameOf = all(view.mounted.now, (el) => el.type === TakeCompare)[0].props.nameOf as (id: string) => string;
+    expect(nameOf("t3")).toBe("Picture 1, clip 2");
   });
 
   it("gives the large viewer a footer that acts on the take it shows", async () => {

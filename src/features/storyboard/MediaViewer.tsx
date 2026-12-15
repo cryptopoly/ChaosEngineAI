@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../../components/icons/ActionIcons";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
-import type { StoryboardShot } from "../../types";
+import type { StoryboardShot, StoryboardTake } from "../../types";
 import { ProjectImage, ProjectVideo } from "./ProjectMedia";
 import "./variations/variations.css";
 
@@ -55,11 +55,11 @@ export function viewerStep(index: number, count: number, key: string): number | 
 
 /**
  * A shot's takes as viewer items (a take's clip when it has one, unless `prefer` is "still"), and where to start:
- * on `takeId`, else on the shot's active take.
+ * on `takeId`, else on the shot's active take. `takeLabel` gets the take's 1-based place and the take.
  */
 export function shotViewerItems(
   shot: StoryboardShot,
-  takeLabel: (n: number) => string,
+  takeLabel: (n: number, take: StoryboardTake) => string,
   takeId?: string | null,
   prefer: "clip" | "still" = "clip",
 ): { items: ViewerItem[]; start: number } {
@@ -70,7 +70,7 @@ export function shotViewerItems(
     const rel = clip ? take.clip : take.still;
     if (!rel) return;
     if (take.id === (takeId ?? shot.activeTake)) start = items.length;
-    items.push({ rel, version: clip ? take.hashes.clip : take.hashes.still, kind: clip ? "clip" : "still", label: takeLabel(index + 1), takeId: take.id, hasStill: Boolean(take.still) });
+    items.push({ rel, version: clip ? take.hashes.clip : take.hashes.still, kind: clip ? "clip" : "still", label: takeLabel(index + 1, take), takeId: take.id, hasStill: Boolean(take.still) });
   });
   return { items, start };
 }

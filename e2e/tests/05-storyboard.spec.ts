@@ -423,10 +423,11 @@ test("takes: pick another take, then lock the shot and the strip follows", async
   await expect(page.getByText("1 shot · 4 s · 0 stale")).toBeVisible();
   const takes = page.getByRole("radiogroup", { name: "Takes" });
   await expect(takes.getByRole("radio")).toHaveCount(2);
-  await expect(takes.getByRole("radio", { name: "Take 2 · Active take" })).toBeChecked();
-  await takes.getByRole("radio", { name: "Take 1" }).click();
-  await expect(takes.getByRole("radio", { name: "Take 1 · Active take" })).toBeChecked();
-  await expect(takes.getByRole("radio", { name: "Take 2" })).not.toBeChecked();
+  // The takes go by their Variations panel names: both hold the same picture with no clip, so the second is a copy.
+  await expect(takes.getByRole("radio", { name: "Picture 1, copy 2 · Active take" })).toBeChecked();
+  await takes.getByRole("radio", { name: "Picture 1", exact: true }).click();
+  await expect(takes.getByRole("radio", { name: "Picture 1 · Active take" })).toBeChecked();
+  await expect(takes.getByRole("radio", { name: "Picture 1, copy 2", exact: true })).not.toBeChecked();
 
   // The takes are stills with no clip, so the shot still needs its clip: Make missing counts it (P1-1), and the
   // card offers Make clip.

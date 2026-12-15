@@ -1832,6 +1832,8 @@
     "addShot": "Shot hinzufügen",
     "batch": {
       "cancel": "Stapel abbrechen",
+      "cancelWaiting": "{n, plural, one {Wartenden Lauf abbrechen} other {Die # wartenden Läufe abbrechen}}",
+      "cancelWaitingTitle": "Der laufende Lauf geht weiter. Die Läufe, die dahinter warten, entfallen.",
       "count": "{done} von {total} fertig",
       "kind": {
         "clips": "Clips",
@@ -3890,6 +3892,8 @@
     "noPicture": "Kein Bild",
     "clip": "Clip {n}",
     "clipOf": "{picture}, Clip {n}",
+    "pictureCopy": "{picture}, Kopie {n}",
+    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "Noch kein Clip",
     "coming": "Unterwegs",
     "howMany": "Wie viele?",
@@ -3942,7 +3946,7 @@
     },
     "tryAgain": "Erneut versuchen",
     "live": {
-      "making": "Variation {n} von {total} wird erstellt",
+      "makingNamed": "{name} wird erstellt",
       "waiting": "{n, plural, one {# Variation wartet} other {# Variationen warten}}"
     },
     "menu": {

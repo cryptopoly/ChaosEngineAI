@@ -9,6 +9,7 @@ import { lastFailure } from "../StoryboardTab";
 import { ShotCard, type ShotCardProps } from "../ShotCard";
 import { ShotEditorDrawer } from "../ShotEditorDrawer";
 import { TakesStrip } from "../TakesStrip";
+import { fourTakes } from "../variations/__tests__/fixtures";
 
 function take(id: string): StoryboardTake {
   return { id, still: null, clip: null, hashes: {}, settings: {}, measuredSeconds: 4.04, createdAt: 0, origin: "upload", basis: null };
@@ -139,6 +140,16 @@ describe("TakesStrip", () => {
 
   it("renders nothing without takes", () => {
     expect(renderToStaticMarkup(<TakesStrip projectId="abc" takes={[]} activeId={null} onPick={noop} />)).toBe("");
+  });
+
+  it("names each take as the Variations panel does, with its short mark on the thumbnail", () => {
+    const html = renderToStaticMarkup(<TakesStrip projectId="abc" takes={fourTakes().takes} activeId="t1" onPick={noop} />);
+    expect(html).toContain('aria-label="Picture 1, clip 1 · Active take"');
+    expect(html).toContain('aria-label="Picture 2, clip 1"');
+    expect(html).toContain('aria-label="Picture 1, clip 2"');
+    expect(html).toContain('aria-label="Picture 3"');
+    expect(html).not.toContain("Take ");
+    expect([...html.matchAll(/takes-strip__index">([^<]+)</g)].map((m) => m[1])).toEqual(["1·1", "2·1", "1·2", "3"]);
   });
 });
 

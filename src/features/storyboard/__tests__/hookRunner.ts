@@ -62,6 +62,8 @@ export function mountHook<R>(hook: () => R) {
   render();
   return {
     get now() { return result; },
+    /** Render again, as a parent's new props would. */
+    rerender() { render(); },
     unmount() { gone = true; cells.forEach((c) => c.effect && c.clean?.()); },
   };
 }

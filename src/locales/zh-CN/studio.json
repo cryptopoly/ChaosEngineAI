@@ -1832,6 +1832,8 @@
     "addShot": "添加镜头",
     "batch": {
       "cancel": "取消批量任务",
+      "cancelWaiting": "{n, plural, other {取消 # 个等待中的任务}}",
+      "cancelWaitingTitle": "正在制作的任务会继续。排在它后面等待的任务将被取消。",
       "count": "已完成 {done} / {total}",
       "kind": {
         "clips": "视频片段",
@@ -3890,6 +3892,8 @@
     "noPicture": "无图片",
     "clip": "片段 {n}",
     "clipOf": "{picture}，片段 {n}",
+    "pictureCopy": "{picture}，副本 {n}",
+    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "还没有片段",
     "coming": "制作中",
     "howMany": "要几个？",
@@ -3942,7 +3946,7 @@
     },
     "tryAgain": "重试",
     "live": {
-      "making": "正在制作变体 {n} / {total}",
+      "makingNamed": "正在制作{name}",
       "waiting": "{n, plural, other {# 个变体在排队}}"
     },
     "menu": {

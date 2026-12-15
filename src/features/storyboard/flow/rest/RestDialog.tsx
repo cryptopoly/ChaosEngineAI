@@ -41,33 +41,84 @@ export interface RestDialogProps {
 
 const quiet = <T,>(promise: Promise<T>) => promise.catch(() => null);
 
-/** A row's time from the existing estimate routes; null when it has none (writing) or a route has no figure. */
+/** Seconds a shot is planned at before the writer writes them (a clip is at most about 10 s). */
+export const PLANNED_SHOT_SECONDS = 5;
+/** Characters a cast the writer has not suggested yet is priced with. */
+export const GUESSED_CAST = 2;
+
+/**
+ * The shots the film will have before they are written: its length in shots of about `PLANNED_SHOT_SECONDS`, every
+ * picture with the style picture and the whole cast as references (the batch estimate caps them at what the picture
+ * model takes). Null when the film has no length yet.
+ */
+export function plannedShots(project: StoryboardProject): { shots: number; seconds: number; refs: number } | null {
+  const film = project.plan?.filmSeconds ?? null;
+  if (!film || film <= 0) return null;
+  const shots = Math.max(1, Math.round(film / PLANNED_SHOT_SECONDS));
+  const cast = project.references.characters.filter((ref) => ref.name.trim() || ref.description.trim() || ref.images.length).length
+    || (project.flow?.castSkipped ? 0 : GUESSED_CAST);
+  const style = project.flow?.styleSkipped ? 0 : 1;
+  return { shots, seconds: Math.min(60, Math.max(0.5, film / shots)), refs: Math.min(8, style + cast) };
+}
+
+/**
+ * A row's time from the existing estimate routes; null when it has none (the writer's own time) or a route has no
+ * figure. Every step that renders is priced, also before its shots or references exist: pictures with their
+ * reference pictures, clips at their size, the music with its cold start (the run's renders come first).
+ */
 export async function priceRow(row: RestRow, project: StoryboardProject): Promise<RestTime | null> {
   const work = row.work;
   const add = (parts: Array<{ seconds: number | null | undefined; measured: boolean } | null>) => {
     const known = parts.filter((p): p is { seconds: number; measured: boolean } => Boolean(p && p.seconds && p.seconds > 0));
     return known.length ? { seconds: known.reduce((sum, p) => sum + p.seconds, 0), measured: known.every((p) => p.measured) } : null;
   };
+  const batch = async (body: Parameters<typeof estimateStoryboardBatch>[1]) => {
+    const got = await quiet(estimateStoryboardBatch(project.id, body));
+    return got ? { seconds: got.seconds, measured: got.basis === "measured" } : null;
+  };
+  const planned = plannedShots(project);
   if (work.kind === "make") {
     const prices = await Promise.all(work.refIds.map((refId) => quiet(priceCandidates(project.id, refId, 1))));
     return add(prices.map((p) => (p?.estimate ? { seconds: p.estimate.seconds, measured: p.estimate.basis === "measured" } : null)));
   }
-  if (work.kind === "pictures" && work.shotIds?.length) {
-    const got = await quiet(estimateStoryboardBatch(project.id, { what: "still", shotIds: work.shotIds, draft: false }));
-    return add([got ? { seconds: got.seconds, measured: got.basis === "measured" } : null]);
+  if (work.kind === "describeStyle") {
+    return add([await batch({ what: "still", planned: { shots: 1, seconds: PLANNED_SHOT_SECONDS, refs: 0 } })]);
   }
-  if (work.kind === "clips" && (work.draftIds?.length || work.fullIds?.length)) {
+  if (work.kind === "writeCast") {
+    const refs = project.flow?.styleSkipped ? 0 : 1;
+    return add([await batch({ what: "still", planned: { shots: GUESSED_CAST, seconds: PLANNED_SHOT_SECONDS, refs } })]);
+  }
+  if (work.kind === "pictures") {
+    if (work.shotIds?.length) return add([await batch({ what: "still", shotIds: work.shotIds, draft: false })]);
+    return work.shotIds === null && planned ? add([await batch({ what: "still", planned })]) : null;
+  }
+  if (work.kind === "clips") {
+    if (work.draftIds === null) {
+      return planned ? add([await batch({ what: "clip", draft: true, planned: { shots: planned.shots, seconds: planned.seconds } })]) : null;
+    }
     const [draft, full] = await Promise.all([
-      work.draftIds?.length ? quiet(estimateStoryboardBatch(project.id, { what: "clip", shotIds: work.draftIds, draft: true })) : null,
-      work.fullIds?.length ? quiet(estimateStoryboardBatch(project.id, { what: "clip", shotIds: work.fullIds, draft: false })) : null,
+      work.draftIds.length ? batch({ what: "clip", shotIds: work.draftIds, draft: true }) : null,
+      work.fullIds?.length ? batch({ what: "clip", shotIds: work.fullIds, draft: false }) : null,
     ]);
-    return add([draft, full].map((got) => (got ? { seconds: got.seconds, measured: got.basis === "measured" } : null)));
+    return add([draft, full]);
   }
   if (work.kind === "music" && project.defaults.musicModel !== "none") {
-    const got = await quiet(estimateMusicRun(project.defaults.musicModel ?? null, Math.round(work.seconds), 1));
+    const got = await quiet(estimateMusicRun(project.defaults.musicModel ?? null, Math.round(work.seconds), 1, undefined, null, true));
     return add([got ? { seconds: got.estimate.seconds, measured: false } : null]);
   }
   return null;
+}
+
+/**
+ * The dialog's total: every priced step summed, and whether the writer's own time (never priced) or a step no route
+ * could price comes on top. Null while nothing is priced.
+ */
+export function restTotal(rows: readonly RestRow[], times: ReadonlyArray<RestTime | null>): { seconds: number; plus: boolean } | null {
+  const known = times.filter((time): time is RestTime => time !== null);
+  if (!known.length) return null;
+  const writes = rows.some((row) => row.work.kind === "describeStyle" || row.work.kind === "writeCast" || row.work.kind === "writeShots");
+  const unpriced = rows.some((row, i) => times[i] == null && row.work.kind !== "pick");
+  return { seconds: known.reduce((sum, time) => sum + time.seconds, 0), plus: writes || unpriced };
 }
 
 export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy = false, onOpenAppTab, onStart, onCancel, price = priceRow }: RestDialogProps) {
@@ -102,9 +153,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
     [t("flow.rest.dialog.clipsModel", { defaultValue: "Clips" }), line("clips") ?? none],
     [t("flow.rest.dialog.musicModel", { defaultValue: "Music" }), project.defaults.musicModel === "none" ? none : line("music") ?? none],
   ];
-  const known = (times ?? []).filter((time): time is RestTime => time !== null);
-  const total = known.reduce((sum, time) => sum + time.seconds, 0);
-  const unpriced = times !== null && rows.some((_, i) => times[i] === null);
+  const total = times === null ? null : restTotal(rows, times);
 
   function what(row: RestRow): string {
     const work = row.work;
@@ -195,10 +244,10 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
                 <strong>{t("flow.rest.dialog.total", { defaultValue: "All of it" })}</strong>{" "}
                 {times === null
                   ? t("flow.rest.dialog.pricing", { defaultValue: "working it out…" })
-                  : known.length
-                    ? unpriced
-                      ? t("flow.rest.dialog.totalPlus", { defaultValue: "about {time}, plus the writing", time: formatSeconds(total) })
-                      : t("flow.rest.dialog.totalAbout", { defaultValue: "about {time}", time: formatSeconds(total) })
+                  : total
+                    ? total.plus
+                      ? t("flow.rest.dialog.totalPlus", { defaultValue: "about {time}, plus the writing", time: formatSeconds(total.seconds) })
+                      : t("flow.rest.dialog.totalAbout", { defaultValue: "about {time}", time: formatSeconds(total.seconds) })
                     : t("flow.rest.dialog.unknown", { defaultValue: "time not known" })}
               </p>
               <p className="muted-text">

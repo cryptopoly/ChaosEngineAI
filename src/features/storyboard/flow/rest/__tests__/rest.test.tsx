@@ -24,7 +24,7 @@ import { leadSentence } from "../../../lead/LeadStatusLine";
 import { leadStatus } from "../../../lead/leadStatus";
 import type { UseLeadResult } from "../../../lead/useLead";
 import { DoTheRest, WriterChip } from "../DoTheRest";
-import { priceRow, RestDialog } from "../RestDialog";
+import { GUESSED_CAST, plannedShots, priceRow, RestDialog, restTotal } from "../RestDialog";
 import { isWriterPick, restControl, restHours, restNeeds, restProblems, restRows } from "../restLogic";
 
 const t = ((key: string, options: Record<string, unknown> = {}) =>
@@ -229,7 +229,41 @@ describe("the confirm dialog", () => {
     expect(candidate).toHaveBeenCalledWith("p1", "k1", 1);
     expect(batch).toHaveBeenCalledWith("p1", { what: "clip", shotIds: ["a"], draft: true });
     expect(batch).toHaveBeenCalledWith("p1", { what: "clip", shotIds: ["b"], draft: false });
-    expect(music).toHaveBeenCalledWith("ace", 40, 1);
+    expect(music).toHaveBeenCalledWith("ace", 40, 1, undefined, null, true);  // cold: the renders before it take its memory
+    vi.restoreAllMocks();
+  });
+
+  it("prices every step before the shots or the cast exist, and the total adds them all (run 2, film B)", async () => {
+    // Film B read "All of it about 9 s, plus the writing" for a run of 8 minutes: only the music had a price.
+    const api = await import("../../../../../api");
+    const batch = vi.spyOn(api, "estimateStoryboardBatch").mockImplementation(async (_pid, body) =>
+      ({ seconds: body.what === "clip" ? 150 : 40 * (body.planned?.shots ?? 1), basis: "estimated" }) as never);
+    const music = vi.spyOn(api, "estimateMusicRun").mockResolvedValue({ estimate: { seconds: 72 } } as never);
+    const bare = {
+      ...film, plan: { brief: "Ada and Felix take a swarm.", filmSeconds: 10 }, shots: [],
+      references: { styles: [], characters: [], places: [] },
+    } as unknown as StoryboardProject;
+    expect(plannedShots(bare)).toEqual({ shots: 2, seconds: 5, refs: 1 + GUESSED_CAST });
+    const rows = restRows(allTodo, bare, 20);
+    expect(rows.map((row) => row.work.kind)).toEqual(["describeStyle", "writeCast", "writeShots", "pictures", "clips", "music"]);
+    const times = await Promise.all(rows.map((row) => priceRow(row, bare)));
+    expect(times.map((time) => time?.seconds ?? null)).toEqual([40, 80, null, 80, 150, 72]);
+    expect(batch).toHaveBeenCalledWith("p1", { what: "still", planned: { shots: 2, seconds: 5, refs: 3 } });
+    expect(batch).toHaveBeenCalledWith("p1", { what: "clip", draft: true, planned: { shots: 2, seconds: 5 } });
+    expect(music).toHaveBeenCalledWith("ace", 20, 1, undefined, null, true);
+    expect(restTotal(rows, times)).toEqual({ seconds: 422, plus: true });
+    vi.restoreAllMocks();
+  });
+
+  it("adds the writing to the total only when the writer has work or a step has no price", () => {
+    const renders = [
+      { step: "style", work: { kind: "pick", step: "style", n: 1 } },
+      { step: "pictures", work: { kind: "pictures", shotIds: ["a"] } },
+    ] as never;
+    expect(restTotal(renders, [null, { seconds: 50, measured: true }])).toEqual({ seconds: 50, plus: false });
+    expect(restTotal(renders, [null, null])).toBeNull();
+    const unknownClips = [...(renders as unknown[]), { step: "clips", work: { kind: "clips", draftIds: ["a"], fullIds: [] } }] as never;
+    expect(restTotal(unknownClips, [null, { seconds: 50, measured: true }, null])).toEqual({ seconds: 50, plus: true });
   });
 });
 

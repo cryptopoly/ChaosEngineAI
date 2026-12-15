@@ -176,3 +176,24 @@ class EstimateRouteTests(StoryboardRouteCase):
         self.assertEqual((out["stills"], out["clips"], out["seconds"]), (2, 2, None))
         self.assertTrue(any("image model" in line for line in out["missing"]), out["missing"])
         self.assertTrue(any("video model" in line for line in out["missing"]), out["missing"])
+
+    def test_shots_not_written_yet_are_priced_with_their_reference_pictures(self):
+        """Run 2, film B: Do the rest's dialog read "about 9 s" for 8 minutes, as the shots were not written yet."""
+        from unittest import mock
+
+        from backend_service.routes import storyboard as routes
+
+        pid, _data = self.create(shots=0)
+        variants = {"image": (IMAGE, None), "video": (VIDEO, None)}
+        with mock.patch.object(routes, "_project_variant", lambda request, kind, model: variants[kind]), \
+                mock.patch("backend_service.storyboard.style.picture_slots", return_value=2):
+            plain = self.post(f"/projects/{pid}/estimate", {"what": "still"})
+            stills = self.post(f"/projects/{pid}/estimate",
+                               {"what": "still", "planned": {"shots": 3, "seconds": 5, "refs": 3}})
+            clips = self.post(f"/projects/{pid}/estimate",
+                              {"what": "clip", "draft": True, "planned": {"shots": 3, "seconds": 4}})
+        self.assertIsNone(plain["seconds"] or None)  # no shots: nothing to price
+        # 3 pictures at the catalogue's 5 s, each with 2 reference pictures (the model takes 2 of the 3): 5 x 3 x 3.
+        self.assertEqual((stills["stills"], stills["seconds"]), (3, 45.0))
+        self.assertEqual((clips["clips"], clips["seconds"]), (3, 120.0))  # 3 clips of 4 s at the catalogue's 40 s
+        self.assertEqual(self.get(f"/projects/{pid}")["project"]["shots"], [])  # the project itself is not changed

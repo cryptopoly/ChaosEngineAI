@@ -255,11 +255,14 @@ def estimate(
     count: int = 1,
     take_id: str | None = None,
     by_size: dict[str, tuple[int, int]] | None = None,
+    planned_refs: int | None = None,
 ) -> dict[str, Any]:
     """The estimate for one batch. ``missing`` holds plain sentences about models that are not installed.
 
     ``render_pass`` picks which measured takes count; ``sizes`` ({"still"|"clip": (w, h)}) prices a draft size;
-    ``by_size`` (the draft sizes) counts a measured take by the size its half was made at, not its pass (variations)."""
+    ``by_size`` (the draft sizes) counts a measured take by the size its half was made at, not its pass (variations);
+    ``planned_refs`` prices every picture with that many reference pictures (shots not written yet, whose cast
+    pictures may not exist yet)."""
     from backend_service.helpers.fit import variant_fit
 
     steps = plan_steps(project, what, shot_ids, count, take_id)
@@ -276,7 +279,8 @@ def estimate(
         if variant is None:
             seconds, measured_all, parts[kind] = None, False, None
             continue
-        refs = {s.id: still_refs(project, s, folder, variant) for s in project.shots} if kind == "still" else None
+        refs = ({s.id: planned_refs if planned_refs is not None else still_refs(project, s, folder, variant)
+                 for s in project.shots} if kind == "still" else None)
         rates = _measured(project, kind, variant.get("name"), render_pass, by_size, refs)
         size = (sizes or {}).get(kind) or (project.defaults.width, project.defaults.height)
         scaled = None if rates or by_size else _scaled_takes(project, kind, variant, shots, size, project.defaults.fps, refs)

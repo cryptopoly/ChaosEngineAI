@@ -451,7 +451,11 @@ export interface StoryboardTooLong {
 
 export async function estimateStoryboardBatch(
   projectId: string,
-  body: { what: StoryboardBatchWhat; shotIds?: string[]; draft?: boolean | null; count?: VariationCount; takeId?: string },
+  body: {
+    what: StoryboardBatchWhat; shotIds?: string[]; draft?: boolean | null; count?: VariationCount; takeId?: string;
+    /** Shots not written yet, priced in place of `shotIds`: `shots` of `seconds` each, `refs` reference pictures a picture. */
+    planned?: { shots: number; seconds: number; refs?: number };
+  },
 ): Promise<StoryboardEstimate> {
   return await request("POST", `${base(projectId)}/estimate`, body, 30000);
 }

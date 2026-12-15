@@ -69,12 +69,21 @@ class CaptionsRequest(_Body):
     language: str = Field("", max_length=16)
 
 
+class PlannedShots(_Body):
+    """Shots not written yet (Do the rest's dialog): ``shots`` of ``seconds`` each, every picture made with ``refs``
+    reference pictures (at most what the picture model takes)."""
+    shots: int = Field(ge=1, le=60)
+    seconds: float = Field(ge=0.5, le=60)
+    refs: int = Field(0, ge=0, le=8)
+
+
 class EstimateRequest(_Body):
     what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still", "more-stills", "more-clips"] = "both"
     shotIds: list[str] | None = Field(None, max_length=500)
     draft: bool | None = None
     count: int | None = None
     takeId: str | None = Field(None, max_length=64)
+    planned: PlannedShots | None = None  # priced in place of shotIds: the film's shots before they are written
 
 
 class ImportRequest(_Body):
@@ -403,6 +412,19 @@ def still_models(request: Request, width: int = Query(1280, ge=64, le=4096),
             "width": width, "height": height}
 
 
+def _planned(request: Request, project: Any, planned: PlannedShots) -> tuple[Any, list[str], int]:
+    """A copy of the project whose shots are the planned ones (with no takes), their ids, and the reference pictures
+    each planned picture is priced with (capped at what the film's picture model takes)."""
+    from backend_service.storyboard.models import Shot
+    from backend_service.storyboard.style import picture_slots
+
+    copy = project.model_copy(deep=True)
+    copy.shots = [Shot(id=f"planned{n}", order=n, title="planned", stillPrompt="planned", seconds=planned.seconds)
+                  for n in range(planned.shots)]
+    image = _project_variant(request, "image", film_model_id(request, project, "image"))[0]
+    return copy, [s.id for s in copy.shots], min(planned.refs, picture_slots(image))
+
+
 @router.post("/api/storyboard/projects/{project_id}/estimate")
 def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> dict[str, Any]:
     """Time, peak memory and disk for a batch of shots (what Make would run), from this project's measured takes
@@ -414,6 +436,10 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
 
     store = get_store()
     project = _guard(store.load, project_id)
+    planned_refs = None
+    if body.planned is not None and body.what in ("still", "clip", "both"):
+        project, ids, planned_refs = _planned(request, project, body.planned)
+        body = body.model_copy(update={"shotIds": ids})
     variation = body.what.startswith("more-")
     steps = [] if variation else plan_steps(project, body.what, body.shotIds)
     missing: list[str] = []
@@ -440,7 +466,8 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
         out = estimate(project, folder, what=body.what, shot_ids=body.shotIds,
                        image_variant=final_image if body.what == "final" else (draft_image if draft else image),
                        video_variant=video, missing=missing,
-                       render_pass="draft" if draft else "final", sizes=sizes if draft else None)
+                       render_pass="draft" if draft else "final", sizes=sizes if draft else None,
+                       planned_refs=planned_refs)
     out["passes"] = passes(project, folder, shot_ids=body.shotIds if body.what in ("still", "clip", "both") else None,
                            draft_variant=draft_image, final_variant=final_image, video_variant=video, draft_sizes=sizes)
     # "Make all unlocked" (a new take of every unlocked shot at the film's size), so its button can say its time.

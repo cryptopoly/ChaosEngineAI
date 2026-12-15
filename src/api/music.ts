@@ -99,8 +99,12 @@ export async function estimateMusicRun(
   signal?: AbortSignal,
   /** Sound rows: the chosen diffusion steps; left out = the model's default. */
   steps?: number | null,
+  /** Price the cold start even when the model is loaded now (other renders run first and take its memory). */
+  cold?: boolean,
 ): Promise<MusicEstimateResponse> {
-  const body = steps == null ? { modelId, seconds, variations } : { modelId, seconds, variations, steps };
+  const body = {
+    modelId, seconds, variations, ...(steps == null ? {} : { steps }), ...(cold ? { cold: true } : {}),
+  };
   return await request<MusicEstimateResponse>("POST", "/api/music/estimate", body, 10000, signal);
 }
 

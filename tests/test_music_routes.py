@@ -294,6 +294,9 @@ class MusicRouteTests(_RouteBox):
         warm = self.client.post("/api/music/estimate", json={"seconds": 60}).json()["estimate"]
         self.assertTrue(warm["warm"])
         self.assertEqual(warm["seconds"], 5.9)
+        # Do the rest prices its music cold: the pictures and clips before it take the model's memory.
+        later = self.client.post("/api/music/estimate", json={"seconds": 60, "cold": True}).json()["estimate"]
+        self.assertEqual((later["warm"], later["seconds"]), (False, cold["estimate"]["seconds"]))
         self.assertTrue(self.client.post("/api/music/unload").json()["stopped"])
         self.assertFalse(self.worker.running())
 

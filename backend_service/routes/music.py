@@ -113,6 +113,8 @@ class MusicEstimateRequest(BaseModel):
     seconds: float = Field(default=60, ge=1, le=600)
     variations: Literal[1, 2, 4] = 1
     steps: int | None = Field(default=None, ge=1, le=1000)
+    # Priced with the cold start even when the model is loaded now: other renders run first and take its memory.
+    cold: bool = False
 
     @model_validator(mode="after")
     def _steps_in_range(self) -> "MusicEstimateRequest":
@@ -173,7 +175,7 @@ def music_estimate(request: Request, body: MusicEstimateRequest) -> dict[str, An
     if not float(variant.get("minSeconds") or 10) <= body.seconds <= float(variant.get("maxSeconds") or 600):
         raise HTTPException(status_code=400, detail=f"{variant['name']} makes {variant.get('minSeconds')} to "
                                                     f"{variant.get('maxSeconds')} seconds.")
-    warm = loaded_model(variant) == variant["engineModel"]
+    warm = not body.cold and loaded_model(variant) == variant["engineModel"]
     hardware = host_hardware_class()
     return {
         "estimate": estimate_run(variant["id"], body.seconds, body.variations, warm=warm, steps=body.steps),

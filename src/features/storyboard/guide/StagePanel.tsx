@@ -45,7 +45,9 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
   const batch = destination?.kind === "batch" ? batchArgs(destination.batch, project, guide) : null;
   const running = story.batch?.state === "queued" || story.batch?.state === "running" || story.batch?.state === "paused";
   // FU-474, as on the run bar: with no model installed for the work, Make stays off and says why.
-  const estimate = useProjectEstimate(project.id, project.revision, batch?.shotIds ?? [], batch !== null && batch.what !== "final" && !running);
+  // Priced as the batch it starts (m1): Make the pictures names the picture model only, never the clip model.
+  const estimate = useProjectEstimate(project.id, project.revision, batch?.shotIds ?? [], batch !== null && batch.what !== "final" && !running,
+    batch && batch.what !== "final" ? batch.what : "both", batch?.draft);
   const noModel = batch ? modelsMissingReason(estimate) : null;
   const hold = useLeadHold();
 
@@ -99,6 +101,8 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
   // Open Export on Export, Open the Storyboard on the Storyboard: nothing to do. A button that scrolls to the Song
   // section still does something on Plan.
   const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
+  // On Pictures and Clips the step's own card has the same Make (m14): the step line keeps its sentence only.
+  const sameMake = destination?.kind === "batch" && destination.tab === currentTab && (action === "make-pictures" || action === "make-clips" || action === "make-missing");
   // By hand with no shot yet, on the tab where a shot is added: the line says that. The stage's own sentence
   // ("Write the shots first.") would send the owner away from the Add shot button under it.
   const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "pictures" && currentTab === "pictures";
@@ -115,7 +119,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
         {" · "}
         {addFirst ? t("guide.byHand.addShot", { defaultValue: "Add your first shot." }) : shown.stage.message}
       </p>
-      {(nothing ?? noModel) && !noButton ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
+      {(nothing ?? noModel) && !noButton && !sameMake ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
       {prev || next ? (
         <span className="stage-rail__nav">
           {prev ? (
@@ -132,7 +136,7 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
       ) : null}
       {action === "make-score" && !noButton ? (
         <ScoreAction projectId={project.id} revision={project.revision} heldBy={hold ?? (running ? t("guide.score.batch", { defaultValue: "Wait for the shots being made." }) : null)} onMade={() => story.reload?.()} />
-      ) : action && !opensOpenTab && !noButton ? (
+      ) : action && !opensOpenTab && !sameMake && !noButton ? (
         <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>

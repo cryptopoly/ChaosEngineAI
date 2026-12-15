@@ -12,7 +12,14 @@ import type {
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 let estimateNow: unknown = null;
-vi.mock("../../useProjectEstimate", () => ({ useProjectEstimate: () => estimateNow, ESTIMATE_DEBOUNCE_MS: 400 }));
+let estimateArgs: unknown[] = [];
+vi.mock("../../useProjectEstimate", () => ({
+  useProjectEstimate: (...args: unknown[]) => {
+    estimateArgs = args;
+    return estimateNow;
+  },
+  ESTIMATE_DEBOUNCE_MS: 400,
+}));
 
 import type { ProjectTabId } from "../../projectRoute";
 import { navItems, selectedNavItem, STAGE_TAB } from "../navLogic";
@@ -232,6 +239,24 @@ describe("stage rail in each status", () => {
     expect(panel(html)).toContain("No image model is installed.");
     expect(panel(html)).toContain("disabled");
     estimateNow = null;
+  });
+});
+
+describe("the step line's Make on its own step (review m1, m14)", () => {
+  it("prices Make the pictures as a picture batch, so a missing clip model is not named", () => {
+    render(guideWith("pictures", { pictures: { action: "make-pictures" } }), { currentTab: "overview" });
+    expect(estimateArgs[4]).toBe("still");
+    expect(estimateArgs[5]).toBe(false);
+  });
+
+  it("leaves the Make out on Pictures and Clips, where the step's own card has it, and keeps it elsewhere", () => {
+    const pictures = guideWith("pictures", { pictures: { action: "make-pictures" } });
+    expect(panel(render(pictures, { currentTab: "pictures" }))).not.toContain(">Make the pictures<");
+    expect(panel(render(pictures, { currentTab: "pictures" }))).toContain("Write the shots first.");
+    expect(panel(render(pictures, { currentTab: "overview" }))).toContain(">Make the pictures<");
+    const clips = guideWith("clips", { clips: { action: "make-clips" } });
+    expect(panel(render(clips, { currentTab: "clips" }))).not.toContain(">Make the clips<");
+    expect(panel(render(clips, { currentTab: "shots" }))).toContain(">Make the clips<");
   });
 });
 

@@ -162,7 +162,7 @@ describe("the Pictures step", () => {
 
   it("Write the words goes to the shot on Shots with its words focused (review M6)", () => {
     const m = mount(PicturesStep, [shot([], { id: "a", stillPrompt: "" }), shot([], { id: "b" })]);
-    button(m.tree(), "Write the words").props.onClick();
+    (button(m.tree(), "Write the words").props.onClick as () => void)();
     expect(m.onOpenShot).toHaveBeenLastCalledWith("a", "words");
   });
 

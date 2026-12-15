@@ -137,13 +137,11 @@ def _cast(project: Project) -> dict[str, Any]:
             return _stage("cast", "done", "This film has no characters.", None, _short("no-cast"), optional=True)
         return _stage("cast", "not-started", "Add the characters and pick one picture of each (optional).",
                       "open-cast", _short("todo"), optional=True)
-    # Once there are shots, a character who is in none of them does not hold the film up (review M5): the Cast step
-    # names them as in no shot, with Remove.
-    if project.shots:
-        used = in_a_shot(project)
+    # Once some character is in a shot, a character who is in none of them does not hold the film up (review M5): the
+    # Cast step names them as in no shot, with Remove. Before that, every character counts.
+    used = in_a_shot(project) if project.shots else set()
+    if any(r.id in used for r in characters):
         characters = [r for r in characters if r.id in used]
-        if not characters:
-            return _stage("cast", "done", "No character is in a shot.", None, _short("done"), optional=True)
     picked = sum(1 for r in characters if r.has_picture())
     if picked == len(characters):
         return _stage("cast", "done", "Every character has a picture.", None,

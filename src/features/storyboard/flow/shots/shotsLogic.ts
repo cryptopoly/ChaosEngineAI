@@ -134,3 +134,13 @@ export function rewriteEdit(
 export function inAnyShot(project: Pick<StoryboardProject, "references" | "shots">, refId: string): boolean {
   return project.shots.some((shot) => castIdsOf(project, { referenceImages: shot.referenceImages ?? [], castOut: shot.castOut }).includes(refId));
 }
+
+/**
+ * The characters in none of the shots, once some character is in one (`stages._cast`, review M5): they do not hold the
+ * film up. Before the shots, or while no character is ticked in any shot yet, every character counts: empty.
+ */
+export function castOutOfShots(project: Pick<StoryboardProject, "references" | "shots">): Set<string> {
+  const cast = project.references.characters.filter((ref) => ref.name.trim() || ref.description.trim() || ref.images.length > 0);
+  const out = cast.filter((ref) => !inAnyShot(project, ref.id));
+  return new Set(project.shots.length > 0 && out.length < cast.length ? out.map((ref) => ref.id) : []);
+}

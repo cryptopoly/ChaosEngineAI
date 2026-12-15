@@ -82,6 +82,10 @@ class CastInNoShotTests(Case):
         project = self.op(self.new(), "add_reference", kind="character", name="Skipper")
         self.assertEqual(self.stage(project, "cast")["status"], "in-progress")
 
+    def test_while_no_character_is_in_a_shot_every_character_counts(self):
+        project = self.op(self.new(shots=2), "add_reference", kind="character", name="Skipper")
+        self.assertEqual(self.stage(project, "cast")["short"], {"code": "count", "n": 0, "total": 1})
+
     def test_an_every_shot_character_is_in_the_shots(self):
         project = self.op(self.new(shots=1), "add_reference", kind="character", name="Elara", inEveryShot=True)
         self.assertEqual(self.stage(project, "cast")["short"], {"code": "count", "n": 0, "total": 1})

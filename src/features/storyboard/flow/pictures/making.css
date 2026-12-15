@@ -63,6 +63,8 @@
 @media (prefers-reduced-motion: reduce) { .flow-tile__making { animation: none; } }
 .flow-tile--add { aspect-ratio: auto; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-style: dashed; background: transparent; text-align: center; }
 .flow-tile--add select { width: auto; padding: 4px 8px; }
+/* Variations sits in the last column on every row, whatever the number of tiles before it (design review m10). */
+.flow-make__tiles > .flow-tile--add { grid-column: -2 / -1; }
 
 .flow-make__size { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .flow-size { display: inline-flex; align-self: flex-start; border: 1px solid var(--border-control); border-radius: var(--radius-sm); overflow: hidden; }

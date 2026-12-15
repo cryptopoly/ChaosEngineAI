@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import type { StoryboardReference } from "../../../types";
 import { IN_EVERY_SHOT } from "../../../types/storyboard";
 import { isEmptyReference, startsInEveryShot } from "../castLock";
-import { inAnyShot } from "./shots/shotsLogic";
+import { castOutOfShots } from "./shots/shotsLogic";
 import { ReferenceImagePicker } from "../ReferenceImagePicker";
 import { RefCard } from "./cast/RefCard";
 import type { FlowStepProps } from "./stepProps";
@@ -47,7 +47,7 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
   }
 
   // Once there are shots, a character in none of them does not hold the film up (review M5): its card says so.
-  const outOfShots = new Set(project.shots.length > 0 ? characters.filter((r) => !isEmptyReference(r) && !inAnyShot(project, r.id)).map((r) => r.id) : []);
+  const outOfShots = castOutOfShots(project);
   // One bright Make on the step (review M4): the first character the film still waits for.
   const firstToMake = characters.find((r) => r.images.length === 0 && !isEmptyReference(r) && !outOfShots.has(r.id))?.id ?? null;
 

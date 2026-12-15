@@ -9,7 +9,7 @@
 import type { StoryboardGuide, StoryboardProject, StoryboardStage, StoryboardTimeline } from "../../../../types";
 import { fixForAction, type LocalLine, type ReadinessFix } from "../../exportReadiness";
 import { exportedSeconds } from "../../mixer/mixerLogic";
-import { inAnyShot } from "../shots/shotsLogic";
+import { castOutOfShots } from "../shots/shotsLogic";
 import { uncastNames, uncastShotIds } from "../shots/uncastLogic";
 
 export type CheckLevel = "stop" | "warn" | "ok" | "info";
@@ -96,9 +96,10 @@ export function flowLines(
   if (shots > 0) {
     // The stages' rule (`stages._cast`): a card with no name, no words and no picture is not part of the cast, and a
     // character in none of the shots does not hold the film up (review M5).
+    const outOfShots = castOutOfShots(project);
     for (const ref of project.references.characters) {
       if (!ref.name.trim() && !ref.description.trim() && ref.images.length === 0) continue;
-      lines.push({ id: "cast", refId: ref.id, name: ref.name.trim(), picked: ref.images.length > 0, inShots: inAnyShot(project, ref.id) });
+      lines.push({ id: "cast", refId: ref.id, name: ref.name.trim(), picked: ref.images.length > 0, inShots: !outOfShots.has(ref.id) });
     }
     const uncast = uncastNames(project);
     if (uncast.length > 0) lines.push({ id: "uncast", names: uncast.map((u) => u.name), shotIds: uncastShotIds(project, uncast) });

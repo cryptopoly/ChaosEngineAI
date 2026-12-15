@@ -247,9 +247,30 @@ def lyric_captions(project_id: str, body: LyricCaptionsRequest) -> dict[str, Any
     return {**shared._payload(project), "timing": used, "notes": notes}
 
 
+class ScoreRequest(_Body):
+    """Make takes of the film's music. An empty body is the stage rail's "Make the score": one take, put in at once."""
+
+    count: Literal[1, 2, 4] = 1
+    caption: str | None = Field(None, max_length=512)
+    modelId: str | None = Field(None, max_length=128)
+    place: bool = True
+
+
+class ScorePickRequest(_Body):
+    itemId: str | None = Field(None, pattern=r"^\d+_[0-9a-f]{8}$")  # None: take the music take off the lane
+    revision: int | None = None
+
+
+class EffectRequest(_Body):
+    caption: str = Field(min_length=1, max_length=300)
+    seconds: float = Field(4.0, ge=1, le=120)
+    at: float = Field(0.0, ge=0, le=3600)
+    modelId: str | None = Field(None, max_length=128)
+
+
 @router.get("/api/storyboard/projects/{project_id}/score")
 def score_status(request: Request, project_id: str) -> dict[str, Any]:
-    """What "Make the score" would make: the music model that can run now (or the one needed), length and words."""
+    """The film's music: the model it is made with (or the one needed), the models, length, words, takes and time."""
     from backend_service.storyboard import score
 
     shared = _shared()
@@ -258,9 +279,50 @@ def score_status(request: Request, project_id: str) -> dict[str, Any]:
 
 
 @router.post("/api/storyboard/projects/{project_id}/score")
-def make_score(request: Request, project_id: str) -> dict[str, Any]:
-    """Make the film's score from the brief and put it on the music lane (one Undo step). Waits for the music."""
+def make_score(request: Request, project_id: str, body: ScoreRequest | None = None) -> dict[str, Any]:
+    """Make 1, 2 or 4 takes of the film's music (they wait for the music); with ``place`` the first goes on the
+    music lane (one Undo step). Answers the project payload and ``made`` (the takes' library ids)."""
+    from backend_service.storyboard import score
+
+    body = body or ScoreRequest()
+    shared = _shared()
+    out = shared._guard(score.make, request, project_id, body.count, body.caption, body.modelId, body.place)
+    return {**shared._payload(out["project"]), "made": out["made"]}
+
+
+@router.post("/api/storyboard/projects/{project_id}/score/pick")
+def pick_score(project_id: str, body: ScorePickRequest) -> dict[str, Any]:
+    """Put a take on the music lane in place of the one there (``itemId`` None takes it off). One Undo step."""
     from backend_service.storyboard import score
 
     shared = _shared()
-    return shared._payload(shared._guard(score.make, request, project_id))
+    return shared._payload(shared._guard(score.pick, project_id, body.itemId, body.revision))
+
+
+@router.post("/api/storyboard/projects/{project_id}/score/write")
+def write_score(request: Request, project_id: str) -> dict[str, Any]:
+    """The music in words from the brief, the length and the shots, by the loaded chat model. Changes nothing."""
+    from backend_service.storyboard import score
+
+    shared = _shared()
+    project = shared._guard(shared.get_store().load, project_id)
+    return shared._plan_guard(score.write, request.app.state.chaosengine, project)
+
+
+@router.get("/api/storyboard/projects/{project_id}/effects")
+def effects_status(request: Request, project_id: str, seconds: float = 4.0) -> dict[str, Any]:
+    """The effects model (or the one needed), the sound models, and the time one effect of ``seconds`` takes."""
+    from backend_service.storyboard import effects
+
+    shared = _shared()
+    project = shared._guard(shared.get_store().load, project_id)
+    return effects.status(request.app.state.chaosengine, project, max(1.0, min(120.0, seconds)))
+
+
+@router.post("/api/storyboard/projects/{project_id}/effects")
+def make_effect(request: Request, project_id: str, body: EffectRequest) -> dict[str, Any]:
+    """Make one described sound and put it on the effects lane at ``at`` (one Undo step). Waits for the sound."""
+    from backend_service.storyboard import effects
+
+    shared = _shared()
+    return shared._payload(shared._guard(effects.make, request, project_id, body.caption, body.seconds, body.at, body.modelId))

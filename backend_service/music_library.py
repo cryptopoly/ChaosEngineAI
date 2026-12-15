@@ -209,6 +209,18 @@ def update(item_id: str, *, title: str | None = None, tags: list[Any] | None = N
     return meta
 
 
+def set_origin(item_id: str, *, project_id: str, project_name: str = "") -> dict[str, Any] | None:
+    """Mark an item as made for a Studio project (``projectId`` / ``projectName``), so the project lists it."""
+    with _LOCK:
+        meta = get(item_id)
+        if meta is None:
+            return None
+        meta["projectId"] = str(project_id)
+        meta["projectName"] = " ".join(str(project_name).split())[:200]
+        _write(meta)
+    return meta
+
+
 def audio_path(item_id: str) -> Path | None:
     meta = get(item_id)
     ext = (meta or {}).get("audio")

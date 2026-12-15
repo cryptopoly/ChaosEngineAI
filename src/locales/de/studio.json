@@ -4383,8 +4383,9 @@
       "size": {
         "draft": "Entwurf",
         "full": "Volle Größe",
-        "ofShot": "Größe von Shot {n}",
-        "all": "Größe für jeden Shot"
+        "ofShot": "Neue Clips von Shot {n}",
+        "all": "Neue Clips, jeder Shot",
+        "next": "Neue Clips"
       },
       "more": {
         "again": "Mehr Clips",

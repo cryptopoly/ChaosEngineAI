@@ -4383,8 +4383,9 @@
       "size": {
         "draft": "Brouillon",
         "full": "Taille réelle",
-        "ofShot": "Taille du plan {n}",
-        "all": "Taille de tous les plans"
+        "ofShot": "Nouveaux clips du plan {n}",
+        "all": "Nouveaux clips, tous les plans",
+        "next": "Nouveaux clips"
       },
       "more": {
         "again": "Plus de clips",

@@ -4383,8 +4383,9 @@
       "size": {
         "draft": "Rascunho",
         "full": "Tamanho completo",
-        "ofShot": "Tamanho do plano {n}",
-        "all": "Tamanho de todos os planos"
+        "ofShot": "Novos clipes do plano {n}",
+        "all": "Novos clipes, todos os planos",
+        "next": "Novos clipes"
       },
       "more": {
         "again": "Mais clipes",

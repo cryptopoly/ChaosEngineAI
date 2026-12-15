@@ -143,8 +143,12 @@ export function ClipRow(props: ClipRowProps) {
         </div>
         {from}
         {shot.startFrom !== "upload" ? (
-          <SizeSwitch value={size} label={t("flow.clips.size.ofShot", { defaultValue: "Size of shot {n}", n: number })} disabled={busy || sizeOff !== null}
-            title={sizeOff ?? undefined} onChange={props.onSize} />
+          // The size the next clips are made at; each clip's own tile says the size it is (review m5).
+          <span className="flow-make__size">
+            <span className="flow-make__eyebrow" aria-hidden="true">{t("flow.clips.size.next", { defaultValue: "New clips" })}</span>
+            <SizeSwitch value={size} label={t("flow.clips.size.ofShot", { defaultValue: "New clips of shot {n}", n: number })} disabled={busy || sizeOff !== null}
+              title={sizeOff ?? undefined} onChange={props.onSize} />
+          </span>
         ) : null}
         {shot.takes.length > 1 ? (
           <div className="flow-make__meta-tools">

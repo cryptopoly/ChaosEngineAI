@@ -66,7 +66,7 @@ test.describe("Pictures and Clips steps", () => {
     const film = await sampleFilm(request, "Flow sizes");
     await mockVariationRuns(page, film);
     await openProject(page, film.name, "Clips");
-    const every = page.getByRole("radiogroup", { name: "Size for every shot" });
+    const every = page.getByRole("radiogroup", { name: "New clips, every shot" });
     await expect(page.getByText(/^Draft, \d+ × \d+: quick, to check the motion\. Full size, \d+ × \d+: for the film\./)).toBeVisible();
 
     await every.getByRole("radio", { name: "Full size" }).click();
@@ -74,7 +74,7 @@ test.describe("Pictures and Clips steps", () => {
     await expect.poll(async () => (await loadFilm(request, film.id)).shots.map((s) => (s as unknown as { clipSize?: string }).clipSize)).toEqual(
       film.shots.map(() => "full"),
     );
-    await row(page, 2).getByRole("radiogroup", { name: "Size of shot 2" }).getByRole("radio", { name: "Draft" }).click();
+    await row(page, 2).getByRole("radiogroup", { name: "New clips of shot 2" }).getByRole("radio", { name: "Draft" }).click();
     await expect(every.getByRole("radio", { name: "Full size" })).toHaveAttribute("aria-checked", "false");
     await expect(every.getByRole("radio", { name: "Draft" })).toHaveAttribute("aria-checked", "false");
     await expect.poll(async () => (await loadFilm(request, film.id)).shots.map((s) => (s as unknown as { clipSize?: string }).clipSize)).toEqual(
@@ -144,7 +144,7 @@ test.describe("Pictures and Clips steps", () => {
       await expect(row(page, 1)).toBeVisible();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await openProjectTab(page, "Clips");
-      await expect(row(page, 1).getByRole("radiogroup", { name: "Size of shot 1" })).toBeVisible();
+      await expect(row(page, 1).getByRole("radiogroup", { name: "New clips of shot 1" })).toBeVisible();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
     });
   });

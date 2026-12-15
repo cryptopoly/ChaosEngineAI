@@ -280,4 +280,17 @@ describe("the Clips step", () => {
     const none = renderToStaticMarkup(<ClipRow {...props} shot={shot([])} />);
     expect(none).toContain("Pick a picture for this shot first.");
   });
+
+  it("the switch is the size of new clips, so a full-size clip under a Draft switch does not contradict it (review m5)", () => {
+    const s = shot([take("t1", 1, "p", "c")], { activeTake: "t1", clipSize: "draft" });
+    const props = {
+      project: { id: "p" } as never, shot: s, number: 2, quality, slots: [], failure: null, count: 2, onCount: vi.fn(),
+      perClip: null, perFullClip: null, hold: null, makeOff: null, busy: false,
+      onSize: vi.fn(), onPick: vi.fn(), onMore: vi.fn(), onFull: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onTakes: vi.fn(), onGoPictures: vi.fn(),
+    } as ClipRowProps;
+    const html = renderToStaticMarkup(<ClipRow {...props} />);
+    expect(html).toContain(">New clips<");
+    expect(html).toContain('aria-label="New clips of shot 2"');
+    expect(html).toContain("Full size</span>"); // the clip's own tile says the size it is
+  });
 });

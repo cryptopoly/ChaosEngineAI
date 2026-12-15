@@ -160,8 +160,8 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
       <RunStrip story={story} hold={hold} />
       <section className="flow-make__card" aria-label={t("flow.clips.title", { defaultValue: "Clips" })}>
         <ProgressLine text={t("flow.clips.progress", { defaultValue: "{n} of {total} shots have a clip in the film.", n: inFilm, total: shots.length })} done={inFilm} total={shots.length}>
-          <span className="flow-make__eyebrow" id="flow-clips-all-size">{t("flow.clips.size.all", { defaultValue: "Size for every shot" })}</span>
-          <SizeSwitch value={allSize(shots)} label={t("flow.clips.size.all", { defaultValue: "Size for every shot" })} disabled={story.busy || hold !== null}
+          <span className="flow-make__eyebrow" id="flow-clips-all-size">{t("flow.clips.size.all", { defaultValue: "New clips, every shot" })}</span>
+          <SizeSwitch value={allSize(shots)} label={t("flow.clips.size.all", { defaultValue: "New clips, every shot" })} disabled={story.busy || hold !== null}
             title={hold ?? undefined} onChange={(size) => void story.op("set_clip_size", { size, shotIds: null })} />
         </ProgressLine>
         {target && draftSize ? (

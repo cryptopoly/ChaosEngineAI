@@ -59,7 +59,8 @@ test.describe("Overview", () => {
     await other.press("Enter");
     await expect.poll(async () => (await saved(request, project.id)).plan.filmSeconds).toBe(75);
 
-    await expect(card.getByRole("radiogroup", { name: "Size" }).getByRole("radio")).toHaveCount(3);
+    // The same five sizes New project offers (review m4).
+    await expect(card.getByRole("radiogroup", { name: "Size" }).getByRole("radio")).toHaveCount(5);
     await expect(card.getByRole("radiogroup", { name: "Aspect ratio" })).toBeVisible();
     await card.getByRole("radiogroup", { name: "Frame rate" }).getByRole("radio", { name: "30 fps" }).click();
     await expect(page.locator(".project-shell")).toBeVisible();

@@ -121,6 +121,8 @@ describe("Your film", () => {
     expect(html).toMatch(/aria-pressed="true"[^>]*>30 s</);
     expect(html).toMatch(/data-fit="safe"[^>]*>.*?720p.*?Fits/s);
     expect(html).toMatch(/data-fit="wontfit"[^>]*>.*?4K.*?Will not fit/s);
+    // The same five sizes New project offers (review m4).
+    expect([...html.matchAll(/class="preset-pill-label">([^<]+)</g)].map((m) => m[1]).slice(0, 5)).toEqual(["480p", "720p", "1080p", "1440p", "4K"]);
     expect(html).toContain("Frame rate");
   });
 

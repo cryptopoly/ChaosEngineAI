@@ -1,13 +1,13 @@
 /**
- * The film's size on Overview (the one place it is chosen in a project): 720p, 1080p and 4K, each with the fit word the
- * lead's ready check worked out for this computer and the film's clips model (`ready.resolutions`), and one more chip
- * only while the film uses another size.
+ * The film's size on Overview (the one place it is chosen in a project): the same five sizes New project offers
+ * (review m4), each with the fit word the lead's ready check worked out for this computer and the film's clips model
+ * (`ready.resolutions`).
  */
 import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../../../api/storyboardLead";
 import type { StoryboardProject } from "../../../../types";
 import { sizeName } from "../../lead/leadPauseText";
-import { MAIN_SIZES, MORE_SIZES } from "../../lead/leadReady";
+import { RESOLUTIONS } from "../../formatLogic";
 
 export interface SizeRowProps {
   project: StoryboardProject;
@@ -20,7 +20,7 @@ export interface SizeRowProps {
 export function SizeRow({ project, ready, busy, labelId, onUseSize }: SizeRowProps) {
   const { t } = useTranslation("studio");
   const d = project.defaults;
-  const sizes: string[] = [...MAIN_SIZES, ...MORE_SIZES.filter((key) => key === d.resolution)];
+  const sizes: readonly string[] = RESOLUTIONS;
   return (
     <div className="flow-overview__stack">
       <div className="preset-row" role="radiogroup" aria-labelledby={labelId}>

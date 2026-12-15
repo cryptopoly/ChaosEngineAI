@@ -45,7 +45,3 @@ export function readyRows(ready: LeadReady | null, chat: ChatModelFacts, toolsAn
 export function canStart(rows: ReadyRow[], ready: LeadReady | null): boolean {
   return ready !== null && !rows.some((row) => row.level === "stop");
 }
-
-/** The sizes always in view, and the ones behind "More sizes". */
-export const MAIN_SIZES = ["720p", "1080p", "2160p"] as const;
-export const MORE_SIZES = ["480p", "1440p"] as const;

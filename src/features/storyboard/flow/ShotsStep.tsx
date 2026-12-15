@@ -46,7 +46,8 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
   const { status, reload } = usePlanStatus(project.id, statusKey);
   const hold = useLeadHold();
   const chatModel = status?.chatModel ?? null;
-  const canAsk = Boolean(chatModel) && hold === null;
+  // Before the status arrives, ask anyway: the backend says when no chat model is loaded.
+  const canAsk = (status === null || Boolean(chatModel)) && hold === null;
   const cap = shotCapOf(status?.shotCap);
   const withSong = songShown(project, guide);
   const target = project.song ? null : plan.filmSeconds;

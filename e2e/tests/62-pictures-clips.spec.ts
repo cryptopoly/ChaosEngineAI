@@ -167,4 +167,21 @@ test.describe("Pictures and Clips steps", () => {
     await expect(editor).not.toContainText("Still prompt");
     await expect(editor.getByRole("button", { name: "Make this shot" })).toHaveCount(0);
   });
+
+  test("All takes: the 'no clip yet' callout is one line high and the foot stays inside the dialog (review m15)", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Flow takes dialog");
+    await op(request, film, "import_take", { shotId: film.shots[0].id, still: film.shots[1].takes[0].still });
+    await mockVariationRuns(page, film);
+    await openProject(page, film.name, "Pictures");
+    await row(page, 1).getByRole("button", { name: "All 2 takes" }).click();
+    const dialog = page.locator(".modal-content.variations");
+    const callout = dialog.locator(".variations__still-only");
+    await expect(callout).toBeVisible();
+    expect((await callout.boundingBox())!.height).toBeLessThan(120);
+    const foot = dialog.locator(".variations__foot");
+    await foot.scrollIntoViewIfNeeded();
+    const box = (await dialog.boundingBox())!;
+    const footBox = (await foot.boundingBox())!;
+    expect(footBox.y + footBox.height).toBeLessThanOrEqual(box.y + box.height);
+  });
 });

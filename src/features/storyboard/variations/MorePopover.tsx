@@ -1,10 +1,12 @@
 /**
  * How many variations, at what size, and what they cost, before anything is queued: 1, 2 or 4; Draft or Full size
  * (for one shot); the time from the estimate route asked with the count; the memory it needs; and Start, off with
- * the reason when it cannot run. Escape or Cancel closes it; focus goes back to the button that opened it.
+ * the reason when it cannot run. Escape or Cancel closes it; focus goes back to the button that opened it, or stays
+ * in the panel when that button is gone or outside it.
  */
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { DIALOG_FOCUSABLE } from "../../../hooks/useDialogFocus";
 import type { StoryboardEstimate } from "../../../api/storyboard";
 import type { StoryboardSize, VariationCount } from "../../../types";
 import { sizeText, type TFn } from "../qualityText";
@@ -40,6 +42,16 @@ export interface MorePopoverProps {
   children?: ReactNode;
 }
 
+/**
+ * Where focus goes when the popover closes with focus inside it: the button that opened it while that is still there
+ * and in the same panel; else the panel's first control. The panel can open with the popover ready (from a card's
+ * menu, or from a picture shown large that has closed), and focus must not land behind the panel or on nothing.
+ */
+export function popoverFocusBack(back: HTMLElement | null, host: HTMLElement | null): HTMLElement | null {
+  if (back?.isConnected && (!host || host.contains(back))) return back;
+  return host?.isConnected ? host.querySelector<HTMLElement>(DIALOG_FOCUSABLE) : null;
+}
+
 export function MorePopover(props: MorePopoverProps) {
   const { idBase, action, count, draft, total, estimate, loading, blocked } = props;
   const { t } = useTranslation("studio");
@@ -47,12 +59,13 @@ export function MorePopover(props: MorePopoverProps) {
   const root = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(typeof document !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null);
   useEffect(() => {
+    const host = root.current?.closest<HTMLElement>('.variations, [role="dialog"]') ?? null;
     if (!root.current?.contains(document.activeElement)) root.current?.querySelector<HTMLElement>("input[data-count]:checked")?.focus();
     const back = opener.current;
     return () => {
-      // Focus was inside and went with it: give it back to what opened it. A click elsewhere keeps its own focus.
+      // Focus was inside and went with it: give it back. A click elsewhere keeps its own focus.
       const lost = !document.activeElement || document.activeElement === document.body;
-      if (back && back.isConnected && lost) back.focus();
+      if (lost) popoverFocusBack(back, host)?.focus();
     };
   }, []);
 

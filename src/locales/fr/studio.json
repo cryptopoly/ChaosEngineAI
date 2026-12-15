@@ -3567,6 +3567,7 @@
     "notes": {
       "title": "Notes",
       "castWords": "{n, plural, one {# image a été créée} other {# images ont été créées}} sans l’image de distribution : le modèle d’image ne peut pas en utiliser.",
+      "castNotMade": "{n, plural, one {# image a été créée} other {# images ont été créées}} avant l’image de distribution : la distribution n’est entrée qu’en mots.",
       "tries": "Le plan {shot} a demandé {tries} essais.",
       "failed": "{n, plural, one {Le plan {list} a échoué} other {Les plans {list} ont échoué}} et demande encore un coup d’œil.",
       "picks": "{n, plural, one {# choix de l’auteur} other {# choix de l’auteur}} dans {step}",
@@ -3622,6 +3623,15 @@
       "waiting": "Le chef de projet attend votre accord dans Vue d’ensemble.",
       "working": "Le chef de projet travaille.",
       "note": "Pendant que le chef de projet travaille, créer, exporter et charger un modèle de chat sont désactivés. Vous pouvez toujours modifier le texte, l’ordre et la distribution."
+    },
+    "what": {
+      "pictures": "les images",
+      "pictureCount": "l’image {n} sur {total}",
+      "clips": "les clips",
+      "clipCount": "le clip {n} sur {total}",
+      "music": "la musique",
+      "style": "l’image de style",
+      "cast": "les images de distribution"
     }
   },
   "format": {

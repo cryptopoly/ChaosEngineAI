@@ -5,6 +5,7 @@
  * computer; music is always Estimated (its figures were timed on another computer). A line with no figure says why.
  */
 import type { StoryboardEstimate } from "../../../../api/storyboard";
+import type { StoryboardQuality } from "../../../../types";
 import { LENGTH_CHOICES, lengthLabel } from "../../planLogic";
 
 /** A film's length, as `Plan.filmSeconds` allows it. */
@@ -115,4 +116,18 @@ export function timeTotals(rows: TimeRow[]): { draft: TimeFigure; full: TimeFigu
     draft: sumFigures([by("pictures"), by("draftClips"), by("music")]),
     full: sumFigures([by("pictures"), by("fullClips"), by("music")]),
   };
+}
+
+/**
+ * The size draft clips are made at: the clip model's own (the draft estimate's `clipWidth` / `clipHeight`, on the
+ * chosen model's grid), else the project's draft clip size. Run 2: "What it takes" named the draft picture size,
+ * 640 x 368, while the clips came out 576 x 320.
+ */
+export function draftClipSize(
+  draftClips: StoryboardEstimate | null,
+  quality: Pick<StoryboardQuality, "draftSize" | "draftClipSize"> | null | undefined,
+): { width: number; height: number } | null {
+  const pass = draftClips?.passes?.draft;
+  if (pass?.clipWidth && pass.clipHeight) return { width: pass.clipWidth, height: pass.clipHeight };
+  return quality?.draftClipSize ?? quality?.draftSize ?? null;
 }

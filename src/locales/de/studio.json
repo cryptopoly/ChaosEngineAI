@@ -3567,6 +3567,7 @@
     "notes": {
       "title": "Notizen",
       "castWords": "{n, plural, one {# Bild wurde} other {# Bilder wurden}} ohne das Besetzungsbild erstellt: Das Bildmodell kann keins nutzen.",
+      "castNotMade": "{n, plural, one {# Bild wurde} other {# Bilder wurden}} vor dem Besetzungsbild erstellt, daher ging die Besetzung nur als Worte ein.",
       "tries": "Shot {shot} brauchte {tries} Versuche.",
       "failed": "{n, plural, one {Shot {list} ist fehlgeschlagen} other {Shots {list} sind fehlgeschlagen}} und {n, plural, one {braucht} other {brauchen}} noch einen Blick.",
       "picks": "{n, plural, one {# Wahl des Autors} other {# Wahlen des Autors}} bei {step}",
@@ -3622,6 +3623,15 @@
       "waiting": "Die Projektleitung wartet in der Übersicht auf dein OK.",
       "working": "Die Projektleitung arbeitet.",
       "note": "Solange die Projektleitung arbeitet, sind Erstellen, Exportieren und das Laden eines Chat-Modells aus. Text, Reihenfolge und Besetzung kannst du weiter bearbeiten."
+    },
+    "what": {
+      "pictures": "die Bilder",
+      "pictureCount": "Bild {n} von {total}",
+      "clips": "die Clips",
+      "clipCount": "Clip {n} von {total}",
+      "music": "die Musik",
+      "style": "das Stilbild",
+      "cast": "die Besetzungsbilder"
     }
   },
   "format": {

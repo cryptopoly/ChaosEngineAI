@@ -3567,6 +3567,7 @@
     "notes": {
       "title": "备注",
       "castWords": "{n, plural, other {# 张图片}}是在没有角色图片的情况下制作的：图像模型无法使用角色图片。",
+      "castNotMade": "{n, plural, other {# 张图片}}是在角色图片之前制作的，因此角色只以文字形式加入。",
       "tries": "镜头 {shot} 尝试了 {tries} 次。",
       "failed": "{n, plural, other {镜头 {list} 失败}}，仍需查看。",
       "picks": "{step}：{n, plural, other {写作助手的选择 # 项}}",
@@ -3622,6 +3623,15 @@
       "waiting": "负责人正在概览中等你同意。",
       "working": "负责人正在工作。",
       "note": "负责人工作期间，不能制作、导出和加载对话模型。你仍可编辑文字、顺序和角色。"
+    },
+    "what": {
+      "pictures": "图片",
+      "pictureCount": "第 {n}/{total} 张图片",
+      "clips": "片段",
+      "clipCount": "第 {n}/{total} 个片段",
+      "music": "音乐",
+      "style": "风格图片",
+      "cast": "角色图片"
     }
   },
   "format": {

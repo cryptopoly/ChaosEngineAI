@@ -22,7 +22,11 @@ export function writerPicksByStep(project: Pick<StoryboardProject, "flow" | "ref
   count.cast = candidates(project.references.characters ?? []);
   for (const shot of project.shots) {
     for (const take of shot.takes) {
-      if (picks.has(take.id)) count[take.clip ? "clips" : "pictures"] += 1;
+      // A take the run made has its picture and, once the clip is made, its clip: one pick on each step (run 2
+      // counted every picture under Clips once its clip was made).
+      if (!picks.has(take.id)) continue;
+      if (take.still) count.pictures += 1;
+      if (take.clip) count.clips += 1;
     }
   }
   count.timeline = (project.audio ?? []).filter((clip) => picks.has(clip.id)).length;

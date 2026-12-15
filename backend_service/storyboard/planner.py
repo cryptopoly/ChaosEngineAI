@@ -356,15 +356,40 @@ def shot_cap(longest: float | None) -> dict[str, Any]:
 
 def shot_range(film_seconds: float | None, count: int | None, cap: float) -> tuple[int, int]:
     """How many shots to ask for: a count the person picked, raised to the fewest that can fill the length at shots
-    of ``cap`` seconds; else from that fewest (at least 4) to the most shots of about 5 s the length holds (at least
-    8). Never more than ``PLAN_MAX_SHOTS``. A 60 s film with 10 s clips is 6 to 12 shots; with a 4 s cap, 15."""
+    of ``cap`` seconds; else from that fewest (at least 4, or the shots of about 5 s a short film holds) to the most
+    shots of about 5 s the length holds (at least 8, or one a 2 s shot for a short film). Never more than
+    ``PLAN_MAX_SHOTS``. A 60 s film with 10 s clips is 6 to 12 shots; with a 4 s cap, 15; a 10 s film 2 to 5."""
     fewest = math.ceil(film_seconds / cap) if film_seconds else 0
     if count:
         exact = min(PLAN_MAX_SHOTS, max(count, fewest))
         return exact, exact
-    low = min(PLAN_MAX_SHOTS, max(MIN_SHOTS, fewest))
-    high = min(PLAN_MAX_SHOTS, max(low, MAX_SHOTS, math.ceil(film_seconds / 5) if film_seconds else 0))
+    if not film_seconds:
+        return MIN_SHOTS, MAX_SHOTS
+    low = min(PLAN_MAX_SHOTS, max(fewest, min(MIN_SHOTS, math.ceil(film_seconds / 5))))
+    high = min(PLAN_MAX_SHOTS, max(low, min(MAX_SHOTS, math.ceil(film_seconds / 2)), math.ceil(film_seconds / 5)))
     return low, high
+
+
+_COUNT_WORDS = {"a single": 1, "single": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+                "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+_SHOT_COUNT = re.compile(r"(?:(\w+)\s+)?\b(\d{1,2}|a single|single|one|two|three|four|five|six|seven|eight|nine|ten|"
+                         r"eleven|twelve)(?:\s+|-)(?:short\s+|quick\s+|long\s+)?shots?\b", re.I)
+# Words before a number that make it some of the shots, not how many there are ("the first two shots").
+_NOT_A_COUNT = {"first", "last", "next", "final", "opening", "closing", "other", "the", "these", "those", "both"}
+
+
+def shots_asked(brief: str) -> int | None:
+    """The number of shots a brief asks for in so many words ("in three shots", "a 2-shot film", "a single shot"),
+    or None when it names none or names different numbers. Read in app code: the writer is told the exact count."""
+    found: set[int] = set()
+    for match in _SHOT_COUNT.finditer(brief or ""):
+        before, word = (match.group(1) or "").lower(), match.group(2).lower()
+        if before in _NOT_A_COUNT:
+            continue
+        number = int(word) if word.isdigit() else _COUNT_WORDS[word]
+        if 1 <= number <= PLAN_MAX_SHOTS:
+            found.add(number)
+    return found.pop() if len(found) == 1 else None
 
 
 def _reply_tokens(high: int) -> int:
@@ -489,7 +514,7 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
     if not brief.strip() and not project.plan.brief.strip():
         raise PlanError("Write a few words about the film first.", "no-brief")
     cap = min(longest, CLIP_MAX_SECONDS) if longest else CLIP_MAX_SECONDS
-    low, high = shot_range(film_seconds, count, cap)
+    low, high = shot_range(film_seconds, count or shots_asked(brief or project.plan.brief), cap)
     want = f"exactly {low}" if low == high else f"{low} to {high}"
     length = f" whose seconds add up to about {round(film_seconds)}" if film_seconds else ""
     limit = f" No shot is longer than {longest:g} seconds: this computer cannot render a longer one at this size." if longest else ""

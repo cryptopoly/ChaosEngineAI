@@ -9,7 +9,9 @@ import type { LeadReady, LeadSnapshot } from "../../../api/storyboardLead";
 import type { ChatMessage, KeepGoingRun, StoryboardProject, StudioPlan } from "../../../types";
 import { leadPause } from "../lead/leadPause";
 import { pauseShort } from "../lead/leadPauseText";
+import { jobWhat, jobWhatText } from "../lead/jobWhat";
 import { leadStatus, minutesLeft } from "../lead/leadStatus";
+import { restControl } from "../flow/rest/restLogic";
 import { LeadStatusLine } from "../lead/LeadStatusLine";
 import { readDismissed, writeDismissed, writerPicksByStep } from "../lead/runNotes";
 import { leadIsBusy } from "../lead/useLead";
@@ -67,7 +69,7 @@ describe("the lead's state, worked out by the app", () => {
       run: run({ phase: "waiting_job" }), resting: true,
       job: { id: "j", label: "render", state: "running", progress: { phase: "clip 2 of 4", etaSeconds: 380 } } as never,
     }), true);
-    expect(rendering).toMatchObject({ state: "rendering", resting: true, jobPhase: "clip 2 of 4", etaSeconds: 380 });
+    expect(rendering).toMatchObject({ state: "rendering", resting: true, jobWhat: { step: "clips", n: 2, total: 4 }, etaSeconds: 380 });
     const stopped = (stopCode: string) => leadStatus(snapshot({ run: run({ state: "stopped", stopCode, turnRunning: false }) }), true).state;
     expect(stopped("asked_owner")).toBe("question");
     expect(stopped("complete")).toBe("finished");
@@ -232,6 +234,28 @@ describe("why the lead is paused, in the owner's words", () => {
   });
 });
 
+describe("what a run's render makes, in the step's words", () => {
+  const tt = ((_key: string, options: Record<string, unknown> = {}) =>
+    String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name: string) => String(options[name] ?? ""))) as never;
+  const rest = { current: "style", steps: [] } as never;
+  it("never shows a job's own label or phase (run 2 bug 5)", () => {
+    const batch = { id: "j", kind: "storyboard", label: "storyboard b_83dd46f7", state: "running", progress: { phase: "rendering" } };
+    const load = { id: "j", kind: "music", label: "make_music", state: "running", progress: { phase: "load" } } as never;
+    const words = (job: unknown, over = {}) => jobWhatText(tt, jobWhat(snapshot({ job: job as never, run: run({ job: "rest" }), rest, ...over })));
+    expect(words(batch)).toBe("the style picture");  // no step in the batch's progress: the run's own step
+    expect(words(load)).toBe("the music");
+    expect(words({ ...batch, progress: { phase: "still 1 of 2", kind: "still", kindIndex: 1, kindTotal: 2 } })).toBe("picture 1 of 2");
+    expect(words({ ...batch, progress: { phase: "clip 2 of 4" } })).toBe("clip 2 of 4");
+    expect(words(batch, { run: run() })).toBeNull();  // the lead's own run: nothing to name, so "A render is running."
+  });
+
+  it("the header names the step being made (run 2 bug 10)", () => {
+    const making = { id: "j", kind: "storyboard", label: "storyboard b_1", state: "running", progress: { phase: "still 1 of 2" } } as never;
+    expect(restControl(snapshot({ run: run({ job: "rest" }), rest, job: making }))).toEqual({ kind: "running", step: "pictures" });
+    expect(restControl(snapshot({ run: run({ job: "rest" }), rest }))).toEqual({ kind: "running", step: "style" });
+  });
+});
+
 describe("the word on a project's card", () => {
   it("the run's word goes first", () => {
     expect(cardStatus({ exported: true, lead: "working" })).toBe("working");
@@ -249,21 +273,22 @@ describe("the word on a project's card", () => {
 
 describe("a stopped run's notes in its card", () => {
   const project = {
-    flow: { writerPicks: ["c1", "k1", "k2", "t1", "t2", "m1"] },
+    flow: { writerPicks: ["c1", "k1", "k2", "t1", "t2", "t3", "m1"] },
     references: {
       styles: [{ candidates: [{ id: "c1" }, { id: "c2" }] }],
       characters: [{ candidates: [{ id: "k1" }] }, { candidates: [{ id: "k2" }] }],
       places: [],
     },
-    shots: [{ takes: [{ id: "t1", clip: null }, { id: "t2", clip: "media/a/t2/clip.mp4" }] }],
+    shots: [{ takes: [{ id: "t1", still: "media/a/t1/still.png", clip: null },
+      { id: "t2", still: "media/a/t2/still.png", clip: "media/a/t2/clip.mp4" }, { id: "t3", still: null, clip: "media/b/t3/clip.mp4" }] }],
     audio: [{ id: "m1" }, { id: "m2" }],
   } as unknown as StoryboardProject;
   const names = { style: "Style", cast: "Cast", shots: "Shots", pictures: "Pictures", clips: "Clips", timeline: "Timeline" };
 
   it("counts the Writer's picks per step, in the steps' order", () => {
     expect(writerPicksByStep(project)).toEqual([
-      { step: "style", n: 1 }, { step: "cast", n: 2 }, { step: "pictures", n: 1 }, { step: "clips", n: 1 }, { step: "timeline", n: 1 },
-    ]);
+      { step: "style", n: 1 }, { step: "cast", n: 2 }, { step: "pictures", n: 2 }, { step: "clips", n: 2 }, { step: "timeline", n: 1 },
+    ]);  // a take with its picture and its clip counts on both steps; a clip from words only on Clips
     expect(writerPicksByStep({ ...project, flow: { writerPicks: [] } } as unknown as StoryboardProject)).toEqual([]);
   });
 
@@ -274,11 +299,13 @@ describe("a stopped run's notes in its card", () => {
       <LeadStatusLine status={leadStatus(finished, true)} run={finished.run} busy={false} pause={null} facts={{ size: "720p" }}
         onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()}
         picks={writerPicksByStep(project)} stepNames={names} onStep={onStep}
-        notes={[{ code: "cast-words", shots: 3 }, { code: "tries", shot: 2, tries: 3 }, { code: "failed", shots: [4] }, { code: "no-music" }]} />,
+        notes={[{ code: "cast-words", shots: 3, why: "model" }, { code: "cast-words", shots: 2, why: "not-made" }, { code: "tries", shot: 2, tries: 3 }, { code: "failed", shots: [4] }, { code: "no-music" }]} />,
     );
     expect(html).toContain('<button type="button" class="lead-link">2 Writer&#x27;s picks on Cast</button>');
     expect(html).toContain(">1 Writer&#x27;s pick on Style<");
     expect(html).toContain("3 pictures were made without the cast picture: the pictures model cannot use one.");
+    // Run 2 bug 4: a picture made before the cast picture existed is not blamed on the pictures model.
+    expect(html).toContain("2 pictures were made before the cast picture, so the cast went in as words only.");
     expect(html).toContain("Shot 2 took 3 tries.");
     expect(html).toContain("Shot 4 failed and still needs a look.");
     expect(html).toContain("Get a music model and its pack in Music.");

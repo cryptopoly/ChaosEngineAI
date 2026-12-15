@@ -13,7 +13,7 @@ import { audioChoices, audioModelsOf } from "../audioModels";
 import { FilmCard } from "../FilmCard";
 import { FilmSoFar } from "../FilmSoFar";
 import { ModelsCard } from "../ModelsCard";
-import { lengthText, musicModelReady, musicSecondsFor, otherLength, sumFigures, timeRows, timeTotals } from "../overviewLogic";
+import { draftClipSize, lengthText, musicModelReady, musicSecondsFor, otherLength, sumFigures, timeRows, timeTotals } from "../overviewLogic";
 import { TimeTable } from "../TimeTable";
 
 const t = (_key: string, options: Record<string, unknown>) =>
@@ -107,6 +107,17 @@ describe("What it takes", () => {
     expect(html.match(/>Measured</g)).toHaveLength(2);
     expect(html).toContain(">Estimated<");
     expect(html).toContain("All of it");
+  });
+});
+
+describe("the draft clip size (run 2 bug 7)", () => {
+  it("is the clip model's own size, not the draft picture size", () => {
+    const quality = { draftSize: { width: 640, height: 368 }, draftClipSize: { width: 640, height: 368 } } as never;
+    const estimate = { passes: { draft: { width: 640, height: 368, clipWidth: 576, clipHeight: 320 } } } as unknown as StoryboardEstimate;
+    expect(draftClipSize(estimate, quality)).toEqual({ width: 576, height: 320 });
+    expect(draftClipSize(null, { draftSize: { width: 640, height: 368 }, draftClipSize: { width: 640, height: 352 } } as never)).toEqual({ width: 640, height: 352 });
+    expect(draftClipSize(null, { draftSize: { width: 640, height: 368 } } as never)).toEqual({ width: 640, height: 368 });
+    expect(draftClipSize(null, null)).toBeNull();
   });
 });
 

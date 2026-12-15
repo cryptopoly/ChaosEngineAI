@@ -10,6 +10,7 @@ import type { KeepGoingRun } from "../../../types";
 import { formatTimeLeft } from "../../chat/keepGoing";
 import { CloseIcon } from "../../../components/icons/ActionIcons";
 import type { LeadPause } from "./leadPause";
+import { jobWhatText } from "./jobWhat";
 import { pauseShort, sizeName, type PauseFacts } from "./leadPauseText";
 import { minutesLeft, type LeadStatus } from "./leadStatus";
 import type { RunPicks } from "./runNotes";
@@ -29,10 +30,11 @@ export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, 
       });
     case "rendering": {
       const minutes = minutesLeft(status.etaSeconds);
-      const what = status.jobPhase
+      const making = jobWhatText(t as never, status.jobWhat);
+      const what = making
         ? minutes !== null
-          ? t("lead.status.renderingEta", { defaultValue: "Making {what} · about {minutes} min left.", what: status.jobPhase, minutes })
-          : t("lead.status.rendering", { defaultValue: "Making {what}.", what: status.jobPhase })
+          ? t("lead.status.renderingEta", { defaultValue: "Making {what} · about {minutes} min left.", what: making, minutes })
+          : t("lead.status.rendering", { defaultValue: "Making {what}.", what: making })
         : t("lead.status.renderingPlain", { defaultValue: "A render is running." });
       return status.resting ? `${what} ${t("lead.status.resting", { defaultValue: "The lead is resting." })}` : what;
     }
@@ -82,10 +84,15 @@ export function noteText(t: T, note: LeadNote): string {
     case "no-music":
       return t("lead.notes.noMusicGet", { defaultValue: "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music." });
     case "cast-words":
-      return t("lead.notes.castWords", {
-        defaultValue: "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
-        n: Number(note.shots ?? 0),
-      });
+      return note.why === "not-made"
+        ? t("lead.notes.castNotMade", {
+          defaultValue: "{n, plural, one {# picture was} other {# pictures were}} made before the cast picture, so the cast went in as words only.",
+          n: Number(note.shots ?? 0),
+        })
+        : t("lead.notes.castWords", {
+          defaultValue: "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
+          n: Number(note.shots ?? 0),
+        });
     case "tries":
       return t("lead.notes.tries", { defaultValue: "Shot {shot} took {tries} tries.", shot: note.shot, tries: note.tries });
     default:

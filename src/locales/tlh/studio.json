@@ -3567,6 +3567,7 @@
     "notes": {
       "title": null,
       "castWords": null,
+      "castNotMade": null,
       "tries": null,
       "failed": null,
       "picks": null,
@@ -3622,6 +3623,15 @@
       "waiting": null,
       "working": null,
       "note": null
+    },
+    "what": {
+      "pictures": null,
+      "pictureCount": null,
+      "clips": null,
+      "clipCount": null,
+      "music": null,
+      "style": null,
+      "cast": null
     }
   },
   "format": {

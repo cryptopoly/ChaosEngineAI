@@ -154,7 +154,9 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
     states["shots"] = ("done" if _shots(project)["status"] == "done" and not film.no_prompt and not _untied(project)
                        else "todo")
     states["pictures"] = "done" if project.shots and not _pictures_left(project) else "todo"
-    states["clips"] = "done" if project.shots and not _clips_left(film) else "todo"
+    # A shot's clip is counted as left only once the shot has its picture (``needs_clip``): while pictures are left,
+    # so are the clips made from them.
+    states["clips"] = "done" if project.shots and not _clips_left(film) and states["pictures"] == "done" else "todo"
     music = film.music or project.defaults.musicModel == "none" or says_no_music(project.plan.brief)
     states["timeline"] = ("done" if film.music else "skipped" if music
                           else "todo" if music_wanted(project, film, can_make) else "skipped")
@@ -440,7 +442,11 @@ class RestAdapter:
         names = (" Name the characters in the prompts and list their ids in fields.referenceImages: "
                  + ", ".join(f"{r.name or r.id} = {r.id}" for r in cast) + ".") if cast else ""
         if not project.shots:
+            from backend_service.storyboard.planner import shots_asked
+
+            asked = shots_asked(project.plan.brief)
             length = f" The shots add up to {round(target)} s, each 2 to 10 s." if target else ""
+            length += f" The brief asks for {asked} shot{'s' if asked != 1 else ''}: write exactly {asked}." if asked else ""
             return (f"Write the film's shots from the brief: storyboard_shot add with project_id {pid}, one per shot, "
                     "fields {title, stillPrompt (what we see), motionPrompt (what moves, the camera, the sounds heard; "
                     f"never music), seconds}}.{length}{names}")

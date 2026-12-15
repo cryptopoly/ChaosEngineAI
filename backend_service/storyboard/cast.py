@@ -57,6 +57,15 @@ def cast_words(cast: list[Reference]) -> str:
     return f"Characters: {'; '.join(parts)}."[:MAX_CAST_CHARS]
 
 
+NO_SLOTS_NOTE = "The still model takes no reference pictures, so {names} went in as words only."
+
+
+def note_reason(note: str) -> str:
+    """Why a take's cast went in as words only, from its ``castNote``: "model" (the still model takes no reference
+    picture) or "not-made" (the cast picture did not exist yet)."""
+    return "model" if note.startswith(NO_SLOTS_NOTE.split("{")[0]) else "not-made"
+
+
 def apply_to_still(project: Project, shot: Shot, paths: list[str], slots: int,
                    prompt: str) -> tuple[list[str], str, CastMode, str]:
     """(reference paths, prompt, how the cast went in, a note for the take) for one still.
@@ -76,7 +85,7 @@ def apply_to_still(project: Project, shot: Shot, paths: list[str], slots: int,
         return paths, prompt, "pictures", f"No pictures of {missing} yet, so they went in as words only." if missing else ""
     names = ", ".join(r.name.strip() or "unnamed" for r in cast)
     if with_pictures:
-        note = f"The still model takes no reference pictures, so {names} went in as words only."
+        note = NO_SLOTS_NOTE.format(names=names)
     else:
         note = f"No pictures of {names} yet, so they went in as words only."
     return paths, prompt, "words", note

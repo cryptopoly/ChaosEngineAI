@@ -3567,6 +3567,7 @@
     "notes": {
       "title": "メモ",
       "castWords": "{n, plural, other {# 枚の画像}}は、キャスト画像なしで作られました。画像モデルがキャスト画像を使えないためです。",
+      "castNotMade": "{n, plural, other {# 枚の画像}}はキャスト画像より先に作られたため、キャストは言葉だけで反映されました。",
       "tries": "ショット {shot} は {tries} 回かかりました。",
       "failed": "{n, plural, other {ショット {list} が失敗し}}、確認が必要です。",
       "picks": "{step}: {n, plural, other {ライターの選択 #件}}",
@@ -3622,6 +3623,15 @@
       "waiting": "リードは概要であなたの OK を待っています。",
       "working": "リードが作業中です。",
       "note": "リードが作業している間は、作成、書き出し、チャットモデルの読み込みはオフです。テキスト、順序、キャストは編集できます。"
+    },
+    "what": {
+      "pictures": "画像",
+      "pictureCount": "画像 {n}/{total}",
+      "clips": "クリップ",
+      "clipCount": "クリップ {n}/{total}",
+      "music": "音楽",
+      "style": "スタイル画像",
+      "cast": "キャスト画像"
     }
   },
   "format": {

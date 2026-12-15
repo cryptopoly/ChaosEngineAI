@@ -3567,6 +3567,7 @@
     "notes": {
       "title": "Notes",
       "castWords": "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
+      "castNotMade": "{n, plural, one {# picture was} other {# pictures were}} made before the cast picture, so the cast went in as words only.",
       "tries": "Shot {shot} took {tries} tries.",
       "failed": "{n, plural, one {Shot {list} failed} other {Shots {list} failed}} and still {n, plural, one {needs} other {need}} a look.",
       "picks": "{n, plural, one {# Writer's pick} other {# Writer's picks}} on {step}",
@@ -3622,6 +3623,15 @@
       "waiting": "The lead is waiting for your OK on Overview.",
       "working": "The lead is working.",
       "note": "While the lead works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
+    },
+    "what": {
+      "pictures": "the pictures",
+      "pictureCount": "picture {n} of {total}",
+      "clips": "the clips",
+      "clipCount": "clip {n} of {total}",
+      "music": "the music",
+      "style": "the style picture",
+      "cast": "the cast pictures"
     }
   },
   "format": {

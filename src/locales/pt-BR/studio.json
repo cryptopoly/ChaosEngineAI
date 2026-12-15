@@ -3567,6 +3567,7 @@
     "notes": {
       "title": "Notas",
       "castWords": "{n, plural, one {# imagem foi feita} other {# imagens foram feitas}} sem a imagem do elenco: o modelo de imagens não pode usar uma.",
+      "castNotMade": "{n, plural, one {# imagem foi feita} other {# imagens foram feitas}} antes da imagem do elenco, então o elenco entrou só como palavras.",
       "tries": "O plano {shot} levou {tries} tentativas.",
       "failed": "{n, plural, one {O plano {list} falhou e ainda precisa de uma olhada.} other {Os planos {list} falharam e ainda precisam de uma olhada.}}",
       "picks": "{n, plural, one {# escolha do roteirista} other {# escolhas do roteirista}} em {step}",
@@ -3622,6 +3623,15 @@
       "waiting": "O líder está esperando seu OK na Visão geral.",
       "working": "O líder está trabalhando.",
       "note": "Enquanto o líder trabalha, criar, exportar e carregar um modelo de chat ficam desativados. Você ainda pode editar texto, ordem e elenco."
+    },
+    "what": {
+      "pictures": "as imagens",
+      "pictureCount": "a imagem {n} de {total}",
+      "clips": "os clipes",
+      "clipCount": "o clipe {n} de {total}",
+      "music": "a música",
+      "style": "a imagem de estilo",
+      "cast": "as imagens do elenco"
     }
   },
   "format": {

@@ -199,7 +199,7 @@ class AppSwap:
         fields = launch_fields(self.state.runtime.loaded_model)
         if fields is not None:
             before, share = self.free_gb(), for_state(self.state).held_gb()
-            self.state.unload_model()
+            self.state.unload_model(reason="render")
             if before is not None:  # the memory is not back the instant the engine is told to stop (B1462)
                 settle(before, share, lambda: self.free_gb() or 0.0)
         return fields

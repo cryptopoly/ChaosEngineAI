@@ -170,6 +170,20 @@ def cancel_video_generation(request: Request) -> dict[str, Any]:
     return {"cancelled": signalled}
 
 
+def _whole_need(variant: dict[str, Any], body: VideoGenerationRequest | None) -> float | None:
+    """The clip's whole peak at the size and length it renders, as if its model were not loaded yet: the figure the
+    project estimate prices (``render_need.video_need_gb``), which decides whether the chat model steps aside for it."""
+    from backend_service.helpers.render_need import video_need_gb, video_render_size
+
+    if body is None:
+        return None
+    try:
+        size = video_render_size(variant, body.width, body.height, body.numFrames)
+        return video_need_gb(variant, *size, from_picture=bool(body.startImagePath or body.endImagePath))
+    except Exception:  # noqa: BLE001 - the gate alone decides then
+        return None
+
+
 def _video_memory_gate(
     request: Request,
     variant: dict[str, Any],
@@ -239,7 +253,7 @@ def _video_memory_gate(
     # B1462: a project's or an agent's render gets the memory the chat model holds, unless both fit comfortably.
     from backend_service.helpers.chat_room import make_room
 
-    if make_room(state, lambda credit: memory_refusal(credit)[0]):
+    if make_room(state, lambda credit: memory_refusal(credit)[0], need_gb=_whole_need(variant, body)):
         refusal, available_gb, pressure_percent = memory_refusal()
     if refusal is not None:
         state.add_log(

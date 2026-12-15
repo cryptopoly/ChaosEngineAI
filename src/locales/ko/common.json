@@ -336,7 +336,8 @@
       "swap": "다른 모델",
       "memory": "메모리 확보",
       "idle": "유휴 상태",
-      "error": "오류"
+      "error": "오류",
+      "render": "렌더링을 위해"
     },
     "kind": {
       "requested": "요청됨",

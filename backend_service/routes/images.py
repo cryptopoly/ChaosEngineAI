@@ -300,6 +300,18 @@ def generate_image(request: Request, body: ImageGenerationRequest) -> dict[str, 
         raise HTTPException(status_code=409, detail=localized_detail(request, "cancelled")) from None
 
 
+def _whole_need(variant: dict[str, Any], body: ImageGenerationRequest) -> float | None:
+    """The picture's whole peak at the size it renders, as if its model were not loaded yet: the figure the project
+    estimate prices (``render_need.image_need_gb``), which decides whether the chat model steps aside for it."""
+    from backend_service.helpers.render_need import image_need_gb
+
+    try:
+        width, height, _ = _resolve_image_size(body, variant)
+        return image_need_gb(variant, width, height)
+    except Exception:  # noqa: BLE001 - the gate alone decides then
+        return None
+
+
 def _checked_reference_images(body: ImageGenerationRequest, variant: dict[str, Any]) -> ImageGenerationRequest:
     """Resolve reference image paths; 400 with a readable message when the model or a file is wrong."""
     if not body.referenceImagePaths:
@@ -398,7 +410,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
     # B1462: a project's or an agent's render gets the memory the chat model holds, unless both fit comfortably.
     from backend_service.helpers.chat_room import make_room
 
-    if make_room(state, lambda credit: memory_refusal(credit)[0]):
+    if make_room(state, lambda credit: memory_refusal(credit)[0], need_gb=_whole_need(variant, body)):
         refusal, available_gb, pressure_percent = memory_refusal()
     if refusal is not None:
         state.add_log(

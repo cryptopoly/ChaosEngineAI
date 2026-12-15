@@ -964,8 +964,8 @@ class ChaosEngineState:
     ) -> dict[str, Any]:
         return _lifecycle.load_model(self, request, keep_warm_previous=keep_warm_previous)
 
-    def unload_model(self, ref: str | None = None) -> dict[str, Any]:
-        return _lifecycle.unload_model(self, ref)
+    def unload_model(self, ref: str | None = None, reason: str = "user") -> dict[str, Any]:
+        return _lifecycle.unload_model(self, ref, reason)
 
     def convert_model(self, request: ConvertModelRequest) -> dict[str, Any]:
         return _lifecycle.convert_model(self, request)

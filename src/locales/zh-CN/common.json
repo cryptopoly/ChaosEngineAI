@@ -336,7 +336,8 @@
       "swap": "换成了其他模型",
       "memory": "释放内存",
       "idle": "空闲",
-      "error": "出错"
+      "error": "出错",
+      "render": "为渲染让出内存"
     },
     "kind": {
       "requested": "已请求",

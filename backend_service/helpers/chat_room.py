@@ -103,9 +103,18 @@ def settle(before_gb: float, expect_gb: float, read: Callable[[], float], *, tim
 
 
 def free_gb() -> float:
+    """Free memory for deciding whether two big models share the machine: the gate's figure, or the system's own
+    available figure when that is lower. On a Mac the gate's figure counts pages the OS could reclaim, and a chat model
+    whose weights are mapped from disk holds many of those: taking them back means reading the weights in again."""
+    import psutil
+
     from backend_service.helpers.memory_gate import snapshot_memory_signals
 
-    return float(snapshot_memory_signals()[0])
+    gate = float(snapshot_memory_signals()[0])
+    try:
+        return min(gate, psutil.virtual_memory().available / 1024 ** 3)
+    except Exception:  # noqa: BLE001 - the gate's figure alone
+        return gate
 
 
 class ChatRoom:
@@ -149,12 +158,16 @@ class ChatRoom:
             pass
 
     # ---- stepping aside ----
-    def make(self, refuses: Callable[[float], dict[str, Any] | None], source: str | None = None) -> bool:
+    def make(self, refuses: Callable[[float], dict[str, Any] | None], source: str | None = None,
+             need_gb: float | None = None) -> bool:
         """Called at a memory gate, whatever it said. True when the chat model is out of the way now: unloaded for
         this render, or ejected by its owner while the render waited (ask the gate again). ``refuses(credit_gb)`` is
         the gate with that much more memory counted as free (less, when negative). ``source`` names who started the
         render when the slot's own source does not (a project's music holds a Studio slot so the Studio's Cancel
-        stops it)."""
+        stops it). ``need_gb`` is the render's whole peak as if its model were not loaded yet, the figure the project
+        estimate prices (``render_need``): when ``room_verdict`` says the chat model must step aside for it, it does,
+        even if the gate would pass a model that is already warm (2026-12-15: a 28 GB writer stayed beside a warm
+        17 GB picture model and the clips; 65.9 GB in use on a 64 GB Mac, 6 GB of swap)."""
         from backend_service.helpers.job_queue import HEAVY_JOBS
 
         ticket = HEAVY_JOBS.held()
@@ -164,7 +177,14 @@ class ChatRoom:
             if not self.applies():
                 return False
             share = self.held_gb()
-            if share <= 0 or refuses(-comfort_gb()) is None:
+            if share <= 0:
+                return False
+            both_fit = refuses(-comfort_gb()) is None
+            if both_fit and need_gb:
+                from backend_service.helpers.render_need import room_verdict
+
+                both_fit = room_verdict(need_gb, free_gb(), share, comfort_gb()) != "chat-unloads"
+            if both_fit:
                 return False  # both fit, with room to spare
             if refuses(share) is not None:
                 return False  # it would not fit without the chat model either: the refusal stands
@@ -206,7 +226,7 @@ class ChatRoom:
                 fields = launch_fields(loaded)
                 self.phase = "unloading"
                 try:
-                    state.unload_model()
+                    state.unload_model(reason="render")
                 except Exception:
                     self.phase = None
                     raise
@@ -333,11 +353,12 @@ def for_state(state: Any) -> ChatRoom:
     return room
 
 
-def make_room(state: Any, refuses: Callable[[float], dict[str, Any] | None], source: str | None = None) -> bool:
+def make_room(state: Any, refuses: Callable[[float], dict[str, Any] | None], source: str | None = None,
+              need_gb: float | None = None) -> bool:
     """For a memory gate: True when the chat model stepped aside and the gate should be asked again. A fault here
     never blocks a render: the gate's own answer then stands."""
     try:
-        return for_state(state).make(refuses, source)
+        return for_state(state).make(refuses, source, need_gb)
     except GenerationCancelled:
         raise
     except Exception as exc:  # noqa: BLE001

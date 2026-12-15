@@ -336,7 +336,8 @@
       "swap": "anderes Modell",
       "memory": "um Speicher freizugeben",
       "idle": "untätig",
-      "error": "Fehler"
+      "error": "Fehler",
+      "render": "für ein Rendering"
     },
     "kind": {
       "requested": "Angefordert",

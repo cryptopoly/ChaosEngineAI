@@ -52,8 +52,9 @@ class FakeState:
         self.logs, self.loads, self.unloads, self.activity = [], [], 0, []
         self.load_errors: list[Exception] = []
 
-    def unload_model(self):
+    def unload_model(self, reason="user"):
         self.unloads += 1
+        self.unload_reason = reason
         self.runtime.loaded_model = None
 
     def load_model(self, request):
@@ -288,6 +289,30 @@ class MakeRoomTests(Patched):
             self.assertTrue(room_for(state).make(gate(22.0), source="storyboard"))
         self.assertEqual(state.unloads, 1)
 
+    def test_a_warm_model_that_passes_the_gate_still_gets_the_chat_models_memory(self):
+        """Run 2, item 11: the estimate said the chat model steps aside, the gate passed the warm picture model on its
+        small extra need, and the 28 GB writer stayed beside it (65.9 GB on a 64 GB Mac). The render's whole peak now
+        decides, as the estimate does: 18 GB free less a 6 GB margin is short of a 20 GB render."""
+        state = FakeState()
+        with HEAVY_JOBS.slot("image", "storyboard", "still"):
+            self.assertTrue(room_for(state).make(gate(5.0), need_gb=20.0))
+        self.assertEqual((state.unloads, state.unload_reason), (1, "render"))
+        from backend_service.helpers.render_need import room_verdict
+
+        self.assertEqual(room_verdict(20.0, 18.0, 33.0, 6.0), "chat-unloads")  # what the estimate says
+
+    def test_a_render_that_fits_beside_it_with_the_margin_keeps_the_chat_model(self):
+        state = FakeState()
+        with HEAVY_JOBS.slot("image", "storyboard", "still"):
+            self.assertFalse(room_for(state).make(gate(5.0), need_gb=10.0))
+        self.assertEqual(state.unloads, 0)
+
+    def test_a_render_too_big_even_without_the_chat_model_leaves_it_to_the_gate(self):
+        state = FakeState(held_gb=4.0)
+        with HEAVY_JOBS.slot("image", "storyboard", "still"):
+            self.assertFalse(room_for(state).make(gate(5.0), need_gb=40.0))  # "short": the gate's pass stands
+        self.assertEqual(state.unloads, 0)
+
     def test_outside_a_heavy_job_nothing_happens(self):
         state = FakeState()
         self.assertFalse(room_for(state).make(gate(22.0)))
@@ -445,6 +470,38 @@ class RestoreTests(Patched):
         while not state.loads and time.time() < deadline:
             time.sleep(0.01)
         self.assertEqual(len(state.loads), 1)
+
+
+class FreeFigureTests(unittest.TestCase):
+    def test_the_lower_of_the_gates_figure_and_the_systems_available(self):
+        """On a Mac the gate's figure counts reclaimable pages, among them a chat model's weights mapped from disk."""
+        with mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(30.0, 50.0)), \
+                mock.patch("psutil.virtual_memory", return_value=SimpleNamespace(available=12 * GB, total=64 * GB)):
+            self.assertEqual(chat_room.free_gb(), 12.0)
+        with mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(10.0, 50.0)), \
+                mock.patch("psutil.virtual_memory", return_value=SimpleNamespace(available=12 * GB, total=64 * GB)):
+            self.assertEqual(chat_room.free_gb(), 10.0)
+
+
+class WholeNeedTests(unittest.TestCase):
+    """The image and clip routes hand the chat room the render's whole peak, the figure the estimate prices."""
+
+    def test_images_and_clips(self):
+        from backend_service.helpers.render_need import image_need_gb, video_need_gb, video_render_size
+        from backend_service.models import ImageGenerationRequest, VideoGenerationRequest
+        from backend_service.routes import images, video
+
+        picture = {"id": "img", "name": "Img", "repo": "org/img", "runtimeFootprintGb": 17.0, "runtimeFootprintMpsGb": 17.0}
+        body = ImageGenerationRequest(modelId="img", prompt="p", width=1280, height=720)
+        width, height, _ = images._resolve_image_size(body, picture)
+        self.assertEqual(images._whole_need(picture, body), image_need_gb(picture, width, height))
+        self.assertGreater(images._whole_need(picture, body), 17.0 - 1e-9)
+        clip = {"id": "vid", "name": "Vid", "repo": "org/ltx", "runtimeFootprintGb": 20.0, "runtimeFootprintMpsGb": 20.0}
+        body = VideoGenerationRequest(modelId="vid", prompt="p", width=576, height=320, numFrames=121, fps=24,
+                                      startImagePath="/x.png")
+        size = video_render_size(clip, 576, 320, 121)
+        self.assertEqual(video._whole_need(clip, body), video_need_gb(clip, *size, from_picture=True))
+        self.assertIsNone(video._whole_need(clip, None))
 
 
 class LaunchFieldsTests(unittest.TestCase):

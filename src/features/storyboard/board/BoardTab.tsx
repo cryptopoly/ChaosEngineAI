@@ -50,7 +50,7 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
   const [viewing, setViewing] = useState<string | null>(null);
   // The shot whose Variations panel is open, and the shots a "More pictures… / More clips…" dialog is for.
   const [variationsOf, setVariationsOf] = useState<string | null>(null);
-  const [moreFor, setMoreFor] = useState<string[] | null>(null);
+  const [moreFor, setMoreFor] = useState<{ shotIds: string[]; action: "more-stills" | "more-clips" } | null>(null);
   const { cards, pos } = positions;
 
   // Cards that left the project (Undo, another tab, the agent) leave the selection too.
@@ -112,8 +112,8 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
           onAddFiles={(files) => setAdding({ files, at: centre() })}
           onOpenLarge={selection.length === 1 && viewable.some((c) => c.id === selection[0]) ? () => setViewing(selection[0]) : undefined}
           onVariations={selectedShots === 1 ? () => setVariationsOf(selectedShotIds[0]) : undefined}
-          onMorePictures={selectedShots >= 2 ? () => setMoreFor(selectedShotIds) : undefined}
-          onMoreClips={selectedShots >= 2 ? () => setMoreFor(selectedShotIds) : undefined}
+          onMorePictures={selectedShots >= 2 ? () => setMoreFor({ shotIds: selectedShotIds, action: "more-stills" }) : undefined}
+          onMoreClips={selectedShots >= 2 ? () => setMoreFor({ shotIds: selectedShotIds, action: "more-clips" }) : undefined}
         />
         <p id="board-keys-hint" className="muted-text board-tab__hint">
           {t("board.freestyle.keysHint", { defaultValue: "Drag cards anywhere. Keys: arrows go to the next card; Space selects; arrows move selected cards (Shift for a bigger step, Alt goes to the next card instead); Escape clears." })}
@@ -154,10 +154,11 @@ export function BoardTab({ story, project, chat, onTab, leadCard }: BoardTabProp
           story={story}
           quality={story.guide?.quality.takes[variationsShot.id]}
           target={story.guide?.quality.target}
+          draftSize={story.guide?.quality.draftSize}
           onClose={() => setVariationsOf(null)}
         />
       ) : null}
-      {moreFor ? <MoreVariationsDialog project={project} shotIds={moreFor} story={story} onClose={() => setMoreFor(null)} /> : null}
+      {moreFor ? <MoreVariationsDialog project={project} shotIds={moreFor.shotIds} action={moreFor.action} story={story} onClose={() => setMoreFor(null)} /> : null}
       {adding ? (
         <BoardAddPictures
           story={story}

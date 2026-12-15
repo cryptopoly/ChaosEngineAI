@@ -2019,7 +2019,8 @@
       "active": "Aktiver Take",
       "label": "Takes",
       "pick": "Diesen Take verwenden",
-      "take": "Take {n}"
+      "take": "Take {n}",
+      "count": "{n, plural, one {# Take} other {# Takes}}"
     },
     "undo": "Rückgängig",
     "emptyNoCast": "Noch keine Shots. Füge einen Shot hinzu und beschreibe ihn oder importiere Material. Ein Shot braucht keine Figur: Eine Straße oder eine Menschenmenge funktioniert allein.",
@@ -2248,7 +2249,8 @@
       "shots": {
         "empty": "Noch keine Shots. Schreibe ein Briefing und lass Shots vorschlagen oder füge sie einzeln im Tab Entwürfe hinzu.",
         "title": "Shots",
-        "toBoard": "Im Tab Entwürfe erstellen"
+        "toBoard": "Im Tab Entwürfe erstellen",
+        "variationsAll": "Variationen für jeden Shot…"
       },
       "tab": "Plan",
       "suggest": {
@@ -2385,7 +2387,10 @@
       "toolbar": "Board-Werkzeuge",
       "unnamed": "Ohne Namen",
       "zoomIn": "Vergrößern",
-      "zoomOut": "Verkleinern"
+      "zoomOut": "Verkleinern",
+      "variations": "Variationen",
+      "morePictures": "Mehr Bilder…",
+      "moreClips": "Mehr Clips…"
     },
     "pause": {
       "pause": "Pausieren",

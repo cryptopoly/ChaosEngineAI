@@ -2019,7 +2019,8 @@
       "active": "Prise active",
       "label": "Prises",
       "pick": "Utiliser cette prise",
-      "take": "Prise {n}"
+      "take": "Prise {n}",
+      "count": "{n, plural, one {# prise} other {# prises}}"
     },
     "undo": "Annuler",
     "emptyNoCast": "Aucun plan pour l'instant. Ajoutez un plan et décrivez-le, ou importez des images. Un plan n'a pas besoin de personnage : une rue ou une foule suffit seule.",
@@ -2248,7 +2249,8 @@
       "shots": {
         "empty": "Pas encore de plans. Rédigez un brief et proposez des plans, ou ajoutez-les un par un dans l’onglet Brouillons.",
         "title": "Plans",
-        "toBoard": "Les créer dans Brouillons"
+        "toBoard": "Les créer dans Brouillons",
+        "variationsAll": "Variations pour chaque plan…"
       },
       "tab": "Plan",
       "suggest": {
@@ -2385,7 +2387,10 @@
       "toolbar": "Outils du tableau",
       "unnamed": "Sans nom",
       "zoomIn": "Zoom avant",
-      "zoomOut": "Zoom arrière"
+      "zoomOut": "Zoom arrière",
+      "variations": "Variations",
+      "morePictures": "Plus d’images…",
+      "moreClips": "Plus de clips…"
     },
     "pause": {
       "pause": "Pause",

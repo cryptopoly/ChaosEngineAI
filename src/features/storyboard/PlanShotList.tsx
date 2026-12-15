@@ -108,6 +108,7 @@ export function PlanShotList({ story, project, canAsk, onModelMissing }: PlanSho
           story={story}
           quality={story.guide?.quality.takes[variationsShot.id]}
           target={story.guide?.quality.target}
+          draftSize={story.guide?.quality.draftSize}
           onClose={() => setVariationsOf(null)}
         />
       ) : null}

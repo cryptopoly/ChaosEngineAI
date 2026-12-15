@@ -2019,7 +2019,8 @@
       "active": "nID lo'lu'bogh",
       "label": "nID",
       "pick": "nIDvam yIlo'",
-      "take": "nID {n}"
+      "take": "nID {n}",
+      "count": null
     },
     "undo": "yIchoHHa'",
     "emptyNoCast": "wej 'ay' tu'lu'. 'ay' yIchel 'ej yIDel, pagh mIllogh vIH yIqem. ghot poQbe' 'ay': He pagh ghom nIteb QaplaH.",
@@ -2248,7 +2249,8 @@
       "shots": {
         "empty": null,
         "title": null,
-        "toBoard": null
+        "toBoard": null,
+        "variationsAll": null
       },
       "tab": null,
       "suggest": {
@@ -2385,7 +2387,10 @@
       "toolbar": null,
       "unnamed": null,
       "zoomIn": null,
-      "zoomOut": null
+      "zoomOut": null,
+      "variations": null,
+      "morePictures": null,
+      "moreClips": null
     },
     "pause": {
       "pause": null,

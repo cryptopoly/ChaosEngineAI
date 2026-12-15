@@ -77,6 +77,7 @@ export function BoardSide({ story, project, selected, chat, onTab, onClearSelect
             story={story}
             quality={story.guide?.quality.takes[shot.id]}
             target={story.guide?.quality.target}
+            draftSize={story.guide?.quality.draftSize}
             compact
           />
           <BoardCardChat

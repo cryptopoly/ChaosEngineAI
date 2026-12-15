@@ -2019,7 +2019,8 @@
       "active": "Active take",
       "label": "Takes",
       "pick": "Use this take",
-      "take": "Take {n}"
+      "take": "Take {n}",
+      "count": "{n, plural, one {# take} other {# takes}}"
     },
     "undo": "Undo",
     "emptyNoCast": "No shots yet. Add a shot and describe it, or import footage. A shot does not need a character: a street or a crowd works on its own.",
@@ -2248,7 +2249,8 @@
       "shots": {
         "empty": "No shots yet. Write a brief and propose shots, or add them one by one on the Drafts tab.",
         "title": "Shots",
-        "toBoard": "Make them on Drafts"
+        "toBoard": "Make them on Drafts",
+        "variationsAll": "Variations for every shot…"
       },
       "tab": "Plan",
       "suggest": {
@@ -2385,7 +2387,10 @@
       "toolbar": "Board tools",
       "unnamed": "Unnamed",
       "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out"
+      "zoomOut": "Zoom out",
+      "variations": "Variations",
+      "morePictures": "More pictures…",
+      "moreClips": "More clips…"
     },
     "pause": {
       "pause": "Pause",

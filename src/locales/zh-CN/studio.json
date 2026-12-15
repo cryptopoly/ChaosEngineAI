@@ -2019,7 +2019,8 @@
       "active": "当前版本",
       "label": "版本",
       "pick": "使用此版本",
-      "take": "版本 {n}"
+      "take": "版本 {n}",
+      "count": "{n, plural, other {# 个版本}}"
     },
     "undo": "撤销",
     "emptyNoCast": "还没有镜头。添加镜头并描述它，或导入素材。镜头不需要角色：街景或人群本身就可以成片。",
@@ -2248,7 +2249,8 @@
       "shots": {
         "empty": "还没有镜头。请写一份简介并提议镜头，或在草稿标签页逐个添加。",
         "title": "镜头",
-        "toBoard": "在草稿中制作"
+        "toBoard": "在草稿中制作",
+        "variationsAll": "为每个镜头制作变体…"
       },
       "tab": "规划",
       "suggest": {
@@ -2385,7 +2387,10 @@
       "toolbar": "画板工具",
       "unnamed": "未命名",
       "zoomIn": "放大",
-      "zoomOut": "缩小"
+      "zoomOut": "缩小",
+      "variations": "变体",
+      "morePictures": "更多图片…",
+      "moreClips": "更多片段…"
     },
     "pause": {
       "pause": "暂停",

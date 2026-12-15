@@ -2019,7 +2019,8 @@
       "active": "Take ativo",
       "label": "Takes",
       "pick": "Usar este take",
-      "take": "Take {n}"
+      "take": "Take {n}",
+      "count": "{n, plural, one {# take} other {# takes}}"
     },
     "undo": "Desfazer",
     "emptyNoCast": "Nenhum plano ainda. Adicione um plano e descreva-o, ou importe imagens. Um plano não precisa de um personagem: uma rua ou uma multidão funciona sozinha.",
@@ -2248,7 +2249,8 @@
       "shots": {
         "empty": "Ainda sem planos. Escreva um briefing e proponha planos, ou adicione-os um a um na aba Rascunhos.",
         "title": "Planos",
-        "toBoard": "Criá-los em Rascunhos"
+        "toBoard": "Criá-los em Rascunhos",
+        "variationsAll": "Variações para cada plano…"
       },
       "tab": "Plano",
       "suggest": {
@@ -2385,7 +2387,10 @@
       "toolbar": "Ferramentas do quadro",
       "unnamed": "Sem nome",
       "zoomIn": "Aproximar",
-      "zoomOut": "Afastar"
+      "zoomOut": "Afastar",
+      "variations": "Variações",
+      "morePictures": "Mais imagens…",
+      "moreClips": "Mais clipes…"
     },
     "pause": {
       "pause": "Pausar",

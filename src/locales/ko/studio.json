@@ -2019,7 +2019,8 @@
       "active": "사용 중인 테이크",
       "label": "테이크",
       "pick": "이 테이크 사용",
-      "take": "테이크 {n}"
+      "take": "테이크 {n}",
+      "count": "{n, plural, other {테이크 #개}}"
     },
     "undo": "실행 취소",
     "emptyNoCast": "아직 컷이 없습니다. 컷을 추가하고 설명을 입력하거나 영상을 가져오세요. 컷에 인물이 필요하지는 않습니다. 거리나 군중만으로도 충분합니다.",
@@ -2248,7 +2249,8 @@
       "shots": {
         "empty": "아직 컷이 없습니다. 브리프를 쓰고 컷을 제안받거나, 초안 탭에서 하나씩 추가하세요.",
         "title": "컷",
-        "toBoard": "초안에서 만들기"
+        "toBoard": "초안에서 만들기",
+        "variationsAll": "모든 샷의 변형…"
       },
       "tab": "계획",
       "suggest": {
@@ -2385,7 +2387,10 @@
       "toolbar": "보드 도구",
       "unnamed": "이름 없음",
       "zoomIn": "확대",
-      "zoomOut": "축소"
+      "zoomOut": "축소",
+      "variations": "변형",
+      "morePictures": "이미지 더 만들기…",
+      "moreClips": "클립 더 만들기…"
     },
     "pause": {
       "pause": "일시 정지",

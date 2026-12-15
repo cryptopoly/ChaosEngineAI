@@ -71,7 +71,7 @@ test.describe("shot variations", () => {
 
     await dialog.getByRole("button", { name: "Discard the others" }).click();
     await expect.poll(async () => (await loadFilm(request, film.id)).shots[0].takes.map((take) => take.id)).toEqual([made[1]]);
-    await shell(page).getByRole("button", { name: "Undo" }).click();
+    await dialog.getByRole("button", { name: "Undo" }).click();
     await expect.poll(async () => (await loadFilm(request, film.id)).shots[0].takes).toHaveLength(5);
     expect((await loadFilm(request, film.id)).shots[0].activeTake).toBe(made[1]);
   });

@@ -2019,7 +2019,8 @@
       "active": "Toma activa",
       "label": "Tomas",
       "pick": "Usar esta toma",
-      "take": "Toma {n}"
+      "take": "Toma {n}",
+      "count": "{n, plural, one {# toma} other {# tomas}}"
     },
     "undo": "Deshacer",
     "emptyNoCast": "Aún no hay planos. Añade un plano y descríbelo, o importa material. Un plano no necesita un personaje: una calle o una multitud funcionan solos.",
@@ -2248,7 +2249,8 @@
       "shots": {
         "empty": "Aún no hay planos. Escribe un guion y propón planos, o añádelos uno a uno en la pestaña Borradores.",
         "title": "Planos",
-        "toBoard": "Hacerlos en Borradores"
+        "toBoard": "Hacerlos en Borradores",
+        "variationsAll": "Variaciones para cada plano…"
       },
       "tab": "Plan",
       "suggest": {
@@ -2385,7 +2387,10 @@
       "toolbar": "Herramientas del tablero",
       "unnamed": "Sin nombre",
       "zoomIn": "Acercar",
-      "zoomOut": "Alejar"
+      "zoomOut": "Alejar",
+      "variations": "Variaciones",
+      "morePictures": "Más imágenes…",
+      "moreClips": "Más clips…"
     },
     "pause": {
       "pause": "Pausa",

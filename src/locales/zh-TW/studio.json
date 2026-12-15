@@ -2019,7 +2019,8 @@
       "active": "目前版本",
       "label": "版本",
       "pick": "使用此版本",
-      "take": "版本 {n}"
+      "take": "版本 {n}",
+      "count": "{n, plural, other {# 個版本}}"
     },
     "undo": "復原",
     "emptyNoCast": "尚無鏡頭。請新增鏡頭並加以描述,或匯入影像素材。鏡頭不一定需要角色:一條街道或一群人即可獨立成立。",
@@ -2248,7 +2249,8 @@
       "shots": {
         "empty": "還沒有鏡頭。請寫一份簡介並提議鏡頭，或在草稿頁籤逐一新增。",
         "title": "鏡頭",
-        "toBoard": "在草稿中製作"
+        "toBoard": "在草稿中製作",
+        "variationsAll": "為每個鏡頭製作變體…"
       },
       "tab": "規劃",
       "suggest": {
@@ -2385,7 +2387,10 @@
       "toolbar": "分鏡板工具",
       "unnamed": "未命名",
       "zoomIn": "放大",
-      "zoomOut": "縮小"
+      "zoomOut": "縮小",
+      "variations": "變體",
+      "morePictures": "更多圖片…",
+      "moreClips": "更多片段…"
     },
     "pause": {
       "pause": "暫停",

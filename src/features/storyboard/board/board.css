@@ -274,3 +274,21 @@
     transition: none;
   }
 }
+
+/* ---- shot variations: the stack mark on a card with more than one take ---- */
+.board-card__takes {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 7px 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-bg) 82%, transparent);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

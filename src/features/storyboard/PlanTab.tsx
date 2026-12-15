@@ -2,8 +2,9 @@
  * The Plan tab of a project (S8, film from an idea): a brief and style pictures, shots the loaded chat model
  * proposes, each shot editable in place with its own "Rework with the model" chat, and a direction chat for
  * the whole film. Everything the model writes is a proposal until the user applies it, and every applied
- * change is an ordinary op, so Undo, Redo and the revision check hold. Nothing renders from here; the
- * Storyboard tab makes the pictures and clips.
+ * change is an ordinary op, so Undo, Redo and the revision check hold. The Storyboard tab makes the pictures and
+ * clips; once shots have takes, each row shows its picture, and "Variations for every shot…" asks for more pictures
+ * or clips of every shot at once (the only thing this tab starts, off while the lead holds the project).
  *
  * A tab of its own (not a panel on the Storyboard tab) because planning is a step before the board, it needs
  * room for two conversations, and the board's shot cards stay as they are.
@@ -22,6 +23,8 @@ import { SongPanel } from "./song/SongPanel";
 import type { ProjectTabId } from "./projectRoute";
 import { failureOf, useElapsed, usePlanStatus } from "./usePlan";
 import type { UseStoryboardResult } from "./useStoryboard";
+import { useLeadHold } from "./lead/LeadHold";
+import { MoreVariationsDialog } from "./variations";
 import "./plan.css";
 
 /** What the Plan tab needs from the app to offer loading a chat model. */
@@ -63,6 +66,8 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
   const [proposing, setProposing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [moreAll, setMoreAll] = useState(false);
+  const hold = useLeadHold();
   const elapsed = useElapsed(proposing);
   const modelBar = useRef<HTMLDivElement>(null);
   const toBoard = useRef<HTMLButtonElement>(null);
@@ -180,9 +185,16 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
               {styleLine ? <p className="muted-text plan-shots__style" title={style?.words || undefined}>{styleLine}</p> : null}
             </div>
             {project.shots.length > 0 ? (
-              <button type="button" className="primary-button" ref={toBoard} onClick={() => onTab("storyboard")}>
-                {t("board.plan.shots.toBoard", { defaultValue: "Make them on Drafts" })}
-              </button>
+              <div className="plan-shots__head-actions">
+                {project.shots.some((shot) => shot.takes.length > 0) ? (
+                  <button type="button" className="secondary-button" disabled={hold !== null} title={hold ?? undefined} onClick={() => setMoreAll(true)}>
+                    {t("board.plan.shots.variationsAll", { defaultValue: "Variations for every shot…" })}
+                  </button>
+                ) : null}
+                <button type="button" className="primary-button" ref={toBoard} onClick={() => onTab("storyboard")}>
+                  {t("board.plan.shots.toBoard", { defaultValue: "Make them on Drafts" })}
+                </button>
+              </div>
             ) : null}
           </div>
           {project.shots.length === 0 ? (
@@ -192,6 +204,7 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
           ) : (
             <PlanShotList story={story} project={project} canAsk={canAsk} onModelMissing={showModelMissing} />
           )}
+          {moreAll ? <MoreVariationsDialog project={project} shotIds={[]} story={story} onClose={() => setMoreAll(false)} /> : null}
         </section>
       </div>
 

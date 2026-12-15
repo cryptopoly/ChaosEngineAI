@@ -1,7 +1,8 @@
 /**
  * Pure rules of the freestyle board (S-M2), kept here so they are tested without a screen:
  *
- * - Cards: one per shot (its active take's still) and one per character, place or style (its first picture).
+ * - Cards: one per shot (its active take's still, and how many takes it has: a card with more than one shows a
+ *   stack mark, shot variations) and one per character, place or style (its first picture).
  * - Layout: a card with a saved position sits there; one without is laid out in a grid, shots first in film order,
  *   references in a row below them.
  * - "Order these": reading order, left to right then top to bottom (cards whose tops are within half a card of each
@@ -36,6 +37,8 @@ export interface BoardCardModel {
   /** The picture is a clip (a shot with no still). */
   imageIsClip: boolean;
   locked: boolean;
+  /** How many takes the shot holds (its variations); 0 for a character, place or style. */
+  takes: number;
 }
 
 export function boardCards(project: StoryboardProject): BoardCardModel[] {
@@ -49,6 +52,7 @@ export function boardCards(project: StoryboardProject): BoardCardModel[] {
       image: thumb?.path ?? null,
       imageIsClip: thumb?.kind === "clip",
       locked: shot.locked,
+      takes: shot.takes.length,
     };
   });
   const refs = project.references;
@@ -58,7 +62,7 @@ export function boardCards(project: StoryboardProject): BoardCardModel[] {
     ["style", refs.styles ?? []],
   ];
   const others = groups.flatMap(([kind, list]) =>
-    list.map((ref) => ({ id: ref.id, kind, number: null, title: ref.name, image: ref.images[0]?.path ?? null, imageIsClip: false, locked: false })),
+    list.map((ref) => ({ id: ref.id, kind, number: null, title: ref.name, image: ref.images[0]?.path ?? null, imageIsClip: false, locked: false, takes: 0 })),
   );
   return [...shots, ...others];
 }

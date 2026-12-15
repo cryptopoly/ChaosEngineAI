@@ -396,6 +396,64 @@ img.plan-pictures__thumb {
   gap: 8px;
 }
 
+/* ---- shot rows: the take in use and its variations (a 160 px column; above the text on a phone) ---- */
+.plan-shots__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.plan-shot__media {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+  width: 160px;
+}
+.plan-shot__picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--plan-shot-ratio, 16 / 9);
+  max-height: 200px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.plan-shot__picture--empty {
+  border: 1px dashed var(--border);
+}
+.plan-shot__thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.plan-shot__play {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-bg) 78%, transparent);
+  color: var(--text);
+}
+.plan-shot__takes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.85rem;
+}
+/* Overview's contact sheet: a shot's take count under its picture. */
+.contact-sheet__takes {
+  padding: 0 2px;
+  font-size: 0.75rem;
+}
+
 /* ---- chats ---- */
 .plan-rework {
   display: flex;
@@ -787,6 +845,17 @@ button.palette-swatch {
   .plan-proposal__shot {
     padding: 8px;
     gap: 8px;
+  }
+  .plan-shot {
+    flex-wrap: wrap;
+  }
+  .plan-shot__media {
+    order: -1;
+    width: 100%;
+  }
+  .plan-shot__picture {
+    max-width: 360px;
+    max-height: 240px;
   }
   .plan-chat__line {
     max-width: 100%;

@@ -1,6 +1,6 @@
 /**
- * The Overview tab of a project (D-65, D0230): the project lead on the left; on the right the shots at a glance,
- * recent activity and Film setup (open while the project is new, collapsed once it has shots). The next step and the order of the work are the stage
+ * The Overview tab of a project (D-65, D0230): the project lead on the left; on the right the shots at a glance (with
+ * the take count of a shot that has variations), recent activity and Film setup (open while the project is new, collapsed once it has shots). The next step and the order of the work are the stage
  * rail's (audit change 1, `guide/StageRail.tsx`), which sits above every tab, so this tab no longer keeps its own
  * next-step card or checklist.
  */
@@ -23,6 +23,7 @@ import type { ProjectTabId } from "./projectRoute";
 import { filmSeconds, relativeTime, staleCount, thumbnailOf } from "./storyboardLogic";
 import type { UseStoryboardResult } from "./useStoryboard";
 import type { UseStoryboardRenderResult } from "./useStoryboardRender";
+import "./plan.css";
 
 export interface OverviewTabProps {
   story: UseStoryboardResult;
@@ -135,6 +136,11 @@ export function OverviewTab({ story, project, timeline, deps, render, onTab, onO
                     ) : (
                       <span className={`contact-sheet__item contact-sheet__item--${shot.status}`} title={name}>{inside}</span>
                     )}
+                    {shot.takes.length > 1 ? (
+                      <span className="muted-text contact-sheet__takes">
+                        {t("board.takes.count", { defaultValue: "{n, plural, one {# take} other {# takes}}", n: shot.takes.length })}
+                      </span>
+                    ) : null}
                     <button type="button" className="lead-link contact-sheet__go" title={name} onClick={() => onOpenShot(shot.id)}
                       aria-label={t("overview.goToShotLabel", { defaultValue: "Go to shot {n}", n: index + 1 })}>
                       {t("overview.goToShot", { defaultValue: "Go to shot" })}

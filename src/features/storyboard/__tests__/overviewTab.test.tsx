@@ -71,6 +71,18 @@ describe("Overview after the stage rail (audit change 1)", () => {
     ]);
   });
 
+  it("shows the take count under a shot that has variations, and none under a shot with one take", () => {
+    const take = (id: string) => ({ id, still: `${id}.png`, clip: null, hashes: { still: id } });
+    const shots = [
+      { ...project.shots[0], takes: [take("t1"), take("t2"), take("t3")], activeTake: "t1" },
+      { ...project.shots[1], takes: [take("t4")], activeTake: "t4" },
+      project.shots[2],
+    ];
+    const html = render({ ...project, shots } as unknown as StoryboardProject);
+    expect(html.match(/contact-sheet__takes/g)).toHaveLength(1);
+    expect(html).toMatch(/<span class="muted-text contact-sheet__takes">3 takes<\/span>/);
+  });
+
   it("D0230: Film setup has no size row; the size is one control, Film size", () => {
     const html = render(project);
     expect(html.match(/>Film size</g)).toHaveLength(1);

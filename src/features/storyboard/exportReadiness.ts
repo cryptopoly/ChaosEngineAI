@@ -19,7 +19,7 @@ export type ReadinessGroupId = "stops" | "worthFixing" | "forInfo";
 export const READINESS_GROUPS: ReadinessGroupId[] = ["stops", "worthFixing", "forInfo"];
 
 /** Which button an action gives: where it goes and what the button says (the words come from the tab). */
-export type FixKind = "plan" | "song" | "cast" | "storyboard" | "shot" | "mixer";
+export type FixKind = "plan" | "song" | "style" | "cast" | "storyboard" | "shot" | "mixer";
 
 export interface ReadinessFix {
   kind: FixKind;
@@ -35,6 +35,7 @@ const STORYBOARD_ACTIONS: StoryboardGuideAction[] = [
   "resume-batch",
   "retry-failed",
   "make-drafts",
+  "make-pictures",
   "make-missing",
   "make-final",
   "choose-final",
@@ -52,12 +53,13 @@ const SONG_ACTIONS: StoryboardGuideAction[] = ["attach-song", "cut-plan", "assig
  */
 export function fixForAction(action: StoryboardGuideAction | null, shotIds: string[] = []): ReadinessFix | null {
   if (!action) return null;
-  if (action === "plan-shots") return { kind: "plan", tab: "plan", shotId: null };
-  if (SONG_ACTIONS.includes(action)) return { kind: "song", tab: "plan", shotId: null };
+  if (action === "plan-shots" || action === "open-shots") return { kind: "plan", tab: "shots", shotId: null };
+  if (action === "open-style") return { kind: "style", tab: "style", shotId: null };
+  if (SONG_ACTIONS.includes(action)) return { kind: "song", tab: "shots", shotId: null };
   if (action === "open-cast") return { kind: "cast", tab: "cast", shotId: null };
-  if (action === "open-mixer") return { kind: "mixer", tab: "mixer", shotId: null };
-  if (SHOT_ACTIONS.includes(action)) return { kind: "shot", tab: "storyboard", shotId: shotIds.length === 1 ? shotIds[0] : null };
-  if (STORYBOARD_ACTIONS.includes(action)) return { kind: "storyboard", tab: "storyboard", shotId: null };
+  if (action === "open-mixer") return { kind: "mixer", tab: "timeline", shotId: null };
+  if (SHOT_ACTIONS.includes(action)) return { kind: "shot", tab: "pictures", shotId: shotIds.length === 1 ? shotIds[0] : null };
+  if (STORYBOARD_ACTIONS.includes(action)) return { kind: "storyboard", tab: "pictures", shotId: null };
   return null;
 }
 

@@ -3953,5 +3953,43 @@
       "nonePictures": "ここには画像をさらに作れるショットがありません。ロックされたショット、アップロードしたもの、画像から始まらないショットは除外されます。",
       "noneClips": "ここにはまだクリップをさらに作れるショットがありません。ショットには先に画像が必要です。ロックされたショットとアップロードしたものは除外されます。"
     }
+  },
+  "flow": {
+    "step": {
+      "style": "スタイル",
+      "pictures": "画像",
+      "clips": "クリップ",
+      "timeline": "タイムライン"
+    },
+    "doTheRest": "残りは任せる",
+    "line": {
+      "position": "ステップ {n}/{count}",
+      "back": "戻る: {step}",
+      "next": "次へ: {step}"
+    },
+    "action": {
+      "openStyle": "スタイルを開く",
+      "openShots": "ショットを開く",
+      "makePictures": "画像を作成"
+    },
+    "short": {
+      "todo": "未完了",
+      "done": "完了",
+      "picked": "選択済み",
+      "pickedCount": "{n} 件選択",
+      "pickOne": "1 つ選ぶ",
+      "skipped": "スキップ",
+      "noCast": "キャストなし",
+      "count": "{n}/{total}",
+      "shots": "{n} ショット、{seconds} 秒",
+      "length": "{seconds} 秒 / {target} 秒",
+      "blank": "{n} 件が未記入",
+      "noMusic": "音楽なし",
+      "noMusicYet": "音楽はまだありません",
+      "musicIn": "音楽あり",
+      "songIn": "曲あり",
+      "stops": "{n} 件を修正",
+      "exported": "書き出し済み"
+    }
   }
 }

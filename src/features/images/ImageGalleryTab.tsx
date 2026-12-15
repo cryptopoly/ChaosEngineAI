@@ -253,7 +253,7 @@ export function ImageGalleryTab({
             onOpen={
               storyboard.enabled
                 ? () => {
-                    openProjectAt(picked.id, "storyboard");
+                    openProjectAt(picked.id, "pictures");
                     void onActiveTabChange("storyboard");
                   }
                 : undefined

@@ -20,24 +20,24 @@ function readiness(parts: Partial<StoryboardReadiness> = {}): StoryboardReadines
 describe("fixForAction", () => {
   it("sends the make, remake and choose actions to the Storyboard", () => {
     for (const action of ["open-storyboard", "retry-failed", "make-drafts", "make-missing", "make-final", "choose-final", "make-clips", "remake-stale", "watch-batch", "resume-batch"] as StoryboardGuideAction[]) {
-      expect(fixForAction(action, ["s1", "s2"])).toEqual({ kind: "storyboard", tab: "storyboard", shotId: null });
+      expect(fixForAction(action, ["s1", "s2"])).toEqual({ kind: "storyboard", tab: "pictures", shotId: null });
     }
   });
 
   it("sends planning and song actions to Plan, the cast to Cast and the sound to the Mixer", () => {
-    expect(fixForAction("plan-shots")).toEqual({ kind: "plan", tab: "plan", shotId: null });
+    expect(fixForAction("plan-shots")).toEqual({ kind: "plan", tab: "shots", shotId: null });
     for (const action of ["attach-song", "cut-plan", "assign-vocals", "make-lipsync", "open-coverage"] as StoryboardGuideAction[]) {
-      expect(fixForAction(action)).toEqual({ kind: "song", tab: "plan", shotId: null });
+      expect(fixForAction(action)).toEqual({ kind: "song", tab: "shots", shotId: null });
     }
     expect(fixForAction("open-cast")).toEqual({ kind: "cast", tab: "cast", shotId: null });
-    expect(fixForAction("open-mixer")).toEqual({ kind: "mixer", tab: "mixer", shotId: null });
+    expect(fixForAction("open-mixer")).toEqual({ kind: "mixer", tab: "timeline", shotId: null });
   });
 
   it("opens the one shot a length or lock fix is about, and the Storyboard when it is about several", () => {
     for (const action of ["lengthen", "shorten", "unlock", "real-speed"] as StoryboardGuideAction[]) {
-      expect(fixForAction(action, ["s4"])).toEqual({ kind: "shot", tab: "storyboard", shotId: "s4" });
-      expect(fixForAction(action, ["s4", "s5"])).toEqual({ kind: "shot", tab: "storyboard", shotId: null });
-      expect(fixForAction(action, [])).toEqual({ kind: "shot", tab: "storyboard", shotId: null });
+      expect(fixForAction(action, ["s4"])).toEqual({ kind: "shot", tab: "pictures", shotId: "s4" });
+      expect(fixForAction(action, ["s4", "s5"])).toEqual({ kind: "shot", tab: "pictures", shotId: null });
+      expect(fixForAction(action, [])).toEqual({ kind: "shot", tab: "pictures", shotId: null });
     }
   });
 
@@ -72,7 +72,7 @@ describe("readinessGroups", () => {
       code: "lipsync-gap",
       message: "Shot 4 is too short. It is not lip-synced.",
       shotIds: ["s4"],
-      fix: { kind: "shot", tab: "storyboard", shotId: "s4" },
+      fix: { kind: "shot", tab: "pictures", shotId: "s4" },
     });
   });
 

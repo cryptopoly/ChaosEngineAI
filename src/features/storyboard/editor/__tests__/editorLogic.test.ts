@@ -158,8 +158,8 @@ describe("variants and the Editor tab", () => {
 
   it("opens an Editor project on the Editor in place of tabs it does not show", () => {
     expect(shownTab({ editor: true }, "overview")).toBe("editor");
-    expect(shownTab({ editor: true }, "mixer")).toBe("mixer");
+    expect(shownTab({ editor: true }, "timeline")).toBe("timeline");
     expect(shownTab({ editor: false }, "overview")).toBe("overview");
-    expect(shownTab(null, "plan")).toBe("plan");
+    expect(shownTab(null, "shots")).toBe("shots");
   });
 });

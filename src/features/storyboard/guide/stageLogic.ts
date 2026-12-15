@@ -1,14 +1,15 @@
 /**
- * The stage rail's rules (audit changes 1 and 9), without React so they are unit-tested directly. The backend
- * decides each stage's status, sentence and action code (`guide.stages`, `backend_service/storyboard/stages.py`);
- * this file decides only what the app does with them: which stages show, which one is current, how each one
- * reads, and where each action code goes (one of the project's tabs, or the batch the Storyboard's run bar would
- * start).
+ * The step bar's rules (the step flow, schema 4; the audit's stage rail before it), without React so they are
+ * unit-tested directly. The backend decides each step's status, short status line, sentence and action code
+ * (`guide.stages`, `backend_service/storyboard/stages.py`); this file decides only what the app does with them: which
+ * steps show, which one is current, how each one reads, where each action code goes (one of the project's steps, or
+ * the batch the run bar would start), and which step an old stage id is now.
  */
 import type {
   StoryboardBatchWhat,
   StoryboardGuide,
   StoryboardGuideAction,
+  StoryboardLegacyStageId,
   StoryboardProject,
   StoryboardStage,
   StoryboardStageId,
@@ -17,8 +18,8 @@ import type {
 import type { ProjectTabId } from "../projectRoute";
 import { finalPassShotIds, missingShotIds } from "../storyboardLogic";
 
-/** The batches a stage button can start: the same ones the Storyboard's run bar and shot cards start. */
-export type StageBatch = "drafts" | "missing" | "final" | "stale" | "failed";
+/** The batches a step button can start: the same ones the Storyboard's run bar and shot cards start. */
+export type StageBatch = "drafts" | "pictures" | "missing" | "final" | "stale" | "failed";
 
 /** What a stage's one button does. */
 export type StageDestination =
@@ -26,15 +27,37 @@ export type StageDestination =
   | { kind: "batch"; batch: StageBatch; tab: ProjectTabId }
   | { kind: "resume"; tab: ProjectTabId };
 
+/** Stage ids from before the step flow, and the step each one is now (as `stages.LEGACY_STAGE_IDS`). */
+export const LEGACY_STAGE_IDS: Record<StoryboardLegacyStageId, StoryboardStageId> = {
+  look: "style",
+  drafts: "pictures",
+  final: "clips",
+  sound: "timeline",
+  check: "export",
+};
+
+/** A stage id, old or new, as the step it is now; null for anything else. */
+export function normalizeStageId(value: unknown): StoryboardStageId | null {
+  if (typeof value !== "string") return null;
+  if ((STAGE_IDS as readonly string[]).includes(value)) return value as StoryboardStageId;
+  return Object.prototype.hasOwnProperty.call(LEGACY_STAGE_IDS, value) ? LEGACY_STAGE_IDS[value as StoryboardLegacyStageId] : null;
+}
+
+/** The steps in order (as `stages.STAGE_IDS`). */
+export const STAGE_IDS: readonly StoryboardStageId[] = ["overview", "song", "style", "cast", "shots", "pictures", "clips", "lipsync", "timeline", "export"];
+
 /**
- * Where each action code goes. The song, its cut plan and lip sync live in the Plan tab's Song section, so every
- * song and lip-sync code (and the coverage table's fixes) opens Plan; the check before export is on the Export tab.
+ * Where each action code goes. The song, its cut plan and lip sync live in the Shots step's Song section, so every
+ * song and lip-sync code (and the coverage table's fixes) opens Shots; the check before export is in Export. A batch
+ * that is running, paused or failed opens the step it belongs to (`stageId`: Clips, else Pictures).
  */
-export function destinationOf(action: StoryboardGuideAction): StageDestination {
+export function destinationOf(action: StoryboardGuideAction, stageId?: StoryboardStageId | null): StageDestination {
+  const making: ProjectTabId = stageId === "clips" ? "clips" : "pictures";
   switch (action) {
     case "attach-song":
     case "cut-plan":
     case "plan-shots":
+    case "open-shots":
     case "assign-vocals":
     case "make-lipsync":
     case "open-coverage":
@@ -42,29 +65,35 @@ export function destinationOf(action: StoryboardGuideAction): StageDestination {
     case "unlock":
     case "lengthen":
     case "shorten":
-      return { kind: "tab", tab: "plan" };
+      return { kind: "tab", tab: "shots" };
+    case "open-style":
+      return { kind: "tab", tab: "style" };
     case "open-cast":
       return { kind: "tab", tab: "cast" };
     case "open-storyboard":
+      return { kind: "tab", tab: "pictures" };
     case "watch-batch":
+      return { kind: "tab", tab: making };
     case "choose-final":
-      return { kind: "tab", tab: "storyboard" };
+      return { kind: "tab", tab: "clips" };
     case "resume-batch":
-      return { kind: "resume", tab: "storyboard" };
+      return { kind: "resume", tab: making };
     case "retry-failed":
-      return { kind: "batch", batch: "failed", tab: "storyboard" };
+      return { kind: "batch", batch: "failed", tab: making };
     case "make-drafts":
-      return { kind: "batch", batch: "drafts", tab: "storyboard" };
+      return { kind: "batch", batch: "drafts", tab: "pictures" };
+    case "make-pictures":
+      return { kind: "batch", batch: "pictures", tab: "pictures" };
     case "make-missing":
     case "make-clips":
-      return { kind: "batch", batch: "missing", tab: "storyboard" };
+      return { kind: "batch", batch: "missing", tab: "clips" };
     case "make-final":
-      return { kind: "batch", batch: "final", tab: "storyboard" };
+      return { kind: "batch", batch: "final", tab: "clips" };
     case "remake-stale":
-      return { kind: "batch", batch: "stale", tab: "storyboard" };
+      return { kind: "batch", batch: "stale", tab: "clips" };
     case "open-mixer":
-    case "make-score": // the button makes it in place (ScoreAction); the music lane is in Sound
-      return { kind: "tab", tab: "mixer" };
+    case "make-score": // the button makes it in place (ScoreAction); the music lane is in the Timeline
+      return { kind: "tab", tab: "timeline" };
     case "open-check":
     case "export":
       return { kind: "tab", tab: "export" };
@@ -119,6 +148,10 @@ export function batchArgs(
       // As "Make drafts" in the run bar: draft stills of the missing shots.
       out = { what: "still", shotIds: missingShotIds(shots), force: false, draft: true };
       break;
+    case "pictures":
+      // The Pictures step: a picture for each shot that has none, with the film's picture model.
+      out = { what: "still", shotIds: missingShotIds(shots), force: false, draft: false };
+      break;
     case "missing":
       out = { what: "both", shotIds: missingShotIds(shots), force: false, draft: false };
       break;
@@ -161,9 +194,9 @@ export interface RailOptions {
 }
 
 /**
- * The stages the rail shows. A stage whose `applies` is false is hidden (no song: Song and Lip sync), so a film
- * without music reads Look, Shots, Drafts, Final, Sound, Check, Export. A music video start shows Song and Lip sync
- * before the song is attached.
+ * The steps the bar shows. A step whose `applies` is false is hidden (no song: Song and Lip sync), so a film without
+ * a song reads Overview, Style, Cast, Shots, Pictures, Clips, Timeline, Export. A music video start shows Song and Lip
+ * sync before the song is attached.
  */
 export function visibleStages(stages: StoryboardStage[], options: RailOptions = {}): StoryboardStage[] {
   return stages.filter((stage) => stage.applies || (options.musicVideo === true && (stage.id === "song" || stage.id === "lipsync")));

@@ -226,10 +226,10 @@ describe("projects and targets", () => {
   });
 
   it("opens the project's Storyboard tab for pictures and clips and its Mixer tab for sound", () => {
-    expect(destinationTab("image")).toBe("storyboard");
-    expect(destinationTab("video")).toBe("storyboard");
-    expect(destinationTab("voice")).toBe("mixer");
-    expect(destinationTab("music")).toBe("mixer");
+    expect(destinationTab("image")).toBe("pictures");
+    expect(destinationTab("video")).toBe("pictures");
+    expect(destinationTab("voice")).toBe("timeline");
+    expect(destinationTab("music")).toBe("timeline");
   });
 });
 

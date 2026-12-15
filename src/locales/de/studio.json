@@ -3953,5 +3953,43 @@
       "nonePictures": "Kein Shot hier kann mehr Bilder erstellen. Gesperrte Shots, Uploads und Shots, die nicht mit einem Bild beginnen, werden ausgelassen.",
       "noneClips": "Kein Shot hier kann schon mehr Clips erstellen. Ein Shot braucht zuerst ein Bild; gesperrte Shots und Uploads werden ausgelassen."
     }
+  },
+  "flow": {
+    "step": {
+      "style": "Stil",
+      "pictures": "Bilder",
+      "clips": "Clips",
+      "timeline": "Zeitleiste"
+    },
+    "doTheRest": "Mach den Rest für mich",
+    "line": {
+      "position": "Schritt {n} von {count}",
+      "back": "Zurück: {step}",
+      "next": "Weiter: {step}"
+    },
+    "action": {
+      "openStyle": "Stil öffnen",
+      "openShots": "Einstellungen öffnen",
+      "makePictures": "Bilder erstellen"
+    },
+    "short": {
+      "todo": "Offen",
+      "done": "Fertig",
+      "picked": "Gewählt",
+      "pickedCount": "{n} gewählt",
+      "pickOne": "Eins wählen",
+      "skipped": "Übersprungen",
+      "noCast": "Keine Besetzung",
+      "count": "{n} von {total}",
+      "shots": "{n, plural, one {# Einstellung} other {# Einstellungen}}, {seconds} s",
+      "length": "{seconds} s von {target} s",
+      "blank": "{n} ohne Text",
+      "noMusic": "Keine Musik",
+      "noMusicYet": "Noch keine Musik",
+      "musicIn": "Musik drin",
+      "songIn": "Song drin",
+      "stops": "{n} zu beheben",
+      "exported": "Exportiert"
+    }
   }
 }

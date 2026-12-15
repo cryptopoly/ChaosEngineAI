@@ -59,9 +59,9 @@ export function sendMenuVisible(enabled: boolean, item: SendItem | null | undefi
   return enabled && item != null && (item.path != null || item.resolvePath != null);
 }
 
-/** The project tab to open after sending: Storyboard for pictures and clips, Mixer for sound. */
-export function destinationTab(kind: SendKind): "storyboard" | "mixer" {
-  return isAudioKind(kind) ? "mixer" : "storyboard";
+/** The project step to open after sending: Pictures for pictures and clips, Timeline for sound. */
+export function destinationTab(kind: SendKind): "pictures" | "timeline" {
+  return isAudioKind(kind) ? "timeline" : "pictures";
 }
 
 function oneLine(text: string | undefined | null): string {

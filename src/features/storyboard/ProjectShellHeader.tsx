@@ -1,8 +1,8 @@
 /**
- * The project shell's header (D-65, D0178): one row with the back link to the list, the navigation row (Overview,
- * the Board, the stages, the Editor; `guide/StageRail.tsx`), Project settings (name and format, in a popover), Undo
- * and Redo and the "Changed elsewhere" chip; under it the stage's one sentence and one button. The workspace header
- * above names the project, so this one does not repeat it.
+ * The project shell's header (D-65, D0178; the step flow, schema 4): one row with the back link to the list, the
+ * step bar (the steps, then the Board and the Editor; `guide/StageRail.tsx`), "Do the rest for me" (the project lead,
+ * for now), Project settings (name and format, in a popover), Undo and Redo and the "Changed elsewhere" chip; under
+ * it the step line. The workspace header above names the project, so this one does not repeat it.
  */
 import "./guide/guide.css";
 import "./projectNav.css";
@@ -34,6 +34,8 @@ export interface ProjectShellHeaderProps {
   settings?: ReactNode;
   /** The stage's sentence and button, shown under the navigation row. */
   stagePanel?: ReactNode;
+  /** "Do the rest for me": hands the film to the project lead (absent: no button, e.g. an Editor project). */
+  onDoTheRest?: () => void;
 }
 
 function ChevronLeft() {
@@ -45,10 +47,10 @@ function ChevronLeft() {
 }
 
 export function ProjectShellHeader({
-  project, busy, conflict, onDismissConflict, onBack, onUndo, onRedo, nav, settings, stagePanel,
+  project, busy, conflict, onDismissConflict, onBack, onUndo, onRedo, nav, settings, stagePanel, onDoTheRest,
 }: ProjectShellHeaderProps) {
   const { t } = useTranslation("studio");
-  const castCount = project ? project.references.characters.length + project.references.places.length + (project.references.styles?.length ?? 0) : 0;
+  const castCount = project ? project.references.characters.length + project.references.places.length : 0;
   const stale = project ? staleCount(project) : 0;
 
   return (
@@ -72,6 +74,11 @@ export function ProjectShellHeader({
                 <CloseIcon aria-hidden="true" />
               </button>
             </span>
+          ) : null}
+          {onDoTheRest && project ? (
+            <button type="button" className="primary-button project-shell__do-rest" onClick={onDoTheRest}>
+              {t("flow.doTheRest", { defaultValue: "Do the rest for me" })}
+            </button>
           ) : null}
           {settings}
           <button type="button" className="secondary-button" disabled={busy || !project || project.undoStack.length === 0} onClick={onUndo}>

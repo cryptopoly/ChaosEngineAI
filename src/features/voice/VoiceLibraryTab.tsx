@@ -401,7 +401,7 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
                 onOpen={
                   storyboard.enabled
                     ? () => {
-                        openProjectAt(picked.id, "storyboard");
+                        openProjectAt(picked.id, "pictures");
                         onTabChange?.("storyboard");
                       }
                     : undefined

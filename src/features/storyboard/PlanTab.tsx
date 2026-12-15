@@ -176,7 +176,7 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
           </div>
         ) : null}
 
-        <SongPanel story={story} project={project} onOpenShot={onOpenShot ?? (() => onTab("storyboard"))} />
+        <SongPanel story={story} project={project} onOpenShot={onOpenShot ?? (() => onTab("pictures"))} />
 
         {proposal ? (
           <PlanProposal
@@ -208,7 +208,7 @@ export function PlanTab({ story, project, imageGallery, chat, onTab, onOpenShot,
                     {t("board.plan.shots.variationsAll", { defaultValue: "Variations for every shot…" })}
                   </button>
                 ) : null}
-                <button type="button" className="primary-button" ref={toBoard} onClick={() => onTab("storyboard")}>
+                <button type="button" className="primary-button" ref={toBoard} onClick={() => onTab("pictures")}>
                   {t("board.plan.shots.toBoard", { defaultValue: "Make them on Drafts" })}
                 </button>
               </div>

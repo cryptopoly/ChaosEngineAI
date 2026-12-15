@@ -26,15 +26,16 @@ function stage(id: StoryboardStageId, status: StoryboardStageStatus, extra: Part
 
 function guideWith(current: StoryboardStageId | null, overrides: Partial<Record<StoryboardStageId, Partial<StoryboardStage>>> = {}): StoryboardGuide {
   const stages = [
+    stage("overview", "done", { short: { code: "done" } }),
     stage("song", "not-started", { applies: false, optional: true, action: "attach-song", message: "Add the song this film is cut to." }),
-    stage("look", "not-started", { optional: true, action: "open-cast" }),
+    stage("style", "not-started", { optional: true, action: "open-style" }),
+    stage("cast", "not-started", { optional: true, action: "open-cast" }),
     stage("shots", "not-started", { action: "plan-shots", message: "Write the shots." }),
-    stage("drafts", "not-started", { message: "Write the shots first." }),
-    stage("final", "not-started", { action: "make-final" }),
+    stage("pictures", "not-started", { message: "Write the shots first." }),
+    stage("clips", "not-started", { action: "make-final" }),
     stage("lipsync", "not-started", { applies: false, optional: true }),
-    stage("sound", "not-started", { optional: true, action: "open-mixer" }),
-    stage("check", "not-started", { action: "open-check" }),
-    stage("export", "not-started", { action: "export" }),
+    stage("timeline", "not-started", { optional: true, action: "open-mixer" }),
+    stage("export", "not-started", { action: "open-check" }),
   ].map((s) => ({ ...s, ...(overrides[s.id] ?? {}) }));
   return {
     stages: { current, stages },
@@ -73,7 +74,7 @@ function render(guide: StoryboardGuide, extra: { musicVideo?: boolean; batch?: S
   );
 }
 
-/** The stage buttons on the row (Overview, the Board and the Editor are tabs, not stages). */
+/** The step buttons on the bar (the Board and the Editor are views, not steps). */
 function stageCount(html: string): number {
   return html.match(/id="project-nav-stage-/g)?.length ?? 0;
 }
@@ -95,10 +96,10 @@ function lookOf(html: string, name: string): string | null {
   return item?.match(/stage-rail__step--(\w+)/)?.[1] ?? null;
 }
 
-describe("stage rail for a film without a song", () => {
-  it("lists seven stages, Song and Lip sync hidden, with the current one marked", () => {
+describe("step bar for a film without a song", () => {
+  it("lists eight steps, Song and Lip sync hidden, with the current one marked", () => {
     const html = render(guideWith("shots"));
-    expect(stageCount(html)).toBe(7);
+    expect(stageCount(html)).toBe(8);
     expect(html).not.toContain(">Song<");
     expect(html).not.toContain(">Lip sync<");
     expect(currentName(html)).toBe("Shots");
@@ -108,18 +109,46 @@ describe("stage rail for a film without a song", () => {
   });
 });
 
-describe("the Cast stage (D0230)", () => {
-  it("is the first stage, named Cast, and carries the cast count", () => {
+describe("the Style and Cast steps", () => {
+  it("come after Overview; Cast carries the cast count; the Board and the Editor come last, set apart", () => {
     const rail = railStages(guideWith("shots").stages);
     const items = navItems(rail);
     const html = renderToStaticMarkup(<StageRail items={items} selected={null} onSelect={vi.fn()} castCount={3} />);
-    expect(html).not.toContain(">Look<");
-    expect(html).toMatch(/id="project-nav-stage-look".*?stage-rail__name">Cast <span class="project-shell__count">3<\/span>/);
+    expect(html).toMatch(/id="project-nav-stage-cast".*?stage-rail__name">Cast <span class="project-shell__count">3<\/span>/);
     expect(html.match(/project-shell__count/g)).toHaveLength(1);
-    // The row in order: no More menu and no second Cast item.
     expect([...html.matchAll(/id="project-nav-([\w-]+)"/g)].map((m) => m[1])).toEqual([
-      "overview", "freestyle", "stage-look", "stage-shots", "stage-drafts", "stage-final", "stage-sound", "stage-check", "stage-export", "editor",
+      "stage-overview", "stage-style", "stage-cast", "stage-shots", "stage-pictures", "stage-clips", "stage-timeline", "stage-export", "freestyle", "editor",
     ]);
+    expect(html.match(/stage-rail__step--first-view/g)).toHaveLength(1);
+  });
+
+  it("reads each step's short status line from the backend", () => {
+    const guide = guideWith("pictures", {
+      style: { status: "done", short: { code: "picked" } },
+      cast: { status: "in-progress", short: { code: "picked", n: 1, total: 3 } },
+      shots: { status: "done", short: { code: "shots", n: 8, seconds: 60 } },
+      pictures: { status: "in-progress", short: { code: "count", n: 3, total: 8 } },
+      timeline: { short: { code: "no-music-yet" } },
+      export: { short: { code: "todo" } },
+    });
+    const html = renderToStaticMarkup(<StageRail items={navItems(railStages(guide.stages))} selected={null} onSelect={vi.fn()} />);
+    const line = (id: string) => html.split("<button").find((part) => part.includes(`project-nav-stage-${id}"`))?.match(/stage-rail__look">([^<]+)</)?.[1];
+    expect(line("overview")).toBe("Done");
+    expect(line("style")).toBe("Picked");
+    expect(line("cast")).toBe("1 picked");
+    expect(line("shots")).toBe("8 shots, 60 s");
+    expect(line("pictures")).toBe("3 of 8");
+    expect(line("timeline")).toBe("No music yet");
+    expect(line("export")).toBe("To do");
+  });
+
+  it("shows the step in view by its number, not a tick", () => {
+    const rail = railStages(guideWith("pictures", { shots: { status: "done" } }).stages);
+    const items = navItems(rail);
+    const html = renderToStaticMarkup(<StageRail items={items} selected={items[3] ?? null} onSelect={vi.fn()} />);
+    const shots = html.split("<button").find((part) => part.includes('project-nav-stage-shots"')) ?? "";
+    expect(shots).toContain("is-shown");
+    expect(shots).toMatch(/stage-rail__mark" aria-hidden="true">4</);
   });
 
   it("shows no count for an empty cast", () => {
@@ -130,7 +159,7 @@ describe("the Cast stage (D0230)", () => {
 
 describe("stage rail in each status", () => {
   it("not started: the sentence and its button", () => {
-    const html = render(guideWith("final", { shots: { status: "done" }, drafts: { status: "done" }, final: { message: "Make the shots at 1280 x 720." } }));
+    const html = render(guideWith("clips", { shots: { status: "done" }, pictures: { status: "done" }, clips: { message: "Make the shots at 1280 x 720." } }));
     expect(html).toContain("stage-rail__step--current");
     expect(panel(html)).toContain("Make the shots at 1280 x 720.");
     expect(panel(html)).toContain(">Make them full size<");
@@ -138,7 +167,7 @@ describe("stage rail in each status", () => {
 
   it("in progress: a running batch offers Watch the progress", () => {
     const running = { id: "b1", state: "running", results: [] } as unknown as StoryboardBatchRecord;
-    const html = render(guideWith("drafts", { shots: { status: "done" }, drafts: { status: "in-progress", action: "watch-batch", message: "The shots are being made." } }), { batch: running });
+    const html = render(guideWith("pictures", { shots: { status: "done" }, pictures: { status: "in-progress", action: "watch-batch", message: "The shots are being made." } }), { batch: running });
     expect(panel(html)).toContain("The shots are being made.");
     expect(panel(html)).toMatch(/<button[^>]*>Watch the progress</);
     expect(panel(html)).not.toContain("disabled");
@@ -146,38 +175,38 @@ describe("stage rail in each status", () => {
 
   it("in progress while paused: Resume", () => {
     const paused = { id: "b1", state: "paused", results: [] } as unknown as StoryboardBatchRecord;
-    const html = render(guideWith("drafts", { drafts: { status: "in-progress", action: "resume-batch" } }), { batch: paused });
+    const html = render(guideWith("pictures", { pictures: { status: "in-progress", action: "resume-batch" } }), { batch: paused });
     expect(panel(html)).toMatch(/<button[^>]*>Resume</);
     expect(panel(html)).not.toContain("disabled");
   });
 
   it("needs attention: marked on the rail, with its fix", () => {
-    const html = render(guideWith("drafts", { drafts: { status: "needs-attention", action: "retry-failed", message: "2 shots did not render." } }), { initialStage: "drafts" });
+    const html = render(guideWith("pictures", { pictures: { status: "needs-attention", action: "retry-failed", message: "2 shots did not render." } }), { initialStage: "pictures" });
     expect(panel(html)).toContain("stage-rail__panel--attention");
-    expect(currentName(html)).toBe("Drafts");
+    expect(currentName(html)).toBe("Pictures");
     expect(panel(html)).toContain("2 shots did not render.");
     expect(panel(html)).toContain(">Try them again<");
-    const elsewhere = render(guideWith("final", { drafts: { status: "needs-attention", action: "retry-failed" } }));
+    const elsewhere = render(guideWith("clips", { pictures: { status: "needs-attention", action: "retry-failed" } }));
     expect(elsewhere).toContain("stage-rail__step--attention");
     expect(elsewhere).toContain("Needs a look");
   });
 
   it("done: a tick, and no button when the stage has nothing to press", () => {
-    const html = render(guideWith("final", { shots: { status: "done", action: null, message: "The shots are written." } }), { initialStage: "shots" });
+    const html = render(guideWith("clips", { shots: { status: "done", action: null, message: "The shots are written." } }), { initialStage: "shots" });
     expect(html).toContain("stage-rail__step--done");
     expect(panel(html)).toContain("The shots are written.");
     expect(panel(html)).not.toContain("<button");
   });
 
   it("skipped: an optional stage the work moved past", () => {
-    const html = render(guideWith("final", { shots: { status: "done" }, drafts: { status: "done" } }));
+    const html = render(guideWith("clips", { shots: { status: "done" }, pictures: { status: "done" } }));
     expect(lookOf(html, "Cast")).toBe("skipped");
     expect(html).toContain("Optional");
   });
 
   it("waits with a batch button while a change is saving or another batch runs", () => {
     estimateNow = null;
-    const drafts = guideWith("drafts", { drafts: { action: "make-drafts", message: "Make quick drafts to choose the shots you like." } });
+    const drafts = guideWith("pictures", { pictures: { action: "make-drafts", message: "Make quick drafts to choose the shots you like." } });
     expect(panel(render(drafts))).not.toContain("disabled");
     expect(panel(render(drafts, { busy: true }))).toContain("disabled");
     const running = { id: "b1", state: "running", results: [] } as unknown as StoryboardBatchRecord;
@@ -187,19 +216,19 @@ describe("stage rail in each status", () => {
   });
 
   it("leaves out a button that would only open the tab already open (B1400)", () => {
-    const exporting = guideWith("export", { check: { status: "done", action: null } });
+    const exporting = guideWith("export", { export: { action: "export" } });
     expect(panel(render(exporting))).toContain(">Open Export<");
     const onExport = panel(render(exporting, { currentTab: "export" }));
     expect(onExport).toContain("The export sentence.");
     expect(onExport).not.toContain("<button");
-    // A batch still starts from the Storyboard, and a Song action still scrolls to the Song section on Plan.
-    expect(panel(render(guideWith("final"), { currentTab: "storyboard" }))).toContain(">Make them full size<");
-    expect(panel(render(guideWith("shots"), { musicVideo: true, currentTab: "plan" }))).toContain(">Add the song<");
+    // A batch still starts from its own step, and a Song action still scrolls to the Song section on Shots.
+    expect(panel(render(guideWith("clips"), { currentTab: "clips" }))).toContain(">Make them full size<");
+    expect(panel(render(guideWith("shots"), { musicVideo: true, currentTab: "shots" }))).toContain(">Add the song<");
   });
 
   it("keeps Make off and says why when no model is installed (FU-474)", () => {
     estimateNow = { missing: ["No image model is installed."] };
-    const html = render(guideWith("drafts", { drafts: { action: "make-drafts" } }));
+    const html = render(guideWith("pictures", { pictures: { action: "make-drafts" } }));
     expect(panel(html)).toContain("No image model is installed.");
     expect(panel(html)).toContain("disabled");
     estimateNow = null;
@@ -211,15 +240,15 @@ describe("the stage's sentence for an owner who works by hand", () => {
   const story = { busy: false, batch: null, startBatch: vi.fn(), resumeBatch: vi.fn() };
   function drafts(extra: { byHand?: boolean; currentTab?: ProjectTabId; project?: StoryboardProject }) {
     const guide = guideWith("shots");
-    const shown = shownStage(railStages(guide.stages), "drafts")!;
+    const shown = shownStage(railStages(guide.stages), "pictures")!;
     return renderToStaticMarkup(
-      <StagePanel shown={shown} guide={guide} project={extra.project ?? empty} story={story} onTab={vi.fn()} currentTab={extra.currentTab ?? "storyboard"} byHand={extra.byHand} />,
+      <StagePanel shown={shown} guide={guide} project={extra.project ?? empty} story={story} onTab={vi.fn()} currentTab={extra.currentTab ?? "pictures"} byHand={extra.byHand} />,
     );
   }
 
   it("with no shot yet, on the tab where a shot is added, it says to add one instead of sending the owner away", () => {
     const html = drafts({ byHand: true });
-    expect(html).toContain("<strong>Drafts</strong> · Add your first shot.");
+    expect(html).toContain("<strong>Pictures</strong> · Add your first shot.");
     expect(html).not.toContain("Write the shots first.");
   });
 
@@ -230,10 +259,25 @@ describe("the stage's sentence for an owner who works by hand", () => {
   });
 });
 
-describe("stage rail for a music video", () => {
+describe("the step line", () => {
+  it("says which step of how many, with Back and Next", () => {
+    const guide = guideWith("shots");
+    const shown = shownStage(railStages(guide.stages), "shots")!;
+    const story = { busy: false, batch: null, startBatch: vi.fn(), resumeBatch: vi.fn() };
+    const html = renderToStaticMarkup(
+      <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={vi.fn()} currentTab="shots"
+        position={{ number: 4, count: 8 }} prev={{ label: "Cast", onClick: vi.fn() }} next={{ label: "Pictures", onClick: vi.fn() }} />,
+    );
+    expect(html).toContain("Step 4 of 8");
+    expect(html).toContain(">Back: Cast<");
+    expect(html).toContain(">Next: Pictures<");
+  });
+});
+
+describe("step bar for a music video", () => {
   it("shows the Song stage first and leads with it before a song is attached", () => {
     const html = render(guideWith("shots"), { musicVideo: true });
-    expect(stageCount(html)).toBe(9);
+    expect(stageCount(html)).toBe(10);
     expect(currentName(html)).toBe("Song");
     expect(panel(html)).toContain("Add the song this film is cut to.");
     expect(panel(html)).toContain(">Add the song<");

@@ -11,13 +11,14 @@ import type {
 import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS } from "../../projectRoute";
 import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../../projectTemplates";
 import { scoreLine } from "../ScoreAction";
-import { batchArgs, currentStage, destinationOf, focusSongSection, opensSongSection, railStages, shownStage, visibleStages } from "../stageLogic";
+import { batchArgs, currentStage, destinationOf, focusSongSection, normalizeStageId, opensSongSection, railStages, shownStage, STAGE_IDS, visibleStages } from "../stageLogic";
 
 /** Every action code the backend sends (`StoryboardGuideAction`). */
 const ACTIONS: StoryboardGuideAction[] = [
   "attach-song", "open-cast", "cut-plan", "plan-shots", "open-storyboard", "watch-batch", "resume-batch", "retry-failed",
   "make-drafts", "make-missing", "make-final", "choose-final", "make-clips", "remake-stale", "assign-vocals",
   "make-lipsync", "open-coverage", "open-mixer", "make-score", "open-check", "export", "real-speed", "unlock", "lengthen", "shorten",
+  "open-style", "open-shots", "make-pictures",
 ];
 
 function stage(id: StoryboardStageId, status: StoryboardStageStatus, extra: Partial<StoryboardStage> = {}): StoryboardStage {
@@ -27,15 +28,16 @@ function stage(id: StoryboardStageId, status: StoryboardStageStatus, extra: Part
 /** A film with no song: the backend marks Song and Lip sync as not applying. */
 function filmStages(current: StoryboardStageId | null, overrides: Partial<Record<StoryboardStageId, Partial<StoryboardStage>>> = {}): StoryboardStages {
   const base: StoryboardStage[] = [
+    stage("overview", "done"),
     stage("song", "not-started", { applies: false, optional: true, action: "attach-song" }),
-    stage("look", "not-started", { optional: true, action: "open-cast" }),
+    stage("style", "not-started", { optional: true, action: "open-style" }),
+    stage("cast", "not-started", { optional: true, action: "open-cast" }),
     stage("shots", "done"),
-    stage("drafts", "not-started", { action: "make-drafts" }),
-    stage("final", "not-started", { action: "make-final" }),
+    stage("pictures", "not-started", { action: "make-pictures" }),
+    stage("clips", "not-started", { action: "make-clips" }),
     stage("lipsync", "not-started", { applies: false, optional: true }),
-    stage("sound", "not-started", { optional: true, action: "open-mixer" }),
-    stage("check", "not-started", { action: "open-check" }),
-    stage("export", "not-started", { action: "export" }),
+    stage("timeline", "not-started", { optional: true, action: "open-mixer" }),
+    stage("export", "not-started", { action: "open-check" }),
   ];
   return { current, stages: base.map((s) => ({ ...s, ...(overrides[s.id] ?? {}) })) };
 }
@@ -65,35 +67,53 @@ describe("action code to destination", () => {
     }
   });
 
-  it("opens Plan for the song, the cut, the plan and every lip-sync code", () => {
-    for (const action of ["attach-song", "cut-plan", "plan-shots", "assign-vocals", "make-lipsync", "open-coverage", "real-speed", "unlock", "lengthen", "shorten"] as const) {
-      expect(destinationOf(action)).toEqual({ kind: "tab", tab: "plan" });
+  it("opens Shots for the song, the cut, the plan and every lip-sync code", () => {
+    for (const action of ["attach-song", "cut-plan", "plan-shots", "open-shots", "assign-vocals", "make-lipsync", "open-coverage", "real-speed", "unlock", "lengthen", "shorten"] as const) {
+      expect(destinationOf(action)).toEqual({ kind: "tab", tab: "shots" });
     }
   });
 
-  it("opens Cast, the Storyboard, the Mixer and Export for the matching codes", () => {
+  it("opens Style, Cast, Pictures, Clips, the Timeline and Export for the matching codes", () => {
+    expect(destinationOf("open-style")).toEqual({ kind: "tab", tab: "style" });
     expect(destinationOf("open-cast")).toEqual({ kind: "tab", tab: "cast" });
-    expect(destinationOf("open-storyboard")).toEqual({ kind: "tab", tab: "storyboard" });
-    expect(destinationOf("watch-batch")).toEqual({ kind: "tab", tab: "storyboard" });
-    expect(destinationOf("choose-final")).toEqual({ kind: "tab", tab: "storyboard" });
-    expect(destinationOf("open-mixer")).toEqual({ kind: "tab", tab: "mixer" });
+    expect(destinationOf("open-storyboard")).toEqual({ kind: "tab", tab: "pictures" });
+    expect(destinationOf("watch-batch")).toEqual({ kind: "tab", tab: "pictures" });
+    expect(destinationOf("watch-batch", "clips")).toEqual({ kind: "tab", tab: "clips" });
+    expect(destinationOf("choose-final")).toEqual({ kind: "tab", tab: "clips" });
+    expect(destinationOf("open-mixer")).toEqual({ kind: "tab", tab: "timeline" });
     expect(destinationOf("open-check")).toEqual({ kind: "tab", tab: "export" });
     expect(destinationOf("export")).toEqual({ kind: "tab", tab: "export" });
   });
 
-  it("starts the run bar's batches, or resumes the paused one, then shows the Storyboard", () => {
-    expect(destinationOf("resume-batch")).toEqual({ kind: "resume", tab: "storyboard" });
-    expect(destinationOf("make-drafts")).toEqual({ kind: "batch", batch: "drafts", tab: "storyboard" });
-    expect(destinationOf("make-missing")).toEqual({ kind: "batch", batch: "missing", tab: "storyboard" });
-    expect(destinationOf("make-clips")).toEqual({ kind: "batch", batch: "missing", tab: "storyboard" });
-    expect(destinationOf("make-final")).toEqual({ kind: "batch", batch: "final", tab: "storyboard" });
-    expect(destinationOf("remake-stale")).toEqual({ kind: "batch", batch: "stale", tab: "storyboard" });
-    expect(destinationOf("retry-failed")).toEqual({ kind: "batch", batch: "failed", tab: "storyboard" });
+  it("starts the run bar's batches, or resumes the paused one, on the step they belong to", () => {
+    expect(destinationOf("resume-batch")).toEqual({ kind: "resume", tab: "pictures" });
+    expect(destinationOf("resume-batch", "clips")).toEqual({ kind: "resume", tab: "clips" });
+    expect(destinationOf("make-drafts")).toEqual({ kind: "batch", batch: "drafts", tab: "pictures" });
+    expect(destinationOf("make-pictures")).toEqual({ kind: "batch", batch: "pictures", tab: "pictures" });
+    expect(destinationOf("make-missing")).toEqual({ kind: "batch", batch: "missing", tab: "clips" });
+    expect(destinationOf("make-clips")).toEqual({ kind: "batch", batch: "missing", tab: "clips" });
+    expect(destinationOf("make-final")).toEqual({ kind: "batch", batch: "final", tab: "clips" });
+    expect(destinationOf("remake-stale")).toEqual({ kind: "batch", batch: "stale", tab: "clips" });
+    expect(destinationOf("retry-failed")).toEqual({ kind: "batch", batch: "failed", tab: "pictures" });
+    expect(destinationOf("retry-failed", "clips")).toEqual({ kind: "batch", batch: "failed", tab: "clips" });
+  });
+});
+
+describe("old stage ids", () => {
+  it("map to the steps that replaced them", () => {
+    expect(["look", "drafts", "final", "sound", "check"].map(normalizeStageId)).toEqual(["style", "pictures", "clips", "timeline", "export"]);
+    for (const id of STAGE_IDS) expect(normalizeStageId(id)).toBe(id);
+    expect(normalizeStageId("nope")).toBeNull();
+    expect(normalizeStageId(3)).toBeNull();
   });
 });
 
 describe("batch arguments", () => {
   const project = (shots: StoryboardShot[]) => ({ shots }) as Pick<StoryboardProject, "shots">;
+
+  it("makes a picture for each shot that has none, with the film's picture model", () => {
+    expect(batchArgs("pictures", project([shot("a"), made("b", "final")]), null)).toEqual({ what: "still", shotIds: ["a"], force: false, draft: false });
+  });
 
   it("makes draft stills of the missing shots, like Make drafts", () => {
     expect(batchArgs("drafts", project([shot("a"), made("b", "final")]), null)).toEqual({ what: "still", shotIds: ["a"], force: false, draft: true });
@@ -122,59 +142,60 @@ describe("batch arguments", () => {
 
 describe("which stages show", () => {
   it("hides Song and Lip sync for a film without a song", () => {
-    const ids = visibleStages(filmStages("drafts").stages).map((s) => s.id);
-    expect(ids).toEqual(["look", "shots", "drafts", "final", "sound", "check", "export"]);
+    const ids = visibleStages(filmStages("pictures").stages).map((s) => s.id);
+    expect(ids).toEqual(["overview", "style", "cast", "shots", "pictures", "clips", "timeline", "export"]);
   });
 
   it("shows Song and Lip sync once a song is attached", () => {
-    const block = filmStages("drafts", { song: { applies: true, status: "done" }, lipsync: { applies: true } });
-    expect(visibleStages(block.stages)).toHaveLength(9);
+    const block = filmStages("pictures", { song: { applies: true, status: "done" }, lipsync: { applies: true } });
+    expect(visibleStages(block.stages)).toHaveLength(10);
   });
 
   it("shows Song and Lip sync for a music video start before the song is attached, and leads with Song", () => {
-    const block = filmStages("drafts");
+    const block = filmStages("pictures");
     expect(visibleStages(block.stages, { musicVideo: true }).map((s) => s.id)).toContain("song");
     expect(currentStage(block, { musicVideo: true })).toBe("song");
-    expect(currentStage(block)).toBe("drafts");
-    const attached = filmStages("drafts", { song: { applies: true, status: "done" } });
-    expect(currentStage(attached, { musicVideo: true })).toBe("drafts");
+    expect(currentStage(block)).toBe("pictures");
+    const attached = filmStages("pictures", { song: { applies: true, status: "done" } });
+    expect(currentStage(attached, { musicVideo: true })).toBe("pictures");
   });
 });
 
 describe("how each stage reads", () => {
   it("marks done, current, needs a look, under way, skipped and to do", () => {
-    const block = filmStages("final", {
-      drafts: { status: "in-progress" },
-      final: { status: "needs-attention" },
-      check: { status: "needs-attention" },
+    const block = filmStages("clips", {
+      cast: { status: "done" },
+      pictures: { status: "in-progress" },
+      clips: { status: "needs-attention" },
+      export: { status: "needs-attention" },
     });
     const looks = Object.fromEntries(railStages(block).map((r) => [r.stage.id, r.look]));
     expect(looks).toEqual({
-      look: "skipped", // optional, never started, and the work moved past it
+      overview: "done",
+      style: "skipped", // optional, never started, and the work moved past it
+      cast: "done",
       shots: "done",
-      drafts: "progress",
-      final: "attention", // current, and it needs a look
-
-      sound: "todo", // optional but still ahead
-      check: "attention",
-      export: "todo",
+      pictures: "progress",
+      clips: "attention", // current, and it needs a look
+      timeline: "todo", // optional but still ahead
+      export: "attention",
     });
-    expect(railStages(block).filter((r) => r.current).map((r) => r.stage.id)).toEqual(["final"]);
-    expect(railStages(block).map((r) => r.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(railStages(block).filter((r) => r.current).map((r) => r.stage.id)).toEqual(["clips"]);
+    expect(railStages(block).map((r) => r.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
   it("marks nothing current when every stage is done, and shows the last stage", () => {
-    const all = filmStages(null, Object.fromEntries(["look", "drafts", "final", "sound", "check", "export"].map((id) => [id, { status: "done" }])));
+    const all = filmStages(null, Object.fromEntries(["style", "cast", "pictures", "clips", "timeline", "export"].map((id) => [id, { status: "done" }])));
     const rail = railStages(all);
     expect(rail.every((r) => r.look === "done")).toBe(true);
     expect(shownStage(rail, null)?.stage.id).toBe("export");
   });
 
   it("shows the picked stage, else the current one", () => {
-    const rail = railStages(filmStages("drafts"));
-    expect(shownStage(rail, null)?.stage.id).toBe("drafts");
-    expect(shownStage(rail, "sound")?.stage.id).toBe("sound");
-    expect(shownStage(rail, "song")?.stage.id).toBe("drafts"); // hidden: falls back to the current one
+    const rail = railStages(filmStages("pictures"));
+    expect(shownStage(rail, null)?.stage.id).toBe("pictures");
+    expect(shownStage(rail, "timeline")?.stage.id).toBe("timeline");
+    expect(shownStage(rail, "song")?.stage.id).toBe("pictures"); // hidden: falls back to the current one
   });
 });
 
@@ -225,7 +246,7 @@ describe("the Song section (audit item: Add the song lands at the top of Plan)",
   it("names the song actions whose work is in the Song section", () => {
     const song = ACTIONS.filter(opensSongSection);
     expect(song).toEqual(["attach-song", "cut-plan", "assign-vocals", "make-lipsync", "open-coverage"]);
-    for (const action of song) expect(destinationOf(action)).toEqual({ kind: "tab", tab: "plan" });
+    for (const action of song) expect(destinationOf(action)).toEqual({ kind: "tab", tab: "shots" });
   });
 
   it("focuses and scrolls to the Song heading once the Plan tab has drawn it", () => {
@@ -264,7 +285,7 @@ describe("the film's score on the Sound stage (review 2026-12-15, item 4)", () =
     expect(scoreLine(t, { ...base, model: null, needed: null })).toContain("install one under Music > Models");
   });
 
-  it("opens Sound when the button is not drawn in place", () => {
-    expect(destinationOf("make-score")).toEqual({ kind: "tab", tab: "mixer" });
+  it("opens the Timeline when the button is not drawn in place", () => {
+    expect(destinationOf("make-score")).toEqual({ kind: "tab", tab: "timeline" });
   });
 });

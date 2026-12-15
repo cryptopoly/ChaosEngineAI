@@ -1,6 +1,8 @@
 /**
- * Where the Projects entry opens (D-65): the project list, or one project on one of its seven tabs (Plan, S8; Board,
- * S-M2, whose id is `freestyle` because old routes may hold the retired id `board`). The route
+ * Where the Projects entry opens (D-65): the project list, or one project on one of its steps (the step flow, schema
+ * 4: Overview, Style, Cast, Shots, Pictures, Clips, Timeline, Export) or views (the Board, S-M2, whose id is
+ * `freestyle` because old routes may hold the retired id `board`; the Editor). Tab ids from before the step flow
+ * (`plan`, `storyboard`, `mixer`) are read as their steps (`LEGACY_PROJECT_TABS`). The route
  * lives in local storage so the sidebar entry reopens where the user left off, and each project remembers
  * its own last tab. Anything that sends the user into a project (a gallery's "Use in storyboard", an old tab
  * id) writes the route first and then moves to the "storyboard" tab; an already open view hears the change
@@ -9,8 +11,21 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-export const PROJECT_TABS = ["overview", "plan", "cast", "storyboard", "editor", "freestyle", "mixer", "export"] as const;
+export const PROJECT_TABS = ["overview", "style", "cast", "shots", "pictures", "clips", "timeline", "export", "freestyle", "editor"] as const;
 export type ProjectTabId = (typeof PROJECT_TABS)[number];
+
+/** Tab ids from before the step flow, and the step each one opens now. */
+export const LEGACY_PROJECT_TABS = { plan: "shots", storyboard: "pictures", mixer: "timeline" } as const satisfies Record<string, ProjectTabId>;
+export type LegacyProjectTabId = keyof typeof LEGACY_PROJECT_TABS;
+
+/** A tab id, old or new, as the step or view it opens now; null for anything else. */
+export function normalizeProjectTab(value: unknown): ProjectTabId | null {
+  if (isProjectTab(value)) return value;
+  if (typeof value === "string" && Object.prototype.hasOwnProperty.call(LEGACY_PROJECT_TABS, value)) {
+    return LEGACY_PROJECT_TABS[value as LegacyProjectTabId];
+  }
+  return null;
+}
 
 export interface ProjectRoute {
   /** The open project, or null for the list. */
@@ -43,18 +58,19 @@ export function parseRoute(raw: string | null, legacyOpenId: string | null = nul
     parsed = null;
   }
   if (!parsed || typeof parsed !== "object") {
-    // The old key held only the project the Board showed: open it on the Storyboard tab.
-    return legacyOpenId ? { projectId: legacyOpenId, tab: "storyboard", lastTabs: { [legacyOpenId]: "storyboard" } } : { ...EMPTY };
+    // The old key held only the project the Board showed: open it on its Pictures step (the old Storyboard tab).
+    return legacyOpenId ? { projectId: legacyOpenId, tab: "pictures", lastTabs: { [legacyOpenId]: "pictures" } } : { ...EMPTY };
   }
   const value = parsed as Record<string, unknown>;
   const lastTabs: Record<string, ProjectTabId> = {};
   if (value.lastTabs && typeof value.lastTabs === "object") {
     for (const [id, tab] of Object.entries(value.lastTabs as Record<string, unknown>)) {
-      if (id && isProjectTab(tab)) lastTabs[id] = tab;
+      const step = normalizeProjectTab(tab);
+      if (id && step) lastTabs[id] = step;
     }
   }
   const projectId = typeof value.projectId === "string" && value.projectId ? value.projectId : null;
-  const tab = isProjectTab(value.tab) ? value.tab : (projectId && lastTabs[projectId]) || "overview";
+  const tab = normalizeProjectTab(value.tab) ?? ((projectId && lastTabs[projectId]) || "overview");
   return { projectId, tab, lastTabs };
 }
 
@@ -94,9 +110,9 @@ export function writeRoute(route: ProjectRoute): void {
 }
 
 /** The route after opening `projectId` (null: the list) on `tab`, or on the project's remembered tab. */
-export function routeWith(current: ProjectRoute, projectId: string | null, tab?: ProjectTabId): ProjectRoute {
+export function routeWith(current: ProjectRoute, projectId: string | null, tab?: ProjectTabId | LegacyProjectTabId): ProjectRoute {
   if (!projectId) return { ...current, projectId: null };
-  const nextTab = tab ?? current.lastTabs[projectId] ?? "overview";
+  const nextTab = normalizeProjectTab(tab) ?? current.lastTabs[projectId] ?? "overview";
   const lastTabs = { ...current.lastTabs };
   delete lastTabs[projectId];
   lastTabs[projectId] = nextTab; // most recent last
@@ -109,18 +125,18 @@ export function routeWith(current: ProjectRoute, projectId: string | null, tab?:
  * Open a project on a tab (or the list with `projectId` null) the next time the Projects view shows, or now
  * when it already shows. The caller then moves the app to the "storyboard" tab.
  */
-export function openProjectAt(projectId: string | null, tab?: ProjectTabId): void {
+export function openProjectAt(projectId: string | null, tab?: ProjectTabId | LegacyProjectTabId): void {
   writeRoute(routeWith(readRoute(), projectId, tab));
 }
 
 /** A request that keeps the open project but picks the tab, or the list when no project was open. */
-export function openLastProjectAt(tab: ProjectTabId): void {
+export function openLastProjectAt(tab: ProjectTabId | LegacyProjectTabId): void {
   const current = readRoute();
   writeRoute(current.projectId ? routeWith(current, current.projectId, tab) : current);
 }
 
 /** A navigation's route: an explicit project (null: the list), or a tab of the last open project. */
-export function applyStoryboardNavigation(request: { projectId?: string | null; tab?: ProjectTabId }): void {
+export function applyStoryboardNavigation(request: { projectId?: string | null; tab?: ProjectTabId | LegacyProjectTabId }): void {
   if (request.projectId !== undefined) openProjectAt(request.projectId, request.tab);
   else if (request.tab) openLastProjectAt(request.tab);
 }
@@ -135,7 +151,7 @@ export function writeOpenProjectId(id: string | null): void {
 }
 
 /** D0224: a project made from "Edit my own files" shows only these tabs; the others open the Editor. */
-export const EDITOR_PROJECT_TABS: readonly ProjectTabId[] = ["editor", "mixer", "export"];
+export const EDITOR_PROJECT_TABS: readonly ProjectTabId[] = ["editor", "timeline", "export"];
 
 /** The tab a project actually shows: an Editor project opens the Editor in place of a tab it does not show. */
 export function shownTab(project: { editor?: boolean } | null | undefined, tab: ProjectTabId): ProjectTabId {
@@ -206,13 +222,13 @@ export function writeLastAppTab(tab: string): void {
 }
 
 /** The stored route, kept in step with writes from anywhere in the app. */
-export function useProjectRoute(): [ProjectRoute, (projectId: string | null, tab?: ProjectTabId) => void] {
+export function useProjectRoute(): [ProjectRoute, (projectId: string | null, tab?: ProjectTabId | LegacyProjectTabId) => void] {
   const [route, setRoute] = useState<ProjectRoute>(() => readRoute());
   useEffect(() => {
     const sync = () => setRoute(readRoute());
     window.addEventListener(ROUTE_EVENT, sync);
     return () => window.removeEventListener(ROUTE_EVENT, sync);
   }, []);
-  const go = useCallback((projectId: string | null, tab?: ProjectTabId) => openProjectAt(projectId, tab), []);
+  const go = useCallback((projectId: string | null, tab?: ProjectTabId | LegacyProjectTabId) => openProjectAt(projectId, tab), []);
   return [route, go];
 }

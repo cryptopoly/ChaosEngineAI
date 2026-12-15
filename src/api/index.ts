@@ -905,6 +905,7 @@ export {
   parseRevisionConflict,
   pauseStoryboardBatch,
   redoStoryboard,
+  requestStoryboardCandidates,
   resumeStoryboardBatch,
   runStoryboardOp,
   startStoryboardBatch,

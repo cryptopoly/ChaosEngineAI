@@ -68,7 +68,7 @@ function LocalText({ line }: { line: LocalLine }) {
 
 /** The open-place for a local line: only the preview points anywhere (the Mixer, where the preview is made). */
 function localFix(line: LocalLine): ReadinessFix | null {
-  return line.id === "preview" ? { kind: "mixer", tab: "mixer", shotId: null } : null;
+  return line.id === "preview" ? { kind: "mixer", tab: "timeline", shotId: null } : null;
 }
 
 export function ReadinessCheck({ project, groups, actions, videoToolsMissing = false, onFix }: ReadinessCheckProps) {
@@ -92,6 +92,8 @@ export function ReadinessCheck({ project, groups, actions, videoToolsMissing = f
         return t("exportCheck.fix.plan", { defaultValue: "Open Shots" });
       case "song":
         return t("exportCheck.fix.song", { defaultValue: "Open the song step" });
+      case "style":
+        return t("flow.action.openStyle", { defaultValue: "Open Style" });
       case "cast":
         return t("exportCheck.fix.cast", { defaultValue: "Open Cast" });
       case "mixer":

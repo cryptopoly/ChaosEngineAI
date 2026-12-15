@@ -108,6 +108,40 @@
   border-style: dashed;
   border-color: var(--accent-storyboard);
 }
+/* The step in view (the step flow, schema 4): its number on a filled mark, as in the design prototype. */
+.stage-rail__step.is-shown .stage-rail__mark {
+  border-style: solid;
+  border-color: var(--accent-storyboard);
+  background: var(--accent-storyboard);
+  color: var(--surface);
+}
+.stage-rail__step.is-shown .stage-rail__name {
+  font-weight: 600;
+}
+/* The Board and the Editor: views outside the steps, set apart by a little space and a quiet line. */
+.stage-rail__step--first-view {
+  margin-left: 8px;
+  position: relative;
+}
+.stage-rail__step--first-view::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 8px;
+  bottom: 8px;
+  border-left: 1px solid var(--border);
+}
+.stage-rail__eyebrow {
+  margin-right: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.stage-rail__nav {
+  display: inline-flex;
+  gap: 6px;
+}
 /* An optional stage the work has moved past: quiet, not struck out, since nothing was refused. */
 .stage-rail__step--skipped .stage-rail__name {
   color: var(--text-muted, inherit);

@@ -439,7 +439,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
             onOpen={
               storyboard.enabled
                 ? () => {
-                    openProjectAt(picked.id, "storyboard");
+                    openProjectAt(picked.id, "pictures");
                     onTabChange("storyboard");
                   }
                 : undefined

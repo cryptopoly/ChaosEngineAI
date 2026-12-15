@@ -10,15 +10,14 @@ import type { StoryboardStageId } from "../../types";
 import { useTranslation } from "react-i18next";
 import type { ImageOutputArtifact, VideoOutputArtifact } from "../../types";
 import { BoardTab } from "./board/BoardTab";
-import { CastTab } from "./CastTab";
 import { EditorTab } from "./editor/EditorTab";
-import { ExportTab } from "./ExportTab";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { formatPatch, type VideoFitSource } from "./formatLogic";
 import { shotsFormatOutdates } from "./storyboardLogic";
-import { MixerTab } from "./mixer/MixerTab";
-import { navItemId, navItems, selectedNavItem } from "./guide/navLogic";
+import { FLOW_STEP_SCREENS } from "./flow";
+import { navItemId, navItems, neighbours, selectedNavItem, type NavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
+import { useStageNames } from "./guide/StageRail";
 import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
 import { AskLeadCard } from "./lead/AskLeadCard";
@@ -30,13 +29,11 @@ import { useLeadReady } from "./lead/useLeadReady";
 import { LeadStatusLine } from "./lead/LeadStatusLine";
 import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
-import { OverviewTab } from "./OverviewTab";
-import { PlanTab, type PlanChatDeps } from "./PlanTab";
+import type { PlanChatDeps } from "./PlanTab";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { isMusicVideo, setProjectName, shownTab, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
 import { ProjectShellHeader } from "./ProjectShellHeader";
-import { StoryboardTab } from "./StoryboardTab";
 import { useStoryboard } from "./useStoryboard";
 import { useStoryboardRender } from "./useStoryboardRender";
 import { UnsavedTextContext } from "./unsavedText";
@@ -81,7 +78,7 @@ export interface ProjectShellProps {
 
 export type ShellState = "offline" | "notFound" | "error" | "loading" | "ready";
 
-/** What the shell shows instead of (or above) the tabs: handled once here for all seven tabs. */
+/** What the shell shows instead of (or above) the steps: handled once here for every step and view. */
 export function shellState(input: { backendOnline: boolean; notFound: boolean; loaded: boolean; error: string | null }): ShellState {
   if (!input.backendOnline) return "offline";
   if (input.notFound) return "notFound";
@@ -97,6 +94,7 @@ export function leaveMissingProject(state: ShellState, everLoaded: boolean): boo
 
 export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, onBack, onTab }: ProjectShellProps) {
   const { t } = useTranslation("studio");
+  const { names: stageNames } = useStageNames();
   const rawStory = useStoryboard(backendOnline, projectId);
   const { project, timeline } = rawStory;
   const tab = shownTab(project, routeTab);
@@ -123,7 +121,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   const workByHand = () => {
     markByHand(projectId);
     setByHand(true);
-    onTab("storyboard");  // Drafts: where a shot is added by hand
+    onTab("pictures");  // where a shot is added by hand
   };
   // Before the lead has a run, the line under the tabs is still the lead's while it writes or offers the shot list.
   const [leadWriting, setLeadWriting] = useState(false);
@@ -157,7 +155,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
     if (loadedName) setProjectName(projectId, loadedName);
   }, [projectId, loadedName]);
 
-  // Set by a fix that wants one field of a shot (Lengthen, Shorten): the Storyboard opens that shot's editor on it.
+  // Set by a fix that wants one field of a shot (Lengthen, Shorten): Pictures opens that shot's editor on it.
   const [editRequest, setEditRequest] = useState<ShotEditRequest | null>(null);
 
   const openShot = (shotId: string | null, field?: "length") => {
@@ -167,7 +165,7 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
     } else {
       setFocusShotId(shotId);
     }
-    onTab("storyboard");
+    onTab("pictures");
   };
 
   const state = shellState({ backendOnline, notFound: story.notFound, loaded: Boolean(project && timeline), error: story.error });
@@ -181,6 +179,16 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
   const items = navItems(rail, editorProject);
   const selected = selectedNavItem(items, tab, picked);
   const shown = rail ? shownStage(rail, selected?.kind === "stage" ? selected.rail.stage.id : null) : null;
+  const Screen = FLOW_STEP_SCREENS[tab];
+  // The step line's place ("Step 3 of 8") and its Back and Next, over the steps on the bar.
+  const stageItems = items.filter((item): item is Extract<NavItem, { kind: "stage" }> => item.kind === "stage");
+  const shownItem = shown ? stageItems.find((item) => item.rail.stage.id === shown.stage.id) ?? null : null;
+  const around = neighbours(stageItems, shownItem);
+  const goTo = (item: NavItem) => {
+    setPicked(item.kind === "stage" ? item.rail.stage.id : null);
+    onTab(item.tab);
+  };
+  const stepLabel = (item: NavItem | null) => (item?.kind === "stage" ? stageNames[item.rail.stage.id] : "");
   let body: React.ReactNode;
   if (state === "offline") {
     body = <p className="muted-text">{t("storyboard.offline", { defaultValue: "Waiting for the backend…" })}</p>;
@@ -212,45 +220,16 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             <p>{story.error}</p>
           </div>
         ) : null}
-        {tab === "overview" ? <OverviewTab story={story} project={project} timeline={timeline} deps={deps} render={render} onTab={onTab} onOpenShot={openShot} settingsRequest={settingsRequest} quality={guide?.quality} lead={lead} leadStatus={leadState} byHand={byHand} onByHand={workByHand} leadWriting={leadWriting} onLeadWriting={setLeadWriting} ready={ready} pause={pause} onUseSize={useSize} onFormat={changeFormat} onReload={reloadChatModel} /> : null}
-        {tab === "plan" ? <PlanTab story={story} project={project} imageGallery={deps.imageGallery} chat={deps.chat ?? {}} onTab={onTab} onOpenShot={openShot} leadCard={leadCard} /> : null}
-        {tab === "cast" ? <CastTab story={story} project={project} imageGallery={deps.imageGallery} /> : null}
-        {tab === "storyboard" ? (
-          <StoryboardTab
-            story={story}
-            project={project}
-            timeline={timeline}
-            imageGallery={deps.imageGallery}
-            videoGallery={deps.videoGallery}
-            onRefreshGalleries={deps.refreshGalleries}
-            focusShotId={focusShotId}
-            onFocused={() => setFocusShotId(null)}
-            editRequest={editRequest}
-            onEditRequestHandled={() => setEditRequest(null)}
-            guide={guide}
-            onOpenAppTab={deps.onOpenAppTab}
-          />
+        {Screen ? (
+          <Screen story={story} project={project} timeline={timeline} guide={guide} deps={deps} render={render} onTab={onTab}
+            onOpenShot={openShot} leadCard={leadCard}
+            focus={{ shotId: focusShotId, onFocused: () => setFocusShotId(null), editRequest, onEditRequestHandled: () => setEditRequest(null) }}
+            overview={{ settingsRequest, lead, leadStatus: leadState, byHand, onByHand: workByHand, leadWriting, onLeadWriting: setLeadWriting, ready, pause, onUseSize: useSize, onFormat: changeFormat, onReload: reloadChatModel }} />
         ) : null}
         {tab === "editor" ? (
           <EditorTab story={story} project={project} timeline={timeline} render={render} dataDirectory={deps.dataDirectory} onTab={onTab} />
         ) : null}
         {tab === "freestyle" ? <BoardTab story={story} project={project} chat={deps.chat ?? {}} onTab={onTab} leadCard={leadCard} /> : null}
-        {tab === "mixer" ? (
-          <MixerTab story={story} project={project} timeline={timeline} dataDirectory={deps.dataDirectory} onOpenShot={openShot} render={render} quality={guide?.quality} />
-        ) : null}
-        {tab === "export" ? (
-          <ExportTab
-            story={story}
-            project={project}
-            timeline={timeline}
-            dataDirectory={deps.dataDirectory}
-            onTab={onTab}
-            render={render}
-            guide={guide}
-            onOpenShot={openShot}
-            onOpenUpscaleTab={deps.onOpenAppTab ? () => deps.onOpenAppTab?.("video-upscale") : undefined}
-          />
-        ) : null}
       </>
     );
   }
@@ -271,11 +250,9 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
             nav={{
               items,
               selected,
-              onSelect: (item) => {
-                setPicked(item.kind === "stage" ? item.rail.stage.id : null);
-                onTab(item.tab);
-              },
+              onSelect: goTo,
             }}
+            onDoTheRest={editorProject ? undefined : () => onTab("overview")}
             settings={
               project ? (
                 <ProjectSettingsPopover
@@ -300,7 +277,10 @@ export function ProjectShell({ projectId, tab: routeTab, backendOnline, deps, on
                   onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} />
               ) : shown && project && guide ? (
                 <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={onTab} currentTab={tab}
-                  noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand, paused: shown.stage.action === "resume-batch" })} byHand={byHand} />
+                  noButton={stageButtonHidden({ onOverview: tab === "overview", leadStarted: leadStarted(lead.lead), byHand, paused: shown.stage.action === "resume-batch" })} byHand={byHand}
+                  position={shownItem ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
+                  prev={around.prev ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}
+                  next={around.next ? { label: stepLabel(around.next), onClick: () => around.next && goTo(around.next) } : null} />
               ) : null
             }
           />

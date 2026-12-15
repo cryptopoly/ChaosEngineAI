@@ -3953,5 +3953,43 @@
       "nonePictures": null,
       "noneClips": null
     }
+  },
+  "flow": {
+    "step": {
+      "style": null,
+      "pictures": null,
+      "clips": null,
+      "timeline": null
+    },
+    "doTheRest": null,
+    "line": {
+      "position": null,
+      "back": null,
+      "next": null
+    },
+    "action": {
+      "openStyle": null,
+      "openShots": null,
+      "makePictures": null
+    },
+    "short": {
+      "todo": null,
+      "done": null,
+      "picked": null,
+      "pickedCount": null,
+      "pickOne": null,
+      "skipped": null,
+      "noCast": null,
+      "count": null,
+      "shots": null,
+      "length": null,
+      "blank": null,
+      "noMusic": null,
+      "noMusicYet": null,
+      "musicIn": null,
+      "songIn": null,
+      "stops": null,
+      "exported": null
+    }
   }
 }

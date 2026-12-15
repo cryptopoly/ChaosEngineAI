@@ -1,8 +1,9 @@
 /**
- * The stage's one sentence and one button (audit change 1), under the project's navigation row: the stage in view
- * (the one picked on the row, else the current one). The sentence and the action code come from the backend
- * (`guide.stages`); the button opens the tab that does the work, or starts the same batch the Storyboard's run bar
- * would. A button that would only open the tab already open is left out (B1400); the sentence stays.
+ * The step line (the step flow, schema 4; audit change 1 before it), under the step bar: "Step 3 of 8", the step's
+ * one sentence and one button, then Back and Next to the steps either side. The step in view is the one picked on the
+ * bar, else the current one. The sentence and the action code come from the backend (`guide.stages`); the button
+ * opens the step that does the work, or starts the same batch the run bar would. A button that would only open the
+ * screen already open is left out (B1400); the sentence stays.
  */
 import { useTranslation } from "react-i18next";
 import type { StoryboardGuide, StoryboardGuideAction, StoryboardProject } from "../../../types";
@@ -29,13 +30,18 @@ export interface StagePanelProps {
   noButton?: boolean;
   /** The owner makes this film by hand (`lead/byHand.ts`). */
   byHand?: boolean;
+  /** "Step 3 of 8": the step's place among the steps on the bar. */
+  position?: { number: number; count: number } | null;
+  /** The steps either side, for Back and Next (null at the ends). */
+  prev?: { label: string; onClick: () => void } | null;
+  next?: { label: string; onClick: () => void } | null;
 }
 
-export function StagePanel({ shown, guide, project, story, onTab, currentTab, noButton, byHand }: StagePanelProps) {
+export function StagePanel({ shown, guide, project, story, onTab, currentTab, noButton, byHand, position, prev, next }: StagePanelProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
-  const destination = action ? destinationOf(action) : null;
+  const destination = action ? destinationOf(action, shown.stage.id) : null;
   const batch = destination?.kind === "batch" ? batchArgs(destination.batch, project, guide) : null;
   const running = story.batch?.state === "queued" || story.batch?.state === "running" || story.batch?.state === "paused";
   // FU-474, as on the run bar: with no model installed for the work, Make stays off and says why.
@@ -49,6 +55,9 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
     "cut-plan": t("guide.action.cutPlan", { defaultValue: "Cut the song into shots" }),
     "plan-shots": t("guide.action.planShots", { defaultValue: "Plan the shots" }),
     "open-storyboard": t("guide.action.openStoryboard", { defaultValue: "Open Drafts" }),
+    "open-style": t("flow.action.openStyle", { defaultValue: "Open Style" }),
+    "open-shots": t("flow.action.openShots", { defaultValue: "Open Shots" }),
+    "make-pictures": t("flow.action.makePictures", { defaultValue: "Make the pictures" }),
     "watch-batch": t("guide.action.watchBatch", { defaultValue: "Watch the progress" }),
     "resume-batch": t("guide.action.resumeBatch", { defaultValue: "Resume" }),
     "retry-failed": t("guide.action.retryFailed", { defaultValue: "Try them again" }),
@@ -87,16 +96,35 @@ export function StagePanel({ shown, guide, project, story, onTab, currentTab, no
   const opensOpenTab = destination?.kind === "tab" && destination.tab === currentTab && !(action && opensSongSection(action));
   // By hand with no shot yet, on the tab where a shot is added: the line says that. The stage's own sentence
   // ("Write the shots first.") would send the owner away from the Add shot button under it.
-  const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "drafts" && currentTab === "storyboard";
+  const addFirst = byHand === true && project.shots.length === 0 && shown.stage.id === "pictures" && currentTab === "pictures";
 
   return (
     <div className={`stage-rail__panel stage-rail__panel--${shown.look}`} aria-live="polite">
       <p className="stage-rail__message">
+        {position ? (
+          <span className="stage-rail__eyebrow">
+            {t("flow.line.position", { defaultValue: "Step {n} of {count}", n: position.number, count: position.count })}
+          </span>
+        ) : null}
         <strong>{names[shown.stage.id]}</strong>
         {" · "}
         {addFirst ? t("guide.byHand.addShot", { defaultValue: "Add your first shot." }) : shown.stage.message}
       </p>
       {(nothing ?? noModel) && !noButton ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
+      {prev || next ? (
+        <span className="stage-rail__nav">
+          {prev ? (
+            <button type="button" className="secondary-button stage-rail__back" onClick={prev.onClick}>
+              {t("flow.line.back", { defaultValue: "Back: {step}", step: prev.label })}
+            </button>
+          ) : null}
+          {next ? (
+            <button type="button" className="secondary-button stage-rail__next" onClick={next.onClick}>
+              {t("flow.line.next", { defaultValue: "Next: {step}", step: next.label })}
+            </button>
+          ) : null}
+        </span>
+      ) : null}
       {action === "make-score" && !noButton ? (
         <ScoreAction projectId={project.id} revision={project.revision} heldBy={hold ?? (running ? t("guide.score.batch", { defaultValue: "Wait for the shots being made." }) : null)} onMade={() => story.reload?.()} />
       ) : action && !opensOpenTab && !noButton ? (

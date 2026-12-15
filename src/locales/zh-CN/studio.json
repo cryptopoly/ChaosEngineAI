@@ -3953,5 +3953,43 @@
       "nonePictures": "这里没有能再做图片的镜头。已锁定的镜头、上传的内容和不从图片开始的镜头都会被略过。",
       "noneClips": "这里还没有能再做片段的镜头。镜头需要先有图片；已锁定的镜头和上传的内容会被略过。"
     }
+  },
+  "flow": {
+    "step": {
+      "style": "风格",
+      "pictures": "画面",
+      "clips": "片段",
+      "timeline": "时间线"
+    },
+    "doTheRest": "剩下的交给我",
+    "line": {
+      "position": "第 {n} 步，共 {count} 步",
+      "back": "返回：{step}",
+      "next": "下一步：{step}"
+    },
+    "action": {
+      "openStyle": "打开风格",
+      "openShots": "打开镜头",
+      "makePictures": "生成画面"
+    },
+    "short": {
+      "todo": "待完成",
+      "done": "已完成",
+      "picked": "已选",
+      "pickedCount": "已选 {n} 个",
+      "pickOne": "选一个",
+      "skipped": "已跳过",
+      "noCast": "没有角色",
+      "count": "{n}/{total}",
+      "shots": "{n} 个镜头，{seconds} 秒",
+      "length": "{seconds} 秒 / {target} 秒",
+      "blank": "{n} 个没有文字",
+      "noMusic": "无音乐",
+      "noMusicYet": "还没有音乐",
+      "musicIn": "已有音乐",
+      "songIn": "已有歌曲",
+      "stops": "{n} 项待修复",
+      "exported": "已导出"
+    }
   }
 }

@@ -3953,5 +3953,43 @@
       "nonePictures": "Ningún plano aquí puede generar más imágenes. Se omiten los planos bloqueados, las subidas y los planos que no parten de una imagen.",
       "noneClips": "Ningún plano aquí puede generar más clips todavía. Un plano necesita primero una imagen; se omiten los planos bloqueados y las subidas."
     }
+  },
+  "flow": {
+    "step": {
+      "style": "Estilo",
+      "pictures": "Imágenes",
+      "clips": "Clips",
+      "timeline": "Línea de tiempo"
+    },
+    "doTheRest": "Haz el resto por mí",
+    "line": {
+      "position": "Paso {n} de {count}",
+      "back": "Atrás: {step}",
+      "next": "Siguiente: {step}"
+    },
+    "action": {
+      "openStyle": "Abrir Estilo",
+      "openShots": "Abrir Planos",
+      "makePictures": "Crear las imágenes"
+    },
+    "short": {
+      "todo": "Pendiente",
+      "done": "Hecho",
+      "picked": "Elegido",
+      "pickedCount": "{n} elegidos",
+      "pickOne": "Elige uno",
+      "skipped": "Omitido",
+      "noCast": "Sin reparto",
+      "count": "{n} de {total}",
+      "shots": "{n, plural, one {# plano} other {# planos}}, {seconds} s",
+      "length": "{seconds} s de {target} s",
+      "blank": "{n} sin texto",
+      "noMusic": "Sin música",
+      "noMusicYet": "Aún sin música",
+      "musicIn": "Música puesta",
+      "songIn": "Canción puesta",
+      "stops": "{n} por corregir",
+      "exported": "Exportado"
+    }
   }
 }

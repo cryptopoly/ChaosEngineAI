@@ -3953,5 +3953,43 @@
       "nonePictures": "여기서 이미지를 더 만들 수 있는 샷이 없습니다. 잠긴 샷, 업로드한 것, 이미지로 시작하지 않는 샷은 제외됩니다.",
       "noneClips": "여기서 아직 클립을 더 만들 수 있는 샷이 없습니다. 샷에는 먼저 이미지가 필요하며, 잠긴 샷과 업로드한 것은 제외됩니다."
     }
+  },
+  "flow": {
+    "step": {
+      "style": "스타일",
+      "pictures": "이미지",
+      "clips": "클립",
+      "timeline": "타임라인"
+    },
+    "doTheRest": "나머지는 맡길게요",
+    "line": {
+      "position": "{count}단계 중 {n}단계",
+      "back": "뒤로: {step}",
+      "next": "다음: {step}"
+    },
+    "action": {
+      "openStyle": "스타일 열기",
+      "openShots": "샷 열기",
+      "makePictures": "이미지 만들기"
+    },
+    "short": {
+      "todo": "할 일",
+      "done": "완료",
+      "picked": "선택됨",
+      "pickedCount": "{n}개 선택",
+      "pickOne": "하나 선택",
+      "skipped": "건너뜀",
+      "noCast": "출연진 없음",
+      "count": "{n}/{total}",
+      "shots": "샷 {n}개, {seconds}초",
+      "length": "{seconds}초 / {target}초",
+      "blank": "{n}개 내용 없음",
+      "noMusic": "음악 없음",
+      "noMusicYet": "아직 음악 없음",
+      "musicIn": "음악 있음",
+      "songIn": "노래 있음",
+      "stops": "{n}개 수정 필요",
+      "exported": "내보냄"
+    }
   }
 }

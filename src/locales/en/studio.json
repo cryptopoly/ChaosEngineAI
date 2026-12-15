@@ -3953,5 +3953,43 @@
       "nonePictures": "No shot here can make more pictures. Locked shots, uploads and shots that do not start from a picture are left out.",
       "noneClips": "No shot here can make more clips yet. A shot needs a picture first, and locked shots and uploads are left out."
     }
+  },
+  "flow": {
+    "step": {
+      "style": "Style",
+      "pictures": "Pictures",
+      "clips": "Clips",
+      "timeline": "Timeline"
+    },
+    "doTheRest": "Do the rest for me",
+    "line": {
+      "position": "Step {n} of {count}",
+      "back": "Back: {step}",
+      "next": "Next: {step}"
+    },
+    "action": {
+      "openStyle": "Open Style",
+      "openShots": "Open Shots",
+      "makePictures": "Make the pictures"
+    },
+    "short": {
+      "todo": "To do",
+      "done": "Done",
+      "picked": "Picked",
+      "pickedCount": "{n} picked",
+      "pickOne": "Pick one",
+      "skipped": "Skipped",
+      "noCast": "No cast",
+      "count": "{n} of {total}",
+      "shots": "{n, plural, one {# shot} other {# shots}}, {seconds} s",
+      "length": "{seconds} s of {target} s",
+      "blank": "{n} without words",
+      "noMusic": "No music",
+      "noMusicYet": "No music yet",
+      "musicIn": "Music in",
+      "songIn": "Song in",
+      "stops": "{n} to fix",
+      "exported": "Exported"
+    }
   }
 }

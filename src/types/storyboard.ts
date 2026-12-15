@@ -19,6 +19,12 @@ export interface StoryboardDefaults {
   finalImageModel?: string | null;
   videoModel: string | null;
   voice: string | null;
+  /** Schema 4: the music model (null is Automatic, "none" means the film has no music). */
+  musicModel?: string | null;
+  /** Schema 4: the sound effects model (null is Automatic, "none": the clips' own sound only). */
+  soundModel?: string | null;
+  /** Schema 4: the writer, the chat model the steps ask when the owner presses "Write for me" (null: the loaded one). */
+  chatModel?: string | null;
   exportPreset: StoryboardExportPreset;
   resolution: StoryboardResolutionLabel;
 }
@@ -40,6 +46,18 @@ export const CAST_OUT = "castOut";
 /** On a planned shot from the planner: the reference ids of the characters in it. */
 export const PLANNED_CHARACTERS = "characters";
 
+/** A picture made for a style, character or place (schema 4), kept until it is cleared; under `media/refs/<refId>/`. */
+export interface StoryboardCandidate {
+  id: string;
+  path: string;
+  hash: string | null;
+  seed: number | null;
+  model: string | null;
+  /** How long it took to make, in seconds. */
+  seconds: number | null;
+  createdAt: number;
+}
+
 /** A character, place or style: a name, a few words and up to four pictures (front, side, detail...). */
 export interface StoryboardReference {
   id: string;
@@ -50,6 +68,12 @@ export interface StoryboardReference {
   palette?: string[];
   /** A character in every shot (absent reads as false). */
   [IN_EVERY_SHOT]?: boolean;
+  /** Schema 4: the words the candidates were made from. */
+  prompt?: string;
+  /** Schema 4: the pictures made for it (absent in older payloads: none). */
+  candidates?: StoryboardCandidate[];
+  /** Schema 4: the candidate in use, which is also `images[0]`; null when none is picked. */
+  picked?: string | null;
 }
 
 export interface StoryboardReferences {
@@ -117,6 +141,8 @@ export interface StoryboardTake {
 }
 
 export type StoryboardRenderPass = "draft" | "final";
+/** Schema 4: "draft" is the clip model's quick size, "full" the film's size. */
+export type StoryboardClipSize = "draft" | "full";
 
 export type StoryboardShotStatus = "idle" | "queued" | "running" | "done" | "failed" | "stale" | "missing";
 export type StoryboardStartFrom = "generate" | "upload" | "previous-shot" | "text";
@@ -152,6 +178,8 @@ export interface StoryboardShot {
   redo: boolean;
   /** Chosen for the final pass. */
   kept?: boolean;
+  /** Schema 4: the size the shot's clip is made at (absent in older payloads: "draft"). */
+  clipSize?: StoryboardClipSize;
   /** A picture held on screen for `seconds` (the Editor's pictures, D0224); absent in older projects. */
   holdStill?: boolean;
   /** In-every-shot characters this shot leaves out (absent reads as none). */
@@ -441,6 +469,9 @@ export type StoryboardGuideAction =
   | "open-coverage"
   | "open-mixer"
   | "make-score"
+  | "open-style"
+  | "open-shots"
+  | "make-pictures"
   | "open-check"
   | "export"
   | StoryboardLipSyncFix;
@@ -462,8 +493,42 @@ export interface StoryboardReadiness {
   forInfo: StoryboardReadinessItem[];
 }
 
-export type StoryboardStageId = "song" | "look" | "shots" | "drafts" | "final" | "lipsync" | "sound" | "check" | "export";
+/** The steps of the flow (schema 4), in order; `song` and `lipsync` only for a film cut to a song. */
+export type StoryboardStageId = "overview" | "song" | "style" | "cast" | "shots" | "pictures" | "clips" | "lipsync" | "timeline" | "export";
+/** Stage ids before the step flow; `LEGACY_STAGE_IDS` in `guide/stageLogic.ts` maps each to its step. */
+export type StoryboardLegacyStageId = "look" | "drafts" | "final" | "sound" | "check";
 export type StoryboardStageStatus = "not-started" | "in-progress" | "done" | "needs-attention";
+
+/** The step bar's short status line as a code and its numbers (`backend_service/storyboard/stages.py`). */
+export type StoryboardStageShortCode =
+  | "todo"
+  | "done"
+  | "picked"
+  | "pick-one"
+  | "skipped"
+  | "no-cast"
+  | "count"
+  | "shots"
+  | "length"
+  | "blank"
+  | "no-music"
+  | "no-music-yet"
+  | "music-in"
+  | "song-in"
+  | "stops"
+  | "exported";
+
+export interface StoryboardStageShort {
+  code: StoryboardStageShortCode;
+  /** count, picked: done so far; shots: how many shots; blank, stops: how many. */
+  n?: number;
+  /** count, picked: out of how many. */
+  total?: number;
+  /** shots, length: the shots' total seconds. */
+  seconds?: number;
+  /** length: the film's length in seconds. */
+  target?: number;
+}
 
 export interface StoryboardStage {
   id: StoryboardStageId;
@@ -474,6 +539,8 @@ export interface StoryboardStage {
   /** The one-sentence next step. */
   message: string;
   action: StoryboardGuideAction | null;
+  /** The step bar's short status line (absent from an older backend). */
+  short?: StoryboardStageShort;
 }
 
 /** The stage rail (audit changes 1 and 9); `current` is null when every stage is done. */
@@ -503,6 +570,16 @@ export interface StoryboardBoard {
   pos: Record<string, StoryboardBoardPos>;
 }
 
+/** The step a project reopens on: a step of the flow, or the Board (`freestyle`) or the Editor. */
+export type StoryboardFlowStep = "overview" | "style" | "cast" | "shots" | "pictures" | "clips" | "timeline" | "export" | "freestyle" | "editor";
+
+/** Schema 4: the step last open, and the optional steps the owner chose to skip. */
+export interface StoryboardFlow {
+  step: StoryboardFlowStep | null;
+  styleSkipped: boolean;
+  castSkipped: boolean;
+}
+
 export interface StoryboardProject {
   schemaVersion: number;
   revision: number;
@@ -524,6 +601,8 @@ export interface StoryboardProject {
   /** D0224: made from "Edit my own files" (opens on the Editor tab), and the project this one is a variant of. */
   editor?: boolean;
   variantOf?: string | null;
+  /** Schema 4: where the owner is in the step flow (not part of Undo); absent in older payloads. */
+  flow?: StoryboardFlow;
   shots: StoryboardShot[];
   audio: StoryboardAudioClip[];
   export: StoryboardExportSettings;
@@ -717,6 +796,49 @@ export interface StoryboardOpArgs {
   set_brand: {
     styleUse?: StoryboardStyleUse;
   };
+  /** Schema 4: use this candidate as the reference's picture (first in `images`); no `candidateId` un-picks. */
+  pick_candidate: { refId: string; candidateId?: string | null };
+  /** Schema 4: take candidates out; no `candidateIds`: every one but the picked one ("Clear the others"). One Undo. */
+  discard_candidates: { refId: string; candidateIds?: string[] | null };
+  /** Schema 4: the step last open and the skipped steps. Not part of Undo. */
+  set_flow: { step?: StoryboardFlowStep | null; styleSkipped?: boolean; castSkipped?: boolean };
+  /** Schema 4: the size each shot's clip is made at; no `shotIds`: every shot. */
+  set_clip_size: { size: StoryboardClipSize; shotIds?: string[] | null };
+  /** Schema 4: a new shot after `shotId` that starts from its last frame, same cast, size and (by default) length. */
+  extend_shot: { shotId: string; seconds?: number | null; title?: string | null; motionPrompt?: string | null };
+  /** Schema 4: who is in a shot (character ids); an in-every-shot character left off is left out of this shot. */
+  set_shot_cast: { shotId: string; characters: string[] };
+  /** Schema 4: many shots' lengths in one step (one Undo), 0.5 to 60 s each. */
+  set_lengths: { seconds: Record<string, number> };
+}
+
+/** `POST .../candidates`: make `count` (1 to 10) candidate pictures of one reference. */
+export interface StoryboardCandidateRequest {
+  refId: string;
+  count?: number;
+  /** null or absent: the reference's own `prompt`, else its description. */
+  prompt?: string | null;
+  /** null or absent: the project's picture model. */
+  model?: string | null;
+  revision?: number | null;
+}
+
+/** One candidate request (`backend_service/storyboard/candidates.py`); `made` lists the candidate ids added so far. */
+export interface StoryboardCandidateJob {
+  id: string;
+  projectId: string;
+  refId: string;
+  kind: StoryboardReferenceKind;
+  count: number;
+  prompt: string;
+  model: string | null;
+  /** `media/` paths given to the model as reference pictures (a character's: the picked style picture). */
+  references: string[];
+  state: "queued" | "running" | "done" | "failed" | "cancelled";
+  made: string[];
+  error: string | null;
+  createdAt: number;
+  finishedAt: number | null;
 }
 
 /** A shot the chat model proposed (S8). */

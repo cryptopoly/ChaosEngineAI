@@ -22,11 +22,14 @@ export interface CastTabProps {
   story: UseStoryboardResult;
   project: StoryboardProject;
   imageGallery: ImageOutputArtifact[];
+  /** The groups shown (the step flow: Cast shows characters and places, Style the styles); all three by default. */
+  kinds?: Kind[];
 }
 
 type Kind = "character" | "place" | "style";
+const ALL_KINDS: Kind[] = ["character", "place", "style"];
 
-export function CastTab({ story, project, imageGallery }: CastTabProps) {
+export function CastTab({ story, project, imageGallery, kinds = ALL_KINDS }: CastTabProps) {
   const { t } = useTranslation("studio");
   const { busy } = story;
   const [pickerFor, setPickerFor] = useState<StoryboardReference | null>(null);
@@ -79,7 +82,7 @@ export function CastTab({ story, project, imageGallery }: CastTabProps) {
     event.preventDefault();
     setDropOver(false);
     const files = picturesFrom(event.dataTransfer?.files, 8);
-    if (files.length === 0) return;
+    if (files.length === 0 || !kinds.includes("character")) return;
     setProblem(null);
     try {
       // `project` is not refreshed inside this loop: only the first dropped file can be the first character.
@@ -93,17 +96,19 @@ export function CastTab({ story, project, imageGallery }: CastTabProps) {
     }
   }
 
-  const groups: { kind: Kind; title: string; add: string; items: StoryboardReference[] }[] = [
+  const allGroups: { kind: Kind; title: string; add: string; items: StoryboardReference[] }[] = [
     { kind: "character", title: t("board.references.characters", { defaultValue: "Characters" }), add: t("board.references.addCharacter", { defaultValue: "Add character" }), items: characters },
     { kind: "place", title: t("board.references.places", { defaultValue: "Places" }), add: t("board.references.addPlace", { defaultValue: "Add place" }), items: places },
     { kind: "style", title: t("board.style.title", { defaultValue: "Style" }), add: t("board.style.add", { defaultValue: "Add style" }), items: styles },
   ];
+  const groups = allGroups.filter((group) => kinds.includes(group.kind));
+  const castShown = kinds.includes("character");
 
   return (
     <div
       className={`cast-tab${dropOver ? " cast-tab--over" : ""}`}
       onDragOver={(event) => {
-        if (!Array.from(event.dataTransfer?.types ?? []).includes("Files")) return;
+        if (!castShown || !Array.from(event.dataTransfer?.types ?? []).includes("Files")) return;
         event.preventDefault();
         setDropOver(true);
       }}
@@ -112,17 +117,19 @@ export function CastTab({ story, project, imageGallery }: CastTabProps) {
       }}
       onDrop={(event) => void onTabDrop(event)}
     >
-      <div className="cast-tab__head">
-        <div>
-          <h3>{t("cast.title", { defaultValue: "Cast and places" })}</h3>
-          <p className="muted-text">
-            {t("cast.subtitle", {
-              defaultValue: "Optional. A name, a few words and up to {max} pictures; shots that use it keep the same look. A film without characters works too.",
-              max: MAX_PICTURES,
-            })}
-          </p>
+      {castShown ? (
+        <div className="cast-tab__head">
+          <div>
+            <h3>{t("cast.title", { defaultValue: "Cast and places" })}</h3>
+            <p className="muted-text">
+              {t("cast.subtitle", {
+                defaultValue: "Optional. A name, a few words and up to {max} pictures; shots that use it keep the same look. A film without characters works too.",
+                max: MAX_PICTURES,
+              })}
+            </p>
+          </div>
         </div>
-      </div>
+      ) : null}
       {problem ? (
         <div className="callout error" role="alert">
           <p>{problem}</p>
@@ -185,9 +192,11 @@ export function CastTab({ story, project, imageGallery }: CastTabProps) {
           {group.kind === "style" && group.items.length > 0 ? <StyleUseField story={story} project={project} /> : null}
         </section>
       ))}
-      <p className="cast-tab__drop muted-text">
-        {t("cast.dropHint", { defaultValue: "Drop pictures anywhere on this tab to add a character named after each file." })}
-      </p>
+      {castShown ? (
+        <p className="cast-tab__drop muted-text">
+          {t("cast.dropHint", { defaultValue: "Drop pictures anywhere on this tab to add a character named after each file." })}
+        </p>
+      ) : null}
       {picking ? (
         <ReferenceImagePicker
           title={t("cast.pickerTitle", { defaultValue: "Add a picture of {name}", name: picking.name || t("cast.unnamed", { defaultValue: "Unnamed" }) })}

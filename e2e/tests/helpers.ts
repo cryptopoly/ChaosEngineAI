@@ -102,9 +102,9 @@ export async function openNewProjectDialog(page: Page): Promise<Locator> {
   return dialog;
 }
 
-export type ProjectTab = "Overview" | "Plan" | "Cast" | "Storyboard" | "Board" | "Mixer" | "Export";
+export type ProjectTab = "Overview" | "Style" | "Cast" | "Shots" | "Pictures" | "Clips" | "Timeline" | "Export" | "Board" | "Editor";
 
-/** Open a project from the list by its card, then one of its tabs. */
+/** Open a project from the list by its card, then one of its steps. */
 export async function openProject(page: Page, name: string, tab?: ProjectTab): Promise<void> {
   await goToProjects(page);
   await page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
@@ -115,22 +115,11 @@ export async function openProject(page: Page, name: string, tab?: ProjectTab): P
 }
 
 /**
- * The navigation row's item for each tab (D0178, D0230): a stage opens Cast (Cast), Plan (Shots), Storyboard (Drafts),
- * Mixer (Sound) and Export (Export); Overview and the Board keep their own items; without the guide the row names
- * the tabs.
+ * The step bar (the step flow, schema 4): each step's item starts with its name (then its short status line, such as
+ * "3 of 8"); the Board and the Editor are views after the steps.
  */
-const TAB_ITEM: Record<ProjectTab, string> = {
-  Overview: "Overview",
-  Plan: "(Shots|Plan)",
-  Cast: "Cast",
-  Storyboard: "(Drafts|Storyboard)",
-  Board: "Board",
-  Mixer: "(Sound|Mixer)",
-  Export: "Export",
-};
-
 export async function openProjectTab(page: Page, tab: ProjectTab): Promise<void> {
-  const button = page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: new RegExp(`^${TAB_ITEM[tab]}\\b`) });
+  const button = page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: new RegExp(`^${tab}\\b`) });
   await button.click();
   await expect(button).toHaveAttribute("aria-selected", "true");
 }

@@ -71,8 +71,8 @@ function take(id: string, still: string | null) {
 describe("old Storyboard tab ids (D-65)", () => {
   it("land on the one Projects entry: the list, or the last project's Storyboard or Mixer tab", () => {
     expect(resolveTabRequest("story-projects")).toEqual({ tab: "storyboard", storyboard: { projectId: null } });
-    expect(resolveTabRequest("story-board")).toEqual({ tab: "storyboard", storyboard: { tab: "storyboard" } });
-    expect(resolveTabRequest("story-mixer")).toEqual({ tab: "storyboard", storyboard: { tab: "mixer" } });
+    expect(resolveTabRequest("story-board")).toEqual({ tab: "storyboard", storyboard: { tab: "pictures" } });
+    expect(resolveTabRequest("story-mixer")).toEqual({ tab: "storyboard", storyboard: { tab: "timeline" } });
     expect(resolveTabRequest({ tab: "story-board" as never, storyboard: { projectId: "p1", tab: "cast" } })).toEqual({
       tab: "storyboard",
       storyboard: { projectId: "p1", tab: "cast" },
@@ -90,14 +90,23 @@ describe("project route storage", () => {
     expect(parseRoute("{not json")).toEqual({ projectId: null, tab: "overview", lastTabs: {} });
     expect(parseRoute(JSON.stringify({ projectId: "p1", tab: "board", lastTabs: { p1: "mixer", p2: "nope" } }))).toEqual({
       projectId: "p1",
-      tab: "mixer",
-      lastTabs: { p1: "mixer" },
+      tab: "timeline",
+      lastTabs: { p1: "timeline" },
     });
+  });
+
+  it("reads the tab ids from before the step flow as their steps", () => {
+    expect(parseRoute(JSON.stringify({ projectId: "p1", tab: "plan", lastTabs: { p1: "storyboard", p2: "mixer", p3: "cast" } }))).toEqual({
+      projectId: "p1",
+      tab: "shots",
+      lastTabs: { p1: "pictures", p2: "timeline", p3: "cast" },
+    });
+    expect(routeWith(parseRoute(null), "p1", "storyboard")).toMatchObject({ projectId: "p1", tab: "pictures" });
   });
 
   it("migrates the old open-project key once, onto the Storyboard tab", () => {
     window.localStorage.setItem(LEGACY_OPEN_KEY, "abc123");
-    expect(readRoute()).toEqual({ projectId: "abc123", tab: "storyboard", lastTabs: { abc123: "storyboard" } });
+    expect(readRoute()).toEqual({ projectId: "abc123", tab: "pictures", lastTabs: { abc123: "pictures" } });
     expect(window.localStorage.getItem(LEGACY_OPEN_KEY)).toBeNull();
     expect(JSON.parse(window.localStorage.getItem(ROUTE_KEY) ?? "{}").projectId).toBe("abc123");
   });
@@ -118,7 +127,7 @@ describe("project route storage", () => {
     expect(readRoute().projectId).toBeNull(); // no project was open: the list
     openProjectAt("p9", "export");
     applyStoryboardNavigation({ tab: "storyboard" });
-    expect(readRoute()).toMatchObject({ projectId: "p9", tab: "storyboard" });
+    expect(readRoute()).toMatchObject({ projectId: "p9", tab: "pictures" });
     applyStoryboardNavigation({ projectId: null });
     expect(readRoute().projectId).toBeNull();
     expect(heard).toHaveBeenCalledTimes(4);
@@ -279,7 +288,7 @@ describe("project shell header and cast card", () => {
     shots: [shot("s1", { status: "stale" })],
   } as unknown as StoryboardProject;
 
-  it("renders one navigation row with the open tab selected, counts on Cast and Storyboard, and Project settings", () => {
+  it("renders one step bar with the open step selected, counts on Cast and Clips, and Project settings", () => {
     const items = navItems(null);
     const html = renderToStaticMarkup(
       <ProjectShellHeader project={project} busy={false} conflict
@@ -289,8 +298,8 @@ describe("project shell header and cast card", () => {
         settings={<ProjectSettingsPopover project={project} busy={false} onRename={() => undefined} onOpenSettings={() => undefined} />} />,
     );
     expect(html.match(/role="tablist"/g)).toHaveLength(1);
-    // D0230: every tab is in the row, the Board and the Editor included; there is no More menu.
-    expect(html.match(/role="tab"/g)).toHaveLength(8);
+    // Every step is on the bar, then the Board and the Editor; there is no More menu.
+    expect(html.match(/role="tab"/g)).toHaveLength(10);
     expect(html).not.toContain(">More<");
     expect(html).toMatch(/aria-selected="true"[^>]*><span class="stage-rail__name">Cast/);
     expect(html).toContain("1 stale");

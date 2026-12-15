@@ -162,7 +162,7 @@ export function StudioJobCard({ toolCall }: { toolCall: ToolCallInfo }) {
         <button type="button" className="secondary-button studio-job-card__open" onClick={() => {
           // A storyboard job opens its own project on the Storyboard tab.
           const projectId = toolCall.arguments?.project_id;
-          if (tab === "storyboard" && typeof projectId === "string") openProjectAt(projectId, "storyboard");
+          if (tab === "storyboard" && typeof projectId === "string") openProjectAt(projectId, "pictures");
           openAppTab(tab);
         }}>
           {tab === "storyboard"

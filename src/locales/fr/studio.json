@@ -3953,5 +3953,43 @@
       "nonePictures": "Aucun plan ici ne peut créer plus d’images. Les plans verrouillés, les fichiers importés et les plans qui ne partent pas d’une image sont laissés de côté.",
       "noneClips": "Aucun plan ici ne peut encore créer plus de clips. Un plan a d’abord besoin d’une image ; les plans verrouillés et les fichiers importés sont laissés de côté."
     }
+  },
+  "flow": {
+    "step": {
+      "style": "Style",
+      "pictures": "Images",
+      "clips": "Clips",
+      "timeline": "Timeline"
+    },
+    "doTheRest": "Fais le reste pour moi",
+    "line": {
+      "position": "Étape {n} sur {count}",
+      "back": "Retour : {step}",
+      "next": "Suivant : {step}"
+    },
+    "action": {
+      "openStyle": "Ouvrir Style",
+      "openShots": "Ouvrir Plans",
+      "makePictures": "Créer les images"
+    },
+    "short": {
+      "todo": "À faire",
+      "done": "Fait",
+      "picked": "Choisi",
+      "pickedCount": "{n} choisis",
+      "pickOne": "À choisir",
+      "skipped": "Passé",
+      "noCast": "Sans distribution",
+      "count": "{n} sur {total}",
+      "shots": "{n, plural, one {# plan} other {# plans}}, {seconds} s",
+      "length": "{seconds} s sur {target} s",
+      "blank": "{n} sans texte",
+      "noMusic": "Sans musique",
+      "noMusicYet": "Pas encore de musique",
+      "musicIn": "Musique ajoutée",
+      "songIn": "Chanson ajoutée",
+      "stops": "{n} à corriger",
+      "exported": "Exporté"
+    }
   }
 }

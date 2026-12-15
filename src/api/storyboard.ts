@@ -10,6 +10,8 @@
 import { apiFetch, readErrorDetail } from "./index";
 import type {
   StoryboardBatchStatus,
+  StoryboardCandidateJob,
+  StoryboardCandidateRequest,
   StoryboardCutPlan,
   StoryboardSongAnalysis,
   StoryboardSongVocals,
@@ -212,7 +214,23 @@ export const storyboardOps = {
   addCaption: wrap("add_caption"),
   editCaption: wrap("edit_caption"),
   removeCaption: wrap("remove_caption"),
+  // Schema 4, the step flow (backend_service/storyboard/flow_ops.py).
+  pickCandidate: wrap("pick_candidate"),
+  discardCandidates: wrap("discard_candidates"),
+  setFlow: wrap("set_flow"),
+  setClipSize: wrap("set_clip_size"),
+  extendShot: wrap("extend_shot"),
+  setShotCast: wrap("set_shot_cast"),
+  setLengths: wrap("set_lengths"),
 };
+
+/**
+ * Ask for candidate pictures of a style, character or place (schema 4). Answers the queued job; until the generator
+ * is built the backend answers 501 with `detail.code` "not-built" and the job it would run.
+ */
+export async function requestStoryboardCandidates(projectId: string, body: StoryboardCandidateRequest): Promise<{ job: StoryboardCandidateJob }> {
+  return await request("POST", `${base(projectId)}/candidates`, body);
+}
 
 export async function undoStoryboard(projectId: string, revision: number): Promise<StoryboardProjectPayload> {
   return await request("POST", `${base(projectId)}/undo`, { revision });

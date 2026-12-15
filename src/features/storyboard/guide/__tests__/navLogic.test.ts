@@ -1,88 +1,93 @@
 import { describe, expect, it } from "vitest";
 import type { StoryboardStage, StoryboardStageId, StoryboardStageStatus } from "../../../../types";
 import { PROJECT_TABS } from "../../projectRoute";
-import { navItemId, navItems, selectedNavItem, STAGE_TAB } from "../navLogic";
+import { navItemId, navItems, neighbours, selectedNavItem, STAGE_TAB } from "../navLogic";
 import { railStages } from "../stageLogic";
 
 function stage(id: StoryboardStageId, status: StoryboardStageStatus = "not-started", extra: Partial<StoryboardStage> = {}): StoryboardStage {
   return { id, applies: true, optional: false, status, message: "", action: null, ...extra };
 }
 
+const IDS: StoryboardStageId[] = ["overview", "song", "style", "cast", "shots", "pictures", "clips", "lipsync", "timeline", "export"];
+
 function rail(current: StoryboardStageId | null, statuses: Partial<Record<StoryboardStageId, StoryboardStageStatus>> = {}) {
-  const ids: StoryboardStageId[] = ["song", "look", "shots", "drafts", "final", "lipsync", "sound", "check", "export"];
-  const stages = ids.map((id) =>
-    stage(id, statuses[id] ?? "not-started", id === "song" || id === "lipsync" ? { applies: false, optional: true } : id === "look" || id === "sound" ? { optional: true } : {}),
+  const stages = IDS.map((id) =>
+    stage(id, statuses[id] ?? "not-started", id === "song" || id === "lipsync" ? { applies: false, optional: true } : id === "style" || id === "cast" ? { optional: true } : {}),
   );
   return railStages({ current, stages });
 }
 
 function songRail(current: StoryboardStageId | null) {
-  const ids: StoryboardStageId[] = ["song", "look", "shots", "drafts", "final", "lipsync", "sound", "check", "export"];
-  return railStages({ current, stages: ids.map((id) => stage(id)) });
+  return railStages({ current, stages: IDS.map((id) => stage(id)) });
 }
 
-describe("the project's navigation row (D0178, D0230)", () => {
-  it("puts Overview and the Board first, the stages in order, then the Editor", () => {
-    const items = navItems(rail("shots"));
-    expect(items.map((item) => item.key)).toEqual([
-      "overview", "freestyle", "stage-look", "stage-shots", "stage-drafts", "stage-final", "stage-sound", "stage-check", "stage-export", "editor",
+describe("the project's step bar (the step flow)", () => {
+  it("puts the eight steps in order, then the Board and the Editor", () => {
+    expect(navItems(rail("shots")).map((item) => item.key)).toEqual([
+      "stage-overview", "stage-style", "stage-cast", "stage-shots", "stage-pictures", "stage-clips", "stage-timeline", "stage-export",
+      "freestyle", "editor",
     ]);
   });
 
-  it("has no second Cast item: the cast is the first stage", () => {
-    const items = navItems(rail("shots"));
-    expect(items.filter((item) => item.tab === "cast").map((item) => item.key)).toEqual(["stage-look"]);
-    expect(items.some((item) => item.key === "cast")).toBe(false);
-  });
-
-  it("with a song, leads the stages with Song and puts Lip sync after Final", () => {
+  it("with a song, puts Song after Overview and Lip sync after Clips", () => {
     expect(navItems(songRail("song")).map((item) => item.key)).toEqual([
-      "overview", "freestyle", "stage-song", "stage-look", "stage-shots", "stage-drafts", "stage-final", "stage-lipsync",
-      "stage-sound", "stage-check", "stage-export", "editor",
+      "stage-overview", "stage-song", "stage-style", "stage-cast", "stage-shots", "stage-pictures", "stage-clips", "stage-lipsync",
+      "stage-timeline", "stage-export", "freestyle", "editor",
     ]);
   });
 
-  it("gives an Editor project (D0224) only the Editor, the Mixer and Export", () => {
+  it("gives an Editor project (D0224) only the Editor, the Timeline and Export", () => {
     const items = navItems(rail("shots"), true);
-    expect(items.map((item) => item.key)).toEqual(["editor", "mixer", "export"]);
+    expect(items.map((item) => item.key)).toEqual(["editor", "timeline", "export"]);
     expect(selectedNavItem(items, "editor", null)?.key).toBe("editor");
-    expect(selectedNavItem(items, "mixer", null)?.key).toBe("mixer");
+    expect(selectedNavItem(items, "timeline", null)?.key).toBe("timeline");
   });
 
-  it("keeps every tab one click away", () => {
+  it("keeps every step and view one click away", () => {
     const items = navItems(rail("shots"));
     for (const tab of PROJECT_TABS) expect(items.some((item) => item.tab === tab)).toBe(true);
     expect(items[items.length - 1]?.key).toBe("editor");
   });
 
-  it("opens each stage's own tab", () => {
-    expect(STAGE_TAB).toMatchObject({ shots: "plan", drafts: "storyboard", final: "storyboard", sound: "mixer", check: "export", export: "export", look: "cast" });
+  it("opens each step's own screen; Song and Lip sync work in Shots", () => {
+    expect(STAGE_TAB).toEqual({
+      overview: "overview", song: "shots", style: "style", cast: "cast", shots: "shots", pictures: "pictures", clips: "clips",
+      lipsync: "shots", timeline: "timeline", export: "export",
+    });
   });
 
-  it("names the tabs instead when there is no guide", () => {
-    expect(navItems(null).map((item) => item.key)).toEqual(["overview", "freestyle", "plan", "cast", "storyboard", "mixer", "export", "editor"]);
+  it("names the steps instead when there is no guide", () => {
+    expect(navItems(null).map((item) => item.key)).toEqual([
+      "overview", "style", "cast", "shots", "pictures", "clips", "timeline", "export", "freestyle", "editor",
+    ]);
     expect(navItems(null).every((item) => item.kind === "tab")).toBe(true);
   });
 
-  it("marks the picked stage, else the current one on its tab, else the first one not done", () => {
-    const items = navItems(rail("final", { shots: "done", drafts: "done" }));
-    expect(selectedNavItem(items, "storyboard", null)?.key).toBe("stage-final");
-    expect(selectedNavItem(items, "storyboard", "drafts")?.key).toBe("stage-drafts");
-    // A picked stage on another tab does not move the mark.
-    expect(selectedNavItem(items, "storyboard", "sound")?.key).toBe("stage-final");
-    expect(selectedNavItem(items, "export", null)?.key).toBe("stage-check");
-    expect(selectedNavItem(items, "plan", null)?.key).toBe("stage-shots");
+  it("marks the step named after the screen, and the picked one when it opens this screen", () => {
+    const items = navItems(songRail("clips"));
+    expect(selectedNavItem(items, "pictures", null)?.key).toBe("stage-pictures");
+    expect(selectedNavItem(items, "clips", null)?.key).toBe("stage-clips");
+    expect(selectedNavItem(items, "shots", null)?.key).toBe("stage-shots");
+    expect(selectedNavItem(items, "shots", "song")?.key).toBe("stage-song");
+    expect(selectedNavItem(items, "shots", "lipsync")?.key).toBe("stage-lipsync");
+    // A picked step on another screen does not move the mark.
+    expect(selectedNavItem(items, "pictures", "timeline")?.key).toBe("stage-pictures");
   });
 
-  it("marks Overview, the Board and the Editor on their own tabs, and the Cast stage on the Cast tab", () => {
+  it("marks the Board and the Editor on their own screens", () => {
     const items = navItems(rail("shots"));
-    expect(selectedNavItem(items, "overview", null)?.key).toBe("overview");
     expect(selectedNavItem(items, "freestyle", null)?.key).toBe("freestyle");
     expect(selectedNavItem(items, "editor", null)?.key).toBe("editor");
-    expect(selectedNavItem(items, "cast", null)?.key).toBe("stage-look");
-    expect(selectedNavItem(items, "cast", "look")?.key).toBe("stage-look");
-    // Without the guide the Cast tab has its own item.
     expect(selectedNavItem(navItems(null), "cast", null)?.key).toBe("cast");
+  });
+
+  it("gives Back and Next over the steps only", () => {
+    const items = navItems(rail("shots"));
+    const at = (key: string) => items.find((item) => item.key === key) ?? null;
+    expect(neighbours(items, at("stage-overview"))).toEqual({ prev: null, next: at("stage-style") });
+    expect(neighbours(items, at("stage-shots"))).toEqual({ prev: at("stage-cast"), next: at("stage-pictures") });
+    expect(neighbours(items, at("stage-export"))).toEqual({ prev: at("stage-timeline"), next: null });
+    expect(neighbours(items, at("freestyle"))).toEqual({ prev: null, next: null });
   });
 
   it("gives each item an id for the tab panel's label", () => {

@@ -3953,5 +3953,43 @@
       "nonePictures": "這裡沒有能再做圖片的鏡頭。已鎖定的鏡頭、上傳的內容和不從圖片開始的鏡頭都會被略過。",
       "noneClips": "這裡還沒有能再做片段的鏡頭。鏡頭需要先有圖片；已鎖定的鏡頭和上傳的內容會被略過。"
     }
+  },
+  "flow": {
+    "step": {
+      "style": "風格",
+      "pictures": "畫面",
+      "clips": "片段",
+      "timeline": "時間軸"
+    },
+    "doTheRest": "剩下的交給我",
+    "line": {
+      "position": "第 {n} 步，共 {count} 步",
+      "back": "返回：{step}",
+      "next": "下一步：{step}"
+    },
+    "action": {
+      "openStyle": "開啟風格",
+      "openShots": "開啟鏡頭",
+      "makePictures": "產生畫面"
+    },
+    "short": {
+      "todo": "待完成",
+      "done": "已完成",
+      "picked": "已選",
+      "pickedCount": "已選 {n} 個",
+      "pickOne": "選一個",
+      "skipped": "已略過",
+      "noCast": "沒有角色",
+      "count": "{n}/{total}",
+      "shots": "{n} 個鏡頭，{seconds} 秒",
+      "length": "{seconds} 秒 / {target} 秒",
+      "blank": "{n} 個沒有文字",
+      "noMusic": "無音樂",
+      "noMusicYet": "還沒有音樂",
+      "musicIn": "已有音樂",
+      "songIn": "已有歌曲",
+      "stops": "{n} 項待修正",
+      "exported": "已匯出"
+    }
   }
 }

@@ -13,6 +13,22 @@ export const MAX_FILM_SECONDS = 600;
 /** The music is made this much longer than the film and faded out at the end (D0243, question 8). */
 export const MUSIC_TAIL_SECONDS = 10;
 
+/**
+ * How long the film's music is: the shots' total (else the length asked) plus the tail, 10 s to 10 min. The same rule
+ * as the backend's `score.score_seconds`, which the Timeline's Music card and the step line use.
+ */
+export function musicSecondsFor(shotSeconds: readonly number[], asked: number | null | undefined): number {
+  const film = shotSeconds.reduce((sum, n) => sum + (Number.isFinite(n) ? n : 0), 0) || (asked ?? 0);
+  return Math.max(10, Math.min(600, Math.round(film) + MUSIC_TAIL_SECONDS));
+}
+
+/** Whether the film's music model can run here: the chosen row, or (Automatic) any row. Null while the rows load. */
+export function musicModelReady(rows: readonly { id: string; ready?: boolean; availableLocally?: boolean }[] | null, choice: string | null | undefined): boolean | null {
+  if (rows === null) return null;
+  const ready = (row: { ready?: boolean; availableLocally?: boolean }) => row.ready ?? Boolean(row.availableLocally);
+  return choice ? rows.some((row) => row.id === choice && ready(row)) : rows.some(ready);
+}
+
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
 /** "15 s", "1 min", "1 min 30 s". */
@@ -54,8 +70,9 @@ export interface TimeTableInput {
   pictures: StoryboardEstimate | null;
   draftClips: StoryboardEstimate | null;
   fullClips: StoryboardEstimate | null;
-  /** The music estimate in seconds; "none" when the film has no music; null when it is not known. */
-  music: { seconds: number } | "none" | null;
+  /** The music estimate in seconds; "none" when the film has no music; "no-model" when no music model can run here;
+   *  null when it is not known. */
+  music: { seconds: number } | "none" | "no-model" | null;
   musicSeconds: number;
 }
 
@@ -70,7 +87,9 @@ function fromEstimate(estimate: StoryboardEstimate | null, part: "stillSeconds" 
 export function timeRows(input: TimeTableInput): TimeRow[] {
   const music: TimeFigure = input.music === "none"
     ? { seconds: 0, measured: false, why: "none" }
-    : { seconds: input.music?.seconds ?? null, measured: false };
+    : input.music === "no-model"
+      ? { seconds: null, measured: false, why: "no-model" }
+      : { seconds: input.music?.seconds ?? null, measured: false };
   return [
     { id: "pictures", figure: fromEstimate(input.pictures, "stillSeconds", input.shots), count: input.pictures?.stills ?? input.shots },
     { id: "draftClips", figure: fromEstimate(input.draftClips, "clipSeconds", input.shots), count: input.seconds },

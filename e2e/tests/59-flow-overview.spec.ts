@@ -116,6 +116,9 @@ test.describe("Overview", () => {
     for (const row of ["pictures", "draftClips", "fullClips"]) {
       await expect(time.locator(`[data-row="${row}"]`)).toContainText(/Measured|Estimated|Not known/);
     }
+    // No music model is installed in this run: the music line says so instead of pricing one (review M4).
+    await expect(time.locator('[data-row="music"]')).toContainText("Not known: no model installed");
+    await expect(time.locator('[data-row="music"]')).not.toContainText("Estimated");
     const empty = await seedProject(request, { name: "Flow Times Empty" });
     await openProject(page, empty.name, "Overview");
     await expect(page.getByRole("region", { name: "What it takes" }).locator('[data-row="pictures"]')).toContainText("Once the shots are written");

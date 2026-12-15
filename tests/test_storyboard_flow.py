@@ -301,6 +301,34 @@ class StepRuleTests(Case):
         self.assertEqual((clips["status"], clips["short"], clips["action"]),
                          ("in-progress", {"code": "count", "n": 1, "total": 3}, "make-clips"))
 
+    def test_the_step_shown_is_the_running_batch_not_the_newest(self):
+        """Run 2 (final): clips queued behind running pictures showed "Clips · Making" while pictures were made."""
+        from backend_service.storyboard.models import BatchRecord, BatchResult
+
+        project = self.new(shots=2)
+        a, b = (s.id for s in project.shots)
+
+        def batches(p, folder):
+            p.batches = [
+                BatchRecord(id="b1", what="still", state="running", results=[
+                    BatchResult(shotId=a, kind="still", state="done"), BatchResult(shotId=b, kind="still", state="running")]),
+                BatchRecord(id="b2", what="clip", state="queued", draft=True, results=[
+                    BatchResult(shotId=a, kind="clip"), BatchResult(shotId=b, kind="clip")]),
+            ]
+
+        project = self.store.mutate(project.id, None, batches, "test_batches", reversible=False)
+        self.assertEqual(self.stage(project, "pictures")["short"], {"code": "making", "n": 1, "total": 2})
+        self.assertNotEqual(self.stage(project, "clips")["short"]["code"], "making")
+
+        def queued_only(p, folder):
+            p.batches[0].state = "queued"
+            p.batches[0].results[1].state = "queued"
+
+        # Nothing running: the earliest batch still to run is the one shown.
+        project = self.store.mutate(project.id, None, queued_only, "test_batches", reversible=False)
+        self.assertEqual(self.stage(project, "pictures")["short"]["code"], "making")
+        self.assertNotEqual(self.stage(project, "clips")["short"]["code"], "making")
+
     def test_an_extend_shot_counts_no_picture_made(self):
         """Review m6: a film with no picture at all reads 0 of 1, not 1 of 2, when its second shot extends the first."""
         project = self.new(shots=1)

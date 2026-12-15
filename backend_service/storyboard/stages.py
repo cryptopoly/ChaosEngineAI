@@ -48,17 +48,18 @@ def _clock(seconds: float) -> str:
 
 
 def _batch_state(project: Project) -> tuple[str | None, set[str], Any]:
-    """The state of the newest batch that still counts (queued or running, or paused with steps nobody has made since:
-    a paused batch that a later batch or the shots' own takes cover is left behind, ``batch_queue.superseded``), and
-    the kinds of step it has left (``still``, ``clip``), and the batch. A step is live for the batch while it has a step
-    of its kind left: Pictures for pictures, Clips for clips (review M2)."""
+    """The state of the batch that counts now: the running one, else the earliest that still counts (queued, or paused
+    with steps nobody has made since: a paused batch that a later batch or the shots' own takes cover is left behind,
+    ``batch_queue.superseded``); the kinds of step it has left (``still``, ``clip``), and the batch. A step is live
+    for the batch while it has a step of its kind left: Pictures for pictures, Clips for clips (review M2). Run 2:
+    the newest batch was read, so clips queued behind running pictures showed "Clips · Making"."""
     from backend_service.storyboard.batch_queue import superseded
 
     live = [b for b in project.batches if b.state in ("queued", "running")
             or (b.state == "paused" and not superseded(project, b))]
     if not live:
         return None, set(), None
-    record = live[-1]
+    record = next((b for b in live if b.state == "running"), live[0])
     kinds = {r.kind for r in record.results if r.state in ("queued", "running")}
     if not kinds and record.state == "queued":
         kinds = {r.kind for r in record.results} or {"clip"}

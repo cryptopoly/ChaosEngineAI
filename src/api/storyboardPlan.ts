@@ -20,6 +20,9 @@ export type StoryboardStyleMode = "pictures" | "words" | "none";
 
 export interface StoryboardPlanStatus {
   chatModel: { name: string; ref: string; vision: boolean } | null;
+  /** The longest shot to plan (the Shots step's length fit): what fits in memory at the film's size, or the clip
+   *  model's limit. Absent from an older backend. */
+  shotCap?: { seconds: number; reason: "memory" | "model" };
   style: {
     mode: StoryboardStyleMode;
     stillModel: string | null;
@@ -45,6 +48,9 @@ export interface StoryboardProposal extends StoryboardModelFacts {
   maxShots?: number;
   /** What filling a short reply did, or null when it was long enough. */
   filled?: StoryboardFill | null;
+  /** How many shot lengths were fitted to the asked length, and the shots' total after it. */
+  fitted?: number;
+  total?: number;
 }
 
 export interface StoryboardFill {

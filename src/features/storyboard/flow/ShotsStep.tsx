@@ -1,11 +1,226 @@
-/** Step 4, Shots (WP4): the shot list, edited in place, with the length bar, Extend and each shot's cast. Today's
- * Plan tab (with the Song section of a film cut to a song) until WP4 replaces it. */
-import { PlanTab } from "../PlanTab";
+/**
+ * Step 4, Shots (WP4): the shot list, edited in place. Each shot has a title, "What we see", "What moves", a length and
+ * the cast in it; Add, Extend, move and remove are ordinary ops (Undo works). The length card shows the total against
+ * the film's length with "Spread N s over the shots". The writer (the loaded chat model) writes only when asked:
+ * "Suggest shots" lands its shots as the film's shots (one Undo takes them away), "Redo all shots" writes them again,
+ * and each shot's "Rewrite" is offered as Use this / Keep mine. A film cut to a song keeps its Song section here.
+ */
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
+import { proposeStoryboardPlan } from "../../../api/storyboardPlan";
+import type { StoryboardProject } from "../../../types";
+import { hasCast, plannedShotFromProposal } from "../castLock";
+import { useLeadHold } from "../lead/LeadHold";
+import { PlanModelBar } from "../PlanModelBar";
+import { planOf } from "../planLogic";
+import { isMusicVideo } from "../projectRoute";
+import { SongPanel } from "../song/SongPanel";
+import { failureOf, usePlanStatus } from "../usePlan";
+import { LengthCard } from "./shots/LengthCard";
+import { ShotRow } from "./shots/ShotRow";
+import { PenIcon, WarnIcon } from "./shots/ShotsIcons";
+import { filmTotal, shotCapOf } from "./shots/shotsLogic";
 import type { FlowStepProps } from "./stepProps";
+import "../plan.css";
+import "./shots/shots.css";
 
-export function ShotsStep({ story, project, deps, onTab, onOpenShot, leadCard }: FlowStepProps) {
+/** What the last Suggest or Redo landed, while it is still the project's newest change (its Undo takes it away). */
+interface Landed {
+  count: number;
+  total: number;
+  redo: boolean;
+  revision: number | null;
+}
+
+function songShown(project: StoryboardProject, guide: FlowStepProps["guide"]): boolean {
+  if (project.song || isMusicVideo(project.id)) return true;
+  return Boolean(guide?.stages.stages.some((stage) => (stage.id === "song" || stage.id === "lipsync") && stage.applies));
+}
+
+export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focus, leadCard }: FlowStepProps) {
+  const { t } = useTranslation("studio");
+  const chat = deps.chat ?? {};
+  const plan = planOf(project);
+  const d = project.defaults;
+  const statusKey = `${chat.loadedChatModel ?? ""}|${d.width}x${d.height}|${d.fps}|${d.videoModel ?? ""}`;
+  const { status, reload } = usePlanStatus(project.id, statusKey);
+  const hold = useLeadHold();
+  const chatModel = status?.chatModel ?? null;
+  const canAsk = Boolean(chatModel) && hold === null;
+  const cap = shotCapOf(status?.shotCap);
+  const withSong = songShown(project, guide);
+  const target = project.song ? null : plan.filmSeconds;
+  const [writing, setWriting] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [landed, setLanded] = useState<Landed | null>(null);
+  const modelBar = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+
+  // The Undo offered under a Suggest or Redo stays only while that change is the newest one.
+  useEffect(() => {
+    if (!landed) return;
+    if (landed.revision === null) setLanded({ ...landed, revision: project.revision });
+    else if (landed.revision !== project.revision) setLanded(null);
+  }, [landed, project.revision]);
+
+  // Another step asked for a shot: bring it into view.
+  useEffect(() => {
+    if (!focus.shotId) return;
+    list.current?.querySelector<HTMLElement>(`[data-shot-id="${focus.shotId}"]`)?.scrollIntoView?.({ block: "nearest" });
+    focus.onFocused();
+  }, [focus]);
+
+  const showModelMissing = () => {
+    void reload();
+    modelBar.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  };
+
+  async function write(redo: boolean) {
+    if (!canAsk) {
+      showModelMissing();
+      return;
+    }
+    setWriting(true);
+    setProblem(null);
+    try {
+      const next = await proposeStoryboardPlan(project.id, { brief: plan.brief, filmSeconds: target });
+      const shots = next.shots.map((shot) => plannedShotFromProposal(shot, project));
+      if (await story.op("apply_plan", { mode: "replace", shots })) {
+        setLanded({ count: shots.length, total: filmTotal(shots), redo, revision: null });
+      }
+    } catch (err) {
+      const failure = failureOf(err);
+      if (failure.code === "no-model") void reload();
+      setProblem(failure.message);
+    } finally {
+      setWriting(false);
+    }
+  }
+
+  async function load(key: string) {
+    if (!chat.onLoadChatModel) return;
+    setLoading(true);
+    try {
+      await chat.onLoadChatModel(key);
+    } finally {
+      setLoading(false);
+      void reload();
+    }
+  }
+
+  const noBrief = !plan.brief.trim();
+  const kept = project.proposal ?? null;
+  const writerButton = (label: string, redo: boolean, primary = false) => (
+    <button type="button" className={primary && !writing ? "primary-button" : `flow-writer-button${writing ? " is-writing" : ""}`}
+      disabled={writing || noBrief || hold !== null || story.busy} title={hold ?? (noBrief ? t("flow.shots.needBrief", { defaultValue: "Write a few words about the film on Overview first." }) : undefined)}
+      onClick={() => void write(redo)}>
+      <PenIcon />
+      {writing ? t("flow.shots.writingShots", { defaultValue: "Writing the shots…" }) : label}
+    </button>
+  );
+  const addShot = (
+    <button type="button" className="secondary-button small-button" disabled={story.busy} onClick={() => void story.op("add_shot", {})}>
+      {t("flow.shots.add", { defaultValue: "Add a shot" })}
+    </button>
+  );
+
   return (
-    <PlanTab story={story} project={project} imageGallery={deps.imageGallery} chat={deps.chat ?? {}} onTab={onTab}
-      onOpenShot={(shotId, field) => onOpenShot(shotId, field)} leadCard={leadCard} />
+    <div className="flow-shots">
+      <div className="flow-shots__main">
+        <div ref={modelBar}>
+          <PlanModelBar chatModel={chatModel} known={status !== null} choices={chat.chatModels ?? []} preferredKey={chat.preferredChatModel}
+            loading={loading} onLoad={chat.onLoadChatModel ? (key) => void load(key) : undefined} />
+        </div>
+
+        {withSong ? <SongPanel story={story} project={project} onOpenShot={(shotId, field) => onOpenShot(shotId, field)} /> : null}
+
+        {problem ? (
+          <div className="callout error" role="alert">
+            <p>{problem}</p>
+          </div>
+        ) : null}
+
+        {kept && kept.shots.length > 0 ? (
+          <div className="flow-shots__callout" role="status">
+            <p>{t("flow.shots.kept", { defaultValue: "The project lead wrote {n, plural, one {# shot} other {# shots}} for this film.", n: kept.shots.length })}</p>
+            <div className="flow-shots__actions">
+              <button type="button" className="primary-button small-button" disabled={story.busy}
+                onClick={() => void story.op("apply_plan", { mode: "replace", shots: kept.shots.map((shot) => plannedShotFromProposal(shot, project)) })}>
+                {t("flow.shots.keptUse", { defaultValue: "Use them" })}
+              </button>
+              <button type="button" className="secondary-button small-button" disabled={story.busy} onClick={() => void story.op("drop_proposal", {})}>
+                {t("flow.shots.keptDrop", { defaultValue: "Discard" })}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {landed ? (
+          <div className="flow-shots__callout flow-shots__landed" role="status">
+            <p>
+              {landed.redo
+                ? t("flow.shots.landedRedo", {
+                    defaultValue: "New shots: {n, plural, one {# shot} other {# shots}}, {seconds} s. Change any of them; Undo brings the old ones back.",
+                    n: landed.count,
+                    seconds: landed.total,
+                  })
+                : t("flow.shots.landed", {
+                    defaultValue: "The writer wrote {n, plural, one {# shot} other {# shots}}, {seconds} s. Change any of them; Undo takes them away.",
+                    n: landed.count,
+                    seconds: landed.total,
+                  })}
+            </p>
+            <button type="button" className="secondary-button small-button" disabled={story.busy} onClick={() => void story.undo()}>
+              {t("flow.shots.undo", { defaultValue: "Undo" })}
+            </button>
+          </div>
+        ) : null}
+
+        {project.shots.length === 0 ? (
+          <div className="flow-shots__empty">
+            <p>
+              {target
+                ? t("flow.shots.emptyLength", { defaultValue: "No shots yet. The writer can suggest them from the brief, the length ({seconds} s), the style and the cast. You can change every one.", seconds: target })
+                : t("flow.shots.empty", { defaultValue: "No shots yet. The writer can suggest them from the brief, the style and the cast. You can change every one." })}
+            </p>
+            <div className="flow-shots__actions">
+              {writerButton(t("flow.shots.suggest", { defaultValue: "Suggest shots" }), false, true)}
+              <button type="button" className="secondary-button" disabled={story.busy} onClick={() => void story.op("add_shot", {})}>
+                {t("flow.shots.addByHand", { defaultValue: "Add a shot by hand" })}
+              </button>
+            </div>
+            {noBrief ? (
+              <div className="flow-shots__actions">
+                <span className="muted-text">{t("flow.shots.needBrief", { defaultValue: "Write a few words about the film on Overview first." })}</span>
+                <button type="button" className="secondary-button small-button" onClick={() => onTab("overview")}>
+                  {t("flow.shots.toOverview", { defaultValue: "Go to Overview" })}
+                </button>
+              </div>
+            ) : null}
+            {!hasCast(project) ? (
+              <div className="flow-shots__callout flow-shots__callout--warn">
+                <WarnIcon />
+                <p>{t("flow.shots.noCastYet", { defaultValue: "There is no cast yet. Shots written now cannot use character pictures." })}</p>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <>
+            <LengthCard story={story} shots={project.shots} target={target} cap={cap}
+              actions={<>{writerButton(t("flow.shots.redo", { defaultValue: "Redo all shots" }), true)}{addShot}</>} />
+            <ol className="flow-shots__list" ref={list}
+              style={{ "--flow-shot-ratio": d.exportPreset.replace(":", " / ") } as CSSProperties}>
+              {project.shots.map((shot, index) => (
+                <ShotRow key={shot.id} story={story} project={project} shot={shot} number={index + 1} cap={cap}
+                  canAsk={canAsk} hold={hold} onModelMissing={showModelMissing} />
+              ))}
+            </ol>
+            <div className="flow-shots__actions">{addShot}</div>
+          </>
+        )}
+      </div>
+      <aside className="flow-shots__aside">{leadCard}</aside>
+    </div>
   );
 }

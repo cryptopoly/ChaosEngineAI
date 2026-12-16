@@ -143,6 +143,11 @@ def run(h: Any, cap: Any) -> Any:
             return "fail", f"missing outputs {want} in {extras}", {}
         return "pass", "", {"warnings": job.get("warnings", []), "extras": extras}
 
+    def colour():
+        from e2e_phases.colour_finish import check
+
+        return check(h, call, op, state)
+
     def cancel_and_resume():
         op("edit_shot", {"shotId": state["first"], "trimIn": 0.1})  # a new hash: its intermediate is rebuilt
         if start_export() != 200:
@@ -215,6 +220,7 @@ def run(h: Any, cap: Any) -> Any:
             ("captions: edit and write an .srt", captions),
             ("export for an editor (.otio)", otio),
             ("export with burned-in captions, an .srt and lane stems", export_all),
+            ("colour match: scenes, before and after frames, a shot left unmatched (B1490)", colour),
             ("cancel an export, then resume it", cancel_and_resume),
             ("make captions from the voice clip (speech model)", stt),
             (no_project[0], first_clip_eta),

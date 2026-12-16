@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass
 from typing import Callable, Sequence
 
+from backend_service.storyboard.colour import grain_filter, shot_key_part as colour_key_part
 from backend_service.storyboard.render_plan import AudioInput, CardInput, RenderPlan, ShotInput, Transition
 
 ENGINE_VERSION = "2"  # 2: a clip near the film's shape fills the frame (FILL_TOLERANCE)
@@ -85,6 +86,7 @@ def shot_cache_key(shot: ShotInput, plan: RenderPlan) -> str:
         ENGINE_VERSION, shot.hash, plan.width, plan.height, plan.fps, plan.preview, shot.trim_in,
         shot.trim_out, shot.speed, "-inf" if shot.native_sound_db == -math.inf else shot.native_sound_db,
         *(["still"] if shot.still else []),  # only for held pictures, so the clips' cached files keep their names
+        *colour_key_part(shot, plan),  # [] without a colour change, so those files keep their names too
     ], separators=(",", ":"))
     return hashlib.sha256(payload.encode()).hexdigest()
 
@@ -110,24 +112,26 @@ def _samples(frames: int, fps: int) -> int:
 FILL_TOLERANCE = 0.05
 
 
-def _scale_chain(plan: RenderPlan) -> str:
+def _scale_chain(plan: RenderPlan, colour: str | None = None) -> str:
     w, h = plan.width, plan.height
     ratio = f"{w}/{h}"
     # Fit the height when the source is wider than the film and near its shape (fill), or narrower and not near (bars).
     by_height = f"eq(gt(a,{ratio}),lt(abs(a/({ratio})-1),{FILL_TOLERANCE}))"
     scale = (f"scale=w='if({by_height},ceil(({h}*a-0.01)/2)*2,{w})':h='if({by_height},{h},ceil(({w}/a-0.01)/2)*2)'")
-    return (f"fps={plan.fps},{scale},crop=w='min(iw,{w})':h='min(ih,{h})',"
+    colour = f"{colour}," if colour else ""  # before the bars, so they stay black
+    return (f"fps={plan.fps},{scale},crop=w='min(iw,{w})':h='min(ih,{h})',{colour}"
             f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,settb=AVTB")
 
 
 def build_shot_graph(shot: ShotInput, plan: RenderPlan, has_audio: bool, frames: int,
-                     src_in: float, src_out: float) -> str:
+                     src_in: float, src_out: float, colour: str | None = None) -> str:
+    """``colour`` is the shot's colour filter (``colour.Finisher.lut_filter``), applied in this same encode."""
     samples = _samples(frames, plan.fps)
     trim = f"start={_f(src_in)}:end={_f(src_out)}"
     video = f"[0:v]trim={trim},setpts=PTS-STARTPTS"
     if shot.speed != 1.0:
         video += f",setpts=PTS/{_f(shot.speed)}"
-    video += (f",{_scale_chain(plan)},tpad=stop_mode=clone:stop={frames},trim=end_frame={frames},"
+    video += (f",{_scale_chain(plan, colour)},tpad=stop_mode=clone:stop={frames},trim=end_frame={frames},"
               f"setpts=N/(FRAME_RATE*TB)[v]")
     if has_audio:
         audio = f"[0:a]atrim={trim},asetpts=PTS-STARTPTS"
@@ -229,12 +233,13 @@ def build_mix_graph(lanes: Sequence[Lane], total_samples: int, loudnorm: str | N
                     logo: "LogoOverlay | None" = None,
                     captions_fonts: str | None = None,
                     native_fade: tuple[float, float] | None = None,
-                    video_fade: tuple[float, float] | None = None) -> tuple[str, list[str]]:
+                    video_fade: tuple[float, float] | None = None,
+                    grain: float = 0.0) -> tuple[str, list[str]]:
     """The audio graph (plus the corner logo and captions burn-in when asked). Returns (graph, warnings).
 
     ``native_fade`` is the (start, length) of the fade-out on the shots' own sound at the film's end.
     ``video_fade`` is the (start, length) of a fade to black on the picture at the film's end (the film is
-    re-encoded then; the caller passes it for a final render only)."""
+    re-encoded then; the caller passes it for a final render only). ``grain`` is the film's grain strength (0: none)."""
     total = total_samples / SAMPLE_RATE
     warnings: list[str] = []
     lines = [f"[0:a]aresample={SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
@@ -311,7 +316,7 @@ def build_mix_graph(lanes: Sequence[Lane], total_samples: int, loudnorm: str | N
     else:
         joined = "".join(f"[{x}]" for x in mix_inputs)
         lines.append(f"{joined}amix=inputs={len(mix_inputs)}:normalize=0:duration=first,{tail}")
-    if captions_name or upscale_to or logo or video_fade:
+    if captions_name or upscale_to or logo or video_fade or grain:
         source = "0:v"
         if logo:  # under the captions, so a caption is never hidden by the logo
             lines.append(logo_chain(logo, "0:v", "vlogo"))
@@ -323,6 +328,8 @@ def build_mix_graph(lanes: Sequence[Lane], total_samples: int, loudnorm: str | N
             video.append(f"subtitles=filename={captions_name}{fonts}{styled}")
         if upscale_to:
             video.append(upscale_filter(upscale_to))
+        if grain:  # at the final size, so it stays fine
+            video.append(grain_filter(grain))
         if video_fade:  # last, so the fade also covers the captions and the logo
             video.append(f"fade=t=out:st={_f(video_fade[0])}:d={_f(video_fade[1])}")
         lines.append(f"[{source}]{','.join(video) or 'null'}[vout]")

@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from backend_service.storyboard import ffmpeg_bin
+from backend_service.storyboard import colour as colour_module, ffmpeg_bin
 from backend_service.storyboard.assemble_graphs import (  # noqa: F401 - re-exported for callers and tests
     ENGINE_VERSION,
     SAMPLE_RATE,
@@ -468,6 +468,25 @@ def _upright_still(path: str, work: Path, run_id: str, scratch: list[Path]) -> s
     return str(target)
 
 
+def _colour_filters_check(plan: RenderPlan, warnings: list[str]) -> RenderPlan:
+    """The plan without the colour parts this ffmpeg cannot do (said in the warnings), so the film still renders and
+    no intermediate is cached under a colour it did not get."""
+    colour = plan.colour
+    if colour is None:
+        return plan
+    filters = ffmpeg_bin.ffmpeg_filters()
+    match, look, grain = colour.match_strength, colour.look, colour.grain
+    if (match > 0 or look != "none") and "lut3d" not in filters:
+        warnings.append("Colour matching and the look were left out: this build of ffmpeg has no 'lut3d' filter.")
+        match, look = 0.0, "none"
+    if grain and "noise" not in filters:
+        warnings.append("Grain was left out: this build of ffmpeg has no 'noise' filter.")
+        grain = 0.0
+    if match == 0 and look == "none" and not grain:
+        return dataclasses.replace(plan, colour=None)
+    return dataclasses.replace(plan, colour=dataclasses.replace(colour, match_strength=match, look=look, grain=grain))
+
+
 def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
            cancel_event: threading.Event | None = None, shot_upscaler: ShotUpscaler | None = None) -> RenderResult:
     plan = plan.validate()
@@ -475,6 +494,7 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
     warnings: list[str] = []
     work = Path(plan.work_dir)
     work.mkdir(parents=True, exist_ok=True)
+    plan = _colour_filters_check(plan, warnings)
     prune_intermediates(work, set(intermediate_names(plan)))
     if plan.captions_srt and "subtitles" not in ffmpeg_bin.ffmpeg_filters():
         warnings.append("Captions were not burned in: this build of ffmpeg has no 'subtitles' filter. "
@@ -520,6 +540,7 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
         compute_join_offsets([s[0] / plan.fps for s in spans],
                              [_fade_frames(s.transition_in, plan.fps) / plan.fps for s in plan.shots])
         names, frames_list, rendered, cached = [], [], 0, 0
+        finisher = colour_module.Finisher(plan, work, ffmpeg_bin.ffmpeg_exe()) if plan.colour else None
         for index, (shot, info, span) in enumerate(zip(plan.shots, infos, spans)):
             frames, src_in, src_out = span
             frames_list.append(frames)
@@ -531,8 +552,16 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
                 cached += 1
                 report(1.0)
                 continue
+            colour_filter = None
+            if finisher is not None:  # the shot's colour LUT, applied in this same encode
+                lut = work / f"{run_id}-colour{index}.cube"
+                scratch.append(lut)
+                try:
+                    colour_filter = finisher.lut_filter(shot, lut.name)
+                except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+                    raise RenderError(f"shot {shot.id}: the colour match could not read the clip ({exc})") from exc
             graph = script(f"shot{index}.txt", build_shot_graph(shot, plan, info["has_audio"], frames,
-                                                                 src_in, src_out))
+                                                                 src_in, src_out, colour_filter))
             tmp = work / f"{run_id}-{name}"
             scratch.append(tmp)
             source = _inp(shot.video)
@@ -693,11 +722,12 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
 
         upscale_to = None if plan.preview else plan.upscale_to
         style = caption_force_style(plan.captions_style, plan.width, plan.height) if captions_name and plan.captions_style else None
+        grain = plan.colour.grain if plan.colour and not plan.preview else 0.0
         graph_text, mix_warnings = build_mix_graph(lanes, total_samples, loudnorm, captions_name, upscale_to, style,
-                                                   logo, captions_fonts, native_fade, video_fade)
+                                                   logo, captions_fonts, native_fade, video_fade, grain)
         warnings += mix_warnings
         graph = script("mix.txt", graph_text)
-        video_args = (["-map", "[vout]", *_codec_args(plan)] if captions_name or upscale_to or logo or video_fade
+        video_args = (["-map", "[vout]", *_codec_args(plan)] if captions_name or upscale_to or logo or video_fade or grain
                       else ["-map", "0:v", "-c:v", "copy"])
         meta_args = []
         if plan.metadata:

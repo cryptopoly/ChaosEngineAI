@@ -256,6 +256,39 @@ export interface StoryboardExportSettings {
   titleText?: string;
   endText?: string;
   cardSeconds?: number;
+  /** Colour matching and the film's finish (B1490). Absent in projects saved before it: the defaults apply. */
+  colour?: StoryboardColourSettings;
+}
+
+export type StoryboardColourMatch = "off" | "light" | "medium" | "strong";
+export type StoryboardColourLook = "none" | "warm" | "cool" | "film" | "vivid";
+export type StoryboardColourGrain = "off" | "fine" | "medium";
+
+export interface StoryboardColourSettings {
+  match: StoryboardColourMatch;
+  look: StoryboardColourLook;
+  grain: StoryboardColourGrain;
+  /** A shot's chosen reference shot (by default the first shot of its scene). */
+  shotRefs: Record<string, string>;
+  /** Shots left unmatched. */
+  shotsOff: string[];
+}
+
+/** `GET .../colour`: each film shot's scene and the shot it is matched to (null: not matched). */
+export interface StoryboardColourShot {
+  id: string;
+  scene: number;
+  sceneFirst: boolean;
+  reference: string | null;
+  off: boolean;
+  chosen: string | null;
+}
+
+export interface StoryboardColourOverview {
+  projectId: string;
+  revision: number;
+  shots: StoryboardColourShot[];
+  scenes: number;
 }
 
 /** One caption. With `clipId` the times are seconds in that clip's source; without, seconds on the timeline. */

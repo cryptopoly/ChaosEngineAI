@@ -359,6 +359,8 @@ def edit_project(p: Project, folder: Path, a: EditProject) -> None:
             merged = {**p.export.model_dump(), **a.export}
             if isinstance(a.export.get("aiLabel"), dict):
                 merged["aiLabel"] = {**p.export.aiLabel.model_dump(), **a.export["aiLabel"]}
+            if isinstance(a.export.get("colour"), dict):
+                merged["colour"] = {**p.export.colour.model_dump(), **a.export["colour"]}
             p.export = ExportSettings.model_validate(merged)
     except ValidationError as exc:
         first = exc.errors()[0]

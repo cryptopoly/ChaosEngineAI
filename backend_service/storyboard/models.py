@@ -408,6 +408,17 @@ class AiLabel(_Model):
         return _drop_legacy(data, ("endCard",))
 
 
+class ColourSettings(_Model):
+    """Colour matching and the film's finish (B1490, ``colour.py``): each shot matched to its scene's first shot, one
+    light look and fine grain. ``shotRefs`` gives a shot another reference shot; ``shotsOff`` leaves shots unmatched."""
+
+    match: Literal["off", "light", "medium", "strong"] = "medium"
+    look: Literal["none", "warm", "cool", "film", "vivid"] = "none"
+    grain: Literal["off", "fine", "medium"] = "fine"
+    shotRefs: dict[Id, Id] = Field(default_factory=dict, max_length=MAX_SHOTS)
+    shotsOff: list[Id] = Field(default_factory=list, max_length=MAX_SHOTS)
+
+
 class ExportSettings(_Model):
     aiLabel: AiLabel = Field(default_factory=AiLabel)
     loudnessLufs: float | None = Field(-16.0, ge=-40, le=-5)
@@ -425,6 +436,7 @@ class ExportSettings(_Model):
     titleText: Line = ""  # empty: the project name
     endText: Line = ""  # empty: the project name
     cardSeconds: float = Field(2.0, ge=1.0, le=5.0)
+    colour: ColourSettings = Field(default_factory=ColourSettings)
 
     @model_validator(mode="before")
     @classmethod

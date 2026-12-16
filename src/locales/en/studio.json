@@ -4389,5 +4389,48 @@
         "medium": "medium shot"
       }
     }
+  },
+  "colourFinish": {
+    "shotN": "Shot {n}",
+    "match": {
+      "off": "Off",
+      "light": "Light",
+      "medium": "Medium",
+      "strong": "Strong"
+    },
+    "look": {
+      "none": "None",
+      "warm": "Warm",
+      "cool": "Cool",
+      "film": "Soft film",
+      "vivid": "Vivid"
+    },
+    "grain": {
+      "off": "Off",
+      "fine": "Fine",
+      "medium": "More"
+    },
+    "summaryNoMatch": "No matching",
+    "summaryMatch": "Match: {strength}",
+    "summaryLook": "Look: {look}",
+    "summaryGrain": "Grain: {grain}",
+    "title": "Colour",
+    "matchLabel": "Match each shot to its scene",
+    "lookLabel": "Look",
+    "grainLabel": "Grain",
+    "shotLabel": "Shot",
+    "shotOption": "{shot} (scene {scene})",
+    "matchTo": "Match to",
+    "auto": "First shot of the scene ({shot})",
+    "autoSelf": "First shot of the scene (this one)",
+    "dontMatch": "Do not match this shot",
+    "beforeAlt": "The shot as made",
+    "afterAlt": "The shot as it will be exported",
+    "before": "Before",
+    "after": "After",
+    "notMatched": "This shot is not matched; the look and grain still apply.",
+    "isReference": "This shot sets the colour for its scene.",
+    "noShots": "Shots appear here once they have a clip.",
+    "hint": "Shots move toward the colour of their scene's first shot, never far. Your clips are not changed; turn it off any time."
   }
 }

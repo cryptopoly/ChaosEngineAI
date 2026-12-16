@@ -13,7 +13,11 @@ The takes and the music the run made are marked "Writer's pick" too.
 A film with no cast (D0244): with a chat model loaded, the run asks the writer for the cast from the brief (the Cast
 step's own suggestion, ``planner_cast.suggest_cast``), adds it in one op, then makes and picks one picture of each as
 above (made with the picked style picture as reference). Asked once per project: a writer that finds no one leaves
-the cast skipped. Skipped: a style the owner skipped, the cast the owner skipped (``flow.castSkipped``) or that no
+the cast skipped. Once the shots are written and before any shot picture (B1488), the app reads the shot list checks
+(``storyboard.shot_checks``) and fixes what it can once: it varies runs of equal lengths and changes a repeated size
+itself, and asks the writer (``planner.rework``) to write each shot with readable text, a fight or a hand-over again,
+all in one op. Long shots are left to the owner: shortening them would undo the film's length. Skipped: a style the
+owner skipped, the cast the owner skipped (``flow.castSkipped``) or that no
 chat model can write, the music when the film has none (No music, a brief that says so, or no music model here).
 ``plan`` is the same reading as plain data, for the header's progress and the phase 7 check.
 """
@@ -44,6 +48,11 @@ FAILED = "step_failed"
 _STARTED: dict[tuple[str, str], str] = {}
 # Projects whose cast the writer was asked for (D0244): asked once, so a writer that finds no one is not asked again.
 _CAST_ASKED: set[str] = set()
+# Projects whose shot list checks the run fixed (B1488): once, so a writer that keeps a fight is not asked again.
+_CHECKS_FIXED: set[str] = set()
+REWRITES_MAX = 8  # the most shots the writer is asked to write again in one run (each is one call to the chat model)
+# What the run changes itself: the writer rewrites the risky shots; a long shot stays the owner's call.
+_RUN_FIXES = ("equal-run", "same-size")
 _LOCK = threading.Lock()
 
 
@@ -133,6 +142,64 @@ def cast_to_write(project: Any, can_write: Callable[[], bool] | None) -> bool:
     with _LOCK:
         asked = project.id in _CAST_ASKED
     return not asked and can_write is not None and can_write()
+
+
+def checks_to_fix(project: Any, can_write: Callable[[], bool] | None) -> list[dict[str, Any]]:
+    """The shot list checks this run would act on (B1488): none once it did, else the app's own fixes and, with a
+    writer loaded, the risky shots."""
+    from backend_service.storyboard.shot_checks import RISKY, check_project
+
+    with _LOCK:
+        if project.id in _CHECKS_FIXED:
+            return []
+    writer = can_write is not None and can_write()
+    return [n for n in check_project(project) if n["fix"] and (n["code"] in _RUN_FIXES or (writer and n["code"] in RISKY))]
+
+
+def fix_checks(app_request: Any, store: Any, project_id: str, can_write: Callable[[], bool] | None,
+               rewrite: Callable[..., dict[str, Any]] | None = None) -> None:
+    """Fix the shot list checks once (B1488), in one op (one Undo): new lengths for runs of equal shots, the other
+    size for a repeated one, and the writer's new words for each risky shot. A writer that cannot answer leaves the
+    rest of its shots as they are; the run goes on."""
+    from backend_service.storyboard.planner import PlanError, rework
+    from backend_service.storyboard.shot_checks import SIZE_WORDS, rewrite_ask
+    from backend_service.storyboard.ops import run_op
+
+    project = store.load(project_id)
+    notes = checks_to_fix(project, can_write)
+    with _LOCK:
+        _CHECKS_FIXED.add(project_id)
+    edits: dict[str, dict[str, Any]] = {}
+    risky: dict[str, list[str]] = {}
+    sizes: dict[str, str] = {}
+    for note in notes:
+        fix = note["fix"]
+        if fix["kind"] == "lengths":
+            for shot_id, seconds in fix["seconds"].items():
+                edits.setdefault(shot_id, {})["seconds"] = seconds
+        elif fix["kind"] == "edit":
+            edits.setdefault(fix["shotId"], {})["stillPrompt"] = fix["stillPrompt"]
+            sizes[fix["shotId"]] = note["newSize"]
+        else:
+            risky.setdefault(fix["shotId"], []).append(note["code"])
+    write = rewrite or (lambda shot, ask: rework(app_request.app.state.chaosengine, project,
+                                                 store.folder(project_id), shot, ask, []))
+    for shot_id, codes in list(risky.items())[:REWRITES_MAX]:
+        shot = project.shot(shot_id)
+        ask = rewrite_ask(codes)
+        if shot_id in sizes:
+            ask += f" Frame it as a {SIZE_WORDS[sizes[shot_id]]}."
+        try:
+            new = write(shot, ask)["shot"]
+        except PlanError:
+            break
+        change = edits.setdefault(shot_id, {})
+        for key in ("title", "stillPrompt", "motionPrompt"):
+            if new.get(key):
+                change[key] = new[key]
+    changes = [{"shotId": shot_id, **change} for shot_id, change in edits.items() if change]
+    if changes:
+        run_op(store, project_id, store.load(project_id).revision, "plan_changes", {"edits": changes})
 
 
 def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None,
@@ -295,7 +362,8 @@ class RestAdapter:
                  starter: Callable[[Any, Any, str], None] | None = None,
                  can_make: Callable[[], str | None] | None = None, store: Any = None,
                  can_write: Callable[[], bool] | None = None,
-                 writer: Callable[[Any, Any, Any], list[dict[str, Any]]] | None = None) -> None:
+                 writer: Callable[[Any, Any, Any], list[dict[str, Any]]] | None = None,
+                 rewrite: Callable[..., dict[str, Any]] | None = None) -> None:
         self._loader = loader
         self._jobs = jobs or _project_jobs
         self._starter = starter or start_candidates
@@ -303,6 +371,7 @@ class RestAdapter:
         self._store = store
         self._can_write = can_write
         self._writer = writer or suggest_cast
+        self._rewrite = rewrite  # the writer's rework of one shot (B1488); None: ``planner.rework``
 
     def store(self) -> Any:
         if self._store is None:
@@ -353,6 +422,9 @@ class RestAdapter:
                 return View(**base, **own)
         if current == "shots" and _untied(project):
             return View(**base, act=lambda _req: tie_cast(self.store(), project.id))
+        if current == "pictures" and checks_to_fix(project, self._can_write):
+            return View(**base, act=lambda req: fix_checks(req, self.store(), project.id, self._can_write,
+                                                           self._rewrite))
         summary = self._summary(project, steps)
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
 

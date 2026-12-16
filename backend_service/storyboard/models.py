@@ -561,6 +561,10 @@ FLOW_STEPS = ("overview", "style", "cast", "shots", "pictures", "clips", "timeli
 FlowStep = Literal["overview", "style", "cast", "shots", "pictures", "clips", "timeline", "export", "freestyle", "editor"]
 
 
+MAX_CHECKS_KEPT = 500
+CheckKey = Annotated[str, Field(pattern=r"^[a-z][a-z-]{0,19}:[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")]
+
+
 class Flow(_Model):
     """Where the owner is in the step flow (schema 4): the step or view last open, the steps they chose to skip, and
     the picks "Do the rest for me" made. Not part of Undo (``set_flow``)."""
@@ -572,6 +576,8 @@ class Flow(_Model):
     # cast), take ids (a shot's picture or clip) and audio clip ids (the music). The owner's own pick of a reference or
     # a shot takes that one's ids out again.
     writerPicks: list[Id] = Field(default_factory=list, max_length=2000)
+    # Shot list checks the owner chose to keep as they are (B1488, ``shot_checks``): "code:shot id" keys.
+    checksKept: list[CheckKey] = Field(default_factory=list, max_length=MAX_CHECKS_KEPT)
 
 
 class Project(_Model):

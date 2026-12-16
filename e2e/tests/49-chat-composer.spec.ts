@@ -72,7 +72,8 @@ test.describe("1400 x 920", () => {
     const dialog = settingsDialog(page);
     await expectInWindow(page, dialog, "Settings popover");
     await expect(dialog.getByRole("button", { name: "Tools", exact: true })).toBeVisible();
-    await expect(dialog.locator(".chat-prompts__trigger")).toBeVisible();
+    // The Prompts library was removed from Chat (c3ddaa94).
+    await expect(dialog.locator(".chat-prompts__trigger")).toHaveCount(0);
     for (const id of ["chat-temperature", "chat-samplers", "chat-kv"]) {
       await expect(dialog.locator(`#disclosure-${id}`)).not.toHaveAttribute("open", "");
     }

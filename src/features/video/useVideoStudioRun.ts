@@ -111,7 +111,8 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
         width,
         height,
         numFrames,
-        device: selectedVideoRuntimeStatus.device,
+        // Before a model loads ``device`` is null: the backend's expected device beats a guess from the browser.
+        device: selectedVideoRuntimeStatus.device ?? selectedVideoRuntimeStatus.expectedDevice,
         deviceMemoryGb: selectedVideoRuntimeStatus.deviceMemoryGb,
         baseModelFootprintGb: selectedVideoVariant?.sizeGb,
         runtimeFootprintGb: selectedVideoVariant?.runtimeFootprintGb,
@@ -127,6 +128,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
       fixedSampler,
       residentChatModelGb,
       selectedVideoRuntimeStatus.device,
+      selectedVideoRuntimeStatus.expectedDevice,
       selectedVideoRuntimeStatus.deviceMemoryGb,
       selectedVideoVariant?.sizeGb,
       selectedVideoVariant?.runtimeFootprintGb,

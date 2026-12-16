@@ -89,6 +89,44 @@ function macLtxRow(template: Record<string, unknown>, installed: boolean) {
   };
 }
 
+/**
+ * The CUDA-only LTX-2.3 diffusers row a backend serves only off a Mac (``cudaOnly`` rows are dropped on Apple
+ * Silicon), built from an LTX-2.3 row the Mac catalogue does carry, with the PC row's facts from
+ * backend_service/catalog/video_models.py and size_limits.py. Lets the "pc" world run against a backend on a Mac.
+ */
+function pcLtxRow(template: Record<string, unknown>, installed: boolean) {
+  return {
+    ...template,
+    id: LTX_PC,
+    familyId: "ltx-2-diffusers",
+    name: "LTX-2.3 · distilled 4-bit (diffusers)",
+    provider: "Lightricks · OzzyGT (conversion)",
+    repo: LTX_PC,
+    link: `https://huggingface.co/${LTX_PC}`,
+    runtime: "diffusers LTX2Pipeline",
+    styleTags: ["general", "fast", "motion", "audio", "quantized"],
+    cudaOnly: true,
+    sizeGb: 31,
+    runtimeFootprintGb: 22.5,
+    loadMemoryGb: 26,
+    footprintBasis: "measured",
+    footprintMeasuredOn: "cuda",
+    clipMemoryGb: undefined,
+    downloadFiles: undefined,
+    downloadCompanions: undefined,
+    estimatedGenerationSeconds: 70,
+    estimateRef: { width: 768, height: 512, frames: 97, steps: 8, ignoresSteps: true },
+    slowOn: [{ platform: "cpu-only", basis: "expected", reason: "no-gpu-cpu" }],
+    maxSide: 1280,
+    maxPixels: 1280 * 720,
+    nativeSide: 768,
+    fit: { status: "fits", needGb: 22.5, usableGb: 22.5, headroomPct: 0, reason: "About 22.5 GB while it runs", basis: "measured" },
+    availableLocally: installed,
+    hasLocalData: installed,
+    localStatusReason: null,
+  };
+}
+
 export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promise<{ fileRequests: Set<string>; fileRequestLog: string[] }> {
   const host = world.host ?? "pc";
   const installed = new Set(world.installed ?? [LTX_PC, WAN_SMALL]);
@@ -116,6 +154,31 @@ export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promi
           variant.hasLocalData = true;
           variant.localStatusReason = null;
         }
+      }
+    }
+    if (host === "pc" && !template) {
+      // A backend on a Mac: no CUDA-only rows, and MLX rows a PC never gets.
+      const ltxMlx = body.families
+        .flatMap((family: { variants: Record<string, unknown>[] }) => family.variants)
+        .find((variant: Record<string, unknown>) => variant.id === LTX_MAC);
+      body.families = body.families
+        .map((family: { variants: Record<string, unknown>[] }) => ({
+          ...family,
+          variants: family.variants.filter((variant) => !String(variant.runtime ?? "").includes("(MLX native)")),
+        }))
+        .filter((family: { variants: unknown[] }) => family.variants.length > 0);
+      if (ltxMlx) {
+        body.families.unshift({
+          id: "ltx-2-diffusers",
+          name: "LTX-2.3 (diffusers)",
+          provider: "Lightricks",
+          headline: "LTX-2.3 on NVIDIA",
+          summary: "LTX-2.3 on diffusers for NVIDIA GPUs",
+          updatedLabel: "Diffusers · NVIDIA",
+          badges: [],
+          defaultVariantId: LTX_PC,
+          variants: [pcLtxRow(ltxMlx, installed.has(LTX_PC))],
+        });
       }
     }
     if (host === "mac" && template) {

@@ -2,10 +2,10 @@ import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { goTo } from "./helpers";
 
-// D-44: video rows that are slow on this kind of computer carry a "Slow on this computer" label with a
-// reason and, where there is one, the measured time (place and date) and a faster row that runs here.
-// The label comes from the catalog row's per-platform slowOn list; the host is set by patching the
-// workspace response, so the result does not depend on the machine running the test.
+// D-44: video rows that are slow on this kind of computer carry a note in the row's expanded detail: the
+// reason and, where one runs here, a faster row. Since 626b7a3d the list row has no chip and the note shows no
+// timing and no machine name. The note comes from the catalog row's per-platform slowOn list; the host is set
+// by patching the workspace response, so the result does not depend on the machine running the test.
 
 async function setHost(page: Page, platform: string, arch: string, gpuVramTotalGb: number | null) {
   await page.route("**/api/workspace", async (route) => {
@@ -26,6 +26,15 @@ async function openVideoModels(page: Page) {
 
 const row = (page: Page, id: string) => page.locator(`[data-model-id="${id}"]`);
 
+/** Opens the row's detail and returns its slow note locator. */
+async function slowNote(page: Page, id: string) {
+  const card = row(page, id);
+  const toggle = card.locator(".models-card__toggle");
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(card.locator(".models-card__detail")).toBeVisible();
+  return card.getByTestId("slow-row-note");
+}
+
 test("slow rows are labelled on an Apple Silicon Mac", async ({ page }) => {
   // The backend lists the LTX-2.3 MLX rows (prince-canuma, dgrauet) only when it runs on a Mac
   // (helpers/platform_filter.py); patching the workspace's platform does not bring them back.
@@ -34,22 +43,22 @@ test("slow rows are labelled on an Apple Silicon Mac", async ({ page }) => {
   await openVideoModels(page);
 
   const measured = row(page, "prince-canuma/LTX-2.3-distilled");
-  await expect(measured.getByTestId("slow-row-chip")).toHaveText("Slow on this computer");
-  const note = measured.getByTestId("slow-row-note");
+  const note = await slowNote(page, "prince-canuma/LTX-2.3-distilled");
   await expect(note).toContainText("full-size bf16 weights");
-  await expect(note).toContainText("Measured: about 18 min 50 s");
-  await expect(note).toContainText("768x512 clip of 33 frames (M4 Max, 64 GB, 2026-10-21)");
   await expect(note).toContainText("Faster here: LTX-2.3 · distilled q4 (ltx-2-mlx)");
+  // No timing and no machine name in text people read.
+  await expect(note).not.toContainText("Measured");
+  await expect(note).not.toContainText("M4 Max");
 
-  const wan = row(page, "Wan-AI/Wan2.1-T2V-1.3B-Diffusers");
-  await expect(wan.getByTestId("slow-row-chip")).toHaveText("Slow on this computer");
-  await expect(wan.getByTestId("slow-row-note")).toContainText("Runs through PyTorch on the Apple GPU.");
-  await expect(wan.getByTestId("slow-row-note")).toContainText("Expected to be slow; not timed yet.");
-  await expect(wan.getByTestId("slow-row-note")).not.toContainText("Measured");
+  const wanNote = await slowNote(page, "Wan-AI/Wan2.1-T2V-1.3B-Diffusers");
+  await expect(wanNote).toContainText("Runs through PyTorch on the Apple GPU.");
+  await expect(wanNote).not.toContainText("Measured");
 
-  // The fast MLX row is not labelled, and every row is still listed.
-  await expect(row(page, "dgrauet/ltx-2.3-mlx-q4").getByTestId("slow-row-chip")).toHaveCount(0);
+  // The fast MLX row has no note, and every row is still listed.
+  await expect(await slowNote(page, "dgrauet/ltx-2.3-mlx-q4")).toHaveCount(0);
   await expect(row(page, "Wan-AI/Wan2.2-T2V-A14B-Diffusers")).toBeVisible();
+  // The list rows carry no slow chip.
+  await expect(page.getByTestId("slow-row-chip")).toHaveCount(0);
 
   await measured.scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, 160));
@@ -61,10 +70,8 @@ test("a machine with no NVIDIA GPU: every diffusion row is expected to be slow, 
   await openVideoModels(page);
 
   for (const id of ["Wan-AI/Wan2.1-T2V-1.3B-Diffusers", "THUDM/CogVideoX-5b", "Lightricks/LTX-Video"]) {
-    await expect(row(page, id).getByTestId("slow-row-chip")).toHaveText("Slow on this computer");
-    const note = row(page, id).getByTestId("slow-row-note");
+    const note = await slowNote(page, id);
     await expect(note).toContainText("No NVIDIA GPU found, so it runs on the CPU.");
-    await expect(note).toContainText("Expected to be slow; not timed yet.");
     await expect(note).not.toContainText("Measured");
     await expect(note).not.toContainText("Faster here");
   }
@@ -74,6 +81,7 @@ test("nothing new shows on an NVIDIA CUDA machine", async ({ page }) => {
   await setHost(page, "Windows", "x86_64", 24);
   await openVideoModels(page);
   await expect(row(page, "Wan-AI/Wan2.1-T2V-1.3B-Diffusers")).toBeVisible();
-  await expect(page.getByTestId("slow-row-chip")).toHaveCount(0);
+  // Open a row that is slow elsewhere: its detail has no slow note here.
+  await expect(await slowNote(page, "Wan-AI/Wan2.1-T2V-1.3B-Diffusers")).toHaveCount(0);
   await expect(page.getByTestId("slow-row-note")).toHaveCount(0);
 });

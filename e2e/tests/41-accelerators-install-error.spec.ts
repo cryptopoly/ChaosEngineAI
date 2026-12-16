@@ -7,9 +7,17 @@ import { openApp, SHOTS_DIR } from "./helpers";
 // and the reason was never visible. The row now shows the message (and the pip output when there is one) under
 // the row. Nunchaku and SageAttention are not pip packages: since f607168c their rows say "Manual setup" and offer
 // no Install button, so the failure path is checked on a row that has one. D0160: kvpress has no row, and
-// TriAttention (no native Windows build) has none on Windows.
+// TriAttention (no native Windows build) has none on Windows. The CUDA rows show only on a host with an NVIDIA
+// GPU (93c05188), so the run patches the workspace to a Windows PC with one; the result does not depend on the
+// machine running the test.
 
 test("Boost Pack: a failed install shows why, under its row", async ({ page }) => {
+  await page.route("**/api/workspace", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.system = { ...body.system, platform: "Windows", arch: "x86_64", gpuVramTotalGb: 24 };
+    await route.fulfill({ response, json: body });
+  });
   // Nothing reads as installed, so the DFlash (CUDA) row offers Install even where vLLM is set up.
   await page.route("**/api/setup/refresh-capabilities", (route) =>
     route.fulfill({ json: { capabilities: { mlxAvailable: false } } }),
@@ -37,9 +45,9 @@ test("Boost Pack: a failed install shows why, under its row", async ({ page }) =
   await expect(manual).toContainText("Manual setup");
   await expect(manual.getByRole("button", { name: /Install/ })).toHaveCount(0);
   await expect(page.locator('tr[data-accelerator-id="kvpress"]')).toHaveCount(0);
-  if (process.platform === "win32") {
-    await expect(page.locator('tr[data-accelerator-id="triattention"]')).toHaveCount(0);
-  }
+  await expect(page.locator('tr[data-accelerator-id="triattention"]')).toHaveCount(0);
+  // Apple Silicon rows do not show on this host.
+  await expect(page.locator('tr[data-accelerator-id="dflash-mlx"]')).toHaveCount(0);
 
   const row = page.locator('tr[data-accelerator-id="dflash-cuda"]');
   await row.getByRole("button", { name: /Install/ }).click();

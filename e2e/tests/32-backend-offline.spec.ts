@@ -30,7 +30,7 @@ test("a stopped backend is named on the page, every tab still opens, and the not
   await stopBackend(page);
   await expect(notice(page)).toBeVisible({ timeout: 30_000 });
   await expect(notice(page)).toContainText("The backend is not answering.");
-  await expect(notice(page)).toContainText("The app reconnects by itself.");
+  await expect(notice(page)).toContainText("The app reconnects once it answers again.");
   await expect(notice(page)).toHaveAttribute("role", "status");
   await expect(badge(page)).toHaveText("Offline");
 

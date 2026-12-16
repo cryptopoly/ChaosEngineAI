@@ -90,7 +90,7 @@ test("Chat load dialog, advice risky: Load anyway gates Start Chat", async ({ pa
   await mockAdvice(page, "risky");
   await openLoadDialog(page);
   const notice = page.locator(".modal-busy-advice");
-  await expect(notice.getByRole("alert")).toContainText("Not enough memory for both");
+  await expect(notice.getByRole("alert")).toContainText("Not enough free memory");
   await expect(notice).toContainText(MESSAGES.risky);
   const start = page.getByRole("button", { name: "Start Chat" });
   const confirm = notice.getByRole("checkbox", { name: "Load anyway" });

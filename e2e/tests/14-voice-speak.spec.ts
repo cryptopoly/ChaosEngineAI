@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { goTo, openTab, rowMenuItem } from "./helpers";
+import { answerAppConfirm, goTo, openTab, rowMenuItem } from "./helpers";
 import { ADA, mockVoiceApi, speakAnswer } from "./voiceMocks";
 
 // Voice Studio > Speak and Voices, and the Voice Models page rows (D-58, D-73). The voice runtime, the voice list and
@@ -115,7 +115,7 @@ test("Not now hides the install card, and a picked voice is saved as the Speak v
   const card = page.locator(".voice-install-card");
   await expect(card.getByRole("heading", { name: "Install a better voice" })).toBeVisible();
   await expect(card).toContainText("Qwen3-TTS 1.7B CustomVoice adds natural prosody");
-  await expect(card).toContainText("Download 3.08 GB; 3.5 GB in memory, about 2.5 s per 10 s of speech (measured on Apple M4 Max, 64 GB, 2026-11-08).");
+  await expect(card).toContainText("Download 3.08 GB; 3.5 GB in memory, about 2.5 s per 10 s of speech.");
   await card.getByRole("button", { name: "Not now" }).click();
   await expect(page.locator(".voice-install-card")).toHaveCount(0);
   await chooseVoice(page, /^Bella/);
@@ -242,7 +242,7 @@ test("a preset with the style model: chips fill the box, speed, pitch and seed a
   await page.getByRole("button", { name: "Angry", exact: true }).click();
   await expect(style).toHaveValue("Speak in an angry tone.");
   await expect(page.locator(".voice-speak__model")).toContainText(
-    "Runs with Qwen3-TTS 1.7B CustomVoice: 3.5 GB in memory, about 2.5 s per 10 s of speech (measured on Apple M4 Max, 64 GB, 2026-11-08).",
+    "Runs with Qwen3-TTS 1.7B CustomVoice: 3.5 GB in memory, about 2.5 s per 10 s of speech.",
   );
   await expect(page.locator(".voice-row")).toContainText("3.5 GB, 2.5 s per 10 s");
 
@@ -325,11 +325,11 @@ test("Voices groups every voice, filters by kind, Use in Speak sets the Speak vo
   await expectSpeakVoice(page, /Design a voice/);
 
   await page.getByRole("tab", { name: "Clone a voice" }).click();
-  page.once("dialog", (dialog) => dialog.dismiss());
   await page.getByRole("button", { name: "Delete the voice Ada" }).click();
+  await answerAppConfirm(page, false);
   expect(seen.deleted).toEqual([]);
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete the voice Ada" }).click();
+  await answerAppConfirm(page, true);
   await expect.poll(() => seen.deleted).toEqual(["voice-1"]);
 });
 
@@ -450,19 +450,15 @@ test("Voice Models lists the speech models in the shared table: Kokoro first, Ma
   await expect.poll(() => seen.downloads).toEqual(["qwen3-tts-custom-1.7b"]);
   // The detail has the measured cost.
   await row.getByRole("button", { name: /Qwen3-TTS 1.7B CustomVoice/ }).click();
-  await expect(row).toContainText("3.5 GB in memory, about 2.5 s per 10 s of speech (measured on Apple M4 Max, 64 GB, 2026-11-08)");
+  await expect(row).toContainText("3.5 GB in memory, about 2.5 s per 10 s of speech");
   // Delete asks first, naming the model and its size.
   const installed = page.locator('[data-model-id="qwen3-tts-custom-0.6b"]');
-  let asked = "";
-  page.once("dialog", (dialog) => {
-    asked = dialog.message();
-    void dialog.dismiss();
-  });
   await (await rowMenuItem(installed, "Delete model")).click();
-  await expect.poll(() => asked).toContain("Delete Qwen3-TTS 0.6B CustomVoice (2.50 GB)");
+  const asked = await answerAppConfirm(page, false);
+  expect(asked).toContain("Delete Qwen3-TTS 0.6B CustomVoice (2.50 GB)");
   expect(deleted).toEqual([]);
-  page.once("dialog", (dialog) => void dialog.accept());
   await (await rowMenuItem(installed, "Delete model")).click();
+  await answerAppConfirm(page, true);
   await expect.poll(() => deleted).toEqual(["qwen3-tts-custom-0.6b"]);
 });
 

@@ -192,3 +192,15 @@ export async function seedProject(
   if (opts.clonedVoice) await op("add_audio", { kind: "voice", path: media.tone, clonedVoice: true, label: "Narration" });
   return { id, name: opts.name };
 }
+
+/** Answer the app's own confirm dialog (it replaced window.confirm): returns the message it showed. The confirm
+ * button's label depends on the ask (Delete, Remove, Stop...), so it is the footer's last button. */
+export async function answerAppConfirm(page: Page, accept: boolean): Promise<string> {
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toBeVisible();
+  const message = (await dialog.locator(".app-confirm__message").innerText()).trim();
+  const footer = dialog.locator(".modal-footer button");
+  await (accept ? footer.last() : footer.first()).click();
+  await expect(dialog).toHaveCount(0);
+  return message;
+}

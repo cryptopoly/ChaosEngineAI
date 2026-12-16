@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { goTo } from "./helpers";
+import { answerAppConfirm, goTo } from "./helpers";
 import { mockVoiceApi } from "./voiceMocks";
 
 // Voice > Models, the Voice setup panel (the voice runtime; the voice pack before D-73, Voice setup since the
@@ -174,21 +174,17 @@ test("Remove voice runtime asks first, keeps the downloaded models unless asked,
   });
   await openModels(page, {});
   await page.locator(".voice-pack__troubleshoot summary").click();
-  let asked = "";
-  page.once("dialog", (dialog) => {
-    asked = dialog.message();
-    void dialog.dismiss();
-  });
   await page.getByRole("button", { name: "Remove voice runtime" }).click();
-  await expect.poll(() => asked).toContain("Dictate, read-aloud, voice calls and Voice Studio stop working");
+  const asked = await answerAppConfirm(page, false);
+  expect(asked).toContain("Dictate, read-aloud, voice calls and Voice Studio stop working");
   expect(asked).toContain("Downloaded speech to text and speech models, cloned voices and the Library stay.");
   expect(bodies).toEqual([]);
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Remove voice runtime" }).click();
+  await answerAppConfirm(page, true);
   await expect.poll(() => bodies).toEqual([{ alsoRuntimeModels: false }]);
   await page.getByRole("checkbox", { name: /Also delete the Kokoro quick voices/ }).check();
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Remove voice runtime" }).click();
+  await answerAppConfirm(page, true);
   await expect.poll(() => bodies).toEqual([{ alsoRuntimeModels: false }, { alsoRuntimeModels: true }]);
 });
 
@@ -218,12 +214,12 @@ test("a downloaded dictation model has Delete in its row menu, asked first", asy
   await goTo(page, "Voice", "Models");
   const first = page.locator(".voice-dictation .voice-model-card").first();
   await first.getByLabel(`More actions for ${name}`).click();
-  page.once("dialog", (dialog) => void dialog.dismiss());
   await first.getByRole("menuitem", { name: /^Delete model/ }).click();
+  await answerAppConfirm(page, false);
   expect(deleted).toEqual([]);
   await first.getByLabel(`More actions for ${name}`).click();
-  page.once("dialog", (dialog) => void dialog.accept());
   await first.getByRole("menuitem", { name: /^Delete model/ }).click();
+  await answerAppConfirm(page, true);
   await expect.poll(() => deleted.length).toBe(1);
   expect(Object.keys(deleted[0] as object)).toEqual(["key"]);
 });

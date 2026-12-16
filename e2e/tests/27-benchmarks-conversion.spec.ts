@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures";
 import type { Page, Route } from "@playwright/test";
 import path from "node:path";
-import { goTo, openTab, SHOTS_DIR } from "./helpers";
+import { answerAppConfirm, goTo, openTab, SHOTS_DIR } from "./helpers";
 
 // Benchmarks (Run, History) and Conversion to MLX (overnight review, stream A). The library, the saved
 // runs and the two long requests (POST /api/benchmarks/run, POST /api/models/convert) are mocked: no
@@ -269,15 +269,12 @@ test("Benchmark History: list, filter by model, select, compare and delete", asy
     await route.fulfill({ json: { deleted, benchmarks: saved } });
   });
   await rows.nth(2).click();
-  page.once("dialog", (dialog) => void dialog.dismiss());
   await page.getByRole("button", { name: "Delete run" }).click();
+  await answerAppConfirm(page, false);
   await expect(rows).toHaveCount(4);
   expect(deleted).toBe("");
-  page.once("dialog", (dialog) => {
-    expect(dialog.message()).toContain("GGUF speed run");
-    void dialog.accept();
-  });
   await page.getByRole("button", { name: "Delete run" }).click();
+  expect(await answerAppConfirm(page, true)).toContain("GGUF speed run");
   await expect(rows).toHaveCount(3);
   expect(deleted).toBe("bench-speed-gguf");
   await expect(page.locator(".benchmark-history-list")).not.toContainText("GGUF speed run");

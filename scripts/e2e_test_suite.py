@@ -2823,6 +2823,8 @@ def phase_7(cap: Capability) -> PhaseResult:
                       ("Studio flow: do the rest (refused before any pick with no chat model, no cast written without one)", _flow_rest),
                       ("Studio flow: one voice per character (lines by cast name, narrator lines, voice suggestion, no speech made)",
                        lambda: __import__("e2e_phases.character_voices", fromlist=["check"]).check(sys.modules[__name__])),
+                      ("Studio flow: sound layers (scenes and ambience beds, layer volumes, clip music kept, no sound made)",
+                       lambda: __import__("e2e_phases.sound_layers", fromlist=["check"]).check(sys.modules[__name__])),
             ("Chat Storyboard tools only for a turn about a film (FU-231, in process)",
              lambda: _rtx4090.studio_staging(sys.modules[__name__])),
             ("plan card price route prices a render as typed (FU-240)", lambda: _rtx4090.studio_price(sys.modules[__name__]))]:

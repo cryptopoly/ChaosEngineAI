@@ -845,9 +845,28 @@ def plan_propose(request: Request, project_id: str, body: ProposeRequest) -> dic
     store = get_store()
     project = _guard(store.load, project_id)
     brief = body.brief or project.plan.brief
+    seconds = body.filmSeconds if body.filmSeconds is not None else project.plan.filmSeconds
+    from backend_service.storyboard import shot_templates
+
+    template = shot_templates.chosen(project)
+    if template in shot_templates.TEMPLATES and not body.shots:  # B1492: the writer fills in the template's slots
+        from backend_service.storyboard import planner_template
+
+        return _plan_guard(planner_template.propose, request.app.state.chaosengine, project, store.folder(project_id),
+                           brief, seconds, template, longest_clip(request, project))
     return _plan_guard(planner.propose, request.app.state.chaosengine, project, store.folder(project_id), brief,
-                       body.filmSeconds if body.filmSeconds is not None else project.plan.filmSeconds, body.shots,
-                       longest_clip(request, project))
+                       seconds, body.shots, longest_clip(request, project))
+
+
+@router.get("/api/storyboard/projects/{project_id}/shot-templates")
+def shot_templates_of(request: Request, project_id: str) -> dict[str, Any]:
+    """The shot list templates (B1492) for this film: the owner's pick, the suggestion, the one in force with its
+    shots (beat, size, who, speech, peak, seconds) at the film's length, and each template's shot count."""
+    from backend_service.lead.ready import longest_clip
+    from backend_service.storyboard import shot_templates
+
+    project = _guard(get_store().load, project_id)
+    return shot_templates.describe(project, project.plan.filmSeconds, longest_clip(request, project))
 
 
 @router.post("/api/storyboard/projects/{project_id}/plan/fill")

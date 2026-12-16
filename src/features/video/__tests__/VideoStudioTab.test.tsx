@@ -154,6 +154,17 @@ describe("Video Studio busy and loading feedback", () => {
     }
   });
 
+  it("before a model loads, sizes the run for the backend's expected device, not the webview's platform", () => {
+    vi.stubGlobal("navigator", { platform: "MacIntel", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" });
+    try {
+      const html = render({ videoRuntimeStatus: runtime({ device: null, expectedDevice: "cuda", deviceMemoryGb: 24 }) });
+      expect(html).toMatch(/title="GPU[^"]* · 24 GB total/);
+      expect(html).not.toContain("Apple Silicon");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("announces only the estimate figures, not the Generate button", () => {
     const html = render({ videoBusy: true, videoBusyLabel: "Generating 3/30" });
     expect(html).toMatch(/<div class="run-estimate__items" aria-live="polite">/);

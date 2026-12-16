@@ -27,6 +27,8 @@ export const SHOT_COUNT_CHOICES = [4, 5, 6, 7, 8] as const;
 export const MAX_PROPOSE_SHOTS = 30;
 /** The longest clip a clip model makes (planner.CLIP_MAX_SECONDS); the film's size can cap a shot lower. */
 export const CLIP_MAX_SECONDS = 10;
+/** The longest shot the writer is asked for (planner.PLAN_SHOT_SECONDS, D0247): 5 s, or 8 s when someone speaks. */
+export const PLAN_SHOT_SECONDS = 5;
 /** A proposal more than 10 % under the asked length offers Fill (planner.FILL_RATIO). */
 export const FILL_RATIO = 0.9;
 
@@ -37,12 +39,12 @@ export function shotCountChoices(target: number | null | undefined): number[] {
 }
 
 /**
- * The range the model chooses from when no count is picked (planner.shot_range at the clip model's own limit; a
- * film size that caps shots lower raises it on the backend): the fewest 10 s shots that fill the length (at least
- * 4) to the most shots of about 5 s it holds (at least 8). 60 s is 6 to 12.
+ * The range the model chooses from when no count is picked (planner.shot_range at the 5 s a shot is asked for; a
+ * film size that caps shots lower raises it on the backend): the fewest 5 s shots that fill the length (at least 4)
+ * to the most shots of about 5 s it holds (at least 8). 60 s is 12.
  */
 export function autoShotRange(target: number | null | undefined): { low: number; high: number } {
-  const low = Math.min(MAX_PROPOSE_SHOTS, Math.max(4, target ? Math.ceil(target / CLIP_MAX_SECONDS) : 0));
+  const low = Math.min(MAX_PROPOSE_SHOTS, Math.max(4, target ? Math.ceil(target / PLAN_SHOT_SECONDS) : 0));
   const high = Math.min(MAX_PROPOSE_SHOTS, Math.max(low, 8, target ? Math.ceil(target / 5) : 0));
   return { low, high };
 }

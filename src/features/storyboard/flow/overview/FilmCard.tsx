@@ -107,6 +107,7 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
     setOffer(null);
   }
 
+  const [templateUsed, setTemplateUsed] = useState("none");
   const [otherOpen, setOtherOpen] = useState(false);
   const custom = otherLength(plan.filmSeconds);
   // An attached song and the Length disagree (15 s chosen, a 30 s song): offer the song's length.
@@ -220,12 +221,13 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
               </button>
             </p>
           ) : null}
-          {/* How many shots a film of this length takes, from the brief or the length (the Shots step writes them). */}
-          <PlanSuggestion brief={brief} target={plan.filmSeconds} lengthText={(seconds) => lengthText(t, seconds)} onUseLength={setLength} />
+          {/* How many shots a film of this length takes, from the brief or the length (the Shots step writes them); a
+              shot list template says its own count instead (B1492). */}
+          {templateUsed === "none" ? <PlanSuggestion brief={brief} target={plan.filmSeconds} lengthText={(seconds) => lengthText(t, seconds)} onUseLength={setLength} /> : null}
         </div>
       </div>
 
-      <TemplateRow story={story} project={project} />
+      <TemplateRow story={story} project={project} onUsed={setTemplateUsed} />
 
       <div className="flow-overview__row">
         <span id="flow-overview-size" className="eyebrow">{t("flow.overview.film.size", { defaultValue: "Size" })}</span>

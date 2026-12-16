@@ -12,18 +12,31 @@ import { planOf } from "../../planLogic";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { beatsText, templateChoices, templateSummary } from "./templateLogic";
 
-export function TemplateRow({ story, project }: { story: UseStoryboardResult; project: StoryboardProject }) {
+export interface TemplateRowProps {
+  story: UseStoryboardResult;
+  project: StoryboardProject;
+  /** The template in force once known ("none" for a free list): the card hides its shot count hint for a template. */
+  onUsed?: (used: string) => void;
+}
+
+export function TemplateRow({ story, project, onUsed }: TemplateRowProps) {
   const { t } = useTranslation("studio");
   const chosen = planOf(project).template ?? "auto";
   const [info, setInfo] = useState<StoryboardShotTemplates | null>(null);
 
   useEffect(() => {
     let live = true;
-    getStoryboardShotTemplates(project.id).then((next) => live && setInfo(next)).catch(() => live && setInfo(null));
+    getStoryboardShotTemplates(project.id)
+      .then((next) => {
+        if (!live) return;
+        setInfo(next);
+        onUsed?.(next.used);
+      })
+      .catch(() => live && setInfo(null));
     return () => {
       live = false;
     };
-  }, [project.id, project.revision]);
+  }, [project.id, project.revision]); // onUsed is the card's setter: not a dependency
 
   function pick(choice: StoryboardShotTemplateChoice) {
     if (choice !== chosen) void story.op("set_plan", { template: choice });

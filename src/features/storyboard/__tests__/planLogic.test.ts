@@ -141,8 +141,8 @@ describe("shot count for the asked length (review 2026-12-15: 8 shots at most le
   });
 
   it("mirrors the planner's range and fills when more than 10 % short", () => {
-    expect(autoShotRange(60)).toEqual({ low: 6, high: 12 });
-    expect(autoShotRange(30)).toEqual({ low: 4, high: 8 });
+    expect(autoShotRange(60)).toEqual({ low: 12, high: 12 });
+    expect(autoShotRange(30)).toEqual({ low: 6, high: 8 });
     expect(autoShotRange(null)).toEqual({ low: 4, high: 8 });
     expect(canFill(46, 60)).toBe(true);
     expect(canFill(55, 60)).toBe(false);

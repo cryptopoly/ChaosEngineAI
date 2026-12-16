@@ -613,7 +613,7 @@ class RestAdapter:
             from backend_service.storyboard.planner import shots_asked
 
             asked = shots_asked(project.plan.brief)
-            length = f" The shots add up to {round(target)} s, each 2 to 10 s." if target else ""
+            length = f" The shots add up to {round(target)} s, each 2 to 5 s (up to 8 s when someone speaks)." if target else ""
             length += f" The brief asks for {asked} shot{'s' if asked != 1 else ''}: write exactly {asked}." if asked else ""
             return (f"Write the film's shots from the brief: storyboard_shot add with project_id {pid}, one per shot, "
                     "fields {title, stillPrompt (what we see), motionPrompt (what moves, the camera, the sounds heard; "

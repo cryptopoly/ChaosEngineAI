@@ -28,6 +28,7 @@ from typing import Any
 from backend_service.storyboard import media
 from backend_service.storyboard.models import Project, Shot
 from backend_service.storyboard.palette import palette_words
+from backend_service.storyboard.shot_checks import MAX_SHOT_SECONDS, MAX_SPEECH_SHOT_SECONDS
 
 MIN_SHOTS, MAX_SHOTS = 4, 8  # the range the model chooses from when the length asks for no more
 # The most shots one proposal writes. A shot's prompts are 150 to 250 tokens of JSON, so 30 shots fit one reply of
@@ -35,6 +36,10 @@ MIN_SHOTS, MAX_SHOTS = 4, 8  # the range the model chooses from when the length 
 # the longest Length offered, 2 minutes. A longer film is planned in parts: Fill or the direction chat adds shots.
 PLAN_MAX_SHOTS = 30
 CLIP_MAX_SECONDS = 10.0  # a clip model makes about 10 s at most
+# What the writer is asked for (D0247): shots of 2 to 5 s, 8 s when someone speaks in them, the same limits the shot
+# list checks read (``shot_checks``), so a written list does not start with "too long" notes.
+PLAN_SHOT_SECONDS = MAX_SHOT_SECONDS
+PLAN_SPEECH_SECONDS = MAX_SPEECH_SHOT_SECONDS
 FILL_RATIO = 0.9  # a proposal more than 10 % under the asked length is filled (longer shots, then more shots)
 MAX_IMAGES = 4
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
@@ -60,7 +65,8 @@ SYSTEM = (
     "- motionPrompt: one sentence: what moves in the shot and how the camera moves. Then one short sentence with the "
     "sounds heard in the shot, for example footsteps, wind or an engine. Do not write about music at "
     "all, not even that there is none: the film gets one score under all its shots.\n"
-    "- seconds: between 2 and 10 (a clip is at most about 10 seconds; a longer film needs more shots).\n"
+    f"- seconds: between 2 and {PLAN_SHOT_SECONDS:g}, or up to {PLAN_SPEECH_SECONDS:g} when someone speaks in the "
+    "shot (short shots look better; a longer film needs more shots).\n"
     "- characters: the names of the characters seen in the shot, exactly as the cast lists them; [] when none. A "
     "character marked (in every shot) belongs in every shot's list unless that shot is meant to be without them.\n"
     "- A character the cast lists: call them by their name in the stillPrompt and say what they do in this shot: "
@@ -535,15 +541,16 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
     than 10 % short (``fill``). The cap used is logged and returned (``shotCap``, ``capReason``)."""
     if not brief.strip() and not project.plan.brief.strip():
         raise PlanError("Write a few words about the film first.", "no-brief")
-    cap = min(longest, CLIP_MAX_SECONDS) if longest else CLIP_MAX_SECONDS
+    cap = min(longest, PLAN_SHOT_SECONDS) if longest else PLAN_SHOT_SECONDS
     low, high = shot_range(film_seconds, count or shots_asked(brief or project.plan.brief), cap)
     want = f"exactly {low}" if low == high else f"{low} to {high}"
     length = f" whose seconds add up to about {round(film_seconds)}" if film_seconds else ""
-    limit = f" No shot is longer than {longest:g} seconds: this computer cannot render a longer one at this size." if longest else ""
-    reason = "memory" if longest else "model"
+    limit = (f" No shot is longer than {longest:g} seconds: this computer cannot render a longer one at this size."
+             if longest and longest < PLAN_SHOT_SECONDS else "")
+    reason = "memory" if longest and longest < PLAN_SHOT_SECONDS else "model"
     state.add_log("storyboard", "info",
                   f"Plan for {project.name}: {f'{round(film_seconds)} s asked' if film_seconds else 'no length asked'}, "
-                  f"shots up to {cap:g} s ({'what fits in memory at the film size' if longest else 'the clip model limit'}), "
+                  f"shots up to {cap:g} s ({'what fits in memory at the film size' if reason == 'memory' else 'the shot length asked for'}), "
                   f"{want} shots")
     from backend_service.keep_going.project_state import wants_cards
 
@@ -568,8 +575,10 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
             continue
         cast, missing = cast_fields(project, raw)
         unknown.extend(n for n in missing if n not in unknown)
-        shot["seconds"] = min(shot["seconds"], cap)
-        shots.append({**shot, **cast, **line_fields(project, raw)})
+        lines = line_fields(project, raw)
+        top = max(cap, min(longest, PLAN_SPEECH_SECONDS) if longest else PLAN_SPEECH_SECONDS) if lines else cap
+        shot["seconds"] = min(shot["seconds"], top)
+        shots.append({**shot, **cast, **lines})
     if not shots:
         raise PlanError("The model answered without any shots. Try again, or say more in the brief.", "bad-reply")
     cards_dropped = drop_card_shots(shots) if cards else 0

@@ -341,15 +341,19 @@ class PlannerTests(StoreCase):
         p = self.op(self.new(), "set_plan", brief="A one-minute trailer", filmSeconds=60)
         eight = {"shots": [{"title": f"S{n}", "stillPrompt": f"picture {n}", "motionPrompt": "pan", "seconds": 6 if n % 2 else 5}
                            for n in range(8)], "note": "x"}
-        runtime = FakeRuntime([eight])
+        more = {"add": [{"after": 8, "title": f"M{n}", "stillPrompt": f"more {n}", "motionPrompt": "", "seconds": 5}
+                        for n in range(4)]}
+        runtime = FakeRuntime([eight, more])
         out = planner.propose(fake_state(runtime), p, self.folder(p), p.plan.brief, 60, None, None)
-        self.assertIn("6 to 12 shots", runtime.calls[0]["prompt"])
-        self.assertEqual(runtime.calls[0]["json_schema"], planner.propose_schema(6, 12))
-        # 44 s of 60 is more than 10 % short: the shots are lengthened within the 10 s clip limit, no call needed.
-        self.assertEqual(len(runtime.calls), 1)
+        # D0247: shots of 2 to 5 s are asked for, so 60 s is 12 shots.
+        self.assertIn("exactly 12 shots", runtime.calls[0]["prompt"])
+        self.assertIn("between 2 and 5, or up to 8 when someone speaks", runtime.calls[0]["system_prompt"])
+        self.assertEqual(runtime.calls[0]["json_schema"], planner.propose_schema(12, 12))
+        # 8 shots cut to 5 s are 40 s of 60: none can get longer, so the writer is asked for 4 more.
+        self.assertEqual(len(runtime.calls), 2)
         self.assertEqual(sum(s["seconds"] for s in out["shots"]), 60.0)
-        self.assertLessEqual(max(s["seconds"] for s in out["shots"]), 10.0)
-        self.assertEqual((out["filled"]["stretched"], out["filled"]["added"], out["filled"]["short"]), (8, 0, False))
+        self.assertLessEqual(max(s["seconds"] for s in out["shots"]), 5.0)
+        self.assertEqual((out["filled"]["stretched"], out["filled"]["added"], out["filled"]["short"]), (0, 4, False))
 
     def test_a_short_film_and_a_count_in_the_brief_get_their_shots(self):
         """Run 2 bug 9: "in three shots" came back as 5 shots for 15 s, and plan/propose refused fewer than 4."""
@@ -389,15 +393,15 @@ class PlannerTests(StoreCase):
         runtime = FakeRuntime(["<think>hmm</think>```json\n" + json.dumps(PROPOSAL) + "\n```", RuntimeError("down")])
         out = planner.propose(fake_state(runtime), p, self.folder(p), p.plan.brief, 60, None)
         self.assertEqual(len(out["shots"]), 4)
-        self.assertEqual(out["shots"][2]["seconds"], 10.0)  # 99 clamped to what a clip model makes
+        self.assertEqual(out["shots"][2]["seconds"], 5.0)  # 99 clamped to the 5 s a shot is asked for (D0247)
         self.assertEqual(out["model"], "Tiny Chat 1B")
-        # 24 s of 60: every shot is lengthened to the 10 s clip limit; the call for more shots failed, so it says short.
-        self.assertEqual([s["seconds"] for s in out["shots"]], [10.0, 10.0, 10.0, 10.0])
-        self.assertEqual((out["filled"]["total"], out["filled"]["short"]), (40.0, True))
+        # 19 s of 60: every shot is lengthened to 5 s; the call for more shots failed, so it says short.
+        self.assertEqual([s["seconds"] for s in out["shots"]], [5.0, 5.0, 5.0, 5.0])
+        self.assertEqual((out["filled"]["total"], out["filled"]["short"]), (20.0, True))
         call = runtime.calls[0]
         self.assertIn("tea shop", call["prompt"])
         self.assertIn("about 60", call["prompt"])
-        self.assertEqual(call["json_schema"], planner.propose_schema(6, 12))
+        self.assertEqual(call["json_schema"], planner.propose_schema(12, 12))
         self.assertIsNone(call["images"])
 
     def test_pictures_go_to_a_vision_model(self):
@@ -475,7 +479,7 @@ class PlanRouteTests(StoryboardRouteCase):
         pid, data = self.create(shots=0)
         runtime = FakeRuntime([PROPOSAL, {"reply": "Shorter.", "edits": [{"shot": 1, "seconds": 2}]}])
         with mock.patch.object(self.state(), "runtime", runtime):
-            out = self.post(f"/projects/{pid}/plan/propose", {"brief": "tea shop advert", "filmSeconds": 30})
+            out = self.post(f"/projects/{pid}/plan/propose", {"brief": "tea shop advert", "filmSeconds": 20})
             self.assertEqual(len(out["shots"]), 4)
             data = self.op(pid, data["project"]["revision"], "apply_plan", {"mode": "append", "shots": out["shots"]})
             self.assertEqual(len(data["project"]["shots"]), 4)
@@ -499,14 +503,17 @@ class PlanRouteTests(StoryboardRouteCase):
         pid, _ = self.create(shots=0)
         shots = [{"title": f"S{n}", "stillPrompt": f"picture {n}", "motionPrompt": "", "seconds": 10} for n in range(4)]
         more = {"add": [{"after": 4, "title": "End", "stillPrompt": "the end", "motionPrompt": "", "seconds": 12},
-                        {"after": 0, "title": "Open", "stillPrompt": "dawn", "motionPrompt": "", "seconds": 9}]}
+                        {"after": 0, "title": "Open", "stillPrompt": "dawn", "motionPrompt": "", "seconds": 9}]
+                + [{"after": 4, "title": f"M{n}", "stillPrompt": f"more {n}", "motionPrompt": "", "seconds": 5}
+                   for n in range(6)]}
         runtime = FakeRuntime([more])
         with mock.patch.object(self.state(), "runtime", runtime), \
                 mock.patch("backend_service.lead.ready.longest_clip", return_value=None):
             out = self.post(f"/projects/{pid}/plan/fill", {"shots": shots, "filmSeconds": 60})
-            self.assertEqual([s["title"] for s in out["shots"]], ["Open", "S0", "S1", "S2", "S3", "End"])
-            self.assertEqual(sum(s["seconds"] for s in out["shots"]), 60.0)
-            self.assertEqual((out["filled"]["added"], out["filled"]["short"], out["shotCap"]), (2, False, 10.0))
+            self.assertEqual([s["title"] for s in out["shots"]][:5], ["Open", "S0", "S1", "S2", "S3"])
+            self.assertEqual(out["shots"][-1]["title"], "End")
+            self.assertEqual(sum(s["seconds"] for s in out["shots"]), 60.0)  # 12 shots of 5 s (D0247)
+            self.assertEqual((out["filled"]["added"], out["filled"]["short"], out["shotCap"]), (8, False, 5.0))
             self.post(f"/projects/{pid}/plan/fill", {"shots": shots}, code=400)  # no length to fill to
 
     def test_make_the_score_names_the_model_and_puts_it_on_the_music_lane(self):

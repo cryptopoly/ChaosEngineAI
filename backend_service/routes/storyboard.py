@@ -868,13 +868,15 @@ def plan_fill(request: Request, project_id: str, body: FillRequest) -> dict[str,
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     longest = longest_clip(request, project)
-    cap = min(longest, planner.CLIP_MAX_SECONDS) if longest else planner.CLIP_MAX_SECONDS
-    shots = [{**shot, "seconds": min(float(shot["seconds"]), cap)} for shot in shots]
+    cap = min(longest, planner.PLAN_SHOT_SECONDS) if longest else planner.PLAN_SHOT_SECONDS
+    speech = min(longest, planner.PLAN_SPEECH_SECONDS) if longest else planner.PLAN_SPEECH_SECONDS
+    shots = [{**shot, "seconds": min(float(shot["seconds"]), max(cap, speech) if shot.get("lines") else cap)}
+             for shot in shots]
     filled, done = _plan_guard(planner.fill, request.app.state.chaosengine, project, store.folder(project_id), shots,
                                float(target), cap)
     request.app.state.chaosengine.add_log("storyboard", "info", f"Plan for {project.name} filled to {done['total']:g} "
                                           f"of {round(target)} s, shots up to {cap:g} s")
-    return {"shots": filled, "filled": done, "shotCap": cap, "capReason": "memory" if longest else "model",
+    return {"shots": filled, "filled": done, "shotCap": cap, "capReason": "memory" if cap < planner.PLAN_SHOT_SECONDS else "model",
             "maxShots": planner.PLAN_MAX_SHOTS}
 
 

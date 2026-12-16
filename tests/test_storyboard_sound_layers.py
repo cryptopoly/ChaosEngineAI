@@ -1,0 +1,460 @@
+"""Film sound layers (B1491): each clip's own sound levelled before the join, music found in a clip muted, the music
+and ambience dipped under the spoken lines from their known times, and one ambience bed per scene under every cut.
+
+Synthetic sound only (numpy and the bundled ffmpeg): a held chord, noise, a gliding voice-like tone, quiet and loud
+clips. No model runs: the sound model is a stand-in that writes a file.
+"""
+
+from __future__ import annotations
+
+import math
+import subprocess
+import tempfile
+import time
+import unittest
+import wave
+from pathlib import Path
+
+import numpy as np
+
+from backend_service.keep_going import rest
+from backend_service.keep_going.project_state import film_state
+from backend_service.storyboard import ambience, clip_sound, ffmpeg_bin
+from backend_service.storyboard.assemble import render
+from backend_service.storyboard.assemble_graphs import build_mix_graph, duck_spans, duck_volume
+from backend_service.storyboard.models import (ExportSettings, Project, Shot, SoundSettings, Take, TakeSound)
+from backend_service.storyboard.render_plan import RenderPlan
+from backend_service.storyboard.timeline import build_render_plan, compute_timeline
+from tests.storyboard_fixtures import StoreCase
+from tests.test_storyboard_routes import StoryboardRouteCase
+
+RATE = 16000
+
+
+def _ffmpeg() -> str | None:
+    try:
+        return ffmpeg_bin.ffmpeg_exe()
+    except RuntimeError:
+        return None
+
+
+def write_wav(path: Path, samples: np.ndarray, rate: int = RATE) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes((np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes())
+    return path
+
+
+def times(seconds: float, rate: int = RATE) -> np.ndarray:
+    return np.arange(0, seconds, 1 / rate)
+
+
+def pad(seconds=5.0, rate=RATE, level=0.1):
+    """A held chord (A minor, four harmonics each): the kind of music a clip model adds."""
+    t = times(seconds, rate)
+    out = sum(level / h * np.sin(2 * np.pi * f * h * t) for f in (220.0, 261.6, 329.6) for h in (1, 2, 3, 4))
+    return out + 0.003 * np.random.default_rng(3).standard_normal(t.size)
+
+
+def noise(seconds=5.0, rate=RATE, level=0.1, seed=1):
+    return level * np.random.default_rng(seed).standard_normal(int(seconds * rate))
+
+
+def voice_like(seconds=5.0, rate=RATE):
+    """Speech-like: harmonics on a pitch that glides, in syllables."""
+    t = times(seconds, rate)
+    f0 = 140 + 60 * np.sin(2 * np.pi * 0.7 * t) + 20 * np.sin(2 * np.pi * 3.1 * t)
+    phase = 2 * np.pi * np.cumsum(f0) / rate
+    syllables = np.clip(np.sin(2 * np.pi * 2.5 * t), 0, 1)
+    return syllables * sum(0.1 / h * np.sin(h * phase) for h in range(1, 12)) + 0.003 * noise(seconds, rate, 1.0, 5)
+
+
+def rms_db(samples: np.ndarray) -> float:
+    return 20 * math.log10(float(np.sqrt(np.mean(np.square(samples)))) + 1e-12)
+
+
+def decode(exe: str, path: Path, rate: int = 48000) -> np.ndarray:
+    raw = subprocess.run([exe, "-v", "error", "-nostdin", "-i", str(path), "-vn", "-ac", "1", "-ar", str(rate),
+                          "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32)
+
+
+class HeldNotesTests(unittest.TestCase):
+    def test_a_held_chord_is_music_and_noise_or_speech_is_not(self):
+        self.assertGreaterEqual(clip_sound.held_notes(pad().astype(np.float32)), clip_sound.MUSIC_MIN_NOTES)
+        self.assertGreaterEqual(clip_sound.held_notes((pad() + noise(level=0.05)).astype(np.float32)),
+                                clip_sound.MUSIC_MIN_NOTES)
+        self.assertLessEqual(clip_sound.held_notes(noise().astype(np.float32)), 2)
+        self.assertLessEqual(clip_sound.held_notes(voice_like().astype(np.float32)), 2)
+
+    def test_one_steady_hum_is_one_note_not_music(self):
+        hum = 0.1 * np.sin(2 * np.pi * 120 * times(5.0)) + noise(level=0.01)
+        self.assertLessEqual(clip_sound.held_notes(hum.astype(np.float32)), 1)
+
+    def test_a_short_or_brief_note_is_not_held(self):
+        self.assertEqual(clip_sound.held_notes(pad(seconds=0.3).astype(np.float32)), 0)
+        blip = np.concatenate([pad(seconds=0.6), noise(seconds=4.4, level=0.05)])  # 0.6 s of chord, then noise
+        self.assertLess(clip_sound.held_notes(blip.astype(np.float32)), clip_sound.MUSIC_MIN_NOTES)
+
+
+class LevelGainTests(unittest.TestCase):
+    def test_gain_brings_rms_to_the_target_within_limits(self):
+        self.assertEqual(clip_sound.level_gain(TakeSound(rmsDb=-30.0, peakDb=-20.0)), 6.0)
+        self.assertEqual(clip_sound.level_gain(TakeSound(rmsDb=-16.0, peakDb=-4.0)), -8.0)
+        self.assertEqual(clip_sound.level_gain(TakeSound(rmsDb=-47.0, peakDb=-30.0)), clip_sound.MAX_BOOST_DB)
+        self.assertEqual(clip_sound.level_gain(TakeSound(rmsDb=-30.0, peakDb=-3.0)), 2.0)  # the peak holds it back
+        self.assertEqual(clip_sound.level_gain(None), 0.0)
+        self.assertEqual(clip_sound.level_gain(TakeSound()), 0.0)
+
+    def test_native_db_mutes_music_keeps_song_mutes_and_levels_the_rest(self):
+        take = Take(id="t1", clip="media/s1/t1/clip.mp4", origin="generate",
+                    sound=TakeSound(rmsDb=-34.0, peakDb=-20.0, heldNotes=12, music=True))
+        shot = Shot(id="s1", takes=[take], activeTake="t1")
+        project = Project(id="0123456789abcdef", name="F", shots=[shot])
+        self.assertEqual(clip_sound.native_db(project, shot), -math.inf)
+        shot.keepClipMusic = True
+        self.assertEqual(clip_sound.native_db(project, shot), 10.0)
+        shot.nativeSoundDb = -3.0
+        self.assertEqual(clip_sound.native_db(project, shot), 7.0)
+        project.export = ExportSettings(sound=SoundSettings(levelClips=False))
+        self.assertEqual(clip_sound.native_db(project, shot), -3.0)
+        shot.nativeSoundDb = -60.0
+        project.export = ExportSettings()
+        self.assertEqual(clip_sound.native_db(project, shot), -60.0)
+        take.origin = "upload"  # the owner's own footage is never muted for music
+        shot.keepClipMusic, shot.nativeSoundDb = False, 0.0
+        self.assertEqual(clip_sound.native_db(project, shot), 10.0)
+
+
+class DuckTests(unittest.TestCase):
+    def test_spans_join_when_their_ramps_meet(self):
+        self.assertEqual(duck_spans([(5.0, 6.0), (1.0, 2.0), (2.5, 3.0)], 10.0), [(1.0, 3.0), (5.0, 6.0)])
+        self.assertEqual(duck_spans([(9.0, 12.0), (-1.0, 0.5)], 10.0), [(0.0, 0.5), (9.0, 10.0)])
+
+    def test_no_dip_without_depth_or_lines(self):
+        self.assertIsNone(duck_volume([(1.0, 2.0)], 0))
+        self.assertIsNone(duck_volume([], 8))
+        text = duck_volume([(1.0, 2.0)], 8)
+        self.assertIn("eval=frame", text)
+        self.assertIn("0.601893", text)  # 8 dB down: 1 - 10^(-8/20)
+
+    def test_the_graph_uses_the_envelope_not_the_compressor(self):
+        from backend_service.storyboard.assemble import Lane
+        from backend_service.storyboard.render_plan import AudioInput
+
+        lanes = [Lane(AudioInput(id="m", kind="music", path="/x/m.wav", duck=True), 1, 10.0),
+                 Lane(AudioInput(id="v", kind="voice", path="/x/v.wav", start=2.0), 2, 1.5)]
+        graph, _ = build_mix_graph(lanes, 48000 * 8, None, duck_db=8.0, native_gain_db=-3.0)
+        self.assertNotIn("sidechaincompress", graph)
+        self.assertIn("clip((t-1.75)/0.25,0,1)*clip((4-t)/0.5,0,1)", graph)
+        self.assertIn("volume=-3dB[nat]", graph)
+        older, _ = build_mix_graph(lanes, 48000 * 8, None)
+        self.assertIn("sidechaincompress", older)
+
+
+@unittest.skipIf(_ffmpeg() is None, "ffmpeg is not available")
+class RenderedSoundTests(unittest.TestCase):
+    """Real ffmpeg on synthetic sound: levelled clips, the dip under a line."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = Path(cls.tmp.name)
+        cls.exe = _ffmpeg()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def clip(self, name: str, sound: np.ndarray, seconds: float) -> Path:
+        wav = write_wav(self.root / f"{name}.wav", sound, 48000)
+        out = self.root / f"{name}.mp4"
+        subprocess.run([self.exe, "-v", "error", "-nostdin", "-y", "-f", "lavfi", "-i",
+                        f"color=c=gray:s=64x36:r=24:d={seconds}", "-i", str(wav), "-shortest",
+                        "-c:v", "libx264" if "libx264" in ffmpeg_bin.ffmpeg_encoders() else "mpeg4",
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", str(out)], check=True)
+        return out
+
+    def plan(self, name: str, shots: list[dict], audio: list[dict] | None = None, duck_db: float | None = None):
+        return RenderPlan.from_dict({"width": 64, "height": 36, "fps": 24, "preview": True, "loudness_lufs": None,
+                                     "out_path": str(self.root / f"{name}.mp4"), "work_dir": str(self.root / f"w-{name}"),
+                                     "shots": shots, "audio": audio or [], "duck_db": duck_db})
+
+    def test_levelling_brings_two_clips_within_2_db(self):
+        loud = self.clip("loud", noise(2.0, 48000, 0.2, 7), 2.0)   # about -14 dB RMS
+        quiet = self.clip("quiet", noise(2.0, 48000, 0.006, 8), 2.0)  # about -44 dB RMS
+        gains = []
+        for path in (loud, quiet):
+            sound = clip_sound.measure(path)
+            self.assertFalse(sound.music)
+            gains.append(clip_sound.level_gain(sound))
+        before = [rms_db(decode(self.exe, p)[4800:-4800]) for p in (loud, quiet)]
+        self.assertGreater(before[0] - before[1], 25)
+        plan = self.plan("levelled", [
+            {"id": "a", "video": str(loud), "hash": "loud1", "trim_in": 0, "trim_out": 2, "native_sound_db": gains[0]},
+            {"id": "b", "video": str(quiet), "hash": "quiet1", "trim_in": 0, "trim_out": 2, "native_sound_db": gains[1]},
+        ])
+        render(plan)
+        film = decode(self.exe, Path(plan.out_path))
+        after = [rms_db(film[int(a * 48000):int(b * 48000)]) for a, b in ((0.2, 1.8), (2.2, 3.8))]
+        # The quiet clip is boosted the most it may be (12 dB), so they meet within the limit's reach; two clips in
+        # the common range (-16 to -36 dB) meet within 2 dB.
+        self.assertLess(abs(after[0] - after[1]), 30 - clip_sound.MAX_BOOST_DB + 2)
+        mid = self.clip("mid", noise(2.0, 48000, 0.02, 9), 2.0)  # about -34 dB RMS
+        plan = self.plan("levelled2", [
+            {"id": "a", "video": str(loud), "hash": "loud1", "trim_in": 0, "trim_out": 2, "native_sound_db": gains[0]},
+            {"id": "c", "video": str(mid), "hash": "mid1", "trim_in": 0, "trim_out": 2,
+             "native_sound_db": clip_sound.level_gain(clip_sound.measure(mid))},
+        ])
+        render(plan)
+        film = decode(self.exe, Path(plan.out_path))
+        after = [rms_db(film[int(a * 48000):int(b * 48000)]) for a, b in ((0.2, 1.8), (2.2, 3.8))]
+        self.assertLess(abs(after[0] - after[1]), 2.0)
+        self.assertLess(abs(after[0] - clip_sound.TARGET_RMS_DB), 2.5)
+
+    def test_music_in_a_clip_is_measured_as_music(self):
+        sound = clip_sound.measure(self.clip("padded", pad(4.0, 48000), 4.0))
+        self.assertTrue(sound.music)
+        self.assertFalse(clip_sound.measure(self.clip("talk", voice_like(4.0, 48000), 4.0)).music)
+
+    def test_music_dips_under_a_line_by_the_duck_depth(self):
+        picture = self.clip("silent", np.zeros(6 * 48000), 6.0)
+        music = write_wav(self.root / "music.wav", 0.1 * np.sin(2 * np.pi * 440 * times(6.0, 48000)), 48000)
+        line = write_wav(self.root / "line.wav", np.zeros(int(1.5 * 48000)), 48000)  # its times are what count
+        plan = self.plan("ducked", [{"id": "a", "video": str(picture), "hash": "sil1", "trim_in": 0, "trim_out": 6,
+                                     "native_sound_db": "-inf"}],
+                         [{"id": "m", "kind": "music", "path": str(music), "start": 0, "duck": True},
+                          {"id": "v", "kind": "voice", "path": str(line), "start": 2.5}], duck_db=8.0)
+        render(plan)
+        film = decode(self.exe, Path(plan.out_path))
+        before = rms_db(film[int(0.5 * 48000):int(1.5 * 48000)])
+        under = rms_db(film[int(2.7 * 48000):int(3.8 * 48000)])
+        after = rms_db(film[int(5.0 * 48000):int(5.8 * 48000)])
+        self.assertAlmostEqual(before - under, 8.0, delta=1.0)
+        self.assertAlmostEqual(before, after, delta=0.5)
+
+
+class AmbienceCase(StoreCase):
+    def film(self):
+        """Four shots in two places: shots 1-2 on the pier, 3-4 in the cabin."""
+        project = self.new(shots=4)
+        project = self.op(project, "add_reference", kind="place", name="Pier", description="A wooden pier at night. Waves.")
+        project = self.op(project, "add_reference", kind="place", name="Cabin", description="A small cabin by a stove.")
+        pier, cabin = (r.id for r in project.references.places)
+        for shot, place in zip(project.shots, (pier, None, cabin, None)):
+            if place:
+                project = self.op(project, "edit_shot", shotId=shot.id, referenceImages=[place])
+        return project
+
+    def maker(self):
+        calls = []
+
+        def make(caption, seconds):
+            calls.append((caption, seconds))
+            return write_wav(self.src / f"bed-{len(calls)}.wav", noise(seconds, RATE, 0.05, len(calls)))
+
+        make.model_max = 120
+        return make, calls
+
+    def run_job(self, project, **kw):
+        job = ambience.start(self.store, project.id, **kw)
+        self.assertTrue(ambience.wait(job.id, 20))
+        return ambience.get(job.id), self.store.load(project.id)
+
+
+class AmbienceTests(AmbienceCase):
+    def test_scenes_and_descriptions(self):
+        project = self.film()
+        scenes = ambience.scenes(project)
+        self.assertEqual([len(s.shot_ids) for s in scenes], [2, 2])
+        self.assertEqual([s.place.name for s in scenes], ["Pier", "Cabin"])
+        text = ambience.describe(project, scenes[0])
+        self.assertIn("Pier: A wooden pier at night", text)
+        self.assertIn("no music", text)
+        self.assertNotIn("Waves", text)  # the first sentence only
+        self.assertEqual(ambience.ask_seconds(scenes[0], 11), 9.0)
+        self.assertEqual(ambience.ask_seconds(scenes[0], 5), 5.0)
+
+    def test_one_bed_per_scene_covers_every_cut(self):
+        project = self.film()
+        make, calls = self.maker()
+        job, project = self.run_job(project, maker=make)
+        self.assertEqual(job.state, "done", job.error)
+        self.assertEqual(len(calls), 2)
+        beds = ambience.beds(project)
+        self.assertEqual(len(beds), 2)
+        self.assertTrue(all(b.loop and b.duck and b.kind == "sfx" for b in beds))
+        timeline = compute_timeline(project)
+        spans = {a.id: a for a in timeline.audio}
+        for scene in ambience.scenes(project):
+            bed = spans[ambience.bed_for(project, scene).id]
+            for shot_id in scene.shot_ids:
+                shot = timeline.shot(shot_id)
+                self.assertLessEqual(bed.start, shot.start + 1e-6)
+                self.assertGreaterEqual(bed.end, shot.end - 1e-6)
+        first, second = (spans[ambience.bed_for(project, s).id] for s in ambience.scenes(project))
+        self.assertAlmostEqual(first.start, 0.0)
+        self.assertAlmostEqual(first.end - second.start, ambience.FADE, places=3)  # they crossfade on the cut
+        self.assertAlmostEqual(second.end, timeline.total)
+        self.assertEqual(ambience.left(project), [])
+        with self.assertRaises(ValueError):
+            ambience.start(self.store, project.id, maker=make)
+
+    def test_a_bed_follows_its_scene_and_is_replaced_when_the_scene_changes(self):
+        project = self.film()
+        make, calls = self.maker()
+        _job, project = self.run_job(project, maker=make)
+        last = project.shots[-1]
+        project = self.op(project, "edit_shot", shotId=last.id, seconds=8.0)
+        timeline = compute_timeline(project)
+        bed = next(a for a in timeline.audio if a.id == ambience.bed_for(project, ambience.scenes(project)[1]).id)
+        self.assertAlmostEqual(bed.end, timeline.total)
+        project = self.op(project, "remove_shot", shotId=last.id)  # the bed now ends with the shot before
+        scene = ambience.scenes(project)[1]
+        self.assertIsNotNone(ambience.bed_for(project, scene))
+        cabin = project.references.places[1].id
+        project = self.op(project, "edit_shot", shotId=project.shots[1].id, referenceImages=[cabin])  # scenes move
+        self.assertEqual(len(ambience.left(project)), 2)
+        _job, project = self.run_job(project, maker=make)
+        self.assertEqual(len(ambience.beds(project)), 2)  # the two stale beds are gone
+        self.assertEqual(ambience.left(project), [])
+
+    def test_beds_off(self):
+        project = self.film()
+        project = self.op(project, "edit_project", export={"sound": {"ambience": False}})
+        self.assertEqual(ambience.left(project), [])
+        self.assertTrue(project.export.sound.levelClips)  # the rest of the sound settings stay
+
+    @unittest.skipIf(_ffmpeg() is None, "ffmpeg is not available")
+    def test_without_a_model_the_bed_is_cut_from_the_scenes_own_sound(self):
+        project = self.new(shots=2)
+        exe = _ffmpeg()
+        folder = self.folder(project)
+        for n, shot in enumerate(project.shots):
+            wav = write_wav(self.src / f"c{n}.wav", (pad(4.0) if n == 0 else noise(4.0, RATE, 0.05, n)))
+            mp4 = self.src / f"c{n}.mp4"
+            subprocess.run([exe, "-v", "error", "-nostdin", "-y", "-f", "lavfi", "-i", "color=c=gray:s=64x36:r=24:d=4",
+                            "-i", str(wav), "-shortest", "-c:v", "mpeg4", "-c:a", "aac", str(mp4)], check=True)
+            project = self.op(project, "import_take", shotId=shot.id, clip=str(mp4))
+        self.assertEqual(len(clip_sound.unmeasured(project)), 2)
+        self.assertEqual(ambience.wanted(project, lambda _p: (None, "none")), (0, None))  # nothing measured yet
+        job, project = self.run_job(project, use_model=False)
+        self.assertEqual(job.state, "done", job.error)
+        self.assertEqual(job.measured, 2)
+        self.assertTrue(project.shots[0].active().sound.music)
+        self.assertFalse(project.shots[1].active().sound.music)
+        self.assertEqual(ambience.source_shot(project, ambience.scenes(project)[0]), project.shots[1].id)
+        bed = ambience.beds(project)[0]
+        self.assertEqual(bed.source.label, "Ambience")
+        samples = decode(exe, folder / bed.source.path, 48000)
+        self.assertAlmostEqual(len(samples) / 48000, 4.0 - ambience.SEAM, delta=0.15)
+
+    def test_loop_seam_is_continuous(self):
+        x = np.sin(2 * np.pi * 3 * np.arange(48000) / 48000).astype(np.float32)
+        loop = ambience.loop_from(x, 48000, 0.25)
+        self.assertEqual(loop.size, 48000 - 12000)
+        self.assertLess(abs(float(loop[-1]) - float(loop[0])), 0.01)
+
+
+class PlanTests(AmbienceCase):
+    def test_render_plan_carries_levelled_sound_layers_and_the_duck(self):
+        project = self.new(shots=2)
+        folder = self.folder(project)
+        clip = folder / "media" / "c.mp4"
+        clip.parent.mkdir(parents=True, exist_ok=True)
+        clip.write_bytes(b"\x00" * 64)
+        rel = "media/c.mp4"
+
+        def change(p, _f):
+            for n, shot in enumerate(p.shots):
+                take = Take(id=f"t{n}", clip=rel, measuredSeconds=4.0, origin="generate", hashes={"clip": "a" * 64},
+                            sound=TakeSound(rmsDb=-30.0, peakDb=-20.0, heldNotes=20 if n else 0, music=bool(n)))
+                shot.takes, shot.activeTake, shot.status = [take], take.id, "done"
+
+        project = self.store.mutate(project.id, None, change, "test", reversible=False)
+        wav = write_wav(self.src / "m.wav", noise(2.0))
+        project = self.op(project, "add_audio", kind="music", path=str(wav), start=0)
+        project = self.op(project, "edit_project", export={"sound": {"musicDb": -4, "clipDb": -2, "duckDb": 10}})
+        plan = build_render_plan(project, preview=True, folder=folder)
+        self.assertEqual(plan["shots"][0]["native_sound_db"], 6.0)
+        self.assertEqual(plan["shots"][1]["native_sound_db"], "-inf")
+        self.assertEqual(plan["audio"][0]["gain_db"], project.audio[0].gainDb - 4.0)  # its own gain, then the layer's
+        self.assertEqual((plan["native_gain_db"], plan["duck_db"]), (-2.0, 10.0))
+        RenderPlan.from_dict(plan)  # the plan is valid
+        project = self.op(project, "edit_shot", shotId=project.shots[1].id, keepClipMusic=True)
+        self.assertEqual(build_render_plan(project, preview=True, folder=folder)["shots"][1]["native_sound_db"], 6.0)
+
+    def test_do_the_rest_makes_the_beds_after_the_lines(self):
+        project = self.film()
+        film = film_state(project, self.folder(project))
+        model = ({"id": "sa3", "name": "Sound", "maxSeconds": 120}, None)
+        steps = rest.plan(project, film, lambda: "no music model", None, lambda: None, lambda _p: model)
+        self.assertEqual(steps["steps"][-1]["ambience"], 2)
+        self.assertEqual(steps["steps"][-1]["ambienceFrom"], "model")
+        none = rest.plan(project, film, lambda: "no music model", None, lambda: None, lambda _p: (None, "no"))
+        self.assertNotIn("ambience", none["steps"][-1])
+        started = []
+        adapter = rest.RestAdapter(store=self.store, sound_check=lambda _p: model, can_make=lambda: "no music model",
+                                   can_speak=lambda: None, jobs=lambda _pid: [],
+                                   ambience_starter=lambda req, store, pid: started.append(pid))
+        adapter._ambience_step(project, steps)["act"](None)  # the sound step, once the clips are done
+        self.assertEqual(started, [project.id])
+
+    def test_a_failed_job_stops_the_run_once(self):
+        project = self.film()
+        rest._AMBIENCE_STARTED[project.id] = "nope"
+        self.assertIsNone(rest._ambience_failed(project.id))  # an unknown job is not a failure
+
+        def broken(caption, seconds):
+            raise RuntimeError("the sound model fell over")
+
+        job = ambience.start(self.store, project.id, maker=broken)
+        self.assertTrue(ambience.wait(job.id, 20))
+        rest._AMBIENCE_STARTED[project.id] = job.id
+        self.assertIn("fell over", rest._ambience_failed(project.id))
+        self.assertIsNone(rest._ambience_failed(project.id))
+
+
+class MeasureOnMakeTests(StoreCase):
+    @unittest.skipIf(_ffmpeg() is None, "ffmpeg is not available")
+    def test_a_made_clip_is_measured_when_it_is_put_in_the_take(self):
+        from backend_service.storyboard.batch import put_media
+
+        exe = _ffmpeg()
+        project = self.new(shots=1)
+        wav = write_wav(self.src / "p.wav", pad(3.0))
+        mp4 = self.src / "p.mp4"
+        subprocess.run([exe, "-v", "error", "-nostdin", "-y", "-f", "lavfi", "-i", "color=c=gray:s=64x36:r=24:d=3",
+                        "-i", str(wav), "-shortest", "-c:v", "mpeg4", "-c:a", "aac", str(mp4)], check=True)
+        shot = project.shots[0]
+        take = Take(id="t1", origin="generate")
+        put_media(self.folder(project), shot, take, "clip", mp4, {"measuredSeconds": 3.0})
+        self.assertIsNotNone(take.sound)
+        self.assertTrue(take.sound.music)
+        self.assertIsNotNone(take.sound.rmsDb)
+
+
+class RouteTests(StoryboardRouteCase):
+    def test_status_and_make(self):
+        pid, data = self.create(shots=2)
+        state = self.get(f"/projects/{pid}/ambience")
+        self.assertEqual(len(state["scenes"]), 1)
+        self.assertEqual(state["left"], 1)
+        self.assertEqual(state["music"], [])
+        data = self.op(pid, data["project"]["revision"], "edit_project", {"export": {"sound": {"ambience": False}}})
+        self.assertEqual(self.get(f"/projects/{pid}/ambience")["left"], 0)
+        response = self.client.post(f"/api/storyboard/projects/{pid}/ambience/make", json={},
+                                    headers={"Authorization": "Bearer app-token"})
+        self.assertEqual(response.status_code, 400, response.text)
+        self.get(f"/projects/{pid}/ambience/aj-none", code=404)
+
+    def test_sound_settings_are_checked(self):
+        pid, data = self.create(shots=1)
+        self.op(pid, data["project"]["revision"], "edit_project", {"export": {"sound": {"duckDb": 99}}}, code=400)
+
+
+if __name__ == "__main__":
+    unittest.main()

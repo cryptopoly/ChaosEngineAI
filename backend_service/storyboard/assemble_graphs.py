@@ -222,6 +222,35 @@ def video_end_fade(shot_start: float, shot_end: float) -> tuple[float, float] | 
     return None if length <= 0.01 else (shot_end - length, length)
 
 
+DUCK_ATTACK = 0.25  # the dip starts this long before a line, so the line lands on the lowered bed (B1491)
+DUCK_RELEASE = 0.5  # and comes back up over this long after it
+DUCK_FRAME = 960  # samples per volume step (20 ms at 48 kHz), so the ramps are smooth
+
+
+def duck_spans(spans: Sequence[tuple[float, float]], total: float) -> list[tuple[float, float]]:
+    """The voice lines' (start, end) seconds, sorted and joined where their ramps would meet, inside the film."""
+    out: list[list[float]] = []
+    for start, end in sorted((max(0.0, a), min(total, b)) for a, b in spans):
+        if end <= start:
+            continue
+        if out and start - DUCK_ATTACK <= out[-1][1] + DUCK_RELEASE:
+            out[-1][1] = max(out[-1][1], end)
+        else:
+            out.append([start, end])
+    return [(a, b) for a, b in out]
+
+
+def duck_volume(spans: Sequence[tuple[float, float]], duck_db: float) -> str | None:
+    """A ``volume`` filter that dips by ``duck_db`` under each span with linear ramps, from known line times (no
+    compressor, so the same film always mixes the same). None when nothing dips."""
+    if duck_db <= 0 or not spans:
+        return None
+    depth = 1 - 10 ** (-duck_db / 20)
+    terms = [f"clip((t-{_f(a - DUCK_ATTACK)})/{_f(DUCK_ATTACK)},0,1)*clip(({_f(b + DUCK_RELEASE)}-t)/{_f(DUCK_RELEASE)},0,1)"
+             for a, b in spans]
+    return f"asetnsamples=n={DUCK_FRAME}:p=0,volume=volume='1-{_f(round(depth, 6))}*({'+'.join(terms)})':eval=frame"
+
+
 def native_fade_filter(fade: tuple[float, float]) -> str:
     return f"afade=t=out:st={_f(fade[0])}:d={_f(fade[1])}"
 
@@ -234,18 +263,24 @@ def build_mix_graph(lanes: Sequence[Lane], total_samples: int, loudnorm: str | N
                     captions_fonts: str | None = None,
                     native_fade: tuple[float, float] | None = None,
                     video_fade: tuple[float, float] | None = None,
-                    grain: float = 0.0) -> tuple[str, list[str]]:
+                    grain: float = 0.0,
+                    duck_db: float | None = None,
+                    native_gain_db: float = 0.0) -> tuple[str, list[str]]:
     """The audio graph (plus the corner logo and captions burn-in when asked). Returns (graph, warnings).
 
     ``native_fade`` is the (start, length) of the fade-out on the shots' own sound at the film's end.
     ``video_fade`` is the (start, length) of a fade to black on the picture at the film's end (the film is
-    re-encoded then; the caller passes it for a final render only). ``grain`` is the film's grain strength (0: none)."""
+    re-encoded then; the caller passes it for a final render only). ``grain`` is the film's grain strength (0: none).
+    ``duck_db`` (B1491): ducked lanes dip by this much under the voice clips' own times (``duck_volume``); None keeps
+    the older compressor keyed by the voice. ``native_gain_db`` is the clips' own sound as a layer."""
     total = total_samples / SAMPLE_RATE
     warnings: list[str] = []
     lines = [f"[0:a]aresample={SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
              f"apad=whole_len={total_samples},atrim=end_sample={total_samples}"
-             f"{',' + native_fade_filter(native_fade) if native_fade else ''}[nat]"]
+             f"{',' + native_fade_filter(native_fade) if native_fade else ''}"
+             f"{',volume=' + _f(native_gain_db) + 'dB' if native_gain_db else ''}[nat]"]
     voice, ducked, plain = [], [], []
+    voice_spans: list[tuple[float, float]] = []
     for n, lane in enumerate(lanes):
         clip = lane.clip
         available = lane.source_seconds - clip.trim_in
@@ -281,6 +316,7 @@ def build_mix_graph(lanes: Sequence[Lane], total_samples: int, loudnorm: str | N
         label = f"l{n}"
         if clip.kind == "voice":
             voice.append(label)
+            voice_spans.append((clip.start, clip.start + length))
         elif clip.duck:
             ducked.append(label)
         else:
@@ -295,7 +331,16 @@ def build_mix_graph(lanes: Sequence[Lane], total_samples: int, loudnorm: str | N
         return name
 
     mix_inputs = ["nat"]
-    if voice:
+    envelope = duck_volume(duck_spans(voice_spans, total), duck_db) if duck_db is not None and ducked else None
+    if voice and duck_db is not None:
+        mix_inputs.append(bus(voice, "vbus"))
+        if ducked:
+            music = bus(ducked, "dbus")
+            if envelope:
+                lines.append(f"[{music}]{envelope}[ducked]")
+                music = "ducked"
+            mix_inputs.append(music)
+    elif voice:
         voice_bus = bus(voice, "vbus")
         if ducked:
             lines.append(f"[{voice_bus}]asplit=2[vmix][vkey]")

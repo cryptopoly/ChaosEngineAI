@@ -73,6 +73,7 @@ class ShotFields(_Args):
     vocalSinging: bool | None = None
     vocalTakes: int | None = Field(None, ge=1, le=4)
     lines: list[dict[str, Any]] | None = Field(None, max_length=6)  # spoken lines {speaker, text} (B1489, voice_ops)
+    keepClipMusic: bool | None = None  # play the clip's own sound although music was found in it (B1491)
 
 
 class AddShot(ShotFields):
@@ -361,6 +362,8 @@ def edit_project(p: Project, folder: Path, a: EditProject) -> None:
                 merged["aiLabel"] = {**p.export.aiLabel.model_dump(), **a.export["aiLabel"]}
             if isinstance(a.export.get("colour"), dict):
                 merged["colour"] = {**p.export.colour.model_dump(), **a.export["colour"]}
+            if isinstance(a.export.get("sound"), dict):
+                merged["sound"] = {**p.export.sound.model_dump(), **a.export["sound"]}
             p.export = ExportSettings.model_validate(merged)
     except ValidationError as exc:
         first = exc.errors()[0]
@@ -446,6 +449,11 @@ def remove_shot(p: Project, folder: Path, a: ShotRef) -> None:
             start = max(0.0, (span.start if span else 0.0) + clip.anchor.offset)
             clip.anchor = None
             clip.start = start
+    index = next(i for i, s in enumerate(p.shots) if s.id == a.shotId)
+    before = p.shots[index - 1].id if index > 0 else None
+    for clip in p.audio:  # an ambience bed that ended with this shot now ends with the one before it (B1491)
+        if clip.untilShot == a.shotId:
+            clip.untilShot = before
     p.shots = [s for s in p.shots if s.id != a.shotId]  # media stays on disk for undo
 
 

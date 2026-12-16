@@ -20,6 +20,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from backend_service.storyboard.clip_sound import native_db
 from backend_service.storyboard.models import Project, Shot
 
 MIN_SHOT_SECONDS = 0.04
@@ -147,7 +148,13 @@ def compute_timeline(project: Project, ready_only: bool = False) -> Timeline:
         if start < 0:
             trim_in, start = trim_in - start, 0.0
         length = clip.source.measuredSeconds
-        if clip.loop or length is None:
+        until = timeline.shot(clip.untilShot) if clip.untilShot else None
+        if until is not None:  # a scene's ambience bed (B1491): to the end of the scene's last shot, past it by its fade
+            end = min(until.end + clip.fadeOut / 2, timeline.total)
+            if not clip.loop and length is not None:
+                end = min(end, start + length - trim_in)
+            duration = end - start
+        elif clip.loop or length is None:
             if length is None and not clip.loop:
                 timeline.problems.append(f"audio {clip.id} was never measured; it plays to the end of the film")
             duration = timeline.total - start
@@ -211,6 +218,19 @@ def provenance(project: Project) -> dict[str, Any]:
     return meta
 
 
+def _db(value: float) -> float | str:
+    return "-inf" if value == -math.inf else value
+
+
+def layer_gain(project: Project, clip: Any) -> float:
+    """The clip's own gain plus its layer's volume (B1491, ``Project.export.sound``): spoken voice, ambience beds,
+    music. Other effects and imported sound keep their own gain."""
+    sound = project.export.sound
+    extra = (sound.dialogueDb if clip.kind == "voice" else sound.ambienceDb if clip.role == "ambience"
+             else sound.musicDb if clip.kind == "music" else 0.0)
+    return round(min(max(clip.gainDb + extra, -96.0), 24.0), 2)
+
+
 def _slug(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-")[:40] or "film"
 
@@ -241,7 +261,7 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
             "trim_in": round(span.source_in, 4),
             "trim_out": round(span.source_out, 4),
             "speed": project.shot(span.id).speed,  # type: ignore[union-attr]
-            "native_sound_db": project.shot(span.id).nativeSoundDb,  # type: ignore[union-attr]
+            "native_sound_db": _db(native_db(project, shot)),  # type: ignore[arg-type]
             "transition_in": {"type": span.transition_type, "seconds": round(span.transition_seconds, 4)},
         })
     audio: list[dict[str, Any]] = []
@@ -251,7 +271,7 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
         entry = {
             "id": clip.id, "kind": clip.kind, "path": str(inside(folder, clip.source.path)),
             "start": round(span.start, 4), "duration": round(span.duration, 4), "trim_in": round(span.trim_in, 4),
-            "gain_db": clip.gainDb, "fade_in": clip.fadeIn, "fade_out": clip.fadeOut, "duck": clip.duck, "loop": clip.loop,
+            "gain_db": layer_gain(project, clip), "fade_in": clip.fadeIn, "fade_out": clip.fadeOut, "duck": clip.duck, "loop": clip.loop,
         }
         if clip.anchor is not None:  # placed by the assembler on its own frame-exact shot starts
             entry["anchor_shot"], entry["anchor_offset"] = clip.anchor.shotId, clip.anchor.offset
@@ -306,5 +326,7 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
         "upscale_method": project.export.upscaleMethod,
         **brand,
         "colour": colour,
+        "native_gain_db": project.export.sound.clipDb,
+        "duck_db": project.export.sound.duckDb,
         "sidecar_srt": sidecar,  # not read by RenderPlan: the render manager writes it once the film exists
     }

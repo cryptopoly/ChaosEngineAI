@@ -410,7 +410,11 @@ def generate_sound_locked(request: Request, body: SoundGenerateRequest, source: 
     not_ready = music_runtime.readiness_error(variant)
     if not_ready:
         raise HTTPException(status_code=409, detail=not_ready)
-    refusal = _music_memory_refusal(state, variant, music_runtime.music_sound_env.lane(), sound=True)
+    from backend_service.helpers.chat_room import SOURCES
+
+    # A project's or an agent's sound leaves the chat model to the chat room, as its music does (B1462, B1491).
+    refusal = _music_memory_refusal(state, variant, music_runtime.music_sound_env.lane(), sound=True,
+                                    source=source if source in SOURCES else None)
     if refusal is not None:
         state.add_log("music", "warning", f"Memory gate refused a sound: {refusal['code']}")
         raise HTTPException(status_code=503, detail=refusal["message"])

@@ -24,6 +24,10 @@ chat model can write, the music when the film has none (No music, a brief that s
 Spoken lines (B1489): on the sound step (``timeline``), before the music, the app speaks the lines left itself, each
 with its speaker's voice (``storyboard/spoken.py``; a character who speaks and has none gets one first). Without a
 voice ready here the lines are left silent and the step says so (``speech`` on the step).
+
+Ambience (B1491): after the lines and before the music, the app makes one ambience bed per scene itself
+(``storyboard/ambience.py``): with the project's sound model when one can run here, else cut from the scene's own
+clip sound (``ambience`` and ``ambienceFrom`` on the step). A scene with neither is left without a bed.
 """
 
 from __future__ import annotations
@@ -169,6 +173,28 @@ def lines_wanted(project: Any, can_speak: Callable[[], str | None] | None = None
 
     count = len(left(project))
     return (count, (can_speak or _cached_no_speech)()) if count else (0, None)
+_AMBIENCE_CHECK: list[Any] = [0.0, None, None]  # when, for which sound model choice, and what it found
+
+
+def _cached_sound_model(project: Any) -> tuple[Any, Any]:
+    """``ambience.sound_model`` read at most every 30 s, like the music check."""
+    import time
+
+    from backend_service.storyboard.ambience import sound_model
+
+    now, choice = time.monotonic(), project.defaults.soundModel
+    if now - _AMBIENCE_CHECK[0] > MUSIC_CHECK_SECONDS or _AMBIENCE_CHECK[1] != choice:
+        _AMBIENCE_CHECK[:] = [now, choice, sound_model(project)]
+    return _AMBIENCE_CHECK[2]
+
+
+def ambience_wanted(project: Any, model_check: Callable[[Any], tuple[Any, Any]] | None = None) -> tuple[int, str | None]:
+    """(ambience beds the sound step makes, how: ``"model"`` or ``"clips"``); (0, None) for none."""
+    from backend_service.storyboard.ambience import wanted
+
+    return wanted(project, model_check or _cached_sound_model)
+
+
 def checks_to_fix(project: Any, can_write: Callable[[], bool] | None) -> list[dict[str, Any]]:
     """The shot list checks this run would act on (B1488): none once it did, else the app's own fixes and, with a
     writer loaded, the risky shots."""
@@ -228,7 +254,8 @@ def fix_checks(app_request: Any, store: Any, project_id: str, can_write: Callabl
 
 
 def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None,
-         can_write: Callable[[], bool] | None = None, can_speak: Callable[[], str | None] | None = None) -> dict[str, Any]:
+         can_write: Callable[[], bool] | None = None, can_speak: Callable[[], str | None] | None = None,
+         sound_check: Callable[[Any], tuple[Any, Any]] | None = None) -> dict[str, Any]:
     """``{"steps": [{"id", "state"}], "current": step id or None}``; ``state`` is ``done``, ``skipped`` or ``todo``.
     ``current`` is the first ``todo``: where the run is, or starts. ``can_write``: a chat model is loaded to write a
     cast for a film with none (absent: none is)."""
@@ -256,9 +283,14 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
     lines, no_speech = lines_wanted(project, can_speak)
     if lines and no_speech is None:
         states["timeline"] = "todo"
+    beds, beds_from = ambience_wanted(project, sound_check)
+    if beds:
+        states["timeline"] = "todo"
     steps: list[dict[str, Any]] = [{"id": step, "state": states[step]} for step in ORDER]
     if lines:  # the sound step also speaks the lines (B1489): how many, whether music follows, why not when it cannot
         steps[-1].update({"lines": lines, "music": music_todo, "speech": no_speech})
+    if beds:  # and makes the ambience beds (B1491): how many, from what
+        steps[-1].update({"ambience": beds, "ambienceFrom": beds_from, "music": music_todo})
     return {"steps": steps, "current": next((s["id"] for s in steps if s["state"] == "todo"), None)}
 
 
@@ -381,6 +413,36 @@ def _project_jobs(project_id: str) -> list[Any]:
     return candidates.of_project(project_id)
 
 
+_AMBIENCE_STARTED: dict[str, str] = {}  # project id -> the ambience job this run started
+
+
+def start_ambience(app_request: Any, store: Any, project_id: str) -> None:
+    """Make the ambience beds left (``ambience.start``), with the sound model when one can run here."""
+    from backend_service.storyboard import ambience
+
+    job = ambience.start(store, project_id, app_request)
+    with _LOCK:
+        _AMBIENCE_STARTED[project_id] = job.id
+
+
+def _ambience_failed(project_id: str) -> str | None:
+    """The error of the ambience job this run started, once, when it failed, was stopped or left beds unmade."""
+    from backend_service.storyboard import ambience
+
+    with _LOCK:
+        mine = _AMBIENCE_STARTED.get(project_id)
+    job = ambience.get(mine, project_id) if mine else None
+    if job is None or job.state in ("queued", "running"):
+        return None
+    with _LOCK:
+        _AMBIENCE_STARTED.pop(project_id, None)  # Carry on tries again
+    if job.state == "done" and len(job.made) >= job.total:
+        return None
+    if job.state == "done":
+        return "Some scenes got no ambience. Check the sound card on the Timeline step."
+    return "The ambience was stopped." if job.state == "cancelled" else (job.error or "The ambience could not be made.")
+
+
 _LINES_STARTED: dict[str, str] = {}  # project id -> the speech job this run started
 
 
@@ -432,7 +494,9 @@ class RestAdapter:
                  writer: Callable[[Any, Any, Any], list[dict[str, Any]]] | None = None,
                  can_speak: Callable[[], str | None] | None = None,
                  speaker: Callable[[Any, str], Any] | None = None,
-                 rewrite: Callable[..., dict[str, Any]] | None = None) -> None:
+                 rewrite: Callable[..., dict[str, Any]] | None = None,
+                 sound_check: Callable[[Any], tuple[Any, Any]] | None = None,
+                 ambience_starter: Callable[[Any, Any, str], None] | None = None) -> None:
         self._loader = loader
         self._jobs = jobs or _project_jobs
         self._starter = starter or start_candidates
@@ -445,6 +509,8 @@ class RestAdapter:
 
 
         self._rewrite = rewrite  # the writer's rework of one shot (B1488); None: ``planner.rework``
+        self._sound_check = sound_check  # the sound model beds are made with (B1491); None: the real cached check
+        self._ambience_starter = ambience_starter or start_ambience
 
     def store(self) -> Any:
         if self._store is None:
@@ -467,6 +533,10 @@ class RestAdapter:
             return True
         if _speaking(project_id):
             return True
+        from backend_service.storyboard.ambience import running as ambience_running
+
+        if ambience_running(project_id):
+            return True
         try:
             project, _film = self.load(project_id)
         except Exception:  # noqa: BLE001 - an unreadable project is not busy; the read says what is wrong
@@ -482,7 +552,7 @@ class RestAdapter:
         except Exception as exc:  # noqa: BLE001 - the project is gone or broken: the run stops and says so
             return View(project_id=project_id, before_nudge=(FAILED, f"The project could not be read: {exc}"))
         store_ids = _marks(project, since, jobs or [])
-        steps = plan(project, film, self._can_make, self._can_write, self._can_speak)
+        steps = plan(project, film, self._can_make, self._can_write, self._can_speak, self._sound_check)
         current = steps["current"]
         signature = {**film.snapshot(), "refs": [(r.id, len(r.candidates), r.picked) for r in project.references.all()],
                      "marks": len(project.flow.writerPicks)}
@@ -498,7 +568,7 @@ class RestAdapter:
         if current == "shots" and _untied(project):
             return View(**base, act=lambda _req: tie_cast(self.store(), project.id))
         if current == "timeline":
-            own = self._lines_step(project, steps)
+            own = self._lines_step(project, steps) or self._ambience_step(project, steps)
             if own is not None:
                 return View(**base, **own)
 
@@ -554,12 +624,31 @@ class RestAdapter:
             return {"before_nudge": (FAILED, error)}
         return {"act": lambda _req: self._speaker(self.store(), pid)}
 
+    # -- ambience beds (B1491) -----------------------------------------------------------------------------------
+
+    def _ambience_step(self, project: Any, steps: dict[str, Any]) -> dict[str, Any] | None:
+        """The app makes the ambience beds after the lines and before the music: wait while they are made, stop once
+        when that failed."""
+        if not steps["steps"][-1].get("ambience"):
+            return None
+        pid = project.id
+        from backend_service.storyboard.ambience import running
+
+        if running(pid):
+            return {"summary": "The ambience is being made.", "wait": True}
+        error = _ambience_failed(pid)
+        if error:
+            return {"before_nudge": (FAILED, error)}
+        return {"act": lambda req: self._ambience_starter(req, self.store(), pid)}
+
     # -- the lead's part ---------------------------------------------------------------------------------------
 
     @staticmethod
     def _summary(project: Any, steps: dict[str, Any]) -> str:
         done = [s["id"] for s in steps["steps"] if s["state"] != "todo"]
-        names = {"timeline": "spoken lines and music" if steps["steps"][-1].get("lines") else "music"}
+        last = steps["steps"][-1]
+        sound = [w for w, on in (("spoken lines", last.get("lines")), ("ambience", last.get("ambience"))) if on]
+        names = {"timeline": " and ".join([*sound, "music"]) if sound else "music"}
         left = [names.get(s["id"], s["id"]) for s in steps["steps"] if s["state"] == "todo"]
         head = (f'Do the rest for the owner of "{project.name}" (id {project.id}, revision {project.revision}): the '
                 "steps that are not done, in order, then stop. Never render or export the film: the owner checks it "

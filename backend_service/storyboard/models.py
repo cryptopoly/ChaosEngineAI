@@ -273,6 +273,17 @@ class Transition(_Model):
     seconds: float = Field(0.0, ge=0, le=5)
 
 
+class TakeSound(_Model):
+    """A made clip's own sound, measured once after it is made (B1491, ``clip_sound``): its level (RMS and peak,
+    dBFS; None when it is silent or has no sound) and how many held notes it has (``music``: enough to be music, so
+    the film mutes it unless the shot keeps it, D0236)."""
+
+    rmsDb: float | None = Field(None, ge=-120, le=10)
+    peakDb: float | None = Field(None, ge=-120, le=10)
+    heldNotes: int = Field(0, ge=0, le=1000)
+    music: bool = False
+
+
 class Take(_Model):
     id: Id
     still: RelPath | None = None
@@ -284,6 +295,7 @@ class Take(_Model):
     origin: Literal["generate", "upload", "batch"] = "upload"
     basis: Annotated[str, Field(max_length=128)] | None = None  # fingerprint of the inputs (deps.py)
     renderPass: Literal["draft", "final"] = "final"  # a quick draft or a full take; takes saved before S6 are final
+    sound: TakeSound | None = None  # the clip's own sound, measured (B1491); None: not measured yet
 
 
 class SpokenLine(_Model):
@@ -349,6 +361,8 @@ class Shot(_Model):
     # export holds the still on screen for that long instead of leaving the shot out.
     holdStill: bool = False
     lines: list[SpokenLine] = Field(default_factory=list, max_length=MAX_LINES)  # said aloud in the shot (B1489)
+    # B1491: the film plays this shot's own sound even though music was found in it (``clip_sound.music_muted``).
+    keepClipMusic: bool = False
 
     def take(self, take_id: str | None) -> Take | None:
         return next((t for t in self.takes if t.id == take_id), None) if take_id else None
@@ -384,6 +398,10 @@ class AudioClip(_Model):
     duck: bool = False
     loop: bool = False
     status: Literal["ok", "missing"] = "ok"
+    # B1491: a scene's ambience bed (``ambience.py``) is an effects clip with this role. It runs until the end of
+    # ``untilShot`` (the scene's last shot) and follows that shot when the cut changes.
+    role: Literal["ambience"] | None = None
+    untilShot: Id | None = None
 
     @model_validator(mode="after")
     def _one_position(self) -> "AudioClip":
@@ -419,6 +437,20 @@ class ColourSettings(_Model):
     shotsOff: list[Id] = Field(default_factory=list, max_length=MAX_SHOTS)
 
 
+class SoundSettings(_Model):
+    """The film's sound layers (B1491, ``sound_mix``): each clip's own sound levelled to one level before the film
+    is joined, how far music and ambience dip while a line is spoken, the ambience beds on or off, and one volume
+    per layer (dB added to every clip of that layer at the mix; the clips themselves keep their own gain)."""
+
+    levelClips: bool = True
+    duckDb: float = Field(10.0, ge=0, le=24)  # keeps a levelled line 10 dB over the bed (FU-216, FU-218)
+    ambience: bool = True
+    dialogueDb: float = Field(0.0, ge=-24, le=12)
+    clipDb: float = Field(0.0, ge=-24, le=12)
+    ambienceDb: float = Field(0.0, ge=-24, le=12)
+    musicDb: float = Field(0.0, ge=-24, le=12)
+
+
 class ExportSettings(_Model):
     aiLabel: AiLabel = Field(default_factory=AiLabel)
     loudnessLufs: float | None = Field(-16.0, ge=-40, le=-5)
@@ -437,6 +469,7 @@ class ExportSettings(_Model):
     endText: Line = ""  # empty: the project name
     cardSeconds: float = Field(2.0, ge=1.0, le=5.0)
     colour: ColourSettings = Field(default_factory=ColourSettings)
+    sound: SoundSettings = Field(default_factory=SoundSettings)
 
     @model_validator(mode="before")
     @classmethod

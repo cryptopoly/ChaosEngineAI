@@ -380,6 +380,10 @@ class RenderPlan:
     end_card: CardInput | None = None  # after the last shot
     logo: LogoInput | None = None  # in a corner of every shot
     colour: ColourInput | None = None  # colour match, look and grain (B1490); None: the picture as it is
+    native_gain_db: float = 0.0  # the clips' own sound as a layer, at the mix (B1491)
+    # How far ducked lanes dip while a voice clip plays, from the voice clips' own times (B1491); None: the older
+    # compressor keyed by the voice instead.
+    duck_db: float | None = None
 
     @classmethod
     def from_dict(cls, data: Any) -> "RenderPlan":
@@ -468,6 +472,8 @@ class RenderPlan:
             end_card=cards["end_card"],
             logo=logo,
             colour=ColourInput.from_dict(data["colour"]) if data.get("colour") is not None else None,
+            native_gain_db=_num(data.get("native_gain_db", 0.0), "native_gain_db", lo=-60.0, hi=24.0),
+            duck_db=_num(data["duck_db"], "duck_db", lo=0.0, hi=40.0) if data.get("duck_db") is not None else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -486,6 +492,8 @@ class RenderPlan:
             "end_card": self.end_card.to_dict() if self.end_card else None,
             "logo": self.logo.to_dict() if self.logo else None,
             "colour": self.colour.to_dict() if self.colour else None,
+            "native_gain_db": self.native_gain_db,
+            "duck_db": self.duck_db,
         }
 
     def validate(self) -> "RenderPlan":

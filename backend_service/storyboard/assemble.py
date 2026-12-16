@@ -250,7 +250,7 @@ def _required_filters(plan: RenderPlan, has_voice_duck: bool) -> set[str]:
     if plan.loudness_lufs is not None:
         needed.add("loudnorm")
     if has_voice_duck:
-        needed |= {"sidechaincompress", "asplit"}
+        needed |= {"volume", "asetnsamples"} if plan.duck_db is not None else {"sidechaincompress", "asplit"}
     if any(a.loop for a in plan.audio):
         needed.add("aloop")
     if plan.captions_srt:
@@ -700,7 +700,8 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
                 loudness = {"passes": 1, "target_lufs": target}
             else:
                 graph_text, _ = build_mix_graph(lanes, total_samples, f"{base}:print_format=json",
-                                                     native_fade=native_fade)
+                                                     native_fade=native_fade, duck_db=plan.duck_db,
+                                                     native_gain_db=plan.native_gain_db)
                 graph = script("measure.txt", graph_text)
                 stderr = _run([*film_input, *lane_args, _filter_script_flag(), graph,
                                "-map", "[aout]", "-f", "null", "-"], cwd=work, expected_s=timing.total,
@@ -724,7 +725,8 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
         style = caption_force_style(plan.captions_style, plan.width, plan.height) if captions_name and plan.captions_style else None
         grain = plan.colour.grain if plan.colour and not plan.preview else 0.0
         graph_text, mix_warnings = build_mix_graph(lanes, total_samples, loudnorm, captions_name, upscale_to, style,
-                                                   logo, captions_fonts, native_fade, video_fade, grain)
+                                                   logo, captions_fonts, native_fade, video_fade, grain,
+                                                   duck_db=plan.duck_db, native_gain_db=plan.native_gain_db)
         warnings += mix_warnings
         graph = script("mix.txt", graph_text)
         video_args = (["-map", "[vout]", *_codec_args(plan)] if captions_name or upscale_to or logo or video_fade or grain

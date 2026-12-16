@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.progress import GenerationCancelled
-from backend_service.storyboard import batch_turn, deps, media, variations
+from backend_service.storyboard import batch_turn, clip_sound, deps, media, variations
 from backend_service.storyboard.deps import clip_outdated
 from backend_service.storyboard.failure import classify
 from backend_service.storyboard.models import MAX_TAKES, BatchRecord, BatchResult, Project, Shot, Take, new_id
@@ -161,6 +161,7 @@ def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info:
         take.clip, take.hashes, take.measuredSeconds = rel, {**take.hashes, "clip": digest}, measured
         if take.still and "still" in take.hashes and shot.startFrom == "generate":
             settings["clipStill"] = take.hashes["still"]  # the still this clip started from (deps.clip_outdated)
+        clip_sound.measure_take(folder, take)  # its level, and music in it (B1491); a read that fails measures nothing
     take.settings = settings
 
 
@@ -608,6 +609,7 @@ class Batch:
             elif kind == "still" and self.what == "redo-still" and active is not None and active.clip:
                 # The old clip stays until it is remade; it records the still it came from, so the shot shows stale.
                 take.clip, take.measuredSeconds, take.settings = active.clip, active.measuredSeconds, dict(active.settings)
+                take.sound = active.sound
                 take.hashes = {"clip": active.hashes["clip"]} if "clip" in active.hashes else {}
             shot.takes.append(take)
             self._takes[shot_id] = take.id

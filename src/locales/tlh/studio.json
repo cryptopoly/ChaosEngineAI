@@ -3805,7 +3805,21 @@
       "unnamedPlace": null,
       "when": null,
       "inUseNote": null,
-      "inNoShot": null
+      "inNoShot": null,
+      "voice": {
+        "hello": null,
+        "label": null,
+        "automatic": null,
+        "pickFirst": null,
+        "stopOf": null,
+        "hearOf": null,
+        "stop": null,
+        "hear": null,
+        "note": null,
+        "allSet": null,
+        "pick": null,
+        "shared": null
+      }
     },
     "style": {
       "cancel": null,
@@ -4300,7 +4314,9 @@
         "totalPlus": null,
         "totalAbout": null,
         "grant": null,
-        "start": null
+        "start": null,
+        "linesSilent": null,
+        "linesWork": null
       },
       "name": null
     },
@@ -4321,6 +4337,30 @@
       "pausedPicturesCount": null,
       "pausedClipsCount": null,
       "toMake": null
+    },
+    "lines": {
+      "failed": null,
+      "card": {
+        "title": null,
+        "body": null,
+        "speaking": null,
+        "left": null,
+        "done": null,
+        "stop": null,
+        "speak": null
+      },
+      "spoken": null,
+      "stale": null,
+      "unspoken": null,
+      "of": null,
+      "title": null,
+      "whoOf": null,
+      "narrator": null,
+      "placeholder": null,
+      "textOf": null,
+      "remove": null,
+      "add": null,
+      "none": null
     }
   }
 }

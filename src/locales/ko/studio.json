@@ -3805,7 +3805,21 @@
       "unnamedPlace": "이름 없는 장소",
       "when": "샷을 쓰기 전에 정하므로 샷에서 사용할 수 있습니다.",
       "inUseNote": "영상에 사용 중: {name}이(가) 나오는 모든 샷이 이 이미지를 씁니다. 만든 이미지를 고르면 그 이미지로 바뀝니다.",
-      "inNoShot": "{name}은(는) 어느 샷에도 없어서 영화가 이 이미지를 기다리지 않습니다. 샷에서 {name}을(를) 선택하거나 이 카드를 지우세요."
+      "inNoShot": "{name}은(는) 어느 샷에도 없어서 영화가 이 이미지를 기다리지 않습니다. 샷에서 {name}을(를) 선택하거나 이 카드를 지우세요.",
+      "voice": {
+        "hello": null,
+        "label": null,
+        "automatic": null,
+        "pickFirst": null,
+        "stopOf": null,
+        "hearOf": null,
+        "stop": null,
+        "hear": null,
+        "note": null,
+        "allSet": null,
+        "pick": null,
+        "shared": null
+      }
     },
     "style": {
       "cancel": "만들기 중지",
@@ -4300,7 +4314,9 @@
         "totalPlus": "약 {time}, 여기에 글쓰기 시간",
         "totalAbout": "약 {time}",
         "grant": "{hours, plural, other {렌더링은 최대 #시간까지 승인됩니다.}} 각각 첫 번째 그림을 골라 작가의 선택으로 표시하고, 내보내기 전에 멈춥니다. 언제든 멈출 수 있습니다.",
-        "start": "시작"
+        "start": "시작",
+        "linesSilent": null,
+        "linesWork": null
       },
       "name": "나머지 작업"
     },
@@ -4321,6 +4337,30 @@
       "pausedPicturesCount": "이미지 {total}개 중 {done}개 완료, {left}개 남음",
       "pausedClipsCount": "클립 {total}개 중 {done}개 완료, {left}개 남음",
       "toMake": "{n}개 남음"
+    },
+    "lines": {
+      "failed": null,
+      "card": {
+        "title": null,
+        "body": null,
+        "speaking": null,
+        "left": null,
+        "done": null,
+        "stop": null,
+        "speak": null
+      },
+      "spoken": null,
+      "stale": null,
+      "unspoken": null,
+      "of": null,
+      "title": null,
+      "whoOf": null,
+      "narrator": null,
+      "placeholder": null,
+      "textOf": null,
+      "remove": null,
+      "add": null,
+      "none": null
     }
   }
 }

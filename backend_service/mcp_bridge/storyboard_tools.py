@@ -88,9 +88,12 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
             "fields": {**_FIELDS, "description": "title, stillPrompt, motionPrompt, startFrom (generate|upload|previous-shot|text), "
                        "seconds, referenceImages (cast ids), castOut (locked characters to skip), "
                        "seed (unset with referenceImages), trimIn, trimOut, speed, transition{type,seconds}, "
-                       "nativeSoundDb, index, vocalStart, vocalSinging, vocalTakes, lines (said aloud in the shot: "
-                       "[{speaker (a cast name, empty for the narrator), text}], one or two short lines; the app speaks "
-                       "each with its speaker's own voice)."},
+                       "nativeSoundDb, index, vocalStart, vocalSinging, vocalTakes."},
+            "lines": {"type": "array", "maxItems": 6, "items": {"type": "object", "properties": {
+                "speaker": {"type": "string", "maxLength": 200}, "text": {"type": "string", "maxLength": 500}},
+                "required": ["text"]},
+                "description": "add, edit: words said aloud in the shot, one or two short lines. speaker: a cast name, "
+                "empty for the narrator. The app speaks each with its speaker's own voice."},
             "order": {"type": "array", "items": {"type": "string"}, "maxItems": 500},
             "path": {"type": "string", "description": "upload: handle, or a file in the app's output folders (import, end_image, vocal)."},
         }, ["action", "project_id", "revision"]),
@@ -469,6 +472,8 @@ def storyboard_project(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
 def storyboard_shot(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     action = args["action"]
     fields = dict(args.get("fields") or {})
+    if "lines" in args:  # B1489: also accepted as fields.lines
+        fields["lines"] = list(args["lines"] or [])
     if action == "add":
         before = _run(lambda: _store().load(str(args["project_id"])))
         after = _op(args, "add_shot", fields)

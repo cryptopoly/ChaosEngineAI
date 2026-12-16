@@ -44,7 +44,14 @@ export interface LeadSnapshot {
 export type RestStepId = "style" | "cast" | "shots" | "pictures" | "clips" | "timeline";
 
 export interface RestPlan {
-  steps: Array<{ id: RestStepId; state: "done" | "skipped" | "todo" }>;
+  steps: Array<{
+    id: RestStepId;
+    state: "done" | "skipped" | "todo";
+    /** The sound step (B1489): the spoken lines left, whether the music follows, why none can be spoken here. */
+    lines?: number;
+    music?: boolean;
+    speech?: string | null;
+  }>;
   current: RestStepId | null;
 }
 

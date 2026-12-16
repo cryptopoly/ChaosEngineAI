@@ -20,6 +20,7 @@ import { Callout, WriterButton } from "./style/FlowParts";
 import { roomFor } from "./style/flowRefsLogic";
 import { useWriter, useWriterOff } from "./style/useWriter";
 import "./style/flowRefs.css";
+import { PickVoices } from "../voices/PickVoices";
 
 export function CastStep({ story, project, deps }: FlowStepProps) {
   const { t } = useTranslation("studio");
@@ -69,6 +70,7 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
           <button type="button" className="secondary-button" onClick={() => void addCharacter()}>
             <PlusIcon /> {t("flow.cast.add", { defaultValue: "Add a character" })}
           </button>
+          <PickVoices story={story} project={project} />
           {characters.length === 0 && !skipped ? (
             <button type="button" className="flow-refs__link" onClick={() => void story.op("set_flow", { castSkipped: true })}>
               {t("flow.cast.skip", { defaultValue: "Go on without characters" })}

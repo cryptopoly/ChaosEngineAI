@@ -177,6 +177,9 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
           n: (work.draftIds?.length ?? 0) + (work.fullIds?.length ?? 0), draft: work.draftIds?.length ?? 0, full: work.fullIds?.length ?? 0,
         });
       case "music": return t("flow.rest.dialog.musicWork", { defaultValue: "makes {time} of music and places it", time: formatSeconds(work.seconds) });
+      case "lines": return work.speech
+        ? t("flow.rest.dialog.linesSilent", { defaultValue: "{n, plural, one {# spoken line stays silent} other {# spoken lines stay silent}}: no voice is ready", n: work.n })
+        : t("flow.rest.dialog.linesWork", { defaultValue: "{n, plural, one {speaks # line} other {speaks # lines}}, each in its speaker's voice", n: work.n });
     }
   }
 
@@ -229,7 +232,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
               <p>{t("flow.rest.dialog.intro", { defaultValue: "These steps are not done yet. They run in order, with the models below:" })}</p>
               <ul className="flow-rest-dialog__steps">
                 {rows.map((row, i) => (
-                  <li key={row.step} data-step={row.step}>
+                  <li key={`${row.step}-${row.work.kind}`} data-step={row.step} data-work={row.work.kind}>
                     <span><strong>{stepNames[row.step]}</strong>: {what(row)}</span>
                     <span className="muted-text">{timeOf(i)}</span>
                   </li>

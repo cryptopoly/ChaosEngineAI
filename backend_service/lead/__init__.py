@@ -30,7 +30,7 @@ LEAD_TEXT = (
     "call comes back declined, do not call it again: ask what to change. Never say a file exists before "
     "wait_for_job says done. In a shot's motionPrompt write what moves, how the camera moves and the sounds heard "
     "there; never write about music in a shot: the film gets one music track under all its shots. Words said aloud go in "
-    "the shot's fields.lines [{{speaker, text}}] (speaker: a cast name, empty for the narrator), not in the "
+    "the shot's lines [{{speaker, text}}] (speaker: a cast name, empty for the narrator), not in the "
     "motionPrompt: the app speaks each line with that character's own voice. Music and "
     "narration play only once made (make_music, speak) and added with storyboard_audio add. When every shot has its clip and the sound is in, render the film with "
     "storyboard_render, then say in one line that it is finished."

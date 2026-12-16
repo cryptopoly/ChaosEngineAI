@@ -3805,7 +3805,21 @@
       "unnamedPlace": "未命名地点",
       "when": "在写镜头之前确定，镜头才能使用它们。",
       "inUseNote": "用在影片中：有 {name} 的每个镜头都使用这张图片。选一张生成的图片即可改用那一张。",
-      "inNoShot": "{name} 不在任何镜头里，所以影片不会等这张图片。在“镜头”里给某个镜头勾选 {name}，或删除这张卡片。"
+      "inNoShot": "{name} 不在任何镜头里，所以影片不会等这张图片。在“镜头”里给某个镜头勾选 {name}，或删除这张卡片。",
+      "voice": {
+        "hello": null,
+        "label": null,
+        "automatic": null,
+        "pickFirst": null,
+        "stopOf": null,
+        "hearOf": null,
+        "stop": null,
+        "hear": null,
+        "note": null,
+        "allSet": null,
+        "pick": null,
+        "shared": null
+      }
     },
     "style": {
       "cancel": "停止生成",
@@ -4300,7 +4314,9 @@
         "totalPlus": "约 {time}，另加写作时间",
         "totalAbout": "约 {time}",
         "grant": "{hours, plural, other {渲染最多批准 # 小时。}}每一项选用第一张图并标为写作助手的选择，在导出前停下。你可以随时停止。",
-        "start": "开始"
+        "start": "开始",
+        "linesSilent": null,
+        "linesWork": null
       },
       "name": "完成剩下的"
     },
@@ -4321,6 +4337,30 @@
       "pausedPicturesCount": "已完成 {done} / {total} 张画面，还要做 {left} 张",
       "pausedClipsCount": "已完成 {done} / {total} 个片段，还要做 {left} 个",
       "toMake": "还要做 {n} 个"
+    },
+    "lines": {
+      "failed": null,
+      "card": {
+        "title": null,
+        "body": null,
+        "speaking": null,
+        "left": null,
+        "done": null,
+        "stop": null,
+        "speak": null
+      },
+      "spoken": null,
+      "stale": null,
+      "unspoken": null,
+      "of": null,
+      "title": null,
+      "whoOf": null,
+      "narrator": null,
+      "placeholder": null,
+      "textOf": null,
+      "remove": null,
+      "add": null,
+      "none": null
     }
   }
 }

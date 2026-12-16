@@ -698,7 +698,7 @@
           "type": "string"
         },
         "voice": {
-          "description": "create, edit: the project's default narration voice id (list_voices).",
+          "description": "create, edit: the film's narrator voice id (list_voices). edit_ref (character): the voice all their lines are spoken with; empty: picked for them.",
           "maxLength": 200,
           "type": "string"
         }
@@ -741,6 +741,27 @@
         "fields": {
           "description": "title, stillPrompt, motionPrompt, startFrom (generate|upload|previous-shot|text), seconds, referenceImages (cast ids), castOut (locked characters to skip), seed (unset with referenceImages), trimIn, trimOut, speed, transition{type,seconds}, nativeSoundDb, index, vocalStart, vocalSinging, vocalTakes.",
           "type": "object"
+        },
+        "lines": {
+          "description": "add, edit: words said aloud in the shot, one or two short lines. speaker: a cast name, empty for the narrator. The app speaks each with its speaker's own voice.",
+          "items": {
+            "properties": {
+              "speaker": {
+                "maxLength": 200,
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "maxItems": 6,
+          "type": "array"
         },
         "order": {
           "items": {

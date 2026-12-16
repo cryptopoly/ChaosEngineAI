@@ -564,7 +564,7 @@ def _lines_hint(project: Any) -> str:
 
     if not wants_voice(project.plan.brief):
         return ""
-    return (" Words said aloud go in fields.lines [{speaker, text}] (speaker: a cast name, empty for the narrator), one "
+    return (" Words said aloud go in lines [{speaker, text}] (speaker: a cast name, empty for the narrator), one "
             "or two short lines a shot, never in the motionPrompt.")
 
 

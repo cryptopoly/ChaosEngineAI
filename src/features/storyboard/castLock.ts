@@ -64,5 +64,7 @@ export function plannedShotFromProposal(shot: StoryboardPlannedShot, project: St
   const characterIds = new Set(project.references.characters.map((r) => r.id));
   const out = [...new Set((shot[CAST_OUT] ?? []).filter((id) => characterIds.has(id)))];
   if (out.length > 0) planned[CAST_OUT] = out;
+  const lines = (shot.lines ?? []).map((line) => ({ text: line.text, speaker: line.speaker && characterIds.has(line.speaker) ? line.speaker : null }));
+  if (lines.length > 0) planned.lines = lines;
   return planned;
 }

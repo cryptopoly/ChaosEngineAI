@@ -1,0 +1,33 @@
+/* One voice per character (B1489): the Cast step's voice row, a shot's spoken lines, the Timeline's lines card. */
+.flow-voice {
+  display: grid;
+  gap: 6px;
+}
+
+.flow-voice__row,
+.flow-lines__row,
+.flow-lines__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.flow-lines {
+  display: grid;
+  gap: 6px;
+}
+
+.flow-lines__row select {
+  flex: 0 0 auto;
+  max-width: 12rem;
+}
+
+.flow-lines__row input {
+  flex: 1 1 14rem;
+  min-width: 10rem;
+}
+
+.flow-lines__state {
+  font-size: 0.8em;
+}

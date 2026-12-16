@@ -24,6 +24,7 @@ from backend_service.storyboard.ops import OpError
 from backend_service.storyboard.store import ProjectStore
 from tests.storyboard_fixtures import StoreCase
 from tests.test_storyboard_routes import StoryboardRouteCase
+from tests import test_storyboard_tools as tool_tests
 
 
 def voice(vid, gender, kind="builtin", available=True, language="en-US", grade=None, about=""):
@@ -303,9 +304,9 @@ class RestTests(VoiceCase):
         p = self.new()
         p = self.op(p, "set_plan", brief="Two friends talk on a pier, with dialogue.")
         text = rest.RestAdapter._shots_step(p, film_state(p, self.folder(p)))  # noqa: SLF001
-        self.assertIn("fields.lines", text)
+        self.assertIn("lines [{speaker, text}]", text)
         p = self.op(p, "set_plan", brief="Waves at dawn.")
-        self.assertNotIn("fields.lines", rest.RestAdapter._shots_step(p, film_state(p, self.folder(p))))  # noqa: SLF001
+        self.assertNotIn("lines [{speaker", rest.RestAdapter._shots_step(p, film_state(p, self.folder(p))))  # noqa: SLF001
 
 
 class RouteTests(StoryboardRouteCase):
@@ -324,6 +325,32 @@ class RouteTests(StoryboardRouteCase):
             self.assertEqual(self.post(f"/projects/{pid}/voices/suggest")["voices"], {})
             self.assertIn("No voice is ready", self.get(f"/projects/{pid}/lines")["speech"])
         self.get(f"/projects/{pid}/lines/sj_missing", code=404)
+
+
+class AgentToolTests(unittest.TestCase):
+    """The lead writes lines by cast name and sets a character's voice through the agent tools (the agent tool tests'
+    own set-up, borrowed without their tests)."""
+
+    setUp = tool_tests.StoryboardToolTests.setUp
+    _inbox = tool_tests.StoryboardToolTests._inbox
+    call = tool_tests.StoryboardToolTests.call
+    project = tool_tests.StoryboardToolTests.project
+
+    def test_lines_and_a_character_voice_through_the_tools(self):
+        info = self.project(shots=1)
+        pid = info["projectId"]
+        info = self.call("storyboard_project", {"action": "add_ref", "project_id": pid, "revision": info["revision"],
+                                                "kind": "character", "name": "Mara", "description": "a woman"})
+        ref = info["refId"]
+        info = self.call("storyboard_project", {"action": "edit_ref", "project_id": pid, "revision": info["revision"],
+                                                "ref_id": ref, "voice": "af_bella"})
+        got = self.call("storyboard_project", {"action": "get", "project_id": pid})
+        shot = got["shotIds"][0]
+        self.assertEqual(got["project"]["references"]["characters"][0]["voice"], "af_bella")
+        self.call("storyboard_shot", {"action": "edit", "project_id": pid, "revision": got["revision"], "shot_id": shot,
+                                      "lines": [{"speaker": "Mara", "text": "Hello."}, {"speaker": "", "text": "Rain."}]})
+        lines = self.call("storyboard_project", {"action": "get", "project_id": pid})["project"]["shots"][0]["lines"]
+        self.assertEqual([(ln["speaker"], ln["text"]) for ln in lines], [(ref, "Hello."), (None, "Rain.")])
 
 
 if __name__ == "__main__":

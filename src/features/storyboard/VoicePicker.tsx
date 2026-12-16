@@ -16,6 +16,9 @@ export interface VoicePickerProps {
   value: string | null;
   disabled?: boolean;
   onChange: (voice: string | null) => void;
+  /** The heading (default "Voice"), and the name of the no-voice choice (default "No voice (automatic)"). */
+  label?: string;
+  automaticLabel?: string;
 }
 
 let cached: VoiceEntry[] | null = null;
@@ -25,7 +28,7 @@ export function voiceDisplayName(id: string): string {
   return cached?.find((voice) => voice.id === id)?.name ?? id;
 }
 
-export function VoicePicker({ value, disabled, onChange }: VoicePickerProps) {
+export function VoicePicker({ value, disabled, onChange, label, automaticLabel }: VoicePickerProps) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(false);
   const [voices, setVoices] = useState<VoiceEntry[] | null>(cached);
@@ -60,7 +63,9 @@ export function VoicePicker({ value, disabled, onChange }: VoicePickerProps) {
     design: t("voicePicker.group.design", { defaultValue: "Designed" }),
     clone: t("voicePicker.group.clone", { defaultValue: "Cloned" }),
   };
-  const current = voiceLabel(value, voices ?? []) ?? t("voicePicker.automatic", { defaultValue: "No voice (automatic)" });
+  const automatic = automaticLabel ?? t("voicePicker.automatic", { defaultValue: "No voice (automatic)" });
+  const heading = label ?? t("storyProjects.dialog.voice", { defaultValue: "Voice" });
+  const current = voiceLabel(value, voices ?? []) ?? automatic;
   const groups = groupVoices(voices ?? [], query);
   const sample = t("voicePicker.sampleText", { defaultValue: "Hello. This is how I sound in your film." });
 
@@ -71,7 +76,7 @@ export function VoicePicker({ value, disabled, onChange }: VoicePickerProps) {
 
   return (
     <div className="voice-picker">
-      <span className="eyebrow">{t("storyProjects.dialog.voice", { defaultValue: "Voice" })}</span>
+      <span className="eyebrow">{heading}</span>
       <div className="voice-picker__current">
         <span className="voice-picker__value">{current}</span>
         <button
@@ -125,11 +130,11 @@ export function VoicePicker({ value, disabled, onChange }: VoicePickerProps) {
             aria-label={t("voicePicker.search", { defaultValue: "Search voices" })}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <div role="radiogroup" aria-label={t("storyProjects.dialog.voice", { defaultValue: "Voice" })} className="voice-picker__list">
+          <div role="radiogroup" aria-label={heading} className="voice-picker__list">
             <div className="voice-picker__row">
               <label className="voice-picker__choice">
                 <input type="radio" name={`${listId}-voice`} checked={!value} onChange={() => pick(null)} />
-                <span className="voice-picker__name">{t("voicePicker.automatic", { defaultValue: "No voice (automatic)" })}</span>
+                <span className="voice-picker__name">{automatic}</span>
               </label>
             </div>
             {error ? <p className="error-text" role="alert">{error}</p> : null}

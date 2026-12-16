@@ -53,7 +53,9 @@ export type RestWork =
   | { kind: "writeShots"; filmSeconds: number | null; shots: number }
   | { kind: "pictures"; shotIds: string[] | null }
   | { kind: "clips"; draftIds: string[] | null; fullIds: string[] | null }
-  | { kind: "music"; seconds: number };
+  | { kind: "music"; seconds: number }
+  /** B1489: the app speaks the lines left, each with its speaker's voice; `speech` says why it cannot here. */
+  | { kind: "lines"; n: number; speech: string | null };
 
 export interface RestRow {
   step: RestStepId;
@@ -71,7 +73,9 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
   // still to make, the clips after them are listed too.
   const before = (rest?.steps ?? []).some((step) => (step.id === "shots" || step.id === "pictures") && step.state === "todo");
   for (const step of rest?.steps ?? []) {
-    if (step.state !== "todo" && !(step.id === "clips" && step.state === "done" && before)) continue;
+    // Lines no voice here can speak are listed too, so the dialog says they stay silent (B1489).
+    const silent = Boolean(step.lines && step.speech);
+    if (step.state !== "todo" && !silent && !(step.id === "clips" && step.state === "done" && before)) continue;
     const id = step.id;
     if (id === "style" || id === "cast") {
       const refs = id === "style"
@@ -98,6 +102,9 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
       rows.push({ step: id, work: project.shots.length
         ? { kind: "clips", draftIds: left.filter((s) => shotSize(s) === "draft").map((s) => s.id), fullIds: left.filter((s) => shotSize(s) === "full").map((s) => s.id) }
         : { kind: "clips", draftIds: null, fullIds: null } });
+    } else if (step.lines) {
+      rows.push({ step: id, work: { kind: "lines", n: step.lines, speech: step.speech ?? null } });
+      if (step.music) rows.push({ step: id, work: { kind: "music", seconds: musicSeconds } });
     } else {
       rows.push({ step: id, work: { kind: "music", seconds: musicSeconds } });
     }
@@ -109,7 +116,7 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
 export function restNeeds(rows: readonly RestRow[]): { writer: boolean; pictures: boolean; clips: boolean } {
   const kinds = rows.map((row) => row.work.kind);
   return {
-    writer: kinds.some((kind) => kind !== "pick" && kind !== "make"),
+    writer: kinds.some((kind) => kind !== "pick" && kind !== "make" && kind !== "lines"),
     pictures: kinds.some((kind) => kind === "make" || kind === "describeStyle" || kind === "writeCast" || kind === "pictures"),
     clips: kinds.includes("clips"),
   };

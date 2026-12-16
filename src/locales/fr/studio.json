@@ -3805,7 +3805,21 @@
       "unnamedPlace": "Lieu sans nom",
       "when": "Décidée avant l'écriture des plans, pour que les plans puissent l'utiliser.",
       "inUseNote": "Dans le film : chaque plan avec {name} utilise cette image. Choisissez une image créée pour utiliser celle-ci à la place.",
-      "inNoShot": "{name} n’est dans aucun plan, le film n’attend donc pas cette image. Cochez {name} dans un plan sous Plans, ou retirez cette carte."
+      "inNoShot": "{name} n’est dans aucun plan, le film n’attend donc pas cette image. Cochez {name} dans un plan sous Plans, ou retirez cette carte.",
+      "voice": {
+        "hello": null,
+        "label": null,
+        "automatic": null,
+        "pickFirst": null,
+        "stopOf": null,
+        "hearOf": null,
+        "stop": null,
+        "hear": null,
+        "note": null,
+        "allSet": null,
+        "pick": null,
+        "shared": null
+      }
     },
     "style": {
       "cancel": "Arrêter",
@@ -4300,7 +4314,9 @@
         "totalPlus": "environ {time}, plus l’écriture",
         "totalAbout": "environ {time}",
         "grant": "{hours, plural, one {Les rendus sont approuvés pour # heure au plus.} other {Les rendus sont approuvés pour # heures au plus.}} Il prend la première image de chacun, la marque Choix de l’auteur et s’arrête avant l’export. Vous pouvez l’arrêter à tout moment.",
-        "start": "Démarrer"
+        "start": "Démarrer",
+        "linesSilent": null,
+        "linesWork": null
       },
       "name": "Faire le reste"
     },
@@ -4321,6 +4337,30 @@
       "pausedPicturesCount": "{done} images sur {total} faites, {left} à faire",
       "pausedClipsCount": "{done} clips sur {total} faits, {left} à faire",
       "toMake": "{n} à faire"
+    },
+    "lines": {
+      "failed": null,
+      "card": {
+        "title": null,
+        "body": null,
+        "speaking": null,
+        "left": null,
+        "done": null,
+        "stop": null,
+        "speak": null
+      },
+      "spoken": null,
+      "stale": null,
+      "unspoken": null,
+      "of": null,
+      "title": null,
+      "whoOf": null,
+      "narrator": null,
+      "placeholder": null,
+      "textOf": null,
+      "remove": null,
+      "add": null,
+      "none": null
     }
   }
 }

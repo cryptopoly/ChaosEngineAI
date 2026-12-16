@@ -3805,7 +3805,21 @@
       "unnamedPlace": "Unnamed place",
       "when": "Decided before the shots are written, so the shots can use them.",
       "inUseNote": "In the film: every shot with {name} uses this picture. Pick a made picture to use that one instead.",
-      "inNoShot": "{name} is in none of the shots, so the film does not wait for this picture. Tick {name} in a shot on Shots, or remove this card."
+      "inNoShot": "{name} is in none of the shots, so the film does not wait for this picture. Tick {name} in a shot on Shots, or remove this card.",
+      "voice": {
+        "hello": "Hello, I am {name}.",
+        "label": "Voice",
+        "automatic": "Automatic: picked when the lines are spoken",
+        "pickFirst": "Pick a voice first.",
+        "stopOf": "Stop {name}'s voice",
+        "hearOf": "Hear {name}'s voice",
+        "stop": "Stop",
+        "hear": "Hear it",
+        "note": "Every line {name} says uses this voice.",
+        "allSet": "Every character has a voice.",
+        "pick": "Pick voices for me",
+        "shared": "{names} share one voice."
+      }
     },
     "style": {
       "cancel": "Stop making",
@@ -4300,7 +4314,9 @@
         "totalPlus": "about {time}, plus the writing",
         "totalAbout": "about {time}",
         "grant": "{hours, plural, one {Renders are approved for up to # hour.} other {Renders are approved for up to # hours.}} It takes the first picture of each and marks it Writer's pick, and stops before Export. You can stop it at any time.",
-        "start": "Start"
+        "start": "Start",
+        "linesSilent": "{n, plural, one {# spoken line stays silent} other {# spoken lines stay silent}}: no voice is ready",
+        "linesWork": "{n, plural, one {speaks # line} other {speaks # lines}}, each in its speaker's voice"
       },
       "name": "Do the rest"
     },
@@ -4321,6 +4337,30 @@
       "pausedPicturesCount": "{done} of {total} pictures made, {left} to make",
       "pausedClipsCount": "{done} of {total} clips made, {left} to make",
       "toMake": "{n} to make"
+    },
+    "lines": {
+      "failed": "The lines could not be spoken.",
+      "card": {
+        "title": "Spoken lines",
+        "body": "Each character speaks with their own voice, set on Cast. Lines without a speaker use the film's voice.",
+        "speaking": "Speaking line {done} of {total}…",
+        "left": "{left, plural, one {# line} other {# lines}} of {total} to speak.",
+        "done": "{total, plural, one {The line is spoken.} other {All # lines are spoken.}}",
+        "stop": "Stop",
+        "speak": "Speak the lines"
+      },
+      "spoken": "Spoken",
+      "stale": "New voice: speak it again",
+      "unspoken": "Not spoken yet",
+      "of": "Lines said in shot {n}",
+      "title": "Spoken lines",
+      "whoOf": "Who says line {i}",
+      "narrator": "Narrator",
+      "placeholder": "The words, as said",
+      "textOf": "Line {i} of shot {n}",
+      "remove": "Remove line {i}",
+      "add": "Add a line",
+      "none": "Nobody speaks in this shot."
     }
   }
 }

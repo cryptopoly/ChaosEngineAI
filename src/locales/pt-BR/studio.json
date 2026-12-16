@@ -3805,7 +3805,21 @@
       "unnamedPlace": "Lugar sem nome",
       "when": "Definido antes de escrever as cenas, para que as cenas possam usá-lo.",
       "inUseNote": "No filme: todas as cenas com {name} usam esta imagem. Escolha uma imagem criada para usar essa no lugar.",
-      "inNoShot": "{name} não está em nenhum plano, então o filme não espera esta imagem. Marque {name} em um plano em Planos, ou remova este cartão."
+      "inNoShot": "{name} não está em nenhum plano, então o filme não espera esta imagem. Marque {name} em um plano em Planos, ou remova este cartão.",
+      "voice": {
+        "hello": null,
+        "label": null,
+        "automatic": null,
+        "pickFirst": null,
+        "stopOf": null,
+        "hearOf": null,
+        "stop": null,
+        "hear": null,
+        "note": null,
+        "allSet": null,
+        "pick": null,
+        "shared": null
+      }
     },
     "style": {
       "cancel": "Parar de criar",
@@ -4300,7 +4314,9 @@
         "totalPlus": "cerca de {time}, mais a escrita",
         "totalAbout": "cerca de {time}",
         "grant": "{hours, plural, one {Renderizações aprovadas por até # hora.} other {Renderizações aprovadas por até # horas.}} Usa a primeira imagem de cada um, marca como Escolha do roteirista e para antes de Exportar. Você pode parar a qualquer momento.",
-        "start": "Começar"
+        "start": "Começar",
+        "linesSilent": null,
+        "linesWork": null
       },
       "name": "Fazer o resto"
     },
@@ -4321,6 +4337,30 @@
       "pausedPicturesCount": "{done} de {total} imagens feitas, faltam {left}",
       "pausedClipsCount": "{done} de {total} clipes feitos, faltam {left}",
       "toMake": "faltam {n}"
+    },
+    "lines": {
+      "failed": null,
+      "card": {
+        "title": null,
+        "body": null,
+        "speaking": null,
+        "left": null,
+        "done": null,
+        "stop": null,
+        "speak": null
+      },
+      "spoken": null,
+      "stale": null,
+      "unspoken": null,
+      "of": null,
+      "title": null,
+      "whoOf": null,
+      "narrator": null,
+      "placeholder": null,
+      "textOf": null,
+      "remove": null,
+      "add": null,
+      "none": null
     }
   }
 }

@@ -16,6 +16,7 @@ import type { UseStoryboardResult } from "../../useStoryboard";
 import { useUnsavedText } from "../../useUnsavedText";
 import { ExtendIcon, PenIcon, WarnIcon } from "./ShotsIcons";
 import { castChoices, castIdsOf, movedOrder, noWordsYet, rewriteEdit, toggledCast } from "./shotsLogic";
+import { ShotLines } from "../../voices/ShotLines";
 
 export interface ShotRowProps {
   story: UseStoryboardResult;
@@ -210,6 +211,7 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
             <span className="muted-text">{t("flow.shots.noCast", { defaultValue: "No cast. Add characters in Cast to choose them here." })}</span>
           )}
         </div>
+        <ShotLines story={story} project={project} shot={shot} number={number} />
         {shot.seconds >= cap ? (
           <p className="muted-text">
             {t("flow.shots.atCap", { defaultValue: "{n} s is the longest clip at this film's size. Extend adds a shot that carries on from this one.", n: cap })}

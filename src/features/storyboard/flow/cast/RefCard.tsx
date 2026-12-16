@@ -19,6 +19,7 @@ import { useCandidateJob } from "../style/useCandidateJob";
 import { usePictureDrop } from "../style/usePictureDrop";
 import { useWriter } from "../style/useWriter";
 import { useRefWords } from "./useRefWords";
+import { CharacterVoice } from "../../voices/CharacterVoice";
 
 export interface RefCardProps {
   story: UseStoryboardResult;
@@ -174,6 +175,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
               {t("flow.cast.everyShot", { defaultValue: "In every shot" })}
             </label>
           ) : null}
+          {character ? <CharacterVoice story={story} project={project} reference={reference} name={shownName} /> : null}
           {inNoShot ? (
             <Callout>{t("flow.cast.inNoShot", { defaultValue: "{name} is in none of the shots, so the film does not wait for this picture. Tick {name} in a shot on Shots, or remove this card.", name: shownName })}</Callout>
           ) : null}

@@ -76,6 +76,25 @@ export interface StoryboardReference {
   candidates?: StoryboardCandidate[];
   /** Schema 4: the candidate in use, which is also `images[0]`; null when none is picked. */
   picked?: string | null;
+  /** B1489, characters only: the voice id all their lines are spoken with; null or absent: picked when first spoken. */
+  voice?: string | null;
+}
+
+/** One line said aloud in a shot (B1489). `speaker` is a character id; null is the narrator (the film's voice). */
+export interface StoryboardSpokenLine {
+  id: string;
+  text: string;
+  speaker: string | null;
+  /** The voice clip made from it (in `audio`), and the voice it was made with; null until spoken. */
+  clipId: string | null;
+  voiceUsed: string | null;
+}
+
+/** A line as the ops take it: `speaker` a character id (or name), empty or null for the narrator. */
+export interface StoryboardLineArg {
+  id?: string;
+  speaker?: string | null;
+  text: string;
 }
 
 export interface StoryboardReferences {
@@ -186,6 +205,8 @@ export interface StoryboardShot {
   holdStill?: boolean;
   /** In-every-shot characters this shot leaves out (absent reads as none). */
   [CAST_OUT]?: string[];
+  /** Words said aloud in the shot (B1489); absent in older projects. */
+  lines?: StoryboardSpokenLine[];
 }
 
 export interface StoryboardAudioSource {
@@ -747,6 +768,7 @@ export interface StoryboardShotFields {
   vocalSinging?: boolean;
   vocalTakes?: number | null;
   [CAST_OUT]?: string[];
+  lines?: StoryboardLineArg[];
 }
 
 export interface StoryboardAudioFields {
@@ -768,7 +790,7 @@ export interface StoryboardOpArgs {
   /** `image` and `images` take local paths, `upload:` handles, or a `media/` path of this project (a shot still). */
   add_reference: { kind: StoryboardReferenceKind; name?: string; description?: string; image?: string; images?: string[]; [IN_EVERY_SHOT]?: boolean };
   /** `image` replaces every picture; `addImage` appends one (four at most); `removeImage` drops one by position; `palette` trims a style's colours. */
-  edit_reference: { refId: string; name?: string; description?: string; image?: string; addImage?: string; removeImage?: number; palette?: string[]; [IN_EVERY_SHOT]?: boolean };
+  edit_reference: { refId: string; name?: string; description?: string; image?: string; addImage?: string; removeImage?: number; palette?: string[]; [IN_EVERY_SHOT]?: boolean; voice?: string };
   remove_reference: { refId: string };
   add_shot: StoryboardShotFields & { index?: number };
   edit_shot: StoryboardShotFields & { shotId: string };
@@ -838,6 +860,8 @@ export interface StoryboardOpArgs {
   extend_shot: { shotId: string; seconds?: number | null; title?: string | null; motionPrompt?: string | null };
   /** Schema 4: who is in a shot (character ids); an in-every-shot character left off is left out of this shot. */
   set_shot_cast: { shotId: string; characters: string[] };
+  set_lines: { shotId: string; lines: StoryboardLineArg[] };
+  set_voices: { voices: Record<string, string | null> };
   /** Schema 4: many shots' lengths in one step (one Undo), 0.5 to 60 s each. */
   set_lengths: { seconds: Record<string, number> };
   /** WP3: the characters the writer suggested, in one Undo; at most one becomes in every shot. */
@@ -913,6 +937,8 @@ export interface StoryboardPlannedShot {
   [PLANNED_CHARACTERS]?: string[];
   /** In-every-shot characters this shot leaves out (the planner or cut plan sets it). */
   [CAST_OUT]?: string[];
+  /** Words said aloud (B1489): the planner's lines, `speaker` a character id or null for the narrator. */
+  lines?: StoryboardLineArg[];
 }
 
 /** `POST .../cut-plan`: shots cut to the song; apply with `apply_plan` (mode replace). */

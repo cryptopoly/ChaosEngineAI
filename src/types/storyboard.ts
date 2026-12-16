@@ -608,6 +608,8 @@ export interface StoryboardFlow {
   castSkipped: boolean;
   /** "Do the rest for me": the candidate, take and music clip ids the run picked by itself ("Writer's pick"). */
   writerPicks?: string[];
+  /** Shot list checks kept as they are (B1488): `code:shot id` keys. */
+  checksKept?: string[];
 }
 
 export interface StoryboardProject {
@@ -831,7 +833,7 @@ export interface StoryboardOpArgs {
   /** Schema 4: take candidates out; no `candidateIds`: every one but the picked one ("Clear the others"). One Undo. */
   discard_candidates: { refId: string; candidateIds?: string[] | null };
   /** Schema 4: the step last open and the skipped steps. Not part of Undo. */
-  set_flow: { step?: StoryboardFlowStep | null; styleSkipped?: boolean; castSkipped?: boolean };
+  set_flow: { step?: StoryboardFlowStep | null; styleSkipped?: boolean; castSkipped?: boolean; checksKept?: string[] };
   /** Schema 4: the size each shot's clip is made at; no `shotIds`: every shot. */
   set_clip_size: { size: StoryboardClipSize; shotIds?: string[] | null };
   /** Schema 4: a new shot after `shotId` that starts from its last frame, same cast, size and (by default) length. */

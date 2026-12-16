@@ -3,7 +3,8 @@
  * the cast in it; Add, Extend, move and remove are ordinary ops (Undo works). The length card shows the total against
  * the film's length with "Spread N s over the shots". The writer (the loaded chat model) writes only when asked:
  * "Suggest shots" lands its shots as the film's shots (one Undo takes them away), "Redo all shots" writes them again,
- * and each shot's "Rewrite" is offered as Use this / Keep mine. A film cut to a song keeps its Song section here.
+ * and each shot's "Rewrite" is offered as Use this / Keep mine. A film cut to a song keeps its Song section here. The
+ * shot list checks (B1488) read the shots before anything renders: a count above the list, the notes on each shot.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,11 +17,13 @@ import { planOf } from "../planLogic";
 import { isMusicVideo } from "../projectRoute";
 import { SongPanel } from "../song/SongPanel";
 import { failureOf, usePlanStatus } from "../usePlan";
+import { notesByShot } from "./shots/checksLogic";
 import { LengthCard } from "./shots/LengthCard";
 import { ShotRow } from "./shots/ShotRow";
 import { PenIcon, WarnIcon } from "./shots/ShotsIcons";
 import { filmTotal, shotCapOf } from "./shots/shotsLogic";
 import { nameList, uncastNames, uncastShotIds } from "./shots/uncastLogic";
+import { useShotChecks } from "./shots/useShotChecks";
 import type { FlowStepProps } from "./stepProps";
 import "../plan.css";
 import "./shots/shots.css";
@@ -69,6 +72,8 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
   const [loading, setLoading] = useState(false);
   const [landed, setLanded] = useState<Landed | null>(null);
   const modelBar = useRef<HTMLDivElement>(null);
+  const checks = useShotChecks(project.id, project.revision, project.shots.length > 0);
+  const checksAt = notesByShot(checks);
   const list = useRef<HTMLOListElement>(null);
 
   // The Undo offered under a Suggest or Redo stays only while that change is the newest one.
@@ -260,13 +265,25 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
                 </button>
               </div>
             ) : null}
+            {checks.length > 0 ? (
+              <div className="flow-shots__callout flow-shots__callout--warn flow-shots__checks" role="note" data-checks="">
+                <WarnIcon />
+                <p>
+                  {t("flow.checks.summary", {
+                    defaultValue: "{n, plural, one {# thing} other {# things}} to look at before the pictures are made. Suggestions only: nothing is blocked.",
+                    n: checks.length,
+                  })}
+                </p>
+              </div>
+            ) : null}
             <LengthCard story={story} shots={project.shots} target={target} cap={cap}
               actions={<>{writerButton(t("flow.shots.redo", { defaultValue: "Redo all shots" }), true)}{addShot}</>} />
             <ol className="flow-shots__list" ref={list}
               style={{ "--flow-shot-ratio": d.exportPreset.replace(":", " / ") } as CSSProperties}>
               {project.shots.map((shot, index) => (
                 <ShotRow key={shot.id} story={story} project={project} shot={shot} number={index + 1} cap={cap}
-                  canAsk={canAsk} hold={hold} noWriter={noWriter} onModelMissing={showModelMissing} />
+                  canAsk={canAsk} hold={hold} noWriter={noWriter} onModelMissing={showModelMissing}
+                  notes={checksAt.get(shot.id)} />
               ))}
             </ol>
             <div className="flow-shots__actions">{addShot}</div>

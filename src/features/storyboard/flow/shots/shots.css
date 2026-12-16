@@ -76,3 +76,14 @@
   .flow-shot { grid-template-columns: 34px minmax(0, 1fr); }
   .flow-shot__thumb { display: none; }
 }
+
+/* Shot list checks (B1488): a short warning per note, its fix and "Keep as is"; warnings only. */
+.flow-checks { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.flow-checks__note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 10px; border: 1px solid color-mix(in srgb, var(--warning) 40%, var(--border)); border-radius: 10px; background: var(--panel-alt); font-size: 0.84rem; }
+.flow-checks__note > svg { color: var(--warning); flex: none; }
+.flow-checks__note p { margin: 0; flex: 1 1 240px; }
+.flow-checks__actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.flow-checks__keep { border: 0; background: transparent; color: var(--muted-strong); font-size: 0.82rem; text-decoration: underline; cursor: pointer; padding: 4px 6px; }
+.flow-checks__keep:disabled { cursor: default; opacity: 0.6; }
+.flow-shots__checks { flex-wrap: wrap; align-items: center; }
+.flow-shots__checks p { flex: 1 1 280px; }

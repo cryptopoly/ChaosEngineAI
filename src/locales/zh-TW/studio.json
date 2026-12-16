@@ -4321,6 +4321,33 @@
       "pausedPicturesCount": "已完成 {done} / {total} 張畫面，還要做 {left} 張",
       "pausedClipsCount": "已完成 {done} / {total} 個片段，還要做 {left} 個",
       "toMake": "還要做 {n} 個"
+    },
+    "checks": {
+      "label": null,
+      "summary": null,
+      "equalRun": null,
+      "sameSize": null,
+      "samePerson": null,
+      "longSpeech": null,
+      "long": null,
+      "text": null,
+      "fight": null,
+      "handOver": null,
+      "fixRewrite": null,
+      "fixSize": null,
+      "fixShorten": null,
+      "fixVary": null,
+      "keep": null,
+      "size": {
+        "extremeClose": null,
+        "mediumClose": null,
+        "close": null,
+        "overShoulder": null,
+        "insert": null,
+        "full": null,
+        "wide": null,
+        "medium": null
+      }
     }
   }
 }

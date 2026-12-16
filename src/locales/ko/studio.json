@@ -4321,6 +4321,33 @@
       "pausedPicturesCount": "이미지 {total}개 중 {done}개 완료, {left}개 남음",
       "pausedClipsCount": "클립 {total}개 중 {done}개 완료, {left}개 남음",
       "toMake": "{n}개 남음"
+    },
+    "checks": {
+      "label": null,
+      "summary": null,
+      "equalRun": null,
+      "sameSize": null,
+      "samePerson": null,
+      "longSpeech": null,
+      "long": null,
+      "text": null,
+      "fight": null,
+      "handOver": null,
+      "fixRewrite": null,
+      "fixSize": null,
+      "fixShorten": null,
+      "fixVary": null,
+      "keep": null,
+      "size": {
+        "extremeClose": null,
+        "mediumClose": null,
+        "close": null,
+        "overShoulder": null,
+        "insert": null,
+        "full": null,
+        "wide": null,
+        "medium": null
+      }
     }
   }
 }

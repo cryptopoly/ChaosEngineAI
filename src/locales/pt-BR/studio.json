@@ -4321,6 +4321,33 @@
       "pausedPicturesCount": "{done} de {total} imagens feitas, faltam {left}",
       "pausedClipsCount": "{done} de {total} clipes feitos, faltam {left}",
       "toMake": "faltam {n}"
+    },
+    "checks": {
+      "label": null,
+      "summary": null,
+      "equalRun": null,
+      "sameSize": null,
+      "samePerson": null,
+      "longSpeech": null,
+      "long": null,
+      "text": null,
+      "fight": null,
+      "handOver": null,
+      "fixRewrite": null,
+      "fixSize": null,
+      "fixShorten": null,
+      "fixVary": null,
+      "keep": null,
+      "size": {
+        "extremeClose": null,
+        "mediumClose": null,
+        "close": null,
+        "overShoulder": null,
+        "insert": null,
+        "full": null,
+        "wide": null,
+        "medium": null
+      }
     }
   }
 }

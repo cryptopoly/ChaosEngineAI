@@ -89,6 +89,8 @@ describe("ACE Music on the models page", () => {
   it("asks for the licence first, then offers its pack", () => {
     const before = models(state(pack({ installed: false })));
     expect(before).toContain("Accept licence");
+    // It is the row's one labelled action, styled as every other row's.
+    expect(before).toMatch(/class="primary-button model-row-action"[^>]*>Accept licence</);
     expect(before).not.toContain("Install the ACE Music pack");
     acceptLicence();
     const after = models(state(pack({ installed: false })));

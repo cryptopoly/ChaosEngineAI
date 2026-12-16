@@ -234,7 +234,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
 
     const actions = needsLicence ? (
       <div className="media-model-actions model-download-controls">
-        <button type="button" className="primary-button" onClick={openLicence}>
+        <button type="button" className="primary-button model-row-action" onClick={openLicence}>
           {t("licence.action.accept", { defaultValue: "Accept licence" })}
         </button>
       </div>

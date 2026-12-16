@@ -51,6 +51,36 @@ export interface StoryboardProposal extends StoryboardModelFacts {
   /** How many shot lengths were fitted to the asked length, and the shots' total after it. */
   fitted?: number;
   total?: number;
+  /** Written from a shot list template (B1492): its id, each shot's beat, and the shot list checks still open. */
+  template?: string;
+  beats?: string[];
+  checks?: number;
+}
+
+/** One shot of a shot list template as the app lays it out (B1492). */
+export interface StoryboardTemplateSlot {
+  beat: string;
+  size: string;
+  /** "A", "B", "AB" (who is seen) or "" (the writer decides). */
+  who: string;
+  speech: boolean;
+  peak: boolean;
+  seconds: number;
+}
+
+/** `GET .../shot-templates`: the owner's pick, the suggestion, the one in force and its shots at the film's length. */
+export interface StoryboardShotTemplates {
+  chosen: string;
+  suggested: string;
+  used: string;
+  templates: { id: string; shots: number; seconds: number; beats: string[] }[];
+  slots: StoryboardTemplateSlot[];
+  /** The music video is cut to the attached song. */
+  song: boolean;
+}
+
+export async function getStoryboardShotTemplates(projectId: string): Promise<StoryboardShotTemplates> {
+  return await request("GET", `/api/storyboard/projects/${encodeURIComponent(projectId)}/shot-templates`);
 }
 
 export interface StoryboardFill {

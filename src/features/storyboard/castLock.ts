@@ -66,5 +66,7 @@ export function plannedShotFromProposal(shot: StoryboardPlannedShot, project: St
   if (out.length > 0) planned[CAST_OUT] = out;
   const lines = (shot.lines ?? []).map((line) => ({ text: line.text, speaker: line.speaker && characterIds.has(line.speaker) ? line.speaker : null }));
   if (lines.length > 0) planned.lines = lines;
+  // A music video cut to its song (B1492): the out point ends the clip on the beat.
+  if (typeof shot.trimOut === "number" && shot.trimOut > 0) planned.trimOut = shot.trimOut;
   return planned;
 }

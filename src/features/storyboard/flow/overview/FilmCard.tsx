@@ -1,7 +1,7 @@
 /**
  * "Your film" on Overview (studio flow, WP1): the name, the brief with "Tidy it up for me" (offered as Use this or
- * Keep mine, nothing changes until Use this), the length (15 s to 5 min, or any length from 5 to 600 s), the size with
- * what fits this computer, the shape and the frame rate. Text saves on blur, the rest at once, each as an ordinary op
+ * Keep mine, nothing changes until Use this), the length (15 s to 5 min, or any length from 5 to 600 s), the shot
+ * list template (B1492, `TemplateRow`), the size with what fits this computer, the shape and the frame rate. Text saves on blur, the rest at once, each as an ordinary op
  * so Undo works. It merges what the lead's setup and Film setup asked before.
  */
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +21,7 @@ import { useUnsavedText } from "../../useUnsavedText";
 import { Icon } from "./icons";
 import { lengthText, MAX_FILM_SECONDS, MIN_FILM_SECONDS, otherLength } from "./overviewLogic";
 import { SizeRow } from "./SizeRow";
+import { TemplateRow } from "./TemplateRow";
 
 export interface FilmCardProps {
   story: UseStoryboardResult;
@@ -223,6 +224,8 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
           <PlanSuggestion brief={brief} target={plan.filmSeconds} lengthText={(seconds) => lengthText(t, seconds)} onUseLength={setLength} />
         </div>
       </div>
+
+      <TemplateRow story={story} project={project} />
 
       <div className="flow-overview__row">
         <span id="flow-overview-size" className="eyebrow">{t("flow.overview.film.size", { defaultValue: "Size" })}</span>

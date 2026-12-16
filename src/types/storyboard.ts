@@ -129,9 +129,14 @@ export interface StoryboardBrand {
 }
 
 /** The idea behind the film (S8). */
+/** The shot list template the writer fills in (B1492): auto picks one from the brief and the song, none is free. */
+export type StoryboardShotTemplateChoice = "auto" | "none" | "trailer" | "dialogue" | "music-video";
+
 export interface StoryboardPlan {
   brief: string;
   filmSeconds: number | null;
+  /** Absent from an older backend: Automatic. */
+  template?: StoryboardShotTemplateChoice;
 }
 
 /** One line of the direction chat (kept with the project, not part of Undo). */
@@ -854,7 +859,7 @@ export interface StoryboardOpArgs {
   edit_caption: { captionId: string; start?: number; end?: number; text?: string };
   remove_caption: { captionId: string };
   /** S8: the brief and the length aimed for. */
-  set_plan: { brief?: string; filmSeconds?: number; clearFilmSeconds?: boolean };
+  set_plan: { brief?: string; filmSeconds?: number; clearFilmSeconds?: boolean; template?: StoryboardShotTemplateChoice };
   /** S8: planned shots in one step (one Undo); up to 500 (a cut plan). */
   apply_plan: { mode: "replace" | "append"; shots: StoryboardPlannedShot[] };
   /** S-M1: change the attached song by hand (sections, lyrics, tempo, title). */

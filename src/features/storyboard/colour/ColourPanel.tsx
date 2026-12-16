@@ -167,6 +167,7 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
         </div>
         {filmShots.length > 0 && shotId ? (
           <div className="colour-finish__shot">
+            <div className="colour-finish__pickers">
             <label className="colour-finish__field">
               <span className="eyebrow">{t("colourFinish.shotLabel", { defaultValue: "Shot" })}</span>
               <select className="text-input" value={shotId} onChange={(event) => setPicked(event.target.value)}>
@@ -198,6 +199,7 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
                 </select>
               </label>
             ) : null}
+            </div>
             <div className="colour-finish__compare" aria-live="polite">
               {(["before", "after"] as const).map((which) => (
                 <figure key={which} className="colour-finish__frame">

@@ -11,9 +11,13 @@
 }
 .colour-finish__shot {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.colour-finish__pickers {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  align-items: flex-end;
 }
 .colour-finish__field {
   display: flex;
@@ -27,7 +31,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  flex: 1 1 100%;
+  width: 100%;
   max-width: 44rem;
 }
 .colour-finish__frame {

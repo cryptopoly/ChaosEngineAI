@@ -1,0 +1,52 @@
+/* Export step: the Colour group (B1490). */
+.colour-finish {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.colour-finish__options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.colour-finish__shot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-end;
+}
+.colour-finish__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 12rem;
+  max-width: 22rem;
+  flex: 1 1 12rem;
+}
+.colour-finish__compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 44rem;
+}
+.colour-finish__frame {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.colour-finish__frame img,
+.colour-finish__placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+}
+@media (max-width: 560px) {
+  .colour-finish__compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

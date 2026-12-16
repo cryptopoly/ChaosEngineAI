@@ -4322,5 +4322,48 @@
       "pausedClipsCount": "{done} clips sur {total} faits, {left} à faire",
       "toMake": "{n} à faire"
     }
+  },
+  "colourFinish": {
+    "shotN": null,
+    "match": {
+      "off": null,
+      "light": null,
+      "medium": null,
+      "strong": null
+    },
+    "look": {
+      "none": null,
+      "warm": null,
+      "cool": null,
+      "film": null,
+      "vivid": null
+    },
+    "grain": {
+      "off": null,
+      "fine": null,
+      "medium": null
+    },
+    "summaryNoMatch": null,
+    "summaryMatch": null,
+    "summaryLook": null,
+    "summaryGrain": null,
+    "title": null,
+    "matchLabel": null,
+    "lookLabel": null,
+    "grainLabel": null,
+    "shotLabel": null,
+    "shotOption": null,
+    "matchTo": null,
+    "auto": null,
+    "autoSelf": null,
+    "dontMatch": null,
+    "beforeAlt": null,
+    "afterAlt": null,
+    "before": null,
+    "after": null,
+    "notMatched": null,
+    "isReference": null,
+    "noShots": null,
+    "hint": null
   }
 }

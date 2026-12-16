@@ -37,6 +37,7 @@ import { useStoryboardRender, type UseStoryboardRenderResult } from "./useStoryb
 import { isBatchRunning } from "./storyboardLogic";
 import { RoughCutButton } from "./preview/RoughCutButton";
 import { BrandCardsPanel } from "./BrandCardsPanel";
+import { ColourPanel } from "./colour/ColourPanel";
 import { brandSeconds } from "./preview/brandCards";
 import { VideoToolsPrompt } from "../videotools/VideoToolsPrompt";
 import { useVideoTools } from "../videotools/useVideoTools";
@@ -190,11 +191,14 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
       ) : null}
       <ExportPanel
         brand={
-          <BrandCardsPanel
-            project={project}
-            disabled={story.busy || rendering}
-            onChange={(change) => story.op("edit_project", { export: change })}
-          />
+          <>
+            <BrandCardsPanel
+              project={project}
+              disabled={story.busy || rendering}
+              onChange={(change) => story.op("edit_project", { export: change })}
+            />
+            <ColourPanel project={project} disabled={story.busy || rendering} onChange={(patch) => story.op("edit_project", patch)} />
+          </>
         }
         project={project}
         filmSeconds={exportedSeconds(timeline) + (canRender(timeline) ? brandSeconds(project) : 0)}

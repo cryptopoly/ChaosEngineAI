@@ -10,6 +10,7 @@
 import { apiFetch, readErrorDetail } from "./index";
 import type {
   StoryboardBatchStatus,
+  StoryboardColourOverview,
   StoryboardCandidateJob,
   StoryboardCandidateRequest,
   StoryboardCutPlan,
@@ -515,6 +516,22 @@ export async function fetchStoryboardFileBlobUrl(projectId: string, rel: string,
   const response = await apiFetch(path, { method: "GET" });
   if (!response.ok) {
     throw new StoryboardApiError(`Failed to load ${rel} (${response.status})`, response.status);
+  }
+  return URL.createObjectURL(await response.blob());
+}
+
+// ---- colour finish (B1490) ----
+/** Each film shot's scene and the shot it is colour matched to. */
+export async function getStoryboardColour(projectId: string): Promise<StoryboardColourOverview> {
+  return await request("GET", `${base(projectId)}/colour`);
+}
+
+/** One frame of a shot before or after its colour finish, as an object URL the caller revokes. */
+export async function fetchStoryboardColourFrame(projectId: string, shotId: string, which: "before" | "after"): Promise<string> {
+  const path = `${base(projectId)}/colour/frame?shot=${encodeURIComponent(shotId)}&which=${which}`;
+  const response = await apiFetch(path, { method: "GET" });
+  if (!response.ok) {
+    throw new StoryboardApiError(await readErrorDetail(response, `Failed to load the frame (${response.status})`), response.status);
   }
   return URL.createObjectURL(await response.blob());
 }

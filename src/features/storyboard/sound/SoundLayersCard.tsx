@@ -5,7 +5,7 @@
  * the scene's own clip sound). It lists the shots whose clip had music in its sound, muted, with "Keep its sound".
  * Everything is set at the mix: the clips and sounds themselves are never changed.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PlayIcon } from "../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardSoundSettings } from "../../../types";
@@ -24,20 +24,33 @@ export interface SoundLayersCardProps {
   disabled: boolean;
 }
 
+const SETTLE_MS = 600; // a slider saves once it stops moving, so dragging or holding a key is one change
+
 function LayerSlider({ id, label, value, disabled, onCommit }: {
   id: string; label: string; value: number; disabled: boolean; onCommit: (db: number) => void;
 }) {
   const [draft, setDraft] = useState(value);
+  const timer = useRef<number | null>(null);
   useEffect(() => setDraft(value), [value]);
-  const commit = () => {
-    if (draft !== value) onCommit(clampLayer(draft));
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
+  const save = (db: number) => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+    if (db !== value) onCommit(clampLayer(db));
   };
   return (
     <label className="sound-layers__row" htmlFor={id}>
       <span>{label}</span>
       <input id={id} type="range" min={LAYER_MIN_DB} max={LAYER_MAX_DB} step={1} value={draft} disabled={disabled}
-        onChange={(event) => setDraft(Number(event.target.value))}
-        onPointerUp={commit} onKeyUp={commit} onBlur={commit} />
+        onChange={(event) => {
+          const db = Number(event.target.value);
+          setDraft(db);
+          if (timer.current !== null) window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => save(db), SETTLE_MS);
+        }}
+        onBlur={() => save(draft)} />
       <output htmlFor={id} className="sound-layers__db">{dbText(draft)}</output>
     </label>
   );

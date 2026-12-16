@@ -282,6 +282,9 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
         captions_srt.write_text(srt_text, encoding="utf-8")
     if srt_text and project.export.captionsSrt and not preview:
         sidecar = {"path": str(folder / "exports" / f"{Path(name).stem}.srt"), "text": srt_text}
+    from backend_service.storyboard.colour import plan_entries as colour_entries
+
+    colour = colour_entries(project, shots, preview)  # sets each shot's match_ref
     stems_base = None
     if project.export.stems and not preview and project.audio:
         stems_base = str(folder / "exports" / Path(name).stem)
@@ -302,5 +305,6 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
         "upscale_to": None if preview else upscale_target(project, (width, height)),
         "upscale_method": project.export.upscaleMethod,
         **brand,
+        "colour": colour,
         "sidecar_srt": sidecar,  # not read by RenderPlan: the render manager writes it once the film exists
     }

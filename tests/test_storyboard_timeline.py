@@ -12,7 +12,7 @@ SHOT_KEYS = {"id", "video", "hash", "trim_in", "trim_out", "speed", "native_soun
 AUDIO_KEYS = {"id", "kind", "path", "start", "duration", "trim_in", "gain_db", "fade_in", "fade_out", "duck", "loop"}
 PLAN_KEYS = {"width", "height", "fps", "preview", "loudness_lufs", "out_path", "work_dir", "shots", "audio",
              "metadata", "captions_srt", "captions_style", "stems_base", "upscale_to", "upscale_method", "sidecar_srt",
-             "title_card", "end_card", "logo"}
+             "title_card", "end_card", "logo", "colour"}
 
 
 def shot(sid, measured=4.0, **fields):

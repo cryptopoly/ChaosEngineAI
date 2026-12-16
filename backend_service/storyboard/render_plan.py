@@ -170,6 +170,7 @@ class ShotInput:
     native_sound_db: float = 0.0
     transition_in: Transition = field(default_factory=Transition)
     still: bool = False  # ``video`` is a picture held from trim_in to trim_out (the Editor's pictures)
+    match_ref: str | None = None  # the shot whose colour this one is moved toward (``colour.py``); None: not matched
 
     @classmethod
     def from_dict(cls, data: Any, where: str = "shot") -> "ShotInput":
@@ -188,6 +189,7 @@ class ShotInput:
             native_sound_db=_gain_db(data.get("native_sound_db", 0.0), f"{where}.native_sound_db"),
             transition_in=Transition.from_dict(data.get("transition_in"), f"{where}.transition_in"),
             still=_still(data, trim_out, where),
+            match_ref=_ident(data["match_ref"], f"{where}.match_ref") if data.get("match_ref") is not None else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -197,6 +199,7 @@ class ShotInput:
             "native_sound_db": "-inf" if self.native_sound_db == -math.inf else self.native_sound_db,
             "transition_in": self.transition_in.to_dict(),
             **({"still": True} if self.still else {}),
+            **({"match_ref": self.match_ref} if self.match_ref else {}),
         }
 
 
@@ -332,6 +335,30 @@ class LogoInput:
 
 
 @dataclass
+class ColourInput:
+    """The colour finish (``colour.py``): how far each shot with a ``match_ref`` moves toward it, the look on every
+    shot, and the grain on the whole film."""
+
+    match_strength: float = 0.0
+    look: str = "none"
+    grain: float = 0.0
+
+    @classmethod
+    def from_dict(cls, data: Any, where: str = "colour") -> "ColourInput":
+        from backend_service.storyboard.colour import LOOKS
+
+        data = _mapping(data, where)
+        look = data.get("look", "none")
+        if look not in LOOKS:
+            raise _fail(f"{where}.look", f"must be one of {', '.join(LOOKS)}")
+        return cls(match_strength=_num(data.get("match_strength", 0.0), f"{where}.match_strength", lo=0.0, hi=1.0),
+                   look=look, grain=_num(data.get("grain", 0.0), f"{where}.grain", lo=0.0, hi=30.0))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"match_strength": self.match_strength, "look": self.look, "grain": self.grain}
+
+
+@dataclass
 class RenderPlan:
     width: int
     height: int
@@ -352,6 +379,7 @@ class RenderPlan:
     title_card: CardInput | None = None  # before the first shot (S15)
     end_card: CardInput | None = None  # after the last shot
     logo: LogoInput | None = None  # in a corner of every shot
+    colour: ColourInput | None = None  # colour match, look and grain (B1490); None: the picture as it is
 
     @classmethod
     def from_dict(cls, data: Any) -> "RenderPlan":
@@ -378,6 +406,9 @@ class RenderPlan:
         for i, clip in enumerate(audio):
             if clip.anchor_shot is not None and clip.anchor_shot not in shot_ids:
                 raise _fail(f"audio[{i}].anchor_shot", "must name a shot in the plan")
+        for i, shot in enumerate(shots):
+            if shot.match_ref is not None and shot.match_ref not in shot_ids:
+                raise _fail(f"shots[{i}].match_ref", "must name a shot in the plan")
         loudness = data.get("loudness_lufs", -16.0)
         if loudness is not None:
             loudness = _num(loudness, "loudness_lufs", lo=-70.0, hi=-5.0)
@@ -436,6 +467,7 @@ class RenderPlan:
             title_card=cards["title_card"],
             end_card=cards["end_card"],
             logo=logo,
+            colour=ColourInput.from_dict(data["colour"]) if data.get("colour") is not None else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -453,6 +485,7 @@ class RenderPlan:
             "title_card": self.title_card.to_dict() if self.title_card else None,
             "end_card": self.end_card.to_dict() if self.end_card else None,
             "logo": self.logo.to_dict() if self.logo else None,
+            "colour": self.colour.to_dict() if self.colour else None,
         }
 
     def validate(self) -> "RenderPlan":

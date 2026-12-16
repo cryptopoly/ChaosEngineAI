@@ -7,11 +7,16 @@ import type { Page, Route } from "@playwright/test";
 
 export const CHAT_MODEL = "Mock Chat 8B";
 
+// Where the library scan finds a repo-named model: a Hugging Face cache folder, which names its repo. The app
+// matches such an item to a catalogue row only by that repo (a folder elsewhere gets a looser word match, which on a
+// Mac backend's catalogue tied "Mock-Chat-8B-4bit" to an MLX row it is not).
+const libraryPath = (name: string) => `/mock/hub/models--${name.replace("/", "--")}`;
+
 const item = (name: string, format: string, backend: string, quantization: string, sizeGb: number, maxContext: number) => ({
   name,
-  path: `/mock/models/${name.replace("/", "--")}`,
+  path: libraryPath(name),
   format,
-  sourceKind: "Models folder",
+  sourceKind: "HF cache",
   quantization,
   backend,
   modelType: "text",
@@ -21,7 +26,7 @@ const item = (name: string, format: string, backend: string, quantization: strin
   actions: ["Run Chat", "Run Server", "Cache Preview", "Delete"],
   directoryId: "models",
   directoryLabel: "Models folder",
-  directoryPath: "/mock/models",
+  directoryPath: "/mock/hub",
   maxContext,
   mtpHeads: false,
   broken: false,
@@ -52,7 +57,7 @@ const DEFAULT_CAPABILITIES = { supportsTools: true, supportsVision: true, suppor
 export function loadedModel(host: "pc" | "mac", capabilities: Record<string, boolean> = DEFAULT_CAPABILITIES) {
   const ref = host === "mac" ? MAC_LIBRARY[0].name : PC_LIBRARY[0].name;
   const engine = host === "mac" ? "mlx" : "llama.cpp";
-  const modelPath = `/mock/models/${ref.replace("/", "--")}`;
+  const modelPath = libraryPath(ref);
   return {
     state: "loaded",
     loadedModel: {

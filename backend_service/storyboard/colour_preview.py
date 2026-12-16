@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -73,14 +74,15 @@ def frame(project: Project, folder: Path, shot_id: str, which: str) -> Path:
         return out
     out_dir.mkdir(parents=True, exist_ok=True)
     chain = [f"scale={FRAME_WIDTH}:-2:flags=lanczos"]
+    mine = uuid.uuid4().hex[:12]  # two requests for one frame at once (a page's effect runs twice) write their own files
+    lut = out_dir / f"{key}.{mine}.cube"
     if part:
-        lut = out_dir / f"{key}.cube"
         finisher = colour.Finisher(plan, Path(plan.work_dir), exe)
         lut.write_text(colour.cube_text(finisher.move_for(shot), plan.colour.look), encoding="utf-8")  # type: ignore[union-attr]
         chain.insert(0, f"lut3d=file={lut.name}:interp=tetrahedral")
     if grain:
         chain.append(colour.grain_filter(grain).replace(":c0f=t", ""))  # one frame: still grain
-    tmp = out.with_name(f"{key}.part.jpg")
+    tmp = out.with_name(f"{key}.{mine}.part.jpg")
     pre = [] if shot.still else ["-ss", f"{at:.3f}"]
     result = subprocess.run([exe, "-v", "error", "-nostdin", "-y", "-protocol_whitelist", ffmpeg_bin.PROTOCOLS, *pre,
                              "-i", shot.video, "-frames:v", "1", "-vf", ",".join(chain), "-q:v", "3", tmp.name],
@@ -88,9 +90,12 @@ def frame(project: Project, folder: Path, shot_id: str, which: str) -> Path:
     try:
         if result.returncode != 0 or not tmp.is_file():
             raise PreviewError("Could not read a frame of this shot.")
-        tmp.replace(out)
+        try:
+            tmp.replace(out)
+        except OSError:
+            if not out.is_file():  # not the other request's finished frame (Windows refuses to replace a served file)
+                raise
     finally:
         tmp.unlink(missing_ok=True)
-        if part:
-            (out_dir / f"{key}.cube").unlink(missing_ok=True)
+        lut.unlink(missing_ok=True)
     return out

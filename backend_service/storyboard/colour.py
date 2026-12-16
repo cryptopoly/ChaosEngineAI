@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Sequence
@@ -275,7 +276,12 @@ class Finisher:
             rgb = sample_rgb(self.exe, shot.video, still=shot.still, start=shot.trim_in, end=shot.trim_out)
             found = Stats.of(rgb)
             self.stats_dir.mkdir(parents=True, exist_ok=True)
-            cached.write_text(json.dumps({"mean": found.mean, "std": found.std}), encoding="utf-8")
+            part = cached.with_name(f"{key}.{uuid.uuid4().hex[:8]}.part")  # a reader never sees half a file
+            part.write_text(json.dumps({"mean": found.mean, "std": found.std}), encoding="utf-8")
+            try:
+                part.replace(cached)
+            finally:
+                part.unlink(missing_ok=True)
         self._stats[key] = found
         return found
 

@@ -255,6 +255,19 @@ class PreviewTests(unittest.TestCase):
             after = colour_preview.frame(p, folder, "b", "after")
             self.assertNotEqual(before, after)
             self.assertEqual(colour_preview.frame(p, folder, "b", "after"), after)  # cached
+            # Two requests for one new frame at once (a page's effect runs twice) both get it.
+            import threading
+
+            p2 = _project([_shot("a"), _shot("b")], places=(), look="cool", grain="off")
+            got: list = []
+            threads = [threading.Thread(target=lambda: got.append(colour_preview.frame(p2, folder, "b", "after"))) for _ in range(3)]
+            for th in threads:
+                th.start()
+            for th in threads:
+                th.join()
+            self.assertEqual(len(got), 3)
+            self.assertEqual(len(set(got)), 1)
+            self.assertFalse([x for x in (folder / "cache" / "colour").iterdir() if x.suffix != ".jpg"])
             from PIL import Image
 
             def b_mean(path):

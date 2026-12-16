@@ -16,7 +16,9 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from backend_service.storyboard.models import (
+    MAX_CHECKS_KEPT,
     MAX_SHOTS,
+    CheckKey,
     FlowStep,
     Id,
     Line,
@@ -49,11 +51,12 @@ class SetFlow(_Args):
     step: FlowStep | None = None
     styleSkipped: bool | None = None
     castSkipped: bool | None = None
+    checksKept: list[CheckKey] | None = Field(None, max_length=MAX_CHECKS_KEPT)  # shot list checks kept as they are
 
     @model_validator(mode="after")
     def _something(self) -> "SetFlow":
         if not self.model_fields_set:
-            raise ValueError("Give step, styleSkipped or castSkipped.")
+            raise ValueError("Give step, styleSkipped, castSkipped or checksKept.")
         return self
 
 

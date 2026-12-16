@@ -89,8 +89,8 @@ def to_format_3(data: dict[str, Any]) -> dict[str, Any] | None:
     defaults = data.get("defaults") or {}
     if any(defaults.get(k) is not None for k in ("musicModel", "soundModel", "chatModel")):
         return None
-    if data.get("flow") not in (None, {"step": None, "styleSkipped": False, "castSkipped": False},
-                                {"step": None, "styleSkipped": False, "castSkipped": False, "writerPicks": []}):
+    flow = {k: v for k, v in (data.get("flow") or {}).items() if v != []}  # empty writerPicks / checksKept
+    if flow not in ({}, {"step": None, "styleSkipped": False, "castSkipped": False}):
         return None
     refs = data.get("references") or {}
     for group in refs.values():

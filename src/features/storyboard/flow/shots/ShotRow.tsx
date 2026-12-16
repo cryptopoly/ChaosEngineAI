@@ -2,10 +2,12 @@
  * One shot on the Shots step: its picture (once it has one), title and length, "What we see" and "What moves" edited in
  * place (each saves when it loses focus, as an ordinary edit), who is in it (the cast chips, `set_shot_cast`), and its
  * tools: Rewrite (the writer's version, offered as Use this / Keep mine), Extend (a new shot that starts from this
- * one's last frame), move up or down, remove. A shot with no words is marked: Make leaves it out.
+ * one's last frame), move up or down, remove. A shot with no words is marked: Make leaves it out. The shot list
+ * checks' notes on this shot (B1488) sit under its title, each with its fix and "Keep as is".
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { ShotCheckNote } from "../../../../api/storyboardChecks";
 import { reworkStoryboardShot, type StoryboardRework } from "../../../../api/storyboardPlan";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardShot } from "../../../../types";
@@ -14,6 +16,7 @@ import { activeTakeOf } from "../../storyboardLogic";
 import { failureOf } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { useUnsavedText } from "../../useUnsavedText";
+import { ShotChecks } from "./ShotChecks";
 import { ExtendIcon, PenIcon, WarnIcon } from "./ShotsIcons";
 import { castChoices, castIdsOf, movedOrder, noWordsYet, rewriteEdit, toggledCast } from "./shotsLogic";
 import { ShotLines } from "../../voices/ShotLines";
@@ -32,11 +35,13 @@ export interface ShotRowProps {
   /** Why the writer cannot write (no chat model loaded or installed), or null. */
   noWriter?: string | null;
   onModelMissing: () => void;
+  /** The shot list checks' notes on this shot (B1488). */
+  notes?: ShotCheckNote[];
 }
 
 type TextKey = "title" | "stillPrompt" | "motionPrompt";
 
-export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWriter = null, onModelMissing }: ShotRowProps) {
+export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWriter = null, onModelMissing, notes = [] }: ShotRowProps) {
   const { t } = useTranslation("studio");
   const [fields, setFields] = useState({ title: shot.title, stillPrompt: shot.stillPrompt, motionPrompt: shot.motionPrompt });
   const saved = useRef({ title: shot.title, stillPrompt: shot.stillPrompt, motionPrompt: shot.motionPrompt });
@@ -73,7 +78,7 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
   const [suggestion, setSuggestion] = useState<StoryboardRework | null>(null);
   const [writing, setWriting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  async function rewrite() {
+  async function rewrite(ask = "") {
     if (!canAsk) {
       onModelMissing();
       return;
@@ -81,8 +86,9 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
     setWriting(true);
     setProblem(null);
     try {
-      // An empty ask is the planner's Rewrite: the same moment, written again, at the same length.
-      setSuggestion(await reworkStoryboardShot(project.id, shot.id, "", []));
+      // An empty ask is the planner's Rewrite: the same moment, written again, at the same length. A check's fix
+      // asks for the same, without what it flagged.
+      setSuggestion(await reworkStoryboardShot(project.id, shot.id, ask, []));
     } catch (err) {
       const failure = failureOf(err);
       if (failure.code === "no-model") onModelMissing();
@@ -149,6 +155,8 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
           {locked ? <span className="badge muted">{t("flow.shots.locked", { defaultValue: "Locked" })}</span> : null}
         </div>
         {unsaved.title.notice}
+        <ShotChecks story={story} project={project} notes={notes} onRewrite={(ask) => void rewrite(ask)}
+          writerOff={locked ? t("flow.shots.locked", { defaultValue: "Locked" }) : hold ?? noWriter} writing={writing} />
         {blank ? (
           <span className="flow-shot__blank" role="note">
             <WarnIcon />

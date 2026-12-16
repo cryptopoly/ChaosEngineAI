@@ -4361,6 +4361,33 @@
       "remove": "Remove line {i}",
       "add": "Add a line",
       "none": "Nobody speaks in this shot."
+    },
+    "checks": {
+      "label": "Before it is made",
+      "summary": "{n, plural, one {# thing} other {# things}} to look at before the pictures are made. Suggestions only: nothing is blocked.",
+      "equalRun": "Shots {from} to {to} are all {seconds} s. Uneven lengths cut together better.",
+      "sameSize": "{names} again at the same size ({size}) as in the shot before. A new size keeps the cut from jumping.",
+      "samePerson": "The same person",
+      "longSpeech": "{seconds} s is long. With speech, keep a shot to about {limit} s.",
+      "long": "{seconds} s is long. Video models hold up best to about {limit} s a shot.",
+      "text": "Readable text ({words}) often comes out garbled. Leave it out of the shot.",
+      "fight": "Fights and people carried ({words}) often go wrong. Show the moment before or after.",
+      "handOver": "Things passed from hand to hand ({words}) often go wrong. Show it already in the other hand.",
+      "fixRewrite": "Rewrite with the writer",
+      "fixSize": "Make it a {size}",
+      "fixShorten": "Shorten to {n} s",
+      "fixVary": "Vary the lengths",
+      "keep": "Keep as is",
+      "size": {
+        "extremeClose": "extreme close-up",
+        "mediumClose": "medium close-up",
+        "close": "close-up",
+        "overShoulder": "over-the-shoulder shot",
+        "insert": "detail shot",
+        "full": "full shot",
+        "wide": "wide shot",
+        "medium": "medium shot"
+      }
     }
   }
 }

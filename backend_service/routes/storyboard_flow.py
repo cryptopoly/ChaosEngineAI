@@ -1,5 +1,6 @@
 """The step flow's routes (schema 4): candidate pictures of a style, character or place (make, price, watch,
-cancel), and the writer's help on the Style and Cast steps (style words, suggested characters, one character's look).
+cancel), the writer's help on the Style and Cast steps (style words, suggested characters, one character's look), and
+the Shots step's shot list checks (``storyboard/shot_checks.py``).
 
 Kept apart from ``routes/storyboard.py`` (over its size cap); the store and error mapping are shared with it. The
 flow's edits (pick a candidate, clear the others, the flow itself, clip sizes, Extend, a shot's cast, lengths, add
@@ -138,3 +139,15 @@ def describe_character(request: Request, project_id: str, body: DescribeRequest)
     from backend_service.storyboard import planner_cast
 
     return _writer(request, project_id, planner_cast.describe, body.refId, body.name)
+
+
+@router.get("/api/storyboard/projects/{project_id}/shot-checks")
+def shot_checks(project_id: str, kept: bool = Query(False)) -> dict[str, Any]:
+    """The shot list checks (B1488): ``{revision, notes}``, each note a warning with its fix where one is obvious.
+    ``kept``: also the notes the owner kept as they are. Nothing is written."""
+    from backend_service.storyboard import shot_checks as checks
+
+    shared = _shared()
+    project = shared._guard(shared.get_store().load, project_id)
+    return {"revision": project.revision, "notes": checks.check_project(project, include_kept=kept),
+            "limits": {"seconds": checks.MAX_SHOT_SECONDS, "speechSeconds": checks.MAX_SPEECH_SHOT_SECONDS}}

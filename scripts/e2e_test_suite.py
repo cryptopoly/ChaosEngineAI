@@ -2811,6 +2811,8 @@ def phase_7(cap: Capability) -> PhaseResult:
                       ("strongControlBorders round trip", _border_setting),
                       ("Project lead API behind Do the rest (hidden thread, ready check, start refused with no model, bounds, no run from a plain chat)", _keep_going),
                       ("Studio flow: shots extend, cast and lengths", _studio_flow_shots),
+                      ("Studio flow: shot list checks (equal lengths, same size, long, text, fight, hand-over; fixes and Keep as is)",
+                       lambda: __import__("e2e_phases.shot_checks", fromlist=["check"]).check(sys.modules[__name__])),
                       ("Studio flow: timeline music", _timeline_music),
                       ("Studio flow: Overview models and length", lambda: __import__("e2e_phases.studio_flow_overview", fromlist=["check"]).check(sys.modules[__name__])),
                       ("Studio flow: export check", lambda: __import__("e2e_phases.studio_flow_export", fromlist=["check"]).check(sys.modules[__name__])),

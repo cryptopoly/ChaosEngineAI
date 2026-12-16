@@ -17,6 +17,7 @@ import { PictureSoundCard } from "./PictureSoundCard";
 import { getScoreInfo, type ScoreInfo } from "./timelineApi";
 import { VoiceCard } from "./VoiceCard";
 import { SpokenLinesCard } from "../../voices/SpokenLinesCard";
+import { SoundLayersCard } from "../../sound/SoundLayersCard";
 import { isWriterPick } from "../rest/restLogic";
 import "./timeline.css";
 
@@ -88,6 +89,7 @@ export function TimelineCards({ story, project, ctx, onOpenMusicModels }: Timeli
       />
       <VoiceCard playheadS={ctx.playheadS} disabled={ctx.disabled} lines={voiceLines} onAdd={() => ctx.openAdd("voice")} />
       <SpokenLinesCard story={story} project={project} disabled={ctx.disabled || heldBy !== null} />
+      <SoundLayersCard story={story} project={project} disabled={ctx.disabled || heldBy !== null} />
       <EffectsCard
         projectId={project.id}
         revision={project.revision}

@@ -16,6 +16,7 @@ import { musicSecondsFor } from "../overview/overviewLogic";
 import { priceCandidates } from "../style/candidatesApi";
 import { formatSeconds } from "../style/flowRefsLogic";
 import { restProblems, restRows, type RestProblem, type RestRow } from "./restLogic";
+import { getAmbience } from "../../sound/soundApi";
 
 /** A step's time: seconds, measured or estimated; null when not known (the writer's own time is never priced). */
 export interface RestTime {
@@ -102,6 +103,10 @@ export async function priceRow(row: RestRow, project: StoryboardProject): Promis
     ]);
     return add([draft, full]);
   }
+  if (work.kind === "ambience" && work.from === "model") {
+    const got = await quiet(getAmbience(project.id));
+    return add([got?.estimate ? { seconds: got.estimate.seconds, measured: got.estimate.basis === "measured" } : null]);
+  }
   if (work.kind === "music" && project.defaults.musicModel !== "none") {
     const got = await quiet(estimateMusicRun(project.defaults.musicModel ?? null, Math.round(work.seconds), 1, undefined, null, true));
     return add([got ? { seconds: got.estimate.seconds, measured: false } : null]);
@@ -117,7 +122,8 @@ export function restTotal(rows: readonly RestRow[], times: ReadonlyArray<RestTim
   const known = times.filter((time): time is RestTime => time !== null);
   if (!known.length) return null;
   const writes = rows.some((row) => row.work.kind === "describeStyle" || row.work.kind === "writeCast" || row.work.kind === "writeShots");
-  const unpriced = rows.some((row, i) => times[i] == null && row.work.kind !== "pick");
+  const unpriced = rows.some((row, i) => times[i] == null && row.work.kind !== "pick"
+    && !(row.work.kind === "ambience" && row.work.from === "clips"));
   return { seconds: known.reduce((sum, time) => sum + time.seconds, 0), plus: writes || unpriced };
 }
 
@@ -180,13 +186,18 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
       case "lines": return work.speech
         ? t("flow.rest.dialog.linesSilent", { defaultValue: "{n, plural, one {# spoken line stays silent} other {# spoken lines stay silent}}: no voice is ready", n: work.n })
         : t("flow.rest.dialog.linesWork", { defaultValue: "{n, plural, one {speaks # line} other {speaks # lines}}, each in its speaker's voice", n: work.n });
+      case "ambience": return work.from === "clips"
+        ? t("flow.rest.dialog.ambienceClips", { defaultValue: "{n, plural, one {cuts # ambience bed} other {cuts # ambience beds}} from the scenes' own clip sound", n: work.n })
+        : t("flow.rest.dialog.ambienceWork", { defaultValue: "{n, plural, one {makes # ambience bed} other {makes # ambience beds}}, one a scene", n: work.n });
     }
   }
 
   function timeOf(i: number): string {
     if (times === null) return t("flow.rest.dialog.pricing", { defaultValue: "working it out…" });
     const time = times[i];
-    if (!time) return rows[i].work.kind === "pick" ? t("flow.rest.dialog.instant", { defaultValue: "a moment" }) : t("flow.rest.dialog.unknown", { defaultValue: "time not known" });
+    const work = rows[i].work;
+    const quick = work.kind === "pick" || (work.kind === "ambience" && work.from === "clips");
+    if (!time) return quick ? t("flow.rest.dialog.instant", { defaultValue: "a moment" }) : t("flow.rest.dialog.unknown", { defaultValue: "time not known" });
     return time.measured
       ? t("flow.rest.dialog.measured", { defaultValue: "about {time}, measured", time: formatSeconds(time.seconds) })
       : t("flow.rest.dialog.estimated", { defaultValue: "about {time}, estimated", time: formatSeconds(time.seconds) });

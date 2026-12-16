@@ -4316,7 +4316,9 @@
         "grant": "{hours, plural, other {渲染最多批准 # 小时。}}每一项选用第一张图并标为写作助手的选择，在导出前停下。你可以随时停止。",
         "start": "开始",
         "linesSilent": null,
-        "linesWork": null
+        "linesWork": null,
+        "ambienceClips": null,
+        "ambienceWork": null
       },
       "name": "完成剩下的"
     },
@@ -4388,6 +4390,34 @@
         "wide": null,
         "medium": null
       }
+    },
+    "sound": {
+      "failed": null,
+      "layer": {
+        "dialogue": null,
+        "clip": null,
+        "ambience": null,
+        "music": null
+      },
+      "title": null,
+      "body": null,
+      "level": null,
+      "duck": null,
+      "duckOff": null,
+      "duckBy": null,
+      "ambience": null,
+      "making": null,
+      "scenes": null,
+      "fromModel": null,
+      "fromClips": null,
+      "stop": null,
+      "make": null,
+      "musicFound": null,
+      "keepShot": null,
+      "clipMuted": null,
+      "clipKept": null,
+      "keep": null,
+      "muteAgain": null
     }
   },
   "colourFinish": {

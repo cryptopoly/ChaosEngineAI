@@ -4316,7 +4316,9 @@
         "grant": "{hours, plural, one {Renders sind für bis zu # Stunde freigegeben.} other {Renders sind für bis zu # Stunden freigegeben.}} Es nimmt jeweils das erste Bild, markiert es als Wahl des Autors und hält vor dem Export an. Du kannst es jederzeit stoppen.",
         "start": "Starten",
         "linesSilent": null,
-        "linesWork": null
+        "linesWork": null,
+        "ambienceClips": null,
+        "ambienceWork": null
       },
       "name": "Den Rest erledigen"
     },
@@ -4388,6 +4390,34 @@
         "wide": null,
         "medium": null
       }
+    },
+    "sound": {
+      "failed": null,
+      "layer": {
+        "dialogue": null,
+        "clip": null,
+        "ambience": null,
+        "music": null
+      },
+      "title": null,
+      "body": null,
+      "level": null,
+      "duck": null,
+      "duckOff": null,
+      "duckBy": null,
+      "ambience": null,
+      "making": null,
+      "scenes": null,
+      "fromModel": null,
+      "fromClips": null,
+      "stop": null,
+      "make": null,
+      "musicFound": null,
+      "keepShot": null,
+      "clipMuted": null,
+      "clipKept": null,
+      "keep": null,
+      "muteAgain": null
     }
   },
   "colourFinish": {

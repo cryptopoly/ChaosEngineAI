@@ -25,6 +25,7 @@ import { FlowTile, MakingTile, MoreTile, timeText } from "../pictures/parts";
 import { SizeSwitch } from "./SizeSwitch";
 import { WriterPick } from "../rest/DoTheRest";
 import { isWriterPick } from "../rest/restLogic";
+import { ClipMusicNote } from "../../sound/ClipMusicNote";
 
 export interface ClipRowProps {
   project: StoryboardProject;
@@ -54,6 +55,8 @@ export interface ClipRowProps {
   onGoPictures: () => void;
   /** A run is live: its bar has the one clock, so the row shows no time of its own (review M3). */
   noClock?: boolean;
+  /** B1491: keep (or mute again) the clip's own sound when music was found in it. */
+  onKeepMusic?: (keep: boolean) => void;
 }
 
 export function ClipRow(props: ClipRowProps) {
@@ -169,6 +172,7 @@ export function ClipRow(props: ClipRowProps) {
           </div>
         ) : null}
         {locked ? <p className="muted-text">{locked}</p> : null}
+        {props.onKeepMusic ? <ClipMusicNote shot={shot} disabled={hold !== null} onKeep={props.onKeepMusic} /> : null}
         {props.notice}
       </div>
     </section>

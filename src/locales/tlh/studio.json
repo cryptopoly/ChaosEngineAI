@@ -4316,7 +4316,9 @@
         "grant": null,
         "start": null,
         "linesSilent": null,
-        "linesWork": null
+        "linesWork": null,
+        "ambienceClips": null,
+        "ambienceWork": null
       },
       "name": null
     },
@@ -4388,6 +4390,34 @@
         "wide": null,
         "medium": null
       }
+    },
+    "sound": {
+      "failed": null,
+      "layer": {
+        "dialogue": null,
+        "clip": null,
+        "ambience": null,
+        "music": null
+      },
+      "title": null,
+      "body": null,
+      "level": null,
+      "duck": null,
+      "duckOff": null,
+      "duckBy": null,
+      "ambience": null,
+      "making": null,
+      "scenes": null,
+      "fromModel": null,
+      "fromClips": null,
+      "stop": null,
+      "make": null,
+      "musicFound": null,
+      "keepShot": null,
+      "clipMuted": null,
+      "clipKept": null,
+      "keep": null,
+      "muteAgain": null
     }
   },
   "colourFinish": {

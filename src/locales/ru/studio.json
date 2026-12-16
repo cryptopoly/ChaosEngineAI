@@ -4316,7 +4316,9 @@
         "grant": "{hours, plural, one {Рендеры одобрены на срок до # часа.} few {Рендеры одобрены на срок до # часов.} many {Рендеры одобрены на срок до # часов.} other {Рендеры одобрены на срок до # часа.}} Берёт первую картинку для каждого, помечает её как выбор автора и останавливается перед экспортом. Остановить можно в любой момент.",
         "start": "Начать",
         "linesSilent": null,
-        "linesWork": null
+        "linesWork": null,
+        "ambienceClips": null,
+        "ambienceWork": null
       },
       "name": "Остальное"
     },
@@ -4388,6 +4390,34 @@
         "wide": null,
         "medium": null
       }
+    },
+    "sound": {
+      "failed": null,
+      "layer": {
+        "dialogue": null,
+        "clip": null,
+        "ambience": null,
+        "music": null
+      },
+      "title": null,
+      "body": null,
+      "level": null,
+      "duck": null,
+      "duckOff": null,
+      "duckBy": null,
+      "ambience": null,
+      "making": null,
+      "scenes": null,
+      "fromModel": null,
+      "fromClips": null,
+      "stop": null,
+      "make": null,
+      "musicFound": null,
+      "keepShot": null,
+      "clipMuted": null,
+      "clipKept": null,
+      "keep": null,
+      "muteAgain": null
     }
   },
   "colourFinish": {

@@ -4316,7 +4316,9 @@
         "grant": "{hours, plural, other {轉譯最多核准 # 小時。}}每一項選用第一張圖並標為寫作助手的選擇，在匯出前停下。您可以隨時停止。",
         "start": "開始",
         "linesSilent": null,
-        "linesWork": null
+        "linesWork": null,
+        "ambienceClips": null,
+        "ambienceWork": null
       },
       "name": "完成剩下的"
     },
@@ -4388,6 +4390,34 @@
         "wide": null,
         "medium": null
       }
+    },
+    "sound": {
+      "failed": null,
+      "layer": {
+        "dialogue": null,
+        "clip": null,
+        "ambience": null,
+        "music": null
+      },
+      "title": null,
+      "body": null,
+      "level": null,
+      "duck": null,
+      "duckOff": null,
+      "duckBy": null,
+      "ambience": null,
+      "making": null,
+      "scenes": null,
+      "fromModel": null,
+      "fromClips": null,
+      "stop": null,
+      "make": null,
+      "musicFound": null,
+      "keepShot": null,
+      "clipMuted": null,
+      "clipKept": null,
+      "keep": null,
+      "muteAgain": null
     }
   },
   "colourFinish": {

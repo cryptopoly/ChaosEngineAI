@@ -4316,7 +4316,9 @@
         "grant": "{hours, plural, one {Renders are approved for up to # hour.} other {Renders are approved for up to # hours.}} It takes the first picture of each and marks it Writer's pick, and stops before Export. You can stop it at any time.",
         "start": "Start",
         "linesSilent": "{n, plural, one {# spoken line stays silent} other {# spoken lines stay silent}}: no voice is ready",
-        "linesWork": "{n, plural, one {speaks # line} other {speaks # lines}}, each in its speaker's voice"
+        "linesWork": "{n, plural, one {speaks # line} other {speaks # lines}}, each in its speaker's voice",
+        "ambienceClips": "{n, plural, one {cuts # ambience bed} other {cuts # ambience beds}} from the scenes' own clip sound",
+        "ambienceWork": "{n, plural, one {makes # ambience bed} other {makes # ambience beds}}, one a scene"
       },
       "name": "Do the rest"
     },
@@ -4388,6 +4390,34 @@
         "wide": "wide shot",
         "medium": "medium shot"
       }
+    },
+    "sound": {
+      "failed": "The ambience could not be made.",
+      "layer": {
+        "dialogue": "Speech",
+        "clip": "Clip sound",
+        "ambience": "Ambience",
+        "music": "Music"
+      },
+      "title": "Sound layers",
+      "body": "Speech on top, then the clips' own sound, the ambience of each scene and the music. Changes here never alter the sounds themselves.",
+      "level": "Even out each clip's own sound",
+      "duck": "Music and ambience under speech",
+      "duckOff": "No dip",
+      "duckBy": "{db} dB quieter",
+      "ambience": "One ambience bed under each scene",
+      "making": "Making ambience {done} of {total}…",
+      "scenes": "{withBed} of {scenes, plural, one {# scene} other {# scenes}} have ambience.",
+      "fromModel": "Made with {model} from the place's words.",
+      "fromClips": "No sound model here: each bed is cut from the scene's own clip sound.",
+      "stop": "Stop",
+      "make": "Make the ambience",
+      "musicFound": "{n, plural, one {Music was found in the sound of shot {shots}. Its sound is muted in the film.} other {Music was found in the sound of shots {shots}. Their sound is muted in the film.}}",
+      "keepShot": "Keep the sound of shot {n}",
+      "clipMuted": "Music was found in this clip's sound, so its sound is muted in the film.",
+      "clipKept": "Music was found in this clip's sound. You chose to keep it.",
+      "keep": "Keep its sound",
+      "muteAgain": "Mute it again"
     }
   },
   "colourFinish": {

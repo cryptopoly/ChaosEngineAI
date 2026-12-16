@@ -1,0 +1,23 @@
+/* Film sound layers (B1491): the Timeline step's layer volumes. */
+.sound-layers__rows {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.sound-layers__row {
+  display: grid;
+  grid-template-columns: minmax(7em, auto) 1fr 4.5em;
+  align-items: center;
+  gap: 10px;
+}
+
+.sound-layers__row input[type="range"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.sound-layers__db {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

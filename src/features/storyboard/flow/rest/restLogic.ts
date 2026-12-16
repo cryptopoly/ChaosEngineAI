@@ -55,7 +55,9 @@ export type RestWork =
   | { kind: "clips"; draftIds: string[] | null; fullIds: string[] | null }
   | { kind: "music"; seconds: number }
   /** B1489: the app speaks the lines left, each with its speaker's voice; `speech` says why it cannot here. */
-  | { kind: "lines"; n: number; speech: string | null };
+  | { kind: "lines"; n: number; speech: string | null }
+  /** B1491: the app makes one ambience bed per scene, with the sound model or cut from the scenes' own clip sound. */
+  | { kind: "ambience"; n: number; from: "model" | "clips" };
 
 export interface RestRow {
   step: RestStepId;
@@ -102,8 +104,11 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
       rows.push({ step: id, work: project.shots.length
         ? { kind: "clips", draftIds: left.filter((s) => shotSize(s) === "draft").map((s) => s.id), fullIds: left.filter((s) => shotSize(s) === "full").map((s) => s.id) }
         : { kind: "clips", draftIds: null, fullIds: null } });
-    } else if (step.lines) {
-      rows.push({ step: id, work: { kind: "lines", n: step.lines, speech: step.speech ?? null } });
+    } else if (step.lines || step.ambience) {
+      if (step.lines) rows.push({ step: id, work: { kind: "lines", n: step.lines, speech: step.speech ?? null } });
+      if (step.ambience && step.state === "todo") {
+        rows.push({ step: id, work: { kind: "ambience", n: step.ambience, from: step.ambienceFrom === "clips" ? "clips" : "model" } });
+      }
       if (step.music) rows.push({ step: id, work: { kind: "music", seconds: musicSeconds } });
     } else {
       rows.push({ step: id, work: { kind: "music", seconds: musicSeconds } });
@@ -116,7 +121,7 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
 export function restNeeds(rows: readonly RestRow[]): { writer: boolean; pictures: boolean; clips: boolean } {
   const kinds = rows.map((row) => row.work.kind);
   return {
-    writer: kinds.some((kind) => kind !== "pick" && kind !== "make" && kind !== "lines"),
+    writer: kinds.some((kind) => kind !== "pick" && kind !== "make" && kind !== "lines" && kind !== "ambience"),
     pictures: kinds.some((kind) => kind === "make" || kind === "describeStyle" || kind === "writeCast" || kind === "pictures"),
     clips: kinds.includes("clips"),
   };

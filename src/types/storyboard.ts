@@ -159,6 +159,16 @@ export interface StoryboardTake {
   basis: string | null;
   /** A quick draft or a full take; absent (an older project) reads as final. */
   renderPass?: StoryboardRenderPass;
+  /** The clip's own sound, measured after it was made (B1491); absent or null: not measured yet. */
+  sound?: StoryboardTakeSound | null;
+}
+
+/** A clip's own sound (B1491): its level and the held notes found in it (`music`: enough to be music). */
+export interface StoryboardTakeSound {
+  rmsDb: number | null;
+  peakDb: number | null;
+  heldNotes: number;
+  music: boolean;
 }
 
 export type StoryboardRenderPass = "draft" | "final";
@@ -207,6 +217,8 @@ export interface StoryboardShot {
   [CAST_OUT]?: string[];
   /** Words said aloud in the shot (B1489); absent in older projects. */
   lines?: StoryboardSpokenLine[];
+  /** B1491: the film plays the clip's own sound although music was found in it. */
+  keepClipMusic?: boolean;
 }
 
 export interface StoryboardAudioSource {
@@ -231,6 +243,9 @@ export interface StoryboardAudioClip {
   duck: boolean;
   loop: boolean;
   status: "ok" | "missing";
+  /** B1491: a scene's ambience bed (an effects clip), running until the end of `untilShot`. */
+  role?: "ambience" | null;
+  untilShot?: string | null;
 }
 
 export interface StoryboardExportSettings {
@@ -258,6 +273,19 @@ export interface StoryboardExportSettings {
   cardSeconds?: number;
   /** Colour matching and the film's finish (B1490). Absent in projects saved before it: the defaults apply. */
   colour?: StoryboardColourSettings;
+  /** The film's sound layers (B1491). Absent in projects saved before it: the defaults apply. */
+  sound?: StoryboardSoundSettings;
+}
+
+/** B1491: clip sound levelled, the dip under speech (dB), the ambience beds, and one volume per layer (dB). */
+export interface StoryboardSoundSettings {
+  levelClips: boolean;
+  duckDb: number;
+  ambience: boolean;
+  dialogueDb: number;
+  clipDb: number;
+  ambienceDb: number;
+  musicDb: number;
 }
 
 export type StoryboardColourMatch = "off" | "light" | "medium" | "strong";
@@ -804,6 +832,7 @@ export interface StoryboardShotFields {
   vocalTakes?: number | null;
   [CAST_OUT]?: string[];
   lines?: StoryboardLineArg[];
+  keepClipMusic?: boolean;
 }
 
 export interface StoryboardAudioFields {

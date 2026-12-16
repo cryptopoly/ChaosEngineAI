@@ -12,6 +12,7 @@
 import type { StoryboardProject, StoryboardQuality, StoryboardTakeQuality, StoryboardTimeline } from "../../../types";
 import { captionRows } from "../mixer/mixerLogic";
 import { takeQualityOf } from "../qualityText";
+import { layerGainDb, nativeDbFor } from "../sound/soundLogic";
 import { brandOnFilm, type BrandOnFilm, type CardWhich } from "./brandCards";
 
 export type PieceMedia =
@@ -166,7 +167,7 @@ export function buildRoughCut(project: StoryboardProject, timeline: StoryboardTi
       duration: piece.duration,
       offset: piece.sourceIn,
       rate: piece.speed,
-      gain: dbToGain(shot?.nativeSoundDb ?? 0),
+      gain: dbToGain(shot ? nativeDbFor(project, shot) : 0),  // levelled, muted for music, the clip layer (B1491)
       fadeIn: piece.fadeIn,
       fadeOut: i === pieces.length - 1 ? Math.min(END_FADE_SECONDS, piece.duration) : (pieces[i + 1]?.fadeIn ?? 0),
       duck: false,
@@ -185,7 +186,7 @@ export function buildRoughCut(project: StoryboardProject, timeline: StoryboardTi
       duration: span.duration,
       offset: span.trim_in,
       rate: 1,
-      gain: dbToGain(clip.gainDb),
+      gain: dbToGain(layerGainDb(project, clip)),
       fadeIn: Math.min(clip.fadeIn, span.duration),
       fadeOut: Math.min(clip.fadeOut, span.duration),
       duck: clip.duck && clip.kind !== "voice",

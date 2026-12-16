@@ -51,6 +51,9 @@ export interface RestPlan {
     lines?: number;
     music?: boolean;
     speech?: string | null;
+    /** B1491: the ambience beds the sound step makes, and from what (the sound model, or the clips' own sound). */
+    ambience?: number;
+    ambienceFrom?: "model" | "clips" | null;
   }>;
   current: RestStepId | null;
 }

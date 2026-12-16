@@ -51,8 +51,32 @@ class StoryboardAdapter:
 
     name = "storyboard"
 
-    def __init__(self, reader: Callable[[str | None], FilmState | None] | None = None) -> None:
+    def __init__(self, reader: Callable[[str | None], FilmState | None] | None = None,
+                 can_write: Callable[[], bool] | None = None, store: Any = None, shot_list: bool = False) -> None:
         self.reader = reader
+        # The shot list step (B1492, D0247): the template's shots for a film with none, then the checks once before
+        # any picture, as "Do the rest for me" does. On for the app's own runs (``adapter_for`` with the app state).
+        self.shot_list = shot_list
+        self.can_write = can_write
+        self._store = store
+
+    def store(self) -> Any:
+        if self._store is None:
+            from backend_service.storyboard.store import default_store
+
+            self._store = default_store()
+        return self._store
+
+    def _shot_list_step(self, project_id: str | None) -> Callable[[Any], Any] | None:
+        if not self.shot_list or not project_id:
+            return None
+        from backend_service.keep_going.shot_list import before_pictures
+
+        try:
+            project = self.store().load(project_id)
+        except Exception:  # noqa: BLE001 - an unreadable project has no shot list step; the read below says why
+            return None
+        return before_pictures(self.store, project, self.can_write)
 
     def read(self, *, goal: str, project_id: str | None, outcome: TurnOutcome | None, last_reply: str,
              jobs: list[Any] | None = None, since: float = 0.0) -> View:
@@ -65,6 +89,9 @@ class StoryboardAdapter:
                         next_step="Create the storyboard project with storyboard_project create, then add the "
                                   "shots from the brief.",
                         complete=done, project_id=project_id)
+        step = self._shot_list_step(film.project_id)
+        if step is not None:
+            return View(signature=film.snapshot(), project_id=film.project_id, act=step, extra={"film": film})
         # What the chat made since the run started: audio it made must be in the film, and a file the project
         # lacks is named so the model attaches it instead of making it again.
         made = kg_assets.made_files(jobs or [], since)
@@ -130,7 +157,12 @@ ADAPTERS: dict[str, Callable[[], Any]] = {"storyboard": StoryboardAdapter, "gene
 
 
 def adapter_for(name: str | None, state: Any = None) -> Any:
-    """The adapter for a run; the app's state lets "Do the rest" see whether a chat model can write a cast."""
+    """The adapter for a run; the app's state lets "Do the rest" see whether a chat model can write a cast, and the
+    lead's own run take the shot list step (B1492)."""
     if name == "rest":
         return _rest(state)
+    if name in (None, "storyboard") and state is not None:
+        from backend_service.keep_going.rest import chat_loaded
+
+        return StoryboardAdapter(can_write=chat_loaded(state), shot_list=True)
     return ADAPTERS.get(name or "storyboard", StoryboardAdapter)()

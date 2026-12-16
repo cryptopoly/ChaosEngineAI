@@ -206,3 +206,92 @@ class RouteTests(StoryboardRouteCase):
 
     def test_facts_of_a_plain_list(self):
         self.assertEqual(check([ShotFacts(id="a", seconds=3)]), [])
+
+
+class RunTests(StoreCase):
+    """The runs: "Do the rest for me" and the lead's own Start write the shots from the template, and the lead's run
+    fixes the checks once before any picture (D0247), as the rest does."""
+
+    def setUp(self):
+        super().setUp()
+        from backend_service.keep_going import rest, shot_list
+
+        for kept in (shot_list._TEMPLATE_TRIED, rest._CHECKS_FIXED):  # noqa: SLF001
+            kept.clear()
+            self.addCleanup(kept.clear)
+        patch = mock.patch("backend_service.lead.ready.longest_clip", return_value=None)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def request(self, runtime):
+        return NS(app=NS(state=NS(chaosengine=fake_state(runtime))))
+
+    def trailer(self):
+        p = self.op(self.new(), "set_flow", styleSkipped=True, castSkipped=True)
+        return self.op(p, "set_plan", brief="A trailer for a ghost story", filmSeconds=30)
+
+    def rest(self, writer=None):
+        from backend_service.keep_going.rest import RestAdapter
+
+        return RestAdapter(jobs=lambda pid: [], starter=lambda *a: None, can_make=lambda: None, store=self.store,
+                           can_write=lambda: True, template_writer=writer)
+
+    def test_do_the_rest_writes_the_shots_from_the_template(self):
+        p = self.trailer()
+        undo_before = len(p.undoStack)
+        view = self.rest().read(goal="", project_id=p.id)
+        self.assertIsNotNone(view.act)
+        view.act(self.request(ScriptedRuntime(stub_writer([]))))
+        p = self.store.load(p.id)
+        rows = shot_templates.skeleton("trailer", 30)
+        self.assertEqual([s.seconds for s in p.shots], [r["seconds"] for r in rows])
+        self.assertEqual(len(p.undoStack), undo_before + 1)  # one Undo for the whole list
+        view = self.rest().read(goal="", project_id=p.id)  # written once: on to the pictures
+        self.assertIsNone(view.act)
+        self.assertIn('what "still"', view.next_step)
+
+    def test_a_writer_that_cannot_answer_leaves_the_shots_to_the_lead(self):
+        from backend_service.storyboard.planner import PlanError
+
+        def down(*args):
+            raise PlanError("The chat model could not answer.", "model-error")
+
+        p = self.trailer()
+        view = self.rest(down).read(goal="", project_id=p.id)
+        view.act(self.request(None))
+        self.assertEqual(self.store.load(p.id).shots, [])
+        view = self.rest(down).read(goal="", project_id=p.id)
+        self.assertIsNone(view.act)
+        self.assertIn("storyboard_shot add", view.next_step)
+        self.assertIn("each 2 to 5 s (up to 8 s when someone speaks)", view.next_step)
+
+    def test_the_leads_own_run_writes_the_template_then_fixes_the_checks_once(self):
+        from backend_service.keep_going.adapters import StoryboardAdapter
+        from backend_service.keep_going.project_state import film_state
+
+        def lead():
+            return StoryboardAdapter(reader=lambda pid: film_state(self.store.load(pid), self.store.folder(pid)),
+                                     can_write=lambda: True, store=self.store, shot_list=True)
+
+        p = self.trailer()
+        view = lead().read(goal=p.plan.brief, project_id=p.id, outcome=None, last_reply="")
+        self.assertIsNotNone(view.act)
+        runtime = ScriptedRuntime(stub_writer([]))
+        view.act(self.request(runtime))
+        p = self.store.load(p.id)
+        self.assertEqual(len(p.shots), 10)
+        # The owner makes three shots the same length: the checks are fixed once, before any picture.
+        p = self.op(p, "set_lengths", seconds={s.id: 3.0 for s in p.shots[:3]})
+        view = lead().read(goal=p.plan.brief, project_id=p.id, outcome=None, last_reply="")
+        self.assertIsNotNone(view.act)
+        view.act(self.request(runtime))
+        p = self.store.load(p.id)
+        self.assertNotEqual(len({s.seconds for s in p.shots[:3]}), 1)
+        view = lead().read(goal=p.plan.brief, project_id=p.id, outcome=None, last_reply="")
+        self.assertIsNone(view.act)  # once per project: the lead goes on to the pictures
+        self.assertTrue(view.next_step)
+        # The adapter the app builds for the lead's run has the step; one without the app state does not.
+        from backend_service.keep_going.adapters import adapter_for
+
+        self.assertTrue(adapter_for("storyboard", NS(runtime=NS(loaded_model=None))).shot_list)
+        self.assertFalse(adapter_for("storyboard").shot_list)

@@ -1,0 +1,293 @@
+"""Speak a film's lines (B1489): each line with its speaker's voice, as a voice clip anchored to its shot.
+
+``left`` lists the lines still to speak: never spoken, their clip removed or missing, or spoken with another voice
+than their speaker has now (``cast_voices.voice_for``). ``start`` runs them as one job in a thread: it first gives the
+characters who speak and have no voice one each (``cast_voices.pick``, one ``set_voices`` op), then speaks line by
+line through the Voice Studio's speech (``voice_speak.speak``), each line in the shared heavy slot tagged with the job
+id so ``cancel`` stops it. A spoken line replaces its old clip (and that clip's captions): the new clip sits on the
+voice lane, anchored to the shot, ``LEAD_IN`` after the shot starts and ``GAP`` after the line before it, at the
+gain its own level needs (``audio_level``), labelled with the speaker's name. Like a batch's takes it is not
+undoable. The job takes its turn in the project's line with the batches and candidate pictures (``batch_turn``).
+"""
+
+from __future__ import annotations
+
+import os
+import tempfile
+import threading
+import time
+from pathlib import Path
+from typing import Any, Callable, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from backend_service.storyboard import audio_level, batch_turn, cast_voices, media
+from backend_service.storyboard.models import Anchor, AudioClip, AudioSource, Project, Shot, SpokenLine, new_id
+
+LEAD_IN = 0.3  # seconds into the shot before its first line
+GAP = 0.4  # seconds between two lines of a shot
+KEEP_JOBS = 20
+
+# (text, voice) -> {"wav": bytes, "durationS": float, "clonedVoice": bool}
+Speaker = Callable[[str, str], dict[str, Any]]
+Voices = Callable[[], list[dict[str, Any]]]
+
+
+class SpeakJob(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    projectId: str
+    state: Literal["queued", "running", "done", "failed", "cancelled"] = "queued"
+    total: int = 0
+    spoken: list[str] = Field(default_factory=list)  # line ids spoken so far
+    picked: dict[str, str] = Field(default_factory=dict)  # character id -> the voice given to them first
+    notes: list[str] = Field(default_factory=list)
+    error: str | None = None
+    createdAt: float = 0.0
+    finishedAt: float | None = None
+
+
+def _clip_ok(project: Project, line: SpokenLine) -> bool:
+    clip = project.clip(line.clipId) if line.clipId else None
+    return clip is not None and clip.status != "missing"
+
+
+def left(project: Project, fallback: str | None = None, shot_ids: list[str] | None = None) -> list[tuple[Shot, SpokenLine]]:
+    """The lines still to speak, in film order. A speaker with no voice yet counts: speaking picks one first."""
+    out = []
+    for shot in sorted(project.shots, key=lambda s: s.order):
+        if shot_ids is not None and shot.id not in shot_ids:
+            continue
+        for line in shot.lines:
+            voice = cast_voices.voice_for(project, line, fallback)
+            if not _clip_ok(project, line) or (voice is not None and line.voiceUsed != voice) or (
+                    line.speaker and project.reference(line.speaker) is not None
+                    and not project.reference(line.speaker).voice):  # type: ignore[union-attr]
+                out.append((shot, line))
+    return out
+
+
+def line_count(project: Project) -> int:
+    return sum(len(shot.lines) for shot in project.shots)
+
+
+def default_voice() -> str:
+    """The app's own default voice (Voice settings), used for the narrator when the film has no voice set."""
+    from backend_service import voice_runtime, voice_speak
+
+    voice = str(voice_runtime.load_settings().get("ttsVoice") or voice_runtime.DEFAULT_VOICE)
+    return voice_runtime.DEFAULT_VOICE if voice.startswith(voice_speak.CLONE_PREFIX) else voice
+
+
+def list_voices() -> list[dict[str, Any]]:
+    from backend_service import voice_speak
+
+    return voice_speak.list_voices(include_clones=False)
+
+
+def can_speak(voices: Voices | None = None) -> str | None:
+    """Why no line can be spoken here (no voice is ready), None when one can."""
+    try:
+        pool = cast_voices.usable((voices or list_voices)())
+    except Exception as exc:  # noqa: BLE001 - the voice list could not be read: say so instead of failing the caller
+        return f"The voices could not be read: {str(exc)[:200]}"
+    return None if pool else "No voice is ready. Install one under Voice > Models."
+
+
+def real_speaker(job_id: str, label: str) -> Speaker:
+    from backend_service import voice_speak
+    from backend_service.helpers.job_queue import HEAVY_JOBS
+
+    def speak(text: str, voice: str) -> dict[str, Any]:
+        with HEAVY_JOBS.slot("voice", "ui", label, batch=job_id):
+            return voice_speak.speak(text, voice, origin="ui")
+
+    return speak
+
+
+class _Run:
+    def __init__(self, job: SpeakJob, store: Any, speaker: Speaker, voices: Voices, shot_ids: list[str] | None) -> None:
+        self.job, self.store, self.speaker, self.voices, self.shot_ids = job, store, speaker, voices, shot_ids
+        self.cancel_event = threading.Event()
+        self.done = threading.Event()
+
+
+JOBS: dict[str, _Run] = {}
+_LOCK = threading.Lock()
+
+
+def start(store: Any, project_id: str, shot_ids: list[str] | None = None, speaker: Speaker | None = None,
+          voices: Voices | None = None) -> SpeakJob:
+    """Queue the job and run it in a thread; returns it as queued. ``ValueError`` when nothing is left to speak or a
+    job of this project is still going. ``speaker`` and ``voices`` replace the real speech and voice list (tests)."""
+    project = store.load(project_id)
+    if any(r.job.projectId == project_id and not r.done.is_set() for r in list(JOBS.values())):
+        raise ValueError("The lines of this film are being spoken already.")
+    count = len(left(project, None, shot_ids))
+    if not count:
+        raise ValueError("Every line is spoken already." if line_count(project) else "No shot has a spoken line yet.")
+    job = SpeakJob(id=new_id("sj"), projectId=project_id, total=count, createdAt=time.time())
+    run = _Run(job, store, speaker or real_speaker(job.id, f"{project.name}: spoken lines"), voices or list_voices,
+               shot_ids)
+    with _LOCK:
+        finished = [k for k, r in JOBS.items() if r.done.is_set()]
+        for key in finished[:max(0, len(finished) - KEEP_JOBS)]:
+            JOBS.pop(key, None)
+        JOBS[job.id] = run
+    queued = job.model_copy(deep=True)
+    threading.Thread(target=_run, args=(run,), name=f"spoken-{job.id}", daemon=True).start()
+    return queued
+
+
+def get(job_id: str, project_id: str | None = None) -> SpeakJob | None:
+    with _LOCK:
+        run = JOBS.get(job_id)
+    if run is None or (project_id is not None and run.job.projectId != project_id):
+        return None
+    return run.job
+
+
+def of_project(project_id: str) -> list[SpeakJob]:
+    with _LOCK:
+        return [r.job for r in JOBS.values() if r.job.projectId == project_id]
+
+
+def cancel(job_id: str) -> SpeakJob | None:
+    with _LOCK:
+        run = JOBS.get(job_id)
+    if run is None:
+        return None
+    if not run.done.is_set():
+        run.cancel_event.set()
+        from backend_service.helpers.job_queue import HEAVY_JOBS
+
+        HEAVY_JOBS.cancel_batch(job_id, None)
+    return run.job
+
+
+def wait(job_id: str, timeout: float = 10.0) -> bool:
+    with _LOCK:
+        run = JOBS.get(job_id)
+    return run is not None and run.done.wait(timeout)
+
+
+def _give_voices(run: _Run) -> None:
+    """Every character who speaks and has no voice gets one (one Undo), before the first line is spoken."""
+    project = run.store.load(run.job.projectId)
+    speakers = {line.speaker for _shot, line in left(project, None, run.shot_ids) if line.speaker}
+    if not any(r.id in speakers and not r.voice for r in project.references.characters):
+        return
+    picks = {k: v for k, v in cast_voices.pick(project, run.voices()).items() if k in speakers}
+    if picks:
+        from backend_service.storyboard.voice_ops import SetVoices, set_voices
+
+        run.store.mutate(project.id, None, lambda p, f: set_voices(p, f, SetVoices(voices=picks)), "set_voices")
+        run.job.picked = picks
+
+
+def _offset(project: Project, shot: Shot, line: SpokenLine) -> float:
+    """Seconds into the shot where ``line`` starts: after the lines before it that have a clip, ``GAP`` apart."""
+    at = LEAD_IN
+    for other in shot.lines:
+        if other.id == line.id:
+            break
+        clip = project.clip(other.clipId) if other.clipId else None
+        if clip is not None:
+            at += float(clip.source.measuredSeconds or 0.0) + GAP
+    return round(min(at, 3600.0), 3)
+
+
+def _place(run: _Run, shot_id: str, line_id: str, text: str, voice: str, wav: Path, cloned: bool,
+           seconds: float | None) -> bool:
+    """Put the spoken file in the project as the line's clip. False when the line went or was reworded meanwhile."""
+    gain = audio_level.voice_gain_db(wav)
+    placed = {"ok": False}
+
+    def change(p: Project, folder: Path) -> None:
+        shot = p.shot(shot_id)
+        line = next((ln for ln in shot.lines if ln.id == line_id), None) if shot is not None else None
+        if shot is None or line is None or line.text != text:
+            return
+        old = line.clipId
+        if old:
+            p.audio = [a for a in p.audio if a.id != old]
+            p.captions = [c for c in p.captions if c.clipId != old]
+        clip_id = new_id("a")
+        rel = f"media/audio/{clip_id}.wav"
+        digest = media.ingest(folder, wav, rel)
+        source = AudioSource(path=rel, hash=digest, measuredSeconds=seconds or media.probe_seconds(folder / rel),
+                             clonedVoice=cloned, label=cast_voices.speaker_name(p, line)[:200])
+        p.audio.append(AudioClip(id=clip_id, kind="voice", source=source,
+                                 anchor=Anchor(shotId=shot.id, offset=_offset(p, shot, line)), gainDb=gain))
+        line.clipId, line.voiceUsed = clip_id, voice
+        placed["ok"] = True
+
+    run.store.mutate(run.job.projectId, None, change, "speak_line", reversible=False)
+    return placed["ok"]
+
+
+def _speak_one(run: _Run, shot: Shot, line: SpokenLine, voice: str) -> None:
+    result = run.speaker(line.text, voice)
+    handle, name = tempfile.mkstemp(prefix="chaosengine-line-", suffix=".wav")
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(result["wav"])
+        seconds = result.get("durationS")
+        if _place(run, shot.id, line.id, line.text, voice, Path(name), bool(result.get("clonedVoice")),
+                  float(seconds) if isinstance(seconds, (int, float)) else None):
+            run.job.spoken.append(line.id)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
+def _too_long(project: Project) -> list[str]:
+    """Shots whose spoken lines run past the shot's end: the line plays over the next shot."""
+    out = []
+    for number, shot in enumerate(sorted(project.shots, key=lambda s: s.order), start=1):
+        clip = next((project.clip(ln.clipId) for ln in reversed(shot.lines) if ln.clipId and project.clip(ln.clipId)), None)
+        if clip is None:
+            continue
+        end = (clip.anchor.offset if clip.anchor else 0.0) + float(clip.source.measuredSeconds or 0.0)
+        if end > shot.seconds + 0.05:
+            out.append(f"Shot {number}'s lines run {end:.1f} s, longer than the shot ({shot.seconds:g} s).")
+    return out
+
+
+def _run(run: _Run) -> None:
+    from backend_service.progress import GenerationCancelled
+
+    job = run.job
+    try:
+        if not batch_turn.join(job.projectId, job.id, run.cancel_event.is_set):
+            job.state = "cancelled"
+            return
+        job.state = "running"
+        _give_voices(run)
+        fallback = default_voice()
+        project = run.store.load(job.projectId)
+        for shot, line in left(project, fallback, run.shot_ids):
+            if run.cancel_event.is_set():
+                job.state = "cancelled"
+                return
+            current = run.store.load(job.projectId)
+            voice = cast_voices.voice_for(current, line, fallback)
+            if not voice:
+                continue
+            _speak_one(run, current.shot(shot.id) or shot, line, voice)
+        job.notes = _too_long(run.store.load(job.projectId))
+        job.state = "done"
+    except GenerationCancelled:
+        job.state = "cancelled"
+    except Exception as exc:  # noqa: BLE001 - recorded on the job, the step shows it
+        if run.cancel_event.is_set():
+            job.state = "cancelled"
+        else:
+            detail = getattr(exc, "detail", None)
+            if isinstance(detail, dict):
+                detail = detail.get("message") or detail.get("localized")
+            job.state, job.error = "failed", media.scrub(str(detail or exc) or type(exc).__name__)
+    finally:
+        job.finishedAt = time.time()
+        batch_turn.part(job.projectId, job.id)
+        run.done.set()

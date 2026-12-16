@@ -82,7 +82,14 @@ _SHOT_FIELDS = {
     "motionPrompt": {"type": "string"},
     "seconds": {"type": "number"},
     "characters": {"type": "array", "items": {"type": "string"}},  # cast names (B1309), mapped to ids by cast_fields
+    # Words said aloud (B1489), asked for only when the brief wants speech (``LINES_ASK``); speakers mapped by line_fields.
+    "lines": {"type": "array", "items": {"type": "object", "properties": {"speaker": {"type": "string"},
+                                                                         "text": {"type": "string"}},
+                                         "required": ["text"]}},
 }
+LINES_ASK = (" Someone speaks in this film: give each shot \"lines\", the words said aloud in it, as "
+             "[{\"speaker\": a cast name or \"\" for the narrator, \"text\": the words}], at most two short lines, [] "
+             "when nobody speaks there. Never put the words in the motionPrompt.")
 _REQUIRED = ["title", "stillPrompt", "motionPrompt", "seconds"]
 
 def propose_schema(low: int = MIN_SHOTS, high: int = MAX_SHOTS) -> dict[str, Any]:
@@ -213,6 +220,21 @@ def cast_fields(project: Project, raw: Any, keep: list[str] | None = None) -> tu
     refs = (others + named)[:8]
     out = [r.id for r in project.references.characters if r.inEveryShot and r.id not in refs]
     return {"referenceImages": refs, "castOut": out}, unknown
+
+
+def line_fields(project: Project, raw: Any) -> dict[str, Any]:
+    """``{"lines": [{speaker, text}]}`` from the model's ``lines`` (B1489): a speaker the cast does not have becomes
+    the narrator (None), blank lines go, two lines a shot at most. {} when it wrote none."""
+    from backend_service.storyboard.cast_voices import resolve_speaker
+
+    items = raw.get("lines") if isinstance(raw, dict) else None
+    out = []
+    for item in _items(items)[:2]:
+        text = _text(item.get("text") if isinstance(item, dict) else item, 500, one_line=True)
+        if text:
+            speaker = resolve_speaker(project, item.get("speaker")) if isinstance(item, dict) else None
+            out.append({"speaker": speaker, "text": text})
+    return {"lines": out} if out else {}
 
 
 def _unknown_note(unknown: list[str]) -> str:
@@ -533,6 +555,10 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
               f"finish.{limit}{card} "
               'Answer as {"shots": [{"title": ..., "stillPrompt": ..., "motionPrompt": ..., "seconds": ..., '
               '"characters": [names]}], "note": "one sentence on the idea"}.')
+    from backend_service.keep_going.project_state import wants_voice
+
+    if wants_voice(brief or project.plan.brief):
+        prompt += LINES_ASK
     reply, facts = ask(state, project, folder, prompt, propose_schema(low, high), max_tokens=_reply_tokens(high))
     shots: list[dict[str, Any]] = []
     unknown: list[str] = []
@@ -543,7 +569,7 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
         cast, missing = cast_fields(project, raw)
         unknown.extend(n for n in missing if n not in unknown)
         shot["seconds"] = min(shot["seconds"], cap)
-        shots.append({**shot, **cast})
+        shots.append({**shot, **cast, **line_fields(project, raw)})
     if not shots:
         raise PlanError("The model answered without any shots. Try again, or say more in the brief.", "bad-reply")
     cards_dropped = drop_card_shots(shots) if cards else 0

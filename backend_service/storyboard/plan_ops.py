@@ -13,7 +13,7 @@ from __future__ import annotations
 import secrets
 import time
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, model_validator
 
@@ -50,6 +50,7 @@ class PlannedShot(_Args):
     referenceImages: list[Id] = Field(default_factory=list, max_length=8)
     castOut: list[Id] = Field(default_factory=list, max_length=50)  # inEveryShot characters left out (B1309)
     trimOut: float | None = Field(None, ge=0, le=3600)  # a cut plan ends the clip on the music (S-M1)
+    lines: list[dict[str, Any]] = Field(default_factory=list, max_length=6)  # {speaker, text} (B1489, voice_ops)
 
 
 class ApplyPlan(_Args):
@@ -133,6 +134,10 @@ def _new_shot(p: Project, planned: PlannedShot) -> Shot:
                 seconds=planned.seconds, referenceImages=list(planned.referenceImages), castOut=list(planned.castOut),
                 trimOut=planned.trimOut, nativeSoundDb=SONG_SHOT_NATIVE_SOUND_DB if p.song is not None else 0.0)
     tidy(shot, cast_out_wins=False)
+    if planned.lines:
+        from backend_service.storyboard.ops import ShotFields, _lines
+
+        _lines(p, shot, ShotFields(lines=planned.lines))
     return shot
 
 

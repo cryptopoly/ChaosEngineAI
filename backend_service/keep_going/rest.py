@@ -16,6 +16,10 @@ above (made with the picked style picture as reference). Asked once per project:
 the cast skipped. Skipped: a style the owner skipped, the cast the owner skipped (``flow.castSkipped``) or that no
 chat model can write, the music when the film has none (No music, a brief that says so, or no music model here).
 ``plan`` is the same reading as plain data, for the header's progress and the phase 7 check.
+
+Spoken lines (B1489): on the sound step (``timeline``), before the music, the app speaks the lines left itself, each
+with its speaker's voice (``storyboard/spoken.py``; a character who speaks and has none gets one first). Without a
+voice ready here the lines are left silent and the step says so (``speech`` on the step).
 """
 
 from __future__ import annotations
@@ -135,8 +139,31 @@ def cast_to_write(project: Any, can_write: Callable[[], bool] | None) -> bool:
     return not asked and can_write is not None and can_write()
 
 
+_SPEECH_CHECK: list[Any] = [0.0, None]  # when, and why no line can be spoken here (None: one can)
+
+
+def _cached_no_speech() -> str | None:
+    """``spoken.can_speak`` read at most every 30 s, like the music check."""
+    import time
+
+    from backend_service.storyboard.spoken import can_speak
+
+    now = time.monotonic()
+    if now - _SPEECH_CHECK[0] > MUSIC_CHECK_SECONDS:
+        _SPEECH_CHECK[:] = [now, can_speak()]
+    return _SPEECH_CHECK[1]
+
+
+def lines_wanted(project: Any, can_speak: Callable[[], str | None] | None = None) -> tuple[int, str | None]:
+    """(lines left to speak, why they cannot be spoken here or None)."""
+    from backend_service.storyboard.spoken import left
+
+    count = len(left(project))
+    return (count, (can_speak or _cached_no_speech)()) if count else (0, None)
+
+
 def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None,
-         can_write: Callable[[], bool] | None = None) -> dict[str, Any]:
+         can_write: Callable[[], bool] | None = None, can_speak: Callable[[], str | None] | None = None) -> dict[str, Any]:
     """``{"steps": [{"id", "state"}], "current": step id or None}``; ``state`` is ``done``, ``skipped`` or ``todo``.
     ``current`` is the first ``todo``: where the run is, or starts. ``can_write``: a chat model is loaded to write a
     cast for a film with none (absent: none is)."""
@@ -158,9 +185,15 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
     # so are the clips made from them.
     states["clips"] = "done" if project.shots and not _clips_left(film) and states["pictures"] == "done" else "todo"
     music = film.music or project.defaults.musicModel == "none" or says_no_music(project.plan.brief)
+    music_todo = not music and music_wanted(project, film, can_make)
     states["timeline"] = ("done" if film.music else "skipped" if music
-                          else "todo" if music_wanted(project, film, can_make) else "skipped")
-    steps = [{"id": step, "state": states[step]} for step in ORDER]
+                          else "todo" if music_todo else "skipped")
+    lines, no_speech = lines_wanted(project, can_speak)
+    if lines and no_speech is None:
+        states["timeline"] = "todo"
+    steps: list[dict[str, Any]] = [{"id": step, "state": states[step]} for step in ORDER]
+    if lines:  # the sound step also speaks the lines (B1489): how many, whether music follows, why not when it cannot
+        steps[-1].update({"lines": lines, "music": music_todo, "speech": no_speech})
     return {"steps": steps, "current": next((s["id"] for s in steps if s["state"] == "todo"), None)}
 
 
@@ -187,7 +220,7 @@ def chat_loaded(state: Any) -> Callable[[], bool] | None:
 
 def plan_for(project: Any, folder: Any, state: Any = None) -> dict[str, Any]:
     """``plan`` for a loaded project and its folder (the lead's snapshot)."""
-    return plan(project, film_state(project, folder), _cached_no_music, chat_loaded(state))
+    return plan(project, film_state(project, folder), _cached_no_music, chat_loaded(state), _cached_no_speech)
 
 
 # -- what the app does itself ---------------------------------------------------------------------------------------
@@ -283,6 +316,42 @@ def _project_jobs(project_id: str) -> list[Any]:
     return candidates.of_project(project_id)
 
 
+_LINES_STARTED: dict[str, str] = {}  # project id -> the speech job this run started
+
+
+def start_lines(store: Any, project_id: str) -> None:
+    """Speak the lines left of the project (``spoken.start``), each with its speaker's voice."""
+    from backend_service.storyboard import spoken
+
+    job = spoken.start(store, project_id)
+    with _LOCK:
+        _LINES_STARTED[project_id] = job.id
+
+
+def _speaking(project_id: str) -> bool:
+    from backend_service.storyboard import spoken
+
+    return any(j.state in ("queued", "running") for j in spoken.of_project(project_id))
+
+
+def _lines_failed(project_id: str) -> str | None:
+    """The error of the speech job this run started, once, when it failed or was stopped; None otherwise."""
+    from backend_service.storyboard import spoken
+
+    with _LOCK:
+        mine = _LINES_STARTED.get(project_id)
+    job = spoken.get(mine, project_id) if mine else None
+    if job is None or job.state in ("queued", "running"):
+        return None
+    with _LOCK:
+        _LINES_STARTED.pop(project_id, None)  # Carry on tries again
+    if job.state == "done" and len(job.spoken) >= job.total:
+        return None  # it spoke every line it had: the lines left now are new ones
+    if job.state == "done":  # it ended and lines are still left (reworded meanwhile, or no voice): stop, not loop
+        return "Some lines could not be spoken. Check them on the Shots step."
+    return "The spoken lines were stopped." if job.state == "cancelled" else (job.error or "The lines could not be spoken.")
+
+
 class RestAdapter:
     """``read`` returns the app's own next move (``act``), a stop before any nudge (``before_nudge``: done, or a step
     that failed), or the nudge for the lead. ``busy`` holds the run while candidate pictures or a batch the owner
@@ -295,7 +364,9 @@ class RestAdapter:
                  starter: Callable[[Any, Any, str], None] | None = None,
                  can_make: Callable[[], str | None] | None = None, store: Any = None,
                  can_write: Callable[[], bool] | None = None,
-                 writer: Callable[[Any, Any, Any], list[dict[str, Any]]] | None = None) -> None:
+                 writer: Callable[[Any, Any, Any], list[dict[str, Any]]] | None = None,
+                 can_speak: Callable[[], str | None] | None = None,
+                 speaker: Callable[[Any, str], Any] | None = None) -> None:
         self._loader = loader
         self._jobs = jobs or _project_jobs
         self._starter = starter or start_candidates
@@ -303,6 +374,8 @@ class RestAdapter:
         self._store = store
         self._can_write = can_write
         self._writer = writer or suggest_cast
+        self._can_speak = can_speak
+        self._speaker = speaker or start_lines
 
     def store(self) -> Any:
         if self._store is None:
@@ -323,6 +396,8 @@ class RestAdapter:
             return False
         if any(j.state in ("queued", "running") for j in self._jobs(project_id)):
             return True
+        if _speaking(project_id):
+            return True
         try:
             project, _film = self.load(project_id)
         except Exception:  # noqa: BLE001 - an unreadable project is not busy; the read says what is wrong
@@ -338,7 +413,7 @@ class RestAdapter:
         except Exception as exc:  # noqa: BLE001 - the project is gone or broken: the run stops and says so
             return View(project_id=project_id, before_nudge=(FAILED, f"The project could not be read: {exc}"))
         store_ids = _marks(project, since, jobs or [])
-        steps = plan(project, film, self._can_make, self._can_write)
+        steps = plan(project, film, self._can_make, self._can_write, self._can_speak)
         current = steps["current"]
         signature = {**film.snapshot(), "refs": [(r.id, len(r.candidates), r.picked) for r in project.references.all()],
                      "marks": len(project.flow.writerPicks)}
@@ -353,6 +428,10 @@ class RestAdapter:
                 return View(**base, **own)
         if current == "shots" and _untied(project):
             return View(**base, act=lambda _req: tie_cast(self.store(), project.id))
+        if current == "timeline":
+            own = self._lines_step(project, steps)
+            if own is not None:
+                return View(**base, **own)
         summary = self._summary(project, steps)
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
 
@@ -386,12 +465,27 @@ class RestAdapter:
             _CAST_ASKED.add(project_id)
         add_cast(store, project_id, characters)
 
+    # -- spoken lines (B1489) -------------------------------------------------------------------------------------
+
+    def _lines_step(self, project: Any, steps: dict[str, Any]) -> dict[str, Any] | None:
+        """The app speaks the lines left before the music: wait while they are spoken, stop once when that failed."""
+        step = steps["steps"][-1]
+        if not step.get("lines") or step.get("speech"):
+            return None
+        pid = project.id
+        if _speaking(pid):
+            return {"summary": "The spoken lines are being made.", "wait": True}
+        error = _lines_failed(pid)
+        if error:
+            return {"before_nudge": (FAILED, error)}
+        return {"act": lambda _req: self._speaker(self.store(), pid)}
+
     # -- the lead's part ---------------------------------------------------------------------------------------
 
     @staticmethod
     def _summary(project: Any, steps: dict[str, Any]) -> str:
         done = [s["id"] for s in steps["steps"] if s["state"] != "todo"]
-        names = {"timeline": "music"}
+        names = {"timeline": "spoken lines and music" if steps["steps"][-1].get("lines") else "music"}
         left = [names.get(s["id"], s["id"]) for s in steps["steps"] if s["state"] == "todo"]
         head = (f'Do the rest for the owner of "{project.name}" (id {project.id}, revision {project.revision}): the '
                 "steps that are not done, in order, then stop. Never render or export the film: the owner checks it "
@@ -449,7 +543,7 @@ class RestAdapter:
             length += f" The brief asks for {asked} shot{'s' if asked != 1 else ''}: write exactly {asked}." if asked else ""
             return (f"Write the film's shots from the brief: storyboard_shot add with project_id {pid}, one per shot, "
                     "fields {title, stillPrompt (what we see), motionPrompt (what moves, the camera, the sounds heard; "
-                    f"never music), seconds}}.{length}{names}")
+                    f"never music), seconds}}.{length}{names}{_lines_hint(project)}")
         if film.no_prompt:
             return (f"Write the picture for shot {_numbers(film.no_prompt)}{film._ids(film.no_prompt)}: storyboard_shot "  # noqa: SLF001
                     f"edit with project_id {pid}, the shot_id and fields {{stillPrompt, motionPrompt}}, in the story "
@@ -462,6 +556,16 @@ class RestAdapter:
         return (f"The shots run {film.seconds:.0f} s and the film is {round(target or 0)} s: make them add up within "
                 f"a second, with storyboard_shot edit fields.seconds (0.5 to 60 s, a clip is at most about 10 s) or "
                 f"storyboard_shot add for more of the story (project_id {pid}).{names}")
+
+
+def _lines_hint(project: Any) -> str:
+    """When the brief asks for speech (B1489): where the words go, so the app speaks them in each speaker's voice."""
+    from backend_service.keep_going.project_state import wants_voice
+
+    if not wants_voice(project.plan.brief):
+        return ""
+    return (" Words said aloud go in fields.lines [{speaker, text}] (speaker: a cast name, empty for the narrator), one "
+            "or two short lines a shot, never in the motionPrompt.")
 
 
 def is_rest(run: Any) -> bool:

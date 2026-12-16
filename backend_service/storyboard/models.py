@@ -28,6 +28,7 @@ MAX_SONG_SECONDS = 1200.0  # a song a project can be cut to (S-M1): 20 minutes
 MAX_BEATS = 8000  # 20 minutes at 400 beats a minute
 MAX_SECTIONS = 200
 MAX_LYRICS = 500
+MAX_LINES = 6  # spoken lines per shot (B1489): one or two is the norm, a few more for a quick exchange
 BOARD_EXTENT = 100000.0  # how far a freestyle board card can sit from the origin, in board pixels (S-M2)
 
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
@@ -165,6 +166,9 @@ class Reference(_Model):
     prompt: Prompt = ""
     candidates: list[Candidate] = Field(default_factory=list, max_length=MAX_CANDIDATES)
     picked: Id | None = None
+    # B1489: the voice id (``GET /api/voice/voices``) every spoken line of this character is made with; characters
+    # only (the ops refuse it on a place or style). None: picked for them when their lines are first spoken.
+    voice: Line | None = None
 
     @model_validator(mode="after")
     def _picked_is_a_candidate(self) -> "Reference":
@@ -227,6 +231,11 @@ class Plan(_Model):
     filmSeconds: float | None = Field(None, ge=5, le=600)
 
 
+class ProposedLine(_Model):
+    speaker: Id | None = None  # a character id; None: the narrator (B1489)
+    text: Annotated[str, Field(min_length=1, max_length=500), AfterValidator(check_line)]
+
+
 class ProposedShot(_Model):
     title: Line = ""
     stillPrompt: Prompt = ""
@@ -234,6 +243,7 @@ class ProposedShot(_Model):
     seconds: float = Field(4.0, ge=0.5, le=60)
     referenceImages: list[Id] = Field(default_factory=list, max_length=8)
     castOut: list[Id] = Field(default_factory=list, max_length=50)
+    lines: list[ProposedLine] = Field(default_factory=list, max_length=MAX_LINES)
 
 
 class Proposal(_Model):
@@ -274,6 +284,19 @@ class Take(_Model):
     origin: Literal["generate", "upload", "batch"] = "upload"
     basis: Annotated[str, Field(max_length=128)] | None = None  # fingerprint of the inputs (deps.py)
     renderPass: Literal["draft", "final"] = "final"  # a quick draft or a full take; takes saved before S6 are final
+
+
+class SpokenLine(_Model):
+    """One line said aloud in a shot (B1489): its words and who says it, a character id (None: the narrator, the
+    film's own voice, ``Defaults.voice``). Once spoken, ``clipId`` is the voice clip made from it and ``voiceUsed``
+    the voice it was made with: a line whose speaker now has another voice, or whose words changed (the op clears
+    both), is spoken again (``spoken.py``)."""
+
+    id: Id
+    text: Annotated[str, Field(min_length=1, max_length=500), AfterValidator(check_line)]
+    speaker: Id | None = None
+    clipId: Id | None = None
+    voiceUsed: Line | None = None
 
 
 ShotStatus = Literal["idle", "queued", "running", "done", "failed", "stale", "missing"]
@@ -325,6 +348,7 @@ class Shot(_Model):
     # A picture shown for ``seconds`` in the film (the Editor's "Add files"): ready with a still and no clip, and the
     # export holds the still on screen for that long instead of leaving the shot out.
     holdStill: bool = False
+    lines: list[SpokenLine] = Field(default_factory=list, max_length=MAX_LINES)  # said aloud in the shot (B1489)
 
     def take(self, take_id: str | None) -> Take | None:
         return next((t for t in self.takes if t.id == take_id), None) if take_id else None

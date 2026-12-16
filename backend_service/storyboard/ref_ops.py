@@ -67,6 +67,7 @@ class EditReference(_Args):
     removeImage: int | None = Field(None, ge=0, lt=MAX_REF_IMAGES)
     palette: list[HexColour] | None = Field(None, max_length=MAX_PALETTE)  # a style's colours, trimmed by hand
     inEveryShot: bool | None = None  # characters only (B1309)
+    voice: Line | None = None  # characters only: the voice all their lines are spoken with (B1489); "" clears it
 
 
 class RemoveReference(_Args):
@@ -118,7 +119,12 @@ def edit_reference(p: Project, folder: Path, a: EditReference) -> None:
         raise OpError("Only a style keeps a palette.")
     if a.inEveryShot and not any(r.id == ref.id for r in p.references.characters):
         raise OpError("Only a character can be in every shot.")
-    _set_fields(ref, a, {"refId", "image", "addImage", "removeImage"})
+    if "voice" in a.model_fields_set:
+        from backend_service.storyboard.voice_ops import check_voice
+
+        check_voice(p, ref.id)
+        ref.voice = (a.voice or "").strip() or None
+    _set_fields(ref, a, {"refId", "image", "addImage", "removeImage", "voice"})
     pictures = [img.path for img in ref.images]
     if a.removeImage is not None:
         if a.removeImage >= len(ref.images):
@@ -143,3 +149,6 @@ def remove_reference(p: Project, folder: Path, a: RemoveReference) -> None:
             shot.referenceImages = [r for r in shot.referenceImages if r != a.refId]
         if a.refId in shot.castOut:
             shot.castOut = [r for r in shot.castOut if r != a.refId]
+    from backend_service.storyboard.voice_ops import unspeak
+
+    unspeak(p, a.refId)

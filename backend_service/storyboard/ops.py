@@ -72,6 +72,7 @@ class ShotFields(_Args):
     vocalStart: float | None = Field(None, ge=0, le=3600)  # lip sync: where in the vocal the clip starts (FU-373)
     vocalSinging: bool | None = None
     vocalTakes: int | None = Field(None, ge=1, le=4)
+    lines: list[dict[str, Any]] | None = Field(None, max_length=6)  # spoken lines {speaker, text} (B1489, voice_ops)
 
 
 class AddShot(ShotFields):
@@ -404,8 +405,9 @@ def add_shot(p: Project, folder: Path, a: AddShot) -> None:
     shot = Shot(id=new_id("s"))
     if p.song is not None:
         shot.nativeSoundDb = SONG_SHOT_NATIVE_SOUND_DB
-    _set_fields(shot, a, {"index"})
+    _set_fields(shot, a, {"index", "lines"})
     _tidy_cast(shot, a)
+    _lines(p, shot, a)
     index = len(p.shots) if a.index is None else min(a.index, len(p.shots))
     p.shots.insert(index, shot)
 
@@ -414,8 +416,22 @@ def edit_shot(p: Project, folder: Path, a: EditShot) -> None:
     _check_refs(p, a.referenceImages)
     _check_cast_out(p, a.castOut)
     shot = _shot(p, a.shotId)
-    _set_fields(shot, a, {"shotId"})
+    _set_fields(shot, a, {"shotId", "lines"})
     _tidy_cast(shot, a)
+    _lines(p, shot, a)
+
+
+def _lines(p: Project, shot: Shot, a: ShotFields) -> None:
+    if a.lines is None:
+        return
+    from backend_service.storyboard.voice_ops import LineArg, apply_lines
+
+    try:
+        parsed = [LineArg.model_validate(item) for item in a.lines]
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        raise OpError(f"lines: {'.'.join(str(x) for x in first['loc'])}: {first['msg']}") from exc
+    apply_lines(p, shot, parsed)
 
 
 def remove_shot(p: Project, folder: Path, a: ShotRef) -> None:
@@ -749,3 +765,8 @@ from backend_service.storyboard.score_ops import SCORE_FILE_ARGS, SCORE_OPS  # n
 
 OPS.update(SCORE_OPS)
 _FILE_ARGS.update(SCORE_FILE_ARGS)
+
+# One voice per character (B1489: a shot's spoken lines, the cast's voices) lives in voice_ops, registered the same way.
+from backend_service.storyboard.voice_ops import VOICE_OPS  # noqa: E402
+
+OPS.update(VOICE_OPS)

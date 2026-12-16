@@ -76,6 +76,12 @@ def render_warnings(project: Any, preview: bool) -> list[str]:
     if not project.audio:
         out.append("The project has no audio lanes, so the film is silent apart from the clips' own sound. Add speak or "
                    "make_music output with storyboard_audio add.")
+    from backend_service.storyboard.spoken import left
+
+    unspoken = len(left(project))
+    if unspoken:
+        out.append(f"{unspoken} spoken line{'s are' if unspoken != 1 else ' is'} not spoken yet, so the film plays "
+                   "without them. The owner speaks them on the Timeline step (Speak the lines).")
     if project.export.captionsBurn and not project.captions:
         out.append("Captions burn-in is on but the project has no captions: add them with storyboard_captions first "
                    "(generate from the voice lane, or add), or the film has no captions.")

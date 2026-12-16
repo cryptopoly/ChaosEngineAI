@@ -66,7 +66,8 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
             "video_model": {"type": "string", "maxLength": 200,
                             "description": "create, edit: video model id for clips (list_models video). Unset: the best installed fit."},
             "voice": {"type": "string", "maxLength": 200,
-                      "description": "create, edit: the project's default narration voice id (list_voices)."},
+                      "description": "create, edit: the film's narrator voice id (list_voices). edit_ref (character): the "
+                      "voice all their lines are spoken with; empty: picked for them."},
             "upscale": {"type": "string", "enum": ["none", "1440p", "2160p"], "description": "Export upscale; none keeps the project size."},
             "upscale_method": {"type": "string", "enum": ["lanczos", "fast"],
                                "description": "How the export upscales: lanczos (default) or fast (AI, per shot; needs the "
@@ -87,7 +88,9 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
             "fields": {**_FIELDS, "description": "title, stillPrompt, motionPrompt, startFrom (generate|upload|previous-shot|text), "
                        "seconds, referenceImages (cast ids), castOut (locked characters to skip), "
                        "seed (unset with referenceImages), trimIn, trimOut, speed, transition{type,seconds}, "
-                       "nativeSoundDb, index, vocalStart, vocalSinging, vocalTakes."},
+                       "nativeSoundDb, index, vocalStart, vocalSinging, vocalTakes, lines (said aloud in the shot: "
+                       "[{speaker (a cast name, empty for the narrator), text}], one or two short lines; the app speaks "
+                       "each with its speaker's own voice)."},
             "order": {"type": "array", "items": {"type": "string"}, "maxItems": 500},
             "path": {"type": "string", "description": "upload: handle, or a file in the app's output folders (import, end_image, vocal)."},
         }, ["action", "project_id", "revision"]),
@@ -445,6 +448,8 @@ def storyboard_project(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
             changes["palette"] = list(args["palette"] or [])
         if "in_every_shot" in args:
             changes["inEveryShot"] = bool(args["in_every_shot"])
+        if "voice" in args:
+            changes["voice"] = str(args["voice"] or "")
         return _summary(_op(args, "edit_reference", {"refId": args["ref_id"], **changes}))
     if action == "plan":
         return _summary(_op(args, "set_plan", _plan_args(args)))

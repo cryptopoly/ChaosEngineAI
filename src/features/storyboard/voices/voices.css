@@ -31,3 +31,10 @@
 .flow-lines__state {
   font-size: 0.8em;
 }
+
+.flow-voice__row .small-button,
+.flow-lines__actions .flow-refs__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

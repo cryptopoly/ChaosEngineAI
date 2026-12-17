@@ -23,11 +23,22 @@ export interface SpeakJob {
   finishedAt?: number | null;
 }
 
+/** A character with a line a voice speaks for whom no voice here fits (bug N): what their words say they are. */
+export interface VoiceNoFit {
+  refId: string;
+  gender: "female" | "male" | null;
+  age: "old" | "young" | null;
+}
+
 export interface LinesState {
   total: number;
   left: number;
   /** Why no line can be spoken here (no voice is ready); null when one can. */
   speech: string | null;
+  /** D0260: lines the clips say themselves. */
+  inClip?: number;
+  /** Bug N: characters no voice here fits; their lines a voice would speak stay silent. */
+  noFit?: VoiceNoFit[];
   jobs: SpeakJob[];
 }
 

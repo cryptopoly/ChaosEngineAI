@@ -3785,7 +3785,10 @@
         "wordsLabel": "La voix de {name} dans les clips",
         "wordsAutomatic": "Automatique : lue d'après l'apparence, par exemple une voix de femme âgée, douce, lente",
         "wordsNote": "Quand {name} est à l'image, le clip dit ses répliques avec cette voix : âge, accent, ton et rythme.",
-        "noteOffScreen": "Les répliques que {name} dit hors champ utilisent cette voix."
+        "noteOffScreen": "Les répliques que {name} dit hors champ utilisent cette voix.",
+        "noFit": "Aucune voix ici ne ressemble à {name} ({sex, select, female {une femme} male {un homme} other {une personne}}{age, select, old { âgée} other {}}), donc les répliques que {name} dit hors champ ou avec une voix restent muettes. Choisissez une voix ci-dessus, ou ajoutez dans Voix > Modèles un modèle qui crée une voix à partir de mots.",
+        "keepInClip": "Garder les répliques de {name} dans le clip",
+        "designNote": "Les répliques que {name} dit hors champ utilisent une voix créée à partir de ces mots, audible une fois dites."
       }
     },
     "style": {

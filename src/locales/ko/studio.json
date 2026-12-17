@@ -3785,7 +3785,10 @@
         "wordsLabel": "클립 속 {name}의 목소리",
         "wordsAutomatic": "자동: 외모에서 읽음. 예: 나이 든 여성의 목소리, 부드럽고 느림",
         "wordsNote": "{name}이(가) 화면에 있으면 클립이 이 목소리로 대사를 말합니다: 나이, 억양, 톤, 속도.",
-        "noteOffScreen": "{name}이(가) 화면 밖에서 하는 대사는 이 목소리를 씁니다."
+        "noteOffScreen": "{name}이(가) 화면 밖에서 하는 대사는 이 목소리를 씁니다.",
+        "noFit": "여기에는 {name}({age, select, old {나이 든 } other {}}{sex, select, female {여성} male {남성} other {사람}})에 맞는 음성이 없어서 {name}이(가) 화면 밖에서나 음성으로 말하는 대사는 무음으로 남습니다. 위에서 음성을 고르거나 음성 > 모델에서 말로 음성을 만드는 모델을 추가하세요.",
+        "keepInClip": "{name}의 대사를 클립에 두기",
+        "designNote": "{name}이(가) 화면 밖에서 말하는 대사는 이 말로 만든 음성을 씁니다. 말한 뒤에 들을 수 있습니다."
       }
     },
     "style": {

@@ -3785,7 +3785,10 @@
         "wordsLabel": "クリップでの {name} の声",
         "wordsAutomatic": "自動: 見た目から判断。例: 年配の女性の声、やわらかく、ゆっくり",
         "wordsNote": "{name} が画面に映っているとき、クリップはこの声でセリフを話します（年齢、なまり、声色、速さ）。",
-        "noteOffScreen": "{name} が画面外で話すセリフはこの声を使います。"
+        "noteOffScreen": "{name} が画面外で話すセリフはこの声を使います。",
+        "noFit": "ここには {name}（{age, select, old {年配の} other {}}{sex, select, female {女性} male {男性} other {人物}}）に合う声がないため、{name} が画面外や声で話すセリフは無音のままです。上で声を選ぶか、音声 > モデルで言葉から声を作るモデルを追加してください。",
+        "keepInClip": "{name} のセリフをクリップに残す",
+        "designNote": "{name} が画面外で話すセリフは、この言葉から作った声を使います。話されたあとで聞けます。"
       }
     },
     "style": {

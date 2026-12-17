@@ -3785,7 +3785,10 @@
         "wordsLabel": "Cómo suena {name} en los clips",
         "wordsAutomatic": "Automático: se lee del aspecto, por ejemplo la voz de una mujer mayor, suave, lenta",
         "wordsNote": "Cuando {name} sale en la imagen, el clip dice sus líneas con esta voz: edad, acento, tono y ritmo.",
-        "noteOffScreen": "Las líneas que {name} dice fuera de plano usan esta voz."
+        "noteOffScreen": "Las líneas que {name} dice fuera de plano usan esta voz.",
+        "noFit": "Ninguna voz de aquí suena como {name} ({sex, select, female {una mujer} male {un hombre} other {una persona}}{age, select, old { mayor} other {}}), así que las líneas que {name} dice fuera de cuadro o con una voz quedan en silencio. Elige una voz arriba o añade un modelo que crea una voz a partir de palabras en Voz > Modelos.",
+        "keepInClip": "Dejar las líneas de {name} en el clip",
+        "designNote": "Las líneas que {name} dice fuera de cuadro usan una voz hecha con estas palabras; se oye cuando se pronuncian."
       }
     },
     "style": {

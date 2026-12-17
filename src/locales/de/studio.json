@@ -3785,7 +3785,10 @@
         "wordsLabel": "Wie {name} in den Clips klingt",
         "wordsAutomatic": "Automatisch: aus dem Aussehen gelesen, zum Beispiel die Stimme einer älteren Frau, leise, langsam",
         "wordsNote": "Ist {name} im Bild, spricht der Clip die Zeilen mit dieser Stimme: Alter, Akzent, Ton und Tempo.",
-        "noteOffScreen": "Zeilen, die {name} außerhalb des Bildes spricht, nutzen diese Stimme."
+        "noteOffScreen": "Zeilen, die {name} außerhalb des Bildes spricht, nutzen diese Stimme.",
+        "noFit": "Keine Stimme hier klingt wie {name} ({age, select, old {ältere } other {}}{sex, select, female {Frau} male {Mann} other {Person}}), deshalb bleiben Zeilen, die {name} außerhalb des Bildes oder mit einer Stimme spricht, stumm. Wähle oben eine Stimme oder füge unter Stimme > Modelle ein Modell hinzu, das eine Stimme aus Worten macht.",
+        "keepInClip": "Zeilen von {name} im Clip lassen",
+        "designNote": "Zeilen, die {name} außerhalb des Bildes spricht, nutzen eine Stimme aus diesen Worten, zu hören, sobald sie gesprochen sind."
       }
     },
     "style": {

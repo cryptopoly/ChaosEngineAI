@@ -3785,7 +3785,10 @@
         "wordsLabel": "How {name} sounds in the clips",
         "wordsAutomatic": "Automatic: read from the look, for example an elderly woman's voice, soft, slow",
         "wordsNote": "When {name} is in the picture, the clip says their lines in this voice: age, accent, tone and pace.",
-        "noteOffScreen": "Lines {name} says off screen use this voice."
+        "noteOffScreen": "Lines {name} says off screen use this voice.",
+        "noFit": "No voice here sounds like {name} ({age, select, old {an older } other {a }}{sex, select, female {woman} male {man} other {person}}), so lines {name} says off screen or with a voice stay silent. Pick a voice above, or add a model that makes a voice from words under Voice > Models.",
+        "keepInClip": "Keep {name}'s lines in the clip",
+        "designNote": "Lines {name} says off screen use a voice made from these words, heard once they are spoken."
       }
     },
     "style": {

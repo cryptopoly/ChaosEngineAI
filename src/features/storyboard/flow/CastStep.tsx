@@ -4,7 +4,7 @@
  * ("Describe this character"), 4 or more pictures made with the picked style picture as a reference, and one picked.
  * Places, optional, sit below with the same cards. A film without characters may go on without.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardReference } from "../../../types";
 import { IN_EVERY_SHOT } from "../../../types/storyboard";
@@ -21,6 +21,22 @@ import { roomFor } from "./style/flowRefsLogic";
 import { useWriter, useWriterOff } from "./style/useWriter";
 import "./style/flowRefs.css";
 import { PickVoices } from "../voices/PickVoices";
+import { getLinesState, type VoiceNoFit } from "../voices/voicesApi";
+
+/** Bug N: the characters no voice here fits, read again whenever the project changes (a line moved, a voice set). */
+function useVoiceNoFit(projectId: string, revision: number): Record<string, VoiceNoFit> {
+  const [noFit, setNoFit] = useState<Record<string, VoiceNoFit>>({});
+  useEffect(() => {
+    let live = true;
+    getLinesState(projectId)
+      .then((state) => live && setNoFit(Object.fromEntries((state.noFit ?? []).map((item) => [item.refId, item]))))
+      .catch(() => live && setNoFit({}));
+    return () => {
+      live = false;
+    };
+  }, [projectId, revision]);
+  return noFit;
+}
 
 export function CastStep({ story, project, deps }: FlowStepProps) {
   const { t } = useTranslation("studio");
@@ -30,6 +46,7 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
   const [note, setNote] = useState<string | null>(null);
   const { characters, places } = project.references;
   const skipped = project.flow?.castSkipped === true;
+  const noFit = useVoiceNoFit(project.id, project.revision);
 
   async function suggest() {
     setNote(null);
@@ -92,7 +109,7 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
       ) : (
         characters.map((reference) => (
           <RefCard key={reference.id} story={story} project={project} reference={reference} kind="character" onOwnPicture={setOwnFor} noWriter={noWriter}
-            primary={reference.id === firstToMake} inNoShot={outOfShots.has(reference.id)} />
+            primary={reference.id === firstToMake} inNoShot={outOfShots.has(reference.id)} voiceNoFit={noFit[reference.id] ?? null} />
         ))
       )}
       <section className="flow-refs__card" aria-labelledby="flow-places-h">

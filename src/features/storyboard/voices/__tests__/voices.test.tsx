@@ -29,7 +29,7 @@ import { CharacterVoice } from "../CharacterVoice";
 import { PickVoices } from "../PickVoices";
 import { ShotLines } from "../ShotLines";
 import { SpokenLinesCard } from "../SpokenLinesCard";
-import { allLines, lineState, linesLeft, sampleLine, sharedVoices, speakersWithoutVoice, voiceForLine } from "../voicesLogic";
+import { allLines, lineState, linesBackToClip, linesLeft, sampleLine, sharedVoices, speakersWithoutVoice, voiceForLine } from "../voicesLogic";
 
 function film(): StoryboardProject {
   return {
@@ -171,5 +171,36 @@ describe("the parts", () => {
     const html = renderToStaticMarkup(<PickVoices story={story} project={film()} />);
     expect(html).toContain("Pick voices for me");
     expect(html).not.toMatch(/<button[^>]*disabled/);
+  });
+});
+
+describe("bug N: no voice fits", () => {
+  it("says so on the card, with Keep in the clip for a line moved to a voice the clip can say", () => {
+    const p = film();
+    p.shots[0].referenceImages = ["k2"];
+    p.shots[0].lines![1] = { ...p.shots[0].lines![1], useVoice: true };
+    const tom = p.references.characters[1];
+    const noFit = { refId: "k2", gender: "male" as const, age: "old" as const };
+    const html = renderToStaticMarkup(<CharacterVoice story={story} project={p} reference={tom} name="Tom" noFit={noFit} />);
+    expect(html).toContain("No voice here sounds like Tom");
+    expect(html).toContain("Keep Tom&#x27;s lines in the clip");
+    expect(linesBackToClip(p, "k2")).toEqual([{ shotId: "s1", lineIds: ["l2"] }]);
+    // Off screen (not in the picture): the note, no Keep button.
+    p.shots[0].referenceImages = [];
+    const off = renderToStaticMarkup(<CharacterVoice story={story} project={p} reference={tom} name="Tom" noFit={noFit} />);
+    expect(off).toContain("No voice here sounds like Tom");
+    expect(off).not.toContain("in the clip</button>");
+    const fine = renderToStaticMarkup(<CharacterVoice story={story} project={p} reference={tom} name="Tom" />);
+    expect(fine).not.toContain("No voice here sounds like");
+  });
+
+  it("a voice made from words: Hear it waits for the lines, and two such characters do not share one voice", () => {
+    const p = film();
+    p.references.characters[0].voice = "design";
+    p.references.characters[1].voice = "design";
+    const html = renderToStaticMarkup(<CharacterVoice story={story} project={p} reference={p.references.characters[0]} name="Mara" />);
+    expect(html).toContain("a voice made from these words");
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>.*Hear it/);
+    expect(sharedVoices(p)).toEqual([]);
   });
 });

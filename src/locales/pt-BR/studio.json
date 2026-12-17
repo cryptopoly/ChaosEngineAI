@@ -3785,7 +3785,10 @@
         "wordsLabel": "Como {name} soa nos clipes",
         "wordsAutomatic": "Automático: lido da aparência, por exemplo a voz de uma senhora idosa, suave, lenta",
         "wordsNote": "Quando {name} está na imagem, o clipe diz as falas com esta voz: idade, sotaque, tom e ritmo.",
-        "noteOffScreen": "As falas que {name} diz fora de cena usam esta voz."
+        "noteOffScreen": "As falas que {name} diz fora de cena usam esta voz.",
+        "noFit": "Nenhuma voz aqui soa como {name} ({sex, select, female {uma mulher} male {um homem} other {uma pessoa}}{age, select, old { mais velha} other {}}), então as falas que {name} diz fora de cena ou com uma voz ficam em silêncio. Escolha uma voz acima ou adicione em Voz > Modelos um modelo que cria uma voz a partir de palavras.",
+        "keepInClip": "Manter as falas de {name} no clipe",
+        "designNote": "As falas que {name} diz fora de cena usam uma voz feita com estas palavras, ouvida depois de faladas."
       }
     },
     "style": {

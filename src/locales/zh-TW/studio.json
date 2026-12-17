@@ -3785,7 +3785,10 @@
         "wordsLabel": "{name} 在片段中的聲音",
         "wordsAutomatic": "自動：根據外貌判斷，例如年長女性的聲音，輕柔，緩慢",
         "wordsNote": "{name} 在畫面中時，片段會用這個聲音說出台詞：年齡、口音、音色和語速。",
-        "noteOffScreen": "{name} 在畫面外說的台詞使用這個聲音。"
+        "noteOffScreen": "{name} 在畫面外說的台詞使用這個聲音。",
+        "noFit": "這裡沒有像 {name}（{age, select, old {年長的} other {}}{sex, select, female {女性} male {男性} other {人}}）的聲音，所以 {name} 在畫面外或由語音說的台詞保持靜音。請在上方選擇一個聲音，或在 語音 > 模型 中加入一個能用文字產生聲音的模型。",
+        "keepInClip": "把 {name} 的台詞留在片段裡",
+        "designNote": "{name} 在畫面外說的台詞使用由這些文字產生的聲音，說出後即可聽到。"
       }
     },
     "style": {

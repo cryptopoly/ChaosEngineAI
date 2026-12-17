@@ -20,6 +20,7 @@ import { usePictureDrop } from "../style/usePictureDrop";
 import { useWriter } from "../style/useWriter";
 import { useRefWords } from "./useRefWords";
 import { CharacterVoice } from "../../voices/CharacterVoice";
+import type { VoiceNoFit } from "../../voices/voicesApi";
 
 export interface RefCardProps {
   story: UseStoryboardResult;
@@ -33,9 +34,11 @@ export interface RefCardProps {
   primary?: boolean;
   /** Characters only: it is in none of the shots (review M5); the card says so, beside Remove. */
   inNoShot?: boolean;
+  /** Characters only: no voice here fits them (bug N), from the Cast step's lines state. */
+  voiceNoFit?: VoiceNoFit | null;
 }
 
-export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null, primary = false, inNoShot = false }: RefCardProps) {
+export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null, primary = false, inNoShot = false, voiceNoFit = null }: RefCardProps) {
   const { t } = useTranslation("studio");
   const [count, setCount] = useState<number>(DEFAULT_COUNT);
   const name = useRefWords(reference.name, reference.id);
@@ -175,7 +178,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
               {t("flow.cast.everyShot", { defaultValue: "In every shot" })}
             </label>
           ) : null}
-          {character ? <CharacterVoice story={story} project={project} reference={reference} name={shownName} /> : null}
+          {character ? <CharacterVoice story={story} project={project} reference={reference} name={shownName} noFit={voiceNoFit} /> : null}
           {inNoShot ? (
             <Callout>{t("flow.cast.inNoShot", { defaultValue: "{name} is in none of the shots, so the film does not wait for this picture. Tick {name} in a shot on Shots, or remove this card.", name: shownName })}</Callout>
           ) : null}

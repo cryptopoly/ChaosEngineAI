@@ -3785,7 +3785,10 @@
         "wordsLabel": null,
         "wordsAutomatic": null,
         "wordsNote": null,
-        "noteOffScreen": null
+        "noteOffScreen": null,
+        "noFit": null,
+        "keepInClip": null,
+        "designNote": null
       }
     },
     "style": {

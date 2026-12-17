@@ -6,6 +6,9 @@
 import type { StoryboardProject, StoryboardReference, StoryboardShot, StoryboardSpokenLine, StoryboardTake } from "../../../types";
 import { castInShot, castOutOf } from "../castLock";
 
+/** "Describe a voice" (`voice_speak.DESIGN_VOICE`): spoken from the character's voice words. */
+export const DESIGN_VOICE = "design";
+
 export type LineState = "spoken" | "stale" | "unspoken" | "inClip";
 
 type ShotLike = Pick<StoryboardShot, "lines" | "takes" | "activeTake" | "referenceImages" | "startFrom" | "holdStill" | "vocalClip" | "castOut">;
@@ -96,11 +99,25 @@ export function speakersWithoutVoice(project: StoryboardProject): StoryboardRefe
   return project.references.characters.filter((r) => talking.has(r.id) && !r.voice);
 }
 
+/** Bug N: a character's lines moved to a voice that their clip could say instead (they are in the picture), by shot:
+ * "Keep {name}'s lines in the clip" moves them back. */
+export function linesBackToClip(project: StoryboardProject, refId: string): Array<{ shotId: string; lineIds: string[] }> {
+  const out: Array<{ shotId: string; lineIds: string[] }> = [];
+  for (const shot of [...project.shots].sort((a, b) => a.order - b.order)) {
+    const ids = (shot.lines ?? [])
+      .filter((line) => line.speaker === refId && line.useVoice && lineInClip(project, shot, { ...line, useVoice: false }))
+      .map((line) => line.id);
+    if (ids.length) out.push({ shotId: shot.id, lineIds: ids });
+  }
+  return out;
+}
+
 /** Two characters sharing one voice: the names, so the Cast step can say so. */
 export function sharedVoices(project: Pick<StoryboardProject, "references">): string[][] {
   const by = new Map<string, string[]>();
   for (const ref of project.references.characters) {
-    if (!ref.voice) continue;
+    // "Describe a voice" is made from each character's own words, so two of them do not share one.
+    if (!ref.voice || ref.voice === DESIGN_VOICE) continue;
     by.set(ref.voice, [...(by.get(ref.voice) ?? []), ref.name.trim() || ref.id]);
   }
   return [...by.values()].filter((names) => names.length > 1);

@@ -425,6 +425,22 @@ class RestoreTests(Patched):
             self.assertFalse(room.restore())  # a batch between two of its steps
         self.assertTrue(room.restore())
 
+    def test_a_studio_render_that_frees_everything_brings_the_chat_model_back_afterwards(self):
+        state = FakeState()
+        state.runtime.unload_model = lambda reason: setattr(state.runtime, "loaded_model", None)
+        room = room_for(state)
+        with mock.patch.object(chat_room, "for_state", return_value=room):
+            from backend_service.routes.music import _chat_aside
+
+            with HEAVY_JOBS.slot("music", "ui", "song"):
+                _chat_aside(state)  # the Music Studio's XL model
+                self.assertIsNone(state.runtime.loaded_model)
+                self.assertEqual(room.phase, "away")
+                self.assertFalse(room.restore())  # not while the song is made
+        self.free = 50.0
+        self.assertTrue(room.restore())  # then the writer is back, so Studio Projects' Start is ready
+        self.assertEqual(state.loads[0].modelRef, "qwen")
+
     def test_not_while_a_run_goes_on_to_a_render_of_its_own(self):
         state, room = self.away()
         state._keep_going = SimpleNamespace(renders_next=lambda: True)  # the next character's pictures

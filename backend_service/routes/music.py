@@ -207,6 +207,16 @@ def cancel_music(request: Request) -> dict[str, Any]:
 # Load and unload
 # ---------------------------------------------------------------------------
 
+def _chat_aside(state: Any) -> None:
+    """The chat model makes way for the XL model and, where the chat room applies (not on a graphics card of its
+    own), is loaded again once the render is over, so the writer is back for Studio Projects (B1525 run fix 12)."""
+    from backend_service.helpers.chat_room import for_state
+
+    room = for_state(state)
+    if not (room.applies() and room.set_aside()):
+        state.runtime.unload_model("render")
+
+
 def _unload_other_heavy(request: Request, why: str, chat: bool = True) -> list[str]:
     """Free chat, image and video models before the XL model (it needs 47 GB on a 64 GB Mac). With ``chat`` False
     the chat model is left to the memory gate's chat room (``helpers/chat_room.py``), which unloads it only when the
@@ -216,7 +226,7 @@ def _unload_other_heavy(request: Request, why: str, chat: bool = True) -> list[s
     for label, unload in (
         ("image", lambda: state.image_runtime.unload()),
         ("video", lambda: state.video_runtime.unload()),
-        *((("chat", lambda: state.runtime.unload_model("render")),) if chat else ()),
+        *((("chat", lambda: _chat_aside(state)),) if chat else ()),
     ):
         try:
             unload()

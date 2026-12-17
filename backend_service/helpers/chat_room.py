@@ -243,6 +243,29 @@ class ChatRoom:
         self._watch()
         return True
 
+    def set_aside(self) -> bool:
+        """Unload the chat model for a render that frees everything before it starts (a Studio's XL music model) and
+        load it again afterwards, as for a project render (B1525 run fix 12: a song made in the Music Studio left the
+        writer unloaded, so Studio Projects' Start stayed off until it was loaded by hand). False with none loaded."""
+        from backend_service.keep_going.gpu_swap import launch_fields
+
+        with self._gate:
+            loaded = self.state.runtime.loaded_model
+            if loaded is None:
+                return False
+            share, fields = self.held_gb(), launch_fields(loaded)
+            self.phase = "unloading"
+            try:
+                self.state.runtime.unload_model("render")
+            except Exception:
+                self.phase = None
+                raise
+            self.fields, self.share_gb, self.phase = fields, share, "away"
+        self._log("info", f"Unloaded {fields.get('modelName') or fields.get('modelRef')} for a render that needs all "
+                          "the memory. It is loaded again afterwards.")
+        self._watch()
+        return True
+
     # ---- coming back ----
     def _busy(self) -> bool:
         from backend_service.helpers.job_queue import HEAVY_JOBS

@@ -409,6 +409,21 @@ class AmbienceTests(AmbienceCase):
         self.assertEqual(ambience.left(project), [])
         self.assertTrue(project.export.sound.levelClips)  # the rest of the sound settings stay
 
+    def test_beds_off_takes_a_made_bed_out_of_the_mix_and_on_brings_it_back(self):
+        from backend_service.storyboard.timeline import compute_timeline
+
+        project = self.film()
+        make, _calls = self.maker()
+        _job, project = self.run_job(project, maker=make)
+        bed_ids = {b.id for b in ambience.beds(project)}
+        self.assertEqual(len(bed_ids), 2)
+        self.assertTrue(bed_ids <= {a.id for a in compute_timeline(project).audio})
+        project = self.op(project, "edit_project", export={"sound": {"ambience": False}})
+        self.assertFalse(bed_ids & {a.id for a in compute_timeline(project).audio})  # out of the mix and the export
+        self.assertEqual({b.id for b in ambience.beds(project)}, bed_ids)  # kept in the project
+        project = self.op(project, "edit_project", export={"sound": {"ambience": True}})
+        self.assertTrue(bed_ids <= {a.id for a in compute_timeline(project).audio})
+
     @unittest.skipIf(_ffmpeg() is None, "ffmpeg is not available")
     def test_without_a_model_the_bed_is_cut_from_the_scenes_own_sound(self):
         project = self.new(shots=2)

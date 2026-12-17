@@ -136,6 +136,8 @@ def compute_timeline(project: Project, ready_only: bool = False) -> Timeline:
         if clip.status == "missing":
             timeline.problems.append(f"audio {clip.id} is missing its file and is left out")
             continue
+        if clip.role == "ambience" and not project.export.sound.ambience:
+            continue  # the ambience beds are off: a bed made earlier stays in the project, out of the mix
         if clip.anchor is not None:
             anchor = timeline.shot(clip.anchor.shotId)
             if anchor is None:

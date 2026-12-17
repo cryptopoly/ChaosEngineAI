@@ -65,6 +65,20 @@
   }
 }
 
+/* A phone (polish review M5): back, "Do the rest", the gear, Undo and Redo did not fit one line, so the buttons were
+   squeezed into narrow stacks. The buttons take a row of their own under the back link, then the navigation row. */
+@container project-header (max-width: 480px) {
+  .project-shell .project-shell__top > .project-shell__actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .project-shell .project-shell__top > .stage-rail {
+    grid-row: 3 / 5;
+  }
+}
+
 /* ---- Project settings: name and format in a popover ---- */
 .project-settings__button {
   display: inline-flex;

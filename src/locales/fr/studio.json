@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "Vide",
-    "broll": "Scène / plans de coupe",
-    "empty": "Aucun plan",
     "meta": "{aspect} · {shots, plural, one {# plan} other {# plans}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "Une foule en boîte de nuit sous des lumières colorées",
-        "title": "Foule"
-      },
-      "brollDetail": {
-        "prompt": "Pluie sur une vitre avec des reflets de néon, gros plan",
-        "title": "Détail"
-      },
-      "brollWide": {
-        "prompt": "Une rue animée au crépuscule, plan large",
-        "title": "Rue en plan large"
-      },
-      "socialEnd": {
-        "prompt": "Une révélation finale satisfaisante",
-        "title": "Chute"
-      },
-      "socialHook": {
-        "prompt": "Un moment audacieux et proche qui remplit le cadre",
-        "title": "Accroche"
-      },
-      "socialShow": {
-        "prompt": "L'idée principale en une image claire",
-        "title": "Montrer"
-      },
-      "storyEnd": {
-        "prompt": "Un dernier regard calme en arrière",
-        "title": "Fin"
-      },
-      "storyMeet": {
-        "prompt": "Le personnage principal au travail, tôt le matin",
-        "title": "Le héros"
-      },
-      "storyOpen": {
-        "prompt": "Une vue large du lieu de l'histoire",
-        "title": "Ouverture"
-      },
-      "storyPeak": {
-        "prompt": "Le moment où tout se joue",
-        "title": "Le sommet"
-      },
-      "storyTurn": {
-        "prompt": "Quelque chose d'inattendu arrive",
-        "title": "Le tournant"
-      }
-    },
     "startFrom": "Partir de",
-    "story": "Histoire courte",
-    "vertical": "Vertical réseaux sociaux",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# plan} other {# plans}}",
-    "sets": "{name} a réglé le format sur {aspect}, {resolution}, {fps} i/s. Modifiez-les ci-dessous.",
     "sample": "Film d'exemple",
     "musicVideoMeta": "Commence par la chanson",
     "musicVideoNote": "S'ouvre sur l'étape Chanson : ajoutez la chanson, puis découpez-la en plans. Format {aspect}, {resolution}, {fps} i/s ; modifiable ci-dessous.",
     "editorMeta": "Vos vidéos, images et musique",
     "editorNote": "S’ouvre sur l’Éditeur : ajoutez vos propres vidéos, images et musique, coupez-les et exportez un MP4. Rien n’est généré. Format {aspect}, {resolution}, {fps} fps ; changez-le ci-dessous.",
     "musicVideo": "Clip musical",
-    "editor": "Modifier mes propres fichiers"
+    "editor": "Modifier mes propres fichiers",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "Pas de voix (automatique)",
@@ -4469,7 +4420,8 @@
       "retry": null,
       "noModel": null,
       "startFailed": null
-    }
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,

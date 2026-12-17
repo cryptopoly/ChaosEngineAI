@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "空白",
-    "broll": "シーン / Bロール",
-    "empty": "ショットなし",
     "meta": "{aspect} · {shots, plural, other {# ショット}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "色とりどりの照明の下で動くナイトクラブの群衆",
-        "title": "群衆"
-      },
-      "brollDetail": {
-        "prompt": "ネオンが映る窓の雨、クローズアップ",
-        "title": "ディテール"
-      },
-      "brollWide": {
-        "prompt": "夕暮れのにぎやかな街の通り、ロングショット",
-        "title": "通りのロングショット"
-      },
-      "socialEnd": {
-        "prompt": "満足感のある最後の種明かし",
-        "title": "オチ"
-      },
-      "socialHook": {
-        "prompt": "画面いっぱいの大胆な近いショット",
-        "title": "つかみ"
-      },
-      "socialShow": {
-        "prompt": "要点をひとつの明快な画で",
-        "title": "見せる"
-      },
-      "storyEnd": {
-        "prompt": "静かに振り返る最後の一瞬",
-        "title": "エンディング"
-      },
-      "storyMeet": {
-        "prompt": "早朝、仕事をする主人公",
-        "title": "主人公の登場"
-      },
-      "storyOpen": {
-        "prompt": "物語の舞台を見渡すロングショット",
-        "title": "オープニング"
-      },
-      "storyPeak": {
-        "prompt": "すべてがかかった瞬間",
-        "title": "クライマックス"
-      },
-      "storyTurn": {
-        "prompt": "思いがけないことが起きる",
-        "title": "転換"
-      }
-    },
     "startFrom": "開始方法",
-    "story": "短編",
-    "vertical": "縦型ソーシャル",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, other {# ショット}}",
-    "sets": "{name} が形式を {aspect}、{resolution}、{fps} fps に設定しました。下で変更できます。",
     "sample": "サンプル映画",
     "musicVideoMeta": "曲から始める",
     "musicVideoNote": "「曲」のステージで開きます。曲を追加して、ショットに切り分けましょう。形式は {aspect}、{resolution}、{fps} fps です。下で変更できます。",
     "editorMeta": "自分の動画、画像、音楽",
     "editorNote": "エディターで開きます。自分の動画、画像、音楽を追加し、トリミングして MP4 に書き出します。何も生成しません。形式は {aspect}、{resolution}、{fps} fps です。下で変更できます。",
     "musicVideo": "ミュージックビデオ",
-    "editor": "自分のファイルを編集"
+    "editor": "自分のファイルを編集",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "音声なし (自動)",
@@ -4469,7 +4420,8 @@
       "retry": null,
       "noModel": null,
       "startFailed": null
-    }
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,

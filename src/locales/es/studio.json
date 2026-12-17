@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "En blanco",
-    "broll": "Escena / recursos",
-    "empty": "Sin planos",
     "meta": "{aspect} · {shots, plural, one {# plano} other {# planos}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "Una multitud en una discoteca bajo luces de colores",
-        "title": "Multitud"
-      },
-      "brollDetail": {
-        "prompt": "Lluvia en una ventana con reflejos de neón, primer plano",
-        "title": "Detalle"
-      },
-      "brollWide": {
-        "prompt": "Una calle concurrida al anochecer, plano general",
-        "title": "Calle en plano general"
-      },
-      "socialEnd": {
-        "prompt": "Una revelación final satisfactoria",
-        "title": "Remate"
-      },
-      "socialHook": {
-        "prompt": "Un momento audaz y cercano que llena el encuadre",
-        "title": "Gancho"
-      },
-      "socialShow": {
-        "prompt": "La idea principal en una imagen clara",
-        "title": "Muéstralo"
-      },
-      "storyEnd": {
-        "prompt": "Una última mirada tranquila atrás",
-        "title": "Final"
-      },
-      "storyMeet": {
-        "prompt": "El personaje principal trabajando, de madrugada",
-        "title": "El protagonista"
-      },
-      "storyOpen": {
-        "prompt": "Una vista amplia del lugar de la historia",
-        "title": "Apertura"
-      },
-      "storyPeak": {
-        "prompt": "El momento en que todo está en juego",
-        "title": "El clímax"
-      },
-      "storyTurn": {
-        "prompt": "Llega algo inesperado",
-        "title": "El giro"
-      }
-    },
     "startFrom": "Empezar desde",
-    "story": "Relato corto",
-    "vertical": "Vertical para redes",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# plano} other {# planos}}",
-    "sets": "{name} fijó el formato en {aspect}, {resolution}, {fps} fps. Cámbialos abajo.",
     "sample": "Película de ejemplo",
     "musicVideoMeta": "Empieza con la canción",
     "musicVideoNote": "Se abre en la etapa Canción: añade la canción y luego córtala en planos. Formato {aspect}, {resolution}, {fps} fps; cámbialo abajo.",
     "editorMeta": "Tus videos, imágenes y música",
     "editorNote": "Se abre en el Editor: añade tus propios videos, imágenes y música, recórtalos y exporta un MP4. No se genera nada. Formato {aspect}, {resolution}, {fps} fps; cámbialo abajo.",
     "musicVideo": "Videoclip musical",
-    "editor": "Editar mis propios archivos"
+    "editor": "Editar mis propios archivos",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "Sin voz (automático)",
@@ -4469,7 +4420,8 @@
       "retry": null,
       "noModel": null,
       "startFailed": null
-    }
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,

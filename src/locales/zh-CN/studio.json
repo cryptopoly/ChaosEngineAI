@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "空白",
-    "broll": "场景 / 空镜",
-    "empty": "没有镜头",
     "meta": "{aspect} · {shots, plural, other {# 个镜头}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "彩色灯光下涌动的夜店人群",
-        "title": "人群"
-      },
-      "brollDetail": {
-        "prompt": "窗上的雨滴映着霓虹，特写",
-        "title": "细节"
-      },
-      "brollWide": {
-        "prompt": "黄昏时繁忙的城市街道，远景",
-        "title": "街道远景"
-      },
-      "socialEnd": {
-        "prompt": "令人满意的结尾揭晓",
-        "title": "收尾"
-      },
-      "socialHook": {
-        "prompt": "一个大胆、充满画面的近景",
-        "title": "开场钩子"
-      },
-      "socialShow": {
-        "prompt": "用一个清晰画面表达主旨",
-        "title": "展示"
-      },
-      "storyEnd": {
-        "prompt": "安静地回头看最后一眼",
-        "title": "结尾"
-      },
-      "storyMeet": {
-        "prompt": "清晨工作中的主角",
-        "title": "主角登场"
-      },
-      "storyOpen": {
-        "prompt": "故事发生地的全景",
-        "title": "开场"
-      },
-      "storyPeak": {
-        "prompt": "一切悬而未决的时刻",
-        "title": "高潮"
-      },
-      "storyTurn": {
-        "prompt": "意外发生了",
-        "title": "转折"
-      }
-    },
     "startFrom": "起点",
-    "story": "短篇故事",
-    "vertical": "竖屏社交",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, other {# 个镜头}}",
-    "sets": "{name} 已将格式设为 {aspect}、{resolution}、{fps} fps。可在下方更改。",
     "sample": "示例影片",
     "musicVideoMeta": "从歌曲开始",
     "musicVideoNote": "打开后进入“歌曲”阶段：先添加歌曲，再把它剪成镜头。格式 {aspect}、{resolution}、{fps} fps；可在下方更改。",
     "editorMeta": "你自己的视频、图片和音乐",
     "editorNote": "在编辑器中打开：添加你自己的视频、图片和音乐，剪辑后导出 MP4。不会生成任何内容。格式 {aspect}、{resolution}、{fps} fps；可在下方更改。",
     "musicVideo": "音乐视频",
-    "editor": "编辑我自己的文件"
+    "editor": "编辑我自己的文件",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "无声音（自动）",
@@ -4469,7 +4420,8 @@
       "retry": null,
       "noModel": null,
       "startFailed": null
-    }
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,

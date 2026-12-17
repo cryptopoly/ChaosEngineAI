@@ -88,8 +88,8 @@ export function ProjectDialog({
       ? t("templates.editorMeta", { defaultValue: "Your videos, pictures and music" })
       : item.musicVideo
       ? t("templates.musicVideoMeta", { defaultValue: "Starts with the song" })
-      : item.shots.length === 0
-      ? t("templates.empty", { defaultValue: "No shots" })
+      : !item.sample
+      ? t("templates.blankMeta", { defaultValue: "Shots planned on Overview" })
       : t("templates.metaFormat", {
           defaultValue: "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# shot} other {# shots}}",
           aspect: item.aspect,
@@ -181,17 +181,13 @@ export function ProjectDialog({
                       fps,
                     })}
                   </p>
-                ) : template !== "blank" ? (
+) : (
                   <p className="muted-text" role="status">
-                    {t("templates.sets", {
-                      defaultValue: "{name} set the format to {aspect}, {resolution}, {fps} fps. Change any of them below.",
-                      name: templateLabel(templateById(template)),
-                      aspect,
-                      resolution: RESOLUTION_ALIAS[resolution] ?? resolution,
-                      fps,
+                    {t("templates.blankNote", {
+                      defaultValue: "Opens on Overview, where you write the brief and pick the shot list: Trailer, Dialogue scene, Music video, or free.",
                     })}
                   </p>
-                ) : null}
+                )}
               </div>
               {templateById(template).sample ? null : (
                 <>

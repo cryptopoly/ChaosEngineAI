@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "빈 프로젝트",
-    "broll": "장면 / B롤",
-    "empty": "샷 없음",
     "meta": "{aspect} · {shots, plural, other {컷 #개}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "화려한 조명 아래 움직이는 나이트클럽 인파",
-        "title": "인파"
-      },
-      "brollDetail": {
-        "prompt": "네온이 비치는 창문의 빗방울, 클로즈업",
-        "title": "디테일"
-      },
-      "brollWide": {
-        "prompt": "해 질 녘 붐비는 도시 거리, 와이드 샷",
-        "title": "넓은 거리"
-      },
-      "socialEnd": {
-        "prompt": "만족스러운 마지막 반전",
-        "title": "마무리"
-      },
-      "socialHook": {
-        "prompt": "화면을 채우는 과감한 근접 순간",
-        "title": "후킹"
-      },
-      "socialShow": {
-        "prompt": "핵심 아이디어를 한 장면으로",
-        "title": "보여 주기"
-      },
-      "storyEnd": {
-        "prompt": "조용히 뒤돌아보는 마지막 장면",
-        "title": "엔딩"
-      },
-      "storyMeet": {
-        "prompt": "이른 아침 일하는 주인공",
-        "title": "주인공 소개"
-      },
-      "storyOpen": {
-        "prompt": "이야기가 펼쳐지는 곳의 넓은 장면",
-        "title": "오프닝"
-      },
-      "storyPeak": {
-        "prompt": "모든 것이 걸린 순간",
-        "title": "절정"
-      },
-      "storyTurn": {
-        "prompt": "뜻밖의 일이 생긴다",
-        "title": "전환"
-      }
-    },
     "startFrom": "시작 방법",
-    "story": "짧은 이야기",
-    "vertical": "세로 소셜",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, other {컷 #개}}",
-    "sets": "{name}이(가) 형식을 {aspect}, {resolution}, {fps}fps로 설정했습니다. 아래에서 바꿀 수 있습니다.",
     "sample": "샘플 영상",
     "musicVideoMeta": "노래로 시작",
     "musicVideoNote": "노래 단계에서 시작합니다. 노래를 추가한 다음 컷으로 나누세요. 형식은 {aspect}, {resolution}, {fps} fps이며 아래에서 변경할 수 있습니다.",
     "editorMeta": "내 비디오, 이미지, 음악",
     "editorNote": "편집기에서 열립니다. 내 비디오, 이미지, 음악을 추가하고 다듬은 다음 MP4로 내보내세요. 생성되는 것은 없습니다. 형식 {aspect}, {resolution}, {fps} fps. 아래에서 바꿀 수 있습니다.",
     "musicVideo": "뮤직비디오",
-    "editor": "내 파일 편집"
+    "editor": "내 파일 편집",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "음성 없음(자동)",
@@ -4469,7 +4420,8 @@
       "retry": null,
       "noModel": null,
       "startFailed": null
-    }
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,

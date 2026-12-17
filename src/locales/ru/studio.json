@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "Пустой",
-    "broll": "Сцена / перебивки",
-    "empty": "Нет планов",
     "meta": "{aspect} · {shots, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "Толпа в ночном клубе под цветными огнями",
-        "title": "Толпа"
-      },
-      "brollDetail": {
-        "prompt": "Дождь на окне с неоновыми отражениями, крупный план",
-        "title": "Деталь"
-      },
-      "brollWide": {
-        "prompt": "Оживлённая городская улица в сумерках, общий план",
-        "title": "Улица общим планом"
-      },
-      "socialEnd": {
-        "prompt": "Яркая развязка в конце",
-        "title": "Развязка"
-      },
-      "socialHook": {
-        "prompt": "Смелый крупный момент на весь кадр",
-        "title": "Зацепка"
-      },
-      "socialShow": {
-        "prompt": "Главная идея в одной понятной картинке",
-        "title": "Покажите"
-      },
-      "storyEnd": {
-        "prompt": "Тихий последний взгляд назад",
-        "title": "Финал"
-      },
-      "storyMeet": {
-        "prompt": "Главный герой за работой, раннее утро",
-        "title": "Герой"
-      },
-      "storyOpen": {
-        "prompt": "Общий вид места действия",
-        "title": "Начало"
-      },
-      "storyPeak": {
-        "prompt": "Момент, когда всё решается",
-        "title": "Кульминация"
-      },
-      "storyTurn": {
-        "prompt": "Происходит что-то неожиданное",
-        "title": "Поворот"
-      }
-    },
     "startFrom": "Начать с",
-    "story": "Короткая история",
-    "vertical": "Вертикальное видео",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}}",
-    "sets": "{name} задал формат {aspect}, {resolution}, {fps} к/с. Измените его ниже.",
     "sample": "Пример фильма",
     "musicVideoMeta": "Начинается с песни",
     "musicVideoNote": "Открывается на этапе «Песня»: добавьте песню, затем нарежьте её на шоты. Формат {aspect}, {resolution}, {fps} к/с; измените его ниже.",
     "editorMeta": "Ваши видео, изображения и музыка",
     "editorNote": "Открывается в «Редакторе»: добавьте свои видео, изображения и музыку, подрежьте их и экспортируйте MP4. Ничего не генерируется. Формат {aspect}, {resolution}, {fps} fps; измените его ниже.",
     "musicVideo": "Музыкальное видео",
-    "editor": "Править мои файлы"
+    "editor": "Править мои файлы",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "Без голоса (автоматически)",
@@ -4469,7 +4420,8 @@
       "retry": null,
       "noModel": null,
       "startFailed": null
-    }
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,

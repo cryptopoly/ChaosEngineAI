@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "Blank",
-    "broll": "Scene / b-roll",
-    "empty": "No shots",
     "meta": "{aspect} · {shots, plural, one {# shot} other {# shots}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "A nightclub crowd moving under coloured lights",
-        "title": "Crowd"
-      },
-      "brollDetail": {
-        "prompt": "Rain on a window with neon reflections, close up",
-        "title": "Detail"
-      },
-      "brollWide": {
-        "prompt": "A busy city street at dusk, wide shot",
-        "title": "Wide street"
-      },
-      "socialEnd": {
-        "prompt": "A satisfying final reveal",
-        "title": "Payoff"
-      },
-      "socialHook": {
-        "prompt": "A bold, close moment filling the frame",
-        "title": "Hook"
-      },
-      "socialShow": {
-        "prompt": "The main idea shown in one clear picture",
-        "title": "Show it"
-      },
-      "storyEnd": {
-        "prompt": "A quiet last look back",
-        "title": "Ending"
-      },
-      "storyMeet": {
-        "prompt": "The main character at work, early morning",
-        "title": "Meet the hero"
-      },
-      "storyOpen": {
-        "prompt": "A wide view of where the story happens",
-        "title": "Opening"
-      },
-      "storyPeak": {
-        "prompt": "The moment everything is at stake",
-        "title": "The peak"
-      },
-      "storyTurn": {
-        "prompt": "Something unexpected arrives",
-        "title": "The turn"
-      }
-    },
     "startFrom": "Start from",
-    "story": "Short story",
-    "vertical": "Vertical social",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# shot} other {# shots}}",
-    "sets": "{name} set the format to {aspect}, {resolution}, {fps} fps. Change any of them below.",
     "sample": "Sample film",
     "musicVideoMeta": "Starts with the song",
     "musicVideoNote": "Opens on the Song stage: add the song, then cut it into shots. Format {aspect}, {resolution}, {fps} fps; change it below.",
     "editorMeta": "Your videos, pictures and music",
     "editorNote": "Opens on the Editor: add your own videos, pictures and music, trim them and export an MP4. Nothing is generated. Format {aspect}, {resolution}, {fps} fps; change it below.",
     "musicVideo": "Music video",
-    "editor": "Edit my own files"
+    "editor": "Edit my own files",
+    "blankMeta": "Shots planned on Overview",
+    "blankNote": "Opens on Overview, where you write the brief and pick the shot list: Trailer, Dialogue scene, Music video, or free."
   },
   "voicePicker": {
     "automatic": "No voice (automatic)",
@@ -4469,7 +4420,8 @@
       "retry": "Try again",
       "noModel": "No ambience can be made yet: no sound model is installed, and the clips have no sound to cut it from. Get one under Music > Models.",
       "startFailed": "Making the ambience could not start. Try again."
-    }
+    },
+    "doTheRestShort": "Do the rest"
   },
   "colourFinish": {
     "shotN": "Shot {n}",

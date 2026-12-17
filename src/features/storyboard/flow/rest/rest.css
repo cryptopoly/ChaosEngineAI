@@ -37,3 +37,12 @@
 .flow-rest-dialog__total { margin: 8px 0; }
 .flow-rest-dialog__problems { margin: 8px 0 0; padding: 8px 12px; list-style: none; border: 1px solid var(--danger, #d66); border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
 .flow-rest-dialog__problems li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* A phone (polish review M5): the label was squeezed into four lines beside Undo and Redo, so it is the short one there
+   (its name stays "Do the rest for me"); `projectNav.css` gives the header's buttons a row of their own. */
+.project-shell__do-rest { white-space: nowrap; }
+.project-shell__do-rest > svg { flex: none; }
+.flow-rest__short { display: none; }
+@container project-header (max-width: 480px) {
+  .flow-rest__long { display: none; }
+  .flow-rest__short { display: inline; }
+}

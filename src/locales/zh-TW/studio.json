@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "空白",
-    "broll": "場景 / 空景",
-    "empty": "沒有鏡頭",
     "meta": "{aspect} · {shots, plural, one {# 個鏡頭} other {# 個鏡頭}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "彩色燈光下湧動的夜店人群",
-        "title": "人群"
-      },
-      "brollDetail": {
-        "prompt": "窗上的雨滴映著霓虹，特寫",
-        "title": "細節"
-      },
-      "brollWide": {
-        "prompt": "黃昏時繁忙的城市街道，遠景",
-        "title": "街道遠景"
-      },
-      "socialEnd": {
-        "prompt": "令人滿意的結尾揭曉",
-        "title": "收尾"
-      },
-      "socialHook": {
-        "prompt": "一個大膽、填滿畫面的近景",
-        "title": "開場鉤子"
-      },
-      "socialShow": {
-        "prompt": "用一個清楚的畫面表達主旨",
-        "title": "展示"
-      },
-      "storyEnd": {
-        "prompt": "安靜地回頭看最後一眼",
-        "title": "結尾"
-      },
-      "storyMeet": {
-        "prompt": "清晨工作中的主角",
-        "title": "主角登場"
-      },
-      "storyOpen": {
-        "prompt": "故事發生地的全景",
-        "title": "開場"
-      },
-      "storyPeak": {
-        "prompt": "一切懸而未決的時刻",
-        "title": "高潮"
-      },
-      "storyTurn": {
-        "prompt": "意外發生了",
-        "title": "轉折"
-      }
-    },
     "startFrom": "起點",
-    "story": "短篇故事",
-    "vertical": "直式社群",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# 個鏡頭} other {# 個鏡頭}}",
-    "sets": "{name} 已將格式設為 {aspect}、{resolution}、{fps} fps。可在下方變更。",
     "sample": "範例影片",
     "musicVideoMeta": "從歌曲開始",
     "musicVideoNote": "開啟後進入「歌曲」階段：先新增歌曲，再把它剪成鏡頭。格式 {aspect}、{resolution}、{fps} fps；可在下方變更。",
     "editorMeta": "您自己的影片、圖片與音樂",
     "editorNote": "在編輯器中開啟：加入您自己的影片、圖片與音樂，剪輯後匯出 MP4。不會產生任何內容。格式 {aspect}、{resolution}、{fps} fps；可在下方變更。",
     "musicVideo": "音樂影片",
-    "editor": "編輯我自己的檔案"
+    "editor": "編輯我自己的檔案",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "無聲音（自動）",
@@ -4469,7 +4420,8 @@
       "retry": null,
       "noModel": null,
       "startFailed": null
-    }
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,

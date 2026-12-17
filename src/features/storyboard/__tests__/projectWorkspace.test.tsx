@@ -29,7 +29,7 @@ import { navItems, selectedNavItem } from "../guide/navLogic";
 import { ProjectSettingsPopover } from "../ProjectSettingsPopover";
 import { leaveMissingProject, shellState } from "../ProjectShell";
 import { ProjectShellHeader } from "../ProjectShellHeader";
-import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../projectTemplates";
+import { PROJECT_TEMPLATES, templateById } from "../projectTemplates";
 import { canPlaySample, groupVoices, voiceLabel } from "../voicePickerLogic";
 
 function memoryStorage(): Storage {
@@ -269,15 +269,10 @@ describe("new project templates", () => {
     }
   });
 
-  it("vertical social is 9:16 at 1080p, and the scene template needs no character", () => {
-    const vertical = templateById("vertical");
-    expect([vertical.aspect, vertical.resolution]).toEqual(["9:16", "1080p"]);
-    expect(sizeFor(vertical.aspect, vertical.resolution)).toEqual({ width: 1080, height: 1920 });
-    const broll = templateById("broll");
-    expect(broll.shots.length).toBeGreaterThan(0);
+  it("offers the kind of project only: no choice writes shots, the shot list is picked on Overview (polish review M6)", () => {
+    expect(PROJECT_TEMPLATES.map((template) => template.id)).toEqual(["blank", "musicVideo", "editor", "sample"]);
+    for (const template of PROJECT_TEMPLATES.filter((item) => !item.sample)) expect(template.shots).toEqual([]);
     expect(templateById("missing").id).toBe("blank");
-    const args = templateShotArgs(broll, (s) => ({ title: s.title.toUpperCase(), stillPrompt: s.stillPrompt }));
-    expect(args[0]).toEqual({ title: broll.shots[0].title.toUpperCase(), stillPrompt: broll.shots[0].stillPrompt, seconds: broll.shots[0].seconds });
   });
 });
 

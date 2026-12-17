@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "Leer",
-    "broll": "Szene / B-Roll",
-    "empty": "Keine Shots",
     "meta": "{aspect} · {shots, plural, one {# Shot} other {# Shots}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "Eine Clubmenge in bunten Lichtern",
-        "title": "Menge"
-      },
-      "brollDetail": {
-        "prompt": "Regen an einem Fenster mit Neonspiegelungen, Nahaufnahme",
-        "title": "Detail"
-      },
-      "brollWide": {
-        "prompt": "Eine belebte Stadtstraße in der Dämmerung, Totale",
-        "title": "Weite Straße"
-      },
-      "socialEnd": {
-        "prompt": "Eine befriedigende Auflösung am Schluss",
-        "title": "Pointe"
-      },
-      "socialHook": {
-        "prompt": "Ein mutiger, naher Moment, der das Bild füllt",
-        "title": "Aufhänger"
-      },
-      "socialShow": {
-        "prompt": "Die Hauptidee in einem klaren Bild",
-        "title": "Zeig es"
-      },
-      "storyEnd": {
-        "prompt": "Ein stiller letzter Blick zurück",
-        "title": "Ende"
-      },
-      "storyMeet": {
-        "prompt": "Die Hauptfigur bei der Arbeit, früh am Morgen",
-        "title": "Die Hauptfigur"
-      },
-      "storyOpen": {
-        "prompt": "Ein weiter Blick auf den Ort der Geschichte",
-        "title": "Anfang"
-      },
-      "storyPeak": {
-        "prompt": "Der Moment, in dem alles auf dem Spiel steht",
-        "title": "Der Höhepunkt"
-      },
-      "storyTurn": {
-        "prompt": "Etwas Unerwartetes kommt",
-        "title": "Die Wende"
-      }
-    },
     "startFrom": "Beginnen mit",
-    "story": "Kurzgeschichte",
-    "vertical": "Hochformat Social",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# Shot} other {# Shots}}",
-    "sets": "{name} hat das Format auf {aspect}, {resolution}, {fps} fps gesetzt. Du kannst alles unten ändern.",
     "sample": "Beispielfilm",
     "musicVideoMeta": "Beginnt mit dem Song",
     "musicVideoNote": "Öffnet im Schritt „Song“: Füge den Song hinzu und schneide ihn dann in Shots. Format {aspect}, {resolution}, {fps} fps; unten änderbar.",
     "editorMeta": "Deine Videos, Bilder und Musik",
     "editorNote": "Öffnet im Editor: Füge eigene Videos, Bilder und Musik hinzu, schneide sie und exportiere ein MP4. Es wird nichts generiert. Format {aspect}, {resolution}, {fps} fps; ändere es unten.",
     "musicVideo": "Musikvideo",
-    "editor": "Eigene Dateien bearbeiten"
+    "editor": "Eigene Dateien bearbeiten",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "Keine Stimme (automatisch)",
@@ -4469,7 +4420,8 @@
       "retry": null,
       "noModel": null,
       "startFailed": null
-    }
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,

@@ -3083,67 +3083,18 @@
   },
   "templates": {
     "blank": "chIm",
-    "broll": "Daq / b-roll",
-    "empty": "'ay' Hutlh",
     "meta": "{aspect} · {shots, plural, other {# 'ay''}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "ram Quj pa' ghom, wov nguv bIngDaq vIH",
-        "title": "ghom"
-      },
-      "brollDetail": {
-        "prompt": "QorwaghDaq SIS, neon wov Hab, Sum",
-        "title": "De' mach"
-      },
-      "brollWide": {
-        "prompt": "veng He Sagh, choS, mIllogh tIn",
-        "title": "He tIn"
-      },
-      "socialEnd": {
-        "prompt": "Qav cha', Quch",
-        "title": "Qav"
-      },
-      "socialHook": {
-        "prompt": "poH Sum HoS, mIllogh teb",
-        "title": "chu'wI'"
-      },
-      "socialShow": {
-        "prompt": "wa' mIllogh Sayqu'Daq qech tIn",
-        "title": "yIcha'"
-      },
-      "storyEnd": {
-        "prompt": "Qav bej tam, cheghbogh",
-        "title": "Dor"
-      },
-      "storyMeet": {
-        "prompt": "vumtaHvIS ghot tIn, po 'eq",
-        "title": "SuvwI' yIqIH"
-      },
-      "storyOpen": {
-        "prompt": "lut Daq, mIllogh tIn",
-        "title": "tagh"
-      },
-      "storyPeak": {
-        "prompt": "Hoch Qob poH",
-        "title": "'aqroS"
-      },
-      "storyTurn": {
-        "prompt": "pay' vay' paw",
-        "title": "choH"
-      }
-    },
     "startFrom": "tagh Hal",
-    "story": "lut run",
-    "vertical": "'ab tIn, web",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, other {# 'ay''}}",
-    "sets": "chen wIvta' {name}: {aspect}, {resolution}, {fps} fps. bIngDaq Hoch DachoHlaH.",
     "sample": null,
     "musicVideoMeta": null,
     "musicVideoNote": null,
     "editorMeta": null,
     "editorNote": null,
     "musicVideo": null,
-    "editor": null
+    "editor": null,
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "ghogh Hutlh (De'wI' wIv)",
@@ -4469,7 +4420,8 @@
       "retry": null,
       "noModel": null,
       "startFailed": null
-    }
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,

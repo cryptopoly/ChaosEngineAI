@@ -85,10 +85,13 @@ export function DoTheRest({ lead, stepNames, busy = false, project, ready, chat,
       : t("flow.rest.title", { defaultValue: "Runs the steps that are not done yet, in order, and takes the first picture of each. Stops before Export." });
   return (
     <span className="flow-rest" data-testid="do-the-rest">
+      {/* At phone width the label is "Do the rest" (polish review M5); the button's name stays the full one. */}
       <button type="button" className="secondary-button project-shell__do-rest" disabled={off} title={title}
+        aria-label={t("flow.doTheRest", { defaultValue: "Do the rest for me" })}
         onClick={() => { setTried(false); setAsking(true); }}>
         <PenIcon />
-        {t("flow.doTheRest", { defaultValue: "Do the rest for me" })}
+        <span className="flow-rest__long" aria-hidden="true">{t("flow.doTheRest", { defaultValue: "Do the rest for me" })}</span>
+        <span className="flow-rest__short" aria-hidden="true">{t("flow.doTheRestShort", { defaultValue: "Do the rest" })}</span>
       </button>
       {problem ? (
         <span className="flow-rest__problem" role="alert">

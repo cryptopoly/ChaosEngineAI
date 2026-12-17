@@ -14,7 +14,7 @@ import { leadStatus, minutesLeft } from "../lead/leadStatus";
 import { restControl } from "../flow/rest/restLogic";
 import { LeadStatusLine } from "../lead/LeadStatusLine";
 import { readDismissed, writeDismissed, writerPicksByStep } from "../lead/runNotes";
-import { leadIsBusy } from "../lead/useLead";
+import { leadIsBusy, restKey } from "../lead/useLead";
 import { cardStatus } from "../useStoryboardProjects";
 
 function ready(over: Partial<LeadReady> = {}): LeadReady {
@@ -256,6 +256,15 @@ describe("what a run's render makes, in the step's words", () => {
     expect(leadStatus(snapshot({ ...waiting, rest: { current: "timeline", steps: [], making: false } as never }), true).state).toBe("thinking");
     expect(leadStatus(snapshot({ ...waiting, rest: { current: "timeline", steps: [], making: true } as never }), true)).toMatchObject({ state: "rendering", jobWhat: { step: "timeline" } });
     expect(leadStatus(snapshot({ ...waiting, rest: { current: "timeline", steps: [] } as never }), true).state).toBe("rendering"); // older backend
+  });
+
+  it("the project is reloaded when Do the rest's own steps move on, not only when the run ends (re-run 17 Dec)", () => {
+    const at = (current: string, lines: number, making: boolean) =>
+      restKey({ rest: { current, making, steps: [{ id: "timeline", state: "todo", lines }] } as never });
+    expect(at("timeline", 8, true)).toBe(at("timeline", 8, true));
+    expect(at("timeline", 0, true)).not.toBe(at("timeline", 8, true)); // the lines were spoken
+    expect(at("timeline", 0, false)).not.toBe(at("timeline", 0, true)); // the ambience was made
+    expect(restKey(null)).toBe("");
   });
 
   it("the header names the step being made (run 2 bug 10)", () => {

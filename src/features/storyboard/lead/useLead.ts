@@ -18,6 +18,16 @@ export function leadIsBusy(lead: LeadSnapshot | null): boolean {
   return Boolean(lead && (lead.turn.running || lead.kept?.length || (lead.run && lead.run.state !== "stopped")));
 }
 
+/**
+ * Where "Do the rest" is, as a key: it changes when the app's own steps move on (the lines spoken, the ambience or
+ * the music made), so the project is reloaded then and not only when the run ends (re-run 17 Dec: Overview said "no
+ * sound yet" with the lines and a bed placed).
+ */
+export function restKey(lead: Pick<LeadSnapshot, "rest"> | null): string {
+  const rest = lead?.rest;
+  return rest ? JSON.stringify([rest.current, rest.making ?? null, rest.steps]) : "";
+}
+
 const defaultApi = { fetchLead, startLead, stopLead };
 
 export interface UseLeadResult {
@@ -39,6 +49,7 @@ export function useLead(projectId: string, enabled: boolean, onProjectChanged?: 
   const have = useRef(0);
   const changed = useRef(onProjectChanged);
   const wasBusy = useRef(false);
+  const lastRest = useRef<string | null>(null);
   // Bumped after an action, so the next read comes at the working pace at once.
   const [kick, setKick] = useState(0);
   useEffect(() => {
@@ -47,6 +58,7 @@ export function useLead(projectId: string, enabled: boolean, onProjectChanged?: 
   useEffect(() => {
     // Another project: nothing of the last one's thread may show while the first read is on its way.
     have.current = 0;
+    lastRest.current = null;
     wasBusy.current = false;
     setMessages([]);
     setLead(null);
@@ -62,7 +74,10 @@ export function useLead(projectId: string, enabled: boolean, onProjectChanged?: 
     setLead(next);
     // The lead edits the project and makes takes: reload it when a reply lands and when the work ends.
     const nowBusy = leadIsBusy(next);
-    if (next.messages || (wasBusy.current && !nowBusy)) changed.current?.();
+    const rest = restKey(next);
+    const moved = lastRest.current !== null && lastRest.current !== rest;
+    lastRest.current = rest;
+    if (next.messages || (wasBusy.current && !nowBusy) || moved) changed.current?.();
     wasBusy.current = nowBusy;
   }, [projectId]);
 

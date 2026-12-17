@@ -2646,13 +2646,11 @@
         "mix": "混合声音",
         "normalise": "统一镜头音量"
       },
-      "pixels": "{width} × {height} 像素。",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "导出时重新取景；镜头不会重新生成。",
       "resume": "继续导出",
       "resumeNote": "{total} 个镜头中已有 {ready} 个完成，将被复用。",
       "retry": "重试",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "放大附加组件尚未安装，因此选择此项时导出无法开始。请安装它，或改选“标准拉伸”。",
       "methodOpenUpscale": "打开“放大”标签",
       "anyway": "仍然导出",
-      "whyLead": "负责人完成前，导出不可用。"
+      "whyLead": "负责人完成前，导出不可用。",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "导入音频",
     "importAudioPath": "音频文件路径",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "最后会用 AI 放大器放大到 {size}。"
+      "upscaleSharp": "最后会用 AI 放大器放大到 {size}。",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "没有会阻止导出的问题。",
     "stopsVideoTools": "视频工具尚未安装:请在下方安装,然后即可导出。",
@@ -4464,6 +4471,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

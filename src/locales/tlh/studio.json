@@ -2646,13 +2646,11 @@
         "mix": "wab DuD",
         "normalise": "'ay' rapmoH"
       },
-      "pixels": "{width} × {height} px.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "ngeHlu'DI' chen choHlu'; 'ay' chenmoHqa'be'lu'.",
       "resume": "ngeH yItaH",
       "resumeNote": "{total}vo' {ready} 'ay' rInpu' 'ej lo'qa'lu'.",
       "retry": "yInIDqa'",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": null,
       "methodOpenUpscale": null,
       "anyway": null,
-      "whyLead": null
+      "whyLead": null,
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "wab yIqem",
     "importAudioPath": "wab nav He",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": null
+      "upscaleSharp": null,
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": null,
     "stopsVideoTools": null,
@@ -4464,6 +4471,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

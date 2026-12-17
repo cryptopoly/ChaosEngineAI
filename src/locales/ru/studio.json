@@ -2646,13 +2646,11 @@
         "mix": "Микширование звука",
         "normalise": "Нормализация шотов"
       },
-      "pixels": "{width} × {height} пикс.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "Кадрирование меняется при экспорте; шоты не создаются заново.",
       "resume": "Продолжить экспорт",
       "resumeNote": "{ready} из {total} шотов уже готовы и будут использованы повторно.",
       "retry": "Повторить",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "Дополнение «Увеличение» не установлено, поэтому экспорт с таким выбором не запустится. Установите его или выберите «Обычное растяжение».",
       "methodOpenUpscale": "Открыть вкладку «Увеличение»",
       "anyway": "Всё равно экспортировать",
-      "whyLead": "Экспорт выключен, пока руководитель не закончит."
+      "whyLead": "Экспорт выключен, пока руководитель не закончит.",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "Импортировать аудио",
     "importAudioPath": "Путь к аудиофайлу",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "В конце он увеличивается до {size} с помощью ИИ."
+      "upscaleSharp": "В конце он увеличивается до {size} с помощью ИИ.",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "Ничто не мешает экспорту.",
     "stopsVideoTools": "Видеоинструменты ещё не установлены: установите их ниже, и тогда экспорт сможет выполниться.",
@@ -4464,6 +4471,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

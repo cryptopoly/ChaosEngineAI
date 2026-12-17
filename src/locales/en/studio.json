@@ -2646,13 +2646,11 @@
         "mix": "Mix sound",
         "normalise": "Normalise shots"
       },
-      "pixels": "{width} × {height} px.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "Reframed at export; shots are not regenerated.",
       "resume": "Resume export",
       "resumeNote": "{ready} of {total} shots are already done and will be reused.",
       "retry": "Retry",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "The Upscale add-on is not installed, so the export will not start with this choice. Install it, or pick Standard stretch.",
       "methodOpenUpscale": "Open the Upscale tab",
       "anyway": "Export anyway",
-      "whyLead": "Export is off until the lead is done."
+      "whyLead": "Export is off until the lead is done.",
+      "shape": "Shape",
+      "shapeLine": "{shape} · {width} × {height} px, as set on Overview.",
+      "changeShape": "Export in another shape",
+      "reframeWarn": "Another shape changes the whole film: the shots are reframed at export, not made again, so the edges of each picture are cut or padded."
     },
     "importAudio": "Import audio",
     "importAudioPath": "Path of the audio file",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "It is scaled up to {size} at the end with the AI upscaler."
+      "upscaleSharp": "It is scaled up to {size} at the end with the AI upscaler.",
+      "colourMatch": "each shot matched to its scene ({strength})",
+      "colourNoMatch": "no matching",
+      "colourGrade": "grade {grade}",
+      "colourGrain": "grain {grain}",
+      "colour": "Colour: {parts}."
     },
     "stopsNone": "Nothing stops the export.",
     "stopsVideoTools": "The video tools are not installed yet: install them below, then the export can run.",
@@ -4445,25 +4452,30 @@
     },
     "summaryNoMatch": "No matching",
     "summaryMatch": "Match: {strength}",
-    "summaryLook": "Look: {look}",
+    "summaryLook": "Grade: {look}",
     "summaryGrain": "Grain: {grain}",
     "title": "Colour",
     "matchLabel": "Match each shot to its scene",
-    "lookLabel": "Look",
+    "lookLabel": "Grade",
     "grainLabel": "Grain",
     "shotLabel": "Shot",
     "shotOption": "{shot} (scene {scene})",
     "matchTo": "Match to",
-    "auto": "First shot of the scene ({shot})",
-    "autoSelf": "First shot of the scene (this one)",
+    "auto": "First of the scene ({shot})",
+    "autoSelf": "First of the scene (this one)",
     "dontMatch": "Do not match this shot",
     "beforeAlt": "The shot as made",
     "afterAlt": "The shot as it will be exported",
     "before": "Before",
     "after": "After",
-    "notMatched": "This shot is not matched; the look and grain still apply.",
+    "notMatched": "This shot is not matched; the grade and grain still apply.",
     "isReference": "This shot sets the colour for its scene.",
     "noShots": "Shots appear here once they have a clip.",
-    "hint": "Shots move toward the colour of their scene's first shot, never far. Your clips are not changed; turn it off any time."
+    "hint": "Shots move toward the colour of their scene's first shot, never far. Your clips are not changed; turn it off any time.",
+    "making": "Making the frame…",
+    "framesFailed": "The before and after frames could not be made.",
+    "retry": "Try again",
+    "readFailed": "The film's shots could not be read for the colour preview.",
+    "reading": "Reading the shots…"
   }
 }

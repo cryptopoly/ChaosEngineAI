@@ -2646,13 +2646,11 @@
         "mix": "소리 믹스",
         "normalise": "샷 노멀라이즈"
       },
-      "pixels": "{width} × {height}px.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "내보낼 때 화면 구성을 바꿉니다. 샷은 다시 생성되지 않습니다.",
       "resume": "내보내기 이어서 하기",
       "resumeNote": "샷 {total}개 중 {ready}개가 이미 완료되어 재사용됩니다.",
       "retry": "재시도",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "업스케일 추가 기능이 설치되어 있지 않아 이 선택으로는 내보내기가 시작되지 않습니다. 설치하거나 ‘표준 늘리기’를 선택하세요.",
       "methodOpenUpscale": "업스케일 탭 열기",
       "anyway": "그래도 내보내기",
-      "whyLead": "리더가 끝날 때까지 내보내기를 사용할 수 없습니다."
+      "whyLead": "리더가 끝날 때까지 내보내기를 사용할 수 없습니다.",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "오디오 가져오기",
     "importAudioPath": "오디오 파일 경로",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "마지막에 AI 업스케일러로 {size}까지 확대됩니다."
+      "upscaleSharp": "마지막에 AI 업스케일러로 {size}까지 확대됩니다.",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "내보내기를 막는 항목이 없습니다.",
     "stopsVideoTools": "비디오 도구가 아직 설치되어 있지 않습니다. 아래에서 설치하면 내보내기를 실행할 수 있습니다.",
@@ -4464,6 +4471,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

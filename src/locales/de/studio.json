@@ -2646,13 +2646,11 @@
         "mix": "Ton mischen",
         "normalise": "Shots normalisieren"
       },
-      "pixels": "{width} × {height} px.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "Beim Export neu zugeschnitten; Shots werden nicht neu erzeugt.",
       "resume": "Export fortsetzen",
       "resumeNote": "{ready} von {total} Shots sind schon fertig und werden wiederverwendet.",
       "retry": "Erneut versuchen",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "Das Hochskalieren-Add-on ist nicht installiert, daher startet der Export mit dieser Auswahl nicht. Installiere es oder wähle Standarddehnung.",
       "methodOpenUpscale": "Reiter „Hochskalieren“ öffnen",
       "anyway": "Trotzdem exportieren",
-      "whyLead": "Export ist aus, bis die Projektleitung fertig ist."
+      "whyLead": "Export ist aus, bis die Projektleitung fertig ist.",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "Audio importieren",
     "importAudioPath": "Pfad der Audiodatei",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "Am Ende wird mit dem KI-Hochskalierer auf {size} hochskaliert."
+      "upscaleSharp": "Am Ende wird mit dem KI-Hochskalierer auf {size} hochskaliert.",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "Nichts hält den Export auf.",
     "stopsVideoTools": "Die Videowerkzeuge sind noch nicht installiert: Installiere sie unten, dann kann der Export laufen.",
@@ -4464,6 +4471,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

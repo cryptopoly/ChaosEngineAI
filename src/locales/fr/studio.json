@@ -2646,13 +2646,11 @@
         "mix": "Mixage du son",
         "normalise": "Normalisation des plans"
       },
-      "pixels": "{width} × {height} px.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "Recadré à l'exportation ; les plans ne sont pas régénérés.",
       "resume": "Reprendre l'exportation",
       "resumeNote": "{ready} plans sur {total} sont déjà terminés et seront réutilisés.",
       "retry": "Réessayer",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "Le module complémentaire Agrandir n'est pas installé, l'export ne démarrera donc pas avec ce choix. Installez-le, ou choisissez Étirement standard.",
       "methodOpenUpscale": "Ouvrir l'onglet Agrandir",
       "anyway": "Exporter quand même",
-      "whyLead": "L’export est désactivé tant que le chef de projet n’a pas terminé."
+      "whyLead": "L’export est désactivé tant que le chef de projet n’a pas terminé.",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "Importer de l'audio",
     "importAudioPath": "Chemin du fichier audio",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "Il est agrandi en {size} à la fin avec l'agrandisseur IA."
+      "upscaleSharp": "Il est agrandi en {size} à la fin avec l'agrandisseur IA.",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "Rien ne bloque l'export.",
     "stopsVideoTools": "Les outils vidéo ne sont pas encore installés : installez-les ci-dessous, puis l'export pourra s'exécuter.",
@@ -4464,6 +4471,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

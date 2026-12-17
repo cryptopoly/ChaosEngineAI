@@ -2646,13 +2646,11 @@
         "mix": "サウンドをミックス",
         "normalise": "ショットを正規化"
       },
-      "pixels": "{width} × {height} px。",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "書き出し時にリフレームします。ショットは再生成されません。",
       "resume": "書き出しを再開",
       "resumeNote": "{total} 件中 {ready} 件のショットはすでに完了しており、再利用されます。",
       "retry": "再試行",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "アップスケールのアドオンがインストールされていないため、この設定では書き出しを始められません。インストールするか、「標準の拡大」を選んでください。",
       "methodOpenUpscale": "アップスケールのタブを開く",
       "anyway": "それでも書き出す",
-      "whyLead": "リードが終わるまで書き出しはオフです。"
+      "whyLead": "リードが終わるまで書き出しはオフです。",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "オーディオをインポート",
     "importAudioPath": "オーディオファイルのパス",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "最後に AI アップスケーラーで {size} に拡大されます。"
+      "upscaleSharp": "最後に AI アップスケーラーで {size} に拡大されます。",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "書き出しを止めるものはありません。",
     "stopsVideoTools": "動画ツールがまだインストールされていません。下でインストールすると、エクスポートを実行できます。",
@@ -4464,6 +4471,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

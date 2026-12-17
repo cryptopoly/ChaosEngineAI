@@ -128,16 +128,20 @@ test("a portrait post: 4:5 at 1080p is 1080 × 1350, each shape says what it is 
   await expect(title(page, "Bakery Feed Post")).toBeVisible();
   await expect(settingsButton(page)).toHaveAttribute("title", "4:5 · 1080p · 24 fps");
 
-  // Export: the film's own shape is chosen and its pixels are named; another shape keeps the resolution.
+  // Export: the film's own shape is named with its pixels, not asked again (B1533 m11); another shape is offered on
+  // asking, with a warning, and keeps the resolution.
   await openProjectTab(page, "Export");
   const exportPanel = page.getByRole("region", { name: "Export" });
+  await expect(exportPanel.getByText("4:5 Portrait post · 1080 × 1350 px, as set on Overview.")).toBeVisible();
   const exportShapes = exportPanel.getByRole("radiogroup", { name: "Aspect ratio" });
+  await expect(exportShapes).toHaveCount(0);
+  await exportPanel.getByRole("button", { name: "Export in another shape" }).click();
+  await expect(exportPanel.getByText(/the shots are reframed at export, not made again/)).toBeVisible();
   await expect(exportShapes.getByRole("radio", { name: /^4:5$/ })).toHaveAttribute("aria-checked", "true");
   await expect(exportShapes.getByRole("radio", { name: /^4:5$/ })).toContainText("Portrait post");
-  await expect(exportPanel.getByText("1080 × 1350 px.")).toBeVisible();
   await exportShapes.getByRole("radio", { name: /^3:4$/ }).click();
   await expect(exportShapes.getByRole("radio", { name: /^3:4$/ })).toHaveAttribute("aria-checked", "true");
-  await expect(exportPanel.getByText("1080 × 1440 px.")).toBeVisible();
+  await expect(exportPanel.getByText(/1080 × 1440 px, as set on Overview\./)).toBeVisible();
   await expect(settingsButton(page)).toHaveAttribute("title", "3:4 · 1080p · 24 fps");
 
   await shell(page).getByRole("button", { name: "Projects", exact: true }).click();
@@ -546,8 +550,9 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   await expect(forced).toBeDisabled();
   await expect(panel.getByText("This project uses a cloned voice, so the AI tag is always written.")).toBeVisible();
 
-  await expect(panel.getByRole("radiogroup", { name: "Aspect ratio" })).toBeVisible();
-  await expect(panel.getByRole("radiogroup", { name: "Shape" })).toHaveCount(0);
+  // The shape is named, not asked again (B1533 m11).
+  await expect(panel.getByText(/· 1280 × 720 px, as set on Overview\./)).toBeVisible();
+  await expect(panel.getByRole("radiogroup", { name: "Aspect ratio" })).toHaveCount(0);
 
   // Upscale: Same size by default; 4K says it is upscaled from the project size and adds no detail.
   const upscale = panel.getByRole("radiogroup", { name: "Upscale" });

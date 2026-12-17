@@ -2646,13 +2646,11 @@
         "mix": "混合聲音",
         "normalise": "統一鏡頭音量"
       },
-      "pixels": "{width} × {height} 像素。",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "匯出時重新取景；鏡頭不會重新產生。",
       "resume": "繼續匯出",
       "resumeNote": "{total} 個鏡頭中已有 {ready} 個完成，將被重複使用。",
       "retry": "重試",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "放大附加元件尚未安裝，因此選擇此項時無法開始匯出。請安裝它，或改選「標準拉伸」。",
       "methodOpenUpscale": "開啟「放大」頁籤",
       "anyway": "仍然匯出",
-      "whyLead": "負責人完成前，無法匯出。"
+      "whyLead": "負責人完成前，無法匯出。",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "匯入音訊",
     "importAudioPath": "音訊檔案路徑",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "最後會用 AI 放大器放大到 {size}。"
+      "upscaleSharp": "最後會用 AI 放大器放大到 {size}。",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "沒有會阻止匯出的問題。",
     "stopsVideoTools": "尚未安裝影片工具：請在下方安裝，之後即可匯出。",
@@ -4464,6 +4471,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

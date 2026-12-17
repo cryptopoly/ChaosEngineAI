@@ -80,7 +80,9 @@ export function flowLines(
   if (shots > 0 && ready.size > 0 && !codes.has("missing-clips") && !codes.has("no-clips")) lines.push({ id: "clips-ok", n: shots });
   if (guide && ready.size > 0) {
     const drafts = project.shots.filter((shot) => ready.has(shot.id) && guide.quality.draftShots.includes(shot.id)).map((shot) => shot.id);
-    if (drafts.length) lines.push({ id: "drafts", shotIds: drafts, ...guide.quality.draftSize });
+    // The size the clip model made the drafts at, not the draft picture size (real run 17 Dec: "640 × 368" for
+    // 576 × 320 clips).
+    if (drafts.length) lines.push({ id: "drafts", shotIds: drafts, ...(guide.quality.draftClipSize ?? guide.quality.draftSize) });
     else lines.push({ id: "full-size", width: guide.quality.target.width, height: guide.quality.target.height });
   }
   const target = project.plan?.filmSeconds ?? null;

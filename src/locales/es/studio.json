@@ -2646,13 +2646,11 @@
         "mix": "Mezcla del sonido",
         "normalise": "Normalización de planos"
       },
-      "pixels": "{width} × {height} px.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "Se reencuadra al exportar; los planos no se regeneran.",
       "resume": "Reanudar la exportación",
       "resumeNote": "{ready} de {total} planos ya están listos y se reutilizarán.",
       "retry": "Reintentar",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "El complemento Escalar no está instalado, así que la exportación no se iniciará con esta opción. Instálalo, o elige Estiramiento estándar.",
       "methodOpenUpscale": "Abrir la pestaña Escalar",
       "anyway": "Exportar de todos modos",
-      "whyLead": "Exportar está desactivado hasta que el líder termine."
+      "whyLead": "Exportar está desactivado hasta que el líder termine.",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "Importar audio",
     "importAudioPath": "Ruta del archivo de audio",
@@ -3380,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "Se escala a {size} al final con el escalador de IA."
+      "upscaleSharp": "Se escala a {size} al final con el escalador de IA.",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "Nada impide la exportación.",
     "stopsVideoTools": "Las herramientas de video aún no están instaladas: instálalas abajo y luego se podrá hacer la exportación.",
@@ -4464,6 +4471,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

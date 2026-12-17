@@ -3,7 +3,7 @@
  * look over every shot, grain on the whole film, and one shot before and after, with its reference to change or turn
  * off. A closed group under the export settings like the brand cards; the frames load only while it is open.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchStoryboardColourFrame, getStoryboardColour } from "../../../api";
 import { Disclosure } from "../../../components/Disclosure";
@@ -38,29 +38,33 @@ interface Frames {
   error: string | null;
 }
 
-function useOverview(projectId: string, revision: number, open: boolean): StoryboardColourOverview | null {
+/** The colour state of the film's shots; `failed` when it could not be read (said in plain words, with Try again). */
+function useOverview(projectId: string, revision: number, open: boolean) {
   const [overview, setOverview] = useState<StoryboardColourOverview | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    setFailed(false);
     getStoryboardColour(projectId)
       .then((next) => !cancelled && setOverview(next))
-      .catch(() => !cancelled && setOverview(null));
+      .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
     };
-  }, [projectId, revision, open]);
-  return overview;
+  }, [projectId, revision, open, attempt]);
+  return { overview, failed, retry: () => setAttempt((n) => n + 1) };
 }
 
-function useFrames(projectId: string, shotId: string | null, revision: number): Frames | null {
+function useFrames(projectId: string, shotId: string | null, revision: number, attempt: number): Frames | null {
   const [frames, setFrames] = useState<Frames | null>(null);
   useEffect(() => {
     if (!shotId) return;
     let cancelled = false;
     const urls: string[] = [];
     const key = `${shotId}:${revision}`;
-    setFrames((old) => (old && old.key.startsWith(`${shotId}:`) ? old : { key, before: null, after: null, error: null }));
+    setFrames((old) => (old && old.key.startsWith(`${shotId}:`) && !old.error ? old : { key, before: null, after: null, error: null }));
     Promise.all([
       fetchStoryboardColourFrame(projectId, shotId, "before"),
       fetchStoryboardColourFrame(projectId, shotId, "after"),
@@ -76,7 +80,7 @@ function useFrames(projectId: string, shotId: string | null, revision: number): 
       cancelled = true;
       urls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [projectId, shotId, revision]);
+  }, [projectId, shotId, revision, attempt]);
   return frames;
 }
 
@@ -84,11 +88,12 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
   const { t } = useTranslation("studio");
   const settings = colourOf(project);
   const [open, setOpen] = useState(false);
-  const overview = useOverview(project.id, project.revision, open);
+  const { overview, failed: overviewFailed, retry: retryOverview } = useOverview(project.id, project.revision, open);
+  const [frameAttempt, setFrameAttempt] = useState(0);
   const filmShots = overview?.shots ?? [];
   const [picked, setPicked] = useState<string | null>(null);
   const shotId = picked && filmShots.some((s) => s.id === picked) ? picked : (filmShots.find((s) => s.reference)?.id ?? filmShots[0]?.id ?? null);
-  const frames = useFrames(project.id, open ? shotId : null, project.revision);
+  const frames = useFrames(project.id, open ? shotId : null, project.revision, frameAttempt);
   const row = filmShots.find((s) => s.id === shotId) ?? null;
   const name = (id: string) => shotName(project, id, (n) => t("colourFinish.shotN", { defaultValue: "Shot {n}", n }));
 
@@ -98,6 +103,7 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
     medium: t("colourFinish.match.medium", { defaultValue: "Medium" }),
     strong: t("colourFinish.match.strong", { defaultValue: "Strong" }),
   };
+  // "Grade", not "Look": Look was the old name of the film's Style (polish review n14).
   const lookNames: Record<StoryboardColourSettings["look"], string> = {
     none: t("colourFinish.look.none", { defaultValue: "None" }),
     warm: t("colourFinish.look.warm", { defaultValue: "Warm" }),
@@ -114,21 +120,34 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
     settings.match === "off"
       ? t("colourFinish.summaryNoMatch", { defaultValue: "No matching" })
       : t("colourFinish.summaryMatch", { defaultValue: "Match: {strength}", strength: matchNames[settings.match] }),
-    settings.look !== "none" ? t("colourFinish.summaryLook", { defaultValue: "Look: {look}", look: lookNames[settings.look] }) : null,
+    settings.look !== "none" ? t("colourFinish.summaryLook", { defaultValue: "Grade: {look}", look: lookNames[settings.look] }) : null,
     settings.grain !== "off" ? t("colourFinish.summaryGrain", { defaultValue: "Grain: {grain}", grain: grainNames[settings.grain] }) : null,
   ]);
+
+  // One Tab stop per group and the arrow keys move the choice, as a radio group does (polish review n13).
+  function onArrow<K extends "match" | "look" | "grain">(event: KeyboardEvent<HTMLDivElement>, key: K, ids: StoryboardColourSettings[K][]) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    const edge = event.key === "Home" ? 0 : event.key === "End" ? ids.length - 1 : null;
+    if (step === undefined && edge === null) return;
+    event.preventDefault();
+    const at = ids.indexOf(settings[key]);
+    const next = edge ?? (at + (step ?? 0) + ids.length) % ids.length;
+    event.currentTarget.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
+    if (ids[next] !== settings[key]) void onChange(colourPatch({ [key]: ids[next] } as Partial<StoryboardColourSettings>));
+  }
 
   function pills<K extends "match" | "look" | "grain">(key: K, ids: StoryboardColourSettings[K][], names: Record<string, string>, label: string) {
     return (
       <>
         <span className="eyebrow">{label}</span>
-        <div className="preset-row" role="radiogroup" aria-label={label}>
+        <div className="preset-row" role="radiogroup" aria-label={label} onKeyDown={(event) => !disabled && onArrow(event, key, ids)}>
           {ids.map((id) => (
             <button
               key={id}
               type="button"
               role="radio"
               aria-checked={settings[key] === id}
+              tabIndex={settings[key] === id ? 0 : -1}
               className={`preset-pill${settings[key] === id ? " active" : ""}`}
               disabled={disabled}
               onClick={() => settings[key] !== id && void onChange(colourPatch({ [key]: id } as Partial<StoryboardColourSettings>))}
@@ -157,7 +176,7 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
       <section className="colour-finish" aria-label={t("colourFinish.title", { defaultValue: "Colour" })}>
         <div className="colour-finish__options">
           {pills("match", COLOUR_MATCHES, matchNames, t("colourFinish.matchLabel", { defaultValue: "Match each shot to its scene" }))}
-          {pills("look", COLOUR_LOOKS, lookNames, t("colourFinish.lookLabel", { defaultValue: "Look" }))}
+          {pills("look", COLOUR_LOOKS, lookNames, t("colourFinish.lookLabel", { defaultValue: "Grade" }))}
           {pills("grain", COLOUR_GRAINS, grainNames, t("colourFinish.grainLabel", { defaultValue: "Grain" }))}
           <p className="muted-text export-panel__hint">
             {t("colourFinish.hint", {
@@ -189,8 +208,8 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
                 >
                   <option value="auto">
                     {sceneFirst && sceneFirst !== shotId
-                      ? t("colourFinish.auto", { defaultValue: "First shot of the scene ({shot})", shot: name(sceneFirst) })
-                      : t("colourFinish.autoSelf", { defaultValue: "First shot of the scene (this one)" })}
+                      ? t("colourFinish.auto", { defaultValue: "First of the scene ({shot})", shot: t("colourFinish.shotN", { defaultValue: "Shot {n}", n: project.shots.findIndex((s) => s.id === sceneFirst) + 1 }) })
+                      : t("colourFinish.autoSelf", { defaultValue: "First of the scene (this one)" })}
                   </option>
                   {filmShots.filter((s) => s.id !== shotId).map((s) => (
                     <option key={s.id} value={s.id}>{name(s.id)}</option>
@@ -208,7 +227,11 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
                       ? t("colourFinish.beforeAlt", { defaultValue: "The shot as made" })
                       : t("colourFinish.afterAlt", { defaultValue: "The shot as it will be exported" })} />
                   ) : (
-                    <div className="colour-finish__placeholder" aria-hidden="true" />
+                    <div className="colour-finish__placeholder">
+                      {frames && !frames.error ? (
+                        <span className="muted-text">{t("colourFinish.making", { defaultValue: "Making the frame…" })}</span>
+                      ) : null}
+                    </div>
                   )}
                   <figcaption className="muted-text">
                     {which === "before"
@@ -218,17 +241,33 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
                 </figure>
               ))}
             </div>
-            {frames?.error ? <p className="error-text" role="alert">{frames.error}</p> : null}
+            {frames?.error ? (
+              <div className="callout error" role="alert">
+                <p>{t("colourFinish.framesFailed", { defaultValue: "The before and after frames could not be made." })}</p>
+                <button type="button" className="secondary-button" onClick={() => setFrameAttempt((n) => n + 1)}>
+                  {t("colourFinish.retry", { defaultValue: "Try again" })}
+                </button>
+              </div>
+            ) : null}
             {row && !row.reference && settings.match !== "off" ? (
               <p className="muted-text export-panel__hint">
                 {row.off
-                  ? t("colourFinish.notMatched", { defaultValue: "This shot is not matched; the look and grain still apply." })
+                  ? t("colourFinish.notMatched", { defaultValue: "This shot is not matched; the grade and grain still apply." })
                   : t("colourFinish.isReference", { defaultValue: "This shot sets the colour for its scene." })}
               </p>
             ) : null}
           </div>
         ) : open && overview && filmShots.length === 0 ? (
           <p className="muted-text">{t("colourFinish.noShots", { defaultValue: "Shots appear here once they have a clip." })}</p>
+        ) : open && overviewFailed ? (
+          <div className="callout error" role="alert">
+            <p>{t("colourFinish.readFailed", { defaultValue: "The film's shots could not be read for the colour preview." })}</p>
+            <button type="button" className="secondary-button" onClick={retryOverview}>
+              {t("colourFinish.retry", { defaultValue: "Try again" })}
+            </button>
+          </div>
+        ) : open && !overview ? (
+          <p className="muted-text" role="status">{t("colourFinish.reading", { defaultValue: "Reading the shots…" })}</p>
         ) : null}
       </section>
     </Disclosure>

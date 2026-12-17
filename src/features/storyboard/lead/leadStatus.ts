@@ -42,7 +42,10 @@ export function leadStatus(lead: LeadSnapshot | null, hasShots: boolean): LeadSt
   if (lead.turn.plans.length > 0) {
     return { state: "approval", resting, active, planItems: lead.turn.plans.reduce((n, p) => n + p.items.length, 0) };
   }
-  if (working && (lead.job || resting || run?.phase === "waiting_job")) {
+  // "Do the rest" waiting with nothing being made (the writer coming back, say) is working out its next step, not
+  // making the sound (re-run 17 Dec: "Making the sound" through a two-minute wait).
+  const idle = !lead.job && run?.job === "rest" && lead.rest?.making === false;
+  if (working && !idle && (lead.job || resting || run?.phase === "waiting_job")) {
     return {
       state: "rendering", resting, active,
       jobWhat: jobWhat(lead),

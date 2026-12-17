@@ -329,8 +329,23 @@ def chat_loaded(state: Any) -> Callable[[], bool] | None:
 
 
 def plan_for(project: Any, folder: Any, state: Any = None) -> dict[str, Any]:
-    """``plan`` for a loaded project and its folder (the lead's snapshot)."""
-    return plan(project, film_state(project, folder), _cached_no_music, chat_loaded(state), _cached_no_speech)
+    """``plan`` for a loaded project and its folder (the lead's snapshot), with ``making``: the app is making
+    something for the project now (pictures, clips, lines, ambience or music), so the run card says what only then,
+    never while the run only waits (re-run 17 Dec: "Making the sound" through a two-minute wait)."""
+    out = plan(project, film_state(project, folder), _cached_no_music, chat_loaded(state), _cached_no_speech)
+    out["making"] = making(project)
+    return out
+
+
+def making(project: Any) -> bool:
+    """Something is being made for the project now: candidate pictures, a batch, the lines, the ambience or the
+    music."""
+    from backend_service.storyboard.ambience import running as ambience_running
+
+    pid = project.id
+    return bool(any(j.state in ("queued", "running") for j in _project_jobs(pid)) or _speaking(pid)
+                or ambience_running(pid) or _music_running(pid)
+                or any(b.state in ("queued", "running") for b in project.batches))
 
 
 # -- what the app does itself ---------------------------------------------------------------------------------------

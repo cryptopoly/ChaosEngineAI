@@ -56,6 +56,9 @@ export interface RestPlan {
     ambienceFrom?: "model" | "clips" | null;
   }>;
   current: RestStepId | null;
+  /** Something is being made for the project now; false while the run only waits (re-run 17 Dec). Optional: older
+   *  backends do not send it. */
+  making?: boolean;
 }
 
 export interface LeadReadyLine {

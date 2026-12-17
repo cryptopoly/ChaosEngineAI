@@ -251,6 +251,13 @@ describe("what a run's render makes, in the step's words", () => {
     expect(words(batch, { run: run() })).toBeNull();  // the lead's own run: nothing to name, so "A render is running."
   });
 
+  it("a rest run waiting with nothing being made is working out its next step, not making the sound (re-run 17 Dec)", () => {
+    const waiting = { run: run({ job: "rest", phase: "waiting_job" } as never), resting: true };
+    expect(leadStatus(snapshot({ ...waiting, rest: { current: "timeline", steps: [], making: false } as never }), true).state).toBe("thinking");
+    expect(leadStatus(snapshot({ ...waiting, rest: { current: "timeline", steps: [], making: true } as never }), true)).toMatchObject({ state: "rendering", jobWhat: { step: "timeline" } });
+    expect(leadStatus(snapshot({ ...waiting, rest: { current: "timeline", steps: [] } as never }), true).state).toBe("rendering"); // older backend
+  });
+
   it("the header names the step being made (run 2 bug 10)", () => {
     const making = { id: "j", kind: "storyboard", label: "storyboard b_1", state: "running", progress: { phase: "still 1 of 2" } } as never;
     expect(restControl(snapshot({ run: run({ job: "rest" }), rest, job: making }))).toEqual({ kind: "running", step: "pictures" });

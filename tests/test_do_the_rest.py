@@ -654,3 +654,19 @@ class ReadyCheckNoHubTests(unittest.TestCase):
             self.assertTrue(bridge_models._families(state, "video"))
         images_hub.assert_not_called()
         video_hub.assert_not_called()
+
+
+class MakingTests(RestCase):
+    """Re-run 17 Dec: the run card said "Making the sound" through a two-minute wait. The plan says whether anything
+    is being made, so the card names a step only then."""
+
+    def test_plan_for_says_whether_anything_is_being_made(self):
+        project = self.op(self.new(shots=1), "set_flow", styleSkipped=True, castSkipped=True)
+        self.assertFalse(rest.plan_for(project, self.folder(project))["making"])
+        with rest._LOCK:  # noqa: SLF001
+            rest._MUSIC[project.id] = {"state": "running", "error": None}  # noqa: SLF001
+        try:
+            self.assertTrue(rest.plan_for(project, self.folder(project))["making"])
+        finally:
+            with rest._LOCK:  # noqa: SLF001
+                rest._MUSIC.pop(project.id, None)  # noqa: SLF001

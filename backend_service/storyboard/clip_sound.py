@@ -21,7 +21,10 @@ import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import numpy as np
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # numpy is not bundled for startup; imported where samples are handled
+    import numpy as np
 
 from backend_service.storyboard import media
 
@@ -50,6 +53,8 @@ _CHUNK = 64  # frames per median pass (bounds the memory of a long clip)
 
 def load(path: Path, seconds_cap: float = 120.0, rate: int = LEVEL_RATE) -> np.ndarray | None:
     """The file's sound as mono float32 at ``rate``, or None when ffmpeg is missing, fails or the file has no sound."""
+    import numpy as np
+
     exe = media.ffmpeg_exe()
     if not exe:
         return None
@@ -66,6 +71,8 @@ def load(path: Path, seconds_cap: float = 120.0, rate: int = LEVEL_RATE) -> np.n
 
 def level(samples: np.ndarray) -> tuple[float | None, float | None]:
     """(RMS dBFS, peak dBFS); (None, None) for silence."""
+    import numpy as np
+
     if samples.size == 0:
         return None, None
     rms = 20 * math.log10(float(np.sqrt(np.mean(np.square(samples, dtype=np.float64)))) + 1e-12)
@@ -77,6 +84,8 @@ def level(samples: np.ndarray) -> tuple[float | None, float | None]:
 
 def _longest_runs(mask: np.ndarray) -> np.ndarray:
     """For a (frames, bins) bool array, the longest run of True down each column."""
+    import numpy as np
+
     best = np.zeros(mask.shape[1], dtype=np.int32)
     run = np.zeros(mask.shape[1], dtype=np.int32)
     for row in mask:
@@ -87,6 +96,8 @@ def _longest_runs(mask: np.ndarray) -> np.ndarray:
 
 def held_notes(samples: np.ndarray, rate: int = RATE) -> int:
     """How many held notes the sound has (narrow peaks held over a second between ``LOW_HZ`` and ``HIGH_HZ``)."""
+    import numpy as np
+
     if samples.size < FFT * 2:
         return 0
     starts = range(0, samples.size - FFT, HOP)

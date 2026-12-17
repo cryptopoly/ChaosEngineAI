@@ -29,7 +29,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Literal
 
-import numpy as np
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # numpy is not bundled for startup; imported where samples are handled
+    import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend_service.storyboard import audio_level, batch_turn, clip_sound, media
@@ -186,6 +189,8 @@ def wanted(project: Project, model_check: Callable[[Project], tuple[Any, Any]] |
 
 def loop_from(samples: np.ndarray, rate: int = LOOP_RATE, seam: float = SEAM) -> np.ndarray:
     """A seamless loop: the tail crossfaded into the head, so playing it again and again has no click."""
+    import numpy as np
+
     n = int(min(seam * rate, samples.size // 4))
     if n < 2:
         return samples.astype(np.float32)
@@ -196,6 +201,8 @@ def loop_from(samples: np.ndarray, rate: int = LOOP_RATE, seam: float = SEAM) ->
 
 
 def write_wav(path: Path, samples: np.ndarray, rate: int = LOOP_RATE) -> None:
+    import numpy as np
+
     pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2")
     with wave.open(str(path), "wb") as out:
         out.setnchannels(1)
@@ -206,6 +213,8 @@ def write_wav(path: Path, samples: np.ndarray, rate: int = LOOP_RATE) -> None:
 
 def cut_from_clip(folder: Path, project: Project, shot_id: str, out: Path) -> bool:
     """Write the shot's own sound, within its in and out points, as a loop to ``out``. False when it cannot."""
+    import numpy as np
+
     import subprocess
 
     shot = project.shot(shot_id)

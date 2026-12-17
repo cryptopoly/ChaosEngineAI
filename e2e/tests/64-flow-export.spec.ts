@@ -129,4 +129,26 @@ test.describe("Export's check", () => {
     await expect(line).toContainText("planned; 5 min was asked. 1 shot has no clip yet and is left out.");
     await expect(line.getByRole("button", { name: "Go to Clips" })).toBeVisible();
   });
+
+  test("spoken lines that run past the film's end: Export's check warns, with Go to Shots (D0257)", async ({ page, request }) => {
+    const project = await sample(request, "Flow Export Late Lines");
+    const base = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
+    // The backend reads the lines against the film: the sample has no spoken lines, so nothing runs late.
+    expect(base.guide.lines).toEqual({ pastShot: [], pastEnd: 0, cutSeconds: 0 });
+    // Stand in for a film whose lines were rewritten after the clips: 3 lines past the end, 3.5 s cut off.
+    await page.route(`**/api/storyboard/projects/${project.id}`, async (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const response = await route.fetch();
+      const body = await response.json();
+      if (body.guide) body.guide.lines = { pastShot: [project.shots[1].id], pastEnd: 3, cutSeconds: 3.5 };
+      await route.fulfill({ response, json: body });
+    });
+    await openProject(page, project.name, "Export");
+    const line = check(page).locator('[data-code="linesLate"]');
+    await expect(line).toHaveAttribute("data-level", "warn");
+    await expect(line).toContainText("3 spoken lines run past the end of the film, so 3.5 s of speech is cut off.");
+    await expect(page.getByText("Nothing stops the export. Export the film.")).toHaveCount(0);
+    await line.getByRole("button", { name: "Go to Shots" }).click();
+    await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Shots\b/ })).toHaveAttribute("aria-selected", "true");
+  });
 });

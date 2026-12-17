@@ -12,6 +12,7 @@ import { useStageNames } from "../../guide/StageRail";
 import { Icon, type IconName } from "../overview/icons";
 import { lengthText } from "../overview/overviewLogic";
 import { nameList } from "../shots/uncastLogic";
+import { linesLateText } from "../../voices/linesLate";
 import type { CheckLevel, CheckLine, FlowLine } from "./exportCheckLogic";
 import "../overview/overview.css";
 import "./export.css";
@@ -172,6 +173,8 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
       return line.text
         ? <>{t("flow.export.line.endTitle", { defaultValue: "The title shows at the end: {text}.", text: line.text })}</>
         : <>{t("flow.export.line.noEndTitle", { defaultValue: "No title at the end." })}</>;
+    case "linesLate":
+      return <>{linesLateText(tf, line)}</>;
     case "clipSound":
       return line.on
         ? <>{t("flow.export.line.clipSoundOn", { defaultValue: "The clips keep their own sound." })}</>

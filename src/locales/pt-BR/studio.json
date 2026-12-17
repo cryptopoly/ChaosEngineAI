@@ -4372,7 +4372,11 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "startFailed": null
+      "startFailed": null,
+      "late": {
+        "pastEnd": "{n, plural, one {# fala passa} other {# falas passam}} do fim do filme, então {seconds} s de fala são cortados. Encurte as falas em Planos ou refaça esses clipes: um clipe refeito cresce para caber as falas, até 8 s.",
+        "pastShot": "As falas {n, plural, one {de # plano passam do fim dele} other {de # planos passam do fim deles}} e são ouvidas no plano seguinte. Encurte as falas em Planos ou refaça esses clipes: um clipe refeito cresce para caber as falas, até 8 s."
+      }
     },
     "checks": {
       "label": null,

@@ -3,7 +3,8 @@
  * shots have and how many are left, and "Speak the lines", which speaks each line with its speaker's voice (a line with
  * no speaker: the Narrator) and places it on the voice lane at its shot. A character who speaks and has no voice gets
  * one first. While it runs the card shows the count and Stop; when no voice is ready here it says so, with Open Voice
- * Models. Under it, a line from the Voice Library or a file is added at the playhead (the voice lane's Add audio panel).
+ * Models. Lines that run past their shot or past the film's end (D0257) are said in a warning with Open the shots,
+ * never as "All lines are spoken" alone. Under it, a line from the Voice Library or a file is added at the playhead (the voice lane's Add audio panel).
  */
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +14,7 @@ import type { StoryboardProject } from "../../../types";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { cancelSpeakJob, getLinesState, getSpeakJob, speakLines, type SpeakJob } from "./voicesApi";
 import { allLines, linesLeft } from "./voicesLogic";
+import { linesLate, linesLateText } from "./linesLate";
 import "./voices.css";
 
 const POLL_MS = 1000;
@@ -30,10 +32,14 @@ export interface SpokenLinesCardProps {
   addDisabled?: boolean;
   /** Opens Voice > Models, where a voice is got. */
   onOpenModels?: () => void;
+  /** Opens the Shots step, where lines are shortened (lines that run late). */
+  onOpenShots?: () => void;
 }
 
-export function SpokenLinesCard({ story, project, disabled, playheadS, onAdd, addDisabled = false, onOpenModels }: SpokenLinesCardProps) {
+export function SpokenLinesCard({ story, project, disabled, playheadS, onAdd, addDisabled = false, onOpenModels, onOpenShots }: SpokenLinesCardProps) {
   const { t } = useTranslation("studio");
+  const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
+  const late = story.guide?.lines;
   const [job, setJob] = useState<SpeakJob | null>(null);
   const [speech, setSpeech] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -106,6 +112,16 @@ export function SpokenLinesCard({ story, project, disabled, playheadS, onAdd, ad
               {onOpenModels ? (
                 <button type="button" className="secondary-button" onClick={onOpenModels}>
                   {t("flow.overview.models.openVoice", { defaultValue: "Open Voice Models" })}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          {!busy && late && linesLate(late) ? (
+            <div className="callout warning" role="note" data-testid="lines-late">
+              <p>{linesLateText(tf, late)}</p>
+              {onOpenShots ? (
+                <button type="button" className="secondary-button" onClick={onOpenShots}>
+                  {t("flow.timeline.openShots", { defaultValue: "Open the shots" })}
                 </button>
               ) : null}
             </div>

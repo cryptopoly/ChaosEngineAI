@@ -29,7 +29,9 @@ export type FlowLine =
   | { id: "uncast"; names: string[]; shotIds: string[] }
   | { id: "music"; state: "music-in" | "song-in" | "no-music" | "no-music-yet" }
   | { id: "endTitle"; text: string | null }
-  | { id: "clipSound"; on: boolean };
+  | { id: "clipSound"; on: boolean }
+  /** Spoken lines that run past their shot or past the film's end (D0257, `guide.lines`). */
+  | { id: "linesLate"; pastShot: string[]; pastEnd: number; cutSeconds: number };
 
 export type CheckLine =
   | { level: CheckLevel; source: "guide"; code: string; message: string; shotIds: string[]; fix: ReadinessFix | null }
@@ -71,7 +73,7 @@ function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStag
 export function flowLines(
   project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
-  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length"> | null,
+  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines"> | null,
 ): FlowLine[] {
   const lines: FlowLine[] = [];
   const shots = project.shots.length;
@@ -85,6 +87,8 @@ export function flowLines(
     if (drafts.length) lines.push({ id: "drafts", shotIds: drafts, ...(guide.quality.draftClipSize ?? guide.quality.draftSize) });
     else lines.push({ id: "full-size", width: guide.quality.target.width, height: guide.quality.target.height });
   }
+  const late = guide?.lines;
+  if (late && (late.pastEnd > 0 || late.pastShot.length > 0)) lines.push({ id: "linesLate", ...late });
   const target = project.plan?.filmSeconds ?? null;
   if (shots > 0 && target && !project.song) lines.push({ id: "length", target, ...filmLength(project, timeline, guide) });
   const style = stage(guide, "style")?.short?.code;
@@ -123,6 +127,7 @@ function flowLevel(line: FlowLine): CheckLevel {
     case "full-size":
       return "ok";
     case "drafts":
+    case "linesLate":
       return "warn";
     case "length":
       return Math.abs(line.seconds - line.target) <= LENGTH_SLACK_SECONDS ? "ok" : "warn";
@@ -143,6 +148,8 @@ function flowLevel(line: FlowLine): CheckLevel {
 function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
   if (level === "ok" || level === "info") return null;
   switch (line.id) {
+    case "linesLate":
+      return { kind: "plan", tab: "shots", shotId: null };
     case "length":
       // Shots left out for want of a clip are made on Clips; a film written too long or short is fixed on Shots.
       return line.leftOut > 0 ? { kind: "clips", tab: "clips", shotId: null } : { kind: "plan", tab: "shots", shotId: null };

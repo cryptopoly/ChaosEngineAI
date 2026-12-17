@@ -4372,7 +4372,11 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "startFailed": null
+      "startFailed": null,
+      "late": {
+        "pastEnd": "{n, plural, one {# gesprochene Zeile läuft} other {# gesprochene Zeilen laufen}} über das Ende des Films hinaus, daher werden {seconds} s Sprache abgeschnitten. Kürze die Zeilen unter Shots oder erstelle diese Clips neu: Ein neu erstellter Clip wächst mit seinen Zeilen, bis zu 8 s.",
+        "pastShot": "Die Zeilen {n, plural, one {von # Shot laufen über sein Ende} other {von # Shots laufen über ihr Ende}} hinaus und sind über dem nächsten Shot zu hören. Kürze die Zeilen unter Shots oder erstelle diese Clips neu: Ein neu erstellter Clip wächst mit seinen Zeilen, bis zu 8 s."
+      }
     },
     "checks": {
       "label": null,

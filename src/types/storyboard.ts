@@ -664,6 +664,15 @@ export interface StoryboardGuide {
   cast: Record<string, string[]>;
   /** The film's length three ways (`guide.film_length`); optional only so older fixtures type-check. */
   length?: StoryboardFilmLength;
+  /** Spoken lines that still run past their shot or past the film's end (D0257); optional for older fixtures. */
+  lines?: StoryboardLinesLate;
+}
+
+/** `pastShot`: shots whose lines run on past the shot; `pastEnd`: lines that run past the film's end, cut off there. */
+export interface StoryboardLinesLate {
+  pastShot: string[];
+  pastEnd: number;
+  cutSeconds: number;
 }
 
 /** What an export writes now (ready shots plus the title and end cards), the shots' own seconds, and the length asked. */

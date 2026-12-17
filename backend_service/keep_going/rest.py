@@ -25,7 +25,8 @@ when the film has none (No music, a brief that says so, or no music model here).
 Spoken lines (B1489): on the sound step (``timeline``), before the music, the app speaks the lines left itself, each
 with its speaker's voice (``storyboard/spoken.py``; every cast member with no voice gets one first). Without a
 voice ready here the lines are left silent and the step says so (``speech`` on the step). Before the pictures and the
-clips, a shot too short for its lines (estimated from their words) is lengthened up to 8 s (``line_fit``).
+clips, a shot too short for its lines (estimated from their words) is lengthened up to 8 s (``line_fit``), and every
+clip batch does it again right before its first clip, whoever started it (``batch.py``, D0257).
 
 Ambience (B1491): after the lines and before the music, the app makes one ambience bed per scene itself
 (``storyboard/ambience.py``): with the project's sound model when one can run here, else cut from the scene's own

@@ -4372,7 +4372,11 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "startFailed": null
+      "startFailed": null,
+      "late": {
+        "pastEnd": null,
+        "pastShot": null
+      }
     },
     "checks": {
       "label": null,

@@ -58,6 +58,7 @@ def film_length(project: Project) -> dict[str, Any]:
 
 def build(project: Project, timeline: Any = None, folder: Path | None = None) -> dict[str, Any]:
     from backend_service.storyboard.coverage import coverage
+    from backend_service.storyboard.line_fit import late
     from backend_service.storyboard.quality import quality
     from backend_service.storyboard.readiness import readiness
     from backend_service.storyboard.stages import stages
@@ -73,4 +74,6 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
             "stages": stages(project, timeline, cov, qual, ready, exported(folder)),
             # B1309: each shot's effective cast (ticked references, then the in-every-shot characters it keeps)
             "cast": {shot.id: effective_references(project, shot) for shot in project.shots},
-            "length": film_length(project)}
+            "length": film_length(project),
+            # D0257: spoken lines that still run past their shot or past the film's end (Timeline and Export warn)
+            "lines": late(project, timeline)}

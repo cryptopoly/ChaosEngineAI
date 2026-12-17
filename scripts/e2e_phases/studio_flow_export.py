@@ -3,7 +3,8 @@ stops the export with "no shots", the sample film's check answers its three grou
 draft-size shots behind "Make N at full size"), Make N at full size's first step (``set_clip_size`` to full for those
 shots) saves and Undo puts the sizes back, the full-size estimate for those shots answers with a basis, and the
 film's length (``guide.length``) counts only what the export writes: a shot added with no clip is left out of
-``made`` but counted in ``planned``.
+``made`` but counted in ``planned``. The guide reads the spoken lines against the film (``guide.lines``, D0257): the
+sample has none, so none runs late.
 
 Called from phase 7 of ``scripts/e2e_test_suite.py`` as ``check(suite)``; returns ``(status, reason, detail)``.
 """
@@ -43,6 +44,8 @@ def check(suite: Any):
         quality = guide.get("quality") or {}
         if "draftShots" not in quality or "draftSize" not in quality:
             return "fail", f"the quality block has no draft shots or size: {list(quality)}", {}
+        if guide.get("lines") != {"pastShot": [], "pastEnd": 0, "cutSeconds": 0.0}:
+            return "fail", f"the guide should read the spoken lines against the film (none late): {guide.get('lines')}", {}
         ids = [shot["id"] for shot in project["shots"]]
         base = f"/api/storyboard/projects/{project['id']}"
 

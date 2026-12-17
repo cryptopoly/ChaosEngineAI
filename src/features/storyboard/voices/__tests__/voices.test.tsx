@@ -154,6 +154,19 @@ describe("the parts", () => {
     expect(empty).toContain("Add a line at 0:04");
   });
 
+  it("warns with Open the shots when lines run past the film's end, never only \"All lines are spoken\" (D0257)", () => {
+    const p = film();
+    const late = { ...story, guide: { lines: { pastShot: ["s1"], pastEnd: 2, cutSeconds: 3.5 } } } as unknown as UseStoryboardResult;
+    const html = renderToStaticMarkup(
+      <SpokenLinesCard story={late} project={p} disabled={false} playheadS={0} onAdd={() => undefined} onOpenShots={() => undefined} />);
+    expect(html).toContain('data-testid="lines-late"');
+    expect(html).toContain("past the end of the film, so 3.5 s of speech is cut off");
+    expect(html).toContain("Open the shots");
+    const fits = { ...story, guide: { lines: { pastShot: [], pastEnd: 0, cutSeconds: 0 } } } as unknown as UseStoryboardResult;
+    expect(renderToStaticMarkup(<SpokenLinesCard story={fits} project={p} disabled={false} playheadS={0} onAdd={() => undefined} />))
+      .not.toContain("lines-late");
+  });
+
   it("offers Pick voices for me while a character has none", () => {
     const html = renderToStaticMarkup(<PickVoices story={story} project={film()} />);
     expect(html).toContain("Pick voices for me");

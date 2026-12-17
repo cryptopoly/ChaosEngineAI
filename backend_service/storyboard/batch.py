@@ -26,6 +26,9 @@ still gets its clip in the same take (the done result keeps its ``takeId``). Pro
 Variations (``variations.py``): ``what="more-stills"`` / ``"more-clips"`` make ``count`` new takes per shot that are
 never made the take in use and leave the shot's status alone. Turns (``batch_turn.py``): a second batch of the same
 project waits as ``queued`` until the first has ended. A step's measured seconds start when the heavy slot is held.
+
+Lines refit (D0257): right before its first clip, a batch grows the shots whose clip it makes to fit their spoken
+lines (``line_fit.lengths``, up to 8 s), whoever started it, so lines written after an earlier fit are not cut off.
 """
 
 from __future__ import annotations
@@ -465,6 +468,7 @@ class Batch:
                 return
             self._began = time.monotonic()
             ran_still = False
+            fitted = False
             for shot_id, kind in self.steps:
                 if self.cancel_event.is_set():
                     state = "cancelled"
@@ -475,6 +479,9 @@ class Batch:
                 if kind == "clip" and ran_still:
                     self.unload("image")
                     ran_still = False
+                if kind == "clip" and not fitted:
+                    fitted = True
+                    self._fit_lines()
                 if kind == "still":
                     ran_still = True
                 ok = self._step(shot_id, kind)
@@ -486,6 +493,23 @@ class Batch:
                 state = "failed"
         finally:
             self._finish(state)
+
+    def _fit_lines(self) -> None:
+        """Grow the shots whose clip this batch makes to fit their spoken lines (D0257). Variations leave the shot's
+        length alone: their takes are not the take in use."""
+        if self.variation:
+            return
+        from backend_service.storyboard.line_fit import lengths
+
+        remaking = {s for s, k in self.steps if k == "clip"}
+        if not lengths(self.store.load(self.project_id), remaking):
+            return
+
+        def change(p: Project, _folder: Path) -> None:
+            for shot_id, seconds in lengths(p, remaking).items():
+                p.shot(shot_id).seconds = seconds  # type: ignore[union-attr]
+
+        self._update(change, "fit_lines")
 
     def record(self) -> BatchRecord:
         project = self.store.load(self.project_id)

@@ -4372,7 +4372,11 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "startFailed": null
+      "startFailed": null,
+      "late": {
+        "pastEnd": "{n, plural, one {# réplique dépasse} other {# répliques dépassent}} la fin du film, donc {seconds} s de parole sont coupées. Raccourcissez les répliques dans Plans, ou refaites ces clips : un clip refait s'allonge pour ses répliques, jusqu'à 8 s.",
+        "pastShot": "Les répliques {n, plural, one {de # plan dépassent sa fin} other {de # plans dépassent leur fin}} et s'entendent sur le plan suivant. Raccourcissez les répliques dans Plans, ou refaites ces clips : un clip refait s'allonge pour ses répliques, jusqu'à 8 s."
+      }
     },
     "checks": {
       "label": null,

@@ -51,20 +51,23 @@ def needed(project: Any, shot: Any) -> float:
     return LEAD_IN + spoken + GAP * (len(shot.lines) - 1) + TAIL
 
 
-def _open(shot: Any) -> bool:
-    """The shot's clip is still to be made, so its length can still change."""
+def _open(shot: Any, remaking: Any = ()) -> bool:
+    """The shot's clip is still to be made (or about to be made again: ``remaking``), so its length can still change."""
     if shot.locked or shot.startFrom == "upload" or shot.holdStill:
         return False
+    if shot.id in remaking:
+        return True
     take = shot.active()
     return take is None or not take.clip
 
 
-def lengths(project: Any) -> dict[str, float]:
-    """``{shot id: new seconds}`` for the open shots whose lines need more time, up to the speech limit."""
+def lengths(project: Any, remaking: Any = ()) -> dict[str, float]:
+    """``{shot id: new seconds}`` for the open shots whose lines need more time, up to the speech limit. ``remaking``:
+    ids of shots whose clip a batch is about to make again, which count as open."""
     out: dict[str, float] = {}
     for shot in project.shots:
         want = needed(project, shot)
-        if want <= shot.seconds + 0.05 or not _open(shot):
+        if want <= shot.seconds + 0.05 or not _open(shot, remaking):
             continue
         seconds = min(MAX_SPEECH_SHOT_SECONDS, math.ceil(want / STEP) * STEP)
         if seconds > shot.seconds + 0.01:
@@ -94,3 +97,35 @@ def spaced(project: Any) -> dict[str, float]:
                 out[clip.id] = round(start - span.start, 3)
             last_end = start + float(clip.source.measuredSeconds or 0.0)
     return out
+
+
+OVER_SHOT = 0.5  # seconds a shot's lines may run into the next shot before it is worth saying
+
+
+def late(project: Any, timeline: Any = None) -> dict[str, Any]:
+    """The spoken lines that still do not fit (D0257): ``pastShot``, the ids of the shots whose lines end more than
+    ``OVER_SHOT`` after the shot ends (in film order); ``pastEnd``, how many lines end after the film ends;
+    ``cutSeconds``, how much speech the export cuts off at the end."""
+    from backend_service.storyboard.timeline import compute_timeline
+
+    timeline = timeline or compute_timeline(project)
+    past_shot: list[str] = []
+    past_end, cut = 0, 0.0
+    for shot in sorted(project.shots, key=lambda s: s.order):
+        span = timeline.shot(shot.id)
+        if span is None:
+            continue
+        over = False
+        for line in shot.lines:
+            clip = project.clip(line.clipId) if line.clipId else None
+            if clip is None or clip.anchor is None or clip.anchor.shotId != shot.id or clip.status == "missing":
+                continue
+            start = span.start + clip.anchor.offset
+            end = start + float(clip.source.measuredSeconds or 0.0)
+            over = over or end > span.end + OVER_SHOT
+            if end > timeline.total + 0.05:
+                past_end += 1
+                cut += end - max(start, timeline.total)
+        if over:
+            past_shot.append(shot.id)
+    return {"pastShot": past_shot, "pastEnd": past_end, "cutSeconds": round(cut, 1)}

@@ -4372,7 +4372,11 @@
       "textOf": "Line {i} of shot {n}",
       "remove": "Remove line {i}",
       "add": "Add a line",
-      "startFailed": "Speaking the lines could not start. Try again."
+      "startFailed": "Speaking the lines could not start. Try again.",
+      "late": {
+        "pastEnd": "{n, plural, one {# spoken line runs} other {# spoken lines run}} past the end of the film, so {seconds} s of speech is cut off. Shorten the lines on Shots, or make those clips again: a clip made again grows to fit its lines, up to 8 s.",
+        "pastShot": "The lines of {n, plural, one {# shot run on past its end} other {# shots run on past their end}} and are heard over the next shot. Shorten the lines on Shots, or make those clips again: a clip made again grows to fit its lines, up to 8 s."
+      }
     },
     "checks": {
       "label": "Before it is made",

@@ -78,3 +78,72 @@ class LineFitTests(VoiceCase):
         self.assertGreaterEqual(spans[1][0], spans[0][1] + line_fit.GAP - 1e-3)  # the second waits for the first
         self.assertTrue(any("longer than the shot" in n for n in job.notes))  # the note stays
         self.assertEqual([s.seconds for s in p.shots], before)
+
+    # -- D0257: every clip batch refits first; what is left over is told ---------------------------------------------
+
+    def run_batch(self, project, what):
+        from backend_service.storyboard.batch import Batch
+        from tests.storyboard_fixtures import FakeGenerators
+
+        gens = FakeGenerators(self.src)
+        seen: list[float] = []
+
+        def make_clip(shot, proj, start):
+            seen.append(shot.seconds)  # the length the clip is made at
+            return gens.make_clip(shot, proj, start)
+
+        batch = Batch(self.store, project.id, what, gens.make_still, make_clip, gens.unload, gens.last_frame,
+                      shot_ids=[s.id for s in project.shots], force=True)
+        batch.start(project.revision)
+        batch.run()
+        return self.store.load(project.id), seen
+
+    def test_a_clip_batch_grows_the_shots_before_its_clips_whoever_started_it(self):
+        p = self.new(shots=2)
+        p = self.op(p, "edit_shot", shotId=p.shots[0].id, seconds=3)
+        p = self.op(p, "set_lines", shotId=p.shots[0].id, lines=[{"text": LONG}])  # written after any earlier fit
+        for what in ("both", "clip"):
+            with self.subTest(what=what):
+                q = self.op(self.store.load(p.id), "edit_shot", shotId=p.shots[0].id, seconds=3)
+                q, seen = self.run_batch(q, what)
+                self.assertGreater(q.shots[0].seconds, 7.0)
+                self.assertGreater(seen[0], 7.0)  # the clip was made at the new length
+                self.assertEqual(q.shots[1].seconds, p.shots[1].seconds)  # no lines: left alone
+                self.assertNotIn(q.shots[0].id, line_fit.lengths(q))
+
+    def test_a_redo_clip_batch_counts_its_shots_as_open(self):
+        p = self.made(self.new(shots=1), 0, seconds=3.0)
+        p = self.op(p, "edit_shot", shotId=p.shots[0].id, seconds=3)
+        p = self.op(p, "set_lines", shotId=p.shots[0].id, lines=[{"text": LONG}])
+        self.assertEqual(line_fit.lengths(p), {})  # its clip is made
+        self.assertIn(p.shots[0].id, line_fit.lengths(p, {p.shots[0].id}))  # about to be made again
+
+    def test_a_variation_batch_leaves_the_length_alone(self):
+        from backend_service.storyboard.batch import Batch
+
+        p = self.new(shots=1)
+        batch = Batch(self.store, p.id, "more-clips", lambda *a: None, lambda *a: None)
+        batch.steps = [(p.shots[0].id, "clip")]
+        p = self.op(p, "edit_shot", shotId=p.shots[0].id, seconds=3)
+        p = self.op(p, "set_lines", shotId=p.shots[0].id, lines=[{"text": LONG}])
+        batch._fit_lines()
+        self.assertEqual(self.store.load(p.id).shots[0].seconds, 3)
+
+    def test_late_names_lines_past_their_shot_and_past_the_film_end(self):
+        p = self.new(shots=2)
+        p = self.made(p, 0, 1)  # 4 s clips: nothing can grow
+        p = self.op(p, "set_lines", shotId=p.shots[0].id, lines=[{"text": "Hi."}])
+        p = self.op(p, "set_lines", shotId=p.shots[1].id, lines=[{"text": LONG}])
+        self.assertEqual(line_fit.late(p), {"pastShot": [], "pastEnd": 0, "cutSeconds": 0.0})  # nothing spoken yet
+        job = spoken.start(self.store, p.id, None, speaker=FakeSpeaker(6.0), voices=lambda: VOICES)
+        self.assertTrue(spoken.wait(job.id, 10))
+        late = line_fit.late(self.store.load(p.id))
+        self.assertEqual(late["pastShot"], [p.shots[0].id, p.shots[1].id])
+        self.assertEqual(late["pastEnd"], 1)
+        self.assertGreater(late["cutSeconds"], 3.0)
+
+    def test_the_guide_carries_the_late_lines(self):
+        from backend_service.storyboard import guide
+
+        p = self.new(shots=1)
+        self.assertEqual(guide.build(p)["lines"], {"pastShot": [], "pastEnd": 0, "cutSeconds": 0.0})

@@ -207,3 +207,19 @@ describe("the cast in the check (design review M1, M5)", () => {
     expect(worthALook(owlOut, timeline, g)).toBe(0);
   });
 });
+
+describe("spoken lines that run late (D0257)", () => {
+  it("is worth fixing, with Go to Shots, when lines run past the film's end or past their shot", () => {
+    const g = { ...guide(), lines: { pastShot: ["c"], pastEnd: 3, cutSeconds: 3.5 } } as unknown as StoryboardGuide;
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), []);
+    expect(ids(lines)).toContain("warn:linesLate");
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("3 spoken lines run past the end of the film, so 3.5 s of speech is cut off.");
+    expect(html).toMatch(/data-code="linesLate"[^]*?Go to Shots/);
+    const past = { ...guide(), lines: { pastShot: ["a", "b"], pastEnd: 0, cutSeconds: 0 } } as unknown as StoryboardGuide;
+    const shotHtml = renderToStaticMarkup(<ExportCheck project={project} lines={checkList(past.readiness, flowLines(project, timeline, past), [])} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(shotHtml).toContain("The lines of 2 shots run on past their end and are heard over the next shot.");
+    const fits = { ...guide(), lines: { pastShot: [], pastEnd: 0, cutSeconds: 0 } } as unknown as StoryboardGuide;
+    expect(ids(checkList(fits.readiness, flowLines(project, timeline, fits), []))).not.toContain("warn:linesLate");
+  });
+});

@@ -247,7 +247,7 @@ def fix_checks(app_request: Any, store: Any, project_id: str, can_write: Callabl
             break
         change = edits.setdefault(shot_id, {})
         for key in ("title", "stillPrompt", "motionPrompt"):
-            if new.get(key):
+            if new.get(key) and new[key] != change.get(key, getattr(shot, key)):  # the same words change nothing
                 change[key] = new[key]
     changes = [{"shotId": shot_id, **change} for shot_id, change in edits.items() if change]
     if changes:

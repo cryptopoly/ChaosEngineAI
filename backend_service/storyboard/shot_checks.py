@@ -219,7 +219,7 @@ def check(shots: Iterable[ShotFacts]) -> list[dict[str, Any]]:
                 fix = {"kind": "edit", "shotId": facts.id, "stillPrompt": resized(facts.still, found[1:], new)}
                 notes.append(_note("same-size", facts.id, [prev.id, facts.id], fix, size=found[0], newSize=new,
                                    cast=sorted(shared)))
-        words = f"{facts.title}. {facts.still}. {facts.motion}"
+        words = f"{facts.still}. {facts.motion}"  # only what is seen: a title never reaches the picture
         for code in RISKY:
             hits = _hits(code, words)
             if hits:

@@ -102,6 +102,10 @@ class CheckTests(unittest.TestCase):
             shot("d", 3.5, "Tom designs a boat; a signal fire burns"),
         ]), [])
 
+    def test_a_title_is_not_seen_so_it_is_not_checked(self):
+        self.assertEqual(check([shot("a", 3, "Iris pours the tea at the kitchen table", title="After the Words"),
+                                shot("b", 4, "A close-up of Jonah", title="The Fight Sign")]), [])
+
     def test_only_open_shots_are_flagged(self):
         notes = check([shot("a", 9, "Two men fight", open=False), shot("b", 3, "Two men fight")])
         self.assertEqual(codes(notes), [("fight", "b")])
@@ -224,6 +228,15 @@ class RestTests(StoreCase):
         self.assertEqual(self.asks, [])
         self.assertEqual(project.shots[1].stillPrompt, "Two knights fight on the bridge")
         self.assertEqual([s.seconds for s in project.shots], [3.0, 5.0, 4.0])
+
+    def test_a_rewrite_that_returns_the_same_words_makes_no_op(self):
+        project = self.op(self.new(), "set_flow", styleSkipped=True, castSkipped=True)
+        project = self.op(project, "add_shot", title="t", stillPrompt="Two knights fight on the bridge", seconds=4)
+        undo_before = len(project.undoStack)
+        fix_checks(None, self.store, project.id, lambda: True,
+                   lambda shot, ask: {"shot": {"title": shot.title, "stillPrompt": shot.stillPrompt,
+                                               "motionPrompt": shot.motionPrompt}})
+        self.assertEqual(len(self.store.load(project.id).undoStack), undo_before)
 
     def test_long_shots_are_left_to_the_owner(self):
         project = self.op(self.new(), "set_flow", styleSkipped=True, castSkipped=True)

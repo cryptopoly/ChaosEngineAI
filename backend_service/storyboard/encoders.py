@@ -94,6 +94,20 @@ def codec_args(
     raise ValueError(f"No quality preset for encoder '{encoder}'")
 
 
+GRAIN_BITS_PER_PIXEL = 0.15  # the most a film with grain may take per pixel per frame (B1525 run fix 9)
+
+
+def grain_cap_args(encoder: str, width: int, height: int, fps: int) -> list[str]:
+    """A bitrate ceiling for a film with grain. Fresh noise on every frame is the costliest thing to encode: at the
+    final quality fine grain made a 720p film 5.3 times larger (2.4 against 12.6 Mbps). Capped at
+    ``GRAIN_BITS_PER_PIXEL`` (3.3 Mbps at 720p24, 7.5 at 1080p24), the same film is 1.4 times larger and keeps most
+    of its grain. The bitrate-only encoder (libopenh264) is capped already."""
+    if encoder == "libopenh264":
+        return []
+    rate = int(min(max(width * height * fps * GRAIN_BITS_PER_PIXEL, 300_000), 60_000_000))
+    return ["-maxrate", str(rate), "-bufsize", str(2 * rate)]
+
+
 def _openh264_bitrate(preview: bool, width: int | None, height: int | None, fps: int | None) -> str:
     """Bits per pixel per frame (0.12 final, 0.06 preview) times the frame rate, kept within 500k to 40M."""
     pixels = (width or 1920) * (height or 1080)

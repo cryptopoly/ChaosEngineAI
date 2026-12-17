@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from backend_service.storyboard import colour as colour_module, ffmpeg_bin
+from backend_service.storyboard import colour as colour_module, encoders, ffmpeg_bin
 from backend_service.storyboard.assemble_graphs import (  # noqa: F401 - re-exported for callers and tests
     ENGINE_VERSION,
     SAMPLE_RATE,
@@ -731,6 +731,9 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
         graph = script("mix.txt", graph_text)
         video_args = (["-map", "[vout]", *_codec_args(plan)] if captions_name or upscale_to or logo or video_fade or grain
                       else ["-map", "0:v", "-c:v", "copy"])
+        if grain:  # fresh noise every frame: capped, or the film grows five times (B1525 run fix 9)
+            width, height = upscale_to or (plan.width, plan.height)
+            video_args += encoders.grain_cap_args(ffmpeg_bin.h264_encoder(), width, height, plan.fps)
         meta_args = []
         if plan.metadata:
             comment = json.dumps(plan.metadata, ensure_ascii=True, separators=(",", ":"))

@@ -210,6 +210,24 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(intermediate_names(grain_only), intermediate_names(plain))  # grain is in the final encode
         self.assertEqual(shot_cache_key(plain.shots[1], plain), shot_cache_key(grain_only.shots[1], grain_only))
 
+    def test_grain_is_capped_so_the_film_stays_small(self):
+        from backend_service.storyboard import encoders
+
+        self.assertEqual(encoders.grain_cap_args("libx264", 1280, 720, 24), ["-maxrate", "3317760", "-bufsize", "6635520"])
+        self.assertEqual(encoders.grain_cap_args("libopenh264", 1280, 720, 24), [])  # bitrate-only already
+        sizes = {}
+        for name, grain in (("nograin", 0), ("grain", 9)):
+            plan = RenderPlan.from_dict({"width": 640, "height": 360, "fps": 24, "preview": False,
+                                         "loudness_lufs": None, "out_path": str(self.root / f"{name}.mp4"),
+                                         "work_dir": str(self.root / f"work-{name}"),
+                                         "shots": [{"id": "a", "video": str(self.clips["warm"]), "hash": "warm1",
+                                                    "trim_in": 0, "trim_out": 1}],
+                                         "colour": {"match_strength": 0.0, "look": "film", "grain": grain}})
+            render(plan)
+            sizes[name] = Path(plan.out_path).stat().st_size * 8  # bits for one second
+        cap = 640 * 360 * 24 * encoders.GRAIN_BITS_PER_PIXEL
+        self.assertLess(sizes["grain"], cap * 1.3 + 200_000)  # the ceiling holds (plus the sound and the container)
+
     def test_second_render_reuses_every_shot(self):
         plan = self._plan("again", {"match_strength": 0.6, "look": "film", "grain": 0})
         first = render(plan)

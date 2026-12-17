@@ -100,7 +100,7 @@ export function ShotLines({ story, project, shot, number }: ShotLinesProps) {
           {stateLabel(index) ? <span className="muted-text flow-lines__state">{stateLabel(index)}</span> : null}
           <button
             type="button"
-            className="icon-button"
+            className="flow-lines__remove"
             disabled={locked}
             aria-label={t("flow.lines.remove", { defaultValue: "Remove line {i}", i: index + 1 })}
             onClick={() => {
@@ -123,7 +123,6 @@ export function ShotLines({ story, project, shot, number }: ShotLinesProps) {
           <PlusIcon width={14} height={14} />
           {t("flow.lines.add", { defaultValue: "Add a line" })}
         </button>
-        {rows.length === 0 ? <span className="muted-text">{t("flow.lines.none", { defaultValue: "Nobody speaks in this shot." })}</span> : null}
       </div>
     </div>
   );

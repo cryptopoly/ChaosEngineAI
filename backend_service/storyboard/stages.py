@@ -43,8 +43,11 @@ def _n(count: int, one: str, many: str) -> str:
 
 
 def _clock(seconds: float) -> str:
+    # Under a minute to a tenth, as the Shots length card shows it (polish review n8: 23.5 s read "24 s" here).
+    if round(seconds, 1) < 60:
+        return f"{round(seconds, 1):g} s"
     s = int(round(seconds))
-    return f"{s} s" if s < 60 else f"{s // 60}:{s % 60:02d}"
+    return f"{s // 60}:{s % 60:02d}"
 
 
 def _batch_state(project: Project) -> tuple[str | None, set[str], Any]:

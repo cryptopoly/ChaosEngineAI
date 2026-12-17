@@ -72,7 +72,8 @@ test("Shots: a line is written with who says it, and saved by cast id", async ({
   const mara = film().references.characters[0];
   await openProject(page, "Voices Shots Film", "Shots");
   const lines = page.getByRole("group", { name: "Lines said in shot 1" });
-  await expect(lines.getByText("Nobody speaks in this shot.")).toBeVisible();
+  // A shot with no line shows only "Add a line" (polish review n6).
+  await expect(lines.getByRole("textbox")).toHaveCount(0);
   await lines.getByRole("button", { name: "Add a line" }).click();
   await lines.getByRole("textbox", { name: "Line 1 of shot 1" }).fill("Is the boat back yet?");
   await lines.getByRole("combobox", { name: "Who says line 1" }).selectOption({ label: "Mara" });

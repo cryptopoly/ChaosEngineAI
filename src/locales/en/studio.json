@@ -4371,7 +4371,6 @@
       "textOf": "Line {i} of shot {n}",
       "remove": "Remove line {i}",
       "add": "Add a line",
-      "none": "Nobody speaks in this shot.",
       "startFailed": "Speaking the lines could not start. Try again."
     },
     "checks": {

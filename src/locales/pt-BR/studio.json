@@ -4032,7 +4032,8 @@
         "allFull": "Em tamanho cheio",
         "withFull": "Com clipes em tamanho cheio no lugar",
         "note": "Medido: das tomadas que este projeto já fez neste computador. Estimado: calculado, ainda não cronometrado aqui.",
-        "musicNote": "Os tempos da música vêm dos números do próprio modelo."
+        "musicNote": "Os tempos da música vêm dos números do próprio modelo.",
+        "noLength": null
       },
       "glance": {
         "title": "O filme até agora",
@@ -4093,7 +4094,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4323,7 +4325,8 @@
         "voicesPicked": null,
         "soundModel": null
       },
-      "name": "Fazer o resto"
+      "name": "Fazer o resto",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "Gerando imagens",

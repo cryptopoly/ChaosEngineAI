@@ -3,6 +3,8 @@
  * "Models" (writer, pictures, clips, music, effects, voice); on the right "What it takes" (every line Measured or
  * Estimated) and the film so far.
  */
+import { useEffect, useState } from "react";
+import { getStoryboardShotTemplates } from "../../../api/storyboardPlan";
 import { planOf } from "../planLogic";
 import { FilmCard } from "./overview/FilmCard";
 import { FilmSoFar } from "./overview/FilmSoFar";
@@ -26,6 +28,19 @@ export function OverviewStep({ story, project, timeline, deps, render, onOpenSho
   const wantsMusic = d.musicModel !== "none" && seconds > 0 && musicReady === true;
   const times = useFilmTimes(project.id, project.revision, project.shots.map((shot) => shot.id),
     wantsMusic ? { model: d.musicModel ?? null, seconds: musicSeconds } : null);
+  // Before the shots are written, the shot list template's count stands in for them (polish review n16).
+  const [plannedShots, setPlannedShots] = useState(0);
+  const unwritten = project.shots.length === 0;
+  useEffect(() => {
+    if (!unwritten) return;
+    let live = true;
+    getStoryboardShotTemplates(project.id)
+      .then((info) => live && setPlannedShots(info.slots.length))
+      .catch(() => live && setPlannedShots(0));
+    return () => {
+      live = false;
+    };
+  }, [project.id, project.revision, unwritten]);
   const rows = timeRows({
     shots: project.shots.length,
     seconds,
@@ -34,6 +49,7 @@ export function OverviewStep({ story, project, timeline, deps, render, onOpenSho
     fullClips: times.fullClips,
     music: d.musicModel === "none" ? "none" : musicReady === false ? "no-model" : times.music != null ? { seconds: times.music } : null,
     musicSeconds,
+    plannedShots: unwritten ? plannedShots : 0,
   });
 
   return (
@@ -44,7 +60,7 @@ export function OverviewStep({ story, project, timeline, deps, render, onOpenSho
           onOpenAppTab={deps.onOpenAppTab} openRequest={settingsRequest} adviceNotice />
       </div>
       <div className="flow-overview__column">
-        <TimeTable rows={rows} draftSize={draftClipSize(times.draftClips, guide?.quality)} fullSize={{ width: d.width, height: d.height }} musicModel={d.musicModel ?? null} />
+        <TimeTable rows={rows} noLength={unwritten && !asked} draftSize={draftClipSize(times.draftClips, guide?.quality)} fullSize={{ width: d.width, height: d.height }} musicModel={d.musicModel ?? null} />
         <FilmSoFar story={story} project={project} timeline={timeline} render={render} onOpenShot={(shotId) => onOpenShot(shotId)} quality={guide?.quality} />
       </div>
     </div>

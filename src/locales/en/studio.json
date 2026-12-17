@@ -4032,7 +4032,8 @@
         "allFull": "At full size",
         "withFull": "With full-size clips instead",
         "note": "Measured: from the takes this project already made on this computer. Estimated: worked out, not yet timed here.",
-        "musicNote": "Music times come from the model's own figures."
+        "musicNote": "Music times come from the model's own figures.",
+        "noLength": "Once the film has a length"
       },
       "glance": {
         "title": "The film so far",
@@ -4093,7 +4094,8 @@
           "chorus": "chorus",
           "bridge": "bridge",
           "outro": "outro"
-        }
+        },
+        "autoNoBrief": "Picked from the brief once there is one."
       }
     },
     "export": {
@@ -4323,7 +4325,8 @@
         "voicesPicked": "picked when the lines are spoken",
         "soundModel": "Sound"
       },
-      "name": "Do the rest"
+      "name": "Do the rest",
+      "needsBrief": "Write the brief on Overview first: the rest is made from it."
     },
     "run": {
       "makingPictures": "Making pictures",

@@ -21,3 +21,9 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+/* The music note on a clip (polish review n9): left-aligned, as wide as its words. */
+.flow-clip-music {
+  align-self: flex-start;
+  max-width: 44rem;
+}

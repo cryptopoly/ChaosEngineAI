@@ -4032,7 +4032,8 @@
         "allFull": "In voller Größe",
         "withFull": "Stattdessen mit Clips in voller Größe",
         "note": "Gemessen: aus den Takes, die dieses Projekt auf diesem Computer schon gemacht hat. Geschätzt: berechnet, hier noch nicht gemessen.",
-        "musicNote": "Die Musikzeiten stammen aus den Angaben des Modells."
+        "musicNote": "Die Musikzeiten stammen aus den Angaben des Modells.",
+        "noLength": null
       },
       "glance": {
         "title": "Der Film bisher",
@@ -4093,7 +4094,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4323,7 +4325,8 @@
         "voicesPicked": null,
         "soundModel": null
       },
-      "name": "Den Rest erledigen"
+      "name": "Den Rest erledigen",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "Bilder werden erstellt",

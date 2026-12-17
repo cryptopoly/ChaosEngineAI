@@ -4032,7 +4032,8 @@
         "allFull": "完整尺寸",
         "withFull": "改用完整尺寸片段",
         "note": "实测：来自本项目在这台电脑上已生成的镜次。估算：推算得出，尚未在这里计时。",
-        "musicNote": "音乐的时间来自模型自身的数据。"
+        "musicNote": "音乐的时间来自模型自身的数据。",
+        "noLength": null
       },
       "glance": {
         "title": "影片目前的样子",
@@ -4093,7 +4094,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4323,7 +4325,8 @@
         "voicesPicked": null,
         "soundModel": null
       },
-      "name": "完成剩下的"
+      "name": "完成剩下的",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "正在制作画面",

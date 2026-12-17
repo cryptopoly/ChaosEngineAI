@@ -4032,7 +4032,8 @@
         "allFull": null,
         "withFull": null,
         "note": null,
-        "musicNote": null
+        "musicNote": null,
+        "noLength": null
       },
       "glance": {
         "title": null,
@@ -4093,7 +4094,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4323,7 +4325,8 @@
         "voicesPicked": null,
         "soundModel": null
       },
-      "name": null
+      "name": null,
+      "needsBrief": null
     },
     "run": {
       "makingPictures": null,

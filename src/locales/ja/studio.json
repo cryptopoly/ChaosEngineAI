@@ -4032,7 +4032,8 @@
         "allFull": "フルサイズ",
         "withFull": "代わりにフルサイズのクリップの場合",
         "note": "実測：このプロジェクトがこのコンピューターで作ったテイクから。推定：計算した値で、ここではまだ測っていません。",
-        "musicNote": "音楽の時間はモデル自体の数値によるものです。"
+        "musicNote": "音楽の時間はモデル自体の数値によるものです。",
+        "noLength": null
       },
       "glance": {
         "title": "ここまでの映画",
@@ -4093,7 +4094,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4323,7 +4325,8 @@
         "voicesPicked": null,
         "soundModel": null
       },
-      "name": "残りの作業"
+      "name": "残りの作業",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "画像を作成中",

@@ -4032,7 +4032,8 @@
         "allFull": "En taille finale",
         "withFull": "Avec des clips en taille finale à la place",
         "note": "Mesuré : d’après les prises que ce projet a déjà faites sur cet ordinateur. Estimé : calculé, pas encore chronométré ici.",
-        "musicNote": "Les durées de la musique viennent des chiffres du modèle."
+        "musicNote": "Les durées de la musique viennent des chiffres du modèle.",
+        "noLength": null
       },
       "glance": {
         "title": "Le film jusqu’ici",
@@ -4093,7 +4094,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4323,7 +4325,8 @@
         "voicesPicked": null,
         "soundModel": null
       },
-      "name": "Faire le reste"
+      "name": "Faire le reste",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "Création des images",

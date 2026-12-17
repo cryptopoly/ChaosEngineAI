@@ -4032,7 +4032,8 @@
         "allFull": "전체 크기",
         "withFull": "대신 전체 크기 클립으로",
         "note": "측정값: 이 프로젝트가 이 컴퓨터에서 이미 만든 테이크 기준. 추정값: 계산한 값으로, 여기서 아직 재지 않았습니다.",
-        "musicNote": "음악 시간은 모델 자체 수치를 기준으로 합니다."
+        "musicNote": "음악 시간은 모델 자체 수치를 기준으로 합니다.",
+        "noLength": null
       },
       "glance": {
         "title": "지금까지의 영상",
@@ -4093,7 +4094,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4323,7 +4325,8 @@
         "voicesPicked": null,
         "soundModel": null
       },
-      "name": "나머지 작업"
+      "name": "나머지 작업",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "이미지 만드는 중",

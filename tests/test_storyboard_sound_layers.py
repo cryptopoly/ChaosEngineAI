@@ -220,6 +220,18 @@ class RenderedSoundTests(unittest.TestCase):
         self.assertTrue(sound.music)
         self.assertFalse(clip_sound.measure(self.clip("talk", voice_like(4.0, 48000), 4.0)).music)
 
+    def test_a_clips_own_sound_dips_under_a_spoken_line(self):
+        picture = self.clip("babble", voice_like(6.0, 48000), 6.0)  # a clip model's own speech-like sound
+        line = write_wav(self.root / "line.wav", np.zeros(int(1.5 * 48000)), 48000)  # its times are what count
+        plan = self.plan("natduck", [{"id": "a", "video": str(picture), "hash": "bab1", "trim_in": 0, "trim_out": 6,
+                                      "native_sound_db": 0}],
+                         [{"id": "v", "kind": "voice", "path": str(line), "start": 2.5}], duck_db=0.0)
+        render(plan)
+        film = decode(self.exe, Path(plan.out_path))
+        before = rms_db(film[int(0.4 * 48000):int(1.6 * 48000)])
+        under = rms_db(film[int(2.8 * 48000):int(3.8 * 48000)])
+        self.assertGreater(before - under, 15.0)  # even with the music's dip set to none
+
     def test_music_dips_under_a_line_by_the_duck_depth(self):
         picture = self.clip("silent", np.zeros(6 * 48000), 6.0)
         music = write_wav(self.root / "music.wav", 0.1 * np.sin(2 * np.pi * 440 * times(6.0, 48000)), 48000)

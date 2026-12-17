@@ -225,6 +225,10 @@ def video_end_fade(shot_start: float, shot_end: float) -> tuple[float, float] | 
 DUCK_ATTACK = 0.25  # the dip starts this long before a line, so the line lands on the lowered bed (B1491)
 DUCK_RELEASE = 0.5  # and comes back up over this long after it
 DUCK_FRAME = 960  # samples per volume step (20 ms at 48 kHz), so the ramps are smooth
+# The clips' own sound under a spoken line (B1525 run fix 7): a clip model often adds its own speech-like sound when a
+# character's mouth moves, which would babble under the line. It dips this far (about inaudible under a line at
+# -14 dB RMS) under each line, whatever the music's dip, and comes back between lines so the shot's own sounds stay.
+NATIVE_DUCK_DB = 20.0
 
 
 def duck_spans(spans: Sequence[tuple[float, float]], total: float) -> list[tuple[float, float]]:
@@ -272,7 +276,8 @@ def build_mix_graph(lanes: Sequence[Lane], total_samples: int, loudnorm: str | N
     ``video_fade`` is the (start, length) of a fade to black on the picture at the film's end (the film is
     re-encoded then; the caller passes it for a final render only). ``grain`` is the film's grain strength (0: none).
     ``duck_db`` (B1491): ducked lanes dip by this much under the voice clips' own times (``duck_volume``); None keeps
-    the older compressor keyed by the voice. ``native_gain_db`` is the clips' own sound as a layer."""
+    the older compressor keyed by the voice; with it, the clips' own sound also dips ``NATIVE_DUCK_DB`` under the
+    voice clips. ``native_gain_db`` is the clips' own sound as a layer."""
     total = total_samples / SAMPLE_RATE
     warnings: list[str] = []
     lines = [f"[0:a]aresample={SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
@@ -331,6 +336,9 @@ def build_mix_graph(lanes: Sequence[Lane], total_samples: int, loudnorm: str | N
         return name
 
     mix_inputs = ["nat"]
+    if voice and duck_db is not None:  # the clips' own sound steps aside for the spoken lines (NATIVE_DUCK_DB)
+        lines.append(f"[nat]{duck_volume(duck_spans(voice_spans, total), NATIVE_DUCK_DB)}[natd]")
+        mix_inputs = ["natd"]
     envelope = duck_volume(duck_spans(voice_spans, total), duck_db) if duck_db is not None and ducked else None
     if voice and duck_db is not None:
         mix_inputs.append(bus(voice, "vbus"))

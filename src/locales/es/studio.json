@@ -4318,7 +4318,10 @@
         "linesSilent": null,
         "linesWork": null,
         "ambienceClips": null,
-        "ambienceWork": null
+        "ambienceWork": null,
+        "voiceModel": null,
+        "voicesPicked": null,
+        "soundModel": null
       },
       "name": "Hacer el resto"
     },

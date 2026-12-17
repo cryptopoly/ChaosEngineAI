@@ -24,8 +24,8 @@ import { leadSentence } from "../../../lead/LeadStatusLine";
 import { leadStatus } from "../../../lead/leadStatus";
 import type { UseLeadResult } from "../../../lead/useLead";
 import { DoTheRest, WriterChip } from "../DoTheRest";
-import { GUESSED_CAST, plannedShots, priceRow, RestDialog, restTotal } from "../RestDialog";
-import { isWriterPick, restControl, restHours, restNeeds, restProblems, restRows } from "../restLogic";
+import { GUESSED_CAST, LINE_SECONDS, plannedShots, priceRow, RestDialog, restTotal } from "../RestDialog";
+import { isWriterPick, linesSecondsPer, restControl, restHours, restNeeds, restProblems, restRows, restVoiceNames } from "../restLogic";
 
 const t = ((key: string, options: Record<string, unknown> = {}) =>
   String(options.defaultValue ?? key).replace(/\{(\w+)\}/g, (m, name: string) => (name in options ? String(options[name]) : m))) as never;
@@ -264,6 +264,36 @@ describe("the confirm dialog", () => {
     expect(restTotal(renders, [null, null])).toBeNull();
     const unknownClips = [...(renders as unknown[]), { step: "clips", work: { kind: "clips", draftIds: ["a"], fullIds: [] } }] as never;
     expect(restTotal(unknownClips, [null, { seconds: 50, measured: true }, null])).toEqual({ seconds: 50, plus: true });
+  });
+});
+
+describe("the dialog's lines and voices (polish review M8)", () => {
+  it("times a spoken line from this session's speech jobs, else a few seconds a line", async () => {
+    expect(linesSecondsPer([])).toBeNull();
+    expect(linesSecondsPer([
+      { state: "done", spoken: ["a", "b"], createdAt: 100, finishedAt: 104 },
+      { state: "done", spoken: ["c"], createdAt: 200, finishedAt: 202 },
+      { state: "failed", spoken: ["d"], createdAt: 300, finishedAt: 330 },
+    ])).toBe(2);
+    const voices = await import("../../../voices/voicesApi");
+    const state = vi.spyOn(voices, "getLinesState").mockResolvedValue({ total: 3, left: 3, speech: null, jobs: [] });
+    const lines = { step: "timeline", work: { kind: "lines", n: 3, speech: null } } as never;
+    expect(await priceRow(lines, film)).toEqual({ seconds: 3 * LINE_SECONDS, measured: false });
+    // Lines no voice can speak are not priced, and add nothing unknown to the total.
+    const silent = { step: "timeline", work: { kind: "lines", n: 3, speech: "No voice is ready." } } as never;
+    expect(await priceRow(silent, film)).toBeNull();
+    expect(restTotal([silent, { step: "pictures", work: { kind: "pictures", shotIds: ["a"] } }] as never, [null, { seconds: 50, measured: true }]))
+      .toEqual({ seconds: 50, plus: false });
+    expect(state).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it("names the voices the lines use, each once", () => {
+    const project = {
+      references: { characters: [{ voice: "af_bella" }, { voice: "am_fenrir" }, { voice: "af_bella" }, { voice: null }] },
+      defaults: { voice: "x_unknown" },
+    } as unknown as StoryboardProject;
+    expect(restVoiceNames(project, [{ id: "af_bella", name: "Bella" }, { id: "am_fenrir", name: "Fenrir" }])).toEqual(["Bella", "Fenrir", "x_unknown"]);
   });
 });
 

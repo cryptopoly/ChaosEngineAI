@@ -151,3 +151,24 @@ export function restProblems(
   if (needs.clips && missing("clips")) out.push({ kind: "noClips" });
   return out;
 }
+
+/** Seconds a spoken line took in this session's finished speech jobs for the film; null when none was timed. */
+export function linesSecondsPer(jobs: ReadonlyArray<{ state: string; spoken: string[]; createdAt?: number; finishedAt?: number | null }>): number | null {
+  let seconds = 0;
+  let lines = 0;
+  for (const job of jobs) {
+    if (job.state !== "done" || !job.spoken.length || !job.createdAt || !job.finishedAt || job.finishedAt <= job.createdAt) continue;
+    seconds += job.finishedAt - job.createdAt;
+    lines += job.spoken.length;
+  }
+  return lines ? seconds / lines : null;
+}
+
+/** The names of the voices the lines are spoken with (the cast's and the Narrator's), each once; ids the list does not know stay ids. */
+export function restVoiceNames(
+  project: Pick<StoryboardProject, "references" | "defaults">,
+  voices: ReadonlyArray<{ id: string; name: string }> | null,
+): string[] {
+  const ids = [...project.references.characters.map((ref) => ref.voice), project.defaults.voice].filter((id): id is string => Boolean(id));
+  return [...new Set(ids.map((id) => voices?.find((voice) => voice.id === id)?.name ?? id))];
+}

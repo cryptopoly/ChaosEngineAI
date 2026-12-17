@@ -673,7 +673,7 @@ class RestAdapter:
                     f"{film.batch_paused}, revision {project.revision}, then wait_for_job.")
         if step == "style":
             return (f'The film needs its look in words: storyboard_project add_ref with project_id {pid}, kind "style", '
-                    'name "Look", and a description of one or two sentences from the brief (light, colour, lens, '
+                    'name "Style", and a description of one or two sentences from the brief (light, colour, lens, '
                     "texture). No images: the app makes the pictures from the words.")
         if step == "cast":
             ref = _cast_left(project)[0]

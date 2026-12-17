@@ -4318,7 +4318,10 @@
         "linesSilent": "{n, plural, one {# spoken line stays silent} other {# spoken lines stay silent}}: no voice is ready",
         "linesWork": "{n, plural, one {speaks # line} other {speaks # lines}}, each in its speaker's voice",
         "ambienceClips": "{n, plural, one {cuts # ambience bed} other {cuts # ambience beds}} from the scenes' own clip sound",
-        "ambienceWork": "{n, plural, one {makes # ambience bed} other {makes # ambience beds}}, one a scene"
+        "ambienceWork": "{n, plural, one {makes # ambience bed} other {makes # ambience beds}}, one a scene",
+        "voiceModel": "Voices",
+        "voicesPicked": "picked when the lines are spoken",
+        "soundModel": "Sound"
       },
       "name": "Do the rest"
     },

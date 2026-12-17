@@ -18,6 +18,9 @@ export interface SpeakJob {
   picked: Record<string, string>;
   notes: string[];
   error: string | null;
+  /** Unix seconds the job was made and ended (null while it runs). */
+  createdAt?: number;
+  finishedAt?: number | null;
 }
 
 export interface LinesState {

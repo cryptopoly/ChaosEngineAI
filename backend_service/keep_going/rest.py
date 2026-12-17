@@ -916,8 +916,11 @@ class RestAdapter:
             return self._shots_step(project, film)
         if step == "pictures":
             numbers = _pictures_left(project)
-            return (f'storyboard_generate with project_id {pid}, what "still" (shots {_numbers(numbers)})'
-                    f"{film._ids(numbers)}, then wait_for_job.")  # noqa: SLF001
+            # The app's own count, so a reply that says the stills are in (check 17 Dec, before any existed) is
+            # answered by the project, not believed: only this call makes them.
+            return (f"{len(numbers)} shot picture{'s are' if len(numbers) != 1 else ' is'} still to make, and only "
+                    f'your call makes them: storyboard_generate with project_id {pid}, what "still" (shots '
+                    f"{_numbers(numbers)}){film._ids(numbers)}, then wait_for_job.")  # noqa: SLF001
         if step == "clips":
             numbers = _clips_left(film)
             return (f'storyboard_generate with project_id {pid}, what "clip" (shots {_numbers(numbers)})'
@@ -960,7 +963,26 @@ class RestAdapter:
                     f"project_id {pid} and fields {{stillPrompt, motionPrompt}}.")
         return (f"The shots run {film.seconds:.0f} s and the film is {round(target or 0)} s: make them add up within "
                 f"a second, with storyboard_shot edit fields.seconds (0.5 to 60 s, a clip is at most about 10 s) or "
-                f"storyboard_shot add for more of the story (project_id {pid}).{names}")
+                f"storyboard_shot add for more of the story (project_id {pid}).{_line_floors(project)}{names}")
+
+
+def _line_floors(project: Any) -> str:
+    """The shortest each shot with lines may be (``line_fit``): the app lengthens a shorter one back before its
+    picture, so a cut there undoes itself and the same ask comes back (check 17 Dec: shot 6 cut to 4 s, back to 5 s)."""
+    import math
+
+    from backend_service.storyboard.line_fit import STEP, _open, needed
+    from backend_service.storyboard.shot_checks import MAX_SPEECH_SHOT_SECONDS
+
+    floors = []
+    for number, shot in enumerate(sorted(project.shots, key=lambda s: s.order), start=1):
+        want = needed(project, shot)
+        if want and _open(shot):
+            floors.append(f"shot {number} at least {min(MAX_SPEECH_SHOT_SECONDS, math.ceil(want / STEP) * STEP):g} s")
+    if not floors:
+        return ""
+    return (" Shots with lines need the time their words take, and the app lengthens a shorter one back: "
+            f"{', '.join(floors)}. Change the other shots.")
 
 
 def _lines_hint(project: Any) -> str:

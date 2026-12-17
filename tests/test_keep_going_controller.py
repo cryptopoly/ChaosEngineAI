@@ -575,5 +575,57 @@ class PersistenceTests(Base):
         self.assertNotIn(SID, json.loads(self.path.read_text())["runs"])
 
 
+class StaleAfterAppStepTests(Base):
+    """Check 17 Dec (bug O): the style turn ended on a refused render, the app then did the cast itself, and the
+    shots nudge still said "Fix that error first" about the style step."""
+
+    def test_an_app_step_between_turns_drops_the_last_turns_error(self):
+        from backend_service.keep_going.adapters import View
+
+        acts: list[int] = []
+        armed = {"on": False}
+
+        class Adapter:
+            name = "rest"
+
+            def read(self, *, outcome=None, **_kw):
+                if outcome is None and armed["on"] and not acts:
+                    return View(signature=0, project_id="p1", act=lambda _req: acts.append(1))
+                return View(signature=len(acts), project_id="p1", summary="S.", next_step="Write the shots.")
+
+        ctrl = KeepGoing(self.path, self.hooks, clock=self.clock, threaded=False, adapters=lambda name: Adapter())
+        ctrl.start(SID, grant_mode="auto", hours=2, app_request=object(), project_id="p1", goal="A film.",
+                   adapter="rest")
+        self.assertEqual(len(self.hooks.turns), 1)
+        armed["on"] = True
+        run = ctrl.get(SID)
+        ctrl.on_turn_finished(TurnOutcome(session_id=SID, extra={"runId": run.id}, assistant={
+            "text": "Done.", "toolCalls": [tool("generate_image", error="Not part of this run: the style step.")]}))
+        self.assertEqual(acts, [1])
+        prompt = self.hooks.turns[-1].prompt
+        self.assertEqual(len(self.hooks.turns), 2)
+        self.assertNotIn("Fix that error first", prompt)
+        self.assertNotIn("Not part of this run", prompt)
+        self.assertNotIn("ended after a tool error", prompt)
+        self.assertIn("Next step: Write the shots.", prompt)
+
+    def test_without_an_app_step_the_error_is_still_repeated(self):
+        from backend_service.keep_going.adapters import View
+
+        class Adapter:
+            name = "rest"
+
+            def read(self, **_kw):
+                return View(signature=1, project_id="p1", summary="S.", next_step="Write the shots.")
+
+        ctrl = KeepGoing(self.path, self.hooks, clock=self.clock, threaded=False, adapters=lambda name: Adapter())
+        ctrl.start(SID, grant_mode="auto", hours=2, app_request=object(), project_id="p1", goal="A film.",
+                   adapter="rest")
+        run = ctrl.get(SID)
+        ctrl.on_turn_finished(TurnOutcome(session_id=SID, extra={"runId": run.id}, assistant={
+            "text": "", "toolCalls": [tool("storyboard_shot", error="Unknown shot 's_9'.")]}))
+        self.assertIn("Fix that error first", self.hooks.turns[-1].prompt)
+
+
 if __name__ == "__main__":
     unittest.main()

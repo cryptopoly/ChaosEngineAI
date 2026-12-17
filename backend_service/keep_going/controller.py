@@ -77,6 +77,9 @@ from backend_service.keep_going.run import (  # noqa: F401 - re-exported for cal
     reason_text,
 )
 
+# Why a nudge is sent that is about the lead's last turn only; an app step in between makes it stale.
+_STALE_WHYS = ("error", "unreadable", "no_call", "claimed", "cap")
+
 
 class KeepGoing:
     def __init__(
@@ -623,6 +626,13 @@ class KeepGoing:
             if error is not None:
                 self._stop_locked(run, "step_failed", error)
                 return
+            if view.act is not None:
+                # The app moved the project on since the lead's last turn: what that turn left (an error, a claim, no
+                # call) is about a step that is over, and the next nudge must not ask about it (check 17 Dec: "Fix
+                # that error first" about the style step's refused render, sent on the shots step).
+                run.last_error = None
+                if run.nudge_why in _STALE_WHYS:
+                    run.nudge_why = "stopped"
             run.state = "waiting"
             run.updated_at = self.clock()
             start_watch = self.threaded and not run.waiting_thread

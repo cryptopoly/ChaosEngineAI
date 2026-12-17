@@ -372,6 +372,28 @@ class AdapterTests(RestCase):
         self.assertIn("60 s", view.next_step)
         self.assertIn(f"Elara = {cid}", view.next_step)
 
+    def test_shots_length_step_names_the_floor_of_shots_with_lines(self):
+        # Check 17 Dec (bug O): the lead cut a speaking shot to 4 s, the app lengthened it back to 5 s for its line,
+        # and the same "the shots run 21 s" ask came back twice.
+        project = self.op(self.new(shots=2), "set_plan", brief="A keeper and her son.", filmSeconds=20)
+        project = self.op(project, "set_flow", styleSkipped=True, castSkipped=True)
+        project = self.op(project, "set_lines", shotId=project.shots[1].id,
+                          lines=[{"speaker": "", "text": "I won't ask again. But the door is open."}])
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertIn("The shots run", view.next_step)
+        self.assertIn("shot 2 at least 5 s", view.next_step)
+        self.assertNotIn("shot 1 at least", view.next_step)
+        self.assertIn("Change the other shots.", view.next_step)
+
+    def test_pictures_step_says_how_many_are_still_to_make(self):
+        # Check 17 Dec (bug O): "All seven stills are in" before any existed; the nudge states the app's own count.
+        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertIn("2 shot pictures are still to make, and only your call makes them", view.next_step)
+        project, _ = self.take(project, 0)
+        view = self.adapter().read(goal="", project_id=project.id, since=time.time() + 60)
+        self.assertIn("1 shot picture is still to make", view.next_step)
+
     def test_the_pictures_are_the_leads_and_the_clips_the_apps(self):
         # B1525 fix C: once the pictures are made the clips need no writing, so the app starts them itself.
         project = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)

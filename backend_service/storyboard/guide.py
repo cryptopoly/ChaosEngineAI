@@ -65,6 +65,7 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
     from backend_service.storyboard.timeline import compute_timeline
 
     from backend_service.storyboard.cast import effective_references
+    from backend_service.storyboard.clip_lines import mismatched
 
     timeline = timeline or compute_timeline(project)
     cov = coverage(project, timeline)
@@ -78,4 +79,6 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
             # D0257: spoken lines that still run past their shot or past the film's end (Timeline and Export warn)
             "lines": late(project, timeline),
             # B1525 fix D: shots whose clip came from words alone while the film has a look (Export warns)
-            "noPicture": clips_without_picture(project)}
+            "noPicture": clips_without_picture(project),
+            # D0260: shots whose clip was heard not to say its lines, even after one remake (Clips and Export warn)
+            "unheard": [shot.id for shot in sorted(project.shots, key=lambda s: s.order) if mismatched(shot)]}

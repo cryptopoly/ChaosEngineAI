@@ -33,6 +33,8 @@ export interface SuggestedCharacter {
   name: string;
   description: string;
   inEveryShot: boolean;
+  /** D0260: how they sound when a clip says their lines, when the writer gave it. */
+  voiceDescription?: string;
 }
 
 export async function getCandidateJob(projectId: string, jobId: string): Promise<StoryboardCandidateJob> {

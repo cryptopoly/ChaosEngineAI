@@ -26,7 +26,9 @@ when the film has none (No music, a brief that says so, or no music model here).
 ``plan`` is the same reading as plain data, for the header's progress and the phase 7 check.
 
 Spoken lines (B1489): on the sound step (``timeline``), before the music, the app speaks the lines left itself, each
-with its speaker's voice (``storyboard/spoken.py``; every cast member with no voice gets one first). Without a
+with its speaker's voice (``storyboard/spoken.py``; every cast member with no voice gets one first). Only the
+narrator's lines and those of a speaker off screen are spoken there: a line whose speaker is in the picture is said by
+the clip itself, made with the clips (D0260, ``clip_lines``; the step's ``inClip`` counts them). Without a
 voice ready here the lines are left silent and the step says so (``speech`` on the step). Before the pictures and the
 clips, a shot too short for its lines (estimated from their words) is lengthened up to 8 s (``line_fit``), and every
 clip batch does it again right before its first clip, whoever started it (``batch.py``, D0257).
@@ -184,6 +186,12 @@ def _cached_no_speech() -> str | None:
     return _SPEECH_CHECK[1]
 
 
+def _in_clip(project: Any) -> int:
+    from backend_service.storyboard.spoken import in_clip_count
+
+    return in_clip_count(project)
+
+
 def lines_wanted(project: Any, can_speak: Callable[[], str | None] | None = None) -> tuple[int, str | None]:
     """(lines left to speak, why they cannot be spoken here or None)."""
     from backend_service.storyboard.spoken import left
@@ -313,6 +321,9 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
     steps: list[dict[str, Any]] = [{"id": step, "state": states[step]} for step in ORDER]
     if lines:  # the sound step also speaks the lines (B1489): how many, whether music follows, why not when it cannot
         steps[-1].update({"lines": lines, "music": music_todo, "speech": no_speech})
+    said = _in_clip(project)
+    if said:  # lines the clips say themselves (D0260): made with the clips, never spoken on this step
+        steps[-1]["inClip"] = said
     if beds:  # and makes the ambience beds (B1491): how many, from what
         steps[-1].update({"ambience": beds, "ambienceFrom": beds_from, "music": music_todo})
     return {"steps": steps, "current": next((s["id"] for s in steps if s["state"] == "todo"), None)}
@@ -933,7 +944,8 @@ def _lines_hint(project: Any) -> str:
     if not wants_voice(project.plan.brief):
         return ""
     return (" Words said aloud go in lines [{speaker, text}] (speaker: a cast name, empty for the narrator), one "
-            "or two short lines a shot, never in the motionPrompt.")
+            "or two short lines a shot, never in the motionPrompt. Put the speaker in the shot's characters: the clip "
+            "then says the line itself.")
 
 
 def is_rest(run: Any) -> bool:

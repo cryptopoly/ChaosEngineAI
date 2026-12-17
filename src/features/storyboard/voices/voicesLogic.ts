@@ -3,9 +3,44 @@
  * voice), whether a line is spoken, stale (its speaker now has another voice) or not spoken yet, the lines left, and
  * the line a character's "Hear it" reads. `storyboard/spoken.py` reads the same rules.
  */
-import type { StoryboardProject, StoryboardReference, StoryboardShot, StoryboardSpokenLine } from "../../../types";
+import type { StoryboardProject, StoryboardReference, StoryboardShot, StoryboardSpokenLine, StoryboardTake } from "../../../types";
+import { castInShot, castOutOf } from "../castLock";
 
-export type LineState = "spoken" | "stale" | "unspoken";
+export type LineState = "spoken" | "stale" | "unspoken" | "inClip";
+
+type ShotLike = Pick<StoryboardShot, "lines" | "takes" | "activeTake" | "referenceImages" | "startFrom" | "holdStill" | "vocalClip" | "castOut">;
+
+const activeTake = (shot: Pick<StoryboardShot, "takes" | "activeTake">): StoryboardTake | undefined =>
+  shot.takes.find((take) => take.id === shot.activeTake);
+
+/** D0260: the shot's clip is made here by a clip model (not imported, held or lip-synced). Mirrors `clip_lines.can_say`. */
+export function clipCanSay(shot: Pick<StoryboardShot, "startFrom" | "holdStill" | "vocalClip">): boolean {
+  return shot.startFrom !== "upload" && !shot.holdStill && !shot.vocalClip;
+}
+
+/** D0260: the clip in use says this line itself (it was made to say these words, and the line was not moved to a
+ * voice since). Mirrors `clip_lines.carried`. */
+export function lineCarried(shot: Pick<StoryboardShot, "takes" | "activeTake">, line: StoryboardSpokenLine): boolean {
+  const take = activeTake(shot);
+  if (line.useVoice || !take?.clip || !take.speech) return false;
+  return take.speech.lines.some((said) => said.id === line.id && said.text === line.text);
+}
+
+/** D0260: the line is (or will be) said by the clip: it carries it, or its clip is still to be made and its speaker is
+ * in the picture. Mirrors `clip_lines.in_clip`; a clip model with no sound turns these back to a voice once made. */
+export function lineInClip(project: Pick<StoryboardProject, "references">, shot: ShotLike, line: StoryboardSpokenLine): boolean {
+  if (lineCarried(shot, line)) return true;
+  if (activeTake(shot)?.clip || line.useVoice || !line.speaker || !clipCanSay(shot)) return false;
+  return castInShot(project.references.characters, { referenceImages: shot.referenceImages, leftOut: castOutOf(shot) })
+    .some((ref) => ref.id === line.speaker);
+}
+
+/** D0260: the lines the clip in use was heard not to say (kept after one remake). Mirrors `clip_lines.mismatched`. */
+export function linesUnheard(shot: Pick<StoryboardShot, "lines" | "takes" | "activeTake">): StoryboardSpokenLine[] {
+  const take = activeTake(shot);
+  if (!take?.speech || take.speech.ok !== false) return [];
+  return (shot.lines ?? []).filter((line) => lineCarried(shot, line));
+}
 
 /** The voice a line is spoken with: its speaker's, else the narrator's (the film's voice); null when neither is set. */
 export function voiceForLine(project: Pick<StoryboardProject, "references" | "defaults">, line: Pick<StoryboardSpokenLine, "speaker">): string | null {
@@ -16,7 +51,8 @@ export function voiceForLine(project: Pick<StoryboardProject, "references" | "de
   return project.defaults.voice ?? null;
 }
 
-export function lineState(project: Pick<StoryboardProject, "references" | "defaults" | "audio">, line: StoryboardSpokenLine): LineState {
+export function lineState(project: Pick<StoryboardProject, "references" | "defaults" | "audio">, line: StoryboardSpokenLine, shot?: ShotLike): LineState {
+  if (shot && lineInClip(project, shot, line)) return "inClip";
   const clip = line.clipId ? project.audio.find((a) => a.id === line.clipId) : undefined;
   if (!clip || clip.status === "missing") return "unspoken";
   const speaker = line.speaker ? project.references.characters.find((r) => r.id === line.speaker) : undefined;
@@ -29,9 +65,18 @@ export function allLines(project: Pick<StoryboardProject, "shots">): Array<{ sho
   return [...project.shots].sort((a, b) => a.order - b.order).flatMap((shot) => (shot.lines ?? []).map((line) => ({ shot, line })));
 }
 
-/** Lines that need speaking (never spoken, or spoken with another voice than their speaker has now). */
+/** Lines that need speaking by a voice (never spoken, or spoken with another voice than their speaker has now); a
+ * line the clip says (D0260) is not one of them. */
 export function linesLeft(project: StoryboardProject): number {
-  return allLines(project).filter(({ line }) => lineState(project, line) !== "spoken").length;
+  return allLines(project).filter(({ shot, line }) => {
+    const state = lineState(project, line, shot);
+    return state !== "spoken" && state !== "inClip";
+  }).length;
+}
+
+/** D0260: lines the clips say themselves, or will once made. */
+export function linesInClip(project: StoryboardProject): number {
+  return allLines(project).filter(({ shot, line }) => lineInClip(project, shot, line)).length;
 }
 
 /** Characters who can speak a line: the filled cast, in order. */

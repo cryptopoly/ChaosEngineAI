@@ -286,6 +286,25 @@ class RenderedSoundTests(unittest.TestCase):
         self.assertAlmostEqual(before - under, 8.0, delta=1.0)
         self.assertAlmostEqual(before, after, delta=0.5)
 
+    def test_a_line_said_in_the_clip_dips_the_music_and_keeps_the_clips_own_sound(self):
+        """D0260: the clip's own speech is the dialogue: never dipped; the music dips under its heard times."""
+        speech = np.zeros(6 * 48000)
+        speech[int(2.5 * 48000):int(4.0 * 48000)] = voice_like(1.5, 48000)
+        picture = self.clip("saysit", speech, 6.0)
+        music = write_wav(self.root / "music2.wav", 0.1 * np.sin(2 * np.pi * 440 * times(6.0, 48000)), 48000)
+        plan = self.plan("inclip", [{"id": "a", "video": str(picture), "hash": "say1", "trim_in": 0, "trim_out": 6,
+                                     "native_sound_db": 0, "speech": [[2.5, 4.0]]}],
+                         [{"id": "m", "kind": "music", "path": str(music), "start": 0, "duck": True}], duck_db=10.0)
+        render(plan)
+        film = decode(self.exe, Path(plan.out_path))
+        alone = decode(self.exe, picture)
+        said = rms_db(alone[int(2.7 * 48000):int(3.8 * 48000)])
+        music_before = rms_db(film[int(0.5 * 48000):int(1.5 * 48000)])
+        mixed = rms_db(film[int(2.7 * 48000):int(3.8 * 48000)])
+        self.assertGreater(mixed, said - 1.0)  # the speech keeps its level: not dipped like a voice clip would
+        self.assertLess(rms_db(film[int(4.6 * 48000):int(5.0 * 48000)]), music_before + 0.5)
+        self.assertIn("speech", plan.shots[0].to_dict())
+
 
 class AmbienceCase(StoreCase):
     def film(self):

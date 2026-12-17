@@ -47,10 +47,14 @@ _CAST_SCHEMA = {
     "properties": {"characters": {"type": "array", "minItems": 0, "maxItems": MAX_SUGGESTED, "items": {
         "type": "object",
         "properties": {"name": {"type": "string"}, "who": {"type": "string"}, "look": {"type": "string"},
-                       "lead": {"type": "boolean"}},
+                       "voice": {"type": "string"}, "lead": {"type": "boolean"}},
         "required": ["name", "who", "look"]}}},
     "required": ["characters"],
 }
+VOICE_CHARS = 160
+# D0260: the clip model speaks a character's lines in the clip, from these words (``clip_lines.voice_description``).
+VOICE_ASK = ("voice (how they sound, in under 15 words: age and sex, accent, tone, pace, for example \"an elderly "
+             "woman's voice, soft and hoarse, a Scottish accent, slow\")")
 WHO_ASK = "who (their apparent age and gender in a few plain words, for example \"a woman in her seventies\")"
 
 
@@ -139,9 +143,9 @@ def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None =
     lines.append(f"List the characters this film needs, at most {MAX_SUGGESTED}, the ones seen on screen only: the "
                  "people the brief names or clearly needs, never passers-by, crowds or extras it does not mention. For "
                  f"each: name (a short name; invent one when the brief gives none), {WHO_ASK}, look (as the rules "
-                 "say, fitting the style), lead (true for the one main character the film follows, else false). "
-                 "Answer as {\"characters\": [{\"name\": \"...\", \"who\": \"...\", \"look\": \"...\", "
-                 "\"lead\": true}]}.")
+                 f"say, fitting the style), {VOICE_ASK}, lead (true for the one main character the film follows, else "
+                 "false). Answer as {\"characters\": [{\"name\": \"...\", \"who\": \"...\", \"look\": \"...\", "
+                 "\"voice\": \"...\", \"lead\": true}]}.")
     reply, facts = ask(state, "\n".join(lines), _CAST_SCHEMA)
     raw = reply.get("characters")
     out: list[dict[str, Any]] = []
@@ -154,7 +158,9 @@ def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None =
         if not name or name.lower() in seen or _extra(name, project.plan.brief if brief is None else brief):
             continue
         seen.add(name.lower())
-        out.append({"name": name, "description": look, "inEveryShot": bool(item.get("lead"))})
+        voice = _clean(item.get("voice"), VOICE_CHARS, one_line=True)
+        out.append({"name": name, "description": look, "inEveryShot": bool(item.get("lead")),
+                    **({"voiceDescription": voice} if voice else {})})
         if len(out) >= MAX_SUGGESTED:
             break
     if sum(1 for c in out if c["inEveryShot"]) > 1:  # one lead at most

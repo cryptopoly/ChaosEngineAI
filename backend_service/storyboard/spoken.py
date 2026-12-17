@@ -136,6 +136,9 @@ def start(store: Any, project_id: str, shot_ids: list[str] | None = None, speake
         raise ValueError("The lines of this film are being spoken already.")
     count = len(left(project, None, shot_ids))
     if not count:
+        if in_clip_count(project) and shot_ids is None:
+            raise ValueError("Every line is spoken already, or is said by its clip: the lines of the people in the "
+                             "picture are made with the clips.")
         raise ValueError("Every line is spoken already." if line_count(project) else "No shot has a spoken line yet.")
     job = SpeakJob(id=new_id("sj"), projectId=project_id, total=count, createdAt=time.time())
     run = _Run(job, store, speaker or real_speaker(job.id, f"{project.name}: spoken lines"), voices or list_voices,

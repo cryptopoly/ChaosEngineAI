@@ -6,10 +6,13 @@ effects clip with the role ``ambience``: anchored to the scene's first shot, run
 straddle the cuts between scenes, so two beds crossfade there. The bed follows its shots when the cut changes.
 
 Made with the project's sound model (``effects.chosen_model``, the Timeline's effects model) from a short description
-the app writes of the place (its name and words, else the scene's first picture), asked for as a seamless loop. With
-no sound model here, the bed is cut from the scene's own clip sound instead: the longest clip of the scene whose sound
-is not music, made into a loop with a crossfaded seam (numpy). Each bed is levelled to ``TARGET_RMS_DB``, under the
-clips' own sound and the lines.
+the app writes of the place and its sounds (``describe``: the place's name and first sentence, else a place word from
+the shots, then sound words such as room tone, rain or wind read from the place, the scene's shots and the brief),
+asked for as a seamless loop. With no sound model here, or when the model made near-silence twice, the bed is cut from
+the scene's own clip sound instead: the longest clip of the scene whose sound is not music. Every bed is made into a
+loop with a crossfaded seam (numpy), so it never clicks where it repeats, and is levelled from its steady level (the
+median of its half seconds) to ``TARGET_RMS_DB``, under the clips' own sound and the lines. A near-silent bed
+(``QUIET_DB``) is never boosted: it is made again once, then left out with a note.
 
 ``start`` runs the beds left as one job in a thread, in the project's one-job line (``batch_turn``): first it measures
 the clips' own sound that was never measured (``clip_sound``: level and music), then makes each bed. A sound render
@@ -21,6 +24,7 @@ replaced. Like spoken lines, the beds are not undoable; each can be removed like
 from __future__ import annotations
 
 import os
+import re
 import tempfile
 import threading
 import time
@@ -35,14 +39,15 @@ if TYPE_CHECKING:  # numpy is not bundled for startup; imported where samples ar
     import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend_service.storyboard import audio_level, batch_turn, clip_sound, media
+from backend_service.storyboard import batch_turn, clip_sound, media
 from backend_service.storyboard.models import Anchor, AudioClip, AudioSource, Project, Reference, new_id
 
 FADE = 1.0  # seconds each bed fades in and out, centred on the cut between two scenes
 TARGET_RMS_DB = -30.0  # under the clips' own sound (clip_sound.TARGET_RMS_DB) and the lines
 MIN_SECONDS, MAX_SECONDS = 6.0, 30.0  # what is asked of the sound model; the bed loops for longer scenes
 LOOP_RATE = 48000
-SEAM = 0.5  # seconds of crossfade at a cut-out loop's seam
+SEAM = 0.5  # seconds of crossfade at a loop's seam
+QUIET_DB = -50.0  # a bed whose steady level is under this is near-silence: made again once, else left out
 KEEP_JOBS = 20
 
 # (caption, seconds) -> the made sound file
@@ -100,25 +105,85 @@ def left(project: Project) -> list[Scene]:
     return [scene for scene in scenes(project) if scene.seconds > 0 and bed_for(project, scene) is None]
 
 
+def _cut_words(text: str, limit: int) -> str:
+    """``text`` cut to ``limit`` characters at a word, never mid-word."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text.rstrip(" ,;:.")
+    cut = text[:limit + 1]
+    return (cut[:cut.rfind(" ")] if " " in cut else text[:limit]).rstrip(" ,;:.")
+
+
 def _first_sentence(text: str, limit: int) -> str:
     text = " ".join(text.split())
     for mark in (". ", "! ", "? "):
         if mark in text:
             text = text.split(mark, 1)[0]
-    return text[:limit].rstrip(" ,;:.")
+    return _cut_words(text, limit)
+
+
+# Sound words (B1525 run fix 6): what the place sounds like, read from its words, the scene's shots and the brief, so
+# the sound model is asked for sound ("wind, rain") rather than handed a picture prompt ("Wide shot of ...").
+_SOUNDS: tuple[tuple[str, str], ...] = (
+    (r"\brain(?:y|ing|s)?\b|\bdrizzl", "rain"), (r"\bstorm", "a storm"), (r"\bthunder", "distant thunder"),
+    (r"\bwind(?:y|s|swept)?\b|\bgale|\bbreeze|\bgust", "wind"),
+    (r"\bsea\b|\bocean|\bwaves?\b|\bsurf\b|\bshore|\bbeach", "waves"),
+    (r"\bharbou?r|\bpier\b|\bdock|\bquay|\bmarina", "water lapping"), (r"\bgulls?\b|\bseagulls?", "gulls"),
+    (r"\bbirds?\b|\bbirdsong", "birdsong"), (r"\bforest|\bwoods\b|\bleaves", "leaves rustling"),
+    (r"\briver|\bstream\b|\bcreek|\bwaterfall", "running water"),
+    (r"\bfire(?:place|side)?\b|\bstove|\bhearth|\bcampfire", "a crackling fire"), (r"\bkettle", "a kettle"),
+    (r"\bclock", "a ticking clock"), (r"\bfridge|\brefrigerator", "a fridge hum"),
+    (r"\btraffic|\bstreets?\b|\bcity\b|\bavenue", "distant traffic"), (r"\btrains?\b|\brailway", "a passing train"),
+    (r"\bfactory|\bmachines?\b|\bmachinery|\bengine room", "machinery hum"),
+    (r"\bcrickets|\bsummer night", "crickets"),
+)
+_PLACES = ("kitchen", "bedroom", "living room", "bathroom", "office", "hallway", "corridor", "cabin", "church", "bar",
+           "café", "cafe", "restaurant", "shop", "station", "street", "alley", "harbour", "harbor", "pier", "beach",
+           "shore", "forest", "woods", "field", "garden", "park", "desert", "mountain", "lighthouse", "ship", "boat",
+           "cave", "studio", "classroom", "hospital", "warehouse", "library", "room", "house", "city", "sea")
+_INDOOR = re.compile(r"\b(?:kitchen|bedroom|living room|bathroom|office|hallway|corridor|cabin|church|bar|caf[eé]|"
+                     r"restaurant|shop|classroom|hospital|warehouse|library|studio|room|house|indoors?|inside|"
+                     r"interior)\b", re.I)
+
+
+def sound_words(*texts: str, most: int = 4) -> list[str]:
+    """The sounds the words name, in the order of ``_SOUNDS``, at most ``most``."""
+    text = " ".join(t for t in texts if t)
+    return [phrase for pattern, phrase in _SOUNDS if re.search(pattern, text, re.I)][:most]
+
+
+def _place_noun(*texts: str) -> str | None:
+    for text in texts:
+        found = [(m.start(), noun) for noun in _PLACES
+                 for m in [re.search(rf"\b{re.escape(noun)}\b", text or "", re.I)] if m]
+        if found:
+            return min(found)[1]
+    return None
 
 
 def describe(project: Project, scene: Scene) -> str:
-    """The words the sound model gets: the place, then what to leave out (no music, no speech)."""
+    """The words the sound model gets: a short description of the place and what it sounds like (from the place's
+    words, the scene's shots and the brief), then what to leave out. Never a picture prompt, never cut mid-word."""
+    shots = [project.shot(i) for i in scene.shot_ids]
+    seen = " ".join(f"{s.stillPrompt} {s.motionPrompt}" for s in shots if s is not None)
+    brief = project.plan.brief or ""
     if scene.place is not None:
-        where = scene.place.name.strip() or "the place"
-        words = _first_sentence(scene.place.description, 140)
+        name = scene.place.name.strip() or "the place"
+        first = _first_sentence(scene.place.description, 90)
+        where = f"{name}: {first}" if first else name
+        about = f"{scene.place.name} {scene.place.description}"
     else:
-        shot = project.shot(scene.first)
-        where = _first_sentence((shot.stillPrompt or shot.title) if shot else "", 140) or "a quiet room"
-        words = ""
-    text = f"Background ambience of {where}" + (f": {words}" if words else "")
-    return f"{text}. Steady room tone and natural sounds of the place, no music, no speech, no voices."[:300]
+        noun = _place_noun(seen, brief)
+        where = f"a {noun}" if noun else "a quiet place"
+        about = noun or ""
+    sounds = sound_words(about, seen, brief)
+    if _INDOOR.search(f"{about} {seen if scene.place is None else ''}"):
+        sounds = ["room tone", *sounds]
+    elif not sounds:
+        sounds = ["quiet open air"]
+    text = f"Background ambience of {where}. Sounds: {', '.join(sounds)}"
+    tail = ". A steady seamless loop, no music, no speech, no voices."
+    return _cut_words(text, 300 - len(tail)) + tail
 
 
 def label(scene: Scene) -> str:
@@ -211,32 +276,61 @@ def write_wav(path: Path, samples: np.ndarray, rate: int = LOOP_RATE) -> None:
         out.writeframes(pcm.tobytes())
 
 
-def cut_from_clip(folder: Path, project: Project, shot_id: str, out: Path) -> bool:
-    """Write the shot's own sound, within its in and out points, as a loop to ``out``. False when it cannot."""
-    import numpy as np
-
+def decode(path: Path, start: float = 0.0, end: float = 0.0) -> np.ndarray | None:
+    """The file's sound as mono float samples at ``LOOP_RATE`` (from ``start`` to ``end`` when ``end`` is past it), or
+    None when ffmpeg is missing or the file has no sound."""
     import subprocess
 
-    shot = project.shot(shot_id)
-    take = shot.active() if shot else None
+    import numpy as np
+
     exe = media.ffmpeg_exe()
-    if take is None or not take.clip or not exe:
-        return False
-    start = float(shot.trimIn)  # type: ignore[union-attr]
-    end = float(shot.trimOut) if shot.trimOut is not None else float(take.measuredSeconds or 0.0)  # type: ignore[union-attr]
+    if not exe:
+        return None
     cmd = [exe, "-hide_banner", "-nostdin", "-v", "error", "-protocol_whitelist", media.PROTOCOLS,
-           "-ss", f"{start:.3f}", *(["-t", f"{end - start:.3f}"] if end > start else []),
-           "-i", str(media.inside(folder, take.clip)), "-map", "0:a:0?", "-ac", "1", "-ar", str(LOOP_RATE),
-           "-f", "f32le", "-"]
+           *(["-ss", f"{start:.3f}"] if start > 0 else []), *(["-t", f"{end - start:.3f}"] if end > start else []),
+           "-i", str(path), "-map", "0:a:0?", "-ac", "1", "-ar", str(LOOP_RATE), "-f", "f32le", "-"]
     try:
         result = subprocess.run(cmd, capture_output=True, timeout=60)
     except (OSError, subprocess.SubprocessError):
-        return False
-    samples = np.frombuffer(result.stdout, dtype=np.float32) if result.returncode == 0 else np.zeros(0, np.float32)
-    if samples.size < LOOP_RATE:  # under a second: nothing to loop
-        return False
+        return None
+    return np.frombuffer(result.stdout, dtype=np.float32) if result.returncode == 0 else None
+
+
+def steady_db(samples: np.ndarray, rate: int = LOOP_RATE) -> float:
+    """The bed's usual level: the median RMS of its half seconds, in dBFS. A click or two over near-silence does not
+    lift it (the file-wide RMS of such a bed reads 20 dB louder than it sounds)."""
+    import numpy as np
+
+    size = rate // 2
+    windows = [samples[i:i + size] for i in range(0, samples.size - size + 1, size)] or [samples]
+    levels = [float(np.sqrt(np.mean(np.square(w, dtype=np.float64)))) for w in windows if w.size]
+    level = float(np.median(levels)) if levels else 0.0
+    return 20 * np.log10(level) if level > 0 else -120.0
+
+
+def bed_from(samples: np.ndarray | None, out: Path) -> float | None:
+    """Write ``samples`` to ``out`` as a loop with a crossfaded seam (no click where it repeats) and return its
+    steady level; None when there is under a second of sound or it is near-silent (``QUIET_DB``): such a bed is not
+    boosted into hiss and clicks, it is made again or left out."""
+    if samples is None or samples.size < LOOP_RATE:
+        return None
+    level = steady_db(samples)
+    if level < QUIET_DB:
+        return None
     write_wav(out, loop_from(samples))
-    return True
+    return level
+
+
+def cut_from_clip(folder: Path, project: Project, shot_id: str, out: Path) -> float | None:
+    """Write the shot's own sound, within its in and out points, as a loop to ``out``; its steady level, or None when
+    it cannot (no sound, under a second, near-silent)."""
+    shot = project.shot(shot_id)
+    take = shot.active() if shot else None
+    if take is None or not take.clip:
+        return None
+    start = float(shot.trimIn)  # type: ignore[union-attr]
+    end = float(shot.trimOut) if shot.trimOut is not None else float(take.measuredSeconds or 0.0)  # type: ignore[union-attr]
+    return bed_from(decode(media.inside(folder, take.clip), start, end), out)
 
 
 # ---- the job ----
@@ -385,11 +479,11 @@ def _measure(run: _Run) -> None:
     run.job.measured = len(sounds)
 
 
-def _place(run: _Run, scene: Scene, path: Path) -> bool:
+def _place(run: _Run, scene: Scene, path: Path, level_db: float) -> bool:
     """Put the bed in the project for ``scene`` (replacing beds that no longer match a scene, and an older bed of
-    this scene). False when the scene changed meanwhile."""
-    gain = min(max(TARGET_RMS_DB - (audio_level.measure(path) or audio_level.Level(TARGET_RMS_DB, -6.0)).rms_db,
-                   -30.0), 12.0)
+    this scene), at the gain that brings its steady level to ``TARGET_RMS_DB``. False when the scene changed
+    meanwhile."""
+    gain = min(max(TARGET_RMS_DB - level_db, -30.0), 12.0)
     placed = {"ok": False}
 
     def change(p: Project, folder: Path) -> None:
@@ -423,16 +517,23 @@ def _make_one(run: _Run, project: Project, scene: Scene) -> bool:
     try:
         if run.maker is not None:
             seconds = ask_seconds(scene, getattr(run.maker, "model_max", None))
-            made = run.maker(describe(project, scene), seconds)
-            return _place(run, scene, made)
+            for _attempt in range(2):  # a near-silent bed is made once more, never boosted
+                level = bed_from(decode(run.maker(describe(project, scene), seconds)), scratch)
+                if level is not None:
+                    return _place(run, scene, scratch, level)
+                if run.cancel_event.is_set():
+                    return False
+            run.job.notes.append(f"{label(scene)}: the sound model made near-silence twice.")
         shot_id = source_shot(project, scene)
         if shot_id is None:
-            run.job.notes.append(f"{label(scene)}: no clip of the scene has sound to make it from.")
+            if run.maker is None:
+                run.job.notes.append(f"{label(scene)}: no clip of the scene has sound to make it from.")
             return False
-        if not cut_from_clip(run.store.folder(project.id), project, shot_id, scratch):
-            run.job.notes.append(f"{label(scene)}: the clip's sound could not be read.")
+        level = cut_from_clip(run.store.folder(project.id), project, shot_id, scratch)
+        if level is None:
+            run.job.notes.append(f"{label(scene)}: the clip's sound is too quiet or could not be read.")
             return False
-        return _place(run, scene, scratch)
+        return _place(run, scene, scratch, level)
     finally:
         scratch.unlink(missing_ok=True)
 

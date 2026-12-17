@@ -273,10 +273,26 @@ class AmbienceTests(AmbienceCase):
         self.assertEqual([s.place.name for s in scenes], ["Pier", "Cabin"])
         text = ambience.describe(project, scenes[0])
         self.assertIn("Pier: A wooden pier at night", text)
+        self.assertIn("Sounds: waves, water lapping", text)  # sound words, read from the place's words
         self.assertIn("no music", text)
-        self.assertNotIn("Waves", text)  # the first sentence only
+        self.assertNotIn("Waves.", text)  # the place's first sentence only
+        self.assertIn("Sounds: room tone,", ambience.describe(project, scenes[1]))  # a cabin is inside
+        self.assertIn("a crackling fire", ambience.describe(project, scenes[1]))
         self.assertEqual(ambience.ask_seconds(scenes[0], 11), 9.0)
         self.assertEqual(ambience.ask_seconds(scenes[0], 5), 5.0)
+
+    def test_a_scene_with_no_place_is_described_by_its_sounds_not_its_picture_prompt(self):
+        project = self.op(self.new(), "set_plan", brief="Iris and her son Jonah at her kitchen table on a windy, rainy "
+                                                        "evening; the kettle boils.")
+        project = self.op(project, "add_shot", title="t", seconds=4, motionPrompt="She pours",
+                          stillPrompt="Wide shot of a small kitchen at dusk, Iris at the table under the lamp, its "
+                                      "warm glow pooling over the worn oilcloth and the chipped blue teapot beside her")
+        text = ambience.describe(project, ambience.scenes(project)[0])
+        self.assertTrue(text.startswith("Background ambience of a kitchen. Sounds: room tone, rain, wind, a kettle."),
+                        text)
+        self.assertNotIn("Wide shot", text)
+        self.assertLessEqual(len(text), 300)
+        self.assertEqual(ambience._cut_words("a warm glow pooling over", 14), "a warm glow")  # noqa: SLF001
 
     def test_one_bed_per_scene_covers_every_cut(self):
         project = self.film()
@@ -351,6 +367,43 @@ class AmbienceTests(AmbienceCase):
         self.assertEqual(bed.source.label, "Ambience")
         samples = decode(exe, folder / bed.source.path, 48000)
         self.assertAlmostEqual(len(samples) / 48000, 4.0 - ambience.SEAM, delta=0.15)
+
+    def test_a_near_silent_bed_is_made_again_then_left_out_never_boosted(self):
+        project = self.film()
+        calls = []
+
+        def silent(caption, seconds):  # -70 dB with a click, as a real model once made
+            calls.append(caption)
+            x = noise(seconds, RATE, 10 ** (-70 / 20), len(calls))
+            x[int(2 * RATE)] = 0.9
+            return write_wav(self.src / f"quiet-{len(calls)}.wav", x)
+
+        silent.model_max = 120
+        job, project = self.run_job(project, maker=silent)
+        self.assertEqual(job.state, "done", job.error)
+        self.assertEqual(len(calls), 4)  # each scene asked twice
+        self.assertEqual(ambience.beds(project), [])
+        self.assertEqual(len(job.notes), 2)
+        self.assertIn("near-silence", job.notes[0])
+
+    @unittest.skipIf(_ffmpeg() is None, "ffmpeg is not available")
+    def test_a_model_bed_loops_without_a_click_and_is_levelled_from_its_steady_level(self):
+        project = self.film()
+        make, _calls = self.maker()  # noise at -26 dB
+        _job, project = self.run_job(project, maker=make)
+        bed = ambience.beds(project)[0]
+        self.assertAlmostEqual(bed.gainDb, ambience.TARGET_RMS_DB + 26.0, delta=1.0)
+        samples = decode(_ffmpeg(), self.folder(project) / bed.source.path, 48000)
+        loop = np.concatenate([samples, samples])
+        seam = samples.size
+        jump = abs(float(loop[seam]) - float(loop[seam - 1]))
+        self.assertLess(jump, 6 * float(np.median(np.abs(np.diff(samples)))) + 0.02)
+
+    def test_steady_level_ignores_a_click(self):
+        x = noise(10.0, 48000, 10 ** (-70 / 20)).astype(np.float32)
+        x[48000 * 4:48000 * 4 + 2400] = 0.5  # a 50 ms click
+        self.assertLess(ambience.steady_db(x), -65)
+        self.assertGreater(rms_db(x), -50)  # the file-wide level a click lifts
 
     def test_loop_seam_is_continuous(self):
         x = np.sin(2 * np.pi * 3 * np.arange(48000) / 48000).astype(np.float32)

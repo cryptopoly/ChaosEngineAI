@@ -7,7 +7,10 @@ in the flow's order: style, cast, shots, pictures, clips, music. It stops before
 What needs no writing the app does itself, between turns (``View.act``): it makes candidate pictures for a style or
 character that has words but none, and picks the FIRST candidate of each one with none picked, marked "Writer's pick"
 (``Flow.writerPicks``). What needs the writer (a style or a character in words, the shots) and what renders through
-the chat's own tools (pictures, clips, music: approvals and the GPU swap stay the lead's) is a nudge to the lead.
+the chat's own tools (pictures: approvals and the GPU swap stay the lead's) is a nudge to the lead. Once the pictures
+are made, the clips need no writing, so the app starts them itself (each shot at its clip size, as the lead's tool
+does), and after the lines and the ambience it makes the music itself from the brief's words, as the Timeline's Make
+music does (B1525 fix C): the writer that stepped aside for the last render stays out (``renders_next``).
 The takes and the music the run made are marked "Writer's pick" too.
 
 A film with no cast (D0244): with a chat model loaded, the run asks the writer for the cast from the brief (the Cast
@@ -489,6 +492,89 @@ def _lines_failed(project_id: str) -> str | None:
     return "The spoken lines were stopped." if job.state == "cancelled" else (job.error or "The lines could not be spoken.")
 
 
+_CLIPS_STARTED: dict[str, list[str]] = {}  # project id -> the clip batches this run started (B1525 fix C)
+
+
+def start_clips(app_request: Any, store: Any, project_id: str) -> None:
+    """Start the clips left the way the lead's ``storyboard_generate what "clip"`` does (each shot at its clip size,
+    ``_clip_size_runs``): no writing is needed once the pictures are made, so the writer that stepped aside for the
+    pictures stays out (B1525 fix C). The batch refits the lines first (D0257)."""
+    from backend_service.mcp_bridge.storyboard_tools import _clip_size_runs
+    from backend_service.routes.storyboard import start_batch
+
+    project = store.load(project_id)
+    shots = sorted(project.shots, key=lambda s: s.order)
+    wanted = [shots[n - 1].id for n in _clips_left(film_state(project, store.folder(project_id)))
+              if 0 < n <= len(shots) and not shots[n - 1].locked]
+    if not wanted:
+        raise ValueError("No clip is left to make: every shot with a picture has its clip, or is locked.")
+    ids = []
+    for what, shot_ids, draft in _clip_size_runs(project_id, "clip", wanted, False) or []:
+        ids.append(start_batch(app_request, project_id, None, what, shot_ids, False, draft).id)
+    with _LOCK:
+        _CLIPS_STARTED[project_id] = ids
+
+
+def _clips_failed(project: Any) -> str | None:
+    """Why the clip batches this run started did not make every clip, once; None while they run or when they did."""
+    with _LOCK:
+        mine = _CLIPS_STARTED.get(project.id)
+    records = [b for b in project.batches if mine and b.id in mine]
+    if not records or any(b.state in ("queued", "running") for b in records):
+        return None
+    with _LOCK:
+        _CLIPS_STARTED.pop(project.id, None)  # Carry on tries again
+    if any(b.state == "cancelled" for b in records):
+        return "The clips were stopped."
+    if any(b.state in ("failed", "paused") for b in records):
+        return "Some clips could not be made. Check them on the Clips step."
+    return None
+
+
+_MUSIC: dict[str, dict[str, Any]] = {}  # project id -> {"state": running | done | failed, "error"} (B1525 fix C)
+
+
+def start_music(app_request: Any, store: Any, project_id: str) -> None:
+    """Make the film's music the way the Timeline's Make music does (``score.make``: one take from the brief's words,
+    put on the music lane), in a thread, and mark it the writer's pick. No writing first, so the writer that stepped
+    aside for the lines and the ambience stays out (B1525 fix C)."""
+    from backend_service.storyboard import score
+
+    with _LOCK:
+        _MUSIC[project_id] = {"state": "running", "error": None}
+
+    def run() -> None:
+        try:
+            project = score.make(app_request, project_id, 1, None, None, place=True)["project"]
+            made = [a.id for a in project.audio if a.kind == "music" and a.status == "ok"]
+            if made:
+                mark(store, project_id, made)
+            outcome: dict[str, Any] = {"state": "done", "error": None}
+        except Exception as exc:  # noqa: BLE001 - said once by the next read
+            detail = getattr(exc, "detail", None)
+            if isinstance(detail, dict):
+                detail = detail.get("message")
+            outcome = {"state": "failed", "error": str(detail or exc) or "The music could not be made."}
+        with _LOCK:
+            _MUSIC[project_id] = outcome
+
+    threading.Thread(target=run, name=f"rest-music-{project_id}", daemon=True).start()
+
+
+def _music_running(project_id: str) -> bool:
+    with _LOCK:
+        return (_MUSIC.get(project_id) or {}).get("state") == "running"
+
+
+def _music_failed(project_id: str) -> str | None:
+    with _LOCK:
+        job = _MUSIC.get(project_id)
+        if job is None or job["state"] != "failed":
+            return None
+        _MUSIC.pop(project_id, None)  # Carry on tries again
+    return job["error"]
+
+
 class RestAdapter:
     """``read`` returns the app's own next move (``act``), a stop before any nudge (``before_nudge``: done, or a step
     that failed), or the nudge for the lead. ``busy`` holds the run while candidate pictures or a batch the owner
@@ -507,7 +593,9 @@ class RestAdapter:
                  rewrite: Callable[..., dict[str, Any]] | None = None,
                  sound_check: Callable[[Any], tuple[Any, Any]] | None = None,
                  ambience_starter: Callable[[Any, Any, str], None] | None = None,
-                 template_writer: Callable[..., dict[str, Any]] | None = None) -> None:
+                 template_writer: Callable[..., dict[str, Any]] | None = None,
+                 clip_starter: Callable[[Any, Any, str], None] | None = None,
+                 music_starter: Callable[[Any, Any, str], None] | None = None) -> None:
         self._loader = loader
         self._jobs = jobs or _project_jobs
         self._starter = starter or start_candidates
@@ -523,6 +611,8 @@ class RestAdapter:
         self._sound_check = sound_check  # the sound model beds are made with (B1491); None: the real cached check
         self._ambience_starter = ambience_starter or start_ambience
         self._template_writer = template_writer  # the shots from a template (B1492); None: ``planner_template.propose``
+        self._clip_starter = clip_starter or start_clips  # the clips once the pictures are made (B1525 fix C)
+        self._music_starter = music_starter or start_music  # the music after the lines and the ambience
 
     def store(self) -> Any:
         if self._store is None:
@@ -540,7 +630,8 @@ class RestAdapter:
 
     def renders_next(self, project_id: str | None) -> bool:
         """The run's next move is a render the app makes itself with no writing before it (B1525 run fix 11): a
-        candidate picture for a style or a character that has words and none yet, the spoken lines, or the ambience.
+        candidate picture for a style or a character that has words and none yet, the clips once the pictures are made,
+        the spoken lines, the ambience or the music (B1525 fix C).
         While it is, the chat model that stepped aside for the last render stays out (``helpers.chat_room``) and the
         run goes on without waiting for it, so back-to-back renders cost one unload and one reload. Read with the
         writer counted as loaded, and without side effects (a failure is read by the next ``read``)."""
@@ -558,9 +649,12 @@ class RestAdapter:
                 return False
             refs = (_unpicked_styles(project) if current == "style" else []) + _cast_left(project)
             return any(_words(r) and not r.candidates for r in refs)
+        if current == "clips":  # the app starts the clips itself once the pictures are made (B1525 fix C)
+            return not film.batch_paused
         if current == "timeline":
             step = steps["steps"][-1]
-            return bool((step.get("lines") and not step.get("speech")) or step.get("ambience"))
+            return bool((step.get("lines") and not step.get("speech")) or step.get("ambience")
+                        or music_wanted(project, film, self._can_make))
         return False
 
     def busy(self, project_id: str | None) -> bool:
@@ -572,7 +666,7 @@ class RestAdapter:
             return True
         from backend_service.storyboard.ambience import running as ambience_running
 
-        if ambience_running(project_id):
+        if ambience_running(project_id) or _music_running(project_id):
             return True
         try:
             project, _film = self.load(project_id)
@@ -612,7 +706,8 @@ class RestAdapter:
                 return View(**base, act=lambda req: write_template(req, self.store(), project.id, template,
                                                                    self._template_writer))
         if current == "timeline":
-            own = self._lines_step(project, steps) or self._ambience_step(project, steps)
+            own = (self._lines_step(project, steps) or self._ambience_step(project, steps)
+                   or self._music_step(project, film))
             if own is not None:
                 return View(**base, **own)
 
@@ -626,6 +721,11 @@ class RestAdapter:
             grow = lengths(project)
             if grow:
                 return View(**base, act=lambda _req: fit_to_lines(self.store(), project.id, grow))
+        if current == "clips" and not film.batch_paused:  # no writing needed: the app starts them (B1525 fix C)
+            error = _clips_failed(project)
+            if error:
+                return View(**base, before_nudge=(FAILED, error))
+            return View(**base, act=lambda req: self._clip_starter(req, self.store(), project.id))
         summary = self._summary(project, steps)
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
 
@@ -690,6 +790,21 @@ class RestAdapter:
         if error:
             return {"before_nudge": (FAILED, error)}
         return {"act": lambda req: self._ambience_starter(req, self.store(), pid)}
+
+    # -- the music (B1525 fix C) --------------------------------------------------------------------------------
+
+    def _music_step(self, project: Any, film: FilmState) -> dict[str, Any] | None:
+        """After the lines and the ambience, the app makes the music itself, from the brief's words, as the
+        Timeline's Make music does: wait while it is made, stop once when that failed."""
+        if not music_wanted(project, film, self._can_make):
+            return None
+        pid = project.id
+        if _music_running(pid):
+            return {"summary": "The music is being made.", "wait": True}
+        error = _music_failed(pid)
+        if error:
+            return {"before_nudge": (FAILED, error)}
+        return {"act": lambda req: self._music_starter(req, self.store(), pid)}
 
     # -- the lead's part ---------------------------------------------------------------------------------------
 

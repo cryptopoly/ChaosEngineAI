@@ -20,7 +20,7 @@ from backend_service.keep_going import rest
 from backend_service.keep_going.rest import RestAdapter, plan
 from backend_service.keep_going.project_state import film_state
 from backend_service.lead.guard import LeadGuard
-from backend_service.storyboard.models import Take, new_id
+from backend_service.storyboard.models import BatchRecord, Take, new_id
 from backend_service.storyboard.store import to_format_3
 from backend_service.storyboard.models import dump
 from tests.storyboard_fixtures import StoreCase, png
@@ -372,14 +372,86 @@ class AdapterTests(RestCase):
         self.assertIn("60 s", view.next_step)
         self.assertIn(f"Elara = {cid}", view.next_step)
 
-    def test_pictures_then_clips_then_music_are_the_leads(self):
-        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True)
-        view = self.adapter().read(goal="", project_id=project.id)
+    def test_the_pictures_are_the_leads_and_the_clips_the_apps(self):
+        # B1525 fix C: once the pictures are made the clips need no writing, so the app starts them itself.
+        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)
+        started: list[str] = []
+        adapter = RestAdapter(jobs=lambda pid: [], starter=lambda *a: None, can_make=can_make, store=self.store,
+                              clip_starter=lambda req, store, pid: started.append(pid))
+        view = adapter.read(goal="", project_id=project.id)
         self.assertIn('what "still"', view.next_step)
+        self.assertFalse(adapter.renders_next(project.id))  # the pictures: the lead's turn
         project, _ = self.take(project, 0)
         project, _ = self.take(project, 1)
-        view = self.adapter().read(goal="", project_id=project.id, since=time.time() + 60)
-        self.assertIn('what "clip"', view.next_step)
+        self.assertTrue(adapter.renders_next(project.id))  # the writer stays out between pictures and clips
+        view = adapter.read(goal="", project_id=project.id, since=time.time() + 60)
+        self.assertIsNotNone(view.act)
+        view.act(None)
+        self.assertEqual(started, [project.id])
+
+    def test_the_apps_clip_batches_failing_stop_the_run_once(self):
+        project = self.op(self.new(shots=1), "set_flow", styleSkipped=True, castSkipped=True)
+        project, _ = self.take(project, 0)
+
+        def change(p, _f):
+            p.batches.append(BatchRecord(id="b1", what="clip", state="failed", createdAt=time.time()))
+
+        project = self.store.mutate(project.id, None, change, "test", reversible=False)
+        with rest._LOCK:  # noqa: SLF001
+            rest._CLIPS_STARTED[project.id] = ["b1"]  # noqa: SLF001
+        adapter = RestAdapter(jobs=lambda pid: [], starter=lambda *a: None, can_make=can_make, store=self.store,
+                              clip_starter=lambda *a: None)
+        view = adapter.read(goal="", project_id=project.id, since=time.time() + 60)
+        self.assertEqual(view.before_nudge, (rest.FAILED, "Some clips could not be made. Check them on the Clips step."))
+        self.assertIsNotNone(adapter.read(goal="", project_id=project.id, since=time.time() + 60).act)  # once
+
+    def test_start_clips_starts_the_clips_left_at_their_clip_size(self):
+        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)
+        project, _ = self.take(project, 0)
+        project, _ = self.take(project, 1)
+        project = self.op(project, "set_clip_size", size="draft", shotIds=[project.shots[0].id])
+        project = self.op(project, "set_clip_size", size="full", shotIds=[project.shots[1].id])
+        calls = []
+
+        class FakeBatch:
+            def __init__(self, n):
+                self.id = f"b{n}"
+
+        def fake_start(request, pid, revision, what, shot_ids, force, draft):
+            calls.append((what, shot_ids, draft))
+            return FakeBatch(len(calls))
+
+        import backend_service.mcp_bridge.tools  # noqa: F401 - loads storyboard_tools, patched below
+        import backend_service.routes.storyboard  # noqa: F401
+
+        with mock.patch("backend_service.routes.storyboard.start_batch", fake_start), \
+                mock.patch("backend_service.mcp_bridge.storyboard_tools._store", return_value=self.store):
+            rest.start_clips(None, self.store, project.id)
+        self.assertEqual(calls, [("clip", [project.shots[0].id], True), ("clip", [project.shots[1].id], False)])
+        self.assertEqual(rest._CLIPS_STARTED[project.id], ["b1", "b2"])  # noqa: SLF001
+
+    def test_the_app_makes_the_music_after_the_lines_and_the_ambience(self):
+        # B1525 fix C: the music needs no writing (the brief's words, as Make music on the Timeline), so the writer
+        # that stepped aside for the lines and the ambience stays out.
+        project = self.op(self.new(shots=1), "set_flow", styleSkipped=True, castSkipped=True)
+        project, _ = self.take(project, 0)
+        made: list[str] = []
+        adapter = RestAdapter(jobs=lambda pid: [], starter=lambda *a: None, can_make=can_make, store=self.store,
+                              music_starter=lambda req, store, pid: made.append(pid))
+        with mock.patch.object(rest, "_clips_left", return_value=[]):
+            self.assertEqual(plan(project, self.film(project), can_make)["current"], "timeline")
+            self.assertTrue(adapter.renders_next(project.id))
+            view = adapter.read(goal="", project_id=project.id, since=time.time() + 60)
+            view.act(None)
+            self.assertEqual(made, [project.id])
+            with rest._LOCK:  # noqa: SLF001
+                rest._MUSIC[project.id] = {"state": "running", "error": None}  # noqa: SLF001
+            self.assertTrue(adapter.busy(project.id))
+            with rest._LOCK:  # noqa: SLF001
+                rest._MUSIC[project.id] = {"state": "failed", "error": "No music model can run here."}  # noqa: SLF001
+            self.assertEqual(adapter.read(goal="", project_id=project.id, since=time.time() + 60).before_nudge,
+                             (rest.FAILED, "No music model can run here."))
+            self.assertFalse(adapter.busy(project.id))
 
     def test_takes_made_by_the_run_are_marked_and_the_owner_pick_clears_them(self):
         project = self.op(self.new(shots=1), "set_flow", styleSkipped=True)

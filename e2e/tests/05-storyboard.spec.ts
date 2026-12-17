@@ -334,7 +334,7 @@ test("cast: a character's own pictures from the Image gallery and a shot still; 
   await openProject(page, project.name, "Cast");
   await page.getByRole("button", { name: "Add a character" }).click();
   const card = page.locator("[data-flow-step=cast] section[data-ref]").first();
-  await card.getByRole("textbox", { name: "Name" }).fill("Keeper");
+  await card.getByRole("textbox", { name: "Name", exact: true }).fill("Keeper");
   await card.getByRole("textbox", { name: "How they look" }).fill("Old man, wool hat");
   // Typing then going straight to the picker loses nothing.
   await card.getByRole("button", { name: "Add a picture of your own" }).click();
@@ -342,7 +342,7 @@ test("cast: a character's own pictures from the Image gallery and a shot still; 
   await openProjectTab(page, "Overview");
   await openProjectTab(page, "Cast");
   await expect(card.getByRole("textbox", { name: "How they look" })).toHaveValue("Old man, wool hat");
-  await expect(card.getByRole("textbox", { name: "Name" })).toHaveValue("Keeper");
+  await expect(card.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Keeper");
 
   const addPicture = async (source: "Image gallery" | "From a shot", pick: string | RegExp) => {
     await card.getByRole("button", { name: "Add a picture of your own" }).click();
@@ -374,8 +374,8 @@ test("cast: pictures from a chosen file, a paste and a drop on the card", async 
   await openProject(page, project.name, "Cast");
   await page.getByRole("button", { name: "Add a place" }).click();
   const card = page.locator("[data-flow-step=cast] section[data-ref]").first();
-  await card.getByRole("textbox", { name: "Name" }).fill("Harbour");
-  await card.getByRole("textbox", { name: "Name" }).blur();
+  await card.getByRole("textbox", { name: "Name", exact: true }).fill("Harbour");
+  await card.getByRole("textbox", { name: "Name", exact: true }).blur();
   const picker = page.getByRole("dialog", { name: "Add a picture of Harbour" });
   const tiles = card.locator(".flow-tile[data-candidate]");
 

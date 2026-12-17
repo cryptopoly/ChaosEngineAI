@@ -35,7 +35,9 @@ def _stage(stage_id: str, status: str, message: str, action: str | None, short: 
 
 
 def _short(code: str, **numbers: float | int) -> dict[str, Any]:
-    return {"code": code, **{k: (round(v) if isinstance(v, float) else v) for k, v in numbers.items()}}
+    # A length to a tenth, as the step line and the Shots length card give it (polish review n8).
+    places = 1 if code == "length" else None
+    return {"code": code, **{k: (round(v, places) if isinstance(v, float) else v) for k, v in numbers.items()}}
 
 
 def _n(count: int, one: str, many: str) -> str:

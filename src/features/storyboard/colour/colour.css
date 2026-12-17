@@ -64,3 +64,8 @@
 .colour-finish__field {
   max-width: 26rem;
 }
+
+/* Try again sits under its sentence at its own width, not across the whole group. */
+.colour-finish .callout > button {
+  align-self: flex-start;
+}

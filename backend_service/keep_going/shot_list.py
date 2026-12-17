@@ -44,7 +44,7 @@ def write_template(app_request: Any, store: Any, project_id: str, template: str,
         _TEMPLATE_TRIED.add(project_id)
     state = app_request.app.state.chaosengine
     project = store.load(project_id)
-    seconds = None if project.song is not None else project.plan.filmSeconds
+    seconds = project.plan.filmSeconds  # with a song: the asked length ended on the song; automatic: the whole song
     write = writer or planner_template.propose
     try:
         out = write(state, project, store.folder(project_id), project.plan.brief, seconds, template,

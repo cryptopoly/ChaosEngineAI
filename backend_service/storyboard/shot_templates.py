@@ -364,12 +364,28 @@ def _cuts(start: float, end: float, beats: list[float], top: float) -> list[floa
     return cuts
 
 
+SECTION_REACH = 2.0  # seconds a film may end short of its asked length to end on a section of the song
+
+
+def song_length(song: Any, film_seconds: float | None) -> float:
+    """How much of the song the film uses: all of it when the film's length is automatic (None), else the asked
+    length ended on the song: a section's end within ``SECTION_REACH`` under it, else the last beat under it."""
+    if not film_seconds or film_seconds >= song.seconds - 0.05:
+        return float(song.seconds)
+    target = max(MIN_SLOT_SECONDS, float(film_seconds))
+    edges = [t for s in song.sections for t in (s.start, s.end) if MIN_SLOT_SECONDS <= t <= target + 1e-6]
+    if edges and target - max(edges) <= SECTION_REACH:
+        return round(max(edges), 3)
+    beats = [t for t in song.beats if MIN_SLOT_SECONDS <= t <= target + 1e-6]
+    return round(max(beats), 3) if beats else target
+
+
 def song_skeleton(song: Any, film_seconds: float | None = None, cap: float | None = None) -> list[dict[str, Any]]:
-    """The music video cut to ``song``: per section a beat, cuts on its beats, every shot 2 s to 5 s (or ``cap``).
-    Each row also has ``start`` (in the song) and ``trimOut`` (its length, so the clip ends on the cut)."""
+    """The music video cut to ``song`` (to ``song_length``: the whole song when ``film_seconds`` is None): per section
+    a beat, cuts on its beats, every shot 2 s to 5 s (or ``cap``). Each row also has ``start`` (in the song) and ``trimOut`` (its length, so the clip ends on the cut)."""
     from backend_service.storyboard.cutplan import _merge_short
 
-    total = song.seconds if not film_seconds else max(MIN_SLOT_SECONDS, min(song.seconds, float(film_seconds)))
+    total = song_length(song, film_seconds)
     sections = [{"start": s.start, "end": min(s.end, total), "label": s.label, "energy": s.energy}
                 for s in song.sections if s.start < total]
     if not sections or sections[0]["start"] > 0.01:
@@ -417,7 +433,7 @@ def _snap_cuts(rows: list[dict[str, Any]], beats: list[float]) -> None:
 def layout(project: Any, template_id: str, film_seconds: float | None, cap: float | None = None) -> list[dict[str, Any]]:
     """The template's shots for this project: a music video with a song is cut to the song."""
     if template_id == "music-video" and project.song is not None and project.song.sections:
-        return song_skeleton(project.song, None, cap)
+        return song_skeleton(project.song, film_seconds, cap)  # the asked length; automatic: the whole song
     return skeleton(template_id, film_seconds, cap)
 
 

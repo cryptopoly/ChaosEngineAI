@@ -98,6 +98,25 @@ class LayoutTests(StoreCase):
                 self.assertEqual(roles, {"intro", "verse", "chorus", "bridge", "outro"})
                 self.assertTrue(all(r["peak"] for r in rows if r["beat"] == "chorus"))
 
+    def test_a_music_video_keeps_the_asked_length_ended_on_the_song(self):
+        beat = 60 / 78.8  # the 17 Dec run's song: 78.8 BPM, two sections, 19.84 s
+        song = Song(path="media/song/a.wav", seconds=19.84, beats=[round(i * beat, 3) for i in range(1, 27)],
+                    sections=[SongSection(start=0.0, end=12.3, label="A", energy=0.5),
+                              SongSection(start=12.3, end=19.84, label="B", energy=0.9)])
+        self.assertEqual(shot_templates.song_length(song, None), 19.84)  # automatic: the whole song
+        for asked in (8, 13, 15):
+            with self.subTest(asked=asked):
+                total = shot_templates.song_length(song, asked)
+                self.assertLessEqual(total, asked)
+                on = [round(b, 3) for b in song.beats] + [0.0, 12.3, 19.84]
+                self.assertLessEqual(min(abs(total - b) for b in on), 0.01)  # on a beat or a section's end
+                rows = shot_templates.song_skeleton(song, asked)
+                self.assertAlmostEqual(rows[-1]["start"] + rows[-1]["seconds"], total, places=2)
+        self.assertEqual(shot_templates.song_length(song, 13), 12.3)  # a section's end within reach
+        p = self.op(self.new(), "set_plan", brief="A music video", filmSeconds=15).model_copy(update={"song": song})
+        rows = shot_templates.layout(p, "music-video", p.plan.filmSeconds)
+        self.assertLess(rows[-1]["start"] + rows[-1]["seconds"], 15.01)
+
     def test_which_template_a_film_gets(self):
         p = self.new()
         self.assertEqual(shot_templates.suggest(p), "none")  # the length alone picks nothing

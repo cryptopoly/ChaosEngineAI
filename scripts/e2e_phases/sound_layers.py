@@ -4,7 +4,8 @@ A film of four shots in two places is two scenes: the ambience route lists them,
 music. The layer volumes, the levelling and the dip under speech are saved and read back, and a value out of range is
 refused. Keeping a shot's clip music is saved. With no sound model and no clip sound here, Make the ambience is
 refused with the reason; with a sound model ready it is not started (it would make real sound) and the check says so,
-but Do the rest's sound step must then count the two beds. Turning the beds off leaves nothing to make.
+but Do the rest's sound step must then count the two beds. A place the brief only mentions gives the bed no words
+(checked in process). Turning the beds off leaves nothing to make.
 
 Called from phase 7 of ``scripts/e2e_test_suite.py`` as ``check(suite)``; returns ``(status, reason, detail)``.
 """
@@ -61,6 +62,19 @@ def check(suite: Any):
             if code != 400:
                 return "fail", f"Make the ambience with nothing to make it from should be refused: HTTP {code} {answer}", detail
             detail["make"] = "refused"
+
+        # The bed's words (in process, B1525 fix D): a place the brief only mentions ("move to the city") adds no sound.
+        import sys
+        from pathlib import Path
+
+        root = str(Path(__file__).resolve().parents[2])
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from backend_service.storyboard.ambience import brief_here
+
+        kept = brief_here("Ada sits in the kitchen. Ben wants to move to the city; she says no. Rain falls.", {"kitchen"})
+        if "city" in kept or "Rain falls." not in kept:
+            return "fail", f"the brief's words about the kitchen should leave out the city: {kept!r}", detail
 
         api.op("edit_project", {"export": {"sound": {"ambience": False}}})
         code, state = api.call("GET", f"{base}/ambience")

@@ -198,6 +198,24 @@ class ShotCountTests(RestCase):
         self.assertIn("The brief asks for 2 shots: write exactly 2.", nudge)
 
 
+class RendersNextTests(RestCase):
+    """B1525 run fix 11: the run tells the chat room when its next move is a render of the app's own."""
+
+    def test_the_next_characters_pictures_are_a_render_and_writing_is_not(self):
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        adapter = self.adapter()
+        self.assertFalse(adapter.renders_next(project.id))  # no cast yet: the writer suggests one first
+        project, first = self.ref(project, "character", "Iris", "a retired keeper")
+        project, second = self.ref(project, "character", "Jonah", "her son")
+        self.assertTrue(adapter.renders_next(project.id))
+        project = self.candidate(project, first, 1)
+        project = self.op(project, "pick_candidate", refId=first, candidateId=project.reference(first).candidates[0].id)
+        self.assertTrue(adapter.renders_next(project.id))  # Jonah's picture next
+        project = self.candidate(project, second, 1)
+        project = self.op(project, "pick_candidate", refId=second, candidateId=project.reference(second).candidates[0].id)
+        self.assertFalse(adapter.renders_next(project.id))  # the shots next: the writer's turn
+
+
 class WriterCastTests(RestCase):
     """D0244: a film with no cast and a chat model loaded gets the writer's cast; one picture each, the first picked."""
 

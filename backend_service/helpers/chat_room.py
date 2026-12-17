@@ -8,7 +8,8 @@ unloaded, the free figure is given a bounded time to come back, and the gate is 
 decides, on the real model and size: there is no second estimate to disagree with it.
 
 Back again: a watcher loads the same model with the same launch settings once nothing heavy has run or waited for
-a few seconds (so a batch of stills, then music, then clips takes one unload and one reload). That also happens
+a few seconds (so a batch of stills, then music, then clips takes one unload and one reload), and no Keep going run
+goes on to a render of the app's own next (``KeepGoing.renders_next``: Do the rest's next character's pictures). That also happens
 after a failure, a Stop or a cancelled batch. A model somebody loaded meanwhile is left as it is.
 
 Hosts with a graphics card of their own (CUDA) are not handled here: the gates there judge system memory while the
@@ -259,7 +260,15 @@ class ChatRoom:
         try:
             from backend_service.mcp_bridge.jobs import MAX_KEPT, STORE
 
-            return any(j.state in ("queued", "running") for j in STORE.list(None, MAX_KEPT))
+            if any(j.state in ("queued", "running") for j in STORE.list(None, MAX_KEPT)):
+                return True
+        except Exception:  # noqa: BLE001
+            pass
+        # A run's next move is a render of the app's own (Do the rest: the next character's pictures, the lines, the
+        # ambience): the model stays out for it instead of loading for a few seconds in between (B1525 run fix 11).
+        runs = getattr(self.state, "_keep_going", None)
+        try:
+            return bool(runs is not None and runs.renders_next())
         except Exception:  # noqa: BLE001
             return False
 

@@ -541,9 +541,25 @@ class KeepGoing:
         if busy is not None and busy(run.project_id):
             return "job"
         away = getattr(self.hooks, "chat_away", None)
-        if away is not None and away():  # B1462: the chat model is out for a render; it is back in a moment
-            return "job"
+        if away is not None and away() and not self._renders_next(run):
+            return "job"  # B1462: the chat model is out for a render; it is back in a moment
         return None
+
+    def _renders_next(self, run: Run | None) -> bool:
+        """The run's next move is a render the app makes itself, with no writing first (the adapter's
+        ``renders_next``): it goes on while the chat model is still out for the last render."""
+        check = getattr(self.adapters(run.adapter), "renders_next", None) if run is not None else None
+        try:
+            return bool(check is not None and check(run.project_id))  # type: ignore[union-attr]
+        except Exception:  # noqa: BLE001 - when in doubt, wait for the chat model as before
+            return False
+
+    def renders_next(self) -> bool:
+        """A waiting run goes on to a render of the app's own next (B1525 run fix 11): the chat model that stepped
+        aside for the last render stays out for it (``helpers.chat_room`` asks before loading it again)."""
+        with self._lock:
+            runs = [r for r in self._runs.values() if r.state == "waiting"]
+        return any(self._renders_next(run) for run in runs)
 
     def _dispatch(self, session_id: str) -> None:
         blocked = self._blocked(session_id)

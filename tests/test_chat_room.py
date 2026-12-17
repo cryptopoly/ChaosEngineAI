@@ -425,6 +425,15 @@ class RestoreTests(Patched):
             self.assertFalse(room.restore())  # a batch between two of its steps
         self.assertTrue(room.restore())
 
+    def test_not_while_a_run_goes_on_to_a_render_of_its_own(self):
+        state, room = self.away()
+        state._keep_going = SimpleNamespace(renders_next=lambda: True)  # the next character's pictures
+        self.assertFalse(room.restore())
+        self.assertEqual(state.loads, [])
+        state._keep_going = SimpleNamespace(renders_next=lambda: False)  # the writer's turn next
+        self.assertTrue(room.restore())
+        self.assertEqual(len(state.loads), 1)
+
     def test_a_model_loaded_meanwhile_is_left_alone(self):
         state, room = self.away()
         state.runtime.loaded_model = loaded_model(ref="other")
@@ -687,6 +696,30 @@ class LeadTurnTests(Patched):
             self.assertIsNone(case.ctrl._blocked(SID))
             case.hooks.chat_away = lambda: True
             self.assertEqual(case.ctrl._blocked(SID), "job")
+        finally:
+            case.tearDown()
+
+    def test_a_run_whose_next_move_is_its_own_render_goes_on_while_the_model_is_away(self):
+        from backend_service.keep_going.controller import KeepGoing
+        from tests.test_keep_going_controller import SID, Base
+
+        class Case(Base):
+            def runTest(self):  # pragma: no cover - only the fixture is used
+                pass
+
+        case = Case()
+        case.setUp()
+        try:
+            adapter = SimpleNamespace(renders_next=lambda pid: True)
+            ctrl = KeepGoing(case.path, case.hooks, clock=case.clock, threaded=False, adapters=lambda name: adapter)
+            ctrl.start(SID, cap=5, grant_mode="manual", hours=1, app_request=object())
+            case.hooks.chat_away = lambda: True
+            self.assertIsNone(ctrl._blocked(SID))  # the next character's pictures: no need to wait for the writer
+            ctrl.get(SID).state = "waiting"
+            self.assertTrue(ctrl.renders_next())  # and the chat room keeps the writer out for it
+            adapter.renders_next = lambda pid: False
+            self.assertEqual(ctrl._blocked(SID), "job")
+            self.assertFalse(ctrl.renders_next())
         finally:
             case.tearDown()
 

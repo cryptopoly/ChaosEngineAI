@@ -537,6 +537,31 @@ class RestAdapter:
         project = store.load(project_id)
         return project, film_state(project, store.folder(project.id))
 
+    def renders_next(self, project_id: str | None) -> bool:
+        """The run's next move is a render the app makes itself with no writing before it (B1525 run fix 11): a
+        candidate picture for a style or a character that has words and none yet, the spoken lines, or the ambience.
+        While it is, the chat model that stepped aside for the last render stays out (``helpers.chat_room``) and the
+        run goes on without waiting for it, so back-to-back renders cost one unload and one reload. Read with the
+        writer counted as loaded, and without side effects (a failure is read by the next ``read``)."""
+        if not project_id:
+            return False
+        try:
+            project, film = self.load(project_id)
+        except Exception:  # noqa: BLE001 - an unreadable project renders nothing
+            return False
+        writer = lambda: True  # noqa: E731 - what the run does once the writer is back
+        steps = plan(project, film, self._can_make, writer, self._can_speak, self._sound_check)
+        current = steps["current"]
+        if current in ("style", "cast"):
+            if cast_to_write(project, writer):
+                return False
+            refs = (_unpicked_styles(project) if current == "style" else []) + _cast_left(project)
+            return any(_words(r) and not r.candidates for r in refs)
+        if current == "timeline":
+            step = steps["steps"][-1]
+            return bool((step.get("lines") and not step.get("speech")) or step.get("ambience"))
+        return False
+
     def busy(self, project_id: str | None) -> bool:
         if not project_id:
             return False

@@ -244,6 +244,8 @@ describe("what a run's render makes, in the step's words", () => {
     const words = (job: unknown, over = {}) => jobWhatText(tt, jobWhat(snapshot({ job: job as never, run: run({ job: "rest" }), rest, ...over })));
     expect(words(batch)).toBe("the style picture");  // no step in the batch's progress: the run's own step
     expect(words(load)).toBe("the music");
+    // The sound step with no music job (lines, ambience) is not called the music (real run 17 Dec).
+    expect(words(null, { rest: { current: "timeline", steps: [] } })).toBe("the sound");
     expect(words({ ...batch, progress: { phase: "still 1 of 2", kind: "still", kindIndex: 1, kindTotal: 2 } })).toBe("picture 1 of 2");
     expect(words({ ...batch, progress: { phase: "clip 2 of 4" } })).toBe("clip 2 of 4");
     expect(words(batch, { run: run() })).toBeNull();  // the lead's own run: nothing to name, so "A render is running."

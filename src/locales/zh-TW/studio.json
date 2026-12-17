@@ -3591,7 +3591,8 @@
       "clipCount": "第 {n}/{total} 個片段",
       "music": "音樂",
       "style": "風格圖片",
-      "cast": "角色圖片"
+      "cast": "角色圖片",
+      "sound": null
     }
   },
   "format": {

@@ -3591,7 +3591,8 @@
       "clipCount": "o clipe {n} de {total}",
       "music": "a música",
       "style": "a imagem de estilo",
-      "cast": "as imagens do elenco"
+      "cast": "as imagens do elenco",
+      "sound": null
     }
   },
   "format": {

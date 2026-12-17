@@ -3591,7 +3591,8 @@
       "clipCount": "クリップ {n}/{total}",
       "music": "音楽",
       "style": "スタイル画像",
-      "cast": "キャスト画像"
+      "cast": "キャスト画像",
+      "sound": null
     }
   },
   "format": {

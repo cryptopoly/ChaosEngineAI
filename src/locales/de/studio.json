@@ -3591,7 +3591,8 @@
       "clipCount": "Clip {n} von {total}",
       "music": "die Musik",
       "style": "das Stilbild",
-      "cast": "die Besetzungsbilder"
+      "cast": "die Besetzungsbilder",
+      "sound": null
     }
   },
   "format": {

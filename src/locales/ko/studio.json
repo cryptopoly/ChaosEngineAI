@@ -3591,7 +3591,8 @@
       "clipCount": "클립 {total}개 중 {n}번째",
       "music": "음악",
       "style": "스타일 이미지",
-      "cast": "등장인물 이미지"
+      "cast": "등장인물 이미지",
+      "sound": null
     }
   },
   "format": {

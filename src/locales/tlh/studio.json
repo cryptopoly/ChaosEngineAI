@@ -4125,7 +4125,8 @@
         "lengthPart": null,
         "stylePickedUploads": null,
         "uncast": null,
-        "castInNoShot": null
+        "castInNoShot": null,
+        "noPicture": null
       },
       "level": {
         "stop": null,

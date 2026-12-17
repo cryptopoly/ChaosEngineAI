@@ -4125,7 +4125,8 @@
         "lengthPart": "影片时长 {length}，计划为 {planned}；要求为 {target}。{n, plural, other {# 个镜头还没有片段，已被略过。}}",
         "stylePickedUploads": "这里制作的画面使用了选定的风格图；{n, plural, other {# 张你自己的画面保持各自的样子。}}",
         "uncast": "{names} 出现在 {n} 个镜头里，但不在角色里，所以不同镜头里的脸可能会变。",
-        "castInNoShot": "{name} 不在任何镜头里。"
+        "castInNoShot": "{name} 不在任何镜头里。",
+        "noPicture": "{n, plural, other {镜头 {shots} 的片段没有镜头图片，仅凭文字生成，}}因此没有用到角色和风格图片：面孔和地点可能变化。请先生成图片，再重新生成片段。"
       },
       "level": {
         "stop": "会阻止导出：",

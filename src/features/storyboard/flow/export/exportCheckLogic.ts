@@ -31,7 +31,9 @@ export type FlowLine =
   | { id: "endTitle"; text: string | null }
   | { id: "clipSound"; on: boolean }
   /** Spoken lines that run past their shot or past the film's end (D0257, `guide.lines`). */
-  | { id: "linesLate"; pastShot: string[]; pastEnd: number; cutSeconds: number };
+  | { id: "linesLate"; pastShot: string[]; pastEnd: number; cutSeconds: number }
+  /** Shots whose clip came from words alone while the film has cast or style pictures (B1525 fix D, `guide.noPicture`). */
+  | { id: "noPicture"; shotIds: string[]; numbers: number[] };
 
 export type CheckLine =
   | { level: CheckLevel; source: "guide"; code: string; message: string; shotIds: string[]; fix: ReadinessFix | null }
@@ -73,7 +75,7 @@ function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStag
 export function flowLines(
   project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
-  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines"> | null,
+  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture"> | null,
 ): FlowLine[] {
   const lines: FlowLine[] = [];
   const shots = project.shots.length;
@@ -89,6 +91,12 @@ export function flowLines(
   }
   const late = guide?.lines;
   if (late && (late.pastEnd > 0 || late.pastShot.length > 0)) lines.push({ id: "linesLate", ...late });
+  // A clip made from words alone ignores the cast and style pictures, so the style and cast lines below never say the
+  // look holds while one is in the film (B1525 fix D).
+  const noPicture = (guide?.noPicture ?? []).filter((id) => project.shots.some((shot) => shot.id === id));
+  if (noPicture.length > 0) {
+    lines.push({ id: "noPicture", shotIds: noPicture, numbers: noPicture.map((id) => project.shots.findIndex((shot) => shot.id === id) + 1) });
+  }
   const target = project.plan?.filmSeconds ?? null;
   if (shots > 0 && target && !project.song) lines.push({ id: "length", target, ...filmLength(project, timeline, guide) });
   const style = stage(guide, "style")?.short?.code;
@@ -97,7 +105,8 @@ export function flowLines(
       const take = shot.takes?.find((item) => item.id === shot.activeTake);
       return shot.startFrom === "generate" && take?.origin === "upload" && Boolean(take.still || take.clip);
     }).length;
-    lines.push({ id: "style", state: style === "picked" ? "picked" : style === "skipped" ? "skipped" : "missing", uploaded });
+    const state = style === "picked" ? "picked" : style === "skipped" ? "skipped" : "missing";
+    if (!(state === "picked" && noPicture.length > 0)) lines.push({ id: "style", state, uploaded });
   }
   if (shots > 0) {
     // The stages' rule (`stages._cast`): a card with no name, no words and no picture is not part of the cast, and a
@@ -105,6 +114,7 @@ export function flowLines(
     const outOfShots = castOutOfShots(project);
     for (const ref of project.references.characters) {
       if (!ref.name.trim() && !ref.description.trim() && ref.images.length === 0) continue;
+      if (ref.images.length > 0 && noPicture.length > 0) continue; // the noPicture line says the look does not hold
       lines.push({ id: "cast", refId: ref.id, name: ref.name.trim(), picked: ref.images.length > 0, inShots: !outOfShots.has(ref.id) });
     }
     const uncast = uncastNames(project);
@@ -128,6 +138,7 @@ function flowLevel(line: FlowLine): CheckLevel {
       return "ok";
     case "drafts":
     case "linesLate":
+    case "noPicture":
       return "warn";
     case "length":
       return Math.abs(line.seconds - line.target) <= LENGTH_SLACK_SECONDS ? "ok" : "warn";
@@ -150,6 +161,8 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
   switch (line.id) {
     case "linesLate":
       return { kind: "plan", tab: "shots", shotId: null };
+    case "noPicture":
+      return { kind: "storyboard", tab: "pictures", shotId: null };
     case "length":
       // Shots left out for want of a clip are made on Clips; a film written too long or short is fixed on Shots.
       return line.leftOut > 0 ? { kind: "clips", tab: "clips", shotId: null } : { kind: "plan", tab: "shots", shotId: null };

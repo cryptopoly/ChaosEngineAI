@@ -591,11 +591,41 @@ def _refuse_blank_still_prompts(pid: str, what: str, shot_ids: Any) -> None:
                         "Write each shot's stillPrompt (and motionPrompt) with storyboard_shot edit, then generate.")
 
 
+PICTURES_FIRST = ("{shots} no picture yet, so a clip would be made from words alone and would not use the cast or "
+                  "style pictures: faces and places would change. Make the stills first: storyboard_generate what "
+                  '"still" with shot_ids {ids}, wait_for_job, then make the clips.')
+
+
+def _refuse_clips_without_pictures(pid: str, what: str, shot_ids: Any, force: bool) -> None:
+    """A clip batch never starts for a shot that should start from its own picture and has none (B1525 fix D): the
+    lead said the stills were done and asked for clips, and seven clips came from words alone, ignoring the cast."""
+    if what != "clip":
+        return
+    from backend_service.storyboard.batch import needs_work
+    from backend_service.storyboard.stages import clip_needs_picture
+
+    project = _run(lambda: _store().load(pid))
+    wanted = set(shot_ids) if shot_ids else None
+    ordered = sorted(project.shots, key=lambda s: s.order)
+    lacking = [(n, shot.id) for n, shot in enumerate(ordered, start=1)
+               if (shot.id in wanted if wanted is not None else needs_work(shot, what) and (force or not shot.locked))
+               and clip_needs_picture(project, shot)]
+    if lacking:
+        import json
+
+        from backend_service.keep_going.project_state import _numbers
+
+        numbers = _numbers([n for n, _ in lacking])
+        raise ToolError(PICTURES_FIRST.format(shots=f"Shot {numbers} has" if len(lacking) == 1 else f"Shots {numbers} have",
+                                              ids=json.dumps([i for _, i in lacking])))
+
+
 def storyboard_generate(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     from backend_service.routes.storyboard import start_batch
 
     pid, what = str(args["project_id"]), str(args.get("what", "both"))
     _refuse_blank_still_prompts(pid, what, args.get("shot_ids"))
+    _refuse_clips_without_pictures(pid, what, args.get("shot_ids"), bool(args.get("force")))
     shot_ids = list(args["shot_ids"]) if "shot_ids" in args else None
     force = bool(args.get("force"))
     # count and take_id belong to variations: a call with them goes to the batch as it is, which refuses it.

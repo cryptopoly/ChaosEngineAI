@@ -51,11 +51,14 @@ export function missingPictureIds(shots: readonly StoryboardShot[]): string[] {
   return shots.filter((s) => makesPicture(s) && workable(s) && !s.locked && hasWords(s) && !hasAnyPicture(s)).map((s) => s.id);
 }
 
-/** The Pictures step counts a shot done when it has a picture in the film, or needs none (`stages.has_picture`). */
+/**
+ * The Pictures step counts a shot done when it has a picture in the film, or needs none (`stages.has_picture`). A clip
+ * made here is not a picture; the owner's own clip is their footage, so it counts.
+ */
 export function hasPictureInFilm(shot: StoryboardShot): boolean {
   if (shot.startFrom === "text" || shot.startFrom === "previous-shot") return true;
   const take = activeTakeOf(shot);
-  return Boolean(take && (take.still || take.clip));
+  return Boolean(take && (take.still || (take.clip && take.origin === "upload")));
 }
 
 // ---- pictures ----

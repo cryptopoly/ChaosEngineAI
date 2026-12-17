@@ -670,3 +670,81 @@ class MakingTests(RestCase):
         finally:
             with rest._LOCK:  # noqa: SLF001
                 rest._MUSIC.pop(project.id, None)  # noqa: SLF001
+
+
+class ClipsNeedPicturesTests(RestCase):
+    """B1525 fix D: the lead said the stills were done and asked for clips; seven clips came from words alone and
+    ignored the cast, and Pictures read "7 of 7" because a clip counted as a picture."""
+
+    guard, pick = OrderTests.guard, OrderTests.pick
+
+    def cast_film(self, shots=2):
+        project = self.op(self.new(shots=shots), "set_flow", styleSkipped=True)
+        project, iris = self.ref(project, "character", "Iris", "a woman in her seventies")
+        project = self.op(project, "edit_reference", refId=iris, inEveryShot=True)
+        return self.pick(project, iris), iris
+
+    def clip_take(self, project, shot_index=0, origin="batch"):
+        from tests.storyboard_fixtures import fake_mp4
+
+        shot = project.shots[shot_index]
+        tid = new_id("t")
+        rel = f"media/{shot.id}/{tid}/clip.mp4"
+        fake_mp4(self.folder(project) / rel)
+
+        def change(p, _folder):
+            s = p.shot(shot.id)
+            s.takes.append(Take(id=tid, clip=rel, createdAt=time.time(), origin=origin))
+            s.activeTake, s.status = tid, "done"
+
+        return self.store.mutate(project.id, None, change, "test_take", reversible=False)
+
+    def test_a_clip_made_here_is_not_a_picture(self):
+        from backend_service.storyboard.guide import build
+        from backend_service.storyboard.stages import has_picture
+
+        project, _ = self.cast_film()
+        project, _ = self.take(project, 1)
+        project = self.clip_take(project, 0)
+        self.assertFalse(has_picture(project.shots[0]))
+        self.assertEqual(self.plan(project)["current"], "pictures")
+        view = self.adapter().read(goal="", project_id=project.id, since=time.time() + 60)
+        self.assertIn('what "still" (shots 1)', view.next_step)
+        self.assertEqual(build(project)["noPicture"], [project.shots[0].id])
+        project = self.clip_take(project, 0, origin="upload")  # the owner's own clip is their footage
+        self.assertTrue(has_picture(project.shots[0]))
+        self.assertEqual(build(project)["noPicture"], [])
+
+    def test_the_run_refuses_clips_on_the_pictures_step(self):
+        project, _ = self.cast_film()
+        guard = self.guard(project.id)
+        self.assertEqual(self.plan(project)["current"], "pictures")
+        args = {"project_id": project.id, "revision": project.revision}
+        for what in ("clip", "more-clips", "redo-clip"):
+            refusal = guard.check("storyboard_generate", {**args, "what": what})
+            self.assertIsNotNone(refusal, what)
+            self.assertIn("pictures step", refusal.text)
+        self.assertIsNone(guard.check("storyboard_generate", {**args, "what": "still"}))
+        self.assertIsNone(guard.check("storyboard_generate", {**args, "what": "both"}))
+
+    def test_start_clips_leaves_a_shot_with_no_picture_for_its_picture(self):
+        project, _ = self.cast_film()
+        project, _ = self.take(project, 0)
+
+        def failed(p, _folder):
+            p.shots[1].status = "failed"  # a failed shot with no picture is "redo": its clip would come from words
+
+        project = self.store.mutate(project.id, None, failed, "test", reversible=False)
+        calls = []
+
+        def fake_start(request, pid, revision, what, shot_ids, force, draft):
+            calls.append((what, shot_ids))
+            return SimpleNamespace(id=f"b{len(calls)}")
+
+        import backend_service.mcp_bridge.tools  # noqa: F401 - loads storyboard_tools, patched below
+        import backend_service.routes.storyboard  # noqa: F401
+
+        with mock.patch("backend_service.routes.storyboard.start_batch", fake_start), \
+                mock.patch("backend_service.mcp_bridge.storyboard_tools._store", return_value=self.store):
+            rest.start_clips(None, self.store, project.id)
+        self.assertEqual([ids for _what, ids in calls], [[project.shots[0].id]])

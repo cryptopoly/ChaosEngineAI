@@ -205,6 +205,38 @@ class StoryboardToolTests(unittest.TestCase):
         self.assertIn("Shot 1 has no stillPrompt", text)
         self.assertIn("storyboard_shot edit", text)
 
+    def test_generate_refuses_clips_for_shots_with_no_picture_when_the_cast_is_in_them(self):
+        """B1525 fix D: the lead asked for clips with no shot picture made; seven clips came from words alone."""
+        info = self.project(shots=2)
+        pid = info["projectId"]
+        sids = [s["id"] for s in self.call("storyboard_project", {"action": "get", "project_id": pid})["project"]["shots"]]
+        info = self.call("storyboard_project", {"action": "add_ref", "project_id": pid, "revision": info["revision"],
+                                                "kind": "character", "name": "Iris", "description": "a woman in her seventies",
+                                                "in_every_shot": True})
+        text = self.call("storyboard_generate", {"project_id": pid, "revision": info["revision"], "what": "clip"}, error=True)
+        self.assertIn("Shots 1-2 have no picture yet", text)
+        self.assertIn('what "still"', text)
+        self.assertIn(sids[0], text)
+        text = self.call("storyboard_generate", {"project_id": pid, "revision": info["revision"], "what": "clip",
+                                                 "shot_ids": [sids[1]]}, error=True)
+        self.assertIn("Shot 2 has no picture yet", text)
+        project = self.call("storyboard_project", {"action": "get", "project_id": pid})["project"]
+        self.assertEqual(project["batches"], [])  # nothing started
+        gens = FakeGenerators(self.src)
+        with mock.patch("backend_service.storyboard.generators.studio_generators", fake_wiring(gens)):
+            job = self.call("storyboard_generate", {"project_id": pid, "revision": info["revision"], "what": "still"})
+            self.assertEqual(self.call("wait_for_job", {"job_id": job["jobId"], "timeout_seconds": 10})["state"], "done")
+            rev = self.call("storyboard_project", {"action": "get", "project_id": pid})["project"]["revision"]
+            job = self.call("storyboard_generate", {"project_id": pid, "revision": rev, "what": "clip"})
+            self.assertEqual(self.call("wait_for_job", {"job_id": job["jobId"], "timeout_seconds": 10})["state"], "done")
+
+    def test_generate_lets_a_film_with_no_look_make_clips_from_words(self):
+        info = self.project(shots=1)
+        gens = FakeGenerators(self.src)
+        with mock.patch("backend_service.storyboard.generators.studio_generators", fake_wiring(gens)):
+            job = self.call("storyboard_generate", {"project_id": info["projectId"], "revision": info["revision"], "what": "clip"})
+            self.assertEqual(self.call("wait_for_job", {"job_id": job["jobId"], "timeout_seconds": 10})["state"], "done")
+
     def test_generate_is_a_job_and_respects_locks(self):
         info = self.project(shots=2)
         pid = info["projectId"]

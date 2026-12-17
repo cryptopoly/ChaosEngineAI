@@ -125,12 +125,23 @@ ORDER_REFUSED = ("Not yet: this run goes in order, and it is on the {step} step.
                  "made with those pictures. Do only the step you were sent, or end your turn.")
 
 
+# B1525 fix D: on the pictures step the lead said the stills were done and asked for clips; seven clips came from
+# words alone. The clips wait for the pictures; the app starts them itself once the pictures are made.
+PICTURES_FIRST_REFUSED = ("Not yet: this run is on the pictures step, and some shots have no picture. A clip made now "
+                          "would come from words alone and ignore the cast and style pictures. Make the stills you "
+                          'were sent (what "still"), wait for the job, and end your turn: the app makes the clips '
+                          "from those pictures itself.")
+_CLIP_KINDS = ("clip", "redo-clip", "more-clips")
+
+
 def order_refusal(step: str | None, name: str, args: dict[str, Any]) -> str | None:
     """Why the lead may not make this call on ``step`` of the run (None: it may, or no run is on)."""
     if step is None:
         return None
     if name == "storyboard_generate" and step in (*_BEFORE_SHOTS, "shots"):
         return ORDER_REFUSED.format(step=step)
+    if name == "storyboard_generate" and step == "pictures" and str(args.get("what") or "both") in _CLIP_KINDS:
+        return PICTURES_FIRST_REFUSED
     if name == "storyboard_shot" and str(args.get("action") or "") in ("add", "import") and step in _BEFORE_SHOTS:
         return ORDER_REFUSED.format(step=step)
     return None
@@ -519,8 +530,11 @@ def start_clips(app_request: Any, store: Any, project_id: str) -> None:
 
     project = store.load(project_id)
     shots = sorted(project.shots, key=lambda s: s.order)
+    from backend_service.storyboard.stages import clip_needs_picture
+
+    # A shot that should start from its own picture and has none waits for it (B1525 fix D).
     wanted = [shots[n - 1].id for n in _clips_left(film_state(project, store.folder(project_id)))
-              if 0 < n <= len(shots) and not shots[n - 1].locked]
+              if 0 < n <= len(shots) and not shots[n - 1].locked and not clip_needs_picture(project, shots[n - 1])]
     if not wanted:
         raise ValueError("No clip is left to make: every shot with a picture has its clip, or is locked.")
     ids = []

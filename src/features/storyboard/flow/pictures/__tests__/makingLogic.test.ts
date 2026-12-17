@@ -7,6 +7,7 @@ import {
   bySize,
   canMakeClip,
   clipChoices,
+  hasPictureInFilm,
   makingSlots,
   missingClipIds,
   missingPictureIds,
@@ -148,5 +149,14 @@ describe("runs on their way and times", () => {
     expect(sumTimes([shares.get("a"), null])).toBeNull();
     expect(sumTimes([])).toBeNull();
     expect(timesN({ seconds: 10, measured: true }, 4)).toEqual({ seconds: 40, measured: true });
+  });
+});
+
+describe("a shot's picture in the film (B1525 fix D)", () => {
+  it("counts a still or the owner's own clip, never a clip made here from words alone", () => {
+    expect(hasPictureInFilm(shot([take("t1", 1, "a", "c")]))).toBe(true);
+    expect(hasPictureInFilm(shot([take("t1", 1, null, "c")]))).toBe(false);
+    expect(hasPictureInFilm(shot([take("t1", 1, null, "c", { origin: "upload" })]))).toBe(true);
+    expect(hasPictureInFilm(shot([take("t1", 1, null, "c")], { startFrom: "text" }))).toBe(true);
   });
 });

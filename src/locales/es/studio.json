@@ -4125,7 +4125,8 @@
         "lengthPart": "La película dura {length} de los {planned} previstos; se pidió {target}. {n, plural, one {# plano aún no tiene clip y queda fuera.} other {# planos aún no tienen clip y quedan fuera.}}",
         "stylePickedUploads": "Las imágenes hechas aquí usan la imagen de estilo elegida; {n, plural, one {# imagen tuya conserva su propio aspecto.} other {# imágenes tuyas conservan su propio aspecto.}}",
         "uncast": "{names} {count, plural, one {aparece en {n, plural, one {# plano} other {# planos}} y no está en el reparto} other {aparecen en {n, plural, one {# plano} other {# planos}} y no están en el reparto}}, así que una cara puede cambiar de un plano a otro.",
-        "castInNoShot": "{name} no está en ningún plano."
+        "castInNoShot": "{name} no está en ningún plano.",
+        "noPicture": "{n, plural, one {El plano {shots} tiene un clip hecho solo con palabras, sin imagen del plano,} other {Los planos {shots} tienen clips hechos solo con palabras, sin imagen del plano,}} así que ahí no se usaron las imágenes del reparto ni del estilo: caras y lugares pueden cambiar. Haz sus imágenes y luego vuelve a hacer sus clips."
       },
       "level": {
         "stop": "Impide la exportación:",

@@ -666,6 +666,8 @@ export interface StoryboardGuide {
   length?: StoryboardFilmLength;
   /** Spoken lines that still run past their shot or past the film's end (D0257); optional for older fixtures. */
   lines?: StoryboardLinesLate;
+  /** Shots whose clip was made from words alone while the film has cast or style pictures (B1525 fix D). */
+  noPicture?: string[];
 }
 
 /** `pastShot`: shots whose lines run on past the shot; `pastEnd`: lines that run past the film's end, cut off there. */

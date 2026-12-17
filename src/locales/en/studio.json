@@ -4125,7 +4125,8 @@
         "lengthPart": "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}",
         "stylePickedUploads": "The pictures made here use the picked style picture; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}",
         "uncast": "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
-        "castInNoShot": "{name} is in none of the shots."
+        "castInNoShot": "{name} is in none of the shots.",
+        "noPicture": "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again."
       },
       "level": {
         "stop": "Stops the export:",

@@ -175,6 +175,16 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
         : <>{t("flow.export.line.noEndTitle", { defaultValue: "No title at the end." })}</>;
     case "linesLate":
       return <>{linesLateText(tf, line)}</>;
+    case "noPicture":
+      return (
+        <>
+          {t("flow.export.line.noPicture", {
+            defaultValue: "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again.",
+            n: line.numbers.length,
+            shots: line.numbers.join(", "),
+          })}
+        </>
+      );
     case "clipSound":
       return line.on
         ? <>{t("flow.export.line.clipSoundOn", { defaultValue: "The clips keep their own sound." })}</>

@@ -61,7 +61,7 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
     from backend_service.storyboard.line_fit import late
     from backend_service.storyboard.quality import quality
     from backend_service.storyboard.readiness import readiness
-    from backend_service.storyboard.stages import stages
+    from backend_service.storyboard.stages import clips_without_picture, stages
     from backend_service.storyboard.timeline import compute_timeline
 
     from backend_service.storyboard.cast import effective_references
@@ -76,4 +76,6 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
             "cast": {shot.id: effective_references(project, shot) for shot in project.shots},
             "length": film_length(project),
             # D0257: spoken lines that still run past their shot or past the film's end (Timeline and Export warn)
-            "lines": late(project, timeline)}
+            "lines": late(project, timeline),
+            # B1525 fix D: shots whose clip came from words alone while the film has a look (Export warns)
+            "noPicture": clips_without_picture(project)}

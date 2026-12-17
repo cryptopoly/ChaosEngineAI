@@ -1,0 +1,52 @@
+"""Clips wait for their pictures (B1525 fix D) against a live backend, with nothing rendered.
+
+A film with a character in every shot and no shot picture: the lead's ``storyboard_generate`` with what "clip" is
+refused in words (make the stills first) and starts no batch, Do the rest's plan is on the pictures step, and the
+guide lists no clip made without its picture (``guide.noPicture``).
+
+Called from phase 7 of ``scripts/e2e_test_suite.py`` as ``check(suite)``; returns ``(status, reason, detail)``.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from e2e_phases.studio_flow import _Api
+from e2e_phases.studio_flow_rest import _delete
+
+
+def check(suite: Any):
+    api = _Api(suite)
+    code, access = api.call("GET", "/api/agent/access")
+    if code == 404:
+        return "skip", "agent bridge not present in this build", {}
+    was_on = bool(isinstance(access, dict) and access.get("enabled"))
+    try:
+        pid = api.create("e2e clips need pictures")
+        api.op("set_flow", {"styleSkipped": True})
+        api.op("add_reference", {"kind": "character", "name": "Iris", "description": "a woman in her seventies",
+                                 "inEveryShot": True})
+        for n in range(2):
+            api.op("add_shot", {"title": f"Shot {n + 1}", "stillPrompt": "Iris at the kitchen table", "seconds": 3})
+        api.call("POST", "/api/agent/access", {"enabled": True})
+        code, called = api.call("POST", "/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+            "name": "storyboard_generate",
+            "arguments": {"project_id": pid, "revision": api.project["revision"], "what": "clip"}}})
+        result = (called or {}).get("result") or {}
+        text = str(((result.get("content") or [{}])[0]).get("text"))
+        if code != 200 or not result.get("isError") or "Make the stills first" not in text:
+            return "fail", f"a clip with no shot picture should be refused: HTTP {code} {text[:200]}", {}
+        code, body = api.call("GET", f"/api/storyboard/projects/{pid}")
+        project, guide = (body or {}).get("project") or {}, (body or {}).get("guide") or {}
+        if project.get("batches"):
+            return "fail", f"the refused call started a batch: {project.get('batches')}", {}
+        if guide.get("noPicture") != []:
+            return "fail", f"no clip is made, so none lacks its picture: {guide.get('noPicture')}", {}
+        code, lead = api.call("GET", f"/api/storyboard/projects/{pid}/lead")
+        current = ((lead or {}).get("rest") or {}).get("current")
+        if code == 200 and current not in (None, "cast", "pictures"):
+            return "fail", f"Do the rest should be on the cast or pictures step, not {current}", {}
+        return "pass", "", {"refusal": text[:120], "restStep": current}
+    finally:
+        api.call("POST", "/api/agent/access", {"enabled": was_on})
+        _delete(api)

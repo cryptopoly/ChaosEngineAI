@@ -100,11 +100,34 @@ def has_no_words(shot: Any) -> bool:
 
 def has_picture(shot: Any) -> bool:
     """The Pictures step counts a shot done when it has a picture, or needs none (it starts from text or from the
-    shot before)."""
+    shot before). A clip made here is not a picture (B1525 fix D): a clip made from words alone left the shot with
+    none. The owner's own clip is their footage, so it counts."""
     if shot.startFrom in ("text", "previous-shot"):
         return True
     take = shot.active()
-    return take is not None and bool(take.still or take.clip)
+    return take is not None and bool(take.still or (take.clip and take.origin == "upload"))
+
+
+def clip_needs_picture(project: Project, shot: Any) -> bool:
+    """A clip of this shot made now would come from words alone and ignore the film's look (B1525 fix D): the shot
+    makes its own picture and has none yet, and a cast member is in it or the film has a picked style or cast
+    picture. The lead and Do the rest make its picture first."""
+    if not makes_picture(shot) or has_picture(shot):
+        return False
+    from backend_service.storyboard.cast import effective_references
+
+    return bool(effective_references(project, shot)) or any(r.has_picture() for r in project.references.all())
+
+
+def clips_without_picture(project: Project) -> list[str]:
+    """The shots whose clip in the film was made here from words alone while the film has a look to follow (B1525 fix
+    D): the clip ignores the cast and style pictures. Export's check warns about them."""
+    out = []
+    for shot in sorted(project.shots, key=lambda s: s.order):
+        take = shot.active()
+        if take is not None and take.clip and take.origin != "upload" and clip_needs_picture(project, shot):
+            out.append(shot.id)
+    return out
 
 
 def _overview(project: Project) -> dict[str, Any]:

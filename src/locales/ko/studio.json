@@ -4125,7 +4125,8 @@
         "lengthPart": "영상 길이는 계획한 {planned} 중 {length}입니다. 요청한 길이는 {target}입니다. {n, plural, other {#개 샷에 아직 클립이 없어 빠졌습니다.}}",
         "stylePickedUploads": "여기서 만든 이미지는 고른 스타일 이미지를 사용합니다. {n, plural, other {직접 넣은 이미지 #개는 원래 모습을 유지합니다.}}",
         "uncast": "{names}은(는) 샷 {n}개에 이름이 나오지만 등장인물에 없습니다. 샷마다 얼굴이 달라질 수 있습니다.",
-        "castInNoShot": "{name}은(는) 어느 샷에도 없습니다."
+        "castInNoShot": "{name}은(는) 어느 샷에도 없습니다.",
+        "noPicture": "{n, plural, other {컷 {shots}의 클립은 컷 이미지 없이 글만으로 만들어져}} 캐스트와 스타일 이미지가 쓰이지 않았습니다. 얼굴과 장소가 달라질 수 있습니다. 이미지를 먼저 만든 뒤 클립을 다시 만드세요."
       },
       "level": {
         "stop": "내보내기를 막음:",

@@ -223,3 +223,28 @@ describe("spoken lines that run late (D0257)", () => {
     expect(ids(checkList(fits.readiness, flowLines(project, timeline, fits), []))).not.toContain("warn:linesLate");
   });
 });
+
+describe("clips made without their shot picture (B1525 fix D)", () => {
+  it("warns with Go to Pictures and never says the cast or style look holds", () => {
+    const g = { ...guide(), noPicture: ["a", "c"] } as unknown as StoryboardGuide;
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), []);
+    expect(ids(lines)).toContain("warn:noPicture");
+    expect(ids(lines)).not.toContain("ok:style");
+    expect(ids(lines)).not.toContain("ok:cast");
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("Shots 1, 3 have clips made from words alone, with no shot picture, so the cast and style pictures were not used there");
+    expect(html).toMatch(/data-code="noPicture"[^]*?Go to Pictures/);
+    expect(html).not.toContain("the look holds in every shot");
+    expect(html).not.toContain("Every picture uses the picked style picture.");
+    // Owl has no picture: that line still says so.
+    expect(html).toContain("Owl: no picture picked");
+  });
+
+  it("keeps the usual lines when every clip came from its picture", () => {
+    const g = { ...guide(), noPicture: [] } as unknown as StoryboardGuide;
+    const lines = ids(checkList(g.readiness, flowLines(project, timeline, g), []));
+    expect(lines).not.toContain("warn:noPicture");
+    expect(lines).toContain("ok:style");
+    expect(lines).toContain("ok:cast");
+  });
+});

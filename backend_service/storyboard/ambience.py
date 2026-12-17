@@ -166,6 +166,32 @@ def sound_words(*texts: str, most: int = 4) -> list[str]:
     return out[:most]
 
 
+# A place named as where someone goes, comes from or thinks of is not where the scene is (check 17 Dec: "move to the
+# city" in the brief gave a cottage kitchen "distant traffic"). The place noun may have one word before it.
+_ELSEWHERE = (r"\b(?:to|towards?|into|from|of|about)\s+(?:(?:the|a|an|her|his|their|my|our|your)\s+)?(?:[\w'-]+\s+)?"
+              r"{noun}\b")
+
+
+def _nouns(text: str) -> set[str]:
+    """The place nouns (``_PLACES``) the words name."""
+    return {noun for noun in _PLACES if re.search(rf"\b{re.escape(noun)}\b", text or "", re.I)}
+
+
+def brief_here(brief: str, here: set[str]) -> str:
+    """The brief's words about the scene's place ``here`` (its place nouns): a sentence that names other places and
+    not this one is about somewhere else and is left out, and in the rest a place named as where someone goes, comes
+    from or thinks of ("move to the city", "dreams of the sea") is cut out. With no place known, only the second."""
+    kept = []
+    for sentence in re.split(r"(?<=[.!?;])\s+", brief or ""):
+        named = _nouns(sentence)
+        if named and here and not named & here:
+            continue
+        for noun in named - here:
+            sentence = re.sub(_ELSEWHERE.format(noun=re.escape(noun)), " ", sentence, flags=re.I)
+        kept.append(sentence)
+    return " ".join(kept)
+
+
 def _place_noun(*texts: str) -> str | None:
     for text in texts:
         found = [(m.start(), noun) for noun in _PLACES
@@ -177,8 +203,9 @@ def _place_noun(*texts: str) -> str | None:
 
 def describe(project: Project, scene: Scene) -> str:
     """The words the sound model gets: a short description of the place and what it sounds like (from the place's
-    words first, then the brief, then the scene's shots; an indoor scene hears no waves or gulls unless its place
-    names them), then what to leave out. Never a picture prompt, never cut mid-word."""
+    words first, then the brief's words about that place (``brief_here``), then the scene's shots; an indoor scene
+    hears no waves or gulls unless its place names them), then what to leave out. Never a picture prompt, never cut
+    mid-word."""
     shots = [project.shot(i) for i in scene.shot_ids]
     seen = " ".join(f"{s.stillPrompt} {s.motionPrompt}" for s in shots if s is not None)
     brief = project.plan.brief or ""
@@ -187,10 +214,13 @@ def describe(project: Project, scene: Scene) -> str:
         first = _first_sentence(scene.place.description, 90)
         where = f"{name}: {first}" if first else name
         about = f"{scene.place.name} {scene.place.description}"
+        here = _nouns(about)
     else:
         noun = _place_noun(seen, brief)
         where = f"a {noun}" if noun else "a quiet place"
         about = noun or ""
+        here = _nouns(seen) or ({noun} if noun else set())
+    brief = brief_here(brief, here)
     indoor = bool(_INDOOR.search(f"{about} {seen if scene.place is None else ''}"))
     own = set(sound_words(about, most=len(_SOUNDS)))
     sounds = [w for w in sound_words(about, brief, seen, most=len(_SOUNDS))

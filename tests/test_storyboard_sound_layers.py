@@ -359,6 +359,28 @@ class AmbienceTests(AmbienceCase):
         pier = self.op(pier, "add_shot", title="p", seconds=4, referenceImages=[pier.references.places[0].id])
         self.assertIn("waves", ambience.describe(pier, ambience.scenes(pier)[0]))  # outdoors: kept
 
+    def test_a_place_only_mentioned_in_the_brief_adds_no_sound(self):
+        # Check 17 Dec: "move to the city" in the brief gave a cottage kitchen "distant traffic".
+        brief = ("A 20 second dialogue scene. Iris and Jonah sit at a kitchen table in her cottage on a windy evening. "
+                 "Jonah asks her to move to the city with him; Iris refuses, says the sea is her home, then pours him "
+                 "tea. Rain against the window, a kettle, warm lamp light.")
+        project = self.op(self.new(), "set_plan", brief=brief)
+        project = self.op(project, "add_shot", title="t", seconds=4,
+                          stillPrompt="Wide shot of a small coastal cottage kitchen at dusk, a wooden table under a lamp")
+        text = ambience.describe(project, ambience.scenes(project)[0])
+        self.assertIn("Sounds: room tone, rain, wind, a kettle.", text)
+        self.assertNotIn("traffic", text)
+        self.assertNotIn("waves", text)
+        # The rule itself: a sentence about another place is left out; a place someone goes to or thinks of is cut.
+        self.assertEqual(ambience.brief_here("They walk the city streets. Rain in the kitchen.", {"kitchen"}).strip(),
+                         "Rain in the kitchen.")
+        self.assertNotIn("city", ambience.brief_here("In the kitchen he asks her to move to the big city.", {"kitchen"}))
+        self.assertNotIn("sea", ambience.brief_here("He dreams of the sea.", set()))
+        # The city scene itself keeps its traffic, also when someone moves to it.
+        city = self.op(self.new(), "set_plan", brief="Ada moves to the city. The city streets are loud.")
+        city = self.op(city, "add_shot", title="c", seconds=4, stillPrompt="Ada on a busy city street at night")
+        self.assertIn("distant traffic", ambience.describe(city, ambience.scenes(city)[0]))
+
     def test_one_bed_per_scene_covers_every_cut(self):
         project = self.film()
         make, calls = self.maker()

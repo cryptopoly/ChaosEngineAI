@@ -93,7 +93,8 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
                 "speaker": {"type": "string", "maxLength": 200}, "text": {"type": "string", "maxLength": 500}},
                 "required": ["text"]},
                 "description": "add, edit: words said aloud in the shot, one or two short lines. speaker: a cast name, "
-                "empty for the narrator. The app speaks each with its speaker's own voice."},
+                "empty for the narrator; a name not in the cast goes to the narrator. The app speaks each with its "
+                "speaker's own voice."},
             "order": {"type": "array", "items": {"type": "string"}, "maxItems": 500},
             "path": {"type": "string", "description": "upload: handle, or a file in the app's output folders (import, end_image, vocal)."},
         }, ["action", "project_id", "revision"]),
@@ -469,22 +470,50 @@ def storyboard_project(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     return deleted
 
 
+def _cast_speakers(project_id: str, fields: dict[str, Any]) -> dict[str, Any]:
+    """A line whose speaker is not in the cast goes to the Narrator, with a note, instead of being refused: the lead
+    then never adds a cast member just to say a line (re-run 17 Dec: a "Passerby" in a music video)."""
+    lines = fields.get("lines")
+    if not isinstance(lines, list) or not lines:
+        return {}
+    from backend_service.storyboard.cast_voices import resolve_speaker
+
+    project = _run(lambda: _store().load(project_id))
+    moved: list[str] = []
+    out = []
+    for line in lines:
+        line = dict(line) if isinstance(line, dict) else {"text": str(line)}
+        name = " ".join(str(line.get("speaker") or "").split())
+        if name and name.lower() not in ("narrator", "voice-over", "voiceover", "none") \
+                and resolve_speaker(project, name) is None:
+            line["speaker"] = ""
+            if name not in moved:
+                moved.append(name)
+        out.append(line)
+    fields["lines"] = out
+    if not moved:
+        return {}
+    return {"note": f"Not in the cast: {', '.join(moved[:6])}. Their lines go to the Narrator. "
+                    "Give a line to a cast member by name, or leave the speaker empty for the Narrator."}
+
+
 def storyboard_shot(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     action = args["action"]
     fields = dict(args.get("fields") or {})
     if "lines" in args:  # B1489: also accepted as fields.lines
         fields["lines"] = list(args["lines"] or [])
+    note = _cast_speakers(str(args["project_id"]), fields) if action in ("add", "edit") else {}
     if action == "add":
         before = _run(lambda: _store().load(str(args["project_id"])))
         after = _op(args, "add_shot", fields)
-        return _summary(after, {"shotId": _added(before, after, "shots")})
+        return _summary(after, {"shotId": _added(before, after, "shots"), **note})
     if action == "reorder":
         _need(args, "order")
         return _summary(_op(args, "reorder", {"order": list(args["order"])}))
     _need(args, "shot_id")
     shot = {"shotId": args["shot_id"]}
     if action == "edit":
-        return _summary(_op(args, "edit_shot", {**fields, **shot}))
+        return _summary(_op(args, "edit_shot", {**fields, **shot}), note or None)
     if action == "remove":
         return _summary(_op(args, "remove_shot", shot))
     if action in ("lock", "unlock"):

@@ -115,6 +115,17 @@ def style_words(state: Any, project: Project, folder: Path, brief: str | None = 
     return {"text": text, **facts}
 
 
+_EXTRAS = re.compile(r"\b(?:passers?-?by|bystanders?|onlookers?|pedestrians?|crowds?|extras?|strangers?|"
+                     r"background (?:people|figures?)|someone|somebody)\b", re.I)
+
+
+def _extra(name: str, brief: str) -> bool:
+    """A name that is only a background role ("Passerby", "Crowd") the brief does not mention: not a character
+    (re-run 17 Dec: the cast of a one-person music video got a "Passerby")."""
+    found = _EXTRAS.search(name)
+    return bool(found) and not re.search(rf"\b{re.escape(found.group(0))}", brief or "", re.I)
+
+
 def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None = None) -> dict[str, Any]:
     """The characters the brief needs, each with a full look; names the cast already has are left out. The lead
     (the one the brief follows) is marked in every shot."""
@@ -125,7 +136,8 @@ def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None =
         lines.append(style)
     if have:
         lines.append(f"The cast already has: {', '.join(sorted(have))}. Do not repeat them.")
-    lines.append(f"List the characters this film needs, at most {MAX_SUGGESTED}, the ones seen on screen only. For "
+    lines.append(f"List the characters this film needs, at most {MAX_SUGGESTED}, the ones seen on screen only: the "
+                 "people the brief names or clearly needs, never passers-by, crowds or extras it does not mention. For "
                  f"each: name (a short name; invent one when the brief gives none), {WHO_ASK}, look (as the rules "
                  "say, fitting the style), lead (true for the one main character the film follows, else false). "
                  "Answer as {\"characters\": [{\"name\": \"...\", \"who\": \"...\", \"look\": \"...\", "
@@ -139,7 +151,7 @@ def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None =
             continue
         name = _clean(item.get("name"), NAME_CHARS, one_line=True)
         look = look_with_who(item.get("who"), item.get("look") or item.get("description"))
-        if not name or name.lower() in seen:
+        if not name or name.lower() in seen or _extra(name, project.plan.brief if brief is None else brief):
             continue
         seen.add(name.lower())
         out.append({"name": name, "description": look, "inEveryShot": bool(item.get("lead"))})

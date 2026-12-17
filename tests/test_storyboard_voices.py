@@ -366,6 +366,23 @@ class AgentToolTests(unittest.TestCase):
         lines = self.call("storyboard_project", {"action": "get", "project_id": pid})["project"]["shots"][0]["lines"]
         self.assertEqual([(ln["speaker"], ln["text"]) for ln in lines], [(ref, "Hello."), (None, "Rain.")])
 
+    def test_a_speaker_not_in_the_cast_goes_to_the_narrator_with_a_note(self):
+        # Re-run 17 Dec: the lead is never pushed to add a cast member just to say a line.
+        info = self.project(shots=1)
+        pid = info["projectId"]
+        info = self.call("storyboard_project", {"action": "add_ref", "project_id": pid, "revision": info["revision"],
+                                                "kind": "character", "name": "Mae", "description": "a woman"})
+        got = self.call("storyboard_project", {"action": "get", "project_id": pid})
+        out = self.call("storyboard_shot", {"action": "edit", "project_id": pid, "revision": got["revision"],
+                                            "shot_id": got["shotIds"][0],
+                                            "lines": [{"speaker": "Passerby", "text": "Nice night."},
+                                                      {"speaker": "mae", "text": "It is."}]})
+        self.assertIn("Not in the cast: Passerby", out["note"])
+        project = self.call("storyboard_project", {"action": "get", "project_id": pid})["project"]
+        self.assertEqual([(ln["speaker"], ln["text"]) for ln in project["shots"][0]["lines"]],
+                         [(None, "Nice night."), (info["refId"], "It is.")])
+        self.assertEqual([r["name"] for r in project["references"]["characters"]], ["Mae"])  # nobody added
+
 
 if __name__ == "__main__":
     unittest.main()

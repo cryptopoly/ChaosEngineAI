@@ -367,6 +367,22 @@ class WriterTests(StoreCase):
             {"name": "Tok", "description": "an owl", "inEveryShot": False}])
         self.assertIn("grub", runtime.calls[0]["prompt"])
 
+    def test_suggested_cast_leaves_out_a_passerby_the_brief_does_not_mention(self):
+        # Re-run 17 Dec: the cast of a one-person music video got a "Passerby".
+        p = self.new()
+        p = p.model_copy(update={"plan": p.plan.model_copy(update={
+            "brief": "Mae, in a yellow raincoat, rides along a harbour at dusk, then sings the chorus on the pier."})})
+        reply = ('{"characters": [{"name": "Mae", "who": "a woman", "look": "yellow raincoat", "lead": true},'
+                 '{"name": "Passerby", "who": "a man", "look": "grey coat", "lead": false}]}')
+        runtime = FakeRuntime([reply])
+        out = planner_cast.suggest_cast(fake_state(runtime), p, self.folder(p))
+        self.assertEqual([c["name"] for c in out["characters"]], ["Mae"])
+        self.assertIn("never passers-by", runtime.calls[0]["prompt"])
+        crowd = p.model_copy(update={"plan": p.plan.model_copy(update={"brief": "Mae sings to a crowd on the pier."})})
+        reply = '{"characters": [{"name": "Mae", "who": "a woman", "look": "x"}, {"name": "Crowd", "who": "people", "look": "y"}]}'
+        out = planner_cast.suggest_cast(fake_state(FakeRuntime([reply])), crowd, self.folder(p))
+        self.assertEqual([c["name"] for c in out["characters"]], ["Mae", "Crowd"])  # the brief asks for one
+
     def test_describe_one_character_with_the_style_and_the_others(self):
         p = self.new()
         p = self.op(p, "add_reference", kind="style", description="carved wood puppets")

@@ -235,7 +235,7 @@ def lines_wanted(project: Any, can_speak: Callable[[], str | None] | None = None
     if not count:
         return 0, None
     why = (can_speak or _cached_no_speech)()
-    listed = voices() if voices is not None else (_SPEECH_CHECK[2] if can_speak is None else [])
+    listed = voices() if voices is not None else (_SPEECH_CHECK[2] if can_speak in (None, _cached_no_speech) else [])
     if why is None and listed:
         count -= no_fit_lines(project, listed)
     return (count, why) if count else (0, None)

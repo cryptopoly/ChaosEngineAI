@@ -23,14 +23,15 @@ async function seed(request: APIRequestContext, name: string): Promise<{ film: F
 
 /** Answer every read of the project and its guide, and every op, as if shot 1's clip was made to say Iris's line, heard right or
  * (`heard` other than the line) wrong. */
-async function saidInClip(page: Page, film: Film, line: string, heard: string): Promise<void> {
+async function saidInClip(page: Page, film: Film, line: string, heard: string, moved = false): Promise<void> {
   const ok = heard === LINE;
   const base = `${API_BASE}/api/storyboard/projects/${film.id}`;
   const patch = (body: Record<string, unknown>) => {
     const project = body.project as { shots: Array<{ id: string; activeTake: string; lines: Array<{ id: string; useVoice?: boolean }>; takes: Array<Record<string, unknown>> }> } | undefined;
     const shot = project?.shots[0];
     const said = shot?.lines.find((l) => l.id === line);
-    if (shot && said && !said.useVoice) {
+    // `moved`: the clip was made to say the line before it moved to a voice, so its take still records it.
+    if (shot && said && (moved || !said.useVoice)) {
       const take = shot.takes.find((t) => t.id === shot.activeTake);
       if (take) take.speech = { lines: [{ id: line, text: LINE }], heard, wordError: ok ? 0 : 100, ok, spans: [[0.5, 1.2]], tries: 2 };
       const guide = body.guide as Record<string, unknown> | undefined;
@@ -91,5 +92,28 @@ test.describe("Lines said in the clip", () => {
       return latest.shots[0].lines.find((l) => l.id === line)?.useVoice;
     }).toBe(true);
     await expect(note).toHaveCount(0);
+  });
+
+  test("Cast: no voice here fits Iris, so the card says so and Keep her lines in the clip moves her line back (bug N)", async ({ page, request }) => {
+    const seeded = await seed(request, "Voice No Fit Film");
+    const { iris, line } = seeded;
+    const film = await op(request, seeded.film, "line_voice", { shotId: seeded.film.shots[0].id, lineIds: [line], useVoice: true });
+    await saidInClip(page, film, line, "Thank you.", true);
+    // The voice list is this machine's, so the lines state is answered as if none here fits an old woman.
+    await page.route(`${API_BASE}/api/storyboard/projects/${film.id}/lines`, async (route: Route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      const response = await route.fetch();
+      const body = (await response.json()) as Record<string, unknown>;
+      await route.fulfill({ response, json: { ...body, noFit: [{ refId: iris, gender: "female", age: "old" }] } });
+    });
+    await openProject(page, film.name, "Cast");
+    const note = page.getByTestId("voice-no-fit");
+    await expect(note).toContainText("No voice here sounds like Iris (an older woman)");
+    await note.getByRole("button", { name: "Keep Iris's lines in the clip" }).click();
+    await expect.poll(async () => {
+      const latest = (await loadFilm(request, film.id)) as unknown as { shots: Array<{ lines: Array<{ id: string; useVoice?: boolean }> }> };
+      return latest.shots[0].lines.find((l) => l.id === line)?.useVoice;
+    }).toBe(false);
+    await expect(note.getByRole("button", { name: "Keep Iris's lines in the clip" })).toHaveCount(0);
   });
 });

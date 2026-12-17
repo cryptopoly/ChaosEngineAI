@@ -197,18 +197,23 @@ def cast_to_write(project: Any, can_write: Callable[[], bool] | None) -> bool:
     return not asked and can_write is not None and can_write()
 
 
-_SPEECH_CHECK: list[Any] = [0.0, None]  # when, and why no line can be spoken here (None: one can)
+_SPEECH_CHECK: list[Any] = [0.0, None, []]  # when, why no line can be spoken here (None: one can), the voice list
 
 
 def _cached_no_speech() -> str | None:
-    """``spoken.can_speak`` read at most every 30 s, like the music check."""
+    """``spoken.can_speak`` read at most every 30 s, like the music check (the voice list with it)."""
     import time
 
-    from backend_service.storyboard.spoken import can_speak
+    from backend_service.storyboard.spoken import can_speak, list_voices
 
     now = time.monotonic()
     if now - _SPEECH_CHECK[0] > MUSIC_CHECK_SECONDS:
-        _SPEECH_CHECK[:] = [now, can_speak()]
+        voices: list[Any] = []
+        try:
+            voices = list_voices()
+        except Exception:  # noqa: BLE001 - can_speak below says why
+            voices = []
+        _SPEECH_CHECK[:] = [now, can_speak(lambda: voices) if voices else can_speak(), voices]
     return _SPEECH_CHECK[1]
 
 
@@ -218,12 +223,22 @@ def _in_clip(project: Any) -> int:
     return in_clip_count(project)
 
 
-def lines_wanted(project: Any, can_speak: Callable[[], str | None] | None = None) -> tuple[int, str | None]:
-    """(lines left to speak, why they cannot be spoken here or None)."""
-    from backend_service.storyboard.spoken import left
+def lines_wanted(project: Any, can_speak: Callable[[], str | None] | None = None,
+                 voices: Callable[[], list[Any]] | None = None) -> tuple[int, str | None]:
+    """(lines left to speak, why they cannot be spoken here or None). Lines whose speaker no voice here fits are not
+    counted (bug N): the speech job leaves them unspoken and the Cast card says why, so the run goes on to the music
+    instead of speaking them again. ``voices``: the voice list (default: the one read with the real ``can_speak``;
+    none, so nothing is left out, when a test passes its own ``can_speak`` only)."""
+    from backend_service.storyboard.spoken import left, no_fit_lines
 
     count = len(left(project))
-    return (count, (can_speak or _cached_no_speech)()) if count else (0, None)
+    if not count:
+        return 0, None
+    why = (can_speak or _cached_no_speech)()
+    listed = voices() if voices is not None else (_SPEECH_CHECK[2] if can_speak is None else [])
+    if why is None and listed:
+        count -= no_fit_lines(project, listed)
+    return (count, why) if count else (0, None)
 _AMBIENCE_CHECK: list[Any] = [0.0, None, None]  # when, for which sound model choice, and what it found
 
 

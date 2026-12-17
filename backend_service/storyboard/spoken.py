@@ -10,6 +10,11 @@ gain its own level needs (``audio_level``), labelled with the speaker's name. On
 is still to be made grows to fit its lines (up to 8 s) and a line that would overlap the one before it waits for it
 (``line_fit``). Like a batch's takes it is not
 undoable. The job takes its turn in the project's line with the batches and candidate pictures (``batch_turn``).
+
+Only a character with a line a voice speaks gets a voice (D0260: a line the clip says needs none), and only one that
+fits them (``cast_voices.fits``); one no voice fits is left without, and their lines unspoken with a note, rather than
+read in a young voice (check 17 Dec, bug N). "Describe a voice" speaks from the character's voice words
+(``clip_lines.voice_description``) with a seed of their own, so their lines sound alike.
 """
 
 from __future__ import annotations
@@ -18,6 +23,7 @@ import os
 import tempfile
 import threading
 import time
+import zlib
 from pathlib import Path
 from typing import Any, Callable, Literal
 
@@ -26,12 +32,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from backend_service.storyboard import audio_level, batch_turn, cast_voices, clip_lines, line_fit, media
 from backend_service.storyboard.models import Anchor, AudioClip, AudioSource, Project, Shot, SpokenLine, new_id
 
+NO_FIT_NOTE = ("No voice here sounds like {name}, so {name}'s lines were left unspoken ({n}). Pick a voice for "
+               "{name} on Cast, or keep the lines in the clip.")
 LEAD_IN = line_fit.LEAD_IN  # seconds into the shot before its first line
 GAP = line_fit.GAP  # seconds between two lines
 KEEP_JOBS = 20
 
-# (text, voice) -> {"wav": bytes, "durationS": float, "clonedVoice": bool}
-Speaker = Callable[[str, str], dict[str, Any]]
+# (text, voice) -> {"wav": bytes, "durationS": float, "clonedVoice": bool}; "Describe a voice" also gets style= and seed=
+Speaker = Callable[..., dict[str, Any]]
 Voices = Callable[[], list[dict[str, Any]]]
 
 
@@ -73,6 +81,23 @@ def left(project: Project, fallback: str | None = None, shot_ids: list[str] | No
     return out
 
 
+def voiced_speakers(project: Project) -> set[str]:
+    """The characters with a line a voice speaks (not one the clip says): the only ones a voice is picked for."""
+    return {line.speaker for _shot, line in left(project) if line.speaker}
+
+
+def no_fit(project: Project, voices: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """``[{refId, gender, age}]``: characters with a line a voice speaks, no voice, and none here that fits them."""
+    only = voiced_speakers(project)
+    return cast_voices.no_fit(project, voices, only) if only else []
+
+
+def no_fit_lines(project: Project, voices: list[dict[str, Any]]) -> int:
+    """How many lines left to speak are kept unspoken because no voice here fits their speaker."""
+    unfit = {item["refId"] for item in no_fit(project, voices)}
+    return sum(1 for _shot, line in left(project) if line.speaker in unfit) if unfit else 0
+
+
 def line_count(project: Project) -> int:
     return sum(len(shot.lines) for shot in project.shots)
 
@@ -109,9 +134,9 @@ def real_speaker(job_id: str, label: str) -> Speaker:
     from backend_service import voice_speak
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
-    def speak(text: str, voice: str) -> dict[str, Any]:
+    def speak(text: str, voice: str, style: str = "", seed: int | None = None) -> dict[str, Any]:
         with HEAVY_JOBS.slot("voice", "ui", label, batch=job_id):
-            return voice_speak.speak(text, voice, origin="ui")
+            return voice_speak.speak(text, voice, style=style, seed=seed, origin="ui")
 
     return speak
 
@@ -186,13 +211,14 @@ def wait(job_id: str, timeout: float = 10.0) -> bool:
 
 
 def _give_voices(run: _Run) -> None:
-    """Every cast member with no voice gets one (one Undo), before the first line is spoken: not only those who speak
-    now, so a character whose lines come later (or were moved to them by hand) already has their own distinct voice
-    and never shares one picked for someone else."""
+    """Every cast member with a line a voice speaks and no voice gets one that fits them (one Undo), before the first
+    line is spoken, whichever shots this job speaks. A character whose lines the clips say gets none (check 17 Dec,
+    bug N): a voice is picked for them once a line of theirs moves to a voice."""
     project = run.store.load(run.job.projectId)
-    if not any(not r.voice and not r.is_empty() for r in project.references.characters):
+    only = voiced_speakers(project)
+    if not any(not r.voice and not r.is_empty() and r.id in only for r in project.references.characters):
         return
-    picks = cast_voices.pick(project, run.voices())
+    picks = cast_voices.pick(project, run.voices(), only)
     if picks:
         from backend_service.storyboard.voice_ops import SetVoices, set_voices
 
@@ -241,8 +267,13 @@ def _place(run: _Run, shot_id: str, line_id: str, text: str, voice: str, wav: Pa
     return placed["ok"]
 
 
-def _speak_one(run: _Run, shot: Shot, line: SpokenLine, voice: str) -> None:
-    result = run.speaker(line.text, voice)
+def _speak_one(run: _Run, project: Project, shot: Shot, line: SpokenLine, voice: str) -> None:
+    ref = project.reference(line.speaker) if line.speaker else None
+    if voice == cast_voices.DESIGN_VOICE and ref is not None:
+        # A voice from the character's own words, with a seed of their own so every line of theirs sounds alike.
+        result = run.speaker(line.text, voice, style=clip_lines.voice_description(ref), seed=zlib.crc32(ref.id.encode()) % 2**31)
+    else:
+        result = run.speaker(line.text, voice)
     handle, name = tempfile.mkstemp(prefix="chaosengine-line-", suffix=".wav")
     try:
         with os.fdopen(handle, "wb") as out:
@@ -299,17 +330,25 @@ def _run(run: _Run) -> None:
         _give_voices(run)
         fallback = default_voice()
         project = run.store.load(job.projectId)
+        unvoiced: dict[str, int] = {}
         for shot, line in left(project, fallback, run.shot_ids):
             if run.cancel_event.is_set():
                 job.state = "cancelled"
                 return
             current = run.store.load(job.projectId)
+            speaker = current.reference(line.speaker) if line.speaker else None
+            if speaker is not None and not speaker.voice:  # no voice here fits them: never the narrator's instead
+                job.total = max(0, job.total - 1)
+                name = cast_voices.speaker_name(current, line)
+                unvoiced[name] = unvoiced.get(name, 0) + 1
+                continue
             voice = cast_voices.voice_for(current, line, fallback)
             if not voice:
                 continue
-            _speak_one(run, current.shot(shot.id) or shot, line, voice)
+            _speak_one(run, current, current.shot(shot.id) or shot, line, voice)
         _fit(run)
-        job.notes = _too_long(run.store.load(job.projectId))
+        job.notes = [*(NO_FIT_NOTE.format(name=name, n=n) for name, n in unvoiced.items()),
+                     *_too_long(run.store.load(job.projectId))]
         job.state = "done"
     except GenerationCancelled:
         job.state = "cancelled"

@@ -78,7 +78,7 @@ export function DoTheRest({ lead, stepNames, busy = false, project, ready, chat,
     );
   }
   // A blank film (no brief, no shots) has nothing to make the rest from (B1533 m13).
-  const blank = Boolean(project && !project.plan?.brief?.trim() && project.shots.length === 0 && !project.song);
+  const blank = control.kind === "start" && Boolean(project && !project.plan?.brief?.trim() && project.shots.length === 0 && !project.song);
   const off = control.kind !== "start" || busy || lead.busy || blank;
   const title = blank
     ? t("flow.rest.needsBrief", { defaultValue: "Write the brief on Overview first: the rest is made from it." })

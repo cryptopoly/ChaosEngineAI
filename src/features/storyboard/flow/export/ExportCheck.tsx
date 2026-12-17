@@ -53,6 +53,28 @@ function LocalText({ line }: { line: LocalLine }) {
             : t("exportTab.line.loudnessOff", { defaultValue: "The sound is left as mixed (no loudness target)." })}
         </>
       );
+    case "colour": {
+      const match = {
+        off: null,
+        light: t("colourFinish.match.light", { defaultValue: "Light" }),
+        medium: t("colourFinish.match.medium", { defaultValue: "Medium" }),
+        strong: t("colourFinish.match.strong", { defaultValue: "Strong" }),
+      }[line.match];
+      const look = {
+        none: null,
+        warm: t("colourFinish.look.warm", { defaultValue: "Warm" }),
+        cool: t("colourFinish.look.cool", { defaultValue: "Cool" }),
+        film: t("colourFinish.look.film", { defaultValue: "Soft film" }),
+        vivid: t("colourFinish.look.vivid", { defaultValue: "Vivid" }),
+      }[line.look];
+      const grain = { off: null, fine: t("colourFinish.grain.fine", { defaultValue: "Fine" }), medium: t("colourFinish.grain.medium", { defaultValue: "More" }) }[line.grain];
+      const parts = [
+        match ? t("exportCheck.line.colourMatch", { defaultValue: "each shot matched to its scene ({strength})", strength: match }) : t("exportCheck.line.colourNoMatch", { defaultValue: "no matching" }),
+        look ? t("exportCheck.line.colourGrade", { defaultValue: "grade {grade}", grade: look }) : null,
+        grain ? t("exportCheck.line.colourGrain", { defaultValue: "grain {grain}", grain }) : null,
+      ].filter(Boolean).join(", ");
+      return <>{t("exportCheck.line.colour", { defaultValue: "Colour: {parts}.", parts })}</>;
+    }
     case "captions":
       if (line.count === 0) return <>{t("exportTab.line.noCaptions", { defaultValue: "No captions." })}</>;
       return (

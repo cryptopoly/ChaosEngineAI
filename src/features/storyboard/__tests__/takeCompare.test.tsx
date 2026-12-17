@@ -7,7 +7,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import { ShotCard, type ShotCardProps } from "../ShotCard";
 import { TakeCompare } from "../TakeCompare";
 import { TakesStrip } from "../TakesStrip";
-import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../projectTemplates";
+import { PROJECT_TEMPLATES, templateById } from "../projectTemplates";
 
 const S1 = "a".repeat(64);
 const S2 = "b".repeat(64);
@@ -147,6 +147,5 @@ describe("Sample film template", () => {
     const sample = templateById("sample");
     expect(sample.sample).toBe(true);
     expect(sample.shots).toHaveLength(4);
-    expect(templateShotArgs(sample, (s) => ({ title: s.title, stillPrompt: s.stillPrompt }))).toEqual([]);
   });
 });

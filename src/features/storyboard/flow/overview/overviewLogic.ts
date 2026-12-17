@@ -75,6 +75,8 @@ export interface TimeTableInput {
    *  null when it is not known. */
   music: { seconds: number } | "none" | "no-model" | null;
   musicSeconds: number;
+  /** Before any shot is written: the shots the shot list template will give, for the pictures' count (polish review n16). */
+  plannedShots?: number;
 }
 
 function fromEstimate(estimate: StoryboardEstimate | null, part: "stillSeconds" | "clipSeconds", shots: number): TimeFigure {
@@ -92,7 +94,7 @@ export function timeRows(input: TimeTableInput): TimeRow[] {
       ? { seconds: null, measured: false, why: "no-model" }
       : { seconds: input.music?.seconds ?? null, measured: false };
   return [
-    { id: "pictures", figure: fromEstimate(input.pictures, "stillSeconds", input.shots), count: input.pictures?.stills ?? input.shots },
+    { id: "pictures", figure: fromEstimate(input.pictures, "stillSeconds", input.shots), count: input.pictures?.stills ?? (input.shots || input.plannedShots || 0) },
     { id: "draftClips", figure: fromEstimate(input.draftClips, "clipSeconds", input.shots), count: input.seconds },
     { id: "fullClips", figure: fromEstimate(input.fullClips, "clipSeconds", input.shots), count: input.seconds },
     { id: "music", figure: music, count: input.musicSeconds },

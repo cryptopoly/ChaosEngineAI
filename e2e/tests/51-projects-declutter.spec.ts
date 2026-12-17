@@ -156,19 +156,20 @@ test.describe("1400 x 920", () => {
     await expect(editor.getByRole("button", { name: "Save changes" })).toBeDisabled();
   });
 
-  test("Export: the check first, the Export button second, brand and captions under closed groups", async ({ page, request }) => {
+  test("Export: the check first, then the settings, brand and captions under closed groups, then the Export button", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Export Film", shots: 1, takes: 1 });
     await openProject(page, project.name, "Export");
     const check = page.getByRole("region", { name: "Check" });
     const exportButton = page.getByRole("button", { name: /^Export (MP4|anyway)$/ });
-    const shape = page.getByRole("radiogroup", { name: "Aspect ratio" });
+    const shape = page.getByText(/as set on Overview\./);
     const brand = page.locator("#disclosure-export-brand");
     const extras = page.locator("#disclosure-export-extras");
     const y = async (locator: ReturnType<Page["locator"]>) => (await locator.boundingBox())!.y;
-    expect(await y(check)).toBeLessThan(await y(exportButton));
-    expect(await y(exportButton)).toBeLessThan(await y(shape));
+    // The button after the settings it uses (B1533 m11).
+    expect(await y(check)).toBeLessThan(await y(shape));
     expect(await y(shape)).toBeLessThan(await y(brand));
     expect(await y(brand)).toBeLessThan(await y(extras));
+    expect(await y(extras)).toBeLessThan(await y(exportButton));
     await expect(brand).not.toHaveAttribute("open", "");
     await expect(extras).not.toHaveAttribute("open", "");
     await expect(brand.locator(".disclosure__values")).toHaveText("Nothing added");

@@ -91,6 +91,15 @@ describe("Overview logic", () => {
 });
 
 describe("What it takes", () => {
+  it("before the shots: counts the template's shots, and a film with no length waits for one (polish review n16, B1533 m13)", () => {
+    const rows = timeRows({ shots: 0, seconds: 0, musicSeconds: 10, music: null, pictures: null, draftClips: null, fullClips: null, plannedShots: 10 });
+    expect(rows[0].count).toBe(10);
+    const html = renderToStaticMarkup(<TimeTable rows={rows} noLength draftSize={null} fullSize={{ width: 1920, height: 1080 }} musicModel={null} />);
+    expect(html).toContain("10 pictures, one a shot");
+    expect(html.match(/Once the film has a length/g)).toHaveLength(3);
+    expect(html).not.toContain("10 s of music");
+  });
+
   it("shows every line with its time and its Measured or Estimated mark", () => {
     const rows = timeRows({
       shots: 3, seconds: 12, musicSeconds: 22, music: { seconds: 40 },

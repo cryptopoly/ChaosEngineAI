@@ -2646,13 +2646,11 @@
         "mix": "Mix sound",
         "normalise": "Normalise shots"
       },
-      "pixels": "{width} × {height} px.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "Reframed at export; shots are not regenerated.",
       "resume": "Resume export",
       "resumeNote": "{ready} of {total} shots are already done and will be reused.",
       "retry": "Retry",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "The Upscale add-on is not installed, so the export will not start with this choice. Install it, or pick Standard stretch.",
       "methodOpenUpscale": "Open the Upscale tab",
       "anyway": "Export anyway",
-      "whyLead": "Export is off until the lead is done."
+      "whyLead": "Export is off until the lead is done.",
+      "shape": "Shape",
+      "shapeLine": "{shape} · {width} × {height} px, as set on Overview.",
+      "changeShape": "Export in another shape",
+      "reframeWarn": "Another shape changes the whole film: the shots are reframed at export, not made again, so the edges of each picture are cut or padded."
     },
     "importAudio": "Import audio",
     "importAudioPath": "Path of the audio file",
@@ -3077,73 +3079,24 @@
     },
     "tabsLabel": "Project",
     "settings": {
-      "models": "{format} · image model {imageModel} · video model {videoModel} · voice {voice}",
+      "models": "{format} · image model {imageModel} · video model {videoModel} · narrator {voice}",
       "openAll": "Change size, shape, models and voice"
     }
   },
   "templates": {
     "blank": "Blank",
-    "broll": "Scene / b-roll",
-    "empty": "No shots",
     "meta": "{aspect} · {shots, plural, one {# shot} other {# shots}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "A nightclub crowd moving under coloured lights",
-        "title": "Crowd"
-      },
-      "brollDetail": {
-        "prompt": "Rain on a window with neon reflections, close up",
-        "title": "Detail"
-      },
-      "brollWide": {
-        "prompt": "A busy city street at dusk, wide shot",
-        "title": "Wide street"
-      },
-      "socialEnd": {
-        "prompt": "A satisfying final reveal",
-        "title": "Payoff"
-      },
-      "socialHook": {
-        "prompt": "A bold, close moment filling the frame",
-        "title": "Hook"
-      },
-      "socialShow": {
-        "prompt": "The main idea shown in one clear picture",
-        "title": "Show it"
-      },
-      "storyEnd": {
-        "prompt": "A quiet last look back",
-        "title": "Ending"
-      },
-      "storyMeet": {
-        "prompt": "The main character at work, early morning",
-        "title": "Meet the hero"
-      },
-      "storyOpen": {
-        "prompt": "A wide view of where the story happens",
-        "title": "Opening"
-      },
-      "storyPeak": {
-        "prompt": "The moment everything is at stake",
-        "title": "The peak"
-      },
-      "storyTurn": {
-        "prompt": "Something unexpected arrives",
-        "title": "The turn"
-      }
-    },
     "startFrom": "Start from",
-    "story": "Short story",
-    "vertical": "Vertical social",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# shot} other {# shots}}",
-    "sets": "{name} set the format to {aspect}, {resolution}, {fps} fps. Change any of them below.",
     "sample": "Sample film",
     "musicVideoMeta": "Starts with the song",
     "musicVideoNote": "Opens on the Song stage: add the song, then cut it into shots. Format {aspect}, {resolution}, {fps} fps; change it below.",
     "editorMeta": "Your videos, pictures and music",
     "editorNote": "Opens on the Editor: add your own videos, pictures and music, trim them and export an MP4. Nothing is generated. Format {aspect}, {resolution}, {fps} fps; change it below.",
     "musicVideo": "Music video",
-    "editor": "Edit my own files"
+    "editor": "Edit my own files",
+    "blankMeta": "Shots planned on Overview",
+    "blankNote": "Opens on Overview, where you write the brief and pick the shot list: Trailer, Dialogue scene, Music video, or free."
   },
   "voicePicker": {
     "automatic": "No voice (automatic)",
@@ -3166,7 +3119,9 @@
     "typeLabel": "Voice id",
     "typeLink": "Type a voice id instead",
     "typePlaceholder": "A voice id, as an agent or another app names it",
-    "useTyped": "Use this voice"
+    "useTyped": "Use this voice",
+    "failed": "The voice list could not be read.",
+    "retry": "Try again"
   },
   "runBar": {
     "label": "Make shots",
@@ -3427,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "It is scaled up to {size} at the end with the AI upscaler."
+      "upscaleSharp": "It is scaled up to {size} at the end with the AI upscaler.",
+      "colourMatch": "each shot matched to its scene ({strength})",
+      "colourNoMatch": "no matching",
+      "colourGrade": "grade {grade}",
+      "colourGrain": "grain {grain}",
+      "colour": "Colour: {parts}."
     },
     "stopsNone": "Nothing stops the export.",
     "stopsVideoTools": "The video tools are not installed yet: install them below, then the export can run.",
@@ -3631,7 +3591,8 @@
       "clipCount": "clip {n} of {total}",
       "music": "the music",
       "style": "the style picture",
-      "cast": "the cast pictures"
+      "cast": "the cast pictures",
+      "sound": "the sound"
     }
   },
   "format": {
@@ -3818,7 +3779,9 @@
         "note": "Every line {name} says uses this voice.",
         "allSet": "Every character has a voice.",
         "pick": "Pick voices for me",
-        "shared": "{names} share one voice."
+        "shared": "{names} share one voice.",
+        "noteAutomatic": "A voice is picked for {name} when the lines are spoken.",
+        "pickFailed": "The voices could not be picked. Try Pick voices for me again."
       }
     },
     "style": {
@@ -4014,9 +3977,7 @@
       },
       "voice": {
         "add": "Add a line at {time}",
-        "body": "Add a spoken line from the Voice Library or a file. Make lines in Voice Studio first.",
-        "count": "{n, plural, =0 {No voice lines yet.} one {# voice line in the film.} other {# voice lines in the film.}}",
-        "title": "Voice"
+        "count": "{n, plural, =0 {No line from the Voice Library yet.} one {# line from the Voice Library in the film.} other {# lines from the Voice Library in the film.}}"
       }
     },
     "overview": {
@@ -4044,7 +4005,11 @@
         "musicNote": "A score from a few words, made on the Timeline step, as long as the film and faded out at the end.",
         "openMusic": "Open Music Models",
         "clipSoundOnlyNote": "Only the sound the clips come with.",
-        "effectsNote": "Sound effects you describe, placed on the timeline."
+        "effectsNote": "Sound effects you describe, and each scene's ambience.",
+        "narrator": "Narrator's voice",
+        "narratorAutomatic": "Automatic: picked when the lines are spoken",
+        "narratorNote": "Reads the lines that have no speaker. Each character's own voice is set on Cast.",
+        "openVoice": "Open Voice Models"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# picture} other {# pictures}}, one a shot",
@@ -4068,7 +4033,8 @@
         "allFull": "At full size",
         "withFull": "With full-size clips instead",
         "note": "Measured: from the takes this project already made on this computer. Estimated: worked out, not yet timed here.",
-        "musicNote": "Music times come from the model's own figures."
+        "musicNote": "Music times come from the model's own figures.",
+        "noLength": "Once the film has a length"
       },
       "glance": {
         "title": "The film so far",
@@ -4129,7 +4095,8 @@
           "chorus": "chorus",
           "bridge": "bridge",
           "outro": "outro"
-        }
+        },
+        "autoNoBrief": "Picked from the brief once there is one."
       }
     },
     "export": {
@@ -4354,9 +4321,13 @@
         "linesSilent": "{n, plural, one {# spoken line stays silent} other {# spoken lines stay silent}}: no voice is ready",
         "linesWork": "{n, plural, one {speaks # line} other {speaks # lines}}, each in its speaker's voice",
         "ambienceClips": "{n, plural, one {cuts # ambience bed} other {cuts # ambience beds}} from the scenes' own clip sound",
-        "ambienceWork": "{n, plural, one {makes # ambience bed} other {makes # ambience beds}}, one a scene"
+        "ambienceWork": "{n, plural, one {makes # ambience bed} other {makes # ambience beds}}, one a scene",
+        "voiceModel": "Voices",
+        "voicesPicked": "picked when the lines are spoken",
+        "soundModel": "Sound"
       },
-      "name": "Do the rest"
+      "name": "Do the rest",
+      "needsBrief": "Write the brief on Overview first: the rest is made from it."
     },
     "run": {
       "makingPictures": "Making pictures",
@@ -4379,13 +4350,16 @@
     "lines": {
       "failed": "The lines could not be spoken.",
       "card": {
-        "title": "Spoken lines",
-        "body": "Each character speaks with their own voice, set on Cast. Lines without a speaker use the film's voice.",
+        "title": "Voice",
+        "body": "Each character speaks in their own voice, set on Cast. Lines with no speaker are read by the Narrator, set on Overview.",
         "speaking": "Speaking line {done} of {total}…",
-        "left": "{left, plural, one {# line} other {# lines}} of {total} to speak.",
+        "left": "{left} of {total} lines still to speak.",
         "done": "{total, plural, one {The line is spoken.} other {All # lines are spoken.}}",
         "stop": "Stop",
-        "speak": "Speak the lines"
+        "speak": "Speak the lines",
+        "allLeft": "{left, plural, one {# line} other {# lines}} to speak.",
+        "noVoice": "No voice is ready to speak the lines. Get one under Voice > Models.",
+        "noLines": "No shot has a spoken line yet. Write lines on Shots, or add one from the Voice Library."
       },
       "spoken": "Spoken",
       "stale": "New voice: speak it again",
@@ -4398,7 +4372,7 @@
       "textOf": "Line {i} of shot {n}",
       "remove": "Remove line {i}",
       "add": "Add a line",
-      "none": "Nobody speaks in this shot."
+      "startFailed": "Speaking the lines could not start. Try again."
     },
     "checks": {
       "label": "Before it is made",
@@ -4430,20 +4404,20 @@
     "sound": {
       "failed": "The ambience could not be made.",
       "layer": {
-        "dialogue": "Speech",
+        "dialogue": "Voice",
         "clip": "Clip sound",
         "ambience": "Ambience",
         "music": "Music"
       },
       "title": "Sound layers",
-      "body": "Speech on top, then the clips' own sound, the ambience of each scene and the music. Changes here never alter the sounds themselves.",
+      "body": "The voice on top, then the clips' own sound, the ambience of each scene and the music. Changes here never alter the sounds themselves.",
       "level": "Even out each clip's own sound",
-      "duck": "Music and ambience under speech",
+      "duck": "Music and ambience under the voice",
       "duckOff": "No dip",
       "duckBy": "{db} dB quieter",
       "ambience": "One ambience bed under each scene",
       "making": "Making ambience {done} of {total}…",
-      "scenes": "{withBed} of {scenes, plural, one {# scene} other {# scenes}} have ambience.",
+      "scenes": "Scenes with ambience: {withBed} of {scenes}.",
       "fromModel": "Made with {model} from the place's words.",
       "fromClips": "No sound model here: each bed is cut from the scene's own clip sound.",
       "stop": "Stop",
@@ -4453,8 +4427,14 @@
       "clipMuted": "Music was found in this clip's sound, so its sound is muted in the film.",
       "clipKept": "Music was found in this clip's sound. You chose to keep it.",
       "keep": "Keep its sound",
-      "muteAgain": "Mute it again"
-    }
+      "muteAgain": "Mute it again",
+      "reading": "Reading the scenes…",
+      "readFailed": "The ambience of the scenes could not be read.",
+      "retry": "Try again",
+      "noModel": "No ambience can be made yet: no sound model is installed, and the clips have no sound to cut it from. Get one under Music > Models.",
+      "startFailed": "Making the ambience could not start. Try again."
+    },
+    "doTheRestShort": "Do the rest"
   },
   "colourFinish": {
     "shotN": "Shot {n}",
@@ -4478,25 +4458,30 @@
     },
     "summaryNoMatch": "No matching",
     "summaryMatch": "Match: {strength}",
-    "summaryLook": "Look: {look}",
+    "summaryLook": "Grade: {look}",
     "summaryGrain": "Grain: {grain}",
     "title": "Colour",
     "matchLabel": "Match each shot to its scene",
-    "lookLabel": "Look",
+    "lookLabel": "Grade",
     "grainLabel": "Grain",
     "shotLabel": "Shot",
     "shotOption": "{shot} (scene {scene})",
     "matchTo": "Match to",
-    "auto": "First shot of the scene ({shot})",
-    "autoSelf": "First shot of the scene (this one)",
+    "auto": "First of the scene ({shot})",
+    "autoSelf": "First of the scene (this one)",
     "dontMatch": "Do not match this shot",
     "beforeAlt": "The shot as made",
     "afterAlt": "The shot as it will be exported",
     "before": "Before",
     "after": "After",
-    "notMatched": "This shot is not matched; the look and grain still apply.",
+    "notMatched": "This shot is not matched; the grade and grain still apply.",
     "isReference": "This shot sets the colour for its scene.",
     "noShots": "Shots appear here once they have a clip.",
-    "hint": "Shots move toward the colour of their scene's first shot, never far. Your clips are not changed; turn it off any time."
+    "hint": "Shots move toward the colour of their scene's first shot, never far. Your clips are not changed; turn it off any time.",
+    "making": "Making the frame…",
+    "framesFailed": "The before and after frames could not be made.",
+    "retry": "Try again",
+    "readFailed": "The film's shots could not be read for the colour preview.",
+    "reading": "Reading the shots…"
   }
 }

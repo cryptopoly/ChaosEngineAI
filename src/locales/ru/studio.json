@@ -2646,13 +2646,11 @@
         "mix": "Микширование звука",
         "normalise": "Нормализация шотов"
       },
-      "pixels": "{width} × {height} пикс.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "Кадрирование меняется при экспорте; шоты не создаются заново.",
       "resume": "Продолжить экспорт",
       "resumeNote": "{ready} из {total} шотов уже готовы и будут использованы повторно.",
       "retry": "Повторить",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "Дополнение «Увеличение» не установлено, поэтому экспорт с таким выбором не запустится. Установите его или выберите «Обычное растяжение».",
       "methodOpenUpscale": "Открыть вкладку «Увеличение»",
       "anyway": "Всё равно экспортировать",
-      "whyLead": "Экспорт выключен, пока руководитель не закончит."
+      "whyLead": "Экспорт выключен, пока руководитель не закончит.",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "Импортировать аудио",
     "importAudioPath": "Путь к аудиофайлу",
@@ -3077,73 +3079,24 @@
     },
     "tabsLabel": "Проект",
     "settings": {
-      "models": "{format} · модель изображений {imageModel} · модель видео {videoModel} · голос {voice}",
+      "models": null,
       "openAll": "Изменить размер, формат, модели и голос"
     }
   },
   "templates": {
     "blank": "Пустой",
-    "broll": "Сцена / перебивки",
-    "empty": "Нет планов",
     "meta": "{aspect} · {shots, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "Толпа в ночном клубе под цветными огнями",
-        "title": "Толпа"
-      },
-      "brollDetail": {
-        "prompt": "Дождь на окне с неоновыми отражениями, крупный план",
-        "title": "Деталь"
-      },
-      "brollWide": {
-        "prompt": "Оживлённая городская улица в сумерках, общий план",
-        "title": "Улица общим планом"
-      },
-      "socialEnd": {
-        "prompt": "Яркая развязка в конце",
-        "title": "Развязка"
-      },
-      "socialHook": {
-        "prompt": "Смелый крупный момент на весь кадр",
-        "title": "Зацепка"
-      },
-      "socialShow": {
-        "prompt": "Главная идея в одной понятной картинке",
-        "title": "Покажите"
-      },
-      "storyEnd": {
-        "prompt": "Тихий последний взгляд назад",
-        "title": "Финал"
-      },
-      "storyMeet": {
-        "prompt": "Главный герой за работой, раннее утро",
-        "title": "Герой"
-      },
-      "storyOpen": {
-        "prompt": "Общий вид места действия",
-        "title": "Начало"
-      },
-      "storyPeak": {
-        "prompt": "Момент, когда всё решается",
-        "title": "Кульминация"
-      },
-      "storyTurn": {
-        "prompt": "Происходит что-то неожиданное",
-        "title": "Поворот"
-      }
-    },
     "startFrom": "Начать с",
-    "story": "Короткая история",
-    "vertical": "Вертикальное видео",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}}",
-    "sets": "{name} задал формат {aspect}, {resolution}, {fps} к/с. Измените его ниже.",
     "sample": "Пример фильма",
     "musicVideoMeta": "Начинается с песни",
     "musicVideoNote": "Открывается на этапе «Песня»: добавьте песню, затем нарежьте её на шоты. Формат {aspect}, {resolution}, {fps} к/с; измените его ниже.",
     "editorMeta": "Ваши видео, изображения и музыка",
     "editorNote": "Открывается в «Редакторе»: добавьте свои видео, изображения и музыку, подрежьте их и экспортируйте MP4. Ничего не генерируется. Формат {aspect}, {resolution}, {fps} fps; измените его ниже.",
     "musicVideo": "Музыкальное видео",
-    "editor": "Править мои файлы"
+    "editor": "Править мои файлы",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "Без голоса (автоматически)",
@@ -3166,7 +3119,9 @@
     "typeLabel": "ID голоса",
     "typeLink": "Ввести ID голоса",
     "typePlaceholder": "ID голоса, как его называет агент или другое приложение",
-    "useTyped": "Использовать этот голос"
+    "useTyped": "Использовать этот голос",
+    "failed": null,
+    "retry": null
   },
   "runBar": {
     "label": "Создание планов",
@@ -3427,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "В конце он увеличивается до {size} с помощью ИИ."
+      "upscaleSharp": "В конце он увеличивается до {size} с помощью ИИ.",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "Ничто не мешает экспорту.",
     "stopsVideoTools": "Видеоинструменты ещё не установлены: установите их ниже, и тогда экспорт сможет выполниться.",
@@ -3631,7 +3591,8 @@
       "clipCount": "клип {n} из {total}",
       "music": "музыку",
       "style": "изображение стиля",
-      "cast": "изображения персонажей"
+      "cast": "изображения персонажей",
+      "sound": null
     }
   },
   "format": {
@@ -3818,7 +3779,9 @@
         "note": null,
         "allSet": null,
         "pick": null,
-        "shared": null
+        "shared": null,
+        "noteAutomatic": null,
+        "pickFailed": null
       }
     },
     "style": {
@@ -4014,9 +3977,7 @@
       },
       "voice": {
         "add": "Добавить реплику на {time}",
-        "body": "Добавьте реплику из библиотеки голосов или из файла. Сначала создайте реплики в Voice Studio.",
-        "count": "{n, plural, =0 {Реплик пока нет.} one {# реплика в фильме.} few {# реплики в фильме.} many {# реплик в фильме.} other {# реплики в фильме.}}",
-        "title": "Голос"
+        "count": null
       }
     },
     "overview": {
@@ -4044,7 +4005,11 @@
         "musicNote": "Музыка по нескольким словам, делается на шаге «Таймлайн», длиной с фильм и с затуханием в конце.",
         "openMusic": "Открыть музыкальные модели",
         "clipSoundOnlyNote": "Только звук, который есть в клипах.",
-        "effectsNote": "Звуковые эффекты по вашему описанию, на таймлайне."
+        "effectsNote": null,
+        "narrator": null,
+        "narratorAutomatic": null,
+        "narratorNote": null,
+        "openVoice": null
       },
       "time": {
         "picturesWhat": "{n, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}}, по одному на шот",
@@ -4068,7 +4033,8 @@
         "allFull": "В полном размере",
         "withFull": "С клипами в полном размере вместо черновых",
         "note": "Измерено: по дублям, которые этот проект уже сделал на этом компьютере. Оценка: рассчитано, здесь ещё не замерялось.",
-        "musicNote": "Время для музыки взято из данных самой модели."
+        "musicNote": "Время для музыки взято из данных самой модели.",
+        "noLength": null
       },
       "glance": {
         "title": "Фильм на данный момент",
@@ -4129,7 +4095,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4354,9 +4321,13 @@
         "linesSilent": null,
         "linesWork": null,
         "ambienceClips": null,
-        "ambienceWork": null
+        "ambienceWork": null,
+        "voiceModel": null,
+        "voicesPicked": null,
+        "soundModel": null
       },
-      "name": "Остальное"
+      "name": "Остальное",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "Создаются кадры",
@@ -4385,7 +4356,10 @@
         "left": null,
         "done": null,
         "stop": null,
-        "speak": null
+        "speak": null,
+        "allLeft": null,
+        "noVoice": null,
+        "noLines": null
       },
       "spoken": null,
       "stale": null,
@@ -4398,7 +4372,7 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "none": null
+      "startFailed": null
     },
     "checks": {
       "label": null,
@@ -4453,8 +4427,14 @@
       "clipMuted": null,
       "clipKept": null,
       "keep": null,
-      "muteAgain": null
-    }
+      "muteAgain": null,
+      "reading": null,
+      "readFailed": null,
+      "retry": null,
+      "noModel": null,
+      "startFailed": null
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,
@@ -4497,6 +4477,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

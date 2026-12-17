@@ -9,6 +9,8 @@ export interface JobWhat {
   /** A storyboard batch: the picture or clip it is on, of how many. */
   n?: number;
   total?: number;
+  /** The sound step's job is the music, not the spoken lines or the ambience. */
+  music?: boolean;
 }
 
 const COUNT = /^(still|picture|clip)s?\s+(\d+)\s+of\s+(\d+)/i;
@@ -23,7 +25,7 @@ export function jobWhat(lead: Pick<LeadSnapshot, "job" | "run" | "rest"> | null)
   const count = COUNT.exec(progress?.phase ?? "");
   if (count) return { step: count[1].toLowerCase() === "clip" ? "clips" : "pictures", n: Number(count[2]), total: Number(count[3]) };
   const kind = lead.job?.kind;
-  if (kind === "music") return { step: "timeline" };
+  if (kind === "music") return { step: "timeline", music: true };
   if (kind === "image") return { step: "pictures" };
   if (kind === "video") return { step: "clips" };
   const step = lead.run?.job === "rest" ? lead.rest?.current ?? null : null;
@@ -32,7 +34,7 @@ export function jobWhat(lead: Pick<LeadSnapshot, "job" | "run" | "rest"> | null)
 
 type T = (key: string, options?: Record<string, unknown>) => string;
 
-/** "the pictures", "clip 2 of 4", "the music"; null for a step that makes nothing. */
+/** "the pictures", "clip 2 of 4", "the music", "the sound"; null for a step that makes nothing. */
 export function jobWhatText(t: T, what: JobWhat | null | undefined): string | null {
   if (!what) return null;
   const { n, total } = what;
@@ -46,7 +48,10 @@ export function jobWhatText(t: T, what: JobWhat | null | undefined): string | nu
         ? t("lead.what.clipCount", { defaultValue: "clip {n} of {total}", n, total })
         : t("lead.what.clips", { defaultValue: "the clips" });
     case "timeline":
-      return t("lead.what.music", { defaultValue: "the music" });
+      // The sound step also speaks the lines and makes the ambience (real run 17 Dec: "Making the music" during both).
+      return what.music
+        ? t("lead.what.music", { defaultValue: "the music" })
+        : t("lead.what.sound", { defaultValue: "the sound" });
     case "style":
       return t("lead.what.style", { defaultValue: "the style picture" });
     case "cast":

@@ -6,10 +6,14 @@
  * exportCheckLogic.ts` makes the one list from them.
  */
 import type {
+  StoryboardColourGrain,
+  StoryboardColourLook,
+  StoryboardColourMatch,
   StoryboardGuideAction,
   StoryboardProject,
   StoryboardReadiness,
 } from "../../types";
+import { COLOUR_DEFAULTS } from "./colour/colourLogic";
 import type { ProjectTabId } from "./projectRoute";
 
 /** Which button an action gives: where it goes and what the button says (the words come from the tab). */
@@ -60,6 +64,7 @@ export function fixForAction(action: StoryboardGuideAction | null, shotIds: stri
 export type LocalLine =
   | { id: "upscale"; size: string; method: "fast" | "lanczos" }
   | { id: "loudness"; lufs: number | null }
+  | { id: "colour"; match: StoryboardColourMatch; look: StoryboardColourLook; grain: StoryboardColourGrain }
   | { id: "captions"; count: number; how: "srt+burn" | "srt" | "burn" | "none" }
   | { id: "aiTag"; on: boolean; cloned: boolean }
   | { id: "preview" };
@@ -79,6 +84,9 @@ export function localLines(project: Pick<StoryboardProject, "export">, facts: Lo
   if (facts.upscaledTo) lines.push({ id: "upscale", size: facts.upscaledTo, method: facts.method });
   const lufs = project.export?.loudnessLufs;
   lines.push({ id: "loudness", lufs: lufs ?? null });
+  // The colour finish, as the sound's levelling is (polish review n15).
+  const colour = { ...COLOUR_DEFAULTS, ...(project.export?.colour ?? {}) };
+  lines.push({ id: "colour", match: colour.match, look: colour.look, grain: colour.grain });
   const srt = Boolean(project.export?.captionsSrt);
   const burn = Boolean(project.export?.captionsBurn);
   lines.push({ id: "captions", count: facts.captions, how: srt && burn ? "srt+burn" : srt ? "srt" : burn ? "burn" : "none" });

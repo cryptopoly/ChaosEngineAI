@@ -115,7 +115,7 @@ describe("the rest dialog's sound step", () => {
 describe("the sound parts", () => {
   it("renders the four layers and the switches", () => {
     const html = renderToStaticMarkup(<SoundLayersCard story={story} project={film({ musicDb: -4 })} disabled={false} />);
-    for (const word of ["Sound layers", "Speech", "Clip sound", "Ambience", "Music", "-4 dB", "Even out each clip", "10 dB quieter", "One ambience bed"]) {
+    for (const word of ["Sound layers", "Voice", "Clip sound", "Ambience", "Music", "-4 dB", "Even out each clip", "10 dB quieter", "One ambience bed"]) {
       expect(html).toContain(word);
     }
   });

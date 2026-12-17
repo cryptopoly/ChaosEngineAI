@@ -54,3 +54,18 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* While a frame is made, the box says so (polish review M7); the Match to field has room for its options (n12). */
+.colour-finish__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+}
+.colour-finish__field {
+  max-width: 26rem;
+}
+
+/* Try again sits under its sentence at its own width, not across the whole group. */
+.colour-finish .callout > button {
+  align-self: flex-start;
+}

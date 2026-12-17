@@ -140,7 +140,7 @@ export function ProjectSettingsPopover({
           <div className="project-settings__models">
             <span className="muted-text">
               {t("projectShell.settings.models", {
-                defaultValue: "{format} · image model {imageModel} · video model {videoModel} · voice {voice}",
+                defaultValue: "{format} · image model {imageModel} · video model {videoModel} · narrator {voice}",
                 format,
                 imageModel: nameOf(imageModels, d.imageModel),
                 videoModel: nameOf(videoModels, d.videoModel),

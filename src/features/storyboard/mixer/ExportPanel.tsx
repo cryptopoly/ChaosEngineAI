@@ -1,8 +1,9 @@
 /**
- * The Export tab's panel (UX spec D.6, D0178): the run estimate with the Export button first, then render progress,
- * a resume card for an interrupted export and the result card of the last export with the files written next to it;
- * under them the settings (`ExportSettings.tsx`: shape, upscale, loudness, then "Captions and extras"), the brand
- * cards the tab passes in, the export for an editor (OpenTimelineIO) and the films list.
+ * The Export tab's panel (UX spec D.6, D0178; B1533 m11: the settings before the button that uses them): the settings
+ * (`ExportSettings.tsx`: shape, upscale, loudness), the brand cards the tab passes in and "Captions and extras"; then
+ * the run estimate with the Export button, render progress, a resume card for an interrupted export and the result
+ * card of the last export with the files written next to it; the export for an editor (OpenTimelineIO) and the films
+ * list.
  */
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -165,6 +166,20 @@ export function ExportPanel(props: ExportPanelProps) {
 
   return (
     <section className="export-panel" aria-label={t("mixer.export.title", { defaultValue: "Export" })}>
+      {/* The settings first, then the Export button that uses them (B1533 m11). */}
+      <ExportFormatSettings
+        project={project}
+        disabled={disabled || rendering}
+        onPreset={props.onPreset}
+        onUpscale={props.onUpscale}
+        upscaleMethod={props.upscaleMethod}
+        onUpscaleMethod={props.onUpscaleMethod}
+        upscaleAddonInstalled={props.upscaleAddonInstalled}
+        onOpenUpscaleTab={props.onOpenUpscaleTab}
+        onLoudness={props.onLoudness}
+      />
+      {props.brand}
+      <ExportExtras project={project} disabled={disabled || rendering} onAiLabel={props.onAiLabel} onCaptionOptions={props.onCaptionOptions} />
       <RunEstimateStrip
           compactUnknown
         seconds={null}
@@ -272,19 +287,6 @@ export function ExportPanel(props: ExportPanelProps) {
         </div>
       ) : null}
 
-      <ExportFormatSettings
-        project={project}
-        disabled={disabled || rendering}
-        onPreset={props.onPreset}
-        onUpscale={props.onUpscale}
-        upscaleMethod={props.upscaleMethod}
-        onUpscaleMethod={props.onUpscaleMethod}
-        upscaleAddonInstalled={props.upscaleAddonInstalled}
-        onOpenUpscaleTab={props.onOpenUpscaleTab}
-        onLoudness={props.onLoudness}
-      />
-      {props.brand}
-      <ExportExtras project={project} disabled={disabled || rendering} onAiLabel={props.onAiLabel} onCaptionOptions={props.onCaptionOptions} />
 
       <div className="export-panel__editor">
         <button type="button" className="secondary-button" disabled={disabled || empty || props.editor.busy} onClick={props.onEditorExport}>

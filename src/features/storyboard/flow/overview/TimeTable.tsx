@@ -14,14 +14,19 @@ export interface TimeTableProps {
   draftSize: { width: number; height: number } | null;
   fullSize: { width: number; height: number };
   musicModel: string | null;
+  /** No shot and no length yet: the clips and the music wait for a length instead of reading "0 s" and "10 s" (B1533 m13). */
+  noLength?: boolean;
 }
 
-export function TimeTable({ rows, draftSize, fullSize, musicModel }: TimeTableProps) {
+export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = false }: TimeTableProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const totals = timeTotals(rows);
 
   const what = (row: TimeRow): string => {
+    if (noLength && row.id !== "pictures" && row.figure.why !== "none") {
+      return t("flow.overview.time.noLength", { defaultValue: "Once the film has a length" });
+    }
     switch (row.id) {
       case "pictures":
         return t("flow.overview.time.picturesWhat", { defaultValue: "{n, plural, one {# picture} other {# pictures}}, one a shot", n: row.count });

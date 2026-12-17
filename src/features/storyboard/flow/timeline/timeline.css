@@ -97,3 +97,7 @@
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
+/* Sound layers spans two columns where there is room, so its sliders are not squeezed (polish review n10). */
+@media (min-width: 900px) {
+  .flow-timeline__card--wide { grid-column: span 2; }
+}

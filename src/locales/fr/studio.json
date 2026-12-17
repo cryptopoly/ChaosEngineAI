@@ -2646,13 +2646,11 @@
         "mix": "Mixage du son",
         "normalise": "Normalisation des plans"
       },
-      "pixels": "{width} × {height} px.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "Recadré à l'exportation ; les plans ne sont pas régénérés.",
       "resume": "Reprendre l'exportation",
       "resumeNote": "{ready} plans sur {total} sont déjà terminés et seront réutilisés.",
       "retry": "Réessayer",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "Le module complémentaire Agrandir n'est pas installé, l'export ne démarrera donc pas avec ce choix. Installez-le, ou choisissez Étirement standard.",
       "methodOpenUpscale": "Ouvrir l'onglet Agrandir",
       "anyway": "Exporter quand même",
-      "whyLead": "L’export est désactivé tant que le chef de projet n’a pas terminé."
+      "whyLead": "L’export est désactivé tant que le chef de projet n’a pas terminé.",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "Importer de l'audio",
     "importAudioPath": "Chemin du fichier audio",
@@ -3077,73 +3079,24 @@
     },
     "tabsLabel": "Projet",
     "settings": {
-      "models": "{format} · modèle d’image {imageModel} · modèle vidéo {videoModel} · voix {voice}",
+      "models": null,
       "openAll": "Changer la taille, le format, les modèles et la voix"
     }
   },
   "templates": {
     "blank": "Vide",
-    "broll": "Scène / plans de coupe",
-    "empty": "Aucun plan",
     "meta": "{aspect} · {shots, plural, one {# plan} other {# plans}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "Une foule en boîte de nuit sous des lumières colorées",
-        "title": "Foule"
-      },
-      "brollDetail": {
-        "prompt": "Pluie sur une vitre avec des reflets de néon, gros plan",
-        "title": "Détail"
-      },
-      "brollWide": {
-        "prompt": "Une rue animée au crépuscule, plan large",
-        "title": "Rue en plan large"
-      },
-      "socialEnd": {
-        "prompt": "Une révélation finale satisfaisante",
-        "title": "Chute"
-      },
-      "socialHook": {
-        "prompt": "Un moment audacieux et proche qui remplit le cadre",
-        "title": "Accroche"
-      },
-      "socialShow": {
-        "prompt": "L'idée principale en une image claire",
-        "title": "Montrer"
-      },
-      "storyEnd": {
-        "prompt": "Un dernier regard calme en arrière",
-        "title": "Fin"
-      },
-      "storyMeet": {
-        "prompt": "Le personnage principal au travail, tôt le matin",
-        "title": "Le héros"
-      },
-      "storyOpen": {
-        "prompt": "Une vue large du lieu de l'histoire",
-        "title": "Ouverture"
-      },
-      "storyPeak": {
-        "prompt": "Le moment où tout se joue",
-        "title": "Le sommet"
-      },
-      "storyTurn": {
-        "prompt": "Quelque chose d'inattendu arrive",
-        "title": "Le tournant"
-      }
-    },
     "startFrom": "Partir de",
-    "story": "Histoire courte",
-    "vertical": "Vertical réseaux sociaux",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# plan} other {# plans}}",
-    "sets": "{name} a réglé le format sur {aspect}, {resolution}, {fps} i/s. Modifiez-les ci-dessous.",
     "sample": "Film d'exemple",
     "musicVideoMeta": "Commence par la chanson",
     "musicVideoNote": "S'ouvre sur l'étape Chanson : ajoutez la chanson, puis découpez-la en plans. Format {aspect}, {resolution}, {fps} i/s ; modifiable ci-dessous.",
     "editorMeta": "Vos vidéos, images et musique",
     "editorNote": "S’ouvre sur l’Éditeur : ajoutez vos propres vidéos, images et musique, coupez-les et exportez un MP4. Rien n’est généré. Format {aspect}, {resolution}, {fps} fps ; changez-le ci-dessous.",
     "musicVideo": "Clip musical",
-    "editor": "Modifier mes propres fichiers"
+    "editor": "Modifier mes propres fichiers",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "Pas de voix (automatique)",
@@ -3166,7 +3119,9 @@
     "typeLabel": "Identifiant de voix",
     "typeLink": "Saisir plutôt un identifiant de voix",
     "typePlaceholder": "Un identifiant de voix, tel qu'un agent ou une autre application le nomme",
-    "useTyped": "Utiliser cette voix"
+    "useTyped": "Utiliser cette voix",
+    "failed": null,
+    "retry": null
   },
   "runBar": {
     "label": "Créer les plans",
@@ -3427,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "Il est agrandi en {size} à la fin avec l'agrandisseur IA."
+      "upscaleSharp": "Il est agrandi en {size} à la fin avec l'agrandisseur IA.",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "Rien ne bloque l'export.",
     "stopsVideoTools": "Les outils vidéo ne sont pas encore installés : installez-les ci-dessous, puis l'export pourra s'exécuter.",
@@ -3631,7 +3591,8 @@
       "clipCount": "le clip {n} sur {total}",
       "music": "la musique",
       "style": "l’image de style",
-      "cast": "les images de distribution"
+      "cast": "les images de distribution",
+      "sound": null
     }
   },
   "format": {
@@ -3818,7 +3779,9 @@
         "note": null,
         "allSet": null,
         "pick": null,
-        "shared": null
+        "shared": null,
+        "noteAutomatic": null,
+        "pickFailed": null
       }
     },
     "style": {
@@ -4014,9 +3977,7 @@
       },
       "voice": {
         "add": "Ajouter une réplique à {time}",
-        "body": "Ajoutez une réplique parlée depuis la bibliothèque de voix ou un fichier. Créez d'abord les répliques dans Voice Studio.",
-        "count": "{n, plural, =0 {Pas encore de réplique.} one {# réplique dans le film.} other {# répliques dans le film.}}",
-        "title": "Voix"
+        "count": null
       }
     },
     "overview": {
@@ -4044,7 +4005,11 @@
         "musicNote": "Une musique à partir de quelques mots, faite à l’étape Timeline, aussi longue que le film et en fondu à la fin.",
         "openMusic": "Ouvrir les modèles de musique",
         "clipSoundOnlyNote": "Seulement le son fourni avec les clips.",
-        "effectsNote": "Des effets sonores que vous décrivez, placés sur la timeline."
+        "effectsNote": null,
+        "narrator": null,
+        "narratorAutomatic": null,
+        "narratorNote": null,
+        "openVoice": null
       },
       "time": {
         "picturesWhat": "{n, plural, one {# image} other {# images}}, une par plan",
@@ -4068,7 +4033,8 @@
         "allFull": "En taille finale",
         "withFull": "Avec des clips en taille finale à la place",
         "note": "Mesuré : d’après les prises que ce projet a déjà faites sur cet ordinateur. Estimé : calculé, pas encore chronométré ici.",
-        "musicNote": "Les durées de la musique viennent des chiffres du modèle."
+        "musicNote": "Les durées de la musique viennent des chiffres du modèle.",
+        "noLength": null
       },
       "glance": {
         "title": "Le film jusqu’ici",
@@ -4129,7 +4095,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4354,9 +4321,13 @@
         "linesSilent": null,
         "linesWork": null,
         "ambienceClips": null,
-        "ambienceWork": null
+        "ambienceWork": null,
+        "voiceModel": null,
+        "voicesPicked": null,
+        "soundModel": null
       },
-      "name": "Faire le reste"
+      "name": "Faire le reste",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "Création des images",
@@ -4385,7 +4356,10 @@
         "left": null,
         "done": null,
         "stop": null,
-        "speak": null
+        "speak": null,
+        "allLeft": null,
+        "noVoice": null,
+        "noLines": null
       },
       "spoken": null,
       "stale": null,
@@ -4398,7 +4372,7 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "none": null
+      "startFailed": null
     },
     "checks": {
       "label": null,
@@ -4453,8 +4427,14 @@
       "clipMuted": null,
       "clipKept": null,
       "keep": null,
-      "muteAgain": null
-    }
+      "muteAgain": null,
+      "reading": null,
+      "readFailed": null,
+      "retry": null,
+      "noModel": null,
+      "startFailed": null
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,
@@ -4497,6 +4477,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

@@ -46,7 +46,7 @@ describe("ColourPanel", () => {
     const html = renderToStaticMarkup(<ColourPanel project={project({ look: "warm" })} disabled={false} onChange={() => undefined} />);
     expect(html).toContain("Colour");
     expect(html).toContain("Match: Medium");
-    expect(html).toContain("Look: Warm");
+    expect(html).toContain("Grade: Warm");
     expect(html).toContain("Grain: Fine");
   });
 

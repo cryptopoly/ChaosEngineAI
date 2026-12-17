@@ -72,7 +72,8 @@ test("Shots: a line is written with who says it, and saved by cast id", async ({
   const mara = film().references.characters[0];
   await openProject(page, "Voices Shots Film", "Shots");
   const lines = page.getByRole("group", { name: "Lines said in shot 1" });
-  await expect(lines.getByText("Nobody speaks in this shot.")).toBeVisible();
+  // A shot with no line shows only "Add a line" (polish review n6).
+  await expect(lines.getByRole("textbox")).toHaveCount(0);
   await lines.getByRole("button", { name: "Add a line" }).click();
   await lines.getByRole("textbox", { name: "Line 1 of shot 1" }).fill("Is the boat back yet?");
   await lines.getByRole("combobox", { name: "Who says line 1" }).selectOption({ label: "Mara" });
@@ -99,7 +100,7 @@ test("Timeline: Speak the lines starts the speech job and the card follows it", 
     route.fulfill({ json: job("running", ["x"]) }));
   await openProject(page, "Voices Timeline Film", "Timeline");
   const card = page.getByTestId("spoken-lines-card");
-  await expect(card.getByText("2 lines of 2 to speak.")).toBeVisible();
+  await expect(card.getByText("2 lines to speak.")).toBeVisible();
   await card.getByRole("button", { name: "Speak the lines" }).click();
   await expect.poll(() => asked).toBe(1);
   await expect(card.getByText("Speaking line 2 of 2…")).toBeVisible();

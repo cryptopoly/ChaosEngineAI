@@ -76,12 +76,13 @@ test("new project: every resolution and frame rate is offered, and the dialog fi
   // The cost note is always there; with no video model installed the fit note says how to get a hint.
   await expect(dialog.getByText(/Higher resolutions render slower and use more memory\./)).toBeVisible();
   await expect(dialog.getByText(/Install a video model to see whether each size fits/)).toBeVisible();
-  // Templates, including one without any character.
+  // Start from: the kind of project only. No choice writes shots; the shot list is picked on Overview (polish review M6).
   const start = dialog.getByRole("radiogroup", { name: "Start from" });
-  for (const name of ["Blank", "Vertical social", "Short story", "Scene / b-roll"]) {
-    await expect(start.getByRole("radio", { name: new RegExp(`^${name.replace("/", "\\/")}`) })).toBeVisible();
+  for (const name of ["Blank", "Music video", "Edit my own files", "Sample film"]) {
+    await expect(start.getByRole("radio", { name: new RegExp(`^${name}`) })).toBeVisible();
   }
-  await expect(start.getByRole("radio", { name: /^30 s ad/ })).toHaveCount(0);
+  for (const name of ["Vertical social", "Short story", "Scene"]) await expect(start.getByRole("radio", { name: new RegExp(`^${name}`) })).toHaveCount(0);
+  await expect(dialog.getByText(/pick the shot list: Trailer, Dialogue scene, Music video, or free\./)).toBeVisible();
 
   // Aspect ratio changes the pixel sizes shown.
   await dialog.getByRole("radio", { name: /^9:16$/ }).click();
@@ -127,16 +128,20 @@ test("a portrait post: 4:5 at 1080p is 1080 × 1350, each shape says what it is 
   await expect(title(page, "Bakery Feed Post")).toBeVisible();
   await expect(settingsButton(page)).toHaveAttribute("title", "4:5 · 1080p · 24 fps");
 
-  // Export: the film's own shape is chosen and its pixels are named; another shape keeps the resolution.
+  // Export: the film's own shape is named with its pixels, not asked again (B1533 m11); another shape is offered on
+  // asking, with a warning, and keeps the resolution.
   await openProjectTab(page, "Export");
   const exportPanel = page.getByRole("region", { name: "Export" });
+  await expect(exportPanel.getByText("4:5 Portrait post · 1080 × 1350 px, as set on Overview.")).toBeVisible();
   const exportShapes = exportPanel.getByRole("radiogroup", { name: "Aspect ratio" });
+  await expect(exportShapes).toHaveCount(0);
+  await exportPanel.getByRole("button", { name: "Export in another shape" }).click();
+  await expect(exportPanel.getByText(/the shots are reframed at export, not made again/)).toBeVisible();
   await expect(exportShapes.getByRole("radio", { name: /^4:5$/ })).toHaveAttribute("aria-checked", "true");
   await expect(exportShapes.getByRole("radio", { name: /^4:5$/ })).toContainText("Portrait post");
-  await expect(exportPanel.getByText("1080 × 1350 px.")).toBeVisible();
   await exportShapes.getByRole("radio", { name: /^3:4$/ }).click();
   await expect(exportShapes.getByRole("radio", { name: /^3:4$/ })).toHaveAttribute("aria-checked", "true");
-  await expect(exportPanel.getByText("1080 × 1440 px.")).toBeVisible();
+  await expect(exportPanel.getByText(/1080 × 1440 px, as set on Overview\./)).toBeVisible();
   await expect(settingsButton(page)).toHaveAttribute("title", "3:4 · 1080p · 24 fps");
 
   await shell(page).getByRole("button", { name: "Projects", exact: true }).click();
@@ -208,23 +213,25 @@ test("the Editor: a picture on a model's grid fills a 3:4 preview, and Finish na
   expect(Math.abs(tall.width / tall.height - 4 / 5)).toBeLessThan(0.01);
 });
 
-test("new project from the Vertical social template at 1080p 9:16", async ({ page }) => {
+test("new project at 1080p 9:16: the dialog sets the kind and format, the shots come later", async ({ page, request }) => {
   const dialog = await newProjectDialog(page);
   await dialog.getByRole("textbox").first().fill("Night Market Reel");
-  await dialog.getByRole("radio", { name: /^Vertical social/ }).click();
-  await expect(dialog.getByRole("radio", { name: /^9:16$/ })).toHaveAttribute("aria-checked", "true");
-  await expect(dialog.getByRole("radio", { name: /^1080p/ })).toHaveAttribute("aria-checked", "true");
+  await dialog.getByRole("radio", { name: /^9:16$/ }).click();
+  await dialog.getByRole("radio", { name: /^1080p/ }).click();
   await expect(dialog.getByRole("radio", { name: /^1080p/ })).toContainText("1080 × 1920");
-  await expect(dialog.getByRole("radiogroup", { name: "Frame rate" }).getByRole("radio", { name: "30 fps" })).toHaveAttribute("aria-checked", "true");
-  // The template says what it set, before anything is created (P1-2).
-  await expect(dialog.getByText("Vertical social set the format to 9:16, 1080p, 30 fps. Change any of them below.")).toBeVisible();
+  await dialog.getByRole("radiogroup", { name: "Frame rate" }).getByRole("radio", { name: "30 fps" }).click();
   await dialog.getByRole("button", { name: "Create" }).click();
 
   await expect(title(page, "Night Market Reel")).toBeVisible();
   await expect(settingsButton(page)).toHaveAttribute("title", "9:16 · 1080p · 30 fps");
-  await expect(page.getByText(/^3 shots · 0 with a clip · 0 still only · 0 stale/)).toBeVisible();
-  // Its shots are written, but the flow runs in order: Style is the current step until it is picked or skipped
-  // (journey review M1). On the Pictures step the run home has no model, so its button is held and says why.
+  // No shots were written by the dialog; Overview's Shot list is where the shape of the shots is picked.
+  await expect(stage(page, "Shots")).not.toHaveAccessibleName(/\d+ shots/);
+  await expect(page.getByRole("group", { name: "Shot list" })).toBeVisible();
+
+  // With shots written, the flow runs in order: Style is the current step until it is picked or skipped (journey
+  // review M1). On the Pictures step the run home has no model, so its button is held and says why.
+  const film = await seedProject(request, { name: "Night Market Shots", shots: 3, prompt: "a lantern stall at night" });
+  await openProject(page, film.name, "Overview");
   await expect(stage(page, "Shots")).toHaveAccessibleName(/^Shots 3 shots, \d+ s$/);
   await expect(stage(page, "Shots")).toHaveClass(/stage-rail__step--done/);
   await expect(stage(page, "Style")).toHaveAttribute("aria-current", "step");
@@ -238,7 +245,7 @@ test("new project from the Vertical social template at 1080p 9:16", async ({ pag
   await expect(rail(page).getByRole("button", { name: "Make the pictures" })).toHaveCount(0);
   await expect(rail(page).getByRole("note")).toContainText(/No (image|video) model is installed\./);
   await openProjectTab(page, "Pictures");
-  await expect(page.locator("[data-shot-row]").first()).toContainText("Hook");
+  await expect(page.locator("[data-shot-row]").first()).toContainText("a lantern stall at night");
 });
 
 test("project list: search by name, and nothing found", async ({ page, request }) => {
@@ -268,11 +275,12 @@ test("project defaults on Overview: pick 1080p and 50 fps", async ({ page, reque
   await overview.getByRole("radiogroup", { name: "Size" }).getByRole("radio", { name: /^1080p/ }).click();
   await overview.getByRole("radio", { name: "50 fps" }).click();
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 1080p · 50 fps");
-  // The voice is a picker over the real voice list, not a blank text box.
-  await expect(page.getByText("No voice (automatic)")).toBeVisible();
+  // The Narrator's voice is a picker over the real voice list, not a blank text box.
+  await expect(page.getByText("Narrator's voice")).toBeVisible();
+  await expect(page.getByText("Automatic: picked when the lines are spoken")).toBeVisible();
   await page.getByRole("button", { name: "Change voice" }).click();
   await expect(page.getByRole("searchbox", { name: "Search voices" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "No voice (automatic)" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Automatic: picked when the lines are spoken" })).toBeChecked();
 });
 
 test("a project with no cast: a shot with no words, and nothing asks for a character", async ({ page, request }) => {
@@ -542,8 +550,9 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   await expect(forced).toBeDisabled();
   await expect(panel.getByText("This project uses a cloned voice, so the AI tag is always written.")).toBeVisible();
 
-  await expect(panel.getByRole("radiogroup", { name: "Aspect ratio" })).toBeVisible();
-  await expect(panel.getByRole("radiogroup", { name: "Shape" })).toHaveCount(0);
+  // The shape is named, not asked again (B1533 m11).
+  await expect(panel.getByText(/· 1280 × 720 px, as set on Overview\./)).toBeVisible();
+  await expect(panel.getByRole("radiogroup", { name: "Aspect ratio" })).toHaveCount(0);
 
   // Upscale: Same size by default; 4K says it is upscaled from the project size and adds no detail.
   const upscale = panel.getByRole("radiogroup", { name: "Upscale" });

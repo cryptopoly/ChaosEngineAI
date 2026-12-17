@@ -38,6 +38,7 @@ export function CharacterVoice({ story, project, reference, name }: CharacterVoi
         value={voice}
         label={t("flow.cast.voice.label", { defaultValue: "Voice" })}
         automaticLabel={t("flow.cast.voice.automatic", { defaultValue: "Automatic: picked when the lines are spoken" })}
+        allowTyped={false}
         onChange={(next) => void story.op("edit_reference", { refId: reference.id, voice: next ?? "" })}
       />
       <div className="flow-voice__row">
@@ -54,7 +55,11 @@ export function CharacterVoice({ story, project, reference, name }: CharacterVoi
           {playing ? <StopIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
           {playing ? t("flow.cast.voice.stop", { defaultValue: "Stop" }) : t("flow.cast.voice.hear", { defaultValue: "Hear it" })}
         </button>
-        <span className="muted-text">{t("flow.cast.voice.note", { defaultValue: "Every line {name} says uses this voice.", name })}</span>
+        <span className="muted-text">
+          {voice
+            ? t("flow.cast.voice.note", { defaultValue: "Every line {name} says uses this voice.", name })
+            : t("flow.cast.voice.noteAutomatic", { defaultValue: "A voice is picked for {name} when the lines are spoken.", name })}
+        </span>
       </div>
       {player.ownerId === owner && player.error ? <p className="callout error" role="alert">{player.error}</p> : null}
     </div>

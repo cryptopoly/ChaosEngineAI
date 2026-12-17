@@ -15,8 +15,10 @@ import type { ProjectAppTab } from "../../ProjectShell";
 import { musicSecondsFor } from "../overview/overviewLogic";
 import { priceCandidates } from "../style/candidatesApi";
 import { formatSeconds } from "../style/flowRefsLogic";
-import { restProblems, restRows, type RestProblem, type RestRow } from "./restLogic";
+import { linesSecondsPer, restProblems, restRows, restVoiceNames, type RestProblem, type RestRow } from "./restLogic";
 import { getAmbience } from "../../sound/soundApi";
+import { useVoiceList } from "../../useVoiceList";
+import { getLinesState } from "../../voices/voicesApi";
 
 /** A step's time: seconds, measured or estimated; null when not known (the writer's own time is never priced). */
 export interface RestTime {
@@ -44,6 +46,8 @@ const quiet = <T,>(promise: Promise<T>) => promise.catch(() => null);
 
 /** Seconds a shot is planned at before the writer writes them (a clip is at most about 10 s). */
 export const PLANNED_SHOT_SECONDS = 5;
+/** Seconds one spoken line takes to make before any was timed here (a short line with a local voice model). */
+export const LINE_SECONDS = 3;
 /** Characters a cast the writer has not suggested yet is priced with. */
 export const GUESSED_CAST = 2;
 
@@ -103,6 +107,12 @@ export async function priceRow(row: RestRow, project: StoryboardProject): Promis
     ]);
     return add([draft, full]);
   }
+  if (work.kind === "lines" && !work.speech) {
+    // Timed from this session's speech jobs for the film when there are some, else a few seconds a line.
+    const state = await quiet(getLinesState(project.id));
+    const per = state ? linesSecondsPer(state.jobs) : null;
+    return { seconds: work.n * (per ?? LINE_SECONDS), measured: per !== null };
+  }
   if (work.kind === "ambience" && work.from === "model") {
     const got = await quiet(getAmbience(project.id));
     return add([got?.estimate ? { seconds: got.estimate.seconds, measured: got.estimate.basis === "measured" } : null]);
@@ -123,7 +133,7 @@ export function restTotal(rows: readonly RestRow[], times: ReadonlyArray<RestTim
   if (!known.length) return null;
   const writes = rows.some((row) => row.work.kind === "describeStyle" || row.work.kind === "writeCast" || row.work.kind === "writeShots");
   const unpriced = rows.some((row, i) => times[i] == null && row.work.kind !== "pick"
-    && !(row.work.kind === "ambience" && row.work.from === "clips"));
+    && !(row.work.kind === "ambience" && row.work.from === "clips") && !(row.work.kind === "lines" && row.work.speech));
   return { seconds: known.reduce((sum, time) => sum + time.seconds, 0), plus: writes || unpriced };
 }
 
@@ -153,11 +163,30 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
   });
   const line = (id: "pictures" | "clips" | "music") => ready?.lines.find((l) => l.id === id)?.model ?? null;
   const none = t("flow.rest.dialog.none", { defaultValue: "none" });
+  // The voices and the sound model, when the steps left speak lines or make ambience (polish review M8).
+  const linesRow = rows.find((row) => row.work.kind === "lines")?.work;
+  const ambienceRow = rows.find((row) => row.work.kind === "ambience" && row.work.from === "model");
+  const { voices } = useVoiceList(Boolean(linesRow));
+  const [soundModel, setSoundModel] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ambienceRow) return;
+    let live = true;
+    void quiet(getAmbience(project.id)).then((state) => live && setSoundModel(state?.model ? state.model.name ?? state.model.id : null));
+    return () => {
+      live = false;
+    };
+  }, [project.id, Boolean(ambienceRow)]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a dialog
+  const voiceNames = restVoiceNames(project, voices);
   const models = [
     [t("flow.rest.dialog.writer", { defaultValue: "Writer" }), chat.loadedChatModel ?? none],
     [t("flow.rest.dialog.picturesModel", { defaultValue: "Pictures" }), line("pictures") ?? none],
     [t("flow.rest.dialog.clipsModel", { defaultValue: "Clips" }), line("clips") ?? none],
     [t("flow.rest.dialog.musicModel", { defaultValue: "Music" }), project.defaults.musicModel === "none" ? none : line("music") ?? none],
+    ...(linesRow && linesRow.kind === "lines" ? [[
+      t("flow.rest.dialog.voiceModel", { defaultValue: "Voices" }),
+      linesRow.speech ? none : voiceNames.length ? voiceNames.join(", ") : t("flow.rest.dialog.voicesPicked", { defaultValue: "picked when the lines are spoken" }),
+    ]] : []),
+    ...(ambienceRow ? [[t("flow.rest.dialog.soundModel", { defaultValue: "Sound" }), soundModel ?? none]] : []),
   ];
   const total = times === null ? null : restTotal(rows, times);
 
@@ -196,6 +225,8 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
     if (times === null) return t("flow.rest.dialog.pricing", { defaultValue: "working it out…" });
     const time = times[i];
     const work = rows[i].work;
+    // A row that does nothing (lines no voice can speak) has no time (polish review M8).
+    if (work.kind === "lines" && work.speech) return "";
     const quick = work.kind === "pick" || (work.kind === "ambience" && work.from === "clips");
     if (!time) return quick ? t("flow.rest.dialog.instant", { defaultValue: "a moment" }) : t("flow.rest.dialog.unknown", { defaultValue: "time not known" });
     return time.measured

@@ -1,5 +1,5 @@
 /**
- * The Timeline step's sound layers (B1491): one volume per layer (speech on top, the clips' own sound, the ambience
+ * The Timeline step's sound layers (B1491): one volume per layer (the voice on top, the clips' own sound, the ambience
  * of each scene, the music), whether each clip's own sound is levelled before the film is joined, how far music and
  * ambience dip while a line is spoken, and the ambience beds (one per scene, made with the sound model or cut from
  * the scene's own clip sound). It lists the shots whose clip had music in its sound, muted, with "Keep its sound".
@@ -9,7 +9,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PlayIcon } from "../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardSoundSettings } from "../../../types";
-import { failureOf } from "../usePlan";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { cancelAmbienceJob, getAmbience, getAmbienceJob, makeAmbience, type AmbienceJob, type AmbienceState } from "./soundApi";
 import { DUCK_CHOICES, LAYERS, LAYER_MAX_DB, LAYER_MIN_DB, clampLayer, dbText, soundSettings, type LayerKey } from "./soundLogic";
@@ -22,6 +21,8 @@ export interface SoundLayersCardProps {
   story: UseStoryboardResult;
   project: StoryboardProject;
   disabled: boolean;
+  /** Opens Music > Models (where the sound model is got) from the no-model warning. */
+  onOpenModels?: () => void;
 }
 
 const SETTLE_MS = 600; // a slider saves once it stops moving, so dragging or holding a key is one change
@@ -56,10 +57,12 @@ function LayerSlider({ id, label, value, disabled, onCommit }: {
   );
 }
 
-export function SoundLayersCard({ story, project, disabled }: SoundLayersCardProps) {
+export function SoundLayersCard({ story, project, disabled, onOpenModels }: SoundLayersCardProps) {
   const { t } = useTranslation("studio");
   const sound = soundSettings(project);
   const [state, setState] = useState<AmbienceState | null>(null);
+  // The ambience state could not be read: said in plain words with Try again (polish review M7), never a silent grey button.
+  const [readFailed, setReadFailed] = useState(false);
   const [job, setJob] = useState<AmbienceJob | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,9 +70,10 @@ export function SoundLayersCard({ story, project, disabled }: SoundLayersCardPro
     try {
       const next = await getAmbience(project.id);
       setState(next);
+      setReadFailed(false);
       if (going(next.job)) setJob(next.job);
     } catch {
-      setState(null);
+      setReadFailed(true);
     }
   }, [project.id]);
 
@@ -79,7 +83,7 @@ export function SoundLayersCard({ story, project, disabled }: SoundLayersCardPro
 
   const finish = useCallback(async (done: AmbienceJob) => {
     setJob(done);
-    if (done.state === "failed") setError(done.error ?? t("flow.sound.failed", { defaultValue: "The ambience could not be made." }));
+    if (done.state === "failed") setError(t("flow.sound.failed", { defaultValue: "The ambience could not be made." }));
     await story.reload();
   }, [story, t]);
 
@@ -99,13 +103,13 @@ export function SoundLayersCard({ story, project, disabled }: SoundLayersCardPro
     setError(null);
     try {
       setJob(await makeAmbience(project.id));
-    } catch (err) {
-      setError(failureOf(err).message);
+    } catch {
+      setError(t("flow.sound.startFailed", { defaultValue: "Making the ambience could not start. Try again." }));
     }
   }
 
   const labels: Record<LayerKey, string> = {
-    dialogueDb: t("flow.sound.layer.dialogue", { defaultValue: "Speech" }),
+    dialogueDb: t("flow.sound.layer.dialogue", { defaultValue: "Voice" }),
     clipDb: t("flow.sound.layer.clip", { defaultValue: "Clip sound" }),
     ambienceDb: t("flow.sound.layer.ambience", { defaultValue: "Ambience" }),
     musicDb: t("flow.sound.layer.music", { defaultValue: "Music" }),
@@ -116,10 +120,10 @@ export function SoundLayersCard({ story, project, disabled }: SoundLayersCardPro
   const music = state?.music ?? [];
 
   return (
-    <section className="flow-timeline__card" aria-labelledby="flow-sound-title" data-testid="sound-layers-card">
+    <section className="flow-timeline__card flow-timeline__card--wide" aria-labelledby="flow-sound-title" data-testid="sound-layers-card">
       <h3 id="flow-sound-title">{t("flow.sound.title", { defaultValue: "Sound layers" })}</h3>
       <p className="muted-text">
-        {t("flow.sound.body", { defaultValue: "Speech on top, then the clips' own sound, the ambience of each scene and the music. Changes here never alter the sounds themselves." })}
+        {t("flow.sound.body", { defaultValue: "The voice on top, then the clips' own sound, the ambience of each scene and the music. Changes here never alter the sounds themselves." })}
       </p>
       <div className="sound-layers__rows">
         {LAYERS.map((key) => (
@@ -132,7 +136,7 @@ export function SoundLayersCard({ story, project, disabled }: SoundLayersCardPro
         {t("flow.sound.level", { defaultValue: "Even out each clip's own sound" })}
       </label>
       <label className="flow-timeline__field">
-        <span className="eyebrow">{t("flow.sound.duck", { defaultValue: "Music and ambience under speech" })}</span>
+        <span className="eyebrow">{t("flow.sound.duck", { defaultValue: "Music and ambience under the voice" })}</span>
         <select className="text-input" value={sound.duckDb} disabled={disabled} onChange={(event) => set({ duckDb: Number(event.target.value) })}>
           {DUCK_CHOICES.map((db) => (
             <option key={db} value={db}>
@@ -151,7 +155,7 @@ export function SoundLayersCard({ story, project, disabled }: SoundLayersCardPro
         <p className="muted-text" role="status" data-testid="ambience-status">
           {busy && job
             ? t("flow.sound.making", { defaultValue: "Making ambience {done} of {total}…", done: Math.min(job.made.length + 1, Math.max(job.total, 1)), total: Math.max(job.total, 1) })
-            : t("flow.sound.scenes", { defaultValue: "{withBed} of {scenes, plural, one {# scene} other {# scenes}} have ambience.", withBed, scenes })}
+            : t("flow.sound.scenes", { defaultValue: "Scenes with ambience: {withBed} of {scenes}.", withBed, scenes })}
           {" "}
           {state.how === "model" && state.model
             ? t("flow.sound.fromModel", { defaultValue: "Made with {model} from the place's words.", model: state.model.name ?? state.model.id })
@@ -160,7 +164,27 @@ export function SoundLayersCard({ story, project, disabled }: SoundLayersCardPro
               : null}
         </p>
       ) : null}
-      {sound.ambience && state?.left && !state.how && state.reason ? <p className="callout warn">{state.reason}</p> : null}
+      {sound.ambience && !state && !readFailed ? (
+        <p className="muted-text" role="status">{t("flow.sound.reading", { defaultValue: "Reading the scenes…" })}</p>
+      ) : null}
+      {sound.ambience && readFailed ? (
+        <div className="callout error" role="alert">
+          <p>{t("flow.sound.readFailed", { defaultValue: "The ambience of the scenes could not be read." })}</p>
+          <button type="button" className="secondary-button" onClick={() => void read()}>
+            {t("flow.sound.retry", { defaultValue: "Try again" })}
+          </button>
+        </div>
+      ) : null}
+      {sound.ambience && state?.left && !state.how ? (
+        <div className="callout warning" role="note">
+          <p>{t("flow.sound.noModel", { defaultValue: "No ambience can be made yet: no sound model is installed, and the clips have no sound to cut it from. Get one under Music > Models." })}</p>
+          {onOpenModels ? (
+            <button type="button" className="secondary-button" onClick={onOpenModels}>
+              {t("flow.overview.models.openMusic", { defaultValue: "Open Music Models" })}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {error ? <p className="callout error" role="alert">{error}</p> : null}
       {job?.state === "done" && job.notes.length ? <p className="callout">{job.notes.join(" ")}</p> : null}
       {sound.ambience ? (

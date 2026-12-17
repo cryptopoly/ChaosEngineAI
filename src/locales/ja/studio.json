@@ -2646,13 +2646,11 @@
         "mix": "サウンドをミックス",
         "normalise": "ショットを正規化"
       },
-      "pixels": "{width} × {height} px。",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "書き出し時にリフレームします。ショットは再生成されません。",
       "resume": "書き出しを再開",
       "resumeNote": "{total} 件中 {ready} 件のショットはすでに完了しており、再利用されます。",
       "retry": "再試行",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "アップスケールのアドオンがインストールされていないため、この設定では書き出しを始められません。インストールするか、「標準の拡大」を選んでください。",
       "methodOpenUpscale": "アップスケールのタブを開く",
       "anyway": "それでも書き出す",
-      "whyLead": "リードが終わるまで書き出しはオフです。"
+      "whyLead": "リードが終わるまで書き出しはオフです。",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "オーディオをインポート",
     "importAudioPath": "オーディオファイルのパス",
@@ -3077,73 +3079,24 @@
     },
     "tabsLabel": "プロジェクト",
     "settings": {
-      "models": "{format} · 画像モデル {imageModel} · 動画モデル {videoModel} · 音声 {voice}",
+      "models": null,
       "openAll": "サイズ、形、モデル、音声を変更"
     }
   },
   "templates": {
     "blank": "空白",
-    "broll": "シーン / Bロール",
-    "empty": "ショットなし",
     "meta": "{aspect} · {shots, plural, other {# ショット}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "色とりどりの照明の下で動くナイトクラブの群衆",
-        "title": "群衆"
-      },
-      "brollDetail": {
-        "prompt": "ネオンが映る窓の雨、クローズアップ",
-        "title": "ディテール"
-      },
-      "brollWide": {
-        "prompt": "夕暮れのにぎやかな街の通り、ロングショット",
-        "title": "通りのロングショット"
-      },
-      "socialEnd": {
-        "prompt": "満足感のある最後の種明かし",
-        "title": "オチ"
-      },
-      "socialHook": {
-        "prompt": "画面いっぱいの大胆な近いショット",
-        "title": "つかみ"
-      },
-      "socialShow": {
-        "prompt": "要点をひとつの明快な画で",
-        "title": "見せる"
-      },
-      "storyEnd": {
-        "prompt": "静かに振り返る最後の一瞬",
-        "title": "エンディング"
-      },
-      "storyMeet": {
-        "prompt": "早朝、仕事をする主人公",
-        "title": "主人公の登場"
-      },
-      "storyOpen": {
-        "prompt": "物語の舞台を見渡すロングショット",
-        "title": "オープニング"
-      },
-      "storyPeak": {
-        "prompt": "すべてがかかった瞬間",
-        "title": "クライマックス"
-      },
-      "storyTurn": {
-        "prompt": "思いがけないことが起きる",
-        "title": "転換"
-      }
-    },
     "startFrom": "開始方法",
-    "story": "短編",
-    "vertical": "縦型ソーシャル",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, other {# ショット}}",
-    "sets": "{name} が形式を {aspect}、{resolution}、{fps} fps に設定しました。下で変更できます。",
     "sample": "サンプル映画",
     "musicVideoMeta": "曲から始める",
     "musicVideoNote": "「曲」のステージで開きます。曲を追加して、ショットに切り分けましょう。形式は {aspect}、{resolution}、{fps} fps です。下で変更できます。",
     "editorMeta": "自分の動画、画像、音楽",
     "editorNote": "エディターで開きます。自分の動画、画像、音楽を追加し、トリミングして MP4 に書き出します。何も生成しません。形式は {aspect}、{resolution}、{fps} fps です。下で変更できます。",
     "musicVideo": "ミュージックビデオ",
-    "editor": "自分のファイルを編集"
+    "editor": "自分のファイルを編集",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "音声なし (自動)",
@@ -3166,7 +3119,9 @@
     "typeLabel": "音声 ID",
     "typeLink": "代わりに音声 ID を入力",
     "typePlaceholder": "エージェントや他のアプリが使う名前の音声 ID",
-    "useTyped": "この音声を使う"
+    "useTyped": "この音声を使う",
+    "failed": null,
+    "retry": null
   },
   "runBar": {
     "label": "ショットを作る",
@@ -3427,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "最後に AI アップスケーラーで {size} に拡大されます。"
+      "upscaleSharp": "最後に AI アップスケーラーで {size} に拡大されます。",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "書き出しを止めるものはありません。",
     "stopsVideoTools": "動画ツールがまだインストールされていません。下でインストールすると、エクスポートを実行できます。",
@@ -3631,7 +3591,8 @@
       "clipCount": "クリップ {n}/{total}",
       "music": "音楽",
       "style": "スタイル画像",
-      "cast": "キャスト画像"
+      "cast": "キャスト画像",
+      "sound": null
     }
   },
   "format": {
@@ -3818,7 +3779,9 @@
         "note": null,
         "allSet": null,
         "pick": null,
-        "shared": null
+        "shared": null,
+        "noteAutomatic": null,
+        "pickFailed": null
       }
     },
     "style": {
@@ -4014,9 +3977,7 @@
       },
       "voice": {
         "add": "{time} にセリフを追加",
-        "body": "ボイスライブラリまたはファイルから話し言葉のセリフを追加します。セリフは先に Voice Studio で作ってください。",
-        "count": "{n, plural, =0 {まだボイスのセリフはありません。} other {映画にボイスのセリフが # 個あります。}}",
-        "title": "ボイス"
+        "count": null
       }
     },
     "overview": {
@@ -4044,7 +4005,11 @@
         "musicNote": "数語から作る音楽。タイムラインのステップで作り、映画と同じ長さで最後はフェードアウトします。",
         "openMusic": "音楽モデルを開く",
         "clipSoundOnlyNote": "クリップに元からある音だけ。",
-        "effectsNote": "説明した効果音をタイムラインに置きます。"
+        "effectsNote": null,
+        "narrator": null,
+        "narratorAutomatic": null,
+        "narratorNote": null,
+        "openVoice": null
       },
       "time": {
         "picturesWhat": "{n, plural, other {画像 # 枚}}（1 ショットに 1 枚）",
@@ -4068,7 +4033,8 @@
         "allFull": "フルサイズ",
         "withFull": "代わりにフルサイズのクリップの場合",
         "note": "実測：このプロジェクトがこのコンピューターで作ったテイクから。推定：計算した値で、ここではまだ測っていません。",
-        "musicNote": "音楽の時間はモデル自体の数値によるものです。"
+        "musicNote": "音楽の時間はモデル自体の数値によるものです。",
+        "noLength": null
       },
       "glance": {
         "title": "ここまでの映画",
@@ -4129,7 +4095,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4354,9 +4321,13 @@
         "linesSilent": null,
         "linesWork": null,
         "ambienceClips": null,
-        "ambienceWork": null
+        "ambienceWork": null,
+        "voiceModel": null,
+        "voicesPicked": null,
+        "soundModel": null
       },
-      "name": "残りの作業"
+      "name": "残りの作業",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "画像を作成中",
@@ -4385,7 +4356,10 @@
         "left": null,
         "done": null,
         "stop": null,
-        "speak": null
+        "speak": null,
+        "allLeft": null,
+        "noVoice": null,
+        "noLines": null
       },
       "spoken": null,
       "stale": null,
@@ -4398,7 +4372,7 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "none": null
+      "startFailed": null
     },
     "checks": {
       "label": null,
@@ -4453,8 +4427,14 @@
       "clipMuted": null,
       "clipKept": null,
       "keep": null,
-      "muteAgain": null
-    }
+      "muteAgain": null,
+      "reading": null,
+      "readFailed": null,
+      "retry": null,
+      "noModel": null,
+      "startFailed": null
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,
@@ -4497,6 +4477,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

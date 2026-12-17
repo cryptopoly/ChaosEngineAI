@@ -1,5 +1,5 @@
 /**
- * The Export tab's settings, under the Export button (D0178): the film's shape, upscale and how to scale up, and the
+ * The Export tab's settings, above the Export button (B1533 m11): the film's shape (set on Overview, changed here only on asking), upscale and how to scale up, and the
  * loudness target; then "Captions and extras", a closed group with a summary line, holding the AI label (D-34), the
  * caption files and the audio lanes. Moved out of `ExportPanel`, which re-exports `AiLabelNotice`.
  */
@@ -126,6 +126,7 @@ export interface ExportFormatSettingsProps {
 export function ExportFormatSettings(props: ExportFormatSettingsProps) {
   const { project, disabled } = props;
   const { t } = useTranslation("studio");
+  const [reshape, setReshape] = useState(false);
   const preset = project.defaults.exportPreset;
   const size = exportSize(project.defaults, preset);
   const names: Record<StoryboardExportPreset, string> = {
@@ -152,29 +153,46 @@ export function ExportFormatSettings(props: ExportFormatSettingsProps) {
   return (
     <div className="export-panel__row">
       <div className="export-panel__shapes">
-        <span className="eyebrow">{t("mixer.export.aspect", { defaultValue: "Aspect ratio" })}</span>
-        <div className="preset-row" role="radiogroup" aria-label={t("mixer.export.aspect", { defaultValue: "Aspect ratio" })}>
-          {EXPORT_PRESET_ORDER.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={preset === id}
-              aria-label={names[id]}
-              aria-description={shapeUse(t, id) ?? undefined}
-              className={`preset-pill${preset === id ? " active" : ""}`}
-              disabled={disabled}
-              onClick={() => preset !== id && props.onPreset(id)}
-            >
-              <span className="preset-pill-label">{names[id]}</span>
-              <span className="preset-pill-sub">{shapeUse(t, id)}</span>
-            </button>
-          ))}
-        </div>
+        {/* The shape was set on Overview: said here, and changed only on asking (B1533 m11). */}
+        <span className="eyebrow">{t("mixer.export.shape", { defaultValue: "Shape" })}</span>
         <p className="muted-text export-panel__hint">
-          {t("mixer.export.pixels", { defaultValue: "{width} × {height} px.", width: size.width, height: size.height })}{" "}
-          {t("mixer.export.reframeNote", { defaultValue: "Reframed at export; shots are not regenerated." })}
+          {t("mixer.export.shapeLine", {
+            defaultValue: "{shape} · {width} × {height} px, as set on Overview.",
+            shape: shapeUse(t, preset) ? `${names[preset]} ${shapeUse(t, preset)}` : names[preset],
+            width: size.width,
+            height: size.height,
+          })}{" "}
+          {!reshape ? (
+            <button type="button" className="mixer__link" disabled={disabled} onClick={() => setReshape(true)}>
+              {t("mixer.export.changeShape", { defaultValue: "Export in another shape" })}
+            </button>
+          ) : null}
         </p>
+        {reshape ? (
+          <>
+            <div className="preset-row" role="radiogroup" aria-label={t("mixer.export.aspect", { defaultValue: "Aspect ratio" })}>
+              {EXPORT_PRESET_ORDER.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={preset === id}
+                  aria-label={names[id]}
+                  aria-description={shapeUse(t, id) ?? undefined}
+                  className={`preset-pill${preset === id ? " active" : ""}`}
+                  disabled={disabled}
+                  onClick={() => preset !== id && props.onPreset(id)}
+                >
+                  <span className="preset-pill-label">{names[id]}</span>
+                  <span className="preset-pill-sub">{shapeUse(t, id)}</span>
+                </button>
+              ))}
+            </div>
+            <p className="callout warning export-panel__reframe">
+              {t("mixer.export.reframeWarn", { defaultValue: "Another shape changes the whole film: the shots are reframed at export, not made again, so the edges of each picture are cut or padded." })}
+            </p>
+          </>
+        ) : null}
         <span className="eyebrow">{t("mixer.export.upscale", { defaultValue: "Upscale" })}</span>
         <div className="preset-row" role="radiogroup" aria-label={t("mixer.export.upscale", { defaultValue: "Upscale" })}>
           {UPSCALES.map((id) => (

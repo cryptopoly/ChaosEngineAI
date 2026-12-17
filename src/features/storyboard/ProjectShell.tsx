@@ -42,7 +42,7 @@ import { useStoryboardRender } from "./useStoryboardRender";
 import { UnsavedTextContext } from "./unsavedText";
 
 /** The app tabs a project can send the user to: model pages, Setup (in Settings) and Upscale. */
-export type ProjectAppTab = "chat-models" | "image-models" | "video-models" | "music-models" | "video-upscale" | "settings";
+export type ProjectAppTab = "chat-models" | "image-models" | "video-models" | "music-models" | "voice-models" | "video-upscale" | "settings";
 
 /** What the tabs need from the rest of the app. */
 export interface ProjectWorkspaceDeps {

@@ -77,18 +77,25 @@ export function DoTheRest({ lead, stepNames, busy = false, project, ready, chat,
       </span>
     );
   }
-  const off = control.kind !== "start" || busy || lead.busy;
-  const title = control.kind === "done"
+  // A blank film (no brief, no shots) has nothing to make the rest from (B1533 m13).
+  const blank = control.kind === "start" && Boolean(project && !project.plan?.brief?.trim() && project.shots.length === 0 && !project.song);
+  const off = control.kind !== "start" || busy || lead.busy || blank;
+  const title = blank
+    ? t("flow.rest.needsBrief", { defaultValue: "Write the brief on Overview first: the rest is made from it." })
+    : control.kind === "done"
     ? t("flow.rest.nothingLeft", { defaultValue: "Every step before Export is done." })
     : control.kind === "lead"
       ? t("flow.rest.leadAtWork", { defaultValue: "The lead is at work on this film." })
       : t("flow.rest.title", { defaultValue: "Runs the steps that are not done yet, in order, and takes the first picture of each. Stops before Export." });
   return (
     <span className="flow-rest" data-testid="do-the-rest">
+      {/* At phone width the label is "Do the rest" (polish review M5); the button's name stays the full one. */}
       <button type="button" className="secondary-button project-shell__do-rest" disabled={off} title={title}
+        aria-label={t("flow.doTheRest", { defaultValue: "Do the rest for me" })}
         onClick={() => { setTried(false); setAsking(true); }}>
         <PenIcon />
-        {t("flow.doTheRest", { defaultValue: "Do the rest for me" })}
+        <span className="flow-rest__long" aria-hidden="true">{t("flow.doTheRest", { defaultValue: "Do the rest for me" })}</span>
+        <span className="flow-rest__short" aria-hidden="true">{t("flow.doTheRestShort", { defaultValue: "Do the rest" })}</span>
       </button>
       {problem ? (
         <span className="flow-rest__problem" role="alert">

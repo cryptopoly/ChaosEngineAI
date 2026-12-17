@@ -96,6 +96,14 @@ describe("Export's one check list", () => {
     expect(lines[2].fix).toEqual({ kind: "style", tab: "style", shotId: null });
   });
 
+  it("names the drafts at the size the clip model made them, not the draft picture size (real run 17 Dec)", () => {
+    const g = guide({ readiness: { worthFixing: [item("drafts", "choose-final", ["a"])] }, drafts: ["a"] });
+    const withClip = { ...g, quality: { ...g.quality, draftClipSize: { width: 576, height: 320 } } };
+    const lines = checkList(withClip.readiness, flowLines({ ...project, references: { characters: [], places: [], styles: [] } } as unknown as StoryboardProject, timeline, withClip), []);
+    const drafts = lines.find((line) => line.source === "flow" && line.line.id === "drafts");
+    expect(drafts?.source === "flow" && drafts.line).toEqual({ id: "drafts", shotIds: ["a"], width: 576, height: 320 });
+  });
+
   it("warns when the film's length is off the asked length, and sends the fix to Shots", () => {
     const g = guide();
     const lines = checkList(g.readiness, flowLines(project, { ...timeline, total: 20 }, g), []);

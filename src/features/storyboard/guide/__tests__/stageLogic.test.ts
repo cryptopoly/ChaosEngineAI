@@ -9,7 +9,7 @@ import type {
   StoryboardStages,
 } from "../../../../types";
 import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS } from "../../projectRoute";
-import { PROJECT_TEMPLATES, templateById, templateShotArgs } from "../../projectTemplates";
+import { PROJECT_TEMPLATES, templateById } from "../../projectTemplates";
 import { scoreLine } from "../ScoreAction";
 import { batchArgs, batchRuns, currentStage, destinationOf, focusSongSection, normalizeStageId, opensSongSection, railStages, shownStage, STAGE_IDS, visibleStages } from "../stageLogic";
 
@@ -244,7 +244,7 @@ describe("Music video start (audit change 9)", () => {
     const music = templateById("musicVideo");
     expect(PROJECT_TEMPLATES[1].id).toBe("musicVideo");
     expect(music.musicVideo).toBe(true);
-    expect(templateShotArgs(music, (s) => ({ title: s.title, stillPrompt: s.stillPrompt }))).toEqual([]);
+    expect(music.shots).toEqual([]);
   });
 
   it("remembers which projects started as a music video, and survives bad storage", () => {

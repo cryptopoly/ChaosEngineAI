@@ -2646,13 +2646,11 @@
         "mix": "Mixagem do som",
         "normalise": "Normalização dos planos"
       },
-      "pixels": "{width} × {height} px.",
       "preset": {
         "landscape": "16:9",
         "portrait": "9:16",
         "square": "1:1"
       },
-      "reframeNote": "Reenquadrado na exportação; os planos não são gerados de novo.",
       "resume": "Retomar a exportação",
       "resumeNote": "{ready} de {total} planos já estão prontos e serão reaproveitados.",
       "retry": "Tentar novamente",
@@ -2675,7 +2673,11 @@
       "methodNeedsAddon": "O complemento Ampliar não está instalado, então a exportação não vai iniciar com esta escolha. Instale-o ou escolha “Ampliação padrão”.",
       "methodOpenUpscale": "Abrir a aba Ampliar",
       "anyway": "Exportar mesmo assim",
-      "whyLead": "Exportar fica desativado até o líder terminar."
+      "whyLead": "Exportar fica desativado até o líder terminar.",
+      "shape": null,
+      "shapeLine": null,
+      "changeShape": null,
+      "reframeWarn": null
     },
     "importAudio": "Importar áudio",
     "importAudioPath": "Caminho do arquivo de áudio",
@@ -3077,73 +3079,24 @@
     },
     "tabsLabel": "Projeto",
     "settings": {
-      "models": "{format} · modelo de imagem {imageModel} · modelo de vídeo {videoModel} · voz {voice}",
+      "models": null,
       "openAll": "Mudar tamanho, formato, modelos e voz"
     }
   },
   "templates": {
     "blank": "Em branco",
-    "broll": "Cena / imagens de apoio",
-    "empty": "Sem cenas",
     "meta": "{aspect} · {shots, plural, one {# plano} other {# planos}}",
-    "shots": {
-      "brollCrowd": {
-        "prompt": "Uma multidão numa balada sob luzes coloridas",
-        "title": "Multidão"
-      },
-      "brollDetail": {
-        "prompt": "Chuva numa janela com reflexos de neon, close",
-        "title": "Detalhe"
-      },
-      "brollWide": {
-        "prompt": "Uma rua movimentada ao entardecer, plano aberto",
-        "title": "Rua em plano aberto"
-      },
-      "socialEnd": {
-        "prompt": "Uma revelação final satisfatória",
-        "title": "Desfecho"
-      },
-      "socialHook": {
-        "prompt": "Um momento ousado e próximo que enche o quadro",
-        "title": "Gancho"
-      },
-      "socialShow": {
-        "prompt": "A ideia principal numa imagem clara",
-        "title": "Mostre"
-      },
-      "storyEnd": {
-        "prompt": "Um último olhar calmo para trás",
-        "title": "Final"
-      },
-      "storyMeet": {
-        "prompt": "O personagem principal trabalhando, de manhã cedo",
-        "title": "O protagonista"
-      },
-      "storyOpen": {
-        "prompt": "Uma vista ampla de onde a história acontece",
-        "title": "Abertura"
-      },
-      "storyPeak": {
-        "prompt": "O momento em que tudo está em jogo",
-        "title": "O clímax"
-      },
-      "storyTurn": {
-        "prompt": "Algo inesperado chega",
-        "title": "A virada"
-      }
-    },
     "startFrom": "Começar com",
-    "story": "Conto curto",
-    "vertical": "Vertical para redes",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# plano} other {# planos}}",
-    "sets": "{name} definiu o formato como {aspect}, {resolution}, {fps} fps. Altere abaixo.",
     "sample": "Filme de exemplo",
     "musicVideoMeta": "Começa pela música",
     "musicVideoNote": "Abre na etapa Música: adicione a música e depois corte-a em planos. Formato {aspect}, {resolution}, {fps} fps; mude abaixo.",
     "editorMeta": "Seus vídeos, imagens e músicas",
     "editorNote": "Abre no Editor: adicione seus próprios vídeos, imagens e músicas, corte-os e exporte um MP4. Nada é gerado. Formato {aspect}, {resolution}, {fps} fps; mude abaixo.",
     "musicVideo": "Videoclipe",
-    "editor": "Editar meus próprios arquivos"
+    "editor": "Editar meus próprios arquivos",
+    "blankMeta": null,
+    "blankNote": null
   },
   "voicePicker": {
     "automatic": "Sem voz (automático)",
@@ -3166,7 +3119,9 @@
     "typeLabel": "ID da voz",
     "typeLink": "Digitar um ID de voz",
     "typePlaceholder": "Um ID de voz, como um agente ou outro app o chama",
-    "useTyped": "Usar esta voz"
+    "useTyped": "Usar esta voz",
+    "failed": null,
+    "retry": null
   },
   "runBar": {
     "label": "Criar cenas",
@@ -3427,7 +3382,12 @@
   },
   "exportCheck": {
     "line": {
-      "upscaleSharp": "No final, ele é ampliado para {size} com o ampliador de IA."
+      "upscaleSharp": "No final, ele é ampliado para {size} com o ampliador de IA.",
+      "colourMatch": null,
+      "colourNoMatch": null,
+      "colourGrade": null,
+      "colourGrain": null,
+      "colour": null
     },
     "stopsNone": "Nada impede a exportação.",
     "stopsVideoTools": "As ferramentas de vídeo ainda não estão instaladas: instale-as abaixo e então a exportação poderá rodar.",
@@ -3631,7 +3591,8 @@
       "clipCount": "o clipe {n} de {total}",
       "music": "a música",
       "style": "a imagem de estilo",
-      "cast": "as imagens do elenco"
+      "cast": "as imagens do elenco",
+      "sound": null
     }
   },
   "format": {
@@ -3818,7 +3779,9 @@
         "note": null,
         "allSet": null,
         "pick": null,
-        "shared": null
+        "shared": null,
+        "noteAutomatic": null,
+        "pickFailed": null
       }
     },
     "style": {
@@ -4014,9 +3977,7 @@
       },
       "voice": {
         "add": "Adicionar uma fala em {time}",
-        "body": "Adicione uma fala da Biblioteca de vozes ou de um arquivo. Crie as falas primeiro no Voice Studio.",
-        "count": "{n, plural, =0 {Nenhuma fala ainda.} one {# fala no filme.} other {# falas no filme.}}",
-        "title": "Voz"
+        "count": null
       }
     },
     "overview": {
@@ -4044,7 +4005,11 @@
         "musicNote": "Uma trilha a partir de poucas palavras, feita na etapa Linha do tempo, do tamanho do filme e com fade no fim.",
         "openMusic": "Abrir modelos de música",
         "clipSoundOnlyNote": "Só o som que vem com os clipes.",
-        "effectsNote": "Efeitos sonoros que você descreve, colocados na linha do tempo."
+        "effectsNote": null,
+        "narrator": null,
+        "narratorAutomatic": null,
+        "narratorNote": null,
+        "openVoice": null
       },
       "time": {
         "picturesWhat": "{n, plural, one {# imagem} other {# imagens}}, uma por plano",
@@ -4068,7 +4033,8 @@
         "allFull": "Em tamanho cheio",
         "withFull": "Com clipes em tamanho cheio no lugar",
         "note": "Medido: das tomadas que este projeto já fez neste computador. Estimado: calculado, ainda não cronometrado aqui.",
-        "musicNote": "Os tempos da música vêm dos números do próprio modelo."
+        "musicNote": "Os tempos da música vêm dos números do próprio modelo.",
+        "noLength": null
       },
       "glance": {
         "title": "O filme até agora",
@@ -4129,7 +4095,8 @@
           "chorus": null,
           "bridge": null,
           "outro": null
-        }
+        },
+        "autoNoBrief": null
       }
     },
     "export": {
@@ -4354,9 +4321,13 @@
         "linesSilent": null,
         "linesWork": null,
         "ambienceClips": null,
-        "ambienceWork": null
+        "ambienceWork": null,
+        "voiceModel": null,
+        "voicesPicked": null,
+        "soundModel": null
       },
-      "name": "Fazer o resto"
+      "name": "Fazer o resto",
+      "needsBrief": null
     },
     "run": {
       "makingPictures": "Gerando imagens",
@@ -4385,7 +4356,10 @@
         "left": null,
         "done": null,
         "stop": null,
-        "speak": null
+        "speak": null,
+        "allLeft": null,
+        "noVoice": null,
+        "noLines": null
       },
       "spoken": null,
       "stale": null,
@@ -4398,7 +4372,7 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "none": null
+      "startFailed": null
     },
     "checks": {
       "label": null,
@@ -4453,8 +4427,14 @@
       "clipMuted": null,
       "clipKept": null,
       "keep": null,
-      "muteAgain": null
-    }
+      "muteAgain": null,
+      "reading": null,
+      "readFailed": null,
+      "retry": null,
+      "noModel": null,
+      "startFailed": null
+    },
+    "doTheRestShort": null
   },
   "colourFinish": {
     "shotN": null,
@@ -4497,6 +4477,11 @@
     "notMatched": null,
     "isReference": null,
     "noShots": null,
-    "hint": null
+    "hint": null,
+    "making": null,
+    "framesFailed": null,
+    "retry": null,
+    "readFailed": null,
+    "reading": null
   }
 }

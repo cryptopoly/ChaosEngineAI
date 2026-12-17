@@ -19,7 +19,7 @@ import { newProjectDefaults, type VideoFitSource } from "./formatLogic";
 import { downloadProjectBundle, formatBundleBytes } from "./projectFiles";
 import { markMusicVideo } from "./projectRoute";
 import { LIST_SORTS, filterAndSort, groupVariants, isBundleName, readListSort, writeListSort, type ListSort } from "./projectShellLogic";
-import { templateById, templateShotArgs } from "./projectTemplates";
+import { templateById } from "./projectTemplates";
 import { useStoryboardProjects, type ProjectCardData } from "./useStoryboardProjects";
 
 export interface ProjectListTabProps {
@@ -79,16 +79,8 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     if (templateById(result.template).sample) return (await installStoryboardSample(result.name)).project.id;
     const defaults = { ...newProjectDefaults(result.aspect, result.resolution, result.fps), imageModel: result.imageModel, videoModel: result.videoModel,
     musicModel: result.musicModel, soundModel: result.soundModel, chatModel: result.chatModel };
-    let payload = await createStoryboardProject(result.name, defaults, Boolean(templateById(result.template).editor));
-    const shots = templateShotArgs(templateById(result.template), (shot) => ({
-      title: t(`templates.shots.${shot.key}.title`, { defaultValue: shot.title }),
-      stillPrompt: t(`templates.shots.${shot.key}.prompt`, { defaultValue: shot.stillPrompt }),
-    }));
-    for (const args of shots) {
-      payload = await runStoryboardOp(payload.project.id, payload.project.revision, "add_shot", args);
-    }
-    // A template's shots are part of making the project: Undo starts after them.
-    if (shots.length > 0) await runStoryboardOp(payload.project.id, payload.project.revision, "start_undo_here", {}).catch(() => undefined);
+    // No start-from choice writes shots: the shot list is picked on Overview (polish review M6).
+    const payload = await createStoryboardProject(result.name, defaults, Boolean(templateById(result.template).editor));
     // Audit change 9: a music video opens with the stage rail on its Song stage.
     if (templateById(result.template).musicVideo) markMusicVideo(payload.project.id);
     return payload.project.id;

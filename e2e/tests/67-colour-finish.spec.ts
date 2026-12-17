@@ -42,15 +42,20 @@ test.describe("Export's Colour group", () => {
     const group = page.getByRole("region", { name: "Colour" });
     await expect(group.getByRole("radiogroup", { name: "Match each shot to its scene" })).toBeVisible();
 
-    await group.getByRole("radiogroup", { name: "Look" }).getByRole("radio", { name: "Warm" }).click();
-    await expect(summary).toContainText("Look: Warm");
+    // "Grade", not "Look" (Look was the old name of Style); arrow keys move the choice (polish review n13, n14).
+    const grade = group.getByRole("radiogroup", { name: "Grade" });
+    await expect(grade.getByRole("radio", { name: "None" })).toHaveAttribute("tabindex", "0");
+    await expect(grade.getByRole("radio", { name: "Warm" })).toHaveAttribute("tabindex", "-1");
+    await grade.getByRole("radio", { name: "None" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(summary).toContainText("Grade: Warm");
     await expect.poll(async () => (await load(request, project.id)).export.colour?.look).toBe("warm");
 
     // The second shot is matched to the first by default, and both frames load.
     const second = project.shots[1].id;
     await group.getByRole("combobox", { name: "Shot" }).selectOption(second);
     const matchTo = group.getByRole("combobox", { name: "Match to" });
-    await expect(matchTo.locator("option").first()).toContainText("First shot of the scene (Shot 1");
+    await expect(matchTo.locator("option").first()).toContainText("First of the scene (Shot 1)");
     for (const name of ["The shot as made", "The shot as it will be exported"]) {
       const img = group.getByRole("img", { name });
       await expect(img).toBeVisible({ timeout: 45_000 });
@@ -60,7 +65,7 @@ test.describe("Export's Colour group", () => {
 
     await matchTo.selectOption("off");
     await expect.poll(async () => (await load(request, project.id)).export.colour?.shotsOff).toEqual([second]);
-    await expect(group).toContainText("This shot is not matched; the look and grain still apply.");
+    await expect(group).toContainText("This shot is not matched; the grade and grain still apply.");
     const overview = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}/colour`, { headers })).json() as {
       shots: Array<{ id: string; reference: string | null }>;
     };

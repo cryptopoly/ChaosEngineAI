@@ -231,17 +231,14 @@ describe("AiLabelNotice and ExportPanel", () => {
     return renderToStaticMarkup(<ExportPanel {...props} />);
   }
 
-  it("shows the five presets, each with what it is for, and the pixels of the chosen one", () => {
+  it("says the shape set on Overview with its pixels, offers another only on asking, and puts the settings before Export (B1533 m11)", () => {
     const html = panel();
-    for (const [name, use] of [["16:9", "Widescreen"], ["9:16", "Stories and short videos"], ["1:1", "Square post"], ["4:5", "Portrait post"], ["3:4", "Portrait post, taller"]]) {
-      expect(html).toContain(`aria-label="${name}" aria-description="${use}"`);
-      expect(html).toContain(`<span class="preset-pill-label">${name}</span><span class="preset-pill-sub">${use}</span></button>`);
-    }
-    expect(panel({ project: project({ defaults: { ...project().defaults, width: 1080, height: 1350, exportPreset: "4:5" } }) })).toContain("1080 × 1350 px.");
-    expect(html).toContain("1280 × 720 px.");
-    expect(html).toContain("Reframed at export; shots are not regenerated.");
-    expect(html).toMatch(/aria-checked="true" aria-label="16:9"/);
-    expect(panel({ project: project({ defaults: { ...project().defaults, exportPreset: "9:16" } }) })).toContain("720 × 1280 px.");
+    expect(html).toContain("16:9 Widescreen · 1280 × 720 px, as set on Overview.");
+    expect(html).toContain("Export in another shape");
+    expect(html).not.toContain('aria-label="9:16"');
+    expect(panel({ project: project({ defaults: { ...project().defaults, width: 1080, height: 1350, exportPreset: "4:5" } }) })).toContain("4:5 Portrait post · 1080 × 1350 px");
+    expect(html.indexOf("Upscale")).toBeLessThan(html.indexOf("Export MP4"));
+    expect(html.indexOf("Captions and extras")).toBeLessThan(html.indexOf("Export MP4"));
   });
 
   it("shows the loudness target, the caption and stem switches, and an unknown run estimate", () => {

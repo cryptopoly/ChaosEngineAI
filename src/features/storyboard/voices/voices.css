@@ -24,8 +24,48 @@
 }
 
 .flow-lines__row input {
-  flex: 1 1 14rem;
-  min-width: 10rem;
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+/* The same size as the shot's own text boxes (polish review n5). */
+.flow-lines__row select,
+.flow-lines__row input {
+  font-size: 0.78rem;
+}
+
+/* A small plain × beside its line, unlike the shot's own remove button (polish review n7). */
+.flow-lines__remove {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.flow-lines__remove:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--panel-alt);
+}
+
+.flow-lines__remove:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  /* The text box and its × share a line; the spoken state goes under them. */
+  .flow-lines__state {
+    order: 4;
+    flex-basis: 100%;
+  }
 }
 
 .flow-lines__state {
@@ -37,4 +77,19 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* The voice list's rows at phone width: the radio and its name stay on one line (polish review n4). */
+.voice-picker__choice {
+  flex-wrap: nowrap;
+}
+.voice-picker__choice > input {
+  flex: none;
+}
+.voice-picker__choice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.voice-picker__failed {
+  align-items: flex-start;
 }

@@ -58,6 +58,7 @@ describe("localLines", () => {
     expect(lines).toEqual([
       { id: "upscale", size: "2560 × 1440", method: "fast" },
       { id: "loudness", lufs: null },
+      { id: "colour", match: "medium", look: "none", grain: "fine" },
       { id: "captions", count: 2, how: "srt+burn" },
       { id: "aiTag", on: true, cloned: false },
     ]);

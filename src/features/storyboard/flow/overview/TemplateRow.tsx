@@ -57,7 +57,9 @@ export function TemplateRow({ story, project, onUsed }: TemplateRowProps) {
         </div>
         {summary ? (
           <p className="muted-text" data-testid="template-summary">
-            {summary.kind === "free"
+            {summary.kind === "free" && chosen === "auto" && !project.plan?.brief?.trim()
+              ? t("flow.overview.template.autoNoBrief", { defaultValue: "Picked from the brief once there is one." })
+              : summary.kind === "free"
               ? t("flow.overview.template.free", { defaultValue: "The writer plans the shots freely." })
               : t(`flow.overview.template.summary.${summary.kind}`, {
                 defaultValue: summary.label,

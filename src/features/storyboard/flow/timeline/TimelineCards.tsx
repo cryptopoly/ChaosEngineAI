@@ -15,7 +15,6 @@ import { EffectsCard } from "./EffectsCard";
 import { MusicCard } from "./MusicCard";
 import { PictureSoundCard } from "./PictureSoundCard";
 import { getScoreInfo, type ScoreInfo } from "./timelineApi";
-import { VoiceCard } from "./VoiceCard";
 import { SpokenLinesCard } from "../../voices/SpokenLinesCard";
 import { SoundLayersCard } from "../../sound/SoundLayersCard";
 import { isWriterPick } from "../rest/restLogic";
@@ -27,6 +26,8 @@ export interface TimelineCardsProps {
   ctx: MixerFlowContext;
   /** Opens Music > Models from the Music card when no music model can run. */
   onOpenMusicModels?: () => void;
+  /** Opens Voice > Models from the Voice card when no voice is ready. */
+  onOpenVoiceModels?: () => void;
 }
 
 /** Opens a site in the browser (the ACE Music licence line). */
@@ -36,7 +37,7 @@ function openUrl(url: string) {
     .catch(() => window.open(url, "_blank", "noopener"));
 }
 
-export function TimelineCards({ story, project, ctx, onOpenMusicModels }: TimelineCardsProps) {
+export function TimelineCards({ story, project, ctx, onOpenMusicModels, onOpenVoiceModels }: TimelineCardsProps) {
   const { t } = useTranslation("studio");
   const [info, setInfo] = useState<ScoreInfo | null>(null);
   const [infoError, setInfoError] = useState<string | null>(null);
@@ -62,8 +63,6 @@ export function TimelineCards({ story, project, ctx, onOpenMusicModels }: Timeli
     await readInfo();
   }, [story, readInfo]);
 
-  const voiceLines = project.audio.filter((clip) => clip.kind === "voice").length;
-
   return (
     <div className="flow-timeline__cards">
       <PictureSoundCard
@@ -87,9 +86,9 @@ export function TimelineCards({ story, project, ctx, onOpenMusicModels }: Timeli
         onOpenUrl={openUrl}
         onOpenModels={onOpenMusicModels}
       />
-      <VoiceCard playheadS={ctx.playheadS} disabled={ctx.disabled} lines={voiceLines} onAdd={() => ctx.openAdd("voice")} />
-      <SpokenLinesCard story={story} project={project} disabled={ctx.disabled || heldBy !== null} />
-      <SoundLayersCard story={story} project={project} disabled={ctx.disabled || heldBy !== null} />
+      <SpokenLinesCard story={story} project={project} disabled={ctx.disabled || heldBy !== null}
+        playheadS={ctx.playheadS} addDisabled={ctx.disabled} onAdd={() => ctx.openAdd("voice")} onOpenModels={onOpenVoiceModels} />
+      <SoundLayersCard story={story} project={project} disabled={ctx.disabled || heldBy !== null} onOpenModels={onOpenMusicModels} />
       <EffectsCard
         projectId={project.id}
         revision={project.revision}

@@ -35,7 +35,9 @@ def _stage(stage_id: str, status: str, message: str, action: str | None, short: 
 
 
 def _short(code: str, **numbers: float | int) -> dict[str, Any]:
-    return {"code": code, **{k: (round(v) if isinstance(v, float) else v) for k, v in numbers.items()}}
+    # A length to a tenth, as the step line and the Shots length card give it (polish review n8).
+    places = 1 if code == "length" else None
+    return {"code": code, **{k: (round(v, places) if isinstance(v, float) else v) for k, v in numbers.items()}}
 
 
 def _n(count: int, one: str, many: str) -> str:
@@ -43,8 +45,11 @@ def _n(count: int, one: str, many: str) -> str:
 
 
 def _clock(seconds: float) -> str:
+    # Under a minute to a tenth, as the Shots length card shows it (polish review n8: 23.5 s read "24 s" here).
+    if round(seconds, 1) < 60:
+        return f"{round(seconds, 1):g} s"
     s = int(round(seconds))
-    return f"{s} s" if s < 60 else f"{s // 60}:{s % 60:02d}"
+    return f"{s // 60}:{s % 60:02d}"
 
 
 def _batch_state(project: Project) -> tuple[str | None, set[str], Any]:

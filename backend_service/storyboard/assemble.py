@@ -44,6 +44,7 @@ from backend_service.storyboard.assemble_graphs import (  # noqa: F401 - re-expo
     atempo_chain,
     build_card_graph,
     build_mix_graph,
+    clip_speech_spans,
     end_fade,
     video_end_fade,
     native_fade_filter,
@@ -513,7 +514,7 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
         raise RenderError("out_path must not be one of the input files")
 
     has_voice = any(a.kind == "voice" for a in plan.audio)
-    has_voice_duck = has_voice and any(a.duck and a.kind != "voice" for a in plan.audio)
+    has_voice_duck = (has_voice or any(s.speech for s in plan.shots)) and any(a.duck and a.kind != "voice" for a in plan.audio)
     missing = ffmpeg_bin.missing_filters(_required_filters(plan, has_voice_duck))
     if missing:
         raise RenderError(f"The bundled ffmpeg lacks the filters this film needs: {', '.join(missing)}")
@@ -682,6 +683,8 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
             logo = LogoOverlay(len(lanes) + 1, plan.logo.corner, plan.width, plan.height,
                                title_s if cards else None, shots_end_s if cards else None)
 
+        # D0260: where the clips say their own lines, in film seconds (music and ambience dip there)
+        speech_spans = clip_speech_spans(plan.shots, timing.starts[lead:lead + len(plan.shots)])
         native_fade = None
         if plan.shots:
             last = lead + len(plan.shots) - 1
@@ -701,7 +704,7 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
             else:
                 graph_text, _ = build_mix_graph(lanes, total_samples, f"{base}:print_format=json",
                                                      native_fade=native_fade, duck_db=plan.duck_db,
-                                                     native_gain_db=plan.native_gain_db)
+                                                     native_gain_db=plan.native_gain_db, speech_spans=speech_spans)
                 graph = script("measure.txt", graph_text)
                 stderr = _run([*film_input, *lane_args, _filter_script_flag(), graph,
                                "-map", "[aout]", "-f", "null", "-"], cwd=work, expected_s=timing.total,
@@ -726,7 +729,8 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
         grain = plan.colour.grain if plan.colour and not plan.preview else 0.0
         graph_text, mix_warnings = build_mix_graph(lanes, total_samples, loudnorm, captions_name, upscale_to, style,
                                                    logo, captions_fonts, native_fade, video_fade, grain,
-                                                   duck_db=plan.duck_db, native_gain_db=plan.native_gain_db)
+                                                   duck_db=plan.duck_db, native_gain_db=plan.native_gain_db,
+                                                   speech_spans=speech_spans)
         warnings += mix_warnings
         graph = script("mix.txt", graph_text)
         video_args = (["-map", "[vout]", *_codec_args(plan)] if captions_name or upscale_to or logo or video_fade or grain

@@ -68,6 +68,7 @@ class EditReference(_Args):
     palette: list[HexColour] | None = Field(None, max_length=MAX_PALETTE)  # a style's colours, trimmed by hand
     inEveryShot: bool | None = None  # characters only (B1309)
     voice: Line | None = None  # characters only: the voice all their lines are spoken with (B1489); "" clears it
+    voiceDescription: Line | None = None  # characters only: how they sound in a clip (D0260); "" goes back to automatic
 
 
 class RemoveReference(_Args):
@@ -124,7 +125,12 @@ def edit_reference(p: Project, folder: Path, a: EditReference) -> None:
 
         check_voice(p, ref.id)
         ref.voice = (a.voice or "").strip() or None
-    _set_fields(ref, a, {"refId", "image", "addImage", "removeImage", "voice"})
+    if "voiceDescription" in a.model_fields_set:
+        from backend_service.storyboard.voice_ops import check_voice
+
+        check_voice(p, ref.id)
+        ref.voiceDescription = " ".join((a.voiceDescription or "").split()) or None
+    _set_fields(ref, a, {"refId", "image", "addImage", "removeImage", "voice", "voiceDescription"})
     pictures = [img.path for img in ref.images]
     if a.removeImage is not None:
         if a.removeImage >= len(ref.images):

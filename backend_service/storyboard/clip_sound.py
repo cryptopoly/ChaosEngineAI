@@ -222,21 +222,32 @@ def measure_take(folder: Path, take: "Take") -> None:
     take.sound = measure(media.inside(folder, take.clip))
 
 
-def level_gain(sound: "TakeSound | None") -> float:
-    """The dB that brings this sound to ``TARGET_RMS_DB`` within the limits; 0 when it was not measured."""
+SPEECH_TARGET_RMS_DB = -14.0  # a clip that says its own lines (D0260) sits at the spoken lines' level (audio_level)
+
+
+def says_lines(shot: "Shot", take: "Take | None") -> bool:
+    """The clip says at least one of the shot's lines itself (D0260): its sound is the dialogue."""
+    from backend_service.storyboard.clip_lines import carried
+
+    return take is not None and take.speech is not None and any(carried(shot, line, take) for line in shot.lines)
+
+
+def level_gain(sound: "TakeSound | None", target: float = TARGET_RMS_DB) -> float:
+    """The dB that brings this sound to ``target`` within the limits; 0 when it was not measured."""
     if sound is None or sound.rmsDb is None:
         return 0.0
-    gain = min(max(TARGET_RMS_DB - sound.rmsDb, -MAX_CUT_DB), MAX_BOOST_DB)
+    gain = min(max(target - sound.rmsDb, -MAX_CUT_DB), MAX_BOOST_DB)
     if sound.peakDb is not None:
         gain = min(gain, max(PEAK_CEILING_DB - sound.peakDb, -MAX_CUT_DB))
     return round(gain, 1)
 
 
 def music_muted(shot: "Shot", take: "Take | None" = None) -> bool:
-    """The shot's clip had music in its own sound and the shot does not keep it: the film mutes that sound."""
+    """The shot's clip had music in its own sound and the shot does not keep it: the film mutes that sound. A clip
+    that says its own lines is never muted (D0260): its sound is the dialogue, and speech can read as tonal."""
     take = take if take is not None else shot.active()
     return (take is not None and take.sound is not None and take.sound.music and take.origin != "upload"
-            and not shot.keepClipMusic)
+            and not shot.keepClipMusic and not says_lines(shot, take))
 
 
 def native_db(project: "Project", shot: "Shot") -> float:
@@ -248,7 +259,8 @@ def native_db(project: "Project", shot: "Shot") -> float:
     base = float(shot.nativeSoundDb)
     if base <= -60 or not project.export.sound.levelClips or take is None:
         return base
-    return round(min(max(base + level_gain(take.sound), -96.0), 24.0), 2)
+    target = SPEECH_TARGET_RMS_DB if says_lines(shot, take) else TARGET_RMS_DB  # its speech at the lines' level
+    return round(min(max(base + level_gain(take.sound, target), -96.0), 24.0), 2)
 
 
 def unmeasured(project: "Project") -> list[tuple["Shot", "Take"]]:

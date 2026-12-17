@@ -140,14 +140,19 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         from backend_service.helpers.provenance import provenance
         from backend_service.routes.video import _generate_video_locked
 
-        from backend_service.storyboard.style import apply_scene_sound, apply_to_motion
+        from backend_service.storyboard import clip_lines
+        from backend_service.storyboard.style import apply_scene_sound, apply_to_motion, makes_sound
 
         prompt = shot.motionPrompt or shot.stillPrompt or shot.title
         if not prompt:
             raise RuntimeError("the shot has no motion prompt")
         prompt = apply_to_motion(project, shot, prompt)
         variant = _variant(request, "video", film_model_id(request, project, "video"))
-        prompt = apply_scene_sound(shot, variant, prompt)
+        said: list[Any] = []
+        if makes_sound(variant):  # D0260: the clip says the lines of the people in the picture itself
+            prompt, said = clip_lines.with_lines(project, shot, prompt)
+        if not said:
+            prompt = apply_scene_sound(shot, variant, prompt)
         settings = _recommended(variant)
         fps = project.defaults.fps
         repo = str(variant.get("repo") or "")
@@ -203,7 +208,10 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         n, rate = art.get("numFrames") or frames, art.get("fps") or fps
         info = {"model": art.get("modelName") or variant.get("name"), "seed": art.get("seed"),
                 "frames": n, "fps": rate, "width": art.get("width"), "height": art.get("height")}
-        return str(art["videoPath"]), {"settings": info, "measuredSeconds": round(n / rate, 4) if rate else None}
+        out = {"settings": info, "measuredSeconds": round(n / rate, 4) if rate else None}
+        if said:
+            out["speech"] = clip_lines.asked(said)
+        return str(art["videoPath"]), out
 
     def clip_image_refusal(project: Project) -> str | None:
         from backend_service.helpers.media_input import start_frame_support
@@ -228,7 +236,10 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         tracker = {"image": IMAGE_PROGRESS, "video": VIDEO_PROGRESS}.get(kind)
         return bool(tracker and tracker.request_cancel())
 
+    from backend_service.storyboard.clip_lines import studio_hear
+
     return {"make_still": make_still, "make_clip": make_clip, "unload": unload,
+            "hear_clip": studio_hear(batch_id, "Film clip: checking its spoken lines"),
             "last_frame": last_frame, "stop_running": stop_running, "clip_image_refusal": clip_image_refusal}
 
 

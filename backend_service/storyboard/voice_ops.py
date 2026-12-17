@@ -3,7 +3,7 @@
 ``set_lines`` replaces a shot's lines (``Shot.lines``); a speaker is a character id or name, empty for the narrator.
 A line that keeps its id and its words keeps its voice clip; a line removed or reworded loses it (the clip and its
 captions go, so the film never plays words the line no longer has) and is spoken again. ``set_voices`` gives
-characters their voices in one Undo (the Cast step's "Pick voices for me"); one character's voice is also set with
+characters their voices in one Undo; ``line_voice`` moves lines the clip says (D0260) to a voice, or back (the Cast step's "Pick voices for me"); one character's voice is also set with
 ``edit_reference`` field ``voice``. ``ops`` registers them and calls ``apply_lines`` for ``add_shot`` / ``edit_shot``
 field ``lines``.
 """
@@ -29,11 +29,20 @@ class LineArg(BaseModel):
     id: Id | None = None
     speaker: Annotated[str, Field(max_length=200)] | None = None
     text: Annotated[str, Field(max_length=500), AfterValidator(check_line)]
+    useVoice: bool | None = None  # D0260: spoken by a voice even on screen; None keeps the line's own choice
 
 
 class SetLines(_Args):
     shotId: Id
     lines: list[LineArg] = Field(default_factory=list, max_length=MAX_LINES)
+
+
+class LineVoice(_Args):
+    """D0260: a line spoken by a voice instead of by its clip ("Speak it with a voice instead"), or back to the clip."""
+
+    shotId: Id
+    lineIds: list[Id] = Field(min_length=1, max_length=MAX_LINES)
+    useVoice: bool = True
 
 
 class SetVoices(_Args):
@@ -63,9 +72,10 @@ def apply_lines(p: Project, shot: Shot, lines: list[LineArg]) -> None:
         before = old.get(arg.id) if arg.id else None
         keep = before is not None and before.text == text
         line_id = arg.id if arg.id and arg.id not in {f.id for f in fresh} else new_id("l")
+        use_voice = arg.useVoice if arg.useVoice is not None else bool(before.useVoice if before else False)
         fresh.append(SpokenLine(id=line_id, text=text, speaker=speaker,
                                 clipId=before.clipId if keep and before else None,
-                                voiceUsed=before.voiceUsed if keep and before else None))
+                                voiceUsed=before.voiceUsed if keep and before else None, useVoice=use_voice))
     kept = {line.clipId for line in fresh if line.clipId}
     gone = {line.clipId for line in shot.lines if line.clipId and line.clipId not in kept}
     if gone:
@@ -76,6 +86,16 @@ def apply_lines(p: Project, shot: Shot, lines: list[LineArg]) -> None:
 
 def set_lines(p: Project, folder: Path, a: SetLines) -> None:
     apply_lines(p, _shot(p, a.shotId), a.lines)
+
+
+def line_voice(p: Project, folder: Path, a: LineVoice) -> None:
+    shot = _shot(p, a.shotId)
+    lines = {line.id: line for line in shot.lines}
+    unknown = [i for i in a.lineIds if i not in lines]
+    if unknown:
+        raise OpError(f"This shot has no line '{unknown[0]}'.")
+    for line_id in a.lineIds:
+        lines[line_id].useVoice = a.useVoice
 
 
 def check_voice(p: Project, ref_id: str) -> None:
@@ -106,4 +126,5 @@ def unspeak(p: Project, ref_id: str) -> None:
 VOICE_OPS: dict[str, tuple[type[_Args], Any, bool]] = {
     "set_lines": (SetLines, set_lines, True),
     "set_voices": (SetVoices, set_voices, True),
+    "line_voice": (LineVoice, line_voice, True),
 }

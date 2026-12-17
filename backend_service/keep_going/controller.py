@@ -541,9 +541,18 @@ class KeepGoing:
         if busy is not None and busy(run.project_id):
             return "job"
         away = getattr(self.hooks, "chat_away", None)
-        if away is not None and away() and not self._renders_next(run):
+        if away is not None and away() and not self._renders_next(run) and not self._nothing_left(run):
             return "job"  # B1462: the chat model is out for a render; it is back in a moment
         return None
+
+    def _nothing_left(self, run: Run | None) -> bool:
+        """The adapter's plan has nothing left (its ``finished``): the run stops at once with its finished message
+        instead of waiting for the chat model it no longer needs to come back (check 17 Dec: 2 min idle)."""
+        check = getattr(self.adapters(run.adapter), "finished", None) if run is not None else None
+        try:
+            return bool(check is not None and check(run.project_id))  # type: ignore[union-attr]
+        except Exception:  # noqa: BLE001 - when in doubt, wait as before
+            return False
 
     def _renders_next(self, run: Run | None) -> bool:
         """The run's next move is a render the app makes itself, with no writing first (the adapter's

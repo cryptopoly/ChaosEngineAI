@@ -686,6 +686,17 @@ class RestAdapter:
                         or music_wanted(project, film, self._can_make))
         return False
 
+    def finished(self, project_id: str | None) -> bool:
+        """Every step is done or skipped: the controller stops the run at once (its read says ``complete_rest``)
+        rather than wait for the chat model to come back. Read without side effects."""
+        if not project_id:
+            return False
+        try:
+            project, film = self.load(project_id)
+        except Exception:  # noqa: BLE001 - an unreadable project: the read says what is wrong
+            return False
+        return plan(project, film, self._can_make, self._can_write, self._can_speak, self._sound_check)["current"] is None
+
     def busy(self, project_id: str | None) -> bool:
         if not project_id:
             return False

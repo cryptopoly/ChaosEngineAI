@@ -565,6 +565,26 @@ class ControllerTests(RestCase):
         self.assertEqual((status["stopCode"], status["resumable"]), ("complete_rest", False))
 
 
+    def test_a_waiting_run_with_nothing_left_stops_at_once_while_the_writer_is_away(self):
+        # Check 17 Dec: after the last step the run waited 2 min for the writer it no longer needed, then stopped.
+        project = self.op(self.new(shots=1), "set_flow", styleSkipped=True)
+        project = self.op(project, "edit_project", defaults={"musicModel": "none"})
+        sess = f"lead-{project.id}"
+        self.ctrl.start(sess, grant_mode="auto", hours=2, app_request=object(), project_id=project.id,
+                        goal="x", template={}, adapter="rest")
+        self.hooks.chat_away = lambda: True
+        run = self.ctrl.get(sess)
+        run.state, run.turn_pending = "waiting", False  # the turn ended and a render sent the writer away
+        self.ctrl.poll_waiting()
+        self.assertEqual((run.state, len(self.hooks.turns)), ("waiting", 1))  # the pictures are left: it waits
+        with mock.patch.object(rest, "_clips_left", return_value=[]), \
+                mock.patch.object(rest, "_pictures_left", return_value=[]):
+            self.assertTrue(self.adapt.finished(project.id))
+            self.ctrl.poll_waiting()
+        status = self.ctrl.status(sess)
+        self.assertEqual((status["state"], status["stopCode"]), ("stopped", "complete_rest"))
+
+
 class GuardAndTextTests(unittest.TestCase):
     def test_render_refused_only_while_the_rest_runs(self):
         on = [True]

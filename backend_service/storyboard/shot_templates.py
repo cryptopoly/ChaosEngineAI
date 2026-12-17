@@ -87,13 +87,13 @@ TRAILER = Template("trailer", 30.0, (
 # close-ups for the key lines, then out again). The research note's 12 s "spare for pauses" is spread over the lines.
 DIALOGUE = Template("dialogue", 60.0, (
     Beat("place", "Where the scene happens, with both people in it, before anyone speaks.", (_s("wide", 5.0, "AB"),), 2),
-    Beat("open", "The first lines: A speaks, then B answers.",
+    Beat("open", "The first lines: one of them speaks, the other answers.",
          (_s("medium", 5.0, "A", True), _s("medium", 6.0, "B", True)), 4),
     Beat("detail", "A detail that matters to the scene, while the talk goes on.", (_s("insert", 2.0),), 2),
-    Beat("exchange", "The talk goes back and forth: A, then B, then A.",
+    Beat("exchange", "The talk goes back and forth between them.",
          (_s("over-shoulder", 5.0, "A", True), _s("over-shoulder", 6.0, "B", True),
           _s("over-shoulder", 5.5, "A", True)), 6),
-    Beat("turn", "The turn: B's face as what was said lands. Nobody speaks.", (_s("close", 3.0, "B"),), 1),
+    Beat("turn", "The turn: the listener's face as what was said lands. Nobody speaks.", (_s("close", 3.0, "B"),), 1),
     Beat("key", "The key lines: the most important thing each of them says.",
          (_s("close", 6.5, "A", True, True), _s("close", 6.0, "B", True)), 4),
     Beat("release", "The release: what is left after the talk, then the place again.",
@@ -273,12 +273,31 @@ def skeleton(template_id: str, film_seconds: float | None, cap: float | None = N
         for slot in slots:
             seconds = _half(slot.seconds * want / have)
             rows.append(_row(beat, slot, max(MIN_SLOT_SECONDS, min(limit_of(slot, cap), seconds)), cap))
+    _alternate(rows, template)
     for _ in range(4):  # varying a run at its limit shortens it: fit again, then check again
         _fit(rows, target)
         settle(rows)
         if abs(sum(r["seconds"] for r in rows) - target) <= 0.25:
             break
     return rows
+
+
+def _alternate(rows: list[dict[str, Any]], template: Template) -> None:
+    """In a two-person template the spoken slots take turns, A, B, A..., in film order, and a silent shot of one
+    person shows the listener (the one who did not speak last), after whom the speaker goes on. A short film keeps only the first slots of some beats,
+    which in the template's own order are all A's: without this the other person would never speak."""
+    if not any(s.speech and s.who == "B" for b in template.beats for s in b.slots):
+        return
+    last = ""
+    for row in rows:
+        if row["who"] not in ("A", "B"):
+            continue
+        other = "B" if last == "A" else "A"
+        if row["speech"]:
+            row["who"] = last = other
+        elif last:
+            row["who"] = other  # the listener's face; the next line is the speaker's again
+            last = other
 
 
 def _fit(rows: list[dict[str, Any]], target: float) -> None:

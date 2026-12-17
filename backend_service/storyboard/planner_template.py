@@ -5,7 +5,7 @@ The writer (the loaded chat model, through ``planner.ask``) is sent a short numb
 ``CHUNK`` at a time, and writes only each shot's title, picture words, motion words, characters and lines. The app
 then puts its own facts back: the length, the size words at the start of "What we see" (so the shot list checks read
 the size), the cast of a slot that names who is seen (A and B are the first two characters of the cast), the speaker
-of its lines, and for a music video the out point that ends the clip on the song's beat. A slot the writer skipped is
+of a line the writer left without one (a cast speaker it named stays, heard off screen when not seen), and for a music video the out point that ends the clip on the song's beat. A slot the writer skipped is
 asked for once more, then written from the template's own words. The reply has ``planner.propose``'s shape, so the
 Shots step lands it the same way (``apply_plan``).
 """
@@ -117,8 +117,12 @@ def _shot(project: Project, row: dict[str, Any], raw: Any, names: dict[str, Any]
     else:
         cast, _unknown = planner.cast_fields(project, raw)
     lines = planner.line_fields(project, raw) if lines_ok else {}
-    if lines and len(row["who"]) == 1 and row["who"] in names:
-        lines = {"lines": [{**line, "speaker": names[row["who"]].id} for line in lines["lines"]]}
+    if lines and row["speech"] and len(row["who"]) == 1 and row["who"] in names:
+        # The writer's speaker stands when it is a cast member, seen or not: a line from someone not in the picture
+        # is heard off screen (the listener's face while the other talks). Only a line it gave no cast speaker is
+        # the slot's person's.
+        lines = {"lines": [line if line["speaker"] else {**line, "speaker": names[row["who"]].id}
+                           for line in lines["lines"]]}
     return {**shot, **cast, **lines}
 
 

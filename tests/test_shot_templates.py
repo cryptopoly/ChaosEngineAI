@@ -138,8 +138,8 @@ class WriterTests(StoreCase):
             who = {"A": [mia], "B": [tom], "AB": [mia, tom]}.get(row["who"])
             if who:
                 self.assertEqual(shot["referenceImages"], who)
-            if row["speech"]:
-                self.assertEqual([line["speaker"] for line in shot["lines"]], [who[0]])
+            if row["speech"]:  # the writer named Mia: her line stays hers, seen or heard off screen
+                self.assertEqual([line["speaker"] for line in shot["lines"]], [mia])
             else:
                 self.assertNotIn("lines", shot)
         self.assertEqual(out["checks"], 0)
@@ -152,6 +152,41 @@ class WriterTests(StoreCase):
         from backend_service.storyboard.shot_checks import check_project
 
         self.assertEqual(check_project(p), [])
+
+    def test_the_writers_speaker_stays_and_a_line_without_one_takes_the_slots_person(self):
+        p = self.cast(self.op(self.new(), "set_plan", brief="Mia and Tom argue in a kitchen", filmSeconds=20))
+        mia, tom = (r.id for r in p.references.characters)
+
+        def writer(prompt):  # Tom says every line it can; the third slot's line has no speaker
+            listed = [line for line in prompt.splitlines() if line[:1].isdigit() and ". " in line]
+            return {"shots": [{"title": f"Shot {n}", "stillPrompt": "In the kitchen", "motionPrompt": "Still.",
+                               "lines": [{"speaker": "" if n == 3 else "tom", "text": "You built a life on that rock."}]}
+                              for n in range(1, len(listed) + 1)]}
+
+        out = planner_template.propose(fake_state(ScriptedRuntime(writer)), p, self.folder(p), p.plan.brief, 20,
+                                       "dialogue")
+        rows = shot_templates.skeleton("dialogue", 20)
+        speakers = [(row["who"], [line["speaker"] for line in shot.get("lines", [])])
+                    for row, shot in zip(rows, out["shots"]) if row["speech"]]
+        self.assertTrue(all(said == [tom] for who, said in speakers if who == "A"))  # kept, though Mia is seen
+        third = [line["speaker"] for line in out["shots"][2].get("lines", [])]
+        if rows[2]["speech"]:
+            self.assertEqual(third, [{"A": mia, "B": tom}[rows[2]["who"]]])
+
+    def test_a_short_dialogue_gives_both_people_lines_in_turn(self):
+        for seconds in (5, 10, 15, 20, 30, 45, 60, 90, 120):
+            with self.subTest(seconds=seconds):
+                rows = shot_templates.skeleton("dialogue", seconds)
+                said = [r["who"] for r in rows if r["speech"]]
+                self.assertEqual(set(said), {"A", "B"})
+                last, listener = "", ""
+                for r in (r for r in rows if r["who"] in ("A", "B")):
+                    if r["speech"]:  # they take turns; after the listener's face the speaker goes on
+                        self.assertEqual(r["who"], last if listener else ("B" if last == "A" else "A"), said)
+                        last, listener = r["who"], ""
+                    else:  # a silent face is the listener of the line before it
+                        self.assertNotEqual(r["who"], last)
+                        listener = r["who"]
 
     def test_a_music_video_is_written_on_the_song_and_skipped_slots_are_asked_again(self):
         p = self.cast(self.op(self.new(), "set_plan", brief="A music video for a rainy song"))

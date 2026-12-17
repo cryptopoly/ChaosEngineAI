@@ -151,4 +151,26 @@ test.describe("Export's check", () => {
     await line.getByRole("button", { name: "Go to Shots" }).click();
     await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Shots\b/ })).toHaveAttribute("aria-selected", "true");
   });
+  test("clips made from words alone, with no shot picture: Export's check warns, with Go to Pictures (B1525 fix D)", async ({ page, request }) => {
+    const project = await sample(request, "Flow Export No Picture");
+    const base = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
+    // Every clip in the sample has its picture, so none is listed.
+    expect(base.guide.noPicture).toEqual([]);
+    // Stand in for a film whose first two clips were made with no shot picture.
+    await page.route(`**/api/storyboard/projects/${project.id}`, async (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const response = await route.fetch();
+      const body = await response.json();
+      if (body.guide) body.guide.noPicture = [project.shots[0].id, project.shots[1].id];
+      await route.fulfill({ response, json: body });
+    });
+    await openProject(page, project.name, "Export");
+    const line = check(page).locator('[data-code="noPicture"]');
+    await expect(line).toHaveAttribute("data-level", "warn");
+    await expect(line).toContainText("Shots 1, 2 have clips made from words alone, with no shot picture");
+    await expect(check(page)).not.toContainText("the look holds in every shot");
+    await expect(check(page)).not.toContainText("Every picture uses the picked style picture.");
+    await line.getByRole("button", { name: "Go to Pictures" }).click();
+    await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Pictures\b/ })).toHaveAttribute("aria-selected", "true");
+  });
 });

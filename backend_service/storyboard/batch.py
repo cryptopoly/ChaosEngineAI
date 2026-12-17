@@ -27,6 +27,10 @@ Variations (``variations.py``): ``what="more-stills"`` / ``"more-clips"`` make `
 never made the take in use and leave the shot's status alone. Turns (``batch_turn.py``): a second batch of the same
 project waits as ``queued`` until the first has ended. A step's measured seconds start when the heavy slot is held.
 
+Lines said in the clip (D0260, ``clip_lines``): a clip asked to say its shot's lines (``make_clip``'s info
+``speech``) is heard by ``hear`` (speech-to-text) and made once more with a new seed when it did not say them; the
+closer of the two is kept and its take records what was asked and heard (``Take.speech``).
+
 Lines refit (D0257): right before its first clip, a batch grows the shots whose clip it makes to fit their spoken
 lines (``line_fit.lengths``, up to 8 s), whoever started it, so lines written after an earlier fit are not cut off.
 """
@@ -39,10 +43,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.progress import GenerationCancelled
-from backend_service.storyboard import batch_turn, clip_sound, deps, media, variations
+from backend_service.storyboard import batch_turn, clip_lines, clip_sound, deps, media, variations
 from backend_service.storyboard.deps import clip_outdated
 from backend_service.storyboard.failure import classify
-from backend_service.storyboard.models import MAX_TAKES, BatchRecord, BatchResult, Project, Shot, Take, new_id
+from backend_service.storyboard.models import MAX_TAKES, BatchRecord, ClipSpeech, BatchResult, Project, Shot, Take, new_id
 from backend_service.storyboard.store import LIVE_BATCHES, ProjectStore, RevisionConflict, StoreError
 from backend_service.storyboard.variations import VARIATIONS
 
@@ -165,6 +169,8 @@ def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info:
         if take.still and "still" in take.hashes and shot.startFrom == "generate":
             settings["clipStill"] = take.hashes["still"]  # the still this clip started from (deps.clip_outdated)
         clip_sound.measure_take(folder, take)  # its level, and music in it (B1491); a read that fails measures nothing
+        speech = info.get("speech")
+        take.speech = speech if isinstance(speech, ClipSpeech) else None  # the lines it says itself (D0260)
     take.settings = settings
 
 
@@ -211,6 +217,8 @@ class Batch:
         self._shot_pass: dict[str, str] = {}  # redo kinds: shot id -> the pass of the take being redone
         # Why the project's video model cannot start a clip from an image (None when it can or is unknown).
         self.clip_image_refusal = clip_image_refusal
+        # D0260: speech-to-text on a made clip that was asked to say lines (``clip_lines.Hear``); None checks nothing.
+        self.hear: clip_lines.Hear | None = None
         self._refusal: tuple[str | None, str | None] | None = None  # (video model, reason) cache
         self.cancel_event = threading.Event()
         self.pause_event = threading.Event()
@@ -547,6 +555,8 @@ class Batch:
                     start = self._start_image(project, shot)
                     try:
                         path, info = _split(self.make_clip(made_shot, self.run_project(project, kind, shot_id), start))
+                        if isinstance(info.get("speech"), dict):
+                            path, info = self._check_speech(made_shot, project, kind, shot_id, start, path, info)
                     finally:
                         if start is not None and shot.startFrom == "previous-shot":
                             _remove_frame(start)
@@ -586,6 +596,25 @@ class Batch:
             code = classify(message, exc)  # audit change 5: a stable code beside the raw text
             self._update(lambda p, folder: self._mark(p, shot_id, kind, "failed", message, code))
             return not self.cancel_event.is_set()
+
+    def _check_speech(self, shot: Shot, project: Project, kind: str, shot_id: str, start: Path | None, path: Path,
+                      info: dict[str, Any]) -> tuple[Path, dict[str, Any]]:
+        """Hear the clip's lines (D0260). A clip that did not say them is made once more with a new seed and the
+        closer of the two kept; either way ``info["speech"]`` becomes the take's record (``ClipSpeech``)."""
+        import secrets
+
+        asked = info["speech"]
+        heard = self.hear(path) if self.hear is not None else None
+        record = clip_lines.judge(asked, heard)
+        if record.ok is False and not self.cancel_event.is_set():
+            again = shot.model_copy(update={"seed": secrets.randbelow(2**31 - 1)})
+            path2, info2 = _split(self.make_clip(again, self.run_project(project, kind, shot_id), start))
+            second = clip_lines.judge(info2.get("speech") or asked, self.hear(path2) if self.hear else None, tries=2)
+            if clip_lines.better(record, second):
+                path, info, record = path2, info2, second
+            else:
+                record = record.model_copy(update={"tries": 2})
+        return path, {**info, "speech": record}
 
     def _start_image(self, project: Project, shot: Shot) -> Path | None:
         folder = self.store.folder(self.project_id)
@@ -633,7 +662,7 @@ class Batch:
             elif kind == "still" and self.what == "redo-still" and active is not None and active.clip:
                 # The old clip stays until it is remade; it records the still it came from, so the shot shows stale.
                 take.clip, take.measuredSeconds, take.settings = active.clip, active.measuredSeconds, dict(active.settings)
-                take.sound = active.sound
+                take.sound, take.speech = active.sound, active.speech
                 take.hashes = {"clip": active.hashes["clip"]} if "clip" in active.hashes else {}
             shot.takes.append(take)
             self._takes[shot_id] = take.id

@@ -78,6 +78,7 @@ def lengths(project: Any, remaking: Any = ()) -> dict[str, float]:
 def spaced(project: Any) -> dict[str, float]:
     """``{audio clip id: new anchor offset}`` for the spoken lines that would start before the line before them ends
     (plus ``GAP``). Lines are taken in film order: by shot, then their order in the shot."""
+    from backend_service.storyboard.clip_lines import carried
     from backend_service.storyboard.timeline import compute_timeline
 
     timeline = compute_timeline(project)
@@ -88,7 +89,7 @@ def spaced(project: Any) -> dict[str, float]:
         if span is None:
             continue
         for line in shot.lines:
-            clip = project.clip(line.clipId) if line.clipId else None
+            clip = project.clip(line.clipId) if line.clipId and not carried(shot, line) else None
             if clip is None or clip.anchor is None or clip.anchor.shotId != shot.id or clip.status == "missing":
                 continue
             start = span.start + clip.anchor.offset
@@ -106,6 +107,7 @@ def late(project: Any, timeline: Any = None) -> dict[str, Any]:
     """The spoken lines that still do not fit (D0257): ``pastShot``, the ids of the shots whose lines end more than
     ``OVER_SHOT`` after the shot ends (in film order); ``pastEnd``, how many lines end after the film ends;
     ``cutSeconds``, how much speech the export cuts off at the end."""
+    from backend_service.storyboard.clip_lines import carried
     from backend_service.storyboard.timeline import compute_timeline
 
     timeline = timeline or compute_timeline(project)
@@ -117,7 +119,7 @@ def late(project: Any, timeline: Any = None) -> dict[str, Any]:
             continue
         over = False
         for line in shot.lines:
-            clip = project.clip(line.clipId) if line.clipId else None
+            clip = project.clip(line.clipId) if line.clipId and not carried(shot, line) else None
             if clip is None or clip.anchor is None or clip.anchor.shotId != shot.id or clip.status == "missing":
                 continue
             start = span.start + clip.anchor.offset

@@ -169,6 +169,9 @@ class Reference(_Model):
     # B1489: the voice id (``GET /api/voice/voices``) every spoken line of this character is made with; characters
     # only (the ops refuse it on a place or style). None: picked for them when their lines are first spoken.
     voice: Line | None = None
+    # D0260: how the character sounds when the clip model speaks their lines inside the clip (age, sex, accent, tone,
+    # pace), in a few plain words. None: read from their name and look (``clip_lines.voice_description``).
+    voiceDescription: Line | None = None
 
     @model_validator(mode="after")
     def _picked_is_a_candidate(self) -> "Reference":
@@ -287,6 +290,27 @@ class TakeSound(_Model):
     music: bool = False
 
 
+class ClipLine(_Model):
+    """A spoken line as a clip was asked to say it (its id and its words then)."""
+
+    id: Id
+    text: Annotated[str, Field(min_length=1, max_length=500), AfterValidator(check_line)]
+
+
+class ClipSpeech(_Model):
+    """The spoken lines a clip was made to say inside the clip (D0260, ``clip_lines``) and what speech-to-text heard
+    in its sound: the words, the word error against the lines (0 is every word right), ``ok`` (None: not checked here,
+    no speech-to-text), the seconds into the clip where speech was heard, and how many clips were made for it (2: it
+    was made again once with a new seed because the first did not say its lines)."""
+
+    lines: list[ClipLine] = Field(default_factory=list, max_length=MAX_LINES)
+    heard: Annotated[str, Field(max_length=2000)] = ""
+    wordError: float | None = Field(None, ge=0, le=100)
+    ok: bool | None = None
+    spans: list[tuple[Seconds, Seconds]] = Field(default_factory=list, max_length=100)
+    tries: int = Field(1, ge=1, le=3)
+
+
 class Take(_Model):
     id: Id
     still: RelPath | None = None
@@ -299,6 +323,7 @@ class Take(_Model):
     basis: Annotated[str, Field(max_length=128)] | None = None  # fingerprint of the inputs (deps.py)
     renderPass: Literal["draft", "final"] = "final"  # a quick draft or a full take; takes saved before S6 are final
     sound: TakeSound | None = None  # the clip's own sound, measured (B1491); None: not measured yet
+    speech: ClipSpeech | None = None  # the lines the clip says itself (D0260); None: none
 
 
 class SpokenLine(_Model):
@@ -312,6 +337,9 @@ class SpokenLine(_Model):
     speaker: Id | None = None
     clipId: Id | None = None
     voiceUsed: Line | None = None
+    # D0260: spoken by a voice even when its speaker is in the picture (the owner's "Speak it with a voice instead"),
+    # not by the clip model inside the clip.
+    useVoice: bool = False
 
 
 ShotStatus = Literal["idle", "queued", "running", "done", "failed", "stale", "missing"]

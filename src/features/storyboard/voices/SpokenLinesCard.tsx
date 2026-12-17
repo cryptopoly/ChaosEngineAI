@@ -13,7 +13,7 @@ import { clock } from "../flow/timeline/timelineLogic";
 import type { StoryboardProject } from "../../../types";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { cancelSpeakJob, getLinesState, getSpeakJob, speakLines, type SpeakJob } from "./voicesApi";
-import { allLines, linesLeft } from "./voicesLogic";
+import { allLines, linesInClip, linesLeft } from "./voicesLogic";
 import { linesLate, linesLateText } from "./linesLate";
 import "./voices.css";
 
@@ -43,7 +43,9 @@ export function SpokenLinesCard({ story, project, disabled, playheadS, onAdd, ad
   const [job, setJob] = useState<SpeakJob | null>(null);
   const [speech, setSpeech] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const total = allLines(project).length;
+  const all = allLines(project).length;
+  const inClip = linesInClip(project);
+  const total = all - inClip; // the lines a voice speaks (D0260: the clip says the others)
   const left = linesLeft(project);
 
   useEffect(() => {
@@ -92,10 +94,15 @@ export function SpokenLinesCard({ story, project, disabled, playheadS, onAdd, ad
   return (
     <section className="flow-timeline__card" aria-labelledby="flow-lines-title" data-testid="spoken-lines-card">
       <h3 id="flow-lines-title">{t("flow.lines.card.title", { defaultValue: "Voice" })}</h3>
+      {inClip > 0 ? (
+        <p className="muted-text" data-testid="lines-in-clip">
+          {t("flow.lines.card.inClip", { defaultValue: "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in the voices set on Cast. Their clips' own sound is the dialogue.", n: inClip })}
+        </p>
+      ) : null}
       {total > 0 ? (
         <>
           <p className="muted-text">
-            {t("flow.lines.card.body", { defaultValue: "Each character speaks in their own voice, set on Cast. Lines with no speaker are read by the Narrator, set on Overview." })}
+            {t("flow.lines.card.bodyVoice", { defaultValue: "Lines of the Narrator, set on Overview, and of characters off screen are spoken by a voice: each character's own, set on Cast." })}
           </p>
           <p className="muted-text" role="status">
             {busy && job
@@ -141,7 +148,7 @@ export function SpokenLinesCard({ story, project, disabled, playheadS, onAdd, ad
             )}
           </div>
         </>
-      ) : (
+      ) : inClip > 0 ? null : (
         <p className="muted-text">
           {t("flow.lines.card.noLines", { defaultValue: "No shot has a spoken line yet. Write lines on Shots, or add one from the Voice Library." })}
         </p>

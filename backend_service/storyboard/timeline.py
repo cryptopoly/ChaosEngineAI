@@ -20,6 +20,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from backend_service.storyboard.clip_lines import speech_spans
 from backend_service.storyboard.clip_sound import native_db
 from backend_service.storyboard.models import Project, Shot
 
@@ -132,7 +133,12 @@ def compute_timeline(project: Project, ready_only: bool = False) -> Timeline:
         timeline.shots.append(span)
         prev = span
     timeline.total = prev.end if prev is not None else 0.0
+    from backend_service.storyboard.clip_lines import said_in_clips
+
+    said = said_in_clips(project)
     for clip in project.audio:
+        if clip.id in said:
+            continue  # D0260: the clip in use says this line itself; its older voice clip stays in the project, unheard
         if clip.status == "missing":
             timeline.problems.append(f"audio {clip.id} is missing its file and is left out")
             continue
@@ -264,6 +270,8 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
             "trim_out": round(span.source_out, 4),
             "speed": project.shot(span.id).speed,  # type: ignore[union-attr]
             "native_sound_db": _db(native_db(project, shot)),  # type: ignore[arg-type]
+            # D0260: where the clip says its own lines (seconds into the clip): music and ambience dip there
+            **({"speech": [[a, b] for a, b in spans]} if (spans := speech_spans(shot)) else {}),  # type: ignore[arg-type]
             "transition_in": {"type": span.transition_type, "seconds": round(span.transition_seconds, 4)},
         })
     audio: list[dict[str, Any]] = []

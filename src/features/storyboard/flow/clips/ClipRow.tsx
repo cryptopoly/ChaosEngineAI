@@ -26,6 +26,7 @@ import { SizeSwitch } from "./SizeSwitch";
 import { WriterPick } from "../rest/DoTheRest";
 import { isWriterPick } from "../rest/restLogic";
 import { ClipMusicNote } from "../../sound/ClipMusicNote";
+import { ClipLinesNote } from "../../voices/ClipLinesNote";
 
 export interface ClipRowProps {
   project: StoryboardProject;
@@ -57,6 +58,9 @@ export interface ClipRowProps {
   noClock?: boolean;
   /** B1491: keep (or mute again) the clip's own sound when music was found in it. */
   onKeepMusic?: (keep: boolean) => void;
+  /** D0260: a clip heard not to say its lines: move them to a voice, or make the clip again. */
+  onLinesVoice?: (lineIds: string[]) => void;
+  onRemake?: () => void;
 }
 
 export function ClipRow(props: ClipRowProps) {
@@ -173,6 +177,10 @@ export function ClipRow(props: ClipRowProps) {
         ) : null}
         {locked ? <p className="muted-text">{locked}</p> : null}
         {props.onKeepMusic ? <ClipMusicNote shot={shot} disabled={hold !== null} onKeep={props.onKeepMusic} /> : null}
+        {props.onLinesVoice && props.onRemake ? (
+          <ClipLinesNote shot={shot} disabled={hold !== null || busy} onVoice={props.onLinesVoice}
+            onRemake={off === null ? props.onRemake : () => undefined} />
+        ) : null}
         {props.notice}
       </div>
     </section>

@@ -3546,7 +3546,8 @@
       "carryOn": "Continuer",
       "export": "Export",
       "carrying": "Continue seul · {hours} h {minutes} min restantes.",
-      "stop": "Arrêter"
+      "stop": "Arrêter",
+      "lines": "{inClip, plural, one {# réplique est dite dans son clip} other {# répliques sont dites dans leurs clips}} par les personnes à l'image ; {voice, plural, =0 {aucune n'est lue par une voix.} one {# est lue par une voix.} other {# sont lues par une voix.}}"
     },
     "name": "Chef",
     "pause": {
@@ -3776,12 +3777,15 @@
         "hearOf": null,
         "stop": null,
         "hear": null,
-        "note": null,
         "allSet": null,
         "pick": null,
         "shared": null,
         "noteAutomatic": null,
-        "pickFailed": null
+        "pickFailed": null,
+        "wordsLabel": "La voix de {name} dans les clips",
+        "wordsAutomatic": "Automatique : lue d'après l'apparence, par exemple une voix de femme âgée, douce, lente",
+        "wordsNote": "Quand {name} est à l'image, le clip dit ses répliques avec cette voix : âge, accent, ton et rythme.",
+        "noteOffScreen": "Les répliques que {name} dit hors champ utilisent cette voix."
       }
     },
     "style": {
@@ -4126,7 +4130,8 @@
         "stylePickedUploads": "Les images faites ici utilisent l’image de style choisie ; {n, plural, one {# image à vous garde son propre aspect.} other {# images à vous gardent leur propre aspect.}}",
         "uncast": "{names} {count, plural, one {est nommé dans {n, plural, one {# plan} other {# plans}} et n’est pas dans la distribution} other {sont nommés dans {n, plural, one {# plan} other {# plans}} et ne sont pas dans la distribution}}, un visage peut donc changer d’un plan à l’autre.",
         "castInNoShot": "{name} n’est dans aucun plan.",
-        "noPicture": "{n, plural, one {Le plan {shots} a un clip fait à partir des mots seuls, sans image du plan,} other {Les plans {shots} ont des clips faits à partir des mots seuls, sans image du plan,}} donc les images des personnages et du style n’y ont pas servi : visages et lieux peuvent changer. Faites leurs images, puis refaites leurs clips."
+        "noPicture": "{n, plural, one {Le plan {shots} a un clip fait à partir des mots seuls, sans image du plan,} other {Les plans {shots} ont des clips faits à partir des mots seuls, sans image du plan,}} donc les images des personnages et du style n’y ont pas servi : visages et lieux peuvent changer. Faites leurs images, puis refaites leurs clips.",
+        "unheard": "{n, plural, one {Le plan {shots} ne dit peut-être pas ses répliques :} other {Les plans {shots} ne disent peut-être pas leurs répliques :}} le clip a été fait deux fois et ses mots n'ont toujours pas été bien entendus. Dans Clips, faites-les lire par une voix ou refaites le clip."
       },
       "level": {
         "stop": "Bloque l’export :",
@@ -4325,7 +4330,8 @@
         "ambienceWork": null,
         "voiceModel": null,
         "voicesPicked": null,
-        "soundModel": null
+        "soundModel": null,
+        "inClip": "{n, plural, one {# réplique est dite} other {# répliques sont dites}} dans les clips par les personnes à l'image, avec leur propre voix ; seules les répliques du narrateur et celles dites hors champ sont lues par une voix."
       },
       "name": "Faire le reste",
       "needsBrief": null
@@ -4352,7 +4358,6 @@
       "failed": null,
       "card": {
         "title": null,
-        "body": null,
         "speaking": null,
         "left": null,
         "done": null,
@@ -4360,7 +4365,9 @@
         "speak": null,
         "allLeft": null,
         "noVoice": null,
-        "noLines": null
+        "noLines": null,
+        "inClip": "{n, plural, one {# réplique est dite} other {# répliques sont dites}} dans les clips par les personnes à l'image, avec les voix choisies dans Distribution. Le son propre de ces clips est le dialogue.",
+        "bodyVoice": "Les répliques du narrateur (réglé dans Aperçu) et des personnages hors champ sont lues par une voix : celle de chaque personnage, réglée dans Distribution."
       },
       "spoken": null,
       "stale": null,
@@ -4377,7 +4384,8 @@
       "late": {
         "pastEnd": "{n, plural, one {# réplique dépasse} other {# répliques dépassent}} la fin du film, donc {seconds} s de parole sont coupées. Raccourcissez les répliques dans Plans, ou refaites ces clips : un clip refait s'allonge pour ses répliques, jusqu'à 8 s.",
         "pastShot": "Les répliques {n, plural, one {de # plan dépassent sa fin} other {de # plans dépassent leur fin}} et s'entendent sur le plan suivant. Raccourcissez les répliques dans Plans, ou refaites ces clips : un clip refait s'allonge pour ses répliques, jusqu'à 8 s."
-      }
+      },
+      "inClip": "Dite dans le clip"
     },
     "checks": {
       "label": null,
@@ -4439,7 +4447,13 @@
       "noModel": null,
       "startFailed": null
     },
-    "doTheRestShort": null
+    "doTheRestShort": null,
+    "clipLines": {
+      "unheard": "Ce clip ne dit peut-être pas {n, plural, one {sa réplique} other {ses répliques}}. On a entendu : \"{heard}\"",
+      "silent": "Aucune parole n'a été entendue dans ce clip : il ne dit peut-être pas {n, plural, one {sa réplique} other {ses répliques}}.",
+      "voice": "La faire lire par une voix",
+      "remake": "Refaire le clip"
+    }
   },
   "colourFinish": {
     "shotN": null,

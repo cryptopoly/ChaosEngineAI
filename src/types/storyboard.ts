@@ -78,6 +78,9 @@ export interface StoryboardReference {
   picked?: string | null;
   /** B1489, characters only: the voice id all their lines are spoken with; null or absent: picked when first spoken. */
   voice?: string | null;
+  /** D0260, characters only: how they sound when the clip says their lines (age, sex, accent, tone, pace); null or
+   * absent: read from their name and look. */
+  voiceDescription?: string | null;
 }
 
 /** One line said aloud in a shot (B1489). `speaker` is a character id; null is the narrator (the film's voice). */
@@ -88,6 +91,8 @@ export interface StoryboardSpokenLine {
   /** The voice clip made from it (in `audio`), and the voice it was made with; null until spoken. */
   clipId: string | null;
   voiceUsed: string | null;
+  /** D0260: spoken by a voice even when its speaker is in the picture ("Speak it with a voice instead"). */
+  useVoice?: boolean;
 }
 
 /** A line as the ops take it: `speaker` a character id (or name), empty or null for the narrator. */
@@ -95,6 +100,7 @@ export interface StoryboardLineArg {
   id?: string;
   speaker?: string | null;
   text: string;
+  useVoice?: boolean;
 }
 
 export interface StoryboardReferences {
@@ -166,6 +172,18 @@ export interface StoryboardTake {
   renderPass?: StoryboardRenderPass;
   /** The clip's own sound, measured after it was made (B1491); absent or null: not measured yet. */
   sound?: StoryboardTakeSound | null;
+  /** D0260: the lines the clip was made to say itself, and what speech-to-text heard in it; absent: none. */
+  speech?: StoryboardClipSpeech | null;
+}
+
+/** D0260: `ok` null when no speech-to-text could check it here; `spans` seconds into the clip where speech was heard. */
+export interface StoryboardClipSpeech {
+  lines: Array<{ id: string; text: string }>;
+  heard: string;
+  wordError: number | null;
+  ok: boolean | null;
+  spans: Array<[number, number]>;
+  tries: number;
 }
 
 /** A clip's own sound (B1491): its level and the held notes found in it (`music`: enough to be music). */
@@ -668,6 +686,8 @@ export interface StoryboardGuide {
   lines?: StoryboardLinesLate;
   /** Shots whose clip was made from words alone while the film has cast or style pictures (B1525 fix D). */
   noPicture?: string[];
+  /** D0260: shots whose clip was heard not to say its lines, even after one remake. */
+  unheard?: string[];
 }
 
 /** `pastShot`: shots whose lines run on past the shot; `pastEnd`: lines that run past the film's end, cut off there. */
@@ -870,7 +890,7 @@ export interface StoryboardOpArgs {
   /** `image` and `images` take local paths, `upload:` handles, or a `media/` path of this project (a shot still). */
   add_reference: { kind: StoryboardReferenceKind; name?: string; description?: string; image?: string; images?: string[]; [IN_EVERY_SHOT]?: boolean };
   /** `image` replaces every picture; `addImage` appends one (four at most); `removeImage` drops one by position; `palette` trims a style's colours. */
-  edit_reference: { refId: string; name?: string; description?: string; image?: string; addImage?: string; removeImage?: number; palette?: string[]; [IN_EVERY_SHOT]?: boolean; voice?: string };
+  edit_reference: { refId: string; name?: string; description?: string; image?: string; addImage?: string; removeImage?: number; palette?: string[]; [IN_EVERY_SHOT]?: boolean; voice?: string; voiceDescription?: string };
   remove_reference: { refId: string };
   add_shot: StoryboardShotFields & { index?: number };
   edit_shot: StoryboardShotFields & { shotId: string };
@@ -942,10 +962,12 @@ export interface StoryboardOpArgs {
   set_shot_cast: { shotId: string; characters: string[] };
   set_lines: { shotId: string; lines: StoryboardLineArg[] };
   set_voices: { voices: Record<string, string | null> };
+  /** D0260: lines the clip would say, spoken by a voice instead (or back to the clip with `useVoice: false`). */
+  line_voice: { shotId: string; lineIds: string[]; useVoice?: boolean };
   /** Schema 4: many shots' lengths in one step (one Undo), 0.5 to 60 s each. */
   set_lengths: { seconds: Record<string, number> };
   /** WP3: the characters the writer suggested, in one Undo; at most one becomes in every shot. */
-  add_characters: { characters: { name: string; description?: string; inEveryShot?: boolean }[]; tickNamed?: boolean };
+  add_characters: { characters: { name: string; description?: string; inEveryShot?: boolean; voiceDescription?: string }[]; tickNamed?: boolean };
   /** WP3: a picture of your own (path, `upload:` handle or `media/` path) as a candidate; not undoable. */
   add_own_candidate: { refId: string; source: string };
 }

@@ -71,6 +71,10 @@ def fingerprint(project: Project, shot: Shot) -> str:
         if shot.vocalSinging:  # the singing wording changes the prompt; the take count does not change a take
             basis["vocalSinging"] = True
     take = shot.active()
+    if take is not None and take.speech is not None:  # D0260: a clip that says its lines is stale once they change
+        from backend_service.storyboard.clip_lines import on_screen
+
+        basis["lines"] = [[line.id, line.text, line.speaker] for line in on_screen(project, shot)]
     used = (take.settings or {}).get("style") if take is not None else None
     if used in ("pictures", "words"):  # only a take that used the style turns stale when the style changes
         basis["style"] = style_basis(project, shot, str(used))

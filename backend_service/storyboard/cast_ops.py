@@ -25,6 +25,7 @@ class SuggestedCharacter(BaseModel):
     name: Line
     description: Prompt = ""
     inEveryShot: bool = False
+    voiceDescription: Line | None = None  # how they sound in a clip (D0260), when the writer gave it
 
 
 class AddCharacters(_Args):
@@ -46,7 +47,8 @@ def add_characters(p: Project, folder: Path, a: AddCharacters) -> None:
     for item in a.characters:
         every = item.inEveryShot and not lead_taken
         lead_taken = lead_taken or every
-        ref = Reference(id=new_id("r"), name=item.name, description=item.description, inEveryShot=every)
+        ref = Reference(id=new_id("r"), name=item.name, description=item.description, inEveryShot=every,
+                        voiceDescription=" ".join((item.voiceDescription or "").split()) or None)
         p.references.characters.append(ref)
         if a.tickNamed and not every:
             _tick_named(p, ref)

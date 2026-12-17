@@ -159,6 +159,21 @@ def _still(data: dict[str, Any], trim_out: Any, where: str) -> bool:
     return still
 
 
+def _spans(value: Any, where: str) -> list[tuple[float, float]]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or len(value) > 100:
+        raise _fail(where, "must be a list of at most 100 [start, end] pairs")
+    out = []
+    for i, pair in enumerate(value):
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            raise _fail(f"{where}[{i}]", "must be [start, end]")
+        a = _num(pair[0], f"{where}[{i}][0]", lo=0.0, hi=3600.0)
+        b = _num(pair[1], f"{where}[{i}][1]", lo=a, hi=3600.0)
+        out.append((a, b))
+    return out
+
+
 @dataclass
 class ShotInput:
     id: str
@@ -171,6 +186,8 @@ class ShotInput:
     transition_in: Transition = field(default_factory=Transition)
     still: bool = False  # ``video`` is a picture held from trim_in to trim_out (the Editor's pictures)
     match_ref: str | None = None  # the shot whose colour this one is moved toward (``colour.py``); None: not matched
+    # D0260: (start, end) seconds into the clip where it says its own lines; music and ambience dip under them
+    speech: list[tuple[float, float]] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: Any, where: str = "shot") -> "ShotInput":
@@ -190,6 +207,7 @@ class ShotInput:
             transition_in=Transition.from_dict(data.get("transition_in"), f"{where}.transition_in"),
             still=_still(data, trim_out, where),
             match_ref=_ident(data["match_ref"], f"{where}.match_ref") if data.get("match_ref") is not None else None,
+            speech=_spans(data.get("speech"), f"{where}.speech"),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -200,6 +218,7 @@ class ShotInput:
             "transition_in": self.transition_in.to_dict(),
             **({"still": True} if self.still else {}),
             **({"match_ref": self.match_ref} if self.match_ref else {}),
+            **({"speech": [[a, b] for a, b in self.speech]} if self.speech else {}),
         }
 
 

@@ -3546,7 +3546,8 @@
       "carryOn": "계속",
       "export": "내보내기",
       "carrying": "스스로 계속하는 중 · {hours}시간 {minutes}분 남음.",
-      "stop": "중지"
+      "stop": "중지",
+      "lines": "화면 속 인물이 클립에서 말하는 대사 {inClip}개, 음성으로 읽는 대사 {voice}개."
     },
     "name": "리더",
     "pause": {
@@ -3776,12 +3777,15 @@
         "hearOf": null,
         "stop": null,
         "hear": null,
-        "note": null,
         "allSet": null,
         "pick": null,
         "shared": null,
         "noteAutomatic": null,
-        "pickFailed": null
+        "pickFailed": null,
+        "wordsLabel": "클립 속 {name}의 목소리",
+        "wordsAutomatic": "자동: 외모에서 읽음. 예: 나이 든 여성의 목소리, 부드럽고 느림",
+        "wordsNote": "{name}이(가) 화면에 있으면 클립이 이 목소리로 대사를 말합니다: 나이, 억양, 톤, 속도.",
+        "noteOffScreen": "{name}이(가) 화면 밖에서 하는 대사는 이 목소리를 씁니다."
       }
     },
     "style": {
@@ -4126,7 +4130,8 @@
         "stylePickedUploads": "여기서 만든 이미지는 고른 스타일 이미지를 사용합니다. {n, plural, other {직접 넣은 이미지 #개는 원래 모습을 유지합니다.}}",
         "uncast": "{names}은(는) 샷 {n}개에 이름이 나오지만 등장인물에 없습니다. 샷마다 얼굴이 달라질 수 있습니다.",
         "castInNoShot": "{name}은(는) 어느 샷에도 없습니다.",
-        "noPicture": "{n, plural, other {컷 {shots}의 클립은 컷 이미지 없이 글만으로 만들어져}} 캐스트와 스타일 이미지가 쓰이지 않았습니다. 얼굴과 장소가 달라질 수 있습니다. 이미지를 먼저 만든 뒤 클립을 다시 만드세요."
+        "noPicture": "{n, plural, other {컷 {shots}의 클립은 컷 이미지 없이 글만으로 만들어져}} 캐스트와 스타일 이미지가 쓰이지 않았습니다. 얼굴과 장소가 달라질 수 있습니다. 이미지를 먼저 만든 뒤 클립을 다시 만드세요.",
+        "unheard": "컷 {shots}이(가) 대사를 말하지 않았을 수 있습니다. 클립을 두 번 만들었지만 말이 제대로 들리지 않았습니다. 클립 단계에서 음성으로 읽거나 클립을 다시 만드세요."
       },
       "level": {
         "stop": "내보내기를 막음:",
@@ -4325,7 +4330,8 @@
         "ambienceWork": null,
         "voiceModel": null,
         "voicesPicked": null,
-        "soundModel": null
+        "soundModel": null,
+        "inClip": "대사 {n}개는 화면 속 인물이 자기 목소리로 클립 안에서 말합니다. 내레이터 대사와 화면 밖 대사만 음성으로 읽습니다."
       },
       "name": "나머지 작업",
       "needsBrief": null
@@ -4352,7 +4358,6 @@
       "failed": null,
       "card": {
         "title": null,
-        "body": null,
         "speaking": null,
         "left": null,
         "done": null,
@@ -4360,7 +4365,9 @@
         "speak": null,
         "allLeft": null,
         "noVoice": null,
-        "noLines": null
+        "noLines": null,
+        "inClip": "대사 {n}개는 화면 속 인물이 캐스트에서 정한 목소리로 클립 안에서 말합니다. 이 클립들의 자체 소리가 대화입니다.",
+        "bodyVoice": "내레이터(개요에서 설정)와 화면 밖 인물의 대사는 음성으로 읽습니다. 인물마다 캐스트에서 정한 자기 목소리를 씁니다."
       },
       "spoken": null,
       "stale": null,
@@ -4377,7 +4384,8 @@
       "late": {
         "pastEnd": "대사 {n}개가 영화 끝을 넘어가서 음성 {seconds}초가 잘립니다. 컷 단계에서 대사를 줄이거나 해당 클립을 다시 만드세요. 다시 만든 클립은 대사에 맞춰 최대 8초까지 늘어납니다.",
         "pastShot": "컷 {n}개의 대사가 컷 끝을 넘어 다음 컷 위로 들립니다. 컷 단계에서 대사를 줄이거나 해당 클립을 다시 만드세요. 다시 만든 클립은 대사에 맞춰 최대 8초까지 늘어납니다."
-      }
+      },
+      "inClip": "클립에서 말함"
     },
     "checks": {
       "label": null,
@@ -4439,7 +4447,13 @@
       "noModel": null,
       "startFailed": null
     },
-    "doTheRestShort": null
+    "doTheRestShort": null,
+    "clipLines": {
+      "unheard": "이 클립이 대사 {n}개를 말하지 않았을 수 있습니다. 들린 내용: \"{heard}\"",
+      "silent": "이 클립에서 말소리가 들리지 않아 대사 {n}개를 말하지 않았을 수 있습니다.",
+      "voice": "대신 음성으로 읽기",
+      "remake": "클립 다시 만들기"
+    }
   },
   "colourFinish": {
     "shotN": null,

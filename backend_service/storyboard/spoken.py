@@ -23,7 +23,7 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend_service.storyboard import audio_level, batch_turn, cast_voices, line_fit, media
+from backend_service.storyboard import audio_level, batch_turn, cast_voices, clip_lines, line_fit, media
 from backend_service.storyboard.models import Anchor, AudioClip, AudioSource, Project, Shot, SpokenLine, new_id
 
 LEAD_IN = line_fit.LEAD_IN  # seconds into the shot before its first line
@@ -56,12 +56,15 @@ def _clip_ok(project: Project, line: SpokenLine) -> bool:
 
 
 def left(project: Project, fallback: str | None = None, shot_ids: list[str] | None = None) -> list[tuple[Shot, SpokenLine]]:
-    """The lines still to speak, in film order. A speaker with no voice yet counts: speaking picks one first."""
+    """The lines still to speak, in film order. A speaker with no voice yet counts: speaking picks one first. A line
+    the shot's clip says itself, or will say once it is made (D0260, ``clip_lines.in_clip``), is not spoken."""
     out = []
     for shot in sorted(project.shots, key=lambda s: s.order):
         if shot_ids is not None and shot.id not in shot_ids:
             continue
         for line in shot.lines:
+            if clip_lines.in_clip(project, shot, line):
+                continue
             voice = cast_voices.voice_for(project, line, fallback)
             if not _clip_ok(project, line) or (voice is not None and line.voiceUsed != voice) or (
                     line.speaker and project.reference(line.speaker) is not None
@@ -72,6 +75,11 @@ def left(project: Project, fallback: str | None = None, shot_ids: list[str] | No
 
 def line_count(project: Project) -> int:
     return sum(len(shot.lines) for shot in project.shots)
+
+
+def in_clip_count(project: Project) -> int:
+    """Lines the clips say themselves, or will once made (D0260)."""
+    return sum(1 for shot in project.shots for line in shot.lines if clip_lines.in_clip(project, shot, line))
 
 
 def default_voice() -> str:
@@ -128,6 +136,9 @@ def start(store: Any, project_id: str, shot_ids: list[str] | None = None, speake
         raise ValueError("The lines of this film are being spoken already.")
     count = len(left(project, None, shot_ids))
     if not count:
+        if in_clip_count(project) and shot_ids is None:
+            raise ValueError("Every line is spoken already, or is said by its clip: the lines of the people in the "
+                             "picture are made with the clips.")
         raise ValueError("Every line is spoken already." if line_count(project) else "No shot has a spoken line yet.")
     job = SpeakJob(id=new_id("sj"), projectId=project_id, total=count, createdAt=time.time())
     run = _Run(job, store, speaker or real_speaker(job.id, f"{project.name}: spoken lines"), voices or list_voices,

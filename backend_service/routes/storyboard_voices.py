@@ -33,10 +33,12 @@ class SpeakRequest(BaseModel):
 
 @router.get("/api/storyboard/projects/{project_id}/lines")
 def lines_state(project_id: str) -> dict[str, Any]:
-    """``{total, left, speech, jobs}``: ``speech`` is why no line can be spoken here, None when one can."""
+    """``{total, left, speech, inClip, jobs}``: ``speech`` is why no line can be spoken here, None when one can;
+    ``inClip`` how many lines the clips say themselves (D0260)."""
     shared = _shared()
     project = shared._guard(shared.get_store().load, project_id)
     return {"total": spoken.line_count(project), "left": len(spoken.left(project)), "speech": spoken.can_speak(),
+            "inClip": spoken.in_clip_count(project),
             "jobs": [job.model_dump(mode="json") for job in spoken.of_project(project_id)]}
 
 

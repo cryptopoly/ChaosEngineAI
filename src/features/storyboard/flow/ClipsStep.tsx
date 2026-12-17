@@ -230,7 +230,9 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
             onOpen={(takeId) => setOverlay({ kind: "view", shotId: shot.id, takeId, prefer: "clip" })}
             onTakes={() => setOverlay({ kind: "takes", shotId: shot.id })}
             onGoPictures={() => onTab("pictures")}
-            onKeepMusic={(keep) => void story.op("edit_shot", { shotId: shot.id, keepClipMusic: keep })} />
+            onKeepMusic={(keep) => void story.op("edit_shot", { shotId: shot.id, keepClipMusic: keep })}
+            onLinesVoice={(lineIds) => void story.op("line_voice", { shotId: shot.id, lineIds })}
+            onRemake={() => void story.startBatch("redo-clip", [shot.id], false, false)} />
         );
       })}
       <ShotOverlays overlay={overlay} onClose={() => setOverlay(null)} story={story} project={project} guide={guide} deps={deps} />

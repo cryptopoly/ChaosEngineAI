@@ -119,7 +119,7 @@ class MalformedPlanReplyTests(StoreCase):
         self.assertEqual(out["changes"]["add"][0]["seconds"], 1.0)
         out = self.ask(planner.propose, '{"shots": [{"title": "a", "stillPrompt": "b", "seconds": Infinity}]}',
                        "a film", None, None)
-        self.assertEqual(out["shots"][0]["seconds"], 10.0)
+        self.assertEqual(out["shots"][0]["seconds"], 5.0)  # a new list asks for 5 s shots at most (D0247)
 
     def test_propose_with_shots_that_are_not_a_list(self):
         from backend_service.storyboard import planner

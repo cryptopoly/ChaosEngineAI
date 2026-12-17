@@ -80,11 +80,11 @@ class LengthFitTests(StoreCase):
     def test_a_long_reply_comes_back_at_the_asked_length(self):
         """2026-12-15 brief of 1 minute: the shots must add up to 60 s, not 46 s or 84 s."""
         p = self.op(self.new(), "set_plan", brief="A one-minute trailer", filmSeconds=60)
-        runtime = FakeRuntime([{"shots": _shots(12, 7)}])
+        runtime = FakeRuntime([{"shots": _shots(13, 7)}])  # cut to 5 s a shot (D0247): 65 s, fitted down to 60
         out = planner.propose(fake_state(runtime), p, self.folder(p), p.plan.brief, 60, None, None)
-        self.assertEqual((out["total"], len(out["shots"])), (60.0, 12))
+        self.assertEqual((out["total"], len(out["shots"])), (60.0, 13))
         self.assertGreater(out["fitted"], 0)
-        just = FakeRuntime([{"shots": _shots(8, 6)}])  # 48 s: within 10 % of 60 is no fill call, but still fitted
+        just = FakeRuntime([{"shots": _shots(12, 4)}])  # 48 s: short, lengthened within 5 s a shot, no fill call
         out = planner.propose(fake_state(just), p, self.folder(p), p.plan.brief, 60, None, None)
         self.assertEqual((len(just.calls), out["total"]), (1, 60.0))
         capped = planner.propose(fake_state(FakeRuntime([{"shots": _shots(15, 4)}])), p, self.folder(p), p.plan.brief, 60,
@@ -102,7 +102,7 @@ class TitleCardTests(StoreCase):
     def test_a_shot_written_as_the_end_card_is_left_out_and_the_card_is_kept(self):
         brief = 'A 30 s trailer that ends on the title "The Last Light" on an end card.'
         p = self.op(self.new(), "set_plan", brief=brief, filmSeconds=30)
-        reply = {"shots": _shots(4, 6) + [{"title": "End card", "stillPrompt": "Black, the title in gold letters",
+        reply = {"shots": _shots(6, 5) + [{"title": "End card", "stillPrompt": "Black, the title in gold letters",
                                            "motionPrompt": "", "seconds": 4}]}
         runtime = FakeRuntime([reply])
         out = planner.propose(fake_state(runtime), p, self.folder(p), brief, 30, None, None)
@@ -166,7 +166,7 @@ class PlanStatusRouteTests(StoryboardRouteCase):
 
     def test_suggest_then_apply_with_a_rewrite(self):
         pid, data = self.create(shots=0)
-        runtime = FakeRuntime([{"shots": _shots(4, 5)}, {"stillPrompt": "A new picture", "why": "Fresh."}])
+        runtime = FakeRuntime([{"shots": _shots(6, 5)}, {"stillPrompt": "A new picture", "why": "Fresh."}])
         state = self.client.app.state.chaosengine
         with mock.patch.object(state, "runtime", runtime), \
                 mock.patch("backend_service.lead.ready.longest_clip", return_value=None):

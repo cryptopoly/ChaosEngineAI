@@ -3546,7 +3546,8 @@
       "carryOn": "Weitermachen",
       "export": "Export",
       "carrying": "Macht von selbst weiter · noch {hours} h {minutes} min.",
-      "stop": "Stoppen"
+      "stop": "Stoppen",
+      "lines": "{inClip, plural, one {# Zeile wird in ihrem Clip} other {# Zeilen werden in ihren Clips}} von den Personen im Bild gesprochen; {voice, plural, =0 {keine Zeile spricht eine Stimme.} one {# spricht eine Stimme.} other {# spricht eine Stimme.}}"
     },
     "name": "Leitung",
     "pause": {
@@ -3776,12 +3777,15 @@
         "hearOf": null,
         "stop": null,
         "hear": null,
-        "note": null,
         "allSet": null,
         "pick": null,
         "shared": null,
         "noteAutomatic": null,
-        "pickFailed": null
+        "pickFailed": null,
+        "wordsLabel": "Wie {name} in den Clips klingt",
+        "wordsAutomatic": "Automatisch: aus dem Aussehen gelesen, zum Beispiel die Stimme einer älteren Frau, leise, langsam",
+        "wordsNote": "Ist {name} im Bild, spricht der Clip die Zeilen mit dieser Stimme: Alter, Akzent, Ton und Tempo.",
+        "noteOffScreen": "Zeilen, die {name} außerhalb des Bildes spricht, nutzen diese Stimme."
       }
     },
     "style": {
@@ -4126,7 +4130,8 @@
         "stylePickedUploads": "Die hier erstellten Bilder nutzen das gewählte Stilbild; {n, plural, one {# eigenes Bild behält seinen eigenen Look.} other {# eigene Bilder behalten ihren eigenen Look.}}",
         "uncast": "{names} {count, plural, one {wird in {n, plural, one {# Shot} other {# Shots}} genannt und ist nicht in der Besetzung} other {werden in {n, plural, one {# Shot} other {# Shots}} genannt und sind nicht in der Besetzung}}, daher kann sich ein Gesicht von Shot zu Shot ändern.",
         "castInNoShot": "{name} ist in keinem Shot.",
-        "noPicture": "{n, plural, one {Shot {shots} hat einen Clip, der nur aus Worten entstand, ohne Bild des Shots,} other {Die Shots {shots} haben Clips, die nur aus Worten entstanden, ohne Bild des Shots,}} daher wurden die Bilder der Figuren und des Stils dort nicht genutzt: Gesichter und Orte können sich ändern. Erst die Bilder machen, dann die Clips neu."
+        "noPicture": "{n, plural, one {Shot {shots} hat einen Clip, der nur aus Worten entstand, ohne Bild des Shots,} other {Die Shots {shots} haben Clips, die nur aus Worten entstanden, ohne Bild des Shots,}} daher wurden die Bilder der Figuren und des Stils dort nicht genutzt: Gesichter und Orte können sich ändern. Erst die Bilder machen, dann die Clips neu.",
+        "unheard": "{n, plural, one {Shot {shots} spricht seine Zeilen vielleicht nicht:} other {Die Shots {shots} sprechen ihre Zeilen vielleicht nicht:}} der Clip wurde zweimal gemacht und seine Worte wurden trotzdem nicht richtig gehört. Unter Clips mit einer Stimme sprechen lassen oder den Clip neu machen."
       },
       "level": {
         "stop": "Hält den Export auf:",
@@ -4325,7 +4330,8 @@
         "ambienceWork": null,
         "voiceModel": null,
         "voicesPicked": null,
-        "soundModel": null
+        "soundModel": null,
+        "inClip": "{n, plural, one {# Zeile wird} other {# Zeilen werden}} in den Clips von den Personen im Bild mit ihren eigenen Stimmen gesprochen; nur die Zeilen des Erzählers und Zeilen außerhalb des Bildes spricht eine Stimme."
       },
       "name": "Den Rest erledigen",
       "needsBrief": null
@@ -4352,7 +4358,6 @@
       "failed": null,
       "card": {
         "title": null,
-        "body": null,
         "speaking": null,
         "left": null,
         "done": null,
@@ -4360,7 +4365,9 @@
         "speak": null,
         "allLeft": null,
         "noVoice": null,
-        "noLines": null
+        "noLines": null,
+        "inClip": "{n, plural, one {# Zeile wird} other {# Zeilen werden}} in den Clips von den Personen im Bild gesprochen, mit den Stimmen aus der Besetzung. Der eigene Ton dieser Clips ist der Dialog.",
+        "bodyVoice": "Zeilen des Erzählers (in der Übersicht festgelegt) und von Figuren außerhalb des Bildes spricht eine Stimme: die eigene jeder Figur, festgelegt in der Besetzung."
       },
       "spoken": null,
       "stale": null,
@@ -4377,7 +4384,8 @@
       "late": {
         "pastEnd": "{n, plural, one {# gesprochene Zeile läuft} other {# gesprochene Zeilen laufen}} über das Ende des Films hinaus, daher werden {seconds} s Sprache abgeschnitten. Kürze die Zeilen unter Shots oder erstelle diese Clips neu: Ein neu erstellter Clip wächst mit seinen Zeilen, bis zu 8 s.",
         "pastShot": "Die Zeilen {n, plural, one {von # Shot laufen über sein Ende} other {von # Shots laufen über ihr Ende}} hinaus und sind über dem nächsten Shot zu hören. Kürze die Zeilen unter Shots oder erstelle diese Clips neu: Ein neu erstellter Clip wächst mit seinen Zeilen, bis zu 8 s."
-      }
+      },
+      "inClip": "Im Clip gesprochen"
     },
     "checks": {
       "label": null,
@@ -4439,7 +4447,13 @@
       "noModel": null,
       "startFailed": null
     },
-    "doTheRestShort": null
+    "doTheRestShort": null,
+    "clipLines": {
+      "unheard": "Dieser Clip spricht {n, plural, one {seine Zeile} other {seine Zeilen}} vielleicht nicht. Gehört wurde: \"{heard}\"",
+      "silent": "In diesem Clip wurde keine Sprache gehört, daher spricht er {n, plural, one {seine Zeile} other {seine Zeilen}} vielleicht nicht.",
+      "voice": "Stattdessen mit einer Stimme sprechen",
+      "remake": "Clip neu machen"
+    }
   },
   "colourFinish": {
     "shotN": null,

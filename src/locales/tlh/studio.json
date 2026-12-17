@@ -3546,7 +3546,8 @@
       "carryOn": null,
       "export": null,
       "carrying": null,
-      "stop": null
+      "stop": null,
+      "lines": null
     },
     "name": null,
     "pause": {
@@ -3776,12 +3777,15 @@
         "hearOf": null,
         "stop": null,
         "hear": null,
-        "note": null,
         "allSet": null,
         "pick": null,
         "shared": null,
         "noteAutomatic": null,
-        "pickFailed": null
+        "pickFailed": null,
+        "wordsLabel": null,
+        "wordsAutomatic": null,
+        "wordsNote": null,
+        "noteOffScreen": null
       }
     },
     "style": {
@@ -4126,7 +4130,8 @@
         "stylePickedUploads": null,
         "uncast": null,
         "castInNoShot": null,
-        "noPicture": null
+        "noPicture": null,
+        "unheard": null
       },
       "level": {
         "stop": null,
@@ -4325,7 +4330,8 @@
         "ambienceWork": null,
         "voiceModel": null,
         "voicesPicked": null,
-        "soundModel": null
+        "soundModel": null,
+        "inClip": null
       },
       "name": null,
       "needsBrief": null
@@ -4352,7 +4358,6 @@
       "failed": null,
       "card": {
         "title": null,
-        "body": null,
         "speaking": null,
         "left": null,
         "done": null,
@@ -4360,7 +4365,9 @@
         "speak": null,
         "allLeft": null,
         "noVoice": null,
-        "noLines": null
+        "noLines": null,
+        "inClip": null,
+        "bodyVoice": null
       },
       "spoken": null,
       "stale": null,
@@ -4377,7 +4384,8 @@
       "late": {
         "pastEnd": null,
         "pastShot": null
-      }
+      },
+      "inClip": null
     },
     "checks": {
       "label": null,
@@ -4439,7 +4447,13 @@
       "noModel": null,
       "startFailed": null
     },
-    "doTheRestShort": null
+    "doTheRestShort": null,
+    "clipLines": {
+      "unheard": null,
+      "silent": null,
+      "voice": null,
+      "remake": null
+    }
   },
   "colourFinish": {
     "shotN": null,

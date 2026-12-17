@@ -76,6 +76,8 @@ export interface LeadStatusLineProps {
   notes?: readonly LeadNote[];
   stepNames?: Record<RestStepId, string>;
   onStep?: (step: RestStepId) => void;
+  /** D0260: the film's lines said in their clips and spoken by a voice, said while a run goes and once it ends. */
+  lines?: { inClip: number; voice: number };
 }
 
 /** One of the run's own notes, in the owner's words. */
@@ -110,7 +112,7 @@ export function noteText(t: T, note: LeadNote): string {
  */
 export function LeadStatusLine({
   status, run, pause, facts, busy, onStop, onCarryOn, onExport, onUseSize, onReload, onGet, onDismiss,
-  picks = [], notes = [], stepNames, onStep,
+  picks = [], notes = [], stepNames, onStep, lines,
 }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
@@ -155,6 +157,14 @@ export function LeadStatusLine({
           </span>
         ) : null}
       </p>
+      {lines && lines.inClip > 0 && (status.active || status.state === "finished") ? (
+        <p className="muted-text lead-status__lines" data-testid="run-lines">
+          {t("lead.status.lines", {
+            defaultValue: "{inClip, plural, one {# line is said in its clip} other {# lines are said in their clips}} by the people in the picture; {voice, plural, =0 {no line is spoken by a voice.} one {# is spoken by a voice.} other {# are spoken by a voice.}}",
+            inClip: lines.inClip, voice: lines.voice,
+          })}
+        </p>
+      ) : null}
       <span className="lead-status__buttons">
         {button ? (
           <button type="button" className="primary-button stage-rail__button" disabled={busy} onClick={button.onClick}>{button.label}</button>

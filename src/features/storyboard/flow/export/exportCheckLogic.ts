@@ -33,7 +33,9 @@ export type FlowLine =
   /** Spoken lines that run past their shot or past the film's end (D0257, `guide.lines`). */
   | { id: "linesLate"; pastShot: string[]; pastEnd: number; cutSeconds: number }
   /** Shots whose clip came from words alone while the film has cast or style pictures (B1525 fix D, `guide.noPicture`). */
-  | { id: "noPicture"; shotIds: string[]; numbers: number[] };
+  | { id: "noPicture"; shotIds: string[]; numbers: number[] }
+  /** Shots whose clip was heard not to say its lines, even after one remake (D0260, `guide.unheard`). */
+  | { id: "unheard"; shotIds: string[]; numbers: number[] };
 
 export type CheckLine =
   | { level: CheckLevel; source: "guide"; code: string; message: string; shotIds: string[]; fix: ReadinessFix | null }
@@ -75,7 +77,7 @@ function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStag
 export function flowLines(
   project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
-  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture"> | null,
+  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture" | "unheard"> | null,
 ): FlowLine[] {
   const lines: FlowLine[] = [];
   const shots = project.shots.length;
@@ -96,6 +98,10 @@ export function flowLines(
   const noPicture = (guide?.noPicture ?? []).filter((id) => project.shots.some((shot) => shot.id === id));
   if (noPicture.length > 0) {
     lines.push({ id: "noPicture", shotIds: noPicture, numbers: noPicture.map((id) => project.shots.findIndex((shot) => shot.id === id) + 1) });
+  }
+  const unheard = (guide?.unheard ?? []).filter((id) => project.shots.some((shot) => shot.id === id));
+  if (unheard.length > 0) {
+    lines.push({ id: "unheard", shotIds: unheard, numbers: unheard.map((id) => project.shots.findIndex((shot) => shot.id === id) + 1) });
   }
   const target = project.plan?.filmSeconds ?? null;
   if (shots > 0 && target && !project.song) lines.push({ id: "length", target, ...filmLength(project, timeline, guide) });
@@ -139,6 +145,7 @@ function flowLevel(line: FlowLine): CheckLevel {
     case "drafts":
     case "linesLate":
     case "noPicture":
+    case "unheard":
       return "warn";
     case "length":
       return Math.abs(line.seconds - line.target) <= LENGTH_SLACK_SECONDS ? "ok" : "warn";
@@ -163,6 +170,8 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
       return { kind: "plan", tab: "shots", shotId: null };
     case "noPicture":
       return { kind: "storyboard", tab: "pictures", shotId: null };
+    case "unheard":
+      return { kind: "clips", tab: "clips", shotId: line.shotIds[0] ?? null };
     case "length":
       // Shots left out for want of a clip are made on Clips; a film written too long or short is fixed on Shots.
       return line.leftOut > 0 ? { kind: "clips", tab: "clips", shotId: null } : { kind: "plan", tab: "shots", shotId: null };

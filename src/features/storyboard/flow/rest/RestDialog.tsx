@@ -143,6 +143,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
   useDialogFocus(dialog, { onEscape: onCancel });
   const musicSeconds = musicSecondsFor(project.shots.map((shot) => shot.seconds), project.plan?.filmSeconds ?? null);
   const rows = useMemo(() => restRows(rest, project, musicSeconds), [rest, project, musicSeconds]);
+  const inClip = rest?.steps.find((step) => step.id === "timeline")?.inClip ?? 0;
   const [times, setTimes] = useState<Array<RestTime | null> | null>(null);
   useEffect(() => {
     let live = true;
@@ -280,6 +281,11 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
                   </li>
                 ))}
               </ul>
+              {inClip > 0 ? (
+                <p className="muted-text" data-testid="rest-in-clip">
+                  {t("flow.rest.dialog.inClip", { defaultValue: "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice.", n: inClip })}
+                </p>
+              ) : null}
               <dl className="flow-rest-dialog__models">
                 {models.map(([label, name]) => (
                   <div key={label}><dt>{label}</dt><dd>{name}</dd></div>

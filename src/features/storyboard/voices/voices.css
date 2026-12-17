@@ -93,3 +93,9 @@
 .voice-picker__failed {
   align-items: flex-start;
 }
+
+/* D0260: how a character sounds when a clip says their lines. */
+.flow-voice__words {
+  display: grid;
+  gap: 4px;
+}

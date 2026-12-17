@@ -1,8 +1,8 @@
 /**
  * A shot's spoken lines on the Shots step (B1489): who says each line (a cast member, or the narrator) and the words.
  * A line is saved when it loses focus or its speaker changes (`set_lines`, one Undo). Each line says whether it is
- * spoken, needs speaking again (its speaker's voice changed) or not spoken yet; the lines are spoken on Timeline, each
- * with its speaker's voice.
+ * said in the clip (D0260: its speaker is in the picture, so the clip model says it), spoken, needs speaking again (its
+ * speaker's voice changed) or not spoken yet; the other lines are spoken on Timeline, each with its speaker's voice.
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -61,8 +61,10 @@ export function ShotLines({ story, project, shot, number }: ShotLinesProps) {
   const stateLabel = (index: number) => {
     const line = shot.lines?.find((l) => l.id === rows[index].id);
     if (!line || line.text !== rows[index].text.trim()) return null;
-    const state = lineState(project, line);
-    return state === "spoken"
+    const state = lineState(project, line, shot);
+    return state === "inClip"
+      ? t("flow.lines.inClip", { defaultValue: "Said in the clip" })
+      : state === "spoken"
       ? t("flow.lines.spoken", { defaultValue: "Spoken" })
       : state === "stale"
         ? t("flow.lines.stale", { defaultValue: "New voice: speak it again" })

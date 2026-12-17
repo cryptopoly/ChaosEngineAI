@@ -28,6 +28,7 @@ import { leadHold } from "./lead/leadGate";
 import { holdReason, LeadHoldNote, LeadHoldProvider } from "./lead/LeadHold";
 import { leadPause } from "./lead/leadPause";
 import { useLeadReady } from "./lead/useLeadReady";
+import { allLines, linesInClip } from "./voices/voicesLogic";
 import { LeadStatusLine } from "./lead/LeadStatusLine";
 import { readDismissed, writeDismissed, writerPicksByStep } from "./lead/runNotes";
 import { leadStatus } from "./lead/leadStatus";
@@ -220,7 +221,8 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
           setDismissed(runKey);
           if (runKey) writeDismissed(project.id, runKey);
         }}
-        picks={writerPicksByStep(project)} notes={lead.lead?.notes ?? []} stepNames={stageNames} onStep={(step) => onTab(step)} />
+        picks={writerPicksByStep(project)} notes={lead.lead?.notes ?? []} stepNames={stageNames} onStep={(step) => onTab(step)}
+        lines={{ inClip: linesInClip(project), voice: allLines(project).length - linesInClip(project) }} />
     </div>
   ) : null;
   // The step line: the stage's own sentence, its place (Step n of 8) and Back and Next.

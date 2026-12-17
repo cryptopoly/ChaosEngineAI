@@ -3546,7 +3546,8 @@
       "carryOn": "繼續",
       "export": "匯出",
       "carrying": "自行繼續 · 還剩 {hours} 小時 {minutes} 分鐘。",
-      "stop": "停止"
+      "stop": "停止",
+      "lines": "畫面中的人物在片段裡說出 {inClip} 句台詞，語音朗讀 {voice} 句。"
     },
     "name": "負責人",
     "pause": {
@@ -3776,12 +3777,15 @@
         "hearOf": null,
         "stop": null,
         "hear": null,
-        "note": null,
         "allSet": null,
         "pick": null,
         "shared": null,
         "noteAutomatic": null,
-        "pickFailed": null
+        "pickFailed": null,
+        "wordsLabel": "{name} 在片段中的聲音",
+        "wordsAutomatic": "自動：根據外貌判斷，例如年長女性的聲音，輕柔，緩慢",
+        "wordsNote": "{name} 在畫面中時，片段會用這個聲音說出台詞：年齡、口音、音色和語速。",
+        "noteOffScreen": "{name} 在畫面外說的台詞使用這個聲音。"
       }
     },
     "style": {
@@ -4126,7 +4130,8 @@
         "stylePickedUploads": "這裡製作的畫面使用了選定的風格圖；{n, plural, other {# 張你自己的畫面保持各自的樣子。}}",
         "uncast": "{names} 出現在 {n} 個鏡頭裡，但不在角色裡，所以不同鏡頭裡的臉可能會變。",
         "castInNoShot": "{name} 不在任何鏡頭裡。",
-        "noPicture": "{n, plural, other {鏡頭 {shots} 的片段沒有鏡頭圖片，僅憑文字生成，}}因此沒有用到角色和風格圖片：面孔和地點可能變化。請先生成圖片，再重新生成片段。"
+        "noPicture": "{n, plural, other {鏡頭 {shots} 的片段沒有鏡頭圖片，僅憑文字生成，}}因此沒有用到角色和風格圖片：面孔和地點可能變化。請先生成圖片，再重新生成片段。",
+        "unheard": "鏡頭 {shots} 可能沒有說出台詞：片段已產生兩次，台詞仍未被正確聽到。請在片段中改用語音朗讀，或重新產生片段。"
       },
       "level": {
         "stop": "會阻止匯出：",
@@ -4325,7 +4330,8 @@
         "ambienceWork": null,
         "voiceModel": null,
         "voicesPicked": null,
-        "soundModel": null
+        "soundModel": null,
+        "inClip": "{n} 句台詞由畫面中的人物用自己的聲音在片段裡說出；只有旁白和畫面外的台詞由語音朗讀。"
       },
       "name": "完成剩下的",
       "needsBrief": null
@@ -4352,7 +4358,6 @@
       "failed": null,
       "card": {
         "title": null,
-        "body": null,
         "speaking": null,
         "left": null,
         "done": null,
@@ -4360,7 +4365,9 @@
         "speak": null,
         "allLeft": null,
         "noVoice": null,
-        "noLines": null
+        "noLines": null,
+        "inClip": "{n} 句台詞由畫面中的人物在片段裡說出，使用角色中設定的聲音。這些片段本身的聲音就是對白。",
+        "bodyVoice": "旁白（在概覽中設定）和畫面外角色的台詞由語音朗讀：每個角色用自己的聲音，在角色中設定。"
       },
       "spoken": null,
       "stale": null,
@@ -4377,7 +4384,8 @@
       "late": {
         "pastEnd": "{n} 句台詞超出了影片結尾，{seconds} 秒語音會被截掉。請在鏡頭中縮短台詞，或重新產生這些片段：重新產生的片段會隨台詞加長，最長 8 秒。",
         "pastShot": "{n} 個鏡頭的台詞超出了鏡頭結尾，會壓到下一個鏡頭上。請在鏡頭中縮短台詞，或重新產生這些片段：重新產生的片段會隨台詞加長，最長 8 秒。"
-      }
+      },
+      "inClip": "在片段中說出"
     },
     "checks": {
       "label": null,
@@ -4439,7 +4447,13 @@
       "noModel": null,
       "startFailed": null
     },
-    "doTheRestShort": null
+    "doTheRestShort": null,
+    "clipLines": {
+      "unheard": "這個片段可能沒有說出它的台詞（{n} 句）。聽到的是：\"{heard}\"",
+      "silent": "這個片段中沒有聽到說話聲，所以可能沒有說出它的台詞（{n} 句）。",
+      "voice": "改用語音朗讀",
+      "remake": "重新產生片段"
+    }
   },
   "colourFinish": {
     "shotN": null,

@@ -185,6 +185,16 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
           })}
         </>
       );
+    case "unheard":
+      return (
+        <>
+          {t("flow.export.line.unheard", {
+            defaultValue: "{n, plural, one {Shot {shots} may not say its lines:} other {Shots {shots} may not say their lines:}} the clip was made twice and its words were still not heard right. On Clips, speak them with a voice instead or remake the clip.",
+            n: line.numbers.length,
+            shots: line.numbers.join(", "),
+          })}
+        </>
+      );
     case "clipSound":
       return line.on
         ? <>{t("flow.export.line.clipSoundOn", { defaultValue: "The clips keep their own sound." })}</>

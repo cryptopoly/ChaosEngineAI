@@ -54,6 +54,8 @@ export interface RestPlan {
     /** B1491: the ambience beds the sound step makes, and from what (the sound model, or the clips' own sound). */
     ambience?: number;
     ambienceFrom?: "model" | "clips" | null;
+    /** D0260: lines the clips say themselves (made with the clips, never spoken on the sound step). */
+    inClip?: number;
   }>;
   current: RestStepId | null;
   /** Something is being made for the project now; false while the run only waits (re-run 17 Dec). Optional: older

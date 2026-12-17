@@ -3546,7 +3546,8 @@
       "carryOn": "Continuar",
       "export": "Exportar",
       "carrying": "Continua sozinho · faltam {hours} h {minutes} min.",
-      "stop": "Parar"
+      "stop": "Parar",
+      "lines": "{inClip, plural, one {# fala é dita no seu clipe} other {# falas são ditas nos seus clipes}} pelas pessoas na imagem; {voice, plural, =0 {nenhuma é lida por uma voz.} one {# é lida por uma voz.} other {# são lidas por uma voz.}}"
     },
     "name": "Líder",
     "pause": {
@@ -3776,12 +3777,15 @@
         "hearOf": null,
         "stop": null,
         "hear": null,
-        "note": null,
         "allSet": null,
         "pick": null,
         "shared": null,
         "noteAutomatic": null,
-        "pickFailed": null
+        "pickFailed": null,
+        "wordsLabel": "Como {name} soa nos clipes",
+        "wordsAutomatic": "Automático: lido da aparência, por exemplo a voz de uma senhora idosa, suave, lenta",
+        "wordsNote": "Quando {name} está na imagem, o clipe diz as falas com esta voz: idade, sotaque, tom e ritmo.",
+        "noteOffScreen": "As falas que {name} diz fora de cena usam esta voz."
       }
     },
     "style": {
@@ -4126,7 +4130,8 @@
         "stylePickedUploads": "As imagens feitas aqui usam a imagem de estilo escolhida; {n, plural, one {# imagem sua mantém o próprio visual.} other {# imagens suas mantêm o próprio visual.}}",
         "uncast": "{names} {count, plural, one {aparece em {n, plural, one {# plano} other {# planos}} e não está no elenco} other {aparecem em {n, plural, one {# plano} other {# planos}} e não estão no elenco}}, então um rosto pode mudar de um plano para outro.",
         "castInNoShot": "{name} não está em nenhum plano.",
-        "noPicture": "{n, plural, one {O plano {shots} tem um clipe feito só com palavras, sem imagem do plano,} other {Os planos {shots} têm clipes feitos só com palavras, sem imagem do plano,}} então as imagens do elenco e do estilo não foram usadas ali: rostos e lugares podem mudar. Faça as imagens deles e depois refaça os clipes."
+        "noPicture": "{n, plural, one {O plano {shots} tem um clipe feito só com palavras, sem imagem do plano,} other {Os planos {shots} têm clipes feitos só com palavras, sem imagem do plano,}} então as imagens do elenco e do estilo não foram usadas ali: rostos e lugares podem mudar. Faça as imagens deles e depois refaça os clipes.",
+        "unheard": "{n, plural, one {O plano {shots} talvez não diga suas falas:} other {Os planos {shots} talvez não digam suas falas:}} o clipe foi feito duas vezes e as palavras ainda não foram ouvidas direito. Em Clipes, leia com uma voz ou refaça o clipe."
       },
       "level": {
         "stop": "Impede a exportação:",
@@ -4325,7 +4330,8 @@
         "ambienceWork": null,
         "voiceModel": null,
         "voicesPicked": null,
-        "soundModel": null
+        "soundModel": null,
+        "inClip": "{n, plural, one {# fala é dita} other {# falas são ditas}} nos clipes pelas pessoas na imagem, com a própria voz; só as falas do narrador e as ditas fora de cena são lidas por uma voz."
       },
       "name": "Fazer o resto",
       "needsBrief": null
@@ -4352,7 +4358,6 @@
       "failed": null,
       "card": {
         "title": null,
-        "body": null,
         "speaking": null,
         "left": null,
         "done": null,
@@ -4360,7 +4365,9 @@
         "speak": null,
         "allLeft": null,
         "noVoice": null,
-        "noLines": null
+        "noLines": null,
+        "inClip": "{n, plural, one {# fala é dita} other {# falas são ditas}} nos clipes pelas pessoas na imagem, com as vozes escolhidas em Elenco. O som próprio desses clipes é o diálogo.",
+        "bodyVoice": "As falas do narrador (definido na Visão geral) e de personagens fora de cena são lidas por uma voz: a de cada personagem, definida em Elenco."
       },
       "spoken": null,
       "stale": null,
@@ -4377,7 +4384,8 @@
       "late": {
         "pastEnd": "{n, plural, one {# fala passa} other {# falas passam}} do fim do filme, então {seconds} s de fala são cortados. Encurte as falas em Planos ou refaça esses clipes: um clipe refeito cresce para caber as falas, até 8 s.",
         "pastShot": "As falas {n, plural, one {de # plano passam do fim dele} other {de # planos passam do fim deles}} e são ouvidas no plano seguinte. Encurte as falas em Planos ou refaça esses clipes: um clipe refeito cresce para caber as falas, até 8 s."
-      }
+      },
+      "inClip": "Dita no clipe"
     },
     "checks": {
       "label": null,
@@ -4439,7 +4447,13 @@
       "noModel": null,
       "startFailed": null
     },
-    "doTheRestShort": null
+    "doTheRestShort": null,
+    "clipLines": {
+      "unheard": "Este clipe talvez não diga {n, plural, one {sua fala} other {suas falas}}. Foi ouvido: \"{heard}\"",
+      "silent": "Nenhuma fala foi ouvida neste clipe, então talvez ele não diga {n, plural, one {sua fala} other {suas falas}}.",
+      "voice": "Ler com uma voz",
+      "remake": "Refazer o clipe"
+    }
   },
   "colourFinish": {
     "shotN": null,

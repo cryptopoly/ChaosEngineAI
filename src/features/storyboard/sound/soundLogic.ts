@@ -2,6 +2,7 @@
  * Film sound layers (B1491), pure: the sound settings with their defaults, the layers the card shows, and which
  * shots have music muted in their own sound (the same reading as `clip_sound.music_muted`).
  */
+import { lineCarried } from "../voices/voicesLogic";
 import type { StoryboardAudioClip, StoryboardProject, StoryboardShot, StoryboardSoundSettings } from "../../../types";
 
 export const SOUND_DEFAULTS: StoryboardSoundSettings = {
@@ -30,9 +31,10 @@ export function dbText(db: number): string {
 }
 
 /** The clip's own sound has music in it: "muted" in the film, "kept" by the owner, or null (none found). */
-export function clipMusic(shot: Pick<StoryboardShot, "takes" | "activeTake" | "keepClipMusic">): "muted" | "kept" | null {
+export function clipMusic(shot: Pick<StoryboardShot, "takes" | "activeTake" | "keepClipMusic"> & Partial<Pick<StoryboardShot, "lines">>): "muted" | "kept" | null {
   const take = shot.takes.find((t) => t.id === shot.activeTake);
   if (!take?.sound?.music || take.origin === "upload") return null;
+  if (saysLines(shot)) return null; // D0260: a clip that says its own lines is the dialogue, never muted
   return shot.keepClipMusic ? "kept" : "muted";
 }
 
@@ -42,14 +44,20 @@ export function bedCount(project: Pick<StoryboardProject, "audio">): number {
 }
 
 const LEVEL_TARGET_DB = -24;
+const SPEECH_TARGET_DB = -14; // a clip that says its own lines sits at the spoken lines' level (D0260)
+
+/** The clip in use says at least one of its shot's lines itself (`clip_sound.says_lines`). */
+function saysLines(shot: Pick<StoryboardShot, "takes" | "activeTake"> & Partial<Pick<StoryboardShot, "lines">>): boolean {
+  return (shot.lines ?? []).some((line) => lineCarried(shot, line));
+}
 const MAX_BOOST_DB = 12;
 const MAX_CUT_DB = 24;
 const PEAK_CEILING_DB = -1;
 
 /** The dB that levels a clip's own sound (`clip_sound.level_gain`); 0 when it was not measured. */
-export function levelGainDb(sound: { rmsDb: number | null; peakDb: number | null } | null | undefined): number {
+export function levelGainDb(sound: { rmsDb: number | null; peakDb: number | null } | null | undefined, target = LEVEL_TARGET_DB): number {
   if (!sound || sound.rmsDb === null) return 0;
-  let gain = Math.min(Math.max(LEVEL_TARGET_DB - sound.rmsDb, -MAX_CUT_DB), MAX_BOOST_DB);
+  let gain = Math.min(Math.max(target - sound.rmsDb, -MAX_CUT_DB), MAX_BOOST_DB);
   if (sound.peakDb !== null) gain = Math.min(gain, Math.max(PEAK_CEILING_DB - sound.peakDb, -MAX_CUT_DB));
   return Math.round(gain * 10) / 10;
 }
@@ -61,7 +69,8 @@ export function nativeDbFor(project: Pick<StoryboardProject, "export">, shot: St
   const base = shot.nativeSoundDb;
   if (base <= -60) return base;
   const take = shot.takes.find((t) => t.id === shot.activeTake);
-  return base + (sound.levelClips ? levelGainDb(take?.sound) : 0) + sound.clipDb;
+  const target = saysLines(shot) ? SPEECH_TARGET_DB : LEVEL_TARGET_DB;
+  return base + (sound.levelClips ? levelGainDb(take?.sound, target) : 0) + sound.clipDb;
 }
 
 /** A lane clip's gain plus its layer's volume (`timeline.layer_gain`). */

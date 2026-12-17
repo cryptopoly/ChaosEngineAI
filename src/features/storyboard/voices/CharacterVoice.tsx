@@ -1,9 +1,11 @@
 /**
- * A character's voice on the Cast step (B1489): the voice all their lines are spoken with, picked from the voice list
+ * A character's voice on the Cast step. D0260: first how they sound when a clip says their lines (a few words: age,
+ * sex, accent, tone, pace; empty reads them from their look), saved when the field loses focus (`edit_reference`
+ * field `voiceDescription`). Then (B1489) the voice their narrated or off-screen lines are spoken with, picked from the voice list
  * (the same picker as the film's voice), and "Hear it", which says their first line (or a hello) in that voice.
  * Automatic: a voice is picked for them when their lines are first spoken, never one another character has.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PlayIcon, StopIcon } from "../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardReference } from "../../../types";
@@ -27,6 +29,13 @@ export function CharacterVoice({ story, project, reference, name }: CharacterVoi
   const playing = player.ownerId === owner && player.status !== "idle";
   const voice = reference.voice ?? null;
   const hello = t("flow.cast.voice.hello", { defaultValue: "Hello, I am {name}.", name });
+  const savedWords = reference.voiceDescription ?? "";
+  const [words, setWords] = useState(savedWords);
+  useEffect(() => setWords(savedWords), [savedWords]);
+  const saveWords = () => {
+    const next = words.split(/\s+/).filter(Boolean).join(" ");
+    if (next !== savedWords) void story.op("edit_reference", { refId: reference.id, voiceDescription: next });
+  };
 
   useEffect(() => () => {
     if (speechPlayer.getState().ownerId === owner) speechPlayer.stop();
@@ -34,6 +43,21 @@ export function CharacterVoice({ story, project, reference, name }: CharacterVoi
 
   return (
     <div className="flow-voice" data-testid="character-voice">
+      <label className="flow-voice__words">
+        <span>{t("flow.cast.voice.wordsLabel", { defaultValue: "How {name} sounds in the clips", name })}</span>
+        <input
+          className="text-input"
+          value={words}
+          maxLength={200}
+          placeholder={t("flow.cast.voice.wordsAutomatic", { defaultValue: "Automatic: read from the look, for example an elderly woman's voice, soft, slow" })}
+          onChange={(event) => setWords(event.target.value)}
+          onBlur={saveWords}
+          onKeyDown={(event) => event.key === "Enter" && saveWords()}
+        />
+        <span className="muted-text">
+          {t("flow.cast.voice.wordsNote", { defaultValue: "When {name} is in the picture, the clip says their lines in this voice: age, accent, tone and pace.", name })}
+        </span>
+      </label>
       <VoicePicker
         value={voice}
         label={t("flow.cast.voice.label", { defaultValue: "Voice" })}
@@ -57,7 +81,7 @@ export function CharacterVoice({ story, project, reference, name }: CharacterVoi
         </button>
         <span className="muted-text">
           {voice
-            ? t("flow.cast.voice.note", { defaultValue: "Every line {name} says uses this voice.", name })
+            ? t("flow.cast.voice.noteOffScreen", { defaultValue: "Lines {name} says off screen use this voice.", name })
             : t("flow.cast.voice.noteAutomatic", { defaultValue: "A voice is picked for {name} when the lines are spoken.", name })}
         </span>
       </div>

@@ -120,7 +120,7 @@ describe("the parts", () => {
     const p = film();
     const html = renderToStaticMarkup(<CharacterVoice story={story} project={p} reference={p.references.characters[0]} name="Mara" />);
     expect(html).toContain("Hear it");
-    expect(html).toContain("Every line Mara says uses this voice.");
+    expect(html).toContain("Lines Mara says off screen use this voice.");
     const none = renderToStaticMarkup(<CharacterVoice story={story} project={p} reference={p.references.characters[1]} name="Tom" />);
     expect(none).toContain("Automatic: picked when the lines are spoken");
     expect(none).toMatch(/<button[^>]*disabled[^>]*>.*Hear it/);
@@ -144,7 +144,7 @@ describe("the parts", () => {
     const html = card(p);
     expect(html).toContain(">Voice</h3>");
     expect(html).toContain("2 of 3 lines still to speak.");
-    expect(html).toContain("read by the Narrator");
+    expect(html).toContain("off screen are spoken by a voice");
     expect(html).toContain("Speak the lines");
     expect(html).toContain("Add a line at 0:04");
     const none = { ...p, shots: [{ ...p.shots[0], lines: [] }] } as StoryboardProject;

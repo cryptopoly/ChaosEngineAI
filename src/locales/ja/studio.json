@@ -3546,7 +3546,8 @@
       "carryOn": "続ける",
       "export": "書き出し",
       "carrying": "自動で続行中 · 残り {hours} 時間 {minutes} 分。",
-      "stop": "停止"
+      "stop": "停止",
+      "lines": "画面の人物がクリップ内で話すセリフ: {inClip} 本、音声で読み上げるセリフ: {voice} 本。"
     },
     "name": "リード",
     "pause": {
@@ -3776,12 +3777,15 @@
         "hearOf": null,
         "stop": null,
         "hear": null,
-        "note": null,
         "allSet": null,
         "pick": null,
         "shared": null,
         "noteAutomatic": null,
-        "pickFailed": null
+        "pickFailed": null,
+        "wordsLabel": "クリップでの {name} の声",
+        "wordsAutomatic": "自動: 見た目から判断。例: 年配の女性の声、やわらかく、ゆっくり",
+        "wordsNote": "{name} が画面に映っているとき、クリップはこの声でセリフを話します（年齢、なまり、声色、速さ）。",
+        "noteOffScreen": "{name} が画面外で話すセリフはこの声を使います。"
       }
     },
     "style": {
@@ -4126,7 +4130,8 @@
         "stylePickedUploads": "ここで作った画像は選んだスタイル画像を使っています。{n, plural, other {あなた自身の画像 # 件は元の見た目のままです。}}",
         "uncast": "{names} は {n} 件のショットに名前が出ていますが、キャストにいません。ショットごとに顔が変わることがあります。",
         "castInNoShot": "{name} はどのショットにも入っていません。",
-        "noPicture": "{n, plural, other {ショット {shots} のクリップはショットの画像なしで言葉だけから作られたため、}}キャストとスタイルの画像が使われていません。顔や場所が変わることがあります。画像を作ってから、クリップを作り直してください。"
+        "noPicture": "{n, plural, other {ショット {shots} のクリップはショットの画像なしで言葉だけから作られたため、}}キャストとスタイルの画像が使われていません。顔や場所が変わることがあります。画像を作ってから、クリップを作り直してください。",
+        "unheard": "ショット {shots} はセリフを話していない可能性があります。クリップを 2 回作りましたが、言葉が正しく聞き取れませんでした。クリップで、音声で読み上げるか、クリップを作り直してください。"
       },
       "level": {
         "stop": "書き出しを止める：",
@@ -4325,7 +4330,8 @@
         "ambienceWork": null,
         "voiceModel": null,
         "voicesPicked": null,
-        "soundModel": null
+        "soundModel": null,
+        "inClip": "{n} 本のセリフは、画面に映っている人物が自分の声でクリップ内で話します。音声で読み上げるのは、ナレーターのセリフと画面外のセリフだけです。"
       },
       "name": "残りの作業",
       "needsBrief": null
@@ -4352,7 +4358,6 @@
       "failed": null,
       "card": {
         "title": null,
-        "body": null,
         "speaking": null,
         "left": null,
         "done": null,
@@ -4360,7 +4365,9 @@
         "speak": null,
         "allLeft": null,
         "noVoice": null,
-        "noLines": null
+        "noLines": null,
+        "inClip": "{n} 本のセリフは、画面に映っている人物がキャストで設定した声でクリップ内で話します。これらのクリップ自体の音声がダイアログです。",
+        "bodyVoice": "ナレーター（概要で設定）と画面外の人物のセリフは音声で読み上げます。各人物の声はキャストで設定します。"
       },
       "spoken": null,
       "stale": null,
@@ -4377,7 +4384,8 @@
       "late": {
         "pastEnd": "{n} 本のセリフが映画の終わりを越えるため、{seconds} 秒の音声が切れます。ショットでセリフを短くするか、そのクリップを作り直してください。作り直したクリップはセリフに合わせて最大 8 秒まで伸びます。",
         "pastShot": "{n} 個のショットのセリフがショットの終わりを越え、次のショットに重なって聞こえます。ショットでセリフを短くするか、そのクリップを作り直してください。作り直したクリップはセリフに合わせて最大 8 秒まで伸びます。"
-      }
+      },
+      "inClip": "クリップ内で話す"
     },
     "checks": {
       "label": null,
@@ -4439,7 +4447,13 @@
       "noModel": null,
       "startFailed": null
     },
-    "doTheRestShort": null
+    "doTheRestShort": null,
+    "clipLines": {
+      "unheard": "このクリップはセリフ（{n} 本）を話していない可能性があります。聞き取られた内容: \"{heard}\"",
+      "silent": "このクリップでは音声が聞き取れなかったため、セリフ（{n} 本）を話していない可能性があります。",
+      "voice": "代わりに音声で読み上げる",
+      "remake": "クリップを作り直す"
+    }
   },
   "colourFinish": {
     "shotN": null,

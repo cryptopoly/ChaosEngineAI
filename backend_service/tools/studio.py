@@ -264,6 +264,22 @@ def already_running(name: str, job: Any) -> StructuredToolOutput:
     return StructuredToolOutput(text=_text(info), render_as="studio", data={"tool": name, "alreadyRunning": True, **info})
 
 
+# B1525 fix K: a lead told that its render starts when the reply ends called wait_for_job 148 more times in the same
+# turn, holding the 28 GB writer for 190 s. After that first answer, a wait in the same turn returns at once with a
+# firm stop, and the third ends the turn for the model (``endTurn``), so the writer steps aside for the render.
+WAITS_IN_A_TURN = 3
+WAIT_AGAIN_TEXT = ("Stop waiting: this render cannot start until your reply ends, so a wait here never finishes. Do "
+                   "not call wait_for_job again. End your turn now; the app tells you when the job is done.")
+WAIT_ENDED_TEXT = ("The app ended this turn so the render can start. It tells you when the job is done.")
+
+
+class TurnWaits:
+    """How many times this chat turn's waits were answered with "the render starts when your reply ends"."""
+
+    def __init__(self) -> None:
+        self.told = 0
+
+
 class TurnRevisions:
     """Project revisions this chat turn's own edits made. A storyboard generate or render that names a revision
     older than the project's is moved to the current one when every change in between was this turn's own edit:
@@ -328,8 +344,10 @@ class StudioTool(BaseTool):
     def __init__(self, tool: dict[str, Any], handler: Any, app_request: Any,
                  is_cancelled: Callable[[], bool] | None = None, revisions: TurnRevisions | None = None,
                  defer: Callable[[str, dict[str, Any]], StructuredToolOutput | None] | None = None,
-                 watch: Any = None, tier: Any = "standard", guard: Any = None) -> None:
+                 watch: Any = None, tier: Any = "standard", guard: Any = None,
+                 waits: TurnWaits | None = None) -> None:
         self._tool = tool
+        self._waits = waits or TurnWaits()  # one per chat turn, shared by its tools
         # The project lead's rules (D0230, ``lead.guard.LeadGuard``): one project, the owner's format and models.
         self._guard = guard
         # The chat's quality tier (FU-241): a single image or clip never runs above it.
@@ -388,6 +406,13 @@ class StudioTool(BaseTool):
         from backend_service.mcp_bridge.jobs import STORE
 
         job = STORE.get(str(args["job_id"]))
+        if self._waits.told:  # already told in this turn: answer at once, and end the turn at the cap
+            self._waits.told += 1
+            again: dict[str, Any] = {"afterReply": True, "next": WAIT_AGAIN_TEXT}
+            if self._waits.told >= WAITS_IN_A_TURN:
+                again.update(next=WAIT_ENDED_TEXT, endTurn=True)
+            info = trim_result({**job.describe(), **again, "waitedSeconds": 0.0})
+            return StructuredToolOutput(text=_text(info), render_as="studio", data={"tool": self.name, **info})
         started = time.monotonic()
         cancelled = stalled = after_reply = False
         try:
@@ -416,6 +441,7 @@ class StudioTool(BaseTool):
 
             extra["afterReply"] = True
             extra["next"] = WAIT_TEXT
+            self._waits.told += 1
         elif cancelled:
             extra["next"] = "The user stopped the chat. The job keeps running; do not call wait_for_job again unless asked."
         elif not job.done.is_set():
@@ -576,7 +602,8 @@ def studio_tools(app_request: Any, is_cancelled: Callable[[], bool] | None = Non
     tools, handlers = _bridge()
     by_name = {t["name"]: t for t in tools}
     revisions = TurnRevisions()  # one per chat turn, shared by its storyboard tools
-    return [StudioTool(by_name[n], handlers[n], app_request, is_cancelled, revisions, defer, watch, tier, guard)
+    waits = TurnWaits()
+    return [StudioTool(by_name[n], handlers[n], app_request, is_cancelled, revisions, defer, watch, tier, guard, waits)
             for n in STUDIO_TOOL_NAMES if n in by_name and n in handlers and (storyboard or not n.startswith("storyboard_"))]
 
 

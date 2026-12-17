@@ -4,7 +4,8 @@
 refuses: another project (made, listed, imported or named), a change to the film's size, shape, frame rate, models
 or export size, Undo and Redo (they could take back an edit the owner made), and a single render with a model
 that is not the project's. ``pin`` fills in the project's model where a render names none, so "the fastest
-installed" is never picked behind the owner's back. Each refusal tells the model to say what does not fit and
+installed" is never picked behind the owner's back. While Do the rest drives the thread it also refuses a call out
+of the flow's order, and a plain render (image, clip, speech, sound) the step does not use (``rest.order_refusal``). Each refusal tells the model to say what does not fit and
 stop; ``owner`` on a refusal ("format" or "model") is what pauses the run with a question for the owner.
 """
 
@@ -39,6 +40,8 @@ _FORMAT_DEFAULTS = frozenset({"width", "height", "fps", "imageModel", "finalImag
                               "resolution", "aspect", "shape"})
 _FORMAT_EXPORT = frozenset({"upscale", "upscaleMethod"})
 _RENDER_KIND = {"generate_image": "image", "generate_video": "video"}
+# Single renders outside a project's flow: held to the step while Do the rest is on (``rest.order_refusal``).
+_RENDER_TOOLS = ("generate_image", "generate_video", "speak", "make_music", "make_sound")
 
 
 @dataclass
@@ -86,7 +89,7 @@ class LeadGuard:
         asked = args.get("project_id")  # on a single render it files the result under that project
         if asked is not None and asked != pid:
             return Refusal(ONE_PROJECT.format(pid=pid, what=f"Project '{asked[:70]}' is not yours."))
-        if name in ("storyboard_generate", "storyboard_shot"):
+        if name in ("storyboard_generate", "storyboard_shot", *_RENDER_TOOLS):
             from backend_service.keep_going.rest import order_refusal
 
             out_of_order = order_refusal(self._rest_step(), name, args)

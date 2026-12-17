@@ -17,7 +17,7 @@ from unittest import mock
 from backend_service.keep_going.controller import KeepGoing
 from backend_service.keep_going.nudge import TurnOutcome
 from backend_service.keep_going import rest
-from backend_service.keep_going.rest import RestAdapter, plan
+from backend_service.keep_going.rest import RestAdapter, order_refusal, plan
 from backend_service.keep_going.project_state import film_state
 from backend_service.lead.guard import LeadGuard
 from backend_service.storyboard.models import BatchRecord, Take, new_id
@@ -583,6 +583,31 @@ class ControllerTests(RestCase):
             self.ctrl.poll_waiting()
         status = self.ctrl.status(sess)
         self.assertEqual((status["state"], status["stopCode"]), ("stopped", "complete_rest"))
+
+
+class OffPlanRenderTests(unittest.TestCase):
+    """B1525 fix K: on the style step the lead made two plain portraits the film never used. While Do the rest is on,
+    a render outside the project's flow is refused, naming what the step wants."""
+
+    def guard(self, step):
+        return LeadGuard("p1", lambda kind: ["m"], rest_step=lambda: step)
+
+    def test_plain_renders_are_refused_with_the_steps_own_tool(self):
+        portrait = {"prompt": "Portrait of Iris"}
+        text = self.guard("style").check("generate_image", portrait).text
+        self.assertIn("style step", text)
+        self.assertIn("generate_image", text)
+        self.assertIn("add_ref", text)
+        self.assertIn('what "still"', self.guard("pictures").check("generate_image", portrait).text)
+        for step in ("cast", "shots", "clips", "timeline"):
+            for name in ("generate_image", "generate_video", "speak", "make_sound"):
+                self.assertIsNotNone(self.guard(step).check(name, {"prompt": "x"}), (step, name))
+
+    def test_the_sound_step_may_make_the_music_and_no_run_holds_nothing_back(self):
+        self.assertIsNone(self.guard("timeline").check("make_music", {"prompt": "x"}))
+        self.assertIsNotNone(self.guard("style").check("make_music", {"prompt": "x"}))
+        self.assertIsNone(self.guard(None).check("generate_image", {"prompt": "x"}))
+        self.assertIsNone(order_refusal(None, "make_sound", {}))
 
 
 class GuardAndTextTests(unittest.TestCase):

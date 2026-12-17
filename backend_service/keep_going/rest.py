@@ -133,11 +133,37 @@ PICTURES_FIRST_REFUSED = ("Not yet: this run is on the pictures step, and some s
                           "from those pictures itself.")
 _CLIP_KINDS = ("clip", "redo-clip", "more-clips")
 
+# B1525 fix K: on the style step the lead made two plain portraits the film never used, and the writer stayed loaded
+# while it waited on them. While the run is on, a render outside the project's own flow is refused, and the answer
+# names what the step wants instead. The sound step may make the film's music when the app sends it to.
+PLAIN_RENDERS = ("generate_image", "generate_video", "speak", "make_music", "make_sound")
+OFF_PLAN_REFUSED = ("Not part of this run: Do the rest is on the {step} step, and {tool} would make a file the film "
+                    "does not use. This step wants {wants}. Do only that, or end your turn.")
+_STEP_WANTS = {
+    "style": "the look in words (storyboard_project add_ref, kind \"style\"); the app makes the pictures itself",
+    "cast": "each character in words (storyboard_project edit_ref with a description); the app makes the pictures "
+            "itself",
+    "shots": "the shots in words (storyboard_shot add or edit)",
+    "pictures": 'the shot pictures (storyboard_generate, what "still")',
+    "clips": "nothing from you: the app makes the clips itself from the shot pictures",
+    "timeline": "the film's music only (make_music, once), when the app sends you to it",
+}
+
+
+def _off_plan(step: str, name: str) -> str | None:
+    if name not in PLAIN_RENDERS or (step == "timeline" and name == "make_music"):
+        return None
+    wants = _STEP_WANTS.get(step, "only what the app sent you to do")
+    return OFF_PLAN_REFUSED.format(step=step, tool=name, wants=wants)
+
 
 def order_refusal(step: str | None, name: str, args: dict[str, Any]) -> str | None:
     """Why the lead may not make this call on ``step`` of the run (None: it may, or no run is on)."""
     if step is None:
         return None
+    off_plan = _off_plan(step, name)
+    if off_plan:
+        return off_plan
     if name == "storyboard_generate" and step in (*_BEFORE_SHOTS, "shots"):
         return ORDER_REFUSED.format(step=step)
     if name == "storyboard_generate" and step == "pictures" and str(args.get("what") or "both") in _CLIP_KINDS:

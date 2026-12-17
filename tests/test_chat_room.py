@@ -683,21 +683,35 @@ class UseTests(Patched):
 
 class LeadTurnTests(Patched):
     def test_wait_for_job_answers_at_once_while_the_render_waits_for_the_reply(self):
-        from backend_service.tools.studio import StudioTool
+        from backend_service.tools.studio import (WAIT_AGAIN_TEXT, WAIT_ENDED_TEXT, WAITS_IN_A_TURN, StudioTool,
+                                                  TurnWaits)
 
         state = FakeState()
         chat_room.for_state(state).phase = "waiting"
         job = SimpleNamespace(done=threading.Event(), describe=lambda: {"jobId": "job-1", "state": "running"})
         tool = StudioTool.__new__(StudioTool)
         tool._tool, tool._watch, tool._is_cancelled, tool._request = {"name": "wait_for_job"}, None, lambda: False, object()
+        tool._waits = TurnWaits()
         with mock.patch("backend_service.mcp_bridge.jobs.STORE.get", return_value=job), \
                 mock.patch("backend_service.mcp_bridge.tools._state", return_value=state), \
                 mock.patch("backend_service.mcp_bridge.tools.make_context", return_value=None):
             started = time.monotonic()
             output = tool._wait({"job_id": "job-1"})
-        self.assertLess(time.monotonic() - started, 3.0)
-        self.assertEqual(output.data["next"], chat_room.WAIT_TEXT)
-        self.assertTrue(output.data["afterReply"])
+            self.assertLess(time.monotonic() - started, 3.0)
+            self.assertEqual(output.data["next"], chat_room.WAIT_TEXT)
+            self.assertTrue(output.data["afterReply"])
+            self.assertNotIn("endTurn", output.data)
+            # B1525 fix K: the lead waited 148 more times in the same turn. The next waits answer at once, firmly,
+            # and the third ends the turn so the chat model can step aside for the render.
+            started = time.monotonic()
+            again = tool._wait({"job_id": "job-1"})
+            self.assertLess(time.monotonic() - started, 0.2)
+            self.assertEqual(again.data["next"], WAIT_AGAIN_TEXT)
+            self.assertNotIn("endTurn", again.data)
+            last = tool._wait({"job_id": "job-1"})
+            self.assertEqual(WAITS_IN_A_TURN, 3)
+            self.assertTrue(last.data["endTurn"])
+            self.assertEqual(last.data["next"], WAIT_ENDED_TEXT)
 
     def test_keep_going_does_not_nudge_while_the_chat_model_is_away(self):
         from tests.test_keep_going_controller import SID, Base

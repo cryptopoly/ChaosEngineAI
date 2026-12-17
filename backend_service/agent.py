@@ -588,17 +588,7 @@ def run_agent_loop_streaming(
 
             yield {
                 "done": True,
-                "tool_calls": [
-                    {
-                        "id": tr.tool_call_id,
-                        "name": tr.tool_name,
-                        "arguments": tr.arguments,
-                        "result": tr.result,
-                        "elapsed": tr.elapsed_seconds,
-                        "startedAt": tr.started_at,
-                    }
-                    for tr in all_tool_results
-                ],
+                "tool_calls": _tool_call_rows(all_tool_results),
                 "iterations": iteration + 1,
                 "prompt_tokens": last_prompt_tokens,
             }
@@ -634,6 +624,7 @@ def run_agent_loop_streaming(
         if gate is not None:
             denials = yield from gate.review(tool_calls)
 
+        end_turn = False
         for tc in _in_reply_order(tool_calls, beside):
             if isinstance(tc, agent_call_repair.Unreadable):
                 record = _unreadable_record(tc)
@@ -657,6 +648,7 @@ def run_agent_loop_streaming(
                 tc_result = yield from _run_tool_call_live(tc, reg)
             tc_result.started_at = started_ms
             all_tool_results.append(tc_result)
+            end_turn = end_turn or bool((tc_result.data or {}).get("endTurn"))
 
             yield {
                 "tool_call_result": {
@@ -682,12 +674,22 @@ def run_agent_loop_streaming(
             })
         if beside is not None:
             messages.append(_unreadable_notice(beside))
+        if end_turn:
+            # B1525 fix K: a tool ended the turn (a model that kept waiting on a render held until the reply ends).
+            yield {"done": True, "tool_calls": _tool_call_rows(all_tool_results), "iterations": iteration + 1,
+                   "prompt_tokens": last_prompt_tokens, "ended_by_tool": True}
+            return
 
     # Max iterations
     if limit_notice:
         yield {"token": "\n\n(Reached maximum tool-use iterations)"}
     yield {"done": True, "tool_calls": [], "iterations": max_iterations, "max_iterations_reached": True,
            "prompt_tokens": last_prompt_tokens}
+
+
+def _tool_call_rows(results: list[ToolCallResult]) -> list[dict[str, Any]]:
+    return [{"id": tr.tool_call_id, "name": tr.tool_name, "arguments": tr.arguments, "result": tr.result,
+             "elapsed": tr.elapsed_seconds, "startedAt": tr.started_at} for tr in results]
 
 
 def _passthrough_stream(

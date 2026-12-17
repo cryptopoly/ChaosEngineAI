@@ -59,6 +59,36 @@ class WaitTool(BaseTool):
         return str(arguments.get("job_id"))
 
 
+class EndTurnTool(WaitTool):
+    """A wait answered with ``endTurn`` (B1525 fix K: the third wait on a render held until the reply ends)."""
+
+    def execute_structured(self, **kwargs):
+        return StructuredToolOutput(text="{}", render_as="studio", data={"tool": "wait_for_job", "endTurn": True})
+
+
+class EndTurnTests(unittest.TestCase):
+    def test_a_tool_answer_with_end_turn_ends_the_turn_without_asking_the_model_again(self):
+        registry = ToolRegistry()
+        registry.register(EndTurnTool())
+        replies = [reply(tool_calls=[call("wait_for_job", {"job_id": "job-1"}, "c1")])] + [
+            reply(tool_calls=[call("wait_for_job", {"job_id": "job-1"}, f"c{n}")]) for n in range(2, 50)]
+        asked = []
+
+        def generate(**kwargs):
+            asked.append(1)
+            return replies[len(asked) - 1]
+
+        events = list(run_agent_loop_streaming(generate_fn=generate, stream_generate_fn=None, prompt="p", history=[],
+                                               system_prompt=None, max_tokens=10, temperature=0.0,
+                                               tool_registry=registry, max_iterations=30, limit_notice=False))
+        self.assertEqual(len(asked), 1)
+        done = events[-1]
+        self.assertTrue(done["done"])
+        self.assertTrue(done["ended_by_tool"])
+        self.assertFalse(done.get("max_iterations_reached"))
+        self.assertEqual(len(done["tool_calls"]), 1)
+
+
 class ChatWaitTests(unittest.TestCase):
     def setUp(self):
         self.tools = {t.name: t for t in studio_tools(APP)}

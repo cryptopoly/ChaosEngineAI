@@ -4094,6 +4094,42 @@
         "otherRange": "影片長度為 5 到 600 秒。",
         "size": "尺寸",
         "sizeNote": "這台電腦用片段模型能做的尺寸。{width} × {height}。"
+      },
+      "template": {
+        "title": null,
+        "auto": null,
+        "autoNamed": null,
+        "none": null,
+        "trailer": null,
+        "dialogue": null,
+        "musicVideo": null,
+        "free": null,
+        "how": null,
+        "summary": {
+          "trailer": null,
+          "dialogue": null,
+          "musicVideo": null,
+          "musicVideoSong": null
+        },
+        "beat": {
+          "hook": null,
+          "world": null,
+          "trouble": null,
+          "montage": null,
+          "sting": null,
+          "place": null,
+          "open": null,
+          "detail": null,
+          "exchange": null,
+          "turn": null,
+          "key": null,
+          "release": null,
+          "intro": null,
+          "verse": null,
+          "chorus": null,
+          "bridge": null,
+          "outro": null
+        }
       }
     },
     "export": {

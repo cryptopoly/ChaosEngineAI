@@ -4094,6 +4094,42 @@
         "otherRange": "A film is 5 to 600 seconds long.",
         "size": "Size",
         "sizeNote": "What this computer can make with the clips model. {width} × {height}."
+      },
+      "template": {
+        "title": "Shot list",
+        "auto": "Automatic",
+        "autoNamed": "Automatic: {name}",
+        "none": "None, free",
+        "trailer": "Trailer",
+        "dialogue": "Dialogue scene",
+        "musicVideo": "Music video",
+        "free": "The writer plans the shots freely.",
+        "how": "The writer fills in each shot; the app sets its length and framing.",
+        "summary": {
+          "trailer": "{count} shots: {parts}.",
+          "dialogue": "{count} shots: {parts}.",
+          "musicVideo": "{count} shots in the shape of a song: {parts}. With a song attached, the cuts follow its parts and beats.",
+          "musicVideoSong": "{count} shots cut to the song's parts and beats: {parts}."
+        },
+        "beat": {
+          "hook": "hook",
+          "world": "the world",
+          "trouble": "trouble",
+          "montage": "montage",
+          "sting": "last surprise",
+          "place": "the place",
+          "open": "first lines",
+          "detail": "a detail",
+          "exchange": "back and forth",
+          "turn": "the turn",
+          "key": "key lines",
+          "release": "release",
+          "intro": "intro",
+          "verse": "verse",
+          "chorus": "chorus",
+          "bridge": "bridge",
+          "outro": "outro"
+        }
       }
     },
     "export": {

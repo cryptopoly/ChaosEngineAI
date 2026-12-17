@@ -360,7 +360,7 @@ class StoryboardToolTests(unittest.TestCase):
         pid = info["projectId"]
         info = self.call("storyboard_project", {"action": "plan", "project_id": pid, "revision": info["revision"],
                                                 "brief": "A calm tea-shop advert", "film_seconds": 30})
-        self.assertEqual(self.get(pid)["plan"], {"brief": "A calm tea-shop advert", "filmSeconds": 30.0})
+        self.assertEqual(self.get(pid)["plan"], {"brief": "A calm tea-shop advert", "filmSeconds": 30.0, "template": "auto"})
         info = self.call("storyboard_project", {"action": "plan", "project_id": pid, "revision": info["revision"], "film_seconds": 0})
         self.assertIsNone(self.get(pid)["plan"]["filmSeconds"])
         info = self.call("storyboard_project", {"action": "undo", "project_id": pid, "revision": info["revision"]})

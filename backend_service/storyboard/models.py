@@ -229,6 +229,9 @@ class Plan(_Model):
 
     brief: Prompt = ""
     filmSeconds: float | None = Field(None, ge=5, le=600)
+    # The shot list template the writer fills in (B1492, ``shot_templates``): auto picks one from the brief and the
+    # song, none is a free list.
+    template: Literal["auto", "none", "trailer", "dialogue", "music-video"] = "auto"
 
 
 class ProposedLine(_Model):

@@ -845,9 +845,28 @@ def plan_propose(request: Request, project_id: str, body: ProposeRequest) -> dic
     store = get_store()
     project = _guard(store.load, project_id)
     brief = body.brief or project.plan.brief
+    seconds = body.filmSeconds if body.filmSeconds is not None else project.plan.filmSeconds
+    from backend_service.storyboard import shot_templates
+
+    template = shot_templates.chosen(project)
+    if template in shot_templates.TEMPLATES and not body.shots:  # B1492: the writer fills in the template's slots
+        from backend_service.storyboard import planner_template
+
+        return _plan_guard(planner_template.propose, request.app.state.chaosengine, project, store.folder(project_id),
+                           brief, seconds, template, longest_clip(request, project))
     return _plan_guard(planner.propose, request.app.state.chaosengine, project, store.folder(project_id), brief,
-                       body.filmSeconds if body.filmSeconds is not None else project.plan.filmSeconds, body.shots,
-                       longest_clip(request, project))
+                       seconds, body.shots, longest_clip(request, project))
+
+
+@router.get("/api/storyboard/projects/{project_id}/shot-templates")
+def shot_templates_of(request: Request, project_id: str) -> dict[str, Any]:
+    """The shot list templates (B1492) for this film: the owner's pick, the suggestion, the one in force with its
+    shots (beat, size, who, speech, peak, seconds) at the film's length, and each template's shot count."""
+    from backend_service.lead.ready import longest_clip
+    from backend_service.storyboard import shot_templates
+
+    project = _guard(get_store().load, project_id)
+    return shot_templates.describe(project, project.plan.filmSeconds, longest_clip(request, project))
 
 
 @router.post("/api/storyboard/projects/{project_id}/plan/fill")
@@ -868,13 +887,15 @@ def plan_fill(request: Request, project_id: str, body: FillRequest) -> dict[str,
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     longest = longest_clip(request, project)
-    cap = min(longest, planner.CLIP_MAX_SECONDS) if longest else planner.CLIP_MAX_SECONDS
-    shots = [{**shot, "seconds": min(float(shot["seconds"]), cap)} for shot in shots]
+    cap = min(longest, planner.PLAN_SHOT_SECONDS) if longest else planner.PLAN_SHOT_SECONDS
+    speech = min(longest, planner.PLAN_SPEECH_SECONDS) if longest else planner.PLAN_SPEECH_SECONDS
+    shots = [{**shot, "seconds": min(float(shot["seconds"]), max(cap, speech) if shot.get("lines") else cap)}
+             for shot in shots]
     filled, done = _plan_guard(planner.fill, request.app.state.chaosengine, project, store.folder(project_id), shots,
                                float(target), cap)
     request.app.state.chaosengine.add_log("storyboard", "info", f"Plan for {project.name} filled to {done['total']:g} "
                                           f"of {round(target)} s, shots up to {cap:g} s")
-    return {"shots": filled, "filled": done, "shotCap": cap, "capReason": "memory" if longest else "model",
+    return {"shots": filled, "filled": done, "shotCap": cap, "capReason": "memory" if cap < planner.PLAN_SHOT_SECONDS else "model",
             "maxShots": planner.PLAN_MAX_SHOTS}
 
 

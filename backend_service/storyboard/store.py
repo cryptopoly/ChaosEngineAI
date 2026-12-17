@@ -83,8 +83,8 @@ def _refs_to_lists(data: dict[str, Any]) -> dict[str, Any]:
 
 def to_format_3(data: dict[str, Any]) -> dict[str, Any] | None:
     """The format 3 form of a dumped format 4 project, or None when it holds something format 3 cannot: a candidate,
-    a candidate's words or pick, a music, sound or writer model, a step or a skip in ``flow``, or a clip size other
-    than the one the 3 to 4 migration would read back (``_clip_sizes``). So a bundle stays readable by an older app
+    a candidate's words or pick, a music, sound or writer model, a step or a skip in ``flow``, a shot list template
+    other than Automatic, or a clip size other than the one the 3 to 4 migration would read back (``_clip_sizes``). So a bundle stays readable by an older app
     whenever nothing of the step flow was used."""
     defaults = data.get("defaults") or {}
     if any(defaults.get(k) is not None for k in ("musicModel", "soundModel", "chatModel")):
@@ -101,7 +101,11 @@ def to_format_3(data: dict[str, Any]) -> dict[str, Any] | None:
     derived = _clip_sizes({"shots": [{k: v for k, v in shot.items() if k != "clipSize"} for shot in shots]})["shots"]
     if any(shot.get("clipSize", "draft") != again["clipSize"] for shot, again in zip(shots, derived)):
         return None
+    plan = data.get("plan") or {}
+    if plan.get("template", "auto") != "auto":  # a shot list template (B1492) is not in format 3
+        return None
     out = {k: v for k, v in data.items() if k != "flow"}
+    out["plan"] = {k: v for k, v in plan.items() if k != "template"}
     out["defaults"] = {k: v for k, v in defaults.items() if k not in ("musicModel", "soundModel", "chatModel")}
     out["references"] = {key: [{k: v for k, v in ref.items() if k not in ("prompt", "candidates", "picked")}
                                for ref in group or []] for key, group in refs.items()}

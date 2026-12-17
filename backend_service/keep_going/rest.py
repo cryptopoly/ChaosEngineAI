@@ -16,9 +16,10 @@ above (made with the picked style picture as reference). Asked once per project:
 the cast skipped. Once the shots are written and before any shot picture (B1488), the app reads the shot list checks
 (``storyboard.shot_checks``) and fixes what it can once: it varies runs of equal lengths and changes a repeated size
 itself, and asks the writer (``planner.rework``) to write each shot with readable text, a fight or a hand-over again,
-all in one op. Long shots are left to the owner: shortening them would undo the film's length. Skipped: a style the
-owner skipped, the cast the owner skipped (``flow.castSkipped``) or that no
-chat model can write, the music when the film has none (No music, a brief that says so, or no music model here).
+all in one op. Long shots are left to the owner: shortening them would undo the film's length. A film with no shots
+and a shot list template in force (B1492) gets its shots from the template in app code (``shot_list``). Skipped: a
+style the owner skipped, the cast the owner skipped (``flow.castSkipped``) or that no chat model can write, the music
+when the film has none (No music, a brief that says so, or no music model here).
 ``plan`` is the same reading as plain data, for the header's progress and the phase 7 check.
 
 Spoken lines (B1489): on the sound step (``timeline``), before the music, the app speaks the lines left itself, each
@@ -496,7 +497,8 @@ class RestAdapter:
                  speaker: Callable[[Any, str], Any] | None = None,
                  rewrite: Callable[..., dict[str, Any]] | None = None,
                  sound_check: Callable[[Any], tuple[Any, Any]] | None = None,
-                 ambience_starter: Callable[[Any, Any, str], None] | None = None) -> None:
+                 ambience_starter: Callable[[Any, Any, str], None] | None = None,
+                 template_writer: Callable[..., dict[str, Any]] | None = None) -> None:
         self._loader = loader
         self._jobs = jobs or _project_jobs
         self._starter = starter or start_candidates
@@ -511,6 +513,7 @@ class RestAdapter:
         self._rewrite = rewrite  # the writer's rework of one shot (B1488); None: ``planner.rework``
         self._sound_check = sound_check  # the sound model beds are made with (B1491); None: the real cached check
         self._ambience_starter = ambience_starter or start_ambience
+        self._template_writer = template_writer  # the shots from a template (B1492); None: ``planner_template.propose``
 
     def store(self) -> Any:
         if self._store is None:
@@ -567,6 +570,13 @@ class RestAdapter:
                 return View(**base, **own)
         if current == "shots" and _untied(project):
             return View(**base, act=lambda _req: tie_cast(self.store(), project.id))
+        if current == "shots":  # a film with no shots and a template: the app lays it out, the writer fills it (B1492)
+            from backend_service.keep_going.shot_list import template_due, write_template
+
+            template = template_due(project, self._can_write)
+            if template is not None:
+                return View(**base, act=lambda req: write_template(req, self.store(), project.id, template,
+                                                                   self._template_writer))
         if current == "timeline":
             own = self._lines_step(project, steps) or self._ambience_step(project, steps)
             if own is not None:
@@ -702,7 +712,7 @@ class RestAdapter:
             from backend_service.storyboard.planner import shots_asked
 
             asked = shots_asked(project.plan.brief)
-            length = f" The shots add up to {round(target)} s, each 2 to 10 s." if target else ""
+            length = f" The shots add up to {round(target)} s, each 2 to 5 s (up to 8 s when someone speaks)." if target else ""
             length += f" The brief asks for {asked} shot{'s' if asked != 1 else ''}: write exactly {asked}." if asked else ""
             return (f"Write the film's shots from the brief: storyboard_shot add with project_id {pid}, one per shot, "
                     "fields {title, stillPrompt (what we see), motionPrompt (what moves, the camera, the sounds heard; "

@@ -57,7 +57,9 @@ _SIZES: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
 # The size "Change the size" moves a shot to, and the words it writes in place of the old size.
 OTHER_SIZE = {"extreme-close": "medium", "close": "medium", "medium-close": "wide", "medium": "close",
               "full": "close", "wide": "medium", "over-shoulder": "close"}
-SIZE_WORDS = {"medium": "medium shot", "close": "close-up", "wide": "wide shot"}
+SIZE_WORDS = {"medium": "medium shot", "close": "close-up", "wide": "wide shot", "insert": "insert shot",
+              "over-shoulder": "over-the-shoulder shot", "full": "full shot", "medium-close": "medium close-up",
+              "extreme-close": "extreme close-up"}  # the last five: what a shot template writes (``shot_templates``)
 
 _NEGATION = re.compile(r"\b(?:no|not|without|never|nor|free of|instead of)\b[^.;:!?]{0,24}$", _I)
 _RISKY: dict[str, re.Pattern[str]] = {
@@ -252,7 +254,7 @@ def facts_of(project: Any) -> list[ShotFacts]:
     out = []
     for shot in sorted(project.shots, key=lambda s: s.order):
         cast = frozenset(i for i in effective_references(project, shot) if i in characters)
-        speech = True if shot.vocalClip else None
+        speech = True if shot.vocalClip or shot.lines else None  # a vocal, or lines said aloud (B1489)
         out.append(ShotFacts(id=shot.id, seconds=float(shot.seconds), still=shot.stillPrompt, motion=shot.motionPrompt,
                              title=shot.title, cast=cast, open=_is_open(shot), speech=speech))
     return out

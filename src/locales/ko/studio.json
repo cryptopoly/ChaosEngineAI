@@ -4094,6 +4094,42 @@
         "otherRange": "영상 길이는 5~600초입니다.",
         "size": "크기",
         "sizeNote": "이 컴퓨터가 클립 모델로 만들 수 있는 크기. {width} × {height}."
+      },
+      "template": {
+        "title": null,
+        "auto": null,
+        "autoNamed": null,
+        "none": null,
+        "trailer": null,
+        "dialogue": null,
+        "musicVideo": null,
+        "free": null,
+        "how": null,
+        "summary": {
+          "trailer": null,
+          "dialogue": null,
+          "musicVideo": null,
+          "musicVideoSong": null
+        },
+        "beat": {
+          "hook": null,
+          "world": null,
+          "trouble": null,
+          "montage": null,
+          "sting": null,
+          "place": null,
+          "open": null,
+          "detail": null,
+          "exchange": null,
+          "turn": null,
+          "key": null,
+          "release": null,
+          "intro": null,
+          "verse": null,
+          "chorus": null,
+          "bridge": null,
+          "outro": null
+        }
       }
     },
     "export": {

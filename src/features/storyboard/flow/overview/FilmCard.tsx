@@ -1,7 +1,7 @@
 /**
  * "Your film" on Overview (studio flow, WP1): the name, the brief with "Tidy it up for me" (offered as Use this or
- * Keep mine, nothing changes until Use this), the length (15 s to 5 min, or any length from 5 to 600 s), the size with
- * what fits this computer, the shape and the frame rate. Text saves on blur, the rest at once, each as an ordinary op
+ * Keep mine, nothing changes until Use this), the length (15 s to 5 min, or any length from 5 to 600 s), the shot
+ * list template (B1492, `TemplateRow`), the size with what fits this computer, the shape and the frame rate. Text saves on blur, the rest at once, each as an ordinary op
  * so Undo works. It merges what the lead's setup and Film setup asked before.
  */
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +21,7 @@ import { useUnsavedText } from "../../useUnsavedText";
 import { Icon } from "./icons";
 import { lengthText, MAX_FILM_SECONDS, MIN_FILM_SECONDS, otherLength } from "./overviewLogic";
 import { SizeRow } from "./SizeRow";
+import { TemplateRow } from "./TemplateRow";
 
 export interface FilmCardProps {
   story: UseStoryboardResult;
@@ -106,6 +107,7 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
     setOffer(null);
   }
 
+  const [templateUsed, setTemplateUsed] = useState("none");
   const [otherOpen, setOtherOpen] = useState(false);
   const custom = otherLength(plan.filmSeconds);
   // An attached song and the Length disagree (15 s chosen, a 30 s song): offer the song's length.
@@ -219,10 +221,13 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
               </button>
             </p>
           ) : null}
-          {/* How many shots a film of this length takes, from the brief or the length (the Shots step writes them). */}
-          <PlanSuggestion brief={brief} target={plan.filmSeconds} lengthText={(seconds) => lengthText(t, seconds)} onUseLength={setLength} />
+          {/* How many shots a film of this length takes, from the brief or the length (the Shots step writes them); a
+              shot list template says its own count instead (B1492). */}
+          {templateUsed === "none" ? <PlanSuggestion brief={brief} target={plan.filmSeconds} lengthText={(seconds) => lengthText(t, seconds)} onUseLength={setLength} /> : null}
         </div>
       </div>
+
+      <TemplateRow story={story} project={project} onUsed={setTemplateUsed} />
 
       <div className="flow-overview__row">
         <span id="flow-overview-size" className="eyebrow">{t("flow.overview.film.size", { defaultValue: "Size" })}</span>

@@ -40,6 +40,7 @@ class SetPlan(_Args):
     brief: Prompt | None = None
     filmSeconds: float | None = Field(None, ge=5, le=600)
     clearFilmSeconds: bool = False
+    template: Literal["auto", "none", "trailer", "dialogue", "music-video"] | None = None  # B1492
 
 
 class PlannedShot(_Args):
@@ -149,6 +150,8 @@ def set_plan(p: Project, folder: Path, a: SetPlan) -> None:
         changes["filmSeconds"] = a.filmSeconds
     elif a.clearFilmSeconds:
         changes["filmSeconds"] = None
+    if a.template is not None:
+        changes["template"] = a.template
     if changes:
         p.plan = p.plan.model_copy(update=changes)
 

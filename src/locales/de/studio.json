@@ -4094,6 +4094,42 @@
         "otherRange": "Ein Film dauert 5 bis 600 Sekunden.",
         "size": "Größe",
         "sizeNote": "Was dieser Computer mit dem Clipmodell erstellen kann. {width} × {height}."
+      },
+      "template": {
+        "title": null,
+        "auto": null,
+        "autoNamed": null,
+        "none": null,
+        "trailer": null,
+        "dialogue": null,
+        "musicVideo": null,
+        "free": null,
+        "how": null,
+        "summary": {
+          "trailer": null,
+          "dialogue": null,
+          "musicVideo": null,
+          "musicVideoSong": null
+        },
+        "beat": {
+          "hook": null,
+          "world": null,
+          "trouble": null,
+          "montage": null,
+          "sting": null,
+          "place": null,
+          "open": null,
+          "detail": null,
+          "exchange": null,
+          "turn": null,
+          "key": null,
+          "release": null,
+          "intro": null,
+          "verse": null,
+          "chorus": null,
+          "bridge": null,
+          "outro": null
+        }
       }
     },
     "export": {

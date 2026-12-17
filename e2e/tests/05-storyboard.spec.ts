@@ -268,11 +268,12 @@ test("project defaults on Overview: pick 1080p and 50 fps", async ({ page, reque
   await overview.getByRole("radiogroup", { name: "Size" }).getByRole("radio", { name: /^1080p/ }).click();
   await overview.getByRole("radio", { name: "50 fps" }).click();
   await expect(settingsButton(page)).toHaveAttribute("title", "16:9 · 1080p · 50 fps");
-  // The voice is a picker over the real voice list, not a blank text box.
-  await expect(page.getByText("No voice (automatic)")).toBeVisible();
+  // The Narrator's voice is a picker over the real voice list, not a blank text box.
+  await expect(page.getByText("Narrator's voice")).toBeVisible();
+  await expect(page.getByText("Automatic: picked when the lines are spoken")).toBeVisible();
   await page.getByRole("button", { name: "Change voice" }).click();
   await expect(page.getByRole("searchbox", { name: "Search voices" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "No voice (automatic)" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Automatic: picked when the lines are spoken" })).toBeChecked();
 });
 
 test("a project with no cast: a shot with no words, and nothing asks for a character", async ({ page, request }) => {

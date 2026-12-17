@@ -38,3 +38,18 @@
   align-items: center;
   gap: 6px;
 }
+
+/* The voice list's rows at phone width: the radio and its name stay on one line (polish review n4). */
+.voice-picker__choice {
+  flex-wrap: nowrap;
+}
+.voice-picker__choice > input {
+  flex: none;
+}
+.voice-picker__choice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.voice-picker__failed {
+  align-items: flex-start;
+}

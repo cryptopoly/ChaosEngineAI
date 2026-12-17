@@ -6,11 +6,14 @@
  */
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getVoices } from "../../api";
 import { PlayIcon, StopIcon } from "../../components/icons/ActionIcons";
-import type { VoiceEntry, VoiceEntryKind } from "../../types";
+import type { VoiceEntryKind } from "../../types";
 import { speechPlayer, useSpeechPlayer } from "../voice/speechPlayer";
+import { useVoiceList } from "./useVoiceList";
 import { canPlaySample, groupVoices, voiceLabel } from "./voicePickerLogic";
+import "./voices/voices.css";
+
+export { voiceDisplayName } from "./useVoiceList";
 
 export interface VoicePickerProps {
   value: string | null;
@@ -19,39 +22,20 @@ export interface VoicePickerProps {
   /** The heading (default "Voice"), and the name of the no-voice choice (default "No voice (automatic)"). */
   label?: string;
   automaticLabel?: string;
+  /** Offer "Type a voice id instead" (default on; off on a character's card, where it is jargon). */
+  allowTyped?: boolean;
 }
 
-let cached: VoiceEntry[] | null = null;
-
-/** The name of a stored voice id when the voice list has been read this session, else the id itself. */
-export function voiceDisplayName(id: string): string {
-  return cached?.find((voice) => voice.id === id)?.name ?? id;
-}
-
-export function VoicePicker({ value, disabled, onChange, label, automaticLabel }: VoicePickerProps) {
+export function VoicePicker({ value, disabled, onChange, label, automaticLabel, allowTyped = true }: VoicePickerProps) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(false);
-  const [voices, setVoices] = useState<VoiceEntry[] | null>(cached);
-  const [error, setError] = useState<string | null>(null);
+  // Read on mount, not only when the list opens, so a picked voice shows its name (polish review M1).
+  const { voices, failed, retry } = useVoiceList();
   const [query, setQuery] = useState("");
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
   const player = useSpeechPlayer();
   const listId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    getVoices()
-      .then((rows) => {
-        cached = rows;
-        if (live) setVoices(rows);
-      })
-      .catch((err) => live && setError(err instanceof Error ? err.message : String(err)));
-    return () => {
-      live = false;
-    };
-  }, [open]);
 
   useEffect(() => () => {
     if (speechPlayer.getState().ownerId?.startsWith("story-voice-")) speechPlayer.stop();
@@ -65,7 +49,8 @@ export function VoicePicker({ value, disabled, onChange, label, automaticLabel }
   };
   const automatic = automaticLabel ?? t("voicePicker.automatic", { defaultValue: "No voice (automatic)" });
   const heading = label ?? t("storyProjects.dialog.voice", { defaultValue: "Voice" });
-  const current = voiceLabel(value, voices ?? []) ?? automatic;
+  // While the list is read, a picked voice shows "…" rather than its id.
+  const current = value && !voices && !failed ? "…" : voiceLabel(value, voices ?? []) ?? automatic;
   const groups = groupVoices(voices ?? [], query);
   const sample = t("voicePicker.sampleText", { defaultValue: "Hello. This is how I sound in your film." });
 
@@ -90,7 +75,7 @@ export function VoicePicker({ value, disabled, onChange, label, automaticLabel }
           {open ? t("voicePicker.close", { defaultValue: "Close" }) : t("voicePicker.change", { defaultValue: "Change voice" })}
         </button>
       </div>
-      {open ? (
+      {open && allowTyped ? (
         <div className="voice-picker__typed-row">
           {typing ? (
             <form
@@ -137,8 +122,15 @@ export function VoicePicker({ value, disabled, onChange, label, automaticLabel }
                 <span className="voice-picker__name">{automatic}</span>
               </label>
             </div>
-            {error ? <p className="error-text" role="alert">{error}</p> : null}
-            {!voices && !error ? <p className="muted-text" role="status">{t("voicePicker.loading", { defaultValue: "Loading voices…" })}</p> : null}
+            {failed ? (
+              <div className="callout error voice-picker__failed" role="alert">
+                <p>{t("voicePicker.failed", { defaultValue: "The voice list could not be read." })}</p>
+                <button type="button" className="secondary-button small-button" onClick={retry}>
+                  {t("voicePicker.retry", { defaultValue: "Try again" })}
+                </button>
+              </div>
+            ) : null}
+            {!voices && !failed ? <p className="muted-text" role="status">{t("voicePicker.loading", { defaultValue: "Loading voices…" })}</p> : null}
             {voices && groups.length === 0 ? <p className="muted-text">{t("voicePicker.none", { defaultValue: "No voice matches." })}</p> : null}
             {groups.map((group) => (
               <fieldset key={group.kind} className="voice-picker__group">

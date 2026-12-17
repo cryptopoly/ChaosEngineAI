@@ -3077,7 +3077,7 @@
     },
     "tabsLabel": "Проект",
     "settings": {
-      "models": "{format} · модель изображений {imageModel} · модель видео {videoModel} · голос {voice}",
+      "models": null,
       "openAll": "Изменить размер, формат, модели и голос"
     }
   },
@@ -3166,7 +3166,9 @@
     "typeLabel": "ID голоса",
     "typeLink": "Ввести ID голоса",
     "typePlaceholder": "ID голоса, как его называет агент или другое приложение",
-    "useTyped": "Использовать этот голос"
+    "useTyped": "Использовать этот голос",
+    "failed": null,
+    "retry": null
   },
   "runBar": {
     "label": "Создание планов",
@@ -3818,7 +3820,9 @@
         "note": null,
         "allSet": null,
         "pick": null,
-        "shared": null
+        "shared": null,
+        "noteAutomatic": null,
+        "pickFailed": null
       }
     },
     "style": {
@@ -4014,9 +4018,7 @@
       },
       "voice": {
         "add": "Добавить реплику на {time}",
-        "body": "Добавьте реплику из библиотеки голосов или из файла. Сначала создайте реплики в Voice Studio.",
-        "count": "{n, plural, =0 {Реплик пока нет.} one {# реплика в фильме.} few {# реплики в фильме.} many {# реплик в фильме.} other {# реплики в фильме.}}",
-        "title": "Голос"
+        "count": null
       }
     },
     "overview": {
@@ -4044,7 +4046,11 @@
         "musicNote": "Музыка по нескольким словам, делается на шаге «Таймлайн», длиной с фильм и с затуханием в конце.",
         "openMusic": "Открыть музыкальные модели",
         "clipSoundOnlyNote": "Только звук, который есть в клипах.",
-        "effectsNote": "Звуковые эффекты по вашему описанию, на таймлайне."
+        "effectsNote": null,
+        "narrator": null,
+        "narratorAutomatic": null,
+        "narratorNote": null,
+        "openVoice": null
       },
       "time": {
         "picturesWhat": "{n, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}}, по одному на шот",
@@ -4385,7 +4391,10 @@
         "left": null,
         "done": null,
         "stop": null,
-        "speak": null
+        "speak": null,
+        "allLeft": null,
+        "noVoice": null,
+        "noLines": null
       },
       "spoken": null,
       "stale": null,
@@ -4398,7 +4407,8 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "none": null
+      "none": null,
+      "startFailed": null
     },
     "checks": {
       "label": null,
@@ -4453,7 +4463,12 @@
       "clipMuted": null,
       "clipKept": null,
       "keep": null,
-      "muteAgain": null
+      "muteAgain": null,
+      "reading": null,
+      "readFailed": null,
+      "retry": null,
+      "noModel": null,
+      "startFailed": null
     }
   },
   "colourFinish": {

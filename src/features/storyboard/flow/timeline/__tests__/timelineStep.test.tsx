@@ -29,7 +29,6 @@ import {
   startingWords,
   takeOnLane,
 } from "../timelineLogic";
-import { VoiceCard } from "../VoiceCard";
 
 const noop = () => undefined;
 
@@ -207,11 +206,6 @@ describe("the other cards", () => {
     expect(html).toContain("No effects");
   });
 
-  it("voice: lines as today, at the playhead", () => {
-    const html = renderToStaticMarkup(<VoiceCard playheadS={4} disabled={false} lines={2} onAdd={noop} />);
-    expect(html).toContain("Add a line at 0:04");
-    expect(html).toContain("2 voice lines in the film.");
-  });
 
   it("picture and sound: clip sound and the end title", () => {
     const off = renderToStaticMarkup(<PictureSoundCard project={project()} disabled={false} onClipSound={noop} onEndTitle={noop} />);

@@ -9,6 +9,7 @@
 .flow-refs__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 /* An icon and its words never touch (review m20). */
 .flow-refs__actions > .primary-button, .flow-refs__actions > .secondary-button { display: inline-flex; align-items: center; gap: 6px; }
+.flow-refs__actions > .flow-callout { flex: 1 1 100%; }
 .flow-refs__eyebrow { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }
 .flow-refs__empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 14px; border: 1px dashed var(--border-control); border-radius: var(--radius-md, 12px); color: var(--muted); text-align: center; }
 .flow-refs__empty p { margin: 0; max-width: 46ch; }

@@ -3077,7 +3077,7 @@
     },
     "tabsLabel": "Project",
     "settings": {
-      "models": "{format} · image model {imageModel} · video model {videoModel} · voice {voice}",
+      "models": "{format} · image model {imageModel} · video model {videoModel} · narrator {voice}",
       "openAll": "Change size, shape, models and voice"
     }
   },
@@ -3166,7 +3166,9 @@
     "typeLabel": "Voice id",
     "typeLink": "Type a voice id instead",
     "typePlaceholder": "A voice id, as an agent or another app names it",
-    "useTyped": "Use this voice"
+    "useTyped": "Use this voice",
+    "failed": "The voice list could not be read.",
+    "retry": "Try again"
   },
   "runBar": {
     "label": "Make shots",
@@ -3818,7 +3820,9 @@
         "note": "Every line {name} says uses this voice.",
         "allSet": "Every character has a voice.",
         "pick": "Pick voices for me",
-        "shared": "{names} share one voice."
+        "shared": "{names} share one voice.",
+        "noteAutomatic": "A voice is picked for {name} when the lines are spoken.",
+        "pickFailed": "The voices could not be picked. Try Pick voices for me again."
       }
     },
     "style": {
@@ -4014,9 +4018,7 @@
       },
       "voice": {
         "add": "Add a line at {time}",
-        "body": "Add a spoken line from the Voice Library or a file. Make lines in Voice Studio first.",
-        "count": "{n, plural, =0 {No voice lines yet.} one {# voice line in the film.} other {# voice lines in the film.}}",
-        "title": "Voice"
+        "count": "{n, plural, =0 {No line from the Voice Library yet.} one {# line from the Voice Library in the film.} other {# lines from the Voice Library in the film.}}"
       }
     },
     "overview": {
@@ -4044,7 +4046,11 @@
         "musicNote": "A score from a few words, made on the Timeline step, as long as the film and faded out at the end.",
         "openMusic": "Open Music Models",
         "clipSoundOnlyNote": "Only the sound the clips come with.",
-        "effectsNote": "Sound effects you describe, placed on the timeline."
+        "effectsNote": "Sound effects you describe, and each scene's ambience.",
+        "narrator": "Narrator's voice",
+        "narratorAutomatic": "Automatic: picked when the lines are spoken",
+        "narratorNote": "Reads the lines that have no speaker. Each character's own voice is set on Cast.",
+        "openVoice": "Open Voice Models"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# picture} other {# pictures}}, one a shot",
@@ -4379,13 +4385,16 @@
     "lines": {
       "failed": "The lines could not be spoken.",
       "card": {
-        "title": "Spoken lines",
-        "body": "Each character speaks with their own voice, set on Cast. Lines without a speaker use the film's voice.",
+        "title": "Voice",
+        "body": "Each character speaks in their own voice, set on Cast. Lines with no speaker are read by the Narrator, set on Overview.",
         "speaking": "Speaking line {done} of {total}…",
-        "left": "{left, plural, one {# line} other {# lines}} of {total} to speak.",
+        "left": "{left} of {total} lines still to speak.",
         "done": "{total, plural, one {The line is spoken.} other {All # lines are spoken.}}",
         "stop": "Stop",
-        "speak": "Speak the lines"
+        "speak": "Speak the lines",
+        "allLeft": "{left, plural, one {# line} other {# lines}} to speak.",
+        "noVoice": "No voice is ready to speak the lines. Get one under Voice > Models.",
+        "noLines": "No shot has a spoken line yet. Write lines on Shots, or add one from the Voice Library."
       },
       "spoken": "Spoken",
       "stale": "New voice: speak it again",
@@ -4398,7 +4407,8 @@
       "textOf": "Line {i} of shot {n}",
       "remove": "Remove line {i}",
       "add": "Add a line",
-      "none": "Nobody speaks in this shot."
+      "none": "Nobody speaks in this shot.",
+      "startFailed": "Speaking the lines could not start. Try again."
     },
     "checks": {
       "label": "Before it is made",
@@ -4430,20 +4440,20 @@
     "sound": {
       "failed": "The ambience could not be made.",
       "layer": {
-        "dialogue": "Speech",
+        "dialogue": "Voice",
         "clip": "Clip sound",
         "ambience": "Ambience",
         "music": "Music"
       },
       "title": "Sound layers",
-      "body": "Speech on top, then the clips' own sound, the ambience of each scene and the music. Changes here never alter the sounds themselves.",
+      "body": "The voice on top, then the clips' own sound, the ambience of each scene and the music. Changes here never alter the sounds themselves.",
       "level": "Even out each clip's own sound",
-      "duck": "Music and ambience under speech",
+      "duck": "Music and ambience under the voice",
       "duckOff": "No dip",
       "duckBy": "{db} dB quieter",
       "ambience": "One ambience bed under each scene",
       "making": "Making ambience {done} of {total}…",
-      "scenes": "{withBed} of {scenes, plural, one {# scene} other {# scenes}} have ambience.",
+      "scenes": "Scenes with ambience: {withBed} of {scenes}.",
       "fromModel": "Made with {model} from the place's words.",
       "fromClips": "No sound model here: each bed is cut from the scene's own clip sound.",
       "stop": "Stop",
@@ -4453,7 +4463,12 @@
       "clipMuted": "Music was found in this clip's sound, so its sound is muted in the film.",
       "clipKept": "Music was found in this clip's sound. You chose to keep it.",
       "keep": "Keep its sound",
-      "muteAgain": "Mute it again"
+      "muteAgain": "Mute it again",
+      "reading": "Reading the scenes…",
+      "readFailed": "The ambience of the scenes could not be read.",
+      "retry": "Try again",
+      "noModel": "No ambience can be made yet: no sound model is installed, and the clips have no sound to cut it from. Get one under Music > Models.",
+      "startFailed": "Making the ambience could not start. Try again."
     }
   },
   "colourFinish": {

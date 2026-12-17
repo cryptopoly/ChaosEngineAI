@@ -137,13 +137,21 @@ describe("the parts", () => {
     expect(html).toContain("Add a line");
   });
 
-  it("offers Speak the lines on Timeline only when there are lines", () => {
+  it("is the one Voice card on Timeline: Speak the lines when there are lines, a library line at the playhead always", () => {
     const p = film();
-    const html = renderToStaticMarkup(<SpokenLinesCard story={story} project={p} disabled={false} />);
-    expect(html).toContain("of 3 to speak.");
+    const card = (project: StoryboardProject) =>
+      renderToStaticMarkup(<SpokenLinesCard story={story} project={project} disabled={false} playheadS={4} onAdd={() => undefined} />);
+    const html = card(p);
+    expect(html).toContain(">Voice</h3>");
+    expect(html).toContain("2 of 3 lines still to speak.");
+    expect(html).toContain("read by the Narrator");
     expect(html).toContain("Speak the lines");
+    expect(html).toContain("Add a line at 0:04");
     const none = { ...p, shots: [{ ...p.shots[0], lines: [] }] } as StoryboardProject;
-    expect(renderToStaticMarkup(<SpokenLinesCard story={story} project={none} disabled={false} />)).toBe("");
+    const empty = card(none);
+    expect(empty).not.toContain("Speak the lines");
+    expect(empty).toContain("No shot has a spoken line yet.");
+    expect(empty).toContain("Add a line at 0:04");
   });
 
   it("offers Pick voices for me while a character has none", () => {

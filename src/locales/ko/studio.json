@@ -3077,7 +3077,7 @@
     },
     "tabsLabel": "프로젝트",
     "settings": {
-      "models": "{format} · 이미지 모델 {imageModel} · 비디오 모델 {videoModel} · 음성 {voice}",
+      "models": null,
       "openAll": "크기, 형태, 모델, 음성 변경"
     }
   },
@@ -3166,7 +3166,9 @@
     "typeLabel": "음성 ID",
     "typeLink": "대신 음성 ID 입력",
     "typePlaceholder": "에이전트나 다른 앱이 부르는 음성 ID",
-    "useTyped": "이 음성 사용"
+    "useTyped": "이 음성 사용",
+    "failed": null,
+    "retry": null
   },
   "runBar": {
     "label": "샷 만들기",
@@ -3818,7 +3820,9 @@
         "note": null,
         "allSet": null,
         "pick": null,
-        "shared": null
+        "shared": null,
+        "noteAutomatic": null,
+        "pickFailed": null
       }
     },
     "style": {
@@ -4014,9 +4018,7 @@
       },
       "voice": {
         "add": "{time}에 대사 추가",
-        "body": "음성 라이브러리나 파일에서 말하는 대사를 추가하세요. 대사는 먼저 Voice Studio에서 만드세요.",
-        "count": "{n, plural, =0 {아직 음성 대사가 없습니다.} other {영화에 음성 대사 #개.}}",
-        "title": "음성"
+        "count": null
       }
     },
     "overview": {
@@ -4044,7 +4046,11 @@
         "musicNote": "몇 단어로 만드는 음악. 타임라인 단계에서 만들며, 영상 길이에 맞추고 끝에서 페이드아웃합니다.",
         "openMusic": "음악 모델 열기",
         "clipSoundOnlyNote": "클립에 원래 있는 소리만.",
-        "effectsNote": "설명한 효과음을 타임라인에 배치합니다."
+        "effectsNote": null,
+        "narrator": null,
+        "narratorAutomatic": null,
+        "narratorNote": null,
+        "openVoice": null
       },
       "time": {
         "picturesWhat": "{n, plural, other {이미지 #장}}, 컷마다 1장",
@@ -4385,7 +4391,10 @@
         "left": null,
         "done": null,
         "stop": null,
-        "speak": null
+        "speak": null,
+        "allLeft": null,
+        "noVoice": null,
+        "noLines": null
       },
       "spoken": null,
       "stale": null,
@@ -4398,7 +4407,8 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "none": null
+      "none": null,
+      "startFailed": null
     },
     "checks": {
       "label": null,
@@ -4453,7 +4463,12 @@
       "clipMuted": null,
       "clipKept": null,
       "keep": null,
-      "muteAgain": null
+      "muteAgain": null,
+      "reading": null,
+      "readFailed": null,
+      "retry": null,
+      "noModel": null,
+      "startFailed": null
     }
   },
   "colourFinish": {

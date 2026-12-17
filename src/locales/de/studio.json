@@ -3077,7 +3077,7 @@
     },
     "tabsLabel": "Projekt",
     "settings": {
-      "models": "{format} · Bildmodell {imageModel} · Videomodell {videoModel} · Stimme {voice}",
+      "models": null,
       "openAll": "Größe, Format, Modelle und Stimme ändern"
     }
   },
@@ -3166,7 +3166,9 @@
     "typeLabel": "Stimmen-ID",
     "typeLink": "Stattdessen eine Stimmen-ID eingeben",
     "typePlaceholder": "Eine Stimmen-ID, wie ein Agent oder eine andere App sie nennt",
-    "useTyped": "Diese Stimme verwenden"
+    "useTyped": "Diese Stimme verwenden",
+    "failed": null,
+    "retry": null
   },
   "runBar": {
     "label": "Shots erstellen",
@@ -3818,7 +3820,9 @@
         "note": null,
         "allSet": null,
         "pick": null,
-        "shared": null
+        "shared": null,
+        "noteAutomatic": null,
+        "pickFailed": null
       }
     },
     "style": {
@@ -4014,9 +4018,7 @@
       },
       "voice": {
         "add": "Eine Zeile bei {time} hinzufügen",
-        "body": "Füge eine gesprochene Zeile aus der Stimmbibliothek oder aus einer Datei hinzu. Erzeuge Zeilen zuerst im Voice Studio.",
-        "count": "{n, plural, =0 {Noch keine Sprechzeilen.} one {# Sprechzeile im Film.} other {# Sprechzeilen im Film.}}",
-        "title": "Stimme"
+        "count": null
       }
     },
     "overview": {
@@ -4044,7 +4046,11 @@
         "musicNote": "Eine Filmmusik aus wenigen Worten, gemacht im Schritt Zeitleiste, so lang wie der Film und am Ende ausgeblendet.",
         "openMusic": "Musikmodelle öffnen",
         "clipSoundOnlyNote": "Nur der Ton, den die Clips mitbringen.",
-        "effectsNote": "Soundeffekte, die du beschreibst, auf der Zeitleiste platziert."
+        "effectsNote": null,
+        "narrator": null,
+        "narratorAutomatic": null,
+        "narratorNote": null,
+        "openVoice": null
       },
       "time": {
         "picturesWhat": "{n, plural, one {# Bild} other {# Bilder}}, eines pro Shot",
@@ -4385,7 +4391,10 @@
         "left": null,
         "done": null,
         "stop": null,
-        "speak": null
+        "speak": null,
+        "allLeft": null,
+        "noVoice": null,
+        "noLines": null
       },
       "spoken": null,
       "stale": null,
@@ -4398,7 +4407,8 @@
       "textOf": null,
       "remove": null,
       "add": null,
-      "none": null
+      "none": null,
+      "startFailed": null
     },
     "checks": {
       "label": null,
@@ -4453,7 +4463,12 @@
       "clipMuted": null,
       "clipKept": null,
       "keep": null,
-      "muteAgain": null
+      "muteAgain": null,
+      "reading": null,
+      "readFailed": null,
+      "retry": null,
+      "noModel": null,
+      "startFailed": null
     }
   },
   "colourFinish": {

@@ -50,7 +50,7 @@ test("Timeline: the layer volumes, the dip under speech and the beds switch are 
   await openProject(page, "Sound Layers Film", "Timeline");
   const card = page.getByTestId("sound-layers-card");
   await expect(card.getByRole("heading", { name: "Sound layers" })).toBeVisible();
-  for (const name of ["Speech", "Clip sound", "Ambience", "Music"]) await expect(card.getByRole("slider", { name })).toBeVisible();
+  for (const name of ["Voice", "Clip sound", "Ambience", "Music"]) await expect(card.getByRole("slider", { name })).toBeVisible();
 
   const music = card.getByRole("slider", { name: "Music" });
   await music.focus();
@@ -58,12 +58,12 @@ test("Timeline: the layer volumes, the dip under speech and the beds switch are 
   await expect(card.getByText("-4 dB")).toBeVisible();
   await expect.poll(async () => (await load(request, film.id)).export.sound?.musicDb).toBe(-4);
 
-  await card.getByRole("combobox", { name: "Music and ambience under speech" }).selectOption({ label: "6 dB quieter" });
+  await card.getByRole("combobox", { name: "Music and ambience under the voice" }).selectOption({ label: "6 dB quieter" });
   await expect.poll(async () => (await load(request, film.id)).export.sound?.duckDb).toBe(6);
   await card.getByRole("checkbox", { name: "Even out each clip's own sound" }).click(); // saved by the op, then shown
   await expect.poll(async () => (await load(request, film.id)).export.sound?.levelClips).toBe(false);
 
-  await expect(card.getByTestId("ambience-status")).toContainText("0 of 2 scenes have ambience.");
+  await expect(card.getByTestId("ambience-status")).toContainText("Scenes with ambience: 0 of 2.");
   await expect(card.getByTestId("ambience-status")).toContainText("Made with Stable Audio 3");
   await card.getByRole("checkbox", { name: "One ambience bed under each scene" }).click();
   await expect.poll(async () => (await load(request, film.id)).export.sound?.ambience).toBe(false);
@@ -98,7 +98,10 @@ test("Timeline: a clip with music in its sound is listed, and Keep its sound is 
       music: [{ shotId: film.shots[1].id, number: 2, notes: 14 }] }) }));
   await openProject(page, "Sound Music Film", "Timeline");
   const card = page.getByTestId("sound-layers-card");
-  await expect(card.getByText("No sound model is installed.")).toBeVisible();
+  // The warning style with the way to get a model, as on the Music card (polish review M4).
+  const warning = card.locator(".callout.warning");
+  await expect(warning).toContainText("no sound model is installed");
+  await expect(warning.getByRole("button", { name: "Open Music Models" })).toBeVisible();
   await expect(card.getByRole("button", { name: "Make the ambience" })).toBeDisabled();
   const list = card.getByTestId("clip-music-list");
   await expect(list.getByText("Music was found in the sound of shot 2. Its sound is muted in the film.")).toBeVisible();

@@ -99,7 +99,7 @@ test("Timeline: Speak the lines starts the speech job and the card follows it", 
     route.fulfill({ json: job("running", ["x"]) }));
   await openProject(page, "Voices Timeline Film", "Timeline");
   const card = page.getByTestId("spoken-lines-card");
-  await expect(card.getByText("2 lines of 2 to speak.")).toBeVisible();
+  await expect(card.getByText("2 lines to speak.")).toBeVisible();
   await card.getByRole("button", { name: "Speak the lines" }).click();
   await expect.poll(() => asked).toBe(1);
   await expect(card.getByText("Speaking line 2 of 2…")).toBeVisible();

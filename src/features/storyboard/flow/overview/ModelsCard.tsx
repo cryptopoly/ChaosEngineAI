@@ -155,12 +155,23 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
         <p className="muted-text">
           {d.soundModel === "none"
             ? t("flow.overview.models.clipSoundOnlyNote", { defaultValue: "Only the sound the clips come with." })
-            : t("flow.overview.models.effectsNote", { defaultValue: "Sound effects you describe, placed on the timeline." })}
+            : t("flow.overview.models.effectsNote", { defaultValue: "Sound effects you describe, and each scene's ambience." })}
         </p>
       </div>
 
       <div className="flow-model-row" data-kind="voice">
-        <VoicePicker value={d.voice} disabled={busy} onChange={(voice) => set({ voice })} />
+        {/* One name for the voice of a line with no speaker on every step: the Narrator (polish review M3). */}
+        <VoicePicker value={d.voice} disabled={busy} onChange={(voice) => set({ voice })}
+          label={t("flow.overview.models.narrator", { defaultValue: "Narrator's voice" })}
+          automaticLabel={t("flow.overview.models.narratorAutomatic", { defaultValue: "Automatic: picked when the lines are spoken" })} />
+        <p className="muted-text">{t("flow.overview.models.narratorNote", { defaultValue: "Reads the lines that have no speaker. Each character's own voice is set on Cast." })}</p>
+        {onOpenAppTab ? (
+          <div className="flow-overview__actions">
+            <button type="button" className="secondary-button" onClick={() => onOpenAppTab("voice-models")}>
+              {t("flow.overview.models.openVoice", { defaultValue: "Open Voice Models" })}
+            </button>
+          </div>
+        ) : null}
       </div>
     </section>
   );

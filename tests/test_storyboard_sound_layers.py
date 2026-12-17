@@ -72,6 +72,33 @@ def voice_like(seconds=5.0, rate=RATE):
     return syllables * sum(0.1 / h * np.sin(h * phase) for h in range(1, 12)) + 0.003 * noise(seconds, rate, 1.0, 5)
 
 
+def pop_song(seconds=5.0, rate=RATE):
+    """A song the held-note check alone misses: a chord a second, a sung melody on eighth notes, a kick on the beat."""
+    t = times(seconds, rate)
+    chords = ((220.0, 277.2, 329.6), (196.0, 246.9, 293.7), (174.6, 220.0, 261.6), (246.9, 311.1, 370.0))
+    out = np.zeros(t.size)
+    for n in range(int(np.ceil(seconds))):
+        part = (t >= n) & (t < n + 1)
+        out[part] += sum(0.05 / h * np.sin(2 * np.pi * f * h * t[part]) for f in chords[n % 4] for h in (1, 2))
+    melody = (440.0, 493.9, 523.3, 587.3, 659.3, 587.3, 523.3, 392.0)
+    for n in range(int(seconds * 4)):
+        part = (t >= n * 0.25) & (t < (n + 1) * 0.25)
+        f0 = melody[n % len(melody)] * (1 + 0.004 * np.sin(2 * np.pi * 5 * t[part]))
+        out[part] += sum(0.06 / h * np.sin(2 * np.pi * f0 * h * t[part]) for h in (1, 2, 3))
+    for beat in np.arange(0, seconds, 0.5):  # 120 BPM
+        part = (t >= beat) & (t < beat + 0.12)
+        out[part] += 0.4 * np.exp(-(t[part] - beat) * 30) * np.sin(2 * np.pi * 60 * (t[part] - beat))
+    return out + 0.003 * np.random.default_rng(4).standard_normal(t.size)
+
+
+def buzz(seconds=5.0, rate=RATE):
+    """A bee swarm or an engine: a steady buzz rich in harmonics, its pitch wavering a little."""
+    t = times(seconds, rate)
+    f0 = 210 * (1 + 0.01 * np.sin(2 * np.pi * 0.8 * t))
+    phase = 2 * np.pi * np.cumsum(f0) / rate
+    return sum(0.08 / h * np.sin(h * phase) for h in range(1, 9)) + 0.01 * noise(seconds, rate, 1.0, 6)
+
+
 def rms_db(samples: np.ndarray) -> float:
     return 20 * math.log10(float(np.sqrt(np.mean(np.square(samples)))) + 1e-12)
 
@@ -93,6 +120,13 @@ class HeldNotesTests(unittest.TestCase):
     def test_one_steady_hum_is_one_note_not_music(self):
         hum = 0.1 * np.sin(2 * np.pi * 120 * times(5.0)) + noise(level=0.01)
         self.assertLessEqual(clip_sound.held_notes(hum.astype(np.float32)), 1)
+
+    def test_moving_tones_over_a_beat_are_music_and_buzz_speech_or_noise_are_not(self):
+        f32 = lambda x: x.astype(np.float32)  # noqa: E731
+        self.assertTrue(clip_sound.is_music(f32(pop_song())))
+        for name, x in (("buzz", buzz()), ("speech", voice_like()), ("noise", noise())):
+            with self.subTest(name):
+                self.assertFalse(clip_sound.is_music(f32(x)), clip_sound.moving_tones(f32(x)))
 
     def test_a_short_or_brief_note_is_not_held(self):
         self.assertEqual(clip_sound.held_notes(pad(seconds=0.3).astype(np.float32)), 0)
@@ -219,6 +253,10 @@ class RenderedSoundTests(unittest.TestCase):
         sound = clip_sound.measure(self.clip("padded", pad(4.0, 48000), 4.0))
         self.assertTrue(sound.music)
         self.assertFalse(clip_sound.measure(self.clip("talk", voice_like(4.0, 48000), 4.0)).music)
+        song = clip_sound.measure(self.clip("song", pop_song(4.0, 48000), 4.0))
+        self.assertLess(song.heldNotes, clip_sound.MUSIC_MIN_NOTES)  # no held notes: the second signal finds it
+        self.assertTrue(song.music)
+        self.assertFalse(clip_sound.measure(self.clip("bees", buzz(4.0, 48000), 4.0)).music)
 
     def test_a_clips_own_sound_dips_under_a_spoken_line(self):
         picture = self.clip("babble", voice_like(6.0, 48000), 6.0)  # a clip model's own speech-like sound

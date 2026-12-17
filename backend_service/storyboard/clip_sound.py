@@ -12,6 +12,14 @@ the take (``Take.sound``). The clip is read by the bundled ffmpeg as 16 kHz mono
   2 held notes and clips with music 12 to 33, so ``MUSIC_MIN_NOTES`` sits between them. A clip found to have music is
   muted in the film (``native_db``) unless the shot keeps it (``Shot.keepClipMusic``); a clip the owner brought in is
   never muted for it.
+- Music, second signal (B1525 run fix 8): a song with vocals and drums changes chords and melody too often to hold
+  six notes (a real pop song scored 0 to 3 in 4 s windows). It is found by tones that keep moving over a beat
+  (``moving_tones``): most frames carry four or more narrow peaks (``TONAL_SHARE``), most of those peaks are gone half
+  a second later (``MOVED_SHARE``: a melody and chord changes, where a hum, an engine or a bee swarm holds its
+  pitches), and the onsets repeat at a tempo (``BEAT_MIN``, autocorrelation between 60 and 200 BPM). Speech has
+  too few tonal frames (at most 0.47 measured), steady buzzing too little movement (0.15 to 0.42) and no beat.
+  Measured on 38 real clips from the Mac runs, the 17 Dec film's stems in 4 s windows (the pop song 8 of 8 windows,
+  the score 9 of 9, the spoken lines, the ambience and the clips' own sound 0) and synthetic sound.
 """
 
 from __future__ import annotations
@@ -19,8 +27,6 @@ from __future__ import annotations
 import math
 import subprocess
 from pathlib import Path
-from typing import TYPE_CHECKING
-
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # numpy is not bundled for startup; imported where samples are handled
@@ -41,6 +47,11 @@ OVER_DB = 9.0  # a bin this far over its local floor is a peak in that frame
 HELD_SHARE = 0.6  # ... held for this share of the clip
 HELD_SECONDS = 1.0  # ... and once for at least this long without a break
 MUSIC_MIN_NOTES = 6
+TONE_OVER_DB = 12.0  # moving tones: a narrow peak stands this far over its local floor
+TONE_PEAKS = 4  # ... and a frame with this many is tonal
+TONAL_SHARE = 0.75  # music: this share of frames tonal (speech measured at most 0.47, a song 0.86 to 0.98)
+MOVED_SHARE = 0.45  # ... and this share of their peaks gone half a second later (bees 0.42 at most, a song 0.48 up)
+BEAT_MIN = 0.1  # ... and onsets that repeat: autocorrelation at the tempo (bees 0.03 to 0.06, a song 0.16 up)
 
 TARGET_RMS_DB = -24.0  # 10 dB under the spoken lines (audio_level.TARGET_RMS_DB)
 MAX_BOOST_DB = 12.0
@@ -127,6 +138,67 @@ def held_notes(samples: np.ndarray, rate: int = RATE) -> int:
     return count
 
 
+def _beat(samples: np.ndarray, rate: int = RATE) -> float:
+    """How regular the onsets are: the autocorrelation of the spectral flux at its strongest lag between 0.3 and 1 s
+    (60 to 200 BPM); 0 for none."""
+    import numpy as np
+
+    n, hop = 2048, 512
+    if samples.size < n * 4:
+        return 0.0
+    window = np.hanning(n).astype(np.float32)
+    frames = np.stack([samples[i:i + n] * window for i in range(0, samples.size - n, hop)])
+    db = 20 * np.log10(np.abs(np.fft.rfft(frames, axis=1)) + 1e-7)
+    flux = np.maximum(np.diff(db, axis=0), 0).mean(axis=1)
+    flux = np.maximum(flux - np.convolve(flux, np.ones(16) / 16, "same"), 0)
+    flux = flux - flux.mean()
+    lo, hi = int(0.3 * rate / hop), int(1.0 * rate / hop)
+    if flux.std() < 1e-6 or flux.size <= hi:
+        return 0.0
+    ac = np.correlate(flux, flux, "full")[flux.size - 1:]
+    return float(ac[lo:hi].max() / (ac[0] + 1e-9))
+
+
+def moving_tones(samples: np.ndarray, rate: int = RATE) -> tuple[float, float, float]:
+    """(share of tonal frames, share of their peaks gone half a second later, beat regularity): the second music
+    signal, for songs whose notes move too much to be held."""
+    import numpy as np
+
+    if samples.size < FFT * 2:
+        return 0.0, 0.0, 0.0
+    window = np.hanning(FFT).astype(np.float32)
+    freqs = np.fft.rfftfreq(FFT, 1 / rate)
+    band = np.where((freqs > 100.0) & (freqs < HIGH_HZ))[0]
+    lo, hi = max(0, band[0] - NEIGHBOURS), min(freqs.size, band[-1] + NEIGHBOURS + 1)
+    frames = list(range(0, samples.size - FFT, HOP))
+    peaks = []
+    for i in range(0, len(frames), _CHUNK):
+        block = np.stack([samples[s:s + FFT] * window for s in frames[i:i + _CHUNK]])
+        db = 20 * np.log10(np.abs(np.fft.rfft(block, axis=1))[:, lo:hi] + 1e-7)
+        padded = np.pad(db, ((0, 0), (NEIGHBOURS, NEIGHBOURS)), mode="edge")
+        floor = np.median(np.lib.stride_tricks.sliding_window_view(padded, 2 * NEIGHBOURS + 1, axis=1), axis=-1)
+        b = db[:, band - lo]
+        over = (b - floor[:, band - lo]) > TONE_OVER_DB
+        peaks.append(over & (np.roll(b, 1, axis=1) < b) & (np.roll(b, -1, axis=1) <= b))
+    peak = np.concatenate(peaks)
+    tonal = peak.sum(axis=1) >= TONE_PEAKS
+    near = np.zeros_like(peak)
+    for shift in (-2, -1, 0, 1, 2):
+        near |= np.roll(peak, shift, axis=1)
+    lag = max(1, round(0.5 * rate / HOP))
+    moved = [1 - (peak[t] & near[t - lag]).sum() / max(1, peak[t].sum())
+             for t in range(lag, peak.shape[0]) if tonal[t] and tonal[t - lag]]
+    return float(tonal.mean()), float(np.mean(moved)) if moved else 0.0, _beat(samples, rate)
+
+
+def is_music(samples: np.ndarray, notes: int | None = None, rate: int = RATE) -> bool:
+    """Held notes (a pad, strings, a drone), or tones that keep moving over a beat (a song with vocals and drums)."""
+    if (notes if notes is not None else held_notes(samples, rate)) >= MUSIC_MIN_NOTES:
+        return True
+    tonal, moved, beat = moving_tones(samples, rate)
+    return tonal >= TONAL_SHARE and moved >= MOVED_SHARE and beat >= BEAT_MIN
+
+
 def measure(path: Path) -> "TakeSound":
     """The clip's sound measured; an unreadable or soundless clip is a ``TakeSound`` with no level and no music."""
     from backend_service.storyboard.models import TakeSound
@@ -138,8 +210,9 @@ def measure(path: Path) -> "TakeSound":
     if rms is None:
         return TakeSound()
     usable = samples.size - samples.size % (LEVEL_RATE // RATE)
-    notes = held_notes(samples[:usable].reshape(-1, LEVEL_RATE // RATE).mean(axis=1))  # 48 to 16 kHz
-    return TakeSound(rmsDb=rms, peakDb=peak, heldNotes=notes, music=notes >= MUSIC_MIN_NOTES)
+    low = samples[:usable].reshape(-1, LEVEL_RATE // RATE).mean(axis=1)  # 48 to 16 kHz
+    notes = held_notes(low)
+    return TakeSound(rmsDb=rms, peakDb=peak, heldNotes=notes, music=is_music(low, notes))
 
 
 def measure_take(folder: Path, take: "Take") -> None:

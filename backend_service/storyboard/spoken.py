@@ -2,7 +2,7 @@
 
 ``left`` lists the lines still to speak: never spoken, their clip removed or missing, or spoken with another voice
 than their speaker has now (``cast_voices.voice_for``). ``start`` runs them as one job in a thread: it first gives the
-characters who speak and have no voice one each (``cast_voices.pick``, one ``set_voices`` op), then speaks line by
+cast members who have no voice one each (``cast_voices.pick``, one ``set_voices`` op), then speaks line by
 line through the Voice Studio's speech (``voice_speak.speak``), each line in the shared heavy slot tagged with the job
 id so ``cancel`` stops it. A spoken line replaces its old clip (and that clip's captions): the new clip sits on the
 voice lane, anchored to the shot, ``LEAD_IN`` after the shot starts and ``GAP`` after the line before it, at the
@@ -173,12 +173,13 @@ def wait(job_id: str, timeout: float = 10.0) -> bool:
 
 
 def _give_voices(run: _Run) -> None:
-    """Every character who speaks and has no voice gets one (one Undo), before the first line is spoken."""
+    """Every cast member with no voice gets one (one Undo), before the first line is spoken: not only those who speak
+    now, so a character whose lines come later (or were moved to them by hand) already has their own distinct voice
+    and never shares one picked for someone else."""
     project = run.store.load(run.job.projectId)
-    speakers = {line.speaker for _shot, line in left(project, None, run.shot_ids) if line.speaker}
-    if not any(r.id in speakers and not r.voice for r in project.references.characters):
+    if not any(not r.voice and not r.is_empty() for r in project.references.characters):
         return
-    picks = {k: v for k, v in cast_voices.pick(project, run.voices()).items() if k in speakers}
+    picks = cast_voices.pick(project, run.voices())
     if picks:
         from backend_service.storyboard.voice_ops import SetVoices, set_voices
 

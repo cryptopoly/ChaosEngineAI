@@ -207,6 +207,16 @@ class SpeakTests(VoiceCase):
         self.assertTrue((self.folder(p) / a.source.path).is_file())
         self.assertEqual(spoken.left(p), [])
 
+    def test_every_cast_member_gets_a_distinct_voice_before_the_lines(self):
+        p = self.cast(self.new(shots=1), ("Iris", "an old woman"), ("Jonah", "her son, a man"))
+        iris, jonah = (r.id for r in p.references.characters)
+        p = self.op(p, "set_lines", shotId=p.shots[0].id, lines=[{"speaker": iris, "text": "I am staying."}])
+        job, p = self.run_job(p, FakeSpeaker())
+        self.assertEqual(set(job.picked), {iris, jonah})  # Jonah has no line yet: he gets his voice now
+        chars = self.chars(p)
+        self.assertTrue(chars["Jonah"].voice)
+        self.assertNotEqual(chars["Iris"].voice, chars["Jonah"].voice)
+
     def test_a_new_voice_is_spoken_again_and_replaces_the_clip(self):
         p = self.cast(self.new(shots=1), ("Mara", "a woman"))
         mara = p.references.characters[0].id

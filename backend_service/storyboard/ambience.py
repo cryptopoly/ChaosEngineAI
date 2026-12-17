@@ -10,8 +10,9 @@ the app writes of the place and its sounds (``describe``: the place's name and f
 the shots, then sound words such as room tone, rain or wind read from the place, the scene's shots and the brief),
 asked for as a seamless loop. With no sound model here, or when the model made near-silence twice, the bed is cut from
 the scene's own clip sound instead: the longest clip of the scene whose sound is not music. Every bed is made into a
-loop with a crossfaded seam (numpy), so it never clicks where it repeats, and is levelled from its steady level (the
-median of its half seconds) to ``TARGET_RMS_DB``, under the clips' own sound and the lines. A near-silent bed
+loop with a crossfaded seam (numpy), so it never clicks where it repeats, after the quiet at its head and tail is cut
+(``trim_quiet``: no dropout at the seam) and its loud short peaks are turned down (``limit_peaks``), and is levelled
+from its steady level (the median of its half seconds) to ``TARGET_RMS_DB``, under the clips' own sound and the lines. A near-silent bed
 (``QUIET_DB``) is never boosted: it is made again once, then left out with a note.
 
 ``start`` runs the beds left as one job in a thread, in the project's one-job line (``batch_turn``): first it measures
@@ -48,6 +49,8 @@ MIN_SECONDS, MAX_SECONDS = 6.0, 30.0  # what is asked of the sound model; the be
 LOOP_RATE = 48000
 SEAM = 0.5  # seconds of crossfade at a loop's seam
 QUIET_DB = -50.0  # a bed whose steady level is under this is near-silence: made again once, else left out
+TRIM_DB = 20.0  # head and tail windows this far under the steady level are cut before the loop is made
+CREST_DB = 18.0  # peaks this far over the steady level are turned down, so no crack repeats on every loop
 KEEP_JOBS = 20
 
 # (caption, seconds) -> the made sound file
@@ -131,7 +134,10 @@ _SOUNDS: tuple[tuple[str, str], ...] = (
     (r"\bharbou?r|\bpier\b|\bdock|\bquay|\bmarina", "water lapping"), (r"\bgulls?\b|\bseagulls?", "gulls"),
     (r"\bbirds?\b|\bbirdsong", "birdsong"), (r"\bforest|\bwoods\b|\bleaves", "leaves rustling"),
     (r"\briver|\bstream\b|\bcreek|\bwaterfall", "running water"),
-    (r"\bfire(?:place|side)?\b|\bstove|\bhearth|\bcampfire", "a crackling fire"), (r"\bkettle", "a kettle"),
+    # A kitchen stove is not a fire: only a wood stove or a log burner crackles (re-run 17 Dec: "a crackling fire" in a
+    # kitchen from a shot's "small black stove").
+    (r"\bfire(?:place|side)?\b|\bwood ?stove|\bwood-burning|\blog burner|\bwood ?burner|\bhearth|\bcampfire",
+     "a crackling fire"), (r"\bkettle", "a kettle"),
     (r"\bclock", "a ticking clock"), (r"\bfridge|\brefrigerator", "a fridge hum"),
     (r"\btraffic|\bstreets?\b|\bcity\b|\bavenue", "distant traffic"), (r"\btrains?\b|\brailway", "a passing train"),
     (r"\bfactory|\bmachines?\b|\bmachinery|\bengine room", "machinery hum"),
@@ -146,10 +152,18 @@ _INDOOR = re.compile(r"\b(?:kitchen|bedroom|living room|bathroom|office|hallway|
                      r"interior)\b", re.I)
 
 
+# Heard outdoors only: an indoor scene gets these only when the place's own words name them (re-run 17 Dec: "waves"
+# in a kitchen from a brief that said "the sea is her home").
+_OUTDOOR = {"waves", "water lapping", "gulls", "running water", "leaves rustling"}
+
+
 def sound_words(*texts: str, most: int = 4) -> list[str]:
-    """The sounds the words name, in the order of ``_SOUNDS``, at most ``most``."""
-    text = " ".join(t for t in texts if t)
-    return [phrase for pattern, phrase in _SOUNDS if re.search(pattern, text, re.I)][:most]
+    """The sounds the words name, at most ``most``: the first text's first (in the order of ``_SOUNDS``), then the
+    next text's, so the place's own sounds come before the brief's and the brief's before the shots'."""
+    out: list[str] = []
+    for text in texts:
+        out += [phrase for pattern, phrase in _SOUNDS if phrase not in out and re.search(pattern, text or "", re.I)]
+    return out[:most]
 
 
 def _place_noun(*texts: str) -> str | None:
@@ -163,7 +177,8 @@ def _place_noun(*texts: str) -> str | None:
 
 def describe(project: Project, scene: Scene) -> str:
     """The words the sound model gets: a short description of the place and what it sounds like (from the place's
-    words, the scene's shots and the brief), then what to leave out. Never a picture prompt, never cut mid-word."""
+    words first, then the brief, then the scene's shots; an indoor scene hears no waves or gulls unless its place
+    names them), then what to leave out. Never a picture prompt, never cut mid-word."""
     shots = [project.shot(i) for i in scene.shot_ids]
     seen = " ".join(f"{s.stillPrompt} {s.motionPrompt}" for s in shots if s is not None)
     brief = project.plan.brief or ""
@@ -176,8 +191,11 @@ def describe(project: Project, scene: Scene) -> str:
         noun = _place_noun(seen, brief)
         where = f"a {noun}" if noun else "a quiet place"
         about = noun or ""
-    sounds = sound_words(about, seen, brief)
-    if _INDOOR.search(f"{about} {seen if scene.place is None else ''}"):
+    indoor = bool(_INDOOR.search(f"{about} {seen if scene.place is None else ''}"))
+    own = set(sound_words(about, most=len(_SOUNDS)))
+    sounds = [w for w in sound_words(about, brief, seen, most=len(_SOUNDS))
+              if not (indoor and w in _OUTDOOR and w not in own)][:4]
+    if indoor:
         sounds = ["room tone", *sounds]
     elif not sounds:
         sounds = ["quiet open air"]
@@ -252,6 +270,50 @@ def wanted(project: Project, model_check: Callable[[Project], tuple[Any, Any]] |
     return (count, "clips") if count else (0, None)
 
 
+def trim_quiet(samples: np.ndarray, rate: int = LOOP_RATE) -> np.ndarray:
+    """``samples`` without the quiet at its head and tail: the 50 ms windows more than ``TRIM_DB`` under the bed's
+    steady level. A sound model's file often ends in a third of a second of near-silence, which a loop would repeat
+    as a dropout at every seam (re-run 17 Dec: about 0.8 s at each repeat). At least a second is kept."""
+    import numpy as np
+
+    size = max(1, rate // 20)
+    count = samples.size // size
+    if count < 2:
+        return samples
+    windows = samples[:count * size].astype(np.float64).reshape(count, size)
+    levels = np.sqrt(np.mean(np.square(windows), axis=1))
+    floor = 10 ** ((steady_db(samples, rate) - TRIM_DB) / 20)
+    loud = np.flatnonzero(levels >= floor)
+    if loud.size == 0:
+        return samples
+    head, tail = int(loud[0]) * size, min(samples.size, (int(loud[-1]) + 1) * size)
+    if tail - head < rate:
+        return samples
+    return samples[head:tail]
+
+
+def limit_peaks(samples: np.ndarray, rate: int = LOOP_RATE) -> np.ndarray:
+    """Turn down the short peaks that stand more than ``CREST_DB`` over the bed's steady level (a crack of the fire
+    at 0 dBFS that would repeat on every loop), with a gain that eases in and out over 20 ms so nothing clicks."""
+    import numpy as np
+
+    level = 10 ** (steady_db(samples, rate) / 20)
+    ceiling = level * 10 ** (CREST_DB / 20)
+    size = max(1, rate // 100)  # 10 ms
+    count = -(-samples.size // size)
+    padded = np.zeros(count * size, dtype=np.float32)
+    padded[:samples.size] = np.abs(samples)
+    peaks = padded.reshape(count, size).max(axis=1)
+    if ceiling <= 0 or not (peaks > ceiling).any():
+        return samples.astype(np.float32)
+    gain = np.minimum(1.0, ceiling / np.maximum(peaks, 1e-9))
+    for shift in (1, 2):  # hold the lower gain a window either side
+        gain = np.minimum(gain, np.minimum(np.roll(gain, shift), np.roll(gain, -shift)))
+    centres = (np.arange(count) + 0.5) * size
+    per_sample = np.interp(np.arange(samples.size), centres, gain).astype(np.float32)
+    return (samples * per_sample).astype(np.float32)
+
+
 def loop_from(samples: np.ndarray, rate: int = LOOP_RATE, seam: float = SEAM) -> np.ndarray:
     """A seamless loop: the tail crossfaded into the head, so playing it again and again has no click."""
     import numpy as np
@@ -317,8 +379,9 @@ def bed_from(samples: np.ndarray | None, out: Path) -> float | None:
     level = steady_db(samples)
     if level < QUIET_DB:
         return None
-    write_wav(out, loop_from(samples))
-    return level
+    samples = trim_quiet(samples)
+    write_wav(out, loop_from(limit_peaks(samples)))
+    return steady_db(samples)
 
 
 def cut_from_clip(folder: Path, project: Project, shot_id: str, out: Path) -> float | None:

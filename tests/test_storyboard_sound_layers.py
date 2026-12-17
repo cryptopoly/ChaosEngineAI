@@ -292,7 +292,7 @@ class AmbienceCase(StoreCase):
         """Four shots in two places: shots 1-2 on the pier, 3-4 in the cabin."""
         project = self.new(shots=4)
         project = self.op(project, "add_reference", kind="place", name="Pier", description="A wooden pier at night. Waves.")
-        project = self.op(project, "add_reference", kind="place", name="Cabin", description="A small cabin by a stove.")
+        project = self.op(project, "add_reference", kind="place", name="Cabin", description="A small cabin by a wood stove.")
         pier, cabin = (r.id for r in project.references.places)
         for shot, place in zip(project.shots, (pier, None, cabin, None)):
             if place:
@@ -343,6 +343,21 @@ class AmbienceTests(AmbienceCase):
         self.assertNotIn("Wide shot", text)
         self.assertLessEqual(len(text), 300)
         self.assertEqual(ambience._cut_words("a warm glow pooling over", 14), "a warm glow")  # noqa: SLF001
+
+    def test_an_indoor_scene_hears_only_its_own_sounds(self):
+        # Re-run 17 Dec: "rain, wind, waves, a crackling fire" for a kitchen whose brief said "the sea is her home" and
+        # whose shot had "a small black stove"; the kettle was cut off.
+        project = self.op(self.new(), "set_plan", brief="Iris sits at a kitchen table in her cottage on a windy evening. "
+                                                        "She says the sea is her home. Rain against the window, a kettle.")
+        project = self.op(project, "add_shot", title="t", seconds=4,
+                          stillPrompt="Insert shot of a battered kettle on a small black stove, steam rising")
+        text = ambience.describe(project, ambience.scenes(project)[0])
+        self.assertIn("Sounds: room tone, rain, wind, a kettle.", text)
+        self.assertNotIn("waves", text)
+        self.assertNotIn("fire", text)
+        pier = self.op(self.new(), "add_reference", kind="place", name="Pier", description="A wooden pier, waves below.")
+        pier = self.op(pier, "add_shot", title="p", seconds=4, referenceImages=[pier.references.places[0].id])
+        self.assertIn("waves", ambience.describe(pier, ambience.scenes(pier)[0]))  # outdoors: kept
 
     def test_one_bed_per_scene_covers_every_cut(self):
         project = self.film()
@@ -454,6 +469,37 @@ class AmbienceTests(AmbienceCase):
         x[48000 * 4:48000 * 4 + 2400] = 0.5  # a 50 ms click
         self.assertLess(ambience.steady_db(x), -65)
         self.assertGreater(rms_db(x), -50)  # the file-wide level a click lifts
+
+    def test_a_bed_with_silent_ends_loops_without_a_dropout(self):
+        # The sound model's file: a fade up from silence, 9.5 s of steady sound, then 0.35 s of near-silence.
+        rate = 48000
+        body = noise(9.5, rate, 0.08, 3).astype(np.float32)
+        body[:int(0.45 * rate)] *= np.linspace(0.004, 1.0, int(0.45 * rate), dtype=np.float32)
+        x = np.concatenate([np.zeros(int(0.2 * rate), np.float32), body, np.full(int(0.35 * rate), 1e-5, np.float32)])
+        out = self.base / "bed.wav"
+        level = ambience.bed_from(x, out)
+        self.assertAlmostEqual(level, rms_db(body[rate:]), delta=1.0)
+        with wave.open(str(out)) as f:
+            loop = np.frombuffer(f.readframes(f.getnframes()), "<i2").astype(np.float32) / 32767
+        self.assertLess(loop.size, x.size - int(0.5 * rate))  # the silent head and tail are gone
+        twice = np.concatenate([loop, loop])
+        size = rate // 20
+        windows = [rms_db(twice[i:i + size]) for i in range(0, twice.size - size, size)]
+        self.assertGreater(min(windows), level - 12)  # no 50 ms window drops out, the seam included
+
+    def test_a_loud_crack_is_turned_down_and_the_rest_left_alone(self):
+        rate = 48000
+        x = noise(6.0, rate, 0.05, 4).astype(np.float32)
+        x[2 * rate:2 * rate + 480] = 0.99  # a 10 ms crack at 0 dBFS
+        limited = ambience.limit_peaks(x, rate)
+        steady = 10 ** (ambience.steady_db(x, rate) / 20)
+        self.assertLess(float(np.max(np.abs(limited[2 * rate - 2400:2 * rate + 2400]))),
+                        steady * 10 ** ((ambience.CREST_DB + 1) / 20))
+        self.assertTrue(np.allclose(limited[4 * rate:], x[4 * rate:]))  # away from the crack: untouched
+
+    def test_trim_keeps_a_steady_bed_whole(self):
+        x = noise(3.0, 48000, 0.05, 5).astype(np.float32)
+        self.assertEqual(ambience.trim_quiet(x).size, x.size)
 
     def test_loop_seam_is_continuous(self):
         x = np.sin(2 * np.pi * 3 * np.arange(48000) / 48000).astype(np.float32)

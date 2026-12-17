@@ -23,8 +23,9 @@ when the film has none (No music, a brief that says so, or no music model here).
 ``plan`` is the same reading as plain data, for the header's progress and the phase 7 check.
 
 Spoken lines (B1489): on the sound step (``timeline``), before the music, the app speaks the lines left itself, each
-with its speaker's voice (``storyboard/spoken.py``; a character who speaks and has none gets one first). Without a
-voice ready here the lines are left silent and the step says so (``speech`` on the step).
+with its speaker's voice (``storyboard/spoken.py``; every cast member with no voice gets one first). Without a
+voice ready here the lines are left silent and the step says so (``speech`` on the step). Before the pictures and the
+clips, a shot too short for its lines (estimated from their words) is lengthened up to 8 s (``line_fit``).
 
 Ambience (B1491): after the lines and before the music, the app makes one ambience bed per scene itself
 (``storyboard/ambience.py``): with the project's sound model when one can run here, else cut from the scene's own
@@ -252,6 +253,13 @@ def fix_checks(app_request: Any, store: Any, project_id: str, can_write: Callabl
     changes = [{"shotId": shot_id, **change} for shot_id, change in edits.items() if change]
     if changes:
         run_op(store, project_id, store.load(project_id).revision, "plan_changes", {"edits": changes})
+
+
+def fit_to_lines(store: Any, project_id: str, seconds: dict[str, float]) -> None:
+    """Lengthen the shots whose lines need more time (``line_fit.lengths``, up to 8 s), in one op (one Undo)."""
+    from backend_service.storyboard.ops import run_op
+
+    run_op(store, project_id, store.load(project_id).revision, "set_lengths", {"seconds": seconds})
 
 
 def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None,
@@ -586,6 +594,12 @@ class RestAdapter:
         if current == "pictures" and checks_to_fix(project, self._can_write):
             return View(**base, act=lambda req: fix_checks(req, self.store(), project.id, self._can_write,
                                                            self._rewrite))
+        if current in ("pictures", "clips"):  # shots too short for their lines grow before their clips are made
+            from backend_service.storyboard.line_fit import lengths
+
+            grow = lengths(project)
+            if grow:
+                return View(**base, act=lambda _req: fit_to_lines(self.store(), project.id, grow))
         summary = self._summary(project, steps)
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
 

@@ -264,7 +264,11 @@ class SpeakTests(VoiceCase):
     def test_long_lines_are_noted(self):
         p = self.new(shots=1)
         p = self.op(p, "set_lines", shotId=p.shots[0].id, lines=[{"text": "A very long line."}])
-        job, _p = self.run_job(p, FakeSpeaker(seconds=6.0))
+        job, p = self.run_job(p, FakeSpeaker(seconds=6.0))
+        self.assertEqual((p.shots[0].seconds, job.notes), (7.0, []))  # its clip is still to make: the shot grows
+        p = self.op(p, "set_lines", shotId=p.shots[0].id, lines=[{"text": "An even longer line than that."}])
+        job, p = self.run_job(p, FakeSpeaker(seconds=9.0))
+        self.assertEqual(p.shots[0].seconds, 8.0)  # up to the speech limit, then the note
         self.assertTrue(any("longer than the shot" in n for n in job.notes), job.notes)
 
 

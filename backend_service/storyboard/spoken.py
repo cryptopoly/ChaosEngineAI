@@ -6,7 +6,9 @@ cast members who have no voice one each (``cast_voices.pick``, one ``set_voices`
 line through the Voice Studio's speech (``voice_speak.speak``), each line in the shared heavy slot tagged with the job
 id so ``cancel`` stops it. A spoken line replaces its old clip (and that clip's captions): the new clip sits on the
 voice lane, anchored to the shot, ``LEAD_IN`` after the shot starts and ``GAP`` after the line before it, at the
-gain its own level needs (``audio_level``), labelled with the speaker's name. Like a batch's takes it is not
+gain its own level needs (``audio_level``), labelled with the speaker's name. Once all are spoken, a shot whose clip
+is still to be made grows to fit its lines (up to 8 s) and a line that would overlap the one before it waits for it
+(``line_fit``). Like a batch's takes it is not
 undoable. The job takes its turn in the project's line with the batches and candidate pictures (``batch_turn``).
 """
 
@@ -21,11 +23,11 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend_service.storyboard import audio_level, batch_turn, cast_voices, media
+from backend_service.storyboard import audio_level, batch_turn, cast_voices, line_fit, media
 from backend_service.storyboard.models import Anchor, AudioClip, AudioSource, Project, Shot, SpokenLine, new_id
 
-LEAD_IN = 0.3  # seconds into the shot before its first line
-GAP = 0.4  # seconds between two lines of a shot
+LEAD_IN = line_fit.LEAD_IN  # seconds into the shot before its first line
+GAP = line_fit.GAP  # seconds between two lines
 KEEP_JOBS = 20
 
 # (text, voice) -> {"wav": bytes, "durationS": float, "clonedVoice": bool}
@@ -255,6 +257,25 @@ def _too_long(project: Project) -> list[str]:
     return out
 
 
+def _fit(run: _Run) -> None:
+    """With the real lengths: shots whose clip is still to be made grow to fit their lines (up to 8 s), then lines
+    that would overlap the line before them wait for it (``line_fit``). Not undoable, like the spoken clips."""
+
+    def change(p: Project, _folder: Path) -> None:
+        for shot_id, seconds in line_fit.lengths(p).items():
+            shot = p.shot(shot_id)
+            if shot is not None:
+                shot.seconds = seconds
+        for clip_id, offset in line_fit.spaced(p).items():
+            clip = p.clip(clip_id)
+            if clip is not None and clip.anchor is not None:
+                clip.anchor.offset = offset
+
+    project = run.store.load(run.job.projectId)
+    if line_fit.lengths(project) or line_fit.spaced(project):
+        run.store.mutate(run.job.projectId, None, change, "fit_lines", reversible=False)
+
+
 def _run(run: _Run) -> None:
     from backend_service.progress import GenerationCancelled
 
@@ -276,6 +297,7 @@ def _run(run: _Run) -> None:
             if not voice:
                 continue
             _speak_one(run, current.shot(shot.id) or shot, line, voice)
+        _fit(run)
         job.notes = _too_long(run.store.load(job.projectId))
         job.state = "done"
     except GenerationCancelled:

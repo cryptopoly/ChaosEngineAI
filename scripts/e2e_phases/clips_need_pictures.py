@@ -2,7 +2,8 @@
 
 A film with a character in every shot and no shot picture: the lead's ``storyboard_generate`` with what "clip" is
 refused in words (make the stills first) and starts no batch, Do the rest's plan is on the pictures step, and the
-guide lists no clip made without its picture (``guide.noPicture``).
+guide lists no clip made without its picture (``guide.noPicture``). In process, on the step the live plan reports, the
+lead's rules refuse a plain ``generate_image`` the film would not use (B1525 fix K).
 
 Called from phase 7 of ``scripts/e2e_test_suite.py`` as ``check(suite)``; returns ``(status, reason, detail)``.
 """
@@ -46,7 +47,16 @@ def check(suite: Any):
         current = ((lead or {}).get("rest") or {}).get("current")
         if code == 200 and current not in (None, "cast", "pictures"):
             return "fail", f"Do the rest should be on the cast or pictures step, not {current}", {}
-        return "pass", "", {"refusal": text[:120], "restStep": current}
+        off_plan = None
+        if current:
+            from backend_service.lead.guard import LeadGuard
+
+            refused = LeadGuard(pid, lambda kind: ["m"], rest_step=lambda: current).check(
+                "generate_image", {"prompt": "Portrait of Iris"})
+            off_plan = refused.text if refused else None
+            if not off_plan or "does not use" not in off_plan:
+                return "fail", f"a plain generate_image on the {current} step should be refused: {off_plan}", {}
+        return "pass", "", {"refusal": text[:120], "restStep": current, "offPlan": (off_plan or "")[:120]}
     finally:
         api.call("POST", "/api/agent/access", {"enabled": was_on})
         _delete(api)

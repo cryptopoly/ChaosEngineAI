@@ -43,6 +43,7 @@ class ClipsNeedPicturesCheckTests(unittest.TestCase):
             self.assertFalse(access.is_enabled())  # put back as it was
         self.assertEqual((status, reason), ("pass", ""), detail)
         self.assertIn("no picture yet", detail["refusal"])
+        self.assertIn("generate_image", detail["offPlan"])
         left = [p for p in root.iterdir() if p.is_dir()] if root.exists() else []
         self.assertEqual(left, [])
 

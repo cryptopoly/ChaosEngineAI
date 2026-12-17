@@ -2827,7 +2827,7 @@ def phase_7(cap: Capability) -> PhaseResult:
                        lambda: __import__("e2e_phases.character_voices", fromlist=["check"]).check(sys.modules[__name__])),
                       ("Studio flow: sound layers (scenes and ambience beds, layer volumes, clip music kept, no sound made)",
                        lambda: __import__("e2e_phases.sound_layers", fromlist=["check"]).check(sys.modules[__name__])),
-                      ("Studio flow: clips wait for their pictures (the lead's clip call refused with no shot picture, nothing started)",
+                      ("Studio flow: clips wait for their pictures (the lead's clip call refused with no shot picture, nothing started; a plain image off the step refused)",
                        lambda: __import__("e2e_phases.clips_need_pictures", fromlist=["check"]).check(sys.modules[__name__])),
             ("Chat Storyboard tools only for a turn about a film (FU-231, in process)",
              lambda: _rtx4090.studio_staging(sys.modules[__name__])),

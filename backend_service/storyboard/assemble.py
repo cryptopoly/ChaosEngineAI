@@ -57,6 +57,7 @@ from backend_service.storyboard.assemble_graphs import (  # noqa: F401 - re-expo
     compute_join_offsets,
     concat_list,
     parse_loudnorm,
+    placed_frames,
     shot_cache_key,
     shift_unanchored,
     shot_frames,
@@ -537,6 +538,9 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
             if not info["has_video"]:
                 raise RenderError(f"shot {shot.id}: the file has no video stream")
             spans.append(shot_frames(shot, info["duration"], plan.fps))
+        own = [span[0] for span in spans]
+        spans = [(frames, a, b) for frames, (_, a, b) in
+                 zip(placed_frames(spans, [s.speed for s in plan.shots], plan.fps), spans)]
         # Check the crossfades fit before spending time on any intermediate.
         compute_join_offsets([s[0] / plan.fps for s in spans],
                              [_fade_frames(s.transition_in, plan.fps) / plan.fps for s in plan.shots])
@@ -545,7 +549,8 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
         for index, (shot, info, span) in enumerate(zip(plan.shots, infos, spans)):
             frames, src_in, src_out = span
             frames_list.append(frames)
-            name = f"shot-{shot_cache_key(shot, plan)[:32]}.mov"
+            # A shot given a frame more or less than its own rounding (``placed_frames``) is its own cached file.
+            name = f"shot-{shot_cache_key(shot, plan)[:32]}{'' if frames == own[index] else f'-{frames}f'}.mov"
             names.append(name)
             target = work / name
             report = lambda f, i=index: progress("shots", (i + f) / len(plan.shots))  # noqa: E731

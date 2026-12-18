@@ -499,6 +499,21 @@ class GraphBuilderTests(unittest.TestCase):
         self.assertEqual(placed[2].start, 1.5)  # not anchored: absolute start as given
         self.assertEqual(clips[0].start, 4.0, "the plan itself is not changed")
 
+    def test_cuts_sit_on_the_running_total_not_on_each_shot_rounded(self):
+        """B1574: 63 shots of 3.599 s at 24 fps lost 16 ms each, so the cuts drifted 0.53 s early by the end."""
+        from backend_service.storyboard.assemble_graphs import placed_frames
+
+        lengths = [3.599, 3.0, 3.599] * 21
+        spans = [(round(x * 24), 0.0, x) for x in lengths]
+        frames = placed_frames(spans, [1.0] * len(spans), 24)
+        total = 0.0
+        for n, x in enumerate(lengths):
+            total += x
+            self.assertLessEqual(abs(sum(frames[:n + 1]) / 24 - total), 0.5 / 24 + 1e-9)
+        self.assertGreater(abs(sum(s[0] for s in spans) / 24 - sum(lengths)), 0.3)  # the old way: far off
+        self.assertEqual(placed_frames([(2, 0.0, 0.01), (2, 0.0, 0.01)], [1.0, 1.0], 24), [1, 1])  # never zero
+        self.assertEqual(placed_frames([(48, 0.0, 4.0)], [2.0], 24), [48])  # speed counts
+
     def test_graph_builders_are_re_exported_from_assemble(self):
         from backend_service.storyboard import assemble_graphs
 

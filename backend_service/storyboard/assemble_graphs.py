@@ -101,6 +101,20 @@ def shot_frames(shot: ShotInput, source_duration: float, fps: int) -> tuple[int,
     return frames, src_in, src_out
 
 
+def placed_frames(spans: Sequence[tuple[int, float, float]], speeds: Sequence[float], fps: int) -> list[int]:
+    """Each shot's frames with its cut placed on the running total of the exact lengths (B1574): rounding each shot
+    on its own lost 16 ms on every 3.6 s shot, so the cuts of a 63-shot music video drifted half a second off the
+    beat and the film ended before the song. The error now never passes half a frame; each shot keeps at least one."""
+    out: list[int] = []
+    total, placed = 0.0, 0
+    for (_frames, src_in, src_out), speed in zip(spans, speeds):
+        total += (src_out - src_in) / speed
+        end = max(placed + 1, round(total * fps))
+        out.append(end - placed)
+        placed = end
+    return out
+
+
 def _samples(frames: int, fps: int) -> int:
     return round(frames * SAMPLE_RATE / fps)
 

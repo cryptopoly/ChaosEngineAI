@@ -173,4 +173,31 @@ test.describe("Export's check", () => {
     await line.getByRole("button", { name: "Go to Pictures" }).click();
     await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Pictures\b/ })).toHaveAttribute("aria-selected", "true");
   });
+
+  test("a song film's lyric lines get Back to the song alone (B1581)", async ({ page, request }) => {
+    const project = await sample(request, "Flow Export Song Lines");
+    await page.route(`**/api/storyboard/projects/${project.id}`, async (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const response = await route.fetch();
+      const body = await response.json();
+      if (body.guide?.readiness) {
+        body.guide.readiness.worthFixing = [
+          ...(body.guide.readiness.worthFixing ?? []),
+          { code: "song-lines", message: "63 of the song's lines are also spoken lines.", shotIds: [], action: "song-lines-out", data: { lines: 63, voices: 63, beds: 1 } },
+        ];
+      }
+      await route.fulfill({ response, json: body });
+    });
+    let asked: unknown = null;
+    await page.route(`**/api/storyboard/projects/${project.id}/song/lines-out`, async (route) => {
+      asked = route.request().postDataJSON();
+      const response = await route.fetch({ method: "GET", url: `${API_BASE}/api/storyboard/projects/${project.id}`, postData: undefined });
+      await route.fulfill({ response, json: { ...(await response.json()), linesOut: { lines: 63, voices: 63, beds: 1, lengths: 34, total: 211.8 } } });
+    });
+    await openProject(page, project.name, "Export");
+    const line = check(page).locator('[data-code="song-lines"]');
+    await expect(line).toContainText("63 of the song's lines are also spoken lines.");
+    await line.getByRole("button", { name: "Back to the song alone" }).click();
+    await expect.poll(() => asked).toEqual({ revision: project.revision });
+  });
 });

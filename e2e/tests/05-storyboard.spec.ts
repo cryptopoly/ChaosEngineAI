@@ -658,6 +658,50 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await expect(stage(page, "Cast")).toHaveClass(/stage-rail__step--done/);
 });
 
+/** A 6 s mono WAV of a soft tone (stdlib only), for a song attached by path. */
+function writeTone(file: string): string {
+  const rate = 8000;
+  const n = rate * 6;
+  const data = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i++) data.writeInt16LE(Math.round(0.2 * Math.sin((2 * Math.PI * 220 * i) / rate) * 32000), i * 2);
+  const head = Buffer.alloc(44);
+  head.write("RIFF", 0);
+  head.writeUInt32LE(36 + data.length, 4);
+  head.write("WAVEfmt ", 8);
+  head.writeUInt32LE(16, 16);
+  head.writeUInt16LE(1, 20);
+  head.writeUInt16LE(1, 22);
+  head.writeUInt32LE(rate, 24);
+  head.writeUInt32LE(rate * 2, 28);
+  head.writeUInt16LE(2, 32);
+  head.writeUInt16LE(16, 34);
+  head.write("data", 36);
+  head.writeUInt32LE(data.length, 40);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, Buffer.concat([head, data]));
+  return file;
+}
+
+test("a song attached by its file path takes the lyrics typed beside it (B1585)", async ({ page, request }) => {
+  const dialog = await newProjectDialog(page);
+  await dialog.getByRole("radio", { name: /^Music video/ }).click();
+  await dialog.getByRole("textbox").first().fill("Lyrics By Path");
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(title(page, "Lyrics By Path")).toBeVisible();
+  const song = writeTone(path.join(RUN_HOME, "fixtures", "lyrics-by-path.wav"));
+  await page.getByLabel("Lyrics (optional)").fill("[verse]\nIntroducing the CryptoRaptor\nGetting you ready for the rapture");
+  const box = page.locator(".path-field").filter({ hasText: "Or an audio file" });
+  await box.getByRole("textbox").fill(song);
+  await box.getByRole("button", { name: "Attach" }).click();
+  const auth = { headers: { Authorization: `Bearer ${TOKEN}` } };
+  const list = await (await request.get(`${API_BASE}/api/storyboard/projects`, auth)).json();
+  const id = (list.projects as Array<{ id: string; name: string }>).find((p) => p.name === "Lyrics By Path")!.id;
+  await expect.poll(async () => {
+    const saved = await (await request.get(`${API_BASE}/api/storyboard/projects/${id}`, auth)).json();
+    return saved.project.song?.lyrics ?? null;
+  }).toEqual(["Introducing the CryptoRaptor", "Getting you ready for the rapture"]);
+});
+
 test("a new music video opens on its Song stage with the Music video shot list chosen (B1576)", async ({ page, request }) => {
   const dialog = await newProjectDialog(page);
   await dialog.getByRole("radio", { name: /^Music video/ }).click();

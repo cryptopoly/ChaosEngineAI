@@ -192,8 +192,10 @@ def set_shot_cast(p: Project, folder: Path, a: SetShotCast) -> None:
 def set_lengths(p: Project, folder: Path, a: SetLengths) -> None:
     for shot_id in a.seconds:
         _shot(p, shot_id)
+    from backend_service.storyboard.plan_ops import set_seconds
+
     for shot_id, value in a.seconds.items():
-        _shot(p, shot_id).seconds = round(float(value), 2)
+        set_seconds(_shot(p, shot_id), round(float(value), 2))
 
 
 FLOW_OPS = {

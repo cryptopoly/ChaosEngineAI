@@ -193,16 +193,28 @@ def apply_plan(p: Project, folder: Path, a: ApplyPlan) -> None:
     p.proposal = None
 
 
+def set_seconds(shot: Any, value: float) -> None:
+    """A shot's new length, with its out point when that cut the clip at the old length (a cut plan's ``trimOut``):
+    the clip is then cut at the new length too, never left at the old one (B1573: 17 shots were made 2.5 s long and
+    kept a 3.6 s out point)."""
+    old = float(shot.seconds)
+    if shot.trimOut is not None and not shot.trimIn and abs(float(shot.trimOut) - old) < 1e-3:
+        shot.trimOut = round(float(value), 3)
+    shot.seconds = value
+
+
 def plan_changes(p: Project, folder: Path, a: PlanChanges) -> None:
     """Edits, removals and additions in one step; every shot named must exist and none may be locked."""
     for change in a.edits:
         shot = _shot(p, change.shotId)
         if shot.locked:
             raise OpError(f"Shot '{shot.title or shot.id}' is locked.")
-        for key in ("title", "stillPrompt", "motionPrompt", "seconds"):
+        for key in ("title", "stillPrompt", "motionPrompt"):
             value = getattr(change, key)
             if value is not None:
                 setattr(shot, key, value)
+        if change.seconds is not None:
+            set_seconds(shot, change.seconds)
         if change.referenceImages is not None or change.castOut is not None:
             from backend_service.storyboard.cast import tidy
 

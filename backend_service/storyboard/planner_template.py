@@ -150,6 +150,7 @@ def facts(project: Project, shots: list[dict[str, Any]]) -> list[ShotFacts]:
     characters = {r.id for r in project.references.characters}
     return [ShotFacts(id=str(n), seconds=float(s["seconds"]), still=s["stillPrompt"], motion=s["motionPrompt"],
                       title=s["title"], speech=True if s.get("lines") else None,
+                      song_cut=project.song is not None and s.get("trimOut") is not None,
                       cast=frozenset(i for i in s.get("referenceImages", []) if i in characters))
             for n, s in enumerate(shots)]
 

@@ -1,6 +1,7 @@
 """Shot list checks (B1488): what to change in a shot list before anything renders, read by app code alone.
 
-Six checks, each a warning, never a block: three or more shots in a row of the same length (``equal-run``), the
+Six checks, each a warning, never a block: three or more shots in a row of the same length (``equal-run``; never shots
+cut to a song's beats, B1573), the
 same person at the same size in two shots in a row (``same-size``), a shot longer than video models hold
 (``long``), and three things video models do badly, read from a shot's words: readable text (``text``), fights and
 carried bodies (``fight``) and objects passed from hand to hand (``hand-over``). The numbers and the list come from
@@ -109,6 +110,9 @@ class ShotFacts:
     cast: frozenset[str] = field(default_factory=frozenset)
     open: bool = True
     speech: bool | None = None  # None: read from the words
+    # B1573: its length is cut to the song's beats (a cut plan's or a music video's out point): never flagged for
+    # equal lengths nor given a new one, which broke the beat cut and left the film short of the song.
+    song_cut: bool = False
 
 
 def shot_size(text: str) -> tuple[str, int, int] | None:
@@ -187,7 +191,7 @@ def _equal_runs(shots: list[ShotFacts]) -> list[dict[str, Any]]:
         while j < len(shots) and abs(shots[j].seconds - shots[i].seconds) < EQUAL_TOLERANCE:
             j += 1
         run = shots[i:j]
-        if len(run) >= EQUAL_RUN and any(s.open for s in run):
+        if len(run) >= EQUAL_RUN and any(s.open for s in run) and not any(s.song_cut for s in run):
             lengths = varied(run)
             fix = {"kind": "lengths", "seconds": lengths} if lengths else None
             notes.append(_note("equal-run", run[0].id, [s.id for s in run], fix, seconds=round(run[0].seconds, 2),
@@ -256,7 +260,8 @@ def facts_of(project: Any) -> list[ShotFacts]:
         cast = frozenset(i for i in effective_references(project, shot) if i in characters)
         speech = True if shot.vocalClip or shot.lines else None  # a vocal, or lines said aloud (B1489)
         out.append(ShotFacts(id=shot.id, seconds=float(shot.seconds), still=shot.stillPrompt, motion=shot.motionPrompt,
-                             title=shot.title, cast=cast, open=_is_open(shot), speech=speech))
+                             title=shot.title, cast=cast, open=_is_open(shot), speech=speech,
+                             song_cut=project.song is not None and shot.trimOut is not None))
     return out
 
 

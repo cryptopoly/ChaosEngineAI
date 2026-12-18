@@ -39,6 +39,11 @@ class CheckTests(unittest.TestCase):
         self.assertAlmostEqual(sum(new), 12.1)
         self.assertEqual(check([shot(s.id, lengths.get(s.id, s.seconds)) for s in shots]), [])
 
+    def test_shots_cut_to_a_song_are_never_flagged_for_equal_lengths(self):
+        """B1573: varying a beat cut broke it and left the film 7 s short of the song."""
+        self.assertEqual(check([shot(i, 3.6, song_cut=True) for i in "abcd"]), [])
+        self.assertEqual(codes(check([shot("a", 3.6), shot("b", 3.6, song_cut=True), shot("c", 3.6)])), [])
+
     def test_two_equal_lengths_are_fine(self):
         self.assertEqual(check([shot("a", 4), shot("b", 4), shot("c", 2.5), shot("d", 4)]), [])
 
@@ -219,6 +224,28 @@ class RestTests(StoreCase):
         view = self.adapter().read(goal="", project_id=project.id)
         self.assertIsNone(view.act)
         self.assertIn('what "still"', view.next_step)
+
+    def test_a_beat_cut_keeps_its_lengths_and_a_new_length_moves_its_out_point(self):
+        """B1573: the check fixes changed 17 beat-cut shots to 2.5 s and left their out points at 3.6 s."""
+        from backend_service.storyboard.models import Song
+
+        project = self.op(self.new(), "set_flow", styleSkipped=True, castSkipped=True)
+        project = self.op(project, "apply_plan", mode="replace", shots=[
+            {"title": "verse", "stillPrompt": f"Wide shot of the city {i}", "seconds": 3.6, "trimOut": 3.6}
+            for i in range(4)])
+        self.assertEqual([n["code"] for n in checks_to_fix(project, lambda: False)], ["equal-run"])  # no song yet
+
+        def change(p, folder):
+            p.song = Song(path="media/song/a.wav", seconds=14.4)
+
+        project = self.store.mutate(project.id, None, change, "test_song")
+        self.assertEqual(checks_to_fix(project, lambda: False), [])
+        # A length set by hand keeps the clip cut at it: the out point follows when it was the old length.
+        first = project.shots[0].id
+        project = self.op(project, "set_lengths", seconds={first: 2.4})
+        self.assertEqual((project.shots[0].seconds, project.shots[0].trimOut), (2.4, 2.4))
+        project = self.op(project, "plan_changes", edits=[{"shotId": first, "seconds": 3.0}])
+        self.assertEqual((project.shots[0].seconds, project.shots[0].trimOut), (3.0, 3.0))
 
     def test_without_a_writer_only_the_app_fixes_are_made(self):
         project = self.film()

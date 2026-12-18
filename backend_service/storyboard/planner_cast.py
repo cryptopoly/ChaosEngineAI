@@ -130,6 +130,25 @@ def _extra(name: str, brief: str) -> bool:
     return bool(found) and not re.search(rf"\b{re.escape(found.group(0))}", brief or "", re.I)
 
 
+SONG_ASK = ("This is a music video cut to its song: list only the performers and the people the brief names. An "
+            "animal, an object or a place in a story shot (a bull, a whale, a vault) is not a character.")
+
+
+def _named(name: str, brief: str) -> bool:
+    """The brief names the character: its whole name, with or without spaces ("Crypto Raptor", "CryptoRaptor")."""
+    squash = re.sub(r"[^a-z0-9]+", "", name.lower())
+    return bool(squash) and (re.search(rf"\b{re.escape(name)}\b", brief, re.I) is not None
+                             or (len(squash) >= 6 and squash in re.sub(r"[^a-z0-9]+", "", brief.lower())))
+
+
+def song_cast(characters: list[dict[str, Any]], brief: str) -> list[dict[str, Any]]:
+    """B1584: a music video's cast is its lead and the characters the brief names; the writer's other inventions
+    ("Bull Trader" for "a bull and a bear facing off") were made into pictures no shot used, and a cast of more than
+    the lead pasted the lead into shots that did not name it. With no lead marked, the first stays."""
+    kept = [c for c in characters if c["inEveryShot"] or _named(c["name"], brief)]
+    return kept or characters[:1]
+
+
 def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None = None) -> dict[str, Any]:
     """The characters the brief needs, each with a full look; names the cast already has are left out. The lead
     (the one the brief follows) is marked in every shot."""
@@ -146,6 +165,8 @@ def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None =
                  f"say, fitting the style), {VOICE_ASK}, lead (true for the one main character the film follows, else "
                  "false). Answer as {\"characters\": [{\"name\": \"...\", \"who\": \"...\", \"look\": \"...\", "
                  "\"voice\": \"...\", \"lead\": true}]}.")
+    if project.song is not None:
+        lines.append(SONG_ASK)
     reply, facts = ask(state, "\n".join(lines), _CAST_SCHEMA)
     raw = reply.get("characters")
     out: list[dict[str, Any]] = []
@@ -167,6 +188,8 @@ def suggest_cast(state: Any, project: Project, folder: Path, brief: str | None =
         first = next(i for i, c in enumerate(out) if c["inEveryShot"])
         for i, c in enumerate(out):
             c["inEveryShot"] = i == first
+    if project.song is not None:
+        out = song_cast(out, project.plan.brief if brief is None else brief)
     if not out and not have:
         raise PlanError("The writer found no characters in the brief. Add one yourself, or go on without.", "bad-reply")
     return {"characters": out, **facts}

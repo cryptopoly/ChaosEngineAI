@@ -47,13 +47,14 @@ export function SongPanel({ story, project, onOpenShot }: SongPanelProps) {
   const review = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
 
-  async function attach(source: { libraryId: string } | { path: string }) {
+  async function attach(source: { libraryId: string } | { path: string }, lyrics = "") {
     if (!story.call) return;
     setWorking("attach");
     setProblem(null);
     setPlan(null);
     try {
-      if (await story.call((id, revision) => attachStoryboardSong(id, { revision, ...source }))) setChanging(false);
+      const words = lyrics.trim() ? { lyrics } : {};
+      if (await story.call((id, revision) => attachStoryboardSong(id, { revision, ...source, ...words }))) setChanging(false);
     } catch (err) {
       setProblem(err instanceof Error ? err.message : String(err));
     } finally {
@@ -156,8 +157,8 @@ export function SongPanel({ story, project, onOpenShot }: SongPanelProps) {
         <>
           <SongAttach
             disabled={busy}
-            onLibrary={(item) => void attach({ libraryId: item.id })}
-            onFile={(path) => void attach({ path })}
+            onLibrary={(item, lyrics) => void attach({ libraryId: item.id }, lyrics)}
+            onFile={(path, lyrics) => void attach({ path }, lyrics)}
           />
           {working === "attach" ? (
             <p className="muted-text" role="status">{t("board.song.analysing", { defaultValue: "Listening for the beat and the sections…" })}</p>

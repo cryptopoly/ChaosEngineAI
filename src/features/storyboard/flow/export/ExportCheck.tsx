@@ -30,6 +30,9 @@ export interface ExportCheckProps {
   fullTime: { seconds: number; measured: boolean } | null;
   busy: boolean;
   onFix: (fix: ReadinessFix) => void;
+  /** B1581: takes the song's words out of the spoken lines (their voices and the ambience too) and puts the song's
+   *  cut back; without it that line has no button. */
+  onSongLinesOut?: () => void;
   onMakeFull: (shotIds: string[]) => void;
 }
 
@@ -214,7 +217,7 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
   }
 }
 
-export function ExportCheck({ project, lines, actions, videoToolsMissing = false, fullTime, busy, onFix, onMakeFull }: ExportCheckProps) {
+export function ExportCheck({ project, lines, actions, videoToolsMissing = false, fullTime, busy, onFix, onMakeFull, onSongLinesOut }: ExportCheckProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const stops = lines.some((line) => line.level === "stop");
@@ -261,6 +264,10 @@ export function ExportCheck({ project, lines, actions, videoToolsMissing = false
                 {line.source === "flow" && line.line.id === "drafts" ? (
                   <button type="button" className="secondary-button" disabled={busy} onClick={() => line.line.id === "drafts" && onMakeFull(line.line.shotIds)}>
                     {t("flow.export.makeFull", { defaultValue: "Make {n} at full size", n: line.line.shotIds.length })}
+                  </button>
+                ) : line.source === "guide" && line.code === "song-lines" && onSongLinesOut ? (
+                  <button type="button" className="secondary-button" disabled={busy} onClick={onSongLinesOut}>
+                    {t("flow.export.songLinesOut", { defaultValue: "Back to the song alone" })}
                   </button>
                 ) : line.fix ? (
                   <button type="button" className="secondary-button" onClick={() => line.fix && onFix(line.fix)}>{fixLabel(line.fix)}</button>

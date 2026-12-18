@@ -2440,7 +2440,9 @@
       "lipSyncRange": "Ein Shot von {min} s oder mehr kann lippensynchron sein. Sein Clip dauert {clipMin} bis {clipMax} s: Ein Shot, der kürzer als {clipMin} s ist, bekommt stille Zeit, um ihn aufzufüllen.",
       "noteRough": "Tempo, Beats und Abschnitte werden aus Einsätzen und Lautstärke geschätzt; prüfe sie nach Gehör und bearbeite die Abschnitte bei Bedarf.",
       "noteHint": "Das Tempo ist das, mit dem der Titel aus der Musikbibliothek erstellt wurde; die Beats liegen darauf.",
-      "noteNoBeat": "Es wurde kein gleichmäßiger Beat gefunden, daher gibt es keine Beats; die Schnitte folgen nur den Abschnitten."
+      "noteNoBeat": "Es wurde kein gleichmäßiger Beat gefunden, daher gibt es keine Beats; die Schnitte folgen nur den Abschnitten.",
+      "attachLyrics": "Liedtext (optional)",
+      "attachLyricsHint": "Füge den Text des Lieds ein, eine Zeile pro Zeile. Er wird mit dem Lied angehängt."
     },
     "unsaved": {
       "title": "Dein Text wurde nicht gespeichert",
@@ -4152,7 +4154,8 @@
       },
       "makeFull": "{n} in voller Größe erstellen",
       "worthALook": "{n, plural, one {# Punkt ist vor dem Export einen Blick wert.} other {# Punkte sind vor dem Export einen Blick wert.}}",
-      "nothingStops": "Nichts hält den Export auf. Exportiere den Film."
+      "nothingStops": "Nichts hält den Export auf. Exportiere den Film.",
+      "songLinesOut": "Zurück zum Lied allein"
     },
     "pictures": {
       "row": {

@@ -2440,7 +2440,9 @@
       "lipSyncRange": "Un plano de {min} s o más puede tener sincronía labial. Su clip dura de {clipMin} a {clipMax} s: a un plano de menos de {clipMin} s se le añade silencio para completarlo.",
       "noteRough": "El tempo, los beats y las secciones se estiman a partir de los ataques y el volumen; revísalos al oído y edita las secciones si hace falta.",
       "noteHint": "El tempo es el del tema de la biblioteca de música con el que se creó; los beats se colocan sobre él.",
-      "noteNoBeat": "No se encontró un pulso estable, así que no hay beats; los cortes siguen solo las secciones."
+      "noteNoBeat": "No se encontró un pulso estable, así que no hay beats; los cortes siguen solo las secciones.",
+      "attachLyrics": "Letra (opcional)",
+      "attachLyricsHint": "Pega la letra de la canción, una línea por línea. Se adjunta con la canción."
     },
     "unsaved": {
       "title": "Tu texto no se guardó",
@@ -4152,7 +4154,8 @@
       },
       "makeFull": "Hacer {n} a tamaño completo",
       "worthALook": "{n, plural, one {# punto merece una revisión antes de exportar.} other {# puntos merecen una revisión antes de exportar.}}",
-      "nothingStops": "Nada impide la exportación. Exporta la película."
+      "nothingStops": "Nada impide la exportación. Exporta la película.",
+      "songLinesOut": "Volver a solo la canción"
     },
     "pictures": {
       "row": {

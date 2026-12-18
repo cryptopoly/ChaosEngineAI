@@ -2440,7 +2440,9 @@
       "lipSyncRange": "A shot of {min} s or more can lip-sync. Its clip lasts {clipMin} to {clipMax} s: a shot shorter than {clipMin} s gets silent room to fill it.",
       "noteRough": "Tempo, beats and sections are estimated from onsets and loudness; check them by ear and edit the sections if needed.",
       "noteHint": "The tempo is the one the Music library track was made at; beats are placed on it.",
-      "noteNoBeat": "No steady beat was found, so there are no beats; cuts follow the sections only."
+      "noteNoBeat": "No steady beat was found, so there are no beats; cuts follow the sections only.",
+      "attachLyrics": "Lyrics (optional)",
+      "attachLyricsHint": "Paste the song's words, one line a line. They go with the song when you attach it."
     },
     "unsaved": {
       "title": "Your text was not saved",
@@ -4152,7 +4154,8 @@
       },
       "makeFull": "Make {n} at full size",
       "worthALook": "{n, plural, one {# point is worth a look before you export.} other {# points are worth a look before you export.}}",
-      "nothingStops": "Nothing stops the export. Export the film."
+      "nothingStops": "Nothing stops the export. Export the film.",
+      "songLinesOut": "Back to the song alone"
     },
     "pictures": {
       "row": {

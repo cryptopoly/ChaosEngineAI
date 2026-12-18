@@ -248,3 +248,21 @@ describe("clips made without their shot picture (B1525 fix D)", () => {
     expect(lines).toContain("ok:cast");
   });
 });
+
+describe("Back to the song alone (B1581)", () => {
+  const g = guide({ readiness: { worthFixing: [item("song-lines", "song-lines-out")] } });
+  const lines = checkList(g.readiness, [], []);
+
+  it("puts the way-back button on the song-lines line when the tab gives the action", () => {
+    const onOut = vi.fn();
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} onSongLinesOut={onOut} />);
+    expect(html).toContain("song-lines sentence");
+    expect(html).toContain("Back to the song alone");
+  });
+
+  it("shows the line without a button when there is no action to run", () => {
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("song-lines sentence");
+    expect(html).not.toContain("Back to the song alone");
+  });
+});

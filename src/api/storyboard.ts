@@ -297,9 +297,18 @@ export async function resumeStoryboardBatch(
 /** Attach a song from the Music library (`libraryId`) or a file (`path`: local path or `upload:` handle) and analyse it. */
 export async function attachStoryboardSong(
   projectId: string,
-  body: { revision: number; libraryId?: string; path?: string; title?: string; addToMixer?: boolean },
+  body: { revision: number; libraryId?: string; path?: string; title?: string; addToMixer?: boolean; lyrics?: string },
 ): Promise<StoryboardProjectPayload & { analysis: StoryboardSongAnalysis }> {
   return await request("POST", `${base(projectId)}/song`, body, 300000);
+}
+
+/** B1581: the song's words out of the shots' spoken lines (with their voices and the ambience beds), and the song's
+ *  cut lengths back, in one Undo. */
+export async function takeSongLinesOut(
+  projectId: string,
+  body: { revision: number },
+): Promise<StoryboardProjectPayload & { linesOut: { lines: number; voices: number; beds: number; lengths: number; total: number } }> {
+  return await request("POST", `${base(projectId)}/song/lines-out`, body, 120000);
 }
 
 /** Shots cut to the attached song's sections and beats; nothing is written (apply with `apply_plan`). */

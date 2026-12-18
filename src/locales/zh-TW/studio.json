@@ -2440,7 +2440,9 @@
       "lipSyncRange": "{min} 秒或更長的鏡頭可以做嘴型同步。它的片段長度為 {clipMin} 到 {clipMax} 秒：短於 {clipMin} 秒的鏡頭會補上無聲的空白來湊足長度。",
       "noteRough": "節奏、節拍和段落是依據起音和響度估算的；請用耳朵確認，必要時編輯段落。",
       "noteHint": "節奏取自音樂庫曲目生成時的節奏；節拍依它放置。",
-      "noteNoBeat": "沒有找到穩定的節拍，因此沒有節拍；剪輯只跟隨段落。"
+      "noteNoBeat": "沒有找到穩定的節拍，因此沒有節拍；剪輯只跟隨段落。",
+      "attachLyrics": "歌詞（選填）",
+      "attachLyricsHint": "貼上歌曲的歌詞，每行一句。附加歌曲時會一併儲存。"
     },
     "unsaved": {
       "title": "您的文字未儲存",
@@ -4152,7 +4154,8 @@
       },
       "makeFull": "按完整尺寸重做 {n} 個",
       "worthALook": "{n, plural, other {匯出前有 # 處值得看一看。}}",
-      "nothingStops": "沒有任何問題會阻止匯出。匯出影片吧。"
+      "nothingStops": "沒有任何問題會阻止匯出。匯出影片吧。",
+      "songLinesOut": "只保留歌曲"
     },
     "pictures": {
       "row": {

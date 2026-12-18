@@ -8,6 +8,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { exportStoryboardOtio, fetchStoryboardFileSize } from "../../api";
+import { takeSongLinesOut } from "../../api/storyboard";
 import type { StoryboardExportPreset, StoryboardGuide, StoryboardProject, StoryboardTimeline } from "../../types";
 import { ExportPanel, type EditorExportState, type ExportResult } from "./mixer/ExportPanel";
 import {
@@ -153,6 +154,10 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
     await story.op("set_clip_size", { size: "full", shotIds });
     await story.startBatch("clip", shotIds, false, false);
   }
+  function songLinesOut() {
+    // B1581: the song's words out of the spoken lines, their voices and the ambience off, the song's cut back.
+    if (story.call) void story.call((id, revision) => takeSongLinesOut(id, { revision }));
+  }
   function openFix(fix: ReadinessFix) {
     if (fix.kind === "shot" && fix.shotId && onOpenShot) onOpenShot(fix.shotId);
     else onTab(fix.tab);
@@ -170,6 +175,7 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
         busy={story.busy || isBatchRunning(story.batch) || rendering}
         onFix={openFix}
         onMakeFull={(shotIds) => void makeFull(shotIds)}
+        onSongLinesOut={story.call ? songLinesOut : undefined}
       />
       <VideoToolsPrompt
         status={videoTools.status}

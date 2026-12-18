@@ -2440,7 +2440,9 @@
       "lipSyncRange": "Un plan de {min} s ou plus peut être en synchro labiale. Son clip dure de {clipMin} à {clipMax} s : un plan de moins de {clipMin} s reçoit du silence pour le remplir.",
       "noteRough": "Le tempo, les temps et les sections sont estimés à partir des attaques et du volume ; vérifiez-les à l'oreille et modifiez les sections si besoin.",
       "noteHint": "Le tempo est celui auquel le morceau de la bibliothèque musicale a été créé ; les temps y sont placés.",
-      "noteNoBeat": "Aucun rythme régulier n'a été trouvé, donc il n'y a pas de temps ; les coupes suivent seulement les sections."
+      "noteNoBeat": "Aucun rythme régulier n'a été trouvé, donc il n'y a pas de temps ; les coupes suivent seulement les sections.",
+      "attachLyrics": "Paroles (facultatif)",
+      "attachLyricsHint": "Collez les paroles de la chanson, une ligne par ligne. Elles sont jointes avec la chanson."
     },
     "unsaved": {
       "title": "Votre texte n'a pas été enregistré",
@@ -4152,7 +4154,8 @@
       },
       "makeFull": "Refaire {n} en taille finale",
       "worthALook": "{n, plural, one {# point mérite un coup d’œil avant l’export.} other {# points méritent un coup d’œil avant l’export.}}",
-      "nothingStops": "Rien n’empêche l’export. Exportez le film."
+      "nothingStops": "Rien n’empêche l’export. Exportez le film.",
+      "songLinesOut": "Revenir à la chanson seule"
     },
     "pictures": {
       "row": {

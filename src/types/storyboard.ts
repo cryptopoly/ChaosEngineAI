@@ -558,6 +558,7 @@ export type StoryboardReadinessCode =
   | "lipsync-waiting"
   | "lipsync-gap"
   | "song-length"
+  | "song-lines"
   | "clip-sound-audible"
   | "format"
   | "lipsync-coverage"
@@ -590,6 +591,7 @@ export type StoryboardGuideAction =
   | "make-pictures"
   | "open-check"
   | "export"
+  | "song-lines-out"
   | StoryboardLipSyncFix;
 
 export interface StoryboardReadinessItem {

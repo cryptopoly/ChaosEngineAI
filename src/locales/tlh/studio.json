@@ -2440,7 +2440,9 @@
       "lipSyncRange": null,
       "noteRough": null,
       "noteHint": null,
-      "noteNoBeat": null
+      "noteNoBeat": null,
+      "attachLyrics": null,
+      "attachLyricsHint": null
     },
     "unsaved": {
       "title": null,
@@ -4152,7 +4154,8 @@
       },
       "makeFull": null,
       "worthALook": null,
-      "nothingStops": null
+      "nothingStops": null,
+      "songLinesOut": null
     },
     "pictures": {
       "row": {

@@ -78,6 +78,10 @@ export interface LeadStatusLineProps {
   onStep?: (step: RestStepId) => void;
   /** D0260: the film's lines said in their clips and spoken by a voice, said while a run goes and once it ends. */
   lines?: { inClip: number; voice: number };
+  /** B1572: why the last Carry on was refused (the backend's sentence), shown on the card instead of nowhere. */
+  error?: string | null;
+  /** Whether the writer (the chat model) is loaded: a refused Carry on then offers to load it. */
+  writerLoaded?: boolean;
 }
 
 /** One of the run's own notes, in the owner's words. */
@@ -112,7 +116,7 @@ export function noteText(t: T, note: LeadNote): string {
  */
 export function LeadStatusLine({
   status, run, pause, facts, busy, onStop, onCarryOn, onExport, onUseSize, onReload, onGet, onDismiss,
-  picks = [], notes = [], stepNames, onStep, lines,
+  picks = [], notes = [], stepNames, onStep, lines, error = null, writerLoaded = true,
 }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
@@ -138,6 +142,10 @@ export function LeadStatusLine({
   } else if (status.state === "finished") {
     button = { label: t("lead.status.export", { defaultValue: "Export" }), onClick: onExport };
   }
+  // B1572: a Carry on refused for want of a writer offers to load it; Carry on comes back once it is loaded.
+  if (error && !writerLoaded && button?.onClick === onCarryOn) {
+    button = { label: t("lead.pause.fix.load", { defaultValue: "Load the chat model" }), onClick: onReload };
+  }
   const stopped = status.state === "paused" || status.state === "blocked" || status.state === "finished" || status.state === "question";
   return (
     <div className={`stage-rail__panel lead-status lead-status--${status.state}`} data-testid="lead-status">
@@ -157,6 +165,7 @@ export function LeadStatusLine({
           </span>
         ) : null}
       </p>
+      {error ? <p className="plan-error lead-status__error" role="alert" data-testid="run-error">{error}</p> : null}
       {lines && lines.inClip > 0 && (status.active || status.state === "finished") ? (
         <p className="muted-text lead-status__lines" data-testid="run-lines">
           {t("lead.status.lines", {

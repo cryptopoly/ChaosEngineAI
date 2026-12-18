@@ -136,6 +136,22 @@ describe("the run's status card", () => {
     expect(html.match(/aria-live/g)).toHaveLength(1);
   });
 
+  it("a refused Carry on says why on the card and offers to load the writer (B1572)", () => {
+    const snap = snapshot({ run: rest({ state: "stopped", stopCode: "approval_expired", turnRunning: false }) });
+    const card = (error: string | null, writerLoaded: boolean) => renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(snap, true)} run={snap.run} busy={false} pause={leadPause(snap.run, ready(), writerLoaded, 1)}
+        facts={{ size: "720p" }} onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()}
+        onGet={vi.fn()} error={error} writerLoaded={writerLoaded} />,
+    );
+    const refused = card("No chat model is loaded. Load one first: it is the writer.", false);
+    expect(refused).toContain('role="alert"');
+    expect(refused).toContain("No chat model is loaded.");
+    expect(refused).toContain(">Load the chat model<");
+    expect(refused).not.toContain(">Carry on<");
+    expect(card(null, false)).toContain(">Carry on<");
+    expect(card(null, true)).not.toContain("run-error");
+  });
+
   it("a question, a pause and a finished run each have their one button, no Stop, and can be put away", () => {
     const stopped = (stopCode: string) => line(snapshot({ run: rest({ state: "stopped", stopCode, turnRunning: false }) }), ready(), true, 1, vi.fn());
     expect(stopped("asked_owner")).toContain("Has a question for you.");

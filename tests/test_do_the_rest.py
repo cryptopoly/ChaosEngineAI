@@ -735,6 +735,13 @@ class ServiceTests(RestCase):
             with mock.patch.object(service, "_rest_plan", return_value=picks_only):
                 service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
             self.assertEqual(ctrl.start.call_args.kwargs["adapter"], "rest")
+            # B1572: only the sound step left (lines, ambience, music: all the app's own) needs no chat model either.
+            ctrl.start.reset_mock()
+            sound_only = {"current": "timeline", "steps": [{"id": "clips", "state": "done"},
+                                                           {"id": "timeline", "state": "todo", "ambience": 1}]}
+            with mock.patch.object(service, "_rest_plan", return_value=sound_only):
+                service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            ctrl.start.assert_called_once()
             # A run stopped on a full thread: Carry on starts a fresh thread, then a new run.
             full = SimpleNamespace(state="stopped", stop_code="context_full", adapter="rest")
             ctrl.get.return_value = full

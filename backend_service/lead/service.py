@@ -132,6 +132,7 @@ def start(app_request: Any, project: Any, *, grant: str, hours: float, job: str 
 
 
 NOTHING_LEFT = "Every step before Export is done. Check the film and export it."
+APP_STEPS = ("style", "cast", "timeline")  # the rest's steps the app does by itself, with no writer
 FINISHED = ("complete", "complete_no_project", "complete_rest")
 
 
@@ -146,9 +147,10 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
     rest = _rest_plan(project, state) if adapter == "rest" else None
     if rest is not None and rest["current"] is None:
         raise LeadError(NOTHING_LEFT)
-    # The rest's style and cast picks are the app's own steps and need no chat model; the writing after them does. A
-    # run that will need the writer later is refused now, before it picks anything (design review B1).
-    own_steps = rest is not None and all(s["state"] != "todo" or s["id"] in ("style", "cast") for s in rest["steps"])
+    # The rest's style and cast picks and its sound step (lines, ambience and music, all made by the app) need no chat
+    # model; the writing does. A run that will need the writer later is refused now, before it picks anything (design
+    # review B1). B1572: Carry on with only the sound step left ran nothing and said nothing for want of a writer.
+    own_steps = rest is not None and all(s["state"] != "todo" or s["id"] in APP_STEPS for s in rest["steps"])
     if state.runtime.loaded_model is None and not chat_room.away(state) and not own_steps:
         raise LeadError(NO_MODEL)
     run = controller.get(sid)

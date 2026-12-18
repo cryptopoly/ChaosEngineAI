@@ -451,6 +451,39 @@ class CastPromptTests(StoreCase):
         self.assertEqual((w % 64, h % 64), (0, 0))
         self.assertLessEqual(w / h, 9 / 16 + 1e-6)
 
+    def test_a_cast_picture_of_a_non_human_is_worded_by_its_kind(self):
+        """B1567: 'a green velociraptor rapper' came out a green-skinned man in trainers ('one person ... shoes')."""
+        cases = [("CryptoRaptor", "a green velociraptor rapper in a black hoodie and a gold chain", "velociraptor, not a human"),
+                 ("Unit 7", "a rusty robot with one blue eye", "robot, a machine, not a human"),
+                 ("Biscuit", "a scruffy brown dog with a red collar", "dog, a real animal")]
+        for name, words, expected in cases:
+            p = self.op(self.new(), "add_reference", kind="character", name=name, description=words)
+            ref = p.references.characters[0]
+            prompt = candidate_make.prompt_for(p, ref, "character", ref.description, with_picture=False)
+            self.assertIn(expected, prompt.split(".")[0])
+            for words_out in ("one person", "shoes visible", "arms relaxed"):
+                self.assertNotIn(words_out, prompt)
+            self.assertIn("plain light grey background", prompt)
+        # A kind word inside the name counts when the words name none; "not a human" never makes a person.
+        p = self.op(self.new(), "add_reference", kind="character", name="CryptoRaptor", description="green scales, not a human")
+        ref = p.references.characters[0]
+        self.assertIn("raptor, not a human", candidate_make.prompt_for(p, ref, "character", ref.description, False))
+        # A person stays a person, also with an animal later in the words.
+        p = self.op(self.new(), "add_reference", kind="character", name="Tom", description="an old man walking his dog")
+        ref = p.references.characters[0]
+        self.assertTrue(candidate_make.prompt_for(p, ref, "character", ref.description, False).startswith(
+            "Full-length picture of one person"))
+
+    def test_kinds_and_the_words_a_shot_may_call_a_character_by(self):
+        from backend_service.storyboard import kinds
+
+        self.assertEqual(kinds.kind_of("CryptoRaptor", "a green velociraptor rapper"), "creature")
+        self.assertEqual(kinds.kind_of("Mia", "a rapper in a red jacket"), "person")  # a role says nothing
+        self.assertEqual(kinds.kind_of("Bolt", "a toy car with big eyes"), "object")
+        self.assertEqual(kinds.kind_of("Ada", "not a robot: a woman of forty"), "person")
+        self.assertEqual(kinds.character_words("CryptoRaptor", "a green velociraptor rapper"), ["velociraptor", "raptor"])
+        self.assertEqual(kinds.character_words("Mia", "a woman"), [])
+
     def test_a_style_picture_fills_the_frame_with_no_border(self):
         """Run 2: the style picture's rounded film-gate border was copied into cast and shot pictures."""
         p = self.op(self.new(), "add_reference", kind="style", description="35 mm film look")

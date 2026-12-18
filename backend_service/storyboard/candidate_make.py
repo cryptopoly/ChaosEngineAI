@@ -33,6 +33,17 @@ STYLE_TAIL = ("One still from the film in this look, filling the whole picture t
 CHARACTER_HEAD = "Full-length picture of one person, the whole body from head to feet in the frame, shoes visible"
 CHARACTER_TAIL = ("Standing upright in a neutral pose, arms relaxed at the sides, facing the camera, space above the "
                   "head and below the feet, on a plain light grey background, even light. No border, no text, no logos.")
+# B1567: a character that is not a person is pictured as what it is ("one person ... shoes visible" made a green
+# velociraptor rapper a green-skinned man in trainers). Worded by its kind (``kinds.kind_of``), never "person".
+BEING_TAIL = ("In a neutral pose, facing the camera, space above the head and below the feet, on a plain light grey "
+              "background, even light. No border, no text, no logos.")
+OBJECT_TAIL = "Centred, on a plain light grey background, even light. No border, no text, no logos."
+KIND_HEADS = {
+    "creature": "Full-length picture of one {word}, not a human: its whole body from head to feet in the frame",
+    "robot": "Full-length picture of one {word}, a machine, not a human: its whole body from head to feet in the frame",
+    "animal": "Full-length picture of one {word}, a real animal, not a human: its whole body in the frame",
+    "object": "Picture of one {word}, the whole thing in the frame",
+}
 PLACE_TAIL = "An establishing view of this place, empty of people. No text, no logos."
 FOLLOW_PICTURE = ("Made in the look of the reference picture: the same materials, light, colours and film grain, "
                   "but not its framing or border.")
@@ -69,13 +80,24 @@ def prompt_for(project: Project, ref: Reference, kind: str, words: str, with_pic
         return f"{words}. {STYLE_TAIL}"[:PROMPT_MAX]
     name = ref.name.strip()
     head = f"{name}: {words}" if name and not words.lower().startswith(name.lower()) else words
-    parts = [f"{CHARACTER_HEAD}. {head}.", CHARACTER_TAIL] if kind == "character" else [f"{head}.", PLACE_TAIL]
+    parts = character_parts(ref.name, words, head) if kind == "character" else [f"{head}.", PLACE_TAIL]
     if with_picture:
         parts.append(FOLLOW_PICTURE)
     style = style_words(project, styles_in_use(project))
     if style:
         parts.append(style)
     return " ".join(parts)[:PROMPT_MAX]
+
+
+def character_parts(name: str, words: str, head: str) -> list[str]:
+    """The framing (first: the end of a long prompt weighs least), who, and the pose, worded by the character's kind."""
+    from backend_service.storyboard.kinds import kind_of, kind_word
+
+    kind = kind_of(name, words)
+    if kind == "person":
+        return [f"{CHARACTER_HEAD}. {head}.", CHARACTER_TAIL]
+    framing = KIND_HEADS[kind].format(word=kind_word(name, words) or kind)
+    return [f"{framing}. {head}.", OBJECT_TAIL if kind == "object" else BEING_TAIL]
 
 
 def style_reference(project: Project, folder: Path, slots: int) -> list[str]:

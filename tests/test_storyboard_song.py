@@ -301,6 +301,27 @@ class LyricTests(StoreCase):
         self.assertAlmostEqual(rows["under the stars"].start, 21.0)
         self.assertTrue(11.0 <= rows["nothing heard here"].start < 21.0)
 
+    def test_transcribe_writes_the_lyrics_down_by_ear_and_times_them(self):
+        """B1569: a song with no lyrics gets a first draft from the speech-to-text, timed from what was heard."""
+        project = self.project_with_lyrics([])
+        segments = [{"start": 5.0, "end": 7.0, "text": "Satoshi on the moon"},
+                    {"start": 9.0, "end": 15.0, "text": " ".join(f"w{i}" for i in range(14))}]
+        saved, notes = lyrics.transcribe(self.store, project.id, project.revision,
+                                         transcribe=lambda path, language: {"segments": segments},
+                                         status=lambda: (True, None))
+        self.assertEqual(saved.song.lyrics[0], "Satoshi on the moon")
+        self.assertEqual(len(saved.song.lyrics), 3)  # the 14-word segment is split in two lines
+        rows = sorted((c for c in saved.captions if c.clipId == saved.song.clipId), key=lambda c: c.start)
+        self.assertEqual([round(c.start, 1) for c in rows[:2]], [5.0, 9.0])
+        self.assertIn("Wrote down 3 lines by ear", notes[0])
+        with self.assertRaises(lyrics.LyricsError):  # lyrics there now: never written over
+            lyrics.transcribe(self.store, saved.id, saved.revision, transcribe=lambda p, l: {"segments": segments},
+                              status=lambda: (True, None))
+        bare = self.project_with_lyrics([])
+        with self.assertRaises(lyrics.LyricsError) as caught:
+            lyrics.transcribe(self.store, bare.id, bare.revision, status=lambda: (False, "not here"))
+        self.assertEqual(caught.exception.code, "no-stt")
+
     def test_speech_asked_for_without_speech_to_text_is_refused_with_a_code(self):
         project = self.project_with_lyrics(["one"])
         with self.assertRaises(lyrics.LyricsError) as caught:
@@ -387,6 +408,18 @@ class SongRouteTests(unittest.TestCase):
         exported = self.post(f"/projects/{pid}/captions/export", {})
         srt = (self.base / "storyboards" / pid / exported["file"]).read_text()
         self.assertIn("first line", srt)
+
+    def test_a_song_attached_by_path_takes_its_lyrics(self):
+        """B1569: lyrics came only from a Music library track."""
+        data = self.post("/projects", {"name": "Video"})
+        wav = write_wav(self.base / "in" / "song.wav", song_samples())
+        attached = self.post(f"/projects/{data['project']['id']}/song", {
+            "revision": data["project"]["revision"], "path": str(wav), "lyrics": "[verse]\nFirst line\n\nSecond line"})
+        self.assertEqual(attached["project"]["song"]["lyrics"], ["First line", "Second line"])
+        with mock.patch.object(lyrics, "speech_status", return_value=(False, "Speech-to-text is not installed.")):
+            out = self.post(f"/projects/{data['project']['id']}/lyrics/transcribe",
+                            {"revision": attached["project"]["revision"]}, code=400)
+        self.assertIn("lyrics already", json.dumps(out))
 
     def test_a_text_file_named_like_a_song_is_refused(self):
         data = self.post("/projects", {"name": "Video"})

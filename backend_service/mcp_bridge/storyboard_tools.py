@@ -159,7 +159,7 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
                      "vocals without path slices the song itself (a stem follows better)."},
             "title": {"type": "string", "maxLength": 200},
             "lyrics": {"type": "array", "maxItems": 500, "items": {"type": "string", "maxLength": 200},
-                       "description": "edit: one caption line each."},
+                       "description": "attach, edit: one caption line each."},
             "sections": {"type": "array", "maxItems": 200, "items": {"type": "object"},
                          "description": "edit: [{start, end, label}] seconds."},
             "bpm": {"type": "number", "minimum": 0, "maximum": 400, "description": "edit: 0 clears."},
@@ -803,7 +803,10 @@ def storyboard_song(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
         if (library_id is None) == ("path" not in args):
             raise ToolError("attach needs library_id or path (one of them).")
         path = None if library_id is not None else _agent_source(args["path"])
-        project, analysis = _run(lambda: storyboard_long.attach_song(pid, rev, library_id, path, args.get("title")))
+        lines = args.get("lyrics")
+        text = "\n".join(str(x) for x in lines) if isinstance(lines, list) and lines else None
+        project, analysis = _run(lambda: storyboard_long.attach_song(pid, rev, library_id, path, args.get("title"),
+                                                                    lyrics_text=text))
         return _summary(project, {"song": analysis})
     if action == "edit":
         return _summary(_op(args, "edit_song", _song_edit(args)))

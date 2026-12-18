@@ -331,6 +331,14 @@ export async function makeStoryboardLyricCaptions(
   return await request("POST", `${base(projectId)}/lyrics/captions`, body, 1800000);
 }
 
+/** B1569: the song's lyrics written down by speech-to-text (a first draft) and timed as captions on its clip. */
+export async function transcribeStoryboardLyrics(
+  projectId: string,
+  body: { revision: number; language?: string },
+): Promise<StoryboardProjectPayload & { timing: "speech"; notes: string[] }> {
+  return await request("POST", `${base(projectId)}/lyrics/transcribe`, body, 1800000);
+}
+
 // ---- renders (used by the Mixer) ----
 export async function startStoryboardRender(
   projectId: string,

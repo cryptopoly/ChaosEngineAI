@@ -31,6 +31,9 @@ class SongRequest(_Body):
     path: str | None = Field(None, min_length=1, max_length=4096)
     title: str | None = Field(None, max_length=200)
     addToMixer: bool = True
+    # B1569: the lyrics, one line a line (tags such as [verse] dropped), for a song attached by path as for one from
+    # the Music library; given with a library song they replace the library's.
+    lyrics: str | None = Field(None, max_length=20000)
 
     @model_validator(mode="after")
     def _one_source(self) -> "SongRequest":
@@ -83,7 +86,7 @@ def resume_batch(request: Request, project_id: str, batch_id: str, revision: int
 
 
 def attach_song(project_id: str, revision: int, library_id: str | None, path: str | None, title: str | None,
-                add_to_mixer: bool = True) -> tuple[Any, dict[str, Any]]:
+                add_to_mixer: bool = True, lyrics_text: str | None = None) -> tuple[Any, dict[str, Any]]:
     """Check and analyse the song (no lock held), then store it with ``set_song``. Returns (project, analysis)."""
     from backend_service.storyboard import song
     from backend_service.storyboard.ops import run_op
@@ -101,6 +104,8 @@ def attach_song(project_id: str, revision: int, library_id: str | None, path: st
     else:
         source = song.check_source(str(path))
         name = title or source.stem
+    if lyrics_text is not None and lyrics_text.strip():
+        lyrics = song.lyric_lines(lyrics_text)
     found = song.analyse(source, hint)
     args = {"path": str(source), "title": " ".join(name.split())[:200], "seconds": found["seconds"], "bpm": found["bpm"],
             "beats": found["beats"], "sections": found["sections"], "lyrics": lyrics, "libraryId": library_id,
@@ -200,7 +205,7 @@ def attach(project_id: str, body: SongRequest) -> dict[str, Any]:
     """Attach a song from the Music library or a file, analyse it and (by default) put it on the mixer."""
     shared = _shared()
     project, analysis = shared._guard(attach_song, project_id, body.revision, body.libraryId, body.path, body.title,
-                                      body.addToMixer)
+                                      body.addToMixer, body.lyrics)
     return {**shared._payload(project), "analysis": analysis}
 
 
@@ -228,6 +233,23 @@ def lyrics_speech() -> dict[str, Any]:
 
     ready, reason = lyrics.speech_status()
     return {"ready": ready, "reason": reason}
+
+
+@router.post("/api/storyboard/projects/{project_id}/lyrics/transcribe")
+def lyric_transcribe(project_id: str, body: LyricCaptionsRequest) -> dict[str, Any]:
+    """B1569: the song's lyrics written down by the installed speech-to-text, a first draft to correct, timed as
+    captions on its mixer clip from what was heard."""
+    from backend_service.storyboard import lyrics
+
+    shared = _shared()
+    try:
+        project, notes = shared._guard(lyrics.transcribe, shared.get_store(), project_id, body.revision, body.language)
+    except HTTPException as exc:
+        cause = exc.__cause__
+        if isinstance(cause, lyrics.LyricsError) and cause.code:
+            raise HTTPException(status_code=409, detail={"code": cause.code, "message": str(cause)}) from cause
+        raise
+    return {**shared._payload(project), "timing": "speech", "notes": notes}
 
 
 @router.post("/api/storyboard/projects/{project_id}/lyrics/captions")

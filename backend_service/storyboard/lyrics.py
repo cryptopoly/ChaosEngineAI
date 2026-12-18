@@ -226,3 +226,70 @@ def past_film_end_note(project: Project, clip_id: str) -> str | None:
     if late > beyond:
         parts.append(f"{late - beyond} more show once their shots have clips (the film reaches {timeline.total:.1f} s now).")
     return " ".join(parts)
+
+
+MAX_HEARD_WORDS = 10  # words in one transcribed line: a long heard segment is split into lines this long
+
+
+def heard_lines(segments: list[dict[str, Any]], seconds: float) -> list[dict[str, Any]]:
+    """Caption cues from speech-to-text segments, one line a segment, a long segment split every ``MAX_HEARD_WORDS``
+    words with its time shared by length."""
+    from backend_service.storyboard.models import MAX_LYRICS
+
+    cues: list[dict[str, Any]] = []
+    for segment in segments:
+        try:
+            a, b = float(segment.get("start", 0.0)), float(segment.get("end", 0.0))
+        except (TypeError, ValueError):
+            continue
+        words = str(segment.get("text") or "").split()
+        if not words or b <= a:
+            continue
+        parts = [words[i:i + MAX_HEARD_WORDS] for i in range(0, len(words), MAX_HEARD_WORDS)]
+        size = sum(len(" ".join(p)) for p in parts)
+        cursor = a
+        for part in parts:
+            text = " ".join(part)[:200]
+            end = min(seconds, cursor + (b - a) * len(" ".join(part)) / size)
+            if end > cursor:
+                cues.append({"start": round(cursor, 3), "end": round(end, 3), "text": text})
+            cursor = end
+    return cues[:MAX_LYRICS]
+
+
+def transcribe(store: Any, project_id: str, revision: int, language: str = "", transcribe: Transcribe | None = None,
+               status: Callable[[], tuple[bool, str | None]] | None = None) -> tuple[Project, list[str]]:
+    """B1569: write the song's lyrics down with the installed speech-to-text (a first draft: sung words are hard to
+    recognise, about one word in three came out wrong on a rap song) and time them as captions on the song's clip
+    from what was heard. Refused when the song has lyrics already. The slow part runs before any project lock."""
+    from backend_service.storyboard import media
+    from backend_service.storyboard.ops import run_op
+    from backend_service.storyboard.store import RevisionConflict
+
+    project = store.load(project_id)
+    if project.revision != revision:
+        raise RevisionConflict(project)
+    song = project.song
+    if song is None:
+        raise LyricsError("This project has no song. Attach one first.")
+    if song.lyrics:
+        raise LyricsError("The song has lyrics already. Clear the Lyrics box to write them down again.")
+    if not song.clipId or project.clip(song.clipId) is None:
+        raise LyricsError("The song is not on the mixer. Attach it with addToMixer so the captions follow it.")
+    ready, why = (status or speech_status)()
+    if not ready:
+        raise LyricsError(why or "Speech-to-text is not available.", code="no-stt")
+    from backend_service.storyboard.captions import transcribe_with_studio
+
+    reply = (transcribe or transcribe_with_studio)(media.inside(store.folder(project_id), song.path), language)
+    cues = heard_lines(list(reply.get("segments") or []), song.seconds)
+    if not cues:
+        raise LyricsError("Speech-to-text heard no words in the song.")
+    saved = run_op(store, project_id, project.revision, "edit_song", {"lyrics": [c["text"] for c in cues]})
+    saved = run_op(store, project_id, saved.revision, "set_captions", {"clipId": song.clipId, "cues": cues})
+    notes = [f"Wrote down {len(cues)} lines by ear. Sung words are hard to recognise: read them through and correct "
+             "them in the Lyrics box."]
+    note = past_film_end_note(saved, song.clipId)
+    if note:
+        notes.append(note)
+    return saved, notes

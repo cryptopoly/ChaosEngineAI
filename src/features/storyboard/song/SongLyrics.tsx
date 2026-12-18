@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getLyricsSpeechStatus, makeStoryboardLyricCaptions } from "../../../api/storyboard";
+import { getLyricsSpeechStatus, makeStoryboardLyricCaptions, transcribeStoryboardLyrics } from "../../../api/storyboard";
 import type { StoryboardSong } from "../../../types";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { useUnsavedText } from "../useUnsavedText";
@@ -64,7 +64,8 @@ export function SongLyrics({ story, song, projectId, filmSeconds, onCutPlan, cut
   }
 
   // Not disabled while the project is busy: the op queue runs the timing after the lyrics' blur-save (busyGate.ts).
-  async function time() {
+  // B1569: with no lyrics, "Write them down from the song" asks the speech-to-text for a first draft, timed too.
+  async function time(transcribe = false) {
     if (!story.call) return;
     setWorking(true);
     setProblem(null);
@@ -72,7 +73,9 @@ export function SongLyrics({ story, song, projectId, filmSeconds, onCutPlan, cut
     const answer: { used: "sections" | "speech"; notes: string[] }[] = [];
     try {
       await story.call(async (id, revision) => {
-        const reply = await makeStoryboardLyricCaptions(id, { revision, timing });
+        const reply = transcribe
+          ? await transcribeStoryboardLyrics(id, { revision })
+          : await makeStoryboardLyricCaptions(id, { revision, timing });
         answer.push({ used: reply.timing, notes: reply.notes });
         return reply;
       });
@@ -109,9 +112,16 @@ export function SongLyrics({ story, song, projectId, filmSeconds, onCutPlan, cut
             <option value="speech" disabled={speech !== null && !speech.ready}>{t("board.song.timingSpeech", { defaultValue: "By ear (speech-to-text)" })}</option>
           </select>
         </label>
-        <button type="button" className="secondary-button" disabled={working || lines.length === 0 || noClip} onClick={() => void time()}>
-          {working ? t("board.song.timingWorking", { defaultValue: "Timing the lyrics…" }) : t("board.song.timeLyrics", { defaultValue: "Time the lyrics" })}
-        </button>
+        {lines.length === 0 && speech?.ready && !noClip ? (
+          <button type="button" className="secondary-button" disabled={working} onClick={() => void time(true)}
+            title={t("board.song.transcribeTitle", { defaultValue: "Writes the lyrics down from the song with speech-to-text, timed as captions. Sung words are hard to recognise: correct them afterwards." })}>
+            {working ? t("board.song.transcribing", { defaultValue: "Listening to the song…" }) : t("board.song.transcribe", { defaultValue: "Write them down from the song" })}
+          </button>
+        ) : (
+          <button type="button" className="secondary-button" disabled={working || lines.length === 0 || noClip} onClick={() => void time()}>
+            {working ? t("board.song.timingWorking", { defaultValue: "Timing the lyrics…" }) : t("board.song.timeLyrics", { defaultValue: "Time the lyrics" })}
+          </button>
+        )}
       </div>
       {songLonger(song.seconds, filmSeconds) ? (
         <div className="song-lyrics__longer">

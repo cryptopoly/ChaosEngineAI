@@ -110,7 +110,8 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const musicVideo = isMusicVideo(projectId);
   const [focusShotId, setFocusShotId] = useState<string | null>(null);
   // The stage picked on the navigation row: its sentence and button show while its tab is open.
-  const [picked, setPicked] = useState<StoryboardStageId | null>(null);
+  // B1576: a music video opened on Shots starts on its Song stage (both live on the Shots tab).
+  const [picked, setPicked] = useState<StoryboardStageId | null>(() => (musicVideo && routeTab === "shots" ? "song" : null));
   // Bumped by Project settings' "Change models and voice": Overview opens Project defaults and focuses it.
   const [settingsRequest, setSettingsRequest] = useState(0);
   // One render tracker for the Mixer and Export tabs: the last export, a running render and its clock survive tab switches.

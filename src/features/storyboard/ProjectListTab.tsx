@@ -17,7 +17,7 @@ import { StartFilmCard } from "./StartFilmCard";
 import { startProject } from "./briefHints";
 import { newProjectDefaults, type VideoFitSource } from "./formatLogic";
 import { downloadProjectBundle, formatBundleBytes } from "./projectFiles";
-import { markMusicVideo } from "./projectRoute";
+import { markMusicVideo, type ProjectTabId } from "./projectRoute";
 import { LIST_SORTS, filterAndSort, groupVariants, isBundleName, readListSort, writeListSort, type ListSort } from "./projectShellLogic";
 import { templateById } from "./projectTemplates";
 import { useStoryboardProjects, type ProjectCardData } from "./useStoryboardProjects";
@@ -25,7 +25,8 @@ import { useStoryboardProjects, type ProjectCardData } from "./useStoryboardProj
 export interface ProjectListTabProps {
   backendOnline: boolean;
   /** Opens a project; a new project opens on Overview. */
-  onOpenProject: (id: string, created?: boolean) => void;
+  /** `tab`: the step a new project opens on (a music video: its Song stage, on Shots). */
+  onOpenProject: (id: string, created?: boolean, tab?: ProjectTabId) => void;
   /** Installed video models and the machine, for the fit hint in the New project dialog. */
   videoFit?: VideoFitSource;
   imageModels?: ModelChoice[];
@@ -76,14 +77,21 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
   }
 
   async function createProject(result: ProjectDialogResult) {
-    if (templateById(result.template).sample) return (await installStoryboardSample(result.name)).project.id;
+    if (templateById(result.template).sample) return { id: (await installStoryboardSample(result.name)).project.id, tab: undefined };
     const defaults = { ...newProjectDefaults(result.aspect, result.resolution, result.fps), imageModel: result.imageModel, videoModel: result.videoModel,
     musicModel: result.musicModel, soundModel: result.soundModel, chatModel: result.chatModel };
     // No start-from choice writes shots: the shot list is picked on Overview (polish review M6).
     const payload = await createStoryboardProject(result.name, defaults, Boolean(templateById(result.template).editor));
-    // Audit change 9: a music video opens with the stage rail on its Song stage.
-    if (templateById(result.template).musicVideo) markMusicVideo(payload.project.id);
-    return payload.project.id;
+    // Audit change 9: a music video opens with the stage rail on its Song stage. B1576: on that stage (it lives on
+    // Shots), with the Music video shot list chosen; it used to open on Overview with the shot list Automatic.
+    if (templateById(result.template).musicVideo) {
+      const { id, revision } = payload.project;
+      markMusicVideo(id);
+      const saved = await runStoryboardOp(id, revision, "set_plan", { template: "music-video" }).catch(() => null);
+      if (saved) await runStoryboardOp(id, saved.project.revision, "start_undo_here", {}).catch(() => undefined);
+      return { id, tab: "shots" as ProjectTabId };
+    }
+    return { id: payload.project.id, tab: undefined };
   }
 
   /**
@@ -119,9 +127,9 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     setDialogError(null);
     try {
       if (dialog.mode === "create") {
-        const id = await createProject(result);
+        const { id, tab } = await createProject(result);
         setDialog(null);
-        onOpenProject(id, true);
+        onOpenProject(id, true, tab);
       } else if (dialog.card.project) {
         await runStoryboardOp(dialog.card.id, dialog.card.project.revision, "edit_project", { name: result.name });
         setDialog(null);

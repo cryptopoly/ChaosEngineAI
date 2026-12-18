@@ -657,3 +657,19 @@ test("first-run walk: the guide ticks as the work happens, without ever needing 
   await expect(stage(page, "Cast")).toHaveAccessibleName("Cast 1 picked");
   await expect(stage(page, "Cast")).toHaveClass(/stage-rail__step--done/);
 });
+
+test("a new music video opens on its Song stage with the Music video shot list chosen (B1576)", async ({ page, request }) => {
+  const dialog = await newProjectDialog(page);
+  await dialog.getByRole("radio", { name: /^Music video/ }).click();
+  await dialog.getByRole("textbox").first().fill("Raptor Anthem");
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(title(page, "Raptor Anthem")).toBeVisible();
+  await expect(stage(page, "Song")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#project-panel-shots")).toBeVisible();
+  const list = await (await request.get(`${API_BASE}/api/storyboard/projects`, { headers: { Authorization: `Bearer ${TOKEN}` } })).json();
+  const id = (list.projects as Array<{ id: string; name: string }>).find((p) => p.name === "Raptor Anthem")!.id;
+  const saved = await (await request.get(`${API_BASE}/api/storyboard/projects/${id}`, { headers: { Authorization: `Bearer ${TOKEN}` } })).json();
+  expect(saved.project.plan.template).toBe("music-video");
+  // The template choice is where Undo starts: nothing to undo on a new project.
+  expect(saved.project.undoStack).toHaveLength(0);
+});

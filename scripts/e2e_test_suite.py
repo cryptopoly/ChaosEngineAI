@@ -2833,6 +2833,8 @@ def phase_7(cap: Capability) -> PhaseResult:
                        lambda: __import__("e2e_phases.clip_lines", fromlist=["check"]).check(sys.modules[__name__])),
                       ("Studio flow: voices that fit (a voice only for lines a voice speaks, never a young voice for an old character, noFit named)",
                        lambda: __import__("e2e_phases.voice_fit", fromlist=["check"]).check(sys.modules[__name__])),
+                      ("Studio flow: music video fixes (lyrics with a song attached by path, the beat cut kept by the checks, song time in the writer's ask, a lone lead not pasted in, no ambience under a song)",
+                       lambda: __import__("e2e_phases.music_video_fixes", fromlist=["check"]).check(sys.modules[__name__])),
             ("Chat Storyboard tools only for a turn about a film (FU-231, in process)",
              lambda: _rtx4090.studio_staging(sys.modules[__name__])),
             ("plan card price route prices a render as typed (FU-240)", lambda: _rtx4090.studio_price(sys.modules[__name__]))]:

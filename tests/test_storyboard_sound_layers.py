@@ -623,7 +623,10 @@ class PlanTests(AmbienceCase):
         steps = rest.plan(project, film, lambda: "no music model", None, lambda: None, lambda _p: model)
         self.assertNotIn("ambience", steps["steps"][-1])
         project = self.op(project, "set_lines", shotId=project.shots[0].id, lines=[{"speaker": "", "text": "Hello."}])
-        self.assertEqual(rest.ambience_wanted(project, lambda _p: model)[0], 2)  # lines are spoken: beds again
+        # B1582: lines (a stale lyric copy or a typed one) no longer bring the beds back under the song
+        self.assertEqual(rest.ambience_wanted(project, lambda _p: model), (0, None))
+        project.song = None
+        self.assertEqual(rest.ambience_wanted(project, lambda _p: model)[0], 2)  # no song: beds as before
 
     def test_a_failed_job_stops_the_run_once(self):
         project = self.film()

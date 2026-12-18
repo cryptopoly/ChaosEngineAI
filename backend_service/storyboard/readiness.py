@@ -46,6 +46,14 @@ def _song_items(project: Project, timeline: Any, worth: list, info: list) -> Non
         out = min(clip.trimOut, length) if clip.trimOut is not None else length
         song_end = span.start + max(0.0, out - span.trim_in)
     film = timeline.total
+    from backend_service.storyboard.song_lines import summary
+
+    found = summary(project)
+    if found["lines"] or found["beds"]:  # B1581, B1582: the song's words spoken over it, or rain under it
+        parts = [f"{found['lines']} of the song's lines are also spoken lines"] if found["lines"] else []
+        if found["beds"]:
+            parts.append("an ambience bed plays under the song")
+        worth.append(_item("song-lines", f"{' and '.join(parts).capitalize()}.", action="song-lines-out", **found))
     if song_end is not None and abs(film - song_end) > SONG_SLACK:
         worth.append(_item("song-length", f"The film is {_clock(film)}, the song {_clock(song_end)}.", action="open-mixer",
                            filmSeconds=round(film, 3), songSeconds=round(song_end, 3)))

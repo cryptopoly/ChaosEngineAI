@@ -217,6 +217,47 @@ def propose_cut_plan(request: Request, project_id: str, body: CutPlanRequest) ->
                          body.lengthSeconds)
 
 
+class SongLinesOutRequest(_Body):
+    revision: int
+
+
+def song_lines_out(request: Request, project_id: str, revision: int) -> tuple[Any, dict[str, Any]]:
+    """B1581: the song's words out of the shots' spoken lines, with their voices and the ambience beds, and the
+    lengths line fit stretched put back to the song's cut, in one op. Returns (project, what was done)."""
+    from backend_service.storyboard import cutplan, song_lines
+    from backend_service.storyboard.ops import run_op
+
+    shared = _shared()
+    store = shared.get_store()
+    project = store.load(project_id)
+    lyric = song_lines.lyric_lines(project)
+    found = song_lines.summary(project)
+    seconds: dict[str, float] = {}
+    if project.song is not None:
+        # The cut was made with the video model's clip length, or a length asked on the Song step: the model's
+        # first, then the usual ones; the first plan that matches every unstretched shot gives the lengths back.
+        variant, _ = shared._project_variant(request, "video", shared.film_model_id(request, project, "video"))
+        model_cap, _ = cutplan.clip_seconds_for(variant, project.defaults.fps, None)
+        for cap in dict.fromkeys([model_cap, cutplan.DEFAULT_CLIP_SECONDS, 3.0, 5.0, 6.0, 8.0, 10.0]):
+            try:
+                planned = cutplan.plan_cuts(project, cap, length_seconds=project.plan.filmSeconds)["shots"]
+            except cutplan.CutPlanError:
+                continue
+            seconds = song_lines.cut_lengths(project, planned, lyric)
+            if seconds:
+                break
+    project = run_op(store, project_id, revision, "song_lines_out", {"seconds": seconds})
+    return project, {**found, "lengths": len(seconds), "total": round(sum(s.seconds for s in project.shots), 3)}
+
+
+@router.post("/api/storyboard/projects/{project_id}/song/lines-out")
+def lines_out(request: Request, project_id: str, body: SongLinesOutRequest) -> dict[str, Any]:
+    """B1581: take the song's words out of the spoken lines and put the song's cut back (one Undo)."""
+    shared = _shared()
+    project, done = shared._guard(song_lines_out, request, project_id, body.revision)
+    return {**shared._payload(project), "linesOut": done}
+
+
 @router.post("/api/storyboard/projects/{project_id}/song/vocals")
 def attach_song_vocals(project_id: str, body: SongVocalsRequest) -> dict[str, Any]:
     """Give each shot its slice of the song's vocal for lip sync (a stem if given), sung, with a 0.4 s lead-in."""

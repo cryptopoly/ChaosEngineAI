@@ -736,6 +736,11 @@ OPS.update(FLOW_OPS)
 from backend_service.storyboard.cast_ops import CAST_FILE_ARGS, CAST_OPS  # noqa: E402
 
 OPS.update(CAST_OPS)
+
+# B1581: a song film's lyric lines, voices and ambience out, its cut lengths back (``song_lines``).
+from backend_service.storyboard.song_lines import SONG_LINE_OPS  # noqa: E402
+
+OPS.update(SONG_LINE_OPS)
 _FILE_ARGS.update(CAST_FILE_ARGS)
 
 
